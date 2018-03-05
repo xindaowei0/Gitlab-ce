@@ -1946,6 +1946,30 @@ describe Ci::Build do
       end
     end
 
+    describe 'project settings' do
+      describe '#timeout' do
+        context 'when no build-specific timeout was provided' do
+          let(:build) { create(:ci_build, pipeline: pipeline) }
+
+          it 'returns project timeout configuration' do
+            expect(build.timeout).to eq(project.build_timeout)
+          end
+        end
+
+        context 'when some build-specific timeout was provided' do
+          let(:build) do
+            create(:ci_build, pipeline: pipeline, additional_options: {
+              yaml_timeout: 3
+            })
+          end
+
+          it 'returns build-specific timeout' do
+            expect(build.timeout).to eq(3)
+          end
+        end
+      end
+    end
+
     context 'when build is scheduled' do
       subject { build_stubbed(:ci_build, :scheduled) }
 

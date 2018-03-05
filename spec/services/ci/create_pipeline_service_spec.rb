@@ -591,6 +591,38 @@ describe Ci::CreatePipelineService do
       end
     end
 
+    context 'when builds with no custom timeouts are configured (thus inherit them from their project)' do
+      set(:project) { create(:project, :repository, build_timeout: 1337) }
+
+      before do
+        config = YAML.dump(rspec: { script: 'rspec' })
+        stub_ci_pipeline_yaml_file(config)
+      end
+
+      it 'correctly creates builds inheriting timeout values from their project' do
+        pipeline = execute_service
+
+        expect(pipeline).to be_persisted
+        expect(pipeline.builds.find_by(name: 'rspec').timeout).to eq 1337
+      end
+    end
+
+    context 'when builds with custom timeouts are configured' do
+      set(:project) { create(:project, :repository, build_timeout: 1337) }
+
+      before do
+        config = YAML.dump(rspec: { script: 'rspec', timeout: 666 })
+        stub_ci_pipeline_yaml_file(config)
+      end
+
+      it 'correctly creates builds with custom timeout value configured' do
+        pipeline = execute_service
+
+        expect(pipeline).to be_persisted
+        expect(pipeline.builds.find_by(name: 'rspec').timeout).to eq 666
+      end
+    end
+
     shared_examples 'when ref is protected' do
       let(:user) { create(:user) }
 

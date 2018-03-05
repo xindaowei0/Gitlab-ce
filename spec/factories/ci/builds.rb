@@ -13,12 +13,16 @@ FactoryBot.define do
     created_at 'Di 29. Okt 09:50:00 CET 2013'
     pending
 
+    transient do
+      additional_options({})
+    end
+
     options do
       {
         image: 'ruby:2.1',
         services: ['postgres'],
         script: ['ls -a']
-      }
+      }.merge(additional_options)
     end
 
     yaml_variables do
@@ -320,7 +324,7 @@ FactoryBot.define do
                 paths: ['vendor/*'],
                 policy: 'pull-push'
             }
-        }
+        }.merge(additional_options)
       end
     end
 

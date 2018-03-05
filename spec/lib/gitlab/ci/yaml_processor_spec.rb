@@ -1043,6 +1043,50 @@ module Gitlab
         end
       end
 
+      describe "Timeout" do
+        let(:config) do
+          {
+            deploy_to_production: {
+              stage:  'deploy',
+              script: 'test',
+              timeout: timeout
+            }
+          }
+        end
+
+        let(:processor) { Gitlab::Ci::YamlProcessor.new(YAML.dump(config)) }
+
+        let(:builds) do
+          processor.pipeline_stage_builds('deploy', pipeline(ref: 'master'))
+        end
+
+        context 'when no timeout was provided' do
+          let(:timeout) {}
+
+          it 'does not return yaml_timeout' do
+            expect(builds.size).to eq(1)
+            expect(builds.first[:options]).not_to include(:yaml_timeout)
+          end
+        end
+
+        context 'when an invalid timeout was provided' do
+          let(:timeout) { 'snow' }
+
+          it 'returns provided yaml_tiemout' do
+            expect { builds }.to raise_error('jobs:deploy_to_production timeout is not a number')
+          end
+        end
+
+        context 'when some valid timeout was provided' do
+          let(:timeout) { 3 }
+
+          it 'returns provided yaml_tiemout' do
+            expect(builds.size).to eq(1)
+            expect(builds.first[:options]).to include(yaml_timeout: 3)
+          end
+        end
+      end
+
       describe "Dependencies" do
         let(:config) do
           {

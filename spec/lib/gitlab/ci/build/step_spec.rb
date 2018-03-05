@@ -39,6 +39,13 @@ describe Gitlab::Ci::Build::Step do
         let(:script) { ["ls -la\necho aaa", 'date'] }
       end
     end
+
+    context 'when timeout option is specified' do
+      it_behaves_like 'has correct script' do
+        let(:job) { create(:ci_build, additional_options: { timeout: 3, script: ["ls -la\necho aaa", 'date'] }) }
+        let(:script) { ["ls -la\necho aaa", 'date'] }
+      end
+    end
   end
 
   describe '#from_after_script' do

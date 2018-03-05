@@ -420,6 +420,10 @@ module Ci
       latest_builds.where('stage_idx < ?', stage_idx)
     end
 
+    def timeout
+      options[:yaml_timeout] || project.build_timeout
+    end
+
     def triggered_by?(current_user)
       user == current_user
     end
