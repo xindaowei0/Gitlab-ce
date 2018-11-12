@@ -25,7 +25,7 @@ module QA
           # Adds a comment to an issue
           # attachment option should be an absolute path
           def comment(text, attachment: nil)
-            fill_element :comment_input, text
+            enter_comment(text)
 
             unless attachment.nil?
               QA::Page::Component::Dropzone.new(self, '.new-note')
@@ -33,6 +33,10 @@ module QA
             end
 
             click_element :comment_button
+          end
+
+          def enter_comment(text)
+            fill_element :comment_input, text
           end
 
           def select_comments_only_filter

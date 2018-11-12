@@ -6,7 +6,7 @@ module QA
   module Resource
     class User < Base
       attr_reader :unique_id
-      attr_writer :username, :password
+      attr_writer :username, :password, :name
 
       def initialize
         @unique_id = SecureRandom.hex(8)
