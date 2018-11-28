@@ -55,6 +55,7 @@ The following API resources are available:
   - [Project-level variables](project_level_variables.md)
   - [Project import/export](project_import_export.md)
   - [Project import from GitHub](import.md)
+  - [Project remote mirrors](project_remote_mirrors.md)
   - [Project members](members.md)
   - [Project milestones](milestones.md)
   - [Project snippets](project_snippets.md)
