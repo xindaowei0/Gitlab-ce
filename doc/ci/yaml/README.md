@@ -1716,7 +1716,7 @@ include:
 
 ---
 
-`include` supports three types of files:
+`include` supports four types of files:
 
 - **local** to the same repository, referenced by using full paths in the same
   repository, with `/` being the root directory. For example:
@@ -1741,6 +1741,35 @@ include:
 
     NOTE: **Note:**
     We don't support the inclusion of local files through Git submodules paths.
+
+- **file** from another repository, referenced by using full paths in the same
+  repository, with `/` being the root directory. For example:
+
+    ```yaml
+    include:
+      project: `my-group/my-project`
+      file: '/templates/.gitlab-ci-template.yml'
+    ```
+
+    You can also specify `ref:`. By default the `ref:` being used is a `HEAD` of the project:
+
+    ```yaml
+    include:
+      - project: `my-group/my-project`
+        ref: master
+        file: '/templates/.gitlab-ci-template.yml'
+
+      - project: `my-group/my-project`
+        ref: v1.0.0
+        file: '/templates/.gitlab-ci-template.yml'
+
+      - project: `my-group/my-project`
+        ref: 787123b47f14b552955ca2786bc9542ae66fee5b # git sha
+        file: '/templates/.gitlab-ci-template.yml'
+    ```
+
+    NOTE: **Note:**
+    Feature is supported since 11.7.
 
 - **remote** in a different location, accessed using HTTP/HTTPS, referenced
   using the full URL. For example:
