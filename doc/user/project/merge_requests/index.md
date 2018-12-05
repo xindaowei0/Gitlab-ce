@@ -150,6 +150,29 @@ in a Merge Request. To do so, click the **...** button in the gutter of the Merg
 
 ![Comment on any diff file line](img/comment-on-any-diff-line.png)
 
+## Making suggestions on a file line in merge requests
+
+> [Introduced](https://gitlab.com/gitlab-org/gitlab-ce/issues/18008) in GitLab 11.6.
+
+GitLab provides a way of leaving suggestions on a line of the file being changed
+in a Merge Request.
+
+To make a suggestion:
+
+1. Click on the comment button in the gutter of the Merge Request UI to make a new comment.
+1. Click on the **Add suggestion** icon in the toolbar.
+1. A pre-populated suggestion tag will be generated in the textarea.
+1. Change the contents of the suggestion tag.
+1. Click on the **Comment** button to save the suggestion.
+
+To apply a suggestion:
+
+1. Click on the **Apply suggestion** button in the heading of a valid suggestion.
+1. Once the suggestion is applied, it will be marked with the **Applied** label.
+
+> **Note:**
+Suggestions are applied with the following commit message: `Apply suggestion to <file-name>`
+
 ## Resolve conflicts
 
 When a merge request has conflicts, GitLab may provide the option to resolve
