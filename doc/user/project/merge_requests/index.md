@@ -160,10 +160,14 @@ in a Merge Request.
 To make a suggestion:
 
 1. Click on the comment button in the gutter of the Merge Request UI to make a new comment.
-1. Click on the **Add suggestion** icon in the toolbar.
+1. Click on the **Insert suggestion** icon in the toolbar.
 1. A pre-populated suggestion tag will be generated in the textarea.
 1. Change the contents of the suggestion tag.
 1. Click on the **Comment** button to save the suggestion.
+
+![Make a suggestion](img/insert_suggestion.png)
+
+![Make a suggestion](img/make_suggestion.png)
 
 To apply a suggestion:
 
