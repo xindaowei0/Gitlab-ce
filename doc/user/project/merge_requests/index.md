@@ -150,7 +150,7 @@ in a Merge Request. To do so, click the **...** button in the gutter of the Merg
 
 ![Comment on any diff file line](img/comment-on-any-diff-line.png)
 
-## Making suggestions on a file line in merge requests
+## Suggesting changes in merge request diff files
 
 > [Introduced](https://gitlab.com/gitlab-org/gitlab-ce/issues/18008) in GitLab 11.6.
 
@@ -168,6 +168,8 @@ To make a suggestion:
 ![Make a suggestion](img/insert_suggestion.png)
 
 ![Make a suggestion](img/make_suggestion.png)
+
+![Make a suggestion](img/suggestion.png)
 
 To apply a suggestion:
 
