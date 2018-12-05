@@ -1,4 +1,4 @@
-# Issue Boards API
+# Suggestions API
 
 Every API call to suggestions must be authenticated.
 
