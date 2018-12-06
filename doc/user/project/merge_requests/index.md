@@ -150,34 +150,38 @@ in a Merge Request. To do so, click the **...** button in the gutter of the Merg
 
 ![Comment on any diff file line](img/comment-on-any-diff-line.png)
 
-## Suggesting changes in merge request diff files
+## Suggest changes
 
 > [Introduced](https://gitlab.com/gitlab-org/gitlab-ce/issues/18008) in GitLab 11.6.
 
-GitLab provides a way of leaving suggestions on a line of the file being changed
-in a Merge Request.
+When leaving a comment on a merge request diff, you can also suggest a 
+change so that the author can apply the change to the merge request easily, 
+in one click, directly from the merge request UI.
 
-To make a suggestion:
+To make a suggestion which can be easily transposed into the codebase by
+the author of a merge request directly from the UI, you need to add a
+suggestion into a code block tagged with `suggestion`, which will
+trigger the option to apply it to the codebase:
 
-1. Click on the comment button in the gutter of the Merge Request UI to make a new comment.
-1. Click on the **Insert suggestion** icon in the toolbar.
-1. A pre-populated suggestion tag will be generated in the textarea.
-1. Change the contents of the suggestion tag.
-1. Click on the **Comment** button to save the suggestion.
+1. Choose a line of code to be changed, add a new comment, then click
+on the **Insert suggestion** icon in the toolbar:
 
-![Make a suggestion](img/insert_suggestion.png)
+    ![Add a new comment](img/insert_suggestion.png)
 
-![Make a suggestion](img/make_suggestion.png)
+1. In the comment, add your suggestion to the pre-populated code block:
 
-![Make a suggestion](img/suggestion.png)
+    ![Add a suggestion into a code block tagged properly](img/make_suggestion.png)
 
-To apply a suggestion:
+1. Click **Comment**.
 
-1. Click on the **Apply suggestion** button in the heading of a valid suggestion.
-1. Once the suggestion is applied, it will be marked with the **Applied** label.
+The suggestions in the comment can be applied by the merge request author
+directly from the merge request:
 
-> **Note:**
-Suggestions are applied with the following commit message: `Apply suggestion to <file-name>`
+![Apply suggestions](img/suggestion.png)
+
+Once the author applies a suggestion, it will be marked with the **Applied** label,
+and GitLab will create a new commit with the message `Apply suggestion to <file-name>`
+and push the suggested change directly into the codebase in the merge request's branch.
 
 ## Resolve conflicts
 
