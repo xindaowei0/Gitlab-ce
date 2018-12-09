@@ -90,11 +90,15 @@ cat README.md
 rm NAME-OF-FILE
 ```
 
+>**Note:** This will permanently delete the file.
+
 ### Remove a directory and all of its contents
 
 ```
 rm -r NAME-OF-DIRECTORY
 ```
+
+>**Note:** This will permanently delete the directory and all of its contents.
 
 ### View command history
 
