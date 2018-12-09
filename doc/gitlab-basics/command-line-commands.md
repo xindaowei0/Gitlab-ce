@@ -117,8 +117,10 @@ history
 You will be asked for an administrator’s password.
 
 ```
-sudo
+sudo COMMAND
 ```
+
+>**Note:** Please be careful of the commands you run with `sudo`. Certain commands may cause damage to your data and system.
 
 ### Show which directory I am in
 
