@@ -5,7 +5,7 @@ Every API call to suggestions must be authenticated.
 ## Applying suggestions
 
 Applies a suggested patch in a merge request. Users must be
-at least Developer (role) to perform such action.
+at least [Developer](../user/permissions.md) to perform such action.
 
 ```
 PUT /suggestions/:id/apply
