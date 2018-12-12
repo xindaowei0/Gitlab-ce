@@ -240,7 +240,7 @@ GitLab Pages accepts certificates provided in the [PEM](https://support.quovadis
 for public websites for security reasons and to ensure that browsers trust your site's certificate.
 
 There are various kinds of certificates, each one
-with certain security level. A static personal website will
+with a certain security level. A static personal website will
 not require the same security level as an online banking web app,
 for instance.
 
