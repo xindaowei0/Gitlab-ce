@@ -38,6 +38,9 @@ export default {
     isTextFile() {
       return this.diffFile.viewer.name === 'text';
     },
+    errorMessage() {
+      return this.diffFile.viewer.error;
+    },
     diffFileCommentForm() {
       return this.getCommentFormForDiffFile(this.diffFile.file_hash);
     },
@@ -68,7 +71,7 @@ export default {
 
 <template>
   <div class="diff-content">
-    <div class="diff-viewer">
+    <div class="diff-viewer" v-if="!errorMessage">
       <template v-if="isTextFile">
         <inline-diff-view
           v-if="isInlineView"
@@ -118,6 +121,9 @@ export default {
           />
         </div>
       </diff-viewer>
+    </div>
+    <div class="diff-viewer" v-else>
+      <div class="nothing-here-block" v-html="errorMessage"/>
     </div>
   </div>
 </template>
