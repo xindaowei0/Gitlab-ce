@@ -18,8 +18,8 @@ To follow along with this tutorial, we assume you already have:
   contains your website's source code.
 - Acquired a domain (`example.com`) and added a [DNS entry](getting_started_part_three.md#dns-records)
   pointing it to your Pages website.
-- [Added your domain to your Pages project](getting_started_part_three.md#add-your-custom-domain-to-gitlab-pages-settings) and
-  [verified your ownership](getting_started_part_three.md#dns-txt-record).
+- [Added your domain to your Pages project](getting_started_part_three.md#add-your-custom-domain-to-gitlab-pages-settings)
+  and verified your ownership.
 - Cloned your project into your computer.
 - Your website up and running, served under HTTP
   protocol at `http://example.com`.
