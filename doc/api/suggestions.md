@@ -1,4 +1,4 @@
-# Suggestions API
+# Suggest Changes API
 
 Every API call to suggestions must be authenticated.
 
