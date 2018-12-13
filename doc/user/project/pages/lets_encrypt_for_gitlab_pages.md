@@ -50,10 +50,18 @@ operating systems the steps might be slightly different. Follow the
 1. Request a certificate for your domain `example.com`:
 
     ```bash
-    sudo certbot certonly -a manual -d example.com --register-unsafely-without-email A Y
+    sudo certbot certonly -a manual -d example.com --register-unsafely-without-email
     ```
 
-   Let's Encrypt will then prompt you with the following message:
+    Note that, for the purposes of this tutorial, we chose to
+    register without adding an e-mail account.
+
+    You'll be prompted with a message to agree with their terms.
+
+1. Press `A` to agree and `Y` or `N` to choose whether let
+  they log your IP.
+
+    Let's Encrypt will then prompt you with the following message:
 
     ```bash
     Create a file containing just this data:
@@ -67,7 +75,7 @@ operating systems the steps might be slightly different. Follow the
     Press Enter to Continue
     ```
 
-1. **Do not press Enter yet!** Let's Encrypt will need to verify your
+1. **Do not press Enter yet.** Let's Encrypt will need to verify your
   domain ownership before issuing the certificate. To do so, create 3
   consecutive directories under your website's root:
   `/.well-known/acme-challenge/Rxnv6WKo95hsuLVX3osmT6LgmzsJKSaK9htlPToohOP/`
@@ -109,7 +117,7 @@ operating systems the steps might be slightly different. Follow the
 
 ## Add your certificate to GitLab Pages
 
-Your certificate has been issued, now let's add it to your Pages site:
+Now that your certificate has been issued, let's add it to your Pages site:
 
 1. Back at GitLab, navigate to your project's **Settings > Pages**,
   find your domain and click **Details** and **Edit** to add your certificate.
