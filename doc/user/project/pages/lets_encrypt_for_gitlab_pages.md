@@ -40,7 +40,7 @@ operating systems the steps might be slightly different. Follow the
     cd path/to/dir
     ```
 
-1. Install CertBot:
+1. Install CertBot (the tool Let's Encrypt uses to issue certificates):
 
     ```bash
     brew install certbot
@@ -66,7 +66,7 @@ operating systems the steps might be slightly different. Follow the
 1. You'll be prompted with a message to agree with their terms.
   Press `A` to agree and `Y` to let they log your IP.
 
-    Let's Encrypt will then prompt you with the following message:
+    CertBot will then prompt you with the following message:
 
     ```bash
     Create a file containing just this data:
@@ -99,7 +99,7 @@ operating systems the steps might be slightly different. Follow the
 
 1. Add, commit, and push the file into your repo in GitLab. Once the pipeline
   passes, press **Enter** on your terminal to continue issuing your
-  certificate. Let's Encrypt will then prompt you with the following message:
+  certificate. CertBot will then prompt you with the following message:
 
     ```bash
     Waiting for verification...
@@ -126,7 +126,8 @@ Now that your certificate has been issued, let's add it to your Pages site:
 
 1. Back at GitLab, navigate to your project's **Settings > Pages**,
   find your domain and click **Details** and **Edit** to add your certificate.
-1. Copy and paste the certificate into the first field **Certificate (PEM)**:
+1. From your terminal, copy and paste the certificate into the first field
+  **Certificate (PEM)**:
 
     ```bash
     sudo cat /etc/letsencrypt/live/example.com/fullchain.pem | pbcopy
