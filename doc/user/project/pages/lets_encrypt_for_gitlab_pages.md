@@ -53,7 +53,8 @@ operating systems the steps might be slightly different. Follow the
     sudo certbot certonly -a manual -d example.com --email your@email.com
     ```
 
-    Alternatively, you can register without adding an e-mail account:
+    Alternatively, you can register without adding an e-mail account,
+    but you won't be notified about the certificate expiration's date:
 
     ```bash
     sudo certbot certonly -a manual -d example.com --register-unsafely-without-email
