@@ -21,8 +21,7 @@ To follow along with this tutorial, we assume you already have:
 - [Added your domain to your Pages project](getting_started_part_three.md#add-your-custom-domain-to-gitlab-pages-settings)
   and verified your ownership.
 - Cloned your project into your computer.
-- Your website up and running, served under HTTP
-  protocol at `http://example.com`.
+- Your website up and running, served under HTTP protocol at `http://example.com`.
 
 ## Obtaining a Let's Encrypt certificate
 
@@ -47,19 +46,25 @@ operating systems the steps might be slightly different. Follow the
     brew install certbot
     ```
 
-1. Request a certificate for your domain `example.com`:
+1. Request a certificate for your domain (`example.com`) and
+  provide an email account (`your@email.com`) to receive notifications:
+
+    ```bash
+    sudo certbot certonly -a manual -d example.com --email your@email.com
+    ```
+
+    Alternatively, you can register without adding an e-mail account:
 
     ```bash
     sudo certbot certonly -a manual -d example.com --register-unsafely-without-email
     ```
 
-    Note that, for the purposes of this tutorial, we chose to
-    register without adding an e-mail account.
+    TIP: **Tip:**
+    Read through CertBot's documentation on their
+    [command line options](https://certbot.eff.org/docs/using.html#certbot-command-line-options).
 
-    You'll be prompted with a message to agree with their terms.
-
-1. Press `A` to agree and `Y` or `N` to choose whether let
-  they log your IP.
+1. You'll be prompted with a message to agree with their terms.
+  Press `A` to agree and `Y` to let they log your IP.
 
     Let's Encrypt will then prompt you with the following message:
 
