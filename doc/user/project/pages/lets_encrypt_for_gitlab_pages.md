@@ -143,6 +143,10 @@ Now that your certificate has been issued, let's add it to your Pages site:
 1. Wait a few minutes for DNS propagation.
 1. Visit your website at `https://example.com`.
 
+To force `https` connections on your site, navigate to your
+project's **Settings > Pages** and check **Force domains with SSL
+certificates to use HTTPS**.
+
 ## Renewal
 
 Let's Encrypt certificates expire every 90 days and you'll have to
