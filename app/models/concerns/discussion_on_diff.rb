@@ -9,7 +9,6 @@ module DiscussionOnDiff
   included do
     delegate  :line_code,
               :original_line_code,
-              :diff_file,
               :diff_line,
               :active?,
               :created_at_diff?,
@@ -57,6 +56,14 @@ module DiscussionOnDiff
     end
 
     prev_lines
+  end
+
+  def diff_file
+    if context_noteable && note_diff = first_note.note_diff_file
+      context_noteable.discussion_diffs.find_by_id(note_diff.id)
+    else
+      first_note.diff_file
+    end
   end
 
   def line_code_in_diffs(diff_refs)

@@ -101,10 +101,9 @@ class DiffNote < Note
   def fetch_diff_file
     file =
       if note_diff_file
-        diff = Gitlab::Git::Diff.new(note_diff_file.to_hash)
-        Gitlab::Diff::File.new(diff,
-                               repository: project.repository,
-                               diff_refs: original_position.diff_refs)
+        # TODO: We won't need the highlighted lines of this object.
+        # What would be the best option here?
+        noteable.discussion_diffs.find_by_id(note_diff_file.id)
       elsif created_at_diff?(noteable.diff_refs)
         # We're able to use the already persisted diffs (Postgres) if we're
         # presenting a "current version" of the MR discussion diff.

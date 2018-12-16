@@ -107,6 +107,9 @@ module IssuableActions
     notes = prepare_notes_for_rendering(notes)
     notes = notes.reject { |n| n.cross_reference_not_visible_for?(current_user) }
 
+    issuable.discussion_diffs.write_empties
+    issuable.discussion_diffs.decorate_all
+
     discussions = Discussion.build_collection(notes, issuable)
 
     render json: discussion_serializer.represent(discussions, context: self)

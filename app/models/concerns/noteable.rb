@@ -34,6 +34,12 @@ module Noteable
     false
   end
 
+  def discussion_diffs
+    strong_memoize(:discussion_diffs) do
+      Gitlab::DiscussionDiffs::FileCollection.new(self)
+    end
+  end
+
   def discussion_notes
     notes
   end
