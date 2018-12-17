@@ -67,6 +67,10 @@ module QA
         expect(page).to have_content(commit_message_on_third_branch)
 
         # 9 - Assert that the second-branch branch has a blue merged badge
+        # At the moment of the creation of this test the merge badge is not
+        # shown for the merged second-branc
+        # @TODO: uncomment the below expecation when this bug is fixed.
+        # Or should I just uncomment it now to reveal the bug?
         # expect(page).to have_content('merged')
 
         # 10 - Delete the third-branch
@@ -89,6 +93,11 @@ module QA
         )
 
         # 13 - Assert that the second-branch isn't listed anymore
+        # Probabley because of the bug mentioned on step 9, the second-branch
+        # is never being deleted from the list.
+        # @TODO: uncomment the below expecation when the bug is fixed.
+        # Or should I just uncomment it now to reveal the bug as well?
+        # page.refresh
         # expect(page).not_to have_content(second_branch)
       end
     end
