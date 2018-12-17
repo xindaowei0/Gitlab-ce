@@ -24,7 +24,7 @@ module QA
         project.visit!
 
         Git::Repository.perform do |repository|
-          repository.uri = location
+          repository.uri = project.repository_http_location.uri
           repository.use_default_credentials
 
           repository.act do
