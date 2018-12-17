@@ -26,6 +26,7 @@ module Gitlab
       end
     end
 
+    PEM_REXP = /[-]+BEGIN CERTIFICATE[-]+.+?[-]+END CERTIFICATE[-]+/m
     SERVER_VERSION_FILE = 'GITALY_SERVER_VERSION'
     MAXIMUM_GITALY_CALLS = 35
     CLIENT_NAME = (Sidekiq.server? ? 'gitlab-sidekiq' : 'gitlab-web').freeze
@@ -64,7 +65,9 @@ module Gitlab
 
       @certs = cert_paths.map do |cert|
         File.read(cert)
-      end.join("\n")
+      end.join("\n").scan(PEM_REXP).map do |pem|
+        OpenSSL::X509::Certificate.new(pem).to_pem
+      end.uniq.join("\n")
     end
 
     def self.stub_creds(storage)
