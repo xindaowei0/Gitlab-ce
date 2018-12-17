@@ -7,7 +7,6 @@ module QA
         Page::Project::Show.perform(&:repository_clone_http_location).uri
       end
 
-      commit_message_on_master_branch = 'Add file.txt'
       second_branch = 'second-branch'
       commit_message_on_second_branch = 'Add file-2.txt'
       third_branch = 'third-branch'
@@ -33,7 +32,7 @@ module QA
             clone
             configure_identity('GitLab QA', 'root@gitlab.com')
             # 3 - Create a file and push it to master
-            commit_file('file.txt', 'Test file 1', commit_message_on_master_branch)
+            commit_file('file.txt', 'Test file 1', 'Add file.txt')
             push_changes
             # 4 - Create a second branch and push a file to it
             checkout_new_branch(second_branch)
