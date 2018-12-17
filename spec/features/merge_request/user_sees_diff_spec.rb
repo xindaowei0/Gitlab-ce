@@ -163,59 +163,6 @@ describe 'Merge request > User sees diff', :js do
           expect(page).to have_content('size 1575078')
         end
       end
-      # context 'when file is an image' do
-      #   context 'when LFS is enabled on the project' do
-      #     before do
-      #       allow(Gitlab.config.lfs).to receive(:enabled).and_return(true)
-      #       project.update_attribute(:lfs_enabled, true)
-      #
-      #       visit diffs_project_merge_request_path(project, merge_request)
-      #     end
-      #
-      #     it 'shows an error message' do
-      #       expect(page).to have_content('This source diff could not be displayed because it is stored in LFS. You can view the blob instead.')
-      #     end
-      #   end
-      #
-      #   context 'when LFS is disabled on the project' do
-      #     before do
-      #       visit diffs_project_merge_request_path(project, merge_request)
-      #     end
-      #
-      #     it 'displays the diff' do
-      #       expect(page).to have_content('size 1575078')
-      #     end
-      #   end
-      # end
-
-      # context 'when file is not an image' do
-      #   before do
-      #     create_file('master', 'files/lfs/ruby.rb', project.repository.blob_at('master', 'files/lfs/lfs_object.iso').data)
-      #   end
-      #
-      #   context 'when LFS is enabled on the project' do
-      #     before do
-      #       allow(Gitlab.config.lfs).to receive(:enabled).and_return(true)
-      #       project.update_attribute(:lfs_enabled, true)
-      #
-      #       visit diffs_project_merge_request_path(project, merge_request)
-      #     end
-      #
-      #     it 'shows an error message' do
-      #       expect(page).to have_content('This source diff could not be displayed because it is stored in LFS. You can view the blob instead.')
-      #     end
-      #   end
-      #
-      #   context 'when LFS is disabled on the project' do
-      #     before do
-      #       visit diffs_project_merge_request_path(project, merge_request)
-      #     end
-      #
-      #     it 'displays the diff' do
-      #       expect(page).to have_content('size 1575078')
-      #     end
-      #   end
-      # end
     end
 
     def create_file(branch_name, file_name, content)
