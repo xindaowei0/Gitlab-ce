@@ -49,11 +49,10 @@ module QA
             push_changes(third_branch)
           end
         end
+        Page::Project::Show.perform(&:wait_for_push)
       end
 
       it 'branches are correctly listed after CRUD operations' do
-        Page::Project::Show.perform(&:wait_for_push)
-
         # 7 - Visit the project's branches page
         repository_menu = Page::Project::Menu.new
         # @TODO: Implement hover on repository and then click on branches
