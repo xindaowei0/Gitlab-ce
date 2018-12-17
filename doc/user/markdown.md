@@ -505,6 +505,60 @@ Becomes:
 
 For details see the [Mermaid official page][mermaid].
 
+### Frontmatter
+
+> [Introduced](https://gitlab.com/gitlab-org/gitlab-ce/merge_requests/23331)
+  in GitLab 11.6.
+
+Markdown frontmatter is used by [Jekyll](https://jekyllrb.com/),
+[Hugo](https://gohugo.io/), and many other tools to include metadata
+above the content of the document. When a frontmatter is present in a
+Markdown document, GitLab will render it and show the information in a nice
+readable format.
+
+The following delimeters are supported:
+
+- YAML (`---`):
+
+  ```
+  ---
+  example:
+    language: yaml
+  ---
+  ```
+
+- TOML (`+++`):
+
+  ```
+  +++
+  [example]
+  language = 'toml'
+  +++
+  ```
+
+- JSON (`;;;`):
+
+  ```
+  ;;;
+  {
+    "example": {
+      "language": "json"
+    }
+  }
+  ;;;
+  ```
+
+Other languages are supported by adding a specifier to any of the existing
+delimiters. For example:
+
+```
+---php
+$example = array(
+  'language' => "php",
+)
+---
+```
+
 ## Standard Markdown
 
 ### Headers
