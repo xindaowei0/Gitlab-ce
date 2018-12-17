@@ -53,10 +53,11 @@ module QA
 
       it 'branches are correctly listed after CRUD operations' do
         # 7 - Visit the project's branches page
-        repository_menu = Page::Project::Menu.new
-        # @TODO: Implement hover on repository and then click on branches
-        repository_menu.click_repository
-        repository_menu.click_branches
+        Page::Project::Menu.perform do |menu|
+          # @TODO: Implement hover on repository and then click on branches
+          menu.click_repository
+          menu.click_branches
+        end
 
         # 8 - Assert that the master, second-branch and third-branch are present
         expect(page).to have_content('master')
