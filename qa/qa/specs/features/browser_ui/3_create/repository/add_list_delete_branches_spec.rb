@@ -69,10 +69,16 @@ module QA
         # 9 - Assert that the second-branch branch has a blue merged badge
         # expect(page).to have_content('merged')
 
-        # 10 - Delete the third-branch branch
+        # 10 - Delete the third-branch
+        # @TODO: Implement a page object with the delete button and use it here.
+        # Maybe the view needs to change to add a `qa-` selector in the button.
+        page.execute_script <<~JS
+          document.querySelector('.remove-row').click();
+        JS
+        page.accept_alert
 
         # 11 - Assert that the third-branch isn't listed anymore
-        # expect(page).not_to have_content(third_branch)
+        expect(page).not_to have_content(third_branch)
 
         # 12 - Click the Delete merged branches button
         page.click_link('Delete merged branches')
