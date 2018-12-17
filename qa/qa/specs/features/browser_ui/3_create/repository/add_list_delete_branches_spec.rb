@@ -67,6 +67,7 @@ module QA
         expect(page).to have_content(commit_message_on_third_branch)
 
         # 9 - Assert that the second-branch branch has a blue merged badge
+        # expect(page).to have_content('merged')
 
         # 10 - Delete the third-branch branch
 
