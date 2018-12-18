@@ -71,7 +71,7 @@ export default {
 
 <template>
   <div class="diff-content">
-    <div class="diff-viewer" v-if="!errorMessage">
+    <div v-if="!errorMessage" class="diff-viewer">
       <template v-if="isTextFile">
         <inline-diff-view
           v-if="isInlineView"
@@ -122,8 +122,8 @@ export default {
         </div>
       </diff-viewer>
     </div>
-    <div class="diff-viewer" v-else>
-      <div class="nothing-here-block" v-html="errorMessage"/>
+    <div v-else class="diff-viewer">
+      <div class="nothing-here-block" v-html="errorMessage"></div>
     </div>
   </div>
 </template>
