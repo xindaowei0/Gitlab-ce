@@ -15,7 +15,7 @@ module QA
         end
 
         Resource::Issue.fabricate! do |issue|
-          issue.title = "Issue Lists are awesome"
+          issue.title = issue_title
           issue.project = project
         end
 
