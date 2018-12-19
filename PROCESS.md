@@ -63,7 +63,7 @@ What you can expect from them is described at https://about.gitlab.com/roles/mer
 The milestone of an issue that is currently being worked on by a community contributor
 should not be set to a named GitLab milestone (e.g. 11.7, 11.8), until the associated
 merge request is very close to being merged, and we will likely know in which named
-GitLab milestone the issue will land. There are many reasons that determine when 
+GitLab milestone the issue will land. There are many factors that influence when
 a community contributor finishes an issue, or even at all. So we should set this 
 milestone only when we have more certainty.
 
