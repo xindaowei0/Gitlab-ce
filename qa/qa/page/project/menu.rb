@@ -43,6 +43,14 @@ module QA
           end
         end
 
+        def click_repository_branches
+          hover_repository do
+            within_submenu do
+              click_link('Branches')
+            end
+          end
+        end
+
         def click_issues
           within_sidebar do
             click_link('Issues')
@@ -144,6 +152,14 @@ module QA
         def hover_operations
           within_sidebar do
             find('.shortcuts-operations').hover
+
+            yield
+          end
+        end
+
+        def hover_repository
+          within_sidebar do
+            find('.qa-project-menu-repo').hover
 
             yield
           end
