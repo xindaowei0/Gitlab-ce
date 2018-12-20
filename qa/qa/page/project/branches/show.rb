@@ -8,7 +8,7 @@ module QA
           view 'app/views/projects/branches/_branch.html.haml' do
             element :remove_btn
           end
-          view 'app/views/projects/branches/_index.html.haml' do
+          view 'app/views/projects/branches/index.html.haml' do
             element :delete_merged_branches
           end
 
