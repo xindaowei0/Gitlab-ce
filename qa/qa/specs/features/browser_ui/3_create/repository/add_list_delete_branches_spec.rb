@@ -14,10 +14,10 @@ module QA
       file_2_master = 'other-file.txt'
       file_second_branch = 'file-2.txt'
       file_third_branch = 'file-3.txt'
-      first_commit_message_of_master_branch = 'Add #{file_1_master}'
-      second_commit_message_of_master_branch = 'Add #{file_2_master}'
-      commit_message_of_second_branch = 'Add #{file_second_branch}'
-      commit_message_of_third_branch = 'Add #{file_third_branch}'
+      first_commit_message_of_master_branch = "Add #{file_1_master}"
+      second_commit_message_of_master_branch = "Add #{file_2_master}"
+      commit_message_of_second_branch = "Add #{file_second_branch}"
+      commit_message_of_third_branch = "Add #{file_third_branch}"
 
       before do
         Runtime::Browser.visit(:gitlab, Page::Main::Login)
