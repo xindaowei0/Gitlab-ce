@@ -7,6 +7,8 @@ module QA
         class Show < Page::Base
           view 'app/views/projects/branches/_branch.html.haml' do
             element :remove_btn
+          end
+          view 'app/views/projects/branches/_index.html.haml' do
             element :delete_merged_branches
           end
 
