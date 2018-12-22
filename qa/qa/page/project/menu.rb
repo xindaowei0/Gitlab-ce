@@ -159,7 +159,7 @@ module QA
 
         def hover_repository
           within_sidebar do
-            find('.qa-project-menu-repo').hover
+            find_element(:project_menu_repo).hover
 
             yield
           end
