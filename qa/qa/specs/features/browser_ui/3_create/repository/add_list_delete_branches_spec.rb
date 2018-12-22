@@ -3,10 +3,6 @@
 module QA
   context 'Create' do
     describe 'Create, list, and delete branches via web' do
-      let(:location) do
-        Page::Project::Show.perform(&:repository_clone_http_location).uri
-      end
-
       master_branch = 'master'
       second_branch = 'second-branch'
       third_branch = 'third-branch'
