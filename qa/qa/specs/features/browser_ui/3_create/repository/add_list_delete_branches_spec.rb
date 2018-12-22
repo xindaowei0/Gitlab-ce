@@ -51,9 +51,7 @@ module QA
       end
 
       it 'branches are correctly listed after CRUD operations' do
-        Page::Project::Menu.perform do |menu|
-          menu.click_repository_branches
-        end
+        Page::Project::Menu.perform(&:click_repository_branches)
 
         expect(page).to have_content(master_branch)
         expect(page).to have_content(second_branch)
@@ -65,15 +63,11 @@ module QA
         # @TODO: Assert specifically for the second-branch
         expect(page).to have_content('merged')
 
-        Page::Project::Branches::Show.perform do |branches_list|
-          branches_list.delete_first_listed_branch
-        end
+        Page::Project::Branches::Show.perform(&:delete_first_listed_branch)
 
         expect(page).not_to have_content(third_branch)
 
-        Page::Project::Branches::Show.perform do |branches_view|
-          branches_view.delete_merged_branches
-        end
+        Page::Project::Branches::Show.perform(&:delete_merged_branches)
 
         expect(page).to have_content(
           'Merged branches are being deleted. This can take some time depending on the number of branches. Please refresh the page to see changes.'
