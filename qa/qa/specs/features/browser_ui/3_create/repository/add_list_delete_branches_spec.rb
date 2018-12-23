@@ -38,6 +38,11 @@ module QA
             commit_file(file_second_branch, 'File 2 content', commit_message_of_second_branch)
             push_changes(second_branch)
             checkout(master_branch)
+            # This second commit on master is needed for the master branch to be ahead
+            # of the second branch, and when the second branch is merged to master it will
+            # show the 'merged' badge on it.
+            # Refer to the below issue note:
+            # https://gitlab.com/gitlab-org/gitlab-ce/issues/55524#note_126100848
             commit_file(file_2_master, 'Other test file content', second_commit_message_of_master_branch)
             push_changes
             merge(second_branch)
