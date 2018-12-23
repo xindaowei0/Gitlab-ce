@@ -23,6 +23,15 @@ module QA
               click_element(:delete_merged_branches)
             end
           end
+
+          def wait_for_texts_not_to_be_visible(text)
+            text_not_visible = wait do
+              text.all? do |text|
+                has_no_text?(text)
+              end
+            end
+            raise "Expected text(s) #{text} not to be visible" unless text_not_visible
+          end
         end
       end
     end
