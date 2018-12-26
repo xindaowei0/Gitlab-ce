@@ -1793,6 +1793,12 @@ describe Gitlab::Git::Repository, :seed_helper do
         expect(compare).to be_a(Gitlab::Git::Compare)
         expect(compare.commits.count).to be > 0
       end
+
+      it 'returns nil when source ref does not exist' do
+        compare = repository.compare_source_branch('master', repository, 'non-existent-branch', straight: false)
+
+        expect(compare).to be_nil
+      end
     end
 
     context 'with different repositories' do
@@ -1803,6 +1809,12 @@ describe Gitlab::Git::Repository, :seed_helper do
         compare = repository.compare_source_branch('master', mutable_repository, 'feature', straight: false)
         expect(compare).to be_a(Gitlab::Git::Compare)
         expect(compare.commits.count).to be > 0
+      end
+
+      it 'returns nil when source ref does not exist' do
+        compare = repository.compare_source_branch('master', mutable_repository, 'non-existent-branch', straight: false)
+
+        expect(compare).to be_nil
       end
     end
   end
