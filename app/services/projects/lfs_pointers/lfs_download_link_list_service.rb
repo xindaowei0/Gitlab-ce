@@ -12,24 +12,12 @@ module Projects
       DownloadLinksError = Class.new(StandardError)
       DownloadLinkNotFound = Class.new(StandardError)
 
-      attr_reader :remote_uri, :credentials
+      attr_reader :remote_uri
 
       def initialize(project, remote_uri: nil)
         super(project)
 
         @remote_uri = remote_uri
-        @credentials = {}
-
-        if remote_uri&.userinfo.present?
-          # Remote uri comes usually from project.import_uri (unless there is a different
-          # lfs endpoint). Either way, this url can come from Gitlab::UrlSanitizer,
-          # which encodes the user and password. In order to have the right
-          # values we have to unencode them here.
-          @credentials[:user] = CGI.unescape(remote_uri.user)
-          @credentials[:password] = CGI.unescape(remote_uri.password)
-          @remote_uri.user = nil
-          @remote_uri.password = nil
-        end
       end
 
       # This method accepts two parameters:
@@ -45,25 +33,13 @@ module Projects
       private
 
       def get_download_links(oids)
-        response = Gitlab::HTTP.post(remote_uri, query_params(oids))
+        response = Gitlab::HTTP.post(remote_uri,
+                                     body: request_body(oids),
+                                     headers: headers)
 
         raise DownloadLinksError, response.message unless response.success?
 
         parse_response_links(response['objects'])
-      end
-
-      def query_params(oids)
-        {
-          body: request_body(oids),
-          headers: headers
-        }.tap do |params|
-          if url_credentials?
-            params[:basic_auth] = {
-                                    username: credentials[:user],
-                                    password: credentials[:password]
-                                  }
-          end
-        end
       end
 
       def parse_response_links(objects_response)
@@ -99,8 +75,8 @@ module Projects
         uri = Addressable::URI.parse(link)
 
         if should_add_credentials?(uri)
-          uri.user = credentials[:user]
-          uri.password = credentials[:password]
+          uri.user = remote_uri.user
+          uri.password = remote_uri.password
         end
 
         uri.to_s
@@ -115,7 +91,7 @@ module Projects
 
       def url_credentials?
         strong_memoize(:url_credentials) do
-          credentials.any?
+          remote_uri.user.present? || remote_uri.password.present?
         end
       end
     end

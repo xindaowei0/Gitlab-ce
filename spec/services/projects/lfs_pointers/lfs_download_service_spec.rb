@@ -45,11 +45,11 @@ describe Projects::LfsPointers::LfsDownloadService do
     end
 
     context 'when credentials present' do
-      let(:download_link_with_credentials) { "http://t+u:a#b@gitlab.com/#{oid}" }
+      let(:download_link_with_credentials) { "http://user:password@gitlab.com/#{oid}" }
 
       before do
         WebMock.reset!
-        WebMock.stub_request(:get, download_link).with(headers: { 'Authorization' => 'Basic dCt1OmEjYg==' }).to_return(body: lfs_content)
+        WebMock.stub_request(:get, download_link).with(headers: { 'Authorization' => 'Basic dXNlcjpwYXNzd29yZA==' }).to_return(body: lfs_content)
       end
 
       it 'the request adds authorization headers' do

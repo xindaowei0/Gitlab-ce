@@ -43,34 +43,15 @@ describe Projects::LfsPointers::LfsDownloadLinkListService do
     end
 
     context 'credentials' do
-      context 'when the lfs_endpoint has credentials' do
-        let(:import_url) { 'http://t%2Bu:a%23b@www.gitlab.com/demo/repo.git' }
-
-        it 'the request adds authorization headers' do
-          remote_uri_without_credentials = remote_uri.dup
-          remote_uri_without_credentials.user = nil
-          remote_uri_without_credentials.password = nil
-
-          expect(Gitlab::HTTP)
-            .to receive(:post).with(remote_uri_without_credentials,
-                                    hash_including(basic_auth: {
-                                                                 username: 't+u',
-                                                                 password: 'a#b'
-                                                               }))
-
-          subject.execute(new_oids)
-        end
-      end
-
       context 'when the download link and the lfs_endpoint have the same host' do
         context 'when lfs_endpoint has credentials' do
-          let(:import_url) { 'http://t%2Bu:a%23b@www.gitlab.com/demo/repo.git' }
+          let(:import_url) { 'http://user:password@www.gitlab.com/demo/repo.git' }
 
           it 'adds credentials to the download_link' do
             result = subject.execute(new_oids)
 
             result.each do |oid, link|
-              expect(link.starts_with?('http://t+u:a#b@')).to be_truthy
+              expect(link.starts_with?('http://user:password@')).to be_truthy
             end
           end
         end
@@ -80,7 +61,7 @@ describe Projects::LfsPointers::LfsDownloadLinkListService do
             result = subject.execute(new_oids)
 
             result.each do |oid, link|
-              expect(link.starts_with?('http://t+u:a#b@')).to be_falsey
+              expect(link.starts_with?('http://user:password@')).to be_falsey
             end
           end
         end

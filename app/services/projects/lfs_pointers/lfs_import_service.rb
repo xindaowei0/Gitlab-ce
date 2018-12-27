@@ -78,7 +78,10 @@ module Projects
       end
 
       def current_endpoint_uri
-        (lfsconfig_endpoint_uri || default_endpoint_uri)
+        (lfsconfig_endpoint_uri || default_endpoint_uri).tap do |uri|
+          uri.user = CGI.unescape(uri.user) if uri.user
+          uri.password = CGI.unescape(uri.password) if uri.password
+        end
       end
 
       # The import url must end with '.git' here we ensure it is
