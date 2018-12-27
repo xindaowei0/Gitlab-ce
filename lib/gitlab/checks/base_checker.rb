@@ -34,18 +34,20 @@ module Gitlab
         project.repository.tag_exists?(tag_name)
       end
 
-      def with_cached_validations(resource, resource_id)
-        Gitlab::SafeRequestStore.fetch(cache_key_for_resource(resource, resource_id)) do
+      def validate_once(resource)
+        Gitlab::SafeRequestStore.fetch(cache_key_for_resource(resource)) do
           yield(resource)
+
+          true
         end
       end
 
-      def cache_key_for_resource(resource, resource_id)
-        "git_access:#{klass_name_for_cache_key(self)}:#{klass_name_for_cache_key(resource)}:#{resource_id}"
+      def cache_key_for_resource(resource)
+        "git_access:#{checker_cache_key}:#{resource.cache_key}"
       end
 
-      def klass_name_for_cache_key(resource)
-        resource.class.name.demodulize.underscore
+      def checker_cache_key
+        self.class.name.demodulize.underscore
       end
     end
   end

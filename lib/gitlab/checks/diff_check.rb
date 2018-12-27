@@ -16,10 +16,15 @@ module Gitlab
         return if commits.empty?
 
         file_paths = []
-        process_raw_deltas do |diff|
-          file_paths << (diff.new_path || diff.old_path)
 
-          validate_diff(diff)
+        process_raw_deltas do |commit|
+          validate_once(commit) do
+            commit.raw_deltas.each do |diff|
+              file_paths << (diff.new_path || diff.old_path)
+
+              validate_diff(diff)
+            end
+          end
         end
 
         validate_file_paths(file_paths)
@@ -61,11 +66,7 @@ module Gitlab
             commits.each do |commit|
               logger.check_timeout_reached
 
-              with_cached_validations(commit, commit.id) do
-                commit.raw_deltas.each do |diff|
-                  yield(diff)
-                end
-              end
+              yield(commit)
             end
           end
         end
