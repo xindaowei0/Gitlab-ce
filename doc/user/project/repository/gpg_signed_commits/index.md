@@ -36,30 +36,22 @@ to be met:
 
 ## Generating a GPG key
 
-> **Notes:**
-> - If your Operating System has `gpg2` installed, replace `gpg` with `gpg2` in
->   the following commands.
-> - If Git is using `gpg` and you get errors like `secret key not available` or
->   `gpg: signing failed: secret key not available`, run the following command to
->   change to `gpg2`:
->
->     ```
->     git config --global gpg.program gpg2
->    ```
-
 If you don't already have a GPG key, the following steps will help you get
 started:
 
-1. [Install GPG](https://www.gnupg.org/download/index.html) for your operating system
-1. Generate the private/public key pair with the following command:
+1. [Install GPG](https://www.gnupg.org/download/index.html) for your operating system.
+   If your Operating System has `gpg2` installed, replace `gpg` with `gpg2` in
+   the following commands.
+1. Generate the private/public key pair with the following command which will
+   spawn a series of questions:
 
     ```sh
     gpg --full-gen-key
     ```
-    
-    _NOTE: In some cases like Gpg4win on Windows and other Mac OS versions the command here may be ` gpg --gen-key`_
 
-    This will spawn a series of questions.
+    NOTE: **Note:**
+    In some cases like Gpg4win on Windows and other macOS versions, the command
+    here may be `gpg --gen-key`.
 
 1. The first question is which algorithm can be used.  Select the kind you want
    or press <kbd>Enter</kbd> to choose the default (RSA and RSA):
@@ -124,7 +116,7 @@ started:
     gpg --list-secret-keys --keyid-format LONG mr@robot.sh
     ```
 
-    Replace `mr@robot.sh` with the email address you entered above.
+    Replace `<mr@robot.sh>` with the email address you entered above.
 
 1. Copy the GPG key ID that starts with `sec`. In the following example, that's
    `30F2B65B9246B6CA`:
@@ -146,7 +138,7 @@ started:
 
 ## Adding a GPG key to your account
 
->**Note:**
+NOTE: **Note:**
 Once you add a key, you cannot edit it, only remove it. In case the paste
 didn't work, you'll have to remove the offending key and re-add it.
 
@@ -174,11 +166,11 @@ key to use.
 
 1. Use the following command to list the private GPG key you just created:
 
-    ```
+    ```sh
     gpg --list-secret-keys --keyid-format LONG mr@robot.sh
     ```
 
-    Replace `mr@robot.sh` with the email address you entered above.
+    Replace `<mr@robot.sh>` with the email address you entered above.
 
 1. Copy the GPG key ID that starts with `sec`. In the following example, that's
    `30F2B65B9246B6CA`:
@@ -192,11 +184,20 @@ key to use.
 
 1. Tell Git to use that key to sign the commits:
 
-    ```
+    ```sh
     git config --global user.signingkey 30F2B65B9246B6CA
     ```
 
     Replace `30F2B65B9246B6CA` with your GPG key ID.
+
+
+1. (Optional) If Git is using `gpg` and you get errors like `secret key not available`
+   or `gpg: signing failed: secret key not available`, run the following command to
+   change to `gpg2`:
+
+   ```sh
+   git config --global gpg.program gpg2
+   ```
 
 ## Signing commits
 
@@ -260,5 +261,10 @@ To remove a GPG key from your account:
 1. On the upper right corner, click on your avatar and go to your **Settings**.
 1. Navigate to the **GPG keys** tab.
 1. Click on the trash icon besides the GPG key you want to delete.
+
+## Denying commits that are not signed **[PREMIUM]**
+
+You can configure your project to reject any commit when they're not GPG-signed
+via [push rules](https://docs.gitlab.com/ee/push_rules/push_rules.html).
 
 [ce-9546]: https://gitlab.com/gitlab-org/gitlab-ce/merge_requests/9546
