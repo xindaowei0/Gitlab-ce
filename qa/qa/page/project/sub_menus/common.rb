@@ -10,7 +10,7 @@ module QA
               yield
             end
           end
-  
+
           def within_submenu
             within('.fly-out-list') do
               yield
