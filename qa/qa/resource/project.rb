@@ -5,6 +5,8 @@ require 'securerandom'
 module QA
   module Resource
     class Project < Base
+      include Events::Project
+
       attribute :name
       attribute :description
 
@@ -47,7 +49,7 @@ module QA
       end
 
       def api_get_path
-        "/projects/#{name}"
+        "/projects/#{CGI.escape("#{group.sandbox.path}/#{group.path}/#{name}")}"
       end
 
       def api_post_path
