@@ -195,6 +195,11 @@ module QA
         autoload :MirroringRepositories, 'qa/page/project/settings/mirroring_repositories'
       end
 
+      module SubMenus
+        autoload :Common, 'qa/page/project/sub_menus/common'
+        autoload :Repository, 'qa/page/project/sub_menus/repository'
+      end
+
       module Issue
         autoload :New, 'qa/page/project/issue/new'
         autoload :Show, 'qa/page/project/issue/show'
