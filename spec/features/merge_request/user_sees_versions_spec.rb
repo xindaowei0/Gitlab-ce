@@ -55,6 +55,12 @@ describe 'Merge request > User sees versions', :js do
     before do
       page.within '.mr-version-dropdown' do
         find('.btn-default').click
+
+        page.within('.dropdown-content') do
+          shas = merge_request.merge_request_diffs.map { |diff| Commit.truncate_sha(diff.head_commit_sha) }
+          shas.each { |sha| expect(page).to have_content(sha) }
+        end
+
         click_link 'version 1'
       end
 
