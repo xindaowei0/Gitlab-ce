@@ -531,7 +531,7 @@ module API
     end
 
     def content_disposition(disposition, filename)
-      disposition += %(; filename=#{filename.inspect}) if filename
+      disposition += %(; filename=#{filename.inspect}) if filename.present?
 
       disposition
     end
