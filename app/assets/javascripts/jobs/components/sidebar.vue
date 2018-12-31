@@ -121,6 +121,14 @@ export default {
             >{{ __('Retry') }}</gl-link
           >
           <gl-link
+            v-if="job.cancel_path"
+            :href="job.cancel_path"
+            class="js-cancel-job btn btn-default"
+            data-method="post"
+            rel="nofollow"
+            >{{ __('Cancel') }}</gl-link
+          >
+          <gl-link
             v-if="job.terminal_path"
             :href="job.terminal_path"
             class="js-terminal-link pull-right btn btn-primary btn-inverted visible-md-block visible-lg-block"
@@ -193,16 +201,6 @@ export default {
               tag
             }}</span>
           </p>
-
-          <div v-if="job.cancel_path" class="btn-group prepend-top-5" role="group">
-            <gl-link
-              :href="job.cancel_path"
-              class="js-cancel-job btn btn-sm btn-default"
-              data-method="post"
-              rel="nofollow"
-              >{{ __('Cancel') }}</gl-link
-            >
-          </div>
         </div>
 
         <artifacts-block v-if="hasArtifact" :artifact="job.artifact" />
