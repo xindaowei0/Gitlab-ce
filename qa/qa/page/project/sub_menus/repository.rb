@@ -8,7 +8,7 @@ module QA
           def self.included(base)
             base.class_eval do
               view 'app/views/layouts/nav/sidebar/_project.html.haml' do
-                element :repository_link, "title: _('Repository')" # rubocop:disable QA/ElementWithPattern
+                element :project_menu_repo
               end
             end
           end
