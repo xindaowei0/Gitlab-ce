@@ -26,3 +26,7 @@
           %p.form-text.text-muted
             = _('Find and manage Auth Tokens in your Sentry account settings page.')
         %input.btn.btn-success{ :type => 'submit', :value => _('Save changes') }
+
+-# EE-specific start
+= render_if_exists 'projects/settings/operations/jaeger_setting'
+-# EE-specific end
