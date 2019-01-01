@@ -9,6 +9,7 @@ module QA
             base.class_eval do
               view 'app/views/layouts/nav/sidebar/_project.html.haml' do
                 element :project_menu_repo
+                element :branches_link
               end
             end
           end
