@@ -65,9 +65,7 @@ module QA
         expect(page).to have_content(commit_message_of_second_branch)
         expect(page).to have_content(commit_message_of_third_branch)
 
-        css_selector_of_second_branch = '.all-branches .js-branch-second-branch'
-        expect(find(css_selector_of_second_branch)).to have_selector('.badge')
-        expect(find(css_selector_of_second_branch)).to have_content('merged')
+        expect(find('.all-branches .js-branch-second-branch').find('.badge')).to have_content('merged')
 
         Page::Project::Branches::Show.perform(&:delete_first_listed_branch)
 
