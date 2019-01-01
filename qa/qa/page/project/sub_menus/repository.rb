@@ -16,14 +16,14 @@ module QA
 
           def click_repository
             within_sidebar do
-              click_link('Repository')
+              click_element(:project_menu_repo)
             end
           end
 
           def click_repository_branches
             hover_repository do
               within_submenu do
-                click_link('Branches')
+                click_element(:branches_link)
               end
             end
           end
