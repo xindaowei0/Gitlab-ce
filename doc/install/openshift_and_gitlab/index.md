@@ -8,6 +8,11 @@ date: 2016-06-28
 
 # How to install GitLab on OpenShift Origin 3
 
+> Note: This article is deprecated. It is now recommended to use the official
+> Kubernetes Helm charts for installing GitLab to OpenShift. Check out the
+> [official installation docs](https://gitlab.com/charts/gitlab/blob/master/doc/cloud/openshift.md)
+> for details.
+
 ## Introduction
 
 [OpenShift Origin][openshift] is an open source container application
