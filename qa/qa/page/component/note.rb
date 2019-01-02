@@ -42,8 +42,7 @@ module QA
         def reply_to_discussion(reply_text)
           all_elements(:discussion_reply).last.click
           fill_element :reply_input, reply_text
-          wait_for_ajax
-          all_elements(:reply_comment_button).last.click
+          click_element :reply_comment_button
         end
 
         def collapse_replies
