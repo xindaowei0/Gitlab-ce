@@ -326,10 +326,9 @@ module Gitlab
 
       def search_files_by_content(ref, query)
         request = Gitaly::SearchFilesByContentRequest.new(repository: @gitaly_repo, ref: ref, query: query)
-        GitalyClient.call(@storage, :repository_service, :search_files_by_content, request).flat_map(&:matches)
+        response = GitalyClient.call(@storage, :repository_service, :search_files_by_content, request)
+        GitalyClient::SearchFilesSticher.new(response)
       end
-
-      private
 
       def gitaly_fetch_stream_to_file(save_path, rpc_name, request_class, timeout)
         request = request_class.new(repository: @gitaly_repo)
