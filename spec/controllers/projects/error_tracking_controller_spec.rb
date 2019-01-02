@@ -15,7 +15,7 @@ RSpec.describe Projects::ErrorTrackingController, type: :controller do
 
   describe 'GET #list' do
     it 'renders index with 200 status code' do
-      get :list, project_params
+      get :list, params: project_params
 
       expect(response).to have_gitlab_http_status(:ok)
       expect(response).to render_template(:list)
@@ -27,7 +27,7 @@ RSpec.describe Projects::ErrorTrackingController, type: :controller do
       end
 
       it 'returns 404' do
-        get :list, project_params
+        get :list, params: project_params
 
         expect(response).to have_gitlab_http_status(:not_found)
       end
@@ -39,7 +39,7 @@ RSpec.describe Projects::ErrorTrackingController, type: :controller do
       end
 
       it 'redirects to sign-in page' do
-        get :list, project_params
+        get :list, params: project_params
 
         expect(response).to redirect_to(new_user_session_path)
       end
@@ -48,7 +48,7 @@ RSpec.describe Projects::ErrorTrackingController, type: :controller do
 
   describe 'GET #index' do
     it 'responds with matching schema' do
-      get :index, project_params
+      get :index, params: project_params
 
       expect(response).to have_gitlab_http_status(:ok)
       expect(response).to match_response_schema('errors')
@@ -60,7 +60,7 @@ RSpec.describe Projects::ErrorTrackingController, type: :controller do
       end
 
       it 'returns 404' do
-        get :index, project_params
+        get :index, params: project_params
 
         expect(response).to have_gitlab_http_status(:not_found)
       end
