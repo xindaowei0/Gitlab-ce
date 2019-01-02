@@ -4,7 +4,7 @@ module ErrorTracking
   class ErrorTrackingSetting < ActiveRecord::Base
     belongs_to :project
 
-    validates :uri, length: { maximum: 255 }, public_url: true
+    validates :api_uri, length: { maximum: 255 }, public_url: true
     validates :token, presence: true
 
     attr_encrypted :token,

@@ -4,7 +4,7 @@ FactoryBot.define do
   factory :error_tracking_setting, class: ErrorTracking::ErrorTrackingSetting do
     project
     enabled true
-    uri 'http://error_tracking.url'
+    api_uri 'http://error_tracking.url'
     token 'token'
   end
 end

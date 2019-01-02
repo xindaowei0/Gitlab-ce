@@ -30,7 +30,7 @@ module Projects
         def setting_params
           params
             .require(:error_tracking_setting)
-            .permit(:enabled, :uri, :token)
+            .permit(:enabled, :api_uri, :token)
         end
       end
     end

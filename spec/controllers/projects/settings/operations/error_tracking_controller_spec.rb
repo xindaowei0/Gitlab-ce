@@ -23,7 +23,7 @@ describe Projects::Settings::Operations::ErrorTrackingController do
     let(:error_tracking_params) do
       {
         enabled: '1',
-        uri: 'http://url',
+        api_uri: 'http://url',
         token: 'token'
       }
     end

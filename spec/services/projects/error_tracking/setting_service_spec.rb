@@ -10,7 +10,7 @@ describe Projects::ErrorTracking::SettingService do
   let(:params) do
     {
       enabled: true,
-      uri: 'http://error_tracking.url',
+      api_uri: 'http://error_tracking.url',
       token: 'token'
     }
   end
@@ -24,7 +24,7 @@ describe Projects::ErrorTracking::SettingService do
       let(:params) do
         {
           enabled: false,
-          uri: 'http://something',
+          api_uri: 'http://something',
           token: 'another token'
         }
       end
@@ -34,7 +34,7 @@ describe Projects::ErrorTracking::SettingService do
 
         project.reload
         expect(project.error_tracking_setting).not_to be_enabled
-        expect(project.error_tracking_setting.uri).to eq('http://something')
+        expect(project.error_tracking_setting.api_uri).to eq('http://something')
         expect(project.error_tracking_setting.token).to eq('another token')
       end
     end
@@ -44,7 +44,7 @@ describe Projects::ErrorTracking::SettingService do
         expect(result[:status]).to eq(:success)
 
         expect(project.error_tracking_setting).to be_enabled
-        expect(project.error_tracking_setting.uri).to eq('http://error_tracking.url')
+        expect(project.error_tracking_setting.api_uri).to eq('http://error_tracking.url')
         expect(project.error_tracking_setting.token).to eq('token')
       end
     end

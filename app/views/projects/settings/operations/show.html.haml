@@ -16,8 +16,8 @@
             = f.check_box :enabled, class: 'form-check-input'
             = f.label :enabled, _('Active'), class: 'form-check-label'
         .form-group
-          = f.label :uri, _('Sentry API URL'), class: 'label-bold'
-          = f.url_field :uri, class: 'form-control', placeholder: _('http://<sentry-host>/api/0/projects/{organization_slug}/{project_slug}/issues/')
+          = f.label :api_uri, _('Sentry API URL'), class: 'label-bold'
+          = f.url_field :api_uri, class: 'form-control', placeholder: _('http://<sentry-host>/api/0/projects/{organization_slug}/{project_slug}/issues/')
           %p.form-text.text-muted
             = _('Enter your Sentry API URL')
         .form-group
