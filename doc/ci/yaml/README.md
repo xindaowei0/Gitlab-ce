@@ -1649,6 +1649,7 @@ test:
 > Behaviour expanded in GitLab 10.8 to allow more flexible overriding.
 > [Moved](https://gitlab.com/gitlab-org/gitlab-ce/merge_requests/21603)
 to GitLab Core in 11.4
+> Since 11.7 it supports including of templates.
 
 Using the `include` keyword, you can allow the inclusion of external YAML files.
 
@@ -1689,16 +1690,33 @@ include: '/templates/.after-script-template.yml'
 ```
 
 ```yaml
+# Single string
+
+include:
+  file: '/templates/.after-script-template.yml'
+```
+
+```yaml
 # Array
 
 include:
   - 'https://gitlab.com/awesome-project/raw/master/.before-script-template.yml'
   - '/templates/.after-script-template.yml'
+  - template: Auto-DevOps.gitlab-ci.yml
+```
+
+```yaml
+# Array
+
+include:
+  - remote: 'https://gitlab.com/awesome-project/raw/master/.before-script-template.yml'
+  - local: '/templates/.after-script-template.yml'
+  - template: Auto-DevOps.gitlab-ci.yml
 ```
 
 ---
 
-`include` supports two types of files:
+`include` supports three types of files:
 
 - **local** to the same repository, referenced by using full paths in the same
   repository, with `/` being the root directory. For example:
@@ -1706,6 +1724,14 @@ include:
     ```yaml
     # Within the repository
     include: '/templates/.gitlab-ci-template.yml'
+    ```
+
+    Or using:
+
+    ```yaml
+    # Within the repository
+    include:
+      local: '/templates/.gitlab-ci-template.yml'
     ```
 
     NOTE: **Note:**
@@ -1723,6 +1749,13 @@ include:
     include: 'https://gitlab.com/awesome-project/raw/master/.gitlab-ci-template.yml'
     ```
 
+    Or using:
+
+    ```yaml
+    include:
+      remote: 'https://gitlab.com/awesome-project/raw/master/.gitlab-ci-template.yml'
+    ```
+
     NOTE: **Note:**
     The remote file must be publicly accessible through a simple GET request, as we don't support authentication schemas in the remote URL.
 
@@ -1730,6 +1763,19 @@ include:
     In order to include files from another repository inside your local network,
     you may need to enable the **Allow requests to the local network from hooks and services** checkbox
     located in the **Settings > Network > Outbound requests** section within the **Admin area**.
+
+- **template** included in GitLab. For example:
+
+    ```yaml
+    include:
+      template: Auto-DevOps.gitlab-ci.yml
+    ```
+
+    NOTE: **Note:**
+    Feature is supported since 11.7.
+
+    NOTE: **Note:**
+    List of templates is available in [lib/gitlab/ci/templates](https://gitlab.com/gitlab-org/gitlab-ce/tree/master/lib/gitlab/ci/templates).
 
 ---
 
