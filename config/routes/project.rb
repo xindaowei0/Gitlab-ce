@@ -99,6 +99,7 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
         end
       end
 
+      resources :releases, only: [:index]
       resources :forks, only: [:index, :new, :create]
       resource :import, only: [:new, :create, :show]
 
@@ -441,6 +442,16 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
         resource :repository, only: [:show], controller: :repository do
           post :create_deploy_token, path: 'deploy_token/create'
           post :cleanup
+        end
+        resource :operations, only: [:show]
+        namespace :operations do
+          resource :error_tracking, controller: :error_tracking, only: [:create]
+        end
+      end
+
+      resources :error_tracking, only: [:index], controller: :error_tracking do
+        collection do
+          get :list
         end
       end
 

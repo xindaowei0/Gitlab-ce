@@ -2,17 +2,24 @@
 
 module ErrorTracking
   class ErrorTrackingSetting < ActiveRecord::Base
-    include Presentable
-    include Gitlab::Utils::StrongMemoize
-
-    self.table_name = 'error_tracking_settings'
-
     belongs_to :project
+
+    validates :api_uri, length: { maximum: 255 }, public_url: true
+    validates :token, presence: true
 
     attr_encrypted :token,
       mode: :per_attribute_iv,
       key: Settings.attr_encrypted_db_key_base_truncated,
       algorithm: 'aes-256-gcm'
+
+    def self.create_or_update(project, params)
+      self.transaction(requires_new: true) do
+        setting = self.for_project(project)
+        setting.update!(params)
+      end
+    rescue ActiveRecord::RecordNotUnique
+      retry
+    end
 
     def self.for_project(project)
       self.where(project: project).first_or_initialize

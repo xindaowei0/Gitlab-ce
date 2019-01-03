@@ -1,10 +1,8 @@
 # frozen_string_literal: true
 
 class Projects::ErrorTrackingController < Projects::ApplicationController
-  before_action do
-    :check_feature_flag!
-    push_frontend_feature_flag(:error_tracking)
-  end
+  before_action :check_feature_flag!
+  before_action :push_feature_flag_to_frontend
 
   def list
   end
@@ -25,7 +23,7 @@ class Projects::ErrorTrackingController < Projects::ApplicationController
     return nil, [] unless settings
 
     ErrorTracking::SentryIssuesService
-      .new(settings.uri, settings.token)
+      .new(settings.api_uri, settings.token)
       .execute
   end
 
@@ -36,5 +34,9 @@ class Projects::ErrorTrackingController < Projects::ApplicationController
 
   def check_feature_flag!
     render_404 unless Feature.enabled?(:error_tracking, project)
+  end
+
+  def push_feature_flag_to_frontend
+    push_frontend_feature_flag(:error_tracking, current_user)
   end
 end
