@@ -3535,6 +3535,8 @@ describe Project do
 
     it 'contains a URL variable for every supported API version' do
       supported_versions = API::API.versions.select do |version|
+        next if version == 'v3'
+
         API::API.routes.select { |route| route.version == version }.many?
       end
 
