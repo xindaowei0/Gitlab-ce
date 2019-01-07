@@ -49,7 +49,7 @@ export default {
     },
     retryButtonClass() {
       let className =
-        'js-retry-button float-right btn btn-retry d-none d-md-block d-lg-block d-xl-block';
+        'js-retry-button float-right btn btn-retry';
       className +=
         this.job.status && this.job.recoverable ? ' btn-primary' : ' btn-inverted-secondary';
       return className;
@@ -145,22 +145,7 @@ export default {
             <i aria-hidden="true" data-hidden="true" class="fa fa-angle-double-right"></i>
           </gl-button>
         </div>
-        <div v-if="job.retry_path || job.new_issue_path" class="block retry-link">
-          <gl-link
-            v-if="job.new_issue_path"
-            :href="job.new_issue_path"
-            class="js-new-issue btn btn-success btn-inverted"
-            >{{ __('New issue') }}</gl-link
-          >
-          <gl-link
-            v-if="job.retry_path"
-            :href="job.retry_path"
-            class="js-retry-job btn btn-inverted-secondary"
-            data-method="post"
-            rel="nofollow"
-            >{{ __('Retry') }}</gl-link
-          >
-        </div>
+
         <div :class="{ block: renderBlock }">
           <detail-row
             v-if="job.duration"
