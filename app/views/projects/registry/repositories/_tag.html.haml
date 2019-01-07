@@ -4,7 +4,7 @@
     = clipboard_button(text: "docker pull #{tag.location}")
   %td
     - if tag.revision
-      %span.has-tooltip{ title: "#{tag.revision}" }
+      %span.monospace.has-tooltip{ title: "#{tag.revision}" }
         = tag.short_revision
     - else
       \-
