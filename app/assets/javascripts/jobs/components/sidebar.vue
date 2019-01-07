@@ -49,7 +49,7 @@ export default {
     },
     retryButtonClass() {
       let className =
-        'js-retry-button btn btn-retry';
+        'js-retry-job btn btn-retry';
       className +=
         this.job.status && this.job.recoverable ? ' btn-primary' : ' btn-inverted-secondary';
       return className;
@@ -138,7 +138,7 @@ export default {
               {{ __('Debug') }} 
               <icon 
                 name="external-link"
-                size="14" 
+                :size="14" 
               />
             </gl-link>
           </div>

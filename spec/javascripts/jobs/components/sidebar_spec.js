@@ -61,14 +61,6 @@ describe('Sidebar details block', () => {
   });
 
   describe('actions', () => {
-    it('should render link to new issue', () => {
-      expect(vm.$el.querySelector('.js-new-issue').getAttribute('href')).toEqual(
-        job.new_issue_path,
-      );
-
-      expect(vm.$el.querySelector('.js-new-issue').textContent.trim()).toEqual('New issue');
-    });
-
     it('should render link to retry job', () => {
       expect(vm.$el.querySelector('.js-retry-job').getAttribute('href')).toEqual(job.retry_path);
     });
