@@ -135,7 +135,11 @@ export default {
               class="js-terminal-link btn btn-primary btn-inverted visible-md-block visible-lg-block"
               target="_blank"
             >
-              {{ __('Debug') }} <icon name="external-link" />
+              {{ __('Debug') }} 
+              <icon 
+                name="external-link"
+                size="14" 
+              />
             </gl-link>
           </div>
 
