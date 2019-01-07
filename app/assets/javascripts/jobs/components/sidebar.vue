@@ -48,8 +48,7 @@ export default {
       return `${this.job.runner.description} (#${this.job.runner.id})`;
     },
     retryButtonClass() {
-      let className =
-        'js-retry-job btn btn-retry';
+      let className = 'js-retry-button btn btn-retry';
       className +=
         this.job.status && this.job.recoverable ? ' btn-primary' : ' btn-inverted-secondary';
       return className;
@@ -135,11 +134,7 @@ export default {
               class="js-terminal-link btn btn-primary btn-inverted visible-md-block visible-lg-block"
               target="_blank"
             >
-              {{ __('Debug') }} 
-              <icon 
-                name="external-link"
-                :size="14" 
-              />
+              {{ __('Debug') }} <icon name="external-link" :size="14" />
             </gl-link>
           </div>
 
