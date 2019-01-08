@@ -92,6 +92,10 @@ module QA
         find_element(name).set(true)
       end
 
+      def uncheck_element(name)
+        find_element(name).set(false)
+      end
+
       def click_element(name)
         find_element(name).click
       end
@@ -110,6 +114,14 @@ module QA
 
       def has_element?(name, wait: Capybara.default_max_wait_time)
         has_css?(element_selector_css(name), wait: wait)
+      end
+
+      def has_no_element?(name, wait: Capybara.default_max_wait_time)
+        has_no_css?(element_selector_css(name), wait: wait)
+      end
+
+      def has_text?(text)
+        page.has_text? text
       end
 
       def has_no_text?(text)
