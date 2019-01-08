@@ -69,7 +69,9 @@ module QA
           expect(branches).to have_branch_with_badge(second_branch, 'merged')
         end
 
-        Page::Project::Branches::Show.perform(&:delete_first_listed_branch)
+        Page::Project::Branches::Show.perform do |branches_view|
+          branches_view.delete_branch(third_branch)
+        end
 
         expect(page).not_to have_content(third_branch)
 
