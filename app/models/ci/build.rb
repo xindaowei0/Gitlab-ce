@@ -48,13 +48,14 @@ module Ci
     delegate :trigger_short_token, to: :trigger_request, allow_nil: true
 
     ##
-    # The "environment" field for builds is a String, and is the unexpanded name!
-    #
+    # Since Gitlab 11.5, deployments record started being generated right after
+    # ci_builds creation. So that we can look up environment through deployment
+    # without re-expanding scoped variables for expanded_environment_name.
     def persisted_environment
       return unless has_environment?
 
       strong_memoize(:persisted_environment) do
-        Environment.find_by(name: expanded_environment_name, project: project)
+        deployment.environment
       end
     end
 
