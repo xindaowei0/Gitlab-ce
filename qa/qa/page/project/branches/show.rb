@@ -15,9 +15,13 @@ module QA
             element :delete_merged_branches
           end
 
-          def delete_first_listed_branch
-            accept_alert do
-              all_elements(:remove_btn).first.click
+          def delete_branch(branch_name)
+            within_element(:all_branches) do
+              within(".js-branch-#{branch_name}") do
+                accept_alert do
+                  find_element(:remove_btn).click
+                end
+              end
             end
           end
 
