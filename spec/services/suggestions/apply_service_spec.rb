@@ -117,6 +117,96 @@ describe Suggestions::ApplyService do
         expect(commit.committer_email).to eq(user.commit_email)
         expect(commit.author_name).to eq(user.name)
       end
+
+      context 'when it fails to apply because the file was changed' do
+        it 'retries according to MAX_RETRIES' do
+          service = instance_double(Files::UpdateService)
+
+          expect(Files::UpdateService).to receive(:new)
+            .twice
+            .and_return(service)
+
+          allow(service).to receive(:execute)
+            .and_raise(Files::UpdateService::FileChangedError)
+
+          subject.execute(suggestion)
+        end
+      end
+
+      context 'more than one suggestion applied' do
+        let(:expected_content) do
+          <<-CONTENT.strip_heredoc
+            require 'fileutils'
+            require 'open3'
+
+            module Popen
+              extend self
+
+              def popen(cmd, path=nil)
+                unless cmd.is_a?(Array)
+                  raise RuntimeError, 'Explosion'
+                  # explosion?
+                end
+
+                path ||= Dir.pwd
+
+                xpto = {
+                  "PWD" => path
+                }
+
+                options = {
+                  chdir: path
+                }
+
+                unless File.directory?(path)
+                  FileUtils.mkdir_p(path)
+                end
+
+                @cmd_output = ""
+                @cmd_status = 0
+
+                Open3.popen3(vars, *cmd, options) do |stdin, stdout, stderr, wait_thr|
+                  @cmd_output << stdout.read
+                  @cmd_output << stderr.read
+                  @cmd_status = wait_thr.value.exitstatus
+                end
+
+                return @cmd_output, @cmd_status
+              end
+            end
+          CONTENT
+        end
+
+        let(:position_b) do
+          Gitlab::Diff::Position.new(old_path: "files/ruby/popen.rb",
+                                     new_path: "files/ruby/popen.rb",
+                                     old_line: nil,
+                                     new_line: 15,
+                                     diff_refs: merge_request.diff_refs)
+        end
+
+        let(:diff_note_b) do
+          create(:diff_note_on_merge_request, noteable: merge_request,
+                                              position: position_b,
+                                              project: project)
+        end
+
+        let(:suggestion_b) do
+          create(:suggestion, note: diff_note_b,
+                              from_content: "    vars = {\n",
+                              to_content: "    xpto = {\n")
+        end
+
+        it 'updates the file with content from both suggestions' do
+          subject.execute(suggestion)
+          subject.execute(suggestion_b)
+
+          blob = project.repository.blob_at_branch(merge_request.source_branch,
+                                                   position_b.new_path)
+
+          expect(blob.data).to eq(expected_content)
+        end
+      end
     end
 
     context 'fork-project' do

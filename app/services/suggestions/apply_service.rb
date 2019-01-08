@@ -2,6 +2,8 @@
 
 module Suggestions
   class ApplyService < ::BaseService
+    MAX_RETRIES = 2
+
     def initialize(current_user)
       @current_user = current_user
     end
@@ -11,6 +13,16 @@ module Suggestions
         return error('Suggestion is not appliable')
       end
 
+      retries ||= 0
+
+      apply(suggestion)
+    rescue Files::UpdateService::FileChangedError
+      retry if (retries += 1) < MAX_RETRIES
+    end
+
+    private
+
+    def apply(suggestion)
       params = file_update_params(suggestion)
       result = ::Files::UpdateService.new(suggestion.project, @current_user, params).execute
 
@@ -21,14 +33,11 @@ module Suggestions
       result
     end
 
-    private
-
     def file_update_params(suggestion)
-      diff_file = suggestion.diff_file
-
-      file_path = diff_file.file_path
-      branch_name = suggestion.noteable.source_branch
-      file_content = new_file_content(suggestion)
+      file_path = suggestion.file_path
+      branch_name = suggestion.branch
+      blob = suggestion.latest_branch_blob
+      file_content = new_file_content(suggestion, blob)
       commit_message = "Apply suggestion to #{file_path}"
 
       {
@@ -36,13 +45,13 @@ module Suggestions
         branch_name: branch_name,
         start_branch: branch_name,
         commit_message: commit_message,
-        file_content: file_content
+        file_content: file_content,
+        latest_commit_sha: blob.commit_id
       }
     end
 
-    def new_file_content(suggestion)
+    def new_file_content(suggestion, blob)
       range = suggestion.from_line_index..suggestion.to_line_index
-      blob = suggestion.diff_file.new_blob
 
       blob.load_all_data!
       content = blob.data.lines
