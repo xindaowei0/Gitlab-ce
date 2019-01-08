@@ -54,7 +54,7 @@ module MergeRequests
         merge_request, merge_request.project, current_user, merge_request.assignee)
     end
 
-    def create_merge_request_pipeline(merge_request, user)
+    def create_merge_request_pipeline(merge_request, user, sha: merge_request.diff_head_sha)
       return unless Feature.enabled?(:ci_merge_request_pipeline,
                                      merge_request.source_project,
                                      default_enabled: true)
@@ -62,10 +62,10 @@ module MergeRequests
       ##
       # UpdateMergeRequestsWorker could be retried by an exception.
       # MR pipelines should not be recreated in such case.
-      return if merge_request.merge_request_pipeline_exists?
+      return if merge_request.merge_request_pipeline_exists?(sha)
 
       Ci::CreatePipelineService
-        .new(merge_request.source_project, user, ref: merge_request.source_branch)
+        .new(merge_request.source_project, user, ref: merge_request.source_branch, checkout_sha: sha)
         .execute(:merge_request,
                  ignore_skip_ci: true,
                  save_on_errors: false,
