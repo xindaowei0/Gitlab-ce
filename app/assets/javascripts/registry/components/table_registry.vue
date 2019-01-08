@@ -80,7 +80,7 @@ export default {
             />
           </td>
           <td>
-            <span v-gl-tooltip.bottom :title="item.revision">{{ item.shortRevision }}</span>
+            <span class="monospace" v-gl-tooltip.bottom :title="item.revision">{{ item.shortRevision }}</span>
           </td>
           <td>
             {{ formatSize(item.size) }}
