@@ -1,7 +1,7 @@
 # Release Links (Asset) API
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab-ce/issues/41766) in GitLab 11.7.
-> - Using this API you can manipulate GitLab's [Release](../user/project/releases/index.md) entries.
+> - Using this API you can manipulate GitLab's [Release](../../user/project/releases/index.md) entries.
 
 ## List links of a release
 
@@ -125,7 +125,7 @@ PUT /projects/:id/releases/:tag_name/assets/links/:link_id
 | `url`        | string         | no | The URL of the link |
 
 NOTE: **NOTE**
-You have to specify at least one update column (i.e. `name` or `url`)
+You have to specify at least one of `name` or `url`
 
 Example request:
 
