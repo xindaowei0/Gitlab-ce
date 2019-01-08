@@ -128,14 +128,6 @@ export default {
               rel="nofollow"
               >{{ __('Cancel') }}</gl-link
             >
-            <gl-link
-              v-if="job.terminal_path"
-              :href="job.terminal_path"
-              class="js-terminal-link btn btn-primary btn-inverted visible-md-block visible-lg-block"
-              target="_blank"
-            >
-              {{ __('Debug') }} <icon name="external-link" :size="14" />
-            </gl-link>
           </div>
 
           <gl-button
@@ -147,6 +139,24 @@ export default {
             <i aria-hidden="true" data-hidden="true" class="fa fa-angle-double-right"></i>
           </gl-button>
         </div>
+
+        <div v-if="job.terminal_path || job.new_issue_path" class="block retry-link">
+          <gl-link
+            v-if="job.new_issue_path"
+            :href="job.new_issue_path"
+            class="js-new-issue btn btn-success btn-inverted"
+            >{{ __('New issue') }}</gl-link
+          >
+          <gl-link
+            v-if="job.terminal_path"
+            :href="job.terminal_path"
+            class="js-terminal-link btn btn-primary btn-inverted visible-md-block visible-lg-block"
+            target="_blank"
+          >
+            {{ __('Debug') }} <icon name="external-link" :size="14" />
+          </gl-link>
+        </div>
+
 
         <div :class="{ block: renderBlock }">
           <detail-row
