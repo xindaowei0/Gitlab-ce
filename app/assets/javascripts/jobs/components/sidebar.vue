@@ -157,7 +157,6 @@ export default {
           </gl-link>
         </div>
 
-
         <div :class="{ block: renderBlock }">
           <detail-row
             v-if="job.duration"

@@ -67,7 +67,7 @@ describe('Sidebar details block', () => {
       );
 
       expect(vm.$el.querySelector('.js-new-issue').textContent.trim()).toEqual('New issue');
-    })
+    });
 
     it('should render link to retry job', () => {
       expect(vm.$el.querySelector('.js-retry-button').getAttribute('href')).toEqual(job.retry_path);
