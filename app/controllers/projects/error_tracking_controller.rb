@@ -5,34 +5,33 @@ class Projects::ErrorTrackingController < Projects::ApplicationController
   before_action :authorize_read_environment!
   before_action :push_feature_flag_to_frontend
 
-  POLLING_INTERVAL = 30_000
+  POLLING_INTERVAL = 10_000
 
   def index
     respond_to do |format|
       format.html
       format.json do
         set_polling_interval
-        render_json
+        render_index_json
       end
     end
   end
 
   private
 
-  def render_json
+  def render_index_json
     service = ErrorTracking::ListIssuesService.new(project, current_user)
     result = service.execute
 
-    if result[:status] == :success
-      render json: {
-        errors: serialize_errors(result[:issues]),
-        external_url: service.external_url
-      }
-    else
-      render json: {
-        message: result[:message]
-      }, status: :unprocessable_entity
+    unless result[:status] == :success
+      return render json: { message: result[:message] },
+        status: :result[:http_status] || :bad_request
     end
+
+    render json: {
+      errors: serialize_errors(result[:issues]),
+      external_url: service.external_url
+    }
   end
 
   def set_polling_interval
