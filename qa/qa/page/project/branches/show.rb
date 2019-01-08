@@ -8,6 +8,9 @@ module QA
           view 'app/views/projects/branches/_branch.html.haml' do
             element :remove_btn
           end
+          view 'app/views/projects/branches/_panel.html.haml' do
+            element :all_branches
+          end
           view 'app/views/projects/branches/index.html.haml' do
             element :delete_merged_branches
           end
@@ -15,6 +18,14 @@ module QA
           def delete_first_listed_branch
             accept_alert do
               all_elements(:remove_btn).first.click
+            end
+          end
+
+          def has_branch_with_badge?(branch_name, badge)
+            within_element(:all_branches) do
+              within(".js-branch-#{branch_name} .badge") do
+                has_text?(badge)
+              end
             end
           end
 
