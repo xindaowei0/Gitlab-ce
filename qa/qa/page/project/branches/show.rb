@@ -25,6 +25,14 @@ module QA
             end
           end
 
+          def has_branch_title?(branch_title)
+            within_element(:all_branches) do
+              within(".item-title") do
+                has_text?(branch_title)
+              end
+            end
+          end
+
           def has_branch_with_badge?(branch_name, badge)
             within_element(:all_branches) do
               within(".js-branch-#{branch_name} .badge") do
