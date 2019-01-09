@@ -645,9 +645,8 @@ gitlab:assets:compile:
 
 gitlab:ui:visual:
   before_script: []
-  stage: test
   dependencies:
-    - gitlab:assets:compile
+    - compile-assets
   script:
     - mv public/ .public/
     - mkdir public/
