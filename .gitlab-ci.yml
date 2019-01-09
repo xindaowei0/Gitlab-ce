@@ -651,14 +651,13 @@ gitlab:ui:visual:
   script:
     - rm -r node_modules
     - git clone https://gitlab.com/gitlab-org/gitlab-ui.git
+    - cp public/assets/application-*.css gitlab-ui/styles/application.css
     - cd gitlab-ui
     - yarn install --frozen-lockfile
-    - yarn storybook-static
+    - CSS_URL=./application.css yarn storybook-static
     - mkdir public
     - mv storybook/* public
     - yarn test
-    # - mkdir public/
-    # - cp .public/assets/application-*.css public/application.css || true
   artifacts:
     paths:
       - public
