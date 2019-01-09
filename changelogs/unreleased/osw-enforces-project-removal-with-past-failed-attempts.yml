@@ -1,0 +1,5 @@
+---
+title: Enforces project removal with past failed attempts
+merge_request: 24269
+author:
+type: fixed

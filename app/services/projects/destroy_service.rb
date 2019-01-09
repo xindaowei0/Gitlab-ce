@@ -88,6 +88,9 @@ module Projects
 
       new_path = removal_path(path)
 
+      # Ensure no "+delete" path already exists from previous attempts.
+      gitlab_shell.remove_repository(project.repository_storage, new_path)
+
       if mv_repository(path, new_path)
         log_info(%Q{Repository "#{path}" moved to "#{new_path}" for project "#{project.full_path}"})
 
@@ -115,7 +118,7 @@ module Projects
 
     # rubocop: disable CodeReuse/ActiveRecord
     def mv_repository(from_path, to_path)
-      return true unless gitlab_shell.exists?(project.repository_storage, from_path + '.git')
+      return true unless repo_exists?(from_path)
 
       gitlab_shell.mv_repository(project.repository_storage, from_path, to_path)
     end

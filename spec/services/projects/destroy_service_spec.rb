@@ -281,6 +281,22 @@ describe Projects::DestroyService do
     end
   end
 
+  context 'when +deleted repo path was kept from previous removal attempts' do
+    let(:path) { project.disk_path + '.git' }
+
+    it 'enforces repository renaming' do
+      project.gitlab_shell.add_namespace(project.repository_storage, remove_path)
+
+      expect(project.gitlab_shell.exists?(project.repository_storage, path)).to be_truthy
+      expect(project.gitlab_shell.exists?(project.repository_storage, remove_path)).to be_truthy
+
+      Sidekiq::Testing.fake! { destroy_project(project, user, {}) }
+
+      expect(project.gitlab_shell.exists?(project.repository_storage, path)).to be_falsey
+      expect(project.gitlab_shell.exists?(project.repository_storage, remove_path)).to be_truthy
+    end
+  end
+
   context '#attempt_restore_repositories' do
     let(:path) { project.disk_path + '.git' }
 
