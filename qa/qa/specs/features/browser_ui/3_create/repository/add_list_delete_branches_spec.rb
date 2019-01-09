@@ -84,10 +84,8 @@ module QA
         page.refresh
         Page::Project::Branches::Show.perform do |branches_view|
           branches_view.wait_for_texts_not_to_be_visible([commit_message_of_second_branch])
+          expect(branches_view).not_to have_branch_title(second_branch)
         end
-
-        # @TODO: Assert specifically for the second-branch not being listed
-        expect(page).not_to have_content(commit_message_of_second_branch)
       end
     end
   end
