@@ -644,13 +644,17 @@ gitlab:assets:compile:
     - high-cpu
 
 gitlab:ui:visual:
+  image: dev.gitlab.org:5005/gitlab/gitlab-build-images:gitlab-puppeteer
   before_script: []
   dependencies:
     - compile-assets
   script:
-    - mv public/ .public/
-    - mkdir public/
-    - cp .public/assets/application-*.css public/application.css || true
+    - git clone https://gitlab.com/gitlab-org/gitlab-ui.git
+    - cd gitlab-ui
+    - yarn install
+    - yarn test
+    # - mkdir public/
+    # - cp .public/assets/application-*.css public/application.css || true
   artifacts:
     paths:
       - public
