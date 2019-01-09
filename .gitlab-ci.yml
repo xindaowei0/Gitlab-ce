@@ -643,6 +643,19 @@ gitlab:assets:compile:
     - gitlab-org-delivery
     - high-cpu
 
+gitlab:ui:visual:
+  before_script: []
+  stage: test
+  dependencies:
+    - gitlab:assets:compile
+  script:
+    - mv public/ .public/
+    - mkdir public/
+    - cp .public/assets/application-*.css public/application.css || true
+  artifacts:
+    paths:
+      - public
+
 karma:
   <<: *dedicated-no-docs-pull-cache-job
   <<: *use-pg
