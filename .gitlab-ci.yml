@@ -652,6 +652,9 @@ gitlab:ui:visual:
     - git clone https://gitlab.com/gitlab-org/gitlab-ui.git
     - cd gitlab-ui
     - yarn install
+    - yarn storybook-static
+    - mkdir public
+    - mv storybook/* public
     - yarn test
     # - mkdir public/
     # - cp .public/assets/application-*.css public/application.css || true
