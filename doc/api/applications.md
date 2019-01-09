@@ -2,7 +2,10 @@
 
 > [Introduced](https://gitlab.com/gitlab-org/gitlab-ce/merge_requests/8160) in GitLab 10.5.
 
-Applications API operates on [system OAuth applications](../integration/oauth_provider.md).
+Applications API operates on OAuth applications for:
+
+- [Using GitLab as an authentication provider](../integration/oauth_provider.md).
+- [Allowing access to GitLab resources on a user's behalf](oauth2.md).
 
 NOTE: **Note:**
 Only admin users can use the Applications API.
@@ -16,6 +19,8 @@ Returns `200` if the request succeeds.
 ```text
 POST /applications
 ```
+
+Parameters:
 
 | Attribute      | Type   | Required | Description                      |
 |:---------------|:-------|:---------|:---------------------------------|
