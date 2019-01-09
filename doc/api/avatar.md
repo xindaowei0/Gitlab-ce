@@ -29,13 +29,13 @@ Parameters:
 Example request:
 
 ```sh
-curl https://gitlab.example.com/api/v4/avatar?email=admin@example.com
+curl https://gitlab.example.com/api/v4/avatar?email=admin@example.com&size=32
 ```
 
 Example response:
 
 ```json
 {
-  "avatar_url": "https://www.gravatar.com/avatar/e64c7d89f26bd1972efa854d13d7dd61?s=80\u0026d=identicon"
+  "avatar_url": "https://www.gravatar.com/avatar/e64c7d89f26bd1972efa854d13d7dd61?s=64&d=identicon"
 }
 ```
