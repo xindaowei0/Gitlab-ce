@@ -649,6 +649,7 @@ gitlab:ui:visual:
   dependencies:
     - compile-assets
   script:
+    - rm -r node_modules
     - git clone https://gitlab.com/gitlab-org/gitlab-ui.git
     - cd gitlab-ui
     - yarn install --frozen-lockfile
