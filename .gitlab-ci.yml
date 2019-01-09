@@ -651,7 +651,7 @@ gitlab:ui:visual:
   script:
     - git clone https://gitlab.com/gitlab-org/gitlab-ui.git
     - cd gitlab-ui
-    - yarn install
+    - yarn install --frozen-lockfile
     - yarn storybook-static
     - mkdir public
     - mv storybook/* public
