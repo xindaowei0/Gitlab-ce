@@ -82,6 +82,10 @@ module Gitlab
       module Routable
         extend ActiveSupport::Concern
 
+        included do
+          has_one :route, as: :source, inverse_of: :source
+        end
+
         def full_path
           route&.path || build_full_path
         end
@@ -99,10 +103,12 @@ module Gitlab
         end
       end
 
+      # Route model
       class Route < ActiveRecord::Base
+        belongs_to :source, inverse_of: :route
       end
 
-      # Namespace model.
+      # Namespace model
       class Namespace < ActiveRecord::Base
         self.table_name = 'namespaces'
         self.inheritance_column = nil
@@ -113,10 +119,6 @@ module Gitlab
 
         has_many :projects, inverse_of: :parent
         has_many :namespaces, inverse_of: :parent
-
-        def route
-          Route.find_by(source_type: 'Namespace', source_id: self.id)
-        end
       end
 
       # ProjectRegistry model
@@ -172,10 +174,6 @@ module Gitlab
           end
         end
 
-        def route
-          Route.find_by(source_type: 'Project', source_id: self.id)
-        end
-
         def storage
           @storage ||=
             if hashed_storage?
@@ -192,7 +190,11 @@ module Gitlab
       end
 
       def perform(start_id, stop_id)
+        ActiveRecord::Base.logger = Logger.new(STDOUT)
+
         Gitlab::Database.bulk_insert(:project_repositories, project_repositories(start_id, stop_id))
+
+        ActiveRecord::Base.logger = nil
       end
 
       private
@@ -205,6 +207,7 @@ module Gitlab
       def project_repositories(start_id, stop_id)
         projects
           .without_project_repository
+          .includes(:parent, :route, parent: [:route]).references(:namespaces)
           .where(id: start_id..stop_id)
           .map { |project| build_attributes_for_project(project) }
           .compact
