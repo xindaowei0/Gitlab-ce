@@ -660,7 +660,7 @@ gitlab:ui:visual:
     - yarn test
   artifacts:
     paths:
-      - public
+      - storybook
 
 karma:
   <<: *dedicated-no-docs-pull-cache-job
