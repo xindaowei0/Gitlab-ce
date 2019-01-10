@@ -655,6 +655,7 @@ gitlab:ui:visual:
     - cp public/assets/application-*.css gitlab-ui/styles/application.css
     - cd gitlab-ui
     - yarn install
+    - yarn add @storybook/addon-storyshots@4.0.0-alpha.18 @storybook/addon-storyshots-puppeteer@4.0.0-alpha.18
     - CSS_URL=./application.css yarn test --detectOpenHandles
   artifacts:
     paths:
