@@ -654,10 +654,7 @@ gitlab:ui:visual:
     - cp public/assets/application-*.css gitlab-ui/styles/application.css
     - cd gitlab-ui
     - yarn install --frozen-lockfile
-    - CSS_URL=./application.css yarn storybook-static
-    - mkdir public
-    - mv storybook/* public
-    - yarn test
+    - CSS_URL=./application.css yarn test
   artifacts:
     paths:
       - gitlab-ui
