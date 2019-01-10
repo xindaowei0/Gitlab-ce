@@ -654,7 +654,7 @@ gitlab:ui:visual:
     - git clone https://gitlab.com/gitlab-org/gitlab-ui.git
     - cp public/assets/application-*.css gitlab-ui/styles/application.css
     - cd gitlab-ui
-    - yarn install --frozen-lockfile
+    - yarn install
     - CSS_URL=./application.css yarn test --detectOpenHandles
   artifacts:
     paths:
