@@ -6,7 +6,7 @@ to sign in to other services.
 If you want to use:
 
 - Other OAuth authentication service providers to sign in to
-  GitLab, please see the [OAuth2 client documentation](omniauth.md).
+  GitLab, see the [OAuth2 client documentation](omniauth.md).
 - The related API, see [Applications API](../api/applications.md).
 
 ## Introduction to OAuth
