@@ -645,6 +645,7 @@ gitlab:assets:compile:
 
 gitlab:ui:visual:
   image: dev.gitlab.org:5005/gitlab/gitlab-build-images:gitlab-puppeteer
+  retry: 2
   before_script: []
   dependencies:
     - compile-assets
