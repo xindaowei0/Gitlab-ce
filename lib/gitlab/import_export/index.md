@@ -5,7 +5,7 @@ Troubleshooing and general development guidelines and tips for the [Import/Expor
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i> Based on the [Import/Export 201 presentation available on YouTube](https://www.youtube.com/watch?v=V3i1OfExotE)
 
 - [Troubleshooting commands](#troubleshooting-commands)
-- [Troubleshooting - performance](#troubleshooting---performance)
+- [Troubleshooting - performance](#troubleshooting-performance-issues)
 - [Security](#security)
 - [Versioning](#versioning)
 - [Version history](#version-history)
@@ -28,7 +28,7 @@ grep "Import/Export error" /var/log/gitlab/sidekiq/current
 grep "Import/Export backtrace" /var/log/gitlab/sidekiq/current
 ```
 
-## Troubleshooting - performance
+## Troubleshooting performance issues
 
 Current performance problems using the Import/Export
 
