@@ -7,7 +7,7 @@ If you want to use:
 
 - Other OAuth authentication service providers to sign in to
   GitLab, please see the [OAuth2 client documentation](omniauth.md).
-- Use the related API, see [Applications API](../api/applications.md).
+- The related API, see [Applications API](../api/applications.md).
 
 ## Introduction to OAuth
 
