@@ -187,7 +187,7 @@ MSG
 ## Versioning
 
 Import/Export does not use strict semver, since it has frequent constant changes
-during a single GitLab release. It does however update when there is a breaking change.
+during a single GitLab release. It does require an update when there is a breaking change.
 
 ```ruby
 # ImportExport
