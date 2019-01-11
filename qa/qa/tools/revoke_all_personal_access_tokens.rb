@@ -30,9 +30,11 @@ module QA
         Page::Main::Menu.perform(&:go_to_profile_settings)
         Page::Profile::Menu.perform(&:click_access_tokens)
 
+        token_name = 'api-test-token'
+
         Page::Profile::PersonalAccessTokens.perform do |page|
-          while page.has_token_row_for_name?('api-test-token')
-            page.revoke_first_token_with_name('api-test-token')
+          while page.has_token_row_for_name?(token_name)
+            page.revoke_first_token_with_name(token_name)
             print "\e[32m.\e[0m"
           end
         end
