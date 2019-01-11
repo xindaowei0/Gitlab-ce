@@ -8,15 +8,17 @@ require 'net/protocol.rb'
 
 module QA
   module Tools
-    module RevokeAllPersonalAccessTokens
-      def self.run
+    class RevokeAllPersonalAccessTokens
+      def run
         do_run
       rescue Net::ReadTimeout
         STDOUT.puts 'Net::ReadTimeout during run. Trying again'
         run
       end
 
-      def self.do_run
+      private
+
+      def do_run
         raise ArgumentError, "Please provide GITLAB_USERNAME" unless ENV['GITLAB_USERNAME']
         raise ArgumentError, "Please provide GITLAB_PASSWORD" unless ENV['GITLAB_PASSWORD']
         raise ArgumentError, "Please provide GITLAB_ADDRESS" unless ENV['GITLAB_ADDRESS']
