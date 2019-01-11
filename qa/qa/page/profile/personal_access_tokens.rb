@@ -27,6 +27,22 @@ module QA
         def created_access_token
           page.find('#created-personal-access-token').value
         end
+
+        def has_token_row_for_name?(token_name)
+          page.has_css?('tr', text: token_name, wait: 1.0)
+        end
+
+        def first_token_row_for_name(token_name)
+          page.find('tr', text: token_name, match: :first, wait: 1.0)
+        end
+
+        def revoke_first_token_with_name(token_name)
+          within first_token_row_for_name(token_name) do
+            accept_confirm do
+              find('.btn-danger', text: 'Revoke').click
+            end
+          end
+        end
       end
     end
   end
