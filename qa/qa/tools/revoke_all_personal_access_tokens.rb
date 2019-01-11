@@ -4,19 +4,19 @@ require_relative '../../qa'
 require 'net/protocol.rb'
 # This script revokes all personal access tokens with the name of 'api-test-token' on the host specified by GITLAB_ADDRESS
 # Required environment variables: GITLAB_USERNAME, GITLAB_PASSWORD and GITLAB_ADDRESS
-# Run `ruby revoke_all_personal_access_tokens.rb`
+# Run `rake revoke_personal_access_tokens`
 
 module QA
   module Tools
-    class RevokeAllPersonalAccessTokens
-      def run
+    module RevokeAllPersonalAccessTokens
+      def self.run
         do_run
       rescue Net::ReadTimeout
         STDOUT.puts 'Net::ReadTimeout during run. Trying again'
         run
       end
 
-      def do_run
+      def self.do_run
         raise ArgumentError, "Please provide GITLAB_USERNAME" unless ENV['GITLAB_USERNAME']
         raise ArgumentError, "Please provide GITLAB_PASSWORD" unless ENV['GITLAB_PASSWORD']
         raise ArgumentError, "Please provide GITLAB_ADDRESS" unless ENV['GITLAB_ADDRESS']
@@ -31,12 +31,10 @@ module QA
         Page::Profile::PersonalAccessTokens.perform do |page|
           while page.has_token_row_for_name?('api-test-token')
             page.revoke_first_token_with_name('api-test-token')
-            print "\e[32m#.\e[0m"
+            print "\e[32m.\e[0m"
           end
         end
       end
     end
   end
 end
-
-QA::Tools::RevokeAllPersonalAccessTokens.new.run
