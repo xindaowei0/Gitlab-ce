@@ -56,6 +56,7 @@ The following API resources are available:
   - [Project import/export](project_import_export.md)
   - [Project import from GitHub](import.md)
   - [Project remote mirrors](project_remote_mirrors.md)
+  - [Project mirror](project_mirror.md)
   - [Project members](members.md)
   - [Project milestones](milestones.md)
   - [Project snippets](project_snippets.md)
