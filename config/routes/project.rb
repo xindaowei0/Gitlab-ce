@@ -247,6 +247,7 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
       end
 
       namespace :serverless do
+        get '/functions/:environment_id/:id', to: 'functions#show'
         resources :functions, only: [:index]
       end
 
@@ -441,6 +442,8 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
           post :cleanup
         end
       end
+
+      resources :error_tracking, only: [:index], controller: :error_tracking
 
       # Since both wiki and repository routing contains wildcard characters
       # its preferable to keep it below all other project routes
