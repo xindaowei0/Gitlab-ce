@@ -34,7 +34,7 @@ module QA
             configure_identity('GitLab QA', 'root@gitlab.com')
             commit_file(file_1_master, 'Test file content', first_commit_message_of_master_branch)
             push_changes
-            checkout_new_branch(second_branch)
+            checkout(second_branch, new_branch: true)
             commit_file(file_second_branch, 'File 2 content', commit_message_of_second_branch)
             push_changes(second_branch)
             checkout(master_branch)
@@ -47,7 +47,7 @@ module QA
             push_changes
             merge(second_branch)
             push_changes
-            checkout_new_branch(third_branch)
+            checkout(third_branch, new_branch: true)
             commit_file(file_third_branch, 'File 3 content', commit_message_of_third_branch)
             push_changes(third_branch)
           end
