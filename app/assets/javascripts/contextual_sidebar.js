@@ -14,35 +14,35 @@ export default class ContextualSidebar {
     this.$page = $('.layout-page');
     this.$sidebar = $('.nav-sidebar');
 
-    if (this.$sidebar.length) {
-      this.$innerScroll = $('.nav-sidebar-inner-scroll', this.$sidebar);
-      this.$overlay = $('.mobile-overlay');
-      this.$openSidebar = $('.toggle-mobile-nav');
-      this.$closeSidebar = $('.close-nav-button');
-      this.$sidebarToggle = $('.js-toggle-sidebar');
-    }
+    if (!this.$sidebar.length) return;
+
+    this.$innerScroll = $('.nav-sidebar-inner-scroll', this.$sidebar);
+    this.$overlay = $('.mobile-overlay');
+    this.$openSidebar = $('.toggle-mobile-nav');
+    this.$closeSidebar = $('.close-nav-button');
+    this.$sidebarToggle = $('.js-toggle-sidebar');
   }
 
   bindEvents() {
-    if (this.$sidebar.length) {
-      document.addEventListener('click', e => {
-        if (
-          !e.target.closest('.nav-sidebar') &&
-          (bp.getBreakpointSize() === 'sm' || bp.getBreakpointSize() === 'md')
-        ) {
-          this.toggleCollapsedSidebar(true, true);
-        }
-      });
-      this.$openSidebar.on('click', () => this.toggleSidebarNav(true));
-      this.$closeSidebar.on('click', () => this.toggleSidebarNav(false));
-      this.$overlay.on('click', () => this.toggleSidebarNav(false));
-      this.$sidebarToggle.on('click', () => {
-        const value = !this.$sidebar.hasClass('sidebar-collapsed-desktop');
-        this.toggleCollapsedSidebar(value, true);
-      });
+    if (!this.$sidebar.length) return;
 
-      $(window).on('resize', () => _.debounce(this.render(), 100));
-    }
+    document.addEventListener('click', e => {
+      if (
+        !e.target.closest('.nav-sidebar') &&
+        (bp.getBreakpointSize() === 'sm' || bp.getBreakpointSize() === 'md')
+      ) {
+        this.toggleCollapsedSidebar(true, true);
+      }
+    });
+    this.$openSidebar.on('click', () => this.toggleSidebarNav(true));
+    this.$closeSidebar.on('click', () => this.toggleSidebarNav(false));
+    this.$overlay.on('click', () => this.toggleSidebarNav(false));
+    this.$sidebarToggle.on('click', () => {
+      const value = !this.$sidebar.hasClass('sidebar-collapsed-desktop');
+      this.toggleCollapsedSidebar(value, true);
+    });
+
+    $(window).on('resize', () => _.debounce(this.render(), 100));
   }
 
   static setCollapsedCookie(value) {
@@ -82,15 +82,15 @@ export default class ContextualSidebar {
   }
 
   render() {
-    if (this.$sidebar.length) {
-      const breakpoint = bp.getBreakpointSize();
+    if (!this.$sidebar.length) return;
 
-      if (breakpoint === 'sm' || breakpoint === 'md') {
-        this.toggleCollapsedSidebar(true, false);
-      } else if (breakpoint === 'lg') {
-        const collapse = parseBoolean(Cookies.get('sidebar_collapsed'));
-        this.toggleCollapsedSidebar(collapse, false);
-      }
+    const breakpoint = bp.getBreakpointSize();
+
+    if (breakpoint === 'sm' || breakpoint === 'md') {
+      this.toggleCollapsedSidebar(true, false);
+    } else if (breakpoint === 'lg') {
+      const collapse = parseBoolean(Cookies.get('sidebar_collapsed'));
+      this.toggleCollapsedSidebar(collapse, false);
     }
   }
 }
