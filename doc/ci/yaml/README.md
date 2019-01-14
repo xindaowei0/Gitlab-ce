@@ -78,35 +78,6 @@ A job is defined by a list of parameters that define the job behavior.
 | [retry](#retry)                                  | no       | Define when and how many times a job can be auto-retried in case of a failure |
 | [parallel](#parallel)                            | no       | Defines how many instances of a job should be run in parallel |
 
-### `pages`
-
-`pages` is a special job that is used to upload static content to GitLab that
-can be used to serve your website. It has a special syntax, so the two
-requirements below must be met:
-
-1. Any static content must be placed under a `public/` directory
-1. `artifacts` with a path to the `public/` directory must be defined
-
-The example below simply moves all files from the root of the project to the
-`public/` directory. The `.public` workaround is so `cp` doesn't also copy
-`public/` to itself in an infinite loop:
-
-```yaml
-pages:
-  stage: deploy
-  script:
-    - mkdir .public
-    - cp -r * .public
-    - mv .public public
-  artifacts:
-    paths:
-      - public
-  only:
-    - master
-```
-
-Read more on [GitLab Pages user documentation](../../user/project/pages/index.md).
-
 ## `image` and `services`
 
 This allows to specify a custom Docker image and a list of services that can be
@@ -1832,7 +1803,7 @@ We currently do not support using YAML aliases across different YAML files
 sourced by `include`. You must only refer to aliases in the same file. Instead
 of using YAML anchors you can use [`extends` keyword](#extends).
 
-### `extends`
+## `extends`
 
 > Introduced in GitLab 11.3.
 
@@ -1914,6 +1885,35 @@ spinach:
 ```
 
 `extends` works across configuration files combined with [`include`](#include).
+
+## `pages`
+
+`pages` is a special job that is used to upload static content to GitLab that
+can be used to serve your website. It has a special syntax, so the two
+requirements below must be met:
+
+1. Any static content must be placed under a `public/` directory
+1. `artifacts` with a path to the `public/` directory must be defined
+
+The example below simply moves all files from the root of the project to the
+`public/` directory. The `.public` workaround is so `cp` doesn't also copy
+`public/` to itself in an infinite loop:
+
+```yaml
+pages:
+  stage: deploy
+  script:
+    - mkdir .public
+    - cp -r * .public
+    - mv .public public
+  artifacts:
+    paths:
+      - public
+  only:
+    - master
+```
+
+Read more on [GitLab Pages user documentation](../../user/project/pages/index.md).
 
 ## `variables`
 
