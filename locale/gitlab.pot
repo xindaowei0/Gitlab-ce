@@ -8712,6 +8712,15 @@ msgid_plural "replies"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "series|%{itemFirst} and %{itemLast}"
+msgstr ""
+
+msgid "series|%{item}, %{nextItem}"
+msgstr ""
+
+msgid "series|%{item}, and %{nextItem}"
+msgstr ""
+
 msgid "should be higher than %{access} inherited membership from group %{group_name}"
 msgstr ""
 
