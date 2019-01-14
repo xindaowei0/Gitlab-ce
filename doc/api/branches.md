@@ -116,117 +116,13 @@ Example response:
 
 ## Protect repository branch
 
-NOTE: **Note:**
-This API endpoint is deprecated in favor of [`POST /projects/:id/protected_branches`](protected_branches.md#protect-repository-branches).
-
-Protects a single project repository branch.
-
-This is an idempotent function. Protecting an already protected repository branch still returns a `200 OK`
-status code.
-
-```text
-PUT /projects/:id/repository/branches/:branch/protect
-```
-
-Parameters:
-
-| Attribute              | Type           | Required | Description                                                                                                  |
-|:-----------------------|:---------------|:---------|:-------------------------------------------------------------------------------------------------------------|
-| `id`                   | integer/string | yes      | ID or [URL-encoded path of the project](README.md#namespaced-path-encoding) owned by the authenticated user. |
-| `branch`               | string         | yes      | Name of the branch.                                                                                          |
-| `developers_can_push`  | boolean        | no       | Flag that indicates if developers can push to the branch.                                                    |
-| `developers_can_merge` | boolean        | no       | Flag that indicates if developers can merge to the branch.                                                   |
-
-Example request:
-
-```sh
-curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" https://gitlab.example.com/api/v4/projects/5/repository/branches/master/protect?developers_can_push=true&developers_can_merge=true
-```
-
-Example response:
-
-```json
-{
-  "commit": {
-    "author_email": "john@example.com",
-    "author_name": "John Smith",
-    "authored_date": "2012-06-27T05:51:39-07:00",
-    "committed_date": "2012-06-28T03:44:20-07:00",
-    "committer_email": "john@example.com",
-    "committer_name": "John Smith",
-    "id": "7b5c3cc8be40ee161ae89a06bba6229da1032a0c",
-    "short_id": "7b5c3cc",
-    "title": "add projects API",
-    "message": "add projects API",
-    "parent_ids": [
-      "4ad91d3c1144c406e50c7b33bae684bd6837faf8"
-    ]
-  },
-  "name": "master",
-  "merged": false,
-  "protected": true,
-  "default": true,
-  "developers_can_push": true,
-  "developers_can_merge": true,
-  "can_push": true
-}
-```
+See [`POST /projects/:id/protected_branches`](protected_branches.md#protect-repository-branches) for
+information on protecting repository branches.
 
 ## Unprotect repository branch
 
-NOTE: **Note:**
-This API endpoint is deprecated in favor of [`DELETE /projects/:id/protected_branches/:name`](protected_branches.md#unprotect-repository-branches).
-
-Unprotects a single project repository branch.
-
-This is an idempotent function. Unprotecting an already unprotected repository branch still returns a `200 OK`
-status code.
-
-```text
-PUT /projects/:id/repository/branches/:branch/unprotect
-```
-
-Parameters:
-
-| Attribute | Type           | Required | Description                                                                                                  |
-|:----------|:---------------|:---------|:-------------------------------------------------------------------------------------------------------------|
-| `id`      | integer/string | yes      | ID or [URL-encoded path of the project](README.md#namespaced-path-encoding) owned by the authenticated user. |
-| `branch`  | string         | yes      | Name of the branch.                                                                                          |
-
-Example request:
-
-```sh
-curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" https://gitlab.example.com/api/v4/projects/5/repository/branches/master/unprotect
-```
-
-Example response:
-
-```json
-{
-  "commit": {
-    "author_email": "john@example.com",
-    "author_name": "John Smith",
-    "authored_date": "2012-06-27T05:51:39-07:00",
-    "committed_date": "2012-06-28T03:44:20-07:00",
-    "committer_email": "john@example.com",
-    "committer_name": "John Smith",
-    "id": "7b5c3cc8be40ee161ae89a06bba6229da1032a0c",
-    "short_id": "7b5c3cc",
-    "title": "add projects API",
-    "message": "add projects API",
-    "parent_ids": [
-      "4ad91d3c1144c406e50c7b33bae684bd6837faf8"
-    ]
-  },
-  "name": "master",
-  "merged": false,
-  "protected": false,
-  "default": true,
-  "developers_can_push": false,
-  "developers_can_merge": false,
-  "can_push": true
-}
-```
+See [`DELETE /projects/:id/protected_branches/:name`](protected_branches.md#unprotect-repository-branches)
+for information on unprotecting repository branches.
 
 ## Create repository branch
 
