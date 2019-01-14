@@ -172,8 +172,6 @@ export const subItemsMouseLeave = relatedTarget => {
 };
 
 export default () => {
-  console.log('Init Fly Out Nav');
-
   sidebar = document.querySelector('.nav-sidebar');
 
   if (!sidebar) return;
