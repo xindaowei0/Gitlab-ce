@@ -13,31 +13,36 @@ export default class ContextualSidebar {
   initDomElements() {
     this.$page = $('.layout-page');
     this.$sidebar = $('.nav-sidebar');
-    this.$innerScroll = $('.nav-sidebar-inner-scroll', this.$sidebar);
-    this.$overlay = $('.mobile-overlay');
-    this.$openSidebar = $('.toggle-mobile-nav');
-    this.$closeSidebar = $('.close-nav-button');
-    this.$sidebarToggle = $('.js-toggle-sidebar');
+
+    if (this.$sidebar.length) {
+      this.$innerScroll = $('.nav-sidebar-inner-scroll', this.$sidebar);
+      this.$overlay = $('.mobile-overlay');
+      this.$openSidebar = $('.toggle-mobile-nav');
+      this.$closeSidebar = $('.close-nav-button');
+      this.$sidebarToggle = $('.js-toggle-sidebar');
+    }
   }
 
   bindEvents() {
-    document.addEventListener('click', e => {
-      if (
-        !e.target.closest('.nav-sidebar') &&
-        (bp.getBreakpointSize() === 'sm' || bp.getBreakpointSize() === 'md')
-      ) {
-        this.toggleCollapsedSidebar(true);
-      }
-    });
-    this.$openSidebar.on('click', () => this.toggleSidebarNav(true));
-    this.$closeSidebar.on('click', () => this.toggleSidebarNav(false));
-    this.$overlay.on('click', () => this.toggleSidebarNav(false));
-    this.$sidebarToggle.on('click', () => {
-      const value = !this.$sidebar.hasClass('sidebar-collapsed-desktop');
-      this.toggleCollapsedSidebar(value);
-    });
+    if (this.$sidebar.length) {
+      document.addEventListener('click', e => {
+        if (
+          !e.target.closest('.nav-sidebar') &&
+          (bp.getBreakpointSize() === 'sm' || bp.getBreakpointSize() === 'md')
+        ) {
+          this.toggleCollapsedSidebar(true, true);
+        }
+      });
+      this.$openSidebar.on('click', () => this.toggleSidebarNav(true));
+      this.$closeSidebar.on('click', () => this.toggleSidebarNav(false));
+      this.$overlay.on('click', () => this.toggleSidebarNav(false));
+      this.$sidebarToggle.on('click', () => {
+        const value = !this.$sidebar.hasClass('sidebar-collapsed-desktop');
+        this.toggleCollapsedSidebar(value, true);
+      });
 
-    $(window).on('resize', () => _.debounce(this.render(), 100));
+      $(window).on('resize', () => _.debounce(this.render(), 100));
+    }
   }
 
   static setCollapsedCookie(value) {
@@ -53,16 +58,19 @@ export default class ContextualSidebar {
     this.$sidebar.removeClass('sidebar-collapsed-desktop');
   }
 
-  toggleCollapsedSidebar(collapsed) {
+  toggleCollapsedSidebar(collapsed, saveCookie) {
     const breakpoint = bp.getBreakpointSize();
 
     if (this.$sidebar.length) {
       this.$sidebar.toggleClass('sidebar-collapsed-desktop', collapsed);
       this.$page.toggleClass('page-with-icon-sidebar', breakpoint === 'sm' ? true : collapsed);
     }
-    ContextualSidebar.setCollapsedCookie(collapsed);
 
-    this.toggleSidebarOverflow();
+    if (saveCookie) {
+      ContextualSidebar.setCollapsedCookie(collapsed);
+    }
+
+    requestIdleCallback(this.toggleSidebarOverflow);
   }
 
   toggleSidebarOverflow() {
@@ -74,13 +82,15 @@ export default class ContextualSidebar {
   }
 
   render() {
-    const breakpoint = bp.getBreakpointSize();
+    if (this.$sidebar.length) {
+      const breakpoint = bp.getBreakpointSize();
 
-    if (breakpoint === 'sm' || breakpoint === 'md') {
-      this.toggleCollapsedSidebar(true);
-    } else if (breakpoint === 'lg') {
-      const collapse = parseBoolean(Cookies.get('sidebar_collapsed'));
-      this.toggleCollapsedSidebar(collapse);
+      if (breakpoint === 'sm' || breakpoint === 'md') {
+        this.toggleCollapsedSidebar(true, false);
+      } else if (breakpoint === 'lg') {
+        const collapse = parseBoolean(Cookies.get('sidebar_collapsed'));
+        this.toggleCollapsedSidebar(collapse, false);
+      }
     }
   }
 }
