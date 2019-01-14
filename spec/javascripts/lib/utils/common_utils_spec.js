@@ -368,7 +368,8 @@ describe('common_utils', () => {
     it('is idempotent', () => {
       const input = ['true', 'false', 'something', null];
       input.forEach(value => {
-        expect(parseBoolean(parseBoolean(value))).toBe(parseBoolean(value));
+        const result = parseBoolean(value);
+        expect(parseBoolean(result)).toBe(result);
       });
     });
   });
