@@ -213,6 +213,43 @@ describe QA::Resource::Base do
           .to raise_error(described_class::NoValueError, "No value was computed for no_block of #{resource.class.name}.")
       end
     end
+
+    context 'when multiple resources have the same attribute name' do
+      let(:base) do
+        Class.new(QA::Resource::Base) do
+          def fabricate!
+            'any'
+          end
+
+          def self.current_url
+            'http://stub'
+          end
+        end
+      end
+
+      let(:resource_a) do
+        Class.new(base) do
+          attribute :test do
+            'block'
+          end
+        end
+      end
+      let(:resource_b) do
+        Class.new(base) do
+          attribute :test do
+            'different block'
+          end
+        end
+      end
+
+      it 'has unique attribute values' do
+        result_a = resource_a.fabricate!(resource: resource_a.new)
+        result_b = resource_b.fabricate!(resource: resource_b.new)
+
+        expect(result_a.test).to eq 'block'
+        expect(result_b.test).to eq 'different block'
+      end
+    end
   end
 
   describe '#web_url' do
