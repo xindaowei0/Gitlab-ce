@@ -39,6 +39,15 @@ describe Projects::UpdateRemoteMirrorService do
       expect(result[:status]).to eq(:success)
     end
 
+    it 'resets the error_notification_sent after success' do
+      stub_fetch_remote(project, remote_name: remote_name, ssh_auth: remote_mirror)
+      remote_mirror.update_column(:error_notification_sent, true)
+
+      service.execute(remote_mirror)
+
+      expect(remote_mirror.reload.error_notification_sent).to be_falsey
+    end
+
     context 'when syncing all branches' do
       it "push all the branches the first time" do
         stub_fetch_remote(project, remote_name: remote_name, ssh_auth: remote_mirror)

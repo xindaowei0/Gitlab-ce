@@ -61,7 +61,10 @@ class RemoteMirror < ActiveRecord::Base
 
       timestamp = Time.now
       remote_mirror.update!(
-        last_update_at: timestamp, last_successful_update_at: timestamp, last_error: nil
+        error_notification_sent: false,
+        last_update_at: timestamp,
+        last_successful_update_at: timestamp,
+        last_error: nil
       )
     end
 
@@ -177,6 +180,10 @@ class RemoteMirror < ActiveRecord::Base
     # If this fails or the remote already exists, we won't know due to
     # https://gitlab.com/gitlab-org/gitaly/issues/1317
     project.repository.add_remote(remote_name, remote_url)
+  end
+
+  def after_sent_notification
+    update_column(:error_notification_sent, true)
   end
 
   private
