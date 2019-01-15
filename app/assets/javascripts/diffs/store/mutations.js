@@ -239,4 +239,13 @@ export default {
   [types.SET_HIGHLIGHTED_ROW](state, lineCode) {
     state.highlightedRow = lineCode;
   },
+  [types.SET_DIFF_LINES](state, { filePath, data }) {
+    state.diffFiles = state.diffFiles.map(file => {
+      if (file.file_path === filePath) {
+        return { ...file, ...data };
+      }
+
+      return file;
+    });
+  },
 };
