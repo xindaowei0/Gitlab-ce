@@ -11,7 +11,7 @@ function hideEndFade($scrollingTabs) {
   });
 }
 
-function doInitDeferred() {
+function initDeferred() {
   $(document).trigger('init.scrolling-tabs');
 }
 
@@ -59,5 +59,5 @@ export default function initLayoutNav() {
     });
   });
 
-  requestIdleCallback(doInitDeferred);
+  requestIdleCallback(initDeferred);
 }

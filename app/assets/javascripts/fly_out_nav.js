@@ -24,7 +24,7 @@ export const slope = (a, b) => (b.y - a.y) / (b.x - a.x);
 let headerHeight = 50;
 
 export const getHeaderHeight = () => headerHeight;
-const initHeaderHeight = () => {
+const setHeaderHeight = () => {
   headerHeight = sidebar.offsetTop;
 };
 
@@ -189,7 +189,7 @@ export default () => {
     });
   }
 
-  requestIdleCallback(initHeaderHeight);
+  requestIdleCallback(setHeaderHeight);
 
   items.forEach(el => {
     const subItems = el.querySelector('.sidebar-sub-level-items');
