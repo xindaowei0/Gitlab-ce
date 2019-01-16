@@ -53,11 +53,7 @@ See `spec/support/migrations_helpers.rb` for all the available helpers.
 ```ruby
 require 'spec_helper'
 
-# Load a migration class.
-
-require Rails.root.join('db', 'post_migrate', '20170526185842_migrate_pipeline_stages.rb')
-
-describe MigratePipelineStages, :migration do
+describe MigratePipelineStages, :migration, schema: 20170526185842 do
 
   # Create test data - pipeline and CI/CD jobs.
 
