@@ -19,15 +19,51 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" https://gitlab.example.com/ap
 Example response:
 
 ```json
-[
-  {
-    "id": 1,
-    "name": "review/fix-foo",
-    "slug": "review-fix-foo-dfjre3",
-    "external_url": "https://review-fix-foo-dfjre3.example.gitlab.com"
-  }
-]
+{
+  "environments": [
+    {
+      "id": 1,
+      "name": "review/fix-foo",
+      "state": "available",
+      "slug": "review-fix-foo-dfjre3",
+      "external_url": "https://review-fix-foo-dfjre3.example.gitlab.com"
+    }
+  ],
+  "available_count": 1,
+  "stopped_count": 0
+}
 ```
+
+#### Optional Parameters
+
+In addition to the following, this function takes pagination parameters `page` and `per_page` to restrict the list of users.
+
+| Attribute | Type    | Description           |
+| --------- | ------- | --------------------- |
+| `scope`     | string  | Limit environments by state (`available` or `stopped`) |
+| `nested`    | boolean | Return subset of environments representing folders (See below) |
+
+Example nested response:
+```json
+{
+  "environments": [
+    {
+      "name": "review",
+      "size": 1,
+      "latest": {
+        "id": 1,
+        "name": "review/fix-foo",
+        "state": "available",
+        "slug": "review-fix-foo-dfjre3",
+        "external_url": "https://review-fix-foo-dfjre3.example.gitlab.com"
+      }
+    }
+  ],
+  "available_count": 1,
+  "stopped_count": 0
+}
+```
+The latest deployment for each folder will be available in the response.
 
 ## Create a new environment
 
