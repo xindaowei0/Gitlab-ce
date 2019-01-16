@@ -24,12 +24,13 @@ class Projects::EnvironmentsController < Projects::ApplicationController
       format.json do
         Gitlab::PollingInterval.set_header(response, interval: 3_000)
 
+        serializer = EnvironmentSerializer
+          .new(project: @project, current_user: @current_user)
+          .with_pagination(request, response)
+        serializer = serializer.within_folders if params[:nested]
+
         render json: {
-          environments: EnvironmentSerializer
-            .new(project: @project, current_user: @current_user)
-            .with_pagination(request, response)
-            .within_folders
-            .represent(@environments),
+          environments: serializer.represent(@environments),
           available_count: project.environments.available.count,
           stopped_count: project.environments.stopped.count
         }
