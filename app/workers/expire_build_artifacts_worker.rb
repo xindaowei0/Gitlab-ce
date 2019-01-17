@@ -6,12 +6,11 @@ class ExpireBuildArtifactsWorker
 
   # rubocop: disable CodeReuse/ActiveRecord
   def perform
-    Rails.logger.info 'Scheduling removal of build artifacts'
+    Ci::JobArtifact.expired.find_in_batches(batch_size: 100) do |job_artifacts|
+      job_artifact_ids = job_artifacts.map { |job_artifact| [job_artifact.id] }
 
-    build_ids = Ci::Build.with_expired_artifacts.pluck(:id)
-    build_ids = build_ids.map { |build_id| [build_id] }
-
-    ExpireBuildInstanceArtifactsWorker.bulk_perform_async(build_ids)
+      DestroyJobArtifactWorker.bulk_perform_async(job_artifact_ids)
+    end
   end
   # rubocop: enable CodeReuse/ActiveRecord
 end
