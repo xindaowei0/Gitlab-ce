@@ -122,7 +122,7 @@ module Trigger
     end
 
     def ref
-      ENV['CNG_BRANCH'] || 'master'
+      '1068-the-gitlab-rails-ce-and-gitlab-rails-ee-jobs-should-use-gitlab_ref_slug-instead-of-gitlab_-c-e-e_version'
     end
 
     def trigger_token
