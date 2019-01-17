@@ -73,6 +73,8 @@ module Ci
       where(file_type: types)
     end
 
+    scope :expired, -> { where('expire_at < ?', Time.now) }
+
     delegate :filename, :exists?, :open, to: :file
 
     enum file_type: {
