@@ -82,6 +82,11 @@ your code blocks, overriding GitLab's default choice of language.
 the source, build output, and other metadata or artifacts
 associated with a released version of your code.
 
+TIP: **Tip:**
+Any project can be used as a Go package including private projects in subgroups. To use packages
+hosted in private projects with the `go get` command, use a `.netrc` file and a personal access
+token in the password field.
+
 ### Project's integrations
 
 [Integrate your project](integrations/index.md) with Jira, Mattermost,
