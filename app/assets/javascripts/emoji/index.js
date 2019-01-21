@@ -14,11 +14,11 @@ const isLocalStorageAvailable = AccessorUtilities.isLocalStorageAccessSafe();
 export function initEmojiMap() {
   return new Promise(resolve => {
     if (emojiMap) {
-      resolve();
+      resolve(emojiMap);
     } else if (isLocalStorageAvailable && window.localStorage.getItem(EMOJI_VERSION)) {
-      emojiMap = window.localStorage.getItem(EMOJI_VERSION);
+      emojiMap = JSON.parse(window.localStorage.getItem(EMOJI_VERSION));
       validEmojiNames = [...Object.keys(emojiMap), ...Object.keys(emojiAliases)];
-      resolve();
+      resolve(emojiMap);
     } else {
       // We load the JSON from server
       axios
@@ -28,7 +28,7 @@ export function initEmojiMap() {
           validEmojiNames = [...Object.keys(emojiMap), ...Object.keys(emojiAliases)];
           resolve(emojiMap);
           if (isLocalStorageAvailable) {
-            window.localStorage.setItem(EMOJI_VERSION, emojiMap);
+            window.localStorage.setItem(EMOJI_VERSION, JSON.stringify(emojiMap));
           }
         })
         .catch(() => resolve);
@@ -99,6 +99,34 @@ export function emojiImageTag(name, src) {
 }
 
 export function glEmojiTag(inputName, options) {
+  console.log('DOING EMOJI TAG : ' + inputName + '/', options);
+  const opts = { sprite: false, forceFallback: false, ...options };
+  const name = normalizeEmojiName(inputName);
+
+  const fallbackSpriteClass = `emoji-${name}`;
+
+  const classList = [];
+  if (opts.forceFallback && opts.sprite) {
+    classList.push('emoji-icon');
+    classList.push(fallbackSpriteClass);
+  }
+  const classAttribute = classList.length > 0 ? `class="${classList.join(' ')}"` : '';
+
+  const fallbackSpriteAttribute = opts.sprite
+    ? `data-fallback-sprite-class="${fallbackSpriteClass}"`
+    : '';
+
+  return `
+    <gl-emoji
+      ${classAttribute}
+      data-name="${name}"
+      ${fallbackSpriteAttribute}
+    >
+    </gl-emoji>
+  `;
+}
+
+export function glFullEmojiTag(inputName, options) {
   const opts = { sprite: false, forceFallback: false, ...options };
   const { name, ...emojiInfo } = getEmojiInfo(inputName);
 
