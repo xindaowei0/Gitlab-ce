@@ -37,7 +37,6 @@ namespace :gemojione do
       # Ignore aliases
       unless Gitlab::Emoji.emojis_aliases.key?(name)
         fpath = File.join(dir, "#{emoji_hash['unicode']}.png")
-        hash_digest = Digest::SHA256.file(fpath).hexdigest
 
         category = emoji_hash['category']
         if name == 'gay_pride_flag'
@@ -45,18 +44,17 @@ namespace :gemojione do
         end
 
         entry = {
-          category: category,
-          moji: emoji_hash['moji'],
-          description: emoji_hash['description'],
-          unicodeVersion: Gitlab::Emoji.emoji_unicode_version(name),
-          digest: hash_digest
+          cat: category,
+          c: emoji_hash['moji'],
+          des: emoji_hash['description'],
+          uni: Gitlab::Emoji.emoji_unicode_version(name),
         }
 
         resultant_emoji_map[name] = entry
       end
     end
 
-    out = File.join(Rails.root, 'fixtures', 'emojis', 'digests.json')
+    out = File.join(Rails.root, 'public', 'emoji', 'emojis.json')
     File.open(out, 'w') do |handle|
       handle.write(JSON.pretty_generate(resultant_emoji_map))
     end
