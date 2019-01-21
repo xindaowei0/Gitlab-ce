@@ -38,7 +38,8 @@ module QA
         find('pre').text
       end
 
-      it 'user views raw email patch' do
+      # Issue reported: https://gitlab.com/gitlab-org/quality/staging/issues/27
+      it 'user views raw email patch', :quarantine do
         user = Resource::User.fabricate_via_api! do |user|
           user.username = Runtime::User.username
         end
