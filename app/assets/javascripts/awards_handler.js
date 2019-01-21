@@ -616,9 +616,13 @@ let awardsHandlerPromise = null;
 export default function loadAwardsHandler(reload = false) {
   if (!awardsHandlerPromise || reload) {
     awardsHandlerPromise = import(/* webpackChunkName: 'emoji' */ './emoji').then(Emoji => {
-      const awardsHandler = new AwardsHandler(Emoji);
-      awardsHandler.bindEvents();
-      return awardsHandler;
+      Emoji.initEmojiMap()
+        .then(() => {
+          const awardsHandler = new AwardsHandler(Emoji);
+          awardsHandler.bindEvents();
+          return awardsHandler;
+        })
+        .catch(() => {});
     });
   }
   return awardsHandlerPromise;

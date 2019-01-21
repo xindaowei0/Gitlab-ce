@@ -30,13 +30,17 @@ export default function installGlEmojiElement() {
         this.classList.add(fallbackSpriteClass);
       } else {
         import(/* webpackChunkName: 'emoji' */ '../emoji')
-          .then(({ emojiImageTag, emojiFallbackImageSrc }) => {
-            if (hasImageFallback) {
-              this.innerHTML = emojiImageTag(name, fallbackSrc);
-            } else {
-              const src = emojiFallbackImageSrc(name);
-              this.innerHTML = emojiImageTag(name, src);
-            }
+          .then(({ initEmojiMap, emojiImageTag, emojiFallbackImageSrc }) => {
+            initEmojiMap()
+              .then(() => {
+                if (hasImageFallback) {
+                  this.innerHTML = emojiImageTag(name, fallbackSrc);
+                } else {
+                  const src = emojiFallbackImageSrc(name);
+                  this.innerHTML = emojiImageTag(name, src);
+                }
+              })
+              .catch(() => {});
           })
           .catch(() => {
             // do nothing
