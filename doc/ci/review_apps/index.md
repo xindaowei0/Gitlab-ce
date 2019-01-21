@@ -16,7 +16,7 @@ Review Apps:
 - Are fully integrated with the [GitLab DevOps LifeCycle](../../README.md#complete-devops-with-gitlab).
 - Allow you to deploy your changes wherever you want.
 
-![Review Apps Workflow](img/continuous-delivery-review-apps.svg){:.image-noshadow}
+![Review Apps Workflow](img/continuous-delivery-review-apps.svg)
 
 Reviewing anything, from performance to interface changes, becomes much easier with a live environment and so Review Apps can make a large impact on your development flow.
 
