@@ -334,6 +334,7 @@ The default is 100MB.
 
 ## Running GitLab Pages in a separate server
 
+You may want to run GitLab Pages daemon on a separate server in order to decrease the load on your main application server.
 Follow the steps below to configure GitLab Pages in a separate server.
 
 1. Suppose you have the main GitLab application server named `app1`. Prepare 
