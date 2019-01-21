@@ -419,12 +419,12 @@ and/or `production`) you can see this information in the merge request itself.
 With GitLab's [Route Maps](review_apps/index.md#route-maps) you can go directly
 from source files to public pages on the environment set for Review Apps.
 
-From then on, you have a full development cycle, where our app is tested, built, deployed
+From then on, you have a full development cycle, where your app is tested, built, deployed
 as a Review App, deployed to a staging server once the merge request is merged,
-and finally manually deployed to the production server. What we just described
-is a single workflow, but imagine tens of developers working on a project
-at the same time. They each push to their branches, and dynamic environments are
-created all the time. In that case, we probably need to do some clean up. Read
+and finally manually deployed to the production server. This is a simple workflow,
+but when you have multiple developers working on a project
+at the same time, each of them pushing to their own branches, dynamic environments are
+created all the time. In which case, you probably want to do some clean up. Read
 next how environments can be stopped.
 
 ## Stopping an environment
