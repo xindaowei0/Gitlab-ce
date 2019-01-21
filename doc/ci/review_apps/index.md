@@ -108,19 +108,18 @@ See also the video [Demo: Cloud Native Development with GitLab](https://www.yout
 > Introduced in GitLab 8.17. In GitLab 11.5 the file links
 are surfaced to the merge request widget.
 
-Route Maps allow you to go directly from source files to public pages
-on the [environment](../environments.md) defined for Review Apps.
-The merge request widget takes you directly to the pages changed,
-making it easier and faster to preview proposed modifications.
+Route Maps allows you to go directly from source files
+to public pages on the [environment](../environments.md) defined for
+Review Apps. Once set up, the review app link in the merge request
+widget can take you directly to the pages changed, making it easier
+and faster to preview proposed modifications.
 
-You can specify a Route Map to get GitLab to show **View on ...**
-buttons to go directly from a file to that file's representation on the
-deployed website via Review Apps.
+All you need to do is to tell GitLab how the paths of files
+in your repository map to paths of pages on your website using a Route Map.
+Once set, GitLab will display **View on ...** buttons, which will take you
+to the pages changed directly from merge requests.
 
-To get this to work, you need to specify GitLab how the paths of files
-in your repository map to paths of pages on your website, using a Route Map.
-
-To set up Route Maps, add a a file inside the repository at `.gitlab/route-map.yml`,
+To set up a route map, add a a file inside the repository at `.gitlab/route-map.yml`,
 which contains a YAML array that maps `source` paths (in the repository) to `public`
 paths (on the website).
 
