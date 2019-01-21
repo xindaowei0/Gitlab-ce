@@ -122,7 +122,7 @@ In order to deploy functions to your Knative instance, the following files must 
        description: "echo function using node.js runtime"
        buildargs:
          - DIRECTORY=echo
-     environment:
+       environment:
        FUNCTION: echo
    ```
 
