@@ -651,6 +651,13 @@ gitlab:assets:compile:
     paths:
       - webpack-report/
       - public/assets/
+  cache:
+    key: "$CI_JOB_NAME"
+    paths:
+      - tmp/cache
+      - public/assets/
+      - .yarn-cache/
+      - node_modules
   only:
     - //@gitlab-org/gitlab-ce
     - //@gitlab-org/gitlab-ee
