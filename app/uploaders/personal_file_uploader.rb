@@ -40,12 +40,6 @@ class PersonalFileUploader < FileUploader
     store_dirs[object_store]
   end
 
-  def upload_paths(identifier)
-    store_dirs.each_with_object([]) do |(_, dir), array|
-      array << File.join(dir, identifier)
-    end
-  end
-
   private
 
   def secure_url
