@@ -9,11 +9,11 @@ Broadcast messages can be:
 - [Deleted](#delete-a-broadcast-message).
 
 NOTE: **Note:**
-If more than one banner message is active at one time, they are stacked on top of each other in the UI.
+If more than one banner message is active at one time, they are displayed in a stack in order of creation.
 
 ## Add a broadcast message
 
-To send messages to GitLab users, add broadcast message.
+To send messages to GitLab users on your instance, add broadcast message.
 
 To add a broadcast message:
 
