@@ -112,7 +112,7 @@
     "vue-template-compiler": "^2.5.21",
     "vue-virtual-scroll-list": "^1.2.5",
     "vuex": "^3.0.1",
-    "webpack": "^4.28.1",
+    "webpack": "^4.29.0",
     "webpack-bundle-analyzer": "^3.0.3",
     "webpack-cli": "^3.2.1",
     "webpack-stats-plugin": "^0.2.1",
