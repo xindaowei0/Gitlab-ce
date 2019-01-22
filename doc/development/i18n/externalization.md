@@ -228,6 +228,15 @@ This makes use of [`Intl.DateTimeFormat`].
 
 [`Intl.DateTimeFormat`]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DateTimeFormat
 
+- In Ruby/HAML, we have two ways of adding format to dates and times:
+
+  1. **Through `l` helper**, i.e.: `l(active_session.created_at, format: :short)`. We have some predefined formats for
+[dates](https://gitlab.com/gitlab-org/gitlab-ce/blob/v11.7.0/config/locales/en.yml#L54) and [times](https://gitlab.com/gitlab-org/gitlab-ce/blob/v11.7.0/config/locales/en.yml#L261).
+  If you need to add a new format, because others parts of the code could benefit from it, remember to add it to the [en.yml](https://gitlab.com/gitlab-org/gitlab-ce/blob/v11.7.0/config/locales/en.yml),
+  [es.yml](https://gitlab.com/gitlab-org/gitlab-ce/blob/v11.7.0/config/locales/es.yml) and [de.yml](https://gitlab.com/gitlab-org/gitlab-ce/blob/v11.7.0/config/locales/de.yml).
+  2. **Through `strftime`**, i.e.: `milestone.start_date.strftime('%b %-d')`. We use `strftime` in case none of the formats
+  defined on `*.yml` matches the date/time specifications and there is no need to add a new format because is very particular.
+
 ## Best practices
 
 ### Splitting sentences
