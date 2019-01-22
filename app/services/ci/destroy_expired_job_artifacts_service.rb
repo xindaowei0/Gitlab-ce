@@ -9,8 +9,7 @@ module Ci
       start = Time.now
 
       loop do
-        artifacts = Ci::JobArtifact
-          .where("expire_at < (?)", Time.now).limit(BATCH_SIZE).to_a
+        artifacts = Ci::JobArtifact.expired.limit(BATCH_SIZE).to_a
 
         break if artifacts.empty?
         break if (Time.now - start) > RUN_LIMIT
