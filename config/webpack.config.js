@@ -242,7 +242,7 @@ module.exports = {
     }),
 
     // compression can require a lot of compute time and is disabled in CI
-    IS_PRODUCTION && !NO_COMPRESSION && new CompressionPlugin(),
+    IS_PRODUCTION && !NO_COMPRESSION && new CompressionPlugin({ cache: true }),
 
     // WatchForChangesPlugin
     // TODO: publish this as a separate plugin
