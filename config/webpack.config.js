@@ -241,6 +241,8 @@ module.exports = {
       jQuery: 'jquery',
     }),
 
+    IS_PRODUCTION && new HardSourceWebpackPlugin.ParallelModulePlugin(),
+
     // compression can require a lot of compute time and is disabled in CI
     IS_PRODUCTION && !NO_COMPRESSION && new CompressionPlugin({ cache: true }),
 
