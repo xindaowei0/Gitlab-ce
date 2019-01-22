@@ -22,6 +22,7 @@ export default {
 <template>
   <div class="btn-group" role="group">
     <button
+      ref="button"
       v-gl-tooltip
       class="btn btn-default discussion-next-btn"
       title="Jump to next unresolved discussion"
