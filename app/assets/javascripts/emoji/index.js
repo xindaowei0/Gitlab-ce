@@ -99,7 +99,6 @@ export function emojiImageTag(name, src) {
 }
 
 export function glEmojiTag(inputName, options) {
-  console.log('DOING EMOJI TAG : ' + inputName + '/', options);
   const opts = { sprite: false, forceFallback: false, ...options };
   const name = normalizeEmojiName(inputName);
 
@@ -115,48 +114,15 @@ export function glEmojiTag(inputName, options) {
   const fallbackSpriteAttribute = opts.sprite
     ? `data-fallback-sprite-class="${fallbackSpriteClass}"`
     : '';
+  const forceFallbackAttribute = opts.forceFallback ? 'data-force-fallback="true"' : '';
 
   return `
     <gl-emoji
       ${classAttribute}
       data-name="${name}"
       ${fallbackSpriteAttribute}
+      ${forceFallbackAttribute}
     >
-    </gl-emoji>
-  `;
-}
-
-export function glFullEmojiTag(inputName, options) {
-  const opts = { sprite: false, forceFallback: false, ...options };
-  const { name, ...emojiInfo } = getEmojiInfo(inputName);
-
-  const fallbackImageSrc = emojiFallbackImageSrc(name);
-  const fallbackSpriteClass = `emoji-${name}`;
-
-  const classList = [];
-  if (opts.forceFallback && opts.sprite) {
-    classList.push('emoji-icon');
-    classList.push(fallbackSpriteClass);
-  }
-  const classAttribute = classList.length > 0 ? `class="${classList.join(' ')}"` : '';
-  const fallbackSpriteAttribute = opts.sprite
-    ? `data-fallback-sprite-class="${fallbackSpriteClass}"`
-    : '';
-  let contents = emojiInfo.c;
-  if (opts.forceFallback && !opts.sprite) {
-    contents = emojiImageTag(name, fallbackImageSrc);
-  }
-
-  return `
-    <gl-emoji
-      ${classAttribute}
-      data-name="${name}"
-      data-fallback-src="${fallbackImageSrc}"
-      ${fallbackSpriteAttribute}
-      data-unicode-version="${emojiInfo.uni}"
-      title="${emojiInfo.des}"
-    >
-      ${contents}
     </gl-emoji>
   `;
 }

@@ -24,12 +24,8 @@ export default class DropdownEmoji extends FilteredSearchDropdown {
     };
 
     import(/* webpackChunkName: 'emoji' */ '~/emoji')
-      .then(({ glEmojiTag, initEmojiMap }) => {
-        initEmojiMap()
-          .then(() => {
-            this.glEmojiTag = glEmojiTag;
-          })
-          .catch(() => {});
+      .then(({ glEmojiTag }) => {
+        this.glEmojiTag = glEmojiTag;
       })
       .catch(() => {
         /* ignore error and leave emoji name in the search bar */

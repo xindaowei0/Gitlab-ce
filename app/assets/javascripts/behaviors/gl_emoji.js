@@ -1,6 +1,6 @@
 import installCustomElements from 'document-register-element';
 import isEmojiUnicodeSupported from '../emoji/support';
-import { initEmojiMap, getEmojiInfo, emojiFallbackImageSrc } from '../emoji';
+import { initEmojiMap, getEmojiInfo, emojiFallbackImageSrc, emojiImageTag } from '../emoji';
 
 installCustomElements(window);
 
@@ -8,8 +8,8 @@ export default function installGlEmojiElement() {
   const GlEmojiElementProto = Object.create(HTMLElement.prototype);
   GlEmojiElementProto.createdCallback = function createdCallback() {
     let emojiUnicode = this.textContent.trim();
-    const { name, fallbackSrc, fallbackSpriteClass } = this.dataset;
-    let { unicodeVersion } = this.dataset;
+    const { name, fallbackSpriteClass, forceFallback } = this.dataset;
+    let { unicodeVersion, fallbackSrc } = this.dataset;
 
     initEmojiMap()
       .then(map => {
@@ -17,23 +17,18 @@ export default function installGlEmojiElement() {
           const emojiInfo = getEmojiInfo(name);
 
           if (emojiInfo) {
-            console.log('EMOJI INFO : ', emojiInfo);
             unicodeVersion = emojiInfo.uni;
-            emojiUnicode = emojiInfo.c;
-            this.innerHTML = emojiInfo.c;
+
+            if (forceFallback === 'true' && !fallbackSpriteClass) {
+              this.innerHTML = emojiImageTag(name, emojiFallbackImageSrc(name));
+            } else {
+              emojiUnicode = emojiInfo.c;
+              this.innerHTML = emojiInfo.c;
+            }
 
             this.title = emojiInfo.des;
-
-            const fallbackImageSrc = emojiFallbackImageSrc(name);
           }
         }
-
-        /* let contents = emojiInfo.c;
-        if (opts.forceFallback && !opts.sprite) {
-          contents = emojiImageTag(name, fallbackImageSrc);
-        } */
-
-        console.log('EMOJI TAG : ', this.dataset);
 
         const isEmojiUnicode =
           this.childNodes &&
@@ -58,23 +53,11 @@ export default function installGlEmojiElement() {
             // IE 11 doesn't like adding multiple at once :(
             this.classList.add('emoji-icon');
             this.classList.add(fallbackSpriteClass);
+          } else if (hasImageFallback) {
+            this.innerHTML = emojiImageTag(name, fallbackSrc);
           } else {
-            import(/* webpackChunkName: 'emoji' */ '../emoji')
-              .then(({ emojiImageTag }) => {
-                initEmojiMap(map)
-                  .then(() => {
-                    if (hasImageFallback) {
-                      this.innerHTML = emojiImageTag(name, fallbackSrc);
-                    } else {
-                      const src = emojiFallbackImageSrc(name);
-                      this.innerHTML = emojiImageTag(name, src);
-                    }
-                  })
-                  .catch(() => {});
-              })
-              .catch(() => {
-                // do nothing
-              });
+            const src = emojiFallbackImageSrc(name);
+            this.innerHTML = emojiImageTag(name, src);
           }
         }
       })
