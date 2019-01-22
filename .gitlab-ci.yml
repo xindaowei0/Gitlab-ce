@@ -391,15 +391,11 @@ compile-assets:
   <<: *except-docs
   <<: *use-pg
   stage: prepare
-  cache:
-    <<: *default-cache
   script:
     - node --version
-    - date
-    - yarn install --frozen-lockfile --cache-folder .yarn-cache
-    - date
+    - time yarn install --frozen-lockfile --cache-folder .yarn-cache
     - free -m
-    - bundle exec rake gitlab:assets:compile
+    - time bundle exec rake gitlab:assets:compile
   variables:
     # we override the max_old_space_size to prevent OOM errors
     NODE_OPTIONS: --max_old_space_size=3584
@@ -408,6 +404,13 @@ compile-assets:
     paths:
       - node_modules
       - public/assets
+  cache:
+    key: "$CI_JOB_NAME"
+    paths:
+      - tmp/cache
+      - public/assets/
+      - .yarn-cache/
+      - node_modules
 
 setup-test-env:
   <<: *dedicated-runner
@@ -639,13 +642,11 @@ gitlab:assets:compile:
     DOCKER_DRIVER: overlay2
     DOCKER_HOST: tcp://docker:2375
   script:
-    - date
-    - yarn install --frozen-lockfile --production --cache-folder .yarn-cache
-    - date
+    - node --version
+    - time yarn install --frozen-lockfile --production --cache-folder .yarn-cache
     - free -m
-    - bundle exec rake gitlab:assets:compile
-    - date
-    - scripts/build_assets_image
+    - time bundle exec rake gitlab:assets:compile
+    - time scripts/build_assets_image
   artifacts:
     name: webpack-report
     expire_in: 31d

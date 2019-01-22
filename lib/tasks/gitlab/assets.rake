@@ -1,13 +1,15 @@
 namespace :gitlab do
   namespace :assets do
     desc 'GitLab | Assets | Compile all frontend assets'
-    task compile: [
-      'yarn:check',
-      'gettext:po_to_json',
-      'rake:assets:precompile',
-      'webpack:compile',
-      'fix_urls'
-    ]
+    task :compile do
+      require_dependency 'gitlab/task_helpers'
+
+      Gitlab::TaskHelpers.run_task('yarn:check')
+      Gitlab::TaskHelpers.run_task('gettext:po_to_json')
+      Gitlab::TaskHelpers.run_task('rake:assets:precompile')
+      Gitlab::TaskHelpers.run_task('webpack:compile')
+      Gitlab::TaskHelpers.run_task('gitlab:assets:fix_urls')
+    end
 
     desc 'GitLab | Assets | Clean up old compiled frontend assets'
     task clean: ['rake:assets:clean']
