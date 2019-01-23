@@ -548,10 +548,13 @@ docs lint:
     - scripts/lint-changelog-yaml
     - mv doc/ /tmp/gitlab-docs/content/
     - cd /tmp/gitlab-docs
+    - cat content/doc/user/project/integrations/slack.md
     # Build HTML from Markdown
     - bundle exec nanoc
     # Check the internal links
     - bundle exec nanoc check internal_links
+    # See failing doc
+    - cat public/doc/user/project/integrations/slack.html
 
 downtime_check:
   <<: *rake-exec
