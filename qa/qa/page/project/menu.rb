@@ -13,13 +13,6 @@ module QA
         include SubMenus::Settings
 
         view 'app/views/layouts/nav/sidebar/_project.html.haml' do
-          element :merge_requests_link, /link_to.*shortcuts-merge_requests/ # rubocop:disable QA/ElementWithPattern
-          element :merge_requests_link_text, "Merge Requests" # rubocop:disable QA/ElementWithPattern
-          element :top_level_items, '.sidebar-top-level-items' # rubocop:disable QA/ElementWithPattern
-          element :activity_link, "title: _('Activity')" # rubocop:disable QA/ElementWithPattern
-          element :wiki_link_text, "Wiki" # rubocop:disable QA/ElementWithPattern
-          element :milestones_link
-          element :labels_link
         end
 
         view 'app/assets/javascripts/fly_out_nav.js' do
