@@ -9,7 +9,6 @@ module QA
             base.class_eval do
               view 'app/views/layouts/nav/sidebar/_project.html.haml' do
                 element :link_pipelines
-                element :pipelines_settings_link, "title: _('CI / CD')" # rubocop:disable QA/ElementWithPattern
               end
             end
           end

@@ -9,7 +9,6 @@ module QA
             base.class_eval do
               view 'app/views/layouts/nav/sidebar/_project.html.haml' do
                 element :settings_item
-                element :settings_link, 'link_to edit_project_path' # rubocop:disable QA/ElementWithPattern
                 element :link_members_settings
               end
             end

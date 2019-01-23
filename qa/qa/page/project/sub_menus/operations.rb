@@ -9,7 +9,6 @@ module QA
             base.class_eval do
               view 'app/views/layouts/nav/sidebar/_project.html.haml' do
                 element :link_operations
-                element :operations_kubernetes_link, "title: _('Kubernetes')" # rubocop:disable QA/ElementWithPattern
                 element :operations_environments_link
               end
             end

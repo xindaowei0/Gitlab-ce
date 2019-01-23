@@ -8,8 +8,6 @@ module QA
           def self.included(base)
             base.class_eval do
               view 'app/views/layouts/nav/sidebar/_project.html.haml' do
-                element :issues_link, /link_to.*shortcuts-issues/ # rubocop:disable QA/ElementWithPattern
-                element :issues_link_text, "Issues" # rubocop:disable QA/ElementWithPattern
               end
             end
           end
