@@ -92,6 +92,10 @@ class PoolRepository < ActiveRecord::Base
     end
   end
 
+  def reduplicate(repository)
+    object_pool.reduplicate(repository)
+  end
+
   def object_pool
     @object_pool ||= Gitlab::Git::ObjectPool.new(
       shard.name,

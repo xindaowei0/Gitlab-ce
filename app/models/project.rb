@@ -95,6 +95,8 @@ class Project < ActiveRecord::Base
 
   after_save :create_import_state, if: ->(project) { project.import? && project.import_state.nil? }
 
+  after_save :leave_object_pool, if: :visibility_level_changed?
+
   after_create :create_project_feature, unless: :project_feature
 
   after_create :create_ci_cd_settings,
@@ -2120,6 +2122,11 @@ class Project < ActiveRecord::Base
   def update_project_statistics
     stats = statistics || build_statistics
     stats.update(namespace_id: namespace_id)
+  end
+
+  def leave_object_pool
+    return if :visibility_level.public? || not pool_repository
+    ObjectPool::LeaveWorker.perform_async(pool.id, self.id)
   end
 
   def check_pending_delete

@@ -26,6 +26,10 @@ module Gitlab
         object_pool_service.link_repository(to_link_repo)
       end
 
+      def reduplicate(repository)
+        object_pool_service.reduplicate(repository)
+      end
+
       def gitaly_object_pool
         Gitaly::ObjectPool.new(repository: to_gitaly_repository)
       end
@@ -38,6 +42,7 @@ module Gitlab
       def repository
         @repository ||= Gitlab::Git::Repository.new(storage, relative_path, GL_REPOSITORY)
       end
+
 
       private
 

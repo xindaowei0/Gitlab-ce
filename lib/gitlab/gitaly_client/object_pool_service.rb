@@ -43,6 +43,15 @@ module Gitlab
         GitalyClient.call(storage, :object_pool_service, :unlink_repository_from_object_pool,
                           request, timeout: GitalyClient.fast_timeout)
       end
+
+      def reduplicate(repositor)
+        request = Gitaly::ReduplicateRequest.new(
+          repository: repository.gitaly_repository
+        )
+
+        GitalyClient.call(storage, :object_pool_service, :reduplicate,
+                          request, timeout: GitalyClient.fast_timeout)
+      end
     end
   end
 end
