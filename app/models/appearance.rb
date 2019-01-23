@@ -30,7 +30,15 @@ class Appearance < ActiveRecord::Base
   end
 
   def logo_path
-    logo_system_path(logo, 'logo')
+    # Legacy attachments may not have have an associated Upload record,
+    # so fallback to the AttachmentUploader#url if this is the
+    # case. AttachmentUploader#path doesn't work because for a local
+    # file, this is an absolute path to the file.
+    if logo.upload
+      logo_system_path(logo, 'logo')
+    else
+      logo.url
+    end
   end
 
   def header_logo_path
