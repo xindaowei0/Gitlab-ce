@@ -8,6 +8,9 @@ module QA
           def self.included(base)
             base.class_eval do
               view 'app/views/layouts/nav/sidebar/_project.html.haml' do
+                element :issues_item
+                element :labels_link
+                element :milestones_link
               end
             end
           end
