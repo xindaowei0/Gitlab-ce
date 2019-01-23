@@ -13,6 +13,9 @@ module QA
         include SubMenus::Settings
 
         view 'app/views/layouts/nav/sidebar/_project.html.haml' do
+          element :activity_link
+          element :merge_requests_link,
+          element :wiki_link
         end
 
         view 'app/assets/javascripts/fly_out_nav.js' do
@@ -21,26 +24,19 @@ module QA
 
         def click_merge_requests
           within_sidebar do
-            click_link('Merge Requests')
-          end
-        end
-
-        # Check to see if this shouldn't be in the issues sub-menu
-        def click_milestones
-          within_sidebar do
-            click_element :milestones_link
+            click_element(:merge_requests_link)
           end
         end
 
         def click_wiki
           within_sidebar do
-            click_link('Wiki')
+            click_element(:wiki_link)
           end
         end
 
         def go_to_activity
           within_sidebar do
-            click_on 'Activity'
+            click_element(:activity_link)
           end
         end
       end
