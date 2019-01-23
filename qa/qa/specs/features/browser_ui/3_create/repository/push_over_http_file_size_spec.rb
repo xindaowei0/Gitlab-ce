@@ -9,6 +9,7 @@ module QA
           p.file_content = '# This is a test project'
           p.commit_message = 'Add README.md'
         end
+
         @project = push.project
       end
 
