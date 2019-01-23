@@ -415,12 +415,17 @@ export const submitSuggestion = (
       commit(types.APPLY_SUGGESTION, { discussionId, noteId, suggestionId });
       callback();
     })
-    .catch(() => {
-      Flash(
-        __('Something went wrong while applying the suggestion. Please try again.'),
-        'alert',
-        flashContainer,
-      );
+    .catch(err => {
+      let systemMessage = null;
+
+      if (err.response.data) {
+        systemMessage = `${err.response.data.message}.`;
+      }
+
+      const defaultMessage =
+        'Something went wrong while applying the suggestion. Please try again.';
+
+      Flash(__(systemMessage || defaultMessage), 'alert', flashContainer);
       callback();
     });
 };
