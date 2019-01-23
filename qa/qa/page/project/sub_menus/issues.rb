@@ -21,6 +21,12 @@ module QA
             end
           end
 
+          def click_milestones
+            within_sidebar do
+              click_element :milestones_link
+            end
+          end
+
           def go_to_labels
             hover_issues do
               within_submenu do
