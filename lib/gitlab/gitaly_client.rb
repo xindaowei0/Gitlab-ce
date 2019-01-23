@@ -158,7 +158,6 @@ module Gitlab
 
       kwargs = request_kwargs(storage, timeout, remote_storage: remote_storage)
       kwargs = yield(kwargs) if block_given?
-
       stub(service, storage).__send__(rpc, request, kwargs) # rubocop:disable GitlabSecurity/PublicSend
     rescue GRPC::Unavailable => ex
       handle_grpc_unavailable!(ex)

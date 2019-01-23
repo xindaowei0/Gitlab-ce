@@ -2125,7 +2125,7 @@ class Project < ActiveRecord::Base
   end
 
   def leave_object_pool
-    return if :visibility_level.public? || not pool_repository
+    return if :visibility_level.public? || !pool_repository
     ObjectPool::LeaveWorker.perform_async(pool.id, self.id)
   end
 

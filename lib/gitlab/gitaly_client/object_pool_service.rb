@@ -44,12 +44,11 @@ module Gitlab
                           request, timeout: GitalyClient.fast_timeout)
       end
 
-      def reduplicate(repositor)
-        request = Gitaly::ReduplicateRequest.new(
+      def reduplicate(repository)
+        request = Gitaly::ReduplicateRepositoryRequest.new(
           repository: repository.gitaly_repository
         )
-
-        GitalyClient.call(storage, :object_pool_service, :reduplicate,
+        GitalyClient.call(storage, :object_pool_service, :reduplicate_repository,
                           request, timeout: GitalyClient.fast_timeout)
       end
     end
