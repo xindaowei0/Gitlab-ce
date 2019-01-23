@@ -46,6 +46,9 @@ export default class ContextualSidebar {
   }
 
   static setCollapsedCookie(value) {
+    if (bp.getBreakpointSize() !== 'lg') {
+      return;
+    }
     Cookies.set('sidebar_collapsed', value, { expires: 365 * 10 });
   }
 
@@ -81,7 +84,13 @@ export default class ContextualSidebar {
   render() {
     if (!this.$sidebar.length) return;
 
-    const collapse = parseBoolean(Cookies.get('sidebar_collapsed'));
-    this.toggleCollapsedSidebar(collapse, false);
+    const breakpoint = bp.getBreakpointSize();
+
+    if (breakpoint === 'sm' || breakpoint === 'md') {
+      this.toggleCollapsedSidebar(true, false);
+    } else if (breakpoint === 'lg') {
+      const collapse = parseBoolean(Cookies.get('sidebar_collapsed'));
+      this.toggleCollapsedSidebar(collapse, false);
+    }
   }
 }
