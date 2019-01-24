@@ -419,6 +419,14 @@ class ApplicationController < ActionController::Base
     request.base_url
   end
 
+  def set_user_last_activity
+    if request.get? && cookies[:user_last_activity_on].nil? && current_user
+      cookies[:user_last_activity_on] = { value: Date.today, expires: 24.hours.from_now }
+
+      Users::ActivityService.new(current_user, "visited #{request.path}").execute
+    end
+  end
+
   def set_locale(&block)
     Gitlab::I18n.with_user_locale(current_user, &block)
   end
