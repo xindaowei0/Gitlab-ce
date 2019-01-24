@@ -10,8 +10,8 @@ export default function installGlEmojiElement() {
         super();
 
         let emojiUnicode = this.textContent.trim();
-        const { name, fallbackSpriteClass, fallbackSrc, forceFallback } = this.dataset;
-        let { unicodeVersion } = this.dataset;
+        const { fallbackSpriteClass, fallbackSrc, forceFallback } = this.dataset;
+        let { name, unicodeVersion } = this.dataset;
 
         initEmojiMap()
           .then(() => {
@@ -19,7 +19,12 @@ export default function installGlEmojiElement() {
               const emojiInfo = getEmojiInfo(name);
 
               if (emojiInfo) {
+                if (name !== emojiInfo.name) {
+                  ({ name } = emojiInfo);
+                  this.dataset.name = emojiInfo.name;
+                }
                 unicodeVersion = emojiInfo.uni;
+                this.dataset.uni = unicodeVersion;
 
                 if (forceFallback === 'true' && !fallbackSpriteClass) {
                   this.innerHTML = emojiImageTag(name, emojiFallbackImageSrc(name));
