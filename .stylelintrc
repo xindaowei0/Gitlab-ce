@@ -1,0 +1,12 @@
+{
+  "extends": "stylelint-config-recommended",
+  "rules": {
+    "no-descending-specificity": null,
+    "at-rule-no-unknown": [ true, {
+      ignoreAtRules: ["include", "each", "mixin", "extend", "if", "function", "for", "else", "return"]
+    }],
+    "selector-type-no-unknown": [true, {
+      "ignoreTypes": ["gl-emoji"]
+    }]
+  }
+}
