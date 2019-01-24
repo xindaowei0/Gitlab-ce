@@ -115,6 +115,35 @@
     }
   }
 
+  &.sidebar-collapsed-mobile {
+    @media (min-width: map-get($grid-breakpoints, sm)) and (max-width: map-get($grid-breakpoints, lg)) {
+    // @media (max-width: map-get($grid-breakpoints, lg)) {
+      width: $contextual-sidebar-collapsed-width;
+
+      .nav-sidebar-inner-scroll {
+        overflow-x: hidden;
+      }
+
+      .badge.badge-pill:not(.fly-out-badge),
+      .sidebar-context-title,
+      .nav-item-name {
+        display: none;
+      }
+
+      .sidebar-top-level-items > li > a {
+        min-height: 44px;
+      }
+
+      .fly-out-top-item {
+        display: block;
+      }
+
+      .avatar-container {
+        margin: 0 auto;
+      }
+    }
+  }
+
   &.sidebar-expanded-mobile {
     left: 0;
   }
@@ -361,12 +390,12 @@
   .context-header {
     height: 60px;
     width: $contextual-sidebar-collapsed-width;
-
+    
     a {
       padding: 10px 4px;
     }
   }
-
+  
   .sidebar-top-level-items > li {
     .sidebar-sub-level-items {
       &:not(.flyout-list) {
@@ -374,25 +403,66 @@
       }
     }
   }
-
+  
   .nav-icon-container {
     margin-right: 0;
   }
-
+  
   .toggle-sidebar-button {
     padding: 16px;
     width: $contextual-sidebar-collapsed-width - 1px;
-
+    
     .collapse-text,
     .icon-angle-double-left {
       display: none;
     }
-
+    
     .icon-angle-double-right {
       display: block;
       margin: 0;
     }
   }
+}
+
+.sidebar-collapsed-mobile {
+  @media (min-width: map-get($grid-breakpoints, sm)) and (max-width: map-get($grid-breakpoints, lg)) {
+  // @media (max-width: map-get($grid-breakpoints, lg)) {
+    .context-header {
+      height: 60px;
+      width: $contextual-sidebar-collapsed-width;
+      
+      a {
+        padding: 10px 4px;
+      }
+    }
+    
+    .sidebar-top-level-items > li {
+      .sidebar-sub-level-items {
+        &:not(.flyout-list) {
+          display: none;
+        }
+      }
+    }
+    
+    .nav-icon-container {
+      margin-right: 0;
+    }
+    
+    .toggle-sidebar-button {
+      padding: 16px;
+      width: $contextual-sidebar-collapsed-width - 1px;
+      
+      .collapse-text,
+      .icon-angle-double-left {
+        display: none;
+      }
+      
+      .icon-angle-double-right {
+        display: block;
+        margin: 0;
+      }
+    }    
+  }  
 }
 
 .fly-out-top-item {
