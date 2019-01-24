@@ -116,7 +116,7 @@
   }
 
   &.sidebar-collapsed-mobile {
-    @media (min-width: map-get($grid-breakpoints, sm)) and (max-width: map-get($grid-breakpoints, lg)) {
+    @media (min-width: map-get($grid-breakpoints, sm)) and (max-width: map-get($grid-breakpoints, xl)) {
     // @media (max-width: map-get($grid-breakpoints, lg)) {
       width: $contextual-sidebar-collapsed-width;
 
@@ -425,7 +425,7 @@
 }
 
 .sidebar-collapsed-mobile {
-  @media (min-width: map-get($grid-breakpoints, sm)) and (max-width: map-get($grid-breakpoints, lg)) {
+  @media (min-width: map-get($grid-breakpoints, sm)) and (max-width: map-get($grid-breakpoints, xl)) {
   // @media (max-width: map-get($grid-breakpoints, lg)) {
     .context-header {
       height: 60px;

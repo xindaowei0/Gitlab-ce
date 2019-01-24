@@ -27,10 +27,7 @@ export default class ContextualSidebar {
     if (!this.$sidebar.length) return;
 
     document.addEventListener('click', e => {
-      if (
-        !e.target.closest('.nav-sidebar') &&
-        (bp.getBreakpointSize() === 'sm' || bp.getBreakpointSize() === 'md')
-      ) {
+      if (!e.target.closest('.nav-sidebar') && bp.getBreakpointSize() === 'lg') {
         this.toggleCollapsedSidebar(true, true);
       }
     });
@@ -38,8 +35,16 @@ export default class ContextualSidebar {
     this.$closeSidebar.on('click', () => this.toggleSidebarNav(false));
     this.$overlay.on('click', () => this.toggleSidebarNav(false));
     this.$sidebarToggle.on('click', () => {
-      const value = !this.$sidebar.hasClass('sidebar-collapsed-desktop');
-      this.toggleCollapsedSidebar(value, true);
+      // todo: if we are in mobile mode, then only toggle 'sidebar-collapsed-mobile class
+      const breakpoint = bp.getBreakpointSize();
+
+      if (breakpoint === 'xs' || breakpoint === 'sm' || breakpoint === 'md') {
+        const collapsed = !this.$sidebar.hasClass('sidebar-collapsed-mobile');
+        this.toggleMobileCollapsedSidebar(collapsed);
+      } else if (breakpoint === 'lg') {
+        const value = !this.$sidebar.hasClass('sidebar-collapsed-desktop');
+        this.toggleCollapsedSidebar(value, true);
+      }
     });
 
     $(window).on('resize', () => _.debounce(this.render(), 100));
@@ -58,12 +63,21 @@ export default class ContextualSidebar {
     this.$sidebar.removeClass('sidebar-collapsed-desktop');
   }
 
+  toggleMobileCollapsedSidebar(collapsed) {
+    this.$sidebar.toggleClass('sidebar-collapsed-mobile', collapsed);
+    this.$sidebar.removeClass('sidebar-collapsed-desktop');
+    this.$page.toggleClass('page-with-icon-sidebar', true);
+    this.$page.toggleClass('page-with-contextual-sidebar', false);
+    requestIdleCallback(() => this.toggleSidebarOverflow());
+  }
+
   toggleCollapsedSidebar(collapsed, saveCookie) {
     const breakpoint = bp.getBreakpointSize();
 
     if (this.$sidebar.length) {
       this.$sidebar.toggleClass('sidebar-collapsed-desktop', collapsed);
       this.$page.toggleClass('page-with-icon-sidebar', breakpoint === 'sm' ? true : collapsed);
+      this.$page.toggleClass('page-with-contextual-sidebar', true);
     }
 
     if (saveCookie) {
@@ -86,8 +100,8 @@ export default class ContextualSidebar {
 
     const breakpoint = bp.getBreakpointSize();
 
-    if (breakpoint === 'sm' || breakpoint === 'md') {
-      this.toggleCollapsedSidebar(true, false);
+    if (breakpoint === 'xs' || breakpoint === 'sm' || breakpoint === 'md') {
+      this.toggleMobileCollapsedSidebar(true);
     } else if (breakpoint === 'lg') {
       const collapse = parseBoolean(Cookies.get('sidebar_collapsed'));
       this.toggleCollapsedSidebar(collapse, false);
