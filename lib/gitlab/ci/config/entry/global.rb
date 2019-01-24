@@ -36,27 +36,29 @@ module Gitlab
             description: 'Configure caching between build jobs.'
 
           helpers :before_script, :image, :services, :after_script,
-                  :variables, :stages, :types, :cache, :jobs
+                  :variables, :stages, :types, :cache
 
-          def compose!(_deps = nil)
+          def compose!(deps = nil)
             super(self) do
-              compose_jobs!
+              inherit!(deps)
               compose_deprecated_entries!
             end
           end
 
           private
 
-          # rubocop: disable CodeReuse/ActiveRecord
-          def compose_jobs!
-            factory = ::Gitlab::Config::Entry::Factory.new(Entry::Jobs)
-              .value(@config.except(*self.class.nodes.keys))
-              .with(key: :jobs, parent: self,
-                    description: 'Jobs definition for this pipeline')
+          def inherit!(deps)
+            return unless deps
 
-            @entries[:jobs] = factory.create!
+            self.class.nodes.each_key do |key|
+              root_entry = deps[key]
+              global_entry = self[key]
+
+              if root_entry.specified? && !global_entry.specified?
+                @entries[key] = root_entry
+              end
+            end
           end
-          # rubocop: enable CodeReuse/ActiveRecord
 
           def compose_deprecated_entries!
             ##

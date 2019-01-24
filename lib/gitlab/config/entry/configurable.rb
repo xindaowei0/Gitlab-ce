@@ -30,11 +30,7 @@ module Gitlab
           return unless valid?
 
           self.class.nodes.each do |key, factory|
-            factory
-              .value(config[key])
-              .with(key: key, parent: self)
-
-            entries[key] = factory.create!
+            entries[key] = compose_entry!(key, factory)
           end
 
           yield if block_given?
@@ -44,6 +40,14 @@ module Gitlab
           end
         end
         # rubocop: enable CodeReuse/ActiveRecord
+
+        def compose_entry!(key, factory)
+          factory
+            .value(config[key])
+            .with(key: key, parent: self)
+
+          factory.create!
+        end
 
         class_methods do
           def nodes
