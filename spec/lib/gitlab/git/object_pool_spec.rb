@@ -44,7 +44,6 @@ describe Gitlab::Git::ObjectPool do
 
     context 'when the object pool exists' do
       let(:pool) { create(:pool_repository, :ready) }
-
       subject { pool.object_pool }
 
       it 'returns true' do
@@ -83,13 +82,13 @@ describe Gitlab::Git::ObjectPool do
     let(:repository_path) { File.join(TestEnv.repos_path, source_repository.relative_path) }
 
     before do
-       subject.link(source_repository)
-       Gitlab::GitalyClient::RepositoryService.new(source_repository).garbage_collect(false)
+      subject.link(source_repository)
+      Gitlab::GitalyClient::RepositoryService.new(source_repository).garbage_collect(false)
     end
 
     context 'when alternates file is deleted without deduplication' do
       before do
-        File.delete(File.join(repository_path, "objects","info","alternates"))
+        File.delete(File.join(repository_path, "objects", "info", "alternates"))
       end
 
       it "can't access the head commit" do
@@ -100,7 +99,7 @@ describe Gitlab::Git::ObjectPool do
     context 'when alternates file is deleted after deduplication' do
       before do
         pool_repository.reduplicate(source_repository)
-        File.delete(File.join(repository_path, "objects","info","alternates"))
+        File.delete(File.join(repository_path, "objects", "info", "alternates"))
       end
 
       it "can access the head commit" do

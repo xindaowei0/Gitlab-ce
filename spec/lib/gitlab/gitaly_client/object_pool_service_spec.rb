@@ -43,12 +43,4 @@ describe Gitlab::GitalyClient::ObjectPoolService do
       end
     end
   end
-
-  describe '#reduplicate' do
-    it 'reduplicates the repository' do
-      subject.reduplicate
-
-      expect(repository)
-    end
-  end
 end
