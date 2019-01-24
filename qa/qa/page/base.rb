@@ -128,6 +128,12 @@ module QA
         page.has_no_text? text
       end
 
+      def finished_loading?
+        wait(reload: false, max: Capybara.default_max_wait_time) do
+          has_no_css? '.fa-spinner'
+        end
+      end
+
       def within_element(name)
         page.within(element_selector_css(name)) do
           yield

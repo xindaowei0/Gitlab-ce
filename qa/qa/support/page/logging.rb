@@ -112,6 +112,12 @@ module QA
           found
         end
 
+        def finished_loading?
+          log('waiting for loading to complete...')
+
+          super
+        end
+
         def within_element(name)
           log("within element :#{name}")
 
