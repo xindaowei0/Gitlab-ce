@@ -126,4 +126,4 @@ description: 'Learn how to contribute to GitLab.'
 
 ## Go guides
 
-- [Go Guidelines](go/index.md)
+- [Go Guidelines](go_guide/index.md)
