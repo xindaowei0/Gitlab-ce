@@ -9,7 +9,7 @@ describe 'Emojis (JavaScript fixtures)' do
 
   it 'emojis/emojis.json' do |example|
     # Copying the emojis.json from the public folder
-    fixture_file_name = File.expand_path('emojis/emojis.json', FIXTURE_PATH)
+    fixture_file_name = File.expand_path('emojis/emojis.json', JavaScriptFixturesHelpers::FIXTURE_PATH)
     FileUtils.mkdir_p(File.dirname(fixture_file_name))
     FileUtils.cp(Rails.root.join('public/emojis/emojis.json'), fixture_file_name)
   end
