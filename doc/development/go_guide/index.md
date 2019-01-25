@@ -101,6 +101,16 @@ Modules](https://github.com/golang/go/wiki/Modules)". It provides a way to
 define and lock dependencies for reproducible builds. It should be used
 whenever possible.
 
+### ORM
+
+We don't use ORMs at GitLab (except ActiveRecord, in Ruby on Rails of course).
+Projects can be structured with services to avoid them.
+[PQ](https://github.com/lib/pq) should be enough to interact with PostgreSQL databases.
+
+### Migrations
+
+TODO: https://github.com/db-journey/journey?
+
 ## Testing
 
 We don't use any specific framework for testing, as the standard library
