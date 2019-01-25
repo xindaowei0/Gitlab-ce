@@ -1,0 +1,172 @@
+# Go standards and style guidelines
+
+This document describes various guidelines and best practices for GitLab
+projects using the [Go language][go].
+
+## Overview
+
+GitLab is built on top of [Ruby on Rails][rails], but we're also using [Go][go]
+for projects where it makes sense. [Go][go] is a very powerful languages, with
+many advantages, and is best suited for projects with a lot of IO (disk/network
+access), http requests, parallel processing, etc. Since we have both [Ruby on
+Rails][rails] and [Go][go] at GitLab, we should evaluate carefully which of the
+two is best for the job.
+
+This page aims to define and organize our Go guidelines, based on our various
+experiences.  Several projects were started with different standards and they
+can still have specifics. They will be described in their respective
+`README.md` or `PROCESS.md` files.
+
+## Code Review
+
+We follow the common principles of
+https://github.com/golang/go/wiki/CodeReviewComments
+
+Reviewers and maintainers should pay attention to:
+
+- defer functions (add examples here)
+- inject dependencies as parameters 
+- void structs when marshalling to JSON (generates `null` instead of `[]`)
+
+TODO: Give examples
+
+### Finding a reviewer
+
+Many of our projects are too small to have full-time maintainers. That's why we
+have a shared pool of Go reviewers at GitLab.  To find a reviewer, use the
+[Engineering Projects](https://about.gitlab.com/handbook/engineering/projects/)
+page in the handbook.  "GitLab Community Edition (CE)" and "GitLab Community
+Edition (EE)" both have a "Go" section with 
+
+To add yourself as a GitLab Go reviewer, add the gitlab-ce and/or ee `go`
+subproject to the
+[team.yml](https://gitlab.com/gitlab-com/www-gitlab-com/blob/master/data/team.yml)
+file.
+
+```yaml 
+projects: 
+  gitlab-ee: reviewer go 
+  gitlab-ce: reviewer go
+```
+
+## Code style and format
+
+
+TODO
+- Avoid global variables, even in packages
+- use `go fmt`
+
+### Automatic linting
+
+All go projects should include these GitLab-CI jobs:
+
+```yaml
+go lint: extends: .go script:
+    - go get -u golang.org/x/lint/golint
+    - golint -set_exit_status
+```
+
+(TODO: Share templates once nested includes are supported, like:
+https://gitlab.com/gitlab-org/security-products/ci-templates/raw/master/includes-dev/analyzer.yml)
+
+## Dependencies
+
+Dependencies should be kept to the minimum.  The introduction of a new
+dependency should be argued in the Merge Request. Both License Management
+and Dependency Scanning should be activated on all projects to ensure new
+dependencies security status and licence compatibility.
+
+### Modules
+
+Since Go 1.11, a standard Dependency system is available behind the name "[Go
+Modules](https://github.com/golang/go/wiki/Modules)". It provides a way to
+define and lock dependencies for reproducible builds. It should be used
+whenever possible.
+
+## Testing
+
+We don't use any specific framework for testing, as the standard library
+provides already everything to get started. Some external libraries might be
+used if needed:
+- https://github.com/stretchr/testify
+- ?
+
+Use [subtests](https://blog.golang.org/subtests) whenever possible to improve
+code readability and test output.
+
+### Benchmarks
+
+Programs handling a lot of IO or complex operations should always include
+Benchmarks, to ensure performance consistency over time.
+
+## CLIs
+
+Every Go program is launched from the command line.
+[cli](https://github.com/urfave/cli) is a convenient package to create command
+line apps.  It should be used whether the project is a daemon or a simple cli
+tool. Flags can be mapped to [environment
+variables](https://github.com/urfave/cli#values-from-the-environment) directly,
+which documents and centralizes at the same time all the possible command line
+interactions with the program. Don't use `os.GetEnv`, it hides variables deep
+in the code.
+
+## Daemons
+
+### Logging
+
+The usage of a logging library is strongly recommended for daemons. Even though
+there is a `log` package in the standard library, we generally use
+[logrus](https://github.com/sirupsen/logrus).  Its plugin ("hooks") system
+makes it a powerful logging library, with the ability to add notifiers and
+formatters at the logger level directly.
+
+### Tracing
+
+[LabKit](https://gitlab.com/gitlab-org/labkit) is a place to keep common
+libraries for Go services. Currently it's vendored into two projects:
+Workhorse and Gitaly, and it exports two main (but related) pieces of
+functionality:
+
+
+* `gitlab.com/gitlab-org/labkit/correlation` - for propagating and extracting
+  correlation ids between services.
+* `gitlab.com/gitlab-org/labkit/tracing` - for instrumenting Go libraries
+  for distributed tracing.
+
+This gives us a thin abstraction over underlying implementations that is
+consistent across Workhorse, Gitaly, and, in future, other Go servers.  For
+example, in the case of `gitlab.com/gitlab-org/labkit/tracing` we can switch
+from using Opentracing directly to using Zipkin or Gokit's own tracing wrapper
+without changes to the application code, while still keeping the same
+consistent configuration mechanism (i.e. the `GITLAB_TRACING` environment
+variable).
+
+### Context
+
+Since daemons are long-running applications, they should have mechanisms to
+manage cancellations, and avoid unnecessary resources consumption (which could
+lead to DDOS vulnerabilities).  Go Context should be used in functions that can
+block, and passed as the first parameter:
+https://github.com/golang/go/wiki/CodeReviewComments#contexts
+
+
+## Dockerfiles
+
+Every project should have a `Dockerfile` at the root of their repository, to
+build and run the project.  Since Go program are static binaries, they should
+not require any external dependency, and shells in the final image are useless.
+We encourage [Multistage
+builds](https://docs.docker.com/develop/develop-images/multistage-build/):
+- They let the user build the project with the right Go version and
+  dependencies
+- They generate a small, self-contained image, derived from `Scratch`.
+
+Generated docker images should have the program at their `Entrypoint` to create
+portable commands. That way, anyone can run the image, and without parameters
+it will display its help message (if `cli` has been used).
+
+---
+
+[Return to Development documentation](../README.md)
+
+[rails]: http://rubyonrails.org/ [go]: https://golang.org
