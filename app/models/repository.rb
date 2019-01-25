@@ -842,12 +842,16 @@ class Repository
   end
 
   def merge(user, source_sha, merge_request, message)
-    with_cache_hooks do
-      raw_repository.merge(user, source_sha, merge_request.target_branch, message) do |commit_id|
-        merge_request.update(in_progress_merge_commit_sha: commit_id)
-        nil # Return value does not matter.
-      end
+    # with_cache_hooks do
+    commit_sha = nil
+    raw_repository.merge(user, source_sha, merge_request.target_branch, message) do |commit_id|
+      commit_sha = commit_id
+      merge_request.update(in_progress_merge_commit_sha: commit_id)
+      nil # Return value does not matter.
     end
+
+    commit_sha
+    # end
   end
 
   def ff_merge(user, source, target_branch, merge_request: nil)

@@ -548,6 +548,14 @@ module Gitlab
         tags.find { |tag| tag.name == name }
       end
 
+      def dry_merge_to_ref(user, source_sha, branch, target_ref, &block)
+        message = "System merge between '#{source_sha}' and '#{branch}' into #{target_ref}"
+
+        gitaly_operation_client.user_dry_merge_to_ref(user, source_sha, branch, target_ref, message, &block)
+        # wrapped_gitaly_errors do
+        # end
+      end
+
       def merge(user, source_sha, target_branch, message, &block)
         wrapped_gitaly_errors do
           gitaly_operation_client.user_merge_branch(user, source_sha, target_branch, message, &block)

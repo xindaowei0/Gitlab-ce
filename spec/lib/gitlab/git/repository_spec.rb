@@ -1570,6 +1570,34 @@ describe Gitlab::Git::Repository, :seed_helper do
     end
   end
 
+  describe '#dry_merge_to_ref' do
+    let(:repository) { mutable_repository }
+    let(:source_sha) { '913c66a37b4a45b9769037c55c2d238bd0942d2e' }
+    let(:branch) { 'test-master' }
+    let(:target_ref) { '/refs/merge-requests/999/merge' }
+
+    before do
+      repository.create_branch(branch, '6d394385cf567f80a8fd85055db1ab4c5295806f')
+    end
+
+    after do
+      ensure_seeds
+    end
+
+    it 'can perform the dry merge' do
+      merge_commit_id = nil
+      result = repository.dry_merge_to_ref(user, source_sha, branch, target_ref) do |commit_id|
+        merge_commit_id = commit_id
+      end
+
+      expect(merge_commit_id).to be_present
+
+      # expect(result.newrev).to eq(merge_commit_id)
+      # expect(result.repo_created).to eq(false)
+      # expect(result.branch_created).to eq(false)
+    end
+  end
+
   describe '#merge' do
     let(:repository) { mutable_repository }
     let(:source_sha) { '913c66a37b4a45b9769037c55c2d238bd0942d2e' }
