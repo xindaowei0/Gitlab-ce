@@ -79,7 +79,9 @@ TODO
 All go projects should include these GitLab-CI jobs:
 
 ```yaml
-go lint: extends: .go script:
+go lint: 
+  image: golang:1.11
+  script:
     - go get -u golang.org/x/lint/golint
     - golint -set_exit_status
 ```
