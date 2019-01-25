@@ -150,7 +150,7 @@ there is a `log` package in the standard library, we generally use
 makes it a powerful logging library, with the ability to add notifiers and
 formatters at the logger level directly.
 
-### Tracing
+### Tracing and Correlation
 
 [LabKit](https://gitlab.com/gitlab-org/labkit) is a place to keep common
 libraries for Go services. Currently it's vendored into two projects:
