@@ -30,6 +30,24 @@ Reviewers and maintainers should pay attention to:
 
 TODO: Give examples
 
+### Security
+
+Security is our top-priority at GitLab. During code reviews, we must take care
+of possible security breaches in our code:
+
+- XSS using text/template
+- CSRF Protection using Gorilla
+- Use a Go version without know vulnerabilities
+- Don't leak secret tokens
+- SQL injections
+
+Remember to run
+[SAST](https://docs.gitlab.com/ee/user/project/merge_requests/sast.html) on
+your project, or at least the [gosec
+analyzer](https://gitlab.com/gitlab-org/security-products/analyzers/gosec).
+
+Web servers can take advantages of middlewares like https://github.com/unrolled/secure 
+
 ### Finding a reviewer
 
 Many of our projects are too small to have full-time maintainers. That's why we
