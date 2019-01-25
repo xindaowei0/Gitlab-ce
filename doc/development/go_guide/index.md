@@ -199,4 +199,5 @@ it will display its help message (if `cli` has been used).
 
 [Return to Development documentation](../README.md)
 
-[rails]: http://rubyonrails.org/ [go]: https://golang.org
+[rails]: http://rubyonrails.org/
+[go]: https://golang.org
