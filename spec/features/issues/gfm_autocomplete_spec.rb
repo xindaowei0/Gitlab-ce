@@ -307,18 +307,22 @@ describe 'GFM autocomplete', :js do
         type(note, '~')
         wait_for_requests
         expect_labels(shown: [backend, bug, feature_proposal])
+        close_dropdown(note)
 
         # It should show all the labels on "/label ~".
         type(note, '/label ~')
         expect_labels(shown: [backend, bug, feature_proposal])
+        close_dropdown(note)
 
         # It should show all the labels on "/relabel ~".
         type(note, '/relabel ~')
         expect_labels(shown: [backend, bug, feature_proposal])
+        close_dropdown(note)
 
         # It should show no labels on "/unlabel ~".
         type(note, '/unlabel ~')
         expect_labels(not_shown: [backend, bug, feature_proposal])
+        close_dropdown(note)
       end
     end
 
@@ -334,18 +338,22 @@ describe 'GFM autocomplete', :js do
         type(note, '~')
         wait_for_requests
         expect_labels(shown: [backend, bug, feature_proposal])
+        close_dropdown(note)
 
         # It should show only unset labels on "/label ~".
         type(note, '/label ~')
         expect_labels(shown: [bug, feature_proposal], not_shown: [backend])
+        close_dropdown(note)
 
         # It should show all the labels on "/relabel ~".
         type(note, '/relabel ~')
         expect_labels(shown: [backend, bug, feature_proposal])
+        close_dropdown(note)
 
         # It should show only set labels on "/unlabel ~".
         type(note, '/unlabel ~')
         expect_labels(shown: [backend], not_shown: [bug, feature_proposal])
+        close_dropdown(note)
       end
     end
 
@@ -361,18 +369,22 @@ describe 'GFM autocomplete', :js do
         type(note, '~')
         wait_for_requests
         expect_labels(shown: [backend, bug, feature_proposal])
+        close_dropdown(note)
 
         # It should show no labels on "/label ~".
         type(note, '/label ~')
         expect_labels(not_shown: [backend, bug, feature_proposal])
+        close_dropdown(note)
 
         # It should show all the labels on "/relabel ~".
         type(note, '/relabel ~')
         expect_labels(shown: [backend, bug, feature_proposal])
+        close_dropdown(note)
 
         # It should show all the labels on "/unlabel ~".
         type(note, '/unlabel ~')
         expect_labels(shown: [backend, bug, feature_proposal])
+        close_dropdown(note)
       end
     end
   end
@@ -464,5 +476,9 @@ describe 'GFM autocomplete', :js do
       note.set('')
       note.native.send_keys(text)
     end
+  end
+
+  def close_dropdown(textarea)
+    textarea.native.send_keys(:escape)
   end
 end
