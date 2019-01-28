@@ -103,6 +103,10 @@ Modules](https://github.com/golang/go/wiki/Modules)". It provides a way to
 define and lock dependencies for reproducible builds. It should be used
 whenever possible.
 
+There was a [bug](https://github.com/golang/go/issues/29278) on Modules
+checksums in go <1.11.4, so make sure to use at least this version to avoid
+`checksum mismatch` errors.
+
 ### ORM
 
 We don't use ORMs at GitLab (except ActiveRecord, in Ruby on Rails of course).
