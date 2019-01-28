@@ -44,11 +44,7 @@ ensureContainer:
   image: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
   stage: build
   before_script:
-    - wget --output-document=artifacts.zip --quiet "https://gitlab.com/gitlab-org/gitter/webapp/-/jobs/artifacts/master/download?job=mobile-asset-build"
-    - unzip artifacts.zip
-    - mkdir -p app/src/main/assets/www
-    - mv output/android/www/* app/src/main/assets/www/
-    # We store this binary file in a variable as hex with this command, `xxd -p gitter-android-app.jks`
+    # We store this binary file in a variable as hex with this command
     # Then we convert the hex back to a binary file
     - echo "$signing_jks_file_hex" | xxd -r -p - > android-signing-keystore.jks
     # We add 100 to get this high enough above current versionCodes that are published
