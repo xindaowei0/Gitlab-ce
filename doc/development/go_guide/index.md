@@ -25,7 +25,7 @@ https://github.com/golang/go/wiki/CodeReviewComments
 Reviewers and maintainers should pay attention to:
 
 - defer functions (add examples here)
-- inject dependencies as parameters 
+- inject dependencies as parameters
 - void structs when marshalling to JSON (generates `null` instead of `[]`)
 
 TODO: Give examples
@@ -46,54 +46,54 @@ Remember to run
 your project, or at least the [gosec
 analyzer](https://gitlab.com/gitlab-org/security-products/analyzers/gosec).
 
-Web servers can take advantages of middlewares like https://github.com/unrolled/secure 
+Web servers can take advantages of middlewares like https://github.com/unrolled/secure
 
 ### Finding a reviewer
 
 Many of our projects are too small to have full-time maintainers. That's why we
-have a shared pool of Go reviewers at GitLab.  To find a reviewer, use the
+have a shared pool of Go reviewers at GitLab. To find a reviewer, use the
 [Engineering Projects](https://about.gitlab.com/handbook/engineering/projects/)
-page in the handbook.  "GitLab Community Edition (CE)" and "GitLab Community
-Edition (EE)" both have a "Go" section with 
+page in the handbook. "GitLab Community Edition (CE)" and "GitLab Community
+Edition (EE)" both have a "Go" section with its list of reviewers.
 
 To add yourself as a GitLab Go reviewer, add the gitlab-ce and/or ee `go`
 subproject to the
 [team.yml](https://gitlab.com/gitlab-com/www-gitlab-com/blob/master/data/team.yml)
 file.
 
-```yaml 
-projects: 
-  gitlab-ee: reviewer go 
+```yaml
+projects:
+  gitlab-ee: reviewer go
   gitlab-ce: reviewer go
 ```
 
 ## Code style and format
 
-
-TODO
-- Avoid global variables, even in packages
-- use `go fmt`
+- Avoid global variables, even in packages. Doing so will introduce side
+  effects if the package is included multiple times.
+- Use `go fmt` before commiting
 
 ### Automatic linting
 
 All go projects should include these GitLab-CI jobs:
 
 ```yaml
-go lint: 
+go lint:
   image: golang:1.11
   script:
     - go get -u golang.org/x/lint/golint
     - golint -set_exit_status
 ```
 
-(TODO: Share templates once nested includes are supported, like:
-https://gitlab.com/gitlab-org/security-products/ci-templates/raw/master/includes-dev/analyzer.yml)
+Once [recursive includes](https://gitlab.com/gitlab-org/gitlab-ce/issues/56836)
+will be available, we will be able to share job templates like:
+https://gitlab.com/gitlab-org/security-products/ci-templates/raw/master/includes-dev/analyzer.yml
 
 ## Dependencies
 
-Dependencies should be kept to the minimum.  The introduction of a new
-dependency should be argued in the Merge Request. Both License Management
-and Dependency Scanning should be activated on all projects to ensure new
+Dependencies should be kept to the minimum. The introduction of a new
+dependency should be argued in the Merge Request. Both License Management and
+Dependency Scanning should be activated on all projects to ensure new
 dependencies security status and licence compatibility.
 
 ### Modules
@@ -111,11 +111,16 @@ checksums in go <1.11.4, so make sure to use at least this version to avoid
 
 We don't use ORMs at GitLab (except ActiveRecord, in Ruby on Rails of course).
 Projects can be structured with services to avoid them.
-[PQ](https://github.com/lib/pq) should be enough to interact with PostgreSQL databases.
+[PQ](https://github.com/lib/pq) should be enough to interact with PostgreSQL
+databases.
 
 ### Migrations
 
-TODO: https://github.com/db-journey/journey?
+In the rare eventually of managing a hosted database, it's necessary to use a
+migration system like ActiveRecord is providing. One simple library can be
+used: https://github.com/db-journey/journey It was designed to be used in
+`postgres` containers, that can be deployed as long-running pods. New versions
+will deploy a new pod, migrating the data automatically.
 
 ## Testing
 
