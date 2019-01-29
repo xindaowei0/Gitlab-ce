@@ -1,4 +1,4 @@
-# Interactive Web Terminals **[CORE ONLY]**
+# Interactive Web Terminals
 
 > [Introduced](https://gitlab.com/gitlab-org/gitlab-ce/issues/50144) in GitLab 11.3.
 
@@ -9,10 +9,12 @@ is deployed, some [security precautions](../../administration/integration/termin
 taken to protect the users.
 
 NOTE: **Note:**
-GitLab.com does not support interactive web terminal at the moment – neither
-using shared GitLab.com runners nor your own runners. Please follow
-[this issue](https://gitlab.com/gitlab-org/gitlab-ce/issues/52611) for
-progress. 
+[Shared runners on
+GitLab.com](https://docs.gitlab.com/ee/ci/quick_start/#shared-runners) do not
+provide an interactive web terminal. Please follow [this
+issue](https://gitlab.com/gitlab-org/gitlab-ce/issues/52611) for progress.
+One could use there own group/project runner with interactive web terminal
+support.
 
 ## Configuration
 
