@@ -162,8 +162,8 @@ read through the documentation on [permissions and access to confidential issues
 ### Releases permissions
 
 [Project Releases](project/releases/index.md) can be read by all project
-members (Guests, Reporters, Developers, Maintainers). Releases can be
-created, updated, or deleted via [Releases APIs](../api/releases/index.md)
+members (Reporters, Developers, Maintainers, Owners) **except Guests**.
+Releases can be created, updated, or deleted via [Releases APIs](../api/releases/index.md)
 by project Developers, Maintainers, and Owners.
 
 ## Group members permissions
