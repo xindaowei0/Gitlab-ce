@@ -10,6 +10,22 @@ describe Identity do
     it { is_expected.to respond_to(:extern_uid) }
   end
 
+  describe 'validations' do
+    context 'with newly-created user' do
+      let(:user) { build(:user) }
+
+      before do
+        create(:identity, provider: 'ldapmain', user_id: nil)
+      end
+
+      it 'successfully validates even with a nil user_id' do
+        identity = user.identities.build(provider: 'ldapmain')
+
+        expect(identity.validate).to be_truthy
+      end
+    end
+  end
+
   describe '#is_ldap?' do
     let(:ldap_identity) { create(:identity, provider: 'ldapmain') }
     let(:other_identity) { create(:identity, provider: 'twitter') }
