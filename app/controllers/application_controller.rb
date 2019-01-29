@@ -421,7 +421,7 @@ class ApplicationController < ActionController::Base
 
   def set_user_last_activity
     if request.get? && cookies[:user_last_activity_on].nil? && current_user
-      cookies[:user_last_activity_on] = { value: Date.today, expires: 24.hours.from_now }
+      cookies[:user_last_activity_on] = { value: Date.today.to_s, expires: 24.hours.from_now }
 
       Users::ActivityService.new(current_user, "visited #{request.path}").execute
     end

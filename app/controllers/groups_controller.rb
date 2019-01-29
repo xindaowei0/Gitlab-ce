@@ -23,6 +23,7 @@ class GroupsController < Groups::ApplicationController
   before_action :event_filter, only: [:activity]
 
   before_action :user_actions, only: [:show]
+  before_action :set_user_last_activity
 
   skip_cross_project_access_check :index, :new, :create, :edit, :update,
                                   :destroy, :projects

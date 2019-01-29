@@ -40,6 +40,7 @@ class Projects::IssuesController < Projects::ApplicationController
   before_action :authorize_import_issues!, only: [:import_csv]
 
   before_action :set_suggested_issues_feature_flags, only: [:new]
+  before_action :set_user_last_activity
 
   respond_to :html
 
