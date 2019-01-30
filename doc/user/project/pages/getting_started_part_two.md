@@ -31,12 +31,26 @@ The optional settings, custom domain, DNS records, and SSL/TLS certificates, are
 ## Project
 
 Your GitLab Pages project is a regular project created the
-same way you do for the other ones. To get started with GitLab Pages, you have two ways:
+same way you do for the other ones. To get started with GitLab Pages, you have three ways:
 
+- Use one of the popular templates already in the app,
 - Fork one of the templates from Page Examples, or
 - Create a new project from scratch
 
-Let's go over both options.
+Let's go over each option.
+
+### Use one of the popular templates already in the app
+
+Note that this feature was introduced in GitLab 11.8. Prior to this release you
+should use one of the other options.
+
+The simplest way to create a GitLab Pages site is to use one of our most
+popular templates, which come already bundled and ready to go. To use one
+of these templates simply:
+
+1. Go to the new project screen
+1. Select "Create from Template" 
+1. Choose one of the templates starting with `Pages`
 
 ### Fork a project to get started from
 
