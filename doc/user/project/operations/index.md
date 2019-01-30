@@ -1,6 +1,7 @@
-# Project operations
+# App operations
 
-With GitLab, you can perform several operations for your project:
+GitLab provides a variety of tools to help operate and maintain
+your applications:
 
 - Collect [Prometheus metrics](../integrations/prometheus_library/index.md).
 - Deploy to different [environments](../../../ci/environments.md).
