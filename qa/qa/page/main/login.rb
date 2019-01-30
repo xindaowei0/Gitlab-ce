@@ -149,6 +149,7 @@ module QA
         end
 
         def sign_in_with_github
+          set_initial_password_if_present
           click_element :github_login_button
         end
 
