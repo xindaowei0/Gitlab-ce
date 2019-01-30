@@ -29,7 +29,7 @@ shared_examples "migrates" do |to_store:, from_store: nil|
     elsif from == described_class::Store::LOCAL
       expect(subject.file).to be_a(CarrierWave::SanitizedFile)
     else
-      raise 'Unexpected file type'
+      raise _('Unexpected file type')
     end
   end
 

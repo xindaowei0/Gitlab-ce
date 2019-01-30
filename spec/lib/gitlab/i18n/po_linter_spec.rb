@@ -324,7 +324,7 @@ describe Gitlab::I18n::PoLinter do
     it 'adds an error message when translating fails' do
       errors = []
 
-      expect(FastGettext::Translation).to receive(:_) { raise 'broken' }
+      expect(FastGettext::Translation).to receive(:_) { raise _('broken') }
 
       linter.validate_translation(errors, entry)
 
@@ -335,7 +335,7 @@ describe Gitlab::I18n::PoLinter do
       entry = fake_translation(msgid: 'Tests|Hello', translation: 'broken')
       errors = []
 
-      expect(FastGettext::Translation).to receive(:s_) { raise 'broken' }
+      expect(FastGettext::Translation).to receive(:s_) { raise _('broken') }
 
       linter.validate_translation(errors, entry)
 

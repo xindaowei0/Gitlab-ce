@@ -21,7 +21,7 @@ class GithubImport
       .new(@options[:token], @current_user, @github_repo)
       .choose_one!
 
-    raise 'No repo found!' unless @repo
+    raise _('No repo found!') unless @repo
 
     show_warning!
 
