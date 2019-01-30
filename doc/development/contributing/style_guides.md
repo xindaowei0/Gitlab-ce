@@ -21,6 +21,7 @@
    of _prohibited this user from being saved due to the following errors:_ the
    text should be _sorry, we could not create your account because:_
 1. Code should be written in [US English][us-english]
+1. [Go][go-guide]
 
 This is also the style used by linting tools such as
 [RuboCop](https://github.com/bbatsov/rubocop) and [Hound CI](https://houndci.com).
@@ -37,3 +38,4 @@ This is also the style used by linting tools such as
 [newlines-styleguide]: ../newlines_styleguide.md "Newlines styleguide"
 [testing]: ../testing_guide/index.md
 [us-english]: https://en.wikipedia.org/wiki/American_English
+[go-guide]: ../go_guide/index.md
