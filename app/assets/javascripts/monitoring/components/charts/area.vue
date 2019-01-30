@@ -1,5 +1,5 @@
 <script>
-import { GlAreaChart } from '@gitlab/ui/charts';
+import { GlAreaChart } from '@gitlab/ui/charting';
 import dateFormat from 'dateformat';
 
 export default {
