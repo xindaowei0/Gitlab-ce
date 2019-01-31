@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20190124200344) do
+ActiveRecord::Schema.define(version: 20190130091630) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
@@ -24,6 +24,7 @@ ActiveRecord::Schema.define(version: 20190124200344) do
     t.datetime "updated_at"
     t.text "message_html"
     t.integer "cached_markdown_version"
+    t.bigint "cached_markdown_version_hash"
   end
 
   create_table "appearances", force: :cascade do |t|
@@ -38,12 +39,14 @@ ActiveRecord::Schema.define(version: 20190124200344) do
     t.text "new_project_guidelines"
     t.text "new_project_guidelines_html"
     t.string "favicon"
+    t.bigint "cached_markdown_version_hash"
   end
 
   create_table "application_setting_terms", force: :cascade do |t|
     t.integer "cached_markdown_version"
     t.text "terms", null: false
     t.text "terms_html"
+    t.bigint "cached_markdown_version_hash"
   end
 
   create_table "application_settings", force: :cascade do |t|
@@ -168,6 +171,7 @@ ActiveRecord::Schema.define(version: 20190124200344) do
     t.string "commit_email_hostname"
     t.boolean "protected_ci_variables", default: false, null: false
     t.string "runners_registration_token_encrypted"
+    t.bigint "cached_markdown_version_hash"
     t.index ["usage_stats_set_by_user_id"], name: "index_application_settings_on_usage_stats_set_by_user_id", using: :btree
   end
 
@@ -248,6 +252,7 @@ ActiveRecord::Schema.define(version: 20190124200344) do
     t.string "font"
     t.text "message_html", null: false
     t.integer "cached_markdown_version"
+    t.bigint "cached_markdown_version_hash"
     t.index ["starts_at", "ends_at", "id"], name: "index_broadcast_messages_on_starts_at_and_ends_at_and_id", using: :btree
   end
 
@@ -1044,6 +1049,7 @@ ActiveRecord::Schema.define(version: 20190124200344) do
     t.boolean "discussion_locked"
     t.datetime_with_timezone "closed_at"
     t.integer "closed_by_id"
+    t.bigint "cached_markdown_version_hash"
     t.index ["author_id"], name: "index_issues_on_author_id", using: :btree
     t.index ["closed_by_id"], name: "index_issues_on_closed_by_id", using: :btree
     t.index ["confidential"], name: "index_issues_on_confidential", using: :btree
@@ -1108,6 +1114,7 @@ ActiveRecord::Schema.define(version: 20190124200344) do
     t.string "type"
     t.integer "group_id"
     t.integer "cached_markdown_version"
+    t.bigint "cached_markdown_version_hash"
     t.index ["group_id", "project_id", "title"], name: "index_labels_on_group_id_and_project_id_and_title", unique: true, using: :btree
     t.index ["project_id"], name: "index_labels_on_project_id", using: :btree
     t.index ["template"], name: "index_labels_on_template", where: "template", using: :btree
@@ -1276,6 +1283,7 @@ ActiveRecord::Schema.define(version: 20190124200344) do
     t.string "rebase_commit_sha"
     t.boolean "squash", default: false, null: false
     t.boolean "allow_maintainer_to_push"
+    t.bigint "cached_markdown_version_hash"
     t.index ["assignee_id"], name: "index_merge_requests_on_assignee_id", using: :btree
     t.index ["author_id"], name: "index_merge_requests_on_author_id", using: :btree
     t.index ["created_at"], name: "index_merge_requests_on_created_at", using: :btree
@@ -1320,6 +1328,7 @@ ActiveRecord::Schema.define(version: 20190124200344) do
     t.date "start_date"
     t.integer "cached_markdown_version"
     t.integer "group_id"
+    t.bigint "cached_markdown_version_hash"
     t.index ["description"], name: "index_milestones_on_description_trigram", using: :gin, opclasses: {"description"=>"gin_trgm_ops"}
     t.index ["due_date"], name: "index_milestones_on_due_date", using: :btree
     t.index ["group_id"], name: "index_milestones_on_group_id", using: :btree
@@ -1348,6 +1357,7 @@ ActiveRecord::Schema.define(version: 20190124200344) do
     t.integer "cached_markdown_version"
     t.string "runners_token"
     t.string "runners_token_encrypted"
+    t.bigint "cached_markdown_version_hash"
     t.index ["created_at"], name: "index_namespaces_on_created_at", using: :btree
     t.index ["name", "parent_id"], name: "index_namespaces_on_name_and_parent_id", unique: true, using: :btree
     t.index ["name"], name: "index_namespaces_on_name_trigram", using: :gin, opclasses: {"name"=>"gin_trgm_ops"}
@@ -1397,6 +1407,7 @@ ActiveRecord::Schema.define(version: 20190124200344) do
     t.integer "cached_markdown_version"
     t.text "change_position"
     t.boolean "resolved_by_push"
+    t.bigint "cached_markdown_version_hash"
     t.index ["author_id"], name: "index_notes_on_author_id", using: :btree
     t.index ["commit_id"], name: "index_notes_on_commit_id", using: :btree
     t.index ["created_at"], name: "index_notes_on_created_at", using: :btree
@@ -1700,6 +1711,7 @@ ActiveRecord::Schema.define(version: 20190124200344) do
     t.bigint "pool_repository_id"
     t.string "runners_token_encrypted"
     t.string "bfg_object_map"
+    t.bigint "cached_markdown_version_hash"
     t.index ["ci_id"], name: "index_projects_on_ci_id", using: :btree
     t.index ["created_at"], name: "index_projects_on_created_at", using: :btree
     t.index ["creator_id"], name: "index_projects_on_creator_id", using: :btree
@@ -1828,6 +1840,7 @@ ActiveRecord::Schema.define(version: 20190124200344) do
     t.integer "author_id"
     t.string "name"
     t.string "sha"
+    t.bigint "cached_markdown_version_hash"
     t.index ["author_id"], name: "index_releases_on_author_id", using: :btree
     t.index ["project_id", "tag"], name: "index_releases_on_project_id_and_tag", using: :btree
     t.index ["project_id"], name: "index_releases_on_project_id", using: :btree
@@ -1871,6 +1884,7 @@ ActiveRecord::Schema.define(version: 20190124200344) do
     t.integer "cached_markdown_version"
     t.text "reference"
     t.text "reference_html"
+    t.bigint "cached_markdown_version_hash"
     t.index ["issue_id"], name: "index_resource_label_events_on_issue_id", using: :btree
     t.index ["label_id"], name: "index_resource_label_events_on_label_id", using: :btree
     t.index ["merge_request_id"], name: "index_resource_label_events_on_merge_request_id", using: :btree
@@ -1949,6 +1963,7 @@ ActiveRecord::Schema.define(version: 20190124200344) do
     t.integer "cached_markdown_version"
     t.text "description"
     t.text "description_html"
+    t.bigint "cached_markdown_version_hash"
     t.index ["author_id"], name: "index_snippets_on_author_id", using: :btree
     t.index ["file_name"], name: "index_snippets_on_file_name_trigram", using: :gin, opclasses: {"file_name"=>"gin_trgm_ops"}
     t.index ["project_id"], name: "index_snippets_on_project_id", using: :btree
@@ -2156,6 +2171,7 @@ ActiveRecord::Schema.define(version: 20190124200344) do
     t.string "emoji", default: "speech_balloon", null: false
     t.string "message", limit: 100
     t.string "message_html"
+    t.bigint "cached_markdown_version_hash"
     t.index ["user_id"], name: "index_user_statuses_on_user_id", using: :btree
   end
 

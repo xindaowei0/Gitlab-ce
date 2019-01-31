@@ -33,7 +33,7 @@ describe CacheMarkdownField do
       end
     end
 
-    add_attr :cached_markdown_version
+    add_attr :cached_markdown_version_hash
 
     [:foo, :foo_html, :bar, :baz, :baz_html].each do |name|
       add_attr(name)
@@ -72,7 +72,9 @@ describe CacheMarkdownField do
   let(:updated_markdown) { '`Bar`' }
   let(:updated_html)     { '<p dir="auto"><code>Bar</code></p>' }
 
-  let(:thing) { ThingWithMarkdownFields.new(foo: markdown, foo_html: html, cached_markdown_version: CacheMarkdownField::CACHE_COMMONMARK_VERSION) }
+  let(:thing) { ThingWithMarkdownFields.new(foo: markdown, foo_html: html, cached_markdown_version_hash: markdown_hash) }
+  let(:markdown_hash) { [CacheMarkdownField::CACHE_COMMONMARK_VERSION, 0].hash }
+
 
   before do
     stub_commonmark_sourcepos_disabled
@@ -93,12 +95,12 @@ describe CacheMarkdownField do
     it { expect(thing.foo).to eq(markdown) }
     it { expect(thing.foo_html).to eq(html) }
     it { expect(thing.foo_html_changed?).not_to be_truthy }
-    it { expect(thing.cached_markdown_version).to eq(CacheMarkdownField::CACHE_COMMONMARK_VERSION) }
+    it { expect(thing.cached_markdown_version_hash).to eq(markdown_hash) }
   end
 
   context 'a changed markdown field' do
-    shared_examples 'with cache version' do |cache_version|
-      let(:thing) { ThingWithMarkdownFields.new(foo: markdown, foo_html: html, cached_markdown_version: cache_version) }
+    shared_examples 'with cache version' do
+      let(:thing) { ThingWithMarkdownFields.new(foo: markdown, foo_html: html, cached_markdown_version_hash: markdown_hash) }
 
       before do
         thing.foo = updated_markdown
@@ -106,10 +108,10 @@ describe CacheMarkdownField do
       end
 
       it { expect(thing.foo_html).to eq(updated_html) }
-      it { expect(thing.cached_markdown_version).to eq(cache_version) }
+      it { expect(thing.cached_markdown_version_hash).to eq(markdown_hash) }
     end
 
-    it_behaves_like 'with cache version', CacheMarkdownField::CACHE_COMMONMARK_VERSION
+    it_behaves_like 'with cache version'
   end
 
   context 'when a markdown field is set repeatedly to an empty string' do
@@ -133,8 +135,8 @@ describe CacheMarkdownField do
   end
 
   context 'a non-markdown field changed' do
-    shared_examples 'with cache version' do |cache_version|
-      let(:thing) { ThingWithMarkdownFields.new(foo: markdown, foo_html: html, cached_markdown_version: cache_version) }
+    shared_examples 'with cache version' do
+      let(:thing) { ThingWithMarkdownFields.new(foo: markdown, foo_html: html, cached_markdown_version_hash: markdown_hash) }
 
       before do
         thing.bar = 'OK'
@@ -144,49 +146,63 @@ describe CacheMarkdownField do
       it { expect(thing.bar).to eq('OK') }
       it { expect(thing.foo).to eq(markdown) }
       it { expect(thing.foo_html).to eq(html) }
-      it { expect(thing.cached_markdown_version).to eq(cache_version) }
+      it { expect(thing.cached_markdown_version_hash).to eq(markdown_hash) }
     end
 
-    it_behaves_like 'with cache version', CacheMarkdownField::CACHE_COMMONMARK_VERSION
+    it_behaves_like 'with cache version'
   end
 
   context 'version is out of date' do
-    let(:thing) { ThingWithMarkdownFields.new(foo: updated_markdown, foo_html: html, cached_markdown_version: nil) }
+    let(:thing) { ThingWithMarkdownFields.new(foo: updated_markdown, foo_html: html, cached_markdown_version_hash: nil) }
 
     before do
       thing.save
     end
 
     it { expect(thing.foo_html).to eq(updated_html) }
-    it { expect(thing.cached_markdown_version).to eq(CacheMarkdownField::CACHE_COMMONMARK_VERSION) }
+    it { expect(thing.cached_markdown_version_hash).to eq(markdown_hash) }
   end
 
   describe '#cached_html_up_to_date?' do
-    shared_examples 'with cache version' do |cache_version|
-      let(:thing) { ThingWithMarkdownFields.new(foo: markdown, foo_html: html, cached_markdown_version: cache_version) }
+    shared_examples 'with cache version' do
+      let(:thing) { ThingWithMarkdownFields.new(foo: markdown, foo_html: html, cached_markdown_version_hash: markdown_hash) }
 
       subject { thing.cached_html_up_to_date?(:foo) }
 
       it 'returns false when the version is absent' do
-        thing.cached_markdown_version = nil
+        thing.cached_markdown_version_hash = nil
 
         is_expected.to be_falsy
       end
 
       it 'returns false when the version is too early' do
-        thing.cached_markdown_version -= 1
+        thing.cached_markdown_version_hash = [CacheMarkdownField::CACHE_COMMONMARK_VERSION - 1, 0].hash
 
         is_expected.to be_falsy
       end
 
       it 'returns false when the version is too late' do
-        thing.cached_markdown_version += 1
+        thing.cached_markdown_version_hash = [CacheMarkdownField::CACHE_COMMONMARK_VERSION + 1, 0].hash
 
         is_expected.to be_falsy
       end
 
+      it 'returns false when the local version is too late' do
+        allow(Gitlab::CurrentSettings.current_application_settings).to receive(:local_markdown_version).and_return(2)
+        thing.cached_markdown_version_hash = markdown_hash
+
+        is_expected.to be_falsy
+      end
+
+      it 'returns true when the local version is not set and default version in settings was not changed' do
+        thing.cached_markdown_version_hash = markdown_hash
+
+        is_expected.to be_truthy
+      end
+
       it 'returns true when the version is just right' do
-        thing.cached_markdown_version = cache_version
+        allow(Gitlab::CurrentSettings.current_application_settings).to receive(:local_markdown_version).and_return(2)
+        thing.cached_markdown_version_hash = [CacheMarkdownField::CACHE_COMMONMARK_VERSION, 2].hash
 
         is_expected.to be_truthy
       end
@@ -217,19 +233,19 @@ describe CacheMarkdownField do
       end
     end
 
-    it_behaves_like 'with cache version', CacheMarkdownField::CACHE_COMMONMARK_VERSION
+    it_behaves_like 'with cache version'
   end
 
   describe '#latest_cached_markdown_version' do
     subject { thing.latest_cached_markdown_version }
 
     it 'returns commonmark version' do
-      thing.cached_markdown_version = CacheMarkdownField::CACHE_COMMONMARK_VERSION_START + 1
+      thing.cached_markdown_version_hash = CacheMarkdownField::CACHE_COMMONMARK_VERSION_START + 1
       is_expected.to eq(CacheMarkdownField::CACHE_COMMONMARK_VERSION)
     end
 
     it 'returns default version when version is nil' do
-      thing.cached_markdown_version = nil
+      thing.cached_markdown_version_hash = nil
       is_expected.to eq(CacheMarkdownField::CACHE_COMMONMARK_VERSION)
     end
   end
@@ -254,16 +270,16 @@ describe CacheMarkdownField do
     end
 
     it 'updates the markdown cache version' do
-      thing.cached_markdown_version = nil
+      thing.cached_markdown_version_hash = nil
       thing.refresh_markdown_cache
 
-      expect(thing.cached_markdown_version).to eq(CacheMarkdownField::CACHE_COMMONMARK_VERSION)
+      expect(thing.cached_markdown_version_hash).to eq(markdown_hash)
     end
   end
 
   describe '#refresh_markdown_cache!' do
-    shared_examples 'with cache version' do |cache_version|
-      let(:thing) { ThingWithMarkdownFields.new(foo: markdown, foo_html: html, cached_markdown_version: cache_version) }
+    shared_examples 'with cache version' do
+      let(:thing) { ThingWithMarkdownFields.new(foo: markdown, foo_html: html, cached_markdown_version_hash: markdown_hash) }
 
       before do
         thing.foo = updated_markdown
@@ -287,13 +303,13 @@ describe CacheMarkdownField do
       it 'saves the changes using #update_columns' do
         expect(thing).to receive(:persisted?).and_return(true)
         expect(thing).to receive(:update_columns)
-          .with("foo_html" => updated_html, "baz_html" => "", "cached_markdown_version" => cache_version)
+          .with("foo_html" => updated_html, "baz_html" => "", "cached_markdown_version_hash" => markdown_hash)
 
         thing.refresh_markdown_cache!
       end
     end
 
-    it_behaves_like 'with cache version', CacheMarkdownField::CACHE_COMMONMARK_VERSION
+    it_behaves_like 'with cache version'
   end
 
   describe '#banzai_render_context' do
@@ -342,7 +358,7 @@ describe CacheMarkdownField do
 
         expect(thing.foo_html).to eq(updated_html)
         expect(thing.baz_html).to eq(updated_html)
-        expect(thing.cached_markdown_version).to eq(CacheMarkdownField::CACHE_COMMONMARK_VERSION)
+        expect(thing.cached_markdown_version_hash).to eq(markdown_hash)
       end
     end
 
@@ -362,7 +378,7 @@ describe CacheMarkdownField do
 
         expect(thing.foo_html).to eq(updated_html)
         expect(thing.baz_html).to eq(updated_html)
-        expect(thing.cached_markdown_version).to eq(CacheMarkdownField::CACHE_COMMONMARK_VERSION)
+        expect(thing.cached_markdown_version_hash).to eq(markdown_hash)
       end
     end
   end

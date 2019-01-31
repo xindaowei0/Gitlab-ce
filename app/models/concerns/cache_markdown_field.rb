@@ -74,7 +74,7 @@ module CacheMarkdownField
         Banzai::Renderer.cacheless_render_field(self, markdown_field, options)
       ]
     end.to_h
-    updates['cached_markdown_version'] = latest_cached_markdown_version
+    updates['cached_markdown_version_hash'] = latest_cached_markdown_version_hash
 
     updates.each {|html_field, data| write_attribute(html_field, data) }
   end
@@ -95,7 +95,7 @@ module CacheMarkdownField
     markdown_changed = attribute_changed?(markdown_field) || false
     html_changed = attribute_changed?(html_field) || false
 
-    latest_cached_markdown_version == cached_markdown_version &&
+    markdown_version_up_to_date? &&
       (html_changed || markdown_changed == html_changed)
   end
 
@@ -114,6 +114,14 @@ module CacheMarkdownField
     __send__(cached_markdown_fields.html_field(markdown_field)) # rubocop:disable GitlabSecurity/PublicSend
   end
 
+  def markdown_version_up_to_date?
+    cached_markdown_version_hash == latest_cached_markdown_version_hash
+  end
+
+  def latest_cached_markdown_version_hash
+    @latest_cached_markdown_version_hash ||= [latest_cached_markdown_version, Gitlab::CurrentSettings.current_application_settings.local_markdown_version].hash
+  end
+
   def latest_cached_markdown_version
     CacheMarkdownField::CACHE_COMMONMARK_VERSION
   end
@@ -129,7 +137,7 @@ module CacheMarkdownField
     def attributes
       attrs = attributes_before_markdown_cache
 
-      attrs.delete('cached_markdown_version')
+      attrs.delete('cached_markdown_version_hash')
 
       cached_markdown_fields.html_fields.each do |field|
         attrs.delete(field)

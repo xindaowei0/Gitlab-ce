@@ -54,7 +54,7 @@ class ResourceLabelEvent < ActiveRecord::Base
   def outdated_markdown?
     return true if label_id.nil? && reference.present?
 
-    reference.nil? || latest_cached_markdown_version != cached_markdown_version
+    reference.nil? || !markdown_version_up_to_date?
   end
 
   def banzai_render_context(field)

@@ -71,7 +71,7 @@ class NoteEntity < API::Entities::Note
 
   expose :attachment, using: NoteAttachmentEntity, if: -> (note, _) { note.attachment? }
 
-  expose :cached_markdown_version
+  expose :cached_markdown_version_hash
 
   private
 
