@@ -11,7 +11,7 @@ class PreviewMarkdownService < BaseService
       users: users,
       suggestions: suggestions,
       commands: commands.join(' '),
-      markdown_engine: markdown_engine
+      markdown_engine: :commonmark
     )
   end
 
@@ -48,13 +48,5 @@ class PreviewMarkdownService < BaseService
 
   def commands_target_id
     params[:quick_actions_target_id]
-  end
-
-  def markdown_engine
-    if params[:legacy_render]
-      :redcarpet
-    else
-      CacheMarkdownField::MarkdownEngine.from_version(params[:markdown_version].to_i)
-    end
   end
 end

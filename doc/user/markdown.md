@@ -31,8 +31,10 @@ dependency to do so. Please see the [`github-markup` gem readme](https://github.
 > As of 11.1, GitLab uses the [CommonMark Ruby Library][commonmarker] for Markdown
 processing of all new issues, merge requests, comments, and other Markdown content
 in the GitLab system. As of 11.3, wiki pages and Markdown files (`.md`) in the
-repositories are also processed with CommonMark. Older content in issues/comments
-are still processed using the [Redcarpet Ruby library][redcarpet].
+repositories are also processed with CommonMark. Until 11.8 older content in
+issues/comments were still processed using the [Redcarpet Ruby library][redcarpet].
+Since 11.8 [Redcarpet Ruby library][redcarpet] is removed and all issues/comments
+are processed using [CommonMark Ruby Library][commonmarker].
 >
 > The documentation website had its [markdown engine migrated from Redcarpet to Kramdown](https://gitlab.com/gitlab-com/gitlab-docs/merge_requests/108)
 in October 2018.
