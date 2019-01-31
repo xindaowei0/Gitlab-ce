@@ -11,7 +11,7 @@ class PreviewMarkdownService < BaseService
       users: users,
       suggestions: suggestions,
       commands: commands.join(' '),
-      markdown_engine: :commonmark
+      markdown_engine: :common_mark
     )
   end
 
