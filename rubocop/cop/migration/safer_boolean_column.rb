@@ -19,9 +19,9 @@ module RuboCop
       class SaferBooleanColumn < RuboCop::Cop::Cop
         include MigrationHelpers
 
-        DEFAULT_OFFENSE = 'Boolean columns on the `%s` table should have a default. You may wish to use `add_column_with_default`.'.freeze
-        NULL_OFFENSE = 'Boolean columns on the `%s` table should disallow nulls.'.freeze
-        DEFAULT_AND_NULL_OFFENSE = 'Boolean columns on the `%s` table should have a default and should disallow nulls. You may wish to use `add_column_with_default`.'.freeze
+        DEFAULT_OFFENSE = _('Boolean columns on the `%s` table should have a default. You may wish to use `add_column_with_default`.').freeze
+        NULL_OFFENSE = _('Boolean columns on the `%s` table should disallow nulls.').freeze
+        DEFAULT_AND_NULL_OFFENSE = _('Boolean columns on the `%s` table should have a default and should disallow nulls. You may wish to use `add_column_with_default`.').freeze
 
         SMALL_TABLES = %i[
           application_settings

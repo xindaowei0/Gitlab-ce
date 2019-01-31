@@ -53,7 +53,7 @@ module GitalyTest
   end
 
   def check_gitaly_config!
-    puts 'Checking gitaly-ruby bundle...'
+    puts _('Checking gitaly-ruby bundle...')
     abort 'bundle check failed' unless system(env, 'bundle', 'check', chdir: File.dirname(gemfile))
   end
 

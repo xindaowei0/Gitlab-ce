@@ -9,12 +9,12 @@ module RuboCop
       class Presenter < RuboCop::Cop::Cop
         include CodeReuseHelpers
 
-        IN_SERVICE = 'Presenters can not be used in a Service class.'
-        IN_FINDER = 'Presenters can not be used in a Finder.'
-        IN_PRESENTER = 'Presenters can not be used in a Presenter.'
-        IN_SERIALIZER = 'Presenters can not be used in a Serializer.'
-        IN_MODEL = 'Presenters can not be used in a model.'
-        IN_WORKER = 'Presenters can not be used in a worker.'
+        IN_SERVICE = _('Presenters can not be used in a Service class.')
+        IN_FINDER = _('Presenters can not be used in a Finder.')
+        IN_PRESENTER = _('Presenters can not be used in a Presenter.')
+        IN_SERIALIZER = _('Presenters can not be used in a Serializer.')
+        IN_MODEL = _('Presenters can not be used in a model.')
+        IN_WORKER = _('Presenters can not be used in a worker.')
         SUFFIX = 'Presenter'
 
         def on_class(node)

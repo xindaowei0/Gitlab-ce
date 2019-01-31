@@ -3,7 +3,7 @@ class AddUniqueIndexToSubscriptions < ActiveRecord::Migration[4.2]
   include Gitlab::Database::MigrationHelpers
 
   DOWNTIME = true
-  DOWNTIME_REASON = 'This migration requires downtime because it changes a column to not accept null values.'
+  DOWNTIME_REASON = _('This migration requires downtime because it changes a column to not accept null values.')
 
   disable_ddl_transaction!
 

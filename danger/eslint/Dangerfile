@@ -11,7 +11,7 @@ eslint_candidates = get_eslint_files(helper.all_changed_files)
 
 return if eslint_candidates.empty?
 
-warn 'This merge request changed files with disabled eslint rules. Please consider fixing them.'
+warn _('This merge request changed files with disabled eslint rules. Please consider fixing them.')
 
 markdown(<<~MARKDOWN)
   ## Disabled eslint rules

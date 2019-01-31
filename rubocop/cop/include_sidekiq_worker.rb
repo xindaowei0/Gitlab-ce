@@ -6,7 +6,7 @@ module RuboCop
     class IncludeSidekiqWorker < RuboCop::Cop::Cop
       include SpecHelpers
 
-      MSG = 'Include `ApplicationWorker`, not `Sidekiq::Worker`.'.freeze
+      MSG = _('Include `ApplicationWorker`, not `Sidekiq::Worker`.').freeze
 
       def_node_matcher :includes_sidekiq_worker?, <<~PATTERN
         (send nil? :include (const (const nil? :Sidekiq) :Worker))

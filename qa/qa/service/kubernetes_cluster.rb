@@ -127,7 +127,7 @@ module QA
       end
 
       def attempt_login_with_env_vars
-        puts "No gcloud account. Attempting to login from env vars GCLOUD_ACCOUNT_EMAIL and GCLOUD_ACCOUNT_KEY."
+        puts _("No gcloud account. Attempting to login from env vars GCLOUD_ACCOUNT_EMAIL and GCLOUD_ACCOUNT_KEY.")
         gcloud_account_key = Tempfile.new('gcloud-account-key')
         gcloud_account_key.write(Runtime::Env.gcloud_account_key)
         gcloud_account_key.close

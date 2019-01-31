@@ -76,6 +76,6 @@ To make sure these changes are reviewed, take the following steps:
   MARKDOWN
 
   unless gitlab.mr_labels.include?('database')
-    warn 'This merge request is missing the ~database label.'
+    warn _('This merge request is missing the ~database label.')
   end
 end

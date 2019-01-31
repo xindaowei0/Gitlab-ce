@@ -17,7 +17,7 @@ unpretty = `node_modules/prettier/bin-prettier.js --list-different #{prettier_ca
 
 return if unpretty.empty?
 
-warn 'This merge request changed frontend files without pretty printing them.'
+warn _('This merge request changed frontend files without pretty printing them.')
 
 markdown(<<~MARKDOWN)
   ## Pretty print Frontend files

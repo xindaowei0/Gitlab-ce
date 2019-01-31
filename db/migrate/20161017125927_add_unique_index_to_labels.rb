@@ -3,7 +3,7 @@ class AddUniqueIndexToLabels < ActiveRecord::Migration[4.2]
   include Gitlab::Database::MigrationHelpers
 
   DOWNTIME = true
-  DOWNTIME_REASON = 'This migration removes duplicated labels.'
+  DOWNTIME_REASON = _('This migration removes duplicated labels.')
 
   disable_ddl_transaction!
 

@@ -6,7 +6,7 @@ class MoveSystemUploadFolder < ActiveRecord::Migration[4.2]
 
   def up
     unless file_storage?
-      say 'Using object storage, no need to move.'
+      say _('Using object storage, no need to move.')
       return
     end
 
@@ -29,7 +29,7 @@ class MoveSystemUploadFolder < ActiveRecord::Migration[4.2]
 
   def down
     unless file_storage?
-      say 'Using object storage, no need to move.'
+      say _('Using object storage, no need to move.')
       return
     end
 

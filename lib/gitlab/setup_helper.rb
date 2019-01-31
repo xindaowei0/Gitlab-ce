@@ -57,7 +57,7 @@ module Gitlab
         end
       rescue Errno::EEXIST
         puts "Skipping config.toml generation:"
-        puts "A configuration file already exists."
+        puts _("A configuration file already exists.")
       rescue ArgumentError => e
         puts "Skipping config.toml generation:"
         puts e.message

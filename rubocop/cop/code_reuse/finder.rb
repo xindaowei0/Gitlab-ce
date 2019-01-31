@@ -9,10 +9,10 @@ module RuboCop
       class Finder < RuboCop::Cop::Cop
         include CodeReuseHelpers
 
-        IN_FINDER = 'Finders can not be used inside a Finder.'
+        IN_FINDER = _('Finders can not be used inside a Finder.')
 
         IN_MODEL_CLASS_METHOD =
-          'Finders can not be used inside model class methods.'
+          _('Finders can not be used inside model class methods.')
 
         SUFFIX = 'Finder'
 

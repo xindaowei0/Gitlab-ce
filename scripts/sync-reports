@@ -73,9 +73,9 @@ def usage!(error: 'action')
   when 'action'
     puts "Please specify an action as first argument: #{SyncReports::ACTIONS.join(', ')}\n\n"
   when 'bucket'
-    puts "Please specify a bucket as second argument!\n\n"
+    puts _("Please specify a bucket as second argument!\n\n")
   when 'files'
-    puts "Please specify one or more file paths as third argument!\n\n"
+    puts _("Please specify one or more file paths as third argument!\n\n")
   end
   puts "Usage: #{__FILE__} [get|put] bucket report_path ...\n\n"
   puts "Note: the AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY environment "\

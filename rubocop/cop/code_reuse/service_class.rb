@@ -9,10 +9,10 @@ module RuboCop
       class ServiceClass < RuboCop::Cop::Cop
         include CodeReuseHelpers
 
-        IN_FINDER = 'Service classes can not be used in a Finder.'
-        IN_PRESENTER = 'Service classes can not be used in a Presenter.'
-        IN_SERIALIZER = 'Service classes can not be used in a Serializer.'
-        IN_MODEL = 'Service classes can not be used in a model.'
+        IN_FINDER = _('Service classes can not be used in a Finder.')
+        IN_PRESENTER = _('Service classes can not be used in a Presenter.')
+        IN_SERIALIZER = _('Service classes can not be used in a Serializer.')
+        IN_MODEL = _('Service classes can not be used in a model.')
         SUFFIX = 'Service'
 
         def on_class(node)

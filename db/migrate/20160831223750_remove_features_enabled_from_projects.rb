@@ -9,7 +9,7 @@ class RemoveFeaturesEnabledFromProjects < ActiveRecord::Migration[4.2]
 
   # Set this constant to true if this migration requires downtime.
   DOWNTIME = true
-  DOWNTIME_REASON = "Removing fields from database requires downtine."
+  DOWNTIME_REASON = _("Removing fields from database requires downtine.")
 
   def up
     remove_column :projects, :issues_enabled

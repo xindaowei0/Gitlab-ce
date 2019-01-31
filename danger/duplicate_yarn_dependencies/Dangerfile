@@ -9,7 +9,7 @@ duplicate = `node_modules/.bin/yarn-deduplicate --list --strategy fewer yarn.loc
 
 return if duplicate.empty?
 
-warn 'This merge request has introduced duplicated yarn dependencies.'
+warn _('This merge request has introduced duplicated yarn dependencies.')
 
 markdown(<<~MARKDOWN)
   ## Duplicate yarn dependencies

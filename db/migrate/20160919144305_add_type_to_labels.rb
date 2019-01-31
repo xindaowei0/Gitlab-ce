@@ -3,7 +3,7 @@ class AddTypeToLabels < ActiveRecord::Migration[4.2]
   include Gitlab::Database::MigrationHelpers
 
   DOWNTIME = true
-  DOWNTIME_REASON = 'Labels will not work as expected until this migration is complete.'
+  DOWNTIME_REASON = _('Labels will not work as expected until this migration is complete.')
 
   disable_ddl_transaction!
 

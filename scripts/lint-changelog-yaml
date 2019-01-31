@@ -15,10 +15,10 @@ end
 
 if invalid_changelogs.any?
   puts
-  puts "Invalid changelogs found!\n"
+  puts _("Invalid changelogs found!\n")
   puts invalid_changelogs.sort
   exit 1
 else
-  puts "All changelogs are valid YAML.\n"
+  puts _("All changelogs are valid YAML.\n")
   exit 0
 end

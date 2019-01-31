@@ -13,7 +13,7 @@ if File.exist?(hook_path)
 
   if source_sum != dest_sum
     puts "#{hook_path} exists and is different from our hook!"
-    puts "Remove it and re-run this script to continue."
+    puts _("Remove it and re-run this script to continue.")
 
     exit 1
   end
@@ -29,11 +29,11 @@ end
 if File.exist?(harness_path)
   FileUtils.rm(harness_path)
 
-  puts "Security harness removed -- you can now push to all remotes."
+  puts _("Security harness removed -- you can now push to all remotes.")
 else
   FileUtils.touch(harness_path)
 
-  puts "Security harness installed -- you will only be able to push to dev.gitlab.org!"
+  puts _("Security harness installed -- you will only be able to push to dev.gitlab.org!")
 end
 
 __END__

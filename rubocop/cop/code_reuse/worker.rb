@@ -9,14 +9,14 @@ module RuboCop
       class Worker < RuboCop::Cop::Cop
         include CodeReuseHelpers
 
-        IN_CONTROLLER = 'Workers can not be used in a controller.'
-        IN_API = 'Workers can not be used in a Grape API.'
-        IN_FINDER = 'Workers can not be used in a Finder.'
-        IN_PRESENTER = 'Workers can not be used in a Presenter.'
-        IN_SERIALIZER = 'Workers can not be used in a Serializer.'
+        IN_CONTROLLER = _('Workers can not be used in a controller.')
+        IN_API = _('Workers can not be used in a Grape API.')
+        IN_FINDER = _('Workers can not be used in a Finder.')
+        IN_PRESENTER = _('Workers can not be used in a Presenter.')
+        IN_SERIALIZER = _('Workers can not be used in a Serializer.')
 
         IN_MODEL_CLASS_METHOD =
-          'Workers can not be used in model class methods.'
+          _('Workers can not be used in model class methods.')
 
         SUFFIX = 'Worker'
 

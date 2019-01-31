@@ -9,12 +9,12 @@ module RuboCop
       class Serializer < RuboCop::Cop::Cop
         include CodeReuseHelpers
 
-        IN_SERVICE = 'Serializers can not be used in a Service class.'
-        IN_FINDER = 'Serializers can not be used in a Finder.'
-        IN_PRESENTER = 'Serializers can not be used in a Presenter.'
-        IN_SERIALIZER = 'Serializers can not be used in a Serializer.'
-        IN_MODEL = 'Serializers can not be used in a model.'
-        IN_WORKER = 'Serializers can not be used in a worker.'
+        IN_SERVICE = _('Serializers can not be used in a Service class.')
+        IN_FINDER = _('Serializers can not be used in a Finder.')
+        IN_PRESENTER = _('Serializers can not be used in a Presenter.')
+        IN_SERIALIZER = _('Serializers can not be used in a Serializer.')
+        IN_MODEL = _('Serializers can not be used in a model.')
+        IN_WORKER = _('Serializers can not be used in a worker.')
         SUFFIX = 'Serializer'
 
         def on_class(node)

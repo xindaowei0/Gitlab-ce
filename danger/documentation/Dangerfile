@@ -45,6 +45,6 @@ part of one of these categories, mention one of the usernames above.
   MARKDOWN
 
   unless gitlab.mr_labels.include?('Documentation')
-    warn 'This merge request is missing the ~Documentation label.'
+    warn _('This merge request is missing the ~Documentation label.')
   end
 end
