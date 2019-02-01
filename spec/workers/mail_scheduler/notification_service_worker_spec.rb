@@ -59,7 +59,9 @@ describe MailScheduler::NotificationServiceWorker do
     end
 
     context 'with ActiveController::Parameters' do
-      let(:hash) { { "nested" => { "hash" => true } } }
+      let(:hash) do
+        { "nested" => { "hash" => true } }
+      end
 
       let(:parameters) do
         ActionController::Parameters.new(hash)
