@@ -1,5 +1,5 @@
 ---
-title: Make `ActionContorller::Parameters` serializable for sidekiq jobs
+title: Make `ActionController::Parameters` serializable for sidekiq jobs
 merge_request: 24864
 author:
 type: fixed
