@@ -38,5 +38,37 @@ module MailScheduler
         end
       end
     end
+
+    # Permit ActionController::Parameters for serializable Hash
+    #
+    # Port of
+    # https://github.com/rails/rails/commit/945fdd76925c9f615bf016717c4c8db2b2955357#diff-fc90ec41ef75be8b2259526fe1a8b663
+    module SerializePermittedParamaters
+      # Re-use private constant
+      WITH_INDIFFERENT_ACCESS_KEY = ActiveJob::Arguments.const_get(:WITH_INDIFFERENT_ACCESS_KEY)
+
+      def serialize_argument(argument)
+        case argument
+        when -> (arg) { arg.respond_to?(:permitted?) }
+          result = serialize_hash(argument.to_h)
+          result[WITH_INDIFFERENT_ACCESS_KEY] = serialize_argument(true)
+          result
+        else
+          super
+        end
+      end
+    end
+
+    ActiveJob::Arguments.singleton_class.instance_eval do
+      prepend SerializePermittedParamaters
+    end
+
+    # Make sure we remove this patch starting with Rails 6.0.
+    if Rails.version.start_with?('6.0')
+      raise <<~MSG
+        Please remove the freedom patch SerializePermittedParamaters.
+        It's not needed anymore.
+      MSG
+    end
   end
 end
