@@ -49,6 +49,11 @@ export default {
       required: false,
       default: () => null,
     },
+    canReply: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
   },
   data() {
     return {
@@ -90,13 +95,6 @@ export default {
         return this.discussion.id;
       }
       return '';
-    },
-    showReplyButton() {
-      if (!this.discussion || !this.getNoteableData.current_user.can_create_note) {
-        return false;
-      }
-
-      return this.discussion.individual_note && !this.commentsDisabled;
     },
     actionText() {
       if (!this.commit) {
@@ -249,7 +247,7 @@ export default {
           :note-id="note.id"
           :note-url="note.noteable_note_url"
           :access-level="note.human_access"
-          :show-reply="showReplyButton"
+          :show-reply="canReply"
           :can-edit="note.current_user.can_edit"
           :can-award-emoji="note.current_user.can_award_emoji"
           :can-delete="note.current_user.can_edit"
