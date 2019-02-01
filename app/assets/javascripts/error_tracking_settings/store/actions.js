@@ -26,6 +26,7 @@ const transformFrontendProject = project => ({
 // TODO: determine action naming conventions
 export default {
   loadProjects({ dispatch, state }, data) {
+    dispatch('connectReset');
     return axios
       .post(`${data.listProjectsEndpoint}.json`, {
         error_tracking_setting: {
