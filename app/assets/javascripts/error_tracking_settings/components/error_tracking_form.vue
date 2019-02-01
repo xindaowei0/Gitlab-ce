@@ -104,46 +104,46 @@ export default {
       }}</label>
     </div>
     <div class="form-group">
-      <div>
-        <label class="label-bold" for="project_error_tracking_setting_attributes_api_host">{{
-          s__('Sentry API URL')
-        }}</label>
-        <input
-          id="project_error_tracking_setting_attributes_api_host"
-          v-model="apiHost"
-          class="form-control"
-          :placeholder="s__('https://mysentryserver.com')"
-        />
-        <p class="form-text text-muted">{{ urlDescription }}</p>
+      <label class="label-bold" for="project_error_tracking_setting_attributes_api_host">{{
+        s__('Sentry API URL')
+      }}</label>
+      <div class="row">
+        <div class="col-8 col-md-9 gl-pr-0">
+          <input
+            id="project_error_tracking_setting_attributes_api_host"
+            v-model="apiHost"
+            class="form-control"
+            :placeholder="s__('https://mysentryserver.com')"
+          />
+        </div>
       </div>
+      <p class="form-text text-muted">{{ urlDescription }}</p>
     </div>
     <div class="form-group">
       <div :class="hasConnectError ? 'gl-show-field-errors' : ''">
-        <!-- TODO: remove inline styles -->
-        <label
-          class="label-bold"
-          for="project_error_tracking_setting_attributes_token"
-          style="display: block;"
-          >{{ s__('Auth Token') }}</label
-        >
-        <!-- TODO: Figure out how to make this wide enough -->
-        <input
-          id="project_error_tracking_setting_attributes_token"
-          v-model="token"
-          class="form-control form-control-inline gl-field-error-outline"
-          style="width: auto;"
-        />
-        <button class="btn btn-success prepend-left-5" @click="handleConnectClick">
-          {{ connectText }}
-        </button>
-        <!-- TODO: Find color and vertical align utility classes -->
-        <icon
-          v-show="showCheck"
-          class="prepend-left-5"
-          :aria-label="__('Projects Successfully Retrieved')"
-          name="check-circle"
-          style="color: green; vertical-align: middle;"
-        />
+        <label class="label-bold" for="project_error_tracking_setting_attributes_token">{{
+          s__('Auth Token')
+        }}</label>
+        <div class="row">
+          <div class="col-8 col-md-9 gl-pr-0">
+            <input
+              id="project_error_tracking_setting_attributes_token"
+              v-model="token"
+              class="form-control form-control-inline gl-field-error-outline"
+            />
+          </div>
+          <div class="col-4 col-md-3 gl-pl-0">
+            <button class="btn btn-success prepend-left-5" @click="handleConnectClick">
+              {{ connectText }}
+            </button>
+            <icon
+              v-show="showCheck"
+              class="prepend-left-5 text-success align-middle"
+              :aria-label="__('Projects Successfully Retrieved')"
+              name="check-circle"
+            />
+          </div>
+        </div>
         <p v-if="hasConnectError" class="gl-field-error">{{ connectErrorDescription }}</p>
         <p v-else class="form-text text-muted">{{ tokenDescription }}</p>
       </div>

@@ -95,27 +95,29 @@ export default {
     <label class="label-bold" for="project_error_tracking_setting_attributes_project">{{
       projectLabel
     }}</label>
-    <gl-dropdown
-      id="project_error_tracking_setting_attributes_project"
-      name="project[error_tracking_setting_attributes][project]"
-      class="w-100"
-      :disabled="!areProjectsLoaded || isProjectListEmpty"
-      menu-class="w-100 mw-100"
-      toggle-class="dropdown-menu-toggle w-100 gl-field-error-outline"
-      :text="dropdownText"
-    >
-      <gl-dropdown-item
-        v-for="project in $store.state.projects"
-        :key="project.id"
-        :value="project.id"
-        class="w-100"
-        @click="handleClick"
-        >{{ getDisplayName(project) }}</gl-dropdown-item
+    <div class="row">
+      <gl-dropdown
+        id="project_error_tracking_setting_attributes_project"
+        name="project[error_tracking_setting_attributes][project]"
+        class="col-8 col-md-9 gl-pr-0"
+        :disabled="!areProjectsLoaded || isProjectListEmpty"
+        menu-class="w-100 mw-100"
+        toggle-class="dropdown-menu-toggle w-100 gl-field-error-outline"
+        :text="dropdownText"
       >
-    </gl-dropdown>
-    <span v-if="isProjectValid" class="form-text gl-field-error-message">{{ errorText }}</span>
-    <span v-else-if="!areProjectsLoaded" class="form-text text-muted">{{
-      projectSelectionText
-    }}</span>
+        <gl-dropdown-item
+          v-for="project in $store.state.projects"
+          :key="project.id"
+          :value="project.id"
+          class="w-100"
+          @click="handleClick"
+          >{{ getDisplayName(project) }}</gl-dropdown-item
+        >
+      </gl-dropdown>
+      <span v-if="isProjectValid" class="form-text gl-field-error-message">{{ errorText }}</span>
+      <span v-else-if="!areProjectsLoaded" class="form-text text-muted">{{
+        projectSelectionText
+      }}</span>
+    </div>
   </div>
 </template>
