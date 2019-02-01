@@ -265,16 +265,12 @@ export default {
     state.hasUnresolvedDiscussions = state.unresolvedDiscussionsCount > 1;
   },
 
-  [types.CONVERT_TO_DISCUSSION](state, discussionId) {
-    const discussion = utils.findNoteObjectById(state.discussions, discussionId);
-    Object.assign(discussion, { individual_note: false });
-  },
-
   [types.TOGGLE_IS_REPLYING](state, { discussionId, isReplying }) {
     const discussions = state.discussions.map(discussion => {
       if (discussion.id === discussionId) {
         return {
           ...discussion,
+          individual_note: isReplying ? false : discussion.individual_note,
           isReplying,
         };
       }

@@ -426,9 +426,6 @@ export const submitSuggestion = (
     });
 };
 
-export const convertToDiscussion = ({ commit }, noteId) =>
-  commit(types.CONVERT_TO_DISCUSSION, noteId);
-
 export const startReplying = ({ commit }, discussionId) =>
   commit(types.TOGGLE_IS_REPLYING, { discussionId, isReplying: true });
 

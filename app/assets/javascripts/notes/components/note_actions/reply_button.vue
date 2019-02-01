@@ -13,13 +13,13 @@ export default {
     GlTooltip: GlTooltipDirective,
   },
   props: {
-    noteId: {
+    discussionId: {
       type: String,
       required: true,
     },
   },
   methods: {
-    ...mapActions(['convertToDiscussion']),
+    ...mapActions(['startReplying']),
   },
 };
 </script>
@@ -32,7 +32,7 @@ export default {
       class="note-action-button"
       variant="transparent"
       :title="__('Reply to comment')"
-      @click="convertToDiscussion(noteId)"
+      @click="startReplying(discussionId)"
     >
       <icon name="comment" css-classes="link-highlight" />
     </gl-button>

@@ -168,7 +168,7 @@ export default {
       v-if="showReplyButton"
       ref="replyButton"
       class="js-reply-button"
-      :note-id="discussionId"
+      :discussion-id="discussionId"
     />
     <div v-if="canEdit" class="note-actions-item">
       <button
