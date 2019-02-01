@@ -7,5 +7,4 @@ export default () => ({
   selectedProject: null,
   connectSuccessful: false,
   connectError: false,
-  // TODO: potentially store error states here too
 });

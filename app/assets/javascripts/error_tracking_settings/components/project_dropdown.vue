@@ -114,7 +114,6 @@ export default {
       >
     </gl-dropdown>
     <!-- TODO: Figure out the correct markup for an error message. Move the error state into gitlab-ui component if it's useful. -->
-    <!-- TODO: possibly convert to else-if? -->
     <span v-if="isProjectValid" class="form-text gl-field-error-message">{{ errorText }}</span>
     <span v-else-if="!areProjectsLoaded" class="form-text text-muted">{{
       projectSelectionText
