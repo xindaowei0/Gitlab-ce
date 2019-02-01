@@ -30,10 +30,10 @@ export default {
       type: Object,
       required: true,
     },
-    discussion: {
-      type: Object,
+    discussionId: {
+      type: String,
       required: false,
-      default: null,
+      default: null
     },
     line: {
       type: Object,
@@ -95,12 +95,6 @@ export default {
     },
     isTarget() {
       return this.targetNoteHash === this.noteAnchorId;
-    },
-    discussionId() {
-      if (this.discussion) {
-        return this.discussion.id;
-      }
-      return '';
     },
     actionText() {
       if (!this.commit) {

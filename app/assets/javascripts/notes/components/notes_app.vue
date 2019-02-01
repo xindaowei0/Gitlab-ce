@@ -208,7 +208,7 @@ export default {
             v-else
             :key="discussion.id"
             :note="discussion.notes[0]"
-            :discussion="discussion"
+            :discussion-id="discussion.id"
             :is-reply="false"
           />
         </template>

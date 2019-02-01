@@ -395,6 +395,7 @@ Please check your network connection and try again.`;
                     :commit="commit"
                     :help-page-path="helpPagePath"
                     :is-reply="false"
+                    :discussion-id="discussion.id"
                     @handleDeleteNote="deleteNoteHandler"
                   >
                     <note-edited-text
@@ -422,6 +423,7 @@ Please check your network connection and try again.`;
                       :help-page-path="helpPagePath"
                       :line="line"
                       :is-reply="true"
+                      :discussion-id="discussion.id"
                       @handleDeleteNote="deleteNoteHandler"
                     />
                   </template>
@@ -435,6 +437,7 @@ Please check your network connection and try again.`;
                     :help-page-path="helpPagePath"
                     :line="diffLine"
                     :is-reply="index > 0"
+                    :discussion-id="discussion.id"
                     @handleDeleteNote="deleteNoteHandler"
                   >
                     <slot v-if="index === 0" slot="avatar-badge" name="avatar-badge"></slot>
