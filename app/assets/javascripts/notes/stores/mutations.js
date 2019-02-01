@@ -269,4 +269,19 @@ export default {
     const discussion = utils.findNoteObjectById(state.discussions, discussionId);
     Object.assign(discussion, { individual_note: false });
   },
+
+  [types.TOGGLE_IS_REPLYING](state, { discussionId, isReplying }) {
+    const discussions = state.discussions.map(discussion => {
+      if (discussion.id === discussionId) {
+        return {
+          ...discussion,
+          isReplying,
+        };
+      }
+
+      return discussion;
+    });
+
+    Object.assign(state, { discussions });
+  },
 };

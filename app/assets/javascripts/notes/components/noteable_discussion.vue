@@ -83,7 +83,6 @@ export default {
     const { diff_discussion: isDiffDiscussion, resolved } = this.discussion;
 
     return {
-      isReplying: false,
       isResolving: false,
       resolveAsThread: true,
       isRepliesCollapsed: Boolean(!isDiffDiscussion && resolved),
@@ -228,6 +227,17 @@ export default {
         url: this.discussion.discussion_path,
       };
     },
+    isReplying() {
+      return this.discussion.isReplying;
+    },
+  },
+  mounted() {
+    if (this.isReplying) {
+      this.$nextTick(() => {
+        // Pass an extra key to separate reply and note edit forms
+        this.initAutoSave({ ...this.initialDiscussion, ...this.discussion }, ['Reply']);
+      });
+    }
   },
   watch: {
     isReplying() {
@@ -248,6 +258,8 @@ export default {
       'removePlaceholderNotes',
       'toggleResolveNote',
       'expandDiscussion',
+      'startReplying',
+      'stopReplying',
     ]),
     truncateSha,
     componentName(note) {
@@ -274,9 +286,6 @@ export default {
     toggleReplies() {
       this.isRepliesCollapsed = !this.isRepliesCollapsed;
     },
-    showReplyForm() {
-      this.isReplying = true;
-    },
     cancelReplyForm(shouldConfirm, isDirty) {
       if (shouldConfirm && isDirty) {
         const msg = s__('Notes|Are you sure you want to cancel creating this comment?');
@@ -287,7 +296,7 @@ export default {
         }
       }
 
-      this.isReplying = false;
+      this.stopReplying(this.discussion.id);
       this.resetAutoSave();
     },
     saveReply(noteText, form, callback) {
@@ -307,7 +316,7 @@ export default {
         data: postData,
       };
 
-      this.isReplying = false;
+      this.stopReplying(this.discussion.id);
       this.saveNote(replyData)
         .then(() => {
           this.resetAutoSave();
@@ -315,7 +324,7 @@ export default {
         })
         .catch(err => {
           this.removePlaceholderNotes();
-          this.isReplying = true;
+          this.startReplying(this.discussion.id);
           this.$nextTick(() => {
             const msg = `Your comment could not be submitted!
 Please check your network connection and try again.`;
@@ -455,7 +464,7 @@ Please check your network connection and try again.`;
                       type="button"
                       class="js-vue-discussion-reply btn btn-text-field qa-discussion-reply"
                       title="Add a reply"
-                      @click="showReplyForm"
+                      @click="startReplying(discussion.id)"
                     >
                       Reply...
                     </button>

@@ -429,5 +429,11 @@ export const submitSuggestion = (
 export const convertToDiscussion = ({ commit }, noteId) =>
   commit(types.CONVERT_TO_DISCUSSION, noteId);
 
+export const startReplying = ({ commit }, discussionId) =>
+  commit(types.TOGGLE_IS_REPLYING, { discussionId, isReplying: true });
+
+export const stopReplying = ({ commit }, discussionId) =>
+  commit(types.TOGGLE_IS_REPLYING, { discussionId, isReplying: false });
+
 // prevent babel-plugin-rewire from generating an invalid default during karma tests
 export default () => {};
