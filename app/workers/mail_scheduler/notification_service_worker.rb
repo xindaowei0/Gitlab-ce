@@ -50,9 +50,9 @@ module MailScheduler
       def serialize_argument(argument)
         case argument
         when -> (arg) { arg.respond_to?(:permitted?) }
-          result = serialize_hash(argument.to_h)
-          result[WITH_INDIFFERENT_ACCESS_KEY] = serialize_argument(true)
-          result
+          serialize_hash(argument.to_h).tap do |result|
+            result[WITH_INDIFFERENT_ACCESS_KEY] = serialize_argument(true)
+          end
         else
           super
         end
