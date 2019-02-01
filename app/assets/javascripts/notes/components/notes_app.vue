@@ -68,7 +68,6 @@ export default {
       'getNotesDataByProp',
       'isLoading',
       'commentsDisabled',
-      'getNoteableData',
     ]),
     noteableType() {
       return this.noteableData.noteableType;
@@ -83,9 +82,6 @@ export default {
       }
 
       return this.discussions;
-    },
-    canReply() {
-      return this.getNoteableData.current_user.can_create_note;
     },
   },
   watch: {
@@ -213,7 +209,7 @@ export default {
             :key="discussion.id"
             :note="discussion.notes[0]"
             :discussion="discussion"
-            :can-reply="canReply"
+            :is-reply="false"
           />
         </template>
         <noteable-discussion

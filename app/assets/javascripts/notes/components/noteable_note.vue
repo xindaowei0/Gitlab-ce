@@ -13,6 +13,7 @@ import noteBody from './note_body.vue';
 import eventHub from '../event_hub';
 import noteable from '../mixins/noteable';
 import resolvable from '../mixins/resolvable';
+import { DIFF_NOTE } from '~/notes/constants';
 
 export default {
   name: 'NoteableNote',
@@ -49,10 +50,9 @@ export default {
       required: false,
       default: () => null,
     },
-    canReply: {
+    isReply: {
       type: Boolean,
-      required: false,
-      default: false,
+      required: true,
     },
   },
   data() {
@@ -64,7 +64,13 @@ export default {
     };
   },
   computed: {
-    ...mapGetters(['targetNoteHash', 'getNoteableData', 'getUserData', 'commentsDisabled']),
+    ...mapGetters([
+      'targetNoteHash',
+      'getNoteableData',
+      'getUserData',
+      'commentsDisabled',
+      'canReply',
+    ]),
     author() {
       return this.note.author;
     },
@@ -110,6 +116,16 @@ export default {
         id,
       )}</a>`;
       return sprintf(s__('MergeRequests|commented on commit %{commitLink}'), { commitLink }, false);
+    },
+    isDiffNote() {
+      return this.note.type === DIFF_NOTE;
+    },
+    showReplyButton() {
+      if (!gon.features || !gon.features.replyToIndividualNotes) {
+        return false;
+      }
+
+      return !this.isReply && !this.isDiffNote && this.canReply;
     },
   },
 
@@ -247,7 +263,6 @@ export default {
           :note-id="note.id"
           :note-url="note.noteable_note_url"
           :access-level="note.human_access"
-          :show-reply="canReply"
           :can-edit="note.current_user.can_edit"
           :can-award-emoji="note.current_user.can_award_emoji"
           :can-delete="note.current_user.can_edit"
@@ -259,6 +274,7 @@ export default {
           :is-resolving="isResolving"
           :resolved-by="note.resolved_by"
           :discussion-id="discussionId"
+          :show-reply-button="showReplyButton"
           @handleEdit="editHandler"
           @handleDelete="deleteHandler"
           @handleResolve="resolveHandler"

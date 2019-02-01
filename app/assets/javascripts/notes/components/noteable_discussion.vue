@@ -91,6 +91,7 @@ export default {
   },
   computed: {
     ...mapGetters([
+      'canReply',
       'getNoteableData',
       'nextUnresolvedDiscussionId',
       'unresolvedDiscussionsCount',
@@ -99,9 +100,6 @@ export default {
     ]),
     author() {
       return this.initialDiscussion.author;
-    },
-    canReply() {
-      return this.getNoteableData.current_user.can_create_note;
     },
     newNotePath() {
       return this.getNoteableData.create_note_path;
@@ -396,7 +394,7 @@ Please check your network connection and try again.`;
                     :line="line"
                     :commit="commit"
                     :help-page-path="helpPagePath"
-                    :can-reply="canReply"
+                    :is-reply="false"
                     @handleDeleteNote="deleteNoteHandler"
                   >
                     <note-edited-text
@@ -423,6 +421,7 @@ Please check your network connection and try again.`;
                       :note="componentData(note)"
                       :help-page-path="helpPagePath"
                       :line="line"
+                      :is-reply="true"
                       @handleDeleteNote="deleteNoteHandler"
                     />
                   </template>
@@ -435,6 +434,7 @@ Please check your network connection and try again.`;
                     :note="componentData(note)"
                     :help-page-path="helpPagePath"
                     :line="diffLine"
+                    :is-reply="index > 0"
                     @handleDeleteNote="deleteNoteHandler"
                   >
                     <slot v-if="index === 0" slot="avatar-badge" name="avatar-badge"></slot>

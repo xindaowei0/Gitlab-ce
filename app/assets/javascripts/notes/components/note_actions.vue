@@ -43,7 +43,7 @@ export default {
       required: false,
       default: null,
     },
-    showReply: {
+    showReplyButton: {
       type: Boolean,
       required: true,
     },
@@ -91,9 +91,6 @@ export default {
   },
   computed: {
     ...mapGetters(['getUserDataByProp']),
-    showReplyButton() {
-      return gon.features && gon.features.replyToIndividualNotes && this.showReply;
-    },
     shouldShowActionsDropdown() {
       return this.currentUserId && (this.canEdit || this.canReportAsAbuse);
     },

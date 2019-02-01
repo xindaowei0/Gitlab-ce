@@ -2,6 +2,8 @@ import _ from 'underscore';
 import * as constants from '../constants';
 import { collapseSystemNotes } from './collapse_utils';
 
+export const canReply = state => state.noteableData.current_user.can_create_note;
+
 export const discussions = state => collapseSystemNotes(state.discussions);
 
 export const targetNoteHash = state => state.targetNoteHash;
