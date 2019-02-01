@@ -406,6 +406,7 @@ Please check your network connection and try again.`;
                     :is-reply="false"
                     :discussion-id="discussion.id"
                     @handleDeleteNote="deleteNoteHandler"
+                    @startReplying="startReplying(discussion.id)"
                   >
                     <note-edited-text
                       v-if="discussion.resolved"

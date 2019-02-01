@@ -1,5 +1,4 @@
 <script>
-import { mapActions } from 'vuex';
 import { GlTooltipDirective, GlButton } from '@gitlab/ui';
 import Icon from '~/vue_shared/components/icon.vue';
 
@@ -12,15 +11,6 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  props: {
-    discussionId: {
-      type: String,
-      required: true,
-    },
-  },
-  methods: {
-    ...mapActions(['startReplying']),
-  },
 };
 </script>
 
@@ -32,7 +22,7 @@ export default {
       class="note-action-button"
       variant="transparent"
       :title="__('Reply to comment')"
-      @click="startReplying(discussionId)"
+      @click="$emit('startReplying')"
     >
       <icon name="comment" css-classes="link-highlight" />
     </gl-button>

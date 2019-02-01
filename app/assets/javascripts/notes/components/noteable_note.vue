@@ -30,11 +30,6 @@ export default {
       type: Object,
       required: true,
     },
-    discussionId: {
-      type: String,
-      required: false,
-      default: null
-    },
     line: {
       type: Object,
       required: false,
@@ -267,11 +262,11 @@ export default {
           :is-resolved="note.resolved"
           :is-resolving="isResolving"
           :resolved-by="note.resolved_by"
-          :discussion-id="discussionId"
           :show-reply-button="showReplyButton"
           @handleEdit="editHandler"
           @handleDelete="deleteHandler"
           @handleResolve="resolveHandler"
+          @startReplying="$emit('startReplying')"
         />
       </div>
       <div class="timeline-discussion-body">

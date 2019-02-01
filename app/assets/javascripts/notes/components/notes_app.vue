@@ -133,6 +133,7 @@ export default {
       'setNotesFetchedState',
       'expandDiscussion',
       'startTaskList',
+      'startReplying',
     ]),
     fetchNotes() {
       if (this.isFetching) return null;
@@ -208,8 +209,8 @@ export default {
             v-else
             :key="discussion.id"
             :note="discussion.notes[0]"
-            :discussion-id="discussion.id"
             :is-reply="false"
+            @startReplying="startReplying(discussion.id)"
           />
         </template>
         <noteable-discussion
