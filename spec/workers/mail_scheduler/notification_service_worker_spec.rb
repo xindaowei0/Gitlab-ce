@@ -87,16 +87,6 @@ describe MailScheduler::NotificationServiceWorker do
             .to raise_error(ActionController::UnfilteredParameters)
         end
       end
-
-      # Make sure we remove this patch starting with Rails 6.0.
-      it 'fails for Rails 6.0.X' do
-        if Rails.version.start_with?('6.0')
-          raise <<~MSG
-            Please remove 'with ActionController::Parameters' examples.
-            These specs are not needed anymore
-          MSG
-        end
-      end
     end
   end
 end

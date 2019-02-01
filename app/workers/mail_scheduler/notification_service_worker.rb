@@ -23,7 +23,7 @@ module MailScheduler
     end
 
     def self.perform_async(*args)
-      super(*ActiveJob::Arguments.serialize(args))
+      super(*Arguments.serialize(args))
     end
 
     private
@@ -43,9 +43,11 @@ module MailScheduler
     #
     # Port of
     # https://github.com/rails/rails/commit/945fdd76925c9f615bf016717c4c8db2b2955357#diff-fc90ec41ef75be8b2259526fe1a8b663
-    module SerializePermittedParameters
-      # Re-use private constant
-      WITH_INDIFFERENT_ACCESS_KEY = ActiveJob::Arguments.const_get(:WITH_INDIFFERENT_ACCESS_KEY)
+    module Arguments
+      include ActiveJob::Arguments
+      extend self
+
+      private
 
       def serialize_argument(argument)
         case argument
@@ -59,15 +61,10 @@ module MailScheduler
       end
     end
 
-    ActiveJob::Arguments.singleton_class.instance_eval do
-      prepend SerializePermittedParameters
-    end
-
     # Make sure we remove this patch starting with Rails 6.0.
     if Rails.version.start_with?('6.0')
       raise <<~MSG
-        Please remove the freedom patch SerializePermittedParameters.
-        It's not needed anymore.
+        Please remove the patch `Arguments` module and use `ActiveJob::Arguments` again.
       MSG
     end
   end
