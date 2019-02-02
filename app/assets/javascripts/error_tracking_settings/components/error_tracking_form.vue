@@ -106,7 +106,7 @@ export default {
             />
           </div>
           <div class="col-4 col-md-3 gl-pl-0">
-            <button class="btn btn-success prepend-left-5" @click="handleConnectClick">
+            <button class="btn prepend-left-5" @click="handleConnectClick">
               {{ s__('Error Tracking|Connect') }}
             </button>
             <icon
