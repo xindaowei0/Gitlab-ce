@@ -52,11 +52,6 @@ export default {
         token: this.token,
       });
     },
-    mounted() {
-      const inputElement = this.$refs.input.$el;
-      inputElement.value = 'some value';
-      inputElement.dispatchEvent(new Event('input'));
-    },
   },
 };
 </script>
