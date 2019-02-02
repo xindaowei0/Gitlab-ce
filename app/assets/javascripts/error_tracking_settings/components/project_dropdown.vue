@@ -40,7 +40,7 @@ export default {
       // TODO: read up on best way to handle translations with interpolation in JS
       return s__(
         `Error Tracking|Project ${
-          this.initialProject.name
+          this.selectedProject.name
         } is no longer available. Select another project to continue.`,
       );
     },

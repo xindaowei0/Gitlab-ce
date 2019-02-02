@@ -8,19 +8,6 @@ export default {
   name: 'ErrorTrackingSettings',
   components: { ProjectDropdown, ErrorTrackingForm },
   props: {
-    // TODO: Can prop definitions be composed / passed through transparently?
-    initialApiHost: {
-      type: String,
-      required: true,
-    },
-    initialEnabled: {
-      type: Boolean,
-      required: true,
-    },
-    initialToken: {
-      type: String,
-      required: true,
-    },
     listProjectsEndpoint: {
       type: String,
       required: true,
@@ -48,12 +35,7 @@ export default {
 
 <template>
   <div>
-    <ErrorTrackingForm
-      :initial-api-host="initialApiHost"
-      :initial-enabled="initialEnabled"
-      :initial-token="initialToken"
-      :list-projects-endpoint="listProjectsEndpoint"
-    />
+    <ErrorTrackingForm :list-projects-endpoint="listProjectsEndpoint" />
     <div class="form-group">
       <ProjectDropdown />
     </div>

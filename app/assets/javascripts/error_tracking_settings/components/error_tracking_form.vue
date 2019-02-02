@@ -4,25 +4,10 @@ import { mapActions } from 'vuex';
 import Icon from '~/vue_shared/components/icon.vue';
 import types from '../store/mutation_types';
 
-import { GlFormGroup, GlFormInput } from '@gitlab/ui';
-
 export default {
   name: 'ErrorTrackingForm',
-  components: { GlFormGroup, GlFormInput, Icon },
+  components: { Icon },
   props: {
-    // TODO: Remove initial values if not required for error states
-    initialApiHost: {
-      type: String,
-      required: true,
-    },
-    initialEnabled: {
-      type: Boolean,
-      required: true,
-    },
-    initialToken: {
-      type: String,
-      required: true,
-    },
     listProjectsEndpoint: {
       type: String,
       required: true,

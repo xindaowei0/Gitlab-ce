@@ -32,7 +32,7 @@ export default () => {
   const { apiHost, enabled, token } = formContainerEl.data();
   const initialProject = getInitialProject(formContainerEl);
 
-  // Set up initial data from DOM
+  // Set up initial store state from DOM
   store.commit(types.UPDATE_API_HOST, apiHost);
   store.commit(types.UPDATE_ENABLED, enabled);
   store.commit(types.UPDATE_TOKEN, token);
@@ -44,19 +44,9 @@ export default () => {
     components: {
       ErrorTrackingSettings,
     },
-    data() {
-      return {
-        initialEnabled: enabled,
-        initialToken: token,
-        initialApiHost: apiHost,
-      };
-    },
     render(createElement) {
       return createElement(ErrorTrackingSettings, {
         props: {
-          initialEnabled: this.initialEnabled,
-          initialToken: this.initialToken,
-          initialApiHost: this.initialApiHost,
           listProjectsEndpoint,
           operationsSettingsEndpoint,
         },
