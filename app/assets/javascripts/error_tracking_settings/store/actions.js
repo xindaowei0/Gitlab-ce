@@ -2,26 +2,7 @@ import axios from '~/lib/utils/axios_utils';
 import types from './mutation_types';
 import createFlash from '~/flash';
 import { s__ } from '~/locale';
-
-export const transformBackendProject = ({
-  slug,
-  name,
-  organization_name: organizationName,
-  organization_slug: organizationSlug,
-}) => ({
-  id: slug + organizationSlug,
-  slug,
-  name,
-  organizationName,
-  organizationSlug,
-});
-
-const transformFrontendProject = project => ({
-  slug: project.slug,
-  name: project.slug,
-  organization_name: project.organizationName,
-  organization_slug: project.organizationSlug,
-});
+import { transformBackendProject, transformFrontendProject } from '../utils';
 
 // TODO: determine action naming conventions
 export default {

@@ -1,8 +1,7 @@
 import $ from 'jquery';
 import Vue from 'vue';
 import store from './store';
-// TODO: move this into a utility somewhere
-import { transformBackendProject } from './store/actions';
+import { transformBackendProject } from './utils';
 import ErrorTrackingSettings from './components/error_tracking_settings.vue';
 
 const getInitialProject = projectDataElement => {
