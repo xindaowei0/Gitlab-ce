@@ -1,29 +1,33 @@
-import $ from 'jquery';
 import Vue from 'vue';
 import store from './store';
-import { transformBackendProject } from './utils';
 import ErrorTrackingSettings from './components/error_tracking_settings.vue';
 
-const getInitialProject = projectDataElement => {
+const getInitialProject = dataset => {
   const {
-    project: { name, slug, organization_name, organization_slug },
-  } = projectDataElement.data();
+    projectName: name,
+    projectSlug: slug,
+    projectOrganizationName: organizationName,
+    projectOrganizationSlug: organizationSlug,
+  } = dataset;
   if (slug) {
-    return transformBackendProject({
-      slug,
+    return {
+      id: slug + organizationSlug,
       name,
-      organization_name,
-      organization_slug,
-    });
+      slug,
+      organizationName,
+      organizationSlug,
+    };
   }
   return null;
 };
 
 export default () => {
-  const formContainerEl = $('.js-error-tracking-form').first();
-  const { apiHost, enabled, token, listProjectsEndpoint } = formContainerEl.data();
-  const operationsSettingsEndpoint = formContainerEl.attr('action');
-  const initialProject = getInitialProject(formContainerEl);
+  const formContainerEl = document.getElementsByClassName('js-error-tracking-form')[0];
+  const {
+    dataset: { apiHost, enabled, token, listProjectsEndpoint },
+  } = formContainerEl;
+  const operationsSettingsEndpoint = formContainerEl.getAttribute('action');
+  const initialProject = getInitialProject(formContainerEl.dataset);
 
   // Set up initial store state from DOM
   store.dispatch('updateApiHost', apiHost);
@@ -32,7 +36,7 @@ export default () => {
   store.dispatch('updateSelectedProject', initialProject);
 
   return new Vue({
-    el: formContainerEl[0],
+    el: formContainerEl,
     store,
     components: {
       ErrorTrackingSettings,

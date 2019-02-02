@@ -1,5 +1,5 @@
 import axios from '~/lib/utils/axios_utils';
-import types from './mutation_types';
+import * as types from './mutation_types';
 import createFlash from '~/flash';
 import { __ } from '~/locale';
 import { transformBackendProject, transformFrontendProject } from '../utils';
