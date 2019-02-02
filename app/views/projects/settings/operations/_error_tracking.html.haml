@@ -23,12 +23,8 @@
             %p.form-text.text-muted
               = _('Find your hostname in your Sentry account settings page')
           .form-group
-            -# TODO: is there a better way to do this?
-            = form.label :token, _('Auth Token'), class: 'label-bold', style: 'display: block;'
-            -# TODO: figure out why form-control-inline gets overridden. Remove hardcoded style.
-            = form.text_field :token, class: 'form-control form-control-inline', style: 'width: auto;', id: 'js-error-tracking-token'
-            .btn.btn-success.prepend-left-5
-              = _('Connect')
+            = form.label :token, _('Auth Token'), class: 'label-bold'
+            = form.text_field :token, class: 'form-control', id: 'js-error-tracking-token'
             %p.form-text.text-muted
               = _("After adding your Auth Token, use the 'Connect' button to load projects")
           .form-group

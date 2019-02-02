@@ -69,13 +69,6 @@ export default {
 
 <template>
   <div :class="[isProjectValid ? 'gl-show-field-errors' : '']">
-    <!--
-      Note: dropdown-menu-toggle class is required to push the toggle to the right of the dropdown.
-      Could fix this in the gitlab-ui component, or in css
-    -->
-    <!--
-      Given how many classes are required here, could add a full-width option to gl-dropdown
-    -->
     <label class="label-bold" for="project_error_tracking_setting_attributes_project">{{
       s__('Error Tracking|Project')
     }}</label>
