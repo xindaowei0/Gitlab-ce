@@ -1,7 +1,6 @@
 import $ from 'jquery';
 import Vue from 'vue';
 import store from './store';
-import types from './store/mutation_types';
 // TODO: move this into a utility somewhere
 import { transformBackendProject } from './store/actions';
 import ErrorTrackingSettings from './components/error_tracking_settings.vue';
