@@ -33,10 +33,10 @@ export default () => {
   const initialProject = getInitialProject(formContainerEl);
 
   // Set up initial store state from DOM
-  store.commit(types.UPDATE_API_HOST, apiHost);
-  store.commit(types.UPDATE_ENABLED, enabled);
-  store.commit(types.UPDATE_TOKEN, token);
-  store.commit(types.UPDATE_SELECTED_PROJECT, initialProject);
+  store.dispatch('updateApiHost', apiHost);
+  store.dispatch('updateEnabled', enabled);
+  store.dispatch('updateToken', token);
+  store.dispatch('updateSelectedProject', initialProject);
 
   return new Vue({
     el: formContainerEl[0],

@@ -72,6 +72,9 @@ export default {
     commit(types.UPDATE_API_HOST, apiHost);
     dispatch('connectReset');
   },
+  updateEnabled({ commit }, enabled) {
+    commit(types.UPDATE_ENABLED, enabled);
+  },
   updateToken({ commit, dispatch }, token) {
     commit(types.UPDATE_TOKEN, token);
     dispatch('connectReset');

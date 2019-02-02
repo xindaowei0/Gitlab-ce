@@ -2,7 +2,6 @@
 import { s__ } from '~/locale';
 import { mapActions } from 'vuex';
 import Icon from '~/vue_shared/components/icon.vue';
-import types from '../store/mutation_types';
 
 export default {
   name: 'ErrorTrackingForm',
@@ -44,8 +43,8 @@ export default {
       get() {
         return this.$store.state.enabled;
       },
-      set(value) {
-        this.$store.commit(types.UPDATE_ENABLED, value);
+      set(enabled) {
+        this.updateEnabled(enabled);
       },
     },
     token: {
@@ -58,7 +57,7 @@ export default {
     },
   },
   methods: {
-    ...mapActions(['loadProjects', 'updateApiHost', 'updateToken']),
+    ...mapActions(['loadProjects', 'updateApiHost', 'updateToken', 'updateEnabled']),
     handleConnectClick() {
       this.loadProjects({
         listProjectsEndpoint: this.listProjectsEndpoint,
