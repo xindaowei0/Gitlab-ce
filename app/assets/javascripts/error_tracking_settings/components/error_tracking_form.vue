@@ -1,5 +1,4 @@
 <script>
-import { s__ } from '~/locale';
 import { mapActions } from 'vuex';
 import Icon from '~/vue_shared/components/icon.vue';
 
@@ -11,17 +10,6 @@ export default {
       type: String,
       required: true,
     },
-  },
-  data() {
-    return {
-      connectErrorDescription: s__('Connection has failed. Re-check Auth Token and try again.'),
-      connectText: s__('Connect'),
-      enabledText: s__('Active'),
-      tokenDescription: s__(
-        "After adding your Auth Token, use the 'Connect' button to load projects",
-      ),
-      urlDescription: s__('Find your hostname in your Sentry account settings page'),
-    };
   },
   computed: {
     hasConnectError() {
@@ -84,12 +72,12 @@ export default {
         type="checkbox"
       />
       <label class="form-check-label" for="project_error_tracking_setting_attributes_enabled">{{
-        enabledText
+        s__('Error Tracking|Active')
       }}</label>
     </div>
     <div class="form-group">
       <label class="label-bold" for="project_error_tracking_setting_attributes_api_host">{{
-        s__('Sentry API URL')
+        s__('Error Tracking|Sentry API URL')
       }}</label>
       <div class="row">
         <div class="col-8 col-md-9 gl-pr-0">
@@ -97,16 +85,18 @@ export default {
             id="project_error_tracking_setting_attributes_api_host"
             v-model="apiHost"
             class="form-control"
-            :placeholder="s__('https://mysentryserver.com')"
+            :placeholder="__('https://mysentryserver.com')"
           />
         </div>
       </div>
-      <p class="form-text text-muted">{{ urlDescription }}</p>
+      <p class="form-text text-muted">
+        {{ __('Find your hostname in your Sentry account settings page') }}
+      </p>
     </div>
     <div class="form-group">
       <div :class="hasConnectError ? 'gl-show-field-errors' : ''">
         <label class="label-bold" for="project_error_tracking_setting_attributes_token">{{
-          s__('Auth Token')
+          s__('Error Tracking|Auth Token')
         }}</label>
         <div class="row">
           <div class="col-8 col-md-9 gl-pr-0">
@@ -118,7 +108,7 @@ export default {
           </div>
           <div class="col-4 col-md-3 gl-pl-0">
             <button class="btn btn-success prepend-left-5" @click="handleConnectClick">
-              {{ connectText }}
+              {{ s__('Error Tracking|Connect') }}
             </button>
             <icon
               v-show="showCheck"
@@ -128,8 +118,12 @@ export default {
             />
           </div>
         </div>
-        <p v-if="hasConnectError" class="gl-field-error">{{ connectErrorDescription }}</p>
-        <p v-else class="form-text text-muted">{{ tokenDescription }}</p>
+        <p v-if="hasConnectError" class="gl-field-error">
+          {{ __('Connection has failed. Re-check Auth Token and try again.') }}
+        </p>
+        <p v-else class="form-text text-muted">
+          {{ __("After adding your Auth Token, use the 'Connect' button to load projects") }}
+        </p>
       </div>
     </div>
   </div>

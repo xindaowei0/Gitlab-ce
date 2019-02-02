@@ -1,5 +1,4 @@
 <script>
-import { s__ } from '~/locale';
 import { mapActions } from 'vuex';
 import ProjectDropdown from './project_dropdown.vue';
 import ErrorTrackingForm from './error_tracking_form.vue';
@@ -16,11 +15,6 @@ export default {
       type: String,
       required: true,
     },
-  },
-  data() {
-    return {
-      saveChangesText: s__('Save changes'),
-    };
   },
   methods: {
     ...mapActions(['saveSettings']),
@@ -39,6 +33,6 @@ export default {
     <div class="form-group">
       <ProjectDropdown />
     </div>
-    <button class="btn btn-success" @click="handleSubmit">{{ saveChangesText }}</button>
+    <button class="btn btn-success" @click="handleSubmit">{{ __('Save changes') }}</button>
   </div>
 </template>

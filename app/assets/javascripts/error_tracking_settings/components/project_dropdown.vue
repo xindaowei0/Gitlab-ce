@@ -1,5 +1,5 @@
 <script>
-import { s__ } from '~/locale';
+import { __, s__ } from '~/locale';
 import { mapActions } from 'vuex';
 import Icon from '~/vue_shared/components/icon.vue';
 
@@ -12,11 +12,6 @@ export default {
     GlDropdownHeader,
     GlDropdownItem,
     Icon,
-  },
-  data() {
-    return {
-      projectLabel: s__('Project'),
-    };
   },
   computed: {
     selectedProject: {
@@ -32,25 +27,17 @@ export default {
         return this.getDisplayName(this.selectedProject);
       }
       if (!this.areProjectsLoaded || this.isProjectListEmpty) {
-        return s__('No projects available');
+        return s__('Error Tracking|No projects available');
       }
-      return s__('Select project');
-    },
-    errorText() {
-      // TODO: read up on best way to handle translations with interpolation in JS
-      return s__(
-        `Error Tracking|Project ${
-          this.selectedProject.name
-        } is no longer available. Select another project to continue.`,
-      );
+      return s__('Error Tracking|Select project');
     },
     projectSelectionText() {
       if (this.$store.state.token) {
-        return s__(
-          "Error Tracking|Click 'Connect' to re-establish the connection to Sentry and activate the dropdown.",
+        return __(
+          "Click 'Connect' to re-establish the connection to Sentry and activate the dropdown.",
         );
       }
-      return s__('Error Tracking|To enable project selection, enter a valid Auth Token');
+      return __('To enable project selection, enter a valid Auth Token');
     },
     isProjectListEmpty() {
       return this.areProjectsLoaded && this.$store.state.projects.length === 0;
@@ -90,7 +77,7 @@ export default {
       Given how many classes are required here, could add a full-width option to gl-dropdown
     -->
     <label class="label-bold" for="project_error_tracking_setting_attributes_project">{{
-      projectLabel
+      s__('Error Tracking|Project')
     }}</label>
     <div class="row">
       <gl-dropdown
@@ -112,9 +99,14 @@ export default {
         >
       </gl-dropdown>
     </div>
-    <span v-if="isProjectValid" class="form-text gl-field-error-message">{{ errorText }}</span>
-    <span v-else-if="!areProjectsLoaded" class="form-text text-muted">{{
-      projectSelectionText
-    }}</span>
+    <p v-if="isProjectValid" class="gl-field-error">
+      {{
+        sprintf(
+          __('Project "%{name}" is no longer available. Select another project to continue.'),
+          { name: selectedProject.name },
+        )
+      }}
+    </p>
+    <p v-else-if="!areProjectsLoaded" class="form-text text-muted">{{ projectSelectionText }}</p>
   </div>
 </template>

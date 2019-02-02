@@ -1,7 +1,7 @@
 import axios from '~/lib/utils/axios_utils';
 import types from './mutation_types';
 import createFlash from '~/flash';
-import { s__ } from '~/locale';
+import { __ } from '~/locale';
 import { transformBackendProject, transformFrontendProject } from '../utils';
 
 // TODO: determine action naming conventions
@@ -40,11 +40,11 @@ export default {
         },
       })
       .then(() => {
-        createFlash(s__('Your changes have been saved.'), 'notice');
+        createFlash(__('Your changes have been saved.'), 'notice');
       })
       .catch(err => {
         createFlash(
-          `${s__('There was an error saving your changes.')} ${err.message ? err.message : ''}`,
+          `${__('There was an error saving your changes.')} ${err.message ? err.message : ''}`,
           'alert',
         );
       });
