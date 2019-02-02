@@ -114,10 +114,10 @@ export default {
           >{{ getDisplayName(project) }}</gl-dropdown-item
         >
       </gl-dropdown>
-      <span v-if="isProjectValid" class="form-text gl-field-error-message">{{ errorText }}</span>
-      <span v-else-if="!areProjectsLoaded" class="form-text text-muted">{{
-        projectSelectionText
-      }}</span>
     </div>
+    <span v-if="isProjectValid" class="form-text gl-field-error-message">{{ errorText }}</span>
+    <span v-else-if="!areProjectsLoaded" class="form-text text-muted">{{
+      projectSelectionText
+    }}</span>
   </div>
 </template>
