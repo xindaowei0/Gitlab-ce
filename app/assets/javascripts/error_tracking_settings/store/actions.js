@@ -6,8 +6,8 @@ import { transformBackendProject, transformFrontendProject } from '../utils';
 
 // TODO: determine action naming conventions
 export default {
-  loadProjects({ dispatch, state }, data) {
-    dispatch('connectReset');
+  fetchProjects({ dispatch, state }, data) {
+    dispatch('requestProjects');
     return axios
       .post(`${data.listProjectsEndpoint}.json`, {
         error_tracking_setting: {
@@ -16,18 +16,25 @@ export default {
         },
       })
       .then(res => {
-        dispatch('receiveLoadProjects', res.data.projects.map(transformBackendProject));
-        dispatch('connectSuccess');
+        dispatch('receiveProjectsSuccess', res.data.projects.map(transformBackendProject));
       })
       .catch(() => {
-        dispatch('connectFailed');
-        dispatch('receiveLoadProjects', null);
+        dispatch('receiveProjectsError');
       });
   },
-  receiveLoadProjects({ commit }, projects) {
+  requestProjects({ commit }) {
+    commit(types.RESET_CONNECT);
+  },
+  receiveProjectsSuccess({ commit }, projects) {
+    commit(types.UPDATE_CONNECT_SUCCESS);
     commit(types.RECEIVE_PROJECTS, projects);
   },
-  saveSettings({ state }, data) {
+  receiveProjectsError({ commit }) {
+    commit(types.UPDATE_CONNECT_ERROR);
+    commit(types.RECEIVE_PROJECTS, null);
+  },
+  updateSettings({ dispatch, state }, data) {
+    dispatch('requestSettings');
     return axios
       .patch(data.operationsSettingsEndpoint, {
         project: {
@@ -40,39 +47,38 @@ export default {
         },
       })
       .then(() => {
-        createFlash(__('Your changes have been saved.'), 'notice');
+        dispatch('receiveSettingsSuccess');
       })
       .catch(err => {
-        createFlash(
-          `${__('There was an error saving your changes.')} ${err.message ? err.message : ''}`,
-          'alert',
-        );
+        dispatch('receiveSettingsError', err);
       });
   },
-  updateApiHost({ commit, dispatch }, apiHost) {
+  requestSettings({ commit }) {
+    commit(types.UPDATE_SETTINGS_LOADING, true);
+  },
+  receiveSettingsSuccess({ commit }) {
+    createFlash(__('Your changes have been saved.'), 'notice');
+    commit(types.UPDATE_SETTINGS_LOADING, false);
+  },
+  receiveSettingsError({ commit }, err) {
+    createFlash(
+      `${__('There was an error saving your changes.')} ${err.message ? err.message : ''}`,
+      'alert',
+    );
+    commit(types.UPDATE_SETTINGS_LOADING, false);
+  },
+  updateApiHost({ commit }, apiHost) {
     commit(types.UPDATE_API_HOST, apiHost);
-    dispatch('connectReset');
+    commit(types.RESET_CONNECT);
   },
   updateEnabled({ commit }, enabled) {
     commit(types.UPDATE_ENABLED, enabled);
   },
-  updateToken({ commit, dispatch }, token) {
+  updateToken({ commit }, token) {
     commit(types.UPDATE_TOKEN, token);
-    dispatch('connectReset');
+    commit(types.RESET_CONNECT);
   },
   updateSelectedProject({ commit }, selectedProject) {
     commit(types.UPDATE_SELECTED_PROJECT, selectedProject);
-  },
-  connectFailed({ commit }) {
-    commit(types.UPDATE_CONNECT_SUCCESSFUL, false);
-    commit(types.UPDATE_CONNECT_ERROR, true);
-  },
-  connectReset({ commit }) {
-    commit(types.UPDATE_CONNECT_SUCCESSFUL, false);
-    commit(types.UPDATE_CONNECT_ERROR, false);
-  },
-  connectSuccess({ commit }) {
-    commit(types.UPDATE_CONNECT_SUCCESSFUL, true);
-    commit(types.UPDATE_CONNECT_ERROR, false);
   },
 };

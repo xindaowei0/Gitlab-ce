@@ -45,9 +45,9 @@ export default {
     },
   },
   methods: {
-    ...mapActions(['loadProjects', 'updateApiHost', 'updateToken', 'updateEnabled']),
+    ...mapActions(['fetchProjects', 'updateApiHost', 'updateToken', 'updateEnabled']),
     handleConnectClick() {
-      this.loadProjects({
+      this.fetchProjects({
         listProjectsEndpoint: this.listProjectsEndpoint,
         apiHost: this.apiHost,
         token: this.token,

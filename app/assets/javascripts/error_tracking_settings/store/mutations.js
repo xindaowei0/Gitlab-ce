@@ -2,39 +2,33 @@ import types from './mutation_types';
 
 export default {
   [types.RECEIVE_PROJECTS](state, projects) {
-    Object.assign(state, {
-      // TODO: Any project ordering required for consistency? Alphabetical?
-      projects,
-    });
+    state.projects = projects;
   },
   [types.UPDATE_API_HOST](state, apiHost) {
-    Object.assign(state, {
-      apiHost,
-    });
+    state.apiHost = apiHost;
   },
   [types.UPDATE_ENABLED](state, enabled) {
-    Object.assign(state, {
-      enabled,
-    });
+    state.enabled = enabled;
   },
   [types.UPDATE_TOKEN](state, token) {
-    Object.assign(state, {
-      token,
-    });
+    state.token = token;
   },
   [types.UPDATE_SELECTED_PROJECT](state, selectedProject) {
-    Object.assign(state, {
-      selectedProject,
-    });
+    state.selectedProject = selectedProject;
   },
-  [types.UPDATE_CONNECT_SUCCESSFUL](state, connectSuccessful) {
-    Object.assign(state, {
-      connectSuccessful,
-    });
+  [types.UPDATE_CONNECT_SUCCESS](state) {
+    state.connectSuccessful = true;
+    state.connectError = false;
   },
-  [types.UPDATE_CONNECT_ERROR](state, connectError) {
-    Object.assign(state, {
-      connectError,
-    });
+  [types.UPDATE_CONNECT_ERROR](state) {
+    state.connectSuccessful = false;
+    state.connectError = true;
+  },
+  [types.RESET_CONNECT](state) {
+    state.connectSuccessful = false;
+    state.connectError = false;
+  },
+  [types.UPDATE_SETTINGS_LOADING](state, settingsLoading) {
+    state.settingsLoading = settingsLoading;
   },
 };

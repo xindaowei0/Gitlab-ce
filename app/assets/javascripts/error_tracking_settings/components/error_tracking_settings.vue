@@ -17,9 +17,9 @@ export default {
     },
   },
   methods: {
-    ...mapActions(['saveSettings']),
+    ...mapActions(['updateSettings']),
     handleSubmit() {
-      this.saveSettings({
+      this.updateSettings({
         operationsSettingsEndpoint: this.operationsSettingsEndpoint,
       });
     },
@@ -33,6 +33,8 @@ export default {
     <div class="form-group">
       <ProjectDropdown />
     </div>
-    <button class="btn btn-success" @click="handleSubmit">{{ __('Save changes') }}</button>
+    <button :disabled="$store.state.settingsLoading" class="btn btn-success" @click="handleSubmit">
+      {{ __('Save changes') }}
+    </button>
   </div>
 </template>
