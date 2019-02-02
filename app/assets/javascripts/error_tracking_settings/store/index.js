@@ -1,7 +1,7 @@
 import Vue from 'vue';
 import Vuex from 'vuex';
 import createState from './state';
-import actions from './actions';
+import * as actions from './actions';
 import mutations from './mutations';
 
 Vue.use(Vuex);
