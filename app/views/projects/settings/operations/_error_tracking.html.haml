@@ -9,7 +9,7 @@
     %p
       = _('To link Sentry to GitLab, enter your Sentry URL and Auth Token.')
   .settings-content
-    = form_for @project, url: project_settings_operations_path(@project), method: :patch, :html => {:class => 'edit_project js-error-tracking-form'}, data: { api_host: setting.api_host, enabled: setting.enabled, token: setting.token, project: { name: setting.project_name, slug: setting.project_slug, organization_name: setting.organization_name, organization_slug: setting.organization_slug } } do |f|
+    = form_for @project, url: project_settings_operations_path(@project), method: :patch, :html => {:class => 'edit_project js-error-tracking-form'}, data: { api_host: setting.api_host, enabled: setting.enabled, token: setting.token, project: { name: setting.project_name, slug: setting.project_slug, organization_name: setting.organization_name, organization_slug: setting.organization_slug }, list_projects_endpoint: namespace_project_list_projects_url(project_id: @project, namespace_id: @project.namespace) } do |f|
       = form_errors(@project)
       .form-group
         = f.fields_for :error_tracking_setting_attributes, setting do |form|
@@ -27,7 +27,7 @@
             = form.label :token, _('Auth Token'), class: 'label-bold', style: 'display: block;'
             -# TODO: figure out why form-control-inline gets overridden. Remove hardcoded style.
             = form.text_field :token, class: 'form-control form-control-inline', style: 'width: auto;', id: 'js-error-tracking-token'
-            .btn.btn-success.prepend-left-5#js-error-tracking-list-projects{ data: { list_projects_endpoint: namespace_project_list_projects_url(project_id: @project, namespace_id: @project.namespace) } }
+            .btn.btn-success.prepend-left-5
               = _('Connect')
             %p.form-text.text-muted
               = _("After adding your Auth Token, use the 'Connect' button to load projects")

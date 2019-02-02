@@ -22,14 +22,9 @@ const getInitialProject = projectDataElement => {
 };
 
 export default () => {
-  // TODO: make all dom searches relative to this element to save cycles
   const formContainerEl = $('.js-error-tracking-form').first();
-  const listProjectsEl = document.getElementById('js-error-tracking-list-projects');
-
+  const { apiHost, enabled, token, listProjectsEndpoint } = formContainerEl.data();
   const operationsSettingsEndpoint = formContainerEl.attr('action');
-  const { listProjectsEndpoint } = listProjectsEl.dataset;
-
-  const { apiHost, enabled, token } = formContainerEl.data();
   const initialProject = getInitialProject(formContainerEl);
 
   // Set up initial store state from DOM
