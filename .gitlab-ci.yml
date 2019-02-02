@@ -244,8 +244,12 @@ package-and-qa:
     - ./scripts/trigger-build omnibus
   when: manual
   only:
-    - //@gitlab-org/gitlab-ce
-    - //@gitlab-org/gitlab-ee
+    - master@gitlab-org/gitlab-ce
+    - master@gitlab-org/gitlab-ee
+    - tags@gitlab-org/gitlab-ce
+    - tags@gitlab-org/gitlab-ee
+    - merge_requests@gitlab-org/gitlab-ce
+    - merge_requests@gitlab-org/gitlab-ee
 
 # Review docs base
 .review-docs: &review-docs
@@ -271,8 +275,8 @@ review-docs-deploy-manual:
     - ./$SCRIPT_NAME deploy
   when: manual
   only:
-    - branches@gitlab-org/gitlab-ce
-    - branches@gitlab-org/gitlab-ee
+    - merge_requests@gitlab-org/gitlab-ce
+    - merge_requests@gitlab-org/gitlab-ee
   <<: *except-docs-and-qa
 
 # Always trigger a docs build in gitlab-docs only on docs-only branches.
@@ -286,6 +290,7 @@ review-docs-deploy:
   only:
     - /(^docs[\/-].*|.*-docs$)/@gitlab-org/gitlab-ce
     - /(^docs[\/-].*|.*-docs$)/@gitlab-org/gitlab-ee
+  only: [merge_requests, master, tags]
   <<: *except-qa
 
 # Cleanup remote environment of gitlab-docs
@@ -300,8 +305,8 @@ review-docs-cleanup:
     - ./$SCRIPT_NAME cleanup
   when: manual
   only:
-    - branches@gitlab-org/gitlab-ce
-    - branches@gitlab-org/gitlab-ee
+    - merge_requests@gitlab-org/gitlab-ce
+    - merge_requests@gitlab-org/gitlab-ee
 
 ##
 # Trigger a docker image build in CNG (Cloud Native GitLab) repository
@@ -338,6 +343,7 @@ retrieve-tests-metadata:
     - mkdir -p rspec_flaky/
     - wget -O $FLAKY_RSPEC_SUITE_REPORT_PATH http://${TESTS_METADATA_S3_BUCKET}.s3.amazonaws.com/$FLAKY_RSPEC_SUITE_REPORT_PATH || rm $FLAKY_RSPEC_SUITE_REPORT_PATH
     - '[[ -f $FLAKY_RSPEC_SUITE_REPORT_PATH ]] || echo "{}" > ${FLAKY_RSPEC_SUITE_REPORT_PATH}'
+  only: [merge_requests, master, tags]
 
 update-tests-metadata:
   <<: *tests-metadata-state
@@ -372,7 +378,7 @@ flaky-examples-check:
   allow_failure: true
   retry: 0
   only:
-    - branches
+    - merge_requests
   except:
     - master
     - /(^docs[\/-].*|.*-docs$)/
@@ -408,6 +414,7 @@ compile-assets:
     paths:
       - node_modules
       - public/assets
+  only: [merge_requests, master, tags]
 
 setup-test-env:
   <<: *dedicated-runner
@@ -425,13 +432,14 @@ setup-test-env:
       - tmp/tests
       - config/secrets.yml
       - vendor/gitaly-ruby
+  only: [merge_requests, master, tags]
 
 # GitLab Review apps
 .review-only: &review-only
   only:
     refs:
-      - branches@gitlab-org/gitlab-ce
-      - branches@gitlab-org/gitlab-ee
+      - merge_requests@gitlab-org/gitlab-ce
+      - merge_requests@gitlab-org/gitlab-ee
     kubernetes: active
   except:
     refs:
@@ -472,6 +480,7 @@ build-qa-image:
     - time docker build --cache-from ${LATEST_QA_IMAGE} --tag ${QA_IMAGE} ./qa/
     - echo "${CI_JOB_TOKEN}" | docker login --username gitlab-ci-token --password-stdin ${CI_REGISTRY}
     - time docker push ${QA_IMAGE}
+  only: [merge_requests, master, tags]
 
 danger-review:
   <<: *pull-cache
@@ -480,6 +489,7 @@ danger-review:
   dependencies: []
   before_script: []
   only:
+    refs: [merge_requests]
     variables:
       - $DANGER_GITLAB_API_TOKEN
   except:
@@ -497,10 +507,12 @@ danger-review:
 rspec-pg:
   <<: *rspec-metadata-pg
   parallel: 50
+  only: [merge_requests, master, tags]
 
 rspec-mysql:
   <<: *rspec-metadata-mysql
   parallel: 50
+  only: [merge_requests, master, tags]
 
 .rspec-quarantine: &rspec-quarantine
   script:
@@ -512,11 +524,13 @@ rspec-pg-quarantine:
   <<: *rspec-metadata-pg
   <<: *rspec-quarantine
   allow_failure: true
+  only: [merge_requests, master, tags]
 
 rspec-mysql-quarantine:
   <<: *rspec-metadata-mysql
   <<: *rspec-quarantine
   allow_failure: true
+  only: [merge_requests, master, tags]
 
 static-analysis:
   <<: *dedicated-no-docs-no-db-pull-cache-job
@@ -531,6 +545,7 @@ static-analysis:
       - vendor/ruby
       - .yarn-cache/
       - tmp/rubocop_cache
+  only: [merge_requests, master, tags]
 
 # Documentation checks:
 # - Check validity of relative links
@@ -552,12 +567,12 @@ docs lint:
     - bundle exec nanoc
     # Check the internal links
     - bundle exec nanoc check internal_links
+  only: [merge_requests, master, tags]
 
 downtime_check:
   <<: *rake-exec
+  only: [merge_requests, master, tags]
   except:
-    - master
-    - tags
     - /^[\d-]+-stable(-ee)?$/
     - /(^docs[\/-].*|.*-docs$)/
     - /(^qa[\/-].*|.*-qa$)/
@@ -565,13 +580,12 @@ downtime_check:
 ee_compat_check:
   <<: *rake-exec
   dependencies: []
+  only: [merge_requests, master, tags]
   except:
-    - master
-    - tags
     - /[\d-]+-stable(-ee)?/
     - /^security-/
-    - branches@gitlab-org/gitlab-ee
-    - branches@gitlab/gitlab-ee
+    - //@gitlab-org/gitlab-ee
+    - //@gitlab/gitlab-ee
   retry: 0
   artifacts:
     name: "${CI_JOB_NAME}_${CI_COMIT_REF_NAME}_${CI_COMMIT_SHA}"
@@ -583,46 +597,56 @@ ee_compat_check:
 db:migrate:reset-pg:
   <<: *db-migrate-reset
   <<: *use-pg
+  only: [merge_requests, master, tags]
 
 db:migrate:reset-mysql:
   <<: *db-migrate-reset
   <<: *use-mysql
+  only: [merge_requests, master, tags]
 
 db:check-schema-pg:
   <<: *db-migrate-reset
   <<: *use-pg
   script:
     - source scripts/schema_changed.sh
+  only: [merge_requests, master, tags]
 
 migration:path-pg:
   <<: *migration-paths
   <<: *use-pg
+  only: [merge_requests, master, tags]
 
 migration:path-mysql:
   <<: *migration-paths
   <<: *use-mysql
+  only: [merge_requests, master, tags]
 
 .db-rollback: &db-rollback
   <<: *dedicated-no-docs-and-no-qa-pull-cache-job
   script:
     - bundle exec rake db:migrate VERSION=20170523121229
     - bundle exec rake db:migrate
+  only: [merge_requests, master, tags]
 
 db:rollback-pg:
   <<: *db-rollback
   <<: *use-pg
+  only: [merge_requests, master, tags]
 
 db:rollback-mysql:
   <<: *db-rollback
   <<: *use-mysql
+  only: [merge_requests, master, tags]
 
 gitlab:setup-pg:
   <<: *gitlab-setup
   <<: *use-pg
+  only: [merge_requests, master, tags]
 
 gitlab:setup-mysql:
   <<: *gitlab-setup
   <<: *use-mysql
+  only: [merge_requests, master, tags]
 
 # Frontend-related jobs
 gitlab:assets:compile:
@@ -655,10 +679,18 @@ gitlab:assets:compile:
       - webpack-report/
       - public/assets/
   only:
-    - //@gitlab-org/gitlab-ce
-    - //@gitlab-org/gitlab-ee
-    - //@gitlab/gitlabhq
-    - //@gitlab/gitlab-ee
+    - merge_requests@gitlab-org/gitlab-ce
+    - merge_requests@gitlab-org/gitlab-ee
+    - merge_requests@gitlab/gitlabhq
+    - merge_requests@gitlab/gitlab-ee
+    - master@gitlab-org/gitlab-ce
+    - master@gitlab-org/gitlab-ee
+    - master@gitlab/gitlabhq
+    - master@gitlab/gitlab-ee
+    - tags@gitlab-org/gitlab-ce
+    - tags@gitlab-org/gitlab-ee
+    - tags@gitlab/gitlabhq
+    - tags@gitlab/gitlab-ee
   tags:
     - gitlab-org-delivery
     - high-cpu
@@ -688,6 +720,7 @@ karma:
       - coverage-javascript/
     reports:
       junit: junit_karma.xml
+  only: [merge_requests, master, tags]
 
 jest:
   <<: *dedicated-no-docs-and-no-qa-pull-cache-job
@@ -714,6 +747,7 @@ jest:
     key: jest
     paths:
       - tmp/jest/jest/
+  only: [merge_requests, master, tags]
 
 code_quality:
   <<: *dedicated-no-docs-no-db-pull-cache-job
@@ -742,6 +776,7 @@ code_quality:
     reports:
       codequality: gl-code-quality-report.json
     expire_in: 1 week
+  only: [merge_requests, master, tags]
 
 sast:
   <<: *dedicated-no-docs-no-db-pull-cache-job
@@ -766,6 +801,7 @@ sast:
   artifacts:
     reports:
       sast: gl-sast-report.json
+  only: [merge_requests, master, tags]
 
 dependency_scanning:
   <<: *dedicated-no-docs-no-db-pull-cache-job
@@ -789,6 +825,7 @@ dependency_scanning:
   artifacts:
     reports:
       dependency_scanning: gl-dependency-scanning-report.json
+  only: [merge_requests, master, tags]
 
 qa:internal:
   <<: *dedicated-no-docs-no-db-pull-cache-job
@@ -797,6 +834,7 @@ qa:internal:
     - cd qa/
     - bundle install
     - bundle exec rspec
+  only: [merge_requests, master, tags]
 
 qa:selectors:
   <<: *dedicated-no-docs-no-db-pull-cache-job
@@ -805,6 +843,7 @@ qa:selectors:
     - cd qa/
     - bundle install
     - bundle exec bin/qa Test::Sanity::Selectors
+  only: [merge_requests, master, tags]
 
 .qa-frontend-node: &qa-frontend-node
   <<: *dedicated-no-docs-no-db-pull-cache-job
@@ -826,15 +865,18 @@ qa:selectors:
 qa-frontend-node:8:
   <<: *qa-frontend-node
   image: node:8-alpine
+  only: [merge_requests, master, tags]
 
 qa-frontend-node:10:
   <<: *qa-frontend-node
   image: node:10-alpine
+  only: [merge_requests, master, tags]
 
 qa-frontend-node:latest:
   <<: *qa-frontend-node
   image: node:alpine
   allow_failure: true
+  only: [merge_requests, master, tags]
 
 coverage:
   # Don't include dedicated-no-docs-no-db-pull-cache-job here since we need to
@@ -854,6 +896,7 @@ coverage:
     paths:
     - coverage/index.html
     - coverage/assets/
+  only: [merge_requests, master, tags]
 
 lint:javascript:report:
   <<: *dedicated-no-docs-and-no-qa-pull-cache-job
@@ -868,6 +911,7 @@ lint:javascript:report:
     expire_in: 31d
     paths:
       - eslint-report.html
+  only: [merge_requests, master, tags]
 
 jsdoc:
   <<: *dedicated-no-docs-pull-cache-job
@@ -883,6 +927,7 @@ jsdoc:
     expire_in: 31d
     paths:
       - jsdoc/
+  only: [merge_requests, master, tags]
 
 pages:
   <<: *dedicated-no-docs-no-db-pull-cache-job
@@ -935,6 +980,7 @@ gitlab_git_test:
   cache: {}
   script:
     - spec/support/prepare-gitlab-git-test-for-commit --check-for-changes
+  only: [merge_requests, master, tags]
 
 no_ee_check:
   <<: *dedicated-runner
@@ -947,7 +993,9 @@ no_ee_check:
   script:
     - scripts/no-ee-check
   only:
-    - //@gitlab-org/gitlab-ce
+    - master@gitlab-org/gitlab-ce
+    - merge_requests@gitlab-org/gitlab-ce
+    - tags@gitlab-org/gitlab-ce
 
 # GitLab Review apps
 review-build-cng:
@@ -966,6 +1014,7 @@ review-build-cng:
     - source ./scripts/review_apps/review-apps.sh
     - wait_for_job_to_be_done "gitlab:assets:compile"
     - BUILD_TRIGGER_TOKEN=$REVIEW_APPS_BUILD_TRIGGER_TOKEN ./scripts/trigger-build cng
+  only: [merge_requests, master, tags]
 
 review-deploy:
   <<: *review-base
@@ -996,6 +1045,7 @@ review-deploy:
     - install_external_dns
     - time deploy
     - add_license
+  only: [merge_requests, master, tags]
 
 .review-qa-base: &review-qa-base
   <<: *review-docker
@@ -1029,12 +1079,14 @@ review-qa-smoke:
   <<: *review-qa-base
   script:
     - gitlab-qa Test::Instance::Smoke "${QA_IMAGE}" "${CI_ENVIRONMENT_URL}"
+  only: [merge_requests, master, tags]
 
 review-qa-all:
   <<: *review-qa-base
   script:
     - gitlab-qa Test::Instance::Any "${QA_IMAGE}" "${CI_ENVIRONMENT_URL}"
   when: manual
+  only: [merge_requests, master, tags]
 
 review-stop:
   <<: *review-base
@@ -1052,6 +1104,7 @@ review-stop:
     - source $(basename "${SCRIPT_NAME}")
     - delete
     - cleanup
+  only: [merge_requests, master, tags]
 
 schedule:review-cleanup:
   <<: *review-base
