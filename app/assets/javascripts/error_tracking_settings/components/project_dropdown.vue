@@ -6,7 +6,6 @@ import Icon from '~/vue_shared/components/icon.vue';
 import { GlDropdown, GlDropdownHeader, GlDropdownItem } from '@gitlab/ui';
 
 export default {
-  name: 'ErrorSettingsProjectDropdown',
   components: {
     GlDropdown,
     GlDropdownHeader,

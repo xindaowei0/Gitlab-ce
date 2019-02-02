@@ -4,7 +4,6 @@ import ProjectDropdown from './project_dropdown.vue';
 import ErrorTrackingForm from './error_tracking_form.vue';
 
 export default {
-  name: 'ErrorTrackingSettings',
   components: { ProjectDropdown, ErrorTrackingForm },
   props: {
     listProjectsEndpoint: {

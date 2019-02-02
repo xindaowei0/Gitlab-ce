@@ -3,7 +3,6 @@ import { mapActions } from 'vuex';
 import Icon from '~/vue_shared/components/icon.vue';
 
 export default {
-  name: 'ErrorTrackingForm',
   components: { Icon },
   props: {
     listProjectsEndpoint: {
@@ -18,7 +17,6 @@ export default {
     showCheck() {
       return this.$store.state.connectSuccessful;
     },
-    // Two-way computed property pattern: https://vuex.vuejs.org/guide/forms.html#two-way-computed-property
     apiHost: {
       get() {
         return this.$store.state.apiHost;
