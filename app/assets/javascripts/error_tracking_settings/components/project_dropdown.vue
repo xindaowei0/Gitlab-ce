@@ -68,9 +68,6 @@ export default {
   },
   methods: {
     ...mapActions(['updateSelectedProject']),
-    // TODO: Is there a better way to do this? v-model doesn't seem to bind directly to gl-dropdown because it's not a typical select element,
-    // but it feels like there should be a better solution.
-    // Perhaps some way to get this to work https://vuejs.org/v2/guide/forms.html#v-model-with-Components?
     handleClick(event) {
       this.selectedProject = {
         ...this.$store.state.projects.find(item => item.id === event.target.value),
