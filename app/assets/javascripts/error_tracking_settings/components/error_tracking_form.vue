@@ -1,5 +1,5 @@
 <script>
-import { mapActions } from 'vuex';
+import { mapActions, mapState } from 'vuex';
 import Icon from '~/vue_shared/components/icon.vue';
 
 export default {
@@ -11,11 +11,12 @@ export default {
     },
   },
   computed: {
+    ...mapState(['connectError', 'connectSuccessful']),
     hasConnectError() {
-      return this.$store.state.connectError;
+      return this.connectError;
     },
     showCheck() {
-      return this.$store.state.connectSuccessful;
+      return this.connectSuccessful;
     },
     apiHost: {
       get() {

@@ -1,6 +1,6 @@
 <script>
 import { __, s__ } from '~/locale';
-import { mapActions } from 'vuex';
+import { mapActions, mapState } from 'vuex';
 import Icon from '~/vue_shared/components/icon.vue';
 
 import { GlDropdown, GlDropdownHeader, GlDropdownItem } from '@gitlab/ui';
@@ -13,6 +13,7 @@ export default {
     Icon,
   },
   computed: {
+    ...mapState(['token', 'projects']),
     selectedProject: {
       get() {
         return this.$store.state.selectedProject;
@@ -31,7 +32,7 @@ export default {
       return s__('Error Tracking|Select project');
     },
     projectSelectionText() {
-      if (this.$store.state.token) {
+      if (this.token) {
         return __(
           "Click 'Connect' to re-establish the connection to Sentry and activate the dropdown.",
         );
@@ -39,24 +40,24 @@ export default {
       return __('To enable project selection, enter a valid Auth Token');
     },
     isProjectListEmpty() {
-      return this.areProjectsLoaded && this.$store.state.projects.length === 0;
+      return this.areProjectsLoaded && this.projects.length === 0;
     },
     isProjectValid() {
       return (
         this.selectedProject &&
         this.areProjectsLoaded &&
-        this.$store.state.projects.findIndex(item => item.id === this.selectedProject.id) === -1
+        this.projects.findIndex(item => item.id === this.selectedProject.id) === -1
       );
     },
     areProjectsLoaded() {
-      return this.$store.state.projects !== null;
+      return this.projects !== null;
     },
   },
   methods: {
     ...mapActions(['updateSelectedProject']),
     handleClick(event) {
       this.selectedProject = {
-        ...this.$store.state.projects.find(item => item.id === event.target.value),
+        ...this.projects.find(item => item.id === event.target.value),
       };
     },
     getDisplayName(project) {
@@ -89,7 +90,7 @@ export default {
         :text="dropdownText"
       >
         <gl-dropdown-item
-          v-for="project in $store.state.projects"
+          v-for="project in projects"
           :key="project.id"
           :value="project.id"
           class="w-100"
