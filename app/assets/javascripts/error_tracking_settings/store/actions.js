@@ -2,7 +2,26 @@ import axios from '~/lib/utils/axios_utils';
 import * as types from './mutation_types';
 import createFlash from '~/flash';
 import { __ } from '~/locale';
-import { transformBackendProject, transformFrontendProject } from '../utils';
+
+const transformBackendProject = ({
+  slug,
+  name,
+  organization_name: organizationName,
+  organization_slug: organizationSlug,
+}) => ({
+  id: slug + organizationSlug,
+  slug,
+  name,
+  organizationName,
+  organizationSlug,
+});
+
+const transformFrontendProject = project => ({
+  slug: project.slug,
+  name: project.name,
+  organization_name: project.organizationName,
+  organization_slug: project.organizationSlug,
+});
 
 export const requestProjects = ({ commit }) => {
   commit(types.RESET_CONNECT);
