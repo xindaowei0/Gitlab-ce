@@ -178,6 +178,21 @@ stages:
     - master@gitlab/gitlabhq
     - master@gitlab/gitlab-ee
 
+.only-canonical-repo: &only-canonical-repo
+  only:
+    - master@gitlab-org/gitlab-ce
+    - master@gitlab-org/gitlab-ee
+    - master@gitlab/gitlabhq
+    - master@gitlab/gitlab-ee
+    - tags@gitlab-org/gitlab-ce
+    - tags@gitlab-org/gitlab-ee
+    - tags@gitlab/gitlabhq
+    - tags@gitlab/gitlab-ee
+    - merge_requests@gitlab-org/gitlab-ce
+    - merge_requests@gitlab-org/gitlab-ee
+    - merge_requests@gitlab/gitlabhq
+    - merge_requests@gitlab/gitlab-ee
+
 .gitlab-setup: &gitlab-setup
   <<: *dedicated-no-docs-and-no-qa-pull-cache-job
   <<: *use-pg
@@ -227,6 +242,7 @@ stages:
 # Trigger a package build in omnibus-gitlab repository
 #
 package-and-qa:
+  <<: *only-canonical-repo
   image: ruby:2.5-alpine
   stage: test
   before_script: []
@@ -243,13 +259,6 @@ package-and-qa:
     - wait_for_job_to_be_done "gitlab:assets:compile"
     - ./scripts/trigger-build omnibus
   when: manual
-  only:
-    - master@gitlab-org/gitlab-ce
-    - master@gitlab-org/gitlab-ee
-    - tags@gitlab-org/gitlab-ce
-    - tags@gitlab-org/gitlab-ee
-    - merge_requests@gitlab-org/gitlab-ce
-    - merge_requests@gitlab-org/gitlab-ee
 
 # Review docs base
 .review-docs: &review-docs
