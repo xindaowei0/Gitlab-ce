@@ -1,5 +1,4 @@
 export default () => ({
-  // TODO: alphabetize?
   apiHost: '',
   enabled: '',
   token: '',
