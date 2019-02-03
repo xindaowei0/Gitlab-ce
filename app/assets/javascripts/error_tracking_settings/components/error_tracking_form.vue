@@ -12,7 +12,7 @@ export default {
   },
   computed: {
     ...mapState({
-      showConnectError: state => state.showConnectError,
+      showConnectError: state => state.connectError,
       showCheck: state => state.connectSuccessful,
     }),
     apiHost: {
