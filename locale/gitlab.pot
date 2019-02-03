@@ -2998,12 +2998,6 @@ msgstr ""
 msgid "Error Tracking"
 msgstr ""
 
-msgid "Error Tracking|Click 'Connect' to re-establish the connection to Sentry and activate the dropdown."
-msgstr ""
-
-msgid "Error Tracking|To enable project selection, enter a valid Auth Token"
-msgstr ""
-
 msgid "Error fetching contributors data."
 msgstr ""
 
@@ -3062,6 +3056,27 @@ msgid "Error while loading the merge request. Please try again."
 msgstr ""
 
 msgid "Error:"
+msgstr ""
+
+msgid "ErrorTrackingActive"
+msgstr ""
+
+msgid "ErrorTrackingAuth Token"
+msgstr ""
+
+msgid "ErrorTrackingConnect"
+msgstr ""
+
+msgid "ErrorTrackingNo projects available"
+msgstr ""
+
+msgid "ErrorTrackingProject"
+msgstr ""
+
+msgid "ErrorTrackingSelect project"
+msgstr ""
+
+msgid "ErrorTrackingSentry API URL"
 msgstr ""
 
 msgid "Errors"
@@ -5594,6 +5609,9 @@ msgstr ""
 msgid "Project"
 msgstr ""
 
+msgid "Project \"%{name}\" is no longer available. Select another project to continue."
+msgstr ""
+
 msgid "Project '%{project_name}' is in the process of being deleted."
 msgstr ""
 
@@ -7522,6 +7540,9 @@ msgid "To define internal users, first enable new users set to external"
 msgstr ""
 
 msgid "To enable it and see User Cohorts, visit %{application_settings_link_start}application settings%{application_settings_link_end}."
+msgstr ""
+
+msgid "To enable project selection, enter a valid Auth Token"
 msgstr ""
 
 msgid "To get started you enter your FogBugz URL and login information below. In the next steps, you'll be able to map users and select the projects you want to import."

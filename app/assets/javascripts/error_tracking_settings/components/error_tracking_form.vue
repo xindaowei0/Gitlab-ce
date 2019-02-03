@@ -63,12 +63,12 @@ export default {
         type="checkbox"
       />
       <label class="form-check-label" for="project_error_tracking_setting_attributes_enabled">{{
-        s__('Error Tracking|Active')
+        s__('ErrorTracking|Active')
       }}</label>
     </div>
     <div class="form-group">
       <label class="label-bold" for="project_error_tracking_setting_attributes_api_host">{{
-        s__('Error Tracking|Sentry API URL')
+        s__('ErrorTracking|Sentry API URL')
       }}</label>
       <div class="row">
         <div class="col-8 col-md-9 gl-pr-0">
@@ -86,7 +86,7 @@ export default {
     </div>
     <div class="form-group" :class="showConnectError ? 'gl-show-field-errors' : ''">
       <label class="label-bold" for="project_error_tracking_setting_attributes_token">{{
-        s__('Error Tracking|Auth Token')
+        s__('ErrorTracking|Auth Token')
       }}</label>
       <div class="row">
         <div class="col-8 col-md-9 gl-pr-0">
@@ -98,7 +98,7 @@ export default {
         </div>
         <div class="col-4 col-md-3 gl-pl-0">
           <button class="btn prepend-left-5" @click="handleConnectClick">
-            {{ s__('Error Tracking|Connect') }}
+            {{ s__('ErrorTracking|Connect') }}
           </button>
           <icon
             v-show="showCheck"

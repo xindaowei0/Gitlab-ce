@@ -27,9 +27,9 @@ export default {
         return this.getDisplayName(this.selectedProject);
       }
       if (!this.areProjectsLoaded || this.isProjectListEmpty) {
-        return s__('Error Tracking|No projects available');
+        return s__('ErrorTracking|No projects available');
       }
-      return s__('Error Tracking|Select project');
+      return s__('ErrorTracking|Select project');
     },
     projectSelectionText() {
       if (this.token) {
@@ -70,7 +70,7 @@ export default {
 <template>
   <div :class="[isProjectValid ? 'gl-show-field-errors' : '']">
     <label class="label-bold" for="project_error_tracking_setting_attributes_project">{{
-      s__('Error Tracking|Project')
+      s__('ErrorTracking|Project')
     }}</label>
     <div class="row">
       <gl-dropdown
