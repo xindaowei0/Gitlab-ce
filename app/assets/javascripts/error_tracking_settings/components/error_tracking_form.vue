@@ -57,23 +57,23 @@ export default {
   <div>
     <div class="form-check form-group">
       <input
-        id="project_error_tracking_setting_attributes_enabled"
+        id="error_tracking_enabled"
         v-model="enabled"
         class="form-check-input"
         type="checkbox"
       />
-      <label class="form-check-label" for="project_error_tracking_setting_attributes_enabled">{{
+      <label class="form-check-label" for="error_tracking_enabled">{{
         s__('ErrorTracking|Active')
       }}</label>
     </div>
     <div class="form-group">
-      <label class="label-bold" for="project_error_tracking_setting_attributes_api_host">{{
+      <label class="label-bold" for="error_tracking_api_host">{{
         s__('ErrorTracking|Sentry API URL')
       }}</label>
       <div class="row">
         <div class="col-8 col-md-9 gl-pr-0">
           <input
-            id="project_error_tracking_setting_attributes_api_host"
+            id="error_tracking_api_host"
             v-model="apiHost"
             class="form-control"
             :placeholder="__('https://mysentryserver.com')"
@@ -85,13 +85,13 @@ export default {
       </p>
     </div>
     <div class="form-group" :class="showConnectError ? 'gl-show-field-errors' : ''">
-      <label class="label-bold" for="project_error_tracking_setting_attributes_token">{{
+      <label class="label-bold" for="error_tracking_token">{{
         s__('ErrorTracking|Auth Token')
       }}</label>
       <div class="row">
         <div class="col-8 col-md-9 gl-pr-0">
           <input
-            id="project_error_tracking_setting_attributes_token"
+            id="error_tracking_token"
             v-model="token"
             class="form-control form-control-inline gl-field-error-outline"
           />

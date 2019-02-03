@@ -73,13 +73,10 @@ export default {
 
 <template>
   <div :class="[isProjectValid ? 'gl-show-field-errors' : '']">
-    <label class="label-bold" for="project_error_tracking_setting_attributes_project">{{
-      s__('ErrorTracking|Project')
-    }}</label>
+    <label class="label-bold" for="project_dropdown">{{ s__('ErrorTracking|Project') }}</label>
     <div class="row">
       <gl-dropdown
-        id="project_error_tracking_setting_attributes_project"
-        name="project[error_tracking_setting_attributes][project]"
+        id="project_dropdown"
         class="col-8 col-md-9 gl-pr-0"
         :disabled="!areProjectsLoaded || isProjectListEmpty"
         menu-class="w-100 mw-100"
