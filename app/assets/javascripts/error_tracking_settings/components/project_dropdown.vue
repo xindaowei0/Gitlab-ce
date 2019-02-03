@@ -93,7 +93,7 @@ export default {
         >
       </gl-dropdown>
     </div>
-    <p v-if="isProjectValid" class="gl-field-error">
+    <p v-if="isProjectValid" class="gl-field-error" data-qa-id="project_dropdown_error">
       {{
         sprintf(
           __('Project "%{name}" is no longer available. Select another project to continue.'),
@@ -101,6 +101,12 @@ export default {
         )
       }}
     </p>
-    <p v-else-if="!areProjectsLoaded" class="form-text text-muted">{{ projectSelectionText }}</p>
+    <p
+      v-else-if="!areProjectsLoaded"
+      class="form-text text-muted"
+      data-qa-id="project_dropdown_label"
+    >
+      {{ projectSelectionText }}
+    </p>
   </div>
 </template>
