@@ -1,36 +1,36 @@
 # Go standards and style guidelines
 
 This document describes various guidelines and best practices for GitLab
-projects using the [Go language][go].
+projects using the [Go language][https://golang.org].
 
 ## Overview
 
-GitLab is built on top of [Ruby on Rails][rails], but we're also using [Go][go]
-for projects where it makes sense. [Go][go] is a very powerful language, with
-many advantages, and is best suited for projects with a lot of IO (disk/network
-access), http requests, parallel processing, etc. Since we have both [Ruby on
-Rails][rails] and [Go][go] at GitLab, we should evaluate carefully which of the
-two is best for the job.
+GitLab is built on top of [Ruby on Rails][https://rubyonrails.org/], but we're
+also using Go for projects where it makes sense. [Go][go] is a very powerful
+language, with many advantages, and is best suited for projects with a lot of
+IO (disk/network access), HTTP requests, parallel processing, etc. Since we
+have both Ruby on Rails and Go at GitLab, we should evaluate carefully which of
+the two is best for the job.
 
 This page aims to define and organize our Go guidelines, based on our various
-experiences.  Several projects were started with different standards and they
+experiences. Several projects were started with different standards and they
 can still have specifics. They will be described in their respective
 `README.md` or `PROCESS.md` files.
 
 ## Code Review
 
 We follow the common principles of
-https://github.com/golang/go/wiki/CodeReviewComments
+[Go Code Review Comments](https://github.com/golang/go/wiki/CodeReviewComments).
 
 Reviewers and maintainers should pay attention to:
 
-- `defer` functions: Ensure presence when needed, and after `err` check.
-- inject dependencies as parameters
-- void structs when marshalling to JSON (generates `null` instead of `[]`)
+- `defer` functions: ensure the presence when needed, and after `err` check.
+- Inject dependencies as parameters
+- Void structs when marshalling to JSON (generates `null` instead of `[]`)
 
 ### Security
 
-Security is our top-priority at GitLab. During code reviews, we must take care
+Security is our top priority at GitLab. During code reviews, we must take care
 of possible security breaches in our code:
 
 - XSS when using text/template
@@ -40,11 +40,13 @@ of possible security breaches in our code:
 - SQL injections
 
 Remember to run
-[SAST](https://docs.gitlab.com/ee/user/project/merge_requests/sast.html) on
-your project, or at least the [gosec
-analyzer](https://gitlab.com/gitlab-org/security-products/analyzers/gosec).
+[SAST](https://docs.gitlab.com/ee/user/project/merge_requests/sast.html)
+**[ULTIMATE]** on your project (or at least the [gosec
+analyzer](https://gitlab.com/gitlab-org/security-products/analyzers/gosec)),
+and to follow our [Security
+requirements](https://docs.gitlab.com/ee/development/code_review.html#security-requirements).
 
-Web servers can take advantages of middlewares like https://github.com/unrolled/secure
+Web servers can take advantages of middlewares like [Secure](https://github.com/unrolled/secure).
 
 ### Finding a reviewer
 
@@ -56,7 +58,7 @@ Edition (EE)" both have a "Go" section with its list of reviewers.
 
 To add yourself to this list, add the following to your profile in the
 [team.yml](https://gitlab.com/gitlab-com/www-gitlab-com/blob/master/data/team.yml)
-file.
+file and ask your manager to review and merge.
 
 ```yaml
 projects:
@@ -66,13 +68,14 @@ projects:
 
 ## Code style and format
 
-- Avoid global variables, even in packages. Doing so will introduce side
+- Avoid global variables, even in packages. By doing so you will introduce side
   effects if the package is included multiple times.
-- Use `go fmt` before committing
+- Use `go fmt` before committing ([Gofmt](https://golang.org/cmd/gofmt/) is a
+  tool that automatically formats Go source code).
 
 ### Automatic linting
 
-All go projects should include these GitLab-CI jobs:
+All Go projects should include these GitLab CI/CD jobs:
 
 ```yaml
 go lint:
@@ -83,50 +86,53 @@ go lint:
 ```
 
 Once [recursive includes](https://gitlab.com/gitlab-org/gitlab-ce/issues/56836)
-will be available, we will be able to share job templates like:
-https://gitlab.com/gitlab-org/security-products/ci-templates/raw/master/includes-dev/analyzer.yml
+will be available, we will be able to share job templates like this
+[analyzer](https://gitlab.com/gitlab-org/security-products/ci-templates/raw/master/includes-dev/analyzer.yml).
 
 ## Dependencies
 
 Dependencies should be kept to the minimum. The introduction of a new
-dependency should be argued in the Merge Request. Both License Management and
-Dependency Scanning should be activated on all projects to ensure new
-dependencies security status and licence compatibility.
+dependency should be argued in the Merge Request, as per our [Approval
+Guidelines](https://docs.gitlab.com/ee/development/code_review.html#approval-guidelines).
+Both License Management and Dependency Scanning should be activated on all
+projects to ensure new dependencies security status and licence compatibility.
 
 ### Modules
 
-Since Go 1.11, a standard Dependency system is available behind the name "[Go
-Modules](https://github.com/golang/go/wiki/Modules)". It provides a way to
+Since Go 1.11, a standard Dependency system is available behind the name [Go
+Modules](https://github.com/golang/go/wiki/Modules). It provides a way to
 define and lock dependencies for reproducible builds. It should be used
 whenever possible.
 
-There was a [bug](https://github.com/golang/go/issues/29278) on Modules
-checksums in go <1.11.4, so make sure to use at least this version to avoid
-`checksum mismatch` errors.
+There was a [bug on Modules
+checksums](https://github.com/golang/go/issues/29278) in Go < v1.11.4, so make
+sure to use at least this version to avoid `checksum mismatch` errors.
 
 ### ORM
 
-We don't use ORMs at GitLab (except ActiveRecord, in Ruby on Rails of course).
-Projects can be structured with services to avoid them.
+We don't use Object-relational mapping libraries (ORMs) at GitLab (except
+[ActiveRecord](https://guides.rubyonrails.org/active_record_basics.html) in
+Ruby on Rails). Projects can be structured with services to avoid them.
 [PQ](https://github.com/lib/pq) should be enough to interact with PostgreSQL
 databases.
 
 ### Migrations
 
 In the rare event of managing a hosted database, it's necessary to use a
-migration system like ActiveRecord is providing. One simple library can be
-used: https://github.com/db-journey/journey It was designed to be used in
-`postgres` containers, that can be deployed as long-running pods. New versions
-will deploy a new pod, migrating the data automatically.
+migration system like ActiveRecord is providing. A simple library like
+[Journey](https://github.com/db-journey/journey), designed to be used in
+`postgres` containers, can be deployed as long-running pods. New versions will
+deploy a new pod, migrating the data automatically.
 
 ## Testing
 
-We should not use any specific library or framework for testing, as the standard library
-provides already everything to get started. For example, some external dependencies might be
-worth considering in case we decide to use a specific library or framework:
+We should not use any specific library or framework for testing, as the
+[standard library](https://golang.org/pkg/) provides already everything to get
+started. For example, some external dependencies might be worth considering in
+case we decide to use a specific library or framework:
 
-- https://github.com/stretchr/testify
-- https://github.com/gavv/httpexpect
+- [Testify](https://github.com/stretchr/testify)
+- [httpexpect](https://github.com/gavv/httpexpect)
 
 Use [subtests](https://blog.golang.org/subtests) whenever possible to improve
 code readability and test output.
@@ -134,7 +140,8 @@ code readability and test output.
 ### Benchmarks
 
 Programs handling a lot of IO or complex operations should always include
-Benchmarks, to ensure performance consistency over time.
+[benchmarks](https://golang.org/pkg/testing/#hdr-Benchmarks), to ensure
+performance consistency over time.
 
 ## CLIs
 
@@ -164,11 +171,10 @@ libraries for Go services. Currently it's vendored into two projects:
 Workhorse and Gitaly, and it exports two main (but related) pieces of
 functionality:
 
-
-* `gitlab.com/gitlab-org/labkit/correlation` - for propagating and extracting
-  correlation ids between services.
-* `gitlab.com/gitlab-org/labkit/tracing` - for instrumenting Go libraries
-  for distributed tracing.
+* [`gitlab.com/gitlab-org/labkit/correlation`](https://gitlab.com/gitlab-org/labkit/tree/master/correlation)
+  - for propagating and extracting correlation ids between services.
+* [`gitlab.com/gitlab-org/labkit/tracing`](https://gitlab.com/gitlab-org/labkit/tree/master/tracing)
+  - for instrumenting Go libraries for distributed tracing.
 
 This gives us a thin abstraction over underlying implementations that is
 consistent across Workhorse, Gitaly, and, in future, other Go servers. For
@@ -182,10 +188,9 @@ variable).
 
 Since daemons are long-running applications, they should have mechanisms to
 manage cancellations, and avoid unnecessary resources consumption (which could
-lead to DDOS vulnerabilities). Go Context should be used in functions that can
-block, and passed as the first parameter:
-https://github.com/golang/go/wiki/CodeReviewComments#contexts
-
+lead to DDOS vulnerabilities). [Go
+Context](https://github.com/golang/go/wiki/CodeReviewComments#contexts) should
+be used in functions that can block and passed as the first parameter.
 
 ## Dockerfiles
 
@@ -194,8 +199,9 @@ build and run the project. Since Go program are static binaries, they should
 not require any external dependency, and shells in the final image are useless.
 We encourage [Multistage
 builds](https://docs.docker.com/develop/develop-images/multistage-build/):
+
 - They let the user build the project with the right Go version and
-  dependencies
+  dependencies.
 - They generate a small, self-contained image, derived from `Scratch`.
 
 Generated docker images should have the program at their `Entrypoint` to create
@@ -204,7 +210,4 @@ it will display its help message (if `cli` has been used).
 
 ---
 
-[Return to Development documentation](../README.md)
-
-[rails]: http://rubyonrails.org/
-[go]: https://golang.org
+[Return to Development documentation](../README.md).
