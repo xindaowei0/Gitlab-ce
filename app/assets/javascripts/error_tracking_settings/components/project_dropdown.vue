@@ -12,6 +12,12 @@ export default {
     GlDropdownItem,
     Icon,
   },
+  noAuthTokenText: __('To enable project selection, enter a valid Auth Token'),
+  noConnectionText: __(
+    "Click 'Connect' to re-establish the connection to Sentry and activate the dropdown.",
+  ),
+  noProjectsText: s__('ErrorTracking|No projects available'),
+  selectProjectText: s__('ErrorTracking|Select project'),
   computed: {
     ...mapState(['token', 'projects']),
     selectedProject: {
@@ -27,17 +33,15 @@ export default {
         return this.getDisplayName(this.selectedProject);
       }
       if (!this.areProjectsLoaded || this.isProjectListEmpty) {
-        return s__('ErrorTracking|No projects available');
+        return this.$options.noProjectsText;
       }
-      return s__('ErrorTracking|Select project');
+      return this.$options.selectProjectText;
     },
     projectSelectionText() {
       if (this.token) {
-        return __(
-          "Click 'Connect' to re-establish the connection to Sentry and activate the dropdown.",
-        );
+        return this.$options.noConnectionText;
       }
-      return __('To enable project selection, enter a valid Auth Token');
+      return this.$options.noAuthTokenText;
     },
     isProjectListEmpty() {
       return this.areProjectsLoaded && this.projects.length === 0;
