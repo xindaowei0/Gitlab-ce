@@ -16,11 +16,18 @@ const transformBackendProject = ({
   organizationSlug,
 });
 
-const transformFrontendProject = project => ({
-  slug: project.slug,
-  name: project.name,
-  organization_name: project.organizationName,
-  organization_slug: project.organizationSlug,
+const transformFrontendSettings = ({ apiHost, enabled, token, selectedProject }) => ({
+  api_host: apiHost || null,
+  enabled,
+  token: token || null,
+  project: selectedProject
+    ? {
+        slug: selectedProject.slug,
+        name: selectedProject.name,
+        organization_name: selectedProject.organizationName,
+        organization_slug: selectedProject.organizationSlug,
+      }
+    : null,
 });
 
 export const requestProjects = ({ commit }) => {
@@ -73,10 +80,7 @@ export const updateSettings = ({ dispatch, state }, data) => {
     .patch(data.operationsSettingsEndpoint, {
       project: {
         error_tracking_setting_attributes: {
-          api_host: state.apiHost,
-          enabled: state.enabled,
-          token: state.token,
-          project: state.selectedProject ? transformFrontendProject(state.selectedProject) : null,
+          ...transformFrontendSettings(state),
         },
       },
     })
