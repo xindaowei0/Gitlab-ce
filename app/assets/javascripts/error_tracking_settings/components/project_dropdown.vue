@@ -19,15 +19,7 @@ export default {
   noProjectsText: s__('ErrorTracking|No projects available'),
   selectProjectText: s__('ErrorTracking|Select project'),
   computed: {
-    ...mapState(['token', 'projects']),
-    selectedProject: {
-      get() {
-        return this.$store.state.selectedProject;
-      },
-      set(selectedProject) {
-        this.updateSelectedProject(selectedProject);
-      },
-    },
+    ...mapState(['token', 'projects', 'selectedProject']),
     dropdownText() {
       if (this.selectedProject !== null) {
         return this.getDisplayName(this.selectedProject);
