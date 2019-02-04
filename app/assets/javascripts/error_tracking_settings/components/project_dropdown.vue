@@ -60,9 +60,9 @@ export default {
   methods: {
     ...mapActions(['updateSelectedProject']),
     handleClick(event) {
-      this.selectedProject = {
+      this.updateSelectedProject({
         ...this.projects.find(item => item.id === event.target.value),
-      };
+      });
     },
     getDisplayName(project) {
       return `${project.organizationName} | ${project.name}`;

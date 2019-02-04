@@ -57,4 +57,25 @@ describe('ErrorTrackingSettings', () => {
       expect(wrapper.find('[data-qa-id="project_dropdown_error"]').exists()).toBeFalsy();
     });
   });
+
+  describe('Populated project list', () => {
+    beforeEach(() => {
+      store.replaceState({
+        ...store.state,
+        projects: [
+          {
+            id: 'hello',
+            name: 'name',
+            slug: 'slug',
+            organizationName: 'organizationName',
+            organizationSlug: 'organizationSlug',
+          },
+        ],
+      });
+    });
+
+    it('does not disable the dropdown', () => {
+      expect(wrapper.find('#project_dropdown > button').attributes('disabled')).toBeFalsy();
+    });
+  });
 });
