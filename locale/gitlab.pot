@@ -3058,25 +3058,25 @@ msgstr ""
 msgid "Error:"
 msgstr ""
 
-msgid "ErrorTrackingActive"
+msgid "ErrorTracking|Active"
 msgstr ""
 
-msgid "ErrorTrackingAuth Token"
+msgid "ErrorTracking|Auth Token"
 msgstr ""
 
-msgid "ErrorTrackingConnect"
+msgid "ErrorTracking|Connect"
 msgstr ""
 
-msgid "ErrorTrackingNo projects available"
+msgid "ErrorTracking|No projects available"
 msgstr ""
 
-msgid "ErrorTrackingProject"
+msgid "ErrorTracking|Project"
 msgstr ""
 
-msgid "ErrorTrackingSelect project"
+msgid "ErrorTracking|Select project"
 msgstr ""
 
-msgid "ErrorTrackingSentry API URL"
+msgid "ErrorTracking|Sentry API URL"
 msgstr ""
 
 msgid "Errors"
