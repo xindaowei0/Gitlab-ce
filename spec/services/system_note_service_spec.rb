@@ -809,7 +809,8 @@ describe SystemNoteService do
               GlobalID: "GitLab",
               object: {
                 url: project_commit_url(project, commit),
-                title: "GitLab: Mentioned on commit - #{commit.title}",
+                title: "commit - #{commit.title}",
+                relationship: 'mentioned on',
                 icon: { title: "GitLab", url16x16: favicon_path },
                 status: { resolved: false }
               }
@@ -835,7 +836,8 @@ describe SystemNoteService do
               GlobalID: "GitLab",
               object: {
                 url: project_issue_url(project, issue),
-                title: "GitLab: Mentioned on issue - #{issue.title}",
+                title: "issue - #{issue.title}",
+                relationship: 'mentioned on',
                 icon: { title: "GitLab", url16x16: favicon_path },
                 status: { resolved: false }
               }
@@ -861,7 +863,8 @@ describe SystemNoteService do
               GlobalID: "GitLab",
               object: {
                 url: project_snippet_url(project, snippet),
-                title: "GitLab: Mentioned on snippet - #{snippet.title}",
+                title: "snippet - #{snippet.title}",
+                relationship: 'mentioned on',
                 icon: { title: "GitLab", url16x16: favicon_path },
                 status: { resolved: false }
               }
