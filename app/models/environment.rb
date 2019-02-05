@@ -70,6 +70,15 @@ class Environment < ActiveRecord::Base
     end
   end
 
+  ##
+  # Search environment names from the given word.
+  # It's limiting the number of entries up to 5 due to performance reason.
+  def self.search_name(word)
+    return [] unless word
+
+    where('name LIKE ?', word + '%').limit(5).select(:name).map(&:name)
+  end
+
   def predefined_variables
     Gitlab::Ci::Variables::Collection.new
       .append(key: 'CI_ENVIRONMENT_NAME', value: name)

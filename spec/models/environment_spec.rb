@@ -41,6 +41,49 @@ describe Environment do
     end
   end
 
+  describe '.search_name' do
+    subject { project.environments.search_name(word) }
+
+    let!(:environment) { create(:environment, name: 'production', project: project) }
+    let(:word) { 'pro' }
+
+    it 'returns a found name' do
+      is_expected.to eq(%w[production])
+    end
+
+    context 'when word is production' do
+      let(:word) { 'production' }
+
+      it 'returns a found name' do
+        is_expected.to eq(%w[production])
+      end
+    end
+
+    context 'when word is productionA' do
+      let(:word) { 'productionA' }
+
+      it 'returns empty array' do
+        is_expected.to be_empty
+      end
+    end
+
+    context 'when word is empty' do
+      let(:word) { '' }
+
+      it 'returns a found name' do
+        is_expected.to eq(%w[production])
+      end
+    end
+
+    context 'when word is nil' do
+      let(:word) { }
+
+      it 'returns empty array' do
+        is_expected.to be_empty
+      end
+    end
+  end
+
   describe '#expire_etag_cache' do
     let(:store) { Gitlab::EtagCaching::Store.new }
 
