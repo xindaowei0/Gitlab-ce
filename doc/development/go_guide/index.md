@@ -6,7 +6,7 @@ projects using the [Go language][https://golang.org].
 ## Overview
 
 GitLab is built on top of [Ruby on Rails][https://rubyonrails.org/], but we're
-also using Go for projects where it makes sense. [Go][go] is a very powerful
+also using Go for projects where it makes sense. Go is a very powerful
 language, with many advantages, and is best suited for projects with a lot of
 IO (disk/network access), HTTP requests, parallel processing, etc. Since we
 have both Ruby on Rails and Go at GitLab, we should evaluate carefully which of
