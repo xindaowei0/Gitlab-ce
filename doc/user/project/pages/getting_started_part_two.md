@@ -41,7 +41,7 @@ Let's go over each option.
 
 ### Use one of the popular templates already in the app
 
-Note that this feature was introduced in GitLab 11.8. Prior to this release you
+[Introduced](https://gitlab.com/gitlab-org/gitlab-ce/issues/47857) in GitLab 11.8. Prior to this version use one of the other options.
 should use one of the other options.
 
 The simplest way to create a GitLab Pages site is to use one of our most
@@ -49,8 +49,8 @@ popular templates, which come already bundled and ready to go. To use one
 of these templates simply:
 
 1. Go to the new project screen
-1. Select "Create from Template" 
-1. Choose one of the templates starting with `Pages`
+1. Select **Create from Template**
+1. Choose one of the templates starting with **Pages**
 
 ### Fork a project to get started from
 
