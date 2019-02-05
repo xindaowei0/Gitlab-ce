@@ -1,4 +1,4 @@
-# App operations
+# Project operations
 
 GitLab provides a variety of tools to help operate and maintain
 your applications:
