@@ -18,11 +18,15 @@ RSpec.configure do |config|
     end
   end
 
-  config.before(:each, :quarantine) do |example|
-    # Skip tests in quarantine unless we explicitly focus on them
-    # We could use an exclusion filter, but this way the test report will list
-    # the quarantined tests when they're not run so that we're aware of them
-    skip('In quarantine') unless config.inclusion_filter[:quarantine]
+  # Skip tests in quarantine unless we explicitly focus on them.
+  # Skip the entire context if a context is tagged. This avoids running before
+  # blocks unnecessarily.
+  # We could use an exclusion filter, but this way the test report will list
+  # the quarantined tests when they're not run so that we're aware of them
+  [:context, :each].each do |scope|
+    config.before(scope, :quarantine) do |context|
+      skip('In quarantine') unless config.inclusion_filter[:quarantine]
+    end
   end
 
   config.expect_with :rspec do |expectations|
