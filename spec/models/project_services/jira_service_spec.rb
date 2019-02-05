@@ -179,7 +179,8 @@ describe JiraService do
             GlobalID: 'GitLab',
             object: {
               url: "#{Gitlab.config.gitlab.url}/#{project.full_path}/commit/#{commit_id}",
-              title: "GitLab: Solved by commit #{commit_id}.",
+              title: "Solved by commit #{commit_id}.",
+              relationship: 'mentioned on',
               icon: { title: 'GitLab', url16x16: favicon_path },
               status: { resolved: true }
             }
