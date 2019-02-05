@@ -1,4 +1,4 @@
-# Read more about how to use this script on this blog post https://about.gitlab.com/2019/01/29/android-publishing-with-gitlab-and-fastlane/
+# Read more about how to use this script on this blog post https://about.gitlab.com/2019/01/28/android-publishing-with-gitlab-and-fastlane/
 # You will also need to configure your build.gradle, Dockerfile, and fastlane configuration to make this work.
 # If you are looking for a simpler template that does not publish, see the Android template.
 
