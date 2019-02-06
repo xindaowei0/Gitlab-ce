@@ -68,7 +68,18 @@ class IssuesFinder < IssuableFinder
   end
 
   def filter_items(items)
-    by_due_date(super)
+    items = by_due_date(super)
+    by_confidential(items)
+  end
+
+  def by_confidential(items)
+    if params[:confidential] == 'yes'
+      items.where('issues.confidential = TRUE')
+    elsif params[:confidential] == 'no'
+      items.where.not('issues.confidential = TRUE')
+    else
+      items
+    end
   end
 
   def by_due_date(items)
