@@ -98,7 +98,7 @@ Management](https://docs.gitlab.com/ee/user/project/merge_requests/license_manag
 **[ULTIMATE]** and [Dependency
 Scanning](https://docs.gitlab.com/ee/user/project/merge_requests/dependency_scanning.html)
 **[ULTIMATE]** should be activated on all projects to ensure new dependencies
-security status and licence compatibility.
+security status and license compatibility.
 
 ### Modules
 
