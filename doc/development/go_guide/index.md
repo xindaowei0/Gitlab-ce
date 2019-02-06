@@ -174,9 +174,9 @@ libraries for Go services. Currently it's vendored into two projects:
 Workhorse and Gitaly, and it exports two main (but related) pieces of
 functionality:
 
-* [`gitlab.com/gitlab-org/labkit/correlation`](https://gitlab.com/gitlab-org/labkit/tree/master/correlation):
+- [`gitlab.com/gitlab-org/labkit/correlation`](https://gitlab.com/gitlab-org/labkit/tree/master/correlation):
   for propagating and extracting correlation ids between services.
-* [`gitlab.com/gitlab-org/labkit/tracing`](https://gitlab.com/gitlab-org/labkit/tree/master/tracing):
+- [`gitlab.com/gitlab-org/labkit/tracing`](https://gitlab.com/gitlab-org/labkit/tree/master/tracing):
   for instrumenting Go libraries for distributed tracing.
 
 This gives us a thin abstraction over underlying implementations that is
