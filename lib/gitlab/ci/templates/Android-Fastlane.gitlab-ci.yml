@@ -52,7 +52,7 @@ ensureContainer:
     # Because we allow the MR creation to fail, just make sure we are back in the right repo state
     - git checkout "$CI_COMMIT_SHA"
   after_script:
-    - rm android-signing-keystore.jks || true
+    - rm -f android-signing-keystore.jks || true
   artifacts:
     paths:
     - app/build/outputs
@@ -115,7 +115,7 @@ promoteProduction:
   extends: .promote_job
   stage: production
   # We only allow production promotion on `master` because
-  # it has it's own production scoped secret variables
+  # it has its own production scoped secret variables
   only:
    - master
   script:
