@@ -44,7 +44,7 @@ Remember to run
 **[ULTIMATE]** on your project (or at least the [gosec
 analyzer](https://gitlab.com/gitlab-org/security-products/analyzers/gosec)),
 and to follow our [Security
-requirements](https://docs.gitlab.com/ee/development/code_review.html#security-requirements).
+requirements](../code_review.md#security-requirements).
 
 Web servers can take advantages of middlewares like [Secure](https://github.com/unrolled/secure).
 
