@@ -9,7 +9,7 @@ Normally when talking about filesystem performance the biggest concern is
 with Network Filesystems (NFS). However, even some local disks can have slow
 IO. The information on this page can be used for either scenario.
 
-## Write/Read Performance
+## Executing benchmarks
 
 The following one-line command is a quick benchmark for filesystem write/read
 performance. This will write 1,000 small files to the directory in which it is
