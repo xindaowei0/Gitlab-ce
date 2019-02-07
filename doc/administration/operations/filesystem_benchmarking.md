@@ -11,7 +11,7 @@ IO. The information on this page can be used for either scenario.
 
 ## Executing benchmarks
 
-The following one-line command is a quick benchmark for filesystem write/read
+The following one-line commands provide a quick benchmark for filesystem write and read
 performance. This will write 1,000 small files to the directory in which it is
 executed, and then read the same 1,000 files.
 
