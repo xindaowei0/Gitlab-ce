@@ -810,7 +810,7 @@ describe SystemNoteService do
               relationship: 'mentioned on',
               object: {
                 url: project_commit_url(project, commit),
-                title: "commit - #{commit.title}",
+                title: "Commit - #{commit.title}",
                 icon: { title: "GitLab", url16x16: favicon_path },
                 status: { resolved: false }
               }
@@ -837,7 +837,7 @@ describe SystemNoteService do
               relationship: 'mentioned on',
               object: {
                 url: project_issue_url(project, issue),
-                title: "issue - #{issue.title}",
+                title: "Issue - #{issue.title}",
                 icon: { title: "GitLab", url16x16: favicon_path },
                 status: { resolved: false }
               }
@@ -864,7 +864,7 @@ describe SystemNoteService do
               relationship: 'mentioned on',
               object: {
                 url: project_snippet_url(project, snippet),
-                title: "snippet - #{snippet.title}",
+                title: "Snippet - #{snippet.title}",
                 icon: { title: "GitLab", url16x16: favicon_path },
                 status: { resolved: false }
               }
