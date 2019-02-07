@@ -278,10 +278,10 @@ class JiraService < IssueTrackerService
 
     {
       GlobalID: 'GitLab',
+      relationship: 'mentioned on',
       object: {
         url: url,
         title: title,
-        relationship: 'mentioned on',
         status: status,
         icon: {
           title: 'GitLab', url16x16: asset_url(Gitlab::Favicon.main, host: gitlab_config.url)
