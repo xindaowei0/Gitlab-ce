@@ -106,28 +106,33 @@ describe('issue_note', () => {
 
   describe('cancel edit', () => {
     it('restores content of updated note', done => {
-      const noteBody = 'updated note text';
+      const updatedText = 'updated note text';
       store.hotUpdate({
         actions: {
           updateNote() {},
         },
       });
-      const noteBodyComponent = wrapper.find(NoteBody);
-      noteBodyComponent.vm.resetAutoSave = () => {};
+      const noteBody = wrapper.find(NoteBody);
+      noteBody.vm.resetAutoSave = () => {};
 
-      noteBodyComponent.vm.$emit('handleFormUpdate', noteBody, null, () => {});
+      noteBody.vm.$emit('handleFormUpdate', updatedText, null, () => {});
 
-      setTimeout(() => {
-        expect(wrapper.vm.note.note_html).toEqual(noteBody);
+      wrapper.vm
+        .$nextTick()
+        .then(() => {
+          const noteBodyProps = noteBody.props();
 
-        noteBodyComponent.vm.$emit('cancelForm');
+          expect(noteBodyProps.note_html).toBe(updatedText);
+          noteBody.vm.$emit('cancelForm');
+        })
+        .then(() => wrapper.vm.$nextTick())
+        .then(() => {
+          const noteBodyProps = noteBody.props();
 
-        setTimeout(() => {
-          expect(wrapper.vm.note.note_html).toEqual(noteBody);
-
-          done();
-        });
-      });
+          expect(noteBodyProps.note_html).toBe(note.note_html);
+        })
+        .then(done)
+        .catch(done.fail);
     });
   });
 });
