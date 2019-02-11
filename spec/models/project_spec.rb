@@ -4602,6 +4602,24 @@ describe Project do
     end
   end
 
+  describe '#has_pool_repsitory?' do
+    let(:pool) { create(:pool_repository, :ready) }
+    context "when it doesn't have a pool repository" do
+      let(:project) { create(:project, :repository) }
+      it 'returns false' do
+        expect(project.has_pool_repository?).to be false
+      end
+
+    end
+
+    context "when it has a pool repository" do
+      let(:project) { create(:project, :repository, pool_repository: pool) }
+      it 'returns true' do
+        expect(project.has_pool_repository?).to be true
+      end
+    end
+  end
+
   def rugged_config
     rugged_repo(project.repository).config
   end
