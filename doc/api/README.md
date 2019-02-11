@@ -8,37 +8,14 @@ The main GitLab API is a [REST](https://en.wikipedia.org/wiki/Representational_s
 
 Available API resources can be grouped in the following contexts:
 
-- [Groups](#group-resources).
 - [Projects](#project-resources).
+- [Groups](#group-resources).
 - [Standalone](#standalone-resources).
-
-NOTE: **Note:**
-Many resources are available in more than one context.
 
 See also:
 
 - [V3 to V4](v3_to_v4.md).
 - Adding [deploy keys for multiple projects](deploy_key_multiple_projects.md).
-
-### Group resources
-
-The following API resources are available in the group context:
-
-| Resource                                          | Available endpoints                                                              |
-|:--------------------------------------------------|:---------------------------------------------------------------------------------|
-| [Access requests](access_requests.md)             | `/groups/:id/access_requests/` (also available for projects)                     |
-| [Custom attributes](custom_attributes.md)         | `/groups/:id/custom_attributes` (also available for projects and users)          |
-| [Groups](groups.md)                               | `/groups`, `/groups/.../subgroups`                                               |
-| [Group badges](group_badges.md)                   | `/groups/:id/badges`                                                             |
-| [Group issue boards](group_boards.md)             | `/groups/:id/boards`                                                             |
-| [Group labels](group_labels.md)                   | `/groups/:id/labels`                                                             |
-| [Group-level variables](group_level_variables.md) | `/groups/:id/variables`                                                          |
-| [Group milestones](group_milestones.md)           | `/groups/:id/milestones`                                                         |
-| [Members](members.md)                             | `/groups/:id/members` (also available for projects)                              |
-| [Issues](issues.md)                               | `/groups/:id/issues` (also available for projects and standalone)                |
-| [Merge requests](merge_requests.md)               | `/groups/:id/merge_requests` (also available for projects and standalone)        |
-| [Notification settings](notification_settings.md) | `/groups/:id/notification_settings` (also available for projects and standalone) |
-| [Search](search.md)                               | `/groups/:id/search` (also available for projects and standalone)                |
 
 ### Project resources
 
@@ -90,6 +67,26 @@ The following API resources are available in the project context:
 | [Services](services.md)                               | `/projects/:id/services`                                                                                                                                                  |
 | [Tags](tags.md)                                       | `/projects/:id/repository/tags`                                                                                                                                           |
 | [Wikis](wikis.md)                                     | `/projects/:id/wikis`                                                                                                                                                     |
+
+### Group resources
+
+The following API resources are available in the group context:
+
+| Resource                                          | Available endpoints                                                              |
+|:--------------------------------------------------|:---------------------------------------------------------------------------------|
+| [Access requests](access_requests.md)             | `/groups/:id/access_requests/` (also available for projects)                     |
+| [Custom attributes](custom_attributes.md)         | `/groups/:id/custom_attributes` (also available for projects and users)          |
+| [Groups](groups.md)                               | `/groups`, `/groups/.../subgroups`                                               |
+| [Group badges](group_badges.md)                   | `/groups/:id/badges`                                                             |
+| [Group issue boards](group_boards.md)             | `/groups/:id/boards`                                                             |
+| [Group labels](group_labels.md)                   | `/groups/:id/labels`                                                             |
+| [Group-level variables](group_level_variables.md) | `/groups/:id/variables`                                                          |
+| [Group milestones](group_milestones.md)           | `/groups/:id/milestones`                                                         |
+| [Members](members.md)                             | `/groups/:id/members` (also available for projects)                              |
+| [Issues](issues.md)                               | `/groups/:id/issues` (also available for projects and standalone)                |
+| [Merge requests](merge_requests.md)               | `/groups/:id/merge_requests` (also available for projects and standalone)        |
+| [Notification settings](notification_settings.md) | `/groups/:id/notification_settings` (also available for projects and standalone) |
+| [Search](search.md)                               | `/groups/:id/search` (also available for projects and standalone)                |
 
 ### Standalone resources
 
