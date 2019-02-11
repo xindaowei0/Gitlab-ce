@@ -13,7 +13,7 @@ module API
       params :optional_params_ee do
       end
 
-      params :optional_merge_requests_params do
+      params :optional_merge_requests_search_params do
       end
     end
 
@@ -115,7 +115,7 @@ module API
         optional :search, type: String, desc: 'Search merge requests for text present in the title or description'
         optional :wip, type: String, values: %w[yes no], desc: 'Search merge requests for WIP in the title'
 
-        use :optional_merge_requests_params
+        use :optional_merge_requests_search_params
         use :pagination
       end
     end
