@@ -207,7 +207,7 @@ describe 'rspec config tests' do
   context 'with :quarantine and a non-quarantine tag (:foo) focussed' do
     before do
       RSpec.configure do |config|
-        config.inclusion_filter = {quarantine: true, foo: true}
+        config.inclusion_filter = { quarantine: true, foo: true }
       end
 
       group.run
@@ -275,7 +275,7 @@ describe 'rspec config tests' do
   context 'with :quarantine and multiple non-quarantine tags focussed' do
     before do
       RSpec.configure do |config|
-        config.inclusion_filter = {bar: true, foo: true, quarantine: true}
+        config.inclusion_filter = { bar: true, foo: true, quarantine: true }
       end
 
       group.run
