@@ -1,0 +1,5 @@
+---
+title: Show alerts settings only for manual configuration
+merge_request: 25156
+author:
+type: fixed
