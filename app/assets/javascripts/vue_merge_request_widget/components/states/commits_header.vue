@@ -79,8 +79,8 @@ export default {
         <icon :name="collapseIcon" :size="16" />
       </gl-button>
       <span v-if="expanded">{{ __('Collapse') }}</span>
-      <span v-else>
-        <span v-html="message"></span>
+      <span v-else class="d-flex">
+        <span v-html="message" class="mr-1"></span>
         <gl-button variant="link" class="modify-message-button">
           {{ modifyLinkMessage }}
         </gl-button>
