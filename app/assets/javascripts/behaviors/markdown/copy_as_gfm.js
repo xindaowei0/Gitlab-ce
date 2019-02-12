@@ -36,13 +36,20 @@ export class CopyAsGFM {
     div.appendChild(el.cloneNode(true));
     const html = div.innerHTML;
 
+    clipboardData.setData('text/plain', el.textContent);
+    clipboardData.setData('text/html', html);
+    // We are also setting this as fallback to transform on paste
+    clipboardData.setData('text/x-gfm-html', html);
+
     CopyAsGFM.nodeToGFM(el)
       .then(res => {
-        clipboardData.setData('text/plain', el.textContent);
         clipboardData.setData('text/x-gfm', res);
-        clipboardData.setData('text/html', html);
       })
-      .catch(() => {});
+      .catch(() => {
+        // Not bubbling it up as Firefox might doesn't allow
+        // it or other browsers who have a time limit on the execution
+        // of the copy event
+      });
   }
 
   static pasteGFM(e) {
@@ -51,27 +58,51 @@ export class CopyAsGFM {
 
     const text = clipboardData.getData('text/plain');
     const gfm = clipboardData.getData('text/x-gfm');
-    if (!gfm) return;
+    const gfmHtml = clipboardData.getData('text/x-gfm-html');
+    if (!gfm && !gfmHtml) return;
 
     e.preventDefault();
 
-    window.gl.utils.insertText(e.target, textBefore => {
-      // If the text before the cursor contains an odd number of backticks,
-      // we are either inside an inline code span that starts with 1 backtick
-      // or a code block that starts with 3 backticks.
-      // This logic still holds when there are one or more _closed_ code spans
-      // or blocks that will have 2 or 6 backticks.
-      // This will break down when the actual code block contains an uneven
-      // number of backticks, but this is a rare edge case.
-      const backtickMatch = textBefore.match(/`/g);
-      const insideCodeBlock = backtickMatch && backtickMatch.length % 2 === 1;
+    // We have originall already converted gfm
+    if (gfm) {
+      window.gl.utils.insertText(e.target, textBefore => {
+        // If the text before the cursor contains an odd number of backticks,
+        // we are either inside an inline code span that starts with 1 backtick
+        // or a code block that starts with 3 backticks.
+        // This logic still holds when there are one or more _closed_ code spans
+        // or blocks that will have 2 or 6 backticks.
+        // This will break down when the actual code block contains an uneven
+        // number of backticks, but this is a rare edge case.
+        const backtickMatch = textBefore.match(/`/g);
+        const insideCodeBlock = backtickMatch && backtickMatch.length % 2 === 1;
 
-      if (insideCodeBlock) {
-        return text;
-      }
+        if (insideCodeBlock) {
+          return text;
+        }
 
-      return gfm;
-    });
+        return gfm;
+      });
+    } else {
+      // Due to the async copy call we were not able to produce gfm so we transform it now
+      const div = document.createElement('div');
+      div.innerHTML = gfmHtml;
+      CopyAsGFM.nodeToGFM(div)
+        .then(transformResult => {
+          window.gl.utils.insertText(e.target, textBefore => {
+            const backtickMatch = textBefore.match(/`/g);
+            const insideCodeBlock = backtickMatch && backtickMatch.length % 2 === 1;
+
+            if (insideCodeBlock) {
+              return text;
+            }
+
+            return transformResult;
+          });
+        })
+        .catch(() => {
+          // Not bubbling it up
+        });
+    }
   }
 
   static transformGFMSelection(documentFragment) {
