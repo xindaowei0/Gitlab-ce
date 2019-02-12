@@ -3,7 +3,7 @@
 module Gitlab
   module GitalyClient
     class WikiPage
-      ATTRS = %i(title format url_path path name historical raw_data).freeze
+      ATTRS = %i(title format url_path path name historical raw_data updated_at).freeze
 
       include AttributesBag
       include Gitlab::EncodingHelper
@@ -18,6 +18,7 @@ module Gitlab
         @title = encode_utf8(@title)
         @path = encode_utf8(@path)
         @name = encode_utf8(@name)
+        @updated_at = Time.at(@updated_at[:seconds].to_i)
       end
 
       def historical?

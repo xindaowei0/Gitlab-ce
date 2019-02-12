@@ -3,7 +3,8 @@
 module Gitlab
   module Git
     class WikiPage
-      attr_reader :url_path, :title, :format, :path, :version, :raw_data, :name, :text_data, :historical, :formatted_data
+      attr_reader :url_path, :title, :format, :path, :version, :raw_data,
+        :name, :text_data, :historical, :formatted_data, :updated_at
 
       # This class abstracts away Gitlab::GitalyClient::WikiPage
       def initialize(gitaly_page, version)
@@ -14,6 +15,7 @@ module Gitlab
         @raw_data = gitaly_page.raw_data
         @name = gitaly_page.name
         @historical = gitaly_page.historical?
+        @updated_at = gitaly_page.updated_at
 
         @version = version
       end

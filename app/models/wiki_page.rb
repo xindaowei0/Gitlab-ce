@@ -28,7 +28,7 @@ class WikiPage
   def self.group_by_directory(pages)
     return [] if pages.blank?
 
-    pages.sort_by { |page| [page.directory, page.slug] }
+    pages
       .group_by(&:directory)
       .map do |dir, pages|
         if dir.present?
