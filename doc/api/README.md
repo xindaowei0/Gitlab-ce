@@ -34,11 +34,11 @@ The following API resources are available in the project context:
 | [Discussions](discussions.md) (threaded comments)     | `/projects/:id/issues/.../discussions`, `/projects/:id/snippets/.../discussions`, `/projects/:id/merge_requests/.../discussions`, `/projects/:id/commits/.../discussions` |
 | [Environments](environments.md)                       | `/projects/:id/environments`                                                                                                                                              |
 | [Events](events.md)                                   | `/projects/:id/events` (also available for users and standalone)                                                                                                          |
-| [Members](members.md)                                 | `/projects/:id/members` (also available for groups)                                                                                                                       |
 | [Issues](issues.md)                                   | `/projects/:id/issues` (also available for groups and standalone)                                                                                                         |
 | [Issue boards](boards.md)                             | `/projects/:id/boards`                                                                                                                                                    |
 | [Jobs](jobs.md)                                       | `/projects/:id/jobs`, `/projects/:id/pipelines`                                                                                                                           |
 | [Labels](labels.md)                                   | `/projects/:id/labels`                                                                                                                                                    |
+| [Members](members.md)                                 | `/projects/:id/members` (also available for groups)                                                                                                                       |
 | [Merge requests](merge_requests.md)                   | `/projects/:id/merge_requests` (also available for groups and standalone)                                                                                                 |
 | [Notes](notes.md) (comments)                          | `/projects/:id/issues/.../notes`, `/projects/:id/snippets/.../notes`, `/projects/:id/merge_requests/.../notes`                                                            |
 | [Notification settings](notification_settings.md)     | `/projects/:id/notification_settings` (also available for groups and standalone)                                                                                          |
@@ -46,7 +46,7 @@ The following API resources are available in the project context:
 | [Pipelines](pipelines.md)                             | `/projects/:id/pipelines`                                                                                                                                                 |
 | [Pipeline schedules](pipeline_schedules.md)           | `/projects/:id/pipeline_schedules`                                                                                                                                        |
 | [Pipeline triggers](pipeline_triggers.md)             | `/projects/:id/triggers`                                                                                                                                                  |
-| [Projects](projects.md) including setting Webhooks    | `/projects`, `/projects/:id/hooks`                                                                                                                                        |
+| [Projects](projects.md) including setting Webhooks    | `/projects`, `/projects/:id/hooks` (also available for users)                                                                                                             |
 | [Project badges](project_badges.md)                   | `/projects/:id/badges`                                                                                                                                                    |
 | [Project clusters](project_clusters.md)               | `/projects/:id/clusters`                                                                                                                                                  |
 | [Project-level variables](project_level_variables.md) | `/projects/:id/variables`                                                                                                                                                 |
@@ -82,15 +82,15 @@ The following API resources are available in the group context:
 | [Group labels](group_labels.md)                   | `/groups/:id/labels`                                                             |
 | [Group-level variables](group_level_variables.md) | `/groups/:id/variables`                                                          |
 | [Group milestones](group_milestones.md)           | `/groups/:id/milestones`                                                         |
-| [Members](members.md)                             | `/groups/:id/members` (also available for projects)                              |
 | [Issues](issues.md)                               | `/groups/:id/issues` (also available for projects and standalone)                |
+| [Members](members.md)                             | `/groups/:id/members` (also available for projects)                              |
 | [Merge requests](merge_requests.md)               | `/groups/:id/merge_requests` (also available for projects and standalone)        |
 | [Notification settings](notification_settings.md) | `/groups/:id/notification_settings` (also available for projects and standalone) |
 | [Search](search.md)                               | `/groups/:id/search` (also available for projects and standalone)                |
 
 ### Standalone resources
 
-The following API resources are available outside of project and group contexts:
+The following API resources are available outside of project and group contexts (including `/users`):
 
 | Resource                                          | Available endpoints                                                     |
 |:--------------------------------------------------|:------------------------------------------------------------------------|
@@ -110,10 +110,11 @@ The following API resources are available outside of project and group contexts:
 | [Namespaces](namespaces.md)                       | `/namespaces`                                                           |
 | [Notification settings](notification_settings.md) | `/notification_settings` (also available for groups and projects)       |
 | [Pages domains](pages_domains.md)                 | `/pages/domains` (also available for projects)                          |
+| [Projects](projects.md)                           | `/users/:id/projects` (also available for projects)                     |
 | [Runners](runners.md)                             | `/runners` (also available for projects)                                |
 | [Search](search.md)                               | `/search` (also available for groups and projects)                      |
 | [Settings](settings.md)                           | `/application/settings`                                                 |
-| [Sidekiq metrics](sidekiq_metrics.md)             | `/sidekiq/queue_metrics`                                                |
+| [Sidekiq metrics](sidekiq_metrics.md)             | `/sidekiq`                                                              |
 | [System hooks](system_hooks.md)                   | `/hooks`                                                                |
 | [Todos](todos.md)                                 | `/todos`                                                                |
 | [Users](users.md)                                 | `/users`                                                                |
