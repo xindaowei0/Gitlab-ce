@@ -2,14 +2,16 @@
 
 module Notes
   class QuickActionsService < BaseService
-    UPDATE_SERVICES = {
-      'Issue' => Issues::UpdateService,
-      'MergeRequest' => MergeRequests::UpdateService,
-      'Commit' => Commits::TagService
-    }.freeze
+    def self.update_services
+      {
+        'Issue' => Issues::UpdateService,
+        'MergeRequest' => MergeRequests::UpdateService,
+        'Commit' => Commits::TagService
+      }
+    end
 
     def self.noteable_update_service(note)
-      UPDATE_SERVICES[note.noteable_type]
+      update_services[note.noteable_type]
     end
 
     def self.supported?(note)
