@@ -38,7 +38,7 @@ export class CopyAsGFM {
 
     clipboardData.setData('text/plain', el.textContent);
     clipboardData.setData('text/html', html);
-    // We are also setting this as fallback to transform on paste
+    // We are also setting this as fallback to transform the selection to gfm on paste
     clipboardData.setData('text/x-gfm-html', html);
 
     CopyAsGFM.nodeToGFM(el)
@@ -46,7 +46,7 @@ export class CopyAsGFM {
         clipboardData.setData('text/x-gfm', res);
       })
       .catch(() => {
-        // Not bubbling it up as Firefox might doesn't allow
+        // Not showing the error as Firefox might doesn't allow
         // it or other browsers who have a time limit on the execution
         // of the copy event
       });
@@ -63,46 +63,39 @@ export class CopyAsGFM {
 
     e.preventDefault();
 
-    // We have originall already converted gfm
+    // We have the original selection already converted to gfm
     if (gfm) {
-      window.gl.utils.insertText(e.target, textBefore => {
-        // If the text before the cursor contains an odd number of backticks,
-        // we are either inside an inline code span that starts with 1 backtick
-        // or a code block that starts with 3 backticks.
-        // This logic still holds when there are one or more _closed_ code spans
-        // or blocks that will have 2 or 6 backticks.
-        // This will break down when the actual code block contains an uneven
-        // number of backticks, but this is a rare edge case.
-        const backtickMatch = textBefore.match(/`/g);
-        const insideCodeBlock = backtickMatch && backtickMatch.length % 2 === 1;
-
-        if (insideCodeBlock) {
-          return text;
-        }
-
-        return gfm;
-      });
+      CopyAsGFM.insertPastedText(e.target, text, gfm);
     } else {
-      // Due to the async copy call we were not able to produce gfm so we transform it now
+      // Due to the async copy call we are not able to produce gfm so we transform the cached HTML
       const div = document.createElement('div');
       div.innerHTML = gfmHtml;
       CopyAsGFM.nodeToGFM(div)
-        .then(transformResult => {
-          window.gl.utils.insertText(e.target, textBefore => {
-            const backtickMatch = textBefore.match(/`/g);
-            const insideCodeBlock = backtickMatch && backtickMatch.length % 2 === 1;
-
-            if (insideCodeBlock) {
-              return text;
-            }
-
-            return transformResult;
-          });
+        .then(transformedGfm => {
+          CopyAsGFM.insertPastedText(e.target, text, transformedGfm);
         })
-        .catch(() => {
-          // Not bubbling it up
-        });
+        .catch(() => {});
     }
+  }
+
+  static insertPastedText(target, text, gfm) {
+    window.gl.utils.insertText(target, textBefore => {
+      // If the text before the cursor contains an odd number of backticks,
+      // we are either inside an inline code span that starts with 1 backtick
+      // or a code block that starts with 3 backticks.
+      // This logic still holds when there are one or more _closed_ code spans
+      // or blocks that will have 2 or 6 backticks.
+      // This will break down when the actual code block contains an uneven
+      // number of backticks, but this is a rare edge case.
+      const backtickMatch = textBefore.match(/`/g);
+      const insideCodeBlock = backtickMatch && backtickMatch.length % 2 === 1;
+
+      if (insideCodeBlock) {
+        return text;
+      }
+
+      return gfm;
+    });
   }
 
   static transformGFMSelection(documentFragment) {
