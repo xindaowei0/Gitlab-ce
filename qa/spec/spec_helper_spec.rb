@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 describe 'rspec config tests' do
+  executed_hooks = []
+
   let(:group) do
     RSpec.describe do
       shared_examples 'passing tests' do
@@ -28,9 +30,26 @@ describe 'rspec config tests' do
     end
   end
 
+  let(:group_2) do
+    RSpec.context 'quarantine', :quarantine do
+      describe 'Quarantine with before hook' do
+        before(:all) do
+          executed_hooks << :before_all
+        end
+        it 'passes' do
+        end
+      end
+    end
+  end
+
   context 'with no tags focussed' do
     before do
       group.run
+      group_2.run
+    end
+
+    after do
+      executed_hooks = []
     end
 
     context 'in a context tagged :foo' do
@@ -45,6 +64,10 @@ describe 'rspec config tests' do
         ex = examples.find { |e| e.description == "in quarantine" }
         expect(ex.execution_result.status).to eq(:pending)
         expect(ex.execution_result.pending_message).to eq('In quarantine')
+      end
+
+      it 'skips the before hook of quarantine tests' do
+        expect(executed_hooks).to eq []
       end
     end
 
@@ -86,11 +109,14 @@ describe 'rspec config tests' do
       end
 
       group.run
+      group_2.run
     end
+
     after do
       RSpec.configure do |config|
         config.inclusion_filter.clear
       end
+      executed_hooks = []
     end
 
     context 'in an untagged context' do
@@ -101,6 +127,10 @@ describe 'rspec config tests' do
 
         ex = examples.find { |e| e.description == "in quarantine" }
         expect(ex.execution_result.status).to eq(:passed)
+      end
+
+      it 'runs the before hook of quarantine tests' do
+        expect(executed_hooks).to eq [:before_all]
       end
     end
 
@@ -177,7 +207,7 @@ describe 'rspec config tests' do
   context 'with :quarantine and a non-quarantine tag (:foo) focussed' do
     before do
       RSpec.configure do |config|
-        config.inclusion_filter = { quarantine: true, foo: true }
+        config.inclusion_filter = {quarantine: true, foo: true}
       end
 
       group.run
@@ -245,7 +275,7 @@ describe 'rspec config tests' do
   context 'with :quarantine and multiple non-quarantine tags focussed' do
     before do
       RSpec.configure do |config|
-        config.inclusion_filter = { bar: true, foo: true, quarantine: true }
+        config.inclusion_filter = {bar: true, foo: true, quarantine: true}
       end
 
       group.run
