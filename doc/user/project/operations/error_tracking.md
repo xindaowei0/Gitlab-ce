@@ -14,6 +14,9 @@ You may sign up to the cloud hosted <https://sentry.io> or deploy your own [on-p
 
 ### Enabling Sentry
 
+NOTE: **Note:**
+You will need at least Maintainer permissions to enable Sentry integration.
+
 GitLab provides an easy way to connect Sentry to your project:
 
 1. Sign up to Sentry.io or [deploy your own](#deploying-sentry) Sentry instance.
@@ -24,6 +27,9 @@ GitLab provides an easy way to connect Sentry to your project:
 1. You can now visit **Operations > Error Tracking** in your project's sidebar to [view a list](#error-tracking-list) of Sentry errors.
 
 ## Error Tracking List
+
+NOTE: **Note:**
+You will need at least Reporter permissions to view the Error Tracking list.
 
 The Error Tracking list may be found at **Operations > Error Tracking** in your project's sidebar.
 
