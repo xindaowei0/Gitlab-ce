@@ -8,6 +8,8 @@ module Banzai
     # HTML Filter to highlight fenced code blocks
     #
     class SyntaxHighlightFilter < HTML::Pipeline::Filter
+      LANG_DELIMITER = ':'.freeze
+
       def call
         doc.search('pre > code').each do |node|
           highlight_node(node)
@@ -18,7 +20,7 @@ module Banzai
 
       def highlight_node(node)
         css_classes = +'code highlight js-syntax-highlight'
-        lang = node.attr('lang')
+        lang, params = parse_language(node.attr('lang'))
         retried = false
 
         if use_rouge?(lang)
@@ -46,13 +48,22 @@ module Banzai
           retry
         end
 
-        highlighted = %(<pre class="#{css_classes}" lang="#{language}" v-pre="true"><code>#{code}</code></pre>)
+        highlighted = %(<pre
+                          class="#{css_classes}"
+                          lang="#{language}"
+                          lang-params="#{params}"
+                          v-pre="true"><code>#{code}</code>
+                        </pre>)
 
         # Extracted to a method to measure it
         replace_parent_pre_element(node, highlighted)
       end
 
       private
+
+      def parse_language(language)
+        language.split(LANG_DELIMITER)
+      end
 
       # Separate method so it can be instrumented.
       def lex(lexer, code)
