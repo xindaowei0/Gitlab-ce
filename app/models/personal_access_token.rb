@@ -2,13 +2,11 @@
 
 class PersonalAccessToken < ActiveRecord::Base
   include Expirable
-  include IgnorableColumn
   include TokenAuthenticatable
 
-  add_authentication_token_field :token, digest: true, fallback: false
-  ignore_column :token
-
   REDIS_EXPIRY_TIME = 3.minutes
+
+  add_authentication_token_field :token, digest: true, fallback: false
 
   serialize :scopes, Array # rubocop:disable Cop/ActiveRecordSerialize
 
