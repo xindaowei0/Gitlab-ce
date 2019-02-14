@@ -66,7 +66,7 @@ module MergeRequests
       return if merge_request.has_no_commits?
 
       Ci::CreatePipelineService
-        .new(merge_request.source_project, user, ref: merge_request.source_branch)
+        .new(merge_request.source_project, user, ref: merge_request.source_branch_ref)
         .execute(:merge_request,
                  ignore_skip_ci: true,
                  save_on_errors: false,
