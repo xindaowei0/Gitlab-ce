@@ -242,58 +242,72 @@ the appropriate dependencies to run Rails test suites.
 
 ### Allowing Runners with tags to pick jobs without tags
 
-When you [register a Runner][register], its default behavior is to **not pick**
-any [untagged jobs](../yaml/README.md#tags).
+When you [register a Runner][register], its default behavior is to **only pick**
+[tagged jobs](../yaml/README.md#tags).
+
+NOTE: **Note:**
+Maintainer [permissions](../../user/permissions.md) are required to change the
+Runner settings.
 
 To make a Runner pick untagged jobs:
 
 1. Visit your project's **Settings > CI/CD > Runners**.
-1. Find the Runner you wish and make sure it's enabled.
+1. Find the Runner you want to pick untagged jobs and make sure it's enabled.
 1. Click the pencil button.
 1. Check the **Run untagged jobs** option.
-1. Click **Save changes** for the changes to take effect.
+1. Click the **Save changes** button for the changes to take effect.
 
 NOTE: **Note:**
 The Runner tags list can not be empty when it's not allowed to pick untagged jobs.
 
-Here are some example scenarios:
+Below are some example scenarios of different variations.
 
-- Runner doesn't run untagged jobs
-- Runner has tags `docker`
-- Job has tags `hello`
-- Job is stuck
+#### Runner runs only tagged jobs
 
----
+When the Runner is set to run only tagged jobs.
 
-- Runner doesn't run untagged jobs
-- Runner has tags `docker`
-- Job has tags `docker`
-- Job is run
+Example 1:
 
----
+1. Runner runs only tagged jobs
+1. Runner has tags `docker`
+1. Job has tags `hello`
+1. Job is stuck
 
-- Runner doesn't run untagged jobs
-- Runner has tags `docker`
-- Job has no tags
-- Job is stuck
+Example 2:
 
----
+1. Runner runs only tagged jobs
+1. Runner has tags `docker`
+1. Job has tags `docker`
+1. Job is run
 
-- Runner runs untagged jobs
-- Runner has tags `docker`
-- Job_1 has no tags
-- Job_1 is run
-- Job_2 has tags `docker`
-- Job_2 is run
+Example 3:
 
----
+1. Runner runs only tagged jobs
+1. Runner has tags `docker`
+1. Job has no tags
+1. Job is stuck
 
-- Runner runs untagged jobs
-- Runner has no tags
-- Job_1 has no tags
-- Job_1 is run
-- Job_2 has tags `docker`
-- Job_2 is stuck
+#### Runner is allowed to run untagged jobs
+
+When the Runner is set to also run untagged jobs.
+
+Example 1:
+
+1. Runner runs untagged jobs
+1. Runner has tags `docker`
+1. Job_1 has no tags
+1. Job_1 is run
+1. Job_2 has tags `docker`
+1. Job_2 is run
+
+Example 2:
+
+1. Runner runs untagged jobs
+1. Runner has no tags
+1. Job_1 has no tags
+1. Job_1 is run
+1. Job_2 has tags `docker`
+1. Job_2 is stuck
 
 ### Setting maximum job timeout for a Runner
 
