@@ -108,6 +108,8 @@ module Gitlab
       trace
       variables
       content
+      note
+      text
     )
 
     # Enable escaping HTML in JSON.
