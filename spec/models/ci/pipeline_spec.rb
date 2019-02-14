@@ -995,8 +995,8 @@ describe Ci::Pipeline, :mailer do
     end
   end
 
-  describe '#git_ref' do
-    subject { pipeline.send(:git_ref) }
+  describe '#ref_path' do
+    subject { pipeline.send(:ref_path) }
 
     context 'when ref is branch' do
       let(:pipeline) { create(:ci_pipeline, tag: false) }

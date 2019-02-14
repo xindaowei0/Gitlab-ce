@@ -11,7 +11,6 @@ module Ci
     include Gitlab::Utils::StrongMemoize
     include AtomicInternalId
     include EnumWithNil
-    include HasRef
 
     belongs_to :project, inverse_of: :all_pipelines
     belongs_to :user
@@ -305,7 +304,7 @@ module Ci
     end
 
     def ref_exists?
-      project.repository.ref_exists?(git_ref)
+      project.repository.ref_exists?(ref_path)
     rescue Gitlab::Git::Repository::NoRepository
       false
     end
@@ -398,7 +397,7 @@ module Ci
     end
 
     def branch?
-      super && !merge_request?
+      !tag? && !merge_request?
     end
 
     def stuck?
@@ -598,7 +597,7 @@ module Ci
     end
 
     def protected_ref?
-      strong_memoize(:protected_ref) { project.protected_for?(git_ref) }
+      strong_memoize(:protected_ref) { project.protected_for?(ref_path) }
     end
 
     def legacy_trigger
@@ -708,6 +707,16 @@ module Ci
       ref == project.default_branch
     end
 
+    ##
+    # This path is for preventing ambiguous matches from protected branches/tags
+    def ref_path
+      if tag?
+        Gitlab::Git::TAG_REF_PREFIX + ref.to_s
+      else
+        Gitlab::Git::BRANCH_REF_PREFIX + ref.to_s
+      end
+    end
+
     private
 
     def ci_yaml_from_repo
@@ -734,21 +743,7 @@ module Ci
 
     def push_details
       strong_memoize(:push_details) do
-        Gitlab::Git::Push.new(project, before_sha, sha, git_ref)
-      end
-    end
-
-    def git_ref
-      if merge_request?
-        ##
-        # In the future, we're going to change this ref to
-        # merge request's merged reference, such as "refs/merge-requests/:iid/merge".
-        # In order to do that, we have to update GitLab-Runner's source pulling
-        # logic.
-        # See https://gitlab.com/gitlab-org/gitlab-runner/merge_requests/1092
-        Gitlab::Git::BRANCH_REF_PREFIX + ref.to_s
-      else
-        super
+        Gitlab::Git::Push.new(project, before_sha, sha, ref_path)
       end
     end
 

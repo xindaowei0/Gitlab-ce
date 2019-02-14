@@ -13,7 +13,6 @@ module Ci
     include IgnorableColumn
     include Gitlab::Utils::StrongMemoize
     include Deployable
-    include HasRef
 
     BuildArchivedError = Class.new(StandardError)
 
@@ -46,6 +45,7 @@ module Ci
     delegate :terminal_specification, to: :runner_session, allow_nil: true
     delegate :gitlab_deploy_token, to: :project
     delegate :trigger_short_token, to: :trigger_request, allow_nil: true
+    delegate :merge_request?, :branch?, :ref_path, to: :pipeline
 
     ##
     # Since Gitlab 11.5, deployments records started being created right after
@@ -441,11 +441,13 @@ module Ci
     # All variables, including persisted environment variables.
     #
     def variables
-      Gitlab::Ci::Variables::Collection.new
-        .concat(persisted_variables)
-        .concat(scoped_variables)
-        .concat(persisted_environment_variables)
-        .to_runner_variables
+      strong_memoize(:variables) do
+        Gitlab::Ci::Variables::Collection.new
+          .concat(persisted_variables)
+          .concat(scoped_variables)
+          .concat(persisted_environment_variables)
+          .to_runner_variables
+      end
     end
 
     ##
@@ -462,6 +464,8 @@ module Ci
 
     def merge_request
       return @merge_request if defined?(@merge_request)
+
+      @merge_request ||= pipeline.merge_request if merge_request?
 
       @merge_request ||=
         begin
@@ -645,11 +649,11 @@ module Ci
     def secret_group_variables
       return [] unless project.group
 
-      project.group.ci_variables_for(git_ref, project)
+      project.group.ci_variables_for(ref_path, project)
     end
 
     def secret_project_variables(environment: persisted_environment)
-      project.ci_variables_for(ref: git_ref, environment: environment)
+      project.ci_variables_for(ref: ref_path, environment: environment)
     end
 
     def steps
