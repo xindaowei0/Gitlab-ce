@@ -463,6 +463,8 @@ module Ci
     def merge_request
       return @merge_request if defined?(@merge_request)
 
+      @merge_request ||= pipeline.merge_request if merge_request?
+
       @merge_request ||=
         begin
           merge_requests = MergeRequest.includes(:latest_merge_request_diff)
@@ -474,6 +476,10 @@ module Ci
             merge_request.commit_shas.include?(pipeline.sha)
           end
         end
+    end
+
+    def merge_request?
+      pipeline.merge_request?
     end
 
     def repo_url
