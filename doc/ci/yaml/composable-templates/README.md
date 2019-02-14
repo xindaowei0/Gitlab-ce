@@ -26,7 +26,7 @@ practices are followed and implemented consistently and correctly.
 
 # v1 Specification
 
-In order for this to work, there must be some basic agreement on standards for
+In order for this to work, there must agreement on and adherence to standards for
 things like which stages you can assume exist, how jobs should be named to avoid
 conflicts, how environment variables are used, and so on.
 
