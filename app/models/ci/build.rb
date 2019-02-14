@@ -25,7 +25,8 @@ module Ci
     belongs_to :erased_by, class_name: 'User'
 
     RUNNER_FEATURES = {
-      upload_multiple_artifacts: -> (build) { build.publishes_artifacts_reports? }
+      upload_multiple_artifacts: -> (build) { build.publishes_artifacts_reports? },
+      refspec: -> (build) { build.merge_request? }
     }.freeze
 
     has_one :deployment, as: :deployable, class_name: 'Deployment'
@@ -463,6 +464,8 @@ module Ci
     def merge_request
       return @merge_request if defined?(@merge_request)
 
+      @merge_request ||= pipeline.merge_request if merge_request?
+
       @merge_request ||=
         begin
           merge_requests = MergeRequest.includes(:latest_merge_request_diff)
@@ -476,11 +479,16 @@ module Ci
         end
     end
 
+    def merge_request?
+      pipeline.merge_request?
+    end
+
     def repo_url
       return unless token
 
       auth = "gitlab-ci-token:#{token}@"
-      project.http_url_to_repo.sub(%r{^https?://}) do |prefix|
+      target_project = merge_request? ? merge_request.target_project : project
+      target_project.http_url_to_repo.sub(%r{^https?://}) do |prefix|
         prefix + auth
       end
     end
@@ -650,6 +658,10 @@ module Ci
 
     def secret_project_variables(environment: persisted_environment)
       project.ci_variables_for(ref: git_ref, environment: environment)
+    end
+
+    def git_depth
+      yaml_variables&.find { |variable| variable[:key] == 'GIT_DEPTH' }&.dig(:value).to_i
     end
 
     def steps

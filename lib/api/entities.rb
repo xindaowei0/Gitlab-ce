@@ -1375,14 +1375,11 @@ module API
       end
 
       class GitInfo < Grape::Entity
-        expose :repo_url, :ref, :sha, :before_sha
-        expose :ref_type do |model|
-          if model.tag
-            'tag'
-          else
-            'branch'
-          end
-        end
+        expose :repo_url, :sha, :before_sha
+        expose :git_ref, as: :ref
+        expose :ref_type
+        expose :refspec
+        expose :git_depth, as: :depth
       end
 
       class RunnerInfo < Grape::Entity
