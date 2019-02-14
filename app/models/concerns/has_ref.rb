@@ -9,7 +9,7 @@ module HasRef
 
   def git_ref
     if merge_request?
-      merge_request.ref_path
+      ref.to_s
     elsif branch?
       Gitlab::Git::BRANCH_REF_PREFIX + ref.to_s
     elsif tag?

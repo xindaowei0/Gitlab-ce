@@ -652,6 +652,10 @@ module Ci
         end
     end
 
+    def prospective_merge_pipeline?
+      merge_request? && ref =~ /merge\z/
+    end
+
     def detailed_status(current_user)
       Gitlab::Ci::Status::Pipeline::Factory
         .new(self, current_user)
