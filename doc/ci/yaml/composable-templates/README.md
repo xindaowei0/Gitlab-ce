@@ -41,7 +41,7 @@ There are a few basic stages that composable templates are able to rely on. This
 comes from the complete list of stages in the [AutoDevOps template](https://gitlab.com/gitlab-org/gitlab-ce/blob/master/lib/gitlab/ci/templates/Auto-DevOps.gitlab-ci.yml), which
 we plan to make composable as well in the future, and which will give you access to
 many more basic capabilities already working in your AutoDevOps pipeline. See
-[gitlab-ce#47234(https://gitlab.com/gitlab-org/gitlab-ce/issues/47234) and [gitlab-ce#52679](https://gitlab.com/gitlab-org/gitlab-ce/issues/52679) for more 
+[gitlab-ce#47234](https://gitlab.com/gitlab-org/gitlab-ce/issues/47234) and [gitlab-ce#52679](https://gitlab.com/gitlab-org/gitlab-ce/issues/52679) for more 
 information on when this is coming.
 
 The supported stages are:
@@ -168,7 +168,7 @@ in the conversation in these issues, or create new ones, if you'd like to share
 your feedback on how composable templates can be improved.
 
 - [gitlab-ce#56836](https://gitlab.com/gitlab-org/gitlab-ce/issues/56836): Recursive includes
-- [gitlab-ce#47234(https://gitlab.com/gitlab-org/gitlab-ce/issues/47234): Composable AutoDevOps templates
+- [gitlab-ce#47234](https://gitlab.com/gitlab-org/gitlab-ce/issues/47234): Composable AutoDevOps templates
 - [gitlab-ce#53307](https://gitlab.com/gitlab-org/gitlab-ce/issues/53307): CI "Snippets"
 - [gitlab-ce#52679](https://gitlab.com/gitlab-org/gitlab-ce/issues/52679): Allow overriding parts of Auto-DevOps-gitlab-ci.yml without overriding the whole thing
 - [gitlab-ee#8429](https://gitlab.com/gitlab-org/gitlab-ee/issues/8429): Required CI elements (i.e., enforce usage of certain templates in your organization)
