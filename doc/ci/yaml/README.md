@@ -8,7 +8,10 @@ file (`.gitlab-ci.yml`) for the project configuration. It is placed in the root
 of your repository and contains definitions of how your project should be built.
 
 If you want a quick introduction to GitLab CI, follow our
-[quick start guide](../quick_start/README.md).
+[quick start guide](../quick_start/README.md). You may also want to take a look
+at our documentation on [composable templates](composable-templates/README.md)
+for guidance on how to build an extensible library of functions for your CI
+pipeline.
 
 NOTE: **Note:**
 If you have a [mirrored repository where GitLab pulls from](https://docs.gitlab.com/ee/workflow/repository_mirroring.html#pulling-from-a-remote-repository-starter),
