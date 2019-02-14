@@ -30,7 +30,7 @@ Make sure to give the token at least the following scopes: _event:read_ and _pro
 ## Error Tracking List
 
 NOTE: **Note:**
-You will need at least Reporter permissions to view the Error Tracking list.
+You will need at least Reporter [permissions](../../permissions.md) to view the Error Tracking list.
 
 The Error Tracking list may be found at **Operations > Error Tracking** in your project's sidebar.
 
