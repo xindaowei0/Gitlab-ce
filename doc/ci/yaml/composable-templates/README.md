@@ -20,6 +20,10 @@ in the including project to do advanced things like handle the build, the
 signing, and publishing to TestFlight and then the app store simply by adding
 a one line `include:` statement to your `.gitlab-ci.yml`.
 
+Another great usage is having a library of enterprise-ready jobs that
+can be reused throughout your organization. These can help ensure that common
+practices are followed and implemented consistently and correctly.
+
 # v1 Specification
 
 In order for this to work, there must be some basic agreement on standards for
