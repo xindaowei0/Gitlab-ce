@@ -9,7 +9,6 @@
     @media (min-width: map-get($grid-breakpoints, md)) {
       $mr-file-header-top: $mr-version-controls-height + $header-height + $mr-tabs-height;
 
-      position: -webkit-sticky;
       position: sticky;
       top: $mr-file-header-top;
       z-index: 102;
