@@ -15,7 +15,7 @@ You may sign up to the cloud hosted <https://sentry.io> or deploy your own [on-p
 ### Enabling Sentry
 
 NOTE: **Note:**
-You will need at least Maintainer permissions to enable Sentry integration.
+You will need at least Maintainer [permissions](../../permissions.md) to enable the Sentry integration.
 
 GitLab provides an easy way to connect Sentry to your project:
 
