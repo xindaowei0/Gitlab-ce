@@ -264,50 +264,40 @@ Below are some example scenarios of different variations.
 
 #### Runner runs only tagged jobs
 
-When the Runner is set to run only tagged jobs.
+The following examples illustrate the potential impact of the Runner being set
+to run only tagged jobs.
 
 Example 1:
 
-1. Runner runs only tagged jobs
-1. Runner has tags `docker`
-1. Job has tags `hello`
-1. Job is stuck
+1. The Runner is configured to run only tagged jobs and has the `docker` tag.
+1. A job that has a `hello` tag is executed and stuck.
 
 Example 2:
 
-1. Runner runs only tagged jobs
-1. Runner has tags `docker`
-1. Job has tags `docker`
-1. Job is run
+1. The Runner is configured to run only tagged jobs and has the `docker` tag.
+1. A job that has a `docker` tag is executed and run.
 
 Example 3:
 
-1. Runner runs only tagged jobs
-1. Runner has tags `docker`
-1. Job has no tags
-1. Job is stuck
+1. The Runner is configured to run only tagged jobs and has the `docker` tag.
+1. A job that has no tags defined is executed and stuck.
 
 #### Runner is allowed to run untagged jobs
 
-When the Runner is set to also run untagged jobs.
+The following examples illustrate the potential impact of the Runner being set
+to run tagged and untagged jobs.
 
 Example 1:
 
-1. Runner runs untagged jobs
-1. Runner has tags `docker`
-1. Job_1 has no tags
-1. Job_1 is run
-1. Job_2 has tags `docker`
-1. Job_2 is run
+1. The Runner is configured to run untagged jobs and has the `docker` tag.
+1. A job that has no tags defined is executed and run.
+1. A second job that has a `docker` tag defined is executed and run.
 
 Example 2:
 
-1. Runner runs untagged jobs
-1. Runner has no tags
-1. Job_1 has no tags
-1. Job_1 is run
-1. Job_2 has tags `docker`
-1. Job_2 is stuck
+1. The Runner is configured to run untagged jobs and has no tags defined.
+1. A job that has no tags defined is executed and run.
+1. A second job that has a `docker` tag defined is stuck.
 
 ### Setting maximum job timeout for a Runner
 
