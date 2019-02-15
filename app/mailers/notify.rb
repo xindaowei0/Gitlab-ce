@@ -72,11 +72,27 @@ class Notify < BaseMailer
   # Look up a User by their ID and return their email address
   #
   # recipient_id - User ID
+  # recipient_context - Project or Group
   #
   # Returns a String containing the User's email address.
-  def recipient(recipient_id)
+  def recipient(recipient_id, recipient_context = nil)
     @current_user = User.find(recipient_id)
-    @current_user.notification_email
+
+    # Look up the group from recipient context
+    group = if recipient_context.is_a?(Project)
+      recipient_context.group
+    elsif recipient_context.is_a?(Group)
+      recipient_context
+    end
+
+    # Get group-specific notification email address
+    group_specific_notification_email = if group
+      group.members.find_by(user: @current_user).notification_email
+    end
+
+    # Return group-specific email address if present, otherwise return global
+    # email address
+    group_specific_notification_email || @current_user.notification_email
   end
 
   # Formats arguments into a String suitable for use as an email subject
