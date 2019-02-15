@@ -3,7 +3,6 @@
 }
 
 .user-can-drag {
-  cursor: -webkit-grab;
   cursor: grab;
 }
 
@@ -12,12 +11,8 @@
   opacity: 1 !important;
 
   * {
-    -webkit-user-select: none;
-    -moz-user-select: none;
-    -ms-user-select: none;
     user-select: none;
     // !important to make sure no style can override this when dragging
-    cursor: -webkit-grabbing !important;
     cursor: grabbing !important;
   }
 }
@@ -598,7 +593,6 @@
 }
 
 .add-issues-list-loading {
-  -webkit-align-self: center;
   align-self: center;
   width: 100%;
   padding-left: $gl-vert-padding;
