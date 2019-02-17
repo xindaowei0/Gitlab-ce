@@ -307,6 +307,20 @@ you should be careful as GitLab cannot detect it. In this case, installing
 Tiller via the applications will result in the cluster having it twice, which
 can lead to confusion during deployments.
 
+### Upgrading applications
+
+> [Introduced](https://gitlab.com/gitlab-org/gitlab-ce/merge_requests/24789)
+in GitLab 11.8.
+
+Starting from GitLab 11.8 users can perform a one-click upgrade for the
+GitLab Runner application.
+
+NOTE: **Note:**
+Upgrades will reset values to the default ones provided by the
+installation process. This is accomplished by `--reset-values` to reset
+the values back to chart built-in values and [`--values
+data/helm/runner/config/values.yaml`](https://gitlab.com/gitlab-org/gitlab-ce/blob/master/vendor/runner/values.yaml).
+
 ## Getting the external IP address
 
 NOTE: **Note:**
