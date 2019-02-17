@@ -3,6 +3,8 @@
 class GraphqlController < ApplicationController
   # Unauthenticated users have access to the API for public data
   skip_before_action :authenticate_user!
+  # We don't CSRF token verification for API endpoints
+  skip_before_action :verify_authenticity_token
   prepend_before_action(only: [:execute]) { authenticate_sessionless_user!(:api) }
 
   before_action :check_graphql_feature_flag!
