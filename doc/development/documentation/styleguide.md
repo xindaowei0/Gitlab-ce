@@ -235,11 +235,14 @@ For other punctuation rules, please refer to the
 - Use [meaningful anchor texts](https://www.futurehosting.com/blog/links-should-have-meaningful-anchor-text-heres-why/).
   E.g., instead of writing something like `Read more about GitLab Issue Boards [here](LINK)`,
   write `Read more about [GitLab Issue Boards](LINK)`.
-- Don't link directly to confidential issues. These will fail for:
+- Don't link directly to [confidential issues](../../user/project/issues/confidential_issues.md). These will fail for:
   - Those without sufficient permissions.
   - Automated link checkers.
 
-  Instead, refer to the project and issue number in plain text so that those for whom the issue is relevant can find it.
+  Instead:
+
+  - Mention in the text that the information is contained in a confidential issue. This will reduce confusion.
+  - Provide a link in back ticks (`` ` ``) so that those for whom the issue is accessible can easily navigate to it.
 
 ### Unlinking emails
 
