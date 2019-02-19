@@ -55,6 +55,36 @@ describe ProjectsHelper do
     end
   end
 
+  describe 'allowed_to_be_forked?' do
+    let(:project) { create(:project, forking_access_level: forking_access_level) }
+
+    subject { helper.allowed_to_be_forked?(project) }
+
+    context 'forking allowed' do
+      let(:forking_access_level) { Gitlab::ForkingAccessLevel::ALLOW_FORKS }
+
+      it 'returns true' do
+        expect(subject).to be true
+      end
+    end
+
+    context 'forking restricted to private forks' do
+      let(:forking_access_level) { Gitlab::ForkingAccessLevel::PRIVATE_FORKS_ONLY }
+
+      it 'returns true' do
+        expect(subject).to be true
+      end
+    end
+
+    context 'forking disabled' do
+      let(:forking_access_level) { Gitlab::ForkingAccessLevel::NO_FORKS }
+
+      it 'returns true' do
+        expect(subject).to be false
+      end
+    end
+  end
+
   describe "readme_cache_key" do
     let(:project) { create(:project, :repository) }
 

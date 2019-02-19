@@ -155,6 +155,10 @@ module ProjectsHelper
     end
   end
 
+  def allowed_to_be_forked?(project)
+    project.forking_access_level > Gitlab::ForkingAccessLevel::NO_FORKS
+  end
+
   def last_push_event
     current_user&.recent_push(@project)
   end

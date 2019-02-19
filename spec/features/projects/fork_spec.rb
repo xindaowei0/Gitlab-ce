@@ -25,6 +25,34 @@ describe 'Project fork' do
     expect(page).to have_css('a.disabled', text: 'Fork')
   end
 
+  context 'forking_access_level' do
+    before do
+      project.forking_access_level = forking_access_level
+      project.save
+    end
+
+    context 'forking is enabled' do
+      let(:forking_access_level) { Gitlab::ForkingAccessLevel::PRIVATE_FORKS_ONLY }
+
+      it 'disables fork button' do
+        visit project_path(project)
+
+        expect(page).to have_css('a', text: 'Fork')
+        expect(page).not_to have_css('a.disabled', text: 'Fork')
+      end
+    end
+
+    context 'forking is disabled' do
+      let(:forking_access_level) { Gitlab::ForkingAccessLevel::NO_FORKS }
+
+      it 'disables fork button' do
+        visit project_path(project)
+
+        expect(page).to have_css('a.disabled', text: 'Fork')
+      end
+    end
+  end
+
   it 'forks the project' do
     visit project_path(project)
 

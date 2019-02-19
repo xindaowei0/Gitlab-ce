@@ -99,6 +99,28 @@ describe Projects::UpdateService do
       end
     end
 
+    context 'when changing forking access level' do
+      # context 'when project is public' do
+      #
+      # end
+
+      context 'when project is private' do
+        let(:forking_access_level) { Gitlab::ForkingAccessLevel::PRIVATE_FORKS_ONLY }
+
+        subject { update_project(project, user, forking_access_level: forking_access_level) }
+
+        context 'when forking_access_level is NO_FORKS' do
+          it 'succeeds' do
+            expect(subject).to eq({ status: :success })
+          end
+
+          it 'updates the project' do
+            expect {subject}.to change(project, :forking_access_level).to(forking_access_level)
+          end
+        end
+      end
+    end
+
     describe 'when updating project that has forks' do
       let(:project) { create(:project, :internal) }
       let(:forked_project) { fork_project(project) }
