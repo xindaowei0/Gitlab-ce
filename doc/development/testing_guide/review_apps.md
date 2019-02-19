@@ -98,6 +98,12 @@ Note that both jobs first wait for the `review-deploy` job to be finished.
 
 ## How to?
 
+### Enable a feature flag for my Review App?
+
+1. Open your Review App and log-in as `root`.
+1. Create a personal access token.
+1. Enable the feature flag using the [Feature flag API](../../api/features.md).
+
 ### Find my Review App slug?
 
 1. Open the `review-deploy` job.
