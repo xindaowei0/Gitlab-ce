@@ -29,7 +29,8 @@ module Clusters
 
           application.save!
 
-          Clusters::Applications::ScheduleInstallationService.new(application).execute
+          application.make_scheduled!
+          application.updateable? ? schedule_upgrade : schedule_install
         end
       end
 
@@ -77,6 +78,14 @@ module Clusters
         }
 
         ::Applications::CreateService.new(current_user, oauth_application_params).execute(request)
+      end
+
+      def schedule_upgrade
+        ClusterUpgradeAppWorker.perform_async(application.name, application.id)
+      end
+
+      def schedule_install
+        ClusterInstallAppWorker.perform_async(application.name, application.id)
       end
     end
   end
