@@ -8,7 +8,7 @@ To access the Admin Area, either:
 - Visit `/admin` on your self-managed instance.
 
 NOTE: **Note:**
-Only GitLab administrators can access the Admin Area.
+Only admin users can access the Admin Area.
 
 ## Admin Area sections
 
