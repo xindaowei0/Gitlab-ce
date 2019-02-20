@@ -46,11 +46,11 @@ links to topics and resources needed to make use of GitLab CI/CD.
 
 The following documentation provides the minimum required knowledge for making use of GitLab CI/CD:
 
-| Topic                                                                   | Description                                              |
-|:------------------------------------------------------------------------|:---------------------------------------------------------|
-| [Getting started with GitLab CI/CD](quick_start/README.md)              | Outlines the first steps for configuring GitLab CI/CD.   |
-| [Introduction to pipelines and jobs](pipelines.md)                      | Provides an overview of GitLab CI/CD and jobs.           |
-| [Configuration of your pipelines with `.gitlab-ci.yml`](yaml/README.md) | A comprehensive reference for the `.gitlab-ci.yml` file. |
+| Topic                                                      | Description                                              |
+|:-----------------------------------------------------------|:---------------------------------------------------------|
+| [Getting started with GitLab CI/CD](quick_start/README.md) | Outlines the first steps for configuring GitLab CI/CD.   |
+| [Introduction to pipelines and jobs](pipelines.md)         | Provides an overview of GitLab CI/CD and jobs.           |
+| [GitLab CI Configuration Reference](yaml/README.md)        | A comprehensive reference for the `.gitlab-ci.yml` file. |
 
 NOTE: **Note:**
 Familiarity with [GitLab Runner](https://docs.gitlab.com/runner/) is useful because it is
