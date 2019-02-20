@@ -45,7 +45,9 @@ module Suggestions
     private
 
     def changing_lines(from_line, to_line)
-      @note.diff_file.new_blob_lines_between(from_line, to_line).join
+      diff_file = @note.latest_diff_file
+
+      diff_file.new_blob_lines_between(from_line, to_line).join
     end
 
     def line_break_chars(line)

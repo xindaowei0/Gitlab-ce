@@ -39,7 +39,7 @@ module Suggestions
     end
 
     def file_update_params(suggestion)
-      blob = suggestion.diff_file.new_blob
+      blob = suggestion.note.latest_diff_file.new_blob
       file_path = suggestion.file_path
       branch_name = suggestion.branch
       file_content = new_file_content(suggestion, blob)

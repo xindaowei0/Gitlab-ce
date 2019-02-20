@@ -9,13 +9,17 @@ describe Suggestions::CreateService do
                            target_project: project_with_repo)
   end
 
-  let(:position) do
-    Gitlab::Diff::Position.new(old_path: "files/ruby/popen.rb",
-                               new_path: "files/ruby/popen.rb",
-                               old_line: nil,
-                               new_line: 14,
-                               diff_refs: merge_request.diff_refs)
+  def build_position(args = {})
+    default_args = { old_path: "files/ruby/popen.rb",
+                     new_path: "files/ruby/popen.rb",
+                     old_line: nil,
+                     new_line: 14,
+                     diff_refs: merge_request.diff_refs }
+
+    Gitlab::Diff::Position.new(default_args.merge(args))
   end
+
+  let(:position) { build_position }
 
   let(:markdown) do
     <<-MARKDOWN.strip_heredoc
@@ -103,6 +107,22 @@ describe Suggestions::CreateService do
 
           expect(suggestion_2).to have_attributes(from_content: "    vars = {\n",
                                                   to_content: "  xpto\n  baz\n")
+        end
+
+        context 'outdated position note' do
+          let!(:outdated_diff) { merge_request.merge_request_diff }
+          let!(:latest_diff) { merge_request.create_merge_request_diff }
+          let(:outdated_position) { build_position(diff_refs: outdated_diff.diff_refs) }
+          let(:position) { build_position(diff_refs: latest_diff.diff_refs) }
+
+          it 'uses the correct position when creating the suggestion' do
+            expect(note.position)
+              .to receive(:diff_file)
+              .with(project_with_repo.repository)
+              .and_call_original
+
+            subject.execute
+          end
         end
       end
     end
