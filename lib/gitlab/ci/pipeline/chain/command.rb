@@ -7,7 +7,7 @@ module Gitlab
       module Chain
         Command = Struct.new(
           :source, :project, :current_user,
-          :origin_ref, :checkout_sha, :after_sha, :before_sha,
+          :origin_ref, :checkout_sha, :after_sha, :before_sha, :source_sha, :target_sha
           :trigger_request, :schedule, :merge_request,
           :ignore_skip_ci, :save_incompleted,
           :seeds_block, :variables_attributes, :push_options
@@ -50,6 +50,18 @@ module Gitlab
 
           def before_sha
             self[:before_sha] || checkout_sha || Gitlab::Git::BLANK_SHA
+          end
+
+          def source_sha
+            strong_memoize(:source_sha) do
+              self[:source_sha] || merge_request&.diff_head_sha || Gitlab::Git::BLANK_SHA
+            end
+          end
+
+          def target_sha
+            strong_memoize(:target_sha) do
+              self[:target_sha] || merge_request&.target_branch_sha || Gitlab::Git::BLANK_SHA
+            end
           end
 
           def protected_ref?
