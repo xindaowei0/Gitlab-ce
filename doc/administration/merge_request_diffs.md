@@ -61,7 +61,7 @@ To enable external storage of merge request diffs, follow the instructions below
 
 ### Using object storage
 
-Instead of storing the external diffs on disk, we recommended the use an object
+Instead of storing the external diffs on disk, we recommended the use of an object
 store like AWS S3 instead. This configuration relies on valid AWS credentials to
 be configured already.
 
