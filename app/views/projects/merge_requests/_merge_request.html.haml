@@ -34,7 +34,7 @@
               = merge_request.target_branch
         - if merge_request.labels.any?
           &nbsp;
-          - merge_request.labels.each do |label|
+          - merge_request.labels.sort_by(&:title).each do |label|
             = link_to_label(label, subject: merge_request.project, type: :merge_request, css_class: 'label-link')
 
     .issuable-meta
