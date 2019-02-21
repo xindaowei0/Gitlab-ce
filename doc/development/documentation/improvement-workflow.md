@@ -2,7 +2,7 @@
 description: How to improve GitLab's documentation.
 ---
 
-# Documentation Improvement Workflow
+# Documentation improvement workflow
 
 Anyone can contribute a merge request or create an issue for GitLab's documentation.
 
