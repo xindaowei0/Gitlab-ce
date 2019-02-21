@@ -1,6 +1,6 @@
 # GitLab Admin Area **[CORE ONLY]**
 
-GitLab self-managed instances are administered through the Admin Area.
+The Admin Area provides a web UI for administering some features of GitLab self-managed instances.
 
 To access the Admin Area, either:
 
