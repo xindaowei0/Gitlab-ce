@@ -5,6 +5,7 @@ module Gitlab
   module Git
     class Commit
       include Gitlab::EncodingHelper
+      include Gitlab::Git::Rugged::Commit
       extend Gitlab::Git::WrapsGitalyErrors
 
       attr_accessor :raw_commit, :head
@@ -62,9 +63,14 @@ module Gitlab
           # This saves us an RPC round trip.
           return nil if commit_id.include?(':')
 
-          commit = wrapped_gitaly_errors do
-            repo.gitaly_commit_client.find_commit(commit_id)
-          end
+          commit =
+            if Feature.enabled?(:rugged_enabled, default_enabled: true)
+              Gitlab::Git::Rugged::Commit.rugged_find(repo, commit_id)
+            else
+              wrapped_gitaly_errors do
+                repo.gitaly_commit_client.find_commit(commit_id)
+              end
+            end
 
           decorate(repo, commit) if commit
         rescue Gitlab::Git::CommandError, Gitlab::Git::Repository::NoRepository, ArgumentError
@@ -188,6 +194,8 @@ module Gitlab
         case raw_commit
         when Hash
           init_from_hash(raw_commit)
+        when ::Rugged::Commit
+          init_from_rugged(raw_commit)
         when Gitaly::GitCommit
           init_from_gitaly(raw_commit)
         else

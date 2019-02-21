@@ -4,6 +4,7 @@ module Gitlab
   module Git
     class Ref
       include Gitlab::EncodingHelper
+      include Gitlab::Git::Rugged::Ref
 
       # Branch or tag name
       # without "refs/tags|heads" prefix

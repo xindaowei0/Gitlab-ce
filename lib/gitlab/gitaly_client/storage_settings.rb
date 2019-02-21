@@ -32,6 +32,8 @@ module Gitlab
       end
 
       def self.disk_access_denied?
+        return false if Feature.enabled?(:rugged_enabled, default_enabled: true)
+
         !temporarily_allowed?(ALLOW_KEY) && GitalyClient.feature_enabled?(DISK_ACCESS_DENIED_FLAG)
       rescue
         false # Err on the side of caution, don't break gitlab for people
