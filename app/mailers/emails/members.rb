@@ -60,7 +60,7 @@ module Emails
       @invite_email = invite_email
       inviter = User.find(created_by_id)
 
-      mail(to: inviter.notification_email,
+      mail(to: recipient(created_by_id, @member_source),
            subject: subject('Invitation declined'))
     end
 
