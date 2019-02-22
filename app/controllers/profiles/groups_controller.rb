@@ -1,9 +1,10 @@
 # frozen_string_literal: true
 
 class Profiles::GroupsController < Profiles::ApplicationController
+  include RoutableActions
+
   def update
-    user         = current_user
-    group        = Group.find_by(path: params[:id])
+    group        = find_routable!(Group, params[:id])
     group_member = current_user.group_members.find_by(group: group)
 
     if group_member.update(update_params)
