@@ -88,7 +88,7 @@ class Notify < BaseMailer
 
     # Check if @current_user is a member of the group, and if @current_user has
     # a group notification email address set
-    group_notification_email = group.members.find_by(user: @current_user)&.notification_email if group
+    group_notification_email = group.members.find_by(user: @current_user)&.notification_email if group # rubocop: disable CodeReuse/ActiveRecord
 
     # Return group-specific email address if present, otherwise return global
     # email address

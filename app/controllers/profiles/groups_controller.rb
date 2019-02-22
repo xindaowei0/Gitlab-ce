@@ -5,7 +5,7 @@ class Profiles::GroupsController < Profiles::ApplicationController
 
   def update
     group        = find_routable!(Group, params[:id])
-    group_member = current_user.group_members.find_by(group: group)
+    group_member = current_user.group_members.find_by(group: group) # rubocop: disable CodeReuse/ActiveRecord
 
     if group_member.update(update_params)
       flash[:notice] = "Notification settings for #{group.name} saved"
