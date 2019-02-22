@@ -41,6 +41,19 @@ describe Notify do
           expect(subject).to deliver_to(assignee.email)
         end
       end
+
+      context 'that is part of the project\'s group' do
+        it 'is sent to author\'s group notification email address when set' do
+          group_notification_email = 'assignee+group@example.com'
+          create(:group_member, user: assignee, group: project.group, notification_email: group_notification_email)
+          expect(subject).to deliver_to(group_notification_email)
+        end
+
+        it 'is sent to the author\'s global notification email address when no group email set' do
+          create(:group_member, user: assignee, group: project.group)
+          expect(subject).to deliver_to(assignee.email)
+        end
+      end
     end
 
     context 'for issues' do
@@ -963,8 +976,6 @@ describe Notify do
   end
 
   context 'for a group' do
-    set(:group) { create(:group) }
-
     describe 'group access requested' do
       let(:group) { create(:group, :public, :access_requestable) }
       let(:group_member) do
