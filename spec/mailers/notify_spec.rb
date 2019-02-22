@@ -32,25 +32,16 @@ describe Notify do
 
   context 'for a project' do
     shared_examples 'an assignee email' do
+      let(:test_recipient) { assignee }
+
+      it_behaves_like 'an email sent to a user'
+
       it 'is sent to the assignee as the author' do
         sender = subject.header[:from].addrs.first
 
         aggregate_failures do
           expect(sender.display_name).to eq(current_user.name)
           expect(sender.address).to eq(gitlab_sender)
-          expect(subject).to deliver_to(assignee.email)
-        end
-      end
-
-      context 'that is part of the project\'s group' do
-        it 'is sent to author\'s group notification email address when set' do
-          group_notification_email = 'assignee+group@example.com'
-          create(:group_member, user: assignee, group: project.group, notification_email: group_notification_email)
-          expect(subject).to deliver_to(group_notification_email)
-        end
-
-        it 'is sent to the author\'s global notification email address when no group email set' do
-          create(:group_member, user: assignee, group: project.group)
           expect(subject).to deliver_to(assignee.email)
         end
       end
@@ -543,6 +534,7 @@ describe Notify do
     end
 
     describe 'project was moved' do
+      let(:test_recipient) { user }
       subject { described_class.project_was_moved_email(project.id, user.id, "gitlab/gitlab") }
 
       it_behaves_like 'an email sent to a user'

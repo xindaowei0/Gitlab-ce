@@ -42,19 +42,19 @@ end
 
 shared_examples 'an email sent to a user' do
   it 'is sent to user\'s global notification email address' do
-    expect(subject).to deliver_to(user.email)
+    expect(subject).to deliver_to(test_recipient.notification_email)
   end
 
   context 'that is part of a project\'s group' do
     it 'is sent to user\'s group notification email address when set' do
       group_notification_email = 'user+group@example.com'
-      create(:group_member, user: user, group: project.group, notification_email: group_notification_email)
+      create(:group_member, user: test_recipient, group: project.group, notification_email: group_notification_email)
       expect(subject).to deliver_to(group_notification_email)
     end
 
     it 'is sent to the user\'s global notification email address when no group email set' do
-      create(:group_member, user: user, group: project.group)
-      expect(subject).to deliver_to(user.email)
+      create(:group_member, user: test_recipient, group: project.group)
+      expect(subject).to deliver_to(test_recipient.notification_email)
     end
   end
 end
