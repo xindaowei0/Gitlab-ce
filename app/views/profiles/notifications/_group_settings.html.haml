@@ -8,10 +8,8 @@
   %span.str-truncated
     = link_to group.name, group_path(group)
 
-  .float-right
+  .float-right.text-right
     = render 'shared/notifications/button', notification_setting: setting
-
-  .float-right
     = form_for @user.group_members.find { |gm| gm.source_id == group.id }, url: profile_notifications_group_path(group), method: :put, html: { class: 'update-notifications' } do |f|
       .form-group
         = f.select :notification_email, @user.all_emails, { include_blank: false }, class: 'select2 js-group-notification-email'
