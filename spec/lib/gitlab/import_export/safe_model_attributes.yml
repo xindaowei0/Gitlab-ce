@@ -133,6 +133,7 @@ ProjectMember:
 - source_id
 - source_type
 - user_id
+- notification_email
 - notification_level
 - type
 - created_at
