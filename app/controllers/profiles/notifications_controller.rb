@@ -7,6 +7,9 @@ class Profiles::NotificationsController < Profiles::ApplicationController
     @group_notifications         = current_user.notification_settings.for_groups.order(:id)
     @project_notifications       = current_user.notification_settings.for_projects.order(:id)
     @global_notification_setting = current_user.global_notification_setting
+
+    # Preload group_members association for group notification email settings
+    ActiveRecord::Associations::Preloader.new.preload(current_user, :group_members)
   end
   # rubocop: enable CodeReuse/ActiveRecord
 
