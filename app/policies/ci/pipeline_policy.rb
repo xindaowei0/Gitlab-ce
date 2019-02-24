@@ -11,7 +11,7 @@ module Ci
     end
 
     condition(:external_pipeline, scope: :subject, score: 0) do
-      @subject.external?
+      @subject.external_event?
     end
 
     # Disallow users without permissions from accessing internal pipelines

@@ -6,7 +6,7 @@ module Gitlab
       module Chain
         class RemoveUnwantedChatJobs < Chain::Base
           def perform!
-            return unless pipeline.config_processor && pipeline.chat?
+            return unless pipeline.config_processor && pipeline.chat_event?
 
             # When scheduling a chat pipeline we only want to run the build
             # that matches the chat command.

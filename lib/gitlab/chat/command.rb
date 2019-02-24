@@ -54,7 +54,7 @@ module Gitlab
           }
         )
 
-        service.execute(:chat) do |pipeline|
+        service.execute(:chat_event) do |pipeline|
           build_environment_variables(pipeline)
           build_chat_data(pipeline)
         end

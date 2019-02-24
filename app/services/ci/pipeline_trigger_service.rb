@@ -19,7 +19,7 @@ module Ci
       return unless trigger.project == project
 
       pipeline = Ci::CreatePipelineService.new(project, trigger.owner, ref: params[:ref])
-        .execute(:trigger, ignore_skip_ci: true) do |pipeline|
+        .execute(:trigger_event, ignore_skip_ci: true) do |pipeline|
           pipeline.trigger_requests.build(trigger: trigger)
           pipeline.variables.build(variables)
         end

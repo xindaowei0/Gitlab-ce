@@ -62,7 +62,7 @@ module Projects
           return
         end
 
-        CreatePipelineWorker.perform_async(project.id, current_user.id, project.default_branch, :web, ignore_skip_ci: true, save_on_errors: false)
+        CreatePipelineWorker.perform_async(project.id, current_user.id, project.default_branch, :web_event, ignore_skip_ci: true, save_on_errors: false)
         flash[:success] = "A new Auto DevOps pipeline has been created, go to <a href=\"#{project_pipelines_path(@project)}\">Pipelines page</a> for details".html_safe
       end
 
