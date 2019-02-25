@@ -18,9 +18,13 @@ module Gitlab
         end
 
         def self.load_in_batch_for_projects(projects)
-          projects.each do |project|
-            project.pipeline_status = new(project)
-            project.pipeline_status.load_status
+          # n+1: https://gitlab.com/gitlab-org/gitlab-ce/issues/37434
+          # Also https://gitlab.com/gitlab-org/gitlab-ce/issues/40260
+          Gitlab::GitalyClient.allow_n_plus_1_calls do
+            projects.each do |project|
+              project.pipeline_status = new(project)
+              project.pipeline_status.load_status
+            end
           end
         end
 
