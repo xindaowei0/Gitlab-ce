@@ -15,6 +15,8 @@ module Gitlab
 
     delegate :===, :source, to: :regexp
 
+    PATTERN = %r{^/(?<regexp>.+)/(?<flags>[ismU]*)$}.freeze
+
     def initialize(pattern, multiline: false)
       if multiline
         pattern = "(?m)#{pattern}"
@@ -33,6 +35,10 @@ module Gitlab
       matches = scan_regexp.scan(text).to_a
       matches.map!(&:first) if regexp.number_of_capturing_groups.zero?
       matches
+    end
+
+    def match?(text)
+      scan(text).present?
     end
 
     def replace(text, rewrite)
@@ -58,13 +64,16 @@ module Gitlab
 
     def self.valid?(pattern)
       !!self.fabricate(pattern)
-    rescue RegexpError
-      false
     end
 
-    def self.fabricate(pattern)
-      matches = pattern.match(%r{^/(?<regexp>.+)/(?<flags>[ismU]*)$})
+    # Checks if pattern matches a regexp pattern
+    # but does not enforce it's validity
+    def self.match?(pattern)
+      pattern.is_a?(String) && pattern.match(PATTERN).present?
+    end
 
+    def self.fabricate!(pattern)
+      matches = pattern.match(PATTERN)
       raise RegexpError, 'Invalid regular expression!' if matches.nil?
 
       expression = matches[:regexp]
@@ -72,6 +81,12 @@ module Gitlab
       expression.prepend("(?#{flags})") if flags.present?
 
       self.new(expression, multiline: false)
+    end
+
+    def self.fabricate(pattern)
+      self.fabricate!(pattern)
+    rescue RegexpError
+      nil
     end
 
     private

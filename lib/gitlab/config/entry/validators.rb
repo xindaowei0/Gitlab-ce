@@ -121,16 +121,12 @@ module Gitlab
           private
 
           def look_like_regexp?(value)
-            value.is_a?(String) && value.start_with?('/') &&
-              value.end_with?('/')
+            Gitlab::UntrustedRegexp.match?(value)
           end
 
           def validate_regexp(value)
             look_like_regexp?(value) &&
-              Regexp.new(value.to_s[1...-1]) &&
-              true
-          rescue RegexpError
-            false
+              Gitlab::UntrustedRegexp.valid?(value)
           end
         end
 
