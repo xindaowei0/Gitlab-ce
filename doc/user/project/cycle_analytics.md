@@ -8,6 +8,11 @@ each project you have. Cycle Analytics calculates the total time it takes
 for an idea to reach production in addition to the time spent in each DevOps
 stage an idea passes through in order to be shipped.
 
+Cycle Analytics is useful in order to quickly determine the velocity of a given 
+project. By understanding where bottlenecks are in the development process of
+the project, management is often able to uncover, triage, and root cause
+slowdowns in the software development life cycle.
+
 Cycle Analytics is tightly coupled with the [GitLab flow] and
 calculates a separate median for each stage.
 
@@ -18,30 +23,15 @@ Analytics** tab.
 
 ![Cycle Analytics landing page](img/cycle_analytics_landing_page.png)
 
-You can see that there are seven stages in total:
+There are seven stages that are tracked as part of the Cycle Analytics calculations.
 
 - **Issue** (Tracker)
-    - Median time from issue creation until given a milestone or list label
-      (first assignment, any milestone, milestone date or assignee is not required)
 - **Plan** (Board)
-    - Median time from giving an issue a milestone or label until pushing the
-      first commit to the branch
 - **Code** (IDE)
-    - Median time from the first commit to the branch until the merge request is
-      created
 - **Test** (CI)
-    - Median total test time for all commits/merges
 - **Review** (Merge Request/MR)
-    - Median time from merge request creation until the merge request is merged
-      (closed merge requests won't be taken into account)
 - **Staging** (Continuous Deployment)
-    - Median time from when the merge request got merged until the deploy to
-      production (production is last stage/environment)
 - **Production** (Total)
-   - Sum of all the above stages' times excluding the Test (CI) time. To clarify,
-     it's not so much that CI time is "excluded", but rather CI time is already
-     counted in the review stage since CI is done automatically. Most of the
-     other stages are purely sequential, but **Test** is not.
 
 ## How the data is measured
 
