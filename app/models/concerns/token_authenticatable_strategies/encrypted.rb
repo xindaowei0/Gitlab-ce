@@ -2,29 +2,12 @@
 
 module TokenAuthenticatableStrategies
   class Encrypted < Base
-    def initialize(*)
-      super
-
-      if migrating? && fallback?
-        raise ArgumentError, '`fallback` and `migrating` options are not compatible!'
-      end
-    end
-
     def find_token_authenticatable(token, unscoped = false)
       return if token.blank?
 
-      if fully_encrypted?
-        return find_by_encrypted_token(token, unscoped)
-      end
-
-      if fallback?
-        find_by_encrypted_token(token, unscoped) ||
-          find_by_plaintext_token(token, unscoped)
-      elsif migrating?
-        find_by_plaintext_token(token, unscoped)
-      else
-        raise ArgumentError, 'Unknown encryption phase!'
-      end
+      object = find_by_encrypted_token(token, unscoped)
+      object ||= find_by_plaintext_token(token, unscoped) if fallback?
+      object
     end
 
     def ensure_token(instance)
@@ -41,33 +24,24 @@ module TokenAuthenticatableStrategies
 
       return super if instance.has_attribute?(encrypted_field)
 
-      if fully_encrypted?
-        raise ArgumentError, 'Using encrypted strategy when encrypted field is missing!'
-      else
-        insecure_strategy.ensure_token(instance)
-      end
+      raise ArgumentError, 'Using encrypted strategy when encrypted field is missing!' unless fallback?
+
+      insecure_strategy.ensure_token(instance)
     end
 
     def get_token(instance)
-      return insecure_strategy.get_token(instance) if migrating?
-
       encrypted_token = instance.read_attribute(encrypted_field)
       token = Gitlab::CryptoHelper.aes256_gcm_decrypt(encrypted_token)
-
-      token || (insecure_strategy.get_token(instance) if fallback?)
+      token ||= insecure_strategy.get_token(instance) if fallback?
+      token
     end
 
     def set_token(instance, token)
       raise ArgumentError unless token.present?
 
       instance[encrypted_field] = Gitlab::CryptoHelper.aes256_gcm_encrypt(token)
-      instance[token_field] = token if migrating?
       instance[token_field] = nil if fallback?
       token
-    end
-
-    def fully_encrypted?
-      !migrating? && !fallback?
     end
 
     protected
@@ -88,11 +62,7 @@ module TokenAuthenticatableStrategies
 
     def token_set?(instance)
       raw_token = instance.read_attribute(encrypted_field)
-
-      unless fully_encrypted?
-        raw_token ||= insecure_strategy.get_token(instance)
-      end
-
+      raw_token ||= insecure_strategy.get_token(instance) if fallback?
       raw_token.present?
     end
 
