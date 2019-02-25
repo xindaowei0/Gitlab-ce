@@ -32,6 +32,9 @@ class DirtySubmitForm {
   updateDirtyInput(event) {
     const { target } = event;
 
+    console.log('test-temp-1', event);
+    console.log('test-temp-2', target);
+
     if (!target.dataset.isDirtySubmitInput) return;
 
     this.updateDirtyInputs(target);
@@ -40,6 +43,8 @@ class DirtySubmitForm {
 
   updateDirtyInputs(input) {
     const { name } = input;
+
+    console.log('test-temp-4', input);
     const isDirty =
       input.dataset.dirtySubmitOriginalValue !== DirtySubmitForm.inputCurrentValue(input);
     const indexOfInputName = this.dirtyInputs.indexOf(name);
@@ -66,6 +71,7 @@ class DirtySubmitForm {
   }
 
   static initInput(element) {
+    console.log('test-temp-3', element);
     element.dataset.isDirtySubmitInput = true;
     element.dataset.dirtySubmitOriginalValue = DirtySubmitForm.inputCurrentValue(element);
   }
