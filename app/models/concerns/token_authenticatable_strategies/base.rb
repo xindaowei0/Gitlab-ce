@@ -40,11 +40,15 @@ module TokenAuthenticatableStrategies
     end
 
     def fallback?
-      unless options[:fallback].in?([true, false, nil])
+      value = options[:fallback]
+
+      if value.is_a?(Proc)
+        value.call
+      elsif value.in?([true, false, nil])
+        value == true
+      else
         raise ArgumentError, 'fallback: needs to be a boolean value!'
       end
-
-      options[:fallback] == true
     end
 
     def self.fabricate(model, field, options)

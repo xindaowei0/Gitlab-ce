@@ -10,7 +10,7 @@ module Ci
     include FromUnion
     include TokenAuthenticatable
 
-    add_authentication_token_field :token, encrypted: true, fallback: true
+    add_authentication_token_field :token, encrypted: true, fallback: -> { Feature.enabled?(:ci_runners_tokens_fallback, default_enabled: true) }
 
     enum access_level: {
       not_protected: 0,
