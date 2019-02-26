@@ -1,0 +1,5 @@
+---
+title: Fix project set_repository_writable!
+merge_request: 25546
+author:
+type: fixed
