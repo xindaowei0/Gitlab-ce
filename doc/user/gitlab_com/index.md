@@ -46,7 +46,7 @@ Below are the settings for [GitLab Pages].
 | Setting                 | GitLab.com        | Default       |
 | ----------------------- | ----------------  | ------------- |
 | Domain name             | `gitlab.io`       | -             |
-| IP address              | `52.167.214.135`  | -             |
+| IP address              | `35.185.44.232`   | -             |
 | Custom domains support  | yes               | no            |
 | TLS certificates support| yes               | no            |
 
@@ -60,7 +60,7 @@ Below are the current settings regarding [GitLab CI/CD](../../ci/README.md).
 | Setting                 | GitLab.com        | Default       |
 | -----------             | ----------------- | ------------- |
 | Artifacts maximum size  | 1G                | 100M          |
-| Artifacts [expiry time](../../ci/yaml/README.md#artifacts-expire_in)   | kept forever           | deleted after 30 days unless otherwise specified    |
+| Artifacts [expiry time](../../ci/yaml/README.md#artifactsexpire_in)   | kept forever           | deleted after 30 days unless otherwise specified    |
 
 ## Repository size limit
 
