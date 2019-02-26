@@ -42,8 +42,6 @@ describe Projects::BoardsController do
         visited = create(:board_project_recent_visit, project: temporary_board.project, board: temporary_board, user: user)
         temporary_board.delete
 
-        allow_any_instance_of(Boards::Visits::LatestService).to receive(:execute).and_return(visited)
-
         list_boards
 
         expect(response).to render_template :index
