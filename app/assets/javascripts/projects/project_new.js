@@ -125,6 +125,10 @@ const bindEvents = () => {
         text: 'Spring',
         icon: '.template-option .icon-spring',
       },
+      django: {
+        text: 'Django',
+        icon: '.template-option .icon-django',
+      },      
       dotnetcore: {
         text: '.NET Core',
         icon: '.template-option .icon-dotnet',
