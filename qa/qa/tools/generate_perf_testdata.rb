@@ -17,7 +17,7 @@ module QA
 
         @api_client = Runtime::API::Client.new(ENV['GITLAB_ADDRESS'], personal_access_token: ENV['PERSONAL_ACCESS_TOKEN'])
         @group_name = "gitlab-qa-perf-sandbox-#{SecureRandom.hex(8)}"
-        @group=""
+        @group = ""
         @project_name = "my-test-project-#{SecureRandom.hex(8)}"
       end
 
@@ -27,9 +27,9 @@ module QA
         create_large_projects
         create_branch
         add_new_file
-        t1 = Thread.new{create_issues}
-        t3 = Thread.new{create_todos}
-        t5 = Thread.new{create_merge_requests}
+        t1 = Thread.new {create_issues}
+        t3 = Thread.new {create_todos}
+        t5 = Thread.new {create_merge_requests}
         t1.join
         t3.join
         t5.join
@@ -64,7 +64,7 @@ module QA
       def create_todos
         create_todos_response = ""
         COUNT.times do |i|
-          create_todos_response = post Runtime::API::Request.new(@api_client, "/projects/#{@group_name}%2F#{@project_name}/issues/#{i+1}/todo").url, nil
+          create_todos_response = post Runtime::API::Request.new(@api_client, "/projects/#{@group_name}%2F#{@project_name}/issues/#{i + 1}/todo").url, nil
         end
         puts "Created todos"
       end
@@ -82,18 +82,17 @@ module QA
 
       def add_new_file
         COUNT.times do |i|
-          add_file_response = post Runtime::API::Request.new(@api_client, "/projects/#{@group_name}%2F#{@project_name}/repository/files/hello#{i}.txt").url, "branch=branch#{i}&commit_message=\"hello\"&content=\"my new content\""
+          post Runtime::API::Request.new(@api_client, "/projects/#{@group_name}%2F#{@project_name}/repository/files/hello#{i}.txt").url, "branch=branch#{i}&commit_message=\"hello\"&content=\"my new content\""
         end
         puts "Added Files"
       end
 
       def create_branch
         COUNT.times do |i|
-          create_branch_response = post Runtime::API::Request.new(@api_client, "/projects/#{@group_name}%2F#{@project_name}/repository/branches").url, "branch=branch#{i}&ref=master"
+          post Runtime::API::Request.new(@api_client, "/projects/#{@group_name}%2F#{@project_name}/repository/branches").url, "branch=branch#{i}&ref=master"
         end
         puts "Created branches"
       end
-
     end
   end
 end
