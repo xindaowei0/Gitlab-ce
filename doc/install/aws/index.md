@@ -380,7 +380,7 @@ You will be able to [set up that volume](#setting-up-the-ebs-volume)
 after the instance is created.
 
 > **Note**: We **do not** recommend using the AWS Elastic File System (EFS), as it can result
-in [significantly degraded performance](https://docs.gitlab.com/ce/administration/high_availability/nfs.html#avoid-using-awss-elastic-file-system-efs).
+in [significantly degraded performance](../../administration/high_availability/nfs.html#avoid-using-awss-elastic-file-system-efs).
 
 ### Configure security group
 
