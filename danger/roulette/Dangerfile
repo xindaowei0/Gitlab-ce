@@ -36,8 +36,8 @@ def spin(team, project, category)
   # TODO: filter out people who are currently not in the office
   # TODO: take CODEOWNERS into account?
 
-  reviewer = reviewers[rand(reviewers.size)]
-  maintainer = maintainers[rand(maintainers.size)]
+  reviewer = select_reviewer(reviewers)
+  maintainer = select_maintainer(maintainers)
 
   "| #{helper.label_for_category(category)} | #{reviewer&.markdown_name} | #{maintainer&.markdown_name} |"
 end
@@ -50,6 +50,26 @@ def build_list(items)
   else
     list
   end
+end
+
+def single_codebase_project?
+  gitlab.mr_labels.include?("single codebase")
+end
+
+def single_codebase_approvers
+  %w(filipa iamphill rspeicher rymai yorickpeterse)
+end
+
+def select_reviewer(reviewers)
+  reviewers[rand(reviewers.size)]
+end
+
+def select_maintainer(maintainers)
+  if single_codebase_project?
+    maintainers.select! { |maintainer| single_codebase_approvers.include?(maintainer&.username) }
+  end
+
+  maintainers[rand(maintainers.size)]
 end
 
 changes = helper.changes_by_category
