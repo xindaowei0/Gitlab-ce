@@ -66,7 +66,7 @@ class NotificationService
   #  * users with custom level checked with "new issue"
   #
   def new_issue(issue, current_user)
-    new_resource_email(issue, :new_issue_email)
+    new_issue_email(issue, :new_issue_email)
   end
 
   # When issue text is updated, we should send an email to:
@@ -147,7 +147,7 @@ class NotificationService
   #
   # In EE, approvers of the merge request are also included
   def new_merge_request(merge_request, current_user)
-    new_resource_email(merge_request, :new_merge_request_email)
+    new_merge_request_email(merge_request, :new_merge_request_email)
   end
 
   def push_to_merge_request(merge_request, current_user, new_commits: [], existing_commits: [])
@@ -485,8 +485,16 @@ class NotificationService
 
   protected
 
-  def new_resource_email(target, method)
+  def new_merge_request_email(target, method)
     recipients = NotificationRecipientService.build_recipients(target, target.author, action: "new")
+
+    recipients.each do |recipient|
+      mailer.send(method, recipient.user.id, target.id, recipient.reason).deliver_later
+    end
+  end
+
+  def new_issue_email(target, method)
+    recipients = NotificationRecipientService.build_new_issue_recipients(target, target.author, action: "new")
 
     recipients.each do |recipient|
       mailer.send(method, recipient.user.id, target.id, recipient.reason).deliver_later

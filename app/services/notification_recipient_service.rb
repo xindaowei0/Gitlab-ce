@@ -16,6 +16,10 @@ module NotificationRecipientService
     Builder::Default.new(*args).notification_recipients
   end
 
+  def self.build_new_issue_recipients(*args)
+    Builder::NewIssue.new(*args).notification_recipients
+  end
+
   def self.build_new_note_recipients(*args)
     Builder::NewNote.new(*args).notification_recipients
   end
@@ -406,6 +410,39 @@ module NotificationRecipientService
 
       def acting_user
         nil
+      end
+    end
+
+    class NewIssue < Default
+      def initialize(target, current_user, action:, custom_action: nil, previous_assignee: nil, skip_current_user: true)
+        super
+      end
+
+      # Get project/group users with CUSTOM notification level
+      # rubocop: disable CodeReuse/ActiveRecord
+      def add_custom_notifications
+        user_ids = []
+
+        # Users with a notification setting on group or project
+        user_ids += user_ids_with_custom_notification_on_new_issue(project)
+        user_ids += user_ids_with_custom_notification_on_new_issue(group)
+
+        # Users with global level custom
+        user_ids_with_project_level_global = user_ids_notifiable_on(project, :global)
+        user_ids_with_group_level_global   = user_ids_notifiable_on(group, :global)
+
+        global_users_ids = user_ids_with_project_level_global.concat(user_ids_with_group_level_global)
+        user_ids += user_ids_with_global_level_custom(global_users_ids, custom_action)
+
+        add_recipients(user_scope.where(id: user_ids), :watch, nil)
+      end
+      # rubocop: enable CodeReuse/ActiveRecord
+
+      def user_ids_with_custom_notification_on_new_issue(resource)
+        return [] unless resource
+        settings = resource.notification_settings
+        scope = settings.where(level: NotificationSetting.levels[:custom], new_issue: true)
+        scope.pluck(:user_id)
       end
     end
   end

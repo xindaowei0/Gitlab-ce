@@ -661,10 +661,10 @@ describe NotificationService, :mailer do
       # User bar is participating on project
       setting = bar.notification_settings_for(project)
       setting.level = :participating
-      setting.new_issue = true
       setting.save
 
-      # User bar has custom notifications for group - explicit setting new_issue to nil
+      # User bar has custom notifications for group without selecting anything
+      # (explicitly setting new_issue to nil)
       setting = bar.notification_settings_for(group)
       setting.level = :custom
       setting.new_issue = nil
