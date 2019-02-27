@@ -61,6 +61,11 @@ The minimum recommended cluster size to run Knative is 3-nodes, 6 vCPUs, and 22.
 1. After the Knative installation has finished, you can wait for the IP address to be displayed in the
    **Knative IP Address** field or retrieve the Istio Ingress IP address by running the following command:
 
+   NOTE: **Note:**
+   Running `kubectl` commands on your cluster requires setting up access to the cluster first. 
+   For clusters created on GKE see [GKE Cluster Access](https://cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl),
+   for other platforms [Install kubectl](https://kubernetes.io/docs/tasks/tools/install-kubectl/).
+
    ```bash
    kubectl get svc --namespace=istio-system knative-ingressgateway -o jsonpath='{.status.loadBalancer.ingress[0].ip} '
    ```
