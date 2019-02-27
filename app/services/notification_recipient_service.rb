@@ -436,14 +436,15 @@ module NotificationRecipientService
 
         add_recipients(user_scope.where(id: user_ids), :watch, nil)
       end
-      # rubocop: enable CodeReuse/ActiveRecord
 
       def user_ids_with_custom_notification_on_new_issue(resource)
         return [] unless resource
+
         settings = resource.notification_settings
         scope = settings.where(level: NotificationSetting.levels[:custom], new_issue: true)
         scope.pluck(:user_id)
       end
+      # rubocop: enable CodeReuse/ActiveRecord
     end
   end
 end
