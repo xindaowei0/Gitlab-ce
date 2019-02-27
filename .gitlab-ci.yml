@@ -303,26 +303,6 @@ review-docs-cleanup:
     - branches@gitlab-org/gitlab-ce
     - branches@gitlab-org/gitlab-ee
 
-##
-# Trigger a docker image build in CNG (Cloud Native GitLab) repository
-#
-cloud-native-image:
-  image: ruby:2.5-alpine
-  before_script: []
-  dependencies: []
-  stage: post-test
-  allow_failure: true
-  variables:
-    GIT_DEPTH: "1"
-  cache: {}
-  when: always
-  script:
-    - gem install gitlab --no-document
-    - CNG_PROJECT_PATH="gitlab-org/build/CNG" BUILD_TRIGGER_TOKEN=$CI_JOB_TOKEN ./scripts/trigger-build cng
-  only:
-    - tags@gitlab-org/gitlab-ce
-    - tags@gitlab-org/gitlab-ee
-
 # Retrieve knapsack and rspec_flaky reports
 retrieve-tests-metadata:
   <<: *tests-metadata-state
