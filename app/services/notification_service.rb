@@ -488,14 +488,16 @@ class NotificationService
   def new_merge_request_email(target, method)
     recipients = NotificationRecipientService.build_recipients(target, target.author, action: "new")
 
-    recipients.each do |recipient|
-      mailer.send(method, recipient.user.id, target.id, recipient.reason).deliver_later
-    end
+    send_new_resource_email(recipients, target, method)
   end
 
   def new_issue_email(target, method)
     recipients = NotificationRecipientService.build_new_issue_recipients(target, target.author, action: "new")
 
+    send_new_resource_email(recipients, target, method)
+  end
+
+  def send_new_resource_email(recipients, target, method)
     recipients.each do |recipient|
       mailer.send(method, recipient.user.id, target.id, recipient.reason).deliver_later
     end

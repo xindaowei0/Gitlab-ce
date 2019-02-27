@@ -123,14 +123,20 @@ module NotificationRecipientService
         add_recipients(target.mentioned_users(user), :mention, NotificationReason::MENTIONED)
       end
 
+      def add_custom_notifications_for_group_and_project(group, project)
+        user_ids = []
+        user_ids += user_ids_notifiable_on(project, :custom)
+        user_ids += user_ids_notifiable_on(group, :custom)
+        user_ids
+      end
+
       # Get project/group users with CUSTOM notification level
       # rubocop: disable CodeReuse/ActiveRecord
       def add_custom_notifications
         user_ids = []
 
         # Users with a notification setting on group or project
-        user_ids += user_ids_notifiable_on(project, :custom)
-        user_ids += user_ids_notifiable_on(group, :custom)
+        user_ids += add_custom_notifications_for_group_and_project(group, project)
 
         # Users with global level custom
         user_ids_with_project_level_global = user_ids_notifiable_on(project, :global)
@@ -414,27 +420,16 @@ module NotificationRecipientService
     end
 
     class NewIssue < Default
-      def initialize(target, current_user, action:, custom_action: nil, previous_assignee: nil, skip_current_user: true)
-        super
-      end
-
       # Get project/group users with CUSTOM notification level
       # rubocop: disable CodeReuse/ActiveRecord
-      def add_custom_notifications
+      def add_custom_notifications_for_group_and_project(group, project)
         user_ids = []
 
-        # Users with a notification setting on group or project
+        # Users with a custom new issue notification setting on group or project
         user_ids += user_ids_with_custom_notification_on_new_issue(project)
         user_ids += user_ids_with_custom_notification_on_new_issue(group)
 
-        # Users with global level custom
-        user_ids_with_project_level_global = user_ids_notifiable_on(project, :global)
-        user_ids_with_group_level_global   = user_ids_notifiable_on(group, :global)
-
-        global_users_ids = user_ids_with_project_level_global.concat(user_ids_with_group_level_global)
-        user_ids += user_ids_with_global_level_custom(global_users_ids, custom_action)
-
-        add_recipients(user_scope.where(id: user_ids), :watch, nil)
+        user_ids
       end
 
       def user_ids_with_custom_notification_on_new_issue(resource)
