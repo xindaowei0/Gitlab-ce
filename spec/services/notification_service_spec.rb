@@ -644,6 +644,41 @@ describe NotificationService, :mailer do
     end
   end
 
+  describe 'New Issues notifications with custom settings' do
+    let(:group) { create(:group) }
+    let(:project) { create(:project, :public, namespace: group) }
+    let(:another_project) { create(:project, :public, namespace: group) }
+    let(:issue) { create :issue, project: project, assignees: [assignee], description: '' }
+
+    let(:foo) { create(:user, username: 'foo') }
+    let(:bar) { create(:user, username: 'bar') }
+
+    before do
+      project.update(namespace_id: group.id)
+      project.add_maintainer(foo)
+      project.save
+
+      # User bar is participating on project
+      setting = bar.notification_settings_for(project)
+      setting.level = :participating
+      setting.new_issue = true
+      setting.save
+
+      # User bar has custom notifications for group - explicit setting new_issue to nil
+      setting = bar.notification_settings_for(group)
+      setting.level = :custom
+      setting.new_issue = nil
+      setting.save
+
+      reset_delivered_emails!
+    end
+
+    it 'does not send an email to bar when a new issue is created' do
+      notification.new_issue(issue, foo)
+      should_not_email(bar)
+    end
+  end
+
   describe 'Issues' do
     let(:group) { create(:group) }
     let(:project) { create(:project, :public, namespace: group) }
