@@ -4,7 +4,7 @@ docs_paths_to_review = helper.changes_by_category[:docs]
 
 unless docs_paths_to_review.empty?
   message 'This merge request adds or changes files that require a review ' \
-    'from the Technical Writing team before or after merging.'
+    'from the Technical Writing team.'
 
   markdown(<<~MARKDOWN)
 ## Documentation review
@@ -13,7 +13,7 @@ The following files require a review from a technical writer (`@marcia`, `@axil`
 
 * #{docs_paths_to_review.map { |path| "`#{path}`" }.join("\n* ")}
 
-See the:
+The review does not need to block merging this merge request. See the:
 
 - [DevOps stages](https://about.gitlab.com/handbook/product/categories/#devops-stages) for the appropriate technical writer for this review.
 - [Documentation workflows](https://docs.gitlab.com/ee/development/documentation/workflow.html) for information on when to assign a merge request for review.
