@@ -441,6 +441,7 @@ setup-test-env:
     kubernetes: active
   except:
     refs:
+      - master
       - /(^docs[\/-].*|.*-docs$)/
 
 .review-base: &review-base
