@@ -4,8 +4,6 @@ module QA
   context 'Create' do
     describe 'Download merge request patch and diff' do
       before(:context) do
-        gitlab_account_username = "@#{Runtime::User.username}"
-
         Runtime::Browser.visit(:gitlab, Page::Main::Login)
         Page::Main::Login.perform(&:sign_in_using_credentials)
 
@@ -13,7 +11,6 @@ module QA
           merge_request.title = 'This is a merge request'
           merge_request.description = 'For downloading patches and diffs'
         end
-
       end
 
       it 'user views merge request email patches' do
