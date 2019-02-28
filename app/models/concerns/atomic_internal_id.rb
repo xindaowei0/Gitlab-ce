@@ -41,7 +41,7 @@ module AtomicInternalId
 
         return value unless scope_value
 
-        scope_attrs = { scope_value.class.table_name.singularize.to_sym => scope_value }
+        scope_attrs = {scope_value.class.table_name.singularize.to_sym => scope_value}
         usage = self.class.table_name.to_sym
 
         if value.present?

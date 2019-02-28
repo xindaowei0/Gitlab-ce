@@ -1,4 +1,4 @@
-shared_examples 'authenticates sessionless user' do |path, format, params|
+shared_examples "authenticates sessionless user" do |path, format, params|
   params ||= {}
 
   before do
@@ -7,14 +7,14 @@ shared_examples 'authenticates sessionless user' do |path, format, params|
 
   let(:user) { create(:user) }
   let(:personal_access_token) { create(:personal_access_token, user: user) }
-  let(:default_params) { { format: format }.merge(params.except(:public) || {}) }
+  let(:default_params) { {format: format}.merge(params.except(:public) || {}) }
 
   context "when the 'personal_access_token' param is populated with the personal access token" do
-    it 'logs the user in' do
+    it "logs the user in" do
       expect(authentication_metrics)
         .to increment(:user_authenticated_counter)
-              .and increment(:user_session_override_counter)
-                     .and increment(:user_sessionless_authentication_counter)
+        .and increment(:user_session_override_counter)
+        .and increment(:user_sessionless_authentication_counter)
 
       get path, params: default_params.merge(private_token: personal_access_token.token)
 
@@ -22,7 +22,7 @@ shared_examples 'authenticates sessionless user' do |path, format, params|
       expect(controller.current_user).to eq(user)
     end
 
-    it 'does not log the user in if page is public', if: params[:public] do
+    it "does not log the user in if page is public", if: params[:public] do
       get path, params: default_params
 
       expect(response).to have_gitlab_http_status(200)
@@ -30,8 +30,8 @@ shared_examples 'authenticates sessionless user' do |path, format, params|
     end
   end
 
-  context 'when the personal access token has no api scope', unless: params[:public] do
-    it 'does not log the user in' do
+  context "when the personal access token has no api scope", unless: params[:public] do
+    it "does not log the user in" do
       expect(authentication_metrics)
         .to increment(:user_unauthenticated_counter)
 
@@ -44,13 +44,13 @@ shared_examples 'authenticates sessionless user' do |path, format, params|
   end
 
   context "when the 'PERSONAL_ACCESS_TOKEN' header is populated with the personal access token" do
-    it 'logs the user in' do
+    it "logs the user in" do
       expect(authentication_metrics)
         .to increment(:user_authenticated_counter)
-              .and increment(:user_session_override_counter)
-                     .and increment(:user_sessionless_authentication_counter)
+        .and increment(:user_session_override_counter)
+        .and increment(:user_sessionless_authentication_counter)
 
-      @request.headers['PRIVATE-TOKEN'] = personal_access_token.token
+      @request.headers["PRIVATE-TOKEN"] = personal_access_token.token
       get path, params: default_params
 
       expect(response).to have_gitlab_http_status(200)
@@ -61,8 +61,8 @@ shared_examples 'authenticates sessionless user' do |path, format, params|
     it "logs the user in" do
       expect(authentication_metrics)
         .to increment(:user_authenticated_counter)
-              .and increment(:user_session_override_counter)
-                     .and increment(:user_sessionless_authentication_counter)
+        .and increment(:user_session_override_counter)
+        .and increment(:user_sessionless_authentication_counter)
 
       get path, params: default_params.merge(feed_token: user.feed_token)
 
@@ -75,7 +75,7 @@ shared_examples 'authenticates sessionless user' do |path, format, params|
       expect(authentication_metrics)
         .to increment(:user_unauthenticated_counter)
 
-      get path, params: default_params.merge(feed_token: 'token')
+      get path, params: default_params.merge(feed_token: "token")
 
       expect(response.status).not_to eq 200
     end
@@ -85,7 +85,7 @@ shared_examples 'authenticates sessionless user' do |path, format, params|
     expect(authentication_metrics)
       .to increment(:user_unauthenticated_counter)
 
-    get path, params: default_params.merge(private_token: 'token')
+    get path, params: default_params.merge(private_token: "token")
 
     expect(response.status).not_to eq(200)
   end

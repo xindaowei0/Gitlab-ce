@@ -10,8 +10,8 @@ module Emails
 
       mail(to: recipient,
            subject: auto_devops_disabled_subject(@project.name)) do |format|
-        format.html { render layout: 'mailer' }
-        format.text { render layout: 'mailer' }
+        format.html { render layout: "mailer" }
+        format.text { render layout: "mailer" }
       end
     end
 

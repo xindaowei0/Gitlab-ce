@@ -9,10 +9,10 @@ module Ci
 
     alias_attribute :secret_value, :value
 
-    validates :key, uniqueness: { scope: :pipeline_id }
+    validates :key, uniqueness: {scope: :pipeline_id}
 
     def hook_attrs
-      { key: key, value: value }
+      {key: key, value: value}
     end
   end
 end

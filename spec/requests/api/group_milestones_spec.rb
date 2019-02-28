@@ -1,14 +1,14 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe API::GroupMilestones do
   let(:user) { create(:user) }
   let(:group) { create(:group, :private) }
   let(:project) { create(:project, namespace: group) }
   let!(:group_member) { create(:group_member, group: group, user: user) }
-  let!(:closed_milestone) { create(:closed_milestone, group: group, title: 'version1', description: 'closed milestone') }
-  let!(:milestone) { create(:milestone, group: group, title: 'version2', description: 'open milestone') }
+  let!(:closed_milestone) { create(:closed_milestone, group: group, title: "version1", description: "closed milestone") }
+  let!(:milestone) { create(:milestone, group: group, title: "version2", description: "open milestone") }
 
-  it_behaves_like 'group and project milestones', "/groups/:id/milestones" do
+  it_behaves_like "group and project milestones", "/groups/:id/milestones" do
     let(:route) { "/groups/#{group.id}/milestones" }
   end
 

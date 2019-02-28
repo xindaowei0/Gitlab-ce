@@ -69,7 +69,7 @@ module Gitlab
       end
 
       def error_message
-        header = 'Too many SQL queries were executed'
+        header = "Too many SQL queries were executed"
         header = "#{header} in #{action}" if action
 
         "#{header}: a maximum of #{THRESHOLD} is allowed but #{count} SQL queries were executed"

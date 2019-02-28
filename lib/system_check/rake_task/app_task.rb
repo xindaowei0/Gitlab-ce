@@ -7,7 +7,7 @@ module SystemCheck
       extend RakeTaskHelpers
 
       def self.name
-        'GitLab App'
+        "GitLab App"
       end
 
       def self.checks
@@ -30,7 +30,7 @@ module SystemCheck
           SystemCheck::App::RubyVersionCheck,
           SystemCheck::App::GitVersionCheck,
           SystemCheck::App::GitUserDefaultSSHConfigCheck,
-          SystemCheck::App::ActiveUsersCheck
+          SystemCheck::App::ActiveUsersCheck,
         ]
       end
     end

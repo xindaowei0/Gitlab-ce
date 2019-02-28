@@ -6,7 +6,7 @@ class AddForeignKeyToMergeRequests < ActiveRecord::Migration[4.2]
   disable_ddl_transaction!
 
   class MergeRequest < ActiveRecord::Base
-    self.table_name = 'merge_requests'
+    self.table_name = "merge_requests"
     include ::EachBatch
   end
 
@@ -25,7 +25,7 @@ class AddForeignKeyToMergeRequests < ActiveRecord::Migration[4.2]
 
     unless foreign_key_exists?(:merge_requests, column: :head_pipeline_id)
       add_concurrent_foreign_key(:merge_requests, :ci_pipelines,
-                                 column: :head_pipeline_id, on_delete: :nullify)
+        column: :head_pipeline_id, on_delete: :nullify)
     end
   end
 

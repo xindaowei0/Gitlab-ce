@@ -1,7 +1,7 @@
 namespace :plugins do
-  desc 'Validate existing plugins'
+  desc "Validate existing plugins"
   task validate: :environment do
-    puts 'Validating plugins from /plugins directory'
+    puts "Validating plugins from /plugins directory"
 
     Gitlab::Plugin.files.each do |file|
       success, message = Gitlab::Plugin.execute(file, Gitlab::DataBuilder::Push::SAMPLE_DATA)

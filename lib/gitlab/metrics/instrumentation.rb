@@ -149,9 +149,9 @@ module Gitlab
         # method also accepts them.
         args_signature =
           if method.arity == 0
-            ''
+            ""
           else
-            '*args'
+            "*args"
           end
 
         proxy_module.class_eval <<-EOF, __FILE__, __LINE__ + 1

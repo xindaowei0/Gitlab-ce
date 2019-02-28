@@ -4,13 +4,13 @@ module QA
   module Page
     module Profile
       class SSHKeys < Page::Base
-        view 'app/views/profiles/keys/_form.html.haml' do
+        view "app/views/profiles/keys/_form.html.haml" do
           element :key_title_field
           element :key_public_key_field
           element :add_key_button
         end
 
-        view 'app/views/profiles/keys/_key_details.html.haml' do
+        view "app/views/profiles/keys/_key_details.html.haml" do
           element :delete_key_button
         end
 

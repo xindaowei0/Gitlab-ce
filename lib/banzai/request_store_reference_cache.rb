@@ -4,9 +4,9 @@ module Banzai
   module RequestStoreReferenceCache
     def cached_call(request_store_key, cache_key, path: [])
       if Gitlab::SafeRequestStore.active?
-        cache = Gitlab::SafeRequestStore[request_store_key] ||= Hash.new do |hash, key|
+        cache = Gitlab::SafeRequestStore[request_store_key] ||= Hash.new { |hash, key|
           hash[key] = Hash.new { |h, k| h[k] = {} }
-        end
+        }
 
         cache = cache.dig(*path) if path.any?
 

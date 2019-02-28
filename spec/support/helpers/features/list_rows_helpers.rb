@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 # These helpers allow you to access rows in the list
 #
 # Usage:
@@ -15,11 +16,11 @@ module Spec
       module Features
         module ListRowsHelpers
           def first_row
-            page.all('ul.content-list > li')[0]
+            page.all("ul.content-list > li")[0]
           end
 
           def second_row
-            page.all('ul.content-list > li')[1]
+            page.all("ul.content-list > li")[1]
           end
         end
       end

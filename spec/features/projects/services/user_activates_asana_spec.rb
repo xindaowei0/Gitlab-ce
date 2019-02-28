@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'User activates Asana' do
+describe "User activates Asana" do
   let(:project) { create(:project) }
   let(:user) { create(:user) }
 
@@ -10,15 +10,15 @@ describe 'User activates Asana' do
 
     visit(project_settings_integrations_path(project))
 
-    click_link('Asana')
+    click_link("Asana")
   end
 
-  it 'activates service' do
-    check('Active')
-    fill_in('Api key', with: 'verySecret')
-    fill_in('Restrict to branch', with: 'verySecret')
-    click_button('Save')
+  it "activates service" do
+    check("Active")
+    fill_in("Api key", with: "verySecret")
+    fill_in("Restrict to branch", with: "verySecret")
+    click_button("Save")
 
-    expect(page).to have_content('Asana activated.')
+    expect(page).to have_content("Asana activated.")
   end
 end

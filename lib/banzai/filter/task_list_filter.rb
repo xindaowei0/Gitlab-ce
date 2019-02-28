@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'task_list/filter'
+require "task_list/filter"
 
 # Generated HTML is transformed back to GFM by:
 # - app/assets/javascripts/behaviors/markdown/nodes/ordered_task_list.js

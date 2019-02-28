@@ -3,7 +3,7 @@
 module Gitlab
   module GithubImport
     def self.refmap
-      [:heads, :tags, '+refs/pull/*/head:refs/merge-requests/*/head']
+      [:heads, :tags, "+refs/pull/*/head:refs/merge-requests/*/head"]
     end
 
     def self.new_client_for(project, token: nil, parallel: true)
@@ -14,7 +14,7 @@ module Gitlab
 
     # Returns the ID of the ghost user.
     def self.ghost_user_id
-      key = 'github-import/ghost-user-id'
+      key = "github-import/ghost-user-id"
 
       Caching.read_integer(key) || Caching.write(key, User.select(:id).ghost.id)
     end

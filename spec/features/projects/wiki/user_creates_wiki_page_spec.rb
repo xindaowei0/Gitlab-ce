@@ -70,9 +70,9 @@ describe "User creates wiki page" do
 
         expect(current_path).to eq(project_wiki_path(project, "home"))
         expect(page).to have_content("test GitLab API doc Rake tasks Wiki header")
-                   .and have_content("Home")
-                   .and have_content("Last edited by #{user.name}")
-                   .and have_header_with_correct_id_and_link(1, "Wiki header", "wiki-header")
+          .and have_content("Home")
+          .and have_content("Last edited by #{user.name}")
+          .and have_header_with_correct_id_and_link(1, "Wiki header", "wiki-header")
 
         click_link("test")
 
@@ -141,7 +141,7 @@ describe "User creates wiki page" do
         end
       end
 
-      it_behaves_like 'wiki file attachments'
+      it_behaves_like "wiki file attachments"
     end
 
     context "in a group namespace", :js do
@@ -159,15 +159,15 @@ describe "User creates wiki page" do
         end
 
         expect(page).to have_content("Home")
-                   .and have_content("Last edited by #{user.name}")
-                   .and have_content("My awesome wiki!")
+          .and have_content("Last edited by #{user.name}")
+          .and have_content("My awesome wiki!")
       end
     end
   end
 
   context "when wiki is not empty", :js do
     before do
-      create(:wiki_page, wiki: wiki, attrs: { title: 'home', content: 'Home page' })
+      create(:wiki_page, wiki: wiki, attrs: {title: "home", content: "Home page"})
 
       visit(project_wikis_path(project))
     end
@@ -195,8 +195,8 @@ describe "User creates wiki page" do
           end
 
           expect(page).to have_content("foo")
-                     .and have_content("Last edited by #{user.name}")
-                     .and have_content("My awesome wiki!")
+            .and have_content("Last edited by #{user.name}")
+            .and have_content("My awesome wiki!")
         end
 
         it "creates a page with spaces in the name" do
@@ -218,8 +218,8 @@ describe "User creates wiki page" do
           end
 
           expect(page).to have_content("Spaces in the name")
-                     .and have_content("Last edited by #{user.name}")
-                     .and have_content("My awesome wiki!")
+            .and have_content("Last edited by #{user.name}")
+            .and have_content("My awesome wiki!")
         end
 
         it "creates a page with hyphens in the name" do
@@ -241,8 +241,8 @@ describe "User creates wiki page" do
           end
 
           expect(page).to have_content("hyphens in the name")
-                     .and have_content("Last edited by #{user.name}")
-                     .and have_content("My awesome wiki!")
+            .and have_content("Last edited by #{user.name}")
+            .and have_content("My awesome wiki!")
         end
       end
 
@@ -288,38 +288,38 @@ describe "User creates wiki page" do
           end
 
           expect(page).to have_content("foo")
-                     .and have_content("Last edited by #{user.name}")
-                     .and have_content("My awesome wiki!")
+            .and have_content("Last edited by #{user.name}")
+            .and have_content("My awesome wiki!")
         end
       end
     end
   end
 
-  describe 'sidebar feature' do
-    context 'when there are some existing pages' do
+  describe "sidebar feature" do
+    context "when there are some existing pages" do
       before do
-        create(:wiki_page, wiki: wiki, attrs: { title: 'home', content: 'home' })
-        create(:wiki_page, wiki: wiki, attrs: { title: 'another', content: 'another' })
+        create(:wiki_page, wiki: wiki, attrs: {title: "home", content: "home"})
+        create(:wiki_page, wiki: wiki, attrs: {title: "another", content: "another"})
       end
 
-      it 'renders a default sidebar when there is no customized sidebar' do
+      it "renders a default sidebar when there is no customized sidebar" do
         visit(project_wikis_path(project))
 
-        expect(page).to have_content('another')
-        expect(page).to have_content('More Pages')
+        expect(page).to have_content("another")
+        expect(page).to have_content("More Pages")
       end
 
-      context 'when there is a customized sidebar' do
+      context "when there is a customized sidebar" do
         before do
-          create(:wiki_page, wiki: wiki, attrs: { title: '_sidebar', content: 'My customized sidebar' })
+          create(:wiki_page, wiki: wiki, attrs: {title: "_sidebar", content: "My customized sidebar"})
         end
 
-        it 'renders my customized sidebar instead of the default one' do
+        it "renders my customized sidebar instead of the default one" do
           visit(project_wikis_path(project))
 
-          expect(page).to have_content('My customized sidebar')
-          expect(page).to have_content('More Pages')
-          expect(page).not_to have_content('Another')
+          expect(page).to have_content("My customized sidebar")
+          expect(page).to have_content("More Pages")
+          expect(page).not_to have_content("Another")
         end
       end
     end

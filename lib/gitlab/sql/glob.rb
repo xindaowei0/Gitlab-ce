@@ -10,9 +10,9 @@ module Gitlab
       def to_like(pattern)
         <<~SQL
           REPLACE(REPLACE(REPLACE(#{pattern},
-                                  #{q('%')}, #{q('\\%')}),
-                          #{q('_')}, #{q('\\_')}),
-                  #{q('*')}, #{q('%')})
+                                  #{q("%")}, #{q('\\%')}),
+                          #{q("_")}, #{q('\\_')}),
+                  #{q("*")}, #{q("%")})
         SQL
       end
 

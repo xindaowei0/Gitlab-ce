@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'shared/notes/_form' do
+describe "shared/notes/_form" do
   include Devise::Test::ControllerHelpers
 
   let(:user) { create(:user) }
@@ -20,8 +20,8 @@ describe 'shared/notes/_form' do
     context "with a note on #{noteable}" do
       let(:note) { build(:"note_on_#{noteable}", project: project) }
 
-      it 'says that markdown and quick actions are supported' do
-        expect(rendered).to have_content('Markdown and quick actions are supported')
+      it "says that markdown and quick actions are supported" do
+        expect(rendered).to have_content("Markdown and quick actions are supported")
       end
     end
   end

@@ -18,7 +18,7 @@ module Boards
       private
 
       def issue_params
-        { label_ids: [list.label_id] }
+        {label_ids: [list.label_id]}
       end
 
       def board

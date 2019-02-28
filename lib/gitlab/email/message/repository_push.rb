@@ -14,7 +14,7 @@ module Gitlab
         delegate :username, to: :author, prefix: :author
 
         def initialize(notify, project_id, opts = {})
-          raise ArgumentError, 'Missing options: author_id, ref, action' unless
+          raise ArgumentError, "Missing options: author_id, ref, action" unless
             opts[:author_id] && opts[:ref] && opts[:action]
 
           @notify = notify
@@ -52,7 +52,7 @@ module Gitlab
         end
 
         def compare
-          @opts[:compare] if @opts[:compare]
+          @opts[:compare]
         end
 
         def diff_refs
@@ -79,11 +79,11 @@ module Gitlab
           @action_name ||=
             case @action
             when :create
-              'pushed new'
+              "pushed new"
             when :delete
-              'deleted'
+              "deleted"
             else
-              'pushed to'
+              "pushed to"
             end
         end
 
@@ -92,7 +92,7 @@ module Gitlab
         end
 
         def ref_type
-          @ref_type ||= Gitlab::Git.tag_ref?(@ref) ? 'tag' : 'branch'
+          @ref_type ||= Gitlab::Git.tag_ref?(@ref) ? "tag" : "branch"
         end
 
         def target_url
@@ -118,10 +118,10 @@ module Gitlab
         end
 
         def subject
-          subject_text = ['[Git]']
+          subject_text = ["[Git]"]
           subject_text << "[#{project.full_path}]"
           subject_text << "[#{ref_name}]" if @action == :push
-          subject_text << ' '
+          subject_text << " "
 
           if @action == :push && commits
             if commits.length > 1

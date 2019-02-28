@@ -39,7 +39,7 @@ class RemoveDotAtomPathEndingOfProjects < ActiveRecord::Migration[4.2]
     private
 
     def cleaned_path
-      @_cleaned_path ||= @path.gsub(/\.atom\z/, '-atom')
+      @_cleaned_path ||= @path.gsub(/\.atom\z/, "-atom")
     end
 
     def path_exists?(path)
@@ -53,7 +53,7 @@ class RemoveDotAtomPathEndingOfProjects < ActiveRecord::Migration[4.2]
 
   def up
     projects_with_dot_atom.each do |project|
-      project_path = ProjectPath.new(project['path'], project['id'], project['namespace_path'], project['namespace_id'])
+      project_path = ProjectPath.new(project["path"], project["id"], project["namespace_path"], project["namespace_id"])
       clean_path(project_path) if rename_project_repo(project_path)
     end
   end

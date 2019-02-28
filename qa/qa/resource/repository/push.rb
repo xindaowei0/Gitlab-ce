@@ -1,22 +1,22 @@
 # frozen_string_literal: true
 
-require 'pathname'
+require "pathname"
 
 module QA
   module Resource
     module Repository
       class Push < Base
         attr_accessor :file_name, :file_content, :commit_message,
-                      :branch_name, :new_branch, :output, :repository_http_uri,
-                      :repository_ssh_uri, :ssh_key, :user, :use_lfs
+          :branch_name, :new_branch, :output, :repository_http_uri,
+          :repository_ssh_uri, :ssh_key, :user, :use_lfs
 
         attr_writer :remote_branch
 
         def initialize
-          @file_name = 'file.txt'
-          @file_content = '# This is test file'
+          @file_name = "file.txt"
+          @file_content = "# This is test file"
           @commit_message = "This is a test commit"
-          @branch_name = 'master'
+          @branch_name = "master"
           @new_branch = true
           @repository_http_uri = ""
           @ssh_key = nil
@@ -36,7 +36,7 @@ module QA
         def files=(files)
           if !files.is_a?(Array) ||
               files.empty? ||
-              files.any? { |file| !file.has_key?(:name) || !file.has_key?(:content) }
+              files.any? { |file| !file.key?(:name) || !file.key?(:content) }
             raise ArgumentError, "Please provide an array of hashes e.g.: [{name: 'file1', content: 'foo'}]"
           end
 
@@ -45,7 +45,7 @@ module QA
 
         def fabricate!
           Git::Repository.perform do |repository|
-            @output = ''
+            @output = ""
 
             if ssh_key
               repository.uri = repository_ssh_uri
@@ -57,8 +57,8 @@ module QA
 
             repository.use_lfs = use_lfs
 
-            username = 'GitLab QA'
-            email = 'root@gitlab.com'
+            username = "GitLab QA"
+            email = "root@gitlab.com"
 
             if user
               repository.username = user.username

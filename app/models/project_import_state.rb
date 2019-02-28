@@ -70,7 +70,7 @@ class ProjectImportState < ActiveRecord::Base
     @errors = original_errors
   end
 
-  alias_method :no_import?, :none?
+  alias no_import? none?
 
   def in_progress?
     scheduled? || started?
@@ -78,7 +78,7 @@ class ProjectImportState < ActiveRecord::Base
 
   def started?
     # import? does SQL work so only run it if it looks like there's an import running
-    status == 'started' && project.import?
+    status == "started" && project.import?
   end
 
   def remove_jid

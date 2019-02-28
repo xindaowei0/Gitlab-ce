@@ -2,7 +2,7 @@
 
 module Projects
   class AfterImportService
-    RESERVED_REF_PREFIXES = Repository::RESERVED_REFS_NAMES.map { |n| File.join('refs', n, '/') }
+    RESERVED_REF_PREFIXES = Repository::RESERVED_REFS_NAMES.map { |n| File.join("refs", n, "/") }
 
     def initialize(project)
       @project = project
@@ -14,7 +14,8 @@ module Projects
       end
     rescue Projects::HousekeepingService::LeaseTaken => e
       Rails.logger.info(
-        "Could not perform housekeeping for project #{@project.full_path} (#{@project.id}): #{e}")
+        "Could not perform housekeeping for project #{@project.full_path} (#{@project.id}): #{e}"
+      )
     end
 
     private

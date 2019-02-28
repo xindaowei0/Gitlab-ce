@@ -46,12 +46,14 @@ module SnippetsHelper
   def matching_lines(lined_content, surrounding_lines, query)
     used_lines = []
     lined_content.each_with_index do |line, line_number|
-      used_lines.concat bounded_line_numbers(
-        line_number,
-        0,
-        lined_content.size,
-        surrounding_lines
-      ) if line.downcase.include?(query.downcase)
+      if line.downcase.include?(query.downcase)
+        used_lines.concat bounded_line_numbers(
+          line_number,
+          0,
+          lined_content.size,
+          surrounding_lines
+        )
+      end
     end
 
     used_lines.uniq.sort
@@ -84,7 +86,7 @@ module SnippetsHelper
         # Non-consecutive line, add chunk to chunk array.
         snippet_chunks << {
           data: snippet_chunk.join("\n"),
-          start_line: snippet_start_line + 1
+          start_line: snippet_start_line + 1,
         }
 
         # Start a new chunk.
@@ -97,11 +99,11 @@ module SnippetsHelper
     # Add final chunk to chunk array
     snippet_chunks << {
       data: snippet_chunk.join("\n"),
-      start_line: snippet_start_line + 1
+      start_line: snippet_start_line + 1,
     }
 
     # Return snippet with chunk array
-    { snippet_object: snippet, snippet_chunks: snippet_chunks }
+    {snippet_object: snippet, snippet_chunks: snippet_chunks}
   end
 
   def snippet_embed
@@ -113,21 +115,21 @@ module SnippetsHelper
     return if blob.empty? || blob.binary? || blob.stored_externally?
 
     snippet_raw_url = if @snippet.is_a?(PersonalSnippet)
-                        raw_snippet_url(@snippet)
-                      else
-                        raw_project_snippet_url(@snippet.project, @snippet)
-                      end
+      raw_snippet_url(@snippet)
+    else
+      raw_project_snippet_url(@snippet.project, @snippet)
+    end
 
-    link_to external_snippet_icon('doc-code'), snippet_raw_url, class: 'btn', target: '_blank', rel: 'noopener noreferrer', title: 'Open raw'
+    link_to external_snippet_icon("doc-code"), snippet_raw_url, class: "btn", target: "_blank", rel: "noopener noreferrer", title: "Open raw"
   end
 
   def embedded_snippet_download_button
     download_url = if @snippet.is_a?(PersonalSnippet)
-                     raw_snippet_url(@snippet, inline: false)
-                   else
-                     raw_project_snippet_url(@snippet.project, @snippet, inline: false)
-                   end
+      raw_snippet_url(@snippet, inline: false)
+    else
+      raw_project_snippet_url(@snippet.project, @snippet, inline: false)
+    end
 
-    link_to external_snippet_icon('download'), download_url, class: 'btn', target: '_blank', title: 'Download', rel: 'noopener noreferrer'
+    link_to external_snippet_icon("download"), download_url, class: "btn", target: "_blank", title: "Download", rel: "noopener noreferrer"
   end
 end

@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe "Dashboard Feed" do
   describe "GET /" do
@@ -9,21 +9,21 @@ describe "Dashboard Feed" do
         personal_access_token = create(:personal_access_token, user: user)
 
         visit dashboard_projects_path(:atom, private_token: personal_access_token.token)
-        expect(body).to have_selector('feed title')
+        expect(body).to have_selector("feed title")
       end
     end
 
     context "projects atom feed via feed token" do
       it "renders projects atom feed" do
         visit dashboard_projects_path(:atom, feed_token: user.feed_token)
-        expect(body).to have_selector('feed title')
+        expect(body).to have_selector("feed title")
       end
     end
 
-    context 'feed content' do
+    context "feed content" do
       let(:project) { create(:project) }
-      let(:issue) { create(:issue, project: project, author: user, description: '') }
-      let(:note) { create(:note, noteable: issue, author: user, note: 'Bug confirmed', project: project) }
+      let(:issue) { create(:issue, project: project, author: user, description: "") }
+      let(:note) { create(:note, noteable: issue, author: user, note: "Bug confirmed", project: project) }
 
       before do
         project.add_maintainer(user)

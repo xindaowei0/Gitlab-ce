@@ -4,14 +4,16 @@ class ProjectWiki
   include Gitlab::ShellAdapter
   include Storage::LegacyProjectWiki
 
-  MARKUPS = {
-    'Markdown' => :markdown,
-    'RDoc'     => :rdoc,
-    'AsciiDoc' => :asciidoc
-  }.freeze unless defined?(MARKUPS)
+  unless defined?(MARKUPS)
+    MARKUPS = {
+      "Markdown" => :markdown,
+      "RDoc" => :rdoc,
+      "AsciiDoc" => :asciidoc,
+    }.freeze
+  end
 
   CouldNotCreateWikiError = Class.new(StandardError)
-  SIDEBAR = '_sidebar'
+  SIDEBAR = "_sidebar"
 
   # Returns a string describing what went wrong after
   # an operation fails.
@@ -26,15 +28,15 @@ class ProjectWiki
   delegate :repository_storage, :hashed_storage?, to: :project
 
   def path
-    @project.path + '.wiki'
+    @project.path + ".wiki"
   end
 
   def full_path
-    @project.full_path + '.wiki'
+    @project.full_path + ".wiki"
   end
 
   # @deprecated use full_path when you need it for an URL route or disk_path when you want to point to the filesystem
-  alias_method :path_with_namespace, :full_path
+  alias path_with_namespace full_path
 
   def web_url
     Gitlab::Routing.url_helpers.project_wiki_url(@project, :home)
@@ -53,14 +55,14 @@ class ProjectWiki
   end
 
   def wiki_base_path
-    [Gitlab.config.gitlab.relative_url_root, '/', @project.full_path, '/wikis'].join('')
+    [Gitlab.config.gitlab.relative_url_root, "/", @project.full_path, "/wikis"].join("")
   end
 
   # Returns the Gitlab::Git::Wiki object.
   def wiki
     @wiki ||= begin
       gl_repository = Gitlab::GlRepository.gl_repository(project, true)
-      raw_repository = Gitlab::Git::Repository.new(project.repository_storage, disk_path + '.git', gl_repository, full_path)
+      raw_repository = Gitlab::Git::Repository.new(project.repository_storage, disk_path + ".git", gl_repository, full_path)
 
       create_repo!(raw_repository) unless raw_repository.exists?
 
@@ -73,7 +75,7 @@ class ProjectWiki
   end
 
   def has_home_page?
-    !!find_page('home')
+    !!find_page("home")
   end
 
   def empty?
@@ -168,7 +170,7 @@ class ProjectWiki
       git_ssh_url: ssh_url_to_repo,
       git_http_url: http_url_to_repo,
       path_with_namespace: full_path,
-      default_branch: default_branch
+      default_branch: default_branch,
     }
   end
 
@@ -187,10 +189,10 @@ class ProjectWiki
     git_user = Gitlab::Git::User.from_gitlab(@user)
 
     Gitlab::Git::Wiki::CommitDetails.new(@user.id,
-                                         git_user.username,
-                                         git_user.name,
-                                         git_user.email,
-                                         commit_message)
+      git_user.username,
+      git_user.name,
+      git_user.email,
+      commit_message)
   end
 
   def default_message(action, title)

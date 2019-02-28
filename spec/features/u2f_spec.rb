@@ -1,19 +1,19 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'Using U2F (Universal 2nd Factor) Devices for Authentication', :js do
+describe "Using U2F (Universal 2nd Factor) Devices for Authentication", :js do
   def manage_two_factor_authentication
-    click_on 'Manage two-factor authentication'
+    click_on "Manage two-factor authentication"
     expect(page).to have_content("Set up new U2F device")
     wait_for_requests
   end
 
-  def register_u2f_device(u2f_device = nil, name: 'My device')
+  def register_u2f_device(u2f_device = nil, name: "My device")
     u2f_device ||= FakeU2fDevice.new(page, name)
     u2f_device.respond_to_u2f_registration
-    click_on 'Set up new U2F device'
-    expect(page).to have_content('Your device was successfully set up')
+    click_on "Set up new U2F device"
+    expect(page).to have_content("Your device was successfully set up")
     fill_in "Pick a name", with: name
-    click_on 'Register U2F device'
+    click_on "Register U2F device"
     u2f_device
   end
 
@@ -25,21 +25,21 @@ describe 'Using U2F (Universal 2nd Factor) Devices for Authentication', :js do
       user.update_attribute(:otp_required_for_login, true)
     end
 
-    describe 'when 2FA via OTP is disabled' do
+    describe "when 2FA via OTP is disabled" do
       before do
         user.update_attribute(:otp_required_for_login, false)
       end
 
-      it 'does not allow registering a new device' do
+      it "does not allow registering a new device" do
         visit profile_account_path
-        click_on 'Enable two-factor authentication'
+        click_on "Enable two-factor authentication"
 
-        expect(page).to have_button('Set up new U2F device', disabled: true)
+        expect(page).to have_button("Set up new U2F device", disabled: true)
       end
     end
 
-    describe 'when 2FA via OTP is enabled' do
-      it 'allows registering a new device with a name' do
+    describe "when 2FA via OTP is enabled" do
+      it "allows registering a new device with a name" do
         visit profile_account_path
         manage_two_factor_authentication
         expect(page).to have_content("You've already enabled two-factor authentication using one time password authenticators")
@@ -47,48 +47,48 @@ describe 'Using U2F (Universal 2nd Factor) Devices for Authentication', :js do
         u2f_device = register_u2f_device
 
         expect(page).to have_content(u2f_device.name)
-        expect(page).to have_content('Your U2F device was registered')
+        expect(page).to have_content("Your U2F device was registered")
       end
 
-      it 'allows registering more than one device' do
+      it "allows registering more than one device" do
         visit profile_account_path
 
         # First device
         manage_two_factor_authentication
         first_device = register_u2f_device
-        expect(page).to have_content('Your U2F device was registered')
+        expect(page).to have_content("Your U2F device was registered")
 
         # Second device
-        second_device = register_u2f_device(name: 'My other device')
-        expect(page).to have_content('Your U2F device was registered')
+        second_device = register_u2f_device(name: "My other device")
+        expect(page).to have_content("Your U2F device was registered")
 
         expect(page).to have_content(first_device.name)
         expect(page).to have_content(second_device.name)
         expect(U2fRegistration.count).to eq(2)
       end
 
-      it 'allows deleting a device' do
+      it "allows deleting a device" do
         visit profile_account_path
         manage_two_factor_authentication
         expect(page).to have_content("You've already enabled two-factor authentication using one time password authenticators")
 
         first_u2f_device = register_u2f_device
-        second_u2f_device = register_u2f_device(name: 'My other device')
+        second_u2f_device = register_u2f_device(name: "My other device")
 
         accept_confirm { click_on "Delete", match: :first }
 
-        expect(page).to have_content('Successfully deleted')
+        expect(page).to have_content("Successfully deleted")
         expect(page.body).not_to match(first_u2f_device.name)
         expect(page).to have_content(second_u2f_device.name)
       end
     end
 
-    it 'allows the same device to be registered for multiple users' do
+    it "allows the same device to be registered for multiple users" do
       # First user
       visit profile_account_path
       manage_two_factor_authentication
       u2f_device = register_u2f_device
-      expect(page).to have_content('Your U2F device was registered')
+      expect(page).to have_content("Your U2F device was registered")
       gitlab_sign_out
 
       # Second user
@@ -96,8 +96,8 @@ describe 'Using U2F (Universal 2nd Factor) Devices for Authentication', :js do
       user.update_attribute(:otp_required_for_login, true)
       visit profile_account_path
       manage_two_factor_authentication
-      register_u2f_device(u2f_device, name: 'My other device')
-      expect(page).to have_content('Your U2F device was registered')
+      register_u2f_device(u2f_device, name: "My other device")
+      expect(page).to have_content("Your U2F device was registered")
 
       expect(U2fRegistration.count).to eq(2)
     end
@@ -109,9 +109,9 @@ describe 'Using U2F (Universal 2nd Factor) Devices for Authentication', :js do
 
         # Have the "u2f device" respond with bad data
         page.execute_script("u2f.register = function(_,_,_,callback) { callback('bad response'); };")
-        click_on 'Set up new U2F device'
-        expect(page).to have_content('Your device was successfully set up')
-        click_on 'Register U2F device'
+        click_on "Set up new U2F device"
+        expect(page).to have_content("Your device was successfully set up")
+        click_on "Register U2F device"
 
         expect(U2fRegistration.count).to eq(0)
         expect(page).to have_content("The form contains the following error")
@@ -124,15 +124,15 @@ describe 'Using U2F (Universal 2nd Factor) Devices for Authentication', :js do
 
         # Failed registration
         page.execute_script("u2f.register = function(_,_,_,callback) { callback('bad response'); };")
-        click_on 'Set up new U2F device'
-        expect(page).to have_content('Your device was successfully set up')
-        click_on 'Register U2F device'
+        click_on "Set up new U2F device"
+        expect(page).to have_content("Your device was successfully set up")
+        click_on "Register U2F device"
         expect(page).to have_content("The form contains the following error")
 
         # Successful registration
         register_u2f_device
 
-        expect(page).to have_content('Your U2F device was registered')
+        expect(page).to have_content("Your U2F device was registered")
         expect(U2fRegistration.count).to eq(1)
       end
     end
@@ -158,7 +158,7 @@ describe 'Using U2F (Universal 2nd Factor) Devices for Authentication', :js do
 
         @u2f_device.respond_to_u2f_authentication
 
-        expect(page).to have_css('.sign-out-link', visible: false)
+        expect(page).to have_css(".sign-out-link", visible: false)
       end
     end
 
@@ -169,7 +169,7 @@ describe 'Using U2F (Universal 2nd Factor) Devices for Authentication', :js do
 
         @u2f_device.respond_to_u2f_authentication
 
-        expect(page).to have_css('.sign-out-link', visible: false)
+        expect(page).to have_css(".sign-out-link", visible: false)
       end
     end
 
@@ -181,13 +181,13 @@ describe 'Using U2F (Universal 2nd Factor) Devices for Authentication', :js do
           current_user.update_attribute(:otp_required_for_login, true)
           visit profile_account_path
           manage_two_factor_authentication
-          register_u2f_device(name: 'My other device')
+          register_u2f_device(name: "My other device")
           gitlab_sign_out
 
           # Try authenticating user with the old U2F device
           gitlab_sign_in(current_user)
           @u2f_device.respond_to_u2f_authentication
-          expect(page).to have_content('Authentication via U2F device failed')
+          expect(page).to have_content("Authentication via U2F device failed")
         end
       end
 
@@ -205,18 +205,18 @@ describe 'Using U2F (Universal 2nd Factor) Devices for Authentication', :js do
           gitlab_sign_in(current_user)
           @u2f_device.respond_to_u2f_authentication
 
-          expect(page).to have_css('.sign-out-link', visible: false)
+          expect(page).to have_css(".sign-out-link", visible: false)
         end
       end
     end
 
     describe "when a given U2F device has not been registered" do
       it "does not allow logging in with that particular device" do
-        unregistered_device = FakeU2fDevice.new(page, 'My device')
+        unregistered_device = FakeU2fDevice.new(page, "My device")
         gitlab_sign_in(user)
         unregistered_device.respond_to_u2f_authentication
 
-        expect(page).to have_content('Authentication via U2F device failed')
+        expect(page).to have_content("Authentication via U2F device failed")
       end
     end
 
@@ -232,7 +232,7 @@ describe 'Using U2F (Universal 2nd Factor) Devices for Authentication', :js do
         # Register second device
         visit profile_two_factor_auth_path
         expect(page).to have_content("Your U2F device needs to be set up.")
-        second_device = register_u2f_device(name: 'My other device')
+        second_device = register_u2f_device(name: "My other device")
         gitlab_sign_out
 
         # Authenticate as both devices
@@ -240,7 +240,7 @@ describe 'Using U2F (Universal 2nd Factor) Devices for Authentication', :js do
           gitlab_sign_in(user)
           device.respond_to_u2f_authentication
 
-          expect(page).to have_css('.sign-out-link', visible: false)
+          expect(page).to have_css(".sign-out-link", visible: false)
 
           gitlab_sign_out
         end
@@ -261,21 +261,21 @@ describe 'Using U2F (Universal 2nd Factor) Devices for Authentication', :js do
 
       it "deletes u2f registrations" do
         visit profile_two_factor_auth_path
-        expect do
+        expect {
           accept_confirm { click_on "Disable" }
-        end.to change { U2fRegistration.count }.by(-1)
+        }.to change { U2fRegistration.count }.by(-1)
       end
     end
   end
 
-  describe 'fallback code authentication' do
+  describe "fallback code authentication" do
     let(:user) { create(:user) }
 
     def assert_fallback_ui(page)
-      expect(page).to have_button('Verify code')
-      expect(page).to have_css('#user_otp_attempt')
-      expect(page).not_to have_link('Sign in via 2FA code')
-      expect(page).not_to have_css('#js-authenticate-u2f')
+      expect(page).to have_button("Verify code")
+      expect(page).to have_css("#user_otp_attempt")
+      expect(page).not_to have_link("Sign in via 2FA code")
+      expect(page).not_to have_css("#js-authenticate-u2f")
     end
 
     before do
@@ -285,18 +285,18 @@ describe 'Using U2F (Universal 2nd Factor) Devices for Authentication', :js do
       visit profile_account_path
     end
 
-    describe 'when no u2f device is registered' do
+    describe "when no u2f device is registered" do
       before do
         gitlab_sign_out
         gitlab_sign_in(user)
       end
 
-      it 'shows the fallback otp code UI' do
+      it "shows the fallback otp code UI" do
         assert_fallback_ui(page)
       end
     end
 
-    describe 'when a u2f device is registered' do
+    describe "when a u2f device is registered" do
       before do
         manage_two_factor_authentication
         @u2f_device = register_u2f_device
@@ -304,10 +304,10 @@ describe 'Using U2F (Universal 2nd Factor) Devices for Authentication', :js do
         gitlab_sign_in(user)
       end
 
-      it 'provides a button that shows the fallback otp code UI' do
-        expect(page).to have_link('Sign in via 2FA code')
+      it "provides a button that shows the fallback otp code UI" do
+        expect(page).to have_link("Sign in via 2FA code")
 
-        click_link('Sign in via 2FA code')
+        click_link("Sign in via 2FA code")
 
         assert_fallback_ui(page)
       end

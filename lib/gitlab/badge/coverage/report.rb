@@ -18,7 +18,7 @@ module Gitlab
         end
 
         def entity
-          'coverage'
+          "coverage"
         end
 
         def status

@@ -1,16 +1,16 @@
 # frozen_string_literal: true
 
-require_dependency 'declarative_policy/cache'
-require_dependency 'declarative_policy/condition'
-require_dependency 'declarative_policy/delegate_dsl'
-require_dependency 'declarative_policy/policy_dsl'
-require_dependency 'declarative_policy/rule_dsl'
-require_dependency 'declarative_policy/preferred_scope'
-require_dependency 'declarative_policy/rule'
-require_dependency 'declarative_policy/runner'
-require_dependency 'declarative_policy/step'
+require_dependency "declarative_policy/cache"
+require_dependency "declarative_policy/condition"
+require_dependency "declarative_policy/delegate_dsl"
+require_dependency "declarative_policy/policy_dsl"
+require_dependency "declarative_policy/rule_dsl"
+require_dependency "declarative_policy/preferred_scope"
+require_dependency "declarative_policy/rule"
+require_dependency "declarative_policy/runner"
+require_dependency "declarative_policy/step"
 
-require_dependency 'declarative_policy/base'
+require_dependency "declarative_policy/base"
 
 module DeclarativePolicy
   CLASS_CACHE_MUTEX = Mutex.new
@@ -25,9 +25,9 @@ module DeclarativePolicy
         # to avoid deadlocks in multi-threaded environment when
         # autoloading is enabled, we allow concurrent loads,
         # https://gitlab.com/gitlab-org/gitlab-ce/issues/48263
-        ActiveSupport::Dependencies.interlock.permit_concurrent_loads do
+        ActiveSupport::Dependencies.interlock.permit_concurrent_loads {
           class_for(subject).new(user, subject, opts)
-        end
+        }
     end
 
     def class_for(subject)

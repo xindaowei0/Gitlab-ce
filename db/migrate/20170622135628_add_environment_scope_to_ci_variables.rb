@@ -6,7 +6,7 @@ class AddEnvironmentScopeToCiVariables < ActiveRecord::Migration[4.2]
   disable_ddl_transaction!
 
   def up
-    add_column_with_default(:ci_variables, :environment_scope, :string, default: '*')
+    add_column_with_default(:ci_variables, :environment_scope, :string, default: "*")
   end
 
   def down

@@ -4,7 +4,7 @@ module Gitlab
   module Prometheus
     module Queries
       class MatchedMetricQuery < BaseQuery
-        MAX_QUERY_ITEMS = 40.freeze
+        MAX_QUERY_ITEMS = 40
 
         def query
           groups_data.map do |group, data|
@@ -12,7 +12,7 @@ module Gitlab
               group: group.name,
               priority: group.priority,
               active_metrics: data[:active_metrics],
-              metrics_missing_requirements: data[:metrics_missing_requirements]
+              metrics_missing_requirements: data[:metrics_missing_requirements],
             }
           end
         end
@@ -26,7 +26,7 @@ module Gitlab
           groups = {}
 
           metrics_groups.each do |group|
-            groups[group] ||= { active_metrics: 0, metrics_missing_requirements: 0 }
+            groups[group] ||= {active_metrics: 0, metrics_missing_requirements: 0}
             active_metrics = group.metrics.count { |metric| metric.required_metrics.all?(&lookup.method(:has_key?)) }
 
             groups[group][:active_metrics] += active_metrics
@@ -42,16 +42,16 @@ module Gitlab
 
           series = metric_groups.flat_map(&:metrics).flat_map(&:required_metrics).uniq
 
-          lookup = series.each_slice(MAX_QUERY_ITEMS).flat_map do |batched_series|
+          lookup = series.each_slice(MAX_QUERY_ITEMS).flat_map { |batched_series|
             client_series(*batched_series, start: timeframe_start, stop: timeframe_end)
               .select(&method(:has_matching_label?))
-              .map { |series_info| [series_info['__name__'], true] }
-          end
+              .map { |series_info| [series_info["__name__"], true] }
+          }
           lookup.to_h
         end
 
         def has_matching_label?(series_info)
-          series_info.key?('environment')
+          series_info.key?("environment")
         end
 
         def available_metrics

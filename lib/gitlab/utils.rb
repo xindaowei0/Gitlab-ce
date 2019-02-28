@@ -7,8 +7,8 @@ module Gitlab
     # Ensure that the relative path will not traverse outside the base directory
     def check_path_traversal!(path)
       raise StandardError.new("Invalid path") if path.start_with?("..#{File::SEPARATOR}") ||
-          path.include?("#{File::SEPARATOR}..#{File::SEPARATOR}") ||
-          path.end_with?("#{File::SEPARATOR}..")
+        path.include?("#{File::SEPARATOR}..#{File::SEPARATOR}") ||
+        path.end_with?("#{File::SEPARATOR}..")
 
       path
     end
@@ -26,23 +26,23 @@ module Gitlab
     end
 
     def ensure_utf8_size(str, bytes:)
-      raise ArgumentError, 'Empty string provided!' if str.empty?
-      raise ArgumentError, 'Negative string size provided!' if bytes.negative?
+      raise ArgumentError, "Empty string provided!" if str.empty?
+      raise ArgumentError, "Negative string size provided!" if bytes.negative?
 
-      truncated = str.each_char.each_with_object(+'') do |char, object|
+      truncated = str.each_char.each_with_object(+"") { |char, object|
         if object.bytesize + char.bytesize > bytes
           break object
         else
           object.concat(char)
         end
-      end
+      }
 
-      truncated + ('0' * (bytes - truncated.bytesize))
+      truncated + ("0" * (bytes - truncated.bytesize))
     end
 
     # Append path to host, making sure there's one single / in between
     def append_path(host, path)
-      "#{host.to_s.sub(%r{\/+$}, '')}/#{path.to_s.sub(%r{^\/+}, '')}"
+      "#{host.to_s.sub(%r{\/+$}, "")}/#{path.to_s.sub(%r{^\/+}, "")}"
     end
 
     # A slugified version of the string, suitable for inclusion in URLs and
@@ -53,18 +53,18 @@ module Gitlab
     #   * Maximum length is 63 bytes
     #   * First/Last Character is not a hyphen
     def slugify(str)
-      return str.downcase
-        .gsub(/[^a-z0-9]/, '-')[0..62]
-        .gsub(/(\A-+|-+\z)/, '')
+      str.downcase
+        .gsub(/[^a-z0-9]/, "-")[0..62]
+        .gsub(/(\A-+|-+\z)/, "")
     end
 
     # Converts newlines into HTML line break elements
     def nlbr(str)
-      ActionView::Base.full_sanitizer.sanitize(+str, tags: []).gsub(/\r?\n/, '<br>').html_safe
+      ActionView::Base.full_sanitizer.sanitize(+str, tags: []).gsub(/\r?\n/, "<br>").html_safe
     end
 
     def remove_line_breaks(str)
-      str.gsub(/\r?\n/, '')
+      str.gsub(/\r?\n/, "")
     end
 
     def to_boolean(value)
@@ -77,9 +77,9 @@ module Gitlab
 
     def boolean_to_yes_no(bool)
       if bool
-        'Yes'
+        "Yes"
       else
-        'No'
+        "No"
       end
     end
 
@@ -92,9 +92,9 @@ module Gitlab
     #
     #   which('ruby') #=> /usr/bin/ruby
     def which(cmd, env = ENV)
-      exts = env['PATHEXT'] ? env['PATHEXT'].split(';') : ['']
+      exts = env["PATHEXT"] ? env["PATHEXT"].split(";") : [""]
 
-      env['PATH'].split(File::PATH_SEPARATOR).each do |path|
+      env["PATH"].split(File::PATH_SEPARATOR).each do |path|
         exts.each do |ext|
           exe = File.join(path, "#{cmd}#{ext}")
           return exe if File.executable?(exe) && !File.directory?(exe)
@@ -113,7 +113,7 @@ module Gitlab
     def ensure_array_from_string(string_or_array)
       return string_or_array if string_or_array.is_a?(Array)
 
-      string_or_array.split(',').map(&:strip)
+      string_or_array.split(",").map(&:strip)
     end
 
     def deep_indifferent_access(data)

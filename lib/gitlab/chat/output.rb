@@ -9,10 +9,10 @@ module Gitlab
       MissingBuildSectionError = Class.new(StandardError)
 
       # The primary trace section to look for.
-      PRIMARY_SECTION = 'chat_reply'
+      PRIMARY_SECTION = "chat_reply"
 
       # The backup trace section in case the primary one could not be found.
-      FALLBACK_SECTION = 'build_script'
+      FALLBACK_SECTION = "build_script"
 
       # build - The `Ci::Build` to obtain the output from.
       def initialize(build)
@@ -69,7 +69,7 @@ module Gitlab
         if (converted = output.split("\n")[1..-1])
           converted.join("\n")
         else
-          ''
+          ""
         end
       end
 

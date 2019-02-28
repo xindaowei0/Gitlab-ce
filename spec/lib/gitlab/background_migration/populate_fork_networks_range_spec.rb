@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::BackgroundMigration::PopulateForkNetworksRange, :migration, schema: 20170929131201 do
   let(:migration) { described_class.new }
@@ -41,19 +41,19 @@ describe Gitlab::BackgroundMigration::PopulateForkNetworksRange, :migration, sch
     migration.perform(1, 3)
   end
 
-  it 'it creates the fork network' do
+  it "it creates the fork network" do
     expect(fork_network1).not_to be_nil
     expect(fork_network2).not_to be_nil
   end
 
-  it 'does not create a fork network for a fork-of-fork' do
+  it "does not create a fork network for a fork-of-fork" do
     # perfrom the entire batch
     migration.perform(1, 5)
 
     expect(fork_networks.find_by(root_project_id: base2_fork1.id)).to be_nil
   end
 
-  it 'creates memberships for the root of fork networks' do
+  it "creates memberships for the root of fork networks" do
     base1_membership = fork_network_members.find_by(fork_network_id: fork_network1.id,
                                                     project_id: base1.id)
     base2_membership = fork_network_members.find_by(fork_network_id: fork_network2.id,
@@ -63,7 +63,7 @@ describe Gitlab::BackgroundMigration::PopulateForkNetworksRange, :migration, sch
     expect(base2_membership).not_to be_nil
   end
 
-  it 'creates a fork network for the fork of which the source was deleted' do
+  it "creates a fork network for the fork of which the source was deleted" do
     fork = projects.create
     forked_project_links.create(id: 6, forked_from_project_id: 99999, forked_to_project_id: fork.id)
 
@@ -74,7 +74,7 @@ describe Gitlab::BackgroundMigration::PopulateForkNetworksRange, :migration, sch
     expect(fork_network_members.find_by(project_id: fork.id)).not_to be_nil
   end
 
-  it 'schedules a job for inserting memberships for forks-of-forks' do
+  it "schedules a job for inserting memberships for forks-of-forks" do
     delay = Gitlab::BackgroundMigration::CreateForkNetworkMembershipsRange::RESCHEDULE_DELAY
 
     expect(BackgroundMigrationWorker)
@@ -83,7 +83,7 @@ describe Gitlab::BackgroundMigration::PopulateForkNetworksRange, :migration, sch
     migration.perform(1, 3)
   end
 
-  it 'only processes a single batch of links at a time' do
+  it "only processes a single batch of links at a time" do
     expect(fork_networks.count).to eq(2)
 
     migration.perform(3, 5)
@@ -91,7 +91,7 @@ describe Gitlab::BackgroundMigration::PopulateForkNetworksRange, :migration, sch
     expect(fork_networks.count).to eq(3)
   end
 
-  it 'can be repeated without effect' do
+  it "can be repeated without effect" do
     expect { migration.perform(1, 3) }.not_to change { fork_network_members.count }
   end
 end

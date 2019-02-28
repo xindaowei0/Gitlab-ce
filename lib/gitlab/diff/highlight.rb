@@ -35,7 +35,7 @@ module Gitlab
             # match the blob, which is a bug. But we shouldn't fail to render
             # completely in that case, even though we want to report the error.
             rescue RangeError => e
-              Gitlab::Sentry.track_exception(e, issue_url: 'https://gitlab.com/gitlab-org/gitlab-ce/issues/45441')
+              Gitlab::Sentry.track_exception(e, issue_url: "https://gitlab.com/gitlab-org/gitlab-ce/issues/45441")
             end
           end
 
@@ -48,7 +48,7 @@ module Gitlab
       private
 
       def highlight_line(diff_line)
-        return unless diff_file && diff_file.diff_refs
+        return unless diff_file&.diff_refs
 
         rich_line =
           if diff_line.unchanged? || diff_line.added?
@@ -60,7 +60,7 @@ module Gitlab
         # Only update text if line is found. This will prevent
         # issues with submodules given the line only exists in diff content.
         if rich_line
-          line_prefix = diff_line.text =~ /\A(.)/ ? $1 : ' '
+          line_prefix = diff_line.text =~ /\A(.)/ ? $1 : " "
           "#{line_prefix}#{rich_line}".html_safe
         end
       end

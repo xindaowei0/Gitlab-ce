@@ -10,7 +10,7 @@ module Gitlab
       private
 
       def link_packages
-        link_method_call('pod', &method(:package_url))
+        link_method_call("pod", &method(:package_url))
       end
     end
   end

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'uri'
+require "uri"
 
 module Gitlab
   module Kubernetes
@@ -14,10 +14,10 @@ module Gitlab
       include Gitlab::Utils::StrongMemoize
 
       SUPPORTED_API_GROUPS = {
-        core: { group: 'api', version: 'v1' },
-        rbac: { group: 'apis/rbac.authorization.k8s.io', version: 'v1' },
-        extensions: { group: 'apis/extensions', version: 'v1beta1' },
-        knative: { group: 'apis/serving.knative.dev', version: 'v1alpha1' }
+        core: {group: "api", version: "v1"},
+        rbac: {group: "apis/rbac.authorization.k8s.io", version: "v1"},
+        extensions: {group: "apis/extensions", version: "v1beta1"},
+        knative: {group: "apis/serving.knative.dev", version: "v1alpha1"},
       }.freeze
 
       SUPPORTED_API_GROUPS.each do |name, params|
@@ -152,7 +152,7 @@ module Gitlab
 
       def join_api_url(api_prefix, api_path)
         url = URI.parse(api_prefix)
-        prefix = url.path.sub(%r{/+\z}, '')
+        prefix = url.path.sub(%r{/+\z}, "")
 
         url.path = [prefix, api_path].join("/")
 

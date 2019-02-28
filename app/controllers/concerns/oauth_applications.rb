@@ -11,7 +11,7 @@ module OauthApplications
     scopes = params.fetch(:doorkeeper_application, {}).fetch(:scopes, nil)
 
     if scopes
-      params[:doorkeeper_application][:scopes] = scopes.join(' ')
+      params[:doorkeeper_application][:scopes] = scopes.join(" ")
     end
   end
 

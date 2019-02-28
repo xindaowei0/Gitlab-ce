@@ -1,10 +1,10 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::Metrics::Methods do
   subject { Class.new { include Gitlab::Metrics::Methods } }
 
-  shared_context 'metric' do |metric_type, *args|
-    let(:docstring) { 'description' }
+  shared_context "metric" do |metric_type, *args|
+    let(:docstring) { "description" }
     let(:metric_name) { :sample_metric }
 
     describe "#define_#{metric_type}" do
@@ -12,7 +12,7 @@ describe Gitlab::Metrics::Methods do
         subject.__send__("define_#{metric_type}", metric_name, **args)
       end
 
-      context 'metrics access method not defined' do
+      context "metrics access method not defined" do
         it "defines metrics accessing method" do
           expect(subject).not_to respond_to(metric_name)
 
@@ -22,29 +22,29 @@ describe Gitlab::Metrics::Methods do
         end
       end
 
-      context 'metrics access method defined' do
+      context "metrics access method defined" do
         before do
           call_define_metric_method(docstring: docstring)
         end
 
-        it 'raises error when trying to redefine method' do
+        it "raises error when trying to redefine method" do
           expect { call_define_metric_method(docstring: docstring) }.to raise_error(ArgumentError)
         end
 
-        context 'metric is not cached' do
-          it 'calls fetch_metric' do
+        context "metric is not cached" do
+          it "calls fetch_metric" do
             expect(subject).to receive(:init_metric).with(metric_type, metric_name, docstring: docstring)
 
             subject.public_send(metric_name)
           end
         end
 
-        context 'metric is cached' do
+        context "metric is cached" do
           before do
             subject.public_send(metric_name)
           end
 
-          it 'returns cached metric' do
+          it "returns cached metric" do
             expect(subject).not_to receive(:init_metric)
 
             subject.public_send(metric_name)
@@ -61,7 +61,7 @@ describe Gitlab::Metrics::Methods do
       end
 
       context "when #{metric_type} is not cached" do
-        it 'initializes counter metric' do
+        it "initializes counter metric" do
           allow(Gitlab::Metrics).to receive(metric_type).and_return(null_metric)
 
           call_fetch_metric_method(docstring: docstring)
@@ -75,13 +75,13 @@ describe Gitlab::Metrics::Methods do
           call_fetch_metric_method(docstring: docstring)
         end
 
-        it 'uses class metric cache' do
+        it "uses class metric cache" do
           expect(Gitlab::Metrics).not_to receive(metric_type)
 
           call_fetch_metric_method(docstring: docstring)
         end
 
-        context 'when metric is reloaded' do
+        context "when metric is reloaded" do
           before do
             subject.reload_metric!(metric_name)
           end
@@ -96,11 +96,11 @@ describe Gitlab::Metrics::Methods do
         end
       end
 
-      context 'when metric is configured with feature' do
+      context "when metric is configured with feature" do
         let(:feature_name) { :some_metric_feature }
         let(:metric) { call_fetch_metric_method(docstring: docstring, with_feature: feature_name) }
 
-        context 'when feature is enabled' do
+        context "when feature is enabled" do
           before do
             Feature.get(feature_name).enable
           end
@@ -114,7 +114,7 @@ describe Gitlab::Metrics::Methods do
           end
         end
 
-        context 'when feature is disabled' do
+        context "when feature is disabled" do
           before do
             Feature.get(feature_name).disable
           end
@@ -131,7 +131,7 @@ describe Gitlab::Metrics::Methods do
     end
   end
 
-  include_examples 'metric', :counter, {}
-  include_examples 'metric', :gauge, {}, :all
-  include_examples 'metric', :histogram, {}, [0.005, 0.01, 0.1, 1, 10]
+  include_examples "metric", :counter, {}
+  include_examples "metric", :gauge, {}, :all
+  include_examples "metric", :histogram, {}, [0.005, 0.01, 0.1, 1, 10]
 end

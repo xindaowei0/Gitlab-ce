@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Banzai::Filter::IssueReferenceFilter do
   include FilterSpecHelper
@@ -10,21 +10,21 @@ describe Banzai::Filter::IssueReferenceFilter do
   let(:project) { create(:project, :public) }
   let(:issue)  { create(:issue, project: project) }
 
-  it 'requires project context' do
-    expect { described_class.call('') }.to raise_error(ArgumentError, /:project/)
+  it "requires project context" do
+    expect { described_class.call("") }.to raise_error(ArgumentError, /:project/)
   end
 
-  %w(pre code a style).each do |elem|
+  %w[pre code a style].each do |elem|
     it "ignores valid references contained inside '#{elem}' element" do
       exp = act = "<#{elem}>Issue #{issue.to_reference}</#{elem}>"
       expect(reference_filter(act).to_html).to eq exp
     end
   end
 
-  describe 'performance' do
+  describe "performance" do
     let(:another_issue) { create(:issue, project: project) }
 
-    it 'does not have a N+1 query problem' do
+    it "does not have a N+1 query problem" do
       single_reference = "Issue #{issue.to_reference}"
       multiple_references = "Issues #{issue.to_reference} and #{another_issue.to_reference}"
 
@@ -34,102 +34,102 @@ describe Banzai::Filter::IssueReferenceFilter do
     end
   end
 
-  context 'internal reference' do
-    it_behaves_like 'a reference containing an element node'
+  context "internal reference" do
+    it_behaves_like "a reference containing an element node"
 
     let(:reference) { "##{issue.iid}" }
 
-    it 'links to a valid reference' do
+    it "links to a valid reference" do
       doc = reference_filter("Fixed #{reference}")
 
-      expect(doc.css('a').first.attr('href'))
+      expect(doc.css("a").first.attr("href"))
         .to eq helper.url_for_issue(issue.iid, project)
     end
 
-    it 'links with adjacent text' do
+    it "links with adjacent text" do
       doc = reference_filter("Fixed (#{reference}.)")
       expect(doc.text).to eql("Fixed (#{reference}.)")
     end
 
-    it 'ignores invalid issue IDs' do
+    it "ignores invalid issue IDs" do
       invalid = invalidate_reference(reference)
       exp = act = "Fixed #{invalid}"
 
       expect(reference_filter(act).to_html).to eq exp
     end
 
-    it 'includes a title attribute' do
+    it "includes a title attribute" do
       doc = reference_filter("Issue #{reference}")
-      expect(doc.css('a').first.attr('title')).to eq issue.title
+      expect(doc.css("a").first.attr("title")).to eq issue.title
     end
 
-    it 'escapes the title attribute' do
-      issue.update_attribute(:title, %{"></a>whatever<a title="})
+    it "escapes the title attribute" do
+      issue.update_attribute(:title, %("></a>whatever<a title="))
 
       doc = reference_filter("Issue #{reference}")
       expect(doc.text).to eq "Issue #{reference}"
     end
 
-    it 'includes default classes' do
+    it "includes default classes" do
       doc = reference_filter("Issue #{reference}")
-      expect(doc.css('a').first.attr('class')).to eq 'gfm gfm-issue has-tooltip'
+      expect(doc.css("a").first.attr("class")).to eq "gfm gfm-issue has-tooltip"
     end
 
-    it 'includes a data-project attribute' do
+    it "includes a data-project attribute" do
       doc = reference_filter("Issue #{reference}")
-      link = doc.css('a').first
+      link = doc.css("a").first
 
-      expect(link).to have_attribute('data-project')
-      expect(link.attr('data-project')).to eq project.id.to_s
+      expect(link).to have_attribute("data-project")
+      expect(link.attr("data-project")).to eq project.id.to_s
     end
 
-    it 'includes a data-issue attribute' do
+    it "includes a data-issue attribute" do
       doc = reference_filter("See #{reference}")
-      link = doc.css('a').first
+      link = doc.css("a").first
 
-      expect(link).to have_attribute('data-issue')
-      expect(link.attr('data-issue')).to eq issue.id.to_s
+      expect(link).to have_attribute("data-issue")
+      expect(link.attr("data-issue")).to eq issue.id.to_s
     end
 
-    it 'includes a data-original attribute' do
+    it "includes a data-original attribute" do
       doc = reference_filter("See #{reference}")
-      link = doc.css('a').first
+      link = doc.css("a").first
 
-      expect(link).to have_attribute('data-original')
-      expect(link.attr('data-original')).to eq reference
+      expect(link).to have_attribute("data-original")
+      expect(link.attr("data-original")).to eq reference
     end
 
-    it 'does not escape the data-original attribute' do
-      inner_html = 'element <code>node</code> inside'
-      doc = reference_filter(%{<a href="#{reference}">#{inner_html}</a>})
-      expect(doc.children.first.attr('data-original')).to eq inner_html
+    it "does not escape the data-original attribute" do
+      inner_html = "element <code>node</code> inside"
+      doc = reference_filter(%(<a href="#{reference}">#{inner_html}</a>))
+      expect(doc.children.first.attr("data-original")).to eq inner_html
     end
 
-    it 'supports an :only_path context' do
+    it "supports an :only_path context" do
       doc = reference_filter("Issue #{reference}", only_path: true)
-      link = doc.css('a').first.attr('href')
+      link = doc.css("a").first.attr("href")
 
-      expect(link).not_to match %r(https?://)
+      expect(link).not_to match %r{https?://}
       expect(link).to eq helper.url_for_issue(issue.iid, project, only_path: true)
     end
 
-    it 'does not process links containing issue numbers followed by text' do
+    it "does not process links containing issue numbers followed by text" do
       href = "#{reference}st"
       doc = reference_filter("<a href='#{href}'></a>")
-      link = doc.css('a').first.attr('href')
+      link = doc.css("a").first.attr("href")
 
       expect(link).to eq(href)
     end
   end
 
-  context 'cross-project / cross-namespace complete reference' do
-    it_behaves_like 'a reference containing an element node'
+  context "cross-project / cross-namespace complete reference" do
+    it_behaves_like "a reference containing an element node"
 
     let(:project2)  { create(:project, :public) }
     let(:issue)     { create(:issue, project: project2) }
     let(:reference) { "#{project2.full_path}##{issue.iid}" }
 
-    it 'ignores valid references when cross-reference project uses external tracker' do
+    it "ignores valid references when cross-reference project uses external tracker" do
       expect_any_instance_of(described_class).to receive(:find_object)
         .with(project2, issue.iid)
         .and_return(nil)
@@ -138,40 +138,40 @@ describe Banzai::Filter::IssueReferenceFilter do
       expect(reference_filter(act).to_html).to eq exp
     end
 
-    it 'links to a valid reference' do
+    it "links to a valid reference" do
       doc = reference_filter("See #{reference}")
 
-      expect(doc.css('a').first.attr('href'))
+      expect(doc.css("a").first.attr("href"))
         .to eq helper.url_for_issue(issue.iid, project2)
     end
 
-    it 'link has valid text' do
+    it "link has valid text" do
       doc = reference_filter("Fixed (#{reference}.)")
 
-      expect(doc.css('a').first.text).to eql("#{project2.full_path}##{issue.iid}")
+      expect(doc.css("a").first.text).to eql("#{project2.full_path}##{issue.iid}")
     end
 
-    it 'has valid text' do
+    it "has valid text" do
       doc = reference_filter("Fixed (#{reference}.)")
 
       expect(doc.text).to eq("Fixed (#{project2.full_path}##{issue.iid}.)")
     end
 
-    it 'includes default classes' do
+    it "includes default classes" do
       doc = reference_filter("Fixed (#{reference}.)")
 
-      expect(doc.css('a').first.attr('class')).to eq 'gfm gfm-issue has-tooltip'
+      expect(doc.css("a").first.attr("class")).to eq "gfm gfm-issue has-tooltip"
     end
 
-    it 'ignores invalid issue IDs on the referenced project' do
+    it "ignores invalid issue IDs on the referenced project" do
       exp = act = "Fixed #{invalidate_reference(reference)}"
 
       expect(reference_filter(act).to_html).to eq exp
     end
   end
 
-  context 'cross-project / same-namespace complete reference' do
-    it_behaves_like 'a reference containing an element node'
+  context "cross-project / same-namespace complete reference" do
+    it_behaves_like "a reference containing an element node"
 
     let(:namespace) { create(:namespace) }
     let(:project)   { create(:project, :public, namespace: namespace) }
@@ -179,7 +179,7 @@ describe Banzai::Filter::IssueReferenceFilter do
     let(:issue)     { create(:issue, project: project2) }
     let(:reference) { "#{project2.full_path}##{issue.iid}" }
 
-    it 'ignores valid references when cross-reference project uses external tracker' do
+    it "ignores valid references when cross-reference project uses external tracker" do
       expect_any_instance_of(described_class).to receive(:find_object)
         .with(project2, issue.iid)
         .and_return(nil)
@@ -188,40 +188,40 @@ describe Banzai::Filter::IssueReferenceFilter do
       expect(reference_filter(act).to_html).to eq exp
     end
 
-    it 'links to a valid reference' do
+    it "links to a valid reference" do
       doc = reference_filter("See #{reference}")
 
-      expect(doc.css('a').first.attr('href'))
+      expect(doc.css("a").first.attr("href"))
         .to eq helper.url_for_issue(issue.iid, project2)
     end
 
-    it 'link has valid text' do
+    it "link has valid text" do
       doc = reference_filter("Fixed (#{reference}.)")
 
-      expect(doc.css('a').first.text).to eql("#{project2.path}##{issue.iid}")
+      expect(doc.css("a").first.text).to eql("#{project2.path}##{issue.iid}")
     end
 
-    it 'has valid text' do
+    it "has valid text" do
       doc = reference_filter("Fixed (#{reference}.)")
 
       expect(doc.text).to eq("Fixed (#{project2.path}##{issue.iid}.)")
     end
 
-    it 'includes default classes' do
+    it "includes default classes" do
       doc = reference_filter("Fixed (#{reference}.)")
 
-      expect(doc.css('a').first.attr('class')).to eq 'gfm gfm-issue has-tooltip'
+      expect(doc.css("a").first.attr("class")).to eq "gfm gfm-issue has-tooltip"
     end
 
-    it 'ignores invalid issue IDs on the referenced project' do
+    it "ignores invalid issue IDs on the referenced project" do
       exp = act = "Fixed #{invalidate_reference(reference)}"
 
       expect(reference_filter(act).to_html).to eq exp
     end
   end
 
-  context 'cross-project shorthand reference' do
-    it_behaves_like 'a reference containing an element node'
+  context "cross-project shorthand reference" do
+    it_behaves_like "a reference containing an element node"
 
     let(:namespace) { create(:namespace) }
     let(:project)   { create(:project, :public, namespace: namespace) }
@@ -229,7 +229,7 @@ describe Banzai::Filter::IssueReferenceFilter do
     let(:issue)     { create(:issue, project: project2) }
     let(:reference) { "#{project2.path}##{issue.iid}" }
 
-    it 'ignores valid references when cross-reference project uses external tracker' do
+    it "ignores valid references when cross-reference project uses external tracker" do
       expect_any_instance_of(described_class).to receive(:find_object)
         .with(project2, issue.iid)
         .and_return(nil)
@@ -238,136 +238,136 @@ describe Banzai::Filter::IssueReferenceFilter do
       expect(reference_filter(act).to_html).to eq exp
     end
 
-    it 'links to a valid reference' do
+    it "links to a valid reference" do
       doc = reference_filter("See #{reference}")
 
-      expect(doc.css('a').first.attr('href'))
+      expect(doc.css("a").first.attr("href"))
         .to eq helper.url_for_issue(issue.iid, project2)
     end
 
-    it 'link has valid text' do
+    it "link has valid text" do
       doc = reference_filter("Fixed (#{reference}.)")
 
-      expect(doc.css('a').first.text).to eql("#{project2.path}##{issue.iid}")
+      expect(doc.css("a").first.text).to eql("#{project2.path}##{issue.iid}")
     end
 
-    it 'has valid text' do
+    it "has valid text" do
       doc = reference_filter("Fixed (#{reference}.)")
 
       expect(doc.text).to eq("Fixed (#{project2.path}##{issue.iid}.)")
     end
 
-    it 'includes default classes' do
+    it "includes default classes" do
       doc = reference_filter("Fixed (#{reference}.)")
 
-      expect(doc.css('a').first.attr('class')).to eq 'gfm gfm-issue has-tooltip'
+      expect(doc.css("a").first.attr("class")).to eq "gfm gfm-issue has-tooltip"
     end
 
-    it 'ignores invalid issue IDs on the referenced project' do
+    it "ignores invalid issue IDs on the referenced project" do
       exp = act = "Fixed #{invalidate_reference(reference)}"
 
       expect(reference_filter(act).to_html).to eq exp
     end
   end
 
-  context 'cross-project URL reference' do
-    it_behaves_like 'a reference containing an element node'
+  context "cross-project URL reference" do
+    it_behaves_like "a reference containing an element node"
 
-    let(:namespace) { create(:namespace, name: 'cross-reference') }
+    let(:namespace) { create(:namespace, name: "cross-reference") }
     let(:project2)  { create(:project, :public, namespace: namespace) }
     let(:issue)     { create(:issue, project: project2) }
     let(:reference) { helper.url_for_issue(issue.iid, project2) + "#note_123" }
 
-    it 'links to a valid reference' do
+    it "links to a valid reference" do
       doc = reference_filter("See #{reference}")
 
-      expect(doc.css('a').first.attr('href'))
+      expect(doc.css("a").first.attr("href"))
         .to eq reference
     end
 
-    it 'links with adjacent text' do
+    it "links with adjacent text" do
       doc = reference_filter("Fixed (#{reference}.)")
 
       expect(doc.to_html).to match(%r{\(<a.+>#{Regexp.escape(issue.to_reference(project))} \(comment 123\)</a>\.\)})
     end
 
-    it 'includes default classes' do
+    it "includes default classes" do
       doc = reference_filter("Fixed (#{reference}.)")
 
-      expect(doc.css('a').first.attr('class')).to eq 'gfm gfm-issue has-tooltip'
+      expect(doc.css("a").first.attr("class")).to eq "gfm gfm-issue has-tooltip"
     end
   end
 
-  context 'cross-project reference in link href' do
-    it_behaves_like 'a reference containing an element node'
+  context "cross-project reference in link href" do
+    it_behaves_like "a reference containing an element node"
 
-    let(:namespace) { create(:namespace, name: 'cross-reference') }
+    let(:namespace) { create(:namespace, name: "cross-reference") }
     let(:project2)  { create(:project, :public, namespace: namespace) }
     let(:issue)     { create(:issue, project: project2) }
     let(:reference) { issue.to_reference(project) }
-    let(:reference_link) { %{<a href="#{reference}">Reference</a>} }
+    let(:reference_link) { %(<a href="#{reference}">Reference</a>) }
 
-    it 'links to a valid reference' do
+    it "links to a valid reference" do
       doc = reference_filter("See #{reference_link}")
 
-      expect(doc.css('a').first.attr('href'))
+      expect(doc.css("a").first.attr("href"))
         .to eq helper.url_for_issue(issue.iid, project2)
     end
 
-    it 'links with adjacent text' do
+    it "links with adjacent text" do
       doc = reference_filter("Fixed (#{reference_link}.)")
 
       expect(doc.to_html).to match(%r{\(<a.+>Reference</a>\.\)})
     end
 
-    it 'includes default classes' do
+    it "includes default classes" do
       doc = reference_filter("Fixed (#{reference_link}.)")
 
-      expect(doc.css('a').first.attr('class')).to eq 'gfm gfm-issue has-tooltip'
+      expect(doc.css("a").first.attr("class")).to eq "gfm gfm-issue has-tooltip"
     end
   end
 
-  context 'cross-project URL in link href' do
-    it_behaves_like 'a reference containing an element node'
+  context "cross-project URL in link href" do
+    it_behaves_like "a reference containing an element node"
 
-    let(:namespace) { create(:namespace, name: 'cross-reference') }
+    let(:namespace) { create(:namespace, name: "cross-reference") }
     let(:project2)  { create(:project, :public, namespace: namespace) }
     let(:issue)     { create(:issue, project: project2) }
-    let(:reference) { "#{helper.url_for_issue(issue.iid, project2) + "#note_123"}" }
-    let(:reference_link) { %{<a href="#{reference}">Reference</a>} }
+    let(:reference) { (helper.url_for_issue(issue.iid, project2) + "#note_123").to_s }
+    let(:reference_link) { %(<a href="#{reference}">Reference</a>) }
 
-    it 'links to a valid reference' do
+    it "links to a valid reference" do
       doc = reference_filter("See #{reference_link}")
 
-      expect(doc.css('a').first.attr('href'))
+      expect(doc.css("a").first.attr("href"))
         .to eq helper.url_for_issue(issue.iid, project2) + "#note_123"
     end
 
-    it 'links with adjacent text' do
+    it "links with adjacent text" do
       doc = reference_filter("Fixed (#{reference_link}.)")
 
       expect(doc.to_html).to match(%r{\(<a.+>Reference</a>\.\)})
     end
 
-    it 'includes default classes' do
+    it "includes default classes" do
       doc = reference_filter("Fixed (#{reference_link}.)")
 
-      expect(doc.css('a').first.attr('class')).to eq 'gfm gfm-issue has-tooltip'
+      expect(doc.css("a").first.attr("class")).to eq "gfm gfm-issue has-tooltip"
     end
   end
 
-  context 'group context' do
+  context "group context" do
     let(:group) { create(:group) }
-    let(:context) { { project: nil, group: group } }
+    let(:context) { {project: nil, group: group} }
 
-    it 'ignores shorthanded issue reference' do
+    it "ignores shorthanded issue reference" do
       reference = "##{issue.iid}"
       text = "Fixed #{reference}"
 
       expect(reference_filter(text, context).to_html).to eq(text)
     end
 
-    it 'ignores valid references when cross-reference project uses external tracker' do
+    it "ignores valid references when cross-reference project uses external tracker" do
       expect_any_instance_of(described_class).to receive(:find_object)
         .with(project, issue.iid)
         .and_return(nil)
@@ -378,91 +378,91 @@ describe Banzai::Filter::IssueReferenceFilter do
       expect(reference_filter(text, context).to_html).to eq(text)
     end
 
-    it 'links to a valid reference for complete cross-reference' do
+    it "links to a valid reference for complete cross-reference" do
       reference = "#{project.full_path}##{issue.iid}"
       doc = reference_filter("See #{reference}", context)
 
-      link = doc.css('a').first
-      expect(link.attr('href')).to eq(helper.url_for_issue(issue.iid, project))
+      link = doc.css("a").first
+      expect(link.attr("href")).to eq(helper.url_for_issue(issue.iid, project))
       expect(link.text).to include("#{project.full_path}##{issue.iid}")
     end
 
-    it 'ignores reference for shorthand cross-reference' do
+    it "ignores reference for shorthand cross-reference" do
       reference = "#{project.path}##{issue.iid}"
       text = "See #{reference}"
 
       expect(reference_filter(text, context).to_html).to eq(text)
     end
 
-    it 'links to a valid reference for url cross-reference' do
+    it "links to a valid reference for url cross-reference" do
       reference = helper.url_for_issue(issue.iid, project) + "#note_123"
 
       doc = reference_filter("See #{reference}", context)
 
-      link = doc.css('a').first
-      expect(link.attr('href')).to eq(helper.url_for_issue(issue.iid, project) + "#note_123")
+      link = doc.css("a").first
+      expect(link.attr("href")).to eq(helper.url_for_issue(issue.iid, project) + "#note_123")
       expect(link.text).to include("#{project.full_path}##{issue.iid}")
     end
 
-    it 'links to a valid reference for cross-reference in link href' do
-      reference = "#{helper.url_for_issue(issue.iid, project) + "#note_123"}"
-      reference_link = %{<a href="#{reference}">Reference</a>}
+    it "links to a valid reference for cross-reference in link href" do
+      reference = (helper.url_for_issue(issue.iid, project) + "#note_123").to_s
+      reference_link = %(<a href="#{reference}">Reference</a>)
 
       doc = reference_filter("See #{reference_link}", context)
 
-      link = doc.css('a').first
-      expect(link.attr('href')).to eq(helper.url_for_issue(issue.iid, project) + "#note_123")
-      expect(link.text).to include('Reference')
+      link = doc.css("a").first
+      expect(link.attr("href")).to eq(helper.url_for_issue(issue.iid, project) + "#note_123")
+      expect(link.text).to include("Reference")
     end
 
-    it 'links to a valid reference for issue reference in the link href' do
+    it "links to a valid reference for issue reference in the link href" do
       reference = issue.to_reference(group)
-      reference_link = %{<a href="#{reference}">Reference</a>}
+      reference_link = %(<a href="#{reference}">Reference</a>)
       doc = reference_filter("See #{reference_link}", context)
 
-      link = doc.css('a').first
-      expect(link.attr('href')).to eq(helper.url_for_issue(issue.iid, project))
-      expect(link.text).to include('Reference')
+      link = doc.css("a").first
+      expect(link.attr("href")).to eq(helper.url_for_issue(issue.iid, project))
+      expect(link.text).to include("Reference")
     end
   end
 
-  describe '#records_per_parent' do
-    context 'using an internal issue tracker' do
-      it 'returns a Hash containing the issues per project' do
-        doc = Nokogiri::HTML.fragment('')
+  describe "#records_per_parent" do
+    context "using an internal issue tracker" do
+      it "returns a Hash containing the issues per project" do
+        doc = Nokogiri::HTML.fragment("")
         filter = described_class.new(doc, project: project)
 
         expect(filter).to receive(:parent_per_reference)
-          .and_return({ project.full_path => project })
+          .and_return({project.full_path => project})
 
         expect(filter).to receive(:references_per_parent)
-          .and_return({ project.full_path => Set.new([issue.iid]) })
+          .and_return({project.full_path => Set.new([issue.iid])})
 
         expect(filter.records_per_parent)
-          .to eq({ project => { issue.iid => issue } })
+          .to eq({project => {issue.iid => issue}})
       end
     end
   end
 
-  describe '.references_in' do
+  describe ".references_in" do
     let(:merge_request) { create(:merge_request) }
 
-    it 'yields valid references' do
-      expect do |b|
+    it "yields valid references" do
+      expect { |b|
         described_class.references_in(issue.to_reference, &b)
-      end.to yield_with_args(issue.to_reference, issue.iid, nil, nil, MatchData)
+      }.to yield_with_args(issue.to_reference, issue.iid, nil, nil, MatchData)
     end
 
     it "doesn't yield invalid references" do
-      expect do |b|
-        described_class.references_in('#0', &b)
-      end.not_to yield_control
+      expect { |b|
+        described_class.references_in("#0", &b)
+      }.not_to yield_control
     end
 
     it "doesn't yield unsupported references" do
-      expect do |b|
+      expect { |b|
         described_class.references_in(merge_request.to_reference, &b)
-      end.not_to yield_control
+      }.not_to yield_control
     end
   end
 end

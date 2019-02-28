@@ -8,13 +8,13 @@ module SnippetsActions
 
   # rubocop:disable Gitlab/ModuleWithInstanceVariables
   def raw
-    disposition = params[:inline] == 'false' ? 'attachment' : 'inline'
+    disposition = params[:inline] == "false" ? "attachment" : "inline"
 
     workhorse_set_content_type!
 
     send_data(
       convert_line_endings(@snippet.content),
-      type: 'text/plain; charset=utf-8',
+      type: "text/plain; charset=utf-8",
       disposition: disposition,
       filename: @snippet.sanitized_file_name
     )
@@ -28,6 +28,6 @@ module SnippetsActions
   private
 
   def convert_line_endings(content)
-    params[:line_ending] == 'raw' ? content : content.gsub(/\r\n/, "\n")
+    params[:line_ending] == "raw" ? content : content.gsub(/\r\n/, "\n")
   end
 end

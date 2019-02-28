@@ -12,10 +12,10 @@ class EnsureRemoteMirrorColumns < ActiveRecord::Migration[4.2]
 
     unless column_exists?(:remote_mirrors, :only_protected_branches)
       add_column_with_default(:remote_mirrors,
-                              :only_protected_branches,
-                              :boolean,
-                              default: false,
-                              allow_null: false)
+        :only_protected_branches,
+        :boolean,
+        default: false,
+        allow_null: false)
     end
   end
 

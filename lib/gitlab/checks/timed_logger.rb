@@ -28,7 +28,7 @@ module Gitlab
 
         append_message(log_message + time_suffix_message(start: start))
       rescue GRPC::DeadlineExceeded, TimeoutError
-        args = { cancelled: true }
+        args = {cancelled: true}
         args[:start] = start if timed
 
         append_message(log_message + time_suffix_message(args))

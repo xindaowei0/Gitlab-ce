@@ -1,22 +1,22 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Labels::PromoteService do
-  describe '#execute' do
+  describe "#execute" do
     let!(:user) { create(:user) }
 
-    context 'project without group' do
+    context "project without group" do
       let!(:project_1) { create(:project) }
 
       let!(:project_label_1_1) { create(:label, project: project_1) }
 
       subject(:service) { described_class.new(project_1, user) }
 
-      it 'fails on project without group' do
+      it "fails on project without group" do
         expect(service.execute(project_label_1_1)).to be_falsey
       end
     end
 
-    context 'project with group' do
+    context "project with group" do
       let!(:promoted_label_name)  { "Promoted Label" }
       let!(:untouched_label_name) { "Untouched Label" }
       let!(:promoted_description) { "Promoted Description" }
@@ -55,24 +55,24 @@ describe Labels::PromoteService do
 
       subject(:service) { described_class.new(project_1, user) }
 
-      it 'fails on group label' do
+      it "fails on group label" do
         group_label = create(:group_label, group: group_1)
 
         expect(service.execute(group_label)).to be_falsey
       end
 
-      it 'is truthy on success' do
+      it "is truthy on success" do
         expect(service.execute(project_label_1_1)).to be_truthy
       end
 
-      it 'recreates the label as a group label' do
+      it "recreates the label as a group label" do
         expect { service.execute(project_label_1_1) }
           .to change(project_1.labels, :count).by(-1)
           .and change(group_1.labels, :count).by(1)
         expect(new_label).not_to be_nil
       end
 
-      it 'copies title, description and color' do
+      it "copies title, description and color" do
         service.execute(project_label_1_1)
 
         expect(new_label.title).to eq(promoted_label_name)
@@ -80,12 +80,12 @@ describe Labels::PromoteService do
         expect(new_label.color).to eq(promoted_color)
       end
 
-      it 'merges labels with the same name in group' do
+      it "merges labels with the same name in group" do
         expect { service.execute(project_label_1_1) }.to change(project_2.labels, :count).by(-1).and \
           change(project_3.labels, :count).by(-1)
       end
 
-      it 'keeps users\' subscriptions' do
+      it "keeps users' subscriptions" do
         user2 = create(:user)
         project_label_1_1.subscriptions.create(user: user, subscribed: true)
         project_label_2_1.subscriptions.create(user: user, subscribed: true)
@@ -98,7 +98,7 @@ describe Labels::PromoteService do
         expect(new_label.subscribed?(user2)).to be_truthy
       end
 
-      it 'recreates priorities' do
+      it "recreates priorities" do
         service.execute(project_label_1_1)
 
         expect(new_label.priority(project_1)).to be_nil
@@ -106,7 +106,7 @@ describe Labels::PromoteService do
         expect(new_label.priority(project_3)).to eq(label_3_1_priority)
       end
 
-      it 'does not touch project out of promoted group' do
+      it "does not touch project out of promoted group" do
         service.execute(project_label_1_1)
         project_4_new_label = project_4.labels.find_by(title: promoted_label_name)
 
@@ -114,13 +114,13 @@ describe Labels::PromoteService do
         expect(project_4_new_label.id).to eq(project_label_4_1.id)
       end
 
-      it 'does not touch out of group priority' do
+      it "does not touch out of group priority" do
         service.execute(project_label_1_1)
 
         expect(new_label.priority(project_4)).to be_nil
       end
 
-      it 'relinks issue with the promoted label' do
+      it "relinks issue with the promoted label" do
         service.execute(project_label_1_1)
         issue_label = issue_1_1.labels.find_by(title: promoted_label_name)
 
@@ -128,11 +128,11 @@ describe Labels::PromoteService do
         expect(issue_label.id).to eq(new_label.id)
       end
 
-      it 'does not remove untouched labels from issue' do
+      it "does not remove untouched labels from issue" do
         expect { service.execute(project_label_1_1) }.not_to change(issue_1_1.labels, :count)
       end
 
-      it 'does not relink untouched label in issue' do
+      it "does not relink untouched label in issue" do
         service.execute(project_label_1_1)
         issue_label = issue_1_2.labels.find_by(title: untouched_label_name)
 
@@ -140,7 +140,7 @@ describe Labels::PromoteService do
         expect(issue_label.id).to eq(project_label_1_2.id)
       end
 
-      it 'relinks issues with merged labels' do
+      it "relinks issues with merged labels" do
         service.execute(project_label_1_1)
         issue_label = issue_2_1.labels.find_by(title: promoted_label_name)
 
@@ -148,7 +148,7 @@ describe Labels::PromoteService do
         expect(issue_label.id).to eq(new_label.id)
       end
 
-      it 'does not relink issues from other group' do
+      it "does not relink issues from other group" do
         service.execute(project_label_1_1)
         issue_label = issue_4_1.labels.find_by(title: promoted_label_name)
 
@@ -156,7 +156,7 @@ describe Labels::PromoteService do
         expect(issue_label.id).to eq(project_label_4_1.id)
       end
 
-      it 'updates merge request' do
+      it "updates merge request" do
         service.execute(project_label_1_1)
         merge_label = merge_3_1.labels.find_by(title: promoted_label_name)
 
@@ -164,7 +164,7 @@ describe Labels::PromoteService do
         expect(merge_label.id).to eq(new_label.id)
       end
 
-      it 'updates board lists' do
+      it "updates board lists" do
         service.execute(project_label_1_1)
         list = issue_board_2_1.lists.find_by(label: new_label)
 
@@ -173,7 +173,7 @@ describe Labels::PromoteService do
 
       # In case someone adds a new relation to Label.rb and forgets to relink it
       # and the database doesn't have foreign key constraints
-      it 'relinks all relations' do
+      it "relinks all relations" do
         service.execute(project_label_1_1)
 
         Label.reflect_on_all_associations.each do |association|
@@ -181,7 +181,7 @@ describe Labels::PromoteService do
         end
       end
 
-      context 'with invalid group label' do
+      context "with invalid group label" do
         before do
           allow(service).to receive(:clone_label_to_group_label).and_wrap_original do |m, *args|
             label = m.call(*args)
@@ -191,7 +191,7 @@ describe Labels::PromoteService do
           end
         end
 
-        it 'raises an exception' do
+        it "raises an exception" do
           expect { service.execute(project_label_1_1) }.to raise_error(ActiveRecord::RecordInvalid)
         end
       end

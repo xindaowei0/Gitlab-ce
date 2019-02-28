@@ -7,7 +7,7 @@ class TrackUntrackedUploads < ActiveRecord::Migration[4.2]
   disable_ddl_transaction!
 
   DOWNTIME = false
-  MIGRATION = 'PrepareUntrackedUploads'
+  MIGRATION = "PrepareUntrackedUploads"
 
   def up
     BackgroundMigrationWorker.perform_async(MIGRATION)

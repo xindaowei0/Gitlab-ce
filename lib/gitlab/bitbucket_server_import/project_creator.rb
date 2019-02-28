@@ -23,12 +23,12 @@ module Gitlab
           description: repo.description,
           namespace_id: namespace.id,
           visibility_level: repo.visibility_level,
-          import_type: 'bitbucket_server',
+          import_type: "bitbucket_server",
           import_source: repo.browse_url,
           import_url: repo.clone_url,
           import_data: {
             credentials: session_data,
-            data: { project_key: project_key, repo_slug: repo_slug }
+            data: {project_key: project_key, repo_slug: repo_slug},
           },
           skip_wiki: true
         ).execute

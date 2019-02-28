@@ -19,7 +19,7 @@ class Projects::RepositoriesController < Projects::ApplicationController
     append_sha = params[:append_sha]
 
     if @ref
-      shortname = "#{@project.path}-#{@ref.tr('/', '-')}"
+      shortname = "#{@project.path}-#{@ref.tr("/", "-")}"
       append_sha = false if @filename == shortname
     end
 

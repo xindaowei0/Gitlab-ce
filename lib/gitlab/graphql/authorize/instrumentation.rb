@@ -12,7 +12,7 @@ module Gitlab
 
           old_resolver = field.resolve_proc
 
-          new_resolver = -> (obj, args, ctx) do
+          new_resolver = ->(obj, args, ctx) do
             resolved_obj = old_resolver.call(obj, args, ctx)
             checker = build_checker(ctx[:current_user], required_permissions)
 

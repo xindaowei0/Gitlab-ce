@@ -1,11 +1,12 @@
 # frozen_string_literal: true
+
 # rubocop:disable Style/Documentation
 
 module Gitlab
   module BackgroundMigration
     class FillStoreUpload
       class Upload < ActiveRecord::Base
-        self.table_name = 'uploads'
+        self.table_name = "uploads"
         self.inheritance_column = :_type_disabled
       end
 

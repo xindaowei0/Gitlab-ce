@@ -36,11 +36,11 @@ module Gitlab
         end
 
         def sample_memory_usage
-          add_metric('memory_usage', value: System.memory_usage)
+          add_metric("memory_usage", value: System.memory_usage)
         end
 
         def sample_file_descriptors
-          add_metric('file_descriptors', value: System.file_descriptor_count)
+          add_metric("file_descriptors", value: System.file_descriptor_count)
         end
 
         def sample_gc
@@ -57,11 +57,11 @@ module Gitlab
 
           stats[:count] = stats[:minor_gc_count] + stats[:major_gc_count]
 
-          add_metric('gc_statistics', stats)
+          add_metric("gc_statistics", stats)
         end
 
         def add_metric(series, values, tags = {})
-          prefix = sidekiq? ? 'sidekiq_' : 'rails_'
+          prefix = sidekiq? ? "sidekiq_" : "rails_"
 
           @metrics << Metric.new("#{prefix}#{series}", values, tags)
         end

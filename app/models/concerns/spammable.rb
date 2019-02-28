@@ -26,7 +26,7 @@ module Spammable
   end
 
   def submittable_as_spam_by?(current_user)
-    current_user && current_user.admin? && submittable_as_spam?
+    current_user&.admin? && submittable_as_spam?
   end
 
   def submittable_as_spam?
@@ -39,13 +39,13 @@ module Spammable
 
   def check_for_spam
     error_msg = if Gitlab::Recaptcha.enabled?
-                  "Your #{spammable_entity_type} has been recognized as spam. "\
-                  "Please, change the content or solve the reCAPTCHA to proceed."
-                else
-                  "Your #{spammable_entity_type} has been recognized as spam and has been discarded."
-                end
+      "Your #{spammable_entity_type} has been recognized as spam. "\
+      "Please, change the content or solve the reCAPTCHA to proceed."
+    else
+      "Your #{spammable_entity_type} has been recognized as spam and has been discarded."
+    end
 
-    self.errors.add(:base, error_msg) if spam?
+    errors.add(:base, error_msg) if spam?
   end
 
   def spammable_entity_type
@@ -53,25 +53,25 @@ module Spammable
   end
 
   def spam_title
-    attr = self.class.spammable_attrs.find do |_, options|
+    attr = self.class.spammable_attrs.find { |_, options|
       options.fetch(:spam_title, false)
-    end
+    }
 
     public_send(attr.first) if attr && respond_to?(attr.first.to_sym) # rubocop:disable GitlabSecurity/PublicSend
   end
 
   def spam_description
-    attr = self.class.spammable_attrs.find do |_, options|
+    attr = self.class.spammable_attrs.find { |_, options|
       options.fetch(:spam_description, false)
-    end
+    }
 
     public_send(attr.first) if attr && respond_to?(attr.first.to_sym) # rubocop:disable GitlabSecurity/PublicSend
   end
 
   def spammable_text
-    result = self.class.spammable_attrs.map do |attr|
+    result = self.class.spammable_attrs.map { |attr|
       public_send(attr.first) # rubocop:disable GitlabSecurity/PublicSend
-    end
+    }
 
     result.reject(&:blank?).join("\n")
   end

@@ -19,7 +19,7 @@ module Gitlab
             @parent = parent
 
             unless @context.key?(@key)
-              raise StandardError, 'Invalid entry key!'
+              raise StandardError, "Invalid entry key!"
             end
           end
 
@@ -50,22 +50,22 @@ module Gitlab
 
             if unknown_extension?
               raise Entry::InvalidExtensionError,
-                    "#{key}: unknown key in `extends`"
+                "#{key}: unknown key in `extends`"
             end
 
             if invalid_base?
               raise Entry::InvalidExtensionError,
-                    "#{key}: invalid base hash in `extends`"
+                "#{key}: invalid base hash in `extends`"
             end
 
             if nesting_too_deep?
               raise Entry::NestingTooDeepError,
-                    "#{key}: nesting too deep in `extends`"
+                "#{key}: nesting too deep in `extends`"
             end
 
             if circular_dependency?
               raise Entry::CircularDependencyError,
-                    "#{key}: circular dependency detected in `extends`"
+                "#{key}: circular dependency detected in `extends`"
             end
 
             @context[key] = base_hash!.deep_merge(value)

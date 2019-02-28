@@ -68,9 +68,9 @@ class MergeRequestsFinder < IssuableFinder
   end
 
   def by_wip(items)
-    if params[:wip] == 'yes'
+    if params[:wip] == "yes"
       items.where(wip_match(items.arel_table))
-    elsif params[:wip] == 'no'
+    elsif params[:wip] == "no"
       items.where.not(wip_match(items.arel_table))
     else
       items
@@ -78,8 +78,8 @@ class MergeRequestsFinder < IssuableFinder
   end
 
   def wip_match(table)
-    table[:title].matches('WIP:%')
-        .or(table[:title].matches('WIP %'))
-        .or(table[:title].matches('[WIP]%'))
+    table[:title].matches("WIP:%")
+      .or(table[:title].matches("WIP %"))
+      .or(table[:title].matches("[WIP]%"))
   end
 end

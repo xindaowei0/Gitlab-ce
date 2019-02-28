@@ -24,7 +24,7 @@ class FileUploader < GitlabUploader
   after :store, :schedule_background_upload
 
   def self.root
-    File.join(options.storage_path, 'uploads')
+    File.join(options.storage_path, "uploads")
   end
 
   def self.absolute_path(upload)
@@ -74,7 +74,7 @@ class FileUploader < GitlabUploader
   def upload_paths(identifier)
     [
       File.join(secret, identifier),
-      File.join(base_dir(Store::REMOTE), secret, identifier)
+      File.join(base_dir(Store::REMOTE), secret, identifier),
     ]
   end
 
@@ -118,15 +118,15 @@ class FileUploader < GitlabUploader
   def store_dirs
     {
       Store::LOCAL => File.join(base_dir, dynamic_segment),
-      Store::REMOTE => File.join(base_dir(ObjectStorage::Store::REMOTE), dynamic_segment)
+      Store::REMOTE => File.join(base_dir(ObjectStorage::Store::REMOTE), dynamic_segment),
     }
   end
 
   def to_h
     {
-      alt:      markdown_name,
-      url:      secure_url,
-      markdown: markdown_link
+      alt: markdown_name,
+      url: secure_url,
+      markdown: markdown_link,
     }
   end
 
@@ -149,7 +149,7 @@ class FileUploader < GitlabUploader
 
   # return a new uploader with a file copy on another project
   def self.copy_to(uploader, to_project)
-    moved = self.new(to_project)
+    moved = new(to_project)
     moved.object_store = uploader.object_store
     moved.filename = uploader.filename
 
@@ -159,10 +159,10 @@ class FileUploader < GitlabUploader
 
   def copy_file(file)
     to_path = if file_storage?
-                File.join(self.class.root, store_path)
-              else
-                store_path
-              end
+      File.join(self.class.root, store_path)
+    else
+      store_path
+    end
 
     self.file = file.copy_to(to_path)
     record_upload # after_store is not triggered
@@ -195,6 +195,6 @@ class FileUploader < GitlabUploader
   end
 
   def secure_url
-    File.join('/uploads', @secret, file.filename)
+    File.join("/uploads", @secret, file.filename)
   end
 end

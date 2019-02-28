@@ -1,17 +1,17 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe ChecksCollaboration do
   include ProjectForksHelper
 
   let(:helper) do
-    fake_class = Class.new(ApplicationController) do
+    fake_class = Class.new(ApplicationController) {
       include ChecksCollaboration
-    end
+    }
 
     fake_class.new
   end
 
-  describe '#can_collaborate_with_project?' do
+  describe "#can_collaborate_with_project?" do
     let(:user) { create(:user) }
     let(:project) { create(:project, :public) }
 
@@ -22,30 +22,30 @@ describe ChecksCollaboration do
       end
     end
 
-    it 'is true if the user can push to the project' do
+    it "is true if the user can push to the project" do
       project.add_developer(user)
 
       expect(helper.can_collaborate_with_project?(project)).to be_truthy
     end
 
-    it 'is true when the user can push to a branch of the project' do
-      fake_access = double('Gitlab::UserAccess')
-      expect(fake_access).to receive(:can_push_to_branch?).with('a-branch').and_return(true)
+    it "is true when the user can push to a branch of the project" do
+      fake_access = double("Gitlab::UserAccess")
+      expect(fake_access).to receive(:can_push_to_branch?).with("a-branch").and_return(true)
       expect(Gitlab::UserAccess).to receive(:new).with(user, project: project).and_return(fake_access)
 
-      expect(helper.can_collaborate_with_project?(project, ref: 'a-branch')).to be_truthy
+      expect(helper.can_collaborate_with_project?(project, ref: "a-branch")).to be_truthy
     end
 
-    context 'when the user has forked the project' do
+    context "when the user has forked the project" do
       before do
         fork_project(project, user, namespace: user.namespace)
       end
 
-      it 'is true' do
+      it "is true" do
         expect(helper.can_collaborate_with_project?(project)).to be_truthy
       end
 
-      it 'is false when the project is archived' do
+      it "is false when the project is archived" do
         project.archived = true
 
         expect(helper.can_collaborate_with_project?(project)).to be_falsy

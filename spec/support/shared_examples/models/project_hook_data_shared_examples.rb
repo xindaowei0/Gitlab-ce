@@ -1,5 +1,5 @@
-shared_examples 'project hook data with deprecateds' do |project_key: :project|
-  it 'contains project data' do
+shared_examples "project hook data with deprecateds" do |project_key: :project|
+  it "contains project data" do
     expect(data[project_key][:name]).to eq(project.name)
     expect(data[project_key][:description]).to eq(project.description)
     expect(data[project_key][:web_url]).to eq(project.web_url)
@@ -17,8 +17,8 @@ shared_examples 'project hook data with deprecateds' do |project_key: :project|
   end
 end
 
-shared_examples 'project hook data' do |project_key: :project|
-  it 'contains project data' do
+shared_examples "project hook data" do |project_key: :project|
+  it "contains project data" do
     expect(data[project_key][:name]).to eq(project.name)
     expect(data[project_key][:description]).to eq(project.description)
     expect(data[project_key][:web_url]).to eq(project.web_url)
@@ -32,8 +32,8 @@ shared_examples 'project hook data' do |project_key: :project|
   end
 end
 
-shared_examples 'deprecated repository hook data' do
-  it 'contains deprecated repository data' do
+shared_examples "deprecated repository hook data" do
+  it "contains deprecated repository data" do
     expect(data[:repository][:name]).to eq(project.name)
     expect(data[:repository][:description]).to eq(project.description)
     expect(data[:repository][:url]).to eq(project.url_to_repo)

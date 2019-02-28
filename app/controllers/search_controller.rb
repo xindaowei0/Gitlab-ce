@@ -11,7 +11,7 @@ class SearchController < ApplicationController
     search_term_present && !params[:project_id].present?
   end
 
-  layout 'search'
+  layout "search"
 
   def show
     search_service = SearchService.new(current_user, params)
@@ -28,7 +28,7 @@ class SearchController < ApplicationController
     @search_results = search_service.search_results
     @search_objects = search_service.search_objects
 
-    render_commits if @scope == 'commits'
+    render_commits if @scope == "commits"
 
     check_single_commit_result
   end
@@ -56,7 +56,7 @@ class SearchController < ApplicationController
 
   def check_single_commit_result
     if @search_results.single_commit_result?
-      only_commit = @search_results.objects('commits').first
+      only_commit = @search_results.objects("commits").first
       query = params[:search].strip.downcase
       found_by_commit_sha = Commit.valid_hash?(query) && only_commit.sha.start_with?(query)
 

@@ -11,7 +11,7 @@ module Gitlab
           include ::EachBatch
           include ::CacheableAttributes
 
-          self.table_name = 'application_settings'
+          self.table_name = "application_settings"
           self.inheritance_column = :_type_disabled
 
           after_commit do
@@ -26,8 +26,8 @@ module Gitlab
           def self.encrypted_attributes
             {
               runners_registration_token: {
-                attribute: :runners_registration_token_encrypted
-              }
+                attribute: :runners_registration_token_encrypted,
+              },
             }
           end
         end

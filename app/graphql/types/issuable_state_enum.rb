@@ -2,11 +2,11 @@
 
 module Types
   class IssuableStateEnum < BaseEnum
-    graphql_name 'IssuableState'
-    description 'State of a GitLab issue or merge request'
+    graphql_name "IssuableState"
+    description "State of a GitLab issue or merge request"
 
-    value 'opened'
-    value 'closed'
-    value 'locked'
+    value "opened"
+    value "closed"
+    value "locked"
   end
 end

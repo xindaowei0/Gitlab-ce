@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
+require "spec_helper"
 
-describe 'Usage stats consent' do
-  context 'when signed in' do
+describe "Usage stats consent" do
+  context "when signed in" do
     let(:user) { create(:admin, created_at: 8.days.ago) }
-    let(:message) { 'To help improve GitLab, we would like to periodically collect usage information.' }
+    let(:message) { "To help improve GitLab, we would like to periodically collect usage information." }
 
     before do
       allow(user).to receive(:has_current_license?).and_return false
@@ -13,15 +13,15 @@ describe 'Usage stats consent' do
       gitlab_sign_in(user)
     end
 
-    it 'hides the banner permanently when sets usage stats' do
+    it "hides the banner permanently when sets usage stats" do
       visit root_dashboard_path
 
       expect(page).to have_content(message)
 
-      click_link 'Send usage data'
+      click_link "Send usage data"
 
       expect(page).not_to have_content(message)
-      expect(page).to have_content('Application settings saved successfully')
+      expect(page).to have_content("Application settings saved successfully")
 
       gitlab_sign_out
       gitlab_sign_in(user)
@@ -30,7 +30,7 @@ describe 'Usage stats consent' do
       expect(page).not_to have_content(message)
     end
 
-    it 'shows banner on next session if user did not set usage stats' do
+    it "shows banner on next session if user did not set usage stats" do
       visit root_dashboard_path
 
       expect(page).to have_content(message)

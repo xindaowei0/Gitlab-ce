@@ -7,7 +7,7 @@
 # and NO_ZERO_DATE has to be explicitly disabled. Disabling strict mode
 # is not sufficient.
 
-require 'active_record/connection_adapters/abstract_mysql_adapter'
+require "active_record/connection_adapters/abstract_mysql_adapter"
 
 module MysqlZeroDate
   def configure_connection

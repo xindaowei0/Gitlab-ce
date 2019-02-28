@@ -69,7 +69,7 @@ end
 
 RSpec::Matchers.define :expose_permissions_using do |expected|
   match do |type|
-    permission_field = type.fields['userPermissions']
+    permission_field = type.fields["userPermissions"]
 
     expect(permission_field).not_to be_nil
     expect(permission_field.type).to be_non_null

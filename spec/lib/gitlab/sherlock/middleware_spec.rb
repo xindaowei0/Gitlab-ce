@@ -1,12 +1,12 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::Sherlock::Middleware do
   let(:app) { double(:app) }
   let(:middleware) { described_class.new(app) }
 
-  describe '#call' do
-    describe 'when instrumentation is enabled' do
-      it 'instruments a request' do
+  describe "#call" do
+    describe "when instrumentation is enabled" do
+      it "instruments a request" do
         allow(middleware).to receive(:instrument?).and_return(true)
         allow(middleware).to receive(:call_with_instrumentation)
 
@@ -14,7 +14,7 @@ describe Gitlab::Sherlock::Middleware do
       end
     end
 
-    describe 'when instrumentation is disabled' do
+    describe "when instrumentation is disabled" do
       it "doesn't instrument a request" do
         allow(middleware).to receive(:instrument).and_return(false)
         allow(app).to receive(:call)
@@ -24,10 +24,10 @@ describe Gitlab::Sherlock::Middleware do
     end
   end
 
-  describe '#call_with_instrumentation' do
-    it 'instruments a request' do
+  describe "#call_with_instrumentation" do
+    it "instruments a request" do
       trans = double(:transaction)
-      retval = 'cats are amazing'
+      retval = "cats are amazing"
       env = {}
 
       allow(app).to receive(:call).with(env).and_return(retval)
@@ -39,37 +39,37 @@ describe Gitlab::Sherlock::Middleware do
     end
   end
 
-  describe '#instrument?' do
-    it 'returns false for a text/css request' do
-      env = { 'HTTP_ACCEPT' => 'text/css', 'REQUEST_URI' => '/' }
+  describe "#instrument?" do
+    it "returns false for a text/css request" do
+      env = {"HTTP_ACCEPT" => "text/css", "REQUEST_URI" => "/"}
 
       expect(middleware.instrument?(env)).to eq(false)
     end
 
-    it 'returns false for a request to a Sherlock route' do
+    it "returns false for a request to a Sherlock route" do
       env = {
-        'HTTP_ACCEPT' => 'text/html',
-        'REQUEST_URI' => '/sherlock/transactions'
+        "HTTP_ACCEPT" => "text/html",
+        "REQUEST_URI" => "/sherlock/transactions",
       }
 
       expect(middleware.instrument?(env)).to eq(false)
     end
 
-    it 'returns true for a request that should be instrumented' do
+    it "returns true for a request that should be instrumented" do
       env = {
-        'HTTP_ACCEPT' => 'text/html',
-        'REQUEST_URI' => '/cats'
+        "HTTP_ACCEPT" => "text/html",
+        "REQUEST_URI" => "/cats",
       }
 
       expect(middleware.instrument?(env)).to eq(true)
     end
   end
 
-  describe '#transaction_from_env' do
-    it 'returns a Transaction' do
+  describe "#transaction_from_env" do
+    it "returns a Transaction" do
       env = {
-        'HTTP_ACCEPT' => 'text/html',
-        'REQUEST_URI' => '/cats'
+        "HTTP_ACCEPT" => "text/html",
+        "REQUEST_URI" => "/cats",
       }
 
       expect(middleware.transaction_from_env(env))

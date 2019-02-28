@@ -30,7 +30,7 @@ module Projects
     # rubocop: enable CodeReuse/ActiveRecord
 
     def run_auto_devops_pipeline?
-      return false if project.repository.gitlab_ci_yml || !project.auto_devops&.previous_changes&.include?('enabled')
+      return false if project.repository.gitlab_ci_yml || !project.auto_devops&.previous_changes&.include?("enabled")
 
       project.auto_devops_enabled?
     end
@@ -39,11 +39,11 @@ module Projects
 
     def validate!
       unless valid_visibility_level_change?(project, params[:visibility_level])
-        raise ValidationError.new('New visibility level not allowed!')
+        raise ValidationError.new("New visibility level not allowed!")
       end
 
       if renaming_project_with_container_registry_tags?
-        raise ValidationError.new('Cannot rename project because it contains container registry tags!')
+        raise ValidationError.new("Cannot rename project because it contains container registry tags!")
       end
 
       if changing_default_branch?
@@ -52,11 +52,11 @@ module Projects
     end
 
     def after_update
-      todos_features_changes = %w(
+      todos_features_changes = %w[
         issues_access_level
         merge_requests_access_level
         repository_access_level
-      )
+      ]
       project_changed_feature_keys = project.project_feature.previous_changes.keys
 
       if project.previous_changes.include?(:visibility_level) && project.private?
@@ -66,7 +66,7 @@ module Projects
         TodosDestroyer::PrivateFeaturesWorker.perform_in(Todo::WAIT_FOR_DELETE, project.id)
       end
 
-      if project.previous_changes.include?('path')
+      if project.previous_changes.include?("path")
         after_rename_service(project).execute
       else
         system_hook_service.execute_hooks_for(project, :update)
@@ -77,7 +77,7 @@ module Projects
 
     def after_rename_service(project)
       # The path slug the project was using, before the rename took place.
-      path_before = project.previous_changes['path'].first
+      path_before = project.previous_changes["path"].first
 
       AfterRenameService.new(project, path_before: path_before, full_path_before: project.full_path_was)
     end
@@ -88,7 +88,7 @@ module Projects
 
     def update_failed!
       model_errors = project.errors.full_messages.to_sentence
-      error_message = model_errors.presence || 'Project could not be updated!'
+      error_message = model_errors.presence || "Project could not be updated!"
 
       error(error_message)
     end
@@ -121,7 +121,7 @@ module Projects
       ProjectWiki.new(project, project.owner).wiki
     rescue ProjectWiki::CouldNotCreateWikiError
       log_error("Could not create wiki for #{project.full_name}")
-      Gitlab::Metrics.counter(:wiki_can_not_be_created_total, 'Counts the times we failed to create a wiki')
+      Gitlab::Metrics.counter(:wiki_can_not_be_created_total, "Counts the times we failed to create a wiki")
     end
 
     def update_pages_config

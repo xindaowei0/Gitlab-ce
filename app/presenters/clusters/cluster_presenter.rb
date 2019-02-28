@@ -12,7 +12,7 @@ module Clusters
     # clusterable, only for the ancestor clusters.
     def item_link(clusterable_presenter)
       if cluster.group_type? && clusterable != clusterable_presenter.subject
-        contracted_group_name(cluster.group) + ' / ' + link_to_cluster
+        contracted_group_name(cluster.group) + " / " + link_to_cluster
       else
         link_to_cluster
       end
@@ -65,7 +65,7 @@ module Clusters
     end
 
     def contracted_icon
-      sprite_icon('ellipsis_h', size: 12, css_class: 'vertical-align-middle')
+      sprite_icon("ellipsis_h", size: 12, css_class: "vertical-align-middle")
     end
 
     def link_to_cluster

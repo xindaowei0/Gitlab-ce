@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Projects::HooksController do
   let(:project) { create(:project) }
@@ -9,9 +9,9 @@ describe Projects::HooksController do
     sign_in(user)
   end
 
-  describe '#index' do
-    it 'redirects to settings/integrations page' do
-      get(:index, params: { namespace_id: project.namespace, project_id: project })
+  describe "#index" do
+    it "redirects to settings/integrations page" do
+      get(:index, params: {namespace_id: project.namespace, project_id: project})
 
       expect(response).to redirect_to(
         project_settings_integrations_path(project)
@@ -19,8 +19,8 @@ describe Projects::HooksController do
     end
   end
 
-  describe '#create' do
-    it 'sets all parameters' do
+  describe "#create" do
+    it "sets all parameters" do
       hook_params = {
         enable_ssl_verification: true,
         token: "TEST TOKEN",
@@ -35,10 +35,10 @@ describe Projects::HooksController do
         note_events: true,
         job_events: true,
         pipeline_events: true,
-        wiki_page_events: true
+        wiki_page_events: true,
       }
 
-      post :create, params: { namespace_id: project.namespace, project_id: project, hook: hook_params }
+      post :create, params: {namespace_id: project.namespace, project_id: project, hook: hook_params}
 
       expect(response).to have_http_status(302)
       expect(ProjectHook.all.size).to eq(1)

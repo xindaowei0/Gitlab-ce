@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::CycleAnalytics::StageSummary do
   let(:project) { create(:project, :repository) }
@@ -23,20 +23,20 @@ describe Gitlab::CycleAnalytics::StageSummary do
 
   describe "#commits" do
     it "finds the number of commits created after the 'from date'" do
-      Timecop.freeze(5.days.ago) { create_commit("Test message", project, user, 'master') }
-      Timecop.freeze(5.days.from_now) { create_commit("Test message", project, user, 'master') }
+      Timecop.freeze(5.days.ago) { create_commit("Test message", project, user, "master") }
+      Timecop.freeze(5.days.from_now) { create_commit("Test message", project, user, "master") }
 
       expect(subject.second[:value]).to eq(1)
     end
 
     it "doesn't find commits from other projects" do
-      Timecop.freeze(5.days.from_now) { create_commit("Test message", create(:project, :repository), user, 'master') }
+      Timecop.freeze(5.days.from_now) { create_commit("Test message", create(:project, :repository), user, "master") }
 
       expect(subject.second[:value]).to eq(0)
     end
 
     it "finds a large (> 100) snumber of commits if present" do
-      Timecop.freeze(5.days.from_now) { create_commit("Test message", project, user, 'master', count: 100) }
+      Timecop.freeze(5.days.from_now) { create_commit("Test message", project, user, "master", count: 100) }
 
       expect(subject.second[:value]).to eq(100)
     end

@@ -6,7 +6,7 @@ class MigrateObjectStorageUploadSidekiqQueue < ActiveRecord::Migration[4.2]
   disable_ddl_transaction!
 
   def up
-    sidekiq_queue_migrate 'object_storage_upload', to: 'object_storage:object_storage_background_move'
+    sidekiq_queue_migrate "object_storage_upload", to: "object_storage:object_storage_background_move"
   end
 
   def down

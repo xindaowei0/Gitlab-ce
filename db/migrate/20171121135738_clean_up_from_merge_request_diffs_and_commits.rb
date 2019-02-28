@@ -4,7 +4,7 @@ class CleanUpFromMergeRequestDiffsAndCommits < ActiveRecord::Migration[4.2]
   DOWNTIME = false
 
   class MergeRequestDiff < ActiveRecord::Base
-    self.table_name = 'merge_request_diffs'
+    self.table_name = "merge_request_diffs"
 
     include ::EachBatch
   end
@@ -12,12 +12,12 @@ class CleanUpFromMergeRequestDiffsAndCommits < ActiveRecord::Migration[4.2]
   disable_ddl_transaction!
 
   def up
-    Gitlab::BackgroundMigration.steal('DeserializeMergeRequestDiffsAndCommits')
+    Gitlab::BackgroundMigration.steal("DeserializeMergeRequestDiffsAndCommits")
 
     # The literal '--- []\n' value is created by the import process and treated
     # as null by the application, so we can ignore those - even if we were
     # migrating, it wouldn't create any rows.
-    literal_prefix = Gitlab::Database.postgresql? ? 'E' : ''
+    literal_prefix = Gitlab::Database.postgresql? ? "E" : ""
     non_empty = "
       (st_commits IS NOT NULL AND st_commits != #{literal_prefix}'--- []\n')
       OR
@@ -25,7 +25,7 @@ class CleanUpFromMergeRequestDiffsAndCommits < ActiveRecord::Migration[4.2]
     ".squish
 
     MergeRequestDiff.where(non_empty).each_batch(of: 500) do |relation, index|
-      range = relation.pluck('MIN(id)', 'MAX(id)').first
+      range = relation.pluck("MIN(id)", "MAX(id)").first
 
       Gitlab::BackgroundMigration::DeserializeMergeRequestDiffsAndCommits.new.perform(*range)
     end

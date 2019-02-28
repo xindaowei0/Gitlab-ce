@@ -19,21 +19,21 @@ class Member < ActiveRecord::Base
 
   validates :user, presence: true, unless: :invite?
   validates :source, presence: true
-  validates :user_id, uniqueness: { scope: [:source_type, :source_id],
-                                    message: "already exists in source",
-                                    allow_nil: true }
-  validates :access_level, inclusion: { in: Gitlab::Access.all_values }, presence: true
+  validates :user_id, uniqueness: {scope: [:source_type, :source_id],
+                                   message: "already exists in source",
+                                   allow_nil: true,}
+  validates :access_level, inclusion: {in: Gitlab::Access.all_values}, presence: true
   validate :higher_access_level_than_group, unless: :importing?
   validates :invite_email,
     presence: {
-      if: :invite?
+      if: :invite?,
     },
     email: {
-      allow_nil: true
+      allow_nil: true,
     },
     uniqueness: {
       scope: [:source_type, :source_id],
-      allow_nil: true
+      allow_nil: true,
     }
 
   # This scope encapsulates (most of) the conditions a row in the member table
@@ -58,7 +58,7 @@ class Member < ActiveRecord::Base
   # Like active, but without invites. For when a User is required.
   scope :active_without_invites_and_requests, -> do
     left_join_users
-      .where(users: { state: 'active' })
+      .where(users: {state: "active"})
       .non_request
       .reorder(nil)
   end
@@ -68,7 +68,7 @@ class Member < ActiveRecord::Base
   scope :request, -> { where.not(requested_at: nil) }
   scope :non_request, -> { where(requested_at: nil) }
 
-  scope :has_access, -> { active.where('access_level > 0') }
+  scope :has_access, -> { active.where("access_level > 0") }
 
   scope :guests, -> { active.where(access_level: GUEST) }
   scope :reporters, -> { active.where(access_level: REPORTER) }
@@ -77,17 +77,17 @@ class Member < ActiveRecord::Base
   scope :masters, -> { maintainers } # @deprecated
   scope :owners,  -> { active.where(access_level: OWNER) }
   scope :owners_and_maintainers, -> { active.where(access_level: [OWNER, MAINTAINER]) }
-  scope :owners_and_masters,  -> { owners_and_maintainers } # @deprecated
-  scope :with_user, -> (user) { where(user: user) }
+  scope :owners_and_masters, -> { owners_and_maintainers } # @deprecated
+  scope :with_user, ->(user) { where(user: user) }
 
-  scope :order_name_asc, -> { left_join_users.reorder(Gitlab::Database.nulls_last_order('users.name', 'ASC')) }
-  scope :order_name_desc, -> { left_join_users.reorder(Gitlab::Database.nulls_last_order('users.name', 'DESC')) }
-  scope :order_recent_sign_in, -> { left_join_users.reorder(Gitlab::Database.nulls_last_order('users.last_sign_in_at', 'DESC')) }
-  scope :order_oldest_sign_in, -> { left_join_users.reorder(Gitlab::Database.nulls_last_order('users.last_sign_in_at', 'ASC')) }
+  scope :order_name_asc, -> { left_join_users.reorder(Gitlab::Database.nulls_last_order("users.name", "ASC")) }
+  scope :order_name_desc, -> { left_join_users.reorder(Gitlab::Database.nulls_last_order("users.name", "DESC")) }
+  scope :order_recent_sign_in, -> { left_join_users.reorder(Gitlab::Database.nulls_last_order("users.last_sign_in_at", "DESC")) }
+  scope :order_oldest_sign_in, -> { left_join_users.reorder(Gitlab::Database.nulls_last_order("users.last_sign_in_at", "ASC")) }
 
   scope :on_project_and_ancestors, ->(project) { where(source: [project] + project.ancestors) }
 
-  before_validation :generate_invite_token, on: :create, if: -> (member) { member.invite_email.present? }
+  before_validation :generate_invite_token, on: :create, if: ->(member) { member.invite_email.present? }
 
   after_create :send_invite, if: :invite?, unless: :importing?
   after_create :send_request, if: :request?, unless: :importing?
@@ -107,9 +107,9 @@ class Member < ActiveRecord::Base
 
     def filter_by_2fa(value)
       case value
-      when 'enabled'
+      when "enabled"
         left_join_users.merge(User.with_two_factor)
-      when 'disabled'
+      when "disabled"
         left_join_users.merge(User.without_two_factor)
       else
         all
@@ -118,12 +118,12 @@ class Member < ActiveRecord::Base
 
     def sort_by_attribute(method)
       case method.to_s
-      when 'access_level_asc' then reorder(access_level: :asc)
-      when 'access_level_desc' then reorder(access_level: :desc)
-      when 'recent_sign_in' then order_recent_sign_in
-      when 'oldest_sign_in' then order_oldest_sign_in
-      when 'last_joined' then order_created_desc
-      when 'oldest_joined' then order_created_asc
+      when "access_level_asc" then reorder(access_level: :asc)
+      when "access_level_desc" then reorder(access_level: :desc)
+      when "recent_sign_in" then order_recent_sign_in
+      when "oldest_sign_in" then order_oldest_sign_in
+      when "last_joined" then order_created_desc
+      when "oldest_joined" then order_created_asc
       else
         order_by(method)
       end
@@ -134,8 +134,8 @@ class Member < ActiveRecord::Base
       members = Member.arel_table
 
       member_users = members.join(users, Arel::Nodes::OuterJoin)
-                             .on(members[:user_id].eq(users[:id]))
-                             .join_sources
+        .on(members[:user_id].eq(users[:id]))
+        .join_sources
 
       joins(member_users)
     end
@@ -190,7 +190,7 @@ class Member < ActiveRecord::Base
       member.attributes = {
         created_by: member.created_by || current_user,
         access_level: access_level,
-        expires_at: expires_at
+        expires_at: expires_at,
       }
     end
 
@@ -199,7 +199,7 @@ class Member < ActiveRecord::Base
 
       emails, users, existing_members = parse_users_list(source, users)
 
-      self.transaction do
+      transaction do
         (emails + users).map! do |user|
           add_user(
             source,
@@ -285,7 +285,7 @@ class Member < ActiveRecord::Base
   end
 
   def invite?
-    self.invite_token.present?
+    invite_token.present?
   end
 
   def request?
@@ -299,7 +299,7 @@ class Member < ActiveRecord::Base
   def accept_request
     return false unless request?
 
-    updated = self.update(requested_at: nil)
+    updated = update(requested_at: nil)
     after_accept_request if updated
 
     updated
@@ -313,7 +313,7 @@ class Member < ActiveRecord::Base
 
     self.user = new_user
 
-    saved = self.save
+    saved = save
 
     after_accept_invite if saved
 
@@ -323,7 +323,7 @@ class Member < ActiveRecord::Base
   def decline_invite!
     return false unless invite?
 
-    destroyed = self.destroy
+    destroyed = destroy
 
     after_decline_invite if destroyed
 
@@ -447,7 +447,7 @@ class Member < ActiveRecord::Base
 
   def higher_access_level_than_group
     if highest_group_member && highest_group_member.access_level >= access_level
-      error_parameters = { access: highest_group_member.human_access, group_name: highest_group_member.group.name }
+      error_parameters = {access: highest_group_member.human_access, group_name: highest_group_member.group.name}
 
       errors.add(:access_level, s_("should be higher than %{access} inherited membership from group %{group_name}") % error_parameters)
     end

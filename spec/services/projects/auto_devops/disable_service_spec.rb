@@ -1,13 +1,14 @@
 # frozen_string_literal: true
-require 'spec_helper'
 
-describe Projects::AutoDevops::DisableService, '#execute' do
+require "spec_helper"
+
+describe Projects::AutoDevops::DisableService, "#execute" do
   let(:project) { create(:project, :repository, :auto_devops) }
   let(:auto_devops) { project.auto_devops }
 
   subject { described_class.new(project).execute }
 
-  context 'when Auto DevOps disabled at instance level' do
+  context "when Auto DevOps disabled at instance level" do
     before do
       stub_application_setting(auto_devops_enabled: false)
     end
@@ -15,12 +16,12 @@ describe Projects::AutoDevops::DisableService, '#execute' do
     it { is_expected.to be_falsy }
   end
 
-  context 'when Auto DevOps enabled at instance level' do
+  context "when Auto DevOps enabled at instance level" do
     before do
       stub_application_setting(auto_devops_enabled: true)
     end
 
-    context 'when Auto DevOps explicitly enabled on project' do
+    context "when Auto DevOps explicitly enabled on project" do
       before do
         auto_devops.update!(enabled: true)
       end
@@ -28,7 +29,7 @@ describe Projects::AutoDevops::DisableService, '#execute' do
       it { is_expected.to be_falsy }
     end
 
-    context 'when Auto DevOps explicitly disabled on project' do
+    context "when Auto DevOps explicitly disabled on project" do
       before do
         auto_devops.update!(enabled: false)
       end
@@ -36,41 +37,41 @@ describe Projects::AutoDevops::DisableService, '#execute' do
       it { is_expected.to be_falsy }
     end
 
-    context 'when Auto DevOps is implicitly enabled' do
+    context "when Auto DevOps is implicitly enabled" do
       before do
         auto_devops.update!(enabled: nil)
       end
 
-      context 'when is the first pipeline failure' do
+      context "when is the first pipeline failure" do
         before do
           create(:ci_pipeline, :failed, :auto_devops_source, project: project)
         end
 
-        it 'should disable Auto DevOps for project' do
+        it "should disable Auto DevOps for project" do
           subject
 
           expect(auto_devops.enabled).to eq(false)
         end
       end
 
-      context 'when it is not the first pipeline failure' do
+      context "when it is not the first pipeline failure" do
         before do
           create_list(:ci_pipeline, 2, :failed, :auto_devops_source, project: project)
         end
 
-        it 'should explicitly disable Auto DevOps for project' do
+        it "should explicitly disable Auto DevOps for project" do
           subject
 
           expect(auto_devops.reload.enabled).to eq(false)
         end
       end
 
-      context 'when an Auto DevOps pipeline has succeeded before' do
+      context "when an Auto DevOps pipeline has succeeded before" do
         before do
           create(:ci_pipeline, :success, :auto_devops_source, project: project)
         end
 
-        it 'should not disable Auto DevOps for project' do
+        it "should not disable Auto DevOps for project" do
           subject
 
           expect(auto_devops.reload.enabled).to be_nil
@@ -78,21 +79,21 @@ describe Projects::AutoDevops::DisableService, '#execute' do
       end
     end
 
-    context 'when project does not have an Auto DevOps record related' do
+    context "when project does not have an Auto DevOps record related" do
       let(:project) { create(:project, :repository) }
 
       before do
         create(:ci_pipeline, :failed, :auto_devops_source, project: project)
       end
 
-      it 'should disable Auto DevOps for project' do
+      it "should disable Auto DevOps for project" do
         subject
         auto_devops = project.reload.auto_devops
 
         expect(auto_devops.enabled).to eq(false)
       end
 
-      it 'should create a ProjectAutoDevops record' do
+      it "should create a ProjectAutoDevops record" do
         expect { subject }.to change { ProjectAutoDevops.count }.from(0).to(1)
       end
     end

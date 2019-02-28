@@ -26,7 +26,7 @@ class RemoveAssigneeIdFromIssue < ActiveRecord::Migration[4.2]
   disable_ddl_transaction!
 
   class Issue < ActiveRecord::Base
-    self.table_name = 'issues'
+    self.table_name = "issues"
 
     include ::EachBatch
   end
@@ -39,7 +39,7 @@ class RemoveAssigneeIdFromIssue < ActiveRecord::Migration[4.2]
     add_column :issues, :assignee_id, :integer
     add_concurrent_index :issues, :assignee_id
 
-    update_value = Arel.sql('(SELECT user_id FROM issue_assignees WHERE issue_assignees.issue_id = issues.id LIMIT 1)')
+    update_value = Arel.sql("(SELECT user_id FROM issue_assignees WHERE issue_assignees.issue_id = issues.id LIMIT 1)")
 
     # This is only used in the down step, so we can ignore the RuboCop warning
     # about large tables, as this is very unlikely to be run on GitLab.com

@@ -4,7 +4,7 @@ class CohortEntity < Grape::Entity
   include ActionView::Helpers::NumberHelper
 
   expose :registration_month do |cohort|
-    cohort[:registration_month].strftime('%b %Y')
+    cohort[:registration_month].strftime("%b %Y")
   end
 
   expose :total do |cohort|

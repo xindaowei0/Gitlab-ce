@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'carrierwave/orm/activerecord'
+require "carrierwave/orm/activerecord"
 
 class User < ApplicationRecord
   extend Gitlab::ConfigHelper
@@ -43,22 +43,22 @@ class User < ApplicationRecord
   default_value_for :theme_id, gitlab_config.default_theme
 
   attr_encrypted :otp_secret,
-    key:       Gitlab::Application.secrets.otp_key_base,
-    mode:      :per_attribute_iv_and_salt,
+    key: Gitlab::Application.secrets.otp_key_base,
+    mode: :per_attribute_iv_and_salt,
     insecure_mode: true,
-    algorithm: 'aes-256-cbc'
+    algorithm: "aes-256-cbc"
 
   devise :two_factor_authenticatable,
-         otp_secret_encryption_key: Gitlab::Application.secrets.otp_key_base
+    otp_secret_encryption_key: Gitlab::Application.secrets.otp_key_base
 
   devise :two_factor_backupable, otp_number_of_backup_codes: 10
   serialize :otp_backup_codes, JSON # rubocop:disable Cop/ActiveRecordSerialize
 
   devise :lockable, :recoverable, :rememberable, :trackable,
-         :validatable, :omniauthable, :confirmable, :registerable
+    :validatable, :omniauthable, :confirmable, :registerable
 
   BLOCKED_MESSAGE = "Your account has been blocked. Please contact your GitLab " \
-                    "administrator if you think this is an error.".freeze
+                    "administrator if you think this is an error."
 
   # Override Devise::Models::Trackable#update_tracked_fields!
   # to limit database writes to at most once every hour
@@ -89,7 +89,7 @@ class User < ApplicationRecord
 
   # Profile
   has_many :keys, -> { regular_keys }, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
-  has_many :deploy_keys, -> { where(type: 'DeployKey') }, dependent: :nullify # rubocop:disable Cop/ActiveRecordDependent
+  has_many :deploy_keys, -> { where(type: "DeployKey") }, dependent: :nullify # rubocop:disable Cop/ActiveRecordDependent
   has_many :gpg_keys
 
   has_many :emails, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
@@ -101,14 +101,14 @@ class User < ApplicationRecord
 
   # Groups
   has_many :members
-  has_many :group_members, -> { where(requested_at: nil) }, source: 'GroupMember'
+  has_many :group_members, -> { where(requested_at: nil) }, source: "GroupMember"
   has_many :groups, through: :group_members
-  has_many :owned_groups, -> { where(members: { access_level: Gitlab::Access::OWNER }) }, through: :group_members, source: :group
-  has_many :maintainers_groups, -> { where(members: { access_level: Gitlab::Access::MAINTAINER }) }, through: :group_members, source: :group
+  has_many :owned_groups, -> { where(members: {access_level: Gitlab::Access::OWNER}) }, through: :group_members, source: :group
+  has_many :maintainers_groups, -> { where(members: {access_level: Gitlab::Access::MAINTAINER}) }, through: :group_members, source: :group
   has_many :owned_or_maintainers_groups,
-           -> { where(members: { access_level: [Gitlab::Access::MAINTAINER, Gitlab::Access::OWNER] }) },
-           through: :group_members,
-           source: :group
+    -> { where(members: {access_level: [Gitlab::Access::MAINTAINER, Gitlab::Access::OWNER]}) },
+    through: :group_members,
+    source: :group
   alias_attribute :masters_groups, :maintainers_groups
 
   # Projects
@@ -116,14 +116,14 @@ class User < ApplicationRecord
   has_many :personal_projects,        through: :namespace, source: :projects
   has_many :project_members, -> { where(requested_at: nil) }
   has_many :projects,                 through: :project_members
-  has_many :created_projects,         foreign_key: :creator_id, class_name: 'Project'
+  has_many :created_projects,         foreign_key: :creator_id, class_name: "Project"
   has_many :users_star_projects, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
   has_many :starred_projects, through: :users_star_projects, source: :project
   has_many :project_authorizations, dependent: :delete_all # rubocop:disable Cop/ActiveRecordDependent
   has_many :authorized_projects, through: :project_authorizations, source: :project
 
   has_many :user_interacted_projects
-  has_many :project_interactions, through: :user_interacted_projects, source: :project, class_name: 'Project'
+  has_many :project_interactions, through: :user_interacted_projects, source: :project, class_name: "Project"
 
   has_many :snippets,                 dependent: :destroy, foreign_key: :author_id # rubocop:disable Cop/ActiveRecordDependent
   has_many :notes,                    dependent: :destroy, foreign_key: :author_id # rubocop:disable Cop/ActiveRecordDependent
@@ -132,27 +132,27 @@ class User < ApplicationRecord
   has_many :events,                   dependent: :destroy, foreign_key: :author_id # rubocop:disable Cop/ActiveRecordDependent
   has_many :releases,                 dependent: :nullify, foreign_key: :author_id # rubocop:disable Cop/ActiveRecordDependent
   has_many :subscriptions,            dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
-  has_many :oauth_applications, class_name: 'Doorkeeper::Application', as: :owner, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
+  has_many :oauth_applications, class_name: "Doorkeeper::Application", as: :owner, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
   has_one  :abuse_report,             dependent: :destroy, foreign_key: :user_id # rubocop:disable Cop/ActiveRecordDependent
   has_many :reported_abuse_reports,   dependent: :destroy, foreign_key: :reporter_id, class_name: "AbuseReport" # rubocop:disable Cop/ActiveRecordDependent
   has_many :spam_logs,                dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
-  has_many :builds,                   dependent: :nullify, class_name: 'Ci::Build' # rubocop:disable Cop/ActiveRecordDependent
-  has_many :pipelines,                dependent: :nullify, class_name: 'Ci::Pipeline' # rubocop:disable Cop/ActiveRecordDependent
+  has_many :builds,                   dependent: :nullify, class_name: "Ci::Build" # rubocop:disable Cop/ActiveRecordDependent
+  has_many :pipelines,                dependent: :nullify, class_name: "Ci::Pipeline" # rubocop:disable Cop/ActiveRecordDependent
   has_many :todos
   has_many :notification_settings
   has_many :award_emoji,              dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
-  has_many :triggers,                 dependent: :destroy, class_name: 'Ci::Trigger', foreign_key: :owner_id # rubocop:disable Cop/ActiveRecordDependent
+  has_many :triggers,                 dependent: :destroy, class_name: "Ci::Trigger", foreign_key: :owner_id # rubocop:disable Cop/ActiveRecordDependent
 
   has_many :issue_assignees
   has_many :assigned_issues, class_name: "Issue", through: :issue_assignees, source: :issue
   has_many :assigned_merge_requests, dependent: :nullify, foreign_key: :assignee_id, class_name: "MergeRequest" # rubocop:disable Cop/ActiveRecordDependent
 
-  has_many :custom_attributes, class_name: 'UserCustomAttribute'
-  has_many :callouts, class_name: 'UserCallout'
+  has_many :custom_attributes, class_name: "UserCustomAttribute"
+  has_many :callouts, class_name: "UserCallout"
   has_many :term_agreements
-  belongs_to :accepted_term, class_name: 'ApplicationSetting::Term'
+  belongs_to :accepted_term, class_name: "ApplicationSetting::Term"
 
-  has_one :status, class_name: 'UserStatus'
+  has_one :status, class_name: "UserStatus"
   has_one :user_preference
 
   #
@@ -165,10 +165,10 @@ class User < ApplicationRecord
   validates :notification_email, email: true, if: ->(user) { user.notification_email != user.email }
   validates :public_email, presence: true, uniqueness: true, email: true, allow_blank: true
   validates :commit_email, email: true, allow_nil: true, if: ->(user) { user.commit_email != user.email }
-  validates :bio, length: { maximum: 255 }, allow_blank: true
+  validates :bio, length: {maximum: 255}, allow_blank: true
   validates :projects_limit,
     presence: true,
-    numericality: { greater_than_or_equal_to: 0, less_than_or_equal_to: Gitlab::Database::MAX_INT_VALUE }
+    numericality: {greater_than_or_equal_to: 0, less_than_or_equal_to: Gitlab::Database::MAX_INT_VALUE}
   validates :username, presence: true
 
   validates :namespace, presence: true
@@ -197,7 +197,7 @@ class User < ApplicationRecord
   after_destroy :post_destroy_hook
   after_destroy :remove_key_cache
   after_commit(on: :update) do
-    if previous_changes.key?('email')
+    if previous_changes.key?("email")
       # Grab previous_email here since previous_changes changes after
       # #update_emails_with_primary_email and #update_notification_email are called
       previous_email = previous_changes[:email][0]
@@ -267,14 +267,14 @@ class User < ApplicationRecord
   scope :blocked, -> { with_states(:blocked, :ldap_blocked) }
   scope :external, -> { where(external: true) }
   scope :active, -> { with_state(:active).non_internal }
-  scope :without_projects, -> { joins('LEFT JOIN project_authorizations ON users.id = project_authorizations.user_id').where(project_authorizations: { user_id: nil }) }
-  scope :order_recent_sign_in, -> { reorder(Gitlab::Database.nulls_last_order('current_sign_in_at', 'DESC')) }
-  scope :order_oldest_sign_in, -> { reorder(Gitlab::Database.nulls_last_order('current_sign_in_at', 'ASC')) }
-  scope :order_recent_last_activity, -> { reorder(Gitlab::Database.nulls_last_order('last_activity_on', 'DESC')) }
-  scope :order_oldest_last_activity, -> { reorder(Gitlab::Database.nulls_first_order('last_activity_on', 'ASC')) }
+  scope :without_projects, -> { joins("LEFT JOIN project_authorizations ON users.id = project_authorizations.user_id").where(project_authorizations: {user_id: nil}) }
+  scope :order_recent_sign_in, -> { reorder(Gitlab::Database.nulls_last_order("current_sign_in_at", "DESC")) }
+  scope :order_oldest_sign_in, -> { reorder(Gitlab::Database.nulls_last_order("current_sign_in_at", "ASC")) }
+  scope :order_recent_last_activity, -> { reorder(Gitlab::Database.nulls_last_order("last_activity_on", "DESC")) }
+  scope :order_oldest_last_activity, -> { reorder(Gitlab::Database.nulls_first_order("last_activity_on", "ASC")) }
   scope :confirmed, -> { where.not(confirmed_at: nil) }
-  scope :by_username, -> (usernames) { iwhere(username: Array(usernames).map(&:to_s)) }
-  scope :for_todos, -> (todos) { where(id: todos.select(:user_id)) }
+  scope :by_username, ->(usernames) { iwhere(username: Array(usernames).map(&:to_s)) }
+  scope :for_todos, ->(todos) { where(id: todos.select(:user_id)) }
   scope :with_emails, -> { preload(:emails) }
 
   # Limits the users to those that have TODOs, optionally in the given state.
@@ -338,13 +338,13 @@ class User < ApplicationRecord
     end
 
     def sort_by_attribute(method)
-      order_method = method || 'id_desc'
+      order_method = method || "id_desc"
 
       case order_method.to_s
-      when 'recent_sign_in' then order_recent_sign_in
-      when 'oldest_sign_in' then order_oldest_sign_in
-      when 'last_activity_on_desc' then order_recent_last_activity
-      when 'last_activity_on_asc' then order_oldest_last_activity
+      when "recent_sign_in" then order_recent_sign_in
+      when "oldest_sign_in" then order_oldest_sign_in
+      when "last_activity_on_desc" then order_recent_last_activity
+      when "last_activity_on_asc" then order_oldest_last_activity
       else
         order_by(order_method)
       end
@@ -371,7 +371,7 @@ class User < ApplicationRecord
       from_users = where(email: emails)
       from_users = from_users.confirmed if confirmed
 
-      from_emails = joins(:emails).where(emails: { email: emails })
+      from_emails = joins(:emails).where(emails: {email: emails})
       from_emails = from_emails.confirmed.merge(Email.confirmed) if confirmed
 
       items = [from_users, from_emails]
@@ -390,17 +390,17 @@ class User < ApplicationRecord
 
     def filter_items(filter_name)
       case filter_name
-      when 'admins'
+      when "admins"
         admins
-      when 'blocked'
+      when "blocked"
         blocked
-      when 'two_factor_disabled'
+      when "two_factor_disabled"
         without_two_factor
-      when 'two_factor_enabled'
+      when "two_factor_enabled"
         with_two_factor
-      when 'wop'
+      when "wop"
         without_projects
-      when 'external'
+      when "external"
         external
       else
         active
@@ -432,7 +432,7 @@ class User < ApplicationRecord
         fuzzy_arel_match(:name, query, lower_exact_match: true)
           .or(fuzzy_arel_match(:username, query, lower_exact_match: true))
           .or(arel_table[:email].eq(query))
-      ).reorder(order % { query: ActiveRecord::Base.connection.quote(query) }, :name)
+      ).reorder(order % {query: ActiveRecord::Base.connection.quote(query)}, :name)
     end
 
     # Limits the result set to users _not_ in the given query/list of IDs.
@@ -472,7 +472,7 @@ class User < ApplicationRecord
     def by_login(login)
       return nil unless login
 
-      if login.include?('@'.freeze)
+      if login.include?("@")
         unscoped.iwhere(email: login).take
       else
         unscoped.iwhere(username: login).take
@@ -498,7 +498,7 @@ class User < ApplicationRecord
     end
 
     def reference_prefix
-      '@'
+      "@"
     end
 
     # Pattern used to extract `@user` user references from text
@@ -513,10 +513,10 @@ class User < ApplicationRecord
     # Return (create if necessary) the ghost user. The ghost user
     # owns records previously belonging to deleted users.
     def ghost
-      email = 'ghost%s@example.com'
-      unique_internal(where(ghost: true), 'ghost', email) do |u|
+      email = "ghost%s@example.com"
+      unique_internal(where(ghost: true), "ghost", email) do |u|
         u.bio = 'This is a "Ghost User", created to hold all issues authored by users that have since been deleted. This user cannot be removed.'
-        u.name = 'Ghost User'
+        u.name = "Ghost User"
       end
     end
 
@@ -595,14 +595,14 @@ class User < ApplicationRecord
   def disable_two_factor!
     transaction do
       update(
-        otp_required_for_login:      false,
-        encrypted_otp_secret:        nil,
-        encrypted_otp_secret_iv:     nil,
-        encrypted_otp_secret_salt:   nil,
+        otp_required_for_login: false,
+        encrypted_otp_secret: nil,
+        encrypted_otp_secret_iv: nil,
+        encrypted_otp_secret_salt: nil,
         otp_grace_period_started_at: nil,
-        otp_backup_codes:            nil
+        otp_backup_codes: nil
       )
-      self.u2f_registrations.destroy_all # rubocop: disable DestroyAll
+      u2f_registrations.destroy_all # rubocop: disable DestroyAll
     end
   end
 
@@ -624,13 +624,13 @@ class User < ApplicationRecord
 
   def namespace_move_dir_allowed
     if namespace&.any_project_has_container_registry_tags?
-      errors.add(:username, 'cannot be changed if a personal project has container registry tags.')
+      errors.add(:username, "cannot be changed if a personal project has container registry tags.")
     end
   end
 
   def unique_email
     if !emails.exists?(email: email) && Email.exists?(email: email)
-      errors.add(:email, 'has already been taken')
+      errors.add(:email, "has already been taken")
     end
   end
 
@@ -658,14 +658,14 @@ class User < ApplicationRecord
   # possibility of the commit_email column not existing.
 
   def commit_email
-    return self.email unless has_attribute?(:commit_email)
+    return email unless has_attribute?(:commit_email)
 
     if super == Gitlab::PrivateCommitEmail::TOKEN
       return private_commit_email
     end
 
     # The commit email is the same as the primary email if undefined
-    super.presence || self.email
+    super.presence || email
   end
 
   def commit_email=(email)
@@ -682,7 +682,7 @@ class User < ApplicationRecord
 
   # see if the new email is already a verified secondary email
   def check_for_verified_email
-    skip_reconfirmation! if emails.confirmed.where(email: self.email).any?
+    skip_reconfirmation! if emails.confirmed.where(email: email).any?
   end
 
   # Note: the use of the Emails services will cause `saves` on the user object, running
@@ -710,7 +710,7 @@ class User < ApplicationRecord
     Group.unscoped do
       Group.from_union([
         groups,
-        authorized_projects.joins(:namespace).select('namespaces.*')
+        authorized_projects.joins(:namespace).select("namespaces.*"),
       ])
     end
   end
@@ -747,14 +747,14 @@ class User < ApplicationRecord
 
     if min_access_level
       projects = projects
-        .where('project_authorizations.access_level >= ?', min_access_level)
+        .where("project_authorizations.access_level >= ?", min_access_level)
     end
 
     projects
   end
 
   def authorized_project?(project, min_access_level = nil)
-    authorized_projects(min_access_level).exists?({ id: project.id })
+    authorized_projects(min_access_level).exists?({id: project.id})
   end
 
   # Typically used in conjunction with projects table to get projects
@@ -763,11 +763,11 @@ class User < ApplicationRecord
   # Example use:
   # `Project.where('EXISTS(?)', user.authorizations_for_projects)`
   def authorizations_for_projects(min_access_level: nil)
-    authorizations = project_authorizations.select(1).where('project_authorizations.project_id = projects.id')
+    authorizations = project_authorizations.select(1).where("project_authorizations.project_id = projects.id")
 
     return authorizations unless min_access_level.present?
 
-    authorizations.where('project_authorizations.access_level >= ?', min_access_level)
+    authorizations.where("project_authorizations.access_level >= ?", min_access_level)
   end
 
   # Returns the projects this user has reporter (or greater) access to, limited
@@ -786,7 +786,7 @@ class User < ApplicationRecord
         Project.where(namespace: namespace),
         Project.joins(:project_authorizations)
           .where("projects.namespace_id <> ?", namespace.id)
-          .where(project_authorizations: { user_id: id, access_level: Gitlab::Access::OWNER })
+          .where(project_authorizations: {user_id: id, access_level: Gitlab::Access::OWNER}),
       ],
       remove_duplicates: false
     )
@@ -803,7 +803,7 @@ class User < ApplicationRecord
   def require_ssh_key?
     count = Users::KeysCountService.new(self).count
 
-    count.zero? && Gitlab::ProtocolAccess.allowed?('ssh')
+    count.zero? && Gitlab::ProtocolAccess.allowed?("ssh")
   end
   # rubocop: enable CodeReuse/ServiceClass
 
@@ -818,7 +818,7 @@ class User < ApplicationRecord
   def require_personal_access_token_creation_for_git_auth?
     return false if allow_password_authentication_for_git? || ldap_user?
 
-    PersonalAccessTokensFinder.new(user: self, impersonation: false, state: 'active').execute.none?
+    PersonalAccessTokensFinder.new(user: self, impersonation: false, state: "active").execute.none?
   end
 
   def require_extra_setup_for_git_auth?
@@ -944,7 +944,7 @@ class User < ApplicationRecord
 
   def set_public_email
     if public_email.blank? || all_emails.exclude?(public_email)
-      self.public_email = ''
+      self.public_email = ""
     end
   end
 
@@ -993,9 +993,9 @@ class User < ApplicationRecord
   end
 
   def solo_owned_groups
-    @solo_owned_groups ||= owned_groups.select do |group|
+    @solo_owned_groups ||= owned_groups.select { |group|
       group.owners == [self]
-    end
+    }
   end
 
   def with_defaults
@@ -1018,7 +1018,7 @@ class User < ApplicationRecord
   end
 
   def short_website_url
-    website_url.sub(%r{\Ahttps?://}, '')
+    website_url.sub(%r{\Ahttps?://}, "")
   end
 
   def all_ssh_keys
@@ -1026,7 +1026,7 @@ class User < ApplicationRecord
   end
 
   def temp_oauth_email?
-    email.start_with?('temp-email-for-oauth')
+    email.start_with?("temp-email-for-oauth")
   end
 
   # rubocop: disable CodeReuse/ServiceClass
@@ -1070,7 +1070,7 @@ class User < ApplicationRecord
 
     # handle the outdated private commit email case
     return true if persisted? &&
-        id == Gitlab::PrivateCommitEmail.user_id_for_email(downcased)
+      id == Gitlab::PrivateCommitEmail.user_id_for_email(downcased)
 
     all_emails.include?(check_email.downcase)
   end
@@ -1080,7 +1080,7 @@ class User < ApplicationRecord
 
     # handle the outdated private commit email case
     return true if persisted? &&
-        id == Gitlab::PrivateCommitEmail.user_id_for_email(downcased)
+      id == Gitlab::PrivateCommitEmail.user_id_for_email(downcased)
 
     verified_emails.include?(check_email.downcase)
   end
@@ -1089,7 +1089,7 @@ class User < ApplicationRecord
     {
       name: name,
       username: username,
-      avatar_url: avatar_url(only_path: false)
+      avatar_url: avatar_url(only_path: false),
     }
   end
 
@@ -1102,8 +1102,8 @@ class User < ApplicationRecord
   end
 
   def set_username_errors
-    namespace_path_errors = self.errors.delete(:"namespace.path")
-    self.errors[:username].concat(namespace_path_errors) if namespace_path_errors
+    namespace_path_errors = errors.delete(:"namespace.path")
+    errors[:username].concat(namespace_path_errors) if namespace_path_errors
   end
 
   def username_changed_hook
@@ -1150,7 +1150,7 @@ class User < ApplicationRecord
   def toggle_star(project)
     UsersStarProject.transaction do
       user_star_project = users_star_projects
-          .where(project: project, user: self).lock(true).first
+        .where(project: project, user: self).lock(true).first
 
       if user_star_project
         user_star_project.destroy
@@ -1169,7 +1169,7 @@ class User < ApplicationRecord
   end
 
   def manageable_groups_with_routes
-    manageable_groups.eager_load(:route).order('routes.path')
+    manageable_groups.eager_load(:route).order("routes.path")
   end
 
   def namespaces
@@ -1212,12 +1212,12 @@ class User < ApplicationRecord
       project_runners = Ci::RunnerProject
         .where(project: authorized_projects(Gitlab::Access::MAINTAINER))
         .joins(:runner)
-        .select('ci_runners.*')
+        .select("ci_runners.*")
 
       group_runners = Ci::RunnerNamespace
         .where(namespace_id: owned_or_maintainers_groups.select(:id))
         .joins(:runner)
-        .select('ci_runners.*')
+        .select("ci_runners.*")
 
       Ci::Runner.from_union([project_runners, group_runners])
     end
@@ -1246,33 +1246,33 @@ class User < ApplicationRecord
   end
 
   def assigned_open_merge_requests_count(force: false)
-    Rails.cache.fetch(['users', id, 'assigned_open_merge_requests_count'], force: force, expires_in: 20.minutes) do
-      MergeRequestsFinder.new(self, assignee_id: self.id, state: 'opened', non_archived: true).execute.count
+    Rails.cache.fetch(["users", id, "assigned_open_merge_requests_count"], force: force, expires_in: 20.minutes) do
+      MergeRequestsFinder.new(self, assignee_id: id, state: "opened", non_archived: true).execute.count
     end
   end
 
   def assigned_open_issues_count(force: false)
-    Rails.cache.fetch(['users', id, 'assigned_open_issues_count'], force: force, expires_in: 20.minutes) do
-      IssuesFinder.new(self, assignee_id: self.id, state: 'opened', non_archived: true).execute.count
+    Rails.cache.fetch(["users", id, "assigned_open_issues_count"], force: force, expires_in: 20.minutes) do
+      IssuesFinder.new(self, assignee_id: id, state: "opened", non_archived: true).execute.count
     end
   end
 
   def todos_done_count(force: false)
-    Rails.cache.fetch(['users', id, 'todos_done_count'], force: force, expires_in: 20.minutes) do
+    Rails.cache.fetch(["users", id, "todos_done_count"], force: force, expires_in: 20.minutes) do
       TodosFinder.new(self, state: :done).execute.count
     end
   end
 
   def todos_pending_count(force: false)
-    Rails.cache.fetch(['users', id, 'todos_pending_count'], force: force, expires_in: 20.minutes) do
+    Rails.cache.fetch(["users", id, "todos_pending_count"], force: force, expires_in: 20.minutes) do
       TodosFinder.new(self, state: :pending).execute.count
     end
   end
 
   def personal_projects_count(force: false)
-    Rails.cache.fetch(['users', id, 'personal_projects_count'], force: force, expires_in: 24.hours, raw: true) do
+    Rails.cache.fetch(["users", id, "personal_projects_count"], force: force, expires_in: 24.hours, raw: true) {
       personal_projects.count
-    end.to_i
+    }.to_i
   end
 
   def update_todos_count_cache
@@ -1289,23 +1289,23 @@ class User < ApplicationRecord
   end
 
   def invalidate_issue_cache_counts
-    Rails.cache.delete(['users', id, 'assigned_open_issues_count'])
+    Rails.cache.delete(["users", id, "assigned_open_issues_count"])
   end
 
   def invalidate_merge_request_cache_counts
-    Rails.cache.delete(['users', id, 'assigned_open_merge_requests_count'])
+    Rails.cache.delete(["users", id, "assigned_open_merge_requests_count"])
   end
 
   def invalidate_todos_done_count
-    Rails.cache.delete(['users', id, 'todos_done_count'])
+    Rails.cache.delete(["users", id, "todos_done_count"])
   end
 
   def invalidate_todos_pending_count
-    Rails.cache.delete(['users', id, 'todos_pending_count'])
+    Rails.cache.delete(["users", id, "todos_pending_count"])
   end
 
   def invalidate_personal_projects_count
-    Rails.cache.delete(['users', id, 'personal_projects_count'])
+    Rails.cache.delete(["users", id, "personal_projects_count"])
   end
 
   # This is copied from Devise::Models::Lockable#valid_for_authentication?, as our auth
@@ -1339,9 +1339,9 @@ class User < ApplicationRecord
 
   def access_level=(new_level)
     new_level = new_level.to_s
-    return unless %w(admin regular).include?(new_level)
+    return unless %w[admin regular].include?(new_level)
 
-    self.admin = (new_level == 'admin')
+    self.admin = (new_level == "admin")
   end
 
   # Does the user have access to all private groups & projects?
@@ -1354,7 +1354,7 @@ class User < ApplicationRecord
     periods = expanded_groups_requiring_two_factor_authentication.pluck(:two_factor_grace_period)
 
     self.require_two_factor_authentication_from_group = periods.any?
-    self.two_factor_grace_period = periods.min || User.column_defaults['two_factor_grace_period']
+    self.two_factor_grace_period = periods.min || User.column_defaults["two_factor_grace_period"]
 
     save
   end
@@ -1394,8 +1394,8 @@ class User < ApplicationRecord
   def max_member_access_for_project_ids(project_ids)
     max_member_access_for_resource_ids(Project, project_ids) do |project_ids|
       project_authorizations.where(project: project_ids)
-                            .group(:project_id)
-                            .maximum(:access_level)
+        .group(:project_id)
+        .maximum(:access_level)
     end
   end
 
@@ -1426,7 +1426,7 @@ class User < ApplicationRecord
   end
 
   def requires_usage_stats_consent?
-    !consented_usage_stats? && 7.days.ago > self.created_at && !has_current_license? && User.single_user?
+    !consented_usage_stats? && 7.days.ago > created_at && !has_current_license? && User.single_user?
   end
 
   # Avoid migrations only building user preference object when needed.
@@ -1443,7 +1443,7 @@ class User < ApplicationRecord
   end
 
   # @deprecated
-  alias_method :owned_or_masters_groups, :owned_or_maintainers_groups
+  alias owned_or_masters_groups owned_or_maintainers_groups
 
   protected
 
@@ -1461,7 +1461,7 @@ class User < ApplicationRecord
   end
 
   def consented_usage_stats?
-    Gitlab::CurrentSettings.usage_stats_set_by_user_id == self.id
+    Gitlab::CurrentSettings.usage_stats_set_by_user_id == id
   end
 
   # Added according to https://github.com/plataformatec/devise/blob/7df57d5081f9884849ca15e4fde179ef164a575f/README.md#activejob-integration
@@ -1498,7 +1498,7 @@ class User < ApplicationRecord
     if Gitlab::CurrentSettings.domain_blacklist_enabled?
       blocked_domains = Gitlab::CurrentSettings.domain_blacklist
       if domain_matches?(blocked_domains, email)
-        error = 'is not from an allowed domain.'
+        error = "is not from an allowed domain."
         valid = false
       end
     end
@@ -1521,7 +1521,7 @@ class User < ApplicationRecord
   def domain_matches?(email_domains, email)
     signup_domain = Mail::Address.new(email).domain
     email_domains.any? do |domain|
-      escaped = Regexp.escape(domain).gsub('\*', '.*?')
+      escaped = Regexp.escape(domain).gsub('\*', ".*?")
       regexp = Regexp.new "^#{escaped}$", Regexp::IGNORECASE
       signup_domain =~ regexp
     end
@@ -1553,9 +1553,9 @@ class User < ApplicationRecord
 
     username = uniquify.string(username) { |s| User.find_by_username(s) }
 
-    email = uniquify.string(-> (n) { Kernel.sprintf(email_pattern, n) }) do |s|
+    email = uniquify.string(->(n) { Kernel.sprintf(email_pattern, n) }) { |s|
       User.find_by_email(s)
-    end
+    }
 
     user = scope.build(
       username: username,

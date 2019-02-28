@@ -12,7 +12,7 @@ module Gitlab
       def data
         [serialize(Summary::Issue.new(project: @project, from: @from, current_user: @current_user)),
          serialize(Summary::Commit.new(project: @project, from: @from)),
-         serialize(Summary::Deploy.new(project: @project, from: @from))]
+         serialize(Summary::Deploy.new(project: @project, from: @from)),]
       end
 
       private

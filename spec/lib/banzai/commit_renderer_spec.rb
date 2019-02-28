@@ -1,8 +1,8 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Banzai::CommitRenderer do
-  describe '.render' do
-    it 'renders a commit description and title' do
+  describe ".render" do
+    it "renders a commit description and title" do
       user = build(:user)
       project = create(:project, :repository)
 

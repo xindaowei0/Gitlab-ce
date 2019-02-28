@@ -10,8 +10,8 @@ class AddLatestMergeRequestDiffIdToMergeRequests < ActiveRecord::Migration[4.2]
     add_concurrent_index :merge_requests, :latest_merge_request_diff_id
 
     add_concurrent_foreign_key :merge_requests, :merge_request_diffs,
-                               column: :latest_merge_request_diff_id,
-                               on_delete: :nullify
+      column: :latest_merge_request_diff_id,
+      on_delete: :nullify
   end
 
   def down

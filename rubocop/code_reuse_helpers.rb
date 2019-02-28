@@ -32,47 +32,47 @@ module RuboCop
 
     # Returns true if the given node resides in app/finders or ee/app/finders.
     def in_finder?(node)
-      in_directory?(node, 'finders')
+      in_directory?(node, "finders")
     end
 
     # Returns true if the given node resides in app/models or ee/app/models.
     def in_model?(node)
-      in_directory?(node, 'models')
+      in_directory?(node, "models")
     end
 
     # Returns true if the given node resides in app/services or ee/app/services.
     def in_service_class?(node)
-      in_directory?(node, 'services')
+      in_directory?(node, "services")
     end
 
     # Returns true if the given node resides in app/presenters or
     # ee/app/presenters.
     def in_presenter?(node)
-      in_directory?(node, 'presenters')
+      in_directory?(node, "presenters")
     end
 
     # Returns true if the given node resides in app/serializers or
     # ee/app/serializers.
     def in_serializer?(node)
-      in_directory?(node, 'serializers')
+      in_directory?(node, "serializers")
     end
 
     # Returns true if the given node resides in app/workers or ee/app/workers.
     def in_worker?(node)
-      in_directory?(node, 'workers')
+      in_directory?(node, "workers")
     end
 
     # Returns true if the given node resides in app/controllers or
     # ee/app/controllers.
     def in_controller?(node)
-      in_directory?(node, 'controllers')
+      in_directory?(node, "controllers")
     end
 
     # Returns true if the given node resides in lib/api or ee/lib/api.
     def in_api?(node)
       file_path_for_node(node).start_with?(
-        File.join(ce_lib_directory, 'api'),
-        File.join(ee_lib_directory, 'api')
+        File.join(ce_lib_directory, "api"),
+        File.join(ee_lib_directory, "api")
       )
     end
 
@@ -134,23 +134,23 @@ module RuboCop
     end
 
     def ce_app_directory
-      File.join(rails_root, 'app')
+      File.join(rails_root, "app")
     end
 
     def ee_app_directory
-      File.join(rails_root, 'ee', 'app')
+      File.join(rails_root, "ee", "app")
     end
 
     def ce_lib_directory
-      File.join(rails_root, 'lib')
+      File.join(rails_root, "lib")
     end
 
     def ee_lib_directory
-      File.join(rails_root, 'ee', 'lib')
+      File.join(rails_root, "ee", "lib")
     end
 
     def rails_root
-      File.expand_path('..', __dir__)
+      File.expand_path("..", __dir__)
     end
   end
 end

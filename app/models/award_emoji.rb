@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 class AwardEmoji < ActiveRecord::Base
-  DOWNVOTE_NAME = "thumbsdown".freeze
-  UPVOTE_NAME   = "thumbsup".freeze
+  DOWNVOTE_NAME = "thumbsdown"
+  UPVOTE_NAME   = "thumbsup"
 
   include Participable
   include GhostUser
@@ -11,8 +11,8 @@ class AwardEmoji < ActiveRecord::Base
   belongs_to :user
 
   validates :awardable, :user, presence: true
-  validates :name, presence: true, inclusion: { in: Gitlab::Emoji.emojis_names }
-  validates :name, uniqueness: { scope: [:user, :awardable_type, :awardable_id] }, unless: :ghost_user?
+  validates :name, presence: true, inclusion: {in: Gitlab::Emoji.emojis_names}
+  validates :name, uniqueness: {scope: [:user, :awardable_type, :awardable_id]}, unless: :ghost_user?
 
   participant :user
 
@@ -24,9 +24,9 @@ class AwardEmoji < ActiveRecord::Base
 
   class << self
     def votes_for_collection(ids, type)
-      select('name', 'awardable_id', 'COUNT(*) as count')
-        .where('name IN (?) AND awardable_type = ? AND awardable_id IN (?)', [DOWNVOTE_NAME, UPVOTE_NAME], type, ids)
-        .group('name', 'awardable_id')
+      select("name", "awardable_id", "COUNT(*) as count")
+        .where("name IN (?) AND awardable_type = ? AND awardable_id IN (?)", [DOWNVOTE_NAME, UPVOTE_NAME], type, ids)
+        .group("name", "awardable_id")
     end
 
     # Returns the top 100 emoji awarded by the given user.
@@ -42,17 +42,17 @@ class AwardEmoji < ActiveRecord::Base
       limit(limit)
         .where(user: user)
         .group(:name)
-        .order('count_all DESC, name ASC')
+        .order("count_all DESC, name ASC")
         .count
     end
   end
 
   def downvote?
-    self.name == DOWNVOTE_NAME
+    name == DOWNVOTE_NAME
   end
 
   def upvote?
-    self.name == UPVOTE_NAME
+    name == UPVOTE_NAME
   end
 
   def expire_etag_cache

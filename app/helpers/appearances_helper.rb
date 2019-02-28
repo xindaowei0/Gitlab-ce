@@ -9,7 +9,7 @@ module AppearancesHelper
 
   def default_brand_title
     # This resides in a separate method so that EE can easily redefine it.
-    'GitLab Community Edition'
+    "GitLab Community Edition"
   end
 
   def brand_image
@@ -30,16 +30,16 @@ module AppearancesHelper
 
   def brand_header_logo
     if current_appearance&.header_logo?
-      image_tag current_appearance.header_logo_path, class: 'brand-header-logo'
+      image_tag current_appearance.header_logo_path, class: "brand-header-logo"
     else
-      render 'shared/logo.svg'
+      render "shared/logo.svg"
     end
   end
 
   # Skip the 'GitLab' type logo when custom brand logo is set
   def brand_header_logo_type
     unless current_appearance&.header_logo?
-      render 'shared/logo_type.svg'
+      render "shared/logo_type.svg"
     end
   end
 
@@ -47,7 +47,7 @@ module AppearancesHelper
     return unless current_appearance&.show_header?
 
     class_names = []
-    class_names << 'with-performance-bar' if performance_bar_enabled?
+    class_names << "with-performance-bar" if performance_bar_enabled?
 
     render_message(:header_message, class_names: class_names)
   end

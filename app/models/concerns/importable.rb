@@ -4,8 +4,8 @@ module Importable
   extend ActiveSupport::Concern
 
   attr_accessor :importing
-  alias_method :importing?, :importing
+  alias importing? importing
 
   attr_accessor :imported
-  alias_method :imported?, :imported
+  alias imported? imported
 end

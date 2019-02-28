@@ -24,17 +24,17 @@ module Gitlab
 
         unless credentials
           raise Projects::ImportService::Error,
-                "Unable to find project import data credentials for project ID: #{@project.id}"
+            "Unable to find project import data credentials for project ID: #{@project.id}"
         end
 
         opts = {}
         # Gitea plan to be GitHub compliant
         if project.gitea_import?
           uri = URI.parse(project.import_url)
-          host = "#{uri.scheme}://#{uri.host}:#{uri.port}#{uri.path}".sub(%r{/?[\w-]+/[\w-]+\.git\z}, '')
+          host = "#{uri.scheme}://#{uri.host}:#{uri.port}#{uri.path}".sub(%r{/?[\w-]+/[\w-]+\.git\z}, "")
           opts = {
             host: host,
-            api_version: 'v1'
+            api_version: "v1",
           }
         end
 
@@ -81,20 +81,18 @@ module Gitlab
         return unless errors.any?
 
         project.import_state.update_column(:last_error, {
-          message: 'The remote data could not be fully imported.',
-          errors: errors
+          message: "The remote data could not be fully imported.",
+          errors: errors,
         }.to_json)
       end
 
       def import_labels
         fetch_resources(:labels, repo, per_page: 100) do |labels|
           labels.each do |raw|
-            begin
-              gh_label = LabelFormatter.new(project, raw)
-              gh_label.create!
-            rescue => e
-              errors << { type: :label, url: Gitlab::UrlSanitizer.sanitize(gh_label.url), errors: e.message }
-            end
+            gh_label = LabelFormatter.new(project, raw)
+            gh_label.create!
+          rescue => e
+            errors << {type: :label, url: Gitlab::UrlSanitizer.sanitize(gh_label.url), errors: e.message}
           end
         end
 
@@ -104,12 +102,10 @@ module Gitlab
       def import_milestones
         fetch_resources(:milestones, repo, state: :all, per_page: 100) do |milestones|
           milestones.each do |raw|
-            begin
-              gh_milestone = MilestoneFormatter.new(project, raw)
-              gh_milestone.create!
-            rescue => e
-              errors << { type: :milestone, url: Gitlab::UrlSanitizer.sanitize(gh_milestone.url), errors: e.message }
-            end
+            gh_milestone = MilestoneFormatter.new(project, raw)
+            gh_milestone.create!
+          rescue => e
+            errors << {type: :milestone, url: Gitlab::UrlSanitizer.sanitize(gh_milestone.url), errors: e.message}
           end
         end
       end
@@ -130,7 +126,7 @@ module Gitlab
 
               apply_labels(issuable, raw)
             rescue => e
-              errors << { type: :issue, url: Gitlab::UrlSanitizer.sanitize(gh_issue.url), errors: e.message }
+              errors << {type: :issue, url: Gitlab::UrlSanitizer.sanitize(gh_issue.url), errors: e.message}
             end
           end
         end
@@ -155,7 +151,7 @@ module Gitlab
                 apply_labels(merge_request, raw)
               end
             rescue => e
-              errors << { type: :pull_request, url: Gitlab::UrlSanitizer.sanitize(gh_pull_request.url), errors: e.message }
+              errors << {type: :pull_request, url: Gitlab::UrlSanitizer.sanitize(gh_pull_request.url), errors: e.message}
             ensure
               clean_up_restored_branches(gh_pull_request)
             end
@@ -176,7 +172,7 @@ module Gitlab
       def remove_branch(name)
         project.repository.delete_branch(name)
       rescue Gitlab::Git::Repository::DeleteBranchFailed
-        errors << { type: :remove_branch, name: name }
+        errors << {type: :remove_branch, name: name}
       end
 
       def clean_up_restored_branches(pull_request)
@@ -205,7 +201,7 @@ module Gitlab
         # compare it against every comment in the current imported page until we find match, and that's where start importing
         # 2. GH returns comments for _both_ issues and PRs through issues_comments API, while pull_requests_comments returns
         # only comments on diffs, so select last note not based on noteable_type but on line_code
-        line_code_is = issuable_type == :pull_requests ? 'NOT NULL' : 'NULL'
+        line_code_is = issuable_type == :pull_requests ? "NOT NULL" : "NULL"
         last_note    = project.notes.where("line_code IS #{line_code_is}").last
 
         fetch_resources(resource_type, repo, per_page: 100) do |comments|
@@ -223,24 +219,22 @@ module Gitlab
       def create_comments(comments)
         ActiveRecord::Base.no_touching do
           comments.each do |raw|
-            begin
-              comment = CommentFormatter.new(project, raw, client)
+            comment = CommentFormatter.new(project, raw, client)
 
-              # GH does not return info about comment's parent, so we guess it by checking its URL!
-              *_, parent, iid = URI(raw.html_url).path.split('/')
+            # GH does not return info about comment's parent, so we guess it by checking its URL!
+            *_, parent, iid = URI(raw.html_url).path.split("/")
 
-              issuable = if parent == 'issues'
-                           Issue.find_by(project_id: project.id, iid: iid)
-                         else
-                           MergeRequest.find_by(target_project_id: project.id, iid: iid)
-                         end
-
-              next unless issuable
-
-              issuable.notes.create!(comment.attributes)
-            rescue => e
-              errors << { type: :comment, url: Gitlab::UrlSanitizer.sanitize(raw.url), errors: e.message }
+            issuable = if parent == "issues"
+              Issue.find_by(project_id: project.id, iid: iid)
+            else
+              MergeRequest.find_by(target_project_id: project.id, iid: iid)
             end
+
+            next unless issuable
+
+            issuable.notes.create!(comment.attributes)
+          rescue => e
+            errors << {type: :comment, url: Gitlab::UrlSanitizer.sanitize(raw.url), errors: e.message}
           end
         end
       end
@@ -249,13 +243,13 @@ module Gitlab
       def discard_inserted_comments(comments, last_note)
         last_note_attrs = nil
 
-        cut_off_index = comments.find_index do |raw|
+        cut_off_index = comments.find_index { |raw|
           comment           = CommentFormatter.new(project, raw)
           comment_attrs     = comment.attributes
           last_note_attrs ||= last_note.slice(*comment_attrs.keys)
 
           comment_attrs.with_indifferent_access == last_note_attrs
-        end
+        }
 
         # No matching resource in the collection, which means we got halted right on the end of the last page, so all good
         return unless cut_off_index
@@ -273,20 +267,18 @@ module Gitlab
         # GitHub error message when the wiki repo has not been created,
         # this means that repo has wiki enabled, but have no pages. So,
         # we can skip the import.
-        if e.message !~ /repository not exported/
-          errors << { type: :wiki, errors: e.message }
+        unless /repository not exported/.match?(e.message)
+          errors << {type: :wiki, errors: e.message}
         end
       end
 
       def import_releases
         fetch_resources(:releases, repo, per_page: 100) do |releases|
           releases.each do |raw|
-            begin
-              gh_release = ReleaseFormatter.new(project, raw)
-              gh_release.create! if gh_release.valid?
-            rescue => e
-              errors << { type: :release, url: Gitlab::UrlSanitizer.sanitize(gh_release.url), errors: e.message }
-            end
+            gh_release = ReleaseFormatter.new(project, raw)
+            gh_release.create! if gh_release.valid?
+          rescue => e
+            errors << {type: :release, url: Gitlab::UrlSanitizer.sanitize(gh_release.url), errors: e.message}
           end
         end
       end

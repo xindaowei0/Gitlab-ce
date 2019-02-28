@@ -9,7 +9,7 @@ module Projects
     end
 
     def cache_key_name
-      'open_merge_requests_count'
+      "open_merge_requests_count"
     end
   end
 end

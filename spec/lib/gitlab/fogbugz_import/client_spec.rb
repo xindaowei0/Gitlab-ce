@@ -1,17 +1,17 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::FogbugzImport::Client do
-  let(:client) { described_class.new(uri: '', token: '') }
-  let(:one_user) { { 'people' => { 'person' => { "ixPerson" => "2", "sFullName" => "James" } } } }
-  let(:two_users) { { 'people' => { 'person' => [one_user, { "ixPerson" => "3" }] } } }
+  let(:client) { described_class.new(uri: "", token: "") }
+  let(:one_user) { {"people" => {"person" => {"ixPerson" => "2", "sFullName" => "James"}}} }
+  let(:two_users) { {"people" => {"person" => [one_user, {"ixPerson" => "3"}]}} }
 
-  it 'retrieves user_map with one user' do
+  it "retrieves user_map with one user" do
     stub_api(one_user)
 
     expect(client.user_map.count).to eq(1)
   end
 
-  it 'retrieves user_map with two users' do
+  it "retrieves user_map with two users" do
     stub_api(two_users)
 
     expect(client.user_map.count).to eq(2)

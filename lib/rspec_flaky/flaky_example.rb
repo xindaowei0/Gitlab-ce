@@ -23,8 +23,8 @@ module RspecFlaky
       self.flaky_reports += 1
       self.last_attempts_count = last_attempts_count if last_attempts_count
 
-      if ENV['CI_PROJECT_URL'] && ENV['CI_JOB_ID']
-        self.last_flaky_job = "#{ENV['CI_PROJECT_URL']}/-/jobs/#{ENV['CI_JOB_ID']}"
+      if ENV["CI_PROJECT_URL"] && ENV["CI_JOB_ID"]
+        self.last_flaky_job = "#{ENV["CI_PROJECT_URL"]}/-/jobs/#{ENV["CI_JOB_ID"]}"
       end
     end
 
@@ -32,7 +32,8 @@ module RspecFlaky
       super.merge(
         first_flaky_at: first_flaky_at,
         last_flaky_at: last_flaky_at,
-        last_flaky_job: last_flaky_job)
+        last_flaky_job: last_flaky_job
+      )
     end
   end
 end

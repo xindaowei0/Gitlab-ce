@@ -82,11 +82,11 @@ module Gitlab
       module Duration
         extend self
 
-        Period = Struct.new(:first, :last) do
+        Period = Struct.new(:first, :last) {
           def duration
             last - first
           end
-        end
+        }
 
         # rubocop: disable CodeReuse/ActiveRecord
         def from_pipeline(pipeline)
@@ -101,9 +101,9 @@ module Gitlab
         def from_builds(builds)
           now = Time.now
 
-          periods = builds.map do |b|
+          periods = builds.map { |b|
             Period.new(b.started_at, b.finished_at || now)
-          end
+          }
 
           from_periods(periods)
         end

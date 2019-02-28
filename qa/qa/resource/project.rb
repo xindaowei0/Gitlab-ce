@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'securerandom'
+require "securerandom"
 
 module QA
   module Resource
@@ -31,7 +31,7 @@ module QA
       end
 
       def initialize
-        @description = 'My awesome project'
+        @description = "My awesome project"
       end
 
       def name=(raw_name)
@@ -47,7 +47,7 @@ module QA
           page.choose_test_namespace
           page.choose_name(@name)
           page.add_description(@description)
-          page.set_visibility('Public')
+          page.set_visibility("Public")
           page.create_new_project
         end
       end
@@ -63,7 +63,7 @@ module QA
       end
 
       def api_post_path
-        '/projects'
+        "/projects"
       end
 
       def api_post_body
@@ -72,7 +72,7 @@ module QA
           path: name,
           name: name,
           description: description,
-          visibility: 'public'
+          visibility: "public",
         }
       end
 

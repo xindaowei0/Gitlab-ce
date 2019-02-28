@@ -39,9 +39,9 @@ class PersonalAccessTokensFinder
 
   def by_state(tokens)
     case @params[:state]
-    when 'active'
+    when "active"
       tokens.active
-    when 'inactive'
+    when "inactive"
       tokens.inactive
     else
       tokens

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'securerandom'
+require "securerandom"
 
 module JSONWebToken
   class Token
@@ -46,7 +46,7 @@ module JSONWebToken
         iss: issuer,
         iat: issued_at.to_i,
         nbf: not_before.to_i,
-        exp: expire_time.to_i
+        exp: expire_time.to_i,
       }.compact
     end
   end

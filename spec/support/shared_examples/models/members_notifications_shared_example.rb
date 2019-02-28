@@ -1,5 +1,5 @@
-RSpec.shared_examples 'members notifications' do |entity_type|
-  let(:notification_service) { double('NotificationService').as_null_object }
+RSpec.shared_examples "members notifications" do |entity_type|
+  let(:notification_service) { double("NotificationService").as_null_object }
 
   before do
     allow(member).to receive(:notification_service).and_return(notification_service)
@@ -31,7 +31,7 @@ RSpec.shared_examples 'members notifications' do |entity_type|
     end
   end
 
-  describe '#accept_request' do
+  describe "#accept_request" do
     let(:member) { create(:"#{entity_type}_member", :access_request) }
 
     it "calls NotificationService.new_#{entity_type}_member" do

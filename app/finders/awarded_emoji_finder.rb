@@ -16,6 +16,6 @@ class AwardedEmojiFinder
     # in descending order, based on how often they were awarded.
     AwardEmoji
       .award_counts_for_user(current_user)
-      .map { |name, _| { name: name } }
+      .map { |name, _| {name: name} }
   end
 end

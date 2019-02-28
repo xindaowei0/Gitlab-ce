@@ -1,5 +1,5 @@
 # frozen_string_literal: true
-#
+
 module Gitlab
   module Diff
     class HighlightCache
@@ -43,7 +43,7 @@ module Gitlab
       end
 
       def key
-        [diffable, 'highlighted-diff-files', Gitlab::Diff::Line::SERIALIZE_KEYS, diff_options]
+        [diffable, "highlighted-diff-files", Gitlab::Diff::Line::SERIALIZE_KEYS, diff_options]
       end
 
       private

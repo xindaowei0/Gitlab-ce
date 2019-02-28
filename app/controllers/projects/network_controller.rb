@@ -13,7 +13,7 @@ class Projects::NetworkController < Projects::ApplicationController
 
   def show
     @url = project_network_path(@project, @ref, @options.merge(format: :json))
-    @commit_url = project_commit_path(@project, 'ae45ca32').gsub("ae45ca32", "%s")
+    @commit_url = project_commit_path(@project, "ae45ca32").gsub("ae45ca32", "%s")
 
     respond_to do |format|
       format.html do
@@ -41,6 +41,6 @@ class Projects::NetworkController < Projects::ApplicationController
   end
 
   def whitelist_query_limiting
-    Gitlab::QueryLimiting.whitelist('https://gitlab.com/gitlab-org/gitlab-ce/issues/42333')
+    Gitlab::QueryLimiting.whitelist("https://gitlab.com/gitlab-org/gitlab-ce/issues/42333")
   end
 end

@@ -34,7 +34,7 @@ class DropEventsForMigrationTable < ActiveRecord::Migration[4.2]
     end
 
     Event.all.each_batch do |relation|
-      start_id, stop_id = relation.pluck('MIN(id), MAX(id)').first
+      start_id, stop_id = relation.pluck("MIN(id), MAX(id)").first
 
       execute <<-EOF.strip_heredoc
       INSERT INTO events_for_migration (target_type, target_id, project_id, created_at, updated_at, action, author_id)

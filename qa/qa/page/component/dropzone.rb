@@ -17,8 +17,8 @@ module QA
         def attach_file(attachment)
           filename = ::File.basename(attachment)
 
-          field_style = { visibility: 'visible', height: '', width: '' }
-          page.attach_file(attachment, class: 'dz-hidden-input', make_visible: field_style)
+          field_style = {visibility: "visible", height: "", width: ""}
+          page.attach_file(attachment, class: "dz-hidden-input", make_visible: field_style)
 
           # Wait for link to be appended to dropzone text
           page.wait(reload: false) do

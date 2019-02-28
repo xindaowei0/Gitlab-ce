@@ -23,18 +23,18 @@ module Gitlab
           return @lines if defined?(@lines)
 
           begin
-            @type = 'text'
+            @type = "text"
             @lines = Gitlab::Git::Conflict::Parser.parse(content,
-                                                         our_path: our_path,
-                                                         their_path: their_path)
+              our_path: our_path,
+              their_path: their_path)
           rescue Gitlab::Git::Conflict::Parser::ParserError
-            @type = 'text-editor'
+            @type = "text-editor"
             @lines = nil
           end
         end
 
         def content
-          @content ||= @raw_content.dup.force_encoding('UTF-8')
+          @content ||= @raw_content.dup.force_encoding("UTF-8")
 
           raise UnsupportedEncoding unless @content.valid_encoding?
 
@@ -66,7 +66,7 @@ module Gitlab
         def resolve_lines(resolution)
           section_id = nil
 
-          lines.map do |line|
+          lines.map { |line|
             unless line[:type]
               section_id = nil
               next line
@@ -75,16 +75,16 @@ module Gitlab
             section_id ||= line_code(line)
 
             case resolution[section_id]
-            when 'head'
-              next unless line[:type] == 'new'
-            when 'origin'
-              next unless line[:type] == 'old'
+            when "head"
+              next unless line[:type] == "new"
+            when "origin"
+              next unless line[:type] == "old"
             else
               raise Gitlab::Git::Conflict::Resolver::ResolutionError, "Missing resolution for section ID: #{section_id}"
             end
 
             line
-          end.compact
+          }.compact
         end
 
         def resolve_content(resolution)

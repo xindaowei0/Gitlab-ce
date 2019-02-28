@@ -7,9 +7,9 @@ class AddAllowLocalRequestsFromHooksAndServicesToApplicationSettings < ActiveRec
 
   def up
     add_column_with_default(:application_settings, :allow_local_requests_from_hooks_and_services,
-                            :boolean,
-                            default: false,
-                            allow_null: false)
+      :boolean,
+      default: false,
+      allow_null: false)
   end
 
   def down

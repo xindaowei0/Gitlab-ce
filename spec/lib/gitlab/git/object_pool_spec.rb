@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::Git::ObjectPool do
   let(:pool_repository) { create(:pool_repository) }
@@ -8,71 +8,71 @@ describe Gitlab::Git::ObjectPool do
 
   subject { pool_repository.object_pool }
 
-  describe '#storage' do
+  describe "#storage" do
     it "equals the pool repository's shard name" do
       expect(subject.storage).not_to be_nil
       expect(subject.storage).to eq(pool_repository.shard_name)
     end
   end
 
-  describe '#create' do
+  describe "#create" do
     before do
       subject.create
     end
 
     context "when the pool doesn't exist yet" do
-      it 'creates the pool' do
+      it "creates the pool" do
         expect(subject.exists?).to be(true)
       end
     end
 
-    context 'when the pool already exists' do
-      it 'raises an FailedPrecondition' do
-        expect do
+    context "when the pool already exists" do
+      it "raises an FailedPrecondition" do
+        expect {
           subject.create
-        end.to raise_error(GRPC::FailedPrecondition)
+        }.to raise_error(GRPC::FailedPrecondition)
       end
     end
   end
 
-  describe '#exists?' do
+  describe "#exists?" do
     context "when the object pool doesn't exist" do
-      it 'returns false' do
+      it "returns false" do
         expect(subject.exists?).to be(false)
       end
     end
 
-    context 'when the object pool exists' do
+    context "when the object pool exists" do
       let(:pool) { create(:pool_repository, :ready) }
 
       subject { pool.object_pool }
 
-      it 'returns true' do
+      it "returns true" do
         expect(subject.exists?).to be(true)
       end
     end
   end
 
-  describe '#link' do
+  describe "#link" do
     let!(:pool_repository) { create(:pool_repository, :ready) }
 
-    context 'when linked for the first time' do
-      it 'sets a remote' do
-        expect do
+    context "when linked for the first time" do
+      it "sets a remote" do
+        expect {
           subject.link(source_repository)
-        end.not_to raise_error
+        }.not_to raise_error
       end
     end
 
-    context 'when the remote is already set' do
+    context "when the remote is already set" do
       before do
         subject.link(source_repository)
       end
 
       it "doesn't raise an error" do
-        expect do
+        expect {
           subject.link(source_repository)
-        end.not_to raise_error
+        }.not_to raise_error
       end
     end
   end

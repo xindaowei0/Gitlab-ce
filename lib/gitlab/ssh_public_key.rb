@@ -8,7 +8,7 @@ module Gitlab
       Technology.new(:rsa, OpenSSL::PKey::RSA, [1024, 2048, 3072, 4096]),
       Technology.new(:dsa, OpenSSL::PKey::DSA, [1024, 2048, 3072]),
       Technology.new(:ecdsa, OpenSSL::PKey::EC, [256, 384, 521]),
-      Technology.new(:ed25519, Net::SSH::Authentication::ED25519::PubKey, [256])
+      Technology.new(:ed25519, Net::SSH::Authentication::ED25519::PubKey, [256]),
     ].freeze
 
     def self.technology(name)
@@ -32,7 +32,7 @@ module Gitlab
         content << part
 
         if Gitlab::SSHPublicKey.new(content).valid?
-          break [content, parts[index + 1]].compact.join(' ') # Add the comment part if present
+          break [content, parts[index + 1]].compact.join(" ") # Add the comment part if present
         elsif parts.size == index + 1 # return original content if we've reached the last element
           break key_content
         end

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'carrierwave/orm/activerecord'
+require "carrierwave/orm/activerecord"
 
 class Project < ActiveRecord::Base
   include Gitlab::ConfigHelper
@@ -37,9 +37,9 @@ class Project < ActiveRecord::Base
 
   BoardLimitExceeded = Class.new(StandardError)
 
-  STATISTICS_ATTRIBUTE = 'repositories_count'.freeze
+  STATISTICS_ATTRIBUTE = "repositories_count"
   NUMBER_OF_PERMITTED_BOARDS = 1
-  UNKNOWN_IMPORT_URL = 'http://unknown.git'.freeze
+  UNKNOWN_IMPORT_URL = "http://unknown.git"
   # Hashed Storage versions handle rolling out new storage to project and dependents models:
   # nil: legacy
   # 1: repository
@@ -47,22 +47,22 @@ class Project < ActiveRecord::Base
   LATEST_STORAGE_VERSION = 2
   HASHED_STORAGE_FEATURES = {
     repository: 1,
-    attachments: 2
+    attachments: 2,
   }.freeze
 
   VALID_IMPORT_PORTS = [80, 443].freeze
-  VALID_IMPORT_PROTOCOLS = %w(http https git).freeze
+  VALID_IMPORT_PROTOCOLS = %w[http https git].freeze
 
   VALID_MIRROR_PORTS = [22, 80, 443].freeze
-  VALID_MIRROR_PROTOCOLS = %w(http https ssh git).freeze
+  VALID_MIRROR_PROTOCOLS = %w[http https ssh git].freeze
 
   ignore_column :import_status, :import_jid, :import_error
 
   cache_markdown_field :description, pipeline: :description
 
   delegate :feature_available?, :builds_enabled?, :wiki_enabled?,
-           :merge_requests_enabled?, :issues_enabled?, :pages_enabled?, :public_pages?,
-           to: :project_feature, allow_nil: true
+    :merge_requests_enabled?, :issues_enabled?, :pages_enabled?, :public_pages?,
+    to: :project_feature, allow_nil: true
 
   delegate :base_dir, :disk_path, :ensure_storage_path_exists, to: :storage
 
@@ -130,13 +130,13 @@ class Project < ActiveRecord::Base
 
   # Relations
   belongs_to :pool_repository
-  belongs_to :creator, class_name: 'User'
-  belongs_to :group, -> { where(type: 'Group') }, foreign_key: 'namespace_id'
+  belongs_to :creator, class_name: "User"
+  belongs_to :group, -> { where(type: "Group") }, foreign_key: "namespace_id"
   belongs_to :namespace
-  alias_method :parent, :namespace
+  alias parent namespace
   alias_attribute :parent_id, :namespace_id
 
-  has_one :last_event, -> {order 'events.created_at DESC'}, class_name: 'Event'
+  has_one :last_event, -> {order "events.created_at DESC"}, class_name: "Event"
   has_many :boards, before_add: :validate_board_limit
 
   # Project services
@@ -175,46 +175,46 @@ class Project < ActiveRecord::Base
   has_one :hangouts_chat_service
 
   has_one :root_of_fork_network,
-          foreign_key: 'root_project_id',
-          inverse_of: :root_project,
-          class_name: 'ForkNetwork'
+    foreign_key: "root_project_id",
+    inverse_of: :root_project,
+    class_name: "ForkNetwork"
   has_one :fork_network_member
   has_one :fork_network, through: :fork_network_member
   has_one :forked_from_project, through: :fork_network_member
-  has_many :forked_to_members, class_name: 'ForkNetworkMember', foreign_key: 'forked_from_project_id'
+  has_many :forked_to_members, class_name: "ForkNetworkMember", foreign_key: "forked_from_project_id"
   has_many :forks, through: :forked_to_members, source: :project, inverse_of: :forked_from_project
 
-  has_one :import_state, autosave: true, class_name: 'ProjectImportState', inverse_of: :project
+  has_one :import_state, autosave: true, class_name: "ProjectImportState", inverse_of: :project
   has_one :import_export_upload, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
   has_one :project_repository, inverse_of: :project
-  has_one :error_tracking_setting, inverse_of: :project, class_name: 'ErrorTracking::ProjectErrorTrackingSetting'
+  has_one :error_tracking_setting, inverse_of: :project, class_name: "ErrorTracking::ProjectErrorTrackingSetting"
 
   # Merge Requests for target project should be removed with it
-  has_many :merge_requests, foreign_key: 'target_project_id', inverse_of: :target_project
-  has_many :source_of_merge_requests, foreign_key: 'source_project_id', class_name: 'MergeRequest'
+  has_many :merge_requests, foreign_key: "target_project_id", inverse_of: :target_project
+  has_many :source_of_merge_requests, foreign_key: "source_project_id", class_name: "MergeRequest"
   has_many :issues
-  has_many :labels, class_name: 'ProjectLabel'
+  has_many :labels, class_name: "ProjectLabel"
   has_many :services
   has_many :events
   has_many :milestones
   has_many :notes
-  has_many :snippets, class_name: 'ProjectSnippet'
-  has_many :hooks, class_name: 'ProjectHook'
+  has_many :snippets, class_name: "ProjectSnippet"
+  has_many :hooks, class_name: "ProjectHook"
   has_many :protected_branches
   has_many :protected_tags
   has_many :repository_languages, -> { order "share DESC" }
 
   has_many :project_authorizations
-  has_many :authorized_users, through: :project_authorizations, source: :user, class_name: 'User'
+  has_many :authorized_users, through: :project_authorizations, source: :user, class_name: "User"
   has_many :project_members, -> { where(requested_at: nil) },
     as: :source, dependent: :delete_all # rubocop:disable Cop/ActiveRecordDependent
 
-  alias_method :members, :project_members
+  alias members project_members
   has_many :users, through: :project_members
 
   has_many :requesters, -> { where.not(requested_at: nil) },
-    as: :source, class_name: 'ProjectMember', dependent: :delete_all # rubocop:disable Cop/ActiveRecordDependent
-  has_many :members_and_requesters, as: :source, class_name: 'ProjectMember'
+    as: :source, class_name: "ProjectMember", dependent: :delete_all # rubocop:disable Cop/ActiveRecordDependent
+  has_many :members_and_requesters, as: :source, class_name: "ProjectMember"
 
   has_many :deploy_keys_projects
   has_many :deploy_keys, through: :deploy_keys_projects
@@ -232,14 +232,14 @@ class Project < ActiveRecord::Base
 
   has_many :internal_ids
 
-  has_one :import_data, class_name: 'ProjectImportData', inverse_of: :project, autosave: true
+  has_one :import_data, class_name: "ProjectImportData", inverse_of: :project, autosave: true
   has_one :project_feature, inverse_of: :project
-  has_one :statistics, class_name: 'ProjectStatistics'
+  has_one :statistics, class_name: "ProjectStatistics"
 
-  has_one :cluster_project, class_name: 'Clusters::Project'
-  has_many :clusters, through: :cluster_project, class_name: 'Clusters::Cluster'
-  has_many :cluster_ingresses, through: :clusters, source: :application_ingress, class_name: 'Clusters::Applications::Ingress'
-  has_many :kubernetes_namespaces, class_name: 'Clusters::KubernetesNamespace'
+  has_one :cluster_project, class_name: "Clusters::Project"
+  has_many :clusters, through: :cluster_project, class_name: "Clusters::Cluster"
+  has_many :cluster_ingresses, through: :clusters, source: :application_ingress, class_name: "Clusters::Applications::Ingress"
+  has_many :kubernetes_namespaces, class_name: "Clusters::KubernetesNamespace"
 
   has_many :prometheus_metrics
 
@@ -251,39 +251,39 @@ class Project < ActiveRecord::Base
   has_many :commit_statuses
   # The relation :all_pipelines is intended to be used when we want to get the
   # whole list of pipelines associated to the project
-  has_many :all_pipelines, class_name: 'Ci::Pipeline', inverse_of: :project
+  has_many :all_pipelines, class_name: "Ci::Pipeline", inverse_of: :project
   # The relation :ci_pipelines is intended to be used when we want to get only
   # those pipeline which are directly related to CI. There are
   # other pipelines, like webide ones, that we won't retrieve
   # if we use this relation.
   has_many :ci_pipelines,
-          -> { ci_sources },
-          class_name: 'Ci::Pipeline',
-          inverse_of: :project
-  has_many :stages, class_name: 'Ci::Stage', inverse_of: :project
+    -> { ci_sources },
+    class_name: "Ci::Pipeline",
+    inverse_of: :project
+  has_many :stages, class_name: "Ci::Stage", inverse_of: :project
 
   # Ci::Build objects store data on the file system such as artifact files and
   # build traces. Currently there's no efficient way of removing this data in
   # bulk that doesn't involve loading the rows into memory. As a result we're
   # still using `dependent: :destroy` here.
-  has_many :builds, class_name: 'Ci::Build', inverse_of: :project, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
-  has_many :build_trace_section_names, class_name: 'Ci::BuildTraceSectionName'
-  has_many :build_trace_chunks, class_name: 'Ci::BuildTraceChunk', through: :builds, source: :trace_chunks
-  has_many :runner_projects, class_name: 'Ci::RunnerProject', inverse_of: :project
-  has_many :runners, through: :runner_projects, source: :runner, class_name: 'Ci::Runner'
-  has_many :variables, class_name: 'Ci::Variable'
-  has_many :triggers, class_name: 'Ci::Trigger'
+  has_many :builds, class_name: "Ci::Build", inverse_of: :project, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
+  has_many :build_trace_section_names, class_name: "Ci::BuildTraceSectionName"
+  has_many :build_trace_chunks, class_name: "Ci::BuildTraceChunk", through: :builds, source: :trace_chunks
+  has_many :runner_projects, class_name: "Ci::RunnerProject", inverse_of: :project
+  has_many :runners, through: :runner_projects, source: :runner, class_name: "Ci::Runner"
+  has_many :variables, class_name: "Ci::Variable"
+  has_many :triggers, class_name: "Ci::Trigger"
   has_many :environments
   has_many :deployments, -> { success }
-  has_many :pipeline_schedules, class_name: 'Ci::PipelineSchedule'
+  has_many :pipeline_schedules, class_name: "Ci::PipelineSchedule"
   has_many :project_deploy_tokens
   has_many :deploy_tokens, through: :project_deploy_tokens
 
-  has_one :auto_devops, class_name: 'ProjectAutoDevops'
-  has_many :custom_attributes, class_name: 'ProjectCustomAttribute'
+  has_one :auto_devops, class_name: "ProjectAutoDevops"
+  has_many :custom_attributes, class_name: "ProjectCustomAttribute"
 
-  has_many :project_badges, class_name: 'ProjectBadge'
-  has_one :ci_cd_settings, class_name: 'ProjectCiCdSetting', inverse_of: :project, autosave: true, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
+  has_many :project_badges, class_name: "ProjectBadge"
+  has_one :ci_cd_settings, class_name: "ProjectCiCdSetting", inverse_of: :project, autosave: true, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
 
   has_many :remote_mirrors, inverse_of: :project
 
@@ -293,8 +293,8 @@ class Project < ActiveRecord::Base
   accepts_nested_attributes_for :auto_devops, update_only: true
 
   accepts_nested_attributes_for :remote_mirrors,
-                                allow_destroy: true,
-                                reject_if: ->(attrs) { attrs[:id].blank? && attrs[:url].blank? }
+    allow_destroy: true,
+    reject_if: ->(attrs) { attrs[:id].blank? && attrs[:url].blank? }
 
   accepts_nested_attributes_for :error_tracking_setting, update_only: true
 
@@ -310,47 +310,47 @@ class Project < ActiveRecord::Base
 
   # Validations
   validates :creator, presence: true, on: :create
-  validates :description, length: { maximum: 2000 }, allow_blank: true
+  validates :description, length: {maximum: 2000}, allow_blank: true
   validates :ci_config_path,
-    format: { without: %r{(\.{2}|\A/)},
-              message: 'cannot include leading slash or directory traversal.' },
-    length: { maximum: 255 },
+    format: {without: %r{(\.{2}|\A/)},
+             message: "cannot include leading slash or directory traversal.",},
+    length: {maximum: 255},
     allow_blank: true
   validates :name,
     presence: true,
-    length: { maximum: 255 },
-    format: { with: Gitlab::Regex.project_name_regex,
-              message: Gitlab::Regex.project_name_regex_message }
+    length: {maximum: 255},
+    format: {with: Gitlab::Regex.project_name_regex,
+             message: Gitlab::Regex.project_name_regex_message,}
   validates :path,
     presence: true,
     project_path: true,
-    length: { maximum: 255 }
+    length: {maximum: 255}
 
   validates :namespace, presence: true
-  validates :name, uniqueness: { scope: :namespace_id }
-  validates :import_url, public_url: { protocols: ->(project) { project.persisted? ? VALID_MIRROR_PROTOCOLS : VALID_IMPORT_PROTOCOLS },
-                                       ports: ->(project) { project.persisted? ? VALID_MIRROR_PORTS : VALID_IMPORT_PORTS },
-                                       enforce_user: true }, if: [:external_import?, :import_url_changed?]
-  validates :star_count, numericality: { greater_than_or_equal_to: 0 }
+  validates :name, uniqueness: {scope: :namespace_id}
+  validates :import_url, public_url: {protocols: ->(project) { project.persisted? ? VALID_MIRROR_PROTOCOLS : VALID_IMPORT_PROTOCOLS },
+                                      ports: ->(project) { project.persisted? ? VALID_MIRROR_PORTS : VALID_IMPORT_PORTS },
+                                      enforce_user: true,}, if: [:external_import?, :import_url_changed?]
+  validates :star_count, numericality: {greater_than_or_equal_to: 0}
   validate :check_personal_projects_limit, on: :create
   validate :check_repository_path_availability, on: :update, if: ->(project) { project.renamed? }
-  validate :visibility_level_allowed_by_group, if: -> { changes.has_key?(:visibility_level) }
-  validate :visibility_level_allowed_as_fork, if: -> { changes.has_key?(:visibility_level) }
+  validate :visibility_level_allowed_by_group, if: -> { changes.key?(:visibility_level) }
+  validate :visibility_level_allowed_as_fork, if: -> { changes.key?(:visibility_level) }
   validate :check_wiki_path_conflict
-  validate :validate_pages_https_only, if: -> { changes.has_key?(:pages_https_only) }
+  validate :validate_pages_https_only, if: -> { changes.key?(:pages_https_only) }
   validates :repository_storage,
     presence: true,
-    inclusion: { in: ->(_object) { Gitlab.config.repositories.storages.keys } }
-  validates :variables, variable_duplicates: { scope: :environment_scope }
-  validates :bfg_object_map, file_size: { maximum: :max_attachment_size }
+    inclusion: {in: ->(_object) { Gitlab.config.repositories.storages.keys }}
+  validates :variables, variable_duplicates: {scope: :environment_scope}
+  validates :bfg_object_map, file_size: {maximum: :max_attachment_size}
 
   # Scopes
   scope :pending_delete, -> { where(pending_delete: true) }
   scope :without_deleted, -> { where(pending_delete: false) }
 
-  scope :with_storage_feature, ->(feature) { where('storage_version >= :version', version: HASHED_STORAGE_FEATURES[feature]) }
-  scope :without_storage_feature, ->(feature) { where('storage_version < :version OR storage_version IS NULL', version: HASHED_STORAGE_FEATURES[feature]) }
-  scope :with_unmigrated_storage, -> { where('storage_version < :version OR storage_version IS NULL', version: LATEST_STORAGE_VERSION) }
+  scope :with_storage_feature, ->(feature) { where("storage_version >= :version", version: HASHED_STORAGE_FEATURES[feature]) }
+  scope :without_storage_feature, ->(feature) { where("storage_version < :version OR storage_version IS NULL", version: HASHED_STORAGE_FEATURES[feature]) }
+  scope :with_unmigrated_storage, -> { where("storage_version < :version OR storage_version IS NULL", version: LATEST_STORAGE_VERSION) }
 
   # last_activity_at is throttled every minute, but last_repository_updated_at is updated with every push
   scope :sorted_by_activity, -> { reorder("GREATEST(COALESCE(last_activity_at, '1970-01-01'), COALESCE(last_repository_updated_at, '1970-01-01')) DESC") }
@@ -358,22 +358,22 @@ class Project < ActiveRecord::Base
 
   scope :in_namespace, ->(namespace_ids) { where(namespace_id: namespace_ids) }
   scope :personal, ->(user) { where(namespace_id: user.namespace_id) }
-  scope :joined, ->(user) { where('namespace_id != ?', user.namespace_id) }
+  scope :joined, ->(user) { where("namespace_id != ?", user.namespace_id) }
   scope :starred_by, ->(user) { joins(:users_star_projects).where('users_star_projects.user_id': user.id) }
   scope :visible_to_user, ->(user) { where(id: user.authorized_projects.select(:id).reorder(nil)) }
-  scope :visible_to_user_and_access_level, ->(user, access_level) { where(id: user.authorized_projects.where('project_authorizations.access_level >= ?', access_level).select(:id).reorder(nil)) }
+  scope :visible_to_user_and_access_level, ->(user, access_level) { where(id: user.authorized_projects.where("project_authorizations.access_level >= ?", access_level).select(:id).reorder(nil)) }
   scope :archived, -> { where(archived: true) }
   scope :non_archived, -> { where(archived: false) }
-  scope :for_milestones, ->(ids) { joins(:milestones).where('milestones.id' => ids).distinct }
-  scope :with_push, -> { joins(:events).where('events.action = ?', Event::PUSHED) }
-  scope :with_project_feature, -> { joins('LEFT JOIN project_features ON projects.id = project_features.project_id') }
+  scope :for_milestones, ->(ids) { joins(:milestones).where("milestones.id" => ids).distinct }
+  scope :with_push, -> { joins(:events).where("events.action = ?", Event::PUSHED) }
+  scope :with_project_feature, -> { joins("LEFT JOIN project_features ON projects.id = project_features.project_id") }
   scope :with_statistics, -> { includes(:statistics) }
   scope :with_shared_runners, -> { where(shared_runners_enabled: true) }
   scope :inside_path, ->(path) do
     # We need routes alias rs for JOIN so it does not conflict with
     # includes(:route) which we use in ProjectsFinder.
     joins("INNER JOIN routes rs ON rs.source_id = projects.id AND rs.source_type = 'Project'")
-      .where('rs.path LIKE ?', "#{sanitize_sql_like(path)}/%")
+      .where("rs.path LIKE ?", "#{sanitize_sql_like(path)}/%")
   end
 
   # "enabled" here means "not disabled". It includes private features!
@@ -387,46 +387,46 @@ class Project < ActiveRecord::Base
   # Picks a feature where the level is exactly that given.
   scope :with_feature_access_level, ->(feature, level) {
     access_level_attribute = ProjectFeature.access_level_attribute(feature)
-    with_project_feature.where(project_features: { access_level_attribute => level })
+    with_project_feature.where(project_features: {access_level_attribute => level})
   }
 
   # Picks projects which use the given programming language
   scope :with_programming_language, ->(language_name) do
     lang_id_query = ProgrammingLanguage
-        .with_name_case_insensitive(language_name)
-        .select(:id)
+      .with_name_case_insensitive(language_name)
+      .select(:id)
 
     joins(:repository_languages)
-        .where(repository_languages: { programming_language_id: lang_id_query })
+      .where(repository_languages: {programming_language_id: lang_id_query})
   end
 
   scope :with_builds_enabled, -> { with_feature_enabled(:builds) }
   scope :with_issues_enabled, -> { with_feature_enabled(:issues) }
   scope :with_issues_available_for_user, ->(current_user) { with_feature_available_for_user(:issues, current_user) }
   scope :with_merge_requests_enabled, -> { with_feature_enabled(:merge_requests) }
-  scope :with_remote_mirrors, -> { joins(:remote_mirrors).where(remote_mirrors: { enabled: true }).distinct }
+  scope :with_remote_mirrors, -> { joins(:remote_mirrors).where(remote_mirrors: {enabled: true}).distinct }
 
   scope :with_group_runners_enabled, -> do
     joins(:ci_cd_settings)
-    .where(project_ci_cd_settings: { group_runners_enabled: true })
+      .where(project_ci_cd_settings: {group_runners_enabled: true})
   end
 
-  scope :missing_kubernetes_namespace, -> (kubernetes_namespaces) do
-    subquery = kubernetes_namespaces.select('1').where('clusters_kubernetes_namespaces.project_id = projects.id')
+  scope :missing_kubernetes_namespace, ->(kubernetes_namespaces) do
+    subquery = kubernetes_namespaces.select("1").where("clusters_kubernetes_namespaces.project_id = projects.id")
 
-    where('NOT EXISTS (?)', subquery)
+    where("NOT EXISTS (?)", subquery)
   end
 
-  enum auto_cancel_pending_pipelines: { disabled: 0, enabled: 1 }
+  enum auto_cancel_pending_pipelines: {disabled: 0, enabled: 1}
 
   chronic_duration_attr :build_timeout_human_readable, :build_timeout,
-    default: 3600, error_message: 'Maximum job timeout has a value which could not be accepted'
+    default: 3600, error_message: "Maximum job timeout has a value which could not be accepted"
 
   validates :build_timeout, allow_nil: true,
-                            numericality: { greater_than_or_equal_to: 10.minutes,
-                                            less_than: 1.month,
-                                            only_integer: true,
-                                            message: 'needs to be beetween 10 minutes and 1 month' }
+                            numericality: {greater_than_or_equal_to: 10.minutes,
+                                           less_than: 1.month,
+                                           only_integer: true,
+                                           message: "needs to be beetween 10 minutes and 1 month",}
 
   # Used by Projects::CleanupService to hold a map of rewritten object IDs
   mount_uploader :bfg_object_map, AttachmentUploader
@@ -449,7 +449,7 @@ class Project < ActiveRecord::Base
     limit: Kaminari.config.default_per_page
   )
     relation = order_id_desc.limit(limit)
-    relation = relation.where('projects.id < ?', before) if before
+    relation = relation.where("projects.id < ?", before) if before
 
     relation
   end
@@ -462,9 +462,9 @@ class Project < ActiveRecord::Base
   # logged in user.
   def self.public_or_visible_to_user(user = nil)
     if user
-      where('EXISTS (?) OR projects.visibility_level IN (?)',
-            user.authorizations_for_projects,
-            Gitlab::VisibilityLevel.levels_for_user(user))
+      where("EXISTS (?) OR projects.visibility_level IN (?)",
+        user.authorizations_for_projects,
+        Gitlab::VisibilityLevel.levels_for_user(user))
     else
       public_to_user
     end
@@ -494,21 +494,22 @@ class Project < ActiveRecord::Base
             private: Gitlab::VisibilityLevel::PRIVATE,
             public_visible: ProjectFeature::ENABLED,
             private_visible: ProjectFeature::PRIVATE,
-            authorizations: user.authorizations_for_projects(min_access_level: min_access_level)
-          })
+            authorizations: user.authorizations_for_projects(min_access_level: min_access_level),
+          }
+        )
     else
       with_feature_access_level(feature, visible)
     end
   end
 
-  scope :active, -> { joins(:issues, :notes, :merge_requests).order('issues.created_at, notes.created_at, merge_requests.created_at DESC') }
-  scope :abandoned, -> { where('projects.last_activity_at < ?', 6.months.ago) }
+  scope :active, -> { joins(:issues, :notes, :merge_requests).order("issues.created_at, notes.created_at, merge_requests.created_at DESC") }
+  scope :abandoned, -> { where("projects.last_activity_at < ?", 6.months.ago) }
 
   scope :excluding_project, ->(project) { where.not(id: project) }
 
   # We require an alias to the project_mirror_data_table in order to use import_state in our queries
   scope :joins_import_state, -> { joins("INNER JOIN project_mirror_data import_state ON import_state.project_id = projects.id") }
-  scope :for_group, -> (group) { where(group: group) }
+  scope :for_group, ->(group) { where(group: group) }
 
   class << self
     # Searches for a list of projects based on the query given in `query`.
@@ -532,15 +533,15 @@ class Project < ActiveRecord::Base
 
     def sort_by_attribute(method)
       case method.to_s
-      when 'storage_size_desc'
+      when "storage_size_desc"
         # storage_size is a joined column so we need to
         # pass a string to avoid AR adding the table name
-        reorder('project_statistics.storage_size DESC, projects.id DESC')
-      when 'latest_activity_desc'
+        reorder("project_statistics.storage_size DESC, projects.id DESC")
+      when "latest_activity_desc"
         reorder(last_activity_at: :desc)
-      when 'latest_activity_asc'
+      when "latest_activity_asc"
         reorder(last_activity_at: :asc)
-      when 'stars_desc'
+      when "stars_desc"
         sorted_by_stars
       else
         order_by(method)
@@ -556,11 +557,11 @@ class Project < ActiveRecord::Base
     end
 
     def reference_postfix
-      '>'
+      ">"
     end
 
     def reference_postfix_escaped
-      '&gt;'
+      "&gt;"
     end
 
     # Pattern used to extract `namespace/project>` project references from text.
@@ -574,18 +575,18 @@ class Project < ActiveRecord::Base
     end
 
     def trending
-      joins('INNER JOIN trending_projects ON projects.id = trending_projects.project_id')
-        .reorder('trending_projects.id ASC')
+      joins("INNER JOIN trending_projects ON projects.id = trending_projects.project_id")
+        .reorder("trending_projects.id ASC")
     end
 
     def cached_count
-      Rails.cache.fetch('total_project_count', expires_in: 5.minutes) do
+      Rails.cache.fetch("total_project_count", expires_in: 5.minutes) do
         Project.count
       end
     end
 
     def group_ids
-      joins(:namespace).where(namespaces: { type: 'Group' }).select(:namespace_id)
+      joins(:namespace).where(namespaces: {type: "Group"}).select(:namespace_id)
     end
   end
 
@@ -612,7 +613,7 @@ class Project < ActiveRecord::Base
       .base_and_ancestors(upto: top, hierarchy_order: hierarchy_order)
   end
 
-  alias_method :ancestors, :ancestors_upto
+  alias ancestors ancestors_upto
 
   def lfs_enabled?
     return namespace.lfs_enabled? if self[:lfs_enabled].nil?
@@ -620,7 +621,7 @@ class Project < ActiveRecord::Base
     self[:lfs_enabled] && Gitlab.config.lfs.enabled
   end
 
-  alias_method :lfs_enabled, :lfs_enabled?
+  alias lfs_enabled lfs_enabled?
 
   def auto_devops_enabled?
     if auto_devops&.enabled.nil?
@@ -659,7 +660,7 @@ class Project < ActiveRecord::Base
     @repository = nil
   end
 
-  alias_method :reload_repository!, :cleanup
+  alias reload_repository! cleanup
 
   def container_registry_url
     if Gitlab.config.registry.enabled
@@ -674,7 +675,7 @@ class Project < ActiveRecord::Base
       has_root_container_repository_tags?
   end
 
-  def commit(ref = 'HEAD')
+  def commit(ref = "HEAD")
     repository.commit(ref)
   end
 
@@ -708,11 +709,11 @@ class Project < ActiveRecord::Base
   end
 
   def import_status
-    import_state&.status || 'none'
+    import_state&.status || "none"
   end
 
   def human_import_status_name
-    import_state&.human_status_name || 'none'
+    import_state&.human_status_name || "none"
   end
 
   def add_import_job
@@ -721,9 +722,9 @@ class Project < ActiveRecord::Base
         RepositoryForkWorker.perform_async(id)
       elsif gitlab_project_import?
         # Do not retry on Import/Export until https://gitlab.com/gitlab-org/gitlab-ce/issues/26189 is solved.
-        RepositoryImportWorker.set(retry: false).perform_async(self.id)
+        RepositoryImportWorker.set(retry: false).perform_async(id)
       else
-        RepositoryImportWorker.perform_async(self.id)
+        RepositoryImportWorker.perform_async(id)
       end
 
     log_import_activity(job_id)
@@ -743,7 +744,7 @@ class Project < ActiveRecord::Base
 
   def reset_cache_and_import_attrs
     run_after_commit do
-      ProjectCacheWorker.perform_async(self.id)
+      ProjectCacheWorker.perform_async(id)
     end
 
     import_state.update(last_error: nil)
@@ -809,15 +810,15 @@ class Project < ActiveRecord::Base
   end
 
   def bare_repository_import?
-    import_type == 'bare_repository'
+    import_type == "bare_repository"
   end
 
   def gitlab_project_import?
-    import_type == 'gitlab_project'
+    import_type == "gitlab_project"
   end
 
   def gitea_import?
-    import_type == 'gitea'
+    import_type == "gitea"
   end
 
   def has_remote_mirror?
@@ -837,7 +838,7 @@ class Project < ActiveRecord::Base
   def mark_stuck_remote_mirrors_as_failed!
     remote_mirrors.stuck.update_all(
       update_status: :failed,
-      last_error: 'The remote mirror took to long to complete.',
+      last_error: "The remote mirror took to long to complete.",
       last_update_at: Time.now
     )
   end
@@ -856,41 +857,41 @@ class Project < ActiveRecord::Base
     # present. Since the validation for that will fail, we can just return
     # early.
     return if !creator || creator.can_create_project? ||
-        namespace.kind == 'group'
+      namespace.kind == "group"
 
     limit = creator.projects_limit
     error =
       if limit.zero?
-        _('Personal project creation is not allowed. Please contact your administrator with questions')
+        _("Personal project creation is not allowed. Please contact your administrator with questions")
       else
-        _('Your project limit is %{limit} projects! Please contact your administrator to increase it')
+        _("Your project limit is %{limit} projects! Please contact your administrator to increase it")
       end
 
-    self.errors.add(:limit_reached, error % { limit: limit })
+    errors.add(:limit_reached, error % {limit: limit})
   end
 
   def visibility_level_allowed_by_group
     return if visibility_level_allowed_by_group?
 
-    level_name = Gitlab::VisibilityLevel.level_name(self.visibility_level).downcase
-    group_level_name = Gitlab::VisibilityLevel.level_name(self.group.visibility_level).downcase
-    self.errors.add(:visibility_level, "#{level_name} is not allowed in a #{group_level_name} group.")
+    level_name = Gitlab::VisibilityLevel.level_name(visibility_level).downcase
+    group_level_name = Gitlab::VisibilityLevel.level_name(group.visibility_level).downcase
+    errors.add(:visibility_level, "#{level_name} is not allowed in a #{group_level_name} group.")
   end
 
   def visibility_level_allowed_as_fork
     return if visibility_level_allowed_as_fork?
 
-    level_name = Gitlab::VisibilityLevel.level_name(self.visibility_level).downcase
-    self.errors.add(:visibility_level, "#{level_name} is not allowed since the fork source project has lower visibility.")
+    level_name = Gitlab::VisibilityLevel.level_name(visibility_level).downcase
+    errors.add(:visibility_level, "#{level_name} is not allowed since the fork source project has lower visibility.")
   end
 
   def check_wiki_path_conflict
     return if path.blank?
 
-    path_to_check = path.ends_with?('.wiki') ? path.chomp('.wiki') : "#{path}.wiki"
+    path_to_check = path.ends_with?(".wiki") ? path.chomp(".wiki") : "#{path}.wiki"
 
     if Project.where(namespace_id: namespace_id, path: path_to_check).exists?
-      errors.add(:name, 'has already been taken')
+      errors.add(:name, "has already been taken")
     end
   end
 
@@ -958,7 +959,7 @@ class Project < ActiveRecord::Base
     return unless Gitlab::IncomingEmail.supports_issue_creation? && author
 
     # check since this can come from a request parameter
-    return unless %w(issue merge_request).include?(address_type)
+    return unless %w[issue merge_request].include?(address_type)
 
     author.ensure_incoming_email_token!
 
@@ -970,7 +971,7 @@ class Project < ActiveRecord::Base
   end
 
   def build_commit_note(commit)
-    notes.new(commit_id: commit.id, noteable_type: 'Commit')
+    notes.new(commit_id: commit.id, noteable_type: "Commit")
   end
 
   def last_activity
@@ -982,7 +983,7 @@ class Project < ActiveRecord::Base
   end
 
   def project_id
-    self.id
+    id
   end
 
   def get_issue(issue_id, current_user)
@@ -1004,11 +1005,7 @@ class Project < ActiveRecord::Base
   end
 
   def issues_tracker
-    if external_issue_tracker
-      external_issue_tracker
-    else
-      default_issue_tracker
-    end
+    external_issue_tracker || default_issue_tracker
   end
 
   def external_issue_reference_pattern
@@ -1028,8 +1025,6 @@ class Project < ActiveRecord::Base
       return @external_issue_tracker if defined?(@external_issue_tracker)
 
       @external_issue_tracker = services.external_issue_trackers.first
-    else
-      nil
     end
   end
 
@@ -1048,8 +1043,6 @@ class Project < ActiveRecord::Base
 
     if has_external_wiki
       @external_wiki ||= services.external_wikis.first
-    else
-      nil
     end
   end
 
@@ -1060,9 +1053,9 @@ class Project < ActiveRecord::Base
   def find_or_initialize_services(exceptions: [])
     available_services_names = Service.available_services_names - exceptions
 
-    available_services = available_services_names.map do |service_name|
+    available_services = available_services_names.map { |service_name|
       find_or_initialize_service(service_name)
-    end
+    }
 
     available_services.compact
   end
@@ -1091,7 +1084,7 @@ class Project < ActiveRecord::Base
   # rubocop: disable CodeReuse/ServiceClass
   def create_labels
     Label.templates.each do |label|
-      params = label.attributes.except('id', 'template', 'created_at', 'updated_at', 'type')
+      params = label.attributes.except("id", "template", "created_at", "updated_at", "type")
       Labels::FindOrCreateService.new(nil, self, params).execute(skip_authorization: true)
     end
   end
@@ -1118,7 +1111,7 @@ class Project < ActiveRecord::Base
   end
 
   def jira_tracker?
-    issues_tracker.to_param == 'jira'
+    issues_tracker.to_param == "jira"
   end
 
   def avatar_in_git
@@ -1135,16 +1128,16 @@ class Project < ActiveRecord::Base
   end
 
   def all_clusters
-    group_clusters = Clusters::Cluster.joins(:groups).where(cluster_groups: { group_id: ancestors_upto } )
+    group_clusters = Clusters::Cluster.joins(:groups).where(cluster_groups: {group_id: ancestors_upto})
 
     Clusters::Cluster.from_union([clusters, group_clusters])
   end
 
   def items_for(entity)
     case entity
-    when 'issue' then
+    when "issue" then
       issues
-    when 'merge_request' then
+    when "merge_request" then
       merge_requests
     end
   end
@@ -1160,11 +1153,7 @@ class Project < ActiveRecord::Base
   # rubocop: enable CodeReuse/ServiceClass
 
   def owner
-    if group
-      group
-    else
-      namespace.try(:owner)
-    end
+    group || namespace.try(:owner)
   end
 
   # rubocop: disable CodeReuse/ServiceClass
@@ -1190,7 +1179,7 @@ class Project < ActiveRecord::Base
   def valid_repo?
     repository.exists?
   rescue
-    errors.add(:path, 'Invalid repository path')
+    errors.add(:path, "Invalid repository path")
     false
   end
 
@@ -1200,11 +1189,9 @@ class Project < ActiveRecord::Base
 
   def repo_exists?
     strong_memoize(:repo_exists) do
-      begin
-        repository.exists?
-      rescue
-        false
-      end
+      repository.exists?
+    rescue
+      false
     end
   end
 
@@ -1283,7 +1270,7 @@ class Project < ActiveRecord::Base
     # Check if repository with same path already exists on disk we can
     # skip this for the hashed storage because the path does not change
     if legacy_storage? && repository_with_same_path_already_exists?
-      errors.add(:base, 'There is already a repository with that name on disk')
+      errors.add(:base, "There is already a repository with that name on disk")
       return false
     end
 
@@ -1305,7 +1292,7 @@ class Project < ActiveRecord::Base
       repository.after_create
       true
     else
-      errors.add(:base, 'Failed to create repository via gitlab-shell')
+      errors.add(:base, "Failed to create repository via gitlab-shell")
       false
     end
   end
@@ -1323,17 +1310,17 @@ class Project < ActiveRecord::Base
       visibility_level: visibility_level,
       path_with_namespace: full_path,
       default_branch: default_branch,
-      ci_config_path: ci_config_path
+      ci_config_path: ci_config_path,
     }
 
     # Backward compatibility
     if backward
       attrs.merge!({
-                    homepage: web_url,
-                    url: url_to_repo,
-                    ssh_url: ssh_url_to_repo,
-                    http_url: http_url_to_repo
-                  })
+        homepage: web_url,
+        url: url_to_repo,
+        ssh_url: ssh_url_to_repo,
+        http_url: http_url_to_repo,
+      })
     end
 
     attrs
@@ -1354,7 +1341,7 @@ class Project < ActiveRecord::Base
     else
       return [] if users.empty?
 
-      user_ids = authorized_users.where(users: { id: users.map(&:id) }).pluck(:id)
+      user_ids = authorized_users.where(users: {id: users.map(&:id)}).pluck(:id)
       users.select { |user| user_ids.include?(user.id) }
     end
   end
@@ -1375,7 +1362,7 @@ class Project < ActiveRecord::Base
   def change_head(branch)
     if repository.branch_exists?(branch)
       repository.before_change_head
-      repository.raw_repository.write_ref('HEAD', "refs/heads/#{branch}")
+      repository.raw_repository.write_ref("HEAD", "refs/heads/#{branch}")
       repository.copy_gitattributes(branch)
       repository.after_change_head
       reload_default_branch
@@ -1401,7 +1388,7 @@ class Project < ActiveRecord::Base
   end
 
   def origin_merge_requests
-    merge_requests.where(source_project_id: self.id)
+    merge_requests.where(source_project_id: id)
   end
 
   def ensure_repository
@@ -1429,15 +1416,15 @@ class Project < ActiveRecord::Base
   end
 
   def create_wiki
-    ProjectWiki.new(self, self.owner).wiki
+    ProjectWiki.new(self, owner).wiki
     true
   rescue ProjectWiki::CouldNotCreateWikiError
-    errors.add(:base, 'Failed create wiki')
+    errors.add(:base, "Failed create wiki")
     false
   end
 
   def wiki
-    @wiki ||= ProjectWiki.new(self, self.owner)
+    @wiki ||= ProjectWiki.new(self, owner)
   end
 
   def jira_tracker_active?
@@ -1486,7 +1473,7 @@ class Project < ActiveRecord::Base
   end
 
   def group_runners
-    @group_runners ||= group_runners_enabled? ? Ci::Runner.belonging_to_parent_group_of_project(self.id) : Ci::Runner.none
+    @group_runners ||= group_runners_enabled? ? Ci::Runner.belonging_to_parent_group_of_project(id) : Ci::Runner.none
   end
 
   def all_runners
@@ -1504,7 +1491,7 @@ class Project < ActiveRecord::Base
   end
 
   def valid_runners_token?(token)
-    self.runners_token && ActiveSupport::SecurityUtils.variable_size_secure_compare(token, self.runners_token)
+    runners_token && ActiveSupport::SecurityUtils.variable_size_secure_compare(token, runners_token)
   end
 
   # rubocop: disable CodeReuse/ServiceClass
@@ -1519,7 +1506,7 @@ class Project < ActiveRecord::Base
   end
   # rubocop: enable CodeReuse/ServiceClass
 
-  def visibility_level_allowed_as_fork?(level = self.visibility_level)
+  def visibility_level_allowed_as_fork?(level = visibility_level)
     return true unless forked?
 
     original_project = fork_source
@@ -1528,13 +1515,13 @@ class Project < ActiveRecord::Base
     level <= original_project.visibility_level
   end
 
-  def visibility_level_allowed_by_group?(level = self.visibility_level)
+  def visibility_level_allowed_by_group?(level = visibility_level)
     return true unless group
 
     level <= group.visibility_level
   end
 
-  def visibility_level_allowed?(level = self.visibility_level)
+  def visibility_level_allowed?(level = visibility_level)
     visibility_level_allowed_as_fork?(level) && visibility_level_allowed_by_group?(level)
   end
 
@@ -1548,14 +1535,14 @@ class Project < ActiveRecord::Base
 
   def pages_group_url
     # The host in URL always needs to be downcased
-    Gitlab.config.pages.url.sub(%r{^https?://}) do |prefix|
+    Gitlab.config.pages.url.sub(%r{^https?://}) { |prefix|
       "#{prefix}#{pages_subdomain}."
-    end.downcase
+    }.downcase
   end
 
   def pages_url
     url = pages_group_url
-    url_path = full_path.partition('/').last
+    url_path = full_path.partition("/").last
 
     # If the project path is the same as host, we serve it as group page
     return url if url == "#{Settings.pages.protocol}://#{url_path}"
@@ -1564,7 +1551,7 @@ class Project < ActiveRecord::Base
   end
 
   def pages_subdomain
-    full_path.partition('/').first
+    full_path.partition("/").first
   end
 
   def pages_path
@@ -1573,7 +1560,7 @@ class Project < ActiveRecord::Base
   end
 
   def public_pages_path
-    File.join(pages_path, 'public')
+    File.join(pages_path, "public")
   end
 
   def pages_available?
@@ -1591,8 +1578,8 @@ class Project < ActiveRecord::Base
     SQL
 
     deploy_keys.where(public: false)
-               .where(exclude_keys_linked_to_other_projects)
-               .delete_all
+      .where(exclude_keys_linked_to_other_projects)
+      .delete_all
   end
 
   # TODO: what to do here when not using Legacy Storage? Do we still need to rename and delay removal?
@@ -1645,7 +1632,7 @@ class Project < ActiveRecord::Base
   def update_project_counter_caches
     classes = [
       Projects::OpenIssuesCountService,
-      Projects::OpenMergeRequestsCountService
+      Projects::OpenMergeRequestsCountService,
     ]
 
     classes.each do |klass|
@@ -1665,12 +1652,12 @@ class Project < ActiveRecord::Base
   end
 
   def add_export_job(current_user:, after_export_strategy: nil, params: {})
-    job_id = ProjectExportWorker.perform_async(current_user.id, self.id, after_export_strategy, params)
+    job_id = ProjectExportWorker.perform_async(current_user.id, id, after_export_strategy, params)
 
     if job_id
-      Rails.logger.info "Export job started for project ID #{self.id} with job ID #{job_id}"
+      Rails.logger.info "Export job started for project ID #{id} with job ID #{job_id}"
     else
-      Rails.logger.error "Export job failed to start for project ID #{self.id}"
+      Rails.logger.error "Export job failed to start for project ID #{id}"
     end
   end
 
@@ -1731,13 +1718,13 @@ class Project < ActiveRecord::Base
     visibility = Gitlab::VisibilityLevel.string_level(visibility_level)
 
     Gitlab::Ci::Variables::Collection.new
-      .append(key: 'CI_PROJECT_ID', value: id.to_s)
-      .append(key: 'CI_PROJECT_NAME', value: path)
-      .append(key: 'CI_PROJECT_PATH', value: full_path)
-      .append(key: 'CI_PROJECT_PATH_SLUG', value: full_path_slug)
-      .append(key: 'CI_PROJECT_NAMESPACE', value: namespace.full_path)
-      .append(key: 'CI_PROJECT_URL', value: web_url)
-      .append(key: 'CI_PROJECT_VISIBILITY', value: visibility)
+      .append(key: "CI_PROJECT_ID", value: id.to_s)
+      .append(key: "CI_PROJECT_NAME", value: path)
+      .append(key: "CI_PROJECT_PATH", value: full_path)
+      .append(key: "CI_PROJECT_PATH_SLUG", value: full_path_slug)
+      .append(key: "CI_PROJECT_NAMESPACE", value: namespace.full_path)
+      .append(key: "CI_PROJECT_URL", value: web_url)
+      .append(key: "CI_PROJECT_VISIBILITY", value: visibility)
       .concat(pages_variables)
       .concat(container_registry_variables)
       .concat(auto_devops_variables)
@@ -1746,14 +1733,14 @@ class Project < ActiveRecord::Base
 
   def pages_variables
     Gitlab::Ci::Variables::Collection.new.tap do |variables|
-      variables.append(key: 'CI_PAGES_DOMAIN', value: Gitlab.config.pages.host)
-      variables.append(key: 'CI_PAGES_URL', value: pages_url)
+      variables.append(key: "CI_PAGES_DOMAIN", value: Gitlab.config.pages.host)
+      variables.append(key: "CI_PAGES_URL", value: pages_url)
     end
   end
 
   def api_variables
     Gitlab::Ci::Variables::Collection.new.tap do |variables|
-      variables.append(key: 'CI_API_V4_URL', value: API::Helpers::Version.new('v4').root_url)
+      variables.append(key: "CI_API_V4_URL", value: API::Helpers::Version.new("v4").root_url)
     end
   end
 
@@ -1761,10 +1748,10 @@ class Project < ActiveRecord::Base
     Gitlab::Ci::Variables::Collection.new.tap do |variables|
       break variables unless Gitlab.config.registry.enabled
 
-      variables.append(key: 'CI_REGISTRY', value: Gitlab.config.registry.host_port)
+      variables.append(key: "CI_REGISTRY", value: Gitlab.config.registry.host_port)
 
       if container_registry_enabled?
-        variables.append(key: 'CI_REGISTRY_IMAGE', value: container_registry_url)
+        variables.append(key: "CI_REGISTRY_IMAGE", value: container_registry_url)
       end
     end
   end
@@ -1794,10 +1781,10 @@ class Project < ActiveRecord::Base
     return false unless Gitlab::Git.tag_ref?(resolved_ref) || Gitlab::Git.branch_ref?(resolved_ref)
 
     ref_name = if resolved_ref == ref
-                 Gitlab::Git.ref_name(resolved_ref)
-               else
-                 ref
-               end
+      Gitlab::Git.ref_name(resolved_ref)
+    else
+      ref
+    end
 
     if Gitlab::Git.branch_ref?(resolved_ref)
       ProtectedBranch.protected?(self, ref_name)
@@ -1824,7 +1811,6 @@ class Project < ActiveRecord::Base
     else
       update_attribute(name, value)
     end
-
   rescue ActiveRecord::RecordNotSaved => e
     handle_update_attribute_error(e, value)
   end
@@ -1860,16 +1846,16 @@ class Project < ActiveRecord::Base
   end
 
   def route_map_for(commit_sha)
-    @route_maps_by_commit ||= Hash.new do |h, sha|
+    @route_maps_by_commit ||= Hash.new { |h, sha|
       h[sha] = begin
         data = repository.route_map_for(sha)
         next unless data
 
         Gitlab::RouteMap.new(data)
-      rescue Gitlab::RouteMap::FormatError
-        nil
+               rescue Gitlab::RouteMap::FormatError
+                 nil
       end
-    end
+    }
 
     @route_maps_by_commit[commit_sha]
   end
@@ -1899,13 +1885,13 @@ class Project < ActiveRecord::Base
   end
 
   def full_path_was
-    File.join(namespace.full_path, previous_changes['path'].first)
+    File.join(namespace.full_path, previous_changes["path"].first)
   end
 
-  alias_method :name_with_namespace, :full_name
-  alias_method :human_name, :full_name
+  alias name_with_namespace full_name
+  alias human_name full_name
   # @deprecated cannot remove yet because it has an index with its name in elasticsearch
-  alias_method :path_with_namespace, :full_path
+  alias path_with_namespace full_path
 
   # rubocop: disable CodeReuse/ServiceClass
   def forks_count
@@ -1914,7 +1900,7 @@ class Project < ActiveRecord::Base
   # rubocop: enable CodeReuse/ServiceClass
 
   def legacy_storage?
-    [nil, 0].include?(self.storage_version)
+    [nil, 0].include?(storage_version)
   end
 
   # Check if Hashed Storage is enabled for the project with at least informed feature rolled out
@@ -1923,7 +1909,7 @@ class Project < ActiveRecord::Base
   def hashed_storage?(feature)
     raise ArgumentError, "Invalid feature" unless HASHED_STORAGE_FEATURES.include?(feature)
 
-    self.storage_version && self.storage_version >= HASHED_STORAGE_FEATURES[feature]
+    storage_version && storage_version >= HASHED_STORAGE_FEATURES[feature]
   end
 
   def renamed?
@@ -1932,16 +1918,16 @@ class Project < ActiveRecord::Base
 
   def human_merge_method
     if merge_method == :ff
-      'Fast-forward'
+      "Fast-forward"
     else
       merge_method.to_s.humanize
     end
   end
 
   def merge_method
-    if self.merge_requests_ff_only_enabled
+    if merge_requests_ff_only_enabled
       :ff
-    elsif self.merge_requests_rebase_enabled
+    elsif merge_requests_rebase_enabled
       :rebase_merge
     else
       :merge
@@ -1963,7 +1949,7 @@ class Project < ActiveRecord::Base
   end
 
   def ff_merge_must_be_possible?
-    self.merge_requests_ff_only_enabled || self.merge_requests_rebase_enabled
+    merge_requests_ff_only_enabled || merge_requests_rebase_enabled
   end
 
   def migrate_to_hashed_storage!
@@ -1999,7 +1985,7 @@ class Project < ActiveRecord::Base
 
     Badge.from_union([
       project_badges,
-      GroupBadge.where(group: group.self_and_ancestors)
+      GroupBadge.where(group: group.self_and_ancestors),
     ])
   end
 
@@ -2007,11 +1993,11 @@ class Project < ActiveRecord::Base
     return MergeRequest.none unless user
 
     developer_access_exists = user.project_authorizations
-                                .where('access_level >= ? ', Gitlab::Access::DEVELOPER)
-                                .where('project_authorizations.project_id = merge_requests.target_project_id')
-                                .limit(1)
-                                .select(1)
-    merge_requests_allowing_collaboration.where('EXISTS (?)', developer_access_exists)
+      .where("access_level >= ? ", Gitlab::Access::DEVELOPER)
+      .where("project_authorizations.project_id = merge_requests.target_project_id")
+      .limit(1)
+      .select(1)
+    merge_requests_allowing_collaboration.where("EXISTS (?)", developer_access_exists)
   end
 
   def any_branch_allows_collaboration?(user)
@@ -2037,10 +2023,10 @@ class Project < ActiveRecord::Base
   def any_lfs_file_locks?
     lfs_file_locks.any?
   end
-  request_cache(:any_lfs_file_locks?) { self.id }
+  request_cache(:any_lfs_file_locks?) { id }
 
   def auto_cancel_pending_pipelines?
-    auto_cancel_pending_pipelines == 'enabled'
+    auto_cancel_pending_pipelines == "enabled"
   end
 
   def storage
@@ -2069,7 +2055,7 @@ class Project < ActiveRecord::Base
 
     {
       repository_storage: repository_storage,
-      pool_repository:    pool_repository || create_new_pool_repository
+      pool_repository: pool_repository || create_new_pool_repository,
     }
   end
 
@@ -2121,11 +2107,11 @@ class Project < ActiveRecord::Base
   def join_pool_repository
     return unless pool_repository
 
-    ObjectPool::JoinWorker.perform_async(pool_repository.id, self.id)
+    ObjectPool::JoinWorker.perform_async(pool_repository.id, id)
   end
 
   def use_hashed_storage
-    if self.new_record? && Gitlab::CurrentSettings.hashed_storage_enabled
+    if new_record? && Gitlab::CurrentSettings.hashed_storage_enabled
       self.storage_version = LATEST_STORAGE_VERSION
     end
   end
@@ -2142,7 +2128,7 @@ class Project < ActiveRecord::Base
     return if skip_disk_validation
 
     if repository_storage.blank? || repository_with_same_path_already_exists?
-      errors.add(:base, 'There is already a repository with that name on disk')
+      errors.add(:base, "There is already a repository with that name on disk")
       throw :abort
     end
   end
@@ -2152,7 +2138,7 @@ class Project < ActiveRecord::Base
   end
 
   def set_timestamps_for_create
-    update_columns(last_activity_at: self.created_at, last_repository_updated_at: self.created_at)
+    update_columns(last_activity_at: created_at, last_repository_updated_at: created_at)
   end
 
   def cross_namespace_reference?(from)
@@ -2183,7 +2169,7 @@ class Project < ActiveRecord::Base
   # already have 1, 2, or n it will fail, but it if you have 0 that is lower
   # than the number of permitted boards per project it won't fail.
   def validate_board_limit(board)
-    raise BoardLimitExceeded, 'Number of permitted boards exceeded' if boards.size >= NUMBER_OF_PERMITTED_BOARDS
+    raise BoardLimitExceeded, "Number of permitted boards exceeded" if boards.size >= NUMBER_OF_PERMITTED_BOARDS
   end
 
   def update_project_statistics
@@ -2220,11 +2206,11 @@ class Project < ActiveRecord::Base
   end
 
   def handle_update_attribute_error(ex, value)
-    if ex.message.start_with?('Failed to replace')
+    if ex.message.start_with?("Failed to replace")
       if value.respond_to?(:each)
         invalid = value.detect(&:invalid?)
 
-        raise ex, ([ex.message] + invalid.errors.full_messages).join(' ') if invalid
+        raise ex, ([ex.message] + invalid.errors.full_messages).join(" ") if invalid
       end
     end
 

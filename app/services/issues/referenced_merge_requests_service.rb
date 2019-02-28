@@ -9,7 +9,7 @@ module Issues
       preloader = ActiveRecord::Associations::Preloader.new
 
       preloader.preload(referenced + closed_by,
-                        head_pipeline: { project: [:route, { namespace: :route }] })
+        head_pipeline: {project: [:route, {namespace: :route}]})
 
       [sort_by_iid(referenced), sort_by_iid(closed_by)]
     end
@@ -18,7 +18,7 @@ module Issues
     def referenced_merge_requests(issue)
       merge_requests = extract_merge_requests(issue)
 
-      cross_project_filter = -> (merge_requests) do
+      cross_project_filter = ->(merge_requests) do
         merge_requests.select { |mr| mr.target_project == project }
       end
 
@@ -26,7 +26,7 @@ module Issues
         merge_requests,
         current_user,
         filters: {
-          read_cross_project: cross_project_filter
+          read_cross_project: cross_project_filter,
         }
       )
     end

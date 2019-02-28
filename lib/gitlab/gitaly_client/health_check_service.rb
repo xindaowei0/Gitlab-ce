@@ -12,9 +12,9 @@ module Gitlab
         request = Grpc::Health::V1::HealthCheckRequest.new
         response = GitalyClient.call(@storage, :health_check, :check, request, timeout: GitalyClient.fast_timeout)
 
-        { success: response&.status == :SERVING }
+        {success: response&.status == :SERVING}
       rescue GRPC::BadStatus => e
-        { success: false, message: e.to_s }
+        {success: false, message: e.to_s}
       end
     end
   end

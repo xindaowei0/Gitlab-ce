@@ -11,16 +11,16 @@ module ResourceEvents
     def execute(added_labels: [], removed_labels: [])
       label_hash = {
         resource_column(resource) => resource.id,
-        user_id: user.id,
-        created_at: Time.now
+        :user_id => user.id,
+        :created_at => Time.now,
       }
 
-      labels = added_labels.map do |label|
-        label_hash.merge(label_id: label.id, action: ResourceLabelEvent.actions['add'])
-      end
-      labels += removed_labels.map do |label|
-        label_hash.merge(label_id: label.id, action: ResourceLabelEvent.actions['remove'])
-      end
+      labels = added_labels.map { |label|
+        label_hash.merge(label_id: label.id, action: ResourceLabelEvent.actions["add"])
+      }
+      labels += removed_labels.map { |label|
+        label_hash.merge(label_id: label.id, action: ResourceLabelEvent.actions["remove"])
+      }
 
       Gitlab::Database.bulk_insert(ResourceLabelEvent.table_name, labels)
       resource.expire_note_etag_cache

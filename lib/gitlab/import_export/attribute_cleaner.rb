@@ -3,7 +3,7 @@
 module Gitlab
   module ImportExport
     class AttributeCleaner
-      ALLOWED_REFERENCES = RelationFactory::PROJECT_REFERENCES + RelationFactory::USER_REFERENCES + ['group_id']
+      ALLOWED_REFERENCES = RelationFactory::PROJECT_REFERENCES + RelationFactory::USER_REFERENCES + ["group_id"]
 
       def self.clean(*args)
         new(*args).clean
@@ -16,15 +16,15 @@ module Gitlab
       end
 
       def clean
-        @relation_hash.reject do |key, _value|
+        @relation_hash.reject { |key, _value|
           prohibited_key?(key) || !@relation_class.attribute_method?(key) || excluded_key?(key)
-        end.except('id')
+        }.except("id")
       end
 
       private
 
       def prohibited_key?(key)
-        key.end_with?('_id') && !ALLOWED_REFERENCES.include?(key)
+        key.end_with?("_id") && !ALLOWED_REFERENCES.include?(key)
       end
 
       def excluded_key?(key)

@@ -1,5 +1,5 @@
 module ExclusiveLeaseHelpers
-  def stub_exclusive_lease(key = nil, uuid = 'uuid', renew: false, timeout: nil)
+  def stub_exclusive_lease(key = nil, uuid = "uuid", renew: false, timeout: nil)
     key     ||= instance_of(String)
     timeout ||= instance_of(Integer)
 
@@ -22,7 +22,7 @@ module ExclusiveLeaseHelpers
     stub_exclusive_lease(key, nil, timeout: timeout)
   end
 
-  def expect_to_obtain_exclusive_lease(key, uuid = 'uuid', timeout: nil)
+  def expect_to_obtain_exclusive_lease(key, uuid = "uuid", timeout: nil)
     lease = stub_exclusive_lease(key, uuid, timeout: timeout)
 
     expect(lease).to receive(:try_obtain)

@@ -4,11 +4,11 @@
 # Note: as per the convention in `config/puma.example.development.rb`,
 # this file will replace `/home/git` with the actual working directory
 
-directory '/home/git'
+directory "/home/git"
 threads 1, 10
 queue_requests false
-pidfile '/home/git/gitlab/tmp/pids/puma.pid'
-bind 'unix:///home/git/gitlab/tmp/tests/puma.socket'
+pidfile "/home/git/gitlab/tmp/pids/puma.pid"
+bind "unix:///home/git/gitlab/tmp/tests/puma.socket"
 workers 1
 preload_app!
 worker_timeout 60
@@ -24,7 +24,7 @@ end
 Gitlab::Cluster::LifecycleEvents.set_puma_options @config.options
 on_worker_boot do
   Gitlab::Cluster::LifecycleEvents.do_worker_start
-  File.write('/home/git/gitlab/tmp/tests/puma-worker-ready', Process.pid)
+  File.write("/home/git/gitlab/tmp/tests/puma-worker-ready", Process.pid)
 end
 
 on_restart do

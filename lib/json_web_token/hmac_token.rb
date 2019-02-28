@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
-require 'jwt'
+require "jwt"
 
 module JSONWebToken
   class HMACToken < Token
     IAT_LEEWAY = 60
-    JWT_ALGORITHM = 'HS256'
+    JWT_ALGORITHM = "HS256"
 
     def initialize(secret)
       super()
@@ -18,7 +18,7 @@ module JSONWebToken
     end
 
     def encoded
-      JWT.encode(payload, secret, JWT_ALGORITHM, { typ: 'JWT' })
+      JWT.encode(payload, secret, JWT_ALGORITHM, {typ: "JWT"})
     end
 
     private

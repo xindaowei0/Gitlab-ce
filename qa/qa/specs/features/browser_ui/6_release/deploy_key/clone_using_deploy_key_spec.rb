@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
-require 'digest/sha1'
+require "digest/sha1"
 
 module QA
   # Failure issue: https://gitlab.com/gitlab-org/quality/nightly/issues/70
-  context 'Release', :docker, :quarantine do
-    describe 'Git clone using a deploy key' do
+  context "Release", :docker, :quarantine do
+    describe "Git clone using a deploy key" do
       def login
         Runtime::Browser.visit(:gitlab, Page::Main::Login)
         Page::Main::Login.perform(&:sign_in_using_credentials)
@@ -16,9 +16,9 @@ module QA
 
         @runner_name = "qa-runner-#{Time.now.to_i}"
 
-        @project = Resource::Project.fabricate! do |resource|
-          resource.name = 'deploy-key-clone-project'
-        end
+        @project = Resource::Project.fabricate! { |resource|
+          resource.name = "deploy-key-clone-project"
+        }
 
         @repository_location = @project.repository_ssh_location
 
@@ -26,7 +26,7 @@ module QA
           resource.project = @project
           resource.name = @runner_name
           resource.tags = %w[qa docker]
-          resource.image = 'gitlab/gitlab-runner:ubuntu'
+          resource.image = "gitlab/gitlab-runner:ubuntu"
         end
 
         Page::Main::Menu.perform(&:sign_out)
@@ -39,7 +39,7 @@ module QA
       keys = [
         [Runtime::Key::RSA, 8192],
         [Runtime::Key::ECDSA, 521],
-        [Runtime::Key::ED25519]
+        [Runtime::Key::ED25519],
       ]
 
       keys.each do |(key_class, bits)|
@@ -63,26 +63,26 @@ module QA
           end
 
           gitlab_ci = <<~YAML
-          cat-config:
-            script:
-              - mkdir -p ~/.ssh
-              - ssh-keyscan -p #{@repository_location.port} #{@repository_location.host} >> ~/.ssh/known_hosts
-              - eval $(ssh-agent -s)
-              - ssh-add -D
-              - echo "$#{deploy_key_name}" | ssh-add -
-              - git clone #{@repository_location.git_uri}
-              - cd #{@project.name}
-              - git checkout #{deploy_key_name}
-              - sha1sum .gitlab-ci.yml
-            tags:
-              - qa
-              - docker
+            cat-config:
+              script:
+                - mkdir -p ~/.ssh
+                - ssh-keyscan -p #{@repository_location.port} #{@repository_location.host} >> ~/.ssh/known_hosts
+                - eval $(ssh-agent -s)
+                - ssh-add -D
+                - echo "$#{deploy_key_name}" | ssh-add -
+                - git clone #{@repository_location.git_uri}
+                - cd #{@project.name}
+                - git checkout #{deploy_key_name}
+                - sha1sum .gitlab-ci.yml
+              tags:
+                - qa
+                - docker
           YAML
 
           Resource::Repository::ProjectPush.fabricate! do |resource|
             resource.project = @project
-            resource.file_name = '.gitlab-ci.yml'
-            resource.commit_message = 'Add .gitlab-ci.yml'
+            resource.file_name = ".gitlab-ci.yml"
+            resource.commit_message = "Add .gitlab-ci.yml"
             resource.file_content = gitlab_ci
             resource.branch_name = deploy_key_name
             resource.new_branch = true

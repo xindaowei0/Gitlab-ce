@@ -1,14 +1,14 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe ProtectedBranchPolicy do
   let(:user) { create(:user) }
-  let(:name) { 'feature' }
+  let(:name) { "feature" }
   let(:protected_branch) { create(:protected_branch, name: name) }
   let(:project) { protected_branch.project }
 
   subject { described_class.new(user, protected_branch) }
 
-  it 'branches can be updated via project maintainers' do
+  it "branches can be updated via project maintainers" do
     project.add_maintainer(user)
 
     is_expected.to be_allowed(:update_protected_branch)

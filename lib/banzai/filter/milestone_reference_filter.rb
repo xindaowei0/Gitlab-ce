@@ -77,9 +77,9 @@ module Banzai
 
       def milestone_params(iid, name)
         if name
-          { name: name.tr('"', '') }
+          {name: name.tr('"', "")}
         else
-          { iid: iid.to_i }
+          {iid: iid.to_i}
         end
       end
 
@@ -90,7 +90,7 @@ module Banzai
       end
 
       def milestone_finder_params(parent, find_by_iid)
-        { order: nil, state: 'all' }.tap do |params|
+        {order: nil, state: "all"}.tap do |params|
           params[:project_ids] = parent.id if project_context?(parent)
 
           # We don't support IID lookups because IIDs can clash between

@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'User visits the notifications tab', :js do
+describe "User visits the notifications tab", :js do
   let(:project) { create(:project) }
   let(:user) { create(:user) }
 
@@ -10,12 +10,12 @@ describe 'User visits the notifications tab', :js do
     visit(profile_notifications_path)
   end
 
-  it 'changes the project notifications setting' do
-    expect(page).to have_content('Notifications')
+  it "changes the project notifications setting" do
+    expect(page).to have_content("Notifications")
 
-    first('#notifications-button').click
-    click_link('On mention')
+    first("#notifications-button").click
+    click_link("On mention")
 
-    expect(page).to have_selector('#notifications-button', text: 'On mention')
+    expect(page).to have_selector("#notifications-button", text: "On mention")
   end
 end

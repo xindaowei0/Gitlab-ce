@@ -31,11 +31,11 @@ class Projects::CycleAnalyticsController < Projects::ApplicationController
     {
       summary: @cycle_analytics.summary,
       stats: @cycle_analytics.stats,
-      permissions: @cycle_analytics.permissions(user: current_user)
+      permissions: @cycle_analytics.permissions(user: current_user),
     }
   end
 
   def whitelist_query_limiting
-    Gitlab::QueryLimiting.whitelist('https://gitlab.com/gitlab-org/gitlab-ce/issues/42671')
+    Gitlab::QueryLimiting.whitelist("https://gitlab.com/gitlab-org/gitlab-ce/issues/42671")
   end
 end

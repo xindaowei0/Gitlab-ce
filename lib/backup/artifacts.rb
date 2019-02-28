@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'backup/files'
+require "backup/files"
 
 module Backup
   class Artifacts < Files
@@ -9,7 +9,7 @@ module Backup
     def initialize(progress)
       @progress = progress
 
-      super('artifacts', JobArtifactUploader.root)
+      super("artifacts", JobArtifactUploader.root)
     end
   end
 end

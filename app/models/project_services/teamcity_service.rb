@@ -31,31 +31,31 @@ class TeamcityService < CiService
   end
 
   def title
-    'JetBrains TeamCity CI'
+    "JetBrains TeamCity CI"
   end
 
   def description
-    'A continuous integration and build server'
+    "A continuous integration and build server"
   end
 
   def help
-    'You will want to configure monitoring of all branches so merge '\
-    'requests build, that setting is in the vsc root advanced settings.'
+    "You will want to configure monitoring of all branches so merge "\
+    "requests build, that setting is in the vsc root advanced settings."
   end
 
   def self.to_param
-    'teamcity'
+    "teamcity"
   end
 
   def fields
     [
-      { type: 'text', name: 'teamcity_url',
-        placeholder: 'TeamCity root URL like https://teamcity.example.com', required: true },
-      { type: 'text', name: 'build_type',
-        placeholder: 'Build configuration ID', required: true },
-      { type: 'text', name: 'username',
-        placeholder: 'A user with permissions to trigger a manual build' },
-      { type: 'password', name: 'password' }
+      {type: "text", name: "teamcity_url",
+       placeholder: "TeamCity root URL like https://teamcity.example.com", required: true,},
+      {type: "text", name: "build_type",
+       placeholder: "Build configuration ID", required: true,},
+      {type: "text", name: "username",
+       placeholder: "A user with permissions to trigger a manual build",},
+      {type: "password", name: "password"},
     ]
   end
 
@@ -70,7 +70,7 @@ class TeamcityService < CiService
   def calculate_reactive_cache(sha, ref)
     response = get_path("httpAuth/app/rest/builds/branch:unspecified:any,revision:#{sha}")
 
-    { build_page: read_build_page(response), commit_status: read_commit_status(response) }
+    {build_page: read_build_page(response), commit_status: read_commit_status(response)}
   end
 
   def execute(data)
@@ -78,17 +78,17 @@ class TeamcityService < CiService
 
     auth = {
       username: username,
-      password: password
+      password: password,
     }
 
     branch = Gitlab::Git.ref_name(data[:ref])
 
     Gitlab::HTTP.post(
-      build_url('httpAuth/app/rest/buildQueue'),
+      build_url("httpAuth/app/rest/buildQueue"),
       body: "<build branchName=\"#{branch}\">"\
             "<buildType id=\"#{build_type}\"/>"\
-            '</build>',
-      headers: { 'Content-type' => 'application/xml' },
+            "</build>",
+      headers: {"Content-type" => "application/xml"},
       basic_auth: auth
     )
   end
@@ -102,7 +102,7 @@ class TeamcityService < CiService
       build_url("viewLog.html?buildTypeId=#{build_type}")
     else
       # If actual build link is available, go to build result page.
-      built_id = response['build']['id']
+      built_id = response["build"]["id"]
       build_url("viewLog.html?buildId=#{built_id}&buildTypeId=#{build_type}")
     end
   end
@@ -111,19 +111,19 @@ class TeamcityService < CiService
     return :error unless response.code == 200 || response.code == 404
 
     status = if response.code == 404
-               'Pending'
-             else
-               response['build']['status']
-             end
+      "Pending"
+    else
+      response["build"]["status"]
+    end
 
     return :error unless status.present?
 
-    if status.include?('SUCCESS')
-      'success'
-    elsif status.include?('FAILURE')
-      'failed'
-    elsif status.include?('Pending')
-      'pending'
+    if status.include?("SUCCESS")
+      "success"
+    elsif status.include?("FAILURE")
+      "failed"
+    elsif status.include?("Pending")
+      "pending"
     else
       :error
     end
@@ -137,7 +137,7 @@ class TeamcityService < CiService
     Gitlab::HTTP.get(build_url(path), verify: false,
                                       basic_auth: {
                                         username: username,
-                                        password: password
+                                        password: password,
                                       })
   end
 end

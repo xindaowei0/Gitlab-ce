@@ -14,8 +14,8 @@ module Storage
       end
 
       parent_was = if parent_changed? && parent_id_was.present?
-                     Namespace.find(parent_id_was) # raise NotFound early if needed
-                   end
+        Namespace.find(parent_id_was) # raise NotFound early if needed
+      end
 
       move_repositories
 
@@ -38,7 +38,7 @@ module Storage
         write_projects_repository_config
       rescue => e
         # Raise if development/test environment, else just notify Sentry
-        Gitlab::Sentry.track_exception(e, extra: { full_path_was: full_path_was, full_path: full_path, action: 'move_dir' })
+        Gitlab::Sentry.track_exception(e, extra: {full_path_was: full_path_was, full_path: full_path, action: "move_dir"})
       end
 
       true # false would cancel later callbacks but not rollback
@@ -68,7 +68,7 @@ module Storage
 
           # if we cannot move namespace directory we should rollback
           # db changes in order to prevent out of sync between db and fs
-          raise Gitlab::UpdatePathError.new('namespace directory cannot be moved')
+          raise Gitlab::UpdatePathError.new("namespace directory cannot be moved")
         end
       end
     end
@@ -82,7 +82,7 @@ module Storage
       # pending delete. Unscoping also get rids of the default order, which causes
       # problems with SELECT DISTINCT.
       Project.unscoped do
-        all_projects.select('distinct(repository_storage)').to_a.map(&:repository_storage)
+        all_projects.select("distinct(repository_storage)").to_a.map(&:repository_storage)
       end
     end
 
@@ -94,7 +94,7 @@ module Storage
         new_path = "#{full_path}+#{id}+deleted"
 
         if gitlab_shell.mv_namespace(repository_storage, full_path, new_path)
-          Gitlab::AppLogger.info %Q(Namespace directory "#{full_path}" moved to "#{new_path}")
+          Gitlab::AppLogger.info %(Namespace directory "#{full_path}" moved to "#{new_path}")
 
           # Remove namespace directory async with delay so
           # GitLab has time to remove all projects first

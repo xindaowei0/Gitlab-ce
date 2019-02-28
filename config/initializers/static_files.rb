@@ -23,7 +23,7 @@ if app.config.public_file_server.enabled
       host: dev_server.host,
       port: dev_server.port,
       manifest_host: dev_server.host,
-      manifest_port: dev_server.port
+      manifest_port: dev_server.port,
     }
 
     if Rails.env.development?

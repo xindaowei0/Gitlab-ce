@@ -14,12 +14,12 @@ class AddEventsRelatedColumnsToMergeRequestMetrics < ActiveRecord::Migration[4.2
     add_column :merge_request_metrics, :latest_closed_at, :datetime_with_timezone
 
     add_concurrent_foreign_key :merge_request_metrics, :users,
-                               column: :merged_by_id,
-                               on_delete: :nullify
+      column: :merged_by_id,
+      on_delete: :nullify
 
     add_concurrent_foreign_key :merge_request_metrics, :users,
-                               column: :latest_closed_by_id,
-                               on_delete: :nullify
+      column: :latest_closed_by_id,
+      on_delete: :nullify
   end
 
   def down

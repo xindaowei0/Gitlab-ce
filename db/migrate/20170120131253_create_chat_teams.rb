@@ -9,7 +9,7 @@ class CreateChatTeams < ActiveRecord::Migration[4.2]
 
   def change
     create_table :chat_teams do |t|
-      t.references :namespace, null: false, index: { unique: true }, foreign_key: { on_delete: :cascade }
+      t.references :namespace, null: false, index: {unique: true}, foreign_key: {on_delete: :cascade}
       t.string :team_id
       t.string :name
 

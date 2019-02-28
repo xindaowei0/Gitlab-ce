@@ -3,7 +3,7 @@
 module SystemCheck
   module Orphans
     class NamespaceCheck < SystemCheck::BaseCheck
-      set_name 'Orphaned namespaces:'
+      set_name "Orphaned namespaces:"
 
       def multi_check
         Gitlab::GitalyClient::StorageSettings.allow_disk_access do
@@ -36,14 +36,14 @@ module SystemCheck
       def disk_namespaces(storage_path)
         fetch_disk_namespaces(storage_path).each_with_object([]) do |namespace_path, result|
           namespace = File.basename(namespace_path)
-          next if namespace.eql?('@hashed')
+          next if namespace.eql?("@hashed")
 
           result << namespace
         end
       end
 
       def fetch_disk_namespaces(storage_path)
-        Dir.glob(File.join(storage_path, '*'))
+        Dir.glob(File.join(storage_path, "*"))
       end
 
       def existing_namespaces

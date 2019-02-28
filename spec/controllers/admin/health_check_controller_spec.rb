@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Admin::HealthCheckController do
   let(:admin) { create(:admin) }
@@ -7,8 +7,8 @@ describe Admin::HealthCheckController do
     sign_in(admin)
   end
 
-  describe 'GET show' do
-    it 'loads the health information' do
+  describe "GET show" do
+    it "loads the health information" do
       get :show
 
       expect(assigns[:errors]).not_to be_nil

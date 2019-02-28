@@ -6,16 +6,16 @@ class RedirectRoute < ActiveRecord::Base
   validates :source, presence: true
 
   validates :path,
-    length: { within: 1..255 },
+    length: {within: 1..255},
     presence: true,
-    uniqueness: { case_sensitive: false }
+    uniqueness: {case_sensitive: false}
 
-  scope :matching_path_and_descendants, -> (path) do
+  scope :matching_path_and_descendants, ->(path) do
     wheres = if Gitlab::Database.postgresql?
-               'LOWER(redirect_routes.path) = LOWER(?) OR LOWER(redirect_routes.path) LIKE LOWER(?)'
-             else
-               'redirect_routes.path = ? OR redirect_routes.path LIKE ?'
-             end
+      "LOWER(redirect_routes.path) = LOWER(?) OR LOWER(redirect_routes.path) LIKE LOWER(?)"
+    else
+      "redirect_routes.path = ? OR redirect_routes.path LIKE ?"
+    end
 
     where(wheres, path, "#{sanitize_sql_like(path)}/%")
   end

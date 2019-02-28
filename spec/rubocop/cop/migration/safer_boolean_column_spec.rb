@@ -1,16 +1,16 @@
-require 'spec_helper'
+require "spec_helper"
 
-require 'rubocop'
-require 'rubocop/rspec/support'
+require "rubocop"
+require "rubocop/rspec/support"
 
-require_relative '../../../../rubocop/cop/migration/safer_boolean_column'
+require_relative "../../../../rubocop/cop/migration/safer_boolean_column"
 
 describe RuboCop::Cop::Migration::SaferBooleanColumn do
   include CopHelper
 
   subject(:cop) { described_class.new }
 
-  context 'in migration' do
+  context "in migration" do
     before do
       allow(cop).to receive(:in_migration?).and_return(true)
     end
@@ -18,15 +18,15 @@ describe RuboCop::Cop::Migration::SaferBooleanColumn do
     described_class::SMALL_TABLES.each do |table|
       context "for the #{table} table" do
         sources_and_offense = [
-          ["add_column :#{table}, :column, :boolean, default: true", 'should disallow nulls'],
-          ["add_column :#{table}, :column, :boolean, default: false", 'should disallow nulls'],
-          ["add_column :#{table}, :column, :boolean, default: nil", 'should have a default and should disallow nulls'],
-          ["add_column :#{table}, :column, :boolean, null: false", 'should have a default'],
-          ["add_column :#{table}, :column, :boolean, null: true", 'should have a default and should disallow nulls'],
-          ["add_column :#{table}, :column, :boolean", 'should have a default and should disallow nulls'],
-          ["add_column :#{table}, :column, :boolean, default: nil, null: false", 'should have a default'],
-          ["add_column :#{table}, :column, :boolean, default: nil, null: true", 'should have a default and should disallow nulls'],
-          ["add_column :#{table}, :column, :boolean, default: false, null: true", 'should disallow nulls']
+          ["add_column :#{table}, :column, :boolean, default: true", "should disallow nulls"],
+          ["add_column :#{table}, :column, :boolean, default: false", "should disallow nulls"],
+          ["add_column :#{table}, :column, :boolean, default: nil", "should have a default and should disallow nulls"],
+          ["add_column :#{table}, :column, :boolean, null: false", "should have a default"],
+          ["add_column :#{table}, :column, :boolean, null: true", "should have a default and should disallow nulls"],
+          ["add_column :#{table}, :column, :boolean", "should have a default and should disallow nulls"],
+          ["add_column :#{table}, :column, :boolean, default: nil, null: false", "should have a default"],
+          ["add_column :#{table}, :column, :boolean, default: nil, null: true", "should have a default and should disallow nulls"],
+          ["add_column :#{table}, :column, :boolean, default: false, null: true", "should disallow nulls"],
         ]
 
         sources_and_offense.each do |source, offense|
@@ -43,7 +43,7 @@ describe RuboCop::Cop::Migration::SaferBooleanColumn do
 
         inoffensive_sources = [
           "add_column :#{table}, :column, :boolean, default: true, null: false",
-          "add_column :#{table}, :column, :boolean, default: false, null: false"
+          "add_column :#{table}, :column, :boolean, default: false, null: false",
         ]
 
         inoffensive_sources.each do |source|
@@ -60,13 +60,13 @@ describe RuboCop::Cop::Migration::SaferBooleanColumn do
       end
     end
 
-    it 'registers no offense for tables not listed in SMALL_TABLES' do
+    it "registers no offense for tables not listed in SMALL_TABLES" do
       inspect_source("add_column :large_table, :column, :boolean")
 
       expect(cop.offenses).to be_empty
     end
 
-    it 'registers no offense for non-boolean columns' do
+    it "registers no offense for non-boolean columns" do
       table = described_class::SMALL_TABLES.sample
       inspect_source("add_column :#{table}, :column, :string")
 
@@ -74,8 +74,8 @@ describe RuboCop::Cop::Migration::SaferBooleanColumn do
     end
   end
 
-  context 'outside of migration' do
-    it 'registers no offense' do
+  context "outside of migration" do
+    it "registers no offense" do
       table = described_class::SMALL_TABLES.sample
       inspect_source("add_column :#{table}, :column, :boolean")
 

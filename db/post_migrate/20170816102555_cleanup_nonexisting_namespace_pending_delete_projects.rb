@@ -9,13 +9,13 @@ class CleanupNonexistingNamespacePendingDeleteProjects < ActiveRecord::Migration
   disable_ddl_transaction!
 
   class Project < ActiveRecord::Base
-    self.table_name = 'projects'
+    self.table_name = "projects"
 
     include ::EachBatch
   end
 
   class Namespace < ActiveRecord::Base
-    self.table_name = 'namespaces'
+    self.table_name = "namespaces"
   end
 
   def up
@@ -37,8 +37,8 @@ class CleanupNonexistingNamespacePendingDeleteProjects < ActiveRecord::Migration
     namespaces = Namespace.arel_table
 
     namespace_query = namespaces.project(1)
-                        .where(namespaces[:id].eq(projects[:namespace_id]))
-                        .exists.not
+      .where(namespaces[:id].eq(projects[:namespace_id]))
+      .exists.not
 
     # SELECT "projects"."id"
     # FROM "projects"

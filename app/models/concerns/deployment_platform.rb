@@ -53,12 +53,12 @@ module DeploymentPlatform
 
   def cluster_attributes_from_service_template
     {
-      name: 'kubernetes-template',
+      name: "kubernetes-template",
       projects: [self],
       cluster_type: :project_type,
       provider_type: :user,
       platform_type: :kubernetes,
-      platform_kubernetes_attributes: platform_kubernetes_attributes_from_service_template
+      platform_kubernetes_attributes: platform_kubernetes_attributes_from_service_template,
     }
   end
 
@@ -67,7 +67,7 @@ module DeploymentPlatform
       api_url: kubernetes_service_template.api_url,
       ca_pem: kubernetes_service_template.ca_pem,
       token: kubernetes_service_template.token,
-      namespace: kubernetes_service_template.namespace
+      namespace: kubernetes_service_template.namespace,
     }
   end
 end

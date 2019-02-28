@@ -1,5 +1,5 @@
-require 'sidekiq/web'
-require 'sidekiq/cron/web'
+require "sidekiq/web"
+require "sidekiq/cron/web"
 
 Rails.application.routes.draw do
   concern :access_requestable do
@@ -11,27 +11,27 @@ Rails.application.routes.draw do
     post :toggle_award_emoji, on: :member
   end
 
-  favicon_redirect = redirect do |_params, _request|
+  favicon_redirect = redirect { |_params, _request|
     ActionController::Base.helpers.asset_url(Gitlab::Favicon.main)
-  end
-  get 'favicon.png', to: favicon_redirect
-  get 'favicon.ico', to: favicon_redirect
+  }
+  get "favicon.png", to: favicon_redirect
+  get "favicon.ico", to: favicon_redirect
 
   draw :sherlock
   draw :development
   draw :ci
 
   use_doorkeeper do
-    controllers applications: 'oauth/applications',
-                authorized_applications: 'oauth/authorized_applications',
-                authorizations: 'oauth/authorizations'
+    controllers applications: "oauth/applications",
+                authorized_applications: "oauth/authorized_applications",
+                authorizations: "oauth/authorizations"
   end
 
   # This is here so we can "reserve" the path for the Jira integration in GitLab EE
   # Having a non-existent controller here does not affect the scope in any way since all possible routes
   # get a 404 proc returned. It is written in this way to minimize merge conflicts with EE
-  scope path: '/login/oauth', controller: 'oauth/jira/authorizations', as: :oauth_jira do
-    match '*all', via: [:get, :post], to: proc { [404, {}, ['']] }
+  scope path: "/login/oauth", controller: "oauth/jira/authorizations", as: :oauth_jira do
+    match "*all", via: [:get, :post], to: proc { [404, {}, [""]] }
   end
 
   draw :oauth
@@ -39,27 +39,27 @@ Rails.application.routes.draw do
   use_doorkeeper_openid_connect
 
   # Autocomplete
-  get '/autocomplete/users' => 'autocomplete#users'
-  get '/autocomplete/users/:id' => 'autocomplete#user'
-  get '/autocomplete/projects' => 'autocomplete#projects'
-  get '/autocomplete/award_emojis' => 'autocomplete#award_emojis'
+  get "/autocomplete/users" => "autocomplete#users"
+  get "/autocomplete/users/:id" => "autocomplete#user"
+  get "/autocomplete/projects" => "autocomplete#projects"
+  get "/autocomplete/award_emojis" => "autocomplete#award_emojis"
 
   # Search
-  get 'search' => 'search#show'
-  get 'search/autocomplete' => 'search#autocomplete', as: :search_autocomplete
+  get "search" => "search#show"
+  get "search/autocomplete" => "search#autocomplete", :as => :search_autocomplete
 
   # JSON Web Token
-  get 'jwt/auth' => 'jwt#auth'
+  get "jwt/auth" => "jwt#auth"
 
   # Health check
-  get 'health_check(/:checks)' => 'health_check#index', as: :health_check
+  get "health_check(/:checks)" => "health_check#index", :as => :health_check
 
-  scope path: '-' do
+  scope path: "-" do
     # '/-/health' implemented by BasicHealthMiddleware
-    get 'liveness' => 'health#liveness'
-    get 'readiness' => 'health#readiness'
+    get "liveness" => "health#liveness"
+    get "readiness" => "health#readiness"
     resources :metrics, only: [:index]
-    mount Peek::Railtie => '/peek', as: 'peek_routes'
+    mount Peek::Railtie => "/peek", :as => "peek_routes"
 
     # Boards resources shared between group and projects
     resources :boards, only: [] do
@@ -77,17 +77,17 @@ Rails.application.routes.draw do
     # UserCallouts
     resources :user_callouts, only: [:create]
 
-    get 'ide' => 'ide#index'
-    get 'ide/*vueroute' => 'ide#index', format: false
+    get "ide" => "ide#index"
+    get "ide/*vueroute" => "ide#index", :format => false
 
     draw :operations
     draw :instance_statistics
 
-    if ENV['GITLAB_ENABLE_CHAOS_ENDPOINTS']
-      get '/chaos/leakmem' => 'chaos#leakmem'
-      get '/chaos/cpuspin' => 'chaos#cpuspin'
-      get '/chaos/sleep' => 'chaos#sleep'
-      get '/chaos/kill' => 'chaos#kill'
+    if ENV["GITLAB_ENABLE_CHAOS_ENDPOINTS"]
+      get "/chaos/leakmem" => "chaos#leakmem"
+      get "/chaos/cpuspin" => "chaos#cpuspin"
+      get "/chaos/sleep" => "chaos#sleep"
+      get "/chaos/kill" => "chaos#kill"
     end
   end
 
@@ -100,7 +100,7 @@ Rails.application.routes.draw do
 
       member do
         scope :applications do
-          post '/:application', to: 'clusters/applications#create', as: :install_applications
+          post "/:application", to: "clusters/applications#create", as: :install_applications
         end
 
         get :cluster_status, format: :json
@@ -114,14 +114,14 @@ Rails.application.routes.draw do
   draw :snippets
 
   # Invites
-  resources :invites, only: [:show], constraints: { id: /[A-Za-z0-9_-]+/ } do
+  resources :invites, only: [:show], constraints: {id: /[A-Za-z0-9_-]+/} do
     member do
       post :accept
       match :decline, via: [:get, :post]
     end
   end
 
-  resources :sent_notifications, only: [], constraints: { id: /\h{32}/ } do
+  resources :sent_notifications, only: [], constraints: {id: /\h{32}/} do
     member do
       get :unsubscribe
     end
@@ -146,5 +146,5 @@ Rails.application.routes.draw do
 
   root to: "root#index"
 
-  get '*unmatched_route', to: 'application#route_not_found'
+  get "*unmatched_route", to: "application#route_not_found"
 end

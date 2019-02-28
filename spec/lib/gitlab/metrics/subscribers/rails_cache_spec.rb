@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::Metrics::Subscribers::RailsCache do
   let(:env) { {} }
@@ -7,73 +7,73 @@ describe Gitlab::Metrics::Subscribers::RailsCache do
 
   let(:event) { double(:event, duration: 15.2) }
 
-  describe '#cache_read' do
-    it 'increments the cache_read duration' do
+  describe "#cache_read" do
+    it "increments the cache_read duration" do
       expect(subscriber).to receive(:observe)
-                              .with(:read, event.duration)
+        .with(:read, event.duration)
 
       subscriber.cache_read(event)
     end
 
-    context 'with a transaction' do
+    context "with a transaction" do
       before do
         allow(subscriber).to receive(:current_transaction)
-                               .and_return(transaction)
+          .and_return(transaction)
       end
 
-      context 'with hit event' do
-        let(:event) { double(:event, duration: 15.2, payload: { hit: true }) }
+      context "with hit event" do
+        let(:event) { double(:event, duration: 15.2, payload: {hit: true}) }
 
-        it 'increments the cache_read_hit count' do
+        it "increments the cache_read_hit count" do
           expect(transaction).to receive(:increment)
-                                   .with(:cache_read_hit_count, 1, false)
+            .with(:cache_read_hit_count, 1, false)
           expect(transaction).to receive(:increment)
-                                   .with(any_args).at_least(1) # Other calls
+            .with(any_args).at_least(1) # Other calls
 
           subscriber.cache_read(event)
         end
 
-        context 'when super operation is fetch' do
-          let(:event) { double(:event, duration: 15.2, payload: { hit: true, super_operation: :fetch }) }
+        context "when super operation is fetch" do
+          let(:event) { double(:event, duration: 15.2, payload: {hit: true, super_operation: :fetch}) }
 
-          it 'does not increment cache read miss' do
+          it "does not increment cache read miss" do
             expect(transaction).not_to receive(:increment)
-                                         .with(:cache_read_hit_count, 1)
+              .with(:cache_read_hit_count, 1)
 
             subscriber.cache_read(event)
           end
         end
       end
 
-      context 'with miss event' do
-        let(:event) { double(:event, duration: 15.2, payload: { hit: false }) }
+      context "with miss event" do
+        let(:event) { double(:event, duration: 15.2, payload: {hit: false}) }
 
-        it 'increments the cache_read_miss count' do
+        it "increments the cache_read_miss count" do
           expect(transaction).to receive(:increment)
-                                   .with(:cache_read_miss_count, 1, false)
+            .with(:cache_read_miss_count, 1, false)
           expect(transaction).to receive(:increment)
-                                   .with(any_args).at_least(1) # Other calls
+            .with(any_args).at_least(1) # Other calls
 
           subscriber.cache_read(event)
         end
 
-        it 'increments the cache_read_miss total' do
+        it "increments the cache_read_miss total" do
           expect(subscriber.send(:metric_cache_misses_total)).to receive(:increment).with({})
 
           subscriber.cache_read(event)
         end
 
-        context 'when super operation is fetch' do
-          let(:event) { double(:event, duration: 15.2, payload: { hit: false, super_operation: :fetch }) }
+        context "when super operation is fetch" do
+          let(:event) { double(:event, duration: 15.2, payload: {hit: false, super_operation: :fetch}) }
 
-          it 'does not increment cache read miss' do
+          it "does not increment cache read miss" do
             expect(transaction).not_to receive(:increment)
-                                         .with(:cache_read_miss_count, 1)
+              .with(:cache_read_miss_count, 1)
 
             subscriber.cache_read(event)
           end
 
-          it 'does not increment cache_read_miss total' do
+          it "does not increment cache_read_miss total" do
             expect(subscriber.send(:metric_cache_misses_total)).not_to receive(:increment).with({})
 
             subscriber.cache_read(event)
@@ -83,83 +83,83 @@ describe Gitlab::Metrics::Subscribers::RailsCache do
     end
   end
 
-  describe '#cache_write' do
-    it 'observes write duration' do
+  describe "#cache_write" do
+    it "observes write duration" do
       expect(subscriber).to receive(:observe)
-                              .with(:write, event.duration)
+        .with(:write, event.duration)
 
       subscriber.cache_write(event)
     end
   end
 
-  describe '#cache_delete' do
-    it 'observes delete duration' do
+  describe "#cache_delete" do
+    it "observes delete duration" do
       expect(subscriber).to receive(:observe)
-                              .with(:delete, event.duration)
+        .with(:delete, event.duration)
 
       subscriber.cache_delete(event)
     end
   end
 
-  describe '#cache_exist?' do
-    it 'observes the exists duration' do
+  describe "#cache_exist?" do
+    it "observes the exists duration" do
       expect(subscriber).to receive(:observe)
-                              .with(:exists, event.duration)
+        .with(:exists, event.duration)
 
       subscriber.cache_exist?(event)
     end
   end
 
-  describe '#cache_fetch_hit' do
-    context 'without a transaction' do
-      it 'returns' do
+  describe "#cache_fetch_hit" do
+    context "without a transaction" do
+      it "returns" do
         expect(transaction).not_to receive(:increment)
 
         subscriber.cache_fetch_hit(event)
       end
     end
 
-    context 'with a transaction' do
+    context "with a transaction" do
       before do
         allow(subscriber).to receive(:current_transaction)
-                               .and_return(transaction)
+          .and_return(transaction)
       end
 
-      it 'increments the cache_read_hit count' do
+      it "increments the cache_read_hit count" do
         expect(transaction).to receive(:increment)
-                                 .with(:cache_read_hit_count, 1)
+          .with(:cache_read_hit_count, 1)
 
         subscriber.cache_fetch_hit(event)
       end
     end
   end
 
-  describe '#cache_generate' do
-    context 'without a transaction' do
-      it 'returns' do
+  describe "#cache_generate" do
+    context "without a transaction" do
+      it "returns" do
         expect(transaction).not_to receive(:increment)
 
         subscriber.cache_generate(event)
       end
     end
 
-    context 'with a transaction' do
-      let(:metric_cache_misses_total) { double('metric_cache_misses_total', increment: nil) }
+    context "with a transaction" do
+      let(:metric_cache_misses_total) { double("metric_cache_misses_total", increment: nil) }
 
       before do
         allow(subscriber).to receive(:metric_cache_misses_total).and_return(metric_cache_misses_total)
         allow(subscriber).to receive(:current_transaction)
-                               .and_return(transaction)
+          .and_return(transaction)
       end
 
-      it 'increments the cache_fetch_miss count' do
+      it "increments the cache_fetch_miss count" do
         expect(transaction).to receive(:increment)
-                                 .with(:cache_read_miss_count, 1)
+          .with(:cache_read_miss_count, 1)
 
         subscriber.cache_generate(event)
       end
 
-      it 'increments the cache_read_miss total' do
+      it "increments the cache_read_miss total" do
         subscriber.cache_generate(event)
 
         expect(metric_cache_misses_total).to have_received(:increment).with({})
@@ -167,41 +167,41 @@ describe Gitlab::Metrics::Subscribers::RailsCache do
     end
   end
 
-  describe '#observe' do
-    context 'without a transaction' do
-      it 'returns' do
+  describe "#observe" do
+    context "without a transaction" do
+      it "returns" do
         expect(transaction).not_to receive(:increment)
 
         subscriber.observe(:foo, 15.2)
       end
     end
 
-    context 'with a transaction' do
+    context "with a transaction" do
       before do
         allow(subscriber).to receive(:current_transaction)
-                               .and_return(transaction)
+          .and_return(transaction)
       end
 
-      it 'increments the total and specific cache duration' do
+      it "increments the total and specific cache duration" do
         expect(transaction).to receive(:increment)
-                                 .with(:cache_duration, event.duration, false)
+          .with(:cache_duration, event.duration, false)
 
         expect(transaction).to receive(:increment)
-                                 .with(:cache_count, 1, false)
+          .with(:cache_count, 1, false)
 
         expect(transaction).to receive(:increment)
-                                 .with(:cache_delete_duration, event.duration, false)
+          .with(:cache_delete_duration, event.duration, false)
 
         expect(transaction).to receive(:increment)
-                                 .with(:cache_delete_count, 1, false)
+          .with(:cache_delete_count, 1, false)
 
         subscriber.observe(:delete, event.duration)
       end
 
-      it 'observes cache metric' do
+      it "observes cache metric" do
         expect(subscriber.send(:metric_cache_operation_duration_seconds))
           .to receive(:observe)
-                .with(transaction.labels.merge(operation: :delete), event.duration / 1000.0)
+          .with(transaction.labels.merge(operation: :delete), event.duration / 1000.0)
 
         subscriber.observe(:delete, event.duration)
       end

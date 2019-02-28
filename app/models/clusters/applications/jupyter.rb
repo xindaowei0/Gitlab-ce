@@ -3,16 +3,16 @@
 module Clusters
   module Applications
     class Jupyter < ActiveRecord::Base
-      VERSION = 'v0.6'.freeze
+      VERSION = "v0.6"
 
-      self.table_name = 'clusters_applications_jupyter'
+      self.table_name = "clusters_applications_jupyter"
 
       include ::Clusters::Concerns::ApplicationCore
       include ::Clusters::Concerns::ApplicationStatus
       include ::Clusters::Concerns::ApplicationVersion
       include ::Clusters::Concerns::ApplicationData
 
-      belongs_to :oauth_application, class_name: 'Doorkeeper::Application'
+      belongs_to :oauth_application, class_name: "Doorkeeper::Application"
 
       default_value_for :version, VERSION
 
@@ -20,7 +20,7 @@ module Clusters
         return unless not_installable?
 
         if cluster&.application_ingress_available? && cluster.application_ingress.external_ip
-          self.status = 'installable'
+          self.status = "installable"
         end
       end
 
@@ -29,7 +29,7 @@ module Clusters
       end
 
       def repository
-        'https://jupyterhub.github.io/helm-chart/'
+        "https://jupyterhub.github.io/helm-chart/"
       end
 
       def values
@@ -59,30 +59,30 @@ module Clusters
             "hosts" => [hostname],
             "tls" => [{
               "hosts" => [hostname],
-              "secretName" => "jupyter-cert"
-            }]
+              "secretName" => "jupyter-cert",
+            }],
           },
           "hub" => {
             "extraEnv" => {
-              "GITLAB_HOST" => gitlab_url
+              "GITLAB_HOST" => gitlab_url,
             },
-            "cookieSecret" => cookie_secret
+            "cookieSecret" => cookie_secret,
           },
           "proxy" => {
-            "secretToken" => secret_token
+            "secretToken" => secret_token,
           },
           "auth" => {
             "gitlab" => {
               "clientId" => oauth_application.uid,
               "clientSecret" => oauth_application.secret,
-              "callbackUrl" => callback_url
-            }
+              "callbackUrl" => callback_url,
+            },
           },
           "singleuser" => {
             "extraEnv" => {
-              "GITLAB_CLUSTER_ID" => cluster.id
-            }
-          }
+              "GITLAB_CLUSTER_ID" => cluster.id,
+            },
+          },
         }
       end
 

@@ -27,15 +27,15 @@ module Gitlab
               url: "https://test.example.com/gitlab/gitlabhq/commit/c5feabde2d8cd023215af4d2ceeb7a64839fc428",
               author: {
                 name: "Test User",
-                email: "test@example.com"
-              }
-            }
+                email: "test@example.com",
+              },
+            },
           ],
           total_commits_count: 1,
           push_options: [
             "ci.skip",
-            "custom option"
-          ]
+            "custom option",
+          ],
         }.freeze
 
       # Produce a hash of post-receive data
@@ -73,13 +73,13 @@ module Gitlab
         # For performance purposes maximum 20 latest commits
         # will be passed as post receive hook data.
         # n+1: https://gitlab.com/gitlab-org/gitlab-ce/issues/38259
-        commit_attrs = Gitlab::GitalyClient.allow_n_plus_1_calls do
+        commit_attrs = Gitlab::GitalyClient.allow_n_plus_1_calls {
           commits_limited.map do |commit|
             commit.hook_attrs(with_changed_files: true)
           end
-        end
+        }
 
-        type = Gitlab::Git.tag_ref?(ref) ? 'tag_push' : 'push'
+        type = Gitlab::Git.tag_ref?(ref) ? "tag_push" : "push"
 
         # Hash to be passed as post_receive_data
         {
@@ -102,7 +102,7 @@ module Gitlab
           push_options: push_options,
           # DEPRECATED
           repository: project.hook_attrs.slice(:name, :url, :description, :homepage,
-                                               :git_http_url, :git_ssh_url, :visibility_level)
+            :git_http_url, :git_ssh_url, :visibility_level),
         }
       end
 

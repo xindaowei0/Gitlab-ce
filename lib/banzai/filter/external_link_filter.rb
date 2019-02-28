@@ -4,9 +4,9 @@ module Banzai
   module Filter
     # HTML Filter to modify the attributes of external links
     class ExternalLinkFilter < HTML::Pipeline::Filter
-      SCHEMES      = ['http', 'https', nil].freeze
-      RTLO         = "\u202E".freeze
-      ENCODED_RTLO = '%E2%80%AE'.freeze
+      SCHEMES      = ["http", "https", nil].freeze
+      RTLO         = "\u202E"
+      ENCODED_RTLO = "%E2%80%AE"
 
       def call
         links.each do |node|
@@ -14,10 +14,10 @@ module Banzai
           # such as on `mailto:` links. Since we've been using it, do an
           # initial parse for validity and then use Addressable
           # for IDN support, etc
-          uri = uri_strict(node['href'].to_s)
+          uri = uri_strict(node["href"].to_s)
           if uri
-            node.set_attribute('href', uri.to_s)
-            addressable_uri = addressable_uri(node['href'])
+            node.set_attribute("href", uri.to_s)
+            addressable_uri = addressable_uri(node["href"])
           else
             addressable_uri = nil
           end
@@ -72,7 +72,7 @@ module Banzai
         return unless uri
         return unless context[:emailable_links]
 
-        unencoded_uri_str = Addressable::URI.unencode(node['href'])
+        unencoded_uri_str = Addressable::URI.unencode(node["href"])
 
         if unencoded_uri_str == node.content && idn?(uri)
           node.content = uri.normalize
@@ -95,20 +95,20 @@ module Banzai
       # as this is an indicator of a malicious link
       def add_malicious_tooltip!(uri, node)
         if idn?(uri) || has_encoded_rtlo?(uri)
-          node.add_class('has-tooltip')
-          node.set_attribute('title', uri.normalize)
+          node.add_class("has-tooltip")
+          node.set_attribute("title", uri.normalize)
         end
       end
 
       def add_nofollow!(uri, node)
         if SCHEMES.include?(uri&.scheme)
-          node.set_attribute('rel', 'nofollow noreferrer noopener')
-          node.set_attribute('target', '_blank')
+          node.set_attribute("rel", "nofollow noreferrer noopener")
+          node.set_attribute("target", "_blank")
         end
       end
 
       def idn?(uri)
-        uri&.normalized_host&.start_with?('xn--')
+        uri&.normalized_host&.start_with?("xn--")
       end
 
       def has_encoded_rtlo?(uri)

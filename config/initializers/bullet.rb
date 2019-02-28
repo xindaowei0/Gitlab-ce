@@ -1,4 +1,4 @@
-if defined?(Bullet) && ENV['ENABLE_BULLET']
+if defined?(Bullet) && ENV["ENABLE_BULLET"]
   Rails.application.configure do
     config.after_initialize do
       Bullet.enable = true

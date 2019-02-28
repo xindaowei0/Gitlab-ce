@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
-require 'forwardable'
-require 'capybara/dsl'
-require 'active_support/core_ext/array/extract_options'
+require "forwardable"
+require "capybara/dsl"
+require "active_support/core_ext/array/extract_options"
 
 module QA
   module Resource
@@ -88,7 +88,7 @@ module QA
       end
 
       def self.do_fabricate!(resource:, prepare_block:, parents: [])
-        prepare_block.call(resource) if prepare_block
+        prepare_block&.call(resource)
 
         resource_web_url = yield
         resource.web_url = resource_web_url
@@ -101,7 +101,7 @@ module QA
         return yield unless Runtime::Env.debug?
 
         start = Time.now
-        prefix = "==#{'=' * parents.size}>"
+        prefix = "==#{"=" * parents.size}>"
         msg = [prefix]
         msg << "Built a #{name}"
         msg << "as a dependency of #{parents.last}" if parents.any?
@@ -109,7 +109,7 @@ module QA
 
         yield.tap do
           msg << "in #{Time.now - start} seconds"
-          puts msg.join(' ')
+          puts msg.join(" ")
           puts if parents.empty?
         end
       end
@@ -133,7 +133,8 @@ module QA
               instance_variable_get("@#{name}") ||
                 instance_variable_set(
                   "@#{name}",
-                  populate_attribute(name, block))
+                  populate_attribute(name, block)
+                )
             end
           end
         end

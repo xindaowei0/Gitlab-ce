@@ -3,26 +3,26 @@ namespace :gitlab do
     desc "GitLab | Show information about GitLab and its environment"
     task info: :gitlab_environment do
       # check if there is an RVM environment
-      rvm_version = run_and_match(%w(rvm --version), /[\d\.]+/).try(:to_s)
+      rvm_version = run_and_match(%w[rvm --version], /[\d\.]+/).try(:to_s)
       # check Ruby version
-      ruby_version = run_and_match(%w(ruby --version), /[\d\.p]+/).try(:to_s)
+      ruby_version = run_and_match(%w[ruby --version], /[\d\.p]+/).try(:to_s)
       # check Gem version
-      gem_version = run_command(%w(gem --version))
+      gem_version = run_command(%w[gem --version])
       # check Bundler version
-      bunder_version = run_and_match(%w(bundle --version), /[\d\.]+/).try(:to_s)
+      bunder_version = run_and_match(%w[bundle --version], /[\d\.]+/).try(:to_s)
       # check Rake version
-      rake_version = run_and_match(%w(rake --version), /[\d\.]+/).try(:to_s)
+      rake_version = run_and_match(%w[rake --version], /[\d\.]+/).try(:to_s)
       # check redis version
-      redis_version = run_and_match(%w(redis-cli --version), /redis-cli (\d+\.\d+\.\d+)/).to_a
+      redis_version = run_and_match(%w[redis-cli --version], /redis-cli (\d+\.\d+\.\d+)/).to_a
       # check Git version
-      git_version = run_and_match([Gitlab.config.git.bin_path, '--version'], /git version ([\d\.]+)/).to_a
+      git_version = run_and_match([Gitlab.config.git.bin_path, "--version"], /git version ([\d\.]+)/).to_a
       # check Go version
-      go_version = run_and_match(%w(go version), /go version (.+)/).to_a
+      go_version = run_and_match(%w[go version], /go version (.+)/).to_a
 
       puts ""
       puts "System information".color(:yellow)
       puts "System:\t\t#{os_name || "unknown".color(:red)}"
-      puts "Current User:\t#{run_command(%w(whoami))}"
+      puts "Current User:\t#{run_command(%w[whoami])}"
       puts "Using RVM:\t#{rvm_version.present? ? "yes".color(:green) : "no"}"
       puts "RVM Version:\t#{rvm_version}" if rvm_version.present?
       puts "Ruby Version:\t#{ruby_version || "unknown".color(:red)}"
@@ -42,7 +42,7 @@ namespace :gitlab do
       http_clone_url = project.http_url_to_repo
       ssh_clone_url  = project.ssh_url_to_repo
 
-      omniauth_providers = Gitlab.config.omniauth.providers.map { |provider| provider['name'] }
+      omniauth_providers = Gitlab.config.omniauth.providers.map { |provider| provider["name"] }
 
       puts ""
       puts "GitLab information".color(:yellow)
@@ -55,7 +55,7 @@ namespace :gitlab do
       puts "SSH Clone URL:\t#{ssh_clone_url}"
       puts "Using LDAP:\t#{Gitlab.config.ldap.enabled ? "yes".color(:green) : "no"}"
       puts "Using Omniauth:\t#{Gitlab::Auth.omniauth_enabled? ? "yes".color(:green) : "no"}"
-      puts "Omniauth Providers: #{omniauth_providers.join(', ')}" if Gitlab::Auth.omniauth_enabled?
+      puts "Omniauth Providers: #{omniauth_providers.join(", ")}" if Gitlab::Auth.omniauth_enabled?
 
       # check Gitolite version
       gitlab_shell_version_file = "#{Gitlab.config.gitlab_shell.path}/VERSION"

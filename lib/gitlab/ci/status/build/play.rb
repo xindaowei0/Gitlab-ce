@@ -6,7 +6,7 @@ module Gitlab
       module Build
         class Play < Status::Extended
           def label
-            'manual play action'
+            "manual play action"
           end
 
           def has_action?
@@ -14,15 +14,15 @@ module Gitlab
           end
 
           def action_icon
-            'play'
+            "play"
           end
 
           def action_title
-            'Play'
+            "Play"
           end
 
           def action_button_title
-            _('Trigger this manual action')
+            _("Trigger this manual action")
           end
 
           def action_path

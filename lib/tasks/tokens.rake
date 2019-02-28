@@ -1,7 +1,7 @@
-require_relative '../../app/models/concerns/token_authenticatable.rb'
-require_relative '../../app/models/concerns/token_authenticatable_strategies/base.rb'
-require_relative '../../app/models/concerns/token_authenticatable_strategies/insecure.rb'
-require_relative '../../app/models/concerns/token_authenticatable_strategies/digest.rb'
+require_relative "../../app/models/concerns/token_authenticatable.rb"
+require_relative "../../app/models/concerns/token_authenticatable_strategies/base.rb"
+require_relative "../../app/models/concerns/token_authenticatable_strategies/insecure.rb"
+require_relative "../../app/models/concerns/token_authenticatable_strategies/digest.rb"
 
 namespace :tokens do
   desc "Reset all GitLab incoming email tokens"
@@ -27,7 +27,7 @@ end
 class TmpUser < ActiveRecord::Base
   include TokenAuthenticatable
 
-  self.table_name = 'users'
+  self.table_name = "users"
 
   add_authentication_token_field :incoming_email_token, token_generator: -> { SecureRandom.hex.to_i(16).to_s(36) }
   add_authentication_token_field :feed_token

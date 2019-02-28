@@ -12,7 +12,7 @@ class EnvironmentEntity < Grape::Entity
   expose :last_deployment, using: DeploymentEntity
   expose :stop_action_available?, as: :has_stop_action
 
-  expose :metrics_path, if: -> (environment, _) { environment.has_metrics? } do |environment|
+  expose :metrics_path, if: ->(environment, _) { environment.has_metrics? } do |environment|
     metrics_project_environment_path(environment.project, environment)
   end
 
@@ -44,7 +44,7 @@ class EnvironmentEntity < Grape::Entity
 
   private
 
-  alias_method :environment, :object
+  alias environment object
 
   def current_user
     request.current_user
@@ -55,7 +55,7 @@ class EnvironmentEntity < Grape::Entity
   end
 
   def cluster_platform_kubernetes?
-    deployment_platform && deployment_platform.is_a?(Clusters::Platforms::Kubernetes)
+    deployment_platform&.is_a?(Clusters::Platforms::Kubernetes)
   end
 
   def deployment_platform

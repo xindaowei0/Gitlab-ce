@@ -45,7 +45,7 @@ module PageLayoutHelper
   end
 
   def page_image
-    default = image_url('gitlab_logo.png')
+    default = image_url("gitlab_logo.png")
 
     subject = @project || @user || @group
 
@@ -59,7 +59,7 @@ module PageLayoutHelper
   #
   # Raises ArgumentError if given more than two attributes
   def page_card_attributes(map = {})
-    raise ArgumentError, 'cannot provide more than two attributes' if map.length > 2
+    raise ArgumentError, "cannot provide more than two attributes" if map.length > 2
 
     @page_card_attributes ||= {}
     @page_card_attributes = map.reject { |_, v| v.blank? } if map.present?
@@ -127,6 +127,6 @@ module PageLayoutHelper
       css_class << "container-blank"
     end
 
-    css_class.join(' ')
+    css_class.join(" ")
   end
 end

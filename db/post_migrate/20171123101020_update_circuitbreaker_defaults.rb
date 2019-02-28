@@ -10,11 +10,11 @@ class UpdateCircuitbreakerDefaults < ActiveRecord::Migration[4.2]
 
   def up
     change_column_default :application_settings,
-                          :circuitbreaker_failure_count_threshold,
-                          3
+      :circuitbreaker_failure_count_threshold,
+      3
     change_column_default :application_settings,
-                          :circuitbreaker_storage_timeout,
-                          15
+      :circuitbreaker_storage_timeout,
+      15
 
     ApplicationSetting.update_all(circuitbreaker_failure_count_threshold: 3,
                                   circuitbreaker_storage_timeout: 15)
@@ -22,11 +22,11 @@ class UpdateCircuitbreakerDefaults < ActiveRecord::Migration[4.2]
 
   def down
     change_column_default :application_settings,
-                          :circuitbreaker_failure_count_threshold,
-                          160
+      :circuitbreaker_failure_count_threshold,
+      160
     change_column_default :application_settings,
-                          :circuitbreaker_storage_timeout,
-                          30
+      :circuitbreaker_storage_timeout,
+      30
 
     ApplicationSetting.update_all(circuitbreaker_failure_count_threshold: 160,
                                   circuitbreaker_storage_timeout: 30)

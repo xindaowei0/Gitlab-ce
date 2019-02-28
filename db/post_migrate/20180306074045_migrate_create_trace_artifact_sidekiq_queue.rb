@@ -4,10 +4,10 @@ class MigrateCreateTraceArtifactSidekiqQueue < ActiveRecord::Migration[4.2]
   DOWNTIME = false
 
   def up
-    sidekiq_queue_migrate 'pipeline_default:create_trace_artifact', to: 'pipeline_background:archive_trace'
+    sidekiq_queue_migrate "pipeline_default:create_trace_artifact", to: "pipeline_background:archive_trace"
   end
 
   def down
-    sidekiq_queue_migrate 'pipeline_background:archive_trace', to: 'pipeline_default:create_trace_artifact'
+    sidekiq_queue_migrate "pipeline_background:archive_trace", to: "pipeline_default:create_trace_artifact"
   end
 end

@@ -5,13 +5,13 @@ class RunnerEntity < Grape::Entity
 
   expose :id, :description
 
-  expose :edit_path, if: -> (*) { can_edit_runner? } do |runner|
+  expose :edit_path, if: ->(*) { can_edit_runner? } do |runner|
     edit_project_runner_path(project, runner)
   end
 
   private
 
-  alias_method :runner, :object
+  alias runner object
 
   def project
     request.project

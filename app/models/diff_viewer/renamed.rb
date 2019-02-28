@@ -5,6 +5,6 @@ module DiffViewer
     include Simple
     include Static
 
-    self.partial_name = 'renamed'
+    self.partial_name = "renamed"
   end
 end

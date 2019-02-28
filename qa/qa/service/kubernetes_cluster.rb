@@ -1,6 +1,6 @@
-require 'securerandom'
-require 'mkmf'
-require 'pathname'
+require "securerandom"
+require "mkmf"
+require "pathname"
 
 module QA
   module Service
@@ -21,7 +21,7 @@ module QA
         validate_dependencies
         login_if_not_already_logged_in
 
-        shell <<~CMD.tr("\n", ' ')
+        shell <<~CMD.tr("\n", " ")
           gcloud container clusters
           create #{cluster_name}
           #{auth_options}
@@ -37,22 +37,22 @@ module QA
 
         @admin_user = "#{cluster_name}-admin"
         master_auth = JSON.parse(`gcloud container clusters describe #{cluster_name} --zone #{Runtime::Env.gcloud_zone} --format 'json(masterAuth.username, masterAuth.password)'`)
-        shell <<~CMD.tr("\n", ' ')
+        shell <<~CMD.tr("\n", " ")
           kubectl config set-credentials #{@admin_user}
-          --username #{master_auth['masterAuth']['username']}
-          --password #{master_auth['masterAuth']['password']}
+          --username #{master_auth["masterAuth"]["username"]}
+          --password #{master_auth["masterAuth"]["password"]}
         CMD
 
         if rbac
           create_service_account
 
           secrets = JSON.parse(`kubectl get secrets -o json`)
-          gitlab_account = secrets['items'].find do |item|
-            item['metadata']['annotations']['kubernetes.io/service-account.name'] == 'gitlab-account'
-          end
+          gitlab_account = secrets["items"].find { |item|
+            item["metadata"]["annotations"]["kubernetes.io/service-account.name"] == "gitlab-account"
+          }
 
-          @ca_certificate = Base64.decode64(gitlab_account['data']['ca.crt'])
-          @token = Base64.decode64(gitlab_account['data']['token'])
+          @ca_certificate = Base64.decode64(gitlab_account["data"]["ca.crt"])
+          @token = Base64.decode64(gitlab_account["data"]["token"])
         else
           @ca_certificate = Base64.decode64(`kubectl get secrets -o jsonpath="{.items[0].data['ca\\.crt']}"`)
           @token = Base64.decode64(`kubectl get secrets -o jsonpath='{.items[0].data.token}'`)
@@ -62,18 +62,18 @@ module QA
       end
 
       def remove!
-        shell <<~CMD.tr("\n", ' ')
-          gcloud container clusters delete
-          --zone #{Runtime::Env.gcloud_zone}
-	  #{cluster_name}
-	  --quiet --async
-	CMD
+        shell <<~CMD.tr("\n", " ")
+                 gcloud container clusters delete
+                 --zone #{Runtime::Env.gcloud_zone}
+          #{cluster_name}
+          --quiet --async
+        CMD
       end
 
       private
 
       def create_service_account
-        shell('kubectl create -f -', stdin_data: service_account)
+        shell("kubectl create -f -", stdin_data: service_account)
         shell("kubectl --user #{@admin_user} create -f -", stdin_data: service_account_role_binding)
       end
 
@@ -109,8 +109,8 @@ module QA
       end
 
       def validate_dependencies
-        find_executable('gcloud') || raise("You must first install `gcloud` executable to run these tests.")
-        find_executable('kubectl') || raise("You must first install `kubectl` executable to run these tests.")
+        find_executable("gcloud") || raise("You must first install `gcloud` executable to run these tests.")
+        find_executable("kubectl") || raise("You must first install `kubectl` executable to run these tests.")
       end
 
       def login_if_not_already_logged_in
@@ -128,13 +128,13 @@ module QA
 
       def attempt_login_with_env_vars
         puts "No gcloud account. Attempting to login from env vars GCLOUD_ACCOUNT_EMAIL and GCLOUD_ACCOUNT_KEY."
-        gcloud_account_key = Tempfile.new('gcloud-account-key')
+        gcloud_account_key = Tempfile.new("gcloud-account-key")
         gcloud_account_key.write(Runtime::Env.gcloud_account_key)
         gcloud_account_key.close
         gcloud_account_email = Runtime::Env.gcloud_account_email
         shell("gcloud auth activate-service-account #{gcloud_account_email} --key-file #{gcloud_account_key.path}")
       ensure
-        gcloud_account_key && gcloud_account_key.unlink
+        gcloud_account_key&.unlink
       end
     end
   end

@@ -1,4 +1,4 @@
-require 'ostruct'
+require "ostruct"
 
 # Helper methods for controller specs in the Import namespace
 #
@@ -16,7 +16,7 @@ module ImportSpecHelper
   #
   # Returns the client double
   def stub_client(messages = {})
-    client = double('client', messages).as_null_object
+    client = double("client", messages).as_null_object
     allow(controller).to receive(:client).and_return(client)
 
     client
@@ -25,8 +25,8 @@ module ImportSpecHelper
   def stub_omniauth_provider(name)
     provider = OpenStruct.new(
       name: name,
-      app_id: 'asd123',
-      app_secret: 'asd123'
+      app_id: "asd123",
+      app_secret: "asd123"
     )
     stub_omniauth_setting(providers: [provider])
   end

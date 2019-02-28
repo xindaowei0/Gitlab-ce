@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative '../../code_reuse_helpers.rb'
+require_relative "../../code_reuse_helpers.rb"
 
 module RuboCop
   module Cop
@@ -9,13 +9,13 @@ module RuboCop
       class Presenter < RuboCop::Cop::Cop
         include CodeReuseHelpers
 
-        IN_SERVICE = 'Presenters can not be used in a Service class.'
-        IN_FINDER = 'Presenters can not be used in a Finder.'
-        IN_PRESENTER = 'Presenters can not be used in a Presenter.'
-        IN_SERIALIZER = 'Presenters can not be used in a Serializer.'
-        IN_MODEL = 'Presenters can not be used in a model.'
-        IN_WORKER = 'Presenters can not be used in a worker.'
-        SUFFIX = 'Presenter'
+        IN_SERVICE = "Presenters can not be used in a Service class."
+        IN_FINDER = "Presenters can not be used in a Finder."
+        IN_PRESENTER = "Presenters can not be used in a Presenter."
+        IN_SERIALIZER = "Presenters can not be used in a Serializer."
+        IN_MODEL = "Presenters can not be used in a model."
+        IN_WORKER = "Presenters can not be used in a worker."
+        SUFFIX = "Presenter"
 
         def on_class(node)
           message =

@@ -26,8 +26,8 @@ class PrepareEventsTableForPushEventsMigration < ActiveRecord::Migration[4.2]
     # does not support this properly.
     create_table :events_for_migration do |t|
       t.references :project,
-                   index: true,
-                   foreign_key: { on_delete: :cascade }
+        index: true,
+        foreign_key: {on_delete: :cascade}
 
       t.integer :author_id, index: true, null: false
       t.integer :target_id

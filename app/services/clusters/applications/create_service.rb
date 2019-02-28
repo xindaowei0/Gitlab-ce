@@ -47,9 +47,9 @@ module Clusters
 
       def builders
         {
-          "helm" => -> (cluster) { cluster.application_helm || cluster.build_application_helm },
-          "ingress" => -> (cluster) { cluster.application_ingress || cluster.build_application_ingress },
-          "cert_manager" => -> (cluster) { cluster.application_cert_manager || cluster.build_application_cert_manager }
+          "helm" => ->(cluster) { cluster.application_helm || cluster.build_application_helm },
+          "ingress" => ->(cluster) { cluster.application_ingress || cluster.build_application_ingress },
+          "cert_manager" => ->(cluster) { cluster.application_cert_manager || cluster.build_application_cert_manager },
         }.tap do |hash|
           hash.merge!(project_builders) if cluster.project_type?
         end
@@ -59,10 +59,10 @@ module Clusters
       # with groups of projects
       def project_builders
         {
-          "prometheus" => -> (cluster) { cluster.application_prometheus || cluster.build_application_prometheus },
-          "runner" => -> (cluster) { cluster.application_runner || cluster.build_application_runner },
-          "jupyter" => -> (cluster) { cluster.application_jupyter || cluster.build_application_jupyter },
-          "knative" => -> (cluster) { cluster.application_knative || cluster.build_application_knative }
+          "prometheus" => ->(cluster) { cluster.application_prometheus || cluster.build_application_prometheus },
+          "runner" => ->(cluster) { cluster.application_runner || cluster.build_application_runner },
+          "jupyter" => ->(cluster) { cluster.application_jupyter || cluster.build_application_jupyter },
+          "knative" => ->(cluster) { cluster.application_knative || cluster.build_application_knative },
         }
       end
 
@@ -74,8 +74,8 @@ module Clusters
         oauth_application_params = {
           name: params[:application],
           redirect_uri: application.callback_url,
-          scopes: 'api read_user openid',
-          owner: current_user
+          scopes: "api read_user openid",
+          owner: current_user,
         }
 
         ::Applications::CreateService.new(current_user, oauth_application_params).execute(request)

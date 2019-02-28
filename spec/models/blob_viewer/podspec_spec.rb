@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe BlobViewer::Podspec do
   include FakeBlobHelpers
@@ -12,14 +12,14 @@ describe BlobViewer::Podspec do
       end
     SPEC
   end
-  let(:blob) { fake_blob(path: 'Reachability.podspec', data: data) }
+  let(:blob) { fake_blob(path: "Reachability.podspec", data: data) }
   subject { described_class.new(blob) }
 
-  describe '#package_name' do
-    it 'returns the package name' do
+  describe "#package_name" do
+    it "returns the package name" do
       expect(subject).to receive(:prepare!)
 
-      expect(subject.package_name).to eq('Reachability')
+      expect(subject.package_name).to eq("Reachability")
     end
   end
 end

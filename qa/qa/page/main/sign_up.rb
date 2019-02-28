@@ -4,7 +4,7 @@ module QA
   module Page
     module Main
       class SignUp < Page::Base
-        view 'app/views/devise/shared/_signup_box.html.haml' do
+        view "app/views/devise/shared/_signup_box.html.haml" do
           element :new_user_name
           element :new_user_username
           element :new_user_email
@@ -23,11 +23,11 @@ module QA
 
           check_element :new_user_accept_terms if has_element?(:new_user_accept_terms)
 
-          signed_in = retry_until do
+          signed_in = retry_until {
             click_element :new_user_register_button
 
             Page::Main::Menu.act { has_personal_area? }
-          end
+          }
 
           raise "Failed to register and sign in" unless signed_in
         end

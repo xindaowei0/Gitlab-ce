@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Profiles::PersonalAccessTokensController do
   let(:user) { create(:user) }
@@ -8,16 +8,16 @@ describe Profiles::PersonalAccessTokensController do
     sign_in(user)
   end
 
-  describe '#create' do
+  describe "#create" do
     def created_token
       PersonalAccessToken.order(:created_at).last
     end
 
     it "allows creation of a token with scopes" do
-      name = 'My PAT'
+      name = "My PAT"
       scopes = %w[api read_user]
 
-      post :create, params: { personal_access_token: token_attributes.merge(scopes: scopes, name: name) }
+      post :create, params: {personal_access_token: token_attributes.merge(scopes: scopes, name: name)}
 
       expect(created_token).not_to be_nil
       expect(created_token.name).to eq(name)
@@ -28,18 +28,18 @@ describe Profiles::PersonalAccessTokensController do
     it "allows creation of a token with an expiry date" do
       expires_at = 5.days.from_now.to_date
 
-      post :create, params: { personal_access_token: token_attributes.merge(expires_at: expires_at) }
+      post :create, params: {personal_access_token: token_attributes.merge(expires_at: expires_at)}
 
       expect(created_token).not_to be_nil
       expect(created_token.expires_at).to eq(expires_at)
     end
   end
 
-  describe '#index' do
+  describe "#index" do
     let!(:active_personal_access_token) { create(:personal_access_token, user: user) }
     let!(:inactive_personal_access_token) { create(:personal_access_token, :revoked, user: user) }
     let!(:impersonation_personal_access_token) { create(:personal_access_token, :impersonation, user: user) }
-    let(:token_value) { 's3cr3t' }
+    let(:token_value) { "s3cr3t" }
 
     before do
       PersonalAccessToken.redis_store!(user.id, token_value)

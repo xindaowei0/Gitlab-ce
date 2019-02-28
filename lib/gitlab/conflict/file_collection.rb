@@ -23,7 +23,7 @@ module Gitlab
         resolution = Gitlab::Git::Conflict::Resolution.new(user, files, msg)
         args = {
           source_branch: merge_request.source_branch,
-          target_branch: merge_request.target_branch
+          target_branch: merge_request.target_branch,
         }
         resolver.resolve_conflicts(@source_repo, resolution, args)
       ensure
@@ -31,9 +31,9 @@ module Gitlab
       end
 
       def files
-        @files ||= resolver.conflicts.map do |conflict_file|
+        @files ||= resolver.conflicts.map { |conflict_file|
           Gitlab::Conflict::File.new(conflict_file, merge_request: merge_request)
-        end
+        }
       end
 
       def can_be_resolved_in_ui?
@@ -60,21 +60,21 @@ module Gitlab
           source_branch: merge_request.source_branch,
           commit_sha: merge_request.diff_head_sha,
           commit_message: default_commit_message,
-          files: files
+          files: files,
         }
       end
 
       def default_commit_message
-        conflict_filenames = files.map do |conflict|
+        conflict_filenames = files.map { |conflict|
           "#   #{conflict.our_path}"
-        end
+        }
 
-        <<EOM.chomp
-Merge branch '#{merge_request.target_branch}' into '#{merge_request.source_branch}'
+        <<~EOM.chomp
+          Merge branch '#{merge_request.target_branch}' into '#{merge_request.source_branch}'
 
-# Conflicts:
-#{conflict_filenames.join("\n")}
-EOM
+          # Conflicts:
+          #{conflict_filenames.join("\n")}
+        EOM
       end
 
       private

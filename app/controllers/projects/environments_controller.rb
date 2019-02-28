@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class Projects::EnvironmentsController < Projects::ApplicationController
-  layout 'project'
+  layout "project"
   before_action :authorize_read_environment!
   before_action :authorize_create_environment!, only: [:new, :create]
   before_action :authorize_stop_environment!, only: [:stop]
@@ -23,7 +23,7 @@ class Projects::EnvironmentsController < Projects::ApplicationController
         render json: {
           environments: serialize_environments(request, response, params[:nested]),
           available_count: project.environments.available.count,
-          stopped_count: project.environments.stopped.count
+          stopped_count: project.environments.stopped.count,
         }
       end
     end
@@ -43,7 +43,7 @@ class Projects::EnvironmentsController < Projects::ApplicationController
         render json: {
           environments: serialize_environments(request, response),
           available_count: folder_environments.available.count,
-          stopped_count: folder_environments.stopped.count
+          stopped_count: folder_environments.stopped.count,
         }
       end
     end
@@ -95,7 +95,7 @@ class Projects::EnvironmentsController < Projects::ApplicationController
 
     respond_to do |format|
       format.html { redirect_to action_or_env_url }
-      format.json { render json: { redirect_url: action_or_env_url } }
+      format.json { render json: {redirect_url: action_or_env_url} }
     end
   end
 
@@ -116,7 +116,7 @@ class Projects::EnvironmentsController < Projects::ApplicationController
       set_workhorse_internal_api_content_type
       render json: Gitlab::Workhorse.terminal_websocket(terminal)
     else
-      render html: 'Not found', status: :not_found
+      render html: "Not found", status: :not_found
     end
   end
 

@@ -5,7 +5,7 @@ class MigrateUserActivitiesToUsersLastActivityOn < ActiveRecord::Migration[4.2]
   disable_ddl_transaction!
 
   DOWNTIME = false
-  USER_ACTIVITY_SET_KEY = 'user/activities'.freeze
+  USER_ACTIVITY_SET_KEY = "user/activities".freeze
   ACTIVITIES_PER_PAGE = 100
   TIME_WHEN_ACTIVITY_SET_WAS_INTRODUCED = Time.utc(2016, 12, 1)
 

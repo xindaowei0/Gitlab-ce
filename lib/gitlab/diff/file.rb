@@ -21,7 +21,7 @@ module Gitlab
       # large files referred to in "Large File Storage" are much more likely to be
       # binary than text.
       RICH_VIEWERS = [
-        DiffViewer::Image
+        DiffViewer::Image,
       ].sort_by { |v| v.binary? ? 0 : 1 }.freeze
 
       def initialize(
@@ -30,7 +30,8 @@ module Gitlab
         diff_refs: nil,
         fallback_diff_refs: nil,
         stats: nil,
-        unique_identifier: nil)
+        unique_identifier: nil
+      )
 
         @diff = diff
         @stats = stats
@@ -52,7 +53,7 @@ module Gitlab
           diff_refs: diff_refs,
           position_type: position_type.to_s,
           old_path: old_path,
-          new_path: new_path
+          new_path: new_path,
         }
 
         if position_type == :text
@@ -75,7 +76,7 @@ module Gitlab
       end
 
       def line_for_position(pos)
-        return nil unless pos.position_type == 'text'
+        return nil unless pos.position_type == "text"
 
         # This method is normally used to find which line the diff was
         # commented on, and in this context, it's normally the raw diff persisted
@@ -190,7 +191,7 @@ module Gitlab
 
       def highlighted_diff_lines
         @highlighted_diff_lines ||=
-          Gitlab::Diff::Highlight.new(self, repository: self.repository).highlight
+          Gitlab::Diff::Highlight.new(self, repository: repository).highlight
       end
 
       # Array[<Hash>] with right/left keys that contains Gitlab::Diff::Line objects which text is hightlighted
@@ -231,7 +232,7 @@ module Gitlab
       end
 
       def diffable?
-        repository.attributes(file_path).fetch('diff') { true }
+        repository.attributes(file_path).fetch("diff") { true }
       end
 
       def binary_in_repo?
@@ -322,7 +323,7 @@ module Gitlab
         last_line = lines.last
 
         if last_line.new_pos < total_blob_lines(blob) && !deleted_file?
-          match_line = Gitlab::Diff::Line.new("", 'match', nil, last_line.old_pos, last_line.new_pos)
+          match_line = Gitlab::Diff::Line.new("", "match", nil, last_line.old_pos, last_line.new_pos)
           lines.push(match_line)
         end
 
@@ -350,7 +351,7 @@ module Gitlab
       end
 
       def text_position_properties(line)
-        { old_line: line.old_line, new_line: line.new_line }
+        {old_line: line.old_line, new_line: line.new_line}
       end
 
       def image_position_properties(image_point)

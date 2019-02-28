@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe "Internal Project Pages Access" do
   using RSpec::Parameterized::TableSyntax
@@ -25,14 +25,14 @@ describe "Internal Project Pages Access" do
   end
 
   describe "Project should be internal" do
-    describe '#internal?' do
+    describe "#internal?" do
       subject { project.internal? }
       it { is_expected.to be_truthy }
     end
   end
 
   describe "GET /projects/:id/pages_access" do
-    context 'access depends on the level' do
+    context "access depends on the level" do
       where(:pages_access_level, :with_user, :expected_result) do
         ProjectFeature::DISABLED   |   "admin"     |  403
         ProjectFeature::DISABLED   |   "owner"     |  403

@@ -11,7 +11,7 @@ class AddRepositoryLanguages < ActiveRecord::Migration[4.2]
     end
 
     create_table(:repository_languages, id: false) do |t|
-      t.references :project, null: false, foreign_key: { on_delete: :cascade }
+      t.references :project, null: false, foreign_key: {on_delete: :cascade}
       t.references :programming_language, null: false
       t.float :share, null: false
     end

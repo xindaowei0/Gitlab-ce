@@ -5,7 +5,7 @@ class CreateJobArtifacts < ActiveRecord::Migration[4.2]
 
   def change
     create_table :ci_job_artifacts do |t|
-      t.belongs_to :project, null: false, index: true, foreign_key: { on_delete: :cascade }
+      t.belongs_to :project, null: false, index: true, foreign_key: {on_delete: :cascade}
       t.integer :job_id, null: false
       t.integer :file_type, null: false
       t.integer :size, limit: 8

@@ -11,9 +11,9 @@ module ConversationalDevelopmentIndex
     end
 
     def percentage_score
-      sum = features.sum do |feature|
+      sum = features.sum { |feature|
         metric.percentage_score(feature)
-      end
+      }
 
       sum / features.size.to_f
     end

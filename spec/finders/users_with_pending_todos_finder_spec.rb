@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
+require "spec_helper"
 
 describe UsersWithPendingTodosFinder do
-  describe '#execute' do
-    it 'returns the users for all pending todos of a target' do
+  describe "#execute" do
+    it "returns the users for all pending todos of a target" do
       issue = create(:issue)
       note = create(:note)
       todo = create(:todo, :pending, target: issue)

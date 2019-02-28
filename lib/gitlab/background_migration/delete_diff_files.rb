@@ -1,18 +1,19 @@
 # frozen_string_literal: true
+
 # rubocop:disable Style/Documentation
 
 module Gitlab
   module BackgroundMigration
     class DeleteDiffFiles
       class MergeRequestDiff < ActiveRecord::Base
-        self.table_name = 'merge_request_diffs'
+        self.table_name = "merge_request_diffs"
 
         belongs_to :merge_request
         has_many :merge_request_diff_files
       end
 
       class MergeRequestDiffFile < ActiveRecord::Base
-        self.table_name = 'merge_request_diff_files'
+        self.table_name = "merge_request_diff_files"
       end
 
       DEAD_TUPLES_THRESHOLD = 50_000
@@ -53,7 +54,7 @@ module Gitlab
           execute_statement("SELECT n_dead_tup FROM pg_stat_all_tables "\
                             "WHERE relname = 'merge_request_diff_files'")[0]
 
-        dead_tuple&.fetch('n_dead_tup', 0).to_i
+        dead_tuple&.fetch("n_dead_tup", 0).to_i
       end
 
       def prune_diff_files
@@ -61,7 +62,7 @@ module Gitlab
         updated = 0
 
         MergeRequestDiff.transaction do
-          updated = diffs_collection.update_all(state: 'without_files')
+          updated = diffs_collection.update_all(state: "without_files")
           removed = MergeRequestDiffFile.where(merge_request_diff_id: @ids).delete_all
         end
 

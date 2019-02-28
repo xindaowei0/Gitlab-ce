@@ -2,7 +2,7 @@ require "spec_helper"
 
 # Inspired in great part by Discourse's Email::Receiver
 describe Gitlab::Email::ReplyParser do
-  describe '#execute' do
+  describe "#execute" do
     def test_parse_body(mail_string, params = {})
       described_class.new(Mail::Message.new(mail_string), params).execute
     end
@@ -214,7 +214,7 @@ describe Gitlab::Email::ReplyParser do
     end
 
     it "does not trim reply if trim_reply option is false" do
-      expect(test_parse_body(fixture_file("emails/valid_new_issue_with_quote.eml"), { trim_reply: false }))
+      expect(test_parse_body(fixture_file("emails/valid_new_issue_with_quote.eml"), {trim_reply: false}))
         .to eq(
           <<-BODY.strip_heredoc.chomp
           The reply by email functionality should be extended to allow creating a new issue by email.

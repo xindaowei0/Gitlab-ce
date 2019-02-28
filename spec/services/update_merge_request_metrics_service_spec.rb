@@ -1,10 +1,10 @@
-require 'rails_helper'
+require "rails_helper"
 
 describe MergeRequestMetricsService do
   let(:metrics) { create(:merge_request).metrics }
 
-  describe '#merge' do
-    it 'updates metrics' do
+  describe "#merge" do
+    it "updates metrics" do
       user = create(:user)
       service = described_class.new(metrics)
       event = double(Event, author_id: user.id, created_at: Time.now)
@@ -16,8 +16,8 @@ describe MergeRequestMetricsService do
     end
   end
 
-  describe '#close' do
-    it 'updates metrics' do
+  describe "#close" do
+    it "updates metrics" do
       user = create(:user)
       service = described_class.new(metrics)
       event = double(Event, author_id: user.id, created_at: Time.now)
@@ -29,8 +29,8 @@ describe MergeRequestMetricsService do
     end
   end
 
-  describe '#reopen' do
-    it 'updates metrics' do
+  describe "#reopen" do
+    it "updates metrics" do
       service = described_class.new(metrics)
 
       service.reopen

@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe API::AwardEmoji do
   set(:user)           { create(:user) }
@@ -14,13 +14,13 @@ describe API::AwardEmoji do
   end
 
   describe "GET /projects/:id/awardable/:awardable_id/award_emoji" do
-    context 'on an issue' do
+    context "on an issue" do
       it "returns an array of award_emoji" do
         get api("/projects/#{project.id}/issues/#{issue.iid}/award_emoji", user)
 
         expect(response).to have_gitlab_http_status(200)
         expect(json_response).to be_an Array
-        expect(json_response.first['name']).to eq(award_emoji.name)
+        expect(json_response.first["name"]).to eq(award_emoji.name)
       end
 
       it "returns a 404 error when issue id not found" do
@@ -30,32 +30,32 @@ describe API::AwardEmoji do
       end
     end
 
-    context 'on a merge request' do
+    context "on a merge request" do
       it "returns an array of award_emoji" do
         get api("/projects/#{project.id}/merge_requests/#{merge_request.iid}/award_emoji", user)
 
         expect(response).to have_gitlab_http_status(200)
         expect(response).to include_pagination_headers
         expect(json_response).to be_an Array
-        expect(json_response.first['name']).to eq(downvote.name)
+        expect(json_response.first["name"]).to eq(downvote.name)
       end
     end
 
-    context 'on a snippet' do
+    context "on a snippet" do
       let(:snippet) { create(:project_snippet, :public, project: project) }
       let!(:award)  { create(:award_emoji, awardable: snippet) }
 
-      it 'returns the awarded emoji' do
+      it "returns the awarded emoji" do
         get api("/projects/#{project.id}/snippets/#{snippet.id}/award_emoji", user)
 
         expect(response).to have_gitlab_http_status(200)
         expect(json_response).to be_an Array
-        expect(json_response.first['name']).to eq(award.name)
+        expect(json_response.first["name"]).to eq(award.name)
       end
     end
 
-    context 'when the user has no access' do
-      it 'returns a status code 404' do
+    context "when the user has no access" do
+      it "returns a status code 404" do
         user1 = create(:user)
 
         get api("/projects/#{project.id}/merge_requests/#{merge_request.iid}/award_emoji", user1)
@@ -65,27 +65,27 @@ describe API::AwardEmoji do
     end
   end
 
-  describe 'GET /projects/:id/awardable/:awardable_id/notes/:note_id/award_emoji' do
-    let!(:rocket)  { create(:award_emoji, awardable: note, name: 'rocket') }
+  describe "GET /projects/:id/awardable/:awardable_id/notes/:note_id/award_emoji" do
+    let!(:rocket)  { create(:award_emoji, awardable: note, name: "rocket") }
 
-    it 'returns an array of award emoji' do
+    it "returns an array of award emoji" do
       get api("/projects/#{project.id}/issues/#{issue.iid}/notes/#{note.id}/award_emoji", user)
 
       expect(response).to have_gitlab_http_status(200)
       expect(json_response).to be_an Array
-      expect(json_response.first['name']).to eq(rocket.name)
+      expect(json_response.first["name"]).to eq(rocket.name)
     end
   end
 
   describe "GET /projects/:id/awardable/:awardable_id/award_emoji/:award_id" do
-    context 'on an issue' do
+    context "on an issue" do
       it "returns the award emoji" do
         get api("/projects/#{project.id}/issues/#{issue.iid}/award_emoji/#{award_emoji.id}", user)
 
         expect(response).to have_gitlab_http_status(200)
-        expect(json_response['name']).to eq(award_emoji.name)
-        expect(json_response['awardable_id']).to eq(issue.id)
-        expect(json_response['awardable_type']).to eq("Issue")
+        expect(json_response["name"]).to eq(award_emoji.name)
+        expect(json_response["awardable_id"]).to eq(issue.id)
+        expect(json_response["awardable_type"]).to eq("Issue")
       end
 
       it "returns a 404 error if the award is not found" do
@@ -95,33 +95,33 @@ describe API::AwardEmoji do
       end
     end
 
-    context 'on a merge request' do
-      it 'returns the award emoji' do
+    context "on a merge request" do
+      it "returns the award emoji" do
         get api("/projects/#{project.id}/merge_requests/#{merge_request.iid}/award_emoji/#{downvote.id}", user)
 
         expect(response).to have_gitlab_http_status(200)
-        expect(json_response['name']).to eq(downvote.name)
-        expect(json_response['awardable_id']).to eq(merge_request.id)
-        expect(json_response['awardable_type']).to eq("MergeRequest")
+        expect(json_response["name"]).to eq(downvote.name)
+        expect(json_response["awardable_id"]).to eq(merge_request.id)
+        expect(json_response["awardable_type"]).to eq("MergeRequest")
       end
     end
 
-    context 'on a snippet' do
+    context "on a snippet" do
       let(:snippet) { create(:project_snippet, :public, project: project) }
       let!(:award)  { create(:award_emoji, awardable: snippet) }
 
-      it 'returns the awarded emoji' do
+      it "returns the awarded emoji" do
         get api("/projects/#{project.id}/snippets/#{snippet.id}/award_emoji/#{award.id}", user)
 
         expect(response).to have_gitlab_http_status(200)
-        expect(json_response['name']).to eq(award.name)
-        expect(json_response['awardable_id']).to eq(snippet.id)
-        expect(json_response['awardable_type']).to eq("Snippet")
+        expect(json_response["name"]).to eq(award.name)
+        expect(json_response["awardable_id"]).to eq(snippet.id)
+        expect(json_response["awardable_type"]).to eq("Snippet")
       end
     end
 
-    context 'when the user has no access' do
-      it 'returns a status code 404' do
+    context "when the user has no access" do
+      it "returns a status code 404" do
         user1 = create(:user)
 
         get api("/projects/#{project.id}/merge_requests/#{merge_request.iid}/award_emoji/#{downvote.id}", user1)
@@ -131,15 +131,15 @@ describe API::AwardEmoji do
     end
   end
 
-  describe 'GET /projects/:id/awardable/:awardable_id/notes/:note_id/award_emoji/:award_id' do
-    let!(:rocket)  { create(:award_emoji, awardable: note, name: 'rocket') }
+  describe "GET /projects/:id/awardable/:awardable_id/notes/:note_id/award_emoji/:award_id" do
+    let!(:rocket)  { create(:award_emoji, awardable: note, name: "rocket") }
 
-    it 'returns an award emoji' do
+    it "returns an award emoji" do
       get api("/projects/#{project.id}/issues/#{issue.iid}/notes/#{note.id}/award_emoji/#{rocket.id}", user)
 
       expect(response).to have_gitlab_http_status(200)
       expect(json_response).not_to be_an Array
-      expect(json_response['name']).to eq(rocket.name)
+      expect(json_response["name"]).to eq(rocket.name)
     end
   end
 
@@ -148,11 +148,11 @@ describe API::AwardEmoji do
 
     context "on an issue" do
       it "creates a new award emoji" do
-        post api("/projects/#{project.id}/issues/#{issue.iid}/award_emoji", user), params: { name: 'blowfish' }
+        post api("/projects/#{project.id}/issues/#{issue.iid}/award_emoji", user), params: {name: "blowfish"}
 
         expect(response).to have_gitlab_http_status(201)
-        expect(json_response['name']).to eq('blowfish')
-        expect(json_response['user']['username']).to eq(user.username)
+        expect(json_response["name"]).to eq("blowfish")
+        expect(json_response["user"]["username"]).to eq(user.username)
       end
 
       it "returns a 400 bad request error if the name is not given" do
@@ -162,21 +162,21 @@ describe API::AwardEmoji do
       end
 
       it "returns a 401 unauthorized error if the user is not authenticated" do
-        post api("/projects/#{project.id}/issues/#{issue.iid}/award_emoji"), params: { name: 'thumbsup' }
+        post api("/projects/#{project.id}/issues/#{issue.iid}/award_emoji"), params: {name: "thumbsup"}
 
         expect(response).to have_gitlab_http_status(401)
       end
 
       it "normalizes +1 as thumbsup award" do
-        post api("/projects/#{project.id}/issues/#{issue.iid}/award_emoji", user), params: { name: '+1' }
+        post api("/projects/#{project.id}/issues/#{issue.iid}/award_emoji", user), params: {name: "+1"}
 
         expect(issue.award_emoji.last.name).to eq("thumbsup")
       end
 
-      context 'when the emoji already has been awarded' do
-        it 'returns a 404 status code' do
-          post api("/projects/#{project.id}/issues/#{issue.iid}/award_emoji", user), params: { name: 'thumbsup' }
-          post api("/projects/#{project.id}/issues/#{issue.iid}/award_emoji", user), params: { name: 'thumbsup' }
+      context "when the emoji already has been awarded" do
+        it "returns a 404 status code" do
+          post api("/projects/#{project.id}/issues/#{issue.iid}/award_emoji", user), params: {name: "thumbsup"}
+          post api("/projects/#{project.id}/issues/#{issue.iid}/award_emoji", user), params: {name: "thumbsup"}
 
           expect(response).to have_gitlab_http_status(404)
           expect(json_response["message"]).to match("has already been taken")
@@ -184,15 +184,15 @@ describe API::AwardEmoji do
       end
     end
 
-    context 'on a snippet' do
-      it 'creates a new award emoji' do
+    context "on a snippet" do
+      it "creates a new award emoji" do
         snippet = create(:project_snippet, :public, project: project)
 
-        post api("/projects/#{project.id}/snippets/#{snippet.id}/award_emoji", user), params: { name: 'blowfish' }
+        post api("/projects/#{project.id}/snippets/#{snippet.id}/award_emoji", user), params: {name: "blowfish"}
 
         expect(response).to have_gitlab_http_status(201)
-        expect(json_response['name']).to eq('blowfish')
-        expect(json_response['user']['username']).to eq(user.username)
+        expect(json_response["name"]).to eq("blowfish")
+        expect(json_response["user"]["username"]).to eq(user.username)
       end
     end
   end
@@ -200,25 +200,25 @@ describe API::AwardEmoji do
   describe "POST /projects/:id/awardable/:awardable_id/notes/:note_id/award_emoji" do
     let(:note2)  { create(:note, project: project, noteable: issue, author: user) }
 
-    it 'creates a new award emoji' do
-      expect do
-        post api("/projects/#{project.id}/issues/#{issue.iid}/notes/#{note.id}/award_emoji", user), params: { name: 'rocket' }
-      end.to change { note.award_emoji.count }.from(0).to(1)
+    it "creates a new award emoji" do
+      expect {
+        post api("/projects/#{project.id}/issues/#{issue.iid}/notes/#{note.id}/award_emoji", user), params: {name: "rocket"}
+      }.to change { note.award_emoji.count }.from(0).to(1)
 
       expect(response).to have_gitlab_http_status(201)
-      expect(json_response['user']['username']).to eq(user.username)
+      expect(json_response["user"]["username"]).to eq(user.username)
     end
 
     it "normalizes +1 as thumbsup award" do
-      post api("/projects/#{project.id}/issues/#{issue.iid}/notes/#{note.id}/award_emoji", user), params: { name: '+1' }
+      post api("/projects/#{project.id}/issues/#{issue.iid}/notes/#{note.id}/award_emoji", user), params: {name: "+1"}
 
       expect(note.award_emoji.last.name).to eq("thumbsup")
     end
 
-    context 'when the emoji already has been awarded' do
-      it 'returns a 404 status code' do
-        post api("/projects/#{project.id}/issues/#{issue.iid}/notes/#{note.id}/award_emoji", user), params: { name: 'rocket' }
-        post api("/projects/#{project.id}/issues/#{issue.iid}/notes/#{note.id}/award_emoji", user), params: { name: 'rocket' }
+    context "when the emoji already has been awarded" do
+      it "returns a 404 status code" do
+        post api("/projects/#{project.id}/issues/#{issue.iid}/notes/#{note.id}/award_emoji", user), params: {name: "rocket"}
+        post api("/projects/#{project.id}/issues/#{issue.iid}/notes/#{note.id}/award_emoji", user), params: {name: "rocket"}
 
         expect(response).to have_gitlab_http_status(404)
         expect(json_response["message"]).to match("has already been taken")
@@ -226,77 +226,77 @@ describe API::AwardEmoji do
     end
   end
 
-  describe 'DELETE /projects/:id/awardable/:awardable_id/award_emoji/:award_id' do
-    context 'when the awardable is an Issue' do
-      it 'deletes the award' do
-        expect do
+  describe "DELETE /projects/:id/awardable/:awardable_id/award_emoji/:award_id" do
+    context "when the awardable is an Issue" do
+      it "deletes the award" do
+        expect {
           delete api("/projects/#{project.id}/issues/#{issue.iid}/award_emoji/#{award_emoji.id}", user)
 
           expect(response).to have_gitlab_http_status(204)
-        end.to change { issue.award_emoji.count }.from(1).to(0)
+        }.to change { issue.award_emoji.count }.from(1).to(0)
       end
 
-      it 'returns a 404 error when the award emoji can not be found' do
+      it "returns a 404 error when the award emoji can not be found" do
         delete api("/projects/#{project.id}/issues/#{issue.iid}/award_emoji/12345", user)
 
         expect(response).to have_gitlab_http_status(404)
       end
 
-      it_behaves_like '412 response' do
+      it_behaves_like "412 response" do
         let(:request) { api("/projects/#{project.id}/issues/#{issue.iid}/award_emoji/#{award_emoji.id}", user) }
       end
     end
 
-    context 'when the awardable is a Merge Request' do
-      it 'deletes the award' do
-        expect do
+    context "when the awardable is a Merge Request" do
+      it "deletes the award" do
+        expect {
           delete api("/projects/#{project.id}/merge_requests/#{merge_request.iid}/award_emoji/#{downvote.id}", user)
 
           expect(response).to have_gitlab_http_status(204)
-        end.to change { merge_request.award_emoji.count }.from(1).to(0)
+        }.to change { merge_request.award_emoji.count }.from(1).to(0)
       end
 
-      it 'returns a 404 error when note id not found' do
+      it "returns a 404 error when note id not found" do
         delete api("/projects/#{project.id}/merge_requests/#{merge_request.iid}/notes/12345", user)
 
         expect(response).to have_gitlab_http_status(404)
       end
 
-      it_behaves_like '412 response' do
+      it_behaves_like "412 response" do
         let(:request) { api("/projects/#{project.id}/merge_requests/#{merge_request.iid}/award_emoji/#{downvote.id}", user) }
       end
     end
 
-    context 'when the awardable is a Snippet' do
+    context "when the awardable is a Snippet" do
       let(:snippet) { create(:project_snippet, :public, project: project) }
       let!(:award)  { create(:award_emoji, awardable: snippet, user: user) }
 
-      it 'deletes the award' do
-        expect do
+      it "deletes the award" do
+        expect {
           delete api("/projects/#{project.id}/snippets/#{snippet.id}/award_emoji/#{award.id}", user)
 
           expect(response).to have_gitlab_http_status(204)
-        end.to change { snippet.award_emoji.count }.from(1).to(0)
+        }.to change { snippet.award_emoji.count }.from(1).to(0)
       end
 
-      it_behaves_like '412 response' do
+      it_behaves_like "412 response" do
         let(:request) { api("/projects/#{project.id}/snippets/#{snippet.id}/award_emoji/#{award.id}", user) }
       end
     end
   end
 
-  describe 'DELETE /projects/:id/awardable/:awardable_id/award_emoji/:award_emoji_id' do
-    let!(:rocket)  { create(:award_emoji, awardable: note, name: 'rocket', user: user) }
+  describe "DELETE /projects/:id/awardable/:awardable_id/award_emoji/:award_emoji_id" do
+    let!(:rocket)  { create(:award_emoji, awardable: note, name: "rocket", user: user) }
 
-    it 'deletes the award' do
-      expect do
+    it "deletes the award" do
+      expect {
         delete api("/projects/#{project.id}/issues/#{issue.iid}/notes/#{note.id}/award_emoji/#{rocket.id}", user)
 
         expect(response).to have_gitlab_http_status(204)
-      end.to change { note.award_emoji.count }.from(1).to(0)
+      }.to change { note.award_emoji.count }.from(1).to(0)
     end
 
-    it_behaves_like '412 response' do
+    it_behaves_like "412 response" do
       let(:request) { api("/projects/#{project.id}/issues/#{issue.iid}/notes/#{note.id}/award_emoji/#{rocket.id}", user) }
     end
   end

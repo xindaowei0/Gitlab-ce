@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe DeployKey, :mailer do
   describe "Associations" do
@@ -6,10 +6,10 @@ describe DeployKey, :mailer do
     it { is_expected.to have_many(:projects) }
   end
 
-  describe 'notification' do
+  describe "notification" do
     let(:user) { create(:user) }
 
-    it 'does not send a notification' do
+    it "does not send a notification" do
       perform_enqueued_jobs do
         create(:deploy_key, user: user)
       end
@@ -18,22 +18,22 @@ describe DeployKey, :mailer do
     end
   end
 
-  describe '#user' do
+  describe "#user" do
     let(:deploy_key) { create(:deploy_key) }
     let(:user) { create(:user) }
 
-    context 'when user is set' do
+    context "when user is set" do
       before do
         deploy_key.user = user
       end
 
-      it 'returns the user' do
+      it "returns the user" do
         expect(deploy_key.user).to be(user)
       end
     end
 
-    context 'when user is not set' do
-      it 'returns the ghost user' do
+    context "when user is not set" do
+      it "returns the ghost user" do
         expect(deploy_key.user).to eq(User.ghost)
       end
     end

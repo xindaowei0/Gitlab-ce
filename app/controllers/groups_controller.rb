@@ -25,7 +25,7 @@ class GroupsController < Groups::ApplicationController
   before_action :user_actions, only: [:show]
 
   skip_cross_project_access_check :index, :new, :create, :edit, :update,
-                                  :destroy, :projects
+    :destroy, :projects
   # When loading show as an atom feed, we render events that could leak cross
   # project information
   skip_cross_project_access_check :show, if: -> { request.format.html? }
@@ -45,10 +45,10 @@ class GroupsController < Groups::ApplicationController
 
     if @group.persisted?
       notice = if @group.chat_team.present?
-                 "Group '#{@group.name}' and its Mattermost team were successfully created."
-               else
-                 "Group '#{@group.name}' was successfully created."
-               end
+        "Group '#{@group.name}' and its Mattermost team were successfully created."
+      else
+        "Group '#{@group.name}' was successfully created."
+      end
 
       redirect_to @group, notice: notice
     else
@@ -62,7 +62,7 @@ class GroupsController < Groups::ApplicationController
 
       format.atom do
         load_events
-        render layout: 'xml.atom'
+        render layout: "xml.atom"
       end
     end
   end
@@ -122,11 +122,11 @@ class GroupsController < Groups::ApplicationController
   # rubocop: disable CodeReuse/ActiveRecord
   def authorize_create_group!
     allowed = if params[:parent_id].present?
-                parent = Group.find_by(id: params[:parent_id])
-                can?(current_user, :create_subgroup, parent)
-              else
-                can?(current_user, :create_group)
-              end
+      parent = Group.find_by(id: params[:parent_id])
+      can?(current_user, :create_subgroup, parent)
+    else
+      can?(current_user, :create_group)
+    end
 
     render_404 unless allowed
   end
@@ -134,11 +134,11 @@ class GroupsController < Groups::ApplicationController
 
   def determine_layout
     if [:new, :create].include?(action_name.to_sym)
-      'application'
+      "application"
     elsif [:edit, :update, :projects].include?(action_name.to_sym)
-      'group_settings'
+      "group_settings"
     else
-      'group'
+      "group"
     end
   end
 
@@ -161,21 +161,21 @@ class GroupsController < Groups::ApplicationController
       :create_chat_team,
       :chat_team_name,
       :require_two_factor_authentication,
-      :two_factor_grace_period
+      :two_factor_grace_period,
     ]
   end
 
   # rubocop: disable CodeReuse/ActiveRecord
   def load_events
-    params[:sort] ||= 'latest_activity_desc'
+    params[:sort] ||= "latest_activity_desc"
 
     options = {}
-    options[:only_owned] = true if params[:shared] == '0'
-    options[:only_shared] = true if params[:shared] == '1'
+    options[:only_owned] = true if params[:shared] == "0"
+    options[:only_shared] = true if params[:shared] == "1"
 
     @projects = GroupProjectsFinder.new(params: params, group: group, options: options, current_user: current_user)
-                  .execute
-                  .includes(:namespace)
+      .execute
+      .includes(:namespace)
 
     @events = EventCollection
       .new(@projects, offset: params[:offset].to_i, filter: event_filter)
@@ -194,7 +194,7 @@ class GroupsController < Groups::ApplicationController
   end
 
   def build_canonical_path(group)
-    return group_path(group) if action_name == 'show' # root group path
+    return group_path(group) if action_name == "show" # root group path
 
     params[:id] = group.to_param
 

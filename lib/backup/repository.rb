@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'yaml'
+require "yaml"
 
 module Backup
   class Repository
@@ -54,7 +54,7 @@ module Backup
 
       backup_custom_hooks(project)
     rescue => e
-      progress_warn(project, e, 'Failed to backup repo')
+      progress_warn(project, e, "Failed to backup repo")
     end
 
     def backup_custom_hooks(project)
@@ -125,7 +125,7 @@ module Backup
     protected
 
     def path_to_bundle(project)
-      File.join(backup_repos_path, project.disk_path + '.bundle')
+      File.join(backup_repos_path, project.disk_path + ".bundle")
     end
 
     def project_backup_path(project)
@@ -137,13 +137,13 @@ module Backup
     end
 
     def backup_repos_path
-      File.join(Gitlab.config.backup.path, 'repositories')
+      File.join(Gitlab.config.backup.path, "repositories")
     end
 
     def prepare
       FileUtils.rm_rf(backup_repos_path)
       FileUtils.mkdir_p(Gitlab.config.backup.path)
-      FileUtils.mkdir(backup_repos_path, mode: 0700)
+      FileUtils.mkdir(backup_repos_path, mode: 0o700)
     end
 
     private
@@ -167,7 +167,7 @@ module Backup
         progress.puts " - Object pool #{pool.disk_path}..."
 
         pool.source_project ||= pool.member_projects.first.root_of_fork_network
-        pool.state = 'none'
+        pool.state = "none"
         pool.save
 
         pool.schedule

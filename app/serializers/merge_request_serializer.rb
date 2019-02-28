@@ -7,11 +7,11 @@ class MergeRequestSerializer < BaseSerializer
   def represent(merge_request, opts = {})
     entity =
       case opts[:serializer]
-      when 'sidebar'
+      when "sidebar"
         MergeRequestSidebarBasicEntity
-      when 'sidebar_extras'
+      when "sidebar_extras"
         IssuableSidebarExtrasEntity
-      when 'basic'
+      when "basic"
         MergeRequestBasicEntity
       else
         # fallback to widget for old poll requests without `serializer` set

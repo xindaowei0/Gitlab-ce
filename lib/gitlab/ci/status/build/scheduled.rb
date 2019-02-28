@@ -7,13 +7,13 @@ module Gitlab
         class Scheduled < Status::Extended
           def illustration
             {
-              image: 'illustrations/illustrations_scheduled-job_countdown.svg',
-              size: 'svg-394',
+              image: "illustrations/illustrations_scheduled-job_countdown.svg",
+              size: "svg-394",
               title: _("This is a delayed job to run in %{remainingTime}"),
               content: _("This job will automatically run after its timer finishes. " \
                          "Often they are used for incremental roll-out deploys " \
                          "to production environments. When unscheduled it converts " \
-                         "into a manual action.")
+                         "into a manual action."),
             }
           end
 

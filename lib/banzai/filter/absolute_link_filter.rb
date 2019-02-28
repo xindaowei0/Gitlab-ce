@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'uri'
+require "uri"
 
 module Banzai
   module Filter
@@ -9,8 +9,8 @@ module Banzai
       def call
         return doc unless context[:only_path] == false
 
-        doc.search('a.gfm').each do |el|
-          process_link_attr el.attribute('href')
+        doc.search("a.gfm").each do |el|
+          process_link_attr el.attribute("href")
         end
 
         doc
@@ -20,7 +20,7 @@ module Banzai
 
       def process_link_attr(html_attr)
         return if html_attr.blank?
-        return if html_attr.value.start_with?('//')
+        return if html_attr.value.start_with?("//")
 
         uri = URI(html_attr.value)
         html_attr.value = absolute_link_attr(uri) if uri.relative?

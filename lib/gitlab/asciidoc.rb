@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require 'asciidoctor'
-require 'asciidoctor/converter/html5'
+require "asciidoctor"
+require "asciidoctor/converter/html5"
 require "asciidoctor-plantuml"
 
 module Gitlab
@@ -9,9 +9,9 @@ module Gitlab
   # the resulting HTML through HTML pipeline filters.
   module Asciidoc
     DEFAULT_ADOC_ATTRS = [
-      'showtitle', 'idprefix=user-content-', 'idseparator=-', 'env=gitlab',
-      'env-gitlab', 'source-highlighter=html-pipeline', 'icons=font',
-      'outfilesuffix=.adoc'
+      "showtitle", "idprefix=user-content-", "idseparator=-", "env=gitlab",
+      "env-gitlab", "source-highlighter=html-pipeline", "icons=font",
+      "outfilesuffix=.adoc",
     ].freeze
 
     # Public: Converts the provided Asciidoc markup into HTML.
@@ -19,9 +19,9 @@ module Gitlab
     # input         - the source text in Asciidoc format
     #
     def self.render(input, context)
-      asciidoc_opts = { safe: :secure,
-                        backend: :gitlab_html5,
-                        attributes: DEFAULT_ADOC_ATTRS }
+      asciidoc_opts = {safe: :secure,
+                       backend: :gitlab_html5,
+                       attributes: DEFAULT_ADOC_ATTRS,}
 
       context[:pipeline] = :ascii_doc
 
@@ -44,7 +44,7 @@ module Gitlab
     class Html5Converter < Asciidoctor::Converter::Html5Converter
       extend Asciidoctor::Converter::Config
 
-      register_for 'gitlab_html5'
+      register_for "gitlab_html5"
 
       def stem(node)
         return super unless node.style.to_sym == :latexmath

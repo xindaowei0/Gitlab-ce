@@ -1,9 +1,9 @@
 FactoryBot.define do
   factory :ci_empty_pipeline, class: Ci::Pipeline do
     source :push
-    ref 'master'
-    sha '97de212e80737a608d939f648d959671fb0a0142'
-    status 'pending'
+    ref "master"
+    sha "97de212e80737a608d939f648d959671fb0a0142"
+    status "pending"
     protected false
 
     project
@@ -17,7 +17,7 @@ FactoryBot.define do
     factory :ci_pipeline_with_one_job do
       after(:build) do |pipeline|
         allow(pipeline).to receive(:ci_yaml_file) do
-          pipeline.instance_variable_set(:@ci_yaml_file, YAML.dump({ rspec: { script: "ls" } }))
+          pipeline.instance_variable_set(:@ci_yaml_file, YAML.dump({rspec: {script: "ls"}}))
         end
       end
     end
@@ -41,7 +41,7 @@ FactoryBot.define do
           # Populates pipeline with errors
           pipeline.config_processor if evaluator.config
         else
-          pipeline.instance_variable_set(:@ci_yaml_file, File.read(Rails.root.join('spec/support/gitlab_stubs/gitlab_ci.yml')))
+          pipeline.instance_variable_set(:@ci_yaml_file, File.read(Rails.root.join("spec/support/gitlab_stubs/gitlab_ci.yml")))
         end
       end
 

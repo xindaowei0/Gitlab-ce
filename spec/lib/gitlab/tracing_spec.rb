@@ -1,12 +1,12 @@
 # frozen_string_literal: true
 
-require 'fast_spec_helper'
-require 'rspec-parameterized'
+require "fast_spec_helper"
+require "rspec-parameterized"
 
 describe Gitlab::Tracing do
   using RSpec::Parameterized::TableSyntax
 
-  describe '.enabled?' do
+  describe ".enabled?" do
     where(:connection_string, :enabled_state) do
       nil                     | false
       ""                      | false
@@ -14,7 +14,7 @@ describe Gitlab::Tracing do
     end
 
     with_them do
-      it 'should return the correct state for .enabled?' do
+      it "should return the correct state for .enabled?" do
         expect(described_class).to receive(:connection_string).and_return(connection_string)
 
         expect(described_class.enabled?).to eq(enabled_state)
@@ -22,7 +22,7 @@ describe Gitlab::Tracing do
     end
   end
 
-  describe '.tracing_url_enabled?' do
+  describe ".tracing_url_enabled?" do
     where(:enabled?, :tracing_url_template, :tracing_url_enabled_state) do
       false | nil                | false
       false | ""                 | false
@@ -33,7 +33,7 @@ describe Gitlab::Tracing do
     end
 
     with_them do
-      it 'should return the correct state for .tracing_url_enabled?' do
+      it "should return the correct state for .tracing_url_enabled?" do
         expect(described_class).to receive(:enabled?).and_return(enabled?)
         allow(described_class).to receive(:tracing_url_template).and_return(tracing_url_template)
 
@@ -42,7 +42,7 @@ describe Gitlab::Tracing do
     end
   end
 
-  describe '.tracing_url' do
+  describe ".tracing_url" do
     where(:tracing_url_enabled?, :tracing_url_template, :correlation_id, :process_name, :tracing_url) do
       false | "https://localhost"                                              | "123" | "web" | nil
       true  | "https://localhost"                                              | "123" | "web" | "https://localhost"
@@ -56,7 +56,7 @@ describe Gitlab::Tracing do
     end
 
     with_them do
-      it 'should return the correct state for .tracing_url' do
+      it "should return the correct state for .tracing_url" do
         expect(described_class).to receive(:tracing_url_enabled?).and_return(tracing_url_enabled?)
         allow(described_class).to receive(:tracing_url_template).and_return(tracing_url_template)
         allow(Gitlab::CorrelationId).to receive(:current_id).and_return(correlation_id)

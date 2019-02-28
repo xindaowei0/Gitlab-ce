@@ -14,11 +14,13 @@ class Admin::GroupsController < Admin::ApplicationController
 
   # rubocop: disable CodeReuse/ActiveRecord
   def show
-    @group = Group.with_statistics.joins(:route).group('routes.path').find_by_full_path(params[:id])
+    @group = Group.with_statistics.joins(:route).group("routes.path").find_by_full_path(params[:id])
     @members = present_members(
-      @group.members.order("access_level DESC").page(params[:members_page]))
+      @group.members.order("access_level DESC").page(params[:members_page])
+    )
     @requesters = present_members(
-      AccessRequestsFinder.new(@group).execute(current_user))
+      AccessRequestsFinder.new(@group).execute(current_user)
+    )
     @projects = @group.projects.with_statistics.page(params[:projects_page])
   end
   # rubocop: enable CodeReuse/ActiveRecord
@@ -44,7 +46,7 @@ class Admin::GroupsController < Admin::ApplicationController
 
   def update
     if @group.update(group_params)
-      redirect_to [:admin, @group], notice: 'Group was successfully updated.'
+      redirect_to [:admin, @group], notice: "Group was successfully updated."
     else
       render "edit"
     end
@@ -55,7 +57,7 @@ class Admin::GroupsController < Admin::ApplicationController
     result = Members::CreateService.new(current_user, member_params.merge(limit: -1)).execute(@group)
 
     if result[:status] == :success
-      redirect_to [:admin, @group], notice: 'Users were successfully added.'
+      redirect_to [:admin, @group], notice: "Users were successfully added."
     else
       redirect_to [:admin, @group], alert: result[:message]
     end
@@ -65,8 +67,8 @@ class Admin::GroupsController < Admin::ApplicationController
     Groups::DestroyService.new(@group, current_user).async_execute
 
     redirect_to admin_groups_path,
-                status: 302,
-                alert: "Group '#{@group.name}' was scheduled for deletion."
+      status: 302,
+      alert: "Group '#{@group.name}' was scheduled for deletion."
   end
 
   private
@@ -89,7 +91,7 @@ class Admin::GroupsController < Admin::ApplicationController
       :request_access_enabled,
       :visibility_level,
       :require_two_factor_authentication,
-      :two_factor_grace_period
+      :two_factor_grace_period,
     ]
   end
 end

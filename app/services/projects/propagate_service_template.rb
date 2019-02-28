@@ -33,12 +33,12 @@ module Projects
     end
 
     def bulk_create_from_template(batch)
-      service_list = batch.map do |project_id|
+      service_list = batch.map { |project_id|
         service_hash.values << project_id
-      end
+      }
 
       Project.transaction do
-        bulk_insert_services(service_hash.keys << 'project_id', service_list)
+        bulk_insert_services(service_hash.keys << "project_id", service_list)
         run_callbacks(batch)
       end
     end
@@ -64,8 +64,8 @@ module Projects
     def bulk_insert_services(columns, values_array)
       ActiveRecord::Base.connection.execute(
         <<-SQL.strip_heredoc
-          INSERT INTO services (#{columns.join(', ')})
-          VALUES #{values_array.map { |tuple| "(#{tuple.join(', ')})" }.join(', ')}
+          INSERT INTO services (#{columns.join(", ")})
+          VALUES #{values_array.map { |tuple| "(#{tuple.join(", ")})" }.join(", ")}
       SQL
       )
     end
@@ -74,7 +74,7 @@ module Projects
     def service_hash
       @service_hash ||=
         begin
-          template_hash = @template.as_json(methods: :type).except('id', 'template', 'project_id')
+          template_hash = @template.as_json(methods: :type).except("id", "template", "project_id")
 
           template_hash.each_with_object({}) do |(key, value), service_hash|
             value = value.is_a?(Hash) ? value.to_json : value
@@ -103,7 +103,7 @@ module Projects
     end
 
     def active_external_wiki?
-      @template.type == 'ExternalWikiService'
+      @template.type == "ExternalWikiService"
     end
   end
 end

@@ -5,17 +5,17 @@ module Gitlab
     # Middleware for reporting (or raising) when a request performs more than a
     # certain amount of database queries.
     class Middleware
-      CONTROLLER_KEY = 'action_controller.instance'.freeze
-      ENDPOINT_KEY = 'api.endpoint'.freeze
+      CONTROLLER_KEY = "action_controller.instance"
+      ENDPOINT_KEY = "api.endpoint"
 
       def initialize(app)
         @app = app
       end
 
       def call(env)
-        transaction, retval = Transaction.run do
+        transaction, retval = Transaction.run {
           @app.call(env)
-        end
+        }
 
         transaction.action = action_name(env)
         transaction.act_upon_results
@@ -37,7 +37,7 @@ module Gitlab
         controller = env[CONTROLLER_KEY]
         action = "#{controller.class.name}##{controller.action_name}"
 
-        if controller.content_type == 'text/html'
+        if controller.content_type == "text/html"
           action
         else
           "#{action} (#{controller.content_type})"
@@ -46,7 +46,11 @@ module Gitlab
 
       def action_for_grape(env)
         endpoint = env[ENDPOINT_KEY]
-        route = endpoint.route rescue nil
+        route = begin
+                  endpoint.route
+                rescue
+                  nil
+                end
 
         "#{route.request_method} #{route.path}" if route
       end

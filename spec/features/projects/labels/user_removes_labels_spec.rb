@@ -19,7 +19,7 @@ describe "User removes labels" do
     it "removes label" do
       page.within(".other-labels") do
         page.first(".label-list-item") do
-          first('.js-label-options-dropdown').click
+          first(".js-label-options-dropdown").click
           first(".remove-row").click
           first(:link, "Delete label").click
         end
@@ -41,7 +41,7 @@ describe "User removes labels" do
         li = page.first(".label-list-item")
         break unless li
 
-        li.find('.js-label-options-dropdown').click
+        li.find(".js-label-options-dropdown").click
         li.click_button("Delete")
         click_link("Delete label")
       end

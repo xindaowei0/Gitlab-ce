@@ -8,16 +8,14 @@ class Discussion
 
   attr_reader :notes, :context_noteable
 
-  delegate  :created_at,
-            :project,
-            :author,
-
-            :noteable,
-            :commit_id,
-            :for_commit?,
-            :for_merge_request?,
-
-            to: :first_note
+  delegate :created_at,
+    :project,
+    :author,
+    :noteable,
+    :commit_id,
+    :for_commit?,
+    :for_merge_request?,
+    to: :first_note
 
   def project_id
     project&.id
@@ -79,9 +77,9 @@ class Discussion
 
   def ==(other)
     other.class == self.class &&
-      other.context_noteable == self.context_noteable &&
-      other.id == self.id &&
-      other.notes == self.notes
+      other.context_noteable == context_noteable &&
+      other.id == id &&
+      other.notes == notes
   end
 
   def last_updated_at
@@ -106,7 +104,7 @@ class Discussion
     first_note.discussion_id
   end
 
-  alias_method :to_param, :id
+  alias to_param id
 
   def diff_discussion?
     false

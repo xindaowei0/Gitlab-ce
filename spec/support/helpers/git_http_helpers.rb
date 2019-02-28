@@ -1,6 +1,6 @@
 module GitHttpHelpers
   def clone_get(project, options = {})
-    get "/#{project}/info/refs", params: { service: 'git-upload-pack' }, headers: auth_env(*options.values_at(:user, :password, :spnego_request_token))
+    get "/#{project}/info/refs", params: {service: "git-upload-pack"}, headers: auth_env(*options.values_at(:user, :password, :spnego_request_token))
   end
 
   def clone_post(project, options = {})
@@ -8,7 +8,7 @@ module GitHttpHelpers
   end
 
   def push_get(project, options = {})
-    get "/#{project}/info/refs", params: { service: 'git-receive-pack' }, headers: auth_env(*options.values_at(:user, :password, :spnego_request_token))
+    get "/#{project}/info/refs", params: {service: "git-receive-pack"}, headers: auth_env(*options.values_at(:user, :password, :spnego_request_token))
   end
 
   def push_post(project, options = {})
@@ -16,7 +16,7 @@ module GitHttpHelpers
   end
 
   def download(project, user: nil, password: nil, spnego_request_token: nil)
-    args = [project, { user: user, password: password, spnego_request_token: spnego_request_token }]
+    args = [project, {user: user, password: password, spnego_request_token: spnego_request_token}]
 
     clone_get(*args)
     yield response
@@ -26,7 +26,7 @@ module GitHttpHelpers
   end
 
   def upload(project, user: nil, password: nil, spnego_request_token: nil)
-    args = [project, { user: user, password: password, spnego_request_token: spnego_request_token }]
+    args = [project, {user: user, password: password, spnego_request_token: spnego_request_token}]
 
     push_get(*args)
     yield response
@@ -43,9 +43,9 @@ module GitHttpHelpers
   def auth_env(user, password, spnego_request_token)
     env = workhorse_internal_api_request_header
     if user
-      env['HTTP_AUTHORIZATION'] = ActionController::HttpAuthentication::Basic.encode_credentials(user, password)
+      env["HTTP_AUTHORIZATION"] = ActionController::HttpAuthentication::Basic.encode_credentials(user, password)
     elsif spnego_request_token
-      env['HTTP_AUTHORIZATION'] = "Negotiate #{::Base64.strict_encode64('opaque_request_token')}"
+      env["HTTP_AUTHORIZATION"] = "Negotiate #{::Base64.strict_encode64("opaque_request_token")}"
     end
 
     env

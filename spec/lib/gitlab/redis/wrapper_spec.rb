@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::Redis::Wrapper do
   let(:config_file_name) { "config/resque.yml" }
@@ -18,10 +18,10 @@ describe Gitlab::Redis::Wrapper do
 
   include_examples "redis_shared_examples"
 
-  describe '.config_file_path' do
-    it 'returns the absolute path to the configuration file' do
-      expect(described_class.config_file_path('foo.yml'))
-        .to eq Rails.root.join('config', 'foo.yml').to_s
+  describe ".config_file_path" do
+    it "returns the absolute path to the configuration file" do
+      expect(described_class.config_file_path("foo.yml"))
+        .to eq Rails.root.join("config", "foo.yml").to_s
     end
   end
 end

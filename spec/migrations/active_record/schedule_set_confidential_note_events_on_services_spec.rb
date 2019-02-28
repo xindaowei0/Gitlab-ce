@@ -1,5 +1,5 @@
-require 'spec_helper'
-require Rails.root.join('db', 'post_migrate', '20180122154930_schedule_set_confidential_note_events_on_services.rb')
+require "spec_helper"
+require Rails.root.join("db", "post_migrate", "20180122154930_schedule_set_confidential_note_events_on_services.rb")
 
 describe ScheduleSetConfidentialNoteEventsOnServices, :migration, :sidekiq do
   let(:services_table) { table(:services) }
@@ -17,7 +17,7 @@ describe ScheduleSetConfidentialNoteEventsOnServices, :migration, :sidekiq do
     stub_const("#{described_class}::BATCH_SIZE", 1)
   end
 
-  it 'schedules background migrations at correct time' do
+  it "schedules background migrations at correct time" do
     Sidekiq::Testing.fake! do
       Timecop.freeze do
         migrate!
@@ -30,7 +30,7 @@ describe ScheduleSetConfidentialNoteEventsOnServices, :migration, :sidekiq do
     end
   end
 
-  it 'correctly processes services' do
+  it "correctly processes services" do
     perform_enqueued_jobs do
       expect(services_table.where(confidential_note_events: nil).count).to eq 4
       expect(services_table.where(confidential_note_events: true).count).to eq 1

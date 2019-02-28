@@ -67,13 +67,13 @@ module Banzai
               # Eager loading these ensures we don't end up running dozens of
               # queries in this process.
               project: [
-                { namespace: :owner },
-                { group: [:owners, :group_members] },
+                {namespace: :owner},
+                {group: [:owners, :group_members]},
                 :invited_groups,
                 :project_members,
                 :project_feature,
-                :route
-              ]
+                :route,
+              ],
             }
           ),
           self.class.data_attribute

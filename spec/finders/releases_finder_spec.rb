@@ -1,13 +1,13 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
+require "spec_helper"
 
 describe ReleasesFinder do
   let(:user)       { create(:user) }
   let(:project)    { create(:project, :repository) }
   let(:repository) { project.repository }
-  let(:v1_0_0)     { create(:release, project: project, tag: 'v1.0.0') }
-  let(:v1_1_0)     { create(:release, project: project, tag: 'v1.1.0') }
+  let(:v1_0_0)     { create(:release, project: project, tag: "v1.0.0") }
+  let(:v1_1_0)     { create(:release, project: project, tag: "v1.1.0") }
 
   subject { described_class.new(project, user)}
 
@@ -16,21 +16,21 @@ describe ReleasesFinder do
     v1_1_0.update_attribute(:created_at, 1.day.ago)
   end
 
-  describe '#execute' do
-    context 'when the user is not part of the project' do
-      it 'returns no releases' do
+  describe "#execute" do
+    context "when the user is not part of the project" do
+      it "returns no releases" do
         releases = subject.execute
 
         expect(releases).to be_empty
       end
     end
 
-    context 'when the user is a project developer' do
+    context "when the user is a project developer" do
       before do
         project.add_developer(user)
       end
 
-      it 'sorts by creation date' do
+      it "sorts by creation date" do
         releases = subject.execute
 
         expect(releases).to be_present

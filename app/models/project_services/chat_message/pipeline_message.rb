@@ -11,10 +11,10 @@ module ChatMessage
     def initialize(data)
       super
 
-      @user_name = data.dig(:user, :username) || 'API'
+      @user_name = data.dig(:user, :username) || "API"
 
       pipeline_attributes = data[:object_attributes]
-      @ref_type = pipeline_attributes[:tag] ? 'tag' : 'branch'
+      @ref_type = pipeline_attributes[:tag] ? "tag" : "branch"
       @ref = pipeline_attributes[:ref]
       @status = pipeline_attributes[:status]
       @duration = pipeline_attributes[:duration].to_i
@@ -22,13 +22,13 @@ module ChatMessage
     end
 
     def pretext
-      ''
+      ""
     end
 
     def attachments
       return message if markdown
 
-      [{ text: format(message), color: attachment_color }]
+      [{text: format(message), color: attachment_color}]
     end
 
     def activity
@@ -36,7 +36,7 @@ module ChatMessage
         title: "Pipeline #{pipeline_link} of #{ref_type} #{branch_link} by #{user_combined_name} #{humanized_status}",
         subtitle: "in #{project_link}",
         text: "in #{pretty_duration(duration)}",
-        image: user_avatar || ''
+        image: user_avatar || "",
       }
     end
 
@@ -48,18 +48,18 @@ module ChatMessage
 
     def humanized_status
       case status
-      when 'success'
-        'passed'
+      when "success"
+        "passed"
       else
         status
       end
     end
 
     def attachment_color
-      if status == 'success'
-        'good'
+      if status == "success"
+        "good"
       else
-        'danger'
+        "danger"
       end
     end
 

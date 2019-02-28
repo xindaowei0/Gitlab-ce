@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require 'yaml'
-require 'set'
+require "yaml"
+require "set"
 
 module Gitlab
   module SidekiqConfig
@@ -12,16 +12,16 @@ module Gitlab
     def self.worker_queues(rails_path = Rails.root.to_s)
       @worker_queues ||= {}
 
-      @worker_queues[rails_path] ||= QUEUE_CONFIG_PATHS.flat_map do |path|
+      @worker_queues[rails_path] ||= QUEUE_CONFIG_PATHS.flat_map { |path|
         full_path = File.join(rails_path, path)
 
         File.exist?(full_path) ? YAML.load_file(full_path) : []
-      end
+      }
     end
 
     # This method is called by `bin/sidekiq-cluster` in EE, which runs outside
     # of bundler/Rails context, so we cannot use any gem or Rails methods.
-    def self.expand_queues(queues, all_queues = self.worker_queues)
+    def self.expand_queues(queues, all_queues = worker_queues)
       return [] if queues.empty?
 
       queues_set = all_queues.to_set
@@ -38,27 +38,27 @@ module Gitlab
 
     def self.config_queues
       @config_queues ||= begin
-        config = YAML.load_file(Rails.root.join('config/sidekiq_queues.yml'))
+        config = YAML.load_file(Rails.root.join("config/sidekiq_queues.yml"))
         config[:queues].map(&:first)
       end
     end
 
     def self.cron_workers
-      @cron_workers ||= Settings.cron_jobs.map { |job_name, options| options['job_class'].constantize }
+      @cron_workers ||= Settings.cron_jobs.map { |job_name, options| options["job_class"].constantize }
     end
 
     def self.workers
-      @workers ||= find_workers(Rails.root.join('app', 'workers'))
+      @workers ||= find_workers(Rails.root.join("app", "workers"))
     end
 
     def self.find_workers(root)
-      concerns = root.join('concerns').to_s
+      concerns = root.join("concerns").to_s
 
-      workers = Dir[root.join('**', '*.rb')]
+      workers = Dir[root.join("**", "*.rb")]
         .reject { |path| path.start_with?(concerns) }
 
       workers.map! do |path|
-        ns = Pathname.new(path).relative_path_from(root).to_s.gsub('.rb', '')
+        ns = Pathname.new(path).relative_path_from(root).to_s.gsub(".rb", "")
 
         ns.camelize.constantize
       end

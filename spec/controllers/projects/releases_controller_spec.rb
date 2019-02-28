@@ -1,28 +1,28 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
+require "spec_helper"
 
 describe Projects::ReleasesController do
   let!(:project) { create(:project, :repository, :public) }
   let!(:user)    { create(:user) }
 
-  describe 'GET #index' do
-    it 'renders a 200' do
+  describe "GET #index" do
+    it "renders a 200" do
       get_index
 
       expect(response.status).to eq(200)
     end
 
-    context 'when the project is private' do
+    context "when the project is private" do
       let!(:project) { create(:project, :repository, :private) }
 
-      it 'renders a 302' do
+      it "renders a 302" do
         get_index
 
         expect(response.status).to eq(302)
       end
 
-      it 'renders a 200 for a logged in developer' do
+      it "renders a 200 for a logged in developer" do
         project.add_developer(user)
         sign_in(user)
 
@@ -31,7 +31,7 @@ describe Projects::ReleasesController do
         expect(response.status).to eq(200)
       end
 
-      it 'renders a 404 when logged in but not in the project' do
+      it "renders a 404 when logged in but not in the project" do
         sign_in(user)
 
         get_index
@@ -44,6 +44,6 @@ describe Projects::ReleasesController do
   private
 
   def get_index
-    get :index, params: { namespace_id: project.namespace, project_id: project }
+    get :index, params: {namespace_id: project.namespace, project_id: project}
   end
 end

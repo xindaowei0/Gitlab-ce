@@ -16,7 +16,7 @@ class ProtectableDropdown
   end
 
   def hash
-    protectable_ref_names.map { |ref_name| { text: ref_name, id: ref_name, title: ref_name } }
+    protectable_ref_names.map { |ref_name| {text: ref_name, id: ref_name, title: ref_name} }
   end
 
   private

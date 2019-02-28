@@ -5,7 +5,7 @@ module QA
         class Main < Page::Base
           include Common
 
-          view 'app/views/projects/edit.html.haml' do
+          view "app/views/projects/edit.html.haml" do
             element :advanced_settings
           end
 

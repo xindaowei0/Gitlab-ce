@@ -42,8 +42,6 @@ class LegacyDiffDiscussion < Discussion
 
     if active?
       {}
-    else
-      nil
     end
   end
 

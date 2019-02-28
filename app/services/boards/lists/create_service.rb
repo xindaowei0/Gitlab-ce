@@ -26,10 +26,11 @@ module Boards
       end
 
       def available_labels_for(board)
-        options = { include_ancestor_groups: true }
+        options = {include_ancestor_groups: true}
 
         if board.group_board?
-          options.merge!(group_id: parent.id, only_group_labels: true)
+          options[:group_id] = parent.id
+          options[:only_group_labels] = true
         else
           options[:project_id] = parent.id
         end
@@ -43,7 +44,7 @@ module Boards
       end
 
       def create_list(board, type, target, position)
-        board.lists.create(type => target, list_type: type, position: position)
+        board.lists.create(type => target, :list_type => type, :position => position)
       end
     end
   end

@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Projects::TransferService do
   include GitHelpers
@@ -8,7 +8,7 @@ describe Projects::TransferService do
   let(:group) { create(:group) }
   let(:project) { create(:project, :repository, :legacy_storage, namespace: user.namespace) }
 
-  context 'namespace -> namespace' do
+  context "namespace -> namespace" do
     before do
       allow_any_instance_of(Gitlab::UploadsTransfer)
         .to receive(:move_project).and_return(true)
@@ -22,30 +22,30 @@ describe Projects::TransferService do
     it { expect(project.namespace).to eq(group) }
   end
 
-  context 'when transfer succeeds' do
+  context "when transfer succeeds" do
     before do
       group.add_owner(user)
     end
 
-    it 'sends notifications' do
+    it "sends notifications" do
       expect_any_instance_of(NotificationService).to receive(:project_was_moved)
 
       transfer_project(project, user, group)
     end
 
-    it 'invalidates the user\'s personal_project_count cache' do
+    it "invalidates the user's personal_project_count cache" do
       expect(user).to receive(:invalidate_personal_projects_count)
 
       transfer_project(project, user, group)
     end
 
-    it 'executes system hooks' do
+    it "executes system hooks" do
       transfer_project(project, user, group) do |service|
         expect(service).to receive(:execute_system_hooks)
       end
     end
 
-    it 'disk path has moved' do
+    it "disk path has moved" do
       old_path = project.repository.disk_path
       old_full_path = project.repository.full_path
 
@@ -57,13 +57,13 @@ describe Projects::TransferService do
       expect(project.disk_path).to start_with(group.path)
     end
 
-    it 'updates project full path in .git/config' do
+    it "updates project full path in .git/config" do
       transfer_project(project, user, group)
 
-      expect(rugged_config['gitlab.fullpath']).to eq "#{group.full_path}/#{project.path}"
+      expect(rugged_config["gitlab.fullpath"]).to eq "#{group.full_path}/#{project.path}"
     end
 
-    it 'updates storage location' do
+    it "updates storage location" do
       transfer_project(project, user, group)
 
       expect(project.project_repository).to have_attributes(
@@ -72,11 +72,11 @@ describe Projects::TransferService do
       )
     end
 
-    context 'new group has a kubernetes cluster' do
+    context "new group has a kubernetes cluster" do
       let(:group_cluster) { create(:cluster, :group, :provided_by_gcp) }
       let(:group) { group_cluster.group }
 
-      let(:token) { 'aaaa' }
+      let(:token) { "aaaa" }
       let(:service_account_creator) { double(Clusters::Gcp::Kubernetes::CreateOrUpdateServiceAccountService, execute: true) }
       let(:secrets_fetcher) { double(Clusters::Gcp::Kubernetes::FetchKubernetesTokenService, execute: token) }
 
@@ -87,7 +87,7 @@ describe Projects::TransferService do
         expect(Clusters::Gcp::Kubernetes::FetchKubernetesTokenService).to receive(:new).and_return(secrets_fetcher)
       end
 
-      it 'creates kubernetes namespace for the project' do
+      it "creates kubernetes namespace for the project" do
         subject
 
         expect(project.kubernetes_namespaces.count).to eq(1)
@@ -99,13 +99,13 @@ describe Projects::TransferService do
     end
   end
 
-  context 'when transfer fails' do
+  context "when transfer fails" do
     let!(:original_path) { project_path(project) }
 
     def attempt_project_transfer(&block)
-      expect do
+      expect {
         transfer_project(project, user, group, &block)
-      end.to raise_error(ActiveRecord::ActiveRecordError)
+      }.to raise_error(ActiveRecord::ActiveRecordError)
     end
 
     before do
@@ -124,17 +124,17 @@ describe Projects::TransferService do
       project_path(project)
     end
 
-    it 'rolls back repo location' do
+    it "rolls back repo location" do
       attempt_project_transfer
 
       expect(gitlab_shell.exists?(project.repository_storage, "#{project.disk_path}.git")).to be(true)
       expect(original_path).to eq current_path
     end
 
-    it 'rolls back project full path in .git/config' do
+    it "rolls back project full path in .git/config" do
       attempt_project_transfer
 
-      expect(rugged_config['gitlab.fullpath']).to eq project.full_path
+      expect(rugged_config["gitlab.fullpath"]).to eq project.full_path
     end
 
     it "doesn't send move notifications" do
@@ -149,7 +149,7 @@ describe Projects::TransferService do
       end
     end
 
-    it 'does not update storage location' do
+    it "does not update storage location" do
       create(:project_repository, project: project)
 
       attempt_project_transfer
@@ -161,22 +161,22 @@ describe Projects::TransferService do
     end
   end
 
-  context 'namespace -> no namespace' do
+  context "namespace -> no namespace" do
     before do
       @result = transfer_project(project, user, nil)
     end
 
     it { expect(@result).to eq false }
     it { expect(project.namespace).to eq(user.namespace) }
-    it { expect(project.errors.messages[:new_namespace].first).to eq 'Please select a new namespace for your project.' }
+    it { expect(project.errors.messages[:new_namespace].first).to eq "Please select a new namespace for your project." }
   end
 
-  context 'disallow transferring of project with tags' do
+  context "disallow transferring of project with tags" do
     let(:container_repository) { create(:container_repository) }
 
     before do
       stub_container_registry_config(enabled: true)
-      stub_container_registry_tags(repository: :any, tags: ['tag'])
+      stub_container_registry_tags(repository: :any, tags: ["tag"])
       project.container_repositories << container_repository
     end
 
@@ -185,7 +185,7 @@ describe Projects::TransferService do
     it { is_expected.to be_falsey }
   end
 
-  context 'namespace -> not allowed namespace' do
+  context "namespace -> not allowed namespace" do
     before do
       @result = transfer_project(project, user, group)
     end
@@ -194,15 +194,15 @@ describe Projects::TransferService do
     it { expect(project.namespace).to eq(user.namespace) }
   end
 
-  context 'namespace which contains orphan repository with same projects path name' do
-    let(:repository_storage) { 'default' }
+  context "namespace which contains orphan repository with same projects path name" do
+    let(:repository_storage) { "default" }
     let(:repository_storage_path) { Gitlab.config.repositories.storages[repository_storage].legacy_disk_path }
 
     before do
       group.add_owner(user)
 
       unless gitlab_shell.create_repository(repository_storage, "#{group.full_path}/#{project.path}", project.full_path)
-        raise 'failed to add repository'
+        raise "failed to add repository"
       end
 
       @result = transfer_project(project, user, group)
@@ -214,36 +214,36 @@ describe Projects::TransferService do
 
     it { expect(@result).to eq false }
     it { expect(project.namespace).to eq(user.namespace) }
-    it { expect(project.errors[:new_namespace]).to include('Cannot move project') }
+    it { expect(project.errors[:new_namespace]).to include("Cannot move project") }
   end
 
-  context 'target namespace containing the same project name' do
+  context "target namespace containing the same project name" do
     before do
       group.add_owner(user)
-      project.update(name: 'new_name')
+      project.update(name: "new_name")
 
-      create(:project, name: 'new_name', group: group, path: 'other')
+      create(:project, name: "new_name", group: group, path: "other")
 
       @result = transfer_project(project, user, group)
     end
 
     it { expect(@result).to eq false }
     it { expect(project.namespace).to eq(user.namespace) }
-    it { expect(project.errors[:new_namespace]).to include('Project with same name or path in target namespace already exists') }
+    it { expect(project.errors[:new_namespace]).to include("Project with same name or path in target namespace already exists") }
   end
 
-  context 'target namespace containing the same project path' do
+  context "target namespace containing the same project path" do
     before do
       group.add_owner(user)
 
-      create(:project, name: 'other-name', path: project.path, group: group)
+      create(:project, name: "other-name", path: project.path, group: group)
 
       @result = transfer_project(project, user, group)
     end
 
     it { expect(@result).to eq false }
     it { expect(project.namespace).to eq(user.namespace) }
-    it { expect(project.errors[:new_namespace]).to include('Project with same name or path in target namespace already exists') }
+    it { expect(project.errors[:new_namespace]).to include("Project with same name or path in target namespace already exists") }
   end
 
   def transfer_project(project, user, new_namespace)
@@ -254,14 +254,14 @@ describe Projects::TransferService do
     service.execute(new_namespace)
   end
 
-  context 'visibility level' do
+  context "visibility level" do
     let(:internal_group) { create(:group, :internal) }
 
     before do
       internal_group.add_owner(user)
     end
 
-    context 'when namespace visibility level < project visibility level' do
+    context "when namespace visibility level < project visibility level" do
       let(:public_project) { create(:project, :public, :repository, namespace: user.namespace) }
 
       before do
@@ -271,7 +271,7 @@ describe Projects::TransferService do
       it { expect(public_project.visibility_level).to eq(internal_group.visibility_level) }
     end
 
-    context 'when namespace visibility level > project visibility level' do
+    context "when namespace visibility level > project visibility level" do
       let(:private_project) { create(:project, :private, :repository, namespace: user.namespace) }
 
       before do
@@ -282,8 +282,8 @@ describe Projects::TransferService do
     end
   end
 
-  context 'missing group labels applied to issues or merge requests' do
-    it 'delegates tranfer to Labels::TransferService' do
+  context "missing group labels applied to issues or merge requests" do
+    it "delegates tranfer to Labels::TransferService" do
       group.add_owner(user)
 
       expect_any_instance_of(Labels::TransferService).to receive(:execute).once.and_call_original
@@ -292,14 +292,14 @@ describe Projects::TransferService do
     end
   end
 
-  context 'when hashed storage in use' do
+  context "when hashed storage in use" do
     let(:hashed_project) { create(:project, :repository, namespace: user.namespace) }
 
     before do
       group.add_owner(user)
     end
 
-    it 'does not move the directory' do
+    it "does not move the directory" do
       old_path = hashed_project.repository.disk_path
       old_full_path = hashed_project.repository.full_path
 
@@ -312,7 +312,7 @@ describe Projects::TransferService do
     end
   end
 
-  describe 'refreshing project authorizations' do
+  describe "refreshing project authorizations" do
     let(:group) { create(:group) }
     let(:owner) { project.namespace.owner }
     let(:group_member) { create(:user) }
@@ -322,14 +322,14 @@ describe Projects::TransferService do
       group.add_user(group_member, GroupMember::DEVELOPER)
     end
 
-    it 'refreshes the permissions of the old and new namespace' do
+    it "refreshes the permissions of the old and new namespace" do
       transfer_project(project, owner, group)
 
       expect(group_member.authorized_projects).to include(project)
       expect(owner.authorized_projects).to include(project)
     end
 
-    it 'only schedules a single job for every user' do
+    it "only schedules a single job for every user" do
       expect(UserProjectAccessChangedService).to receive(:new)
         .with([owner.id, group_member.id])
         .and_call_original

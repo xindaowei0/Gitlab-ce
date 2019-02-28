@@ -12,7 +12,7 @@
 module LfsRequest
   extend ActiveSupport::Concern
 
-  CONTENT_TYPE = 'application/vnd.git-lfs+json'.freeze
+  CONTENT_TYPE = "application/vnd.git-lfs+json"
 
   included do
     before_action :require_lfs_enabled!
@@ -26,8 +26,8 @@ module LfsRequest
 
     render(
       json: {
-        message: 'Git LFS is not enabled on this GitLab server, contact your admin.',
-        documentation_url: help_url
+        message: "Git LFS is not enabled on this GitLab server, contact your admin.",
+        documentation_url: help_url,
       },
       status: :not_implemented
     )
@@ -51,8 +51,8 @@ module LfsRequest
   def render_lfs_forbidden
     render(
       json: {
-        message: 'Access forbidden. Check your access level.',
-        documentation_url: help_url
+        message: "Access forbidden. Check your access level.",
+        documentation_url: help_url,
       },
       content_type: CONTENT_TYPE,
       status: 403
@@ -62,8 +62,8 @@ module LfsRequest
   def render_lfs_not_found
     render(
       json: {
-        message: 'Not found.',
-        documentation_url: help_url
+        message: "Not found.",
+        documentation_url: help_url,
       },
       content_type: CONTENT_TYPE,
       status: 404
@@ -84,7 +84,7 @@ module LfsRequest
   end
 
   def deploy_token_present?
-    user && user.is_a?(DeployToken)
+    user&.is_a?(DeployToken)
   end
 
   def deploy_token

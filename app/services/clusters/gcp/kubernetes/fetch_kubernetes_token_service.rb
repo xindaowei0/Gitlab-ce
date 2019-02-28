@@ -13,7 +13,7 @@ module Clusters
         end
 
         def execute
-          token_base64 = get_secret&.dig('data', 'token')
+          token_base64 = get_secret&.dig("data", "token")
           Base64.decode64(token_base64) if token_base64
         end
 

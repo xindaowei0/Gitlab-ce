@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'opentracing'
+require "opentracing"
 
 module Gitlab
   module Tracing
@@ -21,7 +21,7 @@ module Gitlab
         # Add correlation details to the span if we have them
         correlation_id = Gitlab::CorrelationId.current_id
         if correlation_id
-          span.set_tag('correlation_id', correlation_id)
+          span.set_tag("correlation_id", correlation_id)
         end
 
         begin
@@ -43,7 +43,7 @@ module Gitlab
       end
 
       def log_exception_on_span(span, exception)
-        span.set_tag('error', true)
+        span.set_tag("error", true)
         span.log_kv(kv_tags_for_exception(exception))
       end
 
@@ -51,16 +51,16 @@ module Gitlab
         case exception
         when Exception
           {
-            'event':      'error',
+            'event': "error",
             'error.kind': exception.class.to_s,
-            'message':    Gitlab::UrlSanitizer.sanitize(exception.message),
-            'stack':      exception.backtrace&.join("\n")
+            'message': Gitlab::UrlSanitizer.sanitize(exception.message),
+            'stack': exception.backtrace&.join("\n"),
           }
         else
           {
-            'event':        'error',
-            'error.kind':   exception.class.to_s,
-            'error.object': Gitlab::UrlSanitizer.sanitize(exception.to_s)
+            'event': "error",
+            'error.kind': exception.class.to_s,
+            'error.object': Gitlab::UrlSanitizer.sanitize(exception.to_s),
           }
         end
       end

@@ -4,7 +4,7 @@ module Types
   class ProjectType < BaseObject
     expose_permissions Types::PermissionTypes::Project
 
-    graphql_name 'Project'
+    graphql_name "Project"
 
     field :id, GraphQL::ID_TYPE, null: false
 
@@ -38,23 +38,23 @@ module Types
     field :lfs_enabled, GraphQL::BOOLEAN_TYPE, null: true
     field :merge_requests_ff_only_enabled, GraphQL::BOOLEAN_TYPE, null: true
 
-    field :avatar_url, GraphQL::STRING_TYPE, null: true, resolve: -> (project, args, ctx) do
+    field :avatar_url, GraphQL::STRING_TYPE, null: true, resolve: ->(project, args, ctx) do
       project.avatar_url(only_path: false)
     end
 
     %i[issues merge_requests wiki snippets].each do |feature|
-      field "#{feature}_enabled", GraphQL::BOOLEAN_TYPE, null: true, resolve: -> (project, args, ctx) do
+      field "#{feature}_enabled", GraphQL::BOOLEAN_TYPE, null: true, resolve: ->(project, args, ctx) do
         project.feature_available?(feature, ctx[:current_user])
       end
     end
 
-    field :jobs_enabled, GraphQL::BOOLEAN_TYPE, null: true, resolve: -> (project, args, ctx) do
+    field :jobs_enabled, GraphQL::BOOLEAN_TYPE, null: true, resolve: ->(project, args, ctx) do
       project.feature_available?(:builds, ctx[:current_user])
     end
 
     field :public_jobs, GraphQL::BOOLEAN_TYPE, method: :public_builds, null: true
 
-    field :open_issues_count, GraphQL::INT_TYPE, null: true, resolve: -> (project, args, ctx) do
+    field :open_issues_count, GraphQL::INT_TYPE, null: true, resolve: ->(project, args, ctx) do
       project.open_issues_count if project.feature_available?(:issues, ctx[:current_user])
     end
 
@@ -67,30 +67,30 @@ module Types
     field :printing_merge_request_link_enabled, GraphQL::BOOLEAN_TYPE, null: true
 
     field :merge_requests,
-          Types::MergeRequestType.connection_type,
-          null: true,
-          resolver: Resolvers::MergeRequestsResolver,
-          authorize: :read_merge_request
+      Types::MergeRequestType.connection_type,
+      null: true,
+      resolver: Resolvers::MergeRequestsResolver,
+      authorize: :read_merge_request
 
     field :merge_request,
-          Types::MergeRequestType,
-          null: true,
-          resolver: Resolvers::MergeRequestsResolver.single,
-          authorize: :read_merge_request
+      Types::MergeRequestType,
+      null: true,
+      resolver: Resolvers::MergeRequestsResolver.single,
+      authorize: :read_merge_request
 
     field :issues,
-          Types::IssueType.connection_type,
-          null: true,
-          resolver: Resolvers::IssuesResolver
+      Types::IssueType.connection_type,
+      null: true,
+      resolver: Resolvers::IssuesResolver
 
     field :issue,
-          Types::IssueType,
-          null: true,
-          resolver: Resolvers::IssuesResolver.single
+      Types::IssueType,
+      null: true,
+      resolver: Resolvers::IssuesResolver.single
 
     field :pipelines,
-          Types::Ci::PipelineType.connection_type,
-          null: false,
-          resolver: Resolvers::ProjectPipelinesResolver
+      Types::Ci::PipelineType.connection_type,
+      null: false,
+      resolver: Resolvers::ProjectPipelinesResolver
   end
 end

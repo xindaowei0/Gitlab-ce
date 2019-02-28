@@ -1,5 +1,5 @@
-require 'spec_helper'
-require Rails.root.join('db', 'post_migrate', '20170628080858_migrate_stage_id_reference_in_background')
+require "spec_helper"
+require Rails.root.join("db", "post_migrate", "20170628080858_migrate_stage_id_reference_in_background")
 
 describe MigrateStageIdReferenceInBackground, :migration, :sidekiq do
   let(:jobs) { table(:ci_builds) }
@@ -11,26 +11,26 @@ describe MigrateStageIdReferenceInBackground, :migration, :sidekiq do
     stub_const("#{described_class.name}::BATCH_SIZE", 3)
     stub_const("#{described_class.name}::RANGE_SIZE", 2)
 
-    projects.create!(id: 123, name: 'gitlab1', path: 'gitlab1')
-    projects.create!(id: 345, name: 'gitlab2', path: 'gitlab2')
+    projects.create!(id: 123, name: "gitlab1", path: "gitlab1")
+    projects.create!(id: 345, name: "gitlab2", path: "gitlab2")
 
-    pipelines.create!(id: 1, project_id: 123, ref: 'master', sha: 'adf43c3a')
-    pipelines.create!(id: 2, project_id: 345, ref: 'feature', sha: 'cdf43c3c')
+    pipelines.create!(id: 1, project_id: 123, ref: "master", sha: "adf43c3a")
+    pipelines.create!(id: 2, project_id: 345, ref: "feature", sha: "cdf43c3c")
 
-    jobs.create!(id: 1, commit_id: 1, project_id: 123, stage_idx: 2, stage: 'build')
-    jobs.create!(id: 2, commit_id: 1, project_id: 123, stage_idx: 2, stage: 'build')
-    jobs.create!(id: 3, commit_id: 1, project_id: 123, stage_idx: 1, stage: 'test')
-    jobs.create!(id: 4, commit_id: 1, project_id: 123, stage_idx: 3, stage: 'deploy')
-    jobs.create!(id: 5, commit_id: 2, project_id: 345, stage_idx: 1, stage: 'test')
+    jobs.create!(id: 1, commit_id: 1, project_id: 123, stage_idx: 2, stage: "build")
+    jobs.create!(id: 2, commit_id: 1, project_id: 123, stage_idx: 2, stage: "build")
+    jobs.create!(id: 3, commit_id: 1, project_id: 123, stage_idx: 1, stage: "test")
+    jobs.create!(id: 4, commit_id: 1, project_id: 123, stage_idx: 3, stage: "deploy")
+    jobs.create!(id: 5, commit_id: 2, project_id: 345, stage_idx: 1, stage: "test")
 
-    stages.create(id: 101, pipeline_id: 1, project_id: 123, name: 'test')
-    stages.create(id: 102, pipeline_id: 1, project_id: 123, name: 'build')
-    stages.create(id: 103, pipeline_id: 1, project_id: 123, name: 'deploy')
+    stages.create(id: 101, pipeline_id: 1, project_id: 123, name: "test")
+    stages.create(id: 102, pipeline_id: 1, project_id: 123, name: "build")
+    stages.create(id: 103, pipeline_id: 1, project_id: 123, name: "deploy")
 
-    jobs.create!(id: 6, commit_id: 2, project_id: 345, stage_id: 101, stage_idx: 1, stage: 'test')
+    jobs.create!(id: 6, commit_id: 2, project_id: 345, stage_id: 101, stage_idx: 1, stage: "test")
   end
 
-  it 'correctly schedules background migrations' do
+  it "correctly schedules background migrations" do
     Sidekiq::Testing.fake! do
       Timecop.freeze do
         migrate!
@@ -43,7 +43,7 @@ describe MigrateStageIdReferenceInBackground, :migration, :sidekiq do
     end
   end
 
-  it 'schedules background migrations' do
+  it "schedules background migrations" do
     perform_enqueued_jobs do
       expect(jobs.where(stage_id: nil).count).to eq 5
 

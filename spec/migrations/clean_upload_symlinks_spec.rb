@@ -1,13 +1,13 @@
-require 'spec_helper'
-require Rails.root.join('db', 'post_migrate', '20170406111121_clean_upload_symlinks.rb')
+require "spec_helper"
+require Rails.root.join("db", "post_migrate", "20170406111121_clean_upload_symlinks.rb")
 
 describe CleanUploadSymlinks do
   let(:migration) { described_class.new }
   let(:test_dir) { File.join(Rails.root, "tmp", "tests", "move_uploads_test") }
   let(:uploads_dir) { File.join(test_dir, "public", "uploads") }
   let(:new_uploads_dir) { File.join(uploads_dir, "-", "system") }
-  let(:original_path) { File.join(new_uploads_dir, 'user') }
-  let(:symlink_path) { File.join(uploads_dir, 'user') }
+  let(:original_path) { File.join(new_uploads_dir, "user") }
+  let(:symlink_path) { File.join(uploads_dir, "user") }
 
   before do
     FileUtils.remove_dir(test_dir) if File.directory?(test_dir)
@@ -22,20 +22,20 @@ describe CleanUploadSymlinks do
       FileUtils.ln_s(original_path, symlink_path)
     end
 
-    it 'removes the symlink' do
+    it "removes the symlink" do
       migration.up
 
       expect(File.symlink?(symlink_path)).to be(false)
     end
   end
 
-  describe '#down' do
+  describe "#down" do
     before do
       FileUtils.mkdir_p(File.join(original_path))
-      FileUtils.touch(File.join(original_path, 'dummy.file'))
+      FileUtils.touch(File.join(original_path, "dummy.file"))
     end
 
-    it 'creates a symlink' do
+    it "creates a symlink" do
       expected_path = File.join(symlink_path, "dummy.file")
       migration.down
 

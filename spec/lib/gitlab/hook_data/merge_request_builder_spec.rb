@@ -1,13 +1,13 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::HookData::MergeRequestBuilder do
   set(:merge_request) { create(:merge_request) }
   let(:builder) { described_class.new(merge_request) }
 
-  describe '#build' do
+  describe "#build" do
     let(:data) { builder.build }
 
-    it 'includes safe attribute' do
+    it "includes safe attribute" do
       %w[
         assignee_id
         author_id
@@ -41,13 +41,13 @@ describe Gitlab::HookData::MergeRequestBuilder do
 
     %i[source target].each do |key|
       describe "#{key} key" do
-        include_examples 'project hook data', project_key: key do
+        include_examples "project hook data", project_key: key do
           let(:project) { merge_request.public_send("#{key}_project") }
         end
       end
     end
 
-    it 'includes additional attrs' do
+    it "includes additional attrs" do
       expect(data).to include(:source)
       expect(data).to include(:target)
       expect(data).to include(:last_commit)
@@ -57,11 +57,11 @@ describe Gitlab::HookData::MergeRequestBuilder do
       expect(data).to include(:human_total_time_spent)
     end
 
-    context 'when the MR has an image in the description' do
-      let(:mr_with_description) { create(:merge_request, description: 'test![MR_Image](/uploads/abc/MR_Image.png)') }
+    context "when the MR has an image in the description" do
+      let(:mr_with_description) { create(:merge_request, description: "test![MR_Image](/uploads/abc/MR_Image.png)") }
       let(:builder) { described_class.new(mr_with_description) }
 
-      it 'sets the image to use an absolute URL' do
+      it "sets the image to use an absolute URL" do
         expected_path = "#{mr_with_description.project.path_with_namespace}/uploads/abc/MR_Image.png"
 
         expect(data[:description])

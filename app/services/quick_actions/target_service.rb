@@ -4,11 +4,11 @@ module QuickActions
   class TargetService < BaseService
     def execute(type, type_id)
       case type&.downcase
-      when 'issue'
+      when "issue"
         issue(type_id)
-      when 'mergerequest'
+      when "mergerequest"
         merge_request(type_id)
-      when 'commit'
+      when "commit"
         commit(type_id)
       end
     end

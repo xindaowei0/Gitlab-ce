@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'backup/files'
+require "backup/files"
 
 module Backup
   class Registry < Files
@@ -9,7 +9,7 @@ module Backup
     def initialize(progress)
       @progress = progress
 
-      super('registry', Settings.registry.path)
+      super("registry", Settings.registry.path)
     end
   end
 end

@@ -14,9 +14,9 @@ class UpdateMergeRequestsWorker
     return unless user
 
     # TODO: remove this benchmarking when we have rich logging
-    time = Benchmark.measure do
+    time = Benchmark.measure {
       MergeRequests::RefreshService.new(project, user).execute(oldrev, newrev, ref)
-    end
+    }
 
     args_log = [
       "elapsed=#{time.real}",
@@ -24,8 +24,8 @@ class UpdateMergeRequestsWorker
       "user_id=#{user_id}",
       "oldrev=#{oldrev}",
       "newrev=#{newrev}",
-      "ref=#{ref}"
-    ].join(',')
+      "ref=#{ref}",
+    ].join(",")
 
     Rails.logger.info("UpdateMergeRequestsWorker#perform #{args_log}") if time.real > LOG_TIME_THRESHOLD
   end

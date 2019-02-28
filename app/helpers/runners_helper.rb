@@ -6,13 +6,13 @@ module RunnersHelper
     case status
     when :not_connected
       content_tag :i, nil,
-                  class: "fa fa-warning",
-                  title: "New runner. Has not connected yet"
+        class: "fa fa-warning",
+        title: "New runner. Has not connected yet"
 
     when :online, :offline, :paused
       content_tag :i, nil,
-                  class: "fa fa-circle runner-status-#{status}",
-                  title: "Runner is #{status}, last contact was #{time_ago_in_words(runner.contacted_at)} ago"
+        class: "fa fa-circle runner-status-#{status}",
+        title: "Runner is #{status}, last contact was #{time_ago_in_words(runner.contacted_at)} ago"
     end
   end
 
@@ -20,7 +20,7 @@ module RunnersHelper
     display_name = truncate(runner.display_name, length: 15)
     id = "\##{runner.id}"
 
-    if current_user && current_user.admin
+    if current_user&.admin
       link_to admin_runner_path(runner) do
         display_name + id
       end
@@ -32,7 +32,7 @@ module RunnersHelper
   # Due to inability of performing sorting of runners by cached "contacted_at" values we have to show uncached values if sorting by "contacted_asc" is requested.
   # Please refer to the following issue for more details: https://gitlab.com/gitlab-org/gitlab-ce/issues/55920
   def runner_contacted_at(runner)
-    if params[:sort] == 'contacted_asc'
+    if params[:sort] == "contacted_asc"
       runner.uncached_contacted_at
     else
       runner.contacted_at

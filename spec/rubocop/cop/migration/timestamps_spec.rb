@@ -1,16 +1,16 @@
-require 'spec_helper'
+require "spec_helper"
 
-require 'rubocop'
-require 'rubocop/rspec/support'
+require "rubocop"
+require "rubocop/rspec/support"
 
-require_relative '../../../../rubocop/cop/migration/timestamps'
+require_relative "../../../../rubocop/cop/migration/timestamps"
 
 describe RuboCop::Cop::Migration::Timestamps do
   include CopHelper
 
   subject(:cop) { described_class.new }
   let(:migration_with_timestamps) do
-    %q(
+    '
       class Users < ActiveRecord::Migration[4.2]
         DOWNTIME = false
 
@@ -22,11 +22,11 @@ describe RuboCop::Cop::Migration::Timestamps do
           end
         end
       end
-    )
+    '
   end
 
   let(:migration_without_timestamps) do
-    %q(
+    '
       class Users < ActiveRecord::Migration[4.2]
         DOWNTIME = false
 
@@ -37,11 +37,11 @@ describe RuboCop::Cop::Migration::Timestamps do
           end
         end
       end
-    )
+    '
   end
 
   let(:migration_with_timestamps_with_timezone) do
-    %q(
+    '
       class Users < ActiveRecord::Migration[4.2]
         DOWNTIME = false
 
@@ -53,10 +53,10 @@ describe RuboCop::Cop::Migration::Timestamps do
           end
         end
       end
-    )
+    '
   end
 
-  context 'in migration' do
+  context "in migration" do
     before do
       allow(cop).to receive(:in_migration?).and_return(true)
     end
@@ -87,8 +87,8 @@ describe RuboCop::Cop::Migration::Timestamps do
     end
   end
 
-  context 'outside of migration' do
-    it 'registers no offense' do
+  context "outside of migration" do
+    it "registers no offense" do
       inspect_source(migration_with_timestamps)
       inspect_source(migration_without_timestamps)
       inspect_source(migration_with_timestamps_with_timezone)

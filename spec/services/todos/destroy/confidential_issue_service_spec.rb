@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Todos::Destroy::ConfidentialIssueService do
   let(:project)        { create(:project, :public) }
@@ -16,7 +16,7 @@ describe Todos::Destroy::ConfidentialIssueService do
   let!(:todo_issue_guest)        { create(:todo, user: guest, target: issue, project: project) }
   let!(:todo_another_non_member) { create(:todo, user: user, project: project) }
 
-  describe '#execute' do
+  describe "#execute" do
     before do
       project.add_developer(project_member)
       project.add_guest(guest)
@@ -24,18 +24,18 @@ describe Todos::Destroy::ConfidentialIssueService do
 
     subject { described_class.new(issue.id).execute }
 
-    context 'when provided issue is confidential' do
+    context "when provided issue is confidential" do
       before do
         issue.update!(confidential: true)
       end
 
-      it 'removes issue todos for users who can not access the confidential issue' do
+      it "removes issue todos for users who can not access the confidential issue" do
         expect { subject }.to change { Todo.count }.from(6).to(4)
       end
     end
 
-    context 'when provided issue is not confidential' do
-      it 'does not remove any todos' do
+    context "when provided issue is not confidential" do
+      it "does not remove any todos" do
         expect { subject }.not_to change { Todo.count }
       end
     end

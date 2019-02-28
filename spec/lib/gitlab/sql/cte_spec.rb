@@ -1,23 +1,23 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::SQL::CTE, :postgresql do
-  describe '#to_arel' do
-    it 'generates an Arel relation for the CTE body' do
+  describe "#to_arel" do
+    it "generates an Arel relation for the CTE body" do
       relation = User.where(id: 1)
       cte = described_class.new(:cte_name, relation)
       sql = cte.to_arel.to_sql
       name = ActiveRecord::Base.connection.quote_table_name(:cte_name)
 
-      sql1 = ActiveRecord::Base.connection.unprepared_statement do
+      sql1 = ActiveRecord::Base.connection.unprepared_statement {
         relation.except(:order).to_sql
-      end
+      }
 
       expect(sql).to eq("#{name} AS (#{sql1})")
     end
   end
 
-  describe '#alias_to' do
-    it 'returns an alias for the CTE' do
+  describe "#alias_to" do
+    it "returns an alias for the CTE" do
       cte = described_class.new(:cte_name, nil)
       table = Arel::Table.new(:kittens)
 
@@ -28,8 +28,8 @@ describe Gitlab::SQL::CTE, :postgresql do
     end
   end
 
-  describe '#apply_to' do
-    it 'applies a CTE to an ActiveRecord::Relation' do
+  describe "#apply_to" do
+    it "applies a CTE to an ActiveRecord::Relation" do
       user = create(:user)
       cte = described_class.new(:cte_name, User.where(id: user.id))
 

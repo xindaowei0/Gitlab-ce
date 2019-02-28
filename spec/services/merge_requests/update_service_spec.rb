@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe MergeRequests::UpdateService, :mailer do
   include ProjectForksHelper
@@ -11,7 +11,7 @@ describe MergeRequests::UpdateService, :mailer do
   let(:label2) { create(:label) }
 
   let(:merge_request) do
-    create(:merge_request, :simple, title: 'Old title',
+    create(:merge_request, :simple, title: "Old title",
                                     description: "FYI #{user2.to_reference}",
                                     assignee_id: user3.id,
                                     source_project: project,
@@ -24,10 +24,10 @@ describe MergeRequests::UpdateService, :mailer do
     project.add_developer(user3)
   end
 
-  describe 'execute' do
+  describe "execute" do
     def find_note(starting_with)
       @merge_request.notes.find do |note|
-        note && note.note.start_with?(starting_with)
+        note&.note&.start_with?(starting_with)
       end
     end
 
@@ -35,7 +35,7 @@ describe MergeRequests::UpdateService, :mailer do
       @merge_request
         .notes
         .joins(:system_note_metadata)
-        .where(system_note_metadata: { action: action })
+        .where(system_note_metadata: {action: action})
     end
 
     def update_merge_request(opts)
@@ -43,17 +43,17 @@ describe MergeRequests::UpdateService, :mailer do
       @merge_request.reload
     end
 
-    context 'valid params' do
+    context "valid params" do
       let(:opts) do
         {
-          title: 'New title',
-          description: 'Also please fix',
+          title: "New title",
+          description: "Also please fix",
           assignee_id: user2.id,
-          state_event: 'close',
+          state_event: "close",
           label_ids: [label.id],
-          target_branch: 'target',
-          force_remove_source_branch: '1',
-          discussion_locked: true
+          target_branch: "target",
+          force_remove_source_branch: "1",
+          discussion_locked: true,
         }
       end
 
@@ -68,33 +68,33 @@ describe MergeRequests::UpdateService, :mailer do
         end
       end
 
-      it 'matches base expectations' do
+      it "matches base expectations" do
         expect(@merge_request).to be_valid
-        expect(@merge_request.title).to eq('New title')
+        expect(@merge_request.title).to eq("New title")
         expect(@merge_request.assignee).to eq(user2)
         expect(@merge_request).to be_closed
         expect(@merge_request.labels.count).to eq(1)
         expect(@merge_request.labels.first.title).to eq(label.name)
-        expect(@merge_request.target_branch).to eq('target')
-        expect(@merge_request.merge_params['force_remove_source_branch']).to eq('1')
+        expect(@merge_request.target_branch).to eq("target")
+        expect(@merge_request.merge_params["force_remove_source_branch"]).to eq("1")
         expect(@merge_request.discussion_locked).to be_truthy
       end
 
-      it 'executes hooks with update action' do
+      it "executes hooks with update action" do
         expect(service).to have_received(:execute_hooks)
           .with(
             @merge_request,
-            'update',
+            "update",
             old_associations: {
               labels: [],
               mentioned_users: [user2],
               assignees: [user3],
-              total_time_spent: 0
+              total_time_spent: 0,
             }
           )
       end
 
-      it 'sends email to user2 about assign of new merge request and email to user3 about merge request unassignment' do
+      it "sends email to user2 about assign of new merge request and email to user3 about merge request unassignment" do
         deliveries = ActionMailer::Base.deliveries
         email = deliveries.last
         recipients = deliveries.last(2).map(&:to).flatten
@@ -102,14 +102,14 @@ describe MergeRequests::UpdateService, :mailer do
         expect(email.subject).to include(merge_request.title)
       end
 
-      it 'creates system note about merge_request reassign' do
-        note = find_note('assigned to')
+      it "creates system note about merge_request reassign" do
+        note = find_note("assigned to")
 
         expect(note).not_to be_nil
         expect(note.note).to include "assigned to #{user2.to_reference}"
       end
 
-      it 'creates a resource label event' do
+      it "creates a resource label event" do
         event = merge_request.resource_label_events.last
 
         expect(event).not_to be_nil
@@ -117,40 +117,40 @@ describe MergeRequests::UpdateService, :mailer do
         expect(event.user_id).to eq user.id
       end
 
-      it 'creates system note about title change' do
-        note = find_note('changed title')
+      it "creates system note about title change" do
+        note = find_note("changed title")
 
         expect(note).not_to be_nil
-        expect(note.note).to eq 'changed title from **{-Old-} title** to **{+New+} title**'
+        expect(note.note).to eq "changed title from **{-Old-} title** to **{+New+} title**"
       end
 
-      it 'creates system note about description change' do
-        note = find_note('changed the description')
+      it "creates system note about description change" do
+        note = find_note("changed the description")
 
         expect(note).not_to be_nil
-        expect(note.note).to eq('changed the description')
+        expect(note.note).to eq("changed the description")
       end
 
-      it 'creates system note about branch change' do
-        note = find_note('changed target')
+      it "creates system note about branch change" do
+        note = find_note("changed target")
 
         expect(note).not_to be_nil
-        expect(note.note).to eq 'changed target branch from `master` to `target`'
+        expect(note.note).to eq "changed target branch from `master` to `target`"
       end
 
-      it 'creates system note about discussion lock' do
-        note = find_note('locked this merge request')
+      it "creates system note about discussion lock" do
+        note = find_note("locked this merge request")
 
         expect(note).not_to be_nil
-        expect(note.note).to eq 'locked this merge request'
+        expect(note.note).to eq "locked this merge request"
       end
 
-      context 'when not including source branch removal options' do
+      context "when not including source branch removal options" do
         before do
           opts.delete(:force_remove_source_branch)
         end
 
-        it 'maintains the original options' do
+        it "maintains the original options" do
           update_merge_request(opts)
 
           expect(@merge_request.merge_params["force_remove_source_branch"]).to eq("1")
@@ -158,18 +158,18 @@ describe MergeRequests::UpdateService, :mailer do
       end
     end
 
-    context 'merge' do
+    context "merge" do
       let(:opts) do
         {
-          merge: merge_request.diff_head_sha
+          merge: merge_request.diff_head_sha,
         }
       end
 
       let(:service) { described_class.new(project, user, opts) }
 
-      context 'without pipeline' do
+      context "without pipeline" do
         before do
-          merge_request.merge_error = 'Error'
+          merge_request.merge_error = "Error"
 
           perform_enqueued_jobs do
             service.execute(merge_request)
@@ -177,20 +177,20 @@ describe MergeRequests::UpdateService, :mailer do
           end
         end
 
-        it 'merges the MR' do
+        it "merges the MR" do
           expect(@merge_request).to be_valid
-          expect(@merge_request.state).to eq('merged')
+          expect(@merge_request.state).to eq("merged")
           expect(@merge_request.merge_error).to be_nil
         end
       end
 
-      context 'with finished pipeline' do
+      context "with finished pipeline" do
         before do
           create(:ci_pipeline_with_one_job,
             project: project,
-            ref:     merge_request.source_branch,
-            sha:     merge_request.diff_head_sha,
-            status:  :success)
+            ref: merge_request.source_branch,
+            sha: merge_request.diff_head_sha,
+            status: :success)
 
           perform_enqueued_jobs do
             @merge_request = service.execute(merge_request)
@@ -198,13 +198,13 @@ describe MergeRequests::UpdateService, :mailer do
           end
         end
 
-        it 'merges the MR' do
+        it "merges the MR" do
           expect(@merge_request).to be_valid
-          expect(@merge_request.state).to eq('merged')
+          expect(@merge_request.state).to eq("merged")
         end
       end
 
-      context 'with active pipeline' do
+      context "with active pipeline" do
         before do
           service_mock = double
           create(
@@ -223,12 +223,12 @@ describe MergeRequests::UpdateService, :mailer do
         it { service.execute(merge_request) }
       end
 
-      context 'with a non-authorised user' do
+      context "with a non-authorised user" do
         let(:visitor) { create(:user) }
         let(:service) { described_class.new(project, visitor, opts) }
 
         before do
-          merge_request.update_attribute(:merge_error, 'Error')
+          merge_request.update_attribute(:merge_error, "Error")
 
           perform_enqueued_jobs do
             @merge_request = service.execute(merge_request)
@@ -236,16 +236,16 @@ describe MergeRequests::UpdateService, :mailer do
           end
         end
 
-        it 'does not merge the MR' do
-          expect(@merge_request.state).to eq('opened')
+        it "does not merge the MR" do
+          expect(@merge_request.state).to eq("opened")
           expect(@merge_request.merge_error).not_to be_nil
         end
       end
 
-      context 'MR can not be merged when note sha != MR sha' do
+      context "MR can not be merged when note sha != MR sha" do
         let(:opts) do
           {
-            merge: 'other_commit'
+            merge: "other_commit",
           }
         end
 
@@ -256,51 +256,51 @@ describe MergeRequests::UpdateService, :mailer do
           end
         end
 
-        it { expect(@merge_request.state).to eq('opened') }
+        it { expect(@merge_request.state).to eq("opened") }
       end
     end
 
-    context 'todos' do
+    context "todos" do
       let!(:pending_todo) { create(:todo, :assigned, user: user, project: project, target: merge_request, author: user2) }
 
-      context 'when the title change' do
+      context "when the title change" do
         before do
-          update_merge_request({ title: 'New title' })
+          update_merge_request({title: "New title"})
         end
 
-        it 'marks pending todos as done' do
+        it "marks pending todos as done" do
           expect(pending_todo.reload).to be_done
         end
 
-        it 'does not create any new todos' do
+        it "does not create any new todos" do
           expect(Todo.count).to eq(1)
         end
       end
 
-      context 'when the description change' do
+      context "when the description change" do
         before do
-          update_merge_request({ description: "Also please fix #{user2.to_reference} #{user3.to_reference}" })
+          update_merge_request({description: "Also please fix #{user2.to_reference} #{user3.to_reference}"})
         end
 
-        it 'marks pending todos as done' do
+        it "marks pending todos as done" do
           expect(pending_todo.reload).to be_done
         end
 
-        it 'creates only 1 new todo' do
+        it "creates only 1 new todo" do
           expect(Todo.count).to eq(2)
         end
       end
 
-      context 'when is reassigned' do
+      context "when is reassigned" do
         before do
-          update_merge_request({ assignee: user2 })
+          update_merge_request({assignee: user2})
         end
 
-        it 'marks previous assignee pending todos as done' do
+        it "marks previous assignee pending todos as done" do
           expect(pending_todo.reload).to be_done
         end
 
-        it 'creates a pending todo for new assignee' do
+        it "creates a pending todo for new assignee" do
           attributes = {
             project: project,
             author: user,
@@ -308,14 +308,14 @@ describe MergeRequests::UpdateService, :mailer do
             target_id: merge_request.id,
             target_type: merge_request.class.name,
             action: Todo::ASSIGNED,
-            state: :pending
+            state: :pending,
           }
 
           expect(Todo.where(attributes).count).to eq 1
         end
       end
 
-      context 'when the milestone is removed' do
+      context "when the milestone is removed" do
         let!(:non_subscriber) { create(:user) }
 
         let!(:subscriber) do
@@ -325,9 +325,9 @@ describe MergeRequests::UpdateService, :mailer do
           end
         end
 
-        it_behaves_like 'system notes for milestones'
+        it_behaves_like "system notes for milestones"
 
-        it 'sends notifications for subscribers of changed milestone' do
+        it "sends notifications for subscribers of changed milestone" do
           merge_request.milestone = create(:milestone)
 
           merge_request.save
@@ -341,7 +341,7 @@ describe MergeRequests::UpdateService, :mailer do
         end
       end
 
-      context 'when the milestone is changed' do
+      context "when the milestone is changed" do
         let!(:non_subscriber) { create(:user) }
 
         let!(:subscriber) do
@@ -351,15 +351,15 @@ describe MergeRequests::UpdateService, :mailer do
           end
         end
 
-        it 'marks pending todos as done' do
-          update_merge_request({ milestone: create(:milestone) })
+        it "marks pending todos as done" do
+          update_merge_request({milestone: create(:milestone)})
 
           expect(pending_todo.reload).to be_done
         end
 
-        it_behaves_like 'system notes for milestones'
+        it_behaves_like "system notes for milestones"
 
-        it 'sends notifications for subscribers of changed milestone' do
+        it "sends notifications for subscribers of changed milestone" do
           perform_enqueued_jobs do
             update_merge_request(milestone: create(:milestone))
           end
@@ -369,24 +369,24 @@ describe MergeRequests::UpdateService, :mailer do
         end
       end
 
-      context 'when the labels change' do
+      context "when the labels change" do
         before do
           Timecop.freeze(1.minute.from_now) do
-            update_merge_request({ label_ids: [label.id] })
+            update_merge_request({label_ids: [label.id]})
           end
         end
 
-        it 'marks pending todos as done' do
+        it "marks pending todos as done" do
           expect(pending_todo.reload).to be_done
         end
 
-        it 'updates updated_at' do
+        it "updates updated_at" do
           expect(merge_request.reload.updated_at).to be > Time.now
         end
       end
 
-      context 'when the assignee changes' do
-        it 'updates open merge request counter for assignees when merge request is reassigned' do
+      context "when the assignee changes" do
+        it "updates open merge request counter for assignees when merge request is reassigned" do
           update_merge_request(assignee_id: user2.id)
 
           expect(user3.assigned_open_merge_requests_count).to eq 0
@@ -394,18 +394,18 @@ describe MergeRequests::UpdateService, :mailer do
         end
       end
 
-      context 'when the target branch change' do
+      context "when the target branch change" do
         before do
-          update_merge_request({ target_branch: 'target' })
+          update_merge_request({target_branch: "target"})
         end
 
-        it 'marks pending todos as done' do
+        it "marks pending todos as done" do
           expect(pending_todo.reload).to be_done
         end
       end
     end
 
-    context 'when the issue is relabeled' do
+    context "when the issue is relabeled" do
       let!(:non_subscriber) { create(:user) }
       let!(:subscriber) { create(:user) { |u| label.toggle_subscription(u, project) } }
 
@@ -414,8 +414,8 @@ describe MergeRequests::UpdateService, :mailer do
         project.add_developer(subscriber)
       end
 
-      it 'sends notifications for subscribers of newly added labels' do
-        opts = { label_ids: [label.id] }
+      it "sends notifications for subscribers of newly added labels" do
+        opts = {label_ids: [label.id]}
 
         perform_enqueued_jobs do
           @merge_request = described_class.new(project, user, opts).execute(merge_request)
@@ -425,13 +425,13 @@ describe MergeRequests::UpdateService, :mailer do
         should_not_email(non_subscriber)
       end
 
-      context 'when issue has the `label` label' do
+      context "when issue has the `label` label" do
         before do
           merge_request.labels << label
         end
 
-        it 'does not send notifications for existing labels' do
-          opts = { label_ids: [label.id, label2.id] }
+        it "does not send notifications for existing labels" do
+          opts = {label_ids: [label.id, label2.id]}
 
           perform_enqueued_jobs do
             @merge_request = described_class.new(project, user, opts).execute(merge_request)
@@ -441,8 +441,8 @@ describe MergeRequests::UpdateService, :mailer do
           should_not_email(non_subscriber)
         end
 
-        it 'does not send notifications for removed labels' do
-          opts = { label_ids: [label2.id] }
+        it "does not send notifications for removed labels" do
+          opts = {label_ids: [label2.id]}
 
           perform_enqueued_jobs do
             @merge_request = described_class.new(project, user, opts).execute(merge_request)
@@ -454,62 +454,62 @@ describe MergeRequests::UpdateService, :mailer do
       end
     end
 
-    context 'updating mentions' do
+    context "updating mentions" do
       let(:mentionable) { merge_request }
-      include_examples 'updating mentions', described_class
+      include_examples "updating mentions", described_class
     end
 
-    context 'when MergeRequest has tasks' do
+    context "when MergeRequest has tasks" do
       before do
-        update_merge_request({ description: "- [ ] Task 1\n- [ ] Task 2" })
+        update_merge_request({description: "- [ ] Task 1\n- [ ] Task 2"})
       end
 
       it { expect(@merge_request.tasks?).to eq(true) }
 
-      it_behaves_like 'updating a single task'
+      it_behaves_like "updating a single task"
 
-      context 'when tasks are marked as completed' do
+      context "when tasks are marked as completed" do
         before do
-          update_merge_request({ description: "- [x] Task 1\n- [X] Task 2" })
+          update_merge_request({description: "- [x] Task 1\n- [X] Task 2"})
         end
 
-        it 'creates system note about task status change' do
-          note1 = find_note('marked the task **Task 1** as completed')
-          note2 = find_note('marked the task **Task 2** as completed')
+        it "creates system note about task status change" do
+          note1 = find_note("marked the task **Task 1** as completed")
+          note2 = find_note("marked the task **Task 2** as completed")
 
           expect(note1).not_to be_nil
           expect(note2).not_to be_nil
 
-          description_notes = find_notes('description')
+          description_notes = find_notes("description")
           expect(description_notes.length).to eq(1)
         end
       end
 
-      context 'when tasks are marked as incomplete' do
+      context "when tasks are marked as incomplete" do
         before do
-          update_merge_request({ description: "- [x] Task 1\n- [X] Task 2" })
-          update_merge_request({ description: "- [ ] Task 1\n- [ ] Task 2" })
+          update_merge_request({description: "- [x] Task 1\n- [X] Task 2"})
+          update_merge_request({description: "- [ ] Task 1\n- [ ] Task 2"})
         end
 
-        it 'creates system note about task status change' do
-          note1 = find_note('marked the task **Task 1** as incomplete')
-          note2 = find_note('marked the task **Task 2** as incomplete')
+        it "creates system note about task status change" do
+          note1 = find_note("marked the task **Task 1** as incomplete")
+          note2 = find_note("marked the task **Task 2** as incomplete")
 
           expect(note1).not_to be_nil
           expect(note2).not_to be_nil
 
-          description_notes = find_notes('description')
+          description_notes = find_notes("description")
           expect(description_notes.length).to eq(1)
         end
       end
     end
 
-    context 'while saving references to issues that the updated merge request closes' do
+    context "while saving references to issues that the updated merge request closes" do
       let(:first_issue) { create(:issue, project: project) }
       let(:second_issue) { create(:issue, project: project) }
 
-      it 'creates a `MergeRequestsClosingIssues` record for each issue' do
-        issue_closing_opts = { description: "Closes #{first_issue.to_reference} and #{second_issue.to_reference}" }
+      it "creates a `MergeRequestsClosingIssues` record for each issue" do
+        issue_closing_opts = {description: "Closes #{first_issue.to_reference} and #{second_issue.to_reference}"}
         service = described_class.new(project, user, issue_closing_opts)
         allow(service).to receive(:execute_hooks)
         service.execute(merge_request)
@@ -518,13 +518,13 @@ describe MergeRequests::UpdateService, :mailer do
         expect(issue_ids).to match_array([first_issue.id, second_issue.id])
       end
 
-      it 'removes `MergeRequestsClosingIssues` records when issues are not closed anymore' do
+      it "removes `MergeRequestsClosingIssues` records when issues are not closed anymore" do
         opts = {
-          title: 'Awesome merge_request',
+          title: "Awesome merge_request",
           description: "Closes #{first_issue.to_reference} and #{second_issue.to_reference}",
-          source_branch: 'feature',
-          target_branch: 'master',
-          force_remove_source_branch: '1'
+          source_branch: "feature",
+          target_branch: "master",
+          force_remove_source_branch: "1",
         }
 
         merge_request = MergeRequests::CreateService.new(project, user, opts).execute
@@ -541,8 +541,8 @@ describe MergeRequests::UpdateService, :mailer do
       end
     end
 
-    context 'updating asssignee_id' do
-      it 'does not update assignee when assignee_id is invalid' do
+    context "updating asssignee_id" do
+      it "does not update assignee when assignee_id is invalid" do
         merge_request.update(assignee_id: user.id)
 
         update_merge_request(assignee_id: -1)
@@ -550,7 +550,7 @@ describe MergeRequests::UpdateService, :mailer do
         expect(merge_request.reload.assignee).to eq(user)
       end
 
-      it 'unassigns assignee when user id is 0' do
+      it "unassigns assignee when user id is 0" do
         merge_request.update(assignee_id: user.id)
 
         update_merge_request(assignee_id: 0)
@@ -558,13 +558,13 @@ describe MergeRequests::UpdateService, :mailer do
         expect(merge_request.assignee_id).to be_nil
       end
 
-      it 'saves assignee when user id is valid' do
+      it "saves assignee when user id is valid" do
         update_merge_request(assignee_id: user.id)
 
         expect(merge_request.assignee_id).to eq(user.id)
       end
 
-      it 'does not update assignee_id when user cannot read issue' do
+      it "does not update assignee_id when user cannot read issue" do
         non_member        = create(:user)
         original_assignee = merge_request.assignee
 
@@ -589,42 +589,42 @@ describe MergeRequests::UpdateService, :mailer do
       end
     end
 
-    include_examples 'issuable update service' do
+    include_examples "issuable update service" do
       let(:open_issuable) { merge_request }
       let(:closed_issuable) { create(:closed_merge_request, source_project: project) }
     end
 
-    context 'setting `allow_collaboration`' do
+    context "setting `allow_collaboration`" do
       let(:target_project) { create(:project, :repository, :public) }
       let(:source_project) { fork_project(target_project, nil, repository: true) }
       let(:user) { create(:user) }
       let(:merge_request) do
         create(:merge_request,
-               source_project: source_project,
-               source_branch: 'fixes',
-               target_project: target_project)
+          source_project: source_project,
+          source_branch: "fixes",
+          target_project: target_project)
       end
 
       before do
-        allow(ProtectedBranch).to receive(:protected?).with(source_project, 'fixes') { false }
+        allow(ProtectedBranch).to receive(:protected?).with(source_project, "fixes") { false }
       end
 
-      it 'does not allow a maintainer of the target project to set `allow_collaboration`' do
+      it "does not allow a maintainer of the target project to set `allow_collaboration`" do
         target_project.add_developer(user)
 
-        update_merge_request(allow_collaboration: true, title: 'Updated title')
+        update_merge_request(allow_collaboration: true, title: "Updated title")
 
-        expect(merge_request.title).to eq('Updated title')
+        expect(merge_request.title).to eq("Updated title")
         expect(merge_request.allow_collaboration).to be_falsy
       end
 
-      it 'is allowed by a user that can push to the source and can update the merge request' do
+      it "is allowed by a user that can push to the source and can update the merge request" do
         merge_request.update!(assignee: user)
         source_project.add_developer(user)
 
-        update_merge_request(allow_collaboration: true, title: 'Updated title')
+        update_merge_request(allow_collaboration: true, title: "Updated title")
 
-        expect(merge_request.title).to eq('Updated title')
+        expect(merge_request.title).to eq("Updated title")
         expect(merge_request.allow_collaboration).to be_truthy
       end
     end

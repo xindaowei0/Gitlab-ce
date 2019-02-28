@@ -1,4 +1,4 @@
-require_relative '../../migration_helpers'
+require_relative "../../migration_helpers"
 
 module RuboCop
   module Cop
@@ -7,7 +7,7 @@ module RuboCop
       class Datetime < RuboCop::Cop::Cop
         include MigrationHelpers
 
-        MSG = 'Do not use the `%s` data type, use `datetime_with_timezone` instead'.freeze
+        MSG = "Do not use the `%s` data type, use `datetime_with_timezone` instead".freeze
 
         # Check methods in table creation.
         def on_def(node)

@@ -45,7 +45,7 @@ module Bitbucket
 
     def user
       @user ||= begin
-        parsed_response = connection.get('/user')
+        parsed_response = connection.get("/user")
         Representation::User.new(parsed_response)
       end
     end

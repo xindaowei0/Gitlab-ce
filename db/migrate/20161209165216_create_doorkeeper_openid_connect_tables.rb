@@ -14,20 +14,20 @@ class CreateDoorkeeperOpenidConnectTables < ActiveRecord::Migration[4.2]
     if Gitlab::Database.postgresql?
       # add foreign key without validation to avoid downtime on PostgreSQL,
       # also see db/post_migrate/20170209140523_validate_foreign_keys_on_oauth_openid_requests.rb
-      execute %q{
+      execute '
         ALTER TABLE "oauth_openid_requests"
           ADD CONSTRAINT "fk_oauth_openid_requests_oauth_access_grants_access_grant_id"
           FOREIGN KEY ("access_grant_id")
           REFERENCES "oauth_access_grants" ("id")
           NOT VALID;
-      }
+      '
     else
-      execute %q{
+      execute '
         ALTER TABLE oauth_openid_requests
           ADD CONSTRAINT fk_oauth_openid_requests_oauth_access_grants_access_grant_id
           FOREIGN KEY (access_grant_id)
           REFERENCES oauth_access_grants (id);
-      }
+      '
     end
   end
 

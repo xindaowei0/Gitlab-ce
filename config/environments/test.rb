@@ -14,13 +14,13 @@ Rails.application.configure do
   # are loaded at initalization, but it reduces memory and load because files
   # are not reloaded with every request. For example, caching is not necessary
   # for loading database migrations but useful for handling Knapsack specs.
-  config.cache_classes = ENV['CACHE_CLASSES'] == 'true'
+  config.cache_classes = ENV["CACHE_CLASSES"] == "true"
 
   # Configure static asset server for tests with Cache-Control for performance
-  config.assets.compile = false if ENV['CI']
+  config.assets.compile = false if ENV["CI"]
 
   config.public_file_server.enabled = true
-  config.public_file_server.headers = { 'Cache-Control' => 'public, max-age=3600' }
+  config.public_file_server.headers = {"Cache-Control" => "public, max-age=3600"}
 
   # Show full error reports and disable caching
   config.consider_all_requests_local       = true
@@ -46,7 +46,7 @@ Rails.application.configure do
 
   config.active_job.queue_adapter = :test
 
-  if ENV['CI'] && !ENV['RAILS_ENABLE_TEST_LOG']
+  if ENV["CI"] && !ENV["RAILS_ENABLE_TEST_LOG"]
     config.logger = ActiveSupport::TaggedLogging.new(Logger.new(nil))
     config.log_level = :fatal
   end

@@ -1,18 +1,18 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::UsageData do
   let(:projects) { create_list(:project, 3) }
   let!(:board) { create(:board, project: projects[0]) }
 
-  describe '#data' do
+  describe "#data" do
     before do
       create(:jira_service, project: projects[0])
       create(:jira_service, project: projects[1])
       create(:jira_cloud_service, project: projects[2])
       create(:prometheus_service, project: projects[1])
-      create(:service, project: projects[0], type: 'SlackSlashCommandsService', active: true)
-      create(:service, project: projects[1], type: 'SlackService', active: true)
-      create(:service, project: projects[2], type: 'SlackService', active: true)
+      create(:service, project: projects[0], type: "SlackSlashCommandsService", active: true)
+      create(:service, project: projects[1], type: "SlackService", active: true)
+      create(:service, project: projects[2], type: "SlackService", active: true)
 
       gcp_cluster = create(:cluster, :provided_by_gcp)
       create(:cluster, :provided_by_user)
@@ -27,13 +27,13 @@ describe Gitlab::UsageData do
       create(:clusters_applications_runner, :installed, cluster: gcp_cluster)
       create(:clusters_applications_knative, :installed, cluster: gcp_cluster)
 
-      ProjectFeature.first.update_attribute('repository_access_level', 0)
+      ProjectFeature.first.update_attribute("repository_access_level", 0)
     end
 
     subject { described_class.data }
 
     it "gathers usage data" do
-      expect(subject.keys).to match_array(%i(
+      expect(subject.keys).to match_array(%i[
         active_user_count
         counts
         recorded_at
@@ -55,7 +55,7 @@ describe Gitlab::UsageData do
         database
         avg_cycle_analytics
         web_ide_commits
-      ))
+      ])
     end
 
     it "gathers usage counts" do
@@ -64,7 +64,7 @@ describe Gitlab::UsageData do
       expect(count_data[:boards]).to eq(1)
       expect(count_data[:projects]).to eq(3)
 
-      expect(count_data.keys).to match_array(%i(
+      expect(count_data.keys).to match_array(%i[
         assignee_lists
         boards
         ci_builds
@@ -125,15 +125,15 @@ describe Gitlab::UsageData do
         uploads
         web_hooks
         user_preferences
-      ))
+      ])
     end
 
-    it 'does not gather user preferences usage data when the feature is disabled' do
+    it "does not gather user preferences usage data when the feature is disabled" do
       stub_feature_flags(group_overview_security_dashboard: false)
       expect(subject[:counts].keys).not_to include(:user_preferences)
     end
 
-    it 'gathers projects data correctly' do
+    it "gathers projects data correctly" do
       count_data = subject[:counts]
 
       expect(count_data[:projects]).to eq(3)
@@ -162,18 +162,18 @@ describe Gitlab::UsageData do
       expect(count_data[:clusters_applications_knative]).to eq(1)
     end
 
-    it 'works when queries time out' do
+    it "works when queries time out" do
       allow_any_instance_of(ActiveRecord::Relation)
-        .to receive(:count).and_raise(ActiveRecord::StatementInvalid.new(''))
+        .to receive(:count).and_raise(ActiveRecord::StatementInvalid.new(""))
 
       expect { subject }.not_to raise_error
     end
   end
 
-  describe '#features_usage_data_ce' do
+  describe "#features_usage_data_ce" do
     subject { described_class.features_usage_data_ce }
 
-    it 'gathers feature usage data' do
+    it "gathers feature usage data" do
       expect(subject[:mattermost_enabled]).to eq(Gitlab.config.mattermost.enabled)
       expect(subject[:signup_enabled]).to eq(Gitlab::CurrentSettings.allow_signup?)
       expect(subject[:ldap_enabled]).to eq(Gitlab.config.ldap.enabled)
@@ -185,10 +185,10 @@ describe Gitlab::UsageData do
     end
   end
 
-  describe '#components_usage_data' do
+  describe "#components_usage_data" do
     subject { described_class.components_usage_data }
 
-    it 'gathers components usage data' do
+    it "gathers components usage data" do
       expect(subject[:gitlab_pages][:enabled]).to eq(Gitlab.config.pages.enabled)
       expect(subject[:gitlab_pages][:version]).to eq(Gitlab::Pages::VERSION)
       expect(subject[:git][:version]).to eq(Gitlab::Git.version)
@@ -197,7 +197,7 @@ describe Gitlab::UsageData do
     end
   end
 
-  describe '#license_usage_data' do
+  describe "#license_usage_data" do
     subject { described_class.license_usage_data }
 
     it "gathers license data" do
@@ -209,24 +209,24 @@ describe Gitlab::UsageData do
     end
   end
 
-  describe '#count' do
+  describe "#count" do
     let(:relation) { double(:relation) }
 
-    it 'returns the count when counting succeeds' do
+    it "returns the count when counting succeeds" do
       allow(relation).to receive(:count).and_return(1)
 
       expect(described_class.count(relation)).to eq(1)
     end
 
-    it 'returns the fallback value when counting fails' do
-      allow(relation).to receive(:count).and_raise(ActiveRecord::StatementInvalid.new(''))
+    it "returns the fallback value when counting fails" do
+      allow(relation).to receive(:count).and_raise(ActiveRecord::StatementInvalid.new(""))
 
       expect(described_class.count(relation, fallback: 15)).to eq(15)
     end
   end
 
-  describe '#approximate_counts' do
-    it 'gets approximate counts for selected models' do
+  describe "#approximate_counts" do
+    it "gets approximate counts for selected models" do
       create(:label)
 
       expect(Gitlab::Database::Count).to receive(:approximate_counts)
@@ -238,7 +238,7 @@ describe Gitlab::UsageData do
       expect(counts.any? { |count| count < 0 }).to be_falsey
     end
 
-    it 'returns default values if counts can not be retrieved' do
+    it "returns default values if counts can not be retrieved" do
       described_class::APPROXIMATE_COUNT_MODELS.map do |model|
         model.name.underscore.pluralize.to_sym
       end

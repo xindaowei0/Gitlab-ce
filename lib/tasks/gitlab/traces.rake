@@ -1,12 +1,12 @@
-require 'logger'
-require 'resolv-replace'
+require "logger"
+require "resolv-replace"
 
 desc "GitLab | Archive legacy traces to trace artifacts"
 namespace :gitlab do
   namespace :traces do
     task archive: :environment do
       logger = Logger.new(STDOUT)
-      logger.info('Archiving legacy traces')
+      logger.info("Archiving legacy traces")
 
       Ci::Build.finished.without_archived_trace
         .order(id: :asc)
@@ -21,18 +21,17 @@ namespace :gitlab do
 
     task migrate: :environment do
       logger = Logger.new(STDOUT)
-      logger.info('Starting transfer of job traces')
+      logger.info("Starting transfer of job traces")
 
       Ci::Build.joins(:project)
         .with_archived_trace_stored_locally
         .find_each(batch_size: 10) do |build|
-        begin
-          build.job_artifacts_trace.file.migrate!(ObjectStorage::Store::REMOTE)
 
-          logger.info("Transferred job trace of #{build.id} to object storage")
-        rescue => e
-          logger.error("Failed to transfer artifacts of #{build.id} with error: #{e.message}")
-        end
+        build.job_artifacts_trace.file.migrate!(ObjectStorage::Store::REMOTE)
+
+        logger.info("Transferred job trace of #{build.id} to object storage")
+      rescue => e
+        logger.error("Failed to transfer artifacts of #{build.id} with error: #{e.message}")
       end
     end
   end

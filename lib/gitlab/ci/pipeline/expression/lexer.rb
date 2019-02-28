@@ -15,7 +15,7 @@ module Gitlab
             Expression::Lexeme::Pattern,
             Expression::Lexeme::Null,
             Expression::Lexeme::Equals,
-            Expression::Lexeme::Matches
+            Expression::Lexeme::Matches,
           ].freeze
 
           MAX_TOKENS = 100
@@ -43,18 +43,18 @@ module Gitlab
 
               return tokens if @scanner.eos?
 
-              lexeme = LEXEMES.find do |type|
+              lexeme = LEXEMES.find { |type|
                 type.scan(@scanner).tap do |token|
                   tokens.push(token) if token.present?
                 end
-              end
+              }
 
               unless lexeme.present?
-                raise Lexer::SyntaxError, 'Unknown lexeme found!'
+                raise Lexer::SyntaxError, "Unknown lexeme found!"
               end
             end
 
-            raise Lexer::SyntaxError, 'Too many tokens!'
+            raise Lexer::SyntaxError, "Too many tokens!"
           end
         end
       end

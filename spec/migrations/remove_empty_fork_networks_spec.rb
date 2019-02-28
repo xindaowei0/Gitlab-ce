@@ -1,5 +1,5 @@
-require 'spec_helper'
-require Rails.root.join('db', 'post_migrate', '20171114104051_remove_empty_fork_networks.rb')
+require "spec_helper"
+require Rails.root.join("db", "post_migrate", "20171114104051_remove_empty_fork_networks.rb")
 
 describe RemoveEmptyForkNetworks, :migration do
   let!(:fork_networks) { table(:fork_networks) }
@@ -23,7 +23,7 @@ describe RemoveEmptyForkNetworks, :migration do
     Upload.reset_column_information
   end
 
-  it 'deletes only the fork network without members' do
+  it "deletes only the fork network without members" do
     expect(fork_networks.count).to eq(2)
 
     migrate!

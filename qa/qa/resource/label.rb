@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'securerandom'
+require "securerandom"
 
 module QA
   module Resource
@@ -11,14 +11,14 @@ module QA
 
       attribute :project do
         Project.fabricate! do |resource|
-          resource.name = 'project-with-label'
+          resource.name = "project-with-label"
         end
       end
 
       def initialize
         @title = "qa-test-#{SecureRandom.hex(8)}"
-        @description = 'This is a test label'
-        @color = '#0033CC'
+        @description = "This is a test label"
+        @color = "#0033CC"
       end
 
       def fabricate!

@@ -5,7 +5,7 @@ module Issuable
     class BaseService < IssuableBaseService
       attr_reader :original_entity, :new_entity
 
-      alias_method :old_project, :project
+      alias old_project project
 
       def execute(original_entity, new_project = nil)
         @original_entity = original_entity
@@ -47,7 +47,7 @@ module Issuable
       end
 
       def new_parent
-        new_entity.project ? new_entity.project : new_entity.group
+        new_entity.project || new_entity.group
       end
 
       def group

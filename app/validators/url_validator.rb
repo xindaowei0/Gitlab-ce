@@ -35,7 +35,7 @@
 #     validates :web_url, url: { ports: [80, 443] }
 #   end
 class UrlValidator < ActiveModel::EachValidator
-  DEFAULT_PROTOCOLS = %w(http https).freeze
+  DEFAULT_PROTOCOLS = %w[http https].freeze
 
   attr_reader :record
 
@@ -43,7 +43,7 @@ class UrlValidator < ActiveModel::EachValidator
     @record = record
 
     unless value.present?
-      record.errors.add(attribute, 'must be a valid URL')
+      record.errors.add(attribute, "must be a valid URL")
       return
     end
 
@@ -72,14 +72,14 @@ class UrlValidator < ActiveModel::EachValidator
       allow_local_network: true,
       ascii_only: false,
       enforce_user: false,
-      enforce_sanitization: false
+      enforce_sanitization: false,
     }
   end
 
   def current_options
-    options = self.options.map do |option, value|
+    options = self.options.map { |option, value|
       [option, value.is_a?(Proc) ? value.call(record) : value]
-    end.to_h
+    }.to_h
 
     default_options.merge(options)
   end

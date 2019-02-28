@@ -25,8 +25,8 @@ class RemoveNotesIndexOnUpdatedAt < ActiveRecord::Migration[5.0]
       :notes,
       [:updated_at],
       {
-        name: 'index_notes_on_updated_at'
-      }
+        name: "index_notes_on_updated_at",
+      },
     ]
   end
 end

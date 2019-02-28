@@ -1,8 +1,8 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'View on environment', :js do
-  let(:branch_name) { 'feature' }
-  let(:file_path) { 'files/ruby/feature.rb' }
+describe "View on environment", :js do
+  let(:branch_name) { "feature" }
+  let(:file_path) { "files/ruby/feature.rb" }
   let(:project) { create(:project, :repository) }
   let(:user) { project.creator }
 
@@ -10,7 +10,7 @@ describe 'View on environment', :js do
     project.add_maintainer(user)
   end
 
-  context 'when the branch has a route map' do
+  context "when the branch has a route map" do
     let(:route_map) do
       <<-MAP.strip_heredoc
       - source: /files/(.*)\\..*/
@@ -25,7 +25,7 @@ describe 'View on environment', :js do
         start_branch: branch_name,
         branch_name: branch_name,
         commit_message: "Add .gitlab/route-map.yml",
-        file_path: '.gitlab/route-map.yml',
+        file_path: ".gitlab/route-map.yml",
         file_content: route_map
       ).execute
 
@@ -41,12 +41,12 @@ describe 'View on environment', :js do
       ).execute
     end
 
-    context 'and an active deployment' do
+    context "and an active deployment" do
       let(:sha) { project.commit(branch_name).sha }
-      let(:environment) { create(:environment, project: project, name: 'review/feature', external_url: 'http://feature.review.example.com') }
+      let(:environment) { create(:environment, project: project, name: "review/feature", external_url: "http://feature.review.example.com") }
       let!(:deployment) { create(:deployment, :success, environment: environment, ref: branch_name, sha: sha) }
 
-      context 'when visiting the diff of a merge request for the branch' do
+      context "when visiting the diff of a merge request for the branch" do
         let(:merge_request) { create(:merge_request, :simple, source_project: project, source_branch: branch_name) }
 
         before do
@@ -58,43 +58,43 @@ describe 'View on environment', :js do
         end
 
         it 'has a "View on env" button' do
-          within '.diffs' do
-            text = 'View on feature.review.example.com'
-            url = 'http://feature.review.example.com/ruby/feature'
+          within ".diffs" do
+            text = "View on feature.review.example.com"
+            url = "http://feature.review.example.com/ruby/feature"
             expect(page).to have_selector("a[data-original-title='#{text}'][href='#{url}']")
           end
         end
       end
 
-      context 'when visiting a comparison for the branch' do
+      context "when visiting a comparison for the branch" do
         before do
           sign_in(user)
 
-          visit project_compare_path(project, from: 'master', to: branch_name)
+          visit project_compare_path(project, from: "master", to: branch_name)
 
           wait_for_requests
         end
 
         it 'has a "View on env" button' do
-          expect(page).to have_link('View on feature.review.example.com', href: 'http://feature.review.example.com/ruby/feature')
+          expect(page).to have_link("View on feature.review.example.com", href: "http://feature.review.example.com/ruby/feature")
         end
       end
 
-      context 'when visiting a comparison for the commit' do
+      context "when visiting a comparison for the commit" do
         before do
           sign_in(user)
 
-          visit project_compare_path(project, from: 'master', to: sha)
+          visit project_compare_path(project, from: "master", to: sha)
 
           wait_for_requests
         end
 
         it 'has a "View on env" button' do
-          expect(page).to have_link('View on feature.review.example.com', href: 'http://feature.review.example.com/ruby/feature')
+          expect(page).to have_link("View on feature.review.example.com", href: "http://feature.review.example.com/ruby/feature")
         end
       end
 
-      context 'when visiting a blob on the branch' do
+      context "when visiting a blob on the branch" do
         before do
           sign_in(user)
 
@@ -104,11 +104,11 @@ describe 'View on environment', :js do
         end
 
         it 'has a "View on env" button' do
-          expect(page).to have_link('View on feature.review.example.com', href: 'http://feature.review.example.com/ruby/feature')
+          expect(page).to have_link("View on feature.review.example.com", href: "http://feature.review.example.com/ruby/feature")
         end
       end
 
-      context 'when visiting a blob on the commit' do
+      context "when visiting a blob on the commit" do
         before do
           sign_in(user)
 
@@ -118,11 +118,11 @@ describe 'View on environment', :js do
         end
 
         it 'has a "View on env" button' do
-          expect(page).to have_link('View on feature.review.example.com', href: 'http://feature.review.example.com/ruby/feature')
+          expect(page).to have_link("View on feature.review.example.com", href: "http://feature.review.example.com/ruby/feature")
         end
       end
 
-      context 'when visiting the commit' do
+      context "when visiting the commit" do
         before do
           sign_in(user)
 
@@ -132,7 +132,7 @@ describe 'View on environment', :js do
         end
 
         it 'has a "View on env" button' do
-          expect(page).to have_link('View on feature.review.example.com', href: 'http://feature.review.example.com/ruby/feature')
+          expect(page).to have_link("View on feature.review.example.com", href: "http://feature.review.example.com/ruby/feature")
         end
       end
     end

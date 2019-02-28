@@ -7,7 +7,7 @@ class AddProtectedBranchesMergeAccess < ActiveRecord::Migration[4.2]
 
   def change
     create_table :protected_branch_merge_access_levels do |t|
-      t.references :protected_branch, index: { name: "index_protected_branch_merge_access" }, foreign_key: true, null: false
+      t.references :protected_branch, index: {name: "index_protected_branch_merge_access"}, foreign_key: true, null: false
 
       # Gitlab::Access::MAINTAINER == 40
       t.integer :access_level, default: 40, null: false

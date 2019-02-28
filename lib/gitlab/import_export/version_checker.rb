@@ -37,7 +37,7 @@ module Gitlab
         Gem::Version.new(version) != Gem::Version.new(Gitlab::ImportExport.version)
       rescue => e
         Rails.logger.error("Import/Export error: #{e.message}")
-        raise Gitlab::ImportExport::Error.new('Incorrect VERSION format')
+        raise Gitlab::ImportExport::Error.new("Incorrect VERSION format")
       end
     end
   end

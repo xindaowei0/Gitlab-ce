@@ -1,34 +1,34 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Ldap::OmniauthCallbacksController do
-  include_context 'Ldap::OmniauthCallbacksController'
+  include_context "Ldap::OmniauthCallbacksController"
 
-  it 'allows sign in' do
+  it "allows sign in" do
     post provider
 
-    expect(request.env['warden']).to be_authenticated
+    expect(request.env["warden"]).to be_authenticated
   end
 
-  it 'respects remember me checkbox' do
-    expect do
-      post provider, params: { remember_me: '1' }
-    end.to change { user.reload.remember_created_at }.from(nil)
+  it "respects remember me checkbox" do
+    expect {
+      post provider, params: {remember_me: "1"}
+    }.to change { user.reload.remember_created_at }.from(nil)
   end
 
-  context 'with 2FA' do
+  context "with 2FA" do
     let(:user) { create(:omniauth_user, :two_factor_via_otp, extern_uid: uid, provider: provider) }
 
-    it 'passes remember_me to the Devise view' do
-      post provider, params: { remember_me: '1' }
+    it "passes remember_me to the Devise view" do
+      post provider, params: {remember_me: "1"}
 
-      expect(assigns[:user].remember_me).to eq '1'
+      expect(assigns[:user].remember_me).to eq "1"
     end
   end
 
-  context 'access denied' do
+  context "access denied" do
     let(:valid_login?) { false }
 
-    it 'warns the user' do
+    it "warns the user" do
       post provider
 
       expect(flash[:alert]).to match(/Access denied for your LDAP account*/)
@@ -37,22 +37,22 @@ describe Ldap::OmniauthCallbacksController do
     it "doesn't authenticate user" do
       post provider
 
-      expect(request.env['warden']).not_to be_authenticated
+      expect(request.env["warden"]).not_to be_authenticated
       expect(response).to redirect_to(new_user_session_path)
     end
   end
 
-  context 'sign up' do
-    let(:user) { double(email: 'new@example.com') }
+  context "sign up" do
+    let(:user) { double(email: "new@example.com") }
 
     before do
       stub_omniauth_setting(block_auto_created_users: false)
     end
 
-    it 'is allowed' do
+    it "is allowed" do
       post provider
 
-      expect(request.env['warden']).to be_authenticated
+      expect(request.env["warden"]).to be_authenticated
     end
   end
 end

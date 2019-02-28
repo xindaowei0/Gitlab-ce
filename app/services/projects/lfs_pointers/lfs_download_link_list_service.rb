@@ -5,7 +5,7 @@
 module Projects
   module LfsPointers
     class LfsDownloadLinkListService < BaseService
-      DOWNLOAD_ACTION = 'download'.freeze
+      DOWNLOAD_ACTION = "download"
 
       DownloadLinksError = Class.new(StandardError)
       DownloadLinkNotFound = Class.new(StandardError)
@@ -32,41 +32,39 @@ module Projects
 
       def get_download_links(oids)
         response = Gitlab::HTTP.post(remote_uri,
-                                     body: request_body(oids),
-                                     headers: headers)
+          body: request_body(oids),
+          headers: headers)
 
         raise DownloadLinksError, response.message unless response.success?
 
-        parse_response_links(response['objects'])
+        parse_response_links(response["objects"])
       end
 
       def parse_response_links(objects_response)
         objects_response.each_with_object([]) do |entry, link_list|
-          begin
-            link = entry.dig('actions', DOWNLOAD_ACTION, 'href')
+          link = entry.dig("actions", DOWNLOAD_ACTION, "href")
 
-            raise DownloadLinkNotFound unless link
+          raise DownloadLinkNotFound unless link
 
-            link_list << LfsDownloadObject.new(oid: entry['oid'],
-                                               size: entry['size'],
-                                               link: add_credentials(link))
-          rescue DownloadLinkNotFound, Addressable::URI::InvalidURIError
-            log_error("Link for Lfs Object with oid #{entry['oid']} not found or invalid.")
-          end
+          link_list << LfsDownloadObject.new(oid: entry["oid"],
+                                             size: entry["size"],
+                                             link: add_credentials(link))
+        rescue DownloadLinkNotFound, Addressable::URI::InvalidURIError
+          log_error("Link for Lfs Object with oid #{entry["oid"]} not found or invalid.")
         end
       end
 
       def request_body(oids)
         {
           operation: DOWNLOAD_ACTION,
-          objects: oids.map { |oid, size| { oid: oid, size: size } }
+          objects: oids.map { |oid, size| {oid: oid, size: size} },
         }.to_json
       end
 
       def headers
         {
-          'Accept' => LfsRequest::CONTENT_TYPE,
-          'Content-Type' => LfsRequest::CONTENT_TYPE
+          "Accept" => LfsRequest::CONTENT_TYPE,
+          "Content-Type" => LfsRequest::CONTENT_TYPE,
         }.freeze
       end
 

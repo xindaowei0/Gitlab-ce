@@ -5,13 +5,13 @@ module QA
     module Project
       module Branches
         class Show < Page::Base
-          view 'app/views/projects/branches/_branch.html.haml' do
+          view "app/views/projects/branches/_branch.html.haml" do
             element :remove_btn
           end
-          view 'app/views/projects/branches/_panel.html.haml' do
+          view "app/views/projects/branches/_panel.html.haml" do
             element :all_branches
           end
-          view 'app/views/projects/branches/index.html.haml' do
+          view "app/views/projects/branches/index.html.haml" do
             element :delete_merged_branches
           end
 
@@ -50,11 +50,11 @@ module QA
           end
 
           def wait_for_texts_not_to_be_visible(texts)
-            text_not_visible = wait do
+            text_not_visible = wait {
               texts.all? do |text|
                 has_no_text?(text)
               end
-            end
+            }
             raise "Expected text(s) #{texts} not to be visible" unless text_not_visible
           end
         end

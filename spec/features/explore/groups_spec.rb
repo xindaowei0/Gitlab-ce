@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'Explore Groups', :js do
+describe "Explore Groups", :js do
   let(:user) { create :user }
   let(:group) { create :group }
   let!(:private_project) do
@@ -24,7 +24,7 @@ describe 'Explore Groups', :js do
     end
   end
 
-  shared_examples 'renders public and internal projects' do
+  shared_examples "renders public and internal projects" do
     it do
       visit_page
       expect(page).to have_content(public_project.name)
@@ -33,7 +33,7 @@ describe 'Explore Groups', :js do
     end
   end
 
-  shared_examples 'renders only public project' do
+  shared_examples "renders only public project" do
     it do
       visit_page
       expect(page).to have_content(public_project.name)
@@ -42,46 +42,46 @@ describe 'Explore Groups', :js do
     end
   end
 
-  shared_examples 'renders group in public groups area' do
+  shared_examples "renders group in public groups area" do
     it do
       visit explore_groups_path
       expect(page).to have_content(group.name)
     end
   end
 
-  context 'when signed in' do
+  context "when signed in" do
     before do
       sign_in(user)
     end
 
-    it_behaves_like 'renders public and internal projects' do
+    it_behaves_like "renders public and internal projects" do
       subject(:visit_page) { visit group_path(group) }
     end
 
-    it_behaves_like 'renders public and internal projects' do
+    it_behaves_like "renders public and internal projects" do
       subject(:visit_page) { visit issues_group_path(group) }
     end
 
-    it_behaves_like 'renders public and internal projects' do
+    it_behaves_like "renders public and internal projects" do
       subject(:visit_page) { visit merge_requests_group_path(group) }
     end
 
-    it_behaves_like 'renders group in public groups area'
+    it_behaves_like "renders group in public groups area"
   end
 
-  context 'when signed out' do
-    it_behaves_like 'renders only public project' do
+  context "when signed out" do
+    it_behaves_like "renders only public project" do
       subject(:visit_page) { visit group_path(group) }
     end
 
-    it_behaves_like 'renders only public project' do
+    it_behaves_like "renders only public project" do
       subject(:visit_page) { visit issues_group_path(group) }
     end
 
-    it_behaves_like 'renders only public project' do
+    it_behaves_like "renders only public project" do
       subject(:visit_page) { visit merge_requests_group_path(group) }
     end
 
-    it_behaves_like 'renders group in public groups area'
+    it_behaves_like "renders group in public groups area"
   end
 end

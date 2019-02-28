@@ -16,7 +16,7 @@ module Gitlab
           object_attributes: wiki_page.hook_attrs.merge(
             url: Gitlab::UrlBuilder.build(wiki_page),
             action: action
-          )
+          ),
         }
       end
     end

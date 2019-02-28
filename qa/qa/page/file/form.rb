@@ -5,16 +5,16 @@ module QA
         include Shared::CommitMessage
         include Page::Component::DropdownFilter
 
-        view 'app/views/projects/blob/_editor.html.haml' do
+        view "app/views/projects/blob/_editor.html.haml" do
           element :file_name, "text_field_tag 'file_name'" # rubocop:disable QA/ElementWithPattern
-          element :editor, '#editor' # rubocop:disable QA/ElementWithPattern
+          element :editor, "#editor" # rubocop:disable QA/ElementWithPattern
         end
 
-        view 'app/views/projects/_commit_button.html.haml' do
+        view "app/views/projects/_commit_button.html.haml" do
           element :commit_changes, "button_tag 'Commit changes'" # rubocop:disable QA/ElementWithPattern
         end
 
-        view 'app/views/projects/blob/_template_selectors.html.haml' do
+        view "app/views/projects/blob/_template_selectors.html.haml" do
           element :template_type_dropdown
           element :gitignore_dropdown
           element :gitlab_ci_yml_dropdown
@@ -23,7 +23,7 @@ module QA
         end
 
         def add_name(name)
-          fill_in 'file_name', with: name
+          fill_in "file_name", with: name
         end
 
         def add_content(content)
@@ -31,11 +31,11 @@ module QA
         end
 
         def remove_content
-          text_area.send_keys([:command, 'a'], :backspace)
+          text_area.send_keys([:command, "a"], :backspace)
         end
 
         def commit_changes
-          click_on 'Commit changes'
+          click_on "Commit changes"
         end
 
         def select_template(template_type, template)
@@ -43,16 +43,16 @@ module QA
           click_link template_type
 
           case template_type
-          when '.gitignore'
+          when ".gitignore"
             click_element :gitignore_dropdown
-          when '.gitlab-ci.yml'
+          when ".gitlab-ci.yml"
             click_element :gitlab_ci_yml_dropdown
-          when 'Dockerfile'
+          when "Dockerfile"
             click_element :dockerfile_dropdown
-          when 'LICENSE'
+          when "LICENSE"
             click_element :license_dropdown
           else
-            raise %Q(Unsupported template_type "#{template_type}". Please confirm that it is a valid option.)
+            raise %(Unsupported template_type "#{template_type}". Please confirm that it is a valid option.)
           end
           filter_and_select template
         end
@@ -60,7 +60,7 @@ module QA
         private
 
         def text_area
-          find('#editor>textarea', visible: false)
+          find("#editor>textarea", visible: false)
         end
       end
     end

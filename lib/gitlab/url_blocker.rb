@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require 'resolv'
-require 'ipaddress'
+require "resolv"
+require "ipaddress"
 
 module Gitlab
   class UrlBlocker
@@ -27,9 +27,9 @@ module Gitlab
         validate_unicode_restriction!(uri) if ascii_only
 
         begin
-          addrs_info = Addrinfo.getaddrinfo(uri.hostname, port, nil, :STREAM).map do |addr|
+          addrs_info = Addrinfo.getaddrinfo(uri.hostname, port, nil, :STREAM).map { |addr|
             addr.ipv6_v4mapped? ? addr.ipv6_to_ipv4 : addr
-          end
+          }
         rescue SocketError
           return true
         end
@@ -60,7 +60,7 @@ module Gitlab
         uri_str = uri.to_s
         sanitized_uri = ActionController::Base.helpers.sanitize(uri_str, tags: [])
         if sanitized_uri != uri_str
-          raise BlockedUrlError, 'HTML/CSS/JS tags are not allowed'
+          raise BlockedUrlError, "HTML/CSS/JS tags are not allowed"
         end
       end
 
@@ -69,7 +69,7 @@ module Gitlab
 
         Addressable::URI.parse(url)
       rescue Addressable::URI::InvalidURIError, URI::InvalidURIError
-        raise BlockedUrlError, 'URI is invalid'
+        raise BlockedUrlError, "URI is invalid"
       end
 
       def multiline?(url)
@@ -82,12 +82,12 @@ module Gitlab
         return if port >= 1024
         return if ports.include?(port)
 
-        raise BlockedUrlError, "Only allowed ports are #{ports.join(', ')}, and any over 1024"
+        raise BlockedUrlError, "Only allowed ports are #{ports.join(", ")}, and any over 1024"
       end
 
       def validate_protocol!(protocol, protocols)
         if protocol.blank? || (protocols.any? && !protocols.include?(protocol))
-          raise BlockedUrlError, "Only allowed protocols are #{protocols.join(', ')}"
+          raise BlockedUrlError, "Only allowed protocols are #{protocols.join(", ")}"
         end
       end
 
@@ -134,7 +134,7 @@ module Gitlab
       end
 
       def validate_link_local!(addrs_info)
-        netmask = IPAddr.new('169.254.0.0/16')
+        netmask = IPAddr.new("169.254.0.0/16")
         return unless addrs_info.any? { |addr| addr.ipv6_linklocal? || netmask.include?(addr.ip_address) }
 
         raise BlockedUrlError, "Requests to the link local network are not allowed"
@@ -151,7 +151,7 @@ module Gitlab
       end
 
       def internal_shell?(uri)
-        uri.scheme == 'ssh' &&
+        uri.scheme == "ssh" &&
           uri.hostname == config.gitlab_shell.ssh_host &&
           (uri.port.blank? || uri.port == config.gitlab_shell.ssh_port)
       end

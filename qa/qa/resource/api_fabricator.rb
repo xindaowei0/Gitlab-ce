@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require 'active_support/core_ext/object/deep_dup'
-require 'capybara/dsl'
+require "active_support/core_ext/object/deep_dup"
+require "capybara/dsl"
 
 module QA
   module Resource
@@ -68,7 +68,8 @@ module QA
       def api_post
         response = post(
           Runtime::API::Request.new(api_client, api_post_path).url,
-          api_post_body)
+          api_post_body
+        )
 
         unless response.code == HTTP_STATUS_CREATED
           raise ResourceFabricationFailedError, "Fabrication of #{self.class.name} using the API failed (#{response.code}) with `#{response}`."
@@ -79,7 +80,7 @@ module QA
 
       def api_client
         @api_client ||= begin
-          Runtime::API::Client.new(:gitlab, is_new_session: !current_url.start_with?('http'))
+          Runtime::API::Client.new(:gitlab, is_new_session: !current_url.start_with?("http"))
         end
       end
 

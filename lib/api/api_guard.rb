@@ -2,7 +2,7 @@
 
 # Guard API with OAuth 2.0 Access Token
 
-require 'rack/oauth2'
+require "rack/oauth2"
 
 module API
   module APIGuard
@@ -10,7 +10,7 @@ module API
 
     included do |base|
       # OAuth2 Resource Server Authentication
-      use Rack::OAuth2::Server::Resource::Bearer, 'The API' do |request|
+      use Rack::OAuth2::Server::Resource::Bearer, "The API" do |request|
         # The authenticator only fetches the raw token string
 
         # Must yield access token to store it in the env
@@ -95,7 +95,7 @@ module API
                          Gitlab::Auth::ExpiredError,
                          Gitlab::Auth::RevokedError,
                          Gitlab::Auth::ImpersonationDisabled,
-                         Gitlab::Auth::InsufficientScopeError]
+                         Gitlab::Auth::InsufficientScopeError,]
 
         base.__send__(:rescue_from, *error_classes, oauth2_bearer_token_error_handler) # rubocop:disable GitlabSecurity/PublicSend
       end
@@ -110,22 +110,26 @@ module API
             when Gitlab::Auth::TokenNotFoundError
               Rack::OAuth2::Server::Resource::Bearer::Unauthorized.new(
                 :invalid_token,
-                "Bad Access Token.")
+                "Bad Access Token."
+              )
 
             when Gitlab::Auth::ExpiredError
               Rack::OAuth2::Server::Resource::Bearer::Unauthorized.new(
                 :invalid_token,
-                "Token is expired. You can either do re-authorization or token refresh.")
+                "Token is expired. You can either do re-authorization or token refresh."
+              )
 
             when Gitlab::Auth::RevokedError
               Rack::OAuth2::Server::Resource::Bearer::Unauthorized.new(
                 :invalid_token,
-                "Token was revoked. You have to re-authorize from the user.")
+                "Token was revoked. You have to re-authorize from the user."
+              )
 
             when Gitlab::Auth::ImpersonationDisabled
               Rack::OAuth2::Server::Resource::Bearer::Unauthorized.new(
                 :invalid_token,
-                "Token is an impersonation token but impersonation was disabled.")
+                "Token is an impersonation token but impersonation was disabled."
+              )
 
             when Gitlab::Auth::InsufficientScopeError
               # FIXME: ForbiddenError (inherited from Bearer::Forbidden of Rack::Oauth2)
@@ -133,7 +137,8 @@ module API
               Rack::OAuth2::Server::Resource::Bearer::Forbidden.new(
                 :insufficient_scope,
                 Rack::OAuth2::Server::Resource::ErrorMethods::DEFAULT_DESCRIPTION[:insufficient_scope],
-                { scope: e.scopes })
+                {scope: e.scopes}
+              )
             end
 
           response.finish

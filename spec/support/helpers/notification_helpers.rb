@@ -2,7 +2,7 @@ module NotificationHelpers
   extend self
 
   def send_notifications(*new_mentions)
-    mentionable.description = new_mentions.map(&:to_reference).join(' ')
+    mentionable.description = new_mentions.map(&:to_reference).join(" ")
 
     notification.send(notification_method, mentionable, new_mentions, @u_disabled)
   end

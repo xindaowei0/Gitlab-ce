@@ -33,10 +33,10 @@ module Gitlab
 
       def options
         {
-          "Guest"      => GUEST,
-          "Reporter"   => REPORTER,
-          "Developer"  => DEVELOPER,
-          "Maintainer" => MAINTAINER
+          "Guest" => GUEST,
+          "Reporter" => REPORTER,
+          "Developer" => DEVELOPER,
+          "Maintainer" => MAINTAINER,
         }
       end
 
@@ -48,10 +48,10 @@ module Gitlab
 
       def sym_options
         {
-          guest:      GUEST,
-          reporter:   REPORTER,
-          developer:  DEVELOPER,
-          maintainer: MAINTAINER
+          guest: GUEST,
+          reporter: REPORTER,
+          developer: DEVELOPER,
+          maintainer: MAINTAINER,
         }
       end
 
@@ -64,7 +64,7 @@ module Gitlab
           "Not protected: Both developers and maintainers can push new commits, force push, or delete the branch." => PROTECTION_NONE,
           "Protected against pushes: Developers cannot push new commits, but are allowed to accept merge requests to the branch. Maintainers can push to the branch." => PROTECTION_DEV_CAN_MERGE,
           "Partially protected: Both developers and maintainers can push new commits, but cannot force push or delete the branch." => PROTECTION_DEV_CAN_PUSH,
-          "Fully protected: Developers cannot push new commits, but maintainers can. No-one can force push or delete the branch." => PROTECTION_FULL
+          "Fully protected: Developers cannot push new commits, but maintainers can. No-one can force push or delete the branch." => PROTECTION_FULL,
         }
       end
 

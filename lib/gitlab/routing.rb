@@ -14,7 +14,7 @@ module Gitlab
     end
 
     def self.includes_helpers(klass)
-      self._includers << klass
+      _includers << klass
     end
 
     def self.add_helpers(mod)
@@ -56,9 +56,9 @@ module Gitlab
 
       paths.each do |path|
         router.match "/#{path}(/*rest)",
-                     via: [:get, :post, :patch, :delete],
-                     to: router.redirect { |params, request| build_redirect_path.call(request, params, path) },
-                     as: "legacy_#{path}_redirect"
+          via: [:get, :post, :patch, :delete],
+          to: router.redirect { |params, request| build_redirect_path.call(request, params, path) },
+          as: "legacy_#{path}_redirect"
       end
     end
   end

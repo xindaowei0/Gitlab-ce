@@ -1,4 +1,4 @@
-require './spec/support/sidekiq'
+require "./spec/support/sidekiq"
 
 class Gitlab::Seeder::Environments
   def initialize(project)
@@ -9,19 +9,19 @@ class Gitlab::Seeder::Environments
     @project.create_mock_deployment_service!(active: true)
     @project.create_mock_monitoring_service!(active: true)
 
-    create_master_deployments!('production')
-    create_master_deployments!('staging')
+    create_master_deployments!("production")
+    create_master_deployments!("staging")
     create_merge_request_review_deployments!
   end
 
   private
 
   def create_master_deployments!(name)
-    @project.repository.commits('master', limit: 4).map do |commit|
+    @project.repository.commits("master", limit: 4).map do |commit|
       create_deployment!(
         @project,
         name,
-        'master',
+        "master",
         commit.id
       )
     end
@@ -37,7 +37,7 @@ class Gitlab::Seeder::Environments
 
       create_deployment!(
         merge_request.source_project,
-        "review/#{merge_request.source_branch.gsub(/[^a-zA-Z0-9]+/, '')}",
+        "review/#{merge_request.source_branch.gsub(/[^a-zA-Z0-9]+/, "")}",
         merge_request.source_branch,
         merge_request.diff_head_sha
       )

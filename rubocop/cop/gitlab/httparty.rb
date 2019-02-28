@@ -1,4 +1,4 @@
-require_relative '../../spec_helpers'
+require_relative "../../spec_helpers"
 
 module RuboCop
   module Cop
@@ -50,7 +50,7 @@ module RuboCop
         def autocorrect_httparty_node(node)
           _, method_name, *arg_nodes = *node
 
-          replacement = "Gitlab::HTTP.#{method_name}(#{arg_nodes.map(&:source).join(', ')})"
+          replacement = "Gitlab::HTTP.#{method_name}(#{arg_nodes.map(&:source).join(", ")})"
 
           lambda do |corrector|
             corrector.replace(node.source_range, replacement)

@@ -27,7 +27,7 @@ module Banzai
       FILTER_REGEXP = /(?<trailer>^\s*#{TRAILER_REGEXP}\s*#{AUTHOR_REGEXP}\s+#{MAIL_REGEXP}$)/mi.freeze
 
       def call
-        doc.xpath('descendant-or-self::text()').each do |node|
+        doc.xpath("descendant-or-self::text()").each do |node|
           content = node.to_html
 
           next unless content.match(FILTER_REGEXP)
@@ -81,13 +81,13 @@ module Banzai
       def link_to_user(user, name:, email:, trailer:)
         wrapper = link_wrapper(data: {
           trailer: trailer,
-          user: user.try(:id)
+          user: user.try(:id),
         })
 
         avatar = user_avatar_without_link(
           user: user,
           user_email: email,
-          css_class: 'avatar-inline',
+          css_class: "avatar-inline",
           has_tooltip: false
         )
 
@@ -118,7 +118,7 @@ module Banzai
         data_attributes = data_attributes_from_hash(data)
 
         doc.document.create_element(
-          'span',
+          "span",
           data_attributes
         )
       end
@@ -131,7 +131,7 @@ module Banzai
           title: title
         )
 
-        link = doc.document.create_element('a', attributes)
+        link = doc.document.create_element("a", attributes)
 
         if content.html_safe?
           link << content
@@ -144,9 +144,9 @@ module Banzai
 
       def data_attributes_from_hash(data = {})
         data.reject! {|_, value| value.nil?}
-        data.map do |key, value|
+        data.map { |key, value|
           [%(data-#{key.to_s.dasherize}), value]
-        end.to_h
+        }.to_h
       end
     end
   end

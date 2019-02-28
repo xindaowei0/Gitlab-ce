@@ -1,42 +1,42 @@
 # frozen_string_literal: true
 
 class PivotaltrackerService < Service
-  API_ENDPOINT = 'https://www.pivotaltracker.com/services/v5/source_commits'.freeze
+  API_ENDPOINT = "https://www.pivotaltracker.com/services/v5/source_commits"
 
   prop_accessor :token, :restrict_to_branch
   validates :token, presence: true, if: :activated?
 
   def title
-    'PivotalTracker'
+    "PivotalTracker"
   end
 
   def description
-    'Project Management Software (Source Commits Endpoint)'
+    "Project Management Software (Source Commits Endpoint)"
   end
 
   def self.to_param
-    'pivotaltracker'
+    "pivotaltracker"
   end
 
   def fields
     [
       {
-        type: 'text',
-        name: 'token',
-        placeholder: 'Pivotal Tracker API token.',
-        required: true
+        type: "text",
+        name: "token",
+        placeholder: "Pivotal Tracker API token.",
+        required: true,
       },
       {
-        type: 'text',
-        name: 'restrict_to_branch',
-        placeholder: 'Comma-separated list of branches which will be ' \
-          'automatically inspected. Leave blank to include all branches.'
-      }
+        type: "text",
+        name: "restrict_to_branch",
+        placeholder: "Comma-separated list of branches which will be " \
+          "automatically inspected. Leave blank to include all branches.",
+      },
     ]
   end
 
   def self.supported_events
-    %w(push)
+    %w[push]
   end
 
   def execute(data)
@@ -45,19 +45,19 @@ class PivotaltrackerService < Service
 
     data[:commits].each do |commit|
       message = {
-        'source_commit' => {
-          'commit_id' => commit[:id],
-          'author' => commit[:author][:name],
-          'url' => commit[:url],
-          'message' => commit[:message]
-        }
+        "source_commit" => {
+          "commit_id" => commit[:id],
+          "author" => commit[:author][:name],
+          "url" => commit[:url],
+          "message" => commit[:message],
+        },
       }
       Gitlab::HTTP.post(
         API_ENDPOINT,
         body: message.to_json,
         headers: {
-          'Content-Type' => 'application/json',
-          'X-TrackerToken' => token
+          "Content-Type" => "application/json",
+          "X-TrackerToken" => token,
         }
       )
     end
@@ -69,7 +69,7 @@ class PivotaltrackerService < Service
     return true unless ref.present? && restrict_to_branch.present?
 
     branch = Gitlab::Git.ref_name(ref)
-    allowed_branches = restrict_to_branch.split(',').map(&:strip)
+    allowed_branches = restrict_to_branch.split(",").map(&:strip)
 
     branch.present? && allowed_branches.include?(branch)
   end

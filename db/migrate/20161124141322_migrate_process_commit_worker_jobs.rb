@@ -17,7 +17,7 @@ class MigrateProcessCommitWorkerJobs < ActiveRecord::Migration[4.2]
   class Project < ActiveRecord::Base
     def self.find_including_path(id)
       select("projects.*, CONCAT(namespaces.path, '/', projects.path) AS path_with_namespace")
-        .joins('INNER JOIN namespaces ON namespaces.id = projects.namespace_id')
+        .joins("INNER JOIN namespaces ON namespaces.id = projects.namespace_id")
         .find_by(id: id)
     end
 
@@ -26,12 +26,12 @@ class MigrateProcessCommitWorkerJobs < ActiveRecord::Migration[4.2]
     end
 
     def repository
-      @repository ||= Repository.new(repository_storage, read_attribute(:path_with_namespace) + '.git')
+      @repository ||= Repository.new(repository_storage, read_attribute(:path_with_namespace) + ".git")
     end
   end
 
   DOWNTIME = true
-  DOWNTIME_REASON = 'Existing workers will error until they are using a newer version of the code'
+  DOWNTIME_REASON = "Existing workers will error until they are using a newer version of the code"
 
   disable_ddl_transaction!
 
@@ -39,13 +39,13 @@ class MigrateProcessCommitWorkerJobs < ActiveRecord::Migration[4.2]
     Sidekiq.redis do |redis|
       new_jobs = []
 
-      while job = redis.lpop('queue:process_commit')
+      while job = redis.lpop("queue:process_commit")
         payload = JSON.parse(job)
-        project = Project.find_including_path(payload['args'][0])
+        project = Project.find_including_path(payload["args"][0])
 
         next unless project
 
-        commit = project.commit(payload['args'][2])
+        commit = project.commit(payload["args"][2])
         next unless commit
 
         hash = {
@@ -57,17 +57,17 @@ class MigrateProcessCommitWorkerJobs < ActiveRecord::Migration[4.2]
           author_email: encode(commit.author.email),
           committed_date: Time.at(commit.committer.date.seconds).utc,
           committer_email: encode(commit.committer.email),
-          committer_name: encode(commit.committer.name)
+          committer_name: encode(commit.committer.name),
         }
 
-        payload['args'][2] = hash
+        payload["args"][2] = hash
 
         new_jobs << JSON.dump(payload)
       end
 
       redis.multi do |multi|
         new_jobs.each do |j|
-          multi.lpush('queue:process_commit', j)
+          multi.lpush("queue:process_commit", j)
         end
       end
     end
@@ -77,17 +77,17 @@ class MigrateProcessCommitWorkerJobs < ActiveRecord::Migration[4.2]
     Sidekiq.redis do |redis|
       new_jobs = []
 
-      while job = redis.lpop('queue:process_commit')
+      while job = redis.lpop("queue:process_commit")
         payload = JSON.parse(job)
 
-        payload['args'][2] = payload['args'][2]['id']
+        payload["args"][2] = payload["args"][2]["id"]
 
         new_jobs << JSON.dump(payload)
       end
 
       redis.multi do |multi|
         new_jobs.each do |j|
-          multi.lpush('queue:process_commit', j)
+          multi.lpush("queue:process_commit", j)
         end
       end
     end

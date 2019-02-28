@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'Projects > Snippets > User views snippets' do
+describe "Projects > Snippets > User views snippets" do
   let(:project) { create(:project) }
   let!(:project_snippet) { create(:project_snippet, project: project, author: user) }
   let!(:snippet) { create(:snippet, author: user) }
@@ -14,7 +14,7 @@ describe 'Projects > Snippets > User views snippets' do
     visit(project_snippets_path(project))
   end
 
-  context 'pagination' do
+  context "pagination" do
     before do
       create(:project_snippet, project: project, author: user)
       allow(Snippet).to receive(:default_per_page).and_return(1)
@@ -22,10 +22,10 @@ describe 'Projects > Snippets > User views snippets' do
       visit project_snippets_path(project)
     end
 
-    it_behaves_like 'paginated snippets'
+    it_behaves_like "paginated snippets"
   end
 
-  it 'shows snippets' do
+  it "shows snippets" do
     expect(page).to have_content(project_snippet.title)
     expect(page).not_to have_content(snippet.title)
   end

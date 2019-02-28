@@ -2,7 +2,7 @@ class MigrateLabelsPriority < ActiveRecord::Migration[4.2]
   include Gitlab::Database::MigrationHelpers
 
   DOWNTIME = true
-  DOWNTIME_REASON = 'Prioritized labels will not work as expected until this migration is complete.'
+  DOWNTIME_REASON = "Prioritized labels will not work as expected until this migration is complete."
 
   disable_ddl_transaction!
 

@@ -13,7 +13,7 @@ module Gitlab
         IMPORTERS = [
           Importer::LabelsImporter,
           Importer::MilestonesImporter,
-          Importer::ReleasesImporter
+          Importer::ReleasesImporter,
         ].freeze
 
         # client - An instance of Gitlab::GithubImport::Client.

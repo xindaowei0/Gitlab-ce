@@ -4,7 +4,7 @@ class SlackSlashCommandsService < SlashCommandsService
   include TriggersHelper
 
   def title
-    'Slack slash commands'
+    "Slack slash commands"
   end
 
   def description
@@ -12,7 +12,7 @@ class SlackSlashCommandsService < SlashCommandsService
   end
 
   def self.to_param
-    'slack_slash_commands'
+    "slack_slash_commands"
   end
 
   def trigger(params)

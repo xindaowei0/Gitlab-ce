@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Admin::ImpersonationsController do
   let(:impersonator) { create(:admin) }

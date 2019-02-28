@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe "Private Project Access" do
   include AccessMatchers
@@ -6,7 +6,7 @@ describe "Private Project Access" do
   set(:project) { create(:project, :private, :repository, public_builds: false) }
 
   describe "Project should be private" do
-    describe '#private?' do
+    describe "#private?" do
       subject { project.private? }
       it { is_expected.to be_truthy }
     end
@@ -126,7 +126,7 @@ describe "Private Project Access" do
 
   describe "GET /:project_path/blob" do
     let(:commit) { project.repository.commit }
-    subject { project_blob_path(project, File.join(commit.id, '.gitignore'))}
+    subject { project_blob_path(project, File.join(commit.id, ".gitignore"))}
 
     it { is_expected.to be_allowed_for(:admin) }
     it { is_expected.to be_allowed_for(:owner).of(project) }
@@ -289,7 +289,7 @@ describe "Private Project Access" do
     it { is_expected.to be_denied_for(:external) }
     it { is_expected.to be_denied_for(:visitor) }
 
-    context 'when public builds is enabled' do
+    context "when public builds is enabled" do
       before do
         project.update(public_builds: true)
       end
@@ -297,7 +297,7 @@ describe "Private Project Access" do
       it { is_expected.to be_allowed_for(:guest).of(project) }
     end
 
-    context 'when public buils are disabled' do
+    context "when public buils are disabled" do
       it { is_expected.to be_denied_for(:guest).of(project) }
     end
   end
@@ -316,7 +316,7 @@ describe "Private Project Access" do
     it { is_expected.to be_denied_for(:external) }
     it { is_expected.to be_denied_for(:visitor) }
 
-    context 'when public builds is enabled' do
+    context "when public builds is enabled" do
       before do
         project.update(public_builds: true)
       end
@@ -324,7 +324,7 @@ describe "Private Project Access" do
       it { is_expected.to be_allowed_for(:guest).of(project) }
     end
 
-    context 'when public buils are disabled' do
+    context "when public buils are disabled" do
       it { is_expected.to be_denied_for(:guest).of(project) }
     end
   end
@@ -342,7 +342,7 @@ describe "Private Project Access" do
     it { is_expected.to be_denied_for(:external) }
     it { is_expected.to be_denied_for(:visitor) }
 
-    context 'when public builds is enabled' do
+    context "when public builds is enabled" do
       before do
         project.update(public_builds: true)
       end
@@ -350,7 +350,7 @@ describe "Private Project Access" do
       it { is_expected.to be_allowed_for(:guest).of(project) }
     end
 
-    context 'when public buils are disabled' do
+    context "when public buils are disabled" do
       it { is_expected.to be_denied_for(:guest).of(project) }
     end
   end
@@ -370,7 +370,7 @@ describe "Private Project Access" do
     it { is_expected.to be_denied_for(:external) }
     it { is_expected.to be_denied_for(:visitor) }
 
-    context 'when public builds is enabled' do
+    context "when public builds is enabled" do
       before do
         project.update(public_builds: true)
       end
@@ -378,7 +378,7 @@ describe "Private Project Access" do
       it { is_expected.to be_allowed_for(:guest).of(project) }
     end
 
-    context 'when public buils are disabled' do
+    context "when public buils are disabled" do
       before do
         project.public_builds = false
         project.save
@@ -388,7 +388,7 @@ describe "Private Project Access" do
     end
   end
 
-  describe 'GET /:project_path/builds/:id/trace' do
+  describe "GET /:project_path/builds/:id/trace" do
     let(:pipeline) { create(:ci_pipeline, project: project) }
     let(:build) { create(:ci_build, pipeline: pipeline) }
     subject { trace_project_job_path(project, build.id) }
@@ -403,7 +403,7 @@ describe "Private Project Access" do
     it { is_expected.to be_denied_for(:external) }
     it { is_expected.to be_denied_for(:visitor) }
 
-    context 'when public builds is enabled' do
+    context "when public builds is enabled" do
       before do
         project.update(public_builds: true)
       end
@@ -411,7 +411,7 @@ describe "Private Project Access" do
       it { is_expected.to be_allowed_for(:guest).of(project) }
     end
 
-    context 'when public builds is disabled' do
+    context "when public builds is disabled" do
       before do
         project.update(public_builds: false)
       end
@@ -524,7 +524,7 @@ describe "Private Project Access" do
     let(:container_repository) { create(:container_repository) }
 
     before do
-      stub_container_registry_tags(repository: :any, tags: ['latest'])
+      stub_container_registry_tags(repository: :any, tags: ["latest"])
       stub_container_registry_config(enabled: true)
       project.container_repositories << container_repository
     end

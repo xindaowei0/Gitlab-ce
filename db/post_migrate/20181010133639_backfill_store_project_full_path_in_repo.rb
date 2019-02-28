@@ -6,13 +6,13 @@ class BackfillStoreProjectFullPathInRepo < ActiveRecord::Migration[4.2]
   DOWNTIME       = false
   BATCH_SIZE     = 1_000
   DELAY_INTERVAL = 5.minutes
-  UP_MIGRATION   = 'BackfillProjectFullpathInRepoConfig::Up'
-  DOWN_MIGRATION = 'BackfillProjectFullpathInRepoConfig::Down'
+  UP_MIGRATION   = "BackfillProjectFullpathInRepoConfig::Up"
+  DOWN_MIGRATION = "BackfillProjectFullpathInRepoConfig::Down"
 
   disable_ddl_transaction!
 
   class Project < ActiveRecord::Base
-    self.table_name = 'projects'
+    self.table_name = "projects"
 
     include EachBatch
   end

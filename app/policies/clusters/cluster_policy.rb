@@ -2,7 +2,7 @@
 
 module Clusters
   class ClusterPolicy < BasePolicy
-    alias_method :cluster, :subject
+    alias cluster subject
 
     delegate { cluster.group }
     delegate { cluster.project }

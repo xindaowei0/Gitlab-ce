@@ -14,7 +14,7 @@ module Gitlab
         end
 
         def title
-          'coverage report'
+          "coverage report"
         end
 
         def image_url

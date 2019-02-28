@@ -11,10 +11,10 @@ module MicrosoftTeams
 
     def prepare
       {
-        'activityTitle' => @title,
-        'activitySubtitle' => @subtitle,
-        'activityText' => @text,
-        'activityImage' => @image
+        "activityTitle" => @title,
+        "activitySubtitle" => @subtitle,
+        "activityText" => @text,
+        "activityImage" => @image,
       }
     end
   end

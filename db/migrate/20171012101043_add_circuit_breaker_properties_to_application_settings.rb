@@ -8,20 +8,20 @@ class AddCircuitBreakerPropertiesToApplicationSettings < ActiveRecord::Migration
 
   def change
     add_column :application_settings,
-               :circuitbreaker_failure_count_threshold,
-               :integer,
-               default: 160
+      :circuitbreaker_failure_count_threshold,
+      :integer,
+      default: 160
     add_column :application_settings,
-               :circuitbreaker_failure_wait_time,
-               :integer,
-               default: 30
+      :circuitbreaker_failure_wait_time,
+      :integer,
+      default: 30
     add_column :application_settings,
-               :circuitbreaker_failure_reset_time,
-               :integer,
-               default: 1800
+      :circuitbreaker_failure_reset_time,
+      :integer,
+      default: 1800
     add_column :application_settings,
-               :circuitbreaker_storage_timeout,
-               :integer,
-               default: 30
+      :circuitbreaker_storage_timeout,
+      :integer,
+      default: 30
   end
 end

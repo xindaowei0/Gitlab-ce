@@ -7,9 +7,9 @@ module Gitlab
         class Skipped < Status::Extended
           def illustration
             {
-              image: 'illustrations/skipped-job_empty.svg',
-              size: 'svg-430',
-              title: _('This job has been skipped')
+              image: "illustrations/skipped-job_empty.svg",
+              size: "svg-430",
+              title: _("This job has been skipped"),
             }
           end
 

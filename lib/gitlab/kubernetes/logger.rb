@@ -4,7 +4,7 @@ module Gitlab
   module Kubernetes
     class Logger < ::Gitlab::JsonLogger
       def self.file_name_noext
-        'kubernetes'
+        "kubernetes"
       end
     end
   end

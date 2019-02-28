@@ -1,11 +1,11 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'Project members list' do
+describe "Project members list" do
   include Select2Helper
   include Spec::Support::Helpers::Features::ListRowsHelpers
 
-  let(:user1) { create(:user, name: 'John Doe') }
-  let(:user2) { create(:user, name: 'Mary Jane') }
+  let(:user1) { create(:user, name: "John Doe") }
+  let(:user2) { create(:user, name: "Mary Jane") }
   let(:group) { create(:group) }
   let(:project) { create(:project, namespace: group) }
 
@@ -14,7 +14,7 @@ describe 'Project members list' do
     group.add_owner(user1)
   end
 
-  it 'show members from project and group' do
+  it "show members from project and group" do
     project.add_developer(user2)
 
     visit_members_page
@@ -23,7 +23,7 @@ describe 'Project members list' do
     expect(second_row.text).to include(user2.name)
   end
 
-  it 'show user once if member of both group and project' do
+  it "show user once if member of both group and project" do
     project.add_developer(user1)
 
     visit_members_page
@@ -32,38 +32,38 @@ describe 'Project members list' do
     expect(second_row).to be_blank
   end
 
-  it 'update user acess level', :js do
+  it "update user acess level", :js do
     project.add_developer(user2)
 
     visit_members_page
 
     page.within(second_row) do
-      click_button('Developer')
-      click_link('Reporter')
+      click_button("Developer")
+      click_link("Reporter")
 
-      expect(page).to have_button('Reporter')
+      expect(page).to have_button("Reporter")
     end
   end
 
-  it 'add user to project', :js do
+  it "add user to project", :js do
     visit_members_page
 
-    add_user(user2.id, 'Reporter')
+    add_user(user2.id, "Reporter")
 
     page.within(second_row) do
       expect(page).to have_content(user2.name)
-      expect(page).to have_button('Reporter')
+      expect(page).to have_button("Reporter")
     end
   end
 
-  it 'remove user from project', :js do
+  it "remove user from project", :js do
     other_user = create(:user)
     project.add_developer(other_user)
 
     visit_members_page
 
     accept_confirm do
-      find(:css, 'li.project_member', text: other_user.name).find(:css, 'a.btn-remove').click
+      find(:css, "li.project_member", text: other_user.name).find(:css, "a.btn-remove").click
     end
 
     wait_for_requests
@@ -72,15 +72,15 @@ describe 'Project members list' do
     expect(project.users).not_to include(other_user)
   end
 
-  it 'invite user to project', :js do
+  it "invite user to project", :js do
     visit_members_page
 
-    add_user('test@example.com', 'Reporter')
+    add_user("test@example.com", "Reporter")
 
     page.within(second_row) do
-      expect(page).to have_content('test@example.com')
-      expect(page).to have_content('Invited')
-      expect(page).to have_button('Reporter')
+      expect(page).to have_content("test@example.com")
+      expect(page).to have_content("Invited")
+      expect(page).to have_button("Reporter")
     end
   end
 

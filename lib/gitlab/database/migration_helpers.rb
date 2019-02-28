@@ -19,9 +19,9 @@ module Gitlab
 
         [:created_at, :updated_at].each do |column_name|
           if options[:default] && transaction_open?
-            raise '`add_timestamps_with_timezone` with default value cannot be run inside a transaction. ' \
-              'You can disable transactions by calling `disable_ddl_transaction!` ' \
-              'in the body of your migration class'
+            raise "`add_timestamps_with_timezone` with default value cannot be run inside a transaction. " \
+              "You can disable transactions by calling `disable_ddl_transaction!` " \
+              "in the body of your migration class"
           end
 
           # If default value is presented, use `add_column_with_default` method instead.
@@ -51,13 +51,13 @@ module Gitlab
       # See Rails' `add_index` for more info on the available arguments.
       def add_concurrent_index(table_name, column_name, options = {})
         if transaction_open?
-          raise 'add_concurrent_index can not be run inside a transaction, ' \
-            'you can disable transactions by calling disable_ddl_transaction! ' \
-            'in the body of your migration class'
+          raise "add_concurrent_index can not be run inside a transaction, " \
+            "you can disable transactions by calling disable_ddl_transaction! " \
+            "in the body of your migration class"
         end
 
         if Database.postgresql?
-          options = options.merge({ algorithm: :concurrently })
+          options = options.merge({algorithm: :concurrently})
         end
 
         if index_exists?(table_name, column_name, options)
@@ -81,13 +81,13 @@ module Gitlab
       # See Rails' `remove_index` for more info on the available arguments.
       def remove_concurrent_index(table_name, column_name, options = {})
         if transaction_open?
-          raise 'remove_concurrent_index can not be run inside a transaction, ' \
-            'you can disable transactions by calling disable_ddl_transaction! ' \
-            'in the body of your migration class'
+          raise "remove_concurrent_index can not be run inside a transaction, " \
+            "you can disable transactions by calling disable_ddl_transaction! " \
+            "in the body of your migration class"
         end
 
         if supports_drop_index_concurrently?
-          options = options.merge({ algorithm: :concurrently })
+          options = options.merge({algorithm: :concurrently})
         end
 
         unless index_exists?(table_name, column_name, options)
@@ -96,7 +96,7 @@ module Gitlab
         end
 
         disable_statement_timeout do
-          remove_index(table_name, options.merge({ column: column_name }))
+          remove_index(table_name, options.merge({column: column_name}))
         end
       end
 
@@ -111,13 +111,13 @@ module Gitlab
       # See Rails' `remove_index` for more info on the available arguments.
       def remove_concurrent_index_by_name(table_name, index_name, options = {})
         if transaction_open?
-          raise 'remove_concurrent_index_by_name can not be run inside a transaction, ' \
-            'you can disable transactions by calling disable_ddl_transaction! ' \
-            'in the body of your migration class'
+          raise "remove_concurrent_index_by_name can not be run inside a transaction, " \
+            "you can disable transactions by calling disable_ddl_transaction! " \
+            "in the body of your migration class"
         end
 
         if supports_drop_index_concurrently?
-          options = options.merge({ algorithm: :concurrently })
+          options = options.merge({algorithm: :concurrently})
         end
 
         unless index_exists_by_name?(table_name, index_name)
@@ -126,7 +126,7 @@ module Gitlab
         end
 
         disable_statement_timeout do
-          remove_index(table_name, options.merge({ name: index_name }))
+          remove_index(table_name, options.merge({name: index_name}))
         end
       end
 
@@ -134,7 +134,7 @@ module Gitlab
       def supports_drop_index_concurrently?
         return false unless Database.postgresql?
 
-        version = select_one("SELECT current_setting('server_version_num') AS v")['v'].to_i
+        version = select_one("SELECT current_setting('server_version_num') AS v")["v"].to_i
 
         version >= 90200
       end
@@ -153,7 +153,7 @@ module Gitlab
         # Transactions would result in ALTER TABLE locks being held for the
         # duration of the transaction, defeating the purpose of this method.
         if transaction_open?
-          raise 'add_concurrent_foreign_key can not be run inside a transaction'
+          raise "add_concurrent_foreign_key can not be run inside a transaction"
         end
 
         # While MySQL does allow disabling of foreign keys it has no equivalent
@@ -168,10 +168,10 @@ module Gitlab
           end
 
           return add_foreign_key(source, target,
-                                 column: column,
-                                 on_delete: on_delete)
+            column: column,
+            on_delete: on_delete)
         else
-          on_delete = 'SET NULL' if on_delete == :nullify
+          on_delete = "SET NULL" if on_delete == :nullify
         end
 
         key_name = concurrent_foreign_key_name(source, column)
@@ -190,7 +190,7 @@ module Gitlab
           ADD CONSTRAINT #{key_name}
           FOREIGN KEY (#{column})
           REFERENCES #{target} (id)
-          #{on_delete ? "ON DELETE #{on_delete.upcase}" : ''}
+          #{on_delete ? "ON DELETE #{on_delete.upcase}" : ""}
           NOT VALID;
           EOF
         end
@@ -249,11 +249,11 @@ module Gitlab
 
         if block_given?
           begin
-            execute('SET statement_timeout TO 0')
+            execute("SET statement_timeout TO 0")
 
             yield
           ensure
-            execute('RESET ALL')
+            execute("RESET ALL")
           end
         else
           unless transaction_open?
@@ -267,7 +267,7 @@ module Gitlab
             ERROR
           end
 
-          execute('SET LOCAL statement_timeout TO 0')
+          execute("SET LOCAL statement_timeout TO 0")
         end
       end
 
@@ -322,17 +322,17 @@ module Gitlab
       # rubocop: disable Metrics/AbcSize
       def update_column_in_batches(table, column, value)
         if transaction_open?
-          raise 'update_column_in_batches can not be run inside a transaction, ' \
-            'you can disable transactions by calling disable_ddl_transaction! ' \
-            'in the body of your migration class'
+          raise "update_column_in_batches can not be run inside a transaction, " \
+            "you can disable transactions by calling disable_ddl_transaction! " \
+            "in the body of your migration class"
         end
 
         table = Arel::Table.new(table)
 
-        count_arel = table.project(Arel.star.count.as('count'))
+        count_arel = table.project(Arel.star.count.as("count"))
         count_arel = yield table, count_arel if block_given?
 
-        total = exec_query(count_arel.to_sql).to_hash.first['count'].to_i
+        total = exec_query(count_arel.to_sql).to_hash.first["count"].to_i
 
         return if total == 0
 
@@ -347,7 +347,7 @@ module Gitlab
 
         start_arel = table.project(table[:id]).order(table[:id].asc).take(1)
         start_arel = yield table, start_arel if block_given?
-        start_id = exec_query(start_arel.to_sql).to_hash.first['id'].to_i
+        start_id = exec_query(start_arel.to_sql).to_hash.first["id"].to_i
 
         loop do
           stop_arel = table.project(table[:id])
@@ -365,7 +365,7 @@ module Gitlab
             .where(table[:id].gteq(start_id))
 
           if stop_row
-            stop_id = stop_row['id'].to_i
+            stop_id = stop_row["id"].to_i
             start_id = stop_id
             update_arel = update_arel.where(table[:id].lt(stop_id))
           end
@@ -405,9 +405,9 @@ module Gitlab
       # `update_column_in_batches` method.
       def add_column_with_default(table, column, type, default:, limit: nil, allow_null: false, &block)
         if transaction_open?
-          raise 'add_column_with_default can not be run inside a transaction, ' \
-            'you can disable transactions by calling disable_ddl_transaction! ' \
-            'in the body of your migration class'
+          raise "add_column_with_default can not be run inside a transaction, " \
+            "you can disable transactions by calling disable_ddl_transaction! " \
+            "in the body of your migration class"
         end
 
         disable_statement_timeout do
@@ -452,7 +452,7 @@ module Gitlab
       #        type is used.
       def rename_column_concurrently(table, old, new, type: nil)
         if transaction_open?
-          raise 'rename_column_concurrently can not be run inside a transaction'
+          raise "rename_column_concurrently can not be run inside a transaction"
         end
 
         check_trigger_permissions!(table)
@@ -461,9 +461,9 @@ module Gitlab
         new_type = type || old_col.type
 
         add_column(table, new, new_type,
-                   limit: old_col.limit,
-                   precision: old_col.precision,
-                   scale: old_col.scale)
+          limit: old_col.limit,
+          precision: old_col.precision,
+          scale: old_col.scale)
 
         # We set the default value _after_ adding the column so we don't end up
         # updating any existing data with the default value. This isn't
@@ -494,10 +494,10 @@ module Gitlab
 
         if Database.postgresql?
           install_rename_triggers_for_postgresql(trigger_name, quoted_table,
-                                                 quoted_old, quoted_new)
+            quoted_old, quoted_new)
         else
           install_rename_triggers_for_mysql(trigger_name, quoted_table,
-                                            quoted_old, quoted_new)
+            quoted_old, quoted_new)
         end
       end
 
@@ -599,7 +599,7 @@ module Gitlab
       )
 
         unless relation.model < EachBatch
-          raise TypeError, 'The relation must include the EachBatch module'
+          raise TypeError, "The relation must include the EachBatch module"
         end
 
         temp_column = "#{column}_for_type_change"
@@ -613,12 +613,12 @@ module Gitlab
         # new one. Rows with NULL values in our source column are skipped since
         # the target column is already NULL at this point.
         relation.where.not(column => nil).each_batch(of: batch_size) do |batch, index|
-          start_id, end_id = batch.pluck('MIN(id), MAX(id)').first
+          start_id, end_id = batch.pluck("MIN(id), MAX(id)").first
           max_index = index
 
           BackgroundMigrationWorker.perform_in(
             index * interval,
-            'CopyColumn',
+            "CopyColumn",
             [table, column, temp_column, start_id, end_id]
           )
         end
@@ -627,15 +627,15 @@ module Gitlab
         # the last batch finished.
         BackgroundMigrationWorker.perform_in(
           (max_index * interval) + 1.hour,
-          'CleanupConcurrentTypeChange',
+          "CleanupConcurrentTypeChange",
           [table, column, temp_column]
         )
 
         if perform_background_migration_inline?
           # To ensure the schema is up to date immediately we perform the
           # migration inline in dev / test environments.
-          Gitlab::BackgroundMigration.steal('CopyColumn')
-          Gitlab::BackgroundMigration.steal('CleanupConcurrentTypeChange')
+          Gitlab::BackgroundMigration.steal("CopyColumn")
+          Gitlab::BackgroundMigration.steal("CleanupConcurrentTypeChange")
         end
       end
 
@@ -683,9 +683,9 @@ module Gitlab
         max_index = 0
 
         add_column(table, new_column, new_type,
-                   limit: old_col.limit,
-                   precision: old_col.precision,
-                   scale: old_col.scale)
+          limit: old_col.limit,
+          precision: old_col.precision,
+          scale: old_col.scale)
 
         # We set the default value _after_ adding the column so we don't end up
         # updating any existing data with the default value. This isn't
@@ -694,22 +694,22 @@ module Gitlab
 
         install_rename_triggers(table, old_column, new_column)
 
-        model = Class.new(ActiveRecord::Base) do
+        model = Class.new(ActiveRecord::Base) {
           self.table_name = table
 
           include ::EachBatch
-        end
+        }
 
         # Schedule the jobs that will copy the data from the old column to the
         # new one. Rows with NULL values in our source column are skipped since
         # the target column is already NULL at this point.
         model.where.not(old_column => nil).each_batch(of: batch_size) do |batch, index|
-          start_id, end_id = batch.pluck('MIN(id), MAX(id)').first
+          start_id, end_id = batch.pluck("MIN(id), MAX(id)").first
           max_index = index
 
           BackgroundMigrationWorker.perform_in(
             index * interval,
-            'CopyColumn',
+            "CopyColumn",
             [table, old_column, new_column, start_id, end_id]
           )
         end
@@ -718,15 +718,15 @@ module Gitlab
         # the last batch finished.
         BackgroundMigrationWorker.perform_in(
           (max_index * interval) + 1.hour,
-          'CleanupConcurrentRename',
+          "CleanupConcurrentRename",
           [table, old_column, new_column]
         )
 
         if perform_background_migration_inline?
           # To ensure the schema is up to date immediately we perform the
           # migration inline in dev / test environments.
-          Gitlab::BackgroundMigration.steal('CopyColumn')
-          Gitlab::BackgroundMigration.steal('CleanupConcurrentRename')
+          Gitlab::BackgroundMigration.steal("CopyColumn")
+          Gitlab::BackgroundMigration.steal("CleanupConcurrentRename")
         end
       end
 
@@ -792,7 +792,7 @@ module Gitlab
 
       # Returns the (base) name to use for triggers when renaming columns.
       def rename_trigger_name(table, old, new)
-        'trigger_' + Digest::SHA256.hexdigest("#{table}_#{old}_#{new}").first(12)
+        "trigger_" + Digest::SHA256.hexdigest("#{table}_#{old}_#{new}").first(12)
       end
 
       # Returns an Array containing the indexes for the given column
@@ -819,9 +819,9 @@ module Gitlab
         new = new.to_s
 
         indexes_for(table, old).each do |index|
-          new_columns = index.columns.map do |column|
+          new_columns = index.columns.map { |column|
             column == old ? new : column
-          end
+          }
 
           # This is necessary as we can't properly rename indexes such as
           # "ci_taggings_idx".
@@ -836,7 +836,7 @@ module Gitlab
             unique: index.unique,
             name: name,
             length: index.lengths,
-            order: index.orders
+            order: index.orders,
           }
 
           # These options are not supported by MySQL, so we only add them if
@@ -866,9 +866,9 @@ module Gitlab
       def copy_foreign_keys(table, old, new)
         foreign_keys_for(table, old).each do |fk|
           add_concurrent_foreign_key(fk.from_table,
-                                     fk.to_table,
-                                     column: new,
-                                     on_delete: fk.on_delete)
+            fk.to_table,
+            column: new,
+            on_delete: fk.on_delete)
         end
       end
 
@@ -890,9 +890,9 @@ module Gitlab
 
         if Database.mysql?
           locate = Arel::Nodes::NamedFunction
-            .new('locate', [quoted_pattern, column])
+            .new("locate", [quoted_pattern, column])
           insert_in_place = Arel::Nodes::NamedFunction
-            .new('insert', [column, locate, pattern.size, quoted_replacement])
+            .new("insert", [column, locate, pattern.size, quoted_replacement])
 
           Arel::Nodes::SqlLiteral.new(insert_in_place.to_sql)
         else
@@ -926,21 +926,21 @@ module Gitlab
           dbname = Database.database_name
           user = Database.username
 
-          raise <<-EOF
-Your database user is not allowed to create, drop, or execute triggers on the
-table #{table}.
+          raise <<~EOF
+            Your database user is not allowed to create, drop, or execute triggers on the
+            table #{table}.
 
-If you are using PostgreSQL you can solve this by logging in to the GitLab
-database (#{dbname}) using a super user and running:
+            If you are using PostgreSQL you can solve this by logging in to the GitLab
+            database (#{dbname}) using a super user and running:
 
-    ALTER #{user} WITH SUPERUSER
+                ALTER #{user} WITH SUPERUSER
 
-For MySQL you instead need to run:
+            For MySQL you instead need to run:
 
-    GRANT ALL PRIVILEGES ON #{dbname}.* TO #{user}@'%'
+                GRANT ALL PRIVILEGES ON #{dbname}.* TO #{user}@'%'
 
-Both queries will grant the user super user permissions, ensuring you don't run
-into similar problems in the future (e.g. when new tables are created).
+            Both queries will grant the user super user permissions, ensuring you don't run
+            into similar problems in the future (e.g. when new tables are created).
           EOF
         end
       end
@@ -970,7 +970,7 @@ into similar problems in the future (e.g. when new tables are created).
       #       end
       #     end
       def bulk_queue_background_migration_jobs_by_range(model_class, job_class_name, batch_size: BACKGROUND_MIGRATION_BATCH_SIZE)
-        raise "#{model_class} does not have an ID to use for batch ranges" unless model_class.column_names.include?('id')
+        raise "#{model_class} does not have an ID to use for batch ranges" unless model_class.column_names.include?("id")
 
         jobs = []
         table_name = model_class.quoted_table_name
@@ -1019,7 +1019,7 @@ into similar problems in the future (e.g. when new tables are created).
       #       end
       #     end
       def queue_background_migration_jobs_by_range_at_intervals(model_class, job_class_name, delay_interval, batch_size: BACKGROUND_MIGRATION_BATCH_SIZE)
-        raise "#{model_class} does not have an ID to use for batch ranges" unless model_class.column_names.include?('id')
+        raise "#{model_class} does not have an ID to use for batch ranges" unless model_class.column_names.include?("id")
 
         # To not overload the worker too much we enforce a minimum interval both
         # when scheduling and performing jobs.
@@ -1028,7 +1028,7 @@ into similar problems in the future (e.g. when new tables are created).
         end
 
         model_class.each_batch(of: batch_size) do |relation, index|
-          start_id, end_id = relation.pluck('MIN(id), MAX(id)').first
+          start_id, end_id = relation.pluck("MIN(id), MAX(id)").first
 
           # `BackgroundMigrationWorker.bulk_perform_in` schedules all jobs for
           # the same time, which is not helpful in most cases where we wish to

@@ -12,9 +12,9 @@ class EnsureForeignKeysOnClustersApplications < ActiveRecord::Migration[4.2]
   def up
     existing = Clusters::Cluster
       .joins(:application_ingress)
-      .where('clusters.id = clusters_applications_ingress.cluster_id')
+      .where("clusters.id = clusters_applications_ingress.cluster_id")
 
-    Clusters::Applications::Ingress.where('NOT EXISTS (?)', existing).in_batches do |batch|
+    Clusters::Applications::Ingress.where("NOT EXISTS (?)", existing).in_batches do |batch|
       batch.delete_all
     end
 
@@ -26,9 +26,9 @@ class EnsureForeignKeysOnClustersApplications < ActiveRecord::Migration[4.2]
 
     existing = Clusters::Cluster
       .joins(:application_prometheus)
-      .where('clusters.id = clusters_applications_prometheus.cluster_id')
+      .where("clusters.id = clusters_applications_prometheus.cluster_id")
 
-    Clusters::Applications::Ingress.where('NOT EXISTS (?)', existing).in_batches do |batch|
+    Clusters::Applications::Ingress.where("NOT EXISTS (?)", existing).in_batches do |batch|
       batch.delete_all
     end
 

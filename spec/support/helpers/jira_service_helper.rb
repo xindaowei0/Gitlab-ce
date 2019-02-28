@@ -6,10 +6,10 @@ module JiraServiceHelper
     properties = {
       title: "JIRA tracker",
       url: JIRA_URL,
-      username: 'jira-user',
-      password: 'my-secret-password',
+      username: "jira-user",
+      password: "my-secret-password",
       project_key: "JIRA",
-      jira_issue_transition_id: '1'
+      jira_issue_transition_id: "1",
     }
 
     jira_tracker.update(properties: properties, active: true)

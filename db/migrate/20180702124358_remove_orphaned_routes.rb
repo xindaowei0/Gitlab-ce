@@ -9,17 +9,17 @@ class RemoveOrphanedRoutes < ActiveRecord::Migration[4.2]
   disable_ddl_transaction!
 
   class Route < ActiveRecord::Base
-    self.table_name = 'routes'
+    self.table_name = "routes"
     include EachBatch
 
     def self.orphaned_namespace_routes
-      where(source_type: 'Namespace')
-        .where('NOT EXISTS ( SELECT 1 FROM namespaces WHERE namespaces.id = routes.source_id )')
+      where(source_type: "Namespace")
+        .where("NOT EXISTS ( SELECT 1 FROM namespaces WHERE namespaces.id = routes.source_id )")
     end
 
     def self.orphaned_project_routes
-      where(source_type: 'Project')
-        .where('NOT EXISTS ( SELECT 1 FROM projects WHERE projects.id = routes.source_id )')
+      where(source_type: "Project")
+        .where("NOT EXISTS ( SELECT 1 FROM projects WHERE projects.id = routes.source_id )")
     end
   end
 
@@ -33,7 +33,7 @@ class RemoveOrphanedRoutes < ActiveRecord::Migration[4.2]
       # 150 orphaned namespace routes.
       [
         Route.orphaned_project_routes,
-        Route.orphaned_namespace_routes
+        Route.orphaned_namespace_routes,
       ].each do |relation|
         relation.each_batch(of: 1_000) do |batch|
           batch.delete_all

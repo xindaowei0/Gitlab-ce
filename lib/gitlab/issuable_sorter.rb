@@ -4,7 +4,7 @@ module Gitlab
   module IssuableSorter
     class << self
       def sort(project, issuables, &sort_key)
-        grouped_items = issuables.group_by do |issuable|
+        grouped_items = issuables.group_by { |issuable|
           if issuable.project.id == project.id
             :project_ref
           elsif issuable.project.namespace.id == project.namespace.id
@@ -12,7 +12,7 @@ module Gitlab
           else
             :full_ref
           end
-        end
+        }
 
         natural_sort_issuables(grouped_items[:project_ref], project) +
           natural_sort_issuables(grouped_items[:namespace_ref], project) +

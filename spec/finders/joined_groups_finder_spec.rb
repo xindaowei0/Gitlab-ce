@@ -1,7 +1,7 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe JoinedGroupsFinder do
-  describe '#execute' do
+  describe "#execute" do
     let!(:profile_owner)    { create(:user) }
     let!(:profile_visitor)  { create(:user) }
 
@@ -13,12 +13,12 @@ describe JoinedGroupsFinder do
     let!(:public_group_2)   { create(:group, :public) }
     let!(:finder) { described_class.new(profile_owner) }
 
-    context 'without a user' do
+    context "without a user" do
       before do
         public_group.add_maintainer(profile_owner)
       end
 
-      it 'only shows public groups from profile owner' do
+      it "only shows public groups from profile owner" do
         expect(finder.execute).to eq([public_group])
       end
     end
@@ -35,28 +35,28 @@ describe JoinedGroupsFinder do
           private_group.add_developer(profile_visitor)
         end
 
-        it 'only shows groups where both users are authorized to see' do
+        it "only shows groups where both users are authorized to see" do
           expect(finder.execute(profile_visitor)).to eq([public_group, internal_group, private_group])
         end
       end
 
-      context 'if profile visitor is in one of the private group projects' do
+      context "if profile visitor is in one of the private group projects" do
         before do
-          project = create(:project, :private, group: private_group, name: 'B', path: 'B')
+          project = create(:project, :private, group: private_group, name: "B", path: "B")
           project.add_user(profile_visitor, Gitlab::Access::DEVELOPER)
         end
 
-        it 'shows group' do
+        it "shows group" do
           expect(finder.execute(profile_visitor)).to eq([public_group, internal_group, private_group])
         end
       end
 
-      context 'external users' do
+      context "external users" do
         before do
           profile_visitor.update(external: true)
         end
 
-        context 'if not a member' do
+        context "if not a member" do
           it "does not show internal groups" do
             expect(finder.execute(profile_visitor)).to eq([public_group])
           end

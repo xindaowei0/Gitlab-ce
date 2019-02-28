@@ -16,7 +16,7 @@ module Banzai
     def css(document, query, reference_options = {})
       # When using "a.foo" Nokogiri compiles this to "//a[...]" but
       # "descendant::a[...]" is quite a bit faster and achieves the same result.
-      xpath = Nokogiri::CSS.xpath_for(query)[0].gsub(%r{^//}, 'descendant::')
+      xpath = Nokogiri::CSS.xpath_for(query)[0].gsub(%r{^//}, "descendant::")
       xpath = restrict_to_p_nodes_at_root(xpath) if filter_nodes_at_beginning?(reference_options)
       nodes = document.xpath(xpath)
 
@@ -24,7 +24,7 @@ module Banzai
     end
 
     def restrict_to_p_nodes_at_root(xpath)
-      xpath.gsub('descendant::', './p/')
+      xpath.gsub("descendant::", "./p/")
     end
 
     def filter_nodes(nodes, reference_options)

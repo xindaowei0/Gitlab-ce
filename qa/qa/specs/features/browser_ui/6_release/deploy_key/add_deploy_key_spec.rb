@@ -2,20 +2,20 @@
 
 module QA
   # Failure issue: https://gitlab.com/gitlab-org/quality/staging/issues/26
-  context 'Release', :quarantine do
-    describe 'Deploy key creation' do
-      it 'user adds a deploy key' do
+  context "Release", :quarantine do
+    describe "Deploy key creation" do
+      it "user adds a deploy key" do
         Runtime::Browser.visit(:gitlab, Page::Main::Login)
         Page::Main::Login.perform(&:sign_in_using_credentials)
 
         key = Runtime::Key::RSA.new
-        deploy_key_title = 'deploy key title'
+        deploy_key_title = "deploy key title"
         deploy_key_value = key.public_key
 
-        deploy_key = Resource::DeployKey.fabricate! do |resource|
+        deploy_key = Resource::DeployKey.fabricate! { |resource|
           resource.title = deploy_key_title
           resource.key = deploy_key_value
-        end
+        }
 
         expect(deploy_key.fingerprint).to eq key.fingerprint
 

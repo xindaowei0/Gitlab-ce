@@ -10,18 +10,18 @@ class StageEntity < Grape::Entity
   end
 
   expose :groups,
-    if: -> (_, opts) { opts[:grouped] },
+    if: ->(_, opts) { opts[:grouped] },
     with: JobGroupEntity
 
   expose :latest_statuses,
-    if: -> (_, opts) { opts[:details] },
+    if: ->(_, opts) { opts[:details] },
     with: JobEntity do |stage|
     latest_statuses
   end
 
   expose :retried,
-         if: -> (_, opts) { opts[:retried] },
-         with: JobEntity do |stage|
+    if: ->(_, opts) { opts[:retried] },
+    with: JobEntity do |stage|
     retried_statuses
   end
 
@@ -31,7 +31,8 @@ class StageEntity < Grape::Entity
     project_pipeline_path(
       stage.pipeline.project,
       stage.pipeline,
-      anchor: stage.name)
+      anchor: stage.name
+    )
   end
 
   expose :dropdown_path do |stage|
@@ -39,12 +40,13 @@ class StageEntity < Grape::Entity
       stage.pipeline.project,
       stage.pipeline,
       stage: stage.name,
-      format: :json)
+      format: :json
+    )
   end
 
   private
 
-  alias_method :stage, :object
+  alias stage object
 
   def detailed_status
     stage.detailed_status(request.current_user)
@@ -59,14 +61,14 @@ class StageEntity < Grape::Entity
   end
 
   def latest_statuses
-    HasStatus::ORDERED_STATUSES.map do |ordered_status|
+    HasStatus::ORDERED_STATUSES.map { |ordered_status|
       grouped_statuses.fetch(ordered_status, [])
-    end.flatten
+    }.flatten
   end
 
   def retried_statuses
-    HasStatus::ORDERED_STATUSES.map do |ordered_status|
+    HasStatus::ORDERED_STATUSES.map { |ordered_status|
       grouped_retried_statuses.fetch(ordered_status, [])
-    end.flatten
+    }.flatten
   end
 end

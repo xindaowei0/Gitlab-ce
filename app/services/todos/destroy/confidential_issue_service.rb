@@ -19,8 +19,8 @@ module Todos
       # rubocop: disable CodeReuse/ActiveRecord
       def todos
         Todo.where(target: issue)
-          .where('user_id != ?', issue.author_id)
-          .where('user_id NOT IN (?)', issue.assignees.select(:id))
+          .where("user_id != ?", issue.author_id)
+          .where("user_id NOT IN (?)", issue.assignees.select(:id))
       end
       # rubocop: enable CodeReuse/ActiveRecord
 
@@ -39,7 +39,7 @@ module Todos
       def authorized_users
         ProjectAuthorization.select(:user_id)
           .where(project_id: project_ids)
-          .where('access_level >= ?', Gitlab::Access::REPORTER)
+          .where("access_level >= ?", Gitlab::Access::REPORTER)
       end
       # rubocop: enable CodeReuse/ActiveRecord
     end

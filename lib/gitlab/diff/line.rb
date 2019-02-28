@@ -3,7 +3,7 @@
 module Gitlab
   module Diff
     class Line
-      SERIALIZE_KEYS = %i(line_code rich_text text type index old_pos new_pos).freeze
+      SERIALIZE_KEYS = %i[line_code rich_text text type index old_pos new_pos].freeze
 
       attr_reader :line_code, :type, :old_pos, :new_pos
       attr_writer :rich_text
@@ -22,13 +22,13 @@ module Gitlab
 
       def self.init_from_hash(hash)
         new(hash[:text],
-            hash[:type],
-            hash[:index],
-            hash[:old_pos],
-            hash[:new_pos],
-            parent_file: hash[:parent_file],
-            line_code: hash[:line_code],
-            rich_text: hash[:rich_text])
+          hash[:type],
+          hash[:index],
+          hash[:old_pos],
+          hash[:new_pos],
+          parent_file: hash[:parent_file],
+          line_code: hash[:line_code],
+          rich_text: hash[:rich_text])
       end
 
       def to_hash
@@ -88,7 +88,7 @@ module Gitlab
 
         {
           old_pos: old_pos,
-          new_pos: new_pos
+          new_pos: new_pos,
         }
       end
 

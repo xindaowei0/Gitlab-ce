@@ -184,9 +184,9 @@ module DeclarativePolicy
     def inspect_step(step, original_score, passed)
       symbol =
         case passed
-        when true then '+'
-        when false then '-'
-        when nil then ' '
+        when true then "+"
+        when false then "-"
+        when nil then " "
         end
 
       "#{symbol} [#{original_score.to_i}] #{step.repr}\n"

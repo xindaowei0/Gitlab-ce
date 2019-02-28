@@ -20,7 +20,7 @@ class ProtectedBranch < ActiveRecord::Base
 
     refs = project.protected_branches.select(:name)
 
-    self.matching(ref_name, protected_refs: refs).present?
+    matching(ref_name, protected_refs: refs).present?
   end
 
   def self.default_branch_protected?

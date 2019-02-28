@@ -1,10 +1,10 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe PagesDomainVerificationCronWorker do
   subject(:worker) { described_class.new }
 
-  describe '#perform' do
-    it 'enqueues a PagesDomainVerificationWorker for domains needing verification' do
+  describe "#perform" do
+    it "enqueues a PagesDomainVerificationWorker for domains needing verification" do
       verified = create(:pages_domain)
       reverify = create(:pages_domain, :reverify)
       disabled = create(:pages_domain, :disabled)

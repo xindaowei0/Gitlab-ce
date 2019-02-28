@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Emails::DestroyService do
   let!(:user) { create(:user) }
@@ -6,8 +6,8 @@ describe Emails::DestroyService do
 
   subject(:service) { described_class.new(user, user: user) }
 
-  describe '#execute' do
-    it 'removes an email' do
+  describe "#execute" do
+    it "removes an email" do
       expect { service.execute(email) }.to change { user.emails.count }.by(-1)
     end
   end

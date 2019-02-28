@@ -1,5 +1,5 @@
-require 'spec_helper'
-require Rails.root.join('db', 'migrate', '20170713104829_add_foreign_key_to_merge_requests.rb')
+require "spec_helper"
+require Rails.root.join("db", "migrate", "20170713104829_add_foreign_key_to_merge_requests.rb")
 
 describe AddForeignKeyToMergeRequests, :migration do
   let(:projects) { table(:projects) }
@@ -7,10 +7,10 @@ describe AddForeignKeyToMergeRequests, :migration do
   let(:pipelines) { table(:ci_pipelines) }
 
   before do
-    projects.create!(name: 'gitlab', path: 'gitlab-org/gitlab-ce')
+    projects.create!(name: "gitlab", path: "gitlab-org/gitlab-ce")
     pipelines.create!(project_id: projects.first.id,
-                      ref: 'some-branch',
-                      sha: 'abc12345')
+                      ref: "some-branch",
+                      sha: "abc12345")
 
     # merge request without a pipeline
     create_merge_request(head_pipeline_id: nil)
@@ -22,7 +22,7 @@ describe AddForeignKeyToMergeRequests, :migration do
     create_merge_request(head_pipeline_id: pipelines.first.id)
   end
 
-  it 'correctly adds a foreign key to head_pipeline_id' do
+  it "correctly adds a foreign key to head_pipeline_id" do
     migrate!
 
     expect(merge_requests.first.head_pipeline_id).to be_nil
@@ -33,7 +33,7 @@ describe AddForeignKeyToMergeRequests, :migration do
   def create_merge_request(**opts)
     merge_requests.create!(source_project_id: projects.first.id,
                            target_project_id: projects.first.id,
-                           source_branch: 'some-branch',
-                           target_branch: 'master', **opts)
+                           source_branch: "some-branch",
+                           target_branch: "master", **opts)
   end
 end

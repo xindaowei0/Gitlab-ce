@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 class GpgKey < ActiveRecord::Base
-  KEY_PREFIX = '-----BEGIN PGP PUBLIC KEY BLOCK-----'.freeze
-  KEY_SUFFIX = '-----END PGP PUBLIC KEY BLOCK-----'.freeze
+  KEY_PREFIX = "-----BEGIN PGP PUBLIC KEY BLOCK-----"
+  KEY_SUFFIX = "-----END PGP PUBLIC KEY BLOCK-----"
 
   include ShaAttribute
 
@@ -11,7 +11,7 @@ class GpgKey < ActiveRecord::Base
 
   belongs_to :user
   has_many :gpg_signatures
-  has_many :subkeys, class_name: 'GpgKeySubkey'
+  has_many :subkeys, class_name: "GpgKeySubkey"
 
   scope :with_subkeys, -> { includes(:subkeys) }
 
@@ -22,7 +22,7 @@ class GpgKey < ActiveRecord::Base
     uniqueness: true,
     format: {
       with: /\A#{KEY_PREFIX}((?!#{KEY_PREFIX})(?!#{KEY_SUFFIX}).)+#{KEY_SUFFIX}\Z/m,
-      message: "is invalid. A valid public GPG key begins with '#{KEY_PREFIX}' and ends with '#{KEY_SUFFIX}'"
+      message: "is invalid. A valid public GPG key begins with '#{KEY_PREFIX}' and ends with '#{KEY_SUFFIX}'",
     }
 
   validates :fingerprint,
@@ -30,14 +30,14 @@ class GpgKey < ActiveRecord::Base
     uniqueness: true,
     # only validate when the `key` is valid, as we don't want the user to show
     # the error about the fingerprint
-    unless: -> { errors.has_key?(:key) }
+    unless: -> { errors.key?(:key) }
 
   validates :primary_keyid,
     presence: true,
     uniqueness: true,
     # only validate when the `key` is valid, as we don't want the user to show
     # the error about the fingerprint
-    unless: -> { errors.has_key?(:key) }
+    unless: -> { errors.key?(:key) }
 
   before_validation :extract_fingerprint, :extract_primary_keyid
   after_commit :update_invalid_gpg_signatures, on: :create
@@ -46,7 +46,7 @@ class GpgKey < ActiveRecord::Base
   def primary_keyid
     super&.upcase
   end
-  alias_method :keyid, :primary_keyid
+  alias keyid primary_keyid
 
   def fingerprint
     super&.upcase
@@ -71,12 +71,12 @@ class GpgKey < ActiveRecord::Base
   end
 
   def emails_with_verified_status
-    user_infos.map do |user_info|
+    user_infos.map { |user_info|
       [
         user_info[:email],
-        user.verified_email?(user_info[:email])
+        user.verified_email?(user_info[:email]),
       ]
-    end.to_h
+    }.to_h
   end
 
   def verified?
@@ -88,7 +88,7 @@ class GpgKey < ActiveRecord::Base
   end
 
   def update_invalid_gpg_signatures
-    InvalidGpgSignatureUpdateWorker.perform_async(self.id)
+    InvalidGpgSignatureUpdateWorker.perform_async(id)
   end
 
   def revoke

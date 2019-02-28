@@ -1,9 +1,9 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'Disable individual triggers' do
+describe "Disable individual triggers" do
   let(:project) { create(:project) }
   let(:user) { project.owner }
-  let(:checkbox_selector) { 'input[type=checkbox][id$=_events]' }
+  let(:checkbox_selector) { "input[type=checkbox][id$=_events]" }
 
   before do
     sign_in(user)
@@ -13,10 +13,10 @@ describe 'Disable individual triggers' do
     click_link(service_name)
   end
 
-  context 'service has multiple supported events' do
-    let(:service_name) { 'JIRA' }
+  context "service has multiple supported events" do
+    let(:service_name) { "JIRA" }
 
-    it 'shows trigger checkboxes' do
+    it "shows trigger checkboxes" do
       event_count = JiraService.supported_events.count
       expect(event_count).to be > 1
 
@@ -25,8 +25,8 @@ describe 'Disable individual triggers' do
     end
   end
 
-  context 'services only has one supported event' do
-    let(:service_name) { 'Asana' }
+  context "services only has one supported event" do
+    let(:service_name) { "Asana" }
 
     it "doesn't show unnecessary Trigger checkboxes" do
       expect(page).not_to have_content "Trigger"

@@ -9,7 +9,7 @@ class MigrateUserAuthenticationTokenToPersonalAccessToken < ActiveRecord::Migrat
 
   # disable_ddl_transaction!
 
-  TOKEN_NAME = 'Private Token'.freeze
+  TOKEN_NAME = "Private Token".freeze
 
   def up
     execute <<~SQL

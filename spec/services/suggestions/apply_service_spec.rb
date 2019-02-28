@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
+require "spec_helper"
 
 describe Suggestions::ApplyService do
   include ProjectForksHelper
@@ -24,7 +24,7 @@ describe Suggestions::ApplyService do
 
   subject { described_class.new(user) }
 
-  context 'patch is appliable' do
+  context "patch is appliable" do
     let(:expected_content) do
       <<-CONTENT.strip_heredoc
           require 'fileutils'
@@ -68,7 +68,7 @@ describe Suggestions::ApplyService do
       CONTENT
     end
 
-    context 'non-fork project' do
+    context "non-fork project" do
       let(:merge_request) do
         create(:merge_request, source_project: project,
                                target_project: project)
@@ -84,22 +84,22 @@ describe Suggestions::ApplyService do
         project.add_maintainer(user)
       end
 
-      it 'updates the file with the new contents' do
+      it "updates the file with the new contents" do
         subject.execute(suggestion)
 
         blob = project.repository.blob_at_branch(merge_request.source_branch,
-                                                 position.new_path)
+          position.new_path)
 
         expect(blob.data).to eq(expected_content)
       end
 
-      it 'returns success status' do
+      it "returns success status" do
         result = subject.execute(suggestion)
 
         expect(result[:status]).to eq(:success)
       end
 
-      it 'updates suggestion applied and commit_id columns' do
+      it "updates suggestion applied and commit_id columns" do
         expect { subject.execute(suggestion) }
           .to change(suggestion, :applied)
           .from(false).to(true)
@@ -107,7 +107,7 @@ describe Suggestions::ApplyService do
           .from(nil)
       end
 
-      it 'created commit has users email and name' do
+      it "created commit has users email and name" do
         subject.execute(suggestion)
 
         commit = project.repository.commit
@@ -118,8 +118,8 @@ describe Suggestions::ApplyService do
         expect(commit.author_name).to eq(user.name)
       end
 
-      context 'when it fails to apply because the file was changed' do
-        it 'returns error message' do
+      context "when it fails to apply because the file was changed" do
+        it "returns error message" do
           service = instance_double(Files::UpdateService)
 
           expect(Files::UpdateService).to receive(:new)
@@ -130,23 +130,23 @@ describe Suggestions::ApplyService do
 
           result = subject.execute(suggestion)
 
-          expect(result).to eq(message: 'The file has been changed', status: :error)
+          expect(result).to eq(message: "The file has been changed", status: :error)
         end
       end
 
-      context 'when HEAD from position is different from source branch HEAD on repo' do
-        it 'returns error message' do
+      context "when HEAD from position is different from source branch HEAD on repo" do
+        it "returns error message" do
           allow(suggestion).to receive(:appliable?) { true }
-          allow(suggestion.position).to receive(:head_sha) { 'old-sha' }
-          allow(suggestion.noteable).to receive(:source_branch_sha) { 'new-sha' }
+          allow(suggestion.position).to receive(:head_sha) { "old-sha" }
+          allow(suggestion.noteable).to receive(:source_branch_sha) { "new-sha" }
 
           result = subject.execute(suggestion)
 
-          expect(result).to eq(message: 'The file has been changed', status: :error)
+          expect(result).to eq(message: "The file has been changed", status: :error)
         end
       end
 
-      context 'multiple suggestions applied' do
+      context "multiple suggestions applied" do
         let(:expected_content) do
           <<-CONTENT.strip_heredoc
               require 'fileutils'
@@ -219,8 +219,8 @@ describe Suggestions::ApplyService do
           result = subject.execute(suggestion)
           refresh = MergeRequests::RefreshService.new(project, user)
           refresh.execute(merge_request.diff_head_sha,
-                          suggestion.commit_id,
-                          merge_request.source_branch_ref)
+            suggestion.commit_id,
+            merge_request.source_branch_ref)
 
           result
         end
@@ -229,21 +229,21 @@ describe Suggestions::ApplyService do
           project.reload.commit(suggestion.commit_id).diffs.diff_files.first.diff.diff
         end
 
-        it 'applies multiple suggestions in subsequent versions correctly' do
+        it "applies multiple suggestions in subsequent versions correctly" do
           diff = merge_request.merge_request_diff
-          path = 'files/ruby/popen.rb'
+          path = "files/ruby/popen.rb"
 
-          suggestion_1_changes = { old_line: nil,
-                                   new_line: 13,
-                                   from_content: "\n",
-                                   to_content: "# v1 change\n",
-                                   path: path }
+          suggestion_1_changes = {old_line: nil,
+                                  new_line: 13,
+                                  from_content: "\n",
+                                  to_content: "# v1 change\n",
+                                  path: path,}
 
-          suggestion_2_changes = { old_line: 24,
-                                   new_line: 31,
-                                   from_content: "       @cmd_output << stderr.read\n",
-                                   to_content: "# v2 change\n",
-                                   path: path }
+          suggestion_2_changes = {old_line: 24,
+                                  new_line: 31,
+                                  from_content: "       @cmd_output << stderr.read\n",
+                                  to_content: "# v2 change\n",
+                                  path: path,}
 
           suggestion_1 = create_suggestion(diff, suggestion_1_changes)
           suggestion_2 = create_suggestion(diff, suggestion_2_changes)
@@ -289,7 +289,7 @@ describe Suggestions::ApplyService do
       end
     end
 
-    context 'fork-project' do
+    context "fork-project" do
       let(:project) { create(:project, :public, :repository) }
 
       let(:forked_project) do
@@ -298,8 +298,8 @@ describe Suggestions::ApplyService do
 
       let(:merge_request) do
         create(:merge_request,
-               source_branch: 'conflict-resolvable-fork', source_project: forked_project,
-               target_branch: 'conflict-start', target_project: project)
+          source_branch: "conflict-resolvable-fork", source_project: forked_project,
+          target_branch: "conflict-start", target_project: project)
       end
 
       let!(:diff_note) do
@@ -310,7 +310,7 @@ describe Suggestions::ApplyService do
         project.add_maintainer(user)
       end
 
-      it 'updates file in the source project' do
+      it "updates file in the source project" do
         expect(Files::UpdateService).to receive(:new)
           .with(merge_request.source_project, user, anything)
           .and_call_original
@@ -320,7 +320,7 @@ describe Suggestions::ApplyService do
     end
   end
 
-  context 'no permission' do
+  context "no permission" do
     let(:merge_request) do
       create(:merge_request, source_project: project,
                              target_project: project)
@@ -332,12 +332,12 @@ describe Suggestions::ApplyService do
                                           project: project)
     end
 
-    context 'user cannot write in project repo' do
+    context "user cannot write in project repo" do
       before do
         project.add_reporter(user)
       end
 
-      it 'returns error' do
+      it "returns error" do
         result = subject.execute(suggestion)
 
         expect(result).to eq(message: "You are not allowed to push into this branch",
@@ -346,7 +346,7 @@ describe Suggestions::ApplyService do
     end
   end
 
-  context 'patch is not appliable' do
+  context "patch is not appliable" do
     let(:merge_request) do
       create(:merge_request, source_project: project,
                              target_project: project)
@@ -362,47 +362,47 @@ describe Suggestions::ApplyService do
       project.add_maintainer(user)
     end
 
-    context 'diff file was not found' do
-      it 'returns error message' do
+    context "diff file was not found" do
+      it "returns error message" do
         expect(suggestion.note).to receive(:latest_diff_file) { nil }
 
         result = subject.execute(suggestion)
 
-        expect(result).to eq(message: 'The file was not found',
+        expect(result).to eq(message: "The file was not found",
                              status: :error)
       end
     end
 
-    context 'suggestion was already applied' do
-      it 'returns success status' do
+    context "suggestion was already applied" do
+      it "returns success status" do
         result = subject.execute(suggestion)
 
         expect(result[:status]).to eq(:success)
       end
     end
 
-    context 'note is outdated' do
+    context "note is outdated" do
       before do
         allow(diff_note).to receive(:active?) { false }
       end
 
-      it 'returns error message' do
+      it "returns error message" do
         result = subject.execute(suggestion)
 
-        expect(result).to eq(message: 'Suggestion is not appliable',
+        expect(result).to eq(message: "Suggestion is not appliable",
                              status: :error)
       end
     end
 
-    context 'suggestion was already applied' do
+    context "suggestion was already applied" do
       before do
-        suggestion.update!(applied: true, commit_id: 'sha')
+        suggestion.update!(applied: true, commit_id: "sha")
       end
 
-      it 'returns error message' do
+      it "returns error message" do
         result = subject.execute(suggestion)
 
-        expect(result).to eq(message: 'Suggestion is not appliable',
+        expect(result).to eq(message: "Suggestion is not appliable",
                              status: :error)
       end
     end

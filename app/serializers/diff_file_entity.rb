@@ -7,7 +7,7 @@ class DiffFileEntity < DiffFileBaseEntity
   expose :added_lines
   expose :removed_lines
 
-  expose :load_collapsed_diff_url, if: -> (diff_file, options) { diff_file.viewer.collapsed? && options[:merge_request] } do |diff_file|
+  expose :load_collapsed_diff_url, if: ->(diff_file, options) { diff_file.viewer.collapsed? && options[:merge_request] } do |diff_file|
     merge_request = options[:merge_request]
     project = merge_request.target_project
 
@@ -23,7 +23,7 @@ class DiffFileEntity < DiffFileBaseEntity
     )
   end
 
-  expose :view_path, if: -> (_, options) { options[:merge_request] } do |diff_file|
+  expose :view_path, if: ->(_, options) { options[:merge_request] } do |diff_file|
     merge_request = options[:merge_request]
 
     project = merge_request.target_project
@@ -34,8 +34,8 @@ class DiffFileEntity < DiffFileBaseEntity
     project_blob_path(project, tree_join(diff_file.content_sha, diff_file.new_path))
   end
 
-  expose :replaced_view_path, if: -> (_, options) { options[:merge_request] } do |diff_file|
-    image_diff = diff_file.rich_viewer && diff_file.rich_viewer.partial_name == 'image'
+  expose :replaced_view_path, if: ->(_, options) { options[:merge_request] } do |diff_file|
+    image_diff = diff_file.rich_viewer && diff_file.rich_viewer.partial_name == "image"
     image_replaced = diff_file.old_content_sha && diff_file.old_content_sha != diff_file.content_sha
 
     merge_request = options[:merge_request]
@@ -46,17 +46,17 @@ class DiffFileEntity < DiffFileBaseEntity
     project_blob_path(project, tree_join(diff_file.old_content_sha, diff_file.old_path)) if image_diff && image_replaced
   end
 
-  expose :context_lines_path, if: -> (diff_file, _) { diff_file.text? } do |diff_file|
+  expose :context_lines_path, if: ->(diff_file, _) { diff_file.text? } do |diff_file|
     next unless diff_file.content_sha
 
     project_blob_diff_path(diff_file.repository.project, tree_join(diff_file.content_sha, diff_file.file_path))
   end
 
   # Used for inline diffs
-  expose :highlighted_diff_lines, using: DiffLineEntity, if: -> (diff_file, _) { diff_file.text? } do |diff_file|
+  expose :highlighted_diff_lines, using: DiffLineEntity, if: ->(diff_file, _) { diff_file.text? } do |diff_file|
     diff_file.diff_lines_for_serializer
   end
 
   # Used for parallel diffs
-  expose :parallel_diff_lines, using: DiffLineParallelEntity, if: -> (diff_file, _) { diff_file.text? }
+  expose :parallel_diff_lines, using: DiffLineParallelEntity, if: ->(diff_file, _) { diff_file.text? }
 end

@@ -26,12 +26,12 @@ class GroupsFinder < UnionFinder
   end
 
   def execute
-    items = all_groups.map do |item|
+    items = all_groups.map { |item|
       item = by_parent(item)
       item = by_custom_attributes(item)
 
       item
-    end
+    }
 
     find_union(items, Group).with_route.order_id_desc
   end
@@ -64,7 +64,7 @@ class GroupsFinder < UnionFinder
   def groups_with_min_access_level
     groups = current_user
       .groups
-      .where('members.access_level >= ?', params[:min_access_level])
+      .where("members.access_level >= ?", params[:min_access_level])
 
     Gitlab::ObjectHierarchy
       .new(groups)

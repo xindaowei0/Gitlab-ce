@@ -4,9 +4,9 @@ module Gitlab
   module ImportExport
     module AfterExportStrategies
       class WebUploadStrategy < BaseAfterExportStrategy
-        PUT_METHOD = 'PUT'.freeze
-        POST_METHOD = 'POST'.freeze
-        INVALID_HTTP_METHOD = 'invalid. Only PUT and POST methods allowed.'.freeze
+        PUT_METHOD = "PUT"
+        POST_METHOD = "POST"
+        INVALID_HTTP_METHOD = "invalid. Only PUT and POST methods allowed."
 
         validates :url, url: true
 
@@ -30,8 +30,8 @@ module Gitlab
 
         def handle_response_error(response)
           unless response.success?
-            error_code = response.dig('Error', 'Code') || response.code
-            error_message = response.dig('Error', 'Message') || response.message
+            error_code = response.dig("Error", "Code") || response.code
+            error_message = response.dig("Error", "Message") || response.message
 
             raise StrategyError.new("Error uploading the project. Code #{error_code}: #{error_message}")
           end
@@ -42,7 +42,7 @@ module Gitlab
         def send_file
           Gitlab::HTTP.public_send(http_method.downcase, url, send_file_options) # rubocop:disable GitlabSecurity/PublicSend
         ensure
-          export_file.close if export_file
+          export_file&.close
         end
 
         def export_file
@@ -52,12 +52,12 @@ module Gitlab
         def send_file_options
           {
             body_stream: export_file,
-            headers: headers
+            headers: headers,
           }
         end
 
         def headers
-          { 'Content-Length' => export_size.to_s }
+          {"Content-Length" => export_size.to_s}
         end
 
         def export_size

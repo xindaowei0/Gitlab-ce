@@ -50,7 +50,7 @@ module Gitlab
             end
 
             def basename
-              (directory? && !blank_node?) ? name + '/' : name
+              directory? && !blank_node? ? name + "/" : name
             end
 
             def name
@@ -72,7 +72,7 @@ module Gitlab
               return dirs unless has_parent? && opts[:parent]
 
               dotted_parent = parent
-              dotted_parent.name = '..'
+              dotted_parent.name = ".."
               dirs.prepend(dotted_parent)
             end
 

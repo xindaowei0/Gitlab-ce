@@ -38,7 +38,7 @@ describe "User comments on issue", :js do
 
       wait_for_requests
 
-      expect(page.find('pre code').text).to eq code_block_content
+      expect(page.find("pre code").text).to eq code_block_content
     end
 
     it "does not render html content in mermaid" do
@@ -50,7 +50,7 @@ describe "User comments on issue", :js do
 
       wait_for_requests
 
-      expect(page.find('svg.mermaid')).to have_content html_content
+      expect(page.find("svg.mermaid")).to have_content html_content
     end
   end
 
@@ -75,12 +75,12 @@ describe "User comments on issue", :js do
 
       page.within(".current-note-edit-form") do
         fill_in("note[note]", with: comment)
-        find('textarea').send_keys [:control, :shift, 'p']
-        expect(page).to have_selector('.current-note-edit-form .md-preview-holder')
-        expect(page.find('.current-note-edit-form .md-preview-holder p')).to have_content(comment)
+        find("textarea").send_keys [:control, :shift, "p"]
+        expect(page).to have_selector(".current-note-edit-form .md-preview-holder")
+        expect(page.find(".current-note-edit-form .md-preview-holder p")).to have_content(comment)
       end
 
-      expect(page).to have_selector('.new-note .note-textarea')
+      expect(page).to have_selector(".new-note .note-textarea")
 
       page.within(".current-note-edit-form") do
         click_button("Save comment")

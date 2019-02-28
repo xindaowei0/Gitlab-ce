@@ -5,7 +5,7 @@ class UpdateUploadPathsToSystem < ActiveRecord::Migration[4.2]
   include Gitlab::Database::MigrationHelpers
 
   DOWNTIME = false
-  AFFECTED_MODELS = %w(User Project Note Namespace Appearance)
+  AFFECTED_MODELS = %w[User Project Note Namespace Appearance]
 
   disable_ddl_transaction!
 

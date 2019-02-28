@@ -2,13 +2,13 @@
 
 class CreateClustersKubernetesNamespaces < ActiveRecord::Migration[4.2]
   DOWNTIME = false
-  INDEX_NAME = 'kubernetes_namespaces_cluster_and_namespace'
+  INDEX_NAME = "kubernetes_namespaces_cluster_and_namespace"
 
   def change
     create_table :clusters_kubernetes_namespaces, id: :bigserial do |t|
-      t.references :cluster, null: false, index: true, foreign_key: { on_delete: :cascade }
-      t.references :project, index: true, foreign_key: { on_delete: :nullify }
-      t.references :cluster_project, index: true, foreign_key: { on_delete: :nullify }
+      t.references :cluster, null: false, index: true, foreign_key: {on_delete: :cascade}
+      t.references :project, index: true, foreign_key: {on_delete: :nullify}
+      t.references :cluster_project, index: true, foreign_key: {on_delete: :nullify}
 
       t.timestamps_with_timezone null: false
 

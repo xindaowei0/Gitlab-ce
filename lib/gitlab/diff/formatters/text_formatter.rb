@@ -30,9 +30,9 @@ module Gitlab
           if old_line && new_line
             nil
           elsif new_line
-            'new'
+            "new"
           else
-            'old'
+            "old"
           end
         end
 

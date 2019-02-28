@@ -9,7 +9,7 @@ resources :snippets, concerns: :awardable do
   end
 
   scope module: :snippets do
-    resources :notes, only: [:index, :create, :destroy, :update], concerns: :awardable, constraints: { id: /\d+/ } do
+    resources :notes, only: [:index, :create, :destroy, :update], concerns: :awardable, constraints: {id: /\d+/} do
       member do
         delete :delete_attachment
       end
@@ -17,5 +17,5 @@ resources :snippets, concerns: :awardable do
   end
 end
 
-get '/s/:username', to: redirect('u/%{username}/snippets'),
-                    constraints: { username: /[a-zA-Z.0-9_\-]+(?<!\.atom)/ }
+get "/s/:username", to: redirect("u/%{username}/snippets"),
+                    constraints: {username: /[a-zA-Z.0-9_\-]+(?<!\.atom)/}

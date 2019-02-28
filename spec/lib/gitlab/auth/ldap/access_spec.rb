@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::Auth::LDAP::Access do
   include LdapHelpers
@@ -7,7 +7,7 @@ describe Gitlab::Auth::LDAP::Access do
 
   subject(:access) { described_class.new(user) }
 
-  describe '.allowed?' do
+  describe ".allowed?" do
     before do
       allow(access).to receive(:update_user)
       allow(access).to receive(:allowed?).and_return(true)
@@ -27,25 +27,25 @@ describe Gitlab::Auth::LDAP::Access do
     end
   end
 
-  describe '#allowed?' do
-    context 'when the user cannot be found' do
+  describe "#allowed?" do
+    context "when the user cannot be found" do
       before do
         stub_ldap_person_find_by_dn(nil)
         stub_ldap_person_find_by_email(user.email, nil)
       end
 
-      it 'returns false' do
+      it "returns false" do
         expect(access.allowed?).to be_falsey
       end
 
-      it 'blocks user in GitLab' do
+      it "blocks user in GitLab" do
         access.allowed?
 
         expect(user).to be_blocked
         expect(user).to be_ldap_blocked
       end
 
-      it 'logs the reason' do
+      it "logs the reason" do
         expect(Gitlab::AppLogger).to receive(:info).with(
           "LDAP account \"123456\" does not exist anymore, " \
           "blocking GitLab user \"#{user.name}\" (#{user.email})"
@@ -55,28 +55,28 @@ describe Gitlab::Auth::LDAP::Access do
       end
     end
 
-    context 'when the user is found' do
+    context "when the user is found" do
       before do
         stub_ldap_person_find_by_dn(Net::LDAP::Entry.new)
       end
 
-      context 'and the user is disabled via active directory' do
+      context "and the user is disabled via active directory" do
         before do
           allow(Gitlab::Auth::LDAP::Person).to receive(:disabled_via_active_directory?).and_return(true)
         end
 
-        it 'returns false' do
+        it "returns false" do
           expect(access.allowed?).to be_falsey
         end
 
-        it 'blocks user in GitLab' do
+        it "blocks user in GitLab" do
           access.allowed?
 
           expect(user).to be_blocked
           expect(user).to be_ldap_blocked
         end
 
-        it 'logs the reason' do
+        it "logs the reason" do
           expect(Gitlab::AppLogger).to receive(:info).with(
             "LDAP account \"123456\" is disabled in Active Directory, " \
             "blocking GitLab user \"#{user.name}\" (#{user.email})"
@@ -86,19 +86,19 @@ describe Gitlab::Auth::LDAP::Access do
         end
       end
 
-      context 'and has no disabled flag in active directory' do
+      context "and has no disabled flag in active directory" do
         before do
           allow(Gitlab::Auth::LDAP::Person).to receive(:disabled_via_active_directory?).and_return(false)
         end
 
         it { is_expected.to be_truthy }
 
-        context 'when auto-created users are blocked' do
+        context "when auto-created users are blocked" do
           before do
             user.block
           end
 
-          it 'does not unblock user in GitLab' do
+          it "does not unblock user in GitLab" do
             expect(access).not_to receive(:unblock_user)
 
             access.allowed?
@@ -108,19 +108,19 @@ describe Gitlab::Auth::LDAP::Access do
           end
         end
 
-        context 'when auto-created users are not blocked' do
+        context "when auto-created users are not blocked" do
           before do
             user.ldap_block
           end
 
-          it 'unblocks user in GitLab' do
+          it "unblocks user in GitLab" do
             access.allowed?
 
             expect(user).not_to be_blocked
             expect(user).not_to be_ldap_blocked
           end
 
-          it 'logs the reason' do
+          it "logs the reason" do
             expect(Gitlab::AppLogger).to receive(:info).with(
               "LDAP account \"123456\" is not disabled anymore, " \
               "unblocking GitLab user \"#{user.name}\" (#{user.email})"
@@ -131,34 +131,34 @@ describe Gitlab::Auth::LDAP::Access do
         end
       end
 
-      context 'without ActiveDirectory enabled' do
+      context "without ActiveDirectory enabled" do
         before do
           allow(Gitlab::Auth::LDAP::Config).to receive(:enabled?).and_return(true)
           allow_any_instance_of(Gitlab::Auth::LDAP::Config).to receive(:active_directory).and_return(false)
         end
 
-        it 'returns true' do
+        it "returns true" do
           expect(access.allowed?).to be_truthy
         end
 
-        context 'when user cannot be found' do
+        context "when user cannot be found" do
           before do
             stub_ldap_person_find_by_dn(nil)
             stub_ldap_person_find_by_email(user.email, nil)
           end
 
-          it 'returns false' do
+          it "returns false" do
             expect(access.allowed?).to be_falsey
           end
 
-          it 'blocks user in GitLab' do
+          it "blocks user in GitLab" do
             access.allowed?
 
             expect(user).to be_blocked
             expect(user).to be_ldap_blocked
           end
 
-          it 'logs the reason' do
+          it "logs the reason" do
             expect(Gitlab::AppLogger).to receive(:info).with(
               "LDAP account \"123456\" does not exist anymore, " \
               "blocking GitLab user \"#{user.name}\" (#{user.email})"
@@ -168,19 +168,19 @@ describe Gitlab::Auth::LDAP::Access do
           end
         end
 
-        context 'when user was previously ldap_blocked' do
+        context "when user was previously ldap_blocked" do
           before do
             user.ldap_block
           end
 
-          it 'unblocks the user if it exists' do
+          it "unblocks the user if it exists" do
             access.allowed?
 
             expect(user).not_to be_blocked
             expect(user).not_to be_ldap_blocked
           end
 
-          it 'logs the reason' do
+          it "logs the reason" do
             expect(Gitlab::AppLogger).to receive(:info).with(
               "LDAP account \"123456\" is available again, " \
               "unblocking GitLab user \"#{user.name}\" (#{user.email})"
@@ -192,18 +192,18 @@ describe Gitlab::Auth::LDAP::Access do
       end
     end
 
-    context 'when the connection fails' do
+    context "when the connection fails" do
       before do
         raise_ldap_connection_error
       end
 
-      it 'does not block the user' do
+      it "does not block the user" do
         access.allowed?
 
         expect(user.ldap_blocked?).to be_falsey
       end
 
-      it 'denies access' do
+      it "denies access" do
         expect(access.allowed?).to be_falsey
       end
     end

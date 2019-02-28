@@ -1,4 +1,4 @@
-require 'json'
+require "json"
 
 # See http://doc.gitlab.com/ce/development/migration_style_guide.html
 # for more information on how to write migrations for GitLab.
@@ -22,9 +22,9 @@ class MigrateMailroomQueueFromDefault < ActiveRecord::Migration[4.2]
   # The keys are the old queue names, the values the jobs to move and their new
   # queue names.
   RENAMED_QUEUES = {
-      incoming_email: {
-          'EmailReceiverWorker' => :email_receiver
-      }
+    incoming_email: {
+      "EmailReceiverWorker" => :email_receiver,
+    },
   }.freeze
 
   def up
@@ -48,14 +48,14 @@ class MigrateMailroomQueueFromDefault < ActiveRecord::Migration[4.2]
   def migrate_from_queue(redis, queue, job_mapping)
     while job = redis.lpop("queue:#{queue}")
       payload = JSON.parse(job)
-      new_queue = job_mapping[payload['class']]
+      new_queue = job_mapping[payload["class"]]
 
       # If we have no target queue to migrate to we're probably dealing with
       # some ancient job for which the worker no longer exists. In that case
       # there's no sane option we can take, other than just dropping the job.
       next unless new_queue
 
-      payload['queue'] = new_queue
+      payload["queue"] = new_queue
 
       redis.lpush("queue:#{new_queue}", JSON.dump(payload))
     end

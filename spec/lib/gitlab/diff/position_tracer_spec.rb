@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::Diff::PositionTracer do
   # Douwe's diary                                    New York City, 2016-06-28
@@ -1377,13 +1377,13 @@ describe Gitlab::Diff::PositionTracer do
     let(:second_branch_name) { "#{branch_name}-2" }
 
     def expect_new_positions(old_attrs, new_attrs)
-      old_positions = old_attrs.map do |old_attrs|
+      old_positions = old_attrs.map { |old_attrs|
         position(old_attrs)
-      end
+      }
 
-      new_positions = old_positions.map do |old_position|
+      new_positions = old_positions.map { |old_position|
         position_tracer.trace(old_position)
-      end
+      }
 
       aggregate_failures do
         new_positions.zip(new_attrs).each do |new_position, new_attrs|
@@ -1498,25 +1498,25 @@ describe Gitlab::Diff::PositionTracer do
 
       it "returns the new positions" do
         old_position_attrs = [
-          { old_path: file_name, new_path: file_name, old_line: 1, new_line: 1 }, #   A
-          { old_path: file_name,                      old_line: 2              }, # - B
-          { old_path: file_name, new_path: file_name, old_line: 3, new_line: 2 }, #   C
-          { old_path: file_name,                      old_line: 4              }, # - D
-          {                      new_path: file_name,              new_line: 3 }, # + DD
-          { old_path: file_name, new_path: file_name, old_line: 5, new_line: 4 }, #   E
-          { old_path: file_name, new_path: file_name, old_line: 6, new_line: 5 }, #   F
-          {                      new_path: file_name,              new_line: 6 }, # + G
+          {old_path: file_name, new_path: file_name, old_line: 1, new_line: 1}, #   A
+          {old_path: file_name,                      old_line: 2}, # - B
+          {old_path: file_name, new_path: file_name, old_line: 3, new_line: 2}, #   C
+          {old_path: file_name,                      old_line: 4}, # - D
+          {new_path: file_name, new_line: 3}, # + DD
+          {old_path: file_name, new_path: file_name, old_line: 5, new_line: 4}, #   E
+          {old_path: file_name, new_path: file_name, old_line: 6, new_line: 5}, #   F
+          {new_path: file_name, new_line: 6}, # + G
         ]
 
         new_position_attrs = [
-          { old_path: file_name, new_path: file_name, old_line: 1, new_line: 1 },
-          { old_path: file_name,                      old_line: 2              },
-          { old_path: file_name, new_path: file_name, old_line: 3, new_line: 3 },
-          {                      new_path: file_name,              new_line: 4,   change: true },
-          {                      new_path: file_name, old_line: 3,                change: true },
-          { old_path: file_name, new_path: file_name, old_line: 5, new_line: 5 },
-          {                      new_path: file_name, old_line: 5, change: true },
-          {                      new_path: file_name, new_line: 7 }
+          {old_path: file_name, new_path: file_name, old_line: 1, new_line: 1},
+          {old_path: file_name,                      old_line: 2},
+          {old_path: file_name, new_path: file_name, old_line: 3, new_line: 3},
+          {new_path: file_name, new_line: 4, change: true},
+          {new_path: file_name, old_line: 3, change: true},
+          {old_path: file_name, new_path: file_name, old_line: 5, new_line: 5},
+          {new_path: file_name, old_line: 5, change: true},
+          {new_path: file_name, new_line: 7},
         ]
 
         expect_new_positions(old_position_attrs, new_position_attrs)
@@ -1571,25 +1571,25 @@ describe Gitlab::Diff::PositionTracer do
 
       it "returns the new positions" do
         old_position_attrs = [
-          { old_path: file_name, new_path: file_name, old_line: 1, new_line: 1 }, #   A
-          { old_path: file_name,                      old_line: 2              }, # - B
-          { old_path: file_name, new_path: file_name, old_line: 3, new_line: 2 }, #   C
-          { old_path: file_name,                      old_line: 4              }, # - D
-          {                      new_path: file_name,              new_line: 3 }, # + DD
-          { old_path: file_name, new_path: file_name, old_line: 5, new_line: 4 }, #   E
-          { old_path: file_name, new_path: file_name, old_line: 6, new_line: 5 }, #   F
-          {                      new_path: file_name,              new_line: 6 }, # + G
+          {old_path: file_name, new_path: file_name, old_line: 1, new_line: 1}, #   A
+          {old_path: file_name,                      old_line: 2}, # - B
+          {old_path: file_name, new_path: file_name, old_line: 3, new_line: 2}, #   C
+          {old_path: file_name,                      old_line: 4}, # - D
+          {new_path: file_name, new_line: 3}, # + DD
+          {old_path: file_name, new_path: file_name, old_line: 5, new_line: 4}, #   E
+          {old_path: file_name, new_path: file_name, old_line: 6, new_line: 5}, #   F
+          {new_path: file_name, new_line: 6}, # + G
         ]
 
         new_position_attrs = [
-          { old_path: file_name, new_path: file_name, old_line: 1, new_line: 1 },
-          { old_path: file_name,                      old_line: 2              },
-          { old_path: file_name, new_path: file_name, old_line: 3, new_line: 3 },
-          {                      new_path: file_name,              new_line: 4,   change: true },
-          { old_path: file_name,                      old_line: 3,                change: true },
-          { old_path: file_name, new_path: file_name, old_line: 5, new_line: 5 },
-          { old_path: file_name,                      old_line: 5, change: true },
-          {                      new_path: file_name,              new_line: 7 }
+          {old_path: file_name, new_path: file_name, old_line: 1, new_line: 1},
+          {old_path: file_name,                      old_line: 2},
+          {old_path: file_name, new_path: file_name, old_line: 3, new_line: 3},
+          {new_path: file_name, new_line: 4, change: true},
+          {old_path: file_name,                      old_line: 3, change: true},
+          {old_path: file_name, new_path: file_name, old_line: 5, new_line: 5},
+          {old_path: file_name,                      old_line: 5, change: true},
+          {new_path: file_name, new_line: 7},
         ]
 
         expect_new_positions(old_position_attrs, new_position_attrs)
@@ -1624,27 +1624,27 @@ describe Gitlab::Diff::PositionTracer do
 
       it "returns the new positions" do
         old_position_attrs = [
-          { old_path: file_name, new_path: file_name, old_line: 1, new_line: 1 }, #   A
-          { old_path: file_name,                      old_line: 2              }, # - B
-          {                      new_path: file_name,              new_line: 2 }, # + BB
-          { old_path: file_name, new_path: file_name, old_line: 3, new_line: 3 }, #   C
-          { old_path: file_name, new_path: file_name, old_line: 4, new_line: 4 }, #   D
-          { old_path: file_name, new_path: file_name, old_line: 5, new_line: 5 }, #   E
-          { old_path: file_name,                      old_line: 6              }, # - F
-          {                      new_path: file_name,              new_line: 6 }, # + FF
-          {                      new_path: file_name,              new_line: 7 }, # + G
+          {old_path: file_name, new_path: file_name, old_line: 1, new_line: 1}, #   A
+          {old_path: file_name,                      old_line: 2}, # - B
+          {new_path: file_name, new_line: 2}, # + BB
+          {old_path: file_name, new_path: file_name, old_line: 3, new_line: 3}, #   C
+          {old_path: file_name, new_path: file_name, old_line: 4, new_line: 4}, #   D
+          {old_path: file_name, new_path: file_name, old_line: 5, new_line: 5}, #   E
+          {old_path: file_name,                      old_line: 6}, # - F
+          {new_path: file_name,              new_line: 6}, # + FF
+          {new_path: file_name,              new_line: 7}, # + G
         ]
 
         new_position_attrs = [
-          { old_path: file_name, new_path: file_name, old_line: 1, new_line: 1 },
-          { old_path: file_name,                      old_line: 2              },
-          { old_path: file_name,                      old_line: 2, change: true },
-          { old_path: file_name, new_path: file_name, old_line: 3, new_line: 2 },
-          { old_path: file_name,                      old_line: 4, change: true },
-          { old_path: file_name, new_path: file_name, old_line: 5, new_line: 4 },
-          {                      new_path: file_name,              new_line: 5, change: true },
-          { old_path: file_name, old_line: 6, change: true },
-          { new_path: file_name, new_line: 6 }
+          {old_path: file_name, new_path: file_name, old_line: 1, new_line: 1},
+          {old_path: file_name,                      old_line: 2},
+          {old_path: file_name,                      old_line: 2, change: true},
+          {old_path: file_name, new_path: file_name, old_line: 3, new_line: 2},
+          {old_path: file_name,                      old_line: 4, change: true},
+          {old_path: file_name, new_path: file_name, old_line: 5, new_line: 4},
+          {new_path: file_name,              new_line: 5, change: true},
+          {old_path: file_name, old_line: 6, change: true},
+          {new_path: file_name, new_line: 6},
         ]
 
         expect_new_positions(old_position_attrs, new_position_attrs)
@@ -1742,27 +1742,27 @@ describe Gitlab::Diff::PositionTracer do
 
       it "returns the new positions" do
         old_position_attrs = [
-          { old_path: file_name, new_path: file_name, old_line: 1, new_line: 1 }, #   A
-          { old_path: file_name,                      old_line: 2              }, # - B
-          {                      new_path: file_name,              new_line: 2 }, # + BB
-          { old_path: file_name, new_path: file_name, old_line: 3, new_line: 3 }, #   C
-          { old_path: file_name, new_path: file_name, old_line: 4, new_line: 4 }, #   D
-          { old_path: file_name, new_path: file_name, old_line: 5, new_line: 5 }, #   E
-          { old_path: file_name,                      old_line: 6              }, # - F
-          {                      new_path: file_name,              new_line: 6 }, # + FF
-          {                      new_path: file_name,              new_line: 7 }, # + G
+          {old_path: file_name, new_path: file_name, old_line: 1, new_line: 1}, #   A
+          {old_path: file_name,                      old_line: 2}, # - B
+          {new_path: file_name, new_line: 2}, # + BB
+          {old_path: file_name, new_path: file_name, old_line: 3, new_line: 3}, #   C
+          {old_path: file_name, new_path: file_name, old_line: 4, new_line: 4}, #   D
+          {old_path: file_name, new_path: file_name, old_line: 5, new_line: 5}, #   E
+          {old_path: file_name,                      old_line: 6}, # - F
+          {new_path: file_name,              new_line: 6}, # + FF
+          {new_path: file_name,              new_line: 7}, # + G
         ]
 
         new_position_attrs = [
-          { old_path: file_name, new_path: file_name, old_line: 1, new_line: 4 }, #   A
-          { old_path: file_name,                      old_line: 2              }, # - B
-          {                      new_path: file_name,              new_line: 5 }, # + BB
-          { old_path: file_name, new_path: file_name, old_line: 3, new_line: 6 }, #   C
-          { old_path: file_name, new_path: file_name, old_line: 4, new_line: 7 }, #   D
-          { old_path: file_name, new_path: file_name, old_line: 5, new_line: 8 }, #   E
-          { old_path: file_name,                      old_line: 6              }, # - F
-          {                      new_path: file_name,              new_line: 9 }, # + FF
-          {                      new_path: file_name,              new_line: 10 }, # + G
+          {old_path: file_name, new_path: file_name, old_line: 1, new_line: 4}, #   A
+          {old_path: file_name,                      old_line: 2}, # - B
+          {new_path: file_name, new_line: 5}, # + BB
+          {old_path: file_name, new_path: file_name, old_line: 3, new_line: 6}, #   C
+          {old_path: file_name, new_path: file_name, old_line: 4, new_line: 7}, #   D
+          {old_path: file_name, new_path: file_name, old_line: 5, new_line: 8}, #   E
+          {old_path: file_name,                      old_line: 6}, # - F
+          {new_path: file_name,              new_line: 9}, # + FF
+          {new_path: file_name,              new_line: 10}, # + G
         ]
 
         expect_new_positions(old_position_attrs, new_position_attrs)
@@ -1811,27 +1811,27 @@ describe Gitlab::Diff::PositionTracer do
 
       it "returns the new positions" do
         old_position_attrs = [
-          { old_path: file_name, new_path: file_name, old_line: 1, new_line: 1 }, #   A
-          { old_path: file_name,                      old_line: 2              }, # - B
-          {                      new_path: file_name,              new_line: 2 }, # + BB
-          { old_path: file_name, new_path: file_name, old_line: 3, new_line: 3 }, #   C
-          { old_path: file_name, new_path: file_name, old_line: 4, new_line: 4 }, #   D
-          { old_path: file_name, new_path: file_name, old_line: 5, new_line: 5 }, #   E
-          { old_path: file_name,                      old_line: 6              }, # - F
-          {                      new_path: file_name,              new_line: 6 }, # + FF
-          {                      new_path: file_name,              new_line: 7 }, # + G
+          {old_path: file_name, new_path: file_name, old_line: 1, new_line: 1}, #   A
+          {old_path: file_name,                      old_line: 2}, # - B
+          {new_path: file_name, new_line: 2}, # + BB
+          {old_path: file_name, new_path: file_name, old_line: 3, new_line: 3}, #   C
+          {old_path: file_name, new_path: file_name, old_line: 4, new_line: 4}, #   D
+          {old_path: file_name, new_path: file_name, old_line: 5, new_line: 5}, #   E
+          {old_path: file_name,                      old_line: 6}, # - F
+          {new_path: file_name,              new_line: 6}, # + FF
+          {new_path: file_name,              new_line: 7}, # + G
         ]
 
         new_position_attrs = [
-          { old_path: file_name, new_path: file_name, old_line: 1, new_line: 4 }, #   A
-          { old_path: file_name,                      old_line: 2              }, # - B
-          {                      new_path: file_name,              new_line: 5 }, # + BB
-          { old_path: file_name, new_path: file_name, old_line: 3, new_line: 6 }, #   C
-          { old_path: file_name, new_path: file_name, old_line: 4, new_line: 7 }, #   D
-          { old_path: file_name, new_path: file_name, old_line: 5, new_line: 8 }, #   E
-          { old_path: file_name,                      old_line: 6              }, # - F
-          {                      new_path: file_name,              new_line: 9 }, # + FF
-          {                      new_path: file_name,              new_line: 10 }, # + G
+          {old_path: file_name, new_path: file_name, old_line: 1, new_line: 4}, #   A
+          {old_path: file_name,                      old_line: 2}, # - B
+          {new_path: file_name, new_line: 5}, # + BB
+          {old_path: file_name, new_path: file_name, old_line: 3, new_line: 6}, #   C
+          {old_path: file_name, new_path: file_name, old_line: 4, new_line: 7}, #   D
+          {old_path: file_name, new_path: file_name, old_line: 5, new_line: 8}, #   E
+          {old_path: file_name,                      old_line: 6}, # - F
+          {new_path: file_name,              new_line: 9}, # + FF
+          {new_path: file_name,              new_line: 10}, # + G
         ]
 
         expect_new_positions(old_position_attrs, new_position_attrs)
@@ -1867,27 +1867,27 @@ describe Gitlab::Diff::PositionTracer do
 
       it "returns the new positions" do
         old_position_attrs = [
-          { old_path: file_name, new_path: file_name, old_line: 1, new_line: 1 }, #   A
-          { old_path: file_name,                      old_line: 2              }, # - B
-          {                      new_path: file_name,              new_line: 2 }, # + BB
-          { old_path: file_name, new_path: file_name, old_line: 3, new_line: 3 }, #   C
-          { old_path: file_name, new_path: file_name, old_line: 4, new_line: 4 }, #   D
-          { old_path: file_name, new_path: file_name, old_line: 5, new_line: 5 }, #   E
-          { old_path: file_name,                      old_line: 6              }, # - F
-          {                      new_path: file_name,              new_line: 6 }, # + FF
-          {                      new_path: file_name,              new_line: 7 }, # + G
+          {old_path: file_name, new_path: file_name, old_line: 1, new_line: 1}, #   A
+          {old_path: file_name,                      old_line: 2}, # - B
+          {new_path: file_name, new_line: 2}, # + BB
+          {old_path: file_name, new_path: file_name, old_line: 3, new_line: 3}, #   C
+          {old_path: file_name, new_path: file_name, old_line: 4, new_line: 4}, #   D
+          {old_path: file_name, new_path: file_name, old_line: 5, new_line: 5}, #   E
+          {old_path: file_name,                      old_line: 6}, # - F
+          {new_path: file_name,              new_line: 6}, # + FF
+          {new_path: file_name,              new_line: 7}, # + G
         ]
 
         new_position_attrs = [
-          { old_path: file_name, new_path: file_name, old_line: 1, new_line: 1 },
-          { old_path: file_name,                      old_line: 2, change: true },
-          {                      new_path: file_name,              new_line: 2 },
-          { old_path: file_name, new_path: file_name, old_line: 2, new_line: 3 },
-          {                      new_path: file_name,              new_line: 4 },
-          { old_path: file_name, new_path: file_name, old_line: 4, new_line: 5 },
-          { old_path: file_name,                      old_line: 5              },
-          {                      new_path: file_name,              new_line: 6 },
-          {                      new_path: file_name,              new_line: 7 }
+          {old_path: file_name, new_path: file_name, old_line: 1, new_line: 1},
+          {old_path: file_name,                      old_line: 2, change: true},
+          {new_path: file_name, new_line: 2},
+          {old_path: file_name, new_path: file_name, old_line: 2, new_line: 3},
+          {new_path: file_name, new_line: 4},
+          {old_path: file_name, new_path: file_name, old_line: 4, new_line: 5},
+          {old_path: file_name,                      old_line: 5},
+          {new_path: file_name,              new_line: 6},
+          {new_path: file_name,              new_line: 7},
         ]
 
         expect_new_positions(old_position_attrs, new_position_attrs)

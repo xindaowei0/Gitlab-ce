@@ -1,16 +1,16 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe Projects::IssuesController, '(JavaScript fixtures)', type: :controller do
+describe Projects::IssuesController, "(JavaScript fixtures)", type: :controller do
   include JavaScriptFixturesHelpers
 
-  let(:admin) { create(:admin, feed_token: 'feedtoken:coldfeed') }
-  let(:namespace) { create(:namespace, name: 'frontend-fixtures' )}
-  let(:project) { create(:project_empty_repo, namespace: namespace, path: 'issues-project') }
+  let(:admin) { create(:admin, feed_token: "feedtoken:coldfeed") }
+  let(:namespace) { create(:namespace, name: "frontend-fixtures")}
+  let(:project) { create(:project_empty_repo, namespace: namespace, path: "issues-project") }
 
   render_views
 
   before(:all) do
-    clean_frontend_fixtures('issues/')
+    clean_frontend_fixtures("issues/")
   end
 
   before do
@@ -21,31 +21,31 @@ describe Projects::IssuesController, '(JavaScript fixtures)', type: :controller 
     remove_repository(project)
   end
 
-  it 'issues/open-issue.html.raw' do |example|
+  it "issues/open-issue.html.raw" do |example|
     render_issue(example.description, create(:issue, project: project))
   end
 
-  it 'issues/closed-issue.html.raw' do |example|
+  it "issues/closed-issue.html.raw" do |example|
     render_issue(example.description, create(:closed_issue, project: project))
   end
 
-  it 'issues/issue-with-task-list.html.raw' do |example|
-    issue = create(:issue, project: project, description: '- [ ] Task List Item')
+  it "issues/issue-with-task-list.html.raw" do |example|
+    issue = create(:issue, project: project, description: "- [ ] Task List Item")
     render_issue(example.description, issue)
   end
 
-  it 'issues/issue_with_comment.html.raw' do |example|
+  it "issues/issue_with_comment.html.raw" do |example|
     issue = create(:issue, project: project)
-    create(:note, project: project, noteable: issue, note: '- [ ] Task List Item').save
+    create(:note, project: project, noteable: issue, note: "- [ ] Task List Item").save
     render_issue(example.description, issue)
   end
 
-  it 'issues/issue_list.html.raw' do |example|
+  it "issues/issue_list.html.raw" do |example|
     create(:issue, project: project)
 
     get :index, params: {
       namespace_id: project.namespace.to_param,
-      project_id: project
+      project_id: project,
     }
 
     expect(response).to be_success
@@ -58,7 +58,7 @@ describe Projects::IssuesController, '(JavaScript fixtures)', type: :controller 
     get :show, params: {
       namespace_id: project.namespace.to_param,
       project_id: project,
-      id: issue.to_param
+      id: issue.to_param,
     }
 
     expect(response).to be_success

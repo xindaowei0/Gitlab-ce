@@ -34,7 +34,7 @@ class IssueCollection
     end
   end
 
-  alias_method :visible_to, :updatable_by_user
+  alias visible_to updatable_by_user
 
   private
 

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'uri'
+require "uri"
 
 module Banzai
   module Filter
@@ -36,20 +36,20 @@ module Banzai
       LINK_PATTERN = %r{([a-z][a-z0-9\+\.-]+://[^\s>]+)(?<!\?|!|\.|,|:)}
 
       # Text matching LINK_PATTERN inside these elements will not be linked
-      IGNORE_PARENTS = %w(a code kbd pre script style).to_set
+      IGNORE_PARENTS = %w[a code kbd pre script style].to_set
 
       # The XPath query to use for finding text nodes to parse.
-      TEXT_QUERY = %Q(descendant-or-self::text()[
-        not(#{IGNORE_PARENTS.map { |p| "ancestor::#{p}" }.join(' or ')})
+      TEXT_QUERY = %(descendant-or-self::text()[
+        not(#{IGNORE_PARENTS.map { |p| "ancestor::#{p}" }.join(" or ")})
         and contains(., '://')
-      ]).freeze
+      ])
 
       PUNCTUATION_PAIRS = {
         "'" => "'",
         '"' => '"',
-        ')' => '(',
-        ']' => '[',
-        '}' => '{'
+        ")" => "(",
+        "]" => "[",
+        "}" => "{",
       }.freeze
 
       def call
@@ -92,8 +92,8 @@ module Banzai
         # Remove any trailing HTML entities and store them for appending
         # outside the link element. The entity must be marked HTML safe in
         # order to be output literally rather than escaped.
-        match.gsub!(/((?:&[\w#]+;)+)\z/, '')
-        dropped = ($1 || '').html_safe
+        match.gsub!(/((?:&[\w#]+;)+)\z/, "")
+        dropped = ($1 || "").html_safe
 
         # To match the behaviour of Rinku, if the matched link ends with a
         # closing part of a matched pair of punctuation, we remove that trailing

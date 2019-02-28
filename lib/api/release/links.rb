@@ -9,36 +9,36 @@ module API
         .merge(tag_name: API::NO_SLASH_URL_PART_REGEX)
 
       params do
-        requires :id, type: String, desc: 'The ID of a project'
+        requires :id, type: String, desc: "The ID of a project"
       end
-      resource 'projects/:id', requirements: API::NAMESPACE_OR_PROJECT_REQUIREMENTS do
+      resource "projects/:id", requirements: API::NAMESPACE_OR_PROJECT_REQUIREMENTS do
         params do
-          requires :tag_name, type: String, desc: 'The name of the tag', as: :tag
+          requires :tag_name, type: String, desc: "The name of the tag", as: :tag
         end
-        resource 'releases/:tag_name', requirements: RELEASE_ENDPOINT_REQUIREMETS do
+        resource "releases/:tag_name", requirements: RELEASE_ENDPOINT_REQUIREMETS do
           resource :assets do
-            desc 'Get a list of links of a release' do
-              detail 'This feature was introduced in GitLab 11.7.'
+            desc "Get a list of links of a release" do
+              detail "This feature was introduced in GitLab 11.7."
               success Entities::Releases::Link
             end
             params do
               use :pagination
             end
-            get 'links' do
+            get "links" do
               authorize! :read_release, release
 
               present paginate(release.links.sorted), with: Entities::Releases::Link
             end
 
-            desc 'Create a link of a release' do
-              detail 'This feature was introduced in GitLab 11.7.'
+            desc "Create a link of a release" do
+              detail "This feature was introduced in GitLab 11.7."
               success Entities::Releases::Link
             end
             params do
-              requires :name, type: String, desc: 'The name of the link'
-              requires :url, type: String, desc: 'The URL of the link'
+              requires :name, type: String, desc: "The name of the link"
+              requires :url, type: String, desc: "The URL of the link"
             end
-            post 'links' do
+            post "links" do
               authorize! :create_release, release
 
               new_link = release.links.create(declared_params(include_missing: false))
@@ -51,11 +51,11 @@ module API
             end
 
             params do
-              requires :link_id, type: String, desc: 'The id of the link'
+              requires :link_id, type: String, desc: "The id of the link"
             end
-            resource 'links/:link_id' do
-              desc 'Get a link detail of a release' do
-                detail 'This feature was introduced in GitLab 11.7.'
+            resource "links/:link_id" do
+              desc "Get a link detail of a release" do
+                detail "This feature was introduced in GitLab 11.7."
                 success Entities::Releases::Link
               end
               get do
@@ -64,13 +64,13 @@ module API
                 present link, with: Entities::Releases::Link
               end
 
-              desc 'Update a link of a release' do
-                detail 'This feature was introduced in GitLab 11.7.'
+              desc "Update a link of a release" do
+                detail "This feature was introduced in GitLab 11.7."
                 success Entities::Releases::Link
               end
               params do
-                optional :name, type: String, desc: 'The name of the link'
-                optional :url, type: String, desc: 'The URL of the link'
+                optional :name, type: String, desc: "The name of the link"
+                optional :url, type: String, desc: "The URL of the link"
                 at_least_one_of :name, :url
               end
               put do
@@ -83,8 +83,8 @@ module API
                 end
               end
 
-              desc 'Delete a link of a release' do
-                detail 'This feature was introduced in GitLab 11.7.'
+              desc "Delete a link of a release" do
+                detail "This feature was introduced in GitLab 11.7."
                 success Entities::Releases::Link
               end
               delete do

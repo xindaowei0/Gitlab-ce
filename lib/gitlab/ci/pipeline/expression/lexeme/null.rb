@@ -17,7 +17,7 @@ module Gitlab
             end
 
             def self.build(_value)
-              self.new
+              new
             end
           end
         end

@@ -27,14 +27,14 @@ class CleanupMoveSystemUploadFolderSymlink < ActiveRecord::Migration[4.2]
   end
 
   def new_directory
-    File.join(base_directory, '-', 'system')
+    File.join(base_directory, "-", "system")
   end
 
   def old_directory
-    File.join(base_directory, 'system')
+    File.join(base_directory, "system")
   end
 
   def base_directory
-    File.join(Rails.root, 'public', 'uploads')
+    File.join(Rails.root, "public", "uploads")
   end
 end

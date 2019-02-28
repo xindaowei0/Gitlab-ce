@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Event do
   describe "Associations" do
@@ -13,20 +13,20 @@ describe Event do
     it { is_expected.to respond_to(:merge_request_title) }
   end
 
-  describe 'Callbacks' do
+  describe "Callbacks" do
     let(:project) { create(:project) }
 
-    describe 'after_create :reset_project_activity' do
-      it 'calls the reset_project_activity method' do
+    describe "after_create :reset_project_activity" do
+      it "calls the reset_project_activity method" do
         expect_any_instance_of(described_class).to receive(:reset_project_activity)
 
         create_push_event(project, project.owner)
       end
     end
 
-    describe 'after_create :set_last_repository_updated_at' do
-      context 'with a push event' do
-        it 'updates the project last_repository_updated_at' do
+    describe "after_create :set_last_repository_updated_at" do
+      context "with a push event" do
+        it "updates the project last_repository_updated_at" do
           project.update(last_repository_updated_at: 1.year.ago)
 
           create_push_event(project, project.owner)
@@ -37,8 +37,8 @@ describe Event do
         end
       end
 
-      context 'without a push event' do
-        it 'does not update the project last_repository_updated_at' do
+      context "without a push event" do
+        it "does not update the project last_repository_updated_at" do
           project.update(last_repository_updated_at: 1.year.ago)
 
           create(:closed_issue_event, project: project, author: project.owner)
@@ -50,29 +50,29 @@ describe Event do
       end
     end
 
-    describe '#set_last_repository_updated_at' do
-      it 'only updates once every Event::REPOSITORY_UPDATED_AT_INTERVAL minutes' do
+    describe "#set_last_repository_updated_at" do
+      it "only updates once every Event::REPOSITORY_UPDATED_AT_INTERVAL minutes" do
         last_known_timestamp = (Event::REPOSITORY_UPDATED_AT_INTERVAL - 1.minute).ago
         project.update(last_repository_updated_at: last_known_timestamp)
         project.reload # a reload removes fractions of seconds
 
-        expect do
+        expect {
           create_push_event(project, project.owner)
           project.reload
-        end.not_to change { project.last_repository_updated_at }
+        }.not_to change { project.last_repository_updated_at }
       end
     end
 
-    describe 'after_create :track_user_interacted_projects' do
+    describe "after_create :track_user_interacted_projects" do
       let(:event) { build(:push_event, project: project, author: project.owner) }
 
-      it 'passes event to UserInteractedProject.track' do
+      it "passes event to UserInteractedProject.track" do
         expect(UserInteractedProject).to receive(:available?).and_return(true)
         expect(UserInteractedProject).to receive(:track).with(event)
         event.save
       end
 
-      it 'does not call UserInteractedProject.track if its not yet available' do
+      it "does not call UserInteractedProject.track if its not yet available" do
         expect(UserInteractedProject).to receive(:available?).and_return(false)
         expect(UserInteractedProject).not_to receive(:track)
         event.save
@@ -95,7 +95,7 @@ describe Event do
     end
   end
 
-  describe '#membership_changed?' do
+  describe "#membership_changed?" do
     context "created" do
       subject { build(:event, :created).membership_changed? }
       it { is_expected.to be_falsey }
@@ -122,23 +122,23 @@ describe Event do
     end
   end
 
-  describe '#note?' do
+  describe "#note?" do
     subject { described_class.new(project: target.project, target: target) }
 
-    context 'issue note event' do
+    context "issue note event" do
       let(:target) { create(:note_on_issue) }
 
       it { is_expected.to be_note }
     end
 
-    context 'merge request diff note event' do
+    context "merge request diff note event" do
       let(:target) { create(:legacy_diff_note_on_merge_request) }
 
       it { is_expected.to be_note }
     end
   end
 
-  describe '#visible_to_user?' do
+  describe "#visible_to_user?" do
     let(:project) { create(:project, :public) }
     let(:non_member) { create(:user) }
     let(:member) { create(:user) }
@@ -163,7 +163,7 @@ describe Event do
       project.add_guest(guest)
     end
 
-    context 'commit note event' do
+    context "commit note event" do
       let(:target) { note_on_commit }
 
       it do
@@ -175,7 +175,7 @@ describe Event do
         end
       end
 
-      context 'private project' do
+      context "private project" do
         let(:project) { create(:project, :private) }
 
         it do
@@ -189,8 +189,8 @@ describe Event do
       end
     end
 
-    context 'issue event' do
-      context 'for non confidential issues' do
+    context "issue event" do
+      context "for non confidential issues" do
         let(:target) { issue }
 
         it do
@@ -203,7 +203,7 @@ describe Event do
         end
       end
 
-      context 'for confidential issues' do
+      context "for confidential issues" do
         let(:target) { confidential_issue }
 
         it do
@@ -217,8 +217,8 @@ describe Event do
       end
     end
 
-    context 'issue note event' do
-      context 'on non confidential issues' do
+    context "issue note event" do
+      context "on non confidential issues" do
         let(:target) { note_on_issue }
 
         it do
@@ -231,7 +231,7 @@ describe Event do
         end
       end
 
-      context 'on confidential issues' do
+      context "on confidential issues" do
         let(:target) { note_on_confidential_issue }
 
         it do
@@ -244,7 +244,7 @@ describe Event do
         end
       end
 
-      context 'private project' do
+      context "private project" do
         let(:project) { create(:project, :private) }
         let(:target) { note_on_issue }
 
@@ -259,7 +259,7 @@ describe Event do
       end
     end
 
-    context 'merge request diff note event' do
+    context "merge request diff note event" do
       let(:project) { create(:project, :public) }
       let(:merge_request) { create(:merge_request, source_project: project, author: author, assignee: assignee) }
       let(:note_on_merge_request) { create(:legacy_diff_note_on_merge_request, noteable: merge_request, project: project) }
@@ -274,7 +274,7 @@ describe Event do
         expect(event.visible_to_user?(admin)).to eq true
       end
 
-      context 'private project' do
+      context "private project" do
         let(:project) { create(:project, :private) }
 
         it do
@@ -288,7 +288,7 @@ describe Event do
       end
     end
 
-    context 'milestone event' do
+    context "milestone event" do
       let(:target) { milestone_on_project }
 
       it do
@@ -299,7 +299,7 @@ describe Event do
         expect(event.visible_to_user?(admin)).to be_truthy
       end
 
-      context 'on public project with private issue tracker and merge requests' do
+      context "on public project with private issue tracker and merge requests" do
         let(:project) { create(:project, :public, :issues_private, :merge_requests_private) }
 
         it do
@@ -311,7 +311,7 @@ describe Event do
         end
       end
 
-      context 'on private project' do
+      context "on private project" do
         let(:project) { create(:project, :private) }
 
         it do
@@ -324,7 +324,7 @@ describe Event do
       end
     end
 
-    context 'project snippet note event' do
+    context "project snippet note event" do
       let(:target) { note_on_project_snippet }
 
       it do
@@ -336,7 +336,7 @@ describe Event do
         expect(event.visible_to_user?(admin)).to be_truthy
       end
 
-      context 'on public project with private snippets' do
+      context "on public project with private snippets" do
         let(:project) { create(:project, :public, :snippets_private) }
 
         it do
@@ -353,7 +353,7 @@ describe Event do
         end
       end
 
-      context 'on private project' do
+      context "on private project" do
         let(:project) { create(:project, :private) }
 
         it do
@@ -371,7 +371,7 @@ describe Event do
       end
     end
 
-    context 'personal snippet note event' do
+    context "personal snippet note event" do
       let(:target) { note_on_personal_snippet }
 
       it do
@@ -381,7 +381,7 @@ describe Event do
         expect(event.visible_to_user?(admin)).to be_truthy
       end
 
-      context 'on internal snippet' do
+      context "on internal snippet" do
         let(:personal_snippet) { create(:personal_snippet, :internal, author: author) }
 
         it do
@@ -392,7 +392,7 @@ describe Event do
         end
       end
 
-      context 'on private snippet' do
+      context "on private snippet" do
         let(:personal_snippet) { create(:personal_snippet, :private, author: author) }
 
         it do
@@ -405,28 +405,28 @@ describe Event do
     end
   end
 
-  describe '.limit_recent' do
+  describe ".limit_recent" do
     let!(:event1) { create(:closed_issue_event) }
     let!(:event2) { create(:closed_issue_event) }
 
-    describe 'without an explicit limit' do
+    describe "without an explicit limit" do
       subject { described_class.limit_recent }
 
       it { is_expected.to eq([event2, event1]) }
     end
 
-    describe 'with an explicit limit' do
+    describe "with an explicit limit" do
       subject { described_class.limit_recent(1) }
 
       it { is_expected.to eq([event2]) }
     end
   end
 
-  describe '#reset_project_activity' do
+  describe "#reset_project_activity" do
     let(:project) { create(:project) }
 
-    context 'when a project was updated less than 1 hour ago' do
-      it 'does not update the project' do
+    context "when a project was updated less than 1 hour ago" do
+      it "does not update the project" do
         project.update(last_activity_at: Time.now)
 
         expect(project).not_to receive(:update_column)
@@ -436,8 +436,8 @@ describe Event do
       end
     end
 
-    context 'when a project was updated more than 1 hour ago' do
-      it 'updates the project' do
+    context "when a project was updated more than 1 hour ago" do
+      it "updates the project" do
         project.update(last_activity_at: 1.year.ago)
 
         create_push_event(project, project.owner)
@@ -449,25 +449,25 @@ describe Event do
     end
   end
 
-  describe '#authored_by?' do
+  describe "#authored_by?" do
     let(:event) { build(:event) }
 
-    it 'returns true when the event author and user are the same' do
+    it "returns true when the event author and user are the same" do
       expect(event.authored_by?(event.author)).to eq(true)
     end
 
-    it 'returns false when passing nil as an argument' do
+    it "returns false when passing nil as an argument" do
       expect(event.authored_by?(nil)).to eq(false)
     end
 
-    it 'returns false when the given user is not the author of the event' do
+    it "returns false when the given user is not the author of the event" do
       user = double(:user, id: -1)
 
       expect(event.authored_by?(user)).to eq(false)
     end
   end
 
-  describe '#body?' do
+  describe "#body?" do
     let(:push_event) do
       event = build(:push_event)
 
@@ -476,19 +476,19 @@ describe Event do
       event
     end
 
-    it 'returns true for a push event with commits' do
+    it "returns true for a push event with commits" do
       allow(push_event).to receive(:push_with_commits?).and_return(true)
 
       expect(push_event).to be_body
     end
 
-    it 'returns false for a push event without a valid commit range' do
+    it "returns false for a push event without a valid commit range" do
       allow(push_event).to receive(:push_with_commits?).and_return(false)
 
       expect(push_event).not_to be_body
     end
 
-    it 'returns true for a Note event' do
+    it "returns true for a Note event" do
       event = build(:event)
 
       allow(event).to receive(:note?).and_return(true)
@@ -496,23 +496,23 @@ describe Event do
       expect(event).to be_body
     end
 
-    it 'returns true if the target responds to #title' do
+    it "returns true if the target responds to #title" do
       event = build(:event)
 
-      allow(event).to receive(:target).and_return(double(:target, title: 'foo'))
+      allow(event).to receive(:target).and_return(double(:target, title: "foo"))
 
       expect(event).to be_body
     end
 
-    it 'returns false for a regular event without a target' do
+    it "returns false for a regular event without a target" do
       event = build(:event)
 
       expect(event).not_to be_body
     end
   end
 
-  describe '#target' do
-    it 'eager loads the author of an event target' do
+  describe "#target" do
+    it "eager loads the author of an event target" do
       create(:closed_issue_event)
 
       events = described_class.preload(:target).all.to_a
@@ -531,10 +531,10 @@ describe Event do
     event = create(:push_event, project: project, author: user)
 
     create(:push_event_payload,
-           event: event,
-           commit_to: '1cf19a015df3523caf0a1f9d40c98a267d6a2fc2',
-           commit_count: 0,
-           ref: 'master')
+      event: event,
+      commit_to: "1cf19a015df3523caf0a1f9d40c98a267d6a2fc2",
+      commit_count: 0,
+      ref: "master")
 
     event
   end

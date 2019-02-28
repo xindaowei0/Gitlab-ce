@@ -10,11 +10,11 @@ module Gitlab
     # Mimic ActiveRecord predicate methods for boolean values
     def self.define_predicate_methods(options)
       options.each do |key, value|
-        next if key.to_s.end_with?('?')
+        next if key.to_s.end_with?("?")
         next unless [true, false].include?(value)
 
         define_method "#{key}?" do
-          actual_key = key.to_s.chomp('?')
+          actual_key = key.to_s.chomp("?")
           self[actual_key]
         end
       end

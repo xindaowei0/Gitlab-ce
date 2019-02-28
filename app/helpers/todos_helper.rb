@@ -6,7 +6,7 @@ module TodosHelper
   end
 
   def todos_count_format(count)
-    count > 99 ? '99+' : count.to_s
+    count > 99 ? "99+" : count.to_s
   end
 
   def todos_done_count
@@ -15,12 +15,12 @@ module TodosHelper
 
   def todo_action_name(todo)
     case todo.action
-    when Todo::ASSIGNED then todo.self_added? ? 'assigned' : 'assigned you'
+    when Todo::ASSIGNED then todo.self_added? ? "assigned" : "assigned you"
     when Todo::MENTIONED then "mentioned #{todo_action_subject(todo)} on"
-    when Todo::BUILD_FAILED then 'The build failed for'
-    when Todo::MARKED then 'added a todo for'
+    when Todo::BUILD_FAILED then "The build failed for"
+    when Todo::MARKED then "added a todo for"
     when Todo::APPROVAL_REQUIRED then "set #{todo_action_subject(todo)} as an approver for"
-    when Todo::UNMERGEABLE then 'Could not merge'
+    when Todo::UNMERGEABLE then "Could not merge"
     when Todo::DIRECTLY_ADDRESSED then "directly addressed #{todo_action_subject(todo)} on"
     end
   end
@@ -28,12 +28,12 @@ module TodosHelper
   def todo_target_link(todo)
     text = raw("#{todo.target_type.titleize.downcase} ") +
       if todo.for_commit?
-        content_tag(:span, todo.target_reference, class: 'commit-sha')
+        content_tag(:span, todo.target_reference, class: "commit-sha")
       else
         todo.target_reference
       end
 
-    link_to text, todo_target_path(todo), class: 'has-tooltip', title: todo.target.title
+    link_to text, todo_target_path(todo), class: "has-tooltip", title: todo.target.title
   end
 
   def todo_target_path(todo)
@@ -43,7 +43,7 @@ module TodosHelper
 
     if todo.for_commit?
       project_commit_path(todo.project,
-                                    todo.target, anchor: anchor)
+        todo.target, anchor: anchor)
     else
       path = [todo.parent, todo.target]
 
@@ -59,12 +59,12 @@ module TodosHelper
     type =
       case todo.target
       when MergeRequest
-        'mr'
+        "mr"
       when Issue
-        'issue'
+        "issue"
       end
 
-    content_tag(:span, nil, class: 'target-status') do
+    content_tag(:span, nil, class: "target-status") do
       content_tag(:span, nil, class: "status-box status-box-#{type}-#{todo.target.state.dasherize}") do
         todo.target.state.capitalize
       end
@@ -73,11 +73,11 @@ module TodosHelper
 
   def todos_filter_params
     {
-      state:      params[:state],
+      state: params[:state],
       project_id: params[:project_id],
-      author_id:  params[:author_id],
-      type:       params[:type],
-      action_id:  params[:action_id]
+      author_id: params[:author_id],
+      type: params[:type],
+      action_id: params[:action_id],
     }
   end
 
@@ -101,30 +101,30 @@ module TodosHelper
 
   def todo_actions_options
     [
-      { id: '', text: 'Any Action' },
-      { id: Todo::ASSIGNED, text: 'Assigned' },
-      { id: Todo::MENTIONED, text: 'Mentioned' },
-      { id: Todo::MARKED, text: 'Added' },
-      { id: Todo::BUILD_FAILED, text: 'Pipelines' },
-      { id: Todo::DIRECTLY_ADDRESSED, text: 'Directly addressed' }
+      {id: "", text: "Any Action"},
+      {id: Todo::ASSIGNED, text: "Assigned"},
+      {id: Todo::MENTIONED, text: "Mentioned"},
+      {id: Todo::MARKED, text: "Added"},
+      {id: Todo::BUILD_FAILED, text: "Pipelines"},
+      {id: Todo::DIRECTLY_ADDRESSED, text: "Directly addressed"},
     ]
   end
 
   def todo_projects_options
     projects = current_user.authorized_projects.sorted_by_activity.non_archived.with_route
 
-    projects = projects.map do |project|
-      { id: project.id, text: project.full_name }
-    end
+    projects = projects.map { |project|
+      {id: project.id, text: project.full_name}
+    }
 
-    projects.unshift({ id: '', text: 'Any Project' }).to_json
+    projects.unshift({id: "", text: "Any Project"}).to_json
   end
 
   def todo_types_options
     [
-      { id: '', text: 'Any Type' },
-      { id: 'Issue', text: 'Issue' },
-      { id: 'MergeRequest', text: 'Merge Request' }
+      {id: "", text: "Any Type"},
+      {id: "Issue", text: "Issue"},
+      {id: "MergeRequest", text: "Merge Request"},
     ]
   end
 
@@ -134,7 +134,7 @@ module TodosHelper
   end
 
   def todo_types_dropdown_label(selected_type, default_type)
-    selected_type = todo_types_options.find { |type| type[:id] == selected_type && type[:id] != '' }
+    selected_type = todo_types_options.find { |type| type[:id] == selected_type && type[:id] != "" }
     selected_type ? selected_type[:text] : default_type
   end
 
@@ -145,16 +145,16 @@ module TodosHelper
     is_overdue = todo.target.overdue?
     css_class =
       if is_due_today
-        'text-warning'
+        "text-warning"
       elsif is_overdue
-        'text-danger'
+        "text-danger"
       else
-        ''
+        ""
       end
 
-    content = content_tag(:span, class: css_class) do
+    content = content_tag(:span, class: css_class) {
       "Due #{is_due_today ? "today" : todo.target.due_date.to_s(:medium)}"
-    end
+    }
 
     "&middot; #{content}".html_safe
   end
@@ -162,18 +162,18 @@ module TodosHelper
   private
 
   def todo_action_subject(todo)
-    todo.self_added? ? 'yourself' : 'you'
+    todo.self_added? ? "yourself" : "you"
   end
 
   def show_todo_state?(todo)
-    (todo.target.is_a?(MergeRequest) || todo.target.is_a?(Issue)) && %w(closed merged).include?(todo.target.state)
+    (todo.target.is_a?(MergeRequest) || todo.target.is_a?(Issue)) && %w[closed merged].include?(todo.target.state)
   end
 
   def todo_group_options
-    groups = current_user.authorized_groups.map do |group|
-      { id: group.id, text: group.full_name }
-    end
+    groups = current_user.authorized_groups.map { |group|
+      {id: group.id, text: group.full_name}
+    }
 
-    groups.unshift({ id: '', text: 'Any Group' }).to_json
+    groups.unshift({id: "", text: "Any Group"}).to_json
   end
 end

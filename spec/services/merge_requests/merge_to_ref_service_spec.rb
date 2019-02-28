@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
+require "spec_helper"
 
 describe MergeRequests::MergeToRefService do
-  shared_examples_for 'MergeService for target ref' do
-    it 'target_ref has the same state of target branch' do
+  shared_examples_for "MergeService for target ref" do
+    it "target_ref has the same state of target branch" do
       repo = merge_request.target_project.repository
 
       process_merge_to_ref
@@ -27,11 +27,11 @@ describe MergeRequests::MergeToRefService do
     project.add_maintainer(user)
   end
 
-  describe '#execute' do
+  describe "#execute" do
     let(:service) do
       described_class.new(project, user,
-                          commit_message: 'Awesome message',
-                          'should_remove_source_branch' => true)
+        :commit_message => "Awesome message",
+        "should_remove_source_branch" => true)
     end
 
     def process_merge_to_ref
@@ -40,7 +40,7 @@ describe MergeRequests::MergeToRefService do
       end
     end
 
-    it 'writes commit to merge ref' do
+    it "writes commit to merge ref" do
       repository = project.repository
       target_ref = merge_request.merge_ref_path
 
@@ -56,43 +56,43 @@ describe MergeRequests::MergeToRefService do
       expect(ref_head.id).to eq(result[:commit_id])
     end
 
-    it 'does not send any mail' do
+    it "does not send any mail" do
       expect { process_merge_to_ref }.not_to change { ActionMailer::Base.deliveries.count }
     end
 
-    it 'does not change the MR state' do
+    it "does not change the MR state" do
       expect { process_merge_to_ref }.not_to change { merge_request.state }
     end
 
-    it 'does not create notes' do
+    it "does not create notes" do
       expect { process_merge_to_ref }.not_to change { merge_request.notes.count }
     end
 
-    it 'does not delete the source branch' do
+    it "does not delete the source branch" do
       expect(DeleteBranchService).not_to receive(:new)
 
       process_merge_to_ref
     end
 
-    it 'returns error when feature is disabled' do
+    it "returns error when feature is disabled" do
       stub_feature_flags(merge_to_tmp_merge_ref_path: false)
 
       result = service.execute(merge_request)
 
       expect(result[:status]).to eq(:error)
-      expect(result[:message]).to eq('Feature is not enabled')
+      expect(result[:message]).to eq("Feature is not enabled")
     end
 
-    it 'returns an error when the failing to process the merge' do
+    it "returns an error when the failing to process the merge" do
       allow(project.repository).to receive(:merge_to_ref).and_return(nil)
 
       result = service.execute(merge_request)
 
       expect(result[:status]).to eq(:error)
-      expect(result[:message]).to eq('Conflicts detected during merge')
+      expect(result[:message]).to eq("Conflicts detected during merge")
     end
 
-    context 'commit history comparison with regular MergeService' do
+    context "commit history comparison with regular MergeService" do
       let(:merge_ref_service) do
         described_class.new(project, user, {})
       end
@@ -101,31 +101,31 @@ describe MergeRequests::MergeToRefService do
         MergeRequests::MergeService.new(project, user, {})
       end
 
-      context 'when merge commit' do
-        it_behaves_like 'MergeService for target ref'
+      context "when merge commit" do
+        it_behaves_like "MergeService for target ref"
       end
 
-      context 'when merge commit with squash' do
+      context "when merge commit with squash" do
         before do
-          merge_request.update!(squash: true, source_branch: 'master', target_branch: 'feature')
+          merge_request.update!(squash: true, source_branch: "master", target_branch: "feature")
         end
 
-        it_behaves_like 'MergeService for target ref'
+        it_behaves_like "MergeService for target ref"
       end
     end
 
-    context 'merge pre-condition checks' do
+    context "merge pre-condition checks" do
       before do
         merge_request.project.update!(merge_method: merge_method)
       end
 
-      context 'when semi-linear merge method' do
+      context "when semi-linear merge method" do
         let(:merge_method) { :rebase_merge }
 
-        it 'return error when MR should be able to fast-forward' do
+        it "return error when MR should be able to fast-forward" do
           allow(merge_request).to receive(:should_be_rebased?) { true }
 
-          error_message = 'Fast-forward merge is not possible. Please update your source branch.'
+          error_message = "Fast-forward merge is not possible. Please update your source branch."
 
           result = service.execute(merge_request)
 
@@ -134,10 +134,10 @@ describe MergeRequests::MergeToRefService do
         end
       end
 
-      context 'when fast-forward merge method' do
+      context "when fast-forward merge method" do
         let(:merge_method) { :ff }
 
-        it 'returns error' do
+        it "returns error" do
           error_message = "Fast-forward to #{merge_request.merge_ref_path} is currently not supported."
 
           result = service.execute(merge_request)
@@ -147,10 +147,10 @@ describe MergeRequests::MergeToRefService do
         end
       end
 
-      context 'when MR is not mergeable to ref' do
+      context "when MR is not mergeable to ref" do
         let(:merge_method) { :merge }
 
-        it 'returns error' do
+        it "returns error" do
           allow(merge_request).to receive(:mergeable_to_ref?) { false }
 
           error_message = "Merge request is not mergeable to #{merge_request.merge_ref_path}"
@@ -163,15 +163,15 @@ describe MergeRequests::MergeToRefService do
       end
     end
 
-    context 'does not close related todos' do
+    context "does not close related todos" do
       let(:merge_request) { create(:merge_request, assignee: user, author: user) }
       let(:project) { merge_request.project }
       let!(:todo) do
         create(:todo, :assigned,
-               project: project,
-               author: user,
-               user: user,
-               target: merge_request)
+          project: project,
+          author: user,
+          user: user,
+          target: merge_request)
       end
 
       before do
@@ -186,7 +186,7 @@ describe MergeRequests::MergeToRefService do
       it { expect(todo).not_to be_done }
     end
 
-    it 'returns error when user has no authorization to admin the merge request' do
+    it "returns error when user has no authorization to admin the merge request" do
       unauthorized_user = create(:user)
       project.add_reporter(unauthorized_user)
 
@@ -195,7 +195,7 @@ describe MergeRequests::MergeToRefService do
       result = service.execute(merge_request)
 
       expect(result[:status]).to eq(:error)
-      expect(result[:message]).to eq('You are not allowed to merge to this ref')
+      expect(result[:message]).to eq("You are not allowed to merge to this ref")
     end
   end
 end

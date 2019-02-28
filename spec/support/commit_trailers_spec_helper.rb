@@ -5,7 +5,7 @@ module CommitTrailersSpecHelper
     wrapper = find_user_wrapper(doc, trailer)
 
     expect_to_have_links_with_url_and_avatar(wrapper, urls.user_url(user), email || user.email)
-    expect(wrapper.attribute('data-user').value).to eq user.id.to_s
+    expect(wrapper.attribute("data-user").value).to eq user.id.to_s
   end
 
   def expect_to_have_mailto_link_with_avatar(doc, email:, trailer:)
@@ -18,7 +18,7 @@ module CommitTrailersSpecHelper
     expect(doc).not_to be_nil
     expect(doc.xpath("a[position()<3 and @href='#{url}']").size).to eq 2
     expect(doc.xpath("a[position()=3 and @href='mailto:#{CGI.escape_html(email)}']").size).to eq 1
-    expect(doc.css('img').size).to eq 1
+    expect(doc.css("img").size).to eq 1
   end
 
   def find_user_wrapper(doc, trailer)

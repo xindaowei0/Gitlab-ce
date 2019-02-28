@@ -50,7 +50,7 @@ module Gitlab
           project.ensure_repository
 
           refmap = Gitlab::GithubImport.refmap
-          project.repository.fetch_as_mirror(project.import_url, refmap: refmap, forced: true, remote_name: 'github')
+          project.repository.fetch_as_mirror(project.import_url, refmap: refmap, forced: true, remote_name: "github")
 
           true
         rescue Gitlab::Git::Repository::NoRepository, Gitlab::Shell::Error => e
@@ -62,7 +62,7 @@ module Gitlab
 
           true
         rescue Gitlab::Shell::Error => e
-          if e.message !~ /repository not exported/
+          if !/repository not exported/.match?(e.message)
             project.create_wiki
             fail_import("Failed to import the wiki: #{e.message}")
           else

@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe DeployKeyEntity do
   include RequestAwareEntity
@@ -14,7 +14,7 @@ describe DeployKeyEntity do
 
   let(:entity) { described_class.new(deploy_key, user: user) }
 
-  describe 'returns deploy keys with projects a user can read' do
+  describe "returns deploy keys with projects a user can read" do
     let(:expected_result) do
       {
         id: deploy_key.id,
@@ -34,17 +34,17 @@ describe DeployKeyEntity do
               id: project.id,
               name: project.name,
               full_path: project_path(project),
-              full_name: project.full_name
-            }
-          }
-        ]
+              full_name: project.full_name,
+            },
+          },
+        ],
       }
     end
 
     it { expect(entity.as_json).to eq(expected_result) }
   end
 
-  describe 'returns can_edit true if user is a maintainer of project' do
+  describe "returns can_edit true if user is a maintainer of project" do
     before do
       project.add_maintainer(user)
     end
@@ -52,7 +52,7 @@ describe DeployKeyEntity do
     it { expect(entity.as_json).to include(can_edit: true) }
   end
 
-  describe 'returns can_edit true if a user admin' do
+  describe "returns can_edit true if a user admin" do
     let(:user) { create(:user, :admin) }
 
     it { expect(entity.as_json).to include(can_edit: true) }

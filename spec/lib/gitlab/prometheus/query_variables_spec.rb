@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::Prometheus::QueryVariables do
-  describe '.call' do
+  describe ".call" do
     let(:environment) { create(:environment) }
     let(:slug) { environment.slug }
 
@@ -13,14 +13,14 @@ describe Gitlab::Prometheus::QueryVariables do
 
     it do
       is_expected.to include(environment_filter:
-                             %{container_name!="POD",environment="#{slug}"})
+                             %(container_name!="POD",environment="#{slug}"))
     end
 
-    context 'without deployment platform' do
-      it { is_expected.to include(kube_namespace: '') }
+    context "without deployment platform" do
+      it { is_expected.to include(kube_namespace: "") }
     end
 
-    context 'with deployment platform' do
+    context "with deployment platform" do
       let(:kube_namespace) { environment.deployment_platform.actual_namespace }
 
       before do

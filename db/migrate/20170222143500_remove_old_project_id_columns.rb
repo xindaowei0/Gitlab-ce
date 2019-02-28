@@ -5,7 +5,7 @@ class RemoveOldProjectIdColumns < ActiveRecord::Migration[4.2]
   disable_ddl_transaction!
 
   DOWNTIME = true
-  DOWNTIME_REASON = 'Unused columns are being removed.'
+  DOWNTIME_REASON = "Unused columns are being removed."
 
   def up
     remove_index :ci_builds, :project_id if

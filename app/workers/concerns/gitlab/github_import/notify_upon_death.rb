@@ -18,8 +18,8 @@ module Gitlab
         # AdvanceStageWorker. This prevents the entire import from getting stuck
         # just because 1 job threw too many errors.
         sidekiq_retries_exhausted do |job|
-          args = job['args']
-          jid = job['jid']
+          args = job["args"]
+          jid = job["jid"]
 
           if args.length == 3 && (key = args.last) && key.is_a?(String)
             JobWaiter.notify(key, jid)

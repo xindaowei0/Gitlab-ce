@@ -27,15 +27,15 @@ module Ci
 
     def valid_statuses_for_when(value)
       case value
-      when 'on_success'
+      when "on_success"
         %w[success skipped]
-      when 'on_failure'
+      when "on_failure"
         %w[failed]
-      when 'always'
+      when "always"
         %w[success failed skipped]
-      when 'manual'
+      when "manual"
         %w[success skipped]
-      when 'delayed'
+      when "delayed"
         %w[success skipped]
       else
         []

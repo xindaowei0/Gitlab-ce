@@ -58,7 +58,7 @@ module Gitlab
 
           rows = ActiveRecord::Base.connection.select_all(query)
 
-          Integer(rows.first['count'])
+          Integer(rows.first["count"])
         end
       end
     end

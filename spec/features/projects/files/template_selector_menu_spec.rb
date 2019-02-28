@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'Template selector menu', :js do
+describe "Template selector menu", :js do
   let(:project) { create(:project, :repository) }
   let(:user) { create(:user) }
 
@@ -9,45 +9,45 @@ describe 'Template selector menu', :js do
     sign_in user
   end
 
-  context 'editing a non-matching file' do
+  context "editing a non-matching file" do
     before do
-      create_and_edit_file('README.md')
+      create_and_edit_file("README.md")
     end
 
-    it 'is not displayed' do
+    it "is not displayed" do
       check_template_selector_menu_display(false)
     end
 
-    context 'user toggles preview' do
+    context "user toggles preview" do
       before do
-        click_link 'Preview'
+        click_link "Preview"
       end
 
-      it 'template selector menu is not displayed' do
+      it "template selector menu is not displayed" do
         check_template_selector_menu_display(false)
-        click_link 'Write'
+        click_link "Write"
         check_template_selector_menu_display(false)
       end
     end
   end
 
-  context 'editing a matching file' do
+  context "editing a matching file" do
     before do
-      visit project_edit_blob_path(project, File.join(project.default_branch, 'LICENSE'))
+      visit project_edit_blob_path(project, File.join(project.default_branch, "LICENSE"))
     end
 
-    it 'is displayed' do
+    it "is displayed" do
       check_template_selector_menu_display(true)
     end
 
-    context 'user toggles preview' do
+    context "user toggles preview" do
       before do
-        click_link 'Preview'
+        click_link "Preview"
       end
 
-      it 'template selector menu is hidden and shown correctly' do
+      it "template selector menu is hidden and shown correctly" do
         check_template_selector_menu_display(false)
-        click_link 'Write'
+        click_link "Write"
         check_template_selector_menu_display(true)
       end
     end
@@ -56,11 +56,11 @@ end
 
 def check_template_selector_menu_display(is_visible)
   count = is_visible ? 1 : 0
-  expect(page).to have_css('.template-selectors-menu', count: count)
+  expect(page).to have_css(".template-selectors-menu", count: count)
 end
 
 def create_and_edit_file(file_name)
-  visit project_new_blob_path(project, 'master', file_name: file_name)
+  visit project_new_blob_path(project, "master", file_name: file_name)
   click_button "Commit changes"
   visit project_edit_blob_path(project, File.join(project.default_branch, file_name))
 end

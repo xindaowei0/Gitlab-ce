@@ -8,11 +8,11 @@ class Projects::DeployKeysController < Projects::ApplicationController
   before_action :authorize_admin_project!
   before_action :authorize_update_deploy_key!, only: [:edit, :update]
 
-  layout 'project_settings'
+  layout "project_settings"
 
   def index
     respond_to do |format|
-      format.html { redirect_to_repository_settings(@project, anchor: 'js-deploy-keys-settings') }
+      format.html { redirect_to_repository_settings(@project, anchor: "js-deploy-keys-settings") }
       format.json do
         render json: Projects::Settings::DeployKeysPresenter.new(@project, current_user: current_user).as_json
       end
@@ -20,17 +20,17 @@ class Projects::DeployKeysController < Projects::ApplicationController
   end
 
   def new
-    redirect_to_repository_settings(@project, anchor: 'js-deploy-keys-settings')
+    redirect_to_repository_settings(@project, anchor: "js-deploy-keys-settings")
   end
 
   def create
     @key = DeployKeys::CreateService.new(current_user, create_params).execute(project: @project)
 
     unless @key.valid?
-      flash[:alert] = @key.errors.full_messages.join(', ').html_safe
+      flash[:alert] = @key.errors.full_messages.join(", ").html_safe
     end
 
-    redirect_to_repository_settings(@project, anchor: 'js-deploy-keys-settings')
+    redirect_to_repository_settings(@project, anchor: "js-deploy-keys-settings")
   end
 
   def edit
@@ -38,10 +38,10 @@ class Projects::DeployKeysController < Projects::ApplicationController
 
   def update
     if deploy_key.update(update_params)
-      flash[:notice] = 'Deploy key was successfully updated.'
-      redirect_to_repository_settings(@project, anchor: 'js-deploy-keys-settings')
+      flash[:notice] = "Deploy key was successfully updated."
+      redirect_to_repository_settings(@project, anchor: "js-deploy-keys-settings")
     else
-      render 'edit'
+      render "edit"
     end
   end
 
@@ -51,7 +51,7 @@ class Projects::DeployKeysController < Projects::ApplicationController
     return render_404 unless key
 
     respond_to do |format|
-      format.html { redirect_to_repository_settings(@project, anchor: 'js-deploy-keys-settings') }
+      format.html { redirect_to_repository_settings(@project, anchor: "js-deploy-keys-settings") }
       format.json { head :ok }
     end
   end
@@ -62,7 +62,7 @@ class Projects::DeployKeysController < Projects::ApplicationController
     return render_404 unless deploy_key_project
 
     respond_to do |format|
-      format.html { redirect_to_repository_settings(@project, anchor: 'js-deploy-keys-settings') }
+      format.html { redirect_to_repository_settings(@project, anchor: "js-deploy-keys-settings") }
       format.json { head :ok }
     end
   end
@@ -75,8 +75,8 @@ class Projects::DeployKeysController < Projects::ApplicationController
 
   def create_params
     create_params = params.require(:deploy_key)
-                          .permit(:key, :title, deploy_keys_projects_attributes: [:can_push])
-    create_params.dig(:deploy_keys_projects_attributes, '0')&.merge!(project_id: @project.id)
+      .permit(:key, :title, deploy_keys_projects_attributes: [:can_push])
+    create_params.dig(:deploy_keys_projects_attributes, "0")&.merge!(project_id: @project.id)
     create_params
   end
 

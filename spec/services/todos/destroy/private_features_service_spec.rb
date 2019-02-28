@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Todos::Destroy::PrivateFeaturesService do
   let(:project)        { create(:project, :public) }
@@ -22,37 +22,37 @@ describe Todos::Destroy::PrivateFeaturesService do
     project.add_developer(project_member)
   end
 
-  context 'when user_id is provided' do
+  context "when user_id is provided" do
     subject { described_class.new(project.id, user.id).execute }
 
-    context 'when all feaures have same visibility as the project' do
-      it 'removes only user issue todos' do
+    context "when all feaures have same visibility as the project" do
+      it "removes only user issue todos" do
         expect { subject }.not_to change { Todo.count }
       end
     end
 
-    context 'when issues are visible only to project members but the user is a member' do
+    context "when issues are visible only to project members but the user is a member" do
       before do
         project.project_feature.update!(issues_access_level: ProjectFeature::PRIVATE)
         project.add_developer(user)
       end
 
-      it 'does not remove any todos' do
+      it "does not remove any todos" do
         expect { subject }.not_to change { Todo.count }
       end
     end
 
-    context 'when issues are visible only to project members' do
+    context "when issues are visible only to project members" do
       before do
         project.project_feature.update!(issues_access_level: ProjectFeature::PRIVATE)
       end
 
-      it 'removes only user issue todos' do
+      it "removes only user issue todos" do
         expect { subject }.to change { Todo.count }.from(9).to(8)
       end
     end
 
-    context 'when mrs, builds and repository are visible only to project members' do
+    context "when mrs, builds and repository are visible only to project members" do
       before do
         # builds and merge requests cannot have higher visibility than repository
         project.project_feature.update!(merge_requests_access_level: ProjectFeature::PRIVATE)
@@ -60,53 +60,53 @@ describe Todos::Destroy::PrivateFeaturesService do
         project.project_feature.update!(repository_access_level: ProjectFeature::PRIVATE)
       end
 
-      it 'removes only user mr and commit todos' do
+      it "removes only user mr and commit todos" do
         expect { subject }.to change { Todo.count }.from(9).to(7)
       end
     end
 
-    context 'when mrs are visible only to project members' do
+    context "when mrs are visible only to project members" do
       before do
         project.project_feature.update!(merge_requests_access_level: ProjectFeature::PRIVATE)
       end
 
-      it 'removes only user merge request todo' do
+      it "removes only user merge request todo" do
         expect { subject }.to change { Todo.count }.from(9).to(8)
       end
     end
 
-    context 'when mrs and issues are visible only to project members' do
+    context "when mrs and issues are visible only to project members" do
       before do
         project.project_feature.update!(issues_access_level: ProjectFeature::PRIVATE)
         project.project_feature.update!(merge_requests_access_level: ProjectFeature::PRIVATE)
       end
 
-      it 'removes only user merge request and issue todos' do
+      it "removes only user merge request and issue todos" do
         expect { subject }.to change { Todo.count }.from(9).to(7)
       end
     end
   end
 
-  context 'when user_id is not provided' do
+  context "when user_id is not provided" do
     subject { described_class.new(project.id).execute }
 
-    context 'when all feaures have same visibility as the project' do
-      it 'does not remove any todos' do
+    context "when all feaures have same visibility as the project" do
+      it "does not remove any todos" do
         expect { subject }.not_to change { Todo.count }
       end
     end
 
-    context 'when issues are visible only to project members' do
+    context "when issues are visible only to project members" do
       before do
         project.project_feature.update!(issues_access_level: ProjectFeature::PRIVATE)
       end
 
-      it 'removes only non members issue todos' do
+      it "removes only non members issue todos" do
         expect { subject }.to change { Todo.count }.from(9).to(7)
       end
     end
 
-    context 'when mrs, builds and repository are visible only to project members' do
+    context "when mrs, builds and repository are visible only to project members" do
       before do
         # builds and merge requests cannot have higher visibility than repository
         project.project_feature.update!(merge_requests_access_level: ProjectFeature::PRIVATE)
@@ -114,28 +114,28 @@ describe Todos::Destroy::PrivateFeaturesService do
         project.project_feature.update!(repository_access_level: ProjectFeature::PRIVATE)
       end
 
-      it 'removes only non members mr and commit todos' do
+      it "removes only non members mr and commit todos" do
         expect { subject }.to change { Todo.count }.from(9).to(5)
       end
     end
 
-    context 'when mrs are visible only to project members' do
+    context "when mrs are visible only to project members" do
       before do
         project.project_feature.update!(merge_requests_access_level: ProjectFeature::PRIVATE)
       end
 
-      it 'removes only non members merge request todos' do
+      it "removes only non members merge request todos" do
         expect { subject }.to change { Todo.count }.from(9).to(7)
       end
     end
 
-    context 'when mrs and issues are visible only to project members' do
+    context "when mrs and issues are visible only to project members" do
       before do
         project.project_feature.update!(issues_access_level: ProjectFeature::PRIVATE)
         project.project_feature.update!(merge_requests_access_level: ProjectFeature::PRIVATE)
       end
 
-      it 'removes only non members merge request and issue todos' do
+      it "removes only non members merge request and issue todos" do
         expect { subject }.to change { Todo.count }.from(9).to(5)
       end
     end

@@ -40,7 +40,7 @@ class Admin::ImpersonationTokensController < Admin::ApplicationController
   # rubocop: enable CodeReuse/ActiveRecord
 
   def finder(options = {})
-    PersonalAccessTokensFinder.new({ user: user, impersonation: true }.merge(options))
+    PersonalAccessTokensFinder.new({user: user, impersonation: true}.merge(options))
   end
 
   def impersonation_token_params
@@ -52,8 +52,8 @@ class Admin::ImpersonationTokensController < Admin::ApplicationController
     @scopes = Gitlab::Auth.available_scopes(current_user)
 
     @impersonation_token ||= finder.build
-    @inactive_impersonation_tokens = finder(state: 'inactive').execute
-    @active_impersonation_tokens = finder(state: 'active').execute.order(:expires_at)
+    @inactive_impersonation_tokens = finder(state: "inactive").execute
+    @active_impersonation_tokens = finder(state: "active").execute.order(:expires_at)
 
     @new_impersonation_token = PersonalAccessToken.redis_getdel(current_user.id)
   end

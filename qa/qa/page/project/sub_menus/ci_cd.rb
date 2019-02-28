@@ -7,7 +7,7 @@ module QA
         module CiCd
           def self.included(base)
             base.class_eval do
-              view 'app/views/layouts/nav/sidebar/_project.html.haml' do
+              view "app/views/layouts/nav/sidebar/_project.html.haml" do
                 element :link_pipelines
               end
             end

@@ -5,7 +5,7 @@ module BlobViewer
     include Simple
     include Static
 
-    self.partial_name = 'download'
+    self.partial_name = "download"
     self.binary = true
   end
 end

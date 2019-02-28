@@ -48,7 +48,7 @@ class Profiles::KeysController < Profiles::ApplicationController
         render html: e.message
       end
     else
-      return render_404
+      render_404
     end
   end
 

@@ -7,7 +7,7 @@ class CreateReleasesLinkTable < ActiveRecord::Migration[5.0]
 
   def change
     create_table :release_links, id: :bigserial do |t|
-      t.references :release, null: false, index: false, foreign_key: { on_delete: :cascade }
+      t.references :release, null: false, index: false, foreign_key: {on_delete: :cascade}
       t.string :url, null: false
       t.string :name, null: false
       t.timestamps_with_timezone null: false

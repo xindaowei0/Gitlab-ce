@@ -6,13 +6,13 @@ class UploadsController < ApplicationController
   UnknownUploadModelError = Class.new(StandardError)
 
   MODEL_CLASSES = {
-    "user"             => User,
-    "project"          => Project,
-    "note"             => Note,
-    "group"            => Group,
-    "appearance"       => Appearance,
+    "user" => User,
+    "project" => Project,
+    "note" => Note,
+    "group" => Group,
+    "appearance" => Appearance,
     "personal_snippet" => PersonalSnippet,
-    nil                => PersonalSnippet
+    nil => PersonalSnippet,
   }.freeze
 
   rescue_from UnknownUploadModelError, with: :render_404
@@ -85,6 +85,6 @@ class UploadsController < ApplicationController
   def upload_mount_satisfied?
     return true unless upload_model_class_has_mounts?
 
-    upload_model_class.uploader_options.has_key?(upload_mount)
+    upload_model_class.uploader_options.key?(upload_mount)
   end
 end

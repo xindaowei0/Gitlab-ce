@@ -1,8 +1,8 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe TrendingProjectsWorker do
-  describe '#perform' do
-    it 'refreshes the trending projects' do
+  describe "#perform" do
+    it "refreshes the trending projects" do
       expect(TrendingProject).to receive(:refresh!)
 
       described_class.new.perform

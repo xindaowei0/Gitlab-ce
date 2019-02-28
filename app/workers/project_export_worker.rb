@@ -17,7 +17,7 @@ class ProjectExportWorker
   private
 
   def build!(after_export_strategy)
-    strategy_klass = after_export_strategy&.delete('klass')
+    strategy_klass = after_export_strategy&.delete("klass")
 
     Gitlab::ImportExport::AfterExportStrategyBuilder.build!(strategy_klass, after_export_strategy)
   end

@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe WikiPages::CreateService do
   let(:project) { create(:project, :wiki_repo) }
@@ -6,9 +6,9 @@ describe WikiPages::CreateService do
 
   let(:opts) do
     {
-      title: 'Title',
-      content: 'Content for wiki page',
-      format: 'markdown'
+      title: "Title",
+      content: "Content for wiki page",
+      format: "markdown",
     }
   end
 
@@ -18,8 +18,8 @@ describe WikiPages::CreateService do
     project.add_developer(user)
   end
 
-  describe '#execute' do
-    it 'creates wiki page with valid attributes' do
+  describe "#execute" do
+    it "creates wiki page with valid attributes" do
       page = service.execute
 
       expect(page).to be_valid
@@ -28,9 +28,9 @@ describe WikiPages::CreateService do
       expect(page.format).to eq(opts[:format].to_sym)
     end
 
-    it 'executes webhooks' do
+    it "executes webhooks" do
       expect(service).to receive(:execute_hooks).once
-        .with(instance_of(WikiPage), 'create')
+        .with(instance_of(WikiPage), "create")
 
       service.execute
     end

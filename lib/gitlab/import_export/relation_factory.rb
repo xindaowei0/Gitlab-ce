@@ -3,29 +3,29 @@
 module Gitlab
   module ImportExport
     class RelationFactory
-      OVERRIDES = { snippets: :project_snippets,
-                    ci_pipelines: 'Ci::Pipeline',
-                    pipelines: 'Ci::Pipeline',
-                    stages: 'Ci::Stage',
-                    statuses: 'commit_status',
-                    triggers: 'Ci::Trigger',
-                    pipeline_schedules: 'Ci::PipelineSchedule',
-                    builds: 'Ci::Build',
-                    runners: 'Ci::Runner',
-                    hooks: 'ProjectHook',
-                    merge_access_levels: 'ProtectedBranch::MergeAccessLevel',
-                    push_access_levels: 'ProtectedBranch::PushAccessLevel',
-                    create_access_levels: 'ProtectedTag::CreateAccessLevel',
-                    labels: :project_labels,
-                    priorities: :label_priorities,
-                    auto_devops: :project_auto_devops,
-                    label: :project_label,
-                    custom_attributes: 'ProjectCustomAttribute',
-                    project_badges: 'Badge',
-                    metrics: 'MergeRequest::Metrics',
-                    ci_cd_settings: 'ProjectCiCdSetting',
-                    error_tracking_setting: 'ErrorTracking::ProjectErrorTrackingSetting',
-                    links: 'Releases::Link' }.freeze
+      OVERRIDES = {snippets: :project_snippets,
+                   ci_pipelines: "Ci::Pipeline",
+                   pipelines: "Ci::Pipeline",
+                   stages: "Ci::Stage",
+                   statuses: "commit_status",
+                   triggers: "Ci::Trigger",
+                   pipeline_schedules: "Ci::PipelineSchedule",
+                   builds: "Ci::Build",
+                   runners: "Ci::Runner",
+                   hooks: "ProjectHook",
+                   merge_access_levels: "ProtectedBranch::MergeAccessLevel",
+                   push_access_levels: "ProtectedBranch::PushAccessLevel",
+                   create_access_levels: "ProtectedTag::CreateAccessLevel",
+                   labels: :project_labels,
+                   priorities: :label_priorities,
+                   auto_devops: :project_auto_devops,
+                   label: :project_label,
+                   custom_attributes: "ProjectCustomAttribute",
+                   project_badges: "Badge",
+                   metrics: "MergeRequest::Metrics",
+                   ci_cd_settings: "ProjectCiCdSetting",
+                   error_tracking_setting: "ErrorTracking::ProjectErrorTrackingSetting",
+                   links: "Releases::Link",}.freeze
 
       USER_REFERENCES = %w[author_id assignee_id updated_by_id merged_by_id latest_closed_by_id user_id created_by_id last_edited_by_id merge_user_id resolved_by_id closed_by_id].freeze
 
@@ -33,7 +33,7 @@ module Gitlab
 
       BUILD_MODELS = %w[Ci::Build commit_status].freeze
 
-      IMPORTED_OBJECT_MAX_RETRIES = 5.freeze
+      IMPORTED_OBJECT_MAX_RETRIES = 5
 
       EXISTING_OBJECT_CHECK = %i[milestone milestones label labels project_label project_labels group_label group_labels project_feature].freeze
 
@@ -54,13 +54,13 @@ module Gitlab
 
       def initialize(relation_sym:, relation_hash:, members_mapper:, user:, project:, excluded_keys: [])
         @relation_name = self.class.overrides[relation_sym] || relation_sym
-        @relation_hash = relation_hash.except('noteable_id')
+        @relation_hash = relation_hash.except("noteable_id")
         @members_mapper = members_mapper
         @user = user
         @project = project
         @imported_object_retries = 0
 
-        @relation_hash['project_id'] = @project.id
+        @relation_hash["project_id"] = @project.id
 
         # Remove excluded keys from relation_hash
         # We don't do this in the parsed_relation_hash because of the 'transformed attributes'
@@ -99,7 +99,7 @@ module Gitlab
         update_group_references
         remove_duplicate_assignees
 
-        setup_pipeline if @relation_name == 'Ci::Pipeline'
+        setup_pipeline if @relation_name == "Ci::Pipeline"
 
         reset_tokens!
         remove_encrypted_attributes!
@@ -114,17 +114,17 @@ module Gitlab
       end
 
       def remove_duplicate_assignees
-        return unless @relation_hash['issue_assignees']
+        return unless @relation_hash["issue_assignees"]
 
         # When an assignee did not exist in the members mapper, the importer is
         # assigned. We only need to assign each user once.
-        @relation_hash['issue_assignees'].uniq!(&:user_id)
+        @relation_hash["issue_assignees"].uniq!(&:user_id)
       end
 
       def setup_note
         set_note_author
         # attachment is deprecated and note uploads are handled by Markdown uploader
-        @relation_hash['attachment'] = nil
+        @relation_hash["attachment"] = nil
       end
 
       # Sets the author for a note. If the user importing the project
@@ -132,10 +132,10 @@ module Gitlab
       # will be used. Otherwise, a note stating the original author name
       # is left.
       def set_note_author
-        old_author_id = @relation_hash['author_id']
-        author = @relation_hash.delete('author')
+        old_author_id = @relation_hash["author_id"]
+        author = @relation_hash.delete("author")
 
-        update_note_for_missing_author(author['name']) unless has_author?(old_author_id)
+        update_note_for_missing_author(author["name"]) unless has_author?(old_author_id)
       end
 
       def has_author?(old_author_id)
@@ -143,19 +143,19 @@ module Gitlab
       end
 
       def missing_author_note(updated_at, author_name)
-        timestamp = updated_at.split('.').first
+        timestamp = updated_at.split(".").first
         "\n\n *By #{author_name} on #{timestamp} (imported from GitLab project)*"
       end
 
       def generate_imported_object
         if BUILD_MODELS.include?(@relation_name)
-          @relation_hash.delete('trace') # old export files have trace
-          @relation_hash.delete('token')
-          @relation_hash.delete('commands')
+          @relation_hash.delete("trace") # old export files have trace
+          @relation_hash.delete("token")
+          @relation_hash.delete("commands")
 
           imported_object
         elsif @relation_name == :merge_requests
-          MergeRequestParser.new(@project, @relation_hash.delete('diff_head_sha'), imported_object, @relation_hash).parse!
+          MergeRequestParser.new(@project, @relation_hash.delete("diff_head_sha"), imported_object, @relation_hash).parse!
         else
           imported_object
         end
@@ -163,22 +163,22 @@ module Gitlab
 
       def update_project_references
         # If source and target are the same, populate them with the new project ID.
-        if @relation_hash['source_project_id']
-          @relation_hash['source_project_id'] = same_source_and_target? ? @relation_hash['project_id'] : MergeRequestParser::FORKED_PROJECT_ID
+        if @relation_hash["source_project_id"]
+          @relation_hash["source_project_id"] = same_source_and_target? ? @relation_hash["project_id"] : MergeRequestParser::FORKED_PROJECT_ID
         end
 
-        @relation_hash['target_project_id'] = @relation_hash['project_id'] if @relation_hash['target_project_id']
+        @relation_hash["target_project_id"] = @relation_hash["project_id"] if @relation_hash["target_project_id"]
       end
 
       def same_source_and_target?
-        @relation_hash['target_project_id'] && @relation_hash['target_project_id'] == @relation_hash['source_project_id']
+        @relation_hash["target_project_id"] && @relation_hash["target_project_id"] == @relation_hash["source_project_id"]
       end
 
       def update_group_references
         return unless EXISTING_OBJECT_CHECK.include?(@relation_name)
-        return unless @relation_hash['group_id']
+        return unless @relation_hash["group_id"]
 
-        @relation_hash['group_id'] = @project.group&.id
+        @relation_hash["group_id"] = @project.group&.id
       end
 
       def reset_tokens!
@@ -186,7 +186,7 @@ module Gitlab
 
         # If we import/export a project to the same instance, tokens will have to be reset.
         # We also have to reset them to avoid issues when the gitlab secrets file cannot be copied across.
-        relation_class.attribute_names.select { |name| name.include?('token') }.each do |token|
+        relation_class.attribute_names.select { |name| name.include?("token") }.each do |token|
           @relation_hash[token] = nil
         end
       end
@@ -217,8 +217,8 @@ module Gitlab
       end
 
       def update_note_for_missing_author(author_name)
-        @relation_hash['note'] = '*Blank note*' if @relation_hash['note'].blank?
-        @relation_hash['note'] = "#{@relation_hash['note']}#{missing_author_note(@relation_hash['updated_at'], author_name)}"
+        @relation_hash["note"] = "*Blank note*" if @relation_hash["note"].blank?
+        @relation_hash["note"] = "#{@relation_hash["note"]}#{missing_author_note(@relation_hash["updated_at"], author_name)}"
       end
 
       def admin_user?
@@ -231,11 +231,11 @@ module Gitlab
       end
 
       def setup_diff
-        @relation_hash['diff'] = @relation_hash.delete('utf8_diff')
+        @relation_hash["diff"] = @relation_hash.delete("utf8_diff")
       end
 
       def setup_pipeline
-        @relation_hash.fetch('stages').each do |stage|
+        @relation_hash.fetch("stages").each do |stage|
           stage.statuses.each do |status|
             status.pipeline = imported_object
           end
@@ -247,7 +247,7 @@ module Gitlab
         # Otherwise always create the record, skipping the extra SELECT clause.
         @existing_or_new_object ||= begin
           if EXISTING_OBJECT_CHECK.include?(@relation_name)
-            attribute_hash = attribute_hash_for(['events'])
+            attribute_hash = attribute_hash_for(["events"])
 
             existing_object.assign_attributes(attribute_hash) if attribute_hash.any?
 
@@ -259,9 +259,8 @@ module Gitlab
       end
 
       def attribute_hash_for(attributes)
-        attributes.inject({}) do |hash, value|
+        attributes.each_with_object({}) do |value, hash|
           hash[value] = parsed_relation_hash.delete(value) if parsed_relation_hash[value]
-          hash
         end
       end
 
@@ -270,8 +269,8 @@ module Gitlab
       end
 
       def unknown_service?
-        @relation_name == :services && parsed_relation_hash['type'] &&
-          !Object.const_defined?(parsed_relation_hash['type'])
+        @relation_name == :services && parsed_relation_hash["type"] &&
+          !Object.const_defined?(parsed_relation_hash["type"])
       end
 
       def find_or_create_object!
@@ -279,9 +278,9 @@ module Gitlab
 
         # Can't use IDs as validation exists calling `group` or `project` attributes
         finder_hash = parsed_relation_hash.tap do |hash|
-          hash['group'] = @project.group if relation_class.attribute_method?('group_id')
-          hash['project'] = @project
-          hash.delete('project_id')
+          hash["group"] = @project.group if relation_class.attribute_method?("group_id")
+          hash["project"] = @project
+          hash.delete("project_id")
         end
 
         GroupProjectObjectBuilder.build(relation_class, finder_hash)

@@ -39,10 +39,10 @@ module Gitlab
         # - The diff line with that exact line number, if it is in the diff context
         # - The first diff line with a higher line number, if it falls between diff contexts
         # - The last known diff line, if it falls after the last diff context
-        diff_line = diff_lines.find do |diff_line|
+        diff_line = diff_lines.find { |diff_line|
           diff_from_line = diff_line.public_send(from) # rubocop:disable GitlabSecurity/PublicSend
           diff_from_line && diff_from_line >= from_line
-        end
+        }
         diff_line ||= diff_lines.last
 
         # If no diff line could be found, the file wasn't changed, and the

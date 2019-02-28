@@ -29,7 +29,7 @@ module SystemNoteService
 
     body = text_parts.join("\n\n")
 
-    create_note(NoteSummary.new(noteable, project, author, body, action: 'commit', commit_count: total_count))
+    create_note(NoteSummary.new(noteable, project, author, body, action: "commit", commit_count: total_count))
   end
 
   # Called when a commit was tagged
@@ -44,7 +44,7 @@ module SystemNoteService
     link = url_helpers.project_tag_url(project, id: tag_name)
     body = "tagged commit #{noteable.sha} to [`#{tag_name}`](#{link})"
 
-    create_note(NoteSummary.new(noteable, project, author, body, action: 'tag'))
+    create_note(NoteSummary.new(noteable, project, author, body, action: "tag"))
   end
 
   # Called when the assignee of a Noteable is changed or removed
@@ -62,9 +62,9 @@ module SystemNoteService
   #
   # Returns the created Note object
   def change_assignee(noteable, project, author, assignee)
-    body = assignee.nil? ? 'removed assignee' : "assigned to #{assignee.to_reference}"
+    body = assignee.nil? ? "removed assignee" : "assigned to #{assignee.to_reference}"
 
-    create_note(NoteSummary.new(noteable, project, author, body, action: 'assignee'))
+    create_note(NoteSummary.new(noteable, project, author, body, action: "assignee"))
   end
 
   # Called when the assignees of an Issue is changed or removed
@@ -93,9 +93,9 @@ module SystemNoteService
     text_parts << "assigned to #{added_users.map(&:to_reference).to_sentence}" if added_users.any?
     text_parts << "unassigned #{unassigned_users.map(&:to_reference).to_sentence}" if unassigned_users.any?
 
-    body = text_parts.join(' and ')
+    body = text_parts.join(" and ")
 
-    create_note(NoteSummary.new(issue, project, author, body, action: 'assignee'))
+    create_note(NoteSummary.new(issue, project, author, body, action: "assignee"))
   end
 
   # Called when the milestone of a Noteable is changed
@@ -114,9 +114,9 @@ module SystemNoteService
   # Returns the created Note object
   def change_milestone(noteable, project, author, milestone)
     format = milestone&.group_milestone? ? :name : :iid
-    body = milestone.nil? ? 'removed milestone' : "changed milestone to #{milestone.to_reference(project, format: format)}"
+    body = milestone.nil? ? "removed milestone" : "changed milestone to #{milestone.to_reference(project, format: format)}"
 
-    create_note(NoteSummary.new(noteable, project, author, body, action: 'milestone'))
+    create_note(NoteSummary.new(noteable, project, author, body, action: "milestone"))
   end
 
   # Called when the due_date of a Noteable is changed
@@ -134,9 +134,9 @@ module SystemNoteService
   #
   # Returns the created Note object
   def change_due_date(noteable, project, author, due_date)
-    body = due_date ? "changed due date to #{due_date.to_s(:long)}" : 'removed due date'
+    body = due_date ? "changed due date to #{due_date.to_s(:long)}" : "removed due date"
 
-    create_note(NoteSummary.new(noteable, project, author, body, action: 'due_date'))
+    create_note(NoteSummary.new(noteable, project, author, body, action: "due_date"))
   end
 
   # Called when the estimated time of a Noteable is changed
@@ -156,12 +156,12 @@ module SystemNoteService
   def change_time_estimate(noteable, project, author)
     parsed_time = Gitlab::TimeTrackingFormatter.output(noteable.time_estimate)
     body = if noteable.time_estimate == 0
-             "removed time estimate"
-           else
-             "changed time estimate to #{parsed_time}"
-           end
+      "removed time estimate"
+    else
+      "changed time estimate to #{parsed_time}"
+    end
 
-    create_note(NoteSummary.new(noteable, project, author, body, action: 'time_tracking'))
+    create_note(NoteSummary.new(noteable, project, author, body, action: "time_tracking"))
   end
 
   # Called when the spent time of a Noteable is changed
@@ -186,14 +186,14 @@ module SystemNoteService
     else
       spent_at = noteable.spent_at
       parsed_time = Gitlab::TimeTrackingFormatter.output(time_spent.abs)
-      action = time_spent > 0 ? 'added' : 'subtracted'
+      action = time_spent > 0 ? "added" : "subtracted"
 
       text_parts = ["#{action} #{parsed_time} of time spent"]
       text_parts << "at #{spent_at}" if spent_at
-      body = text_parts.join(' ')
+      body = text_parts.join(" ")
     end
 
-    create_note(NoteSummary.new(noteable, project, author, body, action: 'time_tracking'))
+    create_note(NoteSummary.new(noteable, project, author, body, action: "time_tracking"))
   end
 
   # Called when the status of a Noteable is changed
@@ -215,7 +215,7 @@ module SystemNoteService
     body = status.dup
     body << " via #{source.gfm_reference(project)}" if source
 
-    action = status == 'reopened' ? 'opened' : status
+    action = status == "reopened" ? "opened" : status
 
     create_note(NoteSummary.new(noteable, project, author, body, action: action))
   end
@@ -224,14 +224,14 @@ module SystemNoteService
   def merge_when_pipeline_succeeds(noteable, project, author, last_commit)
     body = "enabled an automatic merge when the pipeline for #{last_commit.to_reference(project)} succeeds"
 
-    create_note(NoteSummary.new(noteable, project, author, body, action: 'merge'))
+    create_note(NoteSummary.new(noteable, project, author, body, action: "merge"))
   end
 
   # Called when 'merge when pipeline succeeds' is canceled
   def cancel_merge_when_pipeline_succeeds(noteable, project, author)
-    body = 'canceled the automatic merge'
+    body = "canceled the automatic merge"
 
-    create_note(NoteSummary.new(noteable, project, author, body, action: 'merge'))
+    create_note(NoteSummary.new(noteable, project, author, body, action: "merge"))
   end
 
   def handle_merge_request_wip(noteable, project, author)
@@ -239,19 +239,19 @@ module SystemNoteService
 
     body = "#{prefix} as a **Work In Progress**"
 
-    create_note(NoteSummary.new(noteable, project, author, body, action: 'title'))
+    create_note(NoteSummary.new(noteable, project, author, body, action: "title"))
   end
 
   def add_merge_request_wip_from_commit(noteable, project, author, commit)
     body = "marked as a **Work In Progress** from #{commit.to_reference(project)}"
 
-    create_note(NoteSummary.new(noteable, project, author, body, action: 'title'))
+    create_note(NoteSummary.new(noteable, project, author, body, action: "title"))
   end
 
   def resolve_all_discussions(merge_request, project, author)
     body = "resolved all discussions"
 
-    create_note(NoteSummary.new(merge_request, project, author, body, action: 'discussion'))
+    create_note(NoteSummary.new(merge_request, project, author, body, action: "discussion"))
   end
 
   def discussion_continued_in_issue(discussion, project, author, issue)
@@ -259,7 +259,7 @@ module SystemNoteService
     note_attributes = discussion.reply_attributes.merge(project: project, author: author, note: body)
 
     note = Note.create(note_attributes.merge(system: true))
-    note.system_note_metadata = SystemNoteMetadata.new(action: 'discussion')
+    note.system_note_metadata = SystemNoteMetadata.new(action: "discussion")
 
     note
   end
@@ -279,11 +279,11 @@ module SystemNoteService
       text_parts << "version #{version_index} of the diff"
     end
 
-    body = text_parts.join(' ')
+    body = text_parts.join(" ")
     note_attributes = discussion.reply_attributes.merge(project: project, author: author, note: body)
 
     note = Note.create(note_attributes.merge(system: true))
-    note.system_note_metadata = SystemNoteMetadata.new(action: 'outdated')
+    note.system_note_metadata = SystemNoteMetadata.new(action: "outdated")
 
     note
   end
@@ -310,7 +310,7 @@ module SystemNoteService
 
     body = "changed title from **#{marked_old_title}** to **#{marked_new_title}**"
 
-    create_note(NoteSummary.new(noteable, project, author, body, action: 'title'))
+    create_note(NoteSummary.new(noteable, project, author, body, action: "title"))
   end
 
   # Called when the description of a Noteable is changed
@@ -325,9 +325,9 @@ module SystemNoteService
   #
   # Returns the created Note object
   def change_description(noteable, project, author)
-    body = 'changed the description'
+    body = "changed the description"
 
-    create_note(NoteSummary.new(noteable, project, author, body, action: 'description'))
+    create_note(NoteSummary.new(noteable, project, author, body, action: "description"))
   end
 
   # Called when the confidentiality changes
@@ -343,11 +343,11 @@ module SystemNoteService
   # Returns the created Note object
   def change_issue_confidentiality(issue, project, author)
     if issue.confidential
-      body = 'made the issue confidential'
-      action = 'confidential'
+      body = "made the issue confidential"
+      action = "confidential"
     else
-      body = 'made the issue visible to everyone'
-      action = 'visible'
+      body = "made the issue visible to everyone"
+      action = "visible"
     end
 
     create_note(NoteSummary.new(issue, project, author, body, action: action))
@@ -370,7 +370,7 @@ module SystemNoteService
   def change_branch(noteable, project, author, branch_type, old_branch, new_branch)
     body = "changed #{branch_type} branch from `#{old_branch}` to `#{new_branch}`"
 
-    create_note(NoteSummary.new(noteable, project, author, body, action: 'branch'))
+    create_note(NoteSummary.new(noteable, project, author, body, action: "branch"))
   end
 
   # Called when a branch in Noteable is added or deleted
@@ -390,14 +390,14 @@ module SystemNoteService
   def change_branch_presence(noteable, project, author, branch_type, branch, presence)
     verb =
       if presence == :add
-        'restored'
+        "restored"
       else
-        'deleted'
+        "deleted"
       end
 
     body = "#{verb} #{branch_type} branch `#{branch}`"
 
-    create_note(NoteSummary.new(noteable, project, author, body, action: 'branch'))
+    create_note(NoteSummary.new(noteable, project, author, body, action: "branch"))
   end
 
   # Called when a branch is created from the 'new branch' button on a issue
@@ -409,13 +409,13 @@ module SystemNoteService
 
     body = "created branch [`#{branch}`](#{link}) to address this issue"
 
-    create_note(NoteSummary.new(issue, project, author, body, action: 'branch'))
+    create_note(NoteSummary.new(issue, project, author, body, action: "branch"))
   end
 
   def new_merge_request(issue, project, author, merge_request)
     body = "created merge request #{merge_request.to_reference} to address this issue"
 
-    create_note(NoteSummary.new(issue, project, author, body, action: 'merge'))
+    create_note(NoteSummary.new(issue, project, author, body, action: "merge"))
   end
 
   # Called when a Mentionable references a Noteable
@@ -444,7 +444,7 @@ module SystemNoteService
     if noteable.is_a?(ExternalIssue)
       noteable.project.issues_tracker.create_cross_reference_note(noteable, mentioner, author)
     else
-      create_note(NoteSummary.new(noteable, noteable.project, author, body, action: 'cross_reference'))
+      create_note(NoteSummary.new(noteable, noteable.project, author, body, action: "cross_reference"))
     end
   end
 
@@ -489,7 +489,7 @@ module SystemNoteService
   # Returns an Array of Strings
   def new_commit_summary(new_commits)
     new_commits.collect do |commit|
-      content_tag('li', "#{commit.short_id} - #{commit.title}")
+      content_tag("li", "#{commit.short_id} - #{commit.title}")
     end
   end
 
@@ -509,7 +509,7 @@ module SystemNoteService
     status_label = new_task.complete? ? Taskable::COMPLETED : Taskable::INCOMPLETE
     body = "marked the task **#{new_task.source}** as #{status_label}"
 
-    create_note(NoteSummary.new(noteable, project, author, body, action: 'task'))
+    create_note(NoteSummary.new(noteable, project, author, body, action: "task"))
   end
 
   # Called when noteable has been moved to another project
@@ -532,7 +532,7 @@ module SystemNoteService
     cross_reference = noteable_ref.to_reference(project)
     body = "moved #{direction} #{cross_reference}"
 
-    create_note(NoteSummary.new(noteable, project, author, body, action: 'moved'))
+    create_note(NoteSummary.new(noteable, project, author, body, action: "moved"))
   end
 
   # Called when a Noteable has been marked as a duplicate of another Issue
@@ -551,7 +551,7 @@ module SystemNoteService
   # Returns the created Note object
   def mark_duplicate_issue(noteable, project, author, canonical_issue)
     body = "marked this issue as a duplicate of #{canonical_issue.to_reference(project)}"
-    create_note(NoteSummary.new(noteable, project, author, body, action: 'duplicate'))
+    create_note(NoteSummary.new(noteable, project, author, body, action: "duplicate"))
   end
 
   # Called when a Noteable has been marked as the canonical Issue of a duplicate
@@ -570,11 +570,11 @@ module SystemNoteService
   # Returns the created Note object
   def mark_canonical_issue_of_duplicate(noteable, project, author, duplicate_issue)
     body = "marked #{duplicate_issue.to_reference(project)} as a duplicate of this issue"
-    create_note(NoteSummary.new(noteable, project, author, body, action: 'duplicate'))
+    create_note(NoteSummary.new(noteable, project, author, body, action: "duplicate"))
   end
 
   def discussion_lock(issuable, author)
-    action = issuable.discussion_locked? ? 'locked' : 'unlocked'
+    action = issuable.discussion_locked? ? "locked" : "unlocked"
     body = "#{action} this #{issuable.class.to_s.titleize.downcase}"
 
     create_note(NoteSummary.new(issuable, issuable.project, author, body, action: action))
@@ -590,7 +590,7 @@ module SystemNoteService
   def notes_for_mentioner(mentioner, noteable, notes)
     if mentioner.is_a?(Commit)
       text = "#{cross_reference_note_prefix}%#{mentioner.to_reference(nil)}"
-      notes.where('(note LIKE ? OR note LIKE ?)', text, text.capitalize)
+      notes.where("(note LIKE ? OR note LIKE ?)", text, text.capitalize)
     else
       gfm_reference = mentioner.gfm_reference(noteable.project || noteable.group)
       text = cross_reference_note_content(gfm_reference)
@@ -607,7 +607,7 @@ module SystemNoteService
   end
 
   def cross_reference_note_prefix
-    'mentioned in '
+    "mentioned in "
   end
 
   def cross_reference_note_content(gfm_reference)
@@ -621,7 +621,7 @@ module SystemNoteService
     existing_commit_summary = existing_commit_summary(noteable, existing_commits, oldrev)
     new_commit_summary = new_commit_summary(new_commits).join
 
-    content_tag('ul', "#{existing_commit_summary}#{new_commit_summary}".html_safe)
+    content_tag("ul", "#{existing_commit_summary}#{new_commit_summary}".html_safe)
   end
 
   # Build a single line summarizing existing commits being added in a merge
@@ -641,27 +641,27 @@ module SystemNoteService
   #
   # Returns a newline-terminated String
   def existing_commit_summary(noteable, existing_commits, oldrev = nil)
-    return '' if existing_commits.empty?
+    return "" if existing_commits.empty?
 
     count = existing_commits.size
 
     commit_ids = if count == 1
-                   existing_commits.first.short_id
-                 else
-                   if oldrev && !Gitlab::Git.blank_ref?(oldrev)
-                     "#{Commit.truncate_sha(oldrev)}...#{existing_commits.last.short_id}"
-                   else
-                     "#{existing_commits.first.short_id}..#{existing_commits.last.short_id}"
-                   end
-                 end
+      existing_commits.first.short_id
+    else
+      if oldrev && !Gitlab::Git.blank_ref?(oldrev)
+        "#{Commit.truncate_sha(oldrev)}...#{existing_commits.last.short_id}"
+      else
+        "#{existing_commits.first.short_id}..#{existing_commits.last.short_id}"
+      end
+    end
 
     commits_text = "#{count} commit".pluralize(count)
 
     branch = noteable.target_branch
     branch = "#{noteable.target_project_namespace}:#{branch}" if noteable.for_fork?
 
-    branch_name = content_tag('code', branch)
-    content_tag('li', "#{commit_ids} - #{commits_text} from branch #{branch_name}".html_safe)
+    branch_name = content_tag("code", branch)
+    content_tag("li", "#{commit_ids} - #{commits_text} from branch #{branch_name}".html_safe)
   end
 
   def url_helpers

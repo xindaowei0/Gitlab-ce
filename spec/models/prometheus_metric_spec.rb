@@ -1,18 +1,18 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
+require "spec_helper"
 
 describe PrometheusMetric do
   subject { build(:prometheus_metric) }
 
-  it_behaves_like 'having unique enum values'
+  it_behaves_like "having unique enum values"
 
   it { is_expected.to belong_to(:project) }
   it { is_expected.to validate_presence_of(:title) }
   it { is_expected.to validate_presence_of(:query) }
   it { is_expected.to validate_presence_of(:group) }
 
-  describe 'common metrics' do
+  describe "common metrics" do
     using RSpec::Parameterized::TableSyntax
 
     where(:common, :with_project, :result) do
@@ -32,12 +32,12 @@ describe PrometheusMetric do
     end
   end
 
-  describe '#query_series' do
+  describe "#query_series" do
     using RSpec::Parameterized::TableSyntax
 
     where(:legend, :type) do
-      'Some other legend' | NilClass
-      'Status Code'       | Array
+      "Some other legend" | NilClass
+      "Status Code"       | Array
     end
 
     with_them do
@@ -49,8 +49,8 @@ describe PrometheusMetric do
     end
   end
 
-  describe '#group_title' do
-    shared_examples 'group_title' do |group, title|
+  describe "#group_title" do
+    shared_examples "group_title" do |group, title|
       subject { build(:prometheus_metric, group: group).group_title }
 
       it "returns text #{title} for group #{group}" do
@@ -58,18 +58,18 @@ describe PrometheusMetric do
       end
     end
 
-    it_behaves_like 'group_title', :nginx_ingress_vts, 'Response metrics (NGINX Ingress VTS)'
-    it_behaves_like 'group_title', :nginx_ingress, 'Response metrics (NGINX Ingress)'
-    it_behaves_like 'group_title', :ha_proxy, 'Response metrics (HA Proxy)'
-    it_behaves_like 'group_title', :aws_elb, 'Response metrics (AWS ELB)'
-    it_behaves_like 'group_title', :nginx, 'Response metrics (NGINX)'
-    it_behaves_like 'group_title', :kubernetes, 'System metrics (Kubernetes)'
-    it_behaves_like 'group_title', :business, 'Business metrics (Custom)'
-    it_behaves_like 'group_title', :response, 'Response metrics (Custom)'
-    it_behaves_like 'group_title', :system, 'System metrics (Custom)'
+    it_behaves_like "group_title", :nginx_ingress_vts, "Response metrics (NGINX Ingress VTS)"
+    it_behaves_like "group_title", :nginx_ingress, "Response metrics (NGINX Ingress)"
+    it_behaves_like "group_title", :ha_proxy, "Response metrics (HA Proxy)"
+    it_behaves_like "group_title", :aws_elb, "Response metrics (AWS ELB)"
+    it_behaves_like "group_title", :nginx, "Response metrics (NGINX)"
+    it_behaves_like "group_title", :kubernetes, "System metrics (Kubernetes)"
+    it_behaves_like "group_title", :business, "Business metrics (Custom)"
+    it_behaves_like "group_title", :response, "Response metrics (Custom)"
+    it_behaves_like "group_title", :system, "System metrics (Custom)"
   end
 
-  describe '#priority' do
+  describe "#priority" do
     using RSpec::Parameterized::TableSyntax
 
     where(:group, :priority) do
@@ -93,19 +93,19 @@ describe PrometheusMetric do
     end
   end
 
-  describe '#required_metrics' do
+  describe "#required_metrics" do
     using RSpec::Parameterized::TableSyntax
 
     where(:group, :required_metrics) do
-      :nginx_ingress_vts | %w(nginx_upstream_responses_total nginx_upstream_response_msecs_avg)
-      :nginx_ingress     | %w(nginx_ingress_controller_requests nginx_ingress_controller_ingress_upstream_latency_seconds_sum)
-      :ha_proxy          | %w(haproxy_frontend_http_requests_total haproxy_frontend_http_responses_total)
-      :aws_elb           | %w(aws_elb_request_count_sum aws_elb_latency_average aws_elb_httpcode_backend_5_xx_sum)
-      :nginx             | %w(nginx_server_requests nginx_server_requestMsec)
-      :kubernetes        | %w(container_memory_usage_bytes container_cpu_usage_seconds_total)
-      :business          | %w()
-      :response          | %w()
-      :system            | %w()
+      :nginx_ingress_vts | %w[nginx_upstream_responses_total nginx_upstream_response_msecs_avg]
+      :nginx_ingress     | %w[nginx_ingress_controller_requests nginx_ingress_controller_ingress_upstream_latency_seconds_sum]
+      :ha_proxy          | %w[haproxy_frontend_http_requests_total haproxy_frontend_http_responses_total]
+      :aws_elb           | %w[aws_elb_request_count_sum aws_elb_latency_average aws_elb_httpcode_backend_5_xx_sum]
+      :nginx             | %w[nginx_server_requests nginx_server_requestMsec]
+      :kubernetes        | %w[container_memory_usage_bytes container_cpu_usage_seconds_total]
+      :business          | %w[]
+      :response          | %w[]
+      :system            | %w[]
     end
 
     with_them do
@@ -117,34 +117,34 @@ describe PrometheusMetric do
     end
   end
 
-  describe '#to_query_metric' do
-    it 'converts to queryable metric object' do
+  describe "#to_query_metric" do
+    it "converts to queryable metric object" do
       expect(subject.to_query_metric).to be_instance_of(Gitlab::Prometheus::Metric)
     end
 
-    it 'queryable metric object has title' do
+    it "queryable metric object has title" do
       expect(subject.to_query_metric.title).to eq(subject.title)
     end
 
-    it 'queryable metric object has y_label' do
+    it "queryable metric object has y_label" do
       expect(subject.to_query_metric.y_label).to eq(subject.y_label)
     end
 
-    it 'queryable metric has no required_metric' do
+    it "queryable metric has no required_metric" do
       expect(subject.to_query_metric.required_metrics).to eq([])
     end
 
-    it 'queryable metric has weight 0' do
+    it "queryable metric has weight 0" do
       expect(subject.to_query_metric.weight).to eq(0)
     end
 
-    it 'queryable metrics has query description' do
+    it "queryable metrics has query description" do
       queries = [
         {
           query_range: subject.query,
           unit: subject.unit,
-          label: subject.legend
-        }
+          label: subject.legend,
+        },
       ]
 
       expect(subject.to_query_metric.queries).to eq(queries)

@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 module Gitlab
   module Kubernetes
     module Helm
@@ -53,9 +54,9 @@ module Gitlab
             extension_factory = OpenSSL::X509::ExtensionFactory.new
             extension_factory.subject_certificate = cert
             extension_factory.issuer_certificate = cert
-            cert.add_extension(extension_factory.create_extension('subjectKeyIdentifier', 'hash'))
-            cert.add_extension(extension_factory.create_extension('basicConstraints', 'CA:TRUE', true))
-            cert.add_extension(extension_factory.create_extension('keyUsage', 'cRLSign,keyCertSign', true))
+            cert.add_extension(extension_factory.create_extension("subjectKeyIdentifier", "hash"))
+            cert.add_extension(extension_factory.create_extension("basicConstraints", "CA:TRUE", true))
+            cert.add_extension(extension_factory.create_extension("keyUsage", "cRLSign,keyCertSign", true))
           end
 
           cert.sign(signed_by&.key || key, OpenSSL::Digest::SHA256.new)

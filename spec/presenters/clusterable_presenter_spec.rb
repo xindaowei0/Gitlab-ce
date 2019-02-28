@@ -1,22 +1,22 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
+require "spec_helper"
 
 describe ClusterablePresenter do
   include Gitlab::Routing.url_helpers
 
-  describe '.fabricate' do
+  describe ".fabricate" do
     let(:project) { create(:project) }
 
     subject { described_class.fabricate(project) }
 
-    it 'creates an object from a descendant presenter' do
+    it "creates an object from a descendant presenter" do
       expect(subject).to be_kind_of(ProjectClusterablePresenter)
     end
   end
 
-  shared_examples 'appropriate member permissions' do
-    context 'with a developer' do
+  shared_examples "appropriate member permissions" do
+    context "with a developer" do
       before do
         clusterable.add_developer(user)
       end
@@ -24,7 +24,7 @@ describe ClusterablePresenter do
       it { is_expected.to be_falsy }
     end
 
-    context 'with a maintainer' do
+    context "with a maintainer" do
       before do
         clusterable.add_maintainer(user)
       end
@@ -33,7 +33,7 @@ describe ClusterablePresenter do
     end
   end
 
-  describe '#can_create_cluster?' do
+  describe "#can_create_cluster?" do
     let(:user) { create(:user) }
 
     subject { described_class.new(clusterable).can_create_cluster? }
@@ -42,20 +42,20 @@ describe ClusterablePresenter do
       allow(clusterable).to receive(:current_user).and_return(user)
     end
 
-    context 'when clusterable is a group' do
+    context "when clusterable is a group" do
       let(:clusterable) { create(:group) }
 
-      it_behaves_like 'appropriate member permissions'
+      it_behaves_like "appropriate member permissions"
     end
 
-    context 'when clusterable is a project' do
+    context "when clusterable is a project" do
       let(:clusterable) { create(:project, :repository) }
 
-      it_behaves_like 'appropriate member permissions'
+      it_behaves_like "appropriate member permissions"
     end
   end
 
-  describe '#can_add_cluster?' do
+  describe "#can_add_cluster?" do
     let(:user) { create(:user) }
 
     subject { described_class.new(clusterable).can_add_cluster? }
@@ -66,16 +66,16 @@ describe ClusterablePresenter do
       allow(clusterable).to receive(:current_user).and_return(user)
     end
 
-    context 'when clusterable is a group' do
+    context "when clusterable is a group" do
       let(:clusterable) { create(:group) }
 
-      it_behaves_like 'appropriate member permissions'
+      it_behaves_like "appropriate member permissions"
     end
 
-    context 'when clusterable is a project' do
+    context "when clusterable is a project" do
       let(:clusterable) { create(:project, :repository) }
 
-      it_behaves_like 'appropriate member permissions'
+      it_behaves_like "appropriate member permissions"
     end
   end
 end

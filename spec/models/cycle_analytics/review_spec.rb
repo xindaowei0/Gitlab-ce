@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'CycleAnalytics#review' do
+describe "CycleAnalytics#review" do
   extend CycleAnalyticsHelpers::TestGeneration
 
   let(:project) { create(:project, :repository) }
@@ -10,16 +10,17 @@ describe 'CycleAnalytics#review' do
 
   generate_cycle_analytics_spec(
     phase: :review,
-    data_fn: -> (context) { { issue: context.create(:issue, project: context.project) } },
+    data_fn: ->(context) { {issue: context.create(:issue, project: context.project)} },
     start_time_conditions: [["merge request that closes issue is created",
-                             -> (context, data) do
+                             ->(context, data) do
                                context.create_merge_request_closing_issue(context.user, context.project, data[:issue])
-                             end]],
-    end_time_conditions:   [["merge request that closes issue is merged",
-                             -> (context, data) do
-                               context.merge_merge_requests_closing_issue(context.user, context.project, data[:issue])
-                             end]],
-    post_fn: nil)
+                             end,]],
+    end_time_conditions: [["merge request that closes issue is merged",
+                           ->(context, data) do
+                             context.merge_merge_requests_closing_issue(context.user, context.project, data[:issue])
+                           end,]],
+    post_fn: nil
+  )
 
   context "when a regular merge request (that doesn't close the issue) is created and merged" do
     it "returns nil" do

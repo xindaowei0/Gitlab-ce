@@ -6,9 +6,9 @@ class LfsDownloadObject
   attr_accessor :oid, :size, :link
   delegate :sanitized_url, :credentials, to: :sanitized_uri
 
-  validates :oid, format: { with: /\A\h{64}\z/ }
-  validates :size, numericality: { greater_than_or_equal_to: 0 }
-  validates :link, public_url: { protocols: %w(http https) }
+  validates :oid, format: {with: /\A\h{64}\z/}
+  validates :size, numericality: {greater_than_or_equal_to: 0}
+  validates :link, public_url: {protocols: %w[http https]}
 
   def initialize(oid:, size:, link:)
     @oid = oid

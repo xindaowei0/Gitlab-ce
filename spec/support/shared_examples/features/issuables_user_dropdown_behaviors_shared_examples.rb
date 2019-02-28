@@ -1,4 +1,4 @@
-shared_examples 'issuable user dropdown behaviors' do
+shared_examples "issuable user dropdown behaviors" do
   include FilteredSearchHelpers
 
   before do
@@ -8,7 +8,7 @@ shared_examples 'issuable user dropdown behaviors' do
 
   %w[author assignee].each do |dropdown|
     describe "#{dropdown} dropdown", :js do
-      it 'only includes members of the project/group' do
+      it "only includes members of the project/group" do
         visit issuables_path
 
         filtered_search.set("#{dropdown}:")

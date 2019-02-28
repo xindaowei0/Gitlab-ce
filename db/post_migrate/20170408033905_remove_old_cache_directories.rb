@@ -13,7 +13,7 @@ class RemoveOldCacheDirectories < ActiveRecord::Migration[4.2]
 
   def up
     # FileUploader cache.
-    FileUtils.rm_rf(Dir[Rails.root.join('public', 'uploads', 'tmp', '*')])
+    FileUtils.rm_rf(Dir[Rails.root.join("public", "uploads", "tmp", "*")])
   end
 
   def down

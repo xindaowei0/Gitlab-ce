@@ -4,9 +4,9 @@ module Banzai
   module Filter
     class FrontMatterFilter < HTML::Pipeline::Filter
       DELIM_LANG = {
-        '---' => 'yaml',
-        '+++' => 'toml',
-        ';;;' => 'json'
+        "---" => "yaml",
+        "+++" => "toml",
+        ";;;" => "json",
       }.freeze
 
       DELIM = Regexp.union(DELIM_LANG.keys)

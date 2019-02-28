@@ -6,7 +6,7 @@ class SpamLog < ActiveRecord::Base
   validates :user, presence: true
 
   def remove_user(deleted_by:)
-    user.delete_async(deleted_by: deleted_by, params: { hard_delete: true })
+    user.delete_async(deleted_by: deleted_by, params: {hard_delete: true})
   end
 
   def text

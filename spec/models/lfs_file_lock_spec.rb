@@ -1,4 +1,4 @@
-require 'rails_helper'
+require "rails_helper"
 
 describe LfsFileLock do
   set(:lfs_file_lock) { create(:lfs_file_lock) }
@@ -11,7 +11,7 @@ describe LfsFileLock do
   it { is_expected.to validate_presence_of(:user_id) }
   it { is_expected.to validate_presence_of(:path) }
 
-  describe '#can_be_unlocked_by?' do
+  describe "#can_be_unlocked_by?" do
     let(:developer) { create(:user) }
     let(:maintainer) { create(:user) }
 
@@ -23,13 +23,13 @@ describe LfsFileLock do
     end
 
     context "when it's forced" do
-      it 'can be unlocked by the author' do
+      it "can be unlocked by the author" do
         user = lfs_file_lock.user
 
         expect(lfs_file_lock.can_be_unlocked_by?(user, true)).to eq(true)
       end
 
-      it 'can be unlocked by a maintainer' do
+      it "can be unlocked by a maintainer" do
         expect(lfs_file_lock.can_be_unlocked_by?(maintainer, true)).to eq(true)
       end
 
@@ -39,7 +39,7 @@ describe LfsFileLock do
     end
 
     context "when it isn't forced" do
-      it 'can be unlocked by the author' do
+      it "can be unlocked by the author" do
         user = lfs_file_lock.user
 
         expect(lfs_file_lock.can_be_unlocked_by?(user)).to eq(true)

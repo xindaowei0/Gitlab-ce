@@ -5,13 +5,13 @@ class UserStatus < ActiveRecord::Base
 
   self.primary_key = :user_id
 
-  DEFAULT_EMOJI = 'speech_balloon'.freeze
+  DEFAULT_EMOJI = "speech_balloon"
 
   belongs_to :user
 
   validates :user, presence: true
-  validates :emoji, inclusion: { in: Gitlab::Emoji.emojis_names }
-  validates :message, length: { maximum: 100 }, allow_blank: true
+  validates :emoji, inclusion: {in: Gitlab::Emoji.emojis_names}
+  validates :message, length: {maximum: 100}, allow_blank: true
 
   cache_markdown_field :message, pipeline: :emoji
 end

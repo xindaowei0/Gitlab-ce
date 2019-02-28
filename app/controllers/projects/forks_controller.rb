@@ -25,7 +25,7 @@ class Projects::ForksController < Projects::ApplicationController
 
       format.json do
         render json: {
-          html: view_to_html_string("projects/forks/_projects", projects: @forks)
+          html: view_to_html_string("projects/forks/_projects", projects: @forks),
         }
       end
     end
@@ -63,6 +63,6 @@ class Projects::ForksController < Projects::ApplicationController
   # rubocop: enable CodeReuse/ActiveRecord
 
   def whitelist_query_limiting
-    Gitlab::QueryLimiting.whitelist('https://gitlab.com/gitlab-org/gitlab-ce/issues/42335')
+    Gitlab::QueryLimiting.whitelist("https://gitlab.com/gitlab-org/gitlab-ce/issues/42335")
   end
 end

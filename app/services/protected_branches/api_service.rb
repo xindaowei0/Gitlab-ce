@@ -10,7 +10,7 @@ module ProtectedBranches
       {
         name: params[:name],
         push_access_levels_attributes: AccessLevelParams.new(:push, params).access_levels,
-        merge_access_levels_attributes: AccessLevelParams.new(:merge, params).access_levels
+        merge_access_levels_attributes: AccessLevelParams.new(:merge, params).access_levels,
       }
     end
   end

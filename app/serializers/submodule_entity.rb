@@ -6,7 +6,7 @@ class SubmoduleEntity < Grape::Entity
   expose :id, :path, :name, :mode
 
   expose :icon do |blob|
-    'archive'
+    "archive"
   end
 
   expose :url do |blob|

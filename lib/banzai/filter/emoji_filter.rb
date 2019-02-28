@@ -7,14 +7,14 @@ module Banzai
     #
     # Based on HTML::Pipeline::EmojiFilter
     class EmojiFilter < HTML::Pipeline::Filter
-      IGNORED_ANCESTOR_TAGS = %w(pre code tt).to_set
+      IGNORED_ANCESTOR_TAGS = %w[pre code tt].to_set
 
       def call
         doc.search(".//text()").each do |node|
           content = node.to_html
           next if has_ancestor?(node, IGNORED_ANCESTOR_TAGS)
 
-          next unless content.include?(':') || node.text.match(emoji_unicode_pattern)
+          next unless content.include?(":") || node.text.match(emoji_unicode_pattern)
 
           html = emoji_unicode_element_unicode_filter(content)
           html = emoji_name_element_unicode_filter(html)
@@ -46,7 +46,7 @@ module Banzai
       def emoji_unicode_element_unicode_filter(text)
         text.gsub(emoji_unicode_pattern) do |moji|
           emoji_info = Gitlab::Emoji.emojis_by_moji[moji]
-          Gitlab::Emoji.gl_emoji_tag(emoji_info['name'])
+          Gitlab::Emoji.gl_emoji_tag(emoji_info["name"])
         end
       end
 

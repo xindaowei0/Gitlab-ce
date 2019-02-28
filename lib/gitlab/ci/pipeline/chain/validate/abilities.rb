@@ -11,14 +11,14 @@ module Gitlab
 
             def perform!
               unless project.builds_enabled?
-                return error('Pipelines are disabled!')
+                return error("Pipelines are disabled!")
               end
 
               unless allowed_to_trigger_pipeline?
                 if can?(current_user, :create_pipeline, project)
                   return error("Insufficient permissions for protected ref '#{command.ref}'")
                 else
-                  return error('Insufficient permissions to create a new pipeline')
+                  return error("Insufficient permissions to create a new pipeline")
                 end
               end
             end

@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Resolvers::ProjectPipelinesResolver do
   include GraphqlHelpers
@@ -13,10 +13,10 @@ describe Resolvers::ProjectPipelinesResolver do
   end
 
   def resolve_pipelines
-    resolve(described_class, obj: project, ctx: { current_user: current_user })
+    resolve(described_class, obj: project, ctx: {current_user: current_user})
   end
 
-  it 'resolves only MRs for the passed merge request' do
+  it "resolves only MRs for the passed merge request" do
     expect(resolve_pipelines).to contain_exactly(pipeline)
   end
 end

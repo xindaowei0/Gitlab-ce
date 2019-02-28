@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::LegacyGithubImport::ProjectCreator do
   let(:user) { create(:user) }
@@ -6,14 +6,14 @@ describe Gitlab::LegacyGithubImport::ProjectCreator do
 
   let(:repo) do
     OpenStruct.new(
-      login: 'vim',
-      name: 'vim',
-      full_name: 'asd/vim',
-      clone_url: 'https://gitlab.com/asd/vim.git'
+      login: "vim",
+      name: "vim",
+      full_name: "asd/vim",
+      clone_url: "https://gitlab.com/asd/vim.git"
     )
   end
 
-  subject(:service) { described_class.new(repo, repo.name, namespace, user, github_access_token: 'asdffg') }
+  subject(:service) { described_class.new(repo, repo.name, namespace, user, github_access_token: "asdffg") }
 
   before do
     namespace.add_owner(user)
@@ -23,21 +23,21 @@ describe Gitlab::LegacyGithubImport::ProjectCreator do
     end
   end
 
-  describe '#execute' do
-    it 'creates a project' do
+  describe "#execute" do
+    it "creates a project" do
       expect { service.execute }.to change(Project, :count).by(1)
     end
 
-    it 'handle GitHub credentials' do
+    it "handle GitHub credentials" do
       project = service.execute
 
-      expect(project.import_url).to eq('https://asdffg@gitlab.com/asd/vim.git')
-      expect(project.safe_import_url).to eq('https://*****@gitlab.com/asd/vim.git')
-      expect(project.import_data.credentials).to eq(user: 'asdffg', password: nil)
+      expect(project.import_url).to eq("https://asdffg@gitlab.com/asd/vim.git")
+      expect(project.safe_import_url).to eq("https://*****@gitlab.com/asd/vim.git")
+      expect(project.import_data.credentials).to eq(user: "asdffg", password: nil)
     end
 
-    context 'when GitHub project is private' do
-      it 'sets project visibility to private' do
+    context "when GitHub project is private" do
+      it "sets project visibility to private" do
         repo.private = true
 
         project = service.execute
@@ -46,8 +46,8 @@ describe Gitlab::LegacyGithubImport::ProjectCreator do
       end
     end
 
-    context 'when GitHub project is public' do
-      it 'sets project visibility to public' do
+    context "when GitHub project is public" do
+      it "sets project visibility to public" do
         repo.private = false
 
         project = service.execute
@@ -56,14 +56,14 @@ describe Gitlab::LegacyGithubImport::ProjectCreator do
       end
     end
 
-    context 'when visibility level is restricted' do
-      context 'when GitHub project is private' do
+    context "when visibility level is restricted" do
+      context "when GitHub project is private" do
         before do
           stub_application_setting(restricted_visibility_levels: [Gitlab::VisibilityLevel::PRIVATE])
           allow_any_instance_of(ApplicationSetting).to receive(:default_project_visibility).and_return(Gitlab::VisibilityLevel::INTERNAL)
         end
 
-        it 'sets project visibility to the default project visibility' do
+        it "sets project visibility to the default project visibility" do
           repo.private = true
 
           project = service.execute
@@ -72,13 +72,13 @@ describe Gitlab::LegacyGithubImport::ProjectCreator do
         end
       end
 
-      context 'when GitHub project is public' do
+      context "when GitHub project is public" do
         before do
           stub_application_setting(restricted_visibility_levels: [Gitlab::VisibilityLevel::PUBLIC])
           allow_any_instance_of(ApplicationSetting).to receive(:default_project_visibility).and_return(Gitlab::VisibilityLevel::INTERNAL)
         end
 
-        it 'sets project visibility to the default project visibility' do
+        it "sets project visibility to the default project visibility" do
           repo.private = false
 
           project = service.execute
@@ -88,8 +88,8 @@ describe Gitlab::LegacyGithubImport::ProjectCreator do
       end
     end
 
-    context 'when GitHub project has wiki' do
-      it 'does not create the wiki repository' do
+    context "when GitHub project has wiki" do
+      it "does not create the wiki repository" do
         allow(repo).to receive(:has_wiki?).and_return(true)
 
         project = service.execute
@@ -98,8 +98,8 @@ describe Gitlab::LegacyGithubImport::ProjectCreator do
       end
     end
 
-    context 'when GitHub project does not have wiki' do
-      it 'creates the wiki repository' do
+    context "when GitHub project does not have wiki" do
+      it "creates the wiki repository" do
         allow(repo).to receive(:has_wiki?).and_return(false)
 
         project = service.execute

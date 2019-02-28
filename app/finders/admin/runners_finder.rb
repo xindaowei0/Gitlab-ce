@@ -19,10 +19,10 @@ class Admin::RunnersFinder < UnionFinder
   end
 
   def sort_key
-    if @params[:sort] == 'contacted_asc'
-      'contacted_asc'
+    if @params[:sort] == "contacted_asc"
+      "contacted_asc"
     else
-      'created_date'
+      "created_date"
     end
   end
 

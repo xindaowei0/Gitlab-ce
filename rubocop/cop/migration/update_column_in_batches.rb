@@ -1,4 +1,4 @@
-require_relative '../../migration_helpers'
+require_relative "../../migration_helpers"
 
 module RuboCop
   module Cop
@@ -8,8 +8,8 @@ module RuboCop
       class UpdateColumnInBatches < RuboCop::Cop::Cop
         include MigrationHelpers
 
-        MSG = 'Migration running `update_column_in_batches` must have a spec file at' \
-          ' `%s`.'.freeze
+        MSG = "Migration running `update_column_in_batches` must have a spec file at" \
+          " `%s`.".freeze
 
         def on_send(node)
           return unless in_migration?(node)
@@ -28,14 +28,14 @@ module RuboCop
           source_name = node.location.expression.source_buffer.name
           path = Pathname.new(source_name).relative_path_from(rails_root)
           dirname = File.dirname(path)
-            .sub(%r{\Adb/(migrate|post_migrate)}, 'spec/migrations')
-          filename = File.basename(source_name, '.rb').sub(/\A\d+_/, '')
+            .sub(%r{\Adb/(migrate|post_migrate)}, "spec/migrations")
+          filename = File.basename(source_name, ".rb").sub(/\A\d+_/, "")
 
           File.join(dirname, "#{filename}_spec.rb")
         end
 
         def rails_root
-          Pathname.new(File.expand_path('../../..', __dir__))
+          Pathname.new(File.expand_path("../../..", __dir__))
         end
       end
     end

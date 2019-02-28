@@ -13,9 +13,9 @@ class LabelNote < Note
       created_at: events.first.created_at,
       discussion_id: events.first.discussion_id,
       noteable: resource,
-      system_note_metadata: SystemNoteMetadata.new(action: 'label'),
+      system_note_metadata: SystemNoteMetadata.new(action: "label"),
       events: events,
-      resource_parent: resource_parent
+      resource_parent: resource_parent,
     }
 
     if resource_parent.is_a?(Project)
@@ -62,10 +62,10 @@ class LabelNote < Note
   end
 
   def note_text(html: false)
-    added = labels_str('added', label_refs_by_action('add', html))
-    removed = labels_str('removed', label_refs_by_action('remove', html))
+    added = labels_str("added", label_refs_by_action("add", html))
+    removed = labels_str("removed", label_refs_by_action("remove", html))
 
-    [added, removed].compact.join(' and ')
+    [added, removed].compact.join(" and ")
   end
 
   # returns string containing added/removed labels including
@@ -76,15 +76,15 @@ class LabelNote < Note
   # added ~1 ~2 labels
   def labels_str(prefix, label_refs)
     existing_refs = label_refs.select { |ref| ref.present? }.sort
-    refs_str = existing_refs.empty? ? nil : existing_refs.join(' ')
+    refs_str = existing_refs.empty? ? nil : existing_refs.join(" ")
 
     deleted = label_refs.count - existing_refs.count
     deleted_str = deleted == 0 ? nil : "#{deleted} deleted"
 
     return nil unless refs_str || deleted_str
 
-    label_list_str = [refs_str, deleted_str].compact.join(' + ')
-    suffix = 'label'.pluralize(deleted > 0 ? deleted : existing_refs.count)
+    label_list_str = [refs_str, deleted_str].compact.join(" + ")
+    suffix = "label".pluralize(deleted > 0 ? deleted : existing_refs.count)
 
     "#{prefix} #{label_list_str} #{suffix}"
   end

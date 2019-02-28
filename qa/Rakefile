@@ -1,5 +1,5 @@
-require_relative 'qa/tools/revoke_all_personal_access_tokens'
-require_relative 'qa/tools/delete_subgroups'
+require_relative "qa/tools/revoke_all_personal_access_tokens"
+require_relative "qa/tools/delete_subgroups"
 
 desc "Revokes all personal access tokens"
 task :revoke_personal_access_tokens do

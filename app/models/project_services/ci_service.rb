@@ -4,14 +4,14 @@
 # List methods you need to implement to get your CI service
 # working with GitLab Merge Requests
 class CiService < Service
-  default_value_for :category, 'ci'
+  default_value_for :category, "ci"
 
   def valid_token?(token)
-    self.respond_to?(:token) && self.token.present? && ActiveSupport::SecurityUtils.variable_size_secure_compare(token, self.token)
+    respond_to?(:token) && self.token.present? && ActiveSupport::SecurityUtils.variable_size_secure_compare(token, self.token)
   end
 
   def self.supported_events
-    %w(push)
+    %w[push]
   end
 
   # Return complete url to build page

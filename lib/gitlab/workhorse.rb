@@ -1,19 +1,19 @@
 # frozen_string_literal: true
 
-require 'base64'
-require 'json'
-require 'securerandom'
-require 'uri'
+require "base64"
+require "json"
+require "securerandom"
+require "uri"
 
 module Gitlab
   class Workhorse
-    SEND_DATA_HEADER = 'Gitlab-Workhorse-Send-Data'.freeze
-    VERSION_FILE = 'GITLAB_WORKHORSE_VERSION'.freeze
-    INTERNAL_API_CONTENT_TYPE = 'application/vnd.gitlab-workhorse+json'.freeze
-    INTERNAL_API_REQUEST_HEADER = 'Gitlab-Workhorse-Api-Request'.freeze
-    NOTIFICATION_CHANNEL = 'workhorse:notifications'.freeze
+    SEND_DATA_HEADER = "Gitlab-Workhorse-Send-Data"
+    VERSION_FILE = "GITLAB_WORKHORSE_VERSION"
+    INTERNAL_API_CONTENT_TYPE = "application/vnd.gitlab-workhorse+json"
+    INTERNAL_API_REQUEST_HEADER = "Gitlab-Workhorse-Api-Request"
+    NOTIFICATION_CHANNEL = "workhorse:notifications"
     ALLOWED_GIT_HTTP_ACTIONS = %w[git_receive_pack git_upload_pack info_refs].freeze
-    DETECT_HEADER = 'Gitlab-Workhorse-Detect-Content-Type'.freeze
+    DETECT_HEADER = "Gitlab-Workhorse-Detect-Content-Type"
 
     # Supposedly the effective key size for HMAC-SHA256 is 256 bits, i.e. 32
     # bytes https://tools.ietf.org/html/rfc4868#section-2.6
@@ -34,8 +34,8 @@ module Gitlab
           GitConfigOptions: [],
           GitalyServer: {
             address: Gitlab::GitalyClient.address(project.repository_storage),
-            token: Gitlab::GitalyClient.token(project.repository_storage)
-          }
+            token: Gitlab::GitalyClient.token(project.repository_storage),
+          },
         }
 
         # Custom option for git-receive-pack command
@@ -49,76 +49,76 @@ module Gitlab
 
       def send_git_blob(repository, blob)
         params = {
-          'GitalyServer' => gitaly_server_hash(repository),
-          'GetBlobRequest' => {
+          "GitalyServer" => gitaly_server_hash(repository),
+          "GetBlobRequest" => {
             repository: repository.gitaly_repository.to_h,
             oid: blob.id,
-            limit: -1
-          }
+            limit: -1,
+          },
         }
 
         [
           SEND_DATA_HEADER,
-          "git-blob:#{encode(params)}"
+          "git-blob:#{encode(params)}",
         ]
       end
 
       def send_git_archive(repository, ref:, format:, append_sha:)
-        format ||= 'tar.gz'
+        format ||= "tar.gz"
         format = format.downcase
         params = repository.archive_metadata(ref, Gitlab.config.gitlab.repository_downloads_path, format, append_sha: append_sha)
         raise "Repository or ref not found" if params.empty?
 
-        params['GitalyServer'] = gitaly_server_hash(repository)
+        params["GitalyServer"] = gitaly_server_hash(repository)
 
         # If present DisableCache must be a Boolean. Otherwise workhorse ignores it.
-        params['DisableCache'] = true if git_archive_cache_disabled?
+        params["DisableCache"] = true if git_archive_cache_disabled?
 
         [
           SEND_DATA_HEADER,
-          "git-archive:#{encode(params)}"
+          "git-archive:#{encode(params)}",
         ]
       end
 
       def send_git_snapshot(repository)
         params = {
-          'GitalyServer' => gitaly_server_hash(repository),
-          'GetSnapshotRequest' => Gitaly::GetSnapshotRequest.new(
+          "GitalyServer" => gitaly_server_hash(repository),
+          "GetSnapshotRequest" => Gitaly::GetSnapshotRequest.new(
             repository: repository.gitaly_repository
-          ).to_json
+          ).to_json,
         }
 
         [
           SEND_DATA_HEADER,
-          "git-snapshot:#{encode(params)}"
+          "git-snapshot:#{encode(params)}",
         ]
       end
 
       def send_git_diff(repository, diff_refs)
         params = {
-          'GitalyServer' => gitaly_server_hash(repository),
-          'RawDiffRequest' => Gitaly::RawDiffRequest.new(
+          "GitalyServer" => gitaly_server_hash(repository),
+          "RawDiffRequest" => Gitaly::RawDiffRequest.new(
             gitaly_diff_or_patch_hash(repository, diff_refs)
-          ).to_json
+          ).to_json,
         }
 
         [
           SEND_DATA_HEADER,
-          "git-diff:#{encode(params)}"
+          "git-diff:#{encode(params)}",
         ]
       end
 
       def send_git_patch(repository, diff_refs)
         params = {
-          'GitalyServer' => gitaly_server_hash(repository),
-          'RawPatchRequest' => Gitaly::RawPatchRequest.new(
+          "GitalyServer" => gitaly_server_hash(repository),
+          "RawPatchRequest" => Gitaly::RawPatchRequest.new(
             gitaly_diff_or_patch_hash(repository, diff_refs)
-          ).to_json
+          ).to_json,
         }
 
         [
           SEND_DATA_HEADER,
-          "git-format-patch:#{encode(params)}"
+          "git-format-patch:#{encode(params)}",
         ]
       end
 
@@ -127,45 +127,45 @@ module Gitlab
         archive = file.file_storage? ? file.path : file.url
 
         params = {
-          'Archive' => archive,
-          'Entry' => Base64.encode64(entry.to_s)
+          "Archive" => archive,
+          "Entry" => Base64.encode64(entry.to_s),
         }
 
         [
           SEND_DATA_HEADER,
-          "artifacts-entry:#{encode(params)}"
+          "artifacts-entry:#{encode(params)}",
         ]
       end
 
       def send_url(url, allow_redirects: false)
         params = {
-          'URL' => url,
-          'AllowRedirects' => allow_redirects
+          "URL" => url,
+          "AllowRedirects" => allow_redirects,
         }
 
         [
           SEND_DATA_HEADER,
-          "send-url:#{encode(params)}"
+          "send-url:#{encode(params)}",
         ]
       end
 
       def terminal_websocket(terminal)
         details = {
-          'Terminal' => {
-            'Subprotocols' => terminal[:subprotocols],
-            'Url' => terminal[:url],
-            'Header' => terminal[:headers],
-            'MaxSessionTime' => terminal[:max_session_time]
-          }
+          "Terminal" => {
+            "Subprotocols" => terminal[:subprotocols],
+            "Url" => terminal[:url],
+            "Header" => terminal[:headers],
+            "MaxSessionTime" => terminal[:max_session_time],
+          },
         }
-        details['Terminal']['CAPem'] = terminal[:ca_pem] if terminal.key?(:ca_pem)
+        details["Terminal"]["CAPem"] = terminal[:ca_pem] if terminal.key?(:ca_pem)
 
         details
       end
 
       def version
         path = Rails.root.join(VERSION_FILE)
-        path.readable? ? path.read.chomp : 'unknown'
+        path.readable? ? path.read.chomp : "unknown"
       end
 
       def secret
@@ -179,8 +179,8 @@ module Gitlab
 
       def write_secret
         bytes = SecureRandom.random_bytes(SECRET_LENGTH)
-        File.open(secret_path, 'w:BINARY', 0600) do |f|
-          f.chmod(0600) # If the file already existed, the '0600' passed to 'open' above was a no-op.
+        File.open(secret_path, "w:BINARY", 0o600) do |f|
+          f.chmod(0o600) # If the file already existed, the '0600' passed to 'open' above was a no-op.
           f.write(Base64.strict_encode64(bytes))
         end
       end
@@ -194,7 +194,7 @@ module Gitlab
           encoded_message,
           secret,
           true,
-          { iss: 'gitlab-workhorse', verify_iss: true, algorithm: 'HS256' }
+          {iss: "gitlab-workhorse", verify_iss: true, algorithm: "HS256"}
         )
       end
 
@@ -223,7 +223,7 @@ module Gitlab
       def gitaly_server_hash(repository)
         {
           address: Gitlab::GitalyClient.address(repository.project.repository_storage),
-          token: Gitlab::GitalyClient.token(repository.project.repository_storage)
+          token: Gitlab::GitalyClient.token(repository.project.repository_storage),
         }
       end
 
@@ -231,12 +231,12 @@ module Gitlab
         {
           repository: repository.gitaly_repository,
           left_commit_id: diff_refs.base_sha,
-          right_commit_id: diff_refs.head_sha
+          right_commit_id: diff_refs.head_sha,
         }
       end
 
       def git_archive_cache_disabled?
-        ENV['WORKHORSE_ARCHIVE_CACHE_DISABLED'].present? || Feature.enabled?(:workhorse_archive_cache_disabled)
+        ENV["WORKHORSE_ARCHIVE_CACHE_DISABLED"].present? || Feature.enabled?(:workhorse_archive_cache_disabled)
       end
     end
   end

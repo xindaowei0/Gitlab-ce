@@ -17,7 +17,7 @@ class NotificationSettingsController < ApplicationController
     @saved = @notification_setting.update(notification_setting_params_for(@notification_setting.source))
 
     if params[:hide_label].present?
-      btn_class = params[:project_id].present? ? 'btn-xs' : ''
+      btn_class = params[:project_id].present? ? "btn-xs" : ""
       render_response("shared/notifications/_new_button", btn_class)
     else
       render_response
@@ -45,7 +45,7 @@ class NotificationSettingsController < ApplicationController
   def render_response(response_template = "shared/notifications/_button", btn_class = nil)
     render json: {
       html: view_to_html_string(response_template, notification_setting: @notification_setting, btn_class: btn_class),
-      saved: @saved
+      saved: @saved,
     }
   end
 

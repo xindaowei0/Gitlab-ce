@@ -7,13 +7,13 @@ module SystemCheck
       extend RakeTaskHelpers
 
       def self.name
-        'Orphans'
+        "Orphans"
       end
 
       def self.checks
         [
           SystemCheck::Orphans::NamespaceCheck,
-          SystemCheck::Orphans::RepositoryCheck
+          SystemCheck::Orphans::RepositoryCheck,
         ]
       end
     end

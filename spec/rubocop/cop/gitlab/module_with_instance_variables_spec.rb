@@ -1,17 +1,17 @@
-require 'spec_helper'
-require 'rubocop'
-require 'rubocop/rspec/support'
-require_relative '../../../../rubocop/cop/gitlab/module_with_instance_variables'
+require "spec_helper"
+require "rubocop"
+require "rubocop/rspec/support"
+require_relative "../../../../rubocop/cop/gitlab/module_with_instance_variables"
 
 describe RuboCop::Cop::Gitlab::ModuleWithInstanceVariables do
   include CopHelper
 
   subject(:cop) { described_class.new }
 
-  shared_examples('registering offense') do |options|
+  shared_examples("registering offense") do |options|
     let(:offending_lines) { options[:offending_lines] }
 
-    it 'registers an offense when instance variable is used in a module' do
+    it "registers an offense when instance variable is used in a module" do
       inspect_source(source)
 
       aggregate_failures do
@@ -21,16 +21,16 @@ describe RuboCop::Cop::Gitlab::ModuleWithInstanceVariables do
     end
   end
 
-  shared_examples('not registering offense') do
-    it 'does not register offenses' do
+  shared_examples("not registering offense") do
+    it "does not register offenses" do
       inspect_source(source)
 
       expect(cop.offenses).to be_empty
     end
   end
 
-  context 'when source is a regular module' do
-    it_behaves_like 'registering offense', offending_lines: [3] do
+  context "when source is a regular module" do
+    it_behaves_like "registering offense", offending_lines: [3] do
       let(:source) do
         <<~RUBY
           module M
@@ -43,8 +43,8 @@ describe RuboCop::Cop::Gitlab::ModuleWithInstanceVariables do
     end
   end
 
-  context 'when source is a nested module' do
-    it_behaves_like 'registering offense', offending_lines: [4] do
+  context "when source is a nested module" do
+    it_behaves_like "registering offense", offending_lines: [4] do
       let(:source) do
         <<~RUBY
           module N
@@ -59,8 +59,8 @@ describe RuboCop::Cop::Gitlab::ModuleWithInstanceVariables do
     end
   end
 
-  context 'when source is a nested module with multiple offenses' do
-    it_behaves_like 'registering offense', offending_lines: [4, 12] do
+  context "when source is a nested module with multiple offenses" do
+    it_behaves_like "registering offense", offending_lines: [4, 12] do
       let(:source) do
         <<~RUBY
           module N
@@ -83,8 +83,8 @@ describe RuboCop::Cop::Gitlab::ModuleWithInstanceVariables do
     end
   end
 
-  context 'when source is using simple or ivar assignment' do
-    it_behaves_like 'not registering offense' do
+  context "when source is using simple or ivar assignment" do
+    it_behaves_like "not registering offense" do
       let(:source) do
         <<~RUBY
           module M
@@ -97,8 +97,8 @@ describe RuboCop::Cop::Gitlab::ModuleWithInstanceVariables do
     end
   end
 
-  context 'when source is using simple ivar' do
-    it_behaves_like 'not registering offense' do
+  context "when source is using simple ivar" do
+    it_behaves_like "not registering offense" do
       let(:source) do
         <<~RUBY
           module M
@@ -111,8 +111,8 @@ describe RuboCop::Cop::Gitlab::ModuleWithInstanceVariables do
     end
   end
 
-  context 'when source is defining initialize' do
-    it_behaves_like 'not registering offense' do
+  context "when source is defining initialize" do
+    it_behaves_like "not registering offense" do
       let(:source) do
         <<~RUBY
           module M
@@ -126,8 +126,8 @@ describe RuboCop::Cop::Gitlab::ModuleWithInstanceVariables do
     end
   end
 
-  context 'when source is using simple or ivar assignment with other ivar' do
-    it_behaves_like 'registering offense', offending_lines: [3] do
+  context "when source is using simple or ivar assignment with other ivar" do
+    it_behaves_like "registering offense", offending_lines: [3] do
       let(:source) do
         <<~RUBY
           module M
@@ -140,8 +140,8 @@ describe RuboCop::Cop::Gitlab::ModuleWithInstanceVariables do
     end
   end
 
-  context 'when source is using or ivar assignment with something else' do
-    it_behaves_like 'registering offense', offending_lines: [3, 4] do
+  context "when source is using or ivar assignment with something else" do
+    it_behaves_like "registering offense", offending_lines: [3, 4] do
       let(:source) do
         <<~RUBY
           module M

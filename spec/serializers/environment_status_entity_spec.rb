@@ -1,8 +1,8 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe EnvironmentStatusEntity do
   let(:user)    { create(:user) }
-  let(:request) { double('request') }
+  let(:request) { double("request") }
 
   let(:deployment)    { create(:deployment, :succeed, :review_app) }
   let(:environment)   { deployment.environment }
@@ -33,7 +33,7 @@ describe EnvironmentStatusEntity do
   it { is_expected.not_to include(:metrics_url) }
   it { is_expected.not_to include(:metrics_monitoring_url) }
 
-  context 'when the user is project maintainer' do
+  context "when the user is project maintainer" do
     before do
       project.add_maintainer(user)
     end
@@ -41,14 +41,14 @@ describe EnvironmentStatusEntity do
     it { is_expected.to include(:stop_url) }
   end
 
-  context 'when deployment has metrics' do
-    let(:prometheus_adapter) { double('prometheus_adapter', can_query?: true) }
+  context "when deployment has metrics" do
+    let(:prometheus_adapter) { double("prometheus_adapter", can_query?: true) }
 
     let(:simple_metrics) do
       {
         success: true,
         metrics: {},
-        last_update: 42
+        last_update: 42,
       }
     end
 
@@ -59,19 +59,19 @@ describe EnvironmentStatusEntity do
       allow(entity).to receive(:deployment).and_return(deployment)
     end
 
-    context 'when deployment succeeded' do
+    context "when deployment succeeded" do
       let(:deployment)    { create(:deployment, :succeed, :review_app) }
 
-      it 'returns metrics url' do
+      it "returns metrics url" do
         expect(subject[:metrics_url])
           .to eq("/#{project.namespace.name}/#{project.name}/environments/#{environment.id}/deployments/#{deployment.iid}/metrics")
       end
     end
 
-    context 'when deployment is running' do
+    context "when deployment is running" do
       let(:deployment)    { create(:deployment, :running, :review_app) }
 
-      it 'does not return metrics url' do
+      it "does not return metrics url" do
         expect(subject[:metrics_url]).to be_nil
       end
     end

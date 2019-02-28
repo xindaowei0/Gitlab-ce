@@ -64,7 +64,7 @@ class PersonalAccessToken < ActiveRecord::Base
   end
 
   def set_default_scopes
-    self.scopes = Gitlab::Auth::DEFAULT_SCOPES if self.scopes.empty?
+    self.scopes = Gitlab::Auth::DEFAULT_SCOPES if scopes.empty?
   end
 
   def self.redis_shared_state_key(user_id)

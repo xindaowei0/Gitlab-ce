@@ -13,7 +13,7 @@ module ContainerRegistry
     private
 
     def default_path
-      @uri.sub(%r{^https?://}, '')
+      @uri.sub(%r{^https?://}, "")
     end
   end
 end

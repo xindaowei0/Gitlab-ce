@@ -8,7 +8,7 @@ class ResetEventsPrimaryKeySequence < ActiveRecord::Migration[4.2]
   DOWNTIME = false
 
   class Event < ActiveRecord::Base
-    self.table_name = 'events'
+    self.table_name = "events"
   end
 
   def up
@@ -28,7 +28,7 @@ class ResetEventsPrimaryKeySequence < ActiveRecord::Migration[4.2]
   end
 
   def reset_primary_key_for_mysql
-    amount = Event.pluck('COALESCE(MAX(id), 1)').first
+    amount = Event.pluck("COALESCE(MAX(id), 1)").first
 
     execute "ALTER TABLE #{Event.table_name} AUTO_INCREMENT = #{amount}"
   end

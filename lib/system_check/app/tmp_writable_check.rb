@@ -3,7 +3,7 @@
 module SystemCheck
   module App
     class TmpWritableCheck < SystemCheck::BaseCheck
-      set_name 'Tmp directory writable?'
+      set_name "Tmp directory writable?"
 
       def check?
         File.writable?(tmp_path)
@@ -15,7 +15,7 @@ module SystemCheck
           "sudo chmod -R u+rwX #{tmp_path}"
         )
         for_more_information(
-          see_installation_guide_section 'GitLab'
+          see_installation_guide_section("GitLab")
         )
         fix_and_rerun
       end
@@ -23,7 +23,7 @@ module SystemCheck
       private
 
       def tmp_path
-        Rails.root.join('tmp')
+        Rails.root.join("tmp")
       end
     end
   end

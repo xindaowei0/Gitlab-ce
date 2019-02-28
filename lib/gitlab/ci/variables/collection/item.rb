@@ -10,7 +10,7 @@ module Gitlab
               value.is_a?(String) || value.nil?
 
             @variable = {
-              key: key, value: value, public: public, file: file, masked: masked
+              key: key, value: value, public: public, file: file, masked: masked,
             }
           end
 
@@ -40,9 +40,9 @@ module Gitlab
           def self.fabricate(resource)
             case resource
             when Hash
-              self.new(resource.symbolize_keys)
+              new(resource.symbolize_keys)
             when ::HasVariable
-              self.new(resource.to_runner_variable)
+              new(resource.to_runner_variable)
             when self
               resource.dup
             else

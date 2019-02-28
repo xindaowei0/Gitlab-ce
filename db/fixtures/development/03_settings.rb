@@ -4,5 +4,5 @@
 Gitlab::Seeder.quiet do
   ApplicationSetting.create_from_defaults unless ApplicationSetting.current_without_cache
   ApplicationSetting.current_without_cache.update!(hashed_storage_enabled: true)
-  print '.'
+  print "."
 end

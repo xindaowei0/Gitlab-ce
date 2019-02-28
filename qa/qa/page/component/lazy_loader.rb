@@ -5,7 +5,7 @@ module QA
     module Component
       module LazyLoader
         def self.included(base)
-          base.view 'app/assets/javascripts/lazy_loader.js' do
+          base.view "app/assets/javascripts/lazy_loader.js" do
             element :js_lazy_loaded
           end
         end

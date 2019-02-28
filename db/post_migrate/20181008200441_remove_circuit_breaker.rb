@@ -13,7 +13,7 @@ class RemoveCircuitBreaker < ActiveRecord::Migration[4.2]
     circuitbreaker_failure_reset_time: 1800,
     circuitbreaker_storage_timeout: 15,
     circuitbreaker_access_retries: 3,
-    circuitbreaker_check_interval: 1
+    circuitbreaker_check_interval: 1,
   }.freeze
 
   def up

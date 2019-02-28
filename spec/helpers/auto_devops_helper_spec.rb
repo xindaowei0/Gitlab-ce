@@ -1,10 +1,10 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe AutoDevopsHelper do
   set(:project) { create(:project) }
   set(:user) { create(:user) }
 
-  describe '.show_auto_devops_callout?' do
+  describe ".show_auto_devops_callout?" do
     let(:allowed) { true }
 
     before do
@@ -16,11 +16,11 @@ describe AutoDevopsHelper do
 
     subject { helper.show_auto_devops_callout?(project) }
 
-    context 'when auto devops is implicitly enabled' do
+    context "when auto devops is implicitly enabled" do
       it { is_expected.to eq(false) }
     end
 
-    context 'when auto devops is not implicitly enabled' do
+    context "when auto devops is not implicitly enabled" do
       before do
         Gitlab::CurrentSettings.update!(auto_devops_enabled: false)
       end
@@ -28,29 +28,29 @@ describe AutoDevopsHelper do
       it { is_expected.to eq(true) }
     end
 
-    context 'when the banner is disabled by feature flag' do
-      it 'allows the feature flag to disable' do
+    context "when the banner is disabled by feature flag" do
+      it "allows the feature flag to disable" do
         Feature.get(:auto_devops_banner_disabled).enable
 
         expect(subject).to be(false)
       end
     end
 
-    context 'when dismissed' do
+    context "when dismissed" do
       before do
-        helper.request.cookies[:auto_devops_settings_dismissed] = 'true'
+        helper.request.cookies[:auto_devops_settings_dismissed] = "true"
       end
 
       it { is_expected.to eq(false) }
     end
 
-    context 'when user cannot admin project' do
+    context "when user cannot admin project" do
       let(:allowed) { false }
 
       it { is_expected.to eq(false) }
     end
 
-    context 'when auto devops is enabled system-wide' do
+    context "when auto devops is enabled system-wide" do
       before do
         stub_application_setting(auto_devops_enabled: true)
       end
@@ -58,7 +58,7 @@ describe AutoDevopsHelper do
       it { is_expected.to eq(false) }
     end
 
-    context 'when auto devops is explicitly enabled for project' do
+    context "when auto devops is explicitly enabled for project" do
       before do
         project.create_auto_devops!(enabled: true)
       end
@@ -66,7 +66,7 @@ describe AutoDevopsHelper do
       it { is_expected.to eq(false) }
     end
 
-    context 'when auto devops is explicitly disabled for project' do
+    context "when auto devops is explicitly disabled for project" do
       before do
         project.create_auto_devops!(enabled: false)
       end
@@ -74,7 +74,7 @@ describe AutoDevopsHelper do
       it { is_expected.to eq(false) }
     end
 
-    context 'when master contains a .gitlab-ci.yml file' do
+    context "when master contains a .gitlab-ci.yml file" do
       before do
         allow(project.repository).to receive(:gitlab_ci_yml).and_return("script: ['test']")
       end
@@ -82,7 +82,7 @@ describe AutoDevopsHelper do
       it { is_expected.to eq(false) }
     end
 
-    context 'when another service is enabled' do
+    context "when another service is enabled" do
       before do
         create(:service, project: project, category: :ci, active: true)
       end

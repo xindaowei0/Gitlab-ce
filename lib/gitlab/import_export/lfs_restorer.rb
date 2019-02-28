@@ -38,7 +38,7 @@ module Gitlab
       end
 
       def lfs_storage_path
-        File.join(@shared.export_path, 'lfs-objects')
+        File.join(@shared.export_path, "lfs-objects")
       end
     end
   end

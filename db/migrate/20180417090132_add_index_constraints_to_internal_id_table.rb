@@ -6,10 +6,10 @@ class AddIndexConstraintsToInternalIdTable < ActiveRecord::Migration[4.2]
   disable_ddl_transaction!
 
   def up
-    add_concurrent_index :internal_ids, [:usage, :namespace_id], unique: true, where: 'namespace_id IS NOT NULL'
+    add_concurrent_index :internal_ids, [:usage, :namespace_id], unique: true, where: "namespace_id IS NOT NULL"
 
-    replace_index(:internal_ids, [:usage, :project_id], name: 'index_internal_ids_on_usage_and_project_id') do
-      add_concurrent_index :internal_ids, [:usage, :project_id], unique: true, where: 'project_id IS NOT NULL'
+    replace_index(:internal_ids, [:usage, :project_id], name: "index_internal_ids_on_usage_and_project_id") do
+      add_concurrent_index :internal_ids, [:usage, :project_id], unique: true, where: "project_id IS NOT NULL"
     end
 
     add_concurrent_foreign_key :internal_ids, :namespaces, column: :namespace_id, on_delete: :cascade
@@ -18,7 +18,7 @@ class AddIndexConstraintsToInternalIdTable < ActiveRecord::Migration[4.2]
   def down
     remove_concurrent_index :internal_ids, [:usage, :namespace_id]
 
-    replace_index(:internal_ids, [:usage, :project_id], name: 'index_internal_ids_on_usage_and_project_id') do
+    replace_index(:internal_ids, [:usage, :project_id], name: "index_internal_ids_on_usage_and_project_id") do
       add_concurrent_index :internal_ids, [:usage, :project_id], unique: true
     end
 

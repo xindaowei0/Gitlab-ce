@@ -1,8 +1,8 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::Utils::StrongMemoize do
   let(:klass) do
-    struct = Struct.new(:value) do
+    struct = Struct.new(:value) {
       def method_name
         strong_memoize(:method_name) do
           trace << value
@@ -13,7 +13,7 @@ describe Gitlab::Utils::StrongMemoize do
       def trace
         @trace ||= []
       end
-    end
+    }
 
     struct.include(described_class)
     struct
@@ -21,8 +21,8 @@ describe Gitlab::Utils::StrongMemoize do
 
   subject(:object) { klass.new(value) }
 
-  shared_examples 'caching the value' do
-    it 'only calls the block once' do
+  shared_examples "caching the value" do
+    it "only calls the block once" do
       value0 = object.method_name
       value1 = object.method_name
 
@@ -31,7 +31,7 @@ describe Gitlab::Utils::StrongMemoize do
       expect(object.trace).to contain_exactly(value)
     end
 
-    it 'returns and defines the instance variable for the exact value' do
+    it "returns and defines the instance variable for the exact value" do
       returned_value = object.method_name
       memoized_value = object.instance_variable_get(:@method_name)
 
@@ -40,20 +40,20 @@ describe Gitlab::Utils::StrongMemoize do
     end
   end
 
-  describe '#strong_memoize' do
-    [nil, false, true, 'value', 0, [0]].each do |value|
+  describe "#strong_memoize" do
+    [nil, false, true, "value", 0, [0]].each do |value|
       context "with value #{value}" do
         let(:value) { value }
 
-        it_behaves_like 'caching the value'
+        it_behaves_like "caching the value"
       end
     end
   end
 
-  describe '#clear_memoization' do
-    let(:value) { 'mepmep' }
+  describe "#clear_memoization" do
+    let(:value) { "mepmep" }
 
-    it 'removes the instance variable' do
+    it "removes the instance variable" do
       object.method_name
 
       object.clear_memoization(:method_name)

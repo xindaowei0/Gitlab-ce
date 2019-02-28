@@ -3,9 +3,9 @@
 module Clusters
   module Applications
     class Ingress < ActiveRecord::Base
-      VERSION = '1.1.2'.freeze
+      VERSION = "1.1.2"
 
-      self.table_name = 'clusters_applications_ingress'
+      self.table_name = "clusters_applications_ingress"
 
       include ::Clusters::Concerns::ApplicationCore
       include ::Clusters::Concerns::ApplicationStatus
@@ -17,7 +17,7 @@ module Clusters
       default_value_for :version, VERSION
 
       enum ingress_type: {
-        nginx: 1
+        nginx: 1,
       }
 
       FETCH_IP_ADDRESS_DELAY = 30.seconds
@@ -26,13 +26,14 @@ module Clusters
         after_transition any => [:installed] do |application|
           application.run_after_commit do
             ClusterWaitForIngressIpAddressWorker.perform_in(
-              FETCH_IP_ADDRESS_DELAY, application.name, application.id)
+              FETCH_IP_ADDRESS_DELAY, application.name, application.id
+            )
           end
         end
       end
 
       def chart
-        'stable/nginx-ingress'
+        "stable/nginx-ingress"
       end
 
       def install_command
@@ -53,7 +54,7 @@ module Clusters
       end
 
       def ingress_service
-        cluster.kubeclient.get_service('ingress-nginx-ingress-controller', Gitlab::Kubernetes::Helm::NAMESPACE)
+        cluster.kubeclient.get_service("ingress-nginx-ingress-controller", Gitlab::Kubernetes::Helm::NAMESPACE)
       end
     end
   end

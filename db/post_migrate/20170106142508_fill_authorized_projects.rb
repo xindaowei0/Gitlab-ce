@@ -5,7 +5,7 @@ class FillAuthorizedProjects < ActiveRecord::Migration[4.2]
   include Gitlab::Database::MigrationHelpers
 
   class User < ActiveRecord::Base
-    self.table_name = 'users'
+    self.table_name = "users"
   end
 
   # Set this constant to true if this migration requires downtime.
@@ -16,12 +16,12 @@ class FillAuthorizedProjects < ActiveRecord::Migration[4.2]
 
   def up
     relation = User.select(:id)
-      .where('authorized_projects_populated IS NOT TRUE')
+      .where("authorized_projects_populated IS NOT TRUE")
 
     relation.find_in_batches(batch_size: 1_000) do |rows|
       args = rows.map { |row| [row.id] }
 
-      Sidekiq::Client.push_bulk('class' => 'AuthorizedProjectsWorker', 'args' => args)
+      Sidekiq::Client.push_bulk("class" => "AuthorizedProjectsWorker", "args" => args)
     end
   end
 

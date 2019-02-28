@@ -22,23 +22,23 @@ module Ci
     belongs_to :project, inverse_of: :builds
     belongs_to :runner
     belongs_to :trigger_request
-    belongs_to :erased_by, class_name: 'User'
+    belongs_to :erased_by, class_name: "User"
 
     RUNNER_FEATURES = {
-      upload_multiple_artifacts: -> (build) { build.publishes_artifacts_reports? }
+      upload_multiple_artifacts: ->(build) { build.publishes_artifacts_reports? },
     }.freeze
 
-    has_one :deployment, as: :deployable, class_name: 'Deployment'
-    has_many :trace_sections, class_name: 'Ci::BuildTraceSection'
-    has_many :trace_chunks, class_name: 'Ci::BuildTraceChunk', foreign_key: :build_id
+    has_one :deployment, as: :deployable, class_name: "Deployment"
+    has_many :trace_sections, class_name: "Ci::BuildTraceSection"
+    has_many :trace_chunks, class_name: "Ci::BuildTraceChunk", foreign_key: :build_id
 
-    has_many :job_artifacts, class_name: 'Ci::JobArtifact', foreign_key: :job_id, dependent: :destroy, inverse_of: :job # rubocop:disable Cop/ActiveRecordDependent
+    has_many :job_artifacts, class_name: "Ci::JobArtifact", foreign_key: :job_id, dependent: :destroy, inverse_of: :job # rubocop:disable Cop/ActiveRecordDependent
 
     Ci::JobArtifact.file_types.each do |key, value|
-      has_one :"job_artifacts_#{key}", -> { where(file_type: value) }, class_name: 'Ci::JobArtifact', inverse_of: :job, foreign_key: :job_id
+      has_one :"job_artifacts_#{key}", -> { where(file_type: value) }, class_name: "Ci::JobArtifact", inverse_of: :job, foreign_key: :job_id
     end
 
-    has_one :runner_session, class_name: 'Ci::BuildRunnerSession', validate: true, inverse_of: :build
+    has_one :runner_session, class_name: "Ci::BuildRunnerSession", validate: true, inverse_of: :build
 
     accepts_nested_attributes_for :runner_session
 
@@ -77,26 +77,26 @@ module Ci
     validates :coverage, numericality: true, allow_blank: true
     validates :ref, presence: true
 
-    scope :unstarted, ->() { where(runner_id: nil) }
-    scope :ignore_failures, ->() { where(allow_failure: false) }
-    scope :with_artifacts_archive, ->() do
-      where('(artifacts_file IS NOT NULL AND artifacts_file <> ?) OR EXISTS (?)',
-        '', Ci::JobArtifact.select(1).where('ci_builds.id = ci_job_artifacts.job_id').archive)
+    scope :unstarted, -> { where(runner_id: nil) }
+    scope :ignore_failures, -> { where(allow_failure: false) }
+    scope :with_artifacts_archive, -> do
+      where("(artifacts_file IS NOT NULL AND artifacts_file <> ?) OR EXISTS (?)",
+        "", Ci::JobArtifact.select(1).where("ci_builds.id = ci_job_artifacts.job_id").archive)
     end
 
     scope :with_existing_job_artifacts, ->(query) do
-      where('EXISTS (?)', ::Ci::JobArtifact.select(1).where('ci_builds.id = ci_job_artifacts.job_id').merge(query))
+      where("EXISTS (?)", ::Ci::JobArtifact.select(1).where("ci_builds.id = ci_job_artifacts.job_id").merge(query))
     end
 
-    scope :with_archived_trace, ->() do
+    scope :with_archived_trace, -> do
       with_existing_job_artifacts(Ci::JobArtifact.trace)
     end
 
-    scope :without_archived_trace, ->() do
-      where('NOT EXISTS (?)', Ci::JobArtifact.select(1).where('ci_builds.id = ci_job_artifacts.job_id').trace)
+    scope :without_archived_trace, -> do
+      where("NOT EXISTS (?)", Ci::JobArtifact.select(1).where("ci_builds.id = ci_job_artifacts.job_id").trace)
     end
 
-    scope :with_test_reports, ->() do
+    scope :with_test_reports, -> do
       with_existing_job_artifacts(Ci::JobArtifact.test_reports)
         .eager_load_job_artifacts
     end
@@ -105,20 +105,20 @@ module Ci
 
     scope :with_artifacts_stored_locally, -> { with_artifacts_archive.where(artifacts_file_store: [nil, LegacyArtifactUploader::Store::LOCAL]) }
     scope :with_archived_trace_stored_locally, -> { with_archived_trace.where(artifacts_file_store: [nil, LegacyArtifactUploader::Store::LOCAL]) }
-    scope :with_artifacts_not_expired, ->() { with_artifacts_archive.where('artifacts_expire_at IS NULL OR artifacts_expire_at > ?', Time.now) }
-    scope :with_expired_artifacts, ->() { with_artifacts_archive.where('artifacts_expire_at < ?', Time.now) }
-    scope :last_month, ->() { where('created_at > ?', Date.today - 1.month) }
-    scope :manual_actions, ->() { where(when: :manual, status: COMPLETED_STATUSES + %i[manual]) }
-    scope :scheduled_actions, ->() { where(when: :delayed, status: COMPLETED_STATUSES + %i[scheduled]) }
+    scope :with_artifacts_not_expired, -> { with_artifacts_archive.where("artifacts_expire_at IS NULL OR artifacts_expire_at > ?", Time.now) }
+    scope :with_expired_artifacts, -> { with_artifacts_archive.where("artifacts_expire_at < ?", Time.now) }
+    scope :last_month, -> { where("created_at > ?", Date.today - 1.month) }
+    scope :manual_actions, -> { where(when: :manual, status: COMPLETED_STATUSES + %i[manual]) }
+    scope :scheduled_actions, -> { where(when: :delayed, status: COMPLETED_STATUSES + %i[scheduled]) }
     scope :ref_protected, -> { where(protected: true) }
-    scope :with_live_trace, -> { where('EXISTS (?)', Ci::BuildTraceChunk.where('ci_builds.id = ci_build_trace_chunks.build_id').select(1)) }
+    scope :with_live_trace, -> { where("EXISTS (?)", Ci::BuildTraceChunk.where("ci_builds.id = ci_build_trace_chunks.build_id").select(1)) }
 
-    scope :matches_tag_ids, -> (tag_ids) do
+    scope :matches_tag_ids, ->(tag_ids) do
       matcher = ::ActsAsTaggableOn::Tagging
         .where(taggable_type: CommitStatus.name)
-        .where(context: 'tags')
-        .where('taggable_id = ci_builds.id')
-        .where.not(tag_id: tag_ids).select('1')
+        .where(context: "tags")
+        .where("taggable_id = ci_builds.id")
+        .where.not(tag_id: tag_ids).select("1")
 
       where("NOT EXISTS (?)", matcher)
     end
@@ -126,8 +126,8 @@ module Ci
     scope :with_any_tags, -> do
       matcher = ::ActsAsTaggableOn::Tagging
         .where(taggable_type: CommitStatus.name)
-        .where(context: 'tags')
-        .where('taggable_id = ci_builds.id').select('1')
+        .where(context: "tags")
+        .where("taggable_id = ci_builds.id").select("1")
 
       where("EXISTS (?)", matcher)
     end
@@ -154,11 +154,11 @@ module Ci
       # This is needed for url_for to work,
       # as the controller is JobsController
       def model_name
-        ActiveModel::Name.new(self, nil, 'job')
+        ActiveModel::Name.new(self, nil, "job")
       end
 
       def first_pending
-        pending.unstarted.order('created_at ASC').first
+        pending.unstarted.order("created_at ASC").first
       end
 
       def retry(build, current_user)
@@ -239,7 +239,7 @@ module Ci
         begin
           build.deployment.drop!
         rescue => e
-          Gitlab::Sentry.track_exception(e, extra: { build_id: build.id })
+          Gitlab::Sentry.track_exception(e, extra: {build_id: build.id})
         end
 
         true
@@ -286,7 +286,7 @@ module Ci
 
     def pages_generator?
       Gitlab.config.pages.enabled &&
-        self.name == 'pages'
+        name == "pages"
     end
 
     def archived?
@@ -301,7 +301,7 @@ module Ci
     end
 
     def schedulable?
-      self.when == 'delayed' && options[:start_in].present?
+      self.when == "delayed" && options[:start_in].present?
     end
 
     def options_scheduled_at
@@ -329,7 +329,7 @@ module Ci
     end
 
     def retries_count
-      pipeline.builds.retried.where(name: self.name).count
+      pipeline.builds.retried.where(name: name).count
     end
 
     def retries_max
@@ -337,13 +337,13 @@ module Ci
     end
 
     def retry_when
-      normalized_retry.fetch(:when, ['always'])
+      normalized_retry.fetch(:when, ["always"])
     end
 
     def retry_failure?
       return false if retries_max.zero? || retries_count >= retries_max
 
-      retry_when.include?('always') || retry_when.include?(failure_reason.to_s)
+      retry_when.include?("always") || retry_when.include?(failure_reason.to_s)
     end
 
     def latest?
@@ -363,19 +363,19 @@ module Ci
     end
 
     def starts_environment?
-      has_environment? && self.environment_action == 'start'
+      has_environment? && environment_action == "start"
     end
 
     def stops_environment?
-      has_environment? && self.environment_action == 'stop'
+      has_environment? && environment_action == "stop"
     end
 
     def environment_action
-      self.options.fetch(:environment, {}).fetch(:action, 'start') if self.options
+      options&.fetch(:environment, {})&.fetch(:action, "start")
     end
 
     def has_deployment?
-      !!self.deployment
+      !!deployment
     end
 
     def outdated_deployment?
@@ -384,10 +384,10 @@ module Ci
 
     def depends_on_builds
       # Get builds of the same type
-      latest_builds = self.pipeline.builds.latest
+      latest_builds = pipeline.builds.latest
 
       # Return builds from previous stages
-      latest_builds.where('stage_idx < ?', stage_idx)
+      latest_builds.where("stage_idx < ?", stage_idx)
     end
 
     def triggered_by?(current_user)
@@ -460,7 +460,7 @@ module Ci
     end
 
     def features
-      { trace_sections: true }
+      {trace_sections: true}
     end
 
     def merge_request
@@ -570,7 +570,8 @@ module Ci
         metadata = Gitlab::Ci::Build::Artifacts::Metadata.new(
           metadata_stream,
           path,
-          **options)
+          **options
+        )
 
         metadata.to_entry
       end
@@ -596,7 +597,7 @@ module Ci
     end
 
     def erased?
-      !self.erased_at.nil?
+      !erased_at.nil?
     end
 
     def artifacts_expired?
@@ -619,8 +620,8 @@ module Ci
     end
 
     def keep_artifacts!
-      self.update(artifacts_expire_at: nil)
-      self.job_artifacts.update_all(expire_at: nil)
+      update(artifacts_expire_at: nil)
+      job_artifacts.update_all(expire_at: nil)
     end
 
     def artifacts_file_for_type(type)
@@ -638,10 +639,10 @@ module Ci
       Gitlab::Ci::Variables::Collection.new.tap do |variables|
         break variables if user.blank?
 
-        variables.append(key: 'GITLAB_USER_ID', value: user.id.to_s)
-        variables.append(key: 'GITLAB_USER_EMAIL', value: user.email)
-        variables.append(key: 'GITLAB_USER_LOGIN', value: user.username)
-        variables.append(key: 'GITLAB_USER_NAME', value: user.name)
+        variables.append(key: "GITLAB_USER_ID", value: user.id.to_s)
+        variables.append(key: "GITLAB_USER_EMAIL", value: user.email)
+        variables.append(key: "GITLAB_USER_LOGIN", value: user.username)
+        variables.append(key: "GITLAB_USER_NAME", value: user.name)
       end
     end
 
@@ -657,7 +658,7 @@ module Ci
 
     def steps
       [Gitlab::Ci::Build::Step.from_commands(self),
-       Gitlab::Ci::Build::Step.from_after_script(self)].compact
+       Gitlab::Ci::Build::Step.from_after_script(self),].compact
     end
 
     def image
@@ -673,7 +674,8 @@ module Ci
 
       if cache && project.jobs_cache_index
         cache = cache.merge(
-          key: "#{cache[:key]}-#{project.jobs_cache_index}")
+          key: "#{cache[:key]}-#{project.jobs_cache_index}"
+        )
       end
 
       [cache]
@@ -700,7 +702,7 @@ module Ci
     end
 
     def has_valid_build_dependencies?
-      return true if Feature.enabled?('ci_disable_validates_dependencies')
+      return true if Feature.enabled?("ci_disable_validates_dependencies")
 
       dependencies.all?(&:valid_dependency?)
     end
@@ -714,9 +716,9 @@ module Ci
 
     def runner_required_feature_names
       strong_memoize(:runner_required_feature_names) do
-        RUNNER_FEATURES.select do |feature, method|
+        RUNNER_FEATURES.select { |feature, method|
           method.call(self)
-        end.keys
+        }.keys
       end
     end
 
@@ -807,14 +809,14 @@ module Ci
     end
 
     def update_erased!(user = nil)
-      self.update(erased_by: user, erased_at: Time.now, artifacts_expire_at: nil)
+      update(erased_by: user, erased_at: Time.now, artifacts_expire_at: nil)
     end
 
     def unscoped_project
       @unscoped_project ||= Project.unscoped.find_by(id: project_id)
     end
 
-    CI_REGISTRY_USER = 'gitlab-ci-token'.freeze
+    CI_REGISTRY_USER = "gitlab-ci-token"
 
     def persisted_variables
       Gitlab::Ci::Variables::Collection.new.tap do |variables|
@@ -822,56 +824,56 @@ module Ci
 
         variables
           .concat(pipeline.persisted_variables)
-          .append(key: 'CI_JOB_ID', value: id.to_s)
-          .append(key: 'CI_JOB_URL', value: Gitlab::Routing.url_helpers.project_job_url(project, self))
-          .append(key: 'CI_JOB_TOKEN', value: token.to_s, public: false)
-          .append(key: 'CI_BUILD_ID', value: id.to_s)
-          .append(key: 'CI_BUILD_TOKEN', value: token.to_s, public: false)
-          .append(key: 'CI_REGISTRY_USER', value: CI_REGISTRY_USER)
-          .append(key: 'CI_REGISTRY_PASSWORD', value: token.to_s, public: false)
-          .append(key: 'CI_REPOSITORY_URL', value: repo_url.to_s, public: false)
+          .append(key: "CI_JOB_ID", value: id.to_s)
+          .append(key: "CI_JOB_URL", value: Gitlab::Routing.url_helpers.project_job_url(project, self))
+          .append(key: "CI_JOB_TOKEN", value: token.to_s, public: false)
+          .append(key: "CI_BUILD_ID", value: id.to_s)
+          .append(key: "CI_BUILD_TOKEN", value: token.to_s, public: false)
+          .append(key: "CI_REGISTRY_USER", value: CI_REGISTRY_USER)
+          .append(key: "CI_REGISTRY_PASSWORD", value: token.to_s, public: false)
+          .append(key: "CI_REPOSITORY_URL", value: repo_url.to_s, public: false)
           .concat(deploy_token_variables)
       end
     end
 
     def predefined_variables # rubocop:disable Metrics/AbcSize
       Gitlab::Ci::Variables::Collection.new.tap do |variables|
-        variables.append(key: 'CI', value: 'true')
-        variables.append(key: 'GITLAB_CI', value: 'true')
-        variables.append(key: 'GITLAB_FEATURES', value: project.licensed_features.join(','))
-        variables.append(key: 'CI_SERVER_NAME', value: 'GitLab')
-        variables.append(key: 'CI_SERVER_VERSION', value: Gitlab::VERSION)
-        variables.append(key: 'CI_SERVER_VERSION_MAJOR', value: Gitlab.version_info.major.to_s)
-        variables.append(key: 'CI_SERVER_VERSION_MINOR', value: Gitlab.version_info.minor.to_s)
-        variables.append(key: 'CI_SERVER_VERSION_PATCH', value: Gitlab.version_info.patch.to_s)
-        variables.append(key: 'CI_SERVER_REVISION', value: Gitlab.revision)
-        variables.append(key: 'CI_JOB_NAME', value: name)
-        variables.append(key: 'CI_JOB_STAGE', value: stage)
-        variables.append(key: 'CI_COMMIT_SHA', value: sha)
-        variables.append(key: 'CI_COMMIT_SHORT_SHA', value: short_sha)
-        variables.append(key: 'CI_COMMIT_BEFORE_SHA', value: before_sha)
-        variables.append(key: 'CI_COMMIT_REF_NAME', value: ref)
-        variables.append(key: 'CI_COMMIT_REF_SLUG', value: ref_slug)
+        variables.append(key: "CI", value: "true")
+        variables.append(key: "GITLAB_CI", value: "true")
+        variables.append(key: "GITLAB_FEATURES", value: project.licensed_features.join(","))
+        variables.append(key: "CI_SERVER_NAME", value: "GitLab")
+        variables.append(key: "CI_SERVER_VERSION", value: Gitlab::VERSION)
+        variables.append(key: "CI_SERVER_VERSION_MAJOR", value: Gitlab.version_info.major.to_s)
+        variables.append(key: "CI_SERVER_VERSION_MINOR", value: Gitlab.version_info.minor.to_s)
+        variables.append(key: "CI_SERVER_VERSION_PATCH", value: Gitlab.version_info.patch.to_s)
+        variables.append(key: "CI_SERVER_REVISION", value: Gitlab.revision)
+        variables.append(key: "CI_JOB_NAME", value: name)
+        variables.append(key: "CI_JOB_STAGE", value: stage)
+        variables.append(key: "CI_COMMIT_SHA", value: sha)
+        variables.append(key: "CI_COMMIT_SHORT_SHA", value: short_sha)
+        variables.append(key: "CI_COMMIT_BEFORE_SHA", value: before_sha)
+        variables.append(key: "CI_COMMIT_REF_NAME", value: ref)
+        variables.append(key: "CI_COMMIT_REF_SLUG", value: ref_slug)
         variables.append(key: "CI_COMMIT_TAG", value: ref) if tag?
-        variables.append(key: "CI_PIPELINE_TRIGGERED", value: 'true') if trigger_request
-        variables.append(key: "CI_JOB_MANUAL", value: 'true') if action?
-        variables.append(key: "CI_NODE_INDEX", value: self.options[:instance].to_s) if self.options&.include?(:instance)
-        variables.append(key: "CI_NODE_TOTAL", value: (self.options&.dig(:parallel) || 1).to_s)
+        variables.append(key: "CI_PIPELINE_TRIGGERED", value: "true") if trigger_request
+        variables.append(key: "CI_JOB_MANUAL", value: "true") if action?
+        variables.append(key: "CI_NODE_INDEX", value: options[:instance].to_s) if options&.include?(:instance)
+        variables.append(key: "CI_NODE_TOTAL", value: (options&.dig(:parallel) || 1).to_s)
         variables.concat(legacy_variables)
       end
     end
 
     def legacy_variables
       Gitlab::Ci::Variables::Collection.new.tap do |variables|
-        variables.append(key: 'CI_BUILD_REF', value: sha)
-        variables.append(key: 'CI_BUILD_BEFORE_SHA', value: before_sha)
-        variables.append(key: 'CI_BUILD_REF_NAME', value: ref)
-        variables.append(key: 'CI_BUILD_REF_SLUG', value: ref_slug)
-        variables.append(key: 'CI_BUILD_NAME', value: name)
-        variables.append(key: 'CI_BUILD_STAGE', value: stage)
+        variables.append(key: "CI_BUILD_REF", value: sha)
+        variables.append(key: "CI_BUILD_BEFORE_SHA", value: before_sha)
+        variables.append(key: "CI_BUILD_REF_NAME", value: ref)
+        variables.append(key: "CI_BUILD_REF_SLUG", value: ref_slug)
+        variables.append(key: "CI_BUILD_NAME", value: name)
+        variables.append(key: "CI_BUILD_STAGE", value: stage)
         variables.append(key: "CI_BUILD_TAG", value: ref) if tag?
-        variables.append(key: "CI_BUILD_TRIGGERED", value: 'true') if trigger_request
-        variables.append(key: "CI_BUILD_MANUAL", value: 'true') if action?
+        variables.append(key: "CI_BUILD_TRIGGERED", value: "true") if trigger_request
+        variables.append(key: "CI_BUILD_MANUAL", value: "true") if action?
       end
     end
 
@@ -884,7 +886,7 @@ module Ci
         # Here we're passing unexpanded environment_url for runner to expand,
         # and we need to make sure that CI_ENVIRONMENT_NAME and
         # CI_ENVIRONMENT_SLUG so on are available for the URL be expanded.
-        variables.append(key: 'CI_ENVIRONMENT_URL', value: environment_url) if environment_url
+        variables.append(key: "CI_ENVIRONMENT_URL", value: environment_url) if environment_url
       end
     end
 
@@ -892,8 +894,8 @@ module Ci
       Gitlab::Ci::Variables::Collection.new.tap do |variables|
         break variables unless gitlab_deploy_token
 
-        variables.append(key: 'CI_DEPLOY_USER', value: gitlab_deploy_token.username)
-        variables.append(key: 'CI_DEPLOY_PASSWORD', value: gitlab_deploy_token.token, public: false)
+        variables.append(key: "CI_DEPLOY_USER", value: gitlab_deploy_token.username)
+        variables.append(key: "CI_DEPLOY_PASSWORD", value: gitlab_deploy_token.token, public: false)
       end
     end
 
@@ -909,7 +911,7 @@ module Ci
     def normalized_retry
       strong_memoize(:normalized_retry) do
         value = options&.dig(:retry)
-        value = value.is_a?(Integer) ? { max: value } : value.to_h
+        value = value.is_a?(Integer) ? {max: value} : value.to_h
         value.with_indifferent_access
       end
     end

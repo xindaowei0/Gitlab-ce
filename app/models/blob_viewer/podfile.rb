@@ -4,14 +4,14 @@ module BlobViewer
   class Podfile < DependencyManager
     include Static
 
-    self.file_types = %i(podfile)
+    self.file_types = %i[podfile]
 
     def manager_name
-      'CocoaPods'
+      "CocoaPods"
     end
 
     def manager_url
-      'https://cocoapods.org/'
+      "https://cocoapods.org/"
     end
   end
 end

@@ -3,24 +3,24 @@
 module Clusters
   module Providers
     class Gcp < ActiveRecord::Base
-      self.table_name = 'cluster_providers_gcp'
+      self.table_name = "cluster_providers_gcp"
 
-      belongs_to :cluster, inverse_of: :provider_gcp, class_name: 'Clusters::Cluster'
+      belongs_to :cluster, inverse_of: :provider_gcp, class_name: "Clusters::Cluster"
 
-      default_value_for :zone, 'us-central1-a'
+      default_value_for :zone, "us-central1-a"
       default_value_for :num_nodes, 3
-      default_value_for :machine_type, 'n1-standard-2'
+      default_value_for :machine_type, "n1-standard-2"
 
       attr_encrypted :access_token,
         mode: :per_attribute_iv,
         key: Settings.attr_encrypted_db_key_base_truncated,
-        algorithm: 'aes-256-cbc'
+        algorithm: "aes-256-cbc"
 
       validates :gcp_project_id,
         length: 1..63,
         format: {
           with: Gitlab::Regex.kubernetes_namespace_regex,
-          message: Gitlab::Regex.kubernetes_namespace_regex_message
+          message: Gitlab::Regex.kubernetes_namespace_regex_message,
         }
 
       validates :zone, presence: true
@@ -29,7 +29,7 @@ module Clusters
         presence: true,
         numericality: {
           only_integer: true,
-          greater_than: 0
+          greater_than: 0,
         }
 
       state_machine :status, initial: :scheduled do
@@ -57,7 +57,7 @@ module Clusters
 
         before_transition any => [:creating] do |provider, transition|
           operation_id = transition.args.first
-          raise ArgumentError.new('operation_id is required') unless operation_id.present?
+          raise ArgumentError.new("operation_id is required") unless operation_id.present?
 
           provider.operation_id = operation_id
         end

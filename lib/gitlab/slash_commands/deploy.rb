@@ -8,7 +8,7 @@ module Gitlab
       end
 
       def self.help_message
-        'deploy <environment> to <target-environment>'
+        "deploy <environment> to <target-environment>"
       end
 
       def self.available?(project)
@@ -43,9 +43,9 @@ module Gitlab
         environment = project.environments.find_by(name: from)
         return unless environment
 
-        actions = environment.actions_for(to).select do |action|
+        actions = environment.actions_for(to).select { |action|
           action.starts_environment?
-        end
+        }
 
         if actions.many?
           actions.find { |action| action.name == to.to_s }

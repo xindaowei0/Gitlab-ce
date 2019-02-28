@@ -25,11 +25,19 @@ module Gitlab
 
             full_line = line.delete("\n")
 
-            if line =~ /^@@ -/
+            if /^@@ -/.match?(line)
               type = "match"
 
-              line_old = line.match(/\-[0-9]*/)[0].to_i.abs rescue 0
-              line_new = line.match(/\+[0-9]*/)[0].to_i.abs rescue 0
+              line_old = begin
+                           line.match(/\-[0-9]*/)[0].to_i.abs
+                         rescue
+                           0
+                         end
+              line_new = begin
+                           line.match(/\+[0-9]*/)[0].to_i.abs
+                         rescue
+                           0
+                         end
 
               next if line_old <= 1 && line_new <= 1 # top of file
 
@@ -71,9 +79,9 @@ module Gitlab
       private
 
       def filename?(line)
-        line.start_with?( '--- /dev/null', '+++ /dev/null', '--- a', '+++ b',
-                          '+++ a', # The line will start with `+++ a` in the reverse diff of an orphan commit
-                          '--- /tmp/diffy', '+++ /tmp/diffy')
+        line.start_with?("--- /dev/null", "+++ /dev/null", "--- a", "+++ b",
+          "+++ a", # The line will start with `+++ a` in the reverse diff of an orphan commit
+          "--- /tmp/diffy", "+++ /tmp/diffy")
       end
 
       def identification_type(line)
@@ -82,8 +90,6 @@ module Gitlab
           "new"
         when "-"
           "old"
-        else
-          nil
         end
       end
     end

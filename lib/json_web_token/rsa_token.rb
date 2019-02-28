@@ -12,9 +12,9 @@ module JSONWebToken
     def encoded
       headers = {
         kid: kid,
-        typ: 'JWT'
+        typ: "JWT",
       }
-      JWT.encode(payload, key, 'RS256', headers)
+      JWT.encode(payload, key, "RS256", headers)
     end
 
     private
@@ -39,7 +39,7 @@ module JSONWebToken
       kid = Base32.encode(kid[0..29])
 
       # insert colon every 4 characters
-      kid.scan(/.{4}/).join(':')
+      kid.scan(/.{4}/).join(":")
     end
   end
 end

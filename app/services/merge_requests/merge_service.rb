@@ -11,7 +11,7 @@ module MergeRequests
     delegate :merge_jid, :state, to: :@merge_request
 
     def execute(merge_request)
-      if project.merge_requests_ff_only_enabled && !self.is_a?(FfMergeService)
+      if project.merge_requests_ff_only_enabled && !is_a?(FfMergeService)
         FfMergeService.new(project, current_user, params).execute(merge_request)
         return
       end
@@ -41,7 +41,7 @@ module MergeRequests
 
     def authorization_check!
       unless @merge_request.can_be_merged_by?(current_user)
-        raise_error('You are not allowed to merge this merge request')
+        raise_error("You are not allowed to merge this merge request")
       end
     end
 
@@ -50,11 +50,11 @@ module MergeRequests
 
       error =
         if @merge_request.should_be_rebased?
-          'Only fast-forward merge is allowed for your project. Please update your source branch'
+          "Only fast-forward merge is allowed for your project. Please update your source branch"
         elsif !@merge_request.mergeable?
-          'Merge request is not mergeable'
+          "Merge request is not mergeable"
         elsif !source
-          'No source for merge'
+          "No source for merge"
         end
 
       raise_error(error) if error
@@ -67,7 +67,7 @@ module MergeRequests
       if commit_id
         log_info("Git merge finished on JID #{merge_jid} commit #{commit_id}")
       else
-        raise_error('Conflicts detected during merge')
+        raise_error("Conflicts detected during merge")
       end
 
       merge_request.update!(merge_commit_sha: commit_id)
@@ -77,10 +77,10 @@ module MergeRequests
       repository.merge(current_user, source, merge_request, commit_message)
     rescue Gitlab::Git::PreReceiveError => e
       handle_merge_error(log_message: e.message)
-      raise_error('Something went wrong during merge pre-receive hook')
+      raise_error("Something went wrong during merge pre-receive hook")
     rescue => e
       handle_merge_error(log_message: e.message)
-      raise_error('Something went wrong during merge')
+      raise_error("Something went wrong during merge")
     ensure
       merge_request.update!(in_progress_merge_commit_sha: nil)
     end
@@ -108,7 +108,7 @@ module MergeRequests
     # or the source branch may have been updated, or the user may not have permission
     #
     def delete_source_branch?
-      params.fetch('should_remove_source_branch', @merge_request.force_remove_source_branch?) &&
+      params.fetch("should_remove_source_branch", @merge_request.force_remove_source_branch?) &&
         @merge_request.can_remove_source_branch?(branch_deletion_user)
     end
 

@@ -6,17 +6,17 @@ module QA
       class WikiPush < Repository::Push
         attribute :wiki do
           Wiki.fabricate! do |resource|
-            resource.title = 'Home'
-            resource.content = '# My First Wiki Content'
-            resource.message = 'Update home'
+            resource.title = "Home"
+            resource.content = "# My First Wiki Content"
+            resource.message = "Update home"
           end
         end
 
         def initialize
-          @file_name = 'Home.md'
-          @file_content = '# Welcome to My Wiki'
-          @commit_message = 'Updating Home Page'
-          @branch_name = 'master'
+          @file_name = "Home.md"
+          @file_content = "# Welcome to My Wiki"
+          @commit_message = "Updating Home Page"
+          @branch_name = "master"
           @new_branch = false
         end
 

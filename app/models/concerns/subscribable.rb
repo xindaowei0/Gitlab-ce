@@ -32,8 +32,8 @@ module Subscribable
 
   def subscribers(project)
     relation = subscriptions_available(project)
-                 .where(subscribed: true)
-                 .select(:user_id)
+      .where(subscribed: true)
+      .select(:user_id)
 
     User.where(id: relation)
   end

@@ -3,9 +3,9 @@
 module Clusters
   module Applications
     class CertManager < ActiveRecord::Base
-      VERSION = 'v0.5.2'.freeze
+      VERSION = "v0.5.2"
 
-      self.table_name = 'clusters_applications_cert_managers'
+      self.table_name = "clusters_applications_cert_managers"
 
       include ::Clusters::Concerns::ApplicationCore
       include ::Clusters::Concerns::ApplicationStatus
@@ -21,12 +21,12 @@ module Clusters
       validates :email, presence: true
 
       def chart
-        'stable/cert-manager'
+        "stable/cert-manager"
       end
 
       def install_command
         Gitlab::Kubernetes::Helm::InstallCommand.new(
-          name: 'certmanager',
+          name: "certmanager",
           version: VERSION,
           rbac: cluster.platform_kubernetes_rbac?,
           chart: chart,
@@ -43,7 +43,7 @@ module Clusters
 
       def cluster_issuer_file
         {
-          'cluster_issuer.yaml': cluster_issuer_yaml_content
+          'cluster_issuer.yaml': cluster_issuer_yaml_content,
         }
       end
 
@@ -56,11 +56,11 @@ module Clusters
       end
 
       def cluster_issue_overlay
-        { "spec" => { "acme" => { "email" => self.email } } }
+        {"spec" => {"acme" => {"email" => email}}}
       end
 
       def cluster_issuer_file_path
-        Rails.root.join('vendor', 'cert_manager', 'cluster_issuer.yaml')
+        Rails.root.join("vendor", "cert_manager", "cluster_issuer.yaml")
       end
     end
   end

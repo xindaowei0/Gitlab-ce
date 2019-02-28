@@ -6,11 +6,11 @@ module Gitlab
       module Pipeline
         class Blocked < Status::Extended
           def text
-            s_('CiStatusText|blocked')
+            s_("CiStatusText|blocked")
           end
 
           def label
-            s_('CiStatusLabel|waiting for manual action')
+            s_("CiStatusLabel|waiting for manual action")
           end
 
           def self.matches?(pipeline, user)

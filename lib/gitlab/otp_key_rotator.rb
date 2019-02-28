@@ -56,7 +56,7 @@ module Gitlab
     def rollback!
       ActiveRecord::Base.transaction do
         CSV.foreach(filename, headers: HEADERS, return_headers: false) do |row|
-          User.where(id: row['user_id']).update_all(encrypted_otp_secret: row['old_value'])
+          User.where(id: row["user_id"]).update_all(encrypted_otp_secret: row["old_value"])
         end
       end
     end
@@ -76,7 +76,7 @@ module Gitlab
         iv: user[:iv].unpack("m").join,
         salt: user[:salt].unpack("m").join,
         algorithm: otp_secret_settings[:algorithm],
-        insecure_mode: otp_secret_settings[:insecure_mode]
+        insecure_mode: otp_secret_settings[:insecure_mode],
       }
 
       decrypted = Encryptor.decrypt(original, opts.merge(key: old_key))

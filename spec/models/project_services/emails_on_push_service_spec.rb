@@ -1,8 +1,8 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe EmailsOnPushService do
-  describe 'Validations' do
-    context 'when service is active' do
+  describe "Validations" do
+    context "when service is active" do
       before do
         subject.active = true
       end
@@ -10,7 +10,7 @@ describe EmailsOnPushService do
       it { is_expected.to validate_presence_of(:recipients) }
     end
 
-    context 'when service is inactive' do
+    context "when service is inactive" do
       before do
         subject.active = false
       end

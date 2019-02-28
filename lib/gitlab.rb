@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
-require_dependency 'gitlab/popen'
+require_dependency "gitlab/popen"
 
 module Gitlab
   def self.root
-    Pathname.new(File.expand_path('..', __dir__))
+    Pathname.new(File.expand_path("..", __dir__))
   end
 
   def self.version_info
@@ -12,7 +12,7 @@ module Gitlab
   end
 
   def self.pre_release?
-    VERSION.include?('pre')
+    VERSION.include?("pre")
   end
 
   def self.config
@@ -29,13 +29,13 @@ module Gitlab
         if result.status.success?
           result.stdout.chomp.freeze
         else
-          "Unknown".freeze
+          "Unknown"
         end
       end
     end
   end
 
-  COM_URL = 'https://gitlab.com'.freeze
+  COM_URL = "https://gitlab.com"
   APP_DIRS_PATTERN = %r{^/?(app|config|ee|lib|spec|\(\w*\))}
   SUBDOMAIN_REGEX = %r{\Ahttps://[a-z0-9]+\.gitlab\.com\z}
   VERSION = File.read(root.join("VERSION")).strip.freeze
@@ -47,7 +47,7 @@ module Gitlab
   end
 
   def self.org?
-    Gitlab.config.gitlab.url == 'https://dev.gitlab.org'
+    Gitlab.config.gitlab.url == "https://dev.gitlab.org"
   end
 
   def self.gl_subdomain?
@@ -59,10 +59,10 @@ module Gitlab
   end
 
   def self.process_name
-    return 'sidekiq' if Sidekiq.server?
-    return 'console' if defined?(Rails::Console)
-    return 'test' if Rails.env.test?
+    return "sidekiq" if Sidekiq.server?
+    return "console" if defined?(Rails::Console)
+    return "test" if Rails.env.test?
 
-    'web'
+    "web"
   end
 end

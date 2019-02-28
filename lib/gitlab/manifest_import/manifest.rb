@@ -22,16 +22,16 @@ module Gitlab
         @parsed_xml = Nokogiri::XML(file) { |config| config.strict }
         @errors = []
       rescue Nokogiri::XML::SyntaxError
-        @errors = ['The uploaded file is not a valid XML file.']
+        @errors = ["The uploaded file is not a valid XML file."]
       end
 
       def projects
         raw_projects.each_with_index.map do |project, i|
           {
             id: i,
-            name: project['name'],
-            path: project['path'],
-            url: repository_url(project['name'])
+            name: project["name"],
+            path: project["path"],
+            url: repository_url(project["name"]),
           }
         end
       end
@@ -40,11 +40,11 @@ module Gitlab
         return false if @errors.any?
 
         unless validate_remote
-          @errors << 'Make sure a <remote> tag is present and is valid.'
+          @errors << "Make sure a <remote> tag is present and is valid."
         end
 
         unless validate_projects
-          @errors << 'Make sure every <project> tag has name and path attributes.'
+          @errors << "Make sure every <project> tag has name and path attributes."
         end
 
         @errors.empty?
@@ -60,7 +60,7 @@ module Gitlab
 
       def validate_projects
         raw_projects.all? do |project|
-          project['name'] && project['path']
+          project["name"] && project["path"]
         end
       end
 
@@ -71,12 +71,12 @@ module Gitlab
       def remote
         return @remote if defined?(@remote)
 
-        remote_tag = parsed_xml.css('manifest > remote').first
-        @remote = remote_tag['review'] if remote_tag
+        remote_tag = parsed_xml.css("manifest > remote").first
+        @remote = remote_tag["review"] if remote_tag
       end
 
       def raw_projects
-        @raw_projects ||= parsed_xml.css('manifest > project')
+        @raw_projects ||= parsed_xml.css("manifest > project")
       end
     end
   end

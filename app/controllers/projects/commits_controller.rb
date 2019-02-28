@@ -25,14 +25,15 @@ class Projects::CommitsController < Projects::ApplicationController
 
     respond_to do |format|
       format.html
-      format.atom { render layout: 'xml.atom' }
+      format.atom { render layout: "xml.atom" }
 
       format.json do
         pager_json(
-          'projects/commits/_commits',
+          "projects/commits/_commits",
           @commits.size,
           project: @project,
-          ref: @ref)
+          ref: @ref
+        )
       end
     end
   end
@@ -45,9 +46,9 @@ class Projects::CommitsController < Projects::ApplicationController
           signatures: @commits.select(&:has_signature?).map do |commit|
             {
               commit_sha: commit.sha,
-              html: view_to_html_string('projects/commit/_signature', signature: commit.signature)
+              html: view_to_html_string("projects/commit/_signature", signature: commit.signature),
             }
-          end
+          end,
         }
       end
     end
@@ -76,6 +77,6 @@ class Projects::CommitsController < Projects::ApplicationController
   end
 
   def whitelist_query_limiting
-    Gitlab::QueryLimiting.whitelist('https://gitlab.com/gitlab-org/gitlab-ce/issues/42330')
+    Gitlab::QueryLimiting.whitelist("https://gitlab.com/gitlab-org/gitlab-ce/issues/42330")
   end
 end

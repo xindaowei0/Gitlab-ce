@@ -7,7 +7,7 @@ describe IssuesHelper do
 
   describe "url_for_issue" do
     let(:issues_url) { ext_project.external_issue_tracker.issues_url}
-    let(:ext_expected) { issues_url.gsub(':id', issue.iid.to_s).gsub(':project_id', ext_project.id.to_s) }
+    let(:ext_expected) { issues_url.gsub(":id", issue.iid.to_s).gsub(":project_id", ext_project.id.to_s) }
     let(:int_expected) { polymorphic_path([@project.namespace, @project, issue]) }
 
     it "returns internal path if used internal tracker" do
@@ -34,16 +34,16 @@ describe IssuesHelper do
       expect(url_for_issue(issue.iid)).to eq ""
     end
 
-    it 'returns an empty string if issue_url is invalid' do
-      expect(project).to receive_message_chain('issues_tracker.issue_url') { 'javascript:alert("foo");' }
+    it "returns an empty string if issue_url is invalid" do
+      expect(project).to receive_message_chain("issues_tracker.issue_url") { 'javascript:alert("foo");' }
 
-      expect(url_for_issue(issue.iid, project)).to eq ''
+      expect(url_for_issue(issue.iid, project)).to eq ""
     end
 
-    it 'returns an empty string if issue_path is invalid' do
-      expect(project).to receive_message_chain('issues_tracker.issue_path') { 'javascript:alert("foo");' }
+    it "returns an empty string if issue_path is invalid" do
+      expect(project).to receive_message_chain("issues_tracker.issue_path") { 'javascript:alert("foo");' }
 
-      expect(url_for_issue(issue.iid, project, only_path: true)).to eq ''
+      expect(url_for_issue(issue.iid, project, only_path: true)).to eq ""
     end
 
     describe "when external tracker was enabled and then config removed" do
@@ -58,35 +58,35 @@ describe IssuesHelper do
     end
   end
 
-  describe '#award_user_list' do
+  describe "#award_user_list" do
     it "returns a comma-separated list of the first X users" do
-      user = build_stubbed(:user, name: 'Joe')
+      user = build_stubbed(:user, name: "Joe")
       awards = Array.new(3, build_stubbed(:award_emoji, user: user))
 
       expect(award_user_list(awards, nil, limit: 3))
-        .to eq('Joe, Joe, and Joe')
+        .to eq("Joe, Joe, and Joe")
     end
 
     it "displays the current user's name as 'You'" do
-      user = build_stubbed(:user, name: 'Joe')
+      user = build_stubbed(:user, name: "Joe")
       award = build_stubbed(:award_emoji, user: user)
 
-      expect(award_user_list([award], user)).to eq('You')
-      expect(award_user_list([award], nil)).to eq 'Joe'
+      expect(award_user_list([award], user)).to eq("You")
+      expect(award_user_list([award], nil)).to eq "Joe"
     end
 
     it "truncates lists" do
-      user = build_stubbed(:user, name: 'Jane')
+      user = build_stubbed(:user, name: "Jane")
       awards = Array.new(5, build_stubbed(:award_emoji, user: user))
 
       expect(award_user_list(awards, nil, limit: 3))
-        .to eq('Jane, Jane, Jane, and 2 more.')
+        .to eq("Jane, Jane, Jane, and 2 more.")
     end
 
     it "displays the current user in front of other users" do
       current_user = build_stubbed(:user)
       my_award = build_stubbed(:award_emoji, user: current_user)
-      award = build_stubbed(:award_emoji, user: build_stubbed(:user, name: 'Jane'))
+      award = build_stubbed(:award_emoji, user: build_stubbed(:user, name: "Jane"))
       awards = Array.new(5, award).push(my_award)
 
       expect(award_user_list(awards, current_user, limit: 2))
@@ -94,7 +94,7 @@ describe IssuesHelper do
     end
   end
 
-  describe '#award_state_class' do
+  describe "#award_state_class" do
     let!(:upvote) { create(:award_emoji) }
     let(:awardable) { upvote.awardable }
     let(:user) { upvote.user }
@@ -127,8 +127,8 @@ describe IssuesHelper do
 
   describe "awards_sort" do
     it "sorts a hash so thumbsup and thumbsdown are always on top" do
-      data = { "thumbsdown" => "some value", "lifter" => "some value", "thumbsup" => "some value" }
-      expect(awards_sort(data).keys).to eq(%w(thumbsup thumbsdown lifter))
+      data = {"thumbsdown" => "some value", "lifter" => "some value", "thumbsup" => "some value"}
+      expect(awards_sort(data).keys).to eq(%w[thumbsup thumbsdown lifter])
     end
   end
 
@@ -164,20 +164,20 @@ describe IssuesHelper do
     end
   end
 
-  describe '#show_new_issue_link?' do
+  describe "#show_new_issue_link?" do
     before do
       allow(helper).to receive(:current_user)
     end
 
-    it 'is false when no project there is no project' do
+    it "is false when no project there is no project" do
       expect(helper.show_new_issue_link?(nil)).to be_falsey
     end
 
-    it 'is true when there is a project and no logged in user' do
+    it "is true when there is a project and no logged in user" do
       expect(helper.show_new_issue_link?(build(:project))).to be_truthy
     end
 
-    it 'is true when the current user does not have access to the project' do
+    it "is true when the current user does not have access to the project" do
       project = build(:project)
       allow(helper).to receive(:current_user).and_return(project.owner)
 

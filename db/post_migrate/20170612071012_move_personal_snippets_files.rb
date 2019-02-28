@@ -9,8 +9,8 @@ class MovePersonalSnippetsFiles < ActiveRecord::Migration[4.2]
   def up
     return unless file_storage?
 
-    @source_relative_location = File.join('/uploads', 'personal_snippet')
-    @destination_relative_location = File.join('/uploads', '-', 'system', 'personal_snippet')
+    @source_relative_location = File.join("/uploads", "personal_snippet")
+    @destination_relative_location = File.join("/uploads", "-", "system", "personal_snippet")
 
     move_personal_snippet_files
   end
@@ -18,8 +18,8 @@ class MovePersonalSnippetsFiles < ActiveRecord::Migration[4.2]
   def down
     return unless file_storage?
 
-    @source_relative_location = File.join('/uploads', '-', 'system', 'personal_snippet')
-    @destination_relative_location = File.join('/uploads', 'personal_snippet')
+    @source_relative_location = File.join("/uploads", "-", "system", "personal_snippet")
+    @destination_relative_location = File.join("/uploads", "personal_snippet")
 
     move_personal_snippet_files
   end
@@ -28,12 +28,12 @@ class MovePersonalSnippetsFiles < ActiveRecord::Migration[4.2]
     query = "SELECT uploads.path, uploads.model_id, snippets.description FROM uploads "\
             "INNER JOIN snippets ON snippets.id = uploads.model_id WHERE uploader = 'PersonalFileUploader'"
     select_all(query).each do |upload|
-      secret = upload['path'].split('/')[0]
-      file_name = upload['path'].split('/')[1]
+      secret = upload["path"].split("/")[0]
+      file_name = upload["path"].split("/")[1]
 
-      next unless move_file(upload['model_id'], secret, file_name)
+      next unless move_file(upload["model_id"], secret, file_name)
 
-      update_markdown(upload['model_id'], secret, file_name, upload['description'])
+      update_markdown(upload["model_id"], secret, file_name, upload["description"])
     end
   end
 
@@ -75,15 +75,15 @@ class MovePersonalSnippetsFiles < ActiveRecord::Migration[4.2]
     query = "SELECT id, note FROM notes WHERE noteable_id = #{snippet_id} "\
             "AND noteable_type = 'Snippet' AND note IS NOT NULL"
     select_all(query).each do |note|
-      text = note['note'].gsub(source_markdown, destination_markdown)
+      text = note["note"].gsub(source_markdown, destination_markdown)
       quoted_text = quote_string(text)
 
-      execute("UPDATE notes SET note = '#{quoted_text}', note_html = NULL WHERE id = #{note['id']}")
+      execute("UPDATE notes SET note = '#{quoted_text}', note_html = NULL WHERE id = #{note["id"]}")
     end
   end
 
   def base_directory
-    File.join(Rails.root, 'public')
+    File.join(Rails.root, "public")
   end
 
   def file_storage?

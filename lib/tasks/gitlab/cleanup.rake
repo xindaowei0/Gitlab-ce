@@ -1,5 +1,6 @@
 # frozen_string_literal: true
-require 'set'
+
+require "set"
 
 namespace :gitlab do
   namespace :cleanup do
@@ -12,7 +13,7 @@ namespace :gitlab do
         all_dirs = Gitlab::GitalyClient::StorageService
           .new(server.storage)
           .list_directories(depth: 0)
-          .reject { |dir| dir.ends_with?('.git') || namespaces.include?(File.basename(dir)) }
+          .reject { |dir| dir.ends_with?(".git") || namespaces.include?(File.basename(dir)) }
 
         puts "Looking for directories to remove... "
         all_dirs.each do |dir_path|
@@ -22,7 +23,7 @@ namespace :gitlab do
                 .remove(dir_path)
 
               puts "Removed...#{dir_path}"
-            rescue StandardError => e
+            rescue => e
               puts "Cannot remove #{dir_path}: #{e.message}".color(:red)
             end
           else
@@ -45,7 +46,7 @@ namespace :gitlab do
           .new(server.storage)
           .list_directories
           .each do |path|
-          repo_with_namespace = path.chomp('.git').chomp('.wiki')
+          repo_with_namespace = path.chomp(".git").chomp(".wiki")
 
           # TODO ignoring hashed repositories for now.  But revisit to fully support
           # possible orphaned hashed repos
@@ -53,13 +54,13 @@ namespace :gitlab do
           next if Project.find_by_full_path(repo_with_namespace)
 
           new_path = path + move_suffix
-          puts path.inspect + ' -> ' + new_path.inspect
+          puts path.inspect + " -> " + new_path.inspect
 
           begin
             Gitlab::GitalyClient::NamespaceService
               .new(server.storage)
               .rename(path, new_path)
-          rescue StandardError => e
+          rescue => e
             puts "Error occured while moving the repository: #{e.message}".color(:red)
           end
         end
@@ -69,7 +70,7 @@ namespace :gitlab do
     desc "GitLab | Cleanup | Block users that have been removed in LDAP"
     task block_removed_ldap_users: :gitlab_environment do
       warn_user_is_not_gitlab
-      block_flag = ENV['BLOCK']
+      block_flag = ENV["BLOCK"]
 
       User.find_each do |user|
         next unless user.ldap_user?
@@ -105,7 +106,7 @@ namespace :gitlab do
       end
     end
 
-    desc 'GitLab | Cleanup | Clean orphan remote upload files that do not exist in the db'
+    desc "GitLab | Cleanup | Clean orphan remote upload files that do not exist in the db"
     task remote_upload_files: :environment do
       cleaner = Gitlab::Cleanup::RemoteUploads.new(logger: logger)
       cleaner.run!(dry_run: dry_run?)
@@ -116,23 +117,23 @@ namespace :gitlab do
     end
 
     def remove?
-      ENV['REMOVE'] == 'true'
+      ENV["REMOVE"] == "true"
     end
 
     def dry_run?
-      ENV['DRY_RUN'] != 'false'
+      ENV["DRY_RUN"] != "false"
     end
 
     def logger
       return @logger if defined?(@logger)
 
       @logger = if Rails.env.development? || Rails.env.production?
-                  Logger.new(STDOUT).tap do |stdout_logger|
-                    stdout_logger.extend(ActiveSupport::Logger.broadcast(Rails.logger))
-                  end
-                else
-                  Rails.logger
-                end
+        Logger.new(STDOUT).tap do |stdout_logger|
+          stdout_logger.extend(ActiveSupport::Logger.broadcast(Rails.logger))
+        end
+      else
+        Rails.logger
+      end
     end
   end
 end

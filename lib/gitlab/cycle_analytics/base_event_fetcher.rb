@@ -18,9 +18,9 @@ module Gitlab
       def fetch
         update_author!
 
-        event_result.map do |event|
-          serialize(event) if has_permission?(event['id'])
-        end.compact
+        event_result.map { |event|
+          serialize(event) if has_permission?(event["id"])
+        }.compact
       end
 
       def order
@@ -30,9 +30,9 @@ module Gitlab
       private
 
       def update_author!
-        return unless event_result.any? && event_result.first['author_id']
+        return unless event_result.any? && event_result.first["author_id"]
 
-        Updater.update!(event_result, from: 'author_id', to: 'author', klass: User)
+        Updater.update!(event_result, from: "author_id", to: "author", klass: User)
       end
 
       def event_result
@@ -42,7 +42,7 @@ module Gitlab
       def events_query
         diff_fn = subtract_datetimes_diff(base_query, @options[:start_time_attrs], @options[:end_time_attrs])
 
-        base_query.project(extract_diff_epoch(diff_fn).as('total_time'), *projections).order(order.desc).take(MAX_EVENTS)
+        base_query.project(extract_diff_epoch(diff_fn).as("total_time"), *projections).order(order.desc).take(MAX_EVENTS)
       end
 
       def default_order
@@ -50,7 +50,7 @@ module Gitlab
       end
 
       def serialize(_event)
-        raise NotImplementedError.new("Expected #{self.name} to implement serialize(event)")
+        raise NotImplementedError.new("Expected #{name} to implement serialize(event)")
       end
 
       def has_permission?(id)
@@ -64,7 +64,7 @@ module Gitlab
       end
 
       def event_result_ids
-        event_result.map { |event| event['id'] }
+        event_result.map { |event| event["id"] }
       end
     end
   end

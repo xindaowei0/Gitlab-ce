@@ -9,14 +9,14 @@ module Ci
     ignore_column :deleted_at
 
     belongs_to :project
-    belongs_to :owner, class_name: 'User'
-    has_one :last_pipeline, -> { order(id: :desc) }, class_name: 'Ci::Pipeline'
+    belongs_to :owner, class_name: "User"
+    has_one :last_pipeline, -> { order(id: :desc) }, class_name: "Ci::Pipeline"
     has_many :pipelines
-    has_many :variables, class_name: 'Ci::PipelineScheduleVariable', validate: false
+    has_many :variables, class_name: "Ci::PipelineScheduleVariable", validate: false
 
-    validates :cron, unless: :importing?, cron: true, presence: { unless: :importing? }
-    validates :cron_timezone, cron_timezone: true, presence: { unless: :importing? }
-    validates :ref, presence: { unless: :importing? }
+    validates :cron, unless: :importing?, cron: true, presence: {unless: :importing?}
+    validates :cron_timezone, cron_timezone: true, presence: {unless: :importing?}
+    validates :ref, presence: {unless: :importing?}
     validates :description, presence: true
     validates :variables, variable_duplicates: true
 
@@ -54,10 +54,11 @@ module Ci
     end
 
     def real_next_run(
-        worker_cron: Settings.cron_jobs['pipeline_schedule_worker']['cron'],
-        worker_time_zone: Time.zone.name)
+      worker_cron: Settings.cron_jobs["pipeline_schedule_worker"]["cron"],
+      worker_time_zone: Time.zone.name
+    )
       Gitlab::Ci::CronParser.new(worker_cron, worker_time_zone)
-                            .next_time_from(next_run_at)
+        .next_time_from(next_run_at)
     end
 
     def job_variables

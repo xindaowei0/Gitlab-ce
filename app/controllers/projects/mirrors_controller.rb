@@ -11,20 +11,20 @@ class Projects::MirrorsController < Projects::ApplicationController
   layout "project_settings"
 
   def show
-    redirect_to_repository_settings(project, anchor: 'js-push-remote-settings')
+    redirect_to_repository_settings(project, anchor: "js-push-remote-settings")
   end
 
   def update
     result = ::Projects::UpdateService.new(project, current_user, mirror_params).execute
 
     if result[:status] == :success
-      flash[:notice] = 'Mirroring settings were successfully updated.'
+      flash[:notice] = "Mirroring settings were successfully updated."
     else
-      flash[:alert] = project.errors.full_messages.join(', ').html_safe
+      flash[:alert] = project.errors.full_messages.join(", ").html_safe
     end
 
     respond_to do |format|
-      format.html { redirect_to_repository_settings(project, anchor: 'js-push-remote-settings') }
+      format.html { redirect_to_repository_settings(project, anchor: "js-push-remote-settings") }
       format.json do
         if project.errors.present?
           render json: project.errors, status: :unprocessable_entity
@@ -41,7 +41,7 @@ class Projects::MirrorsController < Projects::ApplicationController
       flash[:notice] = "The remote repository is being updated..."
     end
 
-    redirect_to_repository_settings(project, anchor: 'js-push-remote-settings')
+    redirect_to_repository_settings(project, anchor: "js-push-remote-settings")
   end
 
   def ssh_host_keys
@@ -49,7 +49,7 @@ class Projects::MirrorsController < Projects::ApplicationController
 
     if lookup.error.present?
       # Failed to read keys
-      render json: { message: lookup.error }, status: :bad_request
+      render json: {message: lookup.error}, status: :bad_request
     elsif lookup.known_hosts.nil?
       # Still working, come back later
       render body: nil, status: :no_content
@@ -57,7 +57,7 @@ class Projects::MirrorsController < Projects::ApplicationController
       render json: lookup
     end
   rescue ArgumentError => err
-    render json: { message: err.message }, status: :bad_request
+    render json: {message: err.message}, status: :bad_request
   end
 
   private
@@ -81,7 +81,7 @@ class Projects::MirrorsController < Projects::ApplicationController
         password
         ssh_known_hosts
         regenerate_ssh_private_key
-      ]
+      ],
     ]
   end
 

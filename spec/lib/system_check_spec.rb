@@ -1,5 +1,5 @@
-require 'spec_helper'
-require 'rake_helper'
+require "spec_helper"
+require "rake_helper"
 
 describe SystemCheck do
   class SimpleCheck < SystemCheck::BaseCheck
@@ -18,19 +18,19 @@ describe SystemCheck do
     silence_output
   end
 
-  describe '.run' do
+  describe ".run" do
     subject { described_class }
 
-    it 'detects execution of SimpleCheck' do
+    it "detects execution of SimpleCheck" do
       is_expected.to execute_check(SimpleCheck)
 
-      subject.run('Test', [SimpleCheck])
+      subject.run("Test", [SimpleCheck])
     end
 
-    it 'detects exclusion of OtherCheck in execution' do
+    it "detects exclusion of OtherCheck in execution" do
       is_expected.not_to execute_check(OtherCheck)
 
-      subject.run('Test', [SimpleCheck])
+      subject.run("Test", [SimpleCheck])
     end
   end
 end

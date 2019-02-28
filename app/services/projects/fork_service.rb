@@ -36,18 +36,18 @@ module Projects
 
     def fork_new_project
       new_params = {
-        visibility_level:       allowed_visibility_level,
-        description:            @project.description,
-        name:                   target_name,
-        path:                   target_path,
+        visibility_level: allowed_visibility_level,
+        description: @project.description,
+        name: target_name,
+        path: target_path,
         shared_runners_enabled: @project.shared_runners_enabled,
-        namespace_id:           target_namespace.id,
-        fork_network:           fork_network,
+        namespace_id: target_namespace.id,
+        fork_network: fork_network,
         # We need to assign the fork network membership after the project has
         # been instantiated to avoid ActiveRecord trying to create it when
         # initializing the project, as that would cause a foreign key constraint
         # exception.
-        relations_block:        -> (project) { build_fork_network_member(project) }
+        relations_block: ->(project) { build_fork_network_member(project) },
       }
 
       if @project.avatar.present? && @project.avatar.image?
@@ -79,7 +79,7 @@ module Projects
         fork_to_project.build_fork_network_member(forked_from_project: @project,
                                                   fork_network: fork_network)
       else
-        fork_to_project.errors.add(:forked_from_project_id, 'is forbidden')
+        fork_to_project.errors.add(:forked_from_project_id, "is forbidden")
       end
     end
 

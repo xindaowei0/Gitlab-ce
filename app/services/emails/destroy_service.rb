@@ -9,11 +9,11 @@ module Emails
     private
 
     def update_secondary_emails!
-      result = ::Users::UpdateService.new(@current_user, user: @user).execute do |user|
+      result = ::Users::UpdateService.new(@current_user, user: @user).execute { |user|
         user.update_secondary_emails!
-      end
+      }
 
-      result[:status] == 'success'
+      result[:status] == "success"
     end
   end
 end

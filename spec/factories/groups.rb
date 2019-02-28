@@ -1,8 +1,8 @@
 FactoryBot.define do
   factory :group, class: Group, parent: :namespace do
     sequence(:name) { |n| "group#{n}" }
-    path { name.downcase.gsub(/\s/, '_') }
-    type 'Group'
+    path { name.downcase.gsub(/\s/, "_") }
+    type "Group"
     owner nil
 
     after(:create) do |group|
@@ -26,7 +26,7 @@ FactoryBot.define do
     end
 
     trait :with_avatar do
-      avatar { fixture_file_upload('spec/fixtures/dk.png') }
+      avatar { fixture_file_upload("spec/fixtures/dk.png") }
     end
 
     trait :access_requestable do

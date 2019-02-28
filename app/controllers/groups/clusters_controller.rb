@@ -7,7 +7,7 @@ class Groups::ClustersController < Clusters::ClustersController
   prepend_before_action :check_group_clusters_feature_flag!
   requires_cross_project_access
 
-  layout 'group'
+  layout "group"
 
   private
 

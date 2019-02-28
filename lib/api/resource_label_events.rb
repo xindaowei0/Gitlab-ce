@@ -19,10 +19,10 @@ module API
       resource parent_type.pluralize.to_sym, requirements: API::NAMESPACE_OR_PROJECT_REQUIREMENTS do
         desc "Get a list of #{eventable_type.to_s.downcase} resource label events" do
           success Entities::ResourceLabelEvent
-          detail 'This feature was introduced in 11.3'
+          detail "This feature was introduced in 11.3"
         end
         params do
-          requires :eventable_id, types: [Integer, String], desc: 'The ID of the eventable'
+          requires :eventable_id, types: [Integer, String], desc: "The ID of the eventable"
           use :pagination
         end
 
@@ -37,11 +37,11 @@ module API
 
         desc "Get a single #{eventable_type.to_s.downcase} resource label event" do
           success Entities::ResourceLabelEvent
-          detail 'This feature was introduced in 11.3'
+          detail "This feature was introduced in 11.3"
         end
         params do
-          requires :event_id, type: String, desc: 'The ID of a resource label event'
-          requires :eventable_id, types: [Integer, String], desc: 'The ID of the eventable'
+          requires :event_id, type: String, desc: "The ID of a resource label event"
+          requires :eventable_id, types: [Integer, String], desc: "The ID of the eventable"
         end
         get ":id/#{eventables_str}/:eventable_id/resource_label_events/:event_id" do
           eventable = find_noteable(parent_type, eventables_str, params[:eventable_id])

@@ -1,4 +1,4 @@
-require('spec_helper')
+require("spec_helper")
 
 describe Projects::Settings::CiCdController do
   set(:user) { create(:user) }
@@ -10,15 +10,15 @@ describe Projects::Settings::CiCdController do
     sign_in(user)
   end
 
-  describe 'GET show' do
-    it 'renders show with 200 status code' do
-      get :show, params: { namespace_id: project.namespace, project_id: project }
+  describe "GET show" do
+    it "renders show with 200 status code" do
+      get :show, params: {namespace_id: project.namespace, project_id: project}
 
       expect(response).to have_gitlab_http_status(200)
       expect(response).to render_template(:show)
     end
 
-    context 'with group runners' do
+    context "with group runners" do
       let(:parent_group) { create(:group) }
       let(:group) { create(:group, parent: parent_group) }
       let(:group_runner) { create(:ci_runner, :group, groups: [group]) }
@@ -26,17 +26,17 @@ describe Projects::Settings::CiCdController do
       let!(:project_runner) { create(:ci_runner, :project, projects: [other_project]) }
       let!(:shared_runner) { create(:ci_runner, :instance) }
 
-      it 'sets assignable project runners only' do
+      it "sets assignable project runners only" do
         group.add_maintainer(user)
 
-        get :show, params: { namespace_id: project.namespace, project_id: project }
+        get :show, params: {namespace_id: project.namespace, project_id: project}
 
         expect(assigns(:assignable_runners)).to contain_exactly(project_runner)
       end
     end
   end
 
-  describe '#reset_cache' do
+  describe "#reset_cache" do
     before do
       sign_in(user)
 
@@ -45,28 +45,28 @@ describe Projects::Settings::CiCdController do
       allow(ResetProjectCacheService).to receive_message_chain(:new, :execute).and_return(true)
     end
 
-    subject { post :reset_cache, params: { namespace_id: project.namespace, project_id: project }, format: :json }
+    subject { post :reset_cache, params: {namespace_id: project.namespace, project_id: project}, format: :json }
 
-    it 'calls reset project cache service' do
+    it "calls reset project cache service" do
       expect(ResetProjectCacheService).to receive_message_chain(:new, :execute)
 
       subject
     end
 
-    context 'when service returns successfully' do
-      it 'returns a success header' do
+    context "when service returns successfully" do
+      it "returns a success header" do
         subject
 
         expect(response).to have_gitlab_http_status(:ok)
       end
     end
 
-    context 'when service does not return successfully' do
+    context "when service does not return successfully" do
       before do
         allow(ResetProjectCacheService).to receive_message_chain(:new, :execute).and_return(false)
       end
 
-      it 'returns an error header' do
+      it "returns an error header" do
         subject
 
         expect(response).to have_gitlab_http_status(:bad_request)
@@ -74,45 +74,45 @@ describe Projects::Settings::CiCdController do
     end
   end
 
-  describe 'PUT #reset_registration_token' do
-    subject { put :reset_registration_token, params: { namespace_id: project.namespace, project_id: project } }
-    it 'resets runner registration token' do
+  describe "PUT #reset_registration_token" do
+    subject { put :reset_registration_token, params: {namespace_id: project.namespace, project_id: project} }
+    it "resets runner registration token" do
       expect { subject }.to change { project.reload.runners_token }
     end
 
-    it 'redirects the user to admin runners page' do
+    it "redirects the user to admin runners page" do
       subject
 
       expect(response).to redirect_to(namespace_project_settings_ci_cd_path)
     end
   end
 
-  describe 'PATCH update' do
-    let(:params) { { ci_config_path: '' } }
+  describe "PATCH update" do
+    let(:params) { {ci_config_path: ""} }
 
     subject do
       patch :update,
-            params: {
-              namespace_id: project.namespace.to_param,
-              project_id: project,
-              project: params
-            }
+        params: {
+          namespace_id: project.namespace.to_param,
+          project_id: project,
+          project: params,
+        }
     end
 
-    it 'redirects to the settings page' do
+    it "redirects to the settings page" do
       subject
 
       expect(response).to have_gitlab_http_status(302)
       expect(flash[:notice]).to eq("Pipelines settings for '#{project.name}' were successfully updated.")
     end
 
-    context 'when updating the auto_devops settings' do
-      let(:params) { { auto_devops_attributes: { enabled: '', domain: 'mepmep.md' } } }
+    context "when updating the auto_devops settings" do
+      let(:params) { {auto_devops_attributes: {enabled: "", domain: "mepmep.md"}} }
 
-      context 'following the instance default' do
-        let(:params) { { auto_devops_attributes: { enabled: '' } } }
+      context "following the instance default" do
+        let(:params) { {auto_devops_attributes: {enabled: ""}} }
 
-        it 'allows enabled to be set to nil' do
+        it "allows enabled to be set to nil" do
           subject
           project_auto_devops.reload
 
@@ -120,33 +120,33 @@ describe Projects::Settings::CiCdController do
         end
       end
 
-      context 'when run_auto_devops_pipeline is true' do
+      context "when run_auto_devops_pipeline is true" do
         before do
           expect_any_instance_of(Projects::UpdateService).to receive(:run_auto_devops_pipeline?).and_return(true)
         end
 
-        context 'when the project repository is empty' do
-          it 'sets a warning flash' do
+        context "when the project repository is empty" do
+          it "sets a warning flash" do
             expect(subject).to set_flash[:warning]
           end
 
-          it 'does not queue a CreatePipelineWorker' do
+          it "does not queue a CreatePipelineWorker" do
             expect(CreatePipelineWorker).not_to receive(:perform_async).with(project.id, user.id, project.default_branch, :web, any_args)
 
             subject
           end
         end
 
-        context 'when the project repository is not empty' do
+        context "when the project repository is not empty" do
           let(:project) { create(:project, :repository) }
 
-          it 'sets a success flash' do
+          it "sets a success flash" do
             allow(CreatePipelineWorker).to receive(:perform_async).with(project.id, user.id, project.default_branch, :web, any_args)
 
             expect(subject).to set_flash[:success]
           end
 
-          it 'queues a CreatePipelineWorker' do
+          it "queues a CreatePipelineWorker" do
             expect(CreatePipelineWorker).to receive(:perform_async).with(project.id, user.id, project.default_branch, :web, any_args)
 
             subject
@@ -154,12 +154,12 @@ describe Projects::Settings::CiCdController do
         end
       end
 
-      context 'when run_auto_devops_pipeline is not true' do
+      context "when run_auto_devops_pipeline is not true" do
         before do
           expect_any_instance_of(Projects::UpdateService).to receive(:run_auto_devops_pipeline?).and_return(false)
         end
 
-        it 'does not queue a CreatePipelineWorker' do
+        it "does not queue a CreatePipelineWorker" do
           expect(CreatePipelineWorker).not_to receive(:perform_async).with(project.id, user.id, :web, any_args)
 
           subject
@@ -167,11 +167,11 @@ describe Projects::Settings::CiCdController do
       end
     end
 
-    context 'when updating general settings' do
-      context 'when build_timeout_human_readable is not specified' do
-        let(:params) { { build_timeout_human_readable: '' } }
+    context "when updating general settings" do
+      context "when build_timeout_human_readable is not specified" do
+        let(:params) { {build_timeout_human_readable: ""} }
 
-        it 'set default timeout' do
+        it "set default timeout" do
           subject
 
           project.reload
@@ -179,10 +179,10 @@ describe Projects::Settings::CiCdController do
         end
       end
 
-      context 'when build_timeout_human_readable is specified' do
-        let(:params) { { build_timeout_human_readable: '1h 30m' } }
+      context "when build_timeout_human_readable is specified" do
+        let(:params) { {build_timeout_human_readable: "1h 30m"} }
 
-        it 'set specified timeout' do
+        it "set specified timeout" do
           subject
 
           project.reload

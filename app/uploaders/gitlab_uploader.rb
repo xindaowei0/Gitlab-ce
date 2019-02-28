@@ -15,7 +15,7 @@ class GitlabUploader < CarrierWave::Uploader::Base
 
     # represent the directory namespacing at the class level
     def base_dir
-      options.fetch('base_dir', '')
+      options.fetch("base_dir", "")
     end
 
     def file_storage?
@@ -52,11 +52,11 @@ class GitlabUploader < CarrierWave::Uploader::Base
   end
 
   def cache_dir
-    File.join(root, base_dir, 'tmp/cache')
+    File.join(root, base_dir, "tmp/cache")
   end
 
   def work_dir
-    File.join(root, base_dir, 'tmp/work')
+    File.join(root, base_dir, "tmp/work")
   end
 
   def filename
@@ -74,7 +74,7 @@ class GitlabUploader < CarrierWave::Uploader::Base
   end
 
   def local_url
-    File.join('/', self.class.base_dir, dynamic_segment, filename)
+    File.join("/", self.class.base_dir, dynamic_segment, filename)
   end
 
   def cached_size

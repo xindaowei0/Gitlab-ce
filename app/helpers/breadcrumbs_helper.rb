@@ -5,7 +5,7 @@ module BreadcrumbsHelper
     @breadcrumbs_extra_links ||= []
     @breadcrumbs_extra_links.push({
       text: text,
-      link: link
+      link: link,
     })
   end
 

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'securerandom'
+require "securerandom"
 
 # Compare 2 refs for one repo or between repositories
 # and return Gitlab::Git::Compare object that responds to commits and diffs
@@ -18,8 +18,8 @@ class CompareService
     return unless raw_compare
 
     Compare.new(raw_compare,
-                target_project,
-                base_sha: base_sha,
-                straight: straight)
+      target_project,
+      base_sha: base_sha,
+      straight: straight)
   end
 end

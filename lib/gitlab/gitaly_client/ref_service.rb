@@ -220,7 +220,7 @@ module Gitlab
         request = Gitaly::GetTagMessagesRequest.new(repository: @gitaly_repo, tag_ids: tag_ids)
         response = GitalyClient.call(@repository.storage, :ref_service, :get_tag_messages, request, timeout: GitalyClient.fast_timeout)
 
-        messages = Hash.new { |h, k| h[k] = +''.b }
+        messages = Hash.new { |h, k| h[k] = +"".b }
         current_tag_id = nil
 
         response.each do |rpc_message|
@@ -239,7 +239,7 @@ module Gitlab
       end
 
       def sort_by_param(sort_by)
-        sort_by = 'name' if sort_by == 'name_asc'
+        sort_by = "name" if sort_by == "name_asc"
 
         enum_value = Gitaly::FindLocalBranchesRequest::SortBy.resolve(sort_by.upcase.to_sym)
         raise ArgumentError, "Invalid sort_by key `#{sort_by}`" unless enum_value
@@ -270,12 +270,12 @@ module Gitlab
       end
 
       def consume_find_all_remote_branches_response(remote_name, response)
-        remote_name += '/' unless remote_name.ends_with?('/')
+        remote_name += "/" unless remote_name.ends_with?("/")
 
         response.flat_map do |message|
           message.branches.map do |branch|
             target_commit = Gitlab::Git::Commit.decorate(@repository, branch.target_commit)
-            branch_name = branch.name.sub(remote_name, '')
+            branch_name = branch.name.sub(remote_name, "")
             Gitlab::Git::Branch.new(@repository, branch_name, branch.target_commit.id, target_commit)
           end
         end
@@ -291,7 +291,7 @@ module Gitlab
         # Git messages have no encoding enforcements. However, in the UI we only
         # handle UTF-8, so basically we cross our fingers that the message force
         # encoded to UTF-8 is readable.
-        message = response.commit_subject.dup.force_encoding('UTF-8')
+        message = response.commit_subject.dup.force_encoding("UTF-8")
 
         # NOTE: For ease of parsing in Gitaly, we have only the subject of
         # the commit and not the full message. This is ok, since all the
@@ -308,7 +308,7 @@ module Gitlab
           author_email: response.commit_author.email.dup,
           committed_date: Time.at(response.commit_committer.date.seconds),
           committer_name: response.commit_committer.name.dup,
-          committer_email: response.commit_committer.email.dup
+          committer_email: response.commit_committer.email.dup,
         }
 
         Gitlab::Git::Commit.decorate(@repository, hash)

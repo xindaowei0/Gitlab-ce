@@ -31,7 +31,7 @@ module Gitlab
         def ephemeral_response(message)
           response = {
             response_type: :ephemeral,
-            status: 200
+            status: 200,
           }.merge(message)
 
           format_response(response)
@@ -40,7 +40,7 @@ module Gitlab
         def in_channel_response(message)
           response = {
             response_type: :in_channel,
-            status: 200
+            status: 200,
           }.merge(message)
 
           format_response(response)
@@ -69,7 +69,7 @@ module Gitlab
             [
               @resource.project.namespace.becomes(Namespace),
               @resource.project,
-              @resource
+              @resource,
             ]
           )
         end

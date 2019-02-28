@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'Commit diff', :js do
+describe "Commit diff", :js do
   include RepoHelpers
 
   let(:user)          { create(:user) }
@@ -11,24 +11,24 @@ describe 'Commit diff', :js do
     sign_in user
   end
 
-  %w(inline parallel).each do |view|
+  %w[inline parallel].each do |view|
     context "#{view} view" do
       before do
         visit project_commit_path(project, sample_commit.id, view: view)
       end
 
       it "adds comment to diff" do
-        diff_line_num = first('.diff-line-num.new')
+        diff_line_num = first(".diff-line-num.new")
 
         diff_line_num.hover
-        diff_line_num.find('.js-add-diff-note-button').click
+        diff_line_num.find(".js-add-diff-note-button").click
 
-        page.within(first('.diff-viewer')) do
-          find('.js-note-text').set 'test comment'
+        page.within(first(".diff-viewer")) do
+          find(".js-note-text").set "test comment"
 
-          click_button 'Comment'
+          click_button "Comment"
 
-          expect(page).to have_content('test comment')
+          expect(page).to have_content("test comment")
         end
       end
     end

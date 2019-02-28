@@ -21,16 +21,16 @@ class BranchesFinder
   end
 
   def sort
-    @params[:sort].presence || 'name'
+    @params[:sort].presence || "name"
   end
 
   def by_search(branches)
     return branches unless search
 
     case search
-    when ->(v) { v.starts_with?('^') }
+    when ->(v) { v.starts_with?("^") }
       filter_branches_with_prefix(branches, search.slice(1..-1).upcase)
-    when ->(v) { v.ends_with?('$') }
+    when ->(v) { v.ends_with?("$") }
       filter_branches_with_suffix(branches, search.chop.upcase)
     else
       matches = filter_branches_by_name(branches, search.upcase)

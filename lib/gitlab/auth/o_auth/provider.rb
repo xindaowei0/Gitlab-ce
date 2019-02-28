@@ -5,9 +5,9 @@ module Gitlab
     module OAuth
       class Provider
         LABELS = {
-          "github"         => "GitHub",
-          "gitlab"         => "GitLab.com",
-          "google_oauth2"  => "Google"
+          "github" => "GitHub",
+          "gitlab" => "GitLab.com",
+          "google_oauth2" => "Google",
         }.freeze
 
         def self.authentication(user, provider)
@@ -18,7 +18,7 @@ module Gitlab
             case provider
             when /^ldap/
               Gitlab::Auth::LDAP::Authentication
-            when 'database'
+            when "database"
               Gitlab::Auth::Database::Authentication
             end
 
@@ -30,14 +30,14 @@ module Gitlab
         end
 
         def self.enabled?(name)
-          return true if name == 'database'
-          return true if self.ldap_provider?(name) && providers.include?(name.to_sym)
+          return true if name == "database"
+          return true if ldap_provider?(name) && providers.include?(name.to_sym)
 
           Gitlab::Auth.omniauth_enabled? && providers.include?(name.to_sym)
         end
 
         def self.ldap_provider?(name)
-          name.to_s.start_with?('ldap')
+          name.to_s.start_with?("ldap")
         end
 
         def self.sync_profile_from_provider?(provider)
@@ -57,8 +57,6 @@ module Gitlab
           if ldap_provider?(name)
             if Gitlab::Auth::LDAP::Config.valid_provider?(name)
               Gitlab::Auth::LDAP::Config.new(name).options
-            else
-              nil
             end
           else
             Gitlab.config.omniauth.providers.find { |provider| provider.name == name }
@@ -68,7 +66,7 @@ module Gitlab
         def self.label_for(name)
           name = name.to_s
           config = config_for(name)
-          (config && config['label']) || LABELS[name] || name.titleize
+          (config && config["label"]) || LABELS[name] || name.titleize
         end
       end
     end

@@ -1,5 +1,5 @@
-require 'spec_helper'
-require Rails.root.join('db', 'post_migrate', '20170921101004_normalize_ldap_extern_uids')
+require "spec_helper"
+require Rails.root.join("db", "post_migrate", "20170921101004_normalize_ldap_extern_uids")
 
 describe NormalizeLdapExternUids, :migration, :sidekiq do
   let!(:identities) { table(:identities) }
@@ -14,30 +14,30 @@ describe NormalizeLdapExternUids, :migration, :sidekiq do
 
     # LDAP identities
     (1..4).each do |i|
-      identities.create!(id: i, provider: 'ldapmain', extern_uid: " uid = foo #{i}, ou = People, dc = example, dc = com ", user_id: i)
+      identities.create!(id: i, provider: "ldapmain", extern_uid: " uid = foo #{i}, ou = People, dc = example, dc = com ", user_id: i)
     end
 
     # Non-LDAP identity
-    identities.create!(id: 5, provider: 'foo', extern_uid: " uid = foo 5, ou = People, dc = example, dc = com ", user_id: 5)
+    identities.create!(id: 5, provider: "foo", extern_uid: " uid = foo 5, ou = People, dc = example, dc = com ", user_id: 5)
   end
 
-  it 'correctly schedules background migrations' do
+  it "correctly schedules background migrations" do
     Sidekiq::Testing.fake! do
       Timecop.freeze do
         migrate!
 
-        expect(BackgroundMigrationWorker.jobs[0]['args']).to eq([described_class::MIGRATION, [1, 2]])
-        expect(BackgroundMigrationWorker.jobs[0]['at']).to eq(2.minutes.from_now.to_f)
-        expect(BackgroundMigrationWorker.jobs[1]['args']).to eq([described_class::MIGRATION, [3, 4]])
-        expect(BackgroundMigrationWorker.jobs[1]['at']).to eq(4.minutes.from_now.to_f)
-        expect(BackgroundMigrationWorker.jobs[2]['args']).to eq([described_class::MIGRATION, [5, 5]])
-        expect(BackgroundMigrationWorker.jobs[2]['at']).to eq(6.minutes.from_now.to_f)
+        expect(BackgroundMigrationWorker.jobs[0]["args"]).to eq([described_class::MIGRATION, [1, 2]])
+        expect(BackgroundMigrationWorker.jobs[0]["at"]).to eq(2.minutes.from_now.to_f)
+        expect(BackgroundMigrationWorker.jobs[1]["args"]).to eq([described_class::MIGRATION, [3, 4]])
+        expect(BackgroundMigrationWorker.jobs[1]["at"]).to eq(4.minutes.from_now.to_f)
+        expect(BackgroundMigrationWorker.jobs[2]["args"]).to eq([described_class::MIGRATION, [5, 5]])
+        expect(BackgroundMigrationWorker.jobs[2]["at"]).to eq(6.minutes.from_now.to_f)
         expect(BackgroundMigrationWorker.jobs.size).to eq 3
       end
     end
   end
 
-  it 'migrates the LDAP identities' do
+  it "migrates the LDAP identities" do
     perform_enqueued_jobs do
       migrate!
       identities.where(id: 1..4).each do |identity|
@@ -46,7 +46,7 @@ describe NormalizeLdapExternUids, :migration, :sidekiq do
     end
   end
 
-  it 'does not modify non-LDAP identities' do
+  it "does not modify non-LDAP identities" do
     perform_enqueued_jobs do
       migrate!
       identity = identities.last

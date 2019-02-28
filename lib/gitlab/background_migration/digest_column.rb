@@ -5,7 +5,7 @@ module Gitlab
   module BackgroundMigration
     class DigestColumn
       class PersonalAccessToken < ActiveRecord::Base
-        self.table_name = 'personal_access_tokens'
+        self.table_name = "personal_access_tokens"
       end
 
       def perform(model, attribute_from, attribute_to, start_id, stop_id)

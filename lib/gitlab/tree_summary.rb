@@ -71,14 +71,14 @@ module Gitlab
     end
 
     def build_entry(entry)
-      { file_name: entry.name, type: entry.type }
+      {file_name: entry.name, type: entry.type}
     end
 
     def fill_last_commits!(entries)
       # Ensure the path is in "path/" format
       ensured_path =
         if path
-          File.join(*[path, ""])
+          File.join(path, "")
         end
 
       commits_hsh = repository.list_last_commits_for_tree(commit.id, ensured_path, offset: offset, limit: limit)
@@ -109,7 +109,7 @@ module Gitlab
         [
           *tree.trees,
           *tree.blobs,
-          *tree.submodules
+          *tree.submodules,
         ]
       end
     end

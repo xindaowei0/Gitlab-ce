@@ -4,7 +4,7 @@
 # We should also by then remove BuildsEmailService from database
 class BuildsEmailService < Service
   def self.to_param
-    'builds_email'
+    "builds_email"
   end
 
   def self.supported_events

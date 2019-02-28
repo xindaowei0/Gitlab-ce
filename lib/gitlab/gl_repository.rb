@@ -3,7 +3,7 @@
 module Gitlab
   module GlRepository
     def self.gl_repository(project, is_wiki)
-      "#{is_wiki ? 'wiki' : 'project'}-#{project.id}"
+      "#{is_wiki ? "wiki" : "project"}-#{project.id}"
     end
 
     # rubocop: disable CodeReuse/ActiveRecord
@@ -15,7 +15,7 @@ module Gitlab
 
       type, id = match_data.captures
       project = Project.find_by(id: id)
-      wiki = type == 'wiki'
+      wiki = type == "wiki"
 
       [project, wiki]
     end

@@ -12,7 +12,7 @@ class GraphqlController < ApplicationController
     query = params[:query]
     operation_name = params[:operationName]
     context = {
-      current_user: current_user
+      current_user: current_user,
     }
     result = GitlabSchema.execute(query, variables: variables, context: context, operation_name: operation_name)
     render json: result
@@ -37,7 +37,7 @@ class GraphqlController < ApplicationController
   end
 
   def render_error(message, status: 500)
-    error = { errors: [message: message] }
+    error = {errors: [message: message]}
 
     render json: error, status: status
   end

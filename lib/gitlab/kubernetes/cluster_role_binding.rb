@@ -22,14 +22,14 @@ module Gitlab
       private
 
       def metadata
-        { name: name }
+        {name: name}
       end
 
       def role_ref
         {
-          apiGroup: 'rbac.authorization.k8s.io',
-          kind: 'ClusterRole',
-          name: cluster_role_name
+          apiGroup: "rbac.authorization.k8s.io",
+          kind: "ClusterRole",
+          name: cluster_role_name,
         }
       end
     end

@@ -2,15 +2,15 @@
 
 # Gitaly note: SSH key operations are not part of Gitaly so will never be migrated.
 
-require 'securerandom'
+require "securerandom"
 
 module Gitlab
   class Shell
-    GITLAB_SHELL_ENV_VARS = %w(GIT_TERMINAL_PROMPT).freeze
+    GITLAB_SHELL_ENV_VARS = %w[GIT_TERMINAL_PROMPT].freeze
 
     Error = Class.new(StandardError)
 
-    KeyAdder = Struct.new(:io) do
+    KeyAdder = Struct.new(:io) {
       def add_key(id, key)
         key = Gitlab::Shell.strip_key(key)
         # Newline and tab are part of the 'protocol' used to transmit id+key to the other end
@@ -20,7 +20,7 @@ module Gitlab
 
         io.puts("#{id}\t#{key}")
       end
-    end
+    }
 
     class << self
       def secret_token
@@ -30,18 +30,18 @@ module Gitlab
       end
 
       def ensure_secret_token!
-        return if File.exist?(File.join(Gitlab.config.gitlab_shell.path, '.gitlab_shell_secret'))
+        return if File.exist?(File.join(Gitlab.config.gitlab_shell.path, ".gitlab_shell_secret"))
 
         generate_and_link_secret_token
       end
 
       def version_required
         @version_required ||= File.read(Rails.root
-                                        .join('GITLAB_SHELL_VERSION')).strip
+                                        .join("GITLAB_SHELL_VERSION")).strip
       end
 
       def strip_key(key)
-        key.split(/[ ]+/)[0, 2].join(' ')
+        key.split(/[ ]+/)[0, 2].join(" ")
       end
 
       private
@@ -57,7 +57,7 @@ module Gitlab
           File.write(secret_file, @secret_token)
         end
 
-        link_path = File.join(shell_path, '.gitlab_shell_secret')
+        link_path = File.join(shell_path, ".gitlab_shell_secret")
         if File.exist?(shell_path) && !File.exist?(link_path)
           FileUtils.symlink(secret_file, link_path)
         end
@@ -84,12 +84,12 @@ module Gitlab
     #
     def create_repository(storage, disk_path, gl_project_path)
       relative_path = disk_path.dup
-      relative_path << '.git' unless relative_path.end_with?('.git')
+      relative_path << ".git" unless relative_path.end_with?(".git")
 
       # During creation of a repository, gl_repository may not be known
       # because that depends on a yet-to-be assigned project ID in the
       # database (e.g. project-1234), so for now it is blank.
-      repository = Gitlab::Git::Repository.new(storage, relative_path, '', gl_project_path)
+      repository = Gitlab::Git::Repository.new(storage, relative_path, "", gl_project_path)
       wrapped_gitaly_errors { repository.gitaly_repository_client.create_repository }
 
       true
@@ -116,7 +116,7 @@ module Gitlab
     #   import_repository("nfs-file06", "gitlab/gitlab-ci", "https://gitlab.com/gitlab-org/gitlab-test.git")
     #
     def import_repository(storage, name, url, gl_project_path)
-      if url.start_with?('.', '/')
+      if url.start_with?(".", "/")
         raise Error.new("don't use disk paths with import_repository: #{url.inspect}")
       end
 
@@ -179,10 +179,10 @@ module Gitlab
     #   add_key("key-42", "sha-rsa ...")
     #
     def add_key(key_id, key_content)
-      return unless self.authorized_keys_enabled?
+      return unless authorized_keys_enabled?
 
       gitlab_shell_fast_execute([gitlab_shell_keys_path,
-                                 'add-key', key_id, self.class.strip_key(key_content)])
+                                 "add-key", key_id, self.class.strip_key(key_content),])
     end
 
     # Batch-add keys to authorized_keys
@@ -190,9 +190,9 @@ module Gitlab
     # Ex.
     #   batch_add_keys { |adder| adder.add_key("key-42", "sha-rsa ...") }
     def batch_add_keys(&block)
-      return unless self.authorized_keys_enabled?
+      return unless authorized_keys_enabled?
 
-      IO.popen(%W(#{gitlab_shell_path}/bin/gitlab-keys batch-add-keys), 'w') do |io|
+      IO.popen(%W[#{gitlab_shell_path}/bin/gitlab-keys batch-add-keys], "w") do |io|
         yield(KeyAdder.new(io))
       end
     end
@@ -203,9 +203,9 @@ module Gitlab
     #   remove_key("key-342", "sha-rsa ...")
     #
     def remove_key(key_id, key_content = nil)
-      return unless self.authorized_keys_enabled?
+      return unless authorized_keys_enabled?
 
-      args = [gitlab_shell_keys_path, 'rm-key', key_id]
+      args = [gitlab_shell_keys_path, "rm-key", key_id]
       args << key_content if key_content
       gitlab_shell_fast_execute(args)
     end
@@ -216,9 +216,9 @@ module Gitlab
     #   remove_all_keys
     #
     def remove_all_keys
-      return unless self.authorized_keys_enabled?
+      return unless authorized_keys_enabled?
 
-      gitlab_shell_fast_execute([gitlab_shell_keys_path, 'clear'])
+      gitlab_shell_fast_execute([gitlab_shell_keys_path, "clear"])
     end
 
     # Remove ssh keys from gitlab shell that are not in the DB
@@ -228,7 +228,7 @@ module Gitlab
     #
     # rubocop: disable CodeReuse/ActiveRecord
     def remove_keys_not_found_in_db
-      return unless self.authorized_keys_enabled?
+      return unless authorized_keys_enabled?
 
       Rails.logger.info("Removing keys not found in DB")
 
@@ -253,7 +253,7 @@ module Gitlab
     #   batch_read_key_ids { |batch| keys = Key.where(id: batch) }
     #
     def batch_read_key_ids(batch_size: 100, &block)
-      return unless self.authorized_keys_enabled?
+      return unless authorized_keys_enabled?
 
       list_key_ids do |key_id_stream|
         key_id_stream.lazy.each_slice(batch_size) do |lines|
@@ -269,9 +269,9 @@ module Gitlab
     #   list_key_ids
     #
     def list_key_ids(&block)
-      return unless self.authorized_keys_enabled?
+      return unless authorized_keys_enabled?
 
-      IO.popen(%W(#{gitlab_shell_path}/bin/gitlab-keys list-key-ids), &block)
+      IO.popen(%W[#{gitlab_shell_path}/bin/gitlab-keys list-key-ids], &block)
     end
 
     # Add empty directory for storing repositories
@@ -299,7 +299,7 @@ module Gitlab
     rescue GRPC::InvalidArgument => e
       raise ArgumentError, e.message
     end
-    alias_method :rm_directory, :rm_namespace
+    alias rm_directory rm_namespace
 
     # Move namespace directory inside repositories storage
     #
@@ -309,11 +309,11 @@ module Gitlab
     def mv_namespace(storage, old_name, new_name)
       Gitlab::GitalyClient::NamespaceService.new(storage).rename(old_name, new_name)
     rescue GRPC::InvalidArgument => e
-      Gitlab::Sentry.track_acceptable_exception(e, extra: { old_name: old_name, new_name: new_name, storage: storage })
+      Gitlab::Sentry.track_acceptable_exception(e, extra: {old_name: old_name, new_name: new_name, storage: storage})
 
       false
     end
-    alias_method :mv_directory, :mv_namespace # Note: ShellWorker uses this alias
+    alias mv_directory mv_namespace # Note: ShellWorker uses this alias
 
     def url_to_repo(path)
       Gitlab.config.gitlab_shell.ssh_path_prefix + "#{path}.git"
@@ -341,7 +341,7 @@ module Gitlab
     # rubocop: enable CodeReuse/ActiveRecord
 
     def hooks_path
-      File.join(gitlab_shell_path, 'hooks')
+      File.join(gitlab_shell_path, "hooks")
     end
 
     protected
@@ -361,11 +361,11 @@ module Gitlab
     end
 
     def gitlab_shell_projects_path
-      File.join(gitlab_shell_path, 'bin', 'gitlab-projects')
+      File.join(gitlab_shell_path, "bin", "gitlab-projects")
     end
 
     def gitlab_shell_keys_path
-      File.join(gitlab_shell_path, 'bin', 'gitlab-keys')
+      File.join(gitlab_shell_path, "bin", "gitlab-keys")
     end
 
     def authorized_keys_enabled?
@@ -421,7 +421,7 @@ module Gitlab
       def initialize(shard_name, repository_relative_path, gl_project_path)
         @shard_name = shard_name
         @repository_relative_path = repository_relative_path
-        @output = ''
+        @output = ""
         @gl_project_path = gl_project_path
       end
 

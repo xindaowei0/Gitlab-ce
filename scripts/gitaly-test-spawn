@@ -2,7 +2,7 @@
 
 # This script is used both in CI and in local development 'rspec' runs.
 
-require_relative 'gitaly_test'
+require_relative "gitaly_test"
 
 class GitalyTestSpawn
   include GitalyTest
@@ -16,7 +16,7 @@ class GitalyTestSpawn
     pid = start_gitaly
 
     # In local development this pid file is used by rspec.
-    IO.write(File.expand_path('../tmp/tests/gitaly.pid', __dir__), pid)
+    IO.write(File.expand_path("../tmp/tests/gitaly.pid", __dir__), pid)
   end
 end
 

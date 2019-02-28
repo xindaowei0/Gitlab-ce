@@ -16,7 +16,7 @@ module Gitlab
       end
 
       def title
-        s_('CycleAnalyticsStage|Code')
+        s_("CycleAnalyticsStage|Code")
       end
 
       def legend

@@ -9,13 +9,13 @@ module Ci
         key: key(base_pipeline, head_pipeline),
         data: serializer_class
           .new(project: project)
-          .represent(comparer).as_json
+          .represent(comparer).as_json,
       }
     rescue Gitlab::Ci::Parsers::ParserError => e
       {
         status: :error,
         key: key(base_pipeline, head_pipeline),
-        status_reason: e.message
+        status_reason: e.message,
       }
     end
 
@@ -28,7 +28,7 @@ module Ci
     def key(base_pipeline, head_pipeline)
       [
         base_pipeline&.id, base_pipeline&.updated_at,
-        head_pipeline&.id, head_pipeline&.updated_at
+        head_pipeline&.id, head_pipeline&.updated_at,
       ]
     end
 

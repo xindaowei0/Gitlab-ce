@@ -10,10 +10,10 @@ module Gitlab
       @contributor = contributor
       @current_user = current_user
       @projects = if @contributor.include_private_contributions?
-                    ContributedProjectsFinder.new(@contributor).execute(@contributor)
-                  else
-                    ContributedProjectsFinder.new(contributor).execute(current_user)
-                  end
+        ContributedProjectsFinder.new(@contributor).execute(@contributor)
+      else
+        ContributedProjectsFinder.new(contributor).execute(current_user)
+      end
     end
 
     # rubocop: disable CodeReuse/ActiveRecord
@@ -36,9 +36,9 @@ module Gitlab
         .from_union([repo_events, issue_events, mr_events, note_events])
         .map(&:attributes)
 
-      @activity_dates = events.each_with_object(Hash.new {|h, k| h[k] = 0 }) do |event, activities|
+      @activity_dates = events.each_with_object(Hash.new {|h, k| h[k] = 0 }) { |event, activities|
         activities[event["date"]] += event["total_amount"]
-      end
+      }
     end
     # rubocop: enable CodeReuse/ActiveRecord
 
@@ -84,13 +84,13 @@ module Gitlab
         .and(t[:author_id].eq(contributor.id))
 
       date_interval = if Gitlab::Database.postgresql?
-                        "INTERVAL '#{Time.zone.now.utc_offset} seconds'"
-                      else
-                        "INTERVAL #{Time.zone.now.utc_offset} SECOND"
-                      end
+        "INTERVAL '#{Time.zone.now.utc_offset} seconds'"
+      else
+        "INTERVAL #{Time.zone.now.utc_offset} SECOND"
+      end
 
       Event.reorder(nil)
-        .select(t[:project_id], t[:target_type], t[:action], "date(created_at + #{date_interval}) AS date", 'count(id) as total_amount')
+        .select(t[:project_id], t[:target_type], t[:action], "date(created_at + #{date_interval}) AS date", "count(id) as total_amount")
         .group(t[:project_id], t[:target_type], t[:action], "date(created_at + #{date_interval})")
         .where(conditions)
         .where("events.project_id in (#{authed_projects.to_sql})") # rubocop:disable GitlabSecurity/SqlInjection

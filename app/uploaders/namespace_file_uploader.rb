@@ -12,8 +12,8 @@ class NamespaceFileUploader < FileUploader
 
   def self.base_dirs(model)
     {
-      Store::LOCAL => File.join(options.base_dir, 'namespace', model_path_segment(model)),
-      Store::REMOTE => File.join('namespace', model_path_segment(model))
+      Store::LOCAL => File.join(options.base_dir, "namespace", model_path_segment(model)),
+      Store::REMOTE => File.join("namespace", model_path_segment(model)),
     }
   end
 
@@ -22,7 +22,7 @@ class NamespaceFileUploader < FileUploader
   end
 
   def self.workhorse_local_upload_path
-    File.join(options.storage_path, 'uploads', TMP_UPLOAD_PATH)
+    File.join(options.storage_path, "uploads", TMP_UPLOAD_PATH)
   end
 
   # Re-Override

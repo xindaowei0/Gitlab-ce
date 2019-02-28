@@ -18,16 +18,16 @@ module ProtectedBranches
 
         case developers_can_push
         when true
-          params[:push_access_levels_attributes] = [{ access_level: Gitlab::Access::DEVELOPER }]
+          params[:push_access_levels_attributes] = [{access_level: Gitlab::Access::DEVELOPER}]
         when false
-          params[:push_access_levels_attributes] = [{ access_level: Gitlab::Access::MAINTAINER }]
+          params[:push_access_levels_attributes] = [{access_level: Gitlab::Access::MAINTAINER}]
         end
 
         case developers_can_merge
         when true
-          params[:merge_access_levels_attributes] = [{ access_level: Gitlab::Access::DEVELOPER }]
+          params[:merge_access_levels_attributes] = [{access_level: Gitlab::Access::DEVELOPER}]
         when false
-          params[:merge_access_levels_attributes] = [{ access_level: Gitlab::Access::MAINTAINER }]
+          params[:merge_access_levels_attributes] = [{access_level: Gitlab::Access::MAINTAINER}]
         end
 
         service = ProtectedBranches::UpdateService.new(project, current_user, params)

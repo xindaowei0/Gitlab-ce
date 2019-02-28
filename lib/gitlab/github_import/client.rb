@@ -46,7 +46,7 @@ module Gitlab
           api_endpoint: api_endpoint
         )
 
-        @octokit.connection_options[:ssl] = { verify: verify_ssl }
+        @octokit.connection_options[:ssl] = {verify: verify_ssl}
 
         @parallel = parallel
       end
@@ -176,7 +176,7 @@ module Gitlab
 
       def rate_limiting_enabled?
         strong_memoize(:rate_limiting_enabled) do
-          api_endpoint.include?('.github.com')
+          api_endpoint.include?(".github.com")
         end
       end
 
@@ -185,7 +185,7 @@ module Gitlab
       end
 
       def custom_api_endpoint
-        github_omniauth_provider.dig('args', 'client_options', 'site')
+        github_omniauth_provider.dig("args", "client_options", "site")
       end
 
       def default_api_endpoint
@@ -193,24 +193,24 @@ module Gitlab
       end
 
       def verify_ssl
-        github_omniauth_provider.fetch('verify_ssl', true)
+        github_omniauth_provider.fetch("verify_ssl", true)
       end
 
       def github_omniauth_provider
-        @github_omniauth_provider ||= Gitlab::Auth::OAuth::Provider.config_for('github').to_h
+        @github_omniauth_provider ||= Gitlab::Auth::OAuth::Provider.config_for("github").to_h
       end
 
       def rate_limit_counter
         @rate_limit_counter ||= Gitlab::Metrics.counter(
           :github_importer_rate_limit_hits,
-          'The number of times we hit the GitHub rate limit when importing projects'
+          "The number of times we hit the GitHub rate limit when importing projects"
         )
       end
 
       def request_count_counter
         @request_counter ||= Gitlab::Metrics.counter(
           :github_importer_request_count,
-          'The number of GitHub API calls performed when importing projects'
+          "The number of GitHub API calls performed when importing projects"
         )
       end
     end

@@ -4,7 +4,7 @@ class ProjectMigrateHashedStorageWorker
   include ApplicationWorker
 
   LEASE_TIMEOUT = 30.seconds.to_i
-  LEASE_KEY_SEGMENT = 'project_migrate_hashed_storage_worker'.freeze
+  LEASE_KEY_SEGMENT = "project_migrate_hashed_storage_worker"
 
   # rubocop: disable CodeReuse/ActiveRecord
   def perform(project_id, old_disk_path = nil)
@@ -20,7 +20,6 @@ class ProjectMigrateHashedStorageWorker
     else
       return false
     end
-
   ensure
     cancel_lease_for(project_id, uuid) if uuid
   end

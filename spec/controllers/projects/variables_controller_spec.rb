@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Projects::VariablesController do
   let(:project) { create(:project) }
@@ -9,17 +9,17 @@ describe Projects::VariablesController do
     project.add_maintainer(user)
   end
 
-  describe 'GET #show' do
+  describe "GET #show" do
     let!(:variable) { create(:ci_variable, project: project) }
 
     subject do
-      get :show, params: { namespace_id: project.namespace.to_param, project_id: project }, format: :json
+      get :show, params: {namespace_id: project.namespace.to_param, project_id: project}, format: :json
     end
 
-    include_examples 'GET #show lists all variables'
+    include_examples "GET #show lists all variables"
   end
 
-  describe 'PATCH #update' do
+  describe "PATCH #update" do
     let!(:variable) { create(:ci_variable, project: project) }
     let(:owner) { project }
 
@@ -28,11 +28,11 @@ describe Projects::VariablesController do
         params: {
           namespace_id: project.namespace.to_param,
           project_id: project,
-          variables_attributes: variables_attributes
+          variables_attributes: variables_attributes,
         },
         format: :json
     end
 
-    include_examples 'PATCH #update updates variables'
+    include_examples "PATCH #update updates variables"
   end
 end

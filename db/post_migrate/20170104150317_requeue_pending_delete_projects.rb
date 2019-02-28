@@ -17,9 +17,9 @@ class RequeuePendingDeleteProjects < ActiveRecord::Migration[4.2]
 
       break if ids.rows.count.zero?
 
-      args = ids.map { |id| [id['id'], admin.id, {}] }
+      args = ids.map { |id| [id["id"], admin.id, {}] }
 
-      Sidekiq::Client.push_bulk('class' => "ProjectDestroyWorker", 'args' => args)
+      Sidekiq::Client.push_bulk("class" => "ProjectDestroyWorker", "args" => args)
 
       @offset += 1
     end

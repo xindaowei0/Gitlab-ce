@@ -18,7 +18,7 @@ module Gitlab
   # expire after a certain period of time to prevent storing too many keys in
   # Redis.
   module SidekiqStatus
-    STATUS_KEY = 'gitlab-sidekiq-status:%s'.freeze
+    STATUS_KEY = "gitlab-sidekiq-status:%s"
 
     # The default time (in seconds) after which a status key is expired
     # automatically. The default of 30 minutes should be more than sufficient
@@ -50,7 +50,7 @@ module Gitlab
     #
     # Returns true or false.
     def self.all_completed?(job_ids)
-      self.num_running(job_ids).zero?
+      num_running(job_ids).zero?
     end
 
     # Returns true if the given job is running
@@ -64,7 +64,7 @@ module Gitlab
     #
     # job_ids - The Sidekiq job IDs to check.
     def self.num_running(job_ids)
-      responses = self.job_status(job_ids)
+      responses = job_status(job_ids)
 
       responses.select(&:present?).count
     end
@@ -73,7 +73,7 @@ module Gitlab
     #
     # job_ids - The Sidekiq job IDs to check.
     def self.num_completed(job_ids)
-      job_ids.size - self.num_running(job_ids)
+      job_ids.size - num_running(job_ids)
     end
 
     # Returns the job status for each of the given job IDs.

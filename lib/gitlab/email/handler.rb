@@ -12,7 +12,7 @@ module Gitlab
           UnsubscribeHandler,
           CreateNoteHandler,
           CreateMergeRequestHandler,
-          CreateIssueHandler
+          CreateIssueHandler,
         ]
       end
 

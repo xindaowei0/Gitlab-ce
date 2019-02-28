@@ -18,19 +18,19 @@ class CommitEntity < API::Entities::Commit
     project_commit_path(request.project, commit, params: options.fetch(:commit_url_params, {}))
   end
 
-  expose :description_html, if: { type: :full } do |commit|
+  expose :description_html, if: {type: :full} do |commit|
     markdown_field(commit, :description)
   end
 
-  expose :title_html, if: { type: :full } do |commit|
+  expose :title_html, if: {type: :full} do |commit|
     markdown_field(commit, :title)
   end
 
-  expose :signature_html, if: { type: :full } do |commit|
-    render('projects/commit/_signature', signature: commit.signature) if commit.has_signature?
+  expose :signature_html, if: {type: :full} do |commit|
+    render("projects/commit/_signature", signature: commit.signature) if commit.has_signature?
   end
 
-  expose :pipeline_status_path, if: { type: :full } do |commit, options|
+  expose :pipeline_status_path, if: {type: :full} do |commit, options|
     pipeline_ref = options[:pipeline_ref]
     pipeline_project = options[:pipeline_project] || commit.project
     next unless pipeline_ref && pipeline_project

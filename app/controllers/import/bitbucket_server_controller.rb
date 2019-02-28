@@ -25,7 +25,7 @@ class Import::BitbucketServerController < Import::BaseController
     repo = bitbucket_client.repo(@project_key, @repo_slug)
 
     unless repo
-      return render json: { errors: "Project #{@project_key}/#{@repo_slug} could not be found" }, status: :unprocessable_entity
+      return render json: {errors: "Project #{@project_key}/#{@repo_slug} could not be found"}, status: :unprocessable_entity
     end
 
     project_name = params[:new_name].presence || repo.name
@@ -38,13 +38,13 @@ class Import::BitbucketServerController < Import::BaseController
       if project.persisted?
         render json: ProjectSerializer.new.represent(project)
       else
-        render json: { errors: project_save_error(project) }, status: :unprocessable_entity
+        render json: {errors: project_save_error(project)}, status: :unprocessable_entity
       end
     else
-      render json: { errors: 'This namespace has already been taken! Please choose another one.' }, status: :unprocessable_entity
+      render json: {errors: "This namespace has already been taken! Please choose another one."}, status: :unprocessable_entity
     end
   rescue BitbucketServer::Connection::ConnectionError => e
-    render json: { errors: "Unable to connect to server: #{e}" }, status: :unprocessable_entity
+    render json: {errors: "Unable to connect to server: #{e}"}, status: :unprocessable_entity
   end
 
   def configure
@@ -61,7 +61,7 @@ class Import::BitbucketServerController < Import::BaseController
     @repos, @incompatible_repos = @collection.partition { |repo| repo.valid? }
 
     # Use the import URL to filter beyond what BaseService#find_already_added_projects
-    @already_added_projects = filter_added_projects('bitbucket_server', @repos.map(&:browse_url))
+    @already_added_projects = filter_added_projects("bitbucket_server", @repos.map(&:browse_url))
     already_added_projects_names = @already_added_projects.pluck(:import_source)
 
     @repos.reject! { |repo| already_added_projects_names.include?(repo.browse_url) }
@@ -73,7 +73,7 @@ class Import::BitbucketServerController < Import::BaseController
   # rubocop: enable CodeReuse/ActiveRecord
 
   def jobs
-    render json: find_jobs('bitbucket_server')
+    render json: find_jobs("bitbucket_server")
   end
 
   private
@@ -92,14 +92,14 @@ class Import::BitbucketServerController < Import::BaseController
     @project_key = params[:project]
     @repo_slug = params[:repository]
 
-    return render_validation_error('Missing project key') unless @project_key.present? && @repo_slug.present?
-    return render_validation_error('Missing repository slug') unless @repo_slug.present?
-    return render_validation_error('Invalid project key') unless @project_key =~ VALID_BITBUCKET_PROJECT_CHARS
-    return render_validation_error('Invalid repository slug') unless @repo_slug =~ VALID_BITBUCKET_CHARS
+    return render_validation_error("Missing project key") unless @project_key.present? && @repo_slug.present?
+    return render_validation_error("Missing repository slug") unless @repo_slug.present?
+    return render_validation_error("Invalid project key") unless @project_key =~ VALID_BITBUCKET_PROJECT_CHARS
+    return render_validation_error("Invalid repository slug") unless @repo_slug =~ VALID_BITBUCKET_CHARS
   end
 
   def render_validation_error(message)
-    render json: { errors: message }, status: :unprocessable_entity
+    render json: {errors: message}, status: :unprocessable_entity
   end
 
   def bitbucket_auth
@@ -136,7 +136,7 @@ class Import::BitbucketServerController < Import::BaseController
     {
       base_uri: session[bitbucket_server_url_key],
       user: session[bitbucket_server_username_key],
-      password: session[personal_access_token_key]
+      password: session[personal_access_token_key],
     }
   end
 

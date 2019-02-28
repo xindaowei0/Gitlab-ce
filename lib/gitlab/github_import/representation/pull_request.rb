@@ -10,10 +10,10 @@ module Gitlab
         attr_reader :attributes
 
         expose_attribute :iid, :title, :description, :source_branch,
-                         :source_branch_sha, :target_branch, :target_branch_sha,
-                         :milestone_number, :author, :assignee, :created_at,
-                         :updated_at, :merged_at, :source_repository_id,
-                         :target_repository_id, :source_repository_owner
+          :source_branch_sha, :target_branch, :target_branch_sha,
+          :milestone_number, :author, :assignee, :created_at,
+          :updated_at, :merged_at, :source_repository_id,
+          :target_repository_id, :source_repository_owner
 
         # Builds a PR from a GitHub API response.
         #
@@ -36,13 +36,13 @@ module Gitlab
             source_repository_id: pr.head&.repo&.id,
             target_repository_id: pr.base&.repo&.id,
             source_repository_owner: pr.head&.user&.login,
-            state: pr.state == 'open' ? :opened : :closed,
+            state: pr.state == "open" ? :opened : :closed,
             milestone_number: pr.milestone&.number,
             author: user,
             assignee: assignee,
             created_at: pr.created_at,
             updated_at: pr.updated_at,
-            merged_at: pr.merged_at
+            merged_at: pr.merged_at,
           }
 
           new(hash)
@@ -106,7 +106,7 @@ module Gitlab
         end
 
         def issuable_type
-          'MergeRequest'
+          "MergeRequest"
         end
       end
     end

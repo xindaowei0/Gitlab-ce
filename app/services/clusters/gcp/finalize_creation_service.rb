@@ -14,16 +14,15 @@ module Clusters
         cluster.save!
 
         ClusterConfigureWorker.perform_async(cluster.id)
-
       rescue Google::Apis::ServerError, Google::Apis::ClientError, Google::Apis::AuthorizationError => e
         log_service_error(e.class.name, provider.id, e.message)
-        provider.make_errored!(s_('ClusterIntegration|Failed to request to Google Cloud Platform: %{message}') % { message: e.message })
+        provider.make_errored!(s_("ClusterIntegration|Failed to request to Google Cloud Platform: %{message}") % {message: e.message})
       rescue Kubeclient::HttpError => e
         log_service_error(e.class.name, provider.id, e.message)
-        provider.make_errored!(s_('ClusterIntegration|Failed to run Kubeclient: %{message}') % { message: e.message })
+        provider.make_errored!(s_("ClusterIntegration|Failed to run Kubeclient: %{message}") % {message: e.message})
       rescue ActiveRecord::RecordInvalid => e
         log_service_error(e.class.name, provider.id, e.message)
-        provider.make_errored!(s_('ClusterIntegration|Failed to configure Google Kubernetes Engine Cluster: %{message}') % { message: e.message })
+        provider.make_errored!(s_("ClusterIntegration|Failed to configure Google Kubernetes Engine Cluster: %{message}") % {message: e.message})
       end
 
       private
@@ -43,12 +42,13 @@ module Clusters
       def configure_kubernetes
         cluster.platform_type = :kubernetes
         cluster.build_platform_kubernetes(
-          api_url: 'https://' + gke_cluster.endpoint,
+          api_url: "https://" + gke_cluster.endpoint,
           ca_cert: Base64.decode64(gke_cluster.master_auth.cluster_ca_certificate),
           username: gke_cluster.master_auth.username,
           password: gke_cluster.master_auth.password,
           authorization_type: authorization_type,
-          token: request_kubernetes_token)
+          token: request_kubernetes_token
+        )
       end
 
       def request_kubernetes_token
@@ -60,7 +60,7 @@ module Clusters
       end
 
       def authorization_type
-        create_rbac_cluster? ? 'rbac' : 'abac'
+        create_rbac_cluster? ? "rbac" : "abac"
       end
 
       def create_rbac_cluster?
@@ -69,7 +69,7 @@ module Clusters
 
       def kube_client
         @kube_client ||= build_kube_client!(
-          'https://' + gke_cluster.endpoint,
+          "https://" + gke_cluster.endpoint,
           Base64.decode64(gke_cluster.master_auth.cluster_ca_certificate),
           gke_cluster.master_auth.username,
           gke_cluster.master_auth.password
@@ -81,14 +81,14 @@ module Clusters
 
         Gitlab::Kubernetes::KubeClient.new(
           api_url,
-          auth_options: { username: username, password: password },
+          auth_options: {username: username, password: password},
           ssl_options: kubeclient_ssl_options(ca_pem),
-          http_proxy_uri: ENV['http_proxy']
+          http_proxy_uri: ENV["http_proxy"]
         )
       end
 
       def kubeclient_ssl_options(ca_pem)
-        opts = { verify_ssl: OpenSSL::SSL::VERIFY_PEER }
+        opts = {verify_ssl: OpenSSL::SSL::VERIFY_PEER}
 
         if ca_pem.present?
           opts[:cert_store] = OpenSSL::X509::Store.new
@@ -102,7 +102,8 @@ module Clusters
         @gke_cluster ||= provider.api_client.projects_zones_clusters_get(
           provider.gcp_project_id,
           provider.zone,
-          cluster.name)
+          cluster.name
+        )
       end
 
       def cluster

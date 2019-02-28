@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'Profile > Personal Access Tokens', :js do
+describe "Profile > Personal Access Tokens", :js do
   let(:user) { create(:user) }
 
   def active_personal_access_tokens
@@ -28,7 +28,7 @@ describe 'Profile > Personal Access Tokens', :js do
 
   describe "token creation" do
     it "allows creation of a personal access token" do
-      name = 'My PAT'
+      name = "My PAT"
 
       visit profile_personal_access_tokens_path
       fill_in "Name", with: name
@@ -45,9 +45,9 @@ describe 'Profile > Personal Access Tokens', :js do
       click_on "Create personal access token"
 
       expect(active_personal_access_tokens).to have_text(name)
-      expect(active_personal_access_tokens).to have_text('In')
-      expect(active_personal_access_tokens).to have_text('api')
-      expect(active_personal_access_tokens).to have_text('read_user')
+      expect(active_personal_access_tokens).to have_text("In")
+      expect(active_personal_access_tokens).to have_text("api")
+      expect(active_personal_access_tokens).to have_text("read_user")
       expect(created_personal_access_token).not_to be_empty
     end
 
@@ -55,7 +55,7 @@ describe 'Profile > Personal Access Tokens', :js do
       it "displays an error message" do
         disallow_personal_access_token_saves!
         visit profile_personal_access_tokens_path
-        fill_in "Name", with: 'My PAT'
+        fill_in "Name", with: "My PAT"
 
         expect { click_on "Create personal access token" }.not_to change { PersonalAccessToken.count }
         expect(page).to have_content("Name cannot be nil")
@@ -64,11 +64,11 @@ describe 'Profile > Personal Access Tokens', :js do
     end
   end
 
-  describe 'active tokens' do
+  describe "active tokens" do
     let!(:impersonation_token) { create(:personal_access_token, :impersonation, user: user) }
     let!(:personal_access_token) { create(:personal_access_token, user: user) }
 
-    it 'only shows personal access tokens' do
+    it "only shows personal access tokens" do
       visit profile_personal_access_tokens_path
 
       expect(active_personal_access_tokens).to have_text(personal_access_token.name)

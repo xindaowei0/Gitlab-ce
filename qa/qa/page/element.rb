@@ -9,7 +9,7 @@ module QA
       end
 
       def selector
-        "qa-#{@name.to_s.tr('_', '-')}"
+        "qa-#{@name.to_s.tr("_", "-")}"
       end
 
       def selector_css

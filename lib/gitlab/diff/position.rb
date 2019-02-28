@@ -8,17 +8,17 @@ module Gitlab
       attr_accessor :formatter
 
       delegate :old_path,
-               :new_path,
-               :base_sha,
-               :start_sha,
-               :head_sha,
-               :old_line,
-               :new_line,
-               :width,
-               :height,
-               :x,
-               :y,
-               :position_type, to: :formatter
+        :new_path,
+        :base_sha,
+        :start_sha,
+        :head_sha,
+        :old_line,
+        :new_line,
+        :width,
+        :height,
+        :x,
+        :y,
+        :position_type, to: :formatter
 
       # A position can belong to a text line or to an image coordinate
       # it depends of the position_type argument.
@@ -34,13 +34,13 @@ module Gitlab
       # behavior. In this case, we override these to prevent memoized instance
       # variables like `@diff_file` and `@diff_line` from being serialized.
       def init_with(coder)
-        initialize(coder['attributes'])
+        initialize(coder["attributes"])
 
         self
       end
 
       def encode_with(coder)
-        coder['attributes'] = formatter.to_h
+        coder["attributes"] = formatter.to_h
       end
 
       def key
@@ -84,11 +84,11 @@ module Gitlab
       end
 
       def added?
-        type == 'new'
+        type == "new"
       end
 
       def removed?
-        type == 'old'
+        type == "old"
       end
 
       def paths
@@ -115,7 +115,7 @@ module Gitlab
             project_id: repository.project.id,
             start_sha: start_sha,
             head_sha: head_sha,
-            path: file_path
+            path: file_path,
           }
 
           Gitlab::SafeRequestStore.fetch(key) { find_diff_file(repository) }
@@ -123,7 +123,7 @@ module Gitlab
       end
 
       def diff_options
-        { paths: paths, expanded: true, include_stats: false }
+        {paths: paths, expanded: true, include_stats: false}
       end
 
       def diff_line(repository)
@@ -153,7 +153,7 @@ module Gitlab
         type ||= "text"
 
         case type
-        when 'image'
+        when "image"
           Gitlab::Diff::Formatters::ImageFormatter
         else
           Gitlab::Diff::Formatters::TextFormatter

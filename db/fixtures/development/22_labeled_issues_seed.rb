@@ -1,7 +1,7 @@
 # Creates a project with labeled issues for an user.
 # Run this single seed file using: rake db:seed_fu FILTER=labeled USER_ID=74.
 # If an USER_ID is not provided it will use the last created user.
-require './spec/support/sidekiq'
+require "./spec/support/sidekiq"
 
 class Gitlab::Seeder::LabeledIssues
   include ::Gitlab::Utils
@@ -19,7 +19,7 @@ class Gitlab::Seeder::LabeledIssues
       create_issues(group)
     end
 
-    print '.'
+    print "."
   end
 
   private
@@ -30,7 +30,7 @@ class Gitlab::Seeder::LabeledIssues
     group_params = {
       name: group_name,
       path: group_name,
-      description: FFaker::Lorem.sentence
+      description: FFaker::Lorem.sentence,
     }
 
     Groups::CreateService.new(@user, group_params).execute
@@ -44,7 +44,7 @@ class Gitlab::Seeder::LabeledIssues
         namespace_id: group.id,
         name: project_name,
         description: FFaker::Lorem.sentence,
-        visibility_level: Gitlab::VisibilityLevel.values.sample
+        visibility_level: Gitlab::VisibilityLevel.values.sample,
       }
 
       Projects::CreateService.new(@user, params).execute
@@ -78,8 +78,8 @@ class Gitlab::Seeder::LabeledIssues
         issue_params = {
           title: FFaker::Lorem.sentence(6),
           description: FFaker::Lorem.sentence,
-          state: 'opened',
-          label_ids: label_ids
+          state: "opened",
+          label_ids: label_ids,
 
         }
 
@@ -90,7 +90,7 @@ class Gitlab::Seeder::LabeledIssues
 end
 
 Gitlab::Seeder.quiet do
-  user_id = ENV['USER_ID']
+  user_id = ENV["USER_ID"]
 
   user =
     if user_id.present?

@@ -1,11 +1,11 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe PersonalAccessTokensFinder do
   def finder(options = {})
     described_class.new(options)
   end
 
-  describe '#execute' do
+  describe "#execute" do
     let(:user) { create(:user) }
     let(:params) { {} }
     let!(:active_personal_access_token) { create(:personal_access_token, user: user) }
@@ -17,72 +17,72 @@ describe PersonalAccessTokensFinder do
 
     subject { finder(params).execute }
 
-    describe 'without user' do
+    describe "without user" do
       it do
         is_expected.to contain_exactly(active_personal_access_token, active_impersonation_token,
           revoked_personal_access_token, expired_personal_access_token,
           revoked_impersonation_token, expired_impersonation_token)
       end
 
-      describe 'without impersonation' do
+      describe "without impersonation" do
         before do
           params[:impersonation] = false
         end
 
         it { is_expected.to contain_exactly(active_personal_access_token, revoked_personal_access_token, expired_personal_access_token) }
 
-        describe 'with active state' do
+        describe "with active state" do
           before do
-            params[:state] = 'active'
+            params[:state] = "active"
           end
 
           it { is_expected.to contain_exactly(active_personal_access_token) }
         end
 
-        describe 'with inactive state' do
+        describe "with inactive state" do
           before do
-            params[:state] = 'inactive'
+            params[:state] = "inactive"
           end
 
           it { is_expected.to contain_exactly(revoked_personal_access_token, expired_personal_access_token) }
         end
       end
 
-      describe 'with impersonation' do
+      describe "with impersonation" do
         before do
           params[:impersonation] = true
         end
 
         it { is_expected.to contain_exactly(active_impersonation_token, revoked_impersonation_token, expired_impersonation_token) }
 
-        describe 'with active state' do
+        describe "with active state" do
           before do
-            params[:state] = 'active'
+            params[:state] = "active"
           end
 
           it { is_expected.to contain_exactly(active_impersonation_token) }
         end
 
-        describe 'with inactive state' do
+        describe "with inactive state" do
           before do
-            params[:state] = 'inactive'
+            params[:state] = "inactive"
           end
 
           it { is_expected.to contain_exactly(revoked_impersonation_token, expired_impersonation_token) }
         end
       end
 
-      describe 'with active state' do
+      describe "with active state" do
         before do
-          params[:state] = 'active'
+          params[:state] = "active"
         end
 
         it { is_expected.to contain_exactly(active_personal_access_token, active_impersonation_token) }
       end
 
-      describe 'with inactive state' do
+      describe "with inactive state" do
         before do
-          params[:state] = 'inactive'
+          params[:state] = "inactive"
         end
 
         it do
@@ -91,12 +91,12 @@ describe PersonalAccessTokensFinder do
         end
       end
 
-      describe 'with id' do
+      describe "with id" do
         subject { finder(params).find_by_id(active_personal_access_token.id) }
 
         it { is_expected.to eq(active_personal_access_token) }
 
-        describe 'with impersonation' do
+        describe "with impersonation" do
           before do
             params[:impersonation] = true
           end
@@ -105,12 +105,12 @@ describe PersonalAccessTokensFinder do
         end
       end
 
-      describe 'with token' do
+      describe "with token" do
         subject { finder(params).find_by_token(active_personal_access_token.token) }
 
         it { is_expected.to eq(active_personal_access_token) }
 
-        describe 'with impersonation' do
+        describe "with impersonation" do
           before do
             params[:impersonation] = true
           end
@@ -120,7 +120,7 @@ describe PersonalAccessTokensFinder do
       end
     end
 
-    describe 'with user' do
+    describe "with user" do
       let(:user2) { create(:user) }
       let!(:other_user_active_personal_access_token) { create(:personal_access_token, user: user2) }
       let!(:other_user_expired_personal_access_token) { create(:personal_access_token, :expired, user: user2) }
@@ -139,65 +139,65 @@ describe PersonalAccessTokensFinder do
           revoked_impersonation_token, expired_impersonation_token)
       end
 
-      describe 'without impersonation' do
+      describe "without impersonation" do
         before do
           params[:impersonation] = false
         end
 
         it { is_expected.to contain_exactly(active_personal_access_token, revoked_personal_access_token, expired_personal_access_token) }
 
-        describe 'with active state' do
+        describe "with active state" do
           before do
-            params[:state] = 'active'
+            params[:state] = "active"
           end
 
           it { is_expected.to contain_exactly(active_personal_access_token) }
         end
 
-        describe 'with inactive state' do
+        describe "with inactive state" do
           before do
-            params[:state] = 'inactive'
+            params[:state] = "inactive"
           end
 
           it { is_expected.to contain_exactly(revoked_personal_access_token, expired_personal_access_token) }
         end
       end
 
-      describe 'with impersonation' do
+      describe "with impersonation" do
         before do
           params[:impersonation] = true
         end
 
         it { is_expected.to contain_exactly(active_impersonation_token, revoked_impersonation_token, expired_impersonation_token) }
 
-        describe 'with active state' do
+        describe "with active state" do
           before do
-            params[:state] = 'active'
+            params[:state] = "active"
           end
 
           it { is_expected.to contain_exactly(active_impersonation_token) }
         end
 
-        describe 'with inactive state' do
+        describe "with inactive state" do
           before do
-            params[:state] = 'inactive'
+            params[:state] = "inactive"
           end
 
           it { is_expected.to contain_exactly(revoked_impersonation_token, expired_impersonation_token) }
         end
       end
 
-      describe 'with active state' do
+      describe "with active state" do
         before do
-          params[:state] = 'active'
+          params[:state] = "active"
         end
 
         it { is_expected.to contain_exactly(active_personal_access_token, active_impersonation_token) }
       end
 
-      describe 'with inactive state' do
+      describe "with inactive state" do
         before do
-          params[:state] = 'inactive'
+          params[:state] = "inactive"
         end
 
         it do
@@ -206,12 +206,12 @@ describe PersonalAccessTokensFinder do
         end
       end
 
-      describe 'with id' do
+      describe "with id" do
         subject { finder(params).find_by_id(active_personal_access_token.id) }
 
         it { is_expected.to eq(active_personal_access_token) }
 
-        describe 'with impersonation' do
+        describe "with impersonation" do
           before do
             params[:impersonation] = true
           end
@@ -220,12 +220,12 @@ describe PersonalAccessTokensFinder do
         end
       end
 
-      describe 'with token' do
+      describe "with token" do
         subject { finder(params).find_by_token(active_personal_access_token.token) }
 
         it { is_expected.to eq(active_personal_access_token) }
 
-        describe 'with impersonation' do
+        describe "with impersonation" do
           before do
             params[:impersonation] = true
           end

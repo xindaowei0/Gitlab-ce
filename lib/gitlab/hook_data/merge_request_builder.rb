@@ -39,7 +39,7 @@ module Gitlab
         total_time_spent
       ].freeze
 
-      alias_method :merge_request, :object
+      alias merge_request object
 
       def build
         attrs = {
@@ -51,11 +51,11 @@ module Gitlab
           work_in_progress: merge_request.work_in_progress?,
           total_time_spent: merge_request.total_time_spent,
           human_total_time_spent: merge_request.human_total_time_spent,
-          human_time_estimate: merge_request.human_time_estimate
+          human_time_estimate: merge_request.human_time_estimate,
         }
 
         merge_request.attributes.with_indifferent_access.slice(*self.class.safe_hook_attributes)
-            .merge!(attrs)
+          .merge!(attrs)
       end
     end
   end

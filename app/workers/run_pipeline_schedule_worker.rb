@@ -19,8 +19,8 @@ class RunPipelineScheduleWorker
 
   def run_pipeline_schedule(schedule, user)
     Ci::CreatePipelineService.new(schedule.project,
-                                  user,
-                                  ref: schedule.ref)
+      user,
+      ref: schedule.ref)
       .execute(:schedule, ignore_skip_ci: true, save_on_errors: false, schedule: schedule)
   end
 end

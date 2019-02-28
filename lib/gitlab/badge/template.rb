@@ -32,7 +32,7 @@ module Gitlab
       end
 
       def key_color
-        '#555'
+        "#555"
       end
 
       def key_text_anchor

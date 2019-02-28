@@ -2,7 +2,7 @@
 
 module Gitlab
   module WebIdeCommitsCounter
-    WEB_IDE_COMMITS_KEY = "WEB_IDE_COMMITS_COUNT".freeze
+    WEB_IDE_COMMITS_KEY = "WEB_IDE_COMMITS_COUNT"
 
     class << self
       def increment

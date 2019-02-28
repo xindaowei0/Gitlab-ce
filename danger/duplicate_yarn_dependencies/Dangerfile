@@ -1,15 +1,15 @@
 # frozen_string_literal: true
 
-return unless helper.all_changed_files.include? 'yarn.lock'
+return unless helper.all_changed_files.include? "yarn.lock"
 
 duplicate = `node_modules/.bin/yarn-deduplicate --list --strategy fewer yarn.lock`
-             .split(/$/)
-             .map(&:strip)
-             .reject(&:empty?)
+  .split(/$/)
+  .map(&:strip)
+  .reject(&:empty?)
 
 return if duplicate.empty?
 
-warn 'This merge request has introduced duplicated yarn dependencies.'
+warn "This merge request has introduced duplicated yarn dependencies."
 
 markdown(<<~MARKDOWN)
   ## Duplicate yarn dependencies

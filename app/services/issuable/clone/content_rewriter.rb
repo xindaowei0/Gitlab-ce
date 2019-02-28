@@ -29,7 +29,7 @@ module Issuable
             project: new_entity.project, noteable: new_entity,
             note: rewrite_content(new_note.note),
             created_at: note.created_at,
-            updated_at: note.updated_at
+            updated_at: note.updated_at,
           }
 
           if note.system_note_metadata

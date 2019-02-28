@@ -4,7 +4,7 @@ module Expirable
   extend ActiveSupport::Concern
 
   included do
-    scope :expired, -> { where('expires_at <= ?', Time.current) }
+    scope :expired, -> { where("expires_at <= ?", Time.current) }
   end
 
   def expired?

@@ -5,10 +5,10 @@ module BlobViewer
     include Rich
     include ClientSide
 
-    self.partial_name = 'sketch'
-    self.extensions = %w(sketch)
+    self.partial_name = "sketch"
+    self.extensions = %w[sketch]
     self.binary = true
-    self.switcher_icon = 'file-image-o'
-    self.switcher_title = 'preview'
+    self.switcher_icon = "file-image-o"
+    self.switcher_title = "preview"
   end
 end

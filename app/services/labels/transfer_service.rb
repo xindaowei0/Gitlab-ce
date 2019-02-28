@@ -37,7 +37,7 @@ module Labels
       Label
         .from_union([
           group_labels_applied_to_issues,
-          group_labels_applied_to_merge_requests
+          group_labels_applied_to_merge_requests,
         ])
         .reorder(nil)
         .distinct
@@ -48,8 +48,8 @@ module Labels
     def group_labels_applied_to_issues
       Label.joins(:issues)
         .where(
-          issues: { project_id: project.id },
-          labels: { type: 'GroupLabel', group_id: old_group.id }
+          issues: {project_id: project.id},
+          labels: {type: "GroupLabel", group_id: old_group.id}
         )
     end
     # rubocop: enable CodeReuse/ActiveRecord
@@ -58,14 +58,14 @@ module Labels
     def group_labels_applied_to_merge_requests
       Label.joins(:merge_requests)
         .where(
-          merge_requests: { target_project_id: project.id },
-          labels: { type: 'GroupLabel', group_id: old_group.id }
+          merge_requests: {target_project_id: project.id},
+          labels: {type: "GroupLabel", group_id: old_group.id}
         )
     end
     # rubocop: enable CodeReuse/ActiveRecord
 
     def find_or_create_label!(label)
-      params    = label.attributes.slice('title', 'description', 'color')
+      params    = label.attributes.slice("title", "description", "color")
       new_label = FindOrCreateService.new(current_user, project, params).execute
 
       new_label.id
@@ -78,7 +78,7 @@ module Labels
       # IDs are fetched in a separate query because MySQL doesn't
       # allow referring of 'label_links' table in UPDATE query:
       # https://gitlab.com/gitlab-org/gitlab-ce/-/jobs/62435068
-      link_ids = labels.pluck('label_links.id')
+      link_ids = labels.pluck("label_links.id")
 
       LabelLink.where(id: link_ids, label_id: old_label_id)
         .update_all(label_id: new_label_id)

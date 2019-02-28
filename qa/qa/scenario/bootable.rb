@@ -1,4 +1,4 @@
-require 'optparse'
+require "optparse"
 
 module QA
   module Scenario
@@ -11,24 +11,24 @@ module QA
 
       module ClassMethods
         def launch!(argv)
-          return self.perform(*argv) unless has_attributes?
+          return perform(*argv) unless has_attributes?
 
-          arguments = OptionParser.new do |parser|
+          arguments = OptionParser.new { |parser|
             options.to_a.each do |opt|
               parser.on(opt.arg, opt.desc) do |value|
                 Runtime::Scenario.define(opt.name, value)
               end
             end
-          end
+          }
 
           arguments.parse!(argv)
 
-          self.perform(Runtime::Scenario.attributes, *arguments.default_argv)
+          perform(Runtime::Scenario.attributes, *arguments.default_argv)
         end
 
         private
 
-        def attribute(name, arg, desc = '')
+        def attribute(name, arg, desc = "")
           options.push(Option.new(name, arg, desc))
         end
 

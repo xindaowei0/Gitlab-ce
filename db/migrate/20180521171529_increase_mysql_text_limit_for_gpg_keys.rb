@@ -1,1 +1,1 @@
-require_relative 'gpg_keys_limits_to_mysql'
+require_relative "gpg_keys_limits_to_mysql"

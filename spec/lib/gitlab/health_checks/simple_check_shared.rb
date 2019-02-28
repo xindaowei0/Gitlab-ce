@@ -1,7 +1,7 @@
-shared_context 'simple_check' do |metrics_prefix, check_name, success_result|
-  describe '#metrics' do
+shared_context "simple_check" do |metrics_prefix, check_name, success_result|
+  describe "#metrics" do
     subject { described_class.metrics }
-    context 'Check is passing' do
+    context "Check is passing" do
       before do
         allow(described_class).to receive(:check).and_return success_result
       end
@@ -11,9 +11,9 @@ shared_context 'simple_check' do |metrics_prefix, check_name, success_result|
       it { is_expected.to include(have_attributes(name: "#{metrics_prefix}_latency_seconds", value: be >= 0)) }
     end
 
-    context 'Check is misbehaving' do
+    context "Check is misbehaving" do
       before do
-        allow(described_class).to receive(:check).and_return 'error!'
+        allow(described_class).to receive(:check).and_return "error!"
       end
 
       it { is_expected.to include(have_attributes(name: "#{metrics_prefix}_success", value: 0)) }
@@ -21,7 +21,7 @@ shared_context 'simple_check' do |metrics_prefix, check_name, success_result|
       it { is_expected.to include(have_attributes(name: "#{metrics_prefix}_latency_seconds", value: be >= 0)) }
     end
 
-    context 'Check is timeouting' do
+    context "Check is timeouting" do
       before do
         allow(described_class).to receive(:check).and_return Timeout::Error.new
       end
@@ -32,9 +32,9 @@ shared_context 'simple_check' do |metrics_prefix, check_name, success_result|
     end
   end
 
-  describe '#readiness' do
+  describe "#readiness" do
     subject { described_class.readiness }
-    context 'Check returns ok' do
+    context "Check returns ok" do
       before do
         allow(described_class).to receive(:check).and_return success_result
       end
@@ -42,24 +42,24 @@ shared_context 'simple_check' do |metrics_prefix, check_name, success_result|
       it { is_expected.to have_attributes(success: true) }
     end
 
-    context 'Check is misbehaving' do
+    context "Check is misbehaving" do
       before do
-        allow(described_class).to receive(:check).and_return 'error!'
+        allow(described_class).to receive(:check).and_return "error!"
       end
 
       it { is_expected.to have_attributes(success: false, message: "unexpected #{described_class.human_name} check result: error!") }
     end
 
-    context 'Check is timeouting' do
+    context "Check is timeouting" do
       before do
-        allow(described_class).to receive(:check ).and_return Timeout::Error.new
+        allow(described_class).to receive(:check).and_return Timeout::Error.new
       end
 
       it { is_expected.to have_attributes(success: false, message: "#{described_class.human_name} check timed out") }
     end
   end
 
-  describe '#liveness' do
+  describe "#liveness" do
     subject { described_class.readiness }
     it { is_expected.to eq(Gitlab::HealthChecks::Result.new(true)) }
   end

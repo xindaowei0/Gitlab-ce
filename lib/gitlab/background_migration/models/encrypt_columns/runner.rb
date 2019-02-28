@@ -10,7 +10,7 @@ module Gitlab
         class Runner < ActiveRecord::Base
           include ::EachBatch
 
-          self.table_name = 'ci_runners'
+          self.table_name = "ci_runners"
           self.inheritance_column = :_type_disabled
 
           def token=(value)
@@ -19,7 +19,7 @@ module Gitlab
           end
 
           def self.encrypted_attributes
-            { token: { attribute: :token_encrypted } }
+            {token: {attribute: :token_encrypted}}
           end
         end
       end

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-shared_examples 'diff statistics' do |test_include_stats_flag: true|
+shared_examples "diff statistics" do |test_include_stats_flag: true|
   def stub_stats_find_by_path(path, stats_mock)
     expect_next_instance_of(Gitlab::Git::DiffStatsCollection) do |collection|
       allow(collection).to receive(:find_by_path).and_call_original
@@ -8,8 +8,8 @@ shared_examples 'diff statistics' do |test_include_stats_flag: true|
     end
   end
 
-  context 'when should request diff stats' do
-    it 'Repository#diff_stats is called' do
+  context "when should request diff stats" do
+    it "Repository#diff_stats is called" do
       subject = described_class.new(diffable, collection_default_args)
 
       expect(diffable.project.repository)
@@ -20,10 +20,10 @@ shared_examples 'diff statistics' do |test_include_stats_flag: true|
       subject.diff_files
     end
 
-    it 'Gitlab::Diff::File is initialized with diff stats' do
+    it "Gitlab::Diff::File is initialized with diff stats" do
       subject = described_class.new(diffable, collection_default_args)
 
-      stats_mock = double(Gitaly::DiffStats, path: '.gitignore', additions: 758, deletions: 120)
+      stats_mock = double(Gitaly::DiffStats, path: ".gitignore", additions: 758, deletions: 120)
       stub_stats_find_by_path(stub_path, stats_mock)
 
       diff_file = subject.diff_files.find { |file| file.new_path == stub_path }
@@ -33,8 +33,8 @@ shared_examples 'diff statistics' do |test_include_stats_flag: true|
     end
   end
 
-  context 'when should not request diff stats' do
-    it 'Repository#diff_stats is not called' do
+  context "when should not request diff stats" do
+    it "Repository#diff_stats is not called" do
       collection_default_args[:diff_options][:include_stats] = false
 
       subject = described_class.new(diffable, collection_default_args)
@@ -46,13 +46,13 @@ shared_examples 'diff statistics' do |test_include_stats_flag: true|
   end
 end
 
-shared_examples 'unfoldable diff' do
+shared_examples "unfoldable diff" do
   let(:subject) { described_class.new(diffable, diff_options: nil) }
 
-  it 'calls Gitlab::Diff::File#unfold_diff_lines with correct position' do
-    position = instance_double(Gitlab::Diff::Position, file_path: 'README')
-    readme_file = instance_double(Gitlab::Diff::File, file_path: 'README')
-    other_file = instance_double(Gitlab::Diff::File, file_path: 'foo.rb')
+  it "calls Gitlab::Diff::File#unfold_diff_lines with correct position" do
+    position = instance_double(Gitlab::Diff::Position, file_path: "README")
+    readme_file = instance_double(Gitlab::Diff::File, file_path: "README")
+    other_file = instance_double(Gitlab::Diff::File, file_path: "foo.rb")
     nil_path_file = instance_double(Gitlab::Diff::File, file_path: nil)
 
     allow(subject).to receive(:diff_files) { [readme_file, other_file, nil_path_file] }

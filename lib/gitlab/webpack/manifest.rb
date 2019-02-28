@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'webpack/rails/manifest'
+require "webpack/rails/manifest"
 
 module Gitlab
   module Webpack

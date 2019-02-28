@@ -1,31 +1,31 @@
 # frozen_string_literal: true
 
-require 'pathname'
+require "pathname"
 
 module QA
   # Transient failure issue: https://gitlab.com/gitlab-org/quality/nightly/issues/68
-  context 'Configure' do
+  context "Configure" do
     def login
       Runtime::Browser.visit(:gitlab, Page::Main::Login)
       Page::Main::Login.perform(&:sign_in_using_credentials)
     end
 
-    describe 'Auto DevOps support', :orchestrated, :kubernetes, :quarantine do
-      context 'when rbac is enabled' do
+    describe "Auto DevOps support", :orchestrated, :kubernetes, :quarantine do
+      context "when rbac is enabled" do
         before(:all) do
           login
 
-          @project = Resource::Project.fabricate! do |p|
-            p.name = Runtime::Env.auto_devops_project_name || 'project-with-autodevops'
-            p.description = 'Project with Auto DevOps'
-          end
+          @project = Resource::Project.fabricate! { |p|
+            p.name = Runtime::Env.auto_devops_project_name || "project-with-autodevops"
+            p.description = "Project with Auto DevOps"
+          }
 
           # Disable code_quality check in Auto DevOps pipeline as it takes
           # too long and times out the test
           Resource::CiVariable.fabricate! do |resource|
             resource.project = @project
-            resource.key = 'CODE_QUALITY_DISABLED'
-            resource.value = '1'
+            resource.key = "CODE_QUALITY_DISABLED"
+            resource.value = "1"
           end
 
           # Create Auto DevOps compatible repo
@@ -33,8 +33,8 @@ module QA
             push.project = @project
             push.directory = Pathname
               .new(__dir__)
-              .join('../../../../../fixtures/auto_devops_rack')
-            push.commit_message = 'Create Auto DevOps compatible rack application'
+              .join("../../../../../fixtures/auto_devops_rack")
+            push.commit_message = "Create Auto DevOps compatible rack application"
           end
 
           # Create and connect K8s cluster
@@ -53,13 +53,13 @@ module QA
           @cluster&.remove!
         end
 
-        it 'runs auto devops' do
+        it "runs auto devops" do
           @project.visit!
           Page::Project::Menu.perform(&:click_ci_cd_pipelines)
           Page::Project::Pipeline::Index.perform(&:go_to_latest_pipeline)
 
           Page::Project::Pipeline::Show.perform do |pipeline|
-            pipeline.go_to_job('build')
+            pipeline.go_to_job("build")
           end
           Page::Project::Job::Show.perform do |job|
             expect(job).to be_successful(timeout: 600)
@@ -68,7 +68,7 @@ module QA
           end
 
           Page::Project::Pipeline::Show.perform do |pipeline|
-            pipeline.go_to_job('test')
+            pipeline.go_to_job("test")
           end
           Page::Project::Job::Show.perform do |job|
             expect(job).to be_successful(timeout: 600)
@@ -77,7 +77,7 @@ module QA
           end
 
           Page::Project::Pipeline::Show.perform do |pipeline|
-            pipeline.go_to_job('production')
+            pipeline.go_to_job("production")
           end
           Page::Project::Job::Show.perform do |job|
             expect(job).to be_successful(timeout: 1200)
@@ -87,21 +87,21 @@ module QA
 
           Page::Project::Menu.perform(&:click_operations_environments)
           Page::Project::Operations::Environments::Index.perform do |index|
-            index.go_to_environment('production')
+            index.go_to_environment("production")
           end
           Page::Project::Operations::Environments::Show.perform do |show|
             show.view_deployment do
-              expect(page).to have_content('Hello World!')
+              expect(page).to have_content("Hello World!")
             end
           end
         end
 
-        it 'user sets application secret variable and Auto DevOps passes it to container' do
+        it "user sets application secret variable and Auto DevOps passes it to container" do
           # Set an application secret CI variable (prefixed with K8S_SECRET_)
           Resource::CiVariable.fabricate! do |resource|
             resource.project = @project
-            resource.key = 'K8S_SECRET_OPTIONAL_MESSAGE'
-            resource.value = 'You can see this application secret'
+            resource.key = "K8S_SECRET_OPTIONAL_MESSAGE"
+            resource.value = "You can see this application secret"
           end
 
           # Our current Auto DevOps implementation won't update the production
@@ -110,16 +110,16 @@ module QA
           # Workaround: push new code and use the resultant pipeline.
           Resource::Repository::ProjectPush.fabricate! do |push|
             push.project = @project
-            push.commit_message = 'Force a Deployment change by pushing new code'
-            push.file_name = 'new_file.txt'
-            push.file_content = 'new file contents'
+            push.commit_message = "Force a Deployment change by pushing new code"
+            push.file_name = "new_file.txt"
+            push.file_content = "new file contents"
           end
 
           Page::Project::Menu.perform(&:click_ci_cd_pipelines)
           Page::Project::Pipeline::Index.perform(&:go_to_latest_pipeline)
 
           Page::Project::Pipeline::Show.perform do |pipeline|
-            pipeline.go_to_job('build')
+            pipeline.go_to_job("build")
           end
           Page::Project::Job::Show.perform do |job|
             expect(job).to be_successful(timeout: 600)
@@ -128,7 +128,7 @@ module QA
           end
 
           Page::Project::Pipeline::Show.perform do |pipeline|
-            pipeline.go_to_job('test')
+            pipeline.go_to_job("test")
           end
           Page::Project::Job::Show.perform do |job|
             expect(job).to be_successful(timeout: 600)
@@ -137,7 +137,7 @@ module QA
           end
 
           Page::Project::Pipeline::Show.perform do |pipeline|
-            pipeline.go_to_job('production')
+            pipeline.go_to_job("production")
           end
           Page::Project::Job::Show.perform do |job|
             expect(job).to be_successful(timeout: 1200)
@@ -146,27 +146,27 @@ module QA
           Page::Project::Menu.perform(&:click_operations_environments)
 
           Page::Project::Operations::Environments::Index.perform do |index|
-            index.go_to_environment('production')
+            index.go_to_environment("production")
           end
 
           Page::Project::Operations::Environments::Show.perform do |show|
             show.view_deployment do
-              expect(page).to have_content('Hello World!')
-              expect(page).to have_content('You can see this application secret')
+              expect(page).to have_content("Hello World!")
+              expect(page).to have_content("You can see this application secret")
             end
           end
         end
       end
     end
 
-    describe 'Auto DevOps', :smoke do
-      it 'enables AutoDevOps by default' do
+    describe "Auto DevOps", :smoke do
+      it "enables AutoDevOps by default" do
         login
 
-        project = Resource::Project.fabricate! do |p|
-          p.name = Runtime::Env.auto_devops_project_name || 'project-with-autodevops'
-          p.description = 'Project with AutoDevOps'
-        end
+        project = Resource::Project.fabricate! { |p|
+          p.name = Runtime::Env.auto_devops_project_name || "project-with-autodevops"
+          p.description = "Project with AutoDevOps"
+        }
 
         project.visit!
 
@@ -179,15 +179,15 @@ module QA
           push.project = project
           push.directory = Pathname
             .new(__dir__)
-            .join('../../../../../fixtures/auto_devops_rack')
-          push.commit_message = 'Create AutoDevOps compatible Project'
+            .join("../../../../../fixtures/auto_devops_rack")
+          push.commit_message = "Create AutoDevOps compatible Project"
         end
 
         Page::Project::Menu.perform(&:click_ci_cd_pipelines)
         Page::Project::Pipeline::Index.perform(&:go_to_latest_pipeline)
 
         Page::Project::Pipeline::Show.perform do |pipeline|
-          expect(pipeline).to have_tag('Auto DevOps')
+          expect(pipeline).to have_tag("Auto DevOps")
         end
       end
     end

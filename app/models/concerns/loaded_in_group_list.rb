@@ -6,10 +6,10 @@ module LoadedInGroupList
   class_methods do
     def with_counts(archived:)
       selects_including_counts = [
-        'namespaces.*',
+        "namespaces.*",
         "(#{project_count_sql(archived).to_sql}) AS preloaded_project_count",
         "(#{member_count_sql.to_sql}) AS preloaded_member_count",
-        "(#{subgroup_count_sql.to_sql}) AS preloaded_subgroup_count"
+        "(#{subgroup_count_sql.to_sql}) AS preloaded_subgroup_count",
       ]
 
       select(selects_including_counts)
@@ -25,10 +25,10 @@ module LoadedInGroupList
       projects = Project.arel_table
       namespaces = Namespace.arel_table
 
-      base_count = projects.project(Arel.star.count.as('preloaded_project_count'))
-                     .where(projects[:namespace_id].eq(namespaces[:id]))
+      base_count = projects.project(Arel.star.count.as("preloaded_project_count"))
+        .where(projects[:namespace_id].eq(namespaces[:id]))
 
-      if archived == 'only'
+      if archived == "only"
         base_count.where(projects[:archived].eq(true))
       elsif Gitlab::Utils.to_boolean(archived)
         base_count
@@ -39,9 +39,9 @@ module LoadedInGroupList
 
     def subgroup_count_sql
       namespaces = Namespace.arel_table
-      children = namespaces.alias('children')
+      children = namespaces.alias("children")
 
-      namespaces.project(Arel.star.count.as('preloaded_subgroup_count'))
+      namespaces.project(Arel.star.count.as("preloaded_subgroup_count"))
         .from(children)
         .where(children[:parent_id].eq(namespaces[:id]))
     end
@@ -50,7 +50,7 @@ module LoadedInGroupList
       members = Member.arel_table
       namespaces = Namespace.arel_table
 
-      members.project(Arel.star.count.as('preloaded_member_count'))
+      members.project(Arel.star.count.as("preloaded_member_count"))
         .where(members[:source_type].eq(Namespace.name))
         .where(members[:source_id].eq(namespaces[:id]))
         .where(members[:requested_at].eq(nil))

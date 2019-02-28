@@ -36,8 +36,8 @@ module Projects
     # rubocop: disable CodeReuse/ActiveRecord
     def non_existent_authorization
       source_project.project_authorizations
-                    .select(:user_id)
-                    .where.not(user: @project.authorized_users)
+        .select(:user_id)
+        .where.not(user: @project.authorized_users)
     end
     # rubocop: enable CodeReuse/ActiveRecord
   end

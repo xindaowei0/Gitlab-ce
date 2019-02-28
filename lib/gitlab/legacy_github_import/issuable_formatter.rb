@@ -12,13 +12,13 @@ module Gitlab
       delegate :number, to: :raw_data
 
       def find_condition
-        { iid: number }
+        {iid: number}
       end
 
       private
 
       def state
-        raw_data.state == 'closed' ? 'closed' : 'opened'
+        raw_data.state == "closed" ? "closed" : "opened"
       end
 
       def assigned?

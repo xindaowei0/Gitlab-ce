@@ -31,8 +31,8 @@ module Issues
         todo_service.mark_pending_todos_as_done(issue, current_user)
       end
 
-      if issue.previous_changes.include?('title') ||
-          issue.previous_changes.include?('description')
+      if issue.previous_changes.include?("title") ||
+          issue.previous_changes.include?("description")
         todo_service.update_issue(issue, current_user, old_mentioned_users)
       end
 
@@ -42,7 +42,7 @@ module Issues
         todo_service.reassigned_issue(issue, current_user, old_assignees)
       end
 
-      if issue.previous_changes.include?('confidential')
+      if issue.previous_changes.include?("confidential")
         # don't enqueue immediately to prevent todos removal in case of a mistake
         TodosDestroyer::ConfidentialIssueWorker.perform_in(Todo::WAIT_FOR_DELETE, issue.id) if issue.confidential?
         create_confidentiality_note(issue)
@@ -97,8 +97,8 @@ module Issues
       target_project = params.delete(:target_project)
 
       return unless target_project &&
-          issue.can_move?(current_user, target_project) &&
-          target_project != issue.project
+        issue.can_move?(current_user, target_project) &&
+        target_project != issue.project
 
       update(issue)
       Issues::MoveService.new(project, current_user).execute(issue, target_project)
@@ -116,7 +116,7 @@ module Issues
     def handle_milestone_change(issue)
       return if skip_milestone_email
 
-      return unless issue.previous_changes.include?('milestone_id')
+      return unless issue.previous_changes.include?("milestone_id")
 
       if issue.milestone.nil?
         notification_service.async.removed_milestone_issue(issue, current_user)

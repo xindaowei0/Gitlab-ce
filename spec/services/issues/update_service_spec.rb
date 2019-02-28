@@ -1,5 +1,4 @@
-# coding: utf-8
-require 'spec_helper'
+require "spec_helper"
 
 describe Issues::UpdateService, :mailer do
   let(:user) { create(:user) }
@@ -10,7 +9,7 @@ describe Issues::UpdateService, :mailer do
   let(:label2) { create(:label) }
 
   let(:issue) do
-    create(:issue, title: 'Old title',
+    create(:issue, title: "Old title",
                    description: "for #{user2.to_reference}",
                    assignee_ids: [user3.id],
                    project: project,
@@ -23,10 +22,10 @@ describe Issues::UpdateService, :mailer do
     project.add_developer(user3)
   end
 
-  describe 'execute' do
+  describe "execute" do
     def find_note(starting_with)
       issue.notes.find do |note|
-        note && note.note.start_with?(starting_with)
+        note&.note&.start_with?(starting_with)
       end
     end
 
@@ -34,34 +33,34 @@ describe Issues::UpdateService, :mailer do
       issue
         .notes
         .joins(:system_note_metadata)
-        .where(system_note_metadata: { action: action })
+        .where(system_note_metadata: {action: action})
     end
 
     def update_issue(opts)
       described_class.new(project, user, opts).execute(issue)
     end
 
-    context 'valid params' do
+    context "valid params" do
       let(:opts) do
         {
-          title: 'New title',
-          description: 'Also please fix',
+          title: "New title",
+          description: "Also please fix",
           assignee_ids: [user2.id],
-          state_event: 'close',
+          state_event: "close",
           label_ids: [label.id],
           due_date: Date.tomorrow,
-          discussion_locked: true
+          discussion_locked: true,
         }
       end
 
-      it 'updates the issue with the given params' do
+      it "updates the issue with the given params" do
         expect(TodosDestroyer::ConfidentialIssueWorker).not_to receive(:perform_in)
 
         update_issue(opts)
 
         expect(issue).to be_valid
-        expect(issue.title).to eq 'New title'
-        expect(issue.description).to eq 'Also please fix'
+        expect(issue.title).to eq "New title"
+        expect(issue.description).to eq "Also please fix"
         expect(issue.assignees).to match_array([user2])
         expect(issue).to be_closed
         expect(issue.labels).to match_array [label]
@@ -69,20 +68,20 @@ describe Issues::UpdateService, :mailer do
         expect(issue.discussion_locked).to be_truthy
       end
 
-      it 'refreshes the number of open issues when the issue is made confidential', :use_clean_rails_memory_store_caching do
+      it "refreshes the number of open issues when the issue is made confidential", :use_clean_rails_memory_store_caching do
         issue # make sure the issue is created first so our counts are correct.
 
         expect { update_issue(confidential: true) }
           .to change { project.open_issues_count }.from(1).to(0)
       end
 
-      it 'enqueues ConfidentialIssueWorker when an issue is made confidential' do
+      it "enqueues ConfidentialIssueWorker when an issue is made confidential" do
         expect(TodosDestroyer::ConfidentialIssueWorker).to receive(:perform_in).with(Todo::WAIT_FOR_DELETE, issue.id)
 
         update_issue(confidential: true)
       end
 
-      it 'does not enqueue ConfidentialIssueWorker when an issue is made non confidential' do
+      it "does not enqueue ConfidentialIssueWorker when an issue is made non confidential" do
         # set confidentiality to true before the actual update
         issue.update!(confidential: true)
 
@@ -91,14 +90,14 @@ describe Issues::UpdateService, :mailer do
         update_issue(confidential: false)
       end
 
-      it 'updates open issue counter for assignees when issue is reassigned' do
+      it "updates open issue counter for assignees when issue is reassigned" do
         update_issue(assignee_ids: [user2.id])
 
         expect(user3.assigned_open_issues_count).to eq 0
         expect(user2.assigned_open_issues_count).to eq 1
       end
 
-      it 'sorts issues as specified by parameters' do
+      it "sorts issues as specified by parameters" do
         issue1 = create(:issue, project: project, assignees: [user3])
         issue2 = create(:issue, project: project, assignees: [user3])
 
@@ -114,7 +113,7 @@ describe Issues::UpdateService, :mailer do
         expect(issue.relative_position).to be_between(issue1.relative_position, issue2.relative_position)
       end
 
-      context 'when moving issue between issues from different projects', :nested_groups do
+      context "when moving issue between issues from different projects", :nested_groups do
         let(:group) { create(:group) }
         let(:subgroup) { create(:group, parent: group) }
 
@@ -130,7 +129,7 @@ describe Issues::UpdateService, :mailer do
           group.add_developer(user)
         end
 
-        it 'sorts issues as specified by parameters' do
+        it "sorts issues as specified by parameters" do
           # Moving all issues to end here like the last example won't work since
           # all projects only have the same issue count
           # so their relative_position will be the same.
@@ -147,18 +146,18 @@ describe Issues::UpdateService, :mailer do
         end
       end
 
-      context 'when current user cannot admin issues in the project' do
+      context "when current user cannot admin issues in the project" do
         let(:guest) { create(:user) }
         before do
           project.add_guest(guest)
         end
 
-        it 'filters out params that cannot be set without the :admin_issue permission' do
+        it "filters out params that cannot be set without the :admin_issue permission" do
           described_class.new(project, guest, opts).execute(issue)
 
           expect(issue).to be_valid
-          expect(issue.title).to eq 'New title'
-          expect(issue.description).to eq 'Also please fix'
+          expect(issue.title).to eq "New title"
+          expect(issue.description).to eq "Also please fix"
           expect(issue.assignees).to match_array [user3]
           expect(issue.labels).to be_empty
           expect(issue.milestone).to be_nil
@@ -167,14 +166,14 @@ describe Issues::UpdateService, :mailer do
         end
       end
 
-      context 'with background jobs processed' do
+      context "with background jobs processed" do
         before do
           perform_enqueued_jobs do
             update_issue(opts)
           end
         end
 
-        it 'sends email to user2 about assign of new issue and email to user3 about issue unassignment' do
+        it "sends email to user2 about assign of new issue and email to user3 about issue unassignment" do
           deliveries = ActionMailer::Base.deliveries
           email = deliveries.last
           recipients = deliveries.last(2).map(&:to).flatten
@@ -182,14 +181,14 @@ describe Issues::UpdateService, :mailer do
           expect(email.subject).to include(issue.title)
         end
 
-        it 'creates system note about issue reassign' do
-          note = find_note('assigned to')
+        it "creates system note about issue reassign" do
+          note = find_note("assigned to")
 
           expect(note).not_to be_nil
           expect(note.note).to include "assigned to #{user2.to_reference}"
         end
 
-        it 'creates a resource label event' do
+        it "creates a resource label event" do
           event = issue.resource_label_events.last
 
           expect(event).not_to be_nil
@@ -197,62 +196,62 @@ describe Issues::UpdateService, :mailer do
           expect(event.user_id).to eq user.id
         end
 
-        it 'creates system note about title change' do
-          note = find_note('changed title')
+        it "creates system note about title change" do
+          note = find_note("changed title")
 
           expect(note).not_to be_nil
-          expect(note.note).to eq 'changed title from **{-Old-} title** to **{+New+} title**'
+          expect(note.note).to eq "changed title from **{-Old-} title** to **{+New+} title**"
         end
 
-        it 'creates system note about discussion lock' do
-          note = find_note('locked this issue')
+        it "creates system note about discussion lock" do
+          note = find_note("locked this issue")
 
           expect(note).not_to be_nil
-          expect(note.note).to eq 'locked this issue'
+          expect(note.note).to eq "locked this issue"
         end
       end
     end
 
-    context 'when description changed' do
-      it 'creates system note about description change' do
-        update_issue(description: 'Changed description')
+    context "when description changed" do
+      it "creates system note about description change" do
+        update_issue(description: "Changed description")
 
-        note = find_note('changed the description')
+        note = find_note("changed the description")
 
         expect(note).not_to be_nil
-        expect(note.note).to eq('changed the description')
+        expect(note.note).to eq("changed the description")
       end
     end
 
-    context 'when issue turns confidential' do
+    context "when issue turns confidential" do
       let(:opts) do
         {
-          title: 'New title',
-          description: 'Also please fix',
+          title: "New title",
+          description: "Also please fix",
           assignee_ids: [user2],
-          state_event: 'close',
+          state_event: "close",
           label_ids: [label.id],
-          confidential: true
+          confidential: true,
         }
       end
 
-      it 'creates system note about confidentiality change' do
+      it "creates system note about confidentiality change" do
         update_issue(confidential: true)
 
-        note = find_note('made the issue confidential')
+        note = find_note("made the issue confidential")
 
         expect(note).not_to be_nil
-        expect(note.note).to eq 'made the issue confidential'
+        expect(note.note).to eq "made the issue confidential"
       end
 
-      it 'executes confidential issue hooks' do
+      it "executes confidential issue hooks" do
         expect(project).to receive(:execute_hooks).with(an_instance_of(Hash), :confidential_issue_hooks)
         expect(project).to receive(:execute_services).with(an_instance_of(Hash), :confidential_issue_hooks)
 
         update_issue(confidential: true)
       end
 
-      it 'does not update assignee_id with unauthorized users' do
+      it "does not update assignee_id with unauthorized users" do
         project.update(visibility_level: Gitlab::VisibilityLevel::PUBLIC)
         update_issue(confidential: true)
         non_member = create(:user)
@@ -264,47 +263,47 @@ describe Issues::UpdateService, :mailer do
       end
     end
 
-    context 'todos' do
+    context "todos" do
       let!(:todo) { create(:todo, :assigned, user: user, project: project, target: issue, author: user2) }
 
-      context 'when the title change' do
+      context "when the title change" do
         before do
-          update_issue(title: 'New title')
+          update_issue(title: "New title")
         end
 
-        it 'marks pending todos as done' do
+        it "marks pending todos as done" do
           expect(todo.reload.done?).to eq true
         end
 
-        it 'does not create any new todos' do
+        it "does not create any new todos" do
           expect(Todo.count).to eq(1)
         end
       end
 
-      context 'when the description change' do
+      context "when the description change" do
         before do
           update_issue(description: "Also please fix #{user2.to_reference} #{user3.to_reference}")
         end
 
-        it 'marks todos as done' do
+        it "marks todos as done" do
           expect(todo.reload.done?).to eq true
         end
 
-        it 'creates only 1 new todo' do
+        it "creates only 1 new todo" do
           expect(Todo.count).to eq(2)
         end
       end
 
-      context 'when is reassigned' do
+      context "when is reassigned" do
         before do
           update_issue(assignees: [user2])
         end
 
-        it 'marks previous assignee todos as done' do
+        it "marks previous assignee todos as done" do
           expect(todo.reload.done?).to eq true
         end
 
-        it 'creates a todo for new assignee' do
+        it "creates a todo for new assignee" do
           attributes = {
             project: project,
             author: user,
@@ -312,21 +311,21 @@ describe Issues::UpdateService, :mailer do
             target_id: issue.id,
             target_type: issue.class.name,
             action: Todo::ASSIGNED,
-            state: :pending
+            state: :pending,
           }
 
           expect(Todo.where(attributes).count).to eq 1
         end
       end
 
-      context 'when a new assignee added' do
+      context "when a new assignee added" do
         subject { update_issue(assignees: issue.assignees + [user2]) }
 
-        it 'creates only 1 new todo' do
+        it "creates only 1 new todo" do
           expect { subject }.to change { Todo.count }.by(1)
         end
 
-        it 'creates a todo for new assignee' do
+        it "creates a todo for new assignee" do
           subject
 
           attributes = {
@@ -336,14 +335,14 @@ describe Issues::UpdateService, :mailer do
             target_id: issue.id,
             target_type: issue.class.name,
             action: Todo::ASSIGNED,
-            state: :pending
+            state: :pending,
           }
 
           expect(Todo.where(attributes).count).to eq(1)
         end
       end
 
-      context 'when the milestone is removed' do
+      context "when the milestone is removed" do
         let!(:non_subscriber) { create(:user) }
 
         let!(:subscriber) do
@@ -353,9 +352,9 @@ describe Issues::UpdateService, :mailer do
           end
         end
 
-        it_behaves_like 'system notes for milestones'
+        it_behaves_like "system notes for milestones"
 
-        it 'sends notifications for subscribers of changed milestone' do
+        it "sends notifications for subscribers of changed milestone" do
           issue.milestone = create(:milestone)
 
           issue.save
@@ -369,7 +368,7 @@ describe Issues::UpdateService, :mailer do
         end
       end
 
-      context 'when the milestone is changed' do
+      context "when the milestone is changed" do
         let!(:non_subscriber) { create(:user) }
 
         let!(:subscriber) do
@@ -379,15 +378,15 @@ describe Issues::UpdateService, :mailer do
           end
         end
 
-        it 'marks todos as done' do
+        it "marks todos as done" do
           update_issue(milestone: create(:milestone))
 
           expect(todo.reload.done?).to eq true
         end
 
-        it_behaves_like 'system notes for milestones'
+        it_behaves_like "system notes for milestones"
 
-        it 'sends notifications for subscribers of changed milestone' do
+        it "sends notifications for subscribers of changed milestone" do
           perform_enqueued_jobs do
             update_issue(milestone: create(:milestone))
           end
@@ -397,24 +396,24 @@ describe Issues::UpdateService, :mailer do
         end
       end
 
-      context 'when the labels change' do
+      context "when the labels change" do
         before do
           Timecop.freeze(1.minute.from_now) do
             update_issue(label_ids: [label.id])
           end
         end
 
-        it 'marks todos as done' do
+        it "marks todos as done" do
           expect(todo.reload.done?).to eq true
         end
 
-        it 'updates updated_at' do
+        it "updates updated_at" do
           expect(issue.reload.updated_at).to be > Time.now
         end
       end
     end
 
-    context 'when the issue is relabeled' do
+    context "when the issue is relabeled" do
       let!(:non_subscriber) { create(:user) }
 
       let!(:subscriber) do
@@ -424,8 +423,8 @@ describe Issues::UpdateService, :mailer do
         end
       end
 
-      it 'sends notifications for subscribers of newly added labels' do
-        opts = { label_ids: [label.id] }
+      it "sends notifications for subscribers of newly added labels" do
+        opts = {label_ids: [label.id]}
 
         perform_enqueued_jobs do
           @issue = described_class.new(project, user, opts).execute(issue)
@@ -435,13 +434,13 @@ describe Issues::UpdateService, :mailer do
         should_not_email(non_subscriber)
       end
 
-      context 'when issue has the `label` label' do
+      context "when issue has the `label` label" do
         before do
           issue.labels << label
         end
 
-        it 'does not send notifications for existing labels' do
-          opts = { label_ids: [label.id, label2.id] }
+        it "does not send notifications for existing labels" do
+          opts = {label_ids: [label.id, label2.id]}
 
           perform_enqueued_jobs do
             @issue = described_class.new(project, user, opts).execute(issue)
@@ -451,8 +450,8 @@ describe Issues::UpdateService, :mailer do
           should_not_email(non_subscriber)
         end
 
-        it 'does not send notifications for removed labels' do
-          opts = { label_ids: [label2.id] }
+        it "does not send notifications for removed labels" do
+          opts = {label_ids: [label2.id]}
 
           perform_enqueued_jobs do
             @issue = described_class.new(project, user, opts).execute(issue)
@@ -464,150 +463,150 @@ describe Issues::UpdateService, :mailer do
       end
     end
 
-    context 'when issue has tasks' do
+    context "when issue has tasks" do
       before do
         update_issue(description: "- [ ] Task 1\n- [ ] Task 2")
       end
 
       it { expect(issue.tasks?).to eq(true) }
 
-      it_behaves_like 'updating a single task'
+      it_behaves_like "updating a single task"
 
-      context 'when tasks are marked as completed' do
+      context "when tasks are marked as completed" do
         before do
           update_issue(description: "- [x] Task 1\n- [X] Task 2")
         end
 
-        it 'creates system note about task status change' do
-          note1 = find_note('marked the task **Task 1** as completed')
-          note2 = find_note('marked the task **Task 2** as completed')
+        it "creates system note about task status change" do
+          note1 = find_note("marked the task **Task 1** as completed")
+          note2 = find_note("marked the task **Task 2** as completed")
 
           expect(note1).not_to be_nil
           expect(note2).not_to be_nil
 
-          description_notes = find_notes('description')
+          description_notes = find_notes("description")
           expect(description_notes.length).to eq(1)
         end
       end
 
-      context 'when tasks are marked as incomplete' do
+      context "when tasks are marked as incomplete" do
         before do
           update_issue(description: "- [x] Task 1\n- [X] Task 2")
           update_issue(description: "- [ ] Task 1\n- [ ] Task 2")
         end
 
-        it 'creates system note about task status change' do
-          note1 = find_note('marked the task **Task 1** as incomplete')
-          note2 = find_note('marked the task **Task 2** as incomplete')
+        it "creates system note about task status change" do
+          note1 = find_note("marked the task **Task 1** as incomplete")
+          note2 = find_note("marked the task **Task 2** as incomplete")
 
           expect(note1).not_to be_nil
           expect(note2).not_to be_nil
 
-          description_notes = find_notes('description')
+          description_notes = find_notes("description")
           expect(description_notes.length).to eq(1)
         end
       end
 
-      context 'when tasks position has been modified' do
+      context "when tasks position has been modified" do
         before do
           update_issue(description: "- [x] Task 1\n- [X] Task 2")
           update_issue(description: "- [x] Task 1\n- [ ] Task 3\n- [ ] Task 2")
         end
 
-        it 'does not create a system note for the task' do
-          task_note = find_note('marked the task **Task 2** as incomplete')
-          description_notes = find_notes('description')
+        it "does not create a system note for the task" do
+          task_note = find_note("marked the task **Task 2** as incomplete")
+          description_notes = find_notes("description")
 
           expect(task_note).to be_nil
           expect(description_notes.length).to eq(2)
         end
       end
 
-      context 'when a Task list with a completed item is totally replaced' do
+      context "when a Task list with a completed item is totally replaced" do
         before do
           update_issue(description: "- [ ] Task 1\n- [X] Task 2")
           update_issue(description: "- [ ] One\n- [ ] Two\n- [ ] Three")
         end
 
-        it 'does not create a system note referencing the position the old item' do
-          task_note = find_note('marked the task **Two** as incomplete')
-          description_notes = find_notes('description')
+        it "does not create a system note referencing the position the old item" do
+          task_note = find_note("marked the task **Two** as incomplete")
+          description_notes = find_notes("description")
 
           expect(task_note).to be_nil
           expect(description_notes.length).to eq(2)
         end
 
-        it 'does not generate a new note at all' do
-          expect do
+        it "does not generate a new note at all" do
+          expect {
             update_issue(description: "- [ ] One\n- [ ] Two\n- [ ] Three")
-          end.not_to change { Note.count }
+          }.not_to change { Note.count }
         end
       end
     end
 
-    context 'updating labels' do
+    context "updating labels" do
       let(:label3) { create(:label, project: project) }
       let(:result) { described_class.new(project, user, params).execute(issue).reload }
 
-      context 'when add_label_ids and label_ids are passed' do
-        let(:params) { { label_ids: [label.id], add_label_ids: [label3.id] } }
+      context "when add_label_ids and label_ids are passed" do
+        let(:params) { {label_ids: [label.id], add_label_ids: [label3.id]} }
 
-        it 'ignores the label_ids parameter' do
+        it "ignores the label_ids parameter" do
           expect(result.label_ids).not_to include(label.id)
         end
 
-        it 'adds the passed labels' do
+        it "adds the passed labels" do
           expect(result.label_ids).to include(label3.id)
         end
       end
 
-      context 'when remove_label_ids and label_ids are passed' do
-        let(:params) { { label_ids: [], remove_label_ids: [label.id] } }
+      context "when remove_label_ids and label_ids are passed" do
+        let(:params) { {label_ids: [], remove_label_ids: [label.id]} }
 
         before do
           issue.update(labels: [label, label3])
         end
 
-        it 'ignores the label_ids parameter' do
+        it "ignores the label_ids parameter" do
           expect(result.label_ids).not_to be_empty
         end
 
-        it 'removes the passed labels' do
+        it "removes the passed labels" do
           expect(result.label_ids).not_to include(label.id)
         end
       end
 
-      context 'when add_label_ids and remove_label_ids are passed' do
-        let(:params) { { add_label_ids: [label3.id], remove_label_ids: [label.id] } }
+      context "when add_label_ids and remove_label_ids are passed" do
+        let(:params) { {add_label_ids: [label3.id], remove_label_ids: [label.id]} }
 
         before do
           issue.update(labels: [label])
         end
 
-        it 'adds the passed labels' do
+        it "adds the passed labels" do
           expect(result.label_ids).to include(label3.id)
         end
 
-        it 'removes the passed labels' do
+        it "removes the passed labels" do
           expect(result.label_ids).not_to include(label.id)
         end
       end
     end
 
-    context 'updating asssignee_id' do
-      it 'does not update assignee when assignee_id is invalid' do
+    context "updating asssignee_id" do
+      it "does not update assignee when assignee_id is invalid" do
         update_issue(assignee_ids: [-1])
 
         expect(issue.reload.assignees).to eq([user3])
       end
 
-      it 'unassigns assignee when user id is 0' do
+      it "unassigns assignee when user id is 0" do
         update_issue(assignee_ids: [0])
 
         expect(issue.reload.assignees).to be_empty
       end
 
-      it 'does not update assignee_id when user cannot read issue' do
+      it "does not update assignee_id when user cannot read issue" do
         update_issue(assignee_ids: [create(:user).id])
 
         expect(issue.reload.assignees).to eq([user3])
@@ -629,24 +628,24 @@ describe Issues::UpdateService, :mailer do
       end
     end
 
-    context 'updating mentions' do
+    context "updating mentions" do
       let(:mentionable) { issue }
-      include_examples 'updating mentions', described_class
+      include_examples "updating mentions", described_class
     end
 
-    context 'duplicate issue' do
+    context "duplicate issue" do
       let(:canonical_issue) { create(:issue, project: project) }
 
-      context 'invalid canonical_issue_id' do
-        it 'does not call the duplicate service' do
+      context "invalid canonical_issue_id" do
+        it "does not call the duplicate service" do
           expect(Issues::DuplicateService).not_to receive(:new)
 
           update_issue(canonical_issue_id: 123456789)
         end
       end
 
-      context 'valid canonical_issue_id' do
-        it 'calls the duplicate service with both issues' do
+      context "valid canonical_issue_id" do
+        it "calls the duplicate service with both issues" do
           expect_any_instance_of(Issues::DuplicateService)
             .to receive(:execute).with(issue, canonical_issue)
 
@@ -655,15 +654,15 @@ describe Issues::UpdateService, :mailer do
       end
     end
 
-    context 'move issue to another project' do
+    context "move issue to another project" do
       let(:target_project) { create(:project) }
 
-      context 'valid project' do
+      context "valid project" do
         before do
           target_project.add_maintainer(user)
         end
 
-        it 'calls the move service with the proper issue and project' do
+        it "calls the move service with the proper issue and project" do
           move_stub = instance_double(Issues::MoveService)
           allow(Issues::MoveService).to receive(:new).and_return(move_stub)
           allow(move_stub).to receive(:execute).with(issue, target_project).and_return(issue)
@@ -675,7 +674,7 @@ describe Issues::UpdateService, :mailer do
       end
     end
 
-    include_examples 'issuable update service' do
+    include_examples "issuable update service" do
       let(:open_issuable) { issue }
       let(:closed_issuable) { create(:closed_issue, project: project) }
     end

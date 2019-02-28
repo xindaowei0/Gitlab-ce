@@ -26,30 +26,30 @@ module Gitlab
         {
           project_id: @repository.project.id,
           share: detection[new_lang][:value],
-          programming_language_id: lang_to_id[new_lang]
+          programming_language_id: lang_to_id[new_lang],
         }
       end
     end
 
     # updates analyses which records only require updating of their share
     def updates
-      to_update = @repository_languages.select do |lang|
+      to_update = @repository_languages.select { |lang|
         detection.key?(lang.name) && detection[lang.name][:value] != lang.share
-      end
+      }
 
       to_update.map do |lang|
-        { programming_language_id: lang.programming_language_id, share: detection[lang.name][:value] }
+        {programming_language_id: lang.programming_language_id, share: detection[lang.name][:value]}
       end
     end
 
     # Returns the ids of the programming languages that do not occur in the detection
     # as current repository languages
     def deletions
-      @repository_languages.map do |repo_lang|
+      @repository_languages.map { |repo_lang|
         next if detection.key?(repo_lang.name)
 
         repo_lang.programming_language_id
-      end.compact
+      }.compact
     end
 
     private
@@ -61,10 +61,10 @@ module Gitlab
     def detection
       @detection ||=
         @repository
-        .languages
-        .first(MAX_LANGUAGES)
-        .map { |l| [l[:label], l] }
-        .to_h
+          .languages
+          .first(MAX_LANGUAGES)
+          .map { |l| [l[:label], l] }
+          .to_h
     end
   end
 end

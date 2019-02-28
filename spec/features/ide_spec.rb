@@ -1,7 +1,7 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'IDE', :js do
-  describe 'sub-groups', :nested_groups do
+describe "IDE", :js do
+  describe "sub-groups", :nested_groups do
     let(:user) { create(:user) }
     let(:group) { create(:group) }
     let(:subgroup) { create(:group, parent: group) }
@@ -13,13 +13,13 @@ describe 'IDE', :js do
 
       visit project_path(subgroup_project)
 
-      click_link('Web IDE')
+      click_link("Web IDE")
 
       wait_for_requests
     end
 
-    it 'loads project in web IDE' do
-      expect(page).to have_selector('.context-header', text: subgroup_project.name)
+    it "loads project in web IDE" do
+      expect(page).to have_selector(".context-header", text: subgroup_project.name)
     end
   end
 end

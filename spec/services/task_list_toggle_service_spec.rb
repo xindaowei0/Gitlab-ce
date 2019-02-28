@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
+require "spec_helper"
 
 describe TaskListToggleService do
   let(:markdown) do
@@ -49,40 +49,40 @@ describe TaskListToggleService do
     EOT
   end
 
-  it 'checks Task 1' do
+  it "checks Task 1" do
     toggler = described_class.new(markdown, markdown_html,
-                                  toggle_as_checked: true,
-                                  line_source: '* [ ] Task 1', line_number: 1)
+      toggle_as_checked: true,
+      line_source: "* [ ] Task 1", line_number: 1)
 
     expect(toggler.execute).to be_truthy
     expect(toggler.updated_markdown.lines[0]).to eq "* [x] Task 1\n"
-    expect(toggler.updated_markdown_html).to include('disabled checked> Task 1')
+    expect(toggler.updated_markdown_html).to include("disabled checked> Task 1")
   end
 
-  it 'unchecks Item 1' do
+  it "unchecks Item 1" do
     toggler = described_class.new(markdown, markdown_html,
-                                  toggle_as_checked: false,
-                                  line_source: '1. [X] Item 1', line_number: 6)
+      toggle_as_checked: false,
+      line_source: "1. [X] Item 1", line_number: 6)
 
     expect(toggler.execute).to be_truthy
     expect(toggler.updated_markdown.lines[5]).to eq "1. [ ] Item 1\n"
-    expect(toggler.updated_markdown_html).to include('disabled> Item 1')
+    expect(toggler.updated_markdown_html).to include("disabled> Item 1")
   end
 
-  it 'checks task in loose list' do
+  it "checks task in loose list" do
     toggler = described_class.new(markdown, markdown_html,
-                                  toggle_as_checked: true,
-                                  line_source: '- [ ] loose list', line_number: 9)
+      toggle_as_checked: true,
+      line_source: "- [ ] loose list", line_number: 9)
 
     expect(toggler.execute).to be_truthy
     expect(toggler.updated_markdown.lines[8]).to eq "- [x] loose list\n"
-    expect(toggler.updated_markdown_html).to include('disabled checked> loose list')
+    expect(toggler.updated_markdown_html).to include("disabled checked> loose list")
   end
 
-  it 'returns false if line_source does not match the text' do
+  it "returns false if line_source does not match the text" do
     toggler = described_class.new(markdown, markdown_html,
-                                  toggle_as_checked: false,
-                                  line_source: '* [x] Task Added', line_number: 2)
+      toggle_as_checked: false,
+      line_source: "* [x] Task Added", line_number: 2)
 
     expect(toggler.execute).to be_falsey
   end
@@ -90,26 +90,26 @@ describe TaskListToggleService do
   it 'tolerates \r\n line endings' do
     rn_markdown = markdown.gsub("\n", "\r\n")
     toggler = described_class.new(rn_markdown, markdown_html,
-                                  toggle_as_checked: true,
-                                  line_source: '* [ ] Task 1', line_number: 1)
+      toggle_as_checked: true,
+      line_source: "* [ ] Task 1", line_number: 1)
 
     expect(toggler.execute).to be_truthy
     expect(toggler.updated_markdown.lines[0]).to eq "* [x] Task 1\r\n"
-    expect(toggler.updated_markdown_html).to include('disabled checked> Task 1')
+    expect(toggler.updated_markdown_html).to include("disabled checked> Task 1")
   end
 
-  it 'returns false if markdown is nil' do
+  it "returns false if markdown is nil" do
     toggler = described_class.new(nil, markdown_html,
-                                  toggle_as_checked: false,
-                                  line_source: '* [x] Task Added', line_number: 2)
+      toggle_as_checked: false,
+      line_source: "* [x] Task Added", line_number: 2)
 
     expect(toggler.execute).to be_falsey
   end
 
-  it 'returns false if markdown_html is nil' do
+  it "returns false if markdown_html is nil" do
     toggler = described_class.new(markdown, nil,
-                                  toggle_as_checked: false,
-                                  line_source: '* [x] Task Added', line_number: 2)
+      toggle_as_checked: false,
+      line_source: "* [x] Task Added", line_number: 2)
 
     expect(toggler.execute).to be_falsey
   end

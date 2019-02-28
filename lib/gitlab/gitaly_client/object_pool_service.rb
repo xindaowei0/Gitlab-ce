@@ -13,7 +13,8 @@ module Gitlab
       def create(repository)
         request = Gitaly::CreateObjectPoolRequest.new(
           object_pool: object_pool,
-          origin: repository.gitaly_repository)
+          origin: repository.gitaly_repository
+        )
 
         GitalyClient.call(storage, :object_pool_service, :create_object_pool, request)
       end
@@ -31,7 +32,7 @@ module Gitlab
         )
 
         GitalyClient.call(storage, :object_pool_service, :link_repository_to_object_pool,
-                          request, timeout: GitalyClient.fast_timeout)
+          request, timeout: GitalyClient.fast_timeout)
       end
 
       def unlink_repository(repository)
@@ -41,7 +42,7 @@ module Gitlab
         )
 
         GitalyClient.call(storage, :object_pool_service, :unlink_repository_from_object_pool,
-                          request, timeout: GitalyClient.fast_timeout)
+          request, timeout: GitalyClient.fast_timeout)
       end
     end
   end

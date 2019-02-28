@@ -3,7 +3,7 @@ require "spec_helper"
 describe Gitlab::Git::Commit, :seed_helper do
   include GitHelpers
 
-  let(:repository) { Gitlab::Git::Repository.new('default', TEST_REPO_PATH, '', 'group/project') }
+  let(:repository) { Gitlab::Git::Repository.new("default", TEST_REPO_PATH, "", "group/project") }
   let(:rugged_repo) do
     Rugged::Repository.new(File.join(TestEnv.repos_path, TEST_REPO_PATH))
   end
@@ -13,15 +13,15 @@ describe Gitlab::Git::Commit, :seed_helper do
   describe "Commit info" do
     before do
       @committer = {
-        email: 'mike@smith.com',
+        email: "mike@smith.com",
         name: "Mike Smith",
-        time: Time.now
+        time: Time.now,
       }
 
       @author = {
-        email: 'john@smith.com',
+        email: "john@smith.com",
         name: "John Smith",
-        time: Time.now
+        time: Time.now,
       }
 
       @parents = [rugged_repo.head.target]
@@ -64,8 +64,8 @@ describe Gitlab::Git::Commit, :seed_helper do
   end
 
   describe "Commit info from gitaly commit" do
-    let(:subject) { "My commit".force_encoding('ASCII-8BIT') }
-    let(:body) { subject + "My body".force_encoding('ASCII-8BIT') }
+    let(:subject) { "My commit".force_encoding("ASCII-8BIT") }
+    let(:body) { subject + "My body".force_encoding("ASCII-8BIT") }
     let(:body_size) { body.length }
     let(:gitaly_commit) { build(:gitaly_commit, subject: subject, body: body, body_size: body_size) }
     let(:id) { gitaly_commit.id }
@@ -84,35 +84,35 @@ describe Gitlab::Git::Commit, :seed_helper do
     it { expect(commit.committer_email).to eq(committer.email) }
     it { expect(commit.parent_ids).to eq(gitaly_commit.parent_ids) }
 
-    context 'body_size != body.size' do
-      let(:body) { "".force_encoding('ASCII-8BIT') }
+    context "body_size != body.size" do
+      let(:body) { "".force_encoding("ASCII-8BIT") }
 
-      context 'zero body_size' do
+      context "zero body_size" do
         it { expect(commit.safe_message).to eq(subject) }
       end
 
-      context 'body_size less than threshold' do
+      context "body_size less than threshold" do
         let(:body_size) { 123 }
 
-        it 'fetches commit message separately' do
+        it "fetches commit message separately" do
           expect(described_class).to receive(:get_message).with(repository, id)
 
           commit.safe_message
         end
       end
 
-      context 'body_size greater than threshold' do
+      context "body_size greater than threshold" do
         let(:body_size) { described_class::MAX_COMMIT_MESSAGE_DISPLAY_SIZE + 1 }
 
-        it 'returns the suject plus a notice about message size' do
+        it "returns the suject plus a notice about message size" do
           expect(commit.safe_message).to eq("My commit\n\n--commit message is too big")
         end
       end
     end
   end
 
-  context 'Class methods' do
-    describe '.find' do
+  context "Class methods" do
+    describe ".find" do
       it "should return first head commit if without params" do
         expect(described_class.last(repository).id).to eq(
           rugged_repo.head.target.oid
@@ -128,7 +128,7 @@ describe Gitlab::Git::Commit, :seed_helper do
       end
 
       it "should return valid commit for tag" do
-        expect(described_class.find(repository, 'v1.0.0').id).to eq('6f6d7e7ed97bb5f0054f2b1df789b39ca89b6ff9')
+        expect(described_class.find(repository, "v1.0.0").id).to eq("6f6d7e7ed97bb5f0054f2b1df789b39ca89b6ff9")
       end
 
       it "should return nil for non-commit ids" do
@@ -145,67 +145,67 @@ describe Gitlab::Git::Commit, :seed_helper do
         expect(described_class.find(repository, "+123_4532530XYZ")).to be_nil
       end
 
-      context 'with broken repo' do
-        let(:repository) { Gitlab::Git::Repository.new('default', TEST_BROKEN_REPO_PATH, '', 'group/project') }
+      context "with broken repo" do
+        let(:repository) { Gitlab::Git::Repository.new("default", TEST_BROKEN_REPO_PATH, "", "group/project") }
 
-        it 'returns nil' do
+        it "returns nil" do
           expect(described_class.find(repository, SeedRepo::Commit::ID)).to be_nil
         end
       end
     end
 
-    describe '.last_for_path' do
-      context 'no path' do
-        subject { described_class.last_for_path(repository, 'master') }
+    describe ".last_for_path" do
+      context "no path" do
+        subject { described_class.last_for_path(repository, "master") }
 
-        describe '#id' do
+        describe "#id" do
           subject { super().id }
           it { is_expected.to eq(SeedRepo::LastCommit::ID) }
         end
       end
 
-      context 'path' do
-        subject { described_class.last_for_path(repository, 'master', 'files/ruby') }
+      context "path" do
+        subject { described_class.last_for_path(repository, "master", "files/ruby") }
 
-        describe '#id' do
+        describe "#id" do
           subject { super().id }
           it { is_expected.to eq(SeedRepo::Commit::ID) }
         end
       end
 
-      context 'ref + path' do
-        subject { described_class.last_for_path(repository, SeedRepo::Commit::ID, 'encoding') }
+      context "ref + path" do
+        subject { described_class.last_for_path(repository, SeedRepo::Commit::ID, "encoding") }
 
-        describe '#id' do
+        describe "#id" do
           subject { super().id }
           it { is_expected.to eq(SeedRepo::BigCommit::ID) }
         end
       end
     end
 
-    context 'path is empty string' do
+    context "path is empty string" do
       subject do
         commits = described_class.where(
           repo: repository,
-          ref: 'master',
-          path: '',
+          ref: "master",
+          path: "",
           limit: 10
         )
 
         commits.map { |c| c.id }
       end
 
-      it 'has 10 elements' do
+      it "has 10 elements" do
         expect(subject.size).to eq(10)
       end
       it { is_expected.to include(SeedRepo::EmptyCommit::ID) }
     end
 
-    context 'path is nil' do
+    context "path is nil" do
       subject do
         commits = described_class.where(
           repo: repository,
-          ref: 'master',
+          ref: "master",
           path: nil,
           limit: 10
         )
@@ -213,18 +213,18 @@ describe Gitlab::Git::Commit, :seed_helper do
         commits.map { |c| c.id }
       end
 
-      it 'has 10 elements' do
+      it "has 10 elements" do
         expect(subject.size).to eq(10)
       end
       it { is_expected.to include(SeedRepo::EmptyCommit::ID) }
     end
 
-    context 'ref is branch name' do
+    context "ref is branch name" do
       subject do
         commits = described_class.where(
           repo: repository,
-          ref: 'master',
-          path: 'files',
+          ref: "master",
+          path: "files",
           limit: 3,
           offset: 1
         )
@@ -232,19 +232,19 @@ describe Gitlab::Git::Commit, :seed_helper do
         commits.map { |c| c.id }
       end
 
-      it 'has 3 elements' do
+      it "has 3 elements" do
         expect(subject.size).to eq(3)
       end
       it { is_expected.to include("d14d6c0abdd253381df51a723d58691b2ee1ab08") }
       it { is_expected.not_to include("eb49186cfa5c4338011f5f590fac11bd66c5c631") }
     end
 
-    context 'ref is commit id' do
+    context "ref is commit id" do
       subject do
         commits = described_class.where(
           repo: repository,
           ref: "874797c3a73b60d2187ed6e2fcabd289ff75171e",
-          path: 'files',
+          path: "files",
           limit: 3,
           offset: 1
         )
@@ -252,19 +252,19 @@ describe Gitlab::Git::Commit, :seed_helper do
         commits.map { |c| c.id }
       end
 
-      it 'has 3 elements' do
+      it "has 3 elements" do
         expect(subject.size).to eq(3)
       end
       it { is_expected.to include("2f63565e7aac07bcdadb654e253078b727143ec4") }
       it { is_expected.not_to include(SeedRepo::Commit::ID) }
     end
 
-    context 'ref is tag' do
+    context "ref is tag" do
       subject do
         commits = described_class.where(
           repo: repository,
-          ref: 'v1.0.0',
-          path: 'files',
+          ref: "v1.0.0",
+          path: "files",
           limit: 3,
           offset: 1
         )
@@ -272,55 +272,55 @@ describe Gitlab::Git::Commit, :seed_helper do
         commits.map { |c| c.id }
       end
 
-      it 'has 3 elements' do
+      it "has 3 elements" do
         expect(subject.size).to eq(3)
       end
       it { is_expected.to include("874797c3a73b60d2187ed6e2fcabd289ff75171e") }
       it { is_expected.not_to include(SeedRepo::Commit::ID) }
     end
 
-    describe '.between' do
+    describe ".between" do
       subject do
         commits = described_class.between(repository, SeedRepo::Commit::PARENT_ID, SeedRepo::Commit::ID)
         commits.map { |c| c.id }
       end
 
-      it 'has 1 element' do
+      it "has 1 element" do
         expect(subject.size).to eq(1)
       end
       it { is_expected.to include(SeedRepo::Commit::ID) }
       it { is_expected.not_to include(SeedRepo::FirstCommit::ID) }
     end
 
-    describe '.shas_with_signatures' do
+    describe ".shas_with_signatures" do
       let(:signed_shas) { %w[5937ac0a7beb003549fc5fd26fc247adbce4a52e 570e7b2abdd848b95f2f578043fc23bd6f6fd24d] }
       let(:unsigned_shas) { %w[19e2e9b4ef76b422ce1154af39a91323ccc57434 c642fe9b8b9f28f9225d7ea953fe14e74748d53b] }
       let(:first_signed_shas) { %w[5937ac0a7beb003549fc5fd26fc247adbce4a52e c642fe9b8b9f28f9225d7ea953fe14e74748d53b] }
 
-      it 'has 2 signed shas' do
+      it "has 2 signed shas" do
         ret = described_class.shas_with_signatures(repository, signed_shas)
         expect(ret).to eq(signed_shas)
       end
 
-      it 'has 0 signed shas' do
+      it "has 0 signed shas" do
         ret = described_class.shas_with_signatures(repository, unsigned_shas)
         expect(ret).to eq([])
       end
 
-      it 'has 1 signed sha' do
+      it "has 1 signed sha" do
         ret = described_class.shas_with_signatures(repository, first_signed_shas)
         expect(ret).to contain_exactly(first_signed_shas.first)
       end
     end
 
-    describe '.find_all' do
-      it 'should return a return a collection of commits' do
+    describe ".find_all" do
+      it "should return a return a collection of commits" do
         commits = described_class.find_all(repository)
 
-        expect(commits).to all( be_a_kind_of(described_class) )
+        expect(commits).to all(be_a_kind_of(described_class))
       end
 
-      context 'max_count' do
+      context "max_count" do
         subject do
           commits = described_class.find_all(
             repository,
@@ -330,11 +330,11 @@ describe Gitlab::Git::Commit, :seed_helper do
           commits.map(&:id)
         end
 
-        it 'has 34 elements' do
+        it "has 34 elements" do
           expect(subject.size).to eq(34)
         end
 
-        it 'includes the expected commits' do
+        it "includes the expected commits" do
           expect(subject).to include(
             SeedRepo::Commit::ID,
             SeedRepo::Commit::PARENT_ID,
@@ -343,11 +343,11 @@ describe Gitlab::Git::Commit, :seed_helper do
         end
       end
 
-      context 'ref + max_count + skip' do
+      context "ref + max_count + skip" do
         subject do
           commits = described_class.find_all(
             repository,
-            ref: 'master',
+            ref: "master",
             max_count: 50,
             skip: 1
           )
@@ -355,20 +355,20 @@ describe Gitlab::Git::Commit, :seed_helper do
           commits.map(&:id)
         end
 
-        it 'has 24 elements' do
+        it "has 24 elements" do
           expect(subject.size).to eq(24)
         end
 
-        it 'includes the expected commits' do
+        it "includes the expected commits" do
           expect(subject).to include(SeedRepo::Commit::ID, SeedRepo::FirstCommit::ID)
           expect(subject).not_to include(SeedRepo::LastCommit::ID)
         end
       end
     end
 
-    describe '#batch_by_oid' do
-      context 'when oids is empty' do
-        it 'makes no Gitaly request' do
+    describe "#batch_by_oid" do
+      context "when oids is empty" do
+        it "makes no Gitaly request" do
           expect(Gitlab::GitalyClient).not_to receive(:call)
 
           described_class.batch_by_oid(repository, [])
@@ -376,11 +376,11 @@ describe Gitlab::Git::Commit, :seed_helper do
       end
     end
 
-    shared_examples 'extracting commit signature' do
-      context 'when the commit is signed' do
-        let(:commit_id) { '0b4bc9a49b562e85de7cc9e834518ea6828729b9' }
+    shared_examples "extracting commit signature" do
+      context "when the commit is signed" do
+        let(:commit_id) { "0b4bc9a49b562e85de7cc9e834518ea6828729b9" }
 
-        it 'returns signature and signed text' do
+        it "returns signature and signed text" do
           signature, signed_text = subject
 
           expected_signature = <<~SIGNATURE
@@ -417,38 +417,38 @@ describe Gitlab::Git::Commit, :seed_helper do
         end
       end
 
-      context 'when the commit has no signature' do
-        let(:commit_id) { '4b4918a572fa86f9771e5ba40fbd48e1eb03e2c6' }
+      context "when the commit has no signature" do
+        let(:commit_id) { "4b4918a572fa86f9771e5ba40fbd48e1eb03e2c6" }
 
-        it 'returns nil' do
+        it "returns nil" do
           expect(subject).to be_nil
         end
       end
 
-      context 'when the commit cannot be found' do
+      context "when the commit cannot be found" do
         let(:commit_id) { Gitlab::Git::BLANK_SHA }
 
-        it 'returns nil' do
+        it "returns nil" do
           expect(subject).to be_nil
         end
       end
 
-      context 'when the commit ID is invalid' do
-        let(:commit_id) { '4b4918a572fa86f9771e5ba40fbd48e' }
+      context "when the commit ID is invalid" do
+        let(:commit_id) { "4b4918a572fa86f9771e5ba40fbd48e" }
 
-        it 'raises ArgumentError' do
+        it "raises ArgumentError" do
           expect { subject }.to raise_error(ArgumentError)
         end
       end
     end
 
-    describe '.extract_signature_lazily' do
-      describe 'loading signatures in batch once' do
-        it 'fetches signatures in batch once' do
+    describe ".extract_signature_lazily" do
+      describe "loading signatures in batch once" do
+        it "fetches signatures in batch once" do
           commit_ids = %w[0b4bc9a49b562e85de7cc9e834518ea6828729b9 4b4918a572fa86f9771e5ba40fbd48e1eb03e2c6]
-          signatures = commit_ids.map do |commit_id|
+          signatures = commit_ids.map { |commit_id|
             described_class.extract_signature_lazily(repository, commit_id)
-          end
+          }
 
           other_repository = double(:repository)
           described_class.extract_signature_lazily(other_repository, commit_ids.first)
@@ -467,79 +467,79 @@ describe Gitlab::Git::Commit, :seed_helper do
 
       subject { described_class.extract_signature_lazily(repository, commit_id).itself }
 
-      it_behaves_like 'extracting commit signature'
+      it_behaves_like "extracting commit signature"
     end
 
-    describe '.extract_signature' do
+    describe ".extract_signature" do
       subject { described_class.extract_signature(repository, commit_id) }
 
-      it_behaves_like 'extracting commit signature'
+      it_behaves_like "extracting commit signature"
     end
   end
 
-  skip 'move this test to gitaly-ruby' do
-    describe '#init_from_rugged' do
+  skip "move this test to gitaly-ruby" do
+    describe "#init_from_rugged" do
       let(:gitlab_commit) { described_class.new(repository, rugged_commit) }
       subject { gitlab_commit }
 
-      describe '#id' do
+      describe "#id" do
         subject { super().id }
         it { is_expected.to eq(SeedRepo::Commit::ID) }
       end
     end
   end
 
-  describe '#init_from_hash' do
+  describe "#init_from_hash" do
     let(:commit) { described_class.new(repository, sample_commit_hash) }
     subject { commit }
 
-    describe '#id' do
+    describe "#id" do
       subject { super().id }
       it { is_expected.to eq(sample_commit_hash[:id])}
     end
 
-    describe '#message' do
+    describe "#message" do
       subject { super().message }
       it { is_expected.to eq(sample_commit_hash[:message])}
     end
   end
 
-  describe '#stats' do
+  describe "#stats" do
     subject { commit.stats }
 
-    describe '#additions' do
+    describe "#additions" do
       subject { super().additions }
       it { is_expected.to eq(11) }
     end
 
-    describe '#deletions' do
+    describe "#deletions" do
       subject { super().deletions }
       it { is_expected.to eq(6) }
     end
 
-    describe '#total' do
+    describe "#total" do
       subject { super().total }
       it { is_expected.to eq(17) }
     end
   end
 
-  describe '#has_zero_stats?' do
+  describe "#has_zero_stats?" do
     it { expect(commit.has_zero_stats?).to eq(false) }
   end
 
-  describe '#to_hash' do
+  describe "#to_hash" do
     let(:hash) { commit.to_hash }
     subject { hash }
 
     it { is_expected.to be_kind_of Hash }
 
-    describe '#keys' do
+    describe "#keys" do
       subject { super().keys.sort }
       it { is_expected.to match(sample_commit_hash.keys.sort) }
     end
   end
 
-  describe '#diffs' do
+  describe "#diffs" do
     subject { commit.diffs }
 
     it { is_expected.to be_kind_of Gitlab::Git::DiffCollection }
@@ -547,32 +547,32 @@ describe Gitlab::Git::Commit, :seed_helper do
     it { expect(subject.first).to be_kind_of Gitlab::Git::Diff }
   end
 
-  describe '#ref_names' do
-    let(:commit) { described_class.find(repository, 'master') }
+  describe "#ref_names" do
+    let(:commit) { described_class.find(repository, "master") }
     subject { commit.ref_names(repository) }
 
-    it 'has 2 element' do
+    it "has 2 element" do
       expect(subject.size).to eq(2)
     end
     it { is_expected.to include("master") }
     it { is_expected.not_to include("feature") }
   end
 
-  describe '.get_message' do
+  describe ".get_message" do
     let(:commit_ids) { %w[6d394385cf567f80a8fd85055db1ab4c5295806f cfe32cf61b73a0d5e9f13e774abde7ff789b1660] }
 
     subject do
       commit_ids.map { |id| described_class.get_message(repository, id) }
     end
 
-    it 'gets commit messages' do
+    it "gets commit messages" do
       expect(subject).to contain_exactly(
         "Added contributing guide\n\nSigned-off-by: Dmitriy Zaporozhets <dmitriy.zaporozhets@gmail.com>\n",
         "Add submodule\n\nSigned-off-by: Dmitriy Zaporozhets <dmitriy.zaporozhets@gmail.com>\n"
       )
     end
 
-    it 'gets messages in one batch', :request_store do
+    it "gets messages in one batch", :request_store do
       expect { subject.map(&:itself) }.to change { Gitlab::GitalyClient.get_request_count }.by(1)
     end
   end
@@ -587,7 +587,7 @@ describe Gitlab::Git::Commit, :seed_helper do
       committer_name: "Dmitriy Zaporozhets",
       id: SeedRepo::Commit::ID,
       message: "tree css fixes",
-      parent_ids: ["874797c3a73b60d2187ed6e2fcabd289ff75171e"]
+      parent_ids: ["874797c3a73b60d2187ed6e2fcabd289ff75171e"],
     }
   end
 end

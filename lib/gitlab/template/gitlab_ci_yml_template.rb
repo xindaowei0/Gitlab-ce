@@ -10,27 +10,27 @@ module Gitlab
 
       class << self
         def extension
-          '.gitlab-ci.yml'
+          ".gitlab-ci.yml"
         end
 
         def categories
           {
-            'General' => '',
-            'Pages' => 'Pages',
-            'Auto deploy' => 'autodeploy'
+            "General" => "",
+            "Pages" => "Pages",
+            "Auto deploy" => "autodeploy",
           }
         end
 
         def base_dir
-          Rails.root.join('lib/gitlab/ci/templates')
+          Rails.root.join("lib/gitlab/ci/templates")
         end
 
         def finder(project = nil)
-          Gitlab::Template::Finders::GlobalTemplateFinder.new(self.base_dir, self.extension, self.categories)
+          Gitlab::Template::Finders::GlobalTemplateFinder.new(base_dir, extension, categories)
         end
 
         def dropdown_names(context)
-          categories = context == 'autodeploy' ? ['Auto deploy'] : %w(General Pages)
+          categories = context == "autodeploy" ? ["Auto deploy"] : %w[General Pages]
           super().slice(*categories)
         end
       end

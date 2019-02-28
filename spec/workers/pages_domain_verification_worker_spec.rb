@@ -1,12 +1,12 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe PagesDomainVerificationWorker do
   subject(:worker) { described_class.new }
 
   let(:domain) { create(:pages_domain) }
 
-  describe '#perform' do
-    it 'does nothing for a non-existent domain' do
+  describe "#perform" do
+    it "does nothing for a non-existent domain" do
       domain.destroy
 
       expect(VerifyPagesDomainService).not_to receive(:new)
@@ -14,7 +14,7 @@ describe PagesDomainVerificationWorker do
       expect { worker.perform(domain.id) }.not_to raise_error
     end
 
-    it 'delegates to VerifyPagesDomainService' do
+    it "delegates to VerifyPagesDomainService" do
       service = double(:service)
       expected_domain = satisfy { |obj| obj == domain }
 

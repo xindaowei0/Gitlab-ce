@@ -2,41 +2,41 @@ module QA
   module Page
     module Main
       class Login < Page::Base
-        view 'app/views/devise/passwords/edit.html.haml' do
+        view "app/views/devise/passwords/edit.html.haml" do
           element :password_field
           element :password_confirmation
           element :change_password_button
         end
 
-        view 'app/views/devise/sessions/_new_base.html.haml' do
+        view "app/views/devise/sessions/_new_base.html.haml" do
           element :login_field
           element :password_field
           element :sign_in_button
         end
 
-        view 'app/views/devise/sessions/_new_ldap.html.haml' do
+        view "app/views/devise/sessions/_new_ldap.html.haml" do
           element :username_field
           element :password_field
           element :sign_in_button
         end
 
-        view 'app/views/devise/shared/_tabs_ldap.html.haml' do
+        view "app/views/devise/shared/_tabs_ldap.html.haml" do
           element :ldap_tab
           element :standard_tab
           element :register_tab
         end
 
-        view 'app/views/devise/shared/_tabs_normal.html.haml' do
+        view "app/views/devise/shared/_tabs_normal.html.haml" do
           element :sign_in_tab
           element :register_tab
         end
 
-        view 'app/helpers/auth_helper.rb' do
+        view "app/helpers/auth_helper.rb" do
           element :saml_login_button
           element :github_login_button
         end
 
-        view 'app/views/layouts/devise.html.haml' do
+        view "app/views/layouts/devise.html.haml" do
           element :login_page
         end
 
@@ -87,7 +87,7 @@ module QA
         end
 
         def self.path
-          '/users/sign_in'
+          "/users/sign_in"
         end
 
         def has_sign_in_tab?
@@ -103,15 +103,15 @@ module QA
         end
 
         def sign_in_tab?
-          has_css?(".active", text: 'Sign in')
+          has_css?(".active", text: "Sign in")
         end
 
         def ldap_tab?
-          has_css?(".active", text: 'LDAP')
+          has_css?(".active", text: "LDAP")
         end
 
         def standard_tab?
-          has_css?(".active", text: 'Standard')
+          has_css?(".active", text: "Standard")
         end
 
         def switch_to_sign_in_tab
@@ -161,7 +161,7 @@ module QA
         end
 
         def set_initial_password_if_present
-          return unless has_content?('Change your password')
+          return unless has_content?("Change your password")
 
           fill_element :password_field, Runtime::User.password
           fill_element :password_confirmation, Runtime::User.password

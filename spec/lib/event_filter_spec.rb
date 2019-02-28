@@ -1,27 +1,27 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe EventFilter do
-  describe 'FILTERS' do
-    it 'returns a definite list of filters' do
+  describe "FILTERS" do
+    it "returns a definite list of filters" do
       expect(described_class::FILTERS).to eq(%w[all push merged issue comments team])
     end
   end
 
-  describe '#filter' do
+  describe "#filter" do
     it 'returns "all" if given filter is nil' do
       expect(described_class.new(nil).filter).to eq(described_class::ALL)
     end
 
     it 'returns "all" if given filter is ""' do
-      expect(described_class.new('').filter).to eq(described_class::ALL)
+      expect(described_class.new("").filter).to eq(described_class::ALL)
     end
 
     it 'returns "all" if given filter is "foo"' do
-      expect(described_class.new('foo').filter).to eq('all')
+      expect(described_class.new("foo").filter).to eq("all")
     end
   end
 
-  describe '#apply_filter' do
+  describe "#apply_filter" do
     set(:public_project) { create(:project, :public) }
 
     set(:push_event)     { create(:push_event,        project: public_project) }
@@ -39,7 +39,7 @@ describe EventFilter do
     context 'with the "push" filter' do
       let(:filter) { described_class::PUSH }
 
-      it 'filters push events only' do
+      it "filters push events only" do
         expect(filtered_events).to contain_exactly(push_event)
       end
     end
@@ -47,7 +47,7 @@ describe EventFilter do
     context 'with the "merged" filter' do
       let(:filter) { described_class::MERGED }
 
-      it 'filters merged events only' do
+      it "filters merged events only" do
         expect(filtered_events).to contain_exactly(merged_event)
       end
     end
@@ -55,7 +55,7 @@ describe EventFilter do
     context 'with the "issue" filter' do
       let(:filter) { described_class::ISSUE }
 
-      it 'filters issue events only' do
+      it "filters issue events only" do
         expect(filtered_events).to contain_exactly(created_event, updated_event, closed_event, reopened_event)
       end
     end
@@ -63,7 +63,7 @@ describe EventFilter do
     context 'with the "comments" filter' do
       let(:filter) { described_class::COMMENTS }
 
-      it 'filters comment events only' do
+      it "filters comment events only" do
         expect(filtered_events).to contain_exactly(comments_event)
       end
     end
@@ -71,7 +71,7 @@ describe EventFilter do
     context 'with the "team" filter' do
       let(:filter) { described_class::TEAM }
 
-      it 'filters team events only' do
+      it "filters team events only" do
         expect(filtered_events).to contain_exactly(joined_event, left_event)
       end
     end
@@ -79,40 +79,40 @@ describe EventFilter do
     context 'with the "all" filter' do
       let(:filter) { described_class::ALL }
 
-      it 'returns all events' do
+      it "returns all events" do
         expect(filtered_events).to eq(Event.all)
       end
     end
 
-    context 'with an unknown filter' do
-      let(:filter) { 'foo' }
+    context "with an unknown filter" do
+      let(:filter) { "foo" }
 
-      it 'returns all events' do
+      it "returns all events" do
         expect(filtered_events).to eq(Event.all)
       end
     end
 
-    context 'with a nil filter' do
+    context "with a nil filter" do
       let(:filter) { nil }
 
-      it 'returns all events' do
+      it "returns all events" do
         expect(filtered_events).to eq(Event.all)
       end
     end
   end
 
-  describe '#active?' do
+  describe "#active?" do
     let(:event_filter) { described_class.new(described_class::TEAM) }
 
-    it 'returns false if filter does not include the given key' do
-      expect(event_filter.active?('foo')).to eq(false)
+    it "returns false if filter does not include the given key" do
+      expect(event_filter.active?("foo")).to eq(false)
     end
 
-    it 'returns false if the given key is nil' do
+    it "returns false if the given key is nil" do
       expect(event_filter.active?(nil)).to eq(false)
     end
 
-    it 'returns true if filter does not include the given key' do
+    it "returns true if filter does not include the given key" do
       expect(event_filter.active?(described_class::TEAM)).to eq(true)
     end
   end

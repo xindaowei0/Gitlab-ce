@@ -11,10 +11,10 @@ module Groups
         group: group,
         current_user: current_user,
         params: finder_params,
-        options: { only_shared: true }
+        options: {only_shared: true}
       ).execute
       serializer = GroupChildSerializer.new(current_user: current_user)
-                     .with_pagination(request, response)
+        .with_pagination(request, response)
 
       render json: serializer.represent(shared_projects)
     end

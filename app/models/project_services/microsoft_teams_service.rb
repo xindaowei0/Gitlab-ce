@@ -2,15 +2,15 @@
 
 class MicrosoftTeamsService < ChatNotificationService
   def title
-    'Microsoft Teams Notification'
+    "Microsoft Teams Notification"
   end
 
   def description
-    'Receive event notifications in Microsoft Teams'
+    "Receive event notifications in Microsoft Teams"
   end
 
   def self.to_param
-    'microsoft_teams'
+    "microsoft_teams"
   end
 
   def help
@@ -24,7 +24,7 @@ class MicrosoftTeamsService < ChatNotificationService
   end
 
   def webhook_placeholder
-    'https://outlook.office.com/webhook/…'
+    "https://outlook.office.com/webhook/…"
   end
 
   def event_field(event)
@@ -35,9 +35,9 @@ class MicrosoftTeamsService < ChatNotificationService
 
   def default_fields
     [
-      { type: 'text', name: 'webhook', placeholder: "e.g. #{webhook_placeholder}" },
-      { type: 'checkbox', name: 'notify_only_broken_pipelines' },
-      { type: 'checkbox', name: 'notify_only_default_branch' }
+      {type: "text", name: "webhook", placeholder: "e.g. #{webhook_placeholder}"},
+      {type: "checkbox", name: "notify_only_broken_pipelines"},
+      {type: "checkbox", name: "notify_only_default_branch"},
     ]
   end
 

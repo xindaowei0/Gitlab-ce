@@ -49,12 +49,12 @@ module Projects
 
       def download_and_save_file!(file)
         digester = Digest::SHA256.new
-        response = Gitlab::HTTP.get(lfs_sanitized_url, download_headers) do |fragment|
+        response = Gitlab::HTTP.get(lfs_sanitized_url, download_headers) { |fragment|
           digester << fragment
           file.write(fragment)
 
           raise_size_error! if file.size > lfs_size
-        end
+        }
 
         raise StandardError, "Received error code #{response.code}" unless response.success?
 
@@ -63,10 +63,10 @@ module Projects
       end
 
       def download_headers
-        { stream_body: true }.tap do |headers|
+        {stream_body: true}.tap do |headers|
           if lfs_credentials[:user].present? || lfs_credentials[:password].present?
             # Using authentication headers in the request
-            headers[:basic_auth] = { username: lfs_credentials[:user], password: lfs_credentials[:password] }
+            headers[:basic_auth] = {username: lfs_credentials[:user], password: lfs_credentials[:password]}
           end
         end
       end
@@ -74,18 +74,16 @@ module Projects
       def with_tmp_file
         create_tmp_storage_dir
 
-        File.open(tmp_filename, 'wb') do |file|
-          begin
-            yield file
-          rescue StandardError => e
-            # If the lfs file is successfully downloaded it will be removed
-            # when it is added to the project's lfs files.
-            # Nevertheless if any excetion raises the file would remain
-            # in the file system. Here we ensure to remove it
-            File.unlink(file) if File.exist?(file)
+        File.open(tmp_filename, "wb") do |file|
+          yield file
+        rescue => e
+          # If the lfs file is successfully downloaded it will be removed
+          # when it is added to the project's lfs files.
+          # Nevertheless if any excetion raises the file would remain
+          # in the file system. Here we ensure to remove it
+          File.unlink(file) if File.exist?(file)
 
-            raise e
-          end
+          raise e
         end
       end
 
@@ -98,7 +96,7 @@ module Projects
       end
 
       def tmp_storage_dir
-        @tmp_storage_dir ||= File.join(storage_dir, 'tmp', 'download')
+        @tmp_storage_dir ||= File.join(storage_dir, "tmp", "download")
       end
 
       def storage_dir
@@ -106,11 +104,11 @@ module Projects
       end
 
       def raise_size_error!
-        raise SizeError, 'Size mistmatch'
+        raise SizeError, "Size mistmatch"
       end
 
       def raise_oid_error!
-        raise OidError, 'Oid mismatch'
+        raise OidError, "Oid mismatch"
       end
 
       def error(message, http_status = nil)

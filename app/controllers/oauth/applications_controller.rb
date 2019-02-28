@@ -13,7 +13,7 @@ class Oauth::ApplicationsController < Doorkeeper::ApplicationsController
 
   helper_method :can?
 
-  layout 'profile'
+  layout "profile"
 
   def index
     set_index_vars

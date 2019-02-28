@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe "Admin::Projects" do
   include Select2Helper
@@ -23,23 +23,23 @@ describe "Admin::Projects" do
       expect(current_path).to eq(admin_projects_path)
     end
 
-    it 'renders projects list without archived project' do
+    it "renders projects list without archived project" do
       expect(page).to have_content(project.name)
       expect(page).not_to have_content(archived_project.name)
     end
 
-    it 'renders all projects', :js do
-      find(:css, '#sort-projects-dropdown').click
-      click_link 'Show archived projects'
+    it "renders all projects", :js do
+      find(:css, "#sort-projects-dropdown").click
+      click_link "Show archived projects"
 
       expect(page).to have_content(project.name)
       expect(page).to have_content(archived_project.name)
-      expect(page).to have_xpath("//span[@class='badge badge-warning']", text: 'archived')
+      expect(page).to have_xpath("//span[@class='badge badge-warning']", text: "archived")
     end
 
-    it 'renders only archived projects', :js do
-      find(:css, '#sort-projects-dropdown').click
-      click_link 'Show archived projects only'
+    it "renders only archived projects", :js do
+      find(:css, "#sort-projects-dropdown").click
+      click_link "Show archived projects only"
 
       expect(page).to have_content(archived_project.name)
       expect(page).not_to have_content(project.name)
@@ -63,68 +63,68 @@ describe "Admin::Projects" do
     end
   end
 
-  describe 'transfer project' do
+  describe "transfer project" do
     # The gitlab-shell transfer will fail for a project without a repository
     let(:project) { create(:project, :repository) }
 
     before do
-      create(:group, name: 'Web')
+      create(:group, name: "Web")
 
       allow_any_instance_of(Projects::TransferService)
         .to receive(:move_uploads_to_new_namespace).and_return(true)
     end
 
-    it 'transfers project to group web', :js do
+    it "transfers project to group web", :js do
       visit admin_project_path(project)
 
-      click_button 'Search for Namespace'
-      click_link 'group: web'
-      click_button 'Transfer'
+      click_button "Search for Namespace"
+      click_link "group: web"
+      click_button "Transfer"
 
       expect(page).to have_content("Web / #{project.name}")
-      expect(page).to have_content('Namespace: Web')
+      expect(page).to have_content("Namespace: Web")
     end
   end
 
-  describe 'add admin himself to a project' do
+  describe "add admin himself to a project" do
     before do
       project.add_maintainer(user)
     end
 
-    it 'adds admin a to a project as developer', :js do
+    it "adds admin a to a project as developer", :js do
       visit project_project_members_path(project)
 
-      page.within '.users-project-form' do
-        select2(current_user.id, from: '#user_ids', multiple: true)
-        select 'Developer', from: 'access_level'
+      page.within ".users-project-form" do
+        select2(current_user.id, from: "#user_ids", multiple: true)
+        select "Developer", from: "access_level"
       end
 
-      click_button 'Add to project'
+      click_button "Add to project"
 
-      page.within '.content-list' do
+      page.within ".content-list" do
         expect(page).to have_content(current_user.name)
-        expect(page).to have_content('Developer')
+        expect(page).to have_content("Developer")
       end
     end
   end
 
-  describe 'admin remove himself from a project' do
+  describe "admin remove himself from a project" do
     before do
       project.add_maintainer(user)
       project.add_developer(current_user)
     end
 
-    it 'removes admin from the project' do
+    it "removes admin from the project" do
       visit project_project_members_path(project)
 
-      page.within '.content-list' do
+      page.within ".content-list" do
         expect(page).to have_content(current_user.name)
-        expect(page).to have_content('Developer')
+        expect(page).to have_content("Developer")
       end
 
-      find(:css, '.content-list li', text: current_user.name).find(:css, 'a.btn-remove').click
+      find(:css, ".content-list li", text: current_user.name).find(:css, "a.btn-remove").click
 
-      expect(page).not_to have_selector(:css, '.content-list')
+      expect(page).not_to have_selector(:css, ".content-list")
     end
   end
 end

@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'Group share with group lock' do
+describe "Group share with group lock" do
   let(:root_owner) { create(:user) }
   let(:root_group) { create(:group) }
 
@@ -9,11 +9,11 @@ describe 'Group share with group lock' do
     sign_in(root_owner)
   end
 
-  context 'with a subgroup', :nested_groups do
+  context "with a subgroup", :nested_groups do
     let!(:subgroup) { create(:group, parent: root_group) }
 
-    context 'when enabling the parent group share with group lock' do
-      it 'the subgroup share with group lock becomes enabled' do
+    context "when enabling the parent group share with group lock" do
+      it "the subgroup share with group lock becomes enabled" do
         visit edit_group_path(root_group)
 
         enable_group_lock
@@ -22,15 +22,15 @@ describe 'Group share with group lock' do
       end
     end
 
-    context 'when disabling the parent group share with group lock (which was already enabled)' do
+    context "when disabling the parent group share with group lock (which was already enabled)" do
       before do
         visit edit_group_path(root_group)
 
         enable_group_lock
       end
 
-      context 'and the subgroup share with group lock is enabled' do
-        it 'the subgroup share with group lock does not change' do
+      context "and the subgroup share with group lock is enabled" do
+        it "the subgroup share with group lock does not change" do
           visit edit_group_path(root_group)
 
           disable_group_lock
@@ -39,14 +39,14 @@ describe 'Group share with group lock' do
         end
       end
 
-      context 'but the subgroup share with group lock is disabled' do
+      context "but the subgroup share with group lock is disabled" do
         before do
           visit edit_group_path(subgroup)
 
           disable_group_lock
         end
 
-        it 'the subgroup share with group lock does not change' do
+        it "the subgroup share with group lock does not change" do
           visit edit_group_path(root_group)
 
           disable_group_lock
@@ -58,16 +58,16 @@ describe 'Group share with group lock' do
   end
 
   def enable_group_lock
-    page.within('.gs-permissions') do
-      check 'group_share_with_group_lock'
-      click_on 'Save changes'
+    page.within(".gs-permissions") do
+      check "group_share_with_group_lock"
+      click_on "Save changes"
     end
   end
 
   def disable_group_lock
-    page.within('.gs-permissions') do
-      uncheck 'group_share_with_group_lock'
-      click_on 'Save changes'
+    page.within(".gs-permissions") do
+      uncheck "group_share_with_group_lock"
+      click_on "Save changes"
     end
   end
 end

@@ -1,14 +1,14 @@
-require 'spec_helper'
-require 'rubocop'
-require 'rubocop/rspec/support'
-require_relative '../../../rubocop/cop/avoid_break_from_strong_memoize'
+require "spec_helper"
+require "rubocop"
+require "rubocop/rspec/support"
+require_relative "../../../rubocop/cop/avoid_break_from_strong_memoize"
 
 describe RuboCop::Cop::AvoidBreakFromStrongMemoize do
   include CopHelper
 
   subject(:cop) { described_class.new }
 
-  it 'flags violation for break inside strong_memoize' do
+  it "flags violation for break inside strong_memoize" do
     expect_offense(<<~RUBY)
       strong_memoize(:result) do
         break if something
@@ -19,7 +19,7 @@ describe RuboCop::Cop::AvoidBreakFromStrongMemoize do
     RUBY
   end
 
-  it 'flags violation for break inside strong_memoize nested blocks' do
+  it "flags violation for break inside strong_memoize nested blocks" do
     expect_offense(<<~RUBY)
       strong_memoize do
         items.each do |item|

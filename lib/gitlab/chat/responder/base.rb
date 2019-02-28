@@ -20,19 +20,19 @@ module Gitlab
         end
 
         def success(*)
-          raise NotImplementedError, 'You must implement #success(output)'
+          raise NotImplementedError, "You must implement #success(output)"
         end
 
         def failure
-          raise NotImplementedError, 'You must implement #failure'
+          raise NotImplementedError, "You must implement #failure"
         end
 
         def send_response(output)
-          raise NotImplementedError, 'You must implement #send_response(output)'
+          raise NotImplementedError, "You must implement #send_response(output)"
         end
 
         def scheduled_output
-          raise NotImplementedError, 'You must implement #scheduled_output'
+          raise NotImplementedError, "You must implement #scheduled_output"
         end
       end
     end

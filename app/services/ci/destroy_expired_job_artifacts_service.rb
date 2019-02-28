@@ -8,7 +8,7 @@ module Ci
     BATCH_SIZE = 100
     LOOP_TIMEOUT = 45.minutes
     LOOP_LIMIT = 1000
-    EXCLUSIVE_LOCK_KEY = 'expired_job_artifacts:destroy:lock'
+    EXCLUSIVE_LOCK_KEY = "expired_job_artifacts:destroy:lock"
     LOCK_TIMEOUT = 50.minutes
 
     ##

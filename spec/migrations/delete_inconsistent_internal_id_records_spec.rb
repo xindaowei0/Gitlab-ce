@@ -1,7 +1,8 @@
 # frozen_string_literal: true
+
 # rubocop:disable RSpec/FactoriesInMigrationSpecs
-require 'spec_helper'
-require Rails.root.join('db', 'post_migrate', '20180723130817_delete_inconsistent_internal_id_records.rb')
+require "spec_helper"
+require Rails.root.join("db", "post_migrate", "20180723130817_delete_inconsistent_internal_id_records.rb")
 
 describe DeleteInconsistentInternalIdRecords, :migration do
   let!(:project1) { create(:project) }
@@ -16,7 +17,7 @@ describe DeleteInconsistentInternalIdRecords, :migration do
     3.times { create(scope, project: project3) }
   end
 
-  shared_examples_for 'deleting inconsistent internal_id records' do
+  shared_examples_for "deleting inconsistent internal_id records" do
     before do
       create_models
 
@@ -46,12 +47,12 @@ describe DeleteInconsistentInternalIdRecords, :migration do
     end
   end
 
-  context 'for issues' do
+  context "for issues" do
     let(:scope) { :issue }
-    it_behaves_like 'deleting inconsistent internal_id records'
+    it_behaves_like "deleting inconsistent internal_id records"
   end
 
-  context 'for merge_requests' do
+  context "for merge_requests" do
     let(:scope) { :merge_request }
 
     let(:create_models) do
@@ -60,10 +61,10 @@ describe DeleteInconsistentInternalIdRecords, :migration do
       3.times { |i| create(scope, target_project: project3, source_project: project3, source_branch: i.to_s) }
     end
 
-    it_behaves_like 'deleting inconsistent internal_id records'
+    it_behaves_like "deleting inconsistent internal_id records"
   end
 
-  context 'for deployments' do
+  context "for deployments" do
     let(:scope) { :deployment }
     let(:deployments) { table(:deployments) }
     let(:internal_ids) { table(:internal_ids) }
@@ -75,20 +76,20 @@ describe DeleteInconsistentInternalIdRecords, :migration do
     end
 
     let(:create_models) do
-      3.times { |i| deployments.create!(project_id: project1.id, iid: i, environment_id: 1, ref: 'master', sha: 'a', tag: false) }
-      3.times { |i| deployments.create!(project_id: project2.id, iid: i, environment_id: 1, ref: 'master', sha: 'a', tag: false) }
-      3.times { |i| deployments.create!(project_id: project3.id, iid: i, environment_id: 1, ref: 'master', sha: 'a', tag: false) }
+      3.times { |i| deployments.create!(project_id: project1.id, iid: i, environment_id: 1, ref: "master", sha: "a", tag: false) }
+      3.times { |i| deployments.create!(project_id: project2.id, iid: i, environment_id: 1, ref: "master", sha: "a", tag: false) }
+      3.times { |i| deployments.create!(project_id: project3.id, iid: i, environment_id: 1, ref: "master", sha: "a", tag: false) }
     end
 
-    it_behaves_like 'deleting inconsistent internal_id records'
+    it_behaves_like "deleting inconsistent internal_id records"
   end
 
-  context 'for milestones (by project)' do
+  context "for milestones (by project)" do
     let(:scope) { :milestone }
-    it_behaves_like 'deleting inconsistent internal_id records'
+    it_behaves_like "deleting inconsistent internal_id records"
   end
 
-  context 'for ci_pipelines' do
+  context "for ci_pipelines" do
     let(:scope) { :ci_pipeline }
 
     let(:create_models) do
@@ -97,17 +98,17 @@ describe DeleteInconsistentInternalIdRecords, :migration do
       create_list(:ci_empty_pipeline, 3, project: project3)
     end
 
-    it_behaves_like 'deleting inconsistent internal_id records'
+    it_behaves_like "deleting inconsistent internal_id records"
   end
 
-  context 'for milestones (by group)' do
+  context "for milestones (by group)" do
     # milestones (by group) is a little different than most of the other models
     let(:groups) { table(:namespaces) }
-    let(:group1) { groups.create(name: 'Group 1', type: 'Group', path: 'group_1') }
-    let(:group2) { groups.create(name: 'Group 2', type: 'Group', path: 'group_2') }
-    let(:group3) { groups.create(name: 'Group 2', type: 'Group', path: 'group_3') }
+    let(:group1) { groups.create(name: "Group 1", type: "Group", path: "group_1") }
+    let(:group2) { groups.create(name: "Group 2", type: "Group", path: "group_2") }
+    let(:group3) { groups.create(name: "Group 2", type: "Group", path: "group_3") }
 
-    let(:internal_id_query) { ->(group) { InternalId.where(usage: InternalId.usages['milestones'], namespace: group) } }
+    let(:internal_id_query) { ->(group) { InternalId.where(usage: InternalId.usages["milestones"], namespace: group) } }
 
     before do
       3.times { create(:milestone, group_id: group1.id) }

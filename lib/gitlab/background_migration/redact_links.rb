@@ -1,7 +1,8 @@
 # frozen_string_literal: true
+
 # rubocop:disable Style/Documentation
 
-require_relative 'redact_links/redactable'
+require_relative "redact_links/redactable"
 
 module Gitlab
   module BackgroundMigration
@@ -10,7 +11,7 @@ module Gitlab
         include EachBatch
         include ::Gitlab::BackgroundMigration::RedactLinks::Redactable
 
-        self.table_name = 'notes'
+        self.table_name = "notes"
         self.inheritance_column = :_type_disabled
       end
 
@@ -18,7 +19,7 @@ module Gitlab
         include EachBatch
         include ::Gitlab::BackgroundMigration::RedactLinks::Redactable
 
-        self.table_name = 'issues'
+        self.table_name = "issues"
         self.inheritance_column = :_type_disabled
       end
 
@@ -26,7 +27,7 @@ module Gitlab
         include EachBatch
         include ::Gitlab::BackgroundMigration::RedactLinks::Redactable
 
-        self.table_name = 'merge_requests'
+        self.table_name = "merge_requests"
         self.inheritance_column = :_type_disabled
       end
 
@@ -34,7 +35,7 @@ module Gitlab
         include EachBatch
         include ::Gitlab::BackgroundMigration::RedactLinks::Redactable
 
-        self.table_name = 'snippets'
+        self.table_name = "snippets"
         self.inheritance_column = :_type_disabled
       end
 

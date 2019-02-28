@@ -1,8 +1,8 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Notes::RenderService do
-  describe '#execute' do
-    it 'renders a Note' do
+  describe "#execute" do
+    it "renders a Note" do
       note = double(:note)
       wiki = double(:wiki)
       user = double(:user)
@@ -12,11 +12,11 @@ describe Notes::RenderService do
         .with(
           user: user,
           redaction_context: {
-              requested_path: 'foo',
-              project_wiki: wiki,
-              ref: 'bar',
-              only_path: nil,
-              xhtml: false
+            requested_path: "foo",
+            project_wiki: wiki,
+            ref: "bar",
+            only_path: nil,
+            xhtml: false,
           }
         )
         .and_call_original
@@ -26,11 +26,11 @@ describe Notes::RenderService do
         .with([note], :note)
 
       described_class.new(user).execute([note],
-                                        requested_path: 'foo',
-                                        project_wiki: wiki,
-                                        ref: 'bar',
-                                        only_path: nil,
-                                        xhtml: false)
+        requested_path: "foo",
+        project_wiki: wiki,
+        ref: "bar",
+        only_path: nil,
+        xhtml: false)
     end
   end
 end

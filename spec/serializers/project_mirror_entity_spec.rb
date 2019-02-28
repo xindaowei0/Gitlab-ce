@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe ProjectMirrorEntity do
   let(:project) { create(:project, :repository, :remote_mirror) }
@@ -6,7 +6,7 @@ describe ProjectMirrorEntity do
 
   subject { entity.as_json }
 
-  it 'exposes project-specific elements' do
+  it "exposes project-specific elements" do
     is_expected.to include(:id, :remote_mirrors_attributes)
   end
 end

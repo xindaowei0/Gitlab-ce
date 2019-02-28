@@ -22,7 +22,7 @@ module Gitlab
         [
           metric("#{metric_prefix}_timeout", result.is_a?(Timeout::Error) ? 1 : 0),
           metric("#{metric_prefix}_success", successful?(result) ? 1 : 0),
-          metric("#{metric_prefix}_latency_seconds", elapsed)
+          metric("#{metric_prefix}_latency_seconds", elapsed),
         ]
       end
 

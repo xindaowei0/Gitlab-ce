@@ -33,7 +33,7 @@ FactoryBot.define do
     commit_count 1
     action :pushed
     ref_type :branch
-    ref 'master'
-    commit_to '3cdce97ed87c91368561584e7358f4d46e3e173c'
+    ref "master"
+    commit_to "3cdce97ed87c91368561584e7358f4d46e3e173c"
   end
 end

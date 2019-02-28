@@ -35,7 +35,7 @@ class MigrateAssigneeToSeparateTable < ActiveRecord::Migration[4.2]
       EOF
     else
       ActiveRecord::Base.transaction do
-        execute('LOCK TABLE issues IN EXCLUSIVE MODE')
+        execute("LOCK TABLE issues IN EXCLUSIVE MODE")
 
         execute <<-EOF
           CREATE TABLE issue_assignees AS

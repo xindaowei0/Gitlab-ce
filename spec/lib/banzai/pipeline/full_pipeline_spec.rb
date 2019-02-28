@@ -1,32 +1,32 @@
-require 'rails_helper'
+require "rails_helper"
 
 describe Banzai::Pipeline::FullPipeline do
-  describe 'References' do
+  describe "References" do
     let(:project) { create(:project, :public) }
     let(:issue)   { create(:issue, project: project) }
 
-    it 'handles markdown inside a reference' do
+    it "handles markdown inside a reference" do
       markdown = "[some `code` inside](#{issue.to_reference})"
       result = described_class.call(markdown, project: project)
-      link_content = result[:output].css('a').inner_html
-      expect(link_content).to eq('some <code>code</code> inside')
+      link_content = result[:output].css("a").inner_html
+      expect(link_content).to eq("some <code>code</code> inside")
     end
 
-    it 'sanitizes reference HTML' do
-      link_label = '<script>bad things</script>'
+    it "sanitizes reference HTML" do
+      link_label = "<script>bad things</script>"
       markdown = "[#{link_label}](#{issue.to_reference})"
       result = described_class.to_html(markdown, project: project)
       expect(result).not_to include(link_label)
     end
 
-    it 'escapes the data-original attribute on a reference' do
-      markdown = %Q{[">bad things](#{issue.to_reference})}
+    it "escapes the data-original attribute on a reference" do
+      markdown = %{[">bad things](#{issue.to_reference})}
       result = described_class.to_html(markdown, project: project)
-      expect(result).to include(%{data-original='\"&gt;bad things'})
+      expect(result).to include(%(data-original='\"&gt;bad things'))
     end
   end
 
-  describe 'footnotes' do
+  describe "footnotes" do
     let(:project)    { create(:project, :public) }
     let(:html)       { described_class.to_html(footnote_markdown, project: project) }
     let(:identifier) { html[/.*fnref1-(\d+).*/, 1] }
@@ -53,15 +53,15 @@ describe Banzai::Pipeline::FullPipeline do
       EOF
     end
 
-    it 'properly adds the necessary ids and classes' do
+    it "properly adds the necessary ids and classes" do
       stub_commonmark_sourcepos_disabled
 
       expect(html.lines.map(&:strip).join("\n")).to eq filtered_footnote
     end
   end
 
-  describe 'links are detected as malicious' do
-    it 'has tooltips for malicious links' do
+  describe "links are detected as malicious" do
+    it "has tooltips for malicious links" do
       examples = %W[
         http://example.com/evil\u202E3pm.exe
         [evilexe.mp3](http://example.com/evil\u202E3pm.exe)
@@ -75,13 +75,13 @@ describe Banzai::Pipeline::FullPipeline do
 
       examples.each do |markdown|
         result = described_class.call(markdown, project: nil)[:output]
-        link   = result.css('a').first
+        link   = result.css("a").first
 
-        expect(link[:class]).to include('has-tooltip')
+        expect(link[:class]).to include("has-tooltip")
       end
     end
 
-    it 'has no tooltips for safe links' do
+    it "has no tooltips for safe links" do
       examples = %w[
         http://example.com
         [Safe-Test](http://example.com)
@@ -91,7 +91,7 @@ describe Banzai::Pipeline::FullPipeline do
 
       examples.each do |markdown|
         result = described_class.call(markdown, project: nil)[:output]
-        link   = result.css('a').first
+        link   = result.css("a").first
 
         expect(link[:class]).to be_nil
       end

@@ -13,8 +13,8 @@ class GravatarService
     sprintf gravatar_url,
       hash: hash,
       size: size * scale,
-      email: ERB::Util.url_encode(email&.strip || ''),
-      username: ERB::Util.url_encode(username&.strip || '')
+      email: ERB::Util.url_encode(email&.strip || ""),
+      username: ERB::Util.url_encode(username&.strip || "")
   end
 
   def gitlab_config

@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Banzai::IssuableExtractor do
   let(:project) { create(:project) }
@@ -23,19 +23,19 @@ describe Banzai::IssuableExtractor do
     ).children[0]
   end
 
-  it 'returns instances of issuables for nodes with references' do
+  it "returns instances of issuables for nodes with references" do
     result = extractor.extract([issue_link, merge_request_link])
 
     expect(result).to eq(issue_link => issue, merge_request_link => merge_request)
   end
 
-  describe 'caching', :request_store do
-    it 'saves records to cache' do
+  describe "caching", :request_store do
+    it "saves records to cache" do
       extractor.extract([issue_link, merge_request_link])
 
-      second_call_queries = ActiveRecord::QueryRecorder.new do
+      second_call_queries = ActiveRecord::QueryRecorder.new {
         extractor.extract([issue_link, merge_request_link])
-      end.count
+      }.count
 
       expect(second_call_queries).to eq 0
     end

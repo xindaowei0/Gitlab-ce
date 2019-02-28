@@ -24,9 +24,9 @@ describe "User browses artifacts" do
 
       page.within(".tree-table") do
         expect(page).to have_no_content("..")
-                   .and have_content("other_artifacts_0.1.2")
-                   .and have_content("ci_artifacts.txt 27 Bytes")
-                   .and have_content("rails_sample.jpg 34.4 KB")
+          .and have_content("other_artifacts_0.1.2")
+          .and have_content("ci_artifacts.txt 27 Bytes")
+          .and have_content("rails_sample.jpg 34.4 KB")
       end
 
       page.within(".build-header") do
@@ -78,7 +78,7 @@ describe "User browses artifacts" do
         expect(link[:target]).to eq("_blank")
         expect(link[:rel]).to include("noopener").and include("noreferrer")
         expect(page).to have_link("doc_sample.txt", href: file_project_job_artifacts_path(project, job, path: txt_entry.blob.path))
-                   .and have_selector(".js-artifact-tree-external-icon")
+          .and have_selector(".js-artifact-tree-external-icon")
 
         page.within(".tree-table") do
           expect(page).to have_content("..").and have_content("another-subdirectory")

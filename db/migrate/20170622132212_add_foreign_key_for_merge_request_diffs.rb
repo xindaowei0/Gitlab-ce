@@ -20,8 +20,8 @@ class AddForeignKeyForMergeRequestDiffs < ActiveRecord::Migration[4.2]
     EOF
 
     add_concurrent_foreign_key(:merge_request_diffs,
-                               :merge_requests,
-                               column: :merge_request_id)
+      :merge_requests,
+      column: :merge_request_id)
   end
 
   def down

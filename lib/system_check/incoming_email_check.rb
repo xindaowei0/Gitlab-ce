@@ -3,12 +3,12 @@
 module SystemCheck
   # Used by gitlab:incoming_email:check rake task
   class IncomingEmailCheck < BaseCheck
-    set_name 'Incoming Email:'
+    set_name "Incoming Email:"
 
     def multi_check
       if Gitlab.config.incoming_email.enabled
         checks = [
-          SystemCheck::IncomingEmail::ImapAuthenticationCheck
+          SystemCheck::IncomingEmail::ImapAuthenticationCheck,
         ]
 
         if Rails.env.production?
@@ -18,9 +18,9 @@ module SystemCheck
           checks << SystemCheck::IncomingEmail::ForemanConfiguredCheck
         end
 
-        SystemCheck.run('Reply by email', checks)
+        SystemCheck.run("Reply by email", checks)
       else
-        $stdout.puts 'Reply by email is disabled in config/gitlab.yml'
+        $stdout.puts "Reply by email is disabled in config/gitlab.yml"
       end
     end
   end

@@ -3,7 +3,7 @@
 module Gitlab
   module BackgroundMigration
     def self.queue
-      @queue ||= BackgroundMigrationWorker.sidekiq_options['queue']
+      @queue ||= BackgroundMigrationWorker.sidekiq_options["queue"]
     end
 
     # Begins stealing jobs from the background migrations queue, blocking the
@@ -19,7 +19,7 @@ module Gitlab
     def self.steal(steal_class, retry_dead_jobs: false)
       queues = [
         Sidekiq::ScheduledSet.new,
-        Sidekiq::Queue.new(self.queue)
+        Sidekiq::Queue.new(queue),
       ]
 
       if retry_dead_jobs
@@ -59,7 +59,7 @@ module Gitlab
     end
 
     def self.exists?(migration_class)
-      enqueued = Sidekiq::Queue.new(self.queue)
+      enqueued = Sidekiq::Queue.new(queue)
       scheduled = Sidekiq::ScheduledSet.new
 
       [enqueued, scheduled].each do |queue|

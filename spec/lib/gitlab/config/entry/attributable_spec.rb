@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::Config::Entry::Attributable do
   let(:node) do
@@ -15,46 +15,46 @@ describe Gitlab::Config::Entry::Attributable do
     end
   end
 
-  context 'when config is a hash' do
+  context "when config is a hash" do
     before do
       allow(instance)
         .to receive(:config)
-        .and_return({ name: 'some name', test: 'some test' })
+        .and_return({name: "some name", test: "some test"})
     end
 
-    it 'returns the value of config' do
-      expect(instance.name).to eq 'some name'
-      expect(instance.test).to eq 'some test'
+    it "returns the value of config" do
+      expect(instance.name).to eq "some name"
+      expect(instance.test).to eq "some test"
     end
 
-    it 'returns no method error for unknown attributes' do
+    it "returns no method error for unknown attributes" do
       expect { instance.unknown }.to raise_error(NoMethodError)
     end
   end
 
-  context 'when config is not a hash' do
+  context "when config is not a hash" do
     before do
       allow(instance)
         .to receive(:config)
-        .and_return('some test')
+        .and_return("some test")
     end
 
-    it 'returns nil' do
+    it "returns nil" do
       expect(instance.test).to be_nil
     end
   end
 
-  context 'when method is already defined in a superclass' do
-    it 'raises an error' do
-      expectation = expect do
+  context "when method is already defined in a superclass" do
+    it "raises an error" do
+      expectation = expect {
         Class.new(String) do
           include Gitlab::Config::Entry::Attributable
 
           attributes :length
         end
-      end
+      }
 
-      expectation.to raise_error(ArgumentError, 'Method already defined!')
+      expectation.to raise_error(ArgumentError, "Method already defined!")
     end
   end
 end

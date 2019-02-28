@@ -20,11 +20,11 @@ class LegacyDiffNote < Note
   end
 
   def project_repository
-    Gitlab::SafeRequestStore.fetch("project:#{project_id}:repository") { self.project.repository }
+    Gitlab::SafeRequestStore.fetch("project:#{project_id}:repository") { project.repository }
   end
 
   def diff_file_hash
-    line_code.split('_')[0] if line_code
+    line_code.split("_")[0] if line_code
   end
 
   def diff
@@ -36,11 +36,11 @@ class LegacyDiffNote < Note
   end
 
   def diff_line
-    @diff_line ||= diff_file&.line_for_line_code(self.line_code)
+    @diff_line ||= diff_file&.line_for_line_code(line_code)
   end
 
   def original_line_code
-    self.line_code
+    line_code
   end
 
   # Check if this note is part of an "active" discussion
@@ -76,9 +76,9 @@ class LegacyDiffNote < Note
     return nil unless noteable
     return @diff if defined?(@diff)
 
-    @diff = noteable.raw_diffs(Commit.max_diff_options).find do |d|
+    @diff = noteable.raw_diffs(Commit.max_diff_options).find { |d|
       d.new_path && Digest::SHA1.hexdigest(d.new_path) == diff_file_hash
-    end
+    }
   end
 
   def set_diff
@@ -93,7 +93,7 @@ class LegacyDiffNote < Note
   def diff_for_line_code
     attributes = {
       noteable_type: noteable_type,
-      line_code: line_code
+      line_code: line_code,
     }
 
     if for_commit?
@@ -108,6 +108,6 @@ class LegacyDiffNote < Note
   # Find the diff on noteable that matches our own
   def find_noteable_diff
     diffs = noteable.raw_diffs(Commit.max_diff_options)
-    diffs.find { |d| d.new_path == self.diff.new_path }
+    diffs.find { |d| d.new_path == diff.new_path }
   end
 end

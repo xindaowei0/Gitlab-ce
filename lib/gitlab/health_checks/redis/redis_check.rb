@@ -10,11 +10,11 @@ module Gitlab
           private
 
           def metric_prefix
-            'redis_ping'
+            "redis_ping"
           end
 
           def successful?(result)
-            result == 'PONG'
+            result == "PONG"
           end
 
           def check

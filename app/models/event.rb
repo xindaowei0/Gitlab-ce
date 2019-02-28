@@ -19,27 +19,27 @@ class Event < ActiveRecord::Base
   EXPIRED   = 11 # User left project due to expiry
 
   ACTIONS = HashWithIndifferentAccess.new(
-    created:    CREATED,
-    updated:    UPDATED,
-    closed:     CLOSED,
-    reopened:   REOPENED,
-    pushed:     PUSHED,
-    commented:  COMMENTED,
-    merged:     MERGED,
-    joined:     JOINED,
-    left:       LEFT,
-    destroyed:  DESTROYED,
-    expired:    EXPIRED
+    created: CREATED,
+    updated: UPDATED,
+    closed: CLOSED,
+    reopened: REOPENED,
+    pushed: PUSHED,
+    commented: COMMENTED,
+    merged: MERGED,
+    joined: JOINED,
+    left: LEFT,
+    destroyed: DESTROYED,
+    expired: EXPIRED
   ).freeze
 
   TARGET_TYPES = HashWithIndifferentAccess.new(
-    issue:          Issue,
-    milestone:      Milestone,
-    merge_request:  MergeRequest,
-    note:           Note,
-    project:        Project,
-    snippet:        Snippet,
-    user:           User
+    issue: Issue,
+    milestone: Milestone,
+    merge_request: MergeRequest,
+    note: Note,
+    project: Project,
+    snippet: Snippet,
+    user: User
   ).freeze
 
   RESET_PROJECT_ACTIVITY_INTERVAL = 1.hour
@@ -57,9 +57,9 @@ class Event < ActiveRecord::Base
     # If the association for "target" defines an "author" association we want to
     # eager-load this so Banzai & friends don't end up performing N+1 queries to
     # get the authors of notes, issues, etc. (likewise for "noteable").
-    incs = %i(author noteable).select do |a|
-      reflections['events'].active_record.reflect_on_association(a)
-    end
+    incs = %i[author noteable].select { |a|
+      reflections["events"].active_record.reflect_on_association(a)
+    }
 
     incs.reduce(self) { |obj, a| obj.includes(a) }
   }, polymorphic: true # rubocop:disable Cop/PolymorphicAssociations
@@ -75,13 +75,13 @@ class Event < ActiveRecord::Base
   scope :recent, -> { reorder(id: :desc) }
   scope :code_push, -> { where(action: PUSHED) }
 
-  scope :in_projects, -> (projects) do
+  scope :in_projects, ->(projects) do
     sub_query = projects
       .except(:order)
       .select(1)
-      .where('projects.id = events.project_id')
+      .where("projects.id = events.project_id")
 
-    where('EXISTS (?)', sub_query).recent
+    where("EXISTS (?)", sub_query).recent
   end
 
   scope :with_associations, -> do
@@ -99,11 +99,11 @@ class Event < ActiveRecord::Base
   # should ensure the ID points to a valid user.
   validates :author_id, presence: true
 
-  self.inheritance_column = 'action'
+  self.inheritance_column = "action"
 
   class << self
     def model_name
-      ActiveModel::Name.new(self, nil, 'event')
+      ActiveModel::Name.new(self, nil, "event")
     end
 
     def find_sti_class(action)
@@ -117,9 +117,9 @@ class Event < ActiveRecord::Base
     # Update Gitlab::ContributionsCalendar#activity_dates if this changes
     def contributions
       where("action = ? OR (target_type IN (?) AND action IN (?)) OR (target_type = ? AND action = ?)",
-            Event::PUSHED,
-            %w(MergeRequest Issue), [Event::CREATED, Event::CLOSED, Event::MERGED],
-            "Note", Event::COMMENTED)
+        Event::PUSHED,
+        %w[MergeRequest Issue], [Event::CREATED, Event::CLOSED, Event::MERGED],
+        "Note", Event::COMMENTED)
     end
 
     def limit_recent(limit = 20, offset = nil)
@@ -265,13 +265,13 @@ class Event < ActiveRecord::Base
     elsif merged?
       "accepted"
     elsif joined?
-      'joined'
+      "joined"
     elsif left?
-      'left'
+      "left"
     elsif expired?
-      'removed due to membership expiration from'
+      "removed due to membership expiration from"
     elsif destroyed?
-      'destroyed'
+      "destroyed"
     elsif commented?
       "commented on"
     elsif created_project?
@@ -356,7 +356,7 @@ class Event < ActiveRecord::Base
     # update the project. Only one query should actually perform the update,
     # hence we add the extra WHERE clause for last_activity_at.
     Project.unscoped.where(id: project_id)
-      .where('last_activity_at <= ?', RESET_PROJECT_ACTIVITY_INTERVAL.ago)
+      .where("last_activity_at <= ?", RESET_PROJECT_ACTIVITY_INTERVAL.ago)
       .update_all(last_activity_at: created_at)
   end
 

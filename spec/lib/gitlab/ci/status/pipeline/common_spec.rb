@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::Ci::Status::Pipeline::Common do
   let(:user) { create(:user) }
@@ -11,12 +11,12 @@ describe Gitlab::Ci::Status::Pipeline::Common do
       .extend(described_class)
   end
 
-  describe '#has_action?' do
+  describe "#has_action?" do
     it { is_expected.not_to have_action }
   end
 
-  describe '#has_details?' do
-    context 'when user has access to read pipeline' do
+  describe "#has_details?" do
+    context "when user has access to read pipeline" do
       before do
         project.add_developer(user)
       end
@@ -24,13 +24,13 @@ describe Gitlab::Ci::Status::Pipeline::Common do
       it { is_expected.to have_details }
     end
 
-    context 'when user does not have access to read pipeline' do
+    context "when user does not have access to read pipeline" do
       it { is_expected.not_to have_details }
     end
   end
 
-  describe '#details_path' do
-    it 'links to the pipeline details page' do
+  describe "#details_path" do
+    it "links to the pipeline details page" do
       expect(subject.details_path)
         .to include "pipelines/#{pipeline.id}"
     end

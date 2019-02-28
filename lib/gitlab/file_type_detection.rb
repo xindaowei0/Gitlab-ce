@@ -36,7 +36,7 @@ module Gitlab
     def extension_match?(extensions)
       return false unless filename
 
-      extension = File.extname(filename).delete('.')
+      extension = File.extname(filename).delete(".")
       extensions.include?(extension.downcase)
     end
   end

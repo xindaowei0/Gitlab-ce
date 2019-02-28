@@ -13,7 +13,7 @@ module Gitlab
     private
 
     def search_filenames(query)
-      safe_query = Regexp.escape(query.tr(' ', '-'))
+      safe_query = Regexp.escape(query.tr(" ", "-"))
       safe_query = Regexp.new(safe_query, Regexp::IGNORECASE)
       filenames = repository.ls_files(ref)
 

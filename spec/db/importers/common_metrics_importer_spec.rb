@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'rails_helper'
+require "rails_helper"
 require Rails.root.join("db", "importers", "common_metrics_importer.rb")
 
 describe Importers::PrometheusMetric do
@@ -10,11 +10,11 @@ describe Importers::PrometheusMetric do
     end
   end
 
-  it 'group enum equals ::PrometheusMetric' do
+  it "group enum equals ::PrometheusMetric" do
     expect(described_class.groups).to eq(::PrometheusMetric.groups)
   end
 
-  it 'GROUP_TITLES equals ::PrometheusMetric' do
+  it "GROUP_TITLES equals ::PrometheusMetric" do
     expect(described_class::GROUP_TITLES).to eq(existing_group_titles)
   end
 end
@@ -24,9 +24,9 @@ describe Importers::CommonMetricsImporter do
 
   context "does import common_metrics.yml" do
     let(:groups) { subject.content }
-    let(:metrics) { groups.map { |group| group['metrics'] }.flatten }
-    let(:queries) { metrics.map { |group| group['queries'] }.flatten }
-    let(:query_ids) { queries.map { |query| query['id'] } }
+    let(:metrics) { groups.map { |group| group["metrics"] }.flatten }
+    let(:queries) { metrics.map { |group| group["queries"] }.flatten }
+    let(:query_ids) { queries.map { |query| query["id"] } }
 
     before do
       subject.execute
@@ -63,21 +63,21 @@ describe Importers::CommonMetricsImporter do
     end
   end
 
-  context 'does import properly all fields' do
-    let(:query_identifier) { 'response-metric' }
+  context "does import properly all fields" do
+    let(:query_identifier) { "response-metric" }
     let(:group) do
       {
-        group: 'Response metrics (NGINX Ingress)',
+        group: "Response metrics (NGINX Ingress)",
         metrics: [{
           title: "Throughput",
           y_label: "Requests / Sec",
           queries: [{
             id: query_identifier,
-            query_range: 'my-query',
-            unit: 'my-unit',
-            label: 'status code'
-          }]
-        }]
+            query_range: "my-query",
+            unit: "my-unit",
+            label: "status code",
+          }],
+        }],
       }
     end
 
@@ -85,50 +85,50 @@ describe Importers::CommonMetricsImporter do
       expect(subject).to receive(:content) { [group.deep_stringify_keys] }
     end
 
-    shared_examples 'stores metric' do
+    shared_examples "stores metric" do
       let(:metric) { PrometheusMetric.find_by(identifier: query_identifier) }
 
-      it 'with all data' do
-        expect(metric.group).to eq('nginx_ingress')
-        expect(metric.title).to eq('Throughput')
-        expect(metric.y_label).to eq('Requests / Sec')
-        expect(metric.unit).to eq('my-unit')
-        expect(metric.legend).to eq('status code')
-        expect(metric.query).to eq('my-query')
+      it "with all data" do
+        expect(metric.group).to eq("nginx_ingress")
+        expect(metric.title).to eq("Throughput")
+        expect(metric.y_label).to eq("Requests / Sec")
+        expect(metric.unit).to eq("my-unit")
+        expect(metric.legend).to eq("status code")
+        expect(metric.query).to eq("my-query")
       end
     end
 
-    context 'if ID is missing' do
+    context "if ID is missing" do
       let(:query_identifier) { }
 
-      it 'raises exception' do
+      it "raises exception" do
         expect { subject.execute }.to raise_error(described_class::MissingQueryId)
       end
     end
 
-    context 'for existing common metric with different ID' do
-      let!(:existing_metric) { create(:prometheus_metric, :common, identifier: 'my-existing-metric') }
+    context "for existing common metric with different ID" do
+      let!(:existing_metric) { create(:prometheus_metric, :common, identifier: "my-existing-metric") }
 
       before do
         subject.execute
       end
 
-      it_behaves_like 'stores metric' do
-        it 'and existing metric is not changed' do
+      it_behaves_like "stores metric" do
+        it "and existing metric is not changed" do
           expect(metric).not_to eq(existing_metric)
         end
       end
     end
 
-    context 'when metric with ID exists ' do
-      let!(:existing_metric) { create(:prometheus_metric, :common, identifier: 'response-metric') }
+    context "when metric with ID exists " do
+      let!(:existing_metric) { create(:prometheus_metric, :common, identifier: "response-metric") }
 
       before do
         subject.execute
       end
 
-      it_behaves_like 'stores metric' do
-        it 'and existing metric is changed' do
+      it_behaves_like "stores metric" do
+        it "and existing metric is changed" do
           expect(metric).to eq(existing_metric)
         end
       end

@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe PipelineSerializer do
   set(:project) { create(:project, :repository) }
@@ -14,32 +14,32 @@ describe PipelineSerializer do
 
   subject { serializer.represent(resource) }
 
-  describe '#represent' do
-    context 'when used without pagination' do
-      it 'created a not paginated serializer' do
+  describe "#represent" do
+    context "when used without pagination" do
+      it "created a not paginated serializer" do
         expect(serializer).not_to be_paginated
       end
 
-      context 'when a single object is being serialized' do
+      context "when a single object is being serialized" do
         let(:resource) { create(:ci_empty_pipeline, project: project) }
 
-        it 'serializers the pipeline object' do
+        it "serializers the pipeline object" do
           expect(subject[:id]).to eq resource.id
         end
       end
 
-      context 'when multiple objects are being serialized' do
+      context "when multiple objects are being serialized" do
         let(:resource) { create_list(:ci_pipeline, 2, project: project) }
 
-        it 'serializers the array of pipelines' do
+        it "serializers the array of pipelines" do
           expect(subject).not_to be_empty
         end
       end
     end
 
-    context 'when used with pagination' do
+    context "when used with pagination" do
       let(:request) { double(url: "#{Gitlab.config.gitlab.url}:8080/api/v4/projects?#{query.to_query}", query_parameters: query) }
-      let(:response) { spy('response') }
+      let(:response) { spy("response") }
       let(:query) { {} }
 
       let(:serializer) do
@@ -47,49 +47,50 @@ describe PipelineSerializer do
           .with_pagination(request, response)
       end
 
-      it 'created a paginated serializer' do
+      it "created a paginated serializer" do
         expect(serializer).to be_paginated
       end
 
-      context 'when resource is not paginatable' do
-        context 'when a single pipeline object is being serialized' do
+      context "when resource is not paginatable" do
+        context "when a single pipeline object is being serialized" do
           let(:resource) { create(:ci_empty_pipeline) }
-          let(:query) { { page: 1, per_page: 1 } }
+          let(:query) { {page: 1, per_page: 1} }
 
-          it 'raises error' do
+          it "raises error" do
             expect { subject }.to raise_error(
-              Gitlab::Serializer::Pagination::InvalidResourceError)
+              Gitlab::Serializer::Pagination::InvalidResourceError
+            )
           end
         end
       end
 
-      context 'when resource is paginatable relation' do
+      context "when resource is paginatable relation" do
         let(:resource) { Ci::Pipeline.all }
-        let(:query) { { page: 1, per_page: 2 } }
+        let(:query) { {page: 1, per_page: 2} }
 
-        context 'when a single pipeline object is present in relation' do
+        context "when a single pipeline object is present in relation" do
           before do
             create(:ci_empty_pipeline)
           end
 
-          it 'serializes pipeline relation' do
+          it "serializes pipeline relation" do
             expect(subject.first).to have_key :id
           end
         end
 
-        context 'when a multiple pipeline objects are being serialized' do
+        context "when a multiple pipeline objects are being serialized" do
           before do
             create_list(:ci_empty_pipeline, 3)
           end
 
-          it 'serializes appropriate number of objects' do
+          it "serializes appropriate number of objects" do
             expect(subject.count).to be 2
           end
 
-          it 'appends relevant headers' do
-            expect(response).to receive(:[]=).with('X-Total', '3')
-            expect(response).to receive(:[]=).with('X-Total-Pages', '2')
-            expect(response).to receive(:[]=).with('X-Per-Page', '2')
+          it "appends relevant headers" do
+            expect(response).to receive(:[]=).with("X-Total", "3")
+            expect(response).to receive(:[]=).with("X-Total-Pages", "2")
+            expect(response).to receive(:[]=).with("X-Per-Page", "2")
 
             subject
           end
@@ -97,7 +98,7 @@ describe PipelineSerializer do
       end
     end
 
-    describe 'number of queries when preloaded' do
+    describe "number of queries when preloaded" do
       subject { serializer.represent(resource, preload: true) }
       let(:resource) { Ci::Pipeline.all }
 
@@ -113,10 +114,10 @@ describe PipelineSerializer do
         Gitlab::GitalyClient.reset_counts
       end
 
-      context 'with the same ref' do
-        let(:ref) { 'feature' }
+      context "with the same ref" do
+        let(:ref) { "feature" }
 
-        it 'verifies number of queries', :request_store do
+        it "verifies number of queries", :request_store do
           recorded = ActiveRecord::QueryRecorder.new { subject }
 
           expect(recorded.count).to be_within(2).of(31)
@@ -124,14 +125,14 @@ describe PipelineSerializer do
         end
       end
 
-      context 'with different refs' do
+      context "with different refs" do
         def ref
           @sequence ||= 0
           @sequence += 1
           "feature-#{@sequence}"
         end
 
-        it 'verifies number of queries', :request_store do
+        it "verifies number of queries", :request_store do
           recorded = ActiveRecord::QueryRecorder.new { subject }
 
           # For each ref there is a permission check if maintainer can update
@@ -145,9 +146,9 @@ describe PipelineSerializer do
 
       def create_pipeline(status)
         create(:ci_empty_pipeline,
-               project: project,
-               status: status,
-               ref: ref).tap do |pipeline|
+          project: project,
+          status: status,
+          ref: ref).tap do |pipeline|
           Ci::Build::AVAILABLE_STATUSES.each do |status|
             create_build(pipeline, status, status)
           end
@@ -162,14 +163,14 @@ describe PipelineSerializer do
     end
   end
 
-  describe '#represent_status' do
-    context 'when represents only status' do
+  describe "#represent_status" do
+    context "when represents only status" do
       let(:resource) { create(:ci_pipeline) }
-      let(:status) { resource.detailed_status(double('user')) }
+      let(:status) { resource.detailed_status(double("user")) }
 
       subject { serializer.represent_status(resource) }
 
-      it 'serializes only status' do
+      it "serializes only status" do
         expect(subject[:text]).to eq(status.text)
         expect(subject[:label]).to eq(status.label)
         expect(subject[:icon]).to eq(status.icon)

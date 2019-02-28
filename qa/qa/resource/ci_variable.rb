@@ -7,8 +7,8 @@ module QA
 
       attribute :project do
         Project.fabricate! do |resource|
-          resource.name = 'project-with-ci-variables'
-          resource.description = 'project for adding CI variable test'
+          resource.name = "project-with-ci-variables"
+          resource.description = "project for adding CI variable test"
         end
       end
 

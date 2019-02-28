@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 # rubocop:disable Style/Documentation
 
 module Gitlab
@@ -7,7 +8,7 @@ module Gitlab
       BATCH_SIZE = 1_000
 
       class MergeRequest < ActiveRecord::Base
-        self.table_name = 'merge_requests'
+        self.table_name = "merge_requests"
 
         include ::EachBatch
       end

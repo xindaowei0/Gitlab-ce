@@ -9,20 +9,20 @@ class MigrateUserExternalMailData < ActiveRecord::Migration[4.2]
   disable_ddl_transaction!
 
   class User < ActiveRecord::Base
-    self.table_name = 'users'
+    self.table_name = "users"
 
     include EachBatch
   end
 
   class UserSyncedAttributesMetadata < ActiveRecord::Base
-    self.table_name = 'user_synced_attributes_metadata'
+    self.table_name = "user_synced_attributes_metadata"
 
     include EachBatch
   end
 
   def up
     User.each_batch do |batch|
-      start_id, end_id = batch.pluck('MIN(id), MAX(id)').first
+      start_id, end_id = batch.pluck("MIN(id), MAX(id)").first
 
       execute <<-EOF
         INSERT INTO user_synced_attributes_metadata (user_id, provider, email_synced)
@@ -42,7 +42,7 @@ class MigrateUserExternalMailData < ActiveRecord::Migration[4.2]
 
   def down
     UserSyncedAttributesMetadata.each_batch do |batch|
-      start_id, end_id = batch.pluck('MIN(id), MAX(id)').first
+      start_id, end_id = batch.pluck("MIN(id), MAX(id)").first
 
       execute <<-EOF
         UPDATE users

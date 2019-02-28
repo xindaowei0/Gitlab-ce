@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
-require 'yaml'
-require 'json'
-require_relative 'redis/queues' unless defined?(Gitlab::Redis::Queues)
+require "yaml"
+require "json"
+require_relative "redis/queues" unless defined?(Gitlab::Redis::Queues)
 
 module Gitlab
   module MailRoom
@@ -11,8 +11,8 @@ module Gitlab
       port: 143,
       ssl: false,
       start_tls: false,
-      mailbox: 'inbox',
-      idle_timeout: 60
+      mailbox: "inbox",
+      idle_timeout: 60,
     }.freeze
 
     class << self
@@ -34,9 +34,9 @@ module Gitlab
         return {} unless File.exist?(config_file)
 
         config = YAML.load_file(config_file)[rails_env].deep_symbolize_keys[:incoming_email] || {}
-        config = DEFAULT_CONFIG.merge(config) do |_key, oldval, newval|
+        config = DEFAULT_CONFIG.merge(config) { |_key, oldval, newval|
           newval.nil? ? oldval : newval
-        end
+        }
 
         if config[:enabled] && config[:address]
           gitlab_redis_queues = Gitlab::Redis::Queues.new(rails_env)
@@ -51,11 +51,11 @@ module Gitlab
       end
 
       def rails_env
-        @rails_env ||= ENV['RAILS_ENV'] || ENV['RACK_ENV'] || 'development'
+        @rails_env ||= ENV["RAILS_ENV"] || ENV["RACK_ENV"] || "development"
       end
 
       def config_file
-        ENV['MAIL_ROOM_GITLAB_CONFIG_FILE'] || File.expand_path('../../config/gitlab.yml', __dir__)
+        ENV["MAIL_ROOM_GITLAB_CONFIG_FILE"] || File.expand_path("../../config/gitlab.yml", __dir__)
       end
     end
   end

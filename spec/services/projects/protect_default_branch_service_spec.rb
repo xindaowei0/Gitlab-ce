@@ -1,19 +1,19 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
+require "spec_helper"
 
 describe Projects::ProtectDefaultBranchService do
   let(:service) { described_class.new(project) }
   let(:project) { instance_spy(Project) }
 
-  describe '#execute' do
+  describe "#execute" do
     before do
       allow(service)
         .to receive(:protect_default_branch)
     end
 
-    context 'without a default branch' do
-      it 'does nothing' do
+    context "without a default branch" do
+      it "does nothing" do
         allow(service)
           .to receive(:default_branch)
           .and_return(nil)
@@ -25,11 +25,11 @@ describe Projects::ProtectDefaultBranchService do
       end
     end
 
-    context 'with a default branch' do
-      it 'protects the default branch' do
+    context "with a default branch" do
+      it "protects the default branch" do
         allow(service)
           .to receive(:default_branch)
-          .and_return('master')
+          .and_return("master")
 
         service.execute
 
@@ -39,21 +39,21 @@ describe Projects::ProtectDefaultBranchService do
     end
   end
 
-  describe '#protect_default_branch' do
+  describe "#protect_default_branch" do
     before do
       allow(service)
         .to receive(:default_branch)
-        .and_return('master')
+        .and_return("master")
 
       allow(project)
         .to receive(:change_head)
-        .with('master')
+        .with("master")
 
       allow(service)
         .to receive(:create_protected_branch)
     end
 
-    context 'when branch protection is needed' do
+    context "when branch protection is needed" do
       before do
         allow(service)
           .to receive(:protect_branch?)
@@ -63,14 +63,14 @@ describe Projects::ProtectDefaultBranchService do
           .to receive(:create_protected_branch)
       end
 
-      it 'changes the HEAD of the project' do
+      it "changes the HEAD of the project" do
         service.protect_default_branch
 
         expect(project)
           .to have_received(:change_head)
       end
 
-      it 'protects the default branch' do
+      it "protects the default branch" do
         service.protect_default_branch
 
         expect(service)
@@ -78,21 +78,21 @@ describe Projects::ProtectDefaultBranchService do
       end
     end
 
-    context 'when branch protection is not needed' do
+    context "when branch protection is not needed" do
       before do
         allow(service)
           .to receive(:protect_branch?)
           .and_return(false)
       end
 
-      it 'changes the HEAD of the project' do
+      it "changes the HEAD of the project" do
         service.protect_default_branch
 
         expect(project)
           .to have_received(:change_head)
       end
 
-      it 'does not protect the default branch' do
+      it "does not protect the default branch" do
         service.protect_default_branch
 
         expect(service)
@@ -101,15 +101,15 @@ describe Projects::ProtectDefaultBranchService do
     end
   end
 
-  describe '#create_protected_branch' do
-    it 'creates the protected branch' do
+  describe "#create_protected_branch" do
+    it "creates the protected branch" do
       creator = instance_spy(User)
       create_service = instance_spy(ProtectedBranches::CreateService)
       access_level = Gitlab::Access::DEVELOPER
       params = {
-        name: 'master',
-        push_access_levels_attributes: [{ access_level: access_level }],
-        merge_access_levels_attributes: [{ access_level: access_level }]
+        name: "master",
+        push_access_levels_attributes: [{access_level: access_level}],
+        merge_access_levels_attributes: [{access_level: access_level}],
       }
 
       allow(project)
@@ -131,7 +131,7 @@ describe Projects::ProtectDefaultBranchService do
 
       allow(service)
         .to receive(:default_branch)
-        .and_return('master')
+        .and_return("master")
 
       allow(create_service)
         .to receive(:execute)
@@ -144,9 +144,9 @@ describe Projects::ProtectDefaultBranchService do
     end
   end
 
-  describe '#protect_branch?' do
-    context 'when default branch protection is disabled' do
-      it 'returns false' do
+  describe "#protect_branch?" do
+    context "when default branch protection is disabled" do
+      it "returns false" do
         allow(Gitlab::CurrentSettings)
           .to receive(:default_branch_protection)
           .and_return(Gitlab::Access::PROTECTION_NONE)
@@ -155,7 +155,7 @@ describe Projects::ProtectDefaultBranchService do
       end
     end
 
-    context 'when default branch protection is enabled' do
+    context "when default branch protection is enabled" do
       before do
         allow(Gitlab::CurrentSettings)
           .to receive(:default_branch_protection)
@@ -163,22 +163,22 @@ describe Projects::ProtectDefaultBranchService do
 
         allow(service)
           .to receive(:default_branch)
-          .and_return('master')
+          .and_return("master")
       end
 
-      it 'returns false if the branch is already protected' do
+      it "returns false if the branch is already protected" do
         allow(ProtectedBranch)
           .to receive(:protected?)
-          .with(project, 'master')
+          .with(project, "master")
           .and_return(true)
 
         expect(service.protect_branch?).to eq(false)
       end
 
-      it 'returns true if the branch is not yet protected' do
+      it "returns true if the branch is not yet protected" do
         allow(ProtectedBranch)
           .to receive(:protected?)
-          .with(project, 'master')
+          .with(project, "master")
           .and_return(false)
 
         expect(service.protect_branch?).to eq(true)
@@ -186,19 +186,19 @@ describe Projects::ProtectDefaultBranchService do
     end
   end
 
-  describe '#default_branch' do
-    it 'returns the default branch of the project' do
+  describe "#default_branch" do
+    it "returns the default branch of the project" do
       allow(project)
         .to receive(:default_branch)
-        .and_return('master')
+        .and_return("master")
 
-      expect(service.default_branch).to eq('master')
+      expect(service.default_branch).to eq("master")
     end
   end
 
-  describe '#push_access_level' do
-    context 'when developers can push' do
-      it 'returns the DEVELOPER access level' do
+  describe "#push_access_level" do
+    context "when developers can push" do
+      it "returns the DEVELOPER access level" do
         allow(Gitlab::CurrentSettings)
           .to receive(:default_branch_protection)
           .and_return(Gitlab::Access::PROTECTION_DEV_CAN_PUSH)
@@ -207,8 +207,8 @@ describe Projects::ProtectDefaultBranchService do
       end
     end
 
-    context 'when developers can not push' do
-      it 'returns the MAINTAINER access level' do
+    context "when developers can not push" do
+      it "returns the MAINTAINER access level" do
         allow(Gitlab::CurrentSettings)
           .to receive(:default_branch_protection)
           .and_return(Gitlab::Access::PROTECTION_DEV_CAN_MERGE)
@@ -218,9 +218,9 @@ describe Projects::ProtectDefaultBranchService do
     end
   end
 
-  describe '#merge_access_level' do
-    context 'when developers can merge' do
-      it 'returns the DEVELOPER access level' do
+  describe "#merge_access_level" do
+    context "when developers can merge" do
+      it "returns the DEVELOPER access level" do
         allow(Gitlab::CurrentSettings)
           .to receive(:default_branch_protection)
           .and_return(Gitlab::Access::PROTECTION_DEV_CAN_MERGE)
@@ -229,8 +229,8 @@ describe Projects::ProtectDefaultBranchService do
       end
     end
 
-    context 'when developers can not merge' do
-      it 'returns the MAINTAINER access level' do
+    context "when developers can not merge" do
+      it "returns the MAINTAINER access level" do
         allow(Gitlab::CurrentSettings)
           .to receive(:default_branch_protection)
           .and_return(Gitlab::Access::PROTECTION_DEV_CAN_PUSH)

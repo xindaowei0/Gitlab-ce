@@ -3,31 +3,31 @@ module QA
     class Validator
       ValidationError = Class.new(StandardError)
 
-      Error = Struct.new(:page, :message) do
+      Error = Struct.new(:page, :message) {
         def to_s
           "Error: #{page} - #{message}"
         end
-      end
+      }
 
       def initialize(constant)
         @module = constant
       end
 
       def constants
-        @consts ||= @module.constants.map do |const|
+        @consts ||= @module.constants.map { |const|
           @module.const_get(const)
-        end
+        }
       end
 
       def descendants
-        @descendants ||= constants.map do |const|
+        @descendants ||= constants.map { |const|
           case const
           when Class
             const if const < Page::Base
           when Module
             Page::Validator.new(const).descendants
           end
-        end
+        }
 
         @descendants.flatten.compact
       end
@@ -45,7 +45,7 @@ module QA
       def validate!
         return if errors.none?
 
-        raise ValidationError, 'Page views / elements validation error!'
+        raise ValidationError, "Page views / elements validation error!"
       end
     end
   end

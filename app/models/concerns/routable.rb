@@ -45,7 +45,7 @@ module Routable
       # clients' DBs) that have the same path with different cases.
       # See https://gitlab.com/gitlab-org/gitlab-ce/issues/18603. Also note that
       # our unique index is case-sensitive in Postgres.
-      binary = Gitlab::Database.mysql? ? 'BINARY' : ''
+      binary = Gitlab::Database.mysql? ? "BINARY" : ""
       order_sql = "(CASE WHEN #{binary} routes.path = #{connection.quote(path)} THEN 0 ELSE 1 END)"
       found = where_full_path_in([path]).reorder(order_sql).take
       return found if found
@@ -54,7 +54,7 @@ module Routable
         if Gitlab::Database.postgresql?
           joins(:redirect_routes).find_by("LOWER(redirect_routes.path) = LOWER(?)", path)
         else
-          joins(:redirect_routes).find_by(redirect_routes: { path: path })
+          joins(:redirect_routes).find_by(redirect_routes: {path: path})
         end
       end
     end
@@ -86,7 +86,7 @@ module Routable
       if wheres.empty?
         none
       else
-        joins(:route).where(wheres.join(' OR '))
+        joins(:route).where(wheres.join(" OR "))
       end
     end
   end
@@ -100,12 +100,12 @@ module Routable
   end
 
   def full_path_components
-    full_path.split('/')
+    full_path.split("/")
   end
 
   def build_full_path
     if parent && path
-      parent.full_path + '/' + path
+      parent.full_path + "/" + path
     else
       path
     end
@@ -119,8 +119,8 @@ module Routable
   private
 
   def set_path_errors
-    route_path_errors = self.errors.delete(:"route.path")
-    self.errors[:path].concat(route_path_errors) if route_path_errors
+    route_path_errors = errors.delete(:"route.path")
+    errors[:path].concat(route_path_errors) if route_path_errors
   end
 
   def full_name_changed?
@@ -133,7 +133,7 @@ module Routable
 
   def build_full_name
     if parent && name
-      parent.human_name + ' / ' + name
+      parent.human_name + " / " + name
     else
       name
     end

@@ -14,7 +14,7 @@ module MergeRequests
     end
 
     def execute
-      return error('Invalid issue iid') unless @issue_iid.present? && issue.present?
+      return error("Invalid issue iid") unless @issue_iid.present? && issue.present?
 
       result = CreateBranchService.new(project, current_user).execute(branch_name, ref)
       return result if result[:status] == :error
@@ -47,7 +47,7 @@ module MergeRequests
     def ref
       return @ref if project.repository.branch_exists?(@ref)
 
-      project.default_branch || 'master'
+      project.default_branch || "master"
     end
 
     def merge_request
@@ -60,7 +60,7 @@ module MergeRequests
         source_project_id: project.id,
         source_branch: branch_name,
         target_project_id: project.id,
-        target_branch: ref
+        target_branch: ref,
       }
     end
 

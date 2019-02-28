@@ -8,11 +8,11 @@ module Gitlab
           attr_reader :paths, :migration
 
           delegate :update_column_in_batches,
-                   :execute,
-                   :replace_sql,
-                   :quote_string,
-                   :say,
-                   to: :migration
+            :execute,
+            :replace_sql,
+            :quote_string,
+            :say,
+            to: :migration
 
           def initialize(paths, migration)
             @paths = paths
@@ -38,7 +38,7 @@ module Gitlab
 
           def perform_rename(routable, old_full_path, new_full_path)
             # skips callbacks & validations
-            new_path = new_full_path.split('/').last
+            new_path = new_full_path.split("/").last
             routable.class.where(id: routable)
               .update_all(path: new_path)
 
@@ -52,17 +52,17 @@ module Gitlab
             quoted_old_wildcard_path = quote_string("#{old_full_path}/%")
 
             filter = if Database.mysql?
-                       "lower(routes.path) = lower('#{quoted_old_full_path}') "\
-                       "OR routes.path LIKE '#{quoted_old_wildcard_path}'"
-                     else
-                       "routes.id IN "\
-                       "( SELECT routes.id FROM routes WHERE lower(routes.path) = lower('#{quoted_old_full_path}') "\
-                       "UNION SELECT routes.id FROM routes WHERE routes.path ILIKE '#{quoted_old_wildcard_path}' )"
-                     end
+              "lower(routes.path) = lower('#{quoted_old_full_path}') "\
+              "OR routes.path LIKE '#{quoted_old_wildcard_path}'"
+            else
+              "routes.id IN "\
+              "( SELECT routes.id FROM routes WHERE lower(routes.path) = lower('#{quoted_old_full_path}') "\
+              "UNION SELECT routes.id FROM routes WHERE routes.path ILIKE '#{quoted_old_wildcard_path}' )"
+            end
 
             replace_statement = replace_sql(Route.arel_table[:path],
-                                            old_full_path,
-                                            new_full_path)
+              old_full_path,
+              new_full_path)
 
             update = Arel::UpdateManager.new
               .table(routes)
@@ -165,7 +165,7 @@ module Gitlab
                 say "renaming #{type} from #{path_after_rename} back to #{path_before_rename}"
                 begin
                   yield(path_before_rename, path_after_rename)
-                rescue StandardError => e
+                rescue => e
                   failed_reverts << rename_info
                   say "Renaming #{type} from #{path_after_rename} back to "\
                       "#{path_before_rename} failed. Review the error and try "\

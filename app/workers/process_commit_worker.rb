@@ -64,7 +64,7 @@ class ProcessCommitWorker
   # rubocop: enable CodeReuse/ActiveRecord
 
   def build_commit(project, hash)
-    date_suffix = '_date'
+    date_suffix = "_date"
 
     # When processing Sidekiq payloads various timestamps are stored as Strings.
     # Commit in turn expects Time-like instances upon input, so we have to

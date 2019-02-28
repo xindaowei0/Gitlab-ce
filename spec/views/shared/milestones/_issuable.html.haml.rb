@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'shared/milestones/_issuable.html.haml' do
+describe "shared/milestones/_issuable.html.haml" do
   let(:project) { create(:project) }
   let(:user) { create(:user) }
   let(:milestone) { create(:milestone, project: project) }
@@ -11,9 +11,9 @@ describe 'shared/milestones/_issuable.html.haml' do
     assign(:milestone, milestone)
   end
 
-  it 'avatar links to issues page' do
-    render 'shared/milestones/issuable', issuable: issuable, show_project_name: true
+  it "avatar links to issues page" do
+    render "shared/milestones/issuable", issuable: issuable, show_project_name: true
 
-    expect(rendered).to have_css("a[href='#{project_issues_path(project, milestone_title: milestone.title, assignee_id: user.id, state: 'all')}']")
+    expect(rendered).to have_css("a[href='#{project_issues_path(project, milestone_title: milestone.title, assignee_id: user.id, state: "all")}']")
   end
 end

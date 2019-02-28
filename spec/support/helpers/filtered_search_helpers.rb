@@ -1,6 +1,6 @@
 module FilteredSearchHelpers
   def filtered_search
-    page.find('.filtered-search')
+    page.find(".filtered-search")
   end
 
   # Enables input to be set (similar to copy and paste)
@@ -26,10 +26,10 @@ module FilteredSearchHelpers
   def select_label_on_dropdown(label_title)
     input_filtered_search("label:", submit: false)
 
-    within('#js-dropdown-label') do
+    within("#js-dropdown-label") do
       wait_for_requests
 
-      find('li', text: label_title).click
+      find("li", text: label_title).click
     end
 
     filtered_search.send_keys(:enter)
@@ -39,8 +39,8 @@ module FilteredSearchHelpers
     all_count = open_count + closed_count
 
     expect(page).to have_issuable_counts(open: open_count, closed: closed_count, all: all_count)
-    page.within '.issues-list' do
-      expect(page).to have_selector('.issue', count: open_count)
+    page.within ".issues-list" do
+      expect(page).to have_selector(".issue", count: open_count)
     end
   end
 
@@ -52,11 +52,11 @@ module FilteredSearchHelpers
   end
 
   def expect_filtered_search_input(input)
-    expect(find('.filtered-search').value).to eq(input)
+    expect(find(".filtered-search").value).to eq(input)
   end
 
   def clear_search_field
-    find('.filtered-search-box .clear-search').click
+    find(".filtered-search-box .clear-search").click
   end
 
   def reset_filters
@@ -65,79 +65,79 @@ module FilteredSearchHelpers
   end
 
   def init_label_search
-    filtered_search.set('label:')
+    filtered_search.set("label:")
     # This ensures the dropdown is shown
-    expect(find('#js-dropdown-label')).not_to have_css('.filter-dropdown-loading')
+    expect(find("#js-dropdown-label")).not_to have_css(".filter-dropdown-loading")
   end
 
   def expect_filtered_search_input_empty
-    expect(find('.filtered-search').value).to eq('')
+    expect(find(".filtered-search").value).to eq("")
   end
 
   # Iterates through each visual token inside
   # .tokens-container to make sure the correct names and values are rendered
   def expect_tokens(tokens)
-    page.within '.filtered-search-box .tokens-container' do
-      page.all(:css, '.tokens-container li .selectable').each_with_index do |el, index|
+    page.within ".filtered-search-box .tokens-container" do
+      page.all(:css, ".tokens-container li .selectable").each_with_index do |el, index|
         token_name = tokens[index][:name]
         token_value = tokens[index][:value]
         token_emoji = tokens[index][:emoji_name]
 
-        expect(el.find('.name')).to have_content(token_name)
+        expect(el.find(".name")).to have_content(token_name)
 
         if token_value
-          expect(el.find('.value')).to have_content(token_value)
+          expect(el.find(".value")).to have_content(token_value)
         end
 
         # gl-emoji content is blank when the emoji unicode is not supported
         if token_emoji
           selector = %(gl-emoji[data-name="#{token_emoji}"])
-          expect(el.find('.value')).to have_css(selector)
+          expect(el.find(".value")).to have_css(selector)
         end
       end
     end
   end
 
   def create_token(token_name, token_value = nil, symbol = nil)
-    { name: token_name, value: "#{symbol}#{token_value}" }
+    {name: token_name, value: "#{symbol}#{token_value}"}
   end
 
   def author_token(author_name = nil)
-    create_token('Author', author_name)
+    create_token("Author", author_name)
   end
 
   def assignee_token(assignee_name = nil)
-    create_token('Assignee', assignee_name)
+    create_token("Assignee", assignee_name)
   end
 
   def milestone_token(milestone_name = nil, has_symbol = true)
-    symbol = has_symbol ? '%' : nil
-    create_token('Milestone', milestone_name, symbol)
+    symbol = has_symbol ? "%" : nil
+    create_token("Milestone", milestone_name, symbol)
   end
 
   def label_token(label_name = nil, has_symbol = true)
-    symbol = has_symbol ? '~' : nil
-    create_token('Label', label_name, symbol)
+    symbol = has_symbol ? "~" : nil
+    create_token("Label", label_name, symbol)
   end
 
   def reaction_token(reaction_name = nil, is_emoji = true)
     if is_emoji
-      { name: 'My-Reaction', emoji_name: reaction_name }
+      {name: "My-Reaction", emoji_name: reaction_name}
     else
-      create_token('My-Reaction', reaction_name)
+      create_token("My-Reaction", reaction_name)
     end
   end
 
   def default_placeholder
-    'Search or filter results...'
+    "Search or filter results..."
   end
 
   def get_filtered_search_placeholder
-    find('.filtered-search')['placeholder']
+    find(".filtered-search")["placeholder"]
   end
 
   def remove_recent_searches
-    execute_script('window.localStorage.clear();')
+    execute_script("window.localStorage.clear();")
   end
 
   def set_recent_searches(key, input)
@@ -146,7 +146,7 @@ module FilteredSearchHelpers
 
   def wait_for_filtered_search(text)
     Timeout.timeout(Capybara.default_max_wait_time) do
-      loop until find('.filtered-search').value.strip == text
+      loop until find(".filtered-search").value.strip == text
     end
   end
 end

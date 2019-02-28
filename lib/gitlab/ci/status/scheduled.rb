@@ -5,19 +5,19 @@ module Gitlab
     module Status
       class Scheduled < Status::Core
         def text
-          s_('CiStatusText|delayed')
+          s_("CiStatusText|delayed")
         end
 
         def label
-          s_('CiStatusLabel|delayed')
+          s_("CiStatusLabel|delayed")
         end
 
         def icon
-          'status_scheduled'
+          "status_scheduled"
         end
 
         def favicon
-          'favicon_status_scheduled'
+          "favicon_status_scheduled"
         end
       end
     end

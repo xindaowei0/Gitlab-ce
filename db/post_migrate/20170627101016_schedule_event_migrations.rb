@@ -12,14 +12,14 @@ class ScheduleEventMigrations < ActiveRecord::Migration[4.2]
   class Event < ActiveRecord::Base
     include EachBatch
 
-    self.table_name = 'events'
+    self.table_name = "events"
   end
 
   def up
     jobs = []
 
     Event.each_batch(of: 1000) do |relation|
-      min, max = relation.pluck('MIN(id), MAX(id)').first
+      min, max = relation.pluck("MIN(id), MAX(id)").first
 
       if jobs.length == BUFFER_SIZE
         # We push multiple jobs at a time to reduce the time spent in
@@ -29,7 +29,7 @@ class ScheduleEventMigrations < ActiveRecord::Migration[4.2]
         jobs.clear
       end
 
-      jobs << ['MigrateEventsToPushEventPayloads', [min, max]]
+      jobs << ["MigrateEventsToPushEventPayloads", [min, max]]
     end
 
     BackgroundMigrationWorker.bulk_perform_async(jobs) unless jobs.empty?

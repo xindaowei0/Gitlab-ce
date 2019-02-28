@@ -1,10 +1,10 @@
-require 'action_dispatch/testing/test_request'
-require 'fileutils'
+require "action_dispatch/testing/test_request"
+require "fileutils"
 
 module JavaScriptFixturesHelpers
   include Gitlab::Popen
 
-  FIXTURE_PATH = 'spec/javascripts/fixtures'.freeze
+  FIXTURE_PATH = "spec/javascripts/fixtures".freeze
 
   def self.included(base)
     base.around do |example|
@@ -19,7 +19,7 @@ module JavaScriptFixturesHelpers
   #
   def clean_frontend_fixtures(directory_name)
     directory_name = File.expand_path(directory_name, FIXTURE_PATH)
-    Dir[File.expand_path('*.html.raw', directory_name)].each do |file_name|
+    Dir[File.expand_path("*.html.raw", directory_name)].each do |file_name|
       FileUtils.rm(file_name)
     end
   end
@@ -55,7 +55,7 @@ module JavaScriptFixturesHelpers
     if response_mime_type.html?
       doc = Nokogiri::HTML::DocumentFragment.parse(fixture)
 
-      link_tags = doc.css('link')
+      link_tags = doc.css("link")
       link_tags.remove
 
       scripts = doc.css("script:not([type='text/template']):not([type='text/x-template'])")
@@ -64,7 +64,7 @@ module JavaScriptFixturesHelpers
       fixture = doc.to_html
 
       # replace relative links
-      test_host = ActionDispatch::TestRequest::DEFAULT_ENV['HTTP_HOST']
+      test_host = ActionDispatch::TestRequest::DEFAULT_ENV["HTTP_HOST"]
       fixture.gsub!(%r{="/}, "=\"http://#{test_host}/")
     end
 

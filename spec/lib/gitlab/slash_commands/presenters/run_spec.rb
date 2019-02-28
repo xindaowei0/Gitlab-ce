@@ -1,13 +1,13 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::SlashCommands::Presenters::Run do
   let(:presenter) { described_class.new }
 
-  describe '#present' do
-    context 'when no builds are present' do
-      it 'returns an error' do
+  describe "#present" do
+    context "when no builds are present" do
+      it "returns an error" do
         builds = double(:builds, take: nil)
         pipeline = double(:pipeline, builds: builds)
 
@@ -18,9 +18,9 @@ describe Gitlab::SlashCommands::Presenters::Run do
       end
     end
 
-    context 'when a responder could be found' do
-      it 'returns the output for a scheduled pipeline' do
-        responder = double(:responder, scheduled_output: 'hello')
+    context "when a responder could be found" do
+      it "returns the output for a scheduled pipeline" do
+        responder = double(:responder, scheduled_output: "hello")
         build = double(:build)
         builds = double(:builds, take: build)
         pipeline = double(:pipeline, builds: builds)
@@ -32,14 +32,14 @@ describe Gitlab::SlashCommands::Presenters::Run do
 
         expect(presenter)
           .to receive(:in_channel_response)
-          .with('hello')
+          .with("hello")
 
         presenter.present(pipeline)
       end
     end
 
-    context 'when a responder could not be found' do
-      it 'returns an error' do
+    context "when a responder could not be found" do
+      it "returns an error" do
         build = double(:build)
         builds = double(:builds, take: build)
         pipeline = double(:pipeline, builds: builds)
@@ -57,8 +57,8 @@ describe Gitlab::SlashCommands::Presenters::Run do
     end
   end
 
-  describe '#unsupported_chat_service' do
-    it 'returns an ephemeral response' do
+  describe "#unsupported_chat_service" do
+    it "returns an ephemeral response" do
       expect(presenter)
         .to receive(:ephemeral_response)
         .with(text: /Sorry, this chat service is currently not supported/)
@@ -67,13 +67,13 @@ describe Gitlab::SlashCommands::Presenters::Run do
     end
   end
 
-  describe '#failed_to_schedule' do
-    it 'returns an ephemeral response' do
+  describe "#failed_to_schedule" do
+    it "returns an ephemeral response" do
       expect(presenter)
         .to receive(:ephemeral_response)
         .with(text: /The command could not be scheduled/)
 
-      presenter.failed_to_schedule('foo')
+      presenter.failed_to_schedule("foo")
     end
   end
 end

@@ -5,7 +5,7 @@ module Banzai
   module Filter
     class MermaidFilter < HTML::Pipeline::Filter
       def call
-        doc.css('pre[lang="mermaid"] > code').add_class('js-render-mermaid')
+        doc.css('pre[lang="mermaid"] > code').add_class("js-render-mermaid")
 
         doc
       end

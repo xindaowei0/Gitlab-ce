@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 # rubocop:disable Style/Documentation
 
 module Gitlab
@@ -17,11 +18,11 @@ module Gitlab
         query = "SELECT uploads.path, uploads.model_id FROM uploads "\
                 "INNER JOIN snippets ON snippets.id = uploads.model_id WHERE uploader = 'PersonalFileUploader'"
         select_all(query).each do |upload|
-          secret = upload['path'].split('/')[0]
-          file_name = upload['path'].split('/')[1]
+          secret = upload["path"].split("/")[0]
+          file_name = upload["path"].split("/")[1]
 
-          move_file(upload['model_id'], secret, file_name)
-          update_markdown(upload['model_id'], secret, file_name)
+          move_file(upload["model_id"], secret, file_name)
+          update_markdown(upload["model_id"], secret, file_name)
         end
       end
 
@@ -59,15 +60,15 @@ module Gitlab
         query = "SELECT id, note FROM notes WHERE noteable_id = #{snippet_id} "\
                 "AND noteable_type = 'Snippet' AND note IS NOT NULL"
         select_all(query).each do |note|
-          text = note['note'].gsub(source_markdown, destination_markdown)
+          text = note["note"].gsub(source_markdown, destination_markdown)
           quoted_text = quote_string(text)
 
-          execute("UPDATE notes SET note = '#{quoted_text}', note_html = NULL WHERE id = #{note['id']}")
+          execute("UPDATE notes SET note = '#{quoted_text}', note_html = NULL WHERE id = #{note["id"]}")
         end
       end
 
       def base_directory
-        File.join(Rails.root, 'public')
+        File.join(Rails.root, "public")
       end
 
       def connection

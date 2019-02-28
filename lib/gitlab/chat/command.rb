@@ -12,7 +12,7 @@ module Gitlab
       include Utils::StrongMemoize
 
       attr_reader :project, :chat_name, :name, :arguments, :response_url,
-                  :channel
+        :channel
 
       # project - The Project to schedule the command for.
       # chat_name - The ChatName belonging to the user that scheduled the
@@ -50,7 +50,7 @@ module Gitlab
             chat_name_id: chat_name.id,
             command: name,
             arguments: arguments,
-            response_url: response_url
+            response_url: response_url,
           }
         )
 
@@ -63,8 +63,8 @@ module Gitlab
       # pipeline - The `Ci::Pipeline` to create the environment variables for.
       def build_environment_variables(pipeline)
         pipeline.variables.build(
-          [{ key: 'CHAT_INPUT', value: arguments },
-           { key: 'CHAT_CHANNEL', value: channel }]
+          [{key: "CHAT_INPUT", value: arguments},
+           {key: "CHAT_CHANNEL", value: channel},]
         )
       end
 

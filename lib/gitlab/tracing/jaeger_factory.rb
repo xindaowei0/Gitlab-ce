@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'jaeger/client'
+require "jaeger/client"
 
 module Gitlab
   module Tracing
@@ -21,7 +21,7 @@ module Gitlab
         kwargs = {
           service_name: service_name,
           sampler: get_sampler(options[:sampler], options[:sampler_param]),
-          reporter: get_reporter(service_name, options[:http_endpoint], options[:udp_endpoint])
+          reporter: get_reporter(service_name, options[:http_endpoint], options[:udp_endpoint]),
         }.compact
 
         extra_params = options.except(:sampler, :sampler_param, :http_endpoint, :udp_endpoint, :strict_parsing, :debug) # rubocop: disable CodeReuse/ActiveRecord
@@ -46,8 +46,6 @@ module Gitlab
         when "const"
           const_value = sampler_param == "1"
           Jaeger::Samplers::Const.new(const_value)
-        else
-          nil
         end
       end
       private_class_method :get_sampler

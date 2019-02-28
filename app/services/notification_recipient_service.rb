@@ -31,11 +31,11 @@ module NotificationRecipientService
   module Builder
     class Base
       def initialize(*)
-        raise 'abstract'
+        raise "abstract"
       end
 
       def build!
-        raise 'abstract'
+        raise "abstract"
       end
 
       def filter!
@@ -47,7 +47,7 @@ module NotificationRecipientService
       end
 
       def target
-        raise 'abstract'
+        raise "abstract"
       end
 
       def project
@@ -293,7 +293,7 @@ module NotificationRecipientService
                         target.assignees
                       else
                         target.assignee
-                      end
+          end
 
           # We use the `:participating` notification level in order to match existing legacy behavior as captured
           # in existing specs (notification_service_spec.rb ~ line 507)

@@ -10,13 +10,13 @@ class MigrateRemainingIssuesClosedAt < ActiveRecord::Migration[4.2]
   disable_ddl_transaction!
 
   class Issue < ActiveRecord::Base
-    self.table_name = 'issues'
+    self.table_name = "issues"
     include EachBatch
   end
 
   def up
-    Gitlab::BackgroundMigration.steal('CopyColumn')
-    Gitlab::BackgroundMigration.steal('CleanupConcurrentTypeChange')
+    Gitlab::BackgroundMigration.steal("CopyColumn")
+    Gitlab::BackgroundMigration.steal("CleanupConcurrentTypeChange")
 
     if migrate_column_type?
       if closed_at_for_type_change_exists?
@@ -37,8 +37,8 @@ class MigrateRemainingIssuesClosedAt < ActiveRecord::Migration[4.2]
   end
 
   def migrate_remaining_rows
-    Issue.where('closed_at_for_type_change IS NULL AND closed_at IS NOT NULL').each_batch do |batch|
-      batch.update_all('closed_at_for_type_change = closed_at')
+    Issue.where("closed_at_for_type_change IS NULL AND closed_at IS NOT NULL").each_batch do |batch|
+      batch.update_all("closed_at_for_type_change = closed_at")
     end
 
     cleanup_concurrent_column_type_change(:issues, :closed_at)
@@ -47,10 +47,10 @@ class MigrateRemainingIssuesClosedAt < ActiveRecord::Migration[4.2]
   def migrate_column_type?
     # Some environments may have already executed the previous version of this
     # migration, thus we don't need to migrate those environments again.
-    column_for('issues', 'closed_at').type == :datetime # rubocop:disable Migration/Datetime
+    column_for("issues", "closed_at").type == :datetime # rubocop:disable Migration/Datetime
   end
 
   def closed_at_for_type_change_exists?
-    columns('issues').any? { |col| col.name == 'closed_at_for_type_change' }
+    columns("issues").any? { |col| col.name == "closed_at_for_type_change" }
   end
 end

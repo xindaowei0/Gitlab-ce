@@ -102,7 +102,7 @@ describe "Jira", :js do
     context "when no tracker is enabled for the actual project" do
       let(:actual_project) { create(:project, :public, :repository, :issues_disabled) }
 
-      include_examples 'correct references' do
+      include_examples "correct references" do
         let(:referenced_issues) { [issue_other_project] }
         let(:jira_referenced) { false }
       end

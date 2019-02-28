@@ -7,7 +7,7 @@ module SystemCheck
       extend RakeTaskHelpers
 
       def self.name
-        'Incoming Email'
+        "Incoming Email"
       end
 
       def self.checks

@@ -1,10 +1,11 @@
 # frozen_string_literal: true
+
 # This ports ActionDispatch::Http::ContentDisposition (https://github.com/rails/rails/pull/33829,
 # which will be available in Rails 6.
 module Gitlab
   class ContentDisposition # :nodoc:
     # Make sure we remove this patch starting with Rails 6.0.
-    if Rails.version.start_with?('6.0')
+    if Rails.version.start_with?("6.0")
       raise <<~MSG
         Please remove this file and use `ActionDispatch::Http::ContentDisposition` instead.
       MSG
@@ -39,7 +40,7 @@ module Gitlab
       if filename
         "#{disposition}; #{ascii_filename}; #{utf8_filename}"
       else
-        "#{disposition}"
+        disposition.to_s
       end
     end
 

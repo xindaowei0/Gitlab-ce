@@ -50,13 +50,13 @@ Rails.application.configure do |config|
     # 'warden.auth.*' is our custom hash key that follows usual convention
     # of naming keys in the Rack env hash.
     #
-    next if auth.env['warden.auth.user.blocked']
+    next if auth.env["warden.auth.user.blocked"]
 
     if user.blocked?
       activity.user_blocked!
       tracker.log_activity!
     end
 
-    auth.env['warden.auth.user.blocked'] = true
+    auth.env["warden.auth.user.blocked"] = true
   end
 end

@@ -1,67 +1,67 @@
 # frozen_string_literal: true
 
 class PushoverService < Service
-  BASE_URI = 'https://api.pushover.net/1'.freeze
+  BASE_URI = "https://api.pushover.net/1"
 
   prop_accessor :api_key, :user_key, :device, :priority, :sound
   validates :api_key, :user_key, :priority, presence: true, if: :activated?
 
   def title
-    'Pushover'
+    "Pushover"
   end
 
   def description
-    'Pushover makes it easy to get real-time notifications on your Android device, iPhone, iPad, and Desktop.'
+    "Pushover makes it easy to get real-time notifications on your Android device, iPhone, iPad, and Desktop."
   end
 
   def self.to_param
-    'pushover'
+    "pushover"
   end
 
   def fields
     [
-      { type: 'text', name: 'api_key', placeholder: 'Your application key', required: true },
-      { type: 'text', name: 'user_key', placeholder: 'Your user key', required: true },
-      { type: 'text', name: 'device', placeholder: 'Leave blank for all active devices' },
-      { type: 'select', name: 'priority', required: true, choices:
+      {type: "text", name: "api_key", placeholder: "Your application key", required: true},
+      {type: "text", name: "user_key", placeholder: "Your user key", required: true},
+      {type: "text", name: "device", placeholder: "Leave blank for all active devices"},
+      {type: "select", name: "priority", required: true, choices:
         [
-          ['Lowest Priority', -2],
-          ['Low Priority', -1],
-          ['Normal Priority', 0],
-          ['High Priority', 1]
+          ["Lowest Priority", -2],
+          ["Low Priority", -1],
+          ["Normal Priority", 0],
+          ["High Priority", 1],
         ],
-        default_choice: 0 },
-      { type: 'select', name: 'sound', choices:
+       default_choice: 0,},
+      {type: "select", name: "sound", choices:
         [
-          ['Device default sound', nil],
-          ['Pushover (default)', 'pushover'],
-          %w(Bike bike),
-          %w(Bugle bugle),
-          ['Cash Register', 'cashregister'],
-          %w(Classical classical),
-          %w(Cosmic cosmic),
-          %w(Falling falling),
-          %w(Gamelan gamelan),
-          %w(Incoming incoming),
-          %w(Intermission intermission),
-          %w(Magic magic),
-          %w(Mechanical mechanical),
-          ['Piano Bar', 'pianobar'],
-          %w(Siren siren),
-          ['Space Alarm', 'spacealarm'],
-          ['Tug Boat', 'tugboat'],
-          ['Alien Alarm (long)', 'alien'],
-          ['Climb (long)', 'climb'],
-          ['Persistent (long)', 'persistent'],
-          ['Pushover Echo (long)', 'echo'],
-          ['Up Down (long)', 'updown'],
-          ['None (silent)', 'none']
-        ] }
+          ["Device default sound", nil],
+          ["Pushover (default)", "pushover"],
+          %w[Bike bike],
+          %w[Bugle bugle],
+          ["Cash Register", "cashregister"],
+          %w[Classical classical],
+          %w[Cosmic cosmic],
+          %w[Falling falling],
+          %w[Gamelan gamelan],
+          %w[Incoming incoming],
+          %w[Intermission intermission],
+          %w[Magic magic],
+          %w[Mechanical mechanical],
+          ["Piano Bar", "pianobar"],
+          %w[Siren siren],
+          ["Space Alarm", "spacealarm"],
+          ["Tug Boat", "tugboat"],
+          ["Alien Alarm (long)", "alien"],
+          ["Climb (long)", "climb"],
+          ["Persistent (long)", "persistent"],
+          ["Pushover Echo (long)", "echo"],
+          ["Up Down (long)", "updown"],
+          ["None (silent)", "none"],
+        ],},
     ]
   end
 
   def self.supported_events
-    %w(push)
+    %w[push]
   end
 
   def execute(data)
@@ -89,10 +89,10 @@ class PushoverService < Service
       user: user_key,
       device: device,
       priority: priority,
-      title: "#{project.full_name}",
+      title: project.full_name.to_s,
       message: message,
       url: data[:project][:web_url],
-      url_title: "See project #{project.full_name}"
+      url_title: "See project #{project.full_name}",
     }
 
     # Sound parameter MUST NOT be sent to API if not selected
@@ -100,6 +100,6 @@ class PushoverService < Service
       pushover_data[:sound] = sound
     end
 
-    Gitlab::HTTP.post('/messages.json', base_uri: BASE_URI, body: pushover_data)
+    Gitlab::HTTP.post("/messages.json", base_uri: BASE_URI, body: pushover_data)
   end
 end

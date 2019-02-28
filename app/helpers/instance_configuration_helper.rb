@@ -2,7 +2,7 @@
 
 module InstanceConfigurationHelper
   def instance_configuration_cell_html(value, &block)
-    return '-' unless value.to_s.presence
+    return "-" unless value.to_s.presence
 
     block_given? ? yield(value) : value
   end

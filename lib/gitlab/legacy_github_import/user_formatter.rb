@@ -28,7 +28,7 @@ module Gitlab
         return nil unless email
 
         User.find_by_any_email(email)
-            .try(:id)
+          .try(:id)
       end
 
       # rubocop: disable CodeReuse/ActiveRecord
@@ -38,10 +38,10 @@ module Gitlab
         identities = ::Identity.arel_table
 
         User.select(:id)
-            .joins(:identities).where(identities[:provider].eq(:github)
+          .joins(:identities).where(identities[:provider].eq(:github)
             .and(identities[:extern_uid].eq(id)))
-            .first
-            .try(:id)
+          .first
+          .try(:id)
       end
       # rubocop: enable CodeReuse/ActiveRecord
     end

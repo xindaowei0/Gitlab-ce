@@ -1,6 +1,6 @@
-require 'rails_helper'
+require "rails_helper"
 
-describe 'Repository Settings > User sees revoke deploy token modal', :js do
+describe "Repository Settings > User sees revoke deploy token modal", :js do
   let(:project) { create(:project, :public, :repository) }
   let(:user) { project.creator }
   let(:role) { :developer }
@@ -10,16 +10,16 @@ describe 'Repository Settings > User sees revoke deploy token modal', :js do
     project.add_role(user, role)
     sign_in(user)
     visit(project_settings_repository_path(project))
-    click_link('Revoke')
+    click_link("Revoke")
   end
 
-  it 'shows the revoke deploy token modal' do
-    expect(page).to have_content('You are about to revoke')
+  it "shows the revoke deploy token modal" do
+    expect(page).to have_content("You are about to revoke")
   end
 
-  it 'closes the revoke deploy token modal with escape keypress' do
-    find('.modal.show').send_keys(:escape)
+  it "closes the revoke deploy token modal with escape keypress" do
+    find(".modal.show").send_keys(:escape)
 
-    expect(page).not_to have_content('You are about to revoke')
+    expect(page).not_to have_content("You are about to revoke")
   end
 end

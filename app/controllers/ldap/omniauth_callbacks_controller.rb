@@ -7,7 +7,7 @@ class Ldap::OmniauthCallbacksController < OmniauthCallbacksController
     return unless Gitlab::Auth::LDAP::Config.enabled?
 
     Gitlab::Auth::LDAP::Config.available_servers.each do |server|
-      alias_method server['provider_name'], :ldap
+      alias_method server["provider_name"], :ldap
     end
   end
 
@@ -26,7 +26,7 @@ class Ldap::OmniauthCallbacksController < OmniauthCallbacksController
 
   override :fail_login
   def fail_login(user)
-    flash[:alert] = 'Access denied for your LDAP account.'
+    flash[:alert] = "Access denied for your LDAP account."
 
     redirect_to new_user_session_path
   end

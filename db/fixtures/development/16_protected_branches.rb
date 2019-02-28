@@ -1,14 +1,14 @@
-require './spec/support/sidekiq'
+require "./spec/support/sidekiq"
 
 Gitlab::Seeder.quiet do
   admin_user = User.find(1)
 
   Project.all.each do |project|
     params = {
-      name: 'master'
+      name: "master",
     }
 
     ProtectedBranches::CreateService.new(project, admin_user, params).execute
-    print '.'
+    print "."
   end
 end

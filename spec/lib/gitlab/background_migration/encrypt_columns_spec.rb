@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::BackgroundMigration::EncryptColumns, :migration, schema: 20180910115836 do
   let(:model) { Gitlab::BackgroundMigration::Models::EncryptColumns::WebHook }
@@ -6,24 +6,24 @@ describe Gitlab::BackgroundMigration::EncryptColumns, :migration, schema: 201809
 
   let(:plaintext_attrs) do
     {
-      'encrypted_token' => nil,
-      'encrypted_url' => nil,
-      'token' =>  'secret',
-      'url' => 'http://example.com?access_token=secret'
+      "encrypted_token" => nil,
+      "encrypted_url" => nil,
+      "token" => "secret",
+      "url" => "http://example.com?access_token=secret",
     }
   end
 
   let(:encrypted_attrs) do
     {
-      'encrypted_token' => be_present,
-      'encrypted_url' => be_present,
-      'token' => nil,
-      'url' => nil
+      "encrypted_token" => be_present,
+      "encrypted_url" => be_present,
+      "token" => nil,
+      "url" => nil,
     }
   end
 
-  describe '#perform' do
-    it 'encrypts columns for the specified range' do
+  describe "#perform" do
+    it "encrypts columns for the specified range" do
       hooks = web_hooks.create([plaintext_attrs] * 5).sort_by(&:id)
 
       # Encrypt all but the first and last rows
@@ -40,8 +40,8 @@ describe Gitlab::BackgroundMigration::EncryptColumns, :migration, schema: 201809
       end
     end
 
-    it 'acquires an exclusive lock for the update' do
-      relation = double('relation', each: nil)
+    it "acquires an exclusive lock for the update" do
+      relation = double("relation", each: nil)
 
       expect(model).to receive(:where) { relation }
       expect(relation).to receive(:lock) { relation }
@@ -49,12 +49,12 @@ describe Gitlab::BackgroundMigration::EncryptColumns, :migration, schema: 201809
       subject.perform(model, [:token, :url], 1, 1)
     end
 
-    it 'skips already-encrypted columns' do
+    it "skips already-encrypted columns" do
       values = {
-        'encrypted_token' => 'known encrypted token',
-        'encrypted_url' => 'known encrypted url',
-        'token' => 'token',
-        'url' => 'url'
+        "encrypted_token" => "known encrypted token",
+        "encrypted_url" => "known encrypted url",
+        "token" => "token",
+        "url" => "url",
       }
 
       hook = web_hooks.create(values)
@@ -66,29 +66,29 @@ describe Gitlab::BackgroundMigration::EncryptColumns, :migration, schema: 201809
       expect(hook).to have_attributes(values)
     end
 
-    it 'reloads the model column information' do
+    it "reloads the model column information" do
       expect(model).to receive(:reset_column_information).and_call_original
       expect(model).to receive(:define_attribute_methods).and_call_original
 
       subject.perform(model, [:token, :url], 1, 1)
     end
 
-    it 'fails if a source column is not present' do
-      columns = model.columns.reject { |c| c.name == 'url' }
+    it "fails if a source column is not present" do
+      columns = model.columns.reject { |c| c.name == "url" }
       allow(model).to receive(:columns) { columns }
 
-      expect do
+      expect {
         subject.perform(model, [:token, :url], 1, 1)
-      end.to raise_error(/source column: url is missing/)
+      }.to raise_error(/source column: url is missing/)
     end
 
-    it 'fails if a destination column is not present' do
-      columns = model.columns.reject { |c| c.name == 'encrypted_url' }
+    it "fails if a destination column is not present" do
+      columns = model.columns.reject { |c| c.name == "encrypted_url" }
       allow(model).to receive(:columns) { columns }
 
-      expect do
+      expect {
         subject.perform(model, [:token, :url], 1, 1)
-      end.to raise_error(/destination column: encrypted_url is missing/)
+      }.to raise_error(/destination column: encrypted_url is missing/)
     end
   end
 end

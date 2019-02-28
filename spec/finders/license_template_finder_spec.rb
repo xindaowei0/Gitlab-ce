@@ -1,40 +1,40 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe LicenseTemplateFinder do
-  describe '#execute' do
+  describe "#execute" do
     subject(:result) { described_class.new(nil, params).execute }
 
     let(:categories) { categorised_licenses.keys }
     let(:categorised_licenses) { result.group_by(&:category) }
 
-    context 'popular: true' do
-      let(:params) { { popular: true } }
+    context "popular: true" do
+      let(:params) { {popular: true} }
 
-      it 'only returns popular licenses' do
+      it "only returns popular licenses" do
         expect(categories).to contain_exactly(:Popular)
         expect(categorised_licenses[:Popular]).to be_present
       end
     end
 
-    context 'popular: false' do
-      let(:params) { { popular: false } }
+    context "popular: false" do
+      let(:params) { {popular: false} }
 
-      it 'only returns unpopular licenses' do
+      it "only returns unpopular licenses" do
         expect(categories).to contain_exactly(:Other)
         expect(categorised_licenses[:Other]).to be_present
       end
     end
 
-    context 'popular: nil' do
-      let(:params) { { popular: nil } }
+    context "popular: nil" do
+      let(:params) { {popular: nil} }
 
-      it 'returns all licenses known by the Licensee gem' do
+      it "returns all licenses known by the Licensee gem" do
         from_licensee = Licensee::License.all.map { |l| l.key }
 
         expect(result.map(&:key)).to match_array(from_licensee)
       end
 
-      it 'correctly copies all attributes' do
+      it "correctly copies all attributes" do
         licensee = Licensee::License.all.first
         found = result.find { |r| r.key == licensee.key }
 

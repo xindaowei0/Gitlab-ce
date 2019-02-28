@@ -1,4 +1,3 @@
-# coding: utf-8
 # frozen_string_literal: true
 
 module Gitlab
@@ -23,22 +22,22 @@ module Gitlab
           {
             attachments: [
               {
-                title:        "#{@resource.title} · #{@resource.to_reference}",
-                title_link:   resource_url,
-                author_name:  author.name,
-                author_icon:  author.avatar_url,
-                fallback:     "Issue #{@resource.to_reference}: #{@resource.title}",
-                pretext:      pretext(old_issue),
-                color:        color(@resource),
-                fields:       fields,
+                title: "#{@resource.title} · #{@resource.to_reference}",
+                title_link: resource_url,
+                author_name: author.name,
+                author_icon: author.avatar_url,
+                fallback: "Issue #{@resource.to_reference}: #{@resource.title}",
+                pretext: pretext(old_issue),
+                color: color(@resource),
+                fields: fields,
                 mrkdwn_in: [
                   :title,
                   :pretext,
                   :text,
-                  :fields
-                ]
-              }
-            ]
+                  :fields,
+                ],
+              },
+            ],
           }
         end
 

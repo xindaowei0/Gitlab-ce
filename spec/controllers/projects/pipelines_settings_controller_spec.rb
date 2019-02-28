@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Projects::PipelinesSettingsController do
   set(:user) { create(:user) }
@@ -11,9 +11,9 @@ describe Projects::PipelinesSettingsController do
     sign_in(user)
   end
 
-  describe 'GET show' do
-    it 'redirects with 302 status code' do
-      get :show, params: { namespace_id: project.namespace, project_id: project }
+  describe "GET show" do
+    it "redirects with 302 status code" do
+      get :show, params: {namespace_id: project.namespace, project_id: project}
 
       expect(response).to have_gitlab_http_status(302)
     end

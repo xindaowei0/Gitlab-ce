@@ -10,7 +10,7 @@ class GitlabIssueTrackerService < IssueTrackerService
   default_value_for :default, true
 
   def self.to_param
-    'gitlab'
+    "gitlab"
   end
 
   def project_url

@@ -5,7 +5,7 @@ class AddLowerPathIndexToRedirectRoutes < ActiveRecord::Migration[4.2]
   include Gitlab::Database::MigrationHelpers
 
   DOWNTIME = false
-  INDEX_NAME = 'index_on_redirect_routes_lower_path'
+  INDEX_NAME = "index_on_redirect_routes_lower_path"
 
   disable_ddl_transaction!
 

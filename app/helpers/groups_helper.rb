@@ -49,7 +49,7 @@ module GroupsHelper
       group = Group.find_by_full_path(group)
     end
 
-    group.try(:avatar_url) || ActionController::Base.helpers.image_path('no_group_avatar.png')
+    group.try(:avatar_url) || ActionController::Base.helpers.image_path("no_group_avatar.png")
   end
 
   def group_title(group, name = nil, url = nil)
@@ -67,7 +67,7 @@ module GroupsHelper
     full_title << render("layouts/nav/breadcrumbs/collapsed_dropdown", location: :before, title: _("Show parent subgroups"))
 
     full_title << breadcrumb_list_item(group_title_link(group))
-    full_title << ' &middot; '.html_safe + link_to(simple_sanitize(name), url, class: 'group-path breadcrumb-item-text js-breadcrumb-item-text') if name
+    full_title << " &middot; ".html_safe + link_to(simple_sanitize(name), url, class: "group-path breadcrumb-item-text js-breadcrumb-item-text") if name
 
     full_title.join.html_safe
   end
@@ -83,14 +83,14 @@ module GroupsHelper
     size = group.projects.size
 
     if lfs_status == size
-      'for all projects'
+      "for all projects"
     else
-      "for #{lfs_status} out of #{pluralize(size, 'project')}"
+      "for #{lfs_status} out of #{pluralize(size, "project")}"
     end
   end
 
   def group_lfs_status(group)
-    status = group.lfs_enabled? ? 'enabled' : 'disabled'
+    status = group.lfs_enabled? ? "enabled" : "disabled"
 
     content_tag(:span, class: "lfs-#{status}") do
       "#{status.humanize} #{projects_lfs_status(group)}"
@@ -99,7 +99,7 @@ module GroupsHelper
 
   def remove_group_message(group)
     _("You are going to remove %{group_name}. Removed groups CANNOT be restored! Are you ABSOLUTELY sure?") %
-      { group_name: group.name }
+      {group_name: group.name}
   end
 
   def share_with_group_lock_help_text(group)
@@ -117,9 +117,9 @@ module GroupsHelper
   end
 
   def parent_group_options(current_group)
-    groups = current_user.owned_groups.sort_by(&:human_name).map do |group|
-      { id: group.id, text: group.human_name }
-    end
+    groups = current_user.owned_groups.sort_by(&:human_name).map { |group|
+      {id: group.id, text: group.human_name}
+    }
 
     groups.delete_if { |group| group[:id] == current_group.id }
     groups.to_json
@@ -135,10 +135,10 @@ module GroupsHelper
     links = [:overview, :group_members]
 
     resources = [:activity, :issues, :boards, :labels, :milestones,
-                 :merge_requests]
-    links += resources.select do |resource|
+                 :merge_requests,]
+    links += resources.select { |resource|
       can?(current_user, "read_group_#{resource}".to_sym, @group)
-    end
+    }
 
     if can?(current_user, :read_cluster, @group) && @group.group_clusters_enabled?
       links << :kubernetes
@@ -152,7 +152,7 @@ module GroupsHelper
   end
 
   def group_title_link(group, hidable: false, show_avatar: false, for_dropdown: false)
-    link_to(group_path(group), class: "group-path #{'breadcrumb-item-text' unless for_dropdown} js-breadcrumb-item-text #{'hidable' if hidable}") do
+    link_to(group_path(group), class: "group-path #{"breadcrumb-item-text" unless for_dropdown} js-breadcrumb-item-text #{"hidable" if hidable}") do
       icon = group_icon(group, class: "avatar-tile", width: 15, height: 15) if (group.try(:avatar_url) || show_avatar) && !Rails.env.test?
       [icon, simple_sanitize(group.name)].join.html_safe
     end
@@ -169,7 +169,7 @@ module GroupsHelper
 
   def remove_the_share_with_group_lock_from_ancestor(group)
     ancestor = oldest_consecutively_locked_ancestor(group)
-    text = s_("GroupSettings|remove the share with group lock from %{ancestor_group_name}") % { ancestor_group_name: ancestor.name }
+    text = s_("GroupSettings|remove the share with group lock from %{ancestor_group_name}") % {ancestor_group_name: ancestor.name}
     if can?(current_user, :admin_group, ancestor)
       link_to text, edit_group_path(ancestor)
     else
@@ -188,14 +188,14 @@ module GroupsHelper
   end
 
   def ancestor_locked_but_you_can_override(group)
-    s_("GroupSettings|This setting is applied on %{ancestor_group}. You can override the setting or %{remove_ancestor_share_with_group_lock}.").html_safe % { ancestor_group: ancestor_group(group), remove_ancestor_share_with_group_lock: remove_the_share_with_group_lock_from_ancestor(group) }
+    s_("GroupSettings|This setting is applied on %{ancestor_group}. You can override the setting or %{remove_ancestor_share_with_group_lock}.").html_safe % {ancestor_group: ancestor_group(group), remove_ancestor_share_with_group_lock: remove_the_share_with_group_lock_from_ancestor(group)}
   end
 
   def ancestor_locked_so_ask_the_owner(group)
-    s_("GroupSettings|This setting is applied on %{ancestor_group}. To share projects in this group with another group, ask the owner to override the setting or %{remove_ancestor_share_with_group_lock}.").html_safe % { ancestor_group: ancestor_group(group), remove_ancestor_share_with_group_lock: remove_the_share_with_group_lock_from_ancestor(group) }
+    s_("GroupSettings|This setting is applied on %{ancestor_group}. To share projects in this group with another group, ask the owner to override the setting or %{remove_ancestor_share_with_group_lock}.").html_safe % {ancestor_group: ancestor_group(group), remove_ancestor_share_with_group_lock: remove_the_share_with_group_lock_from_ancestor(group)}
   end
 
   def ancestor_locked_and_has_been_overridden(group)
-    s_("GroupSettings|This setting is applied on %{ancestor_group} and has been overridden on this subgroup.").html_safe % { ancestor_group: ancestor_group(group) }
+    s_("GroupSettings|This setting is applied on %{ancestor_group} and has been overridden on this subgroup.").html_safe % {ancestor_group: ancestor_group(group)}
   end
 end

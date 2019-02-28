@@ -51,12 +51,12 @@ module CacheMarkdownField
       cached_markdown_fields.markdown_fields.include?(field)
 
     # Always include a project key, or Banzai complains
-    project = self.project if self.respond_to?(:project)
-    group   = self.group if self.respond_to?(:group)
+    project = self.project if respond_to?(:project)
+    group   = self.group if respond_to?(:group)
     context = cached_markdown_fields[field].merge(project: project, group: group)
 
     # Banzai is less strict about authors, so don't always have an author key
-    context[:author] = self.author if self.respond_to?(:author)
+    context[:author] = author if respond_to?(:author)
 
     context[:markdown_engine] = :common_mark
 
@@ -66,15 +66,15 @@ module CacheMarkdownField
   # Update every column in a row if any one is invalidated, as we only store
   # one version per row
   def refresh_markdown_cache
-    options = { skip_project_check: skip_project_check? }
+    options = {skip_project_check: skip_project_check?}
 
-    updates = cached_markdown_fields.markdown_fields.map do |markdown_field|
+    updates = cached_markdown_fields.markdown_fields.map { |markdown_field|
       [
         cached_markdown_fields.html_field(markdown_field),
-        Banzai::Renderer.cacheless_render_field(self, markdown_field, options)
+        Banzai::Renderer.cacheless_render_field(self, markdown_field, options),
       ]
-    end.to_h
-    updates['cached_markdown_version'] = latest_cached_markdown_version
+    }.to_h
+    updates["cached_markdown_version"] = latest_cached_markdown_version
 
     updates.each {|html_field, data| write_attribute(html_field, data) }
   end
@@ -150,7 +150,7 @@ module CacheMarkdownField
     def attributes
       attrs = attributes_before_markdown_cache
 
-      attrs.delete('cached_markdown_version')
+      attrs.delete("cached_markdown_version")
 
       cached_markdown_fields.html_fields.each do |field|
         attrs.delete(field)

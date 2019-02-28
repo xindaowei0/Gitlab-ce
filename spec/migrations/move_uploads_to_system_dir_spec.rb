@@ -16,21 +16,21 @@ describe MoveUploadsToSystemDir do
 
   describe "#up" do
     before do
-      FileUtils.mkdir_p(File.join(uploads_dir, 'user'))
-      FileUtils.touch(File.join(uploads_dir, 'user', 'dummy.file'))
+      FileUtils.mkdir_p(File.join(uploads_dir, "user"))
+      FileUtils.touch(File.join(uploads_dir, "user", "dummy.file"))
     end
 
-    it 'moves the directory to the new path' do
-      expected_path = File.join(new_uploads_dir, 'user', 'dummy.file')
+    it "moves the directory to the new path" do
+      expected_path = File.join(new_uploads_dir, "user", "dummy.file")
 
       migration.up
 
       expect(File.exist?(expected_path)).to be(true)
     end
 
-    it 'creates a symlink in the old location' do
-      symlink_path = File.join(uploads_dir, 'user')
-      expected_path = File.join(symlink_path, 'dummy.file')
+    it "creates a symlink in the old location" do
+      symlink_path = File.join(uploads_dir, "user")
+      expected_path = File.join(symlink_path, "dummy.file")
 
       migration.up
 
@@ -41,23 +41,23 @@ describe MoveUploadsToSystemDir do
 
   describe "#down" do
     before do
-      FileUtils.mkdir_p(File.join(new_uploads_dir, 'user'))
-      FileUtils.touch(File.join(new_uploads_dir, 'user', 'dummy.file'))
+      FileUtils.mkdir_p(File.join(new_uploads_dir, "user"))
+      FileUtils.touch(File.join(new_uploads_dir, "user", "dummy.file"))
     end
 
-    it 'moves the directory to the old path' do
-      expected_path = File.join(uploads_dir, 'user', 'dummy.file')
+    it "moves the directory to the old path" do
+      expected_path = File.join(uploads_dir, "user", "dummy.file")
 
       migration.down
 
       expect(File.exist?(expected_path)).to be(true)
     end
 
-    it 'removes the symlink if it existed' do
-      FileUtils.ln_s(File.join(new_uploads_dir, 'user'), File.join(uploads_dir, 'user'))
+    it "removes the symlink if it existed" do
+      FileUtils.ln_s(File.join(new_uploads_dir, "user"), File.join(uploads_dir, "user"))
 
-      directory = File.join(uploads_dir, 'user')
-      expected_path = File.join(directory, 'dummy.file')
+      directory = File.join(uploads_dir, "user")
+      expected_path = File.join(directory, "dummy.file")
 
       migration.down
 

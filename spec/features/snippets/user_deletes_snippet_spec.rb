@@ -1,6 +1,6 @@
-require 'rails_helper'
+require "rails_helper"
 
-describe 'User deletes snippet' do
+describe "User deletes snippet" do
   let(:user) { create(:user) }
   let(:content) { 'puts "test"' }
   let(:snippet) { create(:personal_snippet, :public, content: content, author: user) }
@@ -11,8 +11,8 @@ describe 'User deletes snippet' do
     visit snippet_path(snippet)
   end
 
-  it 'deletes the snippet' do
-    first(:link, 'Delete').click
+  it "deletes the snippet" do
+    first(:link, "Delete").click
 
     expect(page).not_to have_content(snippet.title)
   end

@@ -45,7 +45,7 @@ module FilterSpecHelper
 
     filters = [
       Banzai::Filter::AutolinkFilter,
-      described_class
+      described_class,
     ]
 
     HTML::Pipeline.new(filters, context)
@@ -68,10 +68,10 @@ module FilterSpecHelper
   #
   # Returns a String
   def invalidate_reference(reference)
-    if reference =~ /\A(.+)?[^\d]\d+\z/
+    if /\A(.+)?[^\d]\d+\z/.match?(reference)
       # Integer-based reference with optional project prefix
       reference.gsub(/\d+\z/) { |i| i.to_i + 10_000 }
-    elsif reference =~ /\A(.+@)?(\h{7,40}\z)/
+    elsif /\A(.+@)?(\h{7,40}\z)/.match?(reference)
       # SHA-based reference with optional prefix
       reference.gsub(/\h{7,40}\z/) { |v| v.reverse }
     else

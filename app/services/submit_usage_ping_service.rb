@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class SubmitUsagePingService
-  URL = 'https://version.gitlab.com/usage_data'.freeze
+  URL = "https://version.gitlab.com/usage_data"
 
   METRICS = %w[leader_issues instance_issues percentage_issues leader_notes instance_notes
                percentage_notes leader_milestones instance_milestones percentage_milestones
@@ -21,7 +21,7 @@ class SubmitUsagePingService
       URL,
       body: Gitlab::UsageData.to_json(force_refresh: true),
       allow_local_requests: true,
-      headers: { 'Content-type' => 'application/json' }
+      headers: {"Content-type" => "application/json"}
     )
 
     store_metrics(response)
@@ -36,10 +36,10 @@ class SubmitUsagePingService
   private
 
   def store_metrics(response)
-    return unless response['conv_index'].present?
+    return unless response["conv_index"].present?
 
     ConversationalDevelopmentIndex::Metric.create!(
-      response['conv_index'].slice(*METRICS)
+      response["conv_index"].slice(*METRICS)
     )
   end
 end

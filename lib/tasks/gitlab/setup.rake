@@ -18,7 +18,7 @@ namespace :gitlab do
   def setup_db
     warn_user_is_not_gitlab
 
-    unless ENV['force'] == 'yes'
+    unless ENV["force"] == "yes"
       puts "This will create the necessary database tables and seed the database."
       puts "You will lose any previous data stored in the database."
       ask_to_continue
@@ -49,10 +49,10 @@ namespace :gitlab do
     return false unless Gitlab::Database.postgresql?
 
     cmd = <<~SQL
-    SELECT pg_terminate_backend(pg_stat_activity.pid)
-        FROM pg_stat_activity
-        WHERE datname = current_database()
-        AND pid <> pg_backend_pid();
+      SELECT pg_terminate_backend(pg_stat_activity.pid)
+          FROM pg_stat_activity
+          WHERE datname = current_database()
+          AND pid <> pg_backend_pid();
     SQL
 
     ActiveRecord::Base.connection.execute(cmd)&.result_status == PG::PGRES_TUPLES_OK

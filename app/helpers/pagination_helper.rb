@@ -11,13 +11,13 @@ module PaginationHelper
 
   def paginate_without_count(collection)
     render(
-      'kaminari/gitlab/without_count',
+      "kaminari/gitlab/without_count",
       previous_path: path_to_prev_page(collection),
       next_path: path_to_next_page(collection)
     )
   end
 
   def paginate_with_count(collection, remote: nil)
-    paginate(collection, remote: remote, theme: 'gitlab')
+    paginate(collection, remote: remote, theme: "gitlab")
   end
 end

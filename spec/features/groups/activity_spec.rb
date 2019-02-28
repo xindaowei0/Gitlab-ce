@@ -1,16 +1,16 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'Group activity page' do
-  let(:user) { create(:group_member, :developer, user: create(:user), group: group ).user }
+describe "Group activity page" do
+  let(:user) { create(:group_member, :developer, user: create(:user), group: group).user }
   let(:group) { create(:group) }
   let(:path) { activity_group_path(group) }
 
-  context 'when signed in' do
+  context "when signed in" do
     before do
       sign_in(user)
     end
 
-    describe 'RSS' do
+    describe "RSS" do
       before do
         visit path
       end
@@ -19,7 +19,7 @@ describe 'Group activity page' do
       it_behaves_like "an autodiscoverable RSS feed with current_user's feed token"
     end
 
-    context 'when project is in the group', :js do
+    context "when project is in the group", :js do
       let(:project) { create(:project, :public, namespace: group) }
 
       before do
@@ -28,13 +28,13 @@ describe 'Group activity page' do
         visit path
       end
 
-      it 'renders user joined to project event' do
-        expect(page).to have_content 'joined project'
+      it "renders user joined to project event" do
+        expect(page).to have_content "joined project"
       end
     end
   end
 
-  context 'when signed out' do
+  context "when signed out" do
     before do
       visit path
     end

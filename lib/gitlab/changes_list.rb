@@ -16,12 +16,12 @@ module Gitlab
 
     def changes
       @changes ||= begin
-        @raw_changes.map do |change|
+        @raw_changes.map { |change|
           next if change.blank?
 
-          oldrev, newrev, ref = change.strip.split(' ')
-          { oldrev: oldrev, newrev: newrev, ref: ref }
-        end.compact
+          oldrev, newrev, ref = change.strip.split(" ")
+          {oldrev: oldrev, newrev: newrev, ref: ref}
+        }.compact
       end
     end
   end

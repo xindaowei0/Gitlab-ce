@@ -29,11 +29,11 @@ module Gitlab
         #   command :command_key do |arguments|
         #     # Awesome code block
         #   end
-        def desc(text = '', &block)
+        def desc(text = "", &block)
           @description = block_given? ? block : text
         end
 
-        def warning(message = '')
+        def warning(message = "")
           @warning = message
         end
 
@@ -62,7 +62,7 @@ module Gitlab
         #   command :command_key do |arguments|
         #     # Awesome code block
         #   end
-        def explanation(text = '', &block)
+        def explanation(text = "", &block)
           @explanation = block_given? ? block : text
         end
 
@@ -147,10 +147,10 @@ module Gitlab
             action_block: block
           )
 
-          self.command_definitions << definition
+          command_definitions << definition
 
           definition.all_names.each do |name|
-            self.command_definitions_by_name[name] = definition
+            command_definitions_by_name[name] = definition
           end
 
           @description = nil

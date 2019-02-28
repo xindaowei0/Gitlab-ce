@@ -6,26 +6,26 @@ module Gitlab
       extend self
 
       SAMPLE_DATA = {
-        event_name: 'repository_update',
+        event_name: "repository_update",
         user_id: 10,
-        user_name: 'john.doe',
-        user_email: 'test@example.com',
-        user_avatar: 'http://example.com/avatar/user.png',
+        user_name: "john.doe",
+        user_email: "test@example.com",
+        user_avatar: "http://example.com/avatar/user.png",
         project_id: 40,
         changes: [
           {
             before: "8205ea8d81ce0c6b90fbe8280d118cc9fdad6130",
             after: "4045ea7a3df38697b3730a20fb73c8bed8a3e69e",
-            ref: "refs/heads/master"
-          }
+            ref: "refs/heads/master",
+          },
         ],
-        "refs": ["refs/heads/master"]
+        "refs": ["refs/heads/master"],
       }.freeze
 
       # Produce a hash of post-receive data
       def update(project, user, changes, refs)
         {
-          event_name: 'repository_update',
+          event_name: "repository_update",
 
           user_id: user.id,
           user_name: user.name,
@@ -37,7 +37,7 @@ module Gitlab
 
           changes: changes,
 
-          refs: refs
+          refs: refs,
         }
       end
 
@@ -46,7 +46,7 @@ module Gitlab
         {
           before: oldrev,
           after: newrev,
-          ref: ref
+          ref: ref,
         }
       end
 

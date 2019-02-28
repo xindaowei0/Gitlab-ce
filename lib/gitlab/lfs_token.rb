@@ -26,7 +26,7 @@ module Gitlab
         when Key
           actor.user
         else
-          raise 'Bad Actor'
+          raise "Bad Actor"
         end
     end
 
@@ -52,7 +52,7 @@ module Gitlab
         username: actor_name,
         lfs_token: token,
         repository_http_path: repository_http_path,
-        expires_in: DEFAULT_EXPIRE_TIME
+        expires_in: DEFAULT_EXPIRE_TIME,
       }
     end
 
@@ -68,13 +68,13 @@ module Gitlab
       def token(expire_time)
         hmac_token = JSONWebToken::HMACToken.new(secret)
         hmac_token.expire_time = Time.now + expire_time
-        hmac_token[:data] = { actor: actor_name }
+        hmac_token[:data] = {actor: actor_name}
         hmac_token.encoded
       end
 
       def token_valid?(token_to_check)
         decoded_token = JSONWebToken::HMACToken.decode(token_to_check, secret).first
-        decoded_token.dig('data', 'actor') == actor_name
+        decoded_token.dig("data", "actor") == actor_name
       rescue JWT::DecodeError
         false
       end
@@ -90,7 +90,7 @@ module Gitlab
       def salt
         case actor
         when DeployKey, Key
-          actor.fingerprint.delete(':').first(16)
+          actor.fingerprint.delete(":").first(16)
         when User
           # Take the last 16 characters as they're more unique than the first 16
           actor.id.to_s + actor.encrypted_password.last(16)

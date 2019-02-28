@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::ProjectTransfer do
   before do
@@ -15,11 +15,11 @@ describe Gitlab::ProjectTransfer do
   after do
     FileUtils.rm_rf([
       File.join(@root_dir, @namespace_path),
-      File.join(@root_dir, @namespace_path_was)
+      File.join(@root_dir, @namespace_path_was),
     ])
   end
 
-  describe '#move_project' do
+  describe "#move_project" do
     it "moves project upload to another namespace" do
       path_to_be_moved = File.join(@root_dir, @namespace_path_was, @project_path)
       expected_path = File.join(@root_dir, @namespace_path, @project_path)
@@ -31,10 +31,10 @@ describe Gitlab::ProjectTransfer do
     end
   end
 
-  describe '#move_namespace' do
-    context 'when moving namespace from root into another namespace' do
+  describe "#move_namespace" do
+    context "when moving namespace from root into another namespace" do
       it "moves namespace projects' upload" do
-        child_namespace = 'test_child_namespace'
+        child_namespace = "test_child_namespace"
         path_to_be_moved = File.join(@root_dir, child_namespace, @project_path)
         expected_path = File.join(@root_dir, @namespace_path, child_namespace, @project_path)
         FileUtils.mkdir_p(path_to_be_moved)
@@ -45,9 +45,9 @@ describe Gitlab::ProjectTransfer do
       end
     end
 
-    context 'when moving namespace from one parent to another' do
+    context "when moving namespace from one parent to another" do
       it "moves namespace projects' upload" do
-        child_namespace = 'test_child_namespace'
+        child_namespace = "test_child_namespace"
         path_to_be_moved = File.join(@root_dir, @namespace_path_was, child_namespace, @project_path)
         expected_path = File.join(@root_dir, @namespace_path, child_namespace, @project_path)
         FileUtils.mkdir_p(path_to_be_moved)
@@ -58,9 +58,9 @@ describe Gitlab::ProjectTransfer do
       end
     end
 
-    context 'when moving namespace from having a parent to root' do
+    context "when moving namespace from having a parent to root" do
       it "moves namespace projects' upload" do
-        child_namespace = 'test_child_namespace'
+        child_namespace = "test_child_namespace"
         path_to_be_moved = File.join(@root_dir, @namespace_path_was, child_namespace, @project_path)
         expected_path = File.join(@root_dir, child_namespace, @project_path)
         FileUtils.mkdir_p(path_to_be_moved)
@@ -72,7 +72,7 @@ describe Gitlab::ProjectTransfer do
     end
   end
 
-  describe '#rename_project' do
+  describe "#rename_project" do
     it "renames project" do
       path_to_be_moved = File.join(@root_dir, @namespace_path, @project_path_was)
       expected_path = File.join(@root_dir, @namespace_path, @project_path)
@@ -84,7 +84,7 @@ describe Gitlab::ProjectTransfer do
     end
   end
 
-  describe '#rename_namespace' do
+  describe "#rename_namespace" do
     it "renames namespace" do
       path_to_be_moved = File.join(@root_dir, @namespace_path_was, @project_path)
       expected_path = File.join(@root_dir, @namespace_path, @project_path)

@@ -21,8 +21,8 @@ module Gitlab
       def initialize(klass, attributes)
         @klass = klass < Label ? Label : klass
         @attributes = attributes
-        @group = @attributes['group']
-        @project = @attributes['project']
+        @group = @attributes["group"]
+        @project = @attributes["project"]
       end
 
       def find
@@ -36,12 +36,12 @@ module Gitlab
       end
 
       def where_clause
-        @attributes.slice('title').map do |key, value|
+        @attributes.slice("title").map { |key, value|
           scope_clause = table[:project_id].eq(@project.id)
           scope_clause = scope_clause.or(table[:group_id].eq(@group.id)) if @group
 
           table[key].eq(value).and(scope_clause)
-        end.reduce(:or)
+        }.reduce(:or)
       end
 
       def table
@@ -49,13 +49,13 @@ module Gitlab
       end
 
       def project_attributes
-        @attributes.except('group').tap do |atts|
+        @attributes.except("group").tap do |atts|
           if label?
-            atts['type'] = 'ProjectLabel' # Always create project labels
+            atts["type"] = "ProjectLabel" # Always create project labels
           elsif milestone?
-            if atts['group_id'] # Transform new group milestones into project ones
-              atts['iid'] = nil
-              atts.delete('group_id')
+            if atts["group_id"] # Transform new group milestones into project ones
+              atts["iid"] = nil
+              atts.delete("group_id")
             else
               claim_iid
             end
@@ -79,7 +79,7 @@ module Gitlab
       def claim_iid
         # The milestone has to be a group milestone, as it's the only case where
         # we set the IID as the maximum. The rest of them are fixed.
-        milestone = @project.milestones.find_by(iid: @attributes['iid'])
+        milestone = @project.milestones.find_by(iid: @attributes["iid"])
 
         return unless milestone
 

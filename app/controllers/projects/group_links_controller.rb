@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class Projects::GroupLinksController < Projects::ApplicationController
-  layout 'project_settings'
+  layout "project_settings"
   before_action :authorize_admin_project!
   before_action :authorize_admin_project_member!, only: [:update]
 
@@ -17,7 +17,7 @@ class Projects::GroupLinksController < Projects::ApplicationController
 
       Projects::GroupLinks::CreateService.new(project, current_user, group_link_create_params).execute(group)
     else
-      flash[:alert] = 'Please select a group.'
+      flash[:alert] = "Please select a group."
     end
 
     redirect_to project_project_members_path(project)

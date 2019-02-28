@@ -2,8 +2,8 @@
 
 module Types
   class TimeType < BaseScalar
-    graphql_name 'Time'
-    description 'Time represented in ISO 8601'
+    graphql_name "Time"
+    description "Time represented in ISO 8601"
 
     def self.coerce_input(value, ctx)
       Time.parse(value)

@@ -3,12 +3,12 @@ class ScheduleMergeRequestLatestMergeRequestDiffIdMigrations < ActiveRecord::Mig
 
   DOWNTIME = false
   BATCH_SIZE = 50_000
-  MIGRATION = 'PopulateMergeRequestsLatestMergeRequestDiffId'
+  MIGRATION = "PopulateMergeRequestsLatestMergeRequestDiffId"
 
   disable_ddl_transaction!
 
   class MergeRequest < ActiveRecord::Base
-    self.table_name = 'merge_requests'
+    self.table_name = "merge_requests"
 
     include ::EachBatch
   end
@@ -21,7 +21,7 @@ class ScheduleMergeRequestLatestMergeRequestDiffIdMigrations < ActiveRecord::Mig
   # we can migrate all the rows in 8.5 hours.
   def up
     MergeRequest.where(latest_merge_request_diff_id: nil).each_batch(of: BATCH_SIZE) do |relation, index|
-      range = relation.pluck('MIN(id)', 'MAX(id)').first
+      range = relation.pluck("MIN(id)", "MAX(id)").first
 
       BackgroundMigrationWorker.perform_in(index * 5.minutes, MIGRATION, range)
     end

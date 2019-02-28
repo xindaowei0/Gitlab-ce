@@ -9,7 +9,7 @@ class FillPagesDomainVerificationCode < ActiveRecord::Migration[4.2]
   disable_ddl_transaction!
 
   def up
-    PagesDomain.where(verification_code: [nil, '']).each_batch do |relation|
+    PagesDomain.where(verification_code: [nil, ""]).each_batch do |relation|
       connection.execute(set_codes_sql(relation))
 
       # Sleep 2 minutes between batches to not overload the DB with dead tuples
@@ -35,7 +35,7 @@ class FillPagesDomainVerificationCode < ActiveRecord::Migration[4.2]
         CASE id
         #{whens.join("\n")}
         END
-      WHERE id IN(#{ids.join(',')})
+      WHERE id IN(#{ids.join(",")})
     SQL
   end
 end

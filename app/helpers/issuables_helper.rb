@@ -4,29 +4,29 @@ module IssuablesHelper
   include GitlabRoutingHelper
 
   def sidebar_gutter_toggle_icon
-    sidebar_gutter_collapsed? ? icon('angle-double-left', { 'aria-hidden': 'true' }) : icon('angle-double-right', { 'aria-hidden': 'true' })
+    sidebar_gutter_collapsed? ? icon("angle-double-left", {'aria-hidden': "true"}) : icon("angle-double-right", {'aria-hidden': "true"})
   end
 
   def sidebar_gutter_collapsed_class
-    "right-sidebar-#{sidebar_gutter_collapsed? ? 'collapsed' : 'expanded'}"
+    "right-sidebar-#{sidebar_gutter_collapsed? ? "collapsed" : "expanded"}"
   end
 
   def sidebar_gutter_tooltip_text
-    sidebar_gutter_collapsed? ? _('Expand sidebar') : _('Collapse sidebar')
+    sidebar_gutter_collapsed? ? _("Expand sidebar") : _("Collapse sidebar")
   end
 
   def sidebar_assignee_tooltip_label(issuable)
     if issuable.assignee
       issuable.assignee.name
     else
-      issuable.allows_multiple_assignees? ? _('Assignee(s)') : _('Assignee')
+      issuable.allows_multiple_assignees? ? _("Assignee(s)") : _("Assignee")
     end
   end
 
   def sidebar_milestone_tooltip_label(milestone)
-    return _('Milestone') unless milestone.present?
+    return _("Milestone") unless milestone.present?
 
-    [milestone[:title], sidebar_milestone_remaining_days(milestone) || _('Milestone')].join('<br/>')
+    [milestone[:title], sidebar_milestone_remaining_days(milestone) || _("Milestone")].join("<br/>")
   end
 
   def sidebar_milestone_remaining_days(milestone)
@@ -34,7 +34,7 @@ module IssuablesHelper
   end
 
   def sidebar_due_date_tooltip_label(due_date)
-    [_('Due date'), due_date_with_remaining_days(due_date)].compact.join('<br/>')
+    [_("Due date"), due_date_with_remaining_days(due_date)].compact.join("<br/>")
   end
 
   def due_date_with_remaining_days(due_date, start_date = nil)
@@ -44,7 +44,7 @@ module IssuablesHelper
   end
 
   def sidebar_label_filter_path(base_path, label_name)
-    query_params = { label_name: [label_name] }.to_query
+    query_params = {label_name: [label_name]}.to_query
 
     "#{base_path}?#{query_params}"
   end
@@ -77,7 +77,7 @@ module IssuablesHelper
                          IssueSerializer
                        when MergeRequest
                          MergeRequestSerializer
-                       end
+    end
 
     serializer_klass
       .new(current_user: current_user, project: issuable.project)
@@ -88,18 +88,18 @@ module IssuablesHelper
   def template_dropdown_tag(issuable, &block)
     title = selected_template(issuable) || "Choose a template"
     options = {
-      toggle_class: 'js-issuable-selector',
+      toggle_class: "js-issuable-selector",
       title: title,
       filter: true,
-      placeholder: 'Filter',
+      placeholder: "Filter",
       footer_content: true,
       data: {
         data: issuable_templates(issuable),
-        field_name: 'issuable_template',
+        field_name: "issuable_template",
         selected: selected_template(issuable),
         project_path: ref_project.path,
-        namespace_path: ref_project.namespace.full_path
-      }
+        namespace_path: ref_project.namespace.full_path,
+      },
     }
 
     dropdown_tag(title, options: options) do
@@ -189,18 +189,18 @@ module IssuablesHelper
     output = []
     output << "Opened #{time_ago_with_tooltip(issuable.created_at)} by ".html_safe
 
-    output << content_tag(:strong) do
+    output << content_tag(:strong) {
       author_output = link_to_member(project, issuable.author, size: 24, mobile_classes: "d-none d-sm-inline")
       author_output << link_to_member(project, issuable.author, size: 24, by_username: true, avatar: false, mobile_classes: "d-block d-sm-none")
 
       if status = user_status(issuable.author)
-        author_output << "#{status}".html_safe
+        author_output << status.to_s.html_safe
       end
 
       author_output
-    end
+    }
 
-    output << content_tag(:span, (issuable_first_contribution_icon if issuable.first_contribution?), class: 'has-tooltip prepend-left-4', title: _('1st contribution!'))
+    output << content_tag(:span, (issuable_first_contribution_icon if issuable.first_contribution?), class: "has-tooltip prepend-left-4", title: _("1st contribution!"))
 
     output << content_tag(:span, (issuable.task_status if issuable.tasks?), id: "task_status", class: "d-none d-sm-none d-md-inline-block prepend-left-8")
     output << content_tag(:span, (issuable.task_status_short if issuable.tasks?), id: "task_status_short", class: "d-md-none")
@@ -211,11 +211,11 @@ module IssuablesHelper
   def issuable_labels_tooltip(labels, limit: 5)
     first, last = labels.partition.with_index { |_, i| i < limit }
 
-    if labels && labels.any?
+    if labels&.any?
       label_names = first.collect { |label| label.fetch(:title) }
       label_names << "and #{last.size} more" unless last.empty?
 
-      label_names.join(', ')
+      label_names.join(", ")
     else
       _("Labels")
     end
@@ -223,7 +223,7 @@ module IssuablesHelper
 
   def issuables_state_counter_text(issuable_type, state, display_count)
     titles = {
-      opened: "Open"
+      opened: "Open",
     }
 
     state_title = titles[state] || state.to_s.humanize
@@ -231,16 +231,16 @@ module IssuablesHelper
 
     if display_count
       count = issuables_count_for_state(issuable_type, state)
-      html << " " << content_tag(:span, number_with_delimiter(count), class: 'badge badge-pill')
+      html << " " << content_tag(:span, number_with_delimiter(count), class: "badge badge-pill")
     end
 
     html.html_safe
   end
 
   def issuable_first_contribution_icon
-    content_tag(:span, class: 'fa-stack') do
-      concat(icon('certificate', class: "fa-stack-2x"))
-      concat(content_tag(:strong, '1', class: 'fa-inverse fa-stack-1x'))
+    content_tag(:span, class: "fa-stack") do
+      concat(icon("certificate", class: "fa-stack-2x"))
+      concat(content_tag(:strong, "1", class: "fa-inverse fa-stack-1x"))
     end
   end
 
@@ -267,20 +267,21 @@ module IssuablesHelper
       canDestroy: can?(current_user, :"destroy_#{issuable.to_ability_name}", issuable),
       issuableRef: issuable.to_reference,
       markdownPreviewPath: preview_markdown_path(parent),
-      markdownDocsPath: help_page_path('user/markdown'),
+      markdownDocsPath: help_page_path("user/markdown"),
       lockVersion: issuable.lock_version,
       issuableTemplates: issuable_templates(issuable),
       initialTitleHtml: markdown_field(issuable, :title),
       initialTitleText: issuable.title,
       initialDescriptionHtml: markdown_field(issuable, :description),
       initialDescriptionText: issuable.description,
-      initialTaskStatus: issuable.task_status
+      initialTaskStatus: issuable.task_status,
     }
 
     if parent.is_a?(Group)
       data[:groupPath] = parent.path
     else
-      data.merge!(projectPath: ref_project.path, projectNamespace: ref_project.namespace.full_path)
+      data[:projectPath] = ref_project.path
+      data[:projectNamespace] = ref_project.namespace.full_path
     end
 
     data.merge!(updated_at_by(issuable))
@@ -295,8 +296,8 @@ module IssuablesHelper
       updatedAt: issuable.last_edited_at.to_time.iso8601,
       updatedBy: {
         name: issuable.last_edited_by.name,
-        path: user_path(issuable.last_edited_by)
-      }
+        path: user_path(issuable.last_edited_by),
+      },
     }
   end
 
@@ -330,7 +331,7 @@ module IssuablesHelper
   end
 
   def issuable_button_visibility(issuable, closed)
-    return 'hidden' if issuable_button_hidden?(issuable, closed)
+    return "hidden" if issuable_button_hidden?(issuable, closed)
   end
 
   def issuable_button_hidden?(issuable, closed)
@@ -345,9 +346,9 @@ module IssuablesHelper
   def issuable_close_reopen_button_method(issuable)
     case issuable
     when Issue
-      ''
+      ""
     when MergeRequest
-      'put'
+      "put"
     end
   end
 
@@ -366,7 +367,7 @@ module IssuablesHelper
   private
 
   def sidebar_gutter_collapsed?
-    cookies[:collapsed_gutter] == 'true'
+    cookies[:collapsed_gutter] == "true"
   end
 
   def issuable_templates(issuable)
@@ -385,24 +386,24 @@ module IssuablesHelper
 
   def issuable_todo_button_data(issuable, is_collapsed)
     {
-      todo_text: _('Add todo'),
-      mark_text: _('Mark todo as done'),
-      todo_icon: sprite_icon('todo-add'),
-      mark_icon: sprite_icon('todo-done', css_class: 'todo-undone'),
+      todo_text: _("Add todo"),
+      mark_text: _("Mark todo as done"),
+      todo_icon: sprite_icon("todo-add"),
+      mark_icon: sprite_icon("todo-done", css_class: "todo-undone"),
       issuable_id: issuable[:id],
       issuable_type: issuable[:type],
       create_path: issuable[:create_todo_path],
       delete_path: issuable.dig(:current_user, :todo, :delete_path),
-      placement: is_collapsed ? 'left' : nil,
-      container: is_collapsed ? 'body' : nil,
-      boundary: 'viewport',
-      is_collapsed: is_collapsed
+      placement: is_collapsed ? "left" : nil,
+      container: is_collapsed ? "body" : nil,
+      boundary: "viewport",
+      is_collapsed: is_collapsed,
     }
   end
 
   def close_reopen_params(issuable, action)
     {
-      issuable.model_name.to_s.underscore => { state_event: action }
+      issuable.model_name.to_s.underscore => {state_event: action},
     }.tap do |params|
       params[:format] = :json if issuable.is_a?(Issue)
     end
@@ -425,7 +426,7 @@ module IssuablesHelper
       editable: issuable.dig(:current_user, :can_edit),
       currentUser: issuable[:current_user],
       rootPath: root_path,
-      fullPath: issuable[:project_full_path]
+      fullPath: issuable[:project_full_path],
     }
   end
 

@@ -21,10 +21,11 @@ module Issues
 
     def create_assignee_note(issue, old_assignees)
       SystemNoteService.change_issue_assignees(
-        issue, issue.project, current_user, old_assignees)
+        issue, issue.project, current_user, old_assignees
+      )
     end
 
-    def execute_hooks(issue, action = 'open', old_associations: {})
+    def execute_hooks(issue, action = "open", old_associations: {})
       issue_data  = hook_data(issue, action, old_associations: old_associations)
       hooks_scope = issue.confidential? ? :confidential_issue_hooks : :issue_hooks
       issue.project.execute_hooks(issue_data, hooks_scope)

@@ -1,10 +1,10 @@
 module ReactiveCachingHelpers
   def reactive_cache_key(subject, *qualifiers)
-    ([subject.class.reactive_cache_key.call(subject)].flatten + qualifiers).join(':')
+    ([subject.class.reactive_cache_key.call(subject)].flatten + qualifiers).join(":")
   end
 
   def alive_reactive_cache_key(subject, *qualifiers)
-    reactive_cache_key(subject, *(qualifiers + ['alive']))
+    reactive_cache_key(subject, *(qualifiers + ["alive"]))
   end
 
   def stub_reactive_cache(subject = nil, data = nil, *qualifiers)

@@ -18,8 +18,8 @@ module API
         end
       end
 
-      desc 'Get a snippets list for authenticated user' do
-        detail 'This feature was introduced in GitLab 8.15.'
+      desc "Get a snippets list for authenticated user" do
+        detail "This feature was introduced in GitLab 8.15."
         success Entities::PersonalSnippet
       end
       params do
@@ -29,42 +29,42 @@ module API
         present paginate(snippets_for_current_user), with: Entities::PersonalSnippet
       end
 
-      desc 'List all public snippets current_user has access to' do
-        detail 'This feature was introduced in GitLab 8.15.'
+      desc "List all public snippets current_user has access to" do
+        detail "This feature was introduced in GitLab 8.15."
         success Entities::PersonalSnippet
       end
       params do
         use :pagination
       end
-      get 'public' do
+      get "public" do
         present paginate(public_snippets), with: Entities::PersonalSnippet
       end
 
-      desc 'Get a single snippet' do
-        detail 'This feature was introduced in GitLab 8.15.'
+      desc "Get a single snippet" do
+        detail "This feature was introduced in GitLab 8.15."
         success Entities::PersonalSnippet
       end
       params do
-        requires :id, type: Integer, desc: 'The ID of a snippet'
+        requires :id, type: Integer, desc: "The ID of a snippet"
       end
-      get ':id' do
+      get ":id" do
         snippet = snippets_for_current_user.find(params[:id])
         present snippet, with: Entities::PersonalSnippet
       end
 
-      desc 'Create new snippet' do
-        detail 'This feature was introduced in GitLab 8.15.'
+      desc "Create new snippet" do
+        detail "This feature was introduced in GitLab 8.15."
         success Entities::PersonalSnippet
       end
       params do
-        requires :title, type: String, desc: 'The title of a snippet'
-        requires :file_name, type: String, desc: 'The name of a snippet file'
-        requires :content, type: String, desc: 'The content of a snippet'
-        optional :description, type: String, desc: 'The description of a snippet'
+        requires :title, type: String, desc: "The title of a snippet"
+        requires :file_name, type: String, desc: "The name of a snippet file"
+        requires :content, type: String, desc: "The content of a snippet"
+        optional :description, type: String, desc: "The description of a snippet"
         optional :visibility, type: String,
                               values: Gitlab::VisibilityLevel.string_values,
-                              default: 'internal',
-                              desc: 'The visibility of the snippet'
+                              default: "internal",
+                              desc: "The visibility of the snippet"
       end
       post do
         attrs = declared_params(include_missing: false).merge(request: request, api: true)
@@ -79,25 +79,25 @@ module API
         end
       end
 
-      desc 'Update an existing snippet' do
-        detail 'This feature was introduced in GitLab 8.15.'
+      desc "Update an existing snippet" do
+        detail "This feature was introduced in GitLab 8.15."
         success Entities::PersonalSnippet
       end
       params do
-        requires :id, type: Integer, desc: 'The ID of a snippet'
-        optional :title, type: String, desc: 'The title of a snippet'
-        optional :file_name, type: String, desc: 'The name of a snippet file'
-        optional :content, type: String, desc: 'The content of a snippet'
-        optional :description, type: String, desc: 'The description of a snippet'
+        requires :id, type: Integer, desc: "The ID of a snippet"
+        optional :title, type: String, desc: "The title of a snippet"
+        optional :file_name, type: String, desc: "The name of a snippet file"
+        optional :content, type: String, desc: "The content of a snippet"
+        optional :description, type: String, desc: "The description of a snippet"
         optional :visibility, type: String,
                               values: Gitlab::VisibilityLevel.string_values,
-                              desc: 'The visibility of the snippet'
+                              desc: "The visibility of the snippet"
         at_least_one_of :title, :file_name, :content, :visibility
       end
       # rubocop: disable CodeReuse/ActiveRecord
-      put ':id' do
+      put ":id" do
         snippet = snippets_for_current_user.find_by(id: params.delete(:id))
-        break not_found!('Snippet') unless snippet
+        break not_found!("Snippet") unless snippet
 
         authorize! :update_personal_snippet, snippet
 
@@ -115,17 +115,17 @@ module API
       end
       # rubocop: enable CodeReuse/ActiveRecord
 
-      desc 'Remove snippet' do
-        detail 'This feature was introduced in GitLab 8.15.'
+      desc "Remove snippet" do
+        detail "This feature was introduced in GitLab 8.15."
         success Entities::PersonalSnippet
       end
       params do
-        requires :id, type: Integer, desc: 'The ID of a snippet'
+        requires :id, type: Integer, desc: "The ID of a snippet"
       end
       # rubocop: disable CodeReuse/ActiveRecord
-      delete ':id' do
+      delete ":id" do
         snippet = snippets_for_current_user.find_by(id: params.delete(:id))
-        break not_found!('Snippet') unless snippet
+        break not_found!("Snippet") unless snippet
 
         authorize! :destroy_personal_snippet, snippet
 
@@ -133,29 +133,29 @@ module API
       end
       # rubocop: enable CodeReuse/ActiveRecord
 
-      desc 'Get a raw snippet' do
-        detail 'This feature was introduced in GitLab 8.15.'
+      desc "Get a raw snippet" do
+        detail "This feature was introduced in GitLab 8.15."
       end
       params do
-        requires :id, type: Integer, desc: 'The ID of a snippet'
+        requires :id, type: Integer, desc: "The ID of a snippet"
       end
       # rubocop: disable CodeReuse/ActiveRecord
       get ":id/raw" do
         snippet = snippets_for_current_user.find_by(id: params.delete(:id))
-        break not_found!('Snippet') unless snippet
+        break not_found!("Snippet") unless snippet
 
-        env['api.format'] = :txt
-        content_type 'text/plain'
-        header['Content-Disposition'] = 'attachment'
+        env["api.format"] = :txt
+        content_type "text/plain"
+        header["Content-Disposition"] = "attachment"
         present snippet.content
       end
       # rubocop: enable CodeReuse/ActiveRecord
 
-      desc 'Get the user agent details for a snippet' do
+      desc "Get the user agent details for a snippet" do
         success Entities::UserAgentDetail
       end
       params do
-        requires :id, type: Integer, desc: 'The ID of a snippet'
+        requires :id, type: Integer, desc: "The ID of a snippet"
       end
       # rubocop: disable CodeReuse/ActiveRecord
       get ":id/user_agent_detail" do
@@ -163,7 +163,7 @@ module API
 
         snippet = Snippet.find_by!(id: params[:id])
 
-        break not_found!('UserAgentDetail') unless snippet.user_agent_detail
+        break not_found!("UserAgentDetail") unless snippet.user_agent_detail
 
         present snippet.user_agent_detail, with: Entities::UserAgentDetail
       end

@@ -16,7 +16,7 @@ module MergeRequests
       hook_data
     end
 
-    def execute_hooks(merge_request, action = 'open', old_rev: nil, old_associations: {})
+    def execute_hooks(merge_request, action = "open", old_rev: nil, old_associations: {})
       if merge_request.project
         merge_data = hook_data(merge_request, action, old_rev: old_rev, old_associations: old_associations)
         merge_request.project.execute_hooks(merge_data, :merge_request_hooks)
@@ -31,9 +31,9 @@ module MergeRequests
         # We update the title that is provided in the params or we use the mr title
         title = params[:title] || merge_request.title
         params[:title] = case wip_event
-                         when 'wip' then MergeRequest.wip_title(title)
-                         when 'unwip' then MergeRequest.wipless_title(title)
-                         end
+                         when "wip" then MergeRequest.wip_title(title)
+                         when "unwip" then MergeRequest.wipless_title(title)
+        end
       end
     end
 
@@ -51,13 +51,14 @@ module MergeRequests
 
     def create_assignee_note(merge_request)
       SystemNoteService.change_assignee(
-        merge_request, merge_request.project, current_user, merge_request.assignee)
+        merge_request, merge_request.project, current_user, merge_request.assignee
+      )
     end
 
     def create_merge_request_pipeline(merge_request, user)
       return unless Feature.enabled?(:ci_merge_request_pipeline,
-                                     merge_request.source_project,
-                                     default_enabled: true)
+        merge_request.source_project,
+        default_enabled: true)
 
       ##
       # UpdateMergeRequestsWorker could be retried by an exception.
@@ -68,9 +69,9 @@ module MergeRequests
       Ci::CreatePipelineService
         .new(merge_request.source_project, user, ref: merge_request.source_branch)
         .execute(:merge_request,
-                 ignore_skip_ci: true,
-                 save_on_errors: false,
-                 merge_request: merge_request)
+          ignore_skip_ci: true,
+          save_on_errors: false,
+          merge_request: merge_request)
     end
 
     # Returns all origin and fork merge requests from `@project` satisfying passed arguments.

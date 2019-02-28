@@ -13,7 +13,7 @@ class NotifyPreview < ActionMailer::Preview
         - An explanation for why the user is receiving this notification
       MD
 
-      create_note(noteable_type: 'merge_request', noteable_id: merge_request.id, note: note)
+      create_note(noteable_type: "merge_request", noteable_id: merge_request.id, note: note)
     end
   end
 
@@ -30,7 +30,7 @@ class NotifyPreview < ActionMailer::Preview
         - An explanation for why the user is receiving this notification
       MD
 
-      create_note(noteable_type: 'merge_request', noteable_id: merge_request.id, type: 'DiscussionNote', note: note)
+      create_note(noteable_type: "merge_request", noteable_id: merge_request.id, type: "DiscussionNote", note: note)
     end
   end
 
@@ -56,7 +56,7 @@ class NotifyPreview < ActionMailer::Preview
         diff_refs: merge_request.diff_refs
       )
 
-      create_note(noteable_type: 'merge_request', noteable_id: merge_request.id, type: 'DiffNote', position: position, note: note)
+      create_note(noteable_type: "merge_request", noteable_id: merge_request.id, type: "DiffNote", position: position, note: note)
     end
   end
 
@@ -65,7 +65,7 @@ class NotifyPreview < ActionMailer::Preview
   end
 
   def issue_status_changed_email
-    Notify.issue_status_changed_email(user.id, issue.id, 'closed', user.id).message
+    Notify.issue_status_changed_email(user.id, issue.id, "closed", user.id).message
   end
 
   def removed_milestone_issue_email
@@ -77,7 +77,7 @@ class NotifyPreview < ActionMailer::Preview
   end
 
   def import_issues_csv_email
-    Notify.import_issues_csv_email(user, project, { success: 3, errors: [5, 6, 7], valid_file: true })
+    Notify.import_issues_csv_email(user, project, {success: 3, errors: [5, 6, 7], valid_file: true})
   end
 
   def closed_merge_request_email
@@ -85,7 +85,7 @@ class NotifyPreview < ActionMailer::Preview
   end
 
   def merge_request_status_email
-    Notify.merge_request_status_email(user.id, merge_request.id, 'closed', user.id).message
+    Notify.merge_request_status_email(user.id, merge_request.id, "closed", user.id).message
   end
 
   def merged_merge_request_email
@@ -101,37 +101,37 @@ class NotifyPreview < ActionMailer::Preview
   end
 
   def member_access_denied_email
-    Notify.member_access_denied_email('project', project.id, user.id).message
+    Notify.member_access_denied_email("project", project.id, user.id).message
   end
 
   def member_access_granted_email
-    Notify.member_access_granted_email('project', user.id).message
+    Notify.member_access_granted_email("project", user.id).message
   end
 
   def member_access_requested_email
-    Notify.member_access_requested_email('group', user.id, 'some@example.com').message
+    Notify.member_access_requested_email("group", user.id, "some@example.com").message
   end
 
   def member_invite_accepted_email
-    Notify.member_invite_accepted_email('project', user.id).message
+    Notify.member_invite_accepted_email("project", user.id).message
   end
 
   def member_invite_declined_email
     Notify.member_invite_declined_email(
-      'project',
+      "project",
       project.id,
-      'invite@example.com',
+      "invite@example.com",
       user.id
     ).message
   end
 
   def member_invited_email
-    Notify.member_invited_email('project', user.id, '1234').message
+    Notify.member_invited_email("project", user.id, "1234").message
   end
 
   def pages_domain_enabled_email
     cleanup do
-      pages_domain = PagesDomain.new(domain: 'my.example.com', project: project, verified_at: Time.now, enabled_until: 1.week.from_now)
+      pages_domain = PagesDomain.new(domain: "my.example.com", project: project, verified_at: Time.now, enabled_until: 1.week.from_now)
 
       Notify.pages_domain_enabled_email(pages_domain, user).message
     end
@@ -156,7 +156,7 @@ class NotifyPreview < ActionMailer::Preview
   private
 
   def project
-    @project ||= Project.find_by_full_path('gitlab-org/gitlab-test')
+    @project ||= Project.find_by_full_path("gitlab-org/gitlab-test")
   end
 
   def issue

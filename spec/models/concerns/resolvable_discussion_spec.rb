@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Discussion, ResolvableDiscussion do
   subject { described_class.new([first_note, second_note, third_note]) }

@@ -1,28 +1,28 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::GitalyClient::StorageSettings do
   describe "#initialize" do
-    context 'when the storage contains no path' do
-      it 'raises an error' do
-        expect do
+    context "when the storage contains no path" do
+      it "raises an error" do
+        expect {
           described_class.new("foo" => {})
-        end.to raise_error(described_class::InvalidConfigurationError)
+        }.to raise_error(described_class::InvalidConfigurationError)
       end
     end
 
     context "when the argument isn't a hash" do
-      it 'raises an error' do
-        expect do
+      it "raises an error" do
+        expect {
           described_class.new("test")
-        end.to raise_error("expected a Hash, got a String")
+        }.to raise_error("expected a Hash, got a String")
       end
     end
 
-    context 'when the storage is valid' do
-      it 'raises no error' do
-        expect do
+    context "when the storage is valid" do
+      it "raises no error" do
+        expect {
           described_class.new("path" => Rails.root)
-        end.not_to raise_error
+        }.not_to raise_error
       end
     end
   end

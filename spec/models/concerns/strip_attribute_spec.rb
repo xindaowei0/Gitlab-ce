@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe StripAttribute do
   let(:milestone) { create(:milestone) }
@@ -10,10 +10,10 @@ describe StripAttribute do
 
   describe "#strip_attributes" do
     before do
-      milestone.title = '    8.3   '
+      milestone.title = "    8.3   "
       milestone.valid?
     end
 
-    it { expect(milestone.title).to eq('8.3') }
+    it { expect(milestone.title).to eq("8.3") }
   end
 end

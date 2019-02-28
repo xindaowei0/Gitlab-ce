@@ -7,7 +7,7 @@ class MigrateBuildEventsToPipelineEvents < ActiveRecord::Migration[4.2]
     Gitlab::Database.with_connection_pool(2) do |pool|
       threads = []
 
-      threads << Thread.new do
+      threads << Thread.new {
         pool.with_connection do |connection|
           Thread.current[:foreign_key_connection] = connection
 
@@ -23,15 +23,15 @@ class MigrateBuildEventsToPipelineEvents < ActiveRecord::Migration[4.2]
               AND build_events = #{true_value};
           SQL
         end
-      end
+      }
 
-      threads << Thread.new do
+      threads << Thread.new {
         pool.with_connection do |connection|
           Thread.current[:foreign_key_connection] = connection
 
           execute(update_pipeline_services_sql)
         end
-      end
+      }
 
       threads.each(&:join)
     end

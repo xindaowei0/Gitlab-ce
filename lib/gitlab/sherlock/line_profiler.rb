@@ -36,13 +36,13 @@ module Gitlab
           profile_mri(&block)
         else
           raise NotImplementedError,
-            'Line profiling is not supported on this platform'
+            "Line profiling is not supported on this platform"
         end
       end
 
       # Profiles the given block using rblineprof (MRI only).
       def profile_mri
-        require 'rblineprof'
+        require "rblineprof"
 
         retval  = nil
         samples = lineprof(/^#{Rails.root.to_s}/) { retval = yield }
@@ -93,7 +93,7 @@ module Gitlab
       end
 
       def mri?
-        RUBY_ENGINE == 'ruby'
+        RUBY_ENGINE == "ruby"
       end
     end
   end

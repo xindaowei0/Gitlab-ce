@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe DiffsEntity do
   let(:user) { create(:user) }
@@ -11,10 +11,10 @@ describe DiffsEntity do
     described_class.new(merge_request_diffs.first.diffs, request: request, merge_request: merge_request, merge_request_diffs: merge_request_diffs)
   end
 
-  context 'as json' do
+  context "as json" do
     subject { entity.as_json }
 
-    it 'contains needed attributes' do
+    it "contains needed attributes" do
       expect(subject).to include(
         :real_size, :size, :branch_name,
         :target_branch_name, :commit, :merge_request_diff,

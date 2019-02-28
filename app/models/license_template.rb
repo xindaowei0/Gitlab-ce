@@ -27,7 +27,7 @@ class LicenseTemplate
   def popular?
     category == :Popular
   end
-  alias_method :featured?, :popular?
+  alias featured? popular?
 
   # Returns the text of the license
   def content

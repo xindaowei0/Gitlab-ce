@@ -23,7 +23,7 @@ module DropzoneHelper
     JS
 
     # Attach files to the fake input selector with Capybara
-    attach_file('fakeFileInput', files)
+    attach_file("fakeFileInput", files)
 
     # Manually trigger a Dropzone "drop" event with the fake input's file list
     page.execute_script <<-JS.strip_heredoc
@@ -51,7 +51,7 @@ module DropzoneHelper
 
     if wait_for_queuecomplete
       # Wait until Dropzone's fired `queuecomplete`
-      loop until page.evaluate_script('window._dropzoneComplete === true')
+      loop until page.evaluate_script("window._dropzoneComplete === true")
     end
   end
 
@@ -64,7 +64,7 @@ module DropzoneHelper
     JS
 
     # Attach the file to the fake input selector with Capybara
-    attach_file('fakeFileInput', file_path)
+    attach_file("fakeFileInput", file_path)
 
     # Add the file to a fileList array and trigger the fake drop event
     page.execute_script <<-JS

@@ -87,14 +87,14 @@ module Banzai
     def base_context
       {
         current_user: context.current_user,
-        skip_redaction: true
+        skip_redaction: true,
       }
     end
 
     def save_options
       return {} unless @redaction_context[:xhtml]
 
-      { save_with: Nokogiri::XML::Node::SaveOptions::AS_XHTML }
+      {save_with: Nokogiri::XML::Node::SaveOptions::AS_XHTML}
     end
   end
 end

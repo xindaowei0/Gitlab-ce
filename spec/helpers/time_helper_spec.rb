@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe TimeHelper do
   describe "#time_interval_in_words" do
@@ -10,7 +10,7 @@ describe TimeHelper do
         120 => "2 minutes",
         121 => "2 minutes and 1 second",
         3721 => "62 minutes and 1 second",
-        0 => "0 seconds"
+        0 => "0 seconds",
       }
 
       intervals_in_words.each do |interval, expectation|

@@ -15,26 +15,26 @@ class YoutrackService < IssueTrackerService
   end
 
   def title
-    'YouTrack'
+    "YouTrack"
   end
 
   def description
-    if self.properties && self.properties['description'].present?
-      self.properties['description']
+    if properties && properties["description"].present?
+      properties["description"]
     else
-      'YouTrack issue tracker'
+      "YouTrack issue tracker"
     end
   end
 
   def self.to_param
-    'youtrack'
+    "youtrack"
   end
 
   def fields
     [
-      { type: 'text', name: 'description', placeholder: description },
-      { type: 'text', name: 'project_url', placeholder: 'Project url', required: true },
-      { type: 'text', name: 'issues_url', placeholder: 'Issue url', required: true }
+      {type: "text", name: "description", placeholder: description},
+      {type: "text", name: "project_url", placeholder: "Project url", required: true},
+      {type: "text", name: "issues_url", placeholder: "Issue url", required: true},
     ]
   end
 end

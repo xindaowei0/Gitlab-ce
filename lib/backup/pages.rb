@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'backup/files'
+require "backup/files"
 
 module Backup
   class Pages < Files
@@ -9,7 +9,7 @@ module Backup
     def initialize(progress)
       @progress = progress
 
-      super('pages', Gitlab.config.pages.path)
+      super("pages", Gitlab.config.pages.path)
     end
   end
 end

@@ -22,11 +22,11 @@ class Dashboard::ProjectsController < Dashboard::ApplicationController
       end
       format.atom do
         load_events
-        render layout: 'xml.atom'
+        render layout: "xml.atom"
       end
       format.json do
         render json: {
-          html: view_to_html_string("dashboard/projects/_projects", locals: { projects: @projects })
+          html: view_to_html_string("dashboard/projects/_projects", locals: {projects: @projects}),
         }
       end
     end
@@ -43,7 +43,7 @@ class Dashboard::ProjectsController < Dashboard::ApplicationController
       format.html
       format.json do
         render json: {
-          html: view_to_html_string("dashboard/projects/_projects", locals: { projects: @projects })
+          html: view_to_html_string("dashboard/projects/_projects", locals: {projects: @projects}),
         }
       end
     end
@@ -53,20 +53,20 @@ class Dashboard::ProjectsController < Dashboard::ApplicationController
   private
 
   def default_sorting
-    params[:sort] ||= 'latest_activity_desc'
+    params[:sort] ||= "latest_activity_desc"
     @sort = params[:sort]
   end
 
   # rubocop: disable CodeReuse/ActiveRecord
   def load_projects(finder_params)
-    @total_user_projects_count = ProjectsFinder.new(params: { non_public: true }, current_user: current_user).execute
-    @total_starred_projects_count = ProjectsFinder.new(params: { starred: true }, current_user: current_user).execute
+    @total_user_projects_count = ProjectsFinder.new(params: {non_public: true}, current_user: current_user).execute
+    @total_starred_projects_count = ProjectsFinder.new(params: {starred: true}, current_user: current_user).execute
 
     projects = ProjectsFinder
-                .new(params: finder_params, current_user: current_user)
-                .execute
-                .includes(:route, :creator, :group, namespace: [:route, :owner])
-                .page(finder_params[:page])
+      .new(params: finder_params, current_user: current_user)
+      .execute
+      .includes(:route, :creator, :group, namespace: [:route, :owner])
+      .page(finder_params[:page])
 
     prepare_projects_for_rendering(projects)
   end

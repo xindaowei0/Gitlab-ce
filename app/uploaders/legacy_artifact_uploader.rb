@@ -8,7 +8,7 @@ class LegacyArtifactUploader < GitlabUploader
 
   storage_options Gitlab.config.artifacts
 
-  alias_method :upload, :model
+  alias upload model
 
   def store_dir
     dynamic_segment
@@ -17,8 +17,8 @@ class LegacyArtifactUploader < GitlabUploader
   private
 
   def dynamic_segment
-    raise ObjectNotReadyError, 'Build is not ready' unless model.id
+    raise ObjectNotReadyError, "Build is not ready" unless model.id
 
-    File.join(model.created_at.utc.strftime('%Y_%m'), model.project_id.to_s, model.id.to_s)
+    File.join(model.created_at.utc.strftime("%Y_%m"), model.project_id.to_s, model.id.to_s)
   end
 end

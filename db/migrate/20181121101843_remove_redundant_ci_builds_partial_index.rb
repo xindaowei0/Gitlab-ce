@@ -25,9 +25,9 @@ class RemoveRedundantCiBuildsPartialIndex < ActiveRecord::Migration[4.2]
       :ci_builds,
       [:project_id, :status],
       {
-        name: 'index_ci_builds_project_id_and_status_for_live_jobs_partial',
-        where: "((status)::text = ANY (ARRAY[('running'::character varying)::text, ('pending'::character varying)::text, ('created'::character varying)::text]))"
-      }
+        name: "index_ci_builds_project_id_and_status_for_live_jobs_partial",
+        where: "((status)::text = ANY (ARRAY[('running'::character varying)::text, ('pending'::character varying)::text, ('created'::character varying)::text]))",
+      },
     ]
   end
 end

@@ -1,19 +1,19 @@
 GEMFILE_LOCK_NOT_UPDATED_MESSAGE = <<~MSG.freeze
-**%<gemfile>s was updated but %<gemfile_lock>s wasn't updated.**
+  **%<gemfile>s was updated but %<gemfile_lock>s wasn't updated.**
 
-Usually, when %<gemfile>s is updated, you should run
-```
-bundle install && \
-  bundle install
-```
+  Usually, when %<gemfile>s is updated, you should run
+  ```
+  bundle install && \
+    bundle install
+  ```
 
-or
+  or
 
-```
-bundle update <the-added-or-updated-gem>
-```
+  ```
+  bundle update <the-added-or-updated-gem>
+  ```
 
-and commit the %<gemfile_lock>s changes.
+  and commit the %<gemfile_lock>s changes.
 MSG
 
 gemfile_modified = git.modified_files.include?("Gemfile")

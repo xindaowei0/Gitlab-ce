@@ -1,26 +1,26 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'Issue notes polling', :js do
+describe "Issue notes polling", :js do
   include NoteInteractionHelpers
 
   let(:project) { create(:project, :public) }
   let(:issue) { create(:issue, project: project) }
 
-  describe 'creates' do
+  describe "creates" do
     before do
       visit project_issue_path(project, issue)
     end
 
-    it 'displays the new comment' do
-      note = create(:note, noteable: issue, project: project, note: 'Looks good!')
+    it "displays the new comment" do
+      note = create(:note, noteable: issue, project: project, note: "Looks good!")
       wait_for_requests
 
-      expect(page).to have_selector("#note_#{note.id}", text: 'Looks good!')
+      expect(page).to have_selector("#note_#{note.id}", text: "Looks good!")
     end
   end
 
-  describe 'updates' do
-    context 'when from own user' do
+  describe "updates" do
+    context "when from own user" do
       let(:user) { create(:user) }
       let(:note_text) { "Hello World" }
       let(:updated_text) { "Bye World" }
@@ -31,7 +31,7 @@ describe 'Issue notes polling', :js do
         visit project_issue_path(project, issue)
       end
 
-      it 'displays the updated content' do
+      it "displays the updated content" do
         expect(page).to have_selector("#note_#{existing_note.id}", text: note_text)
 
         update_note(existing_note, updated_text)
@@ -39,7 +39,7 @@ describe 'Issue notes polling', :js do
         expect(page).to have_selector("#note_#{existing_note.id}", text: updated_text)
       end
 
-      it 'when editing but have not changed anything, and an update comes in, show warning and does not update the note' do
+      it "when editing but have not changed anything, and an update comes in, show warning and does not update the note" do
         click_edit_action(existing_note)
 
         expect(page).to have_field("note[note]", with: note_text)
@@ -50,7 +50,7 @@ describe 'Issue notes polling', :js do
         expect(page).to have_selector(".alert")
       end
 
-      it 'when editing but you changed some things, an update comes in, and you press cancel, show the updated content' do
+      it "when editing but you changed some things, an update comes in, and you press cancel, show the updated content" do
         click_edit_action(existing_note)
 
         expect(page).to have_field("note[note]", with: note_text)
@@ -63,7 +63,7 @@ describe 'Issue notes polling', :js do
       end
     end
 
-    context 'when from another user' do
+    context "when from another user" do
       let(:user1) { create(:user) }
       let(:user2) { create(:user) }
       let(:note_text) { "Hello World" }
@@ -75,7 +75,7 @@ describe 'Issue notes polling', :js do
         visit project_issue_path(project, issue)
       end
 
-      it 'displays the updated content' do
+      it "displays the updated content" do
         expect(page).to have_selector("#note_#{existing_note.id}", text: note_text)
 
         update_note(existing_note, updated_text)
@@ -84,7 +84,7 @@ describe 'Issue notes polling', :js do
       end
     end
 
-    context 'system notes' do
+    context "system notes" do
       let(:user) { create(:user) }
       let(:note_text) { "Some system note" }
       let!(:system_note) { create(:system_note, noteable: issue, project: project, author: user, note: note_text) }
@@ -94,7 +94,7 @@ describe 'Issue notes polling', :js do
         visit project_issue_path(project, issue)
       end
 
-      it 'shows the system note' do
+      it "shows the system note" do
         expect(page).to have_selector("#note_#{system_note.id}", text: note_text)
       end
     end
@@ -108,6 +108,6 @@ describe 'Issue notes polling', :js do
   def click_edit_action(note)
     note_element = find("#note_#{note.id}")
 
-    note_element.find('.js-note-edit').click
+    note_element.find(".js-note-edit").click
   end
 end

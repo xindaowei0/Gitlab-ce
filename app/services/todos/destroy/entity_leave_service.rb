@@ -9,7 +9,7 @@ module Todos
 
       # rubocop: disable CodeReuse/ActiveRecord
       def initialize(user_id, entity_id, entity_type)
-        unless %w(Group Project).include?(entity_type)
+        unless %w[Group Project].include?(entity_type)
           raise ArgumentError.new("#{entity_type} is not an entity user can leave")
         end
 
@@ -67,10 +67,10 @@ module Todos
       def project_ids
         condition = case entity
                     when Project
-                      { id: entity.id }
+                      {id: entity.id}
                     when Namespace
-                      { namespace_id: non_member_groups }
-                    end
+                      {namespace_id: non_member_groups}
+        end
 
         Project.where(condition).select(:id)
       end
@@ -78,7 +78,7 @@ module Todos
 
       # rubocop: disable CodeReuse/ActiveRecord
       def non_authorized_projects
-        project_ids.where('id NOT IN (?)', user.authorized_projects.select(:id))
+        project_ids.where("id NOT IN (?)", user.authorized_projects.select(:id))
       end
       # rubocop: enable CodeReuse/ActiveRecord
 
@@ -87,14 +87,14 @@ module Todos
         return [] unless entity.is_a?(Namespace)
 
         entity.self_and_descendants.select(:id)
-          .where('id NOT IN (?)', GroupsFinder.new(user).execute.select(:id))
+          .where("id NOT IN (?)", GroupsFinder.new(user).execute.select(:id))
       end
       # rubocop: enable CodeReuse/ActiveRecord
 
       # rubocop: disable CodeReuse/ActiveRecord
       def non_member_groups
         entity.self_and_descendants.select(:id)
-          .where('id NOT IN (?)', user.membership_groups.select(:id))
+          .where("id NOT IN (?)", user.membership_groups.select(:id))
       end
       # rubocop: enable CodeReuse/ActiveRecord
 
@@ -111,9 +111,9 @@ module Todos
           .authorized_projects(Gitlab::Access::REPORTER).select(:id)
 
         Issue.where(project_id: project_ids, confidential: true)
-          .where('project_id NOT IN(?)', authorized_reporter_projects)
-          .where('author_id != ?', user.id)
-          .where('id NOT IN (?)', assigned_ids)
+          .where("project_id NOT IN(?)", authorized_reporter_projects)
+          .where("author_id != ?", user.id)
+          .where("id NOT IN (?)", assigned_ids)
       end
       # rubocop: enable CodeReuse/ActiveRecord
     end

@@ -9,10 +9,10 @@ module API
     end
 
     params do
-      requires :id, type: String, desc: 'The ID of a project'
+      requires :id, type: String, desc: "The ID of a project"
     end
     resource :projects, requirements: API::NAMESPACE_OR_PROJECT_REQUIREMENTS do
-      desc 'Get the list of project fetch statistics for the last 30 days'
+      desc "Get the list of project fetch statistics for the last 30 days"
       get ":id/statistics" do
         statistic_finder = ::Projects::DailyStatisticsFinder.new(user_project)
 

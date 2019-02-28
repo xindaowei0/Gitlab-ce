@@ -18,9 +18,9 @@ class EnvironmentSerializer < BaseSerializer
   def represent(resource, opts = {})
     if itemized?
       itemize(resource).map do |item|
-        { name: item.name,
-          size: item.size,
-          latest: super(item.latest, opts) }
+        {name: item.name,
+         size: item.size,
+         latest: super(item.latest, opts),}
       end
     else
       super(resource, opts)
@@ -31,10 +31,10 @@ class EnvironmentSerializer < BaseSerializer
 
   # rubocop: disable CodeReuse/ActiveRecord
   def itemize(resource)
-    items = resource.order('folder ASC')
-      .group('COALESCE(environment_type, name)')
-      .select('COALESCE(environment_type, name) AS folder',
-              'COUNT(*) AS size', 'MAX(id) AS last_id')
+    items = resource.order("folder ASC")
+      .group("COALESCE(environment_type, name)")
+      .select("COALESCE(environment_type, name) AS folder",
+        "COUNT(*) AS size", "MAX(id) AS last_id")
 
     # It makes a difference when you call `paginate` method, because
     # although `page` is effective at the end, it calls counting methods

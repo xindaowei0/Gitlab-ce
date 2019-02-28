@@ -35,9 +35,9 @@ module QA
 
         def find_element(name, text: nil, wait: Capybara.default_max_wait_time)
           msg = ["finding :#{name}"]
-          msg << %Q(with text "#{text}") if text
+          msg << %(with text "#{text}") if text
           msg << "(wait: #{wait})"
-          log(msg.compact.join(' '))
+          log(msg.compact.join(" "))
 
           element = super
 
@@ -63,15 +63,15 @@ module QA
         end
 
         def fill_element(name, content)
-          masked_content = name.to_s.include?('password') ? '*****' : content
+          masked_content = name.to_s.include?("password") ? "*****" : content
 
-          log(%Q(filling :#{name} with "#{masked_content}"))
+          log(%(filling :#{name} with "#{masked_content}"))
 
           super
         end
 
         def select_element(name, value)
-          log(%Q(selecting "#{value}" in :#{name}))
+          log(%(selecting "#{value}" in :#{name}))
 
           super
         end
@@ -80,11 +80,11 @@ module QA
           found = super
 
           msg = ["has_element? :#{name}"]
-          msg << %Q(with text "#{text}") if text
+          msg << %(with text "#{text}") if text
           msg << "(wait: #{wait})"
           msg << "returned: #{found}"
 
-          log(msg.compact.join(' '))
+          log(msg.compact.join(" "))
 
           found
         end
@@ -100,7 +100,7 @@ module QA
         def has_text?(text)
           found = super
 
-          log(%Q{has_text?('#{text}') returned #{found}})
+          log(%{has_text?('#{text}') returned #{found}})
 
           found
         end
@@ -108,13 +108,13 @@ module QA
         def has_no_text?(text)
           found = super
 
-          log(%Q{has_no_text?('#{text}') returned #{found}})
+          log(%{has_no_text?('#{text}') returned #{found}})
 
           found
         end
 
         def finished_loading?
-          log('waiting for loading to complete...')
+          log("waiting for loading to complete...")
           now = Time.now
 
           loaded = super

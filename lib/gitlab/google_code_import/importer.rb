@@ -7,18 +7,18 @@ module Gitlab
 
       NICE_LABEL_COLOR_HASH =
         {
-          'Status: New'        => '#428bca',
-          'Status: Accepted'   => '#5cb85c',
-          'Status: Started'    => '#8e44ad',
-          'Priority: Critical' => '#ffcfcf',
-          'Priority: High'     => '#deffcf',
-          'Priority: Medium'   => '#fff5cc',
-          'Priority: Low'      => '#cfe9ff',
-          'Type: Defect'       => '#d9534f',
-          'Type: Enhancement'  => '#44ad8e',
-          'Type: Task'         => '#4b6dd0',
-          'Type: Review'       => '#8e44ad',
-          'Type: Other'        => '#7f8c8d'
+          "Status: New" => "#428bca",
+          "Status: Accepted" => "#5cb85c",
+          "Status: Started" => "#8e44ad",
+          "Priority: Critical" => "#ffcfcf",
+          "Priority: High" => "#deffcf",
+          "Priority: Medium" => "#fff5cc",
+          "Priority: Low" => "#cfe9ff",
+          "Type: Defect" => "#d9534f",
+          "Type: Enhancement" => "#44ad8e",
+          "Type: Task" => "#4b6dd0",
+          "Type: Review" => "#8e44ad",
+          "Type: Other" => "#7f8c8d",
         }.freeze
 
       def initialize(project)
@@ -48,10 +48,10 @@ module Gitlab
 
       def user_map
         @user_map ||= begin
-          user_map = Hash.new do |hash, user|
+          user_map = Hash.new { |hash, user|
             # Replace ... by \.\.\., so `johnsm...@gmail.com` isn't autolinked.
             Client.mask_email(user).sub("...", "\\.\\.\\.")
-          end
+          }
 
           import_data = project.import_data.try(:data)
           stored_user_map = import_data["user_map"] if import_data
@@ -111,13 +111,13 @@ module Gitlab
           end
 
           issue = Issue.create!(
-            iid:          raw_issue['id'],
-            project_id:   project.id,
-            title:        raw_issue['title'],
-            description:  body,
-            author_id:    project.creator_id,
+            iid: raw_issue["id"],
+            project_id: project.id,
+            title: raw_issue["title"],
+            description: body,
+            author_id: project.creator_id,
             assignee_ids: [assignee_id],
-            state:        raw_issue['state'] == 'closed' ? 'closed' : 'opened'
+            state: raw_issue["state"] == "closed" ? "closed" : "opened"
           )
 
           issue_labels = ::LabelsFinder.new(nil, project_id: project.id, title: labels).execute(skip_authorization: true)
@@ -170,11 +170,11 @@ module Gitlab
 
             # Needs to match order of `comment_columns` below.
             Note.create!(
-              project_id:     project.id,
-              noteable_type:  "Issue",
-              noteable_id:    issue.id,
-              author_id:      project.creator_id,
-              note:           body
+              project_id: project.id,
+              noteable_type: "Issue",
+              noteable_id: issue.id,
+              author_id: project.creator_id,
+              note: body
             )
           end
         end
@@ -184,15 +184,15 @@ module Gitlab
         NICE_LABEL_COLOR_HASH[name] ||
           case name
           when /\AComponent:/
-            '#fff39e'
+            "#fff39e"
           when /\AOpSys:/
-            '#e2e2e2'
+            "#e2e2e2"
           when /\AMilestone:/
-            '#fee3ff'
+            "#fee3ff"
           when *closed_statuses.map { |s| nice_status_name(s) }
-            '#cfcfcf'
+            "#cfcfcf"
           else
-            '#e2e2e2'
+            "#e2e2e2"
           end
       end
 
@@ -228,7 +228,7 @@ module Gitlab
       end
 
       def create_label(name)
-        params = { name: name, color: nice_label_color(name) }
+        params = {name: name, color: nice_label_color(name)}
         ::Labels::FindOrCreateService.new(nil, project, params).execute(skip_authorization: true)
       end
 
@@ -248,25 +248,25 @@ module Gitlab
         end
 
         if raw_updates.key?("cc")
-          cc = raw_updates["cc"].map do |l|
+          cc = raw_updates["cc"].map { |l|
             deleted = l.start_with?("-")
             l = l[1..-1] if deleted
             l = user_map[l]
             l = "~~#{l}~~" if deleted
             l
-          end
+          }
 
           updates << "*Cc: #{cc.join(", ")}*"
         end
 
         if raw_updates.key?("labels")
-          labels = raw_updates["labels"].map do |l|
+          labels = raw_updates["labels"].map { |l|
             deleted = l.start_with?("-")
             l = l[1..-1] if deleted
             l = nice_label_name(l)
             l = "~~#{l}~~" if deleted
             l
-          end
+          }
 
           updates << "*Labels: #{labels.join(", ")}*"
         end
@@ -276,17 +276,17 @@ module Gitlab
         end
 
         if raw_updates.key?("blockedOn")
-          blocked_ons = raw_updates["blockedOn"].map do |raw_blocked_on|
+          blocked_ons = raw_updates["blockedOn"].map { |raw_blocked_on|
             format_blocking_updates(raw_blocked_on)
-          end
+          }
 
           updates << "*Blocked on: #{blocked_ons.join(", ")}*"
         end
 
         if raw_updates.key?("blocking")
-          blockings = raw_updates["blocking"].map do |raw_blocked_on|
+          blockings = raw_updates["blocking"].map { |raw_blocked_on|
             format_blocking_updates(raw_blocked_on)
-          end
+          }
 
           updates << "*Blocking: #{blockings.join(", ")}*"
         end
@@ -314,7 +314,7 @@ module Gitlab
       def format_attachments(issue_id, comment_id, raw_attachments)
         return [] unless raw_attachments
 
-        raw_attachments.map do |attachment|
+        raw_attachments.map { |attachment|
           next if attachment["isDeleted"]
 
           filename = attachment["fileName"]
@@ -323,7 +323,7 @@ module Gitlab
           text = "[#{filename}](#{link})"
           text = "!#{text}" if filename =~ /\.(png|jpg|jpeg|gif|bmp|tiff)\z/i
           text
-        end.compact
+        }.compact
       end
 
       def format_issue_comment_body(id, author, date, content, updates, attachments)

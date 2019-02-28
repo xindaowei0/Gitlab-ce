@@ -25,8 +25,8 @@ class AddEventsIndexOnProjectIdAndCreatedAt < ActiveRecord::Migration[5.0]
       :events,
       [:project_id, :created_at],
       {
-        name: 'index_events_on_project_id_and_created_at'
-      }
+        name: "index_events_on_project_id_and_created_at",
+      },
     ]
   end
 end

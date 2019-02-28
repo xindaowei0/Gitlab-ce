@@ -1,4 +1,4 @@
-shared_context 'unique ips sign in limit' do
+shared_context "unique ips sign in limit" do
   include StubENV
   before do
     Gitlab::Redis::Cache.with(&:flushall)
@@ -7,7 +7,7 @@ shared_context 'unique ips sign in limit' do
   end
 
   before do
-    stub_env('IN_MEMORY_APPLICATION_SETTINGS', 'false')
+    stub_env("IN_MEMORY_APPLICATION_SETTINGS", "false")
 
     Gitlab::CurrentSettings.update!(
       unique_ips_limit_enabled: true,
@@ -31,38 +31,38 @@ shared_context 'unique ips sign in limit' do
   end
 end
 
-shared_examples 'user login operation with unique ip limit' do
-  include_context 'unique ips sign in limit' do
+shared_examples "user login operation with unique ip limit" do
+  include_context "unique ips sign in limit" do
     before do
       Gitlab::CurrentSettings.update!(unique_ips_limit_per_user: 1)
     end
 
-    it 'allows user authenticating from the same ip' do
-      expect { operation_from_ip('ip') }.not_to raise_error
-      expect { operation_from_ip('ip') }.not_to raise_error
+    it "allows user authenticating from the same ip" do
+      expect { operation_from_ip("ip") }.not_to raise_error
+      expect { operation_from_ip("ip") }.not_to raise_error
     end
 
-    it 'blocks user authenticating from two distinct ips' do
-      expect { operation_from_ip('ip') }.not_to raise_error
-      expect { operation_from_ip('ip2') }.to raise_error(Gitlab::Auth::TooManyIps)
+    it "blocks user authenticating from two distinct ips" do
+      expect { operation_from_ip("ip") }.not_to raise_error
+      expect { operation_from_ip("ip2") }.to raise_error(Gitlab::Auth::TooManyIps)
     end
   end
 end
 
-shared_examples 'user login request with unique ip limit' do |success_status = 200|
-  include_context 'unique ips sign in limit' do
+shared_examples "user login request with unique ip limit" do |success_status = 200|
+  include_context "unique ips sign in limit" do
     before do
       Gitlab::CurrentSettings.update!(unique_ips_limit_per_user: 1)
     end
 
-    it 'allows user authenticating from the same ip' do
-      expect(request_from_ip('ip')).to have_gitlab_http_status(success_status)
-      expect(request_from_ip('ip')).to have_gitlab_http_status(success_status)
+    it "allows user authenticating from the same ip" do
+      expect(request_from_ip("ip")).to have_gitlab_http_status(success_status)
+      expect(request_from_ip("ip")).to have_gitlab_http_status(success_status)
     end
 
-    it 'blocks user authenticating from two distinct ips' do
-      expect(request_from_ip('ip')).to have_gitlab_http_status(success_status)
-      expect(request_from_ip('ip2')).to have_gitlab_http_status(403)
+    it "blocks user authenticating from two distinct ips" do
+      expect(request_from_ip("ip")).to have_gitlab_http_status(success_status)
+      expect(request_from_ip("ip2")).to have_gitlab_http_status(403)
     end
   end
 end

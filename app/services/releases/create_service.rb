@@ -5,8 +5,8 @@ module Releases
     include Releases::Concerns
 
     def execute
-      return error('Access Denied', 403) unless allowed?
-      return error('Release already exists', 409) if release
+      return error("Access Denied", 403) unless allowed?
+      return error("Release already exists", 409) if release
 
       tag = ensure_tag
 
@@ -22,7 +22,7 @@ module Releases
     end
 
     def create_tag
-      return error('Ref is not specified', 422) unless ref
+      return error("Ref is not specified", 422) unless ref
 
       result = Tags::CreateService
         .new(project, current_user)
@@ -44,7 +44,7 @@ module Releases
         author: current_user,
         tag: tag.name,
         sha: tag.dereferenced_target.sha,
-        links_attributes: params.dig(:assets, 'links') || []
+        links_attributes: params.dig(:assets, "links") || []
       )
 
       success(tag: tag, release: release)

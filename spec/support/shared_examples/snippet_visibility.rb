@@ -1,4 +1,4 @@
-RSpec.shared_examples 'snippet visibility' do
+RSpec.shared_examples "snippet visibility" do
   let!(:author) { create(:user) }
   let!(:member) { create(:user) }
   let!(:external) { create(:user, :external) }
@@ -7,7 +7,7 @@ RSpec.shared_examples 'snippet visibility' do
     {
       public: Snippet::PUBLIC,
       internal: Snippet::INTERNAL,
-      private: Snippet::PRIVATE
+      private: Snippet::PRIVATE,
     }
   end
 
@@ -18,7 +18,7 @@ RSpec.shared_examples 'snippet visibility' do
         external: external,
         non_member: create(:user),
         member: member,
-        author: author
+        author: author,
       }
     end
 
@@ -26,7 +26,7 @@ RSpec.shared_examples 'snippet visibility' do
       {
         public: Gitlab::VisibilityLevel::PUBLIC,
         internal: Gitlab::VisibilityLevel::INTERNAL,
-        private: Gitlab::VisibilityLevel::PRIVATE
+        private: Gitlab::VisibilityLevel::PRIVATE,
       }
     end
 
@@ -34,7 +34,7 @@ RSpec.shared_examples 'snippet visibility' do
       {
         enabled: ProjectFeature::ENABLED,
         private: ProjectFeature::PRIVATE,
-        disabled: ProjectFeature::DISABLED
+        disabled: ProjectFeature::DISABLED,
       }
     end
 
@@ -221,7 +221,7 @@ RSpec.shared_examples 'snippet visibility' do
 
         [:private, :disabled, :author,           :public,   false],
         [:private, :disabled, :author,           :internal, false],
-        [:private, :disabled, :author,           :private,  false]
+        [:private, :disabled, :author,           :private,  false],
       ]
     end
 
@@ -237,23 +237,23 @@ RSpec.shared_examples 'snippet visibility' do
       end
 
       context "For #{params[:project_type]} project and #{params[:user_type]} users" do
-        it 'should agree with the read_project_snippet policy' do
+        it "should agree with the read_project_snippet policy" do
           expect(can?(user, :read_project_snippet, snippet)).to eq(outcome)
         end
 
-        it 'should return proper outcome' do
+        it "should return proper outcome" do
           results = described_class.new(user, project: project).execute
           expect(results.include?(snippet)).to eq(outcome)
         end
       end
 
       context "Without a given project and #{params[:user_type]} users" do
-        it 'should return proper outcome' do
+        it "should return proper outcome" do
           results = described_class.new(user).execute
           expect(results.include?(snippet)).to eq(outcome)
         end
 
-        it 'returns no snippets when the user cannot read cross project' do
+        it "returns no snippets when the user cannot read cross project" do
           allow(Ability).to receive(:allowed?).and_call_original
           allow(Ability).to receive(:allowed?).with(user, :read_cross_project) { false }
 
@@ -265,13 +265,13 @@ RSpec.shared_examples 'snippet visibility' do
     end
   end
 
-  context 'For personal snippets' do
+  context "For personal snippets" do
     let!(:users) do
       {
         unauthenticated: nil,
         external: external,
         non_member: create(:user),
-        author: author
+        author: author,
       }
     end
 
@@ -290,7 +290,7 @@ RSpec.shared_examples 'snippet visibility' do
         [:private,  :unauthenticated, false],
         [:private,  :external,        false],
         [:private,  :non_member,      false],
-        [:private,  :author,          true]
+        [:private,  :author,          true],
       ]
     end
 
@@ -299,16 +299,16 @@ RSpec.shared_examples 'snippet visibility' do
       let!(:snippet) { create(:personal_snippet, visibility_level: snippet_type_visibilities[snippet_visibility], author: author) }
 
       context "For personal and #{params[:snippet_visibility]} snippets with #{params[:user_type]} user" do
-        it 'should agree with read_personal_snippet policy' do
+        it "should agree with read_personal_snippet policy" do
           expect(can?(user, :read_personal_snippet, snippet)).to eq(outcome)
         end
 
-        it 'should return proper outcome' do
+        it "should return proper outcome" do
           results = described_class.new(user).execute
           expect(results.include?(snippet)).to eq(outcome)
         end
 
-        it 'should return personal snippets when the user cannot read cross project' do
+        it "should return personal snippets when the user cannot read cross project" do
           allow(Ability).to receive(:allowed?).and_call_original
           allow(Ability).to receive(:allowed?).with(user, :read_cross_project) { false }
 

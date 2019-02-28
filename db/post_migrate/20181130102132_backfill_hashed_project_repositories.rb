@@ -6,14 +6,14 @@ class BackfillHashedProjectRepositories < ActiveRecord::Migration[4.2]
   DOWNTIME = false
   BATCH_SIZE     = 1_000
   DELAY_INTERVAL = 5.minutes
-  MIGRATION      = 'BackfillHashedProjectRepositories'
+  MIGRATION      = "BackfillHashedProjectRepositories"
 
   disable_ddl_transaction!
 
   class Project < ActiveRecord::Base
     include EachBatch
 
-    self.table_name = 'projects'
+    self.table_name = "projects"
   end
 
   def up

@@ -95,7 +95,7 @@ class Groups::MilestonesController < Groups::ApplicationController
   def milestones
     milestones = MilestonesFinder.new(search_params).execute
 
-    @sort = params[:sort] || 'due_date_asc'
+    @sort = params[:sort] || "due_date_asc"
     MilestoneArray.sort(milestones + legacy_milestones, @sort)
   end
 

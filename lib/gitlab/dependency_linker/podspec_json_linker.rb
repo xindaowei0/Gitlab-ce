@@ -10,8 +10,8 @@ module Gitlab
       private
 
       def link_dependencies
-        link_json('name', json["name"], &method(:package_url))
-        link_json('license', &method(:license_url))
+        link_json("name", json["name"], &method(:package_url))
+        link_json("license", &method(:license_url))
         link_json(%w[homepage git], URL_REGEX, &:itself)
 
         link_packages_at_key("dependencies", &method(:package_url))

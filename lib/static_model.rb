@@ -7,7 +7,7 @@ module StaticModel
   class_methods do
     # Used by ActiveRecord's polymorphic association to set object_id
     def primary_key
-      'id'
+      "id"
     end
 
     # Used by ActiveRecord's polymorphic association to set object_type

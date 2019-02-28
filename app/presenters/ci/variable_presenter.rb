@@ -5,7 +5,7 @@ module Ci
     presents :variable
 
     def placeholder
-      'PROJECT_VARIABLE'
+      "PROJECT_VARIABLE"
     end
 
     def form_path

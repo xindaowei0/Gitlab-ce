@@ -1,7 +1,7 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe AfterCommitQueue do
-  it 'runs after transaction is committed' do
+  it "runs after transaction is committed" do
     called = false
     test_proc = proc { called = true }
 

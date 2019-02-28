@@ -18,7 +18,7 @@ module Ci
     before_validation :set_default_values
 
     def set_default_values
-      self.token = SecureRandom.hex(15) if self.token.blank?
+      self.token = SecureRandom.hex(15) if token.blank?
     end
 
     def last_trigger_request
@@ -34,11 +34,11 @@ module Ci
     end
 
     def legacy?
-      self.owner_id.blank?
+      owner_id.blank?
     end
 
     def can_access_project?
-      self.owner_id.blank? || Ability.allowed?(self.owner, :create_build, project)
+      owner_id.blank? || Ability.allowed?(owner, :create_build, project)
     end
   end
 end

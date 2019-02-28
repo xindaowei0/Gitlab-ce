@@ -84,7 +84,7 @@ module Gitlab
 
       def fetch_blob
         path = [ref, blob_filename]
-        missing_blob = { binary_filename: blob_filename }
+        missing_blob = {binary_filename: blob_filename}
 
         BatchLoader.for(path).batch(default_value: missing_blob) do |refs, loader|
           Gitlab::Git::Blob.batch(repository, refs, blob_size_limit: 1024).each do |blob|
@@ -97,7 +97,7 @@ module Gitlab
               ref: ref,
               startline: 1,
               binary_data: blob.data,
-              project: project
+              project: project,
             }
 
             loader.call([ref, blob.path], data)
@@ -138,10 +138,10 @@ module Gitlab
             startline = matches[:startline]
             startline = startline.to_i - index
             extname = Regexp.escape(File.extname(filename))
-            basename = filename.sub(/#{extname}$/, '')
+            basename = filename.sub(/#{extname}$/, "")
           end
 
-          data << line.sub(prefix.to_s, '')
+          data << line.sub(prefix.to_s, "")
         end
 
         {
@@ -150,7 +150,7 @@ module Gitlab
           ref: ref,
           startline: startline,
           binary_data: data.join,
-          project: project
+          project: project,
         }
       end
 

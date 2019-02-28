@@ -1,10 +1,10 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::BitbucketImport::Importer do
   include ImportSpecHelper
 
   before do
-    stub_omniauth_provider('bitbucket')
+    stub_omniauth_provider("bitbucket")
   end
 
   let(:statuses) do
@@ -15,19 +15,19 @@ describe Gitlab::BitbucketImport::Importer do
       "invalid",
       "duplicate",
       "wontfix",
-      "closed" # undocumented status
+      "closed", # undocumented status
     ]
   end
 
   let(:reporters) do
     [
       nil,
-      { "username" => "reporter1" },
+      {"username" => "reporter1"},
       nil,
-      { "username" => "reporter2" },
-      { "username" => "reporter1" },
+      {"username" => "reporter2"},
+      {"username" => "reporter1"},
       nil,
-      { "username" => "reporter3" }
+      {"username" => "reporter3"},
     ]
   end
 
@@ -39,30 +39,30 @@ describe Gitlab::BitbucketImport::Importer do
         id: index,
         state: status,
         title: "Issue #{index}",
-        kind: 'bug',
+        kind: "bug",
         content: {
-            raw: "Some content to issue #{index}",
-            markup: "markdown",
-            html: "Some content to issue #{index}"
-        }
+          raw: "Some content to issue #{index}",
+          markup: "markdown",
+          html: "Some content to issue #{index}",
+        },
       }
     end
 
     reporters.map.with_index do |reporter, index|
-      issues[index]['reporter'] = reporter
+      issues[index]["reporter"] = reporter
     end
 
     issues
   end
 
-  let(:project_identifier) { 'namespace/repo' }
+  let(:project_identifier) { "namespace/repo" }
 
   let(:data) do
     {
-      'bb_session' => {
-        'bitbucket_token' => "123456",
-        'bitbucket_refresh_token' => "secret"
-      }
+      "bb_session" => {
+        "bitbucket_token" => "123456",
+        "bitbucket_refresh_token" => "secret",
+      },
     }
   end
 
@@ -72,7 +72,7 @@ describe Gitlab::BitbucketImport::Importer do
       :repository,
       import_source: project_identifier,
       import_url: "https://bitbucket.org/#{project_identifier}.git",
-      import_data_attributes: { credentials: data }
+      import_data_attributes: {credentials: data}
     )
   end
 
@@ -82,7 +82,7 @@ describe Gitlab::BitbucketImport::Importer do
   let(:issues_statuses_sample_data) do
     {
       count: sample_issues_statuses.count,
-      values: sample_issues_statuses
+      values: sample_issues_statuses,
     }
   end
 
@@ -94,7 +94,7 @@ describe Gitlab::BitbucketImport::Importer do
 
   subject { described_class.new(project) }
 
-  describe '#import_pull_requests' do
+  describe "#import_pull_requests" do
     before do
       allow(subject).to receive(:import_wiki)
       allow(subject).to receive(:import_issues)
@@ -106,38 +106,41 @@ describe Gitlab::BitbucketImport::Importer do
         source_branch_name: Gitlab::Git::BRANCH_REF_PREFIX + sample.source_branch,
         target_branch_sha: sample.commits.first,
         target_branch_name: Gitlab::Git::BRANCH_REF_PREFIX + sample.target_branch,
-        title: 'This is a title',
-        description: 'This is a test pull request',
-        state: 'merged',
-        author: 'other',
+        title: "This is a title",
+        description: "This is a test pull request",
+        state: "merged",
+        author: "other",
         created_at: Time.now,
-        updated_at: Time.now)
+        updated_at: Time.now
+      )
 
       # https://gitlab.com/gitlab-org/gitlab-test/compare/c1acaa58bbcbc3eafe538cb8274ba387047b69f8...5937ac0a7beb003549fc5fd26fc247ad
       @inline_note = instance_double(
         Bitbucket::Representation::PullRequestComment,
         iid: 2,
-        file_path: '.gitmodules',
+        file_path: ".gitmodules",
         old_pos: nil,
         new_pos: 4,
-        note: 'Hello world',
-        author: 'root',
+        note: "Hello world",
+        author: "root",
         created_at: Time.now,
         updated_at: Time.now,
         inline?: true,
-        has_parent?: false)
+        has_parent?: false
+      )
 
       @reply = instance_double(
         Bitbucket::Representation::PullRequestComment,
         iid: 3,
-        file_path: '.gitmodules',
-        note: 'Hello world',
-        author: 'root',
+        file_path: ".gitmodules",
+        note: "Hello world",
+        author: "root",
         created_at: Time.now,
         updated_at: Time.now,
         inline?: true,
         has_parent?: true,
-        parent_id: 2)
+        parent_id: 2
+      )
 
       comments = [@inline_note, @reply]
 
@@ -146,7 +149,7 @@ describe Gitlab::BitbucketImport::Importer do
       allow(subject.client).to receive(:pull_request_comments).with(anything, pull_request.iid).and_return(comments)
     end
 
-    it 'imports threaded discussions' do
+    it "imports threaded discussions" do
       expect { subject.execute }.to change { MergeRequest.count }.by(1)
 
       merge_request = MergeRequest.first
@@ -164,7 +167,7 @@ describe Gitlab::BitbucketImport::Importer do
     end
   end
 
-  context 'issues statuses' do
+  context "issues statuses" do
     before do
       # HACK: Bitbucket::Representation.const_get('Issue') seems to return ::Issue without this
       Bitbucket::Representation::Issue.new({})
@@ -173,18 +176,18 @@ describe Gitlab::BitbucketImport::Importer do
         :get,
         "https://api.bitbucket.org/2.0/repositories/#{project_identifier}"
       ).to_return(status: 200,
-                  headers: { "Content-Type" => "application/json" },
-                  body: { has_issues: true, full_name: project_identifier }.to_json)
+                  headers: {"Content-Type" => "application/json"},
+                  body: {has_issues: true, full_name: project_identifier}.to_json)
 
       stub_request(
         :get,
         "https://api.bitbucket.org/2.0/repositories/#{project_identifier}/issues?pagelen=50&sort=created_on"
       ).to_return(status: 200,
-                  headers: { "Content-Type" => "application/json" },
+                  headers: {"Content-Type" => "application/json"},
                   body: issues_statuses_sample_data.to_json)
 
       stub_request(:get, "https://api.bitbucket.org/2.0/repositories/namespace/repo?pagelen=50&sort=created_on")
-        .with(headers: { 'Accept' => '*/*', 'Accept-Encoding' => 'gzip;q=1.0,deflate;q=0.6,identity;q=0.3', 'Authorization' => 'Bearer', 'User-Agent' => 'Faraday v0.9.2' })
+        .with(headers: {"Accept" => "*/*", "Accept-Encoding" => "gzip;q=1.0,deflate;q=0.6,identity;q=0.3", "Authorization" => "Bearer", "User-Agent" => "Faraday v0.9.2"})
         .to_return(status: 200, body: "", headers: {})
 
       sample_issues_statuses.each_with_index do |issue, index|
@@ -193,8 +196,8 @@ describe Gitlab::BitbucketImport::Importer do
           "https://api.bitbucket.org/2.0/repositories/#{project_identifier}/issues/#{issue[:id]}/comments?pagelen=50&sort=created_on"
         ).to_return(
           status: 200,
-          headers: { "Content-Type" => "application/json" },
-          body: { author_info: { username: "username" }, utc_created_on: index }.to_json
+          headers: {"Content-Type" => "application/json"},
+          body: {author_info: {username: "username"}, utc_created_on: index}.to_json
         )
       end
 
@@ -202,11 +205,11 @@ describe Gitlab::BitbucketImport::Importer do
         :get,
         "https://api.bitbucket.org/2.0/repositories/#{project_identifier}/pullrequests?pagelen=50&sort=created_on&state=ALL"
       ).to_return(status: 200,
-                  headers: { "Content-Type" => "application/json" },
+                  headers: {"Content-Type" => "application/json"},
                   body: {}.to_json)
     end
 
-    it 'maps statuses to open or closed' do
+    it "maps statuses to open or closed" do
       allow(importer).to receive(:import_wiki)
 
       importer.execute
@@ -215,8 +218,8 @@ describe Gitlab::BitbucketImport::Importer do
       expect(project.issues.where(state: "opened").size).to eq(2)
     end
 
-    describe 'wiki import' do
-      it 'is skipped when the wiki exists' do
+    describe "wiki import" do
+      it "is skipped when the wiki exists" do
         expect(project.wiki).to receive(:repository_exists?) { true }
         expect(importer.gitlab_shell).not_to receive(:import_wiki_repository)
 
@@ -225,7 +228,7 @@ describe Gitlab::BitbucketImport::Importer do
         expect(importer.errors).to be_empty
       end
 
-      it 'imports to the project disk_path' do
+      it "imports to the project disk_path" do
         expect(project.wiki).to receive(:repository_exists?) { false }
         expect(importer.gitlab_shell).to receive(:import_wiki_repository)
 
@@ -235,16 +238,16 @@ describe Gitlab::BitbucketImport::Importer do
       end
     end
 
-    describe 'issue import' do
-      it 'maps reporters to anonymous if bitbucket reporter is nil' do
+    describe "issue import" do
+      it "maps reporters to anonymous if bitbucket reporter is nil" do
         allow(importer).to receive(:import_wiki)
         importer.execute
 
         expect(project.issues.size).to eq(7)
-        expect(project.issues.where("description LIKE ?", '%Anonymous%').size).to eq(3)
-        expect(project.issues.where("description LIKE ?", '%reporter1%').size).to eq(2)
-        expect(project.issues.where("description LIKE ?", '%reporter2%').size).to eq(1)
-        expect(project.issues.where("description LIKE ?", '%reporter3%').size).to eq(1)
+        expect(project.issues.where("description LIKE ?", "%Anonymous%").size).to eq(3)
+        expect(project.issues.where("description LIKE ?", "%reporter1%").size).to eq(2)
+        expect(project.issues.where("description LIKE ?", "%reporter2%").size).to eq(1)
+        expect(project.issues.where("description LIKE ?", "%reporter3%").size).to eq(1)
         expect(importer.errors).to be_empty
       end
     end

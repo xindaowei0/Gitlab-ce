@@ -1,7 +1,5 @@
-# encoding: utf-8
-
-require 'spec_helper'
-require Rails.root.join('db', 'post_migrate', '20161221153951_rename_reserved_project_names.rb')
+require "spec_helper"
+require Rails.root.join("db", "post_migrate", "20161221153951_rename_reserved_project_names.rb")
 
 # This migration is using factories, which set fields that don't actually
 # exist in the DB schema previous to 20161221153951. Thus we just use the
@@ -15,27 +13,27 @@ describe RenameReservedProjectNames, :migration, schema: :latest do
   let!(:project) { create(:project) } # rubocop:disable RSpec/FactoriesInMigrationSpecs
 
   before do
-    project.path = 'projects'
+    project.path = "projects"
     project.save!(validate: false)
   end
 
-  describe '#up' do
-    context 'when project repository exists' do
+  describe "#up" do
+    context "when project repository exists" do
       before do
         project.create_repository
       end
 
-      context 'when no exception is raised' do
-        it 'renames project with reserved names' do
+      context "when no exception is raised" do
+        it "renames project with reserved names" do
           migration.up
 
-          expect(project.reload.path).to eq('projects0')
+          expect(project.reload.path).to eq("projects0")
         end
       end
 
-      context 'when exception is raised during rename' do
+      context "when exception is raised during rename" do
         before do
-          service = instance_double('service')
+          service = instance_double("service")
 
           allow(service)
             .to receive(:execute)
@@ -46,14 +44,14 @@ describe RenameReservedProjectNames, :migration, schema: :latest do
             .and_return(service)
         end
 
-        it 'captures exception from project rename' do
+        it "captures exception from project rename" do
           expect { migration.up }.not_to raise_error
         end
       end
     end
 
-    context 'when project repository does not exist' do
-      it 'does not raise error' do
+    context "when project repository does not exist" do
+      it "does not raise error" do
         expect { migration.up }.not_to raise_error
       end
     end

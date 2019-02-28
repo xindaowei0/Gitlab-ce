@@ -5,7 +5,7 @@ module ShaAttribute
 
   class_methods do
     def sha_attribute(name)
-      return if ENV['STATIC_VERIFICATION']
+      return if ENV["STATIC_VERIFICATION"]
 
       validate_binary_column_exists!(name) unless Rails.env.production?
 

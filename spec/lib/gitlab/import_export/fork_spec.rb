@@ -1,11 +1,11 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'forked project import' do
+describe "forked project import" do
   include ProjectForksHelper
 
   let(:user) { create(:user) }
-  let!(:project_with_repo) { create(:project, :repository, name: 'test-repo-restorer', path: 'test-repo-restorer') }
-  let!(:project) { create(:project, name: 'test-repo-restorer-no-repo', path: 'test-repo-restorer-no-repo') }
+  let!(:project_with_repo) { create(:project, :repository, name: "test-repo-restorer", path: "test-repo-restorer") }
+  let!(:project) { create(:project, name: "test-repo-restorer-no-repo", path: "test-repo-restorer-no-repo") }
   let(:export_path) { "#{Dir.tmpdir}/project_tree_saver_spec" }
   let(:shared) { project.import_export_shared }
   let(:forked_from_project) { create(:project, :repository) }
@@ -47,9 +47,9 @@ describe 'forked project import' do
     end
   end
 
-  it 'can access the MR' do
+  it "can access the MR" do
     project.merge_requests.first.fetch_ref!
 
-    expect(project.repository.ref_exists?('refs/merge-requests/1/head')).to be_truthy
+    expect(project.repository.ref_exists?("refs/merge-requests/1/head")).to be_truthy
   end
 end

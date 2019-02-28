@@ -1,4 +1,4 @@
-require './spec/support/sidekiq'
+require "./spec/support/sidekiq"
 
 Sidekiq::Testing.inline! do
   Gitlab::Seeder.quiet do
@@ -13,9 +13,9 @@ Sidekiq::Testing.inline! do
       fork_project = Projects::ForkService.new(source_project, user, namespace: user.namespace).execute
 
       if fork_project.valid?
-        puts '.'
+        puts "."
       else
-        puts 'F'
+        puts "F"
       end
     end
   end

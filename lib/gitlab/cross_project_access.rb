@@ -4,7 +4,7 @@ module Gitlab
   class CrossProjectAccess
     class << self
       delegate :add_check, :find_check, :checks,
-               to: :instance
+        to: :instance
     end
 
     def self.instance
@@ -18,17 +18,17 @@ module Gitlab
     end
 
     def add_check(
-          klass,
-          actions: {},
-          positive_condition: nil,
-          negative_condition: nil,
-          skip: false)
+      klass,
+      actions: {},
+      positive_condition: nil,
+      negative_condition: nil,
+      skip: false
+    )
 
       new_check = CheckInfo.new(actions,
-                                positive_condition,
-                                negative_condition,
-                                skip
-                               )
+        positive_condition,
+        negative_condition,
+        skip)
 
       @checks[klass] ||= Gitlab::CrossProjectAccess::CheckCollection.new
       @checks[klass].add_check(new_check)
@@ -38,11 +38,11 @@ module Gitlab
     end
 
     def find_check(object)
-      @cached_checks ||= Hash.new do |cache, new_class|
+      @cached_checks ||= Hash.new { |cache, new_class|
         parent_classes = @checks.keys.select { |existing_class| new_class <= existing_class }
         closest_class = closest_parent(parent_classes, new_class)
         cache[new_class] = @checks[closest_class]
-      end
+      }
 
       @cached_checks[object.class]
     end

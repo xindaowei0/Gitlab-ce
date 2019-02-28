@@ -6,51 +6,51 @@ module QA
       class Show < Page::Base
         include Page::Component::Note
 
-        view 'app/assets/javascripts/vue_merge_request_widget/components/states/ready_to_merge.vue' do
+        view "app/assets/javascripts/vue_merge_request_widget/components/states/ready_to_merge.vue" do
           element :merge_button
-          element :fast_forward_message, 'Fast-forward merge without a merge commit' # rubocop:disable QA/ElementWithPattern
+          element :fast_forward_message, "Fast-forward merge without a merge commit" # rubocop:disable QA/ElementWithPattern
           element :merge_moment_dropdown
           element :merge_when_pipeline_succeeds_option
           element :merge_immediately_option
         end
 
-        view 'app/assets/javascripts/vue_merge_request_widget/components/states/mr_widget_merged.vue' do
-          element :merged_status, 'The changes were merged into' # rubocop:disable QA/ElementWithPattern
+        view "app/assets/javascripts/vue_merge_request_widget/components/states/mr_widget_merged.vue" do
+          element :merged_status, "The changes were merged into" # rubocop:disable QA/ElementWithPattern
         end
 
-        view 'app/assets/javascripts/vue_merge_request_widget/components/states/mr_widget_rebase.vue' do
+        view "app/assets/javascripts/vue_merge_request_widget/components/states/mr_widget_rebase.vue" do
           element :mr_rebase_button
-          element :no_fast_forward_message, 'Fast-forward merge is not possible' # rubocop:disable QA/ElementWithPattern
+          element :no_fast_forward_message, "Fast-forward merge is not possible" # rubocop:disable QA/ElementWithPattern
         end
 
-        view 'app/assets/javascripts/vue_merge_request_widget/components/states/squash_before_merge.vue' do
+        view "app/assets/javascripts/vue_merge_request_widget/components/states/squash_before_merge.vue" do
           element :squash_checkbox
         end
 
-        view 'app/views/projects/merge_requests/show.html.haml' do
+        view "app/views/projects/merge_requests/show.html.haml" do
           element :notes_tab
           element :diffs_tab
         end
 
-        view 'app/assets/javascripts/diffs/components/diff_line_gutter_content.vue' do
+        view "app/assets/javascripts/diffs/components/diff_line_gutter_content.vue" do
           element :diff_comment
         end
 
-        view 'app/assets/javascripts/diffs/components/inline_diff_table_row.vue' do
+        view "app/assets/javascripts/diffs/components/inline_diff_table_row.vue" do
           element :new_diff_line
         end
 
-        view 'app/views/shared/issuable/_sidebar.html.haml' do
+        view "app/views/shared/issuable/_sidebar.html.haml" do
           element :assignee_block
           element :labels_block
         end
 
-        view 'app/views/projects/merge_requests/_mr_title.html.haml' do
+        view "app/views/projects/merge_requests/_mr_title.html.haml" do
           element :edit_button
         end
 
         def fast_forward_possible?
-          has_no_text?('Fast-forward merge is not possible')
+          has_no_text?("Fast-forward merge is not possible")
         end
 
         def has_merge_button?
@@ -85,9 +85,9 @@ module QA
 
           click_element :mr_rebase_button
 
-          success = wait do
-            has_text?('Fast-forward merge without a merge commit')
-          end
+          success = wait {
+            has_text?("Fast-forward merge without a merge commit")
+          }
 
           raise "Rebase did not appear to be successful" unless success
         end
@@ -100,7 +100,7 @@ module QA
 
         def has_label?(label)
           page.within(element_selector_css(:labels_block)) do
-            element = find('span', text: label)
+            element = find("span", text: label)
             !element.nil?
           end
         end
@@ -118,9 +118,9 @@ module QA
 
           merge_immediately
 
-          success = wait do
-            has_text?('The changes were merged into')
-          end
+          success = wait {
+            has_text?("The changes were merged into")
+          }
 
           raise "Merge did not appear to be successful" unless success
         end

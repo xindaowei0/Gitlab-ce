@@ -4,7 +4,7 @@ class AddPartialIndexForLegacySuccessfulDeployments < ActiveRecord::Migration[4.
   include Gitlab::Database::MigrationHelpers
 
   DOWNTIME = false
-  INDEX_NAME = 'partial_index_deployments_for_legacy_successful_deployments'.freeze
+  INDEX_NAME = "partial_index_deployments_for_legacy_successful_deployments"
 
   disable_ddl_transaction!
 

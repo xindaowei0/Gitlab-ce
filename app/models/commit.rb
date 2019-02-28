@@ -1,4 +1,3 @@
-# coding: utf-8
 # frozen_string_literal: true
 
 class Commit
@@ -39,8 +38,8 @@ class Commit
 
   def banzai_render_context(field)
     pipeline = field == :description ? :commit_description : :single_line
-    context = { pipeline: pipeline, project: self.project }
-    context[:author] = self.author if self.author
+    context = {pipeline: pipeline, project: project}
+    context[:author] = author if author
 
     context
   end
@@ -51,7 +50,7 @@ class Commit
         if commit.is_a?(Commit)
           commit
         else
-          self.new(commit, project)
+          new(commit, project)
         end
       end
     end
@@ -66,7 +65,7 @@ class Commit
       return collection unless %w[asc desc].include?(sort)
 
       collection.sort do |a, b|
-        operands = [a, b].tap { |o| o.reverse! if sort == 'desc' }
+        operands = [a, b].tap { |o| o.reverse! if sort == "desc" }
 
         attr1, attr2 = operands.first.public_send(order_by), operands.second.public_send(order_by) # rubocop:disable PublicSend
 
@@ -83,7 +82,7 @@ class Commit
     def max_diff_options
       {
         max_files: DIFF_HARD_LIMIT_FILES,
-        max_lines: DIFF_HARD_LIMIT_LINES
+        max_lines: DIFF_HARD_LIMIT_LINES,
       }
     end
 
@@ -97,14 +96,14 @@ class Commit
     end
 
     def lazy(project, oid)
-      BatchLoader.for({ project: project, oid: oid }).batch do |items, loader|
+      BatchLoader.for({project: project, oid: oid}).batch do |items, loader|
         items_by_project = items.group_by { |i| i[:project] }
 
         items_by_project.each do |project, commit_ids|
           oids = commit_ids.map { |i| i[:oid] }
 
           project.repository.commits_by(oids: oids).each do |commit|
-            loader.call({ project: commit.project, oid: commit.id }, commit) if commit
+            loader.call({project: commit.project, oid: commit.id}, commit) if commit
           end
         end
       end
@@ -139,7 +138,7 @@ class Commit
   end
 
   def self.reference_prefix
-    '@'
+    "@"
   end
 
   # Pattern used to extract commit references from text
@@ -180,7 +179,7 @@ class Commit
 
     # Use three dots instead of the ellipsis Unicode character because
     # some clients show the raw Unicode value in the merge commit.
-    full_title.truncate(81, separator: ' ', omission: '...')
+    full_title.truncate(81, separator: " ", omission: "...")
   end
 
   # Returns the full commits title
@@ -214,8 +213,8 @@ class Commit
       url: Gitlab::UrlBuilder.build(self),
       author: {
         name: author_name,
-        email: author_email
-      }
+        email: author_email,
+      },
     }
 
     if with_changed_files
@@ -227,7 +226,7 @@ class Commit
 
   # Discover issues should be closed when this commit is pushed to a project's
   # default branch.
-  def closes_issues(current_user = self.committer)
+  def closes_issues(current_user = committer)
     Gitlab::ClosingIssueExtractor.new(project, current_user).closed_by_message(safe_message)
   end
 
@@ -261,12 +260,12 @@ class Commit
 
   def parent
     strong_memoize(:parent) do
-      project.commit_by(oid: self.parent_id) if self.parent_id
+      project.commit_by(oid: parent_id) if parent_id
     end
   end
 
   def notes
-    project.notes.for_commit_id(self.id)
+    project.notes.for_commit_id(id)
   end
 
   def discussion_notes
@@ -295,8 +294,8 @@ class Commit
 
   def diff_refs
     Gitlab::Diff::DiffRefs.new(
-      base_sha: self.parent_id || Gitlab::Git::BLANK_SHA,
-      head_sha: self.sha
+      base_sha: parent_id || Gitlab::Git::BLANK_SHA,
+      head_sha: sha
     )
   end
 
@@ -349,7 +348,7 @@ class Commit
       if commits_in_merge_request.present?
         message_body << ""
 
-        commits_in_merge_request.reverse.each do |commit_in_merge|
+        commits_in_merge_request.reverse_each do |commit_in_merge|
           message_body << "#{commit_in_merge.short_id} #{commit_in_merge.title}"
         end
       end
@@ -359,7 +358,7 @@ class Commit
   end
 
   def cherry_pick_message(user)
-    %Q{#{message}\n\n#{cherry_pick_description(user)}}
+    %(#{message}\n\n#{cherry_pick_description(user)})
   end
 
   def revert_description(user)
@@ -371,7 +370,7 @@ class Commit
   end
 
   def revert_message(user)
-    %Q{Revert "#{title.strip}"\n\n#{revert_description(user)}}
+    %(Revert "#{title.strip}"\n\n#{revert_description(user)})
   end
 
   def reverts_commit?(commit, user)
@@ -384,9 +383,9 @@ class Commit
 
   def merged_merge_request(current_user)
     # Memoize with per-user access check
-    @merged_merge_request_hash ||= Hash.new do |hash, user|
+    @merged_merge_request_hash ||= Hash.new { |hash, user|
       hash[user] = merged_merge_request_no_cache(user)
-    end
+    }
 
     @merged_merge_request_hash[current_user]
   end
@@ -403,7 +402,7 @@ class Commit
   end
 
   def change_type_title(user)
-    merged_merge_request?(user) ? 'merge request' : 'commit'
+    merged_merge_request?(user) ? "merge request" : "commit"
   end
 
   # Get the URI type of the given path
@@ -489,7 +488,7 @@ class Commit
   end
 
   def repo_changes
-    changes = { added: [], modified: [], removed: [] }
+    changes = {added: [], modified: [], removed: []}
 
     raw_deltas.each do |diff|
       if diff.deleted_file

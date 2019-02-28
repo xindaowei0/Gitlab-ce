@@ -1,6 +1,6 @@
-require 'rails_helper'
+require "rails_helper"
 
-describe 'Projects > Show > Developer views empty project instructions' do
+describe "Projects > Show > Developer views empty project instructions" do
   let(:project) { create(:project, :empty_repo) }
   let(:developer) { create(:user) }
 

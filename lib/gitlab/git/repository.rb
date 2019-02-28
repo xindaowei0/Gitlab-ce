@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require 'tempfile'
-require 'forwardable'
+require "tempfile"
+require "forwardable"
 require "rubygems/package"
 
 module Gitlab
@@ -17,11 +17,11 @@ module Gitlab
       # In https://gitlab.com/gitlab-org/gitaly/merge_requests/698
       # We copied these two prefixes into gitaly-go, so don't change these
       # or things will break! (REBASE_WORKTREE_PREFIX and SQUASH_WORKTREE_PREFIX)
-      REBASE_WORKTREE_PREFIX = 'rebase'.freeze
-      SQUASH_WORKTREE_PREFIX = 'squash'.freeze
-      GITALY_INTERNAL_URL = 'ssh://gitaly/internal.git'.freeze
+      REBASE_WORKTREE_PREFIX = "rebase"
+      SQUASH_WORKTREE_PREFIX = "squash"
+      GITALY_INTERNAL_URL = "ssh://gitaly/internal.git"
       GITLAB_PROJECTS_TIMEOUT = Gitlab.config.gitlab_shell.git_timeout
-      EMPTY_REPOSITORY_CHECKSUM = '0000000000000000000000000000000000000000'.freeze
+      EMPTY_REPOSITORY_CHECKSUM = "0000000000000000000000000000000000000000"
 
       NoRepository = Class.new(StandardError)
       InvalidRepository = Class.new(StandardError)
@@ -35,7 +35,7 @@ module Gitlab
 
       class << self
         def create_hooks(repo_path, global_hooks_path)
-          local_hooks_path = File.join(repo_path, 'hooks')
+          local_hooks_path = File.join(repo_path, "hooks")
           real_local_hooks_path = :not_found
 
           begin
@@ -50,7 +50,8 @@ module Gitlab
               # Move the existing hooks somewhere safe
               FileUtils.mv(
                 local_hooks_path,
-                "#{local_hooks_path}.old.#{Time.now.to_i}")
+                "#{local_hooks_path}.old.#{Time.now.to_i}"
+              )
             end
 
             # Create the hooks symlink
@@ -74,7 +75,7 @@ module Gitlab
       # has to be performed on the object pools to update the remote names.
       # Else the pool can't be updated anymore and is left in an inconsistent
       # state.
-      alias_method :object_pool_remote_name, :gl_repository
+      alias object_pool_remote_name gl_repository
 
       # This initializer method is only used on the client side (gitlab-ce).
       # Gitaly-ruby uses a different initializer.
@@ -91,7 +92,7 @@ module Gitlab
         other.is_a?(self.class) && [storage, relative_path] == [other.storage, other.relative_path]
       end
 
-      alias_method :eql?, :==
+      alias eql? ==
 
       def hash
         [self.class, storage, relative_path].hash
@@ -168,7 +169,7 @@ module Gitlab
       #   /refs/git-as-svn/*
       #   /refs/pulls/*
       # This refs by default not visible in project page and not cloned to client side.
-      alias_method :has_visible_content?, :has_local_branches?
+      alias has_visible_content? has_local_branches?
 
       # Returns the number of valid tags
       def tag_count
@@ -238,10 +239,10 @@ module Gitlab
         prefix = archive_prefix(ref, commit.id, project_path, append_sha: append_sha)
 
         {
-          'ArchivePrefix' => prefix,
-          'ArchivePath' => archive_file_path(storage_path, commit.id, prefix, format),
-          'CommitId' => commit.id,
-          'GitalyRepository' => gitaly_repository.to_h
+          "ArchivePrefix" => prefix,
+          "ArchivePath" => archive_file_path(storage_path, commit.id, prefix, format),
+          "CommitId" => commit.id,
+          "GitalyRepository" => gitaly_repository.to_h,
         }
       end
 
@@ -250,12 +251,12 @@ module Gitlab
       def archive_prefix(ref, sha, project_path, append_sha:)
         append_sha = (ref != sha) if append_sha.nil?
 
-        formatted_ref = ref.tr('/', '-')
+        formatted_ref = ref.tr("/", "-")
 
         prefix_segments = [project_path, formatted_ref]
         prefix_segments << sha if append_sha
 
-        prefix_segments.join('-')
+        prefix_segments.join("-")
       end
       private :archive_prefix
 
@@ -291,7 +292,7 @@ module Gitlab
           end
 
         file_name = "#{name}.#{extension}"
-        File.join(storage_path, self.gl_repository, sha, file_name)
+        File.join(storage_path, gl_repository, sha, file_name)
       end
       private :archive_file_path
 
@@ -321,7 +322,7 @@ module Gitlab
           skip_merges: false,
           after: nil,
           before: nil,
-          all: false
+          all: false,
         }
 
         options = default_options.merge(options)
@@ -417,9 +418,9 @@ module Gitlab
 
         return [] unless root_sha
 
-        branches = wrapped_gitaly_errors do
+        branches = wrapped_gitaly_errors {
           gitaly_merged_branch_names(branch_names, root_sha)
-        end
+        }
 
         Set.new(branches)
       end
@@ -439,9 +440,9 @@ module Gitlab
           return empty_diff_stats
         end
 
-        stats = wrapped_gitaly_errors do
+        stats = wrapped_gitaly_errors {
           gitaly_commit_client.diff_stats(left_id, right_id)
-        end
+        }
 
         Gitlab::Git::DiffStatsCollection.new(stats)
       rescue CommandError, TypeError
@@ -581,7 +582,7 @@ module Gitlab
           branch_name: branch_name,
           message: message,
           start_branch_name: start_branch_name,
-          start_repository: start_repository
+          start_repository: start_repository,
         }
 
         wrapped_gitaly_errors do
@@ -596,7 +597,7 @@ module Gitlab
           branch_name: branch_name,
           message: message,
           start_branch_name: start_branch_name,
-          start_repository: start_repository
+          start_repository: start_repository,
         }
 
         wrapped_gitaly_errors do
@@ -610,7 +611,7 @@ module Gitlab
           submodule: submodule,
           commit_sha: commit_sha,
           branch: branch,
-          message: message
+          message: message,
         }
 
         wrapped_gitaly_errors do
@@ -753,7 +754,7 @@ module Gitlab
       end
 
       # Refactoring aid; allows us to copy code from app/models/repository.rb
-      def commit(ref = 'HEAD')
+      def commit(ref = "HEAD")
         Gitlab::Git::Commit.find(self, ref)
       end
 
@@ -818,10 +819,10 @@ module Gitlab
       def rebase(user, rebase_id, branch:, branch_sha:, remote_repository:, remote_branch:)
         wrapped_gitaly_errors do
           gitaly_operation_client.user_rebase(user, rebase_id,
-                                            branch: branch,
-                                            branch_sha: branch_sha,
-                                            remote_repository: remote_repository,
-                                            remote_branch: remote_branch)
+            branch: branch,
+            branch_sha: branch_sha,
+            remote_repository: remote_repository,
+            remote_branch: remote_branch)
         end
       end
 
@@ -834,7 +835,7 @@ module Gitlab
       def squash(user, squash_id, branch:, start_sha:, end_sha:, author:, message:)
         wrapped_gitaly_errors do
           gitaly_operation_client.user_squash(user, squash_id, branch,
-              start_sha, end_sha, author, message)
+            start_sha, end_sha, author, message)
         end
       end
 
@@ -855,12 +856,13 @@ module Gitlab
       def multi_action(
         user, branch_name:, message:, actions:,
         author_email: nil, author_name: nil,
-        start_branch_name: nil, start_repository: self)
+        start_branch_name: nil, start_repository: self
+      )
 
         wrapped_gitaly_errors do
           gitaly_operation_client.user_commit_files(user, branch_name,
-              message, actions, author_email, author_name,
-              start_branch_name, start_repository)
+            message, actions, author_email, author_name,
+            start_branch_name, start_repository)
         end
       end
 
@@ -868,9 +870,9 @@ module Gitlab
         return unless full_path.present?
 
         # This guard avoids Gitaly log/error spam
-        raise NoRepository, 'repository does not exist' unless exists?
+        raise NoRepository, "repository does not exist" unless exists?
 
-        set_config('gitlab.fullpath' => full_path)
+        set_config("gitlab.fullpath" => full_path)
       end
 
       def set_config(entries)
@@ -925,7 +927,7 @@ module Gitlab
         Rails.logger.error("Unable to clean repository on storage #{storage} with relative path #{relative_path}: #{e.message}")
         Gitlab::Metrics.counter(
           :failed_repository_cleanup_total,
-          'Number of failed repository cleanup events'
+          "Number of failed repository cleanup events"
         ).increment
       end
 
@@ -1038,12 +1040,12 @@ module Gitlab
 
         return unless commit_object && commit_object.type == :COMMIT
 
-        gitmodules = gitaly_commit_client.tree_entry(ref, '.gitmodules', Gitlab::Git::Blob::MAX_DATA_DISPLAY_SIZE)
+        gitmodules = gitaly_commit_client.tree_entry(ref, ".gitmodules", Gitlab::Git::Blob::MAX_DATA_DISPLAY_SIZE)
         return unless gitmodules
 
         found_module = GitmodulesParser.new(gitmodules.data).parse[path]
 
-        found_module && found_module['url']
+        found_module && found_module["url"]
       end
 
       # Returns true if the given ref name exists

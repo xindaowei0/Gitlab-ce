@@ -13,14 +13,14 @@ module Gitlab
         end
 
         def parameters(request, _)
-          proxy_start = request.env['HTTP_GITLAB_WORKHORSE_PROXY_START'].presence
+          proxy_start = request.env["HTTP_GITLAB_WORKHORSE_PROXY_START"].presence
 
           return {} unless proxy_start && start_time
 
           # Time in milliseconds since gitlab-workhorse started the request
           duration = (start_time.to_f * 1_000 - proxy_start.to_f / 1_000_000).round(2)
 
-          { 'queue_duration': duration }
+          {'queue_duration': duration}
         end
       end
     end

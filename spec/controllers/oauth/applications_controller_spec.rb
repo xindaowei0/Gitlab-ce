@@ -1,21 +1,21 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Oauth::ApplicationsController do
   let(:user) { create(:user) }
 
-  context 'project members' do
+  context "project members" do
     before do
       sign_in(user)
     end
 
-    describe 'GET #index' do
-      it 'shows list of applications' do
+    describe "GET #index" do
+      it "shows list of applications" do
         get :index
 
         expect(response).to have_gitlab_http_status(200)
       end
 
-      it 'shows list of applications' do
+      it "shows list of applications" do
         disable_user_oauth
 
         get :index
@@ -24,15 +24,15 @@ describe Oauth::ApplicationsController do
       end
     end
 
-    describe 'POST #create' do
-      it 'creates an application' do
+    describe "POST #create" do
+      it "creates an application" do
         post :create, params: oauth_params
 
         expect(response).to have_gitlab_http_status(302)
         expect(response).to redirect_to(oauth_application_path(Doorkeeper::Application.last))
       end
 
-      it 'redirects back to profile page if OAuth applications are disabled' do
+      it "redirects back to profile page if OAuth applications are disabled" do
         disable_user_oauth
 
         post :create, params: oauth_params
@@ -41,20 +41,20 @@ describe Oauth::ApplicationsController do
         expect(response).to redirect_to(profile_path)
       end
 
-      context 'redirect_uri' do
+      context "redirect_uri" do
         render_views
 
-        it 'shows an error for a forbidden URI' do
+        it "shows an error for a forbidden URI" do
           invalid_uri_params = {
             doorkeeper_application: {
-              name: 'foo',
-              redirect_uri: 'javascript://alert()'
-            }
+              name: "foo",
+              redirect_uri: "javascript://alert()",
+            },
           }
 
           post :create, params: invalid_uri_params
 
-          expect(response.body).to include 'Redirect URI is forbidden by the server'
+          expect(response.body).to include "Redirect URI is forbidden by the server"
         end
       end
     end
@@ -67,9 +67,9 @@ describe Oauth::ApplicationsController do
   def oauth_params
     {
       doorkeeper_application: {
-        name: 'foo',
-        redirect_uri: 'http://example.org'
-      }
+        name: "foo",
+        redirect_uri: "http://example.org",
+      },
     }
   end
 end

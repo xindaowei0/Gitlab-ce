@@ -32,7 +32,7 @@ class Projects::NotesController < Projects::ApplicationController
     else
       render json: {
         resolved_by: note.resolved_by.try(:name),
-        discussion_headline_html: (view_to_html_string('discussions/_headline', discussion: discussion) if discussion)
+        discussion_headline_html: (view_to_html_string("discussions/_headline", discussion: discussion) if discussion),
       }
     end
   end
@@ -48,7 +48,7 @@ class Projects::NotesController < Projects::ApplicationController
       render_json_with_notes_serializer
     else
       render json: {
-        discussion_headline_html: (view_to_html_string('discussions/_headline', discussion: discussion) if discussion)
+        discussion_headline_html: (view_to_html_string("discussions/_headline", discussion: discussion) if discussion),
       }
     end
   end
@@ -65,7 +65,7 @@ class Projects::NotesController < Projects::ApplicationController
     @note ||= @project.notes.find(params[:id])
   end
 
-  alias_method :awardable, :note
+  alias awardable note
 
   def finder_params
     params.merge(last_fetched_at: last_fetched_at, notes_filter: notes_filter)
@@ -86,6 +86,6 @@ class Projects::NotesController < Projects::ApplicationController
   end
 
   def whitelist_query_limiting
-    Gitlab::QueryLimiting.whitelist('https://gitlab.com/gitlab-org/gitlab-ce/issues/42383')
+    Gitlab::QueryLimiting.whitelist("https://gitlab.com/gitlab-org/gitlab-ce/issues/42383")
   end
 end

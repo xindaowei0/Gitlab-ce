@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_dependency 'gitlab/utils'
+require_dependency "gitlab/utils"
 
 module Gitlab
   module Utils
@@ -10,7 +10,8 @@ module Gitlab
           extension = new(klass)
           parents = extension.parents_for(klass)
           extension.verify_method!(
-            klass: klass, parents: parents, method_name: method_name, sub_method_arity: arity)
+            klass: klass, parents: parents, method_name: method_name, sub_method_arity: arity
+          )
         end
 
         attr_reader :subject
@@ -33,15 +34,16 @@ module Gitlab
                 klass: klass,
                 parents: parents,
                 method_name: method_name,
-                sub_method_arity: arity)
+                sub_method_arity: arity
+              )
             end
           end
         end
 
         def verify_method!(klass:, parents:, method_name:, sub_method_arity:)
-          overridden_parent = parents.find do |parent|
+          overridden_parent = parents.find { |parent|
             instance_method_defined?(parent, method_name)
-          end
+          }
 
           raise NotImplementedError.new("#{klass}\##{method_name} doesn't exist!") unless overridden_parent
 
@@ -61,7 +63,7 @@ module Gitlab
         end
 
         def verify_override?(method_name)
-          method_names.has_key?(method_name)
+          method_names.key?(method_name)
         end
 
         private
@@ -117,7 +119,7 @@ module Gitlab
       # This would make sure we're overriding something. See:
       # https://gitlab.com/gitlab-org/gitlab-ee/issues/1819
       def override(method_name)
-        return unless ENV['STATIC_VERIFICATION']
+        return unless ENV["STATIC_VERIFICATION"]
 
         Override.extensions[self] ||= Extension.new(self)
         Override.extensions[self].add_method_name(method_name)
@@ -126,7 +128,7 @@ module Gitlab
       def method_added(method_name)
         super
 
-        return unless ENV['STATIC_VERIFICATION']
+        return unless ENV["STATIC_VERIFICATION"]
         return unless Override.extensions[self]&.verify_override?(method_name)
 
         method_arity = instance_method(method_name).arity
@@ -156,7 +158,7 @@ module Gitlab
       end
 
       def queue_verification(base)
-        return unless ENV['STATIC_VERIFICATION']
+        return unless ENV["STATIC_VERIFICATION"]
 
         if base.is_a?(Class) # We could check for Class in `override`
           # This could be `nil` if `override` was never called

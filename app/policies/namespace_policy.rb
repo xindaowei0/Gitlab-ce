@@ -3,7 +3,7 @@
 class NamespacePolicy < BasePolicy
   rule { anonymous }.prevent_all
 
-  condition(:personal_project, scope: :subject) { @subject.kind == 'user' }
+  condition(:personal_project, scope: :subject) { @subject.kind == "user" }
   condition(:can_create_personal_project, scope: :user) { @user.can_create_project? }
   condition(:owner) { @subject.owner == @user }
 

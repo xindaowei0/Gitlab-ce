@@ -7,10 +7,10 @@ module Banzai
     # so they can be lazy loaded.
     class ImageLazyLoadFilter < HTML::Pipeline::Filter
       def call
-        doc.xpath('descendant-or-self::img').each do |img|
-          img.add_class('lazy')
-          img['data-src'] = img['src']
-          img['src'] = LazyImageTagHelper.placeholder_image
+        doc.xpath("descendant-or-self::img").each do |img|
+          img.add_class("lazy")
+          img["data-src"] = img["src"]
+          img["src"] = LazyImageTagHelper.placeholder_image
         end
 
         doc

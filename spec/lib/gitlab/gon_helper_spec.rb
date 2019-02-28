@@ -1,17 +1,17 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::GonHelper do
   let(:helper) do
-    Class.new do
+    Class.new {
       include Gitlab::GonHelper
-    end.new
+    }.new
   end
 
-  describe '#push_frontend_feature_flag' do
-    it 'pushes a feature flag to the frontend' do
-      gon = instance_double('gon')
+  describe "#push_frontend_feature_flag" do
+    it "pushes a feature flag to the frontend" do
+      gon = instance_double("gon")
 
       allow(helper)
         .to receive(:gon)
@@ -24,14 +24,14 @@ describe Gitlab::GonHelper do
 
       expect(gon)
         .to receive(:push)
-        .with({ features: { 'myFeatureFlag' => true } }, true)
+        .with({features: {"myFeatureFlag" => true}}, true)
 
       helper.push_frontend_feature_flag(:my_feature_flag, 10)
     end
   end
 
-  describe '#default_avatar_url' do
-    it 'returns an absolute URL' do
+  describe "#default_avatar_url" do
+    it "returns an absolute URL" do
       url = helper.default_avatar_url
 
       expect(url).to match(/^http/)

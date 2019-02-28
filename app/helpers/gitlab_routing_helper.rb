@@ -154,17 +154,17 @@ module GitlabRoutingHelper
   # Artifacts
 
   def artifacts_action_path(path, project, build)
-    action, path_params = path.split('/', 2)
+    action, path_params = path.split("/", 2)
     args = [project, build, path_params]
 
     case action
-    when 'download'
+    when "download"
       download_project_job_artifacts_path(*args)
-    when 'browse'
+    when "browse"
       browse_project_job_artifacts_path(*args)
-    when 'file'
+    when "file"
       file_project_job_artifacts_path(*args)
-    when 'raw'
+    when "raw"
       raw_project_job_artifacts_path(*args)
     end
   end

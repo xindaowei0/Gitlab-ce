@@ -1,8 +1,8 @@
-require 'rails_helper'
+require "rails_helper"
 
 describe Banzai::Pipeline::WikiPipeline do
-  describe 'TableOfContents' do
-    it 'replaces the tag with the TableOfContentsFilter result' do
+  describe "TableOfContents" do
+    it "replaces the tag with the TableOfContentsFilter result" do
       markdown = <<-MD.strip_heredoc
           [[_TOC_]]
 
@@ -14,13 +14,13 @@ describe Banzai::Pipeline::WikiPipeline do
       result = described_class.call(markdown, project: spy, project_wiki: spy)
 
       aggregate_failures do
-        expect(result[:output].text).not_to include '[['
-        expect(result[:output].text).not_to include 'TOC'
+        expect(result[:output].text).not_to include "[["
+        expect(result[:output].text).not_to include "TOC"
         expect(result[:output].to_html).to include(result[:toc])
       end
     end
 
-    it 'is case-sensitive' do
+    it "is case-sensitive" do
       markdown = <<-MD.strip_heredoc
           [[_toc_]]
 
@@ -31,10 +31,10 @@ describe Banzai::Pipeline::WikiPipeline do
 
       output = described_class.to_html(markdown, project: spy, project_wiki: spy)
 
-      expect(output).to include('[[<em>toc</em>]]')
+      expect(output).to include("[[<em>toc</em>]]")
     end
 
-    it 'handles an empty pipeline result' do
+    it "handles an empty pipeline result" do
       # No Markdown headers in this doc, so `result[:toc]` will be empty
       markdown = <<-MD.strip_heredoc
           [[_TOC_]]
@@ -45,8 +45,8 @@ describe Banzai::Pipeline::WikiPipeline do
       output = described_class.to_html(markdown, project: spy, project_wiki: spy)
 
       aggregate_failures do
-        expect(output).not_to include('<ul>')
-        expect(output).not_to include('[[<em>TOC</em>]]')
+        expect(output).not_to include("<ul>")
+        expect(output).not_to include("[[<em>TOC</em>]]")
       end
     end
   end
@@ -55,10 +55,10 @@ describe Banzai::Pipeline::WikiPipeline do
     let(:namespace) { create(:namespace, name: "wiki_link_ns") }
     let(:project)   { create(:project, :public, name: "wiki_link_project", namespace: namespace) }
     let(:project_wiki) { ProjectWiki.new(project, double(:user)) }
-    let(:page) { build(:wiki_page, wiki: project_wiki, page: OpenStruct.new(url_path: 'nested/twice/start-page')) }
+    let(:page) { build(:wiki_page, wiki: project_wiki, page: OpenStruct.new(url_path: "nested/twice/start-page")) }
 
-    { "when GitLab is hosted at a root URL" => '/',
-      "when GitLab is hosted at a relative URL" => '/nested/relative/gitlab' }.each do |test_name, relative_url_root|
+    {"when GitLab is hosted at a root URL" => "/",
+     "when GitLab is hosted at a relative URL" => "/nested/relative/gitlab",}.each do |test_name, relative_url_root|
       context test_name do
         before do
           allow(Gitlab.config.gitlab).to receive(:relative_url_root).and_return(relative_url_root)
@@ -114,14 +114,14 @@ describe Banzai::Pipeline::WikiPipeline do
           end
 
           describe "when creating non-hierarchical links" do
-            it 'rewrites non-file links to be at the scope of the wiki root' do
+            it "rewrites non-file links to be at the scope of the wiki root" do
               markdown = "[Link to Page](page)"
               output = described_class.to_html(markdown, project: project, project_wiki: project_wiki, page_slug: page.slug)
 
               expect(output).to include("href=\"#{relative_url_root}/wiki_link_ns/wiki_link_project/wikis/page\"")
             end
 
-            it 'rewrites non-file links (with spaces) to be at the scope of the wiki root' do
+            it "rewrites non-file links (with spaces) to be at the scope of the wiki root" do
               markdown = "[Link to Page](page slug)"
               output = described_class.to_html(markdown, project: project, project_wiki: project_wiki, page_slug: page.slug)
 
@@ -135,15 +135,15 @@ describe Banzai::Pipeline::WikiPipeline do
               expect(output).to include("href=\"#{relative_url_root}/wiki_link_ns/wiki_link_project/wikis/nested/twice/page.md\"")
             end
 
-            it 'rewrites links with anchor' do
-              markdown = '[Link to Header](start-page#title)'
+            it "rewrites links with anchor" do
+              markdown = "[Link to Header](start-page#title)"
               output = described_class.to_html(markdown, project: project, project_wiki: project_wiki, page_slug: page.slug)
 
               expect(output).to include("href=\"#{relative_url_root}/wiki_link_ns/wiki_link_project/wikis/start-page#title\"")
             end
 
-            it 'rewrites links (with spaces) with anchor' do
-              markdown = '[Link to Header](start page#title)'
+            it "rewrites links (with spaces) with anchor" do
+              markdown = "[Link to Header](start page#title)"
               output = described_class.to_html(markdown, project: project, project_wiki: project_wiki, page_slug: page.slug)
 
               expect(output).to include("href=\"#{relative_url_root}/wiki_link_ns/wiki_link_project/wikis/start%20page#title\"")
@@ -151,14 +151,14 @@ describe Banzai::Pipeline::WikiPipeline do
           end
 
           describe "when creating root links" do
-            it 'rewrites non-file links to be at the scope of the wiki root' do
+            it "rewrites non-file links to be at the scope of the wiki root" do
               markdown = "[Link to Page](/page)"
               output = described_class.to_html(markdown, project: project, project_wiki: project_wiki, page_slug: page.slug)
 
               expect(output).to include("href=\"#{relative_url_root}/wiki_link_ns/wiki_link_project/wikis/page\"")
             end
 
-            it 'rewrites file links to be at the scope of the wiki root' do
+            it "rewrites file links to be at the scope of the wiki root" do
               markdown = "[Link to Page](/page.md)"
               output = described_class.to_html(markdown, project: project, project_wiki: project_wiki, page_slug: page.slug)
 
@@ -179,20 +179,20 @@ describe Banzai::Pipeline::WikiPipeline do
     end
   end
 
-  describe 'videos' do
+  describe "videos" do
     let(:namespace) { create(:namespace, name: "wiki_link_ns") }
     let(:project)   { create(:project, :public, name: "wiki_link_project", namespace: namespace) }
     let(:project_wiki) { ProjectWiki.new(project, double(:user)) }
-    let(:page) { build(:wiki_page, wiki: project_wiki, page: OpenStruct.new(url_path: 'nested/twice/start-page')) }
+    let(:page) { build(:wiki_page, wiki: project_wiki, page: OpenStruct.new(url_path: "nested/twice/start-page")) }
 
-    it 'generates video html structure' do
+    it "generates video html structure" do
       markdown = "![video_file](video_file_name.mp4)"
       output = described_class.to_html(markdown, project: project, project_wiki: project_wiki, page_slug: page.slug)
 
       expect(output).to include('<video src="/wiki_link_ns/wiki_link_project/wikis/nested/twice/video_file_name.mp4"')
     end
 
-    it 'rewrites and replaces video links names with white spaces to %20' do
+    it "rewrites and replaces video links names with white spaces to %20" do
       markdown = "![video file](video file name.mp4)"
       output = described_class.to_html(markdown, project: project, project_wiki: project_wiki, page_slug: page.slug)
 

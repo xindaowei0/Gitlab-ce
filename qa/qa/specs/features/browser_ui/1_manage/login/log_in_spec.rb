@@ -1,7 +1,7 @@
 module QA
-  context 'Manage', :smoke do
-    describe 'basic user login' do
-      it 'user logs in using basic credentials and logs out' do
+  context "Manage", :smoke do
+    describe "basic user login" do
+      it "user logs in using basic credentials and logs out" do
         Runtime::Browser.visit(:gitlab, Page::Main::Login)
         Page::Main::Login.act { sign_in_using_credentials }
 

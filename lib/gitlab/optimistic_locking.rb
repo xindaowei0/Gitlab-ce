@@ -16,6 +16,6 @@ module Gitlab
       retry
     end
 
-    alias_method :retry_optimistic_lock, :retry_lock
+    alias retry_optimistic_lock retry_lock
   end
 end

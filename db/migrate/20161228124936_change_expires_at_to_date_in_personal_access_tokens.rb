@@ -7,7 +7,7 @@ class ChangeExpiresAtToDateInPersonalAccessTokens < ActiveRecord::Migration[4.2]
 
   # Set this constant to true if this migration requires downtime.
   DOWNTIME = true
-  DOWNTIME_REASON = 'This migration requires downtime because it alters expires_at column from datetime to date'
+  DOWNTIME_REASON = "This migration requires downtime because it alters expires_at column from datetime to date"
 
   def up
     change_column :personal_access_tokens, :expires_at, :date

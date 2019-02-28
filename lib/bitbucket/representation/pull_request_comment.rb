@@ -4,37 +4,37 @@ module Bitbucket
   module Representation
     class PullRequestComment < Comment
       def iid
-        raw['id']
+        raw["id"]
       end
 
       def file_path
-        inline.fetch('path')
+        inline.fetch("path")
       end
 
       def old_pos
-        inline.fetch('from')
+        inline.fetch("from")
       end
 
       def new_pos
-        inline.fetch('to')
+        inline.fetch("to")
       end
 
       def parent_id
-        raw.fetch('parent', {}).fetch('id', nil)
+        raw.fetch("parent", {}).fetch("id", nil)
       end
 
       def inline?
-        raw.key?('inline')
+        raw.key?("inline")
       end
 
       def has_parent?
-        raw.key?('parent')
+        raw.key?("parent")
       end
 
       private
 
       def inline
-        raw.fetch('inline', {})
+        raw.fetch("inline", {})
       end
     end
   end

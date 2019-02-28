@@ -7,7 +7,7 @@ module Ci
     attr_reader :runner
 
     JOB_QUEUE_DURATION_SECONDS_BUCKETS = [1, 3, 10, 30].freeze
-    JOBS_RUNNING_FOR_PROJECT_MAX_BUCKET = 5.freeze
+    JOBS_RUNNING_FOR_PROJECT_MAX_BUCKET = 5
 
     Result = Struct.new(:build, :valid?)
 
@@ -95,21 +95,21 @@ module Ci
     def builds_for_shared_runner
       new_builds.
         # don't run projects which have not enabled shared runners and builds
-        joins(:project).where(projects: { shared_runners_enabled: true, pending_delete: false })
-        .joins('LEFT JOIN project_features ON ci_builds.project_id = project_features.project_id')
-        .where('project_features.builds_access_level IS NULL or project_features.builds_access_level > 0').
+        joins(:project).where(projects: {shared_runners_enabled: true, pending_delete: false})
+        .joins("LEFT JOIN project_features ON ci_builds.project_id = project_features.project_id")
+        .where("project_features.builds_access_level IS NULL or project_features.builds_access_level > 0").
 
-      # Implement fair scheduling
-      # this returns builds that are ordered by number of running builds
-      # we prefer projects that don't use shared runners at all
-      joins("LEFT JOIN (#{running_builds_for_shared_runners.to_sql}) AS project_builds ON ci_builds.project_id=project_builds.project_id")
-        .order('COALESCE(project_builds.running_builds, 0) ASC', 'ci_builds.id ASC')
+        # Implement fair scheduling
+        # this returns builds that are ordered by number of running builds
+        # we prefer projects that don't use shared runners at all
+        joins("LEFT JOIN (#{running_builds_for_shared_runners.to_sql}) AS project_builds ON ci_builds.project_id=project_builds.project_id")
+        .order("COALESCE(project_builds.running_builds, 0) ASC", "ci_builds.id ASC")
     end
     # rubocop: enable CodeReuse/ActiveRecord
 
     # rubocop: disable CodeReuse/ActiveRecord
     def builds_for_project_runner
-      new_builds.where(project: runner.projects.without_deleted.with_builds_enabled).order('id ASC')
+      new_builds.where(project: runner.projects.without_deleted.with_builds_enabled).order("id ASC")
     end
     # rubocop: enable CodeReuse/ActiveRecord
 
@@ -123,14 +123,14 @@ module Ci
         .with_group_runners_enabled
         .with_builds_enabled
         .without_deleted
-      new_builds.where(project: projects).order('id ASC')
+      new_builds.where(project: projects).order("id ASC")
     end
     # rubocop: enable CodeReuse/ActiveRecord
 
     # rubocop: disable CodeReuse/ActiveRecord
     def running_builds_for_shared_runners
       Ci::Build.running.where(runner: Ci::Runner.instance_type)
-        .group(:project_id).select(:project_id, 'count(*) AS running_builds')
+        .group(:project_id).select(:project_id, "count(*) AS running_builds")
     end
     # rubocop: enable CodeReuse/ActiveRecord
 
@@ -146,8 +146,8 @@ module Ci
     end
 
     def register_success(job)
-      labels = { shared_runner: runner.instance_type?,
-                 jobs_running_for_project: jobs_running_for_project(job) }
+      labels = {shared_runner: runner.instance_type?,
+                jobs_running_for_project: jobs_running_for_project(job),}
 
       job_queue_duration_seconds.observe(labels, Time.now - job.queued_at) unless job.queued_at.nil?
       attempt_counter.increment
@@ -155,11 +155,11 @@ module Ci
 
     # rubocop: disable CodeReuse/ActiveRecord
     def jobs_running_for_project(job)
-      return '+Inf' unless runner.instance_type?
+      return "+Inf" unless runner.instance_type?
 
       # excluding currently started job
       running_jobs_count = job.project.builds.running.where(runner: Ci::Runner.instance_type)
-                              .limit(JOBS_RUNNING_FOR_PROJECT_MAX_BUCKET + 1).count - 1
+        .limit(JOBS_RUNNING_FOR_PROJECT_MAX_BUCKET + 1).count - 1
       running_jobs_count < JOBS_RUNNING_FOR_PROJECT_MAX_BUCKET ? running_jobs_count : "#{JOBS_RUNNING_FOR_PROJECT_MAX_BUCKET}+"
     end
     # rubocop: enable CodeReuse/ActiveRecord
@@ -173,7 +173,7 @@ module Ci
     end
 
     def job_queue_duration_seconds
-      @job_queue_duration_seconds ||= Gitlab::Metrics.histogram(:job_queue_duration_seconds, 'Request handling execution time', {}, JOB_QUEUE_DURATION_SECONDS_BUCKETS)
+      @job_queue_duration_seconds ||= Gitlab::Metrics.histogram(:job_queue_duration_seconds, "Request handling execution time", {}, JOB_QUEUE_DURATION_SECONDS_BUCKETS)
     end
   end
 end

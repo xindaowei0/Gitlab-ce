@@ -4,11 +4,11 @@ module VisibilityLevelHelper
   def visibility_level_color(level)
     case level
     when Gitlab::VisibilityLevel::PRIVATE
-      'vs-private'
+      "vs-private"
     when Gitlab::VisibilityLevel::INTERNAL
-      'vs-internal'
+      "vs-internal"
     when Gitlab::VisibilityLevel::PUBLIC
-      'vs-public'
+      "vs-public"
     end
   end
 
@@ -97,7 +97,7 @@ module VisibilityLevelHelper
       instructions << errors[:instruction]
     end
 
-    reasons = reasons.any? ? ' because ' + reasons.to_sentence : ''
+    reasons = reasons.any? ? " because " + reasons.to_sentence : ""
     "This project cannot be #{level_name}#{reasons}.#{instructions.join}".html_safe
   end
 
@@ -123,7 +123,7 @@ module VisibilityLevelHelper
       instructions << errors[:instruction]
     end
 
-    reasons = reasons.any? ? ' because ' + reasons.to_sentence : ''
+    reasons = reasons.any? ? " because " + reasons.to_sentence : ""
     "This group cannot be #{level_name}#{reasons}.#{instructions.join}".html_safe
   end
 
@@ -155,9 +155,9 @@ module VisibilityLevelHelper
     Gitlab::CurrentSettings.restricted_visibility_levels || []
   end
 
-  delegate  :default_project_visibility,
-            :default_group_visibility,
-            to: :'Gitlab::CurrentSettings.current_application_settings'
+  delegate :default_project_visibility,
+    :default_group_visibility,
+    to: :'Gitlab::CurrentSettings.current_application_settings'
 
   def disallowed_visibility_level?(form_model, level)
     return false unless form_model.respond_to?(:visibility_level_allowed?)
@@ -169,9 +169,9 @@ module VisibilityLevelHelper
 
   def visibility_level_errors_for_group(group, level_name)
     group_name = link_to group.name, group_path(group)
-    change_visiblity = link_to 'change the visibility', edit_group_path(group)
+    change_visiblity = link_to "change the visibility", edit_group_path(group)
 
-    { reason: "the visibility of #{group_name} is #{group.visibility}",
-      instruction: " To make this group #{level_name}, you must first #{change_visiblity} of the parent group." }
+    {reason: "the visibility of #{group_name} is #{group.visibility}",
+     instruction: " To make this group #{level_name}, you must first #{change_visiblity} of the parent group.",}
   end
 end

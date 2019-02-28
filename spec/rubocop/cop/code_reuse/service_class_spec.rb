@@ -1,16 +1,16 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
-require 'rubocop'
-require 'rubocop/rspec/support'
-require_relative '../../../../rubocop/cop/code_reuse/service_class'
+require "spec_helper"
+require "rubocop"
+require "rubocop/rspec/support"
+require_relative "../../../../rubocop/cop/code_reuse/service_class"
 
 describe RuboCop::Cop::CodeReuse::ServiceClass do
   include CopHelper
 
   subject(:cop) { described_class.new }
 
-  it 'flags the use of a Service class in a Finder' do
+  it "flags the use of a Service class in a Finder" do
     allow(cop)
       .to receive(:in_finder?)
       .and_return(true)
@@ -25,7 +25,7 @@ describe RuboCop::Cop::CodeReuse::ServiceClass do
     SOURCE
   end
 
-  it 'flags the use of a Service class in a Presenter' do
+  it "flags the use of a Service class in a Presenter" do
     allow(cop)
       .to receive(:in_presenter?)
       .and_return(true)
@@ -40,7 +40,7 @@ describe RuboCop::Cop::CodeReuse::ServiceClass do
     SOURCE
   end
 
-  it 'flags the use of a Service class in a Serializer' do
+  it "flags the use of a Service class in a Serializer" do
     allow(cop)
       .to receive(:in_serializer?)
       .and_return(true)
@@ -55,7 +55,7 @@ describe RuboCop::Cop::CodeReuse::ServiceClass do
     SOURCE
   end
 
-  it 'flags the use of a Service class in a model' do
+  it "flags the use of a Service class in a model" do
     allow(cop)
       .to receive(:in_model?)
       .and_return(true)
@@ -77,7 +77,7 @@ describe RuboCop::Cop::CodeReuse::ServiceClass do
     SOURCE
   end
 
-  it 'does not flag the use of a Service class in a regular class' do
+  it "does not flag the use of a Service class in a regular class" do
     expect_no_offenses(<<~SOURCE)
       class Foo
         def execute

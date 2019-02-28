@@ -1,47 +1,47 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe Subscribable, 'Subscribable' do
+describe Subscribable, "Subscribable" do
   let(:project)  { create(:project) }
   let(:resource) { create(:issue, project: project) }
   let(:user_1)   { create(:user) }
 
-  describe '#subscribed?' do
-    context 'without user' do
-      it 'returns false' do
+  describe "#subscribed?" do
+    context "without user" do
+      it "returns false" do
         expect(resource.subscribed?(nil, project)).to be_falsey
       end
     end
 
-    context 'without project' do
-      it 'returns false when no subscription exists' do
+    context "without project" do
+      it "returns false when no subscription exists" do
         expect(resource.subscribed?(user_1)).to be_falsey
       end
 
-      it 'returns true when a subcription exists and subscribed is true' do
+      it "returns true when a subcription exists and subscribed is true" do
         resource.subscriptions.create(user: user_1, subscribed: true)
 
         expect(resource.subscribed?(user_1)).to be_truthy
       end
 
-      it 'returns false when a subcription exists and subscribed is false' do
+      it "returns false when a subcription exists and subscribed is false" do
         resource.subscriptions.create(user: user_1, subscribed: false)
 
         expect(resource.subscribed?(user_1)).to be_falsey
       end
     end
 
-    context 'with project' do
-      it 'returns false when no subscription exists' do
+    context "with project" do
+      it "returns false when no subscription exists" do
         expect(resource.subscribed?(user_1, project)).to be_falsey
       end
 
-      it 'returns true when a subcription exists and subscribed is true' do
+      it "returns true when a subcription exists and subscribed is true" do
         resource.subscriptions.create(user: user_1, project: project, subscribed: true)
 
         expect(resource.subscribed?(user_1, project)).to be_truthy
       end
 
-      it 'returns false when a subcription exists and subscribed is false' do
+      it "returns false when a subcription exists and subscribed is false" do
         resource.subscriptions.create(user: user_1, project: project, subscribed: false)
 
         expect(resource.subscribed?(user_1, project)).to be_falsey
@@ -49,12 +49,12 @@ describe Subscribable, 'Subscribable' do
     end
   end
 
-  describe '#subscribers' do
-    it 'returns [] when no subcribers exists' do
+  describe "#subscribers" do
+    it "returns [] when no subcribers exists" do
       expect(resource.subscribers(project)).to be_empty
     end
 
-    it 'returns the subscribed users' do
+    it "returns the subscribed users" do
       user_2 = create(:user)
       resource.subscriptions.create(user: user_1, subscribed: true)
       resource.subscriptions.create(user: user_2, project: project, subscribed: true)
@@ -64,9 +64,9 @@ describe Subscribable, 'Subscribable' do
     end
   end
 
-  describe '#toggle_subscription' do
-    context 'without project' do
-      it 'toggles the current subscription state for the given user' do
+  describe "#toggle_subscription" do
+    context "without project" do
+      it "toggles the current subscription state for the given user" do
         expect(resource.subscribed?(user_1)).to be_falsey
 
         resource.toggle_subscription(user_1)
@@ -75,8 +75,8 @@ describe Subscribable, 'Subscribable' do
       end
     end
 
-    context 'with project' do
-      it 'toggles the current subscription state for the given user' do
+    context "with project" do
+      it "toggles the current subscription state for the given user" do
         expect(resource.subscribed?(user_1, project)).to be_falsey
 
         resource.toggle_subscription(user_1, project)
@@ -86,9 +86,9 @@ describe Subscribable, 'Subscribable' do
     end
   end
 
-  describe '#subscribe' do
-    context 'without project' do
-      it 'subscribes the given user' do
+  describe "#subscribe" do
+    context "without project" do
+      it "subscribes the given user" do
         expect(resource.subscribed?(user_1)).to be_falsey
 
         resource.subscribe(user_1)
@@ -97,8 +97,8 @@ describe Subscribable, 'Subscribable' do
       end
     end
 
-    context 'with project' do
-      it 'subscribes the given user' do
+    context "with project" do
+      it "subscribes the given user" do
         expect(resource.subscribed?(user_1, project)).to be_falsey
 
         resource.subscribe(user_1, project)
@@ -108,9 +108,9 @@ describe Subscribable, 'Subscribable' do
     end
   end
 
-  describe '#unsubscribe' do
-    context 'without project' do
-      it 'unsubscribes the given current user' do
+  describe "#unsubscribe" do
+    context "without project" do
+      it "unsubscribes the given current user" do
         resource.subscriptions.create(user: user_1, subscribed: true)
         expect(resource.subscribed?(user_1)).to be_truthy
 
@@ -120,8 +120,8 @@ describe Subscribable, 'Subscribable' do
       end
     end
 
-    context 'with project' do
-      it 'unsubscribes the given current user' do
+    context "with project" do
+      it "unsubscribes the given current user" do
         resource.subscriptions.create(user: user_1, project: project, subscribed: true)
         expect(resource.subscribed?(user_1, project)).to be_truthy
 

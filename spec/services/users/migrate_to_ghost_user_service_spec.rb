@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Users::MigrateToGhostUserService do
   let!(:user)      { create(:user) }
@@ -6,8 +6,8 @@ describe Users::MigrateToGhostUserService do
   let(:service)    { described_class.new(user) }
 
   context "migrating a user's associated records to the ghost user" do
-    context 'issues' do
-      context 'deleted user is present as both author and edited_user' do
+    context "issues" do
+      context "deleted user is present as both author and edited_user" do
         include_examples "migrating a deleted user's associated records to the ghost user", Issue, [:author, :last_edited_by] do
           let(:created_record) do
             create(:issue, project: project, author: user, last_edited_by: user)
@@ -15,40 +15,40 @@ describe Users::MigrateToGhostUserService do
         end
       end
 
-      context 'deleted user is present only as edited_user' do
+      context "deleted user is present only as edited_user" do
         include_examples "migrating a deleted user's associated records to the ghost user", Issue, [:last_edited_by] do
           let(:created_record) { create(:issue, project: project, author: create(:user), last_edited_by: user) }
         end
       end
     end
 
-    context 'merge requests' do
-      context 'deleted user is present as both author and merge_user' do
+    context "merge requests" do
+      context "deleted user is present as both author and merge_user" do
         include_examples "migrating a deleted user's associated records to the ghost user", MergeRequest, [:author, :merge_user] do
           let(:created_record) { create(:merge_request, source_project: project, author: user, merge_user: user, target_branch: "first") }
         end
       end
 
-      context 'deleted user is present only as both merge_user' do
+      context "deleted user is present only as both merge_user" do
         include_examples "migrating a deleted user's associated records to the ghost user", MergeRequest, [:merge_user] do
           let(:created_record) { create(:merge_request, source_project: project, merge_user: user, target_branch: "first") }
         end
       end
     end
 
-    context 'notes' do
+    context "notes" do
       include_examples "migrating a deleted user's associated records to the ghost user", Note do
         let(:created_record) { create(:note, project: project, author: user) }
       end
     end
 
-    context 'abuse reports' do
+    context "abuse reports" do
       include_examples "migrating a deleted user's associated records to the ghost user", AbuseReport do
         let(:created_record) { create(:abuse_report, reporter: user, user: create(:user)) }
       end
     end
 
-    context 'award emoji' do
+    context "award emoji" do
       include_examples "migrating a deleted user's associated records to the ghost user", AwardEmoji, [:user] do
         let(:created_record) { create(:award_emoji, user: user) }
 

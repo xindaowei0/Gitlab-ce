@@ -22,7 +22,7 @@ class SessionsController < Devise::SessionsController
 
   helper_method :captcha_enabled?
 
-  CAPTCHA_HEADER = 'X-GitLab-Show-Login-Captcha'.freeze
+  CAPTCHA_HEADER = "X-GitLab-Show-Login-Captcha"
 
   def new
     set_minimum_password_length
@@ -70,7 +70,7 @@ class SessionsController < Devise::SessionsController
       increment_failed_login_captcha_counter
 
       self.resource = resource_class.new
-      flash[:alert] = 'There was an error with the reCAPTCHA. Please solve the reCAPTCHA again.'
+      flash[:alert] = "There was an error with the reCAPTCHA. Please solve the reCAPTCHA again."
       flash.delete :recaptcha_error
 
       respond_with_navigational(resource) { render :new }
@@ -80,14 +80,14 @@ class SessionsController < Devise::SessionsController
   def increment_failed_login_captcha_counter
     Gitlab::Metrics.counter(
       :failed_login_captcha_total,
-      'Number of failed CAPTCHA attempts for logins'.freeze
+      "Number of failed CAPTCHA attempts for logins"
     ).increment
   end
 
   def increment_successful_login_captcha_counter
     Gitlab::Metrics.counter(
       :successful_login_captcha_total,
-      'Number of successful CAPTCHA attempts for logins'.freeze
+      "Number of successful CAPTCHA attempts for logins"
     ).increment
   end
 
@@ -96,7 +96,7 @@ class SessionsController < Devise::SessionsController
   # leaving this method here because of backwards compatibility.
   #
   def login_counter
-    @login_counter ||= Gitlab::Metrics.counter(:user_session_logins_total, 'User sign in count')
+    @login_counter ||= Gitlab::Metrics.counter(:user_session_logins_total, "User sign in count")
   end
 
   def log_failed_login
@@ -115,7 +115,7 @@ class SessionsController < Devise::SessionsController
 
     user = User.admins.last
 
-    return unless user && user.require_password_creation_for_web?
+    return unless user&.require_password_creation_for_web?
 
     Users::UpdateService.new(current_user, user: user).execute do |user|
       @token = user.generate_reset_token
@@ -144,7 +144,7 @@ class SessionsController < Devise::SessionsController
 
   def store_redirect_uri
     redirect_uri =
-      if request.referer.present? && (params['redirect_to_referer'] == 'yes')
+      if request.referer.present? && (params["redirect_to_referer"] == "yes")
         URI(request.referer)
       else
         URI(request.url)
@@ -177,7 +177,7 @@ class SessionsController < Devise::SessionsController
     # Auto sign in with an Omniauth provider only if the standard "you need to sign-in" alert is
     # registered or no alert at all. In case of another alert (such as a blocked user), it is safer
     # to do nothing to prevent redirection loops with certain Omniauth providers.
-    return unless flash[:alert].blank? || flash[:alert] == I18n.t('devise.failure.unauthenticated')
+    return unless flash[:alert].blank? || flash[:alert] == I18n.t("devise.failure.unauthenticated")
 
     # Prevent alert from popping up on the first page shown after authentication.
     flash[:alert] = nil
@@ -198,7 +198,7 @@ class SessionsController < Devise::SessionsController
 
   def log_user_activity(user)
     login_counter.increment
-    Users::ActivityService.new(user, 'login').execute
+    Users::ActivityService.new(user, "login").execute
   end
 
   def load_recaptcha

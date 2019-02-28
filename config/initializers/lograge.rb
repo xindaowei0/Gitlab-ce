@@ -1,6 +1,6 @@
 # Only use Lograge for Rails
 unless Sidekiq.server?
-  filename = File.join(Rails.root, 'log', "#{Rails.env}_json.log")
+  filename = File.join(Rails.root, "log", "#{Rails.env}_json.log")
 
   Rails.application.configure do
     config.lograge.enabled = true
@@ -13,9 +13,9 @@ unless Sidekiq.server?
     # Add request parameters to log output
     config.lograge.custom_options = lambda do |event|
       params = event.payload[:params]
-        .except(*%w(controller action format))
+        .except("controller", "action", "format")
         .each_pair
-        .map { |k, v| { key: k, value: v } }
+        .map { |k, v| {key: k, value: v} }
 
       payload = {
         time: event.time.utc.iso8601(3),
@@ -24,7 +24,7 @@ unless Sidekiq.server?
         user_id: event.payload[:user_id],
         username: event.payload[:username],
         ua: event.payload[:ua],
-        queue_duration: event.payload[:queue_duration]
+        queue_duration: event.payload[:queue_duration],
       }
 
       gitaly_calls = Gitlab::GitalyClient.get_request_count

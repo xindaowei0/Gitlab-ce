@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::CycleAnalytics::BaseEventFetcher do
   let(:max_events) { 2 }
@@ -7,9 +7,9 @@ describe Gitlab::CycleAnalytics::BaseEventFetcher do
   let(:start_time_attrs) { Issue.arel_table[:created_at] }
   let(:end_time_attrs) { [Issue::Metrics.arel_table[:first_associated_with_milestone_at]] }
   let(:options) do
-    { start_time_attrs: start_time_attrs,
-      end_time_attrs: end_time_attrs,
-      from: 30.days.ago }
+    {start_time_attrs: start_time_attrs,
+     end_time_attrs: end_time_attrs,
+     from: 30.days.ago,}
   end
 
   subject do
@@ -26,12 +26,12 @@ describe Gitlab::CycleAnalytics::BaseEventFetcher do
     allow_any_instance_of(described_class)
       .to receive(:allowed_ids).and_return(nil)
 
-    stub_const('Gitlab::CycleAnalytics::BaseEventFetcher::MAX_EVENTS', max_events)
+    stub_const("Gitlab::CycleAnalytics::BaseEventFetcher::MAX_EVENTS", max_events)
 
     setup_events(count: 3)
   end
 
-  it 'limits the rows to the max number' do
+  it "limits the rows to the max number" do
     expect(subject.count).to eq(max_events)
   end
 

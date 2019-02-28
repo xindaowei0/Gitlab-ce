@@ -12,7 +12,7 @@ module Gitlab
 
           return {} unless route
 
-          { route: route }
+          {route: route}
         rescue
           # endpoint.route calls env[Grape::Env::GRAPE_ROUTING_ARGS][:route_info]
           # but env[Grape::Env::GRAPE_ROUTING_ARGS] is nil in the case of a 405 response

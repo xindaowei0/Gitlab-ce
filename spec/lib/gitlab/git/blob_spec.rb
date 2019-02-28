@@ -1,43 +1,41 @@
-# encoding: utf-8
-
 require "spec_helper"
 
 describe Gitlab::Git::Blob, :seed_helper do
-  let(:repository) { Gitlab::Git::Repository.new('default', TEST_REPO_PATH, '', 'group/project') }
+  let(:repository) { Gitlab::Git::Repository.new("default", TEST_REPO_PATH, "", "group/project") }
   let(:rugged) do
     Rugged::Repository.new(File.join(TestEnv.repos_path, TEST_REPO_PATH))
   end
 
-  describe 'initialize' do
-    let(:blob) { Gitlab::Git::Blob.new(name: 'test') }
+  describe "initialize" do
+    let(:blob) { Gitlab::Git::Blob.new(name: "test") }
 
-    it 'handles nil data' do
-      expect(blob.name).to eq('test')
+    it "handles nil data" do
+      expect(blob.name).to eq("test")
       expect(blob.size).to eq(nil)
       expect(blob.loaded_size).to eq(nil)
     end
   end
 
-  describe '.find' do
-    context 'nil path' do
+  describe ".find" do
+    context "nil path" do
       let(:blob) { Gitlab::Git::Blob.find(repository, SeedRepo::Commit::ID, nil) }
 
       it { expect(blob).to eq(nil) }
     end
 
-    context 'utf-8 branch' do
-      let(:blob) { Gitlab::Git::Blob.find(repository, 'Ääh-test-utf-8', "files/ruby/popen.rb")}
+    context "utf-8 branch" do
+      let(:blob) { Gitlab::Git::Blob.find(repository, "Ääh-test-utf-8", "files/ruby/popen.rb")}
 
       it { expect(blob.id).to eq(SeedRepo::RubyBlob::ID) }
     end
 
-    context 'blank path' do
-      let(:blob) { Gitlab::Git::Blob.find(repository, SeedRepo::Commit::ID, '') }
+    context "blank path" do
+      let(:blob) { Gitlab::Git::Blob.find(repository, SeedRepo::Commit::ID, "") }
 
       it { expect(blob).to eq(nil) }
     end
 
-    context 'file in subdir' do
+    context "file in subdir" do
       let(:blob) { Gitlab::Git::Blob.find(repository, SeedRepo::Commit::ID, "files/ruby/popen.rb") }
 
       it { expect(blob.id).to eq(SeedRepo::RubyBlob::ID) }
@@ -49,7 +47,7 @@ describe Gitlab::Git::Blob, :seed_helper do
       it { expect(blob.mode).to eq("100644") }
     end
 
-    context 'file in root' do
+    context "file in root" do
       let(:blob) { Gitlab::Git::Blob.find(repository, SeedRepo::Commit::ID, ".gitignore") }
 
       it { expect(blob.id).to eq("dfaa3f97ca337e20154a98ac9d0be76ddd1fcc82") }
@@ -62,7 +60,7 @@ describe Gitlab::Git::Blob, :seed_helper do
       it { expect(blob).not_to be_binary_in_repo }
     end
 
-    context 'file in root with leading slash' do
+    context "file in root with leading slash" do
       let(:blob) { Gitlab::Git::Blob.find(repository, SeedRepo::Commit::ID, "/.gitignore") }
 
       it { expect(blob.id).to eq("dfaa3f97ca337e20154a98ac9d0be76ddd1fcc82") }
@@ -74,51 +72,51 @@ describe Gitlab::Git::Blob, :seed_helper do
       it { expect(blob.mode).to eq("100644") }
     end
 
-    context 'non-exist file' do
+    context "non-exist file" do
       let(:blob) { Gitlab::Git::Blob.find(repository, SeedRepo::Commit::ID, "missing.rb") }
 
       it { expect(blob).to be_nil }
     end
 
-    context 'six submodule' do
-      let(:blob) { Gitlab::Git::Blob.find(repository, SeedRepo::Commit::ID, 'six') }
+    context "six submodule" do
+      let(:blob) { Gitlab::Git::Blob.find(repository, SeedRepo::Commit::ID, "six") }
 
-      it { expect(blob.id).to eq('409f37c4f05865e4fb208c771485f211a22c4c2d') }
-      it { expect(blob.data).to eq('') }
+      it { expect(blob.id).to eq("409f37c4f05865e4fb208c771485f211a22c4c2d") }
+      it { expect(blob.data).to eq("") }
 
-      it 'does not get messed up by load_all_data!' do
+      it "does not get messed up by load_all_data!" do
         blob.load_all_data!(repository)
-        expect(blob.data).to eq('')
+        expect(blob.data).to eq("")
       end
 
-      it 'does not mark the blob as binary' do
+      it "does not mark the blob as binary" do
         expect(blob).not_to be_binary_in_repo
       end
     end
 
-    context 'large file' do
-      let(:blob) { Gitlab::Git::Blob.find(repository, SeedRepo::Commit::ID, 'files/images/6049019_460s.jpg') }
+    context "large file" do
+      let(:blob) { Gitlab::Git::Blob.find(repository, SeedRepo::Commit::ID, "files/images/6049019_460s.jpg") }
       let(:blob_size) { 111803 }
       let(:stub_limit) { 1000 }
 
       before do
-        stub_const('Gitlab::Git::Blob::MAX_DATA_DISPLAY_SIZE', stub_limit)
+        stub_const("Gitlab::Git::Blob::MAX_DATA_DISPLAY_SIZE", stub_limit)
       end
 
       it { expect(blob.size).to eq(blob_size) }
       it { expect(blob.data.length).to eq(stub_limit) }
 
-      it 'check that this test is sane' do
+      it "check that this test is sane" do
         # It only makes sense to test limiting if the blob is larger than the limit.
         expect(blob.size).to be > Gitlab::Git::Blob::MAX_DATA_DISPLAY_SIZE
       end
 
-      it 'can load all data' do
+      it "can load all data" do
         blob.load_all_data!(repository)
         expect(blob.data.length).to eq(blob_size)
       end
 
-      it 'marks the blob as binary' do
+      it "marks the blob as binary" do
         expect(Gitlab::Git::Blob).to receive(:new)
           .with(hash_including(binary: true))
           .and_call_original
@@ -128,7 +126,7 @@ describe Gitlab::Git::Blob, :seed_helper do
     end
   end
 
-  describe '.raw' do
+  describe ".raw" do
     let(:raw_blob) { Gitlab::Git::Blob.raw(repository, SeedRepo::RubyBlob::ID) }
     let(:bad_blob) { Gitlab::Git::Blob.raw(repository, SeedRepo::BigCommit::ID) }
 
@@ -138,11 +136,11 @@ describe Gitlab::Git::Blob, :seed_helper do
     it { expect(raw_blob.truncated?).to be_falsey }
     it { expect(bad_blob).to be_nil }
 
-    context 'large file' do
-      it 'limits the size of a large file' do
+    context "large file" do
+      it "limits the size of a large file" do
         blob_size = Gitlab::Git::Blob::MAX_DATA_DISPLAY_SIZE + 1
         buffer = Array.new(blob_size, 0)
-        rugged_blob = Rugged::Blob.from_buffer(rugged, buffer.join(''))
+        rugged_blob = Rugged::Blob.from_buffer(rugged, buffer.join(""))
         blob = Gitlab::Git::Blob.raw(repository, rugged_blob)
 
         expect(blob.size).to eq(blob_size)
@@ -155,9 +153,9 @@ describe Gitlab::Git::Blob, :seed_helper do
       end
     end
 
-    context 'when sha references a tree' do
-      it 'returns nil' do
-        tree = rugged.rev_parse('master^{tree}')
+    context "when sha references a tree" do
+      it "returns nil" do
+        tree = rugged.rev_parse("master^{tree}")
 
         blob = Gitlab::Git::Blob.raw(repository, tree.oid)
 
@@ -166,11 +164,11 @@ describe Gitlab::Git::Blob, :seed_helper do
     end
   end
 
-  describe '.batch' do
+  describe ".batch" do
     let(:blob_references) do
       [
         [SeedRepo::Commit::ID, "files/ruby/popen.rb"],
-        [SeedRepo::Commit::ID, 'six']
+        [SeedRepo::Commit::ID, "six"],
       ]
     end
 
@@ -178,7 +176,7 @@ describe Gitlab::Git::Blob, :seed_helper do
 
     it { expect(subject.size).to eq(blob_references.size) }
 
-    context 'first blob' do
+    context "first blob" do
       let(:blob) { subject[0] }
 
       it { expect(blob.id).to eq(SeedRepo::RubyBlob::ID) }
@@ -190,39 +188,39 @@ describe Gitlab::Git::Blob, :seed_helper do
       it { expect(blob.mode).to eq("100644") }
     end
 
-    context 'second blob' do
+    context "second blob" do
       let(:blob) { subject[1] }
 
-      it { expect(blob.id).to eq('409f37c4f05865e4fb208c771485f211a22c4c2d') }
-      it { expect(blob.data).to eq('') }
-      it 'does not mark the blob as binary' do
+      it { expect(blob.id).to eq("409f37c4f05865e4fb208c771485f211a22c4c2d") }
+      it { expect(blob.data).to eq("") }
+      it "does not mark the blob as binary" do
         expect(blob).not_to be_binary_in_repo
       end
     end
 
-    context 'limiting' do
+    context "limiting" do
       subject { described_class.batch(repository, blob_references, blob_size_limit: blob_size_limit) }
 
-      context 'positive' do
+      context "positive" do
         let(:blob_size_limit) { 10 }
 
         it { expect(subject.first.data.size).to eq(10) }
       end
 
-      context 'zero' do
+      context "zero" do
         let(:blob_size_limit) { 0 }
 
-        it 'only loads the metadata' do
+        it "only loads the metadata" do
           expect(subject.first.size).not_to be(0)
-          expect(subject.first.data).to eq('')
+          expect(subject.first.data).to eq("")
         end
       end
 
-      context 'negative' do
+      context "negative" do
         let(:blob_size_limit) { -1 }
 
-        it 'ignores MAX_DATA_DISPLAY_SIZE' do
-          stub_const('Gitlab::Git::Blob::MAX_DATA_DISPLAY_SIZE', 100)
+        it "ignores MAX_DATA_DISPLAY_SIZE" do
+          stub_const("Gitlab::Git::Blob::MAX_DATA_DISPLAY_SIZE", 100)
 
           expect(subject.first.data.size).to eq(669)
         end
@@ -230,17 +228,17 @@ describe Gitlab::Git::Blob, :seed_helper do
     end
   end
 
-  describe '.batch_metadata' do
+  describe ".batch_metadata" do
     let(:blob_references) do
       [
         [SeedRepo::Commit::ID, "files/ruby/popen.rb"],
-        [SeedRepo::Commit::ID, 'six']
+        [SeedRepo::Commit::ID, "six"],
       ]
     end
 
     subject { described_class.batch_metadata(repository, blob_references) }
 
-    it 'returns an empty data attribute' do
+    it "returns an empty data attribute" do
       first_blob, last_blob = subject
 
       expect(first_blob.data).to be_blank
@@ -250,41 +248,41 @@ describe Gitlab::Git::Blob, :seed_helper do
     end
   end
 
-  describe '.batch_lfs_pointers' do
-    let(:tree_object) { rugged.rev_parse('master^{tree}') }
+  describe ".batch_lfs_pointers" do
+    let(:tree_object) { rugged.rev_parse("master^{tree}") }
 
     let(:non_lfs_blob) do
       Gitlab::Git::Blob.find(
         repository,
-        'master',
-        'README.md'
+        "master",
+        "README.md"
       )
     end
 
     let(:lfs_blob) do
       Gitlab::Git::Blob.find(
         repository,
-        '33bcff41c232a11727ac6d660bd4b0c2ba86d63d',
-        'files/lfs/image.jpg'
+        "33bcff41c232a11727ac6d660bd4b0c2ba86d63d",
+        "files/lfs/image.jpg"
       )
     end
 
-    it 'returns a list of Gitlab::Git::Blob' do
+    it "returns a list of Gitlab::Git::Blob" do
       blobs = described_class.batch_lfs_pointers(repository, [lfs_blob.id])
 
       expect(blobs.count).to eq(1)
-      expect(blobs).to all( be_a(Gitlab::Git::Blob) )
+      expect(blobs).to all(be_a(Gitlab::Git::Blob))
       expect(blobs).to be_an(Array)
     end
 
-    it 'accepts blob IDs as a lazy enumerator' do
+    it "accepts blob IDs as a lazy enumerator" do
       blobs = described_class.batch_lfs_pointers(repository, [lfs_blob.id].lazy)
 
       expect(blobs.count).to eq(1)
-      expect(blobs).to all( be_a(Gitlab::Git::Blob) )
+      expect(blobs).to all(be_a(Gitlab::Git::Blob))
     end
 
-    it 'handles empty list of IDs gracefully' do
+    it "handles empty list of IDs gracefully" do
       blobs_1 = described_class.batch_lfs_pointers(repository, [].lazy)
       blobs_2 = described_class.batch_lfs_pointers(repository, [])
 
@@ -292,19 +290,19 @@ describe Gitlab::Git::Blob, :seed_helper do
       expect(blobs_2).to eq([])
     end
 
-    it 'silently ignores tree objects' do
+    it "silently ignores tree objects" do
       blobs = described_class.batch_lfs_pointers(repository, [tree_object.oid])
 
       expect(blobs).to eq([])
     end
 
-    it 'silently ignores non lfs objects' do
+    it "silently ignores non lfs objects" do
       blobs = described_class.batch_lfs_pointers(repository, [non_lfs_blob.id])
 
       expect(blobs).to eq([])
     end
 
-    it 'avoids loading large blobs into memory' do
+    it "avoids loading large blobs into memory" do
       # This line could call `lookup` on `repository`, so do here before mocking.
       non_lfs_blob_id = non_lfs_blob.id
 
@@ -314,8 +312,8 @@ describe Gitlab::Git::Blob, :seed_helper do
     end
   end
 
-  describe 'encoding' do
-    context 'file with russian text' do
+  describe "encoding" do
+    context "file with russian text" do
       let(:blob) { Gitlab::Git::Blob.find(repository, SeedRepo::Commit::ID, "encoding/russian.rb") }
 
       it { expect(blob.name).to eq("russian.rb") }
@@ -327,7 +325,7 @@ describe Gitlab::Git::Blob, :seed_helper do
       it { expect(blob.mode).to eq("100755") }
     end
 
-    context 'file with Chinese text' do
+    context "file with Chinese text" do
       let(:blob) { Gitlab::Git::Blob.find(repository, SeedRepo::Commit::ID, "encoding/テスト.txt") }
 
       it { expect(blob.name).to eq("テスト.txt") }
@@ -337,7 +335,7 @@ describe Gitlab::Git::Blob, :seed_helper do
       it { expect(blob.truncated?).to be_falsey }
     end
 
-    context 'file with ISO-8859 text' do
+    context "file with ISO-8859 text" do
       let(:blob) { Gitlab::Git::Blob.find(repository, SeedRepo::LastCommit::ID, "encoding/iso8859.txt") }
 
       it { expect(blob.name).to eq("iso8859.txt") }
@@ -348,75 +346,75 @@ describe Gitlab::Git::Blob, :seed_helper do
     end
   end
 
-  describe 'mode' do
-    context 'file regular' do
+  describe "mode" do
+    context "file regular" do
       let(:blob) do
         Gitlab::Git::Blob.find(
           repository,
-          'fa1b1e6c004a68b7d8763b86455da9e6b23e36d6',
-          'files/ruby/regex.rb'
+          "fa1b1e6c004a68b7d8763b86455da9e6b23e36d6",
+          "files/ruby/regex.rb"
         )
       end
 
-      it { expect(blob.name).to eq('regex.rb') }
-      it { expect(blob.path).to eq('files/ruby/regex.rb') }
+      it { expect(blob.name).to eq("regex.rb") }
+      it { expect(blob.path).to eq("files/ruby/regex.rb") }
       it { expect(blob.size).to eq(1200) }
       it { expect(blob.mode).to eq("100644") }
     end
 
-    context 'file binary' do
+    context "file binary" do
       let(:blob) do
         Gitlab::Git::Blob.find(
           repository,
-          'fa1b1e6c004a68b7d8763b86455da9e6b23e36d6',
-          'files/executables/ls'
+          "fa1b1e6c004a68b7d8763b86455da9e6b23e36d6",
+          "files/executables/ls"
         )
       end
 
-      it { expect(blob.name).to eq('ls') }
-      it { expect(blob.path).to eq('files/executables/ls') }
+      it { expect(blob.name).to eq("ls") }
+      it { expect(blob.path).to eq("files/executables/ls") }
       it { expect(blob.size).to eq(110080) }
       it { expect(blob.mode).to eq("100755") }
     end
 
-    context 'file symlink to regular' do
+    context "file symlink to regular" do
       let(:blob) do
         Gitlab::Git::Blob.find(
           repository,
-          'fa1b1e6c004a68b7d8763b86455da9e6b23e36d6',
-          'files/links/ruby-style-guide.md'
+          "fa1b1e6c004a68b7d8763b86455da9e6b23e36d6",
+          "files/links/ruby-style-guide.md"
         )
       end
 
-      it { expect(blob.name).to eq('ruby-style-guide.md') }
-      it { expect(blob.path).to eq('files/links/ruby-style-guide.md') }
+      it { expect(blob.name).to eq("ruby-style-guide.md") }
+      it { expect(blob.path).to eq("files/links/ruby-style-guide.md") }
       it { expect(blob.size).to eq(31) }
       it { expect(blob.mode).to eq("120000") }
     end
 
-    context 'file symlink to binary' do
+    context "file symlink to binary" do
       let(:blob) do
         Gitlab::Git::Blob.find(
           repository,
-          'fa1b1e6c004a68b7d8763b86455da9e6b23e36d6',
-          'files/links/touch'
+          "fa1b1e6c004a68b7d8763b86455da9e6b23e36d6",
+          "files/links/touch"
         )
       end
 
-      it { expect(blob.name).to eq('touch') }
-      it { expect(blob.path).to eq('files/links/touch') }
+      it { expect(blob.name).to eq("touch") }
+      it { expect(blob.path).to eq("files/links/touch") }
       it { expect(blob.size).to eq(20) }
       it { expect(blob.mode).to eq("120000") }
     end
   end
 
-  describe 'lfs_pointers' do
-    context 'file a valid lfs pointer' do
+  describe "lfs_pointers" do
+    context "file a valid lfs pointer" do
       let(:blob) do
         Gitlab::Git::Blob.find(
           repository,
-          '33bcff41c232a11727ac6d660bd4b0c2ba86d63d',
-          'files/lfs/image.jpg'
+          "33bcff41c232a11727ac6d660bd4b0c2ba86d63d",
+          "files/lfs/image.jpg"
         )
       end
 
@@ -430,13 +428,13 @@ describe Gitlab::Git::Blob, :seed_helper do
       it { expect(blob.mode).to eq("100644") }
     end
 
-    describe 'file an invalid lfs pointer' do
-      context 'with correct version header but incorrect size and oid' do
+    describe "file an invalid lfs pointer" do
+      context "with correct version header but incorrect size and oid" do
         let(:blob) do
           Gitlab::Git::Blob.find(
             repository,
-            '33bcff41c232a11727ac6d660bd4b0c2ba86d63d',
-            'files/lfs/archive-invalid.tar'
+            "33bcff41c232a11727ac6d660bd4b0c2ba86d63d",
+            "files/lfs/archive-invalid.tar"
           )
         end
 
@@ -450,12 +448,12 @@ describe Gitlab::Git::Blob, :seed_helper do
         it { expect(blob.mode).to eq("100644") }
       end
 
-      context 'with correct version header and size but incorrect size and oid' do
+      context "with correct version header and size but incorrect size and oid" do
         let(:blob) do
           Gitlab::Git::Blob.find(
             repository,
-            '33bcff41c232a11727ac6d660bd4b0c2ba86d63d',
-            'files/lfs/picture-invalid.png'
+            "33bcff41c232a11727ac6d660bd4b0c2ba86d63d",
+            "files/lfs/picture-invalid.png"
           )
         end
 
@@ -469,12 +467,12 @@ describe Gitlab::Git::Blob, :seed_helper do
         it { expect(blob.mode).to eq("100644") }
       end
 
-      context 'with correct version header and size but invalid size and oid' do
+      context "with correct version header and size but invalid size and oid" do
         let(:blob) do
           Gitlab::Git::Blob.find(
             repository,
-            '33bcff41c232a11727ac6d660bd4b0c2ba86d63d',
-            'files/lfs/file-invalid.zip'
+            "33bcff41c232a11727ac6d660bd4b0c2ba86d63d",
+            "files/lfs/file-invalid.zip"
           )
         end
 
@@ -490,13 +488,13 @@ describe Gitlab::Git::Blob, :seed_helper do
     end
   end
 
-  describe '#load_all_data!' do
-    let(:full_data) { 'abcd' }
-    let(:blob) { Gitlab::Git::Blob.new(name: 'test', size: 4, data: 'abc') }
+  describe "#load_all_data!" do
+    let(:full_data) { "abcd" }
+    let(:blob) { Gitlab::Git::Blob.new(name: "test", size: 4, data: "abc") }
 
     subject { blob.load_all_data!(repository) }
 
-    it 'loads missing data' do
+    it "loads missing data" do
       expect(repository.gitaly_blob_client).to receive(:get_blob)
         .and_return(double(:response, data: full_data))
 
@@ -505,8 +503,8 @@ describe Gitlab::Git::Blob, :seed_helper do
       expect(blob.data).to eq(full_data)
     end
 
-    context 'with a fully loaded blob' do
-      let(:blob) { Gitlab::Git::Blob.new(name: 'test', size: 4, data: full_data) }
+    context "with a fully loaded blob" do
+      let(:blob) { Gitlab::Git::Blob.new(name: "test", size: 4, data: full_data) }
 
       it "doesn't perform any loading" do
         expect(repository.gitaly_blob_client).not_to receive(:get_blob)

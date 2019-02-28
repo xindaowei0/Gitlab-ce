@@ -19,7 +19,8 @@ FactoryBot.define do
 
       after(:build) do |artifact, _|
         artifact.file = fixture_file_upload(
-          Rails.root.join('spec/fixtures/trace/sample_trace'), 'text/plain')
+          Rails.root.join("spec/fixtures/trace/sample_trace"), "text/plain"
+        )
       end
     end
 
@@ -28,7 +29,8 @@ FactoryBot.define do
 
       after(:build) do |artifact, _|
         artifact.file = fixture_file_upload(
-          Rails.root.join('spec/fixtures/ci_build_artifacts.zip'), 'application/zip')
+          Rails.root.join("spec/fixtures/ci_build_artifacts.zip"), "application/zip"
+        )
       end
     end
 
@@ -37,7 +39,8 @@ FactoryBot.define do
 
       after(:build) do |artifact, _|
         artifact.file = fixture_file_upload(
-          Rails.root.join('spec/fixtures/ci_build_artifacts_metadata.gz'), 'application/x-gzip')
+          Rails.root.join("spec/fixtures/ci_build_artifacts_metadata.gz"), "application/x-gzip"
+        )
       end
     end
 
@@ -47,7 +50,8 @@ FactoryBot.define do
 
       after(:build) do |artifact, _|
         artifact.file = fixture_file_upload(
-          Rails.root.join('spec/fixtures/ci_build_artifacts.zip'), 'application/zip')
+          Rails.root.join("spec/fixtures/ci_build_artifacts.zip"), "application/zip"
+        )
       end
     end
 
@@ -63,7 +67,8 @@ FactoryBot.define do
 
       after(:build) do |artifact, _|
         artifact.file = fixture_file_upload(
-          Rails.root.join('spec/fixtures/ci_build_artifacts_metadata.gz'), 'application/x-gzip')
+          Rails.root.join("spec/fixtures/ci_build_artifacts_metadata.gz"), "application/x-gzip"
+        )
       end
     end
 
@@ -73,7 +78,8 @@ FactoryBot.define do
 
       after(:build) do |artifact, evaluator|
         artifact.file = fixture_file_upload(
-          Rails.root.join('spec/fixtures/trace/sample_trace'), 'text/plain')
+          Rails.root.join("spec/fixtures/trace/sample_trace"), "text/plain"
+        )
       end
     end
 
@@ -83,7 +89,8 @@ FactoryBot.define do
 
       after(:build) do |artifact, evaluator|
         artifact.file = fixture_file_upload(
-          Rails.root.join('spec/fixtures/junit/junit.xml.gz'), 'application/x-gzip')
+          Rails.root.join("spec/fixtures/junit/junit.xml.gz"), "application/x-gzip"
+        )
       end
     end
 
@@ -93,7 +100,8 @@ FactoryBot.define do
 
       after(:build) do |artifact, evaluator|
         artifact.file = fixture_file_upload(
-          Rails.root.join('spec/fixtures/junit/junit_ant.xml.gz'), 'application/x-gzip')
+          Rails.root.join("spec/fixtures/junit/junit_ant.xml.gz"), "application/x-gzip"
+        )
       end
     end
 
@@ -103,7 +111,8 @@ FactoryBot.define do
 
       after(:build) do |artifact, evaluator|
         artifact.file = fixture_file_upload(
-          Rails.root.join('spec/fixtures/junit/junit_with_three_testsuites.xml.gz'), 'application/x-gzip')
+          Rails.root.join("spec/fixtures/junit/junit_with_three_testsuites.xml.gz"), "application/x-gzip"
+        )
       end
     end
 
@@ -113,7 +122,8 @@ FactoryBot.define do
 
       after(:build) do |artifact, evaluator|
         artifact.file = fixture_file_upload(
-          Rails.root.join('spec/fixtures/junit/junit_with_corrupted_data.xml.gz'), 'application/x-gzip')
+          Rails.root.join("spec/fixtures/junit/junit_with_corrupted_data.xml.gz"), "application/x-gzip"
+        )
       end
     end
 
@@ -123,7 +133,8 @@ FactoryBot.define do
 
       after(:build) do |artifact, evaluator|
         artifact.file = fixture_file_upload(
-          Rails.root.join('spec/fixtures/codequality/codequality.json'), 'application/json')
+          Rails.root.join("spec/fixtures/codequality/codequality.json"), "application/json"
+        )
       end
     end
 

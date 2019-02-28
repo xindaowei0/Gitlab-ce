@@ -14,7 +14,7 @@ class AddMarkdownCacheColumns < ActiveRecord::Migration[4.2]
       :sign_in_text,
       :help_page_text,
       :shared_runners_text,
-      :after_sign_up_text
+      :after_sign_up_text,
     ],
     broadcast_messages: [:message],
     issues: [:title, :description],
@@ -25,7 +25,7 @@ class AddMarkdownCacheColumns < ActiveRecord::Migration[4.2]
     notes: [:note],
     projects: [:description],
     releases: [:description],
-    snippets: [:title, :content]
+    snippets: [:title, :content],
   }.freeze
 
   def change

@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::Redis::Queues do
   let(:config_file_name) { "config/redis.queues.yml" }

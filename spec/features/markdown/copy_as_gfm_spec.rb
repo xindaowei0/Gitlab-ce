@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'Copy as GFM', :js do
+describe "Copy as GFM", :js do
   include MarkupHelper
   include RepoHelpers
   include ActionView::Helpers::JavaScriptHelper
@@ -9,7 +9,7 @@ describe 'Copy as GFM', :js do
     sign_in(create(:admin))
   end
 
-  describe 'Copying rendered GFM' do
+  describe "Copying rendered GFM" do
     before do
       @feat = MarkdownFeature.new
 
@@ -25,16 +25,14 @@ describe 'Copy as GFM', :js do
     # by verifying (`html_to_gfm(gfm_to_html(gfm)) == gfm`) for a number of examples of GFM for every filter, using the `verify` helper.
 
     # These are all in a single `it` for performance reasons.
-    it 'works', :aggregate_failures do
+    it "works", :aggregate_failures do
       verify(
-        'nesting',
-
-        '> 1. [x] **[$`2 + 2`$ {-=-}{+=+} 2^2 ~~:thumbsup:~~](http://google.com)**'
+        "nesting",
+        "> 1. [x] **[$`2 + 2`$ {-=-}{+=+} 2^2 ~~:thumbsup:~~](http://google.com)**"
       )
 
       verify(
-        'a real world example from the gitlab-ce README',
-
+        "a real world example from the gitlab-ce README",
         <<~GFM
           # GitLab
 
@@ -68,8 +66,8 @@ describe 'Copy as GFM', :js do
         GFM
       )
 
-      aggregate_failures('an accidentally selected empty element') do
-        gfm = '# Heading1'
+      aggregate_failures("an accidentally selected empty element") do
+        gfm = "# Heading1"
 
         html = <<~HTML
           <h1>Heading1</h1>
@@ -85,8 +83,8 @@ describe 'Copy as GFM', :js do
         expect(output_gfm.strip).to eq(gfm.strip)
       end
 
-      aggregate_failures('an accidentally selected other element') do
-        gfm = 'Test comment with **Markdown!**'
+      aggregate_failures("an accidentally selected other element") do
+        gfm = "Test comment with **Markdown!**"
 
         html = <<~HTML
           <li class="note">
@@ -105,21 +103,18 @@ describe 'Copy as GFM', :js do
       end
 
       verify(
-        'InlineDiffFilter',
-
-        '{-Deleted text-}',
-        '{+Added text+}'
+        "InlineDiffFilter",
+        "{-Deleted text-}",
+        "{+Added text+}"
       )
 
       verify(
-        'TaskListFilter',
-
+        "TaskListFilter",
         <<~GFM,
           * [ ] Unchecked task
 
           * [x] Checked task
         GFM
-
         <<~GFM
           1. [ ] Unchecked ordered task
 
@@ -128,8 +123,7 @@ describe 'Copy as GFM', :js do
       )
 
       verify(
-        'ReferenceFilter',
-
+        "ReferenceFilter",
         # issue reference
         @feat.issue.to_reference,
         # full issue reference
@@ -137,22 +131,20 @@ describe 'Copy as GFM', :js do
         # issue URL
         project_issue_url(@project, @feat.issue),
         # issue URL with note anchor
-        project_issue_url(@project, @feat.issue, anchor: 'note_123'),
+        project_issue_url(@project, @feat.issue, anchor: "note_123"),
         # issue link
         "[Issue](#{project_issue_url(@project, @feat.issue)})",
         # issue link with note anchor
-        "[Issue](#{project_issue_url(@project, @feat.issue, anchor: 'note_123')})"
+        "[Issue](#{project_issue_url(@project, @feat.issue, anchor: "note_123")})"
       )
 
       verify(
-        'AutolinkFilter',
-
-        'https://example.com'
+        "AutolinkFilter",
+        "https://example.com"
       )
 
       verify(
-        'TableOfContentsFilter',
-
+        "TableOfContentsFilter",
         <<~GFM,
           [[_TOC_]]
 
@@ -160,34 +152,28 @@ describe 'Copy as GFM', :js do
 
           ## Heading 2
         GFM
-
         pipeline: :wiki,
         project_wiki: @project.wiki
       )
 
       verify(
-        'EmojiFilter',
-
-        ':thumbsup:'
+        "EmojiFilter",
+        ":thumbsup:"
       )
 
       verify(
-        'ImageLinkFilter',
-
-        '![Image](https://example.com/image.png)'
+        "ImageLinkFilter",
+        "![Image](https://example.com/image.png)"
       )
 
       verify(
-        'VideoLinkFilter',
-
-        '![Video](https://example.com/video.mp4)'
+        "VideoLinkFilter",
+        "![Video](https://example.com/video.mp4)"
       )
 
       verify(
-        'MathFilter: math as converted from GFM to HTML',
-
+        "MathFilter: math as converted from GFM to HTML",
         '$`c = \pm\sqrt{a^2 + b^2}`$',
-
         # math block
         <<~GFM
           ```math
@@ -196,7 +182,7 @@ describe 'Copy as GFM', :js do
         GFM
       )
 
-      aggregate_failures('MathFilter: math as transformed from HTML to KaTeX') do
+      aggregate_failures("MathFilter: math as transformed from HTML to KaTeX") do
         gfm = '$`c = \pm\sqrt{a^2 + b^2}`$'
 
         html = <<~HTML
@@ -308,8 +294,7 @@ describe 'Copy as GFM', :js do
       end
 
       verify(
-        'MermaidFilter: mermaid as converted from GFM to HTML',
-
+        "MermaidFilter: mermaid as converted from GFM to HTML",
         <<~GFM
           ```mermaid
           graph TD;
@@ -318,7 +303,7 @@ describe 'Copy as GFM', :js do
         GFM
       )
 
-      aggregate_failures('MermaidFilter: mermaid as transformed from HTML to SVG') do
+      aggregate_failures("MermaidFilter: mermaid as transformed from HTML to SVG") do
         gfm = <<~GFM
           ```mermaid
           graph TD;
@@ -403,8 +388,7 @@ describe 'Copy as GFM', :js do
       end
 
       verify(
-        'SuggestionFilter: suggestion as converted from GFM to HTML',
-
+        "SuggestionFilter: suggestion as converted from GFM to HTML",
         <<~GFM
           ```suggestion
           New
@@ -413,7 +397,7 @@ describe 'Copy as GFM', :js do
         GFM
       )
 
-      aggregate_failures('SuggestionFilter: suggestion as transformed from HTML to Vue component') do
+      aggregate_failures("SuggestionFilter: suggestion as transformed from HTML to Vue component") do
         gfm = <<~GFM
           ```suggestion
           New
@@ -465,50 +449,38 @@ describe 'Copy as GFM', :js do
       end
 
       verify(
-        'SanitizationFilter',
-
+        "SanitizationFilter",
         <<~GFM
-        <sub>sub</sub>
-
-        <dl>
-          <dt>dt</dt>
-          <dt>dt</dt>
-          <dd>dd</dd>
-          <dd>dd</dd>
-
-          <dt>dt</dt>
-          <dt>dt</dt>
-          <dd>dd</dd>
-          <dd>dd</dd>
-        </dl>
-
-        <kbd>kbd</kbd>
-
-        <q>q</q>
-
-        <samp>samp</samp>
-
-        <var>var</var>
-
-        <abbr title="HyperText &quot;Markup&quot; Language">HTML</abbr>
-
-        <details>
-        <summary>summary></summary>
-
-        details
-        </details>
+          <sub>sub</sub>
+           <dl>
+            <dt>dt</dt>
+            <dt>dt</dt>
+            <dd>dd</dd>
+            <dd>dd</dd>
+             <dt>dt</dt>
+            <dt>dt</dt>
+            <dd>dd</dd>
+            <dd>dd</dd>
+          </dl>
+           <kbd>kbd</kbd>
+           <q>q</q>
+           <samp>samp</samp>
+           <var>var</var>
+           <abbr title="HyperText &quot;Markup&quot; Language">HTML</abbr>
+           <details>
+          <summary>summary></summary>
+           details
+          </details>
         GFM
       )
 
       verify(
-        'SanitizationFilter',
-
+        "SanitizationFilter",
         <<~GFM,
           ```
           Plain text
           ```
         GFM
-
         <<~GFM,
           ```ruby
           def foo
@@ -516,7 +488,6 @@ describe 'Copy as GFM', :js do
           end
           ```
         GFM
-
         <<~GFM
           Foo
 
@@ -527,28 +498,20 @@ describe 'Copy as GFM', :js do
       )
 
       verify(
-        'MarkdownFilter',
-
+        "MarkdownFilter",
         "Line with two spaces at the end  \nto insert a linebreak",
-
-        '`code`',
-        '`` code with ` ticks ``',
-
-        '> Quote',
-
+        "`code`",
+        "`` code with ` ticks ``",
+        "> Quote",
         # multiline quote
         <<~GFM,
           > Multiline Quote
           >
           > With multiple paragraphs
         GFM
-
-        '![Image](https://example.com/image.png)',
-
-        '# Heading with no anchor link',
-
-        '[Link](https://example.com)',
-
+        "![Image](https://example.com/image.png)",
+        "# Heading with no anchor link",
+        "[Link](https://example.com)",
         <<~GFM,
           * List item
 
@@ -575,7 +538,6 @@ describe 'Copy as GFM', :js do
 
             > Blockquote
         GFM
-
         <<~GFM,
           1. Ordered list item
 
@@ -602,22 +564,16 @@ describe 'Copy as GFM', :js do
 
           ---
         GFM
-
-        '# Heading',
-        '## Heading',
-        '### Heading',
-        '#### Heading',
-        '##### Heading',
-        '###### Heading',
-
-        '**Bold**',
-
-        '*Italics*',
-
-        '~~Strikethrough~~',
-
-        '---',
-
+        "# Heading",
+        "## Heading",
+        "### Heading",
+        "#### Heading",
+        "##### Heading",
+        "###### Heading",
+        "**Bold**",
+        "*Italics*",
+        "~~Strikethrough~~",
+        "---",
         # table
         <<~GFM,
           | Centered | Right | Left |
@@ -643,7 +599,7 @@ describe 'Copy as GFM', :js do
 
       aggregate_failures(label) do
         gfms.each do |gfm|
-          html = gfm_to_html(gfm, markdown_options).gsub(/\A&#x000A;|&#x000A;\z/, '')
+          html = gfm_to_html(gfm, markdown_options).gsub(/\A&#x000A;|&#x000A;\z/, "")
           output_gfm = html_to_gfm(html)
           expect(output_gfm.strip).to eq(gfm.strip)
         end
@@ -656,73 +612,66 @@ describe 'Copy as GFM', :js do
     end
   end
 
-  describe 'Copying code' do
+  describe "Copying code" do
     let(:project) { create(:project, :repository) }
 
-    context 'from a diff' do
-      shared_examples 'copying code from a diff' do
-        context 'selecting one word of text' do
-          it 'copies as inline code' do
+    context "from a diff" do
+      shared_examples "copying code from a diff" do
+        context "selecting one word of text" do
+          it "copies as inline code" do
             verify(
               '[id="2f6fcd96b88b36ce98c38da085c795a27d92a3dd_10_9"] .line .no',
-
-              '`RuntimeError`',
-
+              "`RuntimeError`",
               target: '[id="2f6fcd96b88b36ce98c38da085c795a27d92a3dd_10_9"]'
             )
           end
         end
 
-        context 'selecting one line of text' do
-          it 'copies as inline code' do
+        context "selecting one line of text" do
+          it "copies as inline code" do
             verify(
               '[id="2f6fcd96b88b36ce98c38da085c795a27d92a3dd_10_9"]',
-
               '`raise RuntimeError, "System commands must be given as an array of strings"`',
-
               target: '[id="2f6fcd96b88b36ce98c38da085c795a27d92a3dd_10_9"]'
             )
           end
         end
 
-        context 'selecting multiple lines of text' do
-          it 'copies as a code block' do
+        context "selecting multiple lines of text" do
+          it "copies as a code block" do
             verify(
               '[id="2f6fcd96b88b36ce98c38da085c795a27d92a3dd_10_9"], [id="2f6fcd96b88b36ce98c38da085c795a27d92a3dd_10_10"]',
-
               <<~GFM,
                 ```ruby
                       raise RuntimeError, "System commands must be given as an array of strings"
                     end
                 ```
               GFM
-
               target: '[id="2f6fcd96b88b36ce98c38da085c795a27d92a3dd_10_9"]'
             )
           end
         end
       end
 
-      context 'inline diff' do
+      context "inline diff" do
         before do
-          visit project_commit_path(project, sample_commit.id, view: 'inline')
+          visit project_commit_path(project, sample_commit.id, view: "inline")
         end
 
-        it_behaves_like 'copying code from a diff'
+        it_behaves_like "copying code from a diff"
       end
 
-      context 'parallel diff' do
+      context "parallel diff" do
         before do
-          visit project_commit_path(project, sample_commit.id, view: 'parallel')
+          visit project_commit_path(project, sample_commit.id, view: "parallel")
         end
 
-        it_behaves_like 'copying code from a diff'
+        it_behaves_like "copying code from a diff"
 
-        context 'selecting code on the left' do
-          it 'copies as a code block' do
+        context "selecting code on the left" do
+          it "copies as a code block" do
             verify(
               '[id="2f6fcd96b88b36ce98c38da085c795a27d92a3dd_8_8"], [id="2f6fcd96b88b36ce98c38da085c795a27d92a3dd_9_9"], [id="2f6fcd96b88b36ce98c38da085c795a27d92a3dd_10_9"], [id="2f6fcd96b88b36ce98c38da085c795a27d92a3dd_10_10"]',
-
               <<~GFM,
                 ```ruby
                     unless cmd.is_a?(Array)
@@ -730,17 +679,15 @@ describe 'Copy as GFM', :js do
                     end
                 ```
               GFM
-
               target: '[id="2f6fcd96b88b36ce98c38da085c795a27d92a3dd_8_8"].left-side'
             )
           end
         end
 
-        context 'selecting code on the right' do
-          it 'copies as a code block' do
+        context "selecting code on the right" do
+          it "copies as a code block" do
             verify(
               '[id="2f6fcd96b88b36ce98c38da085c795a27d92a3dd_8_8"], [id="2f6fcd96b88b36ce98c38da085c795a27d92a3dd_9_9"], [id="2f6fcd96b88b36ce98c38da085c795a27d92a3dd_10_9"], [id="2f6fcd96b88b36ce98c38da085c795a27d92a3dd_10_10"]',
-
               <<~GFM,
                 ```ruby
                     unless cmd.is_a?(Array)
@@ -748,7 +695,6 @@ describe 'Copy as GFM', :js do
                     end
                 ```
               GFM
-
               target: '[id="2f6fcd96b88b36ce98c38da085c795a27d92a3dd_8_8"].right-side'
             )
           end
@@ -756,37 +702,34 @@ describe 'Copy as GFM', :js do
       end
     end
 
-    context 'from a blob' do
+    context "from a blob" do
       before do
-        visit project_blob_path(project, File.join('master', 'files/ruby/popen.rb'))
+        visit project_blob_path(project, File.join("master", "files/ruby/popen.rb"))
         wait_for_requests
       end
 
-      context 'selecting one word of text' do
-        it 'copies as inline code' do
+      context "selecting one word of text" do
+        it "copies as inline code" do
           verify(
             '.line[id="LC9"] .no',
-
-            '`RuntimeError`'
+            "`RuntimeError`"
           )
         end
       end
 
-      context 'selecting one line of text' do
-        it 'copies as inline code' do
+      context "selecting one line of text" do
+        it "copies as inline code" do
           verify(
             '.line[id="LC9"]',
-
             '`raise RuntimeError, "System commands must be given as an array of strings"`'
           )
         end
       end
 
-      context 'selecting multiple lines of text' do
-        it 'copies as a code block' do
+      context "selecting multiple lines of text" do
+        it "copies as a code block" do
           verify(
             '.line[id="LC9"], .line[id="LC10"]',
-
             <<~GFM,
               ```ruby
                     raise RuntimeError, "System commands must be given as an array of strings"
@@ -798,37 +741,34 @@ describe 'Copy as GFM', :js do
       end
     end
 
-    context 'from a GFM code block' do
+    context "from a GFM code block" do
       before do
-        visit project_blob_path(project, File.join('markdown', 'doc/api/users.md'))
+        visit project_blob_path(project, File.join("markdown", "doc/api/users.md"))
         wait_for_requests
       end
 
-      context 'selecting one word of text' do
-        it 'copies as inline code' do
+      context "selecting one word of text" do
+        it "copies as inline code" do
           verify(
             '.line[id="LC27"] .s2',
-
             '`"bio"`'
           )
         end
       end
 
-      context 'selecting one line of text' do
-        it 'copies as inline code' do
+      context "selecting one line of text" do
+        it "copies as inline code" do
           verify(
             '.line[id="LC27"]',
-
             '`"bio": null,`'
           )
         end
       end
 
-      context 'selecting multiple lines of text' do
-        it 'copies as a code block with the correct language' do
+      context "selecting multiple lines of text" do
+        it "copies as a code block with the correct language" do
           verify(
             '.line[id="LC27"], .line[id="LC28"]',
-
             <<~GFM,
               ```json
                   "bio": null,
@@ -842,7 +782,7 @@ describe 'Copy as GFM', :js do
 
     def verify(selector, gfm, target: nil)
       html = html_for_selector(selector)
-      output_gfm = html_to_gfm(html, 'transformCodeSelection', target: target)
+      output_gfm = html_to_gfm(html, "transformCodeSelection", target: target)
       wait_for_requests
       expect(output_gfm.strip).to eq(gfm.strip)
     end
@@ -859,7 +799,7 @@ describe 'Copy as GFM', :js do
     page.evaluate_script(js)
   end
 
-  def html_to_gfm(html, transformer = 'transformGFMSelection', target: nil)
+  def html_to_gfm(html, transformer = "transformGFMSelection", target: nil)
     js = <<~JS
       (function(html) {
         // Setting it off so the import already starts
@@ -889,8 +829,8 @@ describe 'Copy as GFM', :js do
     JS
     page.execute_script(js)
 
-    loop until page.evaluate_script('window.gfmCopytestRes !== null')
+    loop until page.evaluate_script("window.gfmCopytestRes !== null")
 
-    page.evaluate_script('window.gfmCopytestRes')
+    page.evaluate_script("window.gfmCopytestRes")
   end
 end

@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'projects/jobs/show' do
+describe "projects/jobs/show" do
   let(:user) { create(:user) }
   let(:project) { create(:project, :repository) }
   let(:build) { create(:ci_build, pipeline: pipeline) }
@@ -18,19 +18,19 @@ describe 'projects/jobs/show' do
     allow(view).to receive(:can?).and_return(true)
   end
 
-  context 'when job is running' do
+  context "when job is running" do
     let(:build) { create(:ci_build, :trace_live, :running, pipeline: pipeline) }
 
     before do
       render
     end
 
-    it 'does not show retry button' do
-      expect(rendered).not_to have_link('Retry')
+    it "does not show retry button" do
+      expect(rendered).not_to have_link("Retry")
     end
 
-    it 'does not show New issue button' do
-      expect(rendered).not_to have_link('New issue')
+    it "does not show New issue button" do
+      expect(rendered).not_to have_link("New issue")
     end
   end
 end

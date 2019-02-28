@@ -9,10 +9,10 @@ class MigrateStorageMigratorSidekiqQueue < ActiveRecord::Migration[5.0]
   DOWNTIME = false
 
   def up
-    sidekiq_queue_migrate 'storage_migrator', to: 'hashed_storage:hashed_storage_migrator'
+    sidekiq_queue_migrate "storage_migrator", to: "hashed_storage:hashed_storage_migrator"
   end
 
   def down
-    sidekiq_queue_migrate 'hashed_storage:hashed_storage_migrator', to: 'storage_migrator'
+    sidekiq_queue_migrate "hashed_storage:hashed_storage_migrator", to: "storage_migrator"
   end
 end

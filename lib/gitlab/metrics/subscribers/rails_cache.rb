@@ -50,7 +50,7 @@ module Gitlab
         def observe(key, duration)
           return unless current_transaction
 
-          metric_cache_operation_duration_seconds.observe(current_transaction.labels.merge({ operation: key }), duration / 1000.0)
+          metric_cache_operation_duration_seconds.observe(current_transaction.labels.merge({operation: key}), duration / 1000.0)
           current_transaction.increment(:cache_duration, duration, false)
           current_transaction.increment(:cache_count, 1, false)
           current_transaction.increment("cache_#{key}_duration".to_sym, duration, false)
@@ -66,8 +66,8 @@ module Gitlab
         def metric_cache_operation_duration_seconds
           @metric_cache_operation_duration_seconds ||= ::Gitlab::Metrics.histogram(
             :gitlab_cache_operation_duration_seconds,
-            'Cache access time',
-            Transaction::BASE_LABELS.merge({ action: nil }),
+            "Cache access time",
+            Transaction::BASE_LABELS.merge({action: nil}),
             [0.001, 0.01, 0.1, 1, 10]
           )
         end
@@ -75,7 +75,7 @@ module Gitlab
         def metric_cache_misses_total
           @metric_cache_misses_total ||= ::Gitlab::Metrics.counter(
             :gitlab_cache_misses_total,
-            'Cache read miss',
+            "Cache read miss",
             Transaction::BASE_LABELS
           )
         end

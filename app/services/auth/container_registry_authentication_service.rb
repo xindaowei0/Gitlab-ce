@@ -2,18 +2,18 @@
 
 module Auth
   class ContainerRegistryAuthenticationService < BaseService
-    AUDIENCE = 'container_registry'.freeze
+    AUDIENCE = "container_registry"
 
     def execute(authentication_abilities:)
       @authentication_abilities = authentication_abilities
 
-      return error('UNAVAILABLE', status: 404, message: 'registry not enabled') unless registry.enabled
+      return error("UNAVAILABLE", status: 404, message: "registry not enabled") unless registry.enabled
 
       unless scopes.any? || current_user || project
-        return error('DENIED', status: 403, message: 'access forbidden')
+        return error("DENIED", status: 403, message: "access forbidden")
       end
 
-      { token: authorized_token(*scopes).encoded }
+      {token: authorized_token(*scopes).encoded}
     end
 
     def self.full_access_token(*names)
@@ -24,9 +24,9 @@ module Auth
       token.audience = AUDIENCE
       token.expire_time = token_expire_at
 
-      token[:access] = names.map do |name|
-        { type: 'repository', name: name, actions: %w(*) }
-      end
+      token[:access] = names.map { |name|
+        {type: "repository", name: name, actions: %w[*]}
+      }
 
       token.encoded
     end
@@ -50,19 +50,19 @@ module Auth
     def scopes
       return [] unless params[:scopes]
 
-      @scopes ||= params[:scopes].map do |scope|
+      @scopes ||= params[:scopes].map { |scope|
         process_scope(scope)
-      end.compact
+      }.compact
     end
 
     def process_scope(scope)
-      type, name, actions = scope.split(':', 3)
-      actions = actions.split(',')
+      type, name, actions = scope.split(":", 3)
+      actions = actions.split(",")
 
       case type
-      when 'registry'
+      when "registry"
         process_registry_access(type, name, actions)
-      when 'repository'
+      when "repository"
         path = ContainerRegistry::Path.new(name)
         process_repository_access(type, path, actions)
       end
@@ -70,10 +70,10 @@ module Auth
 
     def process_registry_access(type, name, actions)
       return unless current_user&.admin?
-      return unless name == 'catalog'
-      return unless actions == ['*']
+      return unless name == "catalog"
+      return unless actions == ["*"]
 
-      { type: type, name: name, actions: ['*'] }
+      {type: type, name: name, actions: ["*"]}
     end
 
     def process_repository_access(type, path, actions)
@@ -83,9 +83,9 @@ module Auth
 
       return unless requested_project
 
-      actions = actions.select do |action|
+      actions = actions.select { |action|
         can_access?(requested_project, action)
-      end
+      }
 
       return unless actions.present?
 
@@ -93,7 +93,7 @@ module Auth
       #
       ensure_container_repository!(path, actions)
 
-      { type: type, name: path.to_s, actions: actions }
+      {type: type, name: path.to_s, actions: actions}
     end
 
     ##
@@ -103,7 +103,7 @@ module Auth
     #
     def ensure_container_repository!(path, actions)
       return if path.has_repository?
-      return unless actions.include?('push')
+      return unless actions.include?("push")
 
       ContainerRepository.create_from_path!(path)
     end
@@ -112,11 +112,11 @@ module Auth
       return false unless requested_project.container_registry_enabled?
 
       case requested_action
-      when 'pull'
+      when "pull"
         build_can_pull?(requested_project) || user_can_pull?(requested_project) || deploy_token_can_pull?(requested_project)
-      when 'push'
+      when "push"
         build_can_push?(requested_project) || user_can_push?(requested_project)
-      when '*'
+      when "*"
         user_can_admin?(requested_project)
       else
         false
@@ -174,8 +174,8 @@ module Auth
         can_user?(:create_container_image, requested_project)
     end
 
-    def error(code, status:, message: '')
-      { errors: [{ code: code, message: message }], http_status: status }
+    def error(code, status:, message: "")
+      {errors: [{code: code, message: message}], http_status: status}
     end
 
     def has_authentication_ability?(capability)

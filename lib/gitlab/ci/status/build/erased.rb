@@ -7,9 +7,9 @@ module Gitlab
         class Erased < Status::Extended
           def illustration
             {
-              image: 'illustrations/erased-log_empty.svg',
-              size: 'svg-430',
-              title: _('Job has been erased')
+              image: "illustrations/erased-log_empty.svg",
+              size: "svg-430",
+              title: _("Job has been erased"),
             }
           end
 

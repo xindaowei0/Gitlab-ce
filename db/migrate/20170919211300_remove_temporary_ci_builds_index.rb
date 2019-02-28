@@ -11,7 +11,7 @@ class RemoveTemporaryCiBuildsIndex < ActiveRecord::Migration[4.2]
   disable_ddl_transaction!
 
   def up
-    return unless index_exists?(:ci_builds, :id, name: 'index_for_ci_builds_retried_migration')
+    return unless index_exists?(:ci_builds, :id, name: "index_for_ci_builds_retried_migration")
 
     remove_concurrent_index(:ci_builds, :id, name: "index_for_ci_builds_retried_migration")
   end
@@ -21,8 +21,8 @@ class RemoveTemporaryCiBuildsIndex < ActiveRecord::Migration[4.2]
     # present previously so this probably shouldn't be here but it's
     # easier to test the drop if we have a way to create it.
     add_concurrent_index("ci_builds", ["id"],
-                         name: "index_for_ci_builds_retried_migration",
-                         where: "(retried IS NULL)",
-                         using: :btree)
+      name: "index_for_ci_builds_retried_migration",
+      where: "(retried IS NULL)",
+      using: :btree)
   end
 end

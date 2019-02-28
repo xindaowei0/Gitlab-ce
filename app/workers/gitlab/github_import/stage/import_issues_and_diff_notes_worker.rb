@@ -12,16 +12,16 @@ module Gitlab
         # on as we also use these to enrich pull requests with assigned labels.
         IMPORTERS = [
           Importer::IssuesImporter,
-          Importer::DiffNotesImporter
+          Importer::DiffNotesImporter,
         ].freeze
 
         # client - An instance of Gitlab::GithubImport::Client.
         # project - An instance of Project.
         def import(client, project)
-          waiters = IMPORTERS.each_with_object({}) do |klass, hash|
+          waiters = IMPORTERS.each_with_object({}) { |klass, hash|
             waiter = klass.new(project, client).execute
             hash[waiter.key] = waiter.jobs_remaining
-          end
+          }
 
           AdvanceStageWorker.perform_async(project.id, waiters, :notes)
         end

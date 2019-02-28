@@ -7,7 +7,7 @@ module Gitlab
         include Gitlab::Import::DatabaseHelpers
 
         attr_reader :project, :issue, :client, :user_finder, :milestone_finder,
-                    :issuable_finder
+          :issuable_finder
 
         # Imports an issue if it's a regular issue and not a pull request.
         def self.import_if_issue(issue, project, client)
@@ -54,7 +54,7 @@ module Gitlab
             milestone_id: milestone_finder.id_for(issue),
             state: issue.state,
             created_at: issue.created_at,
-            updated_at: issue.updated_at
+            updated_at: issue.updated_at,
           }
 
           insert_and_return_id(attributes, project.issues)
@@ -71,7 +71,7 @@ module Gitlab
 
           issue.assignees.each do |assignee|
             if (user_id = user_finder.user_id_for(assignee))
-              assignees << { issue_id: issue_id, user_id: user_id }
+              assignees << {issue_id: issue_id, user_id: user_id}
             end
           end
 

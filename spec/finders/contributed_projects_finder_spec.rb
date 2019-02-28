@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe ContributedProjectsFinder do
   let(:source_user) { create(:user) }
@@ -20,20 +20,20 @@ describe ContributedProjectsFinder do
     create(:push_event, project: internal_project, author: source_user)
   end
 
-  describe 'activity without a current user' do
+  describe "activity without a current user" do
     subject { finder.execute }
 
     it { is_expected.to match_array([public_project]) }
   end
 
-  describe 'activity with a current user' do
+  describe "activity with a current user" do
     subject { finder.execute(current_user) }
 
     it { is_expected.to match_array([private_project, internal_project, public_project]) }
   end
 
-  context 'user with private profile' do
-    it 'does not return contributed projects' do
+  context "user with private profile" do
+    it "does not return contributed projects" do
       private_user = create(:user, private_profile: true)
       public_project.add_maintainer(private_user)
       create(:push_event, project: public_project, author: private_user)

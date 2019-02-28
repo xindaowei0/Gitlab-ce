@@ -1,11 +1,11 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::GoogleCodeImport::ProjectCreator do
   let(:user) { create(:user) }
   let(:repo) do
     Gitlab::GoogleCodeImport::Repository.new(
-      "name" => 'vim',
-      "summary" => 'VI Improved',
+      "name" => "vim",
+      "summary" => "VI Improved",
       "repositoryUrls" => ["https://vim.googlecode.com/git/"]
     )
   end
@@ -15,7 +15,7 @@ describe Gitlab::GoogleCodeImport::ProjectCreator do
     namespace.add_owner(user)
   end
 
-  it 'creates project' do
+  it "creates project" do
     expect_next_instance_of(Project) do |project|
       expect(project).to receive(:add_import_job)
     end

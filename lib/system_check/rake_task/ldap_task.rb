@@ -7,7 +7,7 @@ module SystemCheck
       extend RakeTaskHelpers
 
       def self.name
-        'LDAP'
+        "LDAP"
       end
 
       def self.checks

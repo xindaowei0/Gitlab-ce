@@ -7,7 +7,7 @@ module Gitlab
 
       ACCESSORS = [
         :id, :name, :status, :slug, :organization_name,
-        :organization_id, :organization_slug
+        :organization_id, :organization_slug,
       ].freeze
 
       attr_accessor(*ACCESSORS)

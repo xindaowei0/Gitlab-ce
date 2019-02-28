@@ -1,18 +1,18 @@
 # frozen_string_literal: true
 
 module QA
-  context 'Plan' do
-    describe 'issue suggestions' do
-      let(:issue_title) { 'Issue Lists are awesome' }
+  context "Plan" do
+    describe "issue suggestions" do
+      let(:issue_title) { "Issue Lists are awesome" }
 
-      it 'user sees issue suggestions when creating a new issue' do
+      it "user sees issue suggestions when creating a new issue" do
         Runtime::Browser.visit(:gitlab, Page::Main::Login)
         Page::Main::Login.perform(&:sign_in_using_credentials)
 
-        project = Resource::Project.fabricate! do |resource|
-          resource.name = 'project-for-issue-suggestions'
-          resource.description = 'project for issue suggestions'
-        end
+        project = Resource::Project.fabricate! { |resource|
+          resource.name = "project-for-issue-suggestions"
+          resource.description = "project for issue suggestions"
+        }
 
         Resource::Issue.fabricate! do |issue|
           issue.title = issue_title

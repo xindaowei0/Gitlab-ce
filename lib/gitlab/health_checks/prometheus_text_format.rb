@@ -29,7 +29,7 @@ module Gitlab
       end
 
       def metric_text(metric)
-        labels = metric.labels&.map { |key, value| "#{key}=\"#{value}\"" }&.join(',') || ''
+        labels = metric.labels&.map { |key, value| "#{key}=\"#{value}\"" }&.join(",") || ""
 
         if labels.empty?
           "#{metric.name} #{metric.value}"

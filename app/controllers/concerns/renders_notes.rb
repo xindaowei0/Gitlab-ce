@@ -36,7 +36,7 @@ module RendersNotes
 
   # rubocop: disable CodeReuse/ActiveRecord
   def preload_author_status(notes)
-    ActiveRecord::Associations::Preloader.new.preload(notes, { author: :status })
+    ActiveRecord::Associations::Preloader.new.preload(notes, {author: :status})
   end
   # rubocop: enable CodeReuse/ActiveRecord
 end

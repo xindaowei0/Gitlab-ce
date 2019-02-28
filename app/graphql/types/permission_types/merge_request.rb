@@ -4,11 +4,11 @@ module Types
   module PermissionTypes
     class MergeRequest < BasePermissionType
       present_using MergeRequestPresenter
-      description 'Check permissions for the current user on a merge request'
-      graphql_name 'MergeRequestPermissions'
+      description "Check permissions for the current user on a merge request"
+      graphql_name "MergeRequestPermissions"
 
       abilities :read_merge_request, :admin_merge_request,
-                :update_merge_request, :create_note
+        :update_merge_request, :create_note
 
       permission_field :push_to_source_branch, method: :can_push_to_source_branch?
       permission_field :remove_source_branch, method: :can_remove_source_branch?

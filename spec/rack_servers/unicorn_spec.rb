@@ -1,22 +1,22 @@
 # frozen_string_literal: true
 
-require 'fileutils'
+require "fileutils"
 
-require 'excon'
+require "excon"
 
-require 'spec_helper'
+require "spec_helper"
 
-describe 'Unicorn' do
+describe "Unicorn" do
   before(:all) do
-    project_root = File.expand_path('../..', __dir__)
+    project_root = File.expand_path("../..", __dir__)
 
-    config_lines = File.read('config/unicorn.rb.example')
-      .gsub('/home/git/gitlab', project_root)
-      .gsub('/home/git', project_root)
+    config_lines = File.read("config/unicorn.rb.example")
+      .gsub("/home/git/gitlab", project_root)
+      .gsub("/home/git", project_root)
       .split("\n")
 
     # Remove these because they make setup harder.
-    config_lines = config_lines.reject do |line|
+    config_lines = config_lines.reject { |line|
       %w[
         worker_processes
         listen
@@ -24,23 +24,23 @@ describe 'Unicorn' do
         stderr_path
         stdout_path
       ].any? { |prefix| line.start_with?(prefix) }
-    end
+    }
 
     config_lines << "working_directory '#{Rails.root}'"
 
     # We want to have exactly 1 worker process because that makes it
     # predictable which process will handle our requests.
-    config_lines << 'worker_processes 1'
+    config_lines << "worker_processes 1"
 
-    @socket_path = File.join(project_root, 'tmp/tests/unicorn.socket')
+    @socket_path = File.join(project_root, "tmp/tests/unicorn.socket")
     config_lines << "listen '#{@socket_path}'"
 
-    ready_file = File.join(project_root, 'tmp/tests/unicorn-worker-ready')
+    ready_file = File.join(project_root, "tmp/tests/unicorn-worker-ready")
     FileUtils.rm_f(ready_file)
-    after_fork_index = config_lines.index { |l| l.start_with?('after_fork') }
+    after_fork_index = config_lines.index { |l| l.start_with?("after_fork") }
     config_lines.insert(after_fork_index + 1, "File.write('#{ready_file}', Process.pid)")
 
-    config_path = File.join(project_root, 'tmp/tests/unicorn.rb')
+    config_path = File.join(project_root, "tmp/tests/unicorn.rb")
     File.write(config_path, config_lines.join("\n") + "\n")
 
     cmd = %W[unicorn -E test -c #{config_path} spec/rack_servers/configs/config.ru]
@@ -51,7 +51,7 @@ describe 'Unicorn' do
 
   %w[SIGQUIT SIGTERM SIGKILL].each do |signal|
     it "has a worker that self-terminates on signal #{signal}" do
-      response = Excon.get('unix://', socket: @socket_path)
+      response = Excon.get("unix://", socket: @socket_path)
       expect(response.status).to eq(200)
 
       worker_pid = response.body.to_i
@@ -69,7 +69,7 @@ describe 'Unicorn' do
 
   after(:all) do
     WebMock.disable_net_connect!(allow_localhost: true)
-    Process.kill('TERM', @unicorn_master_pid)
+    Process.kill("TERM", @unicorn_master_pid)
   end
 
   def wait_unicorn_boot!(master_pid, ready_file)

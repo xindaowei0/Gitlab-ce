@@ -14,7 +14,7 @@ class MigrateSnippetsAccessLevelDefaultValue < ActiveRecord::Migration[4.2]
   class ProjectFeature < ActiveRecord::Base
     include EachBatch
 
-    self.table_name = 'project_features'
+    self.table_name = "project_features"
   end
 
   def up

@@ -24,6 +24,6 @@ class GroupLabelsFinder
   end
 
   def subscribed?
-    params[:subscribed] == 'true'
+    params[:subscribed] == "true"
   end
 end

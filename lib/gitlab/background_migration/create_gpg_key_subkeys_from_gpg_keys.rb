@@ -1,9 +1,10 @@
 # frozen_string_literal: true
+
 # rubocop:disable Style/Documentation
 
 class Gitlab::BackgroundMigration::CreateGpgKeySubkeysFromGpgKeys
   class GpgKey < ActiveRecord::Base
-    self.table_name = 'gpg_keys'
+    self.table_name = "gpg_keys"
 
     include EachBatch
     include ShaAttribute
@@ -11,11 +12,11 @@ class Gitlab::BackgroundMigration::CreateGpgKeySubkeysFromGpgKeys
     sha_attribute :primary_keyid
     sha_attribute :fingerprint
 
-    has_many :subkeys, class_name: 'GpgKeySubkey'
+    has_many :subkeys, class_name: "GpgKeySubkey"
   end
 
   class GpgKeySubkey < ActiveRecord::Base
-    self.table_name = 'gpg_key_subkeys'
+    self.table_name = "gpg_key_subkeys"
 
     include ShaAttribute
 

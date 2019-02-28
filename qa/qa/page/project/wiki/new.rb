@@ -7,7 +7,7 @@ module QA
         class New < Page::Base
           include Component::LazyLoader
 
-          view 'app/views/projects/wikis/_form.html.haml' do
+          view "app/views/projects/wikis/_form.html.haml" do
             element :wiki_title_textbox
             element :wiki_content_textarea
             element :wiki_message_textbox
@@ -15,11 +15,11 @@ module QA
             element :create_page_button
           end
 
-          view 'app/views/shared/empty_states/_wikis.html.haml' do
+          view "app/views/shared/empty_states/_wikis.html.haml" do
             element :create_first_page_link
           end
 
-          view 'app/views/shared/empty_states/_wikis_layout.html.haml' do
+          view "app/views/shared/empty_states/_wikis_layout.html.haml" do
             element :svg_content
           end
 

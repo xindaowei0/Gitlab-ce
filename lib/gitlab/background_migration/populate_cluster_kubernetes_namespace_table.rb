@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 #
 # rubocop:disable Style/Documentation
 
@@ -11,13 +12,13 @@ module Gitlab
 
       module Migratable
         class KubernetesNamespace < ActiveRecord::Base
-          self.table_name = 'clusters_kubernetes_namespaces'
+          self.table_name = "clusters_kubernetes_namespaces"
         end
 
         class ClusterProject < ActiveRecord::Base
           include EachBatch
 
-          self.table_name = 'cluster_projects'
+          self.table_name = "cluster_projects"
 
           belongs_to :project
 
@@ -27,7 +28,7 @@ module Gitlab
 
           def namespace
             slug = "#{project.path}-#{project.id}".downcase
-            slug.gsub(/[^-a-z0-9]/, '-').gsub(/^-+/, '')
+            slug.gsub(/[^-a-z0-9]/, "-").gsub(/^-+/, "")
           end
 
           def service_account
@@ -36,7 +37,7 @@ module Gitlab
         end
 
         class Project < ActiveRecord::Base
-          self.table_name = 'projects'
+          self.table_name = "projects"
         end
       end
 
@@ -67,15 +68,15 @@ module Gitlab
           project_id: cluster_project.project_id,
           namespace: cluster_project.namespace,
           service_account_name: cluster_project.service_account,
-          created_at: 'NOW()',
-          updated_at: 'NOW()'
+          created_at: "NOW()",
+          updated_at: "NOW()",
         }
       end
 
       def insert_into_cluster_kubernetes_namespace(rows)
         Gitlab::Database.bulk_insert(Migratable::KubernetesNamespace.table_name,
-                                     rows,
-                                     disable_quote: [:created_at, :updated_at])
+          rows,
+          disable_quote: [:created_at, :updated_at])
       end
     end
   end

@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Projects::BatchOpenIssuesCountService do
   let!(:project_1) { create(:project) }
@@ -6,7 +6,7 @@ describe Projects::BatchOpenIssuesCountService do
 
   let(:subject) { described_class.new([project_1, project_2]) }
 
-  context '#refresh_cache', :use_clean_rails_memory_store_caching do
+  context "#refresh_cache", :use_clean_rails_memory_store_caching do
     before do
       create(:issue, project: project_1)
       create(:issue, project: project_1, confidential: true)
@@ -15,8 +15,8 @@ describe Projects::BatchOpenIssuesCountService do
       create(:issue, project: project_2, confidential: true)
     end
 
-    context 'when cache is clean' do
-      it 'refreshes cache keys correctly' do
+    context "when cache is clean" do
+      it "refreshes cache keys correctly" do
         subject.refresh_cache
 
         # It does not update total issues cache
@@ -28,13 +28,13 @@ describe Projects::BatchOpenIssuesCountService do
       end
     end
 
-    context 'when issues count is already cached' do
+    context "when issues count is already cached" do
       before do
         create(:issue, project: project_2)
         subject.refresh_cache
       end
 
-      it 'does update cache again' do
+      it "does update cache again" do
         expect(Rails.cache).not_to receive(:write)
 
         subject.refresh_cache

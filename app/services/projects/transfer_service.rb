@@ -17,11 +17,11 @@ module Projects
       @new_namespace = new_namespace
 
       if @new_namespace.blank?
-        raise TransferError, 'Please select a new namespace for your project.'
+        raise TransferError, "Please select a new namespace for your project."
       end
 
       unless allowed_transfer?(current_user, project)
-        raise TransferError, 'Transfer failed, please contact an admin.'
+        raise TransferError, "Transfer failed, please contact an admin."
       end
 
       transfer(project)
@@ -41,16 +41,16 @@ module Projects
     def transfer(project)
       @old_path = project.full_path
       @old_group = project.group
-      @new_path = File.join(@new_namespace.try(:full_path) || '', project.path)
+      @new_path = File.join(@new_namespace.try(:full_path) || "", project.path)
       @old_namespace = project.namespace
 
-      if Project.where(namespace_id: @new_namespace.try(:id)).where('path = ? or name = ?', project.path, project.name).exists?
+      if Project.where(namespace_id: @new_namespace.try(:id)).where("path = ? or name = ?", project.path, project.name).exists?
         raise TransferError.new("Project with same name or path in target namespace already exists")
       end
 
       if project.has_container_registry_tags?
         # We currently don't support renaming repository if it contains tags in container registry
-        raise TransferError.new('Project cannot be transferred, because tags are present in its container registry')
+        raise TransferError.new("Project cannot be transferred, because tags are present in its container registry")
       end
 
       attempt_transfer_transaction

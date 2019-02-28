@@ -48,7 +48,7 @@ module AccessMatchersForController
   end
 
   def description_for(role, type, expected, result)
-    "be #{type} for #{role}. Expected: #{expected.join(',')} Got: #{result}"
+    "be #{type} for #{role}. Expected: #{expected.join(",")} Got: #{result}"
   end
 
   def update_owner(objects, user)
@@ -82,7 +82,7 @@ module AccessMatchersForController
       @objects = objects
     end
 
-    description { description_for(role, 'allowed', EXPECTED_STATUS_CODE_ALLOWED, response.status) }
+    description { description_for(role, "allowed", EXPECTED_STATUS_CODE_ALLOWED, response.status) }
     supports_block_expectations
   end
 
@@ -103,7 +103,7 @@ module AccessMatchersForController
       @objects = objects
     end
 
-    description { description_for(role, 'denied', EXPECTED_STATUS_CODE_DENIED, response.status) }
+    description { description_for(role, "denied", EXPECTED_STATUS_CODE_DENIED, response.status) }
     supports_block_expectations
   end
 end

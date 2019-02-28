@@ -17,7 +17,7 @@ module LazyImageTagHelper
       klass_opts = Array.wrap(options[:class])
       klass_opts << "lazy"
 
-      options[:class] = klass_opts.join(' ')
+      options[:class] = klass_opts.join(" ")
       source = placeholder_image
     end
 

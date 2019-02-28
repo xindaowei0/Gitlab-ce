@@ -4,19 +4,19 @@ module Gitlab
   module HashedStorage
     module RakeHelper
       def self.batch_size
-        ENV.fetch('BATCH', 200).to_i
+        ENV.fetch("BATCH", 200).to_i
       end
 
       def self.listing_limit
-        ENV.fetch('LIMIT', 500).to_i
+        ENV.fetch("LIMIT", 500).to_i
       end
 
       def self.range_from
-        ENV['ID_FROM']
+        ENV["ID_FROM"]
       end
 
       def self.range_to
-        ENV['ID_TO']
+        ENV["ID_TO"]
       end
 
       def self.range_single_item?
@@ -35,7 +35,7 @@ module Gitlab
 
       # rubocop: disable CodeReuse/ActiveRecord
       def self.legacy_attachments_relation
-        Upload.joins(<<~SQL).where('projects.storage_version < :version OR projects.storage_version IS NULL', version: Project::HASHED_STORAGE_FEATURES[:attachments])
+        Upload.joins(<<~SQL).where("projects.storage_version < :version OR projects.storage_version IS NULL", version: Project::HASHED_STORAGE_FEATURES[:attachments])
           JOIN projects
             ON (uploads.model_type='Project' AND uploads.model_id=projects.id)
         SQL
@@ -44,7 +44,7 @@ module Gitlab
 
       # rubocop: disable CodeReuse/ActiveRecord
       def self.hashed_attachments_relation
-        Upload.joins(<<~SQL).where('projects.storage_version >= :version', version: Project::HASHED_STORAGE_FEATURES[:attachments])
+        Upload.joins(<<~SQL).where("projects.storage_version >= :version", version: Project::HASHED_STORAGE_FEATURES[:attachments])
           JOIN projects
           ON (uploads.model_type='Project' AND uploads.model_id=projects.id)
         SQL

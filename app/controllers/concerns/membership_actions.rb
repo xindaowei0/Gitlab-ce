@@ -9,7 +9,7 @@ module MembershipActions
     result = Members::CreateService.new(current_user, create_params).execute(membershipable)
 
     if result[:status] == :success
-      redirect_to members_page_url, notice: 'Users were successfully added.'
+      redirect_to members_page_url, notice: "Users were successfully added."
     else
       redirect_to members_page_url, alert: result[:message]
     end
@@ -25,7 +25,7 @@ module MembershipActions
 
     present_members([member])
     respond_to do |format|
-      format.js { render 'shared/members/update', locals: { member: member } }
+      format.js { render "shared/members/update", locals: {member: member} }
     end
   end
 
@@ -35,7 +35,7 @@ module MembershipActions
 
     respond_to do |format|
       format.html do
-        source = source_type == 'group' ? 'group and any subresources' : source_type
+        source = source_type == "group" ? "group and any subresources" : source_type
 
         message = "User was successfully removed from #{source}."
         redirect_to members_page_url, notice: message
@@ -49,7 +49,7 @@ module MembershipActions
     membershipable.request_access(current_user)
 
     redirect_to polymorphic_path(membershipable),
-                notice: 'Your request for access has been queued for review.'
+      notice: "Your request for access has been queued for review."
   end
 
   def approve_access_request
@@ -79,7 +79,7 @@ module MembershipActions
         redirect_to redirect_path, notice: notice
       end
 
-      format.json { render json: { notice: notice } }
+      format.json { render json: {notice: notice} }
     end
   end
   # rubocop: enable CodeReuse/ActiveRecord
@@ -90,9 +90,9 @@ module MembershipActions
     if member.invite?
       member.resend_invite
 
-      redirect_to members_page_url, notice: 'The invitation was successfully resent.'
+      redirect_to members_page_url, notice: "The invitation was successfully resent."
     else
-      redirect_to members_page_url, alert: 'The invitation has already been accepted.'
+      redirect_to members_page_url, alert: "The invitation has already been accepted."
     end
   end
 

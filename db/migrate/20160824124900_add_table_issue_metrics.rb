@@ -10,7 +10,7 @@ class AddTableIssueMetrics < ActiveRecord::Migration[4.2]
   # When a migration requires downtime you **must** uncomment the following
   # constant and define a short and easy to understand explanation as to why the
   # migration requires downtime.
-  DOWNTIME_REASON = 'Adding foreign key'
+  DOWNTIME_REASON = "Adding foreign key"
 
   # When using the methods "add_concurrent_index" or "add_column_with_default"
   # you must disable the use of transactions as these methods can not run in an
@@ -25,11 +25,11 @@ class AddTableIssueMetrics < ActiveRecord::Migration[4.2]
 
   def change
     create_table :issue_metrics do |t|
-      t.references :issue, index: { name: "index_issue_metrics" }, foreign_key: { on_delete: :cascade }, null: false
+      t.references :issue, index: {name: "index_issue_metrics"}, foreign_key: {on_delete: :cascade}, null: false
 
-      t.datetime 'first_mentioned_in_commit_at'
-      t.datetime 'first_associated_with_milestone_at'
-      t.datetime 'first_added_to_board_at'
+      t.datetime "first_mentioned_in_commit_at"
+      t.datetime "first_associated_with_milestone_at"
+      t.datetime "first_added_to_board_at"
 
       t.timestamps null: false
     end

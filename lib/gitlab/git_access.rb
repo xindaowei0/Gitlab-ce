@@ -14,22 +14,22 @@ module Gitlab
 
     # Use the magic string '_any' to indicate we do not know what the
     # changes are. This is also what gitlab-shell does.
-    ANY = '_any'
+    ANY = "_any"
 
     ERROR_MESSAGES = {
-      upload: 'You are not allowed to upload code for this project.',
-      download: 'You are not allowed to download code from this project.',
-      auth_upload: 'You are not allowed to upload code.',
-      auth_download: 'You are not allowed to download code.',
-      deploy_key_upload: 'This deploy key does not have write access to this project.',
-      no_repo: 'A repository for this project does not exist yet.',
-      project_not_found: 'The project you were looking for could not be found.',
+      upload: "You are not allowed to upload code for this project.",
+      download: "You are not allowed to download code from this project.",
+      auth_upload: "You are not allowed to upload code.",
+      auth_download: "You are not allowed to download code.",
+      deploy_key_upload: "This deploy key does not have write access to this project.",
+      no_repo: "A repository for this project does not exist yet.",
+      project_not_found: "The project you were looking for could not be found.",
       command_not_allowed: "The command you're trying to execute is not allowed.",
-      upload_pack_disabled_over_http: 'Pulling over HTTP is not allowed.',
-      receive_pack_disabled_over_http: 'Pushing over HTTP is not allowed.',
-      read_only: 'The repository is temporarily read-only. Please try again later.',
+      upload_pack_disabled_over_http: "Pulling over HTTP is not allowed.",
+      receive_pack_disabled_over_http: "Pushing over HTTP is not allowed.",
+      read_only: "The repository is temporarily read-only. Please try again later.",
       cannot_push_to_read_only: "You can't push code to a read-only GitLab instance.",
-      push_code: 'You are not allowed to push code to this project.'
+      push_code: "You are not allowed to push code to this project.",
     }.freeze
 
     INTERNAL_TIMEOUT = 50.seconds.freeze
@@ -39,8 +39,8 @@ module Gitlab
       Timing information for debugging purposes:
     MESSAGE
 
-    DOWNLOAD_COMMANDS = %w{git-upload-pack git-upload-archive}.freeze
-    PUSH_COMMANDS = %w{git-receive-pack}.freeze
+    DOWNLOAD_COMMANDS = %w[git-upload-pack git-upload-archive].freeze
+    PUSH_COMMANDS = %w[git-receive-pack].freeze
     ALL_COMMANDS = DOWNLOAD_COMMANDS + PUSH_COMMANDS
 
     attr_reader :actor, :project, :protocol, :authentication_abilities, :namespace_path, :project_path, :redirected_path, :auth_result_type, :changes, :logger
@@ -101,7 +101,7 @@ module Gitlab
     end
 
     def request_from_ci_build?
-      return false unless protocol == 'http'
+      return false unless protocol == "http"
 
       auth_result_type == :build || auth_result_type == :ci
     end
@@ -213,13 +213,13 @@ module Gitlab
       project_params = {
         path: project_path,
         namespace_id: namespace.id,
-        visibility_level: Gitlab::VisibilityLevel::PRIVATE
+        visibility_level: Gitlab::VisibilityLevel::PRIVATE,
       }
 
       project = Projects::CreateService.new(user, project_params).execute
 
       unless project.saved?
-        raise ProjectCreationError, "Could not create project: #{project.errors.full_messages.join(', ')}"
+        raise ProjectCreationError, "Could not create project: #{project.errors.full_messages.join(", ")}"
       end
 
       @project = project
@@ -340,15 +340,15 @@ module Gitlab
     end
 
     def http?
-      protocol == 'http'
+      protocol == "http"
     end
 
     def upload_pack?(command)
-      command == 'git-upload-pack'
+      command == "git-upload-pack"
     end
 
     def receive_pack?(command)
-      command == 'git-receive-pack'
+      command == "git-receive-pack"
     end
 
     def upload_pack_disabled_over_http?
@@ -383,12 +383,12 @@ module Gitlab
 
     def user_access
       @user_access ||= if ci?
-                         CiAccess.new
-                       elsif user && request_from_ci_build?
-                         BuildAccess.new(user, project: project)
-                       else
-                         UserAccess.new(user, project: project)
-                       end
+        CiAccess.new
+      elsif user && request_from_ci_build?
+        BuildAccess.new(user, project: project)
+      else
+        UserAccess.new(user, project: project)
+      end
     end
 
     def push_to_read_only_message

@@ -3,7 +3,7 @@
 module Gitlab
   module ProtocolAccess
     def self.allowed?(protocol)
-      if protocol == 'web'
+      if protocol == "web"
         true
       elsif Gitlab::CurrentSettings.enabled_git_access_protocol.blank?
         true

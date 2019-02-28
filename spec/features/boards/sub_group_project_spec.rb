@@ -1,6 +1,6 @@
-require 'rails_helper'
+require "rails_helper"
 
-describe 'Sub-group project issue boards', :js do
+describe "Sub-group project issue boards", :js do
   let(:group) { create(:group) }
   let(:nested_group_1) { create(:group, parent: group) }
   let(:project) { create(:project, group: nested_group_1) }
@@ -19,25 +19,25 @@ describe 'Sub-group project issue boards', :js do
     wait_for_requests
   end
 
-  it 'creates new label from sidebar' do
-    find('.board-card').click
+  it "creates new label from sidebar" do
+    find(".board-card").click
 
-    page.within '.labels' do
-      click_link 'Edit'
-      click_link 'Create project label'
+    page.within ".labels" do
+      click_link "Edit"
+      click_link "Create project label"
     end
 
-    page.within '.dropdown-new-label' do
-      fill_in 'new_label_name', with: 'test label'
-      first('.suggest-colors-dropdown a').click
+    page.within ".dropdown-new-label" do
+      fill_in "new_label_name", with: "test label"
+      first(".suggest-colors-dropdown a").click
 
-      click_button 'Create'
+      click_button "Create"
 
       wait_for_requests
     end
 
-    page.within '.labels' do
-      expect(page).to have_link 'test label'
+    page.within ".labels" do
+      expect(page).to have_link "test label"
     end
   end
 end

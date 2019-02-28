@@ -38,7 +38,7 @@ module Gitlab
 
         lines.each do |line|
           line.rich_text =
-            if line.type == 'old'
+            if line.type == "old"
               their_highlight[line.old_line - 1].try(:html_safe)
             else
               our_highlight[line.new_line - 1].try(:html_safe)
@@ -54,7 +54,7 @@ module Gitlab
 
         sections_count = chunked_lines.size
 
-        @sections = chunked_lines.flat_map.with_index do |(no_conflict, lines), i|
+        @sections = chunked_lines.flat_map.with_index { |(no_conflict, lines), i|
           section = nil
 
           # We need to reduce context sections to CONTEXT_LINES. Conflict sections are
@@ -77,8 +77,8 @@ module Gitlab
                 match_line = create_match_line(tail_lines.first)
 
                 section = [
-                  { conflict: false, lines: head_lines },
-                  { conflict: false, lines: tail_lines.unshift(match_line) }
+                  {conflict: false, lines: head_lines},
+                  {conflict: false, lines: tail_lines.unshift(match_line)},
                 ]
               end
             elsif conflict_after
@@ -103,10 +103,10 @@ module Gitlab
           # created a gap and its corresponding match line.
           update_match_line_text(match_line, lines.last) unless section
 
-          section ||= { conflict: !no_conflict, lines: lines }
+          section ||= {conflict: !no_conflict, lines: lines}
           section[:id] = line_code(lines.first) unless no_conflict
           section
-        end
+        }
       end
 
       def line_code(line)
@@ -114,7 +114,7 @@ module Gitlab
       end
 
       def create_match_line(line)
-        Gitlab::Diff::Line.new('', 'match', line.index, line.old_pos, line.new_pos)
+        Gitlab::Diff::Line.new("", "match", line.index, line.old_pos, line.new_pos)
       end
 
       # Any line beginning with a letter, an underscore, or a dollar can be used in a
@@ -151,8 +151,8 @@ module Gitlab
         json_hash = {
           old_path: their_path,
           new_path: our_path,
-          blob_icon: file_type_icon_class('file', our_mode, our_path),
-          blob_path: project_blob_path(merge_request.project, ::File.join(merge_request.diff_refs.head_sha, our_path))
+          blob_icon: file_type_icon_class("file", our_mode, our_path),
+          blob_path: project_blob_path(merge_request.project, ::File.join(merge_request.diff_refs.head_sha, our_path)),
         }
 
         json_hash.tap do |json_hash|
@@ -168,9 +168,9 @@ module Gitlab
 
       def content_path
         conflict_for_path_project_merge_request_path(merge_request.project,
-                                                     merge_request,
-                                                     old_path: their_path,
-                                                     new_path: our_path)
+          merge_request,
+          old_path: their_path,
+          new_path: our_path)
       end
 
       private
@@ -185,7 +185,7 @@ module Gitlab
 
       def their_language
         strong_memoize(:their_language) do
-          repository.gitattribute(their_path, 'gitlab-language')
+          repository.gitattribute(their_path, "gitlab-language")
         end
       end
 
@@ -194,20 +194,20 @@ module Gitlab
           if our_path == their_path
             their_language
           else
-            repository.gitattribute(our_path, 'gitlab-language')
+            repository.gitattribute(our_path, "gitlab-language")
           end
         end
       end
 
       def their_lines
         strong_memoize(:their_lines) do
-          lines.reject { |line| line.type == 'new' }.map(&:text).join("\n")
+          lines.reject { |line| line.type == "new" }.map(&:text).join("\n")
         end
       end
 
       def our_lines
         strong_memoize(:our_lines) do
-          lines.reject { |line| line.type == 'old' }.map(&:text).join("\n")
+          lines.reject { |line| line.type == "old" }.map(&:text).join("\n")
         end
       end
     end

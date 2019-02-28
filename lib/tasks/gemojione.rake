@@ -1,34 +1,34 @@
 namespace :gemojione do
-  desc 'Generates Emoji SHA256 digests'
+  desc "Generates Emoji SHA256 digests"
 
-  task aliases: ['yarn:check', 'environment'] do
-    require 'json'
+  task aliases: ["yarn:check", "environment"] do
+    require "json"
 
     aliases = {}
 
-    index_file = File.join(Rails.root, 'fixtures', 'emojis', 'index.json')
+    index_file = File.join(Rails.root, "fixtures", "emojis", "index.json")
     index = JSON.parse(File.read(index_file))
 
     index.each_pair do |key, data|
-      data['aliases'].each do |a|
-        a.tr!(':', '')
+      data["aliases"].each do |a|
+        a.tr!(":", "")
 
         aliases[a] = key
       end
     end
 
-    out = File.join(Rails.root, 'fixtures', 'emojis', 'aliases.json')
-    File.open(out, 'w') do |handle|
-      handle.write(JSON.pretty_generate(aliases, indent: '   ', space: '', space_before: ''))
+    out = File.join(Rails.root, "fixtures", "emojis", "aliases.json")
+    File.open(out, "w") do |handle|
+      handle.write(JSON.pretty_generate(aliases, indent: "   ", space: "", space_before: ""))
     end
   end
 
-  task digests: ['yarn:check', 'environment'] do
-    require 'digest/sha2'
-    require 'json'
+  task digests: ["yarn:check", "environment"] do
+    require "digest/sha2"
+    require "json"
 
     # We don't have `node_modules` available in built versions of GitLab
-    FileUtils.cp_r(Rails.root.join('node_modules', 'emoji-unicode-version', 'emoji-unicode-version-map.json'), File.join(Rails.root, 'fixtures', 'emojis'))
+    FileUtils.cp_r(Rails.root.join("node_modules", "emoji-unicode-version", "emoji-unicode-version-map.json"), File.join(Rails.root, "fixtures", "emojis"))
 
     dir = Gemojione.images_path
     resultant_emoji_map = {}
@@ -36,28 +36,28 @@ namespace :gemojione do
     Gitlab::Emoji.emojis.each do |name, emoji_hash|
       # Ignore aliases
       unless Gitlab::Emoji.emojis_aliases.key?(name)
-        fpath = File.join(dir, "#{emoji_hash['unicode']}.png")
+        fpath = File.join(dir, "#{emoji_hash["unicode"]}.png")
         hash_digest = Digest::SHA256.file(fpath).hexdigest
 
-        category = emoji_hash['category']
-        if name == 'gay_pride_flag'
-          category = 'flags'
+        category = emoji_hash["category"]
+        if name == "gay_pride_flag"
+          category = "flags"
         end
 
         entry = {
           category: category,
-          moji: emoji_hash['moji'],
-          description: emoji_hash['description'],
+          moji: emoji_hash["moji"],
+          description: emoji_hash["description"],
           unicodeVersion: Gitlab::Emoji.emoji_unicode_version(name),
-          digest: hash_digest
+          digest: hash_digest,
         }
 
         resultant_emoji_map[name] = entry
       end
     end
 
-    out = File.join(Rails.root, 'fixtures', 'emojis', 'digests.json')
-    File.open(out, 'w') do |handle|
+    out = File.join(Rails.root, "fixtures", "emojis", "digests.json")
+    File.open(out, "w") do |handle|
       handle.write(JSON.pretty_generate(resultant_emoji_map))
     end
   end
@@ -70,8 +70,8 @@ namespace :gemojione do
   # occasionally, such as when new Emojis are added to Gemojione.
   task sprite: :environment do
     begin
-      require 'sprite_factory'
-      require 'rmagick'
+      require "sprite_factory"
+      require "rmagick"
     rescue LoadError
       # noop
     end
@@ -91,22 +91,22 @@ namespace :gemojione do
     Gitlab::Emoji.emojis.each do |name, emoji_hash|
       # Ignore aliases
       unless Gitlab::Emoji.emojis_aliases.key?(name)
-        emoji_unicode_string_to_name_map[emoji_hash['unicode']] = name
+        emoji_unicode_string_to_name_map[emoji_hash["unicode"]] = name
       end
     end
 
     # Copy the Gemojione assets to the temporary folder for renaming
     emoji_dir = "app/assets/images/emoji"
     FileUtils.rm_rf(emoji_dir)
-    FileUtils.mkdir_p(emoji_dir, mode: 0700)
-    FileUtils.cp_r(File.join(Gemojione.images_path, '.'), emoji_dir)
+    FileUtils.mkdir_p(emoji_dir, mode: 0o700)
+    FileUtils.cp_r(File.join(Gemojione.images_path, "."), emoji_dir)
     Dir[File.join(emoji_dir, "**/*.png")].each do |png|
       image_path = png
       rename_to_named_emoji_image!(emoji_unicode_string_to_name_map, image_path)
     end
 
     Dir.mktmpdir do |tmpdir|
-      FileUtils.cp_r(File.join(emoji_dir, '.'), tmpdir)
+      FileUtils.cp_r(File.join(emoji_dir, "."), tmpdir)
 
       Dir.chdir(tmpdir) do
         Dir["**/*.png"].each do |png|
@@ -115,28 +115,28 @@ namespace :gemojione do
         end
       end
 
-      style_path = Rails.root.join(*%w(app assets stylesheets framework emoji_sprites.scss))
+      style_path = Rails.root.join("app", "assets", "stylesheets", "framework", "emoji_sprites.scss")
 
       # Combine the resized assets into a packed sprite and re-generate the SCSS
       SpriteFactory.cssurl = "image-url('$IMAGE')"
       SpriteFactory.run!(tmpdir, {
         output_style: style_path,
         output_image: "app/assets/images/emoji.png",
-        selector:     '.emoji-',
-        style:        :scss,
-        nocomments:   true,
-        pngcrush:     true,
-        layout:       :packed
+        selector: ".emoji-",
+        style: :scss,
+        nocomments: true,
+        pngcrush: true,
+        layout: :packed,
       })
 
       # SpriteFactory's SCSS is a bit too verbose for our purposes here, so
       # let's simplify it
-      system(%Q(sed -i '' "s/width: #{SIZE}px; height: #{SIZE}px; background: image-url('emoji.png')/background-position:/" #{style_path}))
-      system(%Q(sed -i '' "s/ no-repeat//" #{style_path}))
-      system(%Q(sed -i '' "s/ 0px/ 0/g" #{style_path}))
+      system(%(sed -i '' "s/width: #{SIZE}px; height: #{SIZE}px; background: image-url('emoji.png')/background-position:/" #{style_path}))
+      system(%(sed -i '' "s/ no-repeat//" #{style_path}))
+      system(%(sed -i '' "s/ 0px/ 0/g" #{style_path}))
 
       # Append a generic rule that applies to all Emojis
-      File.open(style_path, 'a') do |f|
+      File.open(style_path, "a") do |f|
         f.puts
         f.puts <<-CSS.strip_heredoc
         .emoji-icon {
@@ -164,7 +164,7 @@ namespace :gemojione do
     # Now do it again but for Retina
     Dir.mktmpdir do |tmpdir|
       # Copy the Gemojione assets to the temporary folder for resizing
-      FileUtils.cp_r(File.join(emoji_dir, '.'), tmpdir)
+      FileUtils.cp_r(File.join(emoji_dir, "."), tmpdir)
 
       Dir.chdir(tmpdir) do
         Dir["**/*.png"].each do |png|
@@ -176,10 +176,10 @@ namespace :gemojione do
       # Combine the resized assets into a packed sprite and re-generate the SCSS
       SpriteFactory.run!(tmpdir, {
         output_image: "app/assets/images/emoji@2x.png",
-        style:        false,
-        nocomments:   true,
-        pngcrush:     true,
-        layout:       :packed
+        style: false,
+        nocomments: true,
+        pngcrush: true,
+        layout: :packed,
       })
     end
   end

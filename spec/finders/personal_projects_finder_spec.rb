@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe PersonalProjectsFinder do
   let(:source_user)     { create(:user) }
@@ -9,31 +9,31 @@ describe PersonalProjectsFinder do
   end
 
   let!(:private_project) do
-    create(:project, :private, namespace: source_user.namespace, updated_at: 3.hours.ago, path: 'mepmep')
+    create(:project, :private, namespace: source_user.namespace, updated_at: 3.hours.ago, path: "mepmep")
   end
 
   let!(:internal_project) do
-    create(:project, :internal, namespace: source_user.namespace, updated_at: 2.hours.ago, path: 'C')
+    create(:project, :internal, namespace: source_user.namespace, updated_at: 2.hours.ago, path: "C")
   end
 
   before do
     private_project.add_developer(current_user)
   end
 
-  describe 'without a current user' do
+  describe "without a current user" do
     subject { finder.execute }
 
     it { is_expected.to eq([public_project]) }
   end
 
-  describe 'with a current user' do
+  describe "with a current user" do
     subject { finder.execute(current_user) }
 
-    context 'normal user' do
+    context "normal user" do
       it { is_expected.to eq([public_project, internal_project, private_project]) }
     end
 
-    context 'external' do
+    context "external" do
       before do
         current_user.update(external: true)
       end

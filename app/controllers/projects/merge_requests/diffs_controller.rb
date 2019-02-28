@@ -30,7 +30,7 @@ class Projects::MergeRequests::DiffsController < Projects::MergeRequests::Applic
     request = {
       current_user: current_user,
       project: @merge_request.project,
-      render: ->(partial, locals) { view_to_html_string(partial, locals) }
+      render: ->(partial, locals) { view_to_html_string(partial, locals) },
     }
 
     render json: DiffsSerializer.new(request).represent(@diffs, additional_attributes)
@@ -92,15 +92,15 @@ class Projects::MergeRequests::DiffsController < Projects::MergeRequests::Applic
       start_version: @start_version,
       start_sha: @start_sha,
       commit: @commit,
-      latest_diff: @merge_request_diff&.latest?
+      latest_diff: @merge_request_diff&.latest?,
     }
   end
 
   def define_diff_comment_vars
     @new_diff_note_attrs = {
-      noteable_type: 'MergeRequest',
+      noteable_type: "MergeRequest",
       noteable_id: @merge_request.id,
-      commit_id: @commit&.id
+      commit_id: @commit&.id,
     }
 
     @diff_notes_disabled = false

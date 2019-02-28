@@ -29,14 +29,14 @@ module ChatMessage
         title: "Merge Request #{state_or_action_text} by #{user_combined_name}",
         subtitle: "in #{project_link}",
         text: merge_request_link,
-        image: user_avatar
+        image: user_avatar,
       }
     end
 
     private
 
     def format_title(title)
-      '*' + title.lines.first.chomp + '*'
+      "*" + title.lines.first.chomp + "*"
     end
 
     def message

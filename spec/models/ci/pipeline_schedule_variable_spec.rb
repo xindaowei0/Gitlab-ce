@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Ci::PipelineScheduleVariable do
   subject { build(:ci_pipeline_schedule_variable) }

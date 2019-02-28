@@ -10,7 +10,7 @@ class AddColumnScopesToPersonalAccessTokens < ActiveRecord::Migration[4.2]
   disable_ddl_transaction!
 
   def up
-    add_column_with_default :personal_access_tokens, :scopes, :string, default: ['api'].to_yaml
+    add_column_with_default :personal_access_tokens, :scopes, :string, default: ["api"].to_yaml
   end
 
   def down

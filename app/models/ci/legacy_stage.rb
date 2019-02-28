@@ -48,7 +48,7 @@ module Ci
     end
 
     def success?
-      status.to_s == 'success'
+      status.to_s == "success"
     end
 
     def has_warnings?

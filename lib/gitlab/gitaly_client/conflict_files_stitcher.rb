@@ -34,14 +34,14 @@ module Gitlab
           Gitlab::GitalyClient::Util.git_repository(header.repository),
           header.commit_oid,
           conflict_from_gitaly_file_header(header),
-          ''
+          ""
         )
       end
 
       def conflict_from_gitaly_file_header(header)
         {
-          ours: { path: header.our_path, mode: header.our_mode },
-          theirs: { path: header.their_path }
+          ours: {path: header.our_path, mode: header.our_mode},
+          theirs: {path: header.their_path},
         }
       end
     end

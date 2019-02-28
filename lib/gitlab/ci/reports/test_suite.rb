@@ -38,7 +38,7 @@ module Gitlab
         end
 
         TestCase::STATUS_TYPES.each do |status_type|
-          define_method("#{status_type}") do
+          define_method(status_type.to_s) do
             test_cases[status_type] || {}
           end
 

@@ -17,25 +17,25 @@ describe "User creates issue" do
     it "creates issue", :js do
       page.within(".issue-form") do
         expect(page).to have_no_content("Assign to")
-        .and have_no_content("Labels")
-        .and have_no_content("Milestone")
+          .and have_no_content("Labels")
+          .and have_no_content("Milestone")
 
-        expect(page.find('#issue_title')['placeholder']).to eq 'Title'
-        expect(page.find('#issue_description')['placeholder']).to eq 'Write a comment or drag your files here…'
+        expect(page.find("#issue_title")["placeholder"]).to eq "Title"
+        expect(page.find("#issue_description")["placeholder"]).to eq "Write a comment or drag your files here…"
       end
 
       issue_title = "500 error on profile"
 
       fill_in("Title", with: issue_title)
-      first('.js-md').click
-      first('.qa-issuable-form-description').native.send_keys('Description')
+      first(".js-md").click
+      first(".qa-issuable-form-description").native.send_keys("Description")
 
       click_button("Submit issue")
 
       expect(page).to have_content(issue_title)
         .and have_content(user.name)
         .and have_content(project.name)
-      expect(page).to have_selector('strong', text: 'Description')
+      expect(page).to have_selector("strong", text: "Description")
     end
   end
 
@@ -70,7 +70,7 @@ describe "User creates issue" do
     end
 
     context "with labels" do
-      let(:label_titles) { %w(bug feature enhancement) }
+      let(:label_titles) { %w[bug feature enhancement] }
 
       before do
         label_titles.each do |title|

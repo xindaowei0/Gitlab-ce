@@ -1,11 +1,12 @@
 # frozen_string_literal: true
+
 module Gitlab
   module BackgroundMigration
     module PopulateUntrackedUploadsDependencies
       # This class is responsible for producing the attributes necessary to
       # track an uploaded file in the `uploads` table.
       class UntrackedFile < ActiveRecord::Base # rubocop:disable Metrics/ClassLength
-        self.table_name = 'untracked_files_for_uploads'
+        self.table_name = "untracked_files_for_uploads"
 
         # Ends with /:random_hex/:filename
         FILE_UPLOADER_PATH = %r{/\h+/[^/]+\z}
@@ -18,39 +19,39 @@ module Gitlab
         PATH_PATTERNS = [
           {
             pattern: %r{\A-/system/appearance/logo/(\d+)/},
-            uploader: 'AttachmentUploader',
-            model_type: 'Appearance'
+            uploader: "AttachmentUploader",
+            model_type: "Appearance",
           },
           {
             pattern: %r{\A-/system/appearance/header_logo/(\d+)/},
-            uploader: 'AttachmentUploader',
-            model_type: 'Appearance'
+            uploader: "AttachmentUploader",
+            model_type: "Appearance",
           },
           {
             pattern: %r{\A-/system/note/attachment/(\d+)/},
-            uploader: 'AttachmentUploader',
-            model_type: 'Note'
+            uploader: "AttachmentUploader",
+            model_type: "Note",
           },
           {
             pattern: %r{\A-/system/user/avatar/(\d+)/},
-            uploader: 'AvatarUploader',
-            model_type: 'User'
+            uploader: "AvatarUploader",
+            model_type: "User",
           },
           {
             pattern: %r{\A-/system/group/avatar/(\d+)/},
-            uploader: 'AvatarUploader',
-            model_type: 'Namespace'
+            uploader: "AvatarUploader",
+            model_type: "Namespace",
           },
           {
             pattern: %r{\A-/system/project/avatar/(\d+)/},
-            uploader: 'AvatarUploader',
-            model_type: 'Project'
+            uploader: "AvatarUploader",
+            model_type: "Project",
           },
           {
             pattern: FILE_UPLOADER_PATH,
-            uploader: 'FileUploader',
-            model_type: 'Project'
-          }
+            uploader: "FileUploader",
+            model_type: "Project",
+          },
         ].freeze
 
         def to_h
@@ -60,17 +61,17 @@ module Gitlab
             model_type: model_type,
             model_id: model_id,
             size: file_size,
-            checksum: checksum
+            checksum: checksum,
           }
         end
 
         def upload_path
           # UntrackedFile#path is absolute, but Upload#path depends on uploader
           @upload_path ||=
-            if uploader == 'FileUploader'
+            if uploader == "FileUploader"
               # Path relative to project directory in uploads
               matchd = path_relative_to_upload_dir.match(FILE_UPLOADER_PATH)
-              matchd[0].sub(%r{\A/}, '') # remove leading slash
+              matchd[0].sub(%r{\A/}, "") # remove leading slash
             else
               path
             end
@@ -106,9 +107,9 @@ module Gitlab
         private
 
         def matching_pattern_map
-          @matching_pattern_map ||= PATH_PATTERNS.find do |path_pattern_map|
+          @matching_pattern_map ||= PATH_PATTERNS.find { |path_pattern_map|
             path_relative_to_upload_dir.match(path_pattern_map[:pattern])
-          end
+          }
 
           unless @matching_pattern_map
             raise "Unknown upload path pattern \"#{path}\""
@@ -136,7 +137,7 @@ module Gitlab
         def path_relative_to_upload_dir
           upload_dir = Gitlab::BackgroundMigration::PrepareUntrackedUploads::RELATIVE_UPLOAD_DIR
           base = %r{\A#{Regexp.escape(upload_dir)}/}
-          @path_relative_to_upload_dir ||= path.sub(base, '')
+          @path_relative_to_upload_dir ||= path.sub(base, "")
         end
 
         def absolute_path
@@ -146,37 +147,37 @@ module Gitlab
 
       # Avoid using application code
       class Upload < ActiveRecord::Base
-        self.table_name = 'uploads'
+        self.table_name = "uploads"
       end
 
       # Avoid using application code
       class Appearance < ActiveRecord::Base
-        self.table_name = 'appearances'
+        self.table_name = "appearances"
       end
 
       # Avoid using application code
       class Namespace < ActiveRecord::Base
-        self.table_name = 'namespaces'
+        self.table_name = "namespaces"
       end
 
       # Avoid using application code
       class Note < ActiveRecord::Base
-        self.table_name = 'notes'
+        self.table_name = "notes"
       end
 
       # Avoid using application code
       class User < ActiveRecord::Base
-        self.table_name = 'users'
+        self.table_name = "users"
       end
 
       # Since project Markdown upload paths don't contain the project ID, we have to find the
       # project by its full_path. Due to MySQL/PostgreSQL differences, and historical reasons,
       # the logic is somewhat complex, so I've mostly copied it in here.
       class Project < ActiveRecord::Base
-        self.table_name = 'projects'
+        self.table_name = "projects"
 
         def self.find_by_full_path(path)
-          binary = Gitlab::Database.mysql? ? 'BINARY' : ''
+          binary = Gitlab::Database.mysql? ? "BINARY" : ""
           order_sql = "(CASE WHEN #{binary} routes.path = #{connection.quote(path)} THEN 0 ELSE 1 END)"
           where_full_path_in(path).reorder(order_sql).take
         end

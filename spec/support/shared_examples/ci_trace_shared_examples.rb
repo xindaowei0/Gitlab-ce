@@ -1,5 +1,5 @@
-shared_examples_for 'common trace features' do
-  describe '#html' do
+shared_examples_for "common trace features" do
+  describe "#html" do
     before do
       trace.set("12\n34")
     end
@@ -13,7 +13,7 @@ shared_examples_for 'common trace features' do
     end
   end
 
-  describe '#raw' do
+  describe "#raw" do
     before do
       trace.set("12\n34")
     end
@@ -27,12 +27,12 @@ shared_examples_for 'common trace features' do
     end
   end
 
-  describe '#extract_coverage' do
+  describe "#extract_coverage" do
     let(:regex) { '\(\d+.\d+\%\) covered' }
 
-    context 'matching coverage' do
+    context "matching coverage" do
       before do
-        trace.set('Coverage 1033 / 1051 LOC (98.29%) covered')
+        trace.set("Coverage 1033 / 1051 LOC (98.29%) covered")
       end
 
       it "returns valid coverage" do
@@ -40,50 +40,50 @@ shared_examples_for 'common trace features' do
       end
     end
 
-    context 'no coverage' do
+    context "no coverage" do
       before do
-        trace.set('No coverage')
+        trace.set("No coverage")
       end
 
-      it 'returs nil' do
+      it "returs nil" do
         expect(trace.extract_coverage(regex)).to be_nil
       end
     end
   end
 
-  describe '#extract_sections' do
-    let(:log) { 'No sections' }
+  describe "#extract_sections" do
+    let(:log) { "No sections" }
     let(:sections) { trace.extract_sections }
 
     before do
       trace.set(log)
     end
 
-    context 'no sections' do
-      it 'returs []' do
+    context "no sections" do
+      it "returs []" do
         expect(trace.extract_sections).to eq([])
       end
     end
 
-    context 'multiple sections available' do
-      let(:log) { File.read(expand_fixture_path('trace/trace_with_sections')) }
+    context "multiple sections available" do
+      let(:log) { File.read(expand_fixture_path("trace/trace_with_sections")) }
       let(:sections_data) do
         [
-          { name: 'prepare_script', lines: 2, duration: 3.seconds },
-          { name: 'get_sources', lines: 4, duration: 1.second },
-          { name: 'restore_cache', lines: 0, duration: 0.seconds },
-          { name: 'download_artifacts', lines: 0, duration: 0.seconds },
-          { name: 'build_script', lines: 2, duration: 1.second },
-          { name: 'after_script', lines: 0, duration: 0.seconds },
-          { name: 'archive_cache', lines: 0, duration: 0.seconds },
-          { name: 'upload_artifacts', lines: 0, duration: 0.seconds }
+          {name: "prepare_script", lines: 2, duration: 3.seconds},
+          {name: "get_sources", lines: 4, duration: 1.second},
+          {name: "restore_cache", lines: 0, duration: 0.seconds},
+          {name: "download_artifacts", lines: 0, duration: 0.seconds},
+          {name: "build_script", lines: 2, duration: 1.second},
+          {name: "after_script", lines: 0, duration: 0.seconds},
+          {name: "archive_cache", lines: 0, duration: 0.seconds},
+          {name: "upload_artifacts", lines: 0, duration: 0.seconds},
         ]
       end
 
       it "returns valid sections" do
         expect(sections).not_to be_empty
         expect(sections.size).to eq(sections_data.size),
-                                 "expected #{sections_data.size} sections, got #{sections.size}"
+          "expected #{sections_data.size} sections, got #{sections.size}"
 
         buff = StringIO.new(log)
         sections.each_with_index do |s, i|
@@ -108,12 +108,12 @@ shared_examples_for 'common trace features' do
         expect(sections.size).to eq(1)
 
         section = sections[0]
-        expect(section[:name]).to eq('a_section')
+        expect(section[:name]).to eq("a_section")
         expect(section[:byte_start]).not_to eq(section[:byte_end]), "got an empty section"
       end
     end
 
-    context 'missing section_end' do
+    context "missing section_end" do
       let(:log) { "section_start:1506417476:a_section\r\033[0KSome logs\nNo section_end\n"}
 
       it "returns no sections" do
@@ -121,7 +121,7 @@ shared_examples_for 'common trace features' do
       end
     end
 
-    context 'missing section_start' do
+    context "missing section_start" do
       let(:log) { "Some logs\nNo section_start\nsection_end:1506417476:a_section\r\033[0K"}
 
       it "returns no sections" do
@@ -129,7 +129,7 @@ shared_examples_for 'common trace features' do
       end
     end
 
-    context 'inverted section_start section_end' do
+    context "inverted section_start section_end" do
       let(:log) { "section_end:1506417476:a_section\r\033[0Klooks like a section_start:invalid\nsection_start:1506417477:a_section\r\033[0K"}
 
       it "returns no sections" do
@@ -138,29 +138,29 @@ shared_examples_for 'common trace features' do
     end
   end
 
-  describe '#write' do
+  describe "#write" do
     subject { trace.send(:write, mode) { } }
 
-    let(:mode) { 'wb' }
+    let(:mode) { "wb" }
 
-    context 'when arhicved trace does not exist yet' do
-      it 'does not raise an error' do
+    context "when arhicved trace does not exist yet" do
+      it "does not raise an error" do
         expect { subject }.not_to raise_error
       end
     end
 
-    context 'when arhicved trace already exists' do
+    context "when arhicved trace already exists" do
       before do
         create(:ci_job_artifact, :trace, job: build)
       end
 
-      it 'raises an error' do
+      it "raises an error" do
         expect { subject }.to raise_error(Gitlab::Ci::Trace::AlreadyArchivedError)
       end
     end
   end
 
-  describe '#set' do
+  describe "#set" do
     before do
       trace.set("12")
     end
@@ -169,7 +169,7 @@ shared_examples_for 'common trace features' do
       expect(trace.raw).to eq("12")
     end
 
-    context 'overwrite trace' do
+    context "overwrite trace" do
       before do
         trace.set("34")
       end
@@ -179,7 +179,7 @@ shared_examples_for 'common trace features' do
       end
     end
 
-    context 'runners token' do
+    context "runners token" do
       let(:token) { build.project.runners_token }
 
       before do
@@ -191,7 +191,7 @@ shared_examples_for 'common trace features' do
       end
     end
 
-    context 'hides build token' do
+    context "hides build token" do
       let(:token) { build.token }
 
       before do
@@ -204,7 +204,7 @@ shared_examples_for 'common trace features' do
     end
   end
 
-  describe '#append' do
+  describe "#append" do
     before do
       trace.set("1234")
     end
@@ -214,15 +214,15 @@ shared_examples_for 'common trace features' do
       expect(trace.raw).to eq("123456")
     end
 
-    context 'tries to append trace at different offset' do
+    context "tries to append trace at different offset" do
       it "fails with append" do
         expect(trace.append("56", 2)).to eq(4)
         expect(trace.raw).to eq("1234")
       end
     end
 
-    context 'runners token' do
-      let(:token) { 'my_secret_token' }
+    context "runners token" do
+      let(:token) { "my_secret_token" }
 
       before do
         build.project.update(runners_token: token)
@@ -234,8 +234,8 @@ shared_examples_for 'common trace features' do
       end
     end
 
-    context 'build token' do
-      let(:token) { 'my_secret_token' }
+    context "build token" do
+      let(:token) { "my_secret_token" }
 
       before do
         build.update(token: token)
@@ -248,32 +248,32 @@ shared_examples_for 'common trace features' do
     end
   end
 
-  describe '#archive!' do
+  describe "#archive!" do
     subject { trace.archive! }
 
-    context 'when build status is success' do
+    context "when build status is success" do
       let!(:build) { create(:ci_build, :success, :trace_live) }
 
-      it 'does not have an archived trace yet' do
+      it "does not have an archived trace yet" do
         expect(build.job_artifacts_trace).to be_nil
       end
 
-      context 'when archives' do
-        it 'has an archived trace' do
+      context "when archives" do
+        it "has an archived trace" do
           subject
 
           build.reload
           expect(build.job_artifacts_trace).to be_exist
         end
 
-        context 'when another process has already been archiving', :clean_gitlab_redis_shared_state do
+        context "when another process has already been archiving", :clean_gitlab_redis_shared_state do
           include ExclusiveLeaseHelpers
 
           before do
             stub_exclusive_lease_taken("trace:write:lock:#{trace.job.id}", timeout: 1.minute)
           end
 
-          it 'blocks concurrent archiving' do
+          it "blocks concurrent archiving" do
             expect { subject }.to raise_error(::Gitlab::ExclusiveLeaseHelpers::FailedToObtainLockError)
           end
         end
@@ -282,12 +282,12 @@ shared_examples_for 'common trace features' do
   end
 end
 
-shared_examples_for 'trace with disabled live trace feature' do
-  it_behaves_like 'common trace features'
+shared_examples_for "trace with disabled live trace feature" do
+  it_behaves_like "common trace features"
 
-  describe '#read' do
-    shared_examples 'read successfully with IO' do
-      it 'yields with source' do
+  describe "#read" do
+    shared_examples "read successfully with IO" do
+      it "yields with source" do
         trace.read do |stream|
           expect(stream).to be_a(Gitlab::Ci::Trace::Stream)
           expect(stream.stream).to be_a(IO)
@@ -295,8 +295,8 @@ shared_examples_for 'trace with disabled live trace feature' do
       end
     end
 
-    shared_examples 'read successfully with StringIO' do
-      it 'yields with source' do
+    shared_examples "read successfully with StringIO" do
+      it "yields with source" do
         trace.read do |stream|
           expect(stream).to be_a(Gitlab::Ci::Trace::Stream)
           expect(stream.stream).to be_a(StringIO)
@@ -304,8 +304,8 @@ shared_examples_for 'trace with disabled live trace feature' do
       end
     end
 
-    shared_examples 'failed to read' do
-      it 'yields without source' do
+    shared_examples "failed to read" do
+      it "yields without source" do
         trace.read do |stream|
           expect(stream).to be_a(Gitlab::Ci::Trace::Stream)
           expect(stream.stream).to be_nil
@@ -313,71 +313,71 @@ shared_examples_for 'trace with disabled live trace feature' do
       end
     end
 
-    context 'when trace artifact exists' do
+    context "when trace artifact exists" do
       before do
         create(:ci_job_artifact, :trace, job: build)
       end
 
-      it_behaves_like 'read successfully with IO'
+      it_behaves_like "read successfully with IO"
     end
 
-    context 'when current_path (with project_id) exists' do
+    context "when current_path (with project_id) exists" do
       before do
-        expect(trace).to receive(:default_path) { expand_fixture_path('trace/sample_trace') }
+        expect(trace).to receive(:default_path) { expand_fixture_path("trace/sample_trace") }
       end
 
-      it_behaves_like 'read successfully with IO'
+      it_behaves_like "read successfully with IO"
     end
 
-    context 'when current_path (with project_ci_id) exists' do
+    context "when current_path (with project_ci_id) exists" do
       before do
-        expect(trace).to receive(:deprecated_path) { expand_fixture_path('trace/sample_trace') }
+        expect(trace).to receive(:deprecated_path) { expand_fixture_path("trace/sample_trace") }
       end
 
-      it_behaves_like 'read successfully with IO'
+      it_behaves_like "read successfully with IO"
     end
 
-    context 'when db trace exists' do
+    context "when db trace exists" do
       before do
         build.send(:write_attribute, :trace, "data")
       end
 
-      it_behaves_like 'read successfully with StringIO'
+      it_behaves_like "read successfully with StringIO"
     end
 
-    context 'when no sources exist' do
-      it_behaves_like 'failed to read'
+    context "when no sources exist" do
+      it_behaves_like "failed to read"
     end
   end
 
-  describe 'trace handling' do
+  describe "trace handling" do
     subject { trace.exist? }
 
-    context 'trace does not exist' do
+    context "trace does not exist" do
       it { expect(trace.exist?).to be(false) }
     end
 
-    context 'when trace artifact exists' do
+    context "when trace artifact exists" do
       before do
         create(:ci_job_artifact, :trace, job: build)
       end
 
       it { is_expected.to be_truthy }
 
-      context 'when the trace artifact has been erased' do
+      context "when the trace artifact has been erased" do
         before do
           trace.erase!
         end
 
         it { is_expected.to be_falsy }
 
-        it 'removes associations' do
+        it "removes associations" do
           expect(Ci::JobArtifact.exists?(job_id: build.id, file_type: :trace)).to be_falsy
         end
       end
     end
 
-    context 'new trace path is used' do
+    context "new trace path is used" do
       before do
         trace.send(:ensure_directory)
 
@@ -396,10 +396,10 @@ shared_examples_for 'trace with disabled live trace feature' do
       end
     end
 
-    context 'deprecated path' do
+    context "deprecated path" do
       let(:path) { trace.send(:deprecated_path) }
 
-      context 'with valid ci_id' do
+      context "with valid ci_id" do
         before do
           build.project.update(ci_id: 1000)
 
@@ -420,14 +420,14 @@ shared_examples_for 'trace with disabled live trace feature' do
         end
       end
 
-      context 'without valid ci_id' do
+      context "without valid ci_id" do
         it "does not return deprecated path" do
           expect(path).to be_nil
         end
       end
     end
 
-    context 'stored in database' do
+    context "stored in database" do
       before do
         build.send(:write_attribute, :trace, "data")
       end
@@ -447,17 +447,17 @@ shared_examples_for 'trace with disabled live trace feature' do
     end
   end
 
-  describe '#archive!' do
+  describe "#archive!" do
     subject { trace.archive! }
 
-    shared_examples 'archive trace file' do
+    shared_examples "archive trace file" do
       it do
         expect { subject }.to change { Ci::JobArtifact.count }.by(1)
 
         build.reload
         expect(build.trace.exist?).to be_truthy
         expect(build.job_artifacts_trace.file.exists?).to be_truthy
-        expect(build.job_artifacts_trace.file.filename).to eq('job.log')
+        expect(build.job_artifacts_trace.file.filename).to eq("job.log")
         expect(File.exist?(src_path)).to be_falsy
         expect(src_checksum)
           .to eq(Digest::SHA256.file(build.job_artifacts_trace.file.path).hexdigest)
@@ -465,7 +465,7 @@ shared_examples_for 'trace with disabled live trace feature' do
       end
     end
 
-    shared_examples 'source trace file stays intact' do |error:|
+    shared_examples "source trace file stays intact" do |error:|
       it do
         expect { subject }.to raise_error(error)
 
@@ -476,14 +476,14 @@ shared_examples_for 'trace with disabled live trace feature' do
       end
     end
 
-    shared_examples 'archive trace in database' do
+    shared_examples "archive trace in database" do
       it do
         expect { subject }.to change { Ci::JobArtifact.count }.by(1)
 
         build.reload
         expect(build.trace.exist?).to be_truthy
         expect(build.job_artifacts_trace.file.exists?).to be_truthy
-        expect(build.job_artifacts_trace.file.filename).to eq('job.log')
+        expect(build.job_artifacts_trace.file.filename).to eq("job.log")
         expect(build.old_trace).to be_nil
         expect(src_checksum)
           .to eq(Digest::SHA256.file(build.job_artifacts_trace.file.path).hexdigest)
@@ -491,7 +491,7 @@ shared_examples_for 'trace with disabled live trace feature' do
       end
     end
 
-    shared_examples 'source trace in database stays intact' do |error:|
+    shared_examples "source trace in database stays intact" do |error:|
       it do
         expect { subject }.to raise_error(error)
 
@@ -502,63 +502,63 @@ shared_examples_for 'trace with disabled live trace feature' do
       end
     end
 
-    context 'when job does not have trace artifact' do
-      context 'when trace file stored in default path' do
+    context "when job does not have trace artifact" do
+      context "when trace file stored in default path" do
         let!(:build) { create(:ci_build, :success, :trace_live) }
         let!(:src_path) { trace.read { |s| s.path } }
         let!(:src_checksum) { Digest::SHA256.file(src_path).hexdigest }
 
-        it_behaves_like 'archive trace file'
+        it_behaves_like "archive trace file"
 
-        context 'when failed to create clone file' do
+        context "when failed to create clone file" do
           before do
             allow(IO).to receive(:copy_stream).and_return(0)
           end
 
-          it_behaves_like 'source trace file stays intact', error: Gitlab::Ci::Trace::ArchiveError
+          it_behaves_like "source trace file stays intact", error: Gitlab::Ci::Trace::ArchiveError
         end
 
-        context 'when failed to create job artifact record' do
+        context "when failed to create job artifact record" do
           before do
             allow_any_instance_of(Ci::JobArtifact).to receive(:save).and_return(false)
             allow_any_instance_of(Ci::JobArtifact).to receive_message_chain(:errors, :full_messages)
               .and_return(%w[Error Error])
           end
 
-          it_behaves_like 'source trace file stays intact', error: ActiveRecord::RecordInvalid
+          it_behaves_like "source trace file stays intact", error: ActiveRecord::RecordInvalid
         end
       end
 
-      context 'when trace is stored in database' do
+      context "when trace is stored in database" do
         let(:build) { create(:ci_build, :success) }
-        let(:trace_content) { 'Sample trace' }
+        let(:trace_content) { "Sample trace" }
         let(:src_checksum) { Digest::SHA256.hexdigest(trace_content) }
 
         before do
           build.update_column(:trace, trace_content)
         end
 
-        it_behaves_like 'archive trace in database'
+        it_behaves_like "archive trace in database"
 
-        context 'when failed to create clone file' do
+        context "when failed to create clone file" do
           before do
             allow(IO).to receive(:copy_stream).and_return(0)
           end
 
-          it_behaves_like 'source trace in database stays intact', error: Gitlab::Ci::Trace::ArchiveError
+          it_behaves_like "source trace in database stays intact", error: Gitlab::Ci::Trace::ArchiveError
         end
 
-        context 'when failed to create job artifact record' do
+        context "when failed to create job artifact record" do
           before do
             allow_any_instance_of(Ci::JobArtifact).to receive(:save).and_return(false)
             allow_any_instance_of(Ci::JobArtifact).to receive_message_chain(:errors, :full_messages)
               .and_return(%w[Error Error])
           end
 
-          it_behaves_like 'source trace in database stays intact', error: ActiveRecord::RecordInvalid
+          it_behaves_like "source trace in database stays intact", error: ActiveRecord::RecordInvalid
         end
 
-        context 'when there is a validation error on Ci::Build' do
+        context "when there is a validation error on Ci::Build" do
           before do
             allow_any_instance_of(Ci::Build).to receive(:save).and_return(false)
             allow_any_instance_of(Ci::Build).to receive_message_chain(:errors, :full_messages)
@@ -571,49 +571,49 @@ shared_examples_for 'trace with disabled live trace feature' do
               build.save
             end
 
-            it 'old trace is not deleted' do
+            it "old trace is not deleted" do
               build.reload
               expect(build.trace.raw).to eq(trace_content)
             end
           end
 
-          it_behaves_like 'archive trace in database'
+          it_behaves_like "archive trace in database"
         end
       end
     end
 
-    context 'when job has trace artifact' do
+    context "when job has trace artifact" do
       before do
         create(:ci_job_artifact, :trace, job: build)
       end
 
-      it 'does not archive' do
+      it "does not archive" do
         expect_any_instance_of(described_class).not_to receive(:archive_stream!)
         expect { subject }.to raise_error(Gitlab::Ci::Trace::AlreadyArchivedError)
         expect(build.job_artifacts_trace.file.exists?).to be_truthy
       end
     end
 
-    context 'when job is not finished yet' do
+    context "when job is not finished yet" do
       let!(:build) { create(:ci_build, :running, :trace_live) }
 
-      it 'does not archive' do
+      it "does not archive" do
         expect_any_instance_of(described_class).not_to receive(:archive_stream!)
-        expect { subject }.to raise_error('Job is not finished yet')
+        expect { subject }.to raise_error("Job is not finished yet")
         expect(build.trace.exist?).to be_truthy
       end
     end
   end
 
-  describe '#erase!' do
+  describe "#erase!" do
     subject { trace.erase! }
 
-    context 'when it is a live trace' do
-      context 'when trace is stored in database' do
+    context "when it is a live trace" do
+      context "when trace is stored in database" do
         let(:build) { create(:ci_build) }
 
         before do
-          build.update_column(:trace, 'sample trace')
+          build.update_column(:trace, "sample trace")
         end
 
         it { expect(trace.raw).not_to be_nil }
@@ -625,7 +625,7 @@ shared_examples_for 'trace with disabled live trace feature' do
         end
       end
 
-      context 'when trace is stored in file storage' do
+      context "when trace is stored in file storage" do
         let(:build) { create(:ci_build, :trace_live) }
 
         it { expect(trace.raw).not_to be_nil }
@@ -638,7 +638,7 @@ shared_examples_for 'trace with disabled live trace feature' do
       end
     end
 
-    context 'when it is an archived trace' do
+    context "when it is an archived trace" do
       let(:build) { create(:ci_build, :trace_artifact) }
 
       it "has trace at first" do
@@ -655,12 +655,12 @@ shared_examples_for 'trace with disabled live trace feature' do
   end
 end
 
-shared_examples_for 'trace with enabled live trace feature' do
-  it_behaves_like 'common trace features'
+shared_examples_for "trace with enabled live trace feature" do
+  it_behaves_like "common trace features"
 
-  describe '#read' do
-    shared_examples 'read successfully with IO' do
-      it 'yields with source' do
+  describe "#read" do
+    shared_examples "read successfully with IO" do
+      it "yields with source" do
         trace.read do |stream|
           expect(stream).to be_a(Gitlab::Ci::Trace::Stream)
           expect(stream.stream).to be_a(IO)
@@ -668,8 +668,8 @@ shared_examples_for 'trace with enabled live trace feature' do
       end
     end
 
-    shared_examples 'read successfully with ChunkedIO' do
-      it 'yields with source' do
+    shared_examples "read successfully with ChunkedIO" do
+      it "yields with source" do
         trace.read do |stream|
           expect(stream).to be_a(Gitlab::Ci::Trace::Stream)
           expect(stream.stream).to be_a(Gitlab::Ci::Trace::ChunkedIO)
@@ -677,8 +677,8 @@ shared_examples_for 'trace with enabled live trace feature' do
       end
     end
 
-    shared_examples 'failed to read' do
-      it 'yields without source' do
+    shared_examples "failed to read" do
+      it "yields without source" do
         trace.read do |stream|
           expect(stream).to be_a(Gitlab::Ci::Trace::Stream)
           expect(stream.stream).to be_nil
@@ -686,60 +686,60 @@ shared_examples_for 'trace with enabled live trace feature' do
       end
     end
 
-    context 'when trace artifact exists' do
+    context "when trace artifact exists" do
       before do
         create(:ci_job_artifact, :trace, job: build)
       end
 
-      it_behaves_like 'read successfully with IO'
+      it_behaves_like "read successfully with IO"
     end
 
-    context 'when live trace exists' do
+    context "when live trace exists" do
       before do
         Gitlab::Ci::Trace::ChunkedIO.new(build) do |stream|
-          stream.write('abc')
+          stream.write("abc")
         end
       end
 
-      it_behaves_like 'read successfully with ChunkedIO'
+      it_behaves_like "read successfully with ChunkedIO"
     end
 
-    context 'when no sources exist' do
-      it_behaves_like 'failed to read'
+    context "when no sources exist" do
+      it_behaves_like "failed to read"
     end
   end
 
-  describe 'trace handling' do
+  describe "trace handling" do
     subject { trace.exist? }
 
-    context 'trace does not exist' do
+    context "trace does not exist" do
       it { expect(trace.exist?).to be(false) }
     end
 
-    context 'when trace artifact exists' do
+    context "when trace artifact exists" do
       before do
         create(:ci_job_artifact, :trace, job: build)
       end
 
       it { is_expected.to be_truthy }
 
-      context 'when the trace artifact has been erased' do
+      context "when the trace artifact has been erased" do
         before do
           trace.erase!
         end
 
         it { is_expected.to be_falsy }
 
-        it 'removes associations' do
+        it "removes associations" do
           expect(Ci::JobArtifact.exists?(job_id: build.id, file_type: :trace)).to be_falsy
         end
       end
     end
 
-    context 'stored in live trace' do
+    context "stored in live trace" do
       before do
         Gitlab::Ci::Trace::ChunkedIO.new(build) do |stream|
-          stream.write('abc')
+          stream.write("abc")
         end
       end
 
@@ -759,17 +759,17 @@ shared_examples_for 'trace with enabled live trace feature' do
     end
   end
 
-  describe '#archive!' do
+  describe "#archive!" do
     subject { trace.archive! }
 
-    shared_examples 'archive trace file in ChunkedIO' do
+    shared_examples "archive trace file in ChunkedIO" do
       it do
         expect { subject }.to change { Ci::JobArtifact.count }.by(1)
 
         build.reload
         expect(build.trace.exist?).to be_truthy
         expect(build.job_artifacts_trace.file.exists?).to be_truthy
-        expect(build.job_artifacts_trace.file.filename).to eq('job.log')
+        expect(build.job_artifacts_trace.file.filename).to eq("job.log")
         expect(Ci::BuildTraceChunk.where(build: build)).not_to be_exist
         expect(src_checksum)
           .to eq(Digest::SHA256.file(build.job_artifacts_trace.file.path).hexdigest)
@@ -777,7 +777,7 @@ shared_examples_for 'trace with enabled live trace feature' do
       end
     end
 
-    shared_examples 'source trace in ChunkedIO stays intact' do |error:|
+    shared_examples "source trace in ChunkedIO stays intact" do |error:|
       it do
         expect { subject }.to raise_error(error)
 
@@ -790,61 +790,61 @@ shared_examples_for 'trace with enabled live trace feature' do
       end
     end
 
-    context 'when job does not have trace artifact' do
-      context 'when trace is stored in ChunkedIO' do
+    context "when job does not have trace artifact" do
+      context "when trace is stored in ChunkedIO" do
         let!(:build) { create(:ci_build, :success, :trace_live) }
         let!(:trace_raw) { build.trace.raw }
         let!(:src_checksum) { Digest::SHA256.hexdigest(trace_raw) }
 
-        it_behaves_like 'archive trace file in ChunkedIO'
+        it_behaves_like "archive trace file in ChunkedIO"
 
-        context 'when failed to create clone file' do
+        context "when failed to create clone file" do
           before do
             allow(IO).to receive(:copy_stream).and_return(0)
           end
 
-          it_behaves_like 'source trace in ChunkedIO stays intact', error: Gitlab::Ci::Trace::ArchiveError
+          it_behaves_like "source trace in ChunkedIO stays intact", error: Gitlab::Ci::Trace::ArchiveError
         end
 
-        context 'when failed to create job artifact record' do
+        context "when failed to create job artifact record" do
           before do
             allow_any_instance_of(Ci::JobArtifact).to receive(:save).and_return(false)
             allow_any_instance_of(Ci::JobArtifact).to receive_message_chain(:errors, :full_messages)
               .and_return(%w[Error Error])
           end
 
-          it_behaves_like 'source trace in ChunkedIO stays intact', error: ActiveRecord::RecordInvalid
+          it_behaves_like "source trace in ChunkedIO stays intact", error: ActiveRecord::RecordInvalid
         end
       end
     end
 
-    context 'when job has trace artifact' do
+    context "when job has trace artifact" do
       before do
         create(:ci_job_artifact, :trace, job: build)
       end
 
-      it 'does not archive' do
+      it "does not archive" do
         expect_any_instance_of(described_class).not_to receive(:archive_stream!)
         expect { subject }.to raise_error(Gitlab::Ci::Trace::AlreadyArchivedError)
         expect(build.job_artifacts_trace.file.exists?).to be_truthy
       end
     end
 
-    context 'when job is not finished yet' do
+    context "when job is not finished yet" do
       let!(:build) { create(:ci_build, :running, :trace_live) }
 
-      it 'does not archive' do
+      it "does not archive" do
         expect_any_instance_of(described_class).not_to receive(:archive_stream!)
-        expect { subject }.to raise_error('Job is not finished yet')
+        expect { subject }.to raise_error("Job is not finished yet")
         expect(build.trace.exist?).to be_truthy
       end
     end
   end
 
-  describe '#erase!' do
+  describe "#erase!" do
     subject { trace.erase! }
 
-    context 'when it is a live trace' do
+    context "when it is a live trace" do
       let(:build) { create(:ci_build, :trace_live) }
 
       it { expect(trace.raw).not_to be_nil }
@@ -856,7 +856,7 @@ shared_examples_for 'trace with enabled live trace feature' do
       end
     end
 
-    context 'when it is an archived trace' do
+    context "when it is an archived trace" do
       let(:build) { create(:ci_build, :trace_artifact) }
 
       it "has trace at first" do

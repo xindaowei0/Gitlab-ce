@@ -12,27 +12,27 @@ class PackagistService < Service
   after_save :compose_service_hook, if: :activated?
 
   def title
-    'Packagist'
+    "Packagist"
   end
 
   def description
-    'Update your project on Packagist, the main Composer repository'
+    "Update your project on Packagist, the main Composer repository"
   end
 
   def self.to_param
-    'packagist'
+    "packagist"
   end
 
   def fields
     [
-      { type: 'text', name: 'username', placeholder: '', required: true },
-      { type: 'text', name: 'token', placeholder: '', required: true },
-      { type: 'text', name: 'server', placeholder: 'https://packagist.org', required: false }
+      {type: "text", name: "username", placeholder: "", required: true},
+      {type: "text", name: "token", placeholder: "", required: true},
+      {type: "text", name: "server", placeholder: "https://packagist.org", required: false},
     ]
   end
 
   def self.supported_events
-    %w(push merge_request tag_push)
+    %w[push merge_request tag_push]
   end
 
   def execute(data)
@@ -44,12 +44,12 @@ class PackagistService < Service
   def test(data)
     begin
       result = execute(data)
-      return { success: false, result: result[:message] } if result[:http_status] != 202
-    rescue StandardError => error
-      return { success: false, result: error }
+      return {success: false, result: result[:message]} if result[:http_status] != 202
+    rescue => error
+      return {success: false, result: error}
     end
 
-    { success: true, result: result[:message] }
+    {success: true, result: result[:message]}
   end
 
   def compose_service_hook
@@ -59,7 +59,7 @@ class PackagistService < Service
   end
 
   def hook_url
-    base_url = server.present? ? server : 'https://packagist.org'
+    base_url = server.present? ? server : "https://packagist.org"
     "#{base_url}/api/update-package?username=#{username}&apiToken=#{token}"
   end
 end

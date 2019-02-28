@@ -2,8 +2,8 @@ namespace :gitlab do
   namespace :web_hook do
     desc "GitLab | Adds a webhook to the projects"
     task add: :environment do
-      web_hook_url = ENV['URL']
-      namespace_path = ENV['NAMESPACE']
+      web_hook_url = ENV["URL"]
+      namespace_path = ENV["NAMESPACE"]
 
       projects = find_projects(namespace_path)
 
@@ -22,8 +22,8 @@ namespace :gitlab do
 
     desc "GitLab | Remove a webhook from the projects"
     task rm: :environment do
-      web_hook_url = ENV['URL']
-      namespace_path = ENV['NAMESPACE']
+      web_hook_url = ENV["URL"]
+      namespace_path = ENV["NAMESPACE"]
 
       web_hooks = find_web_hooks(namespace_path)
 
@@ -46,7 +46,7 @@ namespace :gitlab do
 
     desc "GitLab | List webhooks"
     task list: :environment do
-      namespace_path = ENV['NAMESPACE']
+      namespace_path = ENV["NAMESPACE"]
 
       web_hooks = find_web_hooks(namespace_path)
       web_hooks.find_each do |hook|

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require 'gitlab/email/handler/base_handler'
-require 'gitlab/email/handler/reply_processing'
+require "gitlab/email/handler/base_handler"
+require "gitlab/email/handler/reply_processing"
 
 # handles note/reply creation emails with these formats:
 #   incoming+1234567890abcdef1234567890abcdef@incoming.gitlab.com
@@ -29,7 +29,8 @@ module Gitlab
           verify_record!(
             record: create_note,
             invalid_exception: InvalidNoteError,
-            record_name: 'comment')
+            record_name: "comment"
+          )
         end
 
         private

@@ -2,14 +2,14 @@ class CleanupBuildStageMigration < ActiveRecord::Migration[4.2]
   include Gitlab::Database::MigrationHelpers
 
   DOWNTIME = false
-  TMP_INDEX = 'tmp_id_stage_partial_null_index'.freeze
+  TMP_INDEX = "tmp_id_stage_partial_null_index".freeze
 
   disable_ddl_transaction!
 
   class Build < ActiveRecord::Base
     include EachBatch
 
-    self.table_name = 'ci_builds'
+    self.table_name = "ci_builds"
     self.inheritance_column = :_type_disabled
   end
 
@@ -19,7 +19,7 @@ class CleanupBuildStageMigration < ActiveRecord::Migration[4.2]
       # We steal from the background migrations queue to catch up with the
       # scheduled migrations set.
       #
-      Gitlab::BackgroundMigration.steal('MigrateBuildStage')
+      Gitlab::BackgroundMigration.steal("MigrateBuildStage")
 
       ##
       # We add temporary index, to make iteration over batches more performant.
@@ -27,7 +27,7 @@ class CleanupBuildStageMigration < ActiveRecord::Migration[4.2]
       # migration file to make this operation idempotent.
       #
       unless index_exists_by_name?(:ci_builds, TMP_INDEX)
-        add_concurrent_index(:ci_builds, :id, where: 'stage_id IS NULL', name: TMP_INDEX)
+        add_concurrent_index(:ci_builds, :id, where: "stage_id IS NULL", name: TMP_INDEX)
       end
 
       ##
@@ -39,8 +39,8 @@ class CleanupBuildStageMigration < ActiveRecord::Migration[4.2]
       # that when this migration is done we are confident that all rows are
       # already migrated.
       #
-      Build.where('stage_id IS NULL').each_batch(of: 50) do |batch|
-        range = batch.pluck('MIN(id)', 'MAX(id)').first
+      Build.where("stage_id IS NULL").each_batch(of: 50) do |batch|
+        range = batch.pluck("MIN(id)", "MAX(id)").first
 
         Gitlab::BackgroundMigration::MigrateBuildStage.new.perform(*range)
       end

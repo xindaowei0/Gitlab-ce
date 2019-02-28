@@ -57,18 +57,18 @@ class EnvironmentStatus
 
     {
       path: public_path,
-      external_url: environment.external_url_for(file.new_path, sha)
+      external_url: environment.external_url_for(file.new_path, sha),
     }
   end
 
   def self.build_environments_status(mr, user, pipeline)
     return [] unless pipeline
 
-    pipeline.environments.available.map do |environment|
+    pipeline.environments.available.map { |environment|
       next unless Ability.allowed?(user, :read_environment, environment)
 
       EnvironmentStatus.new(environment, mr, pipeline.sha)
-    end.compact
+    }.compact
   end
   private_class_method :build_environments_status
 end

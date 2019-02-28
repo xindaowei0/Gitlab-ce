@@ -6,8 +6,8 @@ module Gitlab
       class << self
         def repository(repository_storage, relative_path, gl_repository, gl_project_path)
           git_env = Gitlab::Git::HookEnv.all(gl_repository)
-          git_object_directory = git_env['GIT_OBJECT_DIRECTORY_RELATIVE'].presence
-          git_alternate_object_directories = Array.wrap(git_env['GIT_ALTERNATE_OBJECT_DIRECTORIES_RELATIVE'])
+          git_object_directory = git_env["GIT_OBJECT_DIRECTORY_RELATIVE"].presence
+          git_alternate_object_directories = Array.wrap(git_env["GIT_ALTERNATE_OBJECT_DIRECTORIES_RELATIVE"])
 
           Gitaly::Repository.new(
             storage_name: repository_storage,
@@ -21,9 +21,9 @@ module Gitlab
 
         def git_repository(gitaly_repository)
           Gitlab::Git::Repository.new(gitaly_repository.storage_name,
-                                      gitaly_repository.relative_path,
-                                      gitaly_repository.gl_repository,
-                                      gitaly_repository.gl_project_path)
+            gitaly_repository.relative_path,
+            gitaly_repository.gl_repository,
+            gitaly_repository.gl_project_path)
         end
       end
     end

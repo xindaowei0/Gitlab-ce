@@ -5,15 +5,15 @@ module Releases
     include Releases::Concerns
 
     def execute
-      return error('Tag does not exist', 404) unless existing_tag
-      return error('Release does not exist', 404) unless release
-      return error('Access Denied', 403) unless allowed?
-      return error('params is empty', 400) if empty_params?
+      return error("Tag does not exist", 404) unless existing_tag
+      return error("Release does not exist", 404) unless release
+      return error("Access Denied", 403) unless allowed?
+      return error("params is empty", 400) if empty_params?
 
       if release.update(params)
         success(tag: existing_tag, release: release)
       else
-        error(release.errors.messages || '400 Bad request', 400)
+        error(release.errors.messages || "400 Bad request", 400)
       end
     end
 

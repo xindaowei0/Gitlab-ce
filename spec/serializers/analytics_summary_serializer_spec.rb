@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe AnalyticsSummarySerializer do
   subject do
@@ -18,11 +18,11 @@ describe AnalyticsSummarySerializer do
       .to receive(:value).and_return(1.12)
   end
 
-  it 'it generates payload for single object' do
+  it "it generates payload for single object" do
     expect(subject).to be_kind_of Hash
   end
 
-  it 'contains important elements of AnalyticsStage' do
+  it "contains important elements of AnalyticsStage" do
     expect(subject).to include(:title, :value)
   end
 end

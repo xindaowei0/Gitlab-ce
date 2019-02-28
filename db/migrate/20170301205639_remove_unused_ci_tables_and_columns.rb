@@ -4,8 +4,8 @@ class RemoveUnusedCiTablesAndColumns < ActiveRecord::Migration[4.2]
 
   DOWNTIME = true
   DOWNTIME_REASON =
-    'Remove unused columns in used tables.' \
-    ' Downtime required in case Rails caches them'
+    "Remove unused columns in used tables." \
+    " Downtime required in case Rails caches them"
 
   def up
     %w[ci_application_settings

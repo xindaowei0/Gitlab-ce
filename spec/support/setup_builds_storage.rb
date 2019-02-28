@@ -1,10 +1,10 @@
 RSpec.configure do |config|
   def builds_path
-    Rails.root.join('tmp/tests/builds')
+    Rails.root.join("tmp/tests/builds")
   end
 
   config.before(:suite) do
-    Settings.gitlab_ci['builds_path'] = builds_path
+    Settings.gitlab_ci["builds_path"] = builds_path
   end
 
   config.before(:all) do

@@ -11,8 +11,8 @@ class ChatName < ActiveRecord::Base
   validates :team_id, presence: true
   validates :chat_id, presence: true
 
-  validates :user_id, uniqueness: { scope: [:service_id] }
-  validates :chat_id, uniqueness: { scope: [:service_id, :team_id] }
+  validates :user_id, uniqueness: {scope: [:service_id]}
+  validates :chat_id, uniqueness: {scope: [:service_id, :team_id]}
 
   # Updates the "last_used_timestamp" but only if it wasn't already updated
   # recently.

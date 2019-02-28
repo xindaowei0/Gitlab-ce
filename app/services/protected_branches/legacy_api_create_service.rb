@@ -21,8 +21,8 @@ module ProtectedBranches
           Gitlab::Access::MAINTAINER
         end
 
-      @params.merge!(push_access_levels_attributes: [{ access_level: push_access_level }],
-                     merge_access_levels_attributes: [{ access_level: merge_access_level }])
+      @params[:push_access_levels_attributes] = [{access_level: push_access_level}]
+      @params[:merge_access_levels_attributes] = [{access_level: merge_access_level}]
 
       service = ProtectedBranches::CreateService.new(@project, @current_user, @params)
       service.execute

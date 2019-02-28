@@ -4,7 +4,7 @@ class AddPartialIndexToScheduledAt < ActiveRecord::Migration[4.2]
   include Gitlab::Database::MigrationHelpers
 
   DOWNTIME = false
-  INDEX_NAME = 'partial_index_ci_builds_on_scheduled_at_with_scheduled_jobs'.freeze
+  INDEX_NAME = "partial_index_ci_builds_on_scheduled_at_with_scheduled_jobs"
 
   disable_ddl_transaction!
 

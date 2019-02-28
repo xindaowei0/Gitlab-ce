@@ -8,21 +8,19 @@ module DiscussionOnDiff
 
   included do
     delegate  :line_code,
-              :original_line_code,
-              :note_diff_file,
-              :diff_line,
-              :active?,
-              :created_at_diff?,
-
-              to: :first_note
+      :original_line_code,
+      :note_diff_file,
+      :diff_line,
+      :active?,
+      :created_at_diff?,
+      to: :first_note
 
     delegate  :file_path,
-              :blob,
-              :highlighted_diff_lines,
-              :diff_lines,
-
-              to: :diff_file,
-              allow_nil: true
+      :blob,
+      :highlighted_diff_lines,
+      :diff_lines,
+      to: :diff_file,
+      allow_nil: true
   end
 
   def diff_discussion?
@@ -79,8 +77,7 @@ module DiscussionOnDiff
 
   def fetch_preloaded_diff_file
     fetch_preloaded_diff =
-      context_noteable &&
-      context_noteable.preloads_discussion_diff_highlighting? &&
+      context_noteable&.preloads_discussion_diff_highlighting? &&
       note_diff_file
 
     context_noteable.discussions_diffs.find_by_id(note_diff_file.id) if fetch_preloaded_diff

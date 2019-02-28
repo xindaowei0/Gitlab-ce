@@ -13,7 +13,7 @@ module Ci
 
     validates :key, uniqueness: {
       scope: :group_id,
-      message: "(%{value}) has already been taken"
+      message: "(%{value}) has already been taken",
     }
 
     scope :unprotected, -> { where(protected: false) }

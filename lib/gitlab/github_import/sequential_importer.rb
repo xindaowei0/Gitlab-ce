@@ -12,7 +12,7 @@ module Gitlab
       SEQUENTIAL_IMPORTERS = [
         Importer::LabelsImporter,
         Importer::MilestonesImporter,
-        Importer::ReleasesImporter
+        Importer::ReleasesImporter,
       ].freeze
 
       PARALLEL_IMPORTERS = [
@@ -20,7 +20,7 @@ module Gitlab
         Importer::IssuesImporter,
         Importer::DiffNotesImporter,
         Importer::NotesImporter,
-        Importer::LfsObjectsImporter
+        Importer::LfsObjectsImporter,
       ].freeze
 
       # project - The project to import the data into.

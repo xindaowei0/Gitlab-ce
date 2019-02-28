@@ -1,5 +1,5 @@
 # frozen_string_literal: true
 
 class Profiles::ApplicationController < ApplicationController
-  layout 'profile'
+  layout "profile"
 end

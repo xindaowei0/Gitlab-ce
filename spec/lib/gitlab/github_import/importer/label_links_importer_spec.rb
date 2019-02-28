@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::GithubImport::Importer::LabelLinksImporter do
   let(:project) { create(:project) }
@@ -15,8 +15,8 @@ describe Gitlab::GithubImport::Importer::LabelLinksImporter do
 
   let(:importer) { described_class.new(issue, project, client) }
 
-  describe '#execute' do
-    it 'creates the label links' do
+  describe "#execute" do
+    it "creates the label links" do
       importer = described_class.new(issue, project, client)
 
       expect(importer).to receive(:create_labels)
@@ -25,11 +25,11 @@ describe Gitlab::GithubImport::Importer::LabelLinksImporter do
     end
   end
 
-  describe '#create_labels' do
-    it 'inserts the label links in bulk' do
+  describe "#create_labels" do
+    it "inserts the label links in bulk" do
       expect(importer.label_finder)
         .to receive(:id_for)
-        .with('bug')
+        .with("bug")
         .and_return(2)
 
       expect(importer)
@@ -47,8 +47,8 @@ describe Gitlab::GithubImport::Importer::LabelLinksImporter do
                 target_id: 1,
                 target_type: Issue,
                 created_at: Time.zone.now,
-                updated_at: Time.zone.now
-              }
+                updated_at: Time.zone.now,
+              },
             ]
           )
 
@@ -56,10 +56,10 @@ describe Gitlab::GithubImport::Importer::LabelLinksImporter do
       end
     end
 
-    it 'does not insert label links for non-existing labels' do
+    it "does not insert label links for non-existing labels" do
       expect(importer.label_finder)
         .to receive(:id_for)
-        .with('bug')
+        .with("bug")
         .and_return(nil)
 
       expect(Gitlab::Database)
@@ -70,8 +70,8 @@ describe Gitlab::GithubImport::Importer::LabelLinksImporter do
     end
   end
 
-  describe '#find_target_id' do
-    it 'returns the ID of the issuable to create the label link for' do
+  describe "#find_target_id" do
+    it "returns the ID of the issuable to create the label link for" do
       expect_any_instance_of(Gitlab::GithubImport::IssuableFinder)
         .to receive(:database_id)
         .and_return(10)

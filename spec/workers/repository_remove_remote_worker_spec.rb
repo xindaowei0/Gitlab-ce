@@ -1,20 +1,20 @@
-require 'rails_helper'
+require "rails_helper"
 
 describe RepositoryRemoveRemoteWorker do
   include ExclusiveLeaseHelpers
   include GitHelpers
 
-  describe '#perform' do
+  describe "#perform" do
     let!(:project) { create(:project, :repository) }
-    let(:remote_name) { 'joe'}
+    let(:remote_name) { "joe"}
     let(:lease_key) { "remove_remote_#{project.id}_#{remote_name}" }
     let(:lease_timeout) { RepositoryRemoveRemoteWorker::LEASE_TIMEOUT }
 
-    it 'returns nil when project does not exist' do
-      expect(subject.perform(-1, 'remote_name')).to be_nil
+    it "returns nil when project does not exist" do
+      expect(subject.perform(-1, "remote_name")).to be_nil
     end
 
-    context 'when project exists' do
+    context "when project exists" do
       before do
         allow(Project)
           .to receive(:find_by)
@@ -22,7 +22,7 @@ describe RepositoryRemoveRemoteWorker do
           .and_return(project)
       end
 
-      it 'does not remove remote when cannot obtain lease' do
+      it "does not remove remote when cannot obtain lease" do
         stub_exclusive_lease_taken(lease_key, timeout: lease_timeout)
 
         expect(project.repository)
@@ -30,15 +30,15 @@ describe RepositoryRemoveRemoteWorker do
 
         expect(subject)
           .to receive(:log_error)
-          .with('Cannot obtain an exclusive lease. There must be another instance already in execution.')
+          .with("Cannot obtain an exclusive lease. There must be another instance already in execution.")
 
         subject.perform(project.id, remote_name)
       end
 
-      it 'removes remote from repository when obtain a lease' do
+      it "removes remote from repository when obtain a lease" do
         stub_exclusive_lease(lease_key, timeout: lease_timeout)
-        masterrev = project.repository.find_branch('master').dereferenced_target
-        create_remote_branch(remote_name, 'remote_branch', masterrev)
+        masterrev = project.repository.find_branch("master").dereferenced_target
+        create_remote_branch(remote_name, "remote_branch", masterrev)
 
         expect(project.repository)
           .to receive(:remove_remote)

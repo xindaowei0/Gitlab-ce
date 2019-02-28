@@ -1,5 +1,5 @@
 namespace :admin do
-  resources :users, constraints: { id: %r{[a-zA-Z./0-9_\-]+} } do
+  resources :users, constraints: {id: %r{[a-zA-Z./0-9_\-]+}} do
     resources :keys, only: [:show, :destroy]
     resources :identities, except: [:show]
     resources :impersonation_tokens, only: [:index, :create] do
@@ -17,7 +17,7 @@ namespace :admin do
       put :confirm
       post :impersonate
       patch :disable_two_factor
-      delete 'remove/:email_id', action: 'remove_email', as: 'remove_email'
+      delete "remove/:email_id", action: "remove_email", as: "remove_email"
     end
   end
 
@@ -36,17 +36,17 @@ namespace :admin do
 
   resources :groups, only: [:index, :new, :create]
 
-  scope(path: 'groups/*id',
+  scope(path: "groups/*id",
         controller: :groups,
-        constraints: { id: Gitlab::PathRegex.full_namespace_route_regex, format: /(html|json|atom)/ }) do
+        constraints: {id: Gitlab::PathRegex.full_namespace_route_regex, format: /(html|json|atom)/}) do
 
     scope(as: :group) do
       put :members_update
       get :edit, action: :edit
-      get '/', action: :show
-      patch '/', action: :update
-      put '/', action: :update
-      delete '/', action: :destroy
+      get "/", action: :show
+      patch "/", action: :update
+      put "/", action: :update
+      delete "/", action: :destroy
     end
   end
 
@@ -69,21 +69,21 @@ namespace :admin do
   end
 
   resource :logs, only: [:show]
-  resource :health_check, controller: 'health_check', only: [:show]
-  resource :background_jobs, controller: 'background_jobs', only: [:show]
+  resource :health_check, controller: "health_check", only: [:show]
+  resource :background_jobs, controller: "background_jobs", only: [:show]
 
-  resource :system_info, controller: 'system_info', only: [:show]
-  resources :requests_profiles, only: [:index, :show], param: :name, constraints: { name: /.+\.html/ }
+  resource :system_info, controller: "system_info", only: [:show]
+  resources :requests_profiles, only: [:index, :show], param: :name, constraints: {name: /.+\.html/}
 
   resources :projects, only: [:index]
 
-  scope(path: 'projects/*namespace_id',
+  scope(path: "projects/*namespace_id",
         as: :namespace,
-        constraints: { namespace_id: Gitlab::PathRegex.full_namespace_route_regex }) do
+        constraints: {namespace_id: Gitlab::PathRegex.full_namespace_route_regex}) do
     resources(:projects,
-              path: '/',
-              constraints: { id: Gitlab::PathRegex.project_route_regex },
-              only: [:show]) do
+      path: "/",
+      constraints: {id: Gitlab::PathRegex.project_route_regex},
+      only: [:show]) do
 
       member do
         put :transfer
@@ -94,7 +94,7 @@ namespace :admin do
     end
   end
 
-  resource :appearances, only: [:show, :create, :update], path: 'appearance' do
+  resource :appearances, only: [:show, :create, :update], path: "appearance" do
     member do
       get :preview_sign_in
       delete :logo
@@ -132,5 +132,5 @@ namespace :admin do
     end
   end
 
-  root to: 'dashboard#index'
+  root to: "dashboard#index"
 end

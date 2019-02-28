@@ -1,12 +1,12 @@
-require 'rails_helper'
+require "rails_helper"
 
-describe 'User promotes milestone' do
+describe "User promotes milestone" do
   set(:group) { create(:group) }
   set(:user) { create(:user) }
   set(:project) { create(:project, namespace: group) }
   set(:milestone) { create(:milestone, project: project) }
 
-  context 'when user can admin group milestones' do
+  context "when user can admin group milestones" do
     before do
       group.add_developer(user)
       sign_in(user)
@@ -14,11 +14,11 @@ describe 'User promotes milestone' do
     end
 
     it "shows milestone promote button" do
-      expect(page).to have_selector('.js-promote-project-milestone-button')
+      expect(page).to have_selector(".js-promote-project-milestone-button")
     end
   end
 
-  context 'when user cannot admin group milestones' do
+  context "when user cannot admin group milestones" do
     before do
       project.add_developer(user)
       sign_in(user)
@@ -26,7 +26,7 @@ describe 'User promotes milestone' do
     end
 
     it "does not show milestone promote button" do
-      expect(page).not_to have_selector('.js-promote-project-milestone-button')
+      expect(page).not_to have_selector(".js-promote-project-milestone-button")
     end
   end
 end

@@ -27,19 +27,19 @@ class Suggestion < ApplicationRecord
   def from_line
     position.new_line
   end
-  alias_method :to_line, :from_line
+  alias to_line from_line
 
   def from_original_line
     original_position.new_line
   end
-  alias_method :to_original_line, :from_original_line
+  alias to_original_line from_original_line
 
   # `from_line_index` and `to_line_index` represents diff/blob line numbers in
   # index-like way (N-1).
   def from_line_index
     from_line - 1
   end
-  alias_method :to_line_index, :from_line_index
+  alias to_line_index from_line_index
 
   def appliable?
     return false unless note.supports_suggestion?

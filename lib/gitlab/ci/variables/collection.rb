@@ -9,7 +9,7 @@ module Gitlab
         def initialize(variables = [])
           @variables = []
 
-          variables.each { |variable| self.append(variable) }
+          variables.each { |variable| append(variable) }
         end
 
         def append(resource)
@@ -17,7 +17,7 @@ module Gitlab
         end
 
         def concat(resources)
-          tap { resources.each { |variable| self.append(variable) } }
+          tap { resources.each { |variable| append(variable) } }
         end
 
         def each
@@ -26,17 +26,17 @@ module Gitlab
 
         def +(other)
           self.class.new.tap do |collection|
-            self.each { |variable| collection.append(variable) }
+            each { |variable| collection.append(variable) }
             other.each { |variable| collection.append(variable) }
           end
         end
 
         def to_runner_variables
-          self.map(&:to_runner_variable)
+          map(&:to_runner_variable)
         end
 
         def to_hash
-          self.to_runner_variables
+          to_runner_variables
             .map { |env| [env.fetch(:key), env.fetch(:value)] }
             .to_h.with_indifferent_access
         end

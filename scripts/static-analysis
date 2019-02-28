@@ -1,13 +1,13 @@
 #!/usr/bin/env ruby
 
 # We don't have auto-loading here
-require_relative '../lib/gitlab/popen'
-require_relative '../lib/gitlab/popen/runner'
+require_relative "../lib/gitlab/popen"
+require_relative "../lib/gitlab/popen/runner"
 
 def emit_warnings(static_analysis)
   static_analysis.warned_results.each do |result|
     puts
-    puts "**** #{result.cmd.join(' ')} had the following warning(s):"
+    puts "**** #{result.cmd.join(" ")} had the following warning(s):"
     puts
     puts result.stderr
     puts
@@ -17,7 +17,7 @@ end
 def emit_errors(static_analysis)
   static_analysis.failed_results.each do |result|
     puts
-    puts "**** #{result.cmd.join(' ')} failed with the following error(s):"
+    puts "**** #{result.cmd.join(" ")} failed with the following error(s):"
     puts
     puts result.stdout
     puts result.stderr
@@ -33,14 +33,14 @@ tasks = [
   %w[yarn run prettier-all],
   %w[bundle exec rubocop --parallel],
   %w[scripts/lint-conflicts.sh],
-  %w[scripts/lint-rugged]
+  %w[scripts/lint-rugged],
 ]
 
 static_analysis = Gitlab::Popen::Runner.new
 
 static_analysis.run(tasks) do |cmd, &run|
   puts
-  puts "$ #{cmd.join(' ')}"
+  puts "$ #{cmd.join(" ")}"
 
   result = run.call
 
@@ -49,21 +49,21 @@ static_analysis.run(tasks) do |cmd, &run|
 end
 
 puts
-puts '==================================================='
+puts "==================================================="
 puts
 puts
 
 if static_analysis.all_success_and_clean?
-  puts 'All static analyses passed successfully.'
+  puts "All static analyses passed successfully."
 elsif static_analysis.all_success?
-  puts 'All static analyses passed successfully, but we have warnings:'
+  puts "All static analyses passed successfully, but we have warnings:"
   puts
 
   emit_warnings(static_analysis)
 
   exit 2
 else
-  puts 'Some static analyses failed:'
+  puts "Some static analyses failed:"
 
   emit_warnings(static_analysis)
   emit_errors(static_analysis)

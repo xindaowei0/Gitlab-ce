@@ -1,7 +1,7 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe ObjectStorage::MigrateUploadsWorker, :sidekiq do
-  shared_context 'sanity_check! fails' do
+  shared_context "sanity_check! fails" do
     before do
       expect(described_class).to receive(:sanity_check!).and_raise(described_class::SanityCheckError)
     end
@@ -18,22 +18,22 @@ describe ObjectStorage::MigrateUploadsWorker, :sidekiq do
   end
 
   shared_examples "uploads migration worker" do
-    describe '.enqueue!' do
+    describe ".enqueue!" do
       def enqueue!
         described_class.enqueue!(uploads, Project, mounted_as, to_store)
       end
 
-      it 'is guarded by .sanity_check!' do
+      it "is guarded by .sanity_check!" do
         expect(described_class).to receive(:perform_async)
         expect(described_class).to receive(:sanity_check!)
 
         enqueue!
       end
 
-      context 'sanity_check! fails' do
-        include_context 'sanity_check! fails'
+      context "sanity_check! fails" do
+        include_context "sanity_check! fails"
 
-        it 'does not enqueue a job' do
+        it "does not enqueue a job" do
           expect(described_class).not_to receive(:perform_async)
 
           expect { enqueue! }.to raise_error(described_class::SanityCheckError)
@@ -41,8 +41,8 @@ describe ObjectStorage::MigrateUploadsWorker, :sidekiq do
       end
     end
 
-    describe '.sanity_check!' do
-      shared_examples 'raises a SanityCheckError' do
+    describe ".sanity_check!" do
+      shared_examples "raises a SanityCheckError" do
         let(:mount_point) { nil }
 
         it do
@@ -55,31 +55,31 @@ describe ObjectStorage::MigrateUploadsWorker, :sidekiq do
         stub_const("WrongModel", Class.new)
       end
 
-      context 'uploader types mismatch' do
-        let!(:outlier) { create(:upload, uploader: 'GitlabUploader') }
+      context "uploader types mismatch" do
+        let!(:outlier) { create(:upload, uploader: "GitlabUploader") }
 
-        include_examples 'raises a SanityCheckError'
+        include_examples "raises a SanityCheckError"
       end
 
-      context 'model types mismatch' do
-        let!(:outlier) { create(:upload, model_type: 'WrongModel') }
+      context "model types mismatch" do
+        let!(:outlier) { create(:upload, model_type: "WrongModel") }
 
-        include_examples 'raises a SanityCheckError'
+        include_examples "raises a SanityCheckError"
       end
 
-      context 'mount point not found' do
-        include_examples 'raises a SanityCheckError' do
+      context "mount point not found" do
+        include_examples "raises a SanityCheckError" do
           let(:mount_point) { :potato }
         end
       end
     end
 
-    describe '#perform' do
-      shared_examples 'outputs correctly' do |success: 0, failures: 0|
+    describe "#perform" do
+      shared_examples "outputs correctly" do |success: 0, failures: 0|
         total = success + failures
 
         if success > 0
-          it 'outputs the reports' do
+          it "outputs the reports" do
             expect(Rails.logger).to receive(:info).with(%r{Migrated #{success}/#{total} files})
 
             perform(uploads)
@@ -87,7 +87,7 @@ describe ObjectStorage::MigrateUploadsWorker, :sidekiq do
         end
 
         if failures > 0
-          it 'outputs upload failures' do
+          it "outputs upload failures" do
             expect(Rails.logger).to receive(:warn).with(/Error .* I am a teapot/)
 
             perform(uploads)
@@ -95,21 +95,21 @@ describe ObjectStorage::MigrateUploadsWorker, :sidekiq do
         end
       end
 
-      it_behaves_like 'outputs correctly', success: 10
+      it_behaves_like "outputs correctly", success: 10
 
-      it 'migrates files' do
+      it "migrates files" do
         perform(uploads)
 
         expect(Upload.where(store: ObjectStorage::Store::LOCAL).count).to eq(0)
       end
 
-      context 'migration is unsuccessful' do
+      context "migration is unsuccessful" do
         before do
           allow_any_instance_of(ObjectStorage::Concern)
             .to receive(:migrate!).and_raise(CarrierWave::UploadError, "I am a teapot.")
         end
 
-        it_behaves_like 'outputs correctly', failures: 10
+        it_behaves_like "outputs correctly", failures: 10
       end
     end
   end
@@ -143,7 +143,7 @@ describe ObjectStorage::MigrateUploadsWorker, :sidekiq do
 
     def upload_file(project)
       uploader = FileUploader.new(project)
-      uploader.store!(fixture_file_upload('spec/fixtures/doc_sample.txt'))
+      uploader.store!(fixture_file_upload("spec/fixtures/doc_sample.txt"))
     end
 
     before do

@@ -15,7 +15,7 @@ module Gitlab
           end
 
           def self.default
-            'default'
+            "default"
           end
         end
       end

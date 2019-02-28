@@ -1,4 +1,4 @@
-require_relative '../../migration_helpers'
+require_relative "../../migration_helpers"
 
 module RuboCop
   module Cop
@@ -16,8 +16,8 @@ module RuboCop
           (def :change ...)
         PATTERN
 
-        MSG = '`add_column_with_default` is not reversible so you must manually define ' \
-          'the `up` and `down` methods in your migration class, using `remove_column` in `down`'.freeze
+        MSG = "`add_column_with_default` is not reversible so you must manually define " \
+          "the `up` and `down` methods in your migration class, using `remove_column` in `down`".freeze
 
         def on_send(node)
           return unless in_migration?(node)

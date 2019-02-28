@@ -1,4 +1,4 @@
-require_relative '../../qa_helpers'
+require_relative "../../qa_helpers"
 
 module RuboCop
   module Cop
@@ -20,12 +20,12 @@ module RuboCop
 
         def on_send(node)
           return unless in_qa_file?(node)
-          return unless method_name(node).to_s == 'element'
+          return unless method_name(node).to_s == "element"
 
           element_name, pattern = node.arguments
           return unless pattern
 
-          add_offense(node, location: pattern.source_range, message: MESSAGE % "qa-#{element_name.value.to_s.tr('_', '-')}")
+          add_offense(node, location: pattern.source_range, message: MESSAGE % "qa-#{element_name.value.to_s.tr("_", "-")}")
         end
 
         private

@@ -19,7 +19,7 @@ class Projects::TreeController < Projects::ApplicationController
       if @repository.blob_at(@commit.id, @path)
         return redirect_to(
           project_blob_path(@project,
-                                      File.join(@ref, @path))
+            File.join(@ref, @path))
         )
       elsif @path.present?
         return render_404
@@ -50,7 +50,7 @@ class Projects::TreeController < Projects::ApplicationController
     @dir_name = File.join(@path, params[:dir_name])
     @commit_params = {
       file_path: @dir_name,
-      commit_message: params[:commit_message]
+      commit_message: params[:commit_message],
     }
   end
 end

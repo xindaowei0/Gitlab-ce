@@ -8,9 +8,9 @@ module Gitlab
 
       attr_reader :access_token, :host, :api_version
 
-      def initialize(access_token, host: nil, api_version: 'v3')
+      def initialize(access_token, host: nil, api_version: "v3")
         @access_token = access_token
-        @host = host.to_s.sub(%r{/+\z}, '')
+        @host = host.to_s.sub(%r{/+\z}, "")
         @api_version = api_version
         @users = {}
 
@@ -26,7 +26,7 @@ module Gitlab
           # If there is no config, we're connecting to github.com and we
           # should verify ssl.
           connection_options: {
-            ssl: { verify: config ? config['verify_ssl'] : true }
+            ssl: {verify: config ? config["verify_ssl"] : true},
           }
         )
       end
@@ -34,20 +34,20 @@ module Gitlab
       def client
         unless config
           raise Projects::ImportService::Error,
-            'OAuth configuration for GitHub missing.'
+            "OAuth configuration for GitHub missing."
         end
 
         @client ||= ::OAuth2::Client.new(
           config.app_id,
           config.app_secret,
-          github_options.merge(ssl: { verify: config['verify_ssl'] })
+          github_options.merge(ssl: {verify: config["verify_ssl"]})
         )
       end
 
       def authorize_url(redirect_uri)
         client.auth_code.authorize_url({
           redirect_uri: redirect_uri,
-          scope: "repo, user, user:email"
+          scope: "repo, user, user:email",
         })
       end
 
@@ -85,7 +85,7 @@ module Gitlab
       end
 
       def config
-        Gitlab::Auth::OAuth::Provider.config_for('github')
+        Gitlab::Auth::OAuth::Provider.config_for("github")
       end
 
       def github_options

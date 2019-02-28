@@ -18,7 +18,7 @@ module Gitlab
         end
 
         def self.name
-          'Validator'
+          "Validator"
         end
       end
     end

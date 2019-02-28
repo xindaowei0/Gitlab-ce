@@ -5,8 +5,8 @@ module Storage
     attr_accessor :project
     delegate :gitlab_shell, :repository_storage, to: :project
 
-    REPOSITORY_PATH_PREFIX = '@hashed'
-    POOL_PATH_PREFIX = '@pools'
+    REPOSITORY_PATH_PREFIX = "@hashed"
+    POOL_PATH_PREFIX = "@pools"
 
     def initialize(project, prefix: REPOSITORY_PATH_PREFIX)
       @project = project

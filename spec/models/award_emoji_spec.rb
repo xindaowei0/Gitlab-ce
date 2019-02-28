@@ -1,12 +1,12 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe AwardEmoji do
-  describe 'Associations' do
+  describe "Associations" do
     it { is_expected.to belong_to(:awardable) }
     it { is_expected.to belong_to(:user) }
   end
 
-  describe 'modules' do
+  describe "modules" do
     it { is_expected.to include_module(Participable) }
   end
 
@@ -42,35 +42,35 @@ describe AwardEmoji do
     end
   end
 
-  describe 'expiring ETag cache' do
-    context 'on a note' do
+  describe "expiring ETag cache" do
+    context "on a note" do
       let(:note) { create(:note_on_issue) }
       let(:award_emoji) { build(:award_emoji, user: build(:user), awardable: note) }
 
-      it 'calls expire_etag_cache on the note when saved' do
+      it "calls expire_etag_cache on the note when saved" do
         expect(note).to receive(:expire_etag_cache)
 
         award_emoji.save!
       end
 
-      it 'calls expire_etag_cache on the note when destroyed' do
+      it "calls expire_etag_cache on the note when destroyed" do
         expect(note).to receive(:expire_etag_cache)
 
         award_emoji.destroy!
       end
     end
 
-    context 'on another awardable' do
+    context "on another awardable" do
       let(:issue) { create(:issue) }
       let(:award_emoji) { build(:award_emoji, user: build(:user), awardable: issue) }
 
-      it 'does not call expire_etag_cache on the issue when saved' do
+      it "does not call expire_etag_cache on the issue when saved" do
         expect(issue).not_to receive(:expire_etag_cache)
 
         award_emoji.save!
       end
 
-      it 'does not call expire_etag_cache on the issue when destroyed' do
+      it "does not call expire_etag_cache on the issue when destroyed" do
         expect(issue).not_to receive(:expire_etag_cache)
 
         award_emoji.destroy!
@@ -78,26 +78,26 @@ describe AwardEmoji do
     end
   end
 
-  describe '.award_counts_for_user' do
+  describe ".award_counts_for_user" do
     let(:user) { create(:user) }
 
     before do
-      create(:award_emoji, user: user, name: 'thumbsup')
-      create(:award_emoji, user: user, name: 'thumbsup')
-      create(:award_emoji, user: user, name: 'thumbsdown')
-      create(:award_emoji, user: user, name: '+1')
+      create(:award_emoji, user: user, name: "thumbsup")
+      create(:award_emoji, user: user, name: "thumbsup")
+      create(:award_emoji, user: user, name: "thumbsdown")
+      create(:award_emoji, user: user, name: "+1")
     end
 
-    it 'returns the awarded emoji in descending order' do
+    it "returns the awarded emoji in descending order" do
       awards = described_class.award_counts_for_user(user)
 
-      expect(awards).to eq('thumbsup' => 2, 'thumbsdown' => 1, '+1' => 1)
+      expect(awards).to eq("thumbsup" => 2, "thumbsdown" => 1, "+1" => 1)
     end
 
-    it 'limits the returned number of rows' do
+    it "limits the returned number of rows" do
       awards = described_class.award_counts_for_user(user, 1)
 
-      expect(awards).to eq('thumbsup' => 2)
+      expect(awards).to eq("thumbsup" => 2)
     end
   end
 end

@@ -11,7 +11,7 @@ module QA
         def events(action: nil)
           path = [api_get_events]
           path << "?action=#{CGI.escape(action)}" if action
-          parse_body(api_get_from("#{path.join}"))
+          parse_body(api_get_from(path.join.to_s))
         end
 
         private
@@ -21,9 +21,9 @@ module QA
         end
 
         def wait_for_event
-          event_found = QA::Support::Waiter.wait(max: max_wait) do
+          event_found = QA::Support::Waiter.wait(max: max_wait) {
             yield
-          end
+          }
 
           raise EventNotFoundError, "Timed out waiting for event" unless event_found
         end

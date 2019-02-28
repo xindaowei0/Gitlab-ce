@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require 'gitlab/email/handler/base_handler'
-require 'gitlab/email/handler/reply_processing'
+require "gitlab/email/handler/base_handler"
+require "gitlab/email/handler/reply_processing"
 
 # handles merge request creation emails with these formats:
 #   incoming+gitlab-org-gitlab-ce-20-Author_Token12345678-merge-request@incoming.gitlab.com
@@ -18,7 +18,7 @@ module Gitlab
         def initialize(mail, mail_key)
           super(mail, mail_key)
 
-          if !mail_key&.include?('/') && (matched = HANDLER_REGEX.match(mail_key.to_s))
+          if !mail_key&.include?("/") && (matched = HANDLER_REGEX.match(mail_key.to_s))
             @project_slug         = matched[:project_slug]
             @project_id           = matched[:project_id]&.to_i
             @incoming_email_token = matched[:incoming_email_token]
@@ -41,7 +41,8 @@ module Gitlab
           verify_record!(
             record: create_merge_request,
             invalid_exception: InvalidMergeRequestError,
-            record_name: 'merge_request')
+            record_name: "merge_request"
+          )
         end
 
         # rubocop: disable CodeReuse/ActiveRecord
@@ -82,7 +83,7 @@ module Gitlab
           params = {
             source_project_id: project.id,
             source_branch: source_branch,
-            target_project_id: project.id
+            target_project_id: project.id,
           }
           params[:description] = message if message.present?
           params
@@ -92,8 +93,8 @@ module Gitlab
           patches = patch_attachments.map { |patch| patch.body.decoded }
 
           result = Commits::CommitPatchService
-                     .new(project, author, branch_name: source_branch, patches: patches, start_branch: start_branch)
-                     .execute
+            .new(project, author, branch_name: source_branch, patches: patches, start_branch: start_branch)
+            .execute
 
           if result[:status] != :success
             message = "Could not apply patches to #{source_branch}:\n#{result[:message]}"
@@ -110,8 +111,8 @@ module Gitlab
 
         def patch_attachments
           @patches ||= mail.attachments
-                         .select { |attachment| attachment.filename.ends_with?('.patch') }
-                         .sort_by(&:filename)
+            .select { |attachment| attachment.filename.ends_with?(".patch") }
+            .sort_by(&:filename)
         end
 
         def source_branch

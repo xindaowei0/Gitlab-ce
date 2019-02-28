@@ -6,7 +6,7 @@ class ProjectNameLowerIndex < ActiveRecord::Migration[4.2]
 
   # Set this constant to true if this migration requires downtime.
   DOWNTIME = false
-  INDEX_NAME = 'index_projects_on_lower_name'
+  INDEX_NAME = "index_projects_on_lower_name"
 
   disable_ddl_transaction!
 

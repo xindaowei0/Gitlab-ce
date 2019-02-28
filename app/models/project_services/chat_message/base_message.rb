@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'slack-notifier'
+require "slack-notifier"
 
 module ChatMessage
   class BaseMessage
@@ -61,7 +61,7 @@ module ChatMessage
     end
 
     def attachment_color
-      '#345'
+      "#345"
     end
 
     def link(text, url)
@@ -71,9 +71,9 @@ module ChatMessage
     def pretty_duration(seconds)
       parse_string =
         if duration < 1.hour
-          '%M:%S'
+          "%M:%S"
         else
-          '%H:%M:%S'
+          "%H:%M:%S"
         end
 
       Time.at(seconds).utc.strftime(parse_string)

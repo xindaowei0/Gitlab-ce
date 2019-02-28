@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'prometheus/client/formats/text'
+require "prometheus/client/formats/text"
 
 class MetricsService
   def prometheus_metrics_text

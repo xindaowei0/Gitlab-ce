@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'securerandom'
+require "securerandom"
 
 module QA
   module Resource
@@ -21,7 +21,7 @@ module QA
       end
 
       def password
-        @password || 'password'
+        @password || "password"
       end
 
       def name
@@ -36,7 +36,7 @@ module QA
         @public_email ||= begin
           api_public_email = api_resource&.dig(:public_email)
 
-          api_public_email && api_public_email != '' ? api_public_email : Runtime::User.default_email
+          api_public_email && api_public_email != "" ? api_public_email : Runtime::User.default_email
         end
       end
 
@@ -75,7 +75,7 @@ module QA
       end
 
       def api_post_path
-        '/users'
+        "/users"
       end
 
       def api_post_body
@@ -84,18 +84,18 @@ module QA
           password: password,
           username: username,
           name: name,
-          skip_confirmation: true
+          skip_confirmation: true,
         }.merge(ldap_post_body)
       end
 
       def self.fabricate_or_use(username, password)
         if Runtime::Env.signup_disabled?
-          self.new.tap do |user|
+          new.tap do |user|
             user.username = username
             user.password = password
           end
         else
-          self.fabricate!
+          fabricate!
         end
       end
 
@@ -105,8 +105,8 @@ module QA
         return {} unless extern_uid && provider
 
         {
-            extern_uid: extern_uid,
-            provider: provider
+          extern_uid: extern_uid,
+          provider: provider,
         }
       end
 

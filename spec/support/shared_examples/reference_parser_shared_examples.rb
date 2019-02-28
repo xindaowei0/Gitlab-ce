@@ -4,7 +4,7 @@ RSpec.shared_examples "referenced feature visibility" do |*related_features|
   end
 
   before do
-    link['data-project'] = project.id.to_s
+    link["data-project"] = project.id.to_s
   end
 
   context "when feature is disabled" do

@@ -3,7 +3,7 @@ class RescheduleForkNetworkCreationCaller < ActiveRecord::Migration[4.2]
 
   DOWNTIME = false
 
-  MIGRATION = 'PopulateForkNetworksRange'.freeze
+  MIGRATION = "PopulateForkNetworksRange".freeze
   BATCH_SIZE = 100
   DELAY_INTERVAL = 15.seconds
 
@@ -12,11 +12,11 @@ class RescheduleForkNetworkCreationCaller < ActiveRecord::Migration[4.2]
   class ForkedProjectLink < ActiveRecord::Base
     include EachBatch
 
-    self.table_name = 'forked_project_links'
+    self.table_name = "forked_project_links"
   end
 
   def up
-    say 'Populating the `fork_networks` based on existing `forked_project_links`'
+    say "Populating the `fork_networks` based on existing `forked_project_links`"
 
     queue_background_migration_jobs_by_range_at_intervals(ForkedProjectLink, MIGRATION, DELAY_INTERVAL, batch_size: BATCH_SIZE)
   end

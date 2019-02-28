@@ -1,12 +1,12 @@
 # frozen_string_literal: true
 
-require 'json'
+require "json"
 
-require_dependency 'rspec_flaky/config'
-require_dependency 'rspec_flaky/example'
-require_dependency 'rspec_flaky/flaky_example'
-require_dependency 'rspec_flaky/flaky_examples_collection'
-require_dependency 'rspec_flaky/report'
+require_dependency "rspec_flaky/config"
+require_dependency "rspec_flaky/example"
+require_dependency "rspec_flaky/flaky_example"
+require_dependency "rspec_flaky/flaky_examples_collection"
+require_dependency "rspec_flaky/report"
 
 module RspecFlaky
   class Listener

@@ -4,12 +4,12 @@ module Noteable
   extend ActiveSupport::Concern
 
   # `Noteable` class names that support resolvable notes.
-  RESOLVABLE_TYPES = %w(MergeRequest).freeze
+  RESOLVABLE_TYPES = %w[MergeRequest].freeze
 
   class_methods do
     # `Noteable` class names that support replying to individual notes.
     def replyable_types
-      %w(Issue MergeRequest)
+      %w[Issue MergeRequest]
     end
   end
 

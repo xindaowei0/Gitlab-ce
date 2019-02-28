@@ -1,5 +1,5 @@
-require 'spec_helper'
-require Rails.root.join('db', 'migrate', '20171216111734_clean_up_for_members.rb')
+require "spec_helper"
+require Rails.root.join("db", "migrate", "20171216111734_clean_up_for_members.rb")
 
 describe CleanUpForMembers, :migration do
   before do
@@ -17,7 +17,7 @@ describe CleanUpForMembers, :migration do
   let!(:unbinded_project_member) { create_project_member }
   let!(:not_valid_project_member) { create_project_member }
 
-  it 'removes members without proper user_id' do
+  it "removes members without proper user_id" do
     unbinded_group_member.update_column(:user_id, nil)
     not_valid_group_member.update_column(:user_id, 9999)
     unbinded_project_member.update_column(:user_id, nil)
@@ -30,7 +30,7 @@ describe CleanUpForMembers, :migration do
   end
 
   def create_group_member(invited = false)
-    fill_member(GroupMember.new(source_id: create_group.id, source_type: 'Namespace'), invited)
+    fill_member(GroupMember.new(source_id: create_group.id, source_type: "Namespace"), invited)
   end
 
   def create_project_member(invited = false)
@@ -44,8 +44,8 @@ describe CleanUpForMembers, :migration do
 
       if invited
         m.user_id = nil
-        m.invite_token = 'xxx'
-        m.invite_email = 'email@email.com'
+        m.invite_token = "xxx"
+        m.invite_email = "email@email.com"
       else
         m.user_id = create_user.id
       end
@@ -59,7 +59,7 @@ describe CleanUpForMembers, :migration do
   def create_group
     name = FFaker::Lorem.characters(10)
 
-    groups.create!(type: 'Group', name: name, path: name.downcase.gsub(/\s/, '_'))
+    groups.create!(type: "Group", name: name, path: name.downcase.gsub(/\s/, "_"))
   end
 
   def create_project
@@ -67,14 +67,14 @@ describe CleanUpForMembers, :migration do
     creator = create_user
 
     Project.create(name: name,
-                   path: name.downcase.gsub(/\s/, '_'),
+                   path: name.downcase.gsub(/\s/, "_"),
                    namespace: creator.namespace,
                    creator: creator)
   end
 
   def create_user
     User.create(email: FFaker::Internet.email,
-                password: '12345678',
+                password: "12345678",
                 name: FFaker::Name.name,
                 username: FFaker::Internet.user_name,
                 confirmed_at: Time.now,

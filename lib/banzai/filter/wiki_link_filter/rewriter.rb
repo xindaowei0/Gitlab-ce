@@ -6,7 +6,7 @@ module Banzai
       class Rewriter
         def initialize(link_string, wiki:, slug:)
           @uri = Addressable::URI.parse(link_string)
-          @wiki_base_path = wiki && wiki.wiki_base_path
+          @wiki_base_path = wiki&.wiki_base_path
           @slug = slug
         end
 
@@ -35,7 +35,7 @@ module Banzai
 
         # Of the form `./link`, `../link`, or similar
         def apply_hierarchical_link_rules!
-          @uri = Addressable::URI.join(@slug, @uri) if @uri.to_s[0] == '.'
+          @uri = Addressable::URI.join(@slug, @uri) if @uri.to_s[0] == "."
         end
 
         # Any link _not_ of the form `http://example.com/`
@@ -48,7 +48,7 @@ module Banzai
         end
 
         def public_upload?
-          @uri.relative? && @uri.path.starts_with?('/uploads/')
+          @uri.relative? && @uri.path.starts_with?("/uploads/")
         end
 
         def repository_upload?

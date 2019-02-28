@@ -19,7 +19,7 @@ module Gitlab
     end
 
     def fingerprint
-      OpenSSL::Digest::MD5.hexdigest(Base64.decode64(@key)).scan(/../).join(':')
+      OpenSSL::Digest::MD5.hexdigest(Base64.decode64(@key)).scan(/../).join(":")
     end
   end
 end

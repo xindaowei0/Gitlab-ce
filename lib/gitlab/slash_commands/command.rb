@@ -10,7 +10,7 @@ module Gitlab
           Gitlab::SlashCommands::IssueSearch,
           Gitlab::SlashCommands::IssueMove,
           Gitlab::SlashCommands::Deploy,
-          Gitlab::SlashCommands::Run
+          Gitlab::SlashCommands::Run,
         ]
       end
 
@@ -32,9 +32,9 @@ module Gitlab
       def match_command
         match = nil
         service =
-          available_commands.find do |klass|
+          available_commands.find { |klass|
             match = klass.match(params[:text])
-          end
+          }
 
         [service, match]
       end

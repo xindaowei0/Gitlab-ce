@@ -4,7 +4,7 @@ module Bitbucket
   module Representation
     class User < Representation::Base
       def username
-        raw['username']
+        raw["username"]
       end
     end
   end

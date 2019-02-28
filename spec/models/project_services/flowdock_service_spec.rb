@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe FlowdockService do
   describe "Associations" do
@@ -6,8 +6,8 @@ describe FlowdockService do
     it { is_expected.to have_one :service_hook }
   end
 
-  describe 'Validations' do
-    context 'when service is active' do
+  describe "Validations" do
+    context "when service is active" do
       before do
         subject.active = true
       end
@@ -15,7 +15,7 @@ describe FlowdockService do
       it { is_expected.to validate_presence_of(:token) }
     end
 
-    context 'when service is inactive' do
+    context "when service is inactive" do
       before do
         subject.active = false
       end
@@ -34,10 +34,10 @@ describe FlowdockService do
         project_id: project.id,
         project: project,
         service_hook: true,
-        token: 'verySecret'
+        token: "verySecret"
       )
       @sample_data = Gitlab::DataBuilder::Push.build_sample(project, user)
-      @api_url = 'https://api.flowdock.com/v1/messages'
+      @api_url = "https://api.flowdock.com/v1/messages"
       WebMock.stub_request(:post, @api_url)
     end
 

@@ -1,7 +1,7 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'projects/_home_panel' do
-  context 'notifications' do
+describe "projects/_home_panel" do
+  context "notifications" do
     let(:project) { create(:project) }
 
     before do
@@ -12,7 +12,7 @@ describe 'projects/_home_panel' do
       allow(project).to receive(:license_anchor_data).and_return(false)
     end
 
-    context 'when user is signed in' do
+    context "when user is signed in" do
       let(:user) { create(:user) }
 
       before do
@@ -20,35 +20,35 @@ describe 'projects/_home_panel' do
         assign(:notification_setting, notification_settings)
       end
 
-      it 'makes it possible to set notification level' do
+      it "makes it possible to set notification level" do
         render
 
-        expect(view).to render_template('shared/notifications/_new_button')
-        expect(rendered).to have_selector('.notification-dropdown')
+        expect(view).to render_template("shared/notifications/_new_button")
+        expect(rendered).to have_selector(".notification-dropdown")
       end
     end
 
-    context 'when user is signed out' do
+    context "when user is signed out" do
       let(:user) { nil }
 
       before do
         assign(:notification_setting, nil)
       end
 
-      it 'is not possible to set notification level' do
+      it "is not possible to set notification level" do
         render
 
-        expect(rendered).not_to have_selector('.notification_dropdown')
+        expect(rendered).not_to have_selector(".notification_dropdown")
       end
     end
   end
 
-  context 'badges' do
-    shared_examples 'show badges' do
-      it 'should render the all badges' do
+  context "badges" do
+    shared_examples "show badges" do
+      it "should render the all badges" do
         render
 
-        expect(rendered).to have_selector('.project-badges a')
+        expect(rendered).to have_selector(".project-badges a")
 
         badges.each do |badge|
           expect(rendered).to have_link(href: badge.rendered_link_url)
@@ -67,17 +67,17 @@ describe 'projects/_home_panel' do
       allow(project).to receive(:license_anchor_data).and_return(false)
     end
 
-    context 'has no badges' do
+    context "has no badges" do
       let(:project) { create(:project) }
 
-      it 'should not render any badge' do
+      it "should not render any badge" do
         render
 
-        expect(rendered).not_to have_selector('.project-badges')
+        expect(rendered).not_to have_selector(".project-badges")
       end
     end
 
-    context 'only has group badges' do
+    context "only has group badges" do
       let(:group) { create(:group) }
       let(:project) { create(:project, namespace: group) }
 
@@ -85,20 +85,20 @@ describe 'projects/_home_panel' do
         create(:group_badge, group: project.group)
       end
 
-      it_behaves_like 'show badges'
+      it_behaves_like "show badges"
     end
 
-    context 'only has project badges' do
+    context "only has project badges" do
       let(:project) { create(:project) }
 
       before do
         create(:project_badge, project: project)
       end
 
-      it_behaves_like 'show badges'
+      it_behaves_like "show badges"
     end
 
-    context 'has both group and project badges' do
+    context "has both group and project badges" do
       let(:group) { create(:group) }
       let(:project) { create(:project, namespace: group) }
 
@@ -107,11 +107,11 @@ describe 'projects/_home_panel' do
         create(:group_badge, group: project.group)
       end
 
-      it_behaves_like 'show badges'
+      it_behaves_like "show badges"
     end
   end
 
-  context 'project id' do
+  context "project id" do
     let(:project) { create(:project) }
     let(:user) { create(:user) }
 
@@ -122,8 +122,8 @@ describe 'projects/_home_panel' do
       allow(project).to receive(:license_anchor_data).and_return(false)
     end
 
-    context 'user can read project' do
-      it 'is shown' do
+    context "user can read project" do
+      it "is shown" do
         allow(view).to receive(:can?).with(user, :read_project, project).and_return(true)
 
         render
@@ -132,8 +132,8 @@ describe 'projects/_home_panel' do
       end
     end
 
-    context 'user cannot read project' do
-      it 'is not shown' do
+    context "user cannot read project" do
+      it "is not shown" do
         allow(view).to receive(:can?).with(user, :read_project, project).and_return(false)
 
         render

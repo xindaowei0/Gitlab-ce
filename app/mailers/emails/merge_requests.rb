@@ -52,7 +52,7 @@ module Emails
       @milestone = milestone
       @milestone_url = milestone_url(@milestone)
       mail_answer_thread(@merge_request, merge_request_thread_options(updated_by_user_id, recipient_id, reason).merge({
-        template_name: 'changed_milestone_email'
+        template_name: "changed_milestone_email",
       }))
     end
 
@@ -107,10 +107,10 @@ module Emails
 
     def merge_request_thread_options(sender_id, recipient_id, reason = nil)
       {
-        from: sender(sender_id),
-        to: recipient(recipient_id),
-        subject: subject("#{@merge_request.title} (#{@merge_request.to_reference})"),
-        'X-GitLab-NotificationReason' => reason
+        :from => sender(sender_id),
+        :to => recipient(recipient_id),
+        :subject => subject("#{@merge_request.title} (#{@merge_request.to_reference})"),
+        "X-GitLab-NotificationReason" => reason,
       }
     end
   end

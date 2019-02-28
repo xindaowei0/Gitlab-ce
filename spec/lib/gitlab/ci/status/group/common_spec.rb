@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::Ci::Status::Group::Common do
   subject do
@@ -6,15 +6,15 @@ describe Gitlab::Ci::Status::Group::Common do
       .extend(described_class)
   end
 
-  it 'does not have action' do
+  it "does not have action" do
     expect(subject).not_to have_action
   end
 
-  it 'has details' do
+  it "has details" do
     expect(subject).not_to have_details
   end
 
-  it 'has no details_path' do
+  it "has no details_path" do
     expect(subject.details_path).to be_falsy
   end
 end

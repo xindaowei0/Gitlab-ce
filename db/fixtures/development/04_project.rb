@@ -1,4 +1,4 @@
-require './spec/support/sidekiq'
+require "./spec/support/sidekiq"
 
 # rubocop:disable Rails/Output
 
@@ -50,7 +50,7 @@ Sidekiq::Testing.inline! do
       ]
 
       def create_project(url, force_latest_storage: false)
-        group_path, project_path = url.split('/')[-2..-1]
+        group_path, project_path = url.split("/")[-2..-1]
 
         group = Group.find_by(path: group_path)
 
@@ -73,7 +73,7 @@ Sidekiq::Testing.inline! do
           name: project_path.titleize,
           description: FFaker::Lorem.sentence,
           visibility_level: Gitlab::VisibilityLevel.values.sample,
-          skip_disk_validation: true
+          skip_disk_validation: true,
         }
 
         if force_latest_storage
@@ -94,27 +94,27 @@ Sidekiq::Testing.inline! do
         end
 
         if project.valid? && project.valid_repo?
-          print '.'
+          print "."
         else
           puts project.errors.full_messages
-          print 'F'
+          print "F"
         end
       end
 
       # You can specify how many projects you need during seed execution
-      size = ENV['SIZE'].present? ? ENV['SIZE'].to_i : 8
+      size = ENV["SIZE"].present? ? ENV["SIZE"].to_i : 8
 
       project_urls.first(size).each_with_index do |url, i|
         create_project(url, force_latest_storage: i.even?)
       end
 
-      if ENV['LARGE_PROJECTS'].present?
+      if ENV["LARGE_PROJECTS"].present?
         large_project_urls.each(&method(:create_project))
 
-        if ENV['FORK'].present?
+        if ENV["FORK"].present?
           puts "\nGenerating forks"
 
-          project_name = ENV['FORK'] == 'true' ? 'torvalds/linux' : ENV['FORK']
+          project_name = ENV["FORK"] == "true" ? "torvalds/linux" : ENV["FORK"]
 
           project = Project.find_by_full_path(project_name)
 
@@ -122,12 +122,12 @@ Sidekiq::Testing.inline! do
             new_project = Projects::ForkService.new(project, user).execute
 
             if new_project.valid? && (new_project.valid_repo? || new_project.import_state.scheduled?)
-              print '.'
+              print "."
             else
               new_project.errors.full_messages.each do |error|
                 puts "#{new_project.full_path}: #{error}"
               end
-              print 'F'
+              print "F"
             end
           end
         end

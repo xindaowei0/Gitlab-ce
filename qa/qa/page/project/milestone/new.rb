@@ -3,7 +3,7 @@ module QA
     module Project
       module Milestone
         class New < Page::Base
-          view 'app/views/projects/milestones/_form.html.haml' do
+          view "app/views/projects/milestones/_form.html.haml" do
             element :milestone_create_button
             element :milestone_title
             element :milestone_description

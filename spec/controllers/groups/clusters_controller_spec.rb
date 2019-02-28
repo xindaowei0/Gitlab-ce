@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
+require "spec_helper"
 
 describe Groups::ClustersController do
   include AccessMatchersForController
@@ -15,30 +15,30 @@ describe Groups::ClustersController do
     sign_in(user)
   end
 
-  describe 'GET index' do
+  describe "GET index" do
     def go(params = {})
       get :index, params: params.reverse_merge(group_id: group)
     end
 
-    context 'when feature flag is not enabled' do
+    context "when feature flag is not enabled" do
       before do
         stub_feature_flags(group_clusters: false)
       end
 
-      it 'renders 404' do
+      it "renders 404" do
         go
 
         expect(response).to have_gitlab_http_status(404)
       end
     end
 
-    context 'when feature flag is enabled' do
+    context "when feature flag is enabled" do
       before do
         stub_feature_flags(group_clusters: true)
       end
 
-      describe 'functionality' do
-        context 'when group has one or more clusters' do
+      describe "functionality" do
+        context "when group has one or more clusters" do
           let(:group) { create(:group) }
 
           let!(:enabled_cluster) do
@@ -49,7 +49,7 @@ describe Groups::ClustersController do
             create(:cluster, :disabled, :provided_by_gcp, :production_environment, cluster_type: :group_type, groups: [group])
           end
 
-          it 'lists available clusters' do
+          it "lists available clusters" do
             go
 
             expect(response).to have_gitlab_http_status(:ok)
@@ -57,7 +57,7 @@ describe Groups::ClustersController do
             expect(assigns(:clusters)).to match_array([enabled_cluster, disabled_cluster])
           end
 
-          context 'when page is specified' do
+          context "when page is specified" do
             let(:last_page) { group.clusters.page.total_pages }
 
             before do
@@ -65,7 +65,7 @@ describe Groups::ClustersController do
               create_list(:cluster, 2, :provided_by_gcp, :production_environment, cluster_type: :group_type, groups: [group])
             end
 
-            it 'redirects to the page' do
+            it "redirects to the page" do
               go(page: last_page)
 
               expect(response).to have_gitlab_http_status(:ok)
@@ -74,10 +74,10 @@ describe Groups::ClustersController do
           end
         end
 
-        context 'when group does not have a cluster' do
+        context "when group does not have a cluster" do
           let(:group) { create(:group) }
 
-          it 'returns an empty state page' do
+          it "returns an empty state page" do
             go
 
             expect(response).to have_gitlab_http_status(:ok)
@@ -88,7 +88,7 @@ describe Groups::ClustersController do
       end
     end
 
-    describe 'security' do
+    describe "security" do
       let(:cluster) { create(:cluster, :provided_by_gcp, cluster_type: :group_type, groups: [group]) }
 
       it { expect { go }.to be_allowed_for(:admin) }
@@ -102,14 +102,14 @@ describe Groups::ClustersController do
     end
   end
 
-  describe 'GET new' do
+  describe "GET new" do
     def go
-      get :new, params: { group_id: group }
+      get :new, params: {group_id: group}
     end
 
-    describe 'functionality for new cluster' do
-      context 'when omniauth has been configured' do
-        let(:key) { 'secret-key' }
+    describe "functionality for new cluster" do
+      context "when omniauth has been configured" do
+        let(:key) { "secret-key" }
         let(:session_key_for_redirect_uri) do
           GoogleApi::CloudPlatform::Client.session_key_for_redirect_uri(key)
         end
@@ -118,7 +118,7 @@ describe Groups::ClustersController do
           allow(SecureRandom).to receive(:hex).and_return(key)
         end
 
-        it 'has authorize_url' do
+        it "has authorize_url" do
           go
 
           expect(assigns(:authorize_url)).to include(key)
@@ -126,31 +126,31 @@ describe Groups::ClustersController do
         end
       end
 
-      context 'when omniauth has not configured' do
+      context "when omniauth has not configured" do
         before do
           stub_omniauth_setting(providers: [])
         end
 
-        it 'does not have authorize_url' do
+        it "does not have authorize_url" do
           go
 
           expect(assigns(:authorize_url)).to be_nil
         end
       end
 
-      context 'when access token is valid' do
+      context "when access token is valid" do
         before do
           stub_google_api_validate_token
         end
 
-        it 'has new object' do
+        it "has new object" do
           go
 
           expect(assigns(:gcp_cluster)).to be_an_instance_of(Clusters::ClusterPresenter)
         end
       end
 
-      context 'when access token is expired' do
+      context "when access token is expired" do
         before do
           stub_google_api_expired_token
         end
@@ -158,20 +158,20 @@ describe Groups::ClustersController do
         it { expect(@valid_gcp_token).to be_falsey }
       end
 
-      context 'when access token is not stored in session' do
+      context "when access token is not stored in session" do
         it { expect(@valid_gcp_token).to be_falsey }
       end
     end
 
-    describe 'functionality for existing cluster' do
-      it 'has new object' do
+    describe "functionality for existing cluster" do
+      it "has new object" do
         go
 
         expect(assigns(:user_cluster)).to be_an_instance_of(Clusters::ClusterPresenter)
       end
     end
 
-    describe 'security' do
+    describe "security" do
       it { expect { go }.to be_allowed_for(:admin) }
       it { expect { go }.to be_allowed_for(:owner).of(group) }
       it { expect { go }.to be_allowed_for(:maintainer).of(group) }
@@ -183,17 +183,17 @@ describe Groups::ClustersController do
     end
   end
 
-  describe 'POST create for new cluster' do
-    let(:legacy_abac_param) { 'true' }
+  describe "POST create for new cluster" do
+    let(:legacy_abac_param) { "true" }
     let(:params) do
       {
         cluster: {
-          name: 'new-cluster',
+          name: "new-cluster",
           provider_gcp_attributes: {
-            gcp_project_id: 'gcp-project-12345',
-            legacy_abac: legacy_abac_param
-          }
-        }
+            gcp_project_id: "gcp-project-12345",
+            legacy_abac: legacy_abac_param,
+          },
+        },
       }
     end
 
@@ -201,13 +201,13 @@ describe Groups::ClustersController do
       post :create_gcp, params: params.merge(group_id: group)
     end
 
-    describe 'functionality' do
-      context 'when access token is valid' do
+    describe "functionality" do
+      context "when access token is valid" do
         before do
           stub_google_api_validate_token
         end
 
-        it 'creates a new cluster' do
+        it "creates a new cluster" do
           expect(ClusterProvisionWorker).to receive(:perform_async)
           expect { go }.to change { Clusters::Cluster.count }
             .and change { Clusters::Providers::Gcp.count }
@@ -220,10 +220,10 @@ describe Groups::ClustersController do
           expect(cluster.provider_gcp).to be_legacy_abac
         end
 
-        context 'when legacy_abac param is false' do
-          let(:legacy_abac_param) { 'false' }
+        context "when legacy_abac param is false" do
+          let(:legacy_abac_param) { "false" }
 
-          it 'creates a new cluster with legacy_abac_disabled' do
+          it "creates a new cluster with legacy_abac_disabled" do
             expect(ClusterProvisionWorker).to receive(:perform_async)
             expect { go }.to change { Clusters::Cluster.count }
               .and change { Clusters::Providers::Gcp.count }
@@ -232,7 +232,7 @@ describe Groups::ClustersController do
         end
       end
 
-      context 'when access token is expired' do
+      context "when access token is expired" do
         before do
           stub_google_api_expired_token
         end
@@ -240,22 +240,22 @@ describe Groups::ClustersController do
         it { expect(@valid_gcp_token).to be_falsey }
       end
 
-      context 'when access token is not stored in session' do
+      context "when access token is not stored in session" do
         it { expect(@valid_gcp_token).to be_falsey }
       end
     end
 
-    describe 'security' do
+    describe "security" do
       before do
         allow_any_instance_of(described_class)
-          .to receive(:token_in_session).and_return('token')
+          .to receive(:token_in_session).and_return("token")
         allow_any_instance_of(described_class)
           .to receive(:expires_at_in_session).and_return(1.hour.since.to_i.to_s)
         allow_any_instance_of(GoogleApi::CloudPlatform::Client)
           .to receive(:projects_zones_clusters_create) do
           OpenStruct.new(
-            self_link: 'projects/gcp-project-12345/zones/us-central1-a/operations/ope-123',
-            status: 'RUNNING'
+            self_link: "projects/gcp-project-12345/zones/us-central1-a/operations/ope-123",
+            status: "RUNNING"
           )
         end
 
@@ -273,16 +273,16 @@ describe Groups::ClustersController do
     end
   end
 
-  describe 'POST create for existing cluster' do
+  describe "POST create for existing cluster" do
     let(:params) do
       {
         cluster: {
-          name: 'new-cluster',
+          name: "new-cluster",
           platform_kubernetes_attributes: {
-            api_url: 'http://my-url',
-            token: 'test'
-          }
-        }
+            api_url: "http://my-url",
+            token: "test",
+          },
+        },
       }
     end
 
@@ -290,9 +290,9 @@ describe Groups::ClustersController do
       post :create_user, params: params.merge(group_id: group)
     end
 
-    describe 'functionality' do
-      context 'when creates a cluster' do
-        it 'creates a new cluster' do
+    describe "functionality" do
+      context "when creates a cluster" do
+        it "creates a new cluster" do
           expect(ClusterProvisionWorker).to receive(:perform_async)
 
           expect { go }.to change { Clusters::Cluster.count }
@@ -306,21 +306,21 @@ describe Groups::ClustersController do
         end
       end
 
-      context 'when creates a RBAC-enabled cluster' do
+      context "when creates a RBAC-enabled cluster" do
         let(:params) do
           {
             cluster: {
-              name: 'new-cluster',
+              name: "new-cluster",
               platform_kubernetes_attributes: {
-                api_url: 'http://my-url',
-                token: 'test',
-                authorization_type: 'rbac'
-              }
-            }
+                api_url: "http://my-url",
+                token: "test",
+                authorization_type: "rbac",
+              },
+            },
           }
         end
 
-        it 'creates a new cluster' do
+        it "creates a new cluster" do
           expect(ClusterProvisionWorker).to receive(:perform_async)
 
           expect { go }.to change { Clusters::Cluster.count }
@@ -336,7 +336,7 @@ describe Groups::ClustersController do
       end
     end
 
-    describe 'security' do
+    describe "security" do
       it { expect { go }.to be_allowed_for(:admin) }
       it { expect { go }.to be_allowed_for(:owner).of(group) }
       it { expect { go }.to be_allowed_for(:maintainer).of(group) }
@@ -348,34 +348,34 @@ describe Groups::ClustersController do
     end
   end
 
-  describe 'GET cluster_status' do
+  describe "GET cluster_status" do
     let(:cluster) { create(:cluster, :providing_by_gcp, cluster_type: :group_type, groups: [group]) }
 
     def go
       get :cluster_status,
         params: {
           group_id: group.to_param,
-          id: cluster
+          id: cluster,
         },
         format: :json
     end
 
-    describe 'functionality' do
-      it 'responds with matching schema' do
+    describe "functionality" do
+      it "responds with matching schema" do
         go
 
         expect(response).to have_gitlab_http_status(:ok)
-        expect(response).to match_response_schema('cluster_status')
+        expect(response).to match_response_schema("cluster_status")
       end
 
-      it 'invokes schedule_status_update on each application' do
+      it "invokes schedule_status_update on each application" do
         expect_any_instance_of(Clusters::Applications::Ingress).to receive(:schedule_status_update)
 
         go
       end
     end
 
-    describe 'security' do
+    describe "security" do
       it { expect { go }.to be_allowed_for(:admin) }
       it { expect { go }.to be_allowed_for(:owner).of(group) }
       it { expect { go }.to be_allowed_for(:maintainer).of(group) }
@@ -387,19 +387,19 @@ describe Groups::ClustersController do
     end
   end
 
-  describe 'GET show' do
+  describe "GET show" do
     let(:cluster) { create(:cluster, :provided_by_gcp, cluster_type: :group_type, groups: [group]) }
 
     def go
       get :show,
         params: {
           group_id: group,
-          id: cluster
+          id: cluster,
         }
     end
 
-    describe 'functionality' do
-      it 'renders view' do
+    describe "functionality" do
+      it "renders view" do
         go
 
         expect(response).to have_gitlab_http_status(:ok)
@@ -407,7 +407,7 @@ describe Groups::ClustersController do
       end
     end
 
-    describe 'security' do
+    describe "security" do
       it { expect { go }.to be_allowed_for(:admin) }
       it { expect { go }.to be_allowed_for(:owner).of(group) }
       it { expect { go }.to be_allowed_for(:maintainer).of(group) }
@@ -419,7 +419,7 @@ describe Groups::ClustersController do
     end
   end
 
-  describe 'PUT update' do
+  describe "PUT update" do
     def go(format: :html)
       put :update, params: params.merge(
         group_id: group.to_param,
@@ -429,76 +429,76 @@ describe Groups::ClustersController do
     end
 
     let(:cluster) { create(:cluster, :provided_by_user, cluster_type: :group_type, groups: [group]) }
-    let(:domain) { 'test-domain.com' }
+    let(:domain) { "test-domain.com" }
 
     let(:params) do
       {
         cluster: {
           enabled: false,
-          name: 'my-new-cluster-name',
-          base_domain: domain
-        }
+          name: "my-new-cluster-name",
+          base_domain: domain,
+        },
       }
     end
 
-    it 'updates and redirects back to show page' do
+    it "updates and redirects back to show page" do
       go
 
       cluster.reload
       expect(response).to redirect_to(group_cluster_path(group, cluster))
-      expect(flash[:notice]).to eq('Kubernetes cluster was successfully updated.')
+      expect(flash[:notice]).to eq("Kubernetes cluster was successfully updated.")
       expect(cluster.enabled).to be_falsey
-      expect(cluster.name).to eq('my-new-cluster-name')
-      expect(cluster.domain).to eq('test-domain.com')
+      expect(cluster.name).to eq("my-new-cluster-name")
+      expect(cluster.domain).to eq("test-domain.com")
     end
 
-    context 'when domain is invalid' do
-      let(:domain) { 'http://not-a-valid-domain' }
+    context "when domain is invalid" do
+      let(:domain) { "http://not-a-valid-domain" }
 
-      it 'should not update cluster attributes' do
+      it "should not update cluster attributes" do
         go
 
         cluster.reload
         expect(response).to render_template(:show)
-        expect(cluster.name).not_to eq('my-new-cluster-name')
-        expect(cluster.domain).not_to eq('test-domain.com')
+        expect(cluster.name).not_to eq("my-new-cluster-name")
+        expect(cluster.domain).not_to eq("test-domain.com")
       end
     end
 
-    context 'when format is json' do
-      context 'when changing parameters' do
-        context 'when valid parameters are used' do
+    context "when format is json" do
+      context "when changing parameters" do
+        context "when valid parameters are used" do
           let(:params) do
             {
               cluster: {
                 enabled: false,
-                name: 'my-new-cluster-name',
-                domain: domain
-              }
+                name: "my-new-cluster-name",
+                domain: domain,
+              },
             }
           end
 
-          it 'updates and redirects back to show page' do
+          it "updates and redirects back to show page" do
             go(format: :json)
 
             cluster.reload
             expect(response).to have_http_status(:no_content)
             expect(cluster.enabled).to be_falsey
-            expect(cluster.name).to eq('my-new-cluster-name')
+            expect(cluster.name).to eq("my-new-cluster-name")
           end
         end
 
-        context 'when invalid parameters are used' do
+        context "when invalid parameters are used" do
           let(:params) do
             {
               cluster: {
                 enabled: false,
-                name: ''
-              }
+                name: "",
+              },
             }
           end
 
-          it 'rejects changes' do
+          it "rejects changes" do
             go(format: :json)
 
             expect(response).to have_http_status(:bad_request)
@@ -507,7 +507,7 @@ describe Groups::ClustersController do
       end
     end
 
-    describe 'security' do
+    describe "security" do
       set(:cluster) { create(:cluster, :provided_by_gcp, cluster_type: :group_type, groups: [group]) }
 
       it { expect { go }.to be_allowed_for(:admin) }
@@ -521,61 +521,61 @@ describe Groups::ClustersController do
     end
   end
 
-  describe 'DELETE destroy' do
+  describe "DELETE destroy" do
     let!(:cluster) { create(:cluster, :provided_by_gcp, :production_environment, cluster_type: :group_type, groups: [group]) }
 
     def go
       delete :destroy,
         params: {
           group_id: group,
-          id: cluster
+          id: cluster,
         }
     end
 
-    describe 'functionality' do
-      context 'when cluster is provided by GCP' do
-        context 'when cluster is created' do
-          it 'destroys and redirects back to clusters list' do
+    describe "functionality" do
+      context "when cluster is provided by GCP" do
+        context "when cluster is created" do
+          it "destroys and redirects back to clusters list" do
             expect { go }
               .to change { Clusters::Cluster.count }.by(-1)
               .and change { Clusters::Platforms::Kubernetes.count }.by(-1)
               .and change { Clusters::Providers::Gcp.count }.by(-1)
 
             expect(response).to redirect_to(group_clusters_path(group))
-            expect(flash[:notice]).to eq('Kubernetes cluster integration was successfully removed.')
+            expect(flash[:notice]).to eq("Kubernetes cluster integration was successfully removed.")
           end
         end
 
-        context 'when cluster is being created' do
+        context "when cluster is being created" do
           let!(:cluster) { create(:cluster, :providing_by_gcp, :production_environment, cluster_type: :group_type, groups: [group]) }
 
-          it 'destroys and redirects back to clusters list' do
+          it "destroys and redirects back to clusters list" do
             expect { go }
               .to change { Clusters::Cluster.count }.by(-1)
               .and change { Clusters::Providers::Gcp.count }.by(-1)
 
             expect(response).to redirect_to(group_clusters_path(group))
-            expect(flash[:notice]).to eq('Kubernetes cluster integration was successfully removed.')
+            expect(flash[:notice]).to eq("Kubernetes cluster integration was successfully removed.")
           end
         end
       end
 
-      context 'when cluster is provided by user' do
+      context "when cluster is provided by user" do
         let!(:cluster) { create(:cluster, :provided_by_user, :production_environment, cluster_type: :group_type, groups: [group]) }
 
-        it 'destroys and redirects back to clusters list' do
+        it "destroys and redirects back to clusters list" do
           expect { go }
             .to change { Clusters::Cluster.count }.by(-1)
             .and change { Clusters::Platforms::Kubernetes.count }.by(-1)
             .and change { Clusters::Providers::Gcp.count }.by(0)
 
           expect(response).to redirect_to(group_clusters_path(group))
-          expect(flash[:notice]).to eq('Kubernetes cluster integration was successfully removed.')
+          expect(flash[:notice]).to eq("Kubernetes cluster integration was successfully removed.")
         end
       end
     end
 
-    describe 'security' do
+    describe "security" do
       set(:cluster) { create(:cluster, :provided_by_gcp, :production_environment, cluster_type: :group_type, groups: [group]) }
 
       it { expect { go }.to be_allowed_for(:admin) }
@@ -589,8 +589,8 @@ describe Groups::ClustersController do
     end
   end
 
-  context 'no group_id param' do
-    it 'does not respond to any action without group_id param' do
+  context "no group_id param" do
+    it "does not respond to any action without group_id param" do
       expect { get :index }.to raise_error(ActionController::UrlGenerationError)
     end
   end

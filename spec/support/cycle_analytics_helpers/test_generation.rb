@@ -28,7 +28,7 @@ module CycleAnalyticsHelpers
         context "start condition: #{start_time_conditions.map(&:first).to_sentence}" do
           context "end condition: #{end_time_conditions.map(&:first).to_sentence}" do
             it "finds the median of available durations between the two conditions" do
-              time_differences = Array.new(5) do |index|
+              time_differences = Array.new(5) { |index|
                 data = data_fn[self]
                 start_time = (index * 10).days.from_now
                 end_time = start_time + rand(1..5).days
@@ -47,7 +47,7 @@ module CycleAnalyticsHelpers
                 Timecop.freeze(end_time + 1.day) { post_fn[self, data] } if post_fn
 
                 end_time - start_time
-              end
+              }
 
               median_time_difference = time_differences.sort[2]
               expect(subject[phase].median).to be_within(5).of(median_time_difference)
@@ -85,7 +85,7 @@ module CycleAnalyticsHelpers
             end
 
             context "when the end condition happens before the start condition" do
-              it 'returns nil' do
+              it "returns nil" do
                 data = data_fn[self]
                 start_time = Time.now
                 end_time = start_time + rand(1..5).days

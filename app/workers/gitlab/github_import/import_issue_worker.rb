@@ -18,7 +18,7 @@ module Gitlab
       end
 
       def counter_description
-        'The number of imported GitHub issues'
+        "The number of imported GitHub issues"
       end
     end
   end

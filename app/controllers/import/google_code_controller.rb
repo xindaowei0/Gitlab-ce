@@ -11,18 +11,18 @@ class Import::GoogleCodeController < Import::BaseController
     dump_file = params[:dump_file]
 
     unless dump_file.respond_to?(:read)
-      return redirect_back_or_default(options: { alert: "You need to upload a Google Takeout archive." })
+      return redirect_back_or_default(options: {alert: "You need to upload a Google Takeout archive."})
     end
 
     begin
       dump = JSON.parse(dump_file.read)
     rescue
-      return redirect_back_or_default(options: { alert: "The uploaded file is not a valid Google Takeout archive." })
+      return redirect_back_or_default(options: {alert: "The uploaded file is not a valid Google Takeout archive."})
     end
 
     client = Gitlab::GoogleCodeImport::Client.new(dump)
     unless client.valid?
-      return redirect_back_or_default(options: { alert: "The uploaded file is not a valid Google Takeout archive." })
+      return redirect_back_or_default(options: {alert: "The uploaded file is not a valid Google Takeout archive."})
     end
 
     session[:google_code_dump] = dump
@@ -76,7 +76,7 @@ class Import::GoogleCodeController < Import::BaseController
     @repos = client.repos
     @incompatible_repos = client.incompatible_repos
 
-    @already_added_projects = find_already_added_projects('google_code')
+    @already_added_projects = find_already_added_projects("google_code")
     already_added_projects_names = @already_added_projects.pluck(:import_source)
 
     @repos.reject! { |repo| already_added_projects_names.include? repo.name }
@@ -84,7 +84,7 @@ class Import::GoogleCodeController < Import::BaseController
   # rubocop: enable CodeReuse/ActiveRecord
 
   def jobs
-    render json: find_jobs('google_code')
+    render json: find_jobs("google_code")
   end
 
   def create
@@ -96,7 +96,7 @@ class Import::GoogleCodeController < Import::BaseController
     if project.persisted?
       render json: ProjectSerializer.new.represent(project)
     else
-      render json: { errors: project_save_error(project) }, status: :unprocessable_entity
+      render json: {errors: project_save_error(project)}, status: :unprocessable_entity
     end
   end
 

@@ -1,29 +1,29 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Projects::ForkService do
   include ProjectForksHelper
   include Gitlab::ShellAdapter
 
-  context 'when forking a new project' do
-    describe 'fork by user' do
+  context "when forking a new project" do
+    describe "fork by user" do
       before do
         @from_user = create(:user)
         @from_namespace = @from_user.namespace
         avatar = fixture_file_upload("spec/fixtures/dk.png", "image/png")
         @from_project = create(:project,
-                               :repository,
-                               creator_id: @from_user.id,
-                               namespace: @from_namespace,
-                               star_count: 107,
-                               avatar: avatar,
-                               description: 'wow such project')
+          :repository,
+          creator_id: @from_user.id,
+          namespace: @from_namespace,
+          star_count: 107,
+          avatar: avatar,
+          description: "wow such project")
         @to_user = create(:user)
         @to_namespace = @to_user.namespace
         @from_project.add_user(@to_user, :developer)
       end
 
-      context 'fork project' do
-        context 'when forker is a guest' do
+      context "fork project" do
+        context "when forker is a guest" do
           before do
             @guest = create(:user)
             @from_project.add_user(@guest, :guest)
@@ -31,9 +31,9 @@ describe Projects::ForkService do
           subject { fork_project(@from_project, @guest) }
 
           it { is_expected.not_to be_persisted }
-          it { expect(subject.errors[:forked_from_project_id]).to eq(['is forbidden']) }
+          it { expect(subject.errors[:forked_from_project_id]).to eq(["is forbidden"]) }
 
-          it 'does not create a fork network' do
+          it "does not create a fork network" do
             expect { subject }.not_to change { @from_project.reload.fork_network }
           end
         end
@@ -59,7 +59,7 @@ describe Projects::ForkService do
             expect(@from_project.avatar.file).to be_exists
           end
 
-          it 'flushes the forks count cache of the source project' do
+          it "flushes the forks count cache of the source project" do
             expect(@from_project.forks_count).to be_zero
 
             fork_project(@from_project, @to_user)
@@ -67,7 +67,7 @@ describe Projects::ForkService do
             expect(@from_project.forks_count).to eq(1)
           end
 
-          it 'creates a fork network with the new project and the root project set' do
+          it "creates a fork network with the new project and the root project set" do
             to_project
             fork_network = @from_project.reload.fork_network
 
@@ -76,14 +76,14 @@ describe Projects::ForkService do
             expect(fork_network.projects).to contain_exactly(@from_project, to_project)
           end
 
-          it 'imports the repository of the forked project' do
+          it "imports the repository of the forked project" do
             to_project = fork_project(@from_project, @to_user, repository: true)
 
             expect(to_project.empty_repo?).to be_falsy
           end
         end
 
-        context 'creating a fork of a fork' do
+        context "creating a fork of a fork" do
           let(:from_forked_project) { fork_project(@from_project, @to_user) }
           let(:other_namespace) do
             group = create(:group)
@@ -92,30 +92,30 @@ describe Projects::ForkService do
           end
           let(:to_project) { fork_project(from_forked_project, @to_user, namespace: other_namespace) }
 
-          it 'sets the root of the network to the root project' do
+          it "sets the root of the network to the root project" do
             expect(to_project.fork_network.root_project).to eq(@from_project)
           end
 
-          it 'sets the forked_from_project on the membership' do
+          it "sets the forked_from_project on the membership" do
             expect(to_project.fork_network_member.forked_from_project).to eq(from_forked_project)
           end
         end
       end
 
-      context 'project already exists' do
+      context "project already exists" do
         it "fails due to validation, not transaction failure" do
           @existing_project = create(:project, :repository, creator_id: @to_user.id, name: @from_project.name, namespace: @to_namespace)
           @to_project = fork_project(@from_project, @to_user, namespace: @to_namespace)
           expect(@existing_project).to be_persisted
 
           expect(@to_project).not_to be_persisted
-          expect(@to_project.errors[:name]).to eq(['has already been taken'])
-          expect(@to_project.errors[:path]).to eq(['has already been taken'])
+          expect(@to_project.errors[:name]).to eq(["has already been taken"])
+          expect(@to_project.errors[:path]).to eq(["has already been taken"])
         end
       end
 
-      context 'repository already exists' do
-        let(:repository_storage) { 'default' }
+      context "repository already exists" do
+        let(:repository_storage) { "default" }
         let(:repository_storage_path) { Gitlab.config.repositories.storages[repository_storage].legacy_disk_path }
 
         before do
@@ -126,16 +126,16 @@ describe Projects::ForkService do
           gitlab_shell.remove_repository(repository_storage, "#{@to_user.namespace.full_path}/#{@from_project.path}")
         end
 
-        it 'does not allow creation' do
+        it "does not allow creation" do
           to_project = fork_project(@from_project, @to_user, namespace: @to_user.namespace)
 
           expect(to_project).not_to be_persisted
           expect(to_project.errors.messages).to have_key(:base)
-          expect(to_project.errors.messages[:base].first).to match('There is already a repository with that name on disk')
+          expect(to_project.errors.messages[:base].first).to match("There is already a repository with that name on disk")
         end
       end
 
-      context 'GitLab CI is enabled' do
+      context "GitLab CI is enabled" do
         it "forks and enables CI for fork" do
           @from_project.enable_ci
           @to_project = fork_project(@from_project, @to_user)
@@ -171,24 +171,24 @@ describe Projects::ForkService do
       end
     end
 
-    describe 'fork to namespace' do
+    describe "fork to namespace" do
       before do
         @group_owner = create(:user)
         @developer   = create(:user)
         @project     = create(:project, :repository,
-                              creator_id: @group_owner.id,
-                              star_count: 777,
-                              description: 'Wow, such a cool project!')
+          creator_id: @group_owner.id,
+          star_count: 777,
+          description: "Wow, such a cool project!")
         @group = create(:group)
         @group.add_user(@group_owner, GroupMember::OWNER)
         @group.add_user(@developer,   GroupMember::DEVELOPER)
         @project.add_user(@developer,   :developer)
         @project.add_user(@group_owner, :developer)
-        @opts = { namespace: @group }
+        @opts = {namespace: @group}
       end
 
-      context 'fork project for group' do
-        it 'group owner successfully forks project into the group' do
+      context "fork project for group" do
+        it "group owner successfully forks project into the group" do
           to_project = fork_project(@project, @group_owner, @opts)
 
           expect(to_project).to             be_persisted
@@ -202,27 +202,27 @@ describe Projects::ForkService do
         end
       end
 
-      context 'fork project for group when user not owner' do
-        it 'group developer fails to fork project into the group' do
+      context "fork project for group when user not owner" do
+        it "group developer fails to fork project into the group" do
           to_project = fork_project(@project, @developer, @opts)
-          expect(to_project.errors[:namespace]).to eq(['is not valid'])
+          expect(to_project.errors[:namespace]).to eq(["is not valid"])
         end
       end
 
-      context 'project already exists in group' do
-        it 'fails due to validation, not transaction failure' do
+      context "project already exists in group" do
+        it "fails due to validation, not transaction failure" do
           existing_project = create(:project, :repository,
-                                    name: @project.name,
-                                    namespace: @group)
+            name: @project.name,
+            namespace: @group)
           to_project = fork_project(@project, @group_owner, @opts)
           expect(existing_project.persisted?).to be_truthy
-          expect(to_project.errors[:name]).to eq(['has already been taken'])
-          expect(to_project.errors[:path]).to eq(['has already been taken'])
+          expect(to_project.errors[:name]).to eq(["has already been taken"])
+          expect(to_project.errors[:path]).to eq(["has already been taken"])
         end
       end
 
-      context 'when the namespace has a lower visibility level than the project' do
-        it 'creates the project with the lower visibility level' do
+      context "when the namespace has a lower visibility level than the project" do
+        it "creates the project with the lower visibility level" do
           public_project = create(:project, :public)
           private_group = create(:group, :private)
           group_owner = create(:user)
@@ -236,7 +236,7 @@ describe Projects::ForkService do
     end
   end
 
-  context 'when forking with object pools' do
+  context "when forking with object pools" do
     let(:fork_from_project) { create(:project, :public) }
     let(:forker) { create(:user) }
 
@@ -244,18 +244,18 @@ describe Projects::ForkService do
       stub_feature_flags(object_pools: true)
     end
 
-    context 'when no pool exists' do
-      it 'creates a new object pool' do
+    context "when no pool exists" do
+      it "creates a new object pool" do
         forked_project = fork_project(fork_from_project, forker)
 
         expect(forked_project.pool_repository).to eq(fork_from_project.pool_repository)
       end
     end
 
-    context 'when a pool already exists' do
+    context "when a pool already exists" do
       let!(:pool_repository) { create(:pool_repository, source_project: fork_from_project) }
 
-      it 'joins the object pool' do
+      it "joins the object pool" do
         forked_project = fork_project(fork_from_project, forker)
 
         expect(forked_project.pool_repository).to eq(fork_from_project.pool_repository)
@@ -263,7 +263,7 @@ describe Projects::ForkService do
     end
   end
 
-  context 'when linking fork to an existing project' do
+  context "when linking fork to an existing project" do
     let(:fork_from_project) { create(:project, :public) }
     let(:fork_to_project) { create(:project, :public) }
     let(:user) { create(:user) }
@@ -274,8 +274,8 @@ describe Projects::ForkService do
       project.fork_network_member&.forked_from_project
     end
 
-    context 'if project is already forked' do
-      it 'does not create fork relation' do
+    context "if project is already forked" do
+      it "does not create fork relation" do
         allow(fork_to_project).to receive(:forked?).and_return(true)
         expect(forked_from_project(fork_to_project)).to be_nil
         expect(subject.execute(fork_to_project)).to be_nil
@@ -283,8 +283,8 @@ describe Projects::ForkService do
       end
     end
 
-    context 'if project is not forked' do
-      it 'creates fork relation' do
+    context "if project is not forked" do
+      it "creates fork relation" do
         expect(fork_to_project.forked?).to be_falsy
         expect(forked_from_project(fork_to_project)).to be_nil
 
@@ -297,7 +297,7 @@ describe Projects::ForkService do
         expect(fork_to_project.forked_from_project).to eq fork_from_project
       end
 
-      it 'flushes the forks count cache of the source project' do
+      it "flushes the forks count cache of the source project" do
         expect(fork_from_project.forks_count).to be_zero
 
         subject.execute(fork_to_project)
@@ -305,7 +305,7 @@ describe Projects::ForkService do
         expect(fork_from_project.forks_count).to eq(1)
       end
 
-      it 'leaves no LFS objects dangling' do
+      it "leaves no LFS objects dangling" do
         create(:lfs_objects_project, project: fork_to_project)
 
         expect { subject.execute(fork_to_project) }
@@ -313,10 +313,10 @@ describe Projects::ForkService do
           .to(0)
       end
 
-      context 'if the fork is not allowed' do
+      context "if the fork is not allowed" do
         let(:fork_from_project) { create(:project, :private) }
 
-        it 'does not delete the LFS objects' do
+        it "does not delete the LFS objects" do
           create(:lfs_objects_project, project: fork_to_project)
 
           expect { subject.execute(fork_to_project) }

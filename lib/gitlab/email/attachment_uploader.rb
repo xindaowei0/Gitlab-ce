@@ -18,9 +18,9 @@ module Gitlab
             File.open(tmp.path, "w+b") { |f| f.write attachment.body.decoded }
 
             file = {
-              tempfile:     tmp,
-              filename:     attachment.filename,
-              content_type: attachment.content_type
+              tempfile: tmp,
+              filename: attachment.filename,
+              content_type: attachment.content_type,
             }
 
             uploader = UploadService.new(project, file).execute

@@ -2,23 +2,23 @@
 
 module EventsHelper
   ICON_NAMES_BY_EVENT_TYPE = {
-    'pushed to' => 'commit',
-    'pushed new' => 'commit',
-    'created' => 'status_open',
-    'opened' => 'status_open',
-    'closed' => 'status_closed',
-    'accepted' => 'fork',
-    'commented on' => 'comment',
-    'deleted' => 'remove',
-    'imported' => 'import',
-    'joined' => 'users'
+    "pushed to" => "commit",
+    "pushed new" => "commit",
+    "created" => "status_open",
+    "opened" => "status_open",
+    "closed" => "status_closed",
+    "accepted" => "fork",
+    "commented on" => "comment",
+    "deleted" => "remove",
+    "imported" => "import",
+    "joined" => "users",
   }.freeze
 
   def link_to_author(event, self_added: false)
     author = event.author
 
     if author
-      name = self_added ? 'You' : author.name
+      name = self_added ? "You" : author.name
       link_to name, user_path(author.username), title: name
     else
       escape_once(event.author_name)
@@ -26,31 +26,31 @@ module EventsHelper
   end
 
   def event_action_name(event)
-    target =  if event.target_type
-                if event.note?
-                  event.note_target_type
-                else
-                  event.target_type.titleize.downcase
-                end
-              else
-                'project'
-              end
+    target = if event.target_type
+      if event.note?
+        event.note_target_type
+      else
+        event.target_type.titleize.downcase
+      end
+    else
+      "project"
+    end
 
     [event.action_name, target].join(" ")
   end
 
   def event_filter_link(key, text, tooltip)
     key = key.to_s
-    active = 'active' if @event_filter.active?(key)
+    active = "active" if @event_filter.active?(key)
     link_opts = {
       class: "event-filter-link",
-      id:    "#{key}_event_filter",
-      title: tooltip
+      id: "#{key}_event_filter",
+      title: tooltip,
     }
 
     content_tag :li, class: active do
       link_to request.path, link_opts do
-        content_tag(:span, ' ' + text)
+        content_tag(:span, " " + text)
       end
     end
   end
@@ -111,12 +111,12 @@ module EventsHelper
   def event_feed_url(event)
     if event.issue?
       project_issue_url(event.project,
-                                  event.issue)
+        event.issue)
     elsif event.merge_request?
       project_merge_request_url(event.project, event.merge_request)
     elsif event.commit_note?
       project_commit_url(event.project,
-                                   event.note_target)
+        event.note_target)
     elsif event.note?
       if event.note_target
         event_note_target_url(event)
@@ -132,15 +132,15 @@ module EventsHelper
     if event.push_with_commits? && event.md_ref?
       if event.commits_count > 1
         project_compare_url(event.project,
-                                      from: event.commit_from, to:
-                                      event.commit_to)
+          from: event.commit_from, to:
+          event.commit_to)
       else
         project_commit_url(event.project,
-                                     id: event.commit_to)
+          id: event.commit_to)
       end
     else
       project_commits_url(event.project,
-                                    event.ref_name)
+        event.ref_name)
     end
   end
 
@@ -167,8 +167,8 @@ module EventsHelper
       project_merge_request_url(event.project, id: event.note_target, anchor: dom_id(event.target))
     else
       polymorphic_url([event.project.namespace.becomes(Namespace),
-                       event.project, event.note_target],
-                        anchor: dom_id(event.target))
+                       event.project, event.note_target,],
+        anchor: dom_id(event.target))
     end
   end
 
@@ -176,15 +176,15 @@ module EventsHelper
     if event.note_target
       capture do
         concat content_tag(:span, event.note_target_type, class: "event-target-type append-right-4")
-        concat link_to(event.note_target_reference, event_note_target_url(event), title: event.target_title, class: 'has-tooltip event-target-link append-right-4')
+        concat link_to(event.note_target_reference, event_note_target_url(event), title: event.target_title, class: "has-tooltip event-target-link append-right-4")
       end
     else
-      content_tag(:strong, '(deleted)')
+      content_tag(:strong, "(deleted)")
     end
   end
 
   def event_commit_title(message)
-    message ||= ''
+    message ||= ""
     (message.split("\n").first || "").truncate(70)
   rescue
     "--broken encoding"
@@ -196,19 +196,19 @@ module EventsHelper
   end
 
   def icon_for_profile_event(event)
-    if current_path?('users#show')
+    if current_path?("users#show")
       content_tag :div, class: "system-note-image #{event.action_name.parameterize}-icon" do
         icon_for_event(event.action_name)
       end
     else
-      content_tag :div, class: 'system-note-image user-avatar' do
+      content_tag :div, class: "system-note-image user-avatar" do
         author_avatar(event, size: 40)
       end
     end
   end
 
   def inline_event_icon(event)
-    unless current_path?('users#show')
+    unless current_path?("users#show")
       content_tag :span, class: "system-note-image-inline d-none d-sm-flex append-right-4 #{event.action_name.parameterize}-icon align-self-center" do
         icon_for_event(event.action_name, size: 14)
       end

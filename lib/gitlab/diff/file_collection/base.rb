@@ -79,10 +79,10 @@ module Gitlab
           stats = diff_stats_collection&.find_by_path(diff.new_path)
 
           Gitlab::Diff::File.new(diff,
-                                 repository: project.repository,
-                                 diff_refs: diff_refs,
-                                 fallback_diff_refs: fallback_diff_refs,
-                                 stats: stats)
+            repository: project.repository,
+            diff_refs: diff_refs,
+            fallback_diff_refs: fallback_diff_refs,
+            stats: stats)
         end
       end
     end

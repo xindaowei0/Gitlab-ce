@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'Navigation bar counter', :use_clean_rails_memory_store_caching do
+describe "Navigation bar counter", :use_clean_rails_memory_store_caching do
   let(:user) { create(:user) }
   let(:project) { create(:project, namespace: user.namespace) }
   let(:issue) { create(:issue, project: project) }
@@ -12,10 +12,10 @@ describe 'Navigation bar counter', :use_clean_rails_memory_store_caching do
     sign_in(user)
   end
 
-  it 'reflects dashboard issues count' do
+  it "reflects dashboard issues count" do
     visit issues_path
 
-    expect_counters('issues', '1')
+    expect_counters("issues", "1")
 
     issue.assignees = []
 
@@ -24,14 +24,14 @@ describe 'Navigation bar counter', :use_clean_rails_memory_store_caching do
     Timecop.travel(3.minutes.from_now) do
       visit issues_path
 
-      expect_counters('issues', '0')
+      expect_counters("issues", "0")
     end
   end
 
-  it 'reflects dashboard merge requests count' do
+  it "reflects dashboard merge requests count" do
     visit merge_requests_path
 
-    expect_counters('merge_requests', '1')
+    expect_counters("merge_requests", "1")
 
     merge_request.update(assignee: nil)
 
@@ -40,7 +40,7 @@ describe 'Navigation bar counter', :use_clean_rails_memory_store_caching do
     Timecop.travel(3.minutes.from_now) do
       visit merge_requests_path
 
-      expect_counters('merge_requests', '0')
+      expect_counters("merge_requests", "0")
     end
   end
 
@@ -53,9 +53,9 @@ describe 'Navigation bar counter', :use_clean_rails_memory_store_caching do
   end
 
   def expect_counters(issuable_type, count)
-    dashboard_count = find('.nav-links li.active')
+    dashboard_count = find(".nav-links li.active")
     nav_count = find(".dashboard-shortcuts-#{issuable_type}")
-    header_count = find(".header-content .#{issuable_type.tr('_', '-')}-count")
+    header_count = find(".header-content .#{issuable_type.tr("_", "-")}-count")
 
     expect(dashboard_count).to have_content(count)
     expect(nav_count).to have_content(count)

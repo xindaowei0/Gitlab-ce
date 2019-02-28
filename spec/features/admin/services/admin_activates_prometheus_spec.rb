@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'Admin activates Prometheus' do
+describe "Admin activates Prometheus" do
   let(:admin) { create(:user, :admin) }
 
   before do
@@ -8,14 +8,14 @@ describe 'Admin activates Prometheus' do
 
     visit(admin_application_settings_services_path)
 
-    click_link('Prometheus')
+    click_link("Prometheus")
   end
 
-  it 'activates service' do
-    check('Active')
-    fill_in('API URL', with: 'http://prometheus.example.com')
-    click_button('Save')
+  it "activates service" do
+    check("Active")
+    fill_in("API URL", with: "http://prometheus.example.com")
+    click_button("Save")
 
-    expect(page).to have_content('Application settings saved successfully')
+    expect(page).to have_content("Application settings saved successfully")
   end
 end

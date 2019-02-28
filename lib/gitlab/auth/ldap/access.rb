@@ -12,12 +12,12 @@ module Gitlab
 
         def self.open(user, &block)
           Gitlab::Auth::LDAP::Adapter.open(user.ldap_identity.provider) do |adapter|
-            block.call(self.new(user, adapter))
+            block.call(new(user, adapter))
           end
         end
 
         def self.allowed?(user, options = {})
-          self.open(user) do |access|
+          open(user) do |access|
             # Whether user is allowed, or not, we should update
             # permissions to keep things clean
             if access.allowed?
@@ -43,21 +43,21 @@ module Gitlab
         def allowed?
           if ldap_user
             unless ldap_config.active_directory
-              unblock_user(user, 'is available again') if user.ldap_blocked?
+              unblock_user(user, "is available again") if user.ldap_blocked?
               return true
             end
 
             # Block user in GitLab if he/she was blocked in AD
             if Gitlab::Auth::LDAP::Person.disabled_via_active_directory?(ldap_identity.extern_uid, adapter)
-              block_user(user, 'is disabled in Active Directory')
+              block_user(user, "is disabled in Active Directory")
               false
             else
-              unblock_user(user, 'is not disabled anymore') if user.ldap_blocked?
+              unblock_user(user, "is not disabled anymore") if user.ldap_blocked?
               true
             end
           else
             # Block the user if they no longer exist in LDAP/AD
-            block_user(user, 'does not exist anymore')
+            block_user(user, "does not exist anymore")
             false
           end
         rescue LDAPConnectionError

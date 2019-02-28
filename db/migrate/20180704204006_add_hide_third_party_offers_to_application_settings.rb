@@ -7,9 +7,9 @@ class AddHideThirdPartyOffersToApplicationSettings < ActiveRecord::Migration[4.2
 
   def up
     add_column_with_default(:application_settings, :hide_third_party_offers,
-                            :boolean,
-                            default: false,
-                            allow_null: false)
+      :boolean,
+      default: false,
+      allow_null: false)
   end
 
   def down

@@ -10,7 +10,7 @@ module Gitlab
         attr_reader :attributes
 
         expose_attribute :noteable_id, :noteable_type, :author, :note,
-                         :created_at, :updated_at, :github_id
+          :created_at, :updated_at, :github_id
 
         NOTEABLE_TYPE_REGEX = %r{/(?<type>(pull|issues))/(?<iid>\d+)}i
 
@@ -28,10 +28,10 @@ module Gitlab
           end
 
           noteable_type =
-            if matches[:type] == 'pull'
-              'MergeRequest'
+            if matches[:type] == "pull"
+              "MergeRequest"
             else
-              'Issue'
+              "Issue"
             end
 
           user = Representation::User.from_api_response(note.user) if note.user
@@ -42,7 +42,7 @@ module Gitlab
             note: note.body,
             created_at: note.created_at,
             updated_at: note.updated_at,
-            github_id: note.id
+            github_id: note.id,
           }
 
           new(hash)
@@ -63,7 +63,7 @@ module Gitlab
           @attributes = attributes
         end
 
-        alias_method :issuable_type, :noteable_type
+        alias issuable_type noteable_type
       end
     end
   end

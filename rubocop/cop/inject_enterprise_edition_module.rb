@@ -6,8 +6,8 @@ module RuboCop
     # the last line of a file. Injecting a module in the middle of a file will
     # cause merge conflicts, while placing it on the last line will not.
     class InjectEnterpriseEditionModule < RuboCop::Cop::Cop
-      MSG = 'Injecting EE modules must be done on the last line of this file' \
-        ', outside of any class or module definitions'
+      MSG = "Injecting EE modules must be done on the last line of this file" \
+        ", outside of any class or module definitions"
 
       METHODS = Set.new(%i[include extend prepend]).freeze
 

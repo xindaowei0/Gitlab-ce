@@ -25,7 +25,7 @@ module MilestonesHelper
   end
 
   def milestones_browse_issuables_path(milestone, state: nil, type:)
-    opts = { milestone_title: milestone.title, state: state }
+    opts = {milestone_title: milestone.title, state: state}
 
     if @project
       polymorphic_path([@project.namespace.becomes(Namespace), @project, type], opts)
@@ -59,9 +59,9 @@ module MilestonesHelper
     counts = milestones.reorder(nil).group(:state).count
 
     {
-      opened: counts['active'] || 0,
-      closed: counts['closed'] || 0,
-      all: counts.values.sum || 0
+      opened: counts["active"] || 0,
+      closed: counts["closed"] || 0,
+      all: counts.values.sum || 0,
     }
   end
   # rubocop: enable CodeReuse/ActiveRecord
@@ -71,9 +71,9 @@ module MilestonesHelper
   # Could be refactored to be simpler but that may make it harder to read
   def milestone_class_for_state(param, check, match_blank_param = false)
     if match_blank_param
-      'active' if param.blank? || param == check
+      "active" if param.blank? || param == check
     elsif param == check
-      'active'
+      "active"
     else
       check
     end
@@ -84,21 +84,21 @@ module MilestonesHelper
 
     if has_issues
       [
-        _('Progress'),
-        _("%{percent}%% complete") % { percent: milestone.percent_complete(current_user) }
-      ].join('<br />')
+        _("Progress"),
+        _("%{percent}%% complete") % {percent: milestone.percent_complete(current_user)},
+      ].join("<br />")
     else
-      _('Progress')
+      _("Progress")
     end
   end
 
   def milestone_progress_bar(milestone)
     options = {
-      class: 'progress-bar bg-success',
-      style: "width: #{milestone.percent_complete(current_user)}%;"
+      class: "progress-bar bg-success",
+      style: "width: #{milestone.percent_complete(current_user)}%;",
     }
 
-    content_tag :div, class: 'progress' do
+    content_tag :div, class: "progress" do
       content_tag :div, nil, options
     end
   end
@@ -120,16 +120,16 @@ module MilestonesHelper
     if date
       time_ago = time_ago_in_words(date).sub("about ", "")
       state = if date.past?
-                "ago"
-              else
-                "remaining"
-              end
+        "ago"
+      else
+        "remaining"
+      end
 
       content = [
         title,
         "<br />",
         date.to_s(:medium),
-        "(#{time_ago} #{state})"
+        "(#{time_ago} #{state})",
       ].join(" ")
 
       content.html_safe
@@ -148,7 +148,7 @@ module MilestonesHelper
     content << n_("1 open issue", "%d open issues", issues["opened"]) % issues["opened"] if issues["opened"]
     content << n_("1 closed issue", "%d closed issues", issues["closed"]) % issues["closed"] if issues["closed"]
 
-    content.join('<br />').html_safe
+    content.join("<br />").html_safe
   end
 
   def milestone_merge_requests_tooltip_text(milestone)
@@ -162,14 +162,14 @@ module MilestonesHelper
     content << n_("1 closed merge request", "%d closed merge requests", merge_requests.closed.count) % merge_requests.closed.count if merge_requests.closed.any?
     content << n_("1 merged merge request", "%d merged merge requests", merge_requests.merged.count) % merge_requests.merged.count if merge_requests.merged.any?
 
-    content.join('<br />').html_safe
+    content.join("<br />").html_safe
   end
 
   def milestone_tooltip_due_date(milestone)
     if milestone.due_date
       "#{milestone.due_date.to_s(:medium)} (#{remaining_days_in_words(milestone.due_date, milestone.start_date)})"
     else
-      _('Milestone')
+      _("Milestone")
     end
   end
 
@@ -234,9 +234,9 @@ module MilestonesHelper
   def group_or_project_milestone_path(milestone)
     params =
       if milestone.group_milestone?
-        { milestone: { title: milestone.title } }
+        {milestone: {title: milestone.title}}
       else
-        { title: milestone.title }
+        {title: milestone.title}
       end
 
     milestone_path(milestone.milestone, params)

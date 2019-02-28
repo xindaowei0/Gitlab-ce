@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Projects::DestroyService do
   include ProjectForksHelper
@@ -18,17 +18,17 @@ describe Projects::DestroyService do
     stub_container_registry_tags(repository: :any, tags: [])
   end
 
-  shared_examples 'deleting the project' do
-    it 'deletes the project' do
+  shared_examples "deleting the project" do
+    it "deletes the project" do
       expect(Project.unscoped.all).not_to include(project)
 
-      expect(project.gitlab_shell.exists?(project.repository_storage, path + '.git')).to be_falsey
-      expect(project.gitlab_shell.exists?(project.repository_storage, remove_path + '.git')).to be_falsey
+      expect(project.gitlab_shell.exists?(project.repository_storage, path + ".git")).to be_falsey
+      expect(project.gitlab_shell.exists?(project.repository_storage, remove_path + ".git")).to be_falsey
     end
   end
 
-  shared_examples 'deleting the project with pipeline and build' do
-    context 'with pipeline and build' do # which has optimistic locking
+  shared_examples "deleting the project with pipeline and build" do
+    context "with pipeline and build" do # which has optimistic locking
       let!(:pipeline) { create(:ci_pipeline, project: project) }
       let!(:build) { create(:ci_build, :artifacts, pipeline: pipeline) }
 
@@ -38,15 +38,15 @@ describe Projects::DestroyService do
         end
       end
 
-      it_behaves_like 'deleting the project'
+      it_behaves_like "deleting the project"
     end
   end
 
-  shared_examples 'handles errors thrown during async destroy' do |error_message|
-    it 'does not allow the error to bubble up' do
-      expect do
+  shared_examples "handles errors thrown during async destroy" do |error_message|
+    it "does not allow the error to bubble up" do
+      expect {
         perform_enqueued_jobs { destroy_project(project, user, {}) }
-      end.not_to raise_error
+      }.not_to raise_error
     end
 
     it 'unmarks the project as "pending deletion"' do
@@ -55,7 +55,7 @@ describe Projects::DestroyService do
       expect(project.reload.pending_delete).to be(false)
     end
 
-    it 'stores an error message in `projects.delete_error`' do
+    it "stores an error message in `projects.delete_error`" do
       perform_enqueued_jobs { destroy_project(project, user, {}) }
 
       expect(project.reload.delete_error).to be_present
@@ -63,44 +63,44 @@ describe Projects::DestroyService do
     end
   end
 
-  context 'Sidekiq inline' do
+  context "Sidekiq inline" do
     before do
       # Run sidekiq immediately to check that renamed repository will be removed
       perform_enqueued_jobs { destroy_project(project, user, {}) }
     end
 
-    it_behaves_like 'deleting the project'
+    it_behaves_like "deleting the project"
 
-    context 'when has remote mirrors' do
+    context "when has remote mirrors" do
       let!(:project) do
         create(:project, :repository, namespace: user.namespace).tap do |project|
-          project.remote_mirrors.create(url: 'http://test.com')
+          project.remote_mirrors.create(url: "http://test.com")
         end
       end
       let!(:async) { true }
 
-      it 'destroys them' do
+      it "destroys them" do
         expect(RemoteMirror.count).to eq(0)
       end
     end
 
-    it 'invalidates personal_project_count cache' do
+    it "invalidates personal_project_count cache" do
       expect(user).to receive(:invalidate_personal_projects_count)
 
       destroy_project(project, user)
     end
 
-    context 'when project has exports' do
+    context "when project has exports" do
       let!(:project_with_export) do
         create(:project, :repository, namespace: user.namespace).tap do |project|
           create(:import_export_upload,
-                 project: project,
-                 export_file: fixture_file_upload('spec/fixtures/project_export.tar.gz'))
+            project: project,
+            export_file: fixture_file_upload("spec/fixtures/project_export.tar.gz"))
         end
       end
       let!(:async) { true }
 
-      it 'destroys project and export' do
+      it "destroys project and export" do
         expect { destroy_project(project_with_export, user) }.to change(ImportExportUpload, :count).by(-1)
 
         expect(Project.all).not_to include(project_with_export)
@@ -108,7 +108,7 @@ describe Projects::DestroyService do
     end
   end
 
-  context 'Sidekiq fake' do
+  context "Sidekiq fake" do
     before do
       # Dont run sidekiq to check if renamed repository exists
       Sidekiq::Testing.fake! { destroy_project(project, user, {}) }
@@ -119,78 +119,76 @@ describe Projects::DestroyService do
     it { expect(Dir.exist?(remove_path)).to be_truthy }
   end
 
-  context 'when flushing caches fail' do
+  context "when flushing caches fail" do
     before do
       new_user = create(:user)
       project.team.add_user(new_user, Gitlab::Access::DEVELOPER)
       allow_any_instance_of(described_class).to receive(:flush_caches).and_raise(::Redis::CannotConnectError)
     end
 
-    it 'keeps project team intact upon an error' do
+    it "keeps project team intact upon an error" do
       perform_enqueued_jobs do
-        begin
-          destroy_project(project, user, {})
-        rescue ::Redis::CannotConnectError
-        end
+        destroy_project(project, user, {})
+      rescue ::Redis::CannotConnectError
       end
 
       expect(project.team.members.count).to eq 2
     end
   end
 
-  context 'with async_execute' do
+  context "with async_execute" do
     let(:async) { true }
 
-    context 'async delete of project with private issue visibility' do
+    context "async delete of project with private issue visibility" do
       before do
         project.project_feature.update_attribute("issues_access_level", ProjectFeature::PRIVATE)
         # Run sidekiq immediately to check that renamed repository will be removed
         perform_enqueued_jobs { destroy_project(project, user, {}) }
       end
 
-      it_behaves_like 'deleting the project'
+      it_behaves_like "deleting the project"
     end
 
-    it_behaves_like 'deleting the project with pipeline and build'
+    it_behaves_like "deleting the project with pipeline and build"
 
-    context 'errors' do
-      context 'when `remove_legacy_registry_tags` fails' do
+    context "errors" do
+      context "when `remove_legacy_registry_tags` fails" do
         before do
           expect_any_instance_of(described_class)
             .to receive(:remove_legacy_registry_tags).and_return(false)
         end
 
-        it_behaves_like 'handles errors thrown during async destroy', "Failed to remove some tags"
+        it_behaves_like "handles errors thrown during async destroy", "Failed to remove some tags"
       end
 
-      context 'when `remove_repository` fails' do
+      context "when `remove_repository` fails" do
         before do
           expect_any_instance_of(described_class)
             .to receive(:remove_repository).and_return(false)
         end
 
-        it_behaves_like 'handles errors thrown during async destroy', "Failed to remove project repository"
+        it_behaves_like "handles errors thrown during async destroy", "Failed to remove project repository"
       end
 
-      context 'when `execute` raises expected error' do
+      context "when `execute` raises expected error" do
         before do
           expect_any_instance_of(Project)
             .to receive(:destroy!).and_raise(StandardError.new("Other error message"))
         end
 
-        it_behaves_like 'handles errors thrown during async destroy', "Other error message"
+        it_behaves_like "handles errors thrown during async destroy", "Other error message"
       end
 
-      context 'when `execute` raises unexpected error' do
+      context "when `execute` raises unexpected error" do
         before do
           expect_any_instance_of(Project)
-            .to receive(:destroy!).and_raise(Exception.new('Other error message'))
+            .to receive(:destroy!).and_raise(Exception.new("Other error message"))
         end
 
-        it 'allows error to bubble up and rolls back project deletion' do
-          expect do
+        it "allows error to bubble up and rolls back project deletion" do
+          expect {
             perform_enqueued_jobs { destroy_project(project, user, {}) }
-          end.to raise_error(Exception, 'Other error message')
+          }.to raise_error(Exception, "Other error message")
 
           expect(project.reload.pending_delete).to be(false)
           expect(project.delete_error).to include("Other error message")
@@ -199,18 +197,18 @@ describe Projects::DestroyService do
     end
   end
 
-  describe 'container registry' do
-    context 'when there are regular container repositories' do
+  describe "container registry" do
+    context "when there are regular container repositories" do
       let(:container_repository) { create(:container_repository) }
 
       before do
-        stub_container_registry_tags(repository: project.full_path + '/image',
-                                     tags: ['tag'])
+        stub_container_registry_tags(repository: project.full_path + "/image",
+                                     tags: ["tag"])
         project.container_repositories << container_repository
       end
 
-      context 'when image repository deletion succeeds' do
-        it 'removes tags' do
+      context "when image repository deletion succeeds" do
+        it "removes tags" do
           expect_any_instance_of(ContainerRepository)
             .to receive(:delete_tags!).and_return(true)
 
@@ -218,8 +216,8 @@ describe Projects::DestroyService do
         end
       end
 
-      context 'when image repository deletion fails' do
-        it 'raises an exception' do
+      context "when image repository deletion fails" do
+        it "raises an exception" do
           expect_any_instance_of(ContainerRepository)
             .to receive(:delete_tags!).and_raise(RuntimeError)
 
@@ -228,14 +226,14 @@ describe Projects::DestroyService do
       end
     end
 
-    context 'when there are tags for legacy root repository' do
+    context "when there are tags for legacy root repository" do
       before do
         stub_container_registry_tags(repository: project.full_path,
-                                     tags: ['tag'])
+                                     tags: ["tag"])
       end
 
-      context 'when image repository tags deletion succeeds' do
-        it 'removes tags' do
+      context "when image repository tags deletion succeeds" do
+        it "removes tags" do
           expect_any_instance_of(ContainerRepository)
             .to receive(:delete_tags!).and_return(true)
 
@@ -243,8 +241,8 @@ describe Projects::DestroyService do
         end
       end
 
-      context 'when image repository tags deletion fails' do
-        it 'raises an exception' do
+      context "when image repository tags deletion fails" do
+        it "raises an exception" do
           expect_any_instance_of(ContainerRepository)
             .to receive(:delete_tags!).and_return(false)
 
@@ -254,7 +252,7 @@ describe Projects::DestroyService do
     end
   end
 
-  context 'for a forked project with LFS objects' do
+  context "for a forked project with LFS objects" do
     let(:forked_project) { fork_project(project, user) }
 
     before do
@@ -262,16 +260,16 @@ describe Projects::DestroyService do
       forked_project.reload
     end
 
-    it 'destroys the fork' do
+    it "destroys the fork" do
       expect { destroy_project(forked_project, user) }
         .not_to raise_error
     end
   end
 
-  context 'as the root of a fork network' do
+  context "as the root of a fork network" do
     let!(:fork_network) { create(:fork_network, root_project: project) }
 
-    it 'updates the fork network with the project name' do
+    it "updates the fork network with the project name" do
       destroy_project(project, user)
 
       fork_network.reload
@@ -281,13 +279,13 @@ describe Projects::DestroyService do
     end
   end
 
-  context 'repository +deleted path removal' do
+  context "repository +deleted path removal" do
     def removal_path(path)
       "#{path}+#{project.id}#{described_class::DELETED_FLAG}"
     end
 
-    context 'regular phase' do
-      it 'schedules +deleted removal of existing repos' do
+    context "regular phase" do
+      it "schedules +deleted removal of existing repos" do
         service = described_class.new(project, user, {})
         allow(service).to receive(:schedule_stale_repos_removal)
 
@@ -298,10 +296,10 @@ describe Projects::DestroyService do
       end
     end
 
-    context 'stale cleanup' do
+    context "stale cleanup" do
       let!(:async) { true }
 
-      it 'schedules +deleted wiki and repo removal' do
+      it "schedules +deleted wiki and repo removal" do
         allow(ProjectDestroyWorker).to receive(:perform_async)
 
         expect(GitlabShellWorker).to receive(:perform_in)
@@ -315,8 +313,8 @@ describe Projects::DestroyService do
     end
   end
 
-  context '#attempt_restore_repositories' do
-    let(:path) { project.disk_path + '.git' }
+  context "#attempt_restore_repositories" do
+    let(:path) { project.disk_path + ".git" }
 
     before do
       expect(project.gitlab_shell.exists?(project.repository_storage, path)).to be_truthy
@@ -329,7 +327,7 @@ describe Projects::DestroyService do
       expect(project.gitlab_shell.exists?(project.repository_storage, remove_path)).to be_truthy
     end
 
-    it 'restores the repositories' do
+    it "restores the repositories" do
       Sidekiq::Testing.fake! { described_class.new(project, user).attempt_repositories_rollback }
 
       expect(project.gitlab_shell.exists?(project.repository_storage, path)).to be_truthy

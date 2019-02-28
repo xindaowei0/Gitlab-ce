@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe "Public Project Access" do
   include AccessMatchers
@@ -6,7 +6,7 @@ describe "Public Project Access" do
   set(:project) { create(:project, :public, :repository) }
 
   describe "Project should be public" do
-    describe '#public?' do
+    describe "#public?" do
       subject { project.public? }
       it { is_expected.to be_truthy }
     end
@@ -227,12 +227,12 @@ describe "Public Project Access" do
     end
   end
 
-  describe 'GET /:project_path/builds/:id/trace' do
+  describe "GET /:project_path/builds/:id/trace" do
     let(:pipeline) { create(:ci_pipeline, project: project) }
     let(:build) { create(:ci_build, pipeline: pipeline) }
     subject { trace_project_job_path(project, build.id) }
 
-    context 'when allowed for public' do
+    context "when allowed for public" do
       before do
         project.update(public_builds: true)
       end
@@ -248,7 +248,7 @@ describe "Public Project Access" do
       it { is_expected.to be_allowed_for(:visitor) }
     end
 
-    context 'when disallowed for public' do
+    context "when disallowed for public" do
       before do
         project.update(public_builds: false)
       end
@@ -340,7 +340,7 @@ describe "Public Project Access" do
   describe "GET /:project_path/blob" do
     let(:commit) { project.repository.commit }
 
-    subject { project_blob_path(project, File.join(commit.id, '.gitignore')) }
+    subject { project_blob_path(project, File.join(commit.id, ".gitignore")) }
 
     it { is_expected.to be_allowed_for(:admin) }
     it { is_expected.to be_allowed_for(:owner).of(project) }
@@ -521,7 +521,7 @@ describe "Public Project Access" do
     let(:container_repository) { create(:container_repository) }
 
     before do
-      stub_container_registry_tags(repository: :any, tags: ['latest'])
+      stub_container_registry_tags(repository: :any, tags: ["latest"])
       stub_container_registry_config(enabled: true)
       project.container_repositories << container_repository
     end

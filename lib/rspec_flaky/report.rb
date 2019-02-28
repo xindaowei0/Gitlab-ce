@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
-require 'json'
-require 'time'
+require "json"
+require "time"
 
-require_dependency 'rspec_flaky/config'
-require_dependency 'rspec_flaky/flaky_examples_collection'
+require_dependency "rspec_flaky/config"
+require_dependency "rspec_flaky/flaky_examples_collection"
 
 module RspecFlaky
   # This class is responsible for loading/saving JSON reports, and pruning
@@ -46,9 +46,9 @@ module RspecFlaky
     def prune_outdated(days: OUTDATED_DAYS_THRESHOLD)
       outdated_date_threshold = Time.now - (3600 * 24 * days)
       updated_hash = flaky_examples.dup
-        .delete_if do |uid, hash|
+        .delete_if { |uid, hash|
           hash[:last_flaky_at] && Time.parse(hash[:last_flaky_at]).to_i < outdated_date_threshold.to_i
-        end
+        }
 
       self.class.new(RspecFlaky::FlakyExamplesCollection.new(updated_hash))
     end

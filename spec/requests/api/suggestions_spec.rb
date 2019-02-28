@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
+require "spec_helper"
 
 describe API::Suggestions do
   let(:project) { create(:project, :repository) }
@@ -28,55 +28,55 @@ describe API::Suggestions do
   describe "PUT /suggestions/:id/apply" do
     let(:url) { "/suggestions/#{suggestion.id}/apply" }
 
-    context 'when successfully applies patch' do
+    context "when successfully applies patch" do
       let(:suggestion) do
         create(:suggestion, note: diff_note,
                             from_content: "      raise RuntimeError, \"System commands must be given as an array of strings\"\n",
                             to_content: "      raise RuntimeError, 'Explosion'\n      # explosion?")
       end
 
-      it 'returns 200 with json content' do
+      it "returns 200 with json content" do
         project.add_maintainer(user)
 
-        put api(url, user), params: { id: suggestion.id }
+        put api(url, user), params: {id: suggestion.id}
 
         expect(response).to have_gitlab_http_status(200)
         expect(json_response)
-          .to include('id', 'from_original_line', 'to_original_line',
-                      'from_line', 'to_line', 'appliable', 'applied',
-                      'from_content', 'to_content')
+          .to include("id", "from_original_line", "to_original_line",
+            "from_line", "to_line", "appliable", "applied",
+            "from_content", "to_content")
       end
     end
 
-    context 'when not able to apply patch' do
+    context "when not able to apply patch" do
       let(:suggestion) do
         create(:suggestion, :unappliable, note: diff_note)
       end
 
-      it 'returns 400 with json content' do
+      it "returns 400 with json content" do
         project.add_maintainer(user)
 
-        put api(url, user), params: { id: suggestion.id }
+        put api(url, user), params: {id: suggestion.id}
 
         expect(response).to have_gitlab_http_status(400)
-        expect(json_response).to eq({ 'message' => 'Suggestion is not appliable' })
+        expect(json_response).to eq({"message" => "Suggestion is not appliable"})
       end
     end
 
-    context 'when unauthorized' do
+    context "when unauthorized" do
       let(:suggestion) do
         create(:suggestion, note: diff_note,
                             from_content: "      raise RuntimeError, \"System commands must be given as an array of strings\"\n",
                             to_content: "      raise RuntimeError, 'Explosion'\n      # explosion?")
       end
 
-      it 'returns 403 with json content' do
+      it "returns 403 with json content" do
         project.add_reporter(user)
 
-        put api(url, user), params: { id: suggestion.id }
+        put api(url, user), params: {id: suggestion.id}
 
         expect(response).to have_gitlab_http_status(403)
-        expect(json_response).to eq({ 'message' => '403 Forbidden' })
+        expect(json_response).to eq({"message" => "403 Forbidden"})
       end
     end
   end

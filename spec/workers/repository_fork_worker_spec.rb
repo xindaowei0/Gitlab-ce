@@ -1,10 +1,10 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe RepositoryForkWorker do
   include ProjectForksHelper
 
-  describe 'modules' do
-    it 'includes ProjectImportOptions' do
+  describe "modules" do
+    it "includes ProjectImportOptions" do
       expect(described_class).to include_module(ProjectImportOptions)
     end
   end
@@ -18,7 +18,7 @@ describe RepositoryForkWorker do
       fork_project(project, forked_project.creator, target_project: forked_project, repository: true)
     end
 
-    shared_examples 'RepositoryForkWorker performing' do
+    shared_examples "RepositoryForkWorker performing" do
       before do
         allow(subject).to receive(:gitlab_shell).and_return(shell)
       end
@@ -27,10 +27,10 @@ describe RepositoryForkWorker do
         expect(shell).to receive(:fork_repository).with(project, forked_project)
       end
 
-      describe 'when a worker was reset without cleanup' do
-        let(:jid) { '12345678' }
+      describe "when a worker was reset without cleanup" do
+        let(:jid) { "12345678" }
 
-        it 'creates a new repository from a fork' do
+        it "creates a new repository from a fork" do
           allow(subject).to receive(:jid).and_return(jid)
 
           expect_fork_repository.and_return(true)
@@ -45,7 +45,7 @@ describe RepositoryForkWorker do
         perform!
       end
 
-      it 'protects the default branch' do
+      it "protects the default branch" do
         expect_fork_repository.and_return(true)
 
         perform!
@@ -53,7 +53,7 @@ describe RepositoryForkWorker do
         expect(forked_project.protected_branches.first.name).to eq(forked_project.default_branch)
       end
 
-      it 'flushes various caches' do
+      it "flushes various caches" do
         expect_fork_repository.and_return(true)
 
         # Works around https://github.com/rspec/rspec-mocks/issues/910
@@ -79,20 +79,20 @@ describe RepositoryForkWorker do
       end
     end
 
-    context 'only project ID passed' do
+    context "only project ID passed" do
       def perform!
         subject.perform(forked_project.id)
       end
 
-      it_behaves_like 'RepositoryForkWorker performing'
+      it_behaves_like "RepositoryForkWorker performing"
     end
 
-    context 'project ID, storage and repo paths passed' do
+    context "project ID, storage and repo paths passed" do
       def perform!
         subject.perform(forked_project.id, TestEnv.repos_path, project.disk_path)
       end
 
-      it_behaves_like 'RepositoryForkWorker performing'
+      it_behaves_like "RepositoryForkWorker performing"
     end
   end
 end

@@ -15,7 +15,7 @@ module Peek
         {
           duration: formatted_duration,
           calls: calls,
-          details: details
+          details: details,
         }
       end
 
@@ -44,7 +44,7 @@ module Peek
       end
 
       def setup_subscribers
-        subscribe 'start_processing.action_controller' do
+        subscribe "start_processing.action_controller" do
           ::Gitlab::GitalyClient.query_time = 0
         end
       end

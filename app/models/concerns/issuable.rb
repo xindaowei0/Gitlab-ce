@@ -36,9 +36,9 @@ module Issuable
 
     redact_field :description
 
-    belongs_to :author, class_name: 'User'
-    belongs_to :updated_by, class_name: 'User'
-    belongs_to :last_edited_by, class_name: 'User'
+    belongs_to :author, class_name: "User"
+    belongs_to :updated_by, class_name: "User"
+    belongs_to :last_edited_by, class_name: "User"
     belongs_to :milestone
 
     has_many :notes, as: :noteable, inverse_of: :noteable, dependent: :destroy do # rubocop:disable Cop/ActiveRecordDependent
@@ -60,42 +60,42 @@ module Issuable
     has_one :metrics
 
     delegate :name,
-             :email,
-             :public_email,
-             to: :author,
-             allow_nil: true,
-             prefix: true
+      :email,
+      :public_email,
+      to: :author,
+      allow_nil: true,
+      prefix: true
 
     delegate :name,
-             :email,
-             :public_email,
-             to: :assignee,
-             allow_nil: true,
-             prefix: true
+      :email,
+      :public_email,
+      to: :assignee,
+      allow_nil: true,
+      prefix: true
 
     validates :author, presence: true
-    validates :title, presence: true, length: { maximum: 255 }
+    validates :title, presence: true, length: {maximum: 255}
 
     scope :authored, ->(user) { where(author_id: user) }
     scope :recent, -> { reorder(id: :desc) }
     scope :of_projects, ->(ids) { where(project_id: ids) }
     scope :of_milestones, ->(ids) { where(milestone_id: ids) }
-    scope :any_milestone, -> { where('milestone_id IS NOT NULL') }
-    scope :with_milestone, ->(title) { left_joins_milestones.where(milestones: { title: title }) }
+    scope :any_milestone, -> { where("milestone_id IS NOT NULL") }
+    scope :with_milestone, ->(title) { left_joins_milestones.where(milestones: {title: title}) }
     scope :opened, -> { with_state(:opened) }
     scope :only_opened, -> { with_state(:opened) }
     scope :closed, -> { with_state(:closed) }
 
     scope :left_joins_milestones,    -> { joins("LEFT OUTER JOIN milestones ON #{table_name}.milestone_id = milestones.id") }
-    scope :order_milestone_due_desc, -> { left_joins_milestones.reorder('milestones.due_date IS NULL, milestones.id IS NULL, milestones.due_date DESC') }
-    scope :order_milestone_due_asc,  -> { left_joins_milestones.reorder('milestones.due_date IS NULL, milestones.id IS NULL, milestones.due_date ASC') }
+    scope :order_milestone_due_desc, -> { left_joins_milestones.reorder("milestones.due_date IS NULL, milestones.id IS NULL, milestones.due_date DESC") }
+    scope :order_milestone_due_asc,  -> { left_joins_milestones.reorder("milestones.due_date IS NULL, milestones.id IS NULL, milestones.due_date ASC") }
 
-    scope :without_label, -> { joins("LEFT OUTER JOIN label_links ON label_links.target_type = '#{name}' AND label_links.target_id = #{table_name}.id").where(label_links: { id: nil }) }
+    scope :without_label, -> { joins("LEFT OUTER JOIN label_links ON label_links.target_type = '#{name}' AND label_links.target_id = #{table_name}.id").where(label_links: {id: nil}) }
     scope :any_label, -> { joins(:label_links).group(:id) }
     scope :join_project, -> { joins(:project) }
     scope :inc_notes_with_associations, -> { includes(notes: [:project, :author, :award_emoji]) }
     scope :references_project, -> { references(:project) }
-    scope :non_archived, -> { join_project.where(projects: { archived: false }) }
+    scope :non_archived, -> { join_project.where(projects: {archived: false}) }
 
     attr_mentionable :title, pipeline: :single_line
     attr_mentionable :description
@@ -140,9 +140,9 @@ module Issuable
     # matched_columns - Modify the scope of the query. 'title', 'description' or joining them with a comma.
     #
     # Returns an ActiveRecord::Relation.
-    def full_search(query, matched_columns: 'title,description')
+    def full_search(query, matched_columns: "title,description")
       allowed_columns = [:title, :description]
-      matched_columns = matched_columns.to_s.split(',').map(&:to_sym)
+      matched_columns = matched_columns.to_s.split(",").map(&:to_sym)
       matched_columns &= allowed_columns
 
       # Matching title or description if the matched_columns did not contain any allowed columns.
@@ -154,16 +154,16 @@ module Issuable
     def sort_by_attribute(method, excluded_labels: [])
       sorted =
         case method.to_s
-        when 'downvotes_desc'                       then order_downvotes_desc
-        when 'label_priority'                       then order_labels_priority(excluded_labels: excluded_labels)
-        when 'label_priority_desc'                  then order_labels_priority('DESC', excluded_labels: excluded_labels)
-        when 'milestone', 'milestone_due_asc'       then order_milestone_due_asc
-        when 'milestone_due_desc'                   then order_milestone_due_desc
-        when 'popularity', 'popularity_desc'        then order_upvotes_desc
-        when 'popularity_asc'                       then order_upvotes_asc
-        when 'priority', 'priority_asc'             then order_due_date_and_labels_priority(excluded_labels: excluded_labels)
-        when 'priority_desc'                        then order_due_date_and_labels_priority('DESC', excluded_labels: excluded_labels)
-        when 'upvotes_desc'                         then order_upvotes_desc
+        when "downvotes_desc"                       then order_downvotes_desc
+        when "label_priority"                       then order_labels_priority(excluded_labels: excluded_labels)
+        when "label_priority_desc"                  then order_labels_priority("DESC", excluded_labels: excluded_labels)
+        when "milestone", "milestone_due_asc"       then order_milestone_due_asc
+        when "milestone_due_desc"                   then order_milestone_due_desc
+        when "popularity", "popularity_desc"        then order_upvotes_desc
+        when "popularity_asc"                       then order_upvotes_asc
+        when "priority", "priority_asc"             then order_due_date_and_labels_priority(excluded_labels: excluded_labels)
+        when "priority_desc"                        then order_due_date_and_labels_priority("DESC", excluded_labels: excluded_labels)
+        when "upvotes_desc"                         then order_upvotes_desc
         else order_by(method)
         end
 
@@ -171,7 +171,7 @@ module Issuable
       sorted.with_order_id_desc
     end
 
-    def order_due_date_and_labels_priority(direction = 'ASC', excluded_labels: [])
+    def order_due_date_and_labels_priority(direction = "ASC", excluded_labels: [])
       # The order_ methods also modify the query in other ways:
       #
       # - For milestones, we add a JOIN.
@@ -184,39 +184,39 @@ module Issuable
       # 2. We can't ORDER BY a column that isn't in the GROUP BY and doesn't
       #    have an aggregate function applied, so we do a useless MIN() instead.
       #
-      milestones_due_date = 'MIN(milestones.due_date)'
+      milestones_due_date = "MIN(milestones.due_date)"
 
       order_milestone_due_asc
         .order_labels_priority(excluded_labels: excluded_labels, extra_select_columns: [milestones_due_date])
         .reorder(Gitlab::Database.nulls_last_order(milestones_due_date, direction),
-                Gitlab::Database.nulls_last_order('highest_priority', direction))
+          Gitlab::Database.nulls_last_order("highest_priority", direction))
     end
 
-    def order_labels_priority(direction = 'ASC', excluded_labels: [], extra_select_columns: [])
+    def order_labels_priority(direction = "ASC", excluded_labels: [], extra_select_columns: [])
       params = {
         target_type: name,
         target_column: "#{table_name}.id",
         project_column: "#{table_name}.#{project_foreign_key}",
-        excluded_labels: excluded_labels
+        excluded_labels: excluded_labels,
       }
 
       highest_priority = highest_label_priority(params).to_sql
 
       select_columns = [
         "#{table_name}.*",
-        "(#{highest_priority}) AS highest_priority"
+        "(#{highest_priority}) AS highest_priority",
       ] + extra_select_columns
 
-      select(select_columns.join(', '))
+      select(select_columns.join(", "))
         .group(arel_table[:id])
-        .reorder(Gitlab::Database.nulls_last_order('highest_priority', direction))
+        .reorder(Gitlab::Database.nulls_last_order("highest_priority", direction))
     end
 
     def with_label(title, sort = nil)
       if title.is_a?(Array) && title.size > 1
-        joins(:labels).where(labels: { title: title }).group(*grouping_columns(sort)).having("COUNT(DISTINCT labels.title) = #{title.size}")
+        joins(:labels).where(labels: {title: title}).group(*grouping_columns(sort)).having("COUNT(DISTINCT labels.title) = #{title.size}")
       else
-        joins(:labels).where(labels: { title: title })
+        joins(:labels).where(labels: {title: title})
       end
     end
 
@@ -227,7 +227,7 @@ module Issuable
     def grouping_columns(sort)
       grouping_columns = [arel_table[:id]]
 
-      if %w(milestone_due_desc milestone_due_asc milestone).include?(sort)
+      if %w[milestone_due_desc milestone_due_asc milestone].include?(sort)
         milestone_table = Milestone.arel_table
         grouping_columns << milestone_table[:id]
         grouping_columns << milestone_table[:due_date]
@@ -289,14 +289,14 @@ module Issuable
       end
 
       if old_assignees != assignees
-        if self.is_a?(Issue)
+        if is_a?(Issue)
           changes[:assignees] = [old_assignees.map(&:hook_attrs), assignees.map(&:hook_attrs)]
         else
           changes[:assignee] = [old_assignees&.first&.hook_attrs, assignee&.hook_attrs]
         end
       end
 
-      if self.respond_to?(:total_time_spent)
+      if respond_to?(:total_time_spent)
         old_total_time_spent = old_associations.fetch(:total_time_spent, nil)
 
         if old_total_time_spent != total_time_spent
@@ -313,7 +313,7 @@ module Issuable
   end
 
   def label_names
-    labels.order('title ASC').pluck(:title)
+    labels.order("title ASC").pluck(:title)
   end
 
   # Convert this Issuable class name to a format usable by Ability definitions
@@ -329,8 +329,8 @@ module Issuable
   # Returns a Hash of attributes to be used for Twitter card metadata
   def card_attributes
     {
-      'Author'   => author.try(:name),
-      'Assignee' => assignee.try(:name)
+      "Author" => author.try(:name),
+      "Assignee" => assignee.try(:name),
     }
   end
 
@@ -353,7 +353,7 @@ module Issuable
   end
 
   def updated_tasks
-    Taskable.get_updated_tasks(old_content: previous_changes['description'].first,
+    Taskable.get_updated_tasks(old_content: previous_changes["description"].first,
                                new_content: description)
   end
 
@@ -374,7 +374,7 @@ module Issuable
   end
 
   def ensure_metrics
-    self.metrics || create_metrics
+    metrics || create_metrics
   end
 
   ##

@@ -3,12 +3,12 @@
 module API
   module Helpers
     module Runner
-      JOB_TOKEN_HEADER = 'HTTP_JOB_TOKEN'.freeze
+      JOB_TOKEN_HEADER = "HTTP_JOB_TOKEN"
       JOB_TOKEN_PARAM = :token
 
       def runner_registration_token_valid?
         ActiveSupport::SecurityUtils.variable_size_secure_compare(params[:token],
-                                                                  Gitlab::CurrentSettings.runners_registration_token)
+          Gitlab::CurrentSettings.runners_registration_token)
       end
 
       def authenticate_runner!
@@ -19,14 +19,14 @@ module API
       end
 
       def get_runner_details_from_request
-        return get_runner_ip unless params['info'].present?
+        return get_runner_ip unless params["info"].present?
 
-        attributes_for_keys(%w(name version revision platform architecture), params['info'])
+        attributes_for_keys(%w[name version revision platform architecture], params["info"])
           .merge(get_runner_ip)
       end
 
       def get_runner_ip
-        { ip_address: env["action_dispatch.remote_ip"].to_s || request.ip }
+        {ip_address: env["action_dispatch.remote_ip"].to_s || request.ip}
       end
 
       def current_runner
@@ -39,8 +39,8 @@ module API
         yield if block_given?
 
         project = job.project
-        forbidden!('Project has been deleted!') if project.nil? || project.pending_delete?
-        forbidden!('Job has been erased!') if job.erased?
+        forbidden!("Project has been deleted!") if project.nil? || project.pending_delete?
+        forbidden!("Job has been erased!") if job.erased?
       end
 
       def authenticate_job!
@@ -63,7 +63,7 @@ module API
       end
 
       def job_forbidden!(job, reason)
-        header 'Job-Status', job.status
+        header "Job-Status", job.status
         forbidden!(reason)
       end
     end

@@ -24,19 +24,19 @@ module Gitlab
         # aren't incremented properly when joining relations together this way.
         # By using "unprepared_statements" we remove the usage of placeholders
         # (thus fixing this problem), at a slight performance cost.
-        fragments = ActiveRecord::Base.connection.unprepared_statement do
+        fragments = ActiveRecord::Base.connection.unprepared_statement {
           @relations.map { |rel| rel.reorder(nil).to_sql }.reject(&:blank?)
-        end
+        }
 
         if fragments.any?
           fragments.join("\n#{union_keyword}\n")
         else
-          'NULL'
+          "NULL"
         end
       end
 
       def union_keyword
-        @remove_duplicates ? 'UNION' : 'UNION ALL'
+        @remove_duplicates ? "UNION" : "UNION ALL"
       end
     end
   end

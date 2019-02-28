@@ -9,19 +9,20 @@ class Projects::LfsStorageController < Projects::GitHttpClientController
 
   def download
     lfs_object = LfsObject.find_by_oid(oid)
-    unless lfs_object && lfs_object.file.exists?
+    unless lfs_object&.file&.exists?
       render_lfs_not_found
       return
     end
 
-    send_upload(lfs_object.file, send_params: { content_type: "application/octet-stream" })
+    send_upload(lfs_object.file, send_params: {content_type: "application/octet-stream"})
   end
 
   def upload_authorize
     set_workhorse_internal_api_content_type
 
     authorized = LfsObjectUploader.workhorse_authorize(has_length: true)
-    authorized.merge!(LfsOid: oid, LfsSize: size)
+    authorized[:LfsOid] = oid
+    authorized[:LfsSize] = size
 
     render json: authorized
   end
@@ -30,7 +31,7 @@ class Projects::LfsStorageController < Projects::GitHttpClientController
     if store_file!(oid, size)
       head 200
     else
-      render plain: 'Unprocessable entity', status: :unprocessable_entity
+      render plain: "Unprocessable entity", status: :unprocessable_entity
     end
   rescue ActiveRecord::RecordInvalid
     render_lfs_forbidden
@@ -43,7 +44,7 @@ class Projects::LfsStorageController < Projects::GitHttpClientController
   private
 
   def download_request?
-    action_name == 'download'
+    action_name == "download"
   end
 
   def upload_request?
@@ -73,7 +74,8 @@ class Projects::LfsStorageController < Projects::GitHttpClientController
 
   def create_file!(oid, size)
     uploaded_file = UploadedFile.from_params(
-      params, :file, LfsObjectUploader.workhorse_local_upload_path)
+      params, :file, LfsObjectUploader.workhorse_local_upload_path
+    )
     return unless uploaded_file
 
     LfsObject.create!(oid: oid, size: size, file: uploaded_file)

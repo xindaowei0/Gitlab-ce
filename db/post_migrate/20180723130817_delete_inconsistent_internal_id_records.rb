@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 class DeleteInconsistentInternalIdRecords < ActiveRecord::Migration[4.2]
   include Gitlab::Database::MigrationHelpers
 
@@ -14,18 +15,18 @@ class DeleteInconsistentInternalIdRecords < ActiveRecord::Migration[4.2]
 
   def up
     disable_statement_timeout do
-      delete_internal_id_records('issues', 'project_id')
-      delete_internal_id_records('merge_requests', 'project_id', 'target_project_id')
-      delete_internal_id_records('deployments', 'project_id')
-      delete_internal_id_records('milestones', 'project_id')
-      delete_internal_id_records('milestones', 'namespace_id', 'group_id')
-      delete_internal_id_records('ci_pipelines', 'project_id')
+      delete_internal_id_records("issues", "project_id")
+      delete_internal_id_records("merge_requests", "project_id", "target_project_id")
+      delete_internal_id_records("deployments", "project_id")
+      delete_internal_id_records("milestones", "project_id")
+      delete_internal_id_records("milestones", "namespace_id", "group_id")
+      delete_internal_id_records("ci_pipelines", "project_id")
     end
   end
 
   class InternalId < ActiveRecord::Base
-    self.table_name = 'internal_ids'
-    enum usage: { issues: 0, merge_requests: 1, deployments: 2, milestones: 3, epics: 4, ci_pipelines: 5 }
+    self.table_name = "internal_ids"
+    enum usage: {issues: 0, merge_requests: 1, deployments: 2, milestones: 3, epics: 4, ci_pipelines: 5}
   end
 
   private

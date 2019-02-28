@@ -1,7 +1,7 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe AuthorizedProjectsWorker do
-  describe '#perform' do
+  describe "#perform" do
     let(:user) { create(:user) }
 
     subject(:job) { described_class.new }

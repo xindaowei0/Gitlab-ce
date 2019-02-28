@@ -31,7 +31,7 @@ module Gitlab
       end
 
       def updated_from_web?
-        protocol == 'web'
+        protocol == "web"
       end
 
       def tag_exists?

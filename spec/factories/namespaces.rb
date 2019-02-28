@@ -1,7 +1,7 @@
 FactoryBot.define do
   factory :namespace do
     sequence(:name) { |n| "namespace#{n}" }
-    path { name.downcase.gsub(/\s/, '_') }
+    path { name.downcase.gsub(/\s/, "_") }
 
     # This is a workaround to avoid the user creating another namespace via
     # User#ensure_namespace_correct. We should try to remove it and then

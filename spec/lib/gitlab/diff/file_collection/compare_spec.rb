@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::Diff::FileCollection::Compare do
   include RepoHelpers
@@ -11,19 +11,19 @@ describe Gitlab::Diff::FileCollection::Compare do
   let(:head_commit) { sample_commit }
   let(:raw_compare) do
     Gitlab::Git::Compare.new(project.repository.raw_repository,
-                             start_commit.id,
-                             head_commit.id)
+      start_commit.id,
+      head_commit.id)
   end
 
-  it_behaves_like 'diff statistics' do
+  it_behaves_like "diff statistics" do
     let(:collection_default_args) do
       {
         project: diffable.project,
         diff_options: {},
-        diff_refs: diffable.diff_refs
+        diff_refs: diffable.diff_refs,
       }
     end
     let(:diffable) { Compare.new(raw_compare, project) }
-    let(:stub_path) { '.gitignore' }
+    let(:stub_path) { ".gitignore" }
   end
 end

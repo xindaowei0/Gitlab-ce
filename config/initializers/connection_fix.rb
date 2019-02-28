@@ -14,12 +14,12 @@
 if defined?(ActiveRecord::ConnectionAdapters::Mysql2Adapter)
   module ActiveRecord::ConnectionAdapters
     class Mysql2Adapter
-      alias_method :execute_without_retry, :execute
+      alias execute_without_retry execute
 
       def execute(*args)
         execute_without_retry(*args)
       rescue ActiveRecord::StatementInvalid => e
-        if e.message =~ /server has gone away/i
+        if /server has gone away/i.match?(e.message)
           warn "Lost connection to MySQL server during query"
           reconnect!
           retry

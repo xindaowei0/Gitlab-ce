@@ -13,7 +13,7 @@ class CiArtifactMetadataGenerator
   end
 
   def add_entry(filename)
-    @entries[filename] = { CRC: rand(0xfffffff), Comment: FFaker::Lorem.sentence(10) }
+    @entries[filename] = {CRC: rand(0xfffffff), Comment: FFaker::Lorem.sentence(10)}
   end
 
   def write
@@ -30,7 +30,7 @@ class CiArtifactMetadataGenerator
   end
 
   def write_errors
-    write_string('{}')
+    write_string("{}")
   end
 
   def write_entries
@@ -41,7 +41,7 @@ class CiArtifactMetadataGenerator
   end
 
   def write_string(data)
-    bytes = [data.length].pack('L>')
+    bytes = [data.length].pack("L>")
     output.write(bytes)
     output.write(data)
   end

@@ -14,7 +14,7 @@ module API
       end
       resource source_type.pluralize, requirements: API::NAMESPACE_OR_PROJECT_REQUIREMENTS do
         desc "Gets a list of access requests for a #{source_type}." do
-          detail 'This feature was introduced in GitLab 8.11.'
+          detail "This feature was introduced in GitLab 8.11."
           success Entities::AccessRequester
         end
         params do
@@ -32,7 +32,7 @@ module API
         # rubocop: enable CodeReuse/ActiveRecord
 
         desc "Requests access for the authenticated user to a #{source_type}." do
-          detail 'This feature was introduced in GitLab 8.11.'
+          detail "This feature was introduced in GitLab 8.11."
           success Entities::AccessRequester
         end
         post ":id/access_requests" do
@@ -46,16 +46,16 @@ module API
           end
         end
 
-        desc 'Approves an access request for the given user.' do
-          detail 'This feature was introduced in GitLab 8.11.'
+        desc "Approves an access request for the given user." do
+          detail "This feature was introduced in GitLab 8.11."
           success Entities::Member
         end
         params do
-          requires :user_id, type: Integer, desc: 'The user ID of the access requester'
-          optional :access_level, type: Integer, desc: 'A valid access level (defaults: `30`, developer access level)'
+          requires :user_id, type: Integer, desc: "The user ID of the access requester"
+          optional :access_level, type: Integer, desc: "A valid access level (defaults: `30`, developer access level)"
         end
         # rubocop: disable CodeReuse/ActiveRecord
-        put ':id/access_requests/:user_id/approve' do
+        put ":id/access_requests/:user_id/approve" do
           source = find_source(source_type, params[:id])
 
           access_requester = source.requesters.find_by!(user_id: params[:user_id])
@@ -68,11 +68,11 @@ module API
         end
         # rubocop: enable CodeReuse/ActiveRecord
 
-        desc 'Denies an access request for the given user.' do
-          detail 'This feature was introduced in GitLab 8.11.'
+        desc "Denies an access request for the given user." do
+          detail "This feature was introduced in GitLab 8.11."
         end
         params do
-          requires :user_id, type: Integer, desc: 'The user ID of the access requester'
+          requires :user_id, type: Integer, desc: "The user ID of the access requester"
         end
         # rubocop: disable CodeReuse/ActiveRecord
         delete ":id/access_requests/:user_id" do

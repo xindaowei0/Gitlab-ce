@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Member do
   describe "Associations" do
@@ -12,7 +12,7 @@ describe Member do
     it { is_expected.to validate_presence_of(:source) }
     it { is_expected.to validate_inclusion_of(:access_level).in_array(Gitlab::Access.all_values) }
 
-    it_behaves_like 'an object with email-formated attributes', :invite_email do
+    it_behaves_like "an object with email-formated attributes", :invite_email do
       subject { build(:project_member) }
     end
 
@@ -78,7 +78,7 @@ describe Member do
     end
   end
 
-  describe 'Scopes & finders' do
+  describe "Scopes & finders" do
     before do
       project = create(:project, :public, :access_requestable)
       group = create(:group)
@@ -98,16 +98,16 @@ describe Member do
       @blocked_developer = project.members.find_by(user_id: @blocked_user.id, access_level: Gitlab::Access::DEVELOPER)
 
       @invited_member = create(:project_member, :developer,
-                              project: project,
-                              invite_token: '1234',
-                              invite_email: 'toto1@example.com')
+        project: project,
+        invite_token: "1234",
+        invite_email: "toto1@example.com")
 
       accepted_invite_user = build(:user, state: :active)
       @accepted_invite_member = create(:project_member, :developer,
-                                      project: project,
-                                      invite_token: '1234',
-                                      invite_email: 'toto2@example.com')
-                                      .tap { |u| u.accept_invite!(accepted_invite_user) }
+        project: project,
+        invite_token: "1234",
+        invite_email: "toto2@example.com")
+        .tap { |u| u.accept_invite!(accepted_invite_user) }
 
       requested_user = create(:user).tap { |u| project.request_access(u) }
       @requested_member = project.requesters.find_by(user_id: requested_user.id)
@@ -116,19 +116,19 @@ describe Member do
       @accepted_request_member = project.requesters.find_by(user_id: accepted_request_user.id).tap { |m| m.accept_request }
     end
 
-    describe '.access_for_user_ids' do
-      it 'returns the right access levels' do
+    describe ".access_for_user_ids" do
+      it "returns the right access levels" do
         users = [@owner_user.id, @maintainer_user.id, @blocked_user.id]
         expected = {
           @owner_user.id => Gitlab::Access::OWNER,
-          @maintainer_user.id => Gitlab::Access::MAINTAINER
+          @maintainer_user.id => Gitlab::Access::MAINTAINER,
         }
 
         expect(described_class.access_for_user_ids(users)).to eq(expected)
       end
     end
 
-    describe '.invite' do
+    describe ".invite" do
       it { expect(described_class.invite).not_to include @maintainer }
       it { expect(described_class.invite).to include @invited_member }
       it { expect(described_class.invite).not_to include @accepted_invite_member }
@@ -136,7 +136,7 @@ describe Member do
       it { expect(described_class.invite).not_to include @accepted_request_member }
     end
 
-    describe '.non_invite' do
+    describe ".non_invite" do
       it { expect(described_class.non_invite).to include @maintainer }
       it { expect(described_class.non_invite).not_to include @invited_member }
       it { expect(described_class.non_invite).to include @accepted_invite_member }
@@ -144,7 +144,7 @@ describe Member do
       it { expect(described_class.non_invite).to include @accepted_request_member }
     end
 
-    describe '.request' do
+    describe ".request" do
       it { expect(described_class.request).not_to include @maintainer }
       it { expect(described_class.request).not_to include @invited_member }
       it { expect(described_class.request).not_to include @accepted_invite_member }
@@ -152,7 +152,7 @@ describe Member do
       it { expect(described_class.request).not_to include @accepted_request_member }
     end
 
-    describe '.non_request' do
+    describe ".non_request" do
       it { expect(described_class.non_request).to include @maintainer }
       it { expect(described_class.non_request).to include @invited_member }
       it { expect(described_class.non_request).to include @accepted_invite_member }
@@ -160,7 +160,7 @@ describe Member do
       it { expect(described_class.non_request).to include @accepted_request_member }
     end
 
-    describe '.developers' do
+    describe ".developers" do
       subject { described_class.developers.to_a }
 
       it { is_expected.not_to include @owner }
@@ -173,7 +173,7 @@ describe Member do
       it { is_expected.not_to include @blocked_developer }
     end
 
-    describe '.owners_and_maintainers' do
+    describe ".owners_and_maintainers" do
       it { expect(described_class.owners_and_maintainers).to include @owner }
       it { expect(described_class.owners_and_maintainers).to include @maintainer }
       it { expect(described_class.owners_and_maintainers).not_to include @invited_member }
@@ -183,7 +183,7 @@ describe Member do
       it { expect(described_class.owners_and_maintainers).not_to include @blocked_maintainer }
     end
 
-    describe '.has_access' do
+    describe ".has_access" do
       subject { described_class.has_access.to_a }
 
       it { is_expected.to include @owner }
@@ -202,27 +202,27 @@ describe Member do
     it { is_expected.to respond_to(:user_email) }
   end
 
-  describe '.add_user' do
+  describe ".add_user" do
     %w[project group].each do |source_type|
       context "when source is a #{source_type}" do
         let!(:source) { create(source_type, :public, :access_requestable) }
         let!(:user) { create(:user) }
         let!(:admin) { create(:admin) }
 
-        it 'returns a <Source>Member object' do
+        it "returns a <Source>Member object" do
           member = described_class.add_user(source, user, :maintainer)
 
           expect(member).to be_a "#{source_type.classify}Member".constantize
           expect(member).to be_persisted
         end
 
-        it 'sets members.created_by to the given current_user' do
+        it "sets members.created_by to the given current_user" do
           member = described_class.add_user(source, user, :maintainer, current_user: admin)
 
           expect(member.created_by).to eq(admin)
         end
 
-        it 'sets members.expires_at to the given expires_at' do
+        it "sets members.expires_at to the given expires_at" do
           member = described_class.add_user(source, user, :maintainer, expires_at: Date.new(2016, 9, 22))
 
           expect(member.expires_at).to eq(Date.new(2016, 9, 22))
@@ -248,9 +248,9 @@ describe Member do
           end
         end
 
-        context 'with no current_user' do
-          context 'when called with a known user id' do
-            it 'adds the user as a member' do
+        context "with no current_user" do
+          context "when called with a known user id" do
+            it "adds the user as a member" do
               expect(source.users).not_to include(user)
 
               described_class.add_user(source, user.id, :maintainer)
@@ -259,8 +259,8 @@ describe Member do
             end
           end
 
-          context 'when called with an unknown user id' do
-            it 'adds the user as a member' do
+          context "when called with an unknown user id" do
+            it "adds the user as a member" do
               expect(source.users).not_to include(user)
 
               described_class.add_user(source, 42, :maintainer)
@@ -269,8 +269,8 @@ describe Member do
             end
           end
 
-          context 'when called with a user object' do
-            it 'adds the user as a member' do
+          context "when called with a user object" do
+            it "adds the user as a member" do
               expect(source.users).not_to include(user)
 
               described_class.add_user(source, user, :maintainer)
@@ -279,12 +279,12 @@ describe Member do
             end
           end
 
-          context 'when called with a requester user object' do
+          context "when called with a requester user object" do
             before do
               source.request_access(user)
             end
 
-            it 'adds the requester as a member' do
+            it "adds the requester as a member" do
               expect(source.users).not_to include(user)
               expect(source.requesters.exists?(user_id: user)).to be_truthy
 
@@ -296,8 +296,8 @@ describe Member do
             end
           end
 
-          context 'when called with a known user email' do
-            it 'adds the user as a member' do
+          context "when called with a known user email" do
+            it "adds the user as a member" do
               expect(source.users).not_to include(user)
 
               described_class.add_user(source, user.email, :maintainer)
@@ -306,19 +306,19 @@ describe Member do
             end
           end
 
-          context 'when called with an unknown user email' do
-            it 'creates an invited member' do
+          context "when called with an unknown user email" do
+            it "creates an invited member" do
               expect(source.users).not_to include(user)
 
-              described_class.add_user(source, 'user@example.com', :maintainer)
+              described_class.add_user(source, "user@example.com", :maintainer)
 
-              expect(source.members.invite.pluck(:invite_email)).to include('user@example.com')
+              expect(source.members.invite.pluck(:invite_email)).to include("user@example.com")
             end
           end
         end
 
-        context 'when current_user can update member' do
-          it 'creates the member' do
+        context "when current_user can update member" do
+          it "creates the member" do
             expect(source.users).not_to include(user)
 
             described_class.add_user(source, user, :maintainer, current_user: admin)
@@ -326,12 +326,12 @@ describe Member do
             expect(source.users.reload).to include(user)
           end
 
-          context 'when called with a requester user object' do
+          context "when called with a requester user object" do
             before do
               source.request_access(user)
             end
 
-            it 'adds the requester as a member' do
+            it "adds the requester as a member" do
               expect(source.users).not_to include(user)
               expect(source.requesters.exists?(user_id: user)).to be_truthy
 
@@ -343,8 +343,8 @@ describe Member do
           end
         end
 
-        context 'when current_user cannot update member' do
-          it 'does not create the member' do
+        context "when current_user cannot update member" do
+          it "does not create the member" do
             expect(source.users).not_to include(user)
 
             member = described_class.add_user(source, user, :maintainer, current_user: user)
@@ -353,12 +353,12 @@ describe Member do
             expect(member).not_to be_persisted
           end
 
-          context 'when called with a requester user object' do
+          context "when called with a requester user object" do
             before do
               source.request_access(user)
             end
 
-            it 'does not destroy the requester' do
+            it "does not destroy the requester" do
               expect(source.users).not_to include(user)
               expect(source.requesters.exists?(user_id: user)).to be_truthy
 
@@ -370,13 +370,13 @@ describe Member do
           end
         end
 
-        context 'when member already exists' do
+        context "when member already exists" do
           before do
             source.add_user(user, :developer)
           end
 
-          context 'with no current_user' do
-            it 'updates the member' do
+          context "with no current_user" do
+            it "updates the member" do
               expect(source.users).to include(user)
 
               described_class.add_user(source, user, :maintainer)
@@ -385,8 +385,8 @@ describe Member do
             end
           end
 
-          context 'when current_user can update member' do
-            it 'updates the member' do
+          context "when current_user can update member" do
+            it "updates the member" do
               expect(source.users).to include(user)
 
               described_class.add_user(source, user, :maintainer, current_user: admin)
@@ -395,8 +395,8 @@ describe Member do
             end
           end
 
-          context 'when current_user cannot update member' do
-            it 'does not update the member' do
+          context "when current_user cannot update member" do
+            it "does not update the member" do
               expect(source.users).to include(user)
 
               described_class.add_user(source, user, :maintainer, current_user: user)
@@ -409,7 +409,7 @@ describe Member do
     end
   end
 
-  describe '.add_users' do
+  describe ".add_users" do
     %w[project group].each do |source_type|
       context "when source is a #{source_type}" do
         let!(:source) { create(source_type, :public, :access_requestable) }
@@ -417,7 +417,7 @@ describe Member do
         let(:user1) { create(:user) }
         let(:user2) { create(:user) }
 
-        it 'returns a <Source>Member objects' do
+        it "returns a <Source>Member objects" do
           members = described_class.add_users(source, [user1, user2], :maintainer)
 
           expect(members).to be_a Array
@@ -426,15 +426,15 @@ describe Member do
           expect(members.first).to be_persisted
         end
 
-        it 'returns an empty array' do
+        it "returns an empty array" do
           members = described_class.add_users(source, [], :maintainer)
 
           expect(members).to be_a Array
           expect(members).to be_empty
         end
 
-        it 'supports differents formats' do
-          list = ['joe@local.test', admin, user1.id, user2.id.to_s]
+        it "supports differents formats" do
+          list = ["joe@local.test", admin, user1.id, user2.id.to_s]
 
           members = described_class.add_users(source, list, :maintainer)
 
@@ -445,37 +445,37 @@ describe Member do
     end
   end
 
-  describe '#accept_request' do
+  describe "#accept_request" do
     let(:member) { create(:project_member, requested_at: Time.now.utc) }
 
     it { expect(member.accept_request).to be_truthy }
 
-    it 'clears requested_at' do
+    it "clears requested_at" do
       member.accept_request
 
       expect(member.requested_at).to be_nil
     end
 
-    it 'calls #after_accept_request' do
+    it "calls #after_accept_request" do
       expect(member).to receive(:after_accept_request)
 
       member.accept_request
     end
   end
 
-  describe '#invite?' do
+  describe "#invite?" do
     subject { create(:project_member, invite_email: "user@example.com", user: nil) }
 
     it { is_expected.to be_invite }
   end
 
-  describe '#request?' do
+  describe "#request?" do
     subject { create(:project_member, requested_at: Time.now.utc) }
 
     it { is_expected.to be_request }
   end
 
-  describe '#pending?' do
+  describe "#pending?" do
     let(:invited_member) { create(:project_member, invite_email: "user@example.com", user: nil) }
     let(:requester) { create(:project_member, requested_at: Time.now.utc) }
 

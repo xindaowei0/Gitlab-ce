@@ -35,12 +35,12 @@ module Banzai
         attributes = attributes.reject { |_, v| v.nil? }
 
         attributes[:reference_type] ||= self.class.reference_type
-        attributes[:container] ||= 'body'
-        attributes[:placement] ||= 'bottom'
+        attributes[:container] ||= "body"
+        attributes[:placement] ||= "bottom"
         attributes.delete(:original) if context[:no_original_data]
-        attributes.map do |key, value|
-          %Q(data-#{key.to_s.dasherize}="#{escape_once(value)}")
-        end.join(' ')
+        attributes.map { |key, value|
+          %(data-#{key.to_s.dasherize}="#{escape_once(value)}")
+        }.join(" ")
       end
 
       def escape_once(html)
@@ -49,10 +49,10 @@ module Banzai
 
       def ignore_ancestor_query
         @ignore_ancestor_query ||= begin
-          parents = %w(pre code a style)
-          parents << 'blockquote' if context[:ignore_blockquotes]
+          parents = %w[pre code a style]
+          parents << "blockquote" if context[:ignore_blockquotes]
 
-          parents.map { |n| "ancestor::#{n}" }.join(' or ')
+          parents.map { |n| "ancestor::#{n}" }.join(" or ")
         end
       end
 
@@ -91,7 +91,7 @@ module Banzai
       def each_node
         return to_enum(__method__) unless block_given?
 
-        query = %Q{descendant-or-self::text()[not(#{ignore_ancestor_query})]
+        query = %{descendant-or-self::text()[not(#{ignore_ancestor_query})]
         | descendant-or-self::a[
           not(contains(concat(" ", @class, " "), " gfm ")) and not(@href = "")
         ]}
@@ -108,10 +108,10 @@ module Banzai
 
       # Yields the link's URL and inner HTML whenever the node is a valid <a> tag.
       def yield_valid_link(node)
-        link = CGI.unescape(node.attr('href').to_s)
+        link = CGI.unescape(node.attr("href").to_s)
         inner_html = node.inner_html
 
-        return unless link.force_encoding('UTF-8').valid_encoding?
+        return unless link.force_encoding("UTF-8").valid_encoding?
 
         yield link, inner_html
       end

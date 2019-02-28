@@ -7,7 +7,7 @@ class MergeRequestDiffFile < ActiveRecord::Base
   belongs_to :merge_request_diff, inverse_of: :merge_request_diff_files
 
   def utf8_diff
-    return '' if diff.blank?
+    return "" if diff.blank?
 
     encode_utf8(diff) if diff.respond_to?(:encoding)
   end
@@ -23,6 +23,6 @@ class MergeRequestDiffFile < ActiveRecord::Base
         super
       end
 
-    binary? ? content.unpack('m0').first : content
+    binary? ? content.unpack1("m0") : content
   end
 end

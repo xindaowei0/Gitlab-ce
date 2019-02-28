@@ -7,7 +7,7 @@ module SystemCheck
       extend RakeTaskHelpers
 
       def self.name
-        'GitLab'
+        "GitLab"
       end
 
       def self.manual_run_checks!
@@ -25,7 +25,7 @@ module SystemCheck
           SystemCheck::RakeTask::SidekiqTask,
           SystemCheck::RakeTask::IncomingEmailTask,
           SystemCheck::RakeTask::LdapTask,
-          SystemCheck::RakeTask::AppTask
+          SystemCheck::RakeTask::AppTask,
         ]
       end
     end

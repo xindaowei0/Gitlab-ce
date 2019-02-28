@@ -2,16 +2,16 @@
 
 class CommitStatusPresenter < Gitlab::View::Presenter::Delegated
   CALLOUT_FAILURE_MESSAGES = {
-    unknown_failure: 'There is an unknown failure, please try again',
+    unknown_failure: "There is an unknown failure, please try again",
     script_failure: nil,
-    api_failure: 'There has been an API failure, please try again',
-    stuck_or_timeout_failure: 'There has been a timeout failure or the job got stuck. Check your timeout limits or try again',
-    runner_system_failure: 'There has been a runner system failure, please try again',
-    missing_dependency_failure: 'There has been a missing dependency failure',
-    runner_unsupported: 'Your runner is outdated, please upgrade your runner',
-    stale_schedule: 'Delayed job could not be executed by some reason, please try again',
-    job_execution_timeout: 'The script exceeded the maximum execution time set for the job',
-    archived_failure: 'The job is archived and cannot be run'
+    api_failure: "There has been an API failure, please try again",
+    stuck_or_timeout_failure: "There has been a timeout failure or the job got stuck. Check your timeout limits or try again",
+    runner_system_failure: "There has been a runner system failure, please try again",
+    missing_dependency_failure: "There has been a missing dependency failure",
+    runner_unsupported: "Your runner is outdated, please upgrade your runner",
+    stale_schedule: "Delayed job could not be executed by some reason, please try again",
+    job_execution_timeout: "The script exceeded the maximum execution time set for the job",
+    archived_failure: "The job is archived and cannot be run",
   }.freeze
 
   private_constant :CALLOUT_FAILURE_MESSAGES

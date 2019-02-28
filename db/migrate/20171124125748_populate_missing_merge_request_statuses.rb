@@ -12,25 +12,25 @@ class PopulateMissingMergeRequestStatuses < ActiveRecord::Migration[4.2]
   class MergeRequest < ActiveRecord::Base
     include EachBatch
 
-    self.table_name = 'merge_requests'
+    self.table_name = "merge_requests"
   end
 
   def up
-    say 'Populating missing merge_requests.state values'
+    say "Populating missing merge_requests.state values"
 
     # GitLab.com has no rows where "state" is NULL, and technically this should
     # never happen. However it doesn't hurt to be 100% certain.
     MergeRequest.where(state: nil).each_batch do |batch|
-      batch.update_all(state: 'opened')
+      batch.update_all(state: "opened")
     end
 
-    say 'Populating missing merge_requests.merge_status values. ' \
-      'This will take a few minutes...'
+    say "Populating missing merge_requests.merge_status values. " \
+      "This will take a few minutes..."
 
     # GitLab.com has 66 880 rows where "merge_status" is NULL, dating back all
     # the way to 2011.
     MergeRequest.where(merge_status: nil).each_batch(of: 10_000) do |batch|
-      batch.update_all(merge_status: 'unchecked')
+      batch.update_all(merge_status: "unchecked")
 
       # We want to give PostgreSQL some time to vacuum any dead tuples. In
       # production we see it takes roughly 1 minute for a vacuuming run to clear

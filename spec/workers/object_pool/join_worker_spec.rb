@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
+require "spec_helper"
 
 describe ObjectPool::JoinWorker do
   let(:pool) { create(:pool_repository, :ready) }
@@ -9,26 +9,26 @@ describe ObjectPool::JoinWorker do
 
   subject { described_class.new }
 
-  describe '#perform' do
+  describe "#perform" do
     context "when the pool is not joinable" do
       let(:pool) { create(:pool_repository, :scheduled) }
 
       it "doesn't raise an error" do
-        expect do
+        expect {
           subject.perform(pool.id, project.id)
-        end.not_to raise_error
+        }.not_to raise_error
       end
     end
 
-    context 'when the pool has been joined before' do
+    context "when the pool has been joined before" do
       before do
         pool.link_repository(repository)
       end
 
-      it 'succeeds in joining' do
-        expect do
+      it "succeeds in joining" do
+        expect {
           subject.perform(pool.id, project.id)
-        end.not_to raise_error
+        }.not_to raise_error
       end
     end
   end

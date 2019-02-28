@@ -27,14 +27,14 @@ class Snippet < ActiveRecord::Base
   alias_attribute :last_edited_by, :updated_by
 
   # If file_name changes, it invalidates content
-  alias_method :default_content_html_invalidator, :content_html_invalidated?
+  alias default_content_html_invalidator content_html_invalidated?
   def content_html_invalidated?
     default_content_html_invalidator || file_name_changed?
   end
 
   default_value_for(:visibility_level) { Gitlab::CurrentSettings.default_snippet_visibility }
 
-  belongs_to :author, class_name: 'User'
+  belongs_to :author, class_name: "User"
   belongs_to :project
 
   has_many :notes, as: :noteable, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
@@ -42,12 +42,12 @@ class Snippet < ActiveRecord::Base
   delegate :name, :email, to: :author, prefix: true, allow_nil: true
 
   validates :author, presence: true
-  validates :title, presence: true, length: { maximum: 255 }
+  validates :title, presence: true, length: {maximum: 255}
   validates :file_name,
-    length: { maximum: 255 }
+    length: {maximum: 255}
 
   validates :content, presence: true
-  validates :visibility_level, inclusion: { in: Gitlab::VisibilityLevel.values }
+  validates :visibility_level, inclusion: {in: Gitlab::VisibilityLevel.values}
 
   # Scopes
   scope :are_internal, -> { where(visibility_level: Snippet::INTERNAL) }
@@ -78,7 +78,7 @@ class Snippet < ActiveRecord::Base
   def self.only_include_projects_visible_to(current_user = nil)
     levels = Gitlab::VisibilityLevel.levels_for_user(current_user)
 
-    joins(:project).where('projects.visibility_level IN (?)', levels)
+    joins(:project).where("projects.visibility_level IN (?)", levels)
   end
 
   def self.only_include_projects_with_snippets_enabled(include_private: false)
@@ -88,15 +88,15 @@ class Snippet < ActiveRecord::Base
     levels << ProjectFeature::PRIVATE if include_private
 
     joins(project: :project_feature)
-      .where(project_features: { column => levels })
+      .where(project_features: {column => levels})
   end
 
   def self.only_include_authorized_projects(current_user)
     where(
-      'EXISTS (?)',
+      "EXISTS (?)",
       ProjectAuthorization
         .select(1)
-        .where('project_id = snippets.project_id')
+        .where("project_id = snippets.project_id")
         .where(user_id: current_user.id)
     )
   end
@@ -113,14 +113,14 @@ class Snippet < ActiveRecord::Base
 
   def self.visible_to_or_authored_by(user)
     where(
-      'snippets.visibility_level IN (?) OR snippets.author_id = ?',
+      "snippets.visibility_level IN (?) OR snippets.author_id = ?",
       Gitlab::VisibilityLevel.levels_for_user(user),
       user.id
     )
   end
 
   def self.reference_prefix
-    '$'
+    "$"
   end
 
   # Pattern used to extract `$123` snippet references from text
@@ -151,7 +151,7 @@ class Snippet < ActiveRecord::Base
     [
       ".rb", ".py", ".pl", ".scala", ".c", ".cpp", ".java",
       ".haml", ".html", ".sass", ".scss", ".xml", ".php", ".erb",
-      ".js", ".sh", ".coffee", ".yml", ".md"
+      ".js", ".sh", ".coffee", ".yml", ".md",
     ]
   end
 
@@ -168,7 +168,7 @@ class Snippet < ActiveRecord::Base
   end
 
   def sanitized_file_name
-    file_name.gsub(/[^a-zA-Z0-9_\-\.]+/, '')
+    file_name.gsub(/[^a-zA-Z0-9_\-\.]+/, "")
   end
 
   def visibility_level_field
@@ -191,7 +191,7 @@ class Snippet < ActiveRecord::Base
   end
 
   def spammable_entity_type
-    'snippet'
+    "snippet"
   end
 
   class << self

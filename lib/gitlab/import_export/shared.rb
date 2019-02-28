@@ -12,7 +12,7 @@ module Gitlab
       end
 
       def active_export_count
-        Dir[File.join(archive_path, '*')].count { |name| File.directory?(name) }
+        Dir[File.join(archive_path, "*")].count { |name| File.directory?(name) }
       end
 
       def export_path
@@ -60,10 +60,10 @@ module Gitlab
 
       def log_base_data
         {
-          importer: 'Import/Export',
+          importer: "Import/Export",
           import_jid: @project&.import_state&.jid,
           project_id: @project&.id,
-          project_path: @project&.full_path
+          project_path: @project&.full_path,
         }
       end
 

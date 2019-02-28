@@ -7,7 +7,7 @@ module Gitlab
         {
           project: project,
           title: title,
-          color: color
+          color: color,
         }
       end
 

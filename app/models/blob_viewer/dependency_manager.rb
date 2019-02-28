@@ -4,7 +4,7 @@ module BlobViewer
   class DependencyManager < Base
     include Auxiliary
 
-    self.partial_name = 'dependency_manager'
+    self.partial_name = "dependency_manager"
     self.binary = false
 
     def manager_name
@@ -16,7 +16,7 @@ module BlobViewer
     end
 
     def package_type
-      'package'
+      "package"
     end
 
     def package_name
@@ -33,8 +33,8 @@ module BlobViewer
       @json_data ||= begin
         prepare!
         JSON.parse(blob.data)
-      rescue
-        {}
+                     rescue
+                       {}
       end
     end
 

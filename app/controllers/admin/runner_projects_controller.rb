@@ -9,7 +9,7 @@ class Admin::RunnerProjectsController < Admin::ApplicationController
     if @runner.assign_to(@project, current_user)
       redirect_to admin_runner_path(@runner)
     else
-      redirect_to admin_runner_path(@runner), alert: 'Failed adding runner to project'
+      redirect_to admin_runner_path(@runner), alert: "Failed adding runner to project"
     end
   end
 
@@ -25,7 +25,7 @@ class Admin::RunnerProjectsController < Admin::ApplicationController
 
   def project
     @project = Project.find_by_full_path(
-      [params[:namespace_id], '/', params[:project_id]].join('')
+      [params[:namespace_id], "/", params[:project_id]].join("")
     )
     @project || render_404
   end

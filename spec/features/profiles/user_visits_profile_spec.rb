@@ -1,25 +1,25 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'User visits their profile' do
+describe "User visits their profile" do
   let(:user) { create(:user) }
 
   before do
     sign_in(user)
   end
 
-  it 'shows correct menu item' do
+  it "shows correct menu item" do
     visit(profile_path)
 
-    expect(page).to have_active_navigation('Profile')
+    expect(page).to have_active_navigation("Profile")
   end
 
-  it 'shows profile info' do
+  it "shows profile info" do
     visit(profile_path)
 
     expect(page).to have_content "This information will appear on your profile"
   end
 
-  context 'when user has groups' do
+  context "when user has groups" do
     let(:group) do
       create :group do |group|
         group.add_owner(user)
@@ -34,14 +34,14 @@ describe 'User visits their profile' do
     end
 
     def click_on_profile_picture
-      find(:css, '.header-user-dropdown-toggle').click
+      find(:css, ".header-user-dropdown-toggle").click
 
       page.within ".header-user" do
         click_link "Profile"
       end
     end
 
-    it 'shows user groups', :js do
+    it "shows user groups", :js do
       visit(profile_path)
       click_on_profile_picture
 

@@ -3,11 +3,11 @@
 module ConversationalDevelopmentIndexHelper
   def score_level(score)
     if score < 33.33
-      'low'
+      "low"
     elsif score < 66.66
-      'average'
+      "average"
     else
-      'high'
+      "high"
     end
   end
 

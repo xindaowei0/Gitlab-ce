@@ -3,7 +3,7 @@
 module SystemCheck
   module IncomingEmail
     class ImapAuthenticationCheck < SystemCheck::BaseCheck
-      set_name 'IMAP server credentials are correct?'
+      set_name "IMAP server credentials are correct?"
 
       def check?
         if config
@@ -17,10 +17,10 @@ module SystemCheck
       def show_error
         try_fixing_it(
           "An error occurred: #{@error.class}: #{@error.message}",
-          'Check that the information in config/gitlab.yml is correct'
+          "Check that the information in config/gitlab.yml is correct"
         )
         for_more_information(
-          'doc/administration/reply_by_email.md'
+          "doc/administration/reply_by_email.md"
         )
         fix_and_rerun
       end
@@ -43,7 +43,7 @@ module SystemCheck
 
       def mail_room_config_path
         @mail_room_config_path ||=
-          Rails.root.join('config', 'mail_room.yml').to_s
+          Rails.root.join("config", "mail_room.yml").to_s
       end
 
       def load_config

@@ -14,19 +14,19 @@ module Gitlab
       end
 
       def id
-        raw_data['ixProject']
+        raw_data["ixProject"]
       end
 
       def name
-        raw_data['sProject']
+        raw_data["sProject"]
       end
 
       def safe_name
-        name.gsub(/[^\s\w.-]/, '')
+        name.gsub(/[^\s\w.-]/, "")
       end
 
       def path
-        safe_name.gsub(/[\s]/, '_')
+        safe_name.gsub(/[\s]/, "_")
       end
     end
   end

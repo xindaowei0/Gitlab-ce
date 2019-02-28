@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe PrometheusAdapter, :use_clean_rails_memory_store_caching do
   include PrometheusHelpers
@@ -14,32 +14,32 @@ describe PrometheusAdapter, :use_clean_rails_memory_store_caching do
   let(:described_class) { TestClass }
   let(:environment_query) { Gitlab::Prometheus::Queries::EnvironmentQuery }
 
-  describe '#query' do
-    describe 'environment' do
-      let(:environment) { build_stubbed(:environment, slug: 'env-slug') }
+  describe "#query" do
+    describe "environment" do
+      let(:environment) { build_stubbed(:environment, slug: "env-slug") }
 
       around do |example|
         Timecop.freeze { example.run }
       end
 
-      context 'with valid data' do
+      context "with valid data" do
         subject { service.query(:environment, environment) }
 
         before do
           stub_reactive_cache(service, prometheus_data, environment_query, environment.id)
         end
 
-        it 'returns reactive data' do
+        it "returns reactive data" do
           is_expected.to eq(prometheus_metrics_data)
         end
       end
     end
 
-    describe 'matched_metrics' do
+    describe "matched_metrics" do
       let(:matched_metrics_query) { Gitlab::Prometheus::Queries::MatchedMetricQuery }
       let(:prometheus_client_wrapper) { double(:prometheus_client_wrapper, label_values: nil) }
 
-      context 'with valid data' do
+      context "with valid data" do
         subject { service.query(:matched_metrics) }
 
         before do
@@ -47,14 +47,14 @@ describe PrometheusAdapter, :use_clean_rails_memory_store_caching do
           synchronous_reactive_cache(service)
         end
 
-        it 'returns reactive data' do
+        it "returns reactive data" do
           expect(subject[:success]).to be_truthy
           expect(subject[:data]).to eq([])
         end
       end
     end
 
-    describe 'deployment' do
+    describe "deployment" do
       let(:deployment) { build_stubbed(:deployment) }
       let(:deployment_query) { Gitlab::Prometheus::Queries::DeploymentQuery }
 
@@ -62,22 +62,22 @@ describe PrometheusAdapter, :use_clean_rails_memory_store_caching do
         Timecop.freeze { example.run }
       end
 
-      context 'with valid data' do
+      context "with valid data" do
         subject { service.query(:deployment, deployment) }
 
         before do
           stub_reactive_cache(service, prometheus_data, deployment_query, deployment.id)
         end
 
-        it 'returns reactive data' do
+        it "returns reactive data" do
           expect(subject).to eq(prometheus_metrics_data)
         end
       end
     end
   end
 
-  describe '#calculate_reactive_cache' do
-    let(:environment) { create(:environment, slug: 'env-slug') }
+  describe "#calculate_reactive_cache" do
+    let(:environment) { create(:environment, slug: "env-slug") }
     before do
       service.manual_configuration = true
       service.active = true
@@ -91,7 +91,7 @@ describe PrometheusAdapter, :use_clean_rails_memory_store_caching do
       Timecop.freeze { example.run }
     end
 
-    context 'when service is inactive' do
+    context "when service is inactive" do
       before do
         service.active = false
       end
@@ -99,7 +99,7 @@ describe PrometheusAdapter, :use_clean_rails_memory_store_caching do
       it { is_expected.to be_nil }
     end
 
-    context 'when Prometheus responds with valid data' do
+    context "when Prometheus responds with valid data" do
       before do
         stub_all_prometheus_requests(environment.slug)
       end

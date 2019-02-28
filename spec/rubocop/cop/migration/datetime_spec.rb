@@ -1,9 +1,9 @@
-require 'spec_helper'
+require "spec_helper"
 
-require 'rubocop'
-require 'rubocop/rspec/support'
+require "rubocop"
+require "rubocop/rspec/support"
 
-require_relative '../../../../rubocop/cop/migration/datetime'
+require_relative "../../../../rubocop/cop/migration/datetime"
 
 describe RuboCop::Cop::Migration::Datetime do
   include CopHelper
@@ -11,7 +11,7 @@ describe RuboCop::Cop::Migration::Datetime do
   subject(:cop) { described_class.new }
 
   let(:migration_with_datetime) do
-    %q(
+    '
       class Users < ActiveRecord::Migration[4.2]
         DOWNTIME = false
 
@@ -20,11 +20,11 @@ describe RuboCop::Cop::Migration::Datetime do
           add_column(:users, :last_sign_in, :datetime)
         end
       end
-    )
+    '
   end
 
   let(:migration_with_timestamp) do
-    %q(
+    '
       class Users < ActiveRecord::Migration[4.2]
         DOWNTIME = false
 
@@ -33,11 +33,11 @@ describe RuboCop::Cop::Migration::Datetime do
           add_column(:users, :last_sign_in, :timestamp)
         end
       end
-    )
+    '
   end
 
   let(:migration_without_datetime) do
-    %q(
+    '
       class Users < ActiveRecord::Migration[4.2]
         DOWNTIME = false
 
@@ -45,11 +45,11 @@ describe RuboCop::Cop::Migration::Datetime do
           add_column(:users, :username, :text)
         end
       end
-    )
+    '
   end
 
   let(:migration_with_datetime_with_timezone) do
-    %q(
+    '
       class Users < ActiveRecord::Migration[4.2]
         DOWNTIME = false
 
@@ -58,10 +58,10 @@ describe RuboCop::Cop::Migration::Datetime do
           add_column(:users, :last_sign_in, :datetime_with_timezone)
         end
       end
-    )
+    '
   end
 
-  context 'in migration' do
+  context "in migration" do
     before do
       allow(cop).to receive(:in_migration?).and_return(true)
     end
@@ -72,7 +72,7 @@ describe RuboCop::Cop::Migration::Datetime do
       aggregate_failures do
         expect(cop.offenses.size).to eq(1)
         expect(cop.offenses.map(&:line)).to eq([7])
-        expect(cop.offenses.first.message).to include('datetime')
+        expect(cop.offenses.first.message).to include("datetime")
       end
     end
 
@@ -82,7 +82,7 @@ describe RuboCop::Cop::Migration::Datetime do
       aggregate_failures do
         expect(cop.offenses.size).to eq(1)
         expect(cop.offenses.map(&:line)).to eq([7])
-        expect(cop.offenses.first.message).to include('timestamp')
+        expect(cop.offenses.first.message).to include("timestamp")
       end
     end
 
@@ -103,8 +103,8 @@ describe RuboCop::Cop::Migration::Datetime do
     end
   end
 
-  context 'outside of migration' do
-    it 'registers no offense' do
+  context "outside of migration" do
+    it "registers no offense" do
       inspect_source(migration_with_datetime)
       inspect_source(migration_with_timestamp)
       inspect_source(migration_without_datetime)

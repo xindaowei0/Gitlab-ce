@@ -8,23 +8,23 @@ class MockCiService < CiService
   validates :mock_service_url, presence: true, public_url: true, if: :activated?
 
   def title
-    'MockCI'
+    "MockCI"
   end
 
   def description
-    'Mock an external CI'
+    "Mock an external CI"
   end
 
   def self.to_param
-    'mock_ci'
+    "mock_ci"
   end
 
   def fields
     [
-      { type: 'text',
-        name: 'mock_service_url',
-        placeholder: 'http://localhost:4004',
-        required: true }
+      {type: "text",
+       name: "mock_service_url",
+       placeholder: "http://localhost:4004",
+       required: true,},
     ]
   end
 
@@ -36,7 +36,8 @@ class MockCiService < CiService
   def build_page(sha, ref)
     Gitlab::Utils.append_path(
       mock_service_url,
-      "#{project.namespace.path}/#{project.path}/status/#{sha}")
+      "#{project.namespace.path}/#{project.path}/status/#{sha}"
+    )
   end
 
   # Return string with build status or :error symbol
@@ -62,17 +63,18 @@ class MockCiService < CiService
   def commit_status_path(sha)
     Gitlab::Utils.append_path(
       mock_service_url,
-      "#{project.namespace.path}/#{project.path}/status/#{sha}.json")
+      "#{project.namespace.path}/#{project.path}/status/#{sha}.json"
+    )
   end
 
   def read_commit_status(response)
     return :error unless response.code == 200 || response.code == 404
 
     status = if response.code == 404
-               'pending'
-             else
-               response['status']
-             end
+      "pending"
+    else
+      response["status"]
+    end
 
     if status.present? && ALLOWED_STATES.include?(status)
       status

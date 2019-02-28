@@ -23,7 +23,7 @@ module Gitlab
           assignee_id: assignee_id,
           created_at: raw_data.created_at,
           updated_at: raw_data.updated_at,
-          imported: true
+          imported: true,
         }
       end
 
@@ -75,14 +75,14 @@ module Gitlab
       end
 
       def opened?
-        state == 'opened'
+        state == "opened"
       end
 
       private
 
       def state
-        if raw_data.state == 'closed' && raw_data.merged_at.present?
-          'merged'
+        if raw_data.state == "closed" && raw_data.merged_at.present?
+          "merged"
         else
           super
         end

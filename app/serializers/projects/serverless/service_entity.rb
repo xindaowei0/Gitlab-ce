@@ -6,59 +6,62 @@ module Projects
       include RequestAwareEntity
 
       expose :name do |service|
-        service.dig('metadata', 'name')
+        service.dig("metadata", "name")
       end
 
       expose :namespace do |service|
-        service.dig('metadata', 'namespace')
+        service.dig("metadata", "namespace")
       end
 
       expose :environment_scope do |service|
-        service.dig('environment_scope')
+        service.dig("environment_scope")
       end
 
       expose :cluster_id do |service|
-        service.dig('cluster_id')
+        service.dig("cluster_id")
       end
 
       expose :detail_url do |service|
         project_serverless_path(
           request.project,
-          service.dig('environment_scope'),
-          service.dig('metadata', 'name'))
+          service.dig("environment_scope"),
+          service.dig("metadata", "name")
+        )
       end
 
       expose :podcount do |service|
-        service.dig('podcount')
+        service.dig("podcount")
       end
 
       expose :created_at do |service|
-        service.dig('metadata', 'creationTimestamp')
+        service.dig("metadata", "creationTimestamp")
       end
 
       expose :url do |service|
-        "http://#{service.dig('status', 'domain')}"
+        "http://#{service.dig("status", "domain")}"
       end
 
       expose :description do |service|
         service.dig(
-          'spec',
-          'runLatest',
-          'configuration',
-          'revisionTemplate',
-          'metadata',
-          'annotations',
-          'Description')
+          "spec",
+          "runLatest",
+          "configuration",
+          "revisionTemplate",
+          "metadata",
+          "annotations",
+          "Description"
+        )
       end
 
       expose :image do |service|
         service.dig(
-          'spec',
-          'runLatest',
-          'configuration',
-          'build',
-          'template',
-          'name')
+          "spec",
+          "runLatest",
+          "configuration",
+          "build",
+          "template",
+          "name"
+        )
       end
     end
   end

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class AbuseReportMailer < BaseMailer
-  layout 'empty_mailer'
+  layout "empty_mailer"
 
   helper EmailsHelper
 
@@ -11,8 +11,8 @@ class AbuseReportMailer < BaseMailer
     @abuse_report = AbuseReport.find(abuse_report_id)
 
     mail(
-      to:       Gitlab::CurrentSettings.admin_notification_email,
-      subject:  "#{@abuse_report.user.name} (#{@abuse_report.user.username}) was reported for abuse"
+      to: Gitlab::CurrentSettings.admin_notification_email,
+      subject: "#{@abuse_report.user.name} (#{@abuse_report.user.username}) was reported for abuse"
     )
   end
 

@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'User activates Prometheus' do
+describe "User activates Prometheus" do
   let(:project) { create(:project) }
   let(:user) { create(:user) }
 
@@ -10,14 +10,14 @@ describe 'User activates Prometheus' do
 
     visit(project_settings_integrations_path(project))
 
-    click_link('Prometheus')
+    click_link("Prometheus")
   end
 
-  it 'activates service' do
-    check('Active')
-    fill_in('API URL', with: 'http://prometheus.example.com')
-    click_button('Save changes')
+  it "activates service" do
+    check("Active")
+    fill_in("API URL", with: "http://prometheus.example.com")
+    click_button("Save changes")
 
-    expect(page).to have_content('Prometheus activated.')
+    expect(page).to have_content("Prometheus activated.")
   end
 end

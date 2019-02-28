@@ -35,7 +35,7 @@ module Projects
         domains: pages_domains_config,
         https_only: project.pages_https_only?,
         id: project.project_id,
-        access_control: !project.public_pages?
+        access_control: !project.public_pages?,
       }
     end
 
@@ -47,7 +47,7 @@ module Projects
           key: domain.key,
           https_only: project.pages_https_only? && domain.https?,
           id: project.project_id,
-          access_control: !project.public_pages?
+          access_control: !project.public_pages?,
         }
       end
     end
@@ -71,16 +71,16 @@ module Projects
     end
 
     def pages_config_file
-      File.join(pages_path, 'config.json')
+      File.join(pages_path, "config.json")
     end
 
     def pages_update_file
-      File.join(::Settings.pages.path, '.update')
+      File.join(::Settings.pages.path, ".update")
     end
 
     def update_file(file, data)
       temp_file = "#{file}.#{SecureRandom.hex(16)}"
-      File.open(temp_file, 'w') do |f|
+      File.open(temp_file, "w") do |f|
         f.write(data)
       end
       FileUtils.move(temp_file, file, force: true)
@@ -95,7 +95,7 @@ module Projects
     end
 
     def read_file(file)
-      File.open(file, 'r') do |f|
+      File.open(file, "r") do |f|
         f.read
       end
     rescue

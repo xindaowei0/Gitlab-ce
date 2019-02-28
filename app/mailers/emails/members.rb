@@ -49,7 +49,7 @@ module Emails
       return unless member.created_by
 
       mail(to: member.created_by.notification_email,
-           subject: subject('Invitation accepted'))
+           subject: subject("Invitation accepted"))
     end
 
     def member_invite_declined_email(member_source_type, source_id, invite_email, created_by_id)
@@ -61,7 +61,7 @@ module Emails
       inviter = User.find(created_by_id)
 
       mail(to: inviter.notification_email,
-           subject: subject('Invitation declined'))
+           subject: subject("Invitation declined"))
     end
 
     def member

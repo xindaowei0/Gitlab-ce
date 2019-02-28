@@ -19,7 +19,7 @@ module Gitlab
       def metadata
         {
           name: name,
-          namespace: namespace_name
+          namespace: namespace_name,
         }
       end
     end

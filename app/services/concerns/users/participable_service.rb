@@ -36,11 +36,11 @@ module Users
     private
 
     def user_as_hash(user)
-      { type: user.class.name, username: user.username, name: user.name, avatar_url: user.avatar_url }
+      {type: user.class.name, username: user.username, name: user.name, avatar_url: user.avatar_url}
     end
 
     def group_as_hash(group)
-      { type: group.class.name, username: group.full_path, name: group.full_name, avatar_url: group.avatar_url, count: group.users.count }
+      {type: group.class.name, username: group.full_path, name: group.full_name, avatar_url: group.avatar_url, count: group.users.count}
     end
   end
 end

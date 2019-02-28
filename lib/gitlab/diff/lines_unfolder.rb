@@ -39,7 +39,7 @@ module Gitlab
           # Blob lines, unlike diffs, doesn't start with an empty space for
           # unchanged line, so the parsing and highlighting step can get fuzzy
           # without the following change.
-          line_prefix = ' '
+          line_prefix = " "
           blob_as_diff_lines = @blob.data.each_line.map { |line| "#{line_prefix}#{line}" }
 
           lines = Gitlab::Diff::Parser.new.parse(blob_as_diff_lines, diff_file: @diff_file).to_a
@@ -100,7 +100,7 @@ module Gitlab
 
         blob_lines.each do |line|
           new_blob_lines << Gitlab::Diff::Line.new(line.text, line.type, nil, old_pos, new_pos,
-                                                   parent_file: @diff_file)
+            parent_file: @diff_file)
 
           old_pos += 1
           new_pos += 1
@@ -144,11 +144,11 @@ module Gitlab
 
       def build_match_line(old_pos, new_pos)
         blob_lines_length = blob_lines.length
-        old_line_ref = [old_pos, blob_lines_length].join(',')
-        new_line_ref = [new_pos, blob_lines_length].join(',')
+        old_line_ref = [old_pos, blob_lines_length].join(",")
+        new_line_ref = [new_pos, blob_lines_length].join(",")
         new_match_line_str = "@@ -#{old_line_ref}+#{new_line_ref} @@"
 
-        Gitlab::Diff::Line.new(new_match_line_str, 'match', nil, old_pos, new_pos)
+        Gitlab::Diff::Line.new(new_match_line_str, "match", nil, old_pos, new_pos)
       end
 
       # Returns the first line position that should be extracted
@@ -223,7 +223,7 @@ module Gitlab
           next last_line if bottom?
 
           @diff_file.diff_lines.find do |line|
-            line.old_pos > comment_position && line.type == 'match'
+            line.old_pos > comment_position && line.type == "match"
           end
         end
       end

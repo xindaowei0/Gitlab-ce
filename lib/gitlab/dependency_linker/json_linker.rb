@@ -39,7 +39,11 @@ module Gitlab
       end
 
       def json
-        @json ||= JSON.parse(plain_text) rescue nil
+        @json ||= begin
+                    JSON.parse(plain_text)
+                  rescue
+                    nil
+                  end
       end
     end
   end

@@ -3,7 +3,7 @@ module QA
     module Project
       module Milestone
         class Index < Page::Base
-          view 'app/views/projects/milestones/index.html.haml' do
+          view "app/views/projects/milestones/index.html.haml" do
             element :new_project_milestone
           end
 

@@ -6,10 +6,10 @@ module Gitlab
       class ActionViewSubscriber
         include RailsCommon
 
-        COMPONENT_TAG = 'ActionView'
-        RENDER_TEMPLATE_NOTIFICATION_TOPIC = 'render_template.action_view'
-        RENDER_COLLECTION_NOTIFICATION_TOPIC = 'render_collection.action_view'
-        RENDER_PARTIAL_NOTIFICATION_TOPIC = 'render_partial.action_view'
+        COMPONENT_TAG = "ActionView"
+        RENDER_TEMPLATE_NOTIFICATION_TOPIC = "render_template.action_view"
+        RENDER_COLLECTION_NOTIFICATION_TOPIC = "render_collection.action_view"
+        RENDER_PARTIAL_NOTIFICATION_TOPIC = "render_partial.action_view"
 
         # Instruments Rails ActionView events for opentracing.
         # Returns a lambda, which, when called will unsubscribe from the notifications
@@ -25,7 +25,7 @@ module Gitlab
             end,
             ActiveSupport::Notifications.subscribe(RENDER_PARTIAL_NOTIFICATION_TOPIC) do |_, start, finish, _, payload|
               subscriber.notify_render_partial(start, finish, payload)
-            end
+            end,
           ]
 
           create_unsubscriber subscriptions
@@ -48,25 +48,25 @@ module Gitlab
 
         def tags_for_render_template(payload)
           {
-            'component' =>       COMPONENT_TAG,
-            'template.id' =>     payload[:identifier],
-            'template.layout' => payload[:layout]
+            "component" => COMPONENT_TAG,
+            "template.id" => payload[:identifier],
+            "template.layout" => payload[:layout],
           }
         end
 
         def tags_for_render_collection(payload)
           {
-            'component' =>            COMPONENT_TAG,
-            'template.id' =>          payload[:identifier],
-            'template.count' =>       payload[:count] || 0,
-            'template.cache.hits' =>  payload[:cache_hits] || 0
+            "component" => COMPONENT_TAG,
+            "template.id" => payload[:identifier],
+            "template.count" => payload[:count] || 0,
+            "template.cache.hits" => payload[:cache_hits] || 0,
           }
         end
 
         def tags_for_render_partial(payload)
           {
-            'component' =>            COMPONENT_TAG,
-            'template.id' =>          payload[:identifier]
+            "component" => COMPONENT_TAG,
+            "template.id" => payload[:identifier],
           }
         end
       end

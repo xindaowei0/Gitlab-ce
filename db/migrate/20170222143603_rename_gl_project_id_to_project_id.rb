@@ -2,7 +2,7 @@ class RenameGlProjectIdToProjectId < ActiveRecord::Migration[4.2]
   include Gitlab::Database::MigrationHelpers
 
   DOWNTIME = true
-  DOWNTIME_REASON = 'Renaming an actively used column.'
+  DOWNTIME_REASON = "Renaming an actively used column."
 
   def change
     rename_column :ci_builds, :gl_project_id, :project_id

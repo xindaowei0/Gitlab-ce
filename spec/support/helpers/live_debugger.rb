@@ -1,4 +1,4 @@
-require 'io/console'
+require "io/console"
 
 module LiveDebugger
   def live_debug

@@ -31,7 +31,7 @@ module Gitlab
       # encode and clean the bad chars
       message.replace clean(message)
     rescue ArgumentError => e
-      return unless e.message.include?('unknown encoding name')
+      return unless e.message.include?("unknown encoding name")
 
       encoding = detect ? detect[:encoding] : "unknown"
       "--broken encoding: #{encoding}"
@@ -57,11 +57,11 @@ module Gitlab
       detect = CharlockHolmes::EncodingDetector.detect(message)
       if detect && detect[:encoding]
         begin
-          CharlockHolmes::Converter.convert(message, detect[:encoding], 'UTF-8')
+          CharlockHolmes::Converter.convert(message, detect[:encoding], "UTF-8")
         rescue ArgumentError => e
           Rails.logger.warn("Ignoring error converting #{detect[:encoding]} into UTF8: #{e.message}")
 
-          ''
+          ""
         end
       else
         clean(message)
@@ -77,7 +77,7 @@ module Gitlab
     end
 
     def binary_stringio(str)
-      StringIO.new(str.freeze || '').tap { |io| io.set_encoding(Encoding::ASCII_8BIT) }
+      StringIO.new(str.freeze || "").tap { |io| io.set_encoding(Encoding::ASCII_8BIT) }
     end
 
     private

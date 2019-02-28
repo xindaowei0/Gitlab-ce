@@ -12,8 +12,8 @@ module Boards
       # rubocop: disable CodeReuse/ActiveRecord
       def metadata
         keys = metadata_fields.keys
-        columns = metadata_fields.values_at(*keys).join(', ')
-        results = Issue.where(id: fetch_issues.select('issues.id')).pluck(columns)
+        columns = metadata_fields.values_at(*keys).join(", ")
+        results = Issue.where(id: fetch_issues.select("issues.id")).pluck(columns)
 
         Hash[keys.zip(results.flatten)]
       end
@@ -22,7 +22,7 @@ module Boards
       private
 
       def metadata_fields
-        { size: 'COUNT(*)' }
+        {size: "COUNT(*)"}
       end
 
       # We memoize the query here since the finder methods we use are quite complex. This does not memoize the result of the query.
@@ -70,7 +70,7 @@ module Boards
       end
 
       def set_state
-        params[:state] = list && list.closed? ? 'closed' : 'opened'
+        params[:state] = list && list.closed? ? "closed" : "opened"
       end
 
       def set_scope
@@ -91,7 +91,7 @@ module Boards
       def without_board_labels(issues)
         return issues unless board_label_ids.any?
 
-        issues.where.not('EXISTS (?)', issues_label_links.limit(1))
+        issues.where.not("EXISTS (?)", issues_label_links.limit(1))
       end
       # rubocop: enable CodeReuse/ActiveRecord
 
@@ -103,7 +103,7 @@ module Boards
 
       # rubocop: disable CodeReuse/ActiveRecord
       def with_list_label(issues)
-        issues.where('EXISTS (?)', LabelLink.where("label_links.target_type = 'Issue' AND label_links.target_id = issues.id")
+        issues.where("EXISTS (?)", LabelLink.where("label_links.target_type = 'Issue' AND label_links.target_id = issues.id")
                                             .where("label_links.label_id = ?", list.label_id).limit(1))
       end
       # rubocop: enable CodeReuse/ActiveRecord

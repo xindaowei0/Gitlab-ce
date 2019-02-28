@@ -13,7 +13,7 @@ module Gitlab
             def initialize(params, context = {})
               @location = params[:file]
               @project_name = params[:project]
-              @ref_name = params[:ref] || 'HEAD'
+              @ref_name = params[:ref] || "HEAD"
 
               super
             end

@@ -16,8 +16,6 @@ class SearchService
       if params[:project_id].present?
         the_project = Project.find_by(id: params[:project_id])
         can?(current_user, :read_project, the_project) ? the_project : nil
-      else
-        nil
       end
   end
   # rubocop: enable CodeReuse/ActiveRecord
@@ -30,8 +28,6 @@ class SearchService
       if params[:group_id].present?
         the_group = Group.find_by(id: params[:group_id])
         can?(current_user, :read_group, the_group) ? the_group : nil
-      else
-        nil
       end
   end
   # rubocop: enable CodeReuse/ActiveRecord
@@ -39,7 +35,7 @@ class SearchService
   def show_snippets?
     return @show_snippets if defined?(@show_snippets)
 
-    @show_snippets = params[:snippets] == 'true'
+    @show_snippets = params[:snippets] == "true"
   end
 
   delegate :scope, to: :search_service

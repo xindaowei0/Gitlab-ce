@@ -22,7 +22,7 @@ module Gitlab
         issues_and_diff_notes: Stage::ImportIssuesAndDiffNotesWorker,
         notes: Stage::ImportNotesWorker,
         lfs_objects: Stage::ImportLfsObjectsWorker,
-        finish: Stage::FinishImportWorker
+        finish: Stage::FinishImportWorker,
       }.freeze
 
       # project_id - The ID of the project being imported.

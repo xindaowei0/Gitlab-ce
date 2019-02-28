@@ -60,13 +60,13 @@ class IssuableBaseService < BaseService
     milestone_id = params[:milestone_id]
     return unless milestone_id
 
-    params[:milestone_id] = '' if milestone_id == IssuableFinder::NONE
+    params[:milestone_id] = "" if milestone_id == IssuableFinder::NONE
     groups = project.group&.self_and_ancestors&.select(:id)
 
     milestone =
       Milestone.for_projects_and_groups([project.id], groups).find_by_id(milestone_id)
 
-    params[:milestone_id] = '' unless milestone
+    params[:milestone_id] = "" unless milestone
   end
 
   def filter_labels
@@ -89,7 +89,7 @@ class IssuableBaseService < BaseService
 
     return unless labels
 
-    params[:label_ids] = labels.split(",").map do |label_name|
+    params[:label_ids] = labels.split(",").map { |label_name|
       label = Labels::FindOrCreateService.new(
         current_user,
         parent,
@@ -98,7 +98,7 @@ class IssuableBaseService < BaseService
       ).execute
 
       label.try(:id)
-    end.compact
+    }.compact
   end
 
   def process_label_ids(attributes, existing_label_ids: nil)
@@ -224,7 +224,7 @@ class IssuableBaseService < BaseService
         issuable.create_new_cross_references!(current_user)
         execute_hooks(
           issuable,
-          'update',
+          "update",
           old_associations: old_associations
         )
 
@@ -254,7 +254,7 @@ class IssuableBaseService < BaseService
         handle_task_changes(issuable)
         invalidate_cache_counts(issuable, users: issuable.assignees.to_a)
         after_update(issuable)
-        execute_hooks(issuable, 'update', old_associations: nil)
+        execute_hooks(issuable, "update", old_associations: nil)
       end
     end
 
@@ -268,9 +268,9 @@ class IssuableBaseService < BaseService
     return unless update_task_params
 
     tasklist_toggler = TaskListToggleService.new(issuable.description, issuable.description_html,
-                                                 line_source: update_task_params[:line_source],
-                                                 line_number: update_task_params[:line_number].to_i,
-                                                 toggle_as_checked: update_task_params[:checked])
+      line_source: update_task_params[:line_source],
+      line_number: update_task_params[:line_number].to_i,
+      toggle_as_checked: update_task_params[:checked])
 
     unless tasklist_toggler.execute
       # if we make it here, the data is much newer than we thought it was - fail fast
@@ -300,18 +300,18 @@ class IssuableBaseService < BaseService
 
   def change_state(issuable)
     case params.delete(:state_event)
-    when 'reopen'
+    when "reopen"
       reopen_service.new(project, current_user, {}).execute(issuable)
-    when 'close'
+    when "close"
       close_service.new(project, current_user, {}).execute(issuable)
     end
   end
 
   def change_subscription(issuable)
     case params.delete(:subscription_event)
-    when 'subscribe'
+    when "subscribe"
       issuable.subscribe(current_user, project)
-    when 'unsubscribe'
+    when "unsubscribe"
       issuable.unsubscribe(current_user, project)
     end
   end
@@ -319,9 +319,9 @@ class IssuableBaseService < BaseService
   # rubocop: disable CodeReuse/ActiveRecord
   def change_todo(issuable)
     case params.delete(:todo_event)
-    when 'add'
+    when "add"
       todo_service.mark_todo(issuable, current_user)
-    when 'done'
+    when "done"
       todo = TodosFinder.new(current_user).find_by(target: issuable)
       todo_service.mark_todos_as_done_by_ids(todo, current_user) if todo
     end
@@ -341,7 +341,7 @@ class IssuableBaseService < BaseService
       {
         labels: issuable.labels.to_a,
         mentioned_users: issuable.mentioned_users.to_a,
-        assignees: issuable.assignees.to_a
+        assignees: issuable.assignees.to_a,
       }
     associations[:total_time_spent] = issuable.total_time_spent if issuable.respond_to?(:total_time_spent)
 
@@ -351,9 +351,9 @@ class IssuableBaseService < BaseService
   def has_changes?(issuable, old_labels: [], old_assignees: [])
     valid_attrs = [:title, :description, :assignee_id, :milestone_id, :target_branch]
 
-    attrs_changed = valid_attrs.any? do |attr|
+    attrs_changed = valid_attrs.any? { |attr|
       issuable.previous_changes.include?(attr.to_s)
-    end
+    }
 
     labels_changed = issuable.labels != old_labels
 
@@ -377,7 +377,7 @@ class IssuableBaseService < BaseService
   end
 
   # override if needed
-  def execute_hooks(issuable, action = 'open', params = {})
+  def execute_hooks(issuable, action = "open", params = {})
   end
 
   def update_project_counter_caches?(issuable)

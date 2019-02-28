@@ -6,7 +6,7 @@ module Projects
 
     DestroyError = Class.new(StandardError)
 
-    DELETED_FLAG = '+deleted'.freeze
+    DELETED_FLAG = "+deleted"
     REPO_REMOVAL_DELAY = 5.minutes.to_i
 
     def async_execute
@@ -61,11 +61,11 @@ module Projects
       flush_caches(@project)
 
       unless rollback_repository(removal_path(repo_path), repo_path)
-        raise_error('Failed to restore project repository. Please contact the administrator.')
+        raise_error("Failed to restore project repository. Please contact the administrator.")
       end
 
       unless rollback_repository(removal_path(wiki_path), wiki_path)
-        raise_error('Failed to restore wiki repository. Please contact the administrator.')
+        raise_error("Failed to restore wiki repository. Please contact the administrator.")
       end
     end
 
@@ -81,11 +81,11 @@ module Projects
 
     def trash_repositories!
       unless remove_repository(repo_path)
-        raise_error('Failed to remove project repository. Please try again or contact administrator.')
+        raise_error("Failed to remove project repository. Please try again or contact administrator.")
       end
 
       unless remove_repository(wiki_path)
-        raise_error('Failed to remove wiki repository. Please try again or contact administrator.')
+        raise_error("Failed to remove wiki repository. Please try again or contact administrator.")
       end
     end
 
@@ -96,10 +96,10 @@ module Projects
       new_path = removal_path(path)
 
       if mv_repository(path, new_path)
-        log_info(%Q{Repository "#{path}" moved to "#{new_path}" for project "#{project.full_path}"})
+        log_info(%(Repository "#{path}" moved to "#{new_path}" for project "#{project.full_path}"))
 
         project.run_after_commit do
-          GitlabShellWorker.perform_in(REPO_REMOVAL_DELAY, :remove_repository, self.repository_storage, new_path)
+          GitlabShellWorker.perform_in(REPO_REMOVAL_DELAY, :remove_repository, repository_storage, new_path)
         end
       else
         false
@@ -125,7 +125,7 @@ module Projects
 
     # rubocop: disable CodeReuse/ActiveRecord
     def repo_exists?(path)
-      gitlab_shell.exists?(project.repository_storage, path + '.git')
+      gitlab_shell.exists?(project.repository_storage, path + ".git")
     end
     # rubocop: enable CodeReuse/ActiveRecord
 
@@ -148,7 +148,7 @@ module Projects
 
     def attempt_destroy_transaction(project)
       unless remove_registry_tags
-        raise_error('Failed to remove some tags in project container registry. Please try again or contact administrator.')
+        raise_error("Failed to remove some tags in project container registry. Please try again or contact administrator.")
       end
 
       project.leave_pool_repository

@@ -20,7 +20,7 @@ module ProjectForksHelper
     # Avoid creating a repository
     unless create_repository
       allow(RepositoryForkWorker).to receive(:perform_async).and_return(true)
-      shell = double('gitlab_shell', fork_repository: true)
+      shell = double("gitlab_shell", fork_repository: true)
       allow(service).to receive(:gitlab_shell).and_return(shell)
     end
 
@@ -46,8 +46,8 @@ module ProjectForksHelper
   def fork_project_with_submodules(project, user = nil, params = {})
     forked_project = fork_project(project, user, params)
     TestEnv.copy_repo(forked_project,
-                      bare_repo: TestEnv.forked_repo_path_bare,
-                      refs: TestEnv::FORKED_BRANCH_SHA)
+      bare_repo: TestEnv.forked_repo_path_bare,
+      refs: TestEnv::FORKED_BRANCH_SHA)
     forked_project.repository.after_import
     forked_project
   end

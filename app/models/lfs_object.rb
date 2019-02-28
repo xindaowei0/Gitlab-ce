@@ -18,7 +18,7 @@ class LfsObject < ActiveRecord::Base
   def update_file_store
     # The file.object_store is set during `uploader.store!`
     # which happens after object is inserted/updated
-    self.update_column(:file_store, file.object_store)
+    update_column(:file_store, file.object_store)
   end
 
   def project_allowed_access?(project)
@@ -32,8 +32,8 @@ class LfsObject < ActiveRecord::Base
   # rubocop: disable DestroyAll
   def self.destroy_unreferenced
     joins("LEFT JOIN lfs_objects_projects ON lfs_objects_projects.lfs_object_id = #{table_name}.id")
-        .where(lfs_objects_projects: { id: nil })
-        .destroy_all
+      .where(lfs_objects_projects: {id: nil})
+      .destroy_all
   end
   # rubocop: enable DestroyAll
 

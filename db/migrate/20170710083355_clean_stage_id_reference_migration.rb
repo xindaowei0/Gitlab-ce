@@ -9,7 +9,7 @@ class CleanStageIdReferenceMigration < ActiveRecord::Migration[4.2]
   # `MigrateStageIdReferenceInBackground` background migration cleanup.
   #
   def up
-    Gitlab::BackgroundMigration.steal('MigrateBuildStageIdReference')
+    Gitlab::BackgroundMigration.steal("MigrateBuildStageIdReference")
   end
 
   def down

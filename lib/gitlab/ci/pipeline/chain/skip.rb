@@ -8,7 +8,7 @@ module Gitlab
           include ::Gitlab::Utils::StrongMemoize
 
           SKIP_PATTERN = /\[(ci[ _-]skip|skip[ _-]ci)\]/i
-          SKIP_PUSH_OPTION = 'ci.skip'
+          SKIP_PUSH_OPTION = "ci.skip"
 
           def perform!
             if skipped?

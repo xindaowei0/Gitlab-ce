@@ -10,7 +10,7 @@ class AddForeignKeyPipelineSchedulesAndPipelines < ActiveRecord::Migration[4.2]
       if Gitlab::Database.mysql?
         :nullify
       else
-        'SET NULL'
+        "SET NULL"
       end
 
     add_concurrent_foreign_key :ci_pipelines, :ci_pipeline_schedules,

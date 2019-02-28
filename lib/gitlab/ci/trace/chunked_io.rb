@@ -15,7 +15,7 @@ module Gitlab
         attr_reader :tell, :size
         attr_reader :chunk_data, :chunk_range
 
-        alias_method :pos, :tell
+        alias pos tell
 
         def initialize(build, &block)
           @build = build
@@ -50,7 +50,7 @@ module Gitlab
               -1
             end
 
-          raise ArgumentError, 'new position is outside of file' if new_pos < 0 || new_pos > size
+          raise ArgumentError, "new position is outside of file" if new_pos < 0 || new_pos > size
 
           @tell = new_pos
         end
@@ -88,9 +88,7 @@ module Gitlab
           out = out.join
 
           # If outbuf is passed, we put the output into the buffer. This supports IO.copy_stream functionality
-          if outbuf
-            outbuf.replace(out)
-          end
+          outbuf&.replace(out)
 
           out
         end
@@ -141,14 +139,14 @@ module Gitlab
 
         # rubocop: disable CodeReuse/ActiveRecord
         def truncate(offset)
-          raise ArgumentError, 'Outside of file' if offset > size || offset < 0
+          raise ArgumentError, "Outside of file" if offset > size || offset < 0
           return if offset == size # Skip the following process as it doesn't affect anything
 
           @tell = offset
           @size = offset
 
           # remove all next chunks
-          trace_chunks.where('chunk_index > ?', chunk_index).fast_destroy_all
+          trace_chunks.where("chunk_index > ?", chunk_index).fast_destroy_all
 
           # truncate current chunk
           current_chunk.truncate(chunk_offset)

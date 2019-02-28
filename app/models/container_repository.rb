@@ -5,8 +5,8 @@ class ContainerRepository < ActiveRecord::Base
 
   belongs_to :project
 
-  validates :name, length: { minimum: 0, allow_nil: false }
-  validates :name, uniqueness: { scope: :project_id }
+  validates :name, length: {minimum: 0, allow_nil: false}
+  validates :name, uniqueness: {scope: :project_id}
 
   delegate :client, to: :registry
 
@@ -27,7 +27,7 @@ class ContainerRepository < ActiveRecord::Base
 
   def path
     @path ||= [project.full_path, name]
-      .select(&:present?).join('/').downcase
+      .select(&:present?).join("/").downcase
   end
 
   def location
@@ -43,10 +43,10 @@ class ContainerRepository < ActiveRecord::Base
   end
 
   def tags
-    return [] unless manifest && manifest['tags']
+    return [] unless manifest && manifest["tags"]
 
     strong_memoize(:tags) do
-      manifest['tags'].sort.map do |tag|
+      manifest["tags"].sort.map do |tag|
         ContainerRegistry::Tag.new(self, tag)
       end
     end
@@ -70,13 +70,13 @@ class ContainerRepository < ActiveRecord::Base
     digests = tags.map { |tag| tag.digest }.to_set
 
     digests.all? do |digest|
-      client.delete_repository_tag(self.path, digest)
+      client.delete_repository_tag(path, digest)
     end
   end
 
   def self.build_from_path(path)
-    self.new(project: path.repository_project,
-             name: path.repository_name)
+    new(project: path.repository_project,
+        name: path.repository_name)
   end
 
   def self.create_from_path!(path)
@@ -84,6 +84,6 @@ class ContainerRepository < ActiveRecord::Base
   end
 
   def self.build_root_repository(project)
-    self.new(project: project, name: '')
+    new(project: project, name: "")
   end
 end

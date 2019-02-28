@@ -46,7 +46,7 @@ module Gitlab
 
       # Build a hash of { attribute => encrypted column name }
       def expand_attributes(klass, attributes)
-        expanded = attributes.flat_map do |attribute|
+        expanded = attributes.flat_map { |attribute|
           attr_config = klass.encrypted_attributes[attribute]
           crypt_column_name = attr_config&.fetch(:attribute)
 
@@ -62,7 +62,7 @@ module Gitlab
             klass.column_names.include?(crypt_column_name.to_s)
 
           [attribute, crypt_column_name]
-        end
+        }
 
         Hash[*expanded]
       end

@@ -135,10 +135,10 @@ module Gitlab
       # Returns true when the key was overwritten, false otherwise.
       def self.write_if_greater(raw_key, value, timeout: TIMEOUT)
         key = cache_key_for(raw_key)
-        val = Redis::Cache.with do |redis|
+        val = Redis::Cache.with { |redis|
           redis
             .eval(WRITE_IF_GREATER_SCRIPT, keys: [key], argv: [value, timeout])
-        end
+        }
 
         val ? true : false
       end

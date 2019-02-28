@@ -57,7 +57,7 @@ describe "User interacts with deploy keys", :js do
         visit(project_deploy_keys_path(project))
 
         page.within(".deploy-keys") do
-          find('.js-deployKeys-tab-available_project_keys').click
+          find(".js-deployKeys-tab-available_project_keys").click
 
           expect(page).to have_content(deploy_key.title)
           expect(find(".js-deployKeys-tab-available_project_keys .badge")).to have_content("1")

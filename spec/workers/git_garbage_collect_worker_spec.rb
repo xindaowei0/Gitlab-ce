@@ -1,6 +1,6 @@
-require 'fileutils'
+require "fileutils"
 
-require 'spec_helper'
+require "spec_helper"
 
 describe GitGarbageCollectWorker do
   include GitHelpers
@@ -13,7 +13,7 @@ describe GitGarbageCollectWorker do
   subject { described_class.new }
 
   describe "#perform" do
-    context 'with active lease_uuid' do
+    context "with active lease_uuid" do
       before do
         allow(subject).to receive(:get_lease_uuid).and_return(lease_uuid)
       end
@@ -30,19 +30,19 @@ describe GitGarbageCollectWorker do
         subject.perform(project.id, :gc, lease_key, lease_uuid)
       end
 
-      it 'handles gRPC errors' do
+      it "handles gRPC errors" do
         expect_any_instance_of(Gitlab::GitalyClient::RepositoryService).to receive(:garbage_collect).and_raise(GRPC::NotFound)
 
         expect { subject.perform(project.id, :gc, lease_key, lease_uuid) }.to raise_exception(Gitlab::Git::Repository::NoRepository)
       end
     end
 
-    context 'with different lease than the active one' do
+    context "with different lease than the active one" do
       before do
         allow(subject).to receive(:get_lease_uuid).and_return(SecureRandom.uuid)
       end
 
-      it 'returns silently' do
+      it "returns silently" do
         expect_any_instance_of(Repository).not_to receive(:after_create_branch).and_call_original
         expect_any_instance_of(Repository).not_to receive(:branch_names).and_call_original
         expect_any_instance_of(Repository).not_to receive(:has_visible_content?).and_call_original
@@ -51,12 +51,12 @@ describe GitGarbageCollectWorker do
       end
     end
 
-    context 'with no active lease' do
+    context "with no active lease" do
       before do
         allow(subject).to receive(:get_lease_uuid).and_return(false)
       end
 
-      context 'when is able to get the lease' do
+      context "when is able to get the lease" do
         before do
           allow(subject).to receive(:try_obtain_lease).and_return(SecureRandom.uuid)
         end
@@ -72,11 +72,11 @@ describe GitGarbageCollectWorker do
           subject.perform(project.id)
         end
 
-        context 'when the repository has joined a pool' do
+        context "when the repository has joined a pool" do
           let!(:pool) { create(:pool_repository, :ready) }
           let(:project) { pool.source_project }
 
-          it 'ensures the repositories are linked' do
+          it "ensures the repositories are linked" do
             expect_any_instance_of(PoolRepository).to receive(:link_repository).once
 
             subject.perform(project.id)
@@ -84,12 +84,12 @@ describe GitGarbageCollectWorker do
         end
       end
 
-      context 'when no lease can be obtained' do
+      context "when no lease can be obtained" do
         before do
           expect(subject).to receive(:try_obtain_lease).and_return(false)
         end
 
-        it 'returns silently' do
+        it "returns silently" do
           expect(subject).not_to receive(:command)
           expect_any_instance_of(Repository).not_to receive(:after_create_branch).and_call_original
           expect_any_instance_of(Repository).not_to receive(:branch_names).and_call_original
@@ -126,19 +126,19 @@ describe GitGarbageCollectWorker do
       end
     end
 
-    shared_examples 'gc tasks' do
+    shared_examples "gc tasks" do
       before do
         allow(subject).to receive(:get_lease_uuid).and_return(lease_uuid)
         allow(subject).to receive(:bitmaps_enabled?).and_return(bitmaps_enabled)
       end
 
-      it 'incremental repack adds a new packfile' do
+      it "incremental repack adds a new packfile" do
         create_objects(project)
         before_packs = packs(project)
 
         expect(before_packs.count).to be >= 1
 
-        subject.perform(project.id, 'incremental_repack', lease_key, lease_uuid)
+        subject.perform(project.id, "incremental_repack", lease_key, lease_uuid)
         after_packs = packs(project)
 
         # Exactly one new pack should have been created
@@ -148,14 +148,14 @@ describe GitGarbageCollectWorker do
         expect(before_packs & after_packs).to eq(before_packs)
       end
 
-      it 'full repack consolidates into 1 packfile' do
+      it "full repack consolidates into 1 packfile" do
         create_objects(project)
-        subject.perform(project.id, 'incremental_repack', lease_key, lease_uuid)
+        subject.perform(project.id, "incremental_repack", lease_key, lease_uuid)
         before_packs = packs(project)
 
         expect(before_packs.count).to be >= 2
 
-        subject.perform(project.id, 'full_repack', lease_key, lease_uuid)
+        subject.perform(project.id, "full_repack", lease_key, lease_uuid)
         after_packs = packs(project)
 
         expect(after_packs.count).to eq(1)
@@ -166,14 +166,14 @@ describe GitGarbageCollectWorker do
         expect(File.exist?(bitmap_path(after_packs.first))).to eq(bitmaps_enabled)
       end
 
-      it 'gc consolidates into 1 packfile and updates packed-refs' do
+      it "gc consolidates into 1 packfile and updates packed-refs" do
         create_objects(project)
         before_packs = packs(project)
         before_packed_refs = packed_refs(project)
 
         expect(before_packs.count).to be >= 1
 
-        subject.perform(project.id, 'gc', lease_key, lease_uuid)
+        subject.perform(project.id, "gc", lease_key, lease_uuid)
         after_packed_refs = packed_refs(project)
         after_packs = packs(project)
 
@@ -188,23 +188,23 @@ describe GitGarbageCollectWorker do
         expect(File.exist?(bitmap_path(after_packs.first))).to eq(bitmaps_enabled)
       end
 
-      it 'cleans up repository after finishing' do
+      it "cleans up repository after finishing" do
         expect_any_instance_of(Project).to receive(:cleanup).and_call_original
 
-        subject.perform(project.id, 'gc', lease_key, lease_uuid)
+        subject.perform(project.id, "gc", lease_key, lease_uuid)
       end
     end
 
-    context 'with bitmaps enabled' do
+    context "with bitmaps enabled" do
       let(:bitmaps_enabled) { true }
 
-      include_examples 'gc tasks'
+      include_examples "gc tasks"
     end
 
-    context 'with bitmaps disabled' do
+    context "with bitmaps disabled" do
       let(:bitmaps_enabled) { false }
 
-      include_examples 'gc tasks'
+      include_examples "gc tasks"
     end
   end
 
@@ -215,8 +215,8 @@ describe GitGarbageCollectWorker do
     new_commit_sha = Rugged::Commit.create(
       rugged,
       message: "hello world #{SecureRandom.hex(6)}",
-      author: Gitlab::Git.committer_hash(email: 'foo@bar', name: 'baz'),
-      committer: Gitlab::Git.committer_hash(email: 'foo@bar', name: 'baz'),
+      author: Gitlab::Git.committer_hash(email: "foo@bar", name: "baz"),
+      committer: Gitlab::Git.committer_hash(email: "foo@bar", name: "baz"),
       tree: old_commit.tree,
       parents: [old_commit]
     )
@@ -236,6 +236,6 @@ describe GitGarbageCollectWorker do
   end
 
   def bitmap_path(pack)
-    pack.sub(/\.pack\z/, '.bitmap')
+    pack.sub(/\.pack\z/, ".bitmap")
   end
 end

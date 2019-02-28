@@ -1,6 +1,6 @@
-require 'rails_helper'
+require "rails_helper"
 
-describe 'Merge request > User sees MR from deleted forked project', :js do
+describe "Merge request > User sees MR from deleted forked project", :js do
   include ProjectForksHelper
 
   let(:project) { create(:project, :public, :repository) }
@@ -9,7 +9,7 @@ describe 'Merge request > User sees MR from deleted forked project', :js do
   let!(:merge_request) do
     create(:merge_request_with_diffs, source_project: forked_project,
                                       target_project: project,
-                                      description: 'Test merge request')
+                                      description: "Test merge request")
   end
 
   before do
@@ -19,8 +19,8 @@ describe 'Merge request > User sees MR from deleted forked project', :js do
     visit project_merge_request_path(project, merge_request)
   end
 
-  it 'user can access merge request' do
-    expect(page).to have_content 'Test merge request'
+  it "user can access merge request" do
+    expect(page).to have_content "Test merge request"
     expect(page).to have_content "(removed):#{merge_request.source_branch}"
   end
 end

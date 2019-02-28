@@ -64,9 +64,9 @@ module Participable
   private
 
   def all_participants
-    @all_participants ||= Hash.new do |hash, user|
+    @all_participants ||= Hash.new { |hash, user|
       hash[user] = raw_participants(user)
-    end
+    }
   end
 
   def raw_participants(current_user = nil)

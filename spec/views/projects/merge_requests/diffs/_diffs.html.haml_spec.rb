@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'projects/merge_requests/diffs/_diffs.html.haml' do
+describe "projects/merge_requests/diffs/_diffs.html.haml" do
   include Devise::Test::ControllerHelpers
 
   let(:user) { create(:user) }
@@ -20,7 +20,7 @@ describe 'projects/merge_requests/diffs/_diffs.html.haml' do
     assign(:notes, [])
   end
 
-  context 'for a commit' do
+  context "for a commit" do
     let(:commit) { merge_request.commits.last }
 
     before do

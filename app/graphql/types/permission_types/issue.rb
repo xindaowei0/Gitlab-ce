@@ -3,12 +3,12 @@
 module Types
   module PermissionTypes
     class Issue < BasePermissionType
-      description 'Check permissions for the current user on a issue'
-      graphql_name 'IssuePermissions'
+      description "Check permissions for the current user on a issue"
+      graphql_name "IssuePermissions"
 
       abilities :read_issue, :admin_issue,
-                :update_issue, :create_note,
-                :reopen_issue
+        :update_issue, :create_note,
+        :reopen_issue
     end
   end
 end

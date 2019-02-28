@@ -9,32 +9,32 @@ module API
     before { authenticate! }
 
     params do
-      requires :id, type: String, desc: 'The project ID'
+      requires :id, type: String, desc: "The project ID"
     end
     resource :projects, requirements: API::NAMESPACE_OR_PROJECT_REQUIREMENTS do
-      desc 'Get all environments of the project' do
-        detail 'This feature was introduced in GitLab 8.11.'
+      desc "Get all environments of the project" do
+        detail "This feature was introduced in GitLab 8.11."
         success Entities::Environment
       end
       params do
         use :pagination
       end
-      get ':id/environments' do
+      get ":id/environments" do
         authorize! :read_environment, user_project
 
         present paginate(user_project.environments), with: Entities::Environment
       end
 
-      desc 'Creates a new environment' do
-        detail 'This feature was introduced in GitLab 8.11.'
+      desc "Creates a new environment" do
+        detail "This feature was introduced in GitLab 8.11."
         success Entities::Environment
       end
       params do
-        requires :name,           type: String,   desc: 'The name of the environment to be created'
-        optional :external_url,   type: String,   desc: 'URL on which this deployment is viewable'
-        optional :slug, absence: { message: "is automatically generated and cannot be changed" }
+        requires :name,           type: String,   desc: "The name of the environment to be created"
+        optional :external_url,   type: String,   desc: "URL on which this deployment is viewable"
+        optional :slug, absence: {message: "is automatically generated and cannot be changed"}
       end
-      post ':id/environments' do
+      post ":id/environments" do
         authorize! :create_environment, user_project
 
         environment = user_project.environments.create(declared_params)
@@ -46,17 +46,17 @@ module API
         end
       end
 
-      desc 'Updates an existing environment' do
-        detail 'This feature was introduced in GitLab 8.11.'
+      desc "Updates an existing environment" do
+        detail "This feature was introduced in GitLab 8.11."
         success Entities::Environment
       end
       params do
-        requires :environment_id, type: Integer,  desc: 'The environment ID'
-        optional :name,           type: String,   desc: 'The new environment name'
-        optional :external_url,   type: String,   desc: 'The new URL on which this deployment is viewable'
-        optional :slug, absence: { message: "is automatically generated and cannot be changed" }
+        requires :environment_id, type: Integer,  desc: "The environment ID"
+        optional :name,           type: String,   desc: "The new environment name"
+        optional :external_url,   type: String,   desc: "The new URL on which this deployment is viewable"
+        optional :slug, absence: {message: "is automatically generated and cannot be changed"}
       end
-      put ':id/environments/:environment_id' do
+      put ":id/environments/:environment_id" do
         authorize! :update_environment, user_project
 
         environment = user_project.environments.find(params[:environment_id])
@@ -69,14 +69,14 @@ module API
         end
       end
 
-      desc 'Deletes an existing environment' do
-        detail 'This feature was introduced in GitLab 8.11.'
+      desc "Deletes an existing environment" do
+        detail "This feature was introduced in GitLab 8.11."
         success Entities::Environment
       end
       params do
-        requires :environment_id, type: Integer, desc: 'The environment ID'
+        requires :environment_id, type: Integer, desc: "The environment ID"
       end
-      delete ':id/environments/:environment_id' do
+      delete ":id/environments/:environment_id" do
         authorize! :update_environment, user_project
 
         environment = user_project.environments.find(params[:environment_id])
@@ -84,13 +84,13 @@ module API
         destroy_conditionally!(environment)
       end
 
-      desc 'Stops an existing environment' do
+      desc "Stops an existing environment" do
         success Entities::Environment
       end
       params do
-        requires :environment_id, type: Integer, desc: 'The environment ID'
+        requires :environment_id, type: Integer, desc: "The environment ID"
       end
-      post ':id/environments/:environment_id/stop' do
+      post ":id/environments/:environment_id/stop" do
         authorize! :read_environment, user_project
 
         environment = user_project.environments.find(params[:environment_id])

@@ -8,14 +8,14 @@ module IssuableCollectionsAction
   # rubocop:disable Gitlab/ModuleWithInstanceVariables
   def issues
     @issues = issuables_collection
-              .non_archived
-              .page(params[:page])
+      .non_archived
+      .page(params[:page])
 
     @issuable_meta_data = issuable_meta_data(@issues, collection_type)
 
     respond_to do |format|
       format.html
-      format.atom { render layout: 'xml.atom' }
+      format.atom { render layout: "xml.atom" }
     end
   end
 
@@ -34,23 +34,19 @@ module IssuableCollectionsAction
 
   def issuable_sorting_field
     case action_name
-    when 'issues'
+    when "issues"
       Issue::SORTING_PREFERENCE_FIELD
-    when 'merge_requests'
+    when "merge_requests"
       MergeRequest::SORTING_PREFERENCE_FIELD
-    else
-      nil
     end
   end
 
   def finder_type
     case action_name
-    when 'issues', 'issues_calendar'
+    when "issues", "issues_calendar"
       IssuesFinder
-    when 'merge_requests'
+    when "merge_requests"
       MergeRequestsFinder
-    else
-      nil
     end
   end
 

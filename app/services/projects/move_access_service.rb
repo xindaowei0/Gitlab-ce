@@ -9,7 +9,7 @@ module Projects
         if @project.namespace != source_project.namespace
           @project.run_after_commit do
             source_project.namespace.refresh_project_authorizations
-            self.namespace.refresh_project_authorizations
+            namespace.refresh_project_authorizations
           end
         end
 

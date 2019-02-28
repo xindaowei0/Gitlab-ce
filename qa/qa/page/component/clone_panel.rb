@@ -5,7 +5,7 @@ module QA
     module Component
       module ClonePanel
         def self.included(base)
-          base.view 'app/views/projects/buttons/_clone.html.haml' do
+          base.view "app/views/projects/buttons/_clone.html.haml" do
             element :clone_dropdown
             element :clone_options
             element :ssh_clone_url

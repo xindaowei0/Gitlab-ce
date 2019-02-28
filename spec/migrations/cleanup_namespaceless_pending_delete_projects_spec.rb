@@ -1,5 +1,5 @@
-require 'spec_helper'
-require Rails.root.join('db', 'post_migrate', '20170502101023_cleanup_namespaceless_pending_delete_projects.rb')
+require "spec_helper"
+require Rails.root.join("db", "post_migrate", "20170502101023_cleanup_namespaceless_pending_delete_projects.rb")
 
 describe CleanupNamespacelessPendingDeleteProjects, :migration, schema: 20180222043024 do
   let(:projects) { table(:projects) }
@@ -10,10 +10,10 @@ describe CleanupNamespacelessPendingDeleteProjects, :migration, schema: 20180222
     allow_any_instance_of(Project).to receive(:update_project_statistics).and_return(nil)
   end
 
-  describe '#up' do
-    it 'only cleans up pending delete projects' do
-      projects.create!(name: 'gitlab', path: 'gitlab-org/gitlab-ce', namespace_id: 1)
-      projects.create!(name: 'gitlab', path: 'gitlab-org/gitlab-ee', namespace_id: 2, pending_delete: true)
+  describe "#up" do
+    it "only cleans up pending delete projects" do
+      projects.create!(name: "gitlab", path: "gitlab-org/gitlab-ce", namespace_id: 1)
+      projects.create!(name: "gitlab", path: "gitlab-org/gitlab-ee", namespace_id: 2, pending_delete: true)
       project = Project.new(pending_delete: true, namespace_id: nil)
       project.save(validate: false)
 
@@ -22,9 +22,9 @@ describe CleanupNamespacelessPendingDeleteProjects, :migration, schema: 20180222
       described_class.new.up
     end
 
-    it 'does nothing when no pending delete projects without namespace found' do
-      projects.create!(name: 'gitlab', path: 'gitlab-org/gitlab-ce', namespace_id: 1)
-      projects.create!(name: 'gitlab', path: 'gitlab-org/gitlab-ee', namespace_id: 2, pending_delete: true)
+    it "does nothing when no pending delete projects without namespace found" do
+      projects.create!(name: "gitlab", path: "gitlab-org/gitlab-ce", namespace_id: 1)
+      projects.create!(name: "gitlab", path: "gitlab-org/gitlab-ee", namespace_id: 2, pending_delete: true)
 
       expect(NamespacelessProjectDestroyWorker).not_to receive(:bulk_perform_async)
 

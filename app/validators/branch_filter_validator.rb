@@ -14,10 +14,10 @@
 #
 class BranchFilterValidator < ActiveModel::EachValidator
   def validate_each(record, attribute, value)
-    value.squish! unless value.nil?
+    value&.squish!
 
     if value.present?
-      value_without_wildcards = value.tr('*', 'x')
+      value_without_wildcards = value.tr("*", "x")
 
       unless Gitlab::GitRefValidator.validate(value_without_wildcards)
         record.errors[attribute] << "is not a valid branch name"
@@ -32,6 +32,6 @@ class BranchFilterValidator < ActiveModel::EachValidator
   private
 
   def contains_wildcard?(value)
-    value.include?('*')
+    value.include?("*")
   end
 end

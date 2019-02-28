@@ -7,29 +7,29 @@ module QA
         class Edit < Page::Base
           include Page::Component::DropdownFilter
 
-          view 'app/assets/javascripts/ide/components/ide_tree.vue' do
+          view "app/assets/javascripts/ide/components/ide_tree.vue" do
             element :new_file
           end
 
-          view 'app/assets/javascripts/ide/components/ide_tree_list.vue' do
+          view "app/assets/javascripts/ide/components/ide_tree_list.vue" do
             element :file_list
           end
 
-          view 'app/assets/javascripts/ide/components/new_dropdown/modal.vue' do
+          view "app/assets/javascripts/ide/components/new_dropdown/modal.vue" do
             element :full_file_path
             element :template_list
           end
 
-          view 'app/assets/javascripts/ide/components/file_templates/bar.vue' do
+          view "app/assets/javascripts/ide/components/file_templates/bar.vue" do
             element :file_templates_bar
             element :file_template_dropdown
           end
 
-          view 'app/assets/javascripts/ide/components/file_templates/dropdown.vue' do
+          view "app/assets/javascripts/ide/components/file_templates/dropdown.vue" do
             element :dropdown_filter_input
           end
 
-          view 'app/assets/javascripts/ide/components/commit_sidebar/form.vue' do
+          view "app/assets/javascripts/ide/components/commit_sidebar/form.vue" do
             element :begin_commit_button
             element :commit_button
           end
@@ -43,11 +43,9 @@ module QA
           def create_new_file_from_template(file_name, template)
             click_element :new_file
             within_element(:template_list) do
-              begin
-                click_on file_name
-              rescue Capybara::ElementNotFound
-                raise ElementNotFound, %Q(Couldn't find file template named "#{file_name}". Please confirm that it is a valid option.)
-              end
+              click_on file_name
+            rescue Capybara::ElementNotFound
+              raise ElementNotFound, %(Couldn't find file template named "#{file_name}". Please confirm that it is a valid option.)
             end
 
             wait(reload: false) do
@@ -58,7 +56,7 @@ module QA
                 begin
                   click_on template
                 rescue Capybara::ElementNotFound
-                  raise ElementNotFound, %Q(Couldn't find template "#{template}" for #{file_name}. Please confirm that it exists in the list of templates.)
+                  raise ElementNotFound, %(Couldn't find template "#{template}" for #{file_name}. Please confirm that it exists in the list of templates.)
                 end
               end
             end
@@ -80,13 +78,13 @@ module QA
             # Retry the attempt to click :commit_button just in case part of the
             # animation is still in process even when the buttons have the
             # expected visibility.
-            commit_success_msg_shown = retry_until do
+            commit_success_msg_shown = retry_until {
               click_element :commit_button
 
               wait(reload: false) do
-                has_text?('Your changes have been committed')
+                has_text?("Your changes have been committed")
               end
-            end
+            }
 
             raise "The changes do not appear to have been committed successfully." unless commit_success_msg_shown
           end

@@ -1,15 +1,15 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Bitbucket::Page do
-  let(:response) { { 'values' => [{ 'username' => 'Ben' }], 'pagelen' => 2, 'next' => '' } }
+  let(:response) { {"values" => [{"username" => "Ben"}], "pagelen" => 2, "next" => ""} }
 
   before do
     # Autoloading hack
     Bitbucket::Representation::User.new({})
   end
 
-  describe '#items' do
-    it 'returns collection of needed objects' do
+  describe "#items" do
+    it "returns collection of needed objects" do
       page = described_class.new(response, :user)
 
       expect(page.items.first).to be_a(Bitbucket::Representation::User)
@@ -17,34 +17,34 @@ describe Bitbucket::Page do
     end
   end
 
-  describe '#attrs' do
-    it 'returns attributes' do
+  describe "#attrs" do
+    it "returns attributes" do
       page = described_class.new(response, :user)
 
       expect(page.attrs.keys).to include(:pagelen, :next)
     end
   end
 
-  describe '#next?' do
-    it 'returns true' do
+  describe "#next?" do
+    it "returns true" do
       page = described_class.new(response, :user)
 
       expect(page.next?).to be_truthy
     end
 
-    it 'returns false' do
-      response['next'] = nil
+    it "returns false" do
+      response["next"] = nil
       page = described_class.new(response, :user)
 
       expect(page.next?).to be_falsey
     end
   end
 
-  describe '#next' do
-    it 'returns next attribute' do
+  describe "#next" do
+    it "returns next attribute" do
       page = described_class.new(response, :user)
 
-      expect(page.next).to eq('')
+      expect(page.next).to eq("")
     end
   end
 end

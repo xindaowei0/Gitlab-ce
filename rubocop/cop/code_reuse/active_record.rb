@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative '../../code_reuse_helpers'
+require_relative "../../code_reuse_helpers"
 
 module RuboCop
   module Cop
@@ -9,7 +9,7 @@ module RuboCop
       class ActiveRecord < RuboCop::Cop::Cop
         include CodeReuseHelpers
 
-        MSG = 'This method can only be used inside an ActiveRecord model'
+        MSG = "This method can only be used inside an ActiveRecord model"
 
         # Various methods from ActiveRecord::Querying that are blacklisted. We
         # exclude some generic ones such as `any?` and `first`, as these may
@@ -62,7 +62,7 @@ module RuboCop
           take!: false,
           unscope: false,
           where: false,
-          with: true
+          with: true,
         }.freeze
 
         # Directories that allow the use of the blacklisted methods. These
@@ -113,7 +113,7 @@ module RuboCop
           WHITELISTED_DIRECTORIES.any? do |directory|
             path.start_with?(
               File.join(rails_root, directory),
-              File.join(rails_root, 'ee', directory)
+              File.join(rails_root, "ee", directory)
             )
           end
         end
@@ -149,7 +149,7 @@ module RuboCop
         end
 
         def indentation_of(node)
-          ' ' * node.loc.expression.source_line[/\A */].length
+          " " * node.loc.expression.source_line[/\A */].length
         end
 
         def surrounding_scope_of(node)

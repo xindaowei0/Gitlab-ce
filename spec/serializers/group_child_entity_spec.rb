@@ -1,10 +1,10 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe GroupChildEntity do
   include Gitlab::Routing.url_helpers
 
   let(:user) { create(:user) }
-  let(:request) { double('request') }
+  let(:request) { double("request") }
   let(:entity) { described_class.new(object, request: request) }
   subject(:json) { entity.as_json }
 
@@ -13,8 +13,8 @@ describe GroupChildEntity do
     stub_commonmark_sourcepos_disabled
   end
 
-  shared_examples 'group child json' do
-    it 'renders json' do
+  shared_examples "group child json" do
+    it "renders json" do
       is_expected.not_to be_nil
     end
 
@@ -36,47 +36,47 @@ describe GroupChildEntity do
     end
   end
 
-  describe 'for a project' do
+  describe "for a project" do
     let(:object) do
       create(:project, :with_avatar,
-             description: 'Awesomeness')
+        description: "Awesomeness")
     end
 
     before do
       object.add_maintainer(user)
     end
 
-    it 'has the correct type' do
-      expect(json[:type]).to eq('project')
+    it "has the correct type" do
+      expect(json[:type]).to eq("project")
     end
 
-    it 'includes the star count' do
+    it "includes the star count" do
       expect(json[:star_count]).to be_present
     end
 
-    it 'has the correct edit path' do
+    it "has the correct edit path" do
       expect(json[:edit_path]).to eq(edit_project_path(object))
     end
 
-    it_behaves_like 'group child json'
+    it_behaves_like "group child json"
   end
 
-  describe 'for a group', :nested_groups do
-    let(:description) { 'Awesomeness' }
+  describe "for a group", :nested_groups do
+    let(:description) { "Awesomeness" }
     let(:object) do
       create(:group, :nested, :with_avatar,
-             description: description)
+        description: description)
     end
 
     before do
       object.add_owner(user)
     end
 
-    it 'has the correct type' do
-      expect(json[:type]).to eq('group')
+    it "has the correct type" do
+      expect(json[:type]).to eq("group")
     end
 
-    it 'counts projects and subgroups as children' do
+    it "counts projects and subgroups as children" do
       create(:project, namespace: object)
       create(:group, parent: object)
 
@@ -89,24 +89,24 @@ describe GroupChildEntity do
       end
     end
 
-    it 'allows an owner to leave when there is another one' do
+    it "allows an owner to leave when there is another one" do
       object.add_owner(create(:user))
 
       expect(json[:can_leave]).to be_truthy
     end
 
-    it 'has the correct edit path' do
+    it "has the correct edit path" do
       expect(json[:edit_path]).to eq(edit_group_path(object))
     end
 
-    context 'emoji in description' do
-      let(:description) { ':smile:' }
+    context "emoji in description" do
+      let(:description) { ":smile:" }
 
-      it 'has the correct markdown_description' do
+      it "has the correct markdown_description" do
         expect(json[:markdown_description]).to eq('<p dir="auto"><gl-emoji title="smiling face with open mouth and smiling eyes" data-name="smile" data-unicode-version="6.0">😄</gl-emoji></p>')
       end
     end
 
-    it_behaves_like 'group child json'
+    it_behaves_like "group child json"
   end
 end

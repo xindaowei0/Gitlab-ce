@@ -5,7 +5,7 @@ class CreateCiBuildTraceSectionNames < ActiveRecord::Migration[4.2]
 
   def up
     create_table :ci_build_trace_section_names do |t|
-      t.references :project, null: false, foreign_key: { on_delete: :cascade }
+      t.references :project, null: false, foreign_key: {on_delete: :cascade}
       t.string :name, null: false
     end
 

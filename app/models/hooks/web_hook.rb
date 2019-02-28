@@ -4,21 +4,21 @@ class WebHook < ActiveRecord::Base
   include Sortable
 
   attr_encrypted :token,
-                 mode:      :per_attribute_iv,
-                 algorithm: 'aes-256-gcm',
-                 key:       Settings.attr_encrypted_db_key_base_32
+    mode: :per_attribute_iv,
+    algorithm: "aes-256-gcm",
+    key: Settings.attr_encrypted_db_key_base_32
 
   attr_encrypted :url,
-                 mode:      :per_attribute_iv,
-                 algorithm: 'aes-256-gcm',
-                 key:       Settings.attr_encrypted_db_key_base_32
+    mode: :per_attribute_iv,
+    algorithm: "aes-256-gcm",
+    key: Settings.attr_encrypted_db_key_base_32
 
   has_many :web_hook_logs, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
 
-  validates :url, presence: true, public_url: { allow_localhost: lambda(&:allow_local_requests?),
-                                                allow_local_network: lambda(&:allow_local_requests?) }
+  validates :url, presence: true, public_url: {allow_localhost: lambda(&:allow_local_requests?),
+                                               allow_local_network: lambda(&:allow_local_requests?),}
 
-  validates :token, format: { without: /\n/ }
+  validates :token, format: {without: /\n/}
   validates :push_events_branch_filter, branch_filter: true
 
   # rubocop: disable CodeReuse/ServiceClass

@@ -13,7 +13,7 @@ class Snippets::NotesController < ApplicationController
   def note
     @note ||= snippet.notes.inc_relations_for_view.find(params[:id])
   end
-  alias_method :awardable, :note
+  alias awardable note
 
   def project
     nil
@@ -24,10 +24,10 @@ class Snippets::NotesController < ApplicationController
     PersonalSnippet.find_by(id: params[:snippet_id])
   end
   # rubocop: enable CodeReuse/ActiveRecord
-  alias_method :noteable, :snippet
+  alias noteable snippet
 
   def finder_params
-    params.merge(last_fetched_at: last_fetched_at, target_id: snippet.id, target_type: 'personal_snippet')
+    params.merge(last_fetched_at: last_fetched_at, target_id: snippet.id, target_type: "personal_snippet")
   end
 
   def authorize_read_snippet!

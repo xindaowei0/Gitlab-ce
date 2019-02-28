@@ -21,7 +21,7 @@ module Gitlab
         sha = commit.sha
         if prev_sha != sha
           groups << current_group if current_group
-          current_group = { commit: commit, lines: [] }
+          current_group = {commit: commit, lines: []}
         end
 
         line = highlighted_lines[i].html_safe if highlight

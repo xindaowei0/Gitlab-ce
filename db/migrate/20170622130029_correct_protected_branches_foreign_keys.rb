@@ -11,7 +11,7 @@ class CorrectProtectedBranchesForeignKeys < ActiveRecord::Migration[4.2]
 
   def up
     remove_foreign_key_without_error(:protected_branch_push_access_levels,
-                                     column: :protected_branch_id)
+      column: :protected_branch_id)
 
     execute <<-EOF
     DELETE FROM protected_branch_push_access_levels
@@ -24,8 +24,8 @@ class CorrectProtectedBranchesForeignKeys < ActiveRecord::Migration[4.2]
     EOF
 
     add_concurrent_foreign_key(:protected_branch_push_access_levels,
-                               :protected_branches,
-                               column: :protected_branch_id)
+      :protected_branches,
+      column: :protected_branch_id)
   end
 
   def down

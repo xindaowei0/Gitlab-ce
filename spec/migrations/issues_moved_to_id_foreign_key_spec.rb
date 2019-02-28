@@ -1,5 +1,5 @@
-require 'spec_helper'
-require Rails.root.join('db', 'migrate', '20171106151218_issues_moved_to_id_foreign_key.rb')
+require "spec_helper"
+require Rails.root.join("db", "migrate", "20171106151218_issues_moved_to_id_foreign_key.rb")
 
 # The schema version has to be far enough in advance to have the
 # only_mirror_protected_branches column in the projects table to create a
@@ -11,7 +11,7 @@ describe IssuesMovedToIdForeignKey, :migration, schema: 20171114150259 do
 
   subject { described_class.new }
 
-  it 'removes the orphaned moved_to_id' do
+  it "removes the orphaned moved_to_id" do
     subject.down
 
     issue_third.update(moved_to_id: 100000)

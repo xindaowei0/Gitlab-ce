@@ -9,13 +9,15 @@ class PruneOldEventsWorker
     # Contribution calendar shows maximum 12 months of events, we retain 2 years for data integrity.
     # Double nested query is used because MySQL doesn't allow DELETE subqueries on the same table.
     Event.unscoped.where(
-      '(id IN (SELECT id FROM (?) ids_to_remove))',
+      "(id IN (SELECT id FROM (?) ids_to_remove))",
       Event.unscoped.where(
-        'created_at < ?',
-        (2.years + 1.day).ago)
+        "created_at < ?",
+        (2.years + 1.day).ago
+      )
       .select(:id)
-      .limit(10_000))
-    .delete_all
+      .limit(10_000)
+    )
+      .delete_all
   end
   # rubocop: enable CodeReuse/ActiveRecord
 end

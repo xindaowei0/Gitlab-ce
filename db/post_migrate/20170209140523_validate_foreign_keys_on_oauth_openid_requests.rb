@@ -7,10 +7,10 @@ class ValidateForeignKeysOnOauthOpenidRequests < ActiveRecord::Migration[4.2]
 
   def up
     if Gitlab::Database.postgresql?
-      execute %q{
+      execute '
         ALTER TABLE "oauth_openid_requests"
           VALIDATE CONSTRAINT "fk_oauth_openid_requests_oauth_access_grants_access_grant_id";
-      }
+      '
     end
   end
 

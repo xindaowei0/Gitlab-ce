@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe AnalyticsIssueEntity do
   let(:user) { create(:user) }
@@ -9,7 +9,7 @@ describe AnalyticsIssueEntity do
       iid: "1",
       id: "1",
       created_at: "2016-11-12 15:04:02.948604",
-      author: user
+      author: user,
     }
   end
 
@@ -20,18 +20,18 @@ describe AnalyticsIssueEntity do
     described_class.new(entity_hash, request: request, project: project)
   end
 
-  context 'generic entity' do
+  context "generic entity" do
     subject { entity.as_json }
 
-    it 'contains the entity URL' do
+    it "contains the entity URL" do
       expect(subject).to include(:url)
     end
 
-    it 'contains the author' do
+    it "contains the author" do
       expect(subject).to include(:author)
     end
 
-    it 'does not contain sensitive information' do
+    it "does not contain sensitive information" do
       expect(subject).not_to include(/token/)
       expect(subject).not_to include(/variables/)
     end

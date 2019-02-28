@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'fileutils'
+require "fileutils"
 
 module Gitlab
   module Gfm
@@ -36,9 +36,9 @@ module Gitlab
       end
 
       def files
-        referenced_files = @text.scan(@pattern).map do
+        referenced_files = @text.scan(@pattern).map {
           find_file(@source_project, $~[:secret], $~[:file])
-        end
+        }
 
         referenced_files.compact.select(&:exists?)
       end

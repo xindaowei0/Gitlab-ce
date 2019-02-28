@@ -26,7 +26,7 @@ module Gitlab
       def error_message
         identity.validate
 
-        identity.errors.full_messages.join(', ')
+        identity.errors.full_messages.join(", ")
       end
 
       private
@@ -38,17 +38,17 @@ module Gitlab
       # rubocop: disable CodeReuse/ActiveRecord
       def identity
         @identity ||= current_user.identities
-                                  .with_extern_uid(provider, uid)
-                                  .first_or_initialize(extern_uid: uid)
+          .with_extern_uid(provider, uid)
+          .first_or_initialize(extern_uid: uid)
       end
       # rubocop: enable CodeReuse/ActiveRecord
 
       def provider
-        oauth['provider']
+        oauth["provider"]
       end
 
       def uid
-        oauth['uid']
+        oauth["uid"]
       end
     end
   end

@@ -37,7 +37,7 @@ module Gitlab
           end
 
           def value
-            return { name: @config } if string?
+            return {name: @config} if string?
             return @config if hash?
 
             {}

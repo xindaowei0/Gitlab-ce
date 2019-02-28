@@ -16,7 +16,7 @@ class GenerateProjectFeatureForProjects < ActiveRecord::Migration[4.2]
       INSERT INTO project_features
       (project_id, merge_requests_access_level, builds_access_level,
       issues_access_level, snippets_access_level, wiki_access_level)
-      (SELECT projects.id, #{enabled_values.join(',')} FROM projects LEFT OUTER JOIN project_features
+      (SELECT projects.id, #{enabled_values.join(",")} FROM projects LEFT OUTER JOIN project_features
       ON project_features.project_id = projects.id
       WHERE project_features.id IS NULL)
     EOF

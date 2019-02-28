@@ -6,7 +6,7 @@ class AddEnvironmentScopeToClusters < ActiveRecord::Migration[4.2]
   disable_ddl_transaction!
 
   def up
-    add_column_with_default(:clusters, :environment_scope, :string, default: '*')
+    add_column_with_default(:clusters, :environment_scope, :string, default: "*")
   end
 
   def down

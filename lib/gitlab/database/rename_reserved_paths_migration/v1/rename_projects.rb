@@ -18,7 +18,7 @@ module Gitlab
           def rename_project(project)
             old_full_path, new_full_path = rename_path_for_routable(project)
 
-            track_rename('project', old_full_path, new_full_path)
+            track_rename("project", old_full_path, new_full_path)
 
             move_project_folders(project, old_full_path, new_full_path)
           end
@@ -34,10 +34,10 @@ module Gitlab
           end
 
           def revert_renames
-            reverts_for_type('project') do |path_before_rename, current_path|
+            reverts_for_type("project") do |path_before_rename, current_path|
               matches_path = MigrationClasses::Route.arel_table[:path].matches(current_path)
               project = MigrationClasses::Project.joins(:route)
-                          .where(matches_path).first
+                .where(matches_path).first
 
               if project
                 perform_rename(project, current_path, path_before_rename)
@@ -54,8 +54,8 @@ module Gitlab
 
           def move_repository(project, old_path, new_path)
             unless gitlab_shell.mv_repository(project.repository_storage,
-                                              old_path,
-                                              new_path)
+              old_path,
+              new_path)
               Rails.logger.error "Error moving #{old_path} to #{new_path}"
             end
           end
@@ -64,7 +64,7 @@ module Gitlab
             return @projects_for_paths if @projects_for_paths
 
             with_paths = MigrationClasses::Route.arel_table[:path]
-                           .matches_any(path_patterns)
+              .matches_any(path_patterns)
 
             @projects_for_paths = MigrationClasses::Project.joins(:route).where(with_paths)
           end

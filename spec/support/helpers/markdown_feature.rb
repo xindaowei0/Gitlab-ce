@@ -12,7 +12,7 @@ class MarkdownFeature
 
   attr_reader :fixture_path
 
-  def initialize(fixture_path = Rails.root.join('spec/fixtures/markdown.md.erb'))
+  def initialize(fixture_path = Rails.root.join("spec/fixtures/markdown.md.erb"))
     @fixture_path = fixture_path
   end
 
@@ -60,29 +60,29 @@ class MarkdownFeature
 
   def commit_range
     @commit_range ||= begin
-      commit2 = project.commit('HEAD~3')
+      commit2 = project.commit("HEAD~3")
       CommitRange.new("#{commit.id}...#{commit2.id}", project)
     end
   end
 
   def simple_label
-    @simple_label ||= create(:label, name: 'gfm', project: project)
+    @simple_label ||= create(:label, name: "gfm", project: project)
   end
 
   def label
-    @label ||= create(:label, name: 'awaiting feedback', project: project)
+    @label ||= create(:label, name: "awaiting feedback", project: project)
   end
 
   def simple_milestone
-    @simple_milestone ||= create(:milestone, name: 'gfm-milestone', project: project)
+    @simple_milestone ||= create(:milestone, name: "gfm-milestone", project: project)
   end
 
   def milestone
-    @milestone ||= create(:milestone, name: 'next goal', project: project)
+    @milestone ||= create(:milestone, name: "next goal", project: project)
   end
 
   def group_milestone
-    @group_milestone ||= create(:milestone, name: 'group-milestone', group: group)
+    @group_milestone ||= create(:milestone, name: "group-milestone", group: group)
   end
 
   # Cross-references -----------------------------------------------------------
@@ -114,7 +114,7 @@ class MarkdownFeature
 
   def xcommit_range
     @xcommit_range ||= begin
-      xcommit2 = xproject.commit('HEAD~2')
+      xcommit2 = xproject.commit("HEAD~2")
       CommitRange.new("#{xcommit.id}...#{xcommit2.id}", xproject)
     end
   end

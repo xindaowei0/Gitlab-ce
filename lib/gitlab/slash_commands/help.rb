@@ -11,7 +11,7 @@ module Gitlab
       end
 
       def self.help_message
-        'help'
+        "help"
       end
 
       def self.allowed?(_project, _user)

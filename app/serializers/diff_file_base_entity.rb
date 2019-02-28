@@ -20,10 +20,10 @@ class DiffFileBaseEntity < Grape::Entity
     memoized_submodule_links(diff_file).last
   end
 
-  expose :edit_path, if: -> (_, options) { options[:merge_request] } do |diff_file|
+  expose :edit_path, if: ->(_, options) { options[:merge_request] } do |diff_file|
     merge_request = options[:merge_request]
 
-    options = merge_request.persisted? ? { from_merge_request_iid: merge_request.iid } : {}
+    options = merge_request.persisted? ? {from_merge_request_iid: merge_request.iid} : {}
 
     next unless merge_request.source_project
 
@@ -46,11 +46,11 @@ class DiffFileBaseEntity < Grape::Entity
     new_path
   end
 
-  expose :formatted_external_url, if: -> (_, options) { options[:environment] } do |diff_file|
+  expose :formatted_external_url, if: ->(_, options) { options[:environment] } do |diff_file|
     options[:environment].formatted_external_url
   end
 
-  expose :external_url, if: -> (_, options) { options[:environment] } do |diff_file|
+  expose :external_url, if: ->(_, options) { options[:environment] } do |diff_file|
     options[:environment].external_url_for(diff_file.new_path, diff_file.content_sha)
   end
 

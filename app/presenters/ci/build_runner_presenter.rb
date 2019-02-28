@@ -4,8 +4,8 @@ module Ci
   class BuildRunnerPresenter < SimpleDelegator
     include Gitlab::Utils::StrongMemoize
 
-    RUNNER_REMOTE_TAG_PREFIX = 'refs/tags/'.freeze
-    RUNNER_REMOTE_BRANCH_PREFIX = 'refs/remotes/origin/'.freeze
+    RUNNER_REMOTE_TAG_PREFIX = "refs/tags/"
+    RUNNER_REMOTE_BRANCH_PREFIX = "refs/remotes/origin/"
 
     def artifacts
       return unless options[:artifacts]
@@ -18,15 +18,15 @@ module Ci
 
     def ref_type
       if tag
-        'tag'
+        "tag"
       else
-        'branch'
+        "branch"
       end
     end
 
     def git_depth
       strong_memoize(:git_depth) do
-        git_depth = variables&.find { |variable| variable[:key] == 'GIT_DEPTH' }&.dig(:value)
+        git_depth = variables&.find { |variable| variable[:key] == "GIT_DEPTH" }&.dig(:value)
         git_depth.to_i
       end
     end
@@ -57,7 +57,7 @@ module Ci
         untracked: artifacts[:untracked],
         paths: artifacts[:paths],
         when: artifacts[:when],
-        expire_in: artifacts[:expire_in]
+        expire_in: artifacts[:expire_in],
       }
     end
 
@@ -70,17 +70,17 @@ module Ci
           artifact_format: ::Ci::JobArtifact::TYPE_AND_FORMAT_PAIRS.fetch(report_type.to_sym),
           name: ::Ci::JobArtifact::DEFAULT_FILE_NAMES.fetch(report_type.to_sym),
           paths: report_paths,
-          when: 'always',
-          expire_in: expire_in
+          when: "always",
+          expire_in: expire_in,
         }
       end
     end
 
-    def refspec_for_branch(ref = '*')
+    def refspec_for_branch(ref = "*")
       "+#{Gitlab::Git::BRANCH_REF_PREFIX}#{ref}:#{RUNNER_REMOTE_BRANCH_PREFIX}#{ref}"
     end
 
-    def refspec_for_tag(ref = '*')
+    def refspec_for_tag(ref = "*")
       "+#{Gitlab::Git::TAG_REF_PREFIX}#{ref}:#{RUNNER_REMOTE_TAG_PREFIX}#{ref}"
     end
   end

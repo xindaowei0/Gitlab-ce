@@ -1,15 +1,15 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::OtherMarkup do
   let(:context) { {} }
 
   context "XSS Checks" do
     links = {
-      'links' => {
-        file: 'file.rdoc',
-        input: 'XSS[JaVaScriPt:alert(1)]',
-        output: "\n" + '<p><a>XSS</a></p>' + "\n"
-      }
+      "links" => {
+        file: "file.rdoc",
+        input: "XSS[JaVaScriPt:alert(1)]",
+        output: "\n" + "<p><a>XSS</a></p>" + "\n",
+      },
     }
     links.each do |name, data|
       it "does not convert dangerous #{name} into HTML" do

@@ -1,16 +1,16 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::DowntimeCheck do
   subject { described_class.new }
-  let(:path) { 'foo.rb' }
+  let(:path) { "foo.rb" }
 
-  describe '#check' do
+  describe "#check" do
     before do
       expect(subject).to receive(:require).with(path)
     end
 
-    context 'when a migration does not specify if downtime is required' do
-      it 'raises RuntimeError' do
+    context "when a migration does not specify if downtime is required" do
+      it "raises RuntimeError" do
         expect(subject).to receive(:class_for_migration_file)
           .with(path)
           .and_return(Class.new)
@@ -20,10 +20,10 @@ describe Gitlab::DowntimeCheck do
       end
     end
 
-    context 'when a migration requires downtime' do
-      context 'when no reason is specified' do
-        it 'raises RuntimeError' do
-          stub_const('TestMigration::DOWNTIME', true)
+    context "when a migration requires downtime" do
+      context "when no reason is specified" do
+        it "raises RuntimeError" do
+          stub_const("TestMigration::DOWNTIME", true)
 
           expect(subject).to receive(:class_for_migration_file)
             .with(path)
@@ -34,10 +34,10 @@ describe Gitlab::DowntimeCheck do
         end
       end
 
-      context 'when a reason is specified' do
-        it 'returns an Array of messages' do
-          stub_const('TestMigration::DOWNTIME', true)
-          stub_const('TestMigration::DOWNTIME_REASON', 'foo')
+      context "when a reason is specified" do
+        it "returns an Array of messages" do
+          stub_const("TestMigration::DOWNTIME", true)
+          stub_const("TestMigration::DOWNTIME_REASON", "foo")
 
           expect(subject).to receive(:class_for_migration_file)
             .with(path)
@@ -52,16 +52,16 @@ describe Gitlab::DowntimeCheck do
 
           expect(message.path).to eq(path)
           expect(message.offline).to eq(true)
-          expect(message.reason).to eq('foo')
+          expect(message.reason).to eq("foo")
         end
       end
     end
   end
 
-  describe '#check_and_print' do
-    it 'checks the migrations and prints the results to STDOUT' do
-      stub_const('TestMigration::DOWNTIME', true)
-      stub_const('TestMigration::DOWNTIME_REASON', 'foo')
+  describe "#check_and_print" do
+    it "checks the migrations and prints the results to STDOUT" do
+      stub_const("TestMigration::DOWNTIME", true)
+      stub_const("TestMigration::DOWNTIME_REASON", "foo")
 
       expect(subject).to receive(:require).with(path)
 
@@ -75,37 +75,37 @@ describe Gitlab::DowntimeCheck do
     end
   end
 
-  describe '#class_for_migration_file' do
-    it 'returns the class for a migration file path' do
-      expect(subject.class_for_migration_file('123_string.rb')).to eq(String)
+  describe "#class_for_migration_file" do
+    it "returns the class for a migration file path" do
+      expect(subject.class_for_migration_file("123_string.rb")).to eq(String)
     end
   end
 
-  describe '#online?' do
-    it 'returns true when a migration can be performed online' do
-      stub_const('TestMigration::DOWNTIME', false)
+  describe "#online?" do
+    it "returns true when a migration can be performed online" do
+      stub_const("TestMigration::DOWNTIME", false)
 
       expect(subject.online?(TestMigration)).to eq(true)
     end
 
-    it 'returns false when a migration can not be performed online' do
-      stub_const('TestMigration::DOWNTIME', true)
+    it "returns false when a migration can not be performed online" do
+      stub_const("TestMigration::DOWNTIME", true)
 
       expect(subject.online?(TestMigration)).to eq(false)
     end
   end
 
-  describe '#downtime_reason' do
-    context 'when a reason is defined' do
-      it 'returns the downtime reason' do
-        stub_const('TestMigration::DOWNTIME_REASON', 'hello')
+  describe "#downtime_reason" do
+    context "when a reason is defined" do
+      it "returns the downtime reason" do
+        stub_const("TestMigration::DOWNTIME_REASON", "hello")
 
-        expect(subject.downtime_reason(TestMigration)).to eq('hello')
+        expect(subject.downtime_reason(TestMigration)).to eq("hello")
       end
     end
 
-    context 'when a reason is not defined' do
-      it 'returns nil' do
+    context "when a reason is not defined" do
+      it "returns nil" do
         expect(subject.downtime_reason(Class.new)).to be_nil
       end
     end

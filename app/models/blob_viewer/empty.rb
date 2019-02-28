@@ -5,6 +5,6 @@ module BlobViewer
     include Simple
     include ServerSide
 
-    self.partial_name = 'empty'
+    self.partial_name = "empty"
   end
 end

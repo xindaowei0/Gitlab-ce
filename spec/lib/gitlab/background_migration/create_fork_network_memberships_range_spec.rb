@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::BackgroundMigration::CreateForkNetworkMembershipsRange, :migration, schema: 20170929131201 do
   let(:migration) { described_class.new }
@@ -48,7 +48,7 @@ describe Gitlab::BackgroundMigration::CreateForkNetworkMembershipsRange, :migrat
     migration.perform(1, 8)
   end
 
-  it 'creates a memberships for the direct forks' do
+  it "creates a memberships for the direct forks" do
     base1_fork1_membership = fork_network_members.find_by(fork_network_id: fork_network1.id,
                                                           project_id: base1_fork1.id)
     base1_fork2_membership = fork_network_members.find_by(fork_network_id: fork_network1.id,
@@ -64,7 +64,7 @@ describe Gitlab::BackgroundMigration::CreateForkNetworkMembershipsRange, :migrat
     expect(base2_fork2_membership.forked_from_project_id).to eq(base2.id)
   end
 
-  it 'adds the fork network members for forks of forks' do
+  it "adds the fork network members for forks of forks" do
     fork_of_fork_membership = fork_network_members.find_by(project_id: fork_of_fork.id,
                                                            fork_network_id: fork_network1.id)
     fork_of_fork2_membership = fork_network_members.find_by(project_id: fork_of_fork2.id,
@@ -80,7 +80,7 @@ describe Gitlab::BackgroundMigration::CreateForkNetworkMembershipsRange, :migrat
     expect(third_level_fork_membership.forked_from_project_id).to eq(second_level_fork.id)
   end
 
-  it 'reschedules itself when there are missing members' do
+  it "reschedules itself when there are missing members" do
     allow(migration).to receive(:missing_members?).and_return(true)
 
     expect(BackgroundMigrationWorker)
@@ -89,28 +89,28 @@ describe Gitlab::BackgroundMigration::CreateForkNetworkMembershipsRange, :migrat
     migration.perform(1, 3)
   end
 
-  it 'can be repeated without effect' do
+  it "can be repeated without effect" do
     expect { fork_network_members.count }.not_to change { migration.perform(1, 7) }
   end
 
-  it 'knows it is finished for this range' do
+  it "knows it is finished for this range" do
     expect(migration.missing_members?(1, 8)).to be_falsy
   end
 
-  it 'does not miss members for forks of forks for which the root was deleted' do
+  it "does not miss members for forks of forks for which the root was deleted" do
     forked_project_links.create(id: 9, forked_from_project_id: base1_fork1.id, forked_to_project_id: projects.create.id)
     base1.destroy
 
     expect(migration.missing_members?(7, 10)).to be_falsy
   end
 
-  context 'with more forks' do
+  context "with more forks" do
     before do
       forked_project_links.create(id: 9, forked_from_project_id: fork_of_fork.id, forked_to_project_id: projects.create.id)
       forked_project_links.create(id: 10, forked_from_project_id: fork_of_fork.id, forked_to_project_id: projects.create.id)
     end
 
-    it 'only processes a single batch of links at a time' do
+    it "only processes a single batch of links at a time" do
       expect(fork_network_members.count).to eq(10)
 
       migration.perform(8, 10)
@@ -118,7 +118,7 @@ describe Gitlab::BackgroundMigration::CreateForkNetworkMembershipsRange, :migrat
       expect(fork_network_members.count).to eq(12)
     end
 
-    it 'knows when not all memberships within a batch have been created' do
+    it "knows when not all memberships within a batch have been created" do
       expect(migration.missing_members?(8, 10)).to be_truthy
     end
   end

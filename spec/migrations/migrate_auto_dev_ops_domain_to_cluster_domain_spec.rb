@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
-require Rails.root.join('db', 'post_migrate', '20190204115450_migrate_auto_dev_ops_domain_to_cluster_domain.rb')
+require "spec_helper"
+require Rails.root.join("db", "post_migrate", "20190204115450_migrate_auto_dev_ops_domain_to_cluster_domain.rb")
 
 describe MigrateAutoDevOpsDomainToClusterDomain, :migration do
   include MigrationHelpers::ClusterHelpers
@@ -22,34 +22,34 @@ describe MigrateAutoDevOpsDomainToClusterDomain, :migration do
     setup_cluster_projects_with_domain(quantity: 20, domain: domain)
   end
 
-  context 'with ProjectAutoDevOps with no domain' do
+  context "with ProjectAutoDevOps with no domain" do
     let(:domain) { nil }
 
-    it 'should not update cluster project' do
+    it "should not update cluster project" do
       migrate!
 
       expect(clusters_without_domain.count).to eq(clusters_table.count)
     end
   end
 
-  context 'with ProjectAutoDevOps with domain' do
-    let(:domain) { 'example-domain.com' }
+  context "with ProjectAutoDevOps with domain" do
+    let(:domain) { "example-domain.com" }
 
-    it 'should update all cluster projects' do
+    it "should update all cluster projects" do
       migrate!
 
       expect(clusters_with_domain.count).to eq(clusters_table.count)
     end
   end
 
-  context 'when only some ProjectAutoDevOps have domain set' do
-    let(:domain) { 'example-domain.com' }
+  context "when only some ProjectAutoDevOps have domain set" do
+    let(:domain) { "example-domain.com" }
 
     before do
       setup_cluster_projects_with_domain(quantity: 25, domain: nil)
     end
 
-    it 'should only update specific cluster projects' do
+    it "should only update specific cluster projects" do
       migrate!
 
       expect(clusters_with_domain.count).to eq(20)

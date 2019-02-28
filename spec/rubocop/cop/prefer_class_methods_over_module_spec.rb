@@ -1,16 +1,16 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
-require 'rubocop'
-require 'rubocop/rspec/support'
-require_relative '../../../rubocop/cop/prefer_class_methods_over_module'
+require "spec_helper"
+require "rubocop"
+require "rubocop/rspec/support"
+require_relative "../../../rubocop/cop/prefer_class_methods_over_module"
 
 describe RuboCop::Cop::PreferClassMethodsOverModule do
   include CopHelper
 
   subject(:cop) { described_class.new }
 
-  it 'flags violation when using module ClassMethods' do
+  it "flags violation when using module ClassMethods" do
     expect_offense(<<~RUBY)
       module Foo
         extend ActiveSupport::Concern
@@ -70,7 +70,7 @@ describe RuboCop::Cop::PreferClassMethodsOverModule do
     RUBY
   end
 
-  it 'autocorrects ClassMethods into class_methods' do
+  it "autocorrects ClassMethods into class_methods" do
     source = <<~RUBY
       module Foo
         extend ActiveSupport::Concern

@@ -11,12 +11,12 @@ module Banzai
         project_ids = []
 
         nodes.each do |node|
-          if node.has_attribute?('data-group')
-            group_ids << node.attr('data-group').to_i
+          if node.has_attribute?("data-group")
+            group_ids << node.attr("data-group").to_i
           elsif node.has_attribute?(self.class.data_attribute)
             user_ids << node.attr(self.class.data_attribute).to_i
-          elsif node.has_attribute?('data-project')
-            project_ids << node.attr('data-project').to_i
+          elsif node.has_attribute?("data-project")
+            project_ids << node.attr("data-project").to_i
           end
         end
 
@@ -25,7 +25,7 @@ module Banzai
       end
 
       def nodes_visible_to_user(user, nodes)
-        group_attr = 'data-group'
+        group_attr = "data-group"
         groups = lazy { grouped_objects_for_nodes(nodes, Group, group_attr) }
         visible = []
         remaining = []
@@ -58,14 +58,14 @@ module Banzai
       end
 
       def can_read_project_reference?(node)
-        node_id = node.attr('data-project').to_i
+        node_id = node.attr("data-project").to_i
 
         project_for_node(node)&.id == node_id
       end
 
       def nodes_user_can_reference(current_user, nodes)
-        project_attr = 'data-project'
-        author_attr = 'data-author'
+        project_attr = "data-project"
+        author_attr = "data-author"
 
         projects = lazy { projects_for_nodes(nodes) }
         users = lazy { grouped_objects_for_nodes(nodes, User, author_attr) }
@@ -97,7 +97,7 @@ module Banzai
       def find_users_for_groups(ids)
         return [] if ids.empty?
 
-        User.joins(:group_members).where(members: { source_id: ids }).to_a
+        User.joins(:group_members).where(members: {source_id: ids}).to_a
       end
 
       def find_users_for_projects(ids)

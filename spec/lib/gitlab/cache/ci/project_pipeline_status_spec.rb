@@ -1,11 +1,11 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::Cache::Ci::ProjectPipelineStatus, :clean_gitlab_redis_cache do
   let!(:project) { create(:project, :repository) }
   let(:pipeline_status) { described_class.new(project) }
   let(:cache_key) { pipeline_status.cache_key }
 
-  describe '.load_for_project' do
+  describe ".load_for_project" do
     it "loads the status" do
       expect_any_instance_of(described_class).to receive(:load_status)
 
@@ -13,22 +13,22 @@ describe Gitlab::Cache::Ci::ProjectPipelineStatus, :clean_gitlab_redis_cache do
     end
   end
 
-  describe 'loading in batches' do
-    describe '.load_in_batch_for_projects' do
-      it 'loads pipeline_status on projects' do
+  describe "loading in batches" do
+    describe ".load_in_batch_for_projects" do
+      it "loads pipeline_status on projects" do
         described_class.load_in_batch_for_projects([project])
 
         # Don't call the accessor that would lazy load the variable
-        project_pipeline_status = project.instance_variable_get('@pipeline_status')
+        project_pipeline_status = project.instance_variable_get("@pipeline_status")
 
         expect(project_pipeline_status).to be_a(described_class)
         expect(project_pipeline_status).to be_loaded
       end
 
-      it 'loads 10 projects without hitting Gitaly call limit', :request_store do
-        projects = Gitlab::GitalyClient.allow_n_plus_1_calls do
+      it "loads 10 projects without hitting Gitaly call limit", :request_store do
+        projects = Gitlab::GitalyClient.allow_n_plus_1_calls {
           (1..10).map { create(:project, :repository) }
-        end
+        }
         Gitlab::GitalyClient.reset_counts
 
         expect { described_class.load_in_batch_for_projects(projects) }.not_to raise_error
@@ -36,17 +36,17 @@ describe Gitlab::Cache::Ci::ProjectPipelineStatus, :clean_gitlab_redis_cache do
     end
   end
 
-  describe '.update_for_pipeline' do
-    it 'refreshes the cache if nescessary' do
+  describe ".update_for_pipeline" do
+    it "refreshes the cache if nescessary" do
       pipeline = build_stubbed(:ci_pipeline,
-                               sha: '123456', status: 'success', ref: 'master')
+        sha: "123456", status: "success", ref: "master")
       fake_status = double
       expect(described_class).to receive(:new)
-                                   .with(pipeline.project,
-                                        pipeline_info: {
-                                          sha: '123456', status: 'success', ref: 'master'
-                                        })
-                                   .and_return(fake_status)
+        .with(pipeline.project,
+          pipeline_info: {
+            sha: "123456", status: "success", ref: "master",
+          })
+        .and_return(fake_status)
 
       expect(fake_status).to receive(:store_in_cache_if_needed)
 
@@ -54,15 +54,15 @@ describe Gitlab::Cache::Ci::ProjectPipelineStatus, :clean_gitlab_redis_cache do
     end
   end
 
-  describe '#has_status?' do
+  describe "#has_status?" do
     it "is false when the status wasn't loaded yet" do
       expect(pipeline_status.has_status?).to be_falsy
     end
 
-    it 'is true when all status information was loaded' do
+    it "is true when all status information was loaded" do
       fake_commit = double
-      allow(fake_commit).to receive(:status).and_return('failed')
-      allow(fake_commit).to receive(:sha).and_return('failed424d1b73bc0d3cb726eb7dc4ce17a4d48552f8c6')
+      allow(fake_commit).to receive(:status).and_return("failed")
+      allow(fake_commit).to receive(:sha).and_return("failed424d1b73bc0d3cb726eb7dc4ce17a4d48552f8c6")
       allow(pipeline_status).to receive(:commit).and_return(fake_commit)
       allow(pipeline_status).to receive(:has_cache?).and_return(false)
 
@@ -72,15 +72,15 @@ describe Gitlab::Cache::Ci::ProjectPipelineStatus, :clean_gitlab_redis_cache do
     end
   end
 
-  describe '#load_status' do
-    it 'loads the status from the cache when there is one' do
+  describe "#load_status" do
+    it "loads the status from the cache when there is one" do
       expect(pipeline_status).to receive(:has_cache?).and_return(true)
       expect(pipeline_status).to receive(:load_from_cache)
 
       pipeline_status.load_status
     end
 
-    it 'loads the status from the project commit when there is no cache' do
+    it "loads the status from the project commit when there is no cache" do
       allow(pipeline_status).to receive(:has_cache?).and_return(false)
 
       expect(pipeline_status).to receive(:load_from_project)
@@ -88,7 +88,7 @@ describe Gitlab::Cache::Ci::ProjectPipelineStatus, :clean_gitlab_redis_cache do
       pipeline_status.load_status
     end
 
-    it 'stores the status in the cache when it loading it from the project' do
+    it "stores the status in the cache when it loading it from the project" do
       allow(pipeline_status).to receive(:has_cache?).and_return(false)
       allow(pipeline_status).to receive(:load_from_project)
 
@@ -97,13 +97,13 @@ describe Gitlab::Cache::Ci::ProjectPipelineStatus, :clean_gitlab_redis_cache do
       pipeline_status.load_status
     end
 
-    it 'sets the state to loaded' do
+    it "sets the state to loaded" do
       pipeline_status.load_status
 
       expect(pipeline_status).to be_loaded
     end
 
-    it 'only loads the status once' do
+    it "only loads the status once" do
       expect(pipeline_status).to receive(:has_cache?).and_return(true).exactly(1)
       expect(pipeline_status).to receive(:load_from_cache).exactly(1)
 
@@ -115,10 +115,10 @@ describe Gitlab::Cache::Ci::ProjectPipelineStatus, :clean_gitlab_redis_cache do
   describe "#load_from_project", :clean_gitlab_redis_cache do
     let!(:pipeline) { create(:ci_pipeline, :success, project: project, sha: project.commit.sha) }
 
-    it 'reads the status from the pipeline for the commit' do
+    it "reads the status from the pipeline for the commit" do
       pipeline_status.load_from_project
 
-      expect(pipeline_status.status).to eq('success')
+      expect(pipeline_status.status).to eq("success")
       expect(pipeline_status.sha).to eq(project.commit.sha)
       expect(pipeline_status.ref).to eq(project.default_branch)
     end
@@ -136,19 +136,19 @@ describe Gitlab::Cache::Ci::ProjectPipelineStatus, :clean_gitlab_redis_cache do
 
   describe "#store_in_cache", :clean_gitlab_redis_cache do
     it "sets the object in caching" do
-      pipeline_status.sha = '123456'
-      pipeline_status.status = 'failed'
+      pipeline_status.sha = "123456"
+      pipeline_status.status = "failed"
 
       pipeline_status.store_in_cache
       read_sha, read_status = Gitlab::Redis::Cache.with { |redis| redis.hmget(cache_key, :sha, :status) }
 
-      expect(read_sha).to eq('123456')
-      expect(read_status).to eq('failed')
+      expect(read_sha).to eq("123456")
+      expect(read_status).to eq("failed")
     end
   end
 
-  describe '#store_in_cache_if_needed', :clean_gitlab_redis_cache do
-    it 'stores the state in the cache when the sha is the HEAD of the project' do
+  describe "#store_in_cache_if_needed", :clean_gitlab_redis_cache do
+    it "stores the state in the cache when the sha is the HEAD of the project" do
       create(:ci_pipeline, :success, project: project, sha: project.commit.sha)
       pipeline_status = described_class.load_for_project(project)
 
@@ -163,7 +163,7 @@ describe Gitlab::Cache::Ci::ProjectPipelineStatus, :clean_gitlab_redis_cache do
     it "doesn't store the status in redis_cache when the sha is not the head of the project" do
       other_status = described_class.new(
         project,
-        pipeline_info: { sha: "123456", status: "failed" }
+        pipeline_info: {sha: "123456", status: "failed"}
       )
 
       other_status.store_in_cache_if_needed
@@ -177,13 +177,13 @@ describe Gitlab::Cache::Ci::ProjectPipelineStatus, :clean_gitlab_redis_cache do
       empty_project = create(:project)
       Gitlab::Redis::Cache.with do |redis|
         redis.mapped_hmset(cache_key,
-                           { sha: 'sha', status: 'pending', ref: 'master' })
+          {sha: "sha", status: "pending", ref: "master"})
       end
 
       other_status = described_class.new(empty_project,
-                                         pipeline_info: {
-                                           sha: "123456", status: "failed"
-                                         })
+        pipeline_info: {
+          sha: "123456", status: "failed",
+        })
 
       other_status.store_in_cache_if_needed
       sha, status, ref = Gitlab::Redis::Cache.with { |redis| redis.hmget("projects/#{empty_project.id}/pipeline_status", :sha, :status, :ref) }
@@ -195,19 +195,19 @@ describe Gitlab::Cache::Ci::ProjectPipelineStatus, :clean_gitlab_redis_cache do
   end
 
   describe "with a status in caching", :clean_gitlab_redis_cache do
-    let(:status) { 'success' }
-    let(:sha) { '424d1b73bc0d3cb726eb7dc4ce17a4d48552f8c6' }
-    let(:ref) { 'master' }
+    let(:status) { "success" }
+    let(:sha) { "424d1b73bc0d3cb726eb7dc4ce17a4d48552f8c6" }
+    let(:ref) { "master" }
 
     before do
       Gitlab::Redis::Cache.with do |redis|
         redis.mapped_hmset(cache_key,
-                           { sha: sha, status: status, ref: ref })
+          {sha: sha, status: status, ref: ref})
       end
     end
 
-    describe '#load_from_cache' do
-      it 'reads the status from redis_cache' do
+    describe "#load_from_cache" do
+      it "reads the status from redis_cache" do
         pipeline_status.load_from_cache
 
         expect(pipeline_status.sha).to eq(sha)
@@ -215,15 +215,15 @@ describe Gitlab::Cache::Ci::ProjectPipelineStatus, :clean_gitlab_redis_cache do
         expect(pipeline_status.ref).to eq(ref)
       end
 
-      context 'when status is empty string' do
+      context "when status is empty string" do
         before do
           Gitlab::Redis::Cache.with do |redis|
             redis.mapped_hmset(cache_key,
-                               { sha: sha, status: '', ref: ref })
+              {sha: sha, status: "", ref: ref})
           end
         end
 
-        it 'reads the status as nil' do
+        it "reads the status as nil" do
           pipeline_status.load_from_cache
 
           expect(pipeline_status.status).to eq(nil)
@@ -231,14 +231,14 @@ describe Gitlab::Cache::Ci::ProjectPipelineStatus, :clean_gitlab_redis_cache do
       end
     end
 
-    describe '#has_cache?' do
-      it 'knows the status is cached' do
+    describe "#has_cache?" do
+      it "knows the status is cached" do
         expect(pipeline_status.has_cache?).to be_truthy
       end
     end
 
-    describe '#delete_from_cache' do
-      it 'deletes values from redis_cache' do
+    describe "#delete_from_cache" do
+      it "deletes values from redis_cache" do
         pipeline_status.delete_from_cache
 
         key_exists = Gitlab::Redis::Cache.with { |redis| redis.exists(cache_key) }

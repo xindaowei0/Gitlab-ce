@@ -34,18 +34,16 @@ module Gitlab
 
       def filter_error_files(files)
         files.partition do |file|
-          begin
-            file.to_h
-            true
-          rescue => e
-            msg = <<~MSG
-              Error parsing path "#{file.path}":
-                #{e.message}
-                #{e.backtrace.join("\n  ")}
-            MSG
-            Rails.logger.error(msg)
-            false
-          end
+          file.to_h
+          true
+        rescue => e
+          msg = <<~MSG
+            Error parsing path "#{file.path}":
+              #{e.message}
+              #{e.backtrace.join("\n  ")}
+          MSG
+          Rails.logger.error(msg)
+          false
         end
       end
 
@@ -70,11 +68,11 @@ module Gitlab
 
       def deleted_model_ids(files)
         ids = {
-          'Appearance' => [],
-          'Namespace' => [],
-          'Note' => [],
-          'Project' => [],
-          'User' => []
+          "Appearance" => [],
+          "Namespace" => [],
+          "Note" => [],
+          "Project" => [],
+          "User" => [],
         }
 
         # group model IDs by model type
@@ -93,19 +91,19 @@ module Gitlab
       end
 
       def insert(files)
-        rows = files.map do |file|
-          file.to_h.merge(created_at: 'NOW()')
-        end
+        rows = files.map { |file|
+          file.to_h.merge(created_at: "NOW()")
+        }
 
-        Gitlab::Database.bulk_insert('uploads',
-                                     rows,
-                                     disable_quote: :created_at)
+        Gitlab::Database.bulk_insert("uploads",
+          rows,
+          disable_quote: :created_at)
       end
 
       def drop_temp_table_if_finished
         if Gitlab::BackgroundMigration::PopulateUntrackedUploadsDependencies::UntrackedFile.all.empty? && !Rails.env.test? # Dropping a table intermittently breaks test cleanup
           Gitlab::BackgroundMigration::PopulateUntrackedUploadsDependencies::UntrackedFile.connection.drop_table(:untracked_files_for_uploads,
-                                              if_exists: true)
+            if_exists: true)
         end
       end
     end

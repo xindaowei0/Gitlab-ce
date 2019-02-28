@@ -12,11 +12,11 @@ class IssuesUpdatedByIdForeignKey < ActiveRecord::Migration[4.2]
   class Issue < ActiveRecord::Base
     include EachBatch
 
-    self.table_name = 'issues'
+    self.table_name = "issues"
 
     def self.with_orphaned_updaters
-      where('NOT EXISTS (SELECT true FROM users WHERE users.id = issues.updated_by_id)')
-        .where('updated_by_id IS NOT NULL')
+      where("NOT EXISTS (SELECT true FROM users WHERE users.id = issues.updated_by_id)")
+        .where("updated_by_id IS NOT NULL")
     end
   end
 
@@ -28,7 +28,7 @@ class IssuesUpdatedByIdForeignKey < ActiveRecord::Migration[4.2]
     # This index is only used for foreign keys, and those in turn will always
     # specify a value. As such we can add a WHERE condition to make the index
     # smaller.
-    add_concurrent_index(:issues, :updated_by_id, where: 'updated_by_id IS NOT NULL')
+    add_concurrent_index(:issues, :updated_by_id, where: "updated_by_id IS NOT NULL")
 
     add_concurrent_foreign_key(
       :issues,

@@ -9,7 +9,7 @@ module Gitlab
 
       # Shard model
       class Shard < ActiveRecord::Base
-        self.table_name = 'shards'
+        self.table_name = "shards"
       end
 
       # Class that will find or create the shard by name.
@@ -49,7 +49,7 @@ module Gitlab
         class HashedProject
           attr_accessor :project
 
-          ROOT_PATH_PREFIX = '@hashed'
+          ROOT_PATH_PREFIX = "@hashed"
 
           def initialize(project)
             @project = project
@@ -91,7 +91,7 @@ module Gitlab
 
           raise OrphanedNamespaceError if parent.nil?
 
-          parent.full_path + '/' + path
+          parent.full_path + "/" + path
         end
 
         def has_parent?
@@ -106,14 +106,14 @@ module Gitlab
 
       # Namespace model
       class Namespace < ActiveRecord::Base
-        self.table_name = 'namespaces'
+        self.table_name = "namespaces"
         self.inheritance_column = nil
 
         include Routable
 
-        belongs_to :parent, class_name: 'Namespace', inverse_of: 'namespaces'
+        belongs_to :parent, class_name: "Namespace", inverse_of: "namespaces"
 
-        has_one :route, -> { where(source_type: 'Namespace') }, inverse_of: :source, foreign_key: :source_id
+        has_one :route, -> { where(source_type: "Namespace") }, inverse_of: :source, foreign_key: :source_id
 
         has_many :projects, inverse_of: :parent
         has_many :namespaces, inverse_of: :parent
@@ -121,27 +121,27 @@ module Gitlab
 
       # ProjectRegistry model
       class ProjectRepository < ActiveRecord::Base
-        self.table_name = 'project_repositories'
+        self.table_name = "project_repositories"
 
         belongs_to :project, inverse_of: :project_repository
       end
 
       # Project model
       class Project < ActiveRecord::Base
-        self.table_name = 'projects'
+        self.table_name = "projects"
 
         include Routable
 
         HASHED_STORAGE_FEATURES = {
           repository: 1,
-          attachments: 2
+          attachments: 2,
         }.freeze
 
         scope :with_parent, -> { includes(:parent) }
 
-        belongs_to :parent, class_name: 'Namespace', foreign_key: :namespace_id, inverse_of: 'projects'
+        belongs_to :parent, class_name: "Namespace", foreign_key: :namespace_id, inverse_of: "projects"
 
-        has_one :route, -> { where(source_type: 'Project') }, inverse_of: :source, foreign_key: :source_id
+        has_one :route, -> { where(source_type: "Project") }, inverse_of: :source, foreign_key: :source_id
         has_one :project_repository, inverse_of: :project
 
         delegate :disk_path, to: :storage
@@ -183,8 +183,8 @@ module Gitlab
         end
 
         def hashed_storage?
-          self.storage_version &&
-            self.storage_version >= HASHED_STORAGE_FEATURES[:repository]
+          storage_version &&
+            storage_version >= HASHED_STORAGE_FEATURES[:repository]
         end
       end
 
@@ -212,8 +212,8 @@ module Gitlab
       def build_attributes_for_project(project)
         {
           project_id: project.id,
-          shard_id:   find_shard_id(project.repository_storage),
-          disk_path:  project.disk_path
+          shard_id: find_shard_id(project.repository_storage),
+          disk_path: project.disk_path,
         }
       end
 

@@ -16,7 +16,7 @@ module Gitlab
 
         def generate_script
           super + [
-            init_helm_command
+            init_helm_command,
           ].join("\n")
         end
 
@@ -33,7 +33,7 @@ module Gitlab
         def cluster_role_binding_resource
           return unless rbac?
 
-          subjects = [{ kind: 'ServiceAccount', name: service_account_name, namespace: namespace }]
+          subjects = [{kind: "ServiceAccount", name: service_account_name, namespace: namespace}]
 
           Gitlab::Kubernetes::ClusterRoleBinding.new(
             cluster_role_binding_name,
@@ -56,18 +56,18 @@ module Gitlab
 
         def tls_flags
           [
-            '--tiller-tls',
-            '--tiller-tls-verify',
-            '--tls-ca-cert', "#{files_dir}/ca.pem",
-            '--tiller-tls-cert', "#{files_dir}/cert.pem",
-            '--tiller-tls-key', "#{files_dir}/key.pem"
+            "--tiller-tls",
+            "--tiller-tls-verify",
+            "--tls-ca-cert", "#{files_dir}/ca.pem",
+            "--tiller-tls-cert", "#{files_dir}/cert.pem",
+            "--tiller-tls-key", "#{files_dir}/key.pem",
           ]
         end
 
         def optional_service_account_flag
           return [] unless rbac?
 
-          ['--service-account', service_account_name]
+          ["--service-account", service_account_name]
         end
 
         def cluster_role_binding_name

@@ -44,9 +44,9 @@ module Gitlab
         raw_keys.each_with_object({}) do |raw_key, grouped_subkeys|
           primary_subkey_id = raw_key.primary_subkey.keyid
 
-          grouped_subkeys[primary_subkey_id] = raw_key.subkeys[1..-1].map do |s|
-            { keyid: s.keyid, fingerprint: s.fingerprint }
-          end
+          grouped_subkeys[primary_subkey_id] = raw_key.subkeys[1..-1].map { |s|
+            {keyid: s.keyid, fingerprint: s.fingerprint}
+          }
         end
       end
     end
@@ -57,9 +57,9 @@ module Gitlab
 
         GPGME::Key.find(:public, fingerprints).flat_map do |raw_key|
           raw_key.uids.each_with_object([]) do |uid, arr|
-            name = uid.name.force_encoding('UTF-8')
-            email = uid.email.force_encoding('UTF-8')
-            arr << { name: name, email: email.downcase } if name.valid_encoding? && email.valid_encoding?
+            name = uid.name.force_encoding("UTF-8")
+            email = uid.email.force_encoding("UTF-8")
+            arr << {name: name, email: email.downcase} if name.valid_encoding? && email.valid_encoding?
           end
         end
       end
@@ -85,7 +85,7 @@ module Gitlab
     #    `GPGME::Engine.home_dir=`
     # 2. Returns the default home directory otherwise
     def current_home_dir
-      GPGME::Engine.info.first.home_dir || GPGME::Engine.dirinfo('homedir')
+      GPGME::Engine.info.first.home_dir || GPGME::Engine.dirinfo("homedir")
     end
 
     private

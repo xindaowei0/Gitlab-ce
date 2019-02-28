@@ -41,9 +41,9 @@ module Banzai
         nodes_for_document = entry[:nodes]
 
         doc_data = {
-          document:                entry[:document],
-          total_reference_count:   nodes_for_document.count,
-          visible_reference_count: nodes_for_document.count
+          document: entry[:document],
+          total_reference_count: nodes_for_document.count,
+          visible_reference_count: nodes_for_document.count,
         }
 
         metadata << doc_data
@@ -64,13 +64,13 @@ module Banzai
     # the original content (text), or the inner HTML of the node.
     #
     def redacted_node_content(node)
-      original_content = node.attr('data-original')
-      link_reference = node.attr('data-link-reference')
+      original_content = node.attr("data-original")
+      link_reference = node.attr("data-link-reference")
 
       # Build the raw <a> tag just with a link as href and content if
       # it's originally a link pattern. We shouldn't return a plain text href.
       original_link =
-        if link_reference == 'true' && href = original_content
+        if link_reference == "true" && href = original_content
           %(<a href="#{href}">#{href}</a>)
         end
 
@@ -86,8 +86,8 @@ module Banzai
       issuables.each do |node, issuable|
         next if issuable.project == context.project_for_node(node)
 
-        node['class'] = node['class'].gsub('has-tooltip', '')
-        node['title'] = nil
+        node["class"] = node["class"].gsub("has-tooltip", "")
+        node["title"] = nil
       end
     end
 
@@ -101,7 +101,7 @@ module Banzai
       visible = Set.new
 
       nodes.each do |node|
-        per_type[node.attr('data-reference-type')] << node
+        per_type[node.attr("data-reference-type")] << node
       end
 
       per_type.each do |type, nodes|
@@ -115,7 +115,7 @@ module Banzai
 
     def document_nodes(documents)
       documents.map do |document|
-        { document: document, nodes: Querying.css(document, 'a.gfm[data-reference-type]') }
+        {document: document, nodes: Querying.css(document, "a.gfm[data-reference-type]")}
       end
     end
 

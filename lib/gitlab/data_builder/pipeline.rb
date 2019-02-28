@@ -7,12 +7,12 @@ module Gitlab
 
       def build(pipeline)
         {
-          object_kind: 'pipeline',
+          object_kind: "pipeline",
           object_attributes: hook_attrs(pipeline),
           user: pipeline.user.try(:hook_attrs),
           project: pipeline.project.hook_attrs(backward: false),
           commit: pipeline.commit.try(:hook_attrs),
-          builds: pipeline.builds.map(&method(:build_hook_attrs))
+          builds: pipeline.builds.map(&method(:build_hook_attrs)),
         }
       end
 
@@ -29,7 +29,7 @@ module Gitlab
           created_at: pipeline.created_at,
           finished_at: pipeline.finished_at,
           duration: pipeline.duration,
-          variables: pipeline.variables.map(&:hook_attrs)
+          variables: pipeline.variables.map(&:hook_attrs),
         }
       end
 
@@ -48,8 +48,8 @@ module Gitlab
           runner: build.runner && runner_hook_attrs(build.runner),
           artifacts_file: {
             filename: build.artifacts_file.filename,
-            size: build.artifacts_size
-          }
+            size: build.artifacts_size,
+          },
         }
       end
 
@@ -58,7 +58,7 @@ module Gitlab
           id: runner.id,
           description: runner.description,
           active: runner.active?,
-          is_shared: runner.instance_type?
+          is_shared: runner.instance_type?,
         }
       end
     end

@@ -48,7 +48,7 @@ module AfterCommitQueue
 
   def _run_after_commit_queue
     while action = _after_commit_queue.pop
-      self.instance_eval(&action)
+      instance_eval(&action)
     end
   end
 

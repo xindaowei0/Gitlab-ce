@@ -6,7 +6,7 @@ module AssetsHelpers
   #
   # Sprockets doesn't provide one method to access an asset for both cases.
   def find_asset(asset_name)
-    if ENV['CI']
+    if ENV["CI"]
       Sprockets::Railtie.build_environment(Rails.application, true)[asset_name]
     else
       Rails.application.assets.find_asset(asset_name)

@@ -8,11 +8,11 @@ class RemoveOrphanedLabelLinks < ActiveRecord::Migration[4.2]
   disable_ddl_transaction!
 
   class LabelLinks < ActiveRecord::Base
-    self.table_name = 'label_links'
+    self.table_name = "label_links"
     include EachBatch
 
     def self.orphaned
-      where('NOT EXISTS ( SELECT 1 FROM labels WHERE labels.id = label_links.label_id )')
+      where("NOT EXISTS ( SELECT 1 FROM labels WHERE labels.id = label_links.label_id )")
     end
   end
 

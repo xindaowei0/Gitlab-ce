@@ -4,34 +4,34 @@ module BitbucketServer
   module Representation
     class PullRequest < Representation::Base
       def author
-        raw.dig('author', 'user', 'name')
+        raw.dig("author", "user", "name")
       end
 
       def author_email
-        raw.dig('author', 'user', 'emailAddress')
+        raw.dig("author", "user", "emailAddress")
       end
 
       def description
-        raw['description']
+        raw["description"]
       end
 
       def iid
-        raw['id']
+        raw["id"]
       end
 
       def state
-        case raw['state']
-        when 'MERGED'
-          'merged'
-        when 'DECLINED'
-          'closed'
+        case raw["state"]
+        when "MERGED"
+          "merged"
+        when "DECLINED"
+          "closed"
         else
-          'opened'
+          "opened"
         end
       end
 
       def merged?
-        state == 'merged'
+        state == "merged"
       end
 
       def created_at
@@ -43,33 +43,33 @@ module BitbucketServer
       end
 
       def title
-        raw['title']
+        raw["title"]
       end
 
       def source_branch_name
-        raw.dig('fromRef', 'id')
+        raw.dig("fromRef", "id")
       end
 
       def source_branch_sha
-        raw.dig('fromRef', 'latestCommit')
+        raw.dig("fromRef", "latestCommit")
       end
 
       def target_branch_name
-        raw.dig('toRef', 'id')
+        raw.dig("toRef", "id")
       end
 
       def target_branch_sha
-        raw.dig('toRef', 'latestCommit')
+        raw.dig("toRef", "latestCommit")
       end
 
       private
 
       def created_date
-        raw['createdDate']
+        raw["createdDate"]
       end
 
       def updated_date
-        raw['updatedDate']
+        raw["updatedDate"]
       end
     end
   end

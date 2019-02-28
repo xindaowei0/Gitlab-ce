@@ -7,11 +7,11 @@ module Projects
 
     BLOCK_SIZE = 32.kilobytes
     MAX_SIZE = 1.terabyte
-    PUBLIC_DIR = 'public'.freeze
+    PUBLIC_DIR = "public"
 
     # this has to be invalid group name,
     # as it shares the namespace with groups
-    TMP_EXTRACT_PATH = '@pages.tmp'.freeze
+    TMP_EXTRACT_PATH = "@pages.tmp"
 
     attr_reader :build
 
@@ -27,8 +27,8 @@ module Projects
       @status.enqueue!
       @status.run!
 
-      raise InvalidStateError, 'missing pages artifacts' unless build.artifacts?
-      raise InvalidStateError, 'pages are outdated' unless latest?
+      raise InvalidStateError, "missing pages artifacts" unless build.artifacts?
+      raise InvalidStateError, "pages are outdated" unless latest?
 
       # Create temporary directory in which we will extract the artifacts
       make_secure_tmp_dir(tmp_path) do |archive_path|
@@ -36,8 +36,8 @@ module Projects
 
         # Check if we did extract public directory
         archive_public_path = File.join(archive_path, PUBLIC_DIR)
-        raise InvalidStateError, 'pages miss the public folder' unless Dir.exist?(archive_public_path)
-        raise InvalidStateError, 'pages are outdated' unless latest?
+        raise InvalidStateError, "pages miss the public folder" unless Dir.exist?(archive_public_path)
+        raise InvalidStateError, "pages are outdated" unless latest?
 
         deploy_page!(archive_public_path)
         success
@@ -71,24 +71,24 @@ module Projects
         pipeline: build.pipeline,
         user: build.user,
         ref: build.ref,
-        stage: 'deploy',
-        name: 'pages:deploy'
+        stage: "deploy",
+        name: "pages:deploy"
       )
     end
 
     def extract_archive!(temp_path)
-      if artifacts.ends_with?('.zip')
+      if artifacts.ends_with?(".zip")
         extract_zip_archive!(temp_path)
       else
-        raise InvalidStateError, 'unsupported artifacts format'
+        raise InvalidStateError, "unsupported artifacts format"
       end
     end
 
     def extract_zip_archive!(temp_path)
-      raise InvalidStateError, 'missing artifacts metadata' unless build.artifacts_metadata?
+      raise InvalidStateError, "missing artifacts metadata" unless build.artifacts_metadata?
 
       # Calculate page size after extract
-      public_entry = build.artifacts_metadata_entry(PUBLIC_DIR + '/', recursive: true)
+      public_entry = build.artifacts_metadata_entry(PUBLIC_DIR + "/", recursive: true)
 
       if public_entry.total_size > max_size
         raise InvalidStateError, "artifacts for pages are too large: #{public_entry.total_size}"

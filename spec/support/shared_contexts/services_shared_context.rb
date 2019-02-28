@@ -8,18 +8,18 @@ Service.available_services_names.each do |service|
     let(:service_attrs_list) { service_fields.inject([]) {|arr, hash| arr << hash[:name].to_sym } }
     let(:service_attrs) do
       service_attrs_list.inject({}) do |hash, k|
-        if k =~ /^(token*|.*_token|.*_key)/
-          hash.merge!(k => 'secrettoken')
-        elsif k =~ /^(.*_url|url|webhook)/
+        if /^(token*|.*_token|.*_key)/.match?(k)
+          hash.merge!(k => "secrettoken")
+        elsif /^(.*_url|url|webhook)/.match?(k)
           hash.merge!(k => "http://example.com")
         elsif service_klass.method_defined?("#{k}?")
           hash.merge!(k => true)
-        elsif service == 'irker' && k == :recipients
-          hash.merge!(k => 'irc://irc.network.net:666/#channel')
-        elsif service == 'irker' && k == :server_port
+        elsif service == "irker" && k == :recipients
+          hash.merge!(k => "irc://irc.network.net:666/#channel")
+        elsif service == "irker" && k == :server_port
           hash.merge!(k => 1234)
-        elsif service == 'jira' && k == :jira_issue_transition_id
-          hash.merge!(k => '1,2,3')
+        elsif service == "jira" && k == :jira_issue_transition_id
+          hash.merge!(k => "1,2,3")
         else
           hash.merge!(k => "someword")
         end

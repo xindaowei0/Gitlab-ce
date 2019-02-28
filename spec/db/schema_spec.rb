@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
+require "spec_helper"
 
-describe 'Database schema' do
+describe "Database schema" do
   let(:connection) { ActiveRecord::Base.connection }
   let(:tables) { connection.tables }
 
@@ -55,10 +55,10 @@ describe 'Database schema' do
     users: %w[color_scheme_id created_by_id theme_id],
     users_star_projects: %w[user_id],
     web_hooks: %w[service_id],
-    suggestions: %w[commit_id]
+    suggestions: %w[commit_id],
   }.with_indifferent_access.freeze
 
-  context 'for table' do
+  context "for table" do
     ActiveRecord::Base.connection.tables.sort.each do |table|
       describe table do
         let(:indexes) { connection.indexes(table) }
@@ -66,9 +66,9 @@ describe 'Database schema' do
         let(:foreign_keys) { connection.foreign_keys(table) }
         let(:primary_key_column) { connection.primary_key(table) }
 
-        context 'all foreign keys' do
+        context "all foreign keys" do
           # for index to be effective, the FK constraint has to be at first place
-          it 'are indexed' do
+          it "are indexed" do
             first_indexed_column = indexes.map(&:columns).map(&:first)
             foreign_keys_columns = foreign_keys.map(&:column)
 
@@ -82,13 +82,13 @@ describe 'Database schema' do
           end
         end
 
-        context 'columns ending with _id' do
+        context "columns ending with _id" do
           let(:column_names) { columns.map(&:name) }
-          let(:column_names_with_id) { column_names.select { |column_name| column_name.ends_with?('_id') } }
+          let(:column_names_with_id) { column_names.select { |column_name| column_name.ends_with?("_id") } }
           let(:foreign_keys_columns) { foreign_keys.map(&:column) }
           let(:ignored_columns) { ignored_fk_columns(table) }
 
-          it 'do have the foreign keys' do
+          it "do have the foreign keys" do
             expect(column_names_with_id - ignored_columns).to contain_exactly(*foreign_keys_columns)
           end
         end

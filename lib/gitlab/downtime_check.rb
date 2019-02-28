@@ -52,7 +52,7 @@ module Gitlab
 
     # Returns the class for the given migration file path.
     def class_for_migration_file(path)
-      File.basename(path, File.extname(path)).split('_', 2).last.camelize
+      File.basename(path, File.extname(path)).split("_", 2).last.camelize
         .constantize
     end
 
@@ -65,8 +65,6 @@ module Gitlab
     def downtime_reason(migration)
       if migration.const_defined?(DOWNTIME_REASON_CONST)
         migration.const_get(DOWNTIME_REASON_CONST)
-      else
-        nil
       end
     end
   end

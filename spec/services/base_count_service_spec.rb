@@ -1,19 +1,19 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe BaseCountService, :use_clean_rails_memory_store_caching do
   let(:service) { described_class.new }
 
-  describe '#relation_for_count' do
-    it 'raises NotImplementedError' do
+  describe "#relation_for_count" do
+    it "raises NotImplementedError" do
       expect { service.relation_for_count }.to raise_error(NotImplementedError)
     end
   end
 
-  describe '#count' do
-    it 'returns the number of values' do
+  describe "#count" do
+    it "returns the number of values" do
       expect(service)
         .to receive(:cache_key)
-        .and_return('foo')
+        .and_return("foo")
 
       expect(service)
         .to receive(:uncached_count)
@@ -23,8 +23,8 @@ describe BaseCountService, :use_clean_rails_memory_store_caching do
     end
   end
 
-  describe '#uncached_count' do
-    it 'returns the uncached number of values' do
+  describe "#uncached_count" do
+    it "returns the uncached number of values" do
       expect(service)
         .to receive(:relation_for_count)
         .and_return(double(:relation, count: 5))
@@ -33,11 +33,11 @@ describe BaseCountService, :use_clean_rails_memory_store_caching do
     end
   end
 
-  describe '#refresh_cache' do
-    it 'refreshes the cache' do
+  describe "#refresh_cache" do
+    it "refreshes the cache" do
       allow(service)
         .to receive(:cache_key)
-        .and_return('foo')
+        .and_return("foo")
 
       allow(service)
         .to receive(:uncached_count)
@@ -49,11 +49,11 @@ describe BaseCountService, :use_clean_rails_memory_store_caching do
     end
   end
 
-  describe '#delete_cache' do
-    it 'deletes the cache' do
+  describe "#delete_cache" do
+    it "deletes the cache" do
       allow(service)
         .to receive(:cache_key)
-        .and_return('foo')
+        .and_return("foo")
 
       allow(service)
         .to receive(:uncached_count)
@@ -66,21 +66,21 @@ describe BaseCountService, :use_clean_rails_memory_store_caching do
     end
   end
 
-  describe '#raw?' do
-    it 'returns false' do
+  describe "#raw?" do
+    it "returns false" do
       expect(service.raw?).to eq(false)
     end
   end
 
-  describe '#cache_key' do
-    it 'raises NotImplementedError' do
+  describe "#cache_key" do
+    it "raises NotImplementedError" do
       expect { service.cache_key }.to raise_error(NotImplementedError)
     end
   end
 
-  describe '#cache_options' do
-    it 'returns the default in options' do
-      expect(service.cache_options).to eq({ raw: false })
+  describe "#cache_options" do
+    it "returns the default in options" do
+      expect(service.cache_options).to eq({raw: false})
     end
   end
 end

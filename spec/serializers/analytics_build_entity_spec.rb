@@ -1,11 +1,11 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe AnalyticsBuildEntity do
   let(:entity) do
     described_class.new(build, request: double)
   end
 
-  context 'build with an author' do
+  context "build with an author" do
     let(:user) { create(:user) }
     let(:started_at) { 2.hours.ago }
     let(:finished_at) { 1.hour.ago }
@@ -17,73 +17,73 @@ describe AnalyticsBuildEntity do
       Timecop.freeze { example.run }
     end
 
-    it 'contains the URL' do
+    it "contains the URL" do
       expect(subject).to include(:url)
     end
 
-    it 'contains the author' do
+    it "contains the author" do
       expect(subject).to include(:author)
     end
 
-    it 'does not contain sensitive information' do
+    it "does not contain sensitive information" do
       expect(subject).not_to include(/token/)
       expect(subject).not_to include(/variables/)
     end
 
-    it 'contains the right started at' do
-      expect(subject[:date]).to eq('about 2 hours ago')
+    it "contains the right started at" do
+      expect(subject[:date]).to eq("about 2 hours ago")
     end
 
-    it 'contains the duration' do
-      expect(subject[:total_time]).to eq(hours: 1 )
+    it "contains the duration" do
+      expect(subject[:total_time]).to eq(hours: 1)
     end
 
-    context 'no started at or finished at date' do
+    context "no started at or finished at date" do
       let(:started_at) { nil }
       let(:finished_at) { nil }
 
-      it 'does not blow up' do
+      it "does not blow up" do
         expect { subject[:date] }.not_to raise_error
       end
 
-      it 'shows the right message' do
-        expect(subject[:date]).to eq('Not started')
+      it "shows the right message" do
+        expect(subject[:date]).to eq("Not started")
       end
 
-      it 'shows the right total time' do
+      it "shows the right total time" do
         expect(subject[:total_time]).to eq({})
       end
     end
 
-    context 'no started at date' do
+    context "no started at date" do
       let(:started_at) { nil }
 
-      it 'does not blow up' do
+      it "does not blow up" do
         expect { subject[:date] }.not_to raise_error
       end
 
-      it 'shows the right message' do
-        expect(subject[:date]).to eq('Not started')
+      it "shows the right message" do
+        expect(subject[:date]).to eq("Not started")
       end
 
-      it 'shows the right total time' do
+      it "shows the right total time" do
         expect(subject[:total_time]).to eq({})
       end
     end
 
-    context 'no finished at date' do
+    context "no finished at date" do
       let(:finished_at) { nil }
 
-      it 'does not blow up' do
+      it "does not blow up" do
         expect { subject[:date] }.not_to raise_error
       end
 
-      it 'shows the right message' do
-        expect(subject[:date]).to eq('about 2 hours ago')
+      it "shows the right message" do
+        expect(subject[:date]).to eq("about 2 hours ago")
       end
 
-      it 'shows the right total time' do
-        expect(subject[:total_time]).to eq({ hours: 2 })
+      it "shows the right total time" do
+        expect(subject[:total_time]).to eq({hours: 2})
       end
     end
   end

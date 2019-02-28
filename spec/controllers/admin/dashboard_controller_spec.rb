@@ -1,11 +1,11 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Admin::DashboardController do
-  describe '#index' do
-    context 'with pending_delete projects' do
+  describe "#index" do
+    context "with pending_delete projects" do
       render_views
 
-      it 'does not retrieve projects that are pending deletion' do
+      it "does not retrieve projects that are pending deletion" do
         sign_in(create(:admin))
 
         project = create(:project)

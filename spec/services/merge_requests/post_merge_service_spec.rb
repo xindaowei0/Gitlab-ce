@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe MergeRequests::PostMergeService do
   let(:user) { create(:user) }
@@ -9,13 +9,13 @@ describe MergeRequests::PostMergeService do
     project.add_maintainer(user)
   end
 
-  describe '#execute' do
-    it_behaves_like 'cache counters invalidator'
+  describe "#execute" do
+    it_behaves_like "cache counters invalidator"
 
-    it 'refreshes the number of open merge requests for a valid MR', :use_clean_rails_memory_store_caching do
+    it "refreshes the number of open merge requests for a valid MR", :use_clean_rails_memory_store_caching do
       # Cache the counter before the MR changed state.
       project.open_merge_requests_count
-      merge_request.update!(state: 'merged')
+      merge_request.update!(state: "merged")
 
       service = described_class.new(project, user, {})
 
@@ -23,7 +23,7 @@ describe MergeRequests::PostMergeService do
         .to change { project.open_merge_requests_count }.from(1).to(0)
     end
 
-    it 'updates metrics' do
+    it "updates metrics" do
       metrics = merge_request.metrics
       metrics_service = double(MergeRequestMetricsService)
       allow(MergeRequestMetricsService)
@@ -36,7 +36,7 @@ describe MergeRequests::PostMergeService do
       described_class.new(project, user, {}).execute(merge_request)
     end
 
-    it 'deletes non-latest diffs' do
+    it "deletes non-latest diffs" do
       diff_removal_service = instance_double(MergeRequests::DeleteNonLatestDiffsService, execute: nil)
 
       expect(MergeRequests::DeleteNonLatestDiffsService)
@@ -48,9 +48,9 @@ describe MergeRequests::PostMergeService do
       expect(diff_removal_service).to have_received(:execute)
     end
 
-    it 'marks MR as merged regardless of errors when closing issues' do
-      merge_request.update(target_branch: 'foo')
-      allow(project).to receive(:default_branch).and_return('foo')
+    it "marks MR as merged regardless of errors when closing issues" do
+      merge_request.update(target_branch: "foo")
+      allow(project).to receive(:default_branch).and_return("foo")
 
       issue = create(:issue, project: project)
       allow(merge_request).to receive(:visible_closing_issues_for).and_return([issue])

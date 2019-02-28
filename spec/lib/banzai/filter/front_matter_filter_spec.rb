@@ -1,9 +1,9 @@
-require 'rails_helper'
+require "rails_helper"
 
 describe Banzai::Filter::FrontMatterFilter do
   include FilterSpecHelper
 
-  it 'allows for `encoding:` before the front matter' do
+  it "allows for `encoding:` before the front matter" do
     content = <<~MD
       # encoding: UTF-8
       ---
@@ -18,10 +18,10 @@ describe Banzai::Filter::FrontMatterFilter do
 
     output = filter(content)
 
-    expect(output).not_to match 'encoding'
+    expect(output).not_to match "encoding"
   end
 
-  it 'converts YAML front matter to a fenced code block' do
+  it "converts YAML front matter to a fenced code block" do
     content = <<~MD
       ---
       foo: :foo_symbol
@@ -36,12 +36,12 @@ describe Banzai::Filter::FrontMatterFilter do
     output = filter(content)
 
     aggregate_failures do
-      expect(output).not_to include '---'
+      expect(output).not_to include "---"
       expect(output).to include "```yaml\nfoo: :foo_symbol\n"
     end
   end
 
-  it 'converts TOML frontmatter to a fenced code block' do
+  it "converts TOML frontmatter to a fenced code block" do
     content = <<~MD
       +++
       foo = :foo_symbol
@@ -56,12 +56,12 @@ describe Banzai::Filter::FrontMatterFilter do
     output = filter(content)
 
     aggregate_failures do
-      expect(output).not_to include '+++'
+      expect(output).not_to include "+++"
       expect(output).to include "```toml\nfoo = :foo_symbol\n"
     end
   end
 
-  it 'converts JSON front matter to a fenced code block' do
+  it "converts JSON front matter to a fenced code block" do
     content = <<~MD
       ;;;
       {
@@ -78,12 +78,12 @@ describe Banzai::Filter::FrontMatterFilter do
     output = filter(content)
 
     aggregate_failures do
-      expect(output).not_to include ';;;'
+      expect(output).not_to include ";;;"
       expect(output).to include "```json\n{\n  \"foo\": \":foo_symbol\",\n"
     end
   end
 
-  it 'converts arbitrary front matter to a fenced code block' do
+  it "converts arbitrary front matter to a fenced code block" do
     content = <<~MD
       ---arbitrary
       foo = :foo_symbol
@@ -98,13 +98,13 @@ describe Banzai::Filter::FrontMatterFilter do
     output = filter(content)
 
     aggregate_failures do
-      expect(output).not_to include '---arbitrary'
+      expect(output).not_to include "---arbitrary"
       expect(output).to include "```arbitrary\nfoo = :foo_symbol\n"
     end
   end
 
-  context 'on content without front matter' do
-    it 'returns the content unmodified' do
+  context "on content without front matter" do
+    it "returns the content unmodified" do
       content = <<~MD
         # This is some Markdown
 
@@ -115,8 +115,8 @@ describe Banzai::Filter::FrontMatterFilter do
     end
   end
 
-  context 'on front matter without content' do
-    it 'converts YAML front matter to a fenced code block' do
+  context "on front matter without content" do
+    it "converts YAML front matter to a fenced code block" do
       content = <<~MD
         ---
         foo: :foo_symbol

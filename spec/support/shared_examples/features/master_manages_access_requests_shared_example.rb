@@ -1,4 +1,4 @@
-RSpec.shared_examples 'Maintainer manages access requests' do
+RSpec.shared_examples "Maintainer manages access requests" do
   let(:user) { create(:user) }
   let(:maintainer) { create(:user) }
 
@@ -8,32 +8,32 @@ RSpec.shared_examples 'Maintainer manages access requests' do
     sign_in(maintainer)
   end
 
-  it 'maintainer can see access requests' do
+  it "maintainer can see access requests" do
     visit members_page_path
 
     expect_visible_access_request(entity, user)
   end
 
-  it 'maintainer can grant access', :js do
+  it "maintainer can grant access", :js do
     visit members_page_path
 
     expect_visible_access_request(entity, user)
 
-    accept_confirm { click_on 'Grant access' }
+    accept_confirm { click_on "Grant access" }
 
     expect_no_visible_access_request(entity, user)
 
-    page.within('.members-list') do
+    page.within(".members-list") do
       expect(page).to have_content user.name
     end
   end
 
-  it 'maintainer can deny access', :js do
+  it "maintainer can deny access", :js do
     visit members_page_path
 
     expect_visible_access_request(entity, user)
 
-    accept_confirm { click_on 'Deny access' }
+    accept_confirm { click_on "Deny access" }
 
     expect_no_visible_access_request(entity, user)
     expect(page).not_to have_content user.name

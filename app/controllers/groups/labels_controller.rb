@@ -82,7 +82,7 @@ class Groups::LabelsController < Groups::ApplicationController
   def label
     @label ||= @group.labels.find(params[:id])
   end
-  alias_method :subscribable_resource, :label
+  alias subscribable_resource label
 
   def subscribable_project
     nil
@@ -105,7 +105,7 @@ class Groups::LabelsController < Groups::ApplicationController
   end
 
   def save_previous_label_path
-    session[:previous_labels_path] = URI(request.referer || '').path
+    session[:previous_labels_path] = URI(request.referer || "").path
   end
 
   def available_labels
@@ -116,10 +116,11 @@ class Groups::LabelsController < Groups::ApplicationController
         only_group_labels: params[:only_group_labels],
         include_ancestor_groups: params[:include_ancestor_groups],
         include_descendant_groups: params[:include_descendant_groups],
-        search: params[:search]).execute
+        search: params[:search]
+      ).execute
   end
 
   def sort
-    @sort ||= params[:sort] || 'name_asc'
+    @sort ||= params[:sort] || "name_asc"
   end
 end

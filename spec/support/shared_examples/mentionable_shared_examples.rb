@@ -4,7 +4,7 @@
 # - let(:backref_text) { "the way that +subject+ should refer to itself in backreferences " }
 # - let(:set_mentionable_text) { lambda { |txt| "block that assigns txt to the subject's mentionable_text" } }
 
-shared_context 'mentionable context' do
+shared_context "mentionable context" do
   let(:project) { subject.project }
   let(:author)  { subject.author }
 
@@ -57,10 +57,10 @@ shared_context 'mentionable context' do
   end
 end
 
-shared_examples 'a mentionable' do
-  include_context 'mentionable context'
+shared_examples "a mentionable" do
+  include_context "mentionable context"
 
-  it 'generates a descriptive back-reference' do
+  it "generates a descriptive back-reference" do
     expect(subject.gfm_reference).to eq(backref_text)
   end
 
@@ -76,9 +76,9 @@ shared_examples 'a mentionable' do
     expect(refs).to include(ext_commit)
   end
 
-  it 'creates cross-reference notes' do
+  it "creates cross-reference notes" do
     mentioned_objects = [mentioned_issue, mentioned_mr, mentioned_commit,
-                         ext_issue, ext_mr, ext_commit]
+                         ext_issue, ext_mr, ext_commit,]
 
     mentioned_objects.each do |referenced|
       expect(SystemNoteService).to receive(:cross_reference)
@@ -89,16 +89,16 @@ shared_examples 'a mentionable' do
   end
 end
 
-shared_examples 'an editable mentionable' do
-  include_context 'mentionable context'
+shared_examples "an editable mentionable" do
+  include_context "mentionable context"
 
-  it_behaves_like 'a mentionable'
+  it_behaves_like "a mentionable"
 
   let(:new_issues) do
     [create(:issue, project: project), create(:issue, project: ext_proj)]
   end
 
-  it 'creates new cross-reference notes when the mentionable text is edited' do
+  it "creates new cross-reference notes when the mentionable text is edited" do
     subject.save
     subject.create_cross_references!
 

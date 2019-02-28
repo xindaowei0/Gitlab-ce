@@ -9,7 +9,7 @@ class AddCompositeIndexOnMergeRequestsMergeCommitSha < ActiveRecord::Migration[4
 
   # The default index name is too long for PostgreSQL and would thus be
   # truncated.
-  INDEX_NAME = 'index_merge_requests_on_tp_id_and_merge_commit_sha_and_id'
+  INDEX_NAME = "index_merge_requests_on_tp_id_and_merge_commit_sha_and_id"
 
   COLUMNS = [:target_project_id, :merge_commit_sha, :id]
 

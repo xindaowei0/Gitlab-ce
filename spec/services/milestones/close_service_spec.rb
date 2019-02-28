@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Milestones::CloseService do
   let(:user) { create(:user) }
@@ -9,7 +9,7 @@ describe Milestones::CloseService do
     project.add_maintainer(user)
   end
 
-  describe '#execute' do
+  describe "#execute" do
     before do
       described_class.new(project, user, {}).execute(milestone)
     end
@@ -17,12 +17,12 @@ describe Milestones::CloseService do
     it { expect(milestone).to be_valid }
     it { expect(milestone).to be_closed }
 
-    describe 'event' do
+    describe "event" do
       let(:event) { Event.recent.first }
 
       it { expect(event.milestone).to be_truthy }
       it { expect(event.target).to eq(milestone) }
-      it { expect(event.action_name).to eq('closed') }
+      it { expect(event.action_name).to eq("closed") }
     end
   end
 end

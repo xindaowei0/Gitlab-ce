@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe Ci::PlayBuildService, '#execute' do
+describe Ci::PlayBuildService, "#execute" do
   let(:user) { create(:user) }
   let(:project) { create(:project) }
   let(:pipeline) { create(:ci_pipeline, project: project) }
@@ -10,21 +10,21 @@ describe Ci::PlayBuildService, '#execute' do
     described_class.new(project, user)
   end
 
-  context 'when project does not have repository yet' do
+  context "when project does not have repository yet" do
     let(:project) { create(:project) }
 
-    it 'allows user to play build if protected branch rules are met' do
+    it "allows user to play build if protected branch rules are met" do
       project.add_developer(user)
 
       create(:protected_branch, :developers_can_merge,
-             name: build.ref, project: project)
+        name: build.ref, project: project)
 
       service.execute(build)
 
       expect(build.reload).to be_pending
     end
 
-    it 'does not allow user with developer role to play build' do
+    it "does not allow user with developer role to play build" do
       project.add_developer(user)
 
       expect { service.execute(build) }
@@ -32,10 +32,10 @@ describe Ci::PlayBuildService, '#execute' do
     end
   end
 
-  context 'when project has repository' do
+  context "when project has repository" do
     let(:project) { create(:project, :repository) }
 
-    it 'allows user with developer role to play a build' do
+    it "allows user with developer role to play a build" do
       project.add_developer(user)
 
       service.execute(build)
@@ -44,46 +44,46 @@ describe Ci::PlayBuildService, '#execute' do
     end
   end
 
-  context 'when build is a playable manual action' do
+  context "when build is a playable manual action" do
     let(:build) { create(:ci_build, :manual, pipeline: pipeline) }
 
     before do
       project.add_developer(user)
 
       create(:protected_branch, :developers_can_merge,
-             name: build.ref, project: project)
+        name: build.ref, project: project)
     end
 
-    it 'enqueues the build' do
+    it "enqueues the build" do
       expect(service.execute(build)).to eq build
       expect(build.reload).to be_pending
     end
 
-    it 'reassignes build user correctly' do
+    it "reassignes build user correctly" do
       service.execute(build)
 
       expect(build.reload.user).to eq user
     end
   end
 
-  context 'when build is not a playable manual action' do
+  context "when build is not a playable manual action" do
     let(:build) { create(:ci_build, when: :manual, pipeline: pipeline) }
 
     before do
       project.add_developer(user)
 
       create(:protected_branch, :developers_can_merge,
-             name: build.ref, project: project)
+        name: build.ref, project: project)
     end
 
-    it 'duplicates the build' do
+    it "duplicates the build" do
       duplicate = service.execute(build)
 
       expect(duplicate).not_to eq build
       expect(duplicate).to be_pending
     end
 
-    it 'assigns users correctly' do
+    it "assigns users correctly" do
       duplicate = service.execute(build)
 
       expect(build.user).not_to eq user
@@ -91,22 +91,22 @@ describe Ci::PlayBuildService, '#execute' do
     end
   end
 
-  context 'when build is not action' do
+  context "when build is not action" do
     let(:build) { create(:ci_build, :success, pipeline: pipeline) }
 
-    it 'raises an error' do
+    it "raises an error" do
       expect { service.execute(build) }
         .to raise_error Gitlab::Access::AccessDeniedError
     end
   end
 
-  context 'when user does not have ability to trigger action' do
+  context "when user does not have ability to trigger action" do
     before do
       create(:protected_branch, :no_one_can_push,
-             name: build.ref, project: project)
+        name: build.ref, project: project)
     end
 
-    it 'raises an error' do
+    it "raises an error" do
       expect { service.execute(build) }
         .to raise_error Gitlab::Access::AccessDeniedError
     end

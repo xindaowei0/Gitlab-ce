@@ -18,15 +18,15 @@ class Profiles::TwoFactorAuthsController < Profiles::ApplicationController
       two_factor_authentication_reason(
         global: lambda do
           flash.now[:alert] =
-            'The global settings require you to enable Two-Factor Authentication for your account.'
+            "The global settings require you to enable Two-Factor Authentication for your account."
         end,
         group: lambda do |groups|
           group_links = groups.map { |group| view_context.link_to group.full_name, group_path(group) }.to_sentence
 
-          flash.now[:alert] = %{
+          flash.now[:alert] = %(
             The group settings for #{group_links} require you to enable
             Two-Factor Authentication for your account.
-          }.html_safe
+          ).html_safe
         end
       )
 
@@ -47,12 +47,12 @@ class Profiles::TwoFactorAuthsController < Profiles::ApplicationController
         @codes = user.generate_otp_backup_codes!
       end
 
-      render 'create'
+      render "create"
     else
-      @error = 'Invalid pin code'
+      @error = "Invalid pin code"
       @qr_code = build_qr_code
       setup_u2f_registration
-      render 'show'
+      render "show"
     end
   end
 
@@ -85,7 +85,7 @@ class Profiles::TwoFactorAuthsController < Profiles::ApplicationController
 
   def skip
     if two_factor_grace_period_expired?
-      redirect_to new_profile_two_factor_auth_path, alert: 'Cannot skip two factor authentication setup'
+      redirect_to new_profile_two_factor_auth_path, alert: "Cannot skip two factor authentication setup"
     else
       session[:skip_two_factor] = current_user.otp_grace_period_started_at + two_factor_grace_period.hours
       redirect_to root_path
@@ -118,9 +118,9 @@ class Profiles::TwoFactorAuthsController < Profiles::ApplicationController
     sign_requests = u2f.authentication_requests(@u2f_registrations.map(&:key_handle))
     session[:challenges] = registration_requests.map(&:challenge)
 
-    gon.push(u2f: { challenges: session[:challenges], app_id: u2f_app_id,
-                    register_requests: registration_requests,
-                    sign_requests: sign_requests })
+    gon.push(u2f: {challenges: session[:challenges], app_id: u2f_app_id,
+                   register_requests: registration_requests,
+                   sign_requests: sign_requests,})
   end
 
   def u2f_registration_params

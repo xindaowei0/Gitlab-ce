@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'User visits the profile account page' do
+describe "User visits the profile account page" do
   let(:user) { create(:user) }
 
   before do
@@ -9,7 +9,7 @@ describe 'User visits the profile account page' do
     visit(profile_account_path)
   end
 
-  it 'shows correct menu item' do
-    expect(page).to have_active_navigation('Account')
+  it "shows correct menu item" do
+    expect(page).to have_active_navigation("Account")
   end
 end

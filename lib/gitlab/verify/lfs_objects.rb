@@ -4,7 +4,7 @@ module Gitlab
   module Verify
     class LfsObjects < BatchVerifier
       def name
-        'LFS objects'
+        "LFS objects"
       end
 
       def describe(object)

@@ -22,7 +22,7 @@ class Admin::RunnersController < Admin::ApplicationController
       end
     else
       assign_builds_and_projects
-      render 'show'
+      render "show"
     end
   end
 
@@ -34,17 +34,17 @@ class Admin::RunnersController < Admin::ApplicationController
 
   def resume
     if Ci::UpdateRunnerService.new(@runner).update(active: true)
-      redirect_to admin_runners_path, notice: 'Runner was successfully updated.'
+      redirect_to admin_runners_path, notice: "Runner was successfully updated."
     else
-      redirect_to admin_runners_path, alert: 'Runner was not updated.'
+      redirect_to admin_runners_path, alert: "Runner was not updated."
     end
   end
 
   def pause
     if Ci::UpdateRunnerService.new(@runner).update(active: false)
-      redirect_to admin_runners_path, notice: 'Runner was successfully updated.'
+      redirect_to admin_runners_path, notice: "Runner was successfully updated."
     else
-      redirect_to admin_runners_path, alert: 'Runner was not updated.'
+      redirect_to admin_runners_path, alert: "Runner was not updated."
     end
   end
 
@@ -66,7 +66,7 @@ class Admin::RunnersController < Admin::ApplicationController
 
   # rubocop: disable CodeReuse/ActiveRecord
   def assign_builds_and_projects
-    @builds = runner.builds.order('id DESC').first(30)
+    @builds = runner.builds.order("id DESC").first(30)
     @projects =
       if params[:search].present?
         ::Project.search(params[:search])

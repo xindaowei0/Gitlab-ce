@@ -2,7 +2,7 @@
 
 module Types
   class UserType < BaseObject
-    graphql_name 'User'
+    graphql_name "User"
 
     present_using UserPresenter
 

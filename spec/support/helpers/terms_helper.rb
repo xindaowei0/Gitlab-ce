@@ -1,9 +1,9 @@
 module TermsHelper
   def enforce_terms
-    stub_env('IN_MEMORY_APPLICATION_SETTINGS', 'false')
+    stub_env("IN_MEMORY_APPLICATION_SETTINGS", "false")
     settings = Gitlab::CurrentSettings.current_application_settings
     ApplicationSettings::UpdateService.new(
-      settings, nil, terms: 'These are the terms', enforce_terms: true
+      settings, nil, terms: "These are the terms", enforce_terms: true
     ).execute
   end
 
@@ -14,6 +14,6 @@ module TermsHelper
 
   def expect_to_be_on_terms_page
     expect(current_path).to eq terms_path
-    expect(page).to have_content('Please accept the Terms of Service before continuing.')
+    expect(page).to have_content("Please accept the Terms of Service before continuing.")
   end
 end

@@ -7,7 +7,7 @@ module QA
         #
         # See gitlab-org/gitlab-qa#154
         #
-        view 'app/views/projects/mattermosts/new.html.haml'
+        view "app/views/projects/mattermosts/new.html.haml"
 
         def initialize
           visit(Runtime::Scenario.mattermost_address)

@@ -8,7 +8,7 @@ module BlameHelper
 
     {
       now: now,
-      started_days_ago: (now - start_date).to_i / 1.day
+      started_days_ago: (now - start_date).to_i / 1.day,
     }
   end
 

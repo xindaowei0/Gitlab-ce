@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe WikiPages::DestroyService do
   let(:project) { create(:project) }
@@ -11,10 +11,10 @@ describe WikiPages::DestroyService do
     project.add_developer(user)
   end
 
-  describe '#execute' do
-    it 'executes webhooks' do
+  describe "#execute" do
+    it "executes webhooks" do
       expect(service).to receive(:execute_hooks).once
-        .with(instance_of(WikiPage), 'delete')
+        .with(instance_of(WikiPage), "delete")
 
       service.execute(page)
     end

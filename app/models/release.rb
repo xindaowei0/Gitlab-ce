@@ -8,9 +8,9 @@ class Release < ActiveRecord::Base
 
   belongs_to :project
   # releases prior to 11.7 have no author
-  belongs_to :author, class_name: 'User'
+  belongs_to :author, class_name: "User"
 
-  has_many :links, class_name: 'Releases::Link'
+  has_many :links, class_name: "Releases::Link"
 
   accepts_nested_attributes_for :links, allow_destroy: true
 

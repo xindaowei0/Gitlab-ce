@@ -1,6 +1,6 @@
 namespace :gitlab do
   namespace :db do
-    desc 'GitLab | Manually insert schema migration version'
+    desc "GitLab | Manually insert schema migration version"
     task :mark_migration_complete, [:version] => :environment do |_, args|
       unless args[:version]
         puts "Must specify a migration version as an argument".color(:red)
@@ -22,18 +22,18 @@ namespace :gitlab do
       end
     end
 
-    desc 'Drop all tables'
+    desc "Drop all tables"
     task drop_tables: :environment do
       connection = ActiveRecord::Base.connection
 
       # If MySQL, turn off foreign key checks
-      connection.execute('SET FOREIGN_KEY_CHECKS=0') if Gitlab::Database.mysql?
+      connection.execute("SET FOREIGN_KEY_CHECKS=0") if Gitlab::Database.mysql?
 
       tables = connection.data_sources
       # Removes the entry from the array
-      tables.delete 'schema_migrations'
+      tables.delete "schema_migrations"
       # Truncate schema_migrations to ensure migrations re-run
-      connection.execute('TRUNCATE schema_migrations') if connection.data_source_exists? 'schema_migrations'
+      connection.execute("TRUNCATE schema_migrations") if connection.data_source_exists? "schema_migrations"
 
       # Drop tables with cascade to avoid dependent table errors
       # PG: http://www.postgresql.org/docs/current/static/ddl-depend.html
@@ -42,28 +42,28 @@ namespace :gitlab do
       tables.each { |t| connection.execute("DROP TABLE IF EXISTS #{connection.quote_table_name(t)} CASCADE") }
 
       # If MySQL, re-enable foreign key checks
-      connection.execute('SET FOREIGN_KEY_CHECKS=1') if Gitlab::Database.mysql?
+      connection.execute("SET FOREIGN_KEY_CHECKS=1") if Gitlab::Database.mysql?
     end
 
-    desc 'Configures the database by running migrate, or by loading the schema and seeding if needed'
+    desc "Configures the database by running migrate, or by loading the schema and seeding if needed"
     task configure: :environment do
       # Check if we have existing db tables
       # The schema_migrations table will still exist if drop_tables was called
       if ActiveRecord::Base.connection.tables.count > 1
-        Rake::Task['db:migrate'].invoke
+        Rake::Task["db:migrate"].invoke
       else
         # Add post-migrate paths to ensure we mark all migrations as up
         Gitlab::Database.add_post_migrate_path_to_rails(force: true)
-        Rake::Task['db:schema:load'].invoke
-        Rake::Task['db:seed_fu'].invoke
+        Rake::Task["db:schema:load"].invoke
+        Rake::Task["db:seed_fu"].invoke
       end
     end
 
-    desc 'Checks if migrations require downtime or not'
+    desc "Checks if migrations require downtime or not"
     task :downtime_check, [:ref] => :environment do |_, args|
-      abort 'You must specify a Git reference to compare with' unless args[:ref]
+      abort "You must specify a Git reference to compare with" unless args[:ref]
 
-      require 'shellwords'
+      require "shellwords"
 
       ref = Shellwords.escape(args[:ref])
 

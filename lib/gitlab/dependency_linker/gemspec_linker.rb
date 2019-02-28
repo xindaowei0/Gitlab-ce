@@ -8,8 +8,8 @@ module Gitlab
       private
 
       def link_dependencies
-        link_method_call('homepage', URL_REGEX, &:itself)
-        link_method_call('license', &method(:license_url))
+        link_method_call("homepage", URL_REGEX, &:itself)
+        link_method_call("license", &method(:license_url))
 
         link_method_call(%w[name add_dependency add_runtime_dependency add_development_dependency]) do |name|
           "https://rubygems.org/gems/#{name}"

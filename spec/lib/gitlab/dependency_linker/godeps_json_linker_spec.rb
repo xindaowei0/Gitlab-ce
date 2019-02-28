@@ -1,17 +1,17 @@
-require 'rails_helper'
+require "rails_helper"
 
 describe Gitlab::DependencyLinker::GodepsJsonLinker do
-  describe '.support?' do
-    it 'supports Godeps.json' do
-      expect(described_class.support?('Godeps.json')).to be_truthy
+  describe ".support?" do
+    it "supports Godeps.json" do
+      expect(described_class.support?("Godeps.json")).to be_truthy
     end
 
-    it 'does not support other files' do
-      expect(described_class.support?('Godeps.json.example')).to be_falsey
+    it "does not support other files" do
+      expect(described_class.support?("Godeps.json.example")).to be_falsey
     end
   end
 
-  describe '#link' do
+  describe "#link" do
     let(:file_name) { "Godeps.json" }
 
     let(:file_content) do
@@ -59,26 +59,26 @@ describe Gitlab::DependencyLinker::GodepsJsonLinker do
     subject { Gitlab::Highlight.highlight(file_name, file_content) }
 
     def link(name, url)
-      %{<a href="#{url}" rel="nofollow noreferrer noopener" target="_blank">#{name}</a>}
+      %(<a href="#{url}" rel="nofollow noreferrer noopener" target="_blank">#{name}</a>)
     end
 
-    it 'links the package name' do
-      expect(subject).to include(link('gitlab.com/gitlab-org/gitlab-pages', 'https://gitlab.com/gitlab-org/gitlab-pages'))
+    it "links the package name" do
+      expect(subject).to include(link("gitlab.com/gitlab-org/gitlab-pages", "https://gitlab.com/gitlab-org/gitlab-pages"))
     end
 
-    it 'links GitHub repos' do
-      expect(subject).to include(link('github.com/kardianos/osext', 'https://github.com/kardianos/osext'))
-      expect(subject).to include(link('github.com/stretchr/testify/assert', 'https://github.com/stretchr/testify/tree/master/assert'))
-      expect(subject).to include(link('github.com/stretchr/testify/require', 'https://github.com/stretchr/testify/tree/master/require'))
+    it "links GitHub repos" do
+      expect(subject).to include(link("github.com/kardianos/osext", "https://github.com/kardianos/osext"))
+      expect(subject).to include(link("github.com/stretchr/testify/assert", "https://github.com/stretchr/testify/tree/master/assert"))
+      expect(subject).to include(link("github.com/stretchr/testify/require", "https://github.com/stretchr/testify/tree/master/require"))
     end
 
-    it 'links GitLab projects' do
-      expect(subject).to include(link('gitlab.com/group/project/path', 'https://gitlab.com/group/project/tree/master/path'))
-      expect(subject).to include(link('gitlab.com/group/subgroup/project.git/path', 'https://gitlab.com/group/subgroup/project/tree/master/path'))
+    it "links GitLab projects" do
+      expect(subject).to include(link("gitlab.com/group/project/path", "https://gitlab.com/group/project/tree/master/path"))
+      expect(subject).to include(link("gitlab.com/group/subgroup/project.git/path", "https://gitlab.com/group/subgroup/project/tree/master/path"))
     end
 
-    it 'links Golang packages' do
-      expect(subject).to include(link('golang.org/x/net/http2', 'https://godoc.org/golang.org/x/net/http2'))
+    it "links Golang packages" do
+      expect(subject).to include(link("golang.org/x/net/http2", "https://godoc.org/golang.org/x/net/http2"))
     end
   end
 end

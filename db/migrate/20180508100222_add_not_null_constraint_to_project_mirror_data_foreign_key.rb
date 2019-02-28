@@ -6,7 +6,7 @@ class AddNotNullConstraintToProjectMirrorDataForeignKey < ActiveRecord::Migratio
   class ProjectImportState < ActiveRecord::Base
     include EachBatch
 
-    self.table_name = 'project_mirror_data'
+    self.table_name = "project_mirror_data"
   end
 
   def up

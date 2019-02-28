@@ -5,19 +5,19 @@ module Gitlab
     module Status
       class Skipped < Status::Core
         def text
-          s_('CiStatusText|skipped')
+          s_("CiStatusText|skipped")
         end
 
         def label
-          s_('CiStatusLabel|skipped')
+          s_("CiStatusLabel|skipped")
         end
 
         def icon
-          'status_skipped'
+          "status_skipped"
         end
 
         def favicon
-          'favicon_status_skipped'
+          "favicon_status_skipped"
         end
       end
     end

@@ -5,7 +5,7 @@ module RendersCommits
     if commits.size > MergeRequestDiff::COMMITS_SAFE_SIZE
       [
         commits.first(MergeRequestDiff::COMMITS_SAFE_SIZE),
-        commits.size - MergeRequestDiff::COMMITS_SAFE_SIZE
+        commits.size - MergeRequestDiff::COMMITS_SAFE_SIZE,
       ]
     else
       [commits, 0]

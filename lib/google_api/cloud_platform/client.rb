@@ -1,14 +1,14 @@
 # frozen_string_literal: true
 
-require 'google/apis/compute_v1'
-require 'google/apis/container_v1'
-require 'google/apis/cloudbilling_v1'
-require 'google/apis/cloudresourcemanager_v1'
+require "google/apis/compute_v1"
+require "google/apis/container_v1"
+require "google/apis/cloudbilling_v1"
+require "google/apis/cloudresourcemanager_v1"
 
 module GoogleApi
   module CloudPlatform
     class Client < GoogleApi::Auth
-      SCOPE = 'https://www.googleapis.com/auth/cloud-platform'.freeze
+      SCOPE = "https://www.googleapis.com/auth/cloud-platform"
       LEAST_TOKEN_LIFE_TIME = 10.minutes
 
       class << self
@@ -62,12 +62,12 @@ module GoogleApi
               "name": cluster_name,
               "initial_node_count": cluster_size,
               "node_config": {
-                "machine_type": machine_type
+                "machine_type": machine_type,
               },
               "legacy_abac": {
-                "enabled": legacy_abac
-              }
-            }
+                "enabled": legacy_abac,
+              },
+            },
           }
         )
 
@@ -89,12 +89,12 @@ module GoogleApi
       private
 
       def token_life_time(expires_at)
-        DateTime.strptime(expires_at, '%s').to_time.utc - Time.now.utc
+        DateTime.strptime(expires_at, "%s").to_time.utc - Time.now.utc
       end
 
       def user_agent_header
         Google::Apis::RequestOptions.new.tap do |options|
-          options.header = { 'User-Agent': "GitLab/#{Gitlab::VERSION.match('(\d+\.\d+)').captures.first} (GPN:GitLab;)" }
+          options.header = {'User-Agent': "GitLab/#{Gitlab::VERSION.match('(\d+\.\d+)').captures.first} (GPN:GitLab;)"}
         end
       end
     end

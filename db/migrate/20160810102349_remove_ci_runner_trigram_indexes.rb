@@ -13,15 +13,15 @@ class RemoveCiRunnerTrigramIndexes < ActiveRecord::Migration[4.2]
     return unless Gitlab::Database.postgresql?
 
     transaction do
-      execute 'DROP INDEX IF EXISTS index_ci_runners_on_token_trigram;'
-      execute 'DROP INDEX IF EXISTS index_ci_runners_on_description_trigram;'
+      execute "DROP INDEX IF EXISTS index_ci_runners_on_token_trigram;"
+      execute "DROP INDEX IF EXISTS index_ci_runners_on_description_trigram;"
     end
   end
 
   def down
     return unless Gitlab::Database.postgresql?
 
-    execute 'CREATE INDEX CONCURRENTLY index_ci_runners_on_token_trigram ON ci_runners USING gin(token gin_trgm_ops);'
-    execute 'CREATE INDEX CONCURRENTLY index_ci_runners_on_description_trigram ON ci_runners USING gin(description gin_trgm_ops);'
+    execute "CREATE INDEX CONCURRENTLY index_ci_runners_on_token_trigram ON ci_runners USING gin(token gin_trgm_ops);"
+    execute "CREATE INDEX CONCURRENTLY index_ci_runners_on_description_trigram ON ci_runners USING gin(description gin_trgm_ops);"
   end
 end

@@ -12,16 +12,16 @@ module Gitlab
               Status::Build::Canceled,
               Status::Build::Created,
               Status::Build::Pending,
-              Status::Build::Skipped],
+              Status::Build::Skipped,],
              [Status::Build::Cancelable,
-              Status::Build::Retryable],
+              Status::Build::Retryable,],
              [Status::Build::Failed],
              [Status::Build::FailedAllowed,
               Status::Build::Unschedule,
               Status::Build::Play,
-              Status::Build::Stop],
+              Status::Build::Stop,],
              [Status::Build::Action],
-             [Status::Build::Retried]]
+             [Status::Build::Retried],]
           end
 
           def self.common_helpers

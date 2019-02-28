@@ -1,5 +1,5 @@
-require 'spec_helper'
-require 'rake'
+require "spec_helper"
+require "rake"
 
 RSpec.configure do |config|
   config.include RakeHelpers
@@ -8,7 +8,7 @@ RSpec.configure do |config|
   config.before(:all) do
     $stdout = StringIO.new
 
-    Rake.application.rake_require 'tasks/gitlab/helpers'
+    Rake.application.rake_require "tasks/gitlab/helpers"
     Rake::Task.define_task :environment
   end
 

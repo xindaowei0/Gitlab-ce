@@ -13,12 +13,12 @@ class AkismetService
     return false unless akismet_enabled?
 
     params = {
-      type: 'comment',
+      type: "comment",
       text: text,
       created_at: DateTime.now,
       author: owner.name,
       author_email: owner.email,
-      referrer: options[:referrer]
+      referrer: options[:referrer],
     }
 
     begin
@@ -42,7 +42,7 @@ class AkismetService
 
   def akismet_client
     @akismet_client ||= ::Akismet::Client.new(Gitlab::CurrentSettings.akismet_api_key,
-                                              Gitlab.config.gitlab.url)
+      Gitlab.config.gitlab.url)
   end
 
   def akismet_enabled?
@@ -53,10 +53,10 @@ class AkismetService
     return false unless akismet_enabled?
 
     params = {
-      type: 'comment',
+      type: "comment",
       text: text,
       author: owner.name,
-      author_email: owner.email
+      author_email: owner.email,
     }
 
     begin

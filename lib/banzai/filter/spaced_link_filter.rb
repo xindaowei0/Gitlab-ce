@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'uri'
+require "uri"
 
 module Banzai
   module Filter
@@ -36,13 +36,13 @@ module Banzai
       }x
 
       # Text matching LINK_OR_IMAGE_PATTERN inside these elements will not be linked
-      IGNORE_PARENTS = %w(a code kbd pre script style).to_set
+      IGNORE_PARENTS = %w[a code kbd pre script style].to_set
 
       # The XPath query to use for finding text nodes to parse.
-      TEXT_QUERY = %Q(descendant-or-self::text()[
-        not(#{IGNORE_PARENTS.map { |p| "ancestor::#{p}" }.join(' or ')})
+      TEXT_QUERY = %(descendant-or-self::text()[
+        not(#{IGNORE_PARENTS.map { |p| "ancestor::#{p}" }.join(" or ")})
         and contains(., ']\(')
-      ]).freeze
+      ])
 
       def call
         doc.xpath(TEXT_QUERY).each do |node|
@@ -71,7 +71,7 @@ module Banzai
         html = Banzai::Filter::MarkdownFilter.call(transform_markdown(match), context)
 
         # link is wrapped in a <p>, so strip that off
-        p_node = Nokogiri::HTML.fragment(html).at_css('p')
+        p_node = Nokogiri::HTML.fragment(html).at_css("p")
         p_node ? p_node.children.to_html : html
       end
 
@@ -91,8 +91,8 @@ module Banzai
         [
           match[:preview_operator],
           match[:text],
-          match[:new_link].gsub(' ', '%20'),
-          match[:title]
+          match[:new_link].gsub(" ", "%20"),
+          match[:title],
         ]
       end
     end

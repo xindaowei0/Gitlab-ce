@@ -1,5 +1,5 @@
-require 'spec_helper'
-require 'email_spec'
+require "spec_helper"
+require "email_spec"
 
 describe Emails::MergeRequests do
   include EmailSpec::Matchers

@@ -5,10 +5,10 @@
 module Gitlab
   module Identifier
     def identify(identifier)
-      if identifier =~ /\Auser-\d+\Z/
+      if /\Auser-\d+\Z/.match?(identifier)
         # git push over http
         identify_using_user(identifier)
-      elsif identifier =~ /\Akey-\d+\Z/
+      elsif /\Akey-\d+\Z/.match?(identifier)
         # git push over ssh
         identify_using_ssh_key(identifier)
       end
@@ -46,7 +46,7 @@ module Gitlab
       @identification_cache ||= {
         email: {},
         user: {},
-        ssh_key: {}
+        ssh_key: {},
       }
     end
   end

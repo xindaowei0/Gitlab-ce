@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe DeployTokenPolicy do
   let(:current_user) { create(:user) }
@@ -7,8 +7,8 @@ describe DeployTokenPolicy do
 
   subject { described_class.new(current_user, deploy_token) }
 
-  describe 'creating a deploy key' do
-    context 'when user is maintainer' do
+  describe "creating a deploy key" do
+    context "when user is maintainer" do
       before do
         project.add_maintainer(current_user)
       end
@@ -16,7 +16,7 @@ describe DeployTokenPolicy do
       it { is_expected.to be_allowed(:create_deploy_token) }
     end
 
-    context 'when user is not maintainer' do
+    context "when user is not maintainer" do
       before do
         project.add_developer(current_user)
       end
@@ -25,8 +25,8 @@ describe DeployTokenPolicy do
     end
   end
 
-  describe 'updating a deploy key' do
-    context 'when user is maintainer' do
+  describe "updating a deploy key" do
+    context "when user is maintainer" do
       before do
         project.add_maintainer(current_user)
       end
@@ -34,7 +34,7 @@ describe DeployTokenPolicy do
       it { is_expected.to be_allowed(:update_deploy_token) }
     end
 
-    context 'when user is not maintainer' do
+    context "when user is not maintainer" do
       before do
         project.add_developer(current_user)
       end

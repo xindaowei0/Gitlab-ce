@@ -1,5 +1,5 @@
 describe QA::Runtime::Key::ECDSA do
-  describe '#public_key' do
+  describe "#public_key" do
     [256, 384, 521].each do |bits|
       it "generates a public #{bits}-bits ECDSA key" do
         subject = described_class.new(bits).public_key
@@ -9,8 +9,8 @@ describe QA::Runtime::Key::ECDSA do
     end
   end
 
-  describe '#new' do
-    it 'does not support arbitrary bits' do
+  describe "#new" do
+    it "does not support arbitrary bits" do
       expect { described_class.new(123) }
         .to raise_error(QA::Service::Shellout::CommandError)
     end

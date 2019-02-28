@@ -4,12 +4,12 @@ module Lfs
   class LockFileService < BaseService
     def execute
       unless can?(current_user, :push_code, project)
-        raise Gitlab::GitAccess::UnauthorizedError, 'You have no permissions'
+        raise Gitlab::GitAccess::UnauthorizedError, "You have no permissions"
       end
 
       create_lock!
     rescue ActiveRecord::RecordNotUnique
-      error('already locked', 409, current_lock)
+      error("already locked", 409, current_lock)
     rescue Gitlab::GitAccess::UnauthorizedError => ex
       error(ex.message, 403)
     rescue => ex
@@ -36,7 +36,7 @@ module Lfs
         status: :error,
         message: message,
         http_status: http_status,
-        lock: lock
+        lock: lock,
       }
     end
   end

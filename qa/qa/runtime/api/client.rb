@@ -1,4 +1,4 @@
-require 'airborne'
+require "airborne"
 
 module QA
   module Runtime

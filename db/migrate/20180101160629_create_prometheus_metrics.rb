@@ -5,7 +5,7 @@ class CreatePrometheusMetrics < ActiveRecord::Migration[4.2]
 
   def change
     create_table :prometheus_metrics do |t|
-      t.references :project, index: true, foreign_key: { on_delete: :cascade }, null: false
+      t.references :project, index: true, foreign_key: {on_delete: :cascade}, null: false
       t.string :title, null: false
       t.string :query, null: false
       t.string :y_label

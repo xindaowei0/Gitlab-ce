@@ -13,7 +13,7 @@ module Gitlab
         def help_message(trigger, text)
           return "No commands available :thinking_face:" unless @resource.present?
 
-          if text.start_with?('help')
+          if text.start_with?("help")
             header_with_list("Available commands", full_commands(trigger))
           else
             header_with_list("Unknown command, these commands are available", full_commands(trigger))

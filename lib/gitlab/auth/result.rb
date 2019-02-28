@@ -3,7 +3,7 @@
 
 module Gitlab
   module Auth
-    Result = Struct.new(:actor, :project, :type, :authentication_abilities) do
+    Result = Struct.new(:actor, :project, :type, :authentication_abilities) {
       def ci?(for_project)
         type == :ci &&
           project &&
@@ -22,6 +22,6 @@ module Gitlab
       def failed?
         !success?
       end
-    end
+    }
   end
 end

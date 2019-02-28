@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'gitlab/email/handler/base_handler'
+require "gitlab/email/handler/base_handler"
 
 # handles unsubscribe emails with these formats:
 #   incoming+1234567890abcdef1234567890abcdef-unsubscribe@incoming.gitlab.com
@@ -11,7 +11,7 @@ module Gitlab
       class UnsubscribeHandler < BaseHandler
         delegate :project, to: :sent_notification, allow_nil: true
 
-        HANDLER_REGEX_FOR    = -> (suffix) { /\A(?<reply_token>\w+)#{Regexp.escape(suffix)}\z/ }.freeze
+        HANDLER_REGEX_FOR    = ->(suffix) { /\A(?<reply_token>\w+)#{Regexp.escape(suffix)}\z/ }.freeze
         HANDLER_REGEX        = HANDLER_REGEX_FOR.call(Gitlab::IncomingEmail::UNSUBSCRIBE_SUFFIX).freeze
         HANDLER_REGEX_LEGACY = HANDLER_REGEX_FOR.call(Gitlab::IncomingEmail::UNSUBSCRIBE_SUFFIX_LEGACY).freeze
 

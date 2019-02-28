@@ -15,12 +15,12 @@ module Gitlab
           [
             ActionView::Template::Error,
             ActiveRecord::StatementInvalid,
-            PG::Error
+            PG::Error,
           ].freeze
         else
           [
             ActionView::Template::Error,
-            ActiveRecord::StatementInvalid
+            ActiveRecord::StatementInvalid,
           ].freeze
         end
 

@@ -1,34 +1,34 @@
 FactoryBot.define do
   factory :service do
     project
-    type 'Service'
+    type "Service"
   end
 
   factory :custom_issue_tracker_service, class: CustomIssueTrackerService do
     project
-    type 'CustomIssueTrackerService'
-    category 'issue_tracker'
+    type "CustomIssueTrackerService"
+    category "issue_tracker"
     active true
     properties(
-      project_url: 'https://project.url.com',
-      issues_url: 'https://issues.url.com',
-      new_issue_url: 'https://newissue.url.com'
+      project_url: "https://project.url.com",
+      issues_url: "https://issues.url.com",
+      new_issue_url: "https://newissue.url.com"
     )
   end
 
   factory :kubernetes_service do
     project
-    type 'KubernetesService'
+    type "KubernetesService"
     active true
     properties({
-      api_url: 'https://kubernetes.example.com',
-      token: 'a' * 40
+      api_url: "https://kubernetes.example.com",
+      token: "a" * 40,
     })
   end
 
   factory :mock_deployment_service do
     project
-    type 'MockDeploymentService'
+    type "MockDeploymentService"
     active true
   end
 
@@ -36,8 +36,8 @@ FactoryBot.define do
     project
     active true
     properties({
-      api_url: 'https://prometheus.example.com/',
-      manual_configuration: true
+      api_url: "https://prometheus.example.com/",
+      manual_configuration: true,
     })
   end
 
@@ -45,10 +45,10 @@ FactoryBot.define do
     project
     active true
     properties(
-      url: 'https://jira.example.com',
-      username: 'jira_user',
-      password: 'my-secret-password',
-      project_key: 'jira-key'
+      url: "https://jira.example.com",
+      username: "jira_user",
+      password: "my-secret-password",
+      project_key: "jira-key"
     )
   end
 
@@ -56,10 +56,10 @@ FactoryBot.define do
     project
     active true
     properties(
-      url: 'https://mysite.atlassian.net',
-      username: 'jira_user',
-      password: 'my-secret-password',
-      project_key: 'jira-key'
+      url: "https://mysite.atlassian.net",
+      username: "jira_user",
+      password: "my-secret-password",
+      project_key: "jira-key"
     )
   end
 end

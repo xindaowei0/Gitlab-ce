@@ -8,17 +8,17 @@ module Suggestions
 
     def execute(suggestion)
       unless suggestion.appliable?
-        return error('Suggestion is not appliable')
+        return error("Suggestion is not appliable")
       end
 
       unless latest_source_head?(suggestion)
-        return error('The file has been changed')
+        return error("The file has been changed")
       end
 
       diff_file = suggestion.note.latest_diff_file
 
       unless diff_file
-        return error('The file was not found')
+        return error("The file was not found")
       end
 
       params = file_update_params(suggestion, diff_file)
@@ -30,7 +30,7 @@ module Suggestions
 
       result
     rescue Files::UpdateService::FileChangedError
-      error('The file has been changed')
+      error("The file has been changed")
     end
 
     private
@@ -53,8 +53,8 @@ module Suggestions
 
       file_last_commit =
         Gitlab::Git::Commit.last_for_path(suggestion.project.repository,
-                                          blob.commit_id,
-                                          blob.path)
+          blob.commit_id,
+          blob.path)
 
       {
         file_path: file_path,
@@ -62,7 +62,7 @@ module Suggestions
         start_branch: branch_name,
         commit_message: commit_message,
         file_content: file_content,
-        last_commit_sha: file_last_commit&.id
+        last_commit_sha: file_last_commit&.id,
       }
     end
 

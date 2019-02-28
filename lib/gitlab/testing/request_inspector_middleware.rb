@@ -32,12 +32,12 @@ module Gitlab
       def call(env)
         return @app.call(env) unless @@log_requests.true?
 
-        url = env['REQUEST_URI']
+        url = env["REQUEST_URI"]
         env.merge! http_headers_env(@@inject_headers) if @@inject_headers.any?
         request_headers = env_http_headers(env)
         status, headers, body = @app.call(env)
 
-        full_body = +''
+        full_body = +""
         body.each { |b| full_body << b }
 
         request = OpenStruct.new(
@@ -55,17 +55,17 @@ module Gitlab
       private
 
       def env_http_headers(env)
-        Hash[*env.select { |k, v| k.start_with? 'HTTP_' }
-          .collect { |k, v| [k.sub(/^HTTP_/, ''), v] }
-          .collect { |k, v| [k.split('_').collect(&:capitalize).join('-'), v] }
+        Hash[*env.select { |k, v| k.start_with? "HTTP_" }
+          .collect { |k, v| [k.sub(/^HTTP_/, ""), v] }
+          .collect { |k, v| [k.split("_").collect(&:capitalize).join("-"), v] }
           .sort
           .flatten]
       end
 
       def http_headers_env(headers)
         Hash[*headers
-          .collect { |k, v| [k.split('-').collect(&:upcase).join('_'), v] }
-          .collect { |k, v| [k.prepend('HTTP_'), v] }
+          .collect { |k, v| [k.split("-").collect(&:upcase).join("_"), v] }
+          .collect { |k, v| [k.prepend("HTTP_"), v] }
           .flatten]
       end
 

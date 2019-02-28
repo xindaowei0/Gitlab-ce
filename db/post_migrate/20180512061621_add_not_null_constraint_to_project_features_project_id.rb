@@ -6,7 +6,7 @@ class AddNotNullConstraintToProjectFeaturesProjectId < ActiveRecord::Migration[4
   class ProjectFeature < ActiveRecord::Base
     include EachBatch
 
-    self.table_name = 'project_features'
+    self.table_name = "project_features"
   end
 
   def up

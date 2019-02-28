@@ -7,8 +7,8 @@ module QA
 
       attribute :project do
         Project.fabricate! do |resource|
-          resource.name = 'project-for-issues'
-          resource.description = 'project for adding issues'
+          resource.name = "project-for-issues"
+          resource.description = "project for adding issues"
         end
       end
 

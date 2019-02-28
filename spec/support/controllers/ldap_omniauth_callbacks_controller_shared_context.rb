@@ -1,22 +1,22 @@
-require 'spec_helper'
+require "spec_helper"
 
-shared_context 'Ldap::OmniauthCallbacksController' do
+shared_context "Ldap::OmniauthCallbacksController" do
   include LoginHelpers
   include LdapHelpers
 
-  let(:uid) { 'my-uid' }
-  let(:provider) { 'ldapmain' }
+  let(:uid) { "my-uid" }
+  let(:provider) { "ldapmain" }
   let(:valid_login?) { true }
   let(:user) { create(:omniauth_user, extern_uid: uid, provider: provider) }
   let(:ldap_server_config) do
-    { main: ldap_config_defaults(:main) }
+    {main: ldap_config_defaults(:main)}
   end
 
   def ldap_config_defaults(key, hash = {})
     {
       provider_name: "ldap#{key}",
       attributes: {},
-      encryption: 'plain'
+      encryption: "plain",
     }.merge(hash)
   end
 

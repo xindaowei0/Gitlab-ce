@@ -10,22 +10,22 @@ class FixIdentities < ActiveRecord::Migration[4.2]
     # whatever the code would have interpreted it as, i.e. as a reference to
     # the first LDAP server specified in gitlab.yml / gitlab.rb.
     new_provider = if Gitlab.config.ldap.enabled
-                     first_ldap_server = Gitlab.config.ldap.servers.values.first
-                     first_ldap_server['provider_name']
-                   else
-                     'ldapmain'
-                   end
+      first_ldap_server = Gitlab.config.ldap.servers.values.first
+      first_ldap_server["provider_name"]
+    else
+      "ldapmain"
+    end
 
     # Delete duplicate identities
     # We use a sort of self-join to find rows in identities which match on
     # user_id but where one has provider 'ldap'. We delete the duplicate row
     # with provider 'ldap'.
-    delete_statement = ''
+    delete_statement = ""
     case adapter_name.downcase
     when /^mysql/
-      delete_statement << 'DELETE FROM id1 USING identities AS id1, identities AS id2'
-    when 'postgresql'
-      delete_statement << 'DELETE FROM identities AS id1 USING identities AS id2'
+      delete_statement << "DELETE FROM id1 USING identities AS id1, identities AS id2"
+    when "postgresql"
+      delete_statement << "DELETE FROM identities AS id1 USING identities AS id2"
     else
       raise "Unknown DB adapter: #{adapter_name}"
     end
@@ -35,7 +35,7 @@ class FixIdentities < ActiveRecord::Migration[4.2]
     # Update legacy identities
     execute "UPDATE identities SET provider = '#{new_provider}' WHERE provider = 'ldap'"
 
-    if table_exists?('ldap_group_links')
+    if table_exists?("ldap_group_links")
       execute "UPDATE ldap_group_links SET provider = '#{new_provider}' WHERE provider IS NULL OR provider = 'ldap'"
     end
   end

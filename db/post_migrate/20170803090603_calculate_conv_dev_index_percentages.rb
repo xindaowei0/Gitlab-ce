@@ -3,7 +3,7 @@ class CalculateConvDevIndexPercentages < ActiveRecord::Migration[4.2]
   DOWNTIME = false
 
   class ConversationalDevelopmentIndexMetric < ActiveRecord::Base
-    self.table_name = 'conversational_development_index_metrics'
+    self.table_name = "conversational_development_index_metrics"
 
     METRICS = %w[boards ci_pipelines deployments environments issues merge_requests milestones notes
                  projects_prometheus_active service_desk_issues]
@@ -21,7 +21,7 @@ class CalculateConvDevIndexPercentages < ActiveRecord::Migration[4.2]
         update << "percentage_#{metric} = '#{percentage}'"
       end
 
-      execute("UPDATE conversational_development_index_metrics SET #{update.join(',')} WHERE id = #{conv_dev_index.id}")
+      execute("UPDATE conversational_development_index_metrics SET #{update.join(",")} WHERE id = #{conv_dev_index.id}")
     end
   end
 

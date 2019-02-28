@@ -25,25 +25,25 @@ class MigrateAutoDevOpsDomainToClusterDomain < ActiveRecord::Migration[5.0]
 
   def mysql_query
     <<~HEREDOC
-    UPDATE clusters, project_auto_devops, cluster_projects
-    SET
-      clusters.domain = project_auto_devops.domain
-    WHERE
-      cluster_projects.cluster_id = clusters.id
-      AND project_auto_devops.project_id = cluster_projects.project_id
-      AND project_auto_devops.domain != ''
+      UPDATE clusters, project_auto_devops, cluster_projects
+      SET
+        clusters.domain = project_auto_devops.domain
+      WHERE
+        cluster_projects.cluster_id = clusters.id
+        AND project_auto_devops.project_id = cluster_projects.project_id
+        AND project_auto_devops.domain != ''
     HEREDOC
   end
 
   def postgresql_query
     <<~HEREDOC
-    UPDATE clusters
-    SET domain = project_auto_devops.domain
-    FROM cluster_projects, project_auto_devops
-    WHERE
-      cluster_projects.cluster_id = clusters.id
-      AND project_auto_devops.project_id = cluster_projects.project_id
-      AND project_auto_devops.domain != ''
+      UPDATE clusters
+      SET domain = project_auto_devops.domain
+      FROM cluster_projects, project_auto_devops
+      WHERE
+        cluster_projects.cluster_id = clusters.id
+        AND project_auto_devops.project_id = cluster_projects.project_id
+        AND project_auto_devops.domain != ''
     HEREDOC
   end
 end

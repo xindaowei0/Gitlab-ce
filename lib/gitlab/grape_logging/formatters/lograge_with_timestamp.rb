@@ -15,7 +15,7 @@ module Gitlab
             severity: severity,
             duration: time[:total],
             db: time[:db],
-            view: time[:view]
+            view: time[:view],
           }.merge(data)
           ::Lograge.formatter.call(attributes) + "\n"
         end
@@ -23,11 +23,11 @@ module Gitlab
         private
 
         def process_params(data)
-          return [] unless data.has_key?(:params)
+          return [] unless data.key?(:params)
 
           data[:params]
             .each_pair
-            .map { |k, v| { key: k, value: utf8_encode_values(v) } }
+            .map { |k, v| {key: k, value: utf8_encode_values(v)} }
         end
 
         def utf8_encode_values(data)

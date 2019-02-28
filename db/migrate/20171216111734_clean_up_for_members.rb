@@ -12,7 +12,7 @@ class CleanUpForMembers < ActiveRecord::Migration[4.2]
   class Member < ActiveRecord::Base
     include EachBatch
 
-    self.table_name = 'members'
+    self.table_name = "members"
   end
 
   def up

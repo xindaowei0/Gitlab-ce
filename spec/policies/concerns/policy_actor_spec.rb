@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
+require "spec_helper"
 
 describe PolicyActor do
-  it 'implements all the methods from user' do
+  it "implements all the methods from user" do
     methods = subject.instance_methods
 
     # User.instance_methods do not return all methods until an instance is

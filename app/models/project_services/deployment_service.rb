@@ -5,10 +5,10 @@
 # These services integrate with a deployment solution like Kubernetes/OpenShift,
 # Mesosphere, etc, to provide additional features to environments.
 class DeploymentService < Service
-  default_value_for :category, 'deployment'
+  default_value_for :category, "deployment"
 
   def self.supported_events
-    %w()
+    %w[]
   end
 
   def predefined_variables(project:)

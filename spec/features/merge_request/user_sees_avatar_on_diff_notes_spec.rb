@@ -1,6 +1,6 @@
-require 'rails_helper'
+require "rails_helper"
 
-describe 'Merge request > User sees avatars on diff notes', :js do
+describe "Merge request > User sees avatars on diff notes", :js do
   include NoteInteractionHelpers
 
   let(:project)       { create(:project, :public, :repository) }
@@ -22,153 +22,153 @@ describe 'Merge request > User sees avatars on diff notes', :js do
     project.add_maintainer(user)
     sign_in user
 
-    set_cookie('sidebar_collapsed', 'true')
+    set_cookie("sidebar_collapsed", "true")
   end
 
-  context 'discussion tab' do
+  context "discussion tab" do
     before do
       visit project_merge_request_path(project, merge_request)
     end
 
-    it 'does not show avatars on discussion tab' do
-      expect(page).not_to have_selector('.js-avatar-container')
-      expect(page).not_to have_selector('.diff-comment-avatar-holders')
+    it "does not show avatars on discussion tab" do
+      expect(page).not_to have_selector(".js-avatar-container")
+      expect(page).not_to have_selector(".diff-comment-avatar-holders")
     end
 
-    it 'does not render avatars after commenting on discussion tab' do
-      click_button 'Reply...'
+    it "does not render avatars after commenting on discussion tab" do
+      click_button "Reply..."
 
-      page.within('.js-discussion-note-form') do
-        find('.note-textarea').native.send_keys('Test comment')
+      page.within(".js-discussion-note-form") do
+        find(".note-textarea").native.send_keys("Test comment")
 
-        click_button 'Comment'
+        click_button "Comment"
       end
 
-      expect(page).to have_content('Test comment')
-      expect(page).not_to have_selector('.js-avatar-container')
-      expect(page).not_to have_selector('.diff-comment-avatar-holders')
+      expect(page).to have_content("Test comment")
+      expect(page).not_to have_selector(".js-avatar-container")
+      expect(page).not_to have_selector(".diff-comment-avatar-holders")
     end
   end
 
-  context 'commit view' do
+  context "commit view" do
     before do
       visit project_commit_path(project, merge_request.commits.first.id)
     end
 
-    it 'does not render avatar after commenting' do
-      first('.diff-line-num').click
-      find('.js-add-diff-note-button').click
+    it "does not render avatar after commenting" do
+      first(".diff-line-num").click
+      find(".js-add-diff-note-button").click
 
-      page.within('.js-discussion-note-form') do
-        find('.note-textarea').native.send_keys('test comment')
+      page.within(".js-discussion-note-form") do
+        find(".note-textarea").native.send_keys("test comment")
 
-        click_button 'Comment'
+        click_button "Comment"
 
         wait_for_requests
       end
 
       visit project_merge_request_path(project, merge_request)
 
-      expect(page).to have_content('test comment')
-      expect(page).not_to have_selector('.js-avatar-container')
-      expect(page).not_to have_selector('.diff-comment-avatar-holders')
+      expect(page).to have_content("test comment")
+      expect(page).not_to have_selector(".js-avatar-container")
+      expect(page).not_to have_selector(".diff-comment-avatar-holders")
     end
   end
 
-  %w(parallel).each do |view|
+  %w[parallel].each do |view|
     context "#{view} view" do
       before do
         visit diffs_project_merge_request_path(project, merge_request, view: view)
 
         wait_for_requests
 
-        find('.js-toggle-tree-list').click
+        find(".js-toggle-tree-list").click
       end
 
-      it 'shows note avatar' do
+      it "shows note avatar" do
         page.within find_line(position.line_code(project.repository)) do
-          find('.diff-notes-collapse').send_keys(:return)
+          find(".diff-notes-collapse").send_keys(:return)
 
-          expect(page).to have_selector('.js-diff-comment-avatar img', count: 1)
+          expect(page).to have_selector(".js-diff-comment-avatar img", count: 1)
         end
       end
 
-      it 'shows comment on note avatar' do
+      it "shows comment on note avatar" do
         page.within find_line(position.line_code(project.repository)) do
-          find('.diff-notes-collapse').send_keys(:return)
-          first('.js-diff-comment-avatar img').hover
+          find(".diff-notes-collapse").send_keys(:return)
+          first(".js-diff-comment-avatar img").hover
         end
 
         expect(page).to have_content "#{note.author.name}: #{note.note.truncate(17)}"
       end
 
-      it 'toggles comments when clicking avatar' do
+      it "toggles comments when clicking avatar" do
         page.within find_line(position.line_code(project.repository)) do
-          find('.diff-notes-collapse').send_keys(:return)
+          find(".diff-notes-collapse").send_keys(:return)
         end
 
-        expect(page).not_to have_selector('.notes_holder')
+        expect(page).not_to have_selector(".notes_holder")
 
         page.within find_line(position.line_code(project.repository)) do
-          first('.js-diff-comment-avatar img').click
+          first(".js-diff-comment-avatar img").click
         end
 
-        expect(page).to have_selector('.notes_holder')
+        expect(page).to have_selector(".notes_holder")
       end
 
-      it 'removes avatar when note is deleted' do
+      it "removes avatar when note is deleted" do
         open_more_actions_dropdown(note)
 
         page.within find(".note-row-#{note.id}") do
-          accept_confirm { find('.js-note-delete').click }
+          accept_confirm { find(".js-note-delete").click }
         end
 
         wait_for_requests
 
         page.within find_line(position.line_code(project.repository)) do
-          expect(page).not_to have_selector('.js-diff-comment-avatar img')
+          expect(page).not_to have_selector(".js-diff-comment-avatar img")
         end
       end
 
-      it 'adds avatar when commenting' do
-        click_button 'Reply...'
+      it "adds avatar when commenting" do
+        click_button "Reply..."
 
-        page.within '.js-discussion-note-form' do
-          find('.js-note-text').native.send_keys('Test')
+        page.within ".js-discussion-note-form" do
+          find(".js-note-text").native.send_keys("Test")
 
-          click_button 'Comment'
+          click_button "Comment"
 
           wait_for_requests
         end
 
         page.within find_line(position.line_code(project.repository)) do
-          find('.diff-notes-collapse').send_keys(:return)
+          find(".diff-notes-collapse").send_keys(:return)
 
-          expect(page).to have_selector('.js-diff-comment-avatar img', count: 2)
+          expect(page).to have_selector(".js-diff-comment-avatar img", count: 2)
         end
       end
 
-      it 'adds multiple comments' do
+      it "adds multiple comments" do
         3.times do
-          click_button 'Reply...'
+          click_button "Reply..."
 
-          page.within '.js-discussion-note-form' do
-            find('.js-note-text').native.send_keys('Test')
-            find('.js-comment-button').click
+          page.within ".js-discussion-note-form" do
+            find(".js-note-text").native.send_keys("Test")
+            find(".js-comment-button").click
 
             wait_for_requests
           end
         end
 
         page.within find_line(position.line_code(project.repository)) do
-          find('.diff-notes-collapse').send_keys(:return)
+          find(".diff-notes-collapse").send_keys(:return)
 
-          expect(page).to have_selector('.js-diff-comment-avatar img', count: 3)
-          expect(find('.diff-comments-more-count')).to have_content '+1'
+          expect(page).to have_selector(".js-diff-comment-avatar img", count: 3)
+          expect(find(".diff-comments-more-count")).to have_content "+1"
         end
       end
 
-      context 'multiple comments' do
+      context "multiple comments" do
         before do
           create_list(:diff_note_on_merge_request, 3, project: project, noteable: merge_request, in_reply_to: note)
           visit diffs_project_merge_request_path(project, merge_request, view: view)
@@ -176,11 +176,11 @@ describe 'Merge request > User sees avatars on diff notes', :js do
           wait_for_requests
         end
 
-        it 'shows extra comment count' do
+        it "shows extra comment count" do
           page.within find_line(position.line_code(project.repository)) do
-            find('.diff-notes-collapse').send_keys(:return)
+            find(".diff-notes-collapse").send_keys(:return)
 
-            expect(find('.diff-comments-more-count')).to have_content '+1'
+            expect(find(".diff-comments-more-count")).to have_content "+1"
           end
         end
       end
@@ -189,7 +189,7 @@ describe 'Merge request > User sees avatars on diff notes', :js do
 
   def find_line(line_code)
     line = find("[id='#{line_code}']")
-    line = line.find(:xpath, 'preceding-sibling::*[1][self::td]') if line.tag_name == 'td'
+    line = line.find(:xpath, "preceding-sibling::*[1][self::td]") if line.tag_name == "td"
     line
   end
 end

@@ -151,8 +151,8 @@ class NotificationService
   end
 
   def push_to_merge_request(merge_request, current_user, new_commits: [], existing_commits: [])
-    new_commits = new_commits.map { |c| { short_id: c.short_id, title: c.title } }
-    existing_commits = existing_commits.map { |c| { short_id: c.short_id, title: c.title } }
+    new_commits = new_commits.map { |c| {short_id: c.short_id, title: c.title} }
+    existing_commits = existing_commits.map { |c| {short_id: c.short_id, title: c.title} }
     recipients = NotificationRecipientService.build_recipients(merge_request, current_user, action: "push_to")
 
     recipients.each do |recipient|
@@ -228,7 +228,7 @@ class NotificationService
   end
 
   def reopen_issue(issue, current_user)
-    reopen_resource_email(issue, current_user, :issue_status_changed_email, 'reopened')
+    reopen_resource_email(issue, current_user, :issue_status_changed_email, "reopened")
   end
 
   def merge_mr(merge_request, current_user)
@@ -245,7 +245,7 @@ class NotificationService
       merge_request,
       current_user,
       :merge_request_status_email,
-      'reopened'
+      "reopened"
     )
   end
 
@@ -253,7 +253,8 @@ class NotificationService
     recipients = NotificationRecipientService.build_recipients(
       merge_request,
       current_user,
-      action: "resolve_all_discussions")
+      action: "resolve_all_discussions"
+    )
 
     recipients.each do |recipient|
       mailer.resolved_all_discussions_email(recipient.user.id, merge_request.id, current_user.id, recipient.reason).deliver_later
@@ -386,7 +387,7 @@ class NotificationService
   end
 
   def issue_moved(issue, new_issue, current_user)
-    recipients = NotificationRecipientService.build_recipients(issue, current_user, action: 'moved')
+    recipients = NotificationRecipientService.build_recipients(issue, current_user, action: "moved")
 
     recipients.map do |recipient|
       email = mailer.issue_moved_email(recipient.user, issue, new_issue, current_user, recipient.reason)
@@ -430,25 +431,25 @@ class NotificationService
   end
 
   def pages_domain_verification_succeeded(domain)
-    project_maintainers_recipients(domain, action: 'succeeded').each do |recipient|
+    project_maintainers_recipients(domain, action: "succeeded").each do |recipient|
       mailer.pages_domain_verification_succeeded_email(domain, recipient.user).deliver_later
     end
   end
 
   def pages_domain_verification_failed(domain)
-    project_maintainers_recipients(domain, action: 'failed').each do |recipient|
+    project_maintainers_recipients(domain, action: "failed").each do |recipient|
       mailer.pages_domain_verification_failed_email(domain, recipient.user).deliver_later
     end
   end
 
   def pages_domain_enabled(domain)
-    project_maintainers_recipients(domain, action: 'enabled').each do |recipient|
+    project_maintainers_recipients(domain, action: "enabled").each do |recipient|
       mailer.pages_domain_enabled_email(domain, recipient.user).deliver_later
     end
   end
 
   def pages_domain_disabled(domain)
-    project_maintainers_recipients(domain, action: 'disabled').each do |recipient|
+    project_maintainers_recipients(domain, action: "disabled").each do |recipient|
       mailer.pages_domain_disabled_email(domain, recipient.user).deliver_later
     end
   end
@@ -457,7 +458,7 @@ class NotificationService
     recipients = NotificationRecipientService.build_recipients(
       issue,
       issue.author,
-      action: 'due',
+      action: "due",
       custom_action: :issue_due,
       skip_current_user: false
     )
@@ -476,7 +477,7 @@ class NotificationService
   end
 
   def remote_mirror_update_failed(remote_mirror)
-    recipients = project_maintainers_recipients(remote_mirror, action: 'update_failed')
+    recipients = project_maintainers_recipients(remote_mirror, action: "update_failed")
 
     recipients.each do |recipient|
       mailer.remote_mirror_update_failed_email(remote_mirror.id, recipient.user.id).deliver_later
@@ -536,7 +537,7 @@ class NotificationService
     recipients = NotificationRecipientService.build_recipients(
       target,
       current_user,
-      action: 'removed_milestone'
+      action: "removed_milestone"
     )
 
     recipients.each do |recipient|
@@ -548,7 +549,7 @@ class NotificationService
     recipients = NotificationRecipientService.build_recipients(
       target,
       current_user,
-      action: 'changed_milestone'
+      action: "changed_milestone"
     )
 
     recipients.each do |recipient|

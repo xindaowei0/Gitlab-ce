@@ -7,7 +7,7 @@ class PopulateForkNetworks < ActiveRecord::Migration[4.2]
   DOWNTIME = false
 
   def up
-    say 'Fork networks will be populated in 20171205190711 - RescheduleForkNetworkCreationCaller'
+    say "Fork networks will be populated in 20171205190711 - RescheduleForkNetworkCreationCaller"
   end
 
   def down

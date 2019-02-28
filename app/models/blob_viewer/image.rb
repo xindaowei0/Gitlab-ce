@@ -5,10 +5,10 @@ module BlobViewer
     include Rich
     include ClientSide
 
-    self.partial_name = 'image'
+    self.partial_name = "image"
     self.extensions = UploaderHelper::IMAGE_EXT
     self.binary = true
-    self.switcher_icon = 'picture-o'
-    self.switcher_title = 'image'
+    self.switcher_icon = "picture-o"
+    self.switcher_title = "image"
   end
 end

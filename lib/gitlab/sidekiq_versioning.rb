@@ -15,7 +15,7 @@ module Gitlab
           Sidekiq.redis do |conn|
             conn.pipelined do
               queues.each do |queue|
-                conn.sadd('queues', queue)
+                conn.sadd("queues", queue)
               end
             end
           end

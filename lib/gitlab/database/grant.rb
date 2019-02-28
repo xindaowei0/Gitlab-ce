@@ -8,9 +8,9 @@ module Gitlab
 
       self.table_name =
         if Database.postgresql?
-          'information_schema.role_table_grants'
+          "information_schema.role_table_grants"
         else
-          'information_schema.schema_privileges'
+          "information_schema.schema_privileges"
         end
 
       # Returns true if the current user can create and execute triggers on the
@@ -35,18 +35,18 @@ module Gitlab
         else
           queries = [
             Grant.select(1)
-              .from('information_schema.user_privileges')
+              .from("information_schema.user_privileges")
               .where("PRIVILEGE_TYPE = 'SUPER'")
               .where("GRANTEE = CONCAT('\\'', REPLACE(CURRENT_USER(), '@', '\\'@\\''), '\\'')"),
 
             Grant.select(1)
-              .from('information_schema.schema_privileges')
+              .from("information_schema.schema_privileges")
               .where("PRIVILEGE_TYPE = 'TRIGGER'")
-              .where('TABLE_SCHEMA = ?', Gitlab::Database.database_name)
-              .where("GRANTEE = CONCAT('\\'', REPLACE(CURRENT_USER(), '@', '\\'@\\''), '\\'')")
+              .where("TABLE_SCHEMA = ?", Gitlab::Database.database_name)
+              .where("GRANTEE = CONCAT('\\'', REPLACE(CURRENT_USER(), '@', '\\'@\\''), '\\'')"),
           ]
 
-          Grant.from_union(queries, alias_as: 'privs').any?
+          Grant.from_union(queries, alias_as: "privs").any?
         end
       end
     end

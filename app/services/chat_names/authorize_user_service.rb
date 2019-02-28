@@ -33,7 +33,7 @@ module ChatNames
         team_id: @params[:team_id],
         team_domain: @params[:team_domain],
         chat_id: @params[:user_id],
-        chat_name: @params[:user_name]
+        chat_name: @params[:user_name],
       }
     end
   end

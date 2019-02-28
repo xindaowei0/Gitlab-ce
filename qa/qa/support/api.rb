@@ -6,7 +6,8 @@ module QA
           method: :post,
           url: url,
           payload: payload,
-          verify_ssl: false)
+          verify_ssl: false
+        )
       rescue RestClient::ExceptionWithResponse => e
         e.response
       end
@@ -15,7 +16,8 @@ module QA
         RestClient::Request.execute(
           method: :get,
           url: url,
-          verify_ssl: false)
+          verify_ssl: false
+        )
       rescue RestClient::ExceptionWithResponse => e
         e.response
       end
@@ -24,7 +26,8 @@ module QA
         RestClient::Request.execute(
           method: :delete,
           url: url,
-          verify_ssl: false)
+          verify_ssl: false
+        )
       rescue RestClient::ExceptionWithResponse => e
         e.response
       end
@@ -33,7 +36,8 @@ module QA
         RestClient::Request.execute(
           method: :head,
           url: url,
-          verify_ssl: false)
+          verify_ssl: false
+        )
       rescue RestClient::ExceptionWithResponse => e
         e.response
       end

@@ -6,14 +6,14 @@ module Gitlab
       NoAdminError = Class.new(StandardError)
 
       def self.execute(import_path)
-        unless import_path.ends_with?('/')
+        unless import_path.ends_with?("/")
           import_path = "#{import_path}/"
         end
 
-        repos_to_import = Dir.glob(import_path + '**/*.git')
+        repos_to_import = Dir.glob(import_path + "**/*.git")
 
         unless user = User.admins.order_id_asc.first
-          raise NoAdminError.new('No admin user found to import repositories')
+          raise NoAdminError.new("No admin user found to import repositories")
         end
 
         repos_to_import.each do |repo_path|
@@ -63,12 +63,12 @@ module Gitlab
         group = find_or_create_groups
 
         project = Projects::CreateService.new(user,
-                                              name: project_name,
-                                              path: project_name,
-                                              skip_disk_validation: true,
-                                              skip_wiki: bare_repo.wiki_exists?,
-                                              import_type: 'bare_repository',
-                                              namespace_id: group&.id).execute
+          name: project_name,
+          path: project_name,
+          skip_disk_validation: true,
+          skip_wiki: bare_repo.wiki_exists?,
+          import_type: "bare_repository",
+          namespace_id: group&.id).execute
 
         if project.persisted? && mv_repositories(project)
           log " * Created #{project.name} (#{project_full_path})".color(:green)
@@ -120,7 +120,7 @@ module Gitlab
         # `git bundle create - --all` and streaming the bundle directly to
         # Gitaly, rather than writing it on disk first
         bundle_path = "#{repo_path}.bundle"
-        cmd = %W(#{Gitlab.config.git.bin_path} --git-dir=#{repo_path} bundle create #{bundle_path} --all)
+        cmd = %W[#{Gitlab.config.git.bin_path} --git-dir=#{repo_path} bundle create #{bundle_path} --all]
         output, status = Gitlab::Popen.popen(cmd)
 
         raise output unless status.zero?

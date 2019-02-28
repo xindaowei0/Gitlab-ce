@@ -2,14 +2,14 @@
 
 # This file should only be used by sub-classes, not directly by any clients of the sub-classes
 # please require all dependencies below:
-require 'active_support/core_ext/hash/keys'
-require 'active_support/core_ext/module/delegation'
+require "active_support/core_ext/hash/keys"
+require "active_support/core_ext/module/delegation"
 
 module Gitlab
   module Redis
     class Wrapper
-      DEFAULT_REDIS_URL = 'redis://localhost:6379'.freeze
-      REDIS_CONFIG_ENV_VAR_NAME = 'GITLAB_REDIS_CONFIG_FILE'.freeze
+      DEFAULT_REDIS_URL = "redis://localhost:6379"
+      REDIS_CONFIG_ENV_VAR_NAME = "GITLAB_REDIS_CONFIG_FILE"
 
       class << self
         delegate :params, :url, to: :new
@@ -63,7 +63,7 @@ module Gitlab
           return file_name unless file_name.nil?
 
           # otherwise, if config files exists for wrapper class, use it
-          file_name = config_file_path('resque.yml')
+          file_name = config_file_path("resque.yml")
           return file_name if File.file?(file_name)
 
           # nil will force use of DEFAULT_REDIS_URL when config file is absent
@@ -98,7 +98,7 @@ module Gitlab
         redis_url = config.delete(:url)
         redis_uri = URI.parse(redis_url)
 
-        if redis_uri.scheme == 'unix'
+        if redis_uri.scheme == "unix"
           # Redis::Store does not handle Unix sockets well, so let's do it for them
           config[:path] = redis_uri.path
           query = redis_uri.query
@@ -121,9 +121,9 @@ module Gitlab
         config_data = fetch_config
 
         if config_data
-          config_data.is_a?(String) ? { url: config_data } : config_data.deep_symbolize_keys
+          config_data.is_a?(String) ? {url: config_data} : config_data.deep_symbolize_keys
         else
-          { url: self.class.default_url }
+          {url: self.class.default_url}
         end
       end
 

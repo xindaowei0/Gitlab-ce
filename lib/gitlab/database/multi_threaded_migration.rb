@@ -32,18 +32,16 @@ module Gitlab
       def with_multiple_threads(thread_count, join: true)
         pool = Gitlab::Database.create_connection_pool(thread_count)
 
-        threads = Array.new(thread_count) do
+        threads = Array.new(thread_count) {
           Thread.new do
             pool.with_connection do |connection|
-              begin
-                Thread.current[MULTI_THREAD_AR_CONNECTION] = connection
-                yield
-              ensure
-                Thread.current[MULTI_THREAD_AR_CONNECTION] = nil
-              end
+              Thread.current[MULTI_THREAD_AR_CONNECTION] = connection
+              yield
+            ensure
+              Thread.current[MULTI_THREAD_AR_CONNECTION] = nil
             end
           end
-        end
+        }
 
         threads.each(&:join) if join
 

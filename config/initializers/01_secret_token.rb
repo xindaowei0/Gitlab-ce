@@ -3,7 +3,7 @@
 #
 # Be sure to restart your server when you modify this file.
 
-require 'securerandom'
+require "securerandom"
 
 # Transition material in .secret to the secret_key_base key in config/secrets.yml.
 # Historically, ENV['SECRET_KEY_BASE'] takes precedence over .secret, so we maintain that
@@ -17,9 +17,9 @@ require 'securerandom'
 # .secret file to avoid confusion.
 #
 def create_tokens
-  secret_file = Rails.root.join('.secret')
+  secret_file = Rails.root.join(".secret")
   file_secret_key = File.read(secret_file).chomp if File.exist?(secret_file)
-  env_secret_key = ENV['SECRET_KEY_BASE']
+  env_secret_key = ENV["SECRET_KEY_BASE"]
 
   # Ensure environment variable always overrides secrets.yml.
   Rails.application.secrets.secret_key_base = env_secret_key if env_secret_key.present?
@@ -28,7 +28,7 @@ def create_tokens
     secret_key_base: file_secret_key || generate_new_secure_token,
     otp_key_base: env_secret_key || file_secret_key || generate_new_secure_token,
     db_key_base: generate_new_secure_token,
-    openid_connect_signing_key: generate_new_rsa_private_key
+    openid_connect_signing_key: generate_new_rsa_private_key,
   }
 
   missing_secrets = set_missing_keys(defaults)
@@ -64,7 +64,7 @@ def set_missing_keys(defaults)
 end
 
 def write_secrets_yml(missing_secrets)
-  secrets_yml = Rails.root.join('config/secrets.yml')
+  secrets_yml = Rails.root.join("config/secrets.yml")
   rails_env = Rails.env.to_s
   secrets = YAML.load_file(secrets_yml) if File.exist?(secrets_yml)
   secrets ||= {}
@@ -76,12 +76,12 @@ def write_secrets_yml(missing_secrets)
     # specifically, just ensure we don't break things further.
     #
     if old.present?
-      warn <<EOM
-Rails.application.secrets.#{key} was blank, but the literal value in config/secrets.yml was:
-  #{old}
+      warn <<~EOM
+        Rails.application.secrets.#{key} was blank, but the literal value in config/secrets.yml was:
+          #{old}
 
-This probably isn't the expected value for this secret. To keep using a literal Erb string in config/secrets.yml, replace `<%` with `<%%`.
-EOM
+        This probably isn't the expected value for this secret. To keep using a literal Erb string in config/secrets.yml, replace `<%` with `<%%`.
+      EOM
 
       exit 1 # rubocop:disable Rails/Exit
     end
@@ -89,7 +89,7 @@ EOM
     new
   end
 
-  File.write(secrets_yml, YAML.dump(secrets), mode: 'w', perm: 0600)
+  File.write(secrets_yml, YAML.dump(secrets), mode: "w", perm: 0o600)
 end
 
 create_tokens

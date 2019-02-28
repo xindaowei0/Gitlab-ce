@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
+require "spec_helper"
 
-describe 'layouts/header/_new_dropdown' do
+describe "layouts/header/_new_dropdown" do
   let(:user) { create(:user) }
 
-  context 'group-specific links' do
+  context "group-specific links" do
     let(:group) { create(:group) }
 
     before do
@@ -14,7 +14,7 @@ describe 'layouts/header/_new_dropdown' do
       assign(:group, group)
     end
 
-    context 'as a Group owner' do
+    context "as a Group owner" do
       before do
         group.add_owner(user)
       end
@@ -23,7 +23,7 @@ describe 'layouts/header/_new_dropdown' do
         render
 
         expect(rendered).to have_link(
-          'New project',
+          "New project",
           href: new_project_path(namespace_id: group.id)
         )
       end
@@ -32,21 +32,21 @@ describe 'layouts/header/_new_dropdown' do
         render
 
         expect(rendered).to have_link(
-          'New subgroup',
+          "New subgroup",
           href: new_group_path(parent_id: group.id)
         )
       end
     end
   end
 
-  context 'project-specific links' do
+  context "project-specific links" do
     let(:project) { create(:project, creator: user, namespace: user.namespace) }
 
     before do
       assign(:project, project)
     end
 
-    context 'as a Project owner' do
+    context "as a Project owner" do
       before do
         stub_current_user(user)
       end
@@ -55,7 +55,7 @@ describe 'layouts/header/_new_dropdown' do
         render
 
         expect(rendered).to have_link(
-          'New issue',
+          "New issue",
           href: new_project_issue_path(project)
         )
       end
@@ -64,7 +64,7 @@ describe 'layouts/header/_new_dropdown' do
         render
 
         expect(rendered).to have_link(
-          'New merge request',
+          "New merge request",
           href: project_new_merge_request_path(project)
         )
       end
@@ -73,13 +73,13 @@ describe 'layouts/header/_new_dropdown' do
         render
 
         expect(rendered).to have_link(
-          'New snippet',
+          "New snippet",
           href: new_project_snippet_path(project)
         )
       end
     end
 
-    context 'as a Project guest' do
+    context "as a Project guest" do
       let(:guest) { create(:user) }
 
       before do
@@ -90,21 +90,21 @@ describe 'layouts/header/_new_dropdown' do
       it 'has no "New merge request" link' do
         render
 
-        expect(rendered).not_to have_link('New merge request')
+        expect(rendered).not_to have_link("New merge request")
       end
 
       it 'has no "New snippet" link' do
         render
 
         expect(rendered).not_to have_link(
-          'New snippet',
+          "New snippet",
           href: new_project_snippet_path(project)
         )
       end
     end
   end
 
-  context 'global links' do
+  context "global links" do
     before do
       stub_current_user(user)
     end
@@ -112,19 +112,19 @@ describe 'layouts/header/_new_dropdown' do
     it 'has a "New project" link' do
       render
 
-      expect(rendered).to have_link('New project', href: new_project_path)
+      expect(rendered).to have_link("New project", href: new_project_path)
     end
 
     it 'has a "New group" link' do
       render
 
-      expect(rendered).to have_link('New group', href: new_group_path)
+      expect(rendered).to have_link("New group", href: new_group_path)
     end
 
     it 'has a "New snippet" link' do
       render
 
-      expect(rendered).to have_link('New snippet', href: new_snippet_path)
+      expect(rendered).to have_link("New snippet", href: new_snippet_path)
     end
   end
 

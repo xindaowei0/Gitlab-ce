@@ -8,7 +8,7 @@ class Dashboard::LabelsController < Dashboard::ApplicationController
   end
 
   def labels
-    finder_params = { project_ids: projects.select(:id) }
+    finder_params = {project_ids: projects.select(:id)}
     labels = LabelsFinder.new(current_user, finder_params).execute
 
     GlobalLabel.build_collection(labels)

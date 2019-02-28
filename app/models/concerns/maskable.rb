@@ -12,8 +12,8 @@ module Maskable
   REGEX = /\A\w{8,}\z/
 
   included do
-    validates :masked, inclusion: { in: [true, false] }
-    validates :value, format: { with: REGEX }, if: :masked?
+    validates :masked, inclusion: {in: [true, false]}
+    validates :value, format: {with: REGEX}, if: :masked?
   end
 
   def to_runner_variable

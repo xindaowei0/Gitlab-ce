@@ -1,11 +1,12 @@
 # frozen_string_literal: true
+
 # rubocop:disable Style/Documentation
 
 module Gitlab
   module BackgroundMigration
     class AddMergeRequestDiffCommitsCount
       class MergeRequestDiff < ActiveRecord::Base
-        self.table_name = 'merge_request_diffs'
+        self.table_name = "merge_request_diffs"
       end
 
       def perform(start_id, stop_id)

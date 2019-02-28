@@ -14,14 +14,14 @@ class Profiles::PasswordsController < Profiles::ApplicationController
 
   def create
     unless @user.password_automatically_set || @user.valid_password?(user_params[:current_password])
-      redirect_to new_profile_password_path, alert: 'You must provide a valid current password'
+      redirect_to new_profile_password_path, alert: "You must provide a valid current password"
       return
     end
 
     password_attributes = {
       password: user_params[:password],
       password_confirmation: user_params[:password_confirmation],
-      password_automatically_set: false
+      password_automatically_set: false,
     }
 
     result = Users::UpdateService.new(current_user, password_attributes.merge(user: @user)).execute
@@ -29,7 +29,7 @@ class Profiles::PasswordsController < Profiles::ApplicationController
     if result[:status] == :success
       Users::UpdateService.new(current_user, user: @user, password_expires_at: nil).execute
 
-      redirect_to root_path, notice: 'Password successfully changed'
+      redirect_to root_path, notice: "Password successfully changed"
     else
       render :new
     end
@@ -39,13 +39,13 @@ class Profiles::PasswordsController < Profiles::ApplicationController
   end
 
   def update
-    password_attributes = user_params.select do |key, value|
-      %w(password password_confirmation).include?(key.to_s)
-    end
+    password_attributes = user_params.select { |key, value|
+      %w[password password_confirmation].include?(key.to_s)
+    }
     password_attributes[:password_automatically_set] = false
 
     unless @user.password_automatically_set || @user.valid_password?(user_params[:current_password])
-      redirect_to edit_profile_password_path, alert: 'You must provide a valid current password'
+      redirect_to edit_profile_password_path, alert: "You must provide a valid current password"
       return
     end
 
@@ -56,13 +56,13 @@ class Profiles::PasswordsController < Profiles::ApplicationController
       redirect_to new_user_session_path
     else
       @user.reload
-      render 'edit'
+      render "edit"
     end
   end
 
   def reset
     current_user.send_reset_password_instructions
-    redirect_to edit_profile_password_path, notice: 'We sent you an email with reset password instructions'
+    redirect_to edit_profile_password_path, notice: "We sent you an email with reset password instructions"
   end
 
   private
@@ -73,9 +73,9 @@ class Profiles::PasswordsController < Profiles::ApplicationController
 
   def determine_layout
     if [:new, :create].include?(action_name.to_sym)
-      'application'
+      "application"
     else
-      'profile'
+      "profile"
     end
   end
 

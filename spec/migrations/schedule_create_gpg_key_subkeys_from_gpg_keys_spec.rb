@@ -1,5 +1,5 @@
-require 'spec_helper'
-require Rails.root.join('db', 'post_migrate', '20171005130944_schedule_create_gpg_key_subkeys_from_gpg_keys')
+require "spec_helper"
+require Rails.root.join("db", "post_migrate", "20171005130944_schedule_create_gpg_key_subkeys_from_gpg_keys")
 
 describe ScheduleCreateGpgKeySubkeysFromGpgKeys, :migration, :sidekiq do
   before do
@@ -9,7 +9,7 @@ describe ScheduleCreateGpgKeySubkeysFromGpgKeys, :migration, :sidekiq do
     GpgKeySubkey.destroy_all # rubocop: disable DestroyAll
   end
 
-  it 'correctly schedules background migrations' do
+  it "correctly schedules background migrations" do
     Sidekiq::Testing.fake! do
       migrate!
 
@@ -19,7 +19,7 @@ describe ScheduleCreateGpgKeySubkeysFromGpgKeys, :migration, :sidekiq do
     end
   end
 
-  it 'schedules background migrations' do
+  it "schedules background migrations" do
     perform_enqueued_jobs do
       expect(GpgKeySubkey.count).to eq(0)
 

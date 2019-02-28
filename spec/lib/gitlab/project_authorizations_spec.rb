@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::ProjectAuthorizations do
   let(:group) { create(:group) }
@@ -21,24 +21,24 @@ describe Gitlab::ProjectAuthorizations do
 
   let(:authorizations) do
     klass = if Group.supports_nested_objects?
-              Gitlab::ProjectAuthorizations::WithNestedGroups
-            else
-              Gitlab::ProjectAuthorizations::WithoutNestedGroups
-            end
+      Gitlab::ProjectAuthorizations::WithNestedGroups
+    else
+      Gitlab::ProjectAuthorizations::WithoutNestedGroups
+    end
 
     klass.new(user).calculate
   end
 
-  it 'returns the correct number of authorizations' do
+  it "returns the correct number of authorizations" do
     expect(authorizations.length).to eq(3)
   end
 
-  it 'includes the correct projects' do
+  it "includes the correct projects" do
     expect(authorizations.pluck(:project_id))
       .to include(owned_project.id, other_project.id, group_project.id)
   end
 
-  it 'includes the correct access levels' do
+  it "includes the correct access levels" do
     mapping = map_access_levels(authorizations)
 
     expect(mapping[owned_project.id]).to eq(Gitlab::Access::MAINTAINER)
@@ -47,21 +47,21 @@ describe Gitlab::ProjectAuthorizations do
   end
 
   if Group.supports_nested_objects?
-    context 'with nested groups' do
+    context "with nested groups" do
       let!(:nested_group) { create(:group, parent: group) }
       let!(:nested_project) { create(:project, namespace: nested_group) }
 
-      it 'includes nested groups' do
+      it "includes nested groups" do
         expect(authorizations.pluck(:project_id)).to include(nested_project.id)
       end
 
-      it 'inherits access levels when the user is not a member of a nested group' do
+      it "inherits access levels when the user is not a member of a nested group" do
         mapping = map_access_levels(authorizations)
 
         expect(mapping[nested_project.id]).to eq(Gitlab::Access::DEVELOPER)
       end
 
-      it 'uses the greatest access level when a user is a member of a nested group' do
+      it "uses the greatest access level when a user is a member of a nested group" do
         nested_group.add_maintainer(user)
 
         mapping = map_access_levels(authorizations)

@@ -9,7 +9,7 @@ class MergeRequestDiffRemoveUniq < ActiveRecord::Migration[4.2]
   DOWNTIME = false
 
   def up
-    constraint_name = 'merge_request_diffs_merge_request_id_key'
+    constraint_name = "merge_request_diffs_merge_request_id_key"
 
     transaction do
       if index_exists?(:merge_request_diffs, :merge_request_id)

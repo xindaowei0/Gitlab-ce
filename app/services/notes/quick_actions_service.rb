@@ -3,9 +3,9 @@
 module Notes
   class QuickActionsService < BaseService
     UPDATE_SERVICES = {
-      'Issue' => Issues::UpdateService,
-      'MergeRequest' => MergeRequests::UpdateService,
-      'Commit' => Commits::TagService
+      "Issue" => Issues::UpdateService,
+      "MergeRequest" => MergeRequests::UpdateService,
+      "Commit" => Commits::TagService,
     }.freeze
     private_constant :UPDATE_SERVICES
 

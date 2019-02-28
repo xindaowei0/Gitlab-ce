@@ -28,7 +28,7 @@ module Gitlab
           pipeline_info = {
             sha: pipeline.sha,
             status: pipeline.status,
-            ref: pipeline.ref
+            ref: pipeline.ref,
           }
 
           new(pipeline.project, pipeline_info: pipeline_info)
@@ -81,13 +81,13 @@ module Gitlab
           Gitlab::Redis::Cache.with do |redis|
             self.sha, self.status, self.ref = redis.hmget(cache_key, :sha, :status, :ref)
 
-            self.status = nil if self.status.empty?
+            self.status = nil if status.empty?
           end
         end
 
         def store_in_cache
           Gitlab::Redis::Cache.with do |redis|
-            redis.mapped_hmset(cache_key, { sha: sha, status: status, ref: ref })
+            redis.mapped_hmset(cache_key, {sha: sha, status: status, ref: ref})
           end
         end
 
@@ -98,7 +98,7 @@ module Gitlab
         end
 
         def has_cache?
-          return self.loaded unless self.loaded.nil?
+          return loaded unless loaded.nil?
 
           Gitlab::Redis::Cache.with do |redis|
             redis.exists(cache_key)
@@ -106,7 +106,7 @@ module Gitlab
         end
 
         def loaded?
-          self.loaded
+          loaded
         end
 
         def cache_key

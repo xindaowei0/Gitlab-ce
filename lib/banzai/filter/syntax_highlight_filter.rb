@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'rouge/plugins/common_mark'
+require "rouge/plugins/common_mark"
 
 # Generated HTML is transformed back to GFM by app/assets/javascripts/behaviors/markdown/nodes/code_block.js
 module Banzai
@@ -9,7 +9,7 @@ module Banzai
     #
     class SyntaxHighlightFilter < HTML::Pipeline::Filter
       def call
-        doc.search('pre > code').each do |node|
+        doc.search("pre > code").each do |node|
           highlight_node(node)
         end
 
@@ -17,8 +17,8 @@ module Banzai
       end
 
       def highlight_node(node)
-        css_classes = +'code highlight js-syntax-highlight'
-        lang = node.attr('lang')
+        css_classes = +"code highlight js-syntax-highlight"
+        lang = node.attr("lang")
         retried = false
 
         if use_rouge?(lang)
@@ -69,7 +69,7 @@ module Banzai
       end
 
       def use_rouge?(language)
-        %w(math mermaid plantuml suggestion).exclude?(language)
+        %w[math mermaid plantuml suggestion].exclude?(language)
       end
     end
   end

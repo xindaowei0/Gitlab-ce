@@ -6,7 +6,7 @@ module QA
       module Settings
         module Component
           class AccountAndLimit < Page::Base
-            view 'app/views/admin/application_settings/_account_and_limit.html.haml' do
+            view "app/views/admin/application_settings/_account_and_limit.html.haml" do
               element :receive_max_input_size_field
               element :save_changes_button
             end

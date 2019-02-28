@@ -10,21 +10,21 @@ module Gitlab
 
       DEFAULT_PAGINATION = Kaminari.config.default_per_page
 
-      CommitDetails = Struct.new(:user_id, :username, :name, :email, :message) do
+      CommitDetails = Struct.new(:user_id, :username, :name, :email, :message) {
         def to_h
-          { user_id: user_id, username: username, name: name, email: email, message: message }
+          {user_id: user_id, username: username, name: name, email: email, message: message}
         end
-      end
+      }
 
       # GollumSlug inlines just enough knowledge from Gollum::Page to generate a
       # slug, which is used when previewing pages that haven't been persisted
       class GollumSlug
         class << self
-          def cname(name, char_white_sub = '-', char_other_sub = '-')
+          def cname(name, char_white_sub = "-", char_other_sub = "-")
             if name.respond_to?(:gsub)
               name.gsub(/\s/, char_white_sub).gsub(/[<>+]/, char_other_sub)
             else
-              ''
+              ""
             end
           end
 
@@ -33,22 +33,22 @@ module Gitlab
           end
 
           def canonicalize_filename(filename)
-            ::File.basename(filename, ::File.extname(filename)).tr('-', ' ')
+            ::File.basename(filename, ::File.extname(filename)).tr("-", " ")
           end
 
           def generate(title, format)
             ext = format_to_ext(format.to_sym)
-            name = cname(title) + '.' + ext
+            name = cname(title) + "." + ext
             canonical_name = canonicalize_filename(name)
 
             path =
-              if name.include?('/')
-                name.sub(%r{/[^/]+$}, '/')
+              if name.include?("/")
+                name.sub(%r{/[^/]+$}, "/")
               else
-                ''
+                ""
               end
 
-            path + cname(canonical_name, '-', '-')
+            path + cname(canonical_name, "-", "-")
           end
         end
       end
@@ -56,7 +56,7 @@ module Gitlab
       attr_reader :repository
 
       def self.default_ref
-        'master'
+        "master"
       end
 
       # Initialize with a Gitlab::Git::Repository instance
@@ -109,9 +109,9 @@ module Gitlab
       #  :per_page - The number of items per page.
       #  :limit    - Total number of items to return.
       def page_versions(page_path, options = {})
-        versions = wrapped_gitaly_errors do
+        versions = wrapped_gitaly_errors {
           gitaly_wiki_client.page_versions(page_path, options)
-        end
+        }
 
         # Gitaly uses gollum-lib to get the versions. Gollum defaults to 20
         # per page, but also fetches 20 if `limit` or `per_page` < 20.
@@ -121,7 +121,7 @@ module Gitlab
       end
 
       def count_page_versions(page_path)
-        @repository.count_commits(ref: 'HEAD', path: page_path)
+        @repository.count_commits(ref: "HEAD", path: page_path)
       end
 
       def preview_slug(title, format)

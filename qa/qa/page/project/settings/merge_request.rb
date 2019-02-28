@@ -5,12 +5,12 @@ module QA
         class MergeRequest < QA::Page::Base
           include Common
 
-          view 'app/views/projects/edit.html.haml' do
+          view "app/views/projects/edit.html.haml" do
             element :merge_request_settings
             element :save_merge_request_changes
           end
 
-          view 'app/views/projects/_merge_request_merge_method_settings.html.haml' do
+          view "app/views/projects/_merge_request_merge_method_settings.html.haml" do
             element :radio_button_merge_ff
           end
 

@@ -7,11 +7,11 @@ class IssueSerializer < BaseSerializer
   def represent(issue, opts = {})
     entity =
       case opts[:serializer]
-      when 'sidebar'
+      when "sidebar"
         IssueSidebarBasicEntity
-      when 'sidebar_extras'
+      when "sidebar_extras"
         IssueSidebarExtrasEntity
-      when 'board'
+      when "board"
         IssueBoardEntity
       else
         IssueEntity

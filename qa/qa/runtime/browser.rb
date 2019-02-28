@@ -1,7 +1,7 @@
-require 'rspec/core'
-require 'capybara/rspec'
-require 'capybara-screenshot/rspec'
-require 'selenium-webdriver'
+require "rspec/core"
+require "capybara/rspec"
+require "capybara-screenshot/rspec"
+require "selenium-webdriver"
 
 module QA
   module Runtime
@@ -44,16 +44,16 @@ module QA
 
         Capybara.register_driver QA::Runtime::Env.browser do |app|
           capabilities = Selenium::WebDriver::Remote::Capabilities.send(QA::Runtime::Env.browser,
-             # This enables access to logs with `page.driver.manage.get_log(:browser)`
-             loggingPrefs: {
-               browser: "ALL",
-               client: "ALL",
-               driver: "ALL",
-               server: "ALL"
-             })
+            # This enables access to logs with `page.driver.manage.get_log(:browser)`
+            loggingPrefs: {
+              browser: "ALL",
+              client: "ALL",
+              driver: "ALL",
+              server: "ALL",
+            })
 
           if QA::Runtime::Env.accept_insecure_certs?
-            capabilities['acceptInsecureCerts'] = true
+            capabilities["acceptInsecureCerts"] = true
           end
 
           # QA::Runtime::Env.browser.capitalize will work for every driver type except PhantomJS.
@@ -79,7 +79,7 @@ module QA
           # Use the same profile on QA runs if CHROME_REUSE_PROFILE is true.
           # Useful to speed up local QA.
           if QA::Runtime::Env.reuse_chrome_profile?
-            qa_profile_dir = ::File.expand_path('../../tmp/qa-profile', __dir__)
+            qa_profile_dir = ::File.expand_path("../../tmp/qa-profile", __dir__)
             options.add_argument("user-data-dir=#{qa_profile_dir}")
           end
 
@@ -90,7 +90,7 @@ module QA
             browser: QA::Runtime::Env.browser,
             clear_local_storage: true,
             desired_capabilities: capabilities,
-            options: options
+            options: options,
           }
 
           selenium_options[:url] = QA::Runtime::Env.remote_grid if QA::Runtime::Env.remote_grid
@@ -110,7 +110,7 @@ module QA
         end
 
         Capybara::Screenshot.register_filename_prefix_formatter(:rspec) do |example|
-          ::File.join(QA::Runtime::Namespace.name, example.file_path.sub('./qa/specs/features/', ''))
+          ::File.join(QA::Runtime::Namespace.name, example.file_path.sub("./qa/specs/features/", ""))
         end
 
         Capybara.configure do |config|
@@ -118,7 +118,7 @@ module QA
           config.javascript_driver = QA::Runtime::Env.browser
           config.default_max_wait_time = 10
           # https://github.com/mattheworiordan/capybara-screenshot/issues/164
-          config.save_path = ::File.expand_path('../../tmp', __dir__)
+          config.save_path = ::File.expand_path("../../tmp", __dir__)
         end
       end
 

@@ -16,9 +16,9 @@ module Gitlab
         end
 
         def conflicts
-          @conflicts ||= wrapped_gitaly_errors do
+          @conflicts ||= wrapped_gitaly_errors {
             gitaly_conflicts_client(@target_repository).list_conflict_files.to_a
-          end
+          }
         rescue GRPC::FailedPrecondition => e
           raise Gitlab::Git::Conflict::Resolver::ConflictSideMissing.new(e.message)
         rescue GRPC::BadStatus => e

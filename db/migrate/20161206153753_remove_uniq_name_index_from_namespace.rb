@@ -10,7 +10,7 @@ class RemoveUniqNameIndexFromNamespace < ActiveRecord::Migration[4.2]
   DOWNTIME = false
 
   def up
-    constraint_name = 'namespaces_name_key'
+    constraint_name = "namespaces_name_key"
 
     transaction do
       if index_exists?(:namespaces, :name)

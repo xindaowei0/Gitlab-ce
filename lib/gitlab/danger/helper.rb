@@ -1,13 +1,14 @@
 # frozen_string_literal: true
-require 'net/http'
-require 'json'
 
-require_relative 'teammate'
+require "net/http"
+require "json"
+
+require_relative "teammate"
 
 module Gitlab
   module Danger
     module Helper
-      ROULETTE_DATA_URL = URI.parse('https://about.gitlab.com/roulette.json').freeze
+      ROULETTE_DATA_URL = URI.parse("https://about.gitlab.com/roulette.json").freeze
 
       # Returns a list of all files that have been added, modified or renamed.
       # `git.modified_files` might contain paths that already have been renamed,
@@ -37,11 +38,11 @@ module Gitlab
       end
 
       def ee?
-        ENV['CI_PROJECT_NAME'] == 'gitlab-ee' || File.exist?('../../CHANGELOG-EE.md')
+        ENV["CI_PROJECT_NAME"] == "gitlab-ee" || File.exist?("../../CHANGELOG-EE.md")
       end
 
       def project_name
-        ee? ? 'gitlab-ee' : 'gitlab-ce'
+        ee? ? "gitlab-ee" : "gitlab-ce"
       end
 
       # Looks up the current list of GitLab team members and parses it into a
@@ -96,7 +97,7 @@ module Gitlab
       CATEGORY_LABELS = {
         docs: "~Documentation",
         none: "",
-        qa: "~QA"
+        qa: "~QA",
       }.freeze
 
       # rubocop:disable Style/RegexpLiteral
@@ -128,7 +129,7 @@ module Gitlab
         # Fallbacks in case the above patterns miss anything
         %r{\.rb\z} => :backend,
         %r{\.(md|txt)\z} => :docs,
-        %r{\.js\z} => :frontend
+        %r{\.js\z} => :frontend,
       }.freeze
       # rubocop:enable Style/RegexpLiteral
     end

@@ -2,7 +2,7 @@
 
 module DiffViewer
   class Base
-    PARTIAL_PATH_PREFIX = 'projects/diffs/viewers'.freeze
+    PARTIAL_PATH_PREFIX = "projects/diffs/viewers"
 
     class_attribute :partial_name, :type, :extensions, :file_types, :binary, :switcher_icon, :switcher_title
 
@@ -89,7 +89,7 @@ module DiffViewer
         {
           viewer: switcher_title,
           reason: render_error_reason,
-          options: render_error_options.to_sentence(two_words_connector: _(' or '), last_word_connector: _(', or '))
+          options: render_error_options.to_sentence(two_words_connector: _(" or "), last_word_connector: _(", or ")),
         }
     end
 
@@ -103,8 +103,8 @@ module DiffViewer
       options = []
 
       blob_url = Gitlab::Routing.url_helpers.project_blob_path(diff_file.repository.project,
-                                                               File.join(diff_file.content_sha, diff_file.file_path))
-      options << ActionController::Base.helpers.link_to(_('view the blob'), blob_url)
+        File.join(diff_file.content_sha, diff_file.file_path))
+      options << ActionController::Base.helpers.link_to(_("view the blob"), blob_url)
 
       options
     end

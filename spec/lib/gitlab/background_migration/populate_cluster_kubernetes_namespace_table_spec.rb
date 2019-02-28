@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::BackgroundMigration::PopulateClusterKubernetesNamespaceTable, :migration, schema: 20181022173835 do
   include MigrationHelpers::ClusterHelpers
@@ -18,8 +18,8 @@ describe Gitlab::BackgroundMigration::PopulateClusterKubernetesNamespaceTable, :
     create_cluster_project_list(10)
   end
 
-  shared_examples 'consistent kubernetes namespace attributes' do
-    it 'should populate namespace and service account information' do
+  shared_examples "consistent kubernetes namespace attributes" do
+    it "should populate namespace and service account information" do
       migration.perform
 
       clusters_with_namespace.each do |cluster|
@@ -38,33 +38,33 @@ describe Gitlab::BackgroundMigration::PopulateClusterKubernetesNamespaceTable, :
     end
   end
 
-  context 'when no Clusters::Project has a Clusters::KubernetesNamespace' do
+  context "when no Clusters::Project has a Clusters::KubernetesNamespace" do
     let(:cluster_projects) { cluster_projects_table.all }
 
-    it 'should create a Clusters::KubernetesNamespace per Clusters::Project' do
-      expect do
+    it "should create a Clusters::KubernetesNamespace per Clusters::Project" do
+      expect {
         migration.perform
-      end.to change(Clusters::KubernetesNamespace, :count).by(cluster_projects_table.count)
+      }.to change(Clusters::KubernetesNamespace, :count).by(cluster_projects_table.count)
     end
 
-    it_behaves_like 'consistent kubernetes namespace attributes' do
+    it_behaves_like "consistent kubernetes namespace attributes" do
       let(:clusters_with_namespace) { clusters_table.all }
     end
   end
 
-  context 'when every Clusters::Project has Clusters::KubernetesNamespace' do
+  context "when every Clusters::Project has Clusters::KubernetesNamespace" do
     before do
       create_kubernetes_namespace(clusters_table.all)
     end
 
-    it 'should not create any Clusters::KubernetesNamespace' do
-      expect do
+    it "should not create any Clusters::KubernetesNamespace" do
+      expect {
         migration.perform
-      end.not_to change(Clusters::KubernetesNamespace, :count)
+      }.not_to change(Clusters::KubernetesNamespace, :count)
     end
   end
 
-  context 'when only some Clusters::Project have Clusters::KubernetesNamespace related' do
+  context "when only some Clusters::Project have Clusters::KubernetesNamespace related" do
     let(:with_kubernetes_namespace) { clusters_table.first(6) }
     let(:with_no_kubernetes_namespace) { clusters_table.last(4) }
 
@@ -72,13 +72,13 @@ describe Gitlab::BackgroundMigration::PopulateClusterKubernetesNamespaceTable, :
       create_kubernetes_namespace(with_kubernetes_namespace)
     end
 
-    it 'creates limited number of Clusters::KubernetesNamespace' do
-      expect do
+    it "creates limited number of Clusters::KubernetesNamespace" do
+      expect {
         migration.perform
-      end.to change(Clusters::KubernetesNamespace, :count).by(with_no_kubernetes_namespace.count)
+      }.to change(Clusters::KubernetesNamespace, :count).by(with_no_kubernetes_namespace.count)
     end
 
-    it 'should not modify clusters with Clusters::KubernetesNamespace' do
+    it "should not modify clusters with Clusters::KubernetesNamespace" do
       migration.perform
 
       with_kubernetes_namespace.each do |cluster|
@@ -87,7 +87,7 @@ describe Gitlab::BackgroundMigration::PopulateClusterKubernetesNamespaceTable, :
       end
     end
 
-    it_behaves_like 'consistent kubernetes namespace attributes' do
+    it_behaves_like "consistent kubernetes namespace attributes" do
       let(:clusters_with_namespace) { with_no_kubernetes_namespace }
     end
   end

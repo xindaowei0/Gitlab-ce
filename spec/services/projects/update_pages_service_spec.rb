@@ -2,9 +2,9 @@ require "spec_helper"
 
 describe Projects::UpdatePagesService do
   set(:project) { create(:project, :repository) }
-  set(:pipeline) { create(:ci_pipeline, project: project, sha: project.commit('HEAD').sha) }
-  set(:build) { create(:ci_build, pipeline: pipeline, ref: 'HEAD') }
-  let(:invalid_file) { fixture_file_upload('spec/fixtures/dk.png') }
+  set(:pipeline) { create(:ci_pipeline, project: project, sha: project.commit("HEAD").sha) }
+  set(:build) { create(:ci_build, pipeline: pipeline, ref: "HEAD") }
+  let(:invalid_file) { fixture_file_upload("spec/fixtures/dk.png") }
 
   let(:file) { fixture_file_upload("spec/fixtures/pages.zip") }
   let(:empty_file) { fixture_file_upload("spec/fixtures/pages_empty.zip") }
@@ -19,19 +19,19 @@ describe Projects::UpdatePagesService do
     project.remove_pages
   end
 
-  context '::TMP_EXTRACT_PATH' do
+  context "::TMP_EXTRACT_PATH" do
     subject { described_class::TMP_EXTRACT_PATH }
 
     it { is_expected.not_to match(Gitlab::PathRegex.namespace_format_regex) }
   end
 
-  context 'legacy artifacts' do
+  context "legacy artifacts" do
     before do
       build.update(legacy_artifacts_file: file)
       build.update(legacy_artifacts_metadata: metadata)
     end
 
-    describe 'pages artifacts' do
+    describe "pages artifacts" do
       it "doesn't delete artifacts after deploying" do
         expect(execute).to eq(:success)
 
@@ -39,7 +39,7 @@ describe Projects::UpdatePagesService do
       end
     end
 
-    it 'succeeds' do
+    it "succeeds" do
       expect(project.pages_deployed?).to be_falsey
       expect(execute).to eq(:success)
       expect(project.pages_deployed?).to be_truthy
@@ -50,12 +50,12 @@ describe Projects::UpdatePagesService do
       end
     end
 
-    it 'limits pages size' do
+    it "limits pages size" do
       stub_application_setting(max_pages_size: 1)
       expect(execute).not_to eq(:success)
     end
 
-    it 'removes pages after destroy' do
+    it "removes pages after destroy" do
       expect(PagesWorker).to receive(:perform_in)
       expect(project.pages_deployed?).to be_falsey
       expect(execute).to eq(:success)
@@ -64,13 +64,13 @@ describe Projects::UpdatePagesService do
       expect(project.pages_deployed?).to be_falsey
     end
 
-    it 'fails if sha on branch is not latest' do
-      build.update(ref: 'feature')
+    it "fails if sha on branch is not latest" do
+      build.update(ref: "feature")
 
       expect(execute).not_to eq(:success)
     end
 
-    it 'fails for empty file fails' do
+    it "fails for empty file fails" do
       build.update(legacy_artifacts_file: empty_file)
 
       expect { execute }
@@ -78,7 +78,7 @@ describe Projects::UpdatePagesService do
     end
   end
 
-  context 'for new artifacts' do
+  context "for new artifacts" do
     context "for a valid job" do
       before do
         create(:ci_job_artifact, file: file, job: build)
@@ -87,7 +87,7 @@ describe Projects::UpdatePagesService do
         build.reload
       end
 
-      describe 'pages artifacts' do
+      describe "pages artifacts" do
         it "doesn't delete artifacts after deploying" do
           expect(execute).to eq(:success)
 
@@ -95,7 +95,7 @@ describe Projects::UpdatePagesService do
         end
       end
 
-      it 'succeeds' do
+      it "succeeds" do
         expect(project.pages_deployed?).to be_falsey
         expect(execute).to eq(:success)
         expect(project.pages_deployed?).to be_truthy
@@ -106,12 +106,12 @@ describe Projects::UpdatePagesService do
         end
       end
 
-      it 'limits pages size' do
+      it "limits pages size" do
         stub_application_setting(max_pages_size: 1)
         expect(execute).not_to eq(:success)
       end
 
-      it 'removes pages after destroy' do
+      it "removes pages after destroy" do
         expect(PagesWorker).to receive(:perform_in)
         expect(project.pages_deployed?).to be_falsey
         expect(execute).to eq(:success)
@@ -120,42 +120,42 @@ describe Projects::UpdatePagesService do
         expect(project.pages_deployed?).to be_falsey
       end
 
-      it 'fails if sha on branch is not latest' do
-        build.update(ref: 'feature')
+      it "fails if sha on branch is not latest" do
+        build.update(ref: "feature")
 
         expect(execute).not_to eq(:success)
       end
 
-      context 'when using empty file' do
+      context "when using empty file" do
         let(:file) { empty_file }
 
-        it 'fails to extract' do
+        it "fails to extract" do
           expect { execute }
             .to raise_error(Projects::UpdatePagesService::FailedToExtractError)
         end
       end
 
-      context 'when using pages with non-writeable public' do
+      context "when using pages with non-writeable public" do
         let(:file) { fixture_file_upload("spec/fixtures/pages_non_writeable.zip") }
 
-        context 'when using RubyZip' do
+        context "when using RubyZip" do
           before do
             stub_feature_flags(safezip_use_rubyzip: true)
           end
 
-          it 'succeeds to extract' do
+          it "succeeds to extract" do
             expect(execute).to eq(:success)
           end
         end
       end
 
-      context 'when timeout happens by DNS error' do
+      context "when timeout happens by DNS error" do
         before do
           allow_any_instance_of(described_class)
             .to receive(:extract_zip_archive!).and_raise(SocketError)
         end
 
-        it 'raises an error' do
+        it "raises an error" do
           expect { execute }.to raise_error(SocketError)
 
           build.reload
@@ -163,14 +163,14 @@ describe Projects::UpdatePagesService do
         end
       end
 
-      context 'when failed to extract zip artifacts' do
+      context "when failed to extract zip artifacts" do
         before do
           expect_any_instance_of(described_class)
             .to receive(:extract_zip_archive!)
             .and_raise(Projects::UpdatePagesService::FailedToExtractError)
         end
 
-        it 'raises an error' do
+        it "raises an error" do
           expect { execute }
             .to raise_error(Projects::UpdatePagesService::FailedToExtractError)
 
@@ -179,12 +179,12 @@ describe Projects::UpdatePagesService do
         end
       end
 
-      context 'when missing artifacts metadata' do
+      context "when missing artifacts metadata" do
         before do
           expect(build).to receive(:artifacts_metadata?).and_return(false)
         end
 
-        it 'does not raise an error as failed job' do
+        it "does not raise an error as failed job" do
           execute
 
           build.reload
@@ -194,27 +194,27 @@ describe Projects::UpdatePagesService do
     end
   end
 
-  it 'fails to remove project pages when no pages is deployed' do
+  it "fails to remove project pages when no pages is deployed" do
     expect(PagesWorker).not_to receive(:perform_in)
     expect(project.pages_deployed?).to be_falsey
     project.destroy
   end
 
-  it 'fails if no artifacts' do
+  it "fails if no artifacts" do
     expect(execute).not_to eq(:success)
   end
 
-  it 'fails for invalid archive' do
+  it "fails for invalid archive" do
     build.update(legacy_artifacts_file: invalid_file)
     expect(execute).not_to eq(:success)
   end
 
-  describe 'maximum pages artifacts size' do
-    let(:metadata) { spy('metadata') }
+  describe "maximum pages artifacts size" do
+    let(:metadata) { spy("metadata") }
 
     before do
-      file = fixture_file_upload('spec/fixtures/pages.zip')
-      metafile = fixture_file_upload('spec/fixtures/pages.zip.meta')
+      file = fixture_file_upload("spec/fixtures/pages.zip")
+      metafile = fixture_file_upload("spec/fixtures/pages.zip.meta")
 
       build.update(legacy_artifacts_file: file)
       build.update(legacy_artifacts_metadata: metafile)
@@ -223,8 +223,8 @@ describe Projects::UpdatePagesService do
         .and_return(metadata)
     end
 
-    shared_examples 'pages size limit exceeded' do
-      it 'limits the maximum size of gitlab pages' do
+    shared_examples "pages size limit exceeded" do
+      it "limits the maximum size of gitlab pages" do
         subject.execute
 
         expect(deploy_status.description)
@@ -233,53 +233,53 @@ describe Projects::UpdatePagesService do
       end
     end
 
-    context 'when maximum pages size is set to zero' do
+    context "when maximum pages size is set to zero" do
       before do
         stub_application_setting(max_pages_size: 0)
       end
 
-      context 'when page size does not exceed internal maximum' do
+      context "when page size does not exceed internal maximum" do
         before do
           allow(metadata).to receive(:total_size).and_return(200.megabytes)
         end
 
-        it 'updates pages correctly' do
+        it "updates pages correctly" do
           subject.execute
 
           expect(deploy_status.description).not_to be_present
         end
       end
 
-      context 'when pages size does exceed internal maximum' do
+      context "when pages size does exceed internal maximum" do
         before do
           allow(metadata).to receive(:total_size).and_return(2.terabytes)
         end
 
-        it_behaves_like 'pages size limit exceeded'
+        it_behaves_like "pages size limit exceeded"
       end
     end
 
-    context 'when pages size is greater than max size setting' do
+    context "when pages size is greater than max size setting" do
       before do
         stub_application_setting(max_pages_size: 200)
         allow(metadata).to receive(:total_size).and_return(201.megabytes)
       end
 
-      it_behaves_like 'pages size limit exceeded'
+      it_behaves_like "pages size limit exceeded"
     end
 
-    context 'when max size setting is greater than internal max size' do
+    context "when max size setting is greater than internal max size" do
       before do
         stub_application_setting(max_pages_size: 3.terabytes / 1.megabyte)
         allow(metadata).to receive(:total_size).and_return(2.terabytes)
       end
 
-      it_behaves_like 'pages size limit exceeded'
+      it_behaves_like "pages size limit exceeded"
     end
   end
 
   def deploy_status
-    GenericCommitStatus.find_by(name: 'pages:deploy')
+    GenericCommitStatus.find_by(name: "pages:deploy")
   end
 
   def execute

@@ -6,16 +6,16 @@ module Gitlab
       module Build
         class Failed < Status::Extended
           REASONS = {
-            unknown_failure: 'unknown failure',
-            script_failure: 'script failure',
-            api_failure: 'API failure',
-            stuck_or_timeout_failure: 'stuck or timeout failure',
-            runner_system_failure: 'runner system failure',
-            missing_dependency_failure: 'missing dependency failure',
-            runner_unsupported: 'unsupported runner',
-            stale_schedule: 'stale schedule',
-            job_execution_timeout: 'job execution timeout',
-            archived_failure: 'archived failure'
+            unknown_failure: "unknown failure",
+            script_failure: "script failure",
+            api_failure: "API failure",
+            stuck_or_timeout_failure: "stuck or timeout failure",
+            runner_system_failure: "runner system failure",
+            missing_dependency_failure: "missing dependency failure",
+            runner_unsupported: "unsupported runner",
+            stale_schedule: "stale schedule",
+            job_execution_timeout: "job execution timeout",
+            archived_failure: "archived failure",
           }.freeze
 
           private_constant :REASONS
@@ -39,7 +39,7 @@ module Gitlab
           private
 
           def base_message
-            "#{s_('CiStatusLabel|failed')} #{description}"
+            "#{s_("CiStatusLabel|failed")} #{description}"
           end
 
           def description

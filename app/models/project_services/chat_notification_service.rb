@@ -5,7 +5,7 @@
 class ChatNotificationService < Service
   include ChatMessage
 
-  default_value_for :category, 'chat'
+  default_value_for :category, "chat"
 
   prop_accessor :webhook, :username, :channel
   boolean_accessor :notify_only_broken_pipelines, :notify_only_default_branch
@@ -14,7 +14,7 @@ class ChatNotificationService < Service
 
   def initialize_properties
     # Custom serialized properties initialization
-    self.supported_events.each { |event| self.class.prop_accessor(event_channel_name(event)) }
+    supported_events.each { |event| self.class.prop_accessor(event_channel_name(event)) }
 
     if properties.nil?
       self.properties = {}
@@ -24,11 +24,11 @@ class ChatNotificationService < Service
   end
 
   def confidential_issue_channel
-    properties['confidential_issue_channel'].presence || properties['issue_channel']
+    properties["confidential_issue_channel"].presence || properties["issue_channel"]
   end
 
   def confidential_note_channel
-    properties['confidential_note_channel'].presence || properties['note_channel']
+    properties["confidential_note_channel"].presence || properties["note_channel"]
   end
 
   def self.supported_events
@@ -42,10 +42,10 @@ class ChatNotificationService < Service
 
   def default_fields
     [
-      { type: 'text', name: 'webhook', placeholder: "e.g. #{webhook_placeholder}", required: true },
-      { type: 'text', name: 'username', placeholder: 'e.g. GitLab' },
-      { type: 'checkbox', name: 'notify_only_broken_pipelines' },
-      { type: 'checkbox', name: 'notify_only_default_branch' }
+      {type: "text", name: "webhook", placeholder: "e.g. #{webhook_placeholder}", required: true},
+      {type: "text", name: "username", placeholder: "e.g. GitLab"},
+      {type: "checkbox", name: "notify_only_broken_pipelines"},
+      {type: "checkbox", name: "notify_only_default_branch"},
     ]
   end
 
@@ -87,7 +87,7 @@ class ChatNotificationService < Service
   end
 
   def global_fields
-    fields.reject { |field| field[:name].end_with?('channel') }
+    fields.reject { |field| field[:name].end_with?("channel") }
   end
 
   def default_channel_placeholder
@@ -127,12 +127,12 @@ class ChatNotificationService < Service
 
   def get_channel_field(event)
     field_name = event_channel_name(event)
-    self.public_send(field_name) # rubocop:disable GitlabSecurity/PublicSend
+    public_send(field_name) # rubocop:disable GitlabSecurity/PublicSend
   end
 
   def build_event_channels
     supported_events.reduce([]) do |channels, event|
-      channels << { type: 'text', name: event_channel_name(event), placeholder: default_channel_placeholder }
+      channels << {type: "text", name: event_channel_name(event), placeholder: default_channel_placeholder}
     end
   end
 
@@ -141,7 +141,7 @@ class ChatNotificationService < Service
   end
 
   def project_name
-    project.full_name.gsub(/\s/, '')
+    project.full_name.gsub(/\s/, "")
   end
 
   def project_url
@@ -149,7 +149,7 @@ class ChatNotificationService < Service
   end
 
   def update?(data)
-    data[:object_attributes][:action] == 'update'
+    data[:object_attributes][:action] == "update"
   end
 
   def should_pipeline_be_notified?(data)
@@ -157,24 +157,24 @@ class ChatNotificationService < Service
   end
 
   def notify_for_ref?(data)
-    return true if data[:object_kind] == 'tag_push'
+    return true if data[:object_kind] == "tag_push"
     return true if data.dig(:object_attributes, :tag)
     return true unless notify_only_default_branch?
 
     ref = if data[:ref]
-            Gitlab::Git.ref_name(data[:ref])
-          else
-            data.dig(:object_attributes, :ref)
-          end
+      Gitlab::Git.ref_name(data[:ref])
+    else
+      data.dig(:object_attributes, :ref)
+    end
 
     ref == project.default_branch
   end
 
   def notify_for_pipeline?(data)
     case data[:object_attributes][:status]
-    when 'success'
+    when "success"
       !notify_only_broken_pipelines?
-    when 'failed'
+    when "failed"
       true
     else
       false

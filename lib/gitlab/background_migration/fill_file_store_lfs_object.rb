@@ -1,11 +1,12 @@
 # frozen_string_literal: true
+
 # rubocop:disable Style/Documentation
 
 module Gitlab
   module BackgroundMigration
     class FillFileStoreLfsObject
       class LfsObject < ActiveRecord::Base
-        self.table_name = 'lfs_objects'
+        self.table_name = "lfs_objects"
       end
 
       def perform(start_id, stop_id)

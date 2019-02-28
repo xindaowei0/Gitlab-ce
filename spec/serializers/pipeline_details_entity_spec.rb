@@ -1,10 +1,10 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe PipelineDetailsEntity do
   set(:user) { create(:user) }
-  let(:request) { double('request') }
+  let(:request) { double("request") }
 
-  it 'inherrits from PipelineEntity' do
+  it "inherrits from PipelineEntity" do
     expect(described_class).to be < PipelineEntity
   end
 
@@ -18,13 +18,13 @@ describe PipelineDetailsEntity do
     described_class.represent(pipeline, request: request)
   end
 
-  describe '#as_json' do
+  describe "#as_json" do
     subject { entity.as_json }
 
-    context 'when pipeline is empty' do
+    context "when pipeline is empty" do
       let(:pipeline) { create(:ci_empty_pipeline) }
 
-      it 'contains details' do
+      it "contains details" do
         expect(subject).to include :details
         expect(subject[:details])
           .to include :duration, :finished_at
@@ -33,15 +33,15 @@ describe PipelineDetailsEntity do
         expect(subject[:details][:status]).to include :icon, :favicon, :text, :label
       end
 
-      it 'contains flags' do
+      it "contains flags" do
         expect(subject).to include :flags
         expect(subject[:flags])
           .to include :latest, :stuck,
-                      :yaml_errors, :retryable, :cancelable
+            :yaml_errors, :retryable, :cancelable
       end
     end
 
-    context 'when pipeline is retryable' do
+    context "when pipeline is retryable" do
       let(:project) { create(:project) }
 
       let(:pipeline) do
@@ -52,24 +52,24 @@ describe PipelineDetailsEntity do
         create(:ci_build, :failed, pipeline: pipeline)
       end
 
-      context 'user has ability to retry pipeline' do
+      context "user has ability to retry pipeline" do
         before do
           project.add_developer(user)
         end
 
-        it 'retryable flag is true' do
+        it "retryable flag is true" do
           expect(subject[:flags][:retryable]).to eq true
         end
       end
 
-      context 'user does not have ability to retry pipeline' do
-        it 'retryable flag is false' do
+      context "user does not have ability to retry pipeline" do
+        it "retryable flag is false" do
           expect(subject[:flags][:retryable]).to eq false
         end
       end
     end
 
-    context 'when pipeline is cancelable' do
+    context "when pipeline is cancelable" do
       let(:project) { create(:project) }
 
       let(:pipeline) do
@@ -80,59 +80,59 @@ describe PipelineDetailsEntity do
         create(:ci_build, :pending, pipeline: pipeline)
       end
 
-      context 'user has ability to cancel pipeline' do
+      context "user has ability to cancel pipeline" do
         before do
           project.add_developer(user)
         end
 
-        it 'cancelable flag is true' do
+        it "cancelable flag is true" do
           expect(subject[:flags][:cancelable]).to eq true
         end
       end
 
-      context 'user does not have ability to cancel pipeline' do
-        it 'cancelable flag is false' do
+      context "user does not have ability to cancel pipeline" do
+        it "cancelable flag is false" do
           expect(subject[:flags][:cancelable]).to eq false
         end
       end
     end
 
-    context 'when pipeline has commit statuses' do
+    context "when pipeline has commit statuses" do
       let(:pipeline) { create(:ci_empty_pipeline) }
 
       before do
         create(:generic_commit_status, pipeline: pipeline)
       end
 
-      it 'contains stages' do
+      it "contains stages" do
         expect(subject).to include(:details)
         expect(subject[:details]).to include(:stages)
-        expect(subject[:details][:stages].first).to include(name: 'test')
+        expect(subject[:details][:stages].first).to include(name: "test")
       end
     end
 
-    context 'when pipeline has YAML errors' do
+    context "when pipeline has YAML errors" do
       let(:pipeline) do
-        create(:ci_pipeline, config: { rspec: { invalid: :value } })
+        create(:ci_pipeline, config: {rspec: {invalid: :value}})
       end
 
-      it 'contains information about error' do
+      it "contains information about error" do
         expect(subject[:yaml_errors]).to be_present
       end
 
-      it 'contains flag that indicates there are errors' do
+      it "contains flag that indicates there are errors" do
         expect(subject[:flags][:yaml_errors]).to be true
       end
     end
 
-    context 'when pipeline does not have YAML errors' do
+    context "when pipeline does not have YAML errors" do
       let(:pipeline) { create(:ci_empty_pipeline) }
 
-      it 'does not contain field that normally holds an error' do
+      it "does not contain field that normally holds an error" do
         expect(subject).not_to have_key(:yaml_errors)
       end
 
-      it 'contains flag that indicates there are no errors' do
+      it "contains flag that indicates there are no errors" do
         expect(subject[:flags][:yaml_errors]).to be false
       end
     end

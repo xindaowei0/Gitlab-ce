@@ -12,28 +12,28 @@ class Projects::JobsController < Projects::ApplicationController
   before_action :authorize_use_build_terminal!, only: [:terminal, :terminal_websocket_authorize]
   before_action :verify_api_request!, only: :terminal_websocket_authorize
 
-  layout 'project'
+  layout "project"
 
   # rubocop: disable CodeReuse/ActiveRecord
   def index
     @scope = params[:scope]
     @all_builds = project.builds.relevant
-    @builds = @all_builds.order('ci_builds.id DESC')
+    @builds = @all_builds.order("ci_builds.id DESC")
     @builds =
       case @scope
-      when 'pending'
+      when "pending"
         @builds.pending.reverse_order
-      when 'running'
+      when "running"
         @builds.running.reverse_order
-      when 'finished'
+      when "finished"
         @builds.finished
       else
         @builds
       end
     @builds = @builds.includes([
-      { pipeline: :project },
+      {pipeline: :project},
       :project,
-      :tags
+      :tags,
     ])
     @builds = @builds.page(params[:page]).per(30).without_count
   end
@@ -43,7 +43,7 @@ class Projects::JobsController < Projects::ApplicationController
   def show
     @pipeline = @build.pipeline
     @builds = @pipeline.builds
-      .order('id DESC')
+      .order("id DESC")
       .present(current_user: current_user)
 
     respond_to do |format|
@@ -64,7 +64,7 @@ class Projects::JobsController < Projects::ApplicationController
       respond_to do |format|
         format.json do
           result = {
-            id: @build.id, status: @build.status, complete: @build.complete?
+            id: @build.id, status: @build.status, complete: @build.complete?,
           }
 
           if stream.valid?
@@ -122,7 +122,7 @@ class Projects::JobsController < Projects::ApplicationController
   def erase
     if @build.erase(erased_by: current_user)
       redirect_to project_job_path(project, @build),
-                notice: "Job has been successfully erased!"
+        notice: "Job has been successfully erased!"
     else
       respond_422
     end
@@ -132,20 +132,20 @@ class Projects::JobsController < Projects::ApplicationController
     if trace_artifact_file
       workhorse_set_content_type!
       send_upload(trace_artifact_file,
-                  send_params: raw_send_params,
-                  redirect_params: raw_redirect_params)
+        send_params: raw_send_params,
+        redirect_params: raw_redirect_params)
     else
       build.trace.read do |stream|
         if stream.file?
           workhorse_set_content_type!
-          send_file stream.path, type: 'text/plain; charset=utf-8', disposition: 'inline'
+          send_file stream.path, type: "text/plain; charset=utf-8", disposition: "inline"
         else
           # In this case we can't use workhorse_set_content_type! and let
           # Workhorse handle the response because the data is streamed directly
           # to the user but, because we have the trace content, we can calculate
           # the proper content type and disposition here.
           raw_data = stream.raw
-          send_data raw_data, type: 'text/plain; charset=utf-8', disposition: raw_trace_content_disposition(raw_data), filename: 'job.log'
+          send_data raw_data, type: "text/plain; charset=utf-8", disposition: raw_trace_content_disposition(raw_data), filename: "job.log"
         end
       end
     end
@@ -179,11 +179,11 @@ class Projects::JobsController < Projects::ApplicationController
   end
 
   def raw_send_params
-    { type: 'text/plain; charset=utf-8', disposition: 'inline' }
+    {type: "text/plain; charset=utf-8", disposition: "inline"}
   end
 
   def raw_redirect_params
-    { query: { 'response-content-type' => 'text/plain; charset=utf-8', 'response-content-disposition' => 'inline' } }
+    {query: {"response-content-type" => "text/plain; charset=utf-8", "response-content-disposition" => "inline"}}
   end
 
   def trace_artifact_file
@@ -203,8 +203,8 @@ class Projects::JobsController < Projects::ApplicationController
     mime_type = MimeMagic.by_magic(raw_data)
 
     # if mime_type is nil can also represent 'text/plain'
-    return 'inline' if mime_type.nil? || mime_type.type == 'text/plain'
+    return "inline" if mime_type.nil? || mime_type.type == "text/plain"
 
-    'attachment'
+    "attachment"
   end
 end

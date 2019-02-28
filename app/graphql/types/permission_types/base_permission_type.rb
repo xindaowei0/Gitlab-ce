@@ -13,7 +13,7 @@ module Types
 
       def self.ability_field(ability, **kword_args)
         unless resolving_keywords?(kword_args)
-          kword_args[:resolve] ||= -> (object, args, context) do
+          kword_args[:resolve] ||= ->(object, args, context) do
             can?(context[:current_user], ability, object, args.to_h)
           end
         end
@@ -26,7 +26,8 @@ module Types
           name: name,
           type: GraphQL::BOOLEAN_TYPE,
           description: "Whether or not a user can perform `#{name}` on this resource",
-          null: false)
+          null: false
+        )
 
         field(**kword_args)
       end

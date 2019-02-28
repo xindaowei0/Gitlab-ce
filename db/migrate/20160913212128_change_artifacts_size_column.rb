@@ -3,7 +3,7 @@ class ChangeArtifactsSizeColumn < ActiveRecord::Migration[4.2]
 
   DOWNTIME = true
 
-  DOWNTIME_REASON = 'Changing an integer column size requires a full table rewrite.'
+  DOWNTIME_REASON = "Changing an integer column size requires a full table rewrite."
 
   def up
     change_column :ci_builds, :artifacts_size, :integer, limit: 8

@@ -21,7 +21,7 @@ module Banzai
       def find_object(project, id)
         return unless project.is_a?(Project)
 
-        if project && project.valid_repo?
+        if project&.valid_repo?
           # n+1: https://gitlab.com/gitlab-org/gitlab-ce/issues/43894
           Gitlab::GitalyClient.allow_n_plus_1_calls { project.commit(id) }
         end
@@ -43,13 +43,13 @@ module Banzai
 
         if referenced_merge_request_commit_shas.include?(commit.id)
           h.diffs_project_merge_request_url(project,
-                                            noteable,
-                                            commit_id: commit.id,
-                                            only_path: only_path?)
+            noteable,
+            commit_id: commit.id,
+            only_path: only_path?)
         else
           h.project_commit_url(project,
-                               commit,
-                               only_path: only_path?)
+            commit,
+            only_path: only_path?)
         end
       end
 
@@ -57,7 +57,7 @@ module Banzai
         extras = super
 
         path = matches[:path] if matches.names.include?("path")
-        if path == '/builds'
+        if path == "/builds"
           extras.unshift "builds"
         end
 

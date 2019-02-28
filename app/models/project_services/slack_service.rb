@@ -2,15 +2,15 @@
 
 class SlackService < ChatNotificationService
   def title
-    'Slack notifications'
+    "Slack notifications"
   end
 
   def description
-    'Receive event notifications in Slack'
+    "Receive event notifications in Slack"
   end
 
   def self.to_param
-    'slack'
+    "slack"
   end
 
   def help
@@ -28,6 +28,6 @@ class SlackService < ChatNotificationService
   end
 
   def webhook_placeholder
-    'https://hooks.slack.com/services/…'
+    "https://hooks.slack.com/services/…"
   end
 end

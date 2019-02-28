@@ -5,7 +5,7 @@ class FillRoutesTable < ActiveRecord::Migration[4.2]
   include Gitlab::Database::MigrationHelpers
 
   DOWNTIME = true
-  DOWNTIME_REASON = 'No new namespaces should be created during data copy'
+  DOWNTIME_REASON = "No new namespaces should be created during data copy"
 
   def up
     execute <<-EOF

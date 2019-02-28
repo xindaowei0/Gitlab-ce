@@ -18,49 +18,49 @@ module Gitlab
 
       ROUTES = [
         Gitlab::EtagCaching::Router::Route.new(
-          %r(^(?!.*(#{RESERVED_WORDS_REGEX})).*/noteable/issue/\d+/notes\z),
-          'issue_notes'
+          %r{^(?!.*(#{RESERVED_WORDS_REGEX})).*/noteable/issue/\d+/notes\z},
+          "issue_notes"
         ),
         Gitlab::EtagCaching::Router::Route.new(
-          %r(^(?!.*(#{RESERVED_WORDS_REGEX})).*/issues/\d+/realtime_changes\z),
-          'issue_title'
+          %r{^(?!.*(#{RESERVED_WORDS_REGEX})).*/issues/\d+/realtime_changes\z},
+          "issue_title"
         ),
         Gitlab::EtagCaching::Router::Route.new(
-          %r(^(?!.*(#{RESERVED_WORDS_REGEX})).*/commit/\S+/pipelines\.json\z),
-          'commit_pipelines'
+          %r{^(?!.*(#{RESERVED_WORDS_REGEX})).*/commit/\S+/pipelines\.json\z},
+          "commit_pipelines"
         ),
         Gitlab::EtagCaching::Router::Route.new(
-          %r(^(?!.*(#{RESERVED_WORDS_REGEX})).*/merge_requests/new\.json\z),
-          'new_merge_request_pipelines'
+          %r{^(?!.*(#{RESERVED_WORDS_REGEX})).*/merge_requests/new\.json\z},
+          "new_merge_request_pipelines"
         ),
         Gitlab::EtagCaching::Router::Route.new(
-          %r(^(?!.*(#{RESERVED_WORDS_REGEX})).*/merge_requests/\d+/pipelines\.json\z),
-          'merge_request_pipelines'
+          %r{^(?!.*(#{RESERVED_WORDS_REGEX})).*/merge_requests/\d+/pipelines\.json\z},
+          "merge_request_pipelines"
         ),
         Gitlab::EtagCaching::Router::Route.new(
-          %r(^(?!.*(#{RESERVED_WORDS_REGEX})).*/pipelines\.json\z),
-          'project_pipelines'
+          %r{^(?!.*(#{RESERVED_WORDS_REGEX})).*/pipelines\.json\z},
+          "project_pipelines"
         ),
         Gitlab::EtagCaching::Router::Route.new(
-          %r(^(?!.*(#{RESERVED_WORDS_REGEX})).*/pipelines/\d+\.json\z),
-          'project_pipeline'
+          %r{^(?!.*(#{RESERVED_WORDS_REGEX})).*/pipelines/\d+\.json\z},
+          "project_pipeline"
         ),
         Gitlab::EtagCaching::Router::Route.new(
-          %r(^(?!.*(#{RESERVED_WORDS_REGEX})).*/builds/\d+\.json\z),
-          'project_build'
+          %r{^(?!.*(#{RESERVED_WORDS_REGEX})).*/builds/\d+\.json\z},
+          "project_build"
         ),
         Gitlab::EtagCaching::Router::Route.new(
-          %r(^(?!.*(#{RESERVED_WORDS_REGEX})).*/environments\.json\z),
-          'environments'
+          %r{^(?!.*(#{RESERVED_WORDS_REGEX})).*/environments\.json\z},
+          "environments"
         ),
         Gitlab::EtagCaching::Router::Route.new(
-          %r(^(?!.*(#{RESERVED_WORDS_REGEX})).*/import/github/realtime_changes\.json\z),
-          'realtime_changes_import_github'
+          %r{^(?!.*(#{RESERVED_WORDS_REGEX})).*/import/github/realtime_changes\.json\z},
+          "realtime_changes_import_github"
         ),
         Gitlab::EtagCaching::Router::Route.new(
-          %r(^(?!.*(#{RESERVED_WORDS_REGEX})).*/import/gitea/realtime_changes\.json\z),
-          'realtime_changes_import_gitea'
-        )
+          %r{^(?!.*(#{RESERVED_WORDS_REGEX})).*/import/gitea/realtime_changes\.json\z},
+          "realtime_changes_import_gitea"
+        ),
       ].freeze
 
       def self.match(path)

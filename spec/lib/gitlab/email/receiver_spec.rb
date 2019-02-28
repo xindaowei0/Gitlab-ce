@@ -1,10 +1,10 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::Email::Receiver do
   include_context :email_shared_context
 
   context "when the email contains a valid email address in a Delivered-To header" do
-    let(:email_raw) { fixture_file('emails/forwarded_new_issue.eml') }
+    let(:email_raw) { fixture_file("emails/forwarded_new_issue.eml") }
     let(:handler) { double(:handler) }
 
     before do
@@ -15,14 +15,14 @@ describe Gitlab::Email::Receiver do
     end
 
     it "finds the mail key" do
-      expect(Gitlab::Email::Handler).to receive(:for).with(an_instance_of(Mail::Message), 'gitlabhq/gitlabhq+auth_token').and_return(handler)
+      expect(Gitlab::Email::Handler).to receive(:for).with(an_instance_of(Mail::Message), "gitlabhq/gitlabhq+auth_token").and_return(handler)
 
       receiver.execute
     end
   end
 
   context "when we cannot find a capable handler" do
-    let(:email_raw) { fixture_file('emails/valid_reply.eml').gsub(mail_key, "!!!") }
+    let(:email_raw) { fixture_file("emails/valid_reply.eml").gsub(mail_key, "!!!") }
 
     it "raises an UnknownIncomingEmail error" do
       expect { receiver.execute }.to raise_error(Gitlab::Email::UnknownIncomingEmail)

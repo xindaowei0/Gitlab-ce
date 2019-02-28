@@ -1,5 +1,5 @@
-require 'spec_helper'
-require Rails.root.join('db', 'migrate', '20180413022611_create_missing_namespace_for_internal_users.rb')
+require "spec_helper"
+require Rails.root.join("db", "migrate", "20180413022611_create_missing_namespace_for_internal_users.rb")
 
 describe CreateMissingNamespaceForInternalUsers, :migration do
   let(:users) { table(:users) }
@@ -12,10 +12,10 @@ describe CreateMissingNamespaceForInternalUsers, :migration do
   internal_user_types.each do |attr|
     context "for #{attr} user" do
       let(:internal_user) do
-        users.create!(email: 'test@example.com', projects_limit: 100, username: 'test', attr => true)
+        users.create!(:email => "test@example.com", :projects_limit => 100, :username => "test", attr => true)
       end
 
-      it 'creates the missing namespace' do
+      it "creates the missing namespace" do
         expect(namespaces.find_by(owner_id: internal_user.id)).to be_nil
 
         migrate!
@@ -27,7 +27,7 @@ describe CreateMissingNamespaceForInternalUsers, :migration do
         expect(namespace.name).to eq(route.name)
       end
 
-      it 'sets notification email' do
+      it "sets notification email" do
         users.update(internal_user.id, notification_email: nil)
 
         expect(users.find(internal_user.id).notification_email).to be_nil

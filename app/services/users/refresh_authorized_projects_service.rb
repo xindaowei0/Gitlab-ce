@@ -51,21 +51,21 @@ module Users
       current = current_authorizations_per_project
       fresh = fresh_access_levels_per_project
 
-      remove = current.each_with_object([]) do |(project_id, row), array|
+      remove = current.each_with_object([]) { |(project_id, row), array|
         # rows not in the new list or with a different access level should be
         # removed.
         if !fresh[project_id] || fresh[project_id] != row.access_level
           array << row.project_id
         end
-      end
+      }
 
-      add = fresh.each_with_object([]) do |(project_id, level), array|
+      add = fresh.each_with_object([]) { |(project_id, level), array|
         # rows not in the old list or with a different access level should be
         # added.
         if !current[project_id] || current[project_id].access_level != level
           array << [user.id, project_id, level]
         end
-      end
+      }
 
       update_authorizations(remove, add)
     end
@@ -103,10 +103,10 @@ module Users
 
     def fresh_authorizations
       klass = if Group.supports_nested_objects?
-                Gitlab::ProjectAuthorizations::WithNestedGroups
-              else
-                Gitlab::ProjectAuthorizations::WithoutNestedGroups
-              end
+        Gitlab::ProjectAuthorizations::WithNestedGroups
+      else
+        Gitlab::ProjectAuthorizations::WithoutNestedGroups
+      end
 
       klass.new(user).calculate
     end

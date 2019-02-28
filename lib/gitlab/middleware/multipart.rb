@@ -28,12 +28,12 @@
 module Gitlab
   module Middleware
     class Multipart
-      RACK_ENV_KEY = 'HTTP_GITLAB_WORKHORSE_MULTIPART_FIELDS'.freeze
+      RACK_ENV_KEY = "HTTP_GITLAB_WORKHORSE_MULTIPART_FIELDS"
 
       class Handler
         def initialize(env, message)
           @request = ActionDispatch::Request.new(env)
-          @rewritten_fields = message['rewritten_fields']
+          @rewritten_fields = message["rewritten_fields"]
           @open_files = []
         end
 
@@ -72,7 +72,7 @@ module Gitlab
 
           case path_value
           when nil
-            value_hash[path_key] = open_file(value_hash.dig(path_key), '')
+            value_hash[path_key] = open_file(value_hash.dig(path_key), "")
             @open_files << value_hash[path_key]
             value_hash
           when Hash
@@ -87,7 +87,7 @@ module Gitlab
           allowed_paths = [
             ::FileUploader.root,
             Gitlab.config.uploads.storage_path,
-            File.join(Rails.root, 'public/uploads/tmp')
+            File.join(Rails.root, "public/uploads/tmp"),
           ]
 
           ::UploadedFile.from_params(params, key, allowed_paths)

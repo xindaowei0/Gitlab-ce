@@ -11,9 +11,9 @@ FactoryBot.define do
     too_large false
     a_mode 0
     b_mode 100644
-    new_path 'foo'
-    old_path 'foo'
-    diff ''
+    new_path "foo"
+    old_path "foo"
+    diff ""
     binary false
 
     trait :new_file do
@@ -24,9 +24,9 @@ FactoryBot.define do
       too_large false
       a_mode 0
       b_mode 100644
-      new_path 'foo'
-      old_path 'foo'
-      diff ''
+      new_path "foo"
+      old_path "foo"
+      diff ""
       binary false
     end
 
@@ -38,9 +38,9 @@ FactoryBot.define do
       too_large false
       a_mode 100644
       b_mode 100644
-      new_path 'bar'
-      old_path 'baz'
-      diff ''
+      new_path "bar"
+      old_path "baz"
+      diff ""
       binary false
     end
   end

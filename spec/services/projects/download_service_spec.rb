@@ -1,54 +1,54 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Projects::DownloadService do
-  describe 'File service' do
+  describe "File service" do
     before do
       @user = create(:user)
       @project = create(:project, creator_id: @user.id, namespace: @user.namespace)
     end
 
-    context 'for a URL that is not on whitelist' do
+    context "for a URL that is not on whitelist" do
       before do
-        url = 'https://code.jquery.com/jquery-2.1.4.min.js'
+        url = "https://code.jquery.com/jquery-2.1.4.min.js"
         @link_to_file = download_file(@project, url)
       end
 
       it { expect(@link_to_file).to eq(nil) }
     end
 
-    context 'for URLs that are on the whitelist' do
+    context "for URLs that are on the whitelist" do
       before do
-        sham_rack_app = ShamRack.at('mycompany.fogbugz.com').stub
-        sham_rack_app.register_resource('/rails_sample.jpg', File.read(Rails.root + 'spec/fixtures/rails_sample.jpg'), 'image/jpg')
-        sham_rack_app.register_resource('/doc_sample.txt', File.read(Rails.root + 'spec/fixtures/doc_sample.txt'), 'text/plain')
+        sham_rack_app = ShamRack.at("mycompany.fogbugz.com").stub
+        sham_rack_app.register_resource("/rails_sample.jpg", File.read(Rails.root + "spec/fixtures/rails_sample.jpg"), "image/jpg")
+        sham_rack_app.register_resource("/doc_sample.txt", File.read(Rails.root + "spec/fixtures/doc_sample.txt"), "text/plain")
       end
 
       after do
         ShamRack.unmount_all
       end
 
-      context 'an image file' do
+      context "an image file" do
         before do
-          url = 'http://mycompany.fogbugz.com/rails_sample.jpg'
+          url = "http://mycompany.fogbugz.com/rails_sample.jpg"
           @link_to_file = download_file(@project, url)
         end
 
         it { expect(@link_to_file).to have_key(:alt) }
         it { expect(@link_to_file).to have_key(:url) }
-        it { expect(@link_to_file[:url]).to match('rails_sample.jpg') }
-        it { expect(@link_to_file[:alt]).to eq('rails_sample') }
+        it { expect(@link_to_file[:url]).to match("rails_sample.jpg") }
+        it { expect(@link_to_file[:alt]).to eq("rails_sample") }
       end
 
-      context 'a txt file' do
+      context "a txt file" do
         before do
-          url = 'http://mycompany.fogbugz.com/doc_sample.txt'
+          url = "http://mycompany.fogbugz.com/doc_sample.txt"
           @link_to_file = download_file(@project, url)
         end
 
         it { expect(@link_to_file).to have_key(:alt) }
         it { expect(@link_to_file).to have_key(:url) }
-        it { expect(@link_to_file[:url]).to match('doc_sample.txt') }
-        it { expect(@link_to_file[:alt]).to eq('doc_sample.txt') }
+        it { expect(@link_to_file[:url]).to match("doc_sample.txt") }
+        it { expect(@link_to_file[:alt]).to eq("doc_sample.txt") }
       end
     end
   end

@@ -45,14 +45,14 @@ module Gitlab
       end
 
       def set(data)
-        write('w+b') do |stream|
+        write("w+b") do |stream|
           data = job.hide_secrets(data)
           stream.set(data)
         end
       end
 
       def append(data, offset)
-        write('a+b') do |stream|
+        write("a+b") do |stream|
           current_length = stream.size
           break current_length unless current_length == offset
 
@@ -67,7 +67,7 @@ module Gitlab
       end
 
       def read
-        stream = Gitlab::Ci::Trace::Stream.new do
+        stream = Gitlab::Ci::Trace::Stream.new {
           if trace_artifact
             trace_artifact.open
           elsif job.trace_chunks.any?
@@ -77,7 +77,7 @@ module Gitlab
           elsif old_trace
             StringIO.new(old_trace)
           end
-        end
+        }
 
         yield stream
       ensure
@@ -113,17 +113,17 @@ module Gitlab
       private
 
       def unsafe_write!(mode, &blk)
-        stream = Gitlab::Ci::Trace::Stream.new do
+        stream = Gitlab::Ci::Trace::Stream.new {
           if trace_artifact
-            raise AlreadyArchivedError, 'Could not write to the archived trace'
+            raise AlreadyArchivedError, "Could not write to the archived trace"
           elsif current_path
             File.open(current_path, mode)
-          elsif Feature.enabled?('ci_enable_live_trace')
+          elsif Feature.enabled?("ci_enable_live_trace")
             Gitlab::Ci::Trace::ChunkedIO.new(job)
           else
             File.open(ensure_path, mode)
           end
-        end
+        }
 
         yield(stream).tap do
           job.touch if job.needs_touch?
@@ -133,8 +133,8 @@ module Gitlab
       end
 
       def unsafe_archive!
-        raise AlreadyArchivedError, 'Could not archive again' if trace_artifact
-        raise ArchiveError, 'Job is not finished yet' unless job.complete?
+        raise AlreadyArchivedError, "Could not archive again" if trace_artifact
+        raise ArchiveError, "Job is not finished yet" unless job.complete?
 
         if job.trace_chunks.any?
           Gitlab::Ci::Trace::ChunkedIO.new(job) do |stream|
@@ -147,7 +147,7 @@ module Gitlab
             FileUtils.rm(current_path)
           end
         elsif old_trace
-          StringIO.new(old_trace, 'rb').tap do |stream|
+          StringIO.new(old_trace, "rb").tap do |stream|
             archive_stream!(stream)
             job.erase_old_trace!
           end
@@ -167,11 +167,11 @@ module Gitlab
 
       def clone_file!(src_stream, temp_dir)
         FileUtils.mkdir_p(temp_dir)
-        Dir.mktmpdir('tmp-trace', temp_dir) do |dir_path|
+        Dir.mktmpdir("tmp-trace", temp_dir) do |dir_path|
           temp_path = File.join(dir_path, "job.log")
           FileUtils.touch(temp_path)
           size = IO.copy_stream(src_stream, temp_path)
-          raise ArchiveError, 'Failed to copy stream' unless size == src_stream.size
+          raise ArchiveError, "Failed to copy stream" unless size == src_stream.size
 
           yield(temp_path)
         end
@@ -185,7 +185,8 @@ module Gitlab
             project: job.project,
             file_type: :trace,
             file: stream,
-            file_sha256: Digest::SHA256.file(path).hexdigest)
+            file_sha256: Digest::SHA256.file(path).hexdigest
+          )
         end
       end
 
@@ -203,15 +204,15 @@ module Gitlab
       end
 
       def current_path
-        @current_path ||= paths.find do |trace_path|
+        @current_path ||= paths.find { |trace_path|
           File.exist?(trace_path)
-        end
+        }
       end
 
       def paths
         [
           default_path,
-          deprecated_path
+          deprecated_path,
         ].compact
       end
 
@@ -228,12 +229,14 @@ module Gitlab
       end
 
       def deprecated_path
-        File.join(
-          Settings.gitlab_ci.builds_path,
-          job.created_at.utc.strftime("%Y_%m"),
-          job.project.ci_id.to_s,
-          "#{job.id}.log"
-        ) if job.project&.ci_id
+        if job.project&.ci_id
+          File.join(
+            Settings.gitlab_ci.builds_path,
+            job.created_at.utc.strftime("%Y_%m"),
+            job.project.ci_id.to_s,
+            "#{job.id}.log"
+          )
+        end
       end
 
       def trace_artifact

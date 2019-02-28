@@ -6,7 +6,7 @@ module Gitlab
     module Loggers
       class CorrelationIdLogger < ::GrapeLogging::Loggers::Base
         def parameters(_, _)
-          { Gitlab::CorrelationId::LOG_KEY => Gitlab::CorrelationId.current_id }
+          {Gitlab::CorrelationId::LOG_KEY => Gitlab::CorrelationId.current_id}
         end
       end
     end

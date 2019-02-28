@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe UserPolicy do
   let(:current_user) { create(:user) }
@@ -10,7 +10,7 @@ describe UserPolicy do
     it { is_expected.to be_allowed(:read_user) }
   end
 
-  shared_examples 'changing a user' do |ability|
+  shared_examples "changing a user" do |ability|
     context "when a regular user tries to destroy another regular user" do
       it { is_expected.not_to be_allowed(ability) }
     end
@@ -36,14 +36,14 @@ describe UserPolicy do
   end
 
   describe "updating a user's status" do
-    it_behaves_like 'changing a user', :update_user_status
+    it_behaves_like "changing a user", :update_user_status
   end
 
   describe "destroying a user" do
-    it_behaves_like 'changing a user', :destroy_user
+    it_behaves_like "changing a user", :destroy_user
   end
 
   describe "updating a user" do
-    it_behaves_like 'changing a user', :update_user
+    it_behaves_like "changing a user", :update_user
   end
 end

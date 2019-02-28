@@ -25,7 +25,7 @@ module Gitlab
       end
 
       def items
-        @items ||= @klass.find(result_ids).group_by { |item| item['id'] }
+        @items ||= @klass.find(result_ids).group_by { |item| item["id"] }
       end
     end
   end

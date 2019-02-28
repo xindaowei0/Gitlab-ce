@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::Workhorse do
   set(:project)    { create(:project, :repository) }
@@ -13,17 +13,17 @@ describe Gitlab::Workhorse do
   end
 
   describe ".send_git_archive" do
-    let(:ref) { 'master' }
-    let(:format) { 'zip' }
+    let(:ref) { "master" }
+    let(:format) { "zip" }
     let(:storage_path) { Gitlab.config.gitlab.repository_downloads_path }
     let(:base_params) { repository.archive_metadata(ref, storage_path, format, append_sha: nil) }
     let(:gitaly_params) do
       base_params.merge(
-        'GitalyServer' => {
-          'address' => Gitlab::GitalyClient.address(project.repository_storage),
-          'token' => Gitlab::GitalyClient.token(project.repository_storage)
+        "GitalyServer" => {
+          "address" => Gitlab::GitalyClient.address(project.repository_storage),
+          "token" => Gitlab::GitalyClient.token(project.repository_storage),
         },
-        'GitalyRepository' => repository.gitaly_repository.to_h.deep_stringify_keys
+        "GitalyRepository" => repository.gitaly_repository.to_h.deep_stringify_keys
       )
     end
     let(:cache_disabled) { false }
@@ -36,26 +36,26 @@ describe Gitlab::Workhorse do
       allow(described_class).to receive(:git_archive_cache_disabled?).and_return(cache_disabled)
     end
 
-    it 'sets the header correctly' do
+    it "sets the header correctly" do
       key, command, params = decode_workhorse_header(subject)
 
-      expect(key).to eq('Gitlab-Workhorse-Send-Data')
-      expect(command).to eq('git-archive')
+      expect(key).to eq("Gitlab-Workhorse-Send-Data")
+      expect(command).to eq("git-archive")
       expect(params).to include(gitaly_params)
     end
 
-    context 'when archive caching is disabled' do
+    context "when archive caching is disabled" do
       let(:cache_disabled) { true }
 
-      it 'tells workhorse not to use the cache' do
+      it "tells workhorse not to use the cache" do
         _, _, params = decode_workhorse_header(subject)
-        expect(params).to include({ 'DisableCache' => true })
+        expect(params).to include({"DisableCache" => true})
       end
     end
 
     context "when the repository doesn't have an archive file path" do
       before do
-        allow(project.repository).to receive(:archive_metadata).and_return(Hash.new)
+        allow(project.repository).to receive(:archive_metadata).and_return({})
       end
 
       it "raises an error" do
@@ -64,36 +64,36 @@ describe Gitlab::Workhorse do
     end
   end
 
-  describe '.send_git_patch' do
+  describe ".send_git_patch" do
     let(:diff_refs) { double(base_sha: "base", head_sha: "head") }
     subject { described_class.send_git_patch(repository, diff_refs) }
 
-    it 'sets the header correctly' do
+    it "sets the header correctly" do
       key, command, params = decode_workhorse_header(subject)
 
       expect(key).to eq("Gitlab-Workhorse-Send-Data")
       expect(command).to eq("git-format-patch")
       expect(params).to eq({
-        'GitalyServer' => {
+        "GitalyServer" => {
           address: Gitlab::GitalyClient.address(project.repository_storage),
-          token: Gitlab::GitalyClient.token(project.repository_storage)
+          token: Gitlab::GitalyClient.token(project.repository_storage),
         },
-        'RawPatchRequest' => Gitaly::RawPatchRequest.new(
+        "RawPatchRequest" => Gitaly::RawPatchRequest.new(
           repository: repository.gitaly_repository,
-          left_commit_id: 'base',
-          right_commit_id: 'head'
-        ).to_json
+          left_commit_id: "base",
+          right_commit_id: "head"
+        ).to_json,
       }.deep_stringify_keys)
     end
   end
 
-  describe '.terminal_websocket' do
+  describe ".terminal_websocket" do
     def terminal(ca_pem: nil)
       out = {
-        subprotocols: ['foo'],
-        url: 'wss://example.com/terminal.ws',
-        headers: { 'Authorization' => ['Token x'] },
-        max_session_time: 600
+        subprotocols: ["foo"],
+        url: "wss://example.com/terminal.ws",
+        headers: {"Authorization" => ["Token x"]},
+        max_session_time: 600,
       }
       out[:ca_pem] = ca_pem if ca_pem
       out
@@ -101,49 +101,49 @@ describe Gitlab::Workhorse do
 
     def workhorse(ca_pem: nil)
       out = {
-        'Terminal' => {
-          'Subprotocols' => ['foo'],
-          'Url' => 'wss://example.com/terminal.ws',
-          'Header' => { 'Authorization' => ['Token x'] },
-          'MaxSessionTime' => 600
-        }
+        "Terminal" => {
+          "Subprotocols" => ["foo"],
+          "Url" => "wss://example.com/terminal.ws",
+          "Header" => {"Authorization" => ["Token x"]},
+          "MaxSessionTime" => 600,
+        },
       }
-      out['Terminal']['CAPem'] = ca_pem if ca_pem
+      out["Terminal"]["CAPem"] = ca_pem if ca_pem
       out
     end
 
-    context 'without ca_pem' do
+    context "without ca_pem" do
       subject { described_class.terminal_websocket(terminal) }
 
       it { is_expected.to eq(workhorse) }
     end
 
-    context 'with ca_pem' do
+    context "with ca_pem" do
       subject { described_class.terminal_websocket(terminal(ca_pem: "foo")) }
 
       it { is_expected.to eq(workhorse(ca_pem: "foo")) }
     end
   end
 
-  describe '.send_git_diff' do
+  describe ".send_git_diff" do
     let(:diff_refs) { double(base_sha: "base", head_sha: "head") }
     subject { described_class.send_git_diff(repository, diff_refs) }
 
-    it 'sets the header correctly' do
+    it "sets the header correctly" do
       key, command, params = decode_workhorse_header(subject)
 
       expect(key).to eq("Gitlab-Workhorse-Send-Data")
       expect(command).to eq("git-diff")
       expect(params).to eq({
-        'GitalyServer' => {
+        "GitalyServer" => {
           address: Gitlab::GitalyClient.address(project.repository_storage),
-          token: Gitlab::GitalyClient.token(project.repository_storage)
+          token: Gitlab::GitalyClient.token(project.repository_storage),
         },
-        'RawDiffRequest' => Gitaly::RawDiffRequest.new(
+        "RawDiffRequest" => Gitaly::RawDiffRequest.new(
           repository: repository.gitaly_repository,
-          left_commit_id: 'base',
-          right_commit_id: 'head'
-        ).to_json
+          left_commit_id: "base",
+          right_commit_id: "head"
+        ).to_json,
       }.deep_stringify_keys)
     end
   end
@@ -156,23 +156,23 @@ describe Gitlab::Workhorse do
       described_class.write_secret
     end
 
-    it 'returns 32 bytes' do
+    it "returns 32 bytes" do
       expect(subject).to be_a(String)
       expect(subject.length).to eq(32)
       expect(subject.encoding).to eq(Encoding::ASCII_8BIT)
     end
 
-    it 'accepts a trailing newline' do
-      File.open(described_class.secret_path, 'a') { |f| f.write "\n" }
+    it "accepts a trailing newline" do
+      File.open(described_class.secret_path, "a") { |f| f.write "\n" }
       expect(subject.length).to eq(32)
     end
 
-    it 'raises an exception if the secret file cannot be read' do
+    it "raises an exception if the secret file cannot be read" do
       File.delete(described_class.secret_path)
       expect { subject }.to raise_exception(Errno::ENOENT)
     end
 
-    it 'raises an exception if the secret file contains the wrong number of bytes' do
+    it "raises an exception if the secret file contains the wrong number of bytes" do
       File.truncate(described_class.secret_path, 0)
       expect { subject }.to raise_exception(RuntimeError)
     end
@@ -189,42 +189,42 @@ describe Gitlab::Workhorse do
       described_class.write_secret
     end
 
-    it 'uses mode 0600' do
-      expect(File.stat(secret_path).mode & 0777).to eq(0600)
+    it "uses mode 0600" do
+      expect(File.stat(secret_path).mode & 0o777).to eq(0o600)
     end
 
-    it 'writes base64 data' do
+    it "writes base64 data" do
       bytes = Base64.strict_decode64(File.read(secret_path))
       expect(bytes).not_to be_empty
     end
   end
 
-  describe '#verify_api_request!' do
+  describe "#verify_api_request!" do
     let(:header_key) { described_class::INTERNAL_API_REQUEST_HEADER }
-    let(:payload) { { 'iss' => 'gitlab-workhorse' } }
+    let(:payload) { {"iss" => "gitlab-workhorse"} }
 
-    it 'accepts a correct header' do
-      headers = { header_key => JWT.encode(payload, described_class.secret, 'HS256') }
+    it "accepts a correct header" do
+      headers = {header_key => JWT.encode(payload, described_class.secret, "HS256")}
       expect { call_verify(headers) }.not_to raise_error
     end
 
-    it 'raises an error when the header is not set' do
+    it "raises an error when the header is not set" do
       expect { call_verify({}) }.to raise_jwt_error
     end
 
-    it 'raises an error when the header is not signed' do
-      headers = { header_key => JWT.encode(payload, nil, 'none') }
+    it "raises an error when the header is not signed" do
+      headers = {header_key => JWT.encode(payload, nil, "none")}
       expect { call_verify(headers) }.to raise_jwt_error
     end
 
-    it 'raises an error when the header is signed with the wrong key' do
-      headers = { header_key => JWT.encode(payload, 'wrongkey', 'HS256') }
+    it "raises an error when the header is signed with the wrong key" do
+      headers = {header_key => JWT.encode(payload, "wrongkey", "HS256")}
       expect { call_verify(headers) }.to raise_jwt_error
     end
 
-    it 'raises an error when the issuer is incorrect' do
-      payload['iss'] = 'somebody else'
-      headers = { header_key => JWT.encode(payload, described_class.secret, 'HS256') }
+    it "raises an error when the issuer is incorrect" do
+      payload["iss"] = "somebody else"
+      headers = {header_key => JWT.encode(payload, described_class.secret, "HS256")}
       expect { call_verify(headers) }.to raise_jwt_error
     end
 
@@ -237,16 +237,16 @@ describe Gitlab::Workhorse do
     end
   end
 
-  describe '.git_http_ok' do
+  describe ".git_http_ok" do
     let(:user) { create(:user) }
-    let(:repo_path) { 'ignored but not allowed to be empty in gitlab-workhorse' }
-    let(:action) { 'info_refs' }
+    let(:repo_path) { "ignored but not allowed to be empty in gitlab-workhorse" }
+    let(:action) { "info_refs" }
     let(:params) do
       {
         GL_ID: "user-#{user.id}",
         GL_USERNAME: user.username,
         GL_REPOSITORY: "project-#{project.id}",
-        ShowAllRefs: false
+        ShowAllRefs: false,
       }
     end
 
@@ -254,13 +254,13 @@ describe Gitlab::Workhorse do
 
     it { expect(subject).to include(params) }
 
-    context 'when is_wiki' do
+    context "when is_wiki" do
       let(:params) do
         {
           GL_ID: "user-#{user.id}",
           GL_USERNAME: user.username,
           GL_REPOSITORY: "wiki-#{project.id}",
-          ShowAllRefs: false
+          ShowAllRefs: false,
         }
       end
 
@@ -269,13 +269,13 @@ describe Gitlab::Workhorse do
       it { expect(subject).to include(params) }
     end
 
-    context 'when Gitaly is enabled' do
+    context "when Gitaly is enabled" do
       let(:gitaly_params) do
         {
           GitalyServer: {
-            address: Gitlab::GitalyClient.address('default'),
-            token: Gitlab::GitalyClient.token('default')
-          }
+            address: Gitlab::GitalyClient.address("default"),
+            token: Gitlab::GitalyClient.token("default"),
+          },
         }
       end
 
@@ -283,27 +283,27 @@ describe Gitlab::Workhorse do
         allow(Gitlab.config.gitaly).to receive(:enabled).and_return(true)
       end
 
-      it 'includes a Repository param' do
+      it "includes a Repository param" do
         repo_param = {
-          storage_name: 'default',
-          relative_path: project.disk_path + '.git',
-          gl_repository: "project-#{project.id}"
+          storage_name: "default",
+          relative_path: project.disk_path + ".git",
+          gl_repository: "project-#{project.id}",
         }
 
         expect(subject[:Repository]).to include(repo_param)
       end
 
       context "when git_upload_pack action is passed" do
-        let(:action) { 'git_upload_pack' }
+        let(:action) { "git_upload_pack" }
         let(:feature_flag) { :post_upload_pack }
 
-        it 'includes Gitaly params in the returned value' do
+        it "includes Gitaly params in the returned value" do
           allow(Gitlab::GitalyClient).to receive(:feature_enabled?).with(feature_flag).and_return(true)
 
           expect(subject).to include(gitaly_params)
         end
 
-        context 'show_all_refs enabled' do
+        context "show_all_refs enabled" do
           subject { described_class.git_http_ok(repository, false, user, action, show_all_refs: true) }
 
           it { is_expected.to include(ShowAllRefs: true) }
@@ -311,40 +311,40 @@ describe Gitlab::Workhorse do
       end
 
       context "when git_receive_pack action is passed" do
-        let(:action) { 'git_receive_pack' }
+        let(:action) { "git_receive_pack" }
 
         it { expect(subject).to include(gitaly_params) }
       end
 
       context "when info_refs action is passed" do
-        let(:action) { 'info_refs' }
+        let(:action) { "info_refs" }
 
         it { expect(subject).to include(gitaly_params) }
 
-        context 'show_all_refs enabled' do
+        context "show_all_refs enabled" do
           subject { described_class.git_http_ok(repository, false, user, action, show_all_refs: true) }
 
           it { is_expected.to include(ShowAllRefs: true) }
         end
       end
 
-      context 'when action passed is not supported by Gitaly' do
-        let(:action) { 'download' }
+      context "when action passed is not supported by Gitaly" do
+        let(:action) { "download" }
 
-        it { expect { subject }.to raise_exception('Unsupported action: download') }
+        it { expect { subject }.to raise_exception("Unsupported action: download") }
       end
     end
 
-    context 'when receive_max_input_size has been updated' do
-      it 'returns custom git config' do
+    context "when receive_max_input_size has been updated" do
+      it "returns custom git config" do
         allow(Gitlab::CurrentSettings).to receive(:receive_max_input_size) { 1 }
 
         expect(subject[:GitConfigOptions]).to be_present
       end
     end
 
-    context 'when receive_max_input_size is empty' do
-      it 'returns an empty git config' do
+    context "when receive_max_input_size is empty" do
+      it "returns an empty git config" do
         allow(Gitlab::CurrentSettings).to receive(:receive_max_input_size) { nil }
 
         expect(subject[:GitConfigOptions]).to be_empty
@@ -352,18 +352,18 @@ describe Gitlab::Workhorse do
     end
   end
 
-  describe '.set_key_and_notify' do
-    let(:key) { 'test-key' }
-    let(:value) { 'test-value' }
+  describe ".set_key_and_notify" do
+    let(:key) { "test-key" }
+    let(:value) { "test-value" }
 
     subject { described_class.set_key_and_notify(key, value, overwrite: overwrite) }
 
-    shared_examples 'set and notify' do
-      it 'set and return the same value' do
+    shared_examples "set and notify" do
+      it "set and return the same value" do
         is_expected.to eq(value)
       end
 
-      it 'set and notify' do
+      it "set and notify" do
         expect_any_instance_of(::Redis).to receive(:publish)
           .with(described_class::NOTIFICATION_CHANNEL, "test-key=test-value")
 
@@ -371,33 +371,33 @@ describe Gitlab::Workhorse do
       end
     end
 
-    context 'when we set a new key' do
+    context "when we set a new key" do
       let(:overwrite) { true }
 
-      it_behaves_like 'set and notify'
+      it_behaves_like "set and notify"
     end
 
-    context 'when we set an existing key' do
-      let(:old_value) { 'existing-key' }
+    context "when we set an existing key" do
+      let(:old_value) { "existing-key" }
 
       before do
         described_class.set_key_and_notify(key, old_value, overwrite: true)
       end
 
-      context 'and overwrite' do
+      context "and overwrite" do
         let(:overwrite) { true }
 
-        it_behaves_like 'set and notify'
+        it_behaves_like "set and notify"
       end
 
-      context 'and do not overwrite' do
+      context "and do not overwrite" do
         let(:overwrite) { false }
 
-        it 'try to set but return the previous value' do
+        it "try to set but return the previous value" do
           is_expected.to eq(old_value)
         end
 
-        it 'does not notify' do
+        it "does not notify" do
           expect_any_instance_of(::Redis).not_to receive(:publish)
 
           subject
@@ -406,65 +406,65 @@ describe Gitlab::Workhorse do
     end
   end
 
-  describe '.send_git_blob' do
+  describe ".send_git_blob" do
     include FakeBlobHelpers
 
     let(:blob) { fake_blob }
 
     subject { described_class.send_git_blob(repository, blob) }
 
-    it 'sets the header correctly' do
+    it "sets the header correctly" do
       key, command, params = decode_workhorse_header(subject)
 
-      expect(key).to eq('Gitlab-Workhorse-Send-Data')
-      expect(command).to eq('git-blob')
+      expect(key).to eq("Gitlab-Workhorse-Send-Data")
+      expect(command).to eq("git-blob")
       expect(params).to eq({
-        'GitalyServer' => {
+        "GitalyServer" => {
           address: Gitlab::GitalyClient.address(project.repository_storage),
-          token: Gitlab::GitalyClient.token(project.repository_storage)
+          token: Gitlab::GitalyClient.token(project.repository_storage),
         },
-        'GetBlobRequest' => {
+        "GetBlobRequest" => {
           repository: repository.gitaly_repository.to_h,
           oid: blob.id,
-          limit: -1
-        }
+          limit: -1,
+        },
       }.deep_stringify_keys)
     end
   end
 
-  describe '.send_url' do
-    let(:url) { 'http://example.com' }
+  describe ".send_url" do
+    let(:url) { "http://example.com" }
 
     subject { described_class.send_url(url) }
 
-    it 'sets the header correctly' do
+    it "sets the header correctly" do
       key, command, params = decode_workhorse_header(subject)
 
       expect(key).to eq("Gitlab-Workhorse-Send-Data")
       expect(command).to eq("send-url")
       expect(params).to eq({
-        'URL' => url,
-        'AllowRedirects' => false
+        "URL" => url,
+        "AllowRedirects" => false,
       }.deep_stringify_keys)
     end
   end
 
-  describe '.send_git_snapshot' do
-    let(:url) { 'http://example.com' }
+  describe ".send_git_snapshot" do
+    let(:url) { "http://example.com" }
 
     subject(:request) { described_class.send_git_snapshot(repository) }
 
-    it 'sets the header correctly' do
+    it "sets the header correctly" do
       key, command, params = decode_workhorse_header(request)
 
       expect(key).to eq("Gitlab-Workhorse-Send-Data")
-      expect(command).to eq('git-snapshot')
+      expect(command).to eq("git-snapshot")
       expect(params).to eq(
-        'GitalyServer' => {
-          'address' => Gitlab::GitalyClient.address(project.repository_storage),
-          'token' => Gitlab::GitalyClient.token(project.repository_storage)
+        "GitalyServer" => {
+          "address" => Gitlab::GitalyClient.address(project.repository_storage),
+          "token" => Gitlab::GitalyClient.token(project.repository_storage),
         },
-        'GetSnapshotRequest' => Gitaly::GetSnapshotRequest.new(
+        "GetSnapshotRequest" => Gitaly::GetSnapshotRequest.new(
           repository: repository.gitaly_repository
         ).to_json
       )

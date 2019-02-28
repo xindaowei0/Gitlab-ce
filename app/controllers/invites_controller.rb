@@ -15,7 +15,7 @@ class InvitesController < ApplicationController
 
       redirect_to path, notice: "You have been granted #{member.human_access} access to #{label}."
     else
-      redirect_back_or_default(options: { alert: "The invitation could not be accepted." })
+      redirect_back_or_default(options: {alert: "The invitation could not be accepted."})
     end
   end
 
@@ -32,7 +32,7 @@ class InvitesController < ApplicationController
 
       redirect_to path, notice: "You have declined the invitation to join #{label}."
     else
-      redirect_back_or_default(options: { alert: "The invitation could not be declined." })
+      redirect_back_or_default(options: {alert: "The invitation could not be declined."})
     end
   end
 
@@ -54,7 +54,7 @@ class InvitesController < ApplicationController
 
     notice = ["To accept this invitation, sign in"]
     notice << "or create an account" if Gitlab::CurrentSettings.allow_signup?
-    notice = notice.join(' ') + "."
+    notice = notice.join(" ") + "."
 
     store_location_for :user, request.fullpath
     redirect_to new_user_session_path, notice: notice

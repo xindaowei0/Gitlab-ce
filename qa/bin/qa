@@ -1,6 +1,6 @@
 #!/usr/bin/env ruby
 
-require_relative '../qa'
+require_relative "../qa"
 
 QA::Scenario
   .const_get(ARGV.shift)

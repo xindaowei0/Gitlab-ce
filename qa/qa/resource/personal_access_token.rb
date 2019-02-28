@@ -17,7 +17,7 @@ module QA
         Page::Profile::Menu.perform(&:click_access_tokens)
 
         Page::Profile::PersonalAccessTokens.perform do |page|
-          page.fill_token_name(name || 'api-test-token')
+          page.fill_token_name(name || "api-test-token")
           page.check_api
           page.create_token
         end

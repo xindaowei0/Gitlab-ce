@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'Projects > Members > Owner cannot leave project' do
+describe "Projects > Members > Owner cannot leave project" do
   let(:project) { create(:project) }
 
   before do
@@ -9,6 +9,6 @@ describe 'Projects > Members > Owner cannot leave project' do
   end
 
   it 'user does not see a "Leave project" link' do
-    expect(page).not_to have_content 'Leave project'
+    expect(page).not_to have_content "Leave project"
   end
 end

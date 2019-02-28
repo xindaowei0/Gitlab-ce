@@ -27,7 +27,7 @@ module Gitlab
         {
           name: config_map_name,
           namespace: namespace,
-          labels: { name: config_map_name }
+          labels: {name: config_map_name},
         }
       end
 

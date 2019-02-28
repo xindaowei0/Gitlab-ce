@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Mutations::ResolvesProject do
   let(:mutation_class) do
@@ -10,7 +10,7 @@ describe Mutations::ResolvesProject do
   let(:context) { double }
   subject(:mutation) { mutation_class.new(object: nil, context: context) }
 
-  it 'uses the ProjectsResolver to resolve projects by path' do
+  it "uses the ProjectsResolver to resolve projects by path" do
     project = create(:project)
 
     expect(Resolvers::ProjectResolver).to receive(:new).with(object: nil, context: context).and_call_original

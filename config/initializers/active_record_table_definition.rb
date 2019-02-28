@@ -1,7 +1,7 @@
 # ActiveRecord custom method definitions with timezone information.
 # See https://gitlab.com/gitlab-org/gitlab-ce/merge_requests/11229
 
-require 'active_record/connection_adapters/abstract/schema_definitions'
+require "active_record/connection_adapters/abstract/schema_definitions"
 
 module ActiveRecord
   module ConnectionAdapters

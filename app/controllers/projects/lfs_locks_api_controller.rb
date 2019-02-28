@@ -26,7 +26,7 @@ class Projects::LfsLocksApiController < Projects::GitHttpClientController
 
     ours, theirs = split_by_owner(@result[:locks])
 
-    render_json({ ours: ours, theirs: theirs }, false)
+    render_json({ours: ours, theirs: theirs}, false)
   end
 
   private
@@ -50,7 +50,7 @@ class Projects::LfsLocksApiController < Projects::GitHttpClientController
   def error_payload(message, custom_attrs = {})
     custom_attrs.merge({
       message: message,
-      documentation_url: help_url
+      documentation_url: help_url,
     })
   end
 
@@ -63,11 +63,11 @@ class Projects::LfsLocksApiController < Projects::GitHttpClientController
   end
 
   def download_request?
-    params[:action] == 'index'
+    params[:action] == "index"
   end
 
   def upload_request?
-    %w(create unlock verify).include?(params[:action])
+    %w[create unlock verify].include?(params[:action])
   end
 
   def lfs_params

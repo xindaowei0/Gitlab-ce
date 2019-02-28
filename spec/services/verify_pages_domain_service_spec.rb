@@ -1,15 +1,15 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe VerifyPagesDomainService do
   using RSpec::Parameterized::TableSyntax
   include EmailHelpers
 
-  let(:error_status) { { status: :error, message: "Couldn't verify #{domain.domain}" } }
+  let(:error_status) { {status: :error, message: "Couldn't verify #{domain.domain}"} }
 
   subject(:service) { described_class.new(domain) }
 
-  describe '#execute' do
-    context 'verification code recognition (verified domain)' do
+  describe "#execute" do
+    context "verification code recognition (verified domain)" do
       where(:domain_sym, :code_sym) do
         :domain | :verification_code
         :domain | :keyed_verification_code
@@ -24,15 +24,15 @@ describe VerifyPagesDomainService do
         let(:domain_name) { domain.send(domain_sym) }
         let(:verification_code) { domain.send(code_sym) }
 
-        it 'verifies and enables the domain' do
-          stub_resolver(domain_name => ['something else', verification_code])
+        it "verifies and enables the domain" do
+          stub_resolver(domain_name => ["something else", verification_code])
 
           expect(service.execute).to eq(status: :success)
           expect(domain).to be_verified
           expect(domain).to be_enabled
         end
 
-        it 'verifies and enables when the code is contained partway through a TXT record' do
+        it "verifies and enables when the code is contained partway through a TXT record" do
           stub_resolver(domain_name => "something #{verification_code} else")
 
           expect(service.execute).to eq(status: :success)
@@ -40,8 +40,8 @@ describe VerifyPagesDomainService do
           expect(domain).to be_enabled
         end
 
-        it 'does not verify when the code is not present' do
-          stub_resolver(domain_name => 'something else')
+        it "does not verify when the code is not present" do
+          stub_resolver(domain_name => "something else")
 
           expect(service.execute).to eq(error_status)
 
@@ -50,18 +50,18 @@ describe VerifyPagesDomainService do
         end
       end
 
-      context 'verified domain' do
+      context "verified domain" do
         set(:domain) { create(:pages_domain) }
 
-        it 'unverifies (but does not disable) when the right code is not present' do
-          stub_resolver(domain.domain => 'something else')
+        it "unverifies (but does not disable) when the right code is not present" do
+          stub_resolver(domain.domain => "something else")
 
           expect(service.execute).to eq(error_status)
           expect(domain).not_to be_verified
           expect(domain).to be_enabled
         end
 
-        it 'unverifies (but does not disable) when no records are present' do
+        it "unverifies (but does not disable) when no records are present" do
           stub_resolver
 
           expect(service.execute).to eq(error_status)
@@ -70,10 +70,10 @@ describe VerifyPagesDomainService do
         end
       end
 
-      context 'expired domain' do
+      context "expired domain" do
         set(:domain) { create(:pages_domain, :expired) }
 
-        it 'verifies and enables when the right code is present' do
+        it "verifies and enables when the right code is present" do
           stub_resolver(domain.domain => domain.keyed_verification_code)
 
           expect(service.execute).to eq(status: :success)
@@ -82,8 +82,8 @@ describe VerifyPagesDomainService do
           expect(domain).to be_enabled
         end
 
-        it 'disables when the right code is not present' do
-          error_status[:message] += '. It is now disabled.'
+        it "disables when the right code is not present" do
+          error_status[:message] += ". It is now disabled."
 
           stub_resolver
 
@@ -94,15 +94,15 @@ describe VerifyPagesDomainService do
         end
       end
 
-      context 'invalid domain' do
+      context "invalid domain" do
         let(:domain) { build(:pages_domain, :expired, :with_missing_chain) }
 
         before do
           domain.save(validate: false)
         end
 
-        it 'can be disabled' do
-          error_status[:message] += '. It is now disabled.'
+        it "can be disabled" do
+          error_status[:message] += ". It is now disabled."
 
           stub_resolver
 
@@ -114,18 +114,18 @@ describe VerifyPagesDomainService do
       end
     end
 
-    context 'timeout behaviour' do
+    context "timeout behaviour" do
       let(:domain) { create(:pages_domain) }
 
-      it 'sets a timeout on the DNS query' do
+      it "sets a timeout on the DNS query" do
         expect(stub_resolver).to receive(:timeouts=).with(described_class::RESOLVER_TIMEOUT_SECONDS)
 
         service.execute
       end
     end
 
-    context 'email notifications' do
-      let(:notification_service) { instance_double('NotificationService') }
+    context "email notifications" do
+      let(:notification_service) { instance_double("NotificationService") }
 
       where(:factory, :verification_succeeds, :expected_notification) do
         nil         | true  | nil
@@ -153,7 +153,7 @@ describe VerifyPagesDomainService do
           end
         end
 
-        it 'sends a notification if appropriate' do
+        it "sends a notification if appropriate" do
           if expected_notification
             expect(notification_service).to receive(:"pages_domain_#{expected_notification}").with(domain)
           end
@@ -162,7 +162,7 @@ describe VerifyPagesDomainService do
         end
       end
 
-      context 'pages verification disabled' do
+      context "pages verification disabled" do
         let(:domain) { create(:pages_domain, :disabled) }
 
         before do
@@ -170,7 +170,7 @@ describe VerifyPagesDomainService do
           allow(service).to receive(:notification_service) { notification_service }
         end
 
-        it 'skips email notifications' do
+        it "skips email notifications" do
           expect(notification_service).not_to receive(:pages_domain_enabled)
 
           service.execute
@@ -178,11 +178,11 @@ describe VerifyPagesDomainService do
       end
     end
 
-    context 'pages configuration updates' do
-      context 'enabling a disabled domain' do
+    context "pages configuration updates" do
+      context "enabling a disabled domain" do
         let(:domain) { create(:pages_domain, :disabled) }
 
-        it 'schedules an update' do
+        it "schedules an update" do
           stub_resolver(domain.domain => domain.verification_code)
 
           expect(domain).to receive(:update_daemon)
@@ -191,10 +191,10 @@ describe VerifyPagesDomainService do
         end
       end
 
-      context 'verifying an enabled domain' do
+      context "verifying an enabled domain" do
         let(:domain) { create(:pages_domain) }
 
-        it 'schedules an update' do
+        it "schedules an update" do
           stub_resolver(domain.domain => domain.verification_code)
 
           expect(domain).not_to receive(:update_daemon)
@@ -203,10 +203,10 @@ describe VerifyPagesDomainService do
         end
       end
 
-      context 'disabling an expired domain' do
+      context "disabling an expired domain" do
         let(:domain) { create(:pages_domain, :expired) }
 
-        it 'schedules an update' do
+        it "schedules an update" do
           stub_resolver
 
           expect(domain).to receive(:update_daemon)
@@ -215,10 +215,10 @@ describe VerifyPagesDomainService do
         end
       end
 
-      context 'failing to verify a disabled domain' do
+      context "failing to verify a disabled domain" do
         let(:domain) { create(:pages_domain, :disabled) }
 
-        it 'does not schedule an update' do
+        it "does not schedule an update" do
           stub_resolver
 
           expect(domain).not_to receive(:update_daemon)
@@ -228,11 +228,11 @@ describe VerifyPagesDomainService do
       end
     end
 
-    context 'no verification code' do
+    context "no verification code" do
       let(:domain) { create(:pages_domain) }
 
-      it 'returns an error' do
-        domain.verification_code = ''
+      it "returns an error" do
+        domain.verification_code = ""
 
         disallow_resolver!
 
@@ -240,14 +240,14 @@ describe VerifyPagesDomainService do
       end
     end
 
-    context 'pages domain verification is disabled' do
+    context "pages domain verification is disabled" do
       let(:domain) { create(:pages_domain, :disabled) }
 
       before do
         stub_application_setting(pages_domain_verification_enabled: false)
       end
 
-      it 'extends domain validity by unconditionally reverifying' do
+      it "extends domain validity by unconditionally reverifying" do
         disallow_resolver!
 
         service.execute
@@ -256,7 +256,7 @@ describe VerifyPagesDomainService do
         expect(domain).to be_enabled
       end
 
-      it 'does not shorten any grace period' do
+      it "does not shorten any grace period" do
         grace = Time.now + 1.year
         domain.update!(enabled_until: grace)
         disallow_resolver!
@@ -273,7 +273,7 @@ describe VerifyPagesDomainService do
   end
 
   def stub_resolver(stubbed_lookups = {})
-    resolver = instance_double('Resolv::DNS')
+    resolver = instance_double("Resolv::DNS")
     allow(resolver).to receive(:timeouts=)
 
     expect(Resolv::DNS).to receive(:open).and_yield(resolver)

@@ -14,7 +14,7 @@ module Gitlab
       end
 
       def self.help_message
-        'issue move <issue_id> (to)? <project_path>'
+        "issue move <issue_id> (to)? <project_path>"
       end
 
       def self.allowed?(project, user)
@@ -30,7 +30,7 @@ module Gitlab
         end
 
         new_issue = Issues::MoveService.new(project, current_user)
-                      .execute(old_issue, target_project)
+          .execute(old_issue, target_project)
 
         presenter(new_issue).present(old_issue)
       rescue Issues::MoveService::MoveError => e

@@ -49,7 +49,7 @@ shared_examples "migrating a deleted user's associated records to the ghost user
             .to receive(:update_all).and_raise(ActiveRecord::Rollback)
         end
 
-        it 'rolls back the user block' do
+        it "rolls back the user block" do
           service.execute
 
           expect(user.reload).not_to be_blocked
@@ -70,8 +70,12 @@ shared_examples "migrating a deleted user's associated records to the ghost user
             .to receive(:update_all).and_raise(ArgumentError)
         end
 
-        it 'rolls back the user block' do
-          service.execute rescue nil
+        it "rolls back the user block" do
+          begin
+            service.execute
+          rescue
+            nil
+          end
 
           expect(user.reload).not_to be_blocked
         end
@@ -79,14 +83,18 @@ shared_examples "migrating a deleted user's associated records to the ghost user
         it "doesn't unblock an previously-blocked user" do
           user.block
 
-          service.execute rescue nil
+          begin
+            service.execute
+          rescue
+            nil
+          end
 
           expect(user.reload).to be_blocked
         end
       end
 
       it "blocks the user before #{record_class_name} migration begins" do
-        expect(service).to receive("migrate_#{record_class_name.parameterize(separator: '_').pluralize}".to_sym) do
+        expect(service).to receive("migrate_#{record_class_name.parameterize(separator: "_").pluralize}".to_sym) do
           expect(user.reload).to be_blocked
         end
 

@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
-require 'active_support/hash_with_indifferent_access'
+require "active_support/hash_with_indifferent_access"
 
-require_relative 'flaky_example'
+require_relative "flaky_example"
 
 module RspecFlaky
   class FlakyExamplesCollection < SimpleDelegator
@@ -12,12 +12,12 @@ module RspecFlaky
       end
 
       collection_of_flaky_examples =
-        collection.map do |uid, example|
+        collection.map { |uid, example|
           [
             uid,
-            example.is_a?(RspecFlaky::FlakyExample) ? example : RspecFlaky::FlakyExample.new(example)
+            example.is_a?(RspecFlaky::FlakyExample) ? example : RspecFlaky::FlakyExample.new(example),
           ]
-        end
+        }
 
       super(Hash[collection_of_flaky_examples])
     end

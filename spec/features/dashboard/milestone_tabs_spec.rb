@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'Dashboard milestone tabs', :js do
+describe "Dashboard milestone tabs", :js do
   let(:user) { create(:user) }
   let(:project) { create(:project) }
   let!(:label) { create(:label, project: project) }
@@ -20,21 +20,21 @@ describe 'Dashboard milestone tabs', :js do
     visit dashboard_milestone_path(milestone.safe_title, title: milestone.title)
   end
 
-  it 'loads merge requests async' do
-    click_link 'Merge Requests'
+  it "loads merge requests async" do
+    click_link "Merge Requests"
 
-    expect(page).to have_selector('.milestone-merge_requests-list')
+    expect(page).to have_selector(".milestone-merge_requests-list")
   end
 
-  it 'loads participants async' do
-    click_link 'Participants'
+  it "loads participants async" do
+    click_link "Participants"
 
-    expect(page).to have_selector('#tab-participants .bordered-list')
+    expect(page).to have_selector("#tab-participants .bordered-list")
   end
 
-  it 'loads labels async' do
-    click_link 'Labels'
+  it "loads labels async" do
+    click_link "Labels"
 
-    expect(page).to have_selector('#tab-labels .bordered-list')
+    expect(page).to have_selector("#tab-labels .bordered-list")
   end
 end

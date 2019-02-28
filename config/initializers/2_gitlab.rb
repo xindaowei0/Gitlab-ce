@@ -1,1 +1,1 @@
-require_dependency 'gitlab'
+require_dependency "gitlab"

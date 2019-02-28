@@ -85,7 +85,7 @@ FactoryBot.define do
 
     trait :remove_source_branch do
       merge_params do
-        { 'force_remove_source_branch' => '1' }
+        {"force_remove_source_branch" => "1"}
       end
     end
 
@@ -97,12 +97,13 @@ FactoryBot.define do
           :with_test_reports,
           project: merge_request.source_project,
           ref: merge_request.source_branch,
-          sha: merge_request.diff_head_sha)
+          sha: merge_request.diff_head_sha
+        )
       end
     end
 
     trait :deployed_review_app do
-      target_branch 'pages-deploy-target'
+      target_branch "pages-deploy-target"
 
       transient do
         deployment { create(:deployment, :review_app) }

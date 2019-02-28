@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Ci::BuildTraceSectionName, model: true do
   subject { build(:ci_build_trace_section_name) }

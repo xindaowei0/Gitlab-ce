@@ -1,13 +1,13 @@
-require './spec/support/sidekiq'
+require "./spec/support/sidekiq"
 
 Sidekiq::Testing.inline! do
   Gitlab::Seeder.quiet do
     Group.all.each do |group|
       User.all.sample(4).each do |user|
         if group.add_user(user, Gitlab::Access.values.sample).persisted?
-          print '.'
+          print "."
         else
-          print 'F'
+          print "F"
         end
       end
     end
@@ -15,9 +15,9 @@ Sidekiq::Testing.inline! do
     Project.all.each do |project|
       User.all.sample(4).each do |user|
         if project.add_role(user, Gitlab::Access.sym_options.keys.sample)
-          print '.'
+          print "."
         else
-          print 'F'
+          print "F"
         end
       end
     end

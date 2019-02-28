@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'capybara/dsl'
+require "capybara/dsl"
 
 module QA
   module Page
@@ -71,10 +71,10 @@ module QA
         JS
 
         return false unless wait(interval: 0.5, max: 60, reload: false) do
-          page.evaluate_script('xhr.readyState == XMLHttpRequest.DONE')
+          page.evaluate_script("xhr.readyState == XMLHttpRequest.DONE")
         end
 
-        page.evaluate_script('xhr.status') == 200
+        page.evaluate_script("xhr.status") == 200
       end
 
       def find_element(name, text: nil, wait: Capybara.default_max_wait_time)
@@ -126,7 +126,7 @@ module QA
       end
 
       def finished_loading?
-        has_no_css?('.fa-spinner', wait: Capybara.default_max_wait_time)
+        has_no_css?(".fa-spinner", wait: Capybara.default_max_wait_time)
       end
 
       def within_element(name)
@@ -154,7 +154,7 @@ module QA
       end
 
       def click_body
-        find('body').click
+        find("body").click
       end
 
       def self.path

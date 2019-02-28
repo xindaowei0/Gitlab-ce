@@ -19,7 +19,7 @@ module Gitlab
           if line.removed?
             lines << {
               left: line,
-              right: nil
+              right: nil,
             }
 
             # Once we come upon a new line it can be put on the right of this old line
@@ -38,7 +38,7 @@ module Gitlab
             else
               lines << {
                 left: nil,
-                right: line
+                right: line,
               }
 
               free_right_index = nil
@@ -48,7 +48,7 @@ module Gitlab
             # line in the right panel is the same as in the left one
             lines << {
               left: line,
-              right: line
+              right: line,
             }
 
             free_right_index = nil

@@ -1,27 +1,27 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::ImportExport::RelationRenameService do
   let(:renames) do
     {
-      'example_relation1' => 'new_example_relation1',
-      'example_relation2' => 'new_example_relation2'
+      "example_relation1" => "new_example_relation1",
+      "example_relation2" => "new_example_relation2",
     }
   end
 
   let(:user) { create(:admin) }
   let(:group) { create(:group, :nested) }
-  let!(:project) { create(:project, :builds_disabled, :issues_disabled, name: 'project', path: 'project') }
+  let!(:project) { create(:project, :builds_disabled, :issues_disabled, name: "project", path: "project") }
   let(:shared) { project.import_export_shared }
 
   before do
     stub_const("#{described_class}::RENAMES", renames)
   end
 
-  context 'when importing' do
+  context "when importing" do
     let(:project_tree_restorer) { Gitlab::ImportExport::ProjectTreeRestorer.new(user: user, shared: shared, project: project) }
-    let(:import_path) { 'spec/lib/gitlab/import_export' }
+    let(:import_path) { "spec/lib/gitlab/import_export" }
     let(:file_content) { IO.read("#{import_path}/project.json") }
     let!(:json_file) { ActiveSupport::JSON.decode(file_content) }
     let(:tree_hash) { project_tree_restorer.instance_variable_get(:@tree_hash) }
@@ -31,7 +31,7 @@ describe Gitlab::ImportExport::RelationRenameService do
       allow(ActiveSupport::JSON).to receive(:decode).with(file_content).and_return(json_file)
     end
 
-    context 'when the file has only old relationship names' do
+    context "when the file has only old relationship names" do
       # Configuring the json as an old version exported file, with only
       # the previous association with the old name
       before do
@@ -40,7 +40,7 @@ describe Gitlab::ImportExport::RelationRenameService do
         end
       end
 
-      it 'renames old relationships to the new name' do
+      it "renames old relationships to the new name" do
         expect(json_file.keys).to include(*renames.keys)
 
         project_tree_restorer.restore
@@ -50,7 +50,7 @@ describe Gitlab::ImportExport::RelationRenameService do
       end
     end
 
-    context 'when the file has both the old and new relationships' do
+    context "when the file has both the old and new relationships" do
       # Configuring the json as the new version exported file, with both
       # the old association name and the new one
       before do
@@ -60,7 +60,7 @@ describe Gitlab::ImportExport::RelationRenameService do
         end
       end
 
-      it 'uses the new relationships and removes the old ones from the hash' do
+      it "uses the new relationships and removes the old ones from the hash" do
         expect(json_file.keys).to include(*renames.keys)
 
         project_tree_restorer.restore
@@ -71,7 +71,7 @@ describe Gitlab::ImportExport::RelationRenameService do
       end
     end
 
-    context 'when the file has only new relationship names' do
+    context "when the file has only new relationship names" do
       # Configuring the json as the future version exported file, with only
       # the new association name
       before do
@@ -80,7 +80,7 @@ describe Gitlab::ImportExport::RelationRenameService do
         end
       end
 
-      it 'uses the new relationships' do
+      it "uses the new relationships" do
         expect(json_file.keys).not_to include(*renames.keys)
 
         project_tree_restorer.restore
@@ -90,11 +90,11 @@ describe Gitlab::ImportExport::RelationRenameService do
     end
   end
 
-  context 'when exporting' do
+  context "when exporting" do
     let(:project_tree_saver) { Gitlab::ImportExport::ProjectTreeSaver.new(project: project, current_user: user, shared: shared) }
     let(:project_tree) { project_tree_saver.send(:project_json) }
 
-    it 'adds old relationships to the exported file' do
+    it "adds old relationships to the exported file" do
       project_tree.merge!(renames.values.map { |new_name| [new_name, []] }.to_h)
 
       allow(project_tree_saver).to receive(:save) do |arg|

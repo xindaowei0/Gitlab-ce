@@ -1,15 +1,15 @@
 # frozen_string_literal: true
 
 module QA
-  context 'Create' do
-    describe 'Create, list, and delete branches via web' do
-      master_branch = 'master'
-      second_branch = 'second-branch'
-      third_branch = 'third-branch'
-      file_1_master = 'file.txt'
-      file_2_master = 'other-file.txt'
-      file_second_branch = 'file-2.txt'
-      file_third_branch = 'file-3.txt'
+  context "Create" do
+    describe "Create, list, and delete branches via web" do
+      master_branch = "master"
+      second_branch = "second-branch"
+      third_branch = "third-branch"
+      file_1_master = "file.txt"
+      file_2_master = "other-file.txt"
+      file_second_branch = "file-2.txt"
+      file_third_branch = "file-3.txt"
       first_commit_message_of_master_branch = "Add #{file_1_master}"
       second_commit_message_of_master_branch = "Add #{file_2_master}"
       commit_message_of_second_branch = "Add #{file_second_branch}"
@@ -19,10 +19,10 @@ module QA
         Runtime::Browser.visit(:gitlab, Page::Main::Login)
         Page::Main::Login.perform(&:sign_in_using_credentials)
 
-        project = Resource::Project.fabricate! do |proj|
-          proj.name = 'project-qa-test'
-          proj.description = 'project for qa test'
-        end
+        project = Resource::Project.fabricate! { |proj|
+          proj.name = "project-qa-test"
+          proj.description = "project for qa test"
+        }
 
         Git::Repository.perform do |repository|
           repository.uri = project.repository_http_location.uri
@@ -31,11 +31,11 @@ module QA
 
           repository.act do
             clone
-            configure_identity('GitLab QA', 'root@gitlab.com')
-            commit_file(file_1_master, 'Test file content', first_commit_message_of_master_branch)
+            configure_identity("GitLab QA", "root@gitlab.com")
+            commit_file(file_1_master, "Test file content", first_commit_message_of_master_branch)
             push_changes
             checkout(second_branch, new_branch: true)
-            commit_file(file_second_branch, 'File 2 content', commit_message_of_second_branch)
+            commit_file(file_second_branch, "File 2 content", commit_message_of_second_branch)
             push_changes(second_branch)
             checkout(master_branch)
             # This second commit on master is needed for the master branch to be ahead
@@ -43,12 +43,12 @@ module QA
             # show the 'merged' badge on it.
             # Refer to the below issue note:
             # https://gitlab.com/gitlab-org/gitlab-ce/issues/55524#note_126100848
-            commit_file(file_2_master, 'Other test file content', second_commit_message_of_master_branch)
+            commit_file(file_2_master, "Other test file content", second_commit_message_of_master_branch)
             push_changes
             merge(second_branch)
             push_changes
             checkout(third_branch, new_branch: true)
-            commit_file(file_third_branch, 'File 3 content', commit_message_of_third_branch)
+            commit_file(file_third_branch, "File 3 content", commit_message_of_third_branch)
             push_changes(third_branch)
           end
         end
@@ -56,7 +56,7 @@ module QA
         project.visit!
       end
 
-      it 'branches are correctly listed after CRUD operations' do
+      it "branches are correctly listed after CRUD operations" do
         Page::Project::Menu.perform(&:click_repository_branches)
 
         expect(page).to have_content(master_branch)
@@ -67,7 +67,7 @@ module QA
         expect(page).to have_content(commit_message_of_third_branch)
 
         Page::Project::Branches::Show.perform do |branches|
-          expect(branches).to have_branch_with_badge(second_branch, 'merged')
+          expect(branches).to have_branch_with_badge(second_branch, "merged")
         end
 
         Page::Project::Branches::Show.perform do |branches_view|
@@ -79,7 +79,7 @@ module QA
         Page::Project::Branches::Show.perform(&:delete_merged_branches)
 
         expect(page).to have_content(
-          'Merged branches are being deleted. This can take some time depending on the number of branches. Please refresh the page to see changes.'
+          "Merged branches are being deleted. This can take some time depending on the number of branches. Please refresh the page to see changes."
         )
 
         page.refresh

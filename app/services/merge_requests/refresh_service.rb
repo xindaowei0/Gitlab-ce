@@ -58,10 +58,10 @@ module MergeRequests
         .preload(:latest_merge_request_diff)
         .where(target_branch: @push.branch_name).to_a
         .select(&:diff_head_commit)
-        .select do |merge_request|
+        .select { |merge_request|
           commit_ids.include?(merge_request.diff_head_sha) &&
-            merge_request.merge_request_diff.state != 'empty'
-        end
+            merge_request.merge_request_diff.state != "empty"
+        }
       merge_requests = filter_merge_requests(merge_requests)
 
       return if merge_requests.empty?
@@ -166,7 +166,8 @@ module MergeRequests
       merge_requests_for_source_branch.each do |merge_request|
         SystemNoteService.change_branch_presence(
           merge_request, merge_request.project, @current_user,
-          :source, @push.branch_name, presence)
+          :source, @push.branch_name, presence
+        )
       end
     end
 
@@ -177,13 +178,13 @@ module MergeRequests
       merge_requests_for_source_branch.each do |merge_request|
         mr_commit_ids = Set.new(merge_request.commit_shas)
 
-        new_commits, existing_commits = @commits.partition do |commit|
+        new_commits, existing_commits = @commits.partition { |commit|
           mr_commit_ids.include?(commit.id)
-        end
+        }
 
         SystemNoteService.add_commits(merge_request, merge_request.project,
-                                      @current_user, new_commits,
-                                      existing_commits, @push.oldrev)
+          @current_user, new_commits,
+          existing_commits, @push.oldrev)
 
         notification_service.push_to_merge_request(merge_request, @current_user, new_commits: new_commits, existing_commits: existing_commits)
       end
@@ -195,9 +196,9 @@ module MergeRequests
       merge_requests_for_source_branch.each do |merge_request|
         commit_shas = merge_request.commit_shas
 
-        wip_commit = @commits.detect do |commit|
+        wip_commit = @commits.detect { |commit|
           commit.work_in_progress? && commit_shas.include?(commit.sha)
-        end
+        }
 
         if wip_commit && !merge_request.work_in_progress?
           merge_request.update(title: merge_request.wip_title)
@@ -214,7 +215,7 @@ module MergeRequests
     # Call merge request webhook with update branches
     def execute_mr_web_hooks
       merge_requests_for_source_branch.each do |merge_request|
-        execute_hooks(merge_request, 'update', old_rev: @push.oldrev)
+        execute_hooks(merge_request, "update", old_rev: @push.oldrev)
       end
     end
 

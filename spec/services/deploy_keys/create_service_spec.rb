@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe DeployKeys::CreateService do
   let(:user) { create(:user) }

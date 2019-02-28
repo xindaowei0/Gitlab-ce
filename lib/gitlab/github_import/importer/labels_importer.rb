@@ -40,11 +40,11 @@ module Gitlab
 
           {
             title: label.name,
-            color: '#' + label.color,
+            color: "#" + label.color,
             project_id: project.id,
-            type: 'ProjectLabel',
+            type: "ProjectLabel",
             created_at: time,
-            updated_at: time
+            updated_at: time,
           }
         end
 

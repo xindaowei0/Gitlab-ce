@@ -21,7 +21,7 @@ module Gitlab
         if import_file && check_version! && restorers.all?(&:restore) && overwrite_project
           project_tree.restored_project
         else
-          raise Projects::ImportService::Error.new(@shared.errors.join(', '))
+          raise Projects::ImportService::Error.new(@shared.errors.join(", "))
         end
       rescue => e
         raise Projects::ImportService::Error.new(e.message)
@@ -33,7 +33,7 @@ module Gitlab
 
       def restorers
         [repo_restorer, wiki_restorer, project_tree, avatar_restorer,
-         uploads_restorer, lfs_restorer, statistics_restorer]
+         uploads_restorer, lfs_restorer, statistics_restorer,]
       end
 
       def import_file
@@ -86,11 +86,11 @@ module Gitlab
       end
 
       def repo_path
-        File.join(@shared.export_path, 'project.bundle')
+        File.join(@shared.export_path, "project.bundle")
       end
 
       def wiki_repo_path
-        File.join(@shared.export_path, 'project.wiki.bundle')
+        File.join(@shared.export_path, "project.wiki.bundle")
       end
 
       def remove_import_file
@@ -109,14 +109,14 @@ module Gitlab
 
         if overwrite_project?
           ::Projects::OverwriteProjectService.new(project, @current_user)
-                                             .execute(project_to_overwrite)
+            .execute(project_to_overwrite)
         end
 
         true
       end
 
       def original_path
-        @project.import_data&.data&.fetch('original_path', nil)
+        @project.import_data&.data&.fetch("original_path", nil)
       end
 
       def overwrite_project?

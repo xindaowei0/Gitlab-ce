@@ -20,7 +20,7 @@ module Gitlab
         if Gitlab::Database.postgresql?
           result = result.first.presence
 
-          result['median']&.to_f if result
+          result["median"]&.to_f if result
         elsif Gitlab::Database.mysql?
           result.to_a.flatten.first
         end
@@ -36,26 +36,26 @@ module Gitlab
 
       def mysql_median_datetime_sql(arel_table, query_so_far, column_sym)
         query = arel_table.from
-                .from(arel_table.project(Arel.sql('*')).order(arel_table[column_sym]).as(arel_table.table_name))
-                .project(average([arel_table[column_sym]], 'median'))
-                .where(
-                  Arel::Nodes::Between.new(
-                    Arel.sql("(select @row_id := @row_id + 1)"),
-                    Arel::Nodes::And.new(
-                      [Arel.sql('@ct/2.0'),
-                       Arel.sql('@ct/2.0 + 1')]
-                    )
-                  )
-                ).
-                # Disallow negative values
-                where(arel_table[column_sym].gteq(0))
+          .from(arel_table.project(Arel.sql("*")).order(arel_table[column_sym]).as(arel_table.table_name))
+          .project(average([arel_table[column_sym]], "median"))
+          .where(
+            Arel::Nodes::Between.new(
+              Arel.sql("(select @row_id := @row_id + 1)"),
+              Arel::Nodes::And.new(
+                [Arel.sql("@ct/2.0"),
+                 Arel.sql("@ct/2.0 + 1"),]
+              )
+            )
+          ).
+          # Disallow negative values
+          where(arel_table[column_sym].gteq(0))
 
         [
           Arel.sql("CREATE TEMPORARY TABLE IF NOT EXISTS #{query_so_far.to_sql}"),
           Arel.sql("set @ct := (select count(1) from #{arel_table.table_name});"),
           Arel.sql("set @row_id := 0;"),
           query.to_sql,
-          Arel.sql("DROP TEMPORARY TABLE IF EXISTS #{arel_table.table_name};")
+          Arel.sql("DROP TEMPORARY TABLE IF EXISTS #{arel_table.table_name};"),
         ]
       end
 
@@ -87,7 +87,8 @@ module Gitlab
           cte_table,
           arel_table.project(*rank_rows(arel_table, column_sym, partition_column)).
             # Disallow negative values
-            where(arel_table[column_sym].gteq(zero_interval)))
+            where(arel_table[column_sym].gteq(zero_interval))
+        )
 
         # From the CTE, select either the middle row or the middle two rows (this is accomplished
         # by 'where cte.row_id between cte.ct / 2.0 AND cte.ct / 2.0 + 1'). Find the average of the
@@ -99,8 +100,8 @@ module Gitlab
               Arel::Nodes::Between.new(
                 cte_table[:row_id],
                 Arel::Nodes::And.new(
-                  [(cte_table[:ct] / Arel.sql('2.0')),
-                   (cte_table[:ct] / Arel.sql('2.0') + 1)]
+                  [(cte_table[:ct] / Arel.sql("2.0")),
+                   (cte_table[:ct] / Arel.sql("2.0") + 1),]
                 )
               )
             )
@@ -140,25 +141,25 @@ module Gitlab
           partition_row = arel_table[partition_column]
           row_id =
             Arel::Nodes::Over.new(
-              Arel::Nodes::NamedFunction.new('rank', []),
+              Arel::Nodes::NamedFunction.new("rank", []),
               Arel::Nodes::Window.new.partition(arel_table[partition_column])
                 .order(arel_table[column_sym])
-            ).as('row_id')
+            ).as("row_id")
 
           count = arel_table.from.from(arel_table.alias)
-                    .project('COUNT(*)')
-                    .where(arel_table[partition_column].eq(arel_table.alias[partition_column]))
-                    .as('ct')
+            .project("COUNT(*)")
+            .where(arel_table[partition_column].eq(arel_table.alias[partition_column]))
+            .as("ct")
 
           [partition_row, column_row, row_id, count]
         else
           row_id =
             Arel::Nodes::Over.new(
-              Arel::Nodes::NamedFunction.new('row_number', []),
+              Arel::Nodes::NamedFunction.new("row_number", []),
               Arel::Nodes::Window.new.order(arel_table[column_sym])
-            ).as('row_id')
+            ).as("row_id")
 
-          count = arel_table.project("COUNT(1)").as('ct')
+          count = arel_table.project("COUNT(1)").as("ct")
 
           [column_row, row_id, count]
         end
@@ -172,13 +173,13 @@ module Gitlab
       end
 
       def extract_epoch(arel_attribute)
-        Arel.sql(%Q{EXTRACT(EPOCH FROM "#{arel_attribute.relation.name}"."#{arel_attribute.name}")})
+        Arel.sql(%{EXTRACT(EPOCH FROM "#{arel_attribute.relation.name}"."#{arel_attribute.name}")})
       end
 
       def extract_diff_epoch(diff)
         return diff unless Gitlab::Database.postgresql?
 
-        Arel.sql(%Q{EXTRACT(EPOCH FROM (#{diff.to_sql}))})
+        Arel.sql(%{EXTRACT(EPOCH FROM (#{diff.to_sql}))})
       end
 
       # Need to cast '0' to an INTERVAL before we can check if the interval is positive

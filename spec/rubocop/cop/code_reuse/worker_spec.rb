@@ -1,16 +1,16 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
-require 'rubocop'
-require 'rubocop/rspec/support'
-require_relative '../../../../rubocop/cop/code_reuse/worker'
+require "spec_helper"
+require "rubocop"
+require "rubocop/rspec/support"
+require_relative "../../../../rubocop/cop/code_reuse/worker"
 
 describe RuboCop::Cop::CodeReuse::Worker do
   include CopHelper
 
   subject(:cop) { described_class.new }
 
-  it 'flags the use of a worker in a controller' do
+  it "flags the use of a worker in a controller" do
     allow(cop)
       .to receive(:in_controller?)
       .and_return(true)
@@ -25,7 +25,7 @@ describe RuboCop::Cop::CodeReuse::Worker do
     SOURCE
   end
 
-  it 'flags the use of a worker in an API' do
+  it "flags the use of a worker in an API" do
     allow(cop)
       .to receive(:in_api?)
       .and_return(true)
@@ -42,7 +42,7 @@ describe RuboCop::Cop::CodeReuse::Worker do
     SOURCE
   end
 
-  it 'flags the use of a worker in a Finder' do
+  it "flags the use of a worker in a Finder" do
     allow(cop)
       .to receive(:in_finder?)
       .and_return(true)
@@ -57,7 +57,7 @@ describe RuboCop::Cop::CodeReuse::Worker do
     SOURCE
   end
 
-  it 'flags the use of a worker in a Presenter' do
+  it "flags the use of a worker in a Presenter" do
     allow(cop)
       .to receive(:in_presenter?)
       .and_return(true)
@@ -72,7 +72,7 @@ describe RuboCop::Cop::CodeReuse::Worker do
     SOURCE
   end
 
-  it 'flags the use of a worker in a Serializer' do
+  it "flags the use of a worker in a Serializer" do
     allow(cop)
       .to receive(:in_serializer?)
       .and_return(true)
@@ -87,7 +87,7 @@ describe RuboCop::Cop::CodeReuse::Worker do
     SOURCE
   end
 
-  it 'flags the use of a worker in a model class method' do
+  it "flags the use of a worker in a model class method" do
     allow(cop)
       .to receive(:in_model?)
       .and_return(true)

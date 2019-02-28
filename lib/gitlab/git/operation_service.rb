@@ -3,7 +3,7 @@
 module Gitlab
   module Git
     class OperationService
-      BranchUpdate = Struct.new(:newrev, :repo_created, :branch_created) do
+      BranchUpdate = Struct.new(:newrev, :repo_created, :branch_created) {
         alias_method :repo_created?, :repo_created
         alias_method :branch_created?, :branch_created
 
@@ -16,7 +16,7 @@ module Gitlab
             branch_update.branch_created
           )
         end
-      end
+      }
     end
   end
 end

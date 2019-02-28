@@ -1,18 +1,18 @@
-require 'spec_helper'
+require "spec_helper"
 
-require 'rubocop'
-require 'rubocop/rspec/support'
+require "rubocop"
+require "rubocop/rspec/support"
 
-require_relative '../../../../rubocop/cop/qa/element_with_pattern'
+require_relative "../../../../rubocop/cop/qa/element_with_pattern"
 
 describe RuboCop::Cop::QA::ElementWithPattern do
   include CopHelper
 
-  let(:source_file) { 'qa/page.rb' }
+  let(:source_file) { "qa/page.rb" }
 
   subject(:cop) { described_class.new }
 
-  context 'in a QA file' do
+  context "in a QA file" do
     before do
       allow(cop).to receive(:in_qa_file?).and_return(true)
     end
@@ -38,7 +38,7 @@ describe RuboCop::Cop::QA::ElementWithPattern do
     end
   end
 
-  context 'outside of a migration spec file' do
+  context "outside of a migration spec file" do
     it "does not register an offense" do
       expect_no_offenses(<<-RUBY)
         describe 'foo' do

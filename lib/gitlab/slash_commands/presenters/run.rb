@@ -17,13 +17,13 @@ module Gitlab
         # rubocop: enable CodeReuse/ActiveRecord
 
         def unsupported_chat_service
-          ephemeral_response(text: 'Sorry, this chat service is currently not supported by GitLab ChatOps.')
+          ephemeral_response(text: "Sorry, this chat service is currently not supported by GitLab ChatOps.")
         end
 
         def failed_to_schedule(command)
           ephemeral_response(
-            text: 'The command could not be scheduled. Make sure that your ' \
-              'project has a .gitlab-ci.yml that defines a job with the ' \
+            text: "The command could not be scheduled. Make sure that your " \
+              "project has a .gitlab-ci.yml that defines a job with the " \
               "name #{command.inspect}"
           )
         end

@@ -9,9 +9,9 @@ class AddWebIdeClientSidePreviewEnabledToApplicationSettings < ActiveRecord::Mig
 
   def up
     add_column_with_default(:application_settings, :web_ide_clientside_preview_enabled,
-                            :boolean,
-                            default: false,
-                            allow_null: false)
+      :boolean,
+      default: false,
+      allow_null: false)
   end
 
   def down

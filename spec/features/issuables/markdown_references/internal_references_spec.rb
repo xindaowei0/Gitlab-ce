@@ -74,7 +74,7 @@ describe "Internal references", :js do
             end
 
             expect(page).to have_content("mentioned in merge request #{private_project_merge_request.to_reference(public_project)}")
-                       .and have_content(private_project_user.name)
+              .and have_content(private_project_user.name)
           end
         end
       end
@@ -133,7 +133,7 @@ describe "Internal references", :js do
 
           it "shows references" do
             expect(page).to have_content("mentioned in merge request #{private_project_merge_request.to_reference(public_project)}")
-                       .and have_content(private_project_user.name)
+              .and have_content(private_project_user.name)
           end
         end
       end

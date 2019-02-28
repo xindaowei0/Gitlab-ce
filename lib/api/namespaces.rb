@@ -18,7 +18,7 @@ module API
     end
 
     resource :namespaces do
-      desc 'Get a namespaces list' do
+      desc "Get a namespaces list" do
         success Entities::Namespace
       end
       params do
@@ -32,18 +32,18 @@ module API
 
         namespaces = namespaces.search(params[:search]) if params[:search].present?
 
-        options = { with: Entities::Namespace, current_user: current_user }
+        options = {with: Entities::Namespace, current_user: current_user}
 
         present paginate(namespaces), options.reverse_merge(custom_namespace_present_options)
       end
 
-      desc 'Get a namespace by ID' do
+      desc "Get a namespace by ID" do
         success Entities::Namespace
       end
       params do
         requires :id, type: String, desc: "Namespace's ID or path"
       end
-      get ':id', requirements: API::NAMESPACE_OR_PROJECT_REQUIREMENTS do
+      get ":id", requirements: API::NAMESPACE_OR_PROJECT_REQUIREMENTS do
         present user_namespace, with: Entities::Namespace, current_user: current_user
       end
     end

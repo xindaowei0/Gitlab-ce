@@ -11,7 +11,7 @@ class CreateDeployTokens < ActiveRecord::Migration[4.2]
       t.datetime_with_timezone :created_at, null: false
 
       t.string :name, null: false
-      t.string :token, index: { unique: true }, null: false
+      t.string :token, index: {unique: true}, null: false
 
       t.index [:token, :expires_at, :id], where: "(revoked IS FALSE)"
     end

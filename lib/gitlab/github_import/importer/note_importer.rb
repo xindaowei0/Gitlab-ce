@@ -32,7 +32,7 @@ module Gitlab
             note: note_body,
             system: false,
             created_at: note.created_at,
-            updated_at: note.updated_at
+            updated_at: note.updated_at,
           }
 
           # We're using bulk_insert here so we can bypass any validations and

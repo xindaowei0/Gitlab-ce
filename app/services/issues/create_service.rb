@@ -37,8 +37,8 @@ module Issues
       return if discussions_to_resolve.empty?
 
       Discussions::ResolveService.new(project, current_user,
-                                      merge_request: merge_request_to_resolve_discussions_of,
-                                      follow_up_issue: issue)
+        merge_request: merge_request_to_resolve_discussions_of,
+        follow_up_issue: issue)
         .execute(discussions_to_resolve)
     end
 

@@ -32,7 +32,7 @@ module Gitlab
                 Gitlab::SafeRequestStore.store
               else
                 ivar_name = # ! and ? cannot be used as ivar name
-                  "@cache_#{method_name.to_s.tr('!?', "\u2605\u2606")}"
+                  "@cache_#{method_name.to_s.tr("!?", "\u2605\u2606")}"
 
                 instance_variable_get(ivar_name) ||
                   instance_variable_set(ivar_name, {})
@@ -52,7 +52,7 @@ module Gitlab
             method_key = instance_exec(&method_key_block) if method_key_block
 
             [klass.name, method_name, *instance_key, *method_key, *args]
-              .join(':')
+              .join(":")
           end
 
           private cache_key_method_name

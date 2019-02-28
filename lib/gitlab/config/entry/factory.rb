@@ -12,7 +12,7 @@ module Gitlab
         def initialize(entry)
           @entry = entry
           @metadata = {}
-          @attributes = { default: entry.default }
+          @attributes = {default: entry.default}
         end
 
         def value(value)

@@ -5,21 +5,21 @@ module API
     helpers ::API::Helpers::Runner
 
     resource :runners do
-      desc 'Registers a new Runner' do
+      desc "Registers a new Runner" do
         success Entities::RunnerRegistrationDetails
-        http_codes [[201, 'Runner was created'], [403, 'Forbidden']]
+        http_codes [[201, "Runner was created"], [403, "Forbidden"]]
       end
       params do
-        requires :token, type: String, desc: 'Registration token'
-        optional :description, type: String, desc: %q(Runner's description)
-        optional :info, type: Hash, desc: %q(Runner's metadata)
-        optional :active, type: Boolean, desc: 'Should Runner be active'
-        optional :locked, type: Boolean, desc: 'Should Runner be locked for current project'
-        optional :run_untagged, type: Boolean, desc: 'Should Runner handle untagged jobs'
-        optional :tag_list, type: Array[String], desc: %q(List of Runner's tags)
-        optional :maximum_timeout, type: Integer, desc: 'Maximum timeout set when this Runner will handle the job'
+        requires :token, type: String, desc: "Registration token"
+        optional :description, type: String, desc: "Runner's description"
+        optional :info, type: Hash, desc: "Runner's metadata"
+        optional :active, type: Boolean, desc: "Should Runner be active"
+        optional :locked, type: Boolean, desc: "Should Runner be locked for current project"
+        optional :run_untagged, type: Boolean, desc: "Should Runner handle untagged jobs"
+        optional :tag_list, type: Array[String], desc: "List of Runner's tags"
+        optional :maximum_timeout, type: Integer, desc: "Maximum timeout set when this Runner will handle the job"
       end
-      post '/' do
+      post "/" do
         attributes = attributes_for_keys([:description, :active, :locked, :run_untagged, :tag_list, :maximum_timeout])
           .merge(get_runner_details_from_request)
 
@@ -46,13 +46,13 @@ module API
         end
       end
 
-      desc 'Deletes a registered Runner' do
-        http_codes [[204, 'Runner was deleted'], [403, 'Forbidden']]
+      desc "Deletes a registered Runner" do
+        http_codes [[204, "Runner was deleted"], [403, "Forbidden"]]
       end
       params do
-        requires :token, type: String, desc: %q(Runner's authentication token)
+        requires :token, type: String, desc: "Runner's authentication token"
       end
-      delete '/' do
+      delete "/" do
         authenticate_runner!
 
         runner = Ci::Runner.find_by_token(params[:token])
@@ -60,55 +60,55 @@ module API
         destroy_conditionally!(runner)
       end
 
-      desc 'Validates authentication credentials' do
-        http_codes [[200, 'Credentials are valid'], [403, 'Forbidden']]
+      desc "Validates authentication credentials" do
+        http_codes [[200, "Credentials are valid"], [403, "Forbidden"]]
       end
       params do
-        requires :token, type: String, desc: %q(Runner's authentication token)
+        requires :token, type: String, desc: "Runner's authentication token"
       end
-      post '/verify' do
+      post "/verify" do
         authenticate_runner!
         status 200
       end
     end
 
     resource :jobs do
-      desc 'Request a job' do
+      desc "Request a job" do
         success Entities::JobRequest::Response
-        http_codes [[201, 'Job was scheduled'],
-                    [204, 'No job for Runner'],
-                    [403, 'Forbidden']]
+        http_codes [[201, "Job was scheduled"],
+                    [204, "No job for Runner"],
+                    [403, "Forbidden"],]
       end
       params do
-        requires :token, type: String, desc: %q(Runner's authentication token)
-        optional :last_update, type: String, desc: %q(Runner's queue last_update token)
-        optional :info, type: Hash, desc: %q(Runner's metadata) do
-          optional :name, type: String, desc: %q(Runner's name)
-          optional :version, type: String, desc: %q(Runner's version)
-          optional :revision, type: String, desc: %q(Runner's revision)
-          optional :platform, type: String, desc: %q(Runner's platform)
-          optional :architecture, type: String, desc: %q(Runner's architecture)
-          optional :executor, type: String, desc: %q(Runner's executor)
-          optional :features, type: Hash, desc: %q(Runner's features)
+        requires :token, type: String, desc: "Runner's authentication token"
+        optional :last_update, type: String, desc: "Runner's queue last_update token"
+        optional :info, type: Hash, desc: "Runner's metadata" do
+          optional :name, type: String, desc: "Runner's name"
+          optional :version, type: String, desc: "Runner's version"
+          optional :revision, type: String, desc: "Runner's revision"
+          optional :platform, type: String, desc: "Runner's platform"
+          optional :architecture, type: String, desc: "Runner's architecture"
+          optional :executor, type: String, desc: "Runner's executor"
+          optional :features, type: Hash, desc: "Runner's features"
         end
-        optional :session, type: Hash, desc: %q(Runner's session data) do
-          optional :url, type: String, desc: %q(Session's url)
-          optional :certificate, type: String, desc: %q(Session's certificate)
-          optional :authorization, type: String, desc: %q(Session's authorization)
+        optional :session, type: Hash, desc: "Runner's session data" do
+          optional :url, type: String, desc: "Session's url"
+          optional :certificate, type: String, desc: "Session's certificate"
+          optional :authorization, type: String, desc: "Session's authorization"
         end
       end
-      post '/request' do
+      post "/request" do
         authenticate_runner!
 
         unless current_runner.active?
-          header 'X-GitLab-Last-Update', current_runner.ensure_runner_queue_value
+          header "X-GitLab-Last-Update", current_runner.ensure_runner_queue_value
           break no_content!
         end
 
         runner_params = declared_params(include_missing: false)
 
         if current_runner.runner_queue_value_latest?(runner_params[:last_update])
-          header 'X-GitLab-Last-Update', runner_params[:last_update]
+          header "X-GitLab-Last-Update", runner_params[:last_update]
           Gitlab::Metrics.add_event(:build_not_found_cached)
           break no_content!
         end
@@ -122,7 +122,7 @@ module API
             present Ci::BuildRunnerPresenter.new(result.build), with: Entities::JobRequest::Response
           else
             Gitlab::Metrics.add_event(:build_not_found)
-            header 'X-GitLab-Last-Update', new_update
+            header "X-GitLab-Last-Update", new_update
             no_content!
           end
         else
@@ -132,51 +132,51 @@ module API
         end
       end
 
-      desc 'Updates a job' do
-        http_codes [[200, 'Job was updated'], [403, 'Forbidden']]
+      desc "Updates a job" do
+        http_codes [[200, "Job was updated"], [403, "Forbidden"]]
       end
       params do
-        requires :token, type: String, desc: %q(Runners's authentication token)
-        requires :id, type: Integer, desc: %q(Job's ID)
-        optional :trace, type: String, desc: %q(Job's full trace)
-        optional :state, type: String, desc: %q(Job's status: success, failed)
-        optional :failure_reason, type: String, desc: %q(Job's failure_reason)
+        requires :token, type: String, desc: "Runners's authentication token"
+        requires :id, type: Integer, desc: "Job's ID"
+        optional :trace, type: String, desc: "Job's full trace"
+        optional :state, type: String, desc: "Job's status: success, failed"
+        optional :failure_reason, type: String, desc: "Job's failure_reason"
       end
-      put '/:id' do
+      put "/:id" do
         job = authenticate_job!
-        job_forbidden!(job, 'Job is not running') unless job.running?
+        job_forbidden!(job, "Job is not running") unless job.running?
 
         job.trace.set(params[:trace]) if params[:trace]
 
         Gitlab::Metrics.add_event(:update_build)
 
         case params[:state].to_s
-        when 'running'
+        when "running"
           job.touch if job.needs_touch?
-        when 'success'
+        when "success"
           job.success!
-        when 'failed'
+        when "failed"
           job.drop!(params[:failure_reason] || :unknown_failure)
         end
       end
 
-      desc 'Appends a patch to the job trace' do
-        http_codes [[202, 'Trace was patched'],
-                    [400, 'Missing Content-Range header'],
-                    [403, 'Forbidden'],
-                    [416, 'Range not satisfiable']]
+      desc "Appends a patch to the job trace" do
+        http_codes [[202, "Trace was patched"],
+                    [400, "Missing Content-Range header"],
+                    [403, "Forbidden"],
+                    [416, "Range not satisfiable"],]
       end
       params do
-        requires :id, type: Integer, desc: %q(Job's ID)
-        optional :token, type: String, desc: %q(Job's authentication token)
+        requires :id, type: Integer, desc: "Job's ID"
+        optional :token, type: String, desc: "Job's authentication token"
       end
-      patch '/:id/trace' do
+      patch "/:id/trace" do
         job = authenticate_job!
-        job_forbidden!(job, 'Job is not running') unless job.running?
+        job_forbidden!(job, "Job is not running") unless job.running?
 
-        error!('400 Missing header Content-Range', 400) unless request.headers.key?('Content-Range')
-        content_range = request.headers['Content-Range']
-        content_range = content_range.split('-')
+        error!("400 Missing header Content-Range", 400) unless request.headers.key?("Content-Range")
+        content_range = request.headers["Content-Range"]
+        content_range = content_range.split("-")
 
         # TODO:
         # it seems that `Content-Range` as formatted by runner is wrong,
@@ -191,32 +191,32 @@ module API
 
         stream_size = job.trace.append(body_data, body_start)
         unless stream_size == body_end
-          break error!('416 Range Not Satisfiable', 416, { 'Range' => "0-#{stream_size}" })
+          break error!("416 Range Not Satisfiable", 416, {"Range" => "0-#{stream_size}"})
         end
 
         status 202
-        header 'Job-Status', job.status
-        header 'Range', "0-#{stream_size}"
+        header "Job-Status", job.status
+        header "Range", "0-#{stream_size}"
       end
 
-      desc 'Authorize artifacts uploading for job' do
-        http_codes [[200, 'Upload allowed'],
-                    [403, 'Forbidden'],
-                    [405, 'Artifacts support not enabled'],
-                    [413, 'File too large']]
+      desc "Authorize artifacts uploading for job" do
+        http_codes [[200, "Upload allowed"],
+                    [403, "Forbidden"],
+                    [405, "Artifacts support not enabled"],
+                    [413, "File too large"],]
       end
       params do
-        requires :id, type: Integer, desc: %q(Job's ID)
-        optional :token, type: String, desc: %q(Job's authentication token)
-        optional :filesize, type: Integer, desc: %q(Artifacts filesize)
+        requires :id, type: Integer, desc: "Job's ID"
+        optional :token, type: String, desc: "Job's authentication token"
+        optional :filesize, type: Integer, desc: "Artifacts filesize"
       end
-      post '/:id/artifacts/authorize' do
+      post "/:id/artifacts/authorize" do
         not_allowed! unless Gitlab.config.artifacts.enabled
         require_gitlab_workhorse!
         Gitlab::Workhorse.verify_api_request!(headers)
 
         job = authenticate_job!
-        forbidden!('Job is not running') unless job.running?
+        forbidden!("Job is not running") unless job.running?
 
         if params[:filesize]
           file_size = params[:filesize].to_i
@@ -228,55 +228,56 @@ module API
         JobArtifactUploader.workhorse_authorize(has_length: false, maximum_size: max_artifacts_size)
       end
 
-      desc 'Upload artifacts for job' do
+      desc "Upload artifacts for job" do
         success Entities::JobRequest::Response
-        http_codes [[201, 'Artifact uploaded'],
-                    [400, 'Bad request'],
-                    [403, 'Forbidden'],
-                    [405, 'Artifacts support not enabled'],
-                    [413, 'File too large']]
+        http_codes [[201, "Artifact uploaded"],
+                    [400, "Bad request"],
+                    [403, "Forbidden"],
+                    [405, "Artifacts support not enabled"],
+                    [413, "File too large"],]
       end
       params do
-        requires :id, type: Integer, desc: %q(Job's ID)
-        optional :token, type: String, desc: %q(Job's authentication token)
-        optional :expire_in, type: String, desc: %q(Specify when artifacts should expire)
-        optional :artifact_type, type: String, desc: %q(The type of artifact),
-                                 default: 'archive', values: Ci::JobArtifact.file_types.keys
-        optional :artifact_format, type: String, desc: %q(The format of artifact),
-                                   default: 'zip', values: Ci::JobArtifact.file_formats.keys
-        optional 'file.path', type: String, desc: %q(path to locally stored body (generated by Workhorse))
-        optional 'file.name', type: String, desc: %q(real filename as send in Content-Disposition (generated by Workhorse))
-        optional 'file.type', type: String, desc: %q(real content type as send in Content-Type (generated by Workhorse))
-        optional 'file.size', type: Integer, desc: %q(real size of file (generated by Workhorse))
-        optional 'file.sha256', type: String, desc: %q(sha256 checksum of the file (generated by Workhorse))
-        optional 'metadata.path', type: String, desc: %q(path to locally stored body (generated by Workhorse))
-        optional 'metadata.name', type: String, desc: %q(filename (generated by Workhorse))
-        optional 'metadata.size', type: Integer, desc: %q(real size of metadata (generated by Workhorse))
-        optional 'metadata.sha256', type: String, desc: %q(sha256 checksum of metadata (generated by Workhorse))
+        requires :id, type: Integer, desc: "Job's ID"
+        optional :token, type: String, desc: "Job's authentication token"
+        optional :expire_in, type: String, desc: "Specify when artifacts should expire"
+        optional :artifact_type, type: String, desc: "The type of artifact",
+                                 default: "archive", values: Ci::JobArtifact.file_types.keys
+        optional :artifact_format, type: String, desc: "The format of artifact",
+                                   default: "zip", values: Ci::JobArtifact.file_formats.keys
+        optional "file.path", type: String, desc: "path to locally stored body (generated by Workhorse)"
+        optional "file.name", type: String, desc: "real filename as send in Content-Disposition (generated by Workhorse)"
+        optional "file.type", type: String, desc: "real content type as send in Content-Type (generated by Workhorse)"
+        optional "file.size", type: Integer, desc: "real size of file (generated by Workhorse)"
+        optional "file.sha256", type: String, desc: "sha256 checksum of the file (generated by Workhorse)"
+        optional "metadata.path", type: String, desc: "path to locally stored body (generated by Workhorse)"
+        optional "metadata.name", type: String, desc: "filename (generated by Workhorse)"
+        optional "metadata.size", type: Integer, desc: "real size of metadata (generated by Workhorse)"
+        optional "metadata.sha256", type: String, desc: "sha256 checksum of metadata (generated by Workhorse)"
       end
-      post '/:id/artifacts' do
+      post "/:id/artifacts" do
         not_allowed! unless Gitlab.config.artifacts.enabled
         require_gitlab_workhorse!
 
         job = authenticate_job!
-        forbidden!('Job is not running!') unless job.running?
+        forbidden!("Job is not running!") unless job.running?
 
         artifacts = UploadedFile.from_params(params, :file, JobArtifactUploader.workhorse_local_upload_path)
         metadata = UploadedFile.from_params(params, :metadata, JobArtifactUploader.workhorse_local_upload_path)
 
-        bad_request!('Missing artifacts file!') unless artifacts
+        bad_request!("Missing artifacts file!") unless artifacts
         file_to_large! unless artifacts.size < max_artifacts_size
 
-        expire_in = params['expire_in'] ||
+        expire_in = params["expire_in"] ||
           Gitlab::CurrentSettings.current_application_settings.default_artifacts_expire_in
 
         job.job_artifacts.build(
           project: job.project,
           file: artifacts,
-          file_type: params['artifact_type'],
-          file_format: params['artifact_format'],
+          file_type: params["artifact_type"],
+          file_format: params["artifact_format"],
           file_sha256: artifacts.sha256,
-          expire_in: expire_in)
+          expire_in: expire_in
+        )
 
         if metadata
           job.job_artifacts.build(
@@ -285,7 +286,8 @@ module API
             file_type: :metadata,
             file_format: :gzip,
             file_sha256: metadata.sha256,
-            expire_in: expire_in)
+            expire_in: expire_in
+          )
         end
 
         if job.update(artifacts_expire_in: expire_in)
@@ -295,17 +297,17 @@ module API
         end
       end
 
-      desc 'Download the artifacts file for job' do
-        http_codes [[200, 'Upload allowed'],
-                    [403, 'Forbidden'],
-                    [404, 'Artifact not found']]
+      desc "Download the artifacts file for job" do
+        http_codes [[200, "Upload allowed"],
+                    [403, "Forbidden"],
+                    [404, "Artifact not found"],]
       end
       params do
-        requires :id, type: Integer, desc: %q(Job's ID)
-        optional :token, type: String, desc: %q(Job's authentication token)
-        optional :direct_download, default: false, type: Boolean, desc: %q(Perform direct download from remote storage instead of proxying artifacts)
+        requires :id, type: Integer, desc: "Job's ID"
+        optional :token, type: String, desc: "Job's authentication token"
+        optional :direct_download, default: false, type: Boolean, desc: "Perform direct download from remote storage instead of proxying artifacts"
       end
-      get '/:id/artifacts' do
+      get "/:id/artifacts" do
         job = authenticate_job!
 
         present_carrierwave_file!(job.artifacts_file, supports_direct_download: params[:direct_download])

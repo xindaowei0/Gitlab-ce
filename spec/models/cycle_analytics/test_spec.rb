@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'CycleAnalytics#test' do
+describe "CycleAnalytics#test" do
   extend CycleAnalyticsHelpers::TestGeneration
 
   let(:project) { create(:project, :repository) }
@@ -14,13 +14,14 @@ describe 'CycleAnalytics#test' do
       issue = context.create(:issue, project: context.project)
       merge_request = context.create_merge_request_closing_issue(context.user, context.project, issue)
       pipeline = context.create(:ci_pipeline, ref: merge_request.source_branch, sha: merge_request.diff_head_sha, project: context.project, head_pipeline_of: merge_request)
-      { pipeline: pipeline, issue: issue }
+      {pipeline: pipeline, issue: issue}
     end,
-    start_time_conditions: [["pipeline is started", -> (context, data) { data[:pipeline].run! }]],
-    end_time_conditions:   [["pipeline is finished", -> (context, data) { data[:pipeline].succeed! }]],
-    post_fn: -> (context, data) do
+    start_time_conditions: [["pipeline is started", ->(context, data) { data[:pipeline].run! }]],
+    end_time_conditions: [["pipeline is finished", ->(context, data) { data[:pipeline].succeed! }]],
+    post_fn: ->(context, data) do
       context.merge_merge_requests_closing_issue(context.user, context.project, data[:issue])
-    end)
+    end
+  )
 
   context "when the pipeline is for a regular merge request (that doesn't close an issue)" do
     it "returns nil" do
@@ -39,7 +40,7 @@ describe 'CycleAnalytics#test' do
 
   context "when the pipeline is not for a merge request" do
     it "returns nil" do
-      pipeline = create(:ci_pipeline, ref: "refs/heads/master", sha: project.repository.commit('master').sha)
+      pipeline = create(:ci_pipeline, ref: "refs/heads/master", sha: project.repository.commit("master").sha)
 
       pipeline.run!
       pipeline.succeed!

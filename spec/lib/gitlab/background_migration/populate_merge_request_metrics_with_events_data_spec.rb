@@ -1,4 +1,4 @@
-require 'rails_helper'
+require "rails_helper"
 
 # rubocop:disable RSpec/FactoriesInMigrationSpecs
 describe Gitlab::BackgroundMigration::PopulateMergeRequestMetricsWithEventsData, :migration, schema: 20171128214150 do
@@ -8,7 +8,7 @@ describe Gitlab::BackgroundMigration::PopulateMergeRequestMetricsWithEventsData,
       .to receive(:commits_count=).and_return(nil)
   end
 
-  describe '#perform' do
+  describe "#perform" do
     let(:mr_with_event) { create(:merge_request) }
     let!(:merged_event) { create(:event, :merged, target: mr_with_event) }
     let!(:closed_event) { create(:event, :closed, target: mr_with_event) }
@@ -18,7 +18,7 @@ describe Gitlab::BackgroundMigration::PopulateMergeRequestMetricsWithEventsData,
       mr_with_event.metrics.destroy!
     end
 
-    it 'inserts metrics and updates closed and merged events' do
+    it "inserts metrics and updates closed and merged events" do
       subject.perform(mr_with_event.id, mr_with_event.id)
 
       mr_with_event.reload
@@ -29,7 +29,7 @@ describe Gitlab::BackgroundMigration::PopulateMergeRequestMetricsWithEventsData,
     end
   end
 
-  describe '#insert_metrics_for_range' do
+  describe "#insert_metrics_for_range" do
     let!(:mrs_without_metrics) { create_list(:merge_request, 3) }
     let!(:mrs_with_metrics) { create_list(:merge_request, 2) }
 
@@ -38,7 +38,7 @@ describe Gitlab::BackgroundMigration::PopulateMergeRequestMetricsWithEventsData,
       mrs_without_metrics.each { |m| m.metrics.destroy! }
     end
 
-    it 'inserts merge_request_metrics for merge_requests without one' do
+    it "inserts merge_request_metrics for merge_requests without one" do
       expect { subject.insert_metrics_for_range(MergeRequest.first.id, MergeRequest.last.id) }
         .to change(MergeRequest::Metrics, :count).from(2).to(5)
 
@@ -47,14 +47,14 @@ describe Gitlab::BackgroundMigration::PopulateMergeRequestMetricsWithEventsData,
       end
     end
 
-    it 'does not inserts merge_request_metrics for MRs out of given range' do
+    it "does not inserts merge_request_metrics for MRs out of given range" do
       expect { subject.insert_metrics_for_range(mrs_with_metrics.first.id, mrs_with_metrics.last.id) }
         .not_to change(MergeRequest::Metrics, :count).from(2)
     end
   end
 
-  describe '#update_metrics_with_events_data' do
-    context 'closed events data update' do
+  describe "#update_metrics_with_events_data" do
+    context "closed events data update" do
       let(:users) { create_list(:user, 3) }
       let(:mrs_with_event) { create_list(:merge_request, 3) }
 
@@ -64,7 +64,7 @@ describe Gitlab::BackgroundMigration::PopulateMergeRequestMetricsWithEventsData,
         create(:event, :closed, author: users.third, target: mrs_with_event.third)
       end
 
-      it 'migrates multiple MR metrics with closed event data' do
+      it "migrates multiple MR metrics with closed event data" do
         mr_without_event = create(:merge_request)
         create(:event, :merged)
 
@@ -83,7 +83,7 @@ describe Gitlab::BackgroundMigration::PopulateMergeRequestMetricsWithEventsData,
                                                                    latest_closed_at: nil)
       end
 
-      it 'does not updates metrics out of given range' do
+      it "does not updates metrics out of given range" do
         out_of_range_mr = create(:merge_request)
         create(:event, :closed, author: users.last, target: out_of_range_mr)
 
@@ -93,7 +93,7 @@ describe Gitlab::BackgroundMigration::PopulateMergeRequestMetricsWithEventsData,
       end
     end
 
-    context 'merged events data update' do
+    context "merged events data update" do
       let(:users) { create_list(:user, 3) }
       let(:mrs_with_event) { create_list(:merge_request, 3) }
 
@@ -103,7 +103,7 @@ describe Gitlab::BackgroundMigration::PopulateMergeRequestMetricsWithEventsData,
         create(:event, :merged, author: users.third, target: mrs_with_event.third)
       end
 
-      it 'migrates multiple MR metrics with merged event data' do
+      it "migrates multiple MR metrics with merged event data" do
         mr_without_event = create(:merge_request)
         create(:event, :merged)
 
@@ -118,7 +118,7 @@ describe Gitlab::BackgroundMigration::PopulateMergeRequestMetricsWithEventsData,
         expect(mr_without_event.metrics.reload).to have_attributes(merged_by_id: nil)
       end
 
-      it 'does not updates metrics out of given range' do
+      it "does not updates metrics out of given range" do
         out_of_range_mr = create(:merge_request)
         create(:event, :merged, author: users.last, target: out_of_range_mr)
 

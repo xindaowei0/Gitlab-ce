@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Participable do
   let(:model) do
@@ -7,8 +7,8 @@ describe Participable do
     end
   end
 
-  describe '.participant' do
-    it 'adds the participant attributes to the existing list' do
+  describe ".participant" do
+    it "adds the participant attributes to the existing list" do
       model.participant(:foo)
       model.participant(:bar)
 
@@ -16,8 +16,8 @@ describe Participable do
     end
   end
 
-  describe '#participants' do
-    it 'returns the list of participants' do
+  describe "#participants" do
+    it "returns the list of participants" do
       model.participant(:foo)
       model.participant(:bar)
 
@@ -37,7 +37,7 @@ describe Participable do
       expect(participants).to include(user3)
     end
 
-    it 'caches the raw list of participants' do
+    it "caches the raw list of participants" do
       instance = model.new
       user1 = build(:user)
 
@@ -47,7 +47,7 @@ describe Participable do
       instance.participants(user1)
     end
 
-    it 'supports attributes returning another Participable' do
+    it "supports attributes returning another Participable" do
       other_model = Class.new { include Participable }
 
       other_model.participant(:bar)
@@ -66,15 +66,15 @@ describe Participable do
       expect(instance.participants(user1)).to eq([user2])
     end
 
-    context 'when using a Proc as an attribute' do
-      it 'calls the supplied Proc' do
+    context "when using a Proc as an attribute" do
+      it "calls the supplied Proc" do
         user1 = build(:user)
         project = build(:project, :public)
 
         user_arg = nil
         ext_arg = nil
 
-        model.participant -> (user, ext) do
+        model.participant ->(user, ext) do
           user_arg = user
           ext_arg = ext
         end

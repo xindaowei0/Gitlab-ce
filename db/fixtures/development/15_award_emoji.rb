@@ -1,4 +1,4 @@
-require './spec/support/sidekiq'
+require "./spec/support/sidekiq"
 
 Gitlab::Seeder.quiet do
   emoji = Gitlab::Emoji.emojis.keys
@@ -14,7 +14,7 @@ Gitlab::Seeder.quiet do
         note.create_award_emoji(emoji.sample, user)
       end
 
-      print '.'
+      print "."
     end
   end
 
@@ -29,7 +29,7 @@ Gitlab::Seeder.quiet do
         note.create_award_emoji(emoji.sample, user)
       end
 
-      print '.'
+      print "."
     end
   end
 end

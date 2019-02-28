@@ -5,7 +5,7 @@ module Gitlab
     class ProjectCreator
       attr_reader :repo, :name, :namespace, :current_user, :session_data, :type
 
-      def initialize(repo, name, namespace, current_user, session_data, type: 'github')
+      def initialize(repo, name, namespace, current_user, session_data, type: "github")
         @repo = repo
         @name = name
         @namespace = namespace
@@ -24,7 +24,7 @@ module Gitlab
           import_type: type,
           import_source: repo.full_name,
           import_url: import_url,
-          skip_wiki: skip_wiki
+          skip_wiki: skip_wiki,
         }.merge!(extra_attrs)
 
         ::Projects::CreateService.new(current_user, attrs).execute
@@ -33,7 +33,7 @@ module Gitlab
       private
 
       def import_url
-        repo.clone_url.sub('://', "://#{session_data[:github_access_token]}@")
+        repo.clone_url.sub("://", "://#{session_data[:github_access_token]}@")
       end
 
       def visibility_level

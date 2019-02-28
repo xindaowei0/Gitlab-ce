@@ -54,13 +54,13 @@ module LabelsHelper
     case subject
     when Group
       send("#{type.to_s.pluralize}_group_path", # rubocop:disable GitlabSecurity/PublicSend
-                  subject,
-                  label_name: [label.name])
+        subject,
+        label_name: [label.name])
     when Project
       send("namespace_project_#{type.to_s.pluralize}_path", # rubocop:disable GitlabSecurity/PublicSend
-                  subject.namespace,
-                  subject,
-                  label_name: [label.name])
+        subject.namespace,
+        subject,
+        label_name: [label.name])
     end
   end
 
@@ -78,7 +78,7 @@ module LabelsHelper
     end
   end
 
-  def render_colored_label(label, label_suffix = '', tooltip: true)
+  def render_colored_label(label, label_suffix = "", tooltip: true)
     text_color = text_color_for_bg(label.color)
 
     # Intentionally not using content_tag here so that this method can be called
@@ -93,27 +93,27 @@ module LabelsHelper
 
   def suggested_colors
     [
-      '#0033CC',
-      '#428BCA',
-      '#44AD8E',
-      '#A8D695',
-      '#5CB85C',
-      '#69D100',
-      '#004E00',
-      '#34495E',
-      '#7F8C8D',
-      '#A295D6',
-      '#5843AD',
-      '#8E44AD',
-      '#FFECDB',
-      '#AD4363',
-      '#D10069',
-      '#CC0033',
-      '#FF0000',
-      '#D9534F',
-      '#D1D100',
-      '#F0AD4E',
-      '#AD8D43'
+      "#0033CC",
+      "#428BCA",
+      "#44AD8E",
+      "#A8D695",
+      "#5CB85C",
+      "#69D100",
+      "#004E00",
+      "#34495E",
+      "#7F8C8D",
+      "#A295D6",
+      "#5843AD",
+      "#8E44AD",
+      "#FFECDB",
+      "#AD4363",
+      "#D10069",
+      "#CC0033",
+      "#FF0000",
+      "#D9534F",
+      "#D1D100",
+      "#F0AD4E",
+      "#AD8D43",
     ]
   end
 
@@ -125,9 +125,9 @@ module LabelsHelper
     end
 
     if (r + g + b) > 500
-      '#333333'
+      "#333333"
     else
-      '#FFFFFF'
+      "#FFFFFF"
     end
   end
 
@@ -159,70 +159,70 @@ module LabelsHelper
   end
 
   def label_subscription_status(label, project)
-    return 'group-level' if label.subscribed?(current_user)
-    return 'project-level' if label.subscribed?(current_user, project)
+    return "group-level" if label.subscribed?(current_user)
+    return "project-level" if label.subscribed?(current_user, project)
 
-    'unsubscribed'
+    "unsubscribed"
   end
 
   def toggle_subscription_label_path(label, project)
     return toggle_subscription_group_label_path(label.group, label) unless project
 
     case label_subscription_status(label, project)
-    when 'group-level' then toggle_subscription_group_label_path(label.group, label)
-    when 'project-level' then toggle_subscription_project_label_path(project, label)
-    when 'unsubscribed' then toggle_subscription_project_label_path(project, label)
+    when "group-level" then toggle_subscription_group_label_path(label.group, label)
+    when "project-level" then toggle_subscription_project_label_path(project, label)
+    when "unsubscribed" then toggle_subscription_project_label_path(project, label)
     end
   end
 
   def label_subscription_toggle_button_text(label, project = nil)
-    label.subscribed?(current_user, project) ? 'Unsubscribe' : 'Subscribe'
+    label.subscribed?(current_user, project) ? "Unsubscribe" : "Subscribe"
   end
 
   def label_deletion_confirm_text(label)
     case label
-    when GroupLabel then 'Remove this label? This will affect all projects within the group. Are you sure?'
-    when ProjectLabel then 'Remove this label? Are you sure?'
+    when GroupLabel then "Remove this label? This will affect all projects within the group. Are you sure?"
+    when ProjectLabel then "Remove this label? Are you sure?"
     end
   end
 
   def create_label_title(subject)
     case subject
     when Group
-      _('Create group label')
+      _("Create group label")
     when Project
-      _('Create project label')
+      _("Create project label")
     else
-      _('Create new label')
+      _("Create new label")
     end
   end
 
   def manage_labels_title(subject)
     case subject
     when Group
-      _('Manage group labels')
+      _("Manage group labels")
     when Project
-      _('Manage project labels')
+      _("Manage project labels")
     else
-      _('Manage labels')
+      _("Manage labels")
     end
   end
 
   def view_labels_title(subject)
     case subject
     when Group
-      _('View group labels')
+      _("View group labels")
     when Project
-      _('View project labels')
+      _("View project labels")
     else
-      _('View labels')
+      _("View labels")
     end
   end
 
   def label_status_tooltip(label, status)
-    type = label.is_a?(ProjectLabel) ? 'project' : 'group'
-    level = status.unsubscribed? ? type : status.sub('-level', '')
-    action = status.unsubscribed? ? 'Subscribe' : 'Unsubscribe'
+    type = label.is_a?(ProjectLabel) ? "project" : "group"
+    level = status.unsubscribed? ? type : status.sub("-level", "")
+    action = status.unsubscribed? ? "Subscribe" : "Unsubscribe"
 
     "#{action} at #{level} level"
   end

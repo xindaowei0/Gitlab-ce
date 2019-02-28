@@ -4,7 +4,7 @@ class AddLockedToCiRunner < ActiveRecord::Migration[4.2]
 
   def up
     add_column_with_default(:ci_runners, :locked, :boolean,
-                            default: false, allow_null: false)
+      default: false, allow_null: false)
   end
 
   def down

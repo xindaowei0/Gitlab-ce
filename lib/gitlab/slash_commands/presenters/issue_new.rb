@@ -16,22 +16,22 @@ module Gitlab
           {
             attachments: [
               {
-                title:        "#{@resource.title} · #{@resource.to_reference}",
-                title_link:   resource_url,
-                author_name:  author.name,
-                author_icon:  author.avatar_url,
-                fallback:     "New issue #{@resource.to_reference}: #{@resource.title}",
-                pretext:      pretext,
-                color:        color(@resource),
-                fields:       fields,
+                title: "#{@resource.title} · #{@resource.to_reference}",
+                title_link: resource_url,
+                author_name: author.name,
+                author_icon: author.avatar_url,
+                fallback: "New issue #{@resource.to_reference}: #{@resource.title}",
+                pretext: pretext,
+                color: color(@resource),
+                fields: fields,
                 mrkdwn_in: [
                   :title,
                   :pretext,
                   :text,
-                  :fields
-                ]
-              }
-            ]
+                  :fields,
+                ],
+              },
+            ],
           }
         end
 

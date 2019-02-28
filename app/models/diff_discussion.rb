@@ -10,13 +10,12 @@ class DiffDiscussion < Discussion
     DiffNote
   end
 
-  delegate  :position,
-            :original_position,
-            :change_position,
-            :on_text?,
-            :on_image?,
-
-            to: :first_note
+  delegate :position,
+    :original_position,
+    :change_position,
+    :on_text?,
+    :on_image?,
+    to: :first_note
 
   def legacy_diff_discussion?
     false

@@ -6,7 +6,7 @@ class AddGroupToTodos < ActiveRecord::Migration[4.2]
   disable_ddl_transaction!
 
   class Todo < ActiveRecord::Base
-    self.table_name = 'todos'
+    self.table_name = "todos"
 
     include ::EachBatch
   end

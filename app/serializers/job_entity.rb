@@ -13,38 +13,38 @@ class JobEntity < Grape::Entity
     build_path(build)
   end
 
-  expose :retry_path, if: -> (*) { retryable? } do |build|
+  expose :retry_path, if: ->(*) { retryable? } do |build|
     path_to(:retry_namespace_project_job, build)
   end
 
-  expose :cancel_path, if: -> (*) { cancelable? } do |build|
+  expose :cancel_path, if: ->(*) { cancelable? } do |build|
     path_to(
       :cancel_namespace_project_job,
       build,
-      { continue: { to: build_path(build) } }
+      {continue: {to: build_path(build)}}
     )
   end
 
-  expose :play_path, if: -> (*) { playable? } do |build|
+  expose :play_path, if: ->(*) { playable? } do |build|
     path_to(:play_namespace_project_job, build)
   end
 
-  expose :unschedule_path, if: -> (*) { scheduled? } do |build|
+  expose :unschedule_path, if: ->(*) { scheduled? } do |build|
     path_to(:unschedule_namespace_project_job, build)
   end
 
   expose :playable?, as: :playable
   expose :scheduled?, as: :scheduled
-  expose :scheduled_at, if: -> (*) { scheduled? }
+  expose :scheduled_at, if: ->(*) { scheduled? }
   expose :created_at
   expose :updated_at
   expose :detailed_status, as: :status, with: DetailedStatusEntity
-  expose :callout_message, if: -> (*) { failed? && !build.script_failure? }
-  expose :recoverable, if: -> (*) { failed? }
+  expose :callout_message, if: ->(*) { failed? && !build.script_failure? }
+  expose :recoverable, if: ->(*) { failed? }
 
   private
 
-  alias_method :build, :object
+  alias build object
 
   def cancelable?
     build.cancelable? && can?(request.current_user, :update_build, build)

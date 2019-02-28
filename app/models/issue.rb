@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'carrierwave/orm/activerecord'
+require "carrierwave/orm/activerecord"
 
 class Issue < ActiveRecord::Base
   include AtomicInternalId
@@ -19,25 +19,25 @@ class Issue < ActiveRecord::Base
   ignore_column :assignee_id, :branch_name, :deleted_at
 
   DueDateStruct                   = Struct.new(:title, :name).freeze
-  NoDueDate                       = DueDateStruct.new('No Due Date', '0').freeze
-  AnyDueDate                      = DueDateStruct.new('Any Due Date', '').freeze
-  Overdue                         = DueDateStruct.new('Overdue', 'overdue').freeze
-  DueThisWeek                     = DueDateStruct.new('Due This Week', 'week').freeze
-  DueThisMonth                    = DueDateStruct.new('Due This Month', 'month').freeze
-  DueNextMonthAndPreviousTwoWeeks = DueDateStruct.new('Due Next Month And Previous Two Weeks', 'next_month_and_previous_two_weeks').freeze
+  NoDueDate                       = DueDateStruct.new("No Due Date", "0").freeze
+  AnyDueDate                      = DueDateStruct.new("Any Due Date", "").freeze
+  Overdue                         = DueDateStruct.new("Overdue", "overdue").freeze
+  DueThisWeek                     = DueDateStruct.new("Due This Week", "week").freeze
+  DueThisMonth                    = DueDateStruct.new("Due This Month", "month").freeze
+  DueNextMonthAndPreviousTwoWeeks = DueDateStruct.new("Due Next Month And Previous Two Weeks", "next_month_and_previous_two_weeks").freeze
 
   SORTING_PREFERENCE_FIELD = :issues_sort
 
   belongs_to :project
-  belongs_to :moved_to, class_name: 'Issue'
-  belongs_to :closed_by, class_name: 'User'
+  belongs_to :moved_to, class_name: "Issue"
+  belongs_to :closed_by, class_name: "User"
 
   has_internal_id :iid, scope: :project, init: ->(s) { s&.project&.issues&.maximum(:iid) }
 
   has_many :events, as: :target, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
 
   has_many :merge_requests_closing_issues,
-    class_name: 'MergeRequestsClosingIssues',
+    class_name: "MergeRequestsClosingIssues",
     dependent: :delete_all # rubocop:disable Cop/ActiveRecordDependent
 
   has_many :issue_assignees
@@ -49,19 +49,19 @@ class Issue < ActiveRecord::Base
 
   scope :in_projects, ->(project_ids) { where(project_id: project_ids) }
 
-  scope :assigned, -> { where('EXISTS (SELECT TRUE FROM issue_assignees WHERE issue_id = issues.id)') }
-  scope :unassigned, -> { where('NOT EXISTS (SELECT TRUE FROM issue_assignees WHERE issue_id = issues.id)') }
-  scope :assigned_to, ->(u) { where('EXISTS (SELECT TRUE FROM issue_assignees WHERE user_id = ? AND issue_id = issues.id)', u.id)}
+  scope :assigned, -> { where("EXISTS (SELECT TRUE FROM issue_assignees WHERE issue_id = issues.id)") }
+  scope :unassigned, -> { where("NOT EXISTS (SELECT TRUE FROM issue_assignees WHERE issue_id = issues.id)") }
+  scope :assigned_to, ->(u) { where("EXISTS (SELECT TRUE FROM issue_assignees WHERE user_id = ? AND issue_id = issues.id)", u.id)}
 
   scope :with_due_date, -> { where.not(due_date: nil) }
   scope :without_due_date, -> { where(due_date: nil) }
-  scope :due_before, ->(date) { where('issues.due_date < ?', date) }
-  scope :due_between, ->(from_date, to_date) { where('issues.due_date >= ?', from_date).where('issues.due_date <= ?', to_date) }
+  scope :due_before, ->(date) { where("issues.due_date < ?", date) }
+  scope :due_between, ->(from_date, to_date) { where("issues.due_date >= ?", from_date).where("issues.due_date <= ?", to_date) }
   scope :due_tomorrow, -> { where(due_date: Date.tomorrow) }
 
-  scope :order_due_date_asc, -> { reorder('issues.due_date IS NULL, issues.due_date ASC') }
-  scope :order_due_date_desc, -> { reorder('issues.due_date IS NULL, issues.due_date DESC') }
-  scope :order_closest_future_date, -> { reorder('CASE WHEN issues.due_date >= CURRENT_DATE THEN 0 ELSE 1 END ASC, ABS(CURRENT_DATE - issues.due_date) ASC') }
+  scope :order_due_date_asc, -> { reorder("issues.due_date IS NULL, issues.due_date ASC") }
+  scope :order_due_date_desc, -> { reorder("issues.due_date IS NULL, issues.due_date DESC") }
+  scope :order_closest_future_date, -> { reorder("CASE WHEN issues.due_date >= CURRENT_DATE THEN 0 ELSE 1 END ASC, ABS(CURRENT_DATE - issues.due_date) ASC") }
 
   scope :preload_associations, -> { preload(:labels, project: :namespace) }
 
@@ -99,7 +99,7 @@ class Issue < ActiveRecord::Base
   end
 
   class << self
-    alias_method :in_parents, :in_projects
+    alias in_parents in_projects
   end
 
   def self.parent_column
@@ -107,7 +107,7 @@ class Issue < ActiveRecord::Base
   end
 
   def self.reference_prefix
-    '#'
+    "#"
   end
 
   # Pattern used to extract `#123` issue references from text
@@ -129,15 +129,15 @@ class Issue < ActiveRecord::Base
   end
 
   def self.project_foreign_key
-    'project_id'
+    "project_id"
   end
 
   def self.sort_by_attribute(method, excluded_labels: [])
     case method.to_s
-    when 'closest_future_date' then order_closest_future_date
-    when 'due_date'      then order_due_date_asc
-    when 'due_date_asc'  then order_due_date_asc
-    when 'due_date_desc' then order_due_date_desc
+    when "closest_future_date" then order_closest_future_date
+    when "due_date"      then order_due_date_asc
+    when "due_date_asc"  then order_due_date_asc
+    when "due_date_desc" then order_due_date_desc
     else
       super
     end
@@ -145,9 +145,9 @@ class Issue < ActiveRecord::Base
 
   def self.order_by_position_and_priority
     order_labels_priority
-      .reorder(Gitlab::Database.nulls_last_order('relative_position', 'ASC'),
-              Gitlab::Database.nulls_last_order('highest_priority', 'ASC'),
-              "id DESC")
+      .reorder(Gitlab::Database.nulls_last_order("relative_position", "ASC"),
+        Gitlab::Database.nulls_last_order("highest_priority", "ASC"),
+        "id DESC")
   end
 
   def hook_attrs
@@ -157,8 +157,8 @@ class Issue < ActiveRecord::Base
   # Returns a Hash of attributes to be used for Twitter card metadata
   def card_attributes
     {
-      'Author'   => author.try(:name),
-      'Assignee' => assignee_list
+      "Author" => author.try(:name),
+      "Assignee" => assignee_list,
     }
   end
 
@@ -181,7 +181,7 @@ class Issue < ActiveRecord::Base
     return to_branch_name unless project.repository.branch_exists?(to_branch_name)
 
     start_counting_from = 2
-    Uniquify.new(start_counting_from).string(-> (counter) { "#{to_branch_name}-#{counter}" }) do |suggested_branch_name|
+    Uniquify.new(start_counting_from).string(->(counter) { "#{to_branch_name}-#{counter}" }) do |suggested_branch_name|
       project.repository.branch_exists?(suggested_branch_name)
     end
   end
@@ -209,11 +209,11 @@ class Issue < ActiveRecord::Base
     end
 
     !moved? && persisted? &&
-      user.can?(:admin_issue, self.project)
+      user.can?(:admin_issue, project)
   end
 
   def to_branch_name
-    if self.confidential?
+    if confidential?
       "#{iid}-confidential-issue"
     else
       "#{iid}-#{title.parameterize}"
@@ -221,13 +221,13 @@ class Issue < ActiveRecord::Base
   end
 
   def can_be_worked_on?
-    !self.closed? && !self.project.forked?
+    !closed? && !project.forked?
   end
 
   # Returns `true` if the current issue can be viewed by either a logged in User
   # or an anonymous user.
   def visible_to_user?(user = nil)
-    return false unless project && project.feature_available?(:issues, user)
+    return false unless project&.feature_available?(:issues, user)
 
     user ? readable_by?(user) : publicly_visible?
   end

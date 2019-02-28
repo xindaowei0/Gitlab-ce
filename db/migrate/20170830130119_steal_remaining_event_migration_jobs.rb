@@ -10,7 +10,7 @@ class StealRemainingEventMigrationJobs < ActiveRecord::Migration[4.2]
   disable_ddl_transaction!
 
   def up
-    Gitlab::BackgroundMigration.steal('MigrateEventsToPushEventPayloads')
+    Gitlab::BackgroundMigration.steal("MigrateEventsToPushEventPayloads")
   end
 
   def down

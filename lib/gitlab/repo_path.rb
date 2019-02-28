@@ -6,12 +6,12 @@ module Gitlab
 
     def self.parse(repo_path)
       wiki = false
-      project_path = repo_path.sub(/\.git\z/, '').sub(%r{\A/}, '')
+      project_path = repo_path.sub(/\.git\z/, "").sub(%r{\A/}, "")
 
       project, was_redirected = find_project(project_path)
 
-      if project_path.end_with?('.wiki') && project.nil?
-        project, was_redirected = find_project(project_path.chomp('.wiki'))
+      if project_path.end_with?(".wiki") && project.nil?
+        project, was_redirected = find_project(project_path.chomp(".wiki"))
         wiki = true
       end
 

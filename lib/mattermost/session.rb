@@ -3,7 +3,7 @@
 module Mattermost
   class NoSessionError < Mattermost::Error
     def message
-      'No session could be set up, is Mattermost configured with Single Sign On?'
+      "No session could be set up, is Mattermost configured with Single Sign On?"
     end
   end
 
@@ -52,7 +52,8 @@ module Mattermost
     # Next methods are needed for Doorkeeper
     def pre_auth
       @pre_auth ||= Doorkeeper::OAuth::PreAuthorization.new(
-        Doorkeeper.configuration, server.client_via_uid, params)
+        Doorkeeper.configuration, server.client_via_uid, params
+      )
     end
 
     def authorization
@@ -107,14 +108,14 @@ module Mattermost
       raise Mattermost::NoSessionError unless @token
 
       @headers = {
-        Authorization: "Bearer #{@token}"
+        Authorization: "Bearer #{@token}",
       }
 
       @token
     end
 
     def destroy
-      post('/api/v4/users/logout')
+      post("/api/v4/users/logout")
     end
 
     def oauth_uri
@@ -122,15 +123,15 @@ module Mattermost
 
       @oauth_uri = nil
 
-      response = get('/oauth/gitlab/login', follow_redirects: false, format: 'text/html')
+      response = get("/oauth/gitlab/login", follow_redirects: false, format: "text/html")
       return unless (300...400) === response.code
 
-      redirect_uri = response.headers['location']
+      redirect_uri = response.headers["location"]
       return unless redirect_uri
 
       oauth_cookie = parse_cookie(response)
       @headers = {
-        Cookie: oauth_cookie.to_cookie_string
+        Cookie: oauth_cookie.to_cookie_string,
       }
 
       @oauth_uri = URI.parse(redirect_uri)
@@ -147,7 +148,7 @@ module Mattermost
       response = get(token_uri, follow_redirects: false)
 
       if (200...400) === response.code
-        response.headers['token']
+        response.headers["token"]
       end
     end
 
@@ -181,7 +182,7 @@ module Mattermost
 
     def parse_cookie(response)
       cookie_hash = Gitlab::HTTP::CookieHash.new
-      response.get_fields('Set-Cookie').each { |c| cookie_hash.add_cookies(c) }
+      response.get_fields("Set-Cookie").each { |c| cookie_hash.add_cookies(c) }
       cookie_hash
     end
   end

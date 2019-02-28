@@ -7,9 +7,9 @@ module Gitlab
         module Common
           def illustration
             {
-              image: 'illustrations/skipped-job_empty.svg',
-              size: 'svg-430',
-              title: _('This job does not have a trace.')
+              image: "illustrations/skipped-job_empty.svg",
+              size: "svg-430",
+              title: _("This job does not have a trace."),
             }
           end
 

@@ -25,32 +25,32 @@ module Gitlab
       private
 
       def base_message(payload)
-        "#{payload['class']} JID-#{payload['jid']}"
+        "#{payload["class"]} JID-#{payload["jid"]}"
       end
 
       def log_job_start(started_at, payload)
-        payload['message'] = "#{base_message(payload)}: start"
-        payload['job_status'] = 'start'
+        payload["message"] = "#{base_message(payload)}: start"
+        payload["job_status"] = "start"
 
         payload
       end
 
       def log_job_done(started_at, payload, job_exception = nil)
         payload = payload.dup
-        payload['duration'] = elapsed(started_at)
-        payload['completed_at'] = Time.now.utc
+        payload["duration"] = elapsed(started_at)
+        payload["completed_at"] = Time.now.utc
 
         message = base_message(payload)
 
         if job_exception
-          payload['message'] = "#{message}: fail: #{payload['duration']} sec"
-          payload['job_status'] = 'fail'
-          payload['error_message'] = job_exception.message
-          payload['error'] = job_exception.class
-          payload['error_backtrace'] = backtrace_cleaner.clean(job_exception.backtrace)
+          payload["message"] = "#{message}: fail: #{payload["duration"]} sec"
+          payload["job_status"] = "fail"
+          payload["error_message"] = job_exception.message
+          payload["error"] = job_exception.class
+          payload["error_backtrace"] = backtrace_cleaner.clean(job_exception.backtrace)
         else
-          payload['message'] = "#{message}: done: #{payload['duration']} sec"
-          payload['job_status'] = 'done'
+          payload["message"] = "#{message}: done: #{payload["duration"]} sec"
+          payload["job_status"] = "done"
         end
 
         convert_to_iso8601(payload, DONE_TIMESTAMP_FIELDS)
@@ -62,10 +62,10 @@ module Gitlab
         job = job.dup
 
         # Add process id params
-        job['pid'] = ::Process.pid
+        job["pid"] = ::Process.pid
 
-        job.delete('args') unless ENV['SIDEKIQ_LOG_ARGUMENTS']
-        job['args'] = limited_job_args(job['args']) if job['args']
+        job.delete("args") unless ENV["SIDEKIQ_LOG_ARGUMENTS"]
+        job["args"] = limited_job_args(job["args"]) if job["args"]
 
         convert_to_iso8601(job, START_TIMESTAMP_FIELDS)
 
@@ -100,13 +100,13 @@ module Gitlab
         return unless args.is_a?(Array)
 
         total_length = 0
-        limited_args = args.take_while do |arg|
+        limited_args = args.take_while { |arg|
           total_length += arg.to_json.length
 
           total_length <= MAXIMUM_JOB_ARGUMENTS_LENGTH
-        end
+        }
 
-        limited_args.push('...') if total_length > MAXIMUM_JOB_ARGUMENTS_LENGTH
+        limited_args.push("...") if total_length > MAXIMUM_JOB_ARGUMENTS_LENGTH
 
         limited_args
       end

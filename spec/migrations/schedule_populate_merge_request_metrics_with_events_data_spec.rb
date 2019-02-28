@@ -1,5 +1,5 @@
-require 'spec_helper'
-require Rails.root.join('db', 'post_migrate', '20171128214150_schedule_populate_merge_request_metrics_with_events_data.rb')
+require "spec_helper"
+require Rails.root.join("db", "post_migrate", "20171128214150_schedule_populate_merge_request_metrics_with_events_data.rb")
 
 describe SchedulePopulateMergeRequestMetricsWithEventsData, :migration, :sidekiq do
   # commits_count attribute is added in a next migration
@@ -10,7 +10,7 @@ describe SchedulePopulateMergeRequestMetricsWithEventsData, :migration, :sidekiq
 
   let!(:mrs) { create_list(:merge_request, 3) } # rubocop:disable RSpec/FactoriesInMigrationSpecs
 
-  it 'correctly schedules background migrations' do
+  it "correctly schedules background migrations" do
     stub_const("#{described_class.name}::BATCH_SIZE", 2)
 
     Sidekiq::Testing.fake! do

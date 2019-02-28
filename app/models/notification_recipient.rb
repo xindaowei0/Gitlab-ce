@@ -130,8 +130,6 @@ class NotificationRecipient
         :read_build # We have build trace in pipeline emails
       when ActiveRecord::Base
         :"read_#{@target.class.model_name.name.underscore}"
-      else
-        nil
       end
   end
 

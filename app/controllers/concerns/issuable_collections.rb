@@ -21,7 +21,7 @@ module IssuableCollections
     return if redirect_out_of_range(@total_pages)
 
     if params[:label_name].present? && @project
-      labels_params = { project_id: @project.id, title: params[:label_name] }
+      labels_params = {project_id: @project.id, title: params[:label_name]}
       @labels = LabelsFinder.new(current_user, labels_params).execute
     end
 
@@ -92,7 +92,7 @@ module IssuableCollections
       scope: params[:scope],
       state: params[:state],
       confidential: Gitlab::Utils.to_boolean(params[:confidential]),
-      sort: set_sort_order
+      sort: set_sort_order,
     }
 
     # Used by view to highlight active option
@@ -111,7 +111,7 @@ module IssuableCollections
   # rubocop:enable Gitlab/ModuleWithInstanceVariables
 
   def default_state
-    'opened'
+    "opened"
   end
 
   def set_sort_order
@@ -145,7 +145,7 @@ module IssuableCollections
   def set_sort_order_from_cookie
     sort_param = params[:sort] if params[:sort].present?
     # fallback to legacy cookie value for backward compatibility
-    sort_param ||= cookies['issuable_sort']
+    sort_param ||= cookies["issuable_sort"]
     sort_param ||= cookies[remember_sorting_key]
 
     sort_value = update_cookie_value(sort_param)
@@ -159,8 +159,8 @@ module IssuableCollections
 
   def default_sort_order
     case params[:state]
-    when 'opened', 'all'    then sort_value_created_date
-    when 'merged', 'closed' then sort_value_recently_updated
+    when "opened", "all"    then sort_value_created_date
+    when "merged", "closed" then sort_value_recently_updated
     else sort_value_created_date
     end
   end
@@ -168,10 +168,10 @@ module IssuableCollections
   # Update old values to the actual ones.
   def update_cookie_value(value)
     case value
-    when 'id_asc'             then sort_value_oldest_created
-    when 'id_desc'            then sort_value_recently_created
-    when 'downvotes_asc'      then sort_value_popularity
-    when 'downvotes_desc'     then sort_value_popularity
+    when "id_asc"             then sort_value_oldest_created
+    when "id_desc"            then sort_value_recently_created
+    when "downvotes_asc"      then sort_value_popularity
+    when "downvotes_desc"     then sort_value_popularity
     else value
     end
   end
@@ -182,22 +182,22 @@ module IssuableCollections
 
   def collection_type
     @collection_type ||= case finder_type.name
-                         when 'IssuesFinder'
-                           'Issue'
-                         when 'MergeRequestsFinder'
-                           'MergeRequest'
-                         end
+                         when "IssuesFinder"
+                           "Issue"
+                         when "MergeRequestsFinder"
+                           "MergeRequest"
+    end
   end
 
   def preload_for_collection
     @preload_for_collection ||= case collection_type
-                                when 'Issue'
+                                when "Issue"
                                   [:project, :author, :assignees, :labels, :milestone, project: :namespace]
-                                when 'MergeRequest'
+                                when "MergeRequest"
                                   [
                                     :target_project, :author, :assignee, :labels, :milestone,
-                                    source_project: :route, head_pipeline: :project, target_project: :namespace, latest_merge_request_diff: :merge_request_diff_commits
+                                    source_project: :route, head_pipeline: :project, target_project: :namespace, latest_merge_request_diff: :merge_request_diff_commits,
                                   ]
-                                end
+    end
   end
 end

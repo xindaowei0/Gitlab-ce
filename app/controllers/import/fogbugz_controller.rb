@@ -14,7 +14,7 @@ class Import::FogbugzController < Import::BaseController
       res = Gitlab::FogbugzImport::Client.new(import_params.symbolize_keys)
     rescue
       # If the URI is invalid various errors can occur
-      return redirect_to new_import_fogbugz_path, alert: 'Could not connect to FogBugz, check your URL'
+      return redirect_to new_import_fogbugz_path, alert: "Could not connect to FogBugz, check your URL"
     end
     session[:fogbugz_token] = res.get_token
     session[:fogbugz_uri] = params[:uri]
@@ -29,14 +29,14 @@ class Import::FogbugzController < Import::BaseController
     user_map = params[:users]
 
     unless user_map.is_a?(Hash) && user_map.all? { |k, v| !v[:name].blank? }
-      flash.now[:alert] = 'All users must have a name.'
+      flash.now[:alert] = "All users must have a name."
 
-      return render 'new_user_map'
+      return render "new_user_map"
     end
 
     session[:fogbugz_user_map] = user_map
 
-    flash[:notice] = 'The user map has been saved. Continue by selecting the projects you want to import.'
+    flash[:notice] = "The user map has been saved. Continue by selecting the projects you want to import."
 
     redirect_to status_import_fogbugz_path
   end
@@ -49,7 +49,7 @@ class Import::FogbugzController < Import::BaseController
 
     @repos = client.repos
 
-    @already_added_projects = find_already_added_projects('fogbugz')
+    @already_added_projects = find_already_added_projects("fogbugz")
     already_added_projects_names = @already_added_projects.pluck(:import_source)
 
     @repos.reject! { |repo| already_added_projects_names.include? repo.name }
@@ -57,12 +57,12 @@ class Import::FogbugzController < Import::BaseController
   # rubocop: enable CodeReuse/ActiveRecord
 
   def jobs
-    render json: find_jobs('fogbugz')
+    render json: find_jobs("fogbugz")
   end
 
   def create
     repo = client.repo(params[:repo_id])
-    fb_session = { uri: session[:fogbugz_uri], token: session[:fogbugz_token] }
+    fb_session = {uri: session[:fogbugz_uri], token: session[:fogbugz_token]}
     umap = session[:fogbugz_user_map] || client.user_map
 
     project = Gitlab::FogbugzImport::ProjectCreator.new(repo, fb_session, current_user.namespace, current_user, umap).execute
@@ -70,7 +70,7 @@ class Import::FogbugzController < Import::BaseController
     if project.persisted?
       render json: ProjectSerializer.new.represent(project)
     else
-      render json: { errors: project_save_error(project) }, status: :unprocessable_entity
+      render json: {errors: project_save_error(project)}, status: :unprocessable_entity
     end
   end
 

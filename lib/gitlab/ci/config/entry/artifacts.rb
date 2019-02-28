@@ -16,7 +16,7 @@ module Gitlab
 
           attributes ALLOWED_KEYS
 
-          entry :reports, Entry::Reports, description: 'Report-type artifacts.'
+          entry :reports, Entry::Reports, description: "Report-type artifacts."
 
           validations do
             validates :config, type: Hash
@@ -28,9 +28,9 @@ module Gitlab
               validates :paths, array_of_strings: true
               validates :reports, type: Hash
               validates :when,
-                inclusion: { in: %w[on_success on_failure always],
-                             message: 'should be on_success, on_failure ' \
-                                      'or always' }
+                inclusion: {in: %w[on_success on_failure always],
+                            message: "should be on_success, on_failure " \
+                                      "or always",}
               validates :expire_in, duration: true
             end
           end

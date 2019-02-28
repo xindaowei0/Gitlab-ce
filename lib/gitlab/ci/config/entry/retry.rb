@@ -8,26 +8,26 @@ module Gitlab
         # Entry that represents a retry config for a job.
         #
         class Retry < ::Gitlab::Config::Entry::Simplifiable
-          strategy :SimpleRetry, if: -> (config) { config.is_a?(Integer) }
-          strategy :FullRetry, if: -> (config) { config.is_a?(Hash) }
+          strategy :SimpleRetry, if: ->(config) { config.is_a?(Integer) }
+          strategy :FullRetry, if: ->(config) { config.is_a?(Hash) }
 
           class SimpleRetry < ::Gitlab::Config::Entry::Node
             include ::Gitlab::Config::Entry::Validatable
 
             validations do
-              validates :config, numericality: { only_integer: true,
-                                                 greater_than_or_equal_to: 0,
-                                                 less_than_or_equal_to: 2 }
+              validates :config, numericality: {only_integer: true,
+                                                greater_than_or_equal_to: 0,
+                                                less_than_or_equal_to: 2,}
             end
 
             def value
               {
-                max: config
+                max: config,
               }
             end
 
             def location
-              'retry'
+              "retry"
             end
           end
 
@@ -42,22 +42,22 @@ module Gitlab
               validates :config, allowed_keys: ALLOWED_KEYS
 
               with_options allow_nil: true do
-                validates :max, numericality: { only_integer: true,
-                                                greater_than_or_equal_to: 0,
-                                                less_than_or_equal_to: 2 }
+                validates :max, numericality: {only_integer: true,
+                                               greater_than_or_equal_to: 0,
+                                               less_than_or_equal_to: 2,}
 
                 validates :when, array_of_strings_or_string: true
                 validates :when,
-                          allowed_array_values: { in: FullRetry.possible_retry_when_values },
-                          if: -> (config) { config.when.is_a?(Array) }
+                  allowed_array_values: {in: FullRetry.possible_retry_when_values},
+                  if: ->(config) { config.when.is_a?(Array) }
                 validates :when,
-                          inclusion: { in: FullRetry.possible_retry_when_values },
-                          if: -> (config) { config.when.is_a?(String) }
+                  inclusion: {in: FullRetry.possible_retry_when_values},
+                  if: ->(config) { config.when.is_a?(String) }
               end
             end
 
             def self.possible_retry_when_values
-              @possible_retry_when_values ||= ::Ci::Build.failure_reasons.keys.map(&:to_s) + ['always']
+              @possible_retry_when_values ||= ::Ci::Build.failure_reasons.keys.map(&:to_s) + ["always"]
             end
 
             def value
@@ -69,7 +69,7 @@ module Gitlab
             end
 
             def location
-              'retry'
+              "retry"
             end
           end
 
@@ -79,7 +79,7 @@ module Gitlab
             end
 
             def location
-              'retry config'
+              "retry config"
             end
           end
         end

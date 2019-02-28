@@ -1,9 +1,8 @@
-# coding: utf-8
 # frozen_string_literal: true
 
 module Gitlab
   module Profiler
-    FILTERED_STRING = '[FILTERED]'.freeze
+    FILTERED_STRING = "[FILTERED]"
 
     IGNORE_BACKTRACES = %w[
       lib/gitlab/i18n.rb
@@ -43,11 +42,11 @@ module Gitlab
 
       if post_data
         verb = :post
-        headers['Content-Type'] = 'application/json'
+        headers["Content-Type"] = "application/json"
       end
 
       if private_token
-        headers['Private-Token'] = private_token
+        headers["Private-Token"] = private_token
         user = nil # private_token overrides user
       end
 
@@ -57,21 +56,21 @@ module Gitlab
 
       # Make an initial call for an asset path in development mode to avoid
       # sprockets dominating the profiler output.
-      ActionController::Base.helpers.asset_path('katex.css') if Rails.env.development?
+      ActionController::Base.helpers.asset_path("katex.css") if Rails.env.development?
 
       # Rails loads internationalization files lazily the first time a
       # translation is needed. Running this prevents this overhead from showing
       # up in profiles.
-      ::I18n.t('.')[:test_string]
+      ::I18n.t(".")[:test_string]
 
       # Remove API route mounting from the profile.
-      app.get('/api/v4/users')
+      app.get("/api/v4/users")
 
-      result = with_custom_logger(logger) do
+      result = with_custom_logger(logger) {
         with_user(user) do
           RubyProf.profile { app.public_send(verb, url, post_data, headers) } # rubocop:disable GitlabSecurity/PublicSend
         end
-      end
+      }
 
       RequestStore.end!
 
@@ -103,7 +102,7 @@ module Gitlab
             super
 
             Gitlab::Profiler.clean_backtrace(caller).each do |caller_line|
-              stripped_caller_line = caller_line.sub("#{Rails.root}/", '')
+              stripped_caller_line = caller_line.sub("#{Rails.root}/", "")
 
               super("  ↳ #{stripped_caller_line}")
             end
@@ -158,18 +157,18 @@ module Gitlab
     def self.log_load_times_by_model(logger)
       return unless logger.respond_to?(:load_times_by_model)
 
-      summarised_load_times = logger.load_times_by_model.to_a.map do |(model, times)|
+      summarised_load_times = logger.load_times_by_model.to_a.map { |(model, times)|
         [model, times.count, times.sum]
-      end
+      }
 
-      summarised_load_times.sort_by(&:last).reverse.each do |(model, query_count, time)|
+      summarised_load_times.sort_by(&:last).reverse_each do |(model, query_count, time)|
         logger.info("#{model} total (#{query_count}): #{time.round(2)}ms")
       end
     end
     # rubocop: enable CodeReuse/ActiveRecord
 
     def self.print_by_total_time(result, options = {})
-      default_options = { sort_method: :total_time }
+      default_options = {sort_method: :total_time}
 
       Gitlab::Profiler::TotalTimeFlatPrinter.new(result).print(STDOUT, default_options.merge(options))
     end

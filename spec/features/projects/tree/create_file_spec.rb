@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'Multi-file editor new file', :js do
+describe "Multi-file editor new file", :js do
   let(:user) { create(:user) }
   let(:project) { create(:project, :repository) }
 
@@ -12,35 +12,35 @@ describe 'Multi-file editor new file', :js do
 
     wait_for_requests
 
-    click_link('Web IDE')
+    click_link("Web IDE")
 
     wait_for_requests
   end
 
   after do
-    set_cookie('new_repo', 'false')
+    set_cookie("new_repo", "false")
   end
 
-  it 'creates file in current directory' do
-    first('.ide-tree-actions button').click
+  it "creates file in current directory" do
+    first(".ide-tree-actions button").click
 
-    page.within('.modal') do
-      find('.form-control').set('file name')
+    page.within(".modal") do
+      find(".form-control").set("file name")
 
-      click_button('Create file')
+      click_button("Create file")
     end
 
     wait_for_requests
 
-    find('.js-ide-commit-mode').click
+    find(".js-ide-commit-mode").click
 
-    find('.multi-file-commit-list-item').hover
-    click_button 'Stage'
+    find(".multi-file-commit-list-item").hover
+    click_button "Stage"
 
-    fill_in('commit-message', with: 'commit message ide')
+    fill_in("commit-message", with: "commit message ide")
 
-    click_button('Commit')
+    click_button("Commit")
 
-    expect(page).to have_content('file name')
+    expect(page).to have_content("file name")
   end
 end

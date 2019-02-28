@@ -8,11 +8,11 @@ module Shoulda
       def self.serialized_attributes_for(model)
         if defined?(::ActiveRecord::Type::Serialized)
           # Rails 5+
-          serialized_columns = model.columns.select do |column|
+          serialized_columns = model.columns.select { |column|
             model.type_for_attribute(column.name).is_a?(
               ::ActiveRecord::Type::Serialized
             )
-          end
+          }
 
           serialized_columns.inject({}) do |hash, column| # rubocop:disable Style/EachWithObject
             hash[column.name.to_s] = model.type_for_attribute(column.name).coder

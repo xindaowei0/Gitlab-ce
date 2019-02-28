@@ -1,10 +1,10 @@
-require 'spec_helper'
+require "spec_helper"
 
 # rubocop:disable RSpec/FactoriesInMigrationSpecs
 describe Gitlab::BackgroundMigration::MovePersonalSnippetFiles do
-  let(:test_dir) { File.join(Rails.root, 'tmp', 'tests', 'move_snippet_files_test') }
-  let(:old_uploads_dir) { File.join('uploads', 'system', 'personal_snippet') }
-  let(:new_uploads_dir) { File.join('uploads', '-', 'system', 'personal_snippet') }
+  let(:test_dir) { File.join(Rails.root, "tmp", "tests", "move_snippet_files_test") }
+  let(:old_uploads_dir) { File.join("uploads", "system", "personal_snippet") }
+  let(:new_uploads_dir) { File.join("uploads", "-", "system", "personal_snippet") }
   let(:snippet) do
     snippet = create(:personal_snippet)
     create_upload_for_snippet(snippet)
@@ -18,17 +18,17 @@ describe Gitlab::BackgroundMigration::MovePersonalSnippetFiles do
     allow(migration).to receive(:base_directory) { test_dir }
   end
 
-  describe '#perform' do
-    it 'moves the file on the disk'  do
-      expected_path = File.join(test_dir, new_uploads_dir, snippet.id.to_s, "secret#{snippet.id}", 'upload.txt')
+  describe "#perform" do
+    it "moves the file on the disk"  do
+      expected_path = File.join(test_dir, new_uploads_dir, snippet.id.to_s, "secret#{snippet.id}", "upload.txt")
 
       migration.perform(old_uploads_dir, new_uploads_dir)
 
       expect(File.exist?(expected_path)).to be_truthy
     end
 
-    it 'updates the markdown of the snippet' do
-      expected_path = File.join(new_uploads_dir, snippet.id.to_s, "secret#{snippet.id}", 'upload.txt')
+    it "updates the markdown of the snippet" do
+      expected_path = File.join(new_uploads_dir, snippet.id.to_s, "secret#{snippet.id}", "upload.txt")
       expected_markdown = "[an upload](#{expected_path})"
 
       migration.perform(old_uploads_dir, new_uploads_dir)
@@ -36,8 +36,8 @@ describe Gitlab::BackgroundMigration::MovePersonalSnippetFiles do
       expect(snippet.reload.description).to eq(expected_markdown)
     end
 
-    it 'updates the markdown of notes' do
-      expected_path = File.join(new_uploads_dir, snippet.id.to_s, "secret#{snippet.id}", 'upload.txt')
+    it "updates the markdown of notes" do
+      expected_path = File.join(new_uploads_dir, snippet.id.to_s, "secret#{snippet.id}", "upload.txt")
       expected_markdown = "with [an upload](#{expected_path})"
 
       note = create(:note_on_personal_snippet, noteable: snippet, note: "with #{markdown_linking_file(snippet)}")
@@ -61,7 +61,7 @@ describe Gitlab::BackgroundMigration::MovePersonalSnippetFiles do
 
   def path_for_file_in_snippet(snippet)
     secret = "secret#{snippet.id}"
-    filename = 'upload.txt'
+    filename = "upload.txt"
 
     File.join(secret, filename)
   end

@@ -5,7 +5,7 @@ class MigrateForbiddenRedirectUris < ActiveRecord::Migration[4.2]
 
   DOWNTIME = false
   FORBIDDEN_SCHEMES = %w[data:// vbscript:// javascript://]
-  NEW_URI = 'http://forbidden-scheme-has-been-overwritten'
+  NEW_URI = "http://forbidden-scheme-has-been-overwritten"
 
   disable_ddl_transaction!
 
@@ -22,9 +22,9 @@ class MigrateForbiddenRedirectUris < ActiveRecord::Migration[4.2]
 
   def update_forbidden_uris(table_name)
     update_column_in_batches(table_name, :redirect_uri, NEW_URI) do |table, query|
-      where_clause = FORBIDDEN_SCHEMES.map do |scheme|
+      where_clause = FORBIDDEN_SCHEMES.map { |scheme|
         table[:redirect_uri].matches("#{scheme}%")
-      end.inject(&:or)
+      }.inject(&:or)
 
       query.where(where_clause)
     end

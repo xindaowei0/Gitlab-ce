@@ -3,16 +3,16 @@
 module Resolvers
   class MergeRequestsResolver < BaseResolver
     argument :iid, GraphQL::ID_TYPE,
-              required: false,
-              description: 'The IID of the merge request, e.g., "1"'
+      required: false,
+      description: 'The IID of the merge request, e.g., "1"'
 
     argument :iids, [GraphQL::ID_TYPE],
-              required: false,
-              description: 'The list of IIDs of issues, e.g., [1, 2]'
+      required: false,
+      description: "The list of IIDs of issues, e.g., [1, 2]"
 
     type Types::MergeRequestType, null: true
 
-    alias_method :project, :object
+    alias project object
 
     def resolve(**args)
       return unless project.present?

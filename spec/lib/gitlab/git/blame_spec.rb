@@ -1,20 +1,19 @@
-# coding: utf-8
 require "spec_helper"
 
 describe Gitlab::Git::Blame, :seed_helper do
-  let(:repository) { Gitlab::Git::Repository.new('default', TEST_REPO_PATH, '', 'group/project') }
+  let(:repository) { Gitlab::Git::Repository.new("default", TEST_REPO_PATH, "", "group/project") }
   let(:blame) do
     Gitlab::Git::Blame.new(repository, SeedRepo::Commit::ID, "CONTRIBUTING.md")
   end
 
-  describe 'blaming a file' do
+  describe "blaming a file" do
     context "each count" do
       it do
         data = []
         blame.each do |commit, line|
           data << {
             commit: commit,
-            line: line
+            line: line,
           }
         end
 
@@ -30,12 +29,12 @@ describe Gitlab::Git::Blame, :seed_helper do
         Gitlab::Git::Blame.new(repository, SeedRepo::EncodingCommit::ID, "encoding/iso8859.txt")
       end
 
-      it 'converts to UTF-8' do
+      it "converts to UTF-8" do
         data = []
         blame.each do |commit, line|
           data << {
             commit: commit,
-            line: line
+            line: line,
           }
         end
 
@@ -51,13 +50,13 @@ describe Gitlab::Git::Blame, :seed_helper do
         Gitlab::Git::Blame.new(repository, SeedRepo::EncodingCommit::ID, "encoding/iso8859.txt")
       end
 
-      it 'converts to UTF-8' do
+      it "converts to UTF-8" do
         expect(CharlockHolmes::EncodingDetector).to receive(:detect).and_return(nil)
         data = []
         blame.each do |commit, line|
           data << {
             commit: commit,
-            line: line
+            line: line,
           }
         end
 

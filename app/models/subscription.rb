@@ -7,5 +7,5 @@ class Subscription < ActiveRecord::Base
 
   validates :user, :subscribable, presence: true
 
-  validates :project_id, uniqueness: { scope: [:subscribable_id, :subscribable_type, :user_id] }
+  validates :project_id, uniqueness: {scope: [:subscribable_id, :subscribable_type, :user_id]}
 end

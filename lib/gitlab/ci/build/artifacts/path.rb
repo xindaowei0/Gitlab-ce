@@ -6,7 +6,7 @@ module Gitlab
       module Artifacts
         class Path
           def initialize(path)
-            @path = path.dup.force_encoding('UTF-8')
+            @path = path.dup.force_encoding("UTF-8")
           end
 
           def valid?
@@ -14,25 +14,25 @@ module Gitlab
           end
 
           def directory?
-            @path.end_with?('/')
+            @path.end_with?("/")
           end
 
           def name
-            @path.split('/').last.to_s
+            @path.split("/").last.to_s
           end
 
           def nodes
-            @path.count('/')
+            @path.count("/")
           end
 
           def to_s
             @path.tap do |path|
               unless nonzero?
-                raise ArgumentError, 'Path contains zero byte character!'
+                raise ArgumentError, "Path contains zero byte character!"
               end
 
               unless utf8?
-                raise ArgumentError, 'Path contains non-UTF-8 byte sequence!'
+                raise ArgumentError, "Path contains non-UTF-8 byte sequence!"
               end
             end
           end

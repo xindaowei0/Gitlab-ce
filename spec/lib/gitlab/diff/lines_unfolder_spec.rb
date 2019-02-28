@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::Diff::LinesUnfolder do
   let(:raw_diff) do
@@ -210,19 +210,19 @@ describe Gitlab::Diff::LinesUnfolder do
 
   subject { described_class.new(diff_file, position) }
 
-  context 'position requires a middle expansion and new match lines' do
+  context "position requires a middle expansion and new match lines" do
     let(:position) do
       Gitlab::Diff::Position.new(base_sha: "1c59dfa64afbea8c721bb09a06a9d326c952ea19",
                                  start_sha: "1c59dfa64afbea8c721bb09a06a9d326c952ea19",
                                  head_sha: "1487062132228de836236c522fe52fed4980a46c",
                                  old_path: "build-aux/flatpak/org.gnome.Nautilus.json",
                                  new_path: "build-aux/flatpak/org.gnome.Nautilus.json",
-                                 position_type:  "text",
+                                 position_type: "text",
                                  old_line: 43,
                                  new_line: 40)
     end
 
-    context 'blob lines' do
+    context "blob lines" do
       let(:expected_blob_lines) do
         [[40, 40, "             \"config-opts\": [ \"--disable-introspection\" ],"],
          [41, 41, "             \"sources\": ["],
@@ -230,10 +230,10 @@ describe Gitlab::Diff::LinesUnfolder do
          [43, 43, "                     \"type\": \"git\","],
          [44, 44, "                     \"url\": \"https://git.gnome.org/browse/gexiv2\""],
          [45, 45, "                 }"],
-         [46, 46, "             ]"]]
+         [46, 46, "             ]"],]
       end
 
-      it 'returns the extracted blob lines correctly' do
+      it "returns the extracted blob lines correctly" do
         extracted_lines = subject.blob_lines
 
         expect(extracted_lines.size).to eq(7)
@@ -244,7 +244,7 @@ describe Gitlab::Diff::LinesUnfolder do
       end
     end
 
-    context 'diff lines' do
+    context "diff lines" do
       let(:expected_diff_lines) do
         [[7, 7, "@@ -7,9 +7,6 @@"],
          [7, 7, "     \"tags\": [\"devel\", \"development\", \"nightly\"],"],
@@ -292,10 +292,10 @@ describe Gitlab::Diff::LinesUnfolder do
          [90, 83, "-            ],"],
          [91, 83, "             \"sources\": ["],
          [92, 84, "                 {"],
-         [93, 85, "                     \"type\": \"git\","]]
+         [93, 85, "                     \"type\": \"git\","],]
       end
 
-      it 'return merge of blob lines with diff lines correctly' do
+      it "return merge of blob lines with diff lines correctly" do
         new_diff_lines = subject.unfolded_diff_lines
 
         expected_diff_lines.each_with_index do |expected_line, i|
@@ -305,13 +305,13 @@ describe Gitlab::Diff::LinesUnfolder do
         end
       end
 
-      it 'merged lines have correct line codes' do
+      it "merged lines have correct line codes" do
         new_diff_lines = subject.unfolded_diff_lines
 
         new_diff_lines.each_with_index do |line, i|
           old_pos, new_pos = expected_diff_lines[i][0], expected_diff_lines[i][1]
 
-          unless line.type == 'match'
+          unless line.type == "match"
             expect(line.line_code).to eq(Gitlab::Git.diff_line_code(diff_file.file_path, new_pos, old_pos))
           end
         end
@@ -319,27 +319,27 @@ describe Gitlab::Diff::LinesUnfolder do
     end
   end
 
-  context 'position requires a middle expansion and no top match line' do
+  context "position requires a middle expansion and no top match line" do
     let(:position) do
       Gitlab::Diff::Position.new(base_sha: "1c59dfa64afbea8c721bb09a06a9d326c952ea19",
                                  start_sha: "1c59dfa64afbea8c721bb09a06a9d326c952ea19",
                                  head_sha: "1487062132228de836236c522fe52fed4980a46c",
                                  old_path: "build-aux/flatpak/org.gnome.Nautilus.json",
                                  new_path: "build-aux/flatpak/org.gnome.Nautilus.json",
-                                 position_type:  "text",
+                                 position_type: "text",
                                  old_line: 16,
                                  new_line: 17)
     end
 
-    context 'blob lines' do
+    context "blob lines" do
       let(:expected_blob_lines) do
         [[16, 16, "         \"--filesystem=xdg-run/dconf\", \"--filesystem=~/.config/dconf:ro\","],
          [17, 17, "         \"--talk-name=ca.desrt.dconf\", \"--env=DCONF_USER_CONFIG_DIR=.config/dconf\""],
          [18, 18, "     ],"],
-         [19, 19, "     \"cleanup\": [ \"/include\", \"/share/bash-completion\" ],"]]
+         [19, 19, "     \"cleanup\": [ \"/include\", \"/share/bash-completion\" ],"],]
       end
 
-      it 'returns the extracted blob lines correctly' do
+      it "returns the extracted blob lines correctly" do
         extracted_lines = subject.blob_lines
 
         expect(extracted_lines.size).to eq(4)
@@ -350,7 +350,7 @@ describe Gitlab::Diff::LinesUnfolder do
       end
     end
 
-    context 'diff lines' do
+    context "diff lines" do
       let(:expected_diff_lines) do
         [[7, 7, "@@ -7,9 +7,6 @@"],
          [7, 7, "     \"tags\": [\"devel\", \"development\", \"nightly\"],"],
@@ -393,10 +393,10 @@ describe Gitlab::Diff::LinesUnfolder do
          [90, 83, "-            ],"],
          [91, 83, "             \"sources\": ["],
          [92, 84, "                 {"],
-         [93, 85, "                     \"type\": \"git\","]]
+         [93, 85, "                     \"type\": \"git\","],]
       end
 
-      it 'return merge of blob lines with diff lines correctly' do
+      it "return merge of blob lines with diff lines correctly" do
         new_diff_lines = subject.unfolded_diff_lines
 
         expected_diff_lines.each_with_index do |expected_line, i|
@@ -406,13 +406,13 @@ describe Gitlab::Diff::LinesUnfolder do
         end
       end
 
-      it 'merged lines have correct line codes' do
+      it "merged lines have correct line codes" do
         new_diff_lines = subject.unfolded_diff_lines
 
         new_diff_lines.each_with_index do |line, i|
           old_pos, new_pos = expected_diff_lines[i][0], expected_diff_lines[i][1]
 
-          unless line.type == 'match'
+          unless line.type == "match"
             expect(line.line_code).to eq(Gitlab::Git.diff_line_code(diff_file.file_path, new_pos, old_pos))
           end
         end
@@ -420,27 +420,27 @@ describe Gitlab::Diff::LinesUnfolder do
     end
   end
 
-  context 'position requires a middle expansion and no bottom match line' do
+  context "position requires a middle expansion and no bottom match line" do
     let(:position) do
       Gitlab::Diff::Position.new(base_sha: "1c59dfa64afbea8c721bb09a06a9d326c952ea19",
                                  start_sha: "1c59dfa64afbea8c721bb09a06a9d326c952ea19",
                                  head_sha: "1487062132228de836236c522fe52fed4980a46c",
                                  old_path: "build-aux/flatpak/org.gnome.Nautilus.json",
                                  new_path: "build-aux/flatpak/org.gnome.Nautilus.json",
-                                 position_type:  "text",
+                                 position_type: "text",
                                  old_line: 82,
                                  new_line: 79)
     end
 
-    context 'blob lines' do
+    context "blob lines" do
       let(:expected_blob_lines) do
         [[79, 79, "                 }"],
          [80, 80, "             ]"],
          [81, 81, "         },"],
-         [82, 82, "         {"]]
+         [82, 82, "         {"],]
       end
 
-      it 'returns the extracted blob lines correctly' do
+      it "returns the extracted blob lines correctly" do
         extracted_lines = subject.blob_lines
 
         expect(extracted_lines.size).to eq(4)
@@ -451,7 +451,7 @@ describe Gitlab::Diff::LinesUnfolder do
       end
     end
 
-    context 'diff lines' do
+    context "diff lines" do
       let(:expected_diff_lines) do
         [[7, 7, "@@ -7,9 +7,6 @@"],
          [7, 7, "     \"tags\": [\"devel\", \"development\", \"nightly\"],"],
@@ -494,10 +494,10 @@ describe Gitlab::Diff::LinesUnfolder do
          [90, 83, "-            ],"],
          [91, 83, "             \"sources\": ["],
          [92, 84, "                 {"],
-         [93, 85, "                     \"type\": \"git\","]]
+         [93, 85, "                     \"type\": \"git\","],]
       end
 
-      it 'return merge of blob lines with diff lines correctly' do
+      it "return merge of blob lines with diff lines correctly" do
         new_diff_lines = subject.unfolded_diff_lines
 
         expected_diff_lines.each_with_index do |expected_line, i|
@@ -507,13 +507,13 @@ describe Gitlab::Diff::LinesUnfolder do
         end
       end
 
-      it 'merged lines have correct line codes' do
+      it "merged lines have correct line codes" do
         new_diff_lines = subject.unfolded_diff_lines
 
         new_diff_lines.each_with_index do |line, i|
           old_pos, new_pos = expected_diff_lines[i][0], expected_diff_lines[i][1]
 
-          unless line.type == 'match'
+          unless line.type == "match"
             expect(line.line_code).to eq(Gitlab::Git.diff_line_code(diff_file.file_path, new_pos, old_pos))
           end
         end
@@ -521,7 +521,7 @@ describe Gitlab::Diff::LinesUnfolder do
     end
   end
 
-  context 'position requires a short top expansion' do
+  context "position requires a short top expansion" do
     let(:position) do
       Gitlab::Diff::Position.new(base_sha: "1c59dfa64afbea8c721bb09a06a9d326c952ea19",
                                  start_sha: "1c59dfa64afbea8c721bb09a06a9d326c952ea19",
@@ -533,15 +533,15 @@ describe Gitlab::Diff::LinesUnfolder do
                                  new_line: 6)
     end
 
-    context 'blob lines' do
+    context "blob lines" do
       let(:expected_blob_lines) do
         [[3, 3, "     \"runtime\": \"org.gnome.Platform\","],
          [4, 4, "     \"runtime-version\": \"master\","],
          [5, 5, "     \"sdk\": \"org.gnome.Sdk\","],
-         [6, 6, "     \"command\": \"nautilus\","]]
+         [6, 6, "     \"command\": \"nautilus\","],]
       end
 
-      it 'returns the extracted blob lines correctly' do
+      it "returns the extracted blob lines correctly" do
         extracted_lines = subject.blob_lines
 
         expect(extracted_lines.size).to eq(4)
@@ -552,7 +552,7 @@ describe Gitlab::Diff::LinesUnfolder do
       end
     end
 
-    context 'diff lines' do
+    context "diff lines" do
       let(:expected_diff_lines) do
         # New match line
         [[3, 3, "@@ -3,4+3,4 @@"],
@@ -592,10 +592,10 @@ describe Gitlab::Diff::LinesUnfolder do
          [90, 83, "-            ],"],
          [91, 83, "             \"sources\": ["],
          [92, 84, "                 {"],
-         [93, 85, "                     \"type\": \"git\","]]
+         [93, 85, "                     \"type\": \"git\","],]
       end
 
-      it 'return merge of blob lines with diff lines correctly' do
+      it "return merge of blob lines with diff lines correctly" do
         new_diff_lines = subject.unfolded_diff_lines
 
         expected_diff_lines.each_with_index do |expected_line, i|
@@ -605,13 +605,13 @@ describe Gitlab::Diff::LinesUnfolder do
         end
       end
 
-      it 'merged lines have correct line codes' do
+      it "merged lines have correct line codes" do
         new_diff_lines = subject.unfolded_diff_lines
 
         new_diff_lines.each_with_index do |line, i|
           old_pos, new_pos = expected_diff_lines[i][0], expected_diff_lines[i][1]
 
-          unless line.type == 'match'
+          unless line.type == "match"
             expect(line.line_code).to eq(Gitlab::Git.diff_line_code(diff_file.file_path, new_pos, old_pos))
           end
         end
@@ -619,7 +619,7 @@ describe Gitlab::Diff::LinesUnfolder do
     end
   end
 
-  context 'position sits between two match lines (no expasion needed)' do
+  context "position sits between two match lines (no expasion needed)" do
     let(:position) do
       Gitlab::Diff::Position.new(base_sha: "1c59dfa64afbea8c721bb09a06a9d326c952ea19",
                                  start_sha: "1c59dfa64afbea8c721bb09a06a9d326c952ea19",
@@ -631,14 +631,14 @@ describe Gitlab::Diff::LinesUnfolder do
                                  new_line: 61)
     end
 
-    context 'diff lines' do
-      it 'returns nil' do
+    context "diff lines" do
+      it "returns nil" do
         expect(subject.unfolded_diff_lines).to be_nil
       end
     end
   end
 
-  context 'position requires bottom expansion and new match lines' do
+  context "position requires bottom expansion and new match lines" do
     let(:position) do
       Gitlab::Diff::Position.new(base_sha: "1c59dfa64afbea8c721bb09a06a9d326c952ea19",
                                  start_sha: "1c59dfa64afbea8c721bb09a06a9d326c952ea19",
@@ -650,7 +650,7 @@ describe Gitlab::Diff::LinesUnfolder do
                                  new_line: 99)
     end
 
-    context 'blob lines' do
+    context "blob lines" do
       let(:expected_blob_lines) do
         [[104, 104, "     \"sdk\": \"foo\","],
          [105, 105, "     \"command\": \"foo\","],
@@ -658,10 +658,10 @@ describe Gitlab::Diff::LinesUnfolder do
          [107, 107, "     \"desktop-file-name-prefix\": \"(Foo) \","],
          [108, 108, "     {"],
          [109, 109, "       \"buildsystem\": \"meson\","],
-         [110, 110, "       \"builddir\": true,"]]
+         [110, 110, "       \"builddir\": true,"],]
       end
 
-      it 'returns the extracted blob lines correctly' do
+      it "returns the extracted blob lines correctly" do
         extracted_lines = subject.blob_lines
 
         expect(extracted_lines.size).to eq(7)
@@ -672,7 +672,7 @@ describe Gitlab::Diff::LinesUnfolder do
       end
     end
 
-    context 'diff lines' do
+    context "diff lines" do
       let(:expected_diff_lines) do
         [[7, 7, "@@ -7,9 +7,6 @@"],
          [7, 7, "     \"tags\": [\"devel\", \"development\", \"nightly\"],"],
@@ -715,11 +715,11 @@ describe Gitlab::Diff::LinesUnfolder do
          [107, 99, "     \"desktop-file-name-prefix\": \"(Foo) \","],
          [108, 100, "     {"],
          [109, 101, "       \"buildsystem\": \"meson\","],
-         [110, 102, "       \"builddir\": true,"]]
+         [110, 102, "       \"builddir\": true,"],]
         # end
       end
 
-      it 'return merge of blob lines with diff lines correctly' do
+      it "return merge of blob lines with diff lines correctly" do
         new_diff_lines = subject.unfolded_diff_lines
 
         expected_diff_lines.each_with_index do |expected_line, i|
@@ -729,20 +729,20 @@ describe Gitlab::Diff::LinesUnfolder do
         end
       end
 
-      it 'merged lines have correct line codes' do
+      it "merged lines have correct line codes" do
         new_diff_lines = subject.unfolded_diff_lines
 
         new_diff_lines.each_with_index do |line, i|
           old_pos, new_pos = expected_diff_lines[i][0], expected_diff_lines[i][1]
 
-          unless line.type == 'match'
+          unless line.type == "match"
             expect(line.line_code).to eq(Gitlab::Git.diff_line_code(diff_file.file_path, new_pos, old_pos))
           end
         end
       end
     end
 
-    context 'position requires bottom expansion and no new match line' do
+    context "position requires bottom expansion and no new match line" do
       let(:position) do
         Gitlab::Diff::Position.new(base_sha: "1c59dfa64afbea8c721bb09a06a9d326c952ea19",
                                    start_sha: "1c59dfa64afbea8c721bb09a06a9d326c952ea19",
@@ -754,16 +754,16 @@ describe Gitlab::Diff::LinesUnfolder do
                                    new_line: 87)
       end
 
-      context 'blob lines' do
+      context "blob lines" do
         let(:expected_blob_lines) do
           [[94, 94, "                     \"url\": \"https://gitlab.gnome.org/GNOME/nautilus.git\""],
            [95, 95, "                 }"],
            [96, 96, "             ]"],
            [97, 97, "         }"],
-           [98, 98, "     ]"]]
+           [98, 98, "     ]"],]
         end
 
-        it 'returns the extracted blob lines correctly' do
+        it "returns the extracted blob lines correctly" do
           extracted_lines = subject.blob_lines
 
           expect(extracted_lines.size).to eq(5)
@@ -774,7 +774,7 @@ describe Gitlab::Diff::LinesUnfolder do
         end
       end
 
-      context 'diff lines' do
+      context "diff lines" do
         let(:expected_diff_lines) do
           [[7, 7, "@@ -7,9 +7,6 @@"],
            [7, 7, "     \"tags\": [\"devel\", \"development\", \"nightly\"],"],
@@ -814,11 +814,11 @@ describe Gitlab::Diff::LinesUnfolder do
            [95, 87, "                 }"],
            [96, 88, "             ]"],
            [97, 89, "         }"],
-           [98, 90, "     ]"]]
+           [98, 90, "     ]"],]
           # end
         end
 
-        it 'return merge of blob lines with diff lines correctly' do
+        it "return merge of blob lines with diff lines correctly" do
           new_diff_lines = subject.unfolded_diff_lines
 
           expected_diff_lines.each_with_index do |expected_line, i|
@@ -828,13 +828,13 @@ describe Gitlab::Diff::LinesUnfolder do
           end
         end
 
-        it 'merged lines have correct line codes' do
+        it "merged lines have correct line codes" do
           new_diff_lines = subject.unfolded_diff_lines
 
           new_diff_lines.each_with_index do |line, i|
             old_pos, new_pos = expected_diff_lines[i][0], expected_diff_lines[i][1]
 
-            unless line.type == 'match'
+            unless line.type == "match"
               expect(line.line_code).to eq(Gitlab::Git.diff_line_code(diff_file.file_path, new_pos, old_pos))
             end
           end

@@ -6,15 +6,15 @@ module Gitlab
 
     class << self
       def data(force_refresh: false)
-        Rails.cache.fetch('usage_data', force: force_refresh, expires_in: 2.weeks) { uncached_data }
+        Rails.cache.fetch("usage_data", force: force_refresh, expires_in: 2.weeks) { uncached_data }
       end
 
       def uncached_data
         license_usage_data.merge(system_usage_data)
-                          .merge(features_usage_data)
-                          .merge(components_usage_data)
-                          .merge(cycle_analytics_usage_data)
-                          .merge(usage_counters)
+          .merge(features_usage_data)
+          .merge(components_usage_data)
+          .merge(cycle_analytics_usage_data)
+          .merge(usage_counters)
       end
 
       def to_json(force_refresh: false)
@@ -29,7 +29,7 @@ module Gitlab
           installation_type: Gitlab::INSTALLATION_TYPE,
           active_user_count: count(User.active),
           recorded_at: Time.now,
-          edition: 'CE'
+          edition: "CE",
         }
 
         usage_data
@@ -80,8 +80,8 @@ module Gitlab
             milestones: count(Milestone),
             pages_domains: count(PagesDomain),
             projects: count(Project),
-            projects_imported_from_github: count(Project.where(import_type: 'github')),
-            projects_with_repositories_enabled: count(ProjectFeature.where('repository_access_level > ?', ProjectFeature::DISABLED)),
+            projects_imported_from_github: count(Project.where(import_type: "github")),
+            projects_with_repositories_enabled: count(ProjectFeature.where("repository_access_level > ?", ProjectFeature::DISABLED)),
             protected_branches: count(ProtectedBranch),
             releases: count(Release),
             remote_mirrors: count(RemoteMirror),
@@ -89,10 +89,10 @@ module Gitlab
             suggestions: count(Suggestion),
             todos: count(Todo),
             uploads: count(Upload),
-            web_hooks: count(WebHook)
+            web_hooks: count(WebHook),
           }
-          .merge(services_usage)
-          .merge(approximate_counts)
+            .merge(services_usage)
+            .merge(approximate_counts),
         }.tap do |data|
           if Feature.enabled?(:group_overview_security_dashboard)
             data[:counts][:user_preferences] = user_preferences_usage
@@ -118,21 +118,21 @@ module Gitlab
           mattermost_enabled: Gitlab.config.mattermost.enabled,
           omniauth_enabled: Gitlab::Auth.omniauth_enabled?,
           reply_by_email_enabled: Gitlab::IncomingEmail.enabled?,
-          signup_enabled: Gitlab::CurrentSettings.allow_signup?
+          signup_enabled: Gitlab::CurrentSettings.allow_signup?,
         }
       end
 
       def usage_counters
         {
-          web_ide_commits: Gitlab::WebIdeCommitsCounter.total_count
+          web_ide_commits: Gitlab::WebIdeCommitsCounter.total_count,
         }
       end
 
       def components_usage_data
         {
-          gitlab_pages: { enabled: Gitlab.config.pages.enabled, version: Gitlab::Pages::VERSION },
-          git: { version: Gitlab::Git.version },
-          database: { adapter: Gitlab::Database.adapter_name, version: Gitlab::Database.version }
+          gitlab_pages: {enabled: Gitlab.config.pages.enabled, version: Gitlab::Pages::VERSION},
+          git: {version: Gitlab::Git.version},
+          database: {adapter: Gitlab::Database.adapter_name, version: Gitlab::Database.version},
         }
       end
 
@@ -141,7 +141,7 @@ module Gitlab
         types = {
           SlackService: :projects_slack_notifications_active,
           SlackSlashCommandsService: :projects_slack_slash_active,
-          PrometheusService: :projects_prometheus_active
+          PrometheusService: :projects_prometheus_active,
         }
 
         results = count(Service.unscoped.where(type: types.keys, active: true).group(:type), fallback: Hash.new(-1))
@@ -159,9 +159,9 @@ module Gitlab
         )
 
         {
-          projects_jira_server_active: services['server'] || 0,
-          projects_jira_cloud_active: services['cloud'] || 0,
-          projects_jira_active: services['server'] == -1 ? -1 : services.values.sum
+          projects_jira_server_active: services["server"] || 0,
+          projects_jira_cloud_active: services["cloud"] || 0,
+          projects_jira_active: services["server"] == -1 ? -1 : services.values.sum,
         }
       end
 

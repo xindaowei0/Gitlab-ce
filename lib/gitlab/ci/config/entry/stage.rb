@@ -15,7 +15,7 @@ module Gitlab
           end
 
           def self.default
-            'test'
+            "test"
           end
         end
       end

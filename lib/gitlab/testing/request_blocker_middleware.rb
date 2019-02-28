@@ -46,7 +46,6 @@ module Gitlab
           sleep 0.2 if slow_requests?
           @app.call(env)
         end
-
       ensure
         decrement_active_requests
       end

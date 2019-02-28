@@ -13,9 +13,9 @@ module Gitlab
 
     def objects(scope, page = nil)
       case scope
-      when 'snippet_titles'
+      when "snippet_titles"
         snippet_titles.page(page).per(per_page)
-      when 'snippet_blobs'
+      when "snippet_blobs"
         snippet_blobs.page(page).per(per_page)
       else
         super(scope, nil, false)
@@ -34,18 +34,18 @@ module Gitlab
 
     # rubocop: disable CodeReuse/ActiveRecord
     def snippet_titles
-      limit_snippets.search(query).order('updated_at DESC').includes(:author)
+      limit_snippets.search(query).order("updated_at DESC").includes(:author)
     end
     # rubocop: enable CodeReuse/ActiveRecord
 
     # rubocop: disable CodeReuse/ActiveRecord
     def snippet_blobs
-      limit_snippets.search_code(query).order('updated_at DESC').includes(:author)
+      limit_snippets.search_code(query).order("updated_at DESC").includes(:author)
     end
     # rubocop: enable CodeReuse/ActiveRecord
 
     def default_scope
-      'snippet_blobs'
+      "snippet_blobs"
     end
   end
 end

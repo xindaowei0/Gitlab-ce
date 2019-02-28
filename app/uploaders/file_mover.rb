@@ -28,7 +28,7 @@ class FileMover
 
   def update_markdown
     updated_text = model.read_attribute(update_field)
-                        .gsub(temp_file_uploader.markdown_link, uploader.markdown_link)
+      .gsub(temp_file_uploader.markdown_link, uploader.markdown_link)
     model.update_attribute(update_field, updated_text)
   rescue
     revert

@@ -1,11 +1,11 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::Graphql::Loaders::BatchModelLoader do
-  describe '#find' do
+  describe "#find" do
     let(:issue) { create(:issue) }
     let(:user) { create(:user) }
 
-    it 'finds a model by id' do
+    it "finds a model by id" do
       issue_result = described_class.new(Issue, issue.id).find
       user_result = described_class.new(User, user.id).find
 
@@ -13,16 +13,16 @@ describe Gitlab::Graphql::Loaders::BatchModelLoader do
       expect(user_result.__sync).to eq(user)
     end
 
-    it 'only queries once per model' do
+    it "only queries once per model" do
       other_user = create(:user)
       user
       issue
 
-      expect do
+      expect {
         [described_class.new(User, other_user.id).find,
          described_class.new(User, user.id).find,
-         described_class.new(Issue, issue.id).find].map(&:__sync)
-      end.not_to exceed_query_limit(2)
+         described_class.new(Issue, issue.id).find,].map(&:__sync)
+      }.not_to exceed_query_limit(2)
     end
   end
 end

@@ -11,7 +11,7 @@ module Gitlab
 
       def initialize(params = {})
         super(params)
-        @y_label ||= 'Values'
+        @y_label ||= "Values"
       end
     end
   end

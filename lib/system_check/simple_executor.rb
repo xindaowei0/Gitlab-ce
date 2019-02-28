@@ -67,7 +67,7 @@ module SystemCheck
         print_check_failure(check_klass)
 
         if check.can_repair?
-          $stdout.print 'Trying to fix error automatically. ...'
+          $stdout.print "Trying to fix error automatically. ..."
 
           if check.repair!
             print_success
@@ -79,7 +79,7 @@ module SystemCheck
 
         check.show_error
       end
-    rescue StandardError => e
+    rescue => e
       $stdout.puts "Exception: #{e.message}".color(:red)
     end
 
@@ -98,11 +98,11 @@ module SystemCheck
     end
 
     def print_success
-      $stdout.puts 'Success'.color(:green)
+      $stdout.puts "Success".color(:green)
     end
 
     def print_failure
-      $stdout.puts 'Failed'.color(:red)
+      $stdout.puts "Failed".color(:red)
     end
 
     # Prints header content for the series of checks to be executed for this component
@@ -110,16 +110,16 @@ module SystemCheck
     # @param [String] component name of the component relative to the checks being executed
     def start_checking(component)
       $stdout.puts "Checking #{component.color(:yellow)} ..."
-      $stdout.puts ''
+      $stdout.puts ""
     end
 
     # Prints footer content for the series of checks executed for this component
     #
     # @param [String] component name of the component relative to the checks being executed
     def finished_checking(component)
-      $stdout.puts ''
-      $stdout.puts "Checking #{component.color(:yellow)} ... #{'Finished'.color(:green)}"
-      $stdout.puts ''
+      $stdout.puts ""
+      $stdout.puts "Checking #{component.color(:yellow)} ... #{"Finished".color(:green)}"
+      $stdout.puts ""
     end
   end
 end

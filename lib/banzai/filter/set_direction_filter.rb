@@ -7,7 +7,7 @@ module Banzai
       def call
         # select these elements just on top level of the document
         doc.xpath('p|h1|h2|h3|h4|h5|h6|ol|ul[not(@class="section-nav")]|blockquote|table').each do |el|
-          el['dir'] = 'auto'
+          el["dir"] = "auto"
         end
 
         doc

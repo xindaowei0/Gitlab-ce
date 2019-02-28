@@ -23,8 +23,8 @@ module QA
 
       attribute :project do
         Project.fabricate! do |resource|
-          resource.name = 'project-to-deploy'
-          resource.description = 'project for adding deploy token test'
+          resource.name = "project-to-deploy"
+          resource.description = "project for adding deploy token test"
         end
       end
 

@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'projects/pipeline_schedules/_pipeline_schedule' do
+describe "projects/pipeline_schedules/_pipeline_schedule" do
   let(:owner) { create(:user) }
   let(:maintainer) { create(:user) }
   let(:project) { create(:project) }
@@ -15,32 +15,32 @@ describe 'projects/pipeline_schedules/_pipeline_schedule' do
     allow(view).to receive(:can?).and_return(true)
   end
 
-  context 'taking ownership of schedule' do
-    context 'when non-owner is signed in' do
+  context "taking ownership of schedule" do
+    context "when non-owner is signed in" do
       let(:user) { maintainer }
 
       before do
         allow(view).to receive(:can?).with(maintainer, :take_ownership_pipeline_schedule, pipeline_schedule).and_return(true)
       end
 
-      it 'non-owner can take ownership of pipeline' do
+      it "non-owner can take ownership of pipeline" do
         render
 
-        expect(rendered).to have_link('Take ownership')
+        expect(rendered).to have_link("Take ownership")
       end
     end
 
-    context 'when owner is signed in' do
+    context "when owner is signed in" do
       let(:user) { owner }
 
       before do
         allow(view).to receive(:can?).with(owner, :take_ownership_pipeline_schedule, pipeline_schedule).and_return(false)
       end
 
-      it 'owner cannot take ownership of pipeline' do
+      it "owner cannot take ownership of pipeline" do
         render
 
-        expect(rendered).not_to have_link('Take ownership')
+        expect(rendered).not_to have_link("Take ownership")
       end
     end
   end

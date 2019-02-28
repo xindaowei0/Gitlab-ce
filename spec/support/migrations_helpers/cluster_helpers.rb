@@ -4,7 +4,7 @@ module MigrationHelpers
   module ClusterHelpers
     # Creates a list of cluster projects.
     def create_cluster_project_list(quantity)
-      group = namespaces_table.create(name: 'gitlab-org', path: 'gitlab-org')
+      group = namespaces_table.create(name: "gitlab-org", path: "gitlab-org")
 
       quantity.times do |id|
         create_cluster_project(group, id)
@@ -26,7 +26,7 @@ module MigrationHelpers
       )
 
       cluster = clusters_table.create(
-        name: 'test-cluster',
+        name: "test-cluster",
         cluster_type: 3,
         provider_type: :gcp,
         platform_type: :kubernetes
@@ -36,18 +36,18 @@ module MigrationHelpers
 
       provider_gcp_table.create!(
         gcp_project_id: "test-gcp-project-#{id}",
-        endpoint: '111.111.111.111',
+        endpoint: "111.111.111.111",
         cluster_id: cluster.id,
         status: 3,
         num_nodes: 1,
-        zone: 'us-central1-a'
+        zone: "us-central1-a"
       )
 
       platform_kubernetes_table.create(
         cluster_id: cluster.id,
-        api_url: 'https://kubernetes.example.com',
-        encrypted_token: 'a' * 40,
-        encrypted_token_iv: 'a' * 40
+        api_url: "https://kubernetes.example.com",
+        encrypted_token: "a" * 40,
+        encrypted_token_iv: "a" * 40
       )
     end
 

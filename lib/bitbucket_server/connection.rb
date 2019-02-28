@@ -4,8 +4,8 @@ module BitbucketServer
   class Connection
     include ActionView::Helpers::SanitizeHelper
 
-    DEFAULT_API_VERSION = '1.0'
-    SEPARATOR = '/'
+    DEFAULT_API_VERSION = "1.0"
+    SEPARATOR = "/"
 
     NETWORK_ERRORS = [
       SocketError,
@@ -15,7 +15,7 @@ module BitbucketServer
       Errno::EHOSTUNREACH,
       Net::OpenTimeout,
       Net::ReadTimeout,
-      Gitlab::HTTP::BlockedUrlError
+      Gitlab::HTTP::BlockedUrlError,
     ].freeze
 
     attr_reader :api_version, :base_uri, :username, :token
@@ -31,9 +31,9 @@ module BitbucketServer
 
     def get(path, extra_query = {})
       response = Gitlab::HTTP.get(build_url(path),
-                                  basic_auth: auth,
-                                  headers: accept_headers,
-                                  query: extra_query)
+        basic_auth: auth,
+        headers: accept_headers,
+        query: extra_query)
 
       check_errors!(response)
 
@@ -44,9 +44,9 @@ module BitbucketServer
 
     def post(path, body)
       response = Gitlab::HTTP.post(build_url(path),
-                                   basic_auth: auth,
-                                   headers: post_headers,
-                                   body: body)
+        basic_auth: auth,
+        headers: post_headers,
+        body: body)
 
       check_errors!(response)
 
@@ -63,9 +63,9 @@ module BitbucketServer
       url = delete_url(resource, path)
 
       response = Gitlab::HTTP.delete(url,
-                                     basic_auth: auth,
-                                     headers: post_headers,
-                                     body: body)
+        basic_auth: auth,
+        headers: post_headers,
+        body: body)
 
       check_errors!(response)
 
@@ -82,7 +82,7 @@ module BitbucketServer
 
       return if response.code >= 200 && response.code < 300
 
-      details = sanitize(response.parsed_response.dig('errors', 0, 'message'))
+      details = sanitize(response.parsed_response.dig("errors", 0, "message"))
       message = "Error #{response.code}"
       message += ": #{details}" if details
 
@@ -92,15 +92,15 @@ module BitbucketServer
     end
 
     def auth
-      @auth ||= { username: username, password: token }
+      @auth ||= {username: username, password: token}
     end
 
     def accept_headers
-      @accept_headers ||= { 'Accept' => 'application/json' }
+      @accept_headers ||= {"Accept" => "application/json"}
     end
 
     def post_headers
-      @post_headers ||= accept_headers.merge({ 'Content-Type' => 'application/json' })
+      @post_headers ||= accept_headers.merge({"Content-Type" => "application/json"})
     end
 
     def build_url(path)

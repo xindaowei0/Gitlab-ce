@@ -12,10 +12,10 @@ module Gitlab
           def satisfied_by?(pipeline, seed)
             variables = seed.to_resource.scoped_variables_hash
 
-            statements = @expressions.map do |statement|
+            statements = @expressions.map { |statement|
               ::Gitlab::Ci::Pipeline::Expression::Statement
                 .new(statement, variables)
-            end
+            }
 
             statements.any?(&:truthful?)
           end

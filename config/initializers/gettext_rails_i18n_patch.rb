@@ -1,6 +1,6 @@
-require 'gettext_i18n_rails/haml_parser'
-require 'gettext_i18n_rails_js/parser/javascript'
-require 'json'
+require "gettext_i18n_rails/haml_parser"
+require "gettext_i18n_rails_js/parser/javascript"
+require "json"
 
 VUE_TRANSLATE_REGEX = /((%[\w.-]+)(?:\s))?{{ (N|n|s)?__\((.*)\) }}/
 
@@ -34,7 +34,7 @@ module GettextI18nRailsJs
         [
           ".js",
           ".jsx",
-          ".vue"
+          ".vue",
         ].include? ::File.extname(file)
       end
 
@@ -64,7 +64,7 @@ class PoToJson
 
     generated = build_json_for(build_jed_for(@parsed))
     [
-      "window.translations = #{generated};"
+      "window.translations = #{generated};",
     ].join(" ")
   end
 end

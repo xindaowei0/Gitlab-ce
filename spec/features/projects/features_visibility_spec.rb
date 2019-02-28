@@ -1,27 +1,27 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'Edit Project Settings' do
+describe "Edit Project Settings" do
   let(:member) { create(:user) }
   let!(:project) { create(:project, :public, :repository) }
   let!(:issue) { create(:issue, project: project) }
   let(:non_member) { create(:user) }
 
-  describe 'project features visibility selectors', :js do
+  describe "project features visibility selectors", :js do
     before do
       project.add_maintainer(member)
       sign_in(member)
     end
 
-    tools = { builds: "pipelines", issues: "issues", wiki: "wiki", snippets: "snippets", merge_requests: "merge_requests" }
+    tools = {builds: "pipelines", issues: "issues", wiki: "wiki", snippets: "snippets", merge_requests: "merge_requests"}
 
     tools.each do |tool_name, shortcut_name|
       describe "feature #{tool_name}" do
-        it 'toggles visibility' do
+        it "toggles visibility" do
           visit edit_project_path(project)
 
           # disable by clicking toggle
           toggle_feature_off("project[project_feature_attributes][#{tool_name}_access_level]")
-          page.within('.sharing-permissions') do
+          page.within(".sharing-permissions") do
             find('input[value="Save changes"]').click
           end
           wait_for_requests
@@ -29,7 +29,7 @@ describe 'Edit Project Settings' do
 
           # re-enable by clicking toggle again
           toggle_feature_on("project[project_feature_attributes][#{tool_name}_access_level]")
-          page.within('.sharing-permissions') do
+          page.within(".sharing-permissions") do
             find('input[value="Save changes"]').click
           end
           wait_for_requests
@@ -38,25 +38,25 @@ describe 'Edit Project Settings' do
       end
     end
 
-    context 'When external issue tracker is enabled and issues enabled on project settings' do
-      it 'does not hide issues tab' do
+    context "When external issue tracker is enabled and issues enabled on project settings" do
+      it "does not hide issues tab" do
         allow_any_instance_of(Project).to receive(:external_issue_tracker).and_return(JiraService.new)
 
         visit project_path(project)
 
-        expect(page).to have_selector('.shortcuts-issues')
+        expect(page).to have_selector(".shortcuts-issues")
       end
     end
 
-    context 'When external issue tracker is enabled and issues disabled on project settings' do
-      it 'hides issues tab' do
+    context "When external issue tracker is enabled and issues disabled on project settings" do
+      it "hides issues tab" do
         project.issues_enabled = false
         project.save!
         allow_any_instance_of(Project).to receive(:external_issue_tracker).and_return(JiraService.new)
 
         visit project_path(project)
 
-        expect(page).not_to have_selector('.shortcuts-issues')
+        expect(page).not_to have_selector(".shortcuts-issues")
       end
     end
 
@@ -77,7 +77,7 @@ describe 'Edit Project Settings' do
     end
   end
 
-  describe 'project features visibility pages' do
+  describe "project features visibility pages" do
     let(:pipeline) { create(:ci_empty_pipeline, project: project) }
     let(:job) { create(:ci_build, pipeline: pipeline) }
 
@@ -87,16 +87,16 @@ describe 'Edit Project Settings' do
         issues: project_issues_path(project),
         wiki: project_wiki_path(project, :home),
         snippets: project_snippets_path(project),
-        merge_requests: project_merge_requests_path(project)
+        merge_requests: project_merge_requests_path(project),
       }
     end
 
-    context 'normal user' do
+    context "normal user" do
       before do
         sign_in(member)
       end
 
-      it 'renders 200 if tool is enabled' do
+      it "renders 200 if tool is enabled" do
         tools.each do |method_name, url|
           project.project_feature.update_attribute("#{method_name}_access_level", ProjectFeature::ENABLED)
           visit url
@@ -104,7 +104,7 @@ describe 'Edit Project Settings' do
         end
       end
 
-      it 'renders 404 if feature is disabled' do
+      it "renders 404 if feature is disabled" do
         tools.each do |method_name, url|
           project.project_feature.update_attribute("#{method_name}_access_level", ProjectFeature::DISABLED)
           visit url
@@ -112,7 +112,7 @@ describe 'Edit Project Settings' do
         end
       end
 
-      it 'renders 404 if feature is enabled only for team members' do
+      it "renders 404 if feature is enabled only for team members" do
         project.team.truncate
 
         tools.each do |method_name, url|
@@ -122,7 +122,7 @@ describe 'Edit Project Settings' do
         end
       end
 
-      it 'renders 200 if user is member of group' do
+      it "renders 200 if user is member of group" do
         group = create(:group)
         project.group = group
         project.save
@@ -137,13 +137,13 @@ describe 'Edit Project Settings' do
       end
     end
 
-    context 'admin user' do
+    context "admin user" do
       before do
         non_member.update_attribute(:admin, true)
         sign_in(non_member)
       end
 
-      it 'renders 404 if feature is disabled' do
+      it "renders 404 if feature is disabled" do
         tools.each do |method_name, url|
           project.project_feature.update_attribute("#{method_name}_access_level", ProjectFeature::DISABLED)
           visit url
@@ -151,7 +151,7 @@ describe 'Edit Project Settings' do
         end
       end
 
-      it 'renders 200 if feature is enabled only for team members' do
+      it "renders 200 if feature is enabled only for team members" do
         project.team.truncate
 
         tools.each do |method_name, url|
@@ -163,7 +163,7 @@ describe 'Edit Project Settings' do
     end
   end
 
-  describe 'repository visibility', :js do
+  describe "repository visibility", :js do
     before do
       project.add_maintainer(member)
       sign_in(member)
@@ -171,9 +171,9 @@ describe 'Edit Project Settings' do
     end
 
     it "disables repository related features" do
-      toggle_feature_off('project[project_feature_attributes][repository_access_level]')
+      toggle_feature_off("project[project_feature_attributes][repository_access_level]")
 
-      page.within('.sharing-permissions') do
+      page.within(".sharing-permissions") do
         click_button "Save changes"
       end
 
@@ -181,11 +181,11 @@ describe 'Edit Project Settings' do
     end
 
     it "shows empty features project homepage" do
-      toggle_feature_off('project[project_feature_attributes][repository_access_level]')
-      toggle_feature_off('project[project_feature_attributes][issues_access_level]')
-      toggle_feature_off('project[project_feature_attributes][wiki_access_level]')
+      toggle_feature_off("project[project_feature_attributes][repository_access_level]")
+      toggle_feature_off("project[project_feature_attributes][issues_access_level]")
+      toggle_feature_off("project[project_feature_attributes][wiki_access_level]")
 
-      page.within('.sharing-permissions') do
+      page.within(".sharing-permissions") do
         click_button "Save changes"
       end
       wait_for_requests
@@ -196,11 +196,11 @@ describe 'Edit Project Settings' do
     end
 
     it "hides project activity tabs" do
-      toggle_feature_off('project[project_feature_attributes][repository_access_level]')
-      toggle_feature_off('project[project_feature_attributes][issues_access_level]')
-      toggle_feature_off('project[project_feature_attributes][wiki_access_level]')
+      toggle_feature_off("project[project_feature_attributes][repository_access_level]")
+      toggle_feature_off("project[project_feature_attributes][issues_access_level]")
+      toggle_feature_off("project[project_feature_attributes][wiki_access_level]")
 
-      page.within('.sharing-permissions') do
+      page.within(".sharing-permissions") do
         click_button "Save changes"
       end
       wait_for_requests
@@ -217,7 +217,7 @@ describe 'Edit Project Settings' do
 
     # Regression spec for https://gitlab.com/gitlab-org/gitlab-ce/issues/25272
     it "hides comments activity tab only on disabled issues, merge requests and repository" do
-      toggle_feature_off('project[project_feature_attributes][issues_access_level]')
+      toggle_feature_off("project[project_feature_attributes][issues_access_level]")
 
       save_changes_and_check_activity_tab do
         expect(page).to have_content("Comments")
@@ -225,7 +225,7 @@ describe 'Edit Project Settings' do
 
       visit edit_project_path(project)
 
-      toggle_feature_off('project[project_feature_attributes][merge_requests_access_level]')
+      toggle_feature_off("project[project_feature_attributes][merge_requests_access_level]")
 
       save_changes_and_check_activity_tab do
         expect(page).to have_content("Comments")
@@ -233,7 +233,7 @@ describe 'Edit Project Settings' do
 
       visit edit_project_path(project)
 
-      toggle_feature_off('project[project_feature_attributes][repository_access_level]')
+      toggle_feature_off("project[project_feature_attributes][repository_access_level]")
 
       save_changes_and_check_activity_tab do
         expect(page).not_to have_content("Comments")
@@ -243,7 +243,7 @@ describe 'Edit Project Settings' do
     end
 
     def save_changes_and_check_activity_tab
-      page.within('.sharing-permissions') do
+      page.within(".sharing-permissions") do
         click_button "Save changes"
       end
       wait_for_requests
@@ -257,7 +257,7 @@ describe 'Edit Project Settings' do
   end
 
   # Regression spec for https://gitlab.com/gitlab-org/gitlab-ce/issues/24056
-  describe 'project statistic visibility' do
+  describe "project statistic visibility" do
     let!(:project) { create(:project, :private) }
 
     before do
@@ -267,7 +267,7 @@ describe 'Edit Project Settings' do
     end
 
     it "does not show project statistic for guest" do
-      expect(page).not_to have_selector('.project-stats')
+      expect(page).not_to have_selector(".project-stats")
     end
   end
 

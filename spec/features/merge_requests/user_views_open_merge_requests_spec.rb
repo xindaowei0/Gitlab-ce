@@ -1,18 +1,18 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'User views open merge requests' do
+describe "User views open merge requests" do
   set(:user) { create(:user) }
 
-  shared_examples_for 'shows merge requests' do
-    it 'shows merge requests' do
+  shared_examples_for "shows merge requests" do
+    it "shows merge requests" do
       expect(page).to have_content(project.name).and have_content(merge_request.source_project.name)
     end
   end
 
-  context 'when project is public' do
+  context "when project is public" do
     set(:project) { create(:project, :public, :repository) }
 
-    context 'when not signed in' do
+    context "when not signed in" do
       context "when the target branch is the project's default branch" do
         let!(:merge_request) { create(:merge_request, source_project: project, target_project: project) }
         let!(:closed_merge_request) { create(:closed_merge_request, source_project: project, target_project: project) }
@@ -21,15 +21,15 @@ describe 'User views open merge requests' do
           visit(project_merge_requests_path(project))
         end
 
-        include_examples 'shows merge requests'
+        include_examples "shows merge requests"
 
-        it 'shows open merge requests' do
+        it "shows open merge requests" do
           expect(page).to have_content(merge_request.title).and have_no_content(closed_merge_request.title)
         end
 
-        it 'does not show target branch name' do
+        it "does not show target branch name" do
           expect(page).to have_content(merge_request.title)
-          expect(find('.issuable-info')).not_to have_content(project.default_branch)
+          expect(find(".issuable-info")).not_to have_content(project.default_branch)
         end
       end
 
@@ -38,27 +38,27 @@ describe 'User views open merge requests' do
           create(:merge_request,
             source_project: project,
             target_project: project,
-            source_branch: 'fix',
-            target_branch: 'feature_conflict')
+            source_branch: "fix",
+            target_branch: "feature_conflict")
         end
 
         before do
           visit(project_merge_requests_path(project))
         end
 
-        it 'shows target branch name' do
+        it "shows target branch name" do
           expect(page).to have_content(merge_request.target_branch)
         end
       end
 
-      context 'when a merge request has pipelines' do
+      context "when a merge request has pipelines" do
         let!(:build) { create :ci_build, pipeline: pipeline }
 
         let(:merge_request) do
           create(:merge_request_with_diffs,
-          source_project: project,
-          target_project: project,
-          source_branch: 'merge-test')
+            source_project: project,
+            target_project: project,
+            source_branch: "merge-test")
         end
 
         let(:pipeline) do
@@ -75,15 +75,15 @@ describe 'User views open merge requests' do
           visit(project_merge_requests_path(project))
         end
 
-        it 'shows pipeline status' do
-          page.within('.mr-list') do
-            expect(page).to have_link('Pipeline: pending')
+        it "shows pipeline status" do
+          page.within(".mr-list") do
+            expect(page).to have_link("Pipeline: pending")
           end
         end
       end
     end
 
-    context 'when signed in' do
+    context "when signed in" do
       let!(:merge_request) { create(:merge_request, source_project: project, target_project: project) }
 
       before do
@@ -93,27 +93,27 @@ describe 'User views open merge requests' do
         visit(project_merge_requests_path(project))
       end
 
-      include_examples 'shows merge requests'
+      include_examples "shows merge requests"
 
-      it 'shows the new merge request button' do
-        expect(page).to have_link('New merge request')
+      it "shows the new merge request button" do
+        expect(page).to have_link("New merge request")
       end
 
-      context 'when the project is archived' do
+      context "when the project is archived" do
         let(:project) { create(:project, :public, :repository, :archived) }
 
-        it 'hides the new merge request button' do
-          expect(page).not_to have_link('New merge request')
+        it "hides the new merge request button" do
+          expect(page).not_to have_link("New merge request")
         end
       end
     end
   end
 
-  context 'when project is internal' do
+  context "when project is internal" do
     let!(:merge_request) { create(:merge_request, source_project: project, target_project: project) }
     set(:project) { create(:project, :internal, :repository) }
 
-    context 'when signed in' do
+    context "when signed in" do
       before do
         project.add_developer(user)
         sign_in(user)
@@ -121,7 +121,7 @@ describe 'User views open merge requests' do
         visit(project_merge_requests_path(project))
       end
 
-      include_examples 'shows merge requests'
+      include_examples "shows merge requests"
     end
   end
 end

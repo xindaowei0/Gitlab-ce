@@ -1,5 +1,5 @@
-require './spec/support/sidekiq'
-require './spec/support/helpers/test_env'
+require "./spec/support/sidekiq"
+require "./spec/support/helpers/test_env"
 
 class Gitlab::Seeder::CycleAnalytics
   def initialize(project, perf: false)
@@ -31,8 +31,8 @@ class Gitlab::Seeder::CycleAnalytics
       # MR
       Timecop.travel 5.days.from_now
       branch_name = "#{FFaker::Product.brand}-#{FFaker::Product.brand}-#{rand(1000)}"
-      @project.repository.add_branch(@user, branch_name, 'master')
-      merge_request = MergeRequest.create(target_project: @project, source_project: @project, source_branch: branch_name, target_branch: 'master', title: branch_name, author: @user)
+      @project.repository.add_branch(@user, branch_name, "master")
+      merge_request = MergeRequest.create(target_project: @project, source_project: @project, source_branch: branch_name, target_branch: "master", title: branch_name, author: @user)
       merge_request_metrics = merge_request.metrics
 
       # MR closing issues
@@ -58,7 +58,7 @@ class Gitlab::Seeder::CycleAnalytics
       issue_metrics.save!
       merge_request_metrics.save!
 
-      print '.'
+      print "."
     end
   end
 
@@ -66,41 +66,41 @@ class Gitlab::Seeder::CycleAnalytics
     Sidekiq::Worker.skipping_transaction_check do
       Sidekiq::Testing.inline! do
         issues = create_issues
-        puts '.'
+        puts "."
 
         # Stage 1
         Timecop.travel 5.days.from_now
         add_milestones_and_list_labels(issues)
-        print '.'
+        print "."
 
         # Stage 2
         Timecop.travel 5.days.from_now
         branches = mention_in_commits(issues)
-        print '.'
+        print "."
 
         # Stage 3
         Timecop.travel 5.days.from_now
         merge_requests = create_merge_requests_closing_issues(issues, branches)
-        print '.'
+        print "."
 
         # Stage 4
         Timecop.travel 5.days.from_now
         run_builds(merge_requests)
-        print '.'
+        print "."
 
         # Stage 5
         Timecop.travel 5.days.from_now
         merge_merge_requests(merge_requests)
-        print '.'
+        print "."
 
         # Stage 6 / 7
         Timecop.travel 5.days.from_now
         deploy_to_production(merge_requests)
-        print '.'
+        print "."
       end
     end
 
-    print '.'
+    print "."
   end
 
   private
@@ -110,8 +110,8 @@ class Gitlab::Seeder::CycleAnalytics
       issue_params = {
         title: "Cycle Analytics: #{FFaker::Lorem.sentence(6)}",
         description: FFaker::Lorem.sentence,
-        state: 'opened',
-        assignees: [@project.team.users.sample]
+        state: "opened",
+        assignees: [@project.team.users.sample],
       }
 
       Issues::CreateService.new(@project, @project.team.users.sample, issue_params).execute
@@ -141,16 +141,16 @@ class Gitlab::Seeder::CycleAnalytics
 
       branch_name = filename = "#{FFaker::Product.brand}-#{FFaker::Product.brand}-#{rand(1000)}"
 
-      issue.project.repository.add_branch(@user, branch_name, 'master')
+      issue.project.repository.add_branch(@user, branch_name, "master")
 
       commit_sha = issue.project.repository.create_file(@user, filename, "content", message: "Commit for #{issue.to_reference}", branch_name: branch_name)
       issue.project.repository.commit(commit_sha)
 
       GitPushService.new(issue.project,
-                         @user,
-                         oldrev: issue.project.repository.commit("master").sha,
-                         newrev: commit_sha,
-                         ref: 'refs/heads/master').execute
+        @user,
+        oldrev: issue.project.repository.commit("master").sha,
+        newrev: commit_sha,
+        ref: "refs/heads/master").execute
 
       branch_name
     end
@@ -161,10 +161,10 @@ class Gitlab::Seeder::CycleAnalytics
       Timecop.travel 12.hours.from_now
 
       opts = {
-        title: 'Cycle Analytics merge_request',
+        title: "Cycle Analytics merge_request",
         description: "Fixes #{issue.to_reference}",
         source_branch: branch,
-        target_branch: 'master'
+        target_branch: "master",
       }
 
       MergeRequests::CreateService.new(issue.project, @user, opts).execute
@@ -176,8 +176,8 @@ class Gitlab::Seeder::CycleAnalytics
       Timecop.travel 12.hours.from_now
 
       service = Ci::CreatePipelineService.new(merge_request.project,
-                                              @user,
-                                              ref: "refs/heads/#{merge_request.source_branch}")
+        @user,
+        ref: "refs/heads/#{merge_request.source_branch}")
       pipeline = service.execute(:push, ignore_skip_ci: true, save_on_errors: false)
 
       pipeline.builds.map(&:run!)
@@ -208,7 +208,7 @@ class Gitlab::Seeder::CycleAnalytics
 end
 
 Gitlab::Seeder.quiet do
-  flag = 'SEED_CYCLE_ANALYTICS'
+  flag = "SEED_CYCLE_ANALYTICS"
 
   if ENV[flag]
     Project.find_each do |project|
@@ -217,15 +217,15 @@ Gitlab::Seeder.quiet do
       # GDK seed, but is almost never true for a GDK that's actually had
       # development performed on it.
       next unless project.repository_exists?
-      next unless project.repository.commit('master')
+      next unless project.repository.commit("master")
 
       seeder = Gitlab::Seeder::CycleAnalytics.new(project)
       seeder.seed!
     end
-  elsif ENV['CYCLE_ANALYTICS_PERF_TEST']
+  elsif ENV["CYCLE_ANALYTICS_PERF_TEST"]
     seeder = Gitlab::Seeder::CycleAnalytics.new(Project.order(:id).first, perf: true)
     seeder.seed!
-  elsif ENV['CYCLE_ANALYTICS_POPULATE_METRICS_DIRECTLY']
+  elsif ENV["CYCLE_ANALYTICS_POPULATE_METRICS_DIRECTLY"]
     seeder = Gitlab::Seeder::CycleAnalytics.new(Project.order(:id).first, perf: true)
     seeder.seed_metrics!
   else

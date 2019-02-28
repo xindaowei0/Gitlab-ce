@@ -9,9 +9,9 @@ module QA
           within_element(element_name) do
             # Because it is possible to click the button before the JS toggle code is bound
             wait(reload: false) do
-              click_button 'Expand' unless first('button', text: 'Collapse')
+              click_button "Expand" unless first("button", text: "Collapse")
 
-              has_content?('Collapse')
+              has_content?("Collapse")
             end
 
             yield if block_given?

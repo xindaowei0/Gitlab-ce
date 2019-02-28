@@ -4,7 +4,7 @@ class Dashboard::ApplicationController < ApplicationController
   include ControllerWithCrossProjectAccessCheck
   include RecordUserLastActivity
 
-  layout 'dashboard'
+  layout "dashboard"
 
   requires_cross_project_access
 

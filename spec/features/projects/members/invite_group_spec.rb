@@ -1,27 +1,27 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'Project > Members > Invite group', :js do
+describe "Project > Members > Invite group", :js do
   include Select2Helper
   include ActionView::Helpers::DateHelper
 
   let(:maintainer) { create(:user) }
 
-  describe 'Share with group lock' do
-    shared_examples 'the project can be shared with groups' do
+  describe "Share with group lock" do
+    shared_examples "the project can be shared with groups" do
       it 'the "Invite group" tab exists' do
         visit project_settings_members_path(project)
-        expect(page).to have_selector('#invite-group-tab')
+        expect(page).to have_selector("#invite-group-tab")
       end
     end
 
-    shared_examples 'the project cannot be shared with groups' do
+    shared_examples "the project cannot be shared with groups" do
       it 'the "Invite group" tab does not exist' do
         visit project_settings_members_path(project)
-        expect(page).not_to have_selector('#invite-group-tab')
+        expect(page).not_to have_selector("#invite-group-tab")
       end
     end
 
-    context 'for a project in a root group' do
+    context "for a project in a root group" do
       let!(:group_to_share_with) { create(:group) }
       let(:project) { create(:project, namespace: create(:group)) }
 
@@ -31,18 +31,18 @@ describe 'Project > Members > Invite group', :js do
       end
 
       context 'when the group has "Share with group lock" disabled' do
-        it_behaves_like 'the project can be shared with groups'
+        it_behaves_like "the project can be shared with groups"
 
-        it 'the project can be shared with another group' do
+        it "the project can be shared with another group" do
           visit project_settings_members_path(project)
 
-          click_on 'invite-group-tab'
+          click_on "invite-group-tab"
 
-          select2 group_to_share_with.id, from: '#link_group_id'
-          page.find('body').click
-          find('.btn-success').click
+          select2 group_to_share_with.id, from: "#link_group_id"
+          page.find("body").click
+          find(".btn-success").click
 
-          page.within('.project-members-groups') do
+          page.within(".project-members-groups") do
             expect(page).to have_content(group_to_share_with.name)
           end
         end
@@ -53,11 +53,11 @@ describe 'Project > Members > Invite group', :js do
           project.namespace.update_column(:share_with_group_lock, true)
         end
 
-        it_behaves_like 'the project cannot be shared with groups'
+        it_behaves_like "the project cannot be shared with groups"
       end
     end
 
-    context 'for a project in a subgroup', :nested_groups do
+    context "for a project in a subgroup", :nested_groups do
       let!(:group_to_share_with) { create(:group) }
       let(:root_group) { create(:group) }
       let(:subgroup) { create(:group, parent: root_group) }
@@ -70,7 +70,7 @@ describe 'Project > Members > Invite group', :js do
 
       context 'when the root_group has "Share with group lock" disabled' do
         context 'when the subgroup has "Share with group lock" disabled' do
-          it_behaves_like 'the project can be shared with groups'
+          it_behaves_like "the project can be shared with groups"
         end
 
         context 'when the subgroup has "Share with group lock" enabled' do
@@ -78,7 +78,7 @@ describe 'Project > Members > Invite group', :js do
             subgroup.update_column(:share_with_group_lock, true)
           end
 
-          it_behaves_like 'the project cannot be shared with groups'
+          it_behaves_like "the project cannot be shared with groups"
         end
       end
 
@@ -88,7 +88,7 @@ describe 'Project > Members > Invite group', :js do
         end
 
         context 'when the subgroup has "Share with group lock" disabled (parent overridden)' do
-          it_behaves_like 'the project can be shared with groups'
+          it_behaves_like "the project can be shared with groups"
         end
 
         context 'when the subgroup has "Share with group lock" enabled' do
@@ -96,13 +96,13 @@ describe 'Project > Members > Invite group', :js do
             subgroup.update_column(:share_with_group_lock, true)
           end
 
-          it_behaves_like 'the project cannot be shared with groups'
+          it_behaves_like "the project cannot be shared with groups"
         end
       end
     end
   end
 
-  describe 'setting an expiration date for a group link' do
+  describe "setting an expiration date for a group link" do
     let(:project) { create(:project) }
     let!(:group) { create(:group) }
 
@@ -116,28 +116,28 @@ describe 'Project > Members > Invite group', :js do
 
       visit project_settings_members_path(project)
 
-      click_on 'invite-group-tab'
+      click_on "invite-group-tab"
 
-      select2 group.id, from: '#link_group_id'
+      select2 group.id, from: "#link_group_id"
 
-      fill_in 'expires_at_groups', with: (Time.now + 4.5.days).strftime('%Y-%m-%d')
-      click_on 'invite-group-tab'
-      find('.btn-success').click
+      fill_in "expires_at_groups", with: (Time.now + 4.5.days).strftime("%Y-%m-%d")
+      click_on "invite-group-tab"
+      find(".btn-success").click
     end
 
-    it 'the group link shows the expiration time with a warning class' do
-      page.within('.project-members-groups') do
+    it "the group link shows the expiration time with a warning class" do
+      page.within(".project-members-groups") do
         # Using distance_of_time_in_words_to_now because it is not the same as
         # subtraction, and this way avoids time zone issues as well
         expires_in_text = distance_of_time_in_words_to_now(project.project_group_links.first.expires_at)
         expect(page).to have_content(expires_in_text)
-        expect(page).to have_selector('.text-warning')
+        expect(page).to have_selector(".text-warning")
       end
     end
   end
 
-  describe 'the groups dropdown' do
-    context 'with multiple groups to choose from' do
+  describe "the groups dropdown" do
+    context "with multiple groups to choose from" do
       let(:project) { create(:project) }
 
       before do
@@ -149,24 +149,24 @@ describe 'Project > Members > Invite group', :js do
 
         visit project_settings_members_path(project)
 
-        click_link 'Invite group'
+        click_link "Invite group"
 
-        find('.ajax-groups-select.select2-container')
+        find(".ajax-groups-select.select2-container")
 
-        execute_script 'GROUP_SELECT_PER_PAGE = 1;'
-        open_select2 '#link_group_id'
+        execute_script "GROUP_SELECT_PER_PAGE = 1;"
+        open_select2 "#link_group_id"
       end
 
-      it 'should infinitely scroll' do
-        expect(find('.select2-drop .select2-results')).to have_selector('.select2-result', count: 1)
+      it "should infinitely scroll" do
+        expect(find(".select2-drop .select2-results")).to have_selector(".select2-result", count: 1)
 
-        scroll_select2_to_bottom('.select2-drop .select2-results:visible')
+        scroll_select2_to_bottom(".select2-drop .select2-results:visible")
 
-        expect(find('.select2-drop .select2-results')).to have_selector('.select2-result', count: 2)
+        expect(find(".select2-drop .select2-results")).to have_selector(".select2-result", count: 2)
       end
     end
 
-    context 'for a project in a nested group' do
+    context "for a project in a nested group" do
       let(:group) { create(:group) }
       let!(:nested_group) { create(:group, parent: group) }
       let!(:group_to_share_with) { create(:group) }
@@ -179,13 +179,13 @@ describe 'Project > Members > Invite group', :js do
         group_to_share_with.add_maintainer(maintainer)
       end
 
-      it 'the groups dropdown does not show ancestors', :nested_groups do
+      it "the groups dropdown does not show ancestors", :nested_groups do
         visit project_settings_members_path(project)
 
-        click_on 'invite-group-tab'
-        click_link 'Search for a group'
+        click_on "invite-group-tab"
+        click_link "Search for a group"
 
-        page.within '.select2-drop' do
+        page.within ".select2-drop" do
           expect(page).to have_content(group_to_share_with.name)
           expect(page).not_to have_content(group.name)
         end

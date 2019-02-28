@@ -11,7 +11,7 @@ module Gitlab
   # there is a strict limit on total execution time. See the RE2 documentation
   # at https://github.com/google/re2/wiki/Syntax for more details.
   class UntrustedRegexp
-    require_dependency 're2'
+    require_dependency "re2"
 
     delegate :===, :source, to: :regexp
 
@@ -40,7 +40,7 @@ module Gitlab
     end
 
     def ==(other)
-      self.source == other.source
+      source == other.source
     end
 
     # Handles regular expressions with the preferred RE2 library where possible
@@ -57,7 +57,7 @@ module Gitlab
     end
 
     def self.valid?(pattern)
-      !!self.fabricate(pattern)
+      !!fabricate(pattern)
     rescue RegexpError
       false
     end
@@ -65,13 +65,13 @@ module Gitlab
     def self.fabricate(pattern)
       matches = pattern.match(%r{^/(?<regexp>.+)/(?<flags>[ismU]*)$})
 
-      raise RegexpError, 'Invalid regular expression!' if matches.nil?
+      raise RegexpError, "Invalid regular expression!" if matches.nil?
 
       expression = matches[:regexp]
       flags = matches[:flags]
       expression.prepend("(?#{flags})") if flags.present?
 
-      self.new(expression, multiline: false)
+      new(expression, multiline: false)
     end
 
     private
@@ -83,7 +83,7 @@ module Gitlab
     def scan_regexp
       @scan_regexp ||=
         if regexp.number_of_capturing_groups.zero?
-          RE2::Regexp.new('(' + regexp.source + ')')
+          RE2::Regexp.new("(" + regexp.source + ")")
         else
           regexp
         end

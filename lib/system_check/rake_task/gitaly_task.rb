@@ -7,7 +7,7 @@ module SystemCheck
       extend RakeTaskHelpers
 
       def self.name
-        'Gitaly'
+        "Gitaly"
       end
 
       def self.checks

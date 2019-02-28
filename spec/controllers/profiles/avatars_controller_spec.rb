@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Profiles::AvatarsController do
   let(:user) { create(:user, avatar: fixture_file_upload("spec/fixtures/dk.png")) }
@@ -8,7 +8,7 @@ describe Profiles::AvatarsController do
     controller.instance_variable_set(:@user, user)
   end
 
-  it 'removes avatar from DB by calling destroy' do
+  it "removes avatar from DB by calling destroy" do
     delete :destroy
     @user = assigns(:user)
     expect(@user.avatar.present?).to be_falsey

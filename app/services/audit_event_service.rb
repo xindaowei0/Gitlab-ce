@@ -9,8 +9,8 @@ class AuditEventService
     @details = {
       with: @details[:with],
       target_id: @author.id,
-      target_type: 'User',
-      target_details: @author.name
+      target_type: "User",
+      target_details: @author.name,
     }
 
     self
@@ -27,7 +27,7 @@ class AuditEventService
     {
       author_id: @author.id,
       entity_id: @entity.id,
-      entity_type: @entity.class.name
+      entity_type: @entity.class.name,
     }
   end
 

@@ -7,21 +7,21 @@ module Gitlab
       class ActionView < ActiveSupport::Subscriber
         include Gitlab::Metrics::Methods
         define_histogram :gitlab_view_rendering_duration_seconds do
-          docstring 'View rendering time'
-          base_labels Transaction::BASE_LABELS.merge({ path: nil })
+          docstring "View rendering time"
+          base_labels Transaction::BASE_LABELS.merge({path: nil})
           buckets [0.001, 0.01, 0.1, 1, 10.0]
           with_feature :prometheus_metrics_view_instrumentation
         end
 
         attach_to :action_view
 
-        SERIES = 'views'.freeze
+        SERIES = "views"
 
         def render_template(event)
           track(event) if current_transaction
         end
 
-        alias_method :render_view, :render_template
+        alias render_view render_template
 
         private
 
@@ -36,17 +36,17 @@ module Gitlab
         end
 
         def relative_path(path)
-          path.gsub(%r{^#{Rails.root.to_s}/?}, '')
+          path.gsub(%r{^#{Rails.root.to_s}/?}, "")
         end
 
         def values_for(event)
-          { duration: event.duration }
+          {duration: event.duration}
         end
 
         def tags_for(event)
           path = relative_path(event.payload[:identifier])
 
-          { view: path }
+          {view: path}
         end
 
         def current_transaction

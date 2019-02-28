@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'securerandom'
+require "securerandom"
 
 module Gitlab
   # This class implements an 'exclusive lease'. We call it a 'lease'
@@ -12,14 +12,14 @@ module Gitlab
   # ExclusiveLease.
   #
   class ExclusiveLease
-    LUA_CANCEL_SCRIPT = <<~EOS.freeze
+    LUA_CANCEL_SCRIPT = <<~EOS
       local key, uuid = KEYS[1], ARGV[1]
       if redis.call("get", key) == uuid then
         redis.call("del", key)
       end
     EOS
 
-    LUA_RENEW_SCRIPT = <<~EOS.freeze
+    LUA_RENEW_SCRIPT = <<~EOS
       local key, uuid, ttl = KEYS[1], ARGV[1], ARGV[2]
       if redis.call("get", key) == uuid then
         redis.call("expire", key, ttl)
@@ -45,7 +45,7 @@ module Gitlab
 
     # Removes any existing exclusive_lease from redis
     # Don't run this in a live system without making sure no one is using the leases
-    def self.reset_all!(scope = '*')
+    def self.reset_all!(scope = "*")
       Gitlab::Redis::SharedState.with do |redis|
         redis.scan_each(match: redis_shared_state_key(scope)).each do |key|
           redis.del(key)

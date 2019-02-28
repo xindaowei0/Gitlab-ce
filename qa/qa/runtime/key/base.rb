@@ -19,7 +19,7 @@ module QA
         private
 
         def ssh_keygen(name, bits, path)
-          cmd = %W[ssh-keygen -t #{name} -b #{bits} -f #{path} -N] << ''
+          cmd = %W[ssh-keygen -t #{name} -b #{bits} -f #{path} -N] << ""
 
           Service::Shellout.shell(cmd)
         end

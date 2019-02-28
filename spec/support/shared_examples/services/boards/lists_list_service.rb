@@ -1,8 +1,8 @@
-shared_examples 'lists list service' do
-  context 'when the board has a backlog list' do
+shared_examples "lists list service" do
+  context "when the board has a backlog list" do
     let!(:backlog_list) { create(:backlog_list, board: board) }
 
-    it 'does not create a backlog list' do
+    it "does not create a backlog list" do
       expect { service.execute(board) }.not_to change(board.lists, :count)
     end
 
@@ -11,8 +11,8 @@ shared_examples 'lists list service' do
     end
   end
 
-  context 'when the board does not have a backlog list' do
-    it 'creates a backlog list' do
+  context "when the board does not have a backlog list" do
+    it "creates a backlog list" do
       expect { service.execute(board) }.to change(board.lists, :count).by(1)
     end
 

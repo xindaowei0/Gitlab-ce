@@ -6,7 +6,7 @@ class MoveUploadsToSystemDir < ActiveRecord::Migration[4.2]
   disable_ddl_transaction!
 
   DOWNTIME = false
-  DIRECTORIES_TO_MOVE = %w(user project note group appearance).freeze
+  DIRECTORIES_TO_MOVE = %w[user project note group appearance].freeze
 
   def up
     return unless file_storage?

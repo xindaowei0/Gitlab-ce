@@ -1,6 +1,6 @@
 class RemoveDuplicatedNotificationSettings < ActiveRecord::Migration[4.2]
   def up
-    duplicates = exec_query(%Q{
+    duplicates = exec_query(%{
       SELECT user_id, source_type, source_id
       FROM notification_settings
       GROUP BY user_id, source_type, source_id
@@ -8,11 +8,11 @@ class RemoveDuplicatedNotificationSettings < ActiveRecord::Migration[4.2]
     })
 
     duplicates.each do |row|
-      uid = row['user_id']
-      stype = connection.quote(row['source_type'])
-      sid = row['source_id']
+      uid = row["user_id"]
+      stype = connection.quote(row["source_type"])
+      sid = row["source_id"]
 
-      execute(%Q{
+      execute(%{
         DELETE FROM notification_settings
         WHERE user_id = #{uid}
         AND source_type = #{stype}

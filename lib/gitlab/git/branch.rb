@@ -18,7 +18,7 @@ module Gitlab
       end
 
       def active?
-        self.dereferenced_target.committed_date >= STALE_BRANCH_THRESHOLD.ago
+        dereferenced_target.committed_date >= STALE_BRANCH_THRESHOLD.ago
       end
 
       def stale?

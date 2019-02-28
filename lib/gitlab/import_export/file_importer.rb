@@ -6,7 +6,7 @@ module Gitlab
       include Gitlab::ImportExport::CommandLineUtil
 
       MAX_RETRIES = 8
-      IGNORED_FILENAMES = %w(. ..).freeze
+      IGNORED_FILENAMES = %w[. ..].freeze
 
       def self.import(*args)
         new(*args).import

@@ -10,7 +10,7 @@ module Gitlab
       private
 
       def link_dependencies
-        link_json('ImportPath') do |path|
+        link_json("ImportPath") do |path|
           case path
           when %r{\A(?<repo>gitlab\.com/#{NESTED_REPO_REGEX})\.git/(?<path>.+)\z},
               %r{\A(?<repo>git(lab|hub)\.com/#{REPO_REGEX})/(?<path>.+)\z}

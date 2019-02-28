@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'Fog::Storage::GoogleXML::File', :fog_requests do
+describe "Fog::Storage::GoogleXML::File", :fog_requests do
   let(:storage) do
     Fog.mock!
     Fog::Storage.new(
@@ -11,14 +11,14 @@ describe 'Fog::Storage::GoogleXML::File', :fog_requests do
   end
 
   let(:file) do
-    directory = storage.directories.create(key: 'data')
+    directory = storage.directories.create(key: "data")
     directory.files.create(
-      body: 'Hello World!',
-      key: 'hello_world.txt'
+      body: "Hello World!",
+      key: "hello_world.txt"
     )
   end
 
-  it 'delegates to #get_https_url' do
+  it "delegates to #get_https_url" do
     expect(file.url(Time.now)).to start_with("https://")
   end
 end

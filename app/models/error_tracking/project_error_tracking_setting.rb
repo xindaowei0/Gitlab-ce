@@ -8,7 +8,7 @@ module ErrorTracking
 
     belongs_to :project
 
-    validates :api_url, length: { maximum: 255 }, public_url: true, url: { enforce_sanitization: true, ascii_only: true }, allow_nil: true
+    validates :api_url, length: {maximum: 255}, public_url: true, url: {enforce_sanitization: true, ascii_only: true}, allow_nil: true
 
     validates :api_url, presence: true, if: :enabled
 
@@ -19,7 +19,7 @@ module ErrorTracking
     attr_encrypted :token,
       mode: :per_attribute_iv,
       key: Settings.attr_encrypted_db_key_base_truncated,
-      algorithm: 'aes-256-gcm'
+      algorithm: "aes-256-gcm"
 
     after_save :clear_reactive_cache!
 
@@ -41,7 +41,7 @@ module ErrorTracking
 
     def self.build_api_url_from(api_host:, project_slug:, organization_slug:)
       uri = Addressable::URI.parse("#{api_host}/api/0/projects/#{organization_slug}/#{project_slug}/")
-      uri.path = uri.path.squeeze('/')
+      uri.path = uri.path.squeeze("/")
 
       uri.to_s
     rescue Addressable::URI::InvalidURIError
@@ -57,36 +57,36 @@ module ErrorTracking
     end
 
     def list_sentry_issues(opts = {})
-      with_reactive_cache('list_issues', opts.stringify_keys) do |result|
+      with_reactive_cache("list_issues", opts.stringify_keys) do |result|
         result
       end
     end
 
     def list_sentry_projects
-      { projects: sentry_client.list_projects }
+      {projects: sentry_client.list_projects}
     end
 
     def calculate_reactive_cache(request, opts)
       case request
-      when 'list_issues'
-        { issues: sentry_client.list_issues(**opts.symbolize_keys) }
+      when "list_issues"
+        {issues: sentry_client.list_issues(**opts.symbolize_keys)}
       end
     rescue Sentry::Client::Error => e
-      { error: e.message }
+      {error: e.message}
     end
 
     # http://HOST/api/0/projects/ORG/PROJECT
     # ->
     # http://HOST/ORG/PROJECT
     def self.extract_sentry_external_url(url)
-      url.sub('api/0/projects/', '')
+      url.sub("api/0/projects/", "")
     end
 
     def api_host
       return if api_url.blank?
 
       # This returns http://example.com/
-      Addressable::URI.join(api_url, '/').to_s
+      Addressable::URI.join(api_url, "/").to_s
     end
 
     private
@@ -124,8 +124,8 @@ module ErrorTracking
       return if api_url.blank?
 
       begin
-        unless Addressable::URI.parse(api_url).path.starts_with?('/api/0/projects')
-          errors.add(:api_url, 'path needs to start with /api/0/projects')
+        unless Addressable::URI.parse(api_url).path.starts_with?("/api/0/projects")
+          errors.add(:api_url, "path needs to start with /api/0/projects")
         end
       rescue Addressable::URI::InvalidURIError
       end

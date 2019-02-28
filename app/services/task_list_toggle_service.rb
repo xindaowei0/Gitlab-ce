@@ -41,9 +41,9 @@ class TaskListToggleService
     # Check `toggle_as_checked` to make sure we don't accidentally replace
     # any `[ ]` or `[x]` in the middle of the text
     if currently_checked
-      markdown_task.sub!(Taskable::COMPLETE_PATTERN, '[ ]') unless toggle_as_checked
+      markdown_task.sub!(Taskable::COMPLETE_PATTERN, "[ ]") unless toggle_as_checked
     else
-      markdown_task.sub!(Taskable::INCOMPLETE_PATTERN, '[x]') if toggle_as_checked
+      markdown_task.sub!(Taskable::INCOMPLETE_PATTERN, "[x]") if toggle_as_checked
     end
 
     source_lines[source_line_index] = markdown_task
@@ -56,9 +56,9 @@ class TaskListToggleService
     return unless html_checkbox
 
     if toggle_as_checked
-      html_checkbox[:checked] = 'checked'
+      html_checkbox[:checked] = "checked"
     else
-      html_checkbox.remove_attribute('checked')
+      html_checkbox.remove_attribute("checked")
     end
 
     @updated_markdown_html = html.to_html

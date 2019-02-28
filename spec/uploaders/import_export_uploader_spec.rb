@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe ImportExportUploader do
   let(:model) { build_stubbed(:import_export_upload) }
@@ -11,10 +11,10 @@ describe ImportExportUploader do
       stub_uploads_object_storage
     end
 
-    include_context 'with storage', described_class::Store::REMOTE
+    include_context "with storage", described_class::Store::REMOTE
 
-    it_behaves_like 'builds correct paths',
-                    store_dir: %r[import_export_upload/import_file/],
-                    upload_path: %r[import_export_upload/import_file/]
+    it_behaves_like "builds correct paths",
+      store_dir: %r{import_export_upload/import_file/},
+      upload_path: %r{import_export_upload/import_file/}
   end
 end

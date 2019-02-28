@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 # rubocop:disable Style/Documentation
 
 module Gitlab
@@ -8,12 +9,12 @@ module Gitlab
     # created in the push_event_payloads table.
     class MigrateEventsToPushEventPayloads
       class Event < ActiveRecord::Base
-        self.table_name = 'events'
+        self.table_name = "events"
 
         serialize :data
 
-        BLANK_REF = ('0' * 40).freeze
-        TAG_REF_PREFIX = 'refs/tags/'.freeze
+        BLANK_REF = ("0" * 40).freeze
+        TAG_REF_PREFIX = "refs/tags/"
         MAX_INDEX = 69
         PUSHED = 5
 
@@ -100,21 +101,21 @@ module Gitlab
       end
 
       class EventForMigration < ActiveRecord::Base
-        self.table_name = 'events_for_migration'
+        self.table_name = "events_for_migration"
       end
 
       class PushEventPayload < ActiveRecord::Base
-        self.table_name = 'push_event_payloads'
+        self.table_name = "push_event_payloads"
 
         enum action: {
           created: 0,
           removed: 1,
-          pushed: 2
+          pushed: 2,
         }
 
         enum ref_type: {
           branch: 0,
-          tag: 1
+          tag: 1,
         }
       end
 
@@ -162,7 +163,7 @@ module Gitlab
 
       def find_events(start_id, end_id)
         Event
-          .where('NOT EXISTS (SELECT true FROM events_for_migration WHERE events_for_migration.id = events.id)')
+          .where("NOT EXISTS (SELECT true FROM events_for_migration WHERE events_for_migration.id = events.id)")
           .where(id: start_id..end_id)
       end
 
@@ -172,7 +173,7 @@ module Gitlab
       end
 
       def pack(value)
-        value ? [value].pack('H*') : nil
+        value ? [value].pack("H*") : nil
       end
     end
   end

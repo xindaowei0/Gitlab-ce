@@ -29,7 +29,7 @@ module Projects
       # rubocop: enable CodeReuse/ActiveRecord
 
       def disable_auto_devops
-        project.auto_devops_attributes = { enabled: false }
+        project.auto_devops_attributes = {enabled: false}
         project.save!
       end
 

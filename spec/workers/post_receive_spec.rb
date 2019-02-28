@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe PostReceive do
   let(:changes) { "123456 789012 refs/heads/tést\n654321 210987 refs/tags/tag" }
@@ -9,7 +9,7 @@ describe PostReceive do
   let!(:key_id) { key.shell_id }
 
   let(:project) do
-    create(:project, :repository, auto_cancel_pending_pipelines: 'disabled')
+    create(:project, :repository, auto_cancel_pending_pipelines: "disabled")
   end
 
   context "as a sidekiq worker" do
@@ -18,7 +18,7 @@ describe PostReceive do
     end
   end
 
-  context 'with a non-existing project' do
+  context "with a non-existing project" do
     let(:gl_repository) { "project-123456789" }
     let(:error_message) do
       "Triggered hook for non-existing project with gl_repository \"#{gl_repository}\""
@@ -31,7 +31,7 @@ describe PostReceive do
   end
 
   describe "#process_project_changes" do
-    context 'empty changes' do
+    context "empty changes" do
       it "does not call any PushService but runs after project hooks" do
         expect(GitPushService).not_to receive(:new)
         expect(GitTagPushService).not_to receive(:new)
@@ -41,10 +41,10 @@ describe PostReceive do
       end
     end
 
-    context 'unidentified user' do
+    context "unidentified user" do
       let!(:key_id) { "" }
 
-      it 'returns false' do
+      it "returns false" do
         expect(GitPushService).not_to receive(:new)
         expect(GitTagPushService).not_to receive(:new)
 
@@ -52,7 +52,7 @@ describe PostReceive do
       end
     end
 
-    context 'with changes' do
+    context "with changes" do
       before do
         allow_any_instance_of(Gitlab::GitPostReceive).to receive(:identify).and_return(project.owner)
       end
@@ -117,9 +117,9 @@ describe PostReceive do
         end
       end
 
-      context 'after project changes hooks' do
-        let(:changes) { '123456 789012 refs/heads/tést' }
-        let(:fake_hook_data) { Hash.new(event_name: 'repository_update') }
+      context "after project changes hooks" do
+        let(:changes) { "123456 789012 refs/heads/tést" }
+        let(:fake_hook_data) { Hash.new(event_name: "repository_update") }
 
         before do
           allow_any_instance_of(Gitlab::DataBuilder::Repository).to receive(:update).and_return(fake_hook_data)
@@ -128,7 +128,7 @@ describe PostReceive do
           allow_any_instance_of(GitPushService).to receive(:execute).and_return(true)
         end
 
-        it 'calls SystemHooksService' do
+        it "calls SystemHooksService" do
           expect_any_instance_of(SystemHooksService).to receive(:execute_hooks).with(fake_hook_data, :repository_update_hooks).and_return(true)
 
           described_class.new.perform(gl_repository, key_id, base64_changes)
@@ -137,21 +137,21 @@ describe PostReceive do
     end
   end
 
-  describe '#process_wiki_changes' do
+  describe "#process_wiki_changes" do
     let(:gl_repository) { "wiki-#{project.id}" }
 
-    it 'updates project activity' do
+    it "updates project activity" do
       # Force Project#set_timestamps_for_create to initialize timestamps
       project
 
       # MySQL drops milliseconds in the timestamps, so advance at least
       # a second to ensure we see changes.
       Timecop.freeze(1.second.from_now) do
-        expect do
+        expect {
           described_class.new.perform(gl_repository, key_id, base64_changes)
           project.reload
-        end.to change(project, :last_activity_at)
-           .and change(project, :last_repository_updated_at)
+        }.to change(project, :last_activity_at)
+          .and change(project, :last_repository_updated_at)
       end
     end
   end

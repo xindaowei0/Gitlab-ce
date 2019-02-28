@@ -31,12 +31,12 @@ module Gitlab
       end
 
       def instrument?(env)
-        !!(env['HTTP_ACCEPT'] =~ CONTENT_TYPES &&
-           env['REQUEST_URI'] !~ IGNORE_PATHS)
+        !!(env["HTTP_ACCEPT"] =~ CONTENT_TYPES &&
+           env["REQUEST_URI"] !~ IGNORE_PATHS)
       end
 
       def transaction_from_env(env)
-        Transaction.new(env['REQUEST_METHOD'], env['REQUEST_URI'])
+        Transaction.new(env["REQUEST_METHOD"], env["REQUEST_URI"])
       end
     end
   end

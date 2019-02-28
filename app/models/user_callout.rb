@@ -10,6 +10,6 @@ class UserCallout < ActiveRecord::Base
   validates :user, presence: true
   validates :feature_name,
     presence: true,
-    uniqueness: { scope: :user_id },
-    inclusion: { in: UserCallout.feature_names.keys }
+    uniqueness: {scope: :user_id},
+    inclusion: {in: UserCallout.feature_names.keys}
 end

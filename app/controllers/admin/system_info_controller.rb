@@ -2,43 +2,51 @@
 
 class Admin::SystemInfoController < Admin::ApplicationController
   EXCLUDED_MOUNT_OPTIONS = [
-    'nobrowse',
-    'read-only',
-    'ro'
+    "nobrowse",
+    "read-only",
+    "ro",
   ].freeze
 
   EXCLUDED_MOUNT_TYPES = [
-    'autofs',
-    'binfmt_misc',
-    'cgroup',
-    'debugfs',
-    'devfs',
-    'devpts',
-    'devtmpfs',
-    'efivarfs',
-    'fuse.gvfsd-fuse',
-    'fuseblk',
-    'fusectl',
-    'hugetlbfs',
-    'mqueue',
-    'proc',
-    'pstore',
-    'rpc_pipefs',
-    'securityfs',
-    'sysfs',
-    'tmpfs',
-    'tracefs',
-    'vfat'
+    "autofs",
+    "binfmt_misc",
+    "cgroup",
+    "debugfs",
+    "devfs",
+    "devpts",
+    "devtmpfs",
+    "efivarfs",
+    "fuse.gvfsd-fuse",
+    "fuseblk",
+    "fusectl",
+    "hugetlbfs",
+    "mqueue",
+    "proc",
+    "pstore",
+    "rpc_pipefs",
+    "securityfs",
+    "sysfs",
+    "tmpfs",
+    "tracefs",
+    "vfat",
   ].freeze
 
   def show
-    @cpus = Vmstat.cpu rescue nil
-    @memory = Vmstat.memory rescue nil
+    @cpus = begin
+              Vmstat.cpu
+            rescue
+              nil
+            end
+    @memory = begin
+                Vmstat.memory
+              rescue
+                nil
+              end
     mounts = Sys::Filesystem.mounts
 
     @disks = []
     mounts.each do |mount|
-      mount_options = mount.options.split(',')
+      mount_options = mount.options.split(",")
 
       next if (EXCLUDED_MOUNT_OPTIONS & mount_options).any?
       next if (EXCLUDED_MOUNT_TYPES & [mount.mount_type]).any?
@@ -47,9 +55,9 @@ class Admin::SystemInfoController < Admin::ApplicationController
         disk = Sys::Filesystem.stat(mount.mount_point)
         @disks.push({
           bytes_total: disk.bytes_total,
-          bytes_used:  disk.bytes_used,
-          disk_name:   mount.name,
-          mount_path:  disk.path
+          bytes_used: disk.bytes_used,
+          disk_name: mount.name,
+          mount_path: disk.path,
         })
       rescue Sys::Filesystem::Error
       end

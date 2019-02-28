@@ -5,7 +5,7 @@ module Gitlab
     class GitalyCheck
       extend BaseAbstractCheck
 
-      METRIC_PREFIX = 'gitaly_health_check'.freeze
+      METRIC_PREFIX = "gitaly_health_check"
 
       class << self
         def readiness
@@ -17,11 +17,11 @@ module Gitlab
         def metrics
           Gitaly::Server.all.flat_map do |server|
             result, elapsed = with_timing { server.read_writeable? }
-            labels = { shard: server.storage }
+            labels = {shard: server.storage}
 
             [
               metric("#{metric_prefix}_success", result ? 1 : 0, **labels),
-              metric("#{metric_prefix}_latency_seconds", elapsed, **labels)
+              metric("#{metric_prefix}_latency_seconds", elapsed, **labels),
             ]
           end
         end

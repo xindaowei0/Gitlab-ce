@@ -19,30 +19,30 @@ describe "User sorts issues" do
     visit(project_issues_path(project))
   end
 
-  it 'keeps the sort option' do
-    find('.filter-dropdown-container .dropdown').click
+  it "keeps the sort option" do
+    find(".filter-dropdown-container .dropdown").click
 
-    page.within('ul.dropdown-menu.dropdown-menu-right li') do
-      click_link('Milestone')
+    page.within("ul.dropdown-menu.dropdown-menu-right li") do
+      click_link("Milestone")
     end
 
     visit(issues_dashboard_path(assignee_username: user.username))
 
-    expect(find('.issues-filters a.is-active')).to have_content('Milestone')
+    expect(find(".issues-filters a.is-active")).to have_content("Milestone")
 
     visit(project_issues_path(project))
 
-    expect(find('.issues-filters a.is-active')).to have_content('Milestone')
+    expect(find(".issues-filters a.is-active")).to have_content("Milestone")
 
     visit(issues_group_path(group))
 
-    expect(find('.issues-filters a.is-active')).to have_content('Milestone')
+    expect(find(".issues-filters a.is-active")).to have_content("Milestone")
   end
 
   it "sorts by popularity" do
-    find('.filter-dropdown-container .dropdown').click
+    find(".filter-dropdown-container .dropdown").click
 
-    page.within('ul.dropdown-menu.dropdown-menu-right li') do
+    page.within("ul.dropdown-menu.dropdown-menu-right li") do
       click_link("Popularity")
     end
 

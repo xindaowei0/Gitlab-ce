@@ -3,7 +3,7 @@
 module SystemCheck
   module App
     class LogWritableCheck < SystemCheck::BaseCheck
-      set_name 'Log directory writable?'
+      set_name "Log directory writable?"
 
       def check?
         File.writable?(log_path)
@@ -15,7 +15,7 @@ module SystemCheck
           "sudo chmod -R u+rwX #{log_path}"
         )
         for_more_information(
-          see_installation_guide_section 'GitLab'
+          see_installation_guide_section("GitLab")
         )
         fix_and_rerun
       end
@@ -23,7 +23,7 @@ module SystemCheck
       private
 
       def log_path
-        Rails.root.join('log')
+        Rails.root.join("log")
       end
     end
   end

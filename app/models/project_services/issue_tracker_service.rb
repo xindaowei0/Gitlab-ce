@@ -3,7 +3,7 @@
 class IssueTrackerService < Service
   validate :one_issue_tracker, if: :activated?, on: :manual_change
 
-  default_value_for :category, 'issue_tracker'
+  default_value_for :category, "issue_tracker"
 
   # Pattern used to extract links from comments
   # Override this method on services that uses different patterns
@@ -23,7 +23,7 @@ class IssueTrackerService < Service
   end
 
   def issue_url(iid)
-    self.issues_url.gsub(':id', iid.to_s)
+    issues_url.gsub(":id", iid.to_s)
   end
 
   def issue_tracker_path
@@ -40,10 +40,10 @@ class IssueTrackerService < Service
 
   def fields
     [
-      { type: 'text', name: 'description', placeholder: description },
-      { type: 'text', name: 'project_url', placeholder: 'Project url', required: true },
-      { type: 'text', name: 'issues_url', placeholder: 'Issue url', required: true },
-      { type: 'text', name: 'new_issue_url', placeholder: 'New Issue url', required: true }
+      {type: "text", name: "description", placeholder: description},
+      {type: "text", name: "project_url", placeholder: "Project url", required: true},
+      {type: "text", name: "issues_url", placeholder: "Issue url", required: true},
+      {type: "text", name: "new_issue_url", placeholder: "New Issue url", required: true},
     ]
   end
 
@@ -57,10 +57,10 @@ class IssueTrackerService < Service
         yield
       else
         self.properties = {
-          title: issues_tracker['title'],
-          project_url: issues_tracker['project_url'],
-          issues_url: issues_tracker['issues_url'],
-          new_issue_url: issues_tracker['new_issue_url']
+          title: issues_tracker["title"],
+          project_url: issues_tracker["project_url"],
+          issues_url: issues_tracker["issues_url"],
+          new_issue_url: issues_tracker["new_issue_url"],
         }
       end
     else
@@ -69,24 +69,24 @@ class IssueTrackerService < Service
   end
 
   def self.supported_events
-    %w(push)
+    %w[push]
   end
 
   def execute(data)
     return unless supported_events.include?(data[:object_kind])
 
-    message = "#{self.type} was unable to reach #{self.project_url}. Check the url and try again."
+    message = "#{type} was unable to reach #{project_url}. Check the url and try again."
     result = false
 
     begin
-      response = Gitlab::HTTP.head(self.project_url, verify: true)
+      response = Gitlab::HTTP.head(project_url, verify: true)
 
       if response
-        message = "#{self.type} received response #{response.code} when attempting to connect to #{self.project_url}"
+        message = "#{type} received response #{response.code} when attempting to connect to #{project_url}"
         result = true
       end
     rescue Gitlab::HTTP::Error, Timeout::Error, SocketError, Errno::ECONNRESET, Errno::ECONNREFUSED, OpenSSL::SSL::SSLError => error
-      message = "#{self.type} had an error when trying to connect to #{self.project_url}: #{error.message}"
+      message = "#{type} had an error when trying to connect to #{project_url}: #{error.message}"
     end
     log_info(message)
     result
@@ -95,8 +95,7 @@ class IssueTrackerService < Service
   private
 
   def enabled_in_gitlab_config
-    Gitlab.config.issues_tracker &&
-      Gitlab.config.issues_tracker.values.any? &&
+    Gitlab.config.issues_tracker&.values&.any? &&
       issues_tracker
   end
 
@@ -109,7 +108,7 @@ class IssueTrackerService < Service
     return if project.blank?
 
     if project.services.external_issue_trackers.where.not(id: id).any?
-      errors.add(:base, 'Another issue tracker is already in use. Only one issue tracker service can be active at a time')
+      errors.add(:base, "Another issue tracker is already in use. Only one issue tracker service can be active at a time")
     end
   end
 end

@@ -18,7 +18,7 @@ module Projects
       if Gitlab::Database.postgresql?
         relation
       else
-        relation.model.where("#{id_param}": relation.pluck(id_param))
+        relation.model.where(:"#{id_param}" => relation.pluck(id_param))
       end
     end
     # rubocop: enable CodeReuse/ActiveRecord

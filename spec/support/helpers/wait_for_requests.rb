@@ -24,14 +24,14 @@ module WaitForRequests
 
   # Wait for client-side AJAX requests
   def wait_for_requests
-    wait_for('JS requests complete', max_wait_time: 2 * Capybara.default_max_wait_time) do
+    wait_for("JS requests complete", max_wait_time: 2 * Capybara.default_max_wait_time) do
       finished_all_js_requests?
     end
   end
 
   # Wait for active Rack requests and client-side AJAX requests
   def wait_for_all_requests
-    wait_for('pending requests complete') do
+    wait_for("pending requests complete") do
       finished_all_rack_reqiests? &&
         finished_all_js_requests?
     end
@@ -65,13 +65,13 @@ module WaitForRequests
   end
 
   def finished_all_vue_resource_requests?
-    Capybara.page.evaluate_script('window.activeVueResources || 0').zero?
+    Capybara.page.evaluate_script("window.activeVueResources || 0").zero?
   end
 
   def finished_all_ajax_requests?
     return true if Capybara.page.evaluate_script('typeof jQuery === "undefined"')
 
-    Capybara.page.evaluate_script('jQuery.active').zero?
+    Capybara.page.evaluate_script("jQuery.active").zero?
   end
 
   def javascript_test?

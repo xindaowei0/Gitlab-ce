@@ -1,19 +1,19 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'Editing file blob', :js do
+describe "Editing file blob", :js do
   include TreeHelper
 
   let(:project) { create(:project, :public, :repository) }
-  let(:merge_request) { create(:merge_request, source_project: project, source_branch: 'feature', target_branch: 'master') }
-  let(:branch) { 'master' }
+  let(:merge_request) { create(:merge_request, source_project: project, source_branch: "feature", target_branch: "master") }
+  let(:branch) { "master" }
   let(:file_path) { project.repository.ls_files(project.repository.root_ref)[1] }
-  let(:readme_file_path) { 'README.md' }
+  let(:readme_file_path) { "README.md" }
 
   before do
     stub_feature_flags(web_ide_default: false)
   end
 
-  context 'as a developer' do
+  context "as a developer" do
     let(:user) { create(:user) }
     let(:role) { :developer }
 
@@ -24,61 +24,61 @@ describe 'Editing file blob', :js do
 
     def edit_and_commit(commit_changes: true)
       wait_for_requests
-      find('.js-edit-blob').click
+      find(".js-edit-blob").click
       fill_editor(content: "class NextFeature\\nend\\n")
 
       if commit_changes
-        click_button 'Commit changes'
+        click_button "Commit changes"
       end
     end
 
     def fill_editor(content: "class NextFeature\\nend\\n")
       wait_for_requests
-      find('#editor')
+      find("#editor")
       execute_script("ace.edit('editor').setValue('#{content}')")
     end
 
-    context 'from MR diff' do
+    context "from MR diff" do
       before do
         visit diffs_project_merge_request_path(project, merge_request)
         edit_and_commit
       end
 
-      it 'returns me to the mr' do
+      it "returns me to the mr" do
         expect(page).to have_content(merge_request.title)
       end
     end
 
-    context 'from blob file path' do
+    context "from blob file path" do
       before do
         visit project_blob_path(project, tree_join(branch, file_path))
       end
 
-      it 'updates content' do
+      it "updates content" do
         edit_and_commit
 
-        expect(page).to have_content 'successfully committed'
-        expect(page).to have_content 'NextFeature'
+        expect(page).to have_content "successfully committed"
+        expect(page).to have_content "NextFeature"
       end
 
-      it 'previews content' do
+      it "previews content" do
         edit_and_commit(commit_changes: false)
-        click_link 'Preview changes'
+        click_link "Preview changes"
         wait_for_requests
 
-        old_line_count = page.all('.line_holder.old').size
-        new_line_count = page.all('.line_holder.new').size
+        old_line_count = page.all(".line_holder.old").size
+        new_line_count = page.all(".line_holder.new").size
 
         expect(old_line_count).to be > 0
         expect(new_line_count).to be > 0
       end
     end
 
-    context 'when rendering the preview' do
-      it 'renders content with CommonMark' do
+    context "when rendering the preview" do
+      it "renders content with CommonMark" do
         visit project_edit_blob_path(project, tree_join(branch, readme_file_path))
         fill_editor(content: "1. one\\n  - sublist\\n")
-        click_link 'Preview'
+        click_link "Preview"
         wait_for_requests
 
         # the above generates two separate lists (not embedded) in CommonMark
@@ -88,9 +88,9 @@ describe 'Editing file blob', :js do
     end
   end
 
-  context 'visit blob edit' do
-    context 'redirects to sign in and returns' do
-      context 'as developer' do
+  context "visit blob edit" do
+    context "redirects to sign in and returns" do
+      context "as developer" do
         let(:user) { create(:user) }
 
         before do
@@ -98,7 +98,7 @@ describe 'Editing file blob', :js do
           visit project_edit_blob_path(project, tree_join(branch, file_path))
         end
 
-        it 'redirects to sign in and returns' do
+        it "redirects to sign in and returns" do
           expect(page).to have_current_path(new_user_session_path)
 
           gitlab_sign_in(user)
@@ -107,14 +107,14 @@ describe 'Editing file blob', :js do
         end
       end
 
-      context 'as guest' do
+      context "as guest" do
         let(:user) { create(:user) }
 
         before do
           visit project_edit_blob_path(project, tree_join(branch, file_path))
         end
 
-        it 'redirects to sign in and returns' do
+        it "redirects to sign in and returns" do
           expect(page).to have_current_path(new_user_session_path)
 
           gitlab_sign_in(user)
@@ -124,40 +124,40 @@ describe 'Editing file blob', :js do
       end
     end
 
-    context 'as developer' do
+    context "as developer" do
       let(:user) { create(:user) }
-      let(:protected_branch) { 'protected-branch' }
+      let(:protected_branch) { "protected-branch" }
 
       before do
         project.add_developer(user)
-        project.repository.add_branch(user, protected_branch, 'master')
+        project.repository.add_branch(user, protected_branch, "master")
         create(:protected_branch, project: project, name: protected_branch)
         sign_in(user)
       end
 
-      context 'on some branch' do
+      context "on some branch" do
         before do
           visit project_edit_blob_path(project, tree_join(branch, file_path))
         end
 
-        it 'shows blob editor with same branch' do
+        it "shows blob editor with same branch" do
           expect(page).to have_current_path(project_edit_blob_path(project, tree_join(branch, file_path)))
-          expect(find('.js-branch-name').value).to eq(branch)
+          expect(find(".js-branch-name").value).to eq(branch)
         end
       end
 
-      context 'with protected branch' do
+      context "with protected branch" do
         before do
           visit project_edit_blob_path(project, tree_join(protected_branch, file_path))
         end
 
-        it 'shows blob editor with patch branch' do
-          expect(find('.js-branch-name').value).to eq('patch-1')
+        it "shows blob editor with patch branch" do
+          expect(find(".js-branch-name").value).to eq("patch-1")
         end
       end
     end
 
-    context 'as maintainer' do
+    context "as maintainer" do
       let(:user) { create(:user) }
 
       before do
@@ -166,9 +166,9 @@ describe 'Editing file blob', :js do
         visit project_edit_blob_path(project, tree_join(branch, file_path))
       end
 
-      it 'shows blob editor with same branch' do
+      it "shows blob editor with same branch" do
         expect(page).to have_current_path(project_edit_blob_path(project, tree_join(branch, file_path)))
-        expect(find('.js-branch-name').value).to eq(branch)
+        expect(find(".js-branch-name").value).to eq(branch)
       end
     end
   end

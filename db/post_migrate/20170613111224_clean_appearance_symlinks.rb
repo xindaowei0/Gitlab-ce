@@ -36,7 +36,7 @@ class CleanAppearanceSymlinks < ActiveRecord::Migration[4.2]
   end
 
   def dir
-    'appearance'
+    "appearance"
   end
 
   def base_directory

@@ -8,12 +8,12 @@ module Gitlab
     Scheme = Struct.new(:id, :name, :css_class)
 
     SCHEMES = [
-      Scheme.new(1, 'White',           'white'),
-      Scheme.new(2, 'Dark',            'dark'),
-      Scheme.new(3, 'Solarized Light', 'solarized-light'),
-      Scheme.new(4, 'Solarized Dark',  'solarized-dark'),
-      Scheme.new(5, 'Monokai',         'monokai'),
-      Scheme.new(6, 'None',            'none')
+      Scheme.new(1, "White",           "white"),
+      Scheme.new(2, "Dark",            "dark"),
+      Scheme.new(3, "Solarized Light", "solarized-light"),
+      Scheme.new(4, "Solarized Dark",  "solarized-dark"),
+      Scheme.new(5, "Monokai",         "monokai"),
+      Scheme.new(6, "None",            "none"),
     ].freeze
 
     # Convenience method to get a space-separated String of all the color scheme
@@ -21,7 +21,7 @@ module Gitlab
     #
     # Returns a String
     def self.body_classes
-      SCHEMES.collect(&:css_class).uniq.join(' ')
+      SCHEMES.collect(&:css_class).uniq.join(" ")
     end
 
     # Get a Scheme by its ID

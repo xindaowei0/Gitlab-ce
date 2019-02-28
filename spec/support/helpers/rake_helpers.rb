@@ -1,7 +1,7 @@
 module RakeHelpers
   def run_rake_task(task_name, *args)
     Rake::Task[task_name].reenable
-    Rake.application.invoke_task("#{task_name}[#{args.join(',')}]")
+    Rake.application.invoke_task("#{task_name}[#{args.join(",")}]")
   end
 
   def stub_warn_user_is_not_gitlab
@@ -18,6 +18,6 @@ module RakeHelpers
   end
 
   def main_object
-    @main_object ||= TOPLEVEL_BINDING.eval('self')
+    @main_object ||= TOPLEVEL_BINDING.eval("self")
   end
 end

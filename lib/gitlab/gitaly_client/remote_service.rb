@@ -11,9 +11,9 @@ module Gitlab
         request = Gitaly::FindRemoteRepositoryRequest.new(remote: remote_url)
 
         response = GitalyClient.call(GitalyClient.random_storage,
-                                     :remote_service,
-                                     :find_remote_repository, request,
-                                     timeout: GitalyClient.medium_timeout)
+          :remote_service,
+          :find_remote_repository, request,
+          timeout: GitalyClient.medium_timeout)
 
         response.exists
       end
@@ -50,8 +50,8 @@ module Gitlab
         )
 
         response = GitalyClient.call(@storage, :remote_service,
-                                     :fetch_internal_remote, request,
-                                     remote_storage: repository.storage)
+          :fetch_internal_remote, request,
+          remote_storage: repository.storage)
 
         response.result
       end
@@ -63,13 +63,13 @@ module Gitlab
         )
 
         response = GitalyClient.call(@storage, :remote_service,
-                                     :find_remote_root_ref, request)
+          :find_remote_root_ref, request)
 
         encode_utf8(response.ref)
       end
 
       def update_remote_mirror(ref_name, only_branches_matching, ssh_key: nil, known_hosts: nil)
-        req_enum = Enumerator.new do |y|
+        req_enum = Enumerator.new { |y|
           first_request = Gitaly::UpdateRemoteMirrorRequest.new(
             repository: @gitaly_repo,
             ref_name: ref_name
@@ -82,18 +82,18 @@ module Gitlab
 
           current_size = 0
 
-          slices = only_branches_matching.slice_before do |branch_name|
+          slices = only_branches_matching.slice_before { |branch_name|
             current_size += branch_name.bytesize
 
             next false if current_size < MAX_MSG_SIZE
 
             current_size = 0
-          end
+          }
 
           slices.each do |slice|
             y.yield Gitaly::UpdateRemoteMirrorRequest.new(only_branches_matching: slice)
           end
-        end
+        }
 
         GitalyClient.call(@storage, :remote_service, :update_remote_mirror, req_enum)
       end

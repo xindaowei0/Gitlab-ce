@@ -10,7 +10,7 @@ module Gitlab
           # Using an underscored field name symbol will make `graphql-ruby`
           # standardize the field name
           field mutation_class.graphql_name.underscore.to_sym,
-                mutation: mutation_class
+            mutation: mutation_class
         end
       end
     end

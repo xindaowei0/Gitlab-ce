@@ -18,7 +18,7 @@ class Projects::ProtectedRefsController < Projects::ApplicationController
     protected_ref = create_service_class.new(@project, current_user, protected_ref_params).execute
 
     unless protected_ref.persisted?
-      flash[:alert] = protected_ref.errors.full_messages.join(', ').html_safe
+      flash[:alert] = protected_ref.errors.full_messages.join(", ").html_safe
     end
 
     redirect_to_repository_settings(@project, anchor: params[:update_section])

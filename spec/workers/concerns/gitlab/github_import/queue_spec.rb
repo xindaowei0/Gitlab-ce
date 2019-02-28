@@ -1,16 +1,16 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::GithubImport::Queue do
-  it 'sets the Sidekiq options for the worker' do
-    worker = Class.new do
+  it "sets the Sidekiq options for the worker" do
+    worker = Class.new {
       def self.name
-        'DummyWorker'
+        "DummyWorker"
       end
 
       include ApplicationWorker
       include Gitlab::GithubImport::Queue
-    end
+    }
 
-    expect(worker.sidekiq_options['queue']).to eq('github_importer:dummy')
+    expect(worker.sidekiq_options["queue"]).to eq("github_importer:dummy")
   end
 end

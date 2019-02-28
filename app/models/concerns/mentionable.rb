@@ -25,7 +25,7 @@ module Mentionable
     end
 
     if self < Participable
-      participant -> (user, ext) { all_references(user, extractor: ext) }
+      participant ->(user, ext) { all_references(user, extractor: ext) }
     end
   end
 
@@ -82,7 +82,7 @@ module Mentionable
   end
 
   # Extract GFM references to other Mentionables from this Mentionable. Always excludes its #local_reference.
-  def referenced_mentionables(current_user = self.author)
+  def referenced_mentionables(current_user = author)
     return [] unless matches_cross_reference_regex?
 
     refs = all_references(current_user)
@@ -97,10 +97,10 @@ module Mentionable
   # Allows heavy processing to be skipped
   def matches_cross_reference_regex?
     reference_pattern = if !project || project.default_issues_tracker?
-                          ReferenceRegexes.default_pattern
-                        else
-                          ReferenceRegexes.external_pattern
-                        end
+      ReferenceRegexes.default_pattern
+    else
+      ReferenceRegexes.external_pattern
+    end
 
     self.class.mentionable_attrs.any? do |attr, _|
       __send__(attr) =~ reference_pattern # rubocop:disable GitlabSecurity/PublicSend

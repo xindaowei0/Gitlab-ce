@@ -12,7 +12,7 @@ module Issues
     def issue_params_with_info_from_discussions
       return {} unless merge_request_to_resolve_discussions_of
 
-      { title: title_from_merge_request, description: description_for_discussions }
+      {title: title_from_merge_request, description: description_for_discussions}
     end
 
     def title_from_merge_request
@@ -25,7 +25,7 @@ module Issues
                "Review the conversation in #{merge_request_to_resolve_discussions_of.to_reference}"
       end
 
-      description = "The following #{'discussion'.pluralize(discussions_to_resolve.size)} "\
+      description = "The following #{"discussion".pluralize(discussions_to_resolve.size)} "\
                     "from #{merge_request_to_resolve_discussions_of.to_reference} "\
                     "should be addressed:"
 
@@ -47,13 +47,13 @@ module Issues
       other_note_count = discussion.notes.size - 1
 
       discussion_info = ["- [ ] #{first_note_to_resolve.author.to_reference} #{action} a [discussion](#{note_url}): "]
-      discussion_info << "(+#{other_note_count} #{'comment'.pluralize(other_note_count)})" if other_note_count > 0
+      discussion_info << "(+#{other_note_count} #{"comment".pluralize(other_note_count)})" if other_note_count > 0
 
       note_without_block_quotes = Banzai::Filter::BlockquoteFenceFilter.new(first_note_to_resolve.note).call
-      spaces = ' ' * 4
+      spaces = " " * 4
       quote = note_without_block_quotes.lines.map { |line| "#{spaces}> #{line}" }.join
 
-      [discussion_info.join(' '), quote].join("\n\n")
+      [discussion_info.join(" "), quote].join("\n\n")
     end
 
     def issue_params

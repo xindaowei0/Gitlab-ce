@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::Ci::Status::Build::Manual do
   let(:user) { create(:user) }
@@ -8,25 +8,25 @@ describe Gitlab::Ci::Status::Build::Manual do
     described_class.new(Gitlab::Ci::Status::Core.new(build, user))
   end
 
-  describe '#illustration' do
+  describe "#illustration" do
     it { expect(subject.illustration).to include(:image, :size, :title, :content) }
   end
 
-  describe '.matches?' do
+  describe ".matches?" do
     subject {described_class.matches?(build, user) }
 
-    context 'when build is manual' do
+    context "when build is manual" do
       let(:build) { create(:ci_build, :manual) }
 
-      it 'is a correct match' do
+      it "is a correct match" do
         expect(subject).to be true
       end
     end
 
-    context 'when build is not manual' do
+    context "when build is not manual" do
       let(:build) { create(:ci_build) }
 
-      it 'does not match' do
+      it "does not match" do
         expect(subject).to be false
       end
     end

@@ -22,7 +22,7 @@ module Groups
         response = Mattermost::CreateTeamService.new(@group, current_user).execute
         return @group if @group.errors.any?
 
-        @group.build_chat_team(name: response['name'], team_id: response['id'])
+        @group.build_chat_team(name: response["name"], team_id: response["id"])
       end
 
       @group.save
@@ -44,13 +44,13 @@ module Groups
       if @group.subgroup?
         unless can?(current_user, :create_subgroup, @group.parent)
           @group.parent = nil
-          @group.errors.add(:parent_id, 'You don’t have permission to create a subgroup in this group.')
+          @group.errors.add(:parent_id, "You don’t have permission to create a subgroup in this group.")
 
           return false
         end
       else
         unless can?(current_user, :create_group)
-          @group.errors.add(:base, 'You don’t have permission to create groups.')
+          @group.errors.add(:base, "You don’t have permission to create groups.")
 
           return false
         end

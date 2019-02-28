@@ -15,7 +15,7 @@ class CreateProjectCiCdSettings < ActiveRecord::Migration[4.2]
 
     disable_statement_timeout do
       # This particular INSERT will take between 10 and 20 seconds.
-      execute 'INSERT INTO project_ci_cd_settings (project_id) SELECT id FROM projects'
+      execute "INSERT INTO project_ci_cd_settings (project_id) SELECT id FROM projects"
 
       # We add the index and foreign key separately so the above INSERT statement
       # takes as little time as possible.
@@ -46,7 +46,7 @@ class CreateProjectCiCdSettings < ActiveRecord::Migration[4.2]
         add_project_id_foreign_key
         break
       rescue ActiveRecord::InvalidForeignKey
-        say 'project_ci_cd_settings contains some orphaned rows, retrying...'
+        say "project_ci_cd_settings contains some orphaned rows, retrying..."
       end
     end
   end

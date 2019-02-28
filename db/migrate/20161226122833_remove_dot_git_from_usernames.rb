@@ -6,9 +6,9 @@ class RemoveDotGitFromUsernames < ActiveRecord::Migration[4.2]
 
   def up
     invalid_users.each do |user|
-      id = user['id']
-      namespace_id = user['namespace_id']
-      path_was = user['username']
+      id = user["id"]
+      namespace_id = user["namespace_id"]
+      path_was = user["username"]
       path_was_wildcard = quote_string("#{path_was}/%")
       path = quote_string(new_path(path_was))
 
@@ -20,8 +20,8 @@ class RemoveDotGitFromUsernames < ActiveRecord::Migration[4.2]
         execute "UPDATE users SET username = '#{path}' WHERE id = #{id}"
 
         select_all("SELECT id, path FROM routes WHERE path LIKE '#{path_was_wildcard}'").each do |route|
-          new_path = "#{path}/#{route['path'].split('/').last}"
-          execute "UPDATE routes SET path = '#{new_path}' WHERE id = #{route['id']}"
+          new_path = "#{path}/#{route["path"].split("/").last}"
+          execute "UPDATE routes SET path = '#{new_path}' WHERE id = #{route["id"]}"
         end
       rescue => e
         say("Couldn't update routes for path #{path_was} to #{path}")
@@ -58,7 +58,7 @@ class RemoveDotGitFromUsernames < ActiveRecord::Migration[4.2]
   def new_path(path)
     # To stay closer with original name and reduce risk of duplicates
     # we rename suffix instead of removing it
-    path = path.sub(/\.git\z/, '_git')
+    path = path.sub(/\.git\z/, "_git")
 
     check_routes(path.dup, 0, path)
   end
@@ -79,9 +79,9 @@ class RemoveDotGitFromUsernames < ActiveRecord::Migration[4.2]
   end
 
   def move_namespace(namespace_id, path_was, path)
-    repository_storages = select_all("SELECT distinct(repository_storage) FROM projects WHERE namespace_id = #{namespace_id}").map do |row|
-      row['repository_storage']
-    end.compact
+    repository_storages = select_all("SELECT distinct(repository_storage) FROM projects WHERE namespace_id = #{namespace_id}").map { |row|
+      row["repository_storage"]
+    }.compact
 
     # Move the namespace directory in all storages used by member projects
     repository_storages.each do |repository_storage|
@@ -93,7 +93,7 @@ class RemoveDotGitFromUsernames < ActiveRecord::Migration[4.2]
 
         # if we cannot move namespace directory we should rollback
         # db changes in order to prevent out of sync between db and fs
-        raise Exception.new('namespace directory cannot be moved')
+        raise Exception.new("namespace directory cannot be moved")
       end
     end
 

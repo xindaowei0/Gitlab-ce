@@ -1,12 +1,12 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'admin/dashboard/index.html.haml' do
+describe "admin/dashboard/index.html.haml" do
   include Devise::Test::ControllerHelpers
 
   before do
-    counts = Admin::DashboardController::COUNTED_ITEMS.each_with_object({}) do |item, hash|
+    counts = Admin::DashboardController::COUNTED_ITEMS.each_with_object({}) { |item, hash|
       hash[item] = 100
-    end
+    }
 
     assign(:counts, counts)
     assign(:projects, create_list(:project, 1))
@@ -20,7 +20,7 @@ describe 'admin/dashboard/index.html.haml' do
   it "shows version of GitLab Workhorse" do
     render
 
-    expect(rendered).to have_content 'GitLab Workhorse'
+    expect(rendered).to have_content "GitLab Workhorse"
     expect(rendered).to have_content Gitlab::Workhorse.version
   end
 

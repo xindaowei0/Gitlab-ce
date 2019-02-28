@@ -64,7 +64,7 @@ module Banzai
       # Returns all the nodes that are visible to the given user.
       def nodes_visible_to_user(user, nodes)
         projects = lazy { projects_for_nodes(nodes) }
-        project_attr = 'data-project'
+        project_attr = "data-project"
 
         nodes.select do |node|
           if node.has_attribute?(project_attr)
@@ -108,7 +108,7 @@ module Banzai
         per_project = Hash.new { |hash, key| hash[key] = Set.new }
 
         nodes.each do |node|
-          project_id = node.attr('data-project').to_i
+          project_id = node.attr("data-project").to_i
           id = node.attr(attribute)
 
           per_project[project_id] << id if id
@@ -194,9 +194,9 @@ module Banzai
         type = self.class.reference_type
         reference_options = self.class.reference_options
 
-        nodes = documents.flat_map do |document|
+        nodes = documents.flat_map { |document|
           Querying.css(document, "a[data-reference-type='#{type}'].gfm", reference_options).to_a
-        end
+        }
 
         gather_references(nodes)
       end
@@ -217,7 +217,7 @@ module Banzai
       #
       def projects_for_nodes(nodes)
         @projects_for_nodes ||=
-          grouped_objects_for_nodes(nodes, Project.includes(:project_feature), 'data-project')
+          grouped_objects_for_nodes(nodes, Project.includes(:project_feature), "data-project")
       end
 
       def can?(user, permission, subject = :global)
@@ -250,9 +250,9 @@ module Banzai
       end
 
       def collection_cache
-        Gitlab::SafeRequestStore[:banzai_collection_cache] ||= Hash.new do |hash, key|
+        Gitlab::SafeRequestStore[:banzai_collection_cache] ||= Hash.new { |hash, key|
           hash[key] = {}
-        end
+        }
       end
     end
   end

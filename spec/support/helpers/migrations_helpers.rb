@@ -75,7 +75,7 @@ module MigrationsHelpers
       .to receive(:active?)
       .and_return(false)
 
-    stub_env('IN_MEMORY_APPLICATION_SETTINGS', 'false')
+    stub_env("IN_MEMORY_APPLICATION_SETTINGS", "false")
   end
 
   def previous_migration
@@ -97,7 +97,7 @@ module MigrationsHelpers
   def schema_migrate_down!
     disable_migrations_output do
       ActiveRecord::Migrator.migrate(migrations_paths,
-                                     migration_schema_version)
+        migration_schema_version)
     end
 
     reset_column_in_all_models

@@ -15,7 +15,7 @@ module Gitlab
           validations do
             validate do
               unless hash? || string?
-                errors.add(:config, 'should be a hash or a string')
+                errors.add(:config, "should be a hash or a string")
               end
             end
 
@@ -23,25 +23,25 @@ module Gitlab
             validates :name,
               type: {
                 with: String,
-                message: Gitlab::Regex.environment_name_regex_message
+                message: Gitlab::Regex.environment_name_regex_message,
               }
 
             validates :name,
               format: {
                 with: Gitlab::Regex.environment_name_regex,
-                message: Gitlab::Regex.environment_name_regex_message
+                message: Gitlab::Regex.environment_name_regex_message,
               }
 
             with_options if: :hash? do
               validates :config, allowed_keys: ALLOWED_KEYS
 
               validates :url,
-                        length: { maximum: 255 },
-                        allow_nil: true
+                length: {maximum: 255},
+                allow_nil: true
 
               validates :action,
-                        inclusion: { in: %w[start stop], message: 'should be start or stop' },
-                        allow_nil: true
+                inclusion: {in: %w[start stop], message: "should be start or stop"},
+                allow_nil: true
 
               validates :on_stop, type: String, allow_nil: true
             end
@@ -64,7 +64,7 @@ module Gitlab
           end
 
           def action
-            value[:action] || 'start'
+            value[:action] || "start"
           end
 
           def on_stop
@@ -73,7 +73,7 @@ module Gitlab
 
           def value
             case @config
-            when String then { name: @config, action: 'start' }
+            when String then {name: @config, action: "start"}
             when Hash then @config
             else {}
             end

@@ -8,7 +8,7 @@ class FixNullTypeLabels < ActiveRecord::Migration[5.0]
   disable_ddl_transaction!
 
   def up
-    update_column_in_batches(:labels, :type, 'ProjectLabel') do |table, query|
+    update_column_in_batches(:labels, :type, "ProjectLabel") do |table, query|
       query.where(
         table[:project_id].not_eq(nil)
           .and(table[:template].eq(false))

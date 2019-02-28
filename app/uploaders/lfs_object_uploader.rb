@@ -6,7 +6,7 @@ class LfsObjectUploader < GitlabUploader
 
   storage_options Gitlab.config.lfs
 
-  alias_method :upload, :model
+  alias upload model
 
   def filename
     model.oid[4..-1]

@@ -12,11 +12,11 @@ class IssuesMilestoneIdForeignKey < ActiveRecord::Migration[4.2]
   class Issue < ActiveRecord::Base
     include EachBatch
 
-    self.table_name = 'issues'
+    self.table_name = "issues"
 
     def self.with_orphaned_milestones
-      where('NOT EXISTS (SELECT true FROM milestones WHERE milestones.id = issues.milestone_id)')
-        .where('milestone_id IS NOT NULL')
+      where("NOT EXISTS (SELECT true FROM milestones WHERE milestones.id = issues.milestone_id)")
+        .where("milestone_id IS NOT NULL")
     end
   end
 

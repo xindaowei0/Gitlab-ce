@@ -3,8 +3,8 @@ class MigrateImportAttributesDataFromProjectsToProjectMirrorData < ActiveRecord:
 
   DOWNTIME = false
 
-  UP_MIGRATION = 'PopulateImportState'.freeze
-  DOWN_MIGRATION = 'RollbackImportStateData'.freeze
+  UP_MIGRATION = "PopulateImportState".freeze
+  DOWN_MIGRATION = "RollbackImportStateData".freeze
 
   BATCH_SIZE = 1000
   DELAY_INTERVAL = 5.minutes
@@ -14,13 +14,13 @@ class MigrateImportAttributesDataFromProjectsToProjectMirrorData < ActiveRecord:
   class Project < ActiveRecord::Base
     include EachBatch
 
-    self.table_name = 'projects'
+    self.table_name = "projects"
   end
 
   class ProjectImportState < ActiveRecord::Base
     include EachBatch
 
-    self.table_name = 'project_mirror_data'
+    self.table_name = "project_mirror_data"
   end
 
   def up

@@ -35,6 +35,6 @@ class Import::BaseController < ApplicationController
 
   # deprecated: being replaced by app/services/import/base_service.rb
   def project_save_error(project)
-    project.errors.full_messages.join(', ')
+    project.errors.full_messages.join(", ")
   end
 end

@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Projects::MoveLfsObjectsProjectsService do
   let!(:user) { create(:user) }
@@ -11,8 +11,8 @@ describe Projects::MoveLfsObjectsProjectsService do
     create_list(:lfs_objects_project, 3, project: project_with_lfs_objects)
   end
 
-  describe '#execute' do
-    it 'links the lfs objects from existent in source project' do
+  describe "#execute" do
+    it "links the lfs objects from existent in source project" do
       expect(target_project.lfs_objects.count).to eq 0
 
       subject.execute(project_with_lfs_objects)
@@ -21,7 +21,7 @@ describe Projects::MoveLfsObjectsProjectsService do
       expect(target_project.reload.lfs_objects.count).to eq 3
     end
 
-    it 'does not link existent lfs_object in the current project' do
+    it "does not link existent lfs_object in the current project" do
       target_project.lfs_objects << project_with_lfs_objects.lfs_objects.first(2)
 
       expect(target_project.lfs_objects.count).to eq 2
@@ -31,7 +31,7 @@ describe Projects::MoveLfsObjectsProjectsService do
       expect(target_project.lfs_objects.count).to eq 3
     end
 
-    it 'rollbacks changes if transaction fails' do
+    it "rollbacks changes if transaction fails" do
       allow(subject).to receive(:success).and_raise(StandardError)
 
       expect { subject.execute(project_with_lfs_objects) }.to raise_error(StandardError)
@@ -40,10 +40,10 @@ describe Projects::MoveLfsObjectsProjectsService do
       expect(target_project.lfs_objects.count).to eq 0
     end
 
-    context 'when remove_remaining_elements is false' do
-      let(:options) { { remove_remaining_elements: false } }
+    context "when remove_remaining_elements is false" do
+      let(:options) { {remove_remaining_elements: false} }
 
-      it 'does not remove remaining lfs objects' do
+      it "does not remove remaining lfs objects" do
         target_project.lfs_objects << project_with_lfs_objects.lfs_objects.first(2)
 
         subject.execute(project_with_lfs_objects, options)

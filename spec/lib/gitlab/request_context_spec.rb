@@ -1,18 +1,18 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::RequestContext do
-  describe '#client_ip' do
+  describe "#client_ip" do
     subject { described_class.client_ip }
-    let(:app) { -> (env) {} }
-    let(:env) { Hash.new }
+    let(:app) { ->(env) {} }
+    let(:env) { {} }
 
-    context 'when RequestStore::Middleware is used' do
+    context "when RequestStore::Middleware is used" do
       around do |example|
-        RequestStore::Middleware.new(-> (env) { example.run }).call({})
+        RequestStore::Middleware.new(->(env) { example.run }).call({})
       end
 
-      context 'request' do
-        let(:ip) { '192.168.1.11' }
+      context "request" do
+        let(:ip) { "192.168.1.11" }
 
         before do
           allow_any_instance_of(ActionDispatch::Request).to receive(:ip).and_return(ip)
@@ -22,7 +22,7 @@ describe Gitlab::RequestContext do
         it { is_expected.to eq(ip) }
       end
 
-      context 'before RequestContext middleware run' do
+      context "before RequestContext middleware run" do
         it { is_expected.to be_nil }
       end
     end

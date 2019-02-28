@@ -7,17 +7,17 @@ module Mutations
       include Mutations::ResolvesProject
 
       argument :project_path, GraphQL::ID_TYPE,
-               required: true,
-               description: "The project the merge request to mutate is in"
+        required: true,
+        description: "The project the merge request to mutate is in"
 
       argument :iid, GraphQL::ID_TYPE,
-               required: true,
-               description: "The iid of the merge request to mutate"
+        required: true,
+        description: "The iid of the merge request to mutate"
 
       field :merge_request,
-            Types::MergeRequestType,
-            null: true,
-            description: "The merge request after mutation"
+        Types::MergeRequestType,
+        null: true,
+        description: "The merge request after mutation"
 
       authorize :update_merge_request
 

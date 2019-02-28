@@ -12,7 +12,7 @@ class Clusters::BaseController < ApplicationController
 
   def cluster
     @cluster ||= clusterable.clusters.find(params[:id])
-                                 .present(current_user: current_user)
+      .present(current_user: current_user)
   end
 
   def authorize_update_cluster!

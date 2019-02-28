@@ -4,16 +4,16 @@ module Gitlab
   module Ci
     module Build
       class Step
-        WHEN_ON_FAILURE = 'on_failure'.freeze
-        WHEN_ON_SUCCESS = 'on_success'.freeze
-        WHEN_ALWAYS = 'always'.freeze
+        WHEN_ON_FAILURE = "on_failure"
+        WHEN_ON_SUCCESS = "on_success"
+        WHEN_ALWAYS = "always"
 
         attr_reader :name
         attr_accessor :script, :timeout, :when, :allow_failure
 
         class << self
           def from_commands(job)
-            self.new(:script).tap do |step|
+            new(:script).tap do |step|
               step.script = job.options[:before_script].to_a + job.options[:script].to_a
               step.timeout = job.metadata_timeout
               step.when = WHEN_ON_SUCCESS
@@ -24,7 +24,7 @@ module Gitlab
             after_script = job.options[:after_script]
             return unless after_script
 
-            self.new(:after_script).tap do |step|
+            new(:after_script).tap do |step|
               step.script = after_script
               step.timeout = job.metadata_timeout
               step.when = WHEN_ALWAYS

@@ -11,10 +11,10 @@ module Gitlab
 
     included do
       scope :public_only,               -> { where(visibility_level: PUBLIC) }
-      scope :public_and_internal_only,  -> { where(visibility_level: [PUBLIC, INTERNAL] ) }
+      scope :public_and_internal_only,  -> { where(visibility_level: [PUBLIC, INTERNAL]) }
       scope :non_public_only,           -> { where.not(visibility_level: PUBLIC) }
 
-      scope :public_to_user, -> (user = nil) do
+      scope :public_to_user, ->(user = nil) do
         where(visibility_level: VisibilityLevel.levels_for_user(user))
       end
     end
@@ -44,24 +44,24 @@ module Gitlab
 
       def options
         {
-          N_('VisibilityLevel|Private')  => PRIVATE,
-          N_('VisibilityLevel|Internal') => INTERNAL,
-          N_('VisibilityLevel|Public')   => PUBLIC
+          N_("VisibilityLevel|Private") => PRIVATE,
+          N_("VisibilityLevel|Internal") => INTERNAL,
+          N_("VisibilityLevel|Public") => PUBLIC,
         }
       end
 
       def string_options
         {
-          'private'  => PRIVATE,
-          'internal' => INTERNAL,
-          'public'   => PUBLIC
+          "private" => PRIVATE,
+          "internal" => INTERNAL,
+          "public" => PUBLIC,
         }
       end
 
       def allowed_levels
         restricted_levels = Gitlab::CurrentSettings.restricted_visibility_levels
 
-        self.values - Array(restricted_levels)
+        values - Array(restricted_levels)
       end
 
       def closest_allowed_level(target_level)
@@ -96,7 +96,7 @@ module Gitlab
       end
 
       def level_name(level)
-        level_name = N_('VisibilityLevel|Unknown')
+        level_name = N_("VisibilityLevel|Unknown")
         options.each do |name, lvl|
           level_name = name if lvl == level.to_i
         end

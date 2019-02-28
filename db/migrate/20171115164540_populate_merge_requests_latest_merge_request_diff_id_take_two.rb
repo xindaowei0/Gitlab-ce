@@ -6,7 +6,7 @@ class PopulateMergeRequestsLatestMergeRequestDiffIdTakeTwo < ActiveRecord::Migra
   BATCH_SIZE = 1_000
 
   class MergeRequest < ActiveRecord::Base
-    self.table_name = 'merge_requests'
+    self.table_name = "merge_requests"
 
     include ::EachBatch
   end
@@ -14,7 +14,7 @@ class PopulateMergeRequestsLatestMergeRequestDiffIdTakeTwo < ActiveRecord::Migra
   disable_ddl_transaction!
 
   def up
-    Gitlab::BackgroundMigration.steal('PopulateMergeRequestsLatestMergeRequestDiffId')
+    Gitlab::BackgroundMigration.steal("PopulateMergeRequestsLatestMergeRequestDiffId")
 
     update = '
       latest_merge_request_diff_id = (

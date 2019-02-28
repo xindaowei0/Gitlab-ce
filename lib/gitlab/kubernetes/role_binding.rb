@@ -23,24 +23,24 @@ module Gitlab
       attr_reader :name, :role_name, :namespace, :service_account_name
 
       def metadata
-        { name: name, namespace: namespace }
+        {name: name, namespace: namespace}
       end
 
       def role_ref
         {
-          apiGroup: 'rbac.authorization.k8s.io',
-          kind: 'ClusterRole',
-          name: role_name
+          apiGroup: "rbac.authorization.k8s.io",
+          kind: "ClusterRole",
+          name: role_name,
         }
       end
 
       def subjects
         [
           {
-            kind: 'ServiceAccount',
+            kind: "ServiceAccount",
             name: service_account_name,
-            namespace: namespace
-          }
+            namespace: namespace,
+          },
         ]
       end
     end

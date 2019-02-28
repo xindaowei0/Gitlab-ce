@@ -6,7 +6,7 @@ require "base64"
 # check if it is a new version for update
 class VersionCheck
   def self.data
-    { version: Gitlab::VERSION }
+    {version: Gitlab::VERSION}
   end
 
   def self.url
@@ -16,6 +16,6 @@ class VersionCheck
   end
 
   def self.host
-    'https://version.gitlab.com/check.svg'
+    "https://version.gitlab.com/check.svg"
   end
 end

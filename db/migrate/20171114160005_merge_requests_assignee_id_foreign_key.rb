@@ -12,11 +12,11 @@ class MergeRequestsAssigneeIdForeignKey < ActiveRecord::Migration[4.2]
   class MergeRequest < ActiveRecord::Base
     include EachBatch
 
-    self.table_name = 'merge_requests'
+    self.table_name = "merge_requests"
 
     def self.with_orphaned_assignees
-      where('NOT EXISTS (SELECT true FROM users WHERE merge_requests.assignee_id = users.id)')
-        .where('assignee_id IS NOT NULL')
+      where("NOT EXISTS (SELECT true FROM users WHERE merge_requests.assignee_id = users.id)")
+        .where("assignee_id IS NOT NULL")
     end
   end
 

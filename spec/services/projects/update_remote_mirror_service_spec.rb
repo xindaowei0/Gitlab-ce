@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Projects::UpdateRemoteMirrorService do
   let(:project) { create(:project, :repository) }
@@ -10,7 +10,7 @@ describe Projects::UpdateRemoteMirrorService do
 
   describe "#execute" do
     before do
-      project.repository.add_branch(project.owner, 'existing-branch', 'master')
+      project.repository.add_branch(project.owner, "existing-branch", "master")
 
       allow(remote_mirror).to receive(:update_repository).and_return(true)
     end
@@ -39,7 +39,7 @@ describe Projects::UpdateRemoteMirrorService do
       expect(result[:status]).to eq(:success)
     end
 
-    context 'when syncing all branches' do
+    context "when syncing all branches" do
       it "push all the branches the first time" do
         stub_fetch_remote(project, remote_name: remote_name, ssh_auth: remote_mirror)
 
@@ -49,7 +49,7 @@ describe Projects::UpdateRemoteMirrorService do
       end
     end
 
-    context 'when only syncing protected branches' do
+    context "when only syncing protected branches" do
       it "sync updated protected branches" do
         stub_fetch_remote(project, remote_name: remote_name, ssh_auth: remote_mirror)
         protected_branch = create_protected_branch(project)
@@ -63,7 +63,7 @@ describe Projects::UpdateRemoteMirrorService do
       end
 
       def create_protected_branch(project)
-        branch_name = project.repository.branch_names.find { |n| n != 'existing-branch' }
+        branch_name = project.repository.branch_names.find { |n| n != "existing-branch" }
         create(:protected_branch, project: project, name: branch_name)
       end
     end
@@ -72,7 +72,7 @@ describe Projects::UpdateRemoteMirrorService do
   def stub_fetch_remote(project, remote_name:, ssh_auth:)
     allow(project.repository)
       .to receive(:fetch_remote)
-      .with(remote_name, no_tags: true, ssh_auth: ssh_auth) { fetch_remote(project.repository, remote_name) }
+        .with(remote_name, no_tags: true, ssh_auth: ssh_auth) { fetch_remote(project.repository, remote_name) }
   end
 
   def fetch_remote(repository, remote_name)
@@ -85,6 +85,6 @@ describe Projects::UpdateRemoteMirrorService do
   def local_branch_names(repository)
     branch_names = repository.branches.map(&:name)
     # we want the protected branch to be pushed first
-    branch_names.unshift(branch_names.delete('master'))
+    branch_names.unshift(branch_names.delete("master"))
   end
 end

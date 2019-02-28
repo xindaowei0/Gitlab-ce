@@ -78,7 +78,7 @@ module Boards
       {
         only: [:id, :list_type, :position],
         methods: [:title],
-        label: true
+        label: true,
       }
     end
   end

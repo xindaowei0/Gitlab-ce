@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::Diff::Formatters::TextFormatter do
   let!(:base) do
@@ -6,8 +6,8 @@ describe Gitlab::Diff::Formatters::TextFormatter do
       base_sha: 123,
       start_sha: 456,
       head_sha: 789,
-      old_path: 'old_path.txt',
-      new_path: 'new_path.txt'
+      old_path: "old_path.txt",
+      new_path: "new_path.txt",
     }
   end
 
@@ -24,19 +24,19 @@ describe Gitlab::Diff::Formatters::TextFormatter do
   # Specific text formatter examples
   let!(:formatter) { described_class.new(attrs) }
 
-  describe '#line_age' do
+  describe "#line_age" do
     subject { formatter.line_age }
 
-    context ' when there is only new_line' do
+    context " when there is only new_line" do
       let(:attrs) { base.merge(new_line: 1) }
 
-      it { is_expected.to eq('new') }
+      it { is_expected.to eq("new") }
     end
 
-    context ' when there is only old_line' do
+    context " when there is only old_line" do
       let(:attrs) { base.merge(old_line: 1) }
 
-      it { is_expected.to eq('old') }
+      it { is_expected.to eq("old") }
     end
   end
 end

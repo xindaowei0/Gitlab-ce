@@ -12,7 +12,8 @@ module Clusters
           if provider.make_creating(operation_id)
             WaitForClusterCreationWorker.perform_in(
               Clusters::Gcp::VerifyProvisionStatusService::INITIAL_INTERVAL,
-              provider.cluster_id)
+              provider.cluster_id
+            )
           else
             provider.make_errored!("Failed to update provider record; #{provider.errors}")
           end
@@ -31,18 +32,17 @@ module Clusters
           legacy_abac: provider.legacy_abac
         )
 
-        unless operation.status == 'PENDING' || operation.status == 'RUNNING'
+        unless operation.status == "PENDING" || operation.status == "RUNNING"
           return provider.make_errored!("Operation status is unexpected; #{operation.status_message}")
         end
 
         operation_id = provider.api_client.parse_operation_id(operation.self_link)
 
         unless operation_id
-          return provider.make_errored!('Can not find operation_id from self_link')
+          return provider.make_errored!("Can not find operation_id from self_link")
         end
 
         yield(operation_id)
-
       rescue Google::Apis::ServerError, Google::Apis::ClientError, Google::Apis::AuthorizationError => e
         provider.make_errored!("Failed to request to CloudPlatform; #{e.message}")
       end

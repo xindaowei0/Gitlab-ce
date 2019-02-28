@@ -5,7 +5,7 @@ class NormalizeLdapExternUids < ActiveRecord::Migration[4.2]
   include Gitlab::Database::MigrationHelpers
 
   DOWNTIME = false
-  MIGRATION = 'NormalizeLdapExternUidsRange'.freeze
+  MIGRATION = "NormalizeLdapExternUidsRange".freeze
   DELAY_INTERVAL = 10.seconds
 
   disable_ddl_transaction!
@@ -13,7 +13,7 @@ class NormalizeLdapExternUids < ActiveRecord::Migration[4.2]
   class Identity < ActiveRecord::Base
     include EachBatch
 
-    self.table_name = 'identities'
+    self.table_name = "identities"
   end
 
   def up

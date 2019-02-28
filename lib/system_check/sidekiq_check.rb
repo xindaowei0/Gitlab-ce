@@ -3,7 +3,7 @@
 module SystemCheck
   # Used by gitlab:sidekiq:check rake task
   class SidekiqCheck < BaseCheck
-    set_name 'Sidekiq:'
+    set_name "Sidekiq:"
 
     def multi_check
       check_sidekiq_running
@@ -34,24 +34,24 @@ module SystemCheck
       process_count = sidekiq_process_count
       return if process_count.zero?
 
-      $stdout.print 'Number of Sidekiq processes ... '
+      $stdout.print "Number of Sidekiq processes ... "
 
       if process_count == 1
-        $stdout.puts '1'.color(:green)
+        $stdout.puts "1".color(:green)
       else
-        $stdout.puts "#{process_count}".color(:red)
+        $stdout.puts process_count.to_s.color(:red)
         try_fixing_it(
-          'sudo service gitlab stop',
+          "sudo service gitlab stop",
           "sudo pkill -u #{gitlab_user} -f sidekiq",
           "sleep 10 && sudo pkill -9 -u #{gitlab_user} -f sidekiq",
-          'sudo service gitlab start'
+          "sudo service gitlab start"
         )
         fix_and_rerun
       end
     end
 
     def sidekiq_process_count
-      ps_ux, _ = Gitlab::Popen.popen(%w(ps uxww))
+      ps_ux, _ = Gitlab::Popen.popen(%w[ps uxww])
       ps_ux.scan(/sidekiq \d+\.\d+\.\d+/).count
     end
   end

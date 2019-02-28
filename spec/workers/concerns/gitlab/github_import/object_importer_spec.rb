@@ -1,10 +1,10 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::GithubImport::ObjectImporter do
   let(:worker) do
-    Class.new do
+    Class.new {
       def self.name
-        'DummyWorker'
+        "DummyWorker"
       end
 
       include(Gitlab::GithubImport::ObjectImporter)
@@ -14,18 +14,18 @@ describe Gitlab::GithubImport::ObjectImporter do
       end
 
       def counter_description
-        'This is a counter'
+        "This is a counter"
       end
-    end.new
+    }.new
   end
 
-  describe '#import' do
-    it 'imports the object' do
+  describe "#import" do
+    it "imports the object" do
       representation_class = double(:representation_class)
       importer_class = double(:importer_class)
       importer_instance = double(:importer_instance)
       representation = double(:representation)
-      project = double(:project, full_path: 'foo/bar')
+      project = double(:project, full_path: "foo/bar")
       client = double(:client)
 
       expect(worker)
@@ -53,12 +53,12 @@ describe Gitlab::GithubImport::ObjectImporter do
         .to receive(:increment)
         .and_call_original
 
-      worker.import(project, client, { 'number' => 10 })
+      worker.import(project, client, {"number" => 10})
     end
   end
 
-  describe '#counter' do
-    it 'returns a Prometheus counter' do
+  describe "#counter" do
+    it "returns a Prometheus counter" do
       expect(worker)
         .to receive(:counter_name)
         .and_call_original

@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 # rubocop:disable Style/Documentation
 
 module Gitlab
@@ -7,7 +8,7 @@ module Gitlab
       RESCHEDULE_DELAY = 15
 
       class ForkedProjectLink < ActiveRecord::Base
-        self.table_name = 'forked_project_links'
+        self.table_name = "forked_project_links"
       end
 
       def perform(start_id, end_id)

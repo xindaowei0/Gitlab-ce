@@ -3,9 +3,9 @@ module QA
     module Project
       module Settings
         class Advanced < Page::Base
-          view 'app/views/projects/edit.html.haml' do
-            element :project_path_field, 'text_field :path' # rubocop:disable QA/ElementWithPattern
-            element :project_name_field, 'text_field :name' # rubocop:disable QA/ElementWithPattern
+          view "app/views/projects/edit.html.haml" do
+            element :project_path_field, "text_field :path" # rubocop:disable QA/ElementWithPattern
+            element :project_name_field, "text_field :name" # rubocop:disable QA/ElementWithPattern
             element :rename_project_button, "submit 'Rename project'" # rubocop:disable QA/ElementWithPattern
           end
 
@@ -24,7 +24,7 @@ module QA
           end
 
           def rename_project!
-            click_on 'Rename project'
+            click_on "Rename project"
           end
         end
       end

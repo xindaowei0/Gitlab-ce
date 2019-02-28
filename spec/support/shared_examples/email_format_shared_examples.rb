@@ -4,7 +4,7 @@
 #   Note: You have access to `email_value` which is the email address value
 #         being currently tested).
 
-shared_examples 'an object with email-formated attributes' do |*attributes|
+shared_examples "an object with email-formated attributes" do |*attributes|
   attributes.each do |attribute|
     describe "specifically its :#{attribute} attribute" do
       %w[
@@ -17,7 +17,7 @@ shared_examples 'an object with email-formated attributes' do |*attributes|
         context "with a value of '#{valid_email}'" do
           let(:email_value) { valid_email }
 
-          it 'is valid' do
+          it "is valid" do
             subject.send("#{attribute}=", valid_email)
 
             expect(subject).to be_valid
@@ -32,7 +32,7 @@ shared_examples 'an object with email-formated attributes' do |*attributes|
         context "with a value of '#{invalid_email}'" do
           let(:email_value) { invalid_email }
 
-          it 'is invalid' do
+          it "is invalid" do
             subject.send("#{attribute}=", invalid_email)
 
             expect(subject).to be_invalid

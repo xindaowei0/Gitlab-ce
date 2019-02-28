@@ -1,10 +1,10 @@
-require 'spec_helper'
+require "spec_helper"
 
 # Integration test that exports a file using the Import/Export feature
 # It looks up for any sensitive word inside the JSON, so if a sensitive word is found
 # we'll have to either include it adding the model that includes it to the +safe_list+
 # or make sure the attribute is blacklisted in the +import_export.yml+ configuration
-describe 'Import/Export - project export integration test', :js do
+describe "Import/Export - project export integration test", :js do
   include Select2Helper
   include ExportFileHelper
 
@@ -16,10 +16,10 @@ describe 'Import/Export - project export integration test', :js do
   let(:safe_list) do
     {
       token: [ProjectHook, Ci::Trigger, CommitStatus],
-      key: [Project, Ci::Variable, :yaml_variables]
+      key: [Project, Ci::Variable, :yaml_variables],
     }
   end
-  let(:safe_hashes) { { yaml_variables: %w[key value public] } }
+  let(:safe_hashes) { {yaml_variables: %w[key value public]} }
 
   let(:project) { setup_project }
 
@@ -31,30 +31,30 @@ describe 'Import/Export - project export integration test', :js do
     FileUtils.rm_rf(export_path, secure: true)
   end
 
-  context 'admin user' do
+  context "admin user" do
     before do
       sign_in(user)
     end
 
-    it 'exports a project successfully' do
+    it "exports a project successfully" do
       visit edit_project_path(project)
 
-      expect(page).to have_content('Export project')
+      expect(page).to have_content("Export project")
 
-      find(:link, 'Export project').send_keys(:return)
+      find(:link, "Export project").send_keys(:return)
 
       visit edit_project_path(project)
 
-      expect(page).to have_content('Download export')
+      expect(page).to have_content("Download export")
 
-      expect(file_permissions(project.export_path)).to eq(0700)
+      expect(file_permissions(project.export_path)).to eq(0o700)
 
-      expect(project.export_file.path).to include('tar.gz')
+      expect(project.export_file.path).to include("tar.gz")
 
       in_directory_with_expanded_export(project) do |exit_status, tmpdir|
         expect(exit_status).to eq(0)
 
-        project_json_path = File.join(tmpdir, 'project.json')
+        project_json_path = File.join(tmpdir, "project.json")
         expect(File).to exist(project_json_path)
 
         project_hash = JSON.parse(IO.read(project_json_path))

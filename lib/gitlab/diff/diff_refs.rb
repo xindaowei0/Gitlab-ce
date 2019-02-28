@@ -20,7 +20,7 @@ module Gitlab
           Git.shas_eql?(head_sha, other.head_sha)
       end
 
-      alias_method :eql?, :==
+      alias eql? ==
 
       def hash
         [self.class, base_sha, start_sha, head_sha].hash
@@ -48,9 +48,9 @@ module Gitlab
           straight = start_sha == base_sha
 
           CompareService.new(project, head_sha).execute(project,
-                                                        start_sha,
-                                                        base_sha: base_sha,
-                                                        straight: straight)
+            start_sha,
+            base_sha: base_sha,
+            straight: straight)
         end
       end
     end

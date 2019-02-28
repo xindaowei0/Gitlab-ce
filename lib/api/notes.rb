@@ -23,11 +23,11 @@ module API
           success Entities::Note
         end
         params do
-          requires :noteable_id, type: Integer, desc: 'The ID of the noteable'
-          optional :order_by, type: String, values: %w[created_at updated_at], default: 'created_at',
-                              desc: 'Return notes ordered by `created_at` or `updated_at` fields.'
-          optional :sort, type: String, values: %w[asc desc], default: 'desc',
-                          desc: 'Return notes sorted in `asc` or `desc` order.'
+          requires :noteable_id, type: Integer, desc: "The ID of the noteable"
+          optional :order_by, type: String, values: %w[created_at updated_at], default: "created_at",
+                              desc: "Return notes ordered by `created_at` or `updated_at` fields."
+          optional :sort, type: String, values: %w[asc desc], default: "desc",
+                          desc: "Return notes sorted in `asc` or `desc` order."
           use :pagination
         end
         # rubocop: disable CodeReuse/ActiveRecord
@@ -45,7 +45,7 @@ module API
             # mismatch between the pagination headers info and the actual notes
             # array returned, but this is really a edge-case.
             paginate(raw_notes)
-            .reject { |n| n.cross_reference_not_visible_for?(current_user) }
+              .reject { |n| n.cross_reference_not_visible_for?(current_user) }
           present notes, with: Entities::Note
         end
         # rubocop: enable CodeReuse/ActiveRecord
@@ -54,8 +54,8 @@ module API
           success Entities::Note
         end
         params do
-          requires :note_id, type: Integer, desc: 'The ID of a note'
-          requires :noteable_id, type: Integer, desc: 'The ID of the noteable'
+          requires :note_id, type: Integer, desc: "The ID of a note"
+          requires :noteable_id, type: Integer, desc: "The ID of the noteable"
         end
         get ":id/#{noteables_str}/:noteable_id/notes/:note_id" do
           noteable = find_noteable(parent_type, noteables_str, params[:noteable_id])
@@ -66,9 +66,9 @@ module API
           success Entities::Note
         end
         params do
-          requires :noteable_id, type: Integer, desc: 'The ID of the noteable'
-          requires :body, type: String, desc: 'The content of a note'
-          optional :created_at, type: String, desc: 'The creation date of the note'
+          requires :noteable_id, type: Integer, desc: "The ID of the noteable"
+          requires :body, type: String, desc: "The content of a note"
+          optional :created_at, type: String, desc: "The creation date of the note"
         end
         post ":id/#{noteables_str}/:noteable_id/notes" do
           noteable = find_noteable(parent_type, noteables_str, params[:noteable_id])
@@ -77,7 +77,7 @@ module API
             note: params[:body],
             noteable_type: noteables_str.classify,
             noteable_id: noteable.id,
-            created_at: params[:created_at]
+            created_at: params[:created_at],
           }
 
           note = create_note(noteable, opts)
@@ -93,9 +93,9 @@ module API
           success Entities::Note
         end
         params do
-          requires :noteable_id, type: Integer, desc: 'The ID of the noteable'
-          requires :note_id, type: Integer, desc: 'The ID of a note'
-          requires :body, type: String, desc: 'The content of a note'
+          requires :noteable_id, type: Integer, desc: "The ID of the noteable"
+          requires :note_id, type: Integer, desc: "The ID of a note"
+          requires :body, type: String, desc: "The content of a note"
         end
         put ":id/#{noteables_str}/:noteable_id/notes/:note_id" do
           noteable = find_noteable(parent_type, noteables_str, params[:noteable_id])
@@ -107,8 +107,8 @@ module API
           success Entities::Note
         end
         params do
-          requires :noteable_id, type: Integer, desc: 'The ID of the noteable'
-          requires :note_id, type: Integer, desc: 'The ID of a note'
+          requires :noteable_id, type: Integer, desc: "The ID of the noteable"
+          requires :note_id, type: Integer, desc: "The ID of a note"
         end
         delete ":id/#{noteables_str}/:noteable_id/notes/:note_id" do
           noteable = find_noteable(parent_type, noteables_str, params[:noteable_id])

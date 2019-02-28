@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative '../gitlab/popen' unless defined?(Gitlab::Popen)
+require_relative "../gitlab/popen" unless defined?(Gitlab::Popen)
 
 module Quality
   class KubernetesClient
@@ -15,10 +15,10 @@ module Quality
     def cleanup(release_name:)
       command = [
         %(--namespace "#{namespace}"),
-        'delete',
-        'ingress,svc,pdb,hpa,deploy,statefulset,job,pod,secret,configmap,pvc,secret,clusterrole,clusterrolebinding,role,rolebinding,sa',
-        '--now',
-        %(-l release="#{release_name}")
+        "delete",
+        "ingress,svc,pdb,hpa,deploy,statefulset,job,pod,secret,configmap,pvc,secret,clusterrole,clusterrolebinding,role,rolebinding,sa",
+        "--now",
+        %(-l release="#{release_name}"),
       ]
 
       run_command(command)
@@ -27,7 +27,7 @@ module Quality
     private
 
     def run_command(command)
-      final_command = ['kubectl', *command].join(' ')
+      final_command = ["kubectl", *command].join(" ")
       puts "Running command: `#{final_command}`" # rubocop:disable Rails/Output
 
       result = Gitlab::Popen.popen_with_detail([final_command])

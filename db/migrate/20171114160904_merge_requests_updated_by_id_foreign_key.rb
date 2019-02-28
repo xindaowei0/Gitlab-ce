@@ -12,11 +12,11 @@ class MergeRequestsUpdatedByIdForeignKey < ActiveRecord::Migration[4.2]
   class MergeRequest < ActiveRecord::Base
     include EachBatch
 
-    self.table_name = 'merge_requests'
+    self.table_name = "merge_requests"
 
     def self.with_orphaned_updaters
-      where('NOT EXISTS (SELECT true FROM users WHERE merge_requests.updated_by_id = users.id)')
-        .where('updated_by_id IS NOT NULL')
+      where("NOT EXISTS (SELECT true FROM users WHERE merge_requests.updated_by_id = users.id)")
+        .where("updated_by_id IS NOT NULL")
     end
   end
 
@@ -28,7 +28,7 @@ class MergeRequestsUpdatedByIdForeignKey < ActiveRecord::Migration[4.2]
     add_concurrent_index(
       :merge_requests,
       :updated_by_id,
-      where: 'updated_by_id IS NOT NULL'
+      where: "updated_by_id IS NOT NULL"
     )
 
     add_concurrent_foreign_key(

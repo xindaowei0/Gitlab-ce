@@ -15,23 +15,23 @@ module Gitlab
           query_processor = method(:process_query).curry[query_context]
 
           lambda do |group|
-            metrics = group.metrics.map do |metric|
+            metrics = group.metrics.map { |metric|
               metric_hsh = {
                 title: metric.title,
                 weight: metric.weight,
                 y_label: metric.y_label,
-                queries: metric.queries.map(&query_processor).select(&method(:query_with_result))
+                queries: metric.queries.map(&query_processor).select(&method(:query_with_result)),
               }
 
               metric_hsh[:id] = metric.id if metric.id
 
               metric_hsh
-            end
+            }
 
             {
               group: group.name,
               priority: group.priority,
-              metrics: metrics.select(&method(:metric_with_any_queries))
+              metrics: metrics.select(&method(:metric_with_any_queries)),
             }
           end
         end
@@ -72,12 +72,12 @@ module Gitlab
         end
 
         def matched_metrics(project)
-          result = Gitlab::Prometheus::MetricGroup.for_project(project).map do |group|
+          result = Gitlab::Prometheus::MetricGroup.for_project(project).map { |group|
             group.metrics.select! do |metric|
               metric.required_metrics.all?(&available_metrics.method(:include?))
             end
             group
-          end
+          }
 
           result.select { |group| group.metrics.any? }
         end
@@ -90,7 +90,7 @@ module Gitlab
         def base_query_context(timeframe_start, timeframe_end)
           {
             timeframe_start: timeframe_start,
-            timeframe_end: timeframe_end
+            timeframe_end: timeframe_end,
           }
         end
       end

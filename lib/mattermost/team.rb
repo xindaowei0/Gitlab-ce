@@ -10,10 +10,10 @@ module Mattermost
     # Creates a team on the linked Mattermost instance, the team admin will be the
     # `current_user` passed to the Mattermost::Client instance
     def create(name:, display_name:, type:)
-      session_post('/api/v4/teams', body: {
+      session_post("/api/v4/teams", body: {
         name: name,
         display_name: display_name,
-        type: type
+        type: type,
       }.to_json)
     end
 

@@ -35,7 +35,7 @@ module RuboCop
         path = node.location.expression.source_buffer.name
         dirname = File.dirname(path)
         filename = File.basename(path)
-        dirname.end_with?('config/routes') || filename.end_with?('routes.rb')
+        dirname.end_with?("config/routes") || filename.end_with?("routes.rb")
       end
 
       def autocorrect(node)
@@ -45,7 +45,7 @@ module RuboCop
       end
 
       def remove_leading_slash(node)
-        node.source.sub('/', '')
+        node.source.sub("/", "")
       end
     end
   end

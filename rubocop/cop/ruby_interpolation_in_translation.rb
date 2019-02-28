@@ -5,7 +5,7 @@ module RuboCop
     class RubyInterpolationInTranslation < RuboCop::Cop::Cop
       MSG = "Don't use ruby interpolation \#{} inside translated strings, instead use \%{}"
 
-      TRANSLATION_METHODS = ':_ :s_ :N_ :n_'
+      TRANSLATION_METHODS = ":_ :s_ :N_ :n_"
 
       def_node_matcher :translation_method?, <<~PATTERN
         (send nil? {#{TRANSLATION_METHODS}} $dstr ...)

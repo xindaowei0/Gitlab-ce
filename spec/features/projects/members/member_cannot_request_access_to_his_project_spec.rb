@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'Projects > Members > Member cannot request access to his project' do
+describe "Projects > Members > Member cannot request access to his project" do
   let(:member) { create(:user) }
   let(:project) { create(:project) }
 
@@ -10,7 +10,7 @@ describe 'Projects > Members > Member cannot request access to his project' do
     visit project_path(project)
   end
 
-  it 'member does not see the request access button' do
-    expect(page).not_to have_content 'Request Access'
+  it "member does not see the request access button" do
+    expect(page).not_to have_content "Request Access"
   end
 end

@@ -1,8 +1,8 @@
-require 'spec_helper'
-require Rails.root.join('db', 'post_migrate', '20171207150343_remove_soft_removed_objects.rb')
+require "spec_helper"
+require Rails.root.join("db", "post_migrate", "20171207150343_remove_soft_removed_objects.rb")
 
 describe RemoveSoftRemovedObjects, :migration do
-  describe '#up' do
+  describe "#up" do
     let!(:groups) do
       table(:namespaces).tap do |t|
         t.inheritance_column = nil
@@ -15,7 +15,7 @@ describe RemoveSoftRemovedObjects, :migration do
       end
     end
 
-    it 'removes various soft removed objects' do
+    it "removes various soft removed objects" do
       5.times do
         create_with_deleted_at(:issue)
       end
@@ -28,7 +28,7 @@ describe RemoveSoftRemovedObjects, :migration do
       expect(Issue.first).to eq(regular_issue)
     end
 
-    it 'removes the temporary indexes once soft removed data has been removed' do
+    it "removes the temporary indexes once soft removed data has been removed" do
       migration = described_class.new
 
       run_migration
@@ -38,10 +38,10 @@ describe RemoveSoftRemovedObjects, :migration do
       end
     end
 
-    it 'removes routes of soft removed personal namespaces' do
+    it "removes routes of soft removed personal namespaces" do
       namespace = create_with_deleted_at(:namespace)
-      group = groups.create!(name: 'group', path: 'group_path', type: 'Group')
-      routes.create!(source_id: group.id, source_type: 'Group', name: 'group', path: 'group_path')
+      group = groups.create!(name: "group", path: "group_path", type: "Group")
+      routes.create!(source_id: group.id, source_type: "Group", name: "group", path: "group_path")
 
       expect(routes.where(source_id: namespace.id).exists?).to eq(true)
       expect(routes.where(source_id: group.id).exists?).to eq(true)
@@ -52,7 +52,7 @@ describe RemoveSoftRemovedObjects, :migration do
       expect(routes.where(source_id: group.id).exists?).to eq(true)
     end
 
-    it 'schedules the removal of soft removed groups' do
+    it "schedules the removal of soft removed groups" do
       group = create_deleted_group
       admin = create(:user, admin: true) # rubocop:disable RSpec/FactoriesInMigrationSpecs
 
@@ -63,7 +63,7 @@ describe RemoveSoftRemovedObjects, :migration do
       run_migration
     end
 
-    it 'does not remove soft removed groups when no admin user could be found' do
+    it "does not remove soft removed groups when no admin user could be found" do
       create_deleted_group
 
       expect_any_instance_of(GroupDestroyWorker)
@@ -89,8 +89,8 @@ describe RemoveSoftRemovedObjects, :migration do
   end
 
   def create_deleted_group
-    group = groups.create!(name: 'group', path: 'group_path', type: 'Group')
-    routes.create!(source_id: group.id, source_type: 'Group', name: 'group', path: 'group_path')
+    group = groups.create!(name: "group", path: "group_path", type: "Group")
+    routes.create!(source_id: group.id, source_type: "Group", name: "group", path: "group_path")
 
     groups.where(id: group.id).update_all(deleted_at: 1.year.ago)
 

@@ -65,8 +65,8 @@ class GroupDescendantsFinder
   def direct_child_groups
     # rubocop: disable CodeReuse/Finder
     GroupsFinder.new(current_user,
-                     parent: parent_group,
-                     all_available: true).execute
+      parent: parent_group,
+      all_available: true).execute
     # rubocop: enable CodeReuse/Finder
   end
 
@@ -75,15 +75,15 @@ class GroupDescendantsFinder
     # rubocop: disable CodeReuse/Finder
     groups_table = Group.arel_table
     visible_to_user = groups_table[:visibility_level]
-                      .in(Gitlab::VisibilityLevel.levels_for_user(current_user))
+      .in(Gitlab::VisibilityLevel.levels_for_user(current_user))
 
     if current_user
       authorized_groups = GroupsFinder.new(current_user,
-                                           all_available: false)
-                            .execute.as('authorized')
+        all_available: false)
+        .execute.as("authorized")
       authorized_to_user = groups_table.project(1).from(authorized_groups)
-                             .where(authorized_groups[:id].eq(groups_table[:id]))
-                             .exists
+        .where(authorized_groups[:id].eq(groups_table[:id]))
+        .exists
       visible_to_user = visible_to_user.or(authorized_to_user)
     end
 
@@ -137,17 +137,17 @@ class GroupDescendantsFinder
     # When filtering subgroups, we want to find all matches within the tree of
     # descendants to show to the user
     groups = if params[:filter]
-               subgroups_matching_filter
-             else
-               direct_child_groups
-             end
+      subgroups_matching_filter
+    else
+      direct_child_groups
+    end
 
     groups.with_selects_for_list(archived: params[:archived]).order_by(sort)
   end
 
   # rubocop: disable CodeReuse/Finder
   def direct_child_projects
-    GroupProjectsFinder.new(group: parent_group, current_user: current_user, params: params, options: { only_owned: true })
+    GroupProjectsFinder.new(group: parent_group, current_user: current_user, params: params, options: {only_owned: true})
       .execute
   end
   # rubocop: enable CodeReuse/Finder
@@ -169,16 +169,16 @@ class GroupDescendantsFinder
 
   def projects
     projects = if params[:filter]
-                 projects_matching_filter
-               else
-                 direct_child_projects
-               end
+      projects_matching_filter
+    else
+      direct_child_projects
+    end
 
     projects.with_route.order_by(sort)
   end
 
   def sort
-    params.fetch(:sort, 'created_desc')
+    params.fetch(:sort, "created_desc")
   end
 
   # rubocop: disable CodeReuse/ActiveRecord

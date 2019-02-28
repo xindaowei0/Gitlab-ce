@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Lfs::UnlockFileService do
   let(:project)      { create(:project) }
@@ -9,24 +9,24 @@ describe Lfs::UnlockFileService do
 
   subject { described_class.new(project, current_user, params) }
 
-  describe '#execute' do
-    context 'when not authorized' do
+  describe "#execute" do
+    context "when not authorized" do
       it "doesn't succeed" do
         result = subject.execute
 
         expect(result[:status]).to eq(:error)
         expect(result[:http_status]).to eq(403)
-        expect(result[:message]).to eq('You have no permissions')
+        expect(result[:message]).to eq("You have no permissions")
       end
     end
 
-    context 'when authorized' do
+    context "when authorized" do
       before do
         project.add_developer(current_user)
       end
 
-      context 'when lock does not exists' do
-        let(:params) { { id: 123 } }
+      context "when lock does not exists" do
+        let(:params) { {id: 123} }
         it "doesn't succeed" do
           result = subject.execute
 
@@ -35,9 +35,9 @@ describe Lfs::UnlockFileService do
         end
       end
 
-      context 'when unlocked by the author' do
+      context "when unlocked by the author" do
         let(:current_user) { lock_author }
-        let(:params) { { id: lock.id } }
+        let(:params) { {id: lock.id} }
 
         it "succeeds" do
           result = subject.execute
@@ -47,9 +47,9 @@ describe Lfs::UnlockFileService do
         end
       end
 
-      context 'when unlocked by a different user' do
+      context "when unlocked by a different user" do
         let(:current_user) { create(:user) }
-        let(:params) { { id: lock.id } }
+        let(:params) { {id: lock.id} }
 
         it "doesn't succeed" do
           result = subject.execute
@@ -60,7 +60,7 @@ describe Lfs::UnlockFileService do
         end
       end
 
-      context 'when forced' do
+      context "when forced" do
         let(:developer) { create(:user) }
         let(:maintainer) { create(:user) }
 
@@ -69,11 +69,11 @@ describe Lfs::UnlockFileService do
           project.add_maintainer(maintainer)
         end
 
-        context 'by a regular user' do
+        context "by a regular user" do
           let(:current_user) { developer }
           let(:params) do
-            { id: lock.id,
-              force: true }
+            {id: lock.id,
+             force: true,}
           end
 
           it "doesn't succeed" do
@@ -85,11 +85,11 @@ describe Lfs::UnlockFileService do
           end
         end
 
-        context 'by a maintainer user' do
+        context "by a maintainer user" do
           let(:current_user) { maintainer }
           let(:params) do
-            { id: lock.id,
-              force: true }
+            {id: lock.id,
+             force: true,}
           end
 
           it "succeeds" do

@@ -22,7 +22,7 @@ module RequiresWhitelistedMonitoringClient
   end
 
   def valid_token?
-    token = params[:token].presence || request.headers['TOKEN']
+    token = params[:token].presence || request.headers["TOKEN"]
     token.present? &&
       ActiveSupport::SecurityUtils.variable_size_secure_compare(
         token,
@@ -31,6 +31,6 @@ module RequiresWhitelistedMonitoringClient
   end
 
   def render_404
-    render file: Rails.root.join('public', '404'), layout: false, status: '404'
+    render file: Rails.root.join("public", "404"), layout: false, status: "404"
   end
 end

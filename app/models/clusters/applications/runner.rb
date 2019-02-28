@@ -3,16 +3,16 @@
 module Clusters
   module Applications
     class Runner < ActiveRecord::Base
-      VERSION = '0.2.0'.freeze
+      VERSION = "0.2.0"
 
-      self.table_name = 'clusters_applications_runners'
+      self.table_name = "clusters_applications_runners"
 
       include ::Clusters::Concerns::ApplicationCore
       include ::Clusters::Concerns::ApplicationStatus
       include ::Clusters::Concerns::ApplicationVersion
       include ::Clusters::Concerns::ApplicationData
 
-      belongs_to :runner, class_name: 'Ci::Runner', foreign_key: :runner_id
+      belongs_to :runner, class_name: "Ci::Runner", foreign_key: :runner_id
       delegate :project, to: :cluster
 
       default_value_for :version, VERSION
@@ -22,7 +22,7 @@ module Clusters
       end
 
       def repository
-        'https://charts.gitlab.io'
+        "https://charts.gitlab.io"
       end
 
       def values
@@ -56,10 +56,10 @@ module Clusters
 
       def runner_create_params
         {
-          name: 'kubernetes-cluster',
+          name: "kubernetes-cluster",
           runner_type: :project_type,
-          tag_list: %w(kubernetes cluster),
-          projects: [project]
+          tag_list: %w[kubernetes cluster],
+          projects: [project],
         }
       end
 
@@ -71,7 +71,7 @@ module Clusters
         {
           "gitlabUrl" => gitlab_url,
           "runnerToken" => ensure_runner.token,
-          "runners" => { "privileged" => privileged }
+          "runners" => {"privileged" => privileged},
         }
       end
 

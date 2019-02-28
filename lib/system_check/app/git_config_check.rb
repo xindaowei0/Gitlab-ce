@@ -4,15 +4,15 @@ module SystemCheck
   module App
     class GitConfigCheck < SystemCheck::BaseCheck
       OPTIONS = {
-        'core.autocrlf' => 'input'
+        "core.autocrlf" => "input",
       }.freeze
 
-      set_name 'Git configured correctly?'
+      set_name "Git configured correctly?"
 
       def check?
-        correct_options = OPTIONS.map do |name, value|
-          run_command(%W(#{Gitlab.config.git.bin_path} config --global --get #{name})).try(:squish) == value
-        end
+        correct_options = OPTIONS.map { |name, value|
+          run_command(%W[#{Gitlab.config.git.bin_path} config --global --get #{name}]).try(:squish) == value
+        }
 
         correct_options.all?
       end
@@ -24,19 +24,19 @@ module SystemCheck
       def repair!
         return false unless gitlab_user?
 
-        command_success = OPTIONS.map do |name, value|
-          system(*%W(#{Gitlab.config.git.bin_path} config --global #{name} #{value}))
-        end
+        command_success = OPTIONS.map { |name, value|
+          system(Gitlab.config.git.bin_path.to_s, "config", "--global", name.to_s, value.to_s)
+        }
 
         command_success.all?
       end
 
       def show_error
         try_fixing_it(
-          sudo_gitlab("\"#{Gitlab.config.git.bin_path}\" config --global core.autocrlf \"#{OPTIONS['core.autocrlf']}\"")
+          sudo_gitlab("\"#{Gitlab.config.git.bin_path}\" config --global core.autocrlf \"#{OPTIONS["core.autocrlf"]}\"")
         )
         for_more_information(
-          see_installation_guide_section 'GitLab'
+          see_installation_guide_section("GitLab")
         )
       end
     end

@@ -5,12 +5,12 @@ module QA
     module Project
       module Settings
         class MirroringRepositories < Page::Base
-          view 'app/views/projects/mirrors/_authentication_method.html.haml' do
+          view "app/views/projects/mirrors/_authentication_method.html.haml" do
             element :authentication_method
             element :password
           end
 
-          view 'app/views/projects/mirrors/_mirror_repos.html.haml' do
+          view "app/views/projects/mirrors/_mirror_repos.html.haml" do
             element :mirror_repository_url_input
             element :mirror_repository_button
             element :mirror_repository_url
@@ -18,11 +18,11 @@ module QA
             element :mirrored_repository_row
           end
 
-          view 'app/views/projects/mirrors/_mirror_repos_form.html.haml' do
+          view "app/views/projects/mirrors/_mirror_repos_form.html.haml" do
             element :mirror_direction
           end
 
-          view 'app/views/shared/_remote_mirror_update_button.html.haml' do
+          view "app/views/shared/_remote_mirror_update_button.html.haml" do
             element :update_now_button
           end
 
@@ -65,13 +65,13 @@ module QA
             wait(interval: 1) do
               within_element_by_index(:mirrored_repository_row, row_index) do
                 last_update = find_element(:mirror_last_update_at, wait: 0)
-                last_update.has_text?('just now') || last_update.has_text?('seconds')
+                last_update.has_text?("just now") || last_update.has_text?("seconds")
               end
             end
 
             # Fail early if the page still shows that there has been no update
             within_element_by_index(:mirrored_repository_row, row_index) do
-              find_element(:mirror_last_update_at, wait: 0).assert_no_text('Never')
+              find_element(:mirror_last_update_at, wait: 0).assert_no_text("Never")
             end
           end
 

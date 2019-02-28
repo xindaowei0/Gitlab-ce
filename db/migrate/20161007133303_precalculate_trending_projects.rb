@@ -8,7 +8,7 @@ class PrecalculateTrendingProjects < ActiveRecord::Migration[4.2]
 
   def up
     create_table :trending_projects do |t|
-      t.references :project, index: true, foreign_key: { on_delete: :cascade }, null: false
+      t.references :project, index: true, foreign_key: {on_delete: :cascade}, null: false
     end
 
     timestamp = connection.quote(1.month.ago)

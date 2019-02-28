@@ -1,4 +1,4 @@
-require 'database_cleaner/active_record/deletion'
+require "database_cleaner/active_record/deletion"
 
 module FakeInformationSchema
   # Work around a bug in DatabaseCleaner when using the deletion strategy:
@@ -28,15 +28,15 @@ RSpec.configure do |config|
   end
 
   config.before(:each, :js) do
-    DatabaseCleaner.strategy = :deletion, { cache_tables: false }
+    DatabaseCleaner.strategy = :deletion, {cache_tables: false}
   end
 
   config.before(:each, :delete) do
-    DatabaseCleaner.strategy = :deletion, { cache_tables: false }
+    DatabaseCleaner.strategy = :deletion, {cache_tables: false}
   end
 
   config.before(:each, :migration) do
-    DatabaseCleaner.strategy = :deletion, { cache_tables: false }
+    DatabaseCleaner.strategy = :deletion, {cache_tables: false}
   end
 
   config.before do

@@ -39,11 +39,11 @@ class IssuableFinder
   requires_cross_project_access unless: -> { project? }
 
   # This is used as a common filter for None / Any
-  FILTER_NONE = 'none'.freeze
-  FILTER_ANY = 'any'.freeze
+  FILTER_NONE = "none"
+  FILTER_ANY = "any"
 
   # This is accepted as a deprecated filter and is also used in unassigning users
-  NONE = '0'.freeze
+  NONE = "0"
 
   attr_accessor :current_user, :params
 
@@ -62,7 +62,7 @@ class IssuableFinder
   end
 
   def self.array_params
-    @array_params ||= { label_name: [], assignee_username: [] }
+    @array_params ||= {label_name: [], assignee_username: []}
   end
 
   def self.valid_params
@@ -147,8 +147,6 @@ class IssuableFinder
     @group =
       if params[:group_id].present?
         Group.find(params[:group_id])
-      else
-        nil
       end
   end
 
@@ -187,7 +185,7 @@ class IssuableFinder
       if current_user && params[:authorized_only].presence && !current_user_related?
         current_user.authorized_projects
       elsif group
-        finder_options = { include_subgroups: params[:include_subgroups], only_owned: true }
+        finder_options = {include_subgroups: params[:include_subgroups], only_owned: true}
         GroupProjectsFinder.new(group: group, current_user: current_user, options: finder_options).execute # rubocop: disable CodeReuse/Finder
       else
         ProjectsFinder.new(current_user: current_user).execute # rubocop: disable CodeReuse/Finder
@@ -218,7 +216,7 @@ class IssuableFinder
         group_id = group.id if group
 
         search_params =
-          { title: params[:milestone_title], project_ids: project_id, group_ids: group_id }
+          {title: params[:milestone_title], project_ids: project_id, group_ids: group_id}
 
         MilestonesFinder.new(search_params).execute # rubocop: disable CodeReuse/Finder
       else
@@ -269,8 +267,6 @@ class IssuableFinder
         User.find_by(id: params[:assignee_id])
       elsif assignee_username?
         User.find_by_username(params[:assignee_username])
-      else
-        nil
       end
   end
   # rubocop: enable CodeReuse/ActiveRecord
@@ -297,8 +293,6 @@ class IssuableFinder
         User.find_by(id: params[:author_id])
       elsif author_username?
         User.find_by_username(params[:author_username])
-      else
-        nil
       end
   end
   # rubocop: enable CodeReuse/ActiveRecord
@@ -337,9 +331,9 @@ class IssuableFinder
     return items.none if current_user_related? && !current_user
 
     case params[:scope]
-    when 'created_by_me', 'authored'
+    when "created_by_me", "authored"
       items.where(author_id: current_user.id)
-    when 'assigned_to_me'
+    when "assigned_to_me"
       items.assigned_to(current_user)
     else
       items
@@ -364,14 +358,14 @@ class IssuableFinder
   # rubocop: disable CodeReuse/ActiveRecord
   def by_state(items)
     case params[:state].to_s
-    when 'closed'
+    when "closed"
       items.closed
-    when 'merged'
+    when "merged"
       items.respond_to?(:merged) ? items.merged : items.closed
-    when 'opened'
+    when "opened"
       items.opened
-    when 'locked'
-      items.where(state: 'locked')
+    when "locked"
+      items.where(state: "locked")
     else
       items
     end
@@ -441,7 +435,7 @@ class IssuableFinder
     if filter_by_no_assignee?
       items.where(assignee_id: nil)
     elsif filter_by_any_assignee?
-      items.where('assignee_id IS NOT NULL')
+      items.where("assignee_id IS NOT NULL")
     elsif assignee
       items.where(assignee_id: assignee.id)
     elsif assignee_id? || assignee_username? # assignee not found
@@ -486,7 +480,7 @@ class IssuableFinder
         upcoming_ids = Milestone.upcoming_ids(projects, related_groups)
         items = items.left_joins_milestones.where(milestone_id: upcoming_ids)
       elsif filter_by_started_milestone?
-        items = items.left_joins_milestones.where('milestones.start_date <= NOW()')
+        items = items.left_joins_milestones.where("milestones.start_date <= NOW()")
       else
         items = items.with_milestone(params[:milestone_title])
       end
@@ -554,7 +548,7 @@ class IssuableFinder
 
   def label_names
     if labels?
-      params[:label_name].is_a?(String) ? params[:label_name].split(',') : params[:label_name]
+      params[:label_name].is_a?(String) ? params[:label_name].split(",") : params[:label_name]
     else
       []
     end
@@ -566,6 +560,6 @@ class IssuableFinder
 
   def current_user_related?
     scope = params[:scope]
-    scope == 'created_by_me' || scope == 'authored' || scope == 'assigned_to_me'
+    scope == "created_by_me" || scope == "authored" || scope == "assigned_to_me"
   end
 end

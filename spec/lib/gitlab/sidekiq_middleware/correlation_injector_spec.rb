@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::SidekiqMiddleware::CorrelationInjector do
   class TestWorker
@@ -27,21 +27,23 @@ describe Gitlab::SidekiqMiddleware::CorrelationInjector do
     end
   end
 
-  it 'injects into payload the correlation id' do
+  it "injects into payload the correlation id" do
     expect_any_instance_of(described_class).to receive(:call).and_call_original
 
-    Gitlab::CorrelationId.use_id('new-correlation-id') do
+    Gitlab::CorrelationId.use_id("new-correlation-id") do
       TestWorker.perform_async(1234)
     end
 
     expected_job_params = {
       "class" => "TestWorker",
       "args" => [1234],
-      "correlation_id" => "new-correlation-id"
+      "correlation_id" => "new-correlation-id",
     }
 
     expect(Sidekiq::Queues.jobs_by_worker).to a_hash_including(
       "TestWorker" => a_collection_containing_exactly(
-        a_hash_including(expected_job_params)))
+        a_hash_including(expected_job_params)
+      )
+    )
   end
 end

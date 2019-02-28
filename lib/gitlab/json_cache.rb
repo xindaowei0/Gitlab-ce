@@ -25,7 +25,7 @@ module Gitlab
         expanded_cache_key << Rails.version
       end
 
-      expanded_cache_key.join(':')
+      expanded_cache_key.join(":")
     end
 
     def expire(key)

@@ -8,7 +8,7 @@ module Gitlab
           def self.extended_statuses
             [[Status::SuccessWarning,
               Status::Pipeline::Delayed,
-              Status::Pipeline::Blocked]]
+              Status::Pipeline::Blocked,]]
           end
 
           def self.common_helpers

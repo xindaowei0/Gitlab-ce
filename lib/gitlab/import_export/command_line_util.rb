@@ -3,15 +3,15 @@
 module Gitlab
   module ImportExport
     module CommandLineUtil
-      UNTAR_MASK = 'u+rwX,go+rX,go-w'
-      DEFAULT_DIR_MODE = 0700
+      UNTAR_MASK = "u+rwX,go+rX,go-w"
+      DEFAULT_DIR_MODE = 0o700
 
       def tar_czf(archive:, dir:)
-        tar_with_options(archive: archive, dir: dir, options: 'czf')
+        tar_with_options(archive: archive, dir: dir, options: "czf")
       end
 
       def untar_zxf(archive:, dir:)
-        untar_with_options(archive: archive, dir: dir, options: 'zxf')
+        untar_with_options(archive: archive, dir: dir, options: "zxf")
       end
 
       def mkdir_p(path)
@@ -30,19 +30,19 @@ module Gitlab
       end
 
       def download(url, upload_path)
-        File.open(upload_path, 'w') do |file|
+        File.open(upload_path, "w") do |file|
           # Download (stream) file from the uploader's location
           IO.copy_stream(URI.parse(url).open, file)
         end
       end
 
       def tar_with_options(archive:, dir:, options:)
-        execute(%W(tar -#{options} #{archive} -C #{dir} .))
+        execute(%W[tar -#{options} #{archive} -C #{dir} .])
       end
 
       def untar_with_options(archive:, dir:, options:)
-        execute(%W(tar -#{options} #{archive} -C #{dir}))
-        execute(%W(chmod -R #{UNTAR_MASK} #{dir}))
+        execute(%W[tar -#{options} #{archive} -C #{dir}])
+        execute(%W[chmod -R #{UNTAR_MASK} #{dir}])
       end
 
       def execute(cmd)

@@ -5,7 +5,7 @@ class CreateClustersApplicationsPrometheus < ActiveRecord::Migration[4.2]
 
   def change
     create_table :clusters_applications_prometheus do |t|
-      t.references :cluster, null: false, unique: true, foreign_key: { on_delete: :cascade }
+      t.references :cluster, null: false, unique: true, foreign_key: {on_delete: :cascade}
 
       t.integer :status, null: false
       t.string :version, null: false

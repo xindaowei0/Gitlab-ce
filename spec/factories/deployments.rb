@@ -1,7 +1,7 @@
 FactoryBot.define do
   factory :deployment, class: Deployment do
-    sha '97de212e80737a608d939f648d959671fb0a0142'
-    ref 'master'
+    sha "97de212e80737a608d939f648d959671fb0a0142"
+    ref "master"
     tag false
     user nil
     project nil
@@ -18,8 +18,8 @@ FactoryBot.define do
     end
 
     trait :review_app do
-      sha { TestEnv::BRANCH_SHA['pages-deploy'] }
-      ref 'pages-deploy'
+      sha { TestEnv::BRANCH_SHA["pages-deploy"] }
+      ref "pages-deploy"
     end
 
     trait :running do

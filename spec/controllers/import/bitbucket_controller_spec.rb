@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Import::BitbucketController do
   include ImportSpecHelper
@@ -7,7 +7,7 @@ describe Import::BitbucketController do
   let(:token) { "asdasd12345" }
   let(:secret) { "sekrettt" }
   let(:refresh_token) { SecureRandom.hex(15) }
-  let(:access_params) { { token: token, expires_at: nil, expires_in: nil, refresh_token: nil } }
+  let(:access_params) { {token: token, expires_at: nil, expires_in: nil, refresh_token: nil} }
   let(:code) { SecureRandom.hex(8) }
 
   def assign_session_tokens
@@ -35,14 +35,15 @@ describe Import::BitbucketController do
       allow_any_instance_of(OAuth2::Client)
         .to receive(:get_token)
         .with(hash_including(
-                'grant_type' => 'authorization_code',
-                'code' => code,
-                redirect_uri: users_import_bitbucket_callback_url),
-              {})
+          "grant_type" => "authorization_code",
+          "code" => code,
+          :redirect_uri => users_import_bitbucket_callback_url
+        ),
+          {})
         .and_return(access_token)
-      stub_omniauth_provider('bitbucket')
+      stub_omniauth_provider("bitbucket")
 
-      get :callback, params: { code: code }
+      get :callback, params: {code: code}
 
       expect(session[:bitbucket_token]).to eq(token)
       expect(session[:bitbucket_refresh_token]).to eq(refresh_token)
@@ -54,12 +55,12 @@ describe Import::BitbucketController do
 
   describe "GET status" do
     before do
-      @repo = double(slug: 'vim', owner: 'asd', full_name: 'asd/vim', "valid?" => true)
+      @repo = double(:slug => "vim", :owner => "asd", :full_name => "asd/vim", "valid?" => true)
       assign_session_tokens
     end
 
     it "assigns variables" do
-      @project = create(:project, import_type: 'bitbucket', creator_id: user.id)
+      @project = create(:project, import_type: "bitbucket", creator_id: user.id)
       allow_any_instance_of(Bitbucket::Client).to receive(:repos).and_return([@repo])
 
       get :status
@@ -70,7 +71,7 @@ describe Import::BitbucketController do
     end
 
     it "does not show already added project" do
-      @project = create(:project, import_type: 'bitbucket', creator_id: user.id, import_source: 'asd/vim')
+      @project = create(:project, import_type: "bitbucket", creator_id: user.id, import_source: "asd/vim")
       allow_any_instance_of(Bitbucket::Client).to receive(:repos).and_return([@repo])
 
       get :status
@@ -88,7 +89,7 @@ describe Import::BitbucketController do
     end
 
     let(:bitbucket_repo) do
-      double(slug: "vim", owner: bitbucket_username, name: 'vim')
+      double(slug: "vim", owner: bitbucket_username, name: "vim")
     end
 
     let(:project) { create(:project) }
@@ -99,7 +100,7 @@ describe Import::BitbucketController do
       assign_session_tokens
     end
 
-    it 'returns 200 response when the project is imported successfully' do
+    it "returns 200 response when the project is imported successfully" do
       allow(Gitlab::BitbucketImport::ProjectCreator)
         .to receive(:new).with(bitbucket_repo, bitbucket_repo.name, user.namespace, user, access_params)
         .and_return(double(execute: project))
@@ -109,7 +110,7 @@ describe Import::BitbucketController do
       expect(response).to have_gitlab_http_status(200)
     end
 
-    it 'returns 422 response when the project could not be imported' do
+    it "returns 422 response when the project could not be imported" do
       allow(Gitlab::BitbucketImport::ProjectCreator)
         .to receive(:new).with(bitbucket_repo, bitbucket_repo.name, user.namespace, user, access_params)
         .and_return(double(execute: build(:project)))
@@ -142,10 +143,10 @@ describe Import::BitbucketController do
         end
       end
 
-      context 'when the Bitbucket user is unauthorized' do
+      context "when the Bitbucket user is unauthorized" do
         render_views
 
-        it 'returns unauthorized' do
+        it "returns unauthorized" do
           allow(controller).to receive(:current_user).and_return(user)
           allow(user).to receive(:can?).and_return(false)
 
@@ -229,87 +230,87 @@ describe Import::BitbucketController do
       end
     end
 
-    context 'user has chosen an existing nested namespace and name for the project', :postgresql do
-      let(:parent_namespace) { create(:group, name: 'foo') }
-      let(:nested_namespace) { create(:group, name: 'bar', parent: parent_namespace) }
-      let(:test_name) { 'test_name' }
+    context "user has chosen an existing nested namespace and name for the project", :postgresql do
+      let(:parent_namespace) { create(:group, name: "foo") }
+      let(:nested_namespace) { create(:group, name: "bar", parent: parent_namespace) }
+      let(:test_name) { "test_name" }
 
       before do
         parent_namespace.add_owner(user)
         nested_namespace.add_owner(user)
       end
 
-      it 'takes the selected namespace and name' do
+      it "takes the selected namespace and name" do
         expect(Gitlab::BitbucketImport::ProjectCreator)
           .to receive(:new).with(bitbucket_repo, test_name, nested_namespace, user, access_params)
-            .and_return(double(execute: project))
+          .and_return(double(execute: project))
 
-        post :create, params: { target_namespace: nested_namespace.full_path, new_name: test_name }, format: :json
+        post :create, params: {target_namespace: nested_namespace.full_path, new_name: test_name}, format: :json
       end
     end
 
-    context 'user has chosen a non-existent nested namespaces and name for the project', :postgresql do
-      let(:test_name) { 'test_name' }
+    context "user has chosen a non-existent nested namespaces and name for the project", :postgresql do
+      let(:test_name) { "test_name" }
 
-      it 'takes the selected namespace and name' do
+      it "takes the selected namespace and name" do
         expect(Gitlab::BitbucketImport::ProjectCreator)
           .to receive(:new).with(bitbucket_repo, test_name, kind_of(Namespace), user, access_params)
-            .and_return(double(execute: project))
+          .and_return(double(execute: project))
 
-        post :create, params: { target_namespace: 'foo/bar', new_name: test_name }, format: :json
+        post :create, params: {target_namespace: "foo/bar", new_name: test_name}, format: :json
       end
 
-      it 'creates the namespaces' do
+      it "creates the namespaces" do
         allow(Gitlab::BitbucketImport::ProjectCreator)
           .to receive(:new).with(bitbucket_repo, test_name, kind_of(Namespace), user, access_params)
-            .and_return(double(execute: project))
+          .and_return(double(execute: project))
 
-        expect { post :create, params: { target_namespace: 'foo/bar', new_name: test_name }, format: :json }
+        expect { post :create, params: {target_namespace: "foo/bar", new_name: test_name}, format: :json }
           .to change { Namespace.count }.by(2)
       end
 
-      it 'new namespace has the right parent' do
+      it "new namespace has the right parent" do
         allow(Gitlab::BitbucketImport::ProjectCreator)
           .to receive(:new).with(bitbucket_repo, test_name, kind_of(Namespace), user, access_params)
-            .and_return(double(execute: project))
+          .and_return(double(execute: project))
 
-        post :create, params: { target_namespace: 'foo/bar', new_name: test_name }, format: :json
+        post :create, params: {target_namespace: "foo/bar", new_name: test_name}, format: :json
 
-        expect(Namespace.find_by_path_or_name('bar').parent.path).to eq('foo')
+        expect(Namespace.find_by_path_or_name("bar").parent.path).to eq("foo")
       end
     end
 
-    context 'user has chosen existent and non-existent nested namespaces and name for the project', :postgresql do
-      let(:test_name) { 'test_name' }
-      let!(:parent_namespace) { create(:group, name: 'foo') }
+    context "user has chosen existent and non-existent nested namespaces and name for the project", :postgresql do
+      let(:test_name) { "test_name" }
+      let!(:parent_namespace) { create(:group, name: "foo") }
 
       before do
         parent_namespace.add_owner(user)
       end
 
-      it 'takes the selected namespace and name' do
+      it "takes the selected namespace and name" do
         expect(Gitlab::BitbucketImport::ProjectCreator)
           .to receive(:new).with(bitbucket_repo, test_name, kind_of(Namespace), user, access_params)
-            .and_return(double(execute: project))
+          .and_return(double(execute: project))
 
-        post :create, params: { target_namespace: 'foo/foobar/bar', new_name: test_name }, format: :json
+        post :create, params: {target_namespace: "foo/foobar/bar", new_name: test_name}, format: :json
       end
 
-      it 'creates the namespaces' do
+      it "creates the namespaces" do
         allow(Gitlab::BitbucketImport::ProjectCreator)
           .to receive(:new).with(bitbucket_repo, test_name, kind_of(Namespace), user, access_params)
-            .and_return(double(execute: project))
+          .and_return(double(execute: project))
 
-        expect { post :create, params: { target_namespace: 'foo/foobar/bar', new_name: test_name }, format: :json }
+        expect { post :create, params: {target_namespace: "foo/foobar/bar", new_name: test_name}, format: :json }
           .to change { Namespace.count }.by(2)
       end
     end
 
-    context 'when user can not create projects in the chosen namespace' do
-      it 'returns 422 response' do
-        other_namespace = create(:group, name: 'other_namespace')
+    context "when user can not create projects in the chosen namespace" do
+      it "returns 422 response" do
+        other_namespace = create(:group, name: "other_namespace")
 
-        post :create, params: { target_namespace: other_namespace.name }, format: :json
+        post :create, params: {target_namespace: other_namespace.name}, format: :json
 
         expect(response).to have_gitlab_http_status(422)
       end

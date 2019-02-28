@@ -29,10 +29,10 @@ class RenameDuplicatedVariableKey < ActiveRecord::Migration[4.2]
 
   def key
     # key needs to be quoted in MySQL
-    quote_column_name('key')
+    quote_column_name("key")
   end
 
   def underscore
-    quote('_')
+    quote("_")
   end
 end

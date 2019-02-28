@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::ImportExport::FileImporter do
   include ExportFileHelper
@@ -13,13 +13,13 @@ describe Gitlab::ImportExport::FileImporter do
   let(:custom_mode_symlink_file) { "#{shared.export_path}/symlink.mode" }
 
   before do
-    stub_const('Gitlab::ImportExport::FileImporter::MAX_RETRIES', 0)
+    stub_const("Gitlab::ImportExport::FileImporter::MAX_RETRIES", 0)
     stub_uploads_object_storage(FileUploader)
 
     allow_any_instance_of(Gitlab::ImportExport).to receive(:storage_path).and_return(storage_path)
     allow_any_instance_of(Gitlab::ImportExport::CommandLineUtil).to receive(:untar_zxf).and_return(true)
-    allow_any_instance_of(Gitlab::ImportExport::Shared).to receive(:relative_archive_path).and_return('test')
-    allow(SecureRandom).to receive(:hex).and_return('abcd')
+    allow_any_instance_of(Gitlab::ImportExport::Shared).to receive(:relative_archive_path).and_return("test")
+    allow(SecureRandom).to receive(:hex).and_return("abcd")
     setup_files
   end
 
@@ -27,63 +27,63 @@ describe Gitlab::ImportExport::FileImporter do
     FileUtils.rm_rf(storage_path)
   end
 
-  context 'normal run' do
+  context "normal run" do
     before do
-      described_class.import(project: build(:project), archive_file: '', shared: shared)
+      described_class.import(project: build(:project), archive_file: "", shared: shared)
     end
 
-    it 'removes symlinks in root folder' do
+    it "removes symlinks in root folder" do
       expect(File.exist?(symlink_file)).to be false
     end
 
-    it 'removes hidden symlinks in root folder' do
+    it "removes hidden symlinks in root folder" do
       expect(File.exist?(hidden_symlink_file)).to be false
     end
 
-    it 'removes evil symlinks in root folder' do
+    it "removes evil symlinks in root folder" do
       expect(File.exist?(evil_symlink_file)).to be false
     end
 
-    it 'removes symlinks in subfolders' do
+    it "removes symlinks in subfolders" do
       expect(File.exist?(subfolder_symlink_file)).to be false
     end
 
-    it 'removes symlinks without any file permissions' do
+    it "removes symlinks without any file permissions" do
       expect(File.exist?(custom_mode_symlink_file)).to be false
     end
 
-    it 'does not remove a valid file' do
+    it "does not remove a valid file" do
       expect(File.exist?(valid_file)).to be true
     end
 
-    it 'does not change a valid file permissions' do
-      expect(file_permissions(valid_file)).not_to eq(0000)
+    it "does not change a valid file permissions" do
+      expect(file_permissions(valid_file)).not_to eq(0o000)
     end
 
-    it 'creates the file in the right subfolder' do
-      expect(shared.export_path).to include('test/abcd')
+    it "creates the file in the right subfolder" do
+      expect(shared.export_path).to include("test/abcd")
     end
   end
 
-  context 'error' do
+  context "error" do
     before do
       allow_any_instance_of(described_class).to receive(:wait_for_archived_file).and_raise(StandardError)
-      described_class.import(project: build(:project), archive_file: '', shared: shared)
+      described_class.import(project: build(:project), archive_file: "", shared: shared)
     end
 
-    it 'removes symlinks in root folder' do
+    it "removes symlinks in root folder" do
       expect(File.exist?(symlink_file)).to be false
     end
 
-    it 'removes hidden symlinks in root folder' do
+    it "removes hidden symlinks in root folder" do
       expect(File.exist?(hidden_symlink_file)).to be false
     end
 
-    it 'removes symlinks in subfolders' do
+    it "removes symlinks in subfolders" do
       expect(File.exist?(subfolder_symlink_file)).to be false
     end
 
-    it 'does not remove a valid file' do
+    it "does not remove a valid file" do
       expect(File.exist?(valid_file)).to be true
     end
   end
@@ -96,6 +96,6 @@ describe Gitlab::ImportExport::FileImporter do
     FileUtils.ln_s(valid_file, hidden_symlink_file)
     FileUtils.ln_s(valid_file, evil_symlink_file)
     FileUtils.ln_s(valid_file, custom_mode_symlink_file)
-    FileUtils.chmod_R(0000, custom_mode_symlink_file)
+    FileUtils.chmod_R(0o000, custom_mode_symlink_file)
   end
 end

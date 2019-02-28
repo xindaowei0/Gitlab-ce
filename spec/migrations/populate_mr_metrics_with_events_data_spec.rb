@@ -1,29 +1,29 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
-require Rails.root.join('db', 'post_migrate', '20181204154019_populate_mr_metrics_with_events_data.rb')
+require "spec_helper"
+require Rails.root.join("db", "post_migrate", "20181204154019_populate_mr_metrics_with_events_data.rb")
 
 describe PopulateMrMetricsWithEventsData, :migration, :sidekiq do
   let(:namespaces) { table(:namespaces) }
   let(:projects) { table(:projects) }
-  let(:namespace) { namespaces.create(name: 'gitlab', path: 'gitlab-org') }
-  let(:project) { projects.create(namespace_id: namespace.id, name: 'foo') }
+  let(:namespace) { namespaces.create(name: "gitlab", path: "gitlab-org") }
+  let(:project) { projects.create(namespace_id: namespace.id, name: "foo") }
   let(:merge_requests) { table(:merge_requests) }
 
   def create_merge_request(id)
     params = {
       id: id,
       target_project_id: project.id,
-      target_branch: 'master',
+      target_branch: "master",
       source_project_id: project.id,
-      source_branch: 'mr name',
-      title: "mr name#{id}"
+      source_branch: "mr name",
+      title: "mr name#{id}",
     }
 
     merge_requests.create!(params)
   end
 
-  it 'correctly schedules background migrations' do
+  it "correctly schedules background migrations" do
     create_merge_request(1)
     create_merge_request(2)
     create_merge_request(3)

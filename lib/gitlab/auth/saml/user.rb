@@ -12,7 +12,7 @@ module Gitlab
         extend ::Gitlab::Utils::Override
 
         def save
-          super('SAML')
+          super("SAML")
         end
 
         def find_user

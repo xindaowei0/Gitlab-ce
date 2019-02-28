@@ -1,10 +1,10 @@
-require 'rails_helper'
+require "rails_helper"
 
 describe Banzai::Pipeline::DescriptionPipeline do
   def parse(html)
     # When we pass HTML to Redcarpet, it gets wrapped in `p` tags...
     # ...except when we pass it pre-wrapped text. Rabble rabble.
-    unwrap = !html.start_with?('<p ')
+    unwrap = !html.start_with?("<p ")
 
     output = described_class.to_html(html, project: spy)
 
@@ -17,21 +17,21 @@ describe Banzai::Pipeline::DescriptionPipeline do
     stub_commonmark_sourcepos_disabled
   end
 
-  it 'uses a limited whitelist' do
-    doc = parse('# Description')
+  it "uses a limited whitelist" do
+    doc = parse("# Description")
 
-    expect(doc.strip).to eq 'Description'
+    expect(doc.strip).to eq "Description"
   end
 
-  %w(pre code img ol ul li).each do |elem|
+  %w[pre code img ol ul li].each do |elem|
     it "removes '#{elem}' elements" do
       act = "<#{elem}>Description</#{elem}>"
 
-      expect(parse(act).strip).to eq 'Description'
+      expect(parse(act).strip).to eq "Description"
     end
   end
 
-  %w(b i strong em a ins del sup sub).each do |elem|
+  %w[b i strong em a ins del sup sub].each do |elem|
     it "still allows '#{elem}' elements" do
       exp = act = "<#{elem}>Description</#{elem}>"
 

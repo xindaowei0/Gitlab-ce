@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::BackgroundMigration::RollbackImportStateData, :migration, schema: 20180502134117 do
   let(:migration) { described_class.new }
@@ -7,10 +7,10 @@ describe Gitlab::BackgroundMigration::RollbackImportStateData, :migration, schem
   let(:import_state) { table(:project_mirror_data) }
 
   before do
-    namespaces.create(id: 1, name: 'gitlab-org', path: 'gitlab-org')
+    namespaces.create(id: 1, name: "gitlab-org", path: "gitlab-org")
 
-    projects.create!(id: 1, namespace_id: 1, name: 'gitlab1', import_url: generate(:url))
-    projects.create!(id: 2, namespace_id: 1, name: 'gitlab2', path: 'gitlab2', import_url: generate(:url))
+    projects.create!(id: 1, namespace_id: 1, name: "gitlab1", import_url: generate(:url))
+    projects.create!(id: 2, namespace_id: 1, name: "gitlab2", path: "gitlab2", import_url: generate(:url))
 
     import_state.create!(id: 1, project_id: 1, status: :started, last_error: "foo")
     import_state.create!(id: 2, project_id: 2, status: :failed)

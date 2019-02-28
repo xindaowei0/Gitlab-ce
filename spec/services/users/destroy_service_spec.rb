@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Users::DestroyService do
   describe "Deletes a user and all their personal projects" do
@@ -9,16 +9,16 @@ describe Users::DestroyService do
     let(:service)    { described_class.new(admin) }
     let(:gitlab_shell) { Gitlab::Shell.new }
 
-    context 'no options are given' do
-      it 'deletes the user' do
+    context "no options are given" do
+      it "deletes the user" do
         user_data = service.execute(user)
 
-        expect { user_data['email'].to eq(user.email) }
+        expect { user_data["email"].to eq(user.email) }
         expect { User.find(user.id) }.to raise_error(ActiveRecord::RecordNotFound)
         expect { Namespace.find(namespace.id) }.to raise_error(ActiveRecord::RecordNotFound)
       end
 
-      it 'will delete the project' do
+      it "will delete the project" do
         expect_next_instance_of(Projects::DestroyService) do |destroy_service|
           expect(destroy_service).to receive(:execute).once.and_return(true)
         end
@@ -27,13 +27,13 @@ describe Users::DestroyService do
       end
     end
 
-    context 'projects in pending_delete' do
+    context "projects in pending_delete" do
       before do
         project.pending_delete = true
         project.save
       end
 
-      it 'destroys a project in pending_delete' do
+      it "destroys a project in pending_delete" do
         expect_next_instance_of(Projects::DestroyService) do |destroy_service|
           expect(destroy_service).to receive(:execute).once.and_return(true)
         end
@@ -58,7 +58,7 @@ describe Users::DestroyService do
           service.execute(user)
         end
 
-        it 'does not delete issues the user is assigned to' do
+        it "does not delete issues the user is assigned to" do
           expect(Issue.find_by_id(issue.id)).to be_present
         end
 
@@ -84,7 +84,7 @@ describe Users::DestroyService do
           service.execute(user)
         end
 
-        it 'does not delete merge requests the user is assigned to' do
+        it "does not delete merge requests the user is assigned to" do
           expect(MergeRequest.find_by_id(merge_request.id)).to be_present
         end
 
@@ -106,7 +106,7 @@ describe Users::DestroyService do
         service.execute(user)
       end
 
-      it 'does not delete the user' do
+      it "does not delete the user" do
         expect(User.find(user.id)).to eq user
       end
     end
@@ -121,30 +121,30 @@ describe Users::DestroyService do
         service.execute(user, delete_solo_owned_groups: true)
       end
 
-      it 'deletes solo owned groups' do
+      it "deletes solo owned groups" do
         expect { Project.find(solo_owned.id) }.to raise_error(ActiveRecord::RecordNotFound)
       end
 
-      it 'deletes the user' do
+      it "deletes the user" do
         expect { User.find(user.id) }.to raise_error(ActiveRecord::RecordNotFound)
       end
     end
 
     context "deletion permission checks" do
-      it 'does not delete the user when user is not an admin' do
+      it "does not delete the user when user is not an admin" do
         other_user = create(:user)
 
         expect { described_class.new(other_user).execute(user) }.to raise_error(Gitlab::Access::AccessDeniedError)
         expect(User.exists?(user.id)).to be(true)
       end
 
-      it 'allows admins to delete anyone' do
+      it "allows admins to delete anyone" do
         described_class.new(admin).execute(user)
 
         expect(User.exists?(user.id)).to be(false)
       end
 
-      it 'allows users to delete their own account' do
+      it "allows users to delete their own account" do
         described_class.new(user).execute(user)
 
         expect(User.exists?(user.id)).to be(false)
@@ -154,7 +154,7 @@ describe Users::DestroyService do
     context "migrating associated records" do
       let!(:issue)     { create(:issue, author: user) }
 
-      it 'delegates to the `MigrateToGhostUser` service to move associated records to the ghost user' do
+      it "delegates to the `MigrateToGhostUser` service to move associated records to the ghost user" do
         expect_any_instance_of(Users::MigrateToGhostUserService).to receive(:execute).once.and_call_original
 
         service.execute(user)
@@ -162,7 +162,7 @@ describe Users::DestroyService do
         expect(issue.reload.author).to be_ghost
       end
 
-      it 'does not run `MigrateToGhostUser` if hard_delete option is given' do
+      it "does not run `MigrateToGhostUser` if hard_delete option is given" do
         expect_any_instance_of(Users::MigrateToGhostUserService).not_to receive(:execute)
 
         service.execute(user, hard_delete: true)
@@ -172,48 +172,48 @@ describe Users::DestroyService do
     end
 
     describe "user personal's repository removal" do
-      context 'storages' do
+      context "storages" do
         before do
           perform_enqueued_jobs { service.execute(user) }
         end
 
-        context 'legacy storage' do
+        context "legacy storage" do
           let!(:project) { create(:project, :empty_repo, :legacy_storage, namespace: user.namespace) }
 
-          it 'removes repository' do
+          it "removes repository" do
             expect(gitlab_shell.exists?(project.repository_storage, "#{project.disk_path}.git")).to be_falsey
           end
         end
 
-        context 'hashed storage' do
+        context "hashed storage" do
           let!(:project) { create(:project, :empty_repo, namespace: user.namespace) }
 
-          it 'removes repository' do
+          it "removes repository" do
             expect(gitlab_shell.exists?(project.repository_storage, "#{project.disk_path}.git")).to be_falsey
           end
         end
       end
 
-      context 'repository removal status is taken into account' do
-        it 'raises exception' do
+      context "repository removal status is taken into account" do
+        it "raises exception" do
           expect_next_instance_of(::Projects::DestroyService) do |destroy_service|
             expect(destroy_service).to receive(:execute).and_return(false)
           end
 
           expect { service.execute(user) }
-            .to raise_error(Users::DestroyService::DestroyError, "Project #{project.id} can't be deleted" )
+            .to raise_error(Users::DestroyService::DestroyError, "Project #{project.id} can't be deleted")
         end
       end
     end
 
     describe "calls the before/after callbacks" do
-      it 'of project_members' do
+      it "of project_members" do
         expect_any_instance_of(ProjectMember).to receive(:run_callbacks).with(:destroy).once
 
         service.execute(user)
       end
 
-      it 'of group_members' do
+      it "of group_members" do
         group_member = create(:group_member)
         group_member.group.group_members.create(user: user, access_level: 40)
 

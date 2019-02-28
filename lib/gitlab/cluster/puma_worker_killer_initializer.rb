@@ -4,7 +4,7 @@ module Gitlab
   module Cluster
     class PumaWorkerKillerInitializer
       def self.start(puma_options, puma_per_worker_max_memory_mb: 650)
-        require 'puma_worker_killer'
+        require "puma_worker_killer"
 
         PumaWorkerKiller.config do |config|
           # Note! ram is expressed in megabytes (whereas GITLAB_UNICORN_MEMORY_MAX is in bytes)

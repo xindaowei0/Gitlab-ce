@@ -2,7 +2,7 @@
 
 module Types
   class IssueStateEnum < IssuableStateEnum
-    graphql_name 'IssueState'
-    description 'State of a GitLab issue'
+    graphql_name "IssueState"
+    description "State of a GitLab issue"
   end
 end

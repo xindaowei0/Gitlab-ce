@@ -7,12 +7,12 @@ module Gitlab
         image_name =
           if appearance_favicon.exists?
             appearance_favicon.url
-          elsif Gitlab::Utils.to_boolean(ENV['CANARY'])
-            'favicon-yellow.png'
+          elsif Gitlab::Utils.to_boolean(ENV["CANARY"])
+            "favicon-yellow.png"
           elsif Rails.env.development?
-            'favicon-blue.png'
+            "favicon-blue.png"
           else
-            'favicon.png'
+            "favicon.png"
           end
 
         ActionController::Base.helpers.image_path(image_name, host: host)
@@ -20,7 +20,7 @@ module Gitlab
 
       def status_overlay(status_name)
         path = File.join(
-          'ci_favicons',
+          "ci_favicons",
           "#{status_name}.png"
         )
 
@@ -29,8 +29,8 @@ module Gitlab
 
       def available_status_names
         @available_status_names ||= begin
-          Dir.glob(Rails.root.join('app', 'assets', 'images', 'ci_favicons', '*.png'))
-            .map { |file| File.basename(file, '.png') }
+          Dir.glob(Rails.root.join("app", "assets", "images", "ci_favicons", "*.png"))
+            .map { |file| File.basename(file, ".png") }
             .sort
         end
       end

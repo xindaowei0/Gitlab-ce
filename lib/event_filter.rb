@@ -3,17 +3,17 @@
 class EventFilter
   attr_accessor :filter
 
-  ALL = 'all'
-  PUSH = 'push'
-  MERGED = 'merged'
-  ISSUE = 'issue'
-  COMMENTS = 'comments'
-  TEAM = 'team'
+  ALL = "all"
+  PUSH = "push"
+  MERGED = "merged"
+  ISSUE = "issue"
+  COMMENTS = "comments"
+  TEAM = "team"
   FILTERS = [ALL, PUSH, MERGED, ISSUE, COMMENTS, TEAM].freeze
 
   def initialize(filter)
     # Split using comma to maintain backward compatibility Ex/ "filter1,filter2"
-    filter = filter.to_s.split(',')[0].to_s
+    filter = filter.to_s.split(",")[0].to_s
     @filter = FILTERS.include?(filter) ? filter : ALL
   end
 

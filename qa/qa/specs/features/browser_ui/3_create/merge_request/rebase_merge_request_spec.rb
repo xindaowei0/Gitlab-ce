@@ -1,24 +1,24 @@
 # frozen_string_literal: true
 
 module QA
-  context 'Create' do
-    describe 'Merge request rebasing' do
-      it 'user rebases source branch of merge request' do
+  context "Create" do
+    describe "Merge request rebasing" do
+      it "user rebases source branch of merge request" do
         Runtime::Browser.visit(:gitlab, Page::Main::Login)
         Page::Main::Login.perform(&:sign_in_using_credentials)
 
-        project = Resource::Project.fabricate! do |project|
+        project = Resource::Project.fabricate! { |project|
           project.name = "only-fast-forward"
-        end
+        }
         project.visit!
 
         Page::Project::Menu.perform(&:go_to_settings)
         Page::Project::Settings::MergeRequest.perform(&:enable_ff_only)
 
-        merge_request = Resource::MergeRequest.fabricate! do |merge_request|
+        merge_request = Resource::MergeRequest.fabricate! { |merge_request|
           merge_request.project = project
-          merge_request.title = 'Needs rebasing'
-        end
+          merge_request.title = "Needs rebasing"
+        }
 
         Resource::Repository::ProjectPush.fabricate! do |push|
           push.project = project
@@ -31,7 +31,7 @@ module QA
         merge_request.visit!
 
         Page::MergeRequest::Show.perform do |merge_request|
-          expect(merge_request).to have_content('Needs rebasing')
+          expect(merge_request).to have_content("Needs rebasing")
           expect(merge_request).not_to be_fast_forward_possible
           expect(merge_request).not_to have_merge_button
 

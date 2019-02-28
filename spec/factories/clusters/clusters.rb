@@ -1,7 +1,7 @@
 FactoryBot.define do
   factory :cluster, class: Clusters::Cluster do
     user
-    name 'test-cluster'
+    name "test-cluster"
     cluster_type :project_type
 
     trait :instance do
@@ -57,11 +57,11 @@ FactoryBot.define do
     end
 
     trait :with_installed_helm do
-      application_helm factory: %i(clusters_applications_helm installed)
+      application_helm factory: %i[clusters_applications_helm installed]
     end
 
     trait :with_domain do
-      domain 'example.com'
+      domain "example.com"
     end
   end
 end

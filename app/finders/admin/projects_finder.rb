@@ -51,7 +51,7 @@ class Admin::ProjectsFinder
   # rubocop: enable CodeReuse/ActiveRecord
 
   def by_archived(items)
-    if params[:archived] == 'only'
+    if params[:archived] == "only"
       items.archived
     elsif params[:archived].blank?
       items.non_archived
@@ -69,7 +69,7 @@ class Admin::ProjectsFinder
   end
 
   def sort(items)
-    sort = params.fetch(:sort) { 'latest_activity_desc' }
+    sort = params.fetch(:sort) { "latest_activity_desc" }
     items.sort_by_attribute(sort)
   end
 end

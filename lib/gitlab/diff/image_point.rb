@@ -17,7 +17,7 @@ module Gitlab
           width: width,
           height: height,
           x: x,
-          y: y
+          y: y,
         }
       end
     end

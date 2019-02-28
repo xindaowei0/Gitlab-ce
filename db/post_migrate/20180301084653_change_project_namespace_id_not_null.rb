@@ -5,7 +5,7 @@ class ChangeProjectNamespaceIdNotNull < ActiveRecord::Migration[4.2]
   include Gitlab::Database::MigrationHelpers
 
   class Project < ActiveRecord::Base
-    self.table_name = 'projects'
+    self.table_name = "projects"
     include EachBatch
   end
 

@@ -12,14 +12,14 @@ module Gitlab
       # Stats properties
       attr_accessor :new_file, :renamed_file, :deleted_file
 
-      alias_method :new_file?, :new_file
-      alias_method :deleted_file?, :deleted_file
-      alias_method :renamed_file?, :renamed_file
+      alias new_file? new_file
+      alias deleted_file? deleted_file
+      alias renamed_file? renamed_file
 
       attr_accessor :expanded
       attr_writer :too_large
 
-      alias_method :expanded?, :expanded
+      alias expanded? expanded
 
       # The default maximum content size to display a diff patch.
       #
@@ -31,24 +31,24 @@ module Gitlab
       # persisting limits over that.
       MAX_PATCH_BYTES_UPPER_BOUND = 500.kilobytes
 
-      SERIALIZE_KEYS = %i(diff new_path old_path a_mode b_mode new_file renamed_file deleted_file too_large).freeze
+      SERIALIZE_KEYS = %i[diff new_path old_path a_mode b_mode new_file renamed_file deleted_file too_large].freeze
 
       class << self
         def between(repo, head, base, options = {}, *paths)
           straight = options.delete(:straight) || false
 
           common_commit = if straight
-                            base
-                          else
-                            # Only show what is new in the source branch
-                            # compared to the target branch, not the other way
-                            # around. The linex below with merge_base is
-                            # equivalent to diff with three dots (git diff
-                            # branch1...branch2) From the git documentation:
-                            # "git diff A...B" is equivalent to "git diff
-                            # $(git-merge-base A B) B"
-                            repo.merge_base(head, base)
-                          end
+            base
+          else
+            # Only show what is new in the source branch
+            # compared to the target branch, not the other way
+            # around. The linex below with merge_base is
+            # equivalent to diff with three dots (git diff
+            # branch1...branch2) From the git documentation:
+            # "git diff A...B" is equivalent to "git diff
+            # $(git-merge-base A B) B"
+            repo.merge_base(head, base)
+          end
 
           options ||= {}
           actual_options = filter_diff_options(options)
@@ -79,7 +79,7 @@ module Gitlab
         #    exceeded
         def filter_diff_options(options, default_options = {})
           allowed_options = [:ignore_whitespace_change, :max_files, :max_lines,
-                             :limits, :expanded]
+                             :limits, :expanded,]
 
           if default_options
             actual_defaults = default_options.dup
@@ -167,7 +167,7 @@ module Gitlab
       end
 
       def submodule?
-        a_mode == '160000' || b_mode == '160000'
+        a_mode == "160000" || b_mode == "160000"
       end
 
       def line_count
@@ -183,10 +183,10 @@ module Gitlab
       end
 
       # This is used by `to_hash` and `init_from_hash`.
-      alias_method :too_large, :too_large?
+      alias too_large too_large?
 
       def too_large!
-        @diff = ''
+        @diff = ""
         @line_count = 0
         @too_large = true
       end
@@ -198,7 +198,7 @@ module Gitlab
       end
 
       def collapse!
-        @diff = ''
+        @diff = ""
         @line_count = 0
         @collapsed = true
       end
@@ -211,7 +211,7 @@ module Gitlab
       end
 
       def has_binary_notice?
-        @diff.start_with?('Binary')
+        @diff.start_with?("Binary")
       end
 
       private

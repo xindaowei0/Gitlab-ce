@@ -2,19 +2,19 @@ module QA
   module Page
     module Profile
       class PersonalAccessTokens < Page::Base
-        view 'app/views/shared/_personal_access_tokens_form.html.haml' do
+        view "app/views/shared/_personal_access_tokens_form.html.haml" do
           element :personal_access_token_name_field
           element :create_token_button
         end
 
-        view 'app/views/shared/tokens/_scopes_form.html.haml' do
+        view "app/views/shared/tokens/_scopes_form.html.haml" do
           element :api_radio, 'qa-#{scope}-radio' # rubocop:disable QA/ElementWithPattern, Lint/InterpolationCheck
         end
 
-        view 'app/views/shared/_personal_access_tokens_created_container.html.haml' do
+        view "app/views/shared/_personal_access_tokens_created_container.html.haml" do
           element :created_personal_access_token
         end
-        view 'app/views/shared/_personal_access_tokens_table.html.haml' do
+        view "app/views/shared/_personal_access_tokens_table.html.haml" do
           element :revoke_button
         end
 
@@ -35,11 +35,11 @@ module QA
         end
 
         def has_token_row_for_name?(token_name)
-          page.has_css?('tr', text: token_name, wait: 1.0)
+          page.has_css?("tr", text: token_name, wait: 1.0)
         end
 
         def first_token_row_for_name(token_name)
-          page.find('tr', text: token_name, match: :first, wait: 1.0)
+          page.find("tr", text: token_name, match: :first, wait: 1.0)
         end
 
         def revoke_first_token_with_name(token_name)

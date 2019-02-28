@@ -11,10 +11,10 @@ class PostReceive
       return false
     end
 
-    changes = Base64.decode64(changes) unless changes.include?(' ')
+    changes = Base64.decode64(changes) unless changes.include?(" ")
     # Use Sidekiq.logger so arguments can be correlated with execution
     # time and thread ID's.
-    Sidekiq.logger.info "changes: #{changes.inspect}" if ENV['SIDEKIQ_LOG_ARGUMENTS']
+    Sidekiq.logger.info "changes: #{changes.inspect}" if ENV["SIDEKIQ_LOG_ARGUMENTS"]
     post_received = Gitlab::GitPostReceive.new(project, identifier, changes, push_options)
 
     if is_wiki
@@ -44,7 +44,8 @@ class PostReceive
           oldrev: oldrev,
           newrev: newrev,
           ref: ref,
-          push_options: post_received.push_options).execute
+          push_options: post_received.push_options
+        ).execute
       elsif Gitlab::Git.branch_ref?(ref)
         GitPushService.new(
           post_received.project,
@@ -52,7 +53,8 @@ class PostReceive
           oldrev: oldrev,
           newrev: newrev,
           ref: ref,
-          push_options: post_received.push_options).execute
+          push_options: post_received.push_options
+        ).execute
       end
 
       changes << Gitlab::DataBuilder::Repository.single_change(oldrev, newrev, ref)

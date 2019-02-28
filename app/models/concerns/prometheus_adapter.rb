@@ -40,10 +40,10 @@ module PrometheusAdapter
       {
         success: true,
         data: data,
-        last_update: Time.now.utc
+        last_update: Time.now.utc,
       }
     rescue Gitlab::PrometheusClient::Error => err
-      { success: false, result: err.message }
+      {success: false, result: err.message}
     end
 
     def query_klass_for(query_name)

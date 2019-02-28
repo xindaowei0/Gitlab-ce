@@ -28,7 +28,7 @@ module Gitlab
       private
 
       def get_time
-        raw_time = @spend_arg.gsub(DATE_REGEX, '')
+        raw_time = @spend_arg.gsub(DATE_REGEX, "")
         Gitlab::TimeTrackingFormatter.parse(raw_time)
       end
 
@@ -43,7 +43,11 @@ module Gitlab
 
       def valid_date?
         string_date = @spend_arg.match(DATE_REGEX)[0]
-        date = Date.parse(string_date) rescue nil
+        date = begin
+                 Date.parse(string_date)
+               rescue
+                 nil
+               end
 
         date_past_or_today?(date)
       end

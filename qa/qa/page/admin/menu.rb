@@ -4,7 +4,7 @@ module QA
   module Page
     module Admin
       class Menu < Page::Base
-        view 'app/views/layouts/nav/sidebar/_admin.html.haml' do
+        view "app/views/layouts/nav/sidebar/_admin.html.haml" do
           element :admin_sidebar
           element :admin_sidebar_submenu
           element :admin_settings_item

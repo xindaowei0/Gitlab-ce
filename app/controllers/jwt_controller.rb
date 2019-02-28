@@ -6,7 +6,7 @@ class JwtController < ApplicationController
   before_action :authenticate_project_or_user
 
   SERVICES = {
-    Auth::ContainerRegistryAuthenticationService::AUDIENCE => Auth::ContainerRegistryAuthenticationService
+    Auth::ContainerRegistryAuthenticationService::AUDIENCE => Auth::ContainerRegistryAuthenticationService,
   }.freeze
 
   def auth
@@ -38,30 +38,30 @@ class JwtController < ApplicationController
   def render_missing_personal_access_token
     render json: {
       errors: [
-        { code: 'UNAUTHORIZED',
-          message: "HTTP Basic: Access denied\n" \
+        {code: "UNAUTHORIZED",
+         message: "HTTP Basic: Access denied\n" \
                    "You must use a personal access token with 'api' scope for Git over HTTP.\n" \
-                   "You can generate one at #{profile_personal_access_tokens_url}" }
-      ]
+                   "You can generate one at #{profile_personal_access_tokens_url}",},
+      ],
     }, status: :unauthorized
   end
 
   def render_unauthorized
     render json: {
       errors: [
-        { code: 'UNAUTHORIZED',
-          message: 'HTTP Basic: Access denied' }
-      ]
+        {code: "UNAUTHORIZED",
+         message: "HTTP Basic: Access denied",},
+      ],
     }, status: :unauthorized
   end
 
   def auth_params
     params.permit(:service, :account, :client_id)
-          .merge(additional_params)
+      .merge(additional_params)
   end
 
   def additional_params
-    { scopes: scopes_param }.compact
+    {scopes: scopes_param}.compact
   end
 
   # We have to parse scope here, because Docker Client does not send an array of scopes,
@@ -72,6 +72,6 @@ class JwtController < ApplicationController
   def scopes_param
     return unless params[:scope].present?
 
-    Array(Rack::Utils.parse_query(request.query_string)['scope'])
+    Array(Rack::Utils.parse_query(request.query_string)["scope"])
   end
 end

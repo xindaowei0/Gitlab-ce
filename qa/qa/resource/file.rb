@@ -4,19 +4,19 @@ module QA
   module Resource
     class File < Base
       attr_accessor :name,
-                    :content,
-                    :commit_message
+        :content,
+        :commit_message
 
       attribute :project do
         Project.fabricate! do |resource|
-          resource.name = 'project-with-new-file'
+          resource.name = "project-with-new-file"
         end
       end
 
       def initialize
-        @name = 'QA Test - File name'
-        @content = 'QA Test - File content'
-        @commit_message = 'QA Test - Commit message'
+        @name = "QA Test - File name"
+        @content = "QA Test - File content"
+        @commit_message = "QA Test - Commit message"
       end
 
       def fabricate!

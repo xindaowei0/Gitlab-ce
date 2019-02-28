@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'stringio'
+require "stringio"
 
 module Gitlab
   module GitalyClient
@@ -24,7 +24,7 @@ module Gitlab
 
         strio = binary_stringio(content)
 
-        enum = Enumerator.new do |y|
+        enum = Enumerator.new { |y|
           until strio.eof?
             request.content = strio.read(MAX_MSG_SIZE)
 
@@ -32,7 +32,7 @@ module Gitlab
 
             request = Gitaly::WikiWritePageRequest.new
           end
-        end
+        }
 
         response = GitalyClient.call(@repository.storage, :wiki_service, :wiki_write_page, enum)
         if error = response.duplicate_error.presence
@@ -51,7 +51,7 @@ module Gitlab
 
         strio = binary_stringio(content)
 
-        enum = Enumerator.new do |y|
+        enum = Enumerator.new { |y|
           until strio.eof?
             request.content = strio.read(MAX_MSG_SIZE)
 
@@ -59,7 +59,7 @@ module Gitlab
 
             request = Gitaly::WikiUpdatePageRequest.new
           end
-        end
+        }
 
         GitalyClient.call(@repository.storage, :wiki_service, :wiki_update_page, enum)
       end

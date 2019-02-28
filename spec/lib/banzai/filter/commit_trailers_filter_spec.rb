@@ -1,5 +1,5 @@
-require 'spec_helper'
-require 'ffaker'
+require "spec_helper"
+require "ffaker"
 
 describe Banzai::Filter::CommitTrailersFilter do
   include FilterSpecHelper
@@ -13,16 +13,16 @@ describe Banzai::Filter::CommitTrailersFilter do
   let(:commit_message)      { trailer_line(trailer, user.name, user.email) }
   let(:commit_message_html) { commit_html(commit_message) }
 
-  context 'detects' do
+  context "detects" do
     let(:email) { FFaker::Internet.email }
 
-    it 'trailers in the form of *-by and replace users with links' do
+    it "trailers in the form of *-by and replace users with links" do
       doc = filter(commit_message_html)
 
       expect_to_have_user_link_with_avatar(doc, user: user, trailer: trailer)
     end
 
-    it 'trailers prefixed with whitespaces' do
+    it "trailers prefixed with whitespaces" do
       message_html = commit_html("\n\r  #{commit_message}")
 
       doc = filter(message_html)
@@ -30,7 +30,7 @@ describe Banzai::Filter::CommitTrailersFilter do
       expect_to_have_user_link_with_avatar(doc, user: user, trailer: trailer)
     end
 
-    it 'GitLab users via a secondary email' do
+    it "GitLab users via a secondary email" do
       _, message_html = build_commit_message(
         trailer: trailer,
         name: secondary_email.user.name,
@@ -47,9 +47,9 @@ describe Banzai::Filter::CommitTrailersFilter do
       )
     end
 
-    context 'non GitLab users' do
-      shared_examples 'mailto links' do
-        it 'replaces them with mailto links' do
+    context "non GitLab users" do
+      shared_examples "mailto links" do
+        it "replaces them with mailto links" do
           _, message_html = build_commit_message(
             trailer: trailer,
             name: FFaker::Name.name,
@@ -62,24 +62,24 @@ describe Banzai::Filter::CommitTrailersFilter do
         end
       end
 
-      context 'when Gravatar is disabled' do
+      context "when Gravatar is disabled" do
         before do
           stub_application_setting(gravatar_enabled: false)
         end
 
-        it_behaves_like 'mailto links'
+        it_behaves_like "mailto links"
       end
 
-      context 'when Gravatar is enabled' do
+      context "when Gravatar is enabled" do
         before do
           stub_application_setting(gravatar_enabled: true)
         end
 
-        it_behaves_like 'mailto links'
+        it_behaves_like "mailto links"
       end
     end
 
-    it 'multiple trailers in the same message' do
+    it "multiple trailers in the same message" do
       different_trailer = "#{FFaker::Lorem.word}-by:"
       message = commit_html %(
         #{commit_message}
@@ -92,11 +92,11 @@ describe Banzai::Filter::CommitTrailersFilter do
       expect_to_have_mailto_link_with_avatar(doc, email: email, trailer: different_trailer)
     end
 
-    context 'special names' do
+    context "special names" do
       where(:name) do
         [
-          'John S. Doe',
-          'L33t H@x0r'
+          "John S. Doe",
+          "L33t H@x0r",
         ]
       end
 
@@ -118,33 +118,33 @@ describe Banzai::Filter::CommitTrailersFilter do
   end
 
   context "ignores" do
-    it 'commit messages without trailers' do
+    it "commit messages without trailers" do
       exp = message = commit_html(FFaker::Lorem.sentence)
       doc = filter(message)
 
       expect(doc.to_html).to match Regexp.escape(exp)
     end
 
-    it 'trailers that are inline the commit message body' do
+    it "trailers that are inline the commit message body" do
       message = commit_html %(
         #{FFaker::Lorem.sentence} #{commit_message} #{FFaker::Lorem.sentence}
       )
 
       doc = filter(message)
 
-      expect(doc.css('a').size).to eq 0
+      expect(doc.css("a").size).to eq 0
     end
   end
 
   context "structure" do
-    it 'preserves the commit trailer structure' do
+    it "preserves the commit trailer structure" do
       doc = filter(commit_message_html)
 
       expect_to_have_user_link_with_avatar(doc, user: user, trailer: trailer)
       expect(doc.text).to match Regexp.escape(commit_message)
     end
 
-    it 'preserves the original name used in the commit message' do
+    it "preserves the original name used in the commit message" do
       message, message_html = build_commit_message(
         trailer: trailer,
         name: FFaker::Name.name,
@@ -157,7 +157,7 @@ describe Banzai::Filter::CommitTrailersFilter do
       expect(doc.text).to match Regexp.escape(message)
     end
 
-    it 'preserves the original email used in the commit message' do
+    it "preserves the original email used in the commit message" do
       message, message_html = build_commit_message(
         trailer: trailer,
         name: secondary_email.user.name,
@@ -175,7 +175,7 @@ describe Banzai::Filter::CommitTrailersFilter do
       expect(doc.text).to match Regexp.escape(message)
     end
 
-    it 'only replaces trailer lines not the full commit message' do
+    it "only replaces trailer lines not the full commit message" do
       commit_body = FFaker::Lorem.paragraph
       message = commit_html %(
         #{commit_body}

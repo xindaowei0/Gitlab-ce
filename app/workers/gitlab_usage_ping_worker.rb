@@ -16,6 +16,6 @@ class GitlabUsagePingWorker
   private
 
   def try_obtain_lease
-    Gitlab::ExclusiveLease.new('gitlab_usage_ping_worker:ping', timeout: LEASE_TIMEOUT).try_obtain
+    Gitlab::ExclusiveLease.new("gitlab_usage_ping_worker:ping", timeout: LEASE_TIMEOUT).try_obtain
   end
 end

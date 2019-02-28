@@ -11,8 +11,8 @@ class StuckImportJobsWorker
     import_state_with_jid_count = mark_import_states_with_jid_as_failed!
 
     Gitlab::Metrics.add_event(:stuck_import_jobs,
-                             projects_without_jid_count: import_state_without_jid_count,
-                             projects_with_jid_count: import_state_with_jid_count)
+      projects_without_jid_count: import_state_without_jid_count,
+      projects_with_jid_count: import_state_with_jid_count)
   end
 
   private
@@ -37,7 +37,7 @@ class StuckImportJobsWorker
     # scheduled/started to finished/failed while we were looking up their Sidekiq status.
     completed_import_states = enqueued_import_states_with_jid.where(id: completed_import_state_ids)
 
-    completed_import_state_jids = completed_import_states.map { |import_state| import_state.jid }.join(', ')
+    completed_import_state_jids = completed_import_states.map { |import_state| import_state.jid }.join(", ")
     Rails.logger.info("Marked stuck import jobs as failed. JIDs: #{completed_import_state_jids}")
 
     completed_import_states.each do |import_state|
@@ -63,6 +63,6 @@ class StuckImportJobsWorker
   # rubocop: enable CodeReuse/ActiveRecord
 
   def error_message
-    _("Import timed out. Import took longer than %{import_jobs_expiration} seconds") % { import_jobs_expiration: IMPORT_JOBS_EXPIRATION }
+    _("Import timed out. Import took longer than %{import_jobs_expiration} seconds") % {import_jobs_expiration: IMPORT_JOBS_EXPIRATION}
   end
 end

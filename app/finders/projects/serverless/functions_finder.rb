@@ -47,7 +47,8 @@ module Projects
           if services.length == 1
             s["podcount"] = cluster.application_knative.service_pod_details(
               cluster.platform_kubernetes&.actual_namespace,
-              s["metadata"]["name"]).length
+              s["metadata"]["name"]
+            ).length
           end
         end
       end

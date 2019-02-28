@@ -9,7 +9,7 @@ class RescheduleProjectAuthorizations < ActiveRecord::Migration[4.2]
   disable_ddl_transaction!
 
   class User < ActiveRecord::Base
-    self.table_name = 'users'
+    self.table_name = "users"
   end
 
   def up
@@ -18,7 +18,7 @@ class RescheduleProjectAuthorizations < ActiveRecord::Migration[4.2]
     start = Time.now
 
     loop do
-      relation = User.where('id > ?', offset)
+      relation = User.where("id > ?", offset)
       user_ids = relation.limit(batch).reorder(id: :asc).pluck(:id)
 
       break if user_ids.empty?
@@ -29,10 +29,10 @@ class RescheduleProjectAuthorizations < ActiveRecord::Migration[4.2]
       # scheduled. This smears out the load over time, instead of immediately
       # scheduling a million jobs.
       Sidekiq::Client.push_bulk(
-        'queue' => 'authorized_projects',
-        'args' => user_ids.zip,
-        'class' => 'AuthorizedProjectsWorker',
-        'at' => start.to_i
+        "queue" => "authorized_projects",
+        "args" => user_ids.zip,
+        "class" => "AuthorizedProjectsWorker",
+        "at" => start.to_i
       )
 
       start += 5.minutes

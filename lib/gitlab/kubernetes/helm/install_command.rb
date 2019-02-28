@@ -28,7 +28,7 @@ module Gitlab
             repository_update_command,
             preinstall_command,
             install_command,
-            postinstall_command
+            postinstall_command,
           ].compact.join("\n")
         end
 
@@ -39,13 +39,13 @@ module Gitlab
         private
 
         def repository_update_command
-          'helm repo update' if repository
+          "helm repo update" if repository
         end
 
         # Uses `helm upgrade --install` which means we can use this for both
         # installation and uprade of applications
         def install_command
-          command = ['helm', 'upgrade', name, chart] +
+          command = ["helm", "upgrade", name, chart] +
             install_flag +
             reset_values_flag +
             optional_tls_flags +
@@ -58,27 +58,27 @@ module Gitlab
         end
 
         def preinstall_command
-          preinstall.join("\n") if preinstall
+          preinstall&.join("\n")
         end
 
         def postinstall_command
-          postinstall.join("\n") if postinstall
+          postinstall&.join("\n")
         end
 
         def install_flag
-          ['--install']
+          ["--install"]
         end
 
         def reset_values_flag
-          ['--reset-values']
+          ["--reset-values"]
         end
 
         def value_flag
-          ['-f', "/data/helm/#{name}/config/values.yaml"]
+          ["-f", "/data/helm/#{name}/config/values.yaml"]
         end
 
         def namespace_flag
-          ['--namespace', Gitlab::Kubernetes::Helm::NAMESPACE]
+          ["--namespace", Gitlab::Kubernetes::Helm::NAMESPACE]
         end
 
         def rbac_create_flag
@@ -92,17 +92,17 @@ module Gitlab
         def optional_version_flag
           return [] unless version
 
-          ['--version', version]
+          ["--version", version]
         end
 
         def optional_tls_flags
           return [] unless files.key?(:'ca.pem')
 
           [
-            '--tls',
-            '--tls-ca-cert', "#{files_dir}/ca.pem",
-            '--tls-cert', "#{files_dir}/cert.pem",
-            '--tls-key', "#{files_dir}/key.pem"
+            "--tls",
+            "--tls-ca-cert", "#{files_dir}/ca.pem",
+            "--tls-cert", "#{files_dir}/cert.pem",
+            "--tls-key", "#{files_dir}/key.pem",
           ]
         end
       end

@@ -17,7 +17,7 @@ module MergeRequests
       end
 
       if params[:force_remove_source_branch].present?
-        merge_request.merge_params['force_remove_source_branch'] = params.delete(:force_remove_source_branch)
+        merge_request.merge_params["force_remove_source_branch"] = params.delete(:force_remove_source_branch)
       end
 
       handle_wip_event(merge_request)
@@ -34,21 +34,21 @@ module MergeRequests
         todo_service.mark_pending_todos_as_done(merge_request, current_user)
       end
 
-      if merge_request.previous_changes.include?('title') ||
-          merge_request.previous_changes.include?('description')
+      if merge_request.previous_changes.include?("title") ||
+          merge_request.previous_changes.include?("description")
         todo_service.update_merge_request(merge_request, current_user, old_mentioned_users)
       end
 
-      if merge_request.previous_changes.include?('target_branch')
-        create_branch_change_note(merge_request, 'target',
-                                  merge_request.previous_changes['target_branch'].first,
-                                  merge_request.target_branch)
+      if merge_request.previous_changes.include?("target_branch")
+        create_branch_change_note(merge_request, "target",
+          merge_request.previous_changes["target_branch"].first,
+          merge_request.target_branch)
       end
 
-      if merge_request.previous_changes.include?('assignee_id')
+      if merge_request.previous_changes.include?("assignee_id")
         reassigned_merge_request_args = [merge_request, current_user]
 
-        old_assignee_id = merge_request.previous_changes['assignee_id'].first
+        old_assignee_id = merge_request.previous_changes["assignee_id"].first
         reassigned_merge_request_args << User.find(old_assignee_id) if old_assignee_id
 
         create_assignee_note(merge_request)
@@ -56,8 +56,8 @@ module MergeRequests
         todo_service.reassigned_merge_request(merge_request, current_user)
       end
 
-      if merge_request.previous_changes.include?('target_branch') ||
-          merge_request.previous_changes.include?('source_branch')
+      if merge_request.previous_changes.include?("target_branch") ||
+          merge_request.previous_changes.include?("source_branch")
         merge_request.mark_as_unchecked
       end
 
@@ -94,7 +94,7 @@ module MergeRequests
 
       merge_request.update(merge_error: nil)
 
-      if merge_request.head_pipeline && merge_request.head_pipeline.active?
+      if merge_request.head_pipeline&.active?
         MergeRequests::MergeWhenPipelineSucceedsService.new(project, current_user).execute(merge_request)
       else
         merge_request.merge_async(current_user.id, {})
@@ -118,7 +118,7 @@ module MergeRequests
     def handle_milestone_change(merge_request)
       return if skip_milestone_email
 
-      return unless merge_request.previous_changes.include?('milestone_id')
+      return unless merge_request.previous_changes.include?("milestone_id")
 
       if merge_request.milestone.nil?
         notification_service.async.removed_milestone_merge_request(merge_request, current_user)
@@ -130,7 +130,8 @@ module MergeRequests
     def create_branch_change_note(issuable, branch_type, old_branch, new_branch)
       SystemNoteService.change_branch(
         issuable, issuable.project, current_user, branch_type,
-        old_branch, new_branch)
+        old_branch, new_branch
+      )
     end
   end
 end

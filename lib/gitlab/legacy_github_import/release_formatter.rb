@@ -9,7 +9,7 @@ module Gitlab
           tag: raw_data.tag_name,
           description: raw_data.body,
           created_at: raw_data.created_at,
-          updated_at: raw_data.created_at
+          updated_at: raw_data.created_at,
         }
       end
 
@@ -18,7 +18,7 @@ module Gitlab
       end
 
       def find_condition
-        { tag: raw_data.tag_name }
+        {tag: raw_data.tag_name}
       end
 
       def valid?

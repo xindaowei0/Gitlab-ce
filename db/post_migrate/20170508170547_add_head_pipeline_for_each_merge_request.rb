@@ -12,7 +12,7 @@ class AddHeadPipelineForEachMergeRequest < ActiveRecord::Migration[4.2]
 
     disable_statement_timeout do
       head_id = pipelines
-        .project(Arel::Nodes::NamedFunction.new('max', [pipelines[:id]]))
+        .project(Arel::Nodes::NamedFunction.new("max", [pipelines[:id]]))
         .from(pipelines)
         .where(pipelines[:ref].eq(merge_requests[:source_branch]))
         .where(pipelines[:project_id].eq(merge_requests[:source_project_id]))

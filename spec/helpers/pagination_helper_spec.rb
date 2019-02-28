@@ -1,10 +1,10 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe PaginationHelper do
-  describe '#paginate_collection' do
+  describe "#paginate_collection" do
     let(:collection) { User.all.page(1) }
 
-    it 'paginates a collection without using a COUNT' do
+    it "paginates a collection without using a COUNT" do
       without_count = collection.without_count
 
       expect(helper).to receive(:paginate_without_count)
@@ -14,7 +14,7 @@ describe PaginationHelper do
       helper.paginate_collection(without_count)
     end
 
-    it 'paginates a collection using a COUNT' do
+    it "paginates a collection using a COUNT" do
       expect(helper).to receive(:paginate_with_count).and_call_original
 
       helper.paginate_collection(collection)

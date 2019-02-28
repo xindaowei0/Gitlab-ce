@@ -16,7 +16,7 @@ module Gitlab
         #
         # Gitaly migration: https://gitlab.com/gitlab-org/gitaly/issues/320
         def where(repository, sha, path = nil, recursive = false)
-          path = nil if path == '' || path == '/'
+          path = nil if path == "" || path == "/"
 
           wrapped_gitaly_errors do
             repository.gitaly_commit_client.tree_entries(repository, sha, path, recursive)
@@ -38,17 +38,17 @@ module Gitlab
         #
         def find_id_by_path(repository, root_id, path)
           root_tree = repository.lookup(root_id)
-          path_arr = path.split('/')
+          path_arr = path.split("/")
 
-          entry = root_tree.find do |entry|
+          entry = root_tree.find { |entry|
             entry[:name] == path_arr[0] && entry[:type] == :tree
-          end
+          }
 
           return nil unless entry
 
           if path_arr.size > 1
             path_arr.shift
-            find_id_by_path(repository, entry[:oid], path_arr.join('/'))
+            find_id_by_path(repository, entry[:oid], path_arr.join("/"))
           else
             entry[:oid]
           end
@@ -56,8 +56,8 @@ module Gitlab
       end
 
       def initialize(options)
-        %w(id root_id name path flat_path type mode commit_id).each do |key|
-          self.send("#{key}=", options[key.to_sym]) # rubocop:disable GitlabSecurity/PublicSend
+        %w[id root_id name path flat_path type mode commit_id].each do |key|
+          send("#{key}=", options[key.to_sym]) # rubocop:disable GitlabSecurity/PublicSend
         end
       end
 

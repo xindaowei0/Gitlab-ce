@@ -20,7 +20,7 @@ module Issuable
         title = original_entity.milestone&.title
         return unless title
 
-        params = { title: title, project_ids: new_entity.project&.id, group_ids: group&.id }
+        params = {title: title, project_ids: new_entity.project&.id, group_ids: group&.id}
 
         milestones = MilestonesFinder.new(params).execute
         milestones.first
@@ -31,7 +31,7 @@ module Issuable
           project_id: new_entity.project&.id,
           group_id: group&.id,
           title: original_entity.labels.select(:title),
-          include_ancestor_groups: true
+          include_ancestor_groups: true,
         }
 
         params[:only_group_labels] = true if new_parent.is_a?(Group)
@@ -41,21 +41,21 @@ module Issuable
 
       def copy_resource_label_events
         original_entity.resource_label_events.find_in_batches do |batch|
-          events = batch.map do |event|
-            entity_key = new_entity.is_a?(Issue) ? 'issue_id' : 'epic_id'
+          events = batch.map { |event|
+            entity_key = new_entity.is_a?(Issue) ? "issue_id" : "epic_id"
             # rubocop: disable CodeReuse/ActiveRecord
             event.attributes
-              .except('id', 'reference', 'reference_html')
-              .merge(entity_key => new_entity.id, 'action' => ResourceLabelEvent.actions[event.action])
+              .except("id", "reference", "reference_html")
+              .merge(entity_key => new_entity.id, "action" => ResourceLabelEvent.actions[event.action])
             # rubocop: enable CodeReuse/ActiveRecord
-          end
+          }
 
           Gitlab::Database.bulk_insert(ResourceLabelEvent.table_name, events)
         end
       end
 
       def entity_key
-        new_entity.class.name.parameterize('_').foreign_key
+        new_entity.class.name.parameterize("_").foreign_key
       end
     end
   end

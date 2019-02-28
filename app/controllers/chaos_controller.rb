@@ -41,7 +41,7 @@ class ChaosController < ActionController::Base
   private
 
   def validate_request
-    secret = ENV['GITLAB_CHAOS_SECRET']
+    secret = ENV["GITLAB_CHAOS_SECRET"]
     # GITLAB_CHAOS_SECRET is required unless you're running in Development mode
     if !secret && !Rails.env.development?
       render plain: "chaos misconfigured: please configure GITLAB_CHAOS_SECRET when using GITLAB_ENABLE_CHAOS_ENDPOINTS outside of a development environment", status: :internal_server_error

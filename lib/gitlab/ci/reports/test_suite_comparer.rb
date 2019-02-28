@@ -16,25 +16,25 @@ module Gitlab
 
         def new_failures
           strong_memoize(:new_failures) do
-            head_suite.failed.reject do |key, _|
+            head_suite.failed.reject { |key, _|
               base_suite.failed.include?(key)
-            end.values
+            }.values
           end
         end
 
         def existing_failures
           strong_memoize(:existing_failures) do
-            head_suite.failed.select do |key, _|
+            head_suite.failed.select { |key, _|
               base_suite.failed.include?(key)
-            end.values
+            }.values
           end
         end
 
         def resolved_failures
           strong_memoize(:resolved_failures) do
-            head_suite.success.select do |key, _|
+            head_suite.success.select { |key, _|
               base_suite.failed.include?(key)
-            end.values
+            }.values
           end
         end
 

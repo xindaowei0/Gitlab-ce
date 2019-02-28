@@ -12,7 +12,7 @@ class Email < ActiveRecord::Base
 
   scope :confirmed, -> { where.not(confirmed_at: nil) }
 
-  after_commit :update_invalid_gpg_signatures, if: -> { previous_changes.key?('confirmed_at') }
+  after_commit :update_invalid_gpg_signatures, if: -> { previous_changes.key?("confirmed_at") }
 
   devise :confirmable
   self.reconfirmable = false # currently email can't be changed, no need to reconfirm
@@ -24,7 +24,7 @@ class Email < ActiveRecord::Base
   end
 
   def unique_email
-    self.errors.add(:email, 'has already been taken') if User.exists?(email: self.email)
+    errors.add(:email, "has already been taken") if User.exists?(email: email)
   end
 
   def accept_pending_invitations!

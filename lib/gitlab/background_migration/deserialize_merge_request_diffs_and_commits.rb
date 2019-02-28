@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 # rubocop:disable Metrics/MethodLength
 # rubocop:disable Metrics/AbcSize
 # rubocop:disable Style/Documentation
@@ -15,7 +16,7 @@ module Gitlab
       end
 
       class MergeRequestDiff < ActiveRecord::Base
-        self.table_name = 'merge_request_diffs'
+        self.table_name = "merge_request_diffs"
       end
 
       BUFFER_ROWS = 1000
@@ -23,9 +24,9 @@ module Gitlab
 
       def perform(start_id, stop_id)
         merge_request_diffs = MergeRequestDiff
-                               .select(:id, :st_commits, :st_diffs)
-                               .where('st_commits IS NOT NULL OR st_diffs IS NOT NULL')
-                               .where(id: start_id..stop_id)
+          .select(:id, :st_commits, :st_diffs)
+          .where("st_commits IS NOT NULL OR st_diffs IS NOT NULL")
+          .where(id: start_id..stop_id)
 
         reset_buffers!
 
@@ -62,11 +63,11 @@ module Gitlab
       def flush_buffers!
         if diff_ids.any?
           commit_rows.each_slice(BUFFER_ROWS).each do |commit_rows_slice|
-            bulk_insert('merge_request_diff_commits', commit_rows_slice)
+            bulk_insert("merge_request_diff_commits", commit_rows_slice)
           end
 
           file_rows.each_slice(DIFF_FILE_BUFFER_ROWS).each do |file_rows_slice|
-            bulk_insert('merge_request_diff_files', file_rows_slice)
+            bulk_insert("merge_request_diff_files", file_rows_slice)
           end
 
           MergeRequestDiff.where(id: diff_ids).update_all(st_commits: nil, st_diffs: nil)
@@ -85,10 +86,14 @@ module Gitlab
 
       def single_diff_rows(merge_request_diff)
         sha_attribute = Gitlab::Database::ShaAttribute.new
-        commits = YAML.load(merge_request_diff.st_commits) rescue []
+        commits = begin
+                    YAML.load(merge_request_diff.st_commits)
+                  rescue
+                    []
+                  end
         commits ||= []
 
-        commit_rows = commits.map.with_index do |commit, index|
+        commit_rows = commits.map.with_index { |commit, index|
           commit_hash = commit.to_hash.with_indifferent_access.except(:parent_ids)
           sha = commit_hash.delete(:id)
 
@@ -97,12 +102,16 @@ module Gitlab
             relative_order: index,
             sha: sha_attribute.serialize(sha)
           )
-        end
+        }
 
-        diffs = YAML.load(merge_request_diff.st_diffs) rescue []
+        diffs = begin
+                  YAML.load(merge_request_diff.st_diffs)
+                rescue
+                  []
+                end
         diffs = [] unless valid_raw_diffs?(diffs)
 
-        file_rows = diffs.map.with_index do |diff, index|
+        file_rows = diffs.map.with_index { |diff, index|
           diff_hash = diff.to_hash.with_indifferent_access.merge(
             binary: false,
             merge_request_diff_id: merge_request_diff.id,
@@ -120,10 +129,10 @@ module Gitlab
             # Compatibility with old diffs created with Psych.
             if diff_text.encoding == Encoding::BINARY && !diff_text.ascii_only?
               hash[:binary] = true
-              hash[:diff] = [diff_text].pack('m0')
+              hash[:diff] = [diff_text].pack("m0")
             end
           end
-        end
+        }
 
         [commit_rows, file_rows]
       end
@@ -132,9 +141,9 @@ module Gitlab
       # display - it won't change file modes in the repository. Submodules are
       # created as 600, regular files as 644.
       def guess_mode(file_missing, diff)
-        return '0' if file_missing
+        return "0" if file_missing
 
-        diff.include?('Subproject commit') ? '160000' : '100644'
+        diff.include?("Subproject commit") ? "160000" : "100644"
       end
 
       # Unlike MergeRequestDiff#valid_raw_diff?, don't count Rugged objects as

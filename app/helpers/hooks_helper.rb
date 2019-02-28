@@ -8,11 +8,11 @@ module HooksHelper
              test_project_hook_path(project, hook, trigger: trigger)
            when SystemHook
              test_admin_hook_path(hook, trigger: trigger)
-           end
+    end
 
-    trigger_human_name = trigger.to_s.tr('_', ' ').camelize
+    trigger_human_name = trigger.to_s.tr("_", " ").camelize
 
-    link_to path, rel: 'nofollow', method: :post do
+    link_to path, rel: "nofollow", method: :post do
       content_tag(:span, trigger_human_name)
     end
   end

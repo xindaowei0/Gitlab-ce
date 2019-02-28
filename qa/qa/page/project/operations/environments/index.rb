@@ -6,7 +6,7 @@ module QA
       module Operations
         module Environments
           class Index < Page::Base
-            view 'app/assets/javascripts/environments/components/environment_item.vue' do
+            view "app/assets/javascripts/environments/components/environment_item.vue" do
               element :environment_link
             end
 

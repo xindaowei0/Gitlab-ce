@@ -7,7 +7,7 @@ module Tags
       tag = repository.find_tag(tag_name)
 
       unless tag
-        return error('No such tag', 404)
+        return error("No such tag", 404)
       end
 
       if repository.rm_tag(current_user, tag_name)
@@ -23,9 +23,9 @@ module Tags
         project.execute_hooks(push_data.dup, :tag_push_hooks)
         project.execute_services(push_data.dup, :tag_push_hooks)
 
-        success('Tag was removed')
+        success("Tag was removed")
       else
-        error('Failed to remove tag')
+        error("Failed to remove tag")
       end
     rescue Gitlab::Git::PreReceiveError => ex
       error(ex.message)
@@ -46,7 +46,8 @@ module Tags
         tag.dereferenced_target.sha,
         Gitlab::Git::BLANK_SHA,
         "#{Gitlab::Git::TAG_REF_PREFIX}#{tag.name}",
-        [])
+        []
+      )
     end
   end
 end

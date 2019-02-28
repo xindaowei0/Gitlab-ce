@@ -5,7 +5,7 @@ module Storage
     extend ActiveSupport::Concern
 
     def disk_path
-      project.disk_path + '.wiki'
+      project.disk_path + ".wiki"
     end
   end
 end

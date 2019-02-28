@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::Email::Handler::CreateNoteHandler do
   include_context :email_shared_context
@@ -8,10 +8,10 @@ describe Gitlab::Email::Handler::CreateNoteHandler do
 
   before do
     stub_incoming_email_setting(enabled: true, address: "reply+%{key}@appmail.adventuretime.ooo")
-    stub_config_setting(host: 'localhost')
+    stub_config_setting(host: "localhost")
   end
 
-  let(:email_raw) { fixture_file('emails/valid_reply.eml') }
+  let(:email_raw) { fixture_file("emails/valid_reply.eml") }
   let(:project)   { create(:project, :public, :repository) }
   let(:user)      { create(:user) }
   let(:note)      { create(:diff_note_on_merge_request, project: project) }
@@ -22,7 +22,7 @@ describe Gitlab::Email::Handler::CreateNoteHandler do
   end
 
   context "when the recipient address doesn't include a mail key" do
-    let(:email_raw) { fixture_file('emails/valid_reply.eml').gsub(mail_key, "") }
+    let(:email_raw) { fixture_file("emails/valid_reply.eml").gsub(mail_key, "") }
 
     it "raises a UnknownIncomingEmail" do
       expect { receiver.execute }.to raise_error(Gitlab::Email::UnknownIncomingEmail)
@@ -30,7 +30,7 @@ describe Gitlab::Email::Handler::CreateNoteHandler do
   end
 
   context "when no sent notification for the mail key could be found" do
-    let(:email_raw) { fixture_file('emails/wrong_mail_key.eml') }
+    let(:email_raw) { fixture_file("emails/wrong_mail_key.eml") }
 
     it "raises a SentNotificationNotFoundError" do
       expect { receiver.execute }.to raise_error(Gitlab::Email::SentNotificationNotFoundError)
@@ -56,21 +56,21 @@ describe Gitlab::Email::Handler::CreateNoteHandler do
       expect { receiver.execute }.to raise_error(Gitlab::Email::InvalidNoteError)
     end
 
-    context 'because the note was update commands only' do
+    context "because the note was update commands only" do
       let!(:email_raw) { fixture_file("emails/update_commands_only_reply.eml") }
 
-      context 'and current user cannot update noteable' do
-        it 'raises a CommandsOnlyNoteError' do
+      context "and current user cannot update noteable" do
+        it "raises a CommandsOnlyNoteError" do
           expect { receiver.execute }.to raise_error(Gitlab::Email::InvalidNoteError)
         end
       end
 
-      context 'and current user can update noteable' do
+      context "and current user can update noteable" do
         before do
           project.add_developer(user)
         end
 
-        it 'does not raise an error' do
+        it "does not raise an error" do
           # One system note is created for the 'close' event
           expect { receiver.execute }.to change { noteable.notes.count }.by(1)
 
@@ -80,11 +80,11 @@ describe Gitlab::Email::Handler::CreateNoteHandler do
     end
   end
 
-  context 'when the note contains quick actions' do
+  context "when the note contains quick actions" do
     let!(:email_raw) { fixture_file("emails/commands_in_reply.eml") }
 
-    context 'and current user cannot update the noteable' do
-      it 'only executes the commands that the user can perform' do
+    context "and current user cannot update the noteable" do
+      it "only executes the commands that the user can perform" do
         expect { receiver.execute }
           .to change { noteable.notes.user.count }.by(1)
           .and change { user.todos_pending_count }.from(0).to(1)
@@ -93,12 +93,12 @@ describe Gitlab::Email::Handler::CreateNoteHandler do
       end
     end
 
-    context 'and current user can update noteable' do
+    context "and current user can update noteable" do
       before do
         project.add_developer(user)
       end
 
-      it 'posts a note and updates the noteable' do
+      it "posts a note and updates the noteable" do
         expect(TodoService.new.todo_exist?(noteable, user)).to be_falsy
 
         expect { receiver.execute }
@@ -155,7 +155,7 @@ describe Gitlab::Email::Handler::CreateNoteHandler do
     it_behaves_like "checks permissions on noteable"
   end
 
-  shared_examples 'a reply to existing comment' do
+  shared_examples "a reply to existing comment" do
     it "creates a comment" do
       expect { receiver.execute }.to change { noteable.notes.count }.by(1)
       new_note = noteable.notes.last
@@ -178,7 +178,7 @@ describe Gitlab::Email::Handler::CreateNoteHandler do
       setup_attachment
     end
 
-    it_behaves_like 'a reply to existing comment'
+    it_behaves_like "a reply to existing comment"
 
     it "adds all attachments" do
       receiver.execute
@@ -188,32 +188,32 @@ describe Gitlab::Email::Handler::CreateNoteHandler do
       expect(note.note).to include(markdown)
     end
 
-    context 'when sub-addressing is not supported' do
+    context "when sub-addressing is not supported" do
       before do
         stub_incoming_email_setting(enabled: true, address: nil)
       end
 
-      shared_examples 'an email that contains a mail key' do |header|
+      shared_examples "an email that contains a mail key" do |header|
         it "fetches the mail key from the #{header} header and creates a comment" do
           expect { receiver.execute }.to change { noteable.notes.count }.by(1)
           new_note = noteable.notes.last
 
           expect(new_note.author).to eq(sent_notification.recipient)
           expect(new_note.position).to eq(note.position)
-          expect(new_note.note).to include('I could not disagree more.')
+          expect(new_note.note).to include("I could not disagree more.")
         end
       end
 
-      context 'mail key is in the References header' do
-        let(:email_raw) { fixture_file('emails/reply_without_subaddressing_and_key_inside_references.eml') }
+      context "mail key is in the References header" do
+        let(:email_raw) { fixture_file("emails/reply_without_subaddressing_and_key_inside_references.eml") }
 
-        it_behaves_like 'an email that contains a mail key', 'References'
+        it_behaves_like "an email that contains a mail key", "References"
       end
 
-      context 'mail key is in the References header with a comma' do
-        let(:email_raw) { fixture_file('emails/reply_without_subaddressing_and_key_inside_references_with_a_comma.eml') }
+      context "mail key is in the References header with a comma" do
+        let(:email_raw) { fixture_file("emails/reply_without_subaddressing_and_key_inside_references_with_a_comma.eml") }
 
-        it_behaves_like 'an email that contains a mail key', 'References'
+        it_behaves_like "an email that contains a mail key", "References"
       end
     end
   end
@@ -221,6 +221,6 @@ describe Gitlab::Email::Handler::CreateNoteHandler do
   context "when note is not a discussion" do
     let(:note) { create(:note_on_merge_request, project: project) }
 
-    it_behaves_like 'a reply to existing comment'
+    it_behaves_like "a reply to existing comment"
   end
 end

@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'Admin > Users > Impersonation Tokens', :js do
+describe "Admin > Users > Impersonation Tokens", :js do
   let(:admin) { create(:admin) }
   let!(:user) { create(:user) }
 
@@ -22,7 +22,7 @@ describe 'Admin > Users > Impersonation Tokens', :js do
 
   describe "token creation" do
     it "allows creation of a token" do
-      name = 'Hello World'
+      name = "Hello World"
 
       visit admin_user_impersonation_tokens_path(user_id: user.username)
       fill_in "Name", with: name
@@ -39,19 +39,19 @@ describe 'Admin > Users > Impersonation Tokens', :js do
       click_on "Create impersonation token"
 
       expect(active_impersonation_tokens).to have_text(name)
-      expect(active_impersonation_tokens).to have_text('In')
-      expect(active_impersonation_tokens).to have_text('api')
-      expect(active_impersonation_tokens).to have_text('read_user')
+      expect(active_impersonation_tokens).to have_text("In")
+      expect(active_impersonation_tokens).to have_text("api")
+      expect(active_impersonation_tokens).to have_text("read_user")
       expect(PersonalAccessTokensFinder.new(impersonation: true).execute.count).to equal(1)
       expect(created_impersonation_token).not_to be_empty
     end
   end
 
-  describe 'active tokens' do
+  describe "active tokens" do
     let!(:impersonation_token) { create(:personal_access_token, :impersonation, user: user) }
     let!(:personal_access_token) { create(:personal_access_token, user: user) }
 
-    it 'only shows impersonation tokens' do
+    it "only shows impersonation tokens" do
       visit admin_user_impersonation_tokens_path(user_id: user.username)
 
       expect(active_impersonation_tokens).to have_text(impersonation_token.name)

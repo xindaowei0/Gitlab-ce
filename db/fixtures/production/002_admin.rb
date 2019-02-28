@@ -1,15 +1,15 @@
 user_args = {
-  email:    ENV['GITLAB_ROOT_EMAIL'].presence || 'admin@example.com',
-  name:     'Administrator',
-  username: 'root',
-  admin:    true
+  email: ENV["GITLAB_ROOT_EMAIL"].presence || "admin@example.com",
+  name: "Administrator",
+  username: "root",
+  admin: true,
 }
 
-if ENV['GITLAB_ROOT_PASSWORD'].blank?
+if ENV["GITLAB_ROOT_PASSWORD"].blank?
   user_args[:password_automatically_set] = true
   user_args[:force_random_password] = true
 else
-  user_args[:password] = ENV['GITLAB_ROOT_PASSWORD']
+  user_args[:password] = ENV["GITLAB_ROOT_PASSWORD"]
 end
 
 # Only admins can create other admin users in Users::CreateService so to solve

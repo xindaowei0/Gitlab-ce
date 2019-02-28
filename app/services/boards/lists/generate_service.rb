@@ -26,8 +26,8 @@ module Boards
 
       def label_params
         [
-          { name: 'To Do', color: '#F0AD4E' },
-          { name: 'Doing', color: '#5CB85C' }
+          {name: "To Do", color: "#F0AD4E"},
+          {name: "Doing", color: "#5CB85C"},
         ]
       end
     end

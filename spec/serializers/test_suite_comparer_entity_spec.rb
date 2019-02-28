@@ -1,11 +1,11 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe TestSuiteComparerEntity do
   include TestReportsHelper
 
   let(:entity) { described_class.new(comparer) }
   let(:comparer) { Gitlab::Ci::Reports::TestSuiteComparer.new(name, base_suite, head_suite) }
-  let(:name) { 'rpsec' }
+  let(:name) { "rpsec" }
   let(:base_suite) { Gitlab::Ci::Reports::TestSuite.new(name) }
   let(:head_suite) { Gitlab::Ci::Reports::TestSuite.new(name) }
   let(:test_case_success) { create_test_case_rspec_success }
@@ -17,18 +17,18 @@ describe TestSuiteComparerEntity do
     end
   end
 
-  describe '#as_json' do
+  describe "#as_json" do
     subject { entity.as_json }
 
-    context 'when head sutie has a newly failed test case which does not exist in base' do
+    context "when head sutie has a newly failed test case which does not exist in base" do
       before do
         base_suite.add_test_case(test_case_success)
         head_suite.add_test_case(test_case_failed)
       end
 
-      it 'contains correct compared test suite details' do
+      it "contains correct compared test suite details" do
         expect(subject[:name]).to eq(name)
-        expect(subject[:status]).to eq('failed')
+        expect(subject[:status]).to eq("failed")
         expect(subject[:summary]).to include(total: 1, resolved: 0, failed: 1)
         subject[:new_failures].first.tap do |new_failure|
           expect(new_failure[:status]).to eq(test_case_failed.status)
@@ -41,15 +41,15 @@ describe TestSuiteComparerEntity do
       end
     end
 
-    context 'when head sutie still has a failed test case which failed in base' do
+    context "when head sutie still has a failed test case which failed in base" do
       before do
         base_suite.add_test_case(test_case_failed)
         head_suite.add_test_case(test_case_failed)
       end
 
-      it 'contains correct compared test suite details' do
+      it "contains correct compared test suite details" do
         expect(subject[:name]).to eq(name)
-        expect(subject[:status]).to eq('failed')
+        expect(subject[:status]).to eq("failed")
         expect(subject[:summary]).to include(total: 1, resolved: 0, failed: 1)
         expect(subject[:new_failures]).to be_empty
         expect(subject[:resolved_failures]).to be_empty
@@ -62,15 +62,15 @@ describe TestSuiteComparerEntity do
       end
     end
 
-    context 'when head sutie has a success test case which failed in base' do
+    context "when head sutie has a success test case which failed in base" do
       before do
         base_suite.add_test_case(test_case_failed)
         head_suite.add_test_case(test_case_resolved)
       end
 
-      it 'contains correct compared test suite details' do
+      it "contains correct compared test suite details" do
         expect(subject[:name]).to eq(name)
-        expect(subject[:status]).to eq('success')
+        expect(subject[:status]).to eq("success")
         expect(subject[:summary]).to include(total: 1, resolved: 1, failed: 0)
         expect(subject[:new_failures]).to be_empty
         subject[:resolved_failures].first.tap do |resolved_failure|

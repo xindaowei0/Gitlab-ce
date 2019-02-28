@@ -3,7 +3,7 @@ class MigrateProjectStatistics < ActiveRecord::Migration[4.2]
   include Gitlab::Database::MigrationHelpers
 
   DOWNTIME = true
-  DOWNTIME_REASON = 'Removes two columns from the projects table'
+  DOWNTIME_REASON = "Removes two columns from the projects table"
 
   def up
     # convert repository_size in float (megabytes) to integer (bytes),

@@ -15,7 +15,7 @@ class AddNotificationSettingColumns < ActiveRecord::Migration[4.2]
     :reassign_merge_request,
     :merge_merge_request,
     :failed_pipeline,
-    :success_pipeline
+    :success_pipeline,
   ]
 
   def change

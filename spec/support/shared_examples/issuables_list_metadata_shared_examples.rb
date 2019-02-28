@@ -1,11 +1,11 @@
-shared_examples 'issuables list meta-data' do |issuable_type, action = nil|
+shared_examples "issuables list meta-data" do |issuable_type, action = nil|
   include ProjectForksHelper
 
   def get_action(action, project)
     if action
-      get action, params: { author_id: project.creator.id }
+      get action, params: {author_id: project.creator.id}
     else
-      get :index, params: { namespace_id: project.namespace, project_id: project }
+      get :index, params: {namespace_id: project.namespace, project_id: project}
     end
   end
 
@@ -18,9 +18,9 @@ shared_examples 'issuables list meta-data' do |issuable_type, action = nil|
   end
 
   before do
-    @issuable_ids = %w[fix improve/awesome].map do |source_branch|
+    @issuable_ids = %w[fix improve/awesome].map { |source_branch|
       create_issuable(issuable_type, project, source_branch: source_branch).id
-    end
+    }
   end
 
   it "creates indexed meta-data object for issuable notes and votes count" do
@@ -36,7 +36,7 @@ shared_examples 'issuables list meta-data' do |issuable_type, action = nil|
 
   it "avoids N+1 queries" do
     control = ActiveRecord::QueryRecorder.new { get_action(action, project) }
-    issuable = create_issuable(issuable_type, project, source_branch: 'csv')
+    issuable = create_issuable(issuable_type, project, source_branch: "csv")
 
     if issuable_type == :merge_request
       issuable.update!(source_project: fork_project(project))
@@ -51,9 +51,9 @@ shared_examples 'issuables list meta-data' do |issuable_type, action = nil|
     it "doesn't execute any queries with false conditions" do
       get_empty =
         if action
-          proc { get action, params: { author_id: project.creator.id } }
+          proc { get action, params: {author_id: project.creator.id} }
         else
-          proc { get :index, params: { namespace_id: project2.namespace, project_id: project2 } }
+          proc { get :index, params: {namespace_id: project2.namespace, project_id: project2} }
         end
 
       expect(&get_empty).not_to make_queries_matching(/WHERE (?:1=0|0=1)/)

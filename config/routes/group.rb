@@ -5,10 +5,10 @@ resources :groups, only: [:index, :new, :create] do
 end
 
 constraints(::Constraints::GroupUrlConstrainer.new) do
-  scope(path: 'groups/*id',
+  scope(path: "groups/*id",
         controller: :groups,
-        constraints: { id: Gitlab::PathRegex.full_namespace_route_regex, format: /(html|json|atom|ics)/ }) do
-    scope(path: '-') do
+        constraints: {id: Gitlab::PathRegex.full_namespace_route_regex, format: /(html|json|atom|ics)/}) do
+    scope(path: "-") do
       get :edit, as: :edit_group
       get :issues, as: :issues_group_calendar, action: :issues_calendar, constraints: lambda { |req| req.format == :ics }
       get :issues, as: :issues_group
@@ -17,19 +17,19 @@ constraints(::Constraints::GroupUrlConstrainer.new) do
       get :activity, as: :activity_group
       put :transfer, as: :transfer_group
       # TODO: Remove as part of refactor in https://gitlab.com/gitlab-org/gitlab-ce/issues/49693
-      get 'shared', action: :show, as: :group_shared
-      get 'archived', action: :show, as: :group_archived
+      get "shared", action: :show, as: :group_shared
+      get "archived", action: :show, as: :group_archived
     end
 
-    get '/', action: :show, as: :group_canonical
+    get "/", action: :show, as: :group_canonical
   end
 
-  scope(path: 'groups/*group_id/-',
+  scope(path: "groups/*group_id/-",
         module: :groups,
         as: :group,
-        constraints: { group_id: Gitlab::PathRegex.full_namespace_route_regex }) do
+        constraints: {group_id: Gitlab::PathRegex.full_namespace_route_regex}) do
     namespace :settings do
-      resource :ci_cd, only: [:show], controller: 'ci_cd' do
+      resource :ci_cd, only: [:show], controller: "ci_cd" do
         put :reset_registration_token
       end
     end
@@ -43,7 +43,7 @@ constraints(::Constraints::GroupUrlConstrainer.new) do
       post :toggle_subscription, on: :member
     end
 
-    resources :milestones, constraints: { id: %r{[^/]+} } do
+    resources :milestones, constraints: {id: %r{[^/]+}} do
       member do
         get :merge_requests
         get :participants
@@ -62,7 +62,7 @@ constraints(::Constraints::GroupUrlConstrainer.new) do
 
     resources :uploads, only: [:create] do
       collection do
-        get ":secret/:filename", action: :show, as: :show, constraints: { filename: %r{[^/]+} }
+        get ":secret/:filename", action: :show, as: :show, constraints: {filename: %r{[^/]+}}
         post :authorize
       end
     end
@@ -77,21 +77,21 @@ constraints(::Constraints::GroupUrlConstrainer.new) do
     end
   end
 
-  scope(path: '*id',
+  scope(path: "*id",
         as: :group,
-        constraints: { id: Gitlab::PathRegex.full_namespace_route_regex, format: /(html|json|atom)/ },
+        constraints: {id: Gitlab::PathRegex.full_namespace_route_regex, format: /(html|json|atom)/},
         controller: :groups) do
-    get '/', action: :show
-    patch '/', action: :update
-    put '/', action: :update
-    delete '/', action: :destroy
+    get "/", action: :show
+    patch "/", action: :update
+    put "/", action: :update
+    delete "/", action: :destroy
   end
 
   # Legacy paths should be defined last, so they would be ignored if routes with
   # one of the previously reserved words exist.
-  scope(path: 'groups/*group_id') do
+  scope(path: "groups/*group_id") do
     Gitlab::Routing.redirect_legacy_paths(self, :labels, :milestones, :group_members,
-                                          :edit, :issues, :merge_requests, :projects,
-                                          :activity)
+      :edit, :issues, :merge_requests, :projects,
+      :activity)
   end
 end

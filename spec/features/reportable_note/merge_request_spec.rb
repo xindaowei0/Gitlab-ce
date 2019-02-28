@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'Reportable note on merge request', :js do
+describe "Reportable note on merge request", :js do
   let(:user) { create(:user) }
   let(:project) { create(:project, :repository) }
   let(:merge_request) { create(:merge_request, source_project: project) }
@@ -12,15 +12,15 @@ describe 'Reportable note on merge request', :js do
     visit project_merge_request_path(project, merge_request)
   end
 
-  context 'a normal note' do
+  context "a normal note" do
     let!(:note) { create(:note_on_merge_request, noteable: merge_request, project: project) }
 
-    it_behaves_like 'reportable note', 'merge_request'
+    it_behaves_like "reportable note", "merge_request"
   end
 
-  context 'a diff note' do
+  context "a diff note" do
     let!(:note) { create(:diff_note_on_merge_request, noteable: merge_request, project: project) }
 
-    it_behaves_like 'reportable note', 'merge_request'
+    it_behaves_like "reportable note", "merge_request"
   end
 end

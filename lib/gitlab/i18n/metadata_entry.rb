@@ -17,7 +17,7 @@ module Gitlab
       def expected_forms
         return nil unless plural_information
 
-        plural_information['nplurals'].to_i
+        plural_information["nplurals"].to_i
       end
 
       def forms_to_test
@@ -29,7 +29,7 @@ module Gitlab
       def plural_information
         return @plural_information if defined?(@plural_information)
 
-        if plural_line = entry_data[:msgstr].detect { |metadata_line| metadata_line.starts_with?('Plural-Forms: ') }
+        if plural_line = entry_data[:msgstr].detect { |metadata_line| metadata_line.starts_with?("Plural-Forms: ") }
           @plural_information = Hash[plural_line.scan(/(\w+)=([^;\n]+)/)]
         end
       end

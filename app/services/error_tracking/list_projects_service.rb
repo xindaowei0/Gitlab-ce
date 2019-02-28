@@ -3,12 +3,12 @@
 module ErrorTracking
   class ListProjectsService < ::BaseService
     def execute
-      return error('access denied') unless can_read?
+      return error("access denied") unless can_read?
 
       setting = project_error_tracking_setting
 
       unless setting.valid?
-        return error(setting.errors.full_messages.join(', '), :bad_request)
+        return error(setting.errors.full_messages.join(", "), :bad_request)
       end
 
       begin

@@ -1,13 +1,13 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe ArchiveTraceWorker do
-  describe '#perform' do
+  describe "#perform" do
     subject { described_class.new.perform(job&.id) }
 
-    context 'when job is found' do
+    context "when job is found" do
       let(:job) { create(:ci_build, :trace_live) }
 
-      it 'executes service' do
+      it "executes service" do
         expect_any_instance_of(Ci::ArchiveTraceService)
           .to receive(:execute).with(job)
 
@@ -15,10 +15,10 @@ describe ArchiveTraceWorker do
       end
     end
 
-    context 'when job is not found' do
+    context "when job is not found" do
       let(:job) { nil }
 
-      it 'does not execute service' do
+      it "does not execute service" do
         expect_any_instance_of(Ci::ArchiveTraceService)
           .not_to receive(:execute)
 

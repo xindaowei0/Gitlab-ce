@@ -29,7 +29,7 @@ module Gitlab
         def counter
           Gitlab::Metrics.counter(
             :github_importer_imported_repositories,
-            'The number of imported GitHub repositories'
+            "The number of imported GitHub repositories"
           )
         end
       end

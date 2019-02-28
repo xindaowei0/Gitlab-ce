@@ -74,7 +74,7 @@ class EventsFinder
   def by_created_at_before(events)
     return events unless params[:before]
 
-    events.where('events.created_at < ?', params[:before].beginning_of_day)
+    events.where("events.created_at < ?", params[:before].beginning_of_day)
   end
   # rubocop: enable CodeReuse/ActiveRecord
 
@@ -82,14 +82,14 @@ class EventsFinder
   def by_created_at_after(events)
     return events unless params[:after]
 
-    events.where('events.created_at > ?', params[:after].end_of_day)
+    events.where("events.created_at > ?", params[:after].end_of_day)
   end
   # rubocop: enable CodeReuse/ActiveRecord
 
   def sort(events)
     return events unless params[:sort]
 
-    if params[:sort] == 'asc'
+    if params[:sort] == "asc"
       events.order_id_asc
     else
       events.order_id_desc

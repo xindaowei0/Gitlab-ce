@@ -15,7 +15,7 @@ class ColorValidator < ActiveModel::EachValidator
   PATTERN = /\A\#[0-9A-Fa-f]{3}{1,2}+\Z/.freeze
 
   def validate_each(record, attribute, value)
-    unless value =~ PATTERN
+    unless PATTERN.match?(value)
       record.errors.add(attribute, "must be a valid color code")
     end
   end

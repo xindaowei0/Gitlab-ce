@@ -2,54 +2,54 @@ class MigrateGcpClustersToNewClustersArchitectures < ActiveRecord::Migration[4.2
   DOWNTIME = false
 
   class GcpCluster < ActiveRecord::Base
-    self.table_name = 'gcp_clusters'
+    self.table_name = "gcp_clusters"
 
-    belongs_to :project, class_name: 'Project'
+    belongs_to :project, class_name: "Project"
 
     include EachBatch
   end
 
   class Cluster < ActiveRecord::Base
-    self.table_name = 'clusters'
+    self.table_name = "clusters"
 
-    has_many :cluster_projects, class_name: 'ClustersProject'
-    has_many :projects, through: :cluster_projects, class_name: 'Project'
-    has_one :provider_gcp, class_name: 'ProvidersGcp'
-    has_one :platform_kubernetes, class_name: 'PlatformsKubernetes'
+    has_many :cluster_projects, class_name: "ClustersProject"
+    has_many :projects, through: :cluster_projects, class_name: "Project"
+    has_one :provider_gcp, class_name: "ProvidersGcp"
+    has_one :platform_kubernetes, class_name: "PlatformsKubernetes"
 
     accepts_nested_attributes_for :provider_gcp
     accepts_nested_attributes_for :platform_kubernetes
 
     enum platform_type: {
-      kubernetes: 1
+      kubernetes: 1,
     }
 
     enum provider_type: {
       user: 0,
-      gcp: 1
+      gcp: 1,
     }
   end
 
   class Project < ActiveRecord::Base
-    self.table_name = 'projects'
+    self.table_name = "projects"
 
-    has_one :cluster_project, class_name: 'ClustersProject'
-    has_one :cluster, through: :cluster_project, class_name: 'Cluster'
+    has_one :cluster_project, class_name: "ClustersProject"
+    has_one :cluster, through: :cluster_project, class_name: "Cluster"
   end
 
   class ClustersProject < ActiveRecord::Base
-    self.table_name = 'cluster_projects'
+    self.table_name = "cluster_projects"
 
-    belongs_to :cluster, class_name: 'Cluster'
-    belongs_to :project, class_name: 'Project'
+    belongs_to :cluster, class_name: "Cluster"
+    belongs_to :project, class_name: "Project"
   end
 
   class ProvidersGcp < ActiveRecord::Base
-    self.table_name = 'cluster_providers_gcp'
+    self.table_name = "cluster_providers_gcp"
   end
 
   class PlatformsKubernetes < ActiveRecord::Base
-    self.table_name = 'cluster_platforms_kubernetes'
+    self.table_name = "cluster_platforms_kubernetes"
   end
 
   def up
@@ -71,7 +71,7 @@ class MigrateGcpClustersToNewClustersArchitectures < ActiveRecord::Migration[4.2
           operation_id: gcp_cluster.gcp_operation_id,
           endpoint: gcp_cluster.endpoint,
           encrypted_access_token: gcp_cluster.encrypted_gcp_token,
-          encrypted_access_token_iv: gcp_cluster.encrypted_gcp_token_iv
+          encrypted_access_token_iv: gcp_cluster.encrypted_gcp_token_iv,
         },
         platform_kubernetes_attributes: {
           api_url: api_url(gcp_cluster.endpoint),
@@ -81,18 +81,19 @@ class MigrateGcpClustersToNewClustersArchitectures < ActiveRecord::Migration[4.2
           encrypted_password: gcp_cluster.encrypted_password,
           encrypted_password_iv: gcp_cluster.encrypted_password_iv,
           encrypted_token: gcp_cluster.encrypted_kubernetes_token,
-          encrypted_token_iv: gcp_cluster.encrypted_kubernetes_token_iv
-        } )
+          encrypted_token_iv: gcp_cluster.encrypted_kubernetes_token_iv,
+        }
+      )
     end
   end
 
   def down
-    execute('DELETE FROM clusters')
+    execute("DELETE FROM clusters")
   end
 
   private
 
   def api_url(endpoint)
-    endpoint ? 'https://' + endpoint : nil
+    endpoint ? "https://" + endpoint : nil
   end
 end

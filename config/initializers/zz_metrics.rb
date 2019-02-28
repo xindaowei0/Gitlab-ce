@@ -22,25 +22,25 @@ def instrument_classes(instrumentation)
 
   # Path to search => prefix to strip from constant
   paths_to_instrument = {
-    %w(app finders)                => %w(app finders),
-    %w(app mailers emails)         => %w(app mailers),
+    %w[app finders] => %w[app finders],
+    %w[app mailers emails] => %w[app mailers],
     # Don't instrument `app/services/concerns`
     # It contains modules that are included in the services.
     # The services themselves are instrumented so the methods from the modules
     # are included.
-    %w(app services [^concerns]**) => %w(app services),
-    %w(lib gitlab conflicts)       => ['lib'],
-    %w(lib gitlab diff)            => ['lib'],
-    %w(lib gitlab email message)   => ['lib'],
-    %w(lib gitlab checks)          => ['lib']
+    %w(app services [^concerns]**) => %w[app services],
+    %w[lib gitlab conflicts] => ["lib"],
+    %w[lib gitlab diff] => ["lib"],
+    %w[lib gitlab email message] => ["lib"],
+    %w[lib gitlab checks] => ["lib"],
   }
 
   paths_to_instrument.each do |(path, prefix)|
     prefix = Rails.root.join(*prefix)
 
-    Dir[Rails.root.join(*path + ['*.rb'])].each do |file_path|
+    Dir[Rails.root.join(*path + ["*.rb"])].each do |file_path|
       path = Pathname.new(file_path).relative_path_from(prefix)
-      const = path.to_s.sub('.rb', '').camelize.constantize
+      const = path.to_s.sub(".rb", "").camelize.constantize
 
       instrumentation.instrument_methods(const)
       instrumentation.instrument_instance_methods(const)
@@ -106,16 +106,16 @@ end
 # `rails generate migration` because eager loading short-circuits the
 # loading of our custom migration templates.
 if Gitlab::Metrics.enabled? && !Rails.env.test? && !(Rails.env.development? && defined?(Rails::Generators))
-  require 'pathname'
-  require 'influxdb'
-  require 'connection_pool'
-  require 'method_source'
+  require "pathname"
+  require "influxdb"
+  require "connection_pool"
+  require "method_source"
 
   # These are manually require'd so the classes are registered properly with
   # ActiveSupport.
-  require_dependency 'gitlab/metrics/subscribers/action_view'
-  require_dependency 'gitlab/metrics/subscribers/active_record'
-  require_dependency 'gitlab/metrics/subscribers/rails_cache'
+  require_dependency "gitlab/metrics/subscribers/action_view"
+  require_dependency "gitlab/metrics/subscribers/active_record"
+  require_dependency "gitlab/metrics/subscribers/rails_cache"
 
   Gitlab::Application.configure do |config|
     config.middleware.use(Gitlab::Metrics::RackMiddleware)
@@ -134,7 +134,7 @@ if Gitlab::Metrics.enabled? && !Rails.env.test? && !(Rails.env.development? && d
   Gitlab::Application.config.after_initialize do
     Rails.application.eager_load!
 
-    models = Rails.root.join('app', 'models').to_s
+    models = Rails.root.join("app", "models").to_s
 
     regex = Regexp.union(
       ActiveRecord::Querying.public_instance_methods(false).map(&:to_s)

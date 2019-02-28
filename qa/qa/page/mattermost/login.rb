@@ -7,18 +7,18 @@ module QA
         #
         # See gitlab-org/gitlab-qa#154
         #
-        view 'app/views/projects/mattermosts/new.html.haml'
+        view "app/views/projects/mattermosts/new.html.haml"
 
         def sign_in_using_oauth
-          click_link class: 'btn btn-custom-login gitlab'
+          click_link class: "btn btn-custom-login gitlab"
 
-          if page.has_content?('Authorize GitLab Mattermost to use your account?')
-            click_button 'Authorize'
+          if page.has_content?("Authorize GitLab Mattermost to use your account?")
+            click_button "Authorize"
           end
         end
 
         def self.path
-          '/login'
+          "/login"
         end
       end
     end

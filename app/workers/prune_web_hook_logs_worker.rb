@@ -16,10 +16,10 @@ class PruneWebHookLogsWorker
     # another sub query.
     WebHookLog
       .where(
-        'id IN (SELECT id FROM (?) ids_to_remove)',
+        "id IN (SELECT id FROM (?) ids_to_remove)",
         WebHookLog
           .select(:id)
-          .where('created_at < ?', 90.days.ago.beginning_of_day)
+          .where("created_at < ?", 90.days.ago.beginning_of_day)
           .limit(DELETE_LIMIT)
       )
       .delete_all

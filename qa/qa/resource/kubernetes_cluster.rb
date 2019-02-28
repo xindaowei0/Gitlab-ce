@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'securerandom'
+require "securerandom"
 
 module QA
   module Resource
@@ -16,13 +16,16 @@ module QA
         @project.visit!
 
         Page::Project::Menu.perform(
-          &:click_operations_kubernetes)
+          &:click_operations_kubernetes
+        )
 
         Page::Project::Operations::Kubernetes::Index.perform(
-          &:add_kubernetes_cluster)
+          &:add_kubernetes_cluster
+        )
 
         Page::Project::Operations::Kubernetes::Add.perform(
-          &:add_existing_cluster)
+          &:add_existing_cluster
+        )
 
         Page::Project::Operations::Kubernetes::AddExisting.perform do |page|
           page.set_cluster_name(@cluster.cluster_name)

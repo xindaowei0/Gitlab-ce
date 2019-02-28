@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 # rubocop:disable RSpec/FactoriesInMigrationSpecs
 describe Gitlab::BackgroundMigration::MigrateSystemUploadsToNewFolder, :delete do
@@ -8,13 +8,13 @@ describe Gitlab::BackgroundMigration::MigrateSystemUploadsToNewFolder, :delete d
     allow(migration).to receive(:logger).and_return(Logger.new(nil))
   end
 
-  describe '#perform' do
-    it 'renames the path of system-uploads' do
-      upload = create(:upload, model: create(:project), path: 'uploads/system/project/avatar.jpg')
+  describe "#perform" do
+    it "renames the path of system-uploads" do
+      upload = create(:upload, model: create(:project), path: "uploads/system/project/avatar.jpg")
 
-      migration.perform('uploads/system/', 'uploads/-/system/')
+      migration.perform("uploads/system/", "uploads/-/system/")
 
-      expect(upload.reload.path).to eq('uploads/-/system/project/avatar.jpg')
+      expect(upload.reload.path).to eq("uploads/-/system/project/avatar.jpg")
     end
   end
 end

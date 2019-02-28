@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::Diff::LineMapper do
   include RepoHelpers
@@ -11,7 +11,7 @@ describe Gitlab::Diff::LineMapper do
   let(:diff_file) { Gitlab::Diff::File.new(diff, diff_refs: commit.diff_refs, repository: repository) }
   subject { described_class.new(diff_file) }
 
-  describe '#old_to_new' do
+  describe "#old_to_new" do
     context "with a diff file" do
       let(:mapping) do
         {
@@ -52,11 +52,11 @@ describe Gitlab::Diff::LineMapper do
           27 => 34,
           28 => 35,
           29 => 36,
-          30 => 37
+          30 => 37,
         }
       end
 
-      it 'returns the new line number for the old line number' do
+      it "returns the new line number for the old line number" do
         mapping.each do |old_line, new_line|
           expect(subject.old_to_new(old_line)).to eq(new_line)
         end
@@ -72,7 +72,7 @@ describe Gitlab::Diff::LineMapper do
     end
   end
 
-  describe '#new_to_old' do
+  describe "#new_to_old" do
     context "with a diff file" do
       let(:mapping) do
         {
@@ -115,11 +115,11 @@ describe Gitlab::Diff::LineMapper do
           34 => 27,
           35 => 28,
           36 => 29,
-          37 => 30
+          37 => 30,
         }
       end
 
-      it 'returns the old line number for the new line number' do
+      it "returns the old line number for the new line number" do
         mapping.each do |new_line, old_line|
           expect(subject.new_to_old(new_line)).to eq(old_line)
         end

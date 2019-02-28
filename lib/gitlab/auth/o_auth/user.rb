@@ -36,7 +36,7 @@ module Gitlab
           valid? && persisted?
         end
 
-        def save(provider = 'OAuth')
+        def save(provider = "OAuth")
           raise SigninDisabledForProviderError if oauth_provider_disabled?
           raise SignupDisabledError unless gl_user
 
@@ -146,7 +146,6 @@ module Gitlab
           Gitlab::Auth::LDAP::Person.find_by_uid(auth_hash.uid, adapter) ||
             Gitlab::Auth::LDAP::Person.find_by_email(auth_hash.uid, adapter) ||
             Gitlab::Auth::LDAP::Person.find_by_dn(auth_hash.uid, adapter)
-
         rescue Gitlab::Auth::LDAP::LDAPConnectionError
           nil
         end
@@ -215,12 +214,12 @@ module Gitlab
           name = valid_username if name.strip.empty?
 
           {
-            name:                       name,
-            username:                   valid_username,
-            email:                      email,
-            password:                   auth_hash.password,
-            password_confirmation:      auth_hash.password,
-            password_automatically_set: true
+            name: name,
+            username: valid_username,
+            email: email,
+            password: auth_hash.password,
+            password_confirmation: auth_hash.password,
+            password_automatically_set: true,
           }
         end
 
@@ -264,8 +263,8 @@ module Gitlab
 
         def oauth_provider_disabled?
           Gitlab::CurrentSettings.current_application_settings
-                                .disabled_oauth_sign_in_sources
-                                .include?(auth_hash.provider)
+            .disabled_oauth_sign_in_sources
+            .include?(auth_hash.provider)
         end
       end
     end

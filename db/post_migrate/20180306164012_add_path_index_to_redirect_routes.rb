@@ -8,7 +8,7 @@ class AddPathIndexToRedirectRoutes < ActiveRecord::Migration[4.2]
   DOWNTIME = false
   disable_ddl_transaction!
 
-  INDEX_NAME = 'index_redirect_routes_on_path_unique_text_pattern_ops'
+  INDEX_NAME = "index_redirect_routes_on_path_unique_text_pattern_ops"
 
   # Indexing on LOWER(path) varchar_pattern_ops speeds up the LIKE query in
   # RedirectRoute.matching_path_and_descendants

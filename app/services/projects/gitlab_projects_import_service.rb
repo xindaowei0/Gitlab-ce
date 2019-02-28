@@ -62,10 +62,10 @@ module Projects
       end
 
       if template_file
-        params[:import_type] = 'gitlab_project'
+        params[:import_type] = "gitlab_project"
       end
 
-      params[:import_data] = { data: data } if data.present?
+      params[:import_data] = {data: data} if data.present?
     end
   end
 end

@@ -1,16 +1,16 @@
 # frozen_string_literal: true
 
 class PagesDomain < ActiveRecord::Base
-  VERIFICATION_KEY = 'gitlab-pages-verification-code'.freeze
+  VERIFICATION_KEY = "gitlab-pages-verification-code"
   VERIFICATION_THRESHOLD = 3.days.freeze
 
   belongs_to :project
 
-  validates :domain, hostname: { allow_numeric_hostname: true }
-  validates :domain, uniqueness: { case_sensitive: false }
-  validates :certificate, presence: { message: 'must be present if HTTPS-only is enabled' }, if: ->(domain) { domain.project&.pages_https_only? }
+  validates :domain, hostname: {allow_numeric_hostname: true}
+  validates :domain, uniqueness: {case_sensitive: false}
+  validates :certificate, presence: {message: "must be present if HTTPS-only is enabled"}, if: ->(domain) { domain.project&.pages_https_only? }
   validates :certificate, certificate: true, if: ->(domain) { domain.certificate.present? }
-  validates :key, presence: { message: 'must be present if HTTPS-only is enabled' }, if: ->(domain) { domain.project&.pages_https_only? }
+  validates :key, presence: {message: "must be present if HTTPS-only is enabled"}, if: ->(domain) { domain.project&.pages_https_only? }
   validates :key, certificate_key: true, if: ->(domain) { domain.key.present? }
   validates :verification_code, presence: true, allow_blank: false
 
@@ -22,14 +22,14 @@ class PagesDomain < ActiveRecord::Base
     mode: :per_attribute_iv_and_salt,
     insecure_mode: true,
     key: Settings.attr_encrypted_db_key_base,
-    algorithm: 'aes-256-cbc'
+    algorithm: "aes-256-cbc"
 
   after_initialize :set_verification_code
   after_create :update_daemon
   after_update :update_daemon, if: :pages_config_changed?
   after_destroy :update_daemon
 
-  scope :enabled, -> { where('enabled_until >= ?', Time.now ) }
+  scope :enabled, -> { where("enabled_until >= ?", Time.now) }
   scope :needs_verification, -> do
     verified_at = arel_table[:verified_at]
     enabled_until = arel_table[:enabled_until]
@@ -86,7 +86,7 @@ class PagesDomain < ActiveRecord::Base
     store.set_default_paths
 
     # This forces to load all intermediate certificates stored in `certificate`
-    Tempfile.open('certificate_chain') do |f|
+    Tempfile.open("certificate_chain") do |f|
       f.write(certificate)
       f.flush
       store.add_file(f.path)
@@ -135,7 +135,7 @@ class PagesDomain < ActiveRecord::Base
   private
 
   def set_verification_code
-    return if self.verification_code.present?
+    return if verification_code.present?
 
     self.verification_code = SecureRandom.hex(16)
   end
@@ -165,13 +165,13 @@ class PagesDomain < ActiveRecord::Base
 
   def validate_matching_key
     unless has_matching_key?
-      self.errors.add(:key, "doesn't match the certificate")
+      errors.add(:key, "doesn't match the certificate")
     end
   end
 
   def validate_intermediates
     unless has_intermediates?
-      self.errors.add(:certificate, 'misses intermediates')
+      errors.add(:certificate, "misses intermediates")
     end
   end
 
@@ -179,7 +179,7 @@ class PagesDomain < ActiveRecord::Base
     return unless domain
 
     if domain.downcase.ends_with?(Settings.pages.host.downcase)
-      self.errors.add(:domain, "*.#{Settings.pages.host} is restricted")
+      errors.add(:domain, "*.#{Settings.pages.host} is restricted")
     end
   end
 

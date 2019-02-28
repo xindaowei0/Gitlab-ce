@@ -15,14 +15,14 @@ module Gitlab
       def apply_bfg_object_map(io)
         first_request = Gitaly::ApplyBfgObjectMapRequest.new(repository: gitaly_repo)
 
-        enum = Enumerator.new do |y|
+        enum = Enumerator.new { |y|
           y.yield first_request
 
           while data = io.read(RepositoryService::MAX_MSG_SIZE)
             y.yield Gitaly::ApplyBfgObjectMapRequest.new(object_map: data)
             break if io&.eof?
           end
-        end
+        }
 
         GitalyClient.call(
           storage,

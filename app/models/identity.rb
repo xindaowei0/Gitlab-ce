@@ -7,8 +7,8 @@ class Identity < ActiveRecord::Base
   belongs_to :user
 
   validates :provider, presence: true
-  validates :extern_uid, allow_blank: true, uniqueness: { scope: UniquenessScopes.scopes, case_sensitive: false }
-  validates :user, uniqueness: { scope: UniquenessScopes.scopes }
+  validates :extern_uid, allow_blank: true, uniqueness: {scope: UniquenessScopes.scopes, case_sensitive: false}
+  validates :user, uniqueness: {scope: UniquenessScopes.scopes}
 
   before_save :ensure_normalized_extern_uid, if: :extern_uid_changed?
   after_destroy :clear_user_synced_attributes, if: :user_synced_attributes_metadata_from_provider?
@@ -35,7 +35,7 @@ class Identity < ActiveRecord::Base
   def ensure_normalized_extern_uid
     return if extern_uid.nil?
 
-    self.extern_uid = Identity.normalize_uid(self.provider, self.extern_uid)
+    self.extern_uid = Identity.normalize_uid(provider, extern_uid)
   end
 
   def user_synced_attributes_metadata_from_provider?

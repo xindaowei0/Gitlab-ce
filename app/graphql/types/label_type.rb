@@ -2,7 +2,7 @@
 
 module Types
   class LabelType < BaseObject
-    graphql_name 'Label'
+    graphql_name "Label"
 
     field :description, GraphQL::STRING_TYPE, null: true
     field :title, GraphQL::STRING_TYPE, null: false

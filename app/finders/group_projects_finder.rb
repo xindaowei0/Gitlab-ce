@@ -32,10 +32,10 @@ class GroupProjectsFinder < ProjectsFinder
 
   def init_collection
     projects = if current_user
-                 collection_with_user
-               else
-                 collection_without_user
-               end
+      collection_with_user
+    else
+      collection_without_user
+    end
 
     union(projects)
   end
@@ -48,7 +48,7 @@ class GroupProjectsFinder < ProjectsFinder
     else
       [
         owned_projects.public_or_visible_to_user(current_user),
-        shared_projects.public_or_visible_to_user(current_user)
+        shared_projects.public_or_visible_to_user(current_user),
       ]
     end
   end

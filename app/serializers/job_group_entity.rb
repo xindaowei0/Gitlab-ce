@@ -10,7 +10,7 @@ class JobGroupEntity < Grape::Entity
 
   private
 
-  alias_method :group, :object
+  alias group object
 
   def detailed_status
     group.detailed_status(request.current_user)

@@ -34,9 +34,9 @@ module Gitlab
         (1..31).to_a.each { |day| @commits_per_month[day] = 0 }
 
         @commits.each do |commit|
-          hour = commit.committed_date.strftime('%k').to_i
-          day_of_month = commit.committed_date.strftime('%e').to_i
-          weekday = commit.committed_date.strftime('%A')
+          hour = commit.committed_date.strftime("%k").to_i
+          day_of_month = commit.committed_date.strftime("%e").to_i
+          weekday = commit.committed_date.strftime("%A")
 
           @commits_per_week_days[weekday] ||= 0
           @commits_per_week_days[weekday] += 1

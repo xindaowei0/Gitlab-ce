@@ -34,7 +34,7 @@ FactoryBot.define do
     end
 
     trait :with_avatar do
-      avatar { fixture_file_upload('spec/fixtures/dk.png') }
+      avatar { fixture_file_upload("spec/fixtures/dk.png") }
     end
 
     trait :two_factor_via_otp do
@@ -68,14 +68,14 @@ FactoryBot.define do
 
     factory :omniauth_user do
       transient do
-        extern_uid '123456'
-        provider 'ldapmain'
+        extern_uid "123456"
+        provider "ldapmain"
       end
 
       after(:create) do |user, evaluator|
         identity_attrs = {
           provider: evaluator.provider,
-          extern_uid: evaluator.extern_uid
+          extern_uid: evaluator.extern_uid,
         }
 
         if evaluator.respond_to?(:saml_provider)

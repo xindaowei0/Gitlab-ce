@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe DeleteMergedBranchesWorker do
   subject(:worker) { described_class.new }
@@ -13,7 +13,7 @@ describe DeleteMergedBranchesWorker do
     end
 
     it "returns false when project was not found" do
-      expect(worker.perform('unknown', project.owner.id)).to be_falsy
+      expect(worker.perform("unknown", project.owner.id)).to be_falsy
     end
   end
 end

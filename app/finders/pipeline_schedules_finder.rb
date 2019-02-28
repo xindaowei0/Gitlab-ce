@@ -12,9 +12,9 @@ class PipelineSchedulesFinder
   def execute(scope: nil)
     scoped_schedules =
       case scope
-      when 'active'
+      when "active"
         pipeline_schedules.active
-      when 'inactive'
+      when "inactive"
         pipeline_schedules.inactive
       else
         pipeline_schedules

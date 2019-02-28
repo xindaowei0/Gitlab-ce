@@ -18,12 +18,10 @@ module GraphqlHelpers
   # Runs a block inside a BatchLoader::Executor wrapper
   def batch(max_queries: nil, &blk)
     wrapper = proc do
-      begin
-        BatchLoader::Executor.ensure_current
-        yield
-      ensure
-        BatchLoader::Executor.clear_current
-      end
+      BatchLoader::Executor.ensure_current
+      yield
+    ensure
+      BatchLoader::Executor.clear_current
     end
 
     if max_queries
@@ -37,9 +35,9 @@ module GraphqlHelpers
 
   def graphql_query_for(name, attributes = {}, fields = nil)
     <<~QUERY
-    {
-      #{query_graphql_field(name, attributes, fields)}
-    }
+      {
+        #{query_graphql_field(name, attributes, fields)}
+      }
     QUERY
   end
 
@@ -50,7 +48,7 @@ module GraphqlHelpers
     fields ||= all_graphql_fields_for(mutation_field.type)
 
     query = <<~MUTATION
-      mutation(#{input_variable_name}: #{mutation_field.arguments['input'].type}) {
+      mutation(#{input_variable_name}: #{mutation_field.arguments["input"].type}) {
         #{mutation_name}(input: #{input_variable_name}) {
           #{fields}
         }
@@ -63,13 +61,13 @@ module GraphqlHelpers
 
   def variables_for_mutation(name, input)
     graphql_input = input.map { |name, value| [GraphqlHelpers.fieldnamerize(name), value] }.to_h
-    { input_variable_name_for_mutation(name) => graphql_input }.to_json
+    {input_variable_name_for_mutation(name) => graphql_input}.to_json
   end
 
   def input_variable_name_for_mutation(mutation_name)
     mutation_name = GraphqlHelpers.fieldnamerize(mutation_name)
     mutation_field = GitlabSchema.mutation.fields[mutation_name]
-    input_type = field_type(mutation_field.arguments['input'])
+    input_type = field_type(mutation_field.arguments["input"])
 
     GraphqlHelpers.fieldnamerize(input_type)
   end
@@ -88,7 +86,7 @@ module GraphqlHelpers
     type = GitlabSchema.types[class_name.to_s]
     return "" unless type
 
-    type.fields.map do |name, field|
+    type.fields.map { |name, field|
       # We can't guess arguments, so skip fields that require them
       next if required_arguments?(field)
 
@@ -106,17 +104,17 @@ module GraphqlHelpers
       else
         name
       end
-    end.compact.join("\n")
+    }.compact.join("\n")
   end
 
   def attributes_to_graphql(attributes)
-    attributes.map do |name, value|
+    attributes.map { |name, value|
       "#{GraphqlHelpers.fieldnamerize(name.to_s)}: \"#{value}\""
-    end.join(", ")
+    }.join(", ")
   end
 
   def post_graphql(query, current_user: nil, variables: nil)
-    post api('/', current_user, version: 'graphql'), params: { query: query, variables: variables }
+    post api("/", current_user, version: "graphql"), params: {query: query, variables: variables}
   end
 
   def post_graphql_mutation(mutation, current_user: nil)
@@ -124,11 +122,11 @@ module GraphqlHelpers
   end
 
   def graphql_data
-    json_response['data']
+    json_response["data"]
   end
 
   def graphql_errors
-    json_response['errors']
+    json_response["errors"]
   end
 
   def graphql_mutation_response(mutation_name)

@@ -1,11 +1,11 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::ImportExport::RepoRestorer do
   include GitHelpers
 
-  describe 'bundle a project Git repo' do
+  describe "bundle a project Git repo" do
     let(:user) { create(:user) }
-    let!(:project_with_repo) { create(:project, :repository, name: 'test-repo-restorer', path: 'test-repo-restorer') }
+    let!(:project_with_repo) { create(:project, :repository, name: "test-repo-restorer", path: "test-repo-restorer") }
     let!(:project) { create(:project) }
     let(:export_path) { "#{Dir.tmpdir}/project_tree_saver_spec" }
     let(:shared) { project.import_export_shared }
@@ -31,11 +31,11 @@ describe Gitlab::ImportExport::RepoRestorer do
       end
     end
 
-    it 'restores the repo successfully' do
+    it "restores the repo successfully" do
       expect(restorer.restore).to be_truthy
     end
 
-    it 'has the webhooks' do
+    it "has the webhooks" do
       restorer.restore
 
       expect(project_hook_exists?(project)).to be true

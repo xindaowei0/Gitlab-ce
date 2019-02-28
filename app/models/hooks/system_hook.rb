@@ -7,7 +7,7 @@ class SystemHook < WebHook
     :repository_update_hooks,
     :push_hooks,
     :tag_push_hooks,
-    :merge_request_hooks
+    :merge_request_hooks,
   ]
 
   default_value_for :push_events, false

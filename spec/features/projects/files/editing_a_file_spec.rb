@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'Projects > Files > User wants to edit a file' do
+describe "Projects > Files > User wants to edit a file" do
   let(:project) { create(:project, :repository) }
   let(:user) { project.owner }
   let(:commit_params) do
@@ -11,21 +11,21 @@ describe 'Projects > Files > User wants to edit a file' do
       file_path: ".gitignore",
       file_content: "First Update",
       last_commit_sha: Gitlab::Git::Commit.last_for_path(project.repository, project.default_branch,
-                                                         ".gitignore").sha
+        ".gitignore").sha,
     }
   end
 
   before do
     sign_in user
     visit project_edit_blob_path(project,
-                                           File.join(project.default_branch, '.gitignore'))
+      File.join(project.default_branch, ".gitignore"))
   end
 
-  it 'file has been updated since the user opened the edit page' do
+  it "file has been updated since the user opened the edit page" do
     Files::UpdateService.new(project, user, commit_params).execute
 
-    click_button 'Commit changes'
+    click_button "Commit changes"
 
-    expect(page).to have_content 'Someone edited the file the same time you did.'
+    expect(page).to have_content "Someone edited the file the same time you did."
   end
 end

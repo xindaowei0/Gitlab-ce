@@ -62,7 +62,7 @@ module ServiceParams
     :url,
     :user_key,
     :username,
-    :webhook
+    :webhook,
   ].freeze
 
   # Parameters to ignore if no value is specified

@@ -24,7 +24,8 @@ module Deployable
         tag: tag,
         sha: sha,
         user: user,
-        on_stop: on_stop)
+        on_stop: on_stop
+      )
     end
   end
 end

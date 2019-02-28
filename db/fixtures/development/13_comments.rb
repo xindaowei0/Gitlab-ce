@@ -1,4 +1,4 @@
-require './spec/support/sidekiq'
+require "./spec/support/sidekiq"
 
 Gitlab::Seeder.quiet do
   Issue.find_each do |issue|
@@ -6,13 +6,13 @@ Gitlab::Seeder.quiet do
 
     project.team.users.each do |user|
       note_params = {
-        noteable_type: 'Issue',
+        noteable_type: "Issue",
         noteable_id: issue.id,
         note: FFaker::Lorem.sentence,
       }
 
       Notes::CreateService.new(project, user, note_params).execute
-      print '.'
+      print "."
     end
   end
 
@@ -21,13 +21,13 @@ Gitlab::Seeder.quiet do
 
     project.team.users.each do |user|
       note_params = {
-        noteable_type: 'MergeRequest',
+        noteable_type: "MergeRequest",
         noteable_id: mr.id,
         note: FFaker::Lorem.sentence,
       }
 
       Notes::CreateService.new(project, user, note_params).execute
-      print '.'
+      print "."
     end
   end
 end

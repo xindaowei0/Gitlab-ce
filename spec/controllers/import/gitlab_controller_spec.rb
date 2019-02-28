@@ -1,11 +1,11 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Import::GitlabController do
   include ImportSpecHelper
 
   let(:user) { create(:user) }
   let(:token) { "asdasd12345" }
-  let(:access_params) { { gitlab_access_token: token } }
+  let(:access_params) { {gitlab_access_token: token} }
 
   def assign_session_token
     session[:gitlab_access_token] = token
@@ -20,7 +20,7 @@ describe Import::GitlabController do
     it "updates access token" do
       allow_any_instance_of(Gitlab::GitlabImport::Client)
         .to receive(:get_token).and_return(token)
-      stub_omniauth_provider('gitlab')
+      stub_omniauth_provider("gitlab")
 
       get :callback
 
@@ -31,12 +31,12 @@ describe Import::GitlabController do
 
   describe "GET status" do
     before do
-      @repo = OpenStruct.new(path: 'vim', path_with_namespace: 'asd/vim')
+      @repo = OpenStruct.new(path: "vim", path_with_namespace: "asd/vim")
       assign_session_token
     end
 
     it "assigns variables" do
-      @project = create(:project, import_type: 'gitlab', creator_id: user.id)
+      @project = create(:project, import_type: "gitlab", creator_id: user.id)
       stub_client(projects: [@repo])
 
       get :status
@@ -46,7 +46,7 @@ describe Import::GitlabController do
     end
 
     it "does not show already added project" do
-      @project = create(:project, import_type: 'gitlab', creator_id: user.id, import_source: 'asd/vim')
+      @project = create(:project, import_type: "gitlab", creator_id: user.id, import_source: "asd/vim")
       stub_client(projects: [@repo])
 
       get :status
@@ -60,14 +60,14 @@ describe Import::GitlabController do
     let(:project) { create(:project) }
     let(:gitlab_username) { user.username }
     let(:gitlab_user) do
-      { username: gitlab_username }.with_indifferent_access
+      {username: gitlab_username}.with_indifferent_access
     end
     let(:gitlab_repo) do
       {
-        path: 'vim',
+        path: "vim",
         path_with_namespace: "#{gitlab_username}/vim",
-        owner: { name: gitlab_username },
-        namespace: { path: gitlab_username }
+        owner: {name: gitlab_username},
+        namespace: {path: gitlab_username},
       }.with_indifferent_access
     end
 
@@ -76,7 +76,7 @@ describe Import::GitlabController do
       assign_session_token
     end
 
-    it 'returns 200 response when the project is imported successfully' do
+    it "returns 200 response when the project is imported successfully" do
       allow(Gitlab::GitlabImport::ProjectCreator)
         .to receive(:new).with(gitlab_repo, user.namespace, user, access_params)
         .and_return(double(execute: project))
@@ -86,7 +86,7 @@ describe Import::GitlabController do
       expect(response).to have_gitlab_http_status(200)
     end
 
-    it 'returns 422 response when the project could not be imported' do
+    it "returns 422 response when the project could not be imported" do
       allow(Gitlab::GitlabImport::ProjectCreator)
         .to receive(:new).with(gitlab_repo, user.namespace, user, access_params)
         .and_return(double(execute: build(:project)))
@@ -195,86 +195,86 @@ describe Import::GitlabController do
         end
       end
 
-      context 'user has chosen an existing nested namespace for the project', :postgresql do
-        let(:parent_namespace) { create(:group, name: 'foo') }
-        let(:nested_namespace) { create(:group, name: 'bar', parent: parent_namespace) }
+      context "user has chosen an existing nested namespace for the project", :postgresql do
+        let(:parent_namespace) { create(:group, name: "foo") }
+        let(:nested_namespace) { create(:group, name: "bar", parent: parent_namespace) }
 
         before do
           parent_namespace.add_owner(user)
           nested_namespace.add_owner(user)
         end
 
-        it 'takes the selected namespace and name' do
+        it "takes the selected namespace and name" do
           expect(Gitlab::GitlabImport::ProjectCreator)
             .to receive(:new).with(gitlab_repo, nested_namespace, user, access_params)
-              .and_return(double(execute: project))
+            .and_return(double(execute: project))
 
-          post :create, params: { target_namespace: nested_namespace.full_path }, format: :json
+          post :create, params: {target_namespace: nested_namespace.full_path}, format: :json
         end
       end
 
-      context 'user has chosen a non-existent nested namespaces for the project', :postgresql do
-        let(:test_name) { 'test_name' }
+      context "user has chosen a non-existent nested namespaces for the project", :postgresql do
+        let(:test_name) { "test_name" }
 
-        it 'takes the selected namespace and name' do
+        it "takes the selected namespace and name" do
           expect(Gitlab::GitlabImport::ProjectCreator)
             .to receive(:new).with(gitlab_repo, kind_of(Namespace), user, access_params)
-              .and_return(double(execute: project))
+            .and_return(double(execute: project))
 
-          post :create, params: { target_namespace: 'foo/bar' }, format: :json
+          post :create, params: {target_namespace: "foo/bar"}, format: :json
         end
 
-        it 'creates the namespaces' do
+        it "creates the namespaces" do
           allow(Gitlab::GitlabImport::ProjectCreator)
             .to receive(:new).with(gitlab_repo, kind_of(Namespace), user, access_params)
-              .and_return(double(execute: project))
+            .and_return(double(execute: project))
 
-          expect { post :create, params: { target_namespace: 'foo/bar' }, format: :json }
+          expect { post :create, params: {target_namespace: "foo/bar"}, format: :json }
             .to change { Namespace.count }.by(2)
         end
 
-        it 'new namespace has the right parent' do
+        it "new namespace has the right parent" do
           allow(Gitlab::GitlabImport::ProjectCreator)
             .to receive(:new).with(gitlab_repo, kind_of(Namespace), user, access_params)
-              .and_return(double(execute: project))
+            .and_return(double(execute: project))
 
-          post :create, params: { target_namespace: 'foo/bar' }, format: :json
+          post :create, params: {target_namespace: "foo/bar"}, format: :json
 
-          expect(Namespace.find_by_path_or_name('bar').parent.path).to eq('foo')
+          expect(Namespace.find_by_path_or_name("bar").parent.path).to eq("foo")
         end
       end
 
-      context 'user has chosen existent and non-existent nested namespaces and name for the project', :postgresql do
-        let(:test_name) { 'test_name' }
-        let!(:parent_namespace) { create(:group, name: 'foo') }
+      context "user has chosen existent and non-existent nested namespaces and name for the project", :postgresql do
+        let(:test_name) { "test_name" }
+        let!(:parent_namespace) { create(:group, name: "foo") }
 
         before do
           parent_namespace.add_owner(user)
         end
 
-        it 'takes the selected namespace and name' do
+        it "takes the selected namespace and name" do
           expect(Gitlab::GitlabImport::ProjectCreator)
             .to receive(:new).with(gitlab_repo, kind_of(Namespace), user, access_params)
-              .and_return(double(execute: project))
+            .and_return(double(execute: project))
 
-          post :create, params: { target_namespace: 'foo/foobar/bar' }, format: :json
+          post :create, params: {target_namespace: "foo/foobar/bar"}, format: :json
         end
 
-        it 'creates the namespaces' do
+        it "creates the namespaces" do
           allow(Gitlab::GitlabImport::ProjectCreator)
             .to receive(:new).with(gitlab_repo, kind_of(Namespace), user, access_params)
-              .and_return(double(execute: project))
+            .and_return(double(execute: project))
 
-          expect { post :create, params: { target_namespace: 'foo/foobar/bar' }, format: :json }
+          expect { post :create, params: {target_namespace: "foo/foobar/bar"}, format: :json }
             .to change { Namespace.count }.by(2)
         end
       end
 
-      context 'when user can not create projects in the chosen namespace' do
-        it 'returns 422 response' do
-          other_namespace = create(:group, name: 'other_namespace')
+      context "when user can not create projects in the chosen namespace" do
+        it "returns 422 response" do
+          other_namespace = create(:group, name: "other_namespace")
 
-          post :create, params: { target_namespace: other_namespace.name }, format: :json
+          post :create, params: {target_namespace: other_namespace.name}, format: :json
 
           expect(response).to have_gitlab_http_status(422)
         end

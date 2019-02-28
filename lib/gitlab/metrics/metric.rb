@@ -43,10 +43,10 @@ module Gitlab
         time = System.real_time(:nanosecond) + rand(JITTER_RANGE)
 
         {
-          series:    @series,
-          tags:      @tags,
-          values:    @values,
-          timestamp: time.to_i
+          series: @series,
+          tags: @tags,
+          values: @values,
+          timestamp: time.to_i,
         }
       end
     end

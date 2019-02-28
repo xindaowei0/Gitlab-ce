@@ -26,7 +26,7 @@ class ProjectTeam
   end
 
   # @deprecated
-  alias_method :add_master, :add_maintainer
+  alias add_master add_maintainer
 
   def add_role(user, role, current_user: nil)
     public_send(:"add_#{role}", user, current_user: current_user) # rubocop:disable GitlabSecurity/PublicSend
@@ -72,7 +72,7 @@ class ProjectTeam
   def members
     @members ||= fetch_members
   end
-  alias_method :users, :members
+  alias users members
 
   # `members` method uses project_authorizations table which
   # is updated asynchronously, on project move it still contains
@@ -99,7 +99,7 @@ class ProjectTeam
   end
 
   # @deprecated
-  alias_method :masters, :maintainers
+  alias masters maintainers
 
   def owners
     @owners ||=
@@ -157,7 +157,7 @@ class ProjectTeam
   end
 
   # @deprecated
-  alias_method :master?, :maintainer?
+  alias master? maintainer?
 
   # Checks if `user` is authorized for this project, with at least the
   # `min_access_level` (if given).
@@ -177,9 +177,9 @@ class ProjectTeam
   def max_member_access_for_user_ids(user_ids)
     max_member_access_for_resource_ids(User, user_ids, project.id) do |user_ids|
       project.project_authorizations
-             .where(user: user_ids)
-             .group(:user_id)
-             .maximum(:access_level)
+        .where(user: user_ids)
+        .group(:user_id)
+        .maximum(:access_level)
     end
   end
 
@@ -191,7 +191,7 @@ class ProjectTeam
 
   def fetch_members(level = nil)
     members = project.authorized_users
-    members = members.where(project_authorizations: { access_level: level }) if level
+    members = members.where(project_authorizations: {access_level: level}) if level
 
     members
   end

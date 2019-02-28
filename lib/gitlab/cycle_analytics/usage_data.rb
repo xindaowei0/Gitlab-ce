@@ -9,23 +9,23 @@ module Gitlab
 
       def initialize
         @projects = Project.sorted_by_activity.limit(PROJECTS_LIMIT)
-        @options = { from: 7.days.ago }
+        @options = {from: 7.days.ago}
       end
 
       def to_json
         total = 0
 
         values =
-          medians_per_stage.each_with_object({}) do |(stage_name, medians), hsh|
+          medians_per_stage.each_with_object({}) { |(stage_name, medians), hsh|
             calculations = stage_values(medians)
 
             total += calculations.values.compact.sum
             hsh[stage_name] = calculations
-          end
+          }
 
         values[:total] = total
 
-        { avg_cycle_analytics: values }
+        {avg_cycle_analytics: values}
       end
 
       private
@@ -46,7 +46,7 @@ module Gitlab
         {
           average: average,
           sd: standard_deviation(medians, average),
-          missing: projects.length - medians.length
+          missing: projects.length - medians.length,
         }
       end
 
@@ -63,9 +63,9 @@ module Gitlab
       def sample_variance(values, average)
         return 0 if values.length <= 1
 
-        sum = values.inject(0) do |acc, val|
+        sum = values.inject(0) { |acc, val|
           acc + (val - average)**2
-        end
+        }
 
         sum / (values.length - 1)
       end

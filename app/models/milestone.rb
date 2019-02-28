@@ -4,10 +4,10 @@ class Milestone < ActiveRecord::Base
   # Represents a "No Milestone" state used for filtering Issues and Merge
   # Requests that have no milestone assigned.
   MilestoneStruct = Struct.new(:title, :name, :id)
-  None = MilestoneStruct.new('No Milestone', 'No Milestone', 0)
-  Any = MilestoneStruct.new('Any Milestone', '', -1)
-  Upcoming = MilestoneStruct.new('Upcoming', '#upcoming', -2)
-  Started = MilestoneStruct.new('Started', '#started', -3)
+  None = MilestoneStruct.new("No Milestone", "No Milestone", 0)
+  Any = MilestoneStruct.new("Any Milestone", "", -1)
+  Upcoming = MilestoneStruct.new("Upcoming", "#upcoming", -2)
+  Started = MilestoneStruct.new("Started", "#started", -3)
 
   include CacheMarkdownField
   include AtomicInternalId
@@ -28,7 +28,7 @@ class Milestone < ActiveRecord::Base
   has_internal_id :iid, scope: :group, init: ->(s) { s&.group&.milestones&.maximum(:iid) }
 
   has_many :issues
-  has_many :labels, -> { distinct.reorder('labels.title') }, through: :issues
+  has_many :labels, -> { distinct.reorder("labels.title") }, through: :issues
   has_many :merge_requests
   has_many :events, as: :target, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
 
@@ -38,7 +38,7 @@ class Milestone < ActiveRecord::Base
   scope :closed, -> { with_state(:closed) }
   scope :for_projects, -> { where(group: nil).includes(:project) }
 
-  scope :for_projects_and_groups, -> (projects, groups) do
+  scope :for_projects_and_groups, ->(projects, groups) do
     projects = projects.compact if projects.is_a? Array
     projects = [] if projects.nil?
 
@@ -49,7 +49,7 @@ class Milestone < ActiveRecord::Base
   end
 
   scope :order_by_name_asc, -> { order(Arel::Nodes::Ascending.new(arel_table[:title].lower)) }
-  scope :reorder_by_due_date_asc, -> { reorder(Gitlab::Database.nulls_last_order('due_date', 'ASC')) }
+  scope :reorder_by_due_date_asc, -> { reorder(Gitlab::Database.nulls_last_order("due_date", "ASC")) }
 
   validates :group, presence: true, unless: :project
   validates :project, presence: true, unless: :group
@@ -101,8 +101,8 @@ class Milestone < ActiveRecord::Base
 
     def filter_by_state(milestones, state)
       case state
-      when 'closed' then milestones.closed
-      when 'all' then milestones
+      when "closed" then milestones.closed
+      when "all" then milestones
       else milestones.active
       end
     end
@@ -120,7 +120,7 @@ class Milestone < ActiveRecord::Base
   end
 
   def self.reference_prefix
-    '%'
+    "%"
   end
 
   def self.reference_pattern
@@ -148,11 +148,11 @@ class Milestone < ActiveRecord::Base
 
   def self.upcoming_ids(projects, groups)
     rel = unscoped
-            .for_projects_and_groups(projects, groups)
-            .active.where('milestones.due_date > NOW()')
+      .for_projects_and_groups(projects, groups)
+      .active.where("milestones.due_date > NOW()")
 
     if Gitlab::Database.postgresql?
-      rel.order(:project_id, :group_id, :due_date).select('DISTINCT ON (project_id, group_id) id')
+      rel.order(:project_id, :group_id, :due_date).select("DISTINCT ON (project_id, group_id) id")
     else
       # We need to use MySQL's NULL-safe comparison operator `<=>` here
       # because one of `project_id` or `group_id` is always NULL
@@ -167,7 +167,7 @@ class Milestone < ActiveRecord::Base
 
       rel
         .joins(join_clause)
-        .where('earlier_milestones.id IS NULL')
+        .where("earlier_milestones.id IS NULL")
         .select(:id)
     end
   end
@@ -179,18 +179,18 @@ class Milestone < ActiveRecord::Base
   def self.sort_by_attribute(method)
     sorted =
       case method.to_s
-      when 'due_date_asc'
+      when "due_date_asc"
         reorder_by_due_date_asc
-      when 'due_date_desc'
-        reorder(Gitlab::Database.nulls_last_order('due_date', 'DESC'))
-      when 'name_asc'
+      when "due_date_desc"
+        reorder(Gitlab::Database.nulls_last_order("due_date", "DESC"))
+      when "name_asc"
         reorder(Arel::Nodes::Ascending.new(arel_table[:title].lower))
-      when 'name_desc'
+      when "name_desc"
         reorder(Arel::Nodes::Descending.new(arel_table[:title].lower))
-      when 'start_date_asc'
-        reorder(Gitlab::Database.nulls_last_order('start_date', 'ASC'))
-      when 'start_date_desc'
-        reorder(Gitlab::Database.nulls_last_order('start_date', 'DESC'))
+      when "start_date_asc"
+        reorder(Gitlab::Database.nulls_last_order("start_date", "ASC"))
+      when "start_date_desc"
+        reorder(Gitlab::Database.nulls_last_order("start_date", "DESC"))
       else
         order_by(method)
       end
@@ -202,15 +202,15 @@ class Milestone < ActiveRecord::Base
     return STATE_COUNT_HASH unless projects || groups
 
     counts = Milestone
-               .for_projects_and_groups(projects, groups)
-               .reorder(nil)
-               .group(:state)
-               .count
+      .for_projects_and_groups(projects, groups)
+      .reorder(nil)
+      .group(:state)
+      .count
 
     {
-        opened: counts['active'] || 0,
-        closed: counts['closed'] || 0,
-        all: counts.values.sum
+      opened: counts["active"] || 0,
+      closed: counts["closed"] || 0,
+      all: counts.values.sum,
     }
   end
 
@@ -240,7 +240,7 @@ class Milestone < ActiveRecord::Base
   end
 
   def reference_link_text(from = nil)
-    self.class.reference_prefix + self.title
+    self.class.reference_prefix + title
   end
 
   def milestoneish_id
@@ -302,10 +302,10 @@ class Milestone < ActiveRecord::Base
   end
 
   def milestone_format_reference(format = :iid)
-    raise ArgumentError, 'Unknown format' unless [:iid, :name].include?(format)
+    raise ArgumentError, "Unknown format" unless [:iid, :name].include?(format)
 
     if group_milestone? && format == :iid
-      raise ArgumentError, 'Cannot refer to a group milestone by an internal id!'
+      raise ArgumentError, "Cannot refer to a group milestone by an internal id!"
     end
 
     if format == :name && !name.include?('"')
@@ -326,6 +326,6 @@ class Milestone < ActiveRecord::Base
   end
 
   def issues_finder_params
-    { project_id: project_id }
+    {project_id: project_id}
   end
 end

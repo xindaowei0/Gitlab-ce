@@ -33,9 +33,9 @@ module ActiveRecord
             # Patched because when `lock_version` is read as `0`, it may actually be `NULL` in the DB.
             lock_col => previous_lock_value == 0 ? [nil, 0] : previous_lock_value
           ).update_all(
-            attributes_for_update(attribute_names).map do |name|
+            attributes_for_update(attribute_names).map { |name|
               [name, _read_attribute(name)]
-            end.to_h
+            }.to_h
           )
 
           unless affected_rows == 1
@@ -46,7 +46,7 @@ module ActiveRecord
 
         # If something went wrong, revert the version.
         rescue Exception
-          send(lock_col + '=', previous_lock_value)
+          send(lock_col + "=", previous_lock_value)
           raise
         end
       end

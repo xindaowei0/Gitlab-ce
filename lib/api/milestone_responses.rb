@@ -7,24 +7,24 @@ module API
     included do
       helpers do
         params :optional_params do
-          optional :description, type: String, desc: 'The description of the milestone'
-          optional :due_date, type: String, desc: 'The due date of the milestone. The ISO 8601 date format (%Y-%m-%d)'
-          optional :start_date, type: String, desc: 'The start date of the milestone. The ISO 8601 date format (%Y-%m-%d)'
+          optional :description, type: String, desc: "The description of the milestone"
+          optional :due_date, type: String, desc: "The due date of the milestone. The ISO 8601 date format (%Y-%m-%d)"
+          optional :start_date, type: String, desc: "The start date of the milestone. The ISO 8601 date format (%Y-%m-%d)"
         end
 
         params :list_params do
-          optional :state, type: String, values: %w[active closed all], default: 'all',
+          optional :state, type: String, values: %w[active closed all], default: "all",
                            desc: 'Return "active", "closed", or "all" milestones'
-          optional :iids, type: Array[Integer], desc: 'The IIDs of the milestones'
-          optional :search, type: String, desc: 'The search criteria for the title or description of the milestone'
+          optional :iids, type: Array[Integer], desc: "The IIDs of the milestones"
+          optional :search, type: String, desc: "The search criteria for the title or description of the milestone"
           use :pagination
         end
 
         params :update_params do
-          requires :milestone_id, type: Integer, desc: 'The milestone ID number'
-          optional :title, type: String, desc: 'The title of the milestone'
+          requires :milestone_id, type: Integer, desc: "The milestone ID number"
+          optional :title, type: String, desc: "The title of the milestone"
           optional :state_event, type: String, values: %w[close activate],
-                                 desc: 'The state event of the milestone '
+                                 desc: "The state event of the milestone "
           use :optional_params
           at_least_one_of :title, :description, :start_date, :due_date, :state_event
         end
@@ -78,7 +78,7 @@ module API
         end
 
         def build_finder_params(milestone, parent)
-          finder_params = { milestone_title: milestone.title, sort: 'label_priority' }
+          finder_params = {milestone_title: milestone.title, sort: "label_priority"}
 
           if parent.is_a?(Group)
             finder_params.merge(group_id: parent.id)

@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 # rubocop:disable Style/Documentation
 
 module Gitlab
@@ -7,7 +8,7 @@ module Gitlab
     # to receive confidential ones.
     class SetConfidentialNoteEventsOnWebhooks
       class WebHook < ActiveRecord::Base
-        self.table_name = 'web_hooks'
+        self.table_name = "web_hooks"
 
         include ::EachBatch
 
@@ -18,8 +19,8 @@ module Gitlab
 
       def perform(start_id, stop_id)
         WebHook.hooks_to_update
-               .where(id: start_id..stop_id)
-               .update_all(confidential_note_events: true)
+          .where(id: start_id..stop_id)
+          .update_all(confidential_note_events: true)
       end
     end
   end

@@ -9,8 +9,8 @@ module Clusters
     end
 
     def execute(access_token: nil)
-      raise ArgumentError, 'Unknown clusterable provided' unless clusterable
-      raise ArgumentError, _('Instance does not support multiple Kubernetes clusters') unless can_create_cluster?
+      raise ArgumentError, "Unknown clusterable provided" unless clusterable
+      raise ArgumentError, _("Instance does not support multiple Kubernetes clusters") unless can_create_cluster?
 
       cluster_params = params.merge(user: current_user).merge(clusterable_params)
       cluster_params[:provider_gcp_attributes].try do |provider|
@@ -35,9 +35,9 @@ module Clusters
     def clusterable_params
       case clusterable
       when ::Project
-        { cluster_type: :project_type, projects: [clusterable] }
+        {cluster_type: :project_type, projects: [clusterable]}
       when ::Group
-        { cluster_type: :group_type, groups: [clusterable] }
+        {cluster_type: :group_type, groups: [clusterable]}
       else
         raise NotImplementedError
       end

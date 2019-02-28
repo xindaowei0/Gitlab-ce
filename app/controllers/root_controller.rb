@@ -33,20 +33,20 @@ class RootController < Dashboard::ProjectsController
 
   def redirect_logged_user
     case current_user.dashboard
-    when 'stars'
+    when "stars"
       flash.keep
       redirect_to(starred_dashboard_projects_path)
-    when 'project_activity'
+    when "project_activity"
       redirect_to(activity_dashboard_path)
-    when 'starred_project_activity'
-      redirect_to(activity_dashboard_path(filter: 'starred'))
-    when 'groups'
+    when "starred_project_activity"
+      redirect_to(activity_dashboard_path(filter: "starred"))
+    when "groups"
       redirect_to(dashboard_groups_path)
-    when 'todos'
+    when "todos"
       redirect_to(dashboard_todos_path)
-    when 'issues'
+    when "issues"
       redirect_to(issues_dashboard_path(assignee_username: current_user.username))
-    when 'merge_requests'
+    when "merge_requests"
       redirect_to(merge_requests_dashboard_path(assignee_username: current_user.username))
     end
   end
@@ -56,8 +56,8 @@ class RootController < Dashboard::ProjectsController
     # Don't redirect to the default URL to prevent endless redirections
     return false unless Gitlab::CurrentSettings.home_page_url.present?
 
-    home_page_url = Gitlab::CurrentSettings.home_page_url.chomp('/')
-    root_urls = [Gitlab.config.gitlab['url'].chomp('/'), root_url.chomp('/')]
+    home_page_url = Gitlab::CurrentSettings.home_page_url.chomp("/")
+    root_urls = [Gitlab.config.gitlab["url"].chomp("/"), root_url.chomp("/")]
 
     root_urls.exclude?(home_page_url)
   end

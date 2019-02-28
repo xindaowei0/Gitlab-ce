@@ -25,7 +25,7 @@ class TurnNestedGroupsIntoRegularGroupsForMysql < ActiveRecord::Migration[4.2]
     # 2. Get all the members of these namespaces, along with their higher access
     #    level
     # 3. Give these members access to the current namespace
-    Namespace.unscoped.where('parent_id IS NOT NULL').find_each do |namespace|
+    Namespace.unscoped.where("parent_id IS NOT NULL").find_each do |namespace|
       rows = []
       existing = namespace.members.pluck(:user_id)
 
@@ -35,12 +35,12 @@ class TurnNestedGroupsIntoRegularGroupsForMysql < ActiveRecord::Migration[4.2]
         rows << {
           access_level: member[:access_level],
           source_id: namespace.id,
-          source_type: 'Namespace',
+          source_type: "Namespace",
           user_id: member[:user_id],
           notification_level: 3, # global
-          type: 'GroupMember',
+          type: "GroupMember",
           created_at: Time.current,
-          updated_at: Time.current
+          updated_at: Time.current,
         }
       end
 
@@ -64,7 +64,7 @@ class TurnNestedGroupsIntoRegularGroupsForMysql < ActiveRecord::Migration[4.2]
   # Generates a new (unique) path for a namespace.
   def new_path_for(namespace)
     counter = 1
-    base = namespace.full_path.tr('/', '-')
+    base = namespace.full_path.tr("/", "-")
     new_path = base
 
     while Namespace.unscoped.where(path: new_path).exists?
@@ -101,8 +101,8 @@ class TurnNestedGroupsIntoRegularGroupsForMysql < ActiveRecord::Migration[4.2]
   def all_members_for(namespace)
     Member
       .unscoped
-      .select(['user_id', 'MAX(access_level) AS access_level'])
-      .where(source_type: 'Namespace', source_id: ancestors_for(namespace))
+      .select(["user_id", "MAX(access_level) AS access_level"])
+      .where(source_type: "Namespace", source_id: ancestors_for(namespace))
       .group(:user_id)
   end
 
@@ -111,13 +111,13 @@ class TurnNestedGroupsIntoRegularGroupsForMysql < ActiveRecord::Migration[4.2]
 
     keys = rows.first.keys
 
-    tuples = rows.map do |row|
+    tuples = rows.map { |row|
       row.map { |(_, value)| connection.quote(value) }
-    end
+    }
 
     execute <<-EOF.strip_heredoc
-    INSERT INTO members (#{keys.join(', ')})
-    VALUES #{tuples.map { |tuple| "(#{tuple.join(', ')})" }.join(', ')}
+    INSERT INTO members (#{keys.join(", ")})
+    VALUES #{tuples.map { |tuple| "(#{tuple.join(", ")})" }.join(", ")}
     EOF
   end
 end

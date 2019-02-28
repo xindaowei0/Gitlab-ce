@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Keys::CreateService do
   let(:user) { create(:user) }
@@ -6,8 +6,8 @@ describe Keys::CreateService do
 
   subject { described_class.new(user, params) }
 
-  context 'notification', :mailer do
-    it 'sends a notification' do
+  context "notification", :mailer do
+    it "sends a notification" do
       perform_enqueued_jobs do
         subject.execute
       end
@@ -15,7 +15,7 @@ describe Keys::CreateService do
     end
   end
 
-  it 'creates a key' do
+  it "creates a key" do
     expect { subject.execute }.to change { user.keys.where(params).count }.by(1)
   end
 end

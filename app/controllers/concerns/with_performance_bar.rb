@@ -17,9 +17,9 @@ module WithPerformanceBar
 
   def cookie_or_default_value
     if cookies[:perf_bar_enabled].present?
-      cookies[:perf_bar_enabled] == 'true'
+      cookies[:perf_bar_enabled] == "true"
     else
-      cookies[:perf_bar_enabled] = 'true' if Rails.env.development?
+      cookies[:perf_bar_enabled] = "true" if Rails.env.development?
     end
   end
 end

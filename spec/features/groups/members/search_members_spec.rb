@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'Search group member' do
+describe "Search group member" do
   let(:user) { create :user }
   let(:member) { create :user }
 
@@ -16,10 +16,10 @@ describe 'Search group member' do
     visit group_group_members_path(guest_group)
   end
 
-  it 'renders member users' do
-    page.within '.member-search-form' do
-      fill_in 'search', with: member.name
-      find('.member-search-btn').click
+  it "renders member users" do
+    page.within ".member-search-form" do
+      fill_in "search", with: member.name
+      find(".member-search-btn").click
     end
 
     group_members_list = find(".card .content-list")

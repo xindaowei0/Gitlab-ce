@@ -43,7 +43,8 @@ module Clusters
           end
         else
           ClusterWaitForAppInstallationWorker.perform_in(
-            ClusterWaitForAppInstallationWorker::INTERVAL, app.name, app.id)
+            ClusterWaitForAppInstallationWorker::INTERVAL, app.name, app.id
+          )
         end
       end
 

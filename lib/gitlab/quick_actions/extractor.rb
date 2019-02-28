@@ -42,7 +42,7 @@ module Gitlab
         content.gsub!(commands_regex(only: only)) do
           if $~[:cmd]
             commands << [$~[:cmd].downcase, $~[:arg]].reject(&:blank?)
-            ''
+            ""
           else
             $~[0]
           end
@@ -117,9 +117,9 @@ module Gitlab
       def perform_substitutions(content, commands)
         return unless content
 
-        substitution_definitions = self.command_definitions.select do |definition|
+        substitution_definitions = command_definitions.select { |definition|
           definition.is_a?(Gitlab::QuickActions::SubstitutionDefinition)
-        end
+        }
 
         substitution_definitions.each do |substitution|
           match_data = substitution.match(content.downcase)
@@ -136,7 +136,7 @@ module Gitlab
       end
 
       def command_names(limit_to_commands:)
-        command_definitions.flat_map do |command|
+        command_definitions.flat_map { |command|
           next if command.noop?
 
           if limit_to_commands && (command.all_names & limit_to_commands).empty?
@@ -144,7 +144,7 @@ module Gitlab
           end
 
           command.all_names
-        end.compact
+        }.compact
       end
     end
   end

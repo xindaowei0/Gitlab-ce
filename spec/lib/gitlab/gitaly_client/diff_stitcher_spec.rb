@@ -1,34 +1,34 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::GitalyClient::DiffStitcher do
-  describe 'enumeration' do
-    it 'combines segregated diff messages together' do
+  describe "enumeration" do
+    it "combines segregated diff messages together" do
       diff_1 = OpenStruct.new(
         to_path: ".gitmodules",
         from_path: ".gitmodules",
-        old_mode: 0100644,
-        new_mode: 0100644,
-        from_id: '357406f3075a57708d0163752905cc1576fceacc',
-        to_id: '8e5177d718c561d36efde08bad36b43687ee6bf0',
-        patch: 'a' * 100
+        old_mode: 0o100644,
+        new_mode: 0o100644,
+        from_id: "357406f3075a57708d0163752905cc1576fceacc",
+        to_id: "8e5177d718c561d36efde08bad36b43687ee6bf0",
+        patch: "a" * 100
       )
       diff_2 = OpenStruct.new(
         to_path: ".gitignore",
         from_path: ".gitignore",
-        old_mode: 0100644,
-        new_mode: 0100644,
-        from_id: '357406f3075a57708d0163752905cc1576fceacc',
-        to_id: '8e5177d718c561d36efde08bad36b43687ee6bf0',
-        patch: 'a' * 200
+        old_mode: 0o100644,
+        new_mode: 0o100644,
+        from_id: "357406f3075a57708d0163752905cc1576fceacc",
+        to_id: "8e5177d718c561d36efde08bad36b43687ee6bf0",
+        patch: "a" * 200
       )
       diff_3 = OpenStruct.new(
         to_path: "README",
         from_path: "README",
-        old_mode: 0100644,
-        new_mode: 0100644,
-        from_id: '357406f3075a57708d0163752905cc1576fceacc',
-        to_id: '8e5177d718c561d36efde08bad36b43687ee6bf0',
-        patch: 'a' * 100
+        old_mode: 0o100644,
+        new_mode: 0o100644,
+        from_id: "357406f3075a57708d0163752905cc1576fceacc",
+        to_id: "8e5177d718c561d36efde08bad36b43687ee6bf0",
+        patch: "a" * 100
       )
 
       msg_1 = OpenStruct.new(diff_1.to_h.except(:patch))
@@ -50,7 +50,7 @@ describe Gitlab::GitalyClient::DiffStitcher do
       expected_diffs = [
         Gitlab::GitalyClient::Diff.new(diff_1.to_h),
         Gitlab::GitalyClient::Diff.new(diff_2.to_h),
-        Gitlab::GitalyClient::Diff.new(diff_3.to_h)
+        Gitlab::GitalyClient::Diff.new(diff_3.to_h),
       ]
 
       expect(described_class.new(diff_msgs).to_a).to eq(expected_diffs)

@@ -8,7 +8,7 @@ class CreateUserSyncedAttributesMetadata < ActiveRecord::Migration[4.2]
       t.boolean :name_synced, default: false
       t.boolean :email_synced, default: false
       t.boolean :location_synced, default: false
-      t.references :user, null: false, index: { unique: true }, foreign_key: { on_delete: :cascade }
+      t.references :user, null: false, index: {unique: true}, foreign_key: {on_delete: :cascade}
       t.string :provider
     end
   end

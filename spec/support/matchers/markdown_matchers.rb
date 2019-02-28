@@ -16,8 +16,8 @@ module MarkdownMatchers
       link = actual.at_css('a:contains("Relative Link")')
       image = actual.at_css('img[alt="Relative Image"]')
 
-      expect(link['href']).to end_with('master/doc/README.md')
-      expect(image['data-src']).to end_with('master/app/assets/images/touch-icon-ipad.png')
+      expect(link["href"]).to end_with("master/doc/README.md")
+      expect(image["data-src"]).to end_with("master/app/assets/images/touch-icon-ipad.png")
     end
   end
 
@@ -26,11 +26,11 @@ module MarkdownMatchers
     set_default_markdown_messages
 
     match do |actual|
-      expect(actual).to have_selector('gl-emoji', count: 10)
+      expect(actual).to have_selector("gl-emoji", count: 10)
 
-      emoji_element = actual.at_css('gl-emoji')
-      expect(emoji_element['data-name'].to_s).not_to be_empty
-      expect(emoji_element['data-unicode-version'].to_s).not_to be_empty
+      emoji_element = actual.at_css("gl-emoji")
+      expect(emoji_element["data-name"].to_s).not_to be_empty
+      expect(emoji_element["data-unicode-version"].to_s).not_to be_empty
     end
   end
 
@@ -39,9 +39,9 @@ module MarkdownMatchers
     set_default_markdown_messages
 
     match do |actual|
-      expect(actual).to have_selector('h1 a#user-content-gitlab-markdown')
-      expect(actual).to have_selector('h2 a#user-content-markdown')
-      expect(actual).to have_selector('h3 a#user-content-autolinkfilter')
+      expect(actual).to have_selector("h1 a#user-content-gitlab-markdown")
+      expect(actual).to have_selector("h2 a#user-content-markdown")
+      expect(actual).to have_selector("h3 a#user-content-autolinkfilter")
     end
   end
 
@@ -54,14 +54,14 @@ module MarkdownMatchers
     set_default_markdown_messages
 
     match do |actual|
-      expect(actual).to have_autolink('http://about.gitlab.com/')
-      expect(actual).to have_autolink('https://google.com/')
-      expect(actual).to have_autolink('ftp://ftp.us.debian.org/debian/')
-      expect(actual).to have_autolink('smb://foo/bar/baz')
-      expect(actual).to have_autolink('irc://irc.freenode.net/git')
-      expect(actual).to have_autolink('http://localhost:3000')
+      expect(actual).to have_autolink("http://about.gitlab.com/")
+      expect(actual).to have_autolink("https://google.com/")
+      expect(actual).to have_autolink("ftp://ftp.us.debian.org/debian/")
+      expect(actual).to have_autolink("smb://foo/bar/baz")
+      expect(actual).to have_autolink("irc://irc.freenode.net/git")
+      expect(actual).to have_autolink("http://localhost:3000")
 
-      %w(code a kbd).each do |elem|
+      %w[code a kbd].each do |elem|
         expect(body).not_to have_selector("#{elem} a")
       end
     end
@@ -73,16 +73,16 @@ module MarkdownMatchers
       have_css("img[data-src$='#{src}']")
     end
 
-    prefix = '/namespace1/gitlabhq/wikis'
+    prefix = "/namespace1/gitlabhq/wikis"
     set_default_markdown_messages
 
     match do |actual|
-      expect(actual).to have_link('linked-resource', href: "#{prefix}/linked-resource")
-      expect(actual).to have_link('link-text', href: "#{prefix}/linked-resource")
-      expect(actual).to have_link('http://example.com', href: 'http://example.com')
-      expect(actual).to have_link('link-text', href: 'http://example.com/pdfs/gollum.pdf')
+      expect(actual).to have_link("linked-resource", href: "#{prefix}/linked-resource")
+      expect(actual).to have_link("link-text", href: "#{prefix}/linked-resource")
+      expect(actual).to have_link("http://example.com", href: "http://example.com")
+      expect(actual).to have_link("link-text", href: "http://example.com/pdfs/gollum.pdf")
       expect(actual).to have_image("#{prefix}/images/example.jpg")
-      expect(actual).to have_image('http://example.com/images/example.jpg')
+      expect(actual).to have_image("http://example.com/images/example.jpg")
     end
   end
 
@@ -91,7 +91,7 @@ module MarkdownMatchers
     set_default_markdown_messages
 
     match do |actual|
-      expect(actual).to have_selector('a.gfm.gfm-project_member', count: 4)
+      expect(actual).to have_selector("a.gfm.gfm-project_member", count: 4)
     end
   end
 
@@ -100,7 +100,7 @@ module MarkdownMatchers
     set_default_markdown_messages
 
     match do |actual|
-      expect(actual).to have_selector('a.gfm.gfm-issue', count: 6)
+      expect(actual).to have_selector("a.gfm.gfm-issue", count: 6)
     end
   end
 
@@ -109,8 +109,8 @@ module MarkdownMatchers
     set_default_markdown_messages
 
     match do |actual|
-      expect(actual).to have_selector('a.gfm.gfm-merge_request', count: 6)
-      expect(actual).to have_selector('em a.gfm-merge_request')
+      expect(actual).to have_selector("a.gfm.gfm-merge_request", count: 6)
+      expect(actual).to have_selector("em a.gfm-merge_request")
     end
   end
 
@@ -119,7 +119,7 @@ module MarkdownMatchers
     set_default_markdown_messages
 
     match do |actual|
-      expect(actual).to have_selector('a.gfm.gfm-snippet', count: 5)
+      expect(actual).to have_selector("a.gfm.gfm-snippet", count: 5)
     end
   end
 
@@ -128,7 +128,7 @@ module MarkdownMatchers
     set_default_markdown_messages
 
     match do |actual|
-      expect(actual).to have_selector('a.gfm.gfm-commit_range', count: 5)
+      expect(actual).to have_selector("a.gfm.gfm-commit_range", count: 5)
     end
   end
 
@@ -137,7 +137,7 @@ module MarkdownMatchers
     set_default_markdown_messages
 
     match do |actual|
-      expect(actual).to have_selector('a.gfm.gfm-commit', count: 5)
+      expect(actual).to have_selector("a.gfm.gfm-commit", count: 5)
     end
   end
 
@@ -146,7 +146,7 @@ module MarkdownMatchers
     set_default_markdown_messages
 
     match do |actual|
-      expect(actual).to have_selector('a.gfm.gfm-label', count: 4)
+      expect(actual).to have_selector("a.gfm.gfm-label", count: 4)
     end
   end
 
@@ -155,7 +155,7 @@ module MarkdownMatchers
     set_default_markdown_messages
 
     match do |actual|
-      expect(actual).to have_selector('a.gfm.gfm-milestone', count: 8)
+      expect(actual).to have_selector("a.gfm.gfm-milestone", count: 8)
     end
   end
 
@@ -164,9 +164,9 @@ module MarkdownMatchers
     set_default_markdown_messages
 
     match do |actual|
-      expect(actual).to have_selector('ul.task-list', count: 2)
-      expect(actual).to have_selector('li.task-list-item', count: 7)
-      expect(actual).to have_selector('input[checked]', count: 3)
+      expect(actual).to have_selector("ul.task-list", count: 2)
+      expect(actual).to have_selector("li.task-list-item", count: 7)
+      expect(actual).to have_selector("input[checked]", count: 3)
     end
   end
 
@@ -175,8 +175,8 @@ module MarkdownMatchers
     set_default_markdown_messages
 
     match do |actual|
-      expect(actual).to have_selector('span.idiff.addition', count: 2)
-      expect(actual).to have_selector('span.idiff.deletion', count: 2)
+      expect(actual).to have_selector("span.idiff.addition", count: 2)
+      expect(actual).to have_selector("span.idiff.deletion", count: 2)
     end
   end
 
@@ -185,9 +185,9 @@ module MarkdownMatchers
     set_default_markdown_messages
 
     match do |actual|
-      video = actual.at_css('video')
+      video = actual.at_css("video")
 
-      expect(video['src']).to end_with('/assets/videos/gitlab-demo.mp4')
+      expect(video["src"]).to end_with("/assets/videos/gitlab-demo.mp4")
     end
   end
 
@@ -196,17 +196,17 @@ module MarkdownMatchers
     set_default_markdown_messages
 
     match do |actual|
-      color_chips = actual.css('code > span.gfm-color_chip > span')
+      color_chips = actual.css("code > span.gfm-color_chip > span")
 
       expect(color_chips.count).to eq(9)
 
       [
-        '#F00', '#F00A', '#FF0000', '#FF0000AA', 'RGB(0,255,0)',
-        'RGB(0%,100%,0%)', 'RGBA(0,255,0,0.7)', 'HSL(540,70%,50%)',
-        'HSLA(540,70%,50%,0.7)'
+        "#F00", "#F00A", "#FF0000", "#FF0000AA", "RGB(0,255,0)",
+        "RGB(0%,100%,0%)", "RGBA(0,255,0,0.7)", "HSL(540,70%,50%)",
+        "HSLA(540,70%,50%,0.7)",
       ].each_with_index do |color, i|
         parsed_color = Banzai::ColorParser.parse(color)
-        expect(color_chips[i]['style']).to match("background-color: #{parsed_color};")
+        expect(color_chips[i]["style"]).to match("background-color: #{parsed_color};")
         expect(color_chips[i].parent.parent.content).to match(color)
       end
     end

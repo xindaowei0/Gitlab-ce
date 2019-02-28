@@ -19,7 +19,7 @@ module Ci
     def failed_archive_counter
       @failed_archive_counter ||=
         Gitlab::Metrics.counter(:job_trace_archive_failed_total,
-                                "Counter of failed attempts of trace archiving")
+          "Counter of failed attempts of trace archiving")
     end
 
     def archive_error(error, job)
@@ -28,8 +28,8 @@ module Ci
 
       Gitlab::Sentry
         .track_exception(error,
-                         issue_url: 'https://gitlab.com/gitlab-org/gitlab-ce/issues/51502',
-                         extra: { job_id: job.id })
+          issue_url: "https://gitlab.com/gitlab-org/gitlab-ce/issues/51502",
+          extra: {job_id: job.id})
     end
   end
 end

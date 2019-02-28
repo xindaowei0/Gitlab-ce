@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
+require "spec_helper"
 
 describe Projects::AfterRenameService do
   let(:rugged_config) { rugged_repo(project.repository).config }
@@ -11,8 +11,8 @@ describe Projects::AfterRenameService do
   let!(:path_after_rename) { "#{project.path}-renamed" }
   let!(:full_path_after_rename) { "#{project.full_path}-renamed" }
 
-  describe '#execute' do
-    context 'using legacy storage' do
+  describe "#execute" do
+    context "using legacy storage" do
       let(:project) { create(:project, :repository, :wiki_repo, :legacy_storage) }
       let(:project_storage) { project.send(:storage) }
       let(:gitlab_shell) { Gitlab::Shell.new }
@@ -25,7 +25,7 @@ describe Projects::AfterRenameService do
         stub_feature_flags(skip_hashed_storage_upgrade: false)
       end
 
-      it 'renames a repository' do
+      it "renames a repository" do
         stub_container_registry_config(enabled: false)
 
         expect_any_instance_of(SystemHooksService)
@@ -45,51 +45,51 @@ describe Projects::AfterRenameService do
         expect_repository_exist("#{full_path_after_rename}.wiki.git")
       end
 
-      context 'container registry with images' do
+      context "container registry with images" do
         let(:container_repository) { create(:container_repository) }
 
         before do
           stub_container_registry_config(enabled: true)
-          stub_container_registry_tags(repository: :any, tags: ['tag'])
+          stub_container_registry_tags(repository: :any, tags: ["tag"])
           project.container_repositories << container_repository
         end
 
-        it 'raises a RenameFailedError' do
+        it "raises a RenameFailedError" do
           expect { service_execute }.to raise_error(described_class::RenameFailedError)
         end
       end
 
-      context 'gitlab pages' do
+      context "gitlab pages" do
         before do
           expect(project_storage).to receive(:rename_repo) { true }
         end
 
-        it 'moves pages folder to new location' do
+        it "moves pages folder to new location" do
           expect_any_instance_of(Gitlab::PagesTransfer).to receive(:rename_project)
 
           service_execute
         end
       end
 
-      context 'attachments' do
+      context "attachments" do
         before do
           expect(project_storage).to receive(:rename_repo) { true }
         end
 
-        it 'moves uploads folder to new location' do
+        it "moves uploads folder to new location" do
           expect_any_instance_of(Gitlab::UploadsTransfer).to receive(:rename_project)
 
           service_execute
         end
       end
 
-      it 'updates project full path in .git/config' do
+      it "updates project full path in .git/config" do
         service_execute
 
-        expect(rugged_config['gitlab.fullpath']).to eq(project.full_path)
+        expect(rugged_config["gitlab.fullpath"]).to eq(project.full_path)
       end
 
-      it 'updates storage location' do
+      it "updates storage location" do
         allow(project_storage).to receive(:rename_repo).and_return(true)
 
         service_execute
@@ -100,8 +100,8 @@ describe Projects::AfterRenameService do
         )
       end
 
-      context 'with hashed storage upgrade when renaming enabled' do
-        it 'calls HashedStorage::MigrationService with correct options' do
+      context "with hashed storage upgrade when renaming enabled" do
+        it "calls HashedStorage::MigrationService with correct options" do
           stub_application_setting(hashed_storage_enabled: true)
 
           expect_next_instance_of(::Projects::HashedStorage::MigrationService) do |service|
@@ -113,11 +113,11 @@ describe Projects::AfterRenameService do
       end
     end
 
-    context 'using hashed storage' do
+    context "using hashed storage" do
       let(:project) { create(:project, :repository, skip_disk_validation: true) }
       let(:gitlab_shell) { Gitlab::Shell.new }
       let(:hash) { Digest::SHA2.hexdigest(project.id.to_s) }
-      let(:hashed_prefix) { File.join('@hashed', hash[0..1], hash[2..3]) }
+      let(:hashed_prefix) { File.join("@hashed", hash[0..1], hash[2..3]) }
       let(:hashed_path) { File.join(hashed_prefix, hash) }
 
       before do
@@ -129,7 +129,7 @@ describe Projects::AfterRenameService do
         stub_application_setting(hashed_storage_enabled: true)
       end
 
-      it 'renames a repository' do
+      it "renames a repository" do
         stub_container_registry_config(enabled: false)
 
         expect(gitlab_shell).not_to receive(:mv_repository)
@@ -143,45 +143,45 @@ describe Projects::AfterRenameService do
         service_execute
       end
 
-      context 'container registry with images' do
+      context "container registry with images" do
         let(:container_repository) { create(:container_repository) }
 
         before do
           stub_container_registry_config(enabled: true)
-          stub_container_registry_tags(repository: :any, tags: ['tag'])
+          stub_container_registry_tags(repository: :any, tags: ["tag"])
           project.container_repositories << container_repository
         end
 
-        it 'raises a RenameFailedError' do
+        it "raises a RenameFailedError" do
           expect { service_execute }
             .to raise_error(described_class::RenameFailedError)
         end
       end
 
-      context 'gitlab pages' do
-        it 'moves pages folder to new location' do
+      context "gitlab pages" do
+        it "moves pages folder to new location" do
           expect_any_instance_of(Gitlab::PagesTransfer).to receive(:rename_project)
 
           service_execute
         end
       end
 
-      context 'attachments' do
+      context "attachments" do
         let(:uploader) { create(:upload, :issuable_upload, :with_file, model: project) }
         let(:file_uploader) { build(:file_uploader, project: project) }
         let(:legacy_storage_path) { File.join(file_uploader.root, legacy_storage.disk_path) }
         let(:hashed_storage_path) { File.join(file_uploader.root, hashed_storage.disk_path) }
 
-        it 'keeps uploads folder location unchanged' do
+        it "keeps uploads folder location unchanged" do
           expect_any_instance_of(Gitlab::UploadsTransfer).not_to receive(:rename_project)
 
           service_execute
         end
 
-        context 'when not rolled out' do
+        context "when not rolled out" do
           let(:project) { create(:project, :repository, storage_version: 1, skip_disk_validation: true) }
 
-          it 'moves attachments folder to hashed storage' do
+          it "moves attachments folder to hashed storage" do
             expect(File.directory?(legacy_storage_path)).to be_truthy
             expect(File.directory?(hashed_storage_path)).to be_falsey
 
@@ -194,13 +194,13 @@ describe Projects::AfterRenameService do
         end
       end
 
-      it 'updates project full path in .git/config' do
+      it "updates project full path in .git/config" do
         service_execute
 
-        expect(rugged_config['gitlab.fullpath']).to eq(project.full_path)
+        expect(rugged_config["gitlab.fullpath"]).to eq(project.full_path)
       end
 
-      it 'updates storage location' do
+      it "updates storage location" do
         service_execute
 
         expect(project.project_repository).to have_attributes(

@@ -4,7 +4,7 @@ module MicrosoftTeams
   class Notifier
     def initialize(webhook)
       @webhook = webhook
-      @header = { 'Content-type' => 'application/json' }
+      @header = {"Content-type" => "application/json"}
     end
 
     def ping(options = {})
@@ -29,17 +29,17 @@ module MicrosoftTeams
     private
 
     def body(options = {})
-      result = { 'sections' => [] }
+      result = {"sections" => []}
 
-      result['title'] = options[:title]
-      result['summary'] = options[:summary]
-      result['sections'] << MicrosoftTeams::Activity.new(options[:activity]).prepare
+      result["title"] = options[:title]
+      result["summary"] = options[:summary]
+      result["sections"] << MicrosoftTeams::Activity.new(options[:activity]).prepare
 
       attachments = options[:attachments]
       unless attachments.blank?
-        result['sections'] << {
-          'title' => 'Details',
-          'facts' => [{ 'name' => 'Attachments', 'value' => attachments }]
+        result["sections"] << {
+          "title" => "Details",
+          "facts" => [{"name" => "Attachments", "value" => attachments}],
         }
       end
 

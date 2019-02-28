@@ -2,7 +2,7 @@ class AddUniqueConstraintToCiVariables < ActiveRecord::Migration[4.2]
   include Gitlab::Database::MigrationHelpers
 
   DOWNTIME = false
-  INDEX_NAME = 'index_ci_variables_on_project_id_and_key_and_environment_scope'
+  INDEX_NAME = "index_ci_variables_on_project_id_and_key_and_environment_scope"
 
   disable_ddl_transaction!
 

@@ -1,12 +1,12 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Notes::DestroyService do
   set(:project) { create(:project, :public) }
   set(:issue) { create(:issue, project: project) }
   let(:user) { issue.author }
 
-  describe '#execute' do
-    it 'deletes a note' do
+  describe "#execute" do
+    it "deletes a note" do
       note = create(:note, project: project, noteable: issue)
 
       described_class.new(project, user).execute(note)
@@ -14,7 +14,7 @@ describe Notes::DestroyService do
       expect(project.issues.find(issue.id).notes).not_to include(note)
     end
 
-    it 'updates the todo counts for users with todos for the note' do
+    it "updates the todo counts for users with todos for the note" do
       note = create(:note, project: project, noteable: issue)
       create(:todo, note: note, target: issue, user: user, author: user, project: project)
 
@@ -22,7 +22,7 @@ describe Notes::DestroyService do
         .to change { user.todos_pending_count }.from(1).to(0)
     end
 
-    context 'noteable highlight cache clearing' do
+    context "noteable highlight cache clearing" do
       let(:repo_project) { create(:project, :repository) }
       let(:merge_request) do
         create(:merge_request, source_project: repo_project,
@@ -38,13 +38,13 @@ describe Notes::DestroyService do
         allow(note.position).to receive(:unfolded_diff?) { true }
       end
 
-      it 'clears noteable diff cache when it was unfolded for the note position' do
+      it "clears noteable diff cache when it was unfolded for the note position" do
         expect(merge_request).to receive_message_chain(:diffs, :clear_cache)
 
         described_class.new(repo_project, user).execute(note)
       end
 
-      it 'does not clear cache when note is not the first of the discussion' do
+      it "does not clear cache when note is not the first of the discussion" do
         reply_note = create(:diff_note_on_merge_request, in_reply_to: note,
                                                          project: repo_project,
                                                          noteable: merge_request)

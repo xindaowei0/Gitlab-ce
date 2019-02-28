@@ -7,11 +7,11 @@ module Gitlab
     # This module relies on the /proc filesystem being available. If /proc is
     # not available the methods of this module will be stubbed.
     module System
-      if File.exist?('/proc')
+      if File.exist?("/proc")
         # Returns the current process' memory usage in bytes.
         def self.memory_usage
           mem   = 0
-          match = File.read('/proc/self/status').match(/VmRSS:\s+(\d+)/)
+          match = File.read("/proc/self/status").match(/VmRSS:\s+(\d+)/)
 
           if match && match[1]
             mem = match[1].to_f * 1024
@@ -21,7 +21,7 @@ module Gitlab
         end
 
         def self.file_descriptor_count
-          Dir.glob('/proc/self/fd/*').length
+          Dir.glob("/proc/self/fd/*").length
         end
       else
         def self.memory_usage

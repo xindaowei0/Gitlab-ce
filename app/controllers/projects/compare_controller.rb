@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'addressable/uri'
+require "addressable/uri"
 
 class Projects::CompareController < Projects::ApplicationController
   include DiffForPath
@@ -39,12 +39,12 @@ class Projects::CompareController < Projects::ApplicationController
       flash[:alert] = "You must select a Source and a Target revision"
       from_to_vars = {
         from: params[:from].presence,
-        to: params[:to].presence
+        to: params[:to].presence,
       }
       redirect_to project_compare_index_path(@project, from_to_vars)
     else
       redirect_to project_compare_path(@project,
-                                               params[:from], params[:to])
+        params[:from], params[:to])
     end
   end
 
@@ -55,9 +55,9 @@ class Projects::CompareController < Projects::ApplicationController
           signatures: @commits.select(&:has_signature?).map do |commit|
             {
               commit_sha: commit.sha,
-              html: view_to_html_string('projects/commit/_signature', signature: commit.signature)
+              html: view_to_html_string("projects/commit/_signature", signature: commit.signature),
             }
-          end
+          end,
         }
       end
     end
@@ -100,7 +100,7 @@ class Projects::CompareController < Projects::ApplicationController
 
   def define_environment
     if compare
-      environment_params = @repository.branch_exists?(head_ref) ? { ref: head_ref } : { commit: compare.commit }
+      environment_params = @repository.branch_exists?(head_ref) ? {ref: head_ref} : {commit: compare.commit}
       @environment = EnvironmentsFinder.new(@project, current_user, environment_params).execute.last
     end
   end

@@ -25,10 +25,10 @@ class EventCollection
     return [] if current_page > MAX_PAGE
 
     relation = if Gitlab::Database.join_lateral_supported?
-                 relation_with_join_lateral
-               else
-                 relation_without_join_lateral
-               end
+      relation_with_join_lateral
+    else
+      relation_without_join_lateral
+    end
 
     relation.with_associations.to_a
   end
@@ -54,7 +54,7 @@ class EventCollection
 
     lateral = filtered_events
       .limit(limit_for_join_lateral)
-      .where('events.project_id = projects_for_lateral.id')
+      .where("events.project_id = projects_for_lateral.id")
       .to_sql
 
     # The outer query does not need to re-apply the filters since the JOIN

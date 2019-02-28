@@ -6,9 +6,9 @@ module Gitlab
       attr_reader :name, :username, :projects
 
       def initialize(options = {})
-        @name = options['name']
-        @username = options['username']
-        @projects = options['projects']
+        @name = options["name"]
+        @username = options["username"]
+        @projects = options["projects"]
       end
 
       def markdown_name
@@ -16,7 +16,7 @@ module Gitlab
       end
 
       def in_project?(name)
-        projects&.has_key?(name)
+        projects&.key?(name)
       end
 
       # Traintainers also count as reviewers
@@ -35,7 +35,7 @@ module Gitlab
       private
 
       def capabilities(project)
-        projects.fetch(project, '')
+        projects.fetch(project, "")
       end
     end
   end

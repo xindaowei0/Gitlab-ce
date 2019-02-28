@@ -23,7 +23,7 @@ module Suggestions
       comment_line = @note.position.new_line
 
       rows =
-        suggestions.map.with_index do |suggestion, index|
+        suggestions.map.with_index { |suggestion, index|
           from_content = changing_lines(diff_file, comment_line, comment_line)
 
           # The parsed suggestion doesn't have information about the correct
@@ -37,12 +37,12 @@ module Suggestions
             note_id: @note.id,
             from_content: from_content,
             to_content: to_content,
-            relative_order: index
+            relative_order: index,
           }
-        end
+        }
 
       rows.in_groups_of(100, false) do |rows|
-        Gitlab::Database.bulk_insert('suggestions', rows)
+        Gitlab::Database.bulk_insert("suggestions", rows)
       end
     end
 

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'active_job/arguments'
+require "active_job/arguments"
 
 module MailScheduler
   class NotificationServiceWorker
@@ -51,7 +51,7 @@ module MailScheduler
 
       def serialize_argument(argument)
         case argument
-        when -> (arg) { arg.respond_to?(:permitted?) }
+        when ->(arg) { arg.respond_to?(:permitted?) }
           serialize_hash(argument.to_h).tap do |result|
             result[WITH_INDIFFERENT_ACCESS_KEY] = serialize_argument(true)
           end
@@ -62,7 +62,7 @@ module MailScheduler
     end
 
     # Make sure we remove this patch starting with Rails 6.0.
-    if Rails.version.start_with?('6.0')
+    if Rails.version.start_with?("6.0")
       raise <<~MSG
         Please remove the patch `Arguments` module and use `ActiveJob::Arguments` again.
       MSG

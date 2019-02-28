@@ -1,8 +1,8 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Issuable do
   let(:issuable_class) { Issue }
-  let(:issue) { create(:issue, title: 'An issue', description: 'A description') }
+  let(:issue) { create(:issue, title: "An issue", description: "A description") }
   let(:user) { create(:user) }
 
   describe "Associations" do
@@ -14,18 +14,18 @@ describe Issuable do
     it { is_expected.to have_many(:todos).dependent(:destroy) }
     it { is_expected.to have_many(:labels) }
 
-    context 'Notes' do
+    context "Notes" do
       let!(:note) { create(:note, noteable: issue, project: issue.project) }
       let(:scoped_issue) { Issue.includes(notes: :author).find(issue.id) }
 
-      it 'indicates if the notes have their authors loaded' do
+      it "indicates if the notes have their authors loaded" do
         expect(issue.notes).not_to be_authors_loaded
         expect(scoped_issue.notes).to be_authors_loaded
       end
     end
   end
 
-  describe 'Included modules' do
+  describe "Included modules" do
     let(:described_class) { issuable_class }
 
     it { is_expected.to include_module(Awardable) }
@@ -53,12 +53,12 @@ describe Issuable do
     it { expect(issuable_class).to respond_to(:assigned) }
   end
 
-  describe 'author_name' do
-    it 'is delegated to author' do
+  describe "author_name" do
+    it "is delegated to author" do
       expect(issue.author_name).to eq issue.author.name
     end
 
-    it 'returns nil when author is nil' do
+    it "returns nil when author is nil" do
       issue.author_id = nil
       issue.save(validate: false)
 
@@ -68,152 +68,152 @@ describe Issuable do
 
   describe ".search" do
     let!(:searchable_issue) { create(:issue, title: "Searchable awesome issue") }
-    let!(:searchable_issue2) { create(:issue, title: 'Aw') }
+    let!(:searchable_issue2) { create(:issue, title: "Aw") }
 
-    it 'returns issues with a matching title' do
+    it "returns issues with a matching title" do
       expect(issuable_class.search(searchable_issue.title))
         .to eq([searchable_issue])
     end
 
-    it 'returns issues with a partially matching title' do
-      expect(issuable_class.search('able')).to eq([searchable_issue])
+    it "returns issues with a partially matching title" do
+      expect(issuable_class.search("able")).to eq([searchable_issue])
     end
 
-    it 'returns issues with a matching title regardless of the casing' do
+    it "returns issues with a matching title regardless of the casing" do
       expect(issuable_class.search(searchable_issue.title.upcase))
         .to eq([searchable_issue])
     end
 
-    it 'returns issues with a fuzzy matching title' do
-      expect(issuable_class.search('searchable issue')).to eq([searchable_issue])
+    it "returns issues with a fuzzy matching title" do
+      expect(issuable_class.search("searchable issue")).to eq([searchable_issue])
     end
 
-    it 'returns issues with a matching title for a query shorter than 3 chars' do
+    it "returns issues with a matching title for a query shorter than 3 chars" do
       expect(issuable_class.search(searchable_issue2.title.downcase)).to eq([searchable_issue2])
     end
   end
 
   describe ".full_search" do
     let!(:searchable_issue) do
-      create(:issue, title: "Searchable awesome issue", description: 'Many cute kittens')
+      create(:issue, title: "Searchable awesome issue", description: "Many cute kittens")
     end
     let!(:searchable_issue2) { create(:issue, title: "Aw", description: "Cu") }
 
-    it 'returns issues with a matching title' do
+    it "returns issues with a matching title" do
       expect(issuable_class.full_search(searchable_issue.title))
         .to eq([searchable_issue])
     end
 
-    it 'returns issues with a partially matching title' do
-      expect(issuable_class.full_search('able')).to eq([searchable_issue])
+    it "returns issues with a partially matching title" do
+      expect(issuable_class.full_search("able")).to eq([searchable_issue])
     end
 
-    it 'returns issues with a matching title regardless of the casing' do
+    it "returns issues with a matching title regardless of the casing" do
       expect(issuable_class.full_search(searchable_issue.title.upcase))
         .to eq([searchable_issue])
     end
 
-    it 'returns issues with a fuzzy matching title' do
-      expect(issuable_class.full_search('searchable issue')).to eq([searchable_issue])
+    it "returns issues with a fuzzy matching title" do
+      expect(issuable_class.full_search("searchable issue")).to eq([searchable_issue])
     end
 
-    it 'returns issues with a matching description' do
+    it "returns issues with a matching description" do
       expect(issuable_class.full_search(searchable_issue.description))
         .to eq([searchable_issue])
     end
 
-    it 'returns issues with a partially matching description' do
+    it "returns issues with a partially matching description" do
       expect(issuable_class.full_search(searchable_issue.description))
         .to eq([searchable_issue])
     end
 
-    it 'returns issues with a matching description regardless of the casing' do
+    it "returns issues with a matching description regardless of the casing" do
       expect(issuable_class.full_search(searchable_issue.description.upcase))
         .to eq([searchable_issue])
     end
 
-    it 'returns issues with a fuzzy matching description' do
-      expect(issuable_class.full_search('many kittens')).to eq([searchable_issue])
+    it "returns issues with a fuzzy matching description" do
+      expect(issuable_class.full_search("many kittens")).to eq([searchable_issue])
     end
 
-    it 'returns issues with a matching description for a query shorter than 3 chars' do
+    it "returns issues with a matching description for a query shorter than 3 chars" do
       expect(issuable_class.full_search(searchable_issue2.description.downcase)).to eq([searchable_issue2])
     end
 
     context 'when matching columns is "title"' do
-      it 'returns issues with a matching title' do
-        expect(issuable_class.full_search(searchable_issue.title, matched_columns: 'title'))
+      it "returns issues with a matching title" do
+        expect(issuable_class.full_search(searchable_issue.title, matched_columns: "title"))
           .to eq([searchable_issue])
       end
 
-      it 'returns no issues with a matching description' do
-        expect(issuable_class.full_search(searchable_issue.description, matched_columns: 'title'))
+      it "returns no issues with a matching description" do
+        expect(issuable_class.full_search(searchable_issue.description, matched_columns: "title"))
           .to be_empty
       end
     end
 
     context 'when matching columns is "description"' do
-      it 'returns no issues with a matching title' do
-        expect(issuable_class.full_search(searchable_issue.title, matched_columns: 'description'))
+      it "returns no issues with a matching title" do
+        expect(issuable_class.full_search(searchable_issue.title, matched_columns: "description"))
           .to be_empty
       end
 
-      it 'returns issues with a matching description' do
-        expect(issuable_class.full_search(searchable_issue.description, matched_columns: 'description'))
+      it "returns issues with a matching description" do
+        expect(issuable_class.full_search(searchable_issue.description, matched_columns: "description"))
           .to eq([searchable_issue])
       end
     end
 
     context 'when matching columns is "title,description"' do
-      it 'returns issues with a matching title' do
-        expect(issuable_class.full_search(searchable_issue.title, matched_columns: 'title,description'))
+      it "returns issues with a matching title" do
+        expect(issuable_class.full_search(searchable_issue.title, matched_columns: "title,description"))
           .to eq([searchable_issue])
       end
 
-      it 'returns issues with a matching description' do
-        expect(issuable_class.full_search(searchable_issue.description, matched_columns: 'title,description'))
+      it "returns issues with a matching description" do
+        expect(issuable_class.full_search(searchable_issue.description, matched_columns: "title,description"))
           .to eq([searchable_issue])
       end
     end
 
     context 'when matching columns is nil"' do
-      it 'returns issues with a matching title' do
+      it "returns issues with a matching title" do
         expect(issuable_class.full_search(searchable_issue.title, matched_columns: nil))
           .to eq([searchable_issue])
       end
 
-      it 'returns issues with a matching description' do
+      it "returns issues with a matching description" do
         expect(issuable_class.full_search(searchable_issue.description, matched_columns: nil))
           .to eq([searchable_issue])
       end
     end
 
     context 'when matching columns is "invalid"' do
-      it 'returns issues with a matching title' do
-        expect(issuable_class.full_search(searchable_issue.title, matched_columns: 'invalid'))
+      it "returns issues with a matching title" do
+        expect(issuable_class.full_search(searchable_issue.title, matched_columns: "invalid"))
           .to eq([searchable_issue])
       end
 
-      it 'returns issues with a matching description' do
-        expect(issuable_class.full_search(searchable_issue.description, matched_columns: 'invalid'))
+      it "returns issues with a matching description" do
+        expect(issuable_class.full_search(searchable_issue.description, matched_columns: "invalid"))
           .to eq([searchable_issue])
       end
     end
 
     context 'when matching columns is "title,invalid"' do
-      it 'returns issues with a matching title' do
-        expect(issuable_class.full_search(searchable_issue.title, matched_columns: 'title,invalid'))
+      it "returns issues with a matching title" do
+        expect(issuable_class.full_search(searchable_issue.title, matched_columns: "title,invalid"))
           .to eq([searchable_issue])
       end
 
-      it 'returns no issues with a matching description' do
-        expect(issuable_class.full_search(searchable_issue.description, matched_columns: 'title,invalid'))
+      it "returns no issues with a matching description" do
+        expect(issuable_class.full_search(searchable_issue.description, matched_columns: "title,invalid"))
           .to be_empty
       end
     end
   end
 
-  describe '.to_ability_name' do
+  describe ".to_ability_name" do
     it { expect(Issue.to_ability_name).to eq("issue") }
     it { expect(MergeRequest.to_ability_name).to eq("merge_request") }
   end
@@ -266,72 +266,72 @@ describe Issuable do
       let!(:issue3) { create(:issue, project: project) }
 
       it "sorts desc" do
-        issues = project.issues.sort_by_attribute('milestone_due_desc')
+        issues = project.issues.sort_by_attribute("milestone_due_desc")
         expect(issues).to match_array([issue2, issue1, issue, issue3])
       end
 
       it "sorts asc" do
-        issues = project.issues.sort_by_attribute('milestone_due_asc')
+        issues = project.issues.sort_by_attribute("milestone_due_asc")
         expect(issues).to match_array([issue1, issue2, issue, issue3])
       end
     end
 
-    context 'when all of the results are level on the sort key' do
+    context "when all of the results are level on the sort key" do
       let!(:issues) do
         10.times { create(:issue, project: project) }
       end
 
-      it 'has no duplicates across pages' do
-        sorted_issue_ids = 1.upto(10).map do |i|
-          project.issues.sort_by_attribute('milestone_due_desc').page(i).per(1).first.id
-        end
+      it "has no duplicates across pages" do
+        sorted_issue_ids = 1.upto(10).map { |i|
+          project.issues.sort_by_attribute("milestone_due_desc").page(i).per(1).first.id
+        }
 
         expect(sorted_issue_ids).to eq(sorted_issue_ids.uniq)
       end
     end
   end
 
-  describe '#subscribed?' do
+  describe "#subscribed?" do
     let(:project) { issue.project }
 
-    context 'user is not a participant in the issue' do
+    context "user is not a participant in the issue" do
       before do
         allow(issue).to receive(:participants).with(user).and_return([])
       end
 
-      it 'returns false when no subcription exists' do
+      it "returns false when no subcription exists" do
         expect(issue.subscribed?(user, project)).to be_falsey
       end
 
-      it 'returns true when a subcription exists and subscribed is true' do
+      it "returns true when a subcription exists and subscribed is true" do
         issue.subscriptions.create(user: user, project: project, subscribed: true)
 
         expect(issue.subscribed?(user, project)).to be_truthy
       end
 
-      it 'returns false when a subcription exists and subscribed is false' do
+      it "returns false when a subcription exists and subscribed is false" do
         issue.subscriptions.create(user: user, project: project, subscribed: false)
 
         expect(issue.subscribed?(user, project)).to be_falsey
       end
     end
 
-    context 'user is a participant in the issue' do
+    context "user is a participant in the issue" do
       before do
         allow(issue).to receive(:participants).with(user).and_return([user])
       end
 
-      it 'returns false when no subcription exists' do
+      it "returns false when no subcription exists" do
         expect(issue.subscribed?(user, project)).to be_truthy
       end
 
-      it 'returns true when a subcription exists and subscribed is true' do
+      it "returns true when a subcription exists and subscribed is true" do
         issue.subscriptions.create(user: user, project: project, subscribed: true)
 
         expect(issue.subscribed?(user, project)).to be_truthy
       end
 
-      it 'returns false when a subcription exists and subscribed is false' do
+      it "returns false when a subcription exists and subscribed is false" do
         issue.subscriptions.create(user: user, project: project, subscribed: false)
 
         expect(issue.subscribed?(user, project)).to be_falsey
@@ -339,23 +339,23 @@ describe Issuable do
     end
   end
 
-  describe '#time_estimate=' do
-    it 'coerces the value below Gitlab::Database::MAX_INT_VALUE' do
+  describe "#time_estimate=" do
+    it "coerces the value below Gitlab::Database::MAX_INT_VALUE" do
       expect { issue.time_estimate = 100 }.to change { issue.time_estimate }.to(100)
       expect { issue.time_estimate = Gitlab::Database::MAX_INT_VALUE + 100 }.to change { issue.time_estimate }.to(Gitlab::Database::MAX_INT_VALUE)
     end
 
-    it 'skips coercion for not Integer values' do
+    it "skips coercion for not Integer values" do
       expect { issue.time_estimate = nil }.to change { issue.time_estimate }.to(nil)
-      expect { issue.time_estimate = 'invalid time' }.not_to raise_error
+      expect { issue.time_estimate = "invalid time" }.not_to raise_error
       expect { issue.time_estimate = 22.33 }.not_to raise_error
     end
   end
 
-  describe '#to_hook_data' do
+  describe "#to_hook_data" do
     let(:builder) { double }
 
-    context 'labels are updated' do
+    context "labels are updated" do
       let(:labels) { create_list(:label, 2) }
 
       before do
@@ -364,18 +364,19 @@ describe Issuable do
           .to receive(:new).with(issue).and_return(builder)
       end
 
-      it 'delegates to Gitlab::HookData::IssuableBuilder#build' do
+      it "delegates to Gitlab::HookData::IssuableBuilder#build" do
         expect(builder).to receive(:build).with(
           user: user,
           changes: hash_including(
-            'labels' => [[labels[0].hook_attrs], [labels[1].hook_attrs]]
-          ))
+            "labels" => [[labels[0].hook_attrs], [labels[1].hook_attrs]]
+          )
+        )
 
-        issue.to_hook_data(user, old_associations: { labels: [labels[0]] })
+        issue.to_hook_data(user, old_associations: {labels: [labels[0]]})
       end
     end
 
-    context 'total_time_spent is updated' do
+    context "total_time_spent is updated" do
       before do
         issue.spend_time(duration: 2, user_id: user.id, spent_at: Time.now)
         issue.save
@@ -383,18 +384,19 @@ describe Issuable do
           .to receive(:new).with(issue).and_return(builder)
       end
 
-      it 'delegates to Gitlab::HookData::IssuableBuilder#build' do
+      it "delegates to Gitlab::HookData::IssuableBuilder#build" do
         expect(builder).to receive(:build).with(
           user: user,
           changes: hash_including(
-            'total_time_spent' => [1, 2]
-          ))
+            "total_time_spent" => [1, 2]
+          )
+        )
 
-        issue.to_hook_data(user, old_associations: { total_time_spent: 1 })
+        issue.to_hook_data(user, old_associations: {total_time_spent: 1})
       end
     end
 
-    context 'issue is assigned' do
+    context "issue is assigned" do
       let(:user2) { create(:user) }
 
       before do
@@ -403,18 +405,19 @@ describe Issuable do
           .to receive(:new).with(issue).and_return(builder)
       end
 
-      it 'delegates to Gitlab::HookData::IssuableBuilder#build' do
+      it "delegates to Gitlab::HookData::IssuableBuilder#build" do
         expect(builder).to receive(:build).with(
           user: user,
           changes: hash_including(
-            'assignees' => [[user.hook_attrs], [user.hook_attrs, user2.hook_attrs]]
-          ))
+            "assignees" => [[user.hook_attrs], [user.hook_attrs, user2.hook_attrs]]
+          )
+        )
 
-        issue.to_hook_data(user, old_associations: { assignees: [user] })
+        issue.to_hook_data(user, old_associations: {assignees: [user]})
       end
     end
 
-    context 'merge_request is assigned' do
+    context "merge_request is assigned" do
       let(:merge_request) { create(:merge_request) }
       let(:user2) { create(:user) }
 
@@ -425,34 +428,35 @@ describe Issuable do
           .to receive(:new).with(merge_request).and_return(builder)
       end
 
-      it 'delegates to Gitlab::HookData::IssuableBuilder#build' do
+      it "delegates to Gitlab::HookData::IssuableBuilder#build" do
         expect(builder).to receive(:build).with(
           user: user,
           changes: hash_including(
-            'assignee_id' => [user.id, user2.id],
-            'assignee' => [user.hook_attrs, user2.hook_attrs]
-          ))
+            "assignee_id" => [user.id, user2.id],
+            "assignee" => [user.hook_attrs, user2.hook_attrs]
+          )
+        )
 
-        merge_request.to_hook_data(user, old_associations: { assignees: [user] })
+        merge_request.to_hook_data(user, old_associations: {assignees: [user]})
       end
     end
   end
 
-  describe '#labels_array' do
+  describe "#labels_array" do
     let(:project) { create(:project) }
-    let(:bug) { create(:label, project: project, title: 'bug') }
+    let(:bug) { create(:label, project: project, title: "bug") }
     let(:issue) { create(:issue, project: project) }
 
     before do
       issue.labels << bug
     end
 
-    it 'loads the association and returns it as an array' do
+    it "loads the association and returns it as an array" do
       expect(issue.reload.labels_array).to eq([bug])
     end
   end
 
-  describe '#user_notes_count' do
+  describe "#user_notes_count" do
     let(:project) { create(:project) }
     let(:issue1) { create(:issue, project: project) }
     let(:issue2) { create(:issue, project: project) }
@@ -462,7 +466,7 @@ describe Issuable do
       create_list(:note, 6, noteable: issue2, project: project)
     end
 
-    it 'counts the user notes' do
+    it "counts the user notes" do
       expect(issue1.user_notes_count).to be(3)
       expect(issue2.user_notes_count).to be(6)
     end
@@ -482,14 +486,14 @@ describe Issuable do
     end
   end
 
-  describe '.order_due_date_and_labels_priority' do
+  describe ".order_due_date_and_labels_priority" do
     let(:project) { create(:project) }
 
     def create_issue(milestone, labels)
       create(:labeled_issue, milestone: milestone, labels: labels, project: project)
     end
 
-    it 'sorts issues in order of milestone due date, then label priority' do
+    it "sorts issues in order of milestone due date, then label priority" do
       first_priority = create(:label, project: project, priority: 1)
       second_priority = create(:label, project: project, priority: 2)
       no_priority = create(:label, project: project)
@@ -518,15 +522,15 @@ describe Issuable do
                             second_milestone_no_labels,
                             third_milestone_first_priority,
                             no_milestone_second_priority,
-                            third_milestone_no_priority])
+                            third_milestone_no_priority,])
     end
   end
 
-  describe '.order_labels_priority' do
-    let(:label_1) { create(:label, title: 'label_1', project: issue.project, priority: 1) }
-    let(:label_2) { create(:label, title: 'label_2', project: issue.project, priority: 2) }
+  describe ".order_labels_priority" do
+    let(:label_1) { create(:label, title: "label_1", project: issue.project, priority: 1) }
+    let(:label_2) { create(:label, title: "label_2", project: issue.project, priority: 2) }
 
-    subject { Issue.order_labels_priority(excluded_labels: ['label_1']).first.highest_priority }
+    subject { Issue.order_labels_priority(excluded_labels: ["label_1"]).first.highest_priority }
 
     before do
       issue.labels << label_1
@@ -538,9 +542,9 @@ describe Issuable do
 
   describe ".with_label" do
     let(:project) { create(:project, :public) }
-    let(:bug) { create(:label, project: project, title: 'bug') }
-    let(:feature) { create(:label, project: project, title: 'feature') }
-    let(:enhancement) { create(:label, project: project, title: 'enhancement') }
+    let(:bug) { create(:label, project: project, title: "bug") }
+    let(:feature) { create(:label, project: project, title: "feature") }
+    let(:enhancement) { create(:label, project: project, title: "enhancement") }
     let(:issue1) { create(:issue, title: "Bugfix1", project: project) }
     let(:issue2) { create(:issue, title: "Bugfix2", project: project) }
     let(:issue3) { create(:issue, title: "Feature1", project: project) }
@@ -553,20 +557,20 @@ describe Issuable do
       issue3.labels << feature
     end
 
-    it 'finds the correct issue containing just enhancement label' do
+    it "finds the correct issue containing just enhancement label" do
       expect(Issue.with_label(enhancement.title)).to match_array([issue2])
     end
 
-    it 'finds the correct issues containing the same label' do
+    it "finds the correct issues containing the same label" do
       expect(Issue.with_label(bug.title)).to match_array([issue1, issue2])
     end
 
-    it 'finds the correct issues containing only both labels' do
+    it "finds the correct issues containing only both labels" do
       expect(Issue.with_label([bug.title, enhancement.title])).to match_array([issue2])
     end
   end
 
-  describe '#spend_time' do
+  describe "#spend_time" do
     let(:user) { create(:user) }
     let(:issue) { create(:issue) }
 
@@ -575,14 +579,14 @@ describe Issuable do
       issue.save!
     end
 
-    context 'adding time' do
-      it 'should update the total time spent' do
+    context "adding time" do
+      it "should update the total time spent" do
         spend_time(1800)
 
         expect(issue.total_time_spent).to eq(1800)
       end
 
-      it 'updates issues updated_at' do
+      it "updates issues updated_at" do
         issue
 
         Timecop.travel(1.minute.from_now) do
@@ -591,32 +595,32 @@ describe Issuable do
       end
     end
 
-    context 'subtracting time' do
+    context "subtracting time" do
       before do
         spend_time(1800)
       end
 
-      it 'should update the total time spent' do
+      it "should update the total time spent" do
         spend_time(-900)
 
         expect(issue.total_time_spent).to eq(900)
       end
 
-      context 'when time to subtract exceeds the total time spent' do
-        it 'raise a validation error' do
+      context "when time to subtract exceeds the total time spent" do
+        it "raise a validation error" do
           Timecop.travel(1.minute.from_now) do
-            expect do
-              expect do
+            expect {
+              expect {
                 spend_time(-3600)
-              end.to raise_error(ActiveRecord::RecordInvalid)
-            end.not_to change { issue.updated_at }
+              }.to raise_error(ActiveRecord::RecordInvalid)
+            }.not_to change { issue.updated_at }
           end
         end
       end
     end
   end
 
-  describe '#first_contribution?' do
+  describe "#first_contribution?" do
     let(:group) { create(:group) }
     let(:project) { create(:project, namespace: group) }
     let(:other_project) { create(:project) }

@@ -14,6 +14,6 @@ class ChangePersonalAccessTokensDefaultBackToEmptyArray < ActiveRecord::Migratio
   end
 
   def down
-    change_column_default :personal_access_tokens, :scopes, ['api'].to_yaml
+    change_column_default :personal_access_tokens, :scopes, ["api"].to_yaml
   end
 end

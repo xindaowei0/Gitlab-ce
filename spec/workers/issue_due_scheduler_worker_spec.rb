@@ -1,8 +1,8 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe IssueDueSchedulerWorker do
-  describe '#perform' do
-    it 'schedules one MailScheduler::IssueDueWorker per project with open issues due tomorrow' do
+  describe "#perform" do
+    it "schedules one MailScheduler::IssueDueWorker per project with open issues due tomorrow" do
       project1 = create(:project)
       project2 = create(:project)
       project_closed_issue = create(:project)

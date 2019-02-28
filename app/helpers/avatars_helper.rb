@@ -38,13 +38,13 @@ module AvatarsHelper
     end
   end
 
-  def gravatar_icon(user_email = '', size = nil, scale = 2)
+  def gravatar_icon(user_email = "", size = nil, scale = 2)
     GravatarService.new.execute(user_email, size, scale) ||
       default_avatar
   end
 
   def default_avatar
-    ActionController::Base.helpers.image_path('no_avatar.png')
+    ActionController::Base.helpers.image_path("no_avatar.png")
   end
 
   def author_avatar(commit_or_event, options = {})
@@ -52,7 +52,7 @@ module AvatarsHelper
       user: commit_or_event.author,
       user_name: commit_or_event.author_name,
       user_email: commit_or_event.author_email,
-      css_class: 'd-none d-sm-inline'
+      css_class: "d-none d-sm-inline",
     }))
   end
 
@@ -77,22 +77,22 @@ module AvatarsHelper
     css_class = %W[avatar s#{avatar_size}].push(*options[:css_class])
 
     if has_tooltip
-      css_class.push('has-tooltip')
-      data_attributes[:container] = 'body'
+      css_class.push("has-tooltip")
+      data_attributes[:container] = "body"
     end
 
     if options[:lazy]
-      css_class << 'lazy'
+      css_class << "lazy"
       data_attributes[:src] = avatar_url
       avatar_url = LazyImageTagHelper.placeholder_image
     end
 
     image_options = {
-      alt:   "#{user_name}'s avatar",
-      src:   avatar_url,
-      data:  data_attributes,
+      alt: "#{user_name}'s avatar",
+      src: avatar_url,
+      data: data_attributes,
       class: css_class,
-      title: user_name
+      title: user_name,
     }
 
     tag(:img, image_options)
@@ -124,7 +124,7 @@ module AvatarsHelper
     bg_key = (source.id % 7) + 1
 
     options[:class] =
-      [*options[:class], "identicon bg#{bg_key}"].join(' ')
+      [*options[:class], "identicon bg#{bg_key}"].join(" ")
 
     content_tag(:div, class: options[:class].strip) do
       source.name[0, 1].upcase

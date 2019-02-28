@@ -1,7 +1,7 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe ChatNotificationService do
-  describe 'Associations' do
+  describe "Associations" do
     before do
       allow(subject).to receive(:activated?).and_return(true)
     end
@@ -9,17 +9,17 @@ describe ChatNotificationService do
     it { is_expected.to validate_presence_of :webhook }
   end
 
-  describe '#can_test?' do
-    context 'with empty repository' do
-      it 'returns true' do
+  describe "#can_test?" do
+    context "with empty repository" do
+      it "returns true" do
         subject.project = create(:project, :empty_repo)
 
         expect(subject.can_test?).to be true
       end
     end
 
-    context 'with repository' do
-      it 'returns true' do
+    context "with repository" do
+      it "returns true" do
         subject.project = create(:project, :repository)
 
         expect(subject.can_test?).to be true
@@ -27,11 +27,11 @@ describe ChatNotificationService do
     end
   end
 
-  describe '#execute' do
+  describe "#execute" do
     let(:chat_service) { described_class.new }
     let(:user) { create(:user) }
     let(:project) { create(:project, :repository) }
-    let(:webhook_url) { 'https://example.gitlab.com/' }
+    let(:webhook_url) { "https://example.gitlab.com/" }
 
     before do
       allow(chat_service).to receive_messages(
@@ -46,31 +46,31 @@ describe ChatNotificationService do
       subject.active = true
     end
 
-    context 'with a repository' do
-      it 'returns true' do
+    context "with a repository" do
+      it "returns true" do
         subject.project = project
         data = Gitlab::DataBuilder::Push.build_sample(project, user)
 
         expect(Slack::Notifier).to receive(:new)
-         .with(webhook_url, {})
-         .and_return(
-           double(:slack_service).as_null_object
-         )
+          .with(webhook_url, {})
+          .and_return(
+            double(:slack_service).as_null_object
+          )
 
         expect(chat_service.execute(data)).to be true
       end
     end
 
-    context 'with an empty repository' do
-      it 'returns true' do
+    context "with an empty repository" do
+      it "returns true" do
         subject.project = create(:project, :empty_repo)
         data = Gitlab::DataBuilder::Push.build_sample(subject.project, user)
 
         expect(Slack::Notifier).to receive(:new)
-         .with(webhook_url, {})
-         .and_return(
-           double(:slack_service).as_null_object
-         )
+          .with(webhook_url, {})
+          .and_return(
+            double(:slack_service).as_null_object
+          )
 
         expect(chat_service.execute(data)).to be true
       end

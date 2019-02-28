@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Discussions::UpdateDiffPositionService do
   let(:project) { create(:project, :repository) }
@@ -150,7 +150,7 @@ describe Discussions::UpdateDiffPositionService do
       )
     end
 
-    shared_examples 'outdated diff note' do
+    shared_examples "outdated diff note" do
       it "doesn't update the position" do
         subject.execute(discussion)
 
@@ -158,7 +158,7 @@ describe Discussions::UpdateDiffPositionService do
         expect(discussion.position).to eq(old_position)
       end
 
-      it 'sets the change position' do
+      it "sets the change position" do
         subject.execute(discussion)
 
         change_position = discussion.change_position
@@ -168,9 +168,10 @@ describe Discussions::UpdateDiffPositionService do
         expect(change_position.formatter.new_line).to be_nil
       end
 
-      it 'creates a system discussion' do
+      it "creates a system discussion" do
         expect(SystemNoteService).to receive(:diff_discussion_outdated).with(
-          discussion, project, current_user, instance_of(Gitlab::Diff::Position))
+          discussion, project, current_user, instance_of(Gitlab::Diff::Position)
+        )
 
         subject.execute(discussion)
       end
@@ -187,12 +188,12 @@ describe Discussions::UpdateDiffPositionService do
         expect(discussion.position.formatter.new_line).to eq(22)
       end
 
-      context 'when the resolve_outdated_diff_discussions setting is set' do
+      context "when the resolve_outdated_diff_discussions setting is set" do
         before do
           project.update!(resolve_outdated_diff_discussions: true)
         end
 
-        it 'does not resolve the discussion' do
+        it "does not resolve the discussion" do
           subject.execute(discussion)
 
           expect(discussion).not_to be_resolved
@@ -204,21 +205,21 @@ describe Discussions::UpdateDiffPositionService do
     context "when the diff line has changed" do
       let(:line) { 9 }
 
-      include_examples 'outdated diff note'
+      include_examples "outdated diff note"
 
-      context 'when the resolve_outdated_diff_discussions setting is set' do
+      context "when the resolve_outdated_diff_discussions setting is set" do
         before do
           project.update!(resolve_outdated_diff_discussions: true)
         end
 
-        it 'sets resolves the discussion and sets resolved_by_push' do
+        it "sets resolves the discussion and sets resolved_by_push" do
           subject.execute(discussion)
 
           expect(discussion).to be_resolved
           expect(discussion).to be_resolved_by_push
         end
 
-        include_examples 'outdated diff note'
+        include_examples "outdated diff note"
       end
     end
   end

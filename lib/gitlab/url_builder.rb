@@ -42,12 +42,12 @@ module Gitlab
     end
 
     def commit_url(opts = {})
-      return '' if object.project.nil?
+      return "" if object.project.nil?
 
       namespace_project_commit_url({
         namespace_id: object.project.namespace,
         project_id: object.project,
-        id: object.id
+        id: object.id,
       }.merge!(opts))
     end
 

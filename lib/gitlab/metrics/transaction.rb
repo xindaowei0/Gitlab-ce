@@ -7,12 +7,12 @@ module Gitlab
       include Gitlab::Metrics::Methods
 
       # base labels shared among all transactions
-      BASE_LABELS = { controller: nil, action: nil }.freeze
+      BASE_LABELS = {controller: nil, action: nil}.freeze
 
       THREAD_KEY = :_gitlab_metrics_transaction
 
       # The series to store events (e.g. Git pushes) in.
-      EVENT_SERIES = 'events'.freeze
+      EVENT_SERIES = "events"
 
       attr_reader :tags, :values, :method, :metrics
 
@@ -75,8 +75,8 @@ module Gitlab
       # event_name - The name of the event (e.g. "git_push").
       # tags - A set of tags to attach to the event.
       def add_event(event_name, tags = {})
-        self.class.transaction_metric(event_name, :counter, prefix: 'event_', use_feature_flag: true, tags: tags).increment(tags.merge(labels))
-        @metrics << Metric.new(EVENT_SERIES, { count: 1 }, tags.merge(event: event_name), :event)
+        self.class.transaction_metric(event_name, :counter, prefix: "event_", use_feature_flag: true, tags: tags).increment(tags.merge(labels))
+        @metrics << Metric.new(EVENT_SERIES, {count: 1}, tags.merge(event: event_name), :event)
       end
 
       # Returns a MethodCall object for the given name.
@@ -104,13 +104,13 @@ module Gitlab
       end
 
       def track_self
-        values = { duration: duration_milliseconds, allocated_memory: allocated_memory }
+        values = {duration: duration_milliseconds, allocated_memory: allocated_memory}
 
         @values.each do |name, value|
           values[name] = value
         end
 
-        add_metric('transactions', values, @tags)
+        add_metric("transactions", values, @tags)
       end
 
       def submit
@@ -120,12 +120,12 @@ module Gitlab
           submit << method.to_metric if method.above_threshold?
         end
 
-        submit_hashes = submit.map do |metric|
+        submit_hashes = submit.map { |metric|
           hash = metric.to_hash
           hash[:tags][:action] ||= action if action && !metric.event?
 
           hash
-        end
+        }
 
         ::Gitlab::Metrics.submit_metrics(submit_hashes)
       end
@@ -140,13 +140,13 @@ module Gitlab
       end
 
       define_histogram :gitlab_transaction_duration_seconds do
-        docstring 'Transaction duration'
+        docstring "Transaction duration"
         base_labels BASE_LABELS
         buckets [0.1, 0.25, 0.5, 1.0, 2.5, 5.0]
       end
 
       define_histogram :gitlab_transaction_allocated_memory_bytes do
-        docstring 'Transaction allocated memory bytes'
+        docstring "Transaction allocated memory bytes"
         base_labels BASE_LABELS
         buckets [100, 1000, 10000, 100000, 1000000, 10000000]
         with_feature :prometheus_metrics_transaction_allocated_memory

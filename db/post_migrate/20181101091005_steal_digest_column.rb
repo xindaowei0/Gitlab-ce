@@ -8,7 +8,7 @@ class StealDigestColumn < ActiveRecord::Migration[5.0]
   disable_ddl_transaction!
 
   def up
-    Gitlab::BackgroundMigration.steal('DigestColumn')
+    Gitlab::BackgroundMigration.steal("DigestColumn")
   end
 
   def down

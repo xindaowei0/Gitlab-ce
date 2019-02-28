@@ -1,9 +1,9 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'Subgroup Issuables', :js, :nested_groups do
-  let!(:group)    { create(:group, name: 'group') }
-  let!(:subgroup) { create(:group, parent: group, name: 'subgroup') }
-  let!(:project)  { create(:project, namespace: subgroup, name: 'project') }
+describe "Subgroup Issuables", :js, :nested_groups do
+  let!(:group)    { create(:group, name: "group") }
+  let!(:subgroup) { create(:group, parent: group, name: "subgroup") }
+  let!(:project)  { create(:project, namespace: subgroup, name: "project") }
   let(:user)      { create(:user) }
 
   before do
@@ -11,21 +11,21 @@ describe 'Subgroup Issuables', :js, :nested_groups do
     sign_in user
   end
 
-  it 'shows the full subgroup title when issues index page is empty' do
+  it "shows the full subgroup title when issues index page is empty" do
     visit project_issues_path(project)
 
     expect_to_have_full_subgroup_title
   end
 
-  it 'shows the full subgroup title when merge requests index page is empty' do
+  it "shows the full subgroup title when merge requests index page is empty" do
     visit project_merge_requests_path(project)
 
     expect_to_have_full_subgroup_title
   end
 
   def expect_to_have_full_subgroup_title
-    title = find('.breadcrumbs-links')
+    title = find(".breadcrumbs-links")
 
-    expect(title).to have_content 'group subgroup project'
+    expect(title).to have_content "group subgroup project"
   end
 end

@@ -1,15 +1,15 @@
-require 'rake_helper'
+require "rake_helper"
 
-describe 'gitlab:uploads:migrate rake tasks' do
+describe "gitlab:uploads:migrate rake tasks" do
   let(:model_class) { nil }
   let(:uploader_class) { nil }
   let(:mounted_as) { nil }
   let(:batch_size) { 3 }
 
   before do
-    stub_env('BATCH', batch_size.to_s)
+    stub_env("BATCH", batch_size.to_s)
     stub_uploads_object_storage(uploader_class)
-    Rake.application.rake_require 'tasks/gitlab/uploads/migrate'
+    Rake.application.rake_require "tasks/gitlab/uploads/migrate"
 
     allow(ObjectStorage::MigrateUploadsWorker).to receive(:perform_async)
   end
@@ -19,11 +19,11 @@ describe 'gitlab:uploads:migrate rake tasks' do
     run_rake_task("gitlab:uploads:migrate", *args)
   end
 
-  shared_examples 'enqueue jobs in batch' do |batch:|
+  shared_examples "enqueue jobs in batch" do |batch:|
     it do
       expect(ObjectStorage::MigrateUploadsWorker)
         .to receive(:perform_async).exactly(batch).times
-              .and_return("A fake job.")
+        .and_return("A fake job.")
 
       run
     end
@@ -37,7 +37,7 @@ describe 'gitlab:uploads:migrate rake tasks' do
       let(:model_class) { Project }
       let!(:projects) { create_list(:project, 10, :with_avatar) }
 
-      it_behaves_like 'enqueue jobs in batch', batch: 4
+      it_behaves_like "enqueue jobs in batch", batch: 4
     end
 
     context "for Group" do
@@ -47,7 +47,7 @@ describe 'gitlab:uploads:migrate rake tasks' do
         create_list(:group, 10, :with_avatar)
       end
 
-      it_behaves_like 'enqueue jobs in batch', batch: 4
+      it_behaves_like "enqueue jobs in batch", batch: 4
     end
 
     context "for User" do
@@ -57,7 +57,7 @@ describe 'gitlab:uploads:migrate rake tasks' do
         create_list(:user, 10, :with_avatar)
       end
 
-      it_behaves_like 'enqueue jobs in batch', batch: 4
+      it_behaves_like "enqueue jobs in batch", batch: 4
     end
   end
 
@@ -72,7 +72,7 @@ describe 'gitlab:uploads:migrate rake tasks' do
         create_list(:note, 10, :with_attachment)
       end
 
-      it_behaves_like 'enqueue jobs in batch', batch: 4
+      it_behaves_like "enqueue jobs in batch", batch: 4
     end
 
     context "for Appearance" do
@@ -83,8 +83,8 @@ describe 'gitlab:uploads:migrate rake tasks' do
         create(:appearance, :with_logos)
       end
 
-      %i(logo header_logo).each do |mount|
-        it_behaves_like 'enqueue jobs in batch', batch: 1 do
+      %i[logo header_logo].each do |mount|
+        it_behaves_like "enqueue jobs in batch", batch: 1 do
           let(:mounted_as) { mount }
         end
       end
@@ -98,11 +98,11 @@ describe 'gitlab:uploads:migrate rake tasks' do
     before do
       create_list(:project, 10) do |model|
         uploader_class.new(model)
-          .store!(fixture_file_upload('spec/fixtures/doc_sample.txt'))
+          .store!(fixture_file_upload("spec/fixtures/doc_sample.txt"))
       end
     end
 
-    it_behaves_like 'enqueue jobs in batch', batch: 4
+    it_behaves_like "enqueue jobs in batch", batch: 4
   end
 
   context "for PersonalFileUploader" do
@@ -112,11 +112,11 @@ describe 'gitlab:uploads:migrate rake tasks' do
     before do
       create_list(:personal_snippet, 10) do |model|
         uploader_class.new(model)
-          .store!(fixture_file_upload('spec/fixtures/doc_sample.txt'))
+          .store!(fixture_file_upload("spec/fixtures/doc_sample.txt"))
       end
     end
 
-    it_behaves_like 'enqueue jobs in batch', batch: 4
+    it_behaves_like "enqueue jobs in batch", batch: 4
   end
 
   context "for NamespaceFileUploader" do
@@ -126,10 +126,10 @@ describe 'gitlab:uploads:migrate rake tasks' do
     before do
       create_list(:snippet, 10) do |model|
         uploader_class.new(model)
-          .store!(fixture_file_upload('spec/fixtures/doc_sample.txt'))
+          .store!(fixture_file_upload("spec/fixtures/doc_sample.txt"))
       end
     end
 
-    it_behaves_like 'enqueue jobs in batch', batch: 4
+    it_behaves_like "enqueue jobs in batch", batch: 4
   end
 end

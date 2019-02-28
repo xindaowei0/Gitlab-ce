@@ -1,5 +1,6 @@
 # frozen_string_literal: true
-require_relative '../../spec_helpers'
+
+require_relative "../../spec_helpers"
 
 module RuboCop
   module Cop
@@ -9,7 +10,7 @@ module RuboCop
       class Union < RuboCop::Cop::Cop
         include SpecHelpers
 
-        MSG = 'Use the `FromUnion` concern, instead of using `Gitlab::SQL::Union` directly'
+        MSG = "Use the `FromUnion` concern, instead of using `Gitlab::SQL::Union` directly"
 
         def_node_matcher :raw_union?, <<~PATTERN
           (send (const (const (const nil? :Gitlab) :SQL) :Union) :new ...)

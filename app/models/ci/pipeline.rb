@@ -19,21 +19,21 @@ module Ci
 
     belongs_to :project, inverse_of: :all_pipelines
     belongs_to :user
-    belongs_to :auto_canceled_by, class_name: 'Ci::Pipeline'
-    belongs_to :pipeline_schedule, class_name: 'Ci::PipelineSchedule'
-    belongs_to :merge_request, class_name: 'MergeRequest'
+    belongs_to :auto_canceled_by, class_name: "Ci::Pipeline"
+    belongs_to :pipeline_schedule, class_name: "Ci::PipelineSchedule"
+    belongs_to :merge_request, class_name: "MergeRequest"
 
     has_internal_id :iid, scope: :project, presence: false, init: ->(s) do
       s&.project&.all_pipelines&.maximum(:iid) || s&.project&.all_pipelines&.count
     end
 
     has_many :stages, -> { order(position: :asc) }, inverse_of: :pipeline
-    has_many :statuses, class_name: 'CommitStatus', foreign_key: :commit_id, inverse_of: :pipeline
+    has_many :statuses, class_name: "CommitStatus", foreign_key: :commit_id, inverse_of: :pipeline
     has_many :processables, -> { processables },
-             class_name: 'CommitStatus', foreign_key: :commit_id, inverse_of: :pipeline
+      class_name: "CommitStatus", foreign_key: :commit_id, inverse_of: :pipeline
     has_many :builds, foreign_key: :commit_id, inverse_of: :pipeline
     has_many :trigger_requests, dependent: :destroy, foreign_key: :commit_id # rubocop:disable Cop/ActiveRecordDependent
-    has_many :variables, class_name: 'Ci::PipelineVariable'
+    has_many :variables, class_name: "Ci::PipelineVariable"
     has_many :deployments, through: :builds
     has_many :environments, -> { distinct }, through: :deployments
 
@@ -41,31 +41,31 @@ module Ci
     # the merge request's latest commit.
     has_many :merge_requests, foreign_key: "head_pipeline_id"
 
-    has_many :pending_builds, -> { pending }, foreign_key: :commit_id, class_name: 'Ci::Build'
-    has_many :retryable_builds, -> { latest.failed_or_canceled.includes(:project) }, foreign_key: :commit_id, class_name: 'Ci::Build'
-    has_many :cancelable_statuses, -> { cancelable }, foreign_key: :commit_id, class_name: 'CommitStatus'
-    has_many :manual_actions, -> { latest.manual_actions.includes(:project) }, foreign_key: :commit_id, class_name: 'Ci::Build'
-    has_many :scheduled_actions, -> { latest.scheduled_actions.includes(:project) }, foreign_key: :commit_id, class_name: 'Ci::Build'
-    has_many :artifacts, -> { latest.with_artifacts_not_expired.includes(:project) }, foreign_key: :commit_id, class_name: 'Ci::Build'
+    has_many :pending_builds, -> { pending }, foreign_key: :commit_id, class_name: "Ci::Build"
+    has_many :retryable_builds, -> { latest.failed_or_canceled.includes(:project) }, foreign_key: :commit_id, class_name: "Ci::Build"
+    has_many :cancelable_statuses, -> { cancelable }, foreign_key: :commit_id, class_name: "CommitStatus"
+    has_many :manual_actions, -> { latest.manual_actions.includes(:project) }, foreign_key: :commit_id, class_name: "Ci::Build"
+    has_many :scheduled_actions, -> { latest.scheduled_actions.includes(:project) }, foreign_key: :commit_id, class_name: "Ci::Build"
+    has_many :artifacts, -> { latest.with_artifacts_not_expired.includes(:project) }, foreign_key: :commit_id, class_name: "Ci::Build"
 
-    has_many :auto_canceled_pipelines, class_name: 'Ci::Pipeline', foreign_key: 'auto_canceled_by_id'
-    has_many :auto_canceled_jobs, class_name: 'CommitStatus', foreign_key: 'auto_canceled_by_id'
+    has_many :auto_canceled_pipelines, class_name: "Ci::Pipeline", foreign_key: "auto_canceled_by_id"
+    has_many :auto_canceled_jobs, class_name: "CommitStatus", foreign_key: "auto_canceled_by_id"
 
-    has_one :chat_data, class_name: 'Ci::PipelineChatData'
+    has_one :chat_data, class_name: "Ci::PipelineChatData"
 
     accepts_nested_attributes_for :variables, reject_if: :persisted?
 
     delegate :id, to: :project, prefix: true
     delegate :full_path, to: :project, prefix: true
 
-    validates :sha, presence: { unless: :importing? }
-    validates :ref, presence: { unless: :importing? }
-    validates :merge_request, presence: { if: :merge_request? }
-    validates :merge_request, absence: { unless: :merge_request? }
-    validates :tag, inclusion: { in: [false], if: :merge_request? }
-    validates :status, presence: { unless: :importing? }
+    validates :sha, presence: {unless: :importing?}
+    validates :ref, presence: {unless: :importing?}
+    validates :merge_request, presence: {if: :merge_request?}
+    validates :merge_request, absence: {unless: :merge_request?}
+    validates :tag, inclusion: {in: [false], if: :merge_request?}
+    validates :status, presence: {unless: :importing?}
     validate :valid_commit_sha, unless: :importing?
-    validates :source, exclusion: { in: %w(unknown), unless: :importing? }, on: :create
+    validates :source, exclusion: {in: %w[unknown], unless: :importing?}, on: :create
 
     after_create :keep_around_commits, unless: :importing?
 
@@ -178,15 +178,15 @@ module Ci
     scope :ci_sources, -> { where(config_source: ci_sources_values) }
 
     scope :sort_by_merge_request_pipelines, -> do
-      sql = 'CASE ci_pipelines.source WHEN (?) THEN 0 ELSE 1 END, ci_pipelines.id DESC'
+      sql = "CASE ci_pipelines.source WHEN (?) THEN 0 ELSE 1 END, ci_pipelines.id DESC"
       query = ActiveRecord::Base.send(:sanitize_sql_array, [sql, sources[:merge_request]]) # rubocop:disable GitlabSecurity/PublicSend
 
       order(query)
     end
 
-    scope :for_user, -> (user) { where(user: user) }
+    scope :for_user, ->(user) { where(user: user) }
 
-    scope :for_merge_request, -> (merge_request, ref, sha) do
+    scope :for_merge_request, ->(merge_request, ref, sha) do
       ##
       # We have to filter out unrelated MR pipelines.
       # When merge request is empty, it selects general pipelines, such as push sourced pipelines.
@@ -195,19 +195,19 @@ module Ci
         .sort_by_merge_request_pipelines
     end
 
-    scope :triggered_by_merge_request, -> (merge_request) do
+    scope :triggered_by_merge_request, ->(merge_request) do
       where(source: :merge_request, merge_request: merge_request)
     end
 
-    scope :detached_merge_request_pipelines, -> (merge_request) do
+    scope :detached_merge_request_pipelines, ->(merge_request) do
       triggered_by_merge_request(merge_request).where(target_sha: nil)
     end
 
-    scope :merge_request_pipelines, -> (merge_request) do
+    scope :merge_request_pipelines, ->(merge_request) do
       triggered_by_merge_request(merge_request).where.not(target_sha: nil)
     end
 
-    scope :mergeable_merge_request_pipelines, -> (merge_request) do
+    scope :mergeable_merge_request_pipelines, ->(merge_request) do
       triggered_by_merge_request(merge_request).where(target_sha: merge_request.target_branch_sha)
     end
 
@@ -283,7 +283,7 @@ module Ci
     end
 
     def self.latest_successful_ids_per_project
-      success.group(:project_id).select('max(id) as id')
+      success.group(:project_id).select("max(id) as id")
     end
 
     def self.truncate_sha(sha)
@@ -337,7 +337,7 @@ module Ci
     def ordered_stages
       return legacy_stages unless complete?
 
-      if Feature.enabled?('ci_pipeline_persisted_stages', default_enabled: true)
+      if Feature.enabled?("ci_pipeline_persisted_stages", default_enabled: true)
         stages
       else
         legacy_stages
@@ -348,15 +348,15 @@ module Ci
       # TODO, this needs refactoring, see gitlab-ce#26481.
 
       stages_query = statuses
-        .group('stage').select(:stage).order('max(stage_idx)')
+        .group("stage").select(:stage).order("max(stage_idx)")
 
-      status_sql = statuses.latest.where('stage=sg.stage').status_sql
+      status_sql = statuses.latest.where("stage=sg.stage").status_sql
 
-      warnings_sql = statuses.latest.select('COUNT(*)')
-        .where('stage=sg.stage').failed_but_allowed.to_sql
+      warnings_sql = statuses.latest.select("COUNT(*)")
+        .where("stage=sg.stage").failed_but_allowed.to_sql
 
       stages_with_statuses = CommitStatus.from(stages_query, :sg)
-        .pluck('sg.stage', status_sql, "(#{warnings_sql})")
+        .pluck("sg.stage", status_sql, "(#{warnings_sql})")
 
       stages_with_statuses.map do |stage|
         Ci::LegacyStage.new(self, Hash[%i[name status warnings].zip(stage)])
@@ -364,8 +364,8 @@ module Ci
     end
 
     def valid_commit_sha
-      if self.sha == Gitlab::Git::BLANK_SHA
-        self.errors.add(:sha, " cant be 00000000 (branch removal)")
+      if sha == Gitlab::Git::BLANK_SHA
+        errors.add(:sha, " cant be 00000000 (branch removal)")
       end
     end
 
@@ -478,7 +478,7 @@ module Ci
     def coverage
       coverage_array = statuses.latest.map(&:coverage).compact
       if coverage_array.size >= 1
-        '%.2f' % (coverage_array.reduce(:+) / coverage_array.size)
+        "%.2f" % (coverage_array.reduce(:+) / coverage_array.size)
       end
     end
 
@@ -486,9 +486,9 @@ module Ci
       return [] unless config_processor
 
       strong_memoize(:stage_seeds) do
-        seeds = config_processor.stages_attributes.map do |attributes|
+        seeds = config_processor.stages_attributes.map { |attributes|
           Gitlab::Ci::Pipeline::Seed::Stage.new(self, attributes)
-        end
+        }
 
         seeds.select(&:included?)
       end
@@ -533,13 +533,13 @@ module Ci
       return @config_processor if defined?(@config_processor)
 
       @config_processor ||= begin
-        ::Gitlab::Ci::YamlProcessor.new(ci_yaml_file, { project: project, sha: sha, user: user })
-      rescue Gitlab::Ci::YamlProcessor::ValidationError => e
-        self.yaml_errors = e.message
-        nil
-      rescue
-        self.yaml_errors = 'Undefined error'
-        nil
+        ::Gitlab::Ci::YamlProcessor.new(ci_yaml_file, {project: project, sha: sha, user: user})
+                            rescue Gitlab::Ci::YamlProcessor::ValidationError => e
+                              self.yaml_errors = e.message
+                              nil
+                            rescue
+                              self.yaml_errors = "Undefined error"
+                              nil
       end
     end
 
@@ -547,7 +547,7 @@ module Ci
       return unless repository_source? || unknown_source?
 
       if project.ci_config_path.blank?
-        '.gitlab-ci.yml'
+        ".gitlab-ci.yml"
       else
         project.ci_config_path
       end
@@ -583,7 +583,7 @@ module Ci
       notes.each do |note|
         note[:id] = nil
         note[:commit_id] = sha
-        note[:noteable_id] = self['id']
+        note[:noteable_id] = self["id"]
         note.save!
       end
     end
@@ -601,18 +601,18 @@ module Ci
     def update_status
       retry_optimistic_lock(self) do
         case latest_builds_status.to_s
-        when 'created' then nil
-        when 'pending' then enqueue
-        when 'running' then run
-        when 'success' then succeed
-        when 'failed' then drop
-        when 'canceled' then cancel
-        when 'skipped' then skip
-        when 'manual' then block
-        when 'scheduled' then delay
+        when "created" then nil
+        when "pending" then enqueue
+        when "running" then run
+        when "success" then succeed
+        when "failed" then drop
+        when "canceled" then cancel
+        when "skipped" then skip
+        when "manual" then block
+        when "scheduled" then delay
         else
           raise HasStatus::UnknownStatusError,
-                "Unknown status `#{latest_builds_status}`"
+            "Unknown status `#{latest_builds_status}`"
         end
       end
     end
@@ -629,23 +629,23 @@ module Ci
       Gitlab::Ci::Variables::Collection.new.tap do |variables|
         break variables unless persisted?
 
-        variables.append(key: 'CI_PIPELINE_ID', value: id.to_s)
-        variables.append(key: 'CI_PIPELINE_URL', value: Gitlab::Routing.url_helpers.project_pipeline_url(project, self))
+        variables.append(key: "CI_PIPELINE_ID", value: id.to_s)
+        variables.append(key: "CI_PIPELINE_URL", value: Gitlab::Routing.url_helpers.project_pipeline_url(project, self))
       end
     end
 
     def predefined_variables
       Gitlab::Ci::Variables::Collection.new.tap do |variables|
-        variables.append(key: 'CI_PIPELINE_IID', value: iid.to_s)
-        variables.append(key: 'CI_CONFIG_PATH', value: ci_yaml_file_path)
-        variables.append(key: 'CI_PIPELINE_SOURCE', value: source.to_s)
-        variables.append(key: 'CI_COMMIT_MESSAGE', value: git_commit_message.to_s)
-        variables.append(key: 'CI_COMMIT_TITLE', value: git_commit_full_title.to_s)
-        variables.append(key: 'CI_COMMIT_DESCRIPTION', value: git_commit_description.to_s)
+        variables.append(key: "CI_PIPELINE_IID", value: iid.to_s)
+        variables.append(key: "CI_CONFIG_PATH", value: ci_yaml_file_path)
+        variables.append(key: "CI_PIPELINE_SOURCE", value: source.to_s)
+        variables.append(key: "CI_COMMIT_MESSAGE", value: git_commit_message.to_s)
+        variables.append(key: "CI_COMMIT_TITLE", value: git_commit_full_title.to_s)
+        variables.append(key: "CI_COMMIT_DESCRIPTION", value: git_commit_description.to_s)
 
         if merge_request? && merge_request
-          variables.append(key: 'CI_MERGE_REQUEST_SOURCE_BRANCH_SHA', value: source_sha.to_s)
-          variables.append(key: 'CI_MERGE_REQUEST_TARGET_BRANCH_SHA', value: target_sha.to_s)
+          variables.append(key: "CI_MERGE_REQUEST_SOURCE_BRANCH_SHA", value: source_sha.to_s)
+          variables.append(key: "CI_MERGE_REQUEST_TARGET_BRANCH_SHA", value: target_sha.to_s)
           variables.concat(merge_request.predefined_variables)
         end
       end
@@ -762,7 +762,7 @@ module Ci
       return unless project
 
       if project.auto_devops_enabled?
-        Gitlab::Template::GitlabCiYmlTemplate.find('Auto-DevOps').content
+        Gitlab::Template::GitlabCiYmlTemplate.find("Auto-DevOps").content
       end
     end
 
@@ -791,15 +791,15 @@ module Ci
     end
 
     def latest_builds_status
-      return 'failed' unless yaml_errors.blank?
+      return "failed" unless yaml_errors.blank?
 
-      statuses.latest.status || 'skipped'
+      statuses.latest.status || "skipped"
     end
 
     def keep_around_commits
       return unless project
 
-      project.repository.keep_around(self.sha, self.before_sha)
+      project.repository.keep_around(sha, before_sha)
     end
   end
 end

@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Clusters::ClusterPolicy, :models do
   let(:cluster) { create(:cluster, :project) }
@@ -6,8 +6,8 @@ describe Clusters::ClusterPolicy, :models do
   let(:user) { create(:user) }
   let(:policy) { described_class.new(user, cluster) }
 
-  describe 'rules' do
-    context 'when developer' do
+  describe "rules" do
+    context "when developer" do
       before do
         project.add_developer(user)
       end
@@ -16,7 +16,7 @@ describe Clusters::ClusterPolicy, :models do
       it { expect(policy).to be_disallowed :admin_cluster }
     end
 
-    context 'when maintainer' do
+    context "when maintainer" do
       before do
         project.add_maintainer(user)
       end
@@ -25,12 +25,12 @@ describe Clusters::ClusterPolicy, :models do
       it { expect(policy).to be_allowed :admin_cluster }
     end
 
-    context 'group cluster' do
+    context "group cluster" do
       let(:cluster) { create(:cluster, :group) }
       let(:group) { cluster.group }
       let(:project) { create(:project, namespace: group) }
 
-      context 'when group developer' do
+      context "when group developer" do
         before do
           group.add_developer(user)
         end
@@ -39,7 +39,7 @@ describe Clusters::ClusterPolicy, :models do
         it { expect(policy).to be_disallowed :admin_cluster }
       end
 
-      context 'when group maintainer' do
+      context "when group maintainer" do
         before do
           group.add_maintainer(user)
         end
@@ -48,7 +48,7 @@ describe Clusters::ClusterPolicy, :models do
         it { expect(policy).to be_allowed :admin_cluster }
       end
 
-      context 'when project maintainer' do
+      context "when project maintainer" do
         before do
           project.add_maintainer(user)
         end
@@ -57,7 +57,7 @@ describe Clusters::ClusterPolicy, :models do
         it { expect(policy).to be_disallowed :admin_cluster }
       end
 
-      context 'when project developer' do
+      context "when project developer" do
         before do
           project.add_developer(user)
         end

@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::QuickActions::CommandDefinition do
   subject { described_class.new(:command) }
@@ -168,70 +168,70 @@ describe Gitlab::QuickActions::CommandDefinition do
           end
         end
 
-        context 'when the command defines parse_params block' do
+        context "when the command defines parse_params block" do
           before do
             subject.parse_params_block = ->(raw) { raw.strip }
             subject.action_block = ->(parsed) { self.received_arg = parsed }
           end
 
-          it 'executes the command passing the parsed param' do
-            subject.execute(context, 'something   ')
+          it "executes the command passing the parsed param" do
+            subject.execute(context, "something   ")
 
-            expect(context.received_arg).to eq('something')
+            expect(context.received_arg).to eq("something")
           end
         end
       end
     end
   end
 
-  describe '#explain' do
-    context 'when the command is not available' do
+  describe "#explain" do
+    context "when the command is not available" do
       before do
         subject.condition_block = proc { false }
-        subject.explanation = 'Explanation'
+        subject.explanation = "Explanation"
       end
 
-      it 'returns nil' do
+      it "returns nil" do
         result = subject.explain({}, nil)
 
         expect(result).to be_nil
       end
     end
 
-    context 'when the explanation is a static string' do
+    context "when the explanation is a static string" do
       before do
-        subject.explanation = 'Explanation'
+        subject.explanation = "Explanation"
       end
 
-      it 'returns this static string' do
+      it "returns this static string" do
         result = subject.explain({}, nil)
 
-        expect(result).to eq 'Explanation'
+        expect(result).to eq "Explanation"
       end
     end
 
-    context 'when warning is set' do
+    context "when warning is set" do
       before do
-        subject.explanation = 'Explanation'
-        subject.warning = 'dangerous!'
+        subject.explanation = "Explanation"
+        subject.warning = "dangerous!"
       end
 
-      it 'returns this static string' do
+      it "returns this static string" do
         result = subject.explain({}, nil)
 
-        expect(result).to eq 'Explanation (dangerous!)'
+        expect(result).to eq "Explanation (dangerous!)"
       end
     end
 
-    context 'when the explanation is dynamic' do
+    context "when the explanation is dynamic" do
       before do
         subject.explanation = proc { |arg| "Dynamic #{arg}" }
       end
 
-      it 'invokes the proc' do
-        result = subject.explain({}, 'explanation')
+      it "invokes the proc" do
+        result = subject.explain({}, "explanation")
 
-        expect(result).to eq 'Dynamic explanation'
+        expect(result).to eq "Dynamic explanation"
       end
     end
   end

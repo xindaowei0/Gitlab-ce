@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class Projects::PagesController < Projects::ApplicationController
-  layout 'project_settings'
+  layout "project_settings"
 
   before_action :require_pages_enabled!
   before_action :authorize_read_pages!, only: [:show]
@@ -21,8 +21,8 @@ class Projects::PagesController < Projects::ApplicationController
     respond_to do |format|
       format.html do
         redirect_to project_pages_path(@project),
-                    status: 302,
-                    notice: 'Pages were removed'
+          status: 302,
+          notice: "Pages were removed"
       end
     end
   end
@@ -33,9 +33,9 @@ class Projects::PagesController < Projects::ApplicationController
     respond_to do |format|
       format.html do
         if result[:status] == :success
-          flash[:notice] = 'Your changes have been saved'
+          flash[:notice] = "Your changes have been saved"
         else
-          flash[:alert] = 'Something went wrong on our end'
+          flash[:alert] = "Something went wrong on our end"
         end
 
         redirect_to project_pages_path(@project)

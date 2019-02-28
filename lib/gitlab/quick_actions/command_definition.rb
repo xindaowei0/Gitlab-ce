@@ -10,9 +10,9 @@ module Gitlab
         @name = name
 
         @aliases = attributes[:aliases] || []
-        @description = attributes[:description] || ''
-        @warning = attributes[:warning] || ''
-        @explanation = attributes[:explanation] || ''
+        @description = attributes[:description] || ""
+        @warning = attributes[:warning] || ""
+        @explanation = attributes[:explanation] || ""
         @params = attributes[:params] || []
         @condition_block = attributes[:condition_block]
         @parse_params_block = attributes[:parse_params_block]
@@ -37,10 +37,10 @@ module Gitlab
         return unless available?(context)
 
         message = if explanation.respond_to?(:call)
-                    execute_block(explanation, context, arg)
-                  else
-                    explanation
-                  end
+          execute_block(explanation, context, arg)
+        else
+          explanation
+        end
 
         warning.empty? ? message : "#{message} (#{warning})"
       end
@@ -54,12 +54,20 @@ module Gitlab
       def to_h(context)
         desc = description
         if desc.respond_to?(:call)
-          desc = context.instance_exec(&desc) rescue ''
+          desc = begin
+                   context.instance_exec(&desc)
+                 rescue
+                   ""
+                 end
         end
 
         prms = params
         if prms.respond_to?(:call)
-          prms = Array(context.instance_exec(&prms)) rescue params
+          prms = begin
+                   Array(context.instance_exec(&prms))
+                 rescue
+                   params
+                 end
         end
 
         {
@@ -67,7 +75,7 @@ module Gitlab
           aliases: aliases,
           description: desc,
           warning: warning,
-          params: prms
+          params: prms,
         }
       end
 

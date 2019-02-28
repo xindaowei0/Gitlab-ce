@@ -20,7 +20,7 @@ module Gitlab
 
       def validate_po
         if parse_error = parse_po
-          return 'PO-syntax errors' => [parse_error]
+          return "PO-syntax errors" => [parse_error]
         end
 
         validate_entries
@@ -34,12 +34,12 @@ module Gitlab
         if entries.first[:msgid].empty?
           @metadata_entry = Gitlab::I18n::MetadataEntry.new(entries.shift)
         else
-          return 'Missing metadata entry.'
+          return "Missing metadata entry."
         end
 
-        @translation_entries = entries.map do |entry_data|
+        @translation_entries = entries.map { |entry_data|
           Gitlab::I18n::TranslationEntry.new(entry_data, metadata_entry.expected_forms)
-        end
+        }
 
         nil
       rescue SimplePoParser::ParserError => e
@@ -73,15 +73,15 @@ module Gitlab
 
       def validate_unescaped_chars(errors, entry)
         if entry.msgid_contains_unescaped_chars?
-          errors << 'contains unescaped `%`, escape it using `%%`'
+          errors << "contains unescaped `%`, escape it using `%%`"
         end
 
         if entry.plural_id_contains_unescaped_chars?
-          errors << 'plural id contains unescaped `%`, escape it using `%%`'
+          errors << "plural id contains unescaped `%`, escape it using `%%`"
         end
 
         if entry.translations_contain_unescaped_chars?
-          errors << 'translation contains unescaped `%`, escape it using `%%`'
+          errors << "translation contains unescaped `%`, escape it using `%%`"
         end
       end
 
@@ -91,21 +91,21 @@ module Gitlab
 
         if entry.has_plural? && entry.all_translations.size != metadata_entry.expected_forms
           errors << "should have #{metadata_entry.expected_forms} "\
-                    "#{'translations'.pluralize(metadata_entry.expected_forms)}"
+                    "#{"translations".pluralize(metadata_entry.expected_forms)}"
         end
       end
 
       def validate_newlines(errors, entry)
         if entry.msgid_has_multiple_lines?
-          errors << 'is defined over multiple lines, this breaks some tooling.'
+          errors << "is defined over multiple lines, this breaks some tooling."
         end
 
         if entry.plural_id_has_multiple_lines?
-          errors << 'plural is defined over multiple lines, this breaks some tooling.'
+          errors << "plural is defined over multiple lines, this breaks some tooling."
         end
 
         if entry.translations_have_multiple_lines?
-          errors << 'has translations defined over multiple lines, this breaks some tooling.'
+          errors << "has translations defined over multiple lines, this breaks some tooling."
         end
       end
 
@@ -160,11 +160,11 @@ module Gitlab
         used_variables = entry.msgid.scan(VARIABLE_REGEX)
         variables = fill_in_variables(used_variables)
 
-        translation = if entry.msgid.include?('|')
-                        FastGettext::Translation.s_(entry.msgid)
-                      else
-                        FastGettext::Translation._(entry.msgid)
-                      end
+        translation = if entry.msgid.include?("|")
+          FastGettext::Translation.s_(entry.msgid)
+        else
+          FastGettext::Translation._(entry.msgid)
+        end
 
         translation % variables if used_variables.any?
       end
@@ -207,9 +207,9 @@ module Gitlab
         # This calls the C function that defines the pluralization rule, it can
         # return a boolean (`false` represents 0, `true` represents 1) or an integer
         # that specifies the plural form to be used for the given number
-        pluralization_result = Gitlab::I18n.with_locale(locale) do
+        pluralization_result = Gitlab::I18n.with_locale(locale) {
           FastGettext.pluralisation_rule.call(counter)
-        end
+        }
 
         case pluralization_result
         when false
@@ -226,13 +226,12 @@ module Gitlab
           []
         elsif variables.any? { |variable| unnamed_variable?(variable) }
           variables.map do |variable|
-            variable == '%d' ? Random.rand(1000) : Gitlab::Utils.random_string
+            variable == "%d" ? Random.rand(1000) : Gitlab::Utils.random_string
           end
         else
-          variables.inject({}) do |hash, variable|
+          variables.each_with_object({}) do |variable, hash|
             variable_name = variable[/\w+/]
             hash[variable_name] = Gitlab::Utils.random_string
-            hash
           end
         end
       end
@@ -241,11 +240,11 @@ module Gitlab
         unnamed_variables, named_variables = variables.partition { |name| unnamed_variable?(name) }
 
         if unnamed_variables.any? && named_variables.any?
-          errors << 'is combining named variables with unnamed variables'
+          errors << "is combining named variables with unnamed variables"
         end
 
         if unnamed_variables.size > 1
-          errors << 'is combining multiple unnamed variables'
+          errors << "is combining multiple unnamed variables"
         end
       end
 
@@ -269,7 +268,7 @@ module Gitlab
       end
 
       def unnamed_variable?(variable_name)
-        !variable_name.start_with?('%{')
+        !variable_name.start_with?("%{")
       end
 
       def validate_flags(errors, entry)

@@ -25,7 +25,7 @@ namespace :gitlab do
         import_url: template.clone_url,
         namespace_id: admin.namespace.id,
         path: template.name,
-        skip_wiki: true
+        skip_wiki: true,
       }
 
       puts "Creating project for #{template.title}"
@@ -102,10 +102,10 @@ namespace :gitlab do
     Template.new(
       "https://gitlab.com/gitlab-org/Dockerfile.git",
       /(\.{1,2}|LICENSE|CONTRIBUTING.md|\.Dockerfile)\z/
-    )
+    ),
   ].freeze
 
   def vendor_directory
-    Rails.root.join('vendor')
+    Rails.root.join("vendor")
   end
 end

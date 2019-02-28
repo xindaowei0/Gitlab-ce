@@ -1,12 +1,12 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
-require 'rubocop'
-require 'parser/current'
-require_relative '../../rubocop/code_reuse_helpers'
+require "spec_helper"
+require "rubocop"
+require "parser/current"
+require_relative "../../rubocop/code_reuse_helpers"
 
 describe RuboCop::CodeReuseHelpers do
-  def parse_source(source, path = 'foo.rb')
+  def parse_source(source, path = "foo.rb")
     buffer = Parser::Source::Buffer.new(path)
     buffer.source = source
 
@@ -17,186 +17,186 @@ describe RuboCop::CodeReuseHelpers do
   end
 
   let(:cop) do
-    Class.new do
+    Class.new {
       include RuboCop::CodeReuseHelpers
-    end.new
+    }.new
   end
 
-  describe '#send_to_constant?' do
-    it 'returns true when sending to a constant' do
-      node = parse_source('Foo.bar')
+  describe "#send_to_constant?" do
+    it "returns true when sending to a constant" do
+      node = parse_source("Foo.bar")
 
       expect(cop.send_to_constant?(node)).to eq(true)
     end
 
-    it 'returns false when sending to something other than a constant' do
-      node = parse_source('10')
+    it "returns false when sending to something other than a constant" do
+      node = parse_source("10")
 
       expect(cop.send_to_constant?(node)).to eq(false)
     end
   end
 
-  describe '#send_receiver_name_ends_with?' do
-    it 'returns true when the receiver ends with a suffix' do
-      node = parse_source('FooFinder.new')
+  describe "#send_receiver_name_ends_with?" do
+    it "returns true when the receiver ends with a suffix" do
+      node = parse_source("FooFinder.new")
 
-      expect(cop.send_receiver_name_ends_with?(node, 'Finder')).to eq(true)
+      expect(cop.send_receiver_name_ends_with?(node, "Finder")).to eq(true)
     end
 
-    it 'returns false when the receiver is the same as a suffix' do
-      node = parse_source('Finder.new')
+    it "returns false when the receiver is the same as a suffix" do
+      node = parse_source("Finder.new")
 
-      expect(cop.send_receiver_name_ends_with?(node, 'Finder')).to eq(false)
+      expect(cop.send_receiver_name_ends_with?(node, "Finder")).to eq(false)
     end
   end
 
-  describe '#file_path_for_node' do
-    it 'returns the file path of a node' do
-      node = parse_source('10')
+  describe "#file_path_for_node" do
+    it "returns the file path of a node" do
+      node = parse_source("10")
       path = cop.file_path_for_node(node)
 
-      expect(path).to eq('foo.rb')
+      expect(path).to eq("foo.rb")
     end
   end
 
-  describe '#name_of_constant' do
-    it 'returns the name of a constant' do
-      node = parse_source('Foo')
+  describe "#name_of_constant" do
+    it "returns the name of a constant" do
+      node = parse_source("Foo")
 
       expect(cop.name_of_constant(node)).to eq(:Foo)
     end
   end
 
-  describe '#in_finder?' do
-    it 'returns true for a node in the finders directory' do
-      node = parse_source('10', Rails.root.join('app', 'finders', 'foo.rb'))
+  describe "#in_finder?" do
+    it "returns true for a node in the finders directory" do
+      node = parse_source("10", Rails.root.join("app", "finders", "foo.rb"))
 
       expect(cop.in_finder?(node)).to eq(true)
     end
 
-    it 'returns false for a node outside the finders directory' do
-      node = parse_source('10', Rails.root.join('app', 'foo', 'foo.rb'))
+    it "returns false for a node outside the finders directory" do
+      node = parse_source("10", Rails.root.join("app", "foo", "foo.rb"))
 
       expect(cop.in_finder?(node)).to eq(false)
     end
   end
 
-  describe '#in_model?' do
-    it 'returns true for a node in the models directory' do
-      node = parse_source('10', Rails.root.join('app', 'models', 'foo.rb'))
+  describe "#in_model?" do
+    it "returns true for a node in the models directory" do
+      node = parse_source("10", Rails.root.join("app", "models", "foo.rb"))
 
       expect(cop.in_model?(node)).to eq(true)
     end
 
-    it 'returns false for a node outside the models directory' do
-      node = parse_source('10', Rails.root.join('app', 'foo', 'foo.rb'))
+    it "returns false for a node outside the models directory" do
+      node = parse_source("10", Rails.root.join("app", "foo", "foo.rb"))
 
       expect(cop.in_model?(node)).to eq(false)
     end
   end
 
-  describe '#in_service_class?' do
-    it 'returns true for a node in the services directory' do
-      node = parse_source('10', Rails.root.join('app', 'services', 'foo.rb'))
+  describe "#in_service_class?" do
+    it "returns true for a node in the services directory" do
+      node = parse_source("10", Rails.root.join("app", "services", "foo.rb"))
 
       expect(cop.in_service_class?(node)).to eq(true)
     end
 
-    it 'returns false for a node outside the services directory' do
-      node = parse_source('10', Rails.root.join('app', 'foo', 'foo.rb'))
+    it "returns false for a node outside the services directory" do
+      node = parse_source("10", Rails.root.join("app", "foo", "foo.rb"))
 
       expect(cop.in_service_class?(node)).to eq(false)
     end
   end
 
-  describe '#in_presenter?' do
-    it 'returns true for a node in the presenters directory' do
-      node = parse_source('10', Rails.root.join('app', 'presenters', 'foo.rb'))
+  describe "#in_presenter?" do
+    it "returns true for a node in the presenters directory" do
+      node = parse_source("10", Rails.root.join("app", "presenters", "foo.rb"))
 
       expect(cop.in_presenter?(node)).to eq(true)
     end
 
-    it 'returns false for a node outside the presenters directory' do
-      node = parse_source('10', Rails.root.join('app', 'foo', 'foo.rb'))
+    it "returns false for a node outside the presenters directory" do
+      node = parse_source("10", Rails.root.join("app", "foo", "foo.rb"))
 
       expect(cop.in_presenter?(node)).to eq(false)
     end
   end
 
-  describe '#in_serializer?' do
-    it 'returns true for a node in the serializers directory' do
-      node = parse_source('10', Rails.root.join('app', 'serializers', 'foo.rb'))
+  describe "#in_serializer?" do
+    it "returns true for a node in the serializers directory" do
+      node = parse_source("10", Rails.root.join("app", "serializers", "foo.rb"))
 
       expect(cop.in_serializer?(node)).to eq(true)
     end
 
-    it 'returns false for a node outside the serializers directory' do
-      node = parse_source('10', Rails.root.join('app', 'foo', 'foo.rb'))
+    it "returns false for a node outside the serializers directory" do
+      node = parse_source("10", Rails.root.join("app", "foo", "foo.rb"))
 
       expect(cop.in_serializer?(node)).to eq(false)
     end
   end
 
-  describe '#in_worker?' do
-    it 'returns true for a node in the workers directory' do
-      node = parse_source('10', Rails.root.join('app', 'workers', 'foo.rb'))
+  describe "#in_worker?" do
+    it "returns true for a node in the workers directory" do
+      node = parse_source("10", Rails.root.join("app", "workers", "foo.rb"))
 
       expect(cop.in_worker?(node)).to eq(true)
     end
 
-    it 'returns false for a node outside the workers directory' do
-      node = parse_source('10', Rails.root.join('app', 'foo', 'foo.rb'))
+    it "returns false for a node outside the workers directory" do
+      node = parse_source("10", Rails.root.join("app", "foo", "foo.rb"))
 
       expect(cop.in_worker?(node)).to eq(false)
     end
   end
 
-  describe '#in_api?' do
-    it 'returns true for a node in the API directory' do
-      node = parse_source('10', Rails.root.join('lib', 'api', 'foo.rb'))
+  describe "#in_api?" do
+    it "returns true for a node in the API directory" do
+      node = parse_source("10", Rails.root.join("lib", "api", "foo.rb"))
 
       expect(cop.in_api?(node)).to eq(true)
     end
 
-    it 'returns false for a node outside the API directory' do
-      node = parse_source('10', Rails.root.join('lib', 'foo', 'foo.rb'))
+    it "returns false for a node outside the API directory" do
+      node = parse_source("10", Rails.root.join("lib", "foo", "foo.rb"))
 
       expect(cop.in_api?(node)).to eq(false)
     end
   end
 
-  describe '#in_directory?' do
-    it 'returns true for a directory in the CE app/ directory' do
-      node = parse_source('10', Rails.root.join('app', 'models', 'foo.rb'))
+  describe "#in_directory?" do
+    it "returns true for a directory in the CE app/ directory" do
+      node = parse_source("10", Rails.root.join("app", "models", "foo.rb"))
 
-      expect(cop.in_directory?(node, 'models')).to eq(true)
+      expect(cop.in_directory?(node, "models")).to eq(true)
     end
 
-    it 'returns true for a directory in the EE app/ directory' do
+    it "returns true for a directory in the EE app/ directory" do
       node =
-        parse_source('10', Rails.root.join('ee', 'app', 'models', 'foo.rb'))
+        parse_source("10", Rails.root.join("ee", "app", "models", "foo.rb"))
 
-      expect(cop.in_directory?(node, 'models')).to eq(true)
+      expect(cop.in_directory?(node, "models")).to eq(true)
     end
 
-    it 'returns false for a directory in the lib/ directory' do
+    it "returns false for a directory in the lib/ directory" do
       node =
-        parse_source('10', Rails.root.join('lib', 'models', 'foo.rb'))
+        parse_source("10", Rails.root.join("lib", "models", "foo.rb"))
 
-      expect(cop.in_directory?(node, 'models')).to eq(false)
+      expect(cop.in_directory?(node, "models")).to eq(false)
     end
   end
 
-  describe '#name_of_receiver' do
-    it 'returns the name of a send receiver' do
-      node = parse_source('Foo.bar')
+  describe "#name_of_receiver" do
+    it "returns the name of a send receiver" do
+      node = parse_source("Foo.bar")
 
-      expect(cop.name_of_receiver(node)).to eq('Foo')
+      expect(cop.name_of_receiver(node)).to eq("Foo")
     end
   end
 
-  describe '#each_class_method' do
-    it 'yields every class method to the supplied block' do
+  describe "#each_class_method" do
+    it "yields every class method to the supplied block" do
       node = parse_source(<<~RUBY)
         class Foo
           class << self
@@ -218,8 +218,8 @@ describe RuboCop::CodeReuseHelpers do
     end
   end
 
-  describe '#each_send_node' do
-    it 'yields every send node to the supplied block' do
+  describe "#each_send_node" do
+    it "yields every send node to the supplied block" do
       node = parse_source("foo\nbar")
       nodes = cop.each_send_node(node).to_a
 
@@ -229,8 +229,8 @@ describe RuboCop::CodeReuseHelpers do
     end
   end
 
-  describe '#disallow_send_to' do
-    it 'disallows sending a message to a constant' do
+  describe "#disallow_send_to" do
+    it "disallows sending a message to a constant" do
       def_node = parse_source(<<~RUBY)
         def foo
           FooFinder.new
@@ -241,9 +241,9 @@ describe RuboCop::CodeReuseHelpers do
 
       expect(cop)
         .to receive(:add_offense)
-        .with(send_node, location: :expression, message: 'oops')
+        .with(send_node, location: :expression, message: "oops")
 
-      cop.disallow_send_to(def_node, 'Finder', 'oops')
+      cop.disallow_send_to(def_node, "Finder", "oops")
     end
   end
 end

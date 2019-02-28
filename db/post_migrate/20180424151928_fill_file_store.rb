@@ -7,32 +7,32 @@ class FillFileStore < ActiveRecord::Migration[4.2]
 
   class JobArtifact < ActiveRecord::Base
     include EachBatch
-    self.table_name = 'ci_job_artifacts'
+    self.table_name = "ci_job_artifacts"
     BATCH_SIZE = 10_000
 
     def self.params_for_background_migration
-      yield self.where(file_store: nil), 'FillFileStoreJobArtifact', 5.minutes, BATCH_SIZE
+      yield where(file_store: nil), "FillFileStoreJobArtifact", 5.minutes, BATCH_SIZE
     end
   end
 
   class LfsObject < ActiveRecord::Base
     include EachBatch
-    self.table_name = 'lfs_objects'
+    self.table_name = "lfs_objects"
     BATCH_SIZE = 10_000
 
     def self.params_for_background_migration
-      yield self.where(file_store: nil), 'FillFileStoreLfsObject', 5.minutes, BATCH_SIZE
+      yield where(file_store: nil), "FillFileStoreLfsObject", 5.minutes, BATCH_SIZE
     end
   end
 
   class Upload < ActiveRecord::Base
     include EachBatch
-    self.table_name = 'uploads'
+    self.table_name = "uploads"
     self.inheritance_column = :_type_disabled # Disable STI
     BATCH_SIZE = 10_000
 
     def self.params_for_background_migration
-      yield self.where(store: nil), 'FillStoreUpload', 5.minutes, BATCH_SIZE
+      yield where(store: nil), "FillStoreUpload", 5.minutes, BATCH_SIZE
     end
   end
 

@@ -13,63 +13,63 @@ class RemoveSoftRemovedObjects < ActiveRecord::Migration[4.2]
     extend ActiveSupport::Concern
 
     included do
-      scope :soft_removed, -> { where('deleted_at IS NOT NULL') }
+      scope :soft_removed, -> { where("deleted_at IS NOT NULL") }
     end
   end
 
   class User < ActiveRecord::Base
-    self.table_name = 'users'
+    self.table_name = "users"
 
     include EachBatch
   end
 
   class Issue < ActiveRecord::Base
-    self.table_name = 'issues'
+    self.table_name = "issues"
 
     include EachBatch
     include SoftRemoved
   end
 
   class MergeRequest < ActiveRecord::Base
-    self.table_name = 'merge_requests'
+    self.table_name = "merge_requests"
 
     include EachBatch
     include SoftRemoved
   end
 
   class Namespace < ActiveRecord::Base
-    self.table_name = 'namespaces'
+    self.table_name = "namespaces"
 
     include EachBatch
     include SoftRemoved
 
     scope :soft_removed_personal, -> { soft_removed.where(type: nil) }
-    scope :soft_removed_group, -> { soft_removed.where(type: 'Group') }
+    scope :soft_removed_group, -> { soft_removed.where(type: "Group") }
   end
 
   class Route < ActiveRecord::Base
-    self.table_name = 'routes'
+    self.table_name = "routes"
 
     include EachBatch
     include SoftRemoved
   end
 
   class Project < ActiveRecord::Base
-    self.table_name = 'projects'
+    self.table_name = "projects"
 
     include EachBatch
     include SoftRemoved
   end
 
   class CiPipelineSchedule < ActiveRecord::Base
-    self.table_name = 'ci_pipeline_schedules'
+    self.table_name = "ci_pipeline_schedules"
 
     include EachBatch
     include SoftRemoved
   end
 
   class CiTrigger < ActiveRecord::Base
-    self.table_name = 'ci_triggers'
+    self.table_name = "ci_triggers"
 
     include EachBatch
     include SoftRemoved
@@ -118,7 +118,7 @@ class RemoveSoftRemovedObjects < ActiveRecord::Migration[4.2]
           model.table_name,
           [:deleted_at, :id],
           name: index_name,
-          where: 'deleted_at IS NOT NULL'
+          where: "deleted_at IS NOT NULL"
         )
       end
     end
@@ -159,8 +159,8 @@ class RemoveSoftRemovedObjects < ActiveRecord::Migration[4.2]
     admin_id = id_for_admin_user
 
     unless admin_id
-      say 'Not scheduling soft removed groups for removal as no admin user ' \
-        'could be found. You will need to remove any such groups manually.'
+      say "Not scheduling soft removed groups for removal as no admin user " \
+        "could be found. You will need to remove any such groups manually."
 
       return
     end
@@ -189,11 +189,11 @@ class RemoveSoftRemovedObjects < ActiveRecord::Migration[4.2]
   def remove_personal_routes
     namespaces = Namespace.select(1)
       .soft_removed
-      .where('namespaces.type IS NULL')
-      .where('routes.source_type = ?', 'Namespace')
-      .where('routes.source_id = namespaces.id')
+      .where("namespaces.type IS NULL")
+      .where("routes.source_type = ?", "Namespace")
+      .where("routes.source_id = namespaces.id")
 
-    Route.where('EXISTS (?)', namespaces).each_batch do |batch|
+    Route.where("EXISTS (?)", namespaces).each_batch do |batch|
       batch.delete_all
     end
   end

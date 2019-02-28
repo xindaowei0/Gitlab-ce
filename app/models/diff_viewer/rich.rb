@@ -6,8 +6,8 @@ module DiffViewer
 
     included do
       self.type = :rich
-      self.switcher_icon = 'file-text-o'
-      self.switcher_title = _('rendered diff')
+      self.switcher_icon = "file-text-o"
+      self.switcher_title = _("rendered diff")
     end
   end
 end

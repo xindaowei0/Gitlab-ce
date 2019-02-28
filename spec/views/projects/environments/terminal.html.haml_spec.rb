@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'projects/environments/terminal' do
+describe "projects/environments/terminal" do
   let!(:environment) { create(:environment, :with_review_app) }
 
   before do
@@ -10,23 +10,23 @@ describe 'projects/environments/terminal' do
     allow(view).to receive(:can?).and_return(true)
   end
 
-  context 'when environment has external URL' do
-    it 'shows external URL button' do
-      environment.update_attribute(:external_url, 'https://gitlab.com')
+  context "when environment has external URL" do
+    it "shows external URL button" do
+      environment.update_attribute(:external_url, "https://gitlab.com")
 
       render
 
-      expect(rendered).to have_link(nil, href: 'https://gitlab.com')
+      expect(rendered).to have_link(nil, href: "https://gitlab.com")
     end
   end
 
-  context 'when environment does not have external URL' do
-    it 'shows external URL button' do
+  context "when environment does not have external URL" do
+    it "shows external URL button" do
       environment.update_attribute(:external_url, nil)
 
       render
 
-      expect(rendered).not_to have_link(nil, href: 'https://gitlab.com')
+      expect(rendered).not_to have_link(nil, href: "https://gitlab.com")
     end
   end
 end

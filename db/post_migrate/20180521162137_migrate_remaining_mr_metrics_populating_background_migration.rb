@@ -3,13 +3,13 @@ class MigrateRemainingMrMetricsPopulatingBackgroundMigration < ActiveRecord::Mig
 
   DOWNTIME = false
   BATCH_SIZE = 5_000
-  MIGRATION = 'PopulateMergeRequestMetricsWithEventsData'
+  MIGRATION = "PopulateMergeRequestMetricsWithEventsData"
   DELAY_INTERVAL = 10.minutes
 
   disable_ddl_transaction!
 
   class MergeRequest < ActiveRecord::Base
-    self.table_name = 'merge_requests'
+    self.table_name = "merge_requests"
 
     include ::EachBatch
   end
@@ -34,9 +34,9 @@ class MigrateRemainingMrMetricsPopulatingBackgroundMigration < ActiveRecord::Mig
     # so this should take ~14 hours for all background migrations to complete.
     #
     queue_background_migration_jobs_by_range_at_intervals(relation,
-                                                          MIGRATION,
-                                                          DELAY_INTERVAL,
-                                                          batch_size: BATCH_SIZE)
+      MIGRATION,
+      DELAY_INTERVAL,
+      batch_size: BATCH_SIZE)
   end
 
   def down

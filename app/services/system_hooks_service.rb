@@ -11,7 +11,7 @@ class SystemHooksService
 
   def execute_hooks(data, hooks_scope = :all)
     SystemHook.hooks_for(hooks_scope).find_each do |hook|
-      hook.async_execute(data, 'system_hooks')
+      hook.async_execute(data, "system_hooks")
     end
 
     Gitlab::Plugin.execute_all_async(data)
@@ -23,15 +23,13 @@ class SystemHooksService
     data = {
       event_name: build_event_name(model, event),
       created_at: model.created_at&.xmlschema,
-      updated_at: model.updated_at&.xmlschema
+      updated_at: model.updated_at&.xmlschema,
     }
 
     case model
     when Key
-      data.merge!(
-        key: model.key,
-        id: model.id
-      )
+      data[:key] = model.key
+      data[:id] = model.id
 
       if model.user
         data[:username] = model.user.username
@@ -57,10 +55,8 @@ class SystemHooksService
       data.merge!(group_data(model))
 
       if event == :rename
-        data.merge!(
-          old_path: model.path_was,
-          old_full_path: model.full_path_was
-        )
+        data[:old_path] = model.path_was
+        data[:old_full_path] = model.full_path_was
       end
     when GroupMember
       data.merge!(group_member_data(model))
@@ -75,8 +71,8 @@ class SystemHooksService
       return "user_add_to_team"      if event == :create
       return "user_remove_from_team" if event == :destroy
     when GroupMember
-      return 'user_add_to_group'      if event == :create
-      return 'user_remove_from_group' if event == :destroy
+      return "user_add_to_group"      if event == :create
+      return "user_remove_from_group" if event == :destroy
     else
       "#{model.class.name.downcase}_#{event}"
     end
@@ -92,7 +88,7 @@ class SystemHooksService
       project_id: model.id,
       owner_name: owner.name,
       owner_email: owner.respond_to?(:email) ? owner.email : "",
-      project_visibility: model.visibility.downcase
+      project_visibility: model.visibility.downcase,
     }
   end
 
@@ -100,16 +96,16 @@ class SystemHooksService
     project = model.project || Project.unscoped.find(model.source_id)
 
     {
-      project_name:                 project.name,
-      project_path:                 project.path,
-      project_path_with_namespace:  project.full_path,
-      project_id:                   project.id,
-      user_username:                model.user.username,
-      user_name:                    model.user.name,
-      user_email:                   model.user.email,
-      user_id:                      model.user.id,
-      access_level:                 model.human_access,
-      project_visibility:           Project.visibility_levels.key(project.visibility_level_value).downcase
+      project_name: project.name,
+      project_path: project.path,
+      project_path_with_namespace: project.full_path,
+      project_id: project.id,
+      user_username: model.user.username,
+      user_name: model.user.name,
+      user_email: model.user.email,
+      user_id: model.user.id,
+      access_level: model.human_access,
+      project_visibility: Project.visibility_levels.key(project.visibility_level_value).downcase,
     }
   end
 
@@ -122,7 +118,7 @@ class SystemHooksService
       full_path: model.full_path,
       group_id: model.id,
       owner_name: owner.try(:name),
-      owner_email: owner.try(:email)
+      owner_email: owner.try(:email),
     }
   end
 
@@ -135,7 +131,7 @@ class SystemHooksService
       user_name: model.user.name,
       user_email: model.user.email,
       user_id: model.user.id,
-      group_access: model.human_access
+      group_access: model.human_access,
     }
   end
 
@@ -144,7 +140,7 @@ class SystemHooksService
       name: model.name,
       email: model.email,
       user_id: model.id,
-      username: model.username
+      username: model.username,
     }
   end
 end

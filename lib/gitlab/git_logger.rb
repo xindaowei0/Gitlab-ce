@@ -3,7 +3,7 @@
 module Gitlab
   class GitLogger < Gitlab::Logger
     def self.file_name_noext
-      'githost'
+      "githost"
     end
 
     def format_message(severity, timestamp, progname, msg)

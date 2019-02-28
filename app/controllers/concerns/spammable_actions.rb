@@ -14,7 +14,7 @@ module SpammableActions
     if SpamService.new(spammable).mark_as_spam!
       redirect_to spammable_path, notice: "#{spammable.spammable_entity_type.titlecase} was submitted to Akismet successfully."
     else
-      redirect_to spammable_path, alert: 'Error with Akismet. Please check the logs for more info.'
+      redirect_to spammable_path, alert: "Error with Akismet. Please check the logs for more info."
     end
   end
 
@@ -33,7 +33,7 @@ module SpammableActions
       ensure_spam_config_loaded!
 
       if params[:recaptcha_verification]
-        flash[:alert] = 'There was an error with the reCAPTCHA. Please solve the reCAPTCHA again.'
+        flash[:alert] = "There was an error with the reCAPTCHA. Please solve the reCAPTCHA again."
       end
 
       respond_to do |format|
@@ -42,10 +42,10 @@ module SpammableActions
         end
 
         format.json do
-          locals = { spammable: spammable, script: false, has_submit: false }
-          recaptcha_html = render_to_string(partial: 'shared/recaptcha_form', formats: :html, locals: locals)
+          locals = {spammable: spammable, script: false, has_submit: false}
+          recaptcha_html = render_to_string(partial: "shared/recaptcha_form", formats: :html, locals: locals)
 
-          render json: { recaptcha_html: recaptcha_html }
+          render json: {recaptcha_html: recaptcha_html}
         end
       end
     else
@@ -54,7 +54,7 @@ module SpammableActions
   end
 
   def spammable_params
-    default_params = { request: request }
+    default_params = {request: request}
 
     recaptcha_check = params[:recaptcha_verification] &&
       ensure_spam_config_loaded! &&
@@ -62,8 +62,8 @@ module SpammableActions
 
     return default_params unless recaptcha_check
 
-    { recaptcha_verified: true,
-      spam_log_id: params[:spam_log_id] }.merge(default_params)
+    {recaptcha_verified: true,
+     spam_log_id: params[:spam_log_id],}.merge(default_params)
   end
 
   def spammable

@@ -7,7 +7,7 @@ module QA
         module Settings
           def self.included(base)
             base.class_eval do
-              view 'app/views/layouts/nav/sidebar/_project.html.haml' do
+              view "app/views/layouts/nav/sidebar/_project.html.haml" do
                 element :settings_item
                 element :link_members_settings
               end
@@ -17,7 +17,7 @@ module QA
           def click_ci_cd_settings
             hover_settings do
               within_submenu do
-                click_link('CI / CD')
+                click_link("CI / CD")
               end
             end
           end
@@ -33,14 +33,14 @@ module QA
           def click_repository_settings
             hover_settings do
               within_submenu do
-                click_link('Repository')
+                click_link("Repository")
               end
             end
           end
 
           def go_to_settings
             within_sidebar do
-              click_on 'Settings'
+              click_on "Settings"
             end
           end
 

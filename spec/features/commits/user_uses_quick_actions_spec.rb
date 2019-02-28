@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
-require 'rails_helper'
+require "rails_helper"
 
-describe 'Commit > User uses quick actions', :js do
+describe "Commit > User uses quick actions", :js do
   include Spec::Support::Helpers::Features::NotesHelpers
   include RepoHelpers
 
@@ -17,15 +17,15 @@ describe 'Commit > User uses quick actions', :js do
     visit project_commit_path(project, commit.id)
   end
 
-  describe 'Tagging a commit' do
-    let(:tag_name) { 'v1.2.3' }
-    let(:tag_message) { 'Stable release' }
+  describe "Tagging a commit" do
+    let(:tag_name) { "v1.2.3" }
+    let(:tag_message) { "Stable release" }
     let(:truncated_commit_sha) { Commit.truncate_sha(commit.sha) }
 
-    it 'tags this commit' do
+    it "tags this commit" do
       add_note("/tag #{tag_name} #{tag_message}")
 
-      expect(page).to have_content 'Commands applied'
+      expect(page).to have_content "Commands applied"
       expect(page).to have_content "tagged commit #{truncated_commit_sha}"
       expect(page).to have_content tag_name
 
@@ -35,12 +35,12 @@ describe 'Commit > User uses quick actions', :js do
       expect(page).to have_content truncated_commit_sha
     end
 
-    describe 'preview', :js do
-      it 'removes quick action from note and explains it' do
+    describe "preview", :js do
+      it "removes quick action from note and explains it" do
         preview_note("/tag #{tag_name} #{tag_message}")
 
-        expect(page).not_to have_content '/tag'
-        expect(page).to have_content %{Tags this commit to #{tag_name} with "#{tag_message}"}
+        expect(page).not_to have_content "/tag"
+        expect(page).to have_content %(Tags this commit to #{tag_name} with "#{tag_message}")
         expect(page).to have_content tag_name
       end
     end

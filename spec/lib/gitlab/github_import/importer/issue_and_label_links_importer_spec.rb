@@ -1,8 +1,8 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::GithubImport::Importer::IssueAndLabelLinksImporter do
-  describe '#execute' do
-    it 'imports an issue and its labels' do
+  describe "#execute" do
+    it "imports an issue and its labels" do
       issue = double(:issue)
       project = double(:project)
       client = double(:client)

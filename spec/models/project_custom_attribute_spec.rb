@@ -1,11 +1,11 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe ProjectCustomAttribute do
-  describe 'assocations' do
+  describe "assocations" do
     it { is_expected.to belong_to(:project) }
   end
 
-  describe 'validations' do
+  describe "validations" do
     subject { build :project_custom_attribute }
 
     it { is_expected.to validate_presence_of(:project) }

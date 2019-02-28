@@ -3,8 +3,8 @@
 module Users
   class BuildService < BaseService
     delegate :user_default_internal_regex_enabled?,
-             :user_default_internal_regex_instance,
-             to: :'Gitlab::CurrentSettings.current_application_settings'
+      :user_default_internal_regex_instance,
+      to: :'Gitlab::CurrentSettings.current_application_settings'
 
     def initialize(current_user, params = {})
       @current_user = current_user
@@ -71,7 +71,7 @@ module Users
         :private_profile,
         :organization,
         :location,
-        :public_email
+        :public_email,
       ]
     end
 
@@ -83,7 +83,7 @@ module Users
         :password_automatically_set,
         :name,
         :password,
-        :username
+        :username,
       ]
     end
 
@@ -93,7 +93,8 @@ module Users
         user_params[:created_by_id] = current_user&.id
 
         if params[:reset_password]
-          user_params.merge!(force_random_password: true, password_expires_at: nil)
+          user_params[:force_random_password] = true
+          user_params[:password_expires_at] = nil
         end
       else
         allowed_signup_params = signup_params

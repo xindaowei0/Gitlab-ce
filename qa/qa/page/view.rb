@@ -1,4 +1,4 @@
-require 'pathname'
+require "pathname"
 
 module QA
   module Page
@@ -11,7 +11,7 @@ module QA
       end
 
       def pathname
-        @pathname ||= ::Pathname.new(::File.join(__dir__, '../../../', @path))
+        @pathname ||= ::Pathname.new(::File.join(__dir__, "../../../", @path))
           .cleanpath.expand_path
       end
 

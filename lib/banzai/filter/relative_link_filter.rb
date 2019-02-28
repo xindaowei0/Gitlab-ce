@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'uri'
+require "uri"
 
 module Banzai
   module Filter
@@ -20,13 +20,13 @@ module Banzai
         @uri_types = {}
         clear_memoization(:linkable_files)
 
-        doc.search('a:not(.gfm)').each do |el|
-          process_link_attr el.attribute('href')
+        doc.search("a:not(.gfm)").each do |el|
+          process_link_attr el.attribute("href")
         end
 
-        doc.css('img, video').each do |el|
-          process_link_attr el.attribute('src')
-          process_link_attr el.attribute('data-src')
+        doc.css("img, video").each do |el|
+          process_link_attr el.attribute("src")
+          process_link_attr el.attribute("data-src")
         end
 
         doc
@@ -42,9 +42,9 @@ module Banzai
 
       def process_link_attr(html_attr)
         return if html_attr.blank?
-        return if html_attr.value.start_with?('//')
+        return if html_attr.value.start_with?("//")
 
-        if html_attr.value.start_with?('/uploads/')
+        if html_attr.value.start_with?("/uploads/")
           process_link_to_upload_attr(html_attr)
         elsif linkable_files?
           process_link_to_repository_attr(html_attr)
@@ -55,7 +55,7 @@ module Banzai
         path_parts = [Addressable::URI.unescape(html_attr.value)]
 
         if group
-          path_parts.unshift(relative_url_root, 'groups', group.full_path, '-')
+          path_parts.unshift(relative_url_root, "groups", group.full_path, "-")
         elsif project
           path_parts.unshift(relative_url_root, project.full_path)
         else
@@ -92,9 +92,9 @@ module Banzai
           relative_url_root,
           project.full_path,
           uri_type(file_path),
-          Addressable::URI.escape(ref).gsub('#', '%23'),
-          Addressable::URI.escape(file_path)
-        ].compact.join('/').squeeze('/').chomp('/')
+          Addressable::URI.escape(ref).gsub("#", "%23"),
+          Addressable::URI.escape(file_path),
+        ].compact.join("/").squeeze("/").chomp("/")
 
         uri
       end
@@ -130,19 +130,19 @@ module Banzai
       def build_relative_path(path, request_path)
         return request_path if path.empty?
         return path unless request_path
-        return path[1..-1] if path.start_with?('/')
+        return path[1..-1] if path.start_with?("/")
 
-        parts = request_path.split('/')
+        parts = request_path.split("/")
         parts.pop if uri_type(request_path) != :tree
 
-        path.sub!(%r{\A\./}, '')
+        path.sub!(%r{\A\./}, "")
 
-        while path.start_with?('../')
+        while path.start_with?("../")
           parts.pop
-          path.sub!('../', '')
+          path.sub!("../", "")
         end
 
-        parts.push(path).join('/')
+        parts.push(path).join("/")
       end
 
       def file_exists?(path)
@@ -161,7 +161,7 @@ module Banzai
       end
 
       def relative_url_root
-        Gitlab.config.gitlab.relative_url_root.presence || '/'
+        Gitlab.config.gitlab.relative_url_root.presence || "/"
       end
 
       def ref

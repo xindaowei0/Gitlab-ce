@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class Projects::BadgesController < Projects::ApplicationController
-  layout 'project_settings'
+  layout "project_settings"
   before_action :authorize_admin_project!, only: [:index]
   before_action :no_cache_headers, except: [:index]
 
@@ -23,12 +23,12 @@ class Projects::BadgesController < Projects::ApplicationController
 
   def badge_layout
     case params[:style]
-    when 'flat'
-      'badge'
-    when 'flat-square'
-      'badge_flat-square'
+    when "flat"
+      "badge"
+    when "flat-square"
+      "badge_flat-square"
     else
-      'badge'
+      "badge"
     end
   end
 
@@ -36,7 +36,7 @@ class Projects::BadgesController < Projects::ApplicationController
     respond_to do |format|
       format.html { render_404 }
       format.svg do
-        render badge_layout, locals: { badge: badge.template }
+        render badge_layout, locals: {badge: badge.template}
       end
     end
   end

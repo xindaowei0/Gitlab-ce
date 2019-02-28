@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Groups::VariablesController do
   let(:group) { create(:group) }
@@ -9,17 +9,17 @@ describe Groups::VariablesController do
     group.add_maintainer(user)
   end
 
-  describe 'GET #show' do
+  describe "GET #show" do
     let!(:variable) { create(:ci_group_variable, group: group) }
 
     subject do
-      get :show, params: { group_id: group }, format: :json
+      get :show, params: {group_id: group}, format: :json
     end
 
-    include_examples 'GET #show lists all variables'
+    include_examples "GET #show lists all variables"
   end
 
-  describe 'PATCH #update' do
+  describe "PATCH #update" do
     let!(:variable) { create(:ci_group_variable, group: group) }
     let(:owner) { group }
 
@@ -27,11 +27,11 @@ describe Groups::VariablesController do
       patch :update,
         params: {
           group_id: group,
-          variables_attributes: variables_attributes
+          variables_attributes: variables_attributes,
         },
         format: :json
     end
 
-    include_examples 'PATCH #update updates variables'
+    include_examples "PATCH #update updates variables"
   end
 end

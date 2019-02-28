@@ -14,11 +14,11 @@ module ConfigurationHelper
   end
 
   def parsed_attributes(relation_name, attributes)
-    excluded_attributes = config_hash['excluded_attributes'][relation_name]
-    included_attributes = config_hash['included_attributes'][relation_name]
+    excluded_attributes = config_hash["excluded_attributes"][relation_name]
+    included_attributes = config_hash["included_attributes"][relation_name]
 
-    attributes = attributes - JSON[excluded_attributes.to_json] if excluded_attributes
-    attributes = attributes & JSON[included_attributes.to_json] if included_attributes
+    attributes -= JSON[excluded_attributes.to_json] if excluded_attributes
+    attributes &= JSON[included_attributes.to_json] if included_attributes
 
     attributes
   end

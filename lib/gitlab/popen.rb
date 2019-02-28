@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require 'fileutils'
-require 'open3'
+require "fileutils"
+require "open3"
 
 module Gitlab
   module Popen
@@ -23,15 +23,15 @@ module Gitlab
       end
 
       path ||= Dir.pwd
-      vars['PWD'] = path
-      options = { chdir: path }
+      vars["PWD"] = path
+      options = {chdir: path}
 
       unless File.directory?(path)
         FileUtils.mkdir_p(path)
       end
 
-      cmd_stdout = ''
-      cmd_stderr = ''
+      cmd_stdout = ""
+      cmd_stderr = ""
       cmd_status = nil
       start = Time.now
 

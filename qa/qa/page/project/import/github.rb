@@ -5,12 +5,12 @@ module QA
         class Github < Page::Base
           include Page::Component::Select2
 
-          view 'app/views/import/github/new.html.haml' do
-            element :personal_access_token_field, 'text_field_tag :personal_access_token' # rubocop:disable QA/ElementWithPattern
+          view "app/views/import/github/new.html.haml" do
+            element :personal_access_token_field, "text_field_tag :personal_access_token" # rubocop:disable QA/ElementWithPattern
             element :list_repos_button, "submit_tag _('List your GitHub repositories')" # rubocop:disable QA/ElementWithPattern
           end
 
-          view 'app/assets/javascripts/import_projects/components/provider_repo_table_row.vue' do
+          view "app/assets/javascripts/import_projects/components/provider_repo_table_row.vue" do
             element :project_import_row
             element :project_namespace_select
             element :project_path_field
@@ -18,11 +18,11 @@ module QA
           end
 
           def add_personal_access_token(personal_access_token)
-            fill_in 'personal_access_token', with: personal_access_token
+            fill_in "personal_access_token", with: personal_access_token
           end
 
           def list_repos
-            click_button 'List your GitHub repositories'
+            click_button "List your GitHub repositories"
           end
 
           def import!(full_path, name)
@@ -68,7 +68,7 @@ module QA
 
           def wait_for_success
             wait(max: 60, interval: 1.0, reload: false) do
-              page.has_content?('Done', wait: 1.0)
+              page.has_content?("Done", wait: 1.0)
             end
           end
         end

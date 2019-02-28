@@ -19,7 +19,7 @@ class Projects::MilestonesController < Projects::ApplicationController
   respond_to :html
 
   def index
-    @sort = params[:sort] || 'due_date_asc'
+    @sort = params[:sort] || "due_date_asc"
     @milestones = milestones.sort_by_attribute(@sort)
 
     respond_to do |format|
@@ -88,7 +88,7 @@ class Projects::MilestonesController < Projects::ApplicationController
         redirect_to project_milestones_path(project)
       end
       format.json do
-        render json: { url: project_milestones_path(project) }
+        render json: {url: project_milestones_path(project)}
       end
     end
   rescue Milestones::PromoteService::PromoteMilestoneError => error
@@ -96,7 +96,7 @@ class Projects::MilestonesController < Projects::ApplicationController
   end
 
   def flash_notice_for(milestone, group)
-    ''.html_safe + "#{milestone.title} promoted to " + view_context.link_to('<u>group milestone</u>'.html_safe, group_milestone_path(group, milestone.iid)) + '.'
+    "".html_safe + "#{milestone.title} promoted to " + view_context.link_to("<u>group milestone</u>".html_safe, group_milestone_path(group, milestone.iid)) + "."
   end
 
   def destroy

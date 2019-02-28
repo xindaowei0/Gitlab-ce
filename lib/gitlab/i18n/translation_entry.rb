@@ -41,10 +41,10 @@ module Gitlab
         return [] unless translated?
 
         @plural_translations ||= if has_singular_translation?
-                                   all_translations.drop(1)
-                                 else
-                                   all_translations
-                                 end
+          all_translations.drop(1)
+        else
+          all_translations
+        end
       end
 
       def flag
@@ -87,7 +87,7 @@ module Gitlab
 
       def translation_entries
         @translation_entries ||= entry_data.fetch_values(*translation_keys)
-                                   .reject(&:empty?)
+          .reject(&:empty?)
       end
 
       def translation_keys

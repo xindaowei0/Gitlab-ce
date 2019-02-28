@@ -10,22 +10,22 @@ module Gitlab
       include ::Gitlab::Utils::StrongMemoize
 
       FIND_BATCH_SIZE = 500
-      RELATIVE_UPLOAD_DIR = "uploads".freeze
+      RELATIVE_UPLOAD_DIR = "uploads"
       ABSOLUTE_UPLOAD_DIR = File.join(
         Gitlab.config.uploads.storage_path,
         RELATIVE_UPLOAD_DIR
       )
-      FOLLOW_UP_MIGRATION = 'PopulateUntrackedUploads'.freeze
+      FOLLOW_UP_MIGRATION = "PopulateUntrackedUploads"
       START_WITH_ROOT_REGEX = %r{\A#{Gitlab.config.uploads.storage_path}/}
-      EXCLUDED_HASHED_UPLOADS_PATH = "#{ABSOLUTE_UPLOAD_DIR}/@hashed/*".freeze
-      EXCLUDED_TMP_UPLOADS_PATH = "#{ABSOLUTE_UPLOAD_DIR}/tmp/*".freeze
+      EXCLUDED_HASHED_UPLOADS_PATH = "#{ABSOLUTE_UPLOAD_DIR}/@hashed/*"
+      EXCLUDED_TMP_UPLOADS_PATH = "#{ABSOLUTE_UPLOAD_DIR}/tmp/*"
 
       # This class is used to iterate over batches of
       # `untracked_files_for_uploads` rows.
       class UntrackedFile < ActiveRecord::Base
         include EachBatch
 
-        self.table_name = 'untracked_files_for_uploads'
+        self.table_name = "untracked_files_for_uploads"
       end
 
       def perform
@@ -89,7 +89,7 @@ module Gitlab
         paths = []
 
         stdout.each_line("\0") do |line|
-          paths << line.chomp("\0").sub(START_WITH_ROOT_REGEX, '')
+          paths << line.chomp("\0").sub(START_WITH_ROOT_REGEX, "")
 
           if paths.size >= batch_size
             yield(paths)
@@ -110,15 +110,15 @@ module Gitlab
         ionice = which_ionice
         cmd = %W[#{ionice} -c Idle] + cmd if ionice
 
-        log_msg = "PrepareUntrackedUploads find command: \"#{cmd.join(' ')}\""
+        log_msg = "PrepareUntrackedUploads find command: \"#{cmd.join(" ")}\""
         Rails.logger.info log_msg
 
         cmd
       end
 
       def which_ionice
-        Gitlab::Utils.which('ionice')
-      rescue StandardError
+        Gitlab::Utils.which("ionice")
+      rescue
         # In this case, returning false is relatively safe,
         # even though it isn't very nice
         false
@@ -143,9 +143,9 @@ module Gitlab
       end
 
       def table_columns_and_values_for_insert(file_paths)
-        values = file_paths.map do |file_path|
-          ActiveRecord::Base.send(:sanitize_sql_array, ['(?)', file_path]) # rubocop:disable GitlabSecurity/PublicSend
-        end.join(', ')
+        values = file_paths.map { |file_path|
+          ActiveRecord::Base.send(:sanitize_sql_array, ["(?)", file_path]) # rubocop:disable GitlabSecurity/PublicSend
+        }.join(", ")
 
         "#{UntrackedFile.table_name} (path) VALUES #{values}"
       end
@@ -168,13 +168,14 @@ module Gitlab
 
       def schedule_populate_untracked_uploads_jobs
         bulk_queue_background_migration_jobs_by_range(
-          UntrackedFile, FOLLOW_UP_MIGRATION)
+          UntrackedFile, FOLLOW_UP_MIGRATION
+        )
       end
 
       def drop_temp_table
         unless Rails.env.test? # Dropping a table intermittently breaks test cleanup
           UntrackedFile.connection.drop_table(:untracked_files_for_uploads,
-                                              if_exists: true)
+            if_exists: true)
         end
       end
     end

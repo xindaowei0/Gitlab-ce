@@ -1,4 +1,4 @@
-require_relative '../../migration_helpers'
+require_relative "../../migration_helpers"
 
 module RuboCop
   module Cop
@@ -15,9 +15,9 @@ module RuboCop
       class UpdateLargeTable < RuboCop::Cop::Cop
         include MigrationHelpers
 
-        MSG = 'Using `%s` on the `%s` table will take a long time to ' \
-              'complete, and should be avoided unless absolutely ' \
-              'necessary'.freeze
+        MSG = "Using `%s` on the `%s` table will take a long time to " \
+              "complete, and should be avoided unless absolutely " \
+              "necessary".freeze
 
         LARGE_TABLES = %i[
           ci_build_trace_sections
@@ -43,7 +43,7 @@ module RuboCop
           :change_column_type_concurrently
           :rename_column_concurrently
           :update_column_in_batches
-        ].join(' ').freeze
+        ].join(" ").freeze
 
         def_node_matcher :batch_update?, <<~PATTERN
           (send nil? ${#{BATCH_UPDATE_METHODS}} $(sym ...) ...)

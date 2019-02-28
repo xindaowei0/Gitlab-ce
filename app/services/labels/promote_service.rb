@@ -7,7 +7,7 @@ module Labels
     # rubocop: disable CodeReuse/ActiveRecord
     def execute(label)
       return unless project.group &&
-          label.is_a?(ProjectLabel)
+        label.is_a?(ProjectLabel)
 
       Label.transaction do
         new_label = clone_label_to_group_label(label)
@@ -36,9 +36,9 @@ module Labels
     def subscribe_users(new_label, label_ids)
       # users can be subscribed to multiple labels that will be merged into the group one
       # we want to keep only one subscription / user
-      ids_to_update = Subscription.where(subscribable_id: label_ids, subscribable_type: 'Label')
+      ids_to_update = Subscription.where(subscribable_id: label_ids, subscribable_type: "Label")
         .group(:user_id)
-        .pluck('MAX(id)')
+        .pluck("MAX(id)")
       Subscription.where(id: ids_to_update).update_all(subscribable_id: new_label.id)
     end
     # rubocop: enable CodeReuse/ActiveRecord
@@ -92,7 +92,7 @@ module Labels
     # rubocop: enable CodeReuse/ActiveRecord
 
     def clone_label_to_group_label(label)
-      params = label.attributes.slice('title', 'description', 'color')
+      params = label.attributes.slice("title", "description", "color")
       # Since the title of the new label has to be the same as the previous labels
       # and we're merging old labels in batches we'll skip validation to omit 2-step
       # merge process and do it in one batch

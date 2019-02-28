@@ -8,7 +8,7 @@ module Banzai
     #
     # This filter supports cross-project references.
     class IssuableStateFilter < HTML::Pipeline::Filter
-      VISIBLE_STATES = %w(closed merged).freeze
+      VISIBLE_STATES = %w[closed merged].freeze
 
       def call
         return doc unless context[:issuable_state_filter_enabled]

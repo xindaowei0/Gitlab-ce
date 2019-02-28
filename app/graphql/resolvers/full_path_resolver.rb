@@ -6,8 +6,8 @@ module Resolvers
 
     prepended do
       argument :full_path, GraphQL::ID_TYPE,
-               required: true,
-               description: 'The full path of the project or namespace, e.g., "gitlab-org/gitlab-ce"'
+        required: true,
+        description: 'The full path of the project or namespace, e.g., "gitlab-org/gitlab-ce"'
     end
 
     def model_by_full_path(model, full_path)

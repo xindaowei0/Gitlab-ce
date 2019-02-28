@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
+require "spec_helper"
 
-describe 'projects/issues/show' do
+describe "projects/issues/show" do
   let(:project) { create(:project, :repository) }
   let(:issue) { create(:issue, project: project, author: user) }
   let(:user) { create(:user) }
@@ -11,17 +11,17 @@ describe 'projects/issues/show' do
     assign(:project, project)
     assign(:issue, issue)
     assign(:noteable, issue)
-    stub_template 'shared/issuable/_sidebar' => ''
-    stub_template 'projects/issues/_discussion' => ''
-    allow(view).to receive(:issuable_meta).and_return('')
+    stub_template "shared/issuable/_sidebar" => ""
+    stub_template "projects/issues/_discussion" => ""
+    allow(view).to receive(:issuable_meta).and_return("")
   end
 
-  context 'when the issue is closed' do
+  context "when the issue is closed" do
     before do
       allow(issue).to receive(:closed?).and_return(true)
     end
 
-    context 'when the issue was moved' do
+    context "when the issue was moved" do
       let(:new_issue) { create(:issue, project: project, author: user) }
 
       before do
@@ -31,24 +31,24 @@ describe 'projects/issues/show' do
       it 'shows "Closed (moved)" if an issue has been moved' do
         render
 
-        expect(rendered).to have_selector('.status-box-issue-closed:not(.hidden)', text: 'Closed (moved)')
+        expect(rendered).to have_selector(".status-box-issue-closed:not(.hidden)", text: "Closed (moved)")
       end
 
       it 'links "moved" to the new issue the original issue was moved to' do
         render
 
-        expect(rendered).to have_selector("a[href=\"#{issue_path(new_issue)}\"]", text: 'moved')
+        expect(rendered).to have_selector("a[href=\"#{issue_path(new_issue)}\"]", text: "moved")
       end
     end
 
     it 'shows "Closed" if an issue has not been moved' do
       render
 
-      expect(rendered).to have_selector('.status-box-issue-closed:not(.hidden)', text: 'Closed')
+      expect(rendered).to have_selector(".status-box-issue-closed:not(.hidden)", text: "Closed")
     end
   end
 
-  context 'when the issue is open' do
+  context "when the issue is open" do
     before do
       allow(issue).to receive(:closed?).and_return(false)
       allow(issue).to receive(:disscussion_locked).and_return(false)
@@ -57,7 +57,7 @@ describe 'projects/issues/show' do
     it 'shows "Open" if an issue has been moved' do
       render
 
-      expect(rendered).to have_selector('.status-box-open:not(.hidden)', text: 'Open')
+      expect(rendered).to have_selector(".status-box-open:not(.hidden)", text: "Open")
     end
   end
 end

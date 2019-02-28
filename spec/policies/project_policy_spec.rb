@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe ProjectPolicy do
   set(:guest) { create(:user) }
@@ -93,7 +93,7 @@ describe ProjectPolicy do
     permissions.each { |p| is_expected.not_to be_allowed(p) }
   end
 
-  it 'does not include the read_issue permission when the issue author is not a member of the private project' do
+  it "does not include the read_issue permission when the issue author is not a member of the private project" do
     project = create(:project, :private)
     issue   = create(:issue, project: project, author: create(:user))
     user    = issue.author
@@ -103,22 +103,22 @@ describe ProjectPolicy do
     expect(Ability).not_to be_allowed(user, :read_issue, project)
   end
 
-  context 'wiki feature' do
-    let(:permissions) { %i(read_wiki create_wiki update_wiki admin_wiki download_wiki_code) }
+  context "wiki feature" do
+    let(:permissions) { %i[read_wiki create_wiki update_wiki admin_wiki download_wiki_code] }
 
     subject { described_class.new(owner, project) }
 
-    context 'when the feature is disabled' do
+    context "when the feature is disabled" do
       before do
         project.project_feature.update_attribute(:wiki_access_level, ProjectFeature::DISABLED)
       end
 
-      it 'does not include the wiki permissions' do
+      it "does not include the wiki permissions" do
         expect_disallowed(*permissions)
       end
 
-      context 'when there is an external wiki' do
-        it 'does not include the wiki permissions' do
+      context "when there is an external wiki" do
+        it "does not include the wiki permissions" do
           allow(project).to receive(:has_external_wiki?).and_return(true)
 
           expect_disallowed(*permissions)
@@ -127,11 +127,11 @@ describe ProjectPolicy do
     end
   end
 
-  context 'issues feature' do
+  context "issues feature" do
     subject { described_class.new(owner, project) }
 
-    context 'when the feature is disabled' do
-      it 'does not include the issues permissions' do
+    context "when the feature is disabled" do
+      it "does not include the issues permissions" do
         project.issues_enabled = false
         project.save!
 
@@ -139,8 +139,8 @@ describe ProjectPolicy do
       end
     end
 
-    context 'when the feature is disabled and external tracker configured' do
-      it 'does not include the issues permissions' do
+    context "when the feature is disabled and external tracker configured" do
+      it "does not include the issues permissions" do
         create(:jira_service, project: project)
 
         project.issues_enabled = false
@@ -151,62 +151,62 @@ describe ProjectPolicy do
     end
   end
 
-  context 'merge requests feature' do
+  context "merge requests feature" do
     subject { described_class.new(owner, project) }
 
-    it 'disallows all permissions when the feature is disabled' do
+    it "disallows all permissions when the feature is disabled" do
       project.project_feature.update(merge_requests_access_level: ProjectFeature::DISABLED)
 
       mr_permissions = [:create_merge_request_from, :read_merge_request,
                         :update_merge_request, :admin_merge_request,
-                        :create_merge_request_in]
+                        :create_merge_request_in,]
 
       expect_disallowed(*mr_permissions)
     end
   end
 
-  context 'for a guest in a private project' do
+  context "for a guest in a private project" do
     let(:project) { create(:project, :private) }
     subject { described_class.new(guest, project) }
 
-    it 'disallows the guest from reading the merge request and merge request iid' do
+    it "disallows the guest from reading the merge request and merge request iid" do
       expect_disallowed(:read_merge_request)
       expect_disallowed(:read_merge_request_iid)
     end
   end
 
-  context 'builds feature' do
-    context 'when builds are disabled' do
+  context "builds feature" do
+    context "when builds are disabled" do
       subject { described_class.new(owner, project) }
 
       before do
         project.project_feature.update(builds_access_level: ProjectFeature::DISABLED)
       end
 
-      it 'disallows all permissions except pipeline when the feature is disabled' do
+      it "disallows all permissions except pipeline when the feature is disabled" do
         builds_permissions = [
           :create_build, :read_build, :update_build, :admin_build, :destroy_build,
           :create_pipeline_schedule, :read_pipeline_schedule, :update_pipeline_schedule, :admin_pipeline_schedule, :destroy_pipeline_schedule,
           :create_environment, :read_environment, :update_environment, :admin_environment, :destroy_environment,
           :create_cluster, :read_cluster, :update_cluster, :admin_cluster, :destroy_cluster,
-          :create_deployment, :read_deployment, :update_deployment, :admin_deployment, :destroy_deployment
+          :create_deployment, :read_deployment, :update_deployment, :admin_deployment, :destroy_deployment,
         ]
 
         expect_disallowed(*builds_permissions)
       end
     end
 
-    context 'when builds are disabled only for some users' do
+    context "when builds are disabled only for some users" do
       subject { described_class.new(guest, project) }
 
       before do
         project.project_feature.update(builds_access_level: ProjectFeature::PRIVATE)
       end
 
-      it 'disallows pipeline and commit_status permissions' do
+      it "disallows pipeline and commit_status permissions" do
         builds_permissions = [
           :create_pipeline, :update_pipeline, :admin_pipeline, :destroy_pipeline,
-          :create_commit_status, :update_commit_status, :admin_commit_status, :destroy_commit_status
+          :create_commit_status, :update_commit_status, :admin_commit_status, :destroy_commit_status,
         ]
 
         expect_disallowed(*builds_permissions)
@@ -214,10 +214,10 @@ describe ProjectPolicy do
     end
   end
 
-  context 'repository feature' do
+  context "repository feature" do
     subject { described_class.new(owner, project) }
 
-    it 'disallows all permissions when the feature is disabled' do
+    it "disallows all permissions when the feature is disabled" do
       project.project_feature.update(repository_access_level: ProjectFeature::DISABLED)
 
       repository_permissions = [
@@ -227,14 +227,14 @@ describe ProjectPolicy do
         :create_environment, :read_environment, :update_environment, :admin_environment, :destroy_environment,
         :create_cluster, :read_cluster, :update_cluster, :admin_cluster,
         :create_deployment, :read_deployment, :update_deployment, :admin_deployment, :destroy_deployment,
-        :destroy_release
+        :destroy_release,
       ]
 
       expect_disallowed(*repository_permissions)
     end
   end
 
-  shared_examples 'archived project policies' do
+  shared_examples "archived project policies" do
     let(:feature_write_abilities) do
       described_class::READONLY_FEATURES_WHEN_ARCHIVED.flat_map do |feature|
         described_class.create_update_admin_destroy(feature)
@@ -254,28 +254,28 @@ describe ProjectPolicy do
       ]
     end
 
-    context 'when the project is archived' do
+    context "when the project is archived" do
       before do
         project.archived = true
       end
 
-      it 'disables write actions on all relevant project features' do
+      it "disables write actions on all relevant project features" do
         expect_disallowed(*feature_write_abilities)
       end
 
-      it 'disables some other important write actions' do
+      it "disables some other important write actions" do
         expect_disallowed(*other_write_abilities)
       end
 
-      it 'does not disable other abilities' do
+      it "does not disable other abilities" do
         expect_allowed(*(regular_abilities - feature_write_abilities - other_write_abilities))
       end
     end
   end
 
-  shared_examples 'project policies as anonymous' do
-    context 'abilities for public projects' do
-      context 'when a project has pending invites' do
+  shared_examples "project policies as anonymous" do
+    context "abilities for public projects" do
+      context "when a project has pending invites" do
         let(:group) { create(:group, :public) }
         let(:project) { create(:project, :public, namespace: group) }
         let(:user_permissions) { [:create_merge_request_in, :create_project, :create_issue, :create_note, :upload_file, :award_emoji] }
@@ -287,18 +287,18 @@ describe ProjectPolicy do
           create(:group_member, :invited, group: group)
         end
 
-        it 'does not grant owner access' do
+        it "does not grant owner access" do
           expect_allowed(*anonymous_permissions)
           expect_disallowed(*user_permissions)
         end
 
-        it_behaves_like 'archived project policies' do
+        it_behaves_like "archived project policies" do
           let(:regular_abilities) { anonymous_permissions }
         end
       end
     end
 
-    context 'abilities for non-public projects' do
+    context "abilities for non-public projects" do
       let(:project) { create(:project, namespace: owner.namespace) }
 
       subject { described_class.new(nil, project) }
@@ -307,10 +307,10 @@ describe ProjectPolicy do
     end
   end
 
-  shared_examples 'project policies as guest' do
+  shared_examples "project policies as guest" do
     subject { described_class.new(guest, project) }
 
-    context 'abilities for non-public projects' do
+    context "abilities for non-public projects" do
       let(:project) { create(:project, namespace: owner.namespace) }
       let(:reporter_public_build_permissions) do
         reporter_permissions - [:read_build, :read_pipeline]
@@ -325,18 +325,18 @@ describe ProjectPolicy do
         expect_disallowed(*owner_permissions)
       end
 
-      it_behaves_like 'archived project policies' do
+      it_behaves_like "archived project policies" do
         let(:regular_abilities) { guest_permissions }
       end
 
-      context 'public builds enabled' do
+      context "public builds enabled" do
         it do
           expect_allowed(*guest_permissions)
           expect_allowed(:read_build, :read_pipeline)
         end
       end
 
-      context 'when public builds disabled' do
+      context "when public builds disabled" do
         before do
           project.update(public_builds: false)
         end
@@ -347,7 +347,7 @@ describe ProjectPolicy do
         end
       end
 
-      context 'when builds are disabled' do
+      context "when builds are disabled" do
         before do
           project.project_feature.update(builds_access_level: ProjectFeature::DISABLED)
         end
@@ -360,8 +360,8 @@ describe ProjectPolicy do
     end
   end
 
-  shared_examples 'project policies as reporter' do
-    context 'abilities for non-public projects' do
+  shared_examples "project policies as reporter" do
+    context "abilities for non-public projects" do
       let(:project) { create(:project, namespace: owner.namespace) }
 
       subject { described_class.new(reporter, project) }
@@ -375,14 +375,14 @@ describe ProjectPolicy do
         expect_disallowed(*owner_permissions)
       end
 
-      it_behaves_like 'archived project policies' do
+      it_behaves_like "archived project policies" do
         let(:regular_abilities) { reporter_permissions }
       end
     end
   end
 
-  shared_examples 'project policies as developer' do
-    context 'abilities for non-public projects' do
+  shared_examples "project policies as developer" do
+    context "abilities for non-public projects" do
       let(:project) { create(:project, namespace: owner.namespace) }
 
       subject { described_class.new(developer, project) }
@@ -396,14 +396,14 @@ describe ProjectPolicy do
         expect_disallowed(*owner_permissions)
       end
 
-      it_behaves_like 'archived project policies' do
+      it_behaves_like "archived project policies" do
         let(:regular_abilities) { developer_permissions }
       end
     end
   end
 
-  shared_examples 'project policies as maintainer' do
-    context 'abilities for non-public projects' do
+  shared_examples "project policies as maintainer" do
+    context "abilities for non-public projects" do
       let(:project) { create(:project, namespace: owner.namespace) }
 
       subject { described_class.new(maintainer, project) }
@@ -417,14 +417,14 @@ describe ProjectPolicy do
         expect_disallowed(*owner_permissions)
       end
 
-      it_behaves_like 'archived project policies' do
+      it_behaves_like "archived project policies" do
         let(:regular_abilities) { maintainer_permissions }
       end
     end
   end
 
-  shared_examples 'project policies as owner' do
-    context 'abilities for non-public projects' do
+  shared_examples "project policies as owner" do
+    context "abilities for non-public projects" do
       let(:project) { create(:project, namespace: owner.namespace) }
 
       subject { described_class.new(owner, project) }
@@ -438,14 +438,14 @@ describe ProjectPolicy do
         expect_allowed(*owner_permissions)
       end
 
-      it_behaves_like 'archived project policies' do
+      it_behaves_like "archived project policies" do
         let(:regular_abilities) { owner_permissions }
       end
     end
   end
 
-  shared_examples 'project policies as admin' do
-    context 'abilities for non-public projects' do
+  shared_examples "project policies as admin" do
+    context "abilities for non-public projects" do
       let(:project) { create(:project, namespace: owner.namespace) }
 
       subject { described_class.new(admin, project) }
@@ -459,21 +459,21 @@ describe ProjectPolicy do
         expect_allowed(*owner_permissions)
       end
 
-      it_behaves_like 'archived project policies' do
+      it_behaves_like "archived project policies" do
         let(:regular_abilities) { owner_permissions }
       end
     end
   end
 
-  it_behaves_like 'project policies as anonymous'
-  it_behaves_like 'project policies as guest'
-  it_behaves_like 'project policies as reporter'
-  it_behaves_like 'project policies as developer'
-  it_behaves_like 'project policies as maintainer'
-  it_behaves_like 'project policies as owner'
-  it_behaves_like 'project policies as admin'
+  it_behaves_like "project policies as anonymous"
+  it_behaves_like "project policies as guest"
+  it_behaves_like "project policies as reporter"
+  it_behaves_like "project policies as developer"
+  it_behaves_like "project policies as maintainer"
+  it_behaves_like "project policies as owner"
+  it_behaves_like "project policies as admin"
 
-  context 'when a public project has merge requests allowing access' do
+  context "when a public project has merge requests allowing access" do
     include ProjectForksHelper
     let(:user) { create(:user) }
     let(:target_project) { create(:project, :public) }
@@ -487,22 +487,22 @@ describe ProjectPolicy do
       )
     end
     let(:maintainer_abilities) do
-      %w(create_build create_pipeline)
+      %w[create_build create_pipeline]
     end
 
     subject { described_class.new(user, project) }
 
-    it 'does not allow pushing code' do
+    it "does not allow pushing code" do
       expect_disallowed(*maintainer_abilities)
     end
 
-    it 'allows pushing if the user is a member with push access to the target project' do
+    it "allows pushing if the user is a member with push access to the target project" do
       target_project.add_developer(user)
 
       expect_allowed(*maintainer_abilities)
     end
 
-    it 'dissallows abilities to a maintainer if the merge request was closed' do
+    it "dissallows abilities to a maintainer if the merge request was closed" do
       target_project.add_developer(user)
       merge_request.close!
 
@@ -510,13 +510,13 @@ describe ProjectPolicy do
     end
   end
 
-  it_behaves_like 'clusterable policies' do
+  it_behaves_like "clusterable policies" do
     let(:clusterable) { create(:project, :repository) }
     let(:cluster) do
       create(:cluster,
-             :provided_by_gcp,
-             :project,
-             projects: [clusterable])
+        :provided_by_gcp,
+        :project,
+        projects: [clusterable])
     end
   end
 end

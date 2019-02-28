@@ -24,9 +24,9 @@ module Gitlab
       def run
         @started_at = Time.now
 
-        retval = with_subscriptions do
+        retval = with_subscriptions {
           profile_lines { yield }
-        end
+        }
 
         @finished_at = Time.now
 
@@ -88,10 +88,10 @@ module Gitlab
       end
 
       def subscribe_to_active_record
-        ActiveSupport::Notifications.subscribe('sql.active_record') do |_, start, finish, _, data|
+        ActiveSupport::Notifications.subscribe("sql.active_record") do |_, start, finish, _, data|
           next unless same_thread?
 
-          unless data.fetch(:cached, data[:name] == 'CACHE')
+          unless data.fetch(:cached, data[:name] == "CACHE")
             track_query(data[:sql].strip, data[:binds], start, finish)
           end
         end

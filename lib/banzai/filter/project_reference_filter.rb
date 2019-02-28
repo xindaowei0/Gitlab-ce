@@ -34,7 +34,7 @@ module Banzai
             end
           elsif element_node?(node)
             yield_valid_link(node) do |link, inner_html|
-              if link =~ ref_pattern_start
+              if link&.match?(ref_pattern_start)
                 replace_link_node_with_href(node, link) do
                   project_link_filter(link, link_content: inner_html)
                 end
@@ -73,9 +73,9 @@ module Banzai
       # corresponding Project objects.
       def projects_hash
         @projects ||= Project.eager_load(:route, namespace: [:route])
-                             .where_full_path_in(projects)
-                             .index_by(&:full_path)
-                             .transform_keys(&:downcase)
+          .where_full_path_in(projects)
+          .index_by(&:full_path)
+          .transform_keys(&:downcase)
       end
 
       # Returns all projects referenced in the current document.

@@ -6,7 +6,7 @@ module QA
       extend self
 
       def qa_root
-        ::File.expand_path('../../', __dir__)
+        ::File.expand_path("../../", __dir__)
       end
     end
   end

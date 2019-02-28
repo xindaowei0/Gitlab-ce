@@ -4,14 +4,14 @@ class MigrateCiHipChatService < ActiveRecord::Migration[4.2]
   def up
     # From properties strip `hipchat_` key
     properties_query = "SELECT REPLACE(properties, '\"hipchat_', '\"') FROM ci_services " \
-      'JOIN ci_projects ON ci_services.project_id=ci_projects.id ' \
+      "JOIN ci_projects ON ci_services.project_id=ci_projects.id " \
       "WHERE ci_projects.gitlab_id=services.project_id AND ci_services.type='Ci::HipChatService' AND ci_services.active " \
-      'LIMIT 1'
+      "LIMIT 1"
 
-    active_query = 'SELECT 1 FROM ci_services ' \
-      'JOIN ci_projects ON ci_services.project_id=ci_projects.id ' \
+    active_query = "SELECT 1 FROM ci_services " \
+      "JOIN ci_projects ON ci_services.project_id=ci_projects.id " \
       "WHERE ci_projects.gitlab_id=services.project_id AND ci_services.type='Ci::HipChatService' AND ci_services.active " \
-      'LIMIT 1'
+      "LIMIT 1"
 
     # We update the service since services are always generated for project, even if they are inactive
     # Activate service and migrate properties if currently the service is not active

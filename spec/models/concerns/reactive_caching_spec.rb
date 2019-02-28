@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe ReactiveCaching, :use_clean_rails_memory_store_caching do
   include ExclusiveLeaseHelpers
@@ -34,23 +34,23 @@ describe ReactiveCaching, :use_clean_rails_memory_store_caching do
   let(:cache_key) { "foo:666" }
   let(:instance) { CacheTest.new(666, &calculation) }
 
-  describe '#with_reactive_cache' do
+  describe "#with_reactive_cache" do
     before do
       stub_reactive_cache
     end
 
     subject(:go!) { instance.result }
 
-    context 'when cache is empty' do
+    context "when cache is empty" do
       it { is_expected.to be_nil }
 
-      it 'enqueues a background worker to bootstrap the cache' do
+      it "enqueues a background worker to bootstrap the cache" do
         expect(ReactiveCachingWorker).to receive(:perform_async).with(CacheTest, 666)
 
         go!
       end
 
-      it 'updates the cache lifespan' do
+      it "updates the cache lifespan" do
         expect(reactive_cache_alive?(instance)).to be_falsy
 
         go!
@@ -59,26 +59,26 @@ describe ReactiveCaching, :use_clean_rails_memory_store_caching do
       end
     end
 
-    context 'when the cache is full' do
+    context "when the cache is full" do
       before do
         stub_reactive_cache(instance, 4)
       end
 
       it { is_expected.to eq(4) }
 
-      it 'does not enqueue a background worker' do
+      it "does not enqueue a background worker" do
         expect(ReactiveCachingWorker).not_to receive(:perform_async)
 
         go!
       end
 
-      it 'updates the cache lifespan' do
+      it "updates the cache lifespan" do
         expect(Rails.cache).to receive(:write).with(alive_reactive_cache_key(instance), true, expires_in: anything)
 
         go!
       end
 
-      context 'and expired' do
+      context "and expired" do
         before do
           invalidate_reactive_cache(instance)
         end
@@ -86,8 +86,8 @@ describe ReactiveCaching, :use_clean_rails_memory_store_caching do
         it { is_expected.to be_nil }
       end
 
-      context 'when cache was invalidated' do
-        it 'refreshes cache' do
+      context "when cache was invalidated" do
+        it "refreshes cache" do
           expect(ReactiveCachingWorker).to receive(:perform_async).with(CacheTest, 666)
 
           instance.with_reactive_cache { raise described_class::InvalidateReactiveCache }
@@ -95,7 +95,7 @@ describe ReactiveCaching, :use_clean_rails_memory_store_caching do
       end
     end
 
-    context 'when cache contains non-nil but blank value' do
+    context "when cache contains non-nil but blank value" do
       before do
         stub_reactive_cache(instance, false)
       end
@@ -104,7 +104,7 @@ describe ReactiveCaching, :use_clean_rails_memory_store_caching do
     end
   end
 
-  describe '#clear_reactive_cache!' do
+  describe "#clear_reactive_cache!" do
     before do
       stub_reactive_cache(instance, 4)
       instance.clear_reactive_cache!
@@ -114,22 +114,22 @@ describe ReactiveCaching, :use_clean_rails_memory_store_caching do
     it { expect(reactive_cache_alive?(instance)).to be_falsy }
   end
 
-  describe '#exclusively_update_reactive_cache!' do
+  describe "#exclusively_update_reactive_cache!" do
     subject(:go!) { instance.exclusively_update_reactive_cache! }
 
-    context 'when the lease is free and lifetime is not exceeded' do
+    context "when the lease is free and lifetime is not exceeded" do
       before do
         stub_reactive_cache(instance, "preexisting")
       end
 
-      it 'takes and releases the lease' do
-        expect_to_obtain_exclusive_lease(cache_key, 'uuid')
-        expect_to_cancel_exclusive_lease(cache_key, 'uuid')
+      it "takes and releases the lease" do
+        expect_to_obtain_exclusive_lease(cache_key, "uuid")
+        expect_to_cancel_exclusive_lease(cache_key, "uuid")
 
         go!
       end
 
-      it 'caches the result of #calculate_reactive_cache' do
+      it "caches the result of #calculate_reactive_cache" do
         go!
 
         expect(read_reactive_cache(instance)).to eq(calculation.call)
@@ -148,19 +148,19 @@ describe ReactiveCaching, :use_clean_rails_memory_store_caching do
         2.times { instance.exclusively_update_reactive_cache! }
       end
 
-      context 'and #calculate_reactive_cache raises an exception' do
+      context "and #calculate_reactive_cache raises an exception" do
         before do
           stub_reactive_cache(instance, "preexisting")
         end
 
         let(:calculation) { -> { raise "foo"} }
 
-        it 'leaves the cache untouched' do
+        it "leaves the cache untouched" do
           expect { go! }.to raise_error("foo")
           expect(read_reactive_cache(instance)).to eq("preexisting")
         end
 
-        it 'enqueues a repeat worker' do
+        it "enqueues a repeat worker" do
           expect_reactive_cache_update_queued(instance)
 
           expect { go! }.to raise_error("foo")
@@ -168,16 +168,16 @@ describe ReactiveCaching, :use_clean_rails_memory_store_caching do
       end
     end
 
-    context 'when lifetime is exceeded' do
-      it 'skips the calculation' do
+    context "when lifetime is exceeded" do
+      it "skips the calculation" do
         expect(instance).to receive(:calculate_reactive_cache).never
 
         go!
       end
     end
 
-    context 'when the lease is already taken' do
-      it 'skips the calculation' do
+    context "when the lease is already taken" do
+      it "skips the calculation" do
         stub_exclusive_lease_taken(cache_key)
 
         expect(instance).to receive(:calculate_reactive_cache).never

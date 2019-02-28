@@ -19,7 +19,7 @@ module Gitlab
         synchronize { @transactions << transaction }
       end
 
-      alias_method :<<, :add
+      alias << add
 
       def each(&block)
         synchronize { @transactions.each(&block) }

@@ -12,7 +12,7 @@ describe "User views milestone" do
   end
 
   it "avoids N+1 database queries" do
-    ISSUE_PARAMS = { project: project, assignees: [user], author: user, milestone: milestone, labels: labels }.freeze
+    ISSUE_PARAMS = {project: project, assignees: [user], author: user, milestone: milestone, labels: labels}.freeze
 
     create(:labeled_issue, ISSUE_PARAMS)
 

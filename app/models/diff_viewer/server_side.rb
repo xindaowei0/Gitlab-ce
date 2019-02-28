@@ -31,9 +31,9 @@ module DiffViewer
       return super unless render_error == :server_side_but_stored_externally
 
       if diff_file.external_storage == :lfs
-        _('it is stored in LFS')
+        _("it is stored in LFS")
       else
-        _('it is stored externally')
+        _("it is stored externally")
       end
     end
   end

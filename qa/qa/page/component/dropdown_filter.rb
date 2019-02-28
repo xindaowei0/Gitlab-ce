@@ -6,10 +6,10 @@ module QA
       module DropdownFilter
         def filter_and_select(item)
           wait(reload: false) do
-            page.has_css?('.dropdown-input-field')
+            page.has_css?(".dropdown-input-field")
           end
 
-          find('.dropdown-input-field').set(item)
+          find(".dropdown-input-field").set(item)
           click_link item
         end
       end

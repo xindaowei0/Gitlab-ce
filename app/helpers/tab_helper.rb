@@ -58,12 +58,12 @@ module TabHelper
   #
   # Returns a list item element String
   def nav_link(options = {}, &block)
-    klass = active_nav_link?(options) ? 'active' : ''
+    klass = active_nav_link?(options) ? "active" : ""
 
     # Add our custom class into the html_options, which may or may not exist
     # and which may or may not already have a :class key
     o = options.delete(:html_options) || {}
-    o[:class] = [*o[:class], klass].join(' ').strip
+    o[:class] = [*o[:class], klass].join(" ").strip
 
     if block_given?
       content_tag(:li, capture(&block), o)
@@ -104,16 +104,16 @@ module TabHelper
   end
 
   def current_path?(path)
-    c, a, _ = path.split('#')
+    c, a, _ = path.split("#")
     current_controller?(c) && current_action?(a)
   end
 
   def project_tab_class
-    if controller.controller_path.start_with?('projects')
-      return 'active'
+    if controller.controller_path.start_with?("projects")
+      return "active"
     end
 
-    if %w(services hooks deploy_keys protected_branches).include? controller.controller_name
+    if %w[services hooks deploy_keys protected_branches].include? controller.controller_name
       "active"
     end
   end
@@ -122,15 +122,15 @@ module TabHelper
     if current_controller?(:protected_branches) ||
         current_controller?(:branches) ||
         current_page?(project_repository_path(@project))
-      'active'
+      "active"
     end
   end
 
   def profile_tab_class
-    if controller.controller_path.start_with?('profiles')
-      return 'active'
+    if controller.controller_path.start_with?("profiles")
+      return "active"
     end
 
-    'active' if current_controller?('oauth/applications')
+    "active" if current_controller?("oauth/applications")
   end
 end

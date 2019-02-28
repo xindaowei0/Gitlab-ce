@@ -3,12 +3,12 @@
 module Clusters
   module Applications
     class Knative < ActiveRecord::Base
-      VERSION = '0.2.2'.freeze
-      REPOSITORY = 'https://storage.googleapis.com/triggermesh-charts'.freeze
-      METRICS_CONFIG = 'https://storage.googleapis.com/triggermesh-charts/istio-metrics.yaml'.freeze
+      VERSION = "0.2.2"
+      REPOSITORY = "https://storage.googleapis.com/triggermesh-charts"
+      METRICS_CONFIG = "https://storage.googleapis.com/triggermesh-charts/istio-metrics.yaml"
       FETCH_IP_ADDRESS_DELAY = 30.seconds
 
-      self.table_name = 'clusters_applications_knative'
+      self.table_name = "clusters_applications_knative"
 
       include ::Clusters::Concerns::ApplicationCore
       include ::Clusters::Concerns::ApplicationStatus
@@ -23,14 +23,15 @@ module Clusters
         return unless not_installable?
         return unless verify_cluster?
 
-        self.status = 'installable'
+        self.status = "installable"
       end
 
       state_machine :status do
         after_transition any => [:installed] do |application|
           application.run_after_commit do
             ClusterWaitForIngressIpAddressWorker.perform_in(
-              FETCH_IP_ADDRESS_DELAY, application.name, application.id)
+              FETCH_IP_ADDRESS_DELAY, application.name, application.id
+            )
           end
         end
       end
@@ -39,16 +40,16 @@ module Clusters
 
       validates :hostname, presence: true, hostname: true
 
-      scope :for_cluster, -> (cluster) { where(cluster: cluster) }
+      scope :for_cluster, ->(cluster) { where(cluster: cluster) }
 
       after_save :clear_reactive_cache!
 
       def chart
-        'knative/knative'
+        "knative/knative"
       end
 
       def values
-        { "domain" => hostname }.to_yaml
+        {"domain" => hostname}.to_yaml
       end
 
       def install_command
@@ -81,11 +82,11 @@ module Clusters
       end
 
       def calculate_reactive_cache
-        { services: read_services, pods: read_pods }
+        {services: read_services, pods: read_pods}
       end
 
       def ingress_service
-        cluster.kubeclient.get_service('knative-ingressgateway', 'istio-system')
+        cluster.kubeclient.get_service("knative-ingressgateway", "istio-system")
       end
 
       def services_for(ns: namespace)
@@ -93,7 +94,7 @@ module Clusters
         return [] unless ns
 
         services.select do |service|
-          service.dig('metadata', 'namespace') == ns
+          service.dig("metadata", "namespace") == ns
         end
       end
 

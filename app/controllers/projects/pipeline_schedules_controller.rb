@@ -52,7 +52,7 @@ class Projects::PipelineSchedulesController < Projects::ApplicationController
     if job_id
       flash[:notice] = "Successfully scheduled a pipeline to run. Go to the <a href=\"#{project_pipelines_path(@project)}\">Pipelines page</a> for details.".html_safe
     else
-      flash[:alert] = 'Unable to schedule a pipeline to run immediately'
+      flash[:alert] = "Unable to schedule a pipeline to run immediately"
     end
 
     redirect_to pipeline_schedules_path(@project)
@@ -71,8 +71,8 @@ class Projects::PipelineSchedulesController < Projects::ApplicationController
       redirect_to pipeline_schedules_path(@project), status: :found
     else
       redirect_to pipeline_schedules_path(@project),
-                  status: :forbidden,
-                  alert: _("Failed to remove the pipeline schedule")
+        status: :forbidden,
+        alert: _("Failed to remove the pipeline schedule")
     end
   end
 
@@ -85,7 +85,7 @@ class Projects::PipelineSchedulesController < Projects::ApplicationController
 
     return unless limiter.throttled?([current_user, schedule], 1)
 
-    flash[:alert] = 'You cannot play this scheduled pipeline at the moment. Please wait a minute.'
+    flash[:alert] = "You cannot play this scheduled pipeline at the moment. Please wait a minute."
     redirect_to pipeline_schedules_path(@project)
   end
 
@@ -96,7 +96,7 @@ class Projects::PipelineSchedulesController < Projects::ApplicationController
   def schedule_params
     params.require(:schedule)
       .permit(:description, :cron, :cron_timezone, :ref, :active,
-        variables_attributes: [:id, :key, :secret_value, :_destroy] )
+        variables_attributes: [:id, :key, :secret_value, :_destroy])
   end
 
   def authorize_play_pipeline_schedule!

@@ -1,8 +1,8 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::I18n::MetadataEntry do
-  describe '#expected_forms' do
-    it 'returns the number of plurals' do
+  describe "#expected_forms" do
+    it "returns the number of plurals" do
       data = {
         msgid: "",
         msgstr: [
@@ -17,15 +17,15 @@ describe Gitlab::I18n::MetadataEntry do
           "Content-Transfer-Encoding: 8bit\\n",
           "Plural-Forms: nplurals=2; plural=n != 1;\\n",
           "Last-Translator: Bob Van Landuyt <bob@gitlab.com>\\n",
-          "X-Generator: Poedit 2.0.2\\n"
-        ]
+          "X-Generator: Poedit 2.0.2\\n",
+        ],
       }
       entry = described_class.new(data)
 
       expect(entry.expected_forms).to eq(2)
     end
 
-    it 'returns 0 for the POT-metadata' do
+    it "returns 0 for the POT-metadata" do
       data = {
         msgid: "",
         msgstr: [
@@ -40,8 +40,8 @@ describe Gitlab::I18n::MetadataEntry do
           "Content-Transfer-Encoding: 8bit\\n",
           "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n",
           "Last-Translator: Bob Van Landuyt <bob@gitlab.com>\\n",
-          "X-Generator: Poedit 2.0.2\\n"
-        ]
+          "X-Generator: Poedit 2.0.2\\n",
+        ],
       }
       entry = described_class.new(data)
 

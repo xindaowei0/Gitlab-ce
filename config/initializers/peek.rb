@@ -1,13 +1,13 @@
-Rails.application.config.peek.adapter = :redis, { client: ::Redis.new(Gitlab::Redis::Cache.params) }
+Rails.application.config.peek.adapter = :redis, {client: ::Redis.new(Gitlab::Redis::Cache.params)}
 
 Peek.into Peek::Views::Host
 
 if Gitlab::Database.mysql?
-  require 'peek-mysql2'
+  require "peek-mysql2"
   PEEK_DB_CLIENT = ::Mysql2::Client
   PEEK_DB_VIEW = Peek::Views::Mysql2
 elsif Gitlab::Database.postgresql?
-  require 'peek-pg'
+  require "peek-pg"
   PEEK_DB_CLIENT = ::PG::Connection
   PEEK_DB_VIEW = Peek::Views::PG
 else

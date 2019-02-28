@@ -11,7 +11,7 @@ class MergeRequestDiffCommit < ActiveRecord::Base
   def self.create_bulk(merge_request_diff_id, commits)
     sha_attribute = Gitlab::Database::ShaAttribute.new
 
-    rows = commits.map.with_index do |commit, index|
+    rows = commits.map.with_index { |commit, index|
       # See #parent_ids.
       commit_hash = commit.to_hash.except(:parent_ids)
       sha = commit_hash.delete(:id)
@@ -23,9 +23,9 @@ class MergeRequestDiffCommit < ActiveRecord::Base
         authored_date: Gitlab::Database.sanitize_timestamp(commit_hash[:authored_date]),
         committed_date: Gitlab::Database.sanitize_timestamp(commit_hash[:committed_date])
       )
-    end
+    }
 
-    Gitlab::Database.bulk_insert(self.table_name, rows)
+    Gitlab::Database.bulk_insert(table_name, rows)
   end
 
   def to_hash

@@ -45,11 +45,11 @@ module Gitlab
         @query = query
         @started_at = started_at
         @finished_at = finished_at
-        @backtrace = caller_locations.map do |loc|
+        @backtrace = caller_locations.map { |loc|
           Location.from_ruby_location(loc)
-        end
+        }
 
-        unless @query.end_with?(';')
+        unless @query.end_with?(";")
           @query = "#{@query};"
         end
       end

@@ -7,7 +7,7 @@ module QA
         class Repository < Page::Base
           include QA::Page::Settings::Common
 
-          view 'app/views/admin/application_settings/repository.html.haml' do
+          view "app/views/admin/application_settings/repository.html.haml" do
             element :repository_storage_settings
           end
 

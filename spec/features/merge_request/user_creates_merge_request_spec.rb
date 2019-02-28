@@ -74,8 +74,8 @@ describe "User creates a merge request", :js do
 
       page.within(".dropdown-menu-user") do
         expect(page).to have_content("Unassigned")
-                   .and have_content(user.name)
-                   .and have_content(project.users.first.name)
+          .and have_content(user.name)
+          .and have_content(project.users.first.name)
       end
 
       click_button("Submit merge request")

@@ -8,6 +8,6 @@ module BlobLanguageFromGitAttributes
     return nil unless project
 
     repository = project.repository
-    repository.gitattribute(path, 'gitlab-language')
+    repository.gitattribute(path, "gitlab-language")
   end
 end

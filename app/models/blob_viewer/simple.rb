@@ -6,8 +6,8 @@ module BlobViewer
 
     included do
       self.type = :simple
-      self.switcher_icon = 'code'
-      self.switcher_title = 'source'
+      self.switcher_icon = "code"
+      self.switcher_title = "source"
     end
   end
 end

@@ -15,17 +15,17 @@ class GenerateMissingRoutes < ActiveRecord::Migration[4.2]
   disable_ddl_transaction!
 
   class User < ActiveRecord::Base
-    self.table_name = 'users'
+    self.table_name = "users"
   end
 
   class Route < ActiveRecord::Base
-    self.table_name = 'routes'
+    self.table_name = "routes"
   end
 
   module Routable
     def build_full_path
       if parent && path
-        parent.build_full_path + '/' + path
+        parent.build_full_path + "/" + path
       else
         path
       end
@@ -33,7 +33,7 @@ class GenerateMissingRoutes < ActiveRecord::Migration[4.2]
 
     def build_full_name
       if parent && name
-        parent.human_name + ' / ' + name
+        parent.human_name + " / " + name
       else
         name
       end
@@ -58,25 +58,25 @@ class GenerateMissingRoutes < ActiveRecord::Migration[4.2]
         # The route path might already be taken. Instead of trying to generate a
         # new unique name on every conflict, we just append the row ID to the
         # route path.
-        path: "#{build_full_path}-#{id}"
+        path: "#{build_full_path}-#{id}",
       }
     end
   end
 
   class Project < ActiveRecord::Base
-    self.table_name = 'projects'
+    self.table_name = "projects"
 
     include EachBatch
     include GenerateMissingRoutes::Routable
 
-    belongs_to :namespace, class_name: 'GenerateMissingRoutes::Namespace'
+    belongs_to :namespace, class_name: "GenerateMissingRoutes::Namespace"
 
     has_one :route,
       as: :source,
       inverse_of: :source,
-      class_name: 'GenerateMissingRoutes::Route'
+      class_name: "GenerateMissingRoutes::Route"
 
-    alias_method :parent, :namespace
+    alias parent namespace
     alias_attribute :parent_id, :namespace_id
 
     def self.without_routes
@@ -87,28 +87,28 @@ class GenerateMissingRoutes < ActiveRecord::Migration[4.2]
           WHERE source_type = ?
           AND source_id = projects.id
         )',
-        'Project'
+        "Project"
       )
     end
 
     def source_type_for_route
-      'Project'
+      "Project"
     end
   end
 
   class Namespace < ActiveRecord::Base
-    self.table_name = 'namespaces'
+    self.table_name = "namespaces"
 
     include EachBatch
     include GenerateMissingRoutes::Routable
 
-    belongs_to :parent, class_name: 'GenerateMissingRoutes::Namespace'
-    belongs_to :owner, class_name: 'GenerateMissingRoutes::User'
+    belongs_to :parent, class_name: "GenerateMissingRoutes::Namespace"
+    belongs_to :owner, class_name: "GenerateMissingRoutes::User"
 
     has_one :route,
       as: :source,
       inverse_of: :source,
-      class_name: 'GenerateMissingRoutes::Route'
+      class_name: "GenerateMissingRoutes::Route"
 
     def self.without_routes
       where(
@@ -118,12 +118,12 @@ class GenerateMissingRoutes < ActiveRecord::Migration[4.2]
           WHERE source_type = ?
           AND source_id = namespaces.id
         )',
-        'Namespace'
+        "Namespace"
       )
     end
 
     def source_type_for_route
-      'Namespace'
+      "Namespace"
     end
   end
 

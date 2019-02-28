@@ -60,7 +60,7 @@ module Commits
 
     def validate_on_branch!
       if !@start_project.empty_repo? && !@start_project.repository.branch_exists?(@start_branch)
-        raise_error('You can only create or edit files when you are on a branch')
+        raise_error("You can only create or edit files when you are on a branch")
       end
     end
 

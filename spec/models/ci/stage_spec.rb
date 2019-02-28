@@ -1,122 +1,122 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Ci::Stage, :models do
   let(:stage) { create(:ci_stage_entity) }
 
-  it_behaves_like 'having unique enum values'
+  it_behaves_like "having unique enum values"
 
-  describe 'associations' do
+  describe "associations" do
     before do
       create(:ci_build, stage_id: stage.id)
       create(:commit_status, stage_id: stage.id)
     end
 
-    describe '#statuses' do
-      it 'returns all commit statuses' do
+    describe "#statuses" do
+      it "returns all commit statuses" do
         expect(stage.statuses.count).to be 2
       end
     end
 
-    describe '#builds' do
-      it 'returns only builds' do
+    describe "#builds" do
+      it "returns only builds" do
         expect(stage.builds).to be_one
       end
     end
   end
 
-  describe '#status' do
-    context 'when stage is pending' do
-      let(:stage) { create(:ci_stage_entity, status: 'pending') }
+  describe "#status" do
+    context "when stage is pending" do
+      let(:stage) { create(:ci_stage_entity, status: "pending") }
 
-      it 'has a correct status value' do
-        expect(stage.status).to eq 'pending'
+      it "has a correct status value" do
+        expect(stage.status).to eq "pending"
       end
     end
 
-    context 'when stage is success' do
-      let(:stage) { create(:ci_stage_entity, status: 'success') }
+    context "when stage is success" do
+      let(:stage) { create(:ci_stage_entity, status: "success") }
 
-      it 'has a correct status value' do
-        expect(stage.status).to eq 'success'
+      it "has a correct status value" do
+        expect(stage.status).to eq "success"
       end
     end
 
-    context 'when stage status is not defined' do
+    context "when stage status is not defined" do
       before do
         stage.update_column(:status, nil)
       end
 
-      it 'sets the default value' do
+      it "sets the default value" do
         expect(described_class.find(stage.id).status)
-          .to eq 'created'
+          .to eq "created"
       end
     end
   end
 
-  describe '#update_status' do
-    context 'when stage objects needs to be updated' do
+  describe "#update_status" do
+    context "when stage objects needs to be updated" do
       before do
         create(:ci_build, :success, stage_id: stage.id)
         create(:ci_build, :running, stage_id: stage.id)
       end
 
-      it 'updates stage status correctly' do
+      it "updates stage status correctly" do
         expect { stage.update_status }
           .to change { stage.reload.status }
-          .to 'running'
+          .to "running"
       end
     end
 
-    context 'when stage has only created builds' do
+    context "when stage has only created builds" do
       let(:stage) { create(:ci_stage_entity, status: :created) }
 
       before do
         create(:ci_build, :created, stage_id: stage.id)
       end
 
-      it 'updates status to skipped' do
-        expect(stage.reload.status).to eq 'created'
+      it "updates status to skipped" do
+        expect(stage.reload.status).to eq "created"
       end
     end
 
-    context 'when stage is skipped because of skipped builds' do
+    context "when stage is skipped because of skipped builds" do
       before do
         create(:ci_build, :skipped, stage_id: stage.id)
       end
 
-      it 'updates status to skipped' do
+      it "updates status to skipped" do
         expect { stage.update_status }
           .to change { stage.reload.status }
-          .to 'skipped'
+          .to "skipped"
       end
     end
 
-    context 'when stage is scheduled because of scheduled builds' do
+    context "when stage is scheduled because of scheduled builds" do
       before do
         create(:ci_build, :scheduled, stage_id: stage.id)
       end
 
-      it 'updates status to scheduled' do
+      it "updates status to scheduled" do
         expect { stage.update_status }
           .to change { stage.reload.status }
-          .to 'scheduled'
+          .to "scheduled"
       end
     end
 
-    context 'when stage is skipped because is empty' do
-      it 'updates status to skipped' do
+    context "when stage is skipped because is empty" do
+      it "updates status to skipped" do
         expect { stage.update_status }
           .to change { stage.reload.status }
-          .to 'skipped'
+          .to "skipped"
       end
     end
 
-    context 'when stage object is locked' do
+    context "when stage object is locked" do
       before do
         create(:ci_build, :failed, stage_id: stage.id)
       end
 
-      it 'retries a lock to update a stage status' do
+      it "retries a lock to update a stage status" do
         stage.lock_version = 100
 
         stage.update_status
@@ -125,21 +125,21 @@ describe Ci::Stage, :models do
       end
     end
 
-    context 'when statuses status was not recognized' do
+    context "when statuses status was not recognized" do
       before do
         allow(stage)
           .to receive_message_chain(:statuses, :latest, :status)
           .and_return(:unknown)
       end
 
-      it 'raises an exception' do
+      it "raises an exception" do
         expect { stage.update_status }
           .to raise_error(HasStatus::UnknownStatusError)
       end
     end
   end
 
-  describe '#detailed_status' do
+  describe "#detailed_status" do
     using RSpec::Parameterized::TableSyntax
 
     let(:user) { create(:user) }
@@ -168,12 +168,12 @@ describe Ci::Stage, :models do
         end
       end
 
-      it 'has a correct label' do
+      it "has a correct label" do
         expect(subject.label).to eq label.to_s
       end
     end
 
-    context 'when stage has warnings' do
+    context "when stage has warnings" do
       before do
         create(:ci_build, project: stage.project,
                           pipeline: stage.pipeline,
@@ -184,48 +184,48 @@ describe Ci::Stage, :models do
         stage.update_status
       end
 
-      it 'is passed with warnings' do
-        expect(subject.label).to eq 'passed with warnings'
+      it "is passed with warnings" do
+        expect(subject.label).to eq "passed with warnings"
       end
     end
   end
 
-  describe '#groups' do
+  describe "#groups" do
     before do
-      create(:ci_build, stage_id: stage.id, name: 'rspec 0 1')
-      create(:ci_build, stage_id: stage.id, name: 'rspec 0 2')
+      create(:ci_build, stage_id: stage.id, name: "rspec 0 1")
+      create(:ci_build, stage_id: stage.id, name: "rspec 0 2")
     end
 
-    it 'groups stage builds by name' do
+    it "groups stage builds by name" do
       expect(stage.groups).to be_one
-      expect(stage.groups.first.name).to eq 'rspec'
+      expect(stage.groups.first.name).to eq "rspec"
     end
   end
 
-  describe '#delay' do
+  describe "#delay" do
     subject { stage.delay }
 
     let(:stage) { create(:ci_stage_entity, status: :created) }
 
-    it 'updates stage status' do
+    it "updates stage status" do
       subject
 
       expect(stage).to be_scheduled
     end
   end
 
-  describe '#position' do
-    context 'when stage has been imported and does not have position index set' do
+  describe "#position" do
+    context "when stage has been imported and does not have position index set" do
       before do
         stage.update_column(:position, nil)
       end
 
-      context 'when stage has statuses' do
+      context "when stage has statuses" do
         before do
           create(:ci_build, :running, stage_id: stage.id, stage_idx: 10)
         end
 
-        it 'recalculates index before updating status' do
+        it "recalculates index before updating status" do
           expect(stage.reload.position).to be_nil
 
           stage.update_status
@@ -234,8 +234,8 @@ describe Ci::Stage, :models do
         end
       end
 
-      context 'when stage does not have statuses' do
-        it 'fallbacks to zero' do
+      context "when stage does not have statuses" do
+        it "fallbacks to zero" do
           expect(stage.reload.position).to be_nil
 
           stage.update_status
@@ -246,39 +246,39 @@ describe Ci::Stage, :models do
     end
   end
 
-  context 'when stage has warnings' do
+  context "when stage has warnings" do
     before do
       create(:ci_build, :failed, :allowed_to_fail, stage_id: stage.id)
     end
 
-    describe '#has_warnings?' do
-      it 'returns true' do
+    describe "#has_warnings?" do
+      it "returns true" do
         expect(stage).to have_warnings
       end
     end
 
-    describe '#number_of_warnings' do
-      it 'returns a lazy stage warnings counter' do
-        lazy_queries = ActiveRecord::QueryRecorder.new do
+    describe "#number_of_warnings" do
+      it "returns a lazy stage warnings counter" do
+        lazy_queries = ActiveRecord::QueryRecorder.new {
           stage.number_of_warnings
-        end
+        }
 
-        synced_queries = ActiveRecord::QueryRecorder.new do
+        synced_queries = ActiveRecord::QueryRecorder.new {
           stage.number_of_warnings.to_i
-        end
+        }
 
         expect(lazy_queries.count).to eq 0
         expect(synced_queries.count).to eq 1
 
-        expect(stage.number_of_warnings.inspect).to include 'BatchLoader'
+        expect(stage.number_of_warnings.inspect).to include "BatchLoader"
         expect(stage.number_of_warnings).to eq 1
       end
     end
   end
 
-  context 'when stage does not have warnings' do
-    describe '#has_warnings?' do
-      it 'returns false' do
+  context "when stage does not have warnings" do
+    describe "#has_warnings?" do
+      it "returns false" do
         expect(stage).not_to have_warnings
       end
     end

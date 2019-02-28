@@ -23,8 +23,8 @@ module Projects
     # rubocop: disable CodeReuse/ActiveRecord
     def non_existent_deploy_keys_projects
       source_project.deploy_keys_projects
-                    .joins(:deploy_key)
-                    .where.not(keys: { fingerprint: @project.deploy_keys.select(:fingerprint) })
+        .joins(:deploy_key)
+        .where.not(keys: {fingerprint: @project.deploy_keys.select(:fingerprint)})
     end
     # rubocop: enable CodeReuse/ActiveRecord
 

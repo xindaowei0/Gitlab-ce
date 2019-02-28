@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
 module QA
-  context 'Plan' do
-    describe 'collapse comments in issue discussions' do
-      let(:issue_title) { 'issue title' }
+  context "Plan" do
+    describe "collapse comments in issue discussions" do
+      let(:issue_title) { "issue title" }
 
-      it 'user collapses reply for comments in an issue' do
+      it "user collapses reply for comments in an issue" do
         Runtime::Browser.visit(:gitlab, Page::Main::Login)
         Page::Main::Login.perform(&:sign_in_using_credentials)
 

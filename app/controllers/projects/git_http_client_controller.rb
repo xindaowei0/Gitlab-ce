@@ -11,8 +11,8 @@ class Projects::GitHttpClientController < Projects::ApplicationController
   delegate :actor, :authentication_abilities, to: :authentication_result, allow_nil: true
   delegate :type, to: :authentication_result, allow_nil: true, prefix: :auth_result
 
-  alias_method :user, :actor
-  alias_method :authenticated_user, :actor
+  alias user actor
+  alias authenticated_user actor
 
   # Git clients will not know what authenticity token to send along
   skip_before_action :verify_authenticity_token
@@ -43,7 +43,8 @@ class Projects::GitHttpClientController < Projects::ApplicationController
 
       if kerberos_user
         @authentication_result = Gitlab::Auth::Result.new(
-          kerberos_user, nil, :kerberos, Gitlab::Auth.full_authentication_abilities)
+          kerberos_user, nil, :kerberos, Gitlab::Auth.full_authentication_abilities
+        )
 
         send_final_spnego_response
         return # Allow access
@@ -68,7 +69,7 @@ class Projects::GitHttpClientController < Projects::ApplicationController
     challenges = []
     challenges << 'Basic realm="GitLab"' if allow_basic_auth?
     challenges << spnego_challenge if allow_kerberos_spnego_auth?
-    headers['Www-Authenticate'] = challenges.join("\n") if challenges.any?
+    headers["Www-Authenticate"] = challenges.join("\n") if challenges.any?
   end
 
   def project
@@ -100,7 +101,8 @@ class Projects::GitHttpClientController < Projects::ApplicationController
 
   def handle_basic_authentication(login, password)
     @authentication_result = Gitlab::Auth.find_for_git_client(
-      login, password, project: project, ip: request.ip)
+      login, password, project: project, ip: request.ip
+    )
 
     @authentication_result.success?
   end

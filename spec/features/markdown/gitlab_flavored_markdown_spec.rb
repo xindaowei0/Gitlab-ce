@@ -1,11 +1,11 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe "GitLab Flavored Markdown" do
   let(:user) { create(:user) }
   let(:project) { create(:project) }
   let(:issue) { create(:issue, project: project) }
   let(:fred) do
-    create(:user, name: 'fred') do |user|
+    create(:user, name: "fred") do |user|
       project.add_maintainer(user)
     end
   end
@@ -25,7 +25,7 @@ describe "GitLab Flavored Markdown" do
     end
 
     it "renders title in commits#index" do
-      visit project_commits_path(project, 'master', limit: 1)
+      visit project_commits_path(project, "master", limit: 1)
 
       expect(page).to have_link(issue.to_reference)
     end
@@ -52,15 +52,15 @@ describe "GitLab Flavored Markdown" do
   describe "for issues", :js do
     before do
       @other_issue = create(:issue,
-                            author: user,
-                            assignees: [user],
-                            project: project)
+        author: user,
+        assignees: [user],
+        project: project)
       @issue = create(:issue,
-                      author: user,
-                      assignees: [user],
-                      project: project,
-                      title: "fix #{@other_issue.to_reference}",
-                      description: "ask #{fred.to_reference} for details")
+        author: user,
+        assignees: [user],
+        project: project,
+        title: "fix #{@other_issue.to_reference}",
+        description: "ask #{fred.to_reference} for details")
 
       @note = create(:note_on_issue, noteable: @issue, project: @issue.project, note: "Hello world")
     end
@@ -107,9 +107,9 @@ describe "GitLab Flavored Markdown" do
   describe "for milestones" do
     before do
       @milestone = create(:milestone,
-                          project: project,
-                          title: "fix #{issue.to_reference}",
-                          description: "ask #{fred.to_reference} for details")
+        project: project,
+        title: "fix #{issue.to_reference}",
+        description: "ask #{fred.to_reference} for details")
     end
 
     it "renders title in milestones#index" do

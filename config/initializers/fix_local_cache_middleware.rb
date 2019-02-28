@@ -7,9 +7,9 @@ module LocalCacheRegistryCleanupWithEnsure
   def call(env)
     LocalCacheRegistry.set_cache_for(local_cache_key, LocalStore.new)
     response = @app.call(env) # rubocop:disable Gitlab/ModuleWithInstanceVariables
-    response[2] = ::Rack::BodyProxy.new(response[2]) do
+    response[2] = ::Rack::BodyProxy.new(response[2]) {
       LocalCacheRegistry.set_cache_for(local_cache_key, nil)
-    end
+    }
     cleanup_after_response = true # ADDED THIS LINE
     response
   rescue Rack::Utils::InvalidParameterError

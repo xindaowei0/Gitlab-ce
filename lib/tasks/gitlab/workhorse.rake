@@ -8,14 +8,14 @@ namespace :gitlab do
         abort %(Please specify the directory where you want to install gitlab-workhorse:\n  rake "gitlab:workhorse:install[/home/git/gitlab-workhorse]")
       end
 
-      args.with_defaults(repo: 'https://gitlab.com/gitlab-org/gitlab-workhorse.git')
+      args.with_defaults(repo: "https://gitlab.com/gitlab-org/gitlab-workhorse.git")
 
       version = Gitlab::Workhorse.version
 
       checkout_or_clone_version(version: version, repo: args.repo, target_dir: args.dir)
 
       _, status = Gitlab::Popen.popen(%w[which gmake])
-      command = status.zero? ? 'gmake' : 'make'
+      command = status.zero? ? "gmake" : "make"
 
       Dir.chdir(args.dir) do
         run_command!([command])

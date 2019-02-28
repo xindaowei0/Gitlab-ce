@@ -5,15 +5,15 @@ module QA
         class Repository < Page::Base
           include Common
 
-          view 'app/views/projects/deploy_keys/_index.html.haml' do
+          view "app/views/projects/deploy_keys/_index.html.haml" do
             element :deploy_keys_settings
           end
 
-          view 'app/views/projects/protected_branches/shared/_index.html.haml' do
+          view "app/views/projects/protected_branches/shared/_index.html.haml" do
             element :protected_branches_settings
           end
 
-          view 'app/views/projects/mirrors/_mirror_repos.html.haml' do
+          view "app/views/projects/mirrors/_mirror_repos.html.haml" do
             element :mirroring_repositories_settings
           end
 

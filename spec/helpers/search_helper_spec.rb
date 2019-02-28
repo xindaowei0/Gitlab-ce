@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe SearchHelper do
   # Override simple_sanitize for our testing purposes
@@ -6,7 +6,7 @@ describe SearchHelper do
     str
   end
 
-  describe 'search_autocomplete_source' do
+  describe "search_autocomplete_source" do
     context "with no current user" do
       before do
         allow(self).to receive(:current_user).and_return(nil)
@@ -46,8 +46,8 @@ describe SearchHelper do
       end
 
       it "includes nested group" do
-        create(:group, :nested, name: 'foo').add_owner(user)
-        expect(search_autocomplete_opts('foo').size).to eq(1)
+        create(:group, :nested, name: "foo").add_owner(user)
+        expect(search_autocomplete_opts("foo").size).to eq(1)
       end
 
       it "includes the user's projects" do
@@ -86,7 +86,7 @@ describe SearchHelper do
       end
     end
 
-    context 'with an admin user' do
+    context "with an admin user" do
       let(:admin) { create(:admin) }
 
       before do
@@ -99,74 +99,74 @@ describe SearchHelper do
     end
   end
 
-  describe 'search_filter_input_options' do
-    context 'project' do
+  describe "search_filter_input_options" do
+    context "project" do
       before do
         @project = create(:project, :repository)
       end
 
-      it 'includes id with type' do
-        expect(search_filter_input_options('type')[:id]).to eq('filtered-search-type')
+      it "includes id with type" do
+        expect(search_filter_input_options("type")[:id]).to eq("filtered-search-type")
       end
 
-      it 'includes project-id' do
-        expect(search_filter_input_options('')[:data]['project-id']).to eq(@project.id)
+      it "includes project-id" do
+        expect(search_filter_input_options("")[:data]["project-id"]).to eq(@project.id)
       end
 
-      it 'includes project base-endpoint' do
-        expect(search_filter_input_options('')[:data]['base-endpoint']).to eq(project_path(@project))
+      it "includes project base-endpoint" do
+        expect(search_filter_input_options("")[:data]["base-endpoint"]).to eq(project_path(@project))
       end
 
-      it 'includes autocomplete=off flag' do
-        expect(search_filter_input_options('')[:autocomplete]).to eq('off')
+      it "includes autocomplete=off flag" do
+        expect(search_filter_input_options("")[:autocomplete]).to eq("off")
       end
     end
 
-    context 'group' do
+    context "group" do
       before do
-        @group = create(:group, name: 'group')
+        @group = create(:group, name: "group")
       end
 
-      it 'does not includes project-id' do
-        expect(search_filter_input_options('')[:data]['project-id']).to eq(nil)
+      it "does not includes project-id" do
+        expect(search_filter_input_options("")[:data]["project-id"]).to eq(nil)
       end
 
-      it 'includes group base-endpoint' do
-        expect(search_filter_input_options('')[:data]['base-endpoint']).to eq("/groups#{group_path(@group)}")
+      it "includes group base-endpoint" do
+        expect(search_filter_input_options("")[:data]["base-endpoint"]).to eq("/groups#{group_path(@group)}")
       end
     end
 
-    context 'dashboard' do
-      it 'does not include group-id and project-id' do
-        expect(search_filter_input_options('')[:data]['project-id']).to eq(nil)
-        expect(search_filter_input_options('')[:data]['group-id']).to eq(nil)
+    context "dashboard" do
+      it "does not include group-id and project-id" do
+        expect(search_filter_input_options("")[:data]["project-id"]).to eq(nil)
+        expect(search_filter_input_options("")[:data]["group-id"]).to eq(nil)
       end
 
-      it 'includes dashboard base-endpoint' do
-        expect(search_filter_input_options('')[:data]['base-endpoint']).to eq("/dashboard")
+      it "includes dashboard base-endpoint" do
+        expect(search_filter_input_options("")[:data]["base-endpoint"]).to eq("/dashboard")
       end
     end
   end
 
-  describe 'search_history_storage_prefix' do
-    context 'project' do
-      it 'returns project full_path' do
+  describe "search_history_storage_prefix" do
+    context "project" do
+      it "returns project full_path" do
         @project = create(:project, :repository)
 
         expect(search_history_storage_prefix).to eq(@project.full_path)
       end
     end
 
-    context 'group' do
-      it 'returns group full_path' do
-        @group = create(:group, :nested, name: 'group-name')
+    context "group" do
+      it "returns group full_path" do
+        @group = create(:group, :nested, name: "group-name")
 
         expect(search_history_storage_prefix).to eq(@group.full_path)
       end
     end
 
-    context 'dashboard' do
-      it 'returns dashboard' do
+    context "dashboard" do
+      it "returns dashboard" do
         expect(search_history_storage_prefix).to eq("dashboard")
       end
     end

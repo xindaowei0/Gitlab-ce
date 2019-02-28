@@ -1,17 +1,17 @@
-require 'rails_helper'
+require "rails_helper"
 
 describe Gitlab::DependencyLinker::GemspecLinker do
-  describe '.support?' do
-    it 'supports *.gemspec' do
-      expect(described_class.support?('gitlab_git.gemspec')).to be_truthy
+  describe ".support?" do
+    it "supports *.gemspec" do
+      expect(described_class.support?("gitlab_git.gemspec")).to be_truthy
     end
 
-    it 'does not support other files' do
-      expect(described_class.support?('.gemspec.example')).to be_falsey
+    it "does not support other files" do
+      expect(described_class.support?(".gemspec.example")).to be_falsey
     end
   end
 
-  describe '#link' do
+  describe "#link" do
     let(:file_name) { "gitlab_git.gemspec" }
 
     let(:file_content) do
@@ -40,27 +40,27 @@ describe Gitlab::DependencyLinker::GemspecLinker do
     subject { Gitlab::Highlight.highlight(file_name, file_content) }
 
     def link(name, url)
-      %{<a href="#{url}" rel="nofollow noreferrer noopener" target="_blank">#{name}</a>}
+      %(<a href="#{url}" rel="nofollow noreferrer noopener" target="_blank">#{name}</a>)
     end
 
-    it 'links the gem name' do
-      expect(subject).to include(link('gitlab_git', 'https://rubygems.org/gems/gitlab_git'))
+    it "links the gem name" do
+      expect(subject).to include(link("gitlab_git", "https://rubygems.org/gems/gitlab_git"))
     end
 
-    it 'links the license' do
-      expect(subject).to include(link('MIT', 'http://choosealicense.com/licenses/mit/'))
+    it "links the license" do
+      expect(subject).to include(link("MIT", "http://choosealicense.com/licenses/mit/"))
     end
 
-    it 'links the homepage' do
-      expect(subject).to include(link('https://gitlab.com/gitlab-org/gitlab_git', 'https://gitlab.com/gitlab-org/gitlab_git'))
+    it "links the homepage" do
+      expect(subject).to include(link("https://gitlab.com/gitlab-org/gitlab_git", "https://gitlab.com/gitlab-org/gitlab_git"))
     end
 
-    it 'links dependencies' do
-      expect(subject).to include(link('github-linguist', 'https://rubygems.org/gems/github-linguist'))
-      expect(subject).to include(link('activesupport', 'https://rubygems.org/gems/activesupport'))
-      expect(subject).to include(link('rugged', 'https://rubygems.org/gems/rugged'))
-      expect(subject).to include(link('charlock_holmes', 'https://rubygems.org/gems/charlock_holmes'))
-      expect(subject).to include(link('listen', 'https://rubygems.org/gems/listen'))
+    it "links dependencies" do
+      expect(subject).to include(link("github-linguist", "https://rubygems.org/gems/github-linguist"))
+      expect(subject).to include(link("activesupport", "https://rubygems.org/gems/activesupport"))
+      expect(subject).to include(link("rugged", "https://rubygems.org/gems/rugged"))
+      expect(subject).to include(link("charlock_holmes", "https://rubygems.org/gems/charlock_holmes"))
+      expect(subject).to include(link("listen", "https://rubygems.org/gems/listen"))
     end
   end
 end

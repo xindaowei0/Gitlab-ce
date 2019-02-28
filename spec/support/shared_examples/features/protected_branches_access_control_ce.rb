@@ -3,15 +3,15 @@ shared_examples "protected branches > access control > CE" do
     it "allows creating protected branches that #{access_type_name} can push to" do
       visit project_protected_branches_path(project)
 
-      set_protected_branch_name('master')
+      set_protected_branch_name("master")
 
       find(".js-allowed-to-merge").click
-      within('.qa-allowed-to-merge-dropdown') do
+      within(".qa-allowed-to-merge-dropdown") do
         expect(first("li")).to have_content("Roles")
-        find(:link, 'No one').click
+        find(:link, "No one").click
       end
 
-      within('.js-new-protected-branch') do
+      within(".js-new-protected-branch") do
         allowed_to_push_button = find(".js-allowed-to-push")
 
         unless allowed_to_push_button.text == access_type_name
@@ -29,18 +29,18 @@ shared_examples "protected branches > access control > CE" do
     it "allows updating protected branches so that #{access_type_name} can push to them" do
       visit project_protected_branches_path(project)
 
-      set_protected_branch_name('master')
+      set_protected_branch_name("master")
 
       find(".js-allowed-to-merge").click
-      within('.qa-allowed-to-merge-dropdown') do
+      within(".qa-allowed-to-merge-dropdown") do
         expect(first("li")).to have_content("Roles")
-        find(:link, 'No one').click
+        find(:link, "No one").click
       end
 
       find(".js-allowed-to-push").click
-      within('.qa-allowed-to-push-dropdown') do
+      within(".qa-allowed-to-push-dropdown") do
         expect(first("li")).to have_content("Roles")
-        find(:link, 'No one').click
+        find(:link, "No one").click
       end
 
       click_on "Protect"
@@ -50,7 +50,7 @@ shared_examples "protected branches > access control > CE" do
       within(".protected-branches-list") do
         find(".js-allowed-to-push").click
 
-        within('.js-allowed-to-push-container') do
+        within(".js-allowed-to-push-container") do
           expect(first("li")).to have_content("Roles")
           find(:link, access_type_name).click
         end
@@ -66,9 +66,9 @@ shared_examples "protected branches > access control > CE" do
     it "allows creating protected branches that #{access_type_name} can merge to" do
       visit project_protected_branches_path(project)
 
-      set_protected_branch_name('master')
+      set_protected_branch_name("master")
 
-      within('.js-new-protected-branch') do
+      within(".js-new-protected-branch") do
         allowed_to_merge_button = find(".js-allowed-to-merge")
 
         unless allowed_to_merge_button.text == access_type_name
@@ -78,9 +78,9 @@ shared_examples "protected branches > access control > CE" do
       end
 
       find(".js-allowed-to-push").click
-      within('.qa-allowed-to-push-dropdown') do
+      within(".qa-allowed-to-push-dropdown") do
         expect(first("li")).to have_content("Roles")
-        find(:link, 'No one').click
+        find(:link, "No one").click
       end
 
       click_on "Protect"
@@ -92,18 +92,18 @@ shared_examples "protected branches > access control > CE" do
     it "allows updating protected branches so that #{access_type_name} can merge to them" do
       visit project_protected_branches_path(project)
 
-      set_protected_branch_name('master')
+      set_protected_branch_name("master")
 
       find(".js-allowed-to-merge").click
-      within('.qa-allowed-to-merge-dropdown') do
+      within(".qa-allowed-to-merge-dropdown") do
         expect(first("li")).to have_content("Roles")
-        find(:link, 'No one').click
+        find(:link, "No one").click
       end
 
       find(".js-allowed-to-push").click
-      within('.qa-allowed-to-push-dropdown') do
+      within(".qa-allowed-to-push-dropdown") do
         expect(first("li")).to have_content("Roles")
-        find(:link, 'No one').click
+        find(:link, "No one").click
       end
 
       click_on "Protect"
@@ -113,7 +113,7 @@ shared_examples "protected branches > access control > CE" do
       within(".protected-branches-list") do
         find(".js-allowed-to-merge").click
 
-        within('.js-allowed-to-merge-container') do
+        within(".js-allowed-to-merge-container") do
           expect(first("li")).to have_content("Roles")
           find(:link, access_type_name).click
         end

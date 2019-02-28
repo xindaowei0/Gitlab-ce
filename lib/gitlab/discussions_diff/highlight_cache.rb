@@ -1,5 +1,5 @@
 # frozen_string_literal: true
-#
+
 module Gitlab
   module DiscussionsDiff
     class HighlightCache
@@ -35,9 +35,9 @@ module Gitlab
           keys = raw_keys.map { |id| cache_key_for(id) }
 
           content =
-            Redis::Cache.with do |redis|
+            Redis::Cache.with { |redis|
               redis.mget(keys)
-            end
+            }
 
           content.map! do |lines|
             next unless lines

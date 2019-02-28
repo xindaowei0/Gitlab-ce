@@ -4,24 +4,24 @@
 module Gitlab
   # Checks if a set of migrations requires downtime or not.
   class EeCompatCheck
-    CANONICAL_CE_PROJECT_URL = 'https://gitlab.com/gitlab-org/gitlab-ce'.freeze
-    CANONICAL_EE_REPO_URL = 'https://gitlab.com/gitlab-org/gitlab-ee.git'.freeze
-    CHECK_DIR = Rails.root.join('ee_compat_check')
+    CANONICAL_CE_PROJECT_URL = "https://gitlab.com/gitlab-org/gitlab-ce"
+    CANONICAL_EE_REPO_URL = "https://gitlab.com/gitlab-org/gitlab-ee.git"
+    CHECK_DIR = Rails.root.join("ee_compat_check")
     IGNORED_FILES_REGEX = /VERSION|CHANGELOG\.md/i.freeze
-    PLEASE_READ_THIS_BANNER = %Q{
+    PLEASE_READ_THIS_BANNER = %(
       ============================================================
       ===================== PLEASE READ THIS =====================
       ============================================================
-    }.freeze
-    STAY_STRONG_LINK_TO_DOCS = %Q{
+    )
+    STAY_STRONG_LINK_TO_DOCS = %(
       Stay 💪! For more information, see
       https://docs.gitlab.com/ce/development/automatic_ce_ee_merge.html
-    }.freeze
-    THANKS_FOR_READING_BANNER = %Q{
+    )
+    THANKS_FOR_READING_BANNER = %(
       ============================================================
       ==================== THANKS FOR READING ====================
       ============================================================\n
-    }.freeze
+    )
 
     attr_reader :ee_repo_dir, :patches_dir
     attr_reader :ce_project_url, :ee_repo_url
@@ -29,11 +29,11 @@ module Gitlab
     attr_reader :job_id, :failed_files
 
     def initialize(branch:, ce_project_url: CANONICAL_CE_PROJECT_URL, job_id: nil)
-      @ee_repo_dir = CHECK_DIR.join('ee-repo')
-      @patches_dir = CHECK_DIR.join('patches')
+      @ee_repo_dir = CHECK_DIR.join("ee-repo")
+      @patches_dir = CHECK_DIR.join("patches")
       @ce_branch = branch
       @ce_project_url = ce_project_url
-      @ee_repo_url = ce_public_repo_url.sub('gitlab-ce', 'gitlab-ee')
+      @ee_repo_url = ce_public_repo_url.sub("gitlab-ce", "gitlab-ee")
       @job_id = job_id
     end
 
@@ -41,8 +41,8 @@ module Gitlab
       ensure_patches_dir
       # We're generating the patch against the canonical-ce remote since forks'
       # master branch are not necessarily up-to-date.
-      add_remote('canonical-ce', "#{CANONICAL_CE_PROJECT_URL}.git")
-      generate_patch(branch: ce_branch, patch_path: ce_patch_full_path, branch_remote: 'origin', master_remote: 'canonical-ce')
+      add_remote("canonical-ce", "#{CANONICAL_CE_PROJECT_URL}.git")
+      generate_patch(branch: ce_branch, patch_path: ce_patch_full_path, branch_remote: "origin", master_remote: "canonical-ce")
 
       ensure_ee_repo
       Dir.chdir(ee_repo_dir) do
@@ -51,17 +51,17 @@ module Gitlab
         ee_remotes.each do |key, url|
           add_remote(key, url)
         end
-        fetch(branch: 'master', depth: 20, remote: 'canonical-ee')
+        fetch(branch: "master", depth: 20, remote: "canonical-ee")
 
-        status = catch(:halt_check) do
+        status = catch(:halt_check) {
           ce_branch_compat_check!
           delete_ee_branches_locally!
           ee_branch_presence_check!
 
           step("Checking out #{ee_remote_with_branch}/#{ee_branch_found}", %W[git checkout -b #{ee_branch_found} #{ee_remote_with_branch}/#{ee_branch_found}])
-          generate_patch(branch: ee_branch_found, patch_path: ee_patch_full_path, branch_remote: ee_remote_with_branch, master_remote: 'canonical-ee')
+          generate_patch(branch: ee_branch_found, patch_path: ee_patch_full_path, branch_remote: ee_remote_with_branch, master_remote: "canonical-ee")
           ee_branch_compat_check!
-        end
+        }
 
         delete_ee_branches_locally!
 
@@ -80,10 +80,10 @@ module Gitlab
 
       remotes =
         {
-          'ee' => ee_repo_url,
-          'canonical-ee' => CANONICAL_EE_REPO_URL
+          "ee" => ee_repo_url,
+          "canonical-ee" => CANONICAL_EE_REPO_URL,
         }
-      remotes.delete('ee') unless fork?
+      remotes.delete("ee") unless fork?
 
       @ee_remotes = remotes
     end
@@ -142,7 +142,8 @@ module Gitlab
       ee_remotes.keys.each do |remote|
         output, _ = step(
           "Searching #{remote}",
-          %W[git ls-remote #{remote} *#{minimal_ee_branch_name}*])
+          %W[git ls-remote #{remote} *#{minimal_ee_branch_name}*]
+        )
 
         branches =
           output.scan(%r{(?<=refs/heads/|refs/tags/).+}).sort_by(&:size)
@@ -195,14 +196,12 @@ module Gitlab
         puts output
 
         unless status.zero?
-          @failed_files = output.lines.reduce([]) do |memo, line|
-            if line.start_with?('error: patch failed:')
-              file = line.sub(/\Aerror: patch failed: /, '')
+          @failed_files = output.lines.each_with_object([]) { |line, memo|
+            if line.start_with?("error: patch failed:")
+              file = line.sub(/\Aerror: patch failed: /, "")
               memo << file unless file =~ IGNORED_FILES_REGEX
             end
-
-            memo
-          end
+          }
 
           status = 0 if failed_files.empty?
         end
@@ -235,20 +234,20 @@ module Gitlab
       # In total we go (20 + 54 + 148 + 403 = 625) commits deeper
       depth = 20
       success =
-        (3..6).any? do |factor|
+        (3..6).any? { |factor|
           depth += Math.exp(factor).to_i
           # Repository is initially cloned with a depth of 20 so we need to fetch
           # deeper in the case the branch has more than 20 commits on top of master
           fetch(branch: branch, depth: depth, remote: branch_remote)
-          fetch(branch: 'master', depth: depth, remote: master_remote)
+          fetch(branch: "master", depth: depth, remote: master_remote)
 
           merge_base_found?(branch: branch, branch_remote: branch_remote, master_remote: master_remote)
-        end
+        }
 
       raise "\n#{branch} is too far behind #{master_remote}/master, please rebase it!\n" unless success
     end
 
-    def fetch(branch:, depth:, remote: 'origin')
+    def fetch(branch:, depth:, remote: "origin")
       step(
         "Fetching deeper...",
         %W[git fetch --depth=#{depth} --prune #{remote} +refs/heads/#{branch}:refs/remotes/#{remote}/#{branch}]
@@ -282,7 +281,7 @@ module Gitlab
     end
 
     def minimal_ee_branch_name
-      @minimal_ee_branch_name ||= ce_branch.sub(/(\Ace\-|\-ce\z)/, '')
+      @minimal_ee_branch_name ||= ce_branch.sub(/(\Ace\-|\-ce\z)/, "")
     end
 
     def patch_name_from_branch(branch_name)
@@ -298,7 +297,7 @@ module Gitlab
 
       if cmd
         start = Time.now
-        puts "\n$ #{cmd.join(' ')}"
+        puts "\n$ #{cmd.join(" ")}"
 
         output, status = command(cmd)
         puts "\n==> Finished in #{Time.now - start} seconds"
@@ -323,7 +322,7 @@ module Gitlab
     end
 
     def applies_cleanly_msg(branch)
-      %Q{
+      %(
         #{PLEASE_READ_THIS_BANNER}
         🎉 Congratulations!! 🎉
 
@@ -332,19 +331,19 @@ module Gitlab
         Much ❤️! For more information, see
         https://docs.gitlab.com/ce/development/automatic_ce_ee_merge.html
         #{THANKS_FOR_READING_BANNER}
-      }
+      )
     end
 
     def ce_branch_doesnt_apply_cleanly_and_no_ee_branch_msg
       ee_repos = ee_remotes.values.uniq
 
-      %Q{
+      %(
         #{PLEASE_READ_THIS_BANNER}
         💥 Oh no! 💥
 
         The `#{ce_branch}` branch does not apply cleanly to the current
         EE/master, and no `#{ee_branch_prefix}` or `#{ee_branch_suffix}` branch
-        was found in #{ee_repos.join(' nor in ')}.
+        was found in #{ee_repos.join(" nor in ")}.
 
         If you're a community contributor, don't worry, someone from
         GitLab Inc. will take care of this, and you don't have to do anything.
@@ -410,11 +409,11 @@ module Gitlab
 
         #{STAY_STRONG_LINK_TO_DOCS}
         #{THANKS_FOR_READING_BANNER}
-      }
+      )
     end
 
     def ee_branch_doesnt_apply_cleanly_msg
-      %Q{
+      %(
         #{PLEASE_READ_THIS_BANNER}
         💥 Oh no! 💥
 
@@ -430,7 +429,7 @@ module Gitlab
 
         #{STAY_STRONG_LINK_TO_DOCS}
         #{THANKS_FOR_READING_BANNER}
-      }
+      )
     end
 
     def conflicting_files_msg

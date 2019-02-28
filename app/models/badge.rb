@@ -7,10 +7,10 @@ class Badge < ActiveRecord::Base
   # can have. This hash also sets which action to ask when
   # the placeholder is found.
   PLACEHOLDERS = {
-    'project_path' => :full_path,
-    'project_id' => :id,
-    'default_branch' => :default_branch,
-    'commit_sha' => ->(project) { project.commit&.sha }
+    "project_path" => :full_path,
+    "project_id" => :id,
+    "default_branch" => :default_branch,
+    "commit_sha" => ->(project) { project.commit&.sha },
   }.freeze
 
   # This regex is built dynamically using the keys from the PLACEHOLDER struct.
@@ -22,7 +22,7 @@ class Badge < ActiveRecord::Base
 
   scope :order_created_at_asc, -> { reorder(created_at: :asc) }
 
-  validates :link_url, :image_url, url: { protocols: %w(http https) }
+  validates :link_url, :image_url, url: {protocols: %w[http https]}
   validates :type, presence: true
 
   def rendered_link_url(project = nil)

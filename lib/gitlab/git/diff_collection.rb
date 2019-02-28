@@ -7,7 +7,7 @@ module Gitlab
     class DiffCollection
       include Enumerable
 
-      DEFAULT_LIMITS = { max_files: 100, max_lines: 5000 }.freeze
+      DEFAULT_LIMITS = {max_files: 100, max_lines: 5000}.freeze
 
       attr_reader :limits
 
@@ -36,7 +36,7 @@ module Gitlab
         @byte_count = 0
         @overflow = false
         @empty = true
-        @array = Array.new
+        @array = []
       end
 
       def each(&block)
@@ -88,7 +88,7 @@ module Gitlab
         collection
       end
 
-      alias_method :to_ary, :to_a
+      alias to_ary to_a
 
       private
 

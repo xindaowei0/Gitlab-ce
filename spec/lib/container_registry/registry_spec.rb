@@ -1,8 +1,8 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe ContainerRegistry::Registry do
   let(:path) { nil }
-  let(:registry) { described_class.new('http://example.com', path: path) }
+  let(:registry) { described_class.new("http://example.com", path: path) }
 
   subject { registry }
 
@@ -12,15 +12,15 @@ describe ContainerRegistry::Registry do
 
   it { expect(subject).not_to be_nil }
 
-  context '#path' do
+  context "#path" do
     subject { registry.path }
 
-    context 'path from URL' do
-      it { is_expected.to eq('example.com') }
+    context "path from URL" do
+      it { is_expected.to eq("example.com") }
     end
 
-    context 'custom path' do
-      let(:path) { 'registry.example.com' }
+    context "custom path" do
+      let(:path) { "registry.example.com" }
 
       it { is_expected.to eq(path) }
     end

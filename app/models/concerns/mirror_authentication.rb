@@ -5,18 +5,18 @@
 # serialized attribute. It also needs an `url` method to be defined
 module MirrorAuthentication
   SSH_PRIVATE_KEY_OPTS = {
-    type: 'RSA',
-    bits: 4096
+    type: "RSA",
+    bits: 4096,
   }.freeze
 
   extend ActiveSupport::Concern
 
   included do
-    validates :auth_method, inclusion: { in: %w[password ssh_public_key] }, allow_blank: true
+    validates :auth_method, inclusion: {in: %w[password ssh_public_key]}, allow_blank: true
 
     # We should generate a key even if there's no SSH URL present
     before_validation :generate_ssh_private_key!, if: -> {
-      regenerate_ssh_private_key || ( auth_method == 'ssh_public_key' && ssh_private_key.blank? )
+      regenerate_ssh_private_key || (auth_method == "ssh_public_key" && ssh_private_key.blank?)
     }
 
     credentials_field :auth_method, reader: false
@@ -53,15 +53,15 @@ module MirrorAuthentication
   attr_accessor :regenerate_ssh_private_key
 
   def ssh_key_auth?
-    ssh_mirror_url? && auth_method == 'ssh_public_key'
+    ssh_mirror_url? && auth_method == "ssh_public_key"
   end
 
   def password_auth?
-    auth_method == 'password'
+    auth_method == "password"
   end
 
   def ssh_mirror_url?
-    url&.start_with?('ssh://')
+    url&.start_with?("ssh://")
   end
 
   def ssh_known_hosts_verified_by
@@ -75,7 +75,7 @@ module MirrorAuthentication
   def auth_method
     auth_method = credentials.fetch(:auth_method, nil) if credentials.present?
 
-    auth_method.presence || 'password'
+    auth_method.presence || "password"
   end
 
   def ssh_public_key

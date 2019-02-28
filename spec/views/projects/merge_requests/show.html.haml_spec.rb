@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'projects/merge_requests/show.html.haml' do
+describe "projects/merge_requests/show.html.haml" do
   include Devise::Test::ControllerHelpers
   include ProjectForksHelper
 
@@ -41,21 +41,21 @@ describe 'projects/merge_requests/show.html.haml' do
                                     current_application_settings: Gitlab::CurrentSettings.current_application_settings)
   end
 
-  describe 'merge request assignee sidebar' do
-    context 'when assignee is allowed to merge' do
-      it 'does not show a warning icon' do
+  describe "merge request assignee sidebar" do
+    context "when assignee is allowed to merge" do
+      it "does not show a warning icon" do
         closed_merge_request.update(assignee_id: user.id)
         project.add_maintainer(user)
         assign(:issuable_sidebar, serialize_issuable_sidebar(user, project, closed_merge_request))
 
         render
 
-        expect(rendered).not_to have_css('.cannot-be-merged')
+        expect(rendered).not_to have_css(".cannot-be-merged")
       end
     end
 
-    context 'when assignee is not allowed to merge' do
-      it 'shows a warning icon' do
+    context "when assignee is not allowed to merge" do
+      it "shows a warning icon" do
         reporter = create(:user)
         project.add_reporter(reporter)
         closed_merge_request.update(assignee_id: reporter.id)
@@ -63,17 +63,17 @@ describe 'projects/merge_requests/show.html.haml' do
 
         render
 
-        expect(rendered).to have_css('.cannot-be-merged')
+        expect(rendered).to have_css(".cannot-be-merged")
       end
     end
   end
 
-  context 'when the merge request is closed' do
+  context "when the merge request is closed" do
     it 'shows the "Reopen" button' do
       render
 
-      expect(rendered).to have_css('a', visible: true, text: 'Reopen')
-      expect(rendered).to have_css('a', visible: false, text: 'Close')
+      expect(rendered).to have_css("a", visible: true, text: "Reopen")
+      expect(rendered).to have_css("a", visible: false, text: "Close")
     end
 
     it 'does not show the "Reopen" button when the source project does not exist' do
@@ -83,14 +83,14 @@ describe 'projects/merge_requests/show.html.haml' do
 
       render
 
-      expect(rendered).to have_css('a', visible: false, text: 'Reopen')
-      expect(rendered).to have_css('a', visible: false, text: 'Close')
+      expect(rendered).to have_css("a", visible: false, text: "Reopen")
+      expect(rendered).to have_css("a", visible: false, text: "Close")
     end
   end
 
-  context 'when the merge request is open' do
-    it 'closes the merge request if the source project does not exist' do
-      closed_merge_request.update(state: 'open')
+  context "when the merge request is open" do
+    it "closes the merge request if the source project does not exist" do
+      closed_merge_request.update(state: "open")
       forked_project.destroy
       # Reload merge request so MergeRequest#source_project turns to `nil`
       closed_merge_request.reload
@@ -98,15 +98,15 @@ describe 'projects/merge_requests/show.html.haml' do
 
       render
 
-      expect(closed_merge_request.reload.state).to eq('closed')
-      expect(rendered).to have_css('a', visible: false, text: 'Reopen')
-      expect(rendered).to have_css('a', visible: false, text: 'Close')
+      expect(closed_merge_request.reload.state).to eq("closed")
+      expect(rendered).to have_css("a", visible: false, text: "Reopen")
+      expect(rendered).to have_css("a", visible: false, text: "Close")
     end
   end
 
   def serialize_issuable_sidebar(user, project, merge_request)
     MergeRequestSerializer
       .new(current_user: user, project: project)
-      .represent(closed_merge_request, serializer: 'sidebar')
+      .represent(closed_merge_request, serializer: "sidebar")
   end
 end

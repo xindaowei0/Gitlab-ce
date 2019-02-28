@@ -5,5 +5,5 @@ xml.link    href: project_issues_url(@project), rel: "alternate", type: "text/ht
 xml.id      project_issues_url(@project)
 xml.updated @issues.first.updated_at.xmlschema if @issues.reorder(nil).any?
 
-xml << render(partial: 'issues/issue', collection: @issues) if @issues.reorder(nil).any?
+xml << render(partial: "issues/issue", collection: @issues) if @issues.reorder(nil).any?
 # rubocop: enable CodeReuse/ActiveRecord

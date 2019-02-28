@@ -5,7 +5,7 @@ class CreateNotesDiffFiles < ActiveRecord::Migration[4.2]
 
   def change
     create_table :note_diff_files do |t|
-      t.references :diff_note, references: :notes, null: false, index: { unique: true }
+      t.references :diff_note, references: :notes, null: false, index: {unique: true}
       t.text :diff, null: false
       t.boolean :new_file, null: false
       t.boolean :renamed_file, null: false

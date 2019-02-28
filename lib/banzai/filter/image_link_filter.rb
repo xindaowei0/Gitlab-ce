@@ -9,13 +9,13 @@ module Banzai
       # a new node (a link to the image source), copy the image as a child
       # of the anchor, and then replace the img with the link-wrapped version.
       def call
-        doc.xpath('descendant-or-self::img[not(ancestor::a)]').each do |img|
+        doc.xpath("descendant-or-self::img[not(ancestor::a)]").each do |img|
           link = doc.document.create_element(
-            'a',
-            class: 'no-attachment-icon',
-            href: img['data-src'] || img['src'],
-            target: '_blank',
-            rel: 'noopener noreferrer'
+            "a",
+            class: "no-attachment-icon",
+            href: img["data-src"] || img["src"],
+            target: "_blank",
+            rel: "noopener noreferrer"
           )
 
           link.children = img.clone

@@ -25,7 +25,7 @@ module Gitlab
       end
 
       def avatar_export_path
-        File.join(@shared.export_path, 'avatar')
+        File.join(@shared.export_path, "avatar")
       end
     end
   end

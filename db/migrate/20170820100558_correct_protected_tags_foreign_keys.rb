@@ -11,7 +11,7 @@ class CorrectProtectedTagsForeignKeys < ActiveRecord::Migration[4.2]
 
   def up
     remove_foreign_key_without_error(:protected_tag_create_access_levels,
-                                     column: :protected_tag_id)
+      column: :protected_tag_id)
 
     execute <<-EOF
     DELETE FROM protected_tag_create_access_levels
@@ -24,8 +24,8 @@ class CorrectProtectedTagsForeignKeys < ActiveRecord::Migration[4.2]
     EOF
 
     add_concurrent_foreign_key(:protected_tag_create_access_levels,
-                               :protected_tags,
-                               column: :protected_tag_id)
+      :protected_tags,
+      column: :protected_tag_id)
   end
 
   def down

@@ -21,9 +21,9 @@ module Gitlab
       end
 
       def check!
-        data = File.open(filename, 'r') { |f| f.read(MAGIC.size) }
+        data = File.open(filename, "r") { |f| f.read(MAGIC.size) }
 
-        raise InvalidBundleError, 'Invalid bundle file' unless data == MAGIC
+        raise InvalidBundleError, "Invalid bundle file" unless data == MAGIC
       end
     end
   end

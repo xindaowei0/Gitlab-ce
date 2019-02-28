@@ -9,7 +9,7 @@ class AddForeignKeysToTimelogs < ActiveRecord::Migration[4.2]
   # When a migration requires downtime you **must** uncomment the following
   # constant and define a short and easy to understand explanation as to why the
   # migration requires downtime.
-  DOWNTIME_REASON = ''
+  DOWNTIME_REASON = ""
 
   # When using the methods "add_concurrent_index" or "add_column_with_default"
   # you must disable the use of transactions as these methods can not run in an
@@ -41,16 +41,16 @@ class AddForeignKeysToTimelogs < ActiveRecord::Migration[4.2]
       execute "ALTER TABLE timelogs ADD CONSTRAINT fk_timelogs_merge_requests_merge_request_id FOREIGN KEY (merge_request_id) REFERENCES merge_requests(id) ON DELETE CASCADE;"
     end
 
-    Timelog.where(trackable_type: 'Issue').update_all("issue_id = trackable_id")
-    Timelog.where(trackable_type: 'MergeRequest').update_all("merge_request_id = trackable_id")
+    Timelog.where(trackable_type: "Issue").update_all("issue_id = trackable_id")
+    Timelog.where(trackable_type: "MergeRequest").update_all("merge_request_id = trackable_id")
   end
 
   def down
-    Timelog.where('issue_id IS NOT NULL').update_all("trackable_id = issue_id, trackable_type = 'Issue'")
-    Timelog.where('merge_request_id IS NOT NULL').update_all("trackable_id = merge_request_id, trackable_type = 'MergeRequest'")
+    Timelog.where("issue_id IS NOT NULL").update_all("trackable_id = issue_id, trackable_type = 'Issue'")
+    Timelog.where("merge_request_id IS NOT NULL").update_all("trackable_id = merge_request_id, trackable_type = 'MergeRequest'")
 
-    remove_foreign_key :timelogs, name: 'fk_timelogs_issues_issue_id'
-    remove_foreign_key :timelogs, name: 'fk_timelogs_merge_requests_merge_request_id'
+    remove_foreign_key :timelogs, name: "fk_timelogs_issues_issue_id"
+    remove_foreign_key :timelogs, name: "fk_timelogs_merge_requests_merge_request_id"
 
     remove_columns :timelogs, :issue_id, :merge_request_id
   end

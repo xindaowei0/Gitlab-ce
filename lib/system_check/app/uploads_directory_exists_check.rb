@@ -3,10 +3,10 @@
 module SystemCheck
   module App
     class UploadsDirectoryExistsCheck < SystemCheck::BaseCheck
-      set_name 'Uploads directory exists?'
+      set_name "Uploads directory exists?"
 
       def check?
-        File.directory?(Rails.root.join('public/uploads'))
+        File.directory?(Rails.root.join("public/uploads"))
       end
 
       def show_error
@@ -14,7 +14,7 @@ module SystemCheck
           "sudo -u #{gitlab_user} mkdir #{Rails.root}/public/uploads"
         )
         for_more_information(
-          see_installation_guide_section 'GitLab'
+          see_installation_guide_section("GitLab")
         )
         fix_and_rerun
       end

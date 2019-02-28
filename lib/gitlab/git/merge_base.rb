@@ -31,7 +31,7 @@ module Gitlab
       # the repository, and thus cannot be used to find a merge base.
       def unknown_refs
         @unknown_refs ||= Hash[@refs.zip(commits_for_refs)]
-                            .select { |ref, commit| commit.nil? }.keys
+          .select { |ref, commit| commit.nil? }.keys
       end
 
       private

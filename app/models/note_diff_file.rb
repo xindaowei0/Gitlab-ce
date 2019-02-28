@@ -17,8 +17,8 @@ class NoteDiffFile < ActiveRecord::Base
     raw_diff = Gitlab::Git::Diff.new(to_hash)
 
     Gitlab::Diff::File.new(raw_diff,
-                           repository: project.repository,
-                           diff_refs: original_position.diff_refs,
-                           unique_identifier: id)
+      repository: project.repository,
+      diff_refs: original_position.diff_refs,
+      unique_identifier: id)
   end
 end

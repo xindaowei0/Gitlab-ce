@@ -6,7 +6,7 @@ class RemoveEmptyExternUidAuth0Identities < ActiveRecord::Migration[4.2]
   disable_ddl_transaction!
 
   class Identity < ActiveRecord::Base
-    self.table_name = 'identities'
+    self.table_name = "identities"
     include EachBatch
   end
 
@@ -17,7 +17,7 @@ class RemoveEmptyExternUidAuth0Identities < ActiveRecord::Migration[4.2]
   end
 
   def broken_auth0_identities
-    Identity.where(provider: 'auth0', extern_uid: [nil, ''])
+    Identity.where(provider: "auth0", extern_uid: [nil, ""])
   end
 
   def down

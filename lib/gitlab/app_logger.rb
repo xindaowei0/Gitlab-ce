@@ -3,7 +3,7 @@
 module Gitlab
   class AppLogger < Gitlab::Logger
     def self.file_name_noext
-      'application'
+      "application"
     end
 
     def format_message(severity, timestamp, progname, msg)

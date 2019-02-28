@@ -1,21 +1,21 @@
-require 'rails_helper'
+require "rails_helper"
 
 describe Gitlab::DependencyLinker::CartfileLinker do
-  describe '.support?' do
-    it 'supports Cartfile' do
-      expect(described_class.support?('Cartfile')).to be_truthy
+  describe ".support?" do
+    it "supports Cartfile" do
+      expect(described_class.support?("Cartfile")).to be_truthy
     end
 
-    it 'supports Cartfile.private' do
-      expect(described_class.support?('Cartfile.private')).to be_truthy
+    it "supports Cartfile.private" do
+      expect(described_class.support?("Cartfile.private")).to be_truthy
     end
 
-    it 'does not support other files' do
-      expect(described_class.support?('test.Cartfile')).to be_falsey
+    it "does not support other files" do
+      expect(described_class.support?("test.Cartfile")).to be_falsey
     end
   end
 
-  describe '#link' do
+  describe "#link" do
     let(:file_name) { "Cartfile" }
 
     let(:file_content) do
@@ -52,23 +52,23 @@ describe Gitlab::DependencyLinker::CartfileLinker do
     subject { Gitlab::Highlight.highlight(file_name, file_content) }
 
     def link(name, url)
-      %{<a href="#{url}" rel="nofollow noreferrer noopener" target="_blank">#{name}</a>}
+      %(<a href="#{url}" rel="nofollow noreferrer noopener" target="_blank">#{name}</a>)
     end
 
-    it 'links dependencies' do
-      expect(subject).to include(link('ReactiveCocoa/ReactiveCocoa', 'https://github.com/ReactiveCocoa/ReactiveCocoa'))
-      expect(subject).to include(link('Mantle/Mantle', 'https://github.com/Mantle/Mantle'))
-      expect(subject).to include(link('jspahrsummers/libextobjc', 'https://github.com/jspahrsummers/libextobjc'))
-      expect(subject).to include(link('jspahrsummers/xcconfigs', 'https://github.com/jspahrsummers/xcconfigs'))
+    it "links dependencies" do
+      expect(subject).to include(link("ReactiveCocoa/ReactiveCocoa", "https://github.com/ReactiveCocoa/ReactiveCocoa"))
+      expect(subject).to include(link("Mantle/Mantle", "https://github.com/Mantle/Mantle"))
+      expect(subject).to include(link("jspahrsummers/libextobjc", "https://github.com/jspahrsummers/libextobjc"))
+      expect(subject).to include(link("jspahrsummers/xcconfigs", "https://github.com/jspahrsummers/xcconfigs"))
     end
 
-    it 'links Git repos' do
-      expect(subject).to include(link('https://enterprise.local/ghe/desktop/git-error-translations', 'https://enterprise.local/ghe/desktop/git-error-translations'))
-      expect(subject).to include(link('https://enterprise.local/desktop/git-error-translations2.git', 'https://enterprise.local/desktop/git-error-translations2.git'))
+    it "links Git repos" do
+      expect(subject).to include(link("https://enterprise.local/ghe/desktop/git-error-translations", "https://enterprise.local/ghe/desktop/git-error-translations"))
+      expect(subject).to include(link("https://enterprise.local/desktop/git-error-translations2.git", "https://enterprise.local/desktop/git-error-translations2.git"))
     end
 
-    it 'links binary-only frameworks' do
-      expect(subject).to include(link('https://my.domain.com/release/MyFramework.json', 'https://my.domain.com/release/MyFramework.json'))
+    it "links binary-only frameworks" do
+      expect(subject).to include(link("https://my.domain.com/release/MyFramework.json", "https://my.domain.com/release/MyFramework.json"))
     end
   end
 end

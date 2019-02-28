@@ -29,7 +29,7 @@ class AddForeignKeyOnPipelineScheduleOwner < ActiveRecord::Migration[4.2]
     if Gitlab::Database.mysql?
       :nullify
     else
-      'SET NULL'
+      "SET NULL"
     end
   end
 end

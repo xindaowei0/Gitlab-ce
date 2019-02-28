@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative 'gt_one_coercion'
+require_relative "gt_one_coercion"
 
 class UnfoldForm
   include Virtus.model

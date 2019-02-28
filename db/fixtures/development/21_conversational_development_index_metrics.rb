@@ -32,9 +32,9 @@ Gitlab::Seeder.quiet do
   )
 
   if conversational_development_index_metric.save
-    print '.'
+    print "."
   else
     puts conversational_development_index_metric.errors.full_messages
-    print 'F'
+    print "F"
   end
 end

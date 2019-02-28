@@ -16,7 +16,7 @@ class CreateProtectedTags < ActiveRecord::Migration[4.2]
     add_index :protected_tags, :project_id
 
     create_table :protected_tag_create_access_levels do |t|
-      t.references :protected_tag, index: { name: "index_protected_tag_create_access" }, foreign_key: true, null: false
+      t.references :protected_tag, index: {name: "index_protected_tag_create_access"}, foreign_key: true, null: false
       t.integer :access_level, default: GITLAB_ACCESS_MASTER, null: true
       t.references :user, foreign_key: true, index: true
       t.integer :group_id

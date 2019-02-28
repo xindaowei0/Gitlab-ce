@@ -5,7 +5,7 @@ class UpdateProjectIndexes < ActiveRecord::Migration[4.2]
   include Gitlab::Database::MigrationHelpers
 
   DOWNTIME = false
-  NEW_INDEX_NAME = 'idx_project_repository_check_partial'
+  NEW_INDEX_NAME = "idx_project_repository_check_partial"
 
   disable_ddl_transaction!
 
@@ -13,8 +13,7 @@ class UpdateProjectIndexes < ActiveRecord::Migration[4.2]
     add_concurrent_index(:projects,
       [:repository_storage, :created_at],
       name: NEW_INDEX_NAME,
-      where: 'last_repository_check_at IS NULL'
-                        )
+      where: "last_repository_check_at IS NULL")
   end
 
   def down

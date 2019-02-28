@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 # rubocop:disable Metrics/MethodLength
 # rubocop:disable Metrics/ClassLength
 # rubocop:disable Metrics/BlockLength
@@ -8,7 +9,7 @@ module Gitlab
   module BackgroundMigration
     class NormalizeLdapExternUidsRange
       class Identity < ActiveRecord::Base
-        self.table_name = 'identities'
+        self.table_name = "identities"
       end
 
       # Copied this class to make this migration resilient to future code changes.
@@ -25,7 +26,7 @@ module Gitlab
               def self.normalize_value(given_value)
                 dummy_dn = "placeholder=#{given_value}"
                 normalized_dn = new(*dummy_dn).to_normalized_s
-                normalized_dn.sub(/\Aplaceholder=/, '')
+                normalized_dn.sub(/\Aplaceholder=/, "")
               end
 
               ##
@@ -60,36 +61,36 @@ module Gitlab
                   case state
                   when :key then
                     case char
-                    when 'a'..'z', 'A'..'Z' then
+                    when "a".."z", "A".."Z" then
                       state = :key_normal
                       key << char
-                    when '0'..'9' then
+                    when "0".."9" then
                       state = :key_oid
                       key << char
-                    when ' ' then state = :key
+                    when " " then state = :key
                     else raise(MalformedError, "Unrecognized first character of an RDN attribute type name \"#{char}\"")
                     end
                   when :key_normal then
                     case char
-                    when '=' then state = :value
-                    when 'a'..'z', 'A'..'Z', '0'..'9', '-', ' ' then key << char
+                    when "=" then state = :value
+                    when "a".."z", "A".."Z", "0".."9", "-", " " then key << char
                     else raise(MalformedError, "Unrecognized RDN attribute type name character \"#{char}\"")
                     end
                   when :key_oid then
                     case char
-                    when '=' then state = :value
-                    when '0'..'9', '.', ' ' then key << char
+                    when "=" then state = :value
+                    when "0".."9", ".", " " then key << char
                     else raise(MalformedError, "Unrecognized RDN OID attribute type name character \"#{char}\"")
                     end
                   when :value then
                     case char
                     when '\\' then state = :value_normal_escape
                     when '"' then state = :value_quoted
-                    when ' ' then state = :value
-                    when '#' then
+                    when " " then state = :value
+                    when "#" then
                       state = :value_hexstring
                       value << char
-                    when ',' then
+                    when "," then
                       state = :key
                       yield key.string.strip, rstrip_except_escaped(value.string, dn_index)
                       key = StringIO.new
@@ -101,17 +102,17 @@ module Gitlab
                   when :value_normal then
                     case char
                     when '\\' then state = :value_normal_escape
-                    when ',' then
+                    when "," then
                       state = :key
                       yield key.string.strip, rstrip_except_escaped(value.string, dn_index)
                       key = StringIO.new
                       value = StringIO.new
-                    when '+' then raise(UnsupportedError, "Multivalued RDNs are not supported")
+                    when "+" then raise(UnsupportedError, "Multivalued RDNs are not supported")
                     else value << char
                     end
                   when :value_normal_escape then
                     case char
-                    when '0'..'9', 'a'..'f', 'A'..'F' then
+                    when "0".."9", "a".."f", "A".."F" then
                       state = :value_normal_escape_hex
                       hex_buffer = char
                     else
@@ -120,7 +121,7 @@ module Gitlab
                     end
                   when :value_normal_escape_hex then
                     case char
-                    when '0'..'9', 'a'..'f', 'A'..'F' then
+                    when "0".."9", "a".."f", "A".."F" then
                       state = :value_normal
                       value << "#{hex_buffer}#{char}".to_i(16).chr
                     else raise(MalformedError, "Invalid escaped hex code \"\\#{hex_buffer}#{char}\"")
@@ -133,7 +134,7 @@ module Gitlab
                     end
                   when :value_quoted_escape then
                     case char
-                    when '0'..'9', 'a'..'f', 'A'..'F' then
+                    when "0".."9", "a".."f", "A".."F" then
                       state = :value_quoted_escape_hex
                       hex_buffer = char
                     else
@@ -142,18 +143,18 @@ module Gitlab
                     end
                   when :value_quoted_escape_hex then
                     case char
-                    when '0'..'9', 'a'..'f', 'A'..'F' then
+                    when "0".."9", "a".."f", "A".."F" then
                       state = :value_quoted
                       value << "#{hex_buffer}#{char}".to_i(16).chr
                     else raise(MalformedError, "Expected the second character of a hex pair inside a double quoted value, but got \"#{char}\"")
                     end
                   when :value_hexstring then
                     case char
-                    when '0'..'9', 'a'..'f', 'A'..'F' then
+                    when "0".."9", "a".."f", "A".."F" then
                       state = :value_hexstring_hex
                       value << char
-                    when ' ' then state = :value_end
-                    when ',' then
+                    when " " then state = :value_end
+                    when "," then
                       state = :key
                       yield key.string.strip, rstrip_except_escaped(value.string, dn_index)
                       key = StringIO.new
@@ -162,15 +163,15 @@ module Gitlab
                     end
                   when :value_hexstring_hex then
                     case char
-                    when '0'..'9', 'a'..'f', 'A'..'F' then
+                    when "0".."9", "a".."f", "A".."F" then
                       state = :value_hexstring
                       value << char
                     else raise(MalformedError, "Expected the second character of a hex pair, but got \"#{char}\"")
                     end
                   when :value_end then
                     case char
-                    when ' ' then state = :value_end
-                    when ',' then
+                    when " " then state = :value_end
+                    when "," then
                       state = :key
                       yield key.string.strip, rstrip_except_escaped(value.string, dn_index)
                       key = StringIO.new
@@ -182,7 +183,7 @@ module Gitlab
                 end
 
                 # Last pair
-                raise(MalformedError, 'DN string ended unexpectedly') unless
+                raise(MalformedError, "DN string ended unexpectedly") unless
                   [:value, :value_normal, :value_hexstring, :value_end].include? state
 
                 yield key.string.strip, rstrip_except_escaped(value.string, @dn.length)
@@ -210,7 +211,7 @@ module Gitlab
               # Returns the DN as an array in the form expected by the constructor.
               def to_a
                 a = []
-                self.each_pair { |key, value| a << key << value } unless @dn.empty?
+                each_pair { |key, value| a << key << value } unless @dn.empty?
                 a
               end
 
@@ -231,12 +232,12 @@ module Gitlab
               # using a single backslash ('\') as escape. The space character is left
               # out here because in a "normalized" string, spaces should only be escaped
               # if necessary (i.e. leading or trailing space).
-              NORMAL_ESCAPES = [',', '+', '"', '\\', '<', '>', ';', '='].freeze
+              NORMAL_ESCAPES = [",", "+", '"', '\\', "<", ">", ";", "="].freeze
 
               # The following must be represented as escaped hex
               HEX_ESCAPES = {
                 "\n" => '\0a',
-                "\r" => '\0d'
+                "\r" => '\0d',
               }.freeze
 
               # Compiled character class regexp using the keys from the above hash, and
@@ -302,14 +303,12 @@ module Gitlab
 
         ldap_identities = Identity.where("provider like 'ldap%'").where(id: start_id..end_id)
         ldap_identities.each do |identity|
-          begin
-            identity.extern_uid = Gitlab::Auth::LDAP::DN.new(identity.extern_uid).to_normalized_s
-            unless identity.save
-              Rails.logger.info "Unable to normalize \"#{identity.extern_uid}\". Skipping."
-            end
-          rescue Gitlab::Auth::LDAP::DN::FormatError => e
-            Rails.logger.info "Unable to normalize \"#{identity.extern_uid}\" due to \"#{e.message}\". Skipping."
+          identity.extern_uid = Gitlab::Auth::LDAP::DN.new(identity.extern_uid).to_normalized_s
+          unless identity.save
+            Rails.logger.info "Unable to normalize \"#{identity.extern_uid}\". Skipping."
           end
+        rescue Gitlab::Auth::LDAP::DN::FormatError => e
+          Rails.logger.info "Unable to normalize \"#{identity.extern_uid}\" due to \"#{e.message}\". Skipping."
         end
       end
 

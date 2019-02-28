@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'securerandom'
+require "securerandom"
 
 module QA
   module Resource
@@ -9,8 +9,8 @@ module QA
 
       attribute :project do
         Project.fabricate! do |resource|
-          resource.name = 'project-with-ci-cd'
-          resource.description = 'Project with CI/CD Pipelines'
+          resource.name = "project-with-ci-cd"
+          resource.description = "Project with CI/CD Pipelines"
         end
       end
 
@@ -23,7 +23,7 @@ module QA
       end
 
       def image
-        @image || 'gitlab/gitlab-runner:alpine'
+        @image || "gitlab/gitlab-runner:alpine"
       end
 
       def fabricate!

@@ -14,5 +14,5 @@ module BlocksJsonSerialization
       "JSON serialization has been disabled on #{self.class.name}"
   end
 
-  alias_method :as_json, :to_json
+  alias as_json to_json
 end

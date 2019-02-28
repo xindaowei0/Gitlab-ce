@@ -14,11 +14,11 @@ module Gitlab
           private
 
           def metric_prefix
-            'redis_shared_state_ping'
+            "redis_shared_state_ping"
           end
 
           def successful?(result)
-            result == 'PONG'
+            result == "PONG"
           end
 
           # rubocop: disable CodeReuse/ActiveRecord

@@ -3,7 +3,7 @@
 class Projects::LfsApiController < Projects::GitHttpClientController
   include LfsRequest
 
-  LFS_TRANSFER_CONTENT_TYPE = 'application/octet-stream'.freeze
+  LFS_TRANSFER_CONTENT_TYPE = "application/octet-stream"
 
   skip_before_action :lfs_check_access!, only: [:deprecated]
   before_action :lfs_check_batch_operation!, only: [:batch]
@@ -15,9 +15,9 @@ class Projects::LfsApiController < Projects::GitHttpClientController
     end
 
     if download_request?
-      render json: { objects: download_objects! }
+      render json: {objects: download_objects!}
     elsif upload_request?
-      render json: { objects: upload_objects! }
+      render json: {objects: upload_objects!}
     else
       raise "Never reached"
     end
@@ -26,8 +26,8 @@ class Projects::LfsApiController < Projects::GitHttpClientController
   def deprecated
     render(
       json: {
-        message: 'Server supports batch API only, please update your Git LFS client to version 1.0.1 and up.',
-        documentation_url: "#{Gitlab.config.gitlab.url}/help"
+        message: "Server supports batch API only, please update your Git LFS client to version 1.0.1 and up.",
+        documentation_url: "#{Gitlab.config.gitlab.url}/help",
       },
       status: :not_implemented
     )
@@ -36,17 +36,17 @@ class Projects::LfsApiController < Projects::GitHttpClientController
   private
 
   def download_request?
-    params[:operation] == 'download'
+    params[:operation] == "download"
   end
 
   def upload_request?
-    params[:operation] == 'upload'
+    params[:operation] == "upload"
   end
 
   # rubocop: disable CodeReuse/ActiveRecord
   def existing_oids
     @existing_oids ||= begin
-      project.all_lfs_objects.where(oid: objects.map { |o| o['oid'].to_s }).pluck(:oid)
+      project.all_lfs_objects.where(oid: objects.map { |o| o["oid"].to_s }).pluck(:oid)
     end
   end
   # rubocop: enable CodeReuse/ActiveRecord
@@ -62,7 +62,7 @@ class Projects::LfsApiController < Projects::GitHttpClientController
       else
         object[:error] = {
           code: 404,
-          message: "Object does not exist on the server or you don't have permissions to access it"
+          message: "Object does not exist on the server or you don't have permissions to access it",
         }
       end
     end
@@ -81,9 +81,9 @@ class Projects::LfsApiController < Projects::GitHttpClientController
       download: {
         href: "#{project.http_url_to_repo}/gitlab-lfs/objects/#{object[:oid]}",
         header: {
-          Authorization: request.headers['Authorization']
-        }.compact
-      }
+          Authorization: request.headers["Authorization"],
+        }.compact,
+      },
     }
   end
 
@@ -92,12 +92,12 @@ class Projects::LfsApiController < Projects::GitHttpClientController
       upload: {
         href: "#{project.http_url_to_repo}/gitlab-lfs/objects/#{object[:oid]}/#{object[:size]}",
         header: {
-          Authorization: request.headers['Authorization'],
+          Authorization: request.headers["Authorization"],
           # git-lfs v2.5.0 sets the Content-Type based on the uploaded file. This
           # ensures that Workhorse can intercept the request.
-          'Content-Type': LFS_TRANSFER_CONTENT_TYPE
-        }.compact
-      }
+          'Content-Type': LFS_TRANSFER_CONTENT_TYPE,
+        }.compact,
+      },
     }
   end
 
@@ -105,7 +105,7 @@ class Projects::LfsApiController < Projects::GitHttpClientController
     if batch_operation_disallowed?
       render(
         json: {
-          message: lfs_read_only_message
+          message: lfs_read_only_message,
         },
         content_type: LfsRequest::CONTENT_TYPE,
         status: 403
@@ -120,6 +120,6 @@ class Projects::LfsApiController < Projects::GitHttpClientController
 
   # Overridden in EE
   def lfs_read_only_message
-    _('You cannot write to this read-only GitLab instance.')
+    _("You cannot write to this read-only GitLab instance.")
   end
 end

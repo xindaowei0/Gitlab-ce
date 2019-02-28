@@ -1,9 +1,9 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::ImportExport::WikiRepoSaver do
-  describe 'bundle a wiki Git repo' do
+  describe "bundle a wiki Git repo" do
     let(:user) { create(:user) }
-    let!(:project) { create(:project, :public, :wiki_repo, name: 'searchable_project') }
+    let!(:project) { create(:project, :public, :wiki_repo, name: "searchable_project") }
     let(:export_path) { "#{Dir.tmpdir}/project_tree_saver_spec" }
     let(:shared) { project.import_export_shared }
     let(:wiki_bundler) { described_class.new(project: project, shared: shared) }
@@ -20,7 +20,7 @@ describe Gitlab::ImportExport::WikiRepoSaver do
       FileUtils.rm_rf(export_path)
     end
 
-    it 'bundles the repo successfully' do
+    it "bundles the repo successfully" do
       expect(wiki_bundler.save).to be true
     end
   end

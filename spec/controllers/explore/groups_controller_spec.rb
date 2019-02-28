@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Explore::GroupsController do
   let(:user) { create(:user) }
@@ -7,11 +7,11 @@ describe Explore::GroupsController do
     sign_in(user)
   end
 
-  it 'renders group trees' do
+  it "renders group trees" do
     expect(described_class).to include(GroupTree)
   end
 
-  it 'includes public projects' do
+  it "includes public projects" do
     member_of_group = create(:group)
     member_of_group.add_developer(user)
     public_group = create(:group, :public)

@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Projects::RunnersController do
   let(:user) { create(:user) }
@@ -9,7 +9,7 @@ describe Projects::RunnersController do
     {
       namespace_id: project.namespace,
       project_id: project,
-      id: runner
+      id: runner,
     }
   end
 
@@ -18,13 +18,13 @@ describe Projects::RunnersController do
     project.add_maintainer(user)
   end
 
-  describe '#update' do
-    it 'updates the runner and ticks the queue' do
+  describe "#update" do
+    it "updates the runner and ticks the queue" do
       new_desc = runner.description.swapcase
 
-      expect do
-        post :update, params: params.merge(runner: { description: new_desc } )
-      end.to change { runner.ensure_runner_queue_value }
+      expect {
+        post :update, params: params.merge(runner: {description: new_desc})
+      }.to change { runner.ensure_runner_queue_value }
 
       runner.reload
 
@@ -33,8 +33,8 @@ describe Projects::RunnersController do
     end
   end
 
-  describe '#destroy' do
-    it 'destroys the runner' do
+  describe "#destroy" do
+    it "destroys the runner" do
       delete :destroy, params: params
 
       expect(response).to have_gitlab_http_status(302)
@@ -42,13 +42,13 @@ describe Projects::RunnersController do
     end
   end
 
-  describe '#resume' do
-    it 'marks the runner as active and ticks the queue' do
+  describe "#resume" do
+    it "marks the runner as active and ticks the queue" do
       runner.update(active: false)
 
-      expect do
+      expect {
         post :resume, params: params
-      end.to change { runner.ensure_runner_queue_value }
+      }.to change { runner.ensure_runner_queue_value }
 
       runner.reload
 
@@ -57,13 +57,13 @@ describe Projects::RunnersController do
     end
   end
 
-  describe '#pause' do
-    it 'marks the runner as inactive and ticks the queue' do
+  describe "#pause" do
+    it "marks the runner as inactive and ticks the queue" do
       runner.update(active: true)
 
-      expect do
+      expect {
         post :pause, params: params
-      end.to change { runner.ensure_runner_queue_value }
+      }.to change { runner.ensure_runner_queue_value }
 
       runner.reload
 

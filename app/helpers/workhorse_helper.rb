@@ -7,7 +7,7 @@ module WorkhorseHelper
   def send_git_blob(repository, blob, inline: true)
     headers.store(*Gitlab::Workhorse.send_git_blob(repository, blob))
 
-    headers['Content-Disposition'] = inline ? 'inline' : 'attachment'
+    headers["Content-Disposition"] = inline ? "inline" : "attachment"
 
     # If enabled, this will override the values set above
     workhorse_set_content_type!
@@ -18,14 +18,14 @@ module WorkhorseHelper
   # Send a Git diff through Workhorse
   def send_git_diff(repository, diff_refs)
     headers.store(*Gitlab::Workhorse.send_git_diff(repository, diff_refs))
-    headers['Content-Disposition'] = 'inline'
+    headers["Content-Disposition"] = "inline"
     head :ok
   end
 
   # Send a Git patch through Workhorse
   def send_git_patch(repository, diff_refs)
     headers.store(*Gitlab::Workhorse.send_git_patch(repository, diff_refs))
-    headers['Content-Disposition'] = 'inline'
+    headers["Content-Disposition"] = "inline"
     head :ok
   end
 
@@ -42,7 +42,7 @@ module WorkhorseHelper
   end
 
   def set_workhorse_internal_api_content_type
-    headers['Content-Type'] = Gitlab::Workhorse::INTERNAL_API_CONTENT_TYPE
+    headers["Content-Type"] = Gitlab::Workhorse::INTERNAL_API_CONTENT_TYPE
   end
 
   def workhorse_set_content_type!

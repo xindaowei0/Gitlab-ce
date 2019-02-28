@@ -1,6 +1,6 @@
-require 'rails_helper'
+require "rails_helper"
 
-describe 'Internal Group access' do
+describe "Internal Group access" do
   include AccessMatchers
 
   let(:group)   { create(:group, :internal) }
@@ -12,13 +12,13 @@ describe 'Internal Group access' do
   end
 
   describe "Group should be internal" do
-    describe '#internal?' do
+    describe "#internal?" do
       subject { group.internal? }
       it { is_expected.to be_truthy }
     end
   end
 
-  describe 'GET /groups/:path' do
+  describe "GET /groups/:path" do
     subject { group_path(group) }
 
     it { is_expected.to be_allowed_for(:admin) }
@@ -33,7 +33,7 @@ describe 'Internal Group access' do
     it { is_expected.to be_denied_for(:visitor) }
   end
 
-  describe 'GET /groups/:path/issues' do
+  describe "GET /groups/:path/issues" do
     subject { issues_group_path(group) }
 
     it { is_expected.to be_allowed_for(:admin) }
@@ -48,7 +48,7 @@ describe 'Internal Group access' do
     it { is_expected.to be_denied_for(:visitor) }
   end
 
-  describe 'GET /groups/:path/merge_requests' do
+  describe "GET /groups/:path/merge_requests" do
     let(:project) { create(:project, :internal, :repository, group: group) }
     subject { merge_requests_group_path(group) }
 
@@ -64,7 +64,7 @@ describe 'Internal Group access' do
     it { is_expected.to be_denied_for(:visitor) }
   end
 
-  describe 'GET /groups/:path/group_members' do
+  describe "GET /groups/:path/group_members" do
     subject { group_group_members_path(group) }
 
     it { is_expected.to be_allowed_for(:admin) }
@@ -79,7 +79,7 @@ describe 'Internal Group access' do
     it { is_expected.to be_denied_for(:visitor) }
   end
 
-  describe 'GET /groups/:path/edit' do
+  describe "GET /groups/:path/edit" do
     subject { edit_group_path(group) }
 
     it { is_expected.to be_allowed_for(:admin) }

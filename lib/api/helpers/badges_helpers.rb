@@ -18,12 +18,12 @@ module API
 
       def badge_source_params(source)
         project = if source.is_a?(Project)
-                    source
-                  else
-                    GroupProjectsFinder.new(group: source, current_user: current_user).execute.first
-                  end
+          source
+        else
+          GroupProjectsFinder.new(group: source, current_user: current_user).execute.first
+        end
 
-        { project: project }
+        {project: project}
       end
     end
   end

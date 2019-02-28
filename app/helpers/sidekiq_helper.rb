@@ -12,6 +12,6 @@ module SidekiqHelper
 
   def parse_sidekiq_ps(line)
     match = line.strip.match(SIDEKIQ_PS_REGEXP)
-    match ? match[1..6] : Array.new(6, '?')
+    match ? match[1..6] : Array.new(6, "?")
   end
 end

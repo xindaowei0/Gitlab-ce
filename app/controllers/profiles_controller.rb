@@ -17,10 +17,10 @@ class ProfilesController < Profiles::ApplicationController
       if result[:status] == :success
         message = "Profile was successfully updated"
 
-        format.html { redirect_back_or_default(default: { action: 'show' }, options: { notice: message }) }
-        format.json { render json: { message: message } }
+        format.html { redirect_back_or_default(default: {action: "show"}, options: {notice: message}) }
+        format.json { render json: {message: message} }
       else
-        format.html { redirect_back_or_default(default: { action: 'show' }, options: { alert: result[:message] }) }
+        format.html { redirect_back_or_default(default: {action: "show"}, options: {alert: result[:message]}) }
         format.json { render json: result }
       end
     end
@@ -41,7 +41,7 @@ class ProfilesController < Profiles::ApplicationController
       user.reset_feed_token!
     end
 
-    flash[:notice] = 'Feed token was successfully reset'
+    flash[:notice] = "Feed token was successfully reset"
 
     redirect_to profile_personal_access_tokens_path
   end
@@ -61,13 +61,13 @@ class ProfilesController < Profiles::ApplicationController
       if result[:status] == :success
         message = s_("Profiles|Username successfully changed")
 
-        format.html { redirect_back_or_default(default: { action: 'show' }, options: { notice: message }) }
-        format.json { render json: { message: message }, status: :ok }
+        format.html { redirect_back_or_default(default: {action: "show"}, options: {notice: message}) }
+        format.json { render json: {message: message}, status: :ok }
       else
-        message = s_("Profiles|Username change failed - %{message}") % { message: result[:message] }
+        message = s_("Profiles|Username change failed - %{message}") % {message: result[:message]}
 
-        format.html { redirect_back_or_default(default: { action: 'show' }, options: { alert: message }) }
-        format.json { render json: { message: message }, status: :unprocessable_entity }
+        format.html { redirect_back_or_default(default: {action: "show"}, options: {alert: message}) }
+        format.json { render json: {message: message}, status: :unprocessable_entity }
       end
     end
   end

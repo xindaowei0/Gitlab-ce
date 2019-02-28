@@ -10,15 +10,15 @@ module Gitlab
           end
 
           def action_icon
-            'retry'
+            "retry"
           end
 
           def action_title
-            'Retry'
+            "Retry"
           end
 
           def action_button_title
-            _('Retry this job')
+            _("Retry this job")
           end
 
           def action_path

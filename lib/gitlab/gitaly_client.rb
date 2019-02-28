@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
-require 'base64'
+require "base64"
 
-require 'gitaly'
-require 'grpc/health/v1/health_pb'
-require 'grpc/health/v1/health_services_pb'
+require "gitaly"
+require "grpc/health/v1/health_pb"
+require "grpc/health/v1/health_services_pb"
 
 module Gitlab
   module GitalyClient
@@ -27,9 +27,9 @@ module Gitlab
     end
 
     PEM_REGEX = /\-+BEGIN CERTIFICATE\-+.+?\-+END CERTIFICATE\-+/m
-    SERVER_VERSION_FILE = 'GITALY_SERVER_VERSION'
+    SERVER_VERSION_FILE = "GITALY_SERVER_VERSION"
     MAXIMUM_GITALY_CALLS = 30
-    CLIENT_NAME = (Sidekiq.server? ? 'gitlab-sidekiq' : 'gitlab-web').freeze
+    CLIENT_NAME = (Sidekiq.server? ? "gitlab-sidekiq" : "gitlab-web").freeze
 
     MUTEX = Mutex.new
 
@@ -73,21 +73,21 @@ module Gitlab
     def self.stub_certs
       return @certs if @certs
 
-      @certs = stub_cert_paths.flat_map do |cert_file|
-        File.read(cert_file).scan(PEM_REGEX).map do |cert|
-          begin
+      @certs = stub_cert_paths.flat_map { |cert_file|
+        File.read(cert_file).scan(PEM_REGEX).map { |cert|
+          
             OpenSSL::X509::Certificate.new(cert).to_pem
           rescue OpenSSL::OpenSSLError => e
             Rails.logger.error "Could not load certificate #{cert_file} #{e}"
-            Gitlab::Sentry.track_exception(e, extra: { cert_file: cert_file })
+            Gitlab::Sentry.track_exception(e, extra: {cert_file: cert_file})
             nil
-          end
-        end.compact
-      end.uniq.join("\n")
+          
+        }.compact
+      }.uniq.join("\n")
     end
 
     def self.stub_creds(storage)
-      if URI(address(storage)).scheme == 'tls'
+      if URI(address(storage)).scheme == "tls"
         GRPC::Core::ChannelCredentials.new stub_certs
       else
         :this_channel_is_insecure
@@ -103,7 +103,7 @@ module Gitlab
     end
 
     def self.stub_address(storage)
-      address(storage).sub(%r{^tcp://|^tls://}, '')
+      address(storage).sub(%r{^tcp://|^tls://}, "")
     end
 
     def self.clear_stubs!
@@ -120,12 +120,12 @@ module Gitlab
       params = Gitlab.config.repositories.storages[storage]
       raise "storage not found: #{storage.inspect}" if params.nil?
 
-      address = params['gitaly_address']
+      address = params["gitaly_address"]
       unless address.present?
         raise "storage #{storage.inspect} is missing a gitaly_address"
       end
 
-      unless URI(address).scheme.in?(%w(tcp unix tls))
+      unless URI(address).scheme.in?(%w[tcp unix tls])
         raise "Unsupported Gitaly address: #{address.inspect} does not use URL scheme 'tcp' or 'unix' or 'tls'"
       end
 
@@ -137,7 +137,7 @@ module Gitlab
     end
 
     def self.connection_data(storage)
-      { 'address' => address(storage), 'token' => token(storage) }
+      {"address" => address(storage), "token" => token(storage)}
     end
 
     # All Gitaly RPC call sites should use GitalyClient.call. This method
@@ -173,14 +173,15 @@ module Gitlab
       self.query_time += duration
       gitaly_controller_action_duration_seconds.observe(
         current_transaction_labels.merge(gitaly_service: service.to_s, rpc: rpc.to_s),
-        duration)
+        duration
+)
 
       add_call_details(feature: "#{service}##{rpc}", duration: duration, request: request_hash, rpc: rpc)
     end
 
     def self.handle_grpc_unavailable!(ex)
       status = ex.to_status
-      raise ex unless status.details == 'Endpoint read failed'
+      raise ex unless status.details == "Endpoint read failed"
 
       # There is a bug in grpc 1.8.x that causes a client process to get stuck
       # always raising '14:Endpoint read failed'. The only thing that we can
@@ -192,7 +193,7 @@ module Gitlab
         raise Gitlab::SidekiqMiddleware::Shutdown::WantShutdown.new(ex.to_s)
       else
         # SIGQUIT requests a Unicorn worker to shut down gracefully after the current request.
-        Process.kill('QUIT', Process.pid)
+        Process.kill("QUIT", Process.pid)
       end
 
       raise ex
@@ -226,19 +227,19 @@ module Gitlab
 
     def self.request_kwargs(storage, timeout, remote_storage: nil)
       metadata = {
-        'authorization' => "Bearer #{authorization_token(storage)}",
-        'client_name' => CLIENT_NAME
+        "authorization" => "Bearer #{authorization_token(storage)}",
+        "client_name" => CLIENT_NAME,
       }
 
       feature_stack = Thread.current[:gitaly_feature_stack]
       feature = feature_stack && feature_stack[0]
-      metadata['call_site'] = feature.to_s if feature
-      metadata['gitaly-servers'] = address_metadata(remote_storage) if remote_storage
-      metadata['x-gitlab-correlation-id'] = Gitlab::CorrelationId.current_id if Gitlab::CorrelationId.current_id
+      metadata["call_site"] = feature.to_s if feature
+      metadata["gitaly-servers"] = address_metadata(remote_storage) if remote_storage
+      metadata["x-gitlab-correlation-id"] = Gitlab::CorrelationId.current_id if Gitlab::CorrelationId.current_id
 
       metadata.merge!(server_feature_flags)
 
-      result = { metadata: metadata }
+      result = {metadata: metadata}
 
       # nil timeout indicates that we should use the default
       timeout = default_timeout if timeout.nil?
@@ -254,16 +255,16 @@ module Gitlab
     SERVER_FEATURE_FLAGS = %w[].freeze
 
     def self.server_feature_flags
-      SERVER_FEATURE_FLAGS.map do |f|
-        ["gitaly-feature-#{f.tr('_', '-')}", feature_enabled?(f).to_s]
-      end.to_h
+      SERVER_FEATURE_FLAGS.map { |f|
+        ["gitaly-feature-#{f.tr("_", "-")}", feature_enabled?(f).to_s]
+      }.to_h
     end
 
     def self.token(storage)
       params = Gitlab.config.repositories.storages[storage]
       raise "storage not found: #{storage.inspect}" if params.nil?
 
-      params['gitaly_token'].presence || Gitlab.config.gitaly['token']
+      params["gitaly_token"].presence || Gitlab.config.gitaly["token"]
     end
 
     def self.feature_enabled?(feature_name)
@@ -338,14 +339,14 @@ module Gitlab
     def self.add_call_details(details)
       return unless Gitlab::SafeRequestStore[:peek_enabled]
 
-      Gitlab::SafeRequestStore['gitaly_call_details'] ||= []
-      Gitlab::SafeRequestStore['gitaly_call_details'] << details
+      Gitlab::SafeRequestStore["gitaly_call_details"] ||= []
+      Gitlab::SafeRequestStore["gitaly_call_details"] << details
     end
 
     def self.list_call_details
       return [] unless Gitlab::SafeRequestStore[:peek_enabled]
 
-      Gitlab::SafeRequestStore['gitaly_call_details'] || []
+      Gitlab::SafeRequestStore["gitaly_call_details"] || []
     end
 
     def self.expected_server_version
@@ -387,7 +388,7 @@ module Gitlab
 
       stack_string = Gitlab::Profiler.clean_backtrace(caller).drop(1).join("\n")
 
-      Gitlab::SafeRequestStore[:stack_counter] ||= Hash.new
+      Gitlab::SafeRequestStore[:stack_counter] ||= {}
 
       count = Gitlab::SafeRequestStore[:stack_counter][stack_string] || 0
       Gitlab::SafeRequestStore[:stack_counter][stack_string] = count + 1

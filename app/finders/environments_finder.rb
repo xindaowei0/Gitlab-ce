@@ -12,7 +12,7 @@ class EnvironmentsFinder
     deployments = project.deployments
     deployments =
       if ref
-        deployments_query = params[:with_tags] ? 'ref = :ref OR tag IS TRUE' : 'ref = :ref'
+        deployments_query = params[:with_tags] ? "ref = :ref OR tag IS TRUE" : "ref = :ref"
         deployments.where(deployments_query, ref: ref.to_s)
       elsif commit
         deployments.where(sha: commit.sha)

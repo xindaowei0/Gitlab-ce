@@ -4,8 +4,8 @@ module BroadcastMessagesHelper
   def broadcast_message(message)
     return unless message.present?
 
-    content_tag :div, class: 'broadcast-message', style: broadcast_message_style(message) do
-      icon('bullhorn') << ' ' << render_broadcast_message(message)
+    content_tag :div, class: "broadcast-message", style: broadcast_message_style(message) do
+      icon("bullhorn") << " " << render_broadcast_message(message)
     end
   end
 
@@ -20,16 +20,16 @@ module BroadcastMessagesHelper
       style << "color: #{broadcast_message.font}"
     end
 
-    style.join('; ')
+    style.join("; ")
   end
 
   def broadcast_message_status(broadcast_message)
     if broadcast_message.active?
-      'Active'
+      "Active"
     elsif broadcast_message.ended?
-      'Expired'
+      "Expired"
     else
-      'Pending'
+      "Pending"
     end
   end
 

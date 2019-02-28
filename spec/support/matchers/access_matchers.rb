@@ -58,7 +58,7 @@ module AccessMatchers
       @membership = membership
     end
 
-    description { description_for(user, 'allowed') }
+    description { description_for(user, "allowed") }
   end
 
   matcher :be_denied_for do |user|
@@ -73,6 +73,6 @@ module AccessMatchers
       @membership = membership
     end
 
-    description { description_for(user, 'denied') }
+    description { description_for(user, "denied") }
   end
 end

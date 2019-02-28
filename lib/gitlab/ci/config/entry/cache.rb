@@ -12,21 +12,21 @@ module Gitlab
           include ::Gitlab::Config::Entry::Attributable
 
           ALLOWED_KEYS = %i[key untracked paths policy].freeze
-          DEFAULT_POLICY = 'pull-push'.freeze
+          DEFAULT_POLICY = "pull-push"
 
           validations do
             validates :config, allowed_keys: ALLOWED_KEYS
-            validates :policy, inclusion: { in: %w[pull-push push pull], message: 'should be pull-push, push, or pull' }, allow_blank: true
+            validates :policy, inclusion: {in: %w[pull-push push pull], message: "should be pull-push, push, or pull"}, allow_blank: true
           end
 
           entry :key, Entry::Key,
-            description: 'Cache key used to define a cache affinity.'
+            description: "Cache key used to define a cache affinity."
 
           entry :untracked, ::Gitlab::Config::Entry::Boolean,
-            description: 'Cache all untracked files.'
+            description: "Cache all untracked files."
 
           entry :paths, Entry::Paths,
-            description: 'Specify which paths should be cached across builds.'
+            description: "Specify which paths should be cached across builds."
 
           helpers :key
 

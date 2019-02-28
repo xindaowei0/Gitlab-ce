@@ -13,12 +13,12 @@ class PersonalFileUploader < FileUploader
   def self.base_dirs(model)
     {
       Store::LOCAL => File.join(options.base_dir, model_path_segment(model)),
-      Store::REMOTE => model_path_segment(model)
+      Store::REMOTE => model_path_segment(model),
     }
   end
 
   def self.model_path_segment(model)
-    return 'temp/' unless model
+    return "temp/" unless model
 
     File.join(model.class.to_s.underscore, model.id.to_s)
   end
@@ -43,6 +43,6 @@ class PersonalFileUploader < FileUploader
   private
 
   def secure_url
-    File.join('/', base_dir, secret, file.filename)
+    File.join("/", base_dir, secret, file.filename)
   end
 end

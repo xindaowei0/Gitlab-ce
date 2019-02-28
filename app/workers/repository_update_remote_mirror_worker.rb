@@ -11,7 +11,7 @@ class RepositoryUpdateRemoteMirrorWorker
   sidekiq_retry_in { |count| 30 * count }
 
   sidekiq_retries_exhausted do |msg, _|
-    Sidekiq.logger.warn "Failed #{msg['class']} with #{msg['args']}: #{msg['error_message']}"
+    Sidekiq.logger.warn "Failed #{msg["class"]} with #{msg["args"]}: #{msg["error_message"]}"
   end
 
   def perform(remote_mirror_id, scheduled_time)

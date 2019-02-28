@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::ClosingIssueExtractor do
   let(:project) { create(:project) }
@@ -19,7 +19,7 @@ describe Gitlab::ClosingIssueExtractor do
   end
 
   describe "#closed_by_message" do
-    context 'with a single reference' do
+    context "with a single reference" do
       it do
         message = "Awesome commit (Closes #{reference})"
         expect(subject.closed_by_message(message)).to eq([issue])
@@ -295,9 +295,9 @@ describe Gitlab::ClosingIssueExtractor do
         expect(subject.closed_by_message(message)).to eq([issue])
       end
 
-      context 'with an external issue tracker reference' do
-        it 'extracts the referenced issue' do
-          jira_project = create(:jira_project, name: 'JIRA_EXT1')
+      context "with an external issue tracker reference" do
+        it "extracts the referenced issue" do
+          jira_project = create(:jira_project, name: "JIRA_EXT1")
           jira_project.add_maintainer(jira_project.creator)
           jira_issue = ExternalIssue.new("#{jira_project.name}-1", project: jira_project)
           closing_issue_extractor = described_class.new(jira_project, jira_project.creator)
@@ -345,95 +345,95 @@ describe Gitlab::ClosingIssueExtractor do
       end
     end
 
-    context 'with multiple references' do
+    context "with multiple references" do
       let(:other_issue) { create(:issue, project: project) }
       let(:third_issue) { create(:issue, project: project) }
       let(:reference2) { other_issue.to_reference }
       let(:reference3) { third_issue.to_reference }
 
-      it 'fetches issues in single line message' do
+      it "fetches issues in single line message" do
         message = "Closes #{reference} and fix #{reference2}"
 
         expect(subject.closed_by_message(message))
-            .to match_array([issue, other_issue])
+          .to match_array([issue, other_issue])
       end
 
-      it 'fetches comma-separated issues references in single line message' do
+      it "fetches comma-separated issues references in single line message" do
         message = "Closes #{reference}, closes #{reference2}"
 
         expect(subject.closed_by_message(message))
-            .to match_array([issue, other_issue])
+          .to match_array([issue, other_issue])
       end
 
-      it 'fetches comma-separated issues numbers in single line message' do
+      it "fetches comma-separated issues numbers in single line message" do
         message = "Closes #{reference}, #{reference2} and #{reference3}"
 
         expect(subject.closed_by_message(message))
-            .to match_array([issue, other_issue, third_issue])
+          .to match_array([issue, other_issue, third_issue])
       end
 
-      it 'allows oxford commas (comma before and) when referencing multiple issues' do
+      it "allows oxford commas (comma before and) when referencing multiple issues" do
         message = "Closes #{reference}, #{reference2}, and #{reference3}"
 
         expect(subject.closed_by_message(message))
-            .to match_array([issue, other_issue, third_issue])
+          .to match_array([issue, other_issue, third_issue])
       end
 
-      it 'allows spaces before commas when referencing multiple issues' do
+      it "allows spaces before commas when referencing multiple issues" do
         message = "Closes #{reference} , #{reference2} , and #{reference3}"
 
         expect(subject.closed_by_message(message))
-            .to match_array([issue, other_issue, third_issue])
+          .to match_array([issue, other_issue, third_issue])
       end
 
-      it 'allows non-comma-separated issue numbers in single line message' do
+      it "allows non-comma-separated issue numbers in single line message" do
         message = "Closes #{reference} #{reference2} #{reference3}"
 
         expect(subject.closed_by_message(message))
-            .to match_array([issue, other_issue, third_issue])
+          .to match_array([issue, other_issue, third_issue])
       end
 
-      it 'allows mixed comma-separated and non-comma-separated issue numbers in single line message' do
+      it "allows mixed comma-separated and non-comma-separated issue numbers in single line message" do
         message = "Closes #{reference}, #{reference2} and #{reference3}"
 
         expect(subject.closed_by_message(message))
-            .to match_array([issue, other_issue, third_issue])
+          .to match_array([issue, other_issue, third_issue])
       end
 
-      it 'fetches issues in multi-line message' do
+      it "fetches issues in multi-line message" do
         message = "Awesome commit (closes #{reference})\nAlso fixes #{reference2}"
 
         expect(subject.closed_by_message(message))
-            .to match_array([issue, other_issue])
+          .to match_array([issue, other_issue])
       end
 
-      it 'fetches issues in hybrid message' do
+      it "fetches issues in hybrid message" do
         message = "Awesome commit (closes #{reference})\n"\
                   "Also fixing issues #{reference2}, #{reference3} and #4"
 
         expect(subject.closed_by_message(message))
-            .to match_array([issue, other_issue, third_issue])
+          .to match_array([issue, other_issue, third_issue])
       end
 
       it "fetches cross-project references" do
         message = "Closes #{reference} and #{cross_reference}"
 
         expect(subject.closed_by_message(message))
-            .to match_array([issue, issue2])
+          .to match_array([issue, issue2])
       end
 
       it "fetches cross-project URL references" do
         message = "Closes #{urls.project_issue_url(issue2.project, issue2)}, #{reference} and #{urls.project_issue_url(other_issue.project, other_issue)}"
 
         expect(subject.closed_by_message(message))
-            .to match_array([issue, issue2, other_issue])
+          .to match_array([issue, issue2, other_issue])
       end
 
       it "ignores invalid cross-project URL references" do
         message = "Closes https://google.com#{urls.project_issue_path(issue2.project, issue2)} and #{reference}"
 
         expect(subject.closed_by_message(message))
-            .to match_array([issue])
+          .to match_array([issue])
       end
     end
   end

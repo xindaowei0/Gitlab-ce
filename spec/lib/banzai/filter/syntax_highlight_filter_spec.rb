@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Banzai::Filter::SyntaxHighlightFilter do
   include FilterSpecHelper
@@ -16,7 +16,7 @@ describe Banzai::Filter::SyntaxHighlightFilter do
 
   context "when no language is specified" do
     it "highlights as plaintext" do
-      result = filter('<pre><code>def fun end</code></pre>')
+      result = filter("<pre><code>def fun end</code></pre>")
 
       expect(result.to_html).to eq('<pre class="code highlight js-syntax-highlight plaintext" lang="plaintext" v-pre="true"><code><span id="LC1" class="line" lang="plaintext">def fun end</span></code></pre>')
     end
@@ -45,12 +45,12 @@ describe Banzai::Filter::SyntaxHighlightFilter do
   end
 
   context "languages that should be passed through" do
-    %w(math mermaid plantuml).each do |lang|
+    %w[math mermaid plantuml].each do |lang|
       context "when #{lang} is specified" do
         it "highlights as plaintext but with the correct language attribute and class" do
-          result = filter(%{<pre><code lang="#{lang}">This is a test</code></pre>})
+          result = filter(%(<pre><code lang="#{lang}">This is a test</code></pre>))
 
-          expect(result.to_html).to eq(%{<pre class="code highlight js-syntax-highlight #{lang}" lang="#{lang}" v-pre="true"><code><span id="LC1" class="line" lang="#{lang}">This is a test</span></code></pre>})
+          expect(result.to_html).to eq(%(<pre class="code highlight js-syntax-highlight #{lang}" lang="#{lang}" v-pre="true"><code><span id="LC1" class="line" lang="#{lang}">This is a test</span></code></pre>))
         end
 
         include_examples "XSS prevention", lang
@@ -78,9 +78,9 @@ describe Banzai::Filter::SyntaxHighlightFilter do
     end
 
     it "does not add highlighting classes" do
-      result = filter('<pre><code>This is a test</code></pre>')
+      result = filter("<pre><code>This is a test</code></pre>")
 
-      expect(result.to_html).to eq('<pre><code>This is a test</code></pre>')
+      expect(result.to_html).to eq("<pre><code>This is a test</code></pre>")
     end
 
     include_examples "XSS prevention", "ruby"

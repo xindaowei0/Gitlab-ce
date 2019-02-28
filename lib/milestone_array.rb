@@ -4,18 +4,18 @@ module MilestoneArray
   class << self
     def sort(array, sort_method)
       case sort_method
-      when 'due_date_asc'
-        sort_asc_nulls_last(array, 'due_date')
-      when 'due_date_desc'
-        sort_desc_nulls_last(array, 'due_date')
-      when 'start_date_asc'
-        sort_asc_nulls_last(array, 'start_date')
-      when 'start_date_desc'
-        sort_desc_nulls_last(array, 'start_date')
-      when 'name_asc'
-        sort_asc(array, 'title')
-      when 'name_desc'
-        sort_asc(array, 'title').reverse
+      when "due_date_asc"
+        sort_asc_nulls_last(array, "due_date")
+      when "due_date_desc"
+        sort_desc_nulls_last(array, "due_date")
+      when "start_date_asc"
+        sort_asc_nulls_last(array, "start_date")
+      when "start_date_desc"
+        sort_desc_nulls_last(array, "start_date")
+      when "name_asc"
+        sort_asc(array, "title")
+      when "name_desc"
+        sort_asc(array, "title").reverse
       else
         array
       end

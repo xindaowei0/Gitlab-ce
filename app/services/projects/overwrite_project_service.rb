@@ -28,7 +28,7 @@ module Projects
     private
 
     def move_before_destroy_relationships(source_project)
-      options = { remove_remaining_elements: false }
+      options = {remove_remaining_elements: false}
 
       ::Projects::MoveUsersStarProjectsService.new(@project, @current_user).execute(source_project, options)
       ::Projects::MoveAccessService.new(@project, @current_user).execute(source_project, options)
@@ -47,9 +47,9 @@ module Projects
     def rename_project(name, path)
       # Update de project's name and path to the original name/path
       ::Projects::UpdateService.new(@project,
-                                    @current_user,
-                                    { name: name, path: path })
-                               .execute
+        @current_user,
+        {name: name, path: path})
+        .execute
     end
 
     def attempt_restore_repositories(project)

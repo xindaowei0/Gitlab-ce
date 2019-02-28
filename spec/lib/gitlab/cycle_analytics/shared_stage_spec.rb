@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-shared_examples 'base stage' do
+shared_examples "base stage" do
   let(:stage) { described_class.new(project: double, options: {}) }
 
   before do
@@ -8,23 +8,23 @@ shared_examples 'base stage' do
     allow_any_instance_of(Gitlab::CycleAnalytics::BaseEventFetcher).to receive(:event_result).and_return({})
   end
 
-  it 'has the median data value' do
+  it "has the median data value" do
     expect(stage.as_json[:value]).not_to be_nil
   end
 
-  it 'has the median data stage' do
+  it "has the median data stage" do
     expect(stage.as_json[:title]).not_to be_nil
   end
 
-  it 'has the median data description' do
+  it "has the median data description" do
     expect(stage.as_json[:description]).not_to be_nil
   end
 
-  it 'has the title' do
+  it "has the title" do
     expect(stage.title).to eq(stage_name.to_s.capitalize)
   end
 
-  it 'has the events' do
+  it "has the events" do
     expect(stage.events).not_to be_nil
   end
 end

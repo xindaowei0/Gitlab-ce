@@ -6,7 +6,7 @@ class GroupChildEntity < Grape::Entity
   include MarkupHelper
 
   expose :id, :name, :description, :visibility, :full_name,
-         :created_at, :updated_at, :avatar_url
+    :created_at, :updated_at, :avatar_url
 
   expose :type do |instance|
     type
@@ -34,11 +34,11 @@ class GroupChildEntity < Grape::Entity
 
   # Project only attributes
   expose :star_count, :archived,
-         if: lambda { |_instance, _options| project? }
+    if: lambda { |_instance, _options| project? }
 
   # Group only attributes
   expose :children_count, :parent_id, :project_count, :subgroup_count,
-         unless: lambda { |_instance, _options| project? }
+    unless: lambda { |_instance, _options| project? }
 
   expose :leave_path, unless: lambda { |_instance, _options| project? } do |instance|
     leave_group_members_path(instance)

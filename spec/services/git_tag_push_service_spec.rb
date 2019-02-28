@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe GitTagPushService do
   include RepoHelpers
@@ -10,7 +10,7 @@ describe GitTagPushService do
 
   let(:oldrev) { Gitlab::Git::BLANK_SHA }
   let(:newrev) { "8a2a6eb295bb170b34c24c76c49ed0e9b2eaf34b" } # gitlab-test: git rev-parse refs/tags/v1.1.0
-  let(:ref) { 'refs/tags/v1.1.0' }
+  let(:ref) { "refs/tags/v1.1.0" }
 
   describe "Push tags" do
     subject do
@@ -18,13 +18,13 @@ describe GitTagPushService do
       service
     end
 
-    it 'flushes general cached data' do
+    it "flushes general cached data" do
       expect(project.repository).to receive(:before_push_tag)
 
       subject
     end
 
-    it 'flushes the tags cache' do
+    it "flushes the tags cache" do
       expect(project.repository).to receive(:expire_tags_cache)
 
       subject
@@ -50,7 +50,7 @@ describe GitTagPushService do
     let(:tag) { project.repository.find_tag(tag_name) }
     let(:commit) { tag.dereferenced_target }
 
-    context 'annotated tag' do
+    context "annotated tag" do
       let(:tag_name) { Gitlab::Git.ref_name(ref) }
 
       before do
@@ -58,7 +58,7 @@ describe GitTagPushService do
         @push_data = service.push_data
       end
 
-      it { is_expected.to include(object_kind: 'tag_push') }
+      it { is_expected.to include(object_kind: "tag_push") }
       it { is_expected.to include(ref: ref) }
       it { is_expected.to include(before: oldrev) }
       it { is_expected.to include(after: newrev) }
@@ -80,7 +80,7 @@ describe GitTagPushService do
         subject { @push_data[:commits] }
 
         it { is_expected.to be_an(Array) }
-        it 'has 1 element' do
+        it "has 1 element" do
           expect(subject.size).to eq(1)
         end
 
@@ -93,12 +93,12 @@ describe GitTagPushService do
           it do
             is_expected.to include(
               url: [
-               Gitlab.config.gitlab.url,
-               project.namespace.to_param,
-               project.to_param,
-               'commit',
-               commit.id
-              ].join('/')
+                Gitlab.config.gitlab.url,
+                project.namespace.to_param,
+                project.to_param,
+                "commit",
+                commit.id,
+              ].join("/")
             )
           end
 
@@ -112,9 +112,9 @@ describe GitTagPushService do
       end
     end
 
-    context 'lightweight tag' do
-      let(:tag_name) { 'light-tag' }
-      let(:newrev) { '5937ac0a7beb003549fc5fd26fc247adbce4a52e' }
+    context "lightweight tag" do
+      let(:tag_name) { "light-tag" }
+      let(:newrev) { "5937ac0a7beb003549fc5fd26fc247adbce4a52e" }
       let(:ref) { "refs/tags/light-tag" }
 
       before do
@@ -128,7 +128,7 @@ describe GitTagPushService do
         @push_data = service.push_data
       end
 
-      it { is_expected.to include(object_kind: 'tag_push') }
+      it { is_expected.to include(object_kind: "tag_push") }
       it { is_expected.to include(ref: ref) }
       it { is_expected.to include(before: oldrev) }
       it { is_expected.to include(after: newrev) }
@@ -150,7 +150,7 @@ describe GitTagPushService do
         subject { @push_data[:commits] }
 
         it { is_expected.to be_an(Array) }
-        it 'has 1 element' do
+        it "has 1 element" do
           expect(subject.size).to eq(1)
         end
 
@@ -163,12 +163,12 @@ describe GitTagPushService do
           it do
             is_expected.to include(
               url: [
-               Gitlab.config.gitlab.url,
-               project.namespace.to_param,
-               project.to_param,
-               'commit',
-               commit.id
-              ].join('/')
+                Gitlab.config.gitlab.url,
+                project.namespace.to_param,
+                project.to_param,
+                "commit",
+                commit.id,
+              ].join("/")
             )
           end
 
@@ -185,7 +185,7 @@ describe GitTagPushService do
 
   describe "Webhooks" do
     context "execute webhooks" do
-      let(:service) { described_class.new(project, user, oldrev: 'oldrev', newrev: 'newrev', ref: 'refs/tags/v1.0.0') }
+      let(:service) { described_class.new(project, user, oldrev: "oldrev", newrev: "newrev", ref: "refs/tags/v1.0.0") }
 
       it "when pushing tags" do
         expect(project).to receive(:execute_hooks)

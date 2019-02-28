@@ -14,15 +14,15 @@ module TestHooks
       trigger_key = hook.class.triggers.key(trigger.to_sym)
       trigger_data_method = "#{trigger}_data"
 
-      if trigger_key.nil? || !self.respond_to?(trigger_data_method, true)
-        return error('Testing not available for this hook')
+      if trigger_key.nil? || !respond_to?(trigger_data_method, true)
+        return error("Testing not available for this hook")
       end
 
-      error_message = catch(:validation_error) do
-        sample_data = self.__send__(trigger_data_method) # rubocop:disable GitlabSecurity/PublicSend
+      error_message = catch(:validation_error) {
+        sample_data = __send__(trigger_data_method) # rubocop:disable GitlabSecurity/PublicSend
 
         return hook.execute(sample_data, trigger_key) # rubocop:disable Cop/AvoidReturnFromBlocks
-      end
+      }
 
       error(error_message)
     end
@@ -32,7 +32,7 @@ module TestHooks
     def error(message, http_status = nil)
       result = {
         message: message,
-        status: :error
+        status: :error,
       }
 
       result[:http_status] = http_status if http_status

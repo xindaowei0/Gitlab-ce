@@ -8,34 +8,34 @@ module API
     before { authenticate! }
 
     params do
-      requires :id, type: String, desc: 'The project ID'
+      requires :id, type: String, desc: "The project ID"
     end
     resource :projects, requirements: API::NAMESPACE_OR_PROJECT_REQUIREMENTS do
-      desc 'Get all deployments of the project' do
-        detail 'This feature was introduced in GitLab 8.11.'
+      desc "Get all deployments of the project" do
+        detail "This feature was introduced in GitLab 8.11."
         success Entities::Deployment
       end
       params do
         use :pagination
-        optional :order_by, type: String, values: %w[id iid created_at ref], default: 'id', desc: 'Return deployments ordered by `id` or `iid` or `created_at` or `ref`'
-        optional :sort, type: String, values: %w[asc desc], default: 'asc', desc: 'Sort by asc (ascending) or desc (descending)'
+        optional :order_by, type: String, values: %w[id iid created_at ref], default: "id", desc: "Return deployments ordered by `id` or `iid` or `created_at` or `ref`"
+        optional :sort, type: String, values: %w[asc desc], default: "asc", desc: "Sort by asc (ascending) or desc (descending)"
       end
       # rubocop: disable CodeReuse/ActiveRecord
-      get ':id/deployments' do
+      get ":id/deployments" do
         authorize! :read_deployment, user_project
 
         present paginate(user_project.deployments.order(params[:order_by] => params[:sort])), with: Entities::Deployment
       end
       # rubocop: enable CodeReuse/ActiveRecord
 
-      desc 'Gets a specific deployment' do
-        detail 'This feature was introduced in GitLab 8.11.'
+      desc "Gets a specific deployment" do
+        detail "This feature was introduced in GitLab 8.11."
         success Entities::Deployment
       end
       params do
-        requires :deployment_id, type: Integer, desc: 'The deployment ID'
+        requires :deployment_id, type: Integer, desc: "The deployment ID"
       end
-      get ':id/deployments/:deployment_id' do
+      get ":id/deployments/:deployment_id" do
         authorize! :read_deployment, user_project
 
         deployment = user_project.deployments.find(params[:deployment_id])

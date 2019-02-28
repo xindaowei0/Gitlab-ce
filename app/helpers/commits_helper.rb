@@ -18,7 +18,7 @@ module CommitsHelper
   end
 
   def commit_to_html(commit, ref, project)
-    render 'projects/commits/commit',
+    render "projects/commits/commit",
       commit: commit,
       ref: ref,
       project: project
@@ -29,27 +29,27 @@ module CommitsHelper
     return unless @project && @ref
 
     # Add the root project link and the arrow icon
-    crumbs = content_tag(:li, class: 'breadcrumb-item') do
+    crumbs = content_tag(:li, class: "breadcrumb-item") {
       link_to(
         @project.path,
         project_commits_path(@project, @ref)
       )
-    end
+    }
 
     if @path
-      parts = @path.split('/')
+      parts = @path.split("/")
 
       parts.each_with_index do |part, i|
-        crumbs << content_tag(:li, class: 'breadcrumb-item') do
+        crumbs << content_tag(:li, class: "breadcrumb-item") {
           # The text is just the individual part, but the link needs all the parts before it
           link_to(
             part,
             project_commits_path(
               @project,
-              tree_join(@ref, parts[0..i].join('/'))
+              tree_join(@ref, parts[0..i].join("/"))
             )
           )
-        end
+        }
       end
     end
 
@@ -64,31 +64,31 @@ module CommitsHelper
 
   # Returns a link formatted as a commit branch link
   def commit_branch_link(url, text)
-    link_to(url, class: 'badge badge-gray ref-name branch-link') do
-      sprite_icon('branch', size: 12, css_class: 'fork-svg') + "#{text}"
+    link_to(url, class: "badge badge-gray ref-name branch-link") do
+      sprite_icon("branch", size: 12, css_class: "fork-svg") + text.to_s
     end
   end
 
   # Returns the sorted alphabetically links to branches, separated by a comma
   def commit_branches_links(project, branches)
-    branches.sort.map do |branch|
+    branches.sort.map { |branch|
       commit_branch_link(project_ref_path(project, branch), branch)
-    end.join(' ').html_safe
+    }.join(" ").html_safe
   end
 
   # Returns a link formatted as a commit tag link
   def commit_tag_link(url, text)
-    link_to(url, class: 'badge badge-gray ref-name') do
-      sprite_icon('tag', size: 12, css_class: 'append-right-5 vertical-align-middle') + "#{text}"
+    link_to(url, class: "badge badge-gray ref-name") do
+      sprite_icon("tag", size: 12, css_class: "append-right-5 vertical-align-middle") + text.to_s
     end
   end
 
   # Returns the sorted links to tags, separated by a comma
   def commit_tags_links(project, tags)
     sorted = VersionSorter.rsort(tags)
-    sorted.map do |tag|
+    sorted.map { |tag|
       commit_tag_link(project_ref_path(project, tag), tag)
-    end.join(' ').html_safe
+    }.join(" ").html_safe
   end
 
   def link_to_browse_code(project, commit)
@@ -105,21 +105,21 @@ module CommitsHelper
       tooltip = _("Browse Directory")
     end
 
-    link_to url, class: "btn btn-default has-tooltip", title: tooltip, data: { container: "body" } do
-      sprite_icon('folder-open')
+    link_to url, class: "btn btn-default has-tooltip", title: tooltip, data: {container: "body"} do
+      sprite_icon("folder-open")
     end
   end
 
   def revert_commit_link(commit, continue_to_path, btn_class: nil, has_tooltip: true)
-    commit_action_link('revert', commit, continue_to_path, btn_class: btn_class, has_tooltip: has_tooltip)
+    commit_action_link("revert", commit, continue_to_path, btn_class: btn_class, has_tooltip: has_tooltip)
   end
 
   def cherry_pick_commit_link(commit, continue_to_path, btn_class: nil, has_tooltip: true)
-    commit_action_link('cherry-pick', commit, continue_to_path, btn_class: btn_class, has_tooltip: has_tooltip)
+    commit_action_link("cherry-pick", commit, continue_to_path, btn_class: btn_class, has_tooltip: has_tooltip)
   end
 
   def commit_signature_badge_classes(additional_classes)
-    %w(btn gpg-status-box) + Array(additional_classes)
+    %w[btn gpg-status-box] + Array(additional_classes)
   end
 
   protected
@@ -148,13 +148,13 @@ module CommitsHelper
       end
 
     link_options = {
-      class: "commit-#{options[:source]}-link"
+      class: "commit-#{options[:source]}-link",
     }
 
     if user.nil?
       mail_to(source_email, text, link_options)
     else
-      link_to(text, user_path(user), { class: "commit-#{options[:source]}-link js-user-link", data: { user_id: user.id } })
+      link_to(text, user_path(user), {class: "commit-#{options[:source]}-link js-user-link", data: {user_id: user.id}})
     end
   end
 
@@ -165,31 +165,31 @@ module CommitsHelper
     btn_class = "btn btn-#{btn_class}" unless btn_class.nil?
 
     if can_collaborate_with_project?(@project)
-      link_to action.capitalize, "#modal-#{action}-commit", 'data-toggle' => 'modal', 'data-container' => 'body', title: (tooltip if has_tooltip), class: "#{btn_class} #{'has-tooltip' if has_tooltip}"
+      link_to action.capitalize, "#modal-#{action}-commit", "data-toggle" => "modal", "data-container" => "body", :title => (tooltip if has_tooltip), :class => "#{btn_class} #{"has-tooltip" if has_tooltip}"
     elsif can?(current_user, :fork_project, @project)
       continue_params = {
         to: continue_to_path,
         notice: "#{edit_in_new_fork_notice} Try to #{action} this commit again.",
-        notice_now: edit_in_new_fork_notice_now
+        notice_now: edit_in_new_fork_notice_now,
       }
       fork_path = project_forks_path(@project,
         namespace_key: current_user.namespace.id,
         continue: continue_params)
 
-      link_to action.capitalize, fork_path, class: btn_class, method: :post, 'data-toggle' => 'tooltip', 'data-container' => 'body', title: (tooltip if has_tooltip)
+      link_to action.capitalize, fork_path, :class => btn_class, :method => :post, "data-toggle" => "tooltip", "data-container" => "body", :title => (tooltip if has_tooltip)
     end
   end
 
   def view_file_button(commit_sha, diff_new_path, project, replaced: false)
-    title = replaced ? _('View replaced file @ ') : _('View file @ ')
+    title = replaced ? _("View replaced file @ ") : _("View file @ ")
 
     link_to(
       project_blob_path(project,
-                                  tree_join(commit_sha, diff_new_path)),
-      class: 'btn view-file js-view-file'
+        tree_join(commit_sha, diff_new_path)),
+      class: "btn view-file js-view-file"
     ) do
       raw(title) + content_tag(:span, Commit.truncate_sha(commit_sha),
-                                       class: 'commit-sha')
+        class: "commit-sha")
     end
   end
 
@@ -199,8 +199,8 @@ module CommitsHelper
     external_url = environment.external_url_for(diff_new_path, commit_sha)
     return unless external_url
 
-    link_to(external_url, class: 'btn btn-file-option has-tooltip', target: '_blank', rel: 'noopener noreferrer', title: "View on #{environment.formatted_external_url}", data: { container: 'body' }) do
-      icon('external-link')
+    link_to(external_url, class: "btn btn-file-option has-tooltip", target: "_blank", rel: "noopener noreferrer", title: "View on #{environment.formatted_external_url}", data: {container: "body"}) do
+      icon("external-link")
     end
   end
 

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::Email::Handler::CreateIssueHandler do
   include_context :email_shared_context
@@ -8,18 +8,18 @@ describe Gitlab::Email::Handler::CreateIssueHandler do
 
   before do
     stub_incoming_email_setting(enabled: true, address: "incoming+%{key}@appmail.adventuretime.ooo")
-    stub_config_setting(host: 'localhost')
+    stub_config_setting(host: "localhost")
   end
 
-  let(:email_raw) { email_fixture('emails/valid_new_issue.eml') }
-  let(:namespace) { create(:namespace, path: 'gitlabhq') }
+  let(:email_raw) { email_fixture("emails/valid_new_issue.eml") }
+  let(:namespace) { create(:namespace, path: "gitlabhq") }
 
-  let!(:project)  { create(:project, :public, namespace: namespace, path: 'gitlabhq') }
+  let!(:project)  { create(:project, :public, namespace: namespace, path: "gitlabhq") }
   let!(:user) do
     create(
       :user,
-      email: 'jake@adventuretime.ooo',
-      incoming_email_token: 'auth_token'
+      email: "jake@adventuretime.ooo",
+      incoming_email_token: "auth_token"
     )
   end
 
@@ -38,7 +38,7 @@ describe Gitlab::Email::Handler::CreateIssueHandler do
     it "matches the legacy format" do
       handler = described_class.new(mail, "h5bp/html5-boilerplate+#{user.incoming_email_token}")
 
-      expect(handler.instance_variable_get(:@project_path)).to eq 'h5bp/html5-boilerplate'
+      expect(handler.instance_variable_get(:@project_path)).to eq "h5bp/html5-boilerplate"
       expect(handler.instance_variable_get(:@incoming_email_token)).to eq user.incoming_email_token
       expect(handler.can_handle?).to be_truthy
     end
@@ -59,8 +59,8 @@ describe Gitlab::Email::Handler::CreateIssueHandler do
         issue = project.issues.last
 
         expect(issue.author).to eq(user)
-        expect(issue.title).to eq('New Issue by email')
-        expect(issue.description).to include('reply by email')
+        expect(issue.title).to eq("New Issue by email")
+        expect(issue.description).to include("reply by email")
         expect(issue.description).to include(markdown)
       end
     end
@@ -68,7 +68,7 @@ describe Gitlab::Email::Handler::CreateIssueHandler do
     it_behaves_like "a new issue"
 
     context "creates a new issue with legacy email address" do
-      let(:email_raw) { fixture_file('emails/valid_new_issue_legacy.eml') }
+      let(:email_raw) { fixture_file("emails/valid_new_issue_legacy.eml") }
 
       it_behaves_like "a new issue"
     end
@@ -81,8 +81,8 @@ describe Gitlab::Email::Handler::CreateIssueHandler do
         issue = project.issues.last
 
         expect(issue.author).to eq(user)
-        expect(issue.title).to eq('New Issue by email')
-        expect(issue.description).to eq('')
+        expect(issue.title).to eq("New Issue by email")
+        expect(issue.description).to eq("")
       end
     end
 
@@ -94,9 +94,9 @@ describe Gitlab::Email::Handler::CreateIssueHandler do
         issue = project.issues.last
 
         expect(issue.author).to eq(user)
-        expect(issue.title).to eq('New Issue by email')
-        expect(issue.description).to include('reply by email')
-        expect(issue.description).to include('> this is a quote')
+        expect(issue.title).to eq("New Issue by email")
+        expect(issue.description).to include("reply by email")
+        expect(issue.description).to include("> this is a quote")
       end
     end
   end
@@ -130,6 +130,6 @@ describe Gitlab::Email::Handler::CreateIssueHandler do
   end
 
   def email_fixture(path)
-    fixture_file(path).gsub('project_id', project.project_id.to_s)
+    fixture_file(path).gsub("project_id", project.project_id.to_s)
   end
 end

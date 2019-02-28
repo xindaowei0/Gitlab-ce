@@ -6,14 +6,14 @@ class RemoveDuplicateMrEvents < ActiveRecord::Migration[4.2]
   DOWNTIME = false
 
   class Event < ActiveRecord::Base
-    self.table_name = 'events'
+    self.table_name = "events"
   end
 
   def up
     base_condition = "action = 1 AND target_type = 'MergeRequest' AND created_at > '2017-08-13'"
-    Event.select('target_id, count(*)')
+    Event.select("target_id, count(*)")
       .where(base_condition)
-      .group('target_id').having('count(*) > 1').each do |event|
+      .group("target_id").having("count(*) > 1").each do |event|
       duplicates = Event.where("#{base_condition} AND target_id = #{event.target_id}").pluck(:id)
       duplicates.shift
 

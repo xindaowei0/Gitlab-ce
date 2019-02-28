@@ -19,7 +19,7 @@ module RuboCop
         private
 
         def predicate_method?(node)
-          node.method_name.to_s.end_with?('?')
+          node.method_name.to_s.end_with?("?")
         end
 
         def or_ivar_assignment?(or_assignment)

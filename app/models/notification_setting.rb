@@ -5,27 +5,27 @@ class NotificationSetting < ActiveRecord::Base
 
   ignore_column :events
 
-  enum level: { global: 3, watch: 2, participating: 1, mention: 4, disabled: 0, custom: 5 }
+  enum level: {global: 3, watch: 2, participating: 1, mention: 4, disabled: 0, custom: 5}
 
   default_value_for :level, NotificationSetting.levels[:global]
 
   belongs_to :user
   belongs_to :source, polymorphic: true # rubocop:disable Cop/PolymorphicAssociations
-  belongs_to :project, foreign_key: 'source_id'
+  belongs_to :project, foreign_key: "source_id"
 
   validates :user, presence: true
   validates :level, presence: true
-  validates :user_id, uniqueness: { scope: [:source_type, :source_id],
-                                    message: "already exists in source",
-                                    allow_nil: true }
+  validates :user_id, uniqueness: {scope: [:source_type, :source_id],
+                                   message: "already exists in source",
+                                   allow_nil: true,}
 
-  scope :for_groups, -> { where(source_type: 'Namespace') }
+  scope :for_groups, -> { where(source_type: "Namespace") }
 
   # Exclude projects not included by the Project model's default scope (those that are
   # pending delete).
   #
   scope :for_projects, -> do
-    includes(:project).references(:projects).where(source_type: 'Project').where.not(projects: { id: nil, pending_delete: true })
+    includes(:project).references(:projects).where(source_type: "Project").where.not(projects: {id: nil, pending_delete: true})
   end
 
   EMAIL_EVENTS = [
@@ -42,7 +42,7 @@ class NotificationSetting < ActiveRecord::Base
     :reassign_merge_request,
     :merge_merge_request,
     :failed_pipeline,
-    :success_pipeline
+    :success_pipeline,
   ].freeze
 
   # Update unfound_translations.rb when events are changed
@@ -55,12 +55,12 @@ class NotificationSetting < ActiveRecord::Base
   end
 
   EXCLUDED_PARTICIPATING_EVENTS = [
-    :success_pipeline
+    :success_pipeline,
   ].freeze
 
   EXCLUDED_WATCHER_EVENTS = [
     :push_to_merge_request,
-    :issue_due
+    :issue_due,
   ].push(*EXCLUDED_PARTICIPATING_EVENTS).freeze
 
   def self.find_or_create_for(source)
@@ -81,7 +81,7 @@ class NotificationSetting < ActiveRecord::Base
 
     bool.nil? || bool
   end
-  alias_method :failed_pipeline?, :failed_pipeline
+  alias failed_pipeline? failed_pipeline
 
   def event_enabled?(event)
     respond_to?(event) && !!public_send(event) # rubocop:disable GitlabSecurity/PublicSend

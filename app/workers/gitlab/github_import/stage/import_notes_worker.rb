@@ -17,7 +17,7 @@ module Gitlab
 
           AdvanceStageWorker.perform_async(
             project.id,
-            { waiter.key => waiter.jobs_remaining },
+            {waiter.key => waiter.jobs_remaining},
             :lfs_objects
           )
         end

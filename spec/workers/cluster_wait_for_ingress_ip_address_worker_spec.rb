@@ -1,7 +1,7 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe ClusterWaitForIngressIpAddressWorker do
-  describe '#perform' do
+  describe "#perform" do
     let(:service) { instance_double(Clusters::Applications::CheckIngressIpAddressService, execute: true) }
     let(:application) { instance_double(Clusters::Applications::Ingress) }
     let(:worker) { described_class.new }
@@ -9,7 +9,7 @@ describe ClusterWaitForIngressIpAddressWorker do
     before do
       allow(worker)
         .to receive(:find_application)
-        .with('ingress', 117)
+        .with("ingress", 117)
         .and_yield(application)
 
       allow(Clusters::Applications::CheckIngressIpAddressService)
@@ -21,8 +21,8 @@ describe ClusterWaitForIngressIpAddressWorker do
         .to receive(:perform_in)
     end
 
-    it 'finds the application and calls CheckIngressIpAddressService#execute' do
-      worker.perform('ingress', 117)
+    it "finds the application and calls CheckIngressIpAddressService#execute" do
+      worker.perform("ingress", 117)
 
       expect(service).to have_received(:execute)
     end

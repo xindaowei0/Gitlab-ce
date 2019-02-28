@@ -39,7 +39,7 @@ module Gitlab
       def resolve_conflicts(target_repository, resolution, source_branch, target_branch)
         reader = binary_stringio(resolution.files.to_json)
 
-        req_enum = Enumerator.new do |y|
+        req_enum = Enumerator.new { |y|
           header = resolve_conflicts_request_header(target_repository, resolution, source_branch, target_branch)
           y.yield Gitaly::ResolveConflictsRequest.new(header: header)
 
@@ -48,7 +48,7 @@ module Gitlab
 
             y.yield Gitaly::ResolveConflictsRequest.new(files_json: chunk)
           end
-        end
+        }
 
         response = GitalyClient.call(@repository.storage, :conflicts_service, :resolve_conflicts, req_enum, remote_storage: target_repository.storage, timeout: GitalyClient.medium_timeout)
 

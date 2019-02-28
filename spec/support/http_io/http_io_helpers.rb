@@ -15,7 +15,7 @@ module HttpIOHelpers
   end
 
   def remote_url_response(file_path, request, response_status)
-    range = request.headers['Range'].match(/bytes=(\d+)-(\d+)/)
+    range = request.headers["Range"].match(/bytes=(\d+)-(\d+)/)
 
     body = File.read(file_path).force_encoding(Encoding::BINARY)
     size = body.bytesize
@@ -23,14 +23,14 @@ module HttpIOHelpers
     {
       status: response_status,
       headers: remote_url_response_headers(response_status, range[1].to_i, range[2].to_i, size),
-      body: body[range[1].to_i..range[2].to_i]
+      body: body[range[1].to_i..range[2].to_i],
     }
   end
 
   def remote_url_response_headers(response_status, from, to, size)
-    { 'Content-Type' => 'text/plain' }.tap do |headers|
+    {"Content-Type" => "text/plain"}.tap do |headers|
       if response_status == 206
-        headers.merge('Content-Range' => "bytes #{from}-#{to}/#{size}")
+        headers.merge("Content-Range" => "bytes #{from}-#{to}/#{size}")
       end
     end
   end

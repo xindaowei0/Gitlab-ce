@@ -7,7 +7,7 @@ class MergeRequestsTargetIdIidStatePartialIndex < ActiveRecord::Migration[4.2]
   # Set this constant to true if this migration requires downtime.
   DOWNTIME = false
 
-  INDEX_NAME = 'index_merge_requests_on_target_project_id_and_iid_opened'
+  INDEX_NAME = "index_merge_requests_on_target_project_id_and_iid_opened"
 
   disable_ddl_transaction!
 

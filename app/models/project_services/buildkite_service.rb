@@ -5,7 +5,7 @@ require "addressable/uri"
 class BuildkiteService < CiService
   include ReactiveService
 
-  ENDPOINT = "https://buildkite.com".freeze
+  ENDPOINT = "https://buildkite.com"
 
   prop_accessor :project_url, :token
   boolean_accessor :enable_ssl_verification
@@ -16,7 +16,7 @@ class BuildkiteService < CiService
   after_save :compose_service_hook, if: :activated?
 
   def webhook_url
-    "#{buildkite_endpoint('webhook')}/deliver/#{webhook_token}"
+    "#{buildkite_endpoint("webhook")}/deliver/#{webhook_token}"
   end
 
   def compose_service_hook
@@ -37,7 +37,7 @@ class BuildkiteService < CiService
   end
 
   def commit_status_path(sha)
-    "#{buildkite_endpoint('gitlab')}/status/#{status_token}.json?commit=#{sha}"
+    "#{buildkite_endpoint("gitlab")}/status/#{status_token}.json?commit=#{sha}"
   end
 
   def build_page(sha, ref)
@@ -45,30 +45,30 @@ class BuildkiteService < CiService
   end
 
   def title
-    'Buildkite'
+    "Buildkite"
   end
 
   def description
-    'Continuous integration and deployments'
+    "Continuous integration and deployments"
   end
 
   def self.to_param
-    'buildkite'
+    "buildkite"
   end
 
   def fields
     [
-      { type: 'text',
-        name: 'token',
-        placeholder: 'Buildkite project GitLab token', required: true },
+      {type: "text",
+       name: "token",
+       placeholder: "Buildkite project GitLab token", required: true,},
 
-      { type: 'text',
-        name: 'project_url',
-        placeholder: "#{ENDPOINT}/example/project", required: true },
+      {type: "text",
+       name: "project_url",
+       placeholder: "#{ENDPOINT}/example/project", required: true,},
 
-      { type: 'checkbox',
-        name: 'enable_ssl_verification',
-        title: "Enable SSL verification" }
+      {type: "checkbox",
+       name: "enable_ssl_verification",
+       title: "Enable SSL verification",},
     ]
   end
 
@@ -76,13 +76,13 @@ class BuildkiteService < CiService
     response = Gitlab::HTTP.get(commit_status_path(sha), verify: false)
 
     status =
-      if response.code == 200 && response['status']
-        response['status']
+      if response.code == 200 && response["status"]
+        response["status"]
       else
         :error
       end
 
-    { commit_status: status }
+    {commit_status: status}
   end
 
   private
@@ -97,7 +97,7 @@ class BuildkiteService < CiService
 
   def token_parts
     if token.present?
-      token.split(':')
+      token.split(":")
     else
       []
     end
@@ -106,7 +106,7 @@ class BuildkiteService < CiService
   def buildkite_endpoint(subdomain = nil)
     if subdomain.present?
       uri = Addressable::URI.parse(ENDPOINT)
-      new_endpoint = "#{uri.scheme || 'http'}://#{subdomain}.#{uri.host}"
+      new_endpoint = "#{uri.scheme || "http"}://#{subdomain}.#{uri.host}"
 
       if uri.port.present?
         "#{new_endpoint}:#{uri.port}"

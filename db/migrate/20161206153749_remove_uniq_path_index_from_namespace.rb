@@ -10,7 +10,7 @@ class RemoveUniqPathIndexFromNamespace < ActiveRecord::Migration[4.2]
   DOWNTIME = false
 
   def up
-    constraint_name = 'namespaces_path_key'
+    constraint_name = "namespaces_path_key"
 
     transaction do
       if index_exists?(:namespaces, :path)

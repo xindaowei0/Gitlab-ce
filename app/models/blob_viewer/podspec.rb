@@ -4,22 +4,22 @@ module BlobViewer
   class Podspec < DependencyManager
     include ServerSide
 
-    self.file_types = %i(podspec)
+    self.file_types = %i[podspec]
 
     def manager_name
-      'CocoaPods'
+      "CocoaPods"
     end
 
     def manager_url
-      'https://cocoapods.org/'
+      "https://cocoapods.org/"
     end
 
     def package_type
-      'pod'
+      "pod"
     end
 
     def package_name
-      @package_name ||= package_name_from_method_call('name')
+      @package_name ||= package_name_from_method_call("name")
     end
 
     def package_url

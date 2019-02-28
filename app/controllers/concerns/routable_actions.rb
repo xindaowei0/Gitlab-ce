@@ -9,9 +9,7 @@ module RoutableActions
       ensure_canonical_path(routable, requested_full_path)
       routable
     else
-      if not_found_or_authorized_proc
-        not_found_or_authorized_proc.call(routable)
-      end
+      not_found_or_authorized_proc&.call(routable)
 
       route_not_found unless performed?
 

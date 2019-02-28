@@ -8,9 +8,9 @@ namespace :explore do
 
   resources :groups, only: [:index]
   resources :snippets, only: [:index]
-  root to: 'projects#trending'
+  root to: "projects#trending"
 end
 
 # Compatibility with old routing
-get 'public' => 'explore/projects#index'
-get 'public/projects' => 'explore/projects#index'
+get "public" => "explore/projects#index"
+get "public/projects" => "explore/projects#index"

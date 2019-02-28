@@ -5,7 +5,7 @@ module Constraints
     def matches?(request)
       namespace_path = request.params[:namespace_id]
       project_path = request.params[:project_id] || request.params[:id]
-      full_path = [namespace_path, project_path].join('/')
+      full_path = [namespace_path, project_path].join("/")
 
       return false unless ProjectPathValidator.valid_path?(full_path)
 

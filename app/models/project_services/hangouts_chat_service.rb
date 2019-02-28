@@ -1,18 +1,18 @@
 # frozen_string_literal: true
 
-require 'hangouts_chat'
+require "hangouts_chat"
 
 class HangoutsChatService < ChatNotificationService
   def title
-    'Hangouts Chat'
+    "Hangouts Chat"
   end
 
   def description
-    'Receive event notifications in Google Hangouts Chat'
+    "Receive event notifications in Google Hangouts Chat"
   end
 
   def self.to_param
-    'hangouts_chat'
+    "hangouts_chat"
   end
 
   def help
@@ -32,14 +32,14 @@ class HangoutsChatService < ChatNotificationService
   end
 
   def webhook_placeholder
-    'https://chat.googleapis.com/v1/spaces…'
+    "https://chat.googleapis.com/v1/spaces…"
   end
 
   def default_fields
     [
-      { type: 'text', name: 'webhook', placeholder: "e.g. #{webhook_placeholder}" },
-      { type: 'checkbox', name: 'notify_only_broken_pipelines' },
-      { type: 'checkbox', name: 'notify_only_default_branch' }
+      {type: "text", name: "webhook", placeholder: "e.g. #{webhook_placeholder}"},
+      {type: "checkbox", name: "notify_only_broken_pipelines"},
+      {type: "checkbox", name: "notify_only_default_branch"},
     ]
   end
 

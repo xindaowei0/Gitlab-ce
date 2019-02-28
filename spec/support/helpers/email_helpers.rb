@@ -36,7 +36,7 @@ module EmailHelpers
   end
 
   def have_referable_subject(referable, include_project: true, reply: false)
-    prefix = (include_project && referable.project ? "#{referable.project.name} | " : '').freeze
+    prefix = (include_project && referable.project ? "#{referable.project.name} | " : "").freeze
     prefix = "Re: #{prefix}" if reply
 
     suffix = "#{referable.title} (#{referable.to_reference})"

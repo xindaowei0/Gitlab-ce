@@ -1,71 +1,71 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe SidekiqHelper do
-  describe 'parse_sidekiq_ps' do
-    it 'parses line with time' do
-      line = '55137	10,0	2,1	S+	2:30pm	sidekiq 4.1.4 gitlab [0 of 25 busy]   '
+  describe "parse_sidekiq_ps" do
+    it "parses line with time" do
+      line = "55137\t10,0\t2,1\tS+\t2:30pm\tsidekiq 4.1.4 gitlab [0 of 25 busy]   "
       parts = helper.parse_sidekiq_ps(line)
 
-      expect(parts).to eq(['55137', '10,0', '2,1', 'S+', '2:30pm', 'sidekiq 4.1.4 gitlab [0 of 25 busy]'])
+      expect(parts).to eq(["55137", "10,0", "2,1", "S+", "2:30pm", "sidekiq 4.1.4 gitlab [0 of 25 busy]"])
     end
 
-    it 'parses line with date' do
-      line = '55137	10,0	2,1	S+	Aug 4	sidekiq 4.1.4 gitlab [0 of 25 busy]   '
+    it "parses line with date" do
+      line = "55137\t10,0\t2,1\tS+\tAug 4\tsidekiq 4.1.4 gitlab [0 of 25 busy]   "
       parts = helper.parse_sidekiq_ps(line)
 
-      expect(parts).to eq(['55137', '10,0', '2,1', 'S+', 'Aug 4', 'sidekiq 4.1.4 gitlab [0 of 25 busy]'])
+      expect(parts).to eq(["55137", "10,0", "2,1", "S+", "Aug 4", "sidekiq 4.1.4 gitlab [0 of 25 busy]"])
     end
 
-    it 'parses line with two digit date' do
-      line = '55137	10,0	2,1	S+	Aug 04	sidekiq 4.1.4 gitlab [0 of 25 busy]   '
+    it "parses line with two digit date" do
+      line = "55137\t10,0\t2,1\tS+\tAug 04\tsidekiq 4.1.4 gitlab [0 of 25 busy]   "
       parts = helper.parse_sidekiq_ps(line)
 
-      expect(parts).to eq(['55137', '10,0', '2,1', 'S+', 'Aug 04', 'sidekiq 4.1.4 gitlab [0 of 25 busy]'])
+      expect(parts).to eq(["55137", "10,0", "2,1", "S+", "Aug 04", "sidekiq 4.1.4 gitlab [0 of 25 busy]"])
     end
 
-    it 'parses line with dot as float separator' do
-      line = '55137	10.0	2.1	S+	2:30pm	sidekiq 4.1.4 gitlab [0 of 25 busy]   '
+    it "parses line with dot as float separator" do
+      line = "55137\t10.0\t2.1\tS+\t2:30pm\tsidekiq 4.1.4 gitlab [0 of 25 busy]   "
       parts = helper.parse_sidekiq_ps(line)
 
-      expect(parts).to eq(['55137', '10.0', '2.1', 'S+', '2:30pm', 'sidekiq 4.1.4 gitlab [0 of 25 busy]'])
+      expect(parts).to eq(["55137", "10.0", "2.1", "S+", "2:30pm", "sidekiq 4.1.4 gitlab [0 of 25 busy]"])
     end
 
-    it 'parses OSX output' do
-      line = ' 1641   1.5  3.8 S+    4:04PM sidekiq 4.2.1 gitlab [0 of 25 busy]'
+    it "parses OSX output" do
+      line = " 1641   1.5  3.8 S+    4:04PM sidekiq 4.2.1 gitlab [0 of 25 busy]"
       parts = helper.parse_sidekiq_ps(line)
 
-      expect(parts).to eq(['1641', '1.5', '3.8', 'S+', '4:04PM', 'sidekiq 4.2.1 gitlab [0 of 25 busy]'])
+      expect(parts).to eq(["1641", "1.5", "3.8", "S+", "4:04PM", "sidekiq 4.2.1 gitlab [0 of 25 busy]"])
     end
 
-    it 'parses Ubuntu output' do
+    it "parses Ubuntu output" do
       # Ubuntu Linux 16.04 LTS / procps-3.3.10-4ubuntu2
-      line = '  938  1.4  2.5 Sl+  21:23:21 sidekiq 4.2.1 gitlab [0 of 25 busy]   '
+      line = "  938  1.4  2.5 Sl+  21:23:21 sidekiq 4.2.1 gitlab [0 of 25 busy]   "
       parts = helper.parse_sidekiq_ps(line)
 
-      expect(parts).to eq(['938', '1.4', '2.5', 'Sl+', '21:23:21', 'sidekiq 4.2.1 gitlab [0 of 25 busy]'])
+      expect(parts).to eq(["938", "1.4", "2.5", "Sl+", "21:23:21", "sidekiq 4.2.1 gitlab [0 of 25 busy]"])
     end
 
-    it 'parses Debian output' do
+    it "parses Debian output" do
       # Debian Linux Wheezy/Jessie
-      line = '17725  1.0 12.1 Ssl  19:20:15 sidekiq 4.2.1 gitlab-rails [0 of 25 busy]   '
+      line = "17725  1.0 12.1 Ssl  19:20:15 sidekiq 4.2.1 gitlab-rails [0 of 25 busy]   "
       parts = helper.parse_sidekiq_ps(line)
 
-      expect(parts).to eq(['17725', '1.0', '12.1', 'Ssl', '19:20:15', 'sidekiq 4.2.1 gitlab-rails [0 of 25 busy]'])
+      expect(parts).to eq(["17725", "1.0", "12.1", "Ssl", "19:20:15", "sidekiq 4.2.1 gitlab-rails [0 of 25 busy]"])
     end
 
-    it 'parses OpenBSD output' do
+    it "parses OpenBSD output" do
       # OpenBSD 6.1
-      line = '49258  0.5  2.3 R/0   Fri10PM  ruby23: sidekiq 4.2.7 gitlab [0 of 25 busy] (ruby23)'
+      line = "49258  0.5  2.3 R/0   Fri10PM  ruby23: sidekiq 4.2.7 gitlab [0 of 25 busy] (ruby23)"
       parts = helper.parse_sidekiq_ps(line)
 
-      expect(parts).to eq(['49258', '0.5', '2.3', 'R/0', 'Fri10PM', 'ruby23: sidekiq 4.2.7 gitlab [0 of 25 busy] (ruby23)'])
+      expect(parts).to eq(["49258", "0.5", "2.3", "R/0", "Fri10PM", "ruby23: sidekiq 4.2.7 gitlab [0 of 25 busy] (ruby23)"])
     end
 
-    it 'does fail gracefully on line not matching the format' do
-      line = '55137	10.0	2.1	S+	2:30pm	something'
+    it "does fail gracefully on line not matching the format" do
+      line = "55137\t10.0\t2.1\tS+\t2:30pm\tsomething"
       parts = helper.parse_sidekiq_ps(line)
 
-      expect(parts).to eq(['?', '?', '?', '?', '?', '?'])
+      expect(parts).to eq(["?", "?", "?", "?", "?", "?"])
     end
   end
 end

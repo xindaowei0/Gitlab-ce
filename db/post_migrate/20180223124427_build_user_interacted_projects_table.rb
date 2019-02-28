@@ -1,4 +1,4 @@
-require_relative '../migrate/20180223120443_create_user_interacted_projects_table.rb'
+require_relative "../migrate/20180223120443_create_user_interacted_projects_table.rb"
 # rubocop:disable AddIndex
 # rubocop:disable AddConcurrentForeignKey
 class BuildUserInteractedProjectsTable < ActiveRecord::Migration[4.2]
@@ -7,7 +7,7 @@ class BuildUserInteractedProjectsTable < ActiveRecord::Migration[4.2]
   # Set this constant to true if this migration requires downtime.
   DOWNTIME = false
 
-  UNIQUE_INDEX_NAME = 'index_user_interacted_projects_on_project_id_and_user_id'
+  UNIQUE_INDEX_NAME = "index_user_interacted_projects_on_project_id_and_user_id"
 
   disable_ddl_transaction!
 
@@ -50,7 +50,7 @@ class BuildUserInteractedProjectsTable < ActiveRecord::Migration[4.2]
     SLEEP_TIME = 5
 
     def up
-      with_index(:events, [:author_id, :project_id], name: 'events_user_interactions_temp', where: 'project_id IS NOT NULL') do
+      with_index(:events, [:author_id, :project_id], name: "events_user_interactions_temp", where: "project_id IS NOT NULL") do
         insert_missing_records
 
         # Do this once without lock to speed up the second invocation
@@ -84,12 +84,12 @@ class BuildUserInteractedProjectsTable < ActiveRecord::Migration[4.2]
       begin
         Rails.logger.info "Building user_interacted_projects table, batch ##{iteration}"
         result = execute <<~SQL
-            INSERT INTO user_interacted_projects (user_id, project_id)
-            SELECT e.user_id, e.project_id
-            FROM (SELECT DISTINCT author_id AS user_id, project_id FROM events WHERE project_id IS NOT NULL) AS e
-            LEFT JOIN user_interacted_projects ucp USING (user_id, project_id)
-            WHERE ucp.user_id IS NULL
-            LIMIT #{BATCH_SIZE}
+          INSERT INTO user_interacted_projects (user_id, project_id)
+          SELECT e.user_id, e.project_id
+          FROM (SELECT DISTINCT author_id AS user_id, project_id FROM events WHERE project_id IS NOT NULL) AS e
+          LEFT JOIN user_interacted_projects ucp USING (user_id, project_id)
+          WHERE ucp.user_id IS NULL
+          LIMIT #{BATCH_SIZE}
         SQL
         iteration += 1
         records += result.cmd_tuples

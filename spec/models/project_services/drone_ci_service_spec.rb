@@ -1,25 +1,25 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe DroneCiService, :use_clean_rails_memory_store_caching do
   include ReactiveCachingHelpers
 
-  describe 'associations' do
+  describe "associations" do
     it { is_expected.to belong_to(:project) }
     it { is_expected.to have_one(:service_hook) }
   end
 
-  describe 'validations' do
-    context 'active' do
+  describe "validations" do
+    context "active" do
       before do
         subject.active = true
       end
 
       it { is_expected.to validate_presence_of(:token) }
       it { is_expected.to validate_presence_of(:drone_url) }
-      it_behaves_like 'issue tracker service URL attribute', :drone_url
+      it_behaves_like "issue tracker service URL attribute", :drone_url
     end
 
-    context 'inactive' do
+    context "inactive" do
       before do
         subject.active = false
       end
@@ -31,12 +31,12 @@ describe DroneCiService, :use_clean_rails_memory_store_caching do
 
   shared_context :drone_ci_service do
     let(:drone)      { DroneCiService.new }
-    let(:project)    { create(:project, :repository, name: 'project') }
+    let(:project)    { create(:project, :repository, name: "project") }
     let(:path)       { project.full_path }
-    let(:drone_url)  { 'http://drone.example.com' }
-    let(:sha)        { '2ab7834c' }
-    let(:branch)     { 'dev' }
-    let(:token)      { 'secret' }
+    let(:drone_url)  { "http://drone.example.com" }
+    let(:sha)        { "2ab7834c" }
+    let(:branch)     { "dev" }
+    let(:token)      { "secret" }
     let(:iid)        { rand(1..9999) }
 
     # URL's
@@ -54,11 +54,11 @@ describe DroneCiService, :use_clean_rails_memory_store_caching do
     end
 
     def stub_request(status: 200, body: nil)
-      body ||= %q({"status":"success"})
+      body ||= '{"status":"success"}'
 
       WebMock.stub_request(:get, commit_status_path).to_return(
         status: status,
-        headers: { 'Content-Type' => 'application/json' },
+        headers: {"Content-Type" => "application/json"},
         body: body
       )
     end
@@ -71,42 +71,42 @@ describe DroneCiService, :use_clean_rails_memory_store_caching do
     it { expect(drone.commit_status_path(sha, branch)).to eq(commit_status_path) }
   end
 
-  describe '#commit_status' do
+  describe "#commit_status" do
     include_context :drone_ci_service
 
-    it 'returns the contents of the reactive cache' do
-      stub_reactive_cache(drone, { commit_status: 'foo' }, 'sha', 'ref')
+    it "returns the contents of the reactive cache" do
+      stub_reactive_cache(drone, {commit_status: "foo"}, "sha", "ref")
 
-      expect(drone.commit_status('sha', 'ref')).to eq('foo')
+      expect(drone.commit_status("sha", "ref")).to eq("foo")
     end
   end
 
-  describe '#calculate_reactive_cache' do
+  describe "#calculate_reactive_cache" do
     include_context :drone_ci_service
 
-    context '#commit_status' do
+    context "#commit_status" do
       subject { drone.calculate_reactive_cache(sha, branch)[:commit_status] }
 
-      it 'sets commit status to :error when status is 500' do
+      it "sets commit status to :error when status is 500" do
         stub_request(status: 500)
 
         is_expected.to eq(:error)
       end
 
-      it 'sets commit status to :error when status is 404' do
+      it "sets commit status to :error when status is 404" do
         stub_request(status: 404)
 
         is_expected.to eq(:error)
       end
 
       {
-        "killed"  => :canceled,
+        "killed" => :canceled,
         "failure" => :failed,
-        "error"   => :failed,
-        "success" => "success"
+        "error" => :failed,
+        "success" => "success",
       }.each do |drone_status, our_status|
         it "sets commit status to #{our_status.inspect} when returned status is #{drone_status.inspect}" do
-          stub_request(body: %Q({"status":"#{drone_status}"}))
+          stub_request(body: %({"status":"#{drone_status}"}))
 
           is_expected.to eq(our_status)
         end
@@ -117,7 +117,7 @@ describe DroneCiService, :use_clean_rails_memory_store_caching do
   describe "execute" do
     include_context :drone_ci_service
 
-    let(:user) { create(:user, username: 'username') }
+    let(:user) { create(:user, username: "username") }
     let(:push_sample_data) do
       Gitlab::DataBuilder::Push.build_sample(project, user)
     end

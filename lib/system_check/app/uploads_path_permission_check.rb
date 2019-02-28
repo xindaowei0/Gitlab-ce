@@ -3,15 +3,15 @@
 module SystemCheck
   module App
     class UploadsPathPermissionCheck < SystemCheck::BaseCheck
-      set_name 'Uploads directory has correct permissions?'
-      set_skip_reason 'skipped (no uploads folder found)'
+      set_name "Uploads directory has correct permissions?"
+      set_skip_reason "skipped (no uploads folder found)"
 
       def skip?
         !File.directory?(rails_uploads_path)
       end
 
       def check?
-        File.stat(uploads_fullpath).mode == 040700
+        File.stat(uploads_fullpath).mode == 0o40700
       end
 
       def show_error
@@ -19,7 +19,7 @@ module SystemCheck
           "sudo chmod 700 #{uploads_fullpath}"
         )
         for_more_information(
-          see_installation_guide_section 'GitLab'
+          see_installation_guide_section("GitLab")
         )
         fix_and_rerun
       end
@@ -27,7 +27,7 @@ module SystemCheck
       private
 
       def rails_uploads_path
-        Rails.root.join('public/uploads')
+        Rails.root.join("public/uploads")
       end
 
       def uploads_fullpath

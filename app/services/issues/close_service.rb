@@ -7,9 +7,9 @@ module Issues
       return issue unless can?(current_user, :update_issue, issue)
 
       close_issue(issue,
-                  commit: commit,
-                  notifications: notifications,
-                  system_note: system_note)
+        commit: commit,
+        notifications: notifications,
+        system_note: system_note)
     end
 
     # Closes the supplied issue without checking if the user is authorized to
@@ -30,7 +30,7 @@ module Issues
         create_note(issue, commit) if system_note
         notification_service.async.close_issue(issue, current_user) if notifications
         todo_service.close_issue(issue, current_user)
-        execute_hooks(issue, 'close')
+        execute_hooks(issue, "close")
         invalidate_cache_counts(issue, users: issue.assignees)
         issue.update_project_counter_caches
       end

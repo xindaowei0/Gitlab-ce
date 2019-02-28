@@ -5,15 +5,15 @@ module Gitlab
     class MergeRequestTemplate < BaseTemplate
       class << self
         def extension
-          '.md'
+          ".md"
         end
 
         def base_dir
-          '.gitlab/merge_request_templates/'
+          ".gitlab/merge_request_templates/"
         end
 
         def finder(project)
-          Gitlab::Template::Finders::RepoTemplateFinder.new(project, self.base_dir, self.extension, self.categories)
+          Gitlab::Template::Finders::RepoTemplateFinder.new(project, base_dir, extension, categories)
         end
       end
     end

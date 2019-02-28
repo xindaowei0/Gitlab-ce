@@ -1,5 +1,5 @@
-require 'spec_helper'
-require Rails.root.join('db', 'migrate', '20180309121820_reschedule_commits_count_for_merge_request_diff')
+require "spec_helper"
+require Rails.root.join("db", "migrate", "20180309121820_reschedule_commits_count_for_merge_request_diff")
 
 describe RescheduleCommitsCountForMergeRequestDiff, :migration, :sidekiq do
   let(:merge_request_diffs) { table(:merge_request_diffs) }
@@ -10,11 +10,11 @@ describe RescheduleCommitsCountForMergeRequestDiff, :migration, :sidekiq do
   before do
     stub_const("#{described_class.name}::BATCH_SIZE", 1)
 
-    namespaces.create!(id: 1, name: 'gitlab', path: 'gitlab')
+    namespaces.create!(id: 1, name: "gitlab", path: "gitlab")
 
     projects.create!(id: 1, namespace_id: 1)
 
-    merge_requests.create!(id: 1, target_project_id: 1, source_project_id: 1, target_branch: 'feature', source_branch: 'master')
+    merge_requests.create!(id: 1, target_project_id: 1, source_project_id: 1, target_branch: "feature", source_branch: "master")
 
     merge_request_diffs.create!(id: 1, merge_request_id: 1)
     merge_request_diffs.create!(id: 2, merge_request_id: 1)
@@ -22,7 +22,7 @@ describe RescheduleCommitsCountForMergeRequestDiff, :migration, :sidekiq do
     merge_request_diffs.create!(id: 4, merge_request_id: 1)
   end
 
-  it 'correctly schedules background migrations' do
+  it "correctly schedules background migrations" do
     Sidekiq::Testing.fake! do
       Timecop.freeze do
         migrate!

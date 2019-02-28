@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'Projects > Members > Anonymous user sees members' do
+describe "Projects > Members > Anonymous user sees members" do
   let(:user) { create(:user) }
   let(:group) { create(:group, :public) }
   let(:project) { create(:project, :public) }
@@ -14,7 +14,8 @@ describe 'Projects > Members > Anonymous user sees members' do
     visit project_project_members_path(project)
 
     expect(current_path).to eq(
-      project_project_members_path(project))
+      project_project_members_path(project)
+    )
     expect(page).to have_content(user.name)
   end
 end

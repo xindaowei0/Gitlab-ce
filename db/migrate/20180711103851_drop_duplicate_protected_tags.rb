@@ -9,13 +9,13 @@ class DropDuplicateProtectedTags < ActiveRecord::Migration[4.2]
   BATCH_SIZE = 1000
 
   class Project < ActiveRecord::Base
-    self.table_name = 'projects'
+    self.table_name = "projects"
 
     include ::EachBatch
   end
 
   class ProtectedTag < ActiveRecord::Base
-    self.table_name = 'protected_tags'
+    self.table_name = "protected_tags"
   end
 
   def up
@@ -23,7 +23,7 @@ class DropDuplicateProtectedTags < ActiveRecord::Migration[4.2]
       ids = ProtectedTag
         .where(project_id: projects)
         .group(:name, :project_id)
-        .select('max(id)')
+        .select("max(id)")
 
       tags = ProtectedTag
         .where(project_id: projects)

@@ -1,19 +1,19 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::Ci::Reports::TestSuite do
   include TestReportsHelper
 
-  let(:test_suite) { described_class.new('Rspec') }
+  let(:test_suite) { described_class.new("Rspec") }
   let(:test_case_success) { create_test_case_rspec_success }
   let(:test_case_failed) { create_test_case_rspec_failed }
   let(:test_case_skipped) { create_test_case_rspec_skipped }
   let(:test_case_error) { create_test_case_rspec_error }
 
-  it { expect(test_suite.name).to eq('Rspec') }
+  it { expect(test_suite.name).to eq("Rspec") }
 
-  describe '#add_test_case' do
-    context 'when status of the test case is success' do
-      it 'stores data correctly' do
+  describe "#add_test_case" do
+    context "when status of the test case is success" do
+      it "stores data correctly" do
         test_suite.add_test_case(test_case_success)
 
         expect(test_suite.test_cases[test_case_success.status][test_case_success.key])
@@ -22,8 +22,8 @@ describe Gitlab::Ci::Reports::TestSuite do
       end
     end
 
-    context 'when status of the test case is failed' do
-      it 'stores data correctly' do
+    context "when status of the test case is failed" do
+      it "stores data correctly" do
         test_suite.add_test_case(test_case_failed)
 
         expect(test_suite.test_cases[test_case_failed.status][test_case_failed.key])
@@ -32,8 +32,8 @@ describe Gitlab::Ci::Reports::TestSuite do
       end
     end
 
-    context 'when two test cases are added' do
-      it 'sums up total time' do
+    context "when two test cases are added" do
+      it "sums up total time" do
         test_suite.add_test_case(test_case_success)
         test_suite.add_test_case(test_case_failed)
 
@@ -42,7 +42,7 @@ describe Gitlab::Ci::Reports::TestSuite do
     end
   end
 
-  describe '#total_count' do
+  describe "#total_count" do
     subject { test_suite.total_count }
 
     before do
@@ -53,10 +53,10 @@ describe Gitlab::Ci::Reports::TestSuite do
     it { is_expected.to eq(2) }
   end
 
-  describe '#total_status' do
+  describe "#total_status" do
     subject { test_suite.total_status }
 
-    context 'when all test cases succeeded' do
+    context "when all test cases succeeded" do
       before do
         test_suite.add_test_case(test_case_success)
       end
@@ -64,7 +64,7 @@ describe Gitlab::Ci::Reports::TestSuite do
       it { is_expected.to eq(Gitlab::Ci::Reports::TestCase::STATUS_SUCCESS) }
     end
 
-    context 'when a test case failed' do
+    context "when a test case failed" do
       before do
         test_suite.add_test_case(test_case_success)
         test_suite.add_test_case(test_case_failed)
@@ -76,20 +76,20 @@ describe Gitlab::Ci::Reports::TestSuite do
 
   Gitlab::Ci::Reports::TestCase::STATUS_TYPES.each do |status_type|
     describe "##{status_type}" do
-      subject { test_suite.public_send("#{status_type}") }
+      subject { test_suite.public_send(status_type.to_s) }
 
       context "when #{status_type} test case exists" do
         before do
           test_suite.add_test_case(public_send("test_case_#{status_type}"))
         end
 
-        it 'returns all success test cases' do
-          is_expected.to eq( { public_send("test_case_#{status_type}").key => public_send("test_case_#{status_type}") })
+        it "returns all success test cases" do
+          is_expected.to eq({public_send("test_case_#{status_type}").key => public_send("test_case_#{status_type}")})
         end
       end
 
       context "when #{status_type} test case do not exist" do
-        it 'returns nothing' do
+        it "returns nothing" do
           is_expected.to be_empty
         end
       end
@@ -105,13 +105,13 @@ describe Gitlab::Ci::Reports::TestSuite do
           test_suite.add_test_case(public_send("test_case_#{status_type}"))
         end
 
-        it 'returns the count' do
+        it "returns the count" do
           is_expected.to eq(1)
         end
       end
 
       context "when #{status_type} test case do not exist" do
-        it 'returns nothing' do
+        it "returns nothing" do
           is_expected.to be(0)
         end
       end

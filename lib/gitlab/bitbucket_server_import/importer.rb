@@ -7,7 +7,7 @@ module Gitlab
       attr_reader :project, :project_key, :repository_slug, :client, :errors, :users
       attr_accessor :logger
 
-      REMOTE_NAME = 'bitbucket_server'.freeze
+      REMOTE_NAME = "bitbucket_server"
       BATCH_SIZE = 100
 
       TempBranch = Struct.new(:name, :sha)
@@ -17,7 +17,7 @@ module Gitlab
       end
 
       def self.refmap
-        [:heads, :tags, '+refs/pull-requests/*/to:refs/merge-requests/*/head']
+        [:heads, :tags, "+refs/pull-requests/*/to:refs/merge-requests/*/head"]
       end
 
       # Unlike GitHub, you can't grab the commit SHAs for pull requests that
@@ -28,8 +28,8 @@ module Gitlab
       def initialize(project, recover_missing_commits: false)
         @project = project
         @recover_missing_commits = recover_missing_commits
-        @project_key = project.import_data.data['project_key']
-        @repository_slug = project.import_data.data['repo_slug']
+        @project_key = project.import_data.data["project_key"]
+        @repository_slug = project.import_data.data["repo_slug"]
         @client = BitbucketServer::Client.new(project.import_data.credentials)
         @formatter = Gitlab::ImportFormatter.new
         @errors = []
@@ -55,8 +55,8 @@ module Gitlab
         return unless errors.any?
 
         project.import_state.update_column(:last_error, {
-          message: 'The remote data could not be fully imported.',
-          errors: errors
+          message: "The remote data could not be fully imported.",
+          errors: errors,
         }.to_json)
       end
 
@@ -96,9 +96,9 @@ module Gitlab
 
         pull_requests.each do |pull_request|
           shas_to_restore << TempBranch.new(temp_branch_name(pull_request, :from),
-                                            pull_request.source_branch_sha)
+            pull_request.source_branch_sha)
           shas_to_restore << TempBranch.new(temp_branch_name(pull_request, :to),
-                                            pull_request.target_branch_sha)
+            pull_request.target_branch_sha)
         end
 
         # Create the branches on the Bitbucket Server first
@@ -126,14 +126,14 @@ module Gitlab
       end
 
       def import_repository
-        log_info(stage: 'import_repository', message: 'starting import')
+        log_info(stage: "import_repository", message: "starting import")
 
         project.ensure_repository
         project.repository.fetch_as_mirror(project.import_url, refmap: self.class.refmap, remote_name: REMOTE_NAME)
 
-        log_info(stage: 'import_repository', message: 'finished import')
+        log_info(stage: "import_repository", message: "finished import")
       rescue Gitlab::Shell::Error => e
-        log_error(stage: 'import_repository', message: 'failed import', error: e.message)
+        log_error(stage: "import_repository", message: "failed import", error: e.message)
 
         # Expire cache to prevent scenarios such as:
         # 1. First import failed, but the repo was imported successfully, so +exists?+ returns true
@@ -162,34 +162,30 @@ module Gitlab
           restore_branches(batch) if recover_missing_commits
 
           batch.each do |pull_request|
-            begin
-              import_bitbucket_pull_request(pull_request)
-            rescue StandardError => e
-              backtrace = Gitlab::Profiler.clean_backtrace(e.backtrace)
-              log_error(stage: 'import_pull_requests', iid: pull_request.iid, error: e.message, backtrace: backtrace)
+            import_bitbucket_pull_request(pull_request)
+          rescue => e
+            backtrace = Gitlab::Profiler.clean_backtrace(e.backtrace)
+            log_error(stage: "import_pull_requests", iid: pull_request.iid, error: e.message, backtrace: backtrace)
 
-              errors << { type: :pull_request, iid: pull_request.iid, errors: e.message, backtrace: backtrace.join("\n"), raw_response: pull_request.raw }
-            end
+            errors << {type: :pull_request, iid: pull_request.iid, errors: e.message, backtrace: backtrace.join("\n"), raw_response: pull_request.raw}
           end
         end
       end
 
       def delete_temp_branches
         @temp_branches.each do |branch|
-          begin
-            client.delete_branch(project_key, repository_slug, branch.name, branch.sha)
-            project.repository.delete_branch(branch.name)
-          rescue BitbucketServer::Connection::ConnectionError => e
-            log_error(stage: 'delete_temp_branches', branch: branch.name, error: e.message)
-            @errors << { type: :delete_temp_branches, branch_name: branch.name, errors: e.message }
-          end
+          client.delete_branch(project_key, repository_slug, branch.name, branch.sha)
+          project.repository.delete_branch(branch.name)
+        rescue BitbucketServer::Connection::ConnectionError => e
+          log_error(stage: "delete_temp_branches", branch: branch.name, error: e.message)
+          @errors << {type: :delete_temp_branches, branch_name: branch.name, errors: e.message}
         end
       end
 
       def import_bitbucket_pull_request(pull_request)
-        log_info(stage: 'import_bitbucket_pull_requests', message: 'starting', iid: pull_request.iid)
+        log_info(stage: "import_bitbucket_pull_requests", message: "starting", iid: pull_request.iid)
 
-        description = ''
+        description = ""
         description += @formatter.author_line(pull_request.author) unless find_user_id(pull_request.author_email)
         description += pull_request.description if pull_request.description
         author_id = gitlab_user_id(pull_request.author_email)
@@ -208,7 +204,7 @@ module Gitlab
           author_id: author_id,
           assignee_id: nil,
           created_at: pull_request.created_at,
-          updated_at: pull_request.updated_at
+          updated_at: pull_request.updated_at,
         }
 
         creator = Gitlab::Import::MergeRequestCreator.new(project)
@@ -216,11 +212,11 @@ module Gitlab
 
         import_pull_request_comments(pull_request, merge_request) if merge_request.persisted?
 
-        log_info(stage: 'import_bitbucket_pull_requests', message: 'finished', iid: pull_request.iid)
+        log_info(stage: "import_bitbucket_pull_requests", message: "finished", iid: pull_request.iid)
       end
 
       def import_pull_request_comments(pull_request, merge_request)
-        log_info(stage: 'import_pull_request_comments', message: 'starting', iid: merge_request.iid)
+        log_info(stage: "import_pull_request_comments", message: "starting", iid: merge_request.iid)
 
         comments, other_activities = client.activities(project_key, repository_slug, pull_request.iid).partition(&:comment?)
 
@@ -232,7 +228,7 @@ module Gitlab
         import_inline_comments(inline_comments.map(&:comment), merge_request)
         import_standalone_pr_comments(pr_comments.map(&:comment), merge_request)
 
-        log_info(stage: 'import_pull_request_comments', message: 'finished', iid: merge_request.iid,
+        log_info(stage: "import_pull_request_comments", message: "finished", iid: merge_request.iid,
                  merge_event_found: merge_event.present?,
                  inline_comments_count: inline_comments.count,
                  standalone_pr_comments: pr_comments.count)
@@ -240,22 +236,22 @@ module Gitlab
 
       # rubocop: disable CodeReuse/ActiveRecord
       def import_merge_event(merge_request, merge_event)
-        log_info(stage: 'import_merge_event', message: 'starting', iid: merge_request.iid)
+        log_info(stage: "import_merge_event", message: "starting", iid: merge_request.iid)
 
         committer = merge_event.committer_email
 
         user_id = gitlab_user_id(committer)
         timestamp = merge_event.merge_timestamp
-        merge_request.update({ merge_commit_sha: merge_event.merge_commit })
+        merge_request.update({merge_commit_sha: merge_event.merge_commit})
         metric = MergeRequest::Metrics.find_or_initialize_by(merge_request: merge_request)
         metric.update(merged_by_id: user_id, merged_at: timestamp)
 
-        log_info(stage: 'import_merge_event', message: 'finished', iid: merge_request.iid)
+        log_info(stage: "import_merge_event", message: "finished", iid: merge_request.iid)
       end
       # rubocop: enable CodeReuse/ActiveRecord
 
       def import_inline_comments(inline_comments, merge_request)
-        log_info(stage: 'import_inline_comments', message: 'starting', iid: merge_request.iid)
+        log_info(stage: "import_inline_comments", message: "starting", iid: merge_request.iid)
 
         inline_comments.each do |comment|
           position = build_position(merge_request, comment)
@@ -270,12 +266,13 @@ module Gitlab
           end
         end
 
-        log_info(stage: 'import_inline_comments', message: 'finished', iid: merge_request.iid)
+        log_info(stage: "import_inline_comments", message: "finished", iid: merge_request.iid)
       end
 
       def create_diff_note(merge_request, comment, position, discussion_id = nil)
         attributes = pull_request_comment_attributes(comment)
-        attributes.merge!(position: position, type: 'DiffNote')
+        attributes[:position] = position
+        attributes[:type] = "DiffNote"
         attributes[:discussion_id] = discussion_id if discussion_id
 
         note = merge_request.notes.build(attributes)
@@ -285,15 +282,15 @@ module Gitlab
           return note
         end
 
-        log_info(stage: 'create_diff_note', message: 'creating fallback DiffNote', iid: merge_request.iid)
+        log_info(stage: "create_diff_note", message: "creating fallback DiffNote", iid: merge_request.iid)
 
         # Bitbucket Server supports the ability to comment on any line, not just the
         # line in the diff. If we can't add the note as a DiffNote, fallback to creating
         # a regular note.
         create_fallback_diff_note(merge_request, comment, position)
-      rescue StandardError => e
-        log_error(stage: 'create_diff_note', comment_id: comment.id, error: e.message)
-        errors << { type: :pull_request, id: comment.id, errors: e.message }
+      rescue => e
+        log_error(stage: "create_diff_note", comment_id: comment.id, error: e.message)
+        errors << {type: :pull_request, id: comment.id, errors: e.message}
         nil
       end
 
@@ -315,7 +312,7 @@ module Gitlab
           old_path: pr_comment.file_path,
           new_path: pr_comment.file_path,
           old_line: pr_comment.old_pos,
-          new_line: pr_comment.new_pos
+          new_line: pr_comment.new_pos,
         }
 
         Gitlab::Diff::Position.new(params)
@@ -323,22 +320,20 @@ module Gitlab
 
       def import_standalone_pr_comments(pr_comments, merge_request)
         pr_comments.each do |comment|
-          begin
-            merge_request.notes.create!(pull_request_comment_attributes(comment))
+          merge_request.notes.create!(pull_request_comment_attributes(comment))
 
-            comment.comments.each do |replies|
-              merge_request.notes.create!(pull_request_comment_attributes(replies))
-            end
-          rescue StandardError => e
-            log_error(stage: 'import_standalone_pr_comments', merge_request_id: merge_request.id, comment_id: comment.id, error: e.message)
-            errors << { type: :pull_request, comment_id: comment.id, errors: e.message }
+          comment.comments.each do |replies|
+            merge_request.notes.create!(pull_request_comment_attributes(replies))
           end
+        rescue => e
+          log_error(stage: "import_standalone_pr_comments", merge_request_id: merge_request.id, comment_id: comment.id, error: e.message)
+          errors << {type: :pull_request, comment_id: comment.id, errors: e.message}
         end
       end
 
       def pull_request_comment_attributes(comment)
         author = find_user_id(comment.author_email)
-        note = ''
+        note = ""
 
         unless author
           author = project.creator_id
@@ -358,7 +353,7 @@ module Gitlab
           note: note,
           author_id: author,
           created_at: comment.created_at,
-          updated_at: comment.updated_at
+          updated_at: comment.updated_at,
         }
       end
 
@@ -378,7 +373,7 @@ module Gitlab
         {
           class: self.class.name,
           project_id: project.id,
-          project_path: project.full_path
+          project_path: project.full_path,
         }
       end
     end

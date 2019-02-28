@@ -45,7 +45,7 @@ module Gitlab
     end
 
     def image?
-      ['.png', '.jpg', '.jpeg', '.gif'].include?(extname.downcase)
+      [".png", ".jpg", ".jpeg", ".gif"].include?(extname.downcase)
     end
 
     # Internal: Lookup mime type for extension.
@@ -73,7 +73,7 @@ module Gitlab
     #
     # Returns a mime type String.
     def mime_type
-      _mime_type ? _mime_type.to_s : 'text/plain'
+      _mime_type ? _mime_type.to_s : "text/plain"
     end
 
     def binary_mime_type?

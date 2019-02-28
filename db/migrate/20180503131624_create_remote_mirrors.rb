@@ -9,7 +9,7 @@ class CreateRemoteMirrors < ActiveRecord::Migration[4.2]
     return if table_exists?(:remote_mirrors)
 
     create_table :remote_mirrors do |t|
-      t.references :project, index: true, foreign_key: { on_delete: :cascade }
+      t.references :project, index: true, foreign_key: {on_delete: :cascade}
       t.string :url
       t.boolean :enabled, default: true
       t.string :update_status

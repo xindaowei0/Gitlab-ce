@@ -20,16 +20,15 @@ module Boards
       issues = issues.page(params[:page]).per(params[:per] || 20).without_count
       Issue.move_to_end(issues) if Gitlab::Database.read_write?
       issues = issues.preload(:milestone,
-                              :assignees,
-                              project: [
-                                  :route,
-                                  {
-                                      namespace: [:route]
-                                  }
-                              ],
-                              labels: [:priorities],
-                              notes: [:award_emoji, :author]
-                             )
+        :assignees,
+        project: [
+          :route,
+          {
+            namespace: [:route],
+          },
+        ],
+        labels: [:priorities],
+        notes: [:award_emoji, :author])
 
       render_issues(issues, list_service.metadata)
     end
@@ -59,7 +58,7 @@ module Boards
     private
 
     def render_issues(issues, metadata)
-      data = { issues: serialize_as_json(issues) }
+      data = {issues: serialize_as_json(issues)}
       data.merge!(metadata)
 
       render json: data
@@ -84,10 +83,10 @@ module Boards
 
     def project
       @project ||= if board.group_board?
-                     Project.find(issue_params[:project_id])
-                   else
-                     board_parent
-                   end
+        Project.find(issue_params[:project_id])
+      else
+        board_parent
+      end
     end
 
     def move_params
@@ -105,12 +104,12 @@ module Boards
     end
 
     def serialize_as_json(resource)
-      serializer.represent(resource, serializer: 'board', include_full_project_path: board.group_board?)
+      serializer.represent(resource, serializer: "board", include_full_project_path: board.group_board?)
     end
 
     def whitelist_query_limiting
       # Also see https://gitlab.com/gitlab-org/gitlab-ce/issues/42439
-      Gitlab::QueryLimiting.whitelist('https://gitlab.com/gitlab-org/gitlab-ce/issues/42428')
+      Gitlab::QueryLimiting.whitelist("https://gitlab.com/gitlab-org/gitlab-ce/issues/42428")
     end
   end
 end

@@ -11,7 +11,7 @@ module Gitlab
       end
 
       def fetch
-        Updater.update!(event_result, from: 'id', to: 'build', klass: ::Ci::Build)
+        Updater.update!(event_result, from: "id", to: "build", klass: ::Ci::Build)
 
         super
       end
@@ -29,7 +29,7 @@ module Gitlab
       end
 
       def serialize(event)
-        AnalyticsBuildSerializer.new.represent(event['build'])
+        AnalyticsBuildSerializer.new.represent(event["build"])
       end
     end
   end

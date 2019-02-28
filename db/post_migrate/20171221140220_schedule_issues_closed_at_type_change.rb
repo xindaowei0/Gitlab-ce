@@ -9,11 +9,11 @@ class ScheduleIssuesClosedAtTypeChange < ActiveRecord::Migration[4.2]
   disable_ddl_transaction!
 
   class Issue < ActiveRecord::Base
-    self.table_name = 'issues'
+    self.table_name = "issues"
     include EachBatch
 
     def self.to_migrate
-      where('closed_at IS NOT NULL')
+      where("closed_at IS NOT NULL")
     end
   end
 
@@ -40,6 +40,6 @@ class ScheduleIssuesClosedAtTypeChange < ActiveRecord::Migration[4.2]
   def migrate_column_type?
     # Some environments may have already executed the previous version of this
     # migration, thus we don't need to migrate those environments again.
-    column_for('issues', 'closed_at').type == :datetime
+    column_for("issues", "closed_at").type == :datetime
   end
 end

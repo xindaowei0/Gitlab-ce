@@ -39,7 +39,7 @@ Rails.application.configure do
 
   # Suppress 'Rendered template ...' messages in the log
   # source: http://stackoverflow.com/a/16369363
-  %w{render_template render_partial render_collection}.each do |event|
+  %w[render_template render_partial render_collection].each do |event|
     ActiveSupport::Notifications.unsubscribe "#{event}.action_view"
   end
 
@@ -50,7 +50,7 @@ Rails.application.configure do
   # config.logger = ActiveSupport::TaggedLogging.new(SyslogLogger.new)
 
   # Enable serving of images, stylesheets, and JavaScripts from an asset server
-  config.action_controller.asset_host = ENV['GITLAB_CDN_HOST'] if ENV['GITLAB_CDN_HOST'].present?
+  config.action_controller.asset_host = ENV["GITLAB_CDN_HOST"] if ENV["GITLAB_CDN_HOST"].present?
 
   # Precompile additional assets (application.js, application.css, and all non-JS/CSS are already added)
   # config.assets.precompile += %w( search.js )

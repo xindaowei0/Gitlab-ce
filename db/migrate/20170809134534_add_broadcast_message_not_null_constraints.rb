@@ -10,7 +10,7 @@ class AddBroadcastMessageNotNullConstraints < ActiveRecord::Migration[4.2]
   COLUMNS = %i[starts_at ends_at created_at updated_at message_html]
 
   class BroadcastMessage < ActiveRecord::Base
-    self.table_name = 'broadcast_messages'
+    self.table_name = "broadcast_messages"
   end
 
   def up

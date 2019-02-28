@@ -8,7 +8,7 @@ module Banzai
       html = Banzai.render(text, project: nil, no_original_data: true)
       doc = Nokogiri::HTML(html)
 
-      doc.search('pre.suggestion').map { |node| node.text }
+      doc.search("pre.suggestion").map { |node| node.text }
     end
   end
 end

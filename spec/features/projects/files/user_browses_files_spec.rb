@@ -34,8 +34,8 @@ describe "User browses files" do
 
     it "shows files from a repository" do
       expect(page).to have_content("VERSION")
-                 .and have_content(".gitignore")
-                 .and have_content("LICENSE")
+        .and have_content(".gitignore")
+        .and have_content("LICENSE")
     end
 
     it "shows the `Browse Directory` link" do
@@ -89,15 +89,15 @@ describe "User browses files" do
 
         expect(current_path).to eq(project_tree_path(project, "markdown"))
         expect(page).to have_content("README.md")
-                   .and have_content("CHANGELOG")
-                   .and have_content("Welcome to GitLab GitLab is a free project and repository management application")
-                   .and have_link("GitLab API doc")
-                   .and have_link("GitLab API website")
-                   .and have_link("Rake tasks")
-                   .and have_link("backup and restore procedure")
-                   .and have_link("GitLab API doc directory")
-                   .and have_link("Maintenance")
-                   .and have_header_with_correct_id_and_link(2, "Application details", "application-details")
+          .and have_content("CHANGELOG")
+          .and have_content("Welcome to GitLab GitLab is a free project and repository management application")
+          .and have_link("GitLab API doc")
+          .and have_link("GitLab API website")
+          .and have_link("Rake tasks")
+          .and have_link("backup and restore procedure")
+          .and have_link("GitLab API doc directory")
+          .and have_link("Maintenance")
+          .and have_header_with_correct_id_and_link(2, "Application details", "application-details")
       end
 
       it "shows correct content of file" do
@@ -105,10 +105,10 @@ describe "User browses files" do
 
         expect(current_path).to eq(project_blob_path(project, "markdown/doc/api/README.md"))
         expect(page).to have_content("All API requests require authentication")
-                   .and have_content("Contents")
-                   .and have_link("Users")
-                   .and have_link("Rake tasks")
-                   .and have_header_with_correct_id_and_link(1, "GitLab API", "gitlab-api")
+          .and have_content("Contents")
+          .and have_link("Users")
+          .and have_link("Rake tasks")
+          .and have_header_with_correct_id_and_link(1, "GitLab API", "gitlab-api")
 
         click_link("Users")
 
@@ -227,8 +227,8 @@ describe "User browses files" do
       click_link("Blame")
 
       expect(page).to have_content("*.rb")
-                 .and have_content("Dmitriy Zaporozhets")
-                 .and have_content("Initial commit")
+        .and have_content("Dmitriy Zaporozhets")
+        .and have_content("Initial commit")
     end
   end
 

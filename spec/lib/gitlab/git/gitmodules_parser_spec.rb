@@ -1,7 +1,7 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::Git::GitmodulesParser do
-  it 'should parse a .gitmodules file correctly' do
+  it "should parse a .gitmodules file correctly" do
     data = <<~GITMODULES
       [submodule "vendor/libgit2"]
          path = vendor/libgit2
@@ -20,10 +20,10 @@ describe Gitlab::Git::GitmodulesParser do
     modules = parser.parse
 
     expect(modules).to eq({
-                            'vendor/libgit2' => { 'name' => 'vendor/libgit2',
-                                                  'url' => 'https://github.com/nodegit/libgit2.git' },
-                            'new/path' => { 'name' => 'moved',
-                                            'url' => 'https://example.com/some/project' }
-                          })
+      "vendor/libgit2" => {"name" => "vendor/libgit2",
+                           "url" => "https://github.com/nodegit/libgit2.git",},
+      "new/path" => {"name" => "moved",
+                     "url" => "https://example.com/some/project",},
+    })
   end
 end

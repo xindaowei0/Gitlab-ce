@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'User creates a project', :js do
+describe "User creates a project", :js do
   let(:user) { create(:user) }
 
   before do
@@ -8,25 +8,25 @@ describe 'User creates a project', :js do
     create(:personal_key, user: user)
   end
 
-  it 'creates a new project' do
+  it "creates a new project" do
     visit(new_project_path)
 
-    fill_in(:project_name, with: 'Empty')
+    fill_in(:project_name, with: "Empty")
 
-    page.within('#content-body') do
-      click_button('Create project')
+    page.within("#content-body") do
+      click_button("Create project")
     end
 
     project = Project.last
 
     expect(current_path).to eq(project_path(project))
-    expect(page).to have_content('Empty')
-    expect(page).to have_content('git init')
-    expect(page).to have_content('git remote')
+    expect(page).to have_content("Empty")
+    expect(page).to have_content("git init")
+    expect(page).to have_content("git remote")
     expect(page).to have_content(project.url_to_repo)
   end
 
-  context 'in a subgroup they do not own', :nested_groups do
+  context "in a subgroup they do not own", :nested_groups do
     let(:parent) { create(:group) }
     let!(:subgroup) { create(:group, parent: parent) }
 
@@ -34,17 +34,17 @@ describe 'User creates a project', :js do
       parent.add_owner(user)
     end
 
-    it 'creates a new project' do
+    it "creates a new project" do
       visit(new_project_path)
 
-      fill_in :project_name, with: 'A Subgroup Project'
-      fill_in :project_path, with: 'a-subgroup-project'
+      fill_in :project_name, with: "A Subgroup Project"
+      fill_in :project_path, with: "a-subgroup-project"
 
-      page.find('.js-select-namespace').click
+      page.find(".js-select-namespace").click
       page.find("div[role='option']", text: subgroup.full_path).click
 
-      page.within('#content-body') do
-        click_button('Create project')
+      page.within("#content-body") do
+        click_button("Create project")
       end
 
       expect(page).to have_content("Project 'A Subgroup Project' was successfully created")

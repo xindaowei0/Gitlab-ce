@@ -11,7 +11,7 @@ class TemplateFinder
 
   class << self
     def build(type, project, params = {})
-      if type.to_s == 'licenses'
+      if type.to_s == "licenses"
         LicenseTemplateFinder.new(project, params) # rubocop: disable CodeReuse/Finder
       else
         new(type, project, params)

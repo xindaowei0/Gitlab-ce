@@ -9,7 +9,7 @@ module Gitlab
 
       def end_time_attrs
         @end_time_attrs ||= [issue_metrics_table[:first_associated_with_milestone_at],
-                             issue_metrics_table[:first_added_to_board_at]]
+                             issue_metrics_table[:first_added_to_board_at],]
       end
 
       def name
@@ -17,7 +17,7 @@ module Gitlab
       end
 
       def title
-        s_('CycleAnalyticsStage|Issue')
+        s_("CycleAnalyticsStage|Issue")
       end
 
       def legend

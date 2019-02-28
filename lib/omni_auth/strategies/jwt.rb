@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
-require 'omniauth'
-require 'openssl'
-require 'jwt'
+require "omniauth"
+require "openssl"
+require "jwt"
 
 module OmniAuth
   module Strategies
@@ -14,17 +14,17 @@ module OmniAuth
       args [:secret]
 
       option :secret, nil
-      option :algorithm, 'HS256'
-      option :uid_claim, 'email'
-      option :required_claims, %w(name email)
-      option :info_map, { name: "name", email: "email" }
+      option :algorithm, "HS256"
+      option :uid_claim, "email"
+      option :required_claims, %w[name email]
+      option :info_map, {name: "name", email: "email"}
       option :auth_url, nil
       option :valid_within, nil
 
       uid { decoded[options.uid_claim] }
 
       extra do
-        { raw_info: decoded }
+        {raw_info: decoded}
       end
 
       info do
@@ -40,17 +40,17 @@ module OmniAuth
       def decoded
         secret =
           case options.algorithm
-          when *%w[RS256 RS384 RS512]
+          when "RS256", "RS384", "RS512"
             OpenSSL::PKey::RSA.new(options.secret).public_key
-          when *%w[ES256 ES384 ES512]
+          when "ES256", "ES384", "ES512"
             OpenSSL::PKey::EC.new(options.secret).tap { |key| key.private_key = nil }
-          when *%w(HS256 HS384 HS512)
+          when "HS256", "HS384", "HS512"
             options.secret
           else
             raise NotImplementedError, "Unsupported algorithm: #{options.algorithm}"
           end
 
-        @decoded ||= ::JWT.decode(request.params['jwt'], secret, true, { algorithm: options.algorithm }).first
+        @decoded ||= ::JWT.decode(request.params["jwt"], secret, true, {algorithm: options.algorithm}).first
 
         (options.required_claims || []).each do |field|
           raise ClaimInvalid, "Missing required '#{field}' claim" unless @decoded.key?(field.to_s)

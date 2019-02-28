@@ -9,15 +9,15 @@ module Gitlab
       # Template object will be passed to badge.svg.erb template.
       #
       class Template < Badge::Template
-        STATUS_RENAME = { 'success' => 'passed' }.freeze
+        STATUS_RENAME = {"success" => "passed"}.freeze
         STATUS_COLOR = {
-          success: '#4c1',
-          failed: '#e05d44',
-          running: '#dfb317',
-          pending: '#dfb317',
-          canceled: '#9f9f9f',
-          skipped: '#9f9f9f',
-          unknown: '#9f9f9f'
+          success: "#4c1",
+          failed: "#e05d44",
+          running: "#dfb317",
+          pending: "#dfb317",
+          canceled: "#9f9f9f",
+          skipped: "#9f9f9f",
+          unknown: "#9f9f9f",
         }.freeze
 
         def initialize(badge)

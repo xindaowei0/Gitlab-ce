@@ -6,7 +6,7 @@ module Peek
       def results
         {
           hostname: Gitlab::Environment.hostname,
-          canary: Gitlab::Utils.to_boolean(ENV['CANARY'])
+          canary: Gitlab::Utils.to_boolean(ENV["CANARY"]),
         }
       end
     end

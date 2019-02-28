@@ -27,7 +27,8 @@ module Ci
         attr.merge(
           build_id: build.id,
           project_id: project.id,
-          section_name_id: name_record.id)
+          section_name_id: name_record.id
+        )
       end
     end
   end

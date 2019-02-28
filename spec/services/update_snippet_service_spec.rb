@@ -1,18 +1,18 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe UpdateSnippetService do
   before do
     @user = create :user
     @admin = create :user, admin: true
     @opts = {
-      title: 'Test snippet',
-      file_name: 'snippet.rb',
+      title: "Test snippet",
+      file_name: "snippet.rb",
       content: 'puts "hello world"',
-      visibility_level: Gitlab::VisibilityLevel::PRIVATE
+      visibility_level: Gitlab::VisibilityLevel::PRIVATE,
     }
   end
 
-  context 'When public visibility is restricted' do
+  context "When public visibility is restricted" do
     before do
       stub_application_setting(restricted_visibility_levels: [Gitlab::VisibilityLevel::PUBLIC])
 
@@ -20,17 +20,17 @@ describe UpdateSnippetService do
       @opts.merge!(visibility_level: Gitlab::VisibilityLevel::PUBLIC)
     end
 
-    it 'non-admins should not be able to update to public visibility' do
+    it "non-admins should not be able to update to public visibility" do
       old_visibility = @snippet.visibility_level
       update_snippet(@project, @user, @snippet, @opts)
       expect(@snippet.errors.messages).to have_key(:visibility_level)
       expect(@snippet.errors.messages[:visibility_level].first).to(
-        match('has been restricted')
+        match("has been restricted")
       )
       expect(@snippet.visibility_level).to eq(old_visibility)
     end
 
-    it 'admins should be able to update to pubic visibility' do
+    it "admins should be able to update to pubic visibility" do
       old_visibility = @snippet.visibility_level
       update_snippet(@project, @admin, @snippet, @opts)
       expect(@snippet.visibility_level).not_to eq(old_visibility)

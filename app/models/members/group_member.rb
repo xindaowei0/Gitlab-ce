@@ -1,15 +1,15 @@
 # frozen_string_literal: true
 
 class GroupMember < Member
-  SOURCE_TYPE = 'Namespace'.freeze
+  SOURCE_TYPE = "Namespace"
 
-  belongs_to :group, foreign_key: 'source_id'
+  belongs_to :group, foreign_key: "source_id"
 
   delegate :update_two_factor_requirement, to: :user
 
   # Make sure group member points only to group as it source
   default_value_for :source_type, SOURCE_TYPE
-  validates :source_type, format: { with: /\ANamespace\z/ }
+  validates :source_type, format: {with: /\ANamespace\z/}
   default_scope { where(source_type: SOURCE_TYPE) }
 
   scope :in_groups, ->(groups) { where(source_id: groups.select(:id)) }
@@ -31,11 +31,11 @@ class GroupMember < Member
 
   # Because source_type is `Namespace`...
   def real_source_type
-    'Group'
+    "Group"
   end
 
   def notifiable_options
-    { group: group }
+    {group: group}
   end
 
   private

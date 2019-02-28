@@ -2,9 +2,9 @@
 
 module Types
   class MergeRequestStateEnum < IssuableStateEnum
-    graphql_name 'MergeRequestState'
-    description 'State of a GitLab merge request'
+    graphql_name "MergeRequestState"
+    description "State of a GitLab merge request"
 
-    value 'merged'
+    value "merged"
   end
 end

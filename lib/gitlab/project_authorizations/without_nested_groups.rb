@@ -23,7 +23,7 @@ module Gitlab
           user.groups_projects.select_for_project_authorization,
 
           # Projects shared with groups the user is a member of
-          user.groups.joins(:shared_projects).select_for_project_authorization
+          user.groups.joins(:shared_projects).select_for_project_authorization,
         ]
 
         ProjectAuthorization

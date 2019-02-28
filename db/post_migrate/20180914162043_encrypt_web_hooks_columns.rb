@@ -7,7 +7,7 @@ class EncryptWebHooksColumns < ActiveRecord::Migration[4.2]
 
   BATCH_SIZE = 10000
   RANGE_SIZE = 100
-  MIGRATION = 'EncryptColumns'
+  MIGRATION = "EncryptColumns"
   COLUMNS = [:token, :url]
 
   WebHook = ::Gitlab::BackgroundMigration::Models::EncryptColumns::WebHook
@@ -19,7 +19,7 @@ class EncryptWebHooksColumns < ActiveRecord::Migration[4.2]
       delay = index * 2.minutes
 
       relation.each_batch(of: RANGE_SIZE) do |relation|
-        range = relation.pluck('MIN(id)', 'MAX(id)').first
+        range = relation.pluck("MIN(id)", "MAX(id)").first
         args = [WebHook, COLUMNS, *range]
 
         BackgroundMigrationWorker.perform_in(delay, MIGRATION, args)

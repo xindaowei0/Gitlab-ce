@@ -21,23 +21,23 @@ class MigrateOldArtifacts < ActiveRecord::Migration[4.2]
 
   def builds_with_artifacts
     Build.with_artifacts
-      .joins('JOIN projects ON projects.id = ci_builds.project_id')
-      .where('ci_builds.id < ?', min_id)
-      .where('projects.ci_id IS NOT NULL')
-      .select('id', 'created_at', 'project_id', 'projects.ci_id AS ci_id')
+      .joins("JOIN projects ON projects.id = ci_builds.project_id")
+      .where("ci_builds.id < ?", min_id)
+      .where("projects.ci_id IS NOT NULL")
+      .select("id", "created_at", "project_id", "projects.ci_id AS ci_id")
   end
 
   def min_id
-    Build.joins('JOIN projects ON projects.id = ci_builds.project_id')
-      .where('projects.ci_id IS NULL')
-      .pluck('coalesce(min(ci_builds.id), 0)')
+    Build.joins("JOIN projects ON projects.id = ci_builds.project_id")
+      .where("projects.ci_id IS NULL")
+      .pluck("coalesce(min(ci_builds.id), 0)")
       .first
   end
 
   class Build < ActiveRecord::Base
-    self.table_name = 'ci_builds'
+    self.table_name = "ci_builds"
 
-    scope :with_artifacts, -> { where.not(artifacts_file: [nil, '']) }
+    scope :with_artifacts, -> { where.not(artifacts_file: [nil, ""]) }
 
     def migrate_artifacts!
       return unless File.exist?(source_artifacts_path)
@@ -53,14 +53,14 @@ class MigrateOldArtifacts < ActiveRecord::Migration[4.2]
     def source_artifacts_path
       @source_artifacts_path ||=
         File.join(Gitlab.config.artifacts.path,
-          created_at.utc.strftime('%Y_%m'),
+          created_at.utc.strftime("%Y_%m"),
           ci_id.to_s, id.to_s)
     end
 
     def target_artifacts_path
       @target_artifacts_path ||=
         File.join(Gitlab.config.artifacts.path,
-          created_at.utc.strftime('%Y_%m'),
+          created_at.utc.strftime("%Y_%m"),
           project_id.to_s, id.to_s)
     end
 

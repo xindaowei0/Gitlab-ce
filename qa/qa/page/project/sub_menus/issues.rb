@@ -7,7 +7,7 @@ module QA
         module Issues
           def self.included(base)
             base.class_eval do
-              view 'app/views/layouts/nav/sidebar/_project.html.haml' do
+              view "app/views/layouts/nav/sidebar/_project.html.haml" do
                 element :issues_item
                 element :labels_link
                 element :milestones_link
@@ -17,7 +17,7 @@ module QA
 
           def click_issues
             within_sidebar do
-              click_link('Issues')
+              click_link("Issues")
             end
           end
 

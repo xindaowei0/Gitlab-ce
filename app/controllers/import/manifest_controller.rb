@@ -13,9 +13,9 @@ class Import::ManifestController < Import::BaseController
     @already_added_projects = find_already_added_projects
     already_added_import_urls = @already_added_projects.pluck(:import_url)
 
-    @pending_repositories = repositories.to_a.reject do |repository|
+    @pending_repositories = repositories.to_a.reject { |repository|
       already_added_import_urls.include?(repository[:url])
-    end
+    }
   end
   # rubocop: enable CodeReuse/ActiveRecord
 
@@ -47,16 +47,16 @@ class Import::ManifestController < Import::BaseController
   end
 
   def create
-    repository = repositories.find do |project|
+    repository = repositories.find { |project|
       project[:id] == params[:repo_id].to_i
-    end
+    }
 
     project = Gitlab::ManifestImport::ProjectCreator.new(repository, group, current_user).execute
 
     if project.persisted?
       render json: ProjectSerializer.new.represent(project)
     else
-      render json: { errors: project_save_error(project) }, status: :unprocessable_entity
+      render json: {errors: project_save_error(project)}, status: :unprocessable_entity
     end
   end
 
@@ -85,7 +85,7 @@ class Import::ManifestController < Import::BaseController
   # rubocop: disable CodeReuse/ActiveRecord
   def find_already_added_projects
     group.all_projects
-      .where(import_type: 'manifest')
+      .where(import_type: "manifest")
       .where(creator_id: current_user)
       .includes(:import_state)
   end
@@ -96,6 +96,6 @@ class Import::ManifestController < Import::BaseController
   end
 
   def whitelist_query_limiting
-    Gitlab::QueryLimiting.whitelist('https://gitlab.com/gitlab-org/gitlab-ce/issues/48939')
+    Gitlab::QueryLimiting.whitelist("https://gitlab.com/gitlab-org/gitlab-ce/issues/48939")
   end
 end

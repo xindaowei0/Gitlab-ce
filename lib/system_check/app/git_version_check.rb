@@ -3,15 +3,15 @@
 module SystemCheck
   module App
     class GitVersionCheck < SystemCheck::BaseCheck
-      set_name -> { "Git version >= #{self.required_version} ?" }
-      set_check_pass -> { "yes (#{self.current_version})" }
+      set_name -> { "Git version >= #{required_version} ?" }
+      set_check_pass -> { "yes (#{current_version})" }
 
       def self.required_version
-        @required_version ||= Gitlab::VersionInfo.parse('2.18.0')
+        @required_version ||= Gitlab::VersionInfo.parse("2.18.0")
       end
 
       def self.current_version
-        @current_version ||= Gitlab::VersionInfo.parse(Gitlab::TaskHelpers.run_command(%W(#{Gitlab.config.git.bin_path} --version)))
+        @current_version ||= Gitlab::VersionInfo.parse(Gitlab::TaskHelpers.run_command(%W[#{Gitlab.config.git.bin_path} --version]))
       end
 
       def check?

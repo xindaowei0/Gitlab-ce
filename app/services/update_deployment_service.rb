@@ -48,6 +48,6 @@ class UpdateDeploymentService
   end
 
   def action
-    environment_options[:action] || 'start'
+    environment_options[:action] || "start"
   end
 end

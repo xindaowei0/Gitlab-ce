@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Projects::PagesDomainsController do
   let(:user) { create(:user) }
@@ -8,12 +8,12 @@ describe Projects::PagesDomainsController do
   let(:request_params) do
     {
       namespace_id: project.namespace,
-      project_id: project
+      project_id: project,
     }
   end
 
   let(:pages_domain_params) do
-    build(:pages_domain, domain: 'my.otherdomain.com').slice(:key, :certificate, :domain)
+    build(:pages_domain, domain: "my.otherdomain.com").slice(:key, :certificate, :domain)
   end
 
   before do
@@ -22,7 +22,7 @@ describe Projects::PagesDomainsController do
     project.add_maintainer(user)
   end
 
-  describe 'GET show' do
+  describe "GET show" do
     def make_request
       get(:show, params: request_params.merge(id: pages_domain.domain))
     end
@@ -30,15 +30,15 @@ describe Projects::PagesDomainsController do
     it "displays the 'show' page" do
       make_request
       expect(response).to have_gitlab_http_status(200)
-      expect(response).to render_template('show')
+      expect(response).to render_template("show")
     end
 
-    context 'when user is developer' do
+    context "when user is developer" do
       before do
         project.add_developer(user)
       end
 
-      it 'renders 404 page' do
+      it "renders 404 page" do
         make_request
 
         expect(response).to have_gitlab_http_status(404)
@@ -46,20 +46,20 @@ describe Projects::PagesDomainsController do
     end
   end
 
-  describe 'GET new' do
+  describe "GET new" do
     it "displays the 'new' page" do
       get(:new, params: request_params)
 
       expect(response).to have_gitlab_http_status(200)
-      expect(response).to render_template('new')
+      expect(response).to render_template("new")
     end
   end
 
-  describe 'POST create' do
+  describe "POST create" do
     it "creates a new pages domain" do
-      expect do
+      expect {
         post(:create, params: request_params.merge(pages_domain: pages_domain_params))
-      end.to change { PagesDomain.count }.by(1)
+      }.to change { PagesDomain.count }.by(1)
 
       created_domain = PagesDomain.reorder(:id).last
 
@@ -68,16 +68,16 @@ describe Projects::PagesDomainsController do
     end
   end
 
-  describe 'GET edit' do
+  describe "GET edit" do
     it "displays the 'edit' page" do
       get(:edit, params: request_params.merge(id: pages_domain.domain))
 
       expect(response).to have_gitlab_http_status(200)
-      expect(response).to render_template('edit')
+      expect(response).to render_template("edit")
     end
   end
 
-  describe 'PATCH update' do
+  describe "PATCH update" do
     before do
       controller.instance_variable_set(:@domain, pages_domain)
     end
@@ -90,7 +90,7 @@ describe Projects::PagesDomainsController do
       request_params.merge(id: pages_domain.domain, pages_domain: pages_domain_params)
     end
 
-    it 'updates the domain' do
+    it "updates the domain" do
       expect(pages_domain)
         .to receive(:update)
         .with(ActionController::Parameters.new(pages_domain_params).permit!)
@@ -99,36 +99,36 @@ describe Projects::PagesDomainsController do
       patch(:update, params: params)
     end
 
-    it 'redirects to the project page' do
+    it "redirects to the project page" do
       patch(:update, params: params)
 
-      expect(flash[:notice]).to eq 'Domain was updated'
+      expect(flash[:notice]).to eq "Domain was updated"
       expect(response).to redirect_to(project_pages_path(project))
     end
 
-    context 'the domain is invalid' do
-      it 'renders the edit action' do
+    context "the domain is invalid" do
+      it "renders the edit action" do
         allow(pages_domain).to receive(:update).and_return(false)
 
         patch(:update, params: params)
 
-        expect(response).to render_template('edit')
+        expect(response).to render_template("edit")
       end
     end
 
-    context 'the parameters include the domain' do
-      it 'renders 400 Bad Request' do
+    context "the parameters include the domain" do
+      it "renders 400 Bad Request" do
         expect(pages_domain)
           .to receive(:update)
           .with(hash_not_including(:domain))
           .and_return(true)
 
-        patch(:update, params: params.deep_merge(pages_domain: { domain: 'abc' }))
+        patch(:update, params: params.deep_merge(pages_domain: {domain: "abc"}))
       end
     end
   end
 
-  describe 'POST verify' do
+  describe "POST verify" do
     let(:params) { request_params.merge(id: pages_domain.domain) }
 
     def stub_service
@@ -139,63 +139,63 @@ describe Projects::PagesDomainsController do
       service
     end
 
-    it 'handles verification success' do
+    it "handles verification success" do
       expect(stub_service).to receive(:execute).and_return(status: :success)
 
       post :verify, params: params
 
       expect(response).to redirect_to project_pages_domain_path(project, pages_domain)
-      expect(flash[:notice]).to eq('Successfully verified domain ownership')
+      expect(flash[:notice]).to eq("Successfully verified domain ownership")
     end
 
-    it 'handles verification failure' do
+    it "handles verification failure" do
       expect(stub_service).to receive(:execute).and_return(status: :failed)
 
       post :verify, params: params
 
       expect(response).to redirect_to project_pages_domain_path(project, pages_domain)
-      expect(flash[:alert]).to eq('Failed to verify domain ownership')
+      expect(flash[:alert]).to eq("Failed to verify domain ownership")
     end
 
-    it 'returns a 404 response for an unknown domain' do
-      post :verify, params: request_params.merge(id: 'unknown-domain')
+    it "returns a 404 response for an unknown domain" do
+      post :verify, params: request_params.merge(id: "unknown-domain")
 
       expect(response).to have_gitlab_http_status(404)
     end
   end
 
-  describe 'DELETE destroy' do
+  describe "DELETE destroy" do
     it "deletes the pages domain" do
-      expect do
+      expect {
         delete(:destroy, params: request_params.merge(id: pages_domain.domain))
-      end.to change { PagesDomain.count }.by(-1)
+      }.to change { PagesDomain.count }.by(-1)
 
       expect(response).to redirect_to(project_pages_path(project))
     end
   end
 
-  context 'pages disabled' do
+  context "pages disabled" do
     before do
       allow(Gitlab.config.pages).to receive(:enabled).and_return(false)
     end
 
-    describe 'GET show' do
-      it 'returns 404 status' do
+    describe "GET show" do
+      it "returns 404 status" do
         get(:show, params: request_params.merge(id: pages_domain.domain))
 
         expect(response).to have_gitlab_http_status(404)
       end
     end
 
-    describe 'GET new' do
-      it 'returns 404 status' do
+    describe "GET new" do
+      it "returns 404 status" do
         get :new, params: request_params
 
         expect(response).to have_gitlab_http_status(404)
       end
     end
 
-    describe 'POST create' do
+    describe "POST create" do
       it "returns 404 status" do
         post(:create, params: request_params.merge(pages_domain: pages_domain_params))
 
@@ -203,7 +203,7 @@ describe Projects::PagesDomainsController do
       end
     end
 
-    describe 'DELETE destroy' do
+    describe "DELETE destroy" do
       it "deletes the pages domain" do
         delete(:destroy, params: request_params.merge(id: pages_domain.domain))
 

@@ -6,7 +6,7 @@ module Gitlab
       def call(severity, timestamp, progname, data)
         output = {
           severity: severity,
-          time: timestamp.utc.iso8601(3)
+          time: timestamp.utc.iso8601(3),
         }
 
         case data

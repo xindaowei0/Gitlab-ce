@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'backup/files'
+require "backup/files"
 
 module Backup
   class Uploads < Files
@@ -9,7 +9,7 @@ module Backup
     def initialize(progress)
       @progress = progress
 
-      super('uploads', Rails.root.join('public/uploads'))
+      super("uploads", Rails.root.join("public/uploads"))
     end
   end
 end

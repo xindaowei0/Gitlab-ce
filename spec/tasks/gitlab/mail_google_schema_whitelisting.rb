@@ -1,7 +1,7 @@
-require 'spec_helper'
-require 'rake'
+require "spec_helper"
+require "rake"
 
-describe 'gitlab:mail_google_schema_whitelisting rake task' do
+describe "gitlab:mail_google_schema_whitelisting rake task" do
   before :all do
     Rake.application.rake_require "tasks/gitlab/helpers"
     Rake.application.rake_require "tasks/gitlab/mail_google_schema_whitelisting"
@@ -9,7 +9,7 @@ describe 'gitlab:mail_google_schema_whitelisting rake task' do
     Rake::Task.define_task :environment
   end
 
-  describe 'call' do
+  describe "call" do
     before do
       # avoid writing task output to spec progress
       allow($stdout).to receive :write
@@ -20,7 +20,7 @@ describe 'gitlab:mail_google_schema_whitelisting rake task' do
       Rake.application.invoke_task "gitlab:mail_google_schema_whitelisting"
     end
 
-    it 'runs the task without errors' do
+    it "runs the task without errors" do
       expect { run_rake_task }.not_to raise_error
     end
   end

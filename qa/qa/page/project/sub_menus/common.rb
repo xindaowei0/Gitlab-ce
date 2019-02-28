@@ -6,13 +6,13 @@ module QA
       module SubMenus
         module Common
           def within_sidebar
-            within('.sidebar-top-level-items') do
+            within(".sidebar-top-level-items") do
               yield
             end
           end
 
           def within_submenu
-            within('.fly-out-list') do
+            within(".fly-out-list") do
               yield
             end
           end

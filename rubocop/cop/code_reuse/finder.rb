@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative '../../code_reuse_helpers'
+require_relative "../../code_reuse_helpers"
 
 module RuboCop
   module Cop
@@ -9,12 +9,12 @@ module RuboCop
       class Finder < RuboCop::Cop::Cop
         include CodeReuseHelpers
 
-        IN_FINDER = 'Finders can not be used inside a Finder.'
+        IN_FINDER = "Finders can not be used inside a Finder."
 
         IN_MODEL_CLASS_METHOD =
-          'Finders can not be used inside model class methods.'
+          "Finders can not be used inside model class methods."
 
-        SUFFIX = 'Finder'
+        SUFFIX = "Finder"
 
         def on_class(node)
           if in_finder?(node)

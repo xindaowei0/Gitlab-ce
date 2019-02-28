@@ -6,22 +6,22 @@ class RedmineService < IssueTrackerService
   prop_accessor :title, :description, :project_url, :issues_url, :new_issue_url
 
   def title
-    if self.properties && self.properties['title'].present?
-      self.properties['title']
+    if properties && properties["title"].present?
+      properties["title"]
     else
-      'Redmine'
+      "Redmine"
     end
   end
 
   def description
-    if self.properties && self.properties['description'].present?
-      self.properties['description']
+    if properties && properties["description"].present?
+      properties["description"]
     else
-      'Redmine issue tracker'
+      "Redmine issue tracker"
     end
   end
 
   def self.to_param
-    'redmine'
+    "redmine"
   end
 end

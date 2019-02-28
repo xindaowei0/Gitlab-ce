@@ -33,7 +33,7 @@ class Profiles::PersonalAccessTokensController < Profiles::ApplicationController
   private
 
   def finder(options = {})
-    PersonalAccessTokensFinder.new({ user: current_user, impersonation: false }.merge(options))
+    PersonalAccessTokensFinder.new({user: current_user, impersonation: false}.merge(options))
   end
 
   def personal_access_token_params
@@ -44,8 +44,8 @@ class Profiles::PersonalAccessTokensController < Profiles::ApplicationController
   def set_index_vars
     @scopes = Gitlab::Auth.available_scopes(current_user)
 
-    @inactive_personal_access_tokens = finder(state: 'inactive').execute
-    @active_personal_access_tokens = finder(state: 'active').execute.order(:expires_at)
+    @inactive_personal_access_tokens = finder(state: "inactive").execute
+    @active_personal_access_tokens = finder(state: "active").execute.order(:expires_at)
 
     @new_personal_access_token = PersonalAccessToken.redis_getdel(current_user.id)
   end

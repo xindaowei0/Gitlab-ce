@@ -11,7 +11,7 @@ module Gitlab
 
         def self.open(provider, &block)
           Net::LDAP.open(config(provider).adapter_options) do |ldap|
-            block.call(self.new(provider, ldap))
+            block.call(new(provider, ldap))
           end
         end
 
@@ -41,7 +41,7 @@ module Gitlab
           ldap_search(base: dn,
                       filter: filter,
                       scope: Net::LDAP::SearchScope_BaseObject,
-                      attributes: %w{dn}).any?
+                      attributes: %w[dn]).any?
         end
 
         def ldap_search(*args)
@@ -84,9 +84,9 @@ module Gitlab
         end
 
         def users_search(options)
-          entries = ldap_search(options).select do |entry|
+          entries = ldap_search(options).select { |entry|
             entry.respond_to? config.uid
-          end
+          }
 
           entries.map do |entry|
             Gitlab::Auth::LDAP::Person.new(entry, provider)
@@ -96,13 +96,13 @@ module Gitlab
         def user_options(fields, value, limit)
           options = {
             attributes: Gitlab::Auth::LDAP::Person.ldap_attributes(config),
-            base: config.base
+            base: config.base,
           }
 
           options[:size] = limit if limit
 
-          if fields.include?('dn')
-            raise ArgumentError, 'It is not currently possible to search the DN and other fields at the same time.' if fields.size > 1
+          if fields.include?("dn")
+            raise ArgumentError, "It is not currently possible to search the DN and other fields at the same time." if fields.size > 1
 
             options[:base] = value
             options[:scope] = Net::LDAP::SearchScope_BaseObject

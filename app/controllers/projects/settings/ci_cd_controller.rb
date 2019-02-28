@@ -19,7 +19,7 @@ module Projects
 
             redirect_to project_settings_ci_cd_path(@project)
           else
-            render 'show'
+            render "show"
           end
         end
       end
@@ -39,7 +39,7 @@ module Projects
       def reset_registration_token
         @project.reset_runners_token!
 
-        flash[:notice] = 'New runners registration token has been generated!'
+        flash[:notice] = "New runners registration token has been generated!"
         redirect_to namespace_project_settings_ci_cd_path
       end
 
@@ -105,10 +105,10 @@ module Projects
       end
 
       def define_badges_variables
-        @ref = params[:ref] || @project.default_branch || 'master'
+        @ref = params[:ref] || @project.default_branch || "master"
 
         @badges = [Gitlab::Badge::Pipeline::Status,
-                   Gitlab::Badge::Coverage::Report]
+                   Gitlab::Badge::Coverage::Report,]
 
         @badges.map! do |badge|
           badge.new(@project, @ref).metadata

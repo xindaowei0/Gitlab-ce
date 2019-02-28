@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::SidekiqMiddleware::CorrelationLogger do
   class TestWorker
@@ -19,17 +19,18 @@ describe Gitlab::SidekiqMiddleware::CorrelationLogger do
     end
   end
 
-  it 'injects into payload the correlation id' do
+  it "injects into payload the correlation id" do
     expect_any_instance_of(described_class).to receive(:call).and_call_original
 
     expect_any_instance_of(TestWorker).to receive(:perform).with(1234) do
-      expect(Gitlab::CorrelationId.current_id).to eq('new-correlation-id')
+      expect(Gitlab::CorrelationId.current_id).to eq("new-correlation-id")
     end
 
     Sidekiq::Client.push(
-      'queue' => 'test',
-      'class' => TestWorker,
-      'args' => [1234],
-      'correlation_id' => 'new-correlation-id')
+      "queue" => "test",
+      "class" => TestWorker,
+      "args" => [1234],
+      "correlation_id" => "new-correlation-id"
+    )
   end
 end

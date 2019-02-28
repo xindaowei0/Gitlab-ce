@@ -14,7 +14,7 @@ module Gitlab
           author_id: author_id,
           type: type,
           created_at: raw_data.created_at,
-          updated_at: raw_data.updated_at
+          updated_at: raw_data.updated_at,
         }
       end
 
@@ -64,7 +64,7 @@ module Gitlab
       end
 
       def type
-        'LegacyDiffNote' if on_diff?
+        "LegacyDiffNote" if on_diff?
       end
     end
   end

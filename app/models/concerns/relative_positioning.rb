@@ -20,7 +20,7 @@ module RelativePositioning
 
       max_relative_position = objects.first.max_relative_position
 
-      self.transaction do
+      transaction do
         objects.each do |object|
           relative_position = position_between(max_relative_position, MAX_POSITION)
           object.relative_position = relative_position
@@ -58,20 +58,20 @@ module RelativePositioning
   end
 
   def min_relative_position(&block)
-    calculate_relative_position('MIN', &block)
+    calculate_relative_position("MIN", &block)
   end
 
   def max_relative_position(&block)
-    calculate_relative_position('MAX', &block)
+    calculate_relative_position("MAX", &block)
   end
 
   def prev_relative_position
     prev_pos = nil
 
-    if self.relative_position
-      prev_pos = max_relative_position do |relation|
-        relation.where('relative_position < ?', self.relative_position)
-      end
+    if relative_position
+      prev_pos = max_relative_position { |relation|
+        relation.where("relative_position < ?", relative_position)
+      }
     end
 
     prev_pos
@@ -80,10 +80,10 @@ module RelativePositioning
   def next_relative_position
     next_pos = nil
 
-    if self.relative_position
-      next_pos = min_relative_position do |relation|
-        relation.where('relative_position > ?', self.relative_position)
-      end
+    if relative_position
+      next_pos = min_relative_position { |relation|
+        relation.where("relative_position > ?", relative_position)
+      }
     end
 
     next_pos
@@ -171,16 +171,16 @@ module RelativePositioning
     # MAX(relative_position) without the GROUP BY, due to index usage:
     # https://gitlab.com/gitlab-org/gitlab-ce/issues/54276#note_119340977
     relation = self.class
-                 .in_parents(parent_ids)
-                 .order(Gitlab::Database.nulls_last_order('position', 'DESC'))
-                 .limit(1)
-                 .group(self.class.parent_column)
+      .in_parents(parent_ids)
+      .order(Gitlab::Database.nulls_last_order("position", "DESC"))
+      .limit(1)
+      .group(self.class.parent_column)
 
     relation = yield relation if block_given?
 
     relation
       .pluck(self.class.parent_column, "#{calculation}(relative_position) AS position")
-      .first&.
-      last
+      .first
+      &.last
   end
 end

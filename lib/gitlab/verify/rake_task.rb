@@ -5,12 +5,12 @@ module Gitlab
     class RakeTask
       def self.run!(verify_kls)
         verifier = verify_kls.new(
-          batch_size: ENV.fetch('BATCH', 200).to_i,
-          start: ENV['ID_FROM'],
-          finish: ENV['ID_TO']
+          batch_size: ENV.fetch("BATCH", 200).to_i,
+          start: ENV["ID_FROM"],
+          finish: ENV["ID_TO"]
         )
 
-        verbose = Gitlab::Utils.to_boolean(ENV['VERBOSE'])
+        verbose = Gitlab::Utils.to_boolean(ENV["VERBOSE"])
 
         new(verifier, verbose).run!
       end
@@ -27,7 +27,7 @@ module Gitlab
 
         verifier.run_batches { |*args| run_batch(*args) }
 
-        say 'Done!'
+        say "Done!"
       end
 
       def verbose?

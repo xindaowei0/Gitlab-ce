@@ -1,5 +1,6 @@
 # frozen_string_literal: true
-require_relative '../../migration_helpers'
+
+require_relative "../../migration_helpers"
 
 module RuboCop
   module Cop
@@ -8,7 +9,7 @@ module RuboCop
       class AddReference < RuboCop::Cop::Cop
         include MigrationHelpers
 
-        MSG = '`add_reference` requires `index: true` or `index: { options... }`'
+        MSG = "`add_reference` requires `index: true` or `index: { options... }`"
 
         def on_send(node)
           return unless in_migration?(node)

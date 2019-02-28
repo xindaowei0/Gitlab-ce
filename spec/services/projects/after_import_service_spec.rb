@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Projects::AfterImportService do
   include GitHelpers
@@ -10,7 +10,7 @@ describe Projects::AfterImportService do
   let(:sha) { project.commit.sha }
   let(:housekeeping_service) { double(:housekeeping_service) }
 
-  describe '#execute' do
+  describe "#execute" do
     before do
       allow(Projects::HousekeepingService)
         .to receive(:new).with(project).and_return(housekeeping_service)
@@ -19,21 +19,21 @@ describe Projects::AfterImportService do
         .to receive(:execute).and_yield
     end
 
-    it 'performs housekeeping' do
+    it "performs housekeeping" do
       subject.execute
 
       expect(housekeeping_service).to have_received(:execute)
     end
 
-    context 'with some refs in refs/pull/**/*' do
+    context "with some refs in refs/pull/**/*" do
       before do
-        repository.write_ref('refs/pull/1/head', sha)
-        repository.write_ref('refs/pull/1/merge', sha)
+        repository.write_ref("refs/pull/1/head", sha)
+        repository.write_ref("refs/pull/1/merge", sha)
 
         subject.execute
       end
 
-      it 'removes refs/pull/**/*' do
+      it "removes refs/pull/**/*" do
         expect(rugged.references.map(&:name))
           .not_to include(%r{\Arefs/pull/})
       end

@@ -17,7 +17,7 @@ module Ci
     end
 
     def when
-      read_attribute(:when) || 'on_success'
+      read_attribute(:when) || "on_success"
     end
 
     def expanded_environment_name

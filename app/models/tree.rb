@@ -6,8 +6,8 @@ class Tree
 
   attr_accessor :repository, :sha, :path, :entries
 
-  def initialize(repository, sha, path = '/', recursive: false)
-    path = '/' if path.blank?
+  def initialize(repository, sha, path = "/", recursive: false)
+    path = "/" if path.blank?
 
     @repository = repository
     @sha = sha
@@ -19,23 +19,23 @@ class Tree
 
   def readme_path
     strong_memoize(:readme_path) do
-      available_readmes = blobs.select do |blob|
+      available_readmes = blobs.select { |blob|
         Gitlab::FileDetector.type_of(blob.name) == :readme
-      end
+      }
 
-      previewable_readmes = available_readmes.select do |blob|
+      previewable_readmes = available_readmes.select { |blob|
         previewable?(blob.name)
-      end
+      }
 
-      plain_readmes = available_readmes.select do |blob|
+      plain_readmes = available_readmes.select { |blob|
         plain?(blob.name)
-      end
+      }
 
       # Prioritize previewable over plain readmes
       entry = previewable_readmes.first || plain_readmes.first
       next nil unless entry
 
-      if path == '/'
+      if path == "/"
         entry.name
       else
         File.join(path, entry.name)

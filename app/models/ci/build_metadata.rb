@@ -8,9 +8,9 @@ module Ci
     include Presentable
     include ChronicDurationAttribute
 
-    self.table_name = 'ci_builds_metadata'
+    self.table_name = "ci_builds_metadata"
 
-    belongs_to :build, class_name: 'CommitStatus'
+    belongs_to :build, class_name: "CommitStatus"
     belongs_to :project
 
     before_create :set_build_project
@@ -23,9 +23,9 @@ module Ci
     chronic_duration_attr_reader :timeout_human_readable, :timeout
 
     enum timeout_source: {
-        unknown_timeout_source: 1,
-        project_timeout_source: 2,
-        runner_timeout_source: 3
+      unknown_timeout_source: 1,
+      project_timeout_source: 2,
+      runner_timeout_source: 3,
     }
 
     def update_timeout_state
@@ -41,7 +41,7 @@ module Ci
     private
 
     def set_build_project
-      self.project_id ||= self.build.project_id
+      self.project_id ||= build.project_id
     end
   end
 end

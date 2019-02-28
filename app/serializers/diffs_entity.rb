@@ -18,7 +18,7 @@ class DiffsEntity < Grape::Entity
   expose :commit do |diffs, options|
     CommitEntity.represent options[:commit], options.merge(
       type: :full,
-      commit_url_params: { merge_request_iid: merge_request&.iid },
+      commit_url_params: {merge_request_iid: merge_request&.iid},
       pipeline_ref: merge_request&.source_branch,
       pipeline_project: merge_request&.source_project
     )
@@ -36,7 +36,7 @@ class DiffsEntity < Grape::Entity
     options[:latest_diff]
   end
 
-  expose :latest_version_path, if: -> (*) { merge_request } do |diffs|
+  expose :latest_version_path, if: ->(*) { merge_request } do |diffs|
     diffs_project_merge_request_path(merge_request&.project, merge_request)
   end
 
@@ -56,17 +56,17 @@ class DiffsEntity < Grape::Entity
     render_overflow_warning?(diffs.diff_files)
   end
 
-  expose :email_patch_path, if: -> (*) { merge_request } do |diffs|
+  expose :email_patch_path, if: ->(*) { merge_request } do |diffs|
     merge_request_path(merge_request, format: :patch)
   end
 
-  expose :plain_diff_path, if: -> (*) { merge_request } do |diffs|
+  expose :plain_diff_path, if: ->(*) { merge_request } do |diffs|
     merge_request_path(merge_request, format: :diff)
   end
 
   expose :diff_files, using: DiffFileEntity
 
-  expose :merge_request_diffs, using: MergeRequestDiffEntity, if: -> (_, options) { options[:merge_request_diffs]&.any? } do |diffs|
+  expose :merge_request_diffs, using: MergeRequestDiffEntity, if: ->(_, options) { options[:merge_request_diffs]&.any? } do |diffs|
     options[:merge_request_diffs]
   end
 

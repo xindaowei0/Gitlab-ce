@@ -42,7 +42,7 @@ module Gitlab
             head_sha: head_sha,
             old_path: old_path,
             new_path: new_path,
-            position_type: position_type
+            position_type: position_type,
           }
         end
 

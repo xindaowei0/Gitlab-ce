@@ -7,7 +7,7 @@ class Admin::ProjectsController < Admin::ApplicationController
   before_action :group, only: [:show, :transfer]
 
   def index
-    params[:sort] ||= 'latest_activity_desc'
+    params[:sort] ||= "latest_activity_desc"
     @sort = params[:sort]
     @projects = Admin::ProjectsFinder.new(params: params, current_user: current_user).execute
 
@@ -15,7 +15,7 @@ class Admin::ProjectsController < Admin::ApplicationController
       format.html
       format.json do
         render json: {
-          html: view_to_html_string("admin/projects/_projects", locals: { projects: @projects })
+          html: view_to_html_string("admin/projects/_projects", locals: {projects: @projects}),
         }
       end
     end
@@ -25,13 +25,16 @@ class Admin::ProjectsController < Admin::ApplicationController
   def show
     if @group
       @group_members = present_members(
-        @group.members.order("access_level DESC").page(params[:group_members_page]))
+        @group.members.order("access_level DESC").page(params[:group_members_page])
+      )
     end
 
     @project_members = present_members(
-      @project.members.page(params[:project_members_page]))
+      @project.members.page(params[:project_members_page])
+    )
     @requesters = present_members(
-      AccessRequestsFinder.new(@project).execute(current_user))
+      AccessRequestsFinder.new(@project).execute(current_user)
+    )
   end
   # rubocop: enable CodeReuse/ActiveRecord
 
@@ -50,7 +53,7 @@ class Admin::ProjectsController < Admin::ApplicationController
 
     redirect_to(
       admin_project_path(@project),
-      notice: 'Repository check was triggered.'
+      notice: "Repository check was triggered."
     )
   end
 
@@ -58,7 +61,7 @@ class Admin::ProjectsController < Admin::ApplicationController
 
   def project
     @project = Project.find_by_full_path(
-      [params[:namespace_id], '/', params[:id]].join('')
+      [params[:namespace_id], "/", params[:id]].join("")
     )
     @project || render_404
   end

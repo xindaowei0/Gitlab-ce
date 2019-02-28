@@ -68,7 +68,7 @@ module Gitlab
         return @raw_tag.message.dup if full_message_fetched_from_gitaly?
 
         if @raw_tag.message_size > MAX_TAG_MESSAGE_DISPLAY_SIZE
-          '--tag message is too big'
+          "--tag message is too big"
         else
           self.class.get_message(@repository, target)
         end

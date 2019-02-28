@@ -4,10 +4,10 @@ module IssueHelpers
   end
 
   def first_issue
-    page.all('ul.issues-list > li').first.text
+    page.all("ul.issues-list > li").first.text
   end
 
   def last_issue
-    page.all('ul.issues-list > li').last.text
+    page.all("ul.issues-list > li").last.text
   end
 end

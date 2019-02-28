@@ -6,7 +6,7 @@ module PipelineSchedulesHelper
       {
         name: timezone.name,
         offset: timezone.now.utc_offset,
-        identifier: timezone.tzinfo.identifier
+        identifier: timezone.tzinfo.identifier,
       }
     end
   end

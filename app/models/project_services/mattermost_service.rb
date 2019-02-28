@@ -2,15 +2,15 @@
 
 class MattermostService < ChatNotificationService
   def title
-    'Mattermost notifications'
+    "Mattermost notifications"
   end
 
   def description
-    'Receive event notifications in Mattermost'
+    "Receive event notifications in Mattermost"
   end
 
   def self.to_param
-    'mattermost'
+    "mattermost"
   end
 
   def help
@@ -29,6 +29,6 @@ class MattermostService < ChatNotificationService
   end
 
   def webhook_placeholder
-    'http://mattermost.example.com/hooks/…'
+    "http://mattermost.example.com/hooks/…"
   end
 end

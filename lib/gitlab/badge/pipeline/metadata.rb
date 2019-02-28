@@ -13,7 +13,7 @@ module Gitlab
         end
 
         def title
-          'pipeline status'
+          "pipeline status"
         end
 
         def image_url

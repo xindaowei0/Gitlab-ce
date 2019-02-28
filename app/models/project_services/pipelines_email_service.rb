@@ -6,19 +6,19 @@ class PipelinesEmailService < Service
   validates :recipients, presence: true, if: :valid_recipients?
 
   def initialize_properties
-    self.properties ||= { notify_only_broken_pipelines: true }
+    self.properties ||= {notify_only_broken_pipelines: true}
   end
 
   def title
-    'Pipelines emails'
+    "Pipelines emails"
   end
 
   def description
-    'Email the pipelines status to a list of recipients.'
+    "Email the pipelines status to a list of recipients."
   end
 
   def self.to_param
-    'pipelines_email'
+    "pipelines_email"
   end
 
   def self.supported_events
@@ -49,28 +49,28 @@ class PipelinesEmailService < Service
 
   def fields
     [
-      { type: 'textarea',
-        name: 'recipients',
-        placeholder: 'Emails separated by comma',
-        required: true },
-      { type: 'checkbox',
-        name: 'notify_only_broken_pipelines' }
+      {type: "textarea",
+       name: "recipients",
+       placeholder: "Emails separated by comma",
+       required: true,},
+      {type: "checkbox",
+       name: "notify_only_broken_pipelines",},
     ]
   end
 
   def test(data)
     result = execute(data, force: true)
 
-    { success: true, result: result }
-  rescue StandardError => error
-    { success: false, result: error }
+    {success: true, result: result}
+  rescue => error
+    {success: false, result: error}
   end
 
   def should_pipeline_be_notified?(data)
     case data[:object_attributes][:status]
-    when 'success'
+    when "success"
       !notify_only_broken_pipelines?
-    when 'failed'
+    when "failed"
       true
     else
       false

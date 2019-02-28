@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'instrument_classes' do
+describe "instrument_classes" do
   let(:config) { double(:config) }
 
   let(:influx_sampler) { double(:influx_sampler) }
@@ -15,8 +15,8 @@ describe 'instrument_classes' do
     allow(Gitlab::Application).to receive(:configure)
   end
 
-  it 'can autoload and instrument all files' do
-    require_relative '../../config/initializers/zz_metrics'
+  it "can autoload and instrument all files" do
+    require_relative "../../config/initializers/zz_metrics"
     expect { instrument_classes(config) }.not_to raise_error
   end
 end

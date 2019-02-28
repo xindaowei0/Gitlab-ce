@@ -12,11 +12,11 @@ class MergeRequestsSourceProjectIdForeignKey < ActiveRecord::Migration[4.2]
   class MergeRequest < ActiveRecord::Base
     include EachBatch
 
-    self.table_name = 'merge_requests'
+    self.table_name = "merge_requests"
 
     def self.with_orphaned_source_projects
-      where('NOT EXISTS (SELECT true FROM projects WHERE merge_requests.source_project_id = projects.id)')
-        .where('source_project_id IS NOT NULL')
+      where("NOT EXISTS (SELECT true FROM projects WHERE merge_requests.source_project_id = projects.id)")
+        .where("source_project_id IS NOT NULL")
     end
   end
 

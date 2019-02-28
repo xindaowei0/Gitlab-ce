@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
-require 'fast_spec_helper'
+require "fast_spec_helper"
 
 # Patching ActiveSupport::Concern
-require_relative '../../../../config/initializers/0_as_concern'
+require_relative "../../../../config/initializers/0_as_concern"
 
 describe Gitlab::Patch::Prependable do
   before do
@@ -19,7 +19,7 @@ describe Gitlab::Patch::Prependable do
 
       class_methods do
         def class_name
-          super.tr('C', 'E')
+          super.tr("C", "E")
         end
       end
 
@@ -29,7 +29,7 @@ describe Gitlab::Patch::Prependable do
       end
 
       def name
-        super.tr('c', 'e')
+        super.tr("c", "e")
       end
     end
   end
@@ -45,7 +45,7 @@ describe Gitlab::Patch::Prependable do
 
       class_methods do
         def class_name
-          'CE'
+          "CE"
         end
       end
 
@@ -55,28 +55,28 @@ describe Gitlab::Patch::Prependable do
       end
 
       def name
-        'ce'
+        "ce"
       end
     end
   end
 
-  describe 'a class including a concern prepending a concern' do
+  describe "a class including a concern prepending a concern" do
     subject { Class.new.include(ce) }
 
-    it 'returns values from prepended module ee' do
-      expect(subject.new.name).to eq('ee')
-      expect(subject.class_name).to eq('EE')
+    it "returns values from prepended module ee" do
+      expect(subject.new.name).to eq("ee")
+      expect(subject.class_name).to eq("EE")
     end
 
-    it 'has the expected ancestors' do
+    it "has the expected ancestors" do
       expect(subject.ancestors.take(3)).to eq([subject, ee, ce])
       expect(subject.singleton_class.ancestors.take(3))
         .to eq([subject.singleton_class,
                 ee.const_get(:ClassMethods),
-                ce.const_get(:ClassMethods)])
+                ce.const_get(:ClassMethods),])
     end
 
-    it 'prepends only once even if called twice' do
+    it "prepends only once even if called twice" do
       2.times { ce.prepend(ee) }
 
       subject
@@ -84,50 +84,50 @@ describe Gitlab::Patch::Prependable do
       expect(@prepended_modules).to eq([[ce, ee]])
     end
 
-    context 'overriding methods' do
+    context "overriding methods" do
       before do
         subject.module_eval do
           def self.class_name
-            'Custom'
+            "Custom"
           end
 
           def name
-            'custom'
+            "custom"
           end
         end
       end
 
-      it 'returns values from the class' do
-        expect(subject.new.name).to eq('custom')
-        expect(subject.class_name).to eq('Custom')
+      it "returns values from the class" do
+        expect(subject.new.name).to eq("custom")
+        expect(subject.class_name).to eq("Custom")
       end
     end
   end
 
-  describe 'a class prepending a concern prepending a concern' do
+  describe "a class prepending a concern prepending a concern" do
     subject { Class.new.prepend(ce) }
 
-    it 'returns values from prepended module ee' do
-      expect(subject.new.name).to eq('ee')
-      expect(subject.class_name).to eq('EE')
+    it "returns values from prepended module ee" do
+      expect(subject.new.name).to eq("ee")
+      expect(subject.class_name).to eq("EE")
     end
 
-    it 'has the expected ancestors' do
+    it "has the expected ancestors" do
       expect(subject.ancestors.take(3)).to eq([ee, ce, subject])
       expect(subject.singleton_class.ancestors.take(3))
         .to eq([ee.const_get(:ClassMethods),
                 ce.const_get(:ClassMethods),
-                subject.singleton_class])
+                subject.singleton_class,])
     end
 
-    it 'prepends only once' do
+    it "prepends only once" do
       subject.prepend(ce)
 
       expect(@prepended_modules).to eq([[ce, ee], [subject, ce]])
     end
   end
 
-  describe 'a class prepending a concern' do
+  describe "a class prepending a concern" do
     subject do
       ee_ = ee
 
@@ -135,35 +135,35 @@ describe Gitlab::Patch::Prependable do
         prepend ee_
 
         def self.class_name
-          'CE'
+          "CE"
         end
 
         def name
-          'ce'
+          "ce"
         end
       end
     end
 
-    it 'returns values from prepended module ee' do
-      expect(subject.new.name).to eq('ee')
-      expect(subject.class_name).to eq('EE')
+    it "returns values from prepended module ee" do
+      expect(subject.new.name).to eq("ee")
+      expect(subject.class_name).to eq("EE")
     end
 
-    it 'has the expected ancestors' do
+    it "has the expected ancestors" do
       expect(subject.ancestors.take(2)).to eq([ee, subject])
       expect(subject.singleton_class.ancestors.take(2))
         .to eq([ee.const_get(:ClassMethods),
-                subject.singleton_class])
+                subject.singleton_class,])
     end
 
-    it 'prepends only once' do
+    it "prepends only once" do
       subject.prepend(ee)
 
       expect(@prepended_modules).to eq([[subject, ee]])
     end
   end
 
-  describe 'simple case' do
+  describe "simple case" do
     subject do
       foo_ = foo
 
@@ -192,28 +192,28 @@ describe Gitlab::Patch::Prependable do
       end
     end
 
-    context 'class methods' do
+    context "class methods" do
       it "has a method" do
         expect(subject).to respond_to(:class_value)
       end
 
-      it 'can execute a method' do
+      it "can execute a method" do
         expect(subject.class_value).to eq(20)
       end
     end
 
-    context 'instance methods' do
+    context "instance methods" do
       it "has a method" do
         expect(subject.new).to respond_to(:value)
       end
 
-      it 'chains a method execution' do
+      it "chains a method execution" do
         expect(subject.new.value).to eq(100)
       end
     end
   end
 
-  context 'having two prepended blocks' do
+  context "having two prepended blocks" do
     subject do
       Module.new do
         extend ActiveSupport::Concern

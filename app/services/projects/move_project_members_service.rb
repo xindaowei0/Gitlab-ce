@@ -36,8 +36,8 @@ module Projects
     # rubocop: disable CodeReuse/ActiveRecord
     def non_existent_members
       source_project.members
-                    .select(:id)
-                    .where.not(user_id: @project.project_members.select(:user_id))
+        .select(:id)
+        .where.not(user_id: @project.project_members.select(:user_id))
     end
     # rubocop: enable CodeReuse/ActiveRecord
   end

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class Oauth::AuthorizationsController < Doorkeeper::AuthorizationsController
-  layout 'profile'
+  layout "profile"
 
   # Overridden from Doorkeeper::AuthorizationsController to
   # include the call to session.delete

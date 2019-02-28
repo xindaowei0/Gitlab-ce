@@ -6,7 +6,7 @@ module QA
       class Show < Page::Base
         include Page::Component::GroupsFilter
 
-        view 'app/views/groups/_home_panel.html.haml' do
+        view "app/views/groups/_home_panel.html.haml" do
           element :new_project_or_subgroup_dropdown
           element :new_project_or_subgroup_dropdown_toggle
           element :new_project_option
@@ -14,8 +14,8 @@ module QA
           element :new_in_group_button
         end
 
-        view 'app/assets/javascripts/groups/constants.js' do
-          element :no_result_text, 'No groups or projects matched your search' # rubocop:disable QA/ElementWithPattern
+        view "app/assets/javascripts/groups/constants.js" do
+          element :no_result_text, "No groups or projects matched your search" # rubocop:disable QA/ElementWithPattern
         end
 
         def go_to_subgroup(name)

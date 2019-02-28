@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'User visits the profile SSH keys page' do
+describe "User visits the profile SSH keys page" do
   let(:user) { create(:user) }
 
   before do
@@ -9,7 +9,7 @@ describe 'User visits the profile SSH keys page' do
     visit(profile_keys_path)
   end
 
-  it 'shows correct menu item' do
-    expect(page).to have_active_navigation('SSH Keys')
+  it "shows correct menu item" do
+    expect(page).to have_active_navigation("SSH Keys")
   end
 end

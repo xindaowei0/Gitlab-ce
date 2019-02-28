@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::ContributionsCalendar do
   let(:contributor) { create(:user) }
@@ -53,7 +53,7 @@ describe Gitlab::ContributionsCalendar do
     )
   end
 
-  describe '#activity_dates' do
+  describe "#activity_dates" do
     it "returns a hash of date => count" do
       create_event(public_project, last_week)
       create_event(public_project, last_week)
@@ -97,26 +97,26 @@ describe Gitlab::ContributionsCalendar do
       end
 
       it "renders correct event counts within the UTC timezone" do
-        Time.use_zone('UTC') do
+        Time.use_zone("UTC") do
           expect(calendar.activity_dates).to eq(today => 5)
         end
       end
 
       it "renders correct event counts within the Sydney timezone" do
-        Time.use_zone('Sydney') do
+        Time.use_zone("Sydney") do
           expect(calendar.activity_dates).to eq(today => 3, tomorrow => 2)
         end
       end
 
       it "renders correct event counts within the US Central timezone" do
-        Time.use_zone('Central Time (US & Canada)') do
+        Time.use_zone("Central Time (US & Canada)") do
           expect(calendar.activity_dates).to eq(yesterday => 2, today => 3)
         end
       end
     end
   end
 
-  describe '#events_by_date' do
+  describe "#events_by_date" do
     it "returns all events for a given date" do
       e1 = create_event(public_project, today)
       e2 = create_event(public_project, today)
@@ -135,13 +135,13 @@ describe Gitlab::ContributionsCalendar do
       expect(calendar(contributor).events_by_date(today)).to contain_exactly(e1, e2, e3)
     end
 
-    context 'when the user cannot read cross project' do
+    context "when the user cannot read cross project" do
       before do
         allow(Ability).to receive(:allowed?).and_call_original
         expect(Ability).to receive(:allowed?).with(user, :read_cross_project) { false }
       end
 
-      it 'does not return any events' do
+      it "does not return any events" do
         create_event(public_project, today)
 
         expect(calendar(user).events_by_date(today)).to be_empty
@@ -149,13 +149,13 @@ describe Gitlab::ContributionsCalendar do
     end
   end
 
-  describe '#starting_year' do
+  describe "#starting_year" do
     it "should be the start of last year" do
       expect(calendar.starting_year).to eq(last_year.year)
     end
   end
 
-  describe '#starting_month' do
+  describe "#starting_month" do
     it "should be the start of this month" do
       expect(calendar.starting_month).to eq(today.month)
     end

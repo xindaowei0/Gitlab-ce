@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'digest/md5'
+require "digest/md5"
 
 class Key < ActiveRecord::Base
   include AfterCommitQueue
@@ -12,16 +12,16 @@ class Key < ActiveRecord::Base
 
   validates :title,
     presence: true,
-    length: { maximum: 255 }
+    length: {maximum: 255}
 
   validates :key,
     presence: true,
-    length: { maximum: 5000 },
-    format: { with: /\A(ssh|ecdsa)-.*\Z/ }
+    length: {maximum: 5000},
+    format: {with: /\A(ssh|ecdsa)-.*\Z/}
 
   validates :fingerprint,
     uniqueness: true,
-    presence: { message: 'cannot be generated' }
+    presence: {message: "cannot be generated"}
 
   validate :key_meets_restrictions
 
@@ -35,7 +35,7 @@ class Key < ActiveRecord::Base
   after_destroy :refresh_user_cache
 
   def self.regular_keys
-    where(type: ['Key', nil])
+    where(type: ["Key", nil])
   end
 
   def key=(value)
@@ -47,7 +47,7 @@ class Key < ActiveRecord::Base
   def publishable_key
     # Strip out the keys comment so we don't leak email addresses
     # Replace with simple ident of user_name (hostname)
-    self.key.split[0..1].push("#{self.user_name} (#{Gitlab.config.gitlab.host})").join(' ')
+    key.split[0..1].push("#{user_name} (#{Gitlab.config.gitlab.host})").join(" ")
   end
 
   # projects that has this key
@@ -130,7 +130,7 @@ class Key < ActiveRecord::Base
       Gitlab::CurrentSettings
         .allowed_key_types
         .map(&:upcase)
-        .to_sentence(last_word_connector: ', or ', two_words_connector: ' or ')
+        .to_sentence(last_word_connector: ", or ", two_words_connector: " or ")
 
     "type is forbidden. Must be #{allowed_types}"
   end

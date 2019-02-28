@@ -7,9 +7,9 @@ module MergeRequests
 
       if merge_request.reopen
         create_event(merge_request)
-        create_note(merge_request, 'reopened')
+        create_note(merge_request, "reopened")
         notification_service.async.reopen_mr(merge_request, current_user)
-        execute_hooks(merge_request, 'reopen')
+        execute_hooks(merge_request, "reopen")
         merge_request.reload_diff(current_user)
         merge_request.mark_as_unchecked
         invalidate_cache_counts(merge_request, users: merge_request.assignees)

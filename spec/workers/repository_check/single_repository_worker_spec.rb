@@ -1,10 +1,10 @@
-require 'spec_helper'
-require 'fileutils'
+require "spec_helper"
+require "fileutils"
 
 describe RepositoryCheck::SingleRepositoryWorker do
   subject(:worker) { described_class.new }
 
-  it 'skips when the project has no push events' do
+  it "skips when the project has no push events" do
     project = create(:project, :repository, :wiki_disabled)
     project.events.destroy_all # rubocop: disable DestroyAll
     break_project(project)
@@ -16,7 +16,7 @@ describe RepositoryCheck::SingleRepositoryWorker do
     expect(project.reload.last_repository_check_failed).to eq(false)
   end
 
-  it 'fails when the project has push events and a broken repository' do
+  it "fails when the project has push events and a broken repository" do
     project = create(:project, :repository)
     create_push_event(project)
     break_project(project)
@@ -26,20 +26,20 @@ describe RepositoryCheck::SingleRepositoryWorker do
     expect(project.reload.last_repository_check_failed).to eq(true)
   end
 
-  it 'succeeds when the project repo is valid' do
+  it "succeeds when the project repo is valid" do
     project = create(:project, :repository, :wiki_disabled)
     create_push_event(project)
 
     expect(worker).to receive(:git_fsck).and_call_original
 
-    expect do
+    expect {
       worker.perform(project.id)
-    end.to change { project.reload.last_repository_check_at }
+    }.to change { project.reload.last_repository_check_at }
 
     expect(project.reload.last_repository_check_failed).to eq(false)
   end
 
-  it 'fails if the wiki repository is broken' do
+  it "fails if the wiki repository is broken" do
     project = create(:project, :repository, :wiki_enabled)
     project.create_wiki
     create_push_event(project)
@@ -54,7 +54,7 @@ describe RepositoryCheck::SingleRepositoryWorker do
     expect(project.reload.last_repository_check_failed).to eq(true)
   end
 
-  it 'skips wikis when disabled' do
+  it "skips wikis when disabled" do
     project = create(:project, :wiki_disabled)
     # Make sure the test would fail if the wiki repo was checked
     break_wiki(project)
@@ -64,7 +64,7 @@ describe RepositoryCheck::SingleRepositoryWorker do
     expect(project.reload.last_repository_check_failed).to eq(false)
   end
 
-  it 'creates missing wikis' do
+  it "creates missing wikis" do
     project = create(:project, :wiki_enabled)
     Gitlab::Shell.new.rm_directory(project.repository_storage, project.wiki.path)
 
@@ -73,7 +73,7 @@ describe RepositoryCheck::SingleRepositoryWorker do
     expect(project.reload.last_repository_check_failed).to eq(false)
   end
 
-  it 'does not create a wiki if the main repo does not exist at all' do
+  it "does not create a wiki if the main repo does not exist at all" do
     project = create(:project, :repository)
     Gitlab::Shell.new.rm_directory(project.repository_storage, project.path)
     Gitlab::Shell.new.rm_directory(project.repository_storage, project.wiki.path)
@@ -106,8 +106,8 @@ describe RepositoryCheck::SingleRepositoryWorker do
   def break_repo(repo)
     # Create or replace blob ffffffffffffffffffffffffffffffffffffffff with an empty file
     # This will make the repo invalid, _and_ 'git init' cannot fix it.
-    path = File.join(repo, 'objects', 'ff')
-    file = File.join(path, 'ffffffffffffffffffffffffffffffffffffff')
+    path = File.join(repo, "objects", "ff")
+    file = File.join(path, "ffffffffffffffffffffffffffffffffffffff")
 
     FileUtils.mkdir_p(path)
     FileUtils.rm_f(file)

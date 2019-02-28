@@ -21,14 +21,14 @@ module IssuableActions
       :subscription_event,
       label_ids: [],
       add_label_ids: [],
-      remove_label_ids: []
+      remove_label_ids: [],
     ]
   end
 
   def show
     respond_to do |format|
       format.html do
-        @issuable_sidebar = serializer.represent(issuable, serializer: 'sidebar') # rubocop:disable Gitlab/ModuleWithInstanceVariables
+        @issuable_sidebar = serializer.represent(issuable, serializer: "sidebar") # rubocop:disable Gitlab/ModuleWithInstanceVariables
       end
 
       format.json do
@@ -48,7 +48,6 @@ module IssuableActions
         recaptcha_check_if_spammable(false) { render_entity_json }
       end
     end
-
   rescue ActiveRecord::StaleObjectError
     render_conflict_response
   end
@@ -62,7 +61,7 @@ module IssuableActions
       description: view_context.markdown_field(issuable, :description),
       description_text: issuable.description,
       task_status: issuable.task_status,
-      lock_version: issuable.lock_version
+      lock_version: issuable.lock_version,
     }
 
     if issuable.edited?
@@ -85,7 +84,7 @@ module IssuableActions
       format.html { redirect_to index_path }
       format.json do
         render json: {
-          web_url: index_path
+          web_url: index_path,
         }
       end
     end
@@ -95,7 +94,7 @@ module IssuableActions
     result = Issuable::BulkUpdateService.new(project, current_user, bulk_update_params).execute(resource_name)
     quantity = result[:count]
 
-    render json: { notice: "#{quantity} #{resource_name.pluralize(quantity)} updated" }
+    render json: {notice: "#{quantity} #{resource_name.pluralize(quantity)} updated"}
   end
 
   # rubocop: disable CodeReuse/ActiveRecord
@@ -167,8 +166,8 @@ module IssuableActions
       format.json do
         render json: {
           errors: [
-            "Someone edited this #{issuable.human_class_name} at the same time you did. Please refresh your browser and make sure your changes will not unintentionally remove theirs."
-          ]
+            "Someone edited this #{issuable.human_class_name} at the same time you did. Please refresh your browser and make sure your changes will not unintentionally remove theirs.",
+          ],
         }, status: :conflict
       end
     end
@@ -176,13 +175,13 @@ module IssuableActions
 
   def authorize_destroy_issuable!
     unless can?(current_user, :"destroy_#{issuable.to_ability_name}", issuable)
-      return access_denied!
+      access_denied!
     end
   end
 
   def authorize_admin_issuable!
     unless can?(current_user, :"admin_#{resource_name}", @project) # rubocop:disable Gitlab/ModuleWithInstanceVariables
-      return access_denied!
+      access_denied!
     end
   end
 
@@ -193,8 +192,8 @@ module IssuableActions
   def bulk_update_params
     permitted_keys_array = permitted_keys.dup
 
-    if resource_name == 'issue'
-      permitted_keys_array << { assignee_ids: [] }
+    if resource_name == "issue"
+      permitted_keys_array << {assignee_ids: []}
     else
       permitted_keys_array.unshift(:assignee_id)
     end
@@ -211,7 +210,7 @@ module IssuableActions
     if @issuable.valid?
       render json: serializer.represent(@issuable)
     else
-      render json: { errors: @issuable.errors.full_messages }, status: :unprocessable_entity
+      render json: {errors: @issuable.errors.full_messages}, status: :unprocessable_entity
     end
   end
   # rubocop:enable Gitlab/ModuleWithInstanceVariables

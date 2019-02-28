@@ -3,14 +3,14 @@ class CreateLabelPriorities < ActiveRecord::Migration[4.2]
   include Gitlab::Database::MigrationHelpers
 
   DOWNTIME = true
-  DOWNTIME_REASON = 'This migration adds foreign keys'
+  DOWNTIME_REASON = "This migration adds foreign keys"
 
   disable_ddl_transaction!
 
   def up
     create_table :label_priorities do |t|
-      t.references :project, foreign_key: { on_delete: :cascade }, null: false
-      t.references :label, foreign_key: { on_delete: :cascade }, null: false
+      t.references :project, foreign_key: {on_delete: :cascade}, null: false
+      t.references :label, foreign_key: {on_delete: :cascade}, null: false
       t.integer :priority, null: false
 
       t.timestamps null: false

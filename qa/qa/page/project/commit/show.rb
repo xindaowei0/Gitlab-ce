@@ -5,7 +5,7 @@ module QA
     module Project
       module Commit
         class Show < Page::Base
-          view 'app/views/projects/commit/_commit_box.html.haml' do
+          view "app/views/projects/commit/_commit_box.html.haml" do
             element :options_button
             element :email_patches
             element :plain_diff

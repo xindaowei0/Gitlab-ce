@@ -1,12 +1,12 @@
 # frozen_string_literal: true
 
-require 'webrick'
-require 'prometheus/client/rack/exporter'
+require "webrick"
+require "prometheus/client/rack/exporter"
 
 module Gitlab
   module Metrics
     class SidekiqMetricsExporter < Daemon
-      LOG_FILENAME = File.join(Rails.root, 'log', 'sidekiq_exporter.log')
+      LOG_FILENAME = File.join(Rails.root, "log", "sidekiq_exporter.log")
 
       def enabled?
         ::Gitlab::Metrics.metrics_folder_present? && settings.enabled
@@ -23,7 +23,7 @@ module Gitlab
       def start_working
         logger = WEBrick::Log.new(LOG_FILENAME)
         access_log = [
-          [logger, WEBrick::AccessLog::COMBINED_LOG_FORMAT]
+          [logger, WEBrick::AccessLog::COMBINED_LOG_FORMAT],
         ]
 
         @server = ::WEBrick::HTTPServer.new(Port: settings.port, BindAddress: settings.address,
@@ -33,7 +33,7 @@ module Gitlab
       end
 
       def stop_working
-        server.shutdown if server
+        server&.shutdown
         @server = nil
       end
 
@@ -41,7 +41,7 @@ module Gitlab
         Rack::Builder.app do
           use Rack::Deflater
           use ::Prometheus::Client::Rack::Exporter
-          run -> (env) { [404, {}, ['']] }
+          run ->(env) { [404, {}, [""]] }
         end
       end
     end

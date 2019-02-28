@@ -15,7 +15,7 @@ module Clusters
         end
 
         def self.gitlab_creator(kubeclient, rbac:)
-          self.new(
+          new(
             kubeclient,
             service_account_name: Clusters::Gcp::Kubernetes::GITLAB_SERVICE_ACCOUNT_NAME,
             service_account_namespace: Clusters::Gcp::Kubernetes::GITLAB_SERVICE_ACCOUNT_NAMESPACE,
@@ -25,7 +25,7 @@ module Clusters
         end
 
         def self.namespace_creator(kubeclient, service_account_name:, service_account_namespace:, rbac:)
-          self.new(
+          new(
             kubeclient,
             service_account_name: service_account_name,
             service_account_namespace: service_account_namespace,
@@ -79,7 +79,7 @@ module Clusters
         end
 
         def cluster_role_binding_resource
-          subjects = [{ kind: 'ServiceAccount', name: service_account_name, namespace: service_account_namespace }]
+          subjects = [{kind: "ServiceAccount", name: service_account_name, namespace: service_account_namespace}]
 
           Gitlab::Kubernetes::ClusterRoleBinding.new(
             Clusters::Gcp::Kubernetes::GITLAB_CLUSTER_ROLE_BINDING_NAME,

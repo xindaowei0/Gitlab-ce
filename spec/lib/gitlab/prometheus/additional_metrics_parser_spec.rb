@@ -1,14 +1,14 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::Prometheus::AdditionalMetricsParser do
   include Prometheus::MetricBuilders
 
   let(:parser_error_class) { Gitlab::Prometheus::ParsingError }
 
-  describe '#load_groups_from_yaml' do
-    subject { described_class.load_groups_from_yaml('dummy.yaml') }
+  describe "#load_groups_from_yaml" do
+    subject { described_class.load_groups_from_yaml("dummy.yaml") }
 
-    describe 'parsing sample yaml' do
+    describe "parsing sample yaml" do
       let(:sample_yaml) do
         <<-EOF.strip_heredoc
           - group: group_a
@@ -36,43 +36,43 @@ describe Gitlab::Prometheus::AdditionalMetricsParser do
         allow(described_class).to receive(:load_yaml_file) { YAML.load(sample_yaml) }
       end
 
-      it 'parses to two metric groups with 2 and 1 metric respectively' do
+      it "parses to two metric groups with 2 and 1 metric respectively" do
         expect(subject.count).to eq(2)
         expect(subject[0].metrics.count).to eq(2)
         expect(subject[1].metrics.count).to eq(1)
       end
 
-      it 'provide group data' do
-        expect(subject[0]).to have_attributes(name: 'group_a', priority: 1)
-        expect(subject[1]).to have_attributes(name: 'group_b', priority: 1)
+      it "provide group data" do
+        expect(subject[0]).to have_attributes(name: "group_a", priority: 1)
+        expect(subject[1]).to have_attributes(name: "group_b", priority: 1)
       end
 
-      it 'provides metrics data' do
+      it "provides metrics data" do
         metrics = subject.flat_map(&:metrics)
 
         expect(metrics.count).to eq(3)
-        expect(metrics[0]).to have_attributes(title: 'title', required_metrics: %w(metric_a metric_b), weight: 1)
-        expect(metrics[1]).to have_attributes(title: 'title', required_metrics: %w(metric_a), weight: 1)
-        expect(metrics[2]).to have_attributes(title: 'title', required_metrics: %w{metric_a}, weight: 1)
+        expect(metrics[0]).to have_attributes(title: "title", required_metrics: %w[metric_a metric_b], weight: 1)
+        expect(metrics[1]).to have_attributes(title: "title", required_metrics: %w[metric_a], weight: 1)
+        expect(metrics[2]).to have_attributes(title: "title", required_metrics: %w[metric_a], weight: 1)
       end
 
-      it 'provides query data' do
+      it "provides query data" do
         queries = subject.flat_map(&:metrics).flat_map(&:queries)
 
         expect(queries.count).to eq(3)
-        expect(queries[0]).to eq(query_range: 'query_range_a', label: 'label', unit: 'unit')
-        expect(queries[1]).to eq(query_range: 'query_range_empty')
-        expect(queries[2]).to eq(query_range: 'query_range_a')
+        expect(queries[0]).to eq(query_range: "query_range_a", label: "label", unit: "unit")
+        expect(queries[1]).to eq(query_range: "query_range_empty")
+        expect(queries[2]).to eq(query_range: "query_range_a")
       end
     end
 
-    shared_examples 'required field' do |field_name|
+    shared_examples "required field" do |field_name|
       context "when #{field_name} is nil" do
         before do
           allow(described_class).to receive(:load_yaml_file) { YAML.load(field_missing) }
         end
 
-        it 'throws parsing error' do
+        it "throws parsing error" do
           expect { subject }.to raise_error(parser_error_class, /#{field_name} can't be blank/i)
         end
       end
@@ -82,14 +82,14 @@ describe Gitlab::Prometheus::AdditionalMetricsParser do
           allow(described_class).to receive(:load_yaml_file) { YAML.load(field_nil) }
         end
 
-        it 'throws parsing error' do
+        it "throws parsing error" do
           expect { subject }.to raise_error(parser_error_class, /#{field_name} can't be blank/i)
         end
       end
     end
 
-    describe 'group required fields' do
-      it_behaves_like 'required field', 'metrics' do
+    describe "group required fields" do
+      it_behaves_like "required field", "metrics" do
         let(:field_nil) do
           <<-EOF.strip_heredoc
             - group: group_a
@@ -106,7 +106,7 @@ describe Gitlab::Prometheus::AdditionalMetricsParser do
         end
       end
 
-      it_behaves_like 'required field', 'name' do
+      it_behaves_like "required field", "name" do
         let(:field_nil) do
           <<-EOF.strip_heredoc
             - group:
@@ -123,7 +123,7 @@ describe Gitlab::Prometheus::AdditionalMetricsParser do
         end
       end
 
-      it_behaves_like 'required field', 'priority' do
+      it_behaves_like "required field", "priority" do
         let(:field_nil) do
           <<-EOF.strip_heredoc
             - group: group_a
@@ -141,8 +141,8 @@ describe Gitlab::Prometheus::AdditionalMetricsParser do
       end
     end
 
-    describe 'metrics fields parsing' do
-      it_behaves_like 'required field', 'title' do
+    describe "metrics fields parsing" do
+      it_behaves_like "required field", "title" do
         let(:field_nil) do
           <<-EOF.strip_heredoc
             - group: group_a
@@ -167,7 +167,7 @@ describe Gitlab::Prometheus::AdditionalMetricsParser do
         end
       end
 
-      it_behaves_like 'required field', 'required metrics' do
+      it_behaves_like "required field", "required metrics" do
         let(:field_nil) do
           <<-EOF.strip_heredoc
             - group: group_a
@@ -192,7 +192,7 @@ describe Gitlab::Prometheus::AdditionalMetricsParser do
         end
       end
 
-      it_behaves_like 'required field', 'weight' do
+      it_behaves_like "required field", "weight" do
         let(:field_nil) do
           <<-EOF.strip_heredoc
             - group: group_a
@@ -217,7 +217,7 @@ describe Gitlab::Prometheus::AdditionalMetricsParser do
         end
       end
 
-      it_behaves_like 'required field', :queries do
+      it_behaves_like "required field", :queries do
         let(:field_nil) do
           <<-EOF.strip_heredoc
             - group: group_a

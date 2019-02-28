@@ -30,7 +30,7 @@ module ApiHelpers
     end
 
     if query_string
-      full_path << (path.index('?') ? '&' : '?')
+      full_path << (path.index("?") ? "&" : "?")
       full_path << query_string
     end
 
@@ -41,6 +41,6 @@ module ApiHelpers
     expect(response).to have_gitlab_http_status(200)
     expect(response).to include_pagination_headers
     expect(json_response).to be_an Array
-    expect(json_response.map { |item| item['id'] }).to eq(Array(items))
+    expect(json_response.map { |item| item["id"] }).to eq(Array(items))
   end
 end

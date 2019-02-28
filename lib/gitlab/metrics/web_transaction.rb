@@ -3,8 +3,8 @@
 module Gitlab
   module Metrics
     class WebTransaction < Transaction
-      CONTROLLER_KEY = 'action_controller.instance'.freeze
-      ENDPOINT_KEY = 'api.endpoint'.freeze
+      CONTROLLER_KEY = "action_controller.instance"
+      ENDPOINT_KEY = "api.endpoint"
       ALLOWED_SUFFIXES = Set.new(%w[json js atom rss xml zip])
 
       def initialize(env)
@@ -17,10 +17,10 @@ module Gitlab
 
         # memoize transaction labels only source env variables were present
         @labels = if @env[CONTROLLER_KEY]
-                    labels_from_controller || {}
-                  elsif @env[ENDPOINT_KEY]
-                    labels_from_endpoint || {}
-                  end
+          labels_from_controller || {}
+        elsif @env[ENDPOINT_KEY]
+          labels_from_endpoint || {}
+        end
 
         @labels || {}
       end
@@ -30,7 +30,7 @@ module Gitlab
       def labels_from_controller
         controller = @env[CONTROLLER_KEY]
 
-        action = "#{controller.action_name}"
+        action = controller.action_name.to_s
 
         # Devise exposes a method called "request_format" that does the below.
         # However, this method is not available to all controllers (e.g. certain
@@ -45,7 +45,7 @@ module Gitlab
           action = "#{action}.#{suffix}"
         end
 
-        { controller: controller.class.name, action: action }
+        {controller: controller.class.name, action: action}
       end
 
       def labels_from_endpoint
@@ -61,20 +61,20 @@ module Gitlab
 
         if route
           path = endpoint_paths_cache[route.request_method][route.path]
-          { controller: 'Grape', action: "#{route.request_method} #{path}" }
+          {controller: "Grape", action: "#{route.request_method} #{path}"}
         end
       end
 
       def endpoint_paths_cache
-        @endpoint_paths_cache ||= Hash.new do |hash, http_method|
-          hash[http_method] = Hash.new do |inner_hash, raw_path|
+        @endpoint_paths_cache ||= Hash.new { |hash, http_method|
+          hash[http_method] = Hash.new { |inner_hash, raw_path|
             inner_hash[raw_path] = endpoint_instrumentable_path(raw_path)
-          end
-        end
+          }
+        }
       end
 
       def endpoint_instrumentable_path(raw_path)
-        raw_path.sub('(.:format)', '').sub('/:version', '')
+        raw_path.sub("(.:format)", "").sub("/:version", "")
       end
     end
   end

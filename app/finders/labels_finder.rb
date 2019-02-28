@@ -36,8 +36,8 @@ class LabelsFinder < UnionFinder
           group_ids = group_ids_for(project.group)
 
           label_ids << Label.where(
-            labels_table[:type].eq('GroupLabel').and(labels_table[:group_id].in(group_ids)).or(
-              labels_table[:type].eq('ProjectLabel').and(labels_table[:project_id].eq(project.id))
+            labels_table[:type].eq("GroupLabel").and(labels_table[:group_id].in(group_ids)).or(
+              labels_table[:type].eq("ProjectLabel").and(labels_table[:project_id].eq(project.id))
             )
           )
         else
@@ -92,7 +92,7 @@ class LabelsFinder < UnionFinder
   end
 
   def subscribed?
-    params[:subscribed] == 'true'
+    params[:subscribed] == "true"
   end
 
   # Gets redacted array of group ids
@@ -164,10 +164,10 @@ class LabelsFinder < UnionFinder
     return @projects if defined?(@projects)
 
     @projects = if skip_authorization
-                  Project.all
-                else
-                  ProjectsFinder.new(params: { non_archived: true }, current_user: current_user).execute # rubocop: disable CodeReuse/Finder
-                end
+      Project.all
+    else
+      ProjectsFinder.new(params: {non_archived: true}, current_user: current_user).execute # rubocop: disable CodeReuse/Finder
+    end
 
     @projects = @projects.in_namespace(params[:group_id]) if group?
     @projects = @projects.where(id: params[:project_ids]) if projects?

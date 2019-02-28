@@ -27,7 +27,7 @@ class UploadedFile
     @content_type = content_type
     @sha256 = sha256
     @remote_id = remote_id
-    @tempfile = File.new(path, 'rb')
+    @tempfile = File.new(path, "rb")
   end
 
   def self.from_params(params, field, upload_paths)
@@ -40,13 +40,13 @@ class UploadedFile
     file_path = File.realpath(params["#{field}.path"])
 
     paths = Array(upload_paths) << Dir.tmpdir
-    unless self.allowed_path?(file_path, paths.compact)
+    unless allowed_path?(file_path, paths.compact)
       raise InvalidPathError, "insecure path used '#{file_path}'"
     end
 
     UploadedFile.new(file_path,
       filename: params["#{field}.name"],
-      content_type: params["#{field}.type"] || 'application/octet-stream',
+      content_type: params["#{field}.type"] || "application/octet-stream",
       sha256: params["#{field}.sha256"],
       remote_id: params["#{field}.remote_id"])
   end
@@ -71,7 +71,7 @@ class UploadedFile
     @tempfile.path
   end
 
-  alias_method :local_path, :path
+  alias local_path path
 
   def method_missing(method_name, *args, &block) #:nodoc:
     @tempfile.__send__(method_name, *args, &block) # rubocop:disable GitlabSecurity/PublicSend

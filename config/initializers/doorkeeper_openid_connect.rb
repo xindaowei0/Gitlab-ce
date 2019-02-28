@@ -45,10 +45,6 @@ Doorkeeper::OpenidConnect.configure do
           user.primary_email_verified?
         elsif user.public_email?
           user.verified_email?(user.public_email)
-        else
-          # If there is no public email set, tell doorkicker-openid-connect to
-          # exclude the email_verified claim by returning nil.
-          nil
         end
       end
 

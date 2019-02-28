@@ -1,6 +1,6 @@
-require 'rails_helper'
+require "rails_helper"
 
-describe 'Merge request > User scrolls to note on load', :js do
+describe "Merge request > User scrolls to note on load", :js do
   let(:project) { create(:project, :public, :repository) }
   let(:user) { project.creator }
   let(:merge_request) { create(:merge_request, source_project: project, author: user) }
@@ -14,7 +14,7 @@ describe 'Merge request > User scrolls to note on load', :js do
     page.current_window.resize_to(1000, 300)
   end
 
-  it 'scrolls note into view' do
+  it "scrolls note into view" do
     visit "#{project_merge_request_path(project, merge_request)}#{fragment_id}"
 
     wait_for_requests
@@ -28,7 +28,7 @@ describe 'Merge request > User scrolls to note on load', :js do
     expect(fragment_position_top).to be < (page_scroll_y + page_height)
   end
 
-  it 'renders un-collapsed notes with diff' do
+  it "renders un-collapsed notes with diff" do
     page.current_window.resize_to(1000, 1000)
 
     visit "#{project_merge_request_path(project, merge_request)}#{fragment_id}"
@@ -36,22 +36,22 @@ describe 'Merge request > User scrolls to note on load', :js do
     page.execute_script "window.scrollTo(0,0)"
 
     note_element = find(fragment_id)
-    note_container = note_element.ancestor('.js-discussion-container')
+    note_container = note_element.ancestor(".js-discussion-container")
 
     expect(note_element.visible?).to eq true
 
     page.within note_container do
-      expect(page).not_to have_selector('.js-error-lazy-load-diff')
+      expect(page).not_to have_selector(".js-error-lazy-load-diff")
     end
   end
 
   # TODO: https://gitlab.com/gitlab-org/gitlab-ce/issues/48034
-  xit 'expands collapsed notes' do
+  xit "expands collapsed notes" do
     visit "#{project_merge_request_path(project, merge_request)}#{collapsed_fragment_id}"
     note_element = find(collapsed_fragment_id)
-    note_container = note_element.ancestor('.timeline-content')
+    note_container = note_element.ancestor(".timeline-content")
 
     expect(note_element.visible?).to eq true
-    expect(note_container.find('.line_content.noteable_line.old', match: :first).visible?).to eq true
+    expect(note_container.find(".line_content.noteable_line.old", match: :first).visible?).to eq true
   end
 end

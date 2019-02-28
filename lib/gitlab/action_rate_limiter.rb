@@ -36,7 +36,7 @@ module Gitlab
     # key - An array of ActiveRecord instances
     # threshold_value - The maximum number of times this action should occur in the given time interval
     def throttled?(key, threshold_value)
-      self.increment(key) > threshold_value
+      increment(key) > threshold_value
     end
 
     private

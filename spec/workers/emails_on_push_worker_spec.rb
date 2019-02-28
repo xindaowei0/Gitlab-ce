@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe EmailsOnPushWorker, :mailer do
   include RepoHelpers
@@ -49,7 +49,7 @@ describe EmailsOnPushWorker, :mailer do
     context "when push is a force push to delete commits" do
       before do
         data_force_push = data.stringify_keys.merge(
-          "after"  => data[:before],
+          "after" => data[:before],
           "before" => data[:after]
         )
 
@@ -57,7 +57,7 @@ describe EmailsOnPushWorker, :mailer do
       end
 
       it "sends a mail with the correct subject" do
-        expect(email.subject).to include('adds bar folder and branch-test text file')
+        expect(email.subject).to include("adds bar folder and branch-test text file")
       end
 
       it "mentions force pushing in the body" do
@@ -75,7 +75,7 @@ describe EmailsOnPushWorker, :mailer do
       end
 
       it "sends a mail with the correct subject" do
-        expect(email.subject).to include('adds bar folder and branch-test text file')
+        expect(email.subject).to include("adds bar folder and branch-test text file")
       end
 
       it "does not mention force pushing in the body" do
@@ -112,7 +112,7 @@ describe EmailsOnPushWorker, :mailer do
 
       context "when the recipient addresses are a list of email addresses" do
         let(:recipients) do
-          1.upto(5).map { |i| user.email.sub('@', "+#{i}@") }.join("\n")
+          1.upto(5).map { |i| user.email.sub("@", "+#{i}@") }.join("\n")
         end
 
         it "sends the mail to each of the recipients" do

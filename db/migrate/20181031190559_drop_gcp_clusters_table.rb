@@ -12,9 +12,9 @@ class DropGcpClustersTable < ActiveRecord::Migration[4.2]
   def down
     create_table :gcp_clusters do |t|
       # Order columns by best align scheme
-      t.references :project, null: false, index: { unique: true }, foreign_key: { on_delete: :cascade }
-      t.references :user, foreign_key: { on_delete: :nullify }
-      t.references :service, foreign_key: { on_delete: :nullify }
+      t.references :project, null: false, index: {unique: true}, foreign_key: {on_delete: :cascade}
+      t.references :user, foreign_key: {on_delete: :nullify}
+      t.references :service, foreign_key: {on_delete: :nullify}
       t.integer :status
       t.integer :gcp_cluster_size, null: false
 

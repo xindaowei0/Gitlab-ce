@@ -14,7 +14,7 @@ class CreateBranchService < BaseService
     if new_branch
       success(new_branch)
     else
-      error('Invalid reference name')
+      error("Invalid reference name")
     end
   rescue Gitlab::Git::PreReceiveError => ex
     error(ex.message)
@@ -29,10 +29,10 @@ class CreateBranchService < BaseService
   def create_master_branch
     project.repository.create_file(
       current_user,
-      '/README.md',
-      '',
-      message: 'Add README.md',
-      branch_name: 'master'
+      "/README.md",
+      "",
+      message: "Add README.md",
+      branch_name: "master"
     )
   end
 end

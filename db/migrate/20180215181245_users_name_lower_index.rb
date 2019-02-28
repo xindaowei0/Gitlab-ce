@@ -6,7 +6,7 @@ class UsersNameLowerIndex < ActiveRecord::Migration[4.2]
 
   # Set this constant to true if this migration requires downtime.
   DOWNTIME = false
-  INDEX_NAME = 'index_on_users_name_lower'
+  INDEX_NAME = "index_on_users_name_lower"
 
   disable_ddl_transaction!
 

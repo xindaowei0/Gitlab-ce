@@ -20,15 +20,15 @@ module Gitlab
           body = EmailReplyTrimmer.trim(body)
         end
 
-        return '' unless body
+        return "" unless body
 
         # not using /\s+$/ here because that deletes empty lines
-        body = body.gsub(/[ \t]$/, '')
+        body = body.gsub(/[ \t]$/, "")
 
         # NOTE: We currently don't support empty quotes.
         # EmailReplyTrimmer allows this as a special case,
         # so we detect it manually here.
-        return "" if body.lines.all? { |l| l.strip.empty? || l.start_with?('>') }
+        return "" if body.lines.all? { |l| l.strip.empty? || l.start_with?(">") }
 
         body.force_encoding(encoding).encode("UTF-8")
       end
@@ -48,11 +48,11 @@ module Gitlab
         return "" unless decoded
 
         # Certain trigger phrases that means we didn't parse correctly
-        if decoded =~ %r{(Content\-Type\:|multipart/alternative|text/plain)}
+        if %r{(Content\-Type\:|multipart/alternative|text/plain)}.match?(decoded)
           return ""
         end
 
-        if (part.content_type || '').include? 'text/html'
+        if (part.content_type || "").include? "text/html"
           HTMLParser.parse_reply(decoded)
         else
           decoded

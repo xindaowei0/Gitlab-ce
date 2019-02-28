@@ -22,8 +22,8 @@ class ProjectFeature < ActiveRecord::Base
   ENABLED  = 20
   PUBLIC   = 30
 
-  FEATURES = %i(issues merge_requests wiki snippets builds repository pages).freeze
-  PRIVATE_FEATURES_MIN_ACCESS_LEVEL = { merge_requests: Gitlab::Access::REPORTER }.freeze
+  FEATURES = %i[issues merge_requests wiki snippets builds repository pages].freeze
+  PRIVATE_FEATURES_MIN_ACCESS_LEVEL = {merge_requests: Gitlab::Access::REPORTER}.freeze
 
   class << self
     def access_level_attribute(feature)
@@ -117,10 +117,10 @@ class ProjectFeature < ActiveRecord::Base
     validator = lambda do |field|
       level = public_send(field) || ProjectFeature::ENABLED # rubocop:disable GitlabSecurity/PublicSend
       not_allowed = level > repository_access_level
-      self.errors.add(field, "cannot have higher visibility level than repository access level") if not_allowed
+      errors.add(field, "cannot have higher visibility level than repository access level") if not_allowed
     end
 
-    %i(merge_requests_access_level builds_access_level).each(&validator)
+    %i[merge_requests_access_level builds_access_level].each(&validator)
   end
 
   # Validates access level for other than pages cannot be PUBLIC
@@ -128,10 +128,10 @@ class ProjectFeature < ActiveRecord::Base
     validator = lambda do |field|
       level = public_send(field) || ProjectFeature::ENABLED # rubocop:disable GitlabSecurity/PublicSend
       not_allowed = level > ProjectFeature::ENABLED
-      self.errors.add(field, "cannot have public visibility level") if not_allowed
+      errors.add(field, "cannot have public visibility level") if not_allowed
     end
 
-    (FEATURES - %i(pages)).each {|f| validator.call("#{f}_access_level")}
+    (FEATURES - %i[pages]).each {|f| validator.call("#{f}_access_level")}
   end
 
   def get_permission(user, level)

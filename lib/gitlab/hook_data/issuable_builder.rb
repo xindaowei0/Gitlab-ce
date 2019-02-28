@@ -5,7 +5,7 @@ module Gitlab
     class IssuableBuilder < BaseBuilder
       CHANGES_KEYS = %i[previous current].freeze
 
-      alias_method :issuable, :object
+      alias issuable object
 
       def build(user: nil, changes: {})
         hook_data = {
@@ -17,7 +17,7 @@ module Gitlab
           labels: issuable.labels.map(&:hook_attrs),
           changes: final_changes(changes.slice(*safe_keys)),
           # DEPRECATED
-          repository: issuable.project.hook_attrs.slice(:name, :url, :description, :homepage)
+          repository: issuable.project.hook_attrs.slice(:name, :url, :description, :homepage),
         }
 
         if issuable.is_a?(Issue)
@@ -57,9 +57,8 @@ module Gitlab
       end
 
       def final_changes(changes_hash)
-        changes_hash.reduce({}) do |hash, (key, changes_array)|
+        changes_hash.each_with_object({}) do |(key, changes_array), hash|
           hash[key] = Hash[CHANGES_KEYS.zip(changes_array)]
-          hash
         end
       end
     end

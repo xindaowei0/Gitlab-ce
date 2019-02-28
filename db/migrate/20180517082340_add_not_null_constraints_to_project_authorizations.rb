@@ -8,10 +8,10 @@ class AddNotNullConstraintsToProjectAuthorizations < ActiveRecord::Migration[4.2
     if Gitlab::Database.postgresql?
       # One-pass version for PostgreSQL
       execute <<~SQL
-      ALTER TABLE project_authorizations
-        ALTER COLUMN user_id SET NOT NULL,
-        ALTER COLUMN project_id SET NOT NULL,
-        ALTER COLUMN access_level SET NOT NULL
+        ALTER TABLE project_authorizations
+          ALTER COLUMN user_id SET NOT NULL,
+          ALTER COLUMN project_id SET NOT NULL,
+          ALTER COLUMN access_level SET NOT NULL
       SQL
     else
       change_column_null :project_authorizations, :user_id, false
@@ -24,10 +24,10 @@ class AddNotNullConstraintsToProjectAuthorizations < ActiveRecord::Migration[4.2
     if Gitlab::Database.postgresql?
       # One-pass version for PostgreSQL
       execute <<~SQL
-      ALTER TABLE project_authorizations
-        ALTER COLUMN user_id DROP NOT NULL,
-        ALTER COLUMN project_id DROP NOT NULL,
-        ALTER COLUMN access_level DROP NOT NULL
+        ALTER TABLE project_authorizations
+          ALTER COLUMN user_id DROP NOT NULL,
+          ALTER COLUMN project_id DROP NOT NULL,
+          ALTER COLUMN access_level DROP NOT NULL
       SQL
     else
       change_column_null :project_authorizations, :user_id, true

@@ -14,7 +14,7 @@ module Gitlab
       def name
         File.basename(@path, self.class.extension)
       end
-      alias_method :key, :name
+      alias key name
 
       def content
         @finder.read(@path)
@@ -28,7 +28,7 @@ module Gitlab
       end
 
       def to_json
-        { key: key, name: name, content: content }
+        {key: key, name: name, content: content}
       end
 
       def <=>(other)
@@ -45,7 +45,7 @@ module Gitlab
         end
 
         def find(key, project = nil)
-          path = self.finder(project).find(key)
+          path = finder(project).find(key)
           path.present? ? new(path, project) : nil
         end
 
@@ -90,13 +90,13 @@ module Gitlab
           return [] if project && !project.repository.exists?
 
           if categories.any?
-            categories.keys.map do |category|
-              files = self.by_category(category, project)
-              [category, files.map { |t| { name: t.name } }]
-            end.to_h
+            categories.keys.map { |category|
+              files = by_category(category, project)
+              [category, files.map { |t| {name: t.name} }]
+            }.to_h
           else
-            files = self.all(project)
-            files.map { |t| { name: t.name } }
+            files = all(project)
+            files.map { |t| {name: t.name} }
           end
         end
       end

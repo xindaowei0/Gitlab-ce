@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Issues::CloseService do
   let(:user) { create(:user) }
@@ -14,17 +14,17 @@ describe Issues::CloseService do
     project.add_guest(guest)
   end
 
-  describe '#execute' do
+  describe "#execute" do
     let(:service) { described_class.new(project, user) }
 
-    it 'checks if the user is authorized to update the issue' do
+    it "checks if the user is authorized to update the issue" do
       expect(service).to receive(:can?).with(user, :update_issue, issue)
         .and_call_original
 
       service.execute(issue)
     end
 
-    it 'does not close the issue when the user is not authorized to do so' do
+    it "does not close the issue when the user is not authorized to do so" do
       allow(service).to receive(:can?).with(user, :update_issue, issue)
         .and_return(false)
 
@@ -32,7 +32,7 @@ describe Issues::CloseService do
       expect(service.execute(issue)).to eq(issue)
     end
 
-    it 'closes the issue when the user is authorized to do so' do
+    it "closes the issue when the user is authorized to do so" do
       allow(service).to receive(:can?).with(user, :update_issue, issue)
         .and_return(true)
 
@@ -42,19 +42,19 @@ describe Issues::CloseService do
       service.execute(issue)
     end
 
-    it 'refreshes the number of open issues', :use_clean_rails_memory_store_caching do
+    it "refreshes the number of open issues", :use_clean_rails_memory_store_caching do
       expect { service.execute(issue) }
         .to change { project.open_issues_count }.from(1).to(0)
     end
 
-    it 'invalidates counter cache for assignees' do
+    it "invalidates counter cache for assignees" do
       expect_any_instance_of(User).to receive(:invalidate_issue_cache_counts)
 
       service.execute(issue)
     end
   end
 
-  describe '#close_issue' do
+  describe "#close_issue" do
     context "valid params" do
       before do
         perform_enqueued_jobs do
@@ -62,33 +62,33 @@ describe Issues::CloseService do
         end
       end
 
-      it 'closes the issue' do
+      it "closes the issue" do
         expect(issue).to be_valid
         expect(issue).to be_closed
       end
 
-      it 'records closed user' do
+      it "records closed user" do
         expect(issue.closed_by_id).to be(user.id)
       end
 
-      it 'sends email to user2 about assign of new issue' do
+      it "sends email to user2 about assign of new issue" do
         email = ActionMailer::Base.deliveries.last
         expect(email.to.first).to eq(user2.email)
         expect(email.subject).to include(issue.title)
       end
 
-      it 'creates system note about issue reassign' do
+      it "creates system note about issue reassign" do
         note = issue.notes.last
         expect(note.note).to include "closed"
       end
 
-      it 'marks todos as done' do
+      it "marks todos as done" do
         expect(todo.reload).to be_done
       end
     end
 
-    context 'when issue is not confidential' do
-      it 'executes issue hooks' do
+    context "when issue is not confidential" do
+      it "executes issue hooks" do
         expect(project).to receive(:execute_hooks).with(an_instance_of(Hash), :issue_hooks)
         expect(project).to receive(:execute_services).with(an_instance_of(Hash), :issue_hooks)
 
@@ -96,8 +96,8 @@ describe Issues::CloseService do
       end
     end
 
-    context 'when issue is confidential' do
-      it 'executes confidential issue hooks' do
+    context "when issue is confidential" do
+      it "executes confidential issue hooks" do
         issue = create(:issue, :confidential, project: project)
 
         expect(project).to receive(:execute_hooks).with(an_instance_of(Hash), :confidential_issue_hooks)
@@ -107,13 +107,13 @@ describe Issues::CloseService do
       end
     end
 
-    context 'internal issues disabled' do
+    context "internal issues disabled" do
       before do
         project.issues_enabled = false
         project.save!
       end
 
-      it 'does not close the issue' do
+      it "does not close the issue" do
         expect(issue).to be_valid
         expect(issue).to be_opened
         expect(todo.reload).to be_pending

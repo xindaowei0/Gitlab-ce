@@ -11,8 +11,8 @@ module Banzai
   class IssuableExtractor
     attr_reader :context
 
-    ISSUE_REFERENCE_TYPE = '@data-reference-type="issue"'.freeze
-    MERGE_REQUEST_REFERENCE_TYPE = '@data-reference-type="merge_request"'.freeze
+    ISSUE_REFERENCE_TYPE = '@data-reference-type="issue"'
+    MERGE_REQUEST_REFERENCE_TYPE = '@data-reference-type="merge_request"'
 
     # context - An instance of Banzai::RenderContext.
     def initialize(context)
@@ -21,9 +21,9 @@ module Banzai
 
     # Returns Hash in the form { node => issuable_instance }
     def extract(documents)
-      nodes = documents.flat_map do |document|
+      nodes = documents.flat_map { |document|
         document.xpath(query)
-      end
+      }
 
       # The project or group for the issuable might be pending for deletion!
       # Filter them out because we don't care about them.
@@ -41,14 +41,14 @@ module Banzai
     def parsers
       [
         Banzai::ReferenceParser::IssueParser.new(context),
-        Banzai::ReferenceParser::MergeRequestParser.new(context)
+        Banzai::ReferenceParser::MergeRequestParser.new(context),
       ]
     end
 
     def query
-      %Q(
+      %(
         descendant-or-self::a[contains(concat(" ", @class, " "), " gfm ")]
-        [#{reference_types.join(' or ')}]
+        [#{reference_types.join(" or ")}]
       )
     end
 

@@ -14,7 +14,7 @@ class ClusterNameValidator < ActiveModel::EachValidator
         record.errors.add(attribute, " is invalid syntax")
       end
 
-      unless value =~ Gitlab::Regex.kubernetes_namespace_regex
+      unless value&.match?(Gitlab::Regex.kubernetes_namespace_regex)
         record.errors.add(attribute, Gitlab::Regex.kubernetes_namespace_regex_message)
       end
     else

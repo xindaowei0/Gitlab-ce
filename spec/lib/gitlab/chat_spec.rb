@@ -1,8 +1,8 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::Chat, :use_clean_rails_memory_store_caching do
-  describe '.available?' do
-    it 'returns true when the chatops feature is available' do
+  describe ".available?" do
+    it "returns true when the chatops feature is available" do
       allow(Feature)
         .to receive(:enabled?)
         .with(:chatops, default_enabled: true)
@@ -11,7 +11,7 @@ describe Gitlab::Chat, :use_clean_rails_memory_store_caching do
       expect(described_class).to be_available
     end
 
-    it 'returns false when the chatops feature is not available' do
+    it "returns false when the chatops feature is not available" do
       allow(Feature)
         .to receive(:enabled?)
         .with(:chatops, default_enabled: true)

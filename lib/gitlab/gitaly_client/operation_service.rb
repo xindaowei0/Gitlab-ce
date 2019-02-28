@@ -150,7 +150,7 @@ module Gitlab
 
         branch_update = second_response.branch_update
         return if branch_update.nil?
-        raise Gitlab::Git::CommitError.new('failed to apply merge to branch') unless branch_update.commit_id.present?
+        raise Gitlab::Git::CommitError.new("failed to apply merge to branch") unless branch_update.commit_id.present?
 
         Gitlab::Git::OperationService::BranchUpdate.from_gitaly(branch_update)
       ensure
@@ -179,22 +179,22 @@ module Gitlab
 
       def user_cherry_pick(user:, commit:, branch_name:, message:, start_branch_name:, start_repository:)
         call_cherry_pick_or_revert(:cherry_pick,
-                                   user: user,
-                                   commit: commit,
-                                   branch_name: branch_name,
-                                   message: message,
-                                   start_branch_name: start_branch_name,
-                                   start_repository: start_repository)
+          user: user,
+          commit: commit,
+          branch_name: branch_name,
+          message: message,
+          start_branch_name: start_branch_name,
+          start_repository: start_repository)
       end
 
       def user_revert(user:, commit:, branch_name:, message:, start_branch_name:, start_repository:)
         call_cherry_pick_or_revert(:revert,
-                                   user: user,
-                                   commit: commit,
-                                   branch_name: branch_name,
-                                   message: message,
-                                   start_branch_name: start_branch_name,
-                                   start_repository: start_repository)
+          user: user,
+          commit: commit,
+          branch_name: branch_name,
+          message: message,
+          start_branch_name: start_branch_name,
+          start_repository: start_repository)
       end
 
       def user_rebase(user, rebase_id, branch:, branch_sha:, remote_repository:, remote_branch:)
@@ -279,12 +279,13 @@ module Gitlab
 
       def user_commit_files(
         user, branch_name, commit_message, actions, author_email, author_name,
-        start_branch_name, start_repository)
+        start_branch_name, start_repository
+      )
 
-        req_enum = Enumerator.new do |y|
+        req_enum = Enumerator.new { |y|
           header = user_commit_files_request_header(user, branch_name,
-          commit_message, actions, author_email, author_name,
-          start_branch_name, start_repository)
+            commit_message, actions, author_email, author_name,
+            start_branch_name, start_repository)
 
           y.yield Gitaly::UserCommitFilesRequest.new(header: header)
 
@@ -304,7 +305,7 @@ module Gitlab
               )
             end
           end
-        end
+        }
 
         response = GitalyClient.call(@repository.storage, :operation_service,
           :user_commit_files, req_enum, remote_storage: start_repository.storage)
@@ -328,7 +329,7 @@ module Gitlab
         )
         reader = binary_stringio(patches)
 
-        chunks = Enumerator.new do |chunk|
+        chunks = Enumerator.new { |chunk|
           chunk.yield Gitaly::UserApplyPatchRequest.new(header: header)
 
           until reader.eof?
@@ -336,7 +337,7 @@ module Gitlab
 
             chunk.yield(Gitaly::UserApplyPatchRequest.new(patches: patch_chunk))
           end
-        end
+        }
 
         response = GitalyClient.call(@repository.storage, :operation_service, :user_apply_patch, chunks)
 
@@ -384,7 +385,8 @@ module Gitlab
 
       def user_commit_files_request_header(
         user, branch_name, commit_message, actions, author_email, author_name,
-        start_branch_name, start_repository)
+        start_branch_name, start_repository
+      )
 
         Gitaly::UserCommitFilesRequestHeader.new(
           repository: @gitaly_repo,
@@ -403,7 +405,7 @@ module Gitlab
           action: action[:action].upcase.to_sym,
           file_path: encode_binary(action[:file_path]),
           previous_path: encode_binary(action[:previous_path]),
-          base64_content: action[:encoding] == 'base64',
+          base64_content: action[:encoding] == "base64",
           execute_filemode: !!action[:execute_filemode],
           infer_content: !!action[:infer_content]
         )

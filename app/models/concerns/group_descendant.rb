@@ -22,12 +22,12 @@ module GroupDescendant
     return [] if descendants.empty?
 
     unless descendants.all? { |hierarchy| hierarchy.is_a?(GroupDescendant) }
-      raise ArgumentError.new('element is not a hierarchy')
+      raise ArgumentError.new("element is not a hierarchy")
     end
 
-    all_hierarchies = descendants.map do |descendant|
+    all_hierarchies = descendants.map { |descendant|
       descendant.hierarchy(hierarchy_top, descendants)
-    end
+    }
 
     Gitlab::Utils::MergeHash.merge(all_hierarchies)
   end
@@ -48,22 +48,22 @@ module GroupDescendant
       extras = {
         parent: parent.inspect,
         child: child.inspect,
-        preloaded: preloaded.map(&:full_path)
+        preloaded: preloaded.map(&:full_path),
       }
-      issue_url = 'https://gitlab.com/gitlab-org/gitlab-ce/issues/40785'
+      issue_url = "https://gitlab.com/gitlab-org/gitlab-ce/issues/40785"
 
       Gitlab::Sentry.track_exception(exception, issue_url: issue_url, extra: extras)
     end
 
     if parent.nil? && hierarchy_top.present?
-      raise ArgumentError.new('specified top is not part of the tree')
+      raise ArgumentError.new("specified top is not part of the tree")
     end
 
     if parent && parent != hierarchy_top
       expand_hierarchy_for_child(parent,
-                                 { parent => hierarchy },
-                                 hierarchy_top,
-                                 preloaded)
+        {parent => hierarchy},
+        hierarchy_top,
+        preloaded)
     else
       hierarchy
     end

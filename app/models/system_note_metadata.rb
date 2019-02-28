@@ -20,7 +20,7 @@ class SystemNoteMetadata < ActiveRecord::Base
   ].freeze
 
   validates :note, presence: true
-  validates :action, inclusion: { in: :icon_types }, allow_nil: true
+  validates :action, inclusion: {in: :icon_types}, allow_nil: true
 
   belongs_to :note
 

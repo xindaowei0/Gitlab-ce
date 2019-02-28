@@ -165,7 +165,7 @@ module DeclarativePolicy
 
         condition = Condition.new(name, opts, &value)
 
-        self.own_conditions[name] = condition
+        own_conditions[name] = condition
 
         define_method(:"#{name}?") { condition(name).pass? }
       end
@@ -308,14 +308,14 @@ module DeclarativePolicy
 
     # A list of other policies that we've delegated to (see `Base.delegate`)
     def delegated_policies
-      @delegated_policies ||= self.class.delegations.transform_values do |block|
+      @delegated_policies ||= self.class.delegations.transform_values { |block|
         new_subject = instance_eval(&block)
 
         # never delegate to nil, as that would immediately prevent_all
         next if new_subject.nil?
 
         policy_for(new_subject)
-      end
+      }
     end
 
     def policy_for(other_subject)

@@ -35,7 +35,7 @@ module Gitlab
     def matches
       @matches ||= {
         emails: @text.scan(EMAIL_REGEXP).flatten.uniq,
-        usernames: @text.scan(USERNAME_REGEXP).flatten.uniq
+        usernames: @text.scan(USERNAME_REGEXP).flatten.uniq,
       }
     end
 

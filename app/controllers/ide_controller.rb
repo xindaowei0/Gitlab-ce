@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class IdeController < ApplicationController
-  layout 'fullscreen'
+  layout "fullscreen"
 
   def index
   end

@@ -17,7 +17,7 @@ module ActiveRecord
 
         if source_line
           if defined?(::Rails.root)
-            app_root = "#{::Rails.root}/".freeze
+            app_root = "#{::Rails.root}/"
             source_line = source_line.sub(app_root, "")
           end
 
@@ -26,15 +26,15 @@ module ActiveRecord
       end
 
       def extract_callstack(callstack)
-        line = callstack.find do |frame|
+        line = callstack.find { |frame|
           frame.absolute_path && !ignored_callstack(frame.absolute_path)
-        end
+        }
 
         offending_line = line || callstack.first
         [
           offending_line.path,
           offending_line.lineno,
-          offending_line.label
+          offending_line.label,
         ]
       end
 

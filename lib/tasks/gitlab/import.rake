@@ -11,7 +11,7 @@ namespace :gitlab do
     desc "GitLab | Import bare repositories from repositories -> storages into GitLab project instance"
     task :repos, [:import_path] => :environment do |_t, args|
       unless args.import_path
-        puts 'Please specify an import path that contains the repositories'.color(:red)
+        puts "Please specify an import path that contains the repositories".color(:red)
 
         exit 1
       end

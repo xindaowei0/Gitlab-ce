@@ -36,7 +36,7 @@ module Gitlab
               target_id: target_id,
               target_type: issue.issuable_type,
               created_at: time,
-              updated_at: time
+              updated_at: time,
             }
           end
 

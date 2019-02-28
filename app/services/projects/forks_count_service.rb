@@ -4,7 +4,7 @@ module Projects
   # Service class for getting and caching the number of forks of a project.
   class ForksCountService < Projects::CountService
     def cache_key_name
-      'forks_count'
+      "forks_count"
     end
 
     # rubocop: disable CodeReuse/ActiveRecord

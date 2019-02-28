@@ -16,6 +16,6 @@ class AuditEvent < ActiveRecord::Base
   end
 
   def author_name
-    self.user.name
+    user.name
   end
 end

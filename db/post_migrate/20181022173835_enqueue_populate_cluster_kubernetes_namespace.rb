@@ -4,7 +4,7 @@ class EnqueuePopulateClusterKubernetesNamespace < ActiveRecord::Migration[4.2]
   include Gitlab::Database::MigrationHelpers
 
   DOWNTIME = false
-  MIGRATION = 'PopulateClusterKubernetesNamespaceTable'.freeze
+  MIGRATION = "PopulateClusterKubernetesNamespaceTable"
 
   disable_ddl_transaction!
 

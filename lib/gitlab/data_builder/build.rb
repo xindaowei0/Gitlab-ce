@@ -13,7 +13,7 @@ module Gitlab
         author_url = build_author_url(build.commit, commit)
 
         data = {
-          object_kind: 'build',
+          object_kind: "build",
 
           ref: build.ref,
           tag: build.tag,
@@ -39,7 +39,7 @@ module Gitlab
           user: {
             id: user.try(:id),
             name: user.try(:name),
-            email: user.try(:email)
+            email: user.try(:email),
           },
 
           commit: {
@@ -52,7 +52,7 @@ module Gitlab
             status: commit.status,
             duration: commit.duration,
             started_at: commit.started_at,
-            finished_at: commit.finished_at
+            finished_at: commit.finished_at,
           },
 
           repository: {
@@ -62,8 +62,8 @@ module Gitlab
             homepage: project.web_url,
             git_http_url: project.http_url_to_repo,
             git_ssh_url: project.ssh_url_to_repo,
-            visibility_level: project.visibility_level
-          }
+            visibility_level: project.visibility_level,
+          },
         }
 
         data

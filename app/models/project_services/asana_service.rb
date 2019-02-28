@@ -1,17 +1,17 @@
 # frozen_string_literal: true
 
-require 'asana'
+require "asana"
 
 class AsanaService < Service
   prop_accessor :api_key, :restrict_to_branch
   validates :api_key, presence: true, if: :activated?
 
   def title
-    'Asana'
+    "Asana"
   end
 
   def description
-    'Asana - Teamwork without email'
+    "Asana - Teamwork without email"
   end
 
   def help
@@ -28,27 +28,27 @@ http://app.asana.com/-/account_api'
   end
 
   def self.to_param
-    'asana'
+    "asana"
   end
 
   def fields
     [
       {
-        type: 'text',
-        name: 'api_key',
-        placeholder: 'User Personal Access Token. User must have access to task, all comments will be attributed to this user.',
-        required: true
+        type: "text",
+        name: "api_key",
+        placeholder: "User Personal Access Token. User must have access to task, all comments will be attributed to this user.",
+        required: true,
       },
       {
-        type: 'text',
-        name: 'restrict_to_branch',
-        placeholder: 'Comma-separated list of branches which will be automatically inspected. Leave blank to include all branches.'
-      }
+        type: "text",
+        name: "restrict_to_branch",
+        placeholder: "Comma-separated list of branches which will be automatically inspected. Leave blank to include all branches.",
+      },
     ]
   end
 
   def self.supported_events
-    %w(push)
+    %w[push]
   end
 
   def client

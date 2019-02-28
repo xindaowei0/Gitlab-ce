@@ -5,7 +5,7 @@ class ExternalDiffUploader < GitlabUploader
 
   storage_options Gitlab.config.external_diffs
 
-  alias_method :upload, :model
+  alias upload model
 
   def filename
     "diff-#{model.id}"

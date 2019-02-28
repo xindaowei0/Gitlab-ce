@@ -1,13 +1,13 @@
 # frozen_string_literal: true
 
-require 'fileutils'
+require "fileutils"
 
 module Gitlab
   module RequestProfiler
-    PROFILES_DIR = "#{Gitlab.config.shared.path}/tmp/requests_profiles".freeze
+    PROFILES_DIR = "#{Gitlab.config.shared.path}/tmp/requests_profiles"
 
     def profile_token
-      Rails.cache.fetch('profile-token') do
+      Rails.cache.fetch("profile-token") do
         Devise.friendly_token
       end
     end

@@ -22,11 +22,11 @@ module ContainerRegistry
     end
 
     def v1?
-      manifest && manifest['schemaVersion'] == 1
+      manifest && manifest["schemaVersion"] == 1
     end
 
     def v2?
-      manifest && manifest['schemaVersion'] == 2
+      manifest && manifest["schemaVersion"] == 2
     end
 
     def manifest
@@ -56,10 +56,10 @@ module ContainerRegistry
     end
 
     def config_blob
-      return unless manifest && manifest['config']
+      return unless manifest && manifest["config"]
 
       strong_memoize(:config_blob) do
-        repository.blob(manifest['config'])
+        repository.blob(manifest["config"])
       end
     end
 
@@ -75,7 +75,7 @@ module ContainerRegistry
       return unless config
 
       strong_memoize(:created_at) do
-        DateTime.rfc3339(config['created'])
+        DateTime.rfc3339(config["created"])
       end
     end
 
@@ -83,7 +83,7 @@ module ContainerRegistry
       return unless manifest
 
       strong_memoize(:layers) do
-        layers = manifest['layers'] || manifest['fsLayers']
+        layers = manifest["layers"] || manifest["fsLayers"]
 
         layers.map do |layer|
           repository.blob(layer)

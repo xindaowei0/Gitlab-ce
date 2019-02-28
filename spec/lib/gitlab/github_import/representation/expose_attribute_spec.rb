@@ -1,8 +1,8 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::GithubImport::Representation::ExposeAttribute do
-  it 'defines a getter method that returns an attribute value' do
-    klass = Class.new do
+  it "defines a getter method that returns an attribute value" do
+    klass = Class.new {
       include Gitlab::GithubImport::Representation::ExposeAttribute
 
       expose_attribute :number
@@ -10,9 +10,9 @@ describe Gitlab::GithubImport::Representation::ExposeAttribute do
       attr_reader :attributes
 
       def initialize
-        @attributes = { number: 42 }
+        @attributes = {number: 42}
       end
-    end
+    }
 
     expect(klass.new.number).to eq(42)
   end

@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe VisibilityLevelHelper do
   include ProjectForksHelper
@@ -8,22 +8,22 @@ describe VisibilityLevelHelper do
   let(:personal_snippet) { build(:personal_snippet) }
   let(:project_snippet)  { build(:project_snippet) }
 
-  describe 'visibility_icon_description' do
-    context 'used with a Project' do
-      it 'delegates projects to #project_visibility_icon_description' do
+  describe "visibility_icon_description" do
+    context "used with a Project" do
+      it "delegates projects to #project_visibility_icon_description" do
         expect(visibility_icon_description(project))
           .to match /project/i
       end
 
-      context 'used with a ProjectPresenter' do
-        it 'delegates projects to #project_visibility_icon_description' do
+      context "used with a ProjectPresenter" do
+        it "delegates projects to #project_visibility_icon_description" do
           expect(visibility_icon_description(project.present))
             .to match /project/i
         end
       end
 
-      context 'used with a Group' do
-        it 'delegates groups to #group_visibility_icon_description' do
+      context "used with a Group" do
+        it "delegates groups to #group_visibility_icon_description" do
           expect(visibility_icon_description(group))
             .to match /group/i
         end
@@ -31,25 +31,25 @@ describe VisibilityLevelHelper do
     end
   end
 
-  describe 'visibility_level_description' do
-    context 'used with a Project' do
-      it 'delegates projects to #project_visibility_level_description' do
+  describe "visibility_level_description" do
+    context "used with a Project" do
+      it "delegates projects to #project_visibility_level_description" do
         expect(visibility_level_description(Gitlab::VisibilityLevel::PRIVATE, project))
-            .to match /project/i
+          .to match /project/i
       end
     end
 
-    context 'used with a Group' do
-      it 'delegates groups to #group_visibility_level_description' do
+    context "used with a Group" do
+      it "delegates groups to #group_visibility_level_description" do
         expect(visibility_level_description(Gitlab::VisibilityLevel::PRIVATE, group))
-            .to match /group/i
+          .to match /group/i
       end
     end
 
-    context 'called with a Snippet' do
-      it 'delegates snippets to #snippet_visibility_level_description' do
+    context "called with a Snippet" do
+      it "delegates snippets to #snippet_visibility_level_description" do
         expect(visibility_level_description(Gitlab::VisibilityLevel::INTERNAL, project_snippet))
-            .to match /snippet/i
+          .to match /snippet/i
       end
     end
   end
@@ -57,29 +57,29 @@ describe VisibilityLevelHelper do
   describe "#project_visibility_level_description" do
     it "describes private projects" do
       expect(project_visibility_level_description(Gitlab::VisibilityLevel::PRIVATE))
-            .to eq "Project access must be granted explicitly to each user."
+        .to eq "Project access must be granted explicitly to each user."
     end
 
     it "describes public projects" do
       expect(project_visibility_level_description(Gitlab::VisibilityLevel::PUBLIC))
-            .to eq "The project can be accessed without any authentication."
+        .to eq "The project can be accessed without any authentication."
     end
   end
 
   describe "#snippet_visibility_level_description" do
-    it 'describes visibility only for me' do
+    it "describes visibility only for me" do
       expect(snippet_visibility_level_description(Gitlab::VisibilityLevel::PRIVATE, personal_snippet))
-            .to eq "The snippet is visible only to me."
+        .to eq "The snippet is visible only to me."
     end
 
-    it 'describes visibility for project members' do
+    it "describes visibility for project members" do
       expect(snippet_visibility_level_description(Gitlab::VisibilityLevel::PRIVATE, project_snippet))
-            .to eq "The snippet is visible only to project members."
+        .to eq "The snippet is visible only to project members."
     end
 
-    it 'defaults to personal snippet' do
+    it "defaults to personal snippet" do
       expect(snippet_visibility_level_description(Gitlab::VisibilityLevel::PRIVATE))
-            .to eq "The snippet is visible only to me."
+        .to eq "The snippet is visible only to me."
     end
   end
 
@@ -145,7 +145,7 @@ describe VisibilityLevelHelper do
     describe "project" do
       it "provides correct description for disabled levels" do
         expect(disallowed_visibility_level?(project, Gitlab::VisibilityLevel::PUBLIC)).to be_truthy
-        expect(strip_tags disallowed_visibility_level_description(Gitlab::VisibilityLevel::PUBLIC, project))
+        expect(strip_tags(disallowed_visibility_level_description(Gitlab::VisibilityLevel::PUBLIC, project)))
           .to include "the visibility of #{project.group.name} is internal"
       end
     end
@@ -157,7 +157,7 @@ describe VisibilityLevelHelper do
           .to include "it contains projects with higher visibility", "it contains sub-groups with higher visibility"
 
         expect(disallowed_visibility_level?(subgroup, Gitlab::VisibilityLevel::PUBLIC)).to be_truthy
-        expect(strip_tags disallowed_visibility_level_description(Gitlab::VisibilityLevel::PUBLIC, subgroup))
+        expect(strip_tags(disallowed_visibility_level_description(Gitlab::VisibilityLevel::PUBLIC, subgroup)))
           .to include "the visibility of #{group.name} is internal"
       end
     end

@@ -7,7 +7,7 @@ class CreateClustersApplicationsRunners < ActiveRecord::Migration[4.2]
 
   def up
     create_table :clusters_applications_runners do |t|
-      t.references :cluster, null: false, foreign_key: { on_delete: :cascade }
+      t.references :cluster, null: false, foreign_key: {on_delete: :cascade}
       t.references :runner, references: :ci_runners
       t.index :runner_id
       t.index :cluster_id, unique: true

@@ -3,17 +3,17 @@ class ScheduleMergeRequestDiffMigrationsTakeTwo < ActiveRecord::Migration[4.2]
 
   DOWNTIME = false
   BATCH_SIZE = 500
-  MIGRATION = 'DeserializeMergeRequestDiffsAndCommits'
+  MIGRATION = "DeserializeMergeRequestDiffsAndCommits"
   DELAY_INTERVAL = 10.minutes
 
   disable_ddl_transaction!
 
   class MergeRequestDiff < ActiveRecord::Base
-    self.table_name = 'merge_request_diffs'
+    self.table_name = "merge_request_diffs"
 
     include ::EachBatch
 
-    default_scope { where('st_commits IS NOT NULL OR st_diffs IS NOT NULL') }
+    default_scope { where("st_commits IS NOT NULL OR st_diffs IS NOT NULL") }
   end
 
   # By this point, we assume ScheduleMergeRequestDiffMigrations - the first

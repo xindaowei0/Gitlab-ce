@@ -9,19 +9,19 @@ module Gitlab
       #
       class SuccessWarning < Status::Extended
         def text
-          s_('CiStatusText|passed')
+          s_("CiStatusText|passed")
         end
 
         def label
-          s_('CiStatusLabel|passed with warnings')
+          s_("CiStatusLabel|passed with warnings")
         end
 
         def icon
-          'status_warning'
+          "status_warning"
         end
 
         def group
-          'success_with_warnings'
+          "success_with_warnings"
         end
 
         def self.matches?(subject, user)

@@ -24,18 +24,18 @@ class PushEvent < Event
   delegate :commit_title, to: :push_event_payload
 
   delegate :commit_count, to: :push_event_payload
-  alias_method :commits_count, :commit_count
+  alias commits_count commit_count
 
   # Returns events of pushes that either pushed to an existing ref or created a
   # new one.
   def self.created_or_pushed
     actions = [
       PushEventPayload.actions[:pushed],
-      PushEventPayload.actions[:created]
+      PushEventPayload.actions[:created],
     ]
 
     joins(:push_event_payload)
-      .where(push_event_payloads: { action: actions })
+      .where(push_event_payloads: {action: actions})
   end
 
   # Returns events of pushes to a branch.
@@ -43,15 +43,15 @@ class PushEvent < Event
     ref_type = PushEventPayload.ref_types[:branch]
 
     joins(:push_event_payload)
-      .where(push_event_payloads: { ref_type: ref_type })
+      .where(push_event_payloads: {ref_type: ref_type})
   end
 
   # Returns PushEvent instances for which no merge requests have been created.
   def self.without_existing_merge_requests
     existing_mrs = MergeRequest.except(:order, :where)
       .select(1)
-      .where('merge_requests.source_project_id = events.project_id')
-      .where('merge_requests.source_branch = push_event_payloads.ref')
+      .where("merge_requests.source_project_id = events.project_id")
+      .where("merge_requests.source_branch = push_event_payloads.ref")
       .where(state: :opened)
 
     # For reasons unknown the use of #eager_load will result in the
@@ -60,7 +60,7 @@ class PushEvent < Event
     # executed in order to retrieve the "push_event_association" when the
     # returned PushEvent is used.
     joins(:push_event_payload)
-      .where('NOT EXISTS (?)', existing_mrs)
+      .where("NOT EXISTS (?)", existing_mrs)
       .created_or_pushed
       .branch_events
   end
@@ -97,8 +97,8 @@ class PushEvent < Event
     push_event_payload.ref
   end
 
-  alias_method :branch_name, :ref_name
-  alias_method :tag_name, :ref_name
+  alias branch_name ref_name
+  alias tag_name ref_name
 
   def commit_id
     commit_to || commit_from

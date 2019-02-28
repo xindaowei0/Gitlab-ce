@@ -6,9 +6,9 @@ module RendersBlob
   def blob_json(blob)
     viewer =
       case params[:viewer]
-      when 'rich'
+      when "rich"
         blob.rich_viewer
-      when 'auxiliary'
+      when "auxiliary"
         blob.auxiliary_viewer
       else
         blob.simple_viewer
@@ -17,7 +17,7 @@ module RendersBlob
     return unless viewer
 
     {
-      html: view_to_html_string("projects/blob/_viewer", viewer: viewer, load_async: false)
+      html: view_to_html_string("projects/blob/_viewer", viewer: viewer, load_async: false),
     }
   end
 
@@ -29,6 +29,6 @@ module RendersBlob
   end
 
   def conditionally_expand_blob(blob)
-    blob.expand! if params[:expanded] == 'true'
+    blob.expand! if params[:expanded] == "true"
   end
 end

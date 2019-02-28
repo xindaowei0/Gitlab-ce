@@ -12,7 +12,7 @@ module Gitlab
           :ignore_skip_ci, :save_incompleted,
           :seeds_block, :variables_attributes, :push_options,
           :chat_data
-        ) do
+        ) {
           include Gitlab::Utils::StrongMemoize
 
           def initialize(**params)
@@ -64,7 +64,7 @@ module Gitlab
               project.repository.ambiguous_ref?(origin_ref)
             end
           end
-        end
+        }
       end
     end
   end

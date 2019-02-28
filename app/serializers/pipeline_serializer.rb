@@ -17,11 +17,11 @@ class PipelineSerializer < BaseSerializer
         :artifacts,
         {
           pending_builds: :project,
-          project: [:route, { namespace: :route }],
+          project: [:route, {namespace: :route}],
           artifacts: {
-            project: [:route, { namespace: :route }]
-          }
-        }
+            project: [:route, {namespace: :route}],
+          },
+        },
       ])
     end
 
@@ -40,14 +40,14 @@ class PipelineSerializer < BaseSerializer
   def represent_status(resource)
     return {} unless resource.present?
 
-    data = represent(resource, { only: [{ details: [:status] }] })
+    data = represent(resource, {only: [{details: [:status]}]})
     data.dig(:details, :status) || {}
   end
 
   def represent_stages(resource)
     return {} unless resource.present?
 
-    data = represent(resource, { only: [{ details: [:stages] }], preload: true })
+    data = represent(resource, {only: [{details: [:stages]}], preload: true})
     data.dig(:details, :stages) || []
   end
 end

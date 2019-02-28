@@ -1,14 +1,14 @@
 # frozen_string_literal: true
 
 NO_SPECS_LABELS = %w[backstage Documentation QA].freeze
-NO_NEW_SPEC_MESSAGE = <<~MSG.freeze
-You've made some app changes, but didn't add any tests.
-That's OK as long as you're refactoring existing code,
-but please consider adding any of the %<labels>s labels.
+NO_NEW_SPEC_MESSAGE = <<~MSG
+  You've made some app changes, but didn't add any tests.
+  That's OK as long as you're refactoring existing code,
+  but please consider adding any of the %<labels>s labels.
 MSG
 
 def presented_no_changelog_labels
-  NO_SPECS_LABELS.map { |label| "~#{label}" }.join(', ')
+  NO_SPECS_LABELS.map { |label| "~#{label}" }.join(", ")
 end
 
 has_app_changes = !helper.all_changed_files.grep(%r{\A(ee/)?(app|lib|db/(geo/)?(post_)?migrate)/}).empty?

@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe CommitStatusPresenter do
   let(:project) { create(:project) }
@@ -9,11 +9,11 @@ describe CommitStatusPresenter do
     described_class.new(build)
   end
 
-  it 'inherits from Gitlab::View::Presenter::Delegated' do
+  it "inherits from Gitlab::View::Presenter::Delegated" do
     expect(described_class.superclass).to eq(Gitlab::View::Presenter::Delegated)
   end
 
-  describe 'covers all failure reasons' do
+  describe "covers all failure reasons" do
     let(:message) { presenter.callout_failure_message }
 
     CommitStatus.failure_reasons.keys.each do |failure_reason|
@@ -28,9 +28,9 @@ describe CommitStatusPresenter do
       end
     end
 
-    context 'invalid failure message' do
+    context "invalid failure message" do
       before do
-        expect(build).to receive(:failure_reason) { 'invalid failure message' }
+        expect(build).to receive(:failure_reason) { "invalid failure message" }
       end
 
       it "is an invalid status" do

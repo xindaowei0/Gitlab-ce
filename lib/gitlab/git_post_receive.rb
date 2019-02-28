@@ -21,7 +21,7 @@ module Gitlab
 
       changes.each do |change|
         change.strip!
-        oldrev, newrev, ref = change.split(' ')
+        oldrev, newrev, ref = change.split(" ")
 
         yield oldrev, newrev, ref
       end
@@ -34,14 +34,14 @@ module Gitlab
     end
 
     def utf8_encode_changes(changes)
-      changes.force_encoding('UTF-8')
+      changes.force_encoding("UTF-8")
       return changes if changes.valid_encoding?
 
       # Convert non-UTF-8 branch/tag names to UTF-8 so they can be dumped as JSON.
       detection = CharlockHolmes::EncodingDetector.detect(changes)
       return changes unless detection && detection[:encoding]
 
-      CharlockHolmes::Converter.convert(changes, detection[:encoding], 'UTF-8')
+      CharlockHolmes::Converter.convert(changes, detection[:encoding], "UTF-8")
     end
   end
 end

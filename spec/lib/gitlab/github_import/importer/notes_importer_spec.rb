@@ -1,36 +1,36 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::GithubImport::Importer::NotesImporter do
-  let(:project) { double(:project, id: 4, import_source: 'foo/bar') }
+  let(:project) { double(:project, id: 4, import_source: "foo/bar") }
   let(:client) { double(:client) }
 
   let(:github_comment) do
     double(
       :response,
-      html_url: 'https://github.com/foo/bar/issues/42',
-      user: double(:user, id: 4, login: 'alice'),
-      body: 'Hello world',
+      html_url: "https://github.com/foo/bar/issues/42",
+      user: double(:user, id: 4, login: "alice"),
+      body: "Hello world",
       created_at: Time.zone.now,
       updated_at: Time.zone.now,
       id: 1
     )
   end
 
-  describe '#parallel?' do
-    it 'returns true when running in parallel mode' do
+  describe "#parallel?" do
+    it "returns true when running in parallel mode" do
       importer = described_class.new(project, client)
       expect(importer).to be_parallel
     end
 
-    it 'returns false when running in sequential mode' do
+    it "returns false when running in sequential mode" do
       importer = described_class.new(project, client, parallel: false)
       expect(importer).not_to be_parallel
     end
   end
 
-  describe '#execute' do
-    context 'when running in parallel mode' do
-      it 'imports notes in parallel' do
+  describe "#execute" do
+    context "when running in parallel mode" do
+      it "imports notes in parallel" do
         importer = described_class.new(project, client)
 
         expect(importer).to receive(:parallel_import)
@@ -39,8 +39,8 @@ describe Gitlab::GithubImport::Importer::NotesImporter do
       end
     end
 
-    context 'when running in sequential mode' do
-      it 'imports notes in sequence' do
+    context "when running in sequential mode" do
+      it "imports notes in sequence" do
         importer = described_class.new(project, client, parallel: false)
 
         expect(importer).to receive(:sequential_import)
@@ -50,8 +50,8 @@ describe Gitlab::GithubImport::Importer::NotesImporter do
     end
   end
 
-  describe '#sequential_import' do
-    it 'imports each note in sequence' do
+  describe "#sequential_import" do
+    it "imports each note in sequence" do
       importer = described_class.new(project, client, parallel: false)
       note_importer = double(:note_importer)
 
@@ -74,8 +74,8 @@ describe Gitlab::GithubImport::Importer::NotesImporter do
     end
   end
 
-  describe '#parallel_import' do
-    it 'imports each note in parallel' do
+  describe "#parallel_import" do
+    it "imports each note in parallel" do
       importer = described_class.new(project, client)
 
       allow(importer)
@@ -93,8 +93,8 @@ describe Gitlab::GithubImport::Importer::NotesImporter do
     end
   end
 
-  describe '#id_for_already_imported_cache' do
-    it 'returns the ID of the given note' do
+  describe "#id_for_already_imported_cache" do
+    it "returns the ID of the given note" do
       importer = described_class.new(project, client)
 
       expect(importer.id_for_already_imported_cache(github_comment))
@@ -102,8 +102,8 @@ describe Gitlab::GithubImport::Importer::NotesImporter do
     end
   end
 
-  describe '#collection_options' do
-    it 'returns an empty Hash' do
+  describe "#collection_options" do
+    it "returns an empty Hash" do
       # For large projects (e.g. kubernetes/kubernetes) GitHub's API may produce
       # HTTP 500 errors when using explicit sorting options, regardless of what
       # order you sort in. Not using any sorting options at all allows us to

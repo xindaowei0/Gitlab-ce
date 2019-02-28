@@ -19,36 +19,38 @@ module Banzai
 
       def query
         @query ||= begin
-          src_query = UploaderHelper::VIDEO_EXT.map do |ext|
+          src_query = UploaderHelper::VIDEO_EXT.map { |ext|
             "'.#{ext}' = substring(@src, string-length(@src) - #{ext.size})"
-          end
+          }
 
-          "descendant-or-self::img[not(ancestor::a) and (#{src_query.join(' or ')})]"
+          "descendant-or-self::img[not(ancestor::a) and (#{src_query.join(" or ")})]"
         end
       end
 
       def video_node(doc, element)
         container = doc.document.create_element(
-          'div',
-          class: 'video-container'
+          "div",
+          class: "video-container"
         )
 
         video = doc.document.create_element(
-          'video',
-          src: element['src'],
-          width: '400',
-          controls: true,
-          'data-setup' => '{}',
-          'data-title' => element['title'] || element['alt'])
+          "video",
+          :src => element["src"],
+          :width => "400",
+          :controls => true,
+          "data-setup" => "{}",
+          "data-title" => element["title"] || element["alt"]
+        )
 
         link = doc.document.create_element(
-          'a',
-          element['title'] || element['alt'],
-          href: element['src'],
-          target: '_blank',
-          rel: 'noopener noreferrer',
-          title: "Download '#{element['title'] || element['alt']}'")
-        download_paragraph = doc.document.create_element('p')
+          "a",
+          element["title"] || element["alt"],
+          href: element["src"],
+          target: "_blank",
+          rel: "noopener noreferrer",
+          title: "Download '#{element["title"] || element["alt"]}'"
+        )
+        download_paragraph = doc.document.create_element("p")
         download_paragraph.children = link
 
         container.add_child(video)

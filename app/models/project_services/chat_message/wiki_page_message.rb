@@ -36,7 +36,7 @@ module ChatMessage
         title: "#{user_combined_name} #{action} #{wiki_page_link}",
         subtitle: "in #{project_link}",
         text: title,
-        image: user_avatar
+        image: user_avatar,
       }
     end
 
@@ -47,7 +47,7 @@ module ChatMessage
     end
 
     def description_message
-      [{ text: format(@description), color: attachment_color }]
+      [{text: format(@description), color: attachment_color}]
     end
 
     def project_link

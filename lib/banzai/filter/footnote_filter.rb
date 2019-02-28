@@ -17,8 +17,8 @@ module Banzai
     #
     class FootnoteFilter < HTML::Pipeline::Filter
       INTEGER_PATTERN                 = /\A\d+\z/.freeze
-      FOOTNOTE_ID_PREFIX              = 'fn'.freeze
-      FOOTNOTE_LINK_ID_PREFIX         = 'fnref'.freeze
+      FOOTNOTE_ID_PREFIX              = "fn"
+      FOOTNOTE_LINK_ID_PREFIX         = "fnref"
       FOOTNOTE_LI_REFERENCE_PATTERN   = /\A#{FOOTNOTE_ID_PREFIX}\d+\z/.freeze
       FOOTNOTE_LINK_REFERENCE_PATTERN = /\A#{FOOTNOTE_LINK_ID_PREFIX}\d+\z/.freeze
       FOOTNOTE_START_NUMBER           = 1
@@ -31,7 +31,7 @@ module Banzai
         rand_suffix = "-#{random_number}"
         modified_footnotes = {}
 
-        doc.css('sup > a[id]').each do |link_node|
+        doc.css("sup > a[id]").each do |link_node|
           ref_num       = link_node[:id].delete_prefix(FOOTNOTE_LINK_ID_PREFIX)
           footnote_node = doc.at_css("li[id=#{fn_id(ref_num)}]")
 
@@ -40,7 +40,7 @@ module Banzai
             link_node[:id]   += rand_suffix
 
             # Sanitization stripped off class - add it back in
-            link_node.parent.append_class('footnote-ref')
+            link_node.parent.append_class("footnote-ref")
 
             unless modified_footnotes[ref_num]
               footnote_node[:id] += rand_suffix
@@ -48,7 +48,7 @@ module Banzai
 
               if backref_node
                 backref_node[:href] += rand_suffix
-                backref_node.append_class('footnote-backref')
+                backref_node.append_class("footnote-backref")
               end
 
               modified_footnotes[ref_num] = true

@@ -25,7 +25,7 @@ class Projects::TagsController < Projects::ApplicationController
 
     respond_to do |format|
       format.html
-      format.atom { render layout: 'xml.atom' }
+      format.atom { render layout: "xml.atom" }
     end
   end
   # rubocop: enable CodeReuse/ActiveRecord
@@ -51,7 +51,7 @@ class Projects::TagsController < Projects::ApplicationController
         release_params = {
           tag: params[:tag_name],
           name: params[:tag_name],
-          description: params[:release_description]
+          description: params[:release_description],
         }
 
         Releases::CreateService
@@ -66,7 +66,7 @@ class Projects::TagsController < Projects::ApplicationController
       @error = result[:message]
       @message = params[:message]
       @release_description = params[:release_description]
-      render action: 'new'
+      render action: "new"
     end
   end
 

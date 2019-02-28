@@ -8,22 +8,22 @@ module Gitlab
     module Ansi2html
       # keys represent the trailing digit in color changing command (30-37, 40-47, 90-97. 100-107)
       COLOR = {
-        0 => 'black', # not that this is gray in the intense color table
-        1 => 'red',
-        2 => 'green',
-        3 => 'yellow',
-        4 => 'blue',
-        5 => 'magenta',
-        6 => 'cyan',
-        7 => 'white', # not that this is gray in the dark (aka default) color table
+        0 => "black", # not that this is gray in the intense color table
+        1 => "red",
+        2 => "green",
+        3 => "yellow",
+        4 => "blue",
+        5 => "magenta",
+        6 => "cyan",
+        7 => "white", # not that this is gray in the dark (aka default) color table
       }.freeze
 
       STYLE_SWITCHES = {
-        bold:       0x01,
-        italic:     0x02,
-        underline:  0x04,
-        conceal:    0x08,
-        cross:      0x10
+        bold: 0x01,
+        italic: 0x02,
+        underline: 0x04,
+        conceal: 0x08,
+        cross: 0x10,
       }.freeze
 
       def self.convert(ansi, state = nil)
@@ -31,105 +31,205 @@ module Gitlab
       end
 
       class Converter
-        def on_0(_) reset                              end
+        def on_0(_)
+          reset
+        end
 
-        def on_1(_) enable(STYLE_SWITCHES[:bold])      end
+        def on_1(_)
+          enable(STYLE_SWITCHES[:bold])
+        end
 
-        def on_3(_) enable(STYLE_SWITCHES[:italic])    end
+        def on_3(_)
+          enable(STYLE_SWITCHES[:italic])
+        end
 
-        def on_4(_) enable(STYLE_SWITCHES[:underline]) end
+        def on_4(_)
+          enable(STYLE_SWITCHES[:underline])
+        end
 
-        def on_8(_) enable(STYLE_SWITCHES[:conceal])   end
+        def on_8(_)
+          enable(STYLE_SWITCHES[:conceal])
+        end
 
-        def on_9(_) enable(STYLE_SWITCHES[:cross])     end
+        def on_9(_)
+          enable(STYLE_SWITCHES[:cross])
+        end
 
-        def on_21(_) disable(STYLE_SWITCHES[:bold])      end
+        def on_21(_)
+          disable(STYLE_SWITCHES[:bold])
+        end
 
-        def on_22(_) disable(STYLE_SWITCHES[:bold])      end
+        def on_22(_)
+          disable(STYLE_SWITCHES[:bold])
+        end
 
-        def on_23(_) disable(STYLE_SWITCHES[:italic])    end
+        def on_23(_)
+          disable(STYLE_SWITCHES[:italic])
+        end
 
-        def on_24(_) disable(STYLE_SWITCHES[:underline]) end
+        def on_24(_)
+          disable(STYLE_SWITCHES[:underline])
+        end
 
-        def on_28(_) disable(STYLE_SWITCHES[:conceal])   end
+        def on_28(_)
+          disable(STYLE_SWITCHES[:conceal])
+        end
 
-        def on_29(_) disable(STYLE_SWITCHES[:cross])     end
+        def on_29(_)
+          disable(STYLE_SWITCHES[:cross])
+        end
 
-        def on_30(_) set_fg_color(0) end
+        def on_30(_)
+          set_fg_color(0)
+        end
 
-        def on_31(_) set_fg_color(1) end
+        def on_31(_)
+          set_fg_color(1)
+        end
 
-        def on_32(_) set_fg_color(2) end
+        def on_32(_)
+          set_fg_color(2)
+        end
 
-        def on_33(_) set_fg_color(3) end
+        def on_33(_)
+          set_fg_color(3)
+        end
 
-        def on_34(_) set_fg_color(4) end
+        def on_34(_)
+          set_fg_color(4)
+        end
 
-        def on_35(_) set_fg_color(5) end
+        def on_35(_)
+          set_fg_color(5)
+        end
 
-        def on_36(_) set_fg_color(6) end
+        def on_36(_)
+          set_fg_color(6)
+        end
 
-        def on_37(_) set_fg_color(7) end
+        def on_37(_)
+          set_fg_color(7)
+        end
 
-        def on_38(stack) set_fg_color_256(stack) end
+        def on_38(stack)
+          set_fg_color_256(stack)
+        end
 
-        def on_39(_) set_fg_color(9) end
+        def on_39(_)
+          set_fg_color(9)
+        end
 
-        def on_40(_) set_bg_color(0) end
+        def on_40(_)
+          set_bg_color(0)
+        end
 
-        def on_41(_) set_bg_color(1) end
+        def on_41(_)
+          set_bg_color(1)
+        end
 
-        def on_42(_) set_bg_color(2) end
+        def on_42(_)
+          set_bg_color(2)
+        end
 
-        def on_43(_) set_bg_color(3) end
+        def on_43(_)
+          set_bg_color(3)
+        end
 
-        def on_44(_) set_bg_color(4) end
+        def on_44(_)
+          set_bg_color(4)
+        end
 
-        def on_45(_) set_bg_color(5) end
+        def on_45(_)
+          set_bg_color(5)
+        end
 
-        def on_46(_) set_bg_color(6) end
+        def on_46(_)
+          set_bg_color(6)
+        end
 
-        def on_47(_) set_bg_color(7) end
+        def on_47(_)
+          set_bg_color(7)
+        end
 
-        def on_48(stack) set_bg_color_256(stack) end
+        def on_48(stack)
+          set_bg_color_256(stack)
+        end
 
-        def on_49(_) set_bg_color(9) end
+        def on_49(_)
+          set_bg_color(9)
+        end
 
-        def on_90(_) set_fg_color(0, 'l') end
+        def on_90(_)
+          set_fg_color(0, "l")
+        end
 
-        def on_91(_) set_fg_color(1, 'l') end
+        def on_91(_)
+          set_fg_color(1, "l")
+        end
 
-        def on_92(_) set_fg_color(2, 'l') end
+        def on_92(_)
+          set_fg_color(2, "l")
+        end
 
-        def on_93(_) set_fg_color(3, 'l') end
+        def on_93(_)
+          set_fg_color(3, "l")
+        end
 
-        def on_94(_) set_fg_color(4, 'l') end
+        def on_94(_)
+          set_fg_color(4, "l")
+        end
 
-        def on_95(_) set_fg_color(5, 'l') end
+        def on_95(_)
+          set_fg_color(5, "l")
+        end
 
-        def on_96(_) set_fg_color(6, 'l') end
+        def on_96(_)
+          set_fg_color(6, "l")
+        end
 
-        def on_97(_) set_fg_color(7, 'l') end
+        def on_97(_)
+          set_fg_color(7, "l")
+        end
 
-        def on_99(_) set_fg_color(9, 'l') end
+        def on_99(_)
+          set_fg_color(9, "l")
+        end
 
-        def on_100(_) set_bg_color(0, 'l') end
+        def on_100(_)
+          set_bg_color(0, "l")
+        end
 
-        def on_101(_) set_bg_color(1, 'l') end
+        def on_101(_)
+          set_bg_color(1, "l")
+        end
 
-        def on_102(_) set_bg_color(2, 'l') end
+        def on_102(_)
+          set_bg_color(2, "l")
+        end
 
-        def on_103(_) set_bg_color(3, 'l') end
+        def on_103(_)
+          set_bg_color(3, "l")
+        end
 
-        def on_104(_) set_bg_color(4, 'l') end
+        def on_104(_)
+          set_bg_color(4, "l")
+        end
 
-        def on_105(_) set_bg_color(5, 'l') end
+        def on_105(_)
+          set_bg_color(5, "l")
+        end
 
-        def on_106(_) set_bg_color(6, 'l') end
+        def on_106(_)
+          set_bg_color(6, "l")
+        end
 
-        def on_107(_) set_bg_color(7, 'l') end
+        def on_107(_)
+          set_bg_color(7, "l")
+        end
 
-        def on_109(_) set_bg_color(9, 'l') end
+        def on_109(_)
+          set_bg_color(9, "l")
+        end
 
         attr_accessor :offset, :n_open_tags, :fg_color, :bg_color, :style_mask
 
@@ -166,9 +266,9 @@ module Gitlab
               elsif s.scan(/\e(([@-_])(.*?)?)?$/)
                 break
               elsif s.scan(/</)
-                @out << '&lt;'
+                @out << "&lt;"
               elsif s.scan(/\r?\n/)
-                @out << '<br>'
+                @out << "<br>"
               else
                 @out << s.scan(/./m)
               end
@@ -196,18 +296,18 @@ module Gitlab
           section = scanner[3]
           line = scanner.matched[0...-5] # strips \r\033[0K
 
-          @out << %{<div class="hidden" data-action="#{action}" data-timestamp="#{timestamp}" data-section="#{section}">#{line}</div>}
+          @out << %(<div class="hidden" data-action="#{action}" data-timestamp="#{timestamp}" data-section="#{section}">#{line}</div>)
         end
 
         def handle_sequence(scanner)
           indicator = scanner[1]
-          commands = scanner[2].split ';'
+          commands = scanner[2].split ";"
           terminator = scanner[3]
 
           # We are only interested in color and text style changes - triggered by
           # sequences starting with '\e[' and ending with 'm'. Any other control
           # sequence gets stripped (including stuff like "delete last line")
-          return unless indicator == '[' && terminator == 'm'
+          return unless indicator == "[" && terminator == "m"
 
           close_open_tags
 
@@ -224,8 +324,8 @@ module Gitlab
         def evaluate_command_stack(stack)
           return unless command = stack.shift
 
-          if self.respond_to?("on_#{command}", true)
-            self.__send__("on_#{command}", stack) # rubocop:disable GitlabSecurity/PublicSend
+          if respond_to?("on_#{command}", true)
+            __send__("on_#{command}", stack) # rubocop:disable GitlabSecurity/PublicSend
           end
 
           evaluate_command_stack(stack)
@@ -253,13 +353,13 @@ module Gitlab
 
           return if css_classes.empty?
 
-          @out << %{<span class="#{css_classes.join(' ')}">}
+          @out << %(<span class="#{css_classes.join(" ")}">)
           @n_open_tags += 1
         end
 
         def close_open_tags
           while @n_open_tags > 0
-            @out << %{</span>}
+            @out << %(</span>)
             @n_open_tags -= 1
           end
         end
@@ -267,15 +367,14 @@ module Gitlab
         def reset_state
           @offset = 0
           @n_open_tags = 0
-          @out = +''
+          @out = +""
           reset
         end
 
         def state
-          state = STATE_PARAMS.inject({}) do |h, param|
+          state = STATE_PARAMS.each_with_object({}) { |param, h|
             h[param] = send(param) # rubocop:disable GitlabSecurity/PublicSend
-            h
-          end
+          }
           Base64.urlsafe_encode64(state.to_json)
         end
 
@@ -343,7 +442,7 @@ module Gitlab
         end
 
         def get_color_class(segments)
-          [segments].flatten.compact.join('-')
+          [segments].flatten.compact.join("-")
         end
       end
     end

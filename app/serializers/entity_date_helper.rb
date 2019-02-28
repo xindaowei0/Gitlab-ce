@@ -5,9 +5,9 @@ module EntityDateHelper
   include ActionView::Helpers::TagHelper
 
   def interval_in_words(diff)
-    return 'Not started' unless diff
+    return "Not started" unless diff
 
-    distance_of_time_in_words(Time.now, diff, scope: 'datetime.time_ago_in_words')
+    distance_of_time_in_words(Time.now, diff, scope: "datetime.time_ago_in_words")
   end
 
   # Converts seconds into a hash such as:
@@ -19,7 +19,7 @@ module EntityDateHelper
   def distance_of_time_as_hash(diff)
     diff = diff.abs.floor
 
-    return { seconds: 0 } if diff == 0
+    return {seconds: 0} if diff == 0
 
     mins = (diff / 60).floor
     seconds = diff % 60
@@ -46,9 +46,9 @@ module EntityDateHelper
   # If start date is provided and elapsed, with no due date, it returns "# days elapsed"
   def remaining_days_in_words(due_date, start_date = nil)
     if due_date&.past?
-      content_tag(:strong, 'Past due')
+      content_tag(:strong, "Past due")
     elsif start_date&.future?
-      content_tag(:strong, 'Upcoming')
+      content_tag(:strong, "Upcoming")
     elsif due_date
       is_upcoming = (due_date - Date.today).to_i > 0
       time_ago = time_ago_in_words(due_date)
@@ -65,7 +65,7 @@ module EntityDateHelper
       "#{content} #{remaining_or_ago}".html_safe
     elsif start_date&.past?
       days = (Date.today - start_date).to_i
-      "#{content_tag(:strong, days)} #{'day'.pluralize(days)} elapsed".html_safe
+      "#{content_tag(:strong, days)} #{"day".pluralize(days)} elapsed".html_safe
     end
   end
 end

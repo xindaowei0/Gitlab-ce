@@ -14,7 +14,7 @@ module Gitlab
         # callbacks or validation rules, as doing this wouldn't scale when
         # importing very large projects.
         result = Gitlab::Database
-                 .bulk_insert(relation.table_name, [attributes], return_ids: true)
+          .bulk_insert(relation.table_name, [attributes], return_ids: true)
 
         # MySQL doesn't support returning the IDs of a bulk insert in a way that
         # is not a pain, so in this case we'll issue an extra query instead.

@@ -103,7 +103,7 @@ module ActiveRecord
     end
 
     def build_with(arel)
-      with_statements = with_values.flat_map do |with_value|
+      with_statements = with_values.flat_map { |with_value|
         case with_value
         when String
           with_value
@@ -120,7 +120,7 @@ module ActiveRecord
         when Arel::Nodes::As
           with_value
         end
-      end
+      }
 
       unless with_statements.empty?
         if recursive_value

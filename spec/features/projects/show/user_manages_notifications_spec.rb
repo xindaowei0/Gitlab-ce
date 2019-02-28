@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'Projects > Show > User manages notifications', :js do
+describe "Projects > Show > User manages notifications", :js do
   let(:project) { create(:project, :public, :repository) }
 
   before do
@@ -9,20 +9,20 @@ describe 'Projects > Show > User manages notifications', :js do
   end
 
   def click_notifications_button
-    first('.notifications-btn').click
+    first(".notifications-btn").click
   end
 
-  it 'changes the notification setting' do
+  it "changes the notification setting" do
     click_notifications_button
-    click_link 'On mention'
+    click_link "On mention"
 
     wait_for_requests
 
     click_notifications_button
-    expect(find('.update-notification.is-active')).to have_content('On mention')
+    expect(find(".update-notification.is-active")).to have_content("On mention")
   end
 
-  context 'custom notification settings' do
+  context "custom notification settings" do
     let(:email_events) do
       [
         :new_note,
@@ -38,15 +38,15 @@ describe 'Projects > Show > User manages notifications', :js do
         :reassign_merge_request,
         :merge_merge_request,
         :failed_pipeline,
-        :success_pipeline
+        :success_pipeline,
       ]
     end
 
-    it 'shows notification settings checkbox' do
+    it "shows notification settings checkbox" do
       click_notifications_button
       page.find('a[data-notification-level="custom"]').click
 
-      page.within('.custom-notifications-form') do
+      page.within(".custom-notifications-form") do
         email_events.each do |event_name|
           expect(page).to have_selector("input[name='notification_setting[#{event_name}]']")
         end

@@ -6,14 +6,14 @@ module Mentionable
 
     def self.reference_pattern(link_patterns, issue_pattern)
       Regexp.union(link_patterns,
-                   issue_pattern,
-                   *other_patterns)
+        issue_pattern,
+        *other_patterns)
     end
 
     def self.other_patterns
       [
         Commit.reference_pattern,
-        MergeRequest.reference_pattern
+        MergeRequest.reference_pattern,
       ]
     end
 
@@ -28,7 +28,7 @@ module Mentionable
     def self.external_pattern
       strong_memoize(:external_pattern) do
         issue_pattern = IssueTrackerService.reference_pattern
-        link_patterns = URI.regexp(%w(http https))
+        link_patterns = URI.regexp(%w[http https])
         reference_pattern(link_patterns, issue_pattern)
       end
     end

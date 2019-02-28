@@ -3,7 +3,7 @@
 module SystemCheck
   module App
     class ProjectsHaveNamespaceCheck < SystemCheck::BaseCheck
-      set_name 'Projects have namespace:'
+      set_name "Projects have namespace:"
       set_skip_reason "can't check, you have no projects"
 
       def skip?
@@ -11,15 +11,15 @@ module SystemCheck
       end
 
       def multi_check
-        $stdout.puts ''
+        $stdout.puts ""
 
         Project.find_each(batch_size: 100) do |project|
           $stdout.print sanitized_message(project)
 
           if project.namespace
-            $stdout.puts 'yes'.color(:green)
+            $stdout.puts "yes".color(:green)
           else
-            $stdout.puts 'no'.color(:red)
+            $stdout.puts "no".color(:red)
             show_error
           end
         end

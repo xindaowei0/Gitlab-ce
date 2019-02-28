@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Ci::ArchiveTracesCronWorker do
   subject { described_class.new.perform }
@@ -7,7 +7,7 @@ describe Ci::ArchiveTracesCronWorker do
     stub_feature_flags(ci_enable_live_trace: true)
   end
 
-  shared_examples_for 'archives trace' do
+  shared_examples_for "archives trace" do
     it do
       subject
 
@@ -16,7 +16,7 @@ describe Ci::ArchiveTracesCronWorker do
     end
   end
 
-  shared_examples_for 'does not archive trace' do
+  shared_examples_for "does not archive trace" do
     it do
       subject
 
@@ -25,23 +25,23 @@ describe Ci::ArchiveTracesCronWorker do
     end
   end
 
-  context 'when a job succeeded' do
+  context "when a job succeeded" do
     let!(:build) { create(:ci_build, :success, :trace_live) }
 
-    it_behaves_like 'archives trace'
+    it_behaves_like "archives trace"
 
-    it 'executes service' do
+    it "executes service" do
       expect_any_instance_of(Ci::ArchiveTraceService)
         .to receive(:execute).with(build)
 
       subject
     end
 
-    context 'when a trace had already been archived' do
+    context "when a trace had already been archived" do
       let!(:build) { create(:ci_build, :success, :trace_live, :trace_artifact) }
       let!(:build2) { create(:ci_build, :success, :trace_live) }
 
-      it 'continues to archive live traces' do
+      it "continues to archive live traces" do
         subject
 
         build2.reload
@@ -49,15 +49,15 @@ describe Ci::ArchiveTracesCronWorker do
       end
     end
 
-    context 'when an unexpected exception happened during archiving' do
+    context "when an unexpected exception happened during archiving" do
       let!(:build) { create(:ci_build, :success, :trace_live) }
 
       before do
         allow(Gitlab::Sentry).to receive(:track_exception)
-        allow_any_instance_of(Gitlab::Ci::Trace).to receive(:archive!).and_raise('Unexpected error')
+        allow_any_instance_of(Gitlab::Ci::Trace).to receive(:archive!).and_raise("Unexpected error")
       end
 
-      it 'puts a log' do
+      it "puts a log" do
         expect(Rails.logger).to receive(:error).with("Failed to archive trace. id: #{build.id} message: Unexpected error")
 
         subject
@@ -65,15 +65,15 @@ describe Ci::ArchiveTracesCronWorker do
     end
   end
 
-  context 'when a job was cancelled' do
+  context "when a job was cancelled" do
     let!(:build) { create(:ci_build, :canceled, :trace_live) }
 
-    it_behaves_like 'archives trace'
+    it_behaves_like "archives trace"
   end
 
-  context 'when a job is running' do
+  context "when a job is running" do
     let!(:build) { create(:ci_build, :running, :trace_live) }
 
-    it_behaves_like 'does not archive trace'
+    it_behaves_like "does not archive trace"
   end
 end

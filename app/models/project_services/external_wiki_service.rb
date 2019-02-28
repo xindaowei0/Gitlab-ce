@@ -6,31 +6,35 @@ class ExternalWikiService < Service
   validates :external_wiki_url, presence: true, public_url: true, if: :activated?
 
   def title
-    'External Wiki'
+    "External Wiki"
   end
 
   def description
-    'Replaces the link to the internal wiki with a link to an external wiki.'
+    "Replaces the link to the internal wiki with a link to an external wiki."
   end
 
   def self.to_param
-    'external_wiki'
+    "external_wiki"
   end
 
   def fields
     [
-      { type: 'text', name: 'external_wiki_url', placeholder: 'The URL of the external Wiki', required: true }
+      {type: "text", name: "external_wiki_url", placeholder: "The URL of the external Wiki", required: true},
     ]
   end
 
   def execute(_data)
-    @response = Gitlab::HTTP.get(properties['external_wiki_url'], verify: true) rescue nil
+    @response = begin
+                  Gitlab::HTTP.get(properties["external_wiki_url"], verify: true)
+                rescue
+                  nil
+                end
     if @response != 200
       nil
     end
   end
 
   def self.supported_events
-    %w()
+    %w[]
   end
 end

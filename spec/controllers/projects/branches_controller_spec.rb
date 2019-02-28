@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Projects::BranchesController do
   let(:project)   { create(:project, :repository) }
@@ -9,8 +9,8 @@ describe Projects::BranchesController do
     project.add_maintainer(user)
     project.add_developer(user)
 
-    allow(project).to receive(:branches).and_return(['master', 'foo/bar/baz'])
-    allow(project).to receive(:tags).and_return(['v1.0.0', 'v2.0.0'])
+    allow(project).to receive(:branches).and_return(["master", "foo/bar/baz"])
+    allow(project).to receive(:tags).and_return(["v1.0.0", "v2.0.0"])
     controller.instance_variable_set(:@project, project)
   end
 
@@ -22,18 +22,18 @@ describe Projects::BranchesController do
         sign_in(user)
 
         post :create,
-             params: {
-               namespace_id: project.namespace,
-               project_id: project,
-               branch_name: branch,
-               ref: ref
-             }
+          params: {
+            namespace_id: project.namespace,
+            project_id: project,
+            branch_name: branch,
+            ref: ref,
+          }
       end
 
       context "valid branch name, valid source" do
         let(:branch) { "merge_branch" }
         let(:ref) { "master" }
-        it 'redirects' do
+        it "redirects" do
           expect(subject)
             .to redirect_to("/#{project.full_path}/tree/merge_branch")
         end
@@ -42,7 +42,7 @@ describe Projects::BranchesController do
       context "invalid branch name, valid ref" do
         let(:branch) { "<script>alert('merge');</script>" }
         let(:ref) { "master" }
-        it 'redirects' do
+        it "redirects" do
           expect(subject)
             .to redirect_to("/#{project.full_path}/tree/alert('merge');")
         end
@@ -51,20 +51,20 @@ describe Projects::BranchesController do
       context "valid branch name, invalid ref" do
         let(:branch) { "merge_branch" }
         let(:ref) { "<script>alert('ref');</script>" }
-        it { is_expected.to render_template('new') }
+        it { is_expected.to render_template("new") }
       end
 
       context "invalid branch name, invalid ref" do
         let(:branch) { "<script>alert('merge');</script>" }
         let(:ref) { "<script>alert('ref');</script>" }
-        it { is_expected.to render_template('new') }
+        it { is_expected.to render_template("new") }
       end
 
       context "valid branch name with encoded slashes" do
         let(:branch) { "feature%2Ftest" }
         let(:ref) { "<script>alert('ref');</script>" }
-        it { is_expected.to render_template('new') }
-        it { project.repository.branch_exists?('feature/test') }
+        it { is_expected.to render_template("new") }
+        it { project.repository.branch_exists?("feature/test") }
       end
     end
 
@@ -76,89 +76,89 @@ describe Projects::BranchesController do
         sign_in(user)
       end
 
-      it 'redirects' do
+      it "redirects" do
         post :create,
-             params: {
-               namespace_id: project.namespace,
-               project_id: project,
-               branch_name: branch,
-               issue_iid: issue.iid
-             }
+          params: {
+            namespace_id: project.namespace,
+            project_id: project,
+            branch_name: branch,
+            issue_iid: issue.iid,
+          }
 
         expect(subject)
           .to redirect_to("/#{project.full_path}/tree/1-feature-branch")
       end
 
-      it 'posts a system note' do
+      it "posts a system note" do
         expect(SystemNoteService).to receive(:new_issue_branch).with(issue, project, user, "1-feature-branch")
 
         post :create,
-             params: {
-               namespace_id: project.namespace,
-               project_id: project,
-               branch_name: branch,
-               issue_iid: issue.iid
-             }
+          params: {
+            namespace_id: project.namespace,
+            project_id: project,
+            branch_name: branch,
+            issue_iid: issue.iid,
+          }
       end
 
-      context 'repository-less project' do
+      context "repository-less project" do
         let(:project) { create :project }
 
-        it 'redirects to newly created branch' do
-          result = { status: :success, branch: double(name: branch) }
+        it "redirects to newly created branch" do
+          result = {status: :success, branch: double(name: branch)}
 
           expect_any_instance_of(CreateBranchService).to receive(:execute).and_return(result)
           expect(SystemNoteService).to receive(:new_issue_branch).and_return(true)
 
           post :create,
-               params: {
-                 namespace_id: project.namespace.to_param,
-                 project_id: project.to_param,
-                 branch_name: branch,
-                 issue_iid: issue.iid
-               }
+            params: {
+              namespace_id: project.namespace.to_param,
+              project_id: project.to_param,
+              branch_name: branch,
+              issue_iid: issue.iid,
+            }
 
           expect(response).to redirect_to project_tree_path(project, branch)
         end
 
-        shared_examples 'same behavior between KubernetesService and Platform::Kubernetes' do
-          it 'redirects to autodeploy setup page' do
-            result = { status: :success, branch: double(name: branch) }
+        shared_examples "same behavior between KubernetesService and Platform::Kubernetes" do
+          it "redirects to autodeploy setup page" do
+            result = {status: :success, branch: double(name: branch)}
 
             expect_any_instance_of(CreateBranchService).to receive(:execute).and_return(result)
             expect(SystemNoteService).to receive(:new_issue_branch).and_return(true)
 
             post :create,
-                 params: {
-                   namespace_id: project.namespace.to_param,
-                   project_id: project.to_param,
-                   branch_name: branch,
-                   issue_iid: issue.iid
-                 }
+              params: {
+                namespace_id: project.namespace.to_param,
+                project_id: project.to_param,
+                branch_name: branch,
+                issue_iid: issue.iid,
+              }
 
             expect(response.location).to include(project_new_blob_path(project, branch))
             expect(response).to have_gitlab_http_status(302)
           end
         end
 
-        context 'when user configured kubernetes from Integration > Kubernetes' do
+        context "when user configured kubernetes from Integration > Kubernetes" do
           before do
             project.services << build(:kubernetes_service)
           end
 
-          it_behaves_like 'same behavior between KubernetesService and Platform::Kubernetes'
+          it_behaves_like "same behavior between KubernetesService and Platform::Kubernetes"
         end
 
-        context 'when user configured kubernetes from CI/CD > Clusters' do
+        context "when user configured kubernetes from CI/CD > Clusters" do
           before do
             create(:cluster, :provided_by_gcp, projects: [project])
           end
 
-          it_behaves_like 'same behavior between KubernetesService and Platform::Kubernetes'
+          it_behaves_like "same behavior between KubernetesService and Platform::Kubernetes"
         end
 
-        it 'redirects to autodeploy setup page' do
-          result = { status: :success, branch: double(name: branch) }
+        it "redirects to autodeploy setup page" do
+          result = {status: :success, branch: double(name: branch)}
 
           create(:cluster, :provided_by_gcp, projects: [project])
 
@@ -166,35 +166,35 @@ describe Projects::BranchesController do
           expect(SystemNoteService).to receive(:new_issue_branch).and_return(true)
 
           post :create,
-               params: {
-                namespace_id: project.namespace.to_param,
-                project_id: project.to_param,
-                branch_name: branch,
-                issue_iid: issue.iid
-               }
+            params: {
+              namespace_id: project.namespace.to_param,
+              project_id: project.to_param,
+              branch_name: branch,
+              issue_iid: issue.iid,
+            }
 
           expect(response.location).to include(project_new_blob_path(project, branch))
           expect(response).to have_gitlab_http_status(302)
         end
       end
 
-      context 'when create branch service fails' do
+      context "when create branch service fails" do
         let(:branch) { "./invalid-branch-name" }
 
         it "doesn't post a system note" do
           expect(SystemNoteService).not_to receive(:new_issue_branch)
 
           post :create,
-               params: {
-                namespace_id: project.namespace,
-                project_id: project,
-                branch_name: branch,
-                issue_iid: issue.iid
-               }
+            params: {
+              namespace_id: project.namespace,
+              project_id: project,
+              branch_name: branch,
+              issue_iid: issue.iid,
+            }
         end
       end
 
-      context 'without issue feature access' do
+      context "without issue feature access" do
         before do
           project.update!(visibility_level: Gitlab::VisibilityLevel::PUBLIC)
           project.project_feature.update!(issues_access_level: ProjectFeature::PRIVATE)
@@ -205,38 +205,38 @@ describe Projects::BranchesController do
           expect(SystemNoteService).not_to receive(:new_issue_branch)
 
           post :create,
-               params: {
-                namespace_id: project.namespace,
-                project_id: project,
-                branch_name: branch,
-                issue_iid: issue.iid
-               }
+            params: {
+              namespace_id: project.namespace,
+              project_id: project,
+              branch_name: branch,
+              issue_iid: issue.iid,
+            }
         end
       end
     end
   end
 
-  describe 'POST create with JSON format' do
+  describe "POST create with JSON format" do
     before do
       sign_in(user)
     end
 
-    context 'with valid params' do
-      it 'returns a successful 200 response' do
-        create_branch name: 'my-branch', ref: 'master'
+    context "with valid params" do
+      it "returns a successful 200 response" do
+        create_branch name: "my-branch", ref: "master"
 
         expect(response).to have_gitlab_http_status(200)
       end
 
-      it 'returns the created branch' do
-        create_branch name: 'my-branch', ref: 'master'
+      it "returns the created branch" do
+        create_branch name: "my-branch", ref: "master"
 
-        expect(response).to match_response_schema('branch')
+        expect(response).to match_response_schema("branch")
       end
     end
 
-    context 'with invalid params' do
-      it 'returns an unprocessable entity 422 response' do
+    context "with invalid params" do
+      it "returns an unprocessable entity 422 response" do
         create_branch name: "<script>alert('merge');</script>", ref: "<script>alert('ref');</script>"
 
         expect(response).to have_gitlab_http_status(422)
@@ -245,13 +245,13 @@ describe Projects::BranchesController do
 
     def create_branch(name:, ref:)
       post :create,
-           format: :json,
-           params: {
-             namespace_id: project.namespace.to_param,
-             project_id: project.to_param,
-             branch_name: name,
-             ref: ref
-           }
+        format: :json,
+        params: {
+          namespace_id: project.namespace.to_param,
+          project_id: project.to_param,
+          branch_name: name,
+          ref: ref,
+        }
     end
   end
 
@@ -262,14 +262,14 @@ describe Projects::BranchesController do
       sign_in(user)
     end
 
-    it 'returns 303' do
+    it "returns 303" do
       post :destroy,
-           format: :html,
-           params: {
-             id: 'foo/bar/baz',
-             namespace_id: project.namespace,
-             project_id: project
-           }
+        format: :html,
+        params: {
+          id: "foo/bar/baz",
+          namespace_id: project.namespace,
+          project_id: project,
+        }
 
       expect(response).to have_gitlab_http_status(303)
     end
@@ -282,15 +282,15 @@ describe Projects::BranchesController do
       sign_in(user)
 
       post :destroy,
-           format: format,
-           params: {
-             id: branch,
-             namespace_id: project.namespace,
-             project_id: project
-           }
+        format: format,
+        params: {
+          id: branch,
+          namespace_id: project.namespace,
+          project_id: project,
+        }
     end
 
-    context 'as JS' do
+    context "as JS" do
       let(:branch) { "feature" }
       let(:format) { :js }
 
@@ -323,56 +323,56 @@ describe Projects::BranchesController do
       end
     end
 
-    context 'as JSON' do
+    context "as JSON" do
       let(:branch) { "feature" }
       let(:format) { :json }
 
-      context 'valid branch name, valid source' do
+      context "valid branch name, valid source" do
         let(:branch) { "feature" }
 
-        it 'returns JSON response with message' do
-          expect(json_response).to eql("message" => 'Branch was deleted')
+        it "returns JSON response with message" do
+          expect(json_response).to eql("message" => "Branch was deleted")
         end
 
         it { expect(response).to have_gitlab_http_status(200) }
       end
 
-      context 'valid branch name with unencoded slashes' do
+      context "valid branch name with unencoded slashes" do
         let(:branch) { "improve/awesome" }
 
-        it 'returns JSON response with message' do
-          expect(json_response).to eql('message' => 'Branch was deleted')
+        it "returns JSON response with message" do
+          expect(json_response).to eql("message" => "Branch was deleted")
         end
 
         it { expect(response).to have_gitlab_http_status(200) }
       end
 
       context "valid branch name with encoded slashes" do
-        let(:branch) { 'improve%2Fawesome' }
+        let(:branch) { "improve%2Fawesome" }
 
-        it 'returns JSON response with message' do
-          expect(json_response).to eql('message' => 'Branch was deleted')
+        it "returns JSON response with message" do
+          expect(json_response).to eql("message" => "Branch was deleted")
         end
 
         it { expect(response).to have_gitlab_http_status(200) }
       end
 
-      context 'invalid branch name, valid ref' do
-        let(:branch) { 'no-branch' }
+      context "invalid branch name, valid ref" do
+        let(:branch) { "no-branch" }
 
-        it 'returns JSON response with message' do
-          expect(json_response).to eql('message' => 'No such branch')
+        it "returns JSON response with message" do
+          expect(json_response).to eql("message" => "No such branch")
         end
 
         it { expect(response).to have_gitlab_http_status(404) }
       end
     end
 
-    context 'as HTML' do
+    context "as HTML" do
       let(:branch) { "feature" }
       let(:format) { :html }
 
-      it 'redirects to branches path' do
+      it "redirects to branches path" do
         expect(response)
           .to redirect_to(project_branches_path(project))
       end
@@ -382,36 +382,36 @@ describe Projects::BranchesController do
   describe "DELETE destroy_all_merged" do
     def destroy_all_merged
       delete :destroy_all_merged,
-             params: {
-               namespace_id: project.namespace,
-               project_id: project
-             }
+        params: {
+          namespace_id: project.namespace,
+          project_id: project,
+        }
     end
 
-    context 'when user is allowed to push' do
+    context "when user is allowed to push" do
       before do
         sign_in(user)
       end
 
-      it 'redirects to branches' do
+      it "redirects to branches" do
         destroy_all_merged
 
         expect(response).to redirect_to project_branches_path(project)
       end
 
-      it 'starts worker to delete merged branches' do
+      it "starts worker to delete merged branches" do
         expect_any_instance_of(DeleteMergedBranchesService).to receive(:async_execute)
 
         destroy_all_merged
       end
     end
 
-    context 'when user is not allowed to push' do
+    context "when user is not allowed to push" do
       before do
         sign_in(developer)
       end
 
-      it 'responds with status 404' do
+      it "responds with status 404" do
         destroy_all_merged
 
         expect(response).to have_gitlab_http_status(404)
@@ -426,20 +426,20 @@ describe Projects::BranchesController do
       sign_in(user)
     end
 
-    context 'when rendering a JSON format' do
-      it 'filters branches by name' do
+    context "when rendering a JSON format" do
+      it "filters branches by name" do
         get :index,
-            format: :json,
-            params: {
-              namespace_id: project.namespace,
-              project_id: project,
-              search: 'master'
-            }
+          format: :json,
+          params: {
+            namespace_id: project.namespace,
+            project_id: project,
+            search: "master",
+          }
 
         parsed_response = JSON.parse(response.body)
 
         expect(parsed_response.length).to eq 1
-        expect(parsed_response.first).to eq 'master'
+        expect(parsed_response.first).to eq "master"
       end
     end
 
@@ -447,73 +447,73 @@ describe Projects::BranchesController do
     # `RequestStore.active?` in GitalyClient.enforce_gitaly_request_limits
     # And the main goal of this test is making sure TooManyInvocationsError
     # was not raised whenever the cache is enabled yet cold.
-    context 'when cache is enabled yet cold', :request_store do
-      it 'return with a status 200' do
+    context "when cache is enabled yet cold", :request_store do
+      it "return with a status 200" do
         get :index,
-            format: :html,
-            params: {
-              namespace_id: project.namespace,
-              project_id: project,
-              state: 'all'
-            }
+          format: :html,
+          params: {
+            namespace_id: project.namespace,
+            project_id: project,
+            state: "all",
+          }
 
         expect(response).to have_gitlab_http_status(200)
       end
     end
 
-    context 'when branch contains an invalid UTF-8 sequence' do
+    context "when branch contains an invalid UTF-8 sequence" do
       before do
         project.repository.create_branch("wrong-\xE5-utf8-sequence")
       end
 
-      it 'return with a status 200' do
+      it "return with a status 200" do
         get :index,
-            format: :html,
-            params: {
-              namespace_id: project.namespace,
-              project_id: project,
-              state: 'all'
-            }
+          format: :html,
+          params: {
+            namespace_id: project.namespace,
+            project_id: project,
+            state: "all",
+          }
 
         expect(response).to have_gitlab_http_status(200)
       end
     end
 
-    context 'when deprecated sort/search/page parameters are specified' do
-      it 'returns with a status 301 when sort specified' do
+    context "when deprecated sort/search/page parameters are specified" do
+      it "returns with a status 301 when sort specified" do
         get :index,
-            format: :html,
-            params: {
-              namespace_id: project.namespace,
-              project_id: project,
-              sort: 'updated_asc'
-            }
+          format: :html,
+          params: {
+            namespace_id: project.namespace,
+            project_id: project,
+            sort: "updated_asc",
+          }
 
-        expect(response).to redirect_to project_branches_filtered_path(project, state: 'all')
+        expect(response).to redirect_to project_branches_filtered_path(project, state: "all")
       end
 
-      it 'returns with a status 301 when search specified' do
+      it "returns with a status 301 when search specified" do
         get :index,
-            format: :html,
-            params: {
-              namespace_id: project.namespace,
-              project_id: project,
-              search: 'feature'
-            }
+          format: :html,
+          params: {
+            namespace_id: project.namespace,
+            project_id: project,
+            search: "feature",
+          }
 
-        expect(response).to redirect_to project_branches_filtered_path(project, state: 'all')
+        expect(response).to redirect_to project_branches_filtered_path(project, state: "all")
       end
 
-      it 'returns with a status 301 when page specified' do
+      it "returns with a status 301 when page specified" do
         get :index,
-            format: :html,
-            params: {
-              namespace_id: project.namespace,
-              project_id: project,
-              page: 2
-            }
+          format: :html,
+          params: {
+            namespace_id: project.namespace,
+            project_id: project,
+            page: 2,
+          }
 
-        expect(response).to redirect_to project_branches_filtered_path(project, state: 'all')
+        expect(response).to redirect_to project_branches_filtered_path(project, state: "all")
       end
     end
   end

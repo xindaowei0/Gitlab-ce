@@ -6,13 +6,13 @@ class ScheduleRunnersTokenEncryption < ActiveRecord::Migration[4.2]
   DOWNTIME = false
   BATCH_SIZE = 10000
   RANGE_SIZE = 2000
-  MIGRATION = 'EncryptRunnersTokens'
+  MIGRATION = "EncryptRunnersTokens"
 
   MODELS = [
     ::Gitlab::BackgroundMigration::Models::EncryptColumns::Settings,
     ::Gitlab::BackgroundMigration::Models::EncryptColumns::Namespace,
     ::Gitlab::BackgroundMigration::Models::EncryptColumns::Project,
-    ::Gitlab::BackgroundMigration::Models::EncryptColumns::Runner
+    ::Gitlab::BackgroundMigration::Models::EncryptColumns::Runner,
   ].freeze
 
   disable_ddl_transaction!
@@ -23,7 +23,7 @@ class ScheduleRunnersTokenEncryption < ActiveRecord::Migration[4.2]
         delay = index * 4.minutes
 
         relation.each_batch(of: RANGE_SIZE) do |relation|
-          range = relation.pluck('MIN(id)', 'MAX(id)').first
+          range = relation.pluck("MIN(id)", "MAX(id)").first
           args = [model.name.demodulize.downcase, *range]
 
           BackgroundMigrationWorker.perform_in(delay, MIGRATION, args)

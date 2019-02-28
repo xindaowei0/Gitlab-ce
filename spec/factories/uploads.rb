@@ -9,11 +9,11 @@ FactoryBot.define do
 
     # we should build a mount agnostic upload by default
     transient do
-      filename 'myfile.jpg'
+      filename "myfile.jpg"
     end
 
     # this needs to comply with RecordsUpload::Concern#upload_path
-    path { File.join("uploads/-/system", model.class.to_s.underscore, mount_point.to_s, 'avatar.jpg') }
+    path { File.join("uploads/-/system", model.class.to_s.underscore, mount_point.to_s, "avatar.jpg") }
 
     trait :personal_snippet_upload do
       uploader "PersonalFileUploader"

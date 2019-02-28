@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require 'fog/aws'
-require 'carrierwave/storage/fog'
+require "fog/aws"
+require "carrierwave/storage/fog"
 
 #
 # This concern should add object storage support
@@ -19,11 +19,11 @@ module ObjectStorage
 
     def message
       *lease_key_group, _ = *@lease_key.split(":")
-      "Exclusive lease for #{lease_key_group.join(':')} is already taken."
+      "Exclusive lease for #{lease_key_group.join(":")} is already taken."
     end
   end
 
-  TMP_UPLOAD_PATH = 'tmp/uploads'.freeze
+  TMP_UPLOAD_PATH = "tmp/uploads"
 
   module Store
     LOCAL = 1
@@ -70,9 +70,9 @@ module ObjectStorage
         return unless upload
 
         ObjectStorage::BackgroundMoveWorker.perform_async(self.class.name,
-                                                upload.class.to_s,
-                                                mounted_as,
-                                                upload.id)
+          upload.class.to_s,
+          mounted_as,
+          upload.id)
       end
 
       def exclusive_lease_key
@@ -111,7 +111,7 @@ module ObjectStorage
     end
 
     def changed_mounts
-      self.class.uploaders.select do |mount, uploader_class|
+      self.class.uploaders.select { |mount, uploader_class|
         mounted_as = uploader_class.serialization_column(self.class, mount)
         uploader = send(:"#{mounted_as}") # rubocop:disable GitlabSecurity/PublicSend
 
@@ -120,7 +120,7 @@ module ObjectStorage
         next unless send(:"#{mounted_as}_changed?") # rubocop:disable GitlabSecurity/PublicSend
 
         mount
-      end.keys
+      }.keys
     end
 
     included do
@@ -180,21 +180,21 @@ module ObjectStorage
       def workhorse_authorize(has_length:, maximum_size: nil)
         {
           RemoteObject: workhorse_remote_upload_options(has_length: has_length, maximum_size: maximum_size),
-          TempPath: workhorse_local_upload_path
+          TempPath: workhorse_local_upload_path,
         }.compact
       end
 
       def workhorse_local_upload_path
-        File.join(self.root, TMP_UPLOAD_PATH)
+        File.join(root, TMP_UPLOAD_PATH)
       end
 
       def workhorse_remote_upload_options(has_length:, maximum_size: nil)
-        return unless self.object_store_enabled?
-        return unless self.direct_upload_enabled?
+        return unless object_store_enabled?
+        return unless direct_upload_enabled?
 
-        id = [CarrierWave.generate_cache_id, SecureRandom.hex].join('-')
+        id = [CarrierWave.generate_cache_id, SecureRandom.hex].join("-")
         upload_path = File.join(TMP_UPLOAD_PATH, id)
-        direct_upload = ObjectStorage::DirectUpload.new(self.object_store_credentials, remote_store_path, upload_path,
+        direct_upload = ObjectStorage::DirectUpload.new(object_store_credentials, remote_store_path, upload_path,
           has_length: has_length, maximum_size: maximum_size)
 
         direct_upload.to_hash.merge(ID: id)
@@ -241,7 +241,7 @@ module ObjectStorage
       return unless persist_object_store?
 
       updated = model.update_column(store_serialization_column, object_store)
-      raise 'Failed to update object store' unless updated
+      raise "Failed to update object store" unless updated
     end
 
     def use_file(&blk)
@@ -265,9 +265,9 @@ module ObjectStorage
       return unless schedule_background_upload?
 
       ObjectStorage::BackgroundMoveWorker.perform_async(self.class.name,
-                                                          model.class.name,
-                                                          mounted_as,
-                                                          model.id)
+        model.class.name,
+        mounted_as,
+        model.id)
     end
 
     def fog_directory
@@ -297,7 +297,7 @@ module ObjectStorage
     def store_dirs
       {
         Store::LOCAL => File.join(base_dir, dynamic_segment),
-        Store::REMOTE => File.join(dynamic_segment)
+        Store::REMOTE => File.join(dynamic_segment),
       }
     end
 
@@ -336,20 +336,20 @@ module ObjectStorage
     def schedule_background_upload?
       self.class.object_store_enabled? &&
         self.class.background_upload_enabled? &&
-        self.file_storage?
+        file_storage?
     end
 
     def cache_remote_file!(remote_object_id, original_filename)
       file_path = File.join(TMP_UPLOAD_PATH, remote_object_id)
       file_path = Pathname.new(file_path).cleanpath.to_s
-      raise RemoteStoreError, 'Bad file path' unless file_path.start_with?(TMP_UPLOAD_PATH + '/')
+      raise RemoteStoreError, "Bad file path" unless file_path.start_with?(TMP_UPLOAD_PATH + "/")
 
       # TODO:
       # This should be changed to make use of `tmp/cache` mechanism
       # instead of using custom upload directory,
       # using tmp/cache makes this implementation way easier than it is today
       CarrierWave::Storage::Fog::File.new(self, storage_for(Store::REMOTE), file_path).tap do |file|
-        raise RemoteStoreError, 'Missing file' unless file.exists?
+        raise RemoteStoreError, "Missing file" unless file.exists?
 
         # Remote stored file, we force to store on remote storage
         self.object_store = Store::REMOTE
@@ -377,7 +377,7 @@ module ObjectStorage
     # Returns the column where the 'store' is saved
     #   defaults to 'store'
     def store_serialization_column
-      [serialization_column, 'store'].compact.join('_').to_sym
+      [serialization_column, "store"].compact.join("_").to_sym
     end
 
     def storage
@@ -387,7 +387,7 @@ module ObjectStorage
     def storage_for(store)
       case store
       when Store::REMOTE
-        raise 'Object Storage is not enabled' unless self.class.object_store_enabled?
+        raise "Object Storage is not enabled" unless self.class.object_store_enabled?
 
         CarrierWave::Storage::Fog.new(self)
       when Store::LOCAL
@@ -434,7 +434,7 @@ module ObjectStorage
       file
     rescue => e
       # in case of failure delete new file
-      new_file.delete unless new_file.nil?
+      new_file&.delete
       # revert back to the old file
       self.object_store = from_object_store
       self.file = file_to_delete

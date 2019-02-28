@@ -27,7 +27,7 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
       format.html
       format.json do
         render json: {
-          html: view_to_html_string("projects/merge_requests/_merge_requests")
+          html: view_to_html_string("projects/merge_requests/_merge_requests"),
         }
       end
     end
@@ -40,14 +40,14 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
     respond_to do |format|
       format.html do
         # use next to appease Rubocop
-        next render('invalid') if target_branch_missing?
+        next render("invalid") if target_branch_missing?
 
         # Build a note object for comment form
         @note = @project.notes.new(noteable: @merge_request)
 
         @noteable = @merge_request
         @commits_count = @merge_request.commits_count
-        @issuable_sidebar = serializer.represent(@merge_request, serializer: 'sidebar')
+        @issuable_sidebar = serializer.represent(@merge_request, serializer: "sidebar")
 
         set_pipeline_variables
 
@@ -80,7 +80,7 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
     @commits =
       set_commits_for_rendering(@merge_request.commits.with_pipeline_status)
 
-    render json: { html: view_to_html_string('projects/merge_requests/_commits') }
+    render json: {html: view_to_html_string("projects/merge_requests/_commits")}
   end
 
   def pipelines
@@ -94,8 +94,8 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
         .with_pagination(request, response)
         .represent(@pipelines),
       count: {
-        all: @pipelines.count
-      }
+        all: @pipelines.count,
+      },
     }
   end
 
@@ -106,13 +106,13 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
     when :parsing
       Gitlab::PollingInterval.set_header(response, interval: 3000)
 
-      render json: '', status: :no_content
+      render json: "", status: :no_content
     when :parsed
       render json: result[:data].to_json, status: :ok
     when :error
-      render json: { status_reason: result[:status_reason] }, status: :bad_request
+      render json: {status_reason: result[:status_reason]}, status: :bad_request
     else
-      render json: { status_reason: 'Unknown error' }, status: :internal_server_error
+      render json: {status_reason: "Unknown error"}, status: :internal_server_error
     end
   end
 
@@ -138,7 +138,7 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
         if merge_request.errors.present?
           render json: @merge_request.errors, status: :bad_request
         else
-          render json: serializer.represent(@merge_request, serializer: 'basic')
+          render json: serializer.represent(@merge_request, serializer: "basic")
         end
       end
     end
@@ -150,14 +150,14 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
 
   def remove_wip
     @merge_request = ::MergeRequests::UpdateService
-      .new(project, current_user, wip_event: 'unwip')
+      .new(project, current_user, wip_event: "unwip")
       .execute(@merge_request)
 
     render json: serialize_widget(@merge_request)
   end
 
   def commit_change_content
-    render partial: 'projects/merge_requests/widget/commit_change_content', layout: false
+    render partial: "projects/merge_requests/widget/commit_change_content", layout: false
   end
 
   def cancel_merge_when_pipeline_succeeds
@@ -180,9 +180,9 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
     status = merge!
 
     if @merge_request.merge_error
-      render json: { status: status, merge_error: @merge_request.merge_error }
+      render json: {status: status, merge_error: @merge_request.merge_error}
     else
-      render json: { status: status }
+      render json: {status: status}
     end
   end
 
@@ -209,10 +209,10 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
 
   def ci_environments_status
     environments = if ci_environments_status_on_merge_result?
-                     EnvironmentStatus.after_merge_request(@merge_request, current_user)
-                   else
-                     EnvironmentStatus.for_merge_request(@merge_request, current_user)
-                   end
+      EnvironmentStatus.after_merge_request(@merge_request, current_user)
+    else
+      EnvironmentStatus.for_merge_request(@merge_request, current_user)
+    end
 
     render json: EnvironmentStatusSerializer.new(current_user: current_user).represent(environments)
   end
@@ -231,9 +231,9 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
 
   protected
 
-  alias_method :subscribable_resource, :merge_request
-  alias_method :issuable, :merge_request
-  alias_method :awardable, :merge_request
+  alias subscribable_resource merge_request
+  alias issuable merge_request
+  alias awardable merge_request
 
   def issuable_sorting_field
     MergeRequest::SORTING_PREFERENCE_FIELD
@@ -261,7 +261,7 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
   private
 
   def ci_environments_status_on_merge_result?
-    params[:environment_target] == 'merge_commit'
+    params[:environment_target] == "merge_commit"
   end
 
   def target_branch_missing?
@@ -315,7 +315,7 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
   end
 
   def serialize_widget(merge_request)
-    serializer.represent(merge_request, serializer: 'widget')
+    serializer.represent(merge_request, serializer: "widget")
   end
 
   def serializer
@@ -353,6 +353,6 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
 
   def whitelist_query_limiting
     # Also see https://gitlab.com/gitlab-org/gitlab-ce/issues/42441
-    Gitlab::QueryLimiting.whitelist('https://gitlab.com/gitlab-org/gitlab-ce/issues/42438')
+    Gitlab::QueryLimiting.whitelist("https://gitlab.com/gitlab-org/gitlab-ce/issues/42438")
   end
 end

@@ -4,13 +4,13 @@ module QA
       module Shared
         module CommitMessage
           def self.included(base)
-            base.view 'app/views/shared/_commit_message_container.html.haml' do
+            base.view "app/views/shared/_commit_message_container.html.haml" do
               element :commit_message, "text_area_tag 'commit_message'" # rubocop:disable QA/ElementWithPattern
             end
           end
 
           def add_commit_message(message)
-            fill_in 'commit_message', with: message
+            fill_in "commit_message", with: message
           end
         end
       end

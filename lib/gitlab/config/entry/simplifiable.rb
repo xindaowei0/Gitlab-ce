@@ -10,12 +10,12 @@ module Gitlab
 
         def initialize(config, **metadata)
           unless self.class.const_defined?(:UnknownStrategy)
-            raise ArgumentError, 'UndefinedStrategy not available!'
+            raise ArgumentError, "UndefinedStrategy not available!"
           end
 
-          strategy = self.class.strategies.find do |variant|
+          strategy = self.class.strategies.find { |variant|
             variant.condition.call(config)
-          end
+          }
 
           entry = self.class.entry_class(strategy)
 
@@ -34,7 +34,7 @@ module Gitlab
 
         def self.entry_class(strategy)
           if strategy.present?
-            self.const_get(strategy.name)
+            const_get(strategy.name)
           else
             self::UnknownStrategy
           end

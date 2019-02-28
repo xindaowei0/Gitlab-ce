@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Projects::PipelineSchedulesController do
   include AccessMatchersForController
@@ -11,7 +11,7 @@ describe Projects::PipelineSchedulesController do
     project.add_developer(user)
   end
 
-  describe 'GET #index' do
+  describe "GET #index" do
     render_views
 
     let(:scope) { nil }
@@ -23,14 +23,14 @@ describe Projects::PipelineSchedulesController do
       sign_in(user)
     end
 
-    it 'renders the index view' do
+    it "renders the index view" do
       visit_pipelines_schedules
 
       expect(response).to have_gitlab_http_status(:ok)
       expect(response).to render_template(:index)
     end
 
-    it 'avoids N + 1 queries', :request_store do
+    it "avoids N + 1 queries", :request_store do
       control_count = ActiveRecord::QueryRecorder.new { visit_pipelines_schedules }.count
 
       create_list(:ci_pipeline_schedule, 2, project: project)
@@ -38,14 +38,14 @@ describe Projects::PipelineSchedulesController do
       expect { visit_pipelines_schedules }.not_to exceed_query_limit(control_count)
     end
 
-    context 'when the scope is set to active' do
-      let(:scope) { 'active' }
+    context "when the scope is set to active" do
+      let(:scope) { "active" }
 
       before do
         visit_pipelines_schedules
       end
 
-      it 'only shows active pipeline schedules' do
+      it "only shows active pipeline schedules" do
         expect(response).to have_gitlab_http_status(:ok)
         expect(assigns(:schedules)).to include(pipeline_schedule)
         expect(assigns(:schedules)).not_to include(inactive_pipeline_schedule)
@@ -53,11 +53,11 @@ describe Projects::PipelineSchedulesController do
     end
 
     def visit_pipelines_schedules
-      get :index, params: { namespace_id: project.namespace.to_param, project_id: project, scope: scope }
+      get :index, params: {namespace_id: project.namespace.to_param, project_id: project, scope: scope}
     end
   end
 
-  describe 'GET #new' do
+  describe "GET #new" do
     set(:user) { create(:user) }
 
     before do
@@ -65,16 +65,16 @@ describe Projects::PipelineSchedulesController do
       sign_in(user)
     end
 
-    it 'initializes a pipeline schedule model' do
-      get :new, params: { namespace_id: project.namespace.to_param, project_id: project }
+    it "initializes a pipeline schedule model" do
+      get :new, params: {namespace_id: project.namespace.to_param, project_id: project}
 
       expect(response).to have_gitlab_http_status(:ok)
       expect(assigns(:schedule)).to be_a_new(Ci::PipelineSchedule)
     end
   end
 
-  describe 'POST #create' do
-    describe 'functionality' do
+  describe "POST #create" do
+    describe "functionality" do
       set(:user) { create(:user) }
 
       before do
@@ -86,14 +86,14 @@ describe Projects::PipelineSchedulesController do
         attributes_for(:ci_pipeline_schedule)
       end
 
-      context 'when variables_attributes has one variable' do
+      context "when variables_attributes has one variable" do
         let(:schedule) do
           basic_param.merge({
-            variables_attributes: [{ key: 'AAA', secret_value: 'AAA123' }]
+            variables_attributes: [{key: "AAA", secret_value: "AAA123"}],
           })
         end
 
-        it 'creates a new schedule' do
+        it "creates a new schedule" do
           expect { go }
             .to change { Ci::PipelineSchedule.count }.by(1)
             .and change { Ci::PipelineScheduleVariable.count }.by(1)
@@ -107,25 +107,25 @@ describe Projects::PipelineSchedulesController do
         end
       end
 
-      context 'when variables_attributes has two variables and duplicated' do
+      context "when variables_attributes has two variables and duplicated" do
         let(:schedule) do
           basic_param.merge({
-            variables_attributes: [{ key: 'AAA', secret_value: 'AAA123' },
-                                   { key: 'AAA', secret_value: 'BBB123' }]
+            variables_attributes: [{key: "AAA", secret_value: "AAA123"},
+                                   {key: "AAA", secret_value: "BBB123"},],
           })
         end
 
-        it 'returns an error that the keys of variable are duplicated' do
+        it "returns an error that the keys of variable are duplicated" do
           expect { go }
             .to change { Ci::PipelineSchedule.count }.by(0)
             .and change { Ci::PipelineScheduleVariable.count }.by(0)
 
-          expect(assigns(:schedule).errors['variables']).not_to be_empty
+          expect(assigns(:schedule).errors["variables"]).not_to be_empty
         end
       end
     end
 
-    describe 'security' do
+    describe "security" do
       let(:schedule) { attributes_for(:ci_pipeline_schedule) }
 
       it { expect { go }.to be_allowed_for(:admin) }
@@ -140,12 +140,12 @@ describe Projects::PipelineSchedulesController do
     end
 
     def go
-      post :create, params: { namespace_id: project.namespace.to_param, project_id: project, schedule: schedule }
+      post :create, params: {namespace_id: project.namespace.to_param, project_id: project, schedule: schedule}
     end
   end
 
-  describe 'PUT #update' do
-    describe 'functionality' do
+  describe "PUT #update" do
+    describe "functionality" do
       set(:user) { create(:user) }
       let!(:pipeline_schedule) { create(:ci_pipeline_schedule, project: project, owner: user) }
 
@@ -154,132 +154,132 @@ describe Projects::PipelineSchedulesController do
         sign_in(user)
       end
 
-      context 'when a pipeline schedule has no variables' do
+      context "when a pipeline schedule has no variables" do
         let(:basic_param) do
-          { description: 'updated_desc', cron: '0 1 * * *', cron_timezone: 'UTC', ref: 'patch-x', active: true }
+          {description: "updated_desc", cron: "0 1 * * *", cron_timezone: "UTC", ref: "patch-x", active: true}
         end
 
-        context 'when params include one variable' do
+        context "when params include one variable" do
           let(:schedule) do
             basic_param.merge({
-              variables_attributes: [{ key: 'AAA', secret_value: 'AAA123' }]
+              variables_attributes: [{key: "AAA", secret_value: "AAA123"}],
             })
           end
 
-          it 'inserts new variable to the pipeline schedule' do
+          it "inserts new variable to the pipeline schedule" do
             expect { go }.to change { Ci::PipelineScheduleVariable.count }.by(1)
 
             pipeline_schedule.reload
             expect(response).to have_gitlab_http_status(:found)
-            expect(pipeline_schedule.variables.last.key).to eq('AAA')
-            expect(pipeline_schedule.variables.last.value).to eq('AAA123')
+            expect(pipeline_schedule.variables.last.key).to eq("AAA")
+            expect(pipeline_schedule.variables.last.value).to eq("AAA123")
           end
         end
 
-        context 'when params include two duplicated variables' do
+        context "when params include two duplicated variables" do
           let(:schedule) do
             basic_param.merge({
-              variables_attributes: [{ key: 'AAA', secret_value: 'AAA123' },
-                                     { key: 'AAA', secret_value: 'BBB123' }]
+              variables_attributes: [{key: "AAA", secret_value: "AAA123"},
+                                     {key: "AAA", secret_value: "BBB123"},],
             })
           end
 
-          it 'returns an error that variables are duplciated' do
+          it "returns an error that variables are duplciated" do
             go
 
-            expect(assigns(:schedule).errors['variables']).not_to be_empty
+            expect(assigns(:schedule).errors["variables"]).not_to be_empty
           end
         end
       end
 
-      context 'when a pipeline schedule has one variable' do
+      context "when a pipeline schedule has one variable" do
         let(:basic_param) do
-          { description: 'updated_desc', cron: '0 1 * * *', cron_timezone: 'UTC', ref: 'patch-x', active: true }
+          {description: "updated_desc", cron: "0 1 * * *", cron_timezone: "UTC", ref: "patch-x", active: true}
         end
 
         let!(:pipeline_schedule_variable) do
           create(:ci_pipeline_schedule_variable,
-            key: 'CCC', pipeline_schedule: pipeline_schedule)
+            key: "CCC", pipeline_schedule: pipeline_schedule)
         end
 
-        context 'when adds a new variable' do
+        context "when adds a new variable" do
           let(:schedule) do
             basic_param.merge({
-              variables_attributes: [{ key: 'AAA', secret_value: 'AAA123' }]
+              variables_attributes: [{key: "AAA", secret_value: "AAA123"}],
             })
           end
 
-          it 'adds the new variable' do
+          it "adds the new variable" do
             expect { go }.to change { Ci::PipelineScheduleVariable.count }.by(1)
 
             pipeline_schedule.reload
-            expect(pipeline_schedule.variables.last.key).to eq('AAA')
+            expect(pipeline_schedule.variables.last.key).to eq("AAA")
           end
         end
 
-        context 'when adds a new duplicated variable' do
+        context "when adds a new duplicated variable" do
           let(:schedule) do
             basic_param.merge({
-              variables_attributes: [{ key: 'CCC', secret_value: 'AAA123' }]
+              variables_attributes: [{key: "CCC", secret_value: "AAA123"}],
             })
           end
 
-          it 'returns an error' do
+          it "returns an error" do
             expect { go }.not_to change { Ci::PipelineScheduleVariable.count }
 
             pipeline_schedule.reload
-            expect(assigns(:schedule).errors['variables']).not_to be_empty
+            expect(assigns(:schedule).errors["variables"]).not_to be_empty
           end
         end
 
-        context 'when updates a variable' do
+        context "when updates a variable" do
           let(:schedule) do
             basic_param.merge({
-              variables_attributes: [{ id: pipeline_schedule_variable.id, secret_value: 'new_value' }]
+              variables_attributes: [{id: pipeline_schedule_variable.id, secret_value: "new_value"}],
             })
           end
 
-          it 'updates the variable' do
+          it "updates the variable" do
             expect { go }.not_to change { Ci::PipelineScheduleVariable.count }
 
             pipeline_schedule_variable.reload
-            expect(pipeline_schedule_variable.value).to eq('new_value')
+            expect(pipeline_schedule_variable.value).to eq("new_value")
           end
         end
 
-        context 'when deletes a variable' do
+        context "when deletes a variable" do
           let(:schedule) do
             basic_param.merge({
-              variables_attributes: [{ id: pipeline_schedule_variable.id, _destroy: true }]
+              variables_attributes: [{id: pipeline_schedule_variable.id, _destroy: true}],
             })
           end
 
-          it 'delete the existsed variable' do
+          it "delete the existsed variable" do
             expect { go }.to change { Ci::PipelineScheduleVariable.count }.by(-1)
           end
         end
 
-        context 'when deletes and creates a same key simultaneously' do
+        context "when deletes and creates a same key simultaneously" do
           let(:schedule) do
             basic_param.merge({
-              variables_attributes: [{ id: pipeline_schedule_variable.id, _destroy: true },
-                                     { key: 'CCC', secret_value: 'CCC123' }]
+              variables_attributes: [{id: pipeline_schedule_variable.id, _destroy: true},
+                                     {key: "CCC", secret_value: "CCC123"},],
             })
           end
 
-          it 'updates the variable' do
+          it "updates the variable" do
             expect { go }.not_to change { Ci::PipelineScheduleVariable.count }
 
             pipeline_schedule.reload
-            expect(pipeline_schedule.variables.last.key).to eq('CCC')
-            expect(pipeline_schedule.variables.last.value).to eq('CCC123')
+            expect(pipeline_schedule.variables.last.key).to eq("CCC")
+            expect(pipeline_schedule.variables.last.value).to eq("CCC123")
           end
         end
       end
     end
 
-    describe 'security' do
-      let(:schedule) { { description: 'updated_desc' } }
+    describe "security" do
+      let(:schedule) { {description: "updated_desc"} }
 
       it { expect { go }.to be_allowed_for(:admin) }
       it { expect { go }.to be_allowed_for(:owner).of(project) }
@@ -291,7 +291,7 @@ describe Projects::PipelineSchedulesController do
       it { expect { go }.to be_denied_for(:external) }
       it { expect { go }.to be_denied_for(:visitor) }
 
-      context 'when a developer created a pipeline schedule' do
+      context "when a developer created a pipeline schedule" do
         let(:developer_1) { create(:user) }
         let!(:pipeline_schedule) { create(:ci_pipeline_schedule, project: project, owner: developer_1) }
 
@@ -304,7 +304,7 @@ describe Projects::PipelineSchedulesController do
         it { expect { go }.to be_allowed_for(:maintainer).of(project) }
       end
 
-      context 'when a maintainer created a pipeline schedule' do
+      context "when a maintainer created a pipeline schedule" do
         let(:maintainer_1) { create(:user) }
         let!(:pipeline_schedule) { create(:ci_pipeline_schedule, project: project, owner: maintainer_1) }
 
@@ -319,16 +319,16 @@ describe Projects::PipelineSchedulesController do
     end
 
     def go
-      put :update, params: { namespace_id: project.namespace.to_param,
-                             project_id: project,
-                             id: pipeline_schedule,
-                             schedule: schedule },
+      put :update, params: {namespace_id: project.namespace.to_param,
+                            project_id: project,
+                            id: pipeline_schedule,
+                            schedule: schedule,},
                    as: :html
     end
   end
 
-  describe 'GET #edit' do
-    describe 'functionality' do
+  describe "GET #edit" do
+    describe "functionality" do
       let(:user) { create(:user) }
 
       before do
@@ -336,15 +336,15 @@ describe Projects::PipelineSchedulesController do
         sign_in(user)
       end
 
-      it 'loads the pipeline schedule' do
-        get :edit, params: { namespace_id: project.namespace.to_param, project_id: project, id: pipeline_schedule.id }
+      it "loads the pipeline schedule" do
+        get :edit, params: {namespace_id: project.namespace.to_param, project_id: project, id: pipeline_schedule.id}
 
         expect(response).to have_gitlab_http_status(:ok)
         expect(assigns(:schedule)).to eq(pipeline_schedule)
       end
     end
 
-    describe 'security' do
+    describe "security" do
       it { expect { go }.to be_allowed_for(:admin) }
       it { expect { go }.to be_allowed_for(:owner).of(project) }
       it { expect { go }.to be_allowed_for(:maintainer).of(project) }
@@ -357,12 +357,12 @@ describe Projects::PipelineSchedulesController do
     end
 
     def go
-      get :edit, params: { namespace_id: project.namespace.to_param, project_id: project, id: pipeline_schedule.id }
+      get :edit, params: {namespace_id: project.namespace.to_param, project_id: project, id: pipeline_schedule.id}
     end
   end
 
-  describe 'GET #take_ownership' do
-    describe 'security' do
+  describe "GET #take_ownership" do
+    describe "security" do
       it { expect { go }.to be_allowed_for(:admin) }
       it { expect { go }.to be_allowed_for(:owner).of(project) }
       it { expect { go }.to be_allowed_for(:maintainer).of(project) }
@@ -375,13 +375,13 @@ describe Projects::PipelineSchedulesController do
     end
 
     def go
-      post :take_ownership, params: { namespace_id: project.namespace.to_param, project_id: project, id: pipeline_schedule.id }
+      post :take_ownership, params: {namespace_id: project.namespace.to_param, project_id: project, id: pipeline_schedule.id}
     end
   end
 
-  describe 'POST #play', :clean_gitlab_redis_cache do
+  describe "POST #play", :clean_gitlab_redis_cache do
     set(:user) { create(:user) }
-    let(:ref) { 'master' }
+    let(:ref) { "master" }
 
     before do
       project.add_developer(user)
@@ -389,81 +389,81 @@ describe Projects::PipelineSchedulesController do
       sign_in(user)
     end
 
-    context 'when an anonymous user makes the request' do
+    context "when an anonymous user makes the request" do
       before do
         sign_out(user)
       end
 
-      it 'does not allow pipeline to be executed' do
+      it "does not allow pipeline to be executed" do
         expect(RunPipelineScheduleWorker).not_to receive(:perform_async)
 
-        post :play, params: { namespace_id: project.namespace.to_param, project_id: project, id: pipeline_schedule.id }
+        post :play, params: {namespace_id: project.namespace.to_param, project_id: project, id: pipeline_schedule.id}
 
         expect(response).to have_gitlab_http_status(404)
       end
     end
 
-    context 'when a developer makes the request' do
-      it 'executes a new pipeline' do
-        expect(RunPipelineScheduleWorker).to receive(:perform_async).with(pipeline_schedule.id, user.id).and_return('job-123')
+    context "when a developer makes the request" do
+      it "executes a new pipeline" do
+        expect(RunPipelineScheduleWorker).to receive(:perform_async).with(pipeline_schedule.id, user.id).and_return("job-123")
 
-        post :play, params: { namespace_id: project.namespace.to_param, project_id: project, id: pipeline_schedule.id }
+        post :play, params: {namespace_id: project.namespace.to_param, project_id: project, id: pipeline_schedule.id}
 
-        expect(flash[:notice]).to start_with 'Successfully scheduled a pipeline to run'
+        expect(flash[:notice]).to start_with "Successfully scheduled a pipeline to run"
         expect(response).to have_gitlab_http_status(302)
       end
 
-      it 'prevents users from scheduling the same pipeline repeatedly' do
+      it "prevents users from scheduling the same pipeline repeatedly" do
         2.times do
-          post :play, params: { namespace_id: project.namespace.to_param, project_id: project, id: pipeline_schedule.id }
+          post :play, params: {namespace_id: project.namespace.to_param, project_id: project, id: pipeline_schedule.id}
         end
 
         expect(flash.to_a.size).to eq(2)
-        expect(flash[:alert]).to eq 'You cannot play this scheduled pipeline at the moment. Please wait a minute.'
+        expect(flash[:alert]).to eq "You cannot play this scheduled pipeline at the moment. Please wait a minute."
         expect(response).to have_gitlab_http_status(302)
       end
     end
 
-    context 'when a developer attempts to schedule a protected ref' do
-      it 'does not allow pipeline to be executed' do
+    context "when a developer attempts to schedule a protected ref" do
+      it "does not allow pipeline to be executed" do
         create(:protected_branch, project: project, name: ref)
         protected_schedule = create(:ci_pipeline_schedule, project: project, ref: ref)
 
         expect(RunPipelineScheduleWorker).not_to receive(:perform_async)
 
-        post :play, params: { namespace_id: project.namespace.to_param, project_id: project, id: protected_schedule.id }
+        post :play, params: {namespace_id: project.namespace.to_param, project_id: project, id: protected_schedule.id}
 
         expect(response).to have_gitlab_http_status(404)
       end
     end
   end
 
-  describe 'DELETE #destroy' do
+  describe "DELETE #destroy" do
     set(:user) { create(:user) }
 
-    context 'when a developer makes the request' do
+    context "when a developer makes the request" do
       before do
         project.add_developer(user)
         sign_in(user)
 
-        delete :destroy, params: { namespace_id: project.namespace.to_param, project_id: project, id: pipeline_schedule.id }
+        delete :destroy, params: {namespace_id: project.namespace.to_param, project_id: project, id: pipeline_schedule.id}
       end
 
-      it 'does not delete the pipeline schedule' do
+      it "does not delete the pipeline schedule" do
         expect(response).to have_gitlab_http_status(:not_found)
       end
     end
 
-    context 'when a maintainer makes the request' do
+    context "when a maintainer makes the request" do
       before do
         project.add_maintainer(user)
         sign_in(user)
       end
 
-      it 'destroys the pipeline schedule' do
-        expect do
-          delete :destroy, params: { namespace_id: project.namespace.to_param, project_id: project, id: pipeline_schedule.id }
-        end.to change { project.pipeline_schedules.count }.by(-1)
+      it "destroys the pipeline schedule" do
+        expect {
+          delete :destroy, params: {namespace_id: project.namespace.to_param, project_id: project, id: pipeline_schedule.id}
+        }.to change { project.pipeline_schedules.count }.by(-1)
 
         expect(response).to have_gitlab_http_status(302)
       end

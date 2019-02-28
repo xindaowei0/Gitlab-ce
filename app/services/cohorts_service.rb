@@ -6,7 +6,7 @@ class CohortsService
   def execute
     {
       months_included: MONTHS_INCLUDED,
-      cohorts: cohorts
+      cohorts: cohorts,
     }
   end
 
@@ -40,7 +40,7 @@ class CohortsService
         registration_month: registration_month,
         activity_months: activity_months,
         total: activity_months.first[:total],
-        inactive: inactive
+        inactive: inactive,
       }
     end
   end
@@ -63,7 +63,7 @@ class CohortsService
     overall_total = month_totals.first
 
     month_totals.map do |total|
-      { total: total, percentage: total.zero? ? 0 : 100 * total / overall_total }
+      {total: total, percentage: total.zero? ? 0 : 100 * total / overall_total}
     end
   end
 
@@ -82,11 +82,11 @@ class CohortsService
   def counts_by_month
     @counts_by_month ||=
       begin
-        created_at_month = column_to_date('created_at')
-        last_activity_on_month = column_to_date('last_activity_on')
+        created_at_month = column_to_date("created_at")
+        last_activity_on_month = column_to_date("last_activity_on")
 
         User
-          .where('created_at > ?', MONTHS_INCLUDED.months.ago.end_of_month)
+          .where("created_at > ?", MONTHS_INCLUDED.months.ago.end_of_month)
           .group(created_at_month, last_activity_on_month)
           .reorder("#{created_at_month} ASC", "#{last_activity_on_month} ASC")
           .count

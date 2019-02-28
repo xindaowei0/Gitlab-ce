@@ -26,8 +26,8 @@ module QA
 
             Page::Group::New.perform do |group|
               group.set_path(path)
-              group.set_description('GitLab QA Sandbox Group')
-              group.set_visibility('Public')
+              group.set_description("GitLab QA Sandbox Group")
+              group.set_visibility("Public")
               group.create
             end
           end
@@ -45,14 +45,14 @@ module QA
       end
 
       def api_post_path
-        '/groups'
+        "/groups"
       end
 
       def api_post_body
         {
           path: path,
           name: path,
-          visibility: 'public'
+          visibility: "public",
         }
       end
     end

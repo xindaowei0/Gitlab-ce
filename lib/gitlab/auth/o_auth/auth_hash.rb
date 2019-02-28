@@ -38,7 +38,7 @@ module Gitlab
         def location
           location = get_info(:address)
           if location.is_a?(Hash)
-            [location.locality.presence, location.country.presence].compact.join(', ')
+            [location.locality.presence, location.country.presence].compact.join(", ")
           else
             location
           end
@@ -74,7 +74,7 @@ module Gitlab
 
             {
               username: username,
-              email:    email
+              email: email,
             }
           end
         end
@@ -82,7 +82,7 @@ module Gitlab
         # Get the first part of the email address (before @)
         # In addition in removes illegal characters
         def generate_username(email)
-          email.match(/^[^@]*/)[0].mb_chars.normalize(:kd).gsub(/[^\x00-\x7F]/, '').to_s
+          email.match(/^[^@]*/)[0].mb_chars.normalize(:kd).gsub(/[^\x00-\x7F]/, "").to_s
         end
 
         def generate_temporarily_email(username)

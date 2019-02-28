@@ -8,11 +8,11 @@ module Issues
       @target_project = target_project
 
       unless issue.can_move?(current_user, @target_project)
-        raise MoveError, 'Cannot move issue due to insufficient permissions!'
+        raise MoveError, "Cannot move issue due to insufficient permissions!"
       end
 
       if @project == @target_project
-        raise MoveError, 'Cannot move issue to project it originates from!'
+        raise MoveError, "Cannot move issue to project it originates from!"
       end
 
       super
@@ -32,12 +32,12 @@ module Issues
 
     def create_new_entity
       new_params = {
-                     id: nil,
-                     iid: nil,
-                     project: @target_project,
-                     author: original_entity.author,
-                     assignee_ids: original_entity.assignee_ids
-                   }
+        id: nil,
+        iid: nil,
+        project: @target_project,
+        author: original_entity.author,
+        assignee_ids: original_entity.assignee_ids,
+      }
 
       new_params = original_entity.serializable_hash.symbolize_keys.merge(new_params)
       CreateService.new(@target_project, @current_user, new_params).execute
@@ -53,14 +53,14 @@ module Issues
 
     def add_note_from
       SystemNoteService.noteable_moved(new_entity, @target_project,
-                                       original_entity, current_user,
-                                       direction: :from)
+        original_entity, current_user,
+        direction: :from)
     end
 
     def add_note_to
       SystemNoteService.noteable_moved(original_entity, old_project,
-                                       new_entity, current_user,
-                                       direction: :to)
+        new_entity, current_user,
+        direction: :to)
     end
   end
 end

@@ -1,20 +1,20 @@
 # frozen_string_literal: true
 
 class ProjectMember < Member
-  SOURCE_TYPE = 'Project'.freeze
+  SOURCE_TYPE = "Project"
 
-  belongs_to :project, foreign_key: 'source_id'
+  belongs_to :project, foreign_key: "source_id"
 
   # Make sure project member points only to project as it source
   default_value_for :source_type, SOURCE_TYPE
-  validates :source_type, format: { with: /\AProject\z/ }
-  validates :access_level, inclusion: { in: Gitlab::Access.values }
+  validates :source_type, format: {with: /\AProject\z/}
+  validates :access_level, inclusion: {in: Gitlab::Access.values}
   default_scope { where(source_type: SOURCE_TYPE) }
 
   scope :in_project, ->(project) { where(source_id: project.id) }
   scope :in_namespaces, ->(groups) do
-    joins('INNER JOIN projects ON projects.id = members.source_id')
-      .where('projects.namespace_id in (?)', groups.select(:id))
+    joins("INNER JOIN projects ON projects.id = members.source_id")
+      .where("projects.namespace_id in (?)", groups.select(:id))
   end
 
   class << self
@@ -37,7 +37,7 @@ class ProjectMember < Member
     #   )
     #
     def add_users_to_projects(project_ids, users, access_level, current_user: nil, expires_at: nil)
-      self.transaction do
+      transaction do
         project_ids.each do |project_id|
           project = Project.find(project_id)
 
@@ -90,7 +90,7 @@ class ProjectMember < Member
   end
 
   def notifiable_options
-    { project: project }
+    {project: project}
   end
 
   private
@@ -103,7 +103,7 @@ class ProjectMember < Member
 
   def post_create_hook
     unless owner?
-      event_service.join_project(self.project, self.user)
+      event_service.join_project(project, user)
       run_after_commit_or_now { notification_service.new_project_member(self) }
     end
 
@@ -120,9 +120,9 @@ class ProjectMember < Member
 
   def post_destroy_hook
     if expired?
-      event_service.expired_leave_project(self.project, self.user)
+      event_service.expired_leave_project(project, user)
     else
-      event_service.leave_project(self.project, self.user)
+      event_service.leave_project(project, user)
     end
 
     super

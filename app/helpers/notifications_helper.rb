@@ -6,15 +6,15 @@ module NotificationsHelper
   def notification_icon_class(level)
     case level.to_sym
     when :disabled
-      'microphone-slash'
+      "microphone-slash"
     when :participating
-      'volume-up'
+      "volume-up"
     when :watch
-      'eye'
+      "eye"
     when :mention
-      'at'
+      "at"
     when :global
-      'globe'
+      "globe"
     end
   end
 
@@ -26,14 +26,14 @@ module NotificationsHelper
     # Can be anything in `NotificationSetting.level:
     case level.to_sym
     when :participating
-      s_('NotificationLevel|Participate')
+      s_("NotificationLevel|Participate")
     when :mention
-      s_('NotificationLevel|On mention')
+      s_("NotificationLevel|On mention")
     else
-      N_('NotificationLevel|Global')
-      N_('NotificationLevel|Watch')
-      N_('NotificationLevel|Disabled')
-      N_('NotificationLevel|Custom')
+      N_("NotificationLevel|Global")
+      N_("NotificationLevel|Watch")
+      N_("NotificationLevel|Disabled")
+      N_("NotificationLevel|Custom")
       level = "NotificationLevel|#{level.to_s.humanize}"
       s_(level)
     end
@@ -42,17 +42,17 @@ module NotificationsHelper
   def notification_description(level)
     case level.to_sym
     when :participating
-      _('You will only receive notifications for threads you have participated in')
+      _("You will only receive notifications for threads you have participated in")
     when :mention
-      _('You will receive notifications only for comments in which you were @mentioned')
+      _("You will receive notifications only for comments in which you were @mentioned")
     when :watch
-      _('You will receive notifications for any activity')
+      _("You will receive notifications for any activity")
     when :disabled
-      _('You will not get any notifications via email')
+      _("You will not get any notifications via email")
     when :global
-      _('Use your global notification setting')
+      _("Use your global notification setting")
     when :custom
-      _('You will only receive notifications for the events you choose')
+      _("You will only receive notifications for the events you choose")
     end
   end
 
@@ -61,13 +61,13 @@ module NotificationsHelper
 
     data = {
       notification_level: level,
-      notification_title: title
+      notification_title: title,
     }
 
     content_tag(:li, role: "menuitem") do
-      link_to '#', class: "update-notification #{('is-active' if setting.level == level)}", data: data do
-        link_output = content_tag(:strong, title, class: 'dropdown-menu-inner-title')
-        link_output << content_tag(:span, notification_description(level), class: 'dropdown-menu-inner-content')
+      link_to "#", class: "update-notification #{("is-active" if setting.level == level)}", data: data do
+        link_output = content_tag(:strong, title, class: "dropdown-menu-inner-title")
+        link_output << content_tag(:span, notification_description(level), class: "dropdown-menu-inner-content")
       end
     end
   end
@@ -88,7 +88,7 @@ module NotificationsHelper
     # All values from NotificationSetting.email_events
     case event
     when :success_pipeline
-      s_('NotificationEvent|Successful pipeline')
+      s_("NotificationEvent|Successful pipeline")
     else
       s_(event.to_s.humanize)
     end

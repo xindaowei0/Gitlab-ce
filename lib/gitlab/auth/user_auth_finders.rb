@@ -20,12 +20,12 @@ module Gitlab
     module UserAuthFinders
       include Gitlab::Utils::StrongMemoize
 
-      PRIVATE_TOKEN_HEADER = 'HTTP_PRIVATE_TOKEN'.freeze
+      PRIVATE_TOKEN_HEADER = "HTTP_PRIVATE_TOKEN"
       PRIVATE_TOKEN_PARAM = :private_token
 
       # Check the Rails session for valid authentication details
       def find_user_from_warden
-        current_request.env['warden']&.authenticate if verified_request?
+        current_request.env["warden"]&.authenticate if verified_request?
       end
 
       def find_user_from_feed_token(request_format)
@@ -144,11 +144,11 @@ module Gitlab
       end
 
       def rss_request?
-        current_request.path.ends_with?('.atom') || current_request.format.atom?
+        current_request.path.ends_with?(".atom") || current_request.format.atom?
       end
 
       def ics_request?
-        current_request.path.ends_with?('.ics') || current_request.format.ics?
+        current_request.path.ends_with?(".ics") || current_request.format.ics?
       end
 
       def api_request?

@@ -15,7 +15,7 @@ module Gitlab
       #
       # Returns a Hash.
       def attributes(file_path)
-        absolute_path = File.join('/', file_path)
+        absolute_path = File.join("/", file_path)
 
         patterns.each do |pattern, attrs|
           return attrs if File.fnmatch?(pattern, absolute_path)
@@ -42,9 +42,9 @@ module Gitlab
       # Returns a Hash containing the attributes and their values.
       def parse_attributes(string)
         values = {}
-        dash = '-'
-        equal = '='
-        binary = 'binary'
+        dash = "-"
+        equal = "="
+        binary = "binary"
 
         string.split(/\s+/).each do |chunk|
           # Data such as "foo = bar" should be treated as "foo" and "bar" being
@@ -72,7 +72,7 @@ module Gitlab
           # When the "binary" option is set the "diff" option should be set to
           # the inverse. If "diff" is later set it should overwrite the
           # automatically set value.
-          values['diff'] = false if key == binary && value
+          values["diff"] = false if key == binary && value
         end
 
         values
@@ -92,7 +92,7 @@ module Gitlab
       # Parses the Git attributes file contents.
       def parse_data
         pairs = []
-        comment = '#'
+        comment = "#"
 
         each_line do |line|
           next if line.start_with?(comment) || line.empty?
@@ -101,7 +101,7 @@ module Gitlab
 
           parsed = attrs ? parse_attributes(attrs) : {}
 
-          absolute_pattern = File.join('/', pattern)
+          absolute_pattern = File.join("/", pattern)
           pairs << [absolute_pattern, parsed]
         end
 

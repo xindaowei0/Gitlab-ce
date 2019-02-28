@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class LfsFileLockEntity < Grape::Entity
-  root 'locks', 'lock'
+  root "locks", "lock"
 
   expose :path
   expose(:id) { |entity| entity.id.to_s }

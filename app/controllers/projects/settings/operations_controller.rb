@@ -15,10 +15,10 @@ module Projects
         result = ::Projects::Operations::UpdateService.new(project, current_user, update_params).execute
 
         if result[:status] == :success
-          flash[:notice] = _('Your changes have been saved')
+          flash[:notice] = _("Your changes have been saved")
           redirect_to project_settings_operations_path(@project)
         else
-          render 'show'
+          render "show"
         end
       end
 
@@ -35,7 +35,7 @@ module Projects
 
       # overridden in EE
       def permitted_project_params
-        { error_tracking_setting_attributes: [:enabled, :api_url, :token] }
+        {error_tracking_setting_attributes: [:enabled, :api_url, :token]}
       end
 
       def check_license

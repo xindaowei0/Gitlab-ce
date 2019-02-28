@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 module GpgHelpers
-  SIGNED_COMMIT_SHA       = '8a852d50dda17cc8fd1408d2fd0c5b0f24c76ca4'
-  SIGNED_AND_AUTHORED_SHA = '3c1d9a0266cb0c62d926f4a6c649beed561846f5'
-  DIFFERING_EMAIL_SHA     = 'a17a9f66543673edf0a3d1c6b93bdda3fe600f32'
+  SIGNED_COMMIT_SHA       = "8a852d50dda17cc8fd1408d2fd0c5b0f24c76ca4"
+  SIGNED_AND_AUTHORED_SHA = "3c1d9a0266cb0c62d926f4a6c649beed561846f5"
+  DIFFERING_EMAIL_SHA     = "a17a9f66543673edf0a3d1c6b93bdda3fe600f32"
 
   module User1
     extend self
@@ -141,15 +141,15 @@ module GpgHelpers
     end
 
     def fingerprint
-      '5F7EA3981A5845B141ABD522CCFBE19F00AC8B1D'
+      "5F7EA3981A5845B141ABD522CCFBE19F00AC8B1D"
     end
 
     def names
-      ['Nannie Bernhard']
+      ["Nannie Bernhard"]
     end
 
     def emails
-      ['nannie.bernhard@example.com']
+      ["nannie.bernhard@example.com"]
     end
   end
 
@@ -234,15 +234,15 @@ module GpgHelpers
     end
 
     def fingerprint
-      '6D494CA6FC90C0CAE0910E42BF9D925F911EFD65'
+      "6D494CA6FC90C0CAE0910E42BF9D925F911EFD65"
     end
 
     def names
-      ['Bette Cartwright', 'Bette Cartwright']
+      ["Bette Cartwright", "Bette Cartwright"]
     end
 
     def emails
-      ['bette.cartwright@example.com', 'bette.cartwright@example.net']
+      ["bette.cartwright@example.com", "bette.cartwright@example.net"]
     end
   end
 
@@ -430,19 +430,19 @@ module GpgHelpers
     end
 
     def fingerprint
-      'EA3F8B88972A8FD474872F2F115B3AF1AAD3EDBA'
+      "EA3F8B88972A8FD474872F2F115B3AF1AAD3EDBA"
     end
 
     def subkey_fingerprints
-      %w(159AD5DDF199591D67D2B87AA3CEC5C0A7C270EC 0522DD29B98F167CD8421752E38FFCAF75ABD92A)
+      %w[159AD5DDF199591D67D2B87AA3CEC5C0A7C270EC 0522DD29B98F167CD8421752E38FFCAF75ABD92A]
     end
 
     def names
-      ['John Doe']
+      ["John Doe"]
     end
 
     def emails
-      ['john.doe@example.com']
+      ["john.doe@example.com"]
     end
   end
 
@@ -515,7 +515,7 @@ module GpgHelpers
     end
 
     def fingerprint
-      '08748B360CD25C2ECC99D59407016CF9E13A3F9B'
+      "08748B360CD25C2ECC99D59407016CF9E13A3F9B"
     end
   end
 end

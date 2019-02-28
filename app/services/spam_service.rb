@@ -10,9 +10,9 @@ class SpamService
     @options = {}
 
     if @request
-      @options[:ip_address] = @request.env['action_dispatch.remote_ip'].to_s
-      @options[:user_agent] = @request.env['HTTP_USER_AGENT']
-      @options[:referrer] = @request.env['HTTP_REFERRER']
+      @options[:ip_address] = @request.env["action_dispatch.remote_ip"].to_s
+      @options[:user_agent] = @request.env["HTTP_USER_AGENT"]
+      @options[:referrer] = @request.env["HTTP_REFERRER"]
     else
       @options[:ip_address] = @spammable.ip_address
       @options[:user_agent] = @spammable.user_agent
@@ -87,7 +87,7 @@ class SpamService
         source_ip: options[:ip_address],
         user_agent: options[:user_agent],
         noteable_type: spammable.class.to_s,
-        via_api: api
+        via_api: api,
       }
     )
   end

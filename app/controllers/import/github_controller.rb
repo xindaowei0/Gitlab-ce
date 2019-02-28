@@ -34,9 +34,9 @@ class Import::GithubController < Import::BaseController
 
     respond_to do |format|
       format.json do
-        render json: { imported_projects: serialized_imported_projects,
-                       provider_repos: serialized_provider_repos,
-                       namespaces: serialized_namespaces }
+        render json: {imported_projects: serialized_imported_projects,
+                      provider_repos: serialized_provider_repos,
+                      namespaces: serialized_namespaces,}
       end
       format.html
     end
@@ -48,7 +48,7 @@ class Import::GithubController < Import::BaseController
     if result[:status] == :success
       render json: serialized_imported_projects(result[:project])
     else
-      render json: { errors: result[:message] }, status: result[:http_status]
+      render json: {errors: result[:message]}, status: result[:http_status]
     end
   end
 
@@ -146,7 +146,7 @@ class Import::GithubController < Import::BaseController
   end
 
   def access_params
-    { github_access_token: session[access_token_key] }
+    {github_access_token: session[access_token_key]}
   end
 
   # The following methods are overridden in subclasses
@@ -156,9 +156,9 @@ class Import::GithubController < Import::BaseController
 
   def provider_url
     strong_memoize(:provider_url) do
-      provider = Gitlab::Auth::OAuth::Provider.config_for('github')
+      provider = Gitlab::Auth::OAuth::Provider.config_for("github")
 
-      provider&.dig('url').presence || 'https://github.com'
+      provider&.dig("url").presence || "https://github.com"
     end
   end
 

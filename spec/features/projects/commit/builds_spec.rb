@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'project commit pipelines', :js do
+describe "project commit pipelines", :js do
   let(:project) { create(:project, :repository) }
 
   before do
@@ -9,17 +9,17 @@ describe 'project commit pipelines', :js do
     sign_in(user)
   end
 
-  context 'when no builds triggered yet' do
+  context "when no builds triggered yet" do
     before do
       create(:ci_pipeline, project: project,
                            sha: project.commit.sha,
-                           ref: 'master')
+                           ref: "master")
     end
 
-    it 'user views commit pipelines page' do
+    it "user views commit pipelines page" do
       visit pipelines_project_commit_path(project, project.commit.sha)
 
-      page.within('.table-holder') do
+      page.within(".table-holder") do
         expect(page).to have_content project.ci_pipelines[0].id # pipeline ids
       end
     end

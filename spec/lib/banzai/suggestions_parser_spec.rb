@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
+require "spec_helper"
 
 describe Banzai::SuggestionsParser do
-  describe '.parse' do
-    it 'returns a list of suggestion contents' do
+  describe ".parse" do
+    it "returns a list of suggestion contents" do
       markdown = <<-MARKDOWN.strip_heredoc
         ```suggestion
           foo
@@ -26,7 +26,7 @@ describe Banzai::SuggestionsParser do
       MARKDOWN
 
       expect(described_class.parse(markdown)).to eq(["  foo\n  bar",
-                                                     "  xpto\n  baz"])
+                                                     "  xpto\n  baz",])
     end
   end
 end

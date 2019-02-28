@@ -5,10 +5,10 @@
 # These services integrate with a deployment solution like Prometheus
 # to provide additional features for environments.
 class MonitoringService < Service
-  default_value_for :category, 'monitoring'
+  default_value_for :category, "monitoring"
 
   def self.supported_events
-    %w()
+    %w[]
   end
 
   def can_query?

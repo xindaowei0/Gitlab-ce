@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'Reportable note on snippets', :js do
+describe "Reportable note on snippets", :js do
   let(:user) { create(:user) }
   let(:project) { create(:project) }
 
@@ -9,7 +9,7 @@ describe 'Reportable note on snippets', :js do
     sign_in(user)
   end
 
-  describe 'on project snippet' do
+  describe "on project snippet" do
     let(:snippet) { create(:project_snippet, :public, project: project, author: user) }
     let!(:note) { create(:note_on_project_snippet, noteable: snippet, project: project) }
 
@@ -17,6 +17,6 @@ describe 'Reportable note on snippets', :js do
       visit project_snippet_path(project, snippet)
     end
 
-    it_behaves_like 'reportable note', 'snippet'
+    it_behaves_like "reportable note", "snippet"
   end
 end

@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Groups::UpdateService do
   let!(:user) { create(:user) }
@@ -74,7 +74,7 @@ describe Groups::UpdateService do
         service.execute
       end
 
-      it 'does not update parent_id' do
+      it "does not update parent_id" do
         updated_group = public_group.reload
 
         expect(updated_group.parent_id).to be_nil
@@ -94,7 +94,7 @@ describe Groups::UpdateService do
     end
   end
 
-  context 'rename group' do
+  context "rename group" do
     let!(:service) { described_class.new(internal_group, user, path: SecureRandom.hex) }
 
     before do
@@ -102,27 +102,27 @@ describe Groups::UpdateService do
       create(:project, :internal, group: internal_group)
     end
 
-    it 'returns true' do
+    it "returns true" do
       expect(service.execute).to eq(true)
     end
 
-    context 'error moving group' do
+    context "error moving group" do
       before do
         allow(internal_group).to receive(:move_dir).and_raise(Gitlab::UpdatePathError)
       end
 
-      it 'does not raise an error' do
+      it "does not raise an error" do
         expect { service.execute }.not_to raise_error
       end
 
-      it 'returns false' do
+      it "returns false" do
         expect(service.execute).to eq(false)
       end
 
-      it 'has the right error' do
+      it "has the right error" do
         service.execute
 
-        expect(internal_group.errors.full_messages.first).to eq('Gitlab::UpdatePathError')
+        expect(internal_group.errors.full_messages.first).to eq("Gitlab::UpdatePathError")
       end
 
       it "hasn't changed the path" do
@@ -131,16 +131,16 @@ describe Groups::UpdateService do
     end
   end
 
-  context 'for a subgroup', :nested_groups do
+  context "for a subgroup", :nested_groups do
     let(:subgroup) { create(:group, :private, parent: private_group) }
 
-    context 'when the parent group share_with_group_lock is enabled' do
+    context "when the parent group share_with_group_lock is enabled" do
       before do
         private_group.update_column(:share_with_group_lock, true)
       end
 
-      context 'for the parent group owner' do
-        it 'allows disabling share_with_group_lock' do
+      context "for the parent group owner" do
+        it "allows disabling share_with_group_lock" do
           private_group.add_owner(user)
 
           result = described_class.new(subgroup, user, share_with_group_lock: false).execute
@@ -150,8 +150,8 @@ describe Groups::UpdateService do
         end
       end
 
-      context 'for a subgroup owner (who does not own the parent)' do
-        it 'does not allow disabling share_with_group_lock' do
+      context "for a subgroup owner (who does not own the parent)" do
+        it "does not allow disabling share_with_group_lock" do
           subgroup_owner = create(:user)
           subgroup.add_owner(subgroup_owner)
 

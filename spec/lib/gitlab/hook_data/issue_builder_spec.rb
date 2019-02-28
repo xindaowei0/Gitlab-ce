@@ -1,13 +1,13 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::HookData::IssueBuilder do
   set(:issue) { create(:issue) }
   let(:builder) { described_class.new(issue) }
 
-  describe '#build' do
+  describe "#build" do
     let(:data) { builder.build }
 
-    it 'includes safe attribute' do
+    it "includes safe attribute" do
       %w[
         assignee_id
         author_id
@@ -34,18 +34,18 @@ describe Gitlab::HookData::IssueBuilder do
       end
     end
 
-    it 'includes additional attrs' do
+    it "includes additional attrs" do
       expect(data).to include(:total_time_spent)
       expect(data).to include(:human_time_estimate)
       expect(data).to include(:human_total_time_spent)
       expect(data).to include(:assignee_ids)
     end
 
-    context 'when the issue has an image in the description' do
-      let(:issue_with_description) { create(:issue, description: 'test![Issue_Image](/uploads/abc/Issue_Image.png)') }
+    context "when the issue has an image in the description" do
+      let(:issue_with_description) { create(:issue, description: "test![Issue_Image](/uploads/abc/Issue_Image.png)") }
       let(:builder) { described_class.new(issue_with_description) }
 
-      it 'sets the image to use an absolute URL' do
+      it "sets the image to use an absolute URL" do
         expected_path = "#{issue_with_description.project.path_with_namespace}/uploads/abc/Issue_Image.png"
 
         expect(data[:description])

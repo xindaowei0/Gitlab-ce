@@ -1,19 +1,19 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::LegacyGithubImport::Importer do
-  shared_examples 'Gitlab::LegacyGithubImport::Importer#execute' do
+  shared_examples "Gitlab::LegacyGithubImport::Importer#execute" do
     let(:expected_not_called) { [] }
 
     before do
       allow(project).to receive(:import_data).and_return(double.as_null_object)
     end
 
-    it 'calls import methods' do
+    it "calls import methods" do
       importer = described_class.new(project)
 
       expected_called = [
         :import_labels, :import_milestones, :import_pull_requests, :import_issues,
-        :import_wiki, :import_releases, :handle_errors
+        :import_wiki, :import_releases, :handle_errors,
       ]
 
       expected_called -= expected_not_called
@@ -35,7 +35,7 @@ describe Gitlab::LegacyGithubImport::Importer do
     end
   end
 
-  shared_examples 'Gitlab::LegacyGithubImport::Importer#execute an error occurs' do
+  shared_examples "Gitlab::LegacyGithubImport::Importer#execute an error occurs" do
     before do
       allow(project).to receive(:import_data).and_return(double.as_null_object)
 
@@ -51,14 +51,14 @@ describe Gitlab::LegacyGithubImport::Importer do
       allow_any_instance_of(Octokit::Client).to receive(:pull_requests).and_return([pull_request, pull_request])
       allow_any_instance_of(Octokit::Client).to receive(:issues_comments).and_return([])
       allow_any_instance_of(Octokit::Client).to receive(:pull_requests_comments).and_return([])
-      allow_any_instance_of(Octokit::Client).to receive(:last_response).and_return(double(rels: { next: nil }))
+      allow_any_instance_of(Octokit::Client).to receive(:last_response).and_return(double(rels: {next: nil}))
       allow_any_instance_of(Octokit::Client).to receive(:releases).and_return([release1, release2])
     end
 
     let(:label1) do
       double(
-        name: 'Bug',
-        color: 'ff0000',
+        name: "Bug",
+        color: "ff0000",
         url: "#{api_root}/repos/octocat/Hello-World/labels/bug"
       )
     end
@@ -66,7 +66,7 @@ describe Gitlab::LegacyGithubImport::Importer do
     let(:label2) do
       double(
         name: nil,
-        color: 'ff0000',
+        color: "ff0000",
         url: "#{api_root}/repos/octocat/Hello-World/labels/bug"
       )
     end
@@ -75,9 +75,9 @@ describe Gitlab::LegacyGithubImport::Importer do
       double(
         id: 1347, # For Gitea
         number: 1347,
-        state: 'open',
-        title: '1.0',
-        description: 'Version 1.0',
+        state: "open",
+        title: "1.0",
+        description: "Version 1.0",
         due_on: nil,
         created_at: created_at,
         updated_at: updated_at,
@@ -90,8 +90,8 @@ describe Gitlab::LegacyGithubImport::Importer do
       double(
         number: 1347,
         milestone: nil,
-        state: 'open',
-        title: 'Found a bug',
+        state: "open",
+        title: "Found a bug",
         body: "I'm having a problem with this.",
         assignee: nil,
         user: octocat,
@@ -101,7 +101,7 @@ describe Gitlab::LegacyGithubImport::Importer do
         updated_at: updated_at,
         closed_at: nil,
         url: "#{api_root}/repos/octocat/Hello-World/issues/1347",
-        labels: [double(name: 'Label #1')]
+        labels: [double(name: "Label #1")]
       )
     end
 
@@ -109,7 +109,7 @@ describe Gitlab::LegacyGithubImport::Importer do
       double(
         number: 1348,
         milestone: nil,
-        state: 'open',
+        state: "open",
         title: nil,
         body: "I'm having a problem with this.",
         assignee: nil,
@@ -120,15 +120,15 @@ describe Gitlab::LegacyGithubImport::Importer do
         updated_at: updated_at,
         closed_at: nil,
         url: "#{api_root}/repos/octocat/Hello-World/issues/1348",
-        labels: [double(name: 'Label #2')]
+        labels: [double(name: "Label #2")]
       )
     end
 
     let(:release1) do
       double(
-        tag_name: 'v1.0.0',
-        name: 'First release',
-        body: 'Release v1.0.0',
+        tag_name: "v1.0.0",
+        name: "First release",
+        body: "Release v1.0.0",
         draft: false,
         created_at: created_at,
         updated_at: updated_at,
@@ -138,8 +138,8 @@ describe Gitlab::LegacyGithubImport::Importer do
 
     let(:release2) do
       double(
-        tag_name: 'v1.1.0',
-        name: 'Second release',
+        tag_name: "v1.1.0",
+        name: "Second release",
         body: nil,
         draft: false,
         created_at: created_at,
@@ -150,26 +150,26 @@ describe Gitlab::LegacyGithubImport::Importer do
 
     subject { described_class.new(project) }
 
-    it 'returns true' do
+    it "returns true" do
       expect(subject.execute).to eq true
     end
 
-    it 'does not raise an error' do
+    it "does not raise an error" do
       expect { subject.execute }.not_to raise_error
     end
 
-    it 'stores error messages' do
+    it "stores error messages" do
       error = {
-        message: 'The remote data could not be fully imported.',
+        message: "The remote data could not be fully imported.",
         errors: [
-          { type: :label, url: "#{api_root}/repos/octocat/Hello-World/labels/bug", errors: "Validation failed: Title can't be blank, Title is invalid" },
-          { type: :issue, url: "#{api_root}/repos/octocat/Hello-World/issues/1348", errors: "Validation failed: Title can't be blank" },
-          { type: :wiki, errors: "Gitlab::Shell::Error" }
-        ]
+          {type: :label, url: "#{api_root}/repos/octocat/Hello-World/labels/bug", errors: "Validation failed: Title can't be blank, Title is invalid"},
+          {type: :issue, url: "#{api_root}/repos/octocat/Hello-World/issues/1348", errors: "Validation failed: Title can't be blank"},
+          {type: :wiki, errors: "Gitlab::Shell::Error"},
+        ],
       }
 
       unless project.gitea_import?
-        error[:errors] << { type: :release, url: "#{api_root}/repos/octocat/Hello-World/releases/2", errors: "Validation failed: Description can't be blank" }
+        error[:errors] << {type: :release, url: "#{api_root}/repos/octocat/Hello-World/releases/2", errors: "Validation failed: Description can't be blank"}
       end
 
       described_class.new(project).execute
@@ -178,8 +178,8 @@ describe Gitlab::LegacyGithubImport::Importer do
     end
   end
 
-  shared_examples 'Gitlab::LegacyGithubImport unit-testing' do
-    describe '#clean_up_restored_branches' do
+  shared_examples "Gitlab::LegacyGithubImport unit-testing" do
+    describe "#clean_up_restored_branches" do
       subject { described_class.new(project) }
 
       before do
@@ -187,19 +187,19 @@ describe Gitlab::LegacyGithubImport::Importer do
         allow(gh_pull_request).to receive(:target_branch_exists?).at_least(:once) { false }
       end
 
-      context 'when pull request stills open' do
+      context "when pull request stills open" do
         let(:gh_pull_request) { Gitlab::LegacyGithubImport::PullRequestFormatter.new(project, pull_request) }
 
-        it 'does not remove branches' do
+        it "does not remove branches" do
           expect(subject).not_to receive(:remove_branch)
           subject.send(:clean_up_restored_branches, gh_pull_request)
         end
       end
 
-      context 'when pull request is closed' do
+      context "when pull request is closed" do
         let(:gh_pull_request) { Gitlab::LegacyGithubImport::PullRequestFormatter.new(project, closed_pull_request) }
 
-        it 'does remove branches' do
+        it "does remove branches" do
           expect(subject).to receive(:remove_branch).at_least(2).times
           subject.send(:clean_up_restored_branches, gh_pull_request)
         end
@@ -208,23 +208,23 @@ describe Gitlab::LegacyGithubImport::Importer do
   end
 
   let(:project) { create(:project, :repository, :wiki_disabled, import_url: "#{repo_root}/octocat/Hello-World.git") }
-  let(:octocat) { double(id: 123456, login: 'octocat', email: 'octocat@example.com') }
-  let(:credentials) { { user: 'joe' } }
+  let(:octocat) { double(id: 123456, login: "octocat", email: "octocat@example.com") }
+  let(:credentials) { {user: "joe"} }
 
-  let(:created_at) { DateTime.strptime('2011-01-26T19:01:12Z') }
-  let(:updated_at) { DateTime.strptime('2011-01-27T19:01:12Z') }
+  let(:created_at) { DateTime.strptime("2011-01-26T19:01:12Z") }
+  let(:updated_at) { DateTime.strptime("2011-01-27T19:01:12Z") }
   let(:repository) { double(id: 1, fork: false) }
   let(:source_sha) { create(:commit, project: project).id }
-  let(:source_branch) { double(ref: 'branch-merged', repo: repository, sha: source_sha, user: octocat) }
+  let(:source_branch) { double(ref: "branch-merged", repo: repository, sha: source_sha, user: octocat) }
   let(:target_sha) { create(:commit, project: project, git_commit: RepoHelpers.another_sample_commit).id }
-  let(:target_branch) { double(ref: 'master', repo: repository, sha: target_sha, user: octocat) }
+  let(:target_branch) { double(ref: "master", repo: repository, sha: target_sha, user: octocat) }
   let(:pull_request) do
     double(
       number: 1347,
       milestone: nil,
-      state: 'open',
-      title: 'New feature',
-      body: 'Please pull these awesome changes',
+      state: "open",
+      title: "New feature",
+      body: "Please pull these awesome changes",
       head: source_branch,
       base: target_branch,
       assignee: nil,
@@ -234,16 +234,16 @@ describe Gitlab::LegacyGithubImport::Importer do
       closed_at: nil,
       merged_at: nil,
       url: "#{api_root}/repos/octocat/Hello-World/pulls/1347",
-      labels: [double(name: 'Label #2')]
+      labels: [double(name: "Label #2")]
     )
   end
   let(:closed_pull_request) do
     double(
       number: 1347,
       milestone: nil,
-      state: 'closed',
-      title: 'New feature',
-      body: 'Please pull these awesome changes',
+      state: "closed",
+      title: "New feature",
+      body: "Please pull these awesome changes",
       head: source_branch,
       base: target_branch,
       assignee: nil,
@@ -253,21 +253,21 @@ describe Gitlab::LegacyGithubImport::Importer do
       closed_at: updated_at,
       merged_at: nil,
       url: "#{api_root}/repos/octocat/Hello-World/pulls/1347",
-      labels: [double(name: 'Label #2')]
+      labels: [double(name: "Label #2")]
     )
   end
 
-  context 'when importing a GitHub project' do
-    let(:api_root) { 'https://api.github.com' }
-    let(:repo_root) { 'https://github.com' }
+  context "when importing a GitHub project" do
+    let(:api_root) { "https://api.github.com" }
+    let(:repo_root) { "https://github.com" }
     subject { described_class.new(project) }
 
-    it_behaves_like 'Gitlab::LegacyGithubImport::Importer#execute'
-    it_behaves_like 'Gitlab::LegacyGithubImport::Importer#execute an error occurs'
-    it_behaves_like 'Gitlab::LegacyGithubImport unit-testing'
+    it_behaves_like "Gitlab::LegacyGithubImport::Importer#execute"
+    it_behaves_like "Gitlab::LegacyGithubImport::Importer#execute an error occurs"
+    it_behaves_like "Gitlab::LegacyGithubImport unit-testing"
 
-    describe '#client' do
-      it 'instantiates a Client' do
+    describe "#client" do
+      it "instantiates a Client" do
         allow(project).to receive(:import_data).and_return(double(credentials: credentials))
         expect(Gitlab::LegacyGithubImport::Client).to receive(:new).with(
           credentials[:user],
@@ -279,27 +279,27 @@ describe Gitlab::LegacyGithubImport::Importer do
     end
   end
 
-  context 'when importing a Gitea project' do
-    let(:api_root) { 'https://try.gitea.io/api/v1' }
-    let(:repo_root) { 'https://try.gitea.io' }
+  context "when importing a Gitea project" do
+    let(:api_root) { "https://try.gitea.io/api/v1" }
+    let(:repo_root) { "https://try.gitea.io" }
     subject { described_class.new(project) }
 
     before do
-      project.update(import_type: 'gitea', import_url: "#{repo_root}/foo/group/project.git")
+      project.update(import_type: "gitea", import_url: "#{repo_root}/foo/group/project.git")
     end
 
-    it_behaves_like 'Gitlab::LegacyGithubImport::Importer#execute' do
+    it_behaves_like "Gitlab::LegacyGithubImport::Importer#execute" do
       let(:expected_not_called) { [:import_releases] }
     end
-    it_behaves_like 'Gitlab::LegacyGithubImport::Importer#execute an error occurs'
-    it_behaves_like 'Gitlab::LegacyGithubImport unit-testing'
+    it_behaves_like "Gitlab::LegacyGithubImport::Importer#execute an error occurs"
+    it_behaves_like "Gitlab::LegacyGithubImport unit-testing"
 
-    describe '#client' do
-      it 'instantiates a Client' do
+    describe "#client" do
+      it "instantiates a Client" do
         allow(project).to receive(:import_data).and_return(double(credentials: credentials))
         expect(Gitlab::LegacyGithubImport::Client).to receive(:new).with(
           credentials[:user],
-          { host: "#{repo_root}:443/foo", api_version: 'v1' }
+          {host: "#{repo_root}:443/foo", api_version: "v1"}
         )
 
         subject.client

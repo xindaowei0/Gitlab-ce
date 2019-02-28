@@ -6,7 +6,7 @@ class AbuseReportsController < ApplicationController
   def new
     @abuse_report = AbuseReport.new
     @abuse_report.user_id = @user.id
-    @ref_url = params.fetch(:ref_url, '')
+    @ref_url = params.fetch(:ref_url, "")
   end
 
   def create
@@ -26,10 +26,10 @@ class AbuseReportsController < ApplicationController
   private
 
   def report_params
-    params.require(:abuse_report).permit(%i(
+    params.require(:abuse_report).permit(%i[
       message
       user_id
-    ))
+    ])
   end
 
   # rubocop: disable CodeReuse/ActiveRecord

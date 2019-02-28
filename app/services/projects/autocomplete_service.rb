@@ -4,14 +4,14 @@ module Projects
   class AutocompleteService < BaseService
     include LabelsAsHash
     def issues
-      IssuesFinder.new(current_user, project_id: project.id, state: 'opened').execute.select([:iid, :title])
+      IssuesFinder.new(current_user, project_id: project.id, state: "opened").execute.select([:iid, :title])
     end
 
     def milestones
       finder_params = {
         project_ids: [@project.id],
         state: :active,
-        order: { due_date: :asc, title: :asc }
+        order: {due_date: :asc, title: :asc},
       }
 
       finder_params[:group_ids] = @project.group.self_and_ancestors.select(:id) if @project.group
@@ -20,7 +20,7 @@ module Projects
     end
 
     def merge_requests
-      MergeRequestsFinder.new(current_user, project_id: project.id, state: 'opened').execute.select([:iid, :title])
+      MergeRequestsFinder.new(current_user, project_id: project.id, state: "opened").execute.select([:iid, :title])
     end
 
     def commands(noteable, type)

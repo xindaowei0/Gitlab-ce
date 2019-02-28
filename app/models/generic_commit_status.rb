@@ -4,15 +4,15 @@ class GenericCommitStatus < CommitStatus
   before_validation :set_default_values
 
   validates :target_url, url: true,
-                         length: { maximum: 255 },
+                         length: {maximum: 255},
                          allow_nil: true
 
   # GitHub compatible API
   alias_attribute :context, :name
 
   def set_default_values
-    self.context ||= 'default'
-    self.stage ||= 'external'
+    self.context ||= "default"
+    self.stage ||= "external"
     self.stage_idx ||= 1000000
   end
 

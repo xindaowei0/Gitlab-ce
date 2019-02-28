@@ -26,8 +26,8 @@ class AddIndicesToIssueAssignees < ActiveRecord::Migration[4.2]
   disable_ddl_transaction!
 
   def up
-    add_concurrent_index :issue_assignees, [:issue_id, :user_id], unique: true, name: 'index_issue_assignees_on_issue_id_and_user_id'
-    add_concurrent_index :issue_assignees, :user_id, name: 'index_issue_assignees_on_user_id'
+    add_concurrent_index :issue_assignees, [:issue_id, :user_id], unique: true, name: "index_issue_assignees_on_issue_id_and_user_id"
+    add_concurrent_index :issue_assignees, :user_id, name: "index_issue_assignees_on_user_id"
     add_concurrent_foreign_key :issue_assignees, :users, column: :user_id, on_delete: :cascade
     add_concurrent_foreign_key :issue_assignees, :issues, column: :issue_id, on_delete: :cascade
   end

@@ -44,7 +44,7 @@ module Gitlab
     #
     # Returns boolean
     def plain?(filename)
-      extension(filename) == 'txt' || plain_filename?(filename)
+      extension(filename) == "txt" || plain_filename?(filename)
     end
 
     def previewable?(filename)
@@ -54,7 +54,7 @@ module Gitlab
     private
 
     def extension(filename)
-      File.extname(filename).downcase.delete('.')
+      File.extname(filename).downcase.delete(".")
     end
 
     def plain_filename?(filename)

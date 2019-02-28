@@ -3,7 +3,7 @@ class CreateNewClustersArchitectures < ActiveRecord::Migration[4.2]
 
   def change
     create_table :clusters do |t|
-      t.references :user, index: true, foreign_key: { on_delete: :nullify }
+      t.references :user, index: true, foreign_key: {on_delete: :nullify}
 
       t.integer :provider_type
       t.integer :platform_type
@@ -17,15 +17,15 @@ class CreateNewClustersArchitectures < ActiveRecord::Migration[4.2]
     end
 
     create_table :cluster_projects do |t|
-      t.references :project, null: false, index: true, foreign_key: { on_delete: :cascade }
-      t.references :cluster, null: false, index: true, foreign_key: { on_delete: :cascade }
+      t.references :project, null: false, index: true, foreign_key: {on_delete: :cascade}
+      t.references :cluster, null: false, index: true, foreign_key: {on_delete: :cascade}
 
       t.datetime_with_timezone :created_at, null: false
       t.datetime_with_timezone :updated_at, null: false
     end
 
     create_table :cluster_platforms_kubernetes do |t|
-      t.references :cluster, null: false, index: { unique: true }, foreign_key: { on_delete: :cascade }
+      t.references :cluster, null: false, index: {unique: true}, foreign_key: {on_delete: :cascade}
 
       t.datetime_with_timezone :created_at, null: false
       t.datetime_with_timezone :updated_at, null: false
@@ -44,7 +44,7 @@ class CreateNewClustersArchitectures < ActiveRecord::Migration[4.2]
     end
 
     create_table :cluster_providers_gcp do |t|
-      t.references :cluster, null: false, index: { unique: true }, foreign_key: { on_delete: :cascade }
+      t.references :cluster, null: false, index: {unique: true}, foreign_key: {on_delete: :cascade}
 
       t.integer :status
       t.integer :num_nodes, null: false

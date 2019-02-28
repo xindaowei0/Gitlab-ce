@@ -41,7 +41,7 @@ class IssuesFinder < IssuableFinder
   # rubocop: disable CodeReuse/ActiveRecord
   def with_confidentiality_access_check
     return Issue.all if user_can_see_all_confidential_issues?
-    return Issue.where('issues.confidential IS NOT TRUE') if user_cannot_see_confidential_issues?
+    return Issue.where("issues.confidential IS NOT TRUE") if user_cannot_see_confidential_issues?
 
     Issue.where('
       issues.confidential IS NOT TRUE

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
+require "spec_helper"
 
 describe "CI YML Templates" do
   Gitlab::Template::GitlabCiYmlTemplate.all.each do |template|

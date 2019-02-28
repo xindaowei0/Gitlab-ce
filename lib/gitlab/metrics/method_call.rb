@@ -5,11 +5,11 @@ module Gitlab
     # Class for tracking timing information about method calls
     class MethodCall
       include Gitlab::Metrics::Methods
-      BASE_LABELS = { module: nil, method: nil }.freeze
+      BASE_LABELS = {module: nil, method: nil}.freeze
       attr_reader :real_time, :cpu_time, :call_count, :labels
 
       define_histogram :gitlab_method_call_duration_seconds do
-        docstring 'Method calls real duration'
+        docstring "Method calls real duration"
         base_labels Transaction::BASE_LABELS.merge(BASE_LABELS)
         buckets [0.01, 0.05, 0.1, 0.5, 1]
         with_feature :prometheus_metrics_method_instrumentation
@@ -23,7 +23,7 @@ module Gitlab
         @method_name = method_name
         @transaction = transaction
         @name = name
-        @labels = { module: @module_name, method: @method_name }
+        @labels = {module: @module_name, method: @method_name}
         @real_time = 0.0
         @cpu_time = 0.0
         @call_count = 0
@@ -56,7 +56,7 @@ module Gitlab
           {
             duration: real_time.in_milliseconds.to_i,
             cpu_duration: cpu_time.in_milliseconds.to_i,
-            call_count: call_count
+            call_count: call_count,
           },
           method: @name
         )

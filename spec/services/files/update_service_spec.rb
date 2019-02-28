@@ -5,8 +5,8 @@ describe Files::UpdateService do
 
   let(:project) { create(:project, :repository) }
   let(:user) { create(:user, :commit_email) }
-  let(:file_path) { 'files/ruby/popen.rb' }
-  let(:new_contents) { 'New Content' }
+  let(:file_path) { "files/ruby/popen.rb" }
+  let(:new_contents) { "New Content" }
   let(:branch_name) { project.default_branch }
   let(:last_commit_sha) { nil }
   let(:commit) { project.repository.commit }
@@ -20,7 +20,7 @@ describe Files::UpdateService do
       last_commit_sha: last_commit_sha,
       start_project: project,
       start_branch: project.default_branch,
-      branch_name: branch_name
+      branch_name: branch_name,
     }
   end
 
@@ -35,7 +35,7 @@ describe Files::UpdateService do
       it "returns a hash with the correct error message and a :error status " do
         expect { subject.execute }
           .to raise_error(Files::UpdateService::FileChangedError,
-                         "You are attempting to update a file that has changed since you started editing it.")
+            "You are attempting to update a file that has changed since you started editing it.")
       end
     end
 
@@ -56,7 +56,7 @@ describe Files::UpdateService do
         expect(results.data).to eq(new_contents)
       end
 
-      it 'uses the commit email' do
+      it "uses the commit email" do
         subject.execute
 
         expect(user.commit_email).not_to eq(user.email)

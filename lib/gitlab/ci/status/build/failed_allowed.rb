@@ -10,11 +10,11 @@ module Gitlab
           end
 
           def icon
-            'status_warning'
+            "status_warning"
           end
 
           def group
-            'failed_with_warnings'
+            "failed_with_warnings"
           end
 
           def status_tooltip

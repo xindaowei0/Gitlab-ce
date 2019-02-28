@@ -19,27 +19,27 @@ module BitbucketServer
     # More details in https://docs.atlassian.com/bitbucket-server/rest/5.12.0/bitbucket-rest.html.
     class PullRequestComment < Comment
       def from_sha
-        comment_anchor['fromHash']
+        comment_anchor["fromHash"]
       end
 
       def to_sha
-        comment_anchor['toHash']
+        comment_anchor["toHash"]
       end
 
       def to?
-        file_type == 'TO'
+        file_type == "TO"
       end
 
       def from?
-        file_type == 'FROM'
+        file_type == "FROM"
       end
 
       def added?
-        line_type == 'ADDED'
+        line_type == "ADDED"
       end
 
       def removed?
-        line_type == 'REMOVED'
+        line_type == "REMOVED"
       end
 
       # There are three line comment types: added, removed, or context.
@@ -63,17 +63,17 @@ module BitbucketServer
       end
 
       def file_path
-        comment_anchor.fetch('path')
+        comment_anchor.fetch("path")
       end
 
       private
 
       def file_type
-        comment_anchor['fileType']
+        comment_anchor["fileType"]
       end
 
       def line_type
-        comment_anchor['lineType']
+        comment_anchor["lineType"]
       end
 
       # Each comment contains the following information about the diff:
@@ -94,12 +94,12 @@ module BitbucketServer
       # entries until we find this comment ID.
       def line_position
         @line_position ||= diff_hunks.each do |hunk|
-          segments = hunk.fetch('segments', [])
+          segments = hunk.fetch("segments", [])
           segments.each do |segment|
-            lines = segment.fetch('lines', [])
+            lines = segment.fetch("lines", [])
             lines.each do |line|
-              if line['commentIds']&.include?(id)
-                return [line['source'], line['destination']]
+              if line["commentIds"]&.include?(id)
+                return [line["source"], line["destination"]]
               end
             end
           end
@@ -107,15 +107,15 @@ module BitbucketServer
       end
 
       def comment_anchor
-        raw.fetch('commentAnchor', {})
+        raw.fetch("commentAnchor", {})
       end
 
       def diff
-        raw.fetch('diff', {})
+        raw.fetch("diff", {})
       end
 
       def diff_hunks
-        diff.fetch('hunks', [])
+        diff.fetch("hunks", [])
       end
     end
   end

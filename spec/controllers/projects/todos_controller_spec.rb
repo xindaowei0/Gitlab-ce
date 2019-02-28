@@ -1,4 +1,4 @@
-require('spec_helper')
+require("spec_helper")
 
 describe Projects::TodosController do
   let(:user)          { create(:user) }
@@ -7,10 +7,10 @@ describe Projects::TodosController do
   let(:merge_request) { create(:merge_request, source_project: project) }
   let(:parent)        { project }
 
-  shared_examples 'project todos actions' do
-    it_behaves_like 'todos actions'
+  shared_examples "project todos actions" do
+    it_behaves_like "todos actions"
 
-    context 'when not authorized for resource' do
+    context "when not authorized for resource" do
       before do
         project.update!(visibility_level: Gitlab::VisibilityLevel::PUBLIC)
         project.project_feature.update!(issues_access_level: ProjectFeature::PRIVATE)
@@ -25,37 +25,37 @@ describe Projects::TodosController do
     end
   end
 
-  context 'Issues' do
-    describe 'POST create' do
+  context "Issues" do
+    describe "POST create" do
       def post_create
         post :create,
           params: {
             namespace_id: project.namespace,
             project_id: project,
             issuable_id: issue.id,
-            issuable_type: 'issue'
+            issuable_type: "issue",
           },
-          format: 'html'
+          format: "html"
       end
 
-      it_behaves_like 'project todos actions'
+      it_behaves_like "project todos actions"
     end
   end
 
-  context 'Merge Requests' do
-    describe 'POST create' do
+  context "Merge Requests" do
+    describe "POST create" do
       def post_create
         post :create,
           params: {
             namespace_id: project.namespace,
             project_id: project,
             issuable_id: merge_request.id,
-            issuable_type: 'merge_request'
+            issuable_type: "merge_request",
           },
-          format: 'html'
+          format: "html"
       end
 
-      it_behaves_like 'project todos actions'
+      it_behaves_like "project todos actions"
     end
   end
 end

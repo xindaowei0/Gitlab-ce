@@ -12,17 +12,17 @@ module Gitlab
     class BasicHealthCheck
       # This can't be frozen because Rails::Rack::Logger wraps the body
       # rubocop:disable Style/MutableConstant
-      OK_RESPONSE = [200, { 'Content-Type' => 'text/plain' }, ["GitLab OK"]]
-      EMPTY_RESPONSE = [404, { 'Content-Type' => 'text/plain' }, [""]]
+      OK_RESPONSE = [200, {"Content-Type" => "text/plain"}, ["GitLab OK"]]
+      EMPTY_RESPONSE = [404, {"Content-Type" => "text/plain"}, [""]]
       # rubocop:enable Style/MutableConstant
-      HEALTH_PATH = '/-/health'
+      HEALTH_PATH = "/-/health"
 
       def initialize(app)
         @app = app
       end
 
       def call(env)
-        return @app.call(env) unless env['PATH_INFO'] == HEALTH_PATH
+        return @app.call(env) unless env["PATH_INFO"] == HEALTH_PATH
 
         request = ActionDispatch::Request.new(env)
 

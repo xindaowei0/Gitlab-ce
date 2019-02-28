@@ -18,7 +18,7 @@ describe "User views labels" do
   end
 
   it "shows all labels" do
-    page.within('.other-labels .manage-labels-list') do
+    page.within(".other-labels .manage-labels-list") do
       label_titles.each { |title| expect(page).to have_content(title) }
     end
   end

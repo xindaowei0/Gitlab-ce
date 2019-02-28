@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::SlashCommands::Presenters::IssueMove do
   set(:admin) { create(:admin) }
@@ -12,14 +12,14 @@ describe Gitlab::SlashCommands::Presenters::IssueMove do
 
   it { is_expected.to be_a(Hash) }
 
-  it 'shows the new issue' do
+  it "shows the new issue" do
     expect(subject[:response_type]).to be(:in_channel)
     expect(subject).to have_key(:attachments)
     expect(attachment[:title]).to start_with(new_issue.title)
     expect(attachment[:title_link]).to include(other_project.full_path)
   end
 
-  it 'mentions the old issue and the new issue in the pretext' do
+  it "mentions the old issue and the new issue in the pretext" do
     expect(attachment[:pretext]).to include(project.full_path)
     expect(attachment[:pretext]).to include(other_project.full_path)
   end

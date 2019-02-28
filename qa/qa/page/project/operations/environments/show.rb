@@ -6,7 +6,7 @@ module QA
       module Operations
         module Environments
           class Show < Page::Base
-            view 'app/views/projects/environments/_external_url.html.haml' do
+            view "app/views/projects/environments/_external_url.html.haml" do
               element :view_deployment
             end
 

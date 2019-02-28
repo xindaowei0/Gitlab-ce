@@ -18,7 +18,7 @@ module Gitlab
           duration = Time.zone.now - project.created_at
           path = project.full_path
 
-          histogram.observe({ project: path }, duration)
+          histogram.observe({project: path}, duration)
           counter.increment
 
           logger.info("GitHub importer finished for #{path} in #{duration.round(2)} seconds")
@@ -27,14 +27,14 @@ module Gitlab
         def histogram
           @histogram ||= Gitlab::Metrics.histogram(
             :github_importer_total_duration_seconds,
-            'Total time spent importing GitHub projects, in seconds'
+            "Total time spent importing GitHub projects, in seconds"
           )
         end
 
         def counter
           @counter ||= Gitlab::Metrics.counter(
             :github_importer_imported_projects,
-            'The number of imported GitHub projects'
+            "The number of imported GitHub projects"
           )
         end
       end

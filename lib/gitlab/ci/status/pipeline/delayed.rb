@@ -6,11 +6,11 @@ module Gitlab
       module Pipeline
         class Delayed < Status::Extended
           def text
-            s_('CiStatusText|delayed')
+            s_("CiStatusText|delayed")
           end
 
           def label
-            s_('CiStatusLabel|waiting for delayed job')
+            s_("CiStatusLabel|waiting for delayed job")
           end
 
           def self.matches?(pipeline, user)

@@ -1,9 +1,9 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'projects/buttons/_dropdown' do
+describe "projects/buttons/_dropdown" do
   let(:user) { create(:user) }
 
-  context 'user with all abilities' do
+  context "user with all abilities" do
     before do
       assign(:project, project)
 
@@ -12,28 +12,28 @@ describe 'projects/buttons/_dropdown' do
       allow(view).to receive(:can_collaborate_with_project?).and_return(true)
     end
 
-    context 'empty repository' do
+    context "empty repository" do
       let(:project) { create(:project, :empty_repo) }
 
-      it 'has a link to create a new file' do
+      it "has a link to create a new file" do
         render
 
-        expect(view).to render_template('projects/buttons/_dropdown')
-        expect(rendered).to have_link('New file')
+        expect(view).to render_template("projects/buttons/_dropdown")
+        expect(rendered).to have_link("New file")
       end
 
-      it 'does not have a link to create a new branch' do
+      it "does not have a link to create a new branch" do
         render
 
-        expect(view).to render_template('projects/buttons/_dropdown')
-        expect(rendered).not_to have_link('New branch')
+        expect(view).to render_template("projects/buttons/_dropdown")
+        expect(rendered).not_to have_link("New branch")
       end
 
-      it 'does not have a link to create a new tag' do
+      it "does not have a link to create a new tag" do
         render
 
-        expect(view).to render_template('projects/buttons/_dropdown')
-        expect(rendered).not_to have_link('New tag')
+        expect(view).to render_template("projects/buttons/_dropdown")
+        expect(rendered).not_to have_link("New tag")
       end
     end
   end

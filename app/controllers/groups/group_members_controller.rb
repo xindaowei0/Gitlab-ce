@@ -13,8 +13,8 @@ class Groups::GroupMembersController < Groups::ApplicationController
   before_action :authorize_admin_group_member!, except: admin_not_required_endpoints
 
   skip_cross_project_access_check :index, :create, :update, :destroy, :request_access,
-                                  :approve_access_request, :leave, :resend_invite,
-                                  :override
+    :approve_access_request, :leave, :resend_invite,
+    :override
 
   def index
     can_manage_members = can?(current_user, :admin_group_member, @group)
@@ -35,11 +35,12 @@ class Groups::GroupMembersController < Groups::ApplicationController
     @members = present_members(@members)
 
     @requesters = present_members(
-      AccessRequestsFinder.new(@group).execute(current_user))
+      AccessRequestsFinder.new(@group).execute(current_user)
+    )
 
     @group_member = @group.group_members.new
   end
 
   # MembershipActions concern
-  alias_method :membershipable, :group
+  alias membershipable group
 end

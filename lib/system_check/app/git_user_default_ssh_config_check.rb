@@ -12,8 +12,8 @@ module SystemCheck
         known_hosts
       ].freeze
 
-      set_name 'Git user has default SSH configuration?'
-      set_skip_reason 'skipped (git user is not present / configured)'
+      set_name "Git user has default SSH configuration?"
+      set_skip_reason "skipped (git user is not present / configured)"
 
       def skip?
         !home_dir || !File.directory?(home_dir)
@@ -26,9 +26,9 @@ module SystemCheck
       def show_error
         backup_dir = "~/gitlab-check-backup-#{Time.now.to_i}"
 
-        instructions = forbidden_files.map do |filename|
+        instructions = forbidden_files.map { |filename|
           "sudo mv #{Shellwords.escape(filename)} #{backup_dir}"
-        end
+        }
 
         try_fixing_it("mkdir #{backup_dir}", *instructions)
         for_more_information('doc/ssh/README.md in section "SSH on the GitLab server"')
@@ -55,13 +55,13 @@ module SystemCheck
       def ssh_dir
         return nil unless home_dir
 
-        File.join(home_dir, '.ssh')
+        File.join(home_dir, ".ssh")
       end
 
       def forbidden_files
         @forbidden_files ||=
           begin
-            present = Dir[File.join(ssh_dir, '*')]
+            present = Dir[File.join(ssh_dir, "*")]
             whitelisted = WHITELIST.map { |basename| File.join(ssh_dir, basename) }
 
             present - whitelisted

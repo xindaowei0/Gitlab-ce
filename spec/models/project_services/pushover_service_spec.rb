@@ -1,13 +1,13 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe PushoverService do
-  describe 'Associations' do
+  describe "Associations" do
     it { is_expected.to belong_to :project }
     it { is_expected.to have_one :service_hook }
   end
 
-  describe 'Validations' do
-    context 'when service is active' do
+  describe "Validations" do
+    context "when service is active" do
       before do
         subject.active = true
       end
@@ -17,7 +17,7 @@ describe PushoverService do
       it { is_expected.to validate_presence_of(:priority) }
     end
 
-    context 'when service is inactive' do
+    context "when service is inactive" do
       before do
         subject.active = false
       end
@@ -28,7 +28,7 @@ describe PushoverService do
     end
   end
 
-  describe 'Execute' do
+  describe "Execute" do
     let(:pushover) { described_class.new }
     let(:user) { create(:user) }
     let(:project) { create(:project, :repository) }
@@ -36,12 +36,12 @@ describe PushoverService do
       Gitlab::DataBuilder::Push.build_sample(project, user)
     end
 
-    let(:api_key) { 'verySecret' }
-    let(:user_key) { 'verySecret' }
-    let(:device) { 'myDevice' }
+    let(:api_key) { "verySecret" }
+    let(:user_key) { "verySecret" }
+    let(:device) { "myDevice" }
     let(:priority) { 0 }
-    let(:sound) { 'bike' }
-    let(:api_url) { 'https://api.pushover.net/1/messages.json' }
+    let(:sound) { "bike" }
+    let(:api_url) { "https://api.pushover.net/1/messages.json" }
 
     before do
       allow(pushover).to receive_messages(
@@ -58,7 +58,7 @@ describe PushoverService do
       WebMock.stub_request(:post, api_url)
     end
 
-    it 'calls Pushover API' do
+    it "calls Pushover API" do
       pushover.execute(sample_data)
 
       expect(WebMock).to have_requested(:post, api_url).once

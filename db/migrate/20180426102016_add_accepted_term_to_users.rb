@@ -11,7 +11,7 @@ class AddAcceptedTermToUsers < ActiveRecord::Migration[4.2]
   def up
     change_table :users do |t|
       t.references :accepted_term,
-                   null: true
+        null: true
     end
     add_concurrent_foreign_key :users, :application_setting_terms, column: :accepted_term_id
   end

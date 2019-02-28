@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe RunnersHelper do
   it "returns - not contacted yet" do
@@ -16,7 +16,7 @@ describe RunnersHelper do
     expect(runner_status_icon(runner)).to include("Runner is online")
   end
 
-  describe '#runner_contacted_at' do
+  describe "#runner_contacted_at" do
     let(:contacted_at_stored) { 1.hour.ago.change(usec: 0) }
     let(:contacted_at_cached) { 1.second.ago.change(usec: 0) }
     let(:runner) { create(:ci_runner, contacted_at: contacted_at_stored) }
@@ -25,28 +25,28 @@ describe RunnersHelper do
       runner.cache_attributes(contacted_at: contacted_at_cached)
     end
 
-    context 'without sorting' do
-      it 'returns cached value' do
+    context "without sorting" do
+      it "returns cached value" do
         expect(runner_contacted_at(runner)).to eq(contacted_at_cached)
       end
     end
 
-    context 'with sorting set to created_date' do
+    context "with sorting set to created_date" do
       before do
-        controller.params[:sort] = 'created_date'
+        controller.params[:sort] = "created_date"
       end
 
-      it 'returns cached value' do
+      it "returns cached value" do
         expect(runner_contacted_at(runner)).to eq(contacted_at_cached)
       end
     end
 
-    context 'with sorting set to contacted_asc' do
+    context "with sorting set to contacted_asc" do
       before do
-        controller.params[:sort] = 'contacted_asc'
+        controller.params[:sort] = "contacted_asc"
       end
 
-      it 'returns stored value' do
+      it "returns stored value" do
         expect(runner_contacted_at(runner)).to eq(contacted_at_stored)
       end
     end

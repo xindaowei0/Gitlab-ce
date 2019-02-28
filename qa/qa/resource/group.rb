@@ -28,7 +28,7 @@ module QA
             Page::Group::New.perform do |group_new|
               group_new.set_path(path)
               group_new.set_description(description)
-              group_new.set_visibility('Public')
+              group_new.set_visibility("Public")
               group_new.create
             end
 
@@ -56,7 +56,7 @@ module QA
       end
 
       def api_post_path
-        '/groups'
+        "/groups"
       end
 
       def api_post_body
@@ -64,7 +64,7 @@ module QA
           parent_id: sandbox.id,
           path: path,
           name: path,
-          visibility: 'public'
+          visibility: "public",
         }
       end
     end

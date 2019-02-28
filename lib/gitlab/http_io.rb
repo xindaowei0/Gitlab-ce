@@ -14,7 +14,7 @@ module Gitlab
     attr_reader :tell
     attr_reader :chunk, :chunk_range
 
-    alias_method :pos, :tell
+    alias pos tell
 
     def initialize(url, size)
       raise InvalidURLError unless ::Gitlab::UrlSanitizer.valid?(url)
@@ -57,7 +57,7 @@ module Gitlab
           -1
         end
 
-      raise 'new position is outside of file' if new_pos < 0 || new_pos > size
+      raise "new position is outside of file" if new_pos < 0 || new_pos > size
 
       @tell = new_pos
     end
@@ -95,9 +95,7 @@ module Gitlab
       out = out.join
 
       # If outbuf is passed, we put the output into the buffer. This supports IO.copy_stream functionality
-      if outbuf
-        outbuf.replace(out)
-      end
+      outbuf&.replace(out)
 
       out
     end
@@ -149,11 +147,11 @@ module Gitlab
 
     def get_chunk
       unless in_range?
-        response = Net::HTTP.start(uri.hostname, uri.port, proxy_from_env: true, use_ssl: uri.scheme == 'https') do |http|
+        response = Net::HTTP.start(uri.hostname, uri.port, proxy_from_env: true, use_ssl: uri.scheme == "https") { |http|
           http.request(request)
-        end
+        }
 
-        raise FailedToGetChunkError unless response.code == '200' || response.code == '206'
+        raise FailedToGetChunkError unless response.code == "200" || response.code == "206"
 
         @chunk = response.body.force_encoding(Encoding::BINARY)
         @chunk_range = response.content_range

@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe TestReportsComparerSerializer do
   include TestReportsHelper
@@ -9,42 +9,42 @@ describe TestReportsComparerSerializer do
   let(:base_reports) { Gitlab::Ci::Reports::TestReports.new }
   let(:head_reports) { Gitlab::Ci::Reports::TestReports.new }
 
-  describe '#to_json' do
+  describe "#to_json" do
     subject { serializer.to_json }
 
-    context 'when head and base reports include two test suites' do
-      context 'when the status of head report is success' do
+    context "when head and base reports include two test suites" do
+      context "when the status of head report is success" do
         before do
-          base_reports.get_suite('rspec').add_test_case(create_test_case_rspec_success)
-          base_reports.get_suite('junit').add_test_case(create_test_case_java_success)
-          head_reports.get_suite('rspec').add_test_case(create_test_case_rspec_success)
-          head_reports.get_suite('junit').add_test_case(create_test_case_java_success)
+          base_reports.get_suite("rspec").add_test_case(create_test_case_rspec_success)
+          base_reports.get_suite("junit").add_test_case(create_test_case_java_success)
+          head_reports.get_suite("rspec").add_test_case(create_test_case_rspec_success)
+          head_reports.get_suite("junit").add_test_case(create_test_case_java_success)
         end
 
-        it 'matches the schema' do
-          expect(subject).to match_schema('entities/test_reports_comparer')
+        it "matches the schema" do
+          expect(subject).to match_schema("entities/test_reports_comparer")
         end
       end
 
-      context 'when the status of head report is failed' do
+      context "when the status of head report is failed" do
         before do
-          base_reports.get_suite('rspec').add_test_case(create_test_case_rspec_success)
-          base_reports.get_suite('junit').add_test_case(create_test_case_java_success)
-          head_reports.get_suite('rspec').add_test_case(create_test_case_rspec_success)
-          head_reports.get_suite('junit').add_test_case(create_test_case_java_failed)
+          base_reports.get_suite("rspec").add_test_case(create_test_case_rspec_success)
+          base_reports.get_suite("junit").add_test_case(create_test_case_java_success)
+          head_reports.get_suite("rspec").add_test_case(create_test_case_rspec_success)
+          head_reports.get_suite("junit").add_test_case(create_test_case_java_failed)
         end
 
-        it 'matches the schema' do
-          expect(subject).to match_schema('entities/test_reports_comparer')
+        it "matches the schema" do
+          expect(subject).to match_schema("entities/test_reports_comparer")
         end
       end
 
-      context 'when the status of head report is resolved' do
+      context "when the status of head report is resolved" do
         before do
-          base_reports.get_suite('rspec').add_test_case(create_test_case_rspec_success)
-          base_reports.get_suite('junit').add_test_case(create_test_case_java_failed)
-          head_reports.get_suite('rspec').add_test_case(create_test_case_rspec_success)
-          head_reports.get_suite('junit').add_test_case(create_test_case_java_resolved)
+          base_reports.get_suite("rspec").add_test_case(create_test_case_rspec_success)
+          base_reports.get_suite("junit").add_test_case(create_test_case_java_failed)
+          head_reports.get_suite("rspec").add_test_case(create_test_case_rspec_success)
+          head_reports.get_suite("junit").add_test_case(create_test_case_java_resolved)
         end
 
         let(:create_test_case_java_resolved) do
@@ -53,8 +53,8 @@ describe TestReportsComparerSerializer do
           end
         end
 
-        it 'matches the schema' do
-          expect(subject).to match_schema('entities/test_reports_comparer')
+        it "matches the schema" do
+          expect(subject).to match_schema("entities/test_reports_comparer")
         end
       end
     end

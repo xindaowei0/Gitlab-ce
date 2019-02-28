@@ -94,7 +94,7 @@ Doorkeeper.configure do
   # "password"           => Resource Owner Password Credentials Grant Flow
   # "client_credentials" => Client Credentials Grant Flow
   #
-  grant_flows %w(authorization_code implicit password client_credentials)
+  grant_flows %w[authorization_code implicit password client_credentials]
 
   # Under some circumstances you might want to have applications auto-approved,
   # so that the user skips the authorization step.
@@ -111,7 +111,7 @@ Doorkeeper.configure do
   # set to true if you want this to be allowed
   # wildcard_redirect_uri false
 
-  base_controller '::Gitlab::BaseDoorkeeperController'
+  base_controller "::Gitlab::BaseDoorkeeperController"
 end
 
 # Monkey patch to avoid creating new applications if the scope of the
@@ -119,7 +119,7 @@ end
 # It also prevents the OAuth authorize application window to appear every time.
 
 # Remove after we upgrade the doorkeeper gem from version 4.3.2
-if Doorkeeper.gem_version > Gem::Version.new('4.3.2')
+if Doorkeeper.gem_version > Gem::Version.new("4.3.2")
   raise "Doorkeeper was upgraded, please remove the monkey patch in #{__FILE__}"
 end
 
@@ -147,7 +147,8 @@ module Doorkeeper
           Doorkeeper::OAuth::Helpers::ScopeChecker.valid?(
             param_scopes.to_s,
             Doorkeeper.configuration.scopes,
-            app_scopes)
+            app_scopes
+          )
       end
 
       def authorized_tokens_for(application_id, resource_owner_id)

@@ -4,7 +4,7 @@ module Gitlab
   module Verify
     class Uploads < BatchVerifier
       def name
-        'Uploads'
+        "Uploads"
       end
 
       def describe(object)

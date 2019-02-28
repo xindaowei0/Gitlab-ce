@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::GitalyClient::ObjectPoolService do
   let(:pool_repository) { create(:pool_repository) }
@@ -14,28 +14,28 @@ describe Gitlab::GitalyClient::ObjectPoolService do
     subject.create(raw_repository)
   end
 
-  describe '#create' do
-    it 'exists on disk' do
+  describe "#create" do
+    it "exists on disk" do
       expect(object_pool.repository.exists?).to be(true)
     end
 
-    context 'when the pool already exists' do
-      it 'returns an error' do
-        expect do
+    context "when the pool already exists" do
+      it "returns an error" do
+        expect {
           subject.create(raw_repository)
-        end.to raise_error(GRPC::FailedPrecondition)
+        }.to raise_error(GRPC::FailedPrecondition)
       end
     end
   end
 
-  describe '#delete' do
-    it 'removes the repository from disk' do
+  describe "#delete" do
+    it "removes the repository from disk" do
       subject.delete
 
       expect(object_pool.repository.exists?).to be(false)
     end
 
-    context 'when called twice' do
+    context "when called twice" do
       it "doesn't raise an error" do
         subject.delete
 

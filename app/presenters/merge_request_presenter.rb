@@ -51,12 +51,12 @@ class MergeRequestPresenter < Gitlab::View::Presenter::Delegated
       continue_params = {
         to: merge_request_path(merge_request),
         notice: "#{edit_in_new_fork_notice} Try to cherry-pick this commit again.",
-        notice_now: edit_in_new_fork_notice_now
+        notice_now: edit_in_new_fork_notice_now,
       }
 
       project_forks_path(merge_request.project,
-                                   namespace_key: current_user.namespace.id,
-                                   continue: continue_params)
+        namespace_key: current_user.namespace.id,
+        continue: continue_params)
     end
   end
 
@@ -65,12 +65,12 @@ class MergeRequestPresenter < Gitlab::View::Presenter::Delegated
       continue_params = {
         to: merge_request_path(merge_request),
         notice: "#{edit_in_new_fork_notice} Try to revert this commit again.",
-        notice_now: edit_in_new_fork_notice_now
+        notice_now: edit_in_new_fork_notice_now,
       }
 
       project_forks_path(project,
-                                   namespace_key: current_user.namespace.id,
-                                   continue: continue_params)
+        namespace_key: current_user.namespace.id,
+        continue: continue_params)
     end
   end
 
@@ -138,10 +138,9 @@ class MergeRequestPresenter < Gitlab::View::Presenter::Delegated
   def assign_to_closing_issues_link
     # rubocop: disable CodeReuse/ServiceClass
     issues = MergeRequests::AssignIssuesService.new(project,
-                                                    current_user,
-                                                    merge_request: merge_request,
-                                                    closes_issues: closing_issues
-                                                   ).assignable_issues
+      current_user,
+      merge_request: merge_request,
+      closes_issues: closing_issues).assignable_issues
     path = assign_related_issues_project_merge_request_path(project, merge_request)
     if issues.present?
       pluralize_this_issue = issues.count > 1 ? "these issues" : "this issue"
@@ -194,7 +193,7 @@ class MergeRequestPresenter < Gitlab::View::Presenter::Delegated
   end
 
   def conflicts_docs_path
-    help_page_path('user/project/merge_requests/resolve_conflicts.md')
+    help_page_path("user/project/merge_requests/resolve_conflicts.md")
   end
 
   private
@@ -222,9 +221,9 @@ class MergeRequestPresenter < Gitlab::View::Presenter::Delegated
   def issues_sentence(project, issues)
     # Sorting based on the `#123` or `group/project#123` reference will sort
     # local issues first.
-    issues.map do |issue|
+    issues.map { |issue|
       issue.to_reference(project)
-    end.sort.to_sentence
+    }.sort.to_sentence
   end
 
   def user_can_fork_project?

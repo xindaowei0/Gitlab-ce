@@ -2,7 +2,7 @@
 # See https://gitlab.com/gitlab-org/gitlab-ce/merge_requests/11229
 
 if Gitlab::Database.postgresql?
-  require 'active_record/connection_adapters/postgresql_adapter'
+  require "active_record/connection_adapters/postgresql_adapter"
 
   module ActiveRecord::ConnectionAdapters::PostgreSQL::OID
     # Add the class `DateTimeWithTimeZone` so we can map `timestamptz` to it.
@@ -25,7 +25,7 @@ if Gitlab::Database.postgresql?
     def initialize_type_map(mapping)
       super mapping
 
-      mapping.register_type 'timestamptz' do |_, _, sql_type|
+      mapping.register_type "timestamptz" do |_, _, sql_type|
         precision = extract_precision(sql_type)
         ActiveRecord::ConnectionAdapters::PostgreSQLAdapter::OID::DateTimeWithTimeZone.new(precision: precision)
       end
@@ -40,10 +40,10 @@ if Gitlab::Database.postgresql?
     #
     #   add_column(:users, :datetime_with_timezone)
     #
-    NATIVE_DATABASE_TYPES[:datetime_with_timezone] = { name: 'timestamptz' }
+    NATIVE_DATABASE_TYPES[:datetime_with_timezone] = {name: "timestamptz"}
   end
 elsif Gitlab::Database.mysql?
-  require 'active_record/connection_adapters/mysql2_adapter'
+  require "active_record/connection_adapters/mysql2_adapter"
 
   module RegisterDateTimeWithTimeZone
     # Run original `initialize_type_map` and then register `timestamp` as a
@@ -76,11 +76,15 @@ elsif Gitlab::Database.mysql?
     #
     #   add_column(:users, :datetime_with_timezone)
     #
-    NATIVE_DATABASE_TYPES[:datetime_with_timezone] = { name: 'timestamp' }
+    NATIVE_DATABASE_TYPES[:datetime_with_timezone] = {name: "timestamp"}
   end
 end
 
 # Ensure `datetime_with_timezone` columns are correctly written to schema.rb
-if (ActiveRecord::Base.connection.active? rescue false)
+if begin
+      ActiveRecord::Base.connection.active?
+   rescue
+     false
+    end
   ActiveRecord::Base.connection.send :reload_type_map
 end

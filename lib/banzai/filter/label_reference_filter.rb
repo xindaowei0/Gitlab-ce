@@ -44,13 +44,13 @@ module Banzai
 
       def find_labels(parent)
         params = if parent.is_a?(Group)
-                   { group_id: parent.id,
-                     include_ancestor_groups: true,
-                     only_group_labels: true }
-                 else
-                   { project: parent,
-                     include_ancestor_groups: true }
-                 end
+          {group_id: parent.id,
+           include_ancestor_groups: true,
+           only_group_labels: true,}
+        else
+          {project: parent,
+           include_ancestor_groups: true,}
+        end
 
         LabelsFinder.new(nil, params).execute(skip_authorization: true)
       end
@@ -64,9 +64,9 @@ module Banzai
       # Returns a Hash.
       def label_params(id, name)
         if name
-          { name: name.tr('"', '') }
+          {name: name.tr('"', "")}
         else
-          { id: id.to_i }
+          {id: id.to_i}
         end
       end
 
@@ -81,7 +81,7 @@ module Banzai
       end
 
       def object_link_text(object, matches)
-        label_suffix = ''
+        label_suffix = ""
 
         if project || full_path_ref?(matches)
           project_path    = full_project_path(matches[:namespace], matches[:project])

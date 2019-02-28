@@ -2,26 +2,26 @@ include ActionDispatch::TestProcess
 
 FactoryBot.define do
   factory :ci_build, class: Ci::Build do
-    name 'test'
-    stage 'test'
+    name "test"
+    stage "test"
     stage_idx 0
-    ref 'master'
+    ref "master"
     tag false
     protected false
-    created_at 'Di 29. Okt 09:50:00 CET 2013'
+    created_at "Di 29. Okt 09:50:00 CET 2013"
     pending
 
     options do
       {
-        image: 'ruby:2.1',
-        services: ['postgres'],
-        script: ['ls -a']
+        image: "ruby:2.1",
+        services: ["postgres"],
+        script: ["ls -a"],
       }
     end
 
     yaml_variables do
       [
-        { key: 'DB_NAME', value: 'postgres', public: true }
+        {key: "DB_NAME", value: "postgres", public: true},
       ]
     end
 
@@ -33,112 +33,112 @@ FactoryBot.define do
     end
 
     trait :started do
-      started_at 'Di 29. Okt 09:51:28 CET 2013'
+      started_at "Di 29. Okt 09:51:28 CET 2013"
     end
 
     trait :finished do
       started
-      finished_at 'Di 29. Okt 09:53:28 CET 2013'
+      finished_at "Di 29. Okt 09:53:28 CET 2013"
     end
 
     trait :success do
       finished
-      status 'success'
+      status "success"
     end
 
     trait :failed do
       finished
-      status 'failed'
+      status "failed"
     end
 
     trait :canceled do
       finished
-      status 'canceled'
+      status "canceled"
     end
 
     trait :skipped do
       started
-      status 'skipped'
+      status "skipped"
     end
 
     trait :running do
       started
-      status 'running'
+      status "running"
     end
 
     trait :pending do
-      queued_at 'Di 29. Okt 09:50:59 CET 2013'
-      status 'pending'
+      queued_at "Di 29. Okt 09:50:59 CET 2013"
+      status "pending"
     end
 
     trait :created do
-      status 'created'
+      status "created"
     end
 
     trait :scheduled do
       schedulable
-      status 'scheduled'
+      status "scheduled"
       scheduled_at { 1.minute.since }
     end
 
     trait :expired_scheduled do
       schedulable
-      status 'scheduled'
+      status "scheduled"
       scheduled_at { 1.minute.ago }
     end
 
     trait :manual do
-      status 'manual'
-      self.when 'manual'
+      status "manual"
+      self.when "manual"
     end
 
     trait :teardown_environment do
-      environment 'staging'
+      environment "staging"
       options do
         {
-          script: %w(ls),
-          environment: { name: 'staging',
-                         action: 'stop',
-                         url: 'http://staging.example.com/$CI_JOB_NAME' }
+          script: %w[ls],
+          environment: {name: "staging",
+                        action: "stop",
+                        url: "http://staging.example.com/$CI_JOB_NAME",},
         }
       end
     end
 
     trait :deploy_to_production do
-      environment 'production'
+      environment "production"
 
       options do
         {
-          script: %w(ls),
-          environment: { name: 'production',
-                         url: 'http://prd.example.com/$CI_JOB_NAME' }
+          script: %w[ls],
+          environment: {name: "production",
+                        url: "http://prd.example.com/$CI_JOB_NAME",},
         }
       end
     end
 
     trait :start_review_app do
-      environment 'review/$CI_COMMIT_REF_NAME'
+      environment "review/$CI_COMMIT_REF_NAME"
 
       options do
         {
-          script: %w(ls),
-          environment: { name: 'review/$CI_COMMIT_REF_NAME',
-                         url: 'http://staging.example.com/$CI_JOB_NAME',
-                         on_stop: 'stop_review_app' }
+          script: %w[ls],
+          environment: {name: "review/$CI_COMMIT_REF_NAME",
+                        url: "http://staging.example.com/$CI_JOB_NAME",
+                        on_stop: "stop_review_app",},
         }
       end
     end
 
     trait :stop_review_app do
-      name 'stop_review_app'
-      environment 'review/$CI_COMMIT_REF_NAME'
+      name "stop_review_app"
+      environment "review/$CI_COMMIT_REF_NAME"
 
       options do
         {
-          script: %w(ls),
-          environment: { name: 'review/$CI_COMMIT_REF_NAME',
-                         url: 'http://staging.example.com/$CI_JOB_NAME',
-                         action: 'stop' }
+          script: %w[ls],
+          environment: {name: "review/$CI_COMMIT_REF_NAME",
+                        url: "http://staging.example.com/$CI_JOB_NAME",
+                        action: "stop",},
         }
       end
     end
@@ -160,18 +160,18 @@ FactoryBot.define do
     end
 
     trait :schedulable do
-      self.when 'delayed'
+      self.when "delayed"
 
       options do
         {
-          script: ['ls -a'],
-          start_in: '1 minute'
+          script: ["ls -a"],
+          start_in: "1 minute",
         }
       end
     end
 
     trait :actionable do
-      self.when 'manual'
+      self.when "manual"
     end
 
     trait :retried do
@@ -209,12 +209,12 @@ FactoryBot.define do
 
     trait :coverage do
       coverage 99.9
-      coverage_regex '/(d+)/'
+      coverage_regex "/(d+)/"
     end
 
     trait :trace_live do
       after(:create) do |build, evaluator|
-        build.trace.set('BUILD TRACE')
+        build.trace.set("BUILD TRACE")
       end
     end
 
@@ -228,7 +228,9 @@ FactoryBot.define do
       after(:create) do |build, evaluator|
         trace = File.binread(
           File.expand_path(
-            Rails.root.join('spec/fixtures/trace/ansi-sequence-and-unicode')))
+            Rails.root.join("spec/fixtures/trace/ansi-sequence-and-unicode")
+          )
+        )
 
         build.trace.set(trace)
       end
@@ -248,9 +250,11 @@ FactoryBot.define do
       after(:create) do |build, _|
         build.update!(
           legacy_artifacts_file: fixture_file_upload(
-            Rails.root.join('spec/fixtures/ci_build_artifacts.zip'), 'application/zip'),
+            Rails.root.join("spec/fixtures/ci_build_artifacts.zip"), "application/zip"
+          ),
           legacy_artifacts_metadata: fixture_file_upload(
-            Rails.root.join('spec/fixtures/ci_build_artifacts_metadata.gz'), 'application/x-gzip')
+            Rails.root.join("spec/fixtures/ci_build_artifacts_metadata.gz"), "application/x-gzip"
+          )
         )
       end
     end
@@ -288,23 +292,23 @@ FactoryBot.define do
     trait :extended_options do
       options do
         {
-            image: { name: 'ruby:2.1', entrypoint: '/bin/sh' },
-            services: ['postgres', { name: 'docker:stable-dind', entrypoint: '/bin/sh', command: 'sleep 30', alias: 'docker' }],
-            script: %w(echo),
-            after_script: %w(ls date),
-            artifacts: {
-                name: 'artifacts_file',
-                untracked: false,
-                paths: ['out/'],
-                when: 'always',
-                expire_in: '7d'
-            },
-            cache: {
-                key: 'cache_key',
-                untracked: false,
-                paths: ['vendor/*'],
-                policy: 'pull-push'
-            }
+          image: {name: "ruby:2.1", entrypoint: "/bin/sh"},
+          services: ["postgres", {name: "docker:stable-dind", entrypoint: "/bin/sh", command: "sleep 30", alias: "docker"}],
+          script: %w[echo],
+          after_script: %w[ls date],
+          artifacts: {
+            name: "artifacts_file",
+            untracked: false,
+            paths: ["out/"],
+            when: "always",
+            expire_in: "7d",
+          },
+          cache: {
+            key: "cache_key",
+            untracked: false,
+            paths: ["vendor/*"],
+            policy: "pull-push",
+          },
         }
       end
     end
@@ -314,8 +318,8 @@ FactoryBot.define do
     end
 
     trait :non_playable do
-      status 'created'
-      self.when 'manual'
+      status "created"
+      self.when "manual"
     end
 
     trait :protected do
@@ -334,7 +338,7 @@ FactoryBot.define do
 
     trait :with_runner_session do
       after(:build) do |build|
-        build.build_runner_session(url: 'https://localhost')
+        build.build_runner_session(url: "https://localhost")
       end
     end
   end

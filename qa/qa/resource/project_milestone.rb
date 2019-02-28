@@ -12,7 +12,7 @@ module QA
 
       def title=(title)
         @title = "#{title}-#{SecureRandom.hex(4)}"
-        @description = 'A milestone'
+        @description = "A milestone"
       end
 
       def fabricate!

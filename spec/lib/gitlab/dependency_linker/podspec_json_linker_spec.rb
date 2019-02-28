@@ -1,17 +1,17 @@
-require 'rails_helper'
+require "rails_helper"
 
 describe Gitlab::DependencyLinker::PodspecJsonLinker do
-  describe '.support?' do
-    it 'supports *.podspec.json' do
-      expect(described_class.support?('Reachability.podspec.json')).to be_truthy
+  describe ".support?" do
+    it "supports *.podspec.json" do
+      expect(described_class.support?("Reachability.podspec.json")).to be_truthy
     end
 
-    it 'does not support other files' do
-      expect(described_class.support?('.podspec.json.example')).to be_falsey
+    it "does not support other files" do
+      expect(described_class.support?(".podspec.json.example")).to be_falsey
     end
   end
 
-  describe '#link' do
+  describe "#link" do
     let(:file_name) { "AFNetworking.podspec.json" }
 
     let(:file_content) do
@@ -64,33 +64,33 @@ describe Gitlab::DependencyLinker::PodspecJsonLinker do
     subject { Gitlab::Highlight.highlight(file_name, file_content) }
 
     def link(name, url)
-      %{<a href="#{url}" rel="nofollow noreferrer noopener" target="_blank">#{name}</a>}
+      %(<a href="#{url}" rel="nofollow noreferrer noopener" target="_blank">#{name}</a>)
     end
 
-    it 'links the gem name' do
-      expect(subject).to include(link('AFNetworking', 'https://cocoapods.org/pods/AFNetworking'))
+    it "links the gem name" do
+      expect(subject).to include(link("AFNetworking", "https://cocoapods.org/pods/AFNetworking"))
     end
 
-    it 'links the license' do
-      expect(subject).to include(link('MIT', 'http://choosealicense.com/licenses/mit/'))
+    it "links the license" do
+      expect(subject).to include(link("MIT", "http://choosealicense.com/licenses/mit/"))
     end
 
-    it 'links the homepage' do
-      expect(subject).to include(link('https://github.com/AFNetworking/AFNetworking', 'https://github.com/AFNetworking/AFNetworking'))
+    it "links the homepage" do
+      expect(subject).to include(link("https://github.com/AFNetworking/AFNetworking", "https://github.com/AFNetworking/AFNetworking"))
     end
 
-    it 'links the source URL' do
-      expect(subject).to include(link('https://github.com/AFNetworking/AFNetworking.git', 'https://github.com/AFNetworking/AFNetworking.git'))
+    it "links the source URL" do
+      expect(subject).to include(link("https://github.com/AFNetworking/AFNetworking.git", "https://github.com/AFNetworking/AFNetworking.git"))
     end
 
-    it 'links dependencies' do
-      expect(subject).to include(link('AFNetworking/Serialization', 'https://cocoapods.org/pods/AFNetworking'))
-      expect(subject).to include(link('AFNetworking/Reachability', 'https://cocoapods.org/pods/AFNetworking'))
-      expect(subject).to include(link('AFNetworking/Security', 'https://cocoapods.org/pods/AFNetworking'))
+    it "links dependencies" do
+      expect(subject).to include(link("AFNetworking/Serialization", "https://cocoapods.org/pods/AFNetworking"))
+      expect(subject).to include(link("AFNetworking/Reachability", "https://cocoapods.org/pods/AFNetworking"))
+      expect(subject).to include(link("AFNetworking/Security", "https://cocoapods.org/pods/AFNetworking"))
     end
 
-    it 'does not link subspec names' do
-      expect(subject).not_to include(link('NSURLConnection', 'https://cocoapods.org/pods/NSURLConnection'))
+    it "does not link subspec names" do
+      expect(subject).not_to include(link("NSURLConnection", "https://cocoapods.org/pods/NSURLConnection"))
     end
   end
 end

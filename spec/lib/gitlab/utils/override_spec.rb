@@ -1,4 +1,4 @@
-require 'fast_spec_helper'
+require "fast_spec_helper"
 
 describe Gitlab::Utils::Override do
   let(:base) do
@@ -57,8 +57,8 @@ describe Gitlab::Utils::Override do
     mod
   end
 
-  shared_examples 'checking as intended' do
-    it 'checks ok for overriding method' do
+  shared_examples "checking as intended" do
+    it "checks ok for overriding method" do
       good(subject)
       result = instance.good
 
@@ -66,7 +66,7 @@ describe Gitlab::Utils::Override do
       described_class.verify!
     end
 
-    it 'checks ok for overriding method using negative arity' do
+    it "checks ok for overriding method using negative arity" do
       good(subject, negative_arity: true)
       result = instance.good
 
@@ -74,43 +74,43 @@ describe Gitlab::Utils::Override do
       described_class.verify!
     end
 
-    it 'raises NotImplementedError when it is not overriding anything' do
-      expect do
+    it "raises NotImplementedError when it is not overriding anything" do
+      expect {
         bad(subject)
         instance.bad
         described_class.verify!
-      end.to raise_error(NotImplementedError)
+      }.to raise_error(NotImplementedError)
     end
 
-    it 'raises NotImplementedError when overriding a method with different arity' do
-      expect do
+    it "raises NotImplementedError when overriding a method with different arity" do
+      expect {
         good(subject, bad_arity: true)
         instance.good(1)
         described_class.verify!
-      end.to raise_error(NotImplementedError)
+      }.to raise_error(NotImplementedError)
     end
   end
 
-  shared_examples 'checking as intended, nothing was overridden' do
-    it 'raises NotImplementedError because it is not overriding it' do
-      expect do
+  shared_examples "checking as intended, nothing was overridden" do
+    it "raises NotImplementedError because it is not overriding it" do
+      expect {
         good(subject)
         instance.good
         described_class.verify!
-      end.to raise_error(NotImplementedError)
+      }.to raise_error(NotImplementedError)
     end
 
-    it 'raises NotImplementedError when it is not overriding anything' do
-      expect do
+    it "raises NotImplementedError when it is not overriding anything" do
+      expect {
         bad(subject)
         instance.bad
         described_class.verify!
-      end.to raise_error(NotImplementedError)
+      }.to raise_error(NotImplementedError)
     end
   end
 
-  shared_examples 'nothing happened' do
-    it 'does not complain when it is overriding something' do
+  shared_examples "nothing happened" do
+    it "does not complain when it is overriding something" do
       good(subject)
       result = instance.good
 
@@ -118,7 +118,7 @@ describe Gitlab::Utils::Override do
       described_class.verify!
     end
 
-    it 'does not complain when it is not overriding anything' do
+    it "does not complain when it is not overriding anything" do
       bad(subject)
       result = instance.bad
 
@@ -132,59 +132,59 @@ describe Gitlab::Utils::Override do
     allow(described_class).to receive(:extensions).and_return({})
   end
 
-  describe '#override' do
-    context 'when instance is klass.new(0)' do
+  describe "#override" do
+    context "when instance is klass.new(0)" do
       let(:instance) { klass.new(0) }
 
-      context 'when STATIC_VERIFICATION is set' do
+      context "when STATIC_VERIFICATION is set" do
         before do
-          stub_env('STATIC_VERIFICATION', 'true')
+          stub_env("STATIC_VERIFICATION", "true")
         end
 
-        context 'when subject is a class' do
+        context "when subject is a class" do
           subject { derived }
 
-          it_behaves_like 'checking as intended'
+          it_behaves_like "checking as intended"
         end
 
-        context 'when subject is a module, and class is prepending it' do
+        context "when subject is a module, and class is prepending it" do
           subject { extension }
           let(:klass) { prepending_class }
 
-          it_behaves_like 'checking as intended'
+          it_behaves_like "checking as intended"
         end
 
-        context 'when subject is a module, and class is including it' do
+        context "when subject is a module, and class is including it" do
           subject { extension }
           let(:klass) { including_class }
 
-          it_behaves_like 'checking as intended, nothing was overridden'
+          it_behaves_like "checking as intended, nothing was overridden"
         end
       end
 
-      context 'when STATIC_VERIFICATION is not set' do
+      context "when STATIC_VERIFICATION is not set" do
         before do
-          stub_env('STATIC_VERIFICATION', nil)
+          stub_env("STATIC_VERIFICATION", nil)
         end
 
-        context 'when subject is a class' do
+        context "when subject is a class" do
           subject { derived }
 
-          it_behaves_like 'nothing happened'
+          it_behaves_like "nothing happened"
         end
 
-        context 'when subject is a module, and class is prepending it' do
+        context "when subject is a module, and class is prepending it" do
           subject { extension }
           let(:klass) { prepending_class }
 
-          it_behaves_like 'nothing happened'
+          it_behaves_like "nothing happened"
         end
 
-        context 'when subject is a module, and class is including it' do
+        context "when subject is a module, and class is including it" do
           subject { extension }
           let(:klass) { including_class }
 
-          it 'does not complain when it is overriding something' do
+          it "does not complain when it is overriding something" do
             good(subject)
             result = instance.good
 
@@ -192,7 +192,7 @@ describe Gitlab::Utils::Override do
             described_class.verify!
           end
 
-          it 'does not complain when it is not overriding anything' do
+          it "does not complain when it is not overriding anything" do
             bad(subject)
             result = instance.bad
 
@@ -203,26 +203,26 @@ describe Gitlab::Utils::Override do
       end
     end
 
-    context 'when instance is klass' do
+    context "when instance is klass" do
       let(:instance) { klass }
 
-      context 'when STATIC_VERIFICATION is set' do
+      context "when STATIC_VERIFICATION is set" do
         before do
-          stub_env('STATIC_VERIFICATION', 'true')
+          stub_env("STATIC_VERIFICATION", "true")
         end
 
-        context 'when subject is a module, and class is prepending it' do
+        context "when subject is a module, and class is prepending it" do
           subject { extension }
           let(:klass) { prepending_class_methods }
 
-          it_behaves_like 'checking as intended'
+          it_behaves_like "checking as intended"
         end
 
-        context 'when subject is a module, and class is extending it' do
+        context "when subject is a module, and class is extending it" do
           subject { extension }
           let(:klass) { extending_class_methods }
 
-          it_behaves_like 'checking as intended, nothing was overridden'
+          it_behaves_like "checking as intended, nothing was overridden"
         end
       end
     end

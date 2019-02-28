@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::Ci::Status::Stage::Factory do
   let(:user) { create(:user) }
@@ -6,7 +6,7 @@ describe Gitlab::Ci::Status::Stage::Factory do
   let(:pipeline) { create(:ci_empty_pipeline, project: project) }
 
   let(:stage) do
-    build(:ci_stage, pipeline: pipeline, name: 'test')
+    build(:ci_stage, pipeline: pipeline, name: "test")
   end
 
   subject do
@@ -21,21 +21,22 @@ describe Gitlab::Ci::Status::Stage::Factory do
     project.add_developer(user)
   end
 
-  context 'when stage has a core status' do
+  context "when stage has a core status" do
     HasStatus::AVAILABLE_STATUSES.each do |core_status|
       context "when core status is #{core_status}" do
         before do
-          create(:ci_build, pipeline: pipeline, stage: 'test', status: core_status)
-          create(:commit_status, pipeline: pipeline, stage: 'test', status: core_status)
-          create(:ci_build, pipeline: pipeline, stage: 'build', status: :failed)
+          create(:ci_build, pipeline: pipeline, stage: "test", status: core_status)
+          create(:commit_status, pipeline: pipeline, stage: "test", status: core_status)
+          create(:ci_build, pipeline: pipeline, stage: "build", status: :failed)
         end
 
         it "fabricates a core status #{core_status}" do
           expect(status).to be_a(
-            Gitlab::Ci::Status.const_get(core_status.capitalize))
+            Gitlab::Ci::Status.const_get(core_status.capitalize)
+          )
         end
 
-        it 'extends core status with common stage methods' do
+        it "extends core status with common stage methods" do
           expect(status).to have_details
           expect(status.details_path).to include "pipelines/#{pipeline.id}"
           expect(status.details_path).to include "##{stage.name}"
@@ -44,14 +45,14 @@ describe Gitlab::Ci::Status::Stage::Factory do
     end
   end
 
-  context 'when stage has warnings' do
+  context "when stage has warnings" do
     let(:stage) do
-      build(:ci_stage, name: 'test', status: :success, pipeline: pipeline)
+      build(:ci_stage, name: "test", status: :success, pipeline: pipeline)
     end
 
     before do
       create(:ci_build, :allowed_to_fail, :failed,
-             stage: 'test', pipeline: stage.pipeline)
+        stage: "test", pipeline: stage.pipeline)
     end
 
     it 'fabricates extended "success with warnings" status' do
@@ -59,7 +60,7 @@ describe Gitlab::Ci::Status::Stage::Factory do
         .to be_a Gitlab::Ci::Status::SuccessWarning
     end
 
-    it 'extends core status with common stage method' do
+    it "extends core status with common stage method" do
       expect(status).to have_details
       expect(status.details_path).to include "pipelines/#{pipeline.id}##{stage.name}"
     end

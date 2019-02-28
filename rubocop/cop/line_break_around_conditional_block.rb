@@ -45,7 +45,7 @@ module RuboCop
     class LineBreakAroundConditionalBlock < RuboCop::Cop::Cop
       include RangeHelp
 
-      MSG = 'Add a line break around conditional blocks'
+      MSG = "Add a line break around conditional blocks"
 
       def on_if(node)
         # This cop causes errors in haml files, so let's skip those
@@ -125,7 +125,7 @@ module RuboCop
       end
 
       def in_haml?(node)
-        node.location.expression.source_buffer.name.end_with?('.haml.rb')
+        node.location.expression.source_buffer.name.end_with?(".haml.rb")
       end
     end
   end

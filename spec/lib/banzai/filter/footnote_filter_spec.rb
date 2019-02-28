@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
+require "spec_helper"
 
 describe Banzai::Filter::FootnoteFilter do
   include FilterSpecHelper
@@ -38,12 +38,12 @@ describe Banzai::Filter::FootnoteFilter do
     EOF
   end
 
-  context 'when footnotes exist' do
+  context "when footnotes exist" do
     let(:doc)        { filter(footnote) }
-    let(:link_node)  { doc.css('sup > a').first }
-    let(:identifier) { link_node[:id].delete_prefix('fnref1-') }
+    let(:link_node)  { doc.css("sup > a").first }
+    let(:identifier) { link_node[:id].delete_prefix("fnref1-") }
 
-    it 'properly adds the necessary ids and classes' do
+    it "properly adds the necessary ids and classes" do
       expect(doc.to_html).to eq filtered_footnote
     end
   end

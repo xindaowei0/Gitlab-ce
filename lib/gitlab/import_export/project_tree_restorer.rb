@@ -7,7 +7,7 @@ module Gitlab
       GROUP_MODELS = [GroupLabel, Milestone].freeze
 
       def initialize(user:, shared:, project:)
-        @path = File.join(shared.export_path, 'project.json')
+        @path = File.join(shared.export_path, "project.json")
         @user = user
         @shared = shared
         @project = project
@@ -21,10 +21,10 @@ module Gitlab
           @tree_hash = ActiveSupport::JSON.decode(json)
         rescue => e
           Rails.logger.error("Import/Export error: #{e.message}")
-          raise Gitlab::ImportExport::Error.new('Incorrect JSON format')
+          raise Gitlab::ImportExport::Error.new("Incorrect JSON format")
         end
 
-        @project_members = @tree_hash.delete('project_members')
+        @project_members = @tree_hash.delete("project_members")
 
         RelationRenameService.rename(@tree_hash)
 
@@ -117,21 +117,21 @@ module Gitlab
       end
 
       def override_params
-        @override_params ||= @project.import_data&.data&.fetch('override_params', nil) || {}
+        @override_params ||= @project.import_data&.data&.fetch("override_params", nil) || {}
       end
 
       def json_params
-        @json_params ||= @tree_hash.reject do |key, value|
+        @json_params ||= @tree_hash.reject { |key, value|
           # return params that are not 1 to many or 1 to 1 relations
           value.respond_to?(:each) && !Project.column_names.include?(key)
-        end
+        }
       end
 
       def visibility_level
-        level = override_params['visibility_level'] || json_params['visibility_level'] || @project.visibility_level
+        level = override_params["visibility_level"] || json_params["visibility_level"] || @project.visibility_level
         level = @project.group.visibility_level if @project.group && level > @project.group.visibility_level
 
-        { 'visibility_level' => level }
+        {"visibility_level" => level}
       end
 
       # Given a relation hash containing one or more models and its relationships,
@@ -202,14 +202,14 @@ module Gitlab
       end
 
       def create_relation(relation, relation_hash_list)
-        relation_array = [relation_hash_list].flatten.map do |relation_hash|
+        relation_array = [relation_hash_list].flatten.map { |relation_hash|
           Gitlab::ImportExport::RelationFactory.create(relation_sym: relation.to_sym,
                                                        relation_hash: relation_hash,
                                                        members_mapper: members_mapper,
                                                        user: @user,
                                                        project: @restored_project,
                                                        excluded_keys: excluded_keys_for_relation(relation))
-        end.compact
+        }.compact
 
         relation_hash_list.is_a?(Array) ? relation_array : relation_array.first
       end
@@ -223,7 +223,7 @@ module Gitlab
       end
 
       def nil_iid_pipeline?(relation_key, relation_item)
-        relation_key == 'ci_pipelines' && relation_item['iid'].nil?
+        relation_key == "ci_pipelines" && relation_item["iid"].nil?
       end
     end
   end

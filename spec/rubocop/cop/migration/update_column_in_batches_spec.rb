@@ -1,13 +1,13 @@
-require 'spec_helper'
+require "spec_helper"
 
-require 'rubocop'
-require 'rubocop/rspec/support'
+require "rubocop"
+require "rubocop/rspec/support"
 
-require_relative '../../../../rubocop/cop/migration/update_column_in_batches'
+require_relative "../../../../rubocop/cop/migration/update_column_in_batches"
 
 describe RuboCop::Cop::Migration::UpdateColumnInBatches do
   let(:cop) { described_class.new }
-  let(:tmp_rails_root) { Rails.root.join('tmp', 'rails_root') }
+  let(:tmp_rails_root) { Rails.root.join("tmp", "rails_root") }
   let(:migration_code) do
     <<-END
     def up
@@ -25,32 +25,32 @@ describe RuboCop::Cop::Migration::UpdateColumnInBatches do
     FileUtils.rm_rf(tmp_rails_root)
   end
 
-  context 'outside of a migration' do
-    it 'does not register any offenses' do
+  context "outside of a migration" do
+    it "does not register any offenses" do
       inspect_source(migration_code)
 
       expect(cop.offenses).to be_empty
     end
   end
 
-  let(:spec_filepath) { tmp_rails_root.join('spec', 'migrations', 'my_super_migration_spec.rb') }
+  let(:spec_filepath) { tmp_rails_root.join("spec", "migrations", "my_super_migration_spec.rb") }
 
-  shared_context 'with a migration file' do
+  shared_context "with a migration file" do
     before do
       FileUtils.mkdir_p(File.dirname(migration_filepath))
-      @migration_file = File.new(migration_filepath, 'w+')
+      @migration_file = File.new(migration_filepath, "w+")
     end
     after do
       @migration_file.close
     end
   end
 
-  shared_examples 'a migration file with no spec file' do
-    include_context 'with a migration file'
+  shared_examples "a migration file with no spec file" do
+    include_context "with a migration file"
 
     let(:relative_spec_filepath) { Pathname.new(spec_filepath).relative_path_from(tmp_rails_root) }
 
-    it 'registers an offense when using update_column_in_batches' do
+    it "registers an offense when using update_column_in_batches" do
       inspect_source(migration_code, @migration_file)
 
       aggregate_failures do
@@ -62,35 +62,35 @@ describe RuboCop::Cop::Migration::UpdateColumnInBatches do
     end
   end
 
-  shared_examples 'a migration file with a spec file' do
-    include_context 'with a migration file'
+  shared_examples "a migration file with a spec file" do
+    include_context "with a migration file"
 
     before do
       FileUtils.mkdir_p(File.dirname(spec_filepath))
-      @spec_file = File.new(spec_filepath, 'w+')
+      @spec_file = File.new(spec_filepath, "w+")
     end
     after do
       @spec_file.close
     end
 
-    it 'does not register any offenses' do
+    it "does not register any offenses" do
       inspect_source(migration_code, @migration_file)
 
       expect(cop.offenses).to be_empty
     end
   end
 
-  context 'in a migration' do
-    let(:migration_filepath) { tmp_rails_root.join('db', 'migrate', '20121220064453_my_super_migration.rb') }
+  context "in a migration" do
+    let(:migration_filepath) { tmp_rails_root.join("db", "migrate", "20121220064453_my_super_migration.rb") }
 
-    it_behaves_like 'a migration file with no spec file'
-    it_behaves_like 'a migration file with a spec file'
+    it_behaves_like "a migration file with no spec file"
+    it_behaves_like "a migration file with a spec file"
   end
 
-  context 'in a post migration' do
-    let(:migration_filepath) { tmp_rails_root.join('db', 'post_migrate', '20121220064453_my_super_migration.rb') }
+  context "in a post migration" do
+    let(:migration_filepath) { tmp_rails_root.join("db", "post_migrate", "20121220064453_my_super_migration.rb") }
 
-    it_behaves_like 'a migration file with no spec file'
-    it_behaves_like 'a migration file with a spec file'
+    it_behaves_like "a migration file with no spec file"
+    it_behaves_like "a migration file with a spec file"
   end
 end

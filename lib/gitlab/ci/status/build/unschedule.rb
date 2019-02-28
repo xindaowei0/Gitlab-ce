@@ -6,7 +6,7 @@ module Gitlab
       module Build
         class Unschedule < Status::Extended
           def label
-            'unschedule action'
+            "unschedule action"
           end
 
           def has_action?
@@ -14,15 +14,15 @@ module Gitlab
           end
 
           def action_icon
-            'time-out'
+            "time-out"
           end
 
           def action_title
-            'Unschedule'
+            "Unschedule"
           end
 
           def action_button_title
-            _('Unschedule job')
+            _("Unschedule job")
           end
 
           def action_path

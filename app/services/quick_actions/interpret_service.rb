@@ -7,19 +7,19 @@ module QuickActions
 
     attr_reader :issuable
 
-    SHRUG = '¯\\＿(ツ)＿/¯'.freeze
-    TABLEFLIP = '(╯°□°)╯︵ ┻━┻'.freeze
+    SHRUG = '¯\\＿(ツ)＿/¯'
+    TABLEFLIP = "(╯°□°)╯︵ ┻━┻"
 
     # Takes an issuable and returns an array of all the available commands
     # represented with .to_h
     def available_commands(issuable)
       @issuable = issuable
 
-      self.class.command_definitions.map do |definition|
+      self.class.command_definitions.map { |definition|
         next unless definition.available?(self)
 
         definition.to_h(self)
-      end.compact
+      }.compact
     end
 
     # Takes a text and interprets the commands that are extracted from it.
@@ -67,7 +67,7 @@ module QuickActions
         current_user.can?(:"update_#{issuable.to_ability_name}", issuable)
     end
     command :close do
-      @updates[:state_event] = 'close'
+      @updates[:state_event] = "close"
     end
 
     desc do
@@ -83,11 +83,11 @@ module QuickActions
         current_user.can?(:"update_#{issuable.to_ability_name}", issuable)
     end
     command :reopen do
-      @updates[:state_event] = 'reopen'
+      @updates[:state_event] = "reopen"
     end
 
-    desc 'Merge (when the pipeline succeeds)'
-    explanation 'Merges this merge request when the pipeline succeeds.'
+    desc "Merge (when the pipeline succeeds)"
+    explanation "Merges this merge request when the pipeline succeeds."
     condition do
       last_diff_sha = params && params[:merge_request_diff_head_sha]
       issuable.is_a?(MergeRequest) &&
@@ -98,11 +98,11 @@ module QuickActions
       @updates[:merge] = params[:merge_request_diff_head_sha]
     end
 
-    desc 'Change title'
+    desc "Change title"
     explanation do |title_param|
       "Changes the title to \"#{title_param}\"."
     end
-    params '<New title>'
+    params "<New title>"
     condition do
       issuable.persisted? &&
         current_user.can?(:"update_#{issuable.to_ability_name}", issuable)
@@ -111,7 +111,7 @@ module QuickActions
       @updates[:title] = title_param
     end
 
-    desc 'Assign'
+    desc "Assign"
     # rubocop: disable CodeReuse/ActiveRecord
     explanation do |users|
       users = issuable.allows_multiple_assignees? ? users : users.take(1)
@@ -119,7 +119,7 @@ module QuickActions
     end
     # rubocop: enable CodeReuse/ActiveRecord
     params do
-      issuable.allows_multiple_assignees? ? '@user1 @user2' : '@user'
+      issuable.allows_multiple_assignees? ? "@user1 @user2" : "@user"
     end
     condition do
       current_user.can?(:"admin_#{issuable.to_ability_name}", project)
@@ -140,18 +140,18 @@ module QuickActions
 
     desc do
       if issuable.allows_multiple_assignees?
-        'Remove all or specific assignee(s)'
+        "Remove all or specific assignee(s)"
       else
-        'Remove assignee'
+        "Remove assignee"
       end
     end
     explanation do |users = nil|
       assignees = issuable.assignees
       assignees &= users if users.present? && issuable.allows_multiple_assignees?
-      "Removes #{'assignee'.pluralize(assignees.size)} #{assignees.map(&:to_reference).to_sentence}."
+      "Removes #{"assignee".pluralize(assignees.size)} #{assignees.map(&:to_reference).to_sentence}."
     end
     params do
-      issuable.allows_multiple_assignees? ? '@user1 @user2' : ''
+      issuable.allows_multiple_assignees? ? "@user1 @user2" : ""
     end
     condition do
       issuable.is_a?(Issuable) &&
@@ -172,14 +172,14 @@ module QuickActions
       end
     end
 
-    desc 'Set milestone'
+    desc "Set milestone"
     explanation do |milestone|
       "Sets the milestone to #{milestone.to_reference}." if milestone
     end
     params '%"milestone"'
     condition do
       current_user.can?(:"admin_#{issuable.to_ability_name}", project) &&
-        find_milestones(project, state: 'active').any?
+        find_milestones(project, state: "active").any?
     end
     parse_params do |milestone_param|
       extract_references(milestone_param, :milestone).first ||
@@ -189,7 +189,7 @@ module QuickActions
       @updates[:milestone_id] = milestone.id if milestone
     end
 
-    desc 'Remove milestone'
+    desc "Remove milestone"
     explanation do
       "Removes #{issuable.milestone.to_reference(format: :name)} milestone."
     end
@@ -203,11 +203,11 @@ module QuickActions
       @updates[:milestone_id] = nil
     end
 
-    desc 'Add label(s)'
+    desc "Add label(s)"
     explanation do |labels_param|
       labels = find_label_references(labels_param)
 
-      "Adds #{labels.join(' ')} #{'label'.pluralize(labels.count)}." if labels.any?
+      "Adds #{labels.join(" ")} #{"label".pluralize(labels.count)}." if labels.any?
     end
     params '~label1 ~"label 2"'
     condition do
@@ -226,13 +226,13 @@ module QuickActions
       end
     end
 
-    desc 'Remove all or specific label(s)'
+    desc "Remove all or specific label(s)"
     explanation do |labels_param = nil|
       if labels_param.present?
         labels = find_label_references(labels_param)
-        "Removes #{labels.join(' ')} #{'label'.pluralize(labels.count)}." if labels.any?
+        "Removes #{labels.join(" ")} #{"label".pluralize(labels.count)}." if labels.any?
       else
-        'Removes all labels.'
+        "Removes all labels."
       end
     end
     params '~label1 ~"label 2"'
@@ -257,10 +257,10 @@ module QuickActions
       end
     end
 
-    desc 'Replace all label(s)'
+    desc "Replace all label(s)"
     explanation do |labels_param|
       labels = find_label_references(labels_param)
-      "Replaces all labels with #{labels.join(' ')} #{'label'.pluralize(labels.count)}." if labels.any?
+      "Replaces all labels with #{labels.join(" ")} #{"label".pluralize(labels.count)}." if labels.any?
     end
     params '~label1 ~"label 2"'
     condition do
@@ -280,11 +280,11 @@ module QuickActions
       end
     end
 
-    desc 'Copy labels and milestone from other issue or merge request'
+    desc "Copy labels and milestone from other issue or merge request"
     explanation do |source_issuable|
       "Copy labels and milestone from #{source_issuable.to_reference}."
     end
-    params '#issue | !merge_request'
+    params "#issue | !merge_request"
     condition do
       [MergeRequest, Issue].include?(issuable.class) &&
         current_user.can?(:"update_#{issuable.to_ability_name}", issuable)
@@ -300,28 +300,28 @@ module QuickActions
       end
     end
 
-    desc 'Add a todo'
-    explanation 'Adds a todo.'
+    desc "Add a todo"
+    explanation "Adds a todo."
     condition do
       issuable.is_a?(Issuable) &&
         issuable.persisted? &&
         !TodoService.new.todo_exist?(issuable, current_user)
     end
     command :todo do
-      @updates[:todo_event] = 'add'
+      @updates[:todo_event] = "add"
     end
 
-    desc 'Mark todo as done'
-    explanation 'Marks todo as done.'
+    desc "Mark todo as done"
+    explanation "Marks todo as done."
     condition do
       issuable.persisted? &&
         TodoService.new.todo_exist?(issuable, current_user)
     end
     command :done do
-      @updates[:todo_event] = 'done'
+      @updates[:todo_event] = "done"
     end
 
-    desc 'Subscribe'
+    desc "Subscribe"
     explanation do
       "Subscribes to this #{issuable.to_ability_name.humanize(capitalize: false)}."
     end
@@ -331,10 +331,10 @@ module QuickActions
         !issuable.subscribed?(current_user, project)
     end
     command :subscribe do
-      @updates[:subscription_event] = 'subscribe'
+      @updates[:subscription_event] = "subscribe"
     end
 
-    desc 'Unsubscribe'
+    desc "Unsubscribe"
     explanation do
       "Unsubscribes from this #{issuable.to_ability_name.humanize(capitalize: false)}."
     end
@@ -344,14 +344,14 @@ module QuickActions
         issuable.subscribed?(current_user, project)
     end
     command :unsubscribe do
-      @updates[:subscription_event] = 'unsubscribe'
+      @updates[:subscription_event] = "unsubscribe"
     end
 
-    desc 'Set due date'
+    desc "Set due date"
     explanation do |due_date|
       "Sets the due date to #{due_date.to_s(:medium)}." if due_date
     end
-    params '<in 2 days | this Friday | December 31st>'
+    params "<in 2 days | this Friday | December 31st>"
     condition do
       issuable.respond_to?(:due_date) &&
         current_user.can?(:"admin_#{issuable.to_ability_name}", project)
@@ -363,8 +363,8 @@ module QuickActions
       @updates[:due_date] = due_date if due_date
     end
 
-    desc 'Remove due date'
-    explanation 'Removes the due date.'
+    desc "Remove due date"
+    explanation "Removes the due date."
     condition do
       issuable.persisted? &&
         issuable.respond_to?(:due_date) &&
@@ -375,9 +375,9 @@ module QuickActions
       @updates[:due_date] = nil
     end
 
-    desc 'Toggle the Work In Progress status'
+    desc "Toggle the Work In Progress status"
     explanation do
-      verb = issuable.work_in_progress? ? 'Unmarks' : 'Marks'
+      verb = issuable.work_in_progress? ? "Unmarks" : "Marks"
       noun = issuable.to_ability_name.humanize(capitalize: false)
       "#{verb} this #{noun} as Work In Progress."
     end
@@ -387,14 +387,14 @@ module QuickActions
         (issuable.new_record? || current_user.can?(:"update_#{issuable.to_ability_name}", issuable))
     end
     command :wip do
-      @updates[:wip_event] = issuable.work_in_progress? ? 'unwip' : 'wip'
+      @updates[:wip_event] = issuable.work_in_progress? ? "unwip" : "wip"
     end
 
-    desc 'Toggle emoji award'
+    desc "Toggle emoji award"
     explanation do |name|
       "Toggles :#{name}: emoji award." if name
     end
-    params ':emoji:'
+    params ":emoji:"
     condition do
       issuable.is_a?(Issuable) &&
         issuable.persisted?
@@ -409,13 +409,13 @@ module QuickActions
       end
     end
 
-    desc 'Set time estimate'
+    desc "Set time estimate"
     explanation do |time_estimate|
       time_estimate = Gitlab::TimeTrackingFormatter.output(time_estimate)
 
       "Sets time estimate to #{time_estimate}." if time_estimate
     end
-    params '<1w 3d 2h 14m>'
+    params "<1w 3d 2h 14m>"
     condition do
       current_user.can?(:"admin_#{issuable.to_ability_name}", project)
     end
@@ -428,21 +428,21 @@ module QuickActions
       end
     end
 
-    desc 'Add or subtract spent time'
+    desc "Add or subtract spent time"
     explanation do |time_spent, time_spent_date|
       if time_spent
         if time_spent > 0
-          verb = 'Adds'
+          verb = "Adds"
           value = time_spent
         else
-          verb = 'Subtracts'
+          verb = "Subtracts"
           value = -time_spent
         end
 
         "#{verb} #{Gitlab::TimeTrackingFormatter.output(value)} spent time."
       end
     end
-    params '<time(1h30m | -1h30m)> <date(YYYY-MM-DD)>'
+    params "<time(1h30m | -1h30m)> <date(YYYY-MM-DD)>"
     condition do
       issuable.is_a?(TimeTrackable) &&
         current_user.can?(:"admin_#{issuable.to_ability_name}", issuable)
@@ -455,13 +455,13 @@ module QuickActions
         @updates[:spend_time] = {
           duration: time_spent,
           user_id: current_user.id,
-          spent_at: time_spent_date
+          spent_at: time_spent_date,
         }
       end
     end
 
-    desc 'Remove time estimate'
-    explanation 'Removes time estimate.'
+    desc "Remove time estimate"
+    explanation "Removes time estimate."
     condition do
       issuable.persisted? &&
         current_user.can?(:"admin_#{issuable.to_ability_name}", project)
@@ -470,24 +470,24 @@ module QuickActions
       @updates[:time_estimate] = 0
     end
 
-    desc 'Remove spent time'
-    explanation 'Removes spent time.'
+    desc "Remove spent time"
+    explanation "Removes spent time."
     condition do
       issuable.persisted? &&
         current_user.can?(:"admin_#{issuable.to_ability_name}", project)
     end
     command :remove_time_spent do
-      @updates[:spend_time] = { duration: :reset, user_id: current_user.id }
+      @updates[:spend_time] = {duration: :reset, user_id: current_user.id}
     end
 
     desc "Append the comment with #{SHRUG}"
-    params '<Comment>'
+    params "<Comment>"
     substitution :shrug do |comment|
       "#{comment} #{SHRUG}"
     end
 
     desc "Append the comment with #{TABLEFLIP}"
-    params '<Comment>'
+    params "<Comment>"
     substitution :tableflip do |comment|
       "#{comment} #{TABLEFLIP}"
     end
@@ -517,15 +517,15 @@ module QuickActions
     end
 
     # This is a dummy command, so that it appears in the autocomplete commands
-    desc 'CC'
-    params '@user'
+    desc "CC"
+    params "@user"
     command :cc
 
-    desc 'Set target branch'
+    desc "Set target branch"
     explanation do |branch_name|
       "Sets target branch to #{branch_name}."
     end
-    params '<Local branch name>'
+    params "<Local branch name>"
     condition do
       issuable.respond_to?(:target_branch) &&
         (current_user.can?(:"update_#{issuable.to_ability_name}", issuable) ||
@@ -538,7 +538,7 @@ module QuickActions
       @updates[:target_branch] = branch_name if project.repository.branch_exists?(branch_name)
     end
 
-    desc 'Move issue from one column of the board to another'
+    desc "Move issue from one column of the board to another"
     explanation do |target_list_name|
       label = find_label_references(target_list_name).first
       "Moves issue to #{label} column in the board." if label
@@ -566,11 +566,11 @@ module QuickActions
     end
     # rubocop: enable CodeReuse/ActiveRecord
 
-    desc 'Mark this issue as a duplicate of another issue'
+    desc "Mark this issue as a duplicate of another issue"
     explanation do |duplicate_reference|
       "Marks this issue as a duplicate of #{duplicate_reference}."
     end
-    params '#issue'
+    params "#issue"
     condition do
       issuable.is_a?(Issue) &&
         issuable.persisted? &&
@@ -584,11 +584,11 @@ module QuickActions
       end
     end
 
-    desc 'Move this issue to another project.'
+    desc "Move this issue to another project."
     explanation do |path_to_project|
       "Moves this issue to #{path_to_project}."
     end
-    params 'path/to/project'
+    params "path/to/project"
     condition do
       issuable.is_a?(Issue) &&
         issuable.persisted? &&
@@ -602,9 +602,9 @@ module QuickActions
       end
     end
 
-    desc 'Make issue confidential.'
+    desc "Make issue confidential."
     explanation do
-      'Makes this issue confidential'
+      "Makes this issue confidential"
     end
     condition do
       issuable.is_a?(Issue) && current_user.can?(:"admin_#{issuable.to_ability_name}", issuable)
@@ -613,14 +613,14 @@ module QuickActions
       @updates[:confidential] = true
     end
 
-    desc 'Tag this commit.'
+    desc "Tag this commit."
     explanation do |tag_name, message|
-      with_message = %{ with "#{message}"} if message.present?
+      with_message = %( with "#{message}") if message.present?
       "Tags this commit to #{tag_name}#{with_message}."
     end
-    params 'v1.2.3 <message>'
+    params "v1.2.3 <message>"
     parse_params do |tag_name_and_message|
-      tag_name_and_message.split(' ', 2)
+      tag_name_and_message.split(" ", 2)
     end
     condition do
       issuable.is_a?(Commit) && current_user.can?(:push_code, project)
@@ -630,9 +630,9 @@ module QuickActions
       @updates[:tag_message] = message
     end
 
-    desc 'Create a merge request.'
+    desc "Create a merge request."
     explanation do |branch_name = nil|
-      branch_text = branch_name ? "branch '#{branch_name}'" : 'a branch'
+      branch_text = branch_name ? "branch '#{branch_name}'" : "a branch"
       "Creates #{branch_text} and a merge request to resolve this issue"
     end
     params "<branch name>"
@@ -642,7 +642,7 @@ module QuickActions
     command :create_merge_request do |branch_name = nil|
       @updates[:create_merge_request] = {
         branch_name: branch_name,
-        issue_iid: issuable.iid
+        issue_iid: issuable.iid,
       }
     end
 
@@ -654,10 +654,10 @@ module QuickActions
 
       if users.empty?
         users =
-          if params.strip == 'me'
+          if params.strip == "me"
             [current_user]
           else
-            User.where(username: params.split(' ').map(&:strip))
+            User.where(username: params.split(" ").map(&:strip))
           end
       end
 
@@ -680,7 +680,7 @@ module QuickActions
     end
 
     def find_labels(labels_params = nil)
-      finder_params = { include_ancestor_groups: true }
+      finder_params = {include_ancestor_groups: true}
       finder_params[:project_id] = project.id if project
       finder_params[:group_id] = group.id if group
       finder_params[:name] = labels_params.split if labels_params
@@ -699,12 +699,12 @@ module QuickActions
     end
 
     def explain_commands(commands)
-      commands.map do |name, arg|
+      commands.map { |name, arg|
         definition = self.class.definition_by_name(name)
         next unless definition
 
         definition.explain(self, arg)
-      end.compact
+      }.compact
     end
 
     def extract_updates(commands)

@@ -43,7 +43,7 @@ class ProjectForeignKeysWithCascadingDeletes < ActiveRecord::Migration[4.2]
     [:ci_runner_projects, :projects, :project_id],
     [:ci_triggers, :projects, :project_id],
     [:environments, :projects, :project_id],
-    [:deployments, :projects, :project_id]
+    [:deployments, :projects, :project_id],
   ]
 
   def up
@@ -52,10 +52,10 @@ class ProjectForeignKeysWithCascadingDeletes < ActiveRecord::Migration[4.2]
     remove_foreign_key_without_error(:lists, :label_id)
     remove_foreign_key_without_error(:lists, :board_id)
     remove_foreign_key_without_error(:protected_branch_merge_access_levels,
-                                     :protected_branch_id)
+      :protected_branch_id)
 
     remove_foreign_key_without_error(:protected_branch_push_access_levels,
-                                     :protected_branch_id)
+      :protected_branch_id)
 
     remove_orphaned_rows
     add_foreign_keys
@@ -76,12 +76,12 @@ class ProjectForeignKeysWithCascadingDeletes < ActiveRecord::Migration[4.2]
     add_foreign_key_if_not_exists(:lists, :boards, column: :board_id)
 
     add_foreign_key_if_not_exists(:protected_branch_merge_access_levels,
-                               :protected_branches,
-                               column: :protected_branch_id)
+      :protected_branches,
+      column: :protected_branch_id)
 
     add_foreign_key_if_not_exists(:protected_branch_push_access_levels,
-                               :protected_branches,
-                               column: :protected_branch_id)
+      :protected_branches,
+      column: :protected_branch_id)
 
     remove_index_without_error(:project_group_links, :project_id)
     remove_index_without_error(:pages_domains, :project_id)
@@ -98,7 +98,7 @@ class ProjectForeignKeysWithCascadingDeletes < ActiveRecord::Migration[4.2]
     Gitlab::Database.with_connection_pool(CONCURRENCY) do |pool|
       queues = queues_for_rows(TABLES)
 
-      threads = queues.map do |queue|
+      threads = queues.map { |queue|
         Thread.new do
           pool.with_connection do |connection|
             Thread.current[:foreign_key_connection] = connection
@@ -113,7 +113,7 @@ class ProjectForeignKeysWithCascadingDeletes < ActiveRecord::Migration[4.2]
             end
           end
         end
-      end
+      }
 
       threads.each(&:join)
     end
@@ -126,11 +126,10 @@ class ProjectForeignKeysWithCascadingDeletes < ActiveRecord::Migration[4.2]
       queues.each do |queue|
         # Stealing is racy so it's possible a pop might be called on an
         # already-empty queue.
-        begin
-          remove_orphans(*queue.pop(true))
-          stolen = true
-        rescue ThreadError
-        end
+
+        remove_orphans(*queue.pop(true))
+        stolen = true
+      rescue ThreadError
       end
 
       break unless stolen

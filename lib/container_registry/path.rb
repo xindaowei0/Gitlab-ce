@@ -27,16 +27,16 @@ module ContainerRegistry
     end
 
     def components
-      @components ||= @path.split('/')
+      @components ||= @path.split("/")
     end
 
     # rubocop: disable CodeReuse/ActiveRecord
     def nodes
       raise InvalidRegistryPathError unless valid?
 
-      @nodes ||= components.size.downto(2).map do |length|
-        components.take(length).join('/')
-      end
+      @nodes ||= components.size.downto(2).map { |length|
+        components.take(length).join("/")
+      }
     end
     # rubocop: enable CodeReuse/ActiveRecord
 
@@ -66,7 +66,7 @@ module ContainerRegistry
     def repository_name
       return unless has_project?
 
-      @path.remove(%r(^#{Regexp.escape(project_path)}/?))
+      @path.remove(%r{^#{Regexp.escape(project_path)}/?})
     end
 
     def project_path

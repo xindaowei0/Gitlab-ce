@@ -1,16 +1,16 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
-require 'rubocop'
-require 'rubocop/rspec/support'
-require_relative '../../../../rubocop/cop/code_reuse/finder'
+require "spec_helper"
+require "rubocop"
+require "rubocop/rspec/support"
+require_relative "../../../../rubocop/cop/code_reuse/finder"
 
 describe RuboCop::Cop::CodeReuse::Finder do
   include CopHelper
 
   subject(:cop) { described_class.new }
 
-  it 'flags the use of a Finder inside another Finder' do
+  it "flags the use of a Finder inside another Finder" do
     allow(cop)
       .to receive(:in_finder?)
       .and_return(true)
@@ -27,7 +27,7 @@ describe RuboCop::Cop::CodeReuse::Finder do
     expect(cop.offenses.size).to eq(1)
   end
 
-  it 'flags the use of a Finder inside a model class method' do
+  it "flags the use of a Finder inside a model class method" do
     allow(cop)
       .to receive(:in_model?)
       .and_return(true)
@@ -49,7 +49,7 @@ describe RuboCop::Cop::CodeReuse::Finder do
     SOURCE
   end
 
-  it 'does not flag the use of a Finder in a non Finder file' do
+  it "does not flag the use of a Finder in a non Finder file" do
     expect_no_offenses(<<~SOURCE)
       class FooFinder
         def execute
@@ -59,7 +59,7 @@ describe RuboCop::Cop::CodeReuse::Finder do
     SOURCE
   end
 
-  it 'does not flag the use of a Finder in a regular class method' do
+  it "does not flag the use of a Finder in a regular class method" do
     expect_no_offenses(<<~SOURCE)
       class User
         class << self

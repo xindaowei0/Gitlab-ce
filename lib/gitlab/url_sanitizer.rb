@@ -9,7 +9,7 @@ module Gitlab
 
       content.gsub(regexp) { |url| new(url).masked_url }
     rescue Addressable::URI::InvalidURIError
-      content.gsub(regexp, '')
+      content.gsub(regexp, "")
     end
 
     def self.valid?(url)
@@ -44,7 +44,7 @@ module Gitlab
     end
 
     def credentials
-      @credentials ||= { user: @url.user.presence, password: @url.password.presence }
+      @credentials ||= {user: @url.user.presence, password: @url.password.presence}
     end
 
     def full_url
@@ -59,10 +59,10 @@ module Gitlab
       raw_credentials = match[1] if match
 
       if raw_credentials.present?
-        url.sub!("#{raw_credentials}@", '')
+        url.sub!("#{raw_credentials}@", "")
 
-        user, _, password = raw_credentials.partition(':')
-        @credentials ||= { user: user.presence, password: password.presence }
+        user, _, password = raw_credentials.partition(":")
+        @credentials ||= {user: user.presence, password: password.presence}
       end
 
       url = Addressable::URI.parse(url)
@@ -88,12 +88,12 @@ module Gitlab
     end
 
     def valid_credentials?
-      credentials && credentials.is_a?(Hash) && credentials.any?
+      credentials&.is_a?(Hash) && credentials&.any?
     end
 
     def encode_percent(string)
       # CGI.escape converts spaces to +, but this doesn't work for git clone
-      CGI.escape(string).gsub('+', '%20')
+      CGI.escape(string).gsub("+", "%20")
     end
   end
 end

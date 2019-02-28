@@ -1,9 +1,9 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe TemplateFinder do
   using RSpec::Parameterized::TableSyntax
 
-  describe '#build' do
+  describe "#build" do
     let(:project) { build_stubbed(:project) }
 
     where(:type, :expected_class) do
@@ -21,28 +21,28 @@ describe TemplateFinder do
     end
   end
 
-  describe '#execute' do
+  describe "#execute" do
     where(:type, :vendored_name) do
-      :dockerfiles    | 'Binary'
-      :gitignores     | 'Actionscript'
-      :gitlab_ci_ymls | 'Android'
+      :dockerfiles    | "Binary"
+      :gitignores     | "Actionscript"
+      :gitlab_ci_ymls | "Android"
     end
 
     with_them do
-      it 'returns all vendored templates when no name is specified' do
+      it "returns all vendored templates when no name is specified" do
         result = described_class.new(type, nil).execute
 
         expect(result).to include(have_attributes(name: vendored_name))
       end
 
-      it 'returns only the specified vendored template when a name is specified' do
+      it "returns only the specified vendored template when a name is specified" do
         result = described_class.new(type, nil, name: vendored_name).execute
 
         expect(result).to have_attributes(name: vendored_name)
       end
 
-      it 'returns nil when an unknown name is specified' do
-        result = described_class.new(type, nil, name: 'unknown').execute
+      it "returns nil when an unknown name is specified" do
+        result = described_class.new(type, nil, name: "unknown").execute
 
         expect(result).to be_nil
       end

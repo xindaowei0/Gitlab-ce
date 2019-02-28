@@ -3,7 +3,7 @@
 module SystemCheck
   module App
     class ActiveUsersCheck < SystemCheck::BaseCheck
-      set_name 'Active users:'
+      set_name "Active users:"
 
       def multi_check
         active_users = User.active.count

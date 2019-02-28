@@ -62,7 +62,7 @@ describe "User adds a comment on a commit", :js do
           click_diff_line(sample_commit.line_code)
 
           expect(page).to have_css(".js-temp-notes-holder form.new-note")
-                    .and have_css(".js-close-discussion-note-form", text: "Cancel")
+            .and have_css(".js-close-discussion-note-form", text: "Cancel")
 
           # The `Cancel` button closes the current form. The page should not have any open forms after that.
           find(".js-close-discussion-note-form").click
@@ -84,7 +84,7 @@ describe "User adds a comment on a commit", :js do
           click_diff_line(sample_commit.del_line_code)
 
           expect(page).to have_field("note[note]", with: "#{comment_text} :smile:")
-                    .and have_field("note[note]", with: "")
+            .and have_field("note[note]", with: "")
 
           # Test Preview feature for both forms.
           page.within("form[data-line-code='#{sample_commit.line_code}']") do
@@ -98,14 +98,14 @@ describe "User adds a comment on a commit", :js do
           end
 
           expect(page).to have_css(".js-md-preview", visible: true, count: 2)
-                    .and have_content(comment_text)
-                    .and have_content(another_comment_text)
-                    .and have_xpath("//gl-emoji[@data-name='smile']")
+            .and have_content(comment_text)
+            .and have_content(another_comment_text)
+            .and have_xpath("//gl-emoji[@data-name='smile']")
 
           # Test UI elements, then submit.
           page.within("form[data-line-code='#{sample_commit.line_code}']") do
             expect(find(".js-note-text", visible: false).text).to eq("")
-            expect(page).to have_css('.js-md-write-button')
+            expect(page).to have_css(".js-md-write-button")
 
             click_button("Comment")
           end
@@ -164,7 +164,7 @@ describe "User adds a comment on a commit", :js do
   end
 
   def click_parallel_diff_line(line)
-    find(".line_holder.parallel td[id='#{line}']").find(:xpath, 'preceding-sibling::*[1][self::td]').hover
+    find(".line_holder.parallel td[id='#{line}']").find(:xpath, "preceding-sibling::*[1][self::td]").hover
     find(".line_holder.parallel button[data-line-code='#{line}']").click
   end
 end

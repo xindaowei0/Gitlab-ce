@@ -1,4 +1,4 @@
-require_relative '../../migration_helpers'
+require_relative "../../migration_helpers"
 
 module RuboCop
   module Cop
@@ -10,8 +10,8 @@ module RuboCop
 
         WHITELISTED_TABLES = [:application_settings].freeze
 
-        MSG = '`add_column` with a default value requires downtime, ' \
-          'use `add_column_with_default` instead'.freeze
+        MSG = "`add_column` with a default value requires downtime, " \
+          "use `add_column_with_default` instead".freeze
 
         def on_send(node)
           return unless in_migration?(node)

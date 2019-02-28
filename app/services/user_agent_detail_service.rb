@@ -10,6 +10,6 @@ class UserAgentDetailService
   def create
     return unless request
 
-    spammable.create_user_agent_detail(user_agent: request.env['HTTP_USER_AGENT'], ip_address: request.env['action_dispatch.remote_ip'].to_s)
+    spammable.create_user_agent_detail(user_agent: request.env["HTTP_USER_AGENT"], ip_address: request.env["action_dispatch.remote_ip"].to_s)
   end
 end

@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 # Snippet visibility scenarios are included in more details in spec/support/snippet_visibility.rb
 describe PersonalSnippetPolicy do
@@ -10,14 +10,14 @@ describe PersonalSnippetPolicy do
     [
       :update_personal_snippet,
       :admin_personal_snippet,
-      :destroy_personal_snippet
+      :destroy_personal_snippet,
     ]
   end
 
   let(:comment_permissions) do
     [
       :comment_personal_snippet,
-      :create_note
+      :create_note,
     ]
   end
 
@@ -25,10 +25,10 @@ describe PersonalSnippetPolicy do
     described_class.new(user, snippet)
   end
 
-  context 'public snippet' do
+  context "public snippet" do
     let(:snippet) { create(:personal_snippet, :public) }
 
-    context 'no user' do
+    context "no user" do
       subject { permissions(nil) }
 
       it do
@@ -39,7 +39,7 @@ describe PersonalSnippetPolicy do
       end
     end
 
-    context 'regular user' do
+    context "regular user" do
       subject { permissions(regular_user) }
 
       it do
@@ -50,7 +50,7 @@ describe PersonalSnippetPolicy do
       end
     end
 
-    context 'author' do
+    context "author" do
       subject { permissions(snippet.author) }
 
       it do
@@ -62,10 +62,10 @@ describe PersonalSnippetPolicy do
     end
   end
 
-  context 'internal snippet' do
+  context "internal snippet" do
     let(:snippet) { create(:personal_snippet, :internal) }
 
-    context 'no user' do
+    context "no user" do
       subject { permissions(nil) }
 
       it do
@@ -76,7 +76,7 @@ describe PersonalSnippetPolicy do
       end
     end
 
-    context 'regular user' do
+    context "regular user" do
       subject { permissions(regular_user) }
 
       it do
@@ -87,7 +87,7 @@ describe PersonalSnippetPolicy do
       end
     end
 
-    context 'external user' do
+    context "external user" do
       subject { permissions(external_user) }
 
       it do
@@ -98,7 +98,7 @@ describe PersonalSnippetPolicy do
       end
     end
 
-    context 'snippet author' do
+    context "snippet author" do
       subject { permissions(snippet.author) }
 
       it do
@@ -110,10 +110,10 @@ describe PersonalSnippetPolicy do
     end
   end
 
-  context 'private snippet' do
+  context "private snippet" do
     let(:snippet) { create(:project_snippet, :private) }
 
-    context 'no user' do
+    context "no user" do
       subject { permissions(nil) }
 
       it do
@@ -124,7 +124,7 @@ describe PersonalSnippetPolicy do
       end
     end
 
-    context 'regular user' do
+    context "regular user" do
       subject { permissions(regular_user) }
 
       it do
@@ -135,7 +135,7 @@ describe PersonalSnippetPolicy do
       end
     end
 
-    context 'admin user' do
+    context "admin user" do
       subject { permissions(admin_user) }
 
       it do
@@ -146,7 +146,7 @@ describe PersonalSnippetPolicy do
       end
     end
 
-    context 'external user' do
+    context "external user" do
       subject { permissions(external_user) }
 
       it do
@@ -157,7 +157,7 @@ describe PersonalSnippetPolicy do
       end
     end
 
-    context 'snippet author' do
+    context "snippet author" do
       subject { permissions(snippet.author) }
 
       it do

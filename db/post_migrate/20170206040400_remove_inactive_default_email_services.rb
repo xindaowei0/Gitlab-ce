@@ -9,7 +9,7 @@ class RemoveInactiveDefaultEmailServices < ActiveRecord::Migration[4.2]
     Gitlab::Database.with_connection_pool(2) do |pool|
       threads = []
 
-      threads << Thread.new do
+      threads << Thread.new {
         pool.with_connection do |connection|
           connection.execute <<-SQL.strip_heredoc
           DELETE FROM services
@@ -18,9 +18,9 @@ class RemoveInactiveDefaultEmailServices < ActiveRecord::Migration[4.2]
               AND properties = '{"notify_only_broken_builds":true}';
           SQL
         end
-      end
+      }
 
-      threads << Thread.new do
+      threads << Thread.new {
         pool.with_connection do |connection|
           connection.execute <<-SQL.strip_heredoc
           DELETE FROM services
@@ -29,7 +29,7 @@ class RemoveInactiveDefaultEmailServices < ActiveRecord::Migration[4.2]
               AND properties = '{"notify_only_broken_pipelines":true}';
           SQL
         end
-      end
+      }
 
       threads.each(&:join)
     end

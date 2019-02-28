@@ -9,7 +9,7 @@ module API
             raise ArgumentError.new("Header value should be a string")
           end
 
-          header "X-Gitlab-#{key.to_s.split('_').collect(&:capitalize).join('-')}", value.to_s
+          header "X-Gitlab-#{key.to_s.split("_").collect(&:capitalize).join("-")}", value.to_s
         end
       end
     end

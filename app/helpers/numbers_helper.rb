@@ -6,7 +6,7 @@ module NumbersHelper
     limit = options.fetch(:limit, 1000).to_i
     count = resource.limit(limit + 1).count(:all)
     if count > limit
-      number_with_delimiter(count - 1, options) + '+'
+      number_with_delimiter(count - 1, options) + "+"
     else
       number_with_delimiter(count, options)
     end

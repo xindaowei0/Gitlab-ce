@@ -24,7 +24,7 @@ module API
       end
       resource source_type.pluralize, requirements: API::NAMESPACE_OR_PROJECT_REQUIREMENTS do
         desc "Gets a list of #{source_type} badges viewable by the authenticated user." do
-          detail 'This feature was introduced in GitLab 10.6.'
+          detail "This feature was introduced in GitLab 10.6."
           success Entities::Badge
         end
         params do
@@ -37,12 +37,12 @@ module API
         end
 
         desc "Preview a badge from a #{source_type}." do
-          detail 'This feature was introduced in GitLab 10.6.'
+          detail "This feature was introduced in GitLab 10.6."
           success Entities::BasicBadgeDetails
         end
         params do
-          requires :link_url, type: String, desc: 'URL of the badge link'
-          requires :image_url, type: String, desc: 'URL of the badge image'
+          requires :link_url, type: String, desc: "URL of the badge link"
+          requires :image_url, type: String, desc: "URL of the badge image"
         end
         get ":id/badges/render" do
           authenticate!
@@ -50,7 +50,7 @@ module API
           source = find_source_if_admin(source_type)
 
           badge = ::Badges::BuildService.new(declared_params(include_missing: false))
-                                        .execute(source)
+            .execute(source)
 
           if badge.valid?
             present_badges(source, badge, with: Entities::BasicBadgeDetails)
@@ -60,11 +60,11 @@ module API
         end
 
         desc "Gets a badge of a #{source_type}." do
-          detail 'This feature was introduced in GitLab 10.6.'
+          detail "This feature was introduced in GitLab 10.6."
           success Entities::Badge
         end
         params do
-          requires :badge_id, type: Integer, desc: 'The badge ID'
+          requires :badge_id, type: Integer, desc: "The badge ID"
         end
         get ":id/badges/:badge_id" do
           source = find_source(source_type, params[:id])
@@ -74,12 +74,12 @@ module API
         end
 
         desc "Adds a badge to a #{source_type}." do
-          detail 'This feature was introduced in GitLab 10.6.'
+          detail "This feature was introduced in GitLab 10.6."
           success Entities::Badge
         end
         params do
-          requires :link_url, type: String, desc: 'URL of the badge link'
-          requires :image_url, type: String, desc: 'URL of the badge image'
+          requires :link_url, type: String, desc: "URL of the badge link"
+          requires :image_url, type: String, desc: "URL of the badge image"
         end
         post ":id/badges" do
           source = find_source_if_admin(source_type)
@@ -94,18 +94,18 @@ module API
         end
 
         desc "Updates a badge of a #{source_type}." do
-          detail 'This feature was introduced in GitLab 10.6.'
+          detail "This feature was introduced in GitLab 10.6."
           success Entities::Badge
         end
         params do
-          optional :link_url, type: String, desc: 'URL of the badge link'
-          optional :image_url, type: String, desc: 'URL of the badge image'
+          optional :link_url, type: String, desc: "URL of the badge link"
+          optional :image_url, type: String, desc: "URL of the badge image"
         end
         put ":id/badges/:badge_id" do
           source = find_source_if_admin(source_type)
 
           badge = ::Badges::UpdateService.new(declared_params(include_missing: false))
-                                         .execute(find_badge(source))
+            .execute(find_badge(source))
 
           if badge.valid?
             present_badges(source, badge)
@@ -114,18 +114,18 @@ module API
           end
         end
 
-        desc 'Removes a badge from a project or group.' do
-          detail 'This feature was introduced in GitLab 10.6.'
+        desc "Removes a badge from a project or group." do
+          detail "This feature was introduced in GitLab 10.6."
         end
         params do
-          requires :badge_id, type: Integer, desc: 'The badge ID'
+          requires :badge_id, type: Integer, desc: "The badge ID"
         end
         delete ":id/badges/:badge_id" do
           source = find_source_if_admin(source_type)
           badge = find_badge(source)
 
           if badge.is_a?(GroupBadge) && source.is_a?(Project)
-            error!('To delete a Group badge please use the Group endpoint', 403)
+            error!("To delete a Group badge please use the Group endpoint", 403)
           end
 
           destroy_conditionally!(badge)

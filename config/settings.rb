@@ -1,8 +1,8 @@
-require 'settingslogic'
+require "settingslogic"
 
 class Settings < Settingslogic
-  source ENV.fetch('GITLAB_CONFIG') { Pathname.new(File.expand_path('..', __dir__)).join('config/gitlab.yml') }
-  namespace ENV.fetch('GITLAB_ENV') { Rails.env }
+  source ENV.fetch("GITLAB_CONFIG") { Pathname.new(File.expand_path("..", __dir__)).join("config/gitlab.yml") }
+  namespace ENV.fetch("GITLAB_ENV") { Rails.env }
 
   class << self
     def gitlab_on_standard_port?
@@ -10,7 +10,7 @@ class Settings < Settingslogic
     end
 
     def host_without_www(url)
-      host(url).sub('www.', '')
+      host(url).sub("www.", "")
     end
 
     def build_gitlab_ci_url
@@ -26,12 +26,12 @@ class Settings < Settingslogic
         "://",
         gitlab.host,
         custom_port,
-        gitlab.relative_url_root
-      ].join('')
+        gitlab.relative_url_root,
+      ].join("")
     end
 
     def build_pages_url
-      base_url(pages).join('')
+      base_url(pages).join("")
     end
 
     def build_gitlab_shell_ssh_path_prefix
@@ -40,7 +40,7 @@ class Settings < Settingslogic
       if gitlab_shell.ssh_port != 22
         "ssh://#{user_host}:#{gitlab_shell.ssh_port}/"
       else
-        if gitlab_shell.ssh_host.include? ':'
+        if gitlab_shell.ssh_host.include? ":"
           "[#{user_host}]:"
         else
           "#{user_host}:"
@@ -49,11 +49,11 @@ class Settings < Settingslogic
     end
 
     def build_base_gitlab_url
-      base_url(gitlab).join('')
+      base_url(gitlab).join("")
     end
 
     def build_gitlab_url
-      (base_url(gitlab) + [gitlab.relative_url_root]).join('')
+      (base_url(gitlab) + [gitlab.relative_url_root]).join("")
     end
 
     # check that values in `current` (string or integer) is a contant in `modul`.
@@ -75,7 +75,11 @@ class Settings < Settingslogic
       constant = modul.constants.find { |name| modul.const_get(name) == current }
       value = constant.nil? ? default : modul.const_get(constant)
       if current.is_a? String
-        value = modul.const_get(current.upcase) rescue default
+        value = begin
+                  modul.const_get(current.upcase)
+                rescue
+                  default
+                end
       end
 
       value
@@ -120,7 +124,7 @@ class Settings < Settingslogic
         config.protocol,
         "://",
         config.host,
-        custom_port
+        custom_port,
       ]
     end
 
@@ -131,7 +135,7 @@ class Settings < Settingslogic
     # Extract the host part of the given +url+.
     def host(url)
       url = url.downcase
-      url = "http://#{url}" unless url.start_with?('http')
+      url = "http://#{url}" unless url.start_with?("http")
 
       # Get rid of the path so that we don't even have to encode it
       url_without_path = url.sub(%r{(https?://[^/]+)/?.*}, '\1')

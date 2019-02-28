@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Banzai::Filter::WikiLinkFilter do
   include FilterSpecHelper
@@ -12,21 +12,21 @@ describe Banzai::Filter::WikiLinkFilter do
   it "doesn't rewrite absolute links" do
     filtered_link = filter("<a href='http://example.com:8000/'>Link</a>", project_wiki: wiki).children[0]
 
-    expect(filtered_link.attribute('href').value).to eq('http://example.com:8000/')
+    expect(filtered_link.attribute("href").value).to eq("http://example.com:8000/")
   end
 
   it "doesn't rewrite links to project uploads" do
     filtered_link = filter("<a href='/uploads/a.test'>Link</a>", project_wiki: wiki).children[0]
 
-    expect(filtered_link.attribute('href').value).to eq('/uploads/a.test')
+    expect(filtered_link.attribute("href").value).to eq("/uploads/a.test")
   end
 
   describe "when links point to the #{Wikis::CreateAttachmentService::ATTACHMENT_PATH} folder" do
     context 'with an "a" html tag' do
-      it 'rewrites links' do
+      it "rewrites links" do
         filtered_link = filter("<a href='#{repository_upload_folder}/a.test'>Link</a>", project_wiki: wiki).children[0]
 
-        expect(filtered_link.attribute('href').value).to eq("#{wiki.wiki_base_path}/#{repository_upload_folder}/a.test")
+        expect(filtered_link.attribute("href").value).to eq("#{wiki.wiki_base_path}/#{repository_upload_folder}/a.test")
       end
     end
 
@@ -34,28 +34,28 @@ describe Banzai::Filter::WikiLinkFilter do
       let(:path) { "#{wiki.wiki_base_path}/#{repository_upload_folder}/a.jpg" }
 
       context 'inside an "a" html tag' do
-        it 'rewrites links' do
+        it "rewrites links" do
           filtered_elements = filter("<a href='#{repository_upload_folder}/a.jpg'><img src='#{repository_upload_folder}/a.jpg'>example</img></a>", project_wiki: wiki)
 
-          expect(filtered_elements.search('img').first.attribute('src').value).to eq(path)
-          expect(filtered_elements.search('a').first.attribute('href').value).to eq(path)
+          expect(filtered_elements.search("img").first.attribute("src").value).to eq(path)
+          expect(filtered_elements.search("a").first.attribute("href").value).to eq(path)
         end
       end
 
       context 'outside an "a" html tag' do
-        it 'rewrites links' do
+        it "rewrites links" do
           filtered_link = filter("<img src='#{repository_upload_folder}/a.jpg'>example</img>", project_wiki: wiki).children[0]
 
-          expect(filtered_link.attribute('src').value).to eq(path)
+          expect(filtered_link.attribute("src").value).to eq(path)
         end
       end
     end
 
     context 'with "video" html tag' do
-      it 'rewrites links' do
+      it "rewrites links" do
         filtered_link = filter("<video src='#{repository_upload_folder}/a.mp4'></video>", project_wiki: wiki).children[0]
 
-        expect(filtered_link.attribute('src').value).to eq("#{wiki.wiki_base_path}/#{repository_upload_folder}/a.mp4")
+        expect(filtered_link.attribute("src").value).to eq("#{wiki.wiki_base_path}/#{repository_upload_folder}/a.mp4")
       end
     end
   end
@@ -67,7 +67,7 @@ describe Banzai::Filter::WikiLinkFilter do
       it "doesn't rewrite invalid invalid_links like #{invalid_link}" do
         filtered_link = filter("<a href='#{invalid_link}'>Link</a>", project_wiki: wiki).children[0]
 
-        expect(filtered_link.attribute('href').value).to eq(invalid_link)
+        expect(filtered_link.attribute("href").value).to eq(invalid_link)
       end
     end
   end

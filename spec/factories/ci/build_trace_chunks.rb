@@ -8,7 +8,7 @@ FactoryBot.define do
       data_store :redis
 
       transient do
-        initial_data 'test data'
+        initial_data "test data"
       end
 
       after(:create) do |build_trace_chunk, evaluator|
@@ -24,7 +24,7 @@ FactoryBot.define do
       data_store :database
 
       transient do
-        initial_data 'test data'
+        initial_data "test data"
       end
 
       after(:build) do |build_trace_chunk, evaluator|
@@ -40,7 +40,7 @@ FactoryBot.define do
       data_store :fog
 
       transient do
-        initial_data 'test data'
+        initial_data "test data"
       end
 
       after(:create) do |build_trace_chunk, evaluator|

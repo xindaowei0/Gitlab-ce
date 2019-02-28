@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Projects::ForksController do
   let(:user) { create(:user) }
@@ -10,69 +10,69 @@ describe Projects::ForksController do
     group.add_owner(user)
   end
 
-  describe 'GET index' do
+  describe "GET index" do
     def get_forks
       get :index,
         params: {
           namespace_id: project.namespace,
-          project_id: project
+          project_id: project,
         }
     end
 
-    context 'when fork is public' do
+    context "when fork is public" do
       before do
         forked_project.update_attribute(:visibility_level, Project::PUBLIC)
       end
 
-      it 'is visible for non logged in users' do
+      it "is visible for non logged in users" do
         get_forks
 
         expect(assigns[:forks]).to be_present
       end
     end
 
-    context 'when fork is private' do
+    context "when fork is private" do
       before do
         forked_project.update(visibility_level: Project::PRIVATE, group: group)
       end
 
-      it 'is not be visible for non logged in users' do
+      it "is not be visible for non logged in users" do
         get_forks
 
         expect(assigns[:forks]).to be_blank
       end
 
-      context 'when user is logged in' do
+      context "when user is logged in" do
         before do
           sign_in(project.creator)
         end
 
-        context 'when user is not a Project member neither a group member' do
-          it 'does not see the Project listed' do
+        context "when user is not a Project member neither a group member" do
+          it "does not see the Project listed" do
             get_forks
 
             expect(assigns[:forks]).to be_blank
           end
         end
 
-        context 'when user is a member of the Project' do
+        context "when user is a member of the Project" do
           before do
             forked_project.add_developer(project.creator)
           end
 
-          it 'sees the project listed' do
+          it "sees the project listed" do
             get_forks
 
             expect(assigns[:forks]).to be_present
           end
         end
 
-        context 'when user is a member of the Group' do
+        context "when user is a member of the Group" do
           before do
             forked_project.group.add_developer(project.creator)
           end
 
-          it 'sees the project listed' do
+          it "sees the project listed" do
             get_forks
 
             expect(assigns[:forks]).to be_present
@@ -82,17 +82,17 @@ describe Projects::ForksController do
     end
   end
 
-  describe 'GET new' do
+  describe "GET new" do
     def get_new
       get :new,
         params: {
           namespace_id: project.namespace,
-          project_id: project
+          project_id: project,
         }
     end
 
-    context 'when user is signed in' do
-      it 'responds with status 200' do
+    context "when user is signed in" do
+      it "responds with status 200" do
         sign_in(user)
 
         get_new
@@ -101,8 +101,8 @@ describe Projects::ForksController do
       end
     end
 
-    context 'when user is not signed in' do
-      it 'redirects to the sign-in page' do
+    context "when user is not signed in" do
+      it "redirects to the sign-in page" do
         sign_out(user)
 
         get_new
@@ -112,18 +112,18 @@ describe Projects::ForksController do
     end
   end
 
-  describe 'POST create' do
+  describe "POST create" do
     def post_create
       post :create,
         params: {
           namespace_id: project.namespace,
           project_id: project,
-          namespace_key: user.namespace.id
+          namespace_key: user.namespace.id,
         }
     end
 
-    context 'when user is signed in' do
-      it 'responds with status 302' do
+    context "when user is signed in" do
+      it "responds with status 302" do
         sign_in(user)
 
         post_create
@@ -133,8 +133,8 @@ describe Projects::ForksController do
       end
     end
 
-    context 'when user is not signed in' do
-      it 'redirects to the sign-in page' do
+    context "when user is not signed in" do
+      it "redirects to the sign-in page" do
         sign_out(user)
 
         post_create

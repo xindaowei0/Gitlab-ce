@@ -1,29 +1,29 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe GroupChildSerializer do
-  let(:request) { double('request') }
+  let(:request) { double("request") }
   let(:user) { create(:user) }
   subject(:serializer) { described_class.new(current_user: user) }
 
-  describe '#represent' do
-    context 'for groups' do
-      it 'can render a single group' do
+  describe "#represent" do
+    context "for groups" do
+      it "can render a single group" do
         expect(serializer.represent(build(:group))).to be_kind_of(Hash)
       end
 
-      it 'can render a collection of groups' do
+      it "can render a collection of groups" do
         expect(serializer.represent(build_list(:group, 2))).to be_kind_of(Array)
       end
     end
 
-    context 'with a hierarchy', :nested_groups do
+    context "with a hierarchy", :nested_groups do
       let(:parent) { create(:group) }
 
       subject(:serializer) do
         described_class.new(current_user: user).expand_hierarchy(parent)
       end
 
-      it 'expands the subgroups' do
+      it "expands the subgroups" do
         subgroup = create(:group, parent: parent)
         subsub_group = create(:group, parent: subgroup)
 
@@ -35,7 +35,7 @@ describe GroupChildSerializer do
         expect(subsub_group_json[:id]).to eq(subsub_group.id)
       end
 
-      it 'can render a nested tree' do
+      it "can render a nested tree" do
         subgroup1 = create(:group, parent: parent)
         subsub_group1 = create(:group, parent: subgroup1)
         subgroup2 = create(:group, parent: parent)
@@ -49,12 +49,12 @@ describe GroupChildSerializer do
         expect(subsub_group1_json[:id]).to eq(subsub_group1.id)
       end
 
-      context 'without a specified parent' do
+      context "without a specified parent" do
         subject(:serializer) do
           described_class.new(current_user: user).expand_hierarchy
         end
 
-        it 'can render a tree' do
+        it "can render a tree" do
           subgroup = create(:group, parent: parent)
 
           json = serializer.represent([parent, subgroup])
@@ -66,23 +66,23 @@ describe GroupChildSerializer do
       end
     end
 
-    context 'for projects' do
-      it 'can render a single project' do
+    context "for projects" do
+      it "can render a single project" do
         expect(serializer.represent(build(:project))).to be_kind_of(Hash)
       end
 
-      it 'can render a collection of projects' do
+      it "can render a collection of projects" do
         expect(serializer.represent(build_list(:project, 2))).to be_kind_of(Array)
       end
 
-      context 'with a hierarchy', :nested_groups do
+      context "with a hierarchy", :nested_groups do
         let(:parent) { create(:group) }
 
         subject(:serializer) do
           described_class.new(current_user: user).expand_hierarchy(parent)
         end
 
-        it 'can render a nested tree' do
+        it "can render a nested tree" do
           subgroup1 = create(:group, parent: parent)
           project1 = create(:project, namespace: subgroup1)
           subgroup2 = create(:group, parent: parent)
@@ -96,7 +96,7 @@ describe GroupChildSerializer do
           expect(project2_json[:id]).to eq(project2.id)
         end
 
-        it 'returns an array when an array of a single instance was given' do
+        it "returns an array when an array of a single instance was given" do
           project = create(:project, namespace: parent)
 
           json = serializer.represent([project])

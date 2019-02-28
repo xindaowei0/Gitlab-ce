@@ -3,7 +3,7 @@
 module SystemCheck
   # Used by gitlab:gitlab_shell:check rake task
   class GitlabShellCheck < BaseCheck
-    set_name 'GitLab Shell:'
+    set_name "GitLab Shell:"
 
     def multi_check
       check_gitlab_shell
@@ -26,17 +26,17 @@ module SystemCheck
 
     def check_gitlab_shell_self_test
       gitlab_shell_repo_base = gitlab_shell_path
-      check_cmd = File.expand_path('bin/check', gitlab_shell_repo_base)
+      check_cmd = File.expand_path("bin/check", gitlab_shell_repo_base)
       $stdout.puts "Running #{check_cmd}"
 
       if system(check_cmd, chdir: gitlab_shell_repo_base)
-        $stdout.puts 'gitlab-shell self-check successful'.color(:green)
+        $stdout.puts "gitlab-shell self-check successful".color(:green)
       else
-        $stdout.puts 'gitlab-shell self-check failed'.color(:red)
+        $stdout.puts "gitlab-shell self-check failed".color(:red)
         try_fixing_it(
-          'Make sure GitLab is running;',
-          'Check the gitlab-shell configuration file:',
-          sudo_gitlab("editor #{File.expand_path('config.yml', gitlab_shell_repo_base)}")
+          "Make sure GitLab is running;",
+          "Check the gitlab-shell configuration file:",
+          sudo_gitlab("editor #{File.expand_path("config.yml", gitlab_shell_repo_base)}")
         )
         fix_and_rerun
       end

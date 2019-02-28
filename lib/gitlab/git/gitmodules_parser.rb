@@ -27,7 +27,7 @@ module Gitlab
           # In some .gitmodules files (e.g. nodegit's), a header
           # with the same name appears multiple times; we want to
           # accumulate the configs across these
-          @current_submodule = @result[section] || { 'name' => section }
+          @current_submodule = @result[section] || {"name" => section}
           @result[section] = @current_submodule
         end
 
@@ -72,7 +72,7 @@ module Gitlab
         # If a submodule doesn't have a path, it is considered bogus
         # and is ignored
         submodules_by_name.each_with_object({}) do |(name, data), results|
-          path = data.delete 'path'
+          path = data.delete "path"
           next unless path
 
           results[path] = data

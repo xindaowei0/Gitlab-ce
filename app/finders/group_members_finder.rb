@@ -30,7 +30,7 @@ class GroupMembersFinder
       wheres << "members.id IN (#{descendant_members.select(:id).to_sql})"
     end
 
-    GroupMember.where(wheres.join(' OR '))
+    GroupMember.where(wheres.join(" OR "))
   end
   # rubocop: enable CodeReuse/ActiveRecord
 end

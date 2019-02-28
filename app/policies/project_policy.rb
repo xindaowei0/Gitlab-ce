@@ -401,13 +401,13 @@ class ProjectPolicy < BasePolicy
     enable :create_pipeline
   end
 
-  rule do
+  rule {
     (can?(:read_project_for_iids) & issues_visible_to_user) | can?(:read_issue)
-  end.enable :read_issue_iid
+  }.enable :read_issue_iid
 
-  rule do
+  rule {
     (~guest & can?(:read_project_for_iids) & merge_requests_visible_to_user) | can?(:read_merge_request)
-  end.enable :read_merge_request_iid
+  }.enable :read_merge_request_iid
 
   rule { ~can_have_multiple_clusters & has_clusters }.prevent :add_cluster
 

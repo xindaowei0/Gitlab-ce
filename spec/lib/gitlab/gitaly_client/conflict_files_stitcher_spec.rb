@@ -1,23 +1,23 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::GitalyClient::ConflictFilesStitcher do
-  describe 'enumeration' do
-    it 'combines segregated ConflictFile messages together' do
+  describe "enumeration" do
+    it "combines segregated ConflictFile messages together" do
       target_project = create(:project, :repository)
       target_repository = target_project.repository.raw
       target_gitaly_repository = target_repository.gitaly_repository
 
-      our_path_1 = 'our/path/1'
-      their_path_1 = 'their/path/1'
-      our_mode_1 = 0744
-      commit_oid_1 = 'f00'
-      content_1 = 'content of the first file'
+      our_path_1 = "our/path/1"
+      their_path_1 = "their/path/1"
+      our_mode_1 = 0o744
+      commit_oid_1 = "f00"
+      content_1 = "content of the first file"
 
-      our_path_2 = 'our/path/2'
-      their_path_2 = 'their/path/2'
-      our_mode_2 = 0600
-      commit_oid_2 = 'ba7'
-      content_2 = 'content of the second file'
+      our_path_2 = "our/path/2"
+      their_path_2 = "their/path/2"
+      our_mode_2 = 0o600
+      commit_oid_2 = "ba7"
+      content_2 = "content of the second file"
 
       header_1 = double(repository: target_gitaly_repository, commit_oid: commit_oid_1,
                         our_path: our_path_1, their_path: their_path_1, our_mode: our_mode_1)
@@ -29,7 +29,7 @@ describe Gitlab::GitalyClient::ConflictFilesStitcher do
         double(files: [double(header: nil, content: content_1[6..-1])]),
         double(files: [double(header: header_2)]),
         double(files: [double(header: nil, content: content_2[0..5]), double(header: nil, content: content_2[6..10])]),
-        double(files: [double(header: nil, content: content_2[11..-1])])
+        double(files: [double(header: nil, content: content_2[11..-1])]),
       ]
 
       conflict_files = described_class.new(messages).to_a

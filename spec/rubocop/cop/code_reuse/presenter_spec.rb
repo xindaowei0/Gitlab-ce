@@ -1,16 +1,16 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
-require 'rubocop'
-require 'rubocop/rspec/support'
-require_relative '../../../../rubocop/cop/code_reuse/presenter'
+require "spec_helper"
+require "rubocop"
+require "rubocop/rspec/support"
+require_relative "../../../../rubocop/cop/code_reuse/presenter"
 
 describe RuboCop::Cop::CodeReuse::Presenter do
   include CopHelper
 
   subject(:cop) { described_class.new }
 
-  it 'flags the use of a Presenter in a Service class' do
+  it "flags the use of a Presenter in a Service class" do
     allow(cop)
       .to receive(:in_service_class?)
       .and_return(true)
@@ -25,7 +25,7 @@ describe RuboCop::Cop::CodeReuse::Presenter do
     SOURCE
   end
 
-  it 'flags the use of a Presenter in a Finder' do
+  it "flags the use of a Presenter in a Finder" do
     allow(cop)
       .to receive(:in_finder?)
       .and_return(true)
@@ -40,7 +40,7 @@ describe RuboCop::Cop::CodeReuse::Presenter do
     SOURCE
   end
 
-  it 'flags the use of a Service class in a Presenter' do
+  it "flags the use of a Service class in a Presenter" do
     allow(cop)
       .to receive(:in_presenter?)
       .and_return(true)
@@ -55,7 +55,7 @@ describe RuboCop::Cop::CodeReuse::Presenter do
     SOURCE
   end
 
-  it 'flags the use of a Presenter in a Serializer' do
+  it "flags the use of a Presenter in a Serializer" do
     allow(cop)
       .to receive(:in_serializer?)
       .and_return(true)
@@ -70,7 +70,7 @@ describe RuboCop::Cop::CodeReuse::Presenter do
     SOURCE
   end
 
-  it 'flags the use of a Presenter in a model instance method' do
+  it "flags the use of a Presenter in a model instance method" do
     allow(cop)
       .to receive(:in_model?)
       .and_return(true)
@@ -85,7 +85,7 @@ describe RuboCop::Cop::CodeReuse::Presenter do
     SOURCE
   end
 
-  it 'flags the use of a Presenter in a model class method' do
+  it "flags the use of a Presenter in a model class method" do
     allow(cop)
       .to receive(:in_model?)
       .and_return(true)
@@ -100,7 +100,7 @@ describe RuboCop::Cop::CodeReuse::Presenter do
     SOURCE
   end
 
-  it 'flags the use of a Presenter in a worker' do
+  it "flags the use of a Presenter in a worker" do
     allow(cop)
       .to receive(:in_worker?)
       .and_return(true)

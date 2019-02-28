@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Projects::MoveProjectMembersService do
   let!(:user) { create(:user) }
@@ -10,14 +10,14 @@ describe Projects::MoveProjectMembersService do
 
   subject { described_class.new(target_project, user) }
 
-  describe '#execute' do
+  describe "#execute" do
     before do
       project_with_users.add_maintainer(maintainer_user)
       project_with_users.add_developer(developer_user)
       project_with_users.add_reporter(reporter_user)
     end
 
-    it 'moves the members from one project to another' do
+    it "moves the members from one project to another" do
       expect(project_with_users.project_members.count).to eq 4
       expect(target_project.project_members.count).to eq 1
 
@@ -27,7 +27,7 @@ describe Projects::MoveProjectMembersService do
       expect(target_project.project_members.count).to eq 4
     end
 
-    it 'does not move existent members to the current project' do
+    it "does not move existent members to the current project" do
       target_project.add_maintainer(developer_user)
       target_project.add_developer(reporter_user)
 
@@ -40,7 +40,7 @@ describe Projects::MoveProjectMembersService do
       expect(target_project.project_members.count).to eq 4
     end
 
-    it 'rollbacks changes if transaction fails' do
+    it "rollbacks changes if transaction fails" do
       allow(subject).to receive(:success).and_raise(StandardError)
 
       expect { subject.execute(project_with_users) }.to raise_error(StandardError)
@@ -49,10 +49,10 @@ describe Projects::MoveProjectMembersService do
       expect(target_project.project_members.count).to eq 1
     end
 
-    context 'when remove_remaining_elements is false' do
-      let(:options) { { remove_remaining_elements: false } }
+    context "when remove_remaining_elements is false" do
+      let(:options) { {remove_remaining_elements: false} }
 
-      it 'does not remove remaining project members' do
+      it "does not remove remaining project members" do
         target_project.add_maintainer(developer_user)
         target_project.add_developer(reporter_user)
 

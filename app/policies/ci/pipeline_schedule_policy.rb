@@ -2,7 +2,7 @@
 
 module Ci
   class PipelineSchedulePolicy < PipelinePolicy
-    alias_method :pipeline_schedule, :subject
+    alias pipeline_schedule subject
 
     condition(:protected_ref) do
       ref_protected?(@user, @subject.project, @subject.project.repository.tag_exists?(@subject.ref), @subject.ref)

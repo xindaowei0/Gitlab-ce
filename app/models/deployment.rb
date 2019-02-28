@@ -19,7 +19,7 @@ class Deployment < ActiveRecord::Base
 
   delegate :name, to: :environment, prefix: true
 
-  scope :for_environment, -> (environment) { where(environment_id: environment) }
+  scope :for_environment, ->(environment) { where(environment_id: environment) }
 
   state_machine :status, initial: :created do
     event :run do
@@ -54,15 +54,15 @@ class Deployment < ActiveRecord::Base
     running: 1,
     success: 2,
     failed: 3,
-    canceled: 4
+    canceled: 4,
   }
 
   def self.last_for_environment(environment)
-    ids = self
-      .for_environment(environment)
-      .select('MAX(id) AS id')
-      .group(:environment_id)
-      .map(&:id)
+    ids =
+      for_environment(environment)
+        .select("MAX(id) AS id")
+        .group(:environment_id)
+        .map(&:id)
     find(ids)
   end
 
@@ -108,9 +108,9 @@ class Deployment < ActiveRecord::Base
     return unless environment.update_merge_request_metrics? && success?
 
     merge_requests = project.merge_requests
-                     .joins(:metrics)
-                     .where(target_branch: self.ref, merge_request_metrics: { first_deployed_to_production_at: nil })
-                     .where("merge_request_metrics.merged_at <= ?", finished_at)
+      .joins(:metrics)
+      .where(target_branch: ref, merge_request_metrics: {first_deployed_to_production_at: nil})
+      .where("merge_request_metrics.merged_at <= ?", finished_at)
 
     if previous_deployment
       merge_requests = merge_requests.where("merge_request_metrics.merged_at >= ?", previous_deployment.finished_at)
@@ -133,9 +133,9 @@ class Deployment < ActiveRecord::Base
   def previous_deployment
     @previous_deployment ||=
       project.deployments.joins(:environment)
-      .where(environments: { name: self.environment.name }, ref: self.ref)
-      .where.not(id: self.id)
-      .take
+        .where(environments: {name: environment.name}, ref: ref)
+        .where.not(id: id)
+        .take
   end
 
   def stop_action
@@ -184,10 +184,10 @@ class Deployment < ActiveRecord::Base
   end
 
   def ref_path
-    File.join(environment.ref_path, 'deployments', iid.to_s)
+    File.join(environment.ref_path, "deployments", iid.to_s)
   end
 
   def legacy_finished_at
-    self.created_at if success? && !read_attribute(:finished_at)
+    created_at if success? && !read_attribute(:finished_at)
   end
 end

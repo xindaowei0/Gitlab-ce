@@ -22,7 +22,7 @@ module Banzai
       def url_for_object(snippet, project)
         h = Gitlab::Routing.url_helpers
         h.project_snippet_url(project, snippet,
-                                        only_path: context[:only_path])
+          only_path: context[:only_path])
       end
     end
   end

@@ -29,13 +29,13 @@ module Gitlab
               next unless node.is_a?(Hash)
 
               # we allow only one top-level 'testsuites'
-              all_cases(node['testsuites'], root, &blk) unless parent
+              all_cases(node["testsuites"], root, &blk) unless parent
 
               # we require at least one level of testsuites or testsuite
-              each_case(node['testcase'], &blk) if parent
+              each_case(node["testcase"], &blk) if parent
 
               # we allow multiple nested 'testsuite' (eg. PHPUnit)
-              all_cases(node['testsuite'], root, &blk)
+              all_cases(node["testsuite"], root, &blk)
             end
           end
 
@@ -46,19 +46,19 @@ module Gitlab
           end
 
           def create_test_case(data)
-            if data['failure']
+            if data["failure"]
               status = ::Gitlab::Ci::Reports::TestCase::STATUS_FAILED
-              system_output = data['failure']
+              system_output = data["failure"]
             else
               status = ::Gitlab::Ci::Reports::TestCase::STATUS_SUCCESS
               system_output = nil
             end
 
             ::Gitlab::Ci::Reports::TestCase.new(
-              classname: data['classname'],
-              name: data['name'],
-              file: data['file'],
-              execution_time: data['time'],
+              classname: data["classname"],
+              name: data["name"],
+              file: data["file"],
+              execution_time: data["time"],
               status: status,
               system_output: system_output
             )

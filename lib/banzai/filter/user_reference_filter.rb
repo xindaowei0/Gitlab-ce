@@ -38,7 +38,7 @@ module Banzai
             end
           elsif element_node?(node)
             yield_valid_link(node) do |link, inner_html|
-              if link =~ ref_pattern_start
+              if link&.match?(ref_pattern_start)
                 replace_link_node_with_href(node, link) do
                   user_link_filter(link, link_content: inner_html)
                 end
@@ -60,7 +60,7 @@ module Banzai
       # have `gfm` and `gfm-project_member` class names attached for styling.
       def user_link_filter(text, link_content: nil)
         self.class.references_in(text) do |match, username|
-          if username == 'all' && !skip_project_check?
+          if username == "all" && !skip_project_check?
             link_to_all(link_content: link_content)
           else
             cached_call(:banzai_url_for_object, match, path: [User, username.downcase]) do
@@ -81,9 +81,9 @@ module Banzai
       # corresponding Namespace objects.
       def namespaces
         @namespaces ||= Namespace.eager_load(:owner, :route)
-                                 .where_full_path_in(usernames)
-                                 .index_by(&:full_path)
-                                 .transform_keys(&:downcase)
+          .where_full_path_in(usernames)
+          .index_by(&:full_path)
+          .transform_keys(&:downcase)
       end
 
       # Returns all usernames referenced in the current document.
@@ -172,8 +172,8 @@ module Banzai
           data = data_attribute(project: project.id, author: author.try(:id))
         end
 
-        content = link_content || User.reference_prefix + 'all'
-        link_tag(url, data, content, 'All Project and Group Members')
+        content = link_content || User.reference_prefix + "all"
+        link_tag(url, data, content, "All Project and Group Members")
       end
     end
   end

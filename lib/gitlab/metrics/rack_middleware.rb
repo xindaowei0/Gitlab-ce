@@ -15,7 +15,6 @@ module Gitlab
 
         begin
           retval = trans.run { @app.call(env) }
-
         rescue Exception => error # rubocop: disable Lint/RescueException
           trans.add_event(:rails_exception)
 
@@ -33,7 +32,7 @@ module Gitlab
         trans = WebTransaction.new(env)
 
         trans.set(:request_uri, filtered_path(env), false)
-        trans.set(:request_method, env['REQUEST_METHOD'], false)
+        trans.set(:request_method, env["REQUEST_METHOD"], false)
 
         trans
       end
@@ -41,7 +40,7 @@ module Gitlab
       private
 
       def filtered_path(env)
-        ActionDispatch::Request.new(env).filtered_path.presence || env['REQUEST_URI']
+        ActionDispatch::Request.new(env).filtered_path.presence || env["REQUEST_URI"]
       end
     end
   end

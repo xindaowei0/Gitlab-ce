@@ -1,8 +1,8 @@
 namespace :gitlab do
   namespace :assets do
-    desc 'GitLab | Assets | Compile all frontend assets'
+    desc "GitLab | Assets | Compile all frontend assets"
     task :compile do
-      require_dependency 'gitlab/task_helpers'
+      require_dependency "gitlab/task_helpers"
 
       %w[
         yarn:check
@@ -13,18 +13,18 @@ namespace :gitlab do
       ].each(&Gitlab::TaskHelpers.method(:invoke_and_time_task))
     end
 
-    desc 'GitLab | Assets | Clean up old compiled frontend assets'
-    task clean: ['rake:assets:clean']
+    desc "GitLab | Assets | Clean up old compiled frontend assets"
+    task clean: ["rake:assets:clean"]
 
-    desc 'GitLab | Assets | Remove all compiled frontend assets'
-    task purge: ['rake:assets:clobber']
+    desc "GitLab | Assets | Remove all compiled frontend assets"
+    task purge: ["rake:assets:clobber"]
 
-    desc 'GitLab | Assets | Uninstall frontend dependencies'
-    task purge_modules: ['yarn:clobber']
+    desc "GitLab | Assets | Uninstall frontend dependencies"
+    task purge_modules: ["yarn:clobber"]
 
-    desc 'GitLab | Assets | Fix all absolute url references in CSS'
+    desc "GitLab | Assets | Fix all absolute url references in CSS"
     task :fix_urls do
-      css_files = Dir['public/assets/*.css']
+      css_files = Dir["public/assets/*.css"]
       css_files.each do |file|
         # replace url(/assets/*) with url(./*)
         puts "Fixing #{file}"
@@ -38,7 +38,7 @@ namespace :gitlab do
           FileUtils.rm(gzip)
           mtime = File.stat(file).mtime
 
-          File.open(gzip, 'wb+') do |f|
+          File.open(gzip, "wb+") do |f|
             gz = Zlib::GzipWriter.new(f, Zlib::BEST_COMPRESSION)
             gz.mtime = mtime
             gz.write IO.binread(file)

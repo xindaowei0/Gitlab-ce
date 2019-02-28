@@ -18,8 +18,8 @@ module Groups
         return namespace
       end
 
-      if group_path.include?('/') && !Group.supports_nested_objects?
-        raise 'Nested groups are not supported on MySQL'
+      if group_path.include?("/") && !Group.supports_nested_objects?
+        raise "Nested groups are not supported on MySQL"
       end
 
       create_group_path
@@ -28,13 +28,13 @@ module Groups
     private
 
     def create_group_path
-      group_path_segments = group_path.split('/')
+      group_path_segments = group_path.split("/")
 
       last_group = nil
       partial_path_segments = []
       while subgroup_name = group_path_segments.shift
         partial_path_segments << subgroup_name
-        partial_path = partial_path_segments.join('/')
+        partial_path = partial_path_segments.join("/")
 
         new_params = params.reverse_merge(
           path: subgroup_name,

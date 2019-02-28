@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe GroupDescendantsFinder do
   let(:user) { create(:user) }
@@ -12,15 +12,15 @@ describe GroupDescendantsFinder do
     group.add_owner(user)
   end
 
-  describe '#has_children?' do
-    it 'is true when there are projects' do
+  describe "#has_children?" do
+    it "is true when there are projects" do
       create(:project, namespace: group)
 
       expect(finder.has_children?).to be_truthy
     end
 
-    context 'when there are subgroups', :nested_groups do
-      it 'is true when there are projects' do
+    context "when there are subgroups", :nested_groups do
+      it "is true when there are projects" do
         create(:group, parent: group)
 
         expect(finder.has_children?).to be_truthy
@@ -28,17 +28,17 @@ describe GroupDescendantsFinder do
     end
   end
 
-  describe '#execute' do
-    it 'includes projects' do
+  describe "#execute" do
+    it "includes projects" do
       project = create(:project, namespace: group)
 
       expect(finder.execute).to contain_exactly(project)
     end
 
-    context 'when archived is `true`' do
-      let(:params) { { archived: 'true' } }
+    context "when archived is `true`" do
+      let(:params) { {archived: "true"} }
 
-      it 'includes archived projects' do
+      it "includes archived projects" do
         archived_project = create(:project, namespace: group, archived: true)
         project = create(:project, namespace: group)
 
@@ -46,10 +46,10 @@ describe GroupDescendantsFinder do
       end
     end
 
-    context 'when archived is `only`' do
-      let(:params) { { archived: 'only' } }
+    context "when archived is `only`" do
+      let(:params) { {archived: "only"} }
 
-      it 'includes only archived projects' do
+      it "includes only archived projects" do
         archived_project = create(:project, namespace: group, archived: true)
         _project = create(:project, namespace: group)
 
@@ -57,66 +57,66 @@ describe GroupDescendantsFinder do
       end
     end
 
-    it 'does not include archived projects' do
+    it "does not include archived projects" do
       _archived_project = create(:project, :archived, namespace: group)
 
       expect(finder.execute).to be_empty
     end
 
-    context 'with a filter' do
-      let(:params) { { filter: 'test' } }
+    context "with a filter" do
+      let(:params) { {filter: "test"} }
 
-      it 'includes only projects matching the filter' do
+      it "includes only projects matching the filter" do
         _other_project = create(:project, namespace: group)
-        matching_project = create(:project, namespace: group, name: 'testproject')
+        matching_project = create(:project, namespace: group, name: "testproject")
 
         expect(finder.execute).to contain_exactly(matching_project)
       end
     end
 
-    it 'sorts elements by latest created as default' do
+    it "sorts elements by latest created as default" do
       project1 = create(:project, namespace: group, created_at: 1.hour.ago)
       project2 = create(:project, namespace: group)
 
       expect(subject.execute).to eq([project2, project1])
     end
 
-    context 'sorting by name' do
-      let!(:project1) { create(:project, namespace: group, name: 'a', path: 'project-a') }
-      let!(:project2) { create(:project, namespace: group, name: 'z', path: 'project-z') }
+    context "sorting by name" do
+      let!(:project1) { create(:project, namespace: group, name: "a", path: "project-a") }
+      let!(:project2) { create(:project, namespace: group, name: "z", path: "project-z") }
       let(:params) do
         {
-          sort: 'name_asc'
+          sort: "name_asc",
         }
       end
 
-      it 'sorts elements by name' do
+      it "sorts elements by name" do
         expect(subject.execute).to eq(
           [
             project1,
-            project2
+            project2,
           ]
         )
       end
 
-      context 'with nested groups', :nested_groups do
-        let!(:subgroup1) { create(:group, parent: group, name: 'a', path: 'sub-a') }
-        let!(:subgroup2) { create(:group, parent: group, name: 'z', path: 'sub-z') }
+      context "with nested groups", :nested_groups do
+        let!(:subgroup1) { create(:group, parent: group, name: "a", path: "sub-a") }
+        let!(:subgroup2) { create(:group, parent: group, name: "z", path: "sub-z") }
 
-        it 'sorts elements by name' do
+        it "sorts elements by name" do
           expect(subject.execute).to eq(
             [
               subgroup1,
               subgroup2,
               project1,
-              project2
+              project2,
             ]
           )
         end
       end
     end
 
-    it 'does not include projects shared with the group' do
+    it "does not include projects shared with the group" do
       project = create(:project, namespace: group)
       other_project = create(:project)
       other_project.project_group_links.create(group: group,
@@ -126,20 +126,20 @@ describe GroupDescendantsFinder do
     end
   end
 
-  context 'with nested groups', :nested_groups do
+  context "with nested groups", :nested_groups do
     let!(:project) { create(:project, namespace: group) }
     let!(:subgroup) { create(:group, :private, parent: group) }
 
-    describe '#execute' do
-      it 'contains projects and subgroups' do
+    describe "#execute" do
+      it "contains projects and subgroups" do
         expect(finder.execute).to contain_exactly(subgroup, project)
       end
 
-      it 'does not include subgroups the user does not have access to' do
+      it "does not include subgroups the user does not have access to" do
         subgroup.update!(visibility_level: Gitlab::VisibilityLevel::PRIVATE)
 
-        public_subgroup = create(:group, :public, parent: group, path: 'public-group')
-        other_subgroup = create(:group, :private, parent: group, path: 'visible-private-group')
+        public_subgroup = create(:group, :public, parent: group, path: "public-group")
+        other_subgroup = create(:group, :private, parent: group, path: "visible-private-group")
         other_user = create(:user)
         other_subgroup.add_developer(other_user)
 
@@ -148,7 +148,7 @@ describe GroupDescendantsFinder do
         expect(finder.execute).to contain_exactly(public_subgroup, other_subgroup)
       end
 
-      it 'only includes public groups when no user is given' do
+      it "only includes public groups when no user is given" do
         public_subgroup = create(:group, :public, parent: group)
         _private_subgroup = create(:group, :private, parent: group)
 
@@ -157,31 +157,31 @@ describe GroupDescendantsFinder do
         expect(finder.execute).to contain_exactly(public_subgroup)
       end
 
-      context 'when archived is `true`' do
-        let(:params) { { archived: 'true' } }
+      context "when archived is `true`" do
+        let(:params) { {archived: "true"} }
 
-        it 'includes archived projects in the count of subgroups' do
+        it "includes archived projects in the count of subgroups" do
           create(:project, namespace: subgroup, archived: true)
 
           expect(finder.execute.first.preloaded_project_count).to eq(1)
         end
       end
 
-      context 'with a filter' do
-        let(:params) { { filter: 'test' } }
+      context "with a filter" do
+        let(:params) { {filter: "test"} }
 
-        it 'contains only matching projects and subgroups' do
-          matching_project = create(:project, namespace: group, name: 'Testproject')
-          matching_subgroup = create(:group, name: 'testgroup', parent: group)
+        it "contains only matching projects and subgroups" do
+          matching_project = create(:project, namespace: group, name: "Testproject")
+          matching_subgroup = create(:group, name: "testgroup", parent: group)
 
           expect(finder.execute).to contain_exactly(matching_subgroup, matching_project)
         end
 
-        it 'does not include subgroups the user does not have access to' do
-          _invisible_subgroup = create(:group, :private, parent: group, name: 'test1')
-          other_subgroup = create(:group, :private, parent: group, name: 'test2')
-          public_subgroup = create(:group, :public, parent: group, name: 'test3')
-          other_subsubgroup = create(:group, :private, parent: other_subgroup, name: 'test4')
+        it "does not include subgroups the user does not have access to" do
+          _invisible_subgroup = create(:group, :private, parent: group, name: "test1")
+          other_subgroup = create(:group, :private, parent: group, name: "test2")
+          public_subgroup = create(:group, :public, parent: group, name: "test3")
+          other_subsubgroup = create(:group, :private, parent: other_subgroup, name: "test4")
           other_user = create(:user)
           other_subgroup.add_developer(other_user)
 
@@ -192,32 +192,32 @@ describe GroupDescendantsFinder do
           expect(finder.execute).to contain_exactly(other_subgroup, public_subgroup, other_subsubgroup)
         end
 
-        context 'with matching children' do
-          it 'includes a group that has a subgroup matching the query and its parent' do
-            matching_subgroup = create(:group, :private, name: 'testgroup', parent: subgroup)
+        context "with matching children" do
+          it "includes a group that has a subgroup matching the query and its parent" do
+            matching_subgroup = create(:group, :private, name: "testgroup", parent: subgroup)
 
             expect(finder.execute).to contain_exactly(subgroup, matching_subgroup)
           end
 
-          it 'includes the parent of a matching project' do
-            matching_project = create(:project, namespace: subgroup, name: 'Testproject')
+          it "includes the parent of a matching project" do
+            matching_project = create(:project, namespace: subgroup, name: "Testproject")
 
             expect(finder.execute).to contain_exactly(subgroup, matching_project)
           end
 
-          context 'with a small page size' do
-            let(:params) { { filter: 'test', per_page: 1 } }
+          context "with a small page size" do
+            let(:params) { {filter: "test", per_page: 1} }
 
-            it 'contains all the ancestors of a matching subgroup regardless the page size' do
+            it "contains all the ancestors of a matching subgroup regardless the page size" do
               subgroup = create(:group, :private, parent: group)
-              matching = create(:group, :private, name: 'testgroup', parent: subgroup)
+              matching = create(:group, :private, name: "testgroup", parent: subgroup)
 
               expect(finder.execute).to contain_exactly(subgroup, matching)
             end
           end
 
-          it 'does not include the parent itself' do
-            group.update!(name: 'test')
+          it "does not include the parent itself" do
+            group.update!(name: "test")
 
             expect(finder.execute).not_to include(group)
           end

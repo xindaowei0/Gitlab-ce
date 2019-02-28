@@ -6,7 +6,7 @@ module Releases
 
     attr_accessor :project, :tag_name, :format
 
-    FORMATS = %w(zip tar.gz tar.bz2 tar).freeze
+    FORMATS = %w[zip tar.gz tar.bz2 tar].freeze
 
     class << self
       def all(project, tag_name)
@@ -22,14 +22,14 @@ module Releases
       Gitlab::Routing
         .url_helpers
         .project_archive_url(project,
-                             id: File.join(tag_name, archive_prefix),
-                             format: format)
+          id: File.join(tag_name, archive_prefix),
+          format: format)
     end
 
     private
 
     def archive_prefix
-      "#{project.path}-#{tag_name.tr('/', '-')}"
+      "#{project.path}-#{tag_name.tr("/", "-")}"
     end
   end
 end

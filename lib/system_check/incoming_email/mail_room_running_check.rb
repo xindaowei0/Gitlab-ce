@@ -3,7 +3,7 @@
 module SystemCheck
   module IncomingEmail
     class MailRoomRunningCheck < SystemCheck::BaseCheck
-      set_name 'MailRoom running?'
+      set_name "MailRoom running?"
 
       def skip?
         return true if omnibus_gitlab?
@@ -20,11 +20,11 @@ module SystemCheck
 
       def show_error
         try_fixing_it(
-          sudo_gitlab('RAILS_ENV=production bin/mail_room start')
+          sudo_gitlab("RAILS_ENV=production bin/mail_room start")
         )
         for_more_information(
-          see_installation_guide_section('Install Init Script'),
-          'see log/mail_room.log for possible errors'
+          see_installation_guide_section("Install Init Script"),
+          "see log/mail_room.log for possible errors"
         )
         fix_and_rerun
       end
@@ -32,12 +32,12 @@ module SystemCheck
       private
 
       def mail_room_configured?
-        path = '/etc/default/gitlab'
-        File.exist?(path) && File.read(path).include?('mail_room_enabled=true')
+        path = "/etc/default/gitlab"
+        File.exist?(path) && File.read(path).include?("mail_room_enabled=true")
       end
 
       def mail_room_running?
-        ps_ux, _ = Gitlab::Popen.popen(%w(ps uxww))
+        ps_ux, _ = Gitlab::Popen.popen(%w[ps uxww])
         ps_ux.include?("mail_room")
       end
     end

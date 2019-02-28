@@ -31,31 +31,31 @@ module Gitlab
       def build_attributes(name)
         job = @jobs.fetch(name.to_sym, {})
 
-        { stage_idx: @stages.index(job[:stage]),
-          stage: job[:stage],
-          tag_list: job[:tags],
-          name: job[:name].to_s,
-          allow_failure: job[:ignore],
-          when: job[:when] || 'on_success',
-          environment: job[:environment_name],
-          coverage_regex: job[:coverage],
-          yaml_variables: yaml_variables(name),
-          options: {
-            image: job[:image],
-            services: job[:services],
-            artifacts: job[:artifacts],
-            cache: job[:cache],
-            dependencies: job[:dependencies],
-            before_script: job[:before_script],
-            script: job[:script],
-            after_script: job[:after_script],
-            environment: job[:environment],
-            retry: job[:retry],
-            parallel: job[:parallel],
-            instance: job[:instance],
-            start_in: job[:start_in],
-            trigger: job[:trigger]
-          }.compact }.compact
+        {stage_idx: @stages.index(job[:stage]),
+         stage: job[:stage],
+         tag_list: job[:tags],
+         name: job[:name].to_s,
+         allow_failure: job[:ignore],
+         when: job[:when] || "on_success",
+         environment: job[:environment_name],
+         coverage_regex: job[:coverage],
+         yaml_variables: yaml_variables(name),
+         options: {
+           image: job[:image],
+           services: job[:services],
+           artifacts: job[:artifacts],
+           cache: job[:cache],
+           dependencies: job[:dependencies],
+           before_script: job[:before_script],
+           script: job[:script],
+           after_script: job[:after_script],
+           environment: job[:environment],
+           retry: job[:retry],
+           parallel: job[:parallel],
+           instance: job[:instance],
+           start_in: job[:start_in],
+           trigger: job[:trigger],
+         }.compact,}.compact
       end
 
       def stage_builds_attributes(stage)
@@ -66,20 +66,20 @@ module Gitlab
 
       def stages_attributes
         @stages.uniq.map do |stage|
-          seeds = stage_builds_attributes(stage).map do |attributes|
+          seeds = stage_builds_attributes(stage).map { |attributes|
             job = @jobs.fetch(attributes[:name].to_sym)
 
             attributes
               .merge(only: job.fetch(:only, {}))
               .merge(except: job.fetch(:except, {}))
-          end
+          }
 
-          { name: stage, index: @stages.index(stage), builds: seeds }
+          {name: stage, index: @stages.index(stage), builds: seeds}
         end
       end
 
       def self.validation_message(content, opts = {})
-        return 'Please provide content of .gitlab-ci.yml' if content.blank?
+        return "Please provide content of .gitlab-ci.yml" if content.blank?
 
         begin
           Gitlab::Ci::YamlProcessor.new(content, opts)
@@ -122,7 +122,7 @@ module Gitlab
           .merge(job_variables(name))
 
         variables.map do |key, value|
-          { key: key.to_s, value: value, public: true }
+          {key: key.to_s, value: value, public: true}
         end
       end
 
@@ -179,7 +179,7 @@ module Gitlab
           raise ValidationError, "#{name} job: on_stop job #{on_stop} have different environment name"
         end
 
-        unless on_stop_job[:environment][:action] == 'stop'
+        unless on_stop_job[:environment][:action] == "stop"
           raise ValidationError, "#{name} job: on_stop job #{on_stop} needs to have action stop defined"
         end
       end

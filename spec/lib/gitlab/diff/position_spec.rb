@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::Diff::Position do
   include RepoHelpers
@@ -16,7 +16,7 @@ describe Gitlab::Diff::Position do
       height: 100,
       x: 1,
       y: 100,
-      position_type: "image"
+      position_type: "image",
     }
   end
 
@@ -29,7 +29,7 @@ describe Gitlab::Diff::Position do
       base_sha: nil,
       head_sha: nil,
       start_sha: nil,
-      position_type: "text"
+      position_type: "text",
     }
   end
 
@@ -474,9 +474,9 @@ describe Gitlab::Diff::Position do
   describe "position for a file in a straight comparison" do
     let(:diff_refs) do
       Gitlab::Diff::DiffRefs.new(
-        start_sha: '0b4bc9a49b562e85de7cc9e834518ea6828729b9', # feature
-        base_sha: '0b4bc9a49b562e85de7cc9e834518ea6828729b9',
-        head_sha: 'e63f41fe459e62e1228fcef60d7189127aeba95a' # master
+        start_sha: "0b4bc9a49b562e85de7cc9e834518ea6828729b9", # feature
+        base_sha: "0b4bc9a49b562e85de7cc9e834518ea6828729b9",
+        head_sha: "e63f41fe459e62e1228fcef60d7189127aeba95a" # master
       )
     end
 
@@ -519,7 +519,7 @@ describe Gitlab::Diff::Position do
     end
   end
 
-  describe '#==' do
+  describe "#==" do
     let(:commit) { project.commit("570e7b2abdd848b95f2f578043fc23bd6f6fd24d") }
 
     subject do
@@ -532,26 +532,26 @@ describe Gitlab::Diff::Position do
       )
     end
 
-    context 'when positions are equal' do
+    context "when positions are equal" do
       let(:other) { described_class.new(subject.to_h) }
 
-      it 'returns true' do
+      it "returns true" do
         expect(subject).to eq(other)
       end
     end
 
-    context 'when positions are equal, except for truncated shas' do
+    context "when positions are equal, except for truncated shas" do
       let(:other) { described_class.new(subject.to_h.merge(start_sha: subject.start_sha[0, 10])) }
 
-      it 'returns true' do
+      it "returns true" do
         expect(subject).to eq(other)
       end
     end
 
-    context 'when positions are unequal' do
+    context "when positions are unequal" do
       let(:other) { described_class.new(subject.to_h.merge(start_sha: subject.start_sha.reverse)) }
 
-      it 'returns false' do
+      it "returns false" do
         expect(subject).not_to eq(other)
       end
     end
@@ -588,7 +588,7 @@ describe Gitlab::Diff::Position do
       end
 
       it "works when nested under another hash" do
-        expect(JSON.parse(JSON.generate(pos: diff_position))).to eq('pos' => args.stringify_keys)
+        expect(JSON.parse(JSON.generate(pos: diff_position))).to eq("pos" => args.stringify_keys)
       end
     end
 

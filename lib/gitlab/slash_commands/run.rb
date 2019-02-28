@@ -9,7 +9,7 @@ module Gitlab
       end
 
       def self.help_message
-        'run <command> <arguments>'
+        "run <command> <arguments>"
       end
 
       def self.available?(project)

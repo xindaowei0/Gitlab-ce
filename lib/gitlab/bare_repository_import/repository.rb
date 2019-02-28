@@ -8,7 +8,7 @@ module Gitlab
       attr_reader :group_path, :project_name, :repo_path
 
       def initialize(root_path, repo_path)
-        unless root_path.ends_with?('/')
+        unless root_path.ends_with?("/")
           root_path = "#{root_path}/"
         end
 
@@ -17,13 +17,13 @@ module Gitlab
 
         full_path =
           if hashed? && !wiki?
-            repository.config.get('gitlab.fullpath')
+            repository.config.get("gitlab.fullpath")
           else
             repo_relative_path
           end
 
         # Split path into 'all/the/namespaces' and 'project_name'
-        @group_path, _, @project_name = full_path.to_s.rpartition('/')
+        @group_path, _, @project_name = full_path.to_s.rpartition("/")
       end
 
       def wiki_exists?
@@ -31,7 +31,7 @@ module Gitlab
       end
 
       def wiki_path
-        @wiki_path ||= repo_path.sub(/\.git$/, '.wiki.git')
+        @wiki_path ||= repo_path.sub(/\.git$/, ".wiki.git")
       end
 
       def project_full_path
@@ -49,13 +49,13 @@ module Gitlab
 
       def wiki?
         strong_memoize(:wiki) do
-          repo_path.end_with?('.wiki.git')
+          repo_path.end_with?(".wiki.git")
         end
       end
 
       def hashed?
         strong_memoize(:hashed) do
-          repo_relative_path.include?('@hashed')
+          repo_relative_path.include?("@hashed")
         end
       end
 

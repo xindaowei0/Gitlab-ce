@@ -22,7 +22,7 @@ module Gitlab
         end
 
         def metrics_params
-          { handler: self.class.name }
+          {handler: self.class.name}
         end
       end
     end

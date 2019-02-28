@@ -239,7 +239,7 @@ class TodoService
   end
 
   def toggling_tasks?(issuable)
-    issuable.previous_changes.include?('description') &&
+    issuable.previous_changes.include?("description") &&
       issuable.tasks? && issuable.updated_tasks.any?
   end
 
@@ -288,11 +288,12 @@ class TodoService
       project_id: target&.project&.id,
       target_id: target.id,
       target_type: target.class.name,
-      commit_id: nil
+      commit_id: nil,
     }
 
     if target.is_a?(Commit)
-      attributes.merge!(target_id: nil, commit_id: target.id)
+      attributes[:target_id] = nil
+      attributes[:commit_id] = target.id
     end
 
     attributes

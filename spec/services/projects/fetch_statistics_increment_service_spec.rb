@@ -1,15 +1,15 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
+require "spec_helper"
 
 module Projects
   describe FetchStatisticsIncrementService do
     let(:project) { create(:project) }
 
-    describe '#execute' do
+    describe "#execute" do
       subject { described_class.new(project).execute }
 
-      it 'creates a new record for today with count == 1' do
+      it "creates a new record for today with count == 1" do
         expect { subject }.to change { ProjectDailyStatistic.count }.by(1)
         created_stat = ProjectDailyStatistic.last
 
@@ -24,10 +24,10 @@ module Projects
         expect { subject }.not_to change { yesterday_stat.reload.fetch_count }
       end
 
-      context 'when the record already exists for today' do
+      context "when the record already exists for today" do
         let!(:project_daily_stat) { create(:project_daily_statistic, fetch_count: 5, project: project, date: Date.today) }
 
-        it 'increments the today record count by 1' do
+        it "increments the today record count by 1" do
           expect { subject }.to change { project_daily_stat.reload.fetch_count }.to(6)
         end
       end

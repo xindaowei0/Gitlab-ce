@@ -1,13 +1,13 @@
-shared_examples 'lists destroy service' do
-  context 'when list type is label' do
-    it 'removes list from board' do
+shared_examples "lists destroy service" do
+  context "when list type is label" do
+    it "removes list from board" do
       list = create(:list, board: board)
       service = described_class.new(parent, user)
 
       expect { service.execute(list) }.to change(board.lists, :count).by(-1)
     end
 
-    it 'decrements position of higher lists' do
+    it "decrements position of higher lists" do
       development = create(:list, board: board, position: 0)
       review      = create(:list, board: board, position: 1)
       staging     = create(:list, board: board, position: 2)
@@ -21,7 +21,7 @@ shared_examples 'lists destroy service' do
     end
   end
 
-  it 'does not remove list from board when list type is closed' do
+  it "does not remove list from board when list type is closed" do
     list = board.closed_list
     service = described_class.new(parent, user)
 

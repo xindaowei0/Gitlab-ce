@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Banzai::Filter::ExternalIssueReferenceFilter do
   include FilterSpecHelper
@@ -8,13 +8,13 @@ describe Banzai::Filter::ExternalIssueReferenceFilter do
   end
 
   shared_examples_for "external issue tracker" do
-    it_behaves_like 'a reference containing an element node'
+    it_behaves_like "a reference containing an element node"
 
-    it 'requires project context' do
-      expect { described_class.call('') }.to raise_error(ArgumentError, /:project/)
+    it "requires project context" do
+      expect { described_class.call("") }.to raise_error(ArgumentError, /:project/)
     end
 
-    %w(pre code a style).each do |elem|
+    %w[pre code a style].each do |elem|
       it "ignores valid references contained inside '#{elem}' element" do
         exp = act = "<#{elem}>Issue #{reference}</#{elem}>"
 
@@ -22,79 +22,79 @@ describe Banzai::Filter::ExternalIssueReferenceFilter do
       end
     end
 
-    it 'ignores valid references when using default tracker' do
+    it "ignores valid references when using default tracker" do
       expect(project).to receive(:default_issues_tracker?).and_return(true)
 
       exp = act = "Issue #{reference}"
       expect(filter(act).to_html).to eq exp
     end
 
-    it 'links to a valid reference' do
+    it "links to a valid reference" do
       doc = filter("Issue #{reference}")
-      issue_id = doc.css('a').first.attr("data-external-issue")
+      issue_id = doc.css("a").first.attr("data-external-issue")
 
-      expect(doc.css('a').first.attr('href'))
+      expect(doc.css("a").first.attr("href"))
         .to eq helper.url_for_issue(issue_id, project)
     end
 
-    it 'links to the external tracker' do
+    it "links to the external tracker" do
       doc = filter("Issue #{reference}")
 
-      link = doc.css('a').first.attr('href')
-      issue_id = doc.css('a').first.attr("data-external-issue")
+      link = doc.css("a").first.attr("href")
+      issue_id = doc.css("a").first.attr("data-external-issue")
 
       expect(link).to eq(helper.url_for_issue(issue_id, project))
     end
 
-    it 'links with adjacent text' do
+    it "links with adjacent text" do
       doc = filter("Issue (#{reference}.)")
 
       expect(doc.to_html).to match(%r{\(<a.+>#{reference}</a>\.\)})
     end
 
-    it 'includes a title attribute' do
+    it "includes a title attribute" do
       doc = filter("Issue #{reference}")
-      expect(doc.css('a').first.attr('title')).to include("Issue in #{project.issues_tracker.title}")
+      expect(doc.css("a").first.attr("title")).to include("Issue in #{project.issues_tracker.title}")
     end
 
-    it 'escapes the title attribute' do
+    it "escapes the title attribute" do
       allow(project.external_issue_tracker).to receive(:title)
-        .and_return(%{"></a>whatever<a title="})
+        .and_return(%("></a>whatever<a title="))
 
       doc = filter("Issue #{reference}")
       expect(doc.text).to eq "Issue #{reference}"
     end
 
-    it 'includes default classes' do
+    it "includes default classes" do
       doc = filter("Issue #{reference}")
-      expect(doc.css('a').first.attr('class')).to eq 'gfm gfm-issue has-tooltip'
+      expect(doc.css("a").first.attr("class")).to eq "gfm gfm-issue has-tooltip"
     end
 
-    it 'supports an :only_path context' do
+    it "supports an :only_path context" do
       doc = filter("Issue #{reference}", only_path: true)
 
-      link = doc.css('a').first.attr('href')
-      issue_id = doc.css('a').first["data-external-issue"]
+      link = doc.css("a").first.attr("href")
+      issue_id = doc.css("a").first["data-external-issue"]
 
       expect(link).to eq helper.url_for_issue(issue_id, project, only_path: true)
     end
 
-    context 'with RequestStore enabled', :request_store do
+    context "with RequestStore enabled", :request_store do
       let(:reference_filter) { HTML::Pipeline.new([described_class]) }
 
-      it 'queries the collection on the first call' do
+      it "queries the collection on the first call" do
         expect_any_instance_of(Project).to receive(:default_issues_tracker?).once.and_call_original
         expect_any_instance_of(Project).to receive(:external_issue_reference_pattern).once.and_call_original
 
-        not_cached = reference_filter.call("look for #{reference}", { project: project })
+        not_cached = reference_filter.call("look for #{reference}", {project: project})
 
         expect_any_instance_of(Project).not_to receive(:default_issues_tracker?)
         expect_any_instance_of(Project).not_to receive(:external_issue_reference_pattern)
 
-        cached = reference_filter.call("look for #{reference}", { project: project })
+        cached = reference_filter.call("look for #{reference}", {project: project})
 
         # Links must be the same
-        expect(cached[:output].css('a').first[:href]).to eq(not_cached[:output].css('a').first[:href])
+        expect(cached[:output].css("a").first[:href]).to eq(not_cached[:output].css("a").first[:href])
       end
     end
   end

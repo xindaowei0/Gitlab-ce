@@ -11,7 +11,7 @@ module QA
         include Bootable
 
         def self.perform(*args)
-          self.tap do |scenario|
+          tap do |scenario|
             yield scenario if block_given?
             break scenario.do_perform(*args)
           end

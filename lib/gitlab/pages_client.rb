@@ -42,10 +42,10 @@ module Gitlab
       def request_kwargs(timeout)
         encoded_token = Base64.strict_encode64(token.to_s)
         metadata = {
-          'authorization' => "Bearer #{encoded_token}"
+          "authorization" => "Bearer #{encoded_token}",
         }
 
-        result = { metadata: metadata }
+        result = {metadata: metadata}
 
         return result unless timeout
 
@@ -75,12 +75,12 @@ module Gitlab
 
       def address
         addr = config.address
-        addr = addr.sub(%r{^tcp://}, '') if URI(addr).scheme == 'tcp'
+        addr = addr.sub(%r{^tcp://}, "") if URI(addr).scheme == "tcp"
         addr
       end
 
       def grpc_creds
-        if address.start_with?('unix:')
+        if address.start_with?("unix:")
           :this_channel_is_insecure
         elsif @certificate
           GRPC::Core::ChannelCredentials.new(@certificate)
@@ -99,11 +99,11 @@ module Gitlab
       end
 
       def token_path
-        Rails.root.join('.gitlab_pages_secret').to_s
+        Rails.root.join(".gitlab_pages_secret").to_s
       end
 
       def write_token(new_token)
-        Tempfile.open(File.basename(token_path), File.dirname(token_path), encoding: 'ascii-8bit') do |f|
+        Tempfile.open(File.basename(token_path), File.dirname(token_path), encoding: "ascii-8bit") do |f|
           f.write(new_token)
           f.close
           File.link(f.path, token_path)

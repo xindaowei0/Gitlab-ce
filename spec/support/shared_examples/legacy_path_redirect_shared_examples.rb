@@ -1,4 +1,4 @@
-shared_examples 'redirecting a legacy path' do |source, target|
+shared_examples "redirecting a legacy path" do |source, target|
   include RSpec::Rails::RequestExampleGroup
 
   it "redirects #{source} to #{target} when the resource does not exist" do

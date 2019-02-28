@@ -1,16 +1,16 @@
 # frozen_string_literal: true
 
-require 'openssl'
+require "openssl"
 
 module Clusters
   module Applications
     class Helm < ActiveRecord::Base
-      self.table_name = 'clusters_applications_helm'
+      self.table_name = "clusters_applications_helm"
 
       attr_encrypted :ca_key,
         mode: :per_attribute_iv,
         key: Settings.attr_encrypted_db_key_base_truncated,
-        algorithm: 'aes-256-cbc'
+        algorithm: "aes-256-cbc"
 
       include ::Clusters::Concerns::ApplicationCore
       include ::Clusters::Concerns::ApplicationStatus
@@ -26,7 +26,7 @@ module Clusters
       def set_initial_status
         return unless not_installable?
 
-        self.status = 'installable' if cluster&.platform_kubernetes_active?
+        self.status = "installable" if cluster&.platform_kubernetes_active?
       end
 
       def install_command
@@ -47,7 +47,7 @@ module Clusters
         {
           'ca.pem': ca_cert,
           'cert.pem': tiller_cert.cert_string,
-          'key.pem': tiller_cert.key_string
+          'key.pem': tiller_cert.key_string,
         }
       end
 

@@ -1,14 +1,14 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::Ci::Ansi2html do
   subject { described_class }
 
   it "prints non-ansi as-is" do
-    expect(convert_html("Hello")).to eq('Hello')
+    expect(convert_html("Hello")).to eq("Hello")
   end
 
   it "strips non-color-changing control sequences" do
-    expect(convert_html("Hello \e[2Kworld")).to eq('Hello world')
+    expect(convert_html("Hello \e[2Kworld")).to eq("Hello world")
   end
 
   it "prints simply red" do
@@ -48,7 +48,7 @@ describe Gitlab::Ci::Ansi2html do
   end
 
   it "ignores unsupported codes" do
-    expect(convert_html("\e[51mHello\e[0m")).to eq('Hello')
+    expect(convert_html("\e[51mHello\e[0m")).to eq("Hello")
   end
 
   it "prints light red" do
@@ -137,19 +137,19 @@ describe Gitlab::Ci::Ansi2html do
   end
 
   it "prints &lt;" do
-    expect(convert_html("<")).to eq('&lt;')
+    expect(convert_html("<")).to eq("&lt;")
   end
 
   it "replaces newlines with line break tags" do
-    expect(convert_html("\n")).to eq('<br>')
+    expect(convert_html("\n")).to eq("<br>")
   end
 
   it "groups carriage returns with newlines" do
-    expect(convert_html("\r\n")).to eq('<br>')
+    expect(convert_html("\r\n")).to eq("<br>")
   end
 
   describe "incremental update" do
-    shared_examples 'stateable converter' do
+    shared_examples "stateable converter" do
       let(:pass1_stream) { StringIO.new(pre_text) }
       let(:pass2_stream) { StringIO.new(pre_text + text) }
       let(:pass1) { subject.convert(pass1_stream) }
@@ -168,7 +168,7 @@ describe Gitlab::Ci::Ansi2html do
       let(:text) { "\e[1mWorld" }
       let(:html) { "<span class=\"term-bold\"></span><span class=\"term-bold\">World</span>" }
 
-      it_behaves_like 'stateable converter'
+      it_behaves_like "stateable converter"
     end
 
     context "with split sequence" do
@@ -177,7 +177,7 @@ describe Gitlab::Ci::Ansi2html do
       let(:text) { "Hello" }
       let(:html) { "<span class=\"term-bold\">Hello</span>" }
 
-      it_behaves_like 'stateable converter'
+      it_behaves_like "stateable converter"
     end
 
     context "with partial sequence" do
@@ -186,21 +186,21 @@ describe Gitlab::Ci::Ansi2html do
       let(:text) { "[1m World" }
       let(:html) { "<span class=\"term-bold\"> World</span>" }
 
-      it_behaves_like 'stateable converter'
+      it_behaves_like "stateable converter"
     end
 
-    context 'with new line' do
+    context "with new line" do
       let(:pre_text) { "Hello\r" }
       let(:pre_html) { "Hello\r" }
       let(:text) { "\nWorld" }
       let(:html) { "<br>World" }
 
-      it_behaves_like 'stateable converter'
+      it_behaves_like "stateable converter"
     end
   end
 
   context "with section markers" do
-    let(:section_name) { 'test_section' }
+    let(:section_name) { "test_section" }
     let(:section_start_time) { Time.new(2017, 9, 20).utc }
     let(:section_duration) { 3.seconds }
     let(:section_end_time) { section_start_time + section_duration }
@@ -217,58 +217,58 @@ describe Gitlab::Ci::Ansi2html do
       "#{section_end[0...-5]}</div>"
     end
 
-    shared_examples 'forbidden char in section_name' do
-      it 'ignores sections' do
+    shared_examples "forbidden char in section_name" do
+      it "ignores sections" do
         text = "#{section_start}Some text#{section_end}"
-        html = text.gsub("\033[0K", '').gsub('<', '&lt;')
+        html = text.gsub("\033[0K", "").gsub("<", "&lt;")
 
         expect(convert_html(text)).to eq(html)
       end
     end
 
-    shared_examples 'a legit section' do
+    shared_examples "a legit section" do
       let(:text) { "#{section_start}Some text#{section_end}" }
 
-      it 'prints light red' do
+      it "prints light red" do
         text = "#{section_start}\e[91mHello\e[0m\n#{section_end}"
-        html = %{#{section_start_html}<span class="term-fg-l-red">Hello</span><br>#{section_end_html}}
+        html = %(#{section_start_html}<span class="term-fg-l-red">Hello</span><br>#{section_end_html})
 
         expect(convert_html(text)).to eq(html)
       end
 
-      it 'begins with a section_start html marker' do
+      it "begins with a section_start html marker" do
         expect(convert_html(text)).to start_with(section_start_html)
       end
 
-      it 'ends with a section_end html marker' do
+      it "ends with a section_end html marker" do
         expect(convert_html(text)).to end_with(section_end_html)
       end
     end
 
-    it_behaves_like 'a legit section'
+    it_behaves_like "a legit section"
 
-    context 'section name includes $' do
-      let(:section_name) { 'my_$ection'}
+    context "section name includes $" do
+      let(:section_name) { "my_$ection"}
 
-      it_behaves_like 'forbidden char in section_name'
+      it_behaves_like "forbidden char in section_name"
     end
 
-    context 'section name includes <' do
-      let(:section_name) { '<a_tag>'}
+    context "section name includes <" do
+      let(:section_name) { "<a_tag>"}
 
-      it_behaves_like 'forbidden char in section_name'
+      it_behaves_like "forbidden char in section_name"
     end
 
-    context 'section name contains .-_' do
-      let(:section_name) { 'a.Legit-SeCtIoN_namE' }
+    context "section name contains .-_" do
+      let(:section_name) { "a.Legit-SeCtIoN_namE" }
 
-      it_behaves_like 'a legit section'
+      it_behaves_like "a legit section"
     end
 
-    it 'do not allow XSS injections' do
+    it "do not allow XSS injections" do
       text = "#{section_start}section_end:1:2<script>alert('XSS Hack!');</script>#{section_end}"
 
-      expect(convert_html(text)).not_to include('<script>')
+      expect(convert_html(text)).not_to include("<script>")
     end
   end
 

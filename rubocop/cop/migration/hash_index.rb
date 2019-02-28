@@ -1,5 +1,5 @@
-require 'set'
-require_relative '../../migration_helpers'
+require "set"
+require_relative "../../migration_helpers"
 
 module RuboCop
   module Cop
@@ -8,8 +8,8 @@ module RuboCop
       class HashIndex < RuboCop::Cop::Cop
         include MigrationHelpers
 
-        MSG = 'hash indexes should be avoided at all costs since they are not ' \
-          'recorded in the PostgreSQL WAL, you should use a btree index instead'.freeze
+        MSG = "hash indexes should be avoided at all costs since they are not " \
+          "recorded in the PostgreSQL WAL, you should use a btree index instead".freeze
 
         NAMES = Set.new([:add_index, :index, :add_concurrent_index]).freeze
 
@@ -26,9 +26,9 @@ module RuboCop
 
           opts.each_node(:pair) do |pair|
             next unless hash_key_type(pair) == :sym &&
-                hash_key_name(pair) == :using
+              hash_key_name(pair) == :using
 
-            if hash_key_value(pair).to_s == 'hash'
+            if hash_key_value(pair).to_s == "hash"
               add_offense(pair, location: :expression)
             end
           end

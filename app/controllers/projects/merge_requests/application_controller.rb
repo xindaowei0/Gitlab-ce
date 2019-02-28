@@ -35,7 +35,7 @@ class Projects::MergeRequests::ApplicationController < Projects::ApplicationCont
       :title,
       :discussion_locked,
       label_ids: [],
-      update_task: [:index, :checked, :line_number, :line_source]
+      update_task: [:index, :checked, :line_number, :line_source],
     ]
   end
 

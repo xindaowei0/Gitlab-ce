@@ -4,7 +4,7 @@ module Resolvers
   class MergeRequestPipelinesResolver < BaseResolver
     include ::ResolvesPipelines
 
-    alias_method :merge_request, :object
+    alias merge_request object
 
     def resolve(**args)
       resolve_pipelines(project, args)

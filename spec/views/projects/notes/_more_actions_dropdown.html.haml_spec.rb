@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'projects/notes/_more_actions_dropdown' do
+describe "projects/notes/_more_actions_dropdown" do
   let(:author_user) { create(:user) }
   let(:not_author_user) { create(:user) }
 
@@ -12,28 +12,28 @@ describe 'projects/notes/_more_actions_dropdown' do
     assign(:project, project)
   end
 
-  it 'shows Report abuse to GitLab button if not editable and not current users comment' do
-    render 'projects/notes/more_actions_dropdown', current_user: not_author_user, note_editable: false, note: note
+  it "shows Report abuse to GitLab button if not editable and not current users comment" do
+    render "projects/notes/more_actions_dropdown", current_user: not_author_user, note_editable: false, note: note
 
-    expect(rendered).to have_link('Report abuse to GitLab')
+    expect(rendered).to have_link("Report abuse to GitLab")
   end
 
-  it 'does not show the More actions button if not editable and current users comment' do
-    render 'projects/notes/more_actions_dropdown', current_user: author_user, note_editable: false, note: note
+  it "does not show the More actions button if not editable and current users comment" do
+    render "projects/notes/more_actions_dropdown", current_user: author_user, note_editable: false, note: note
 
-    expect(rendered).not_to have_selector('.dropdown.more-actions')
+    expect(rendered).not_to have_selector(".dropdown.more-actions")
   end
 
-  it 'shows Report abuse to GitLab and Delete buttons if editable and not current users comment' do
-    render 'projects/notes/more_actions_dropdown', current_user: not_author_user, note_editable: true, note: note
+  it "shows Report abuse to GitLab and Delete buttons if editable and not current users comment" do
+    render "projects/notes/more_actions_dropdown", current_user: not_author_user, note_editable: true, note: note
 
-    expect(rendered).to have_link('Report abuse to GitLab')
-    expect(rendered).to have_link('Delete comment')
+    expect(rendered).to have_link("Report abuse to GitLab")
+    expect(rendered).to have_link("Delete comment")
   end
 
-  it 'shows Delete button if editable and current users comment' do
-    render 'projects/notes/more_actions_dropdown', current_user: author_user, note_editable: true, note: note
+  it "shows Delete button if editable and current users comment" do
+    render "projects/notes/more_actions_dropdown", current_user: author_user, note_editable: true, note: note
 
-    expect(rendered).to have_link('Delete comment')
+    expect(rendered).to have_link("Delete comment")
   end
 end

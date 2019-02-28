@@ -10,7 +10,7 @@ class WebHookLog < ActiveRecord::Base
   validates :web_hook, presence: true
 
   def self.recent
-    where('created_at >= ?', 2.days.ago.beginning_of_day)
+    where("created_at >= ?", 2.days.ago.beginning_of_day)
       .order(created_at: :desc)
   end
 

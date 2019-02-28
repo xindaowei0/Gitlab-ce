@@ -3,7 +3,7 @@ class AddSectionNameIdIndexOnCiBuildTraceSections < ActiveRecord::Migration[4.2]
 
   # Set this constant to true if this migration requires downtime.
   DOWNTIME = false
-  INDEX_NAME = 'index_ci_build_trace_sections_on_section_name_id'
+  INDEX_NAME = "index_ci_build_trace_sections_on_section_name_id"
 
   disable_ddl_transaction!
 

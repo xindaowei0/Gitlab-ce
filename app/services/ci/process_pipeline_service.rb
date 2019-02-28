@@ -10,9 +10,9 @@ module Ci
       update_retried
 
       new_builds =
-        stage_indexes_of_created_processables.map do |index|
+        stage_indexes_of_created_processables.map { |index|
           process_stage(index)
-        end
+        }
 
       @pipeline.update_status
 
@@ -38,13 +38,13 @@ module Ci
 
     # rubocop: disable CodeReuse/ActiveRecord
     def status_for_prior_stages(index)
-      pipeline.builds.where('stage_idx < ?', index).latest.status || 'success'
+      pipeline.builds.where("stage_idx < ?", index).latest.status || "success"
     end
     # rubocop: enable CodeReuse/ActiveRecord
 
     # rubocop: disable CodeReuse/ActiveRecord
     def stage_indexes_of_created_processables
-      created_processables.order(:stage_idx).pluck('distinct stage_idx')
+      created_processables.order(:stage_idx).pluck("distinct stage_idx")
     end
     # rubocop: enable CodeReuse/ActiveRecord
 
@@ -67,14 +67,16 @@ module Ci
       # find the latest builds for each name
       latest_statuses = pipeline.statuses.latest
         .group(:name)
-        .having('count(*) > 1')
-        .pluck('max(id)', 'name')
+        .having("count(*) > 1")
+        .pluck("max(id)", "name")
 
       # mark builds that are retried
-      pipeline.statuses.latest
-        .where(name: latest_statuses.map(&:second))
-        .where.not(id: latest_statuses.map(&:first))
-        .update_all(retried: true) if latest_statuses.any?
+      if latest_statuses.any?
+        pipeline.statuses.latest
+          .where(name: latest_statuses.map(&:second))
+          .where.not(id: latest_statuses.map(&:first))
+          .update_all(retried: true)
+      end
     end
     # rubocop: enable CodeReuse/ActiveRecord
   end

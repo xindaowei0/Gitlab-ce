@@ -4,8 +4,8 @@ module Gitlab
   module Chat
     module Responder
       class Slack < Responder::Base
-        SUCCESS_COLOR = '#B3ED8E'
-        FAILURE_COLOR = '#FF5640'
+        SUCCESS_COLOR = "#B3ED8E"
+        FAILURE_COLOR = "#FF5640"
         RESPONSE_TYPE = :in_channel
 
         # Slack breaks messages apart if they're around 4 KB in size. We use a
@@ -19,8 +19,8 @@ module Gitlab
           Gitlab::HTTP.post(
             pipeline.chat_data.response_url,
             {
-              headers: { Accept: 'application/json' },
-              body: output.to_json
+              headers: {Accept: "application/json"},
+              body: output.to_json,
             }
           )
         end
@@ -50,7 +50,7 @@ module Gitlab
           # We return an empty message so that Slack still shows the input
           # command, without polluting the channel with standard "The job has
           # been scheduled" (or similar) responses.
-          { text: '' }
+          {text: ""}
         end
 
         private

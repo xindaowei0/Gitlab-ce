@@ -6,7 +6,7 @@ class StealEncryptColumns < ActiveRecord::Migration[4.2]
   disable_ddl_transaction!
 
   def up
-    Gitlab::BackgroundMigration.steal('EncryptColumns')
+    Gitlab::BackgroundMigration.steal("EncryptColumns")
   end
 
   def down

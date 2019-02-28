@@ -6,7 +6,7 @@ module QA
       module Settings
         module Component
           class RepositoryStorage < Page::Base
-            view 'app/views/admin/application_settings/_repository_storage.html.haml' do
+            view "app/views/admin/application_settings/_repository_storage.html.haml" do
               element :hashed_storage_checkbox
               element :save_changes_button
             end

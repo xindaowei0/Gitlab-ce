@@ -21,7 +21,7 @@ module RuboCop
     #   end
     #
     class AvoidReturnFromBlocks < RuboCop::Cop::Cop
-      MSG = 'Do not return from a block, use next or break instead.'
+      MSG = "Do not return from a block, use next or break instead."
       DEF_METHODS = %i[define_method lambda].freeze
       WHITELISTED_METHODS = %i[each each_filename times loop].freeze
 

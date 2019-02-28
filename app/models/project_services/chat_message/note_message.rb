@@ -23,7 +23,7 @@ module ChatMessage
                           create_merge_note(params[:merge_request])
                         when "Snippet"
                           create_snippet_note(params[:snippet])
-                        end
+      end
     end
 
     def attachments
@@ -34,17 +34,17 @@ module ChatMessage
 
     def activity
       {
-        title: "#{user_combined_name} #{link('commented on ' + target, note_url)}",
+        title: "#{user_combined_name} #{link("commented on " + target, note_url)}",
         subtitle: "in #{project_link}",
         text: formatted_title,
-        image: user_avatar
+        image: user_avatar,
       }
     end
 
     private
 
     def message
-      "#{user_combined_name} #{link('commented on ' + target, note_url)} in #{project_link}: *#{formatted_title}*"
+      "#{user_combined_name} #{link("commented on " + target, note_url)} in #{project_link}: *#{formatted_title}*"
     end
 
     def format_title(title)
@@ -74,7 +74,7 @@ module ChatMessage
     end
 
     def description_message
-      [{ text: format(note), color: attachment_color }]
+      [{text: format(note), color: attachment_color}]
     end
 
     def project_link

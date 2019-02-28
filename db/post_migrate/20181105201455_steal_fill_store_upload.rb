@@ -11,15 +11,15 @@ class StealFillStoreUpload < ActiveRecord::Migration[4.2]
   class Upload < ActiveRecord::Base
     include EachBatch
 
-    self.table_name = 'uploads'
+    self.table_name = "uploads"
     self.inheritance_column = :_type_disabled # Disable STI
   end
 
   def up
-    Gitlab::BackgroundMigration.steal('FillStoreUpload')
+    Gitlab::BackgroundMigration.steal("FillStoreUpload")
 
     Upload.where(store: nil).each_batch(of: BATCH_SIZE) do |batch|
-      range = batch.pluck('MIN(id)', 'MAX(id)').first
+      range = batch.pluck("MIN(id)", "MAX(id)").first
 
       Gitlab::BackgroundMigration::FillStoreUpload.new.perform(*range)
     end

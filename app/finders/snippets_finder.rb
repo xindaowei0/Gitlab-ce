@@ -52,8 +52,8 @@ class SnippetsFinder < UnionFinder
     if project && author
       raise(
         ArgumentError,
-        'Filtering by both an author and a project is not supported, ' \
-          'as this finder is not optimised for this use case'
+        "Filtering by both an author and a project is not supported, " \
+          "as this finder is not optimised for this use case"
       )
     end
   end
@@ -144,14 +144,12 @@ class SnippetsFinder < UnionFinder
 
   def visibility_from_scope
     case scope
-    when 'are_private'
+    when "are_private"
       Snippet::PRIVATE
-    when 'are_internal'
+    when "are_internal"
       Snippet::INTERNAL
-    when 'are_public'
+    when "are_public"
       Snippet::PUBLIC
-    else
-      nil
     end
   end
 end

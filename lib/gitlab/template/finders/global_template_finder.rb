@@ -27,7 +27,7 @@ module Gitlab
         end
 
         def list_files_for(dir)
-          dir = "#{dir}/" unless dir.end_with?('/')
+          dir = "#{dir}/" unless dir.end_with?("/")
           Dir.glob(File.join(dir, "*#{@extension}")).select { |f| f =~ self.class.filter_regex(@extension) }
         end
 

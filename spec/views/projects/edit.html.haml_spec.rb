@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'projects/edit' do
+describe "projects/edit" do
   include Devise::Test::ControllerHelpers
 
   let(:project) { create(:project) }
@@ -15,13 +15,13 @@ describe 'projects/edit' do
                                     current_application_settings: Gitlab::CurrentSettings.current_application_settings)
   end
 
-  context 'project export disabled' do
-    it 'does not display the project export option' do
+  context "project export disabled" do
+    it "does not display the project export option" do
       stub_application_setting(project_export_enabled?: false)
 
       render
 
-      expect(rendered).not_to have_content('Export project')
+      expect(rendered).not_to have_content("Export project")
     end
   end
 end

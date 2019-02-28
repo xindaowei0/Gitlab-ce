@@ -1,9 +1,10 @@
 # frozen_string_literal: true
+
 # Global Milestones are milestones that can be shared across multiple projects
 class GlobalMilestone
   include Milestoneish
 
-  STATE_COUNT_HASH = { opened: 0, closed: 0, all: 0 }.freeze
+  STATE_COUNT_HASH = {opened: 0, closed: 0, all: 0}.freeze
 
   attr_reader :milestone
   alias_attribute :name, :title
@@ -12,10 +13,10 @@ class GlobalMilestone
 
   def to_hash
     {
-       name: title,
-       title: title,
-       group_name: group&.full_name,
-       project_name: project&.full_name
+      name: title,
+      title: title,
+      group_name: group&.full_name,
+      project_name: project&.full_name,
     }
   end
 
@@ -25,8 +26,8 @@ class GlobalMilestone
 
   def self.build_collection(projects, params)
     items = Milestone.of_projects(projects)
-                .reorder_by_due_date_asc
-                .order_by_name_asc
+      .reorder_by_due_date_asc
+      .order_by_name_asc
     items = items.search_title(params[:search_title]) if params[:search_title].present?
 
     Milestone.filter_by_state(items, params[:state]).map { |m| new(m) }
@@ -55,9 +56,9 @@ class GlobalMilestone
     counts_by_state = Milestone.of_groups(group).count_by_state
 
     {
-      opened: counts_by_state['active'] || 0,
-      closed: counts_by_state['closed'] || 0,
-      all: counts_by_state.values.sum
+      opened: counts_by_state["active"] || 0,
+      closed: counts_by_state["closed"] || 0,
+      all: counts_by_state.values.sum,
     }
   end
 
@@ -68,9 +69,9 @@ class GlobalMilestone
     relation = Milestone.of_projects(projects.reorder(nil)).count_by_state
 
     {
-      opened: relation['active'] || 0,
-      closed: relation['closed'] || 0,
-      all: relation.values.sum
+      opened: relation["active"] || 0,
+      closed: relation["closed"] || 0,
+      all: relation.values.sum,
     }
   end
 
@@ -79,11 +80,11 @@ class GlobalMilestone
   end
 
   def active?
-    state == 'active'
+    state == "active"
   end
 
   def closed?
-    state == 'closed'
+    state == "closed"
   end
 
   def issues

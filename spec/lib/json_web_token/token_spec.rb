@@ -1,8 +1,8 @@
 describe JSONWebToken::Token do
   let(:token) { described_class.new }
 
-  context 'custom parameters' do
-    let(:value) { 'value' }
+  context "custom parameters" do
+    let(:value) { "value" }
 
     before do
       token[:key] = value
@@ -12,7 +12,7 @@ describe JSONWebToken::Token do
     it { expect(token.payload).to include(key: value) }
   end
 
-  context 'embeds default payload' do
+  context "embeds default payload" do
     subject { token.payload }
     let(:default) { token.send(:default_payload) }
 

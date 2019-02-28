@@ -14,7 +14,7 @@ module Gitlab
       end
 
       def user
-        raw_data.user&.login || 'unknown'
+        raw_data.user&.login || "unknown"
       end
 
       def short_sha

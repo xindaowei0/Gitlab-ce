@@ -39,13 +39,13 @@ class StuckMergeJobsWorker
     # We rely on state machine callbacks to update head_pipeline_id
     merge_requests_to_reopen.each(&:unlock_mr)
 
-    self.class.logger.info("Updated state of locked merge jobs. JIDs: #{completed_jids.join(', ')}")
+    self.class.logger.info("Updated state of locked merge jobs. JIDs: #{completed_jids.join(", ")}")
   end
   # rubocop: enable CodeReuse/ActiveRecord
 
   # rubocop: disable CodeReuse/ActiveRecord
   def stuck_merge_requests
-    MergeRequest.select('id, merge_jid').with_state(:locked).where.not(merge_jid: nil).reorder(nil)
+    MergeRequest.select("id, merge_jid").with_state(:locked).where.not(merge_jid: nil).reorder(nil)
   end
   # rubocop: enable CodeReuse/ActiveRecord
 end

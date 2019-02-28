@@ -8,7 +8,7 @@ module Banzai
     end
 
     def analyze(text, context = {})
-      @texts_and_contexts << { text: text, context: context }
+      @texts_and_contexts << {text: text, context: context}
     end
 
     def references(type, project, current_user = nil)

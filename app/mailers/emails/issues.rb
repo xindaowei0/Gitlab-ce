@@ -57,7 +57,7 @@ module Emails
       @milestone = milestone
       @milestone_url = milestone_url(@milestone)
       mail_answer_thread(@issue, issue_thread_options(updated_by_user_id, recipient_id, reason).merge({
-        template_name: 'changed_milestone_email'
+        template_name: "changed_milestone_email",
       }))
     end
 
@@ -82,9 +82,9 @@ module Emails
       @project = Project.find(project_id)
       @results = results
 
-      mail(to: @user.notification_email, subject: subject('Imported issues')) do |format|
-        format.html { render layout: 'mailer' }
-        format.text { render layout: 'mailer' }
+      mail(to: @user.notification_email, subject: subject("Imported issues")) do |format|
+        format.html { render layout: "mailer" }
+        format.text { render layout: "mailer" }
       end
     end
 
@@ -100,10 +100,10 @@ module Emails
 
     def issue_thread_options(sender_id, recipient_id, reason)
       {
-        from: sender(sender_id),
-        to: recipient(recipient_id),
-        subject: subject("#{@issue.title} (##{@issue.iid})"),
-        'X-GitLab-NotificationReason' => reason
+        :from => sender(sender_id),
+        :to => recipient(recipient_id),
+        :subject => subject("#{@issue.title} (##{@issue.iid})"),
+        "X-GitLab-NotificationReason" => reason,
       }
     end
   end

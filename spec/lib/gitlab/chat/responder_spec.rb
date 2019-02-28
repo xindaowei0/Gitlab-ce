@@ -1,19 +1,19 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::Chat::Responder do
-  describe '.responder_for' do
-    context 'using a regular build' do
-      it 'returns nil' do
+  describe ".responder_for" do
+    context "using a regular build" do
+      it "returns nil" do
         build = create(:ci_build)
 
         expect(described_class.responder_for(build)).to be_nil
       end
     end
 
-    context 'using a chat build' do
-      it 'returns the responder for the build' do
+    context "using a chat build" do
+      it "returns the responder for the build" do
         pipeline = create(:ci_pipeline)
         build = create(:ci_build, pipeline: pipeline)
         service = double(:service, chat_responder: Gitlab::Chat::Responder::Slack)

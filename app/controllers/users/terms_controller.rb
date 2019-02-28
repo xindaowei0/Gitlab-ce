@@ -12,7 +12,7 @@ module Users
 
     before_action :terms
 
-    layout 'terms'
+    layout "terms"
 
     def index
       @redirect = redirect_path
@@ -24,25 +24,25 @@ module Users
 
     def accept
       agreement = Users::RespondToTermsService.new(current_user, viewed_term)
-                    .execute(accepted: true)
+        .execute(accepted: true)
 
       if agreement.persisted?
         redirect_to redirect_path
       else
-        flash[:alert] = agreement.errors.full_messages.join(', ')
+        flash[:alert] = agreement.errors.full_messages.join(", ")
         redirect_to terms_path, redirect: redirect_path
       end
     end
 
     def decline
       agreement = Users::RespondToTermsService.new(current_user, viewed_term)
-                    .execute(accepted: false)
+        .execute(accepted: false)
 
       if agreement.persisted?
         sign_out(current_user)
         redirect_to root_path
       else
-        flash[:alert] = agreement.errors.full_messages.join(', ')
+        flash[:alert] = agreement.errors.full_messages.join(", ")
         redirect_to terms_path, redirect: redirect_path
       end
     end

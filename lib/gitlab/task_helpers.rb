@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require 'rainbow/ext/string'
-require_dependency 'gitlab/utils/strong_memoize'
+require "rainbow/ext/string"
+require_dependency "gitlab/utils/strong_memoize"
 
 # rubocop:disable Rails/Output
 module Gitlab
@@ -24,7 +24,7 @@ module Gitlab
     # Returns "yes" the user chose to continue
     # Raises Gitlab::TaskAbortedByUserError if the user chose *not* to continue
     def ask_to_continue
-      answer = prompt("Do you want to continue (yes/no)? ".color(:blue), %w{yes no})
+      answer = prompt("Do you want to continue (yes/no)? ".color(:blue), %w[yes no])
       raise Gitlab::TaskAbortedByUserError unless answer == "yes"
     end
 
@@ -33,18 +33,18 @@ module Gitlab
     # It will primarily use lsb_relase to determine the OS.
     # It has fallbacks to Debian, SuSE, OS X and systems running systemd.
     def os_name
-      os_name = run_command(%w(lsb_release -irs))
+      os_name = run_command(%w[lsb_release -irs])
       os_name ||=
-        if File.readable?('/etc/system-release')
-          File.read('/etc/system-release')
-        elsif File.readable?('/etc/debian_version')
-          "Debian #{File.read('/etc/debian_version')}"
-        elsif File.readable?('/etc/SuSE-release')
-          File.read('/etc/SuSE-release')
-        elsif os_x_version = run_command(%w(sw_vers -productVersion))
+        if File.readable?("/etc/system-release")
+          File.read("/etc/system-release")
+        elsif File.readable?("/etc/debian_version")
+          "Debian #{File.read("/etc/debian_version")}"
+        elsif File.readable?("/etc/SuSE-release")
+          File.read("/etc/SuSE-release")
+        elsif os_x_version = run_command(%w[sw_vers -productVersion])
           "Mac OS X #{os_x_version}"
-        elsif File.readable?('/etc/os-release')
-          File.read('/etc/os-release').match(/PRETTY_NAME=\"(.+)\"/)[1]
+        elsif File.readable?("/etc/os-release")
+          File.read("/etc/os-release").match(/PRETTY_NAME=\"(.+)\"/)[1]
         end
 
       os_name.try(:squish)
@@ -85,7 +85,7 @@ module Gitlab
       output, _ = Gitlab::Popen.popen(command)
       output
     rescue Errno::ENOENT
-      '' # if the command does not exist, return an empty string
+      "" # if the command does not exist, return an empty string
     end
 
     # Runs the given command and raises a Gitlab::TaskFailedError exception if
@@ -101,7 +101,7 @@ module Gitlab
     end
 
     def uid_for(user_name)
-      run_command(%W(id -u #{user_name})).chomp.to_i
+      run_command(%W[id -u #{user_name}]).chomp.to_i
     end
 
     def gid_for(group_name)
@@ -116,7 +116,7 @@ module Gitlab
 
     def gitlab_user?
       strong_memoize(:is_gitlab_user) do
-        current_user = run_command(%w(whoami)).chomp
+        current_user = run_command(%w[whoami]).chomp
         current_user == gitlab_user
       end
     end
@@ -125,7 +125,7 @@ module Gitlab
       return if gitlab_user?
 
       strong_memoize(:warned_user_not_gitlab) do
-        current_user = run_command(%w(whoami)).chomp
+        current_user = run_command(%w[whoami]).chomp
 
         puts " Warning ".color(:black).background(:yellow)
         puts "  You are running as user #{current_user.color(:magenta)}, we hope you know what you are doing."
@@ -138,7 +138,7 @@ module Gitlab
     def all_repos
       Gitlab::GitalyClient::StorageSettings.allow_disk_access do
         Gitlab.config.repositories.storages.each_value do |repository_storage|
-          IO.popen(%W(find #{repository_storage.legacy_disk_path} -mindepth 2 -type d -name *.git)) do |find|
+          IO.popen(%W[find #{repository_storage.legacy_disk_path} -mindepth 2 -type d -name *.git]) do |find|
             find.each_line do |path|
               yield path.chomp
             end
@@ -154,13 +154,13 @@ module Gitlab
     end
 
     def user_home
-      Rails.env.test? ? Rails.root.join('tmp/tests') : Gitlab.config.gitlab.user_home
+      Rails.env.test? ? Rails.root.join("tmp/tests") : Gitlab.config.gitlab.user_home
     end
 
     def checkout_or_clone_version(version:, repo:, target_dir:)
       version =
         if version.starts_with?("=")
-          version.sub(/\A=/, '') # tag or branch
+          version.sub(/\A=/, "") # tag or branch
         else
           "v#{version}" # tag
         end

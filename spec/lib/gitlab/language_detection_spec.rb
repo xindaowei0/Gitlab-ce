@@ -1,17 +1,17 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::LanguageDetection do
   set(:project) { create(:project, :repository) }
-  set(:ruby) { create(:programming_language, name: 'Ruby') }
-  set(:haskell) { create(:programming_language, name: 'Haskell') }
+  set(:ruby) { create(:programming_language, name: "Ruby") }
+  set(:haskell) { create(:programming_language, name: "Haskell") }
   let(:repository) { project.repository }
   let(:detection) do
-    [{ value: 66.63, label: "Ruby", color: "#701516", highlight: "#701516" },
-     { value: 12.96, label: "JavaScript", color: "#f1e05a", highlight: "#f1e05a" },
-     { value: 7.9, label: "Elixir", color: "#e34c26", highlight: "#e34c26" },
-     { value: 2.51, label: "CoffeeScript", color: "#244776", highlight: "#244776" },
-     { value: 1.51, label: "Go", color: "#2a4776", highlight: "#244776" },
-     { value: 1.1, label: "MepmepLang", color: "#2a4776", highlight: "#244776" }]
+    [{value: 66.63, label: "Ruby", color: "#701516", highlight: "#701516"},
+     {value: 12.96, label: "JavaScript", color: "#f1e05a", highlight: "#f1e05a"},
+     {value: 7.9, label: "Elixir", color: "#e34c26", highlight: "#e34c26"},
+     {value: 2.51, label: "CoffeeScript", color: "#244776", highlight: "#244776"},
+     {value: 1.51, label: "Go", color: "#2a4776", highlight: "#244776"},
+     {value: 1.1, label: "MepmepLang", color: "#2a4776", highlight: "#244776"},]
   end
   let(:repository_languages) do
     [RepositoryLanguage.new(share: 10, programming_language: ruby)]
@@ -23,19 +23,19 @@ describe Gitlab::LanguageDetection do
     allow(repository).to receive(:languages).and_return(detection)
   end
 
-  describe '#languages' do
-    it 'returns the language names' do
+  describe "#languages" do
+    it "returns the language names" do
       expect(subject.languages).to eq(%w[Ruby JavaScript Elixir CoffeeScript Go])
     end
   end
 
-  describe '#insertions' do
+  describe "#insertions" do
     let(:programming_languages) { [ruby, haskell] }
     let(:detection) do
-      [{ value: 10, label: haskell.name, color: haskell.color }]
+      [{value: 10, label: haskell.name, color: haskell.color}]
     end
 
-    it 'only includes new languages' do
+    it "only includes new languages" do
       insertions = subject.insertions(programming_languages)
 
       expect(insertions).not_to be_empty
@@ -45,8 +45,8 @@ describe Gitlab::LanguageDetection do
     end
   end
 
-  describe '#updates' do
-    it 'updates the share of languages' do
+  describe "#updates" do
+    it "updates the share of languages" do
       first_update = subject.updates.first
 
       expect(first_update).not_to be_nil
@@ -54,13 +54,13 @@ describe Gitlab::LanguageDetection do
       expect(first_update[:share]).to eq(66.63)
     end
 
-    it 'does not include languages to be removed' do
+    it "does not include languages to be removed" do
       ids = subject.updates.map { |h| h[:programming_language_id] }
 
       expect(ids).not_to include(haskell.id)
     end
 
-    context 'when silent writes occur' do
+    context "when silent writes occur" do
       let(:repository_languages) do
         [RepositoryLanguage.new(share: 66.63, programming_language: ruby)]
       end
@@ -71,13 +71,13 @@ describe Gitlab::LanguageDetection do
     end
   end
 
-  describe '#deletions' do
+  describe "#deletions" do
     let(:repository_languages) do
       [RepositoryLanguage.new(share: 10, programming_language: ruby),
-       RepositoryLanguage.new(share: 5, programming_language: haskell)]
+       RepositoryLanguage.new(share: 5, programming_language: haskell),]
     end
 
-    it 'lists undetected languages' do
+    it "lists undetected languages" do
       expect(subject.deletions).not_to be_empty
       expect(subject.deletions).to include(haskell.id)
     end

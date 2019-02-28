@@ -1,4 +1,4 @@
-require_relative '../spec_helpers'
+require_relative "../spec_helpers"
 
 module RuboCop
   module Cop
@@ -6,7 +6,7 @@ module RuboCop
     class IncludeSidekiqWorker < RuboCop::Cop::Cop
       include SpecHelpers
 
-      MSG = 'Include `ApplicationWorker`, not `Sidekiq::Worker`.'.freeze
+      MSG = "Include `ApplicationWorker`, not `Sidekiq::Worker`.".freeze
 
       def_node_matcher :includes_sidekiq_worker?, <<~PATTERN
         (send nil? :include (const (const nil? :Sidekiq) :Worker))
@@ -21,7 +21,7 @@ module RuboCop
 
       def autocorrect(node)
         lambda do |corrector|
-          corrector.replace(node.source_range, 'ApplicationWorker')
+          corrector.replace(node.source_range, "ApplicationWorker")
         end
       end
     end

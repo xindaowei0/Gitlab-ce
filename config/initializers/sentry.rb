@@ -1,6 +1,6 @@
 # Be sure to restart your server when you modify this file.
 
-require 'gitlab/current_settings'
+require "gitlab/current_settings"
 
 def configure_sentry
   # allow it to fail: it may do so when create_from_defaults is executed before migrations are actually done
@@ -19,7 +19,7 @@ def configure_sentry
       config.sanitize_fields = Rails.application.config.filter_parameters.map(&:to_s)
       # Sanitize authentication headers
       config.sanitize_http_headers = %w[Authorization Private-Token]
-      config.tags = { program: Gitlab.process_name }
+      config.tags = {program: Gitlab.process_name}
     end
   end
 end

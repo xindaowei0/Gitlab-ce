@@ -9,7 +9,7 @@ module MilestoneActions
       format.json do
         render json: tabs_json("shared/milestones/_merge_requests_tab", {
           merge_requests: @milestone.sorted_merge_requests, # rubocop:disable Gitlab/ModuleWithInstanceVariables
-          show_project_name: true
+          show_project_name: true,
         })
       end
     end
@@ -20,7 +20,7 @@ module MilestoneActions
       format.html { redirect_to milestone_redirect_path }
       format.json do
         render json: tabs_json("shared/milestones/_participants_tab", {
-          users: @milestone.participants # rubocop:disable Gitlab/ModuleWithInstanceVariables
+          users: @milestone.participants, # rubocop:disable Gitlab/ModuleWithInstanceVariables
         })
       end
     end
@@ -31,7 +31,7 @@ module MilestoneActions
       format.html { redirect_to milestone_redirect_path }
       format.json do
         render json: tabs_json("shared/milestones/_labels_tab", {
-          labels: @milestone.labels # rubocop:disable Gitlab/ModuleWithInstanceVariables
+          labels: @milestone.labels, # rubocop:disable Gitlab/ModuleWithInstanceVariables
         })
       end
     end
@@ -41,7 +41,7 @@ module MilestoneActions
 
   def tabs_json(partial, data = {})
     {
-      html: view_to_html_string(partial, data)
+      html: view_to_html_string(partial, data),
     }
   end
 

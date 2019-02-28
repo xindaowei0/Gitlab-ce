@@ -10,7 +10,7 @@ module Gitlab
           end
 
           def action_icon
-            'cancel'
+            "cancel"
           end
 
           def action_path
@@ -22,11 +22,11 @@ module Gitlab
           end
 
           def action_title
-            'Cancel'
+            "Cancel"
           end
 
           def action_button_title
-            _('Cancel this job')
+            _("Cancel this job")
           end
 
           def self.matches?(build, user)

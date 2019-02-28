@@ -4,7 +4,7 @@ module Types
   class IssueType < BaseObject
     expose_permissions Types::PermissionTypes::Issue
 
-    graphql_name 'Issue'
+    graphql_name "Issue"
 
     present_using IssuePresenter
 
@@ -14,23 +14,23 @@ module Types
     field :state, IssueStateEnum, null: false
 
     field :author, Types::UserType,
-          null: false,
-          resolve: -> (obj, _args, _ctx) { Gitlab::Graphql::Loaders::BatchModelLoader.new(User, obj.author_id).find },
-          authorize: :read_user
+      null: false,
+      resolve: ->(obj, _args, _ctx) { Gitlab::Graphql::Loaders::BatchModelLoader.new(User, obj.author_id).find },
+      authorize: :read_user
 
     field :assignees, Types::UserType.connection_type, null: true
 
     field :labels, Types::LabelType.connection_type, null: true
     field :milestone, Types::MilestoneType,
-          null: true,
-          resolve: -> (obj, _args, _ctx) { Gitlab::Graphql::Loaders::BatchModelLoader.new(Milestone, obj.milestone_id).find },
-          authorize: :read_milestone
+      null: true,
+      resolve: ->(obj, _args, _ctx) { Gitlab::Graphql::Loaders::BatchModelLoader.new(Milestone, obj.milestone_id).find },
+      authorize: :read_milestone
 
     field :due_date, Types::TimeType, null: true
     field :confidential, GraphQL::BOOLEAN_TYPE, null: false
     field :discussion_locked, GraphQL::BOOLEAN_TYPE,
-          null: false,
-          resolve: -> (obj, _args, _ctx) { !!obj.discussion_locked }
+      null: false,
+      resolve: ->(obj, _args, _ctx) { !!obj.discussion_locked }
 
     field :upvotes, GraphQL::INT_TYPE, null: false
     field :downvotes, GraphQL::INT_TYPE, null: false

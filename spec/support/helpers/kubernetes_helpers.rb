@@ -2,7 +2,7 @@ module KubernetesHelpers
   include Gitlab::Kubernetes
 
   def kube_response(body)
-    { body: body.to_json }
+    {body: body.to_json}
   end
 
   def kube_pods_response
@@ -14,10 +14,10 @@ module KubernetesHelpers
   end
 
   def stub_kubeclient_discover(api_url)
-    WebMock.stub_request(:get, api_url + '/api/v1').to_return(kube_response(kube_v1_discovery_body))
-    WebMock.stub_request(:get, api_url + '/apis/extensions/v1beta1').to_return(kube_response(kube_v1beta1_discovery_body))
-    WebMock.stub_request(:get, api_url + '/apis/rbac.authorization.k8s.io/v1').to_return(kube_response(kube_v1_rbac_authorization_discovery_body))
-    WebMock.stub_request(:get, api_url + '/apis/serving.knative.dev/v1alpha1').to_return(kube_response(kube_v1alpha1_serving_knative_discovery_body))
+    WebMock.stub_request(:get, api_url + "/api/v1").to_return(kube_response(kube_v1_discovery_body))
+    WebMock.stub_request(:get, api_url + "/apis/extensions/v1beta1").to_return(kube_response(kube_v1beta1_discovery_body))
+    WebMock.stub_request(:get, api_url + "/apis/rbac.authorization.k8s.io/v1").to_return(kube_response(kube_v1_rbac_authorization_discovery_body))
+    WebMock.stub_request(:get, api_url + "/apis/serving.knative.dev/v1alpha1").to_return(kube_response(kube_v1alpha1_serving_knative_discovery_body))
   end
 
   def stub_kubeclient_service_pods(response = nil)
@@ -60,42 +60,42 @@ module KubernetesHelpers
       .to_return(kube_response(kube_v1_secret_body(options)))
   end
 
-  def stub_kubeclient_get_secret_error(api_url, name, namespace: 'default', status: 404)
+  def stub_kubeclient_get_secret_error(api_url, name, namespace: "default", status: 404)
     WebMock.stub_request(:get, api_url + "/api/v1/namespaces/#{namespace}/secrets/#{name}")
       .to_return(status: [status, "Internal Server Error"])
   end
 
-  def stub_kubeclient_get_service_account(api_url, name, namespace: 'default')
+  def stub_kubeclient_get_service_account(api_url, name, namespace: "default")
     WebMock.stub_request(:get, api_url + "/api/v1/namespaces/#{namespace}/serviceaccounts/#{name}")
       .to_return(kube_response({}))
   end
 
-  def stub_kubeclient_get_service_account_error(api_url, name, namespace: 'default', status: 404)
+  def stub_kubeclient_get_service_account_error(api_url, name, namespace: "default", status: 404)
     WebMock.stub_request(:get, api_url + "/api/v1/namespaces/#{namespace}/serviceaccounts/#{name}")
       .to_return(status: [status, "Internal Server Error"])
   end
 
-  def stub_kubeclient_create_service_account(api_url, namespace: 'default')
+  def stub_kubeclient_create_service_account(api_url, namespace: "default")
     WebMock.stub_request(:post, api_url + "/api/v1/namespaces/#{namespace}/serviceaccounts")
       .to_return(kube_response({}))
   end
 
-  def stub_kubeclient_create_service_account_error(api_url, namespace: 'default')
+  def stub_kubeclient_create_service_account_error(api_url, namespace: "default")
     WebMock.stub_request(:post, api_url + "/api/v1/namespaces/#{namespace}/serviceaccounts")
       .to_return(status: [500, "Internal Server Error"])
   end
 
-  def stub_kubeclient_put_service_account(api_url, name, namespace: 'default')
+  def stub_kubeclient_put_service_account(api_url, name, namespace: "default")
     WebMock.stub_request(:put, api_url + "/api/v1/namespaces/#{namespace}/serviceaccounts/#{name}")
       .to_return(kube_response({}))
   end
 
-  def stub_kubeclient_create_secret(api_url, namespace: 'default')
+  def stub_kubeclient_create_secret(api_url, namespace: "default")
     WebMock.stub_request(:post, api_url + "/api/v1/namespaces/#{namespace}/secrets")
       .to_return(kube_response({}))
   end
 
-  def stub_kubeclient_put_secret(api_url, name, namespace: 'default')
+  def stub_kubeclient_put_secret(api_url, name, namespace: "default")
     WebMock.stub_request(:put, api_url + "/api/v1/namespaces/#{namespace}/secrets/#{name}")
       .to_return(kube_response({}))
   end
@@ -106,26 +106,26 @@ module KubernetesHelpers
   end
 
   def stub_kubeclient_create_cluster_role_binding(api_url)
-    WebMock.stub_request(:post, api_url + '/apis/rbac.authorization.k8s.io/v1/clusterrolebindings')
+    WebMock.stub_request(:post, api_url + "/apis/rbac.authorization.k8s.io/v1/clusterrolebindings")
       .to_return(kube_response({}))
   end
 
-  def stub_kubeclient_get_role_binding(api_url, name, namespace: 'default')
+  def stub_kubeclient_get_role_binding(api_url, name, namespace: "default")
     WebMock.stub_request(:get, api_url + "/apis/rbac.authorization.k8s.io/v1/namespaces/#{namespace}/rolebindings/#{name}")
       .to_return(kube_response({}))
   end
 
-  def stub_kubeclient_get_role_binding_error(api_url, name, namespace: 'default', status: 404)
+  def stub_kubeclient_get_role_binding_error(api_url, name, namespace: "default", status: 404)
     WebMock.stub_request(:get, api_url + "/apis/rbac.authorization.k8s.io/v1/namespaces/#{namespace}/rolebindings/#{name}")
       .to_return(status: [status, "Internal Server Error"])
   end
 
-  def stub_kubeclient_create_role_binding(api_url, namespace: 'default')
+  def stub_kubeclient_create_role_binding(api_url, namespace: "default")
     WebMock.stub_request(:post, api_url + "/apis/rbac.authorization.k8s.io/v1/namespaces/#{namespace}/rolebindings")
       .to_return(kube_response({}))
   end
 
-  def stub_kubeclient_put_role_binding(api_url, name, namespace: 'default')
+  def stub_kubeclient_put_role_binding(api_url, name, namespace: "default")
     WebMock.stub_request(:put, api_url + "/apis/rbac.authorization.k8s.io/v1/namespaces/#{namespace}/rolebindings/#{name}")
       .to_return(kube_response({}))
   end
@@ -135,7 +135,7 @@ module KubernetesHelpers
       .to_return(kube_response({}))
   end
 
-  def stub_kubeclient_get_namespace(api_url, namespace: 'default')
+  def stub_kubeclient_get_namespace(api_url, namespace: "default")
     WebMock.stub_request(:get, api_url + "/api/v1/namespaces/#{namespace}")
       .to_return(kube_response({}))
   end
@@ -143,14 +143,14 @@ module KubernetesHelpers
   def kube_v1_secret_body(**options)
     {
       "kind" => "SecretList",
-      "apiVersion": "v1",
-      "metadata": {
+      :apiVersion => "v1",
+      :metadata => {
         "name": options[:metadata_name] || "default-token-1",
-        "namespace": "kube-system"
+        "namespace": "kube-system",
       },
-      "data": {
-        "token": options[:token] || Base64.encode64('token-sample-123')
-      }
+      :data => {
+        "token": options[:token] || Base64.encode64("token-sample-123"),
+      },
     }
   end
 
@@ -158,13 +158,13 @@ module KubernetesHelpers
     {
       "kind" => "APIResourceList",
       "resources" => [
-        { "name" => "pods", "namespaced" => true, "kind" => "Pod" },
-        { "name" => "deployments", "namespaced" => true, "kind" => "Deployment" },
-        { "name" => "secrets", "namespaced" => true, "kind" => "Secret" },
-        { "name" => "serviceaccounts", "namespaced" => true, "kind" => "ServiceAccount" },
-        { "name" => "services", "namespaced" => true, "kind" => "Service" },
-        { "name" => "namespaces", "namespaced" => true, "kind" => "Namespace" }
-      ]
+        {"name" => "pods", "namespaced" => true, "kind" => "Pod"},
+        {"name" => "deployments", "namespaced" => true, "kind" => "Deployment"},
+        {"name" => "secrets", "namespaced" => true, "kind" => "Secret"},
+        {"name" => "serviceaccounts", "namespaced" => true, "kind" => "ServiceAccount"},
+        {"name" => "services", "namespaced" => true, "kind" => "Service"},
+        {"name" => "namespaces", "namespaced" => true, "kind" => "Namespace"},
+      ],
     }
   end
 
@@ -172,12 +172,12 @@ module KubernetesHelpers
     {
       "kind" => "APIResourceList",
       "resources" => [
-        { "name" => "pods", "namespaced" => true, "kind" => "Pod" },
-        { "name" => "deployments", "namespaced" => true, "kind" => "Deployment" },
-        { "name" => "secrets", "namespaced" => true, "kind" => "Secret" },
-        { "name" => "serviceaccounts", "namespaced" => true, "kind" => "ServiceAccount" },
-        { "name" => "services", "namespaced" => true, "kind" => "Service" }
-      ]
+        {"name" => "pods", "namespaced" => true, "kind" => "Pod"},
+        {"name" => "deployments", "namespaced" => true, "kind" => "Deployment"},
+        {"name" => "secrets", "namespaced" => true, "kind" => "Secret"},
+        {"name" => "serviceaccounts", "namespaced" => true, "kind" => "ServiceAccount"},
+        {"name" => "services", "namespaced" => true, "kind" => "Service"},
+      ],
     }
   end
 
@@ -185,11 +185,11 @@ module KubernetesHelpers
     {
       "kind" => "APIResourceList",
       "resources" => [
-        { "name" => "clusterrolebindings", "namespaced" => false, "kind" => "ClusterRoleBinding" },
-        { "name" => "clusterroles", "namespaced" => false, "kind" => "ClusterRole" },
-        { "name" => "rolebindings", "namespaced" => true, "kind" => "RoleBinding" },
-        { "name" => "roles", "namespaced" => true, "kind" => "Role" }
-      ]
+        {"name" => "clusterrolebindings", "namespaced" => false, "kind" => "ClusterRoleBinding"},
+        {"name" => "clusterroles", "namespaced" => false, "kind" => "ClusterRole"},
+        {"name" => "rolebindings", "namespaced" => true, "kind" => "RoleBinding"},
+        {"name" => "roles", "namespaced" => true, "kind" => "Role"},
+      ],
     }
   end
 
@@ -197,39 +197,39 @@ module KubernetesHelpers
     {
       "kind" => "APIResourceList",
       "resources" => [
-        { "name" => "revisions", "namespaced" => true, "kind" => "Revision" },
-        { "name" => "services", "namespaced" => true, "kind" => "Service" },
-        { "name" => "configurations", "namespaced" => true, "kind" => "Configuration" },
-        { "name" => "routes", "namespaced" => true, "kind" => "Route" }
-      ]
+        {"name" => "revisions", "namespaced" => true, "kind" => "Revision"},
+        {"name" => "services", "namespaced" => true, "kind" => "Service"},
+        {"name" => "configurations", "namespaced" => true, "kind" => "Configuration"},
+        {"name" => "routes", "namespaced" => true, "kind" => "Route"},
+      ],
     }
   end
 
   def kube_pods_body
     {
       "kind" => "PodList",
-      "items" => [kube_pod]
+      "items" => [kube_pod],
     }
   end
 
   def kube_deployments_body
     {
       "kind" => "DeploymentList",
-      "items" => [kube_deployment]
+      "items" => [kube_deployment],
     }
   end
 
   def kube_knative_pods_body(name, namespace)
     {
       "kind" => "PodList",
-      "items" => [kube_knative_pod(name: name, namespace: namespace)]
+      "items" => [kube_knative_pod(name: name, namespace: namespace)],
     }
   end
 
   def kube_knative_services_body(**options)
     {
       "kind" => "List",
-      "items" => [kube_service(options)]
+      "items" => [kube_service(options)],
     }
   end
 
@@ -243,16 +243,16 @@ module KubernetesHelpers
         "creationTimestamp" => "2016-11-25T19:55:19Z",
         "labels" => {
           "app" => app,
-          "track" => track
-        }
+          "track" => track,
+        },
       },
       "spec" => {
         "containers" => [
-          { "name" => "container-0" },
-          { "name" => "container-1" }
-        ]
+          {"name" => "container-0"},
+          {"name" => "container-1"},
+        ],
       },
-      "status" => { "phase" => status }
+      "status" => {"phase" => status},
     }
   end
 
@@ -265,16 +265,16 @@ module KubernetesHelpers
         "generate_name" => "generated-name-with-suffix",
         "creationTimestamp" => "2016-11-25T19:55:19Z",
         "labels" => {
-          "serving.knative.dev/service" => name
-        }
+          "serving.knative.dev/service" => name,
+        },
       },
       "spec" => {
         "containers" => [
-          { "name" => "container-0" },
-          { "name" => "container-1" }
-        ]
+          {"name" => "container-0"},
+          {"name" => "container-1"},
+        ],
       },
-      "status" => { "phase" => status }
+      "status" => {"phase" => status},
     }
   end
 
@@ -285,16 +285,16 @@ module KubernetesHelpers
         "generation" => 4,
         "labels" => {
           "app" => app,
-          "track" => track
-        }.compact
+          "track" => track,
+        }.compact,
       },
-      "spec" => { "replicas" => 3 },
+      "spec" => {"replicas" => 3},
       "status" => {
         "observedGeneration" => 4,
         "replicas" => 3,
         "updatedReplicas" => 3,
-        "availableReplicas" => 3
-      }
+        "availableReplicas" => 3,
+      },
     }
   end
 
@@ -304,18 +304,18 @@ module KubernetesHelpers
         "creationTimestamp" => "2018-11-21T06:16:33Z",
         "name" => name,
         "namespace" => namespace,
-        "selfLink" => "/apis/serving.knative.dev/v1alpha1/namespaces/#{namespace}/services/#{name}"
+        "selfLink" => "/apis/serving.knative.dev/v1alpha1/namespaces/#{namespace}/services/#{name}",
       },
       "spec" => {
-        "generation" => 2
+        "generation" => 2,
       },
       "status" => {
         "domain" => "#{name}.#{namespace}.#{domain}",
         "domainInternal" => "#{name}.#{namespace}.svc.cluster.local",
         "latestCreatedRevisionName" => "#{name}-00002",
         "latestReadyRevisionName" => "#{name}-00002",
-        "observedGeneration" => 2
-      }
+        "observedGeneration" => 2,
+      },
     }
   end
 
@@ -327,37 +327,37 @@ module KubernetesHelpers
         "namespace" => namespace,
         "selfLink" => "/apis/serving.knative.dev/v1alpha1/namespaces/#{namespace}/services/#{name}",
         "annotation" => {
-          "description" => "This is a test description"
-        }
+          "description" => "This is a test description",
+        },
       },
       "spec" => {
         "generation" => 2,
         "build" => {
-          "template" => "go-1.10.3"
-        }
+          "template" => "go-1.10.3",
+        },
       },
       "status" => {
         "domain" => "#{name}.#{namespace}.#{domain}",
         "domainInternal" => "#{name}.#{namespace}.svc.cluster.local",
         "latestCreatedRevisionName" => "#{name}-00002",
         "latestReadyRevisionName" => "#{name}-00002",
-        "observedGeneration" => 2
-      }
+        "observedGeneration" => 2,
+      },
     }
   end
 
   def kube_terminals(service, pod)
-    pod_name = pod['metadata']['name']
-    containers = pod['spec']['containers']
+    pod_name = pod["metadata"]["name"]
+    containers = pod["spec"]["containers"]
 
     containers.map do |container|
       terminal = {
-        selectors: { pod: pod_name, container: container['name'] },
-        url:  container_exec_url(service.api_url, service.actual_namespace, pod_name, container['name']),
-        subprotocols: ['channel.k8s.io'],
-        headers: { 'Authorization' => ["Bearer #{service.token}"] },
-        created_at: DateTime.parse(pod['metadata']['creationTimestamp']),
-        max_session_time: 0
+        selectors: {pod: pod_name, container: container["name"]},
+        url: container_exec_url(service.api_url, service.actual_namespace, pod_name, container["name"]),
+        subprotocols: ["channel.k8s.io"],
+        headers: {"Authorization" => ["Bearer #{service.token}"]},
+        created_at: DateTime.parse(pod["metadata"]["creationTimestamp"]),
+        max_session_time: 0,
       }
       terminal[:ca_pem] = service.ca_pem if service.ca_pem.present?
       terminal

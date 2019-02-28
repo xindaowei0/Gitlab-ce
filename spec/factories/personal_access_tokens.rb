@@ -4,7 +4,7 @@ FactoryBot.define do
     sequence(:name) { |n| "PAT #{n}" }
     revoked false
     expires_at { 5.days.from_now }
-    scopes ['api']
+    scopes ["api"]
     impersonation false
 
     after(:build) { |personal_access_token| personal_access_token.ensure_token }

@@ -9,8 +9,8 @@ module BulkMemberAccessLoad
     # Determine the maximum access level for a group of resources in bulk.
     #
     # Returns a Hash mapping resource ID -> maximum access level.
-    def max_member_access_for_resource_ids(resource_klass, resource_ids, memoization_index = self.id, &block)
-      raise 'Block is mandatory' unless block_given?
+    def max_member_access_for_resource_ids(resource_klass, resource_ids, memoization_index = id, &block)
+      raise "Block is mandatory" unless block_given?
 
       resource_ids = resource_ids.uniq
       key = max_member_access_for_resource_key(resource_klass, memoization_index)
@@ -22,7 +22,7 @@ module BulkMemberAccessLoad
       end
 
       # Look up only the IDs we need
-      resource_ids = resource_ids - access.keys
+      resource_ids -= access.keys
 
       return access if resource_ids.empty?
 

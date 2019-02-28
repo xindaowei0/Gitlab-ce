@@ -1,10 +1,10 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::ImportExport::MergeRequestParser do
   include ProjectForksHelper
 
   let(:user) { create(:user) }
-  let!(:project) { create(:project, :repository, name: 'test-repo-restorer', path: 'test-repo-restorer') }
+  let!(:project) { create(:project, :repository, name: "test-repo-restorer", path: "test-repo-restorer") }
   let(:forked_project) { fork_project(project) }
 
   let!(:merge_request) do
@@ -13,9 +13,9 @@ describe Gitlab::ImportExport::MergeRequestParser do
 
   let(:parsed_merge_request) do
     described_class.new(project,
-                        'abcd',
-                        merge_request,
-                        merge_request.as_json).parse!
+      "abcd",
+      merge_request,
+      merge_request.as_json).parse!
   end
 
   after do
@@ -24,15 +24,15 @@ describe Gitlab::ImportExport::MergeRequestParser do
     end
   end
 
-  it 'has a source branch' do
+  it "has a source branch" do
     expect(project.repository.branch_exists?(parsed_merge_request.source_branch)).to be true
   end
 
-  it 'has a target branch' do
+  it "has a target branch" do
     expect(project.repository.branch_exists?(parsed_merge_request.target_branch)).to be true
   end
 
-  it 'parses a MR that has no source branch' do
+  it "parses a MR that has no source branch" do
     allow_any_instance_of(described_class).to receive(:branch_exists?).and_call_original
     allow_any_instance_of(described_class).to receive(:branch_exists?).with(merge_request.source_branch).and_return(false)
     allow_any_instance_of(described_class).to receive(:fork_merge_request?).and_return(true)

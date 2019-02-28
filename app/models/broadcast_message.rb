@@ -13,19 +13,19 @@ class BroadcastMessage < ActiveRecord::Base
   validates :color, allow_blank: true, color: true
   validates :font,  allow_blank: true, color: true
 
-  default_value_for :color, '#E75E40'
-  default_value_for :font,  '#FFFFFF'
+  default_value_for :color, "#E75E40"
+  default_value_for :font,  "#FFFFFF"
 
-  CACHE_KEY = 'broadcast_message_current_json'.freeze
-  LEGACY_CACHE_KEY = 'broadcast_message_current'.freeze
+  CACHE_KEY = "broadcast_message_current_json"
+  LEGACY_CACHE_KEY = "broadcast_message_current"
 
   after_commit :flush_redis_cache
 
   def self.current
-    messages = cache.fetch(CACHE_KEY, as: BroadcastMessage, expires_in: cache_expires_in) do
+    messages = cache.fetch(CACHE_KEY, as: BroadcastMessage, expires_in: cache_expires_in) {
       remove_legacy_cache_key
       current_and_future_messages
-    end
+    }
 
     return [] unless messages&.present?
 
@@ -39,7 +39,7 @@ class BroadcastMessage < ActiveRecord::Base
   end
 
   def self.current_and_future_messages
-    where('ends_at > :now', now: Time.zone.now).order_id_asc
+    where("ends_at > :now", now: Time.zone.now).order_id_asc
   end
 
   def self.cache

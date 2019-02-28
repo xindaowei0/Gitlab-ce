@@ -7,7 +7,7 @@ module QA
         module Operations
           def self.included(base)
             base.class_eval do
-              view 'app/views/layouts/nav/sidebar/_project.html.haml' do
+              view "app/views/layouts/nav/sidebar/_project.html.haml" do
                 element :link_operations
                 element :operations_environments_link
               end
@@ -25,7 +25,7 @@ module QA
           def click_operations_kubernetes
             hover_operations do
               within_submenu do
-                click_link('Kubernetes')
+                click_link("Kubernetes")
               end
             end
           end

@@ -5,34 +5,34 @@ class CampfireService < Service
   validates :token, presence: true, if: :activated?
 
   def title
-    'Campfire'
+    "Campfire"
   end
 
   def description
-    'Simple web-based real-time group chat'
+    "Simple web-based real-time group chat"
   end
 
   def self.to_param
-    'campfire'
+    "campfire"
   end
 
   def fields
     [
-      { type: 'text', name: 'token',     placeholder: '', required: true },
-      { type: 'text', name: 'subdomain', placeholder: '' },
-      { type: 'text', name: 'room',      placeholder: '' }
+      {type: "text", name: "token",     placeholder: "", required: true},
+      {type: "text", name: "subdomain", placeholder: ""},
+      {type: "text", name: "room",      placeholder: ""},
     ]
   end
 
   def self.supported_events
-    %w(push)
+    %w[push]
   end
 
   def execute(data)
     return unless supported_events.include?(data[:object_kind])
 
     message = build_message(data)
-    speak(self.room, message, auth)
+    speak(room, message, auth)
   end
 
   private
@@ -47,8 +47,8 @@ class CampfireService < Service
     @auth ||= {
       basic_auth: {
         username: token,
-        password: 'X'
-      }
+        password: "X",
+      },
     }
   end
 
@@ -63,10 +63,10 @@ class CampfireService < Service
     body = {
       body: {
         message: {
-          type: 'TextMessage',
-          body: message
-        }
-      }
+          type: "TextMessage",
+          body: message,
+        },
+      },
     }
     res = Gitlab::HTTP.post(path, base_uri: base_uri, **auth.merge(body))
     res.code == 201 ? res : nil

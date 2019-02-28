@@ -7,10 +7,10 @@ class CreateSnippetService < BaseService
     filter_spam_check_params
 
     snippet = if project
-                project.snippets.build(params)
-              else
-                PersonalSnippet.new(params)
-              end
+      project.snippets.build(params)
+    else
+      PersonalSnippet.new(params)
+    end
 
     unless Gitlab::VisibilityLevel.allowed_for?(current_user, params[:visibility_level])
       deny_visibility_level(snippet)

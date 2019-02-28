@@ -1,11 +1,11 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Note, ResolvableNote do
   let(:project) { create(:project, :repository) }
   let(:merge_request) { create(:merge_request, source_project: project) }
   subject { create(:discussion_note_on_merge_request, noteable: merge_request, project: project) }
 
-  context 'resolvability scopes' do
+  context "resolvability scopes" do
     let!(:note1) { create(:note, project: project) }
     let!(:note2) { create(:diff_note_on_commit, project: project) }
     let!(:note3) { create(:diff_note_on_merge_request, :resolved, noteable: merge_request, project: project) }
@@ -13,26 +13,26 @@ describe Note, ResolvableNote do
     let!(:note5) { create(:discussion_note_on_issue, project: project) }
     let!(:note6) { create(:discussion_note_on_merge_request, :system, noteable: merge_request, project: project) }
 
-    describe '.potentially_resolvable' do
-      it 'includes diff and discussion notes on merge requests' do
+    describe ".potentially_resolvable" do
+      it "includes diff and discussion notes on merge requests" do
         expect(Note.potentially_resolvable).to match_array([note3, note4, note6])
       end
     end
 
-    describe '.resolvable' do
-      it 'includes non-system diff and discussion notes on merge requests' do
+    describe ".resolvable" do
+      it "includes non-system diff and discussion notes on merge requests" do
         expect(Note.resolvable).to match_array([note3, note4])
       end
     end
 
-    describe '.resolved' do
-      it 'includes resolved non-system diff and discussion notes on merge requests' do
+    describe ".resolved" do
+      it "includes resolved non-system diff and discussion notes on merge requests" do
         expect(Note.resolved).to match_array([note3])
       end
     end
 
-    describe '.unresolved' do
-      it 'includes non-resolved non-system diff and discussion notes on merge requests' do
+    describe ".unresolved" do
+      it "includes non-resolved non-system diff and discussion notes on merge requests" do
         expect(Note.unresolved).to match_array([note4])
       end
     end
@@ -52,7 +52,7 @@ describe Note, ResolvableNote do
       unresolved_note.reload
     end
 
-    it 'resolves only the resolvable, not yet resolved notes' do
+    it "resolves only the resolvable, not yet resolved notes" do
       expect(commit_note.resolved_at).to be_nil
       expect(resolved_note.resolved_by).not_to eq(current_user)
       expect(unresolved_note.resolved_at).not_to be_nil
@@ -69,13 +69,13 @@ describe Note, ResolvableNote do
       resolved_note.reload
     end
 
-    it 'unresolves the resolved notes' do
+    it "unresolves the resolved notes" do
       expect(resolved_note.resolved_by).to be_nil
       expect(resolved_note.resolved_at).to be_nil
     end
   end
 
-  describe '#resolvable?' do
+  describe "#resolvable?" do
     context "when potentially resolvable" do
       before do
         allow(subject).to receive(:potentially_resolvable?).and_return(true)
@@ -150,31 +150,31 @@ describe Note, ResolvableNote do
   describe "#resolved?" do
     let(:current_user) { create(:user) }
 
-    context 'when not resolvable' do
+    context "when not resolvable" do
       before do
         subject.resolve!(current_user)
 
         allow(subject).to receive(:resolvable?).and_return(false)
       end
 
-      it 'returns false' do
+      it "returns false" do
         expect(subject.resolved?).to be_falsey
       end
     end
 
-    context 'when resolvable' do
-      context 'when the note has been resolved' do
+    context "when resolvable" do
+      context "when the note has been resolved" do
         before do
           subject.resolve!(current_user)
         end
 
-        it 'returns true' do
+        it "returns true" do
           expect(subject.resolved?).to be_truthy
         end
       end
 
-      context 'when the note has not been resolved' do
-        it 'returns false' do
+      context "when the note has not been resolved" do
+        it "returns false" do
           expect(subject.resolved?).to be_falsey
         end
       end
@@ -328,7 +328,7 @@ describe Note, ResolvableNote do
   end
 
   describe "#potentially_resolvable?" do
-    it 'returns false if noteable could not be found' do
+    it "returns false if noteable could not be found" do
       allow(subject).to receive(:noteable).and_return(nil)
 
       expect(subject.potentially_resolvable?).to be_falsey

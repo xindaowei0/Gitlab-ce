@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe DiffViewerEntity do
   include RepoHelpers
@@ -13,7 +13,7 @@ describe DiffViewerEntity do
 
   subject { described_class.new(viewer).as_json }
 
-  it 'serializes diff file viewer' do
-    expect(subject.with_indifferent_access).to match_schema('entities/diff_viewer')
+  it "serializes diff file viewer" do
+    expect(subject.with_indifferent_access).to match_schema("entities/diff_viewer")
   end
 end

@@ -1,19 +1,19 @@
 # rubocop:disable Style/SignalException
 
-require 'yaml'
+require "yaml"
 
 NO_CHANGELOG_LABELS = %w[backstage ci-build Documentation meta QA test].freeze
 SEE_DOC = "See [the documentation](https://docs.gitlab.com/ce/development/changelog.html).".freeze
 CREATE_CHANGELOG_MESSAGE = <<~MSG.freeze
-You can create one with:
+  You can create one with:
 
-```
-bin/changelog -m %<mr_iid>s "%<mr_title>s"
-```
+  ```
+  bin/changelog -m %<mr_iid>s "%<mr_title>s"
+  ```
 
-If your merge request doesn't warrant a CHANGELOG entry,
-consider adding any of the %<labels>s labels.
-#{SEE_DOC}
+  If your merge request doesn't warrant a CHANGELOG entry,
+  consider adding any of the %<labels>s labels.
+  #{SEE_DOC}
 MSG
 
 def ee_changelog?(changelog_path)
@@ -38,18 +38,18 @@ def check_changelog(path)
 rescue Psych::SyntaxError, Psych::DisallowedClass, Psych::BadAlias
   # YAML could not be parsed, fail the build.
   fail "#{gitlab.html_link(path)} isn't valid YAML! #{SEE_DOC}"
-rescue StandardError => e
+rescue => e
   warn "There was a problem trying to check the Changelog. Exception: #{e.name} - #{e.message}"
 end
 
 def presented_no_changelog_labels
-  NO_CHANGELOG_LABELS.map { |label| "~#{label}" }.join(', ')
+  NO_CHANGELOG_LABELS.map { |label| "~#{label}" }.join(", ")
 end
 
 changelog_needed = (gitlab.mr_labels & NO_CHANGELOG_LABELS).empty?
 changelog_found = git.added_files.find { |path| path =~ %r{\A(ee/)?(changelogs/unreleased)(-ee)?/} }
 
-mr_title = gitlab.mr_json["title"].gsub(/^WIP: */, '')
+mr_title = gitlab.mr_json["title"].gsub(/^WIP: */, "")
 
 if git.modified_files.include?("CHANGELOG.md")
   fail "**CHANGELOG.md was edited.** Please remove the additions and create a CHANGELOG entry.\n\n" +

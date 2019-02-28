@@ -1,17 +1,17 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::Ci::Status::External::Factory do
   let(:user) { create(:user) }
   let(:project) { resource.project }
   let(:status) { factory.fabricate! }
   let(:factory) { described_class.new(resource, user) }
-  let(:external_url) { 'http://gitlab.com/status' }
+  let(:external_url) { "http://gitlab.com/status" }
 
   before do
     project.add_developer(user)
   end
 
-  context 'when external status has a simple core status' do
+  context "when external status has a simple core status" do
     HasStatus::AVAILABLE_STATUSES.each do |simple_status|
       context "when core status is #{simple_status}" do
         let(:resource) do
@@ -27,7 +27,7 @@ describe Gitlab::Ci::Status::External::Factory do
           expect(status).to be_a expected_status
         end
 
-        it 'extends core status with common methods' do
+        it "extends core status with common methods" do
           expect(status).to have_details
           expect(status).not_to have_action
           expect(status.details_path).to eq external_url

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 if Gitlab::Tracing.enabled?
-  require 'opentracing'
+  require "opentracing"
 
   Rails.application.configure do |config|
     config.middleware.insert_after Gitlab::Middleware::CorrelationId, ::Gitlab::Tracing::RackMiddleware

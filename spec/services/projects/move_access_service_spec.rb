@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Projects::MoveAccessService do
   let(:user) { create(:user) }
@@ -22,8 +22,8 @@ describe Projects::MoveAccessService do
 
   subject { described_class.new(target_project, user) }
 
-  describe '#execute' do
-    shared_examples 'move the accesses' do
+  describe "#execute" do
+    shared_examples "move the accesses" do
       it do
         expect(project_with_access.project_members.count).to eq 4
         expect(project_with_access.project_group_links.count).to eq 3
@@ -39,7 +39,7 @@ describe Projects::MoveAccessService do
         expect(target_project.authorized_users.count).to eq 4
       end
 
-      it 'rollbacks if an exception is raised' do
+      it "rollbacks if an exception is raised" do
         allow(subject).to receive(:success).and_raise(StandardError)
 
         expect { subject.execute(project_with_groups) }.to raise_error(StandardError)
@@ -50,10 +50,10 @@ describe Projects::MoveAccessService do
       end
     end
 
-    context 'when both projects are in the same namespace' do
+    context "when both projects are in the same namespace" do
       let(:target_project) { create(:project, namespace: user.namespace) }
 
-      it 'does not refresh project owner authorized projects' do
+      it "does not refresh project owner authorized projects" do
         allow(project_with_access).to receive(:namespace).and_return(user.namespace)
         expect(project_with_access.namespace).not_to receive(:refresh_project_authorizations)
         expect(target_project.namespace).not_to receive(:refresh_project_authorizations)
@@ -61,17 +61,17 @@ describe Projects::MoveAccessService do
         subject.execute(project_with_access)
       end
 
-      it_behaves_like 'move the accesses'
+      it_behaves_like "move the accesses"
     end
 
-    context 'when projects are in different namespaces' do
+    context "when projects are in different namespaces" do
       let(:target_project) { create(:project, namespace: group) }
 
       before do
         group.add_owner(user)
       end
 
-      it 'refreshes both project owner authorized projects' do
+      it "refreshes both project owner authorized projects" do
         allow(project_with_access).to receive(:namespace).and_return(user.namespace)
         expect(user.namespace).to receive(:refresh_project_authorizations).once
         expect(group).to receive(:refresh_project_authorizations).once
@@ -79,14 +79,14 @@ describe Projects::MoveAccessService do
         subject.execute(project_with_access)
       end
 
-      it_behaves_like 'move the accesses'
+      it_behaves_like "move the accesses"
     end
 
-    context 'when remove_remaining_elements is false' do
+    context "when remove_remaining_elements is false" do
       let(:target_project) { create(:project, namespace: user.namespace) }
-      let(:options) { { remove_remaining_elements: false } }
+      let(:options) { {remove_remaining_elements: false} }
 
-      it 'does not remove remaining memberships' do
+      it "does not remove remaining memberships" do
         target_project.add_maintainer(maintainer_user)
 
         subject.execute(project_with_access, options)
@@ -94,7 +94,7 @@ describe Projects::MoveAccessService do
         expect(project_with_access.project_members.count).not_to eq 0
       end
 
-      it 'does not remove remaining group links' do
+      it "does not remove remaining group links" do
         target_project.project_group_links.create(group: maintainer_group, group_access: Gitlab::Access::MAINTAINER)
 
         subject.execute(project_with_access, options)
@@ -102,7 +102,7 @@ describe Projects::MoveAccessService do
         expect(project_with_access.project_group_links.count).not_to eq 0
       end
 
-      it 'does not remove remaining authorizations' do
+      it "does not remove remaining authorizations" do
         target_project.add_developer(developer_user)
 
         subject.execute(project_with_access, options)

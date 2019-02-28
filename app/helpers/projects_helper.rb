@@ -3,10 +3,10 @@
 module ProjectsHelper
   def link_to_project(project)
     link_to namespace_project_path(namespace_id: project.namespace, id: project), title: h(project.name) do
-      title = content_tag(:span, project.name, class: 'project-name')
+      title = content_tag(:span, project.name, class: "project-name")
 
       if project.namespace
-        namespace = content_tag(:span, "#{project.namespace.human_name} / ", class: 'namespace-name')
+        namespace = content_tag(:span, "#{project.namespace.human_name} / ", class: "namespace-name")
         title = namespace + title
       end
 
@@ -15,7 +15,7 @@ module ProjectsHelper
   end
 
   def link_to_member_avatar(author, opts = {})
-    default_opts = { size: 16, lazy_load: false }
+    default_opts = {size: 16, lazy_load: false}
     opts = default_opts.merge(opts)
 
     classes = %W[avatar avatar-inline s#{opts[:size]}]
@@ -24,22 +24,22 @@ module ProjectsHelper
     avatar = avatar_icon_for_user(author, opts[:size])
     src = opts[:lazy_load] ? nil : avatar
 
-    image_tag(src, width: opts[:size], class: classes, alt: '', "data-src" => avatar)
+    image_tag(src, :width => opts[:size], :class => classes, :alt => "", "data-src" => avatar)
   end
 
   def author_content_tag(author, opts = {})
-    default_opts = { author_class: 'author', tooltip: false, by_username: false }
+    default_opts = {author_class: "author", tooltip: false, by_username: false}
     opts = default_opts.merge(opts)
 
     has_tooltip = !opts[:by_username] && opts[:tooltip]
 
     username = opts[:by_username] ? author.to_reference : author.name
-    name_tag_options = { class: [opts[:author_class]] }
+    name_tag_options = {class: [opts[:author_class]]}
 
     if has_tooltip
       name_tag_options[:title] = author.to_reference
-      name_tag_options[:data] = { placement: 'top' }
-      name_tag_options[:class] << 'has-tooltip'
+      name_tag_options[:data] = {placement: "top"}
+      name_tag_options[:class] << "has-tooltip"
     end
 
     # NOTE: ActionView::Helpers::TagHelper#content_tag HTML escapes username
@@ -47,13 +47,13 @@ module ProjectsHelper
   end
 
   def link_to_member(project, author, opts = {}, &block)
-    default_opts = { avatar: true, name: true, title: ":name" }
+    default_opts = {avatar: true, name: true, title: ":name"}
     opts = default_opts.merge(opts)
 
     data_attrs = {
       user_id: author.id,
       username: author.username,
-      name: author.name
+      name: author.name,
     }
 
     return "(deleted)" unless author
@@ -71,10 +71,10 @@ module ProjectsHelper
     author_html = author_html.join.html_safe
 
     if opts[:name]
-      link_to(author_html, user_path(author), class: "author-link js-user-link #{"#{opts[:extra_class]}" if opts[:extra_class]} #{"#{opts[:mobile_classes]}" if opts[:mobile_classes]}", data: data_attrs).html_safe
+      link_to(author_html, user_path(author), class: "author-link js-user-link #{(opts[:extra_class]).to_s if opts[:extra_class]} #{(opts[:mobile_classes]).to_s if opts[:mobile_classes]}", data: data_attrs).html_safe
     else
       title = opts[:title].sub(":name", sanitize(author.name))
-      link_to(author_html, user_path(author), class: "author-link has-tooltip", title: title, data: { container: 'body' }).html_safe
+      link_to(author_html, user_path(author), class: "author-link has-tooltip", title: title, data: {container: "body"}).html_safe
     end
   end
 
@@ -88,7 +88,7 @@ module ProjectsHelper
       end
 
     project_link = link_to project_path(project) do
-      icon = project_icon(project, alt: project.name, class: 'avatar-tile', width: 15, height: 15) if project.avatar_url && !Rails.env.test?
+      icon = project_icon(project, alt: project.name, class: "avatar-tile", width: 15, height: 15) if project.avatar_url && !Rails.env.test?
       [icon, content_tag("span", simple_sanitize(project.name), class: "breadcrumb-item-text js-breadcrumb-item-text")].join.html_safe
     end
 
@@ -100,17 +100,17 @@ module ProjectsHelper
 
   def remove_project_message(project)
     _("You are going to remove %{project_full_name}. Removed project CANNOT be restored! Are you ABSOLUTELY sure?") %
-      { project_full_name: project.full_name }
+      {project_full_name: project.full_name}
   end
 
   def transfer_project_message(project)
     _("You are going to transfer %{project_full_name} to another owner. Are you ABSOLUTELY sure?") %
-      { project_full_name: project.full_name }
+      {project_full_name: project.full_name}
   end
 
   def remove_fork_project_message(project)
     _("You are going to remove the fork relationship to source project %{forked_from_project}. Are you ABSOLUTELY sure?") %
-      { forked_from_project: fork_source_name(project) }
+      {forked_from_project: fork_source_name(project)}
   end
 
   def fork_source_name(project)
@@ -160,12 +160,12 @@ module ProjectsHelper
   end
 
   def link_to_autodeploy_doc
-    link_to _('About auto deploy'), help_page_path('ci/autodeploy/index'), target: '_blank'
+    link_to _("About auto deploy"), help_page_path("ci/autodeploy/index"), target: "_blank"
   end
 
   def autodeploy_flash_notice(branch_name)
     translation = _("Branch <strong>%{branch_name}</strong> was created. To set up auto deploy, choose a GitLab CI Yaml template and commit your changes. %{link_to_autodeploy_doc}") %
-      { branch_name: truncate(sanitize(branch_name)), link_to_autodeploy_doc: link_to_autodeploy_doc }
+      {branch_name: truncate(sanitize(branch_name)), link_to_autodeploy_doc: link_to_autodeploy_doc}
     translation.html_safe
   end
 
@@ -179,7 +179,7 @@ module ProjectsHelper
       Gitlab::CurrentSettings.cache_key,
       "cross-project:#{can?(current_user, :read_cross_project)}",
       max_project_member_access_cache_key(project),
-      'v2.6'
+      "v2.6",
     ]
 
     key << pipeline_status_cache_key(project.pipeline_status) if project.pipeline_status.has_status?
@@ -212,9 +212,9 @@ module ProjectsHelper
 
   def link_to_set_password
     if current_user.require_password_creation_for_git?
-      link_to s_('SetPasswordToCloneLink|set a password'), edit_profile_password_path
+      link_to s_("SetPasswordToCloneLink|set a password"), edit_profile_password_path
     else
-      link_to s_('CreateTokenToCloneLink|create a personal access token'), profile_personal_access_tokens_path
+      link_to s_("CreateTokenToCloneLink|create a personal access token"), profile_personal_access_tokens_path
     end
   end
 
@@ -244,7 +244,7 @@ module ProjectsHelper
 
   def push_to_create_project_command(user = current_user)
     repository_url =
-      if Gitlab::CurrentSettings.current_application_settings.enabled_git_access_protocol == 'http'
+      if Gitlab::CurrentSettings.current_application_settings.enabled_git_access_protocol == "http"
         user_url(user)
       else
         Gitlab.config.gitlab_shell.ssh_path_prefix + user.username
@@ -262,7 +262,7 @@ module ProjectsHelper
   end
 
   def link_to_bfg
-    link_to 'BFG', 'https://rtyley.github.io/bfg-repo-cleaner/', target: '_blank', rel: 'noopener noreferrer'
+    link_to "BFG", "https://rtyley.github.io/bfg-repo-cleaner/", target: "_blank", rel: "noopener noreferrer"
   end
 
   def explore_projects_tab?
@@ -330,38 +330,38 @@ module ProjectsHelper
 
   def tab_ability_map
     {
-      environments:     :read_environment,
-      milestones:       :read_milestone,
-      snippets:         :read_project_snippet,
-      settings:         :admin_project,
-      builds:           :read_build,
-      clusters:         :read_cluster,
-      serverless:       :read_cluster,
-      error_tracking:   :read_sentry_issue,
-      labels:           :read_label,
-      issues:           :read_issue,
-      project_members:  :read_project_member,
-      wiki:             :read_wiki
+      environments: :read_environment,
+      milestones: :read_milestone,
+      snippets: :read_project_snippet,
+      settings: :admin_project,
+      builds: :read_build,
+      clusters: :read_cluster,
+      serverless: :read_cluster,
+      error_tracking: :read_sentry_issue,
+      labels: :read_label,
+      issues: :read_issue,
+      project_members: :read_project_member,
+      wiki: :read_wiki,
     }
   end
 
   def search_tab_ability_map
     @search_tab_ability_map ||= tab_ability_map.merge(
-      blobs:          :download_code,
-      commits:        :download_code,
+      blobs: :download_code,
+      commits: :download_code,
       merge_requests: :read_merge_request,
-      notes:          [:read_merge_request, :download_code, :read_issue, :read_project_snippet]
+      notes: [:read_merge_request, :download_code, :read_issue, :read_project_snippet]
     )
   end
 
   def project_lfs_status(project)
     if project.lfs_enabled?
-      content_tag(:span, class: 'lfs-enabled') do
-        s_('LFSStatus|Enabled')
+      content_tag(:span, class: "lfs-enabled") do
+        s_("LFSStatus|Enabled")
       end
     else
-      content_tag(:span, class: 'lfs-disabled') do
-        s_('LFSStatus|Disabled')
+      content_tag(:span, class: "lfs-disabled") do
+        s_("LFSStatus|Disabled")
       end
     end
   end
@@ -384,7 +384,7 @@ module ProjectsHelper
 
   def default_url_to_repo(project = @project)
     case default_clone_protocol
-    when 'ssh'
+    when "ssh"
       project.ssh_url_to_repo
     else
       project.http_url_to_repo
@@ -392,7 +392,7 @@ module ProjectsHelper
   end
 
   def default_clone_label
-    _("Copy %{protocol} clone URL") % { protocol: default_clone_protocol.upcase }
+    _("Copy %{protocol} clone URL") % {protocol: default_clone_protocol.upcase}
   end
 
   def default_clone_protocol
@@ -407,7 +407,7 @@ module ProjectsHelper
     if !current_user || current_user.require_ssh_key?
       gitlab_config.protocol
     else
-      'ssh'
+      "ssh"
     end
   end
 
@@ -417,14 +417,14 @@ module ProjectsHelper
 
   def project_last_activity(project)
     if project.last_activity_at
-      time_ago_with_tooltip(project.last_activity_at, placement: 'bottom', html_class: 'last_activity_time_ago')
+      time_ago_with_tooltip(project.last_activity_at, placement: "bottom", html_class: "last_activity_time_ago")
     else
       s_("ProjectLastActivity|Never")
     end
   end
 
   def project_wiki_path_with_version(proj, page, version, is_newest)
-    url_params = is_newest ? {} : { version_id: version }
+    url_params = is_newest ? {} : {version_id: version}
     project_wiki_path(proj, page, url_params)
   end
 
@@ -440,8 +440,8 @@ module ProjectsHelper
   end
 
   def readme_cache_key
-    sha = @project.commit.try(:sha) || 'nil'
-    [@project.full_path, sha, "readme"].join('-')
+    sha = @project.commit.try(:sha) || "nil"
+    [@project.full_path, sha, "readme"].join("-")
   end
 
   def current_ref
@@ -475,7 +475,7 @@ module ProjectsHelper
       snippetsAccessLevel: feature.snippets_access_level,
       pagesAccessLevel: feature.pages_access_level,
       containerRegistryEnabled: !!project.container_registry_enabled,
-      lfsEnabled: !!project.lfs_enabled
+      lfsEnabled: !!project.lfs_enabled,
     }
   end
 
@@ -484,14 +484,14 @@ module ProjectsHelper
       currentSettings: project_permissions_settings(project),
       canChangeVisibilityLevel: can_change_visibility_level?(project, current_user),
       allowedVisibilityOptions: project_allowed_visibility_levels(project),
-      visibilityHelpPath: help_page_path('public_access/public_access'),
+      visibilityHelpPath: help_page_path("public_access/public_access"),
       registryAvailable: Gitlab.config.registry.enabled,
-      registryHelpPath: help_page_path('user/project/container_registry'),
+      registryHelpPath: help_page_path("user/project/container_registry"),
       lfsAvailable: Gitlab.config.lfs.enabled,
-      lfsHelpPath: help_page_path('workflow/lfs/manage_large_binaries_with_git_lfs'),
+      lfsHelpPath: help_page_path("workflow/lfs/manage_large_binaries_with_git_lfs"),
       pagesAvailable: Gitlab.config.pages.enabled,
       pagesAccessControlEnabled: Gitlab.config.pages.access_control,
-      pagesHelpPath: help_page_path('user/project/pages/introduction', anchor: 'gitlab-pages-access-control-core-only')
+      pagesHelpPath: help_page_path("user/project/pages/introduction", anchor: "gitlab-pages-access-control-core-only"),
     }
   end
 

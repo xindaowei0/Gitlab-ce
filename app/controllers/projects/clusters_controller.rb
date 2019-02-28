@@ -6,7 +6,7 @@ class Projects::ClustersController < Clusters::ClustersController
   prepend_before_action :project
   before_action :repository
 
-  layout 'project'
+  layout "project"
 
   private
 

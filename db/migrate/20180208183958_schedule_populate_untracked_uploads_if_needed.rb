@@ -6,12 +6,12 @@ class SchedulePopulateUntrackedUploadsIfNeeded < ActiveRecord::Migration[4.2]
 
   DOWNTIME = false
 
-  FOLLOW_UP_MIGRATION = 'PopulateUntrackedUploads'.freeze
+  FOLLOW_UP_MIGRATION = "PopulateUntrackedUploads".freeze
 
   class UntrackedFile < ActiveRecord::Base
     include EachBatch
 
-    self.table_name = 'untracked_files_for_uploads'
+    self.table_name = "untracked_files_for_uploads"
   end
 
   def up
@@ -42,6 +42,7 @@ class SchedulePopulateUntrackedUploadsIfNeeded < ActiveRecord::Migration[4.2]
     say "Scheduling #{FOLLOW_UP_MIGRATION} background migration jobs since there are rows in untracked_files_for_uploads."
 
     bulk_queue_background_migration_jobs_by_range(
-      UntrackedFile, FOLLOW_UP_MIGRATION)
+      UntrackedFile, FOLLOW_UP_MIGRATION
+    )
   end
 end

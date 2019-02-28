@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require 'active_record/connection_adapters/abstract_mysql_adapter'
-require 'active_record/connection_adapters/mysql/schema_definitions'
+require "active_record/connection_adapters/abstract_mysql_adapter"
+require "active_record/connection_adapters/mysql/schema_definitions"
 
 # MySQL (5.6) and MariaDB (10.1) are currently supported versions within GitLab,
 # Since they do not support native `json` datatype we force to emulate it as `text`
@@ -13,8 +13,8 @@ if Gitlab::Database.mysql?
         JSON_DATASIZE = 1.megabyte
 
         NATIVE_DATABASE_TYPES.merge!(
-          json: { name: "text", limit: JSON_DATASIZE },
-          jsonb: { name: "text", limit: JSON_DATASIZE }
+          json: {name: "text", limit: JSON_DATASIZE},
+          jsonb: {name: "text", limit: JSON_DATASIZE}
         )
       end
 

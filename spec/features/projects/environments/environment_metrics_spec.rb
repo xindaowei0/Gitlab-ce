@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'Environment > Metrics' do
+describe "Environment > Metrics" do
   include PrometheusHelpers
 
   let(:user) { create(:user) }
@@ -23,11 +23,11 @@ describe 'Environment > Metrics' do
     Timecop.freeze(current_time) { example.run }
   end
 
-  context 'with deployments and related deployable present' do
-    it 'shows metrics' do
-      click_link('See metrics')
+  context "with deployments and related deployable present" do
+    it "shows metrics" do
+      click_link("See metrics")
 
-      expect(page).to have_css('div#prometheus-graphs')
+      expect(page).to have_css("div#prometheus-graphs")
     end
   end
 

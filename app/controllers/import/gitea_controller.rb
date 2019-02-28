@@ -46,12 +46,12 @@ class Import::GiteaController < Import::GithubController
   def provider_auth
     if session[access_token_key].blank? || provider_url.blank?
       redirect_to new_import_gitea_url,
-        alert: 'You need to specify both an Access Token and a Host URL.'
+        alert: "You need to specify both an Access Token and a Host URL."
     end
   end
 
   override :client_options
   def client_options
-    { host: provider_url, api_version: 'v1' }
+    {host: provider_url, api_version: "v1"}
   end
 end

@@ -12,7 +12,7 @@ class Clusters::ApplicationsController < Clusters::BaseController
     head :no_content
   rescue Clusters::Applications::CreateService::InvalidApplicationError
     render_404
-  rescue StandardError
+  rescue
     head :bad_request
   end
 

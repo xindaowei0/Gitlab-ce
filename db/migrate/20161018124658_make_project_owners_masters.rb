@@ -8,7 +8,7 @@ class MakeProjectOwnersMasters < ActiveRecord::Migration[4.2]
 
   def up
     update_column_in_batches(:members, :access_level, 40) do |table, query|
-      query.where(table[:access_level].eq(50).and(table[:source_type].eq('Project')))
+      query.where(table[:access_level].eq(50).and(table[:source_type].eq("Project")))
     end
   end
 

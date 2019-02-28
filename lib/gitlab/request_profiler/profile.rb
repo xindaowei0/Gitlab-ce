@@ -5,7 +5,7 @@ module Gitlab
     class Profile
       attr_reader :name, :time, :request_path
 
-      alias_method :to_param, :name
+      alias to_param name
 
       def self.all
         Dir["#{PROFILES_DIR}/*.html"].map do |path|
@@ -15,7 +15,7 @@ module Gitlab
 
       def self.find(name)
         name_dup = name.dup
-        name_dup << '.html' unless name.end_with?('.html')
+        name_dup << ".html" unless name.end_with?(".html")
 
         file_path = "#{PROFILES_DIR}/#{name_dup}"
         return unless File.exist?(file_path)
@@ -37,7 +37,7 @@ module Gitlab
 
       def set_attributes
         _, path, timestamp = name.split(/(.*)_(\d+)\.html$/)
-        @request_path      = path.tr('|', '/')
+        @request_path      = path.tr("|", "/")
         @time              = Time.at(timestamp.to_i).utc
       end
     end

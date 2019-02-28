@@ -29,7 +29,7 @@ class DashboardController < Dashboard::ApplicationController
   def load_events
     projects =
       if params[:filter] == "starred"
-        ProjectsFinder.new(current_user: current_user, params: { starred: true }).execute
+        ProjectsFinder.new(current_user: current_user, params: {starred: true}).execute
       else
         current_user.authorized_projects
       end

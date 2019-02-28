@@ -5,18 +5,18 @@ module IssuesHelper
     classes = ["issue"]
     classes << "closed" if issue.closed?
     classes << "today" if issue.today?
-    classes.join(' ')
+    classes.join(" ")
   end
 
   # Returns an OpenStruct object suitable for use by <tt>options_from_collection_for_select</tt>
   # to allow filtering issues by an unassigned User or Milestone
   def unassigned_filter
     # Milestone uses :title, Issue uses :name
-    OpenStruct.new(id: 0, title: 'None (backlog)', name: 'Unassigned')
+    OpenStruct.new(id: 0, title: "None (backlog)", name: "Unassigned")
   end
 
   def url_for_issue(issue_iid, project = @project, options = {})
-    return '' if project.nil?
+    return "" if project.nil?
 
     url =
       if options[:internal]
@@ -28,7 +28,7 @@ module IssuesHelper
     # Ensure we return a valid URL to prevent possible XSS.
     URI.parse(url).to_s
   rescue URI::InvalidURIError
-    ''
+    ""
   end
 
   def url_for_tracker_issue(issue_iid, project, options)
@@ -51,20 +51,20 @@ module IssuesHelper
 
   def status_box_class(item)
     if item.try(:expired?)
-      'status-box-expired'
+      "status-box-expired"
     elsif item.try(:merged?)
-      'status-box-mr-merged'
+      "status-box-mr-merged"
     elsif item.closed?
-      'status-box-mr-closed'
+      "status-box-mr-closed"
     elsif item.try(:upcoming?)
-      'status-box-upcoming'
+      "status-box-upcoming"
     else
-      'status-box-open'
+      "status-box-open"
     end
   end
 
   def issue_button_visibility(issue, closed)
-    return 'hidden' if issue_button_hidden?(issue, closed)
+    return "hidden" if issue_button_hidden?(issue, closed)
   end
 
   def issue_button_hidden?(issue, closed)
@@ -72,15 +72,15 @@ module IssuesHelper
   end
 
   def confidential_icon(issue)
-    icon('eye-slash') if issue.confidential?
+    icon("eye-slash") if issue.confidential?
   end
 
   def award_user_list(awards, current_user, limit: 10)
-    names = awards.map do |award|
-      award.user == current_user ? 'You' : award.user.name
-    end
+    names = awards.map { |award|
+      award.user == current_user ? "You" : award.user.name
+    }
 
-    current_user_name = names.delete('You')
+    current_user_name = names.delete("You")
     names = names.insert(0, current_user_name).compact.first(limit)
 
     names << "#{awards.size - names.size} more." if awards.size > names.size
@@ -99,7 +99,7 @@ module IssuesHelper
   end
 
   def awards_sort(awards)
-    awards.sort_by do |award, award_emojis|
+    awards.sort_by { |award, award_emojis|
       if award == "thumbsup"
         0
       elsif award == "thumbsdown"
@@ -107,7 +107,7 @@ module IssuesHelper
       else
         2
       end
-    end.to_h
+    }.to_h
   end
 
   def link_to_discussions_to_resolve(merge_request, single_discussion = nil)
@@ -115,13 +115,13 @@ module IssuesHelper
     link_text << "(discussion #{single_discussion.first_note.id})" if single_discussion
 
     path = if single_discussion
-             Gitlab::UrlBuilder.build(single_discussion.first_note)
-           else
-             project = merge_request.project
-             project_merge_request_path(project, merge_request)
-           end
+      Gitlab::UrlBuilder.build(single_discussion.first_note)
+    else
+      project = merge_request.project
+      project_merge_request_path(project, merge_request)
+    end
 
-    link_to link_text.join(' '), path
+    link_to link_text.join(" "), path
   end
 
   def show_new_issue_link?(project)

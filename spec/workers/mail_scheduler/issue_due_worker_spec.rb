@@ -1,11 +1,11 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe MailScheduler::IssueDueWorker do
-  describe '#perform' do
+  describe "#perform" do
     let(:worker) { described_class.new }
     let(:project) { create(:project) }
 
-    it 'sends emails for open issues due tomorrow in the project specified' do
+    it "sends emails for open issues due tomorrow in the project specified" do
       issue1 = create(:issue, :opened, project: project, due_date: Date.tomorrow)
       issue2 = create(:issue, :opened, project: project, due_date: Date.tomorrow)
       create(:issue, :closed, project: project, due_date: Date.tomorrow) # closed

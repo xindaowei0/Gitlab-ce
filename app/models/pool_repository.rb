@@ -7,10 +7,10 @@ class PoolRepository < ActiveRecord::Base
   include Shardable
   include AfterCommitQueue
 
-  has_one :source_project, class_name: 'Project'
+  has_one :source_project, class_name: "Project"
   validates :source_project, presence: true
 
-  has_many :member_projects, class_name: 'Project'
+  has_many :member_projects, class_name: "Project"
 
   after_create :correct_disk_path
 
@@ -95,7 +95,7 @@ class PoolRepository < ActiveRecord::Base
   def object_pool
     @object_pool ||= Gitlab::Git::ObjectPool.new(
       shard.name,
-      disk_path + '.git',
+      disk_path + ".git",
       source_project.repository.raw,
       source_project.full_path
     )

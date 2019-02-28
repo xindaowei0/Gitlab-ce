@@ -45,7 +45,7 @@ module Projects
       def render_events(events)
         respond_to do |format|
           format.html
-          format.json { render json: { events: events } }
+          format.json { render json: {events: events} }
         end
       end
 

@@ -6,32 +6,32 @@ class Projects::TriggersController < Projects::ApplicationController
   before_action :authorize_admin_trigger!, only: [:edit, :update]
   before_action :trigger, only: [:take_ownership, :edit, :update, :destroy]
 
-  layout 'project_settings'
+  layout "project_settings"
 
   def index
-    redirect_to project_settings_ci_cd_path(@project, anchor: 'js-pipeline-triggers')
+    redirect_to project_settings_ci_cd_path(@project, anchor: "js-pipeline-triggers")
   end
 
   def create
     @trigger = project.triggers.create(trigger_params.merge(owner: current_user))
 
     if @trigger.valid?
-      flash[:notice] = 'Trigger was created successfully.'
+      flash[:notice] = "Trigger was created successfully."
     else
-      flash[:alert] = 'You could not create a new trigger.'
+      flash[:alert] = "You could not create a new trigger."
     end
 
-    redirect_to project_settings_ci_cd_path(@project, anchor: 'js-pipeline-triggers')
+    redirect_to project_settings_ci_cd_path(@project, anchor: "js-pipeline-triggers")
   end
 
   def take_ownership
     if trigger.update(owner: current_user)
-      flash[:notice] = 'Trigger was re-assigned.'
+      flash[:notice] = "Trigger was re-assigned."
     else
-      flash[:alert] = 'You could not take ownership of trigger.'
+      flash[:alert] = "You could not take ownership of trigger."
     end
 
-    redirect_to project_settings_ci_cd_path(@project, anchor: 'js-pipeline-triggers')
+    redirect_to project_settings_ci_cd_path(@project, anchor: "js-pipeline-triggers")
   end
 
   def edit
@@ -39,7 +39,7 @@ class Projects::TriggersController < Projects::ApplicationController
 
   def update
     if trigger.update(trigger_params)
-      redirect_to project_settings_ci_cd_path(@project, anchor: 'js-pipeline-triggers'), notice: 'Trigger was successfully updated.'
+      redirect_to project_settings_ci_cd_path(@project, anchor: "js-pipeline-triggers"), notice: "Trigger was successfully updated."
     else
       render action: "edit"
     end
@@ -52,7 +52,7 @@ class Projects::TriggersController < Projects::ApplicationController
       flash[:alert] = "Could not remove the trigger."
     end
 
-    redirect_to project_settings_ci_cd_path(@project, anchor: 'js-pipeline-triggers'), status: :found
+    redirect_to project_settings_ci_cd_path(@project, anchor: "js-pipeline-triggers"), status: :found
   end
 
   private

@@ -3,18 +3,15 @@
 module Gitlab
   module Checks
     class ProjectCreated < PostPushMessage
-      PROJECT_CREATED = "project_created".freeze
+      PROJECT_CREATED = "project_created"
 
       def message
         <<~MESSAGE
-
-        The private project #{project.full_path} was successfully created.
-
-        To configure the remote, run:
-          git remote add origin #{url_to_repo}
-
-        To view the project, visit:
-          #{project_url}
+          The private project #{project.full_path} was successfully created.
+          To configure the remote, run:
+           git remote add origin #{url_to_repo}
+          To view the project, visit:
+           #{project_url}
 
         MESSAGE
       end

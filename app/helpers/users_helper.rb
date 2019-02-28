@@ -3,17 +3,17 @@
 module UsersHelper
   def user_link(user)
     link_to(user.name, user_path(user),
-            title: user.email,
-            class: 'has-tooltip commit-committer-link')
+      title: user.email,
+      class: "has-tooltip commit-committer-link")
   end
 
   def user_email_help_text(user)
-    return 'We also use email for avatar detection if no avatar is uploaded' unless user.unconfirmed_email.present?
+    return "We also use email for avatar detection if no avatar is uploaded" unless user.unconfirmed_email.present?
 
-    confirmation_link = link_to 'Resend confirmation e-mail', user_confirmation_path(user: { email: @user.unconfirmed_email }), method: :post
+    confirmation_link = link_to "Resend confirmation e-mail", user_confirmation_path(user: {email: @user.unconfirmed_email}), method: :post
 
-    h('Please click the link in the confirmation email before continuing. It was sent to ') +
-      content_tag(:strong) { user.unconfirmed_email } + h('.') +
+    h("Please click the link in the confirmation email before continuing. It was sent to ") +
+      content_tag(:strong) { user.unconfirmed_email } + h(".") +
       content_tag(:p) { confirmation_link }
   end
 
@@ -29,11 +29,11 @@ module UsersHelper
     settings = Gitlab::CurrentSettings.current_application_settings
 
     pattern, options = if settings.user_default_internal_regex_enabled?
-                         regex = settings.user_default_internal_regex_instance
-                         JsRegex.new(regex).to_h.slice(:source, :options).values
-                       end
+      regex = settings.user_default_internal_regex_instance
+      JsRegex.new(regex).to_h.slice(:source, :options).values
+    end
 
-    { user_internal_regex_pattern: pattern, user_internal_regex_options: options }
+    {user_internal_regex_pattern: pattern, user_internal_regex_options: options}
   end
 
   def current_user_menu_items
@@ -57,15 +57,15 @@ module UsersHelper
 
     unless user.association(:status).loaded?
       exception = RuntimeError.new("Status was not preloaded")
-      Gitlab::Sentry.track_exception(exception, extra: { user: user.inspect })
+      Gitlab::Sentry.track_exception(exception, extra: {user: user.inspect})
     end
 
     return unless user.status
 
     content_tag :span,
-                class: 'user-status-emoji has-tooltip',
-                title: user.status.message_html,
-                data: { html: true, placement: 'top' } do
+      class: "user-status-emoji has-tooltip",
+      title: user.status.message_html,
+      data: {html: true, placement: "top"} do
       emoji_icon user.status.emoji
     end
   end
@@ -76,10 +76,10 @@ module UsersHelper
 
   def user_badges_in_admin_section(user)
     [].tap do |badges|
-      badges << { text: s_('AdminUsers|Blocked'), variant: 'danger' } if user.blocked?
-      badges << { text: s_('AdminUsers|Admin'), variant: 'success' } if user.admin?
-      badges << { text: s_('AdminUsers|External'), variant: 'secondary' } if user.external?
-      badges << { text: s_("AdminUsers|It's you!"), variant: nil } if current_user == user
+      badges << {text: s_("AdminUsers|Blocked"), variant: "danger"} if user.blocked?
+      badges << {text: s_("AdminUsers|Admin"), variant: "success"} if user.admin?
+      badges << {text: s_("AdminUsers|External"), variant: "secondary"} if user.external?
+      badges << {text: s_("AdminUsers|It's you!"), variant: nil} if current_user == user
     end
   end
 

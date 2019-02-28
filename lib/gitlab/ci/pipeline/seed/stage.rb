@@ -14,16 +14,16 @@ module Gitlab
             @pipeline = pipeline
             @attributes = attributes
 
-            @builds = attributes.fetch(:builds).map do |attributes|
+            @builds = attributes.fetch(:builds).map { |attributes|
               Seed::Build.new(@pipeline, attributes)
-            end
+            }
           end
 
           def attributes
-            { name: @attributes.fetch(:name),
-              position: @attributes.fetch(:index),
-              pipeline: @pipeline,
-              project: @pipeline.project }
+            {name: @attributes.fetch(:name),
+             position: @attributes.fetch(:index),
+             pipeline: @pipeline,
+             project: @pipeline.project,}
           end
 
           def seeds

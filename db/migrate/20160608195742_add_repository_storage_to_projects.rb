@@ -4,7 +4,7 @@ class AddRepositoryStorageToProjects < ActiveRecord::Migration[4.2]
   disable_ddl_transaction!
 
   def up
-    add_column_with_default(:projects, :repository_storage, :string, default: 'default')
+    add_column_with_default(:projects, :repository_storage, :string, default: "default")
   end
 
   def down

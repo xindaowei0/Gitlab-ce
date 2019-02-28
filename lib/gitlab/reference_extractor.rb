@@ -3,7 +3,7 @@
 module Gitlab
   # Extract possible GFM references from an arbitrary String for further processing.
   class ReferenceExtractor < Banzai::ReferenceExtractor
-    REFERABLES = %i(user issue label milestone merge_request snippet commit commit_range directly_addressed_user epic).freeze
+    REFERABLES = %i[user issue label milestone merge_request snippet commit commit_range directly_addressed_user epic].freeze
     attr_accessor :project, :current_user, :author
 
     def initialize(project, current_user = nil)
@@ -34,7 +34,7 @@ module Gitlab
     end
 
     def issues
-      if project && project.jira_tracker?
+      if project&.jira_tracker?
         if project.issues_enabled?
           @references[:all_issues] ||= references(:external_issue) + references(:issue)
         else
@@ -54,9 +54,9 @@ module Gitlab
     def self.references_pattern
       return @pattern if @pattern
 
-      patterns = REFERABLES.map do |ref|
+      patterns = REFERABLES.map { |ref|
         ref.to_s.classify.constantize.try(:reference_pattern)
-      end
+      }
 
       @pattern = Regexp.union(patterns.compact)
     end

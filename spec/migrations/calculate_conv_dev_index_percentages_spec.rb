@@ -1,7 +1,5 @@
-# encoding: utf-8
-
-require 'spec_helper'
-require Rails.root.join('db', 'post_migrate', '20170803090603_calculate_conv_dev_index_percentages.rb')
+require "spec_helper"
+require Rails.root.join("db", "post_migrate", "20170803090603_calculate_conv_dev_index_percentages.rb")
 
 describe CalculateConvDevIndexPercentages, :delete do
   let(:migration) { described_class.new }
@@ -21,8 +19,8 @@ describe CalculateConvDevIndexPercentages, :delete do
       percentage_service_desk_issues: 0)
   end
 
-  describe '#up' do
-    it 'calculates percentages correctly' do
+  describe "#up" do
+    it "calculates percentages correctly" do
       migration.up
       conv_dev_index.reload
 

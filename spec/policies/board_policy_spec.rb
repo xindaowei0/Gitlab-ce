@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
+require "spec_helper"
 
 describe BoardPolicy do
   let(:user) { create(:user) }
@@ -13,7 +13,7 @@ describe BoardPolicy do
     [
       :read_parent,
       :read_milestone,
-      :read_issue
+      :read_issue,
     ]
   end
 
@@ -25,10 +25,10 @@ describe BoardPolicy do
     permissions.each { |p| is_expected.not_to be_allowed(p) }
   end
 
-  context 'group board' do
+  context "group board" do
     subject { described_class.new(user, group_board) }
 
-    context 'user has access' do
+    context "user has access" do
       before do
         group.add_developer(user)
       end
@@ -38,17 +38,17 @@ describe BoardPolicy do
       end
     end
 
-    context 'user does not have access' do
+    context "user does not have access" do
       it do
         expect_disallowed(*board_permissions)
       end
     end
   end
 
-  context 'project board' do
+  context "project board" do
     subject { described_class.new(user, project_board) }
 
-    context 'user has access' do
+    context "user has access" do
       before do
         project.add_developer(user)
       end
@@ -58,7 +58,7 @@ describe BoardPolicy do
       end
     end
 
-    context 'user does not have access' do
+    context "user does not have access" do
       it do
         expect_disallowed(*board_permissions)
       end

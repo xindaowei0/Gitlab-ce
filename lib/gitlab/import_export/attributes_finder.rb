@@ -11,7 +11,7 @@ module Gitlab
 
       def find(model_object)
         parsed_hash = find_attributes_only(model_object)
-        parsed_hash.empty? ? model_object : { model_object => parsed_hash }
+        parsed_hash.empty? ? model_object : {model_object => parsed_hash}
       end
 
       def parse(model_object)
@@ -21,17 +21,17 @@ module Gitlab
 
       def find_included(value)
         key = key_from_hash(value)
-        @included_attributes[key].nil? ? {} : { only: @included_attributes[key] }
+        @included_attributes[key].nil? ? {} : {only: @included_attributes[key]}
       end
 
       def find_excluded(value)
         key = key_from_hash(value)
-        @excluded_attributes[key].nil? ? {} : { except: @excluded_attributes[key] }
+        @excluded_attributes[key].nil? ? {} : {except: @excluded_attributes[key]}
       end
 
       def find_method(value)
         key = key_from_hash(value)
-        @methods[key].nil? ? {} : { methods: @methods[key] }
+        @methods[key].nil? ? {} : {methods: @methods[key]}
       end
 
       def find_excluded_keys(klass_name)

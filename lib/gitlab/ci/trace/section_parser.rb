@@ -25,7 +25,7 @@ module Gitlab
               byte_start: start_[:marker],
               byte_end: end_[:marker],
               date_start: start_[:timestamp],
-              date_end: end_[:timestamp]
+              date_end: end_[:timestamp],
             }
           end
         end
@@ -59,17 +59,17 @@ module Gitlab
           action = action.to_sym
           timestamp = Time.at(time).utc
           marker = if action == :start
-                     marker_end
-                   else
-                     marker_start
-                   end
+            marker_end
+          else
+            marker_start
+          end
 
           @markers[name] ||= []
           @markers[name] << {
             name: name,
             action: action,
             timestamp: timestamp,
-            marker: marker
+            marker: marker,
           }
         end
 

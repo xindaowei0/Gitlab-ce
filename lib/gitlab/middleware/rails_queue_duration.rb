@@ -7,7 +7,7 @@
 module Gitlab
   module Middleware
     class RailsQueueDuration
-      GITLAB_RAILS_QUEUE_DURATION_KEY = 'GITLAB_RAILS_QUEUE_DURATION'
+      GITLAB_RAILS_QUEUE_DURATION_KEY = "GITLAB_RAILS_QUEUE_DURATION"
 
       def initialize(app)
         @app = app
@@ -15,7 +15,7 @@ module Gitlab
 
       def call(env)
         trans = Gitlab::Metrics.current_transaction
-        proxy_start = env['HTTP_GITLAB_WORKHORSE_PROXY_START'].presence
+        proxy_start = env["HTTP_GITLAB_WORKHORSE_PROXY_START"].presence
         if trans && proxy_start
           # Time in milliseconds since gitlab-workhorse started the request
           duration = Time.now.to_f * 1_000 - proxy_start.to_f / 1_000_000

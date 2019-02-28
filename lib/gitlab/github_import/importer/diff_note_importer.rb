@@ -25,7 +25,7 @@ module Gitlab
             MarkdownText.format(note.note, note.author, author_found)
 
           attributes = {
-            noteable_type: 'MergeRequest',
+            noteable_type: "MergeRequest",
             noteable_id: mr_id,
             project_id: project.id,
             author_id: author_id,
@@ -33,10 +33,10 @@ module Gitlab
             system: false,
             commit_id: note.commit_id,
             line_code: note.line_code,
-            type: 'LegacyDiffNote',
+            type: "LegacyDiffNote",
             created_at: note.created_at,
             updated_at: note.updated_at,
-            st_diff: note.diff_hash.to_yaml
+            st_diff: note.diff_hash.to_yaml,
           }
 
           # It's possible that during an import we'll insert tens of thousands

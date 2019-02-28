@@ -6,5 +6,5 @@ class ProjectDeployToken < ActiveRecord::Base
 
   validates :deploy_token, presence: true
   validates :project, presence: true
-  validates :deploy_token_id, uniqueness: { scope: [:project_id] }
+  validates :deploy_token_id, uniqueness: {scope: [:project_id]}
 end

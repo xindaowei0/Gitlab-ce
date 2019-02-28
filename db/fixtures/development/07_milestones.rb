@@ -1,4 +1,4 @@
-require './spec/support/sidekiq'
+require "./spec/support/sidekiq"
 
 Gitlab::Seeder.quiet do
   Project.all.each do |project|
@@ -10,9 +10,10 @@ Gitlab::Seeder.quiet do
       }
 
       milestone = Milestones::CreateService.new(
-        project, project.team.users.sample, milestone_params).execute
+        project, project.team.users.sample, milestone_params
+      ).execute
 
-      print '.'
+      print "."
     end
   end
 end

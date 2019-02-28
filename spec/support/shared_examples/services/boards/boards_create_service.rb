@@ -1,10 +1,10 @@
-shared_examples 'boards create service' do
-  context 'when parent does not have a board' do
-    it 'creates a new board' do
+shared_examples "boards create service" do
+  context "when parent does not have a board" do
+    it "creates a new board" do
       expect { service.execute }.to change(Board, :count).by(1)
     end
 
-    it 'creates the default lists' do
+    it "creates the default lists" do
       board = service.execute
 
       expect(board.lists.size).to eq 2
@@ -13,12 +13,12 @@ shared_examples 'boards create service' do
     end
   end
 
-  context 'when parent has a board' do
+  context "when parent has a board" do
     before do
       create(:board, parent: parent)
     end
 
-    it 'does not create a new board' do
+    it "does not create a new board" do
       expect(service).to receive(:can_create_board?) { false }
 
       expect { service.execute }.not_to change(parent.boards, :count)

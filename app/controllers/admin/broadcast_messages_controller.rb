@@ -19,7 +19,7 @@ class Admin::BroadcastMessagesController < Admin::ApplicationController
     @broadcast_message = BroadcastMessage.new(broadcast_message_params)
 
     if @broadcast_message.save
-      redirect_to admin_broadcast_messages_path, notice: 'Broadcast Message was successfully created.'
+      redirect_to admin_broadcast_messages_path, notice: "Broadcast Message was successfully created."
     else
       render :index
     end
@@ -27,7 +27,7 @@ class Admin::BroadcastMessagesController < Admin::ApplicationController
 
   def update
     if @broadcast_message.update(broadcast_message_params)
-      redirect_to admin_broadcast_messages_path, notice: 'Broadcast Message was successfully updated.'
+      redirect_to admin_broadcast_messages_path, notice: "Broadcast Message was successfully updated."
     else
       render :edit
     end
@@ -37,14 +37,14 @@ class Admin::BroadcastMessagesController < Admin::ApplicationController
     @broadcast_message.destroy
 
     respond_to do |format|
-      format.html { redirect_back_or_default(default: { action: 'index' }) }
+      format.html { redirect_back_or_default(default: {action: "index"}) }
       format.js { head :ok }
     end
   end
 
   def preview
     broadcast_message = BroadcastMessage.new(broadcast_message_params)
-    render json: { message: render_broadcast_message(broadcast_message) }
+    render json: {message: render_broadcast_message(broadcast_message)}
   end
 
   protected
@@ -54,12 +54,12 @@ class Admin::BroadcastMessagesController < Admin::ApplicationController
   end
 
   def broadcast_message_params
-    params.require(:broadcast_message).permit(%i(
+    params.require(:broadcast_message).permit(%i[
       color
       ends_at
       font
       message
       starts_at
-    ))
+    ])
   end
 end

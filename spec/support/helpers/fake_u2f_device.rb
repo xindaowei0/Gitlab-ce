@@ -7,8 +7,8 @@ class FakeU2fDevice
   end
 
   def respond_to_u2f_registration
-    app_id = @page.evaluate_script('gon.u2f.app_id')
-    challenges = @page.evaluate_script('gon.u2f.challenges')
+    app_id = @page.evaluate_script("gon.u2f.app_id")
+    challenges = @page.evaluate_script("gon.u2f.challenges")
 
     json_response = u2f_device(app_id).register_response(challenges[0])
 
@@ -20,8 +20,8 @@ class FakeU2fDevice
   end
 
   def respond_to_u2f_authentication
-    app_id = @page.evaluate_script('gon.u2f.app_id')
-    challenge = @page.evaluate_script('gon.u2f.challenge')
+    app_id = @page.evaluate_script("gon.u2f.app_id")
+    challenge = @page.evaluate_script("gon.u2f.challenge")
     json_response = u2f_device(app_id).sign_response(challenge)
 
     @page.execute_script("

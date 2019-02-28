@@ -43,16 +43,16 @@ module Gitlab
             project_id: project.id,
             state: state_for(milestone),
             created_at: milestone.created_at,
-            updated_at: milestone.updated_at
+            updated_at: milestone.updated_at,
           }
         end
 
         def state_for(milestone)
-          milestone.state == 'open' ? :active : :closed
+          milestone.state == "open" ? :active : :closed
         end
 
         def each_milestone
-          client.milestones(project.import_source, state: 'all')
+          client.milestones(project.import_source, state: "all")
         end
       end
     end

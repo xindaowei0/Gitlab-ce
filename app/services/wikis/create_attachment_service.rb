@@ -2,7 +2,7 @@
 
 module Wikis
   class CreateAttachmentService < Files::CreateService
-    ATTACHMENT_PATH = 'uploads'.freeze
+    ATTACHMENT_PATH = "uploads"
     MAX_FILENAME_LENGTH = 255
 
     delegate :wiki, to: :project
@@ -29,7 +29,7 @@ module Wikis
       file_name = truncate_file_name(file_name)
       # CommonMark does not allow Urls with whitespaces, so we have to replace them
       # Using the same regex Carrierwave use to replace invalid characters
-      file_name.gsub(CarrierWave::SanitizedFile.sanitize_regexp, '_')
+      file_name.gsub(CarrierWave::SanitizedFile.sanitize_regexp, "_")
     end
 
     def truncate_file_name(file_name)
@@ -47,12 +47,12 @@ module Wikis
     end
 
     def validate_file_name!
-      raise_error('The file name cannot be empty') unless @file_name
+      raise_error("The file name cannot be empty") unless @file_name
     end
 
     def validate_permissions!
       unless can?(current_user, :create_wiki, project)
-        raise_error('You are not allowed to push to the wiki')
+        raise_error("You are not allowed to push to the wiki")
       end
     end
 
@@ -64,7 +64,8 @@ module Wikis
         message: @commit_message,
         branch_name: @branch_name,
         author_email: @author_email,
-        author_name: @author_name)
+        author_name: @author_name
+      )
     end
 
     def commit_result(commit_id)
@@ -72,7 +73,7 @@ module Wikis
         file_name: @file_name,
         file_path: @file_path,
         branch: @branch_name,
-        commit: commit_id
+        commit: commit_id,
       }
     end
   end

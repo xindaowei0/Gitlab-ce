@@ -10,7 +10,7 @@ module Gitlab
     # This is the comand that is run to start a terminal session. Kubernetes
     # expects `command=foo&command=bar, not `command[]=foo&command[]=bar`
     EXEC_COMMAND = URI.encode_www_form(
-      ['sh', '-c', 'bash || sh'].map { |value| ['command', value] }
+      ["sh", "-c", "bash || sh"].map { |value| ["command", value] }
     )
 
     # Filters an array of pods (as returned by the kubernetes API) by their labels
@@ -36,22 +36,26 @@ module Gitlab
 
       return unless containers.present? && pod_name.present? && phase == "Running"
 
-      created_at = DateTime.parse(metadata["creationTimestamp"]) rescue nil
+      created_at = begin
+                     DateTime.parse(metadata["creationTimestamp"])
+                   rescue
+                     nil
+                   end
 
       containers.map do |container|
         {
-          selectors:    { pod: pod_name, container: container["name"] },
-          url:          container_exec_url(api_url, namespace, pod_name, container["name"]),
-          subprotocols: ['channel.k8s.io'],
-          headers:      ::Gitlab::Kubernetes.build_header_hash,
-          created_at:   created_at
+          selectors: {pod: pod_name, container: container["name"]},
+          url: container_exec_url(api_url, namespace, pod_name, container["name"]),
+          subprotocols: ["channel.k8s.io"],
+          headers: ::Gitlab::Kubernetes.build_header_hash,
+          created_at: created_at,
         }
       end
     end
 
     def add_terminal_auth(terminal, token:, max_session_time:, ca_pem: nil)
       terminal[:headers] ||= ::Gitlab::Kubernetes.build_header_hash
-      terminal[:headers]['Authorization'] << "Bearer #{token}"
+      terminal[:headers]["Authorization"] << "Bearer #{token}"
       terminal[:max_session_time] = max_session_time
       terminal[:ca_pem] = ca_pem if ca_pem.present?
     end
@@ -59,26 +63,26 @@ module Gitlab
     def container_exec_url(api_url, namespace, pod_name, container_name)
       url = URI.parse(api_url)
       url.path = [
-        url.path.sub(%r{/+\z}, ''),
-        'api', 'v1',
-        'namespaces', ERB::Util.url_encode(namespace),
-        'pods', ERB::Util.url_encode(pod_name),
-        'exec'
-      ].join('/')
+        url.path.sub(%r{/+\z}, ""),
+        "api", "v1",
+        "namespaces", ERB::Util.url_encode(namespace),
+        "pods", ERB::Util.url_encode(pod_name),
+        "exec",
+      ].join("/")
 
       url.query = {
         container: container_name,
         tty: true,
         stdin: true,
         stdout: true,
-        stderr: true
-      }.to_query + '&' + EXEC_COMMAND
+        stderr: true,
+      }.to_query + "&" + EXEC_COMMAND
 
       case url.scheme
-      when 'http'
-        url.scheme = 'ws'
-      when 'https'
-        url.scheme = 'wss'
+      when "http"
+        url.scheme = "ws"
+      when "https"
+        url.scheme = "wss"
       end
 
       url.to_s
@@ -88,29 +92,29 @@ module Gitlab
       return unless token.present?
 
       config = {
-        apiVersion: 'v1',
+        apiVersion: "v1",
         clusters: [
-          name: 'gitlab-deploy',
+          name: "gitlab-deploy",
           cluster: {
-            server: url
-          }
+            server: url,
+          },
         ],
         contexts: [
-          name: 'gitlab-deploy',
+          name: "gitlab-deploy",
           context: {
-            cluster: 'gitlab-deploy',
+            cluster: "gitlab-deploy",
             namespace: namespace,
-            user: 'gitlab-deploy'
-          }
+            user: "gitlab-deploy",
+          },
         ],
-        'current-context': 'gitlab-deploy',
-        kind: 'Config',
+        'current-context': "gitlab-deploy",
+        kind: "Config",
         users: [
           {
-            name: 'gitlab-deploy',
-            user: { token: token }
-          }
-        ]
+            name: "gitlab-deploy",
+            user: {token: token},
+          },
+        ],
       }
 
       kubeconfig_embed_ca_pem(config, ca_pem) if ca_pem

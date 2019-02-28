@@ -8,10 +8,10 @@ class Epic < ActiveRecord::Base
   end
 
   def self.reference_prefix
-    '&'
+    "&"
   end
 
   def self.reference_prefix_escaped
-    '&amp;'
+    "&amp;"
   end
 end

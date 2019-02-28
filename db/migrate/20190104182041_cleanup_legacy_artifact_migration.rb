@@ -10,19 +10,19 @@ class CleanupLegacyArtifactMigration < ActiveRecord::Migration[5.0]
   class Build < ActiveRecord::Base
     include EachBatch
 
-    self.table_name = 'ci_builds'
+    self.table_name = "ci_builds"
     self.inheritance_column = :_type_disabled
 
     scope :with_legacy_artifacts, -> { where("artifacts_file <> ''") }
   end
 
   def up
-    Gitlab::BackgroundMigration.steal('MigrateLegacyArtifacts')
+    Gitlab::BackgroundMigration.steal("MigrateLegacyArtifacts")
 
     CleanupLegacyArtifactMigration::Build
       .with_legacy_artifacts
       .each_batch(of: 100) do |batch|
-      range = batch.pluck('MIN(id)', 'MAX(id)').first
+      range = batch.pluck("MIN(id)", "MAX(id)").first
 
       Gitlab::BackgroundMigration::MigrateLegacyArtifacts.new.perform(*range)
     end

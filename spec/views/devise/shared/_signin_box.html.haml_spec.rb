@@ -1,7 +1,7 @@
-require 'rails_helper'
+require "rails_helper"
 
-describe 'devise/shared/_signin_box' do
-  describe 'Crowd form' do
+describe "devise/shared/_signin_box" do
+  describe "Crowd form" do
     before do
       stub_devise
       assign(:ldap_servers, [])
@@ -9,18 +9,18 @@ describe 'devise/shared/_signin_box' do
       allow(view).to receive(:captcha_enabled?).and_return(false)
     end
 
-    it 'is shown when Crowd is enabled' do
+    it "is shown when Crowd is enabled" do
       enable_crowd
 
       render
 
-      expect(rendered).to have_selector('#crowd form')
+      expect(rendered).to have_selector("#crowd form")
     end
 
-    it 'is not shown when Crowd is disabled' do
+    it "is not shown when Crowd is disabled" do
       render
 
-      expect(rendered).not_to have_selector('#crowd')
+      expect(rendered).not_to have_selector("#crowd")
     end
   end
 
@@ -34,6 +34,6 @@ describe 'devise/shared/_signin_box' do
     allow(view).to receive(:form_based_providers).and_return([:crowd])
     allow(view).to receive(:crowd_enabled?).and_return(true)
     allow(view).to receive(:omniauth_authorize_path).with(:user, :crowd)
-      .and_return('/crowd')
+      .and_return("/crowd")
   end
 end

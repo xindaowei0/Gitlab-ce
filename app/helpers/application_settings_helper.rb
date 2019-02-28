@@ -3,11 +3,11 @@
 module ApplicationSettingsHelper
   extend self
 
-  delegate  :allow_signup?,
-            :gravatar_enabled?,
-            :password_authentication_enabled_for_web?,
-            :akismet_enabled?,
-            to: :'Gitlab::CurrentSettings.current_application_settings'
+  delegate :allow_signup?,
+    :gravatar_enabled?,
+    :password_authentication_enabled_for_web?,
+    :akismet_enabled?,
+    to: :'Gitlab::CurrentSettings.current_application_settings'
 
   def user_oauth_applications?
     Gitlab::CurrentSettings.user_oauth_applications
@@ -19,10 +19,10 @@ module ApplicationSettingsHelper
 
   def enabled_protocol
     case Gitlab::CurrentSettings.enabled_git_access_protocol
-    when 'http'
+    when "http"
       Gitlab.config.gitlab.protocol
-    when 'ssh'
-      'ssh'
+    when "ssh"
+      "ssh"
     end
   end
 
@@ -31,16 +31,16 @@ module ApplicationSettingsHelper
   end
 
   def ssh_enabled?
-    all_protocols_enabled? || enabled_protocol == 'ssh'
+    all_protocols_enabled? || enabled_protocol == "ssh"
   end
 
   def http_enabled?
-    all_protocols_enabled? || Gitlab::CurrentSettings.enabled_git_access_protocol == 'http'
+    all_protocols_enabled? || Gitlab::CurrentSettings.enabled_git_access_protocol == "http"
   end
 
   def enabled_project_button(project, protocol)
     case protocol
-    when 'ssh'
+    when "ssh"
       ssh_clone_button(project, append_link: false)
     else
       http_clone_button(project, append_link: false)
@@ -52,15 +52,15 @@ module ApplicationSettingsHelper
   def restricted_level_checkboxes(help_block_id, checkbox_name, options = {})
     Gitlab::VisibilityLevel.values.map do |level|
       checked = restricted_visibility_levels(true).include?(level)
-      css_class = checked ? 'active' : ''
+      css_class = checked ? "active" : ""
       tag_name = "application_setting_visibility_level_#{level}"
 
       label_tag(tag_name, class: css_class) do
         check_box_tag(checkbox_name, level, checked,
-                      autocomplete: 'off',
-                      'aria-describedby' => help_block_id,
-                      'class' => options[:class],
-                      id: tag_name) + visibility_level_icon(level) + visibility_level_label(level)
+          :autocomplete => "off",
+          "aria-describedby" => help_block_id,
+          "class" => options[:class],
+          :id => tag_name) + visibility_level_icon(level) + visibility_level_label(level)
       end
     end
   end
@@ -70,15 +70,15 @@ module ApplicationSettingsHelper
   def import_sources_checkboxes(help_block_id, options = {})
     Gitlab::ImportSources.options.map do |name, source|
       checked = Gitlab::CurrentSettings.import_sources.include?(source)
-      css_class = checked ? 'active' : ''
-      checkbox_name = 'application_setting[import_sources][]'
+      css_class = checked ? "active" : ""
+      checkbox_name = "application_setting[import_sources][]"
 
       label_tag(name, class: css_class) do
         check_box_tag(checkbox_name, source, checked,
-                      autocomplete: 'off',
-                      'aria-describedby' => help_block_id,
-                      'class' => options[:class],
-                      id: name.tr(' ', '_')) + name
+          :autocomplete => "off",
+          "aria-describedby" => help_block_id,
+          "class" => options[:class],
+          :id => name.tr(" ", "_")) + name
       end
     end
   end
@@ -86,35 +86,35 @@ module ApplicationSettingsHelper
   def oauth_providers_checkboxes
     button_based_providers.map do |source|
       disabled = Gitlab::CurrentSettings.disabled_oauth_sign_in_sources.include?(source.to_s)
-      css_class = ['btn']
-      css_class << 'active' unless disabled
-      checkbox_name = 'application_setting[enabled_oauth_sign_in_sources][]'
+      css_class = ["btn"]
+      css_class << "active" unless disabled
+      checkbox_name = "application_setting[enabled_oauth_sign_in_sources][]"
       name = Gitlab::Auth::OAuth::Provider.label_for(source)
 
-      label_tag(checkbox_name, class: css_class.join(' ')) do
+      label_tag(checkbox_name, class: css_class.join(" ")) do
         check_box_tag(checkbox_name, source, !disabled,
-                      autocomplete: 'off',
-                      id: name.tr(' ', '_')) + name
+          autocomplete: "off",
+          id: name.tr(" ", "_")) + name
       end
     end
   end
 
   def key_restriction_options_for_select(type)
-    bit_size_options = Gitlab::SSHPublicKey.supported_sizes(type).map do |bits|
+    bit_size_options = Gitlab::SSHPublicKey.supported_sizes(type).map { |bits|
       ["Must be at least #{bits} bits", bits]
-    end
+    }
 
     [
-      ['Are allowed', 0],
+      ["Are allowed", 0],
       *bit_size_options,
-      ['Are forbidden', ApplicationSetting::FORBIDDEN_KEY_VALUE]
+      ["Are forbidden", ApplicationSetting::FORBIDDEN_KEY_VALUE],
     ]
   end
 
   def repository_storages_options_for_select(selected)
-    options = Gitlab.config.repositories.storages.map do |name, storage|
-      ["#{name} - #{storage['gitaly_address']}", name]
-    end
+    options = Gitlab.config.repositories.storages.map { |name, storage|
+      ["#{name} - #{storage["gitaly_address"]}", name]
+    }
 
     options_for_select(options, selected)
   end
@@ -233,7 +233,7 @@ module ApplicationSettingsHelper
       :diff_max_patch_bytes,
       :commit_email_hostname,
       :protected_ci_variables,
-      :local_markdown_version
+      :local_markdown_version,
     ]
   end
 

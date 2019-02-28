@@ -1,4 +1,4 @@
-require 'active_record/fixtures'
+require "active_record/fixtures"
 
 namespace :gitlab do
   namespace :backup do
@@ -23,16 +23,16 @@ namespace :gitlab do
     end
 
     # Restore backup of GitLab system
-    desc 'GitLab | Restore a previously created backup'
+    desc "GitLab | Restore a previously created backup"
     task restore: :gitlab_environment do
       warn_user_is_not_gitlab
 
       backup = Backup::Manager.new(progress)
       backup.unpack
 
-      unless backup.skipped?('db')
+      unless backup.skipped?("db")
         begin
-          unless ENV['force'] == 'yes'
+          unless ENV["force"] == "yes"
             warning = <<-MSG.strip_heredoc
               Before restoring the database, we will remove all existing
               tables to avoid future upgrade problems. Be aware that if you have
@@ -41,31 +41,31 @@ namespace :gitlab do
             MSG
             puts warning.color(:red)
             ask_to_continue
-            puts 'Removing all tables. Press `Ctrl-C` within 5 seconds to abort'.color(:yellow)
+            puts "Removing all tables. Press `Ctrl-C` within 5 seconds to abort".color(:yellow)
             sleep(5)
           end
 
           # Drop all tables Load the schema to ensure we don't have any newer tables
           # hanging out from a failed upgrade
-          puts_time 'Cleaning the database ... '.color(:blue)
-          Rake::Task['gitlab:db:drop_tables'].invoke
-          puts_time 'done'.color(:green)
-          Rake::Task['gitlab:backup:db:restore'].invoke
+          puts_time "Cleaning the database ... ".color(:blue)
+          Rake::Task["gitlab:db:drop_tables"].invoke
+          puts_time "done".color(:green)
+          Rake::Task["gitlab:backup:db:restore"].invoke
         rescue Gitlab::TaskAbortedByUserError
           puts "Quitting...".color(:red)
           exit 1
         end
       end
 
-      Rake::Task['gitlab:backup:repo:restore'].invoke unless backup.skipped?('repositories')
-      Rake::Task['gitlab:backup:uploads:restore'].invoke unless backup.skipped?('uploads')
-      Rake::Task['gitlab:backup:builds:restore'].invoke unless backup.skipped?('builds')
-      Rake::Task['gitlab:backup:artifacts:restore'].invoke unless backup.skipped?('artifacts')
-      Rake::Task["gitlab:backup:pages:restore"].invoke unless backup.skipped?('pages')
-      Rake::Task['gitlab:backup:lfs:restore'].invoke unless backup.skipped?('lfs')
-      Rake::Task['gitlab:backup:registry:restore'].invoke unless backup.skipped?('registry')
-      Rake::Task['gitlab:shell:setup'].invoke
-      Rake::Task['cache:clear'].invoke
+      Rake::Task["gitlab:backup:repo:restore"].invoke unless backup.skipped?("repositories")
+      Rake::Task["gitlab:backup:uploads:restore"].invoke unless backup.skipped?("uploads")
+      Rake::Task["gitlab:backup:builds:restore"].invoke unless backup.skipped?("builds")
+      Rake::Task["gitlab:backup:artifacts:restore"].invoke unless backup.skipped?("artifacts")
+      Rake::Task["gitlab:backup:pages:restore"].invoke unless backup.skipped?("pages")
+      Rake::Task["gitlab:backup:lfs:restore"].invoke unless backup.skipped?("lfs")
+      Rake::Task["gitlab:backup:registry:restore"].invoke unless backup.skipped?("registry")
+      Rake::Task["gitlab:shell:setup"].invoke
+      Rake::Task["cache:clear"].invoke
 
       backup.cleanup
     end
@@ -74,7 +74,7 @@ namespace :gitlab do
       task create: :gitlab_environment do
         puts_time "Dumping repositories ...".color(:blue)
 
-        if ENV["SKIP"] && ENV["SKIP"].include?("repositories")
+        if ENV["SKIP"]&.include?("repositories")
           puts_time "[SKIPPED]".color(:cyan)
         else
           Backup::Repository.new(progress).dump
@@ -93,7 +93,7 @@ namespace :gitlab do
       task create: :gitlab_environment do
         puts_time "Dumping database ... ".color(:blue)
 
-        if ENV["SKIP"] && ENV["SKIP"].include?("db")
+        if ENV["SKIP"]&.include?("db")
           puts_time "[SKIPPED]".color(:cyan)
         else
           Backup::Database.new(progress).dump
@@ -112,7 +112,7 @@ namespace :gitlab do
       task create: :gitlab_environment do
         puts_time "Dumping builds ... ".color(:blue)
 
-        if ENV["SKIP"] && ENV["SKIP"].include?("builds")
+        if ENV["SKIP"]&.include?("builds")
           puts_time "[SKIPPED]".color(:cyan)
         else
           Backup::Builds.new(progress).dump
@@ -131,7 +131,7 @@ namespace :gitlab do
       task create: :gitlab_environment do
         puts_time "Dumping uploads ... ".color(:blue)
 
-        if ENV["SKIP"] && ENV["SKIP"].include?("uploads")
+        if ENV["SKIP"]&.include?("uploads")
           puts_time "[SKIPPED]".color(:cyan)
         else
           Backup::Uploads.new(progress).dump
@@ -150,7 +150,7 @@ namespace :gitlab do
       task create: :gitlab_environment do
         puts_time "Dumping artifacts ... ".color(:blue)
 
-        if ENV["SKIP"] && ENV["SKIP"].include?("artifacts")
+        if ENV["SKIP"]&.include?("artifacts")
           puts_time "[SKIPPED]".color(:cyan)
         else
           Backup::Artifacts.new(progress).dump
@@ -169,7 +169,7 @@ namespace :gitlab do
       task create: :gitlab_environment do
         puts_time "Dumping pages ... ".color(:blue)
 
-        if ENV["SKIP"] && ENV["SKIP"].include?("pages")
+        if ENV["SKIP"]&.include?("pages")
           puts_time "[SKIPPED]".color(:cyan)
         else
           Backup::Pages.new(progress).dump
@@ -188,7 +188,7 @@ namespace :gitlab do
       task create: :gitlab_environment do
         puts_time "Dumping lfs objects ... ".color(:blue)
 
-        if ENV["SKIP"] && ENV["SKIP"].include?("lfs")
+        if ENV["SKIP"]&.include?("lfs")
           puts_time "[SKIPPED]".color(:cyan)
         else
           Backup::Lfs.new(progress).dump
@@ -208,7 +208,7 @@ namespace :gitlab do
         puts_time "Dumping container registry images ... ".color(:blue)
 
         if Gitlab.config.registry.enabled
-          if ENV["SKIP"] && ENV["SKIP"].include?("registry")
+          if ENV["SKIP"]&.include?("registry")
             puts_time "[SKIPPED]".color(:cyan)
           else
             Backup::Registry.new(progress).dump
@@ -236,10 +236,10 @@ namespace :gitlab do
     end
 
     def progress
-      if ENV['CRON']
+      if ENV["CRON"]
         # We need an object we can say 'puts' and 'print' to; let's use a
         # StringIO.
-        require 'stringio'
+        require "stringio"
         StringIO.new
       else
         $stdout

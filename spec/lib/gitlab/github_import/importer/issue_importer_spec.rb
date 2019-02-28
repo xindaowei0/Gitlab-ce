@@ -1,34 +1,34 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::GithubImport::Importer::IssueImporter, :clean_gitlab_redis_cache do
   let(:project) { create(:project) }
   let(:client) { double(:client) }
   let(:user) { create(:user) }
   let(:milestone) { create(:milestone, project: project) }
-  let(:created_at) { Time.new(2017, 1, 1, 12, 00) }
+  let(:created_at) { Time.new(2017, 1, 1, 12, 0o0) }
   let(:updated_at) { Time.new(2017, 1, 1, 12, 15) }
 
   let(:issue) do
     Gitlab::GithubImport::Representation::Issue.new(
       iid: 42,
-      title: 'My Issue',
-      description: 'This is my issue',
+      title: "My Issue",
+      description: "This is my issue",
       milestone_number: 1,
       state: :opened,
       assignees: [
-        Gitlab::GithubImport::Representation::User.new(id: 4, login: 'alice'),
-        Gitlab::GithubImport::Representation::User.new(id: 5, login: 'bob')
+        Gitlab::GithubImport::Representation::User.new(id: 4, login: "alice"),
+        Gitlab::GithubImport::Representation::User.new(id: 5, login: "bob"),
       ],
       label_names: %w[bug],
-      author: Gitlab::GithubImport::Representation::User.new(id: 4, login: 'alice'),
+      author: Gitlab::GithubImport::Representation::User.new(id: 4, login: "alice"),
       created_at: created_at,
       updated_at: updated_at,
       pull_request: false
     )
   end
 
-  describe '.import_if_issue' do
-    it 'imports an issuable if it is a regular issue' do
+  describe ".import_if_issue" do
+    it "imports an issuable if it is a regular issue" do
       importer = double(:importer)
 
       expect(described_class)
@@ -41,7 +41,7 @@ describe Gitlab::GithubImport::Importer::IssueImporter, :clean_gitlab_redis_cach
       described_class.import_if_issue(issue, project, client)
     end
 
-    it 'does not import the issuable if it is a pull request' do
+    it "does not import the issuable if it is a pull request" do
       expect(issue).to receive(:pull_request?).and_return(true)
 
       expect(described_class).not_to receive(:new)
@@ -50,10 +50,10 @@ describe Gitlab::GithubImport::Importer::IssueImporter, :clean_gitlab_redis_cach
     end
   end
 
-  describe '#execute' do
+  describe "#execute" do
     let(:importer) { described_class.new(issue, project, client) }
 
-    it 'creates the issue and assignees' do
+    it "creates the issue and assignees" do
       expect(importer)
         .to receive(:create_issue)
         .and_return(10)
@@ -70,7 +70,7 @@ describe Gitlab::GithubImport::Importer::IssueImporter, :clean_gitlab_redis_cach
     end
   end
 
-  describe '#create_issue' do
+  describe "#create_issue" do
     let(:importer) { described_class.new(issue, project, client) }
 
     before do
@@ -80,8 +80,8 @@ describe Gitlab::GithubImport::Importer::IssueImporter, :clean_gitlab_redis_cach
         .and_return(milestone.id)
     end
 
-    context 'when the issue author could be found' do
-      it 'creates the issue with the found author as the issue author' do
+    context "when the issue author could be found" do
+      it "creates the issue with the found author as the issue author" do
         allow(importer.user_finder)
           .to receive(:author_id_for)
           .with(issue)
@@ -92,14 +92,14 @@ describe Gitlab::GithubImport::Importer::IssueImporter, :clean_gitlab_redis_cach
           .with(
             {
               iid: 42,
-              title: 'My Issue',
+              title: "My Issue",
               author_id: user.id,
               project_id: project.id,
-              description: 'This is my issue',
+              description: "This is my issue",
               milestone_id: milestone.id,
               state: :opened,
               created_at: created_at,
-              updated_at: updated_at
+              updated_at: updated_at,
             },
             project.issues
           )
@@ -109,8 +109,8 @@ describe Gitlab::GithubImport::Importer::IssueImporter, :clean_gitlab_redis_cach
       end
     end
 
-    context 'when the issue author could not be found' do
-      it 'creates the issue with the project creator as the issue author' do
+    context "when the issue author could not be found" do
+      it "creates the issue with the project creator as the issue author" do
         allow(importer.user_finder)
           .to receive(:author_id_for)
           .with(issue)
@@ -121,14 +121,14 @@ describe Gitlab::GithubImport::Importer::IssueImporter, :clean_gitlab_redis_cach
           .with(
             {
               iid: 42,
-              title: 'My Issue',
+              title: "My Issue",
               author_id: project.creator_id,
               project_id: project.id,
               description: "*Created by: alice*\n\nThis is my issue",
               milestone_id: milestone.id,
               state: :opened,
               created_at: created_at,
-              updated_at: updated_at
+              updated_at: updated_at,
             },
             project.issues
           )
@@ -138,8 +138,8 @@ describe Gitlab::GithubImport::Importer::IssueImporter, :clean_gitlab_redis_cach
       end
     end
 
-    context 'when the import fails due to a foreign key error' do
-      it 'does not raise any errors' do
+    context "when the import fails due to a foreign key error" do
+      it "does not raise any errors" do
         allow(importer.user_finder)
           .to receive(:author_id_for)
           .with(issue)
@@ -147,13 +147,13 @@ describe Gitlab::GithubImport::Importer::IssueImporter, :clean_gitlab_redis_cach
 
         expect(importer)
           .to receive(:insert_and_return_id)
-          .and_raise(ActiveRecord::InvalidForeignKey, 'invalid foreign key')
+          .and_raise(ActiveRecord::InvalidForeignKey, "invalid foreign key")
 
         expect { importer.create_issue }.not_to raise_error
       end
     end
 
-    it 'produces a valid Issue' do
+    it "produces a valid Issue" do
       allow(importer.user_finder)
         .to receive(:author_id_for)
         .with(issue)
@@ -164,7 +164,7 @@ describe Gitlab::GithubImport::Importer::IssueImporter, :clean_gitlab_redis_cach
       expect(project.issues.take).to be_valid
     end
 
-    it 'returns the ID of the created issue' do
+    it "returns the ID of the created issue" do
       allow(importer.user_finder)
         .to receive(:author_id_for)
         .with(issue)
@@ -174,8 +174,8 @@ describe Gitlab::GithubImport::Importer::IssueImporter, :clean_gitlab_redis_cach
     end
   end
 
-  describe '#create_assignees' do
-    it 'inserts the issue assignees in bulk' do
+  describe "#create_assignees" do
+    it "inserts the issue assignees in bulk" do
       importer = described_class.new(issue, project, client)
 
       allow(importer.user_finder)
@@ -192,7 +192,7 @@ describe Gitlab::GithubImport::Importer::IssueImporter, :clean_gitlab_redis_cach
         .to receive(:bulk_insert)
         .with(
           IssueAssignee.table_name,
-          [{ issue_id: 1, user_id: 4 }, { issue_id: 1, user_id: 5 }]
+          [{issue_id: 1, user_id: 4}, {issue_id: 1, user_id: 5}]
         )
 
       importer.create_assignees(1)

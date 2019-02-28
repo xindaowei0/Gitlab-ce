@@ -15,7 +15,7 @@ module Banzai
           Filter::RedactorFilter,
           Filter::RelativeLinkFilter,
           Filter::IssuableStateFilter,
-          Filter::SuggestionFilter
+          Filter::SuggestionFilter,
         ]
       end
 

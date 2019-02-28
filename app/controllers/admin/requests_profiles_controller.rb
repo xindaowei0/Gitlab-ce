@@ -13,7 +13,7 @@ class Admin::RequestsProfilesController < Admin::ApplicationController
     if profile
       render html: profile.content.html_safe
     else
-      redirect_to admin_requests_profiles_path, alert: 'Profile not found'
+      redirect_to admin_requests_profiles_path, alert: "Profile not found"
     end
   end
 end

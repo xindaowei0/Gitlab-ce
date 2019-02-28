@@ -1,4 +1,4 @@
-require_relative 'devise_helpers'
+require_relative "devise_helpers"
 
 module LoginHelpers
   include DeviseHelpers
@@ -58,7 +58,7 @@ module LoginHelpers
     click_link "Sign out"
     @current_user = nil
 
-    expect(page).to have_button('Sign in')
+    expect(page).to have_button("Sign in")
   end
 
   private
@@ -72,7 +72,7 @@ module LoginHelpers
 
     fill_in "user_login", with: user.email
     fill_in "user_password", with: "12345678"
-    check 'user_remember_me' if remember
+    check "user_remember_me" if remember
 
     click_button "Sign in"
   end
@@ -80,9 +80,9 @@ module LoginHelpers
   def login_via(provider, user, uid, remember_me: false)
     mock_auth_hash(provider, uid, user.email)
     visit new_user_session_path
-    expect(page).to have_content('Sign in with')
+    expect(page).to have_content("Sign in with")
 
-    check 'remember_me' if remember_me
+    check "remember_me" if remember_me
 
     click_link "oauth-login-#{provider}"
   end
@@ -94,51 +94,51 @@ module LoginHelpers
       provider: provider,
       uid: uid,
       info: {
-        name: 'mockuser',
+        name: "mockuser",
         email: email,
-        image: 'mock_user_thumbnail_url'
+        image: "mock_user_thumbnail_url",
       },
       credentials: {
-        token: 'mock_token',
-        secret: 'mock_secret'
+        token: "mock_token",
+        secret: "mock_secret",
       },
       extra: {
         raw_info: {
           info: {
-            name: 'mockuser',
+            name: "mockuser",
             email: email,
-            image: 'mock_user_thumbnail_url'
-          }
+            image: "mock_user_thumbnail_url",
+          },
         },
         response_object: {
-          document: saml_xml(saml_response)
-        }
-      }
+          document: saml_xml(saml_response),
+        },
+      },
     })
-    Rails.application.env_config['omniauth.auth'] = OmniAuth.config.mock_auth[provider.to_sym]
+    Rails.application.env_config["omniauth.auth"] = OmniAuth.config.mock_auth[provider.to_sym]
   end
 
   def saml_xml(raw_saml_response)
-    return '' if raw_saml_response.blank?
+    return "" if raw_saml_response.blank?
 
     XMLSecurity::SignedDocument.new(raw_saml_response, [])
   end
 
   def mock_saml_config
-    OpenStruct.new(name: 'saml', label: 'saml', args: {
-      assertion_consumer_service_url: 'https://localhost:3443/users/auth/saml/callback',
-      idp_cert_fingerprint: '26:43:2C:47:AF:F0:6B:D0:07:9C:AD:A3:74:FE:5D:94:5F:4E:9E:52',
-      idp_sso_target_url: 'https://idp.example.com/sso/saml',
-      issuer: 'https://localhost:3443/',
-      name_identifier_format: 'urn:oasis:names:tc:SAML:2.0:nameid-format:transient'
+    OpenStruct.new(name: "saml", label: "saml", args: {
+      assertion_consumer_service_url: "https://localhost:3443/users/auth/saml/callback",
+      idp_cert_fingerprint: "26:43:2C:47:AF:F0:6B:D0:07:9C:AD:A3:74:FE:5D:94:5F:4E:9E:52",
+      idp_sso_target_url: "https://idp.example.com/sso/saml",
+      issuer: "https://localhost:3443/",
+      name_identifier_format: "urn:oasis:names:tc:SAML:2.0:nameid-format:transient",
     })
   end
 
   def mock_saml_config_with_upstream_two_factor_authn_contexts
     config = mock_saml_config
-    config.args[:upstream_two_factor_authn_contexts] = %w(urn:oasis:names:tc:SAML:2.0:ac:classes:CertificateProtectedTransport
+    config.args[:upstream_two_factor_authn_contexts] = %w[urn:oasis:names:tc:SAML:2.0:ac:classes:CertificateProtectedTransport
                                                           urn:oasis:names:tc:SAML:2.0:ac:classes:SecondFactorOTPSMS
-                                                          urn:oasis:names:tc:SAML:2.0:ac:classes:SecondFactorIGTOKEN)
+                                                          urn:oasis:names:tc:SAML:2.0:ac:classes:SecondFactorIGTOKEN]
     config
   end
 
@@ -146,15 +146,15 @@ module LoginHelpers
     env = env_from_context(context)
 
     set_devise_mapping(context: context)
-    env['omniauth.auth'] = OmniAuth.config.mock_auth[provider.to_sym]
+    env["omniauth.auth"] = OmniAuth.config.mock_auth[provider.to_sym]
   end
 
   def stub_omniauth_failure(strategy, message_key, exception = nil)
     env = @request.env
 
-    env['omniauth.error'] = exception
-    env['omniauth.error.type'] = message_key.to_sym
-    env['omniauth.error.strategy'] = strategy
+    env["omniauth.error"] = exception
+    env["omniauth.error.type"] = message_key.to_sym
+    env["omniauth.error.strategy"] = strategy
   end
 
   def stub_omniauth_saml_config(messages, context: Rails.application)
@@ -163,7 +163,7 @@ module LoginHelpers
     routes.disable_clear_and_finalize = true
     routes.formatter.clear
     routes.draw do
-      post '/users/auth/saml' => 'omniauth_callbacks#saml'
+      post "/users/auth/saml" => "omniauth_callbacks#saml"
     end
     saml_config = messages.key?(:providers) ? messages[:providers].first : mock_saml_config
     allow(Gitlab::Auth::OAuth::Provider).to receive_messages(providers: [:saml], config_for: saml_config)
@@ -174,11 +174,11 @@ module LoginHelpers
   def stub_saml_authorize_path_helpers
     allow_any_instance_of(ActionDispatch::Routing::RoutesProxy)
       .to receive(:user_saml_omniauth_authorize_path)
-      .and_return('/users/auth/saml')
+      .and_return("/users/auth/saml")
     allow(Devise::OmniAuth::UrlHelpers)
       .to receive(:omniauth_authorize_path)
       .with(:user, "saml")
-      .and_return('/users/auth/saml')
+      .and_return("/users/auth/saml")
   end
 
   def stub_omniauth_config(messages)
@@ -186,10 +186,10 @@ module LoginHelpers
   end
 
   def stub_basic_saml_config
-    allow(Gitlab::Auth::Saml::Config).to receive_messages({ options: { name: 'saml', args: {} } })
+    allow(Gitlab::Auth::Saml::Config).to receive_messages({options: {name: "saml", args: {}}})
   end
 
   def stub_saml_group_config(groups)
-    allow(Gitlab::Auth::Saml::Config).to receive_messages({ options: { name: 'saml', groups_attribute: 'groups', external_groups: groups, args: {} } })
+    allow(Gitlab::Auth::Saml::Config).to receive_messages({options: {name: "saml", groups_attribute: "groups", external_groups: groups, args: {}}})
   end
 end

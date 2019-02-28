@@ -36,7 +36,7 @@ module Gitlab
 
         {
           driver_name: parsed.host,
-          options: parse_query(parsed.query)
+          options: parse_query(parsed.query),
         }
       end
       private_class_method :parse_connection_string

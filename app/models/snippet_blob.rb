@@ -15,7 +15,7 @@ class SnippetBlob
     snippet.file_name
   end
 
-  alias_method :path, :name
+  alias path name
 
   def size
     data.bytesize

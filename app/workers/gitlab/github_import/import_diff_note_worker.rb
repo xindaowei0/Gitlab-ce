@@ -18,7 +18,7 @@ module Gitlab
       end
 
       def counter_description
-        'The number of imported GitHub pull request review comments'
+        "The number of imported GitHub pull request review comments"
       end
     end
   end

@@ -21,7 +21,7 @@ module Ci
     def size
       entry.metadata[:size]
     end
-    alias_method :external_size, :size
+    alias external_size size
 
     def data
       "Build artifact #{path}"
@@ -38,13 +38,13 @@ module Ci
     def external_url(project, job)
       return unless external_link?(job)
 
-      url_project_path = project.full_path.partition('/').last
+      url_project_path = project.full_path.partition("/").last
 
       artifact_path = [
-        '-', url_project_path, '-',
-        'jobs', job.id,
-        'artifacts', path
-      ].join('/')
+        "-", url_project_path, "-",
+        "jobs", job.id,
+        "artifacts", path,
+      ].join("/")
 
       "#{project.pages_group_url}/#{artifact_path}"
     end

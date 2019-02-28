@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe ContainerRepositoryEntity do
   let(:entity) do
@@ -9,7 +9,7 @@ describe ContainerRepositoryEntity do
   set(:user) { create(:user) }
   set(:repository) { create(:container_repository, project: project) }
 
-  let(:request) { double('request') }
+  let(:request) { double("request") }
 
   subject { entity.as_json }
 
@@ -19,22 +19,22 @@ describe ContainerRepositoryEntity do
     allow(request).to receive(:current_user).and_return(user)
   end
 
-  it 'exposes required informations' do
+  it "exposes required informations" do
     expect(subject).to include(:id, :path, :location, :tags_path)
   end
 
-  context 'when user can manage repositories' do
+  context "when user can manage repositories" do
     before do
       project.add_developer(user)
     end
 
-    it 'exposes destroy_path' do
+    it "exposes destroy_path" do
       expect(subject).to include(:destroy_path)
     end
   end
 
-  context 'when user cannot manage repositories' do
-    it 'does not expose destroy_path' do
+  context "when user cannot manage repositories" do
+    it "does not expose destroy_path" do
       expect(subject).not_to include(:destroy_path)
     end
   end

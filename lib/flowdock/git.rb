@@ -1,13 +1,14 @@
 # frozen_string_literal: true
-require 'flowdock'
-require 'flowdock/git/builder'
+
+require "flowdock"
+require "flowdock/git/builder"
 
 module Flowdock
   class Git
     TokenError = Class.new(StandardError)
 
     DEFAULT_PERMANENT_REFS = [
-      Regexp.new('refs/heads/master')
+      Regexp.new("refs/heads/master"),
     ].freeze
 
     class << self
@@ -55,8 +56,7 @@ module Flowdock
                        repo_url: @repo_url,
                        repo_name: @repo_name,
                        permanent_refs: @permanent_refs,
-                       tags: tags
-                      ).to_hashes
+                       tags: tags).to_hashes
     end
 
     # Flowdock tags attached to the push notification

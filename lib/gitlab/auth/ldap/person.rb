@@ -19,11 +19,11 @@ module Gitlab
         end
 
         def self.find_by_dn(dn, adapter)
-          adapter.user('dn', dn)
+          adapter.user("dn", dn)
         end
 
         def self.find_by_email(email, adapter)
-          email_fields = adapter.config.attributes['email']
+          email_fields = adapter.config.attributes["email"]
 
           adapter.user(email_fields, email)
         end
@@ -34,11 +34,11 @@ module Gitlab
 
         def self.ldap_attributes(config)
           [
-            'dn',
+            "dn",
             config.uid,
-            *config.attributes['name'],
-            *config.attributes['email'],
-            *config.attributes['username']
+            *config.attributes["name"],
+            *config.attributes["email"],
+            *config.attributes["username"],
           ].compact.uniq
         end
 

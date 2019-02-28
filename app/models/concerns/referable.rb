@@ -20,7 +20,7 @@ module Referable
   #
   # Returns a String
   def to_reference(_from = nil, full:)
-    ''
+    ""
   end
 
   def reference_link_text(from = nil)
@@ -52,7 +52,7 @@ module Referable
     #
     # Returns a String
     def reference_prefix
-      ''
+      ""
     end
 
     # Regexp pattern used to match references to this object

@@ -5,7 +5,7 @@ module Gitlab
     class InlineDiffMarkdownMarker < Gitlab::StringRangeMarker
       MARKDOWN_SYMBOLS = {
         addition: "+",
-        deletion: "-"
+        deletion: "-",
       }.freeze
 
       def mark(line_inline_diffs, mode: nil)

@@ -3,7 +3,7 @@
 module Gitlab
   class Logger < ::Logger
     def self.file_name
-      file_name_noext + '.log'
+      file_name_noext + ".log"
     end
 
     def self.debug(message)
@@ -23,16 +23,16 @@ module Gitlab
     end
 
     def self.read_latest
-      path = self.full_log_path
+      path = full_log_path
 
       return [] unless File.readable?(path)
 
-      tail_output, _ = Gitlab::Popen.popen(%W(tail -n 2000 #{path}))
+      tail_output, _ = Gitlab::Popen.popen(%W[tail -n 2000 #{path}])
       tail_output.split("\n")
     end
 
     def self.build
-      Gitlab::SafeRequestStore[self.cache_key] ||= new(self.full_log_path)
+      Gitlab::SafeRequestStore[cache_key] ||= new(full_log_path)
     end
 
     def self.full_log_path
@@ -40,7 +40,7 @@ module Gitlab
     end
 
     def self.cache_key
-      'logger:'.freeze + self.full_log_path.to_s
+      "logger:" + full_log_path.to_s
     end
   end
 end

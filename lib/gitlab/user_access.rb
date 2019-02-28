@@ -20,9 +20,9 @@ module Gitlab
       return false unless can_access_git?
 
       permission_cache[action] =
-        permission_cache.fetch(action) do
+        permission_cache.fetch(action) {
           user.can?(action, project)
-        end
+        }
     end
 
     def cannot_do_action?(action)
@@ -99,7 +99,7 @@ module Gitlab
     end
 
     def can_access_git?
-      user && user.can?(:access_git)
+      user&.can?(:access_git)
     end
 
     def protected_branch_accessible_to?(ref, action:)
@@ -107,7 +107,8 @@ module Gitlab
         ref, user,
         project: project,
         action: action,
-        protected_refs: project.protected_branches)
+        protected_refs: project.protected_branches
+      )
     end
 
     def protected_tag_accessible_to?(ref, action:)
@@ -115,7 +116,8 @@ module Gitlab
         ref, user,
         project: project,
         action: action,
-        protected_refs: project.protected_tags)
+        protected_refs: project.protected_tags
+      )
     end
 
     request_cache def protected?(kind, project, ref)

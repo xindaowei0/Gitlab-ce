@@ -7,12 +7,12 @@ module Import
 
     def execute(access_params, provider)
       unless authorized?
-        return error('This namespace has already been taken! Please choose another one.', :unprocessable_entity)
+        return error("This namespace has already been taken! Please choose another one.", :unprocessable_entity)
       end
 
       project = Gitlab::LegacyGithubImport::ProjectCreator
-                  .new(repo, project_name, target_namespace, current_user, access_params, type: provider)
-                  .execute(extra_project_attrs)
+        .new(repo, project_name, target_namespace, current_user, access_params, type: provider)
+        .execute(extra_project_attrs)
 
       if project.persisted?
         success(project)

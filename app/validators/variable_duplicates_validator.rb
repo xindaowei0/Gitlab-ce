@@ -10,9 +10,9 @@ class VariableDuplicatesValidator < ActiveModel::EachValidator
     return if record.errors.include?(:"#{attribute}.key")
 
     if options[:scope]
-      scoped = value.group_by do |variable|
+      scoped = value.group_by { |variable|
         Array(options[:scope]).map { |attr| variable.send(attr) } # rubocop:disable GitlabSecurity/PublicSend
-      end
+      }
       scoped.each_value { |scope| validate_duplicates(record, attribute, scope) }
     else
       validate_duplicates(record, attribute, value)

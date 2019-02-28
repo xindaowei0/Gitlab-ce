@@ -58,9 +58,9 @@ module Gitlab
         request = Gitaly::GetInfoAttributesRequest.new(repository: @gitaly_repo)
 
         response = GitalyClient.call(@storage, :repository_service, :get_info_attributes, request, timeout: GitalyClient.fast_timeout)
-        response.each_with_object([]) do |message, attributes|
+        response.each_with_object([]) { |message, attributes|
           attributes << message.attributes
-        end.join
+        }.join
       end
 
       def fetch_remote(remote, ssh_auth:, forced:, no_tags:, timeout:, prune: true)
@@ -368,7 +368,7 @@ module Gitlab
           timeout: timeout
         )
 
-        File.open(save_path, 'wb') do |f|
+        File.open(save_path, "wb") do |f|
           response.each do |message|
             f.write(message.data)
           end
@@ -379,8 +379,8 @@ module Gitlab
 
       def gitaly_repo_stream_request(file_path, rpc_name, request_class, timeout)
         request = request_class.new(repository: @gitaly_repo)
-        enum = Enumerator.new do |y|
-          File.open(file_path, 'rb') do |f|
+        enum = Enumerator.new { |y|
+          File.open(file_path, "rb") do |f|
             while data = f.read(MAX_MSG_SIZE)
               request.data = data
 
@@ -388,7 +388,7 @@ module Gitlab
               request = request_class.new
             end
           end
-        end
+        }
 
         GitalyClient.call(
           @storage,

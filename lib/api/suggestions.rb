@@ -5,13 +5,13 @@ module API
     before { authenticate! }
 
     resource :suggestions do
-      desc 'Apply suggestion patch in the Merge Request it was created' do
+      desc "Apply suggestion patch in the Merge Request it was created" do
         success Entities::Suggestion
       end
       params do
-        requires :id, type: String, desc: 'The suggestion ID'
+        requires :id, type: String, desc: "The suggestion ID"
       end
-      put ':id/apply' do
+      put ":id/apply" do
         suggestion = Suggestion.find_by_id(params[:id])
 
         not_found! unless suggestion

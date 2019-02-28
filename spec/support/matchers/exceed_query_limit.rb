@@ -23,10 +23,10 @@ module ExceedQueryLimitHelpers
 
   def actual_count
     @actual_count ||= if @query
-                        recorder.log.select { |recorded| recorded =~ @query }.size
-                      else
-                        recorder.count
-                      end
+      recorder.log.select { |recorded| recorded =~ @query }.size
+    else
+      recorder.count
+    end
   end
 
   def recorder
@@ -43,7 +43,7 @@ module ExceedQueryLimitHelpers
       extra_queries = @recorder.log.reject { |query| counts[query] -= 1 unless counts[query].zero? }
       extra_queries_display = count_queries(extra_queries).map { |query, count| "[#{count}] #{query}" }
 
-      (['Extra queries:'] + extra_queries_display).join("\n\n")
+      (["Extra queries:"] + extra_queries_display).join("\n\n")
     else
       @recorder.log_message
     end
@@ -59,7 +59,7 @@ module ExceedQueryLimitHelpers
   end
 
   def failure_message
-    threshold_message = threshold > 0 ? " (+#{@threshold})" : ''
+    threshold_message = threshold > 0 ? " (+#{@threshold})" : ""
     counts = "#{expected_count}#{threshold_message}"
     "Expected a maximum of #{counts} queries, got #{actual_count}:\n\n#{log_message}"
   end

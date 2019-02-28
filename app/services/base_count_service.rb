@@ -35,13 +35,13 @@ class BaseCountService
   end
 
   def cache_key
-    raise NotImplementedError, 'cache_key must be implemented and return a String'
+    raise NotImplementedError, "cache_key must be implemented and return a String"
   end
 
   # subclasses can override to add any specific options, such as
   #   super.merge({ expires_in: 5.minutes })
   def cache_options
-    { raw: raw? }
+    {raw: raw?}
   end
 
   def update_cache_for_key(key, &block)

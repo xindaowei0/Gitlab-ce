@@ -3,7 +3,7 @@ class RenameMoreReservedProjectNames < ActiveRecord::Migration[4.2]
 
   DOWNTIME = false
 
-  KNOWN_PATHS = %w(artifacts graphs refs badges).freeze
+  KNOWN_PATHS = %w[artifacts graphs refs badges].freeze
 
   def up
     reserved_projects.each_slice(100) do |slice|
@@ -20,8 +20,8 @@ class RenameMoreReservedProjectNames < ActiveRecord::Migration[4.2]
   def reserved_projects
     Project.unscoped
       .includes(:namespace)
-      .where('EXISTS (SELECT 1 FROM namespaces WHERE projects.namespace_id = namespaces.id)')
-      .where('projects.path' => KNOWN_PATHS)
+      .where("EXISTS (SELECT 1 FROM namespaces WHERE projects.namespace_id = namespaces.id)")
+      .where("projects.path" => KNOWN_PATHS)
   end
 
   def route_exists?(full_path)

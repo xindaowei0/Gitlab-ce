@@ -7,8 +7,8 @@ class EnsureLockVersionHasNoDefault < ActiveRecord::Migration[4.2]
     change_column_default :issues, :lock_version, nil
     change_column_default :merge_requests, :lock_version, nil
 
-    execute('UPDATE issues SET lock_version = 1 WHERE lock_version = 0')
-    execute('UPDATE merge_requests SET lock_version = 1 WHERE lock_version = 0')
+    execute("UPDATE issues SET lock_version = 1 WHERE lock_version = 0")
+    execute("UPDATE merge_requests SET lock_version = 1 WHERE lock_version = 0")
   end
 
   def down

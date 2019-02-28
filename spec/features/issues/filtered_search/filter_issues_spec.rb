@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'Filter issues', :js do
+describe "Filter issues", :js do
   include FilteredSearchHelpers
 
   let(:project) { create(:project) }
@@ -9,17 +9,17 @@ describe 'Filter issues', :js do
   #
   # When the name is longer, the filtered search input can end up scrolling
   # horizontally, and PhantomJS can't handle it.
-  let(:user) { create(:user, name: 'Ann') }
-  let(:user2) { create(:user, name: 'jane') }
+  let(:user) { create(:user, name: "Ann") }
+  let(:user2) { create(:user, name: "jane") }
 
-  let!(:bug_label) { create(:label, project: project, title: 'bug') }
-  let!(:caps_sensitive_label) { create(:label, project: project, title: 'CaPs') }
+  let!(:bug_label) { create(:label, project: project, title: "bug") }
+  let!(:caps_sensitive_label) { create(:label, project: project, title: "CaPs") }
   let!(:multiple_words_label) { create(:label, project: project, title: "Two words") }
   let!(:milestone) { create(:milestone, title: "8", project: project, start_date: 2.days.ago) }
 
   def expect_no_issues_list
-    page.within '.issues-list' do
-      expect(page).to have_no_selector('.issue')
+    page.within ".issues-list" do
+      expect(page).to have_no_selector(".issue")
     end
   end
 
@@ -62,8 +62,8 @@ describe 'Filter issues', :js do
     visit project_issues_path(project)
   end
 
-  it 'filters by all available tokens' do
-    search_term = 'issue'
+  it "filters by all available tokens" do
+    search_term = "issue"
 
     input_filtered_search("assignee:@#{user.username} author:@#{user.username} label:~#{caps_sensitive_label.title} milestone:%#{milestone.title} #{search_term}")
 
@@ -73,15 +73,15 @@ describe 'Filter issues', :js do
       assignee_token(user.name),
       author_token(user.name),
       label_token(caps_sensitive_label.title),
-      milestone_token(milestone.title)
+      milestone_token(milestone.title),
     ])
     expect_issues_list_count(1)
     expect_filtered_search_input(search_term)
   end
 
-  describe 'filter issues by author' do
-    context 'only author' do
-      it 'filters issues by searched author' do
+  describe "filter issues by author" do
+    context "only author" do
+      it "filters issues by searched author" do
         input_filtered_search("author:@#{user.username}")
 
         wait_for_requests
@@ -93,9 +93,9 @@ describe 'Filter issues', :js do
     end
   end
 
-  describe 'filter issues by assignee' do
-    context 'only assignee' do
-      it 'filters issues by searched assignee' do
+  describe "filter issues by assignee" do
+    context "only assignee" do
+      it "filters issues by searched assignee" do
         input_filtered_search("assignee:@#{user.username}")
 
         wait_for_requests
@@ -105,26 +105,26 @@ describe 'Filter issues', :js do
         expect_filtered_search_input_empty
       end
 
-      it 'filters issues by no assignee' do
-        input_filtered_search('assignee:none')
+      it "filters issues by no assignee" do
+        input_filtered_search("assignee:none")
 
-        expect_tokens([assignee_token('None')])
+        expect_tokens([assignee_token("None")])
         expect_issues_list_count(3)
         expect_filtered_search_input_empty
       end
 
-      it 'filters issues by invalid assignee' do
-        skip('to be tested, issue #26546')
+      it "filters issues by invalid assignee" do
+        skip("to be tested, issue #26546")
       end
 
-      it 'filters issues by multiple assignees' do
+      it "filters issues by multiple assignees" do
         create(:issue, project: project, author: user, assignees: [user2, user])
 
         input_filtered_search("assignee:@#{user.username} assignee:@#{user2.username}")
 
         expect_tokens([
           assignee_token(user.name),
-          assignee_token(user2.name)
+          assignee_token(user2.name),
         ])
 
         expect_issues_list_count(1)
@@ -133,9 +133,9 @@ describe 'Filter issues', :js do
     end
   end
 
-  describe 'filter issues by label' do
-    context 'only label' do
-      it 'filters issues by searched label' do
+  describe "filter issues by label" do
+    context "only label" do
+      it "filters issues by searched label" do
         input_filtered_search("label:~#{bug_label.title}")
 
         expect_tokens([label_token(bug_label.title)])
@@ -143,26 +143,26 @@ describe 'Filter issues', :js do
         expect_filtered_search_input_empty
       end
 
-      it 'filters issues by no label' do
-        input_filtered_search('label:none')
+      it "filters issues by no label" do
+        input_filtered_search("label:none")
 
-        expect_tokens([label_token('None', false)])
+        expect_tokens([label_token("None", false)])
         expect_issues_list_count(4)
         expect_filtered_search_input_empty
       end
 
-      it 'filters issues by multiple labels' do
+      it "filters issues by multiple labels" do
         input_filtered_search("label:~#{bug_label.title} label:~#{caps_sensitive_label.title}")
 
         expect_tokens([
           label_token(bug_label.title),
-          label_token(caps_sensitive_label.title)
+          label_token(caps_sensitive_label.title),
         ])
         expect_issues_list_count(1)
         expect_filtered_search_input_empty
       end
 
-      it 'filters issues by label containing special characters' do
+      it "filters issues by label containing special characters" do
         special_label = create(:label, project: project, title: '!@#{$%^&*()-+[]<>?/:{}|\}')
         special_issue = create(:issue, title: "Issue with special character label", project: project)
         special_issue.labels << special_label
@@ -174,8 +174,8 @@ describe 'Filter issues', :js do
         expect_filtered_search_input_empty
       end
 
-      it 'does not show issues for unused labels' do
-        new_label = create(:label, project: project, title: 'new_label')
+      it "does not show issues for unused labels" do
+        new_label = create(:label, project: project, title: "new_label")
 
         input_filtered_search("label:~#{new_label.title}")
 
@@ -185,8 +185,8 @@ describe 'Filter issues', :js do
       end
     end
 
-    context 'label with multiple words' do
-      it 'special characters' do
+    context "label with multiple words" do
+      it "special characters" do
         special_multiple_label = create(:label, project: project, title: "Utmost |mp0rt@nce")
         special_multiple_issue = create(:issue, title: "Issue with special character multiple words label", project: project)
         special_multiple_issue.labels << special_multiple_label
@@ -202,7 +202,7 @@ describe 'Filter issues', :js do
         expect_filtered_search_input_empty
       end
 
-      it 'single quotes' do
+      it "single quotes" do
         input_filtered_search("label:~'#{multiple_words_label.title}'")
 
         expect_issues_list_count(1)
@@ -210,7 +210,7 @@ describe 'Filter issues', :js do
         expect_filtered_search_input_empty
       end
 
-      it 'double quotes' do
+      it "double quotes" do
         input_filtered_search("label:~\"#{multiple_words_label.title}\"")
 
         expect_tokens([label_token("\"#{multiple_words_label.title}\"")])
@@ -218,7 +218,7 @@ describe 'Filter issues', :js do
         expect_filtered_search_input_empty
       end
 
-      it 'single quotes containing double quotes' do
+      it "single quotes containing double quotes" do
         double_quotes_label = create(:label, project: project, title: 'won"t fix')
         double_quotes_label_issue = create(:issue, title: "Issue with double quotes label", project: project)
         double_quotes_label_issue.labels << double_quotes_label
@@ -230,7 +230,7 @@ describe 'Filter issues', :js do
         expect_filtered_search_input_empty
       end
 
-      it 'double quotes containing single quotes' do
+      it "double quotes containing single quotes" do
         single_quotes_label = create(:label, project: project, title: "won't fix")
         single_quotes_label_issue = create(:issue, title: "Issue with single quotes label", project: project)
         single_quotes_label_issue.labels << single_quotes_label
@@ -243,9 +243,9 @@ describe 'Filter issues', :js do
       end
     end
 
-    context 'multiple labels with other filters' do
-      it 'filters issues by searched label, label2, author, assignee, milestone and text' do
-        search_term = 'bug'
+    context "multiple labels with other filters" do
+      it "filters issues by searched label, label2, author, assignee, milestone and text" do
+        search_term = "bug"
 
         input_filtered_search("label:~#{bug_label.title} label:~#{caps_sensitive_label.title} author:@#{user.username} assignee:@#{user.username} milestone:%#{milestone.title} #{search_term}")
 
@@ -256,16 +256,16 @@ describe 'Filter issues', :js do
           label_token(caps_sensitive_label.title),
           author_token(user.name),
           assignee_token(user.name),
-          milestone_token(milestone.title)
+          milestone_token(milestone.title),
         ])
         expect_issues_list_count(1)
         expect_filtered_search_input(search_term)
       end
     end
 
-    context 'issue label clicked' do
-      it 'filters and displays in search bar' do
-        find('.issues-list .issue .issuable-main-info .issuable-info a .badge', text: multiple_words_label.title).click
+    context "issue label clicked" do
+      it "filters and displays in search bar" do
+        find(".issues-list .issue .issuable-main-info .issuable-info a .badge", text: multiple_words_label.title).click
 
         expect_issues_list_count(1)
         expect_tokens([label_token("\"#{multiple_words_label.title}\"")])
@@ -274,9 +274,9 @@ describe 'Filter issues', :js do
     end
   end
 
-  describe 'filter issues by milestone' do
-    context 'only milestone' do
-      it 'filters issues by searched milestone' do
+  describe "filter issues by milestone" do
+    context "only milestone" do
+      it "filters issues by searched milestone" do
         input_filtered_search("milestone:%#{milestone.title}")
 
         expect_tokens([milestone_token(milestone.title)])
@@ -284,35 +284,35 @@ describe 'Filter issues', :js do
         expect_filtered_search_input_empty
       end
 
-      it 'filters issues by no milestone' do
+      it "filters issues by no milestone" do
         input_filtered_search("milestone:none")
 
-        expect_tokens([milestone_token('None', false)])
+        expect_tokens([milestone_token("None", false)])
         expect_issues_list_count(3)
         expect_filtered_search_input_empty
       end
 
-      it 'filters issues by upcoming milestones' do
+      it "filters issues by upcoming milestones" do
         create(:milestone, project: project, due_date: 1.month.from_now) do |future_milestone|
           create(:issue, project: project, milestone: future_milestone, author: user)
         end
 
         input_filtered_search("milestone:upcoming")
 
-        expect_tokens([milestone_token('Upcoming', false)])
+        expect_tokens([milestone_token("Upcoming", false)])
         expect_issues_list_count(1)
         expect_filtered_search_input_empty
       end
 
-      it 'filters issues by started milestones' do
+      it "filters issues by started milestones" do
         input_filtered_search("milestone:started")
 
-        expect_tokens([milestone_token('Started', false)])
+        expect_tokens([milestone_token("Started", false)])
         expect_issues_list_count(5)
         expect_filtered_search_input_empty
       end
 
-      it 'filters issues by milestone containing special characters' do
+      it "filters issues by milestone containing special characters" do
         special_milestone = create(:milestone, title: '!@\#{$%^&*()}', project: project)
         create(:issue, project: project, milestone: special_milestone)
 
@@ -323,8 +323,8 @@ describe 'Filter issues', :js do
         expect_filtered_search_input_empty
       end
 
-      it 'does not show issues for unused milestones' do
-        new_milestone = create(:milestone, title: 'new', project: project)
+      it "does not show issues for unused milestones" do
+        new_milestone = create(:milestone, title: "new", project: project)
 
         input_filtered_search("milestone:%#{new_milestone.title}")
 
@@ -335,33 +335,33 @@ describe 'Filter issues', :js do
     end
   end
 
-  describe 'filter issues by text' do
-    context 'only text' do
-      it 'filters issues by searched text' do
-        search = 'Bug'
+  describe "filter issues by text" do
+    context "only text" do
+      it "filters issues by searched text" do
+        search = "Bug"
         input_filtered_search(search)
 
         expect_issues_list_count(4)
         expect_filtered_search_input(search)
       end
 
-      it 'filters issues by multiple searched text' do
-        search = 'Bug report'
+      it "filters issues by multiple searched text" do
+        search = "Bug report"
         input_filtered_search(search)
 
         expect_issues_list_count(3)
         expect_filtered_search_input(search)
       end
 
-      it 'filters issues by case insensitive searched text' do
-        search = 'bug report'
+      it "filters issues by case insensitive searched text" do
+        search = "bug report"
         input_filtered_search(search)
 
         expect_issues_list_count(3)
         expect_filtered_search_input(search)
       end
 
-      it 'filters issues by searched text containing single quotes' do
+      it "filters issues by searched text containing single quotes" do
         issue = create(:issue, project: project, author: user, title: "issue with 'single quotes'")
 
         search = "'single quotes'"
@@ -372,7 +372,7 @@ describe 'Filter issues', :js do
         expect(page).to have_content(issue.title)
       end
 
-      it 'filters issues by searched text containing double quotes' do
+      it "filters issues by searched text containing double quotes" do
         issue = create(:issue, project: project, author: user, title: "issue with \"double quotes\"")
 
         search = '"double quotes"'
@@ -383,7 +383,7 @@ describe 'Filter issues', :js do
         expect(page).to have_content(issue.title)
       end
 
-      it 'filters issues by searched text containing special characters' do
+      it "filters issues by searched text containing special characters" do
         issue = create(:issue, project: project, author: user, title: "issue with !@\#{$%^&*()-+")
 
         search = '!@#{$%^&*()-+'
@@ -394,8 +394,8 @@ describe 'Filter issues', :js do
         expect(page).to have_content(issue.title)
       end
 
-      it 'does not show any issues' do
-        search = 'testing'
+      it "does not show any issues" do
+        search = "testing"
         input_filtered_search(search)
 
         expect_no_issues_list
@@ -403,77 +403,77 @@ describe 'Filter issues', :js do
       end
     end
 
-    context 'searched text with other filters' do
-      it 'filters issues by searched text, author, text, assignee, text, label1, text, label2, text, milestone and text' do
+    context "searched text with other filters" do
+      it "filters issues by searched text, author, text, assignee, text, label1, text, label2, text, milestone and text" do
         input_filtered_search("bug author:@#{user.username} report label:~#{bug_label.title} label:~#{caps_sensitive_label.title} milestone:%#{milestone.title} foo")
 
         expect_issues_list_count(1)
-        expect_filtered_search_input('bug report foo')
+        expect_filtered_search_input("bug report foo")
       end
     end
 
-    context 'sorting' do
-      it 'sorts by created date' do
+    context "sorting" do
+      it "sorts by created date" do
         new_issue = create(:issue,
-          title: '3 days ago',
+          title: "3 days ago",
           project: project,
           author: user,
           created_at: 3.days.ago)
 
         create(:issue,
-          title: '5 days ago',
+          title: "5 days ago",
           project: project,
           author: user,
           created_at: 5.days.ago)
 
-        input_filtered_search('days ago')
+        input_filtered_search("days ago")
 
         expect_issues_list_count(2)
 
-        sort_toggle = find('.filter-dropdown-container .dropdown')
+        sort_toggle = find(".filter-dropdown-container .dropdown")
         sort_toggle.click
 
-        find('.filter-dropdown-container .dropdown-menu li a', text: 'Created date').click
+        find(".filter-dropdown-container .dropdown-menu li a", text: "Created date").click
         wait_for_requests
 
-        expect(find('.issues-list .issue:first-of-type .issue-title-text a')).to have_content(new_issue.title)
+        expect(find(".issues-list .issue:first-of-type .issue-title-text a")).to have_content(new_issue.title)
       end
     end
   end
 
-  describe 'switching issue states' do
-    let!(:closed_issue) { create(:issue, :closed, project: project, title: 'closed bug') }
+  describe "switching issue states" do
+    let!(:closed_issue) { create(:issue, :closed, project: project, title: "closed bug") }
 
     before do
-      input_filtered_search('bug')
+      input_filtered_search("bug")
 
       # This ensures that the search is performed
       expect_issues_list_count(4, 1)
     end
 
-    it 'maintains filter' do
+    it "maintains filter" do
       # Closed
       find('.issues-state-filters [data-state="closed"]').click
       wait_for_requests
 
-      expect(page).to have_selector('.issues-list .issue', count: 1)
+      expect(page).to have_selector(".issues-list .issue", count: 1)
       expect(page).to have_link(closed_issue.title)
 
       # Opened
       find('.issues-state-filters [data-state="opened"]').click
       wait_for_requests
 
-      expect(page).to have_selector('.issues-list .issue', count: 4)
+      expect(page).to have_selector(".issues-list .issue", count: 4)
 
       # All
       find('.issues-state-filters [data-state="all"]').click
       wait_for_requests
 
-      expect(page).to have_selector('.issues-list .issue', count: 5)
+      expect(page).to have_selector(".issues-list .issue", count: 5)
     end
   end
 
-  describe 'RSS feeds' do
+  describe "RSS feeds" do
     let(:group) { create(:group) }
     let(:project) { create(:project, group: group) }
 
@@ -481,19 +481,19 @@ describe 'Filter issues', :js do
       group.add_developer(user)
     end
 
-    shared_examples 'updates atom feed link' do |type|
+    shared_examples "updates atom feed link" do |type|
       it "for #{type}" do
         visit path
 
-        link = find_link('Subscribe to RSS feed')
+        link = find_link("Subscribe to RSS feed")
         params = CGI.parse(URI.parse(link[:href]).query)
         auto_discovery_link = find('link[type="application/atom+xml"]', visible: false)
         auto_discovery_params = CGI.parse(URI.parse(auto_discovery_link[:href]).query)
 
         expected = {
-          'feed_token' => [user.feed_token],
-          'milestone_title' => [milestone.title],
-          'assignee_id' => [user.id.to_s]
+          "feed_token" => [user.feed_token],
+          "milestone_title" => [milestone.title],
+          "assignee_id" => [user.id.to_s],
         }
 
         expect(params).to include(expected)
@@ -501,48 +501,48 @@ describe 'Filter issues', :js do
       end
     end
 
-    it_behaves_like 'updates atom feed link', :project do
+    it_behaves_like "updates atom feed link", :project do
       let(:path) { project_issues_path(project, milestone_title: milestone.title, assignee_id: user.id) }
     end
 
-    it_behaves_like 'updates atom feed link', :group do
+    it_behaves_like "updates atom feed link", :group do
       let(:path) { issues_group_path(group, milestone_title: milestone.title, assignee_id: user.id) }
     end
 
-    it 'updates atom feed link for group issues' do
+    it "updates atom feed link for group issues" do
       visit issues_group_path(group, milestone_title: milestone.title, assignee_id: user.id)
       link = find('.nav-controls a[title="Subscribe to RSS feed"]', visible: false)
       params = CGI.parse(URI.parse(link[:href]).query)
       auto_discovery_link = find('link[type="application/atom+xml"]', visible: false)
       auto_discovery_params = CGI.parse(URI.parse(auto_discovery_link[:href]).query)
 
-      expect(params).to include('feed_token' => [user.feed_token])
-      expect(params).to include('milestone_title' => [milestone.title])
-      expect(params).to include('assignee_id' => [user.id.to_s])
-      expect(auto_discovery_params).to include('feed_token' => [user.feed_token])
-      expect(auto_discovery_params).to include('milestone_title' => [milestone.title])
-      expect(auto_discovery_params).to include('assignee_id' => [user.id.to_s])
+      expect(params).to include("feed_token" => [user.feed_token])
+      expect(params).to include("milestone_title" => [milestone.title])
+      expect(params).to include("assignee_id" => [user.id.to_s])
+      expect(auto_discovery_params).to include("feed_token" => [user.feed_token])
+      expect(auto_discovery_params).to include("milestone_title" => [milestone.title])
+      expect(auto_discovery_params).to include("assignee_id" => [user.id.to_s])
     end
   end
 
-  context 'URL has a trailing slash' do
+  context "URL has a trailing slash" do
     before do
       visit "#{project_issues_path(project)}/"
     end
 
-    it 'milestone dropdown loads milestones' do
+    it "milestone dropdown loads milestones" do
       input_filtered_search("milestone:", submit: false)
 
-      within('#js-dropdown-milestone') do
-        expect(page).to have_selector('.filter-dropdown .filter-dropdown-item', count: 1)
+      within("#js-dropdown-milestone") do
+        expect(page).to have_selector(".filter-dropdown .filter-dropdown-item", count: 1)
       end
     end
 
-    it 'label dropdown load labels' do
+    it "label dropdown load labels" do
       input_filtered_search("label:", submit: false)
 
-      within('#js-dropdown-label') do
-        expect(page).to have_selector('.filter-dropdown .filter-dropdown-item', count: 3)
+      within("#js-dropdown-label") do
+        expect(page).to have_selector(".filter-dropdown .filter-dropdown-item", count: 3)
       end
     end
   end

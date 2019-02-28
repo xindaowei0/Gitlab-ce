@@ -21,10 +21,10 @@ module Gitlab
     def self.whitelist(issue_url)
       return unless enable_whitelist?
 
-      unless issue_url.start_with?('https://')
+      unless issue_url.start_with?("https://")
         raise(
           ArgumentError,
-          'You must provide a valid issue URL in order to whitelist a block of code'
+          "You must provide a valid issue URL in order to whitelist a block of code"
         )
       end
 

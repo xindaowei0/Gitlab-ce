@@ -3,8 +3,8 @@ require "spec_helper"
 describe "projects/imports/new.html.haml" do
   let(:user) { create(:user) }
 
-  context 'when import fails' do
-    let(:project) { create(:project_empty_repo, :import_failed, import_type: :gitlab_project, import_source: '/var/opt/gitlab/gitlab-rails/shared/tmp/project_exports/uploads/t.tar.gz', import_url: nil) }
+  context "when import fails" do
+    let(:project) { create(:project_empty_repo, :import_failed, import_type: :gitlab_project, import_source: "/var/opt/gitlab/gitlab-rails/shared/tmp/project_exports/uploads/t.tar.gz", import_url: nil) }
 
     before do
       project.import_state.update(last_error: '<a href="http://googl.com">Foo</a>')
@@ -17,7 +17,7 @@ describe "projects/imports/new.html.haml" do
 
       render
 
-      expect(rendered).not_to have_link('Foo', href: "http://googl.com")
+      expect(rendered).not_to have_link("Foo", href: "http://googl.com")
     end
   end
 end

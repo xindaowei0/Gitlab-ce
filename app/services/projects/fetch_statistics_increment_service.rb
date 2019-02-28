@@ -15,10 +15,10 @@ module Projects
       SQL
 
       increment_fetch_count_sql += if Gitlab::Database.postgresql?
-                                     "ON CONFLICT (project_id, date) DO UPDATE SET fetch_count = #{table_name}.fetch_count + 1"
-                                   else
-                                     "ON DUPLICATE KEY UPDATE fetch_count = #{table_name}.fetch_count + 1"
-                                   end
+        "ON CONFLICT (project_id, date) DO UPDATE SET fetch_count = #{table_name}.fetch_count + 1"
+      else
+        "ON DUPLICATE KEY UPDATE fetch_count = #{table_name}.fetch_count + 1"
+      end
 
       ActiveRecord::Base.connection.execute(increment_fetch_count_sql)
     end

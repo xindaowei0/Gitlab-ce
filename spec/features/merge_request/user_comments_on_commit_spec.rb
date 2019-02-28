@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'User comments on a commit', :js do
+describe "User comments on a commit", :js do
   include MergeRequestDiffHelpers
   include RepoHelpers
 
@@ -15,5 +15,5 @@ describe 'User comments on a commit', :js do
     visit(project_commit_path(project, sample_commit.id))
   end
 
-  include_examples 'comment on merge request file'
+  include_examples "comment on merge request file"
 end

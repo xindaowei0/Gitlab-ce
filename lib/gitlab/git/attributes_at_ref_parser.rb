@@ -7,7 +7,7 @@ module Gitlab
       delegate :attributes, to: :@parser
 
       def initialize(repository, ref)
-        blob = repository.blob_at(ref, '.gitattributes')
+        blob = repository.blob_at(ref, ".gitattributes")
 
         @parser = AttributesParser.new(blob&.data)
       end

@@ -7,12 +7,12 @@ module API
     before { authenticate! }
 
     params do
-      requires :id, type: String, desc: 'The ID of a project'
+      requires :id, type: String, desc: "The ID of a project"
     end
     resource :projects, requirements: API::NAMESPACE_OR_PROJECT_REQUIREMENTS do
       helpers do
         params :optional_scope do
-          optional :scope, types: [String, Array[String]], desc: 'The scope of builds to show',
+          optional :scope, types: [String, Array[String]], desc: "The scope of builds to show",
                            values: ::CommitStatus::AVAILABLE_STATUSES,
                            coerce_with: ->(scope) {
                              case scope
@@ -23,13 +23,13 @@ module API
                              when ::Array
                                scope
                              else
-                               ['unknown']
+                               ["unknown"]
                              end
                            }
         end
       end
 
-      desc 'Get a projects jobs' do
+      desc "Get a projects jobs" do
         success Entities::Job
       end
       params do
@@ -37,10 +37,10 @@ module API
         use :pagination
       end
       # rubocop: disable CodeReuse/ActiveRecord
-      get ':id/jobs' do
+      get ":id/jobs" do
         authorize_read_builds!
 
-        builds = user_project.builds.order('id DESC')
+        builds = user_project.builds.order("id DESC")
         builds = filter_builds(builds, params[:scope])
 
         builds = builds.preload(:user, :job_artifacts_archive, :job_artifacts, :runner, pipeline: :project)
@@ -48,16 +48,16 @@ module API
       end
       # rubocop: enable CodeReuse/ActiveRecord
 
-      desc 'Get pipeline jobs' do
+      desc "Get pipeline jobs" do
         success Entities::Job
       end
       params do
-        requires :pipeline_id, type: Integer, desc: 'The pipeline ID'
+        requires :pipeline_id, type: Integer, desc: "The pipeline ID"
         use :optional_scope
         use :pagination
       end
       # rubocop: disable CodeReuse/ActiveRecord
-      get ':id/pipelines/:pipeline_id/jobs' do
+      get ":id/pipelines/:pipeline_id/jobs" do
         authorize!(:read_pipeline, user_project)
         pipeline = user_project.ci_pipelines.find(params[:pipeline_id])
         authorize!(:read_build, pipeline)
@@ -70,13 +70,13 @@ module API
       end
       # rubocop: enable CodeReuse/ActiveRecord
 
-      desc 'Get a specific job of a project' do
+      desc "Get a specific job of a project" do
         success Entities::Job
       end
       params do
-        requires :job_id, type: Integer, desc: 'The ID of a job'
+        requires :job_id, type: Integer, desc: "The ID of a job"
       end
-      get ':id/jobs/:job_id' do
+      get ":id/jobs/:job_id" do
         authorize_read_builds!
 
         build = find_build!(params[:job_id])
@@ -87,30 +87,30 @@ module API
       # TODO: We should use `present_disk_file!` and leave this implementation for backward compatibility (when build trace
       #       is saved in the DB instead of file). But before that, we need to consider how to replace the value of
       #       `runners_token` with some mask (like `xxxxxx`) when sending trace file directly by workhorse.
-      desc 'Get a trace of a specific job of a project'
+      desc "Get a trace of a specific job of a project"
       params do
-        requires :job_id, type: Integer, desc: 'The ID of a job'
+        requires :job_id, type: Integer, desc: "The ID of a job"
       end
-      get ':id/jobs/:job_id/trace' do
+      get ":id/jobs/:job_id/trace" do
         authorize_read_builds!
 
         build = find_build!(params[:job_id])
 
-        header 'Content-Disposition', "infile; filename=\"#{build.id}.log\""
-        content_type 'text/plain'
-        env['api.format'] = :binary
+        header "Content-Disposition", "infile; filename=\"#{build.id}.log\""
+        content_type "text/plain"
+        env["api.format"] = :binary
 
         trace = build.trace.raw
         body trace
       end
 
-      desc 'Cancel a specific job of a project' do
+      desc "Cancel a specific job of a project" do
         success Entities::Job
       end
       params do
-        requires :job_id, type: Integer, desc: 'The ID of a job'
+        requires :job_id, type: Integer, desc: "The ID of a job"
       end
-      post ':id/jobs/:job_id/cancel' do
+      post ":id/jobs/:job_id/cancel" do
         authorize_update_builds!
 
         build = find_build!(params[:job_id])
@@ -121,47 +121,47 @@ module API
         present build, with: Entities::Job
       end
 
-      desc 'Retry a specific build of a project' do
+      desc "Retry a specific build of a project" do
         success Entities::Job
       end
       params do
-        requires :job_id, type: Integer, desc: 'The ID of a build'
+        requires :job_id, type: Integer, desc: "The ID of a build"
       end
-      post ':id/jobs/:job_id/retry' do
+      post ":id/jobs/:job_id/retry" do
         authorize_update_builds!
 
         build = find_build!(params[:job_id])
         authorize!(:update_build, build)
-        break forbidden!('Job is not retryable') unless build.retryable?
+        break forbidden!("Job is not retryable") unless build.retryable?
 
         build = Ci::Build.retry(build, current_user)
 
         present build, with: Entities::Job
       end
 
-      desc 'Erase job (remove artifacts and the trace)' do
+      desc "Erase job (remove artifacts and the trace)" do
         success Entities::Job
       end
       params do
-        requires :job_id, type: Integer, desc: 'The ID of a build'
+        requires :job_id, type: Integer, desc: "The ID of a build"
       end
-      post ':id/jobs/:job_id/erase' do
+      post ":id/jobs/:job_id/erase" do
         authorize_update_builds!
 
         build = find_build!(params[:job_id])
         authorize!(:erase_build, build)
-        break forbidden!('Job is not erasable!') unless build.erasable?
+        break forbidden!("Job is not erasable!") unless build.erasable?
 
         build.erase(erased_by: current_user)
         present build, with: Entities::Job
       end
 
-      desc 'Trigger a actionable job (manual, delayed, etc)' do
+      desc "Trigger a actionable job (manual, delayed, etc)" do
         success Entities::Job
-        detail 'This feature was added in GitLab 8.11'
+        detail "This feature was added in GitLab 8.11"
       end
       params do
-        requires :job_id, type: Integer, desc: 'The ID of a Job'
+        requires :job_id, type: Integer, desc: "The ID of a Job"
       end
       post ":id/jobs/:job_id/play" do
         authorize_read_builds!
@@ -186,7 +186,7 @@ module API
         available_statuses = ::CommitStatus::AVAILABLE_STATUSES
 
         unknown = scope - available_statuses
-        render_api_error!('Scope contains invalid value(s)', 400) unless unknown.empty?
+        render_api_error!("Scope contains invalid value(s)", 400) unless unknown.empty?
 
         builds.where(status: available_statuses && scope)
       end

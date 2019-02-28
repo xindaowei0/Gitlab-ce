@@ -8,10 +8,10 @@ module Gitlab
     # them due to this. Put this middleware as the first middleware so that
     # it would clear the env after the request is done, allowing GC gets a
     # chance to release memory for the last request.
-    ReleaseEnv = Struct.new(:app) do
+    ReleaseEnv = Struct.new(:app) {
       def call(env)
         app.call(env).tap { env.clear }
       end
-    end
+    }
   end
 end

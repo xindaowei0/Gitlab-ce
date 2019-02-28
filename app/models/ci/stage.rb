@@ -12,7 +12,7 @@ module Ci
     belongs_to :project
     belongs_to :pipeline
 
-    has_many :statuses, class_name: 'CommitStatus', foreign_key: :stage_id
+    has_many :statuses, class_name: "CommitStatus", foreign_key: :stage_id
     has_many :builds, foreign_key: :stage_id
     has_many :bridges, foreign_key: :stage_id
 
@@ -24,16 +24,16 @@ module Ci
     end
 
     after_initialize do
-      self.status = DEFAULT_STATUS if self.status.nil?
+      self.status = DEFAULT_STATUS if status.nil?
     end
 
     before_validation unless: :importing? do
       next if position.present?
 
       self.position = statuses.select(:stage_idx)
-        .where('stage_idx IS NOT NULL')
+        .where("stage_idx IS NOT NULL")
         .group(:stage_idx)
-        .order('COUNT(*) DESC')
+        .order("COUNT(*) DESC")
         .first&.stage_idx.to_i
     end
 
@@ -75,18 +75,18 @@ module Ci
     def update_status
       retry_optimistic_lock(self) do
         case statuses.latest.status
-        when 'created' then nil
-        when 'pending' then enqueue
-        when 'running' then run
-        when 'success' then succeed
-        when 'failed' then drop
-        when 'canceled' then cancel
-        when 'manual' then block
-        when 'scheduled' then delay
-        when 'skipped', nil then skip
+        when "created" then nil
+        when "pending" then enqueue
+        when "running" then run
+        when "success" then succeed
+        when "failed" then drop
+        when "canceled" then cancel
+        when "manual" then block
+        when "scheduled" then delay
+        when "skipped", nil then skip
         else
           raise HasStatus::UnknownStatusError,
-                "Unknown status `#{statuses.latest.status}`"
+            "Unknown status `#{statuses.latest.status}`"
         end
       end
     end

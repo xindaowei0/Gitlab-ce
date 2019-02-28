@@ -11,8 +11,8 @@ class AddForeignKeyForMembers < ActiveRecord::Migration[4.2]
 
   def up
     add_concurrent_foreign_key(:members,
-                               :users,
-                               column: :user_id)
+      :users,
+      column: :user_id)
   end
 
   def down

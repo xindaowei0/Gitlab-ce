@@ -10,7 +10,7 @@ module Gitlab
 
             if unknown_keys.any?
               record.errors.add(attribute, "contains unknown keys: " +
-                                            unknown_keys.join(', '))
+                                            unknown_keys.join(", "))
             end
           end
         end
@@ -28,7 +28,7 @@ module Gitlab
             unkown_values = value - options[:in]
             unless unkown_values.empty?
               record.errors.add(attribute, "contains unknown values: " +
-                                            unkown_values.join(', '))
+                                            unkown_values.join(", "))
             end
           end
         end
@@ -38,7 +38,7 @@ module Gitlab
 
           def validate_each(record, attribute, value)
             unless validate_array_of_strings(value)
-              record.errors.add(attribute, 'should be an array of strings')
+              record.errors.add(attribute, "should be an array of strings")
             end
           end
         end
@@ -48,7 +48,7 @@ module Gitlab
 
           def validate_each(record, attribute, value)
             unless validate_boolean(value)
-              record.errors.add(attribute, 'should be a boolean value')
+              record.errors.add(attribute, "should be a boolean value")
             end
           end
         end
@@ -58,12 +58,12 @@ module Gitlab
 
           def validate_each(record, attribute, value)
             unless validate_duration(value)
-              record.errors.add(attribute, 'should be a duration')
+              record.errors.add(attribute, "should be a duration")
             end
 
             if options[:limit]
               unless validate_duration_limit(value, options[:limit])
-                record.errors.add(attribute, 'should not exceed the limit')
+                record.errors.add(attribute, "should not exceed the limit")
               end
             end
           end
@@ -72,7 +72,7 @@ module Gitlab
         class HashOrStringValidator < ActiveModel::EachValidator
           def validate_each(record, attribute, value)
             unless value.is_a?(Hash) || value.is_a?(String)
-              record.errors.add(attribute, 'should be a hash or a string')
+              record.errors.add(attribute, "should be a hash or a string")
             end
           end
         end
@@ -80,7 +80,7 @@ module Gitlab
         class HashOrIntegerValidator < ActiveModel::EachValidator
           def validate_each(record, attribute, value)
             unless value.is_a?(Hash) || value.is_a?(Integer)
-              record.errors.add(attribute, 'should be a hash or an integer')
+              record.errors.add(attribute, "should be a hash or an integer")
             end
           end
         end
@@ -92,7 +92,7 @@ module Gitlab
             if validate_string(value)
               validate_path(record, attribute, value)
             else
-              record.errors.add(attribute, 'should be a string or symbol')
+              record.errors.add(attribute, "should be a string or symbol")
             end
           end
 
@@ -101,9 +101,9 @@ module Gitlab
           def validate_path(record, attribute, value)
             path = CGI.unescape(value.to_s)
 
-            if path.include?('/')
+            if path.include?("/")
               record.errors.add(attribute, 'cannot contain the "/" character')
-            elsif path == '.' || path == '..'
+            elsif path == "." || path == ".."
               record.errors.add(attribute, 'cannot be "." or ".."')
             end
           end
@@ -114,15 +114,15 @@ module Gitlab
 
           def validate_each(record, attribute, value)
             unless validate_regexp(value)
-              record.errors.add(attribute, 'must be a regular expression')
+              record.errors.add(attribute, "must be a regular expression")
             end
           end
 
           private
 
           def look_like_regexp?(value)
-            value.is_a?(String) && value.start_with?('/') &&
-              value.end_with?('/')
+            value.is_a?(String) && value.start_with?("/") &&
+              value.end_with?("/")
           end
 
           def validate_regexp(value)
@@ -137,7 +137,7 @@ module Gitlab
         class ArrayOfStringsOrRegexpsValidator < RegexpValidator
           def validate_each(record, attribute, value)
             unless validate_array_of_strings_or_regexps(value)
-              record.errors.add(attribute, 'should be an array of strings or regexps')
+              record.errors.add(attribute, "should be an array of strings or regexps")
             end
           end
 
@@ -158,7 +158,7 @@ module Gitlab
         class ArrayOfStringsOrStringValidator < RegexpValidator
           def validate_each(record, attribute, value)
             unless validate_array_of_strings_or_string(value)
-              record.errors.add(attribute, 'should be an array of strings or a string')
+              record.errors.add(attribute, "should be an array of strings or a string")
             end
           end
 
@@ -186,7 +186,7 @@ module Gitlab
 
           def validate_each(record, attribute, value)
             unless validate_variables(value)
-              record.errors.add(attribute, 'should be a hash of key value pairs')
+              record.errors.add(attribute, "should be a hash of key value pairs")
             end
           end
         end

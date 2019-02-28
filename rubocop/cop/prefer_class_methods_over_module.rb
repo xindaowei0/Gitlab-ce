@@ -29,19 +29,19 @@ module RuboCop
     class PreferClassMethodsOverModule < RuboCop::Cop::Cop
       include RangeHelp
 
-      MSG = 'Do not use module ClassMethods, use class_methods block instead.'
+      MSG = "Do not use module ClassMethods, use class_methods block instead."
 
       def_node_matcher :extend_activesupport_concern?, <<~PATTERN
         (:send nil? :extend (:const (:const nil? :ActiveSupport) :Concern))
       PATTERN
 
       def on_module(node)
-        add_offense(node) if node.defined_module_name == 'ClassMethods' && module_extends_activesupport_concern?(node)
+        add_offense(node) if node.defined_module_name == "ClassMethods" && module_extends_activesupport_concern?(node)
       end
 
       def autocorrect(node)
         lambda do |corrector|
-          corrector.replace(module_range(node), 'class_methods do')
+          corrector.replace(module_range(node), "class_methods do")
         end
       end
 

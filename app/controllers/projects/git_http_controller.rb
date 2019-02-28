@@ -37,11 +37,11 @@ class Projects::GitHttpController < Projects::GitHttpClientController
   end
 
   def upload_pack?
-    git_command == 'git-upload-pack'
+    git_command == "git-upload-pack"
   end
 
   def git_command
-    if action_name == 'info_refs'
+    if action_name == "info_refs"
       params[:service]
     else
       action_name.dasherize
@@ -78,7 +78,7 @@ class Projects::GitHttpController < Projects::GitHttpClientController
 
   def access
     @access ||= access_klass.new(access_actor, project,
-      'http', authentication_abilities: authentication_abilities,
+      "http", authentication_abilities: authentication_abilities,
               namespace_path: params[:namespace_id], project_path: project_path,
               redirected_path: redirected_path, auth_result_type: auth_result_type)
   end
@@ -98,10 +98,10 @@ class Projects::GitHttpController < Projects::GitHttpClientController
   end
 
   def project_path
-    @project_path ||= params[:project_id].sub(/\.git$/, '')
+    @project_path ||= params[:project_id].sub(/\.git$/, "")
   end
 
   def log_user_activity
-    Users::ActivityService.new(user, 'pull').execute
+    Users::ActivityService.new(user, "pull").execute
   end
 end

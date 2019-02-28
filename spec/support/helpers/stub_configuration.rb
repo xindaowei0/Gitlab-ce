@@ -1,8 +1,8 @@
-require 'active_support/core_ext/hash/transform_values'
-require 'active_support/hash_with_indifferent_access'
-require 'active_support/dependencies'
+require "active_support/core_ext/hash/transform_values"
+require "active_support/hash_with_indifferent_access"
+require "active_support/dependencies"
 
-require_dependency 'gitlab'
+require_dependency "gitlab"
 
 module StubConfiguration
   def stub_application_setting(messages)
@@ -20,7 +20,8 @@ module StubConfiguration
 
   def stub_not_protect_default_branch
     stub_application_setting(
-      default_branch_protection: Gitlab::Access::PROTECTION_NONE)
+      default_branch_protection: Gitlab::Access::PROTECTION_NONE
+    )
   end
 
   def stub_config_setting(messages)
@@ -28,7 +29,7 @@ module StubConfiguration
   end
 
   def stub_default_url_options(host: "localhost", protocol: "http")
-    url_options = { host: host, protocol: protocol }
+    url_options = {host: host, protocol: protocol}
     allow(Rails.application.routes).to receive(:default_url_options).and_return(url_options)
   end
 
@@ -68,10 +69,10 @@ module StubConfiguration
     messages.deep_stringify_keys!
 
     # Default storage is always required
-    messages['default'] ||= Gitlab.config.repositories.storages.default
+    messages["default"] ||= Gitlab.config.repositories.storages.default
     messages.each do |storage_name, storage_hash|
-      if !storage_hash.key?('path') || storage_hash['path'] == Gitlab::GitalyClient::StorageSettings::Deprecated
-        storage_hash['path'] = TestEnv.repos_path
+      if !storage_hash.key?("path") || storage_hash["path"] == Gitlab::GitalyClient::StorageSettings::Deprecated
+        storage_hash["path"] = TestEnv.repos_path
       end
 
       messages[storage_name] = Gitlab::GitalyClient::StorageSettings.new(storage_hash.to_h)
@@ -97,10 +98,10 @@ module StubConfiguration
   #   # => {signup_enabled? false}
   def add_predicates(messages)
     # Only modify keys that aren't already predicates
-    keys = messages.keys.map(&:to_s).reject { |k| k.end_with?('?') }
+    keys = messages.keys.map(&:to_s).reject { |k| k.end_with?("?") }
 
     keys.each do |key|
-      predicate = key + '?'
+      predicate = key + "?"
       messages[predicate.to_sym] = messages[key.to_sym]
     end
   end

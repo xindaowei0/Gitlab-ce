@@ -4,7 +4,7 @@ class AddUserDefaultExternalToApplicationSettings < ActiveRecord::Migration[4.2]
 
   def up
     add_column_with_default(:application_settings, :user_default_external, :boolean,
-                            default: false, allow_null: false)
+      default: false, allow_null: false)
   end
 
   def down

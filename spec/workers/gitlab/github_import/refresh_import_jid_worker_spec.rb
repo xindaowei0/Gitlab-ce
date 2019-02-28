@@ -1,33 +1,33 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::GithubImport::RefreshImportJidWorker do
   let(:worker) { described_class.new }
 
-  describe '.perform_in_the_future' do
-    it 'schedules a job in the future' do
+  describe ".perform_in_the_future" do
+    it "schedules a job in the future" do
       expect(described_class)
         .to receive(:perform_in)
-        .with(1.minute.to_i, 10, '123')
+        .with(1.minute.to_i, 10, "123")
 
-      described_class.perform_in_the_future(10, '123')
+      described_class.perform_in_the_future(10, "123")
     end
   end
 
-  describe '#perform' do
+  describe "#perform" do
     let(:project) { create(:project) }
-    let(:import_state) { create(:import_state, project: project, jid: '123abc') }
+    let(:import_state) { create(:import_state, project: project, jid: "123abc") }
 
-    context 'when the project does not exist' do
-      it 'does nothing' do
+    context "when the project does not exist" do
+      it "does nothing" do
         expect(Gitlab::SidekiqStatus)
           .not_to receive(:running?)
 
-        worker.perform(-1, '123')
+        worker.perform(-1, "123")
       end
     end
 
-    context 'when the job is running' do
-      it 'refreshes the import JID and reschedules itself' do
+    context "when the job is running" do
+      it "refreshes the import JID and reschedules itself" do
         allow(worker)
           .to receive(:find_import_state)
           .with(project.id)
@@ -35,7 +35,7 @@ describe Gitlab::GithubImport::RefreshImportJidWorker do
 
         expect(Gitlab::SidekiqStatus)
           .to receive(:running?)
-          .with('123')
+          .with("123")
           .and_return(true)
 
         expect(project)
@@ -43,14 +43,14 @@ describe Gitlab::GithubImport::RefreshImportJidWorker do
 
         expect(worker.class)
           .to receive(:perform_in_the_future)
-          .with(project.id, '123')
+          .with(project.id, "123")
 
-        worker.perform(project.id, '123')
+        worker.perform(project.id, "123")
       end
     end
 
-    context 'when the job is no longer running' do
-      it 'returns' do
+    context "when the job is no longer running" do
+      it "returns" do
         allow(worker)
           .to receive(:find_import_state)
           .with(project.id)
@@ -58,19 +58,19 @@ describe Gitlab::GithubImport::RefreshImportJidWorker do
 
         expect(Gitlab::SidekiqStatus)
           .to receive(:running?)
-          .with('123')
+          .with("123")
           .and_return(false)
 
         expect(project)
           .not_to receive(:refresh_jid_expiration)
 
-        worker.perform(project.id, '123')
+        worker.perform(project.id, "123")
       end
     end
   end
 
-  describe '#find_import_state' do
-    it 'returns a ProjectImportState' do
+  describe "#find_import_state" do
+    it "returns a ProjectImportState" do
       project = create(:project, :import_started)
 
       expect(worker.find_import_state(project.id)).to be_an_instance_of(ProjectImportState)
@@ -84,13 +84,13 @@ describe Gitlab::GithubImport::RefreshImportJidWorker do
     #     .to eq({ 'id' => nil, 'import_jid' => '123abc' })
     # end
 
-    it 'returns nil for a import state for which the import process failed' do
+    it "returns nil for a import state for which the import process failed" do
       project = create(:project, :import_failed)
 
       expect(worker.find_import_state(project.id)).to be_nil
     end
 
-    it 'returns nil for a non-existing find_import_state' do
+    it "returns nil for a non-existing find_import_state" do
       expect(worker.find_import_state(-1)).to be_nil
     end
   end

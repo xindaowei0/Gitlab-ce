@@ -3,7 +3,7 @@ class CreateUserInteractedProjectsTable < ActiveRecord::Migration[4.2]
 
   DOWNTIME = false
 
-  INDEX_NAME = 'user_interacted_projects_non_unique_index'
+  INDEX_NAME = "user_interacted_projects_non_unique_index"
 
   def up
     create_table :user_interacted_projects, id: false do |t|

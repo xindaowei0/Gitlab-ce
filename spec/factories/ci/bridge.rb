@@ -1,17 +1,17 @@
 FactoryBot.define do
   factory :ci_bridge, class: Ci::Bridge do
-    name ' bridge'
-    stage 'test'
+    name " bridge"
+    stage "test"
     stage_idx 0
-    ref 'master'
+    ref "master"
     tag false
-    created_at 'Di 29. Okt 09:50:00 CET 2013'
+    created_at "Di 29. Okt 09:50:00 CET 2013"
     status :success
 
     pipeline factory: :ci_pipeline
 
     trait :variables do
-      yaml_variables [{ key: 'BRIDGE', value: 'cross', public: true }]
+      yaml_variables [{key: "BRIDGE", value: "cross", public: true}]
     end
 
     transient { downstream nil }
@@ -21,7 +21,7 @@ FactoryBot.define do
 
       if evaluator.downstream.present?
         bridge.options = bridge.options.to_h.merge(
-          trigger: { project: evaluator.downstream.full_path }
+          trigger: {project: evaluator.downstream.full_path}
         )
       end
     end

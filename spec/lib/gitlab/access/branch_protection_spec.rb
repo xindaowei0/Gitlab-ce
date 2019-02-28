@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::Access::BranchProtection do
-  describe '#any?' do
+  describe "#any?" do
     using RSpec::Parameterized::TableSyntax
 
     where(:level, :result) do
@@ -18,7 +18,7 @@ describe Gitlab::Access::BranchProtection do
     end
   end
 
-  describe '#developer_can_push?' do
+  describe "#developer_can_push?" do
     using RSpec::Parameterized::TableSyntax
 
     where(:level, :result) do
@@ -35,7 +35,7 @@ describe Gitlab::Access::BranchProtection do
     end
   end
 
-  describe '#developer_can_merge?' do
+  describe "#developer_can_merge?" do
     using RSpec::Parameterized::TableSyntax
 
     where(:level, :result) do

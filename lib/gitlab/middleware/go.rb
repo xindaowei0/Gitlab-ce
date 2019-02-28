@@ -31,7 +31,7 @@ module Gitlab
         body = go_body(path)
         return unless body
 
-        response = Rack::Response.new(body, 200, { 'Content-Type' => 'text/html' })
+        response = Rack::Response.new(body, 200, {"Content-Type" => "text/html"})
         response.finish
       end
 
@@ -44,26 +44,26 @@ module Gitlab
         project_url = Gitlab::Utils.append_path(config.gitlab.url, path)
         import_prefix = strip_url(project_url.to_s)
 
-        repository_url = if Gitlab::CurrentSettings.enabled_git_access_protocol == 'ssh'
-                           shell = config.gitlab_shell
-                           port = ":#{shell.ssh_port}" unless shell.ssh_port == 22
-                           "ssh://#{shell.ssh_user}@#{shell.ssh_host}#{port}/#{path}.git"
-                         else
-                           "#{project_url}.git"
-                         end
+        repository_url = if Gitlab::CurrentSettings.enabled_git_access_protocol == "ssh"
+          shell = config.gitlab_shell
+          port = ":#{shell.ssh_port}" unless shell.ssh_port == 22
+          "ssh://#{shell.ssh_user}@#{shell.ssh_host}#{port}/#{path}.git"
+        else
+          "#{project_url}.git"
+        end
 
-        meta_tag = tag :meta, name: 'go-import', content: "#{import_prefix} git #{repository_url}"
+        meta_tag = tag :meta, name: "go-import", content: "#{import_prefix} git #{repository_url}"
         head_tag = content_tag :head, meta_tag
         content_tag :html, head_tag
       end
 
       def strip_url(url)
-        url.gsub(%r{\Ahttps?://}, '')
+        url.gsub(%r{\Ahttps?://}, "")
       end
 
       def project_path(request)
         path_info = request.env["PATH_INFO"]
-        path_info.sub!(%r{^/}, '')
+        path_info.sub!(%r{^/}, "")
 
         project_path_match = "#{path_info}/".match(PROJECT_PATH_REGEX)
         return unless project_path_match
@@ -77,15 +77,15 @@ module Gitlab
         # `path2/../pathN`, for example.
 
         # We find all potential project paths out of the path segments
-        path_segments = path.split('/')
-        simple_project_path = path_segments.first(2).join('/')
+        path_segments = path.split("/")
+        simple_project_path = path_segments.first(2).join("/")
 
         # If the path is at most 2 segments long, it is a simple `namespace/project` path and we're done
         return simple_project_path if path_segments.length <= 2
 
         project_paths = []
         begin
-          project_paths << path_segments.join('/')
+          project_paths << path_segments.join("/")
           path_segments.pop
         end while path_segments.length >= 2
 

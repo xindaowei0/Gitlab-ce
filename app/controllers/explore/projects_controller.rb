@@ -7,7 +7,7 @@ class Explore::ProjectsController < Explore::ApplicationController
   before_action :set_non_archived_param
 
   def index
-    params[:sort] ||= 'latest_activity_desc'
+    params[:sort] ||= "latest_activity_desc"
     @sort = params[:sort]
     @projects = load_projects
 
@@ -15,7 +15,7 @@ class Explore::ProjectsController < Explore::ApplicationController
       format.html
       format.json do
         render json: {
-          html: view_to_html_string("explore/projects/_projects", locals: { projects: @projects })
+          html: view_to_html_string("explore/projects/_projects", locals: {projects: @projects}),
         }
       end
     end
@@ -30,7 +30,7 @@ class Explore::ProjectsController < Explore::ApplicationController
       format.html
       format.json do
         render json: {
-          html: view_to_html_string("explore/projects/_projects", locals: { projects: @projects })
+          html: view_to_html_string("explore/projects/_projects", locals: {projects: @projects}),
         }
       end
     end
@@ -38,13 +38,13 @@ class Explore::ProjectsController < Explore::ApplicationController
 
   # rubocop: disable CodeReuse/ActiveRecord
   def starred
-    @projects = load_projects.reorder('star_count DESC')
+    @projects = load_projects.reorder("star_count DESC")
 
     respond_to do |format|
       format.html
       format.json do
         render json: {
-          html: view_to_html_string("explore/projects/_projects", locals: { projects: @projects })
+          html: view_to_html_string("explore/projects/_projects", locals: {projects: @projects}),
         }
       end
     end
@@ -55,14 +55,14 @@ class Explore::ProjectsController < Explore::ApplicationController
 
   # rubocop: disable CodeReuse/ActiveRecord
   def load_projects
-    @total_user_projects_count = ProjectsFinder.new(params: { non_public: true }, current_user: current_user).execute
-    @total_starred_projects_count = ProjectsFinder.new(params: { starred: true }, current_user: current_user).execute
+    @total_user_projects_count = ProjectsFinder.new(params: {non_public: true}, current_user: current_user).execute
+    @total_starred_projects_count = ProjectsFinder.new(params: {starred: true}, current_user: current_user).execute
 
     projects = ProjectsFinder.new(current_user: current_user, params: params)
-                 .execute
-                 .includes(:route, :creator, :group, namespace: [:route, :owner])
-                 .page(params[:page])
-                 .without_count
+      .execute
+      .includes(:route, :creator, :group, namespace: [:route, :owner])
+      .page(params[:page])
+      .without_count
 
     prepare_projects_for_rendering(projects)
   end

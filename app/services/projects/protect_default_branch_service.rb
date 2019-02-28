@@ -28,8 +28,8 @@ module Projects
     def create_protected_branch
       params = {
         name: default_branch,
-        push_access_levels_attributes: [{ access_level: push_access_level }],
-        merge_access_levels_attributes: [{ access_level: merge_access_level }]
+        push_access_levels_attributes: [{access_level: push_access_level}],
+        merge_access_levels_attributes: [{access_level: merge_access_level}],
       }
 
       # The creator of the project is always allowed to create protected

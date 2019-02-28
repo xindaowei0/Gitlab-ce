@@ -14,7 +14,7 @@ module Gitlab
 
         delegate :valid?, to: :stream, allow_nil: true
 
-        alias_method :present?, :valid?
+        alias present? valid?
 
         def initialize
           @stream = yield
@@ -22,15 +22,15 @@ module Gitlab
         end
 
         def valid?
-          self.stream.present?
+          stream.present?
         end
 
         def file?
-          self.path.present?
+          path.present?
         end
 
         def path
-          self.stream.path if self.stream.respond_to?(:path)
+          stream.path if stream.respond_to?(:path)
         end
 
         def limit(last_bytes = LIMIT_SIZE)
@@ -123,7 +123,7 @@ module Gitlab
 
         def reverse_line
           stream.seek(0, IO::SEEK_END)
-          debris = ''
+          debris = ""
 
           until (buf = read_backward(BUFFER_SIZE)).empty?
             debris, *lines = (buf + debris).each_line.to_a

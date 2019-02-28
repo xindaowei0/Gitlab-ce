@@ -29,7 +29,7 @@ module ProtectedBranches
 
       return [] unless access_level
 
-      [{ access_level: access_level }]
+      [{access_level: access_level}]
     end
   end
 end

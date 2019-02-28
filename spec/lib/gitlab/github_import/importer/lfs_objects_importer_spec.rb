@@ -1,35 +1,35 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::GithubImport::Importer::LfsObjectsImporter do
-  let(:project) { double(:project, id: 4, import_source: 'foo/bar') }
+  let(:project) { double(:project, id: 4, import_source: "foo/bar") }
   let(:client) { double(:client) }
   let(:download_link) { "http://www.gitlab.com/lfs_objects/oid" }
 
   let(:lfs_attributes) do
     {
-      oid: 'oid',
+      oid: "oid",
       size: 1,
-      link: 'http://www.gitlab.com/lfs_objects/oid'
+      link: "http://www.gitlab.com/lfs_objects/oid",
     }
   end
 
   let(:lfs_download_object) { LfsDownloadObject.new(lfs_attributes) }
 
-  describe '#parallel?' do
-    it 'returns true when running in parallel mode' do
+  describe "#parallel?" do
+    it "returns true when running in parallel mode" do
       importer = described_class.new(project, client)
       expect(importer).to be_parallel
     end
 
-    it 'returns false when running in sequential mode' do
+    it "returns false when running in sequential mode" do
       importer = described_class.new(project, client, parallel: false)
       expect(importer).not_to be_parallel
     end
   end
 
-  describe '#execute' do
-    context 'when running in parallel mode' do
-      it 'imports lfs objects in parallel' do
+  describe "#execute" do
+    context "when running in parallel mode" do
+      it "imports lfs objects in parallel" do
         importer = described_class.new(project, client)
 
         expect(importer).to receive(:parallel_import)
@@ -38,8 +38,8 @@ describe Gitlab::GithubImport::Importer::LfsObjectsImporter do
       end
     end
 
-    context 'when running in sequential mode' do
-      it 'imports lfs objects in sequence' do
+    context "when running in sequential mode" do
+      it "imports lfs objects in sequence" do
         importer = described_class.new(project, client, parallel: false)
 
         expect(importer).to receive(:sequential_import)
@@ -49,8 +49,8 @@ describe Gitlab::GithubImport::Importer::LfsObjectsImporter do
     end
   end
 
-  describe '#sequential_import' do
-    it 'imports each lfs object in sequence' do
+  describe "#sequential_import" do
+    it "imports each lfs object in sequence" do
       importer = described_class.new(project, client, parallel: false)
       lfs_object_importer = double(:lfs_object_importer)
 
@@ -73,8 +73,8 @@ describe Gitlab::GithubImport::Importer::LfsObjectsImporter do
     end
   end
 
-  describe '#parallel_import' do
-    it 'imports each lfs object in parallel' do
+  describe "#parallel_import" do
+    it "imports each lfs object in parallel" do
       importer = described_class.new(project, client)
 
       allow(importer)
@@ -92,8 +92,8 @@ describe Gitlab::GithubImport::Importer::LfsObjectsImporter do
     end
   end
 
-  describe '#collection_options' do
-    it 'returns an empty Hash' do
+  describe "#collection_options" do
+    it "returns an empty Hash" do
       importer = described_class.new(project, client)
 
       expect(importer.collection_options).to eq({})

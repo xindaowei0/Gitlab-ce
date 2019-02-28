@@ -29,10 +29,10 @@ module Gitlab
 
       def project_json_tree
         if @params[:description].present?
-          project_json['description'] = @params[:description]
+          project_json["description"] = @params[:description]
         end
 
-        project_json['project_members'] += group_members_json
+        project_json["project_members"] += group_members_json
 
         RelationRenameService.add_new_associations(project_json)
 
@@ -49,7 +49,7 @@ module Gitlab
 
       def group_members_json
         group_members.as_json(reader.group_members_tree).each do |group_member|
-          group_member['source_type'] = 'Project' # Make group members project members of the future import
+          group_member["source_type"] = "Project" # Make group members project members of the future import
         end
       end
 

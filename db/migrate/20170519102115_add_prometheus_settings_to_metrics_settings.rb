@@ -7,7 +7,7 @@ class AddPrometheusSettingsToMetricsSettings < ActiveRecord::Migration[4.2]
 
   def up
     add_column_with_default(:application_settings, :prometheus_metrics_enabled, :boolean,
-                            default: false, allow_null: false)
+      default: false, allow_null: false)
   end
 
   def down

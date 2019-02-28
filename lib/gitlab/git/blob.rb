@@ -25,8 +25,8 @@ module Gitlab
         def find(repository, sha, path, limit: MAX_DATA_DISPLAY_SIZE)
           return unless path
 
-          path = path.sub(%r{\A/*}, '')
-          path = '/' if path.empty?
+          path = path.sub(%r{\A/*}, "")
+          path = "/" if path.empty?
           name = File.basename(path)
 
           # Gitaly will think that setting the limit to 0 means unlimited, while
@@ -43,7 +43,7 @@ module Gitlab
 
           case entry.type
           when :COMMIT
-            new(id: entry.oid, name: name, size: 0, data: '', path: path, commit_id: sha)
+            new(id: entry.oid, name: name, size: 0, data: "", path: path, commit_id: sha)
           when :BLOB
             new(id: entry.oid, name: name, size: entry.size, data: entry.data.dup, mode: entry.mode.to_s(8),
                 path: path, commit_id: sha, binary: binary?(entry.data))
@@ -91,8 +91,8 @@ module Gitlab
       end
 
       def initialize(options)
-        %w(id name path size data mode commit_id binary).each do |key|
-          self.__send__("#{key}=", options[key.to_sym]) # rubocop:disable GitlabSecurity/PublicSend
+        %w[id name path size data mode commit_id binary].each do |key|
+          __send__("#{key}=", options[key.to_sym]) # rubocop:disable GitlabSecurity/PublicSend
         end
 
         # Retain the actual size before it is encoded
@@ -111,7 +111,7 @@ module Gitlab
       # Load all blob data (not just the first MAX_DATA_DISPLAY_SIZE bytes) into
       # memory as a Ruby string.
       def load_all_data!(repository)
-        return if @data == '' # don't mess with submodule blobs
+        return if @data == "" # don't mess with submodule blobs
 
         # Even if we return early, recalculate wether this blob is binary in
         # case a blob was initialized as text but the full data isn't
@@ -169,7 +169,7 @@ module Gitlab
         :lfs
       end
 
-      alias_method :external_size, :lfs_size
+      alias external_size lfs_size
 
       private
 

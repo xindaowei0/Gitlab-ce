@@ -43,9 +43,9 @@ module Gitlab
         def add_attachments(reply)
           attachments = Email::AttachmentUploader.new(mail).execute(project)
 
-          reply + attachments.map do |link|
+          reply + attachments.map { |link|
             "\n\n#{link[:markdown]}"
-          end.join
+          }.join
         end
 
         def validate_permission!(permission)
@@ -65,9 +65,9 @@ module Gitlab
 
           error_title = "The #{record_name} could not be created for the following reasons:"
 
-          msg = error_title + record.errors.full_messages.map do |error|
+          msg = error_title + record.errors.full_messages.map { |error|
             "\n\n- #{error}"
-          end.join
+          }.join
 
           raise invalid_exception, msg
         end

@@ -45,9 +45,9 @@ class Projects::ProjectMembersController < Projects::ApplicationController
     end
 
     redirect_to(project_project_members_path(project),
-                notice: notice)
+      notice: notice)
   end
 
   # MembershipActions concern
-  alias_method :membershipable, :project
+  alias membershipable project
 end

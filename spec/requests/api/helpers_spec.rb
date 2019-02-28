@@ -1,6 +1,6 @@
-require 'spec_helper'
-require 'raven/transports/dummy'
-require_relative '../../../config/initializers/sentry'
+require "spec_helper"
+require "raven/transports/dummy"
+require_relative "../../../config/initializers/sentry"
 
 describe API::Helpers do
   include API::APIGuard::HelperMethods
@@ -14,12 +14,12 @@ describe API::Helpers do
   let(:csrf_token) { SecureRandom.base64(ActionController::RequestForgeryProtection::AUTHENTICITY_TOKEN_LENGTH) }
   let(:env) do
     {
-      'rack.input' => '',
-      'rack.session' => {
-        _csrf_token: csrf_token
+      "rack.input" => "",
+      "rack.session" => {
+        _csrf_token: csrf_token,
       },
-      'REQUEST_METHOD' => 'GET',
-      'CONTENT_TYPE' => 'text/plain;charset=utf-8'
+      "REQUEST_METHOD" => "GET",
+      "CONTENT_TYPE" => "text/plain;charset=utf-8",
     }
   end
   let(:header) { }
@@ -32,7 +32,7 @@ describe API::Helpers do
 
   def warden_authenticate_returns(value)
     warden = double("warden", authenticate: value)
-    env['warden'] = warden
+    env["warden"] = warden
   end
 
   def error!(message, status, header)
@@ -50,7 +50,7 @@ describe API::Helpers do
       context "with invalid credentials" do
         context "GET request" do
           before do
-            env['REQUEST_METHOD'] = 'GET'
+            env["REQUEST_METHOD"] = "GET"
           end
 
           it { is_expected.to be_nil }
@@ -64,21 +64,21 @@ describe API::Helpers do
 
         context "GET request" do
           before do
-            env['REQUEST_METHOD'] = 'GET'
+            env["REQUEST_METHOD"] = "GET"
           end
 
           it { is_expected.to eq(user) }
 
-          it 'sets the environment with data of the current user' do
+          it "sets the environment with data of the current user" do
             subject
 
-            expect(env[API::Helpers::API_USER_ENV]).to eq({ user_id: subject.id, username: subject.username })
+            expect(env[API::Helpers::API_USER_ENV]).to eq({user_id: subject.id, username: subject.username})
           end
         end
 
         context "HEAD request" do
           before do
-            env['REQUEST_METHOD'] = 'HEAD'
+            env["REQUEST_METHOD"] = "HEAD"
           end
 
           it { is_expected.to eq(user) }
@@ -86,16 +86,16 @@ describe API::Helpers do
 
         context "PUT request" do
           before do
-            env['REQUEST_METHOD'] = 'PUT'
+            env["REQUEST_METHOD"] = "PUT"
           end
 
-          context 'without CSRF token' do
+          context "without CSRF token" do
             it { is_expected.to be_nil }
           end
 
-          context 'with CSRF token' do
+          context "with CSRF token" do
             before do
-              env['HTTP_X_CSRF_TOKEN'] = csrf_token
+              env["HTTP_X_CSRF_TOKEN"] = csrf_token
             end
 
             it { is_expected.to eq(user) }
@@ -104,16 +104,16 @@ describe API::Helpers do
 
         context "POST request" do
           before do
-            env['REQUEST_METHOD'] = 'POST'
+            env["REQUEST_METHOD"] = "POST"
           end
 
-          context 'without CSRF token' do
+          context "without CSRF token" do
             it { is_expected.to be_nil }
           end
 
-          context 'with CSRF token' do
+          context "with CSRF token" do
             before do
-              env['HTTP_X_CSRF_TOKEN'] = csrf_token
+              env["HTTP_X_CSRF_TOKEN"] = csrf_token
             end
 
             it { is_expected.to eq(user) }
@@ -122,16 +122,16 @@ describe API::Helpers do
 
         context "DELETE request" do
           before do
-            env['REQUEST_METHOD'] = 'DELETE'
+            env["REQUEST_METHOD"] = "DELETE"
           end
 
-          context 'without CSRF token' do
+          context "without CSRF token" do
             it { is_expected.to be_nil }
           end
 
-          context 'with CSRF token' do
+          context "with CSRF token" do
             before do
-              env['HTTP_X_CSRF_TOKEN'] = csrf_token
+              env["HTTP_X_CSRF_TOKEN"] = csrf_token
             end
 
             it { is_expected.to eq(user) }
@@ -144,7 +144,7 @@ describe API::Helpers do
       let(:personal_access_token) { create(:personal_access_token, user: user) }
 
       it "returns a 401 response for an invalid token" do
-        env[Gitlab::Auth::UserAuthFinders::PRIVATE_TOKEN_HEADER] = 'invalid token'
+        env[Gitlab::Auth::UserAuthFinders::PRIVATE_TOKEN_HEADER] = "invalid token"
 
         expect { current_user }.to raise_error /401/
       end
@@ -156,24 +156,24 @@ describe API::Helpers do
         expect { current_user }.to raise_error /403/
       end
 
-      it 'returns a 403 response for a user who is blocked' do
+      it "returns a 403 response for a user who is blocked" do
         user.block!
         env[Gitlab::Auth::UserAuthFinders::PRIVATE_TOKEN_HEADER] = personal_access_token.token
 
         expect { current_user }.to raise_error /403/
       end
 
-      context 'when terms are enforced' do
+      context "when terms are enforced" do
         before do
           enforce_terms
           env[Gitlab::Auth::UserAuthFinders::PRIVATE_TOKEN_HEADER] = personal_access_token.token
         end
 
-        it 'returns a 403 when a user has not accepted the terms' do
+        it "returns a 403 when a user has not accepted the terms" do
           expect { current_user }.to raise_error /must accept the Terms of Service/
         end
 
-        it 'sets the current user when the user accepted the terms' do
+        it "sets the current user when the user accepted the terms" do
           accept_terms(user)
 
           expect(current_user).to eq(user)
@@ -186,27 +186,27 @@ describe API::Helpers do
       end
 
       it "does not allow tokens without the appropriate scope" do
-        personal_access_token = create(:personal_access_token, user: user, scopes: ['read_user'])
+        personal_access_token = create(:personal_access_token, user: user, scopes: ["read_user"])
         env[Gitlab::Auth::UserAuthFinders::PRIVATE_TOKEN_HEADER] = personal_access_token.token
 
         expect { current_user }.to raise_error Gitlab::Auth::InsufficientScopeError
       end
 
-      it 'does not allow revoked tokens' do
+      it "does not allow revoked tokens" do
         personal_access_token.revoke!
         env[Gitlab::Auth::UserAuthFinders::PRIVATE_TOKEN_HEADER] = personal_access_token.token
 
         expect { current_user }.to raise_error Gitlab::Auth::RevokedError
       end
 
-      it 'does not allow expired tokens' do
+      it "does not allow expired tokens" do
         personal_access_token.update!(expires_at: 1.day.ago)
         env[Gitlab::Auth::UserAuthFinders::PRIVATE_TOKEN_HEADER] = personal_access_token.token
 
         expect { current_user }.to raise_error Gitlab::Auth::ExpiredError
       end
 
-      context 'when impersonation is disabled' do
+      context "when impersonation is disabled" do
         let(:personal_access_token) { create(:personal_access_token, :impersonation, user: user) }
 
         before do
@@ -214,14 +214,14 @@ describe API::Helpers do
           env[Gitlab::Auth::UserAuthFinders::PRIVATE_TOKEN_HEADER] = personal_access_token.token
         end
 
-        it 'does not allow impersonation tokens' do
+        it "does not allow impersonation tokens" do
           expect { current_user }.to raise_error Gitlab::Auth::ImpersonationDisabled
         end
       end
     end
   end
 
-  describe '.handle_api_exception' do
+  describe ".handle_api_exception" do
     before do
       allow_any_instance_of(self.class).to receive(:rack_response)
       allow(Gitlab::Sentry).to receive(:enabled?).and_return(true)
@@ -231,11 +231,11 @@ describe API::Helpers do
         sentry_dsn: "dummy://12345:67890@sentry.localdomain/sentry/42"
       )
       configure_sentry
-      Raven.client.configuration.encoding = 'json'
+      Raven.client.configuration.encoding = "json"
     end
 
-    it 'does not report a MethodNotAllowed exception to Sentry' do
-      exception = Grape::Exceptions::MethodNotAllowed.new({ 'X-GitLab-Test' => '1' })
+    it "does not report a MethodNotAllowed exception to Sentry" do
+      exception = Grape::Exceptions::MethodNotAllowed.new({"X-GitLab-Test" => "1"})
       allow(exception).to receive(:backtrace).and_return(caller)
 
       expect(Raven).not_to receive(:capture_exception).with(exception)
@@ -243,62 +243,62 @@ describe API::Helpers do
       handle_api_exception(exception)
     end
 
-    it 'does report RuntimeError to Sentry' do
-      exception = RuntimeError.new('test error')
+    it "does report RuntimeError to Sentry" do
+      exception = RuntimeError.new("test error")
       allow(exception).to receive(:backtrace).and_return(caller)
 
       expect(Raven).to receive(:capture_exception).with(exception, tags: {
-        correlation_id: 'new-correlation-id'
+        correlation_id: "new-correlation-id",
       }, extra: {})
 
-      Gitlab::CorrelationId.use_id('new-correlation-id') do
+      Gitlab::CorrelationId.use_id("new-correlation-id") do
         handle_api_exception(exception)
       end
     end
 
-    context 'with a personal access token given' do
-      let(:token) { create(:personal_access_token, scopes: ['api'], user: user) }
+    context "with a personal access token given" do
+      let(:token) { create(:personal_access_token, scopes: ["api"], user: user) }
 
       # Regression test for https://gitlab.com/gitlab-org/gitlab-ce/issues/38571
-      it 'does not raise an additional exception because of missing `request`' do
+      it "does not raise an additional exception because of missing `request`" do
         # We need to stub at a lower level than #sentry_enabled? otherwise
         # Sentry is not enabled when the request below is made, and the test
         # would pass even without the fix
-        expect(ProjectsFinder).to receive(:new).and_raise('Runtime Error!')
+        expect(ProjectsFinder).to receive(:new).and_raise("Runtime Error!")
 
-        get api('/projects', personal_access_token: token)
+        get api("/projects", personal_access_token: token)
 
         # The 500 status is expected as we're testing a case where an exception
         # is raised, but Grape shouldn't raise an additional exception
         expect(response).to have_gitlab_http_status(500)
-        expect(json_response['message']).not_to include("undefined local variable or method `request'")
-        expect(json_response['message']).to start_with("\nRuntimeError (Runtime Error!):")
+        expect(json_response["message"]).not_to include("undefined local variable or method `request'")
+        expect(json_response["message"]).to start_with("\nRuntimeError (Runtime Error!):")
       end
     end
 
-    context 'extra information' do
+    context "extra information" do
       # Sentry events are an array of the form [auth_header, data, options]
       let(:event_data) { Raven.client.transport.events.first[1] }
 
-      it 'sends the params, excluding confidential values' do
-        expect(ProjectsFinder).to receive(:new).and_raise('Runtime Error!')
+      it "sends the params, excluding confidential values" do
+        expect(ProjectsFinder).to receive(:new).and_raise("Runtime Error!")
 
-        get api('/projects', user), params: { password: 'dont_send_this', other_param: 'send_this' }
+        get api("/projects", user), params: {password: "dont_send_this", other_param: "send_this"}
 
-        expect(event_data).to include('other_param=send_this')
-        expect(event_data).to include('password=********')
+        expect(event_data).to include("other_param=send_this")
+        expect(event_data).to include("password=********")
       end
     end
   end
 
-  describe '.authenticate_non_get!' do
+  describe ".authenticate_non_get!" do
     %w[HEAD GET].each do |method_name|
       context "method is #{method_name}" do
         before do
           expect_any_instance_of(self.class).to receive(:route).and_return(double(request_method: method_name))
         end
 
-        it 'does not raise an error' do
+        it "does not raise an error" do
           expect_any_instance_of(self.class).not_to receive(:authenticate!)
 
           expect { authenticate_non_get! }.not_to raise_error
@@ -312,7 +312,7 @@ describe API::Helpers do
           expect_any_instance_of(self.class).to receive(:route).and_return(double(request_method: method_name))
         end
 
-        it 'calls authenticate!' do
+        it "calls authenticate!" do
           expect_any_instance_of(self.class).to receive(:authenticate!)
 
           authenticate_non_get!
@@ -321,120 +321,120 @@ describe API::Helpers do
     end
   end
 
-  describe '.authenticate!' do
-    context 'current_user is nil' do
+  describe ".authenticate!" do
+    context "current_user is nil" do
       before do
         expect_any_instance_of(self.class).to receive(:current_user).and_return(nil)
       end
 
-      it 'returns a 401 response' do
+      it "returns a 401 response" do
         expect { authenticate! }.to raise_error /401/
       end
     end
 
-    context 'current_user is present' do
+    context "current_user is present" do
       let(:user) { build(:user) }
 
       before do
         expect_any_instance_of(self.class).to receive(:current_user).and_return(user)
       end
 
-      it 'does not raise an error' do
+      it "does not raise an error" do
         expect { authenticate! }.not_to raise_error
       end
     end
   end
 
-  context 'sudo' do
-    shared_examples 'successful sudo' do
-      it 'sets current_user' do
+  context "sudo" do
+    shared_examples "successful sudo" do
+      it "sets current_user" do
         expect(current_user).to eq(user)
       end
 
-      it 'sets sudo?' do
+      it "sets sudo?" do
         expect(sudo?).to be_truthy
       end
     end
 
-    shared_examples 'sudo' do
-      context 'when admin' do
+    shared_examples "sudo" do
+      context "when admin" do
         before do
           token.user = admin
           token.save!
         end
 
-        context 'when token has sudo scope' do
+        context "when token has sudo scope" do
           before do
             token.scopes = %w[sudo]
             token.save!
           end
 
-          context 'when user exists' do
-            context 'when using header' do
-              context 'when providing username' do
+          context "when user exists" do
+            context "when using header" do
+              context "when providing username" do
                 before do
                   env[API::Helpers::SUDO_HEADER] = user.username
                 end
 
-                it_behaves_like 'successful sudo'
+                it_behaves_like "successful sudo"
               end
 
-              context 'when providing username (case insensitive)' do
+              context "when providing username (case insensitive)" do
                 before do
                   env[API::Helpers::SUDO_HEADER] = user.username.upcase
                 end
 
-                it_behaves_like 'successful sudo'
+                it_behaves_like "successful sudo"
               end
 
-              context 'when providing user ID' do
+              context "when providing user ID" do
                 before do
                   env[API::Helpers::SUDO_HEADER] = user.id.to_s
                 end
 
-                it_behaves_like 'successful sudo'
+                it_behaves_like "successful sudo"
               end
             end
 
-            context 'when using param' do
-              context 'when providing username' do
+            context "when using param" do
+              context "when providing username" do
                 before do
                   set_param(API::Helpers::SUDO_PARAM, user.username)
                 end
 
-                it_behaves_like 'successful sudo'
+                it_behaves_like "successful sudo"
               end
 
-              context 'when providing username (case insensitive)' do
+              context "when providing username (case insensitive)" do
                 before do
                   set_param(API::Helpers::SUDO_PARAM, user.username.upcase)
                 end
 
-                it_behaves_like 'successful sudo'
+                it_behaves_like "successful sudo"
               end
 
-              context 'when providing user ID' do
+              context "when providing user ID" do
                 before do
                   set_param(API::Helpers::SUDO_PARAM, user.id.to_s)
                 end
 
-                it_behaves_like 'successful sudo'
+                it_behaves_like "successful sudo"
               end
             end
           end
 
-          context 'when user does not exist' do
+          context "when user does not exist" do
             before do
-              set_param(API::Helpers::SUDO_PARAM, 'nonexistent')
+              set_param(API::Helpers::SUDO_PARAM, "nonexistent")
             end
 
-            it 'raises an error' do
+            it "raises an error" do
               expect { current_user }.to raise_error /User with ID or username 'nonexistent' Not Found/
             end
           end
         end
 
-        context 'when token does not have sudo scope' do
+        context "when token does not have sudo scope" do
           before do
             token.scopes = %w[api]
             token.save!
@@ -442,13 +442,13 @@ describe API::Helpers do
             set_param(API::Helpers::SUDO_PARAM, user.id.to_s)
           end
 
-          it 'raises an error' do
+          it "raises an error" do
             expect { current_user }.to raise_error Gitlab::Auth::InsufficientScopeError
           end
         end
       end
 
-      context 'when not admin' do
+      context "when not admin" do
         before do
           token.user = user
           token.save!
@@ -456,49 +456,49 @@ describe API::Helpers do
           set_param(API::Helpers::SUDO_PARAM, user.id.to_s)
         end
 
-        it 'raises an error' do
+        it "raises an error" do
           expect { current_user }.to raise_error /Must be admin to use sudo/
         end
       end
     end
 
-    context 'using an OAuth token' do
+    context "using an OAuth token" do
       let(:token) { create(:oauth_access_token) }
 
       before do
-        env['HTTP_AUTHORIZATION'] = "Bearer #{token.token}"
+        env["HTTP_AUTHORIZATION"] = "Bearer #{token.token}"
       end
 
-      it_behaves_like 'sudo'
+      it_behaves_like "sudo"
     end
 
-    context 'using a personal access token' do
+    context "using a personal access token" do
       let(:token) { create(:personal_access_token) }
 
-      context 'passed as param' do
+      context "passed as param" do
         before do
           set_param(Gitlab::Auth::UserAuthFinders::PRIVATE_TOKEN_PARAM, token.token)
         end
 
-        it_behaves_like 'sudo'
+        it_behaves_like "sudo"
       end
 
-      context 'passed as header' do
+      context "passed as header" do
         before do
           env[Gitlab::Auth::UserAuthFinders::PRIVATE_TOKEN_HEADER] = token.token
         end
 
-        it_behaves_like 'sudo'
+        it_behaves_like "sudo"
       end
     end
 
-    context 'using warden authentication' do
+    context "using warden authentication" do
       before do
         warden_authenticate_returns admin
         env[API::Helpers::SUDO_HEADER] = user.username
       end
 
-      it 'raises an error' do
+      it "raises an error" do
         expect { current_user }.to raise_error /Must be authenticated using an OAuth or Personal Access Token to use sudo/
       end
     end

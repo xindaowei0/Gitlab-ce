@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe MergeRequests::MergeWhenPipelineSucceedsService do
   let(:user) { create(:user) }
@@ -6,7 +6,7 @@ describe MergeRequests::MergeWhenPipelineSucceedsService do
 
   let(:mr_merge_if_green_enabled) do
     create(:merge_request, merge_when_pipeline_succeeds: true, merge_user: user,
-                           source_branch: "master", target_branch: 'feature',
+                           source_branch: "master", target_branch: "feature",
                            source_project: project, target_project: project, state: "opened")
   end
 
@@ -16,16 +16,16 @@ describe MergeRequests::MergeWhenPipelineSucceedsService do
   end
 
   let(:service) do
-    described_class.new(project, user, commit_message: 'Awesome message')
+    described_class.new(project, user, commit_message: "Awesome message")
   end
 
   describe "#execute" do
     let(:merge_request) do
       create(:merge_request, target_project: project, source_project: project,
-                             source_branch: "feature", target_branch: 'master')
+                             source_branch: "feature", target_branch: "master")
     end
 
-    context 'first time enabling' do
+    context "first time enabling" do
       before do
         allow(merge_request)
           .to receive(:head_pipeline)
@@ -34,20 +34,20 @@ describe MergeRequests::MergeWhenPipelineSucceedsService do
         service.execute(merge_request)
       end
 
-      it 'sets the params, merge_user, and flag' do
+      it "sets the params, merge_user, and flag" do
         expect(merge_request).to be_valid
         expect(merge_request.merge_when_pipeline_succeeds).to be_truthy
-        expect(merge_request.merge_params).to eq commit_message: 'Awesome message'
+        expect(merge_request.merge_params).to eq commit_message: "Awesome message"
         expect(merge_request.merge_user).to be user
       end
 
-      it 'creates a system note' do
+      it "creates a system note" do
         note = merge_request.notes.last
         expect(note.note).to match %r{enabled an automatic merge when the pipeline for (\w+/\w+@)?\h{8}}
       end
     end
 
-    context 'already approved' do
+    context "already approved" do
       let(:service) { described_class.new(project, user, new_key: true) }
       let(:build)   { create(:ci_build, ref: mr_merge_if_green_enabled.source_branch) }
 
@@ -61,7 +61,7 @@ describe MergeRequests::MergeWhenPipelineSucceedsService do
         allow(pipeline).to receive(:success?).and_return(true)
       end
 
-      it 'updates the merge params' do
+      it "updates the merge params" do
         expect(SystemNoteService).not_to receive(:merge_when_pipeline_succeeds)
 
         service.execute(mr_merge_if_green_enabled)
@@ -76,10 +76,10 @@ describe MergeRequests::MergeWhenPipelineSucceedsService do
       project.commit(mr_merge_if_green_enabled.source_branch).id
     end
 
-    context 'when triggered by pipeline with valid ref and sha' do
+    context "when triggered by pipeline with valid ref and sha" do
       let(:triggering_pipeline) do
         create(:ci_pipeline, project: project, ref: merge_request_ref,
-                             sha: merge_request_head, status: 'success',
+                             sha: merge_request_head, status: "success",
                              head_pipeline_of: mr_merge_if_green_enabled)
       end
 
@@ -89,25 +89,25 @@ describe MergeRequests::MergeWhenPipelineSucceedsService do
       end
     end
 
-    context 'when triggered by an old pipeline' do
+    context "when triggered by an old pipeline" do
       let(:old_pipeline) do
         create(:ci_pipeline, project: project, ref: merge_request_ref,
-                             sha: '1234abcdef', status: 'success')
+                             sha: "1234abcdef", status: "success")
       end
 
-      it 'it does not merge request' do
+      it "it does not merge request" do
         expect(MergeWorker).not_to receive(:perform_async)
         service.trigger(old_pipeline)
       end
     end
 
-    context 'when triggered by pipeline from a different branch' do
+    context "when triggered by pipeline from a different branch" do
       let(:unrelated_pipeline) do
-        create(:ci_pipeline, project: project, ref: 'feature',
-                             sha: merge_request_head, status: 'success')
+        create(:ci_pipeline, project: project, ref: "feature",
+                             sha: merge_request_head, status: "success")
       end
 
-      it 'does not merge request' do
+      it "does not merge request" do
         expect(MergeWorker).not_to receive(:perform_async)
         service.trigger(unrelated_pipeline)
       end
@@ -125,14 +125,14 @@ describe MergeRequests::MergeWhenPipelineSucceedsService do
       expect(mr_merge_if_green_enabled.merge_user).to be nil
     end
 
-    it 'Posts a system note' do
+    it "Posts a system note" do
       note = mr_merge_if_green_enabled.notes.last
-      expect(note.note).to include 'canceled the automatic merge'
+      expect(note.note).to include "canceled the automatic merge"
     end
   end
 
-  describe 'pipeline integration' do
-    context 'when there are multiple stages in the pipeline' do
+  describe "pipeline integration" do
+    context "when there are multiple stages in the pipeline" do
       let(:ref) { mr_merge_if_green_enabled.source_branch }
       let(:sha) { project.commit(ref).id }
 
@@ -142,12 +142,12 @@ describe MergeRequests::MergeWhenPipelineSucceedsService do
 
       let!(:build) do
         create(:ci_build, :created, pipeline: pipeline, ref: ref,
-                                    name: 'build', stage: 'build')
+                                    name: "build", stage: "build")
       end
 
       let!(:test) do
         create(:ci_build, :created, pipeline: pipeline, ref: ref,
-                                    name: 'test', stage: 'test')
+                                    name: "test", stage: "test")
       end
 
       before do
@@ -168,7 +168,7 @@ describe MergeRequests::MergeWhenPipelineSucceedsService do
         test.drop
       end
 
-      it 'merges when all stages succeeded' do
+      it "merges when all stages succeeded" do
         expect(MergeWorker).to receive(:perform_async)
 
         build.success

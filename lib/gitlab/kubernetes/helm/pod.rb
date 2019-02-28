@@ -11,7 +11,7 @@ module Gitlab
         end
 
         def generate
-          spec = { containers: [container_specification], restartPolicy: 'Never' }
+          spec = {containers: [container_specification], restartPolicy: "Never"}
 
           spec[:volumes] = volumes_specification
           spec[:containers][0][:volumeMounts] = volume_mounts_specification
@@ -26,18 +26,18 @@ module Gitlab
 
         def container_specification
           {
-            name: 'helm',
+            name: "helm",
             image: "registry.gitlab.com/gitlab-org/cluster-integration/helm-install-image/releases/#{Gitlab::Kubernetes::Helm::HELM_VERSION}-kube-#{Gitlab::Kubernetes::Helm::KUBECTL_VERSION}",
             env: generate_pod_env(command),
-            command: %w(/bin/sh),
-            args: %w(-c $(COMMAND_SCRIPT))
+            command: %w[/bin/sh],
+            args: %w(-c $(COMMAND_SCRIPT)),
           }
         end
 
         def labels
           {
-            'gitlab.org/action': 'install',
-            'gitlab.org/application': command.name
+            'gitlab.org/action': "install",
+            'gitlab.org/application': command.name,
           }
         end
 
@@ -45,7 +45,7 @@ module Gitlab
           {
             name: command.pod_name,
             namespace: namespace_name,
-            labels: labels
+            labels: labels,
           }
         end
 
@@ -53,28 +53,28 @@ module Gitlab
           {
             HELM_VERSION: Gitlab::Kubernetes::Helm::HELM_VERSION,
             TILLER_NAMESPACE: namespace_name,
-            COMMAND_SCRIPT: command.generate_script
-          }.map { |key, value| { name: key, value: value } }
+            COMMAND_SCRIPT: command.generate_script,
+          }.map { |key, value| {name: key, value: value} }
         end
 
         def volumes_specification
           [
             {
-              name: 'configuration-volume',
+              name: "configuration-volume",
               configMap: {
                 name: "values-content-configuration-#{command.name}",
-                items: command.file_names.map { |name| { key: name, path: name } }
-              }
-            }
+                items: command.file_names.map { |name| {key: name, path: name} },
+              },
+            },
           ]
         end
 
         def volume_mounts_specification
           [
             {
-              name: 'configuration-volume',
-              mountPath: "/data/helm/#{command.name}/config"
-            }
+              name: "configuration-volume",
+              mountPath: "/data/helm/#{command.name}/config",
+            },
           ]
         end
       end

@@ -7,9 +7,9 @@ module Gitlab
         MAX_PATCH_SIZE = 2.megabytes
 
         def initialize(one_or_more_patches)
-          @patches = Array(one_or_more_patches).map do |patch_content|
+          @patches = Array(one_or_more_patches).map { |patch_content|
             Gitlab::Git::Patches::Patch.new(patch_content)
-          end
+          }
         end
 
         def content

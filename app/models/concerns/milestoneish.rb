@@ -3,7 +3,7 @@
 module Milestoneish
   def closed_items_count(user)
     memoize_per_user(user, :closed_items_count) do
-      (count_issues_by_state(user)['closed'] || 0) + merge_requests.closed_and_merged.size
+      (count_issues_by_state(user)["closed"] || 0) + merge_requests.closed_and_merged.size
     end
   end
 
@@ -47,15 +47,15 @@ module Milestoneish
   end
 
   def sorted_issues(user)
-    issues_visible_to_user(user).preload_associations.sort_by_attribute('label_priority')
+    issues_visible_to_user(user).preload_associations.sort_by_attribute("label_priority")
   end
 
   def sorted_merge_requests
-    merge_requests.sort_by_attribute('label_priority')
+    merge_requests.sort_by_attribute("label_priority")
   end
 
   def upcoming?
-    start_date && start_date.future?
+    start_date&.future?
   end
 
   def expires_at
@@ -69,7 +69,7 @@ module Milestoneish
   end
 
   def expired?
-    due_date && due_date.past?
+    due_date&.past?
   end
 
   def group_milestone?

@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Banzai::Filter::AsciiDocPostProcessingFilter do
   include FilterSpecHelper
@@ -9,7 +9,7 @@ describe Banzai::Filter::AsciiDocPostProcessingFilter do
   end
 
   it "keeps content when no data-math-style found" do
-    result = filter('<pre>some code</pre><div data-math>and</div>').to_html
-    expect(result).to eq('<pre>some code</pre><div data-math>and</div>')
+    result = filter("<pre>some code</pre><div data-math>and</div>").to_html
+    expect(result).to eq("<pre>some code</pre><div data-math>and</div>")
   end
 end

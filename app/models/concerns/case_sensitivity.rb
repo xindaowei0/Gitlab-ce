@@ -17,7 +17,7 @@ module CaseSensitivity
                      criteria.where(value_in(key, value))
                    else
                      criteria.where(value_equal(key, value))
-                   end
+        end
       end
 
       criteria
@@ -32,9 +32,9 @@ module CaseSensitivity
     end
 
     def value_in(column, values)
-      lower_values = values.map do |value|
+      lower_values = values.map { |value|
         lower_value(value)
-      end
+      }
 
       lower_column(arel_table[column]).in(lower_values).to_sql
     end
@@ -42,7 +42,7 @@ module CaseSensitivity
     def lower_value(value)
       return value if Gitlab::Database.mysql?
 
-      Arel::Nodes::NamedFunction.new('LOWER', [Arel::Nodes.build_quoted(value)])
+      Arel::Nodes::NamedFunction.new("LOWER", [Arel::Nodes.build_quoted(value)])
     end
 
     def lower_column(column)

@@ -1,11 +1,11 @@
 namespace :gitlab do
-  desc 'GitLab | Check the configuration of GitLab and its environment'
+  desc "GitLab | Check the configuration of GitLab and its environment"
   task check: :gitlab_environment do
     SystemCheck::RakeTask::GitlabTask.run!
   end
 
   namespace :app do
-    desc 'GitLab | Check the configuration of the GitLab Rails app'
+    desc "GitLab | Check the configuration of the GitLab Rails app"
     task check: :gitlab_environment do
       SystemCheck::RakeTask::AppTask.run!
     end
@@ -19,7 +19,7 @@ namespace :gitlab do
   end
 
   namespace :gitaly do
-    desc 'GitLab | Check the health of Gitaly'
+    desc "GitLab | Check the health of Gitaly"
     task check: :gitlab_environment do
       SystemCheck::RakeTask::GitalyTask.run!
     end
@@ -41,24 +41,24 @@ namespace :gitlab do
 
   namespace :ldap do
     task :check, [:limit] => :gitlab_environment do |_, args|
-      ENV['LDAP_CHECK_LIMIT'] = args.limit if args.limit.present?
+      ENV["LDAP_CHECK_LIMIT"] = args.limit if args.limit.present?
 
       SystemCheck::RakeTask::LdapTask.run!
     end
   end
 
   namespace :orphans do
-    desc 'Gitlab | Check for orphaned namespaces and repositories'
+    desc "Gitlab | Check for orphaned namespaces and repositories"
     task check: :gitlab_environment do
       SystemCheck::RakeTask::OrphansTask.run!
     end
 
-    desc 'GitLab | Check for orphaned namespaces in the repositories path'
+    desc "GitLab | Check for orphaned namespaces in the repositories path"
     task check_namespaces: :gitlab_environment do
       SystemCheck::RakeTask::Orphans::NamespaceTask.run!
     end
 
-    desc 'GitLab | Check for orphaned repositories in the repositories path'
+    desc "GitLab | Check for orphaned repositories in the repositories path"
     task check_repositories: :gitlab_environment do
       SystemCheck::RakeTask::Orphans::RepositoryTask.run!
     end

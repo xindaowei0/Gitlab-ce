@@ -30,15 +30,15 @@ class PrometheusService < MonitoringService
   end
 
   def title
-    'Prometheus'
+    "Prometheus"
   end
 
   def description
-    s_('PrometheusService|Time-series monitoring service')
+    s_("PrometheusService|Time-series monitoring service")
   end
 
   def self.to_param
-    'prometheus'
+    "prometheus"
   end
 
   def fields
@@ -46,18 +46,18 @@ class PrometheusService < MonitoringService
 
     [
       {
-        type: 'checkbox',
-        name: 'manual_configuration',
-        title: s_('PrometheusService|Active'),
-        required: true
+        type: "checkbox",
+        name: "manual_configuration",
+        title: s_("PrometheusService|Active"),
+        required: true,
       },
       {
-        type: 'text',
-        name: 'api_url',
-        title: 'API URL',
-        placeholder: s_('PrometheusService|Prometheus API Base URL, like http://prometheus.example.com/'),
-        required: true
-      }
+        type: "text",
+        name: "api_url",
+        title: "API URL",
+        placeholder: s_("PrometheusService|Prometheus API Base URL, like http://prometheus.example.com/"),
+        required: true,
+      },
     ]
   end
 
@@ -65,9 +65,9 @@ class PrometheusService < MonitoringService
   def test(*args)
     Gitlab::PrometheusClient.new(prometheus_client).ping
 
-    { success: true, result: 'Checked API endpoint' }
+    {success: true, result: "Checked API endpoint"}
   rescue Gitlab::PrometheusClient::Error => err
-    { success: false, result: err }
+    {success: false, result: err}
   end
 
   def prometheus_client

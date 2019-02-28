@@ -1,4 +1,4 @@
-require_relative '../spec_helpers'
+require_relative "../spec_helpers"
 
 module RuboCop
   module Cop
@@ -6,7 +6,7 @@ module RuboCop
     class SidekiqOptionsQueue < RuboCop::Cop::Cop
       include SpecHelpers
 
-      MSG = 'Do not manually set a queue; `ApplicationWorker` sets one automatically.'.freeze
+      MSG = "Do not manually set a queue; `ApplicationWorker` sets one automatically.".freeze
 
       def_node_matcher :sidekiq_options?, <<~PATTERN
         (send nil? :sidekiq_options $...)

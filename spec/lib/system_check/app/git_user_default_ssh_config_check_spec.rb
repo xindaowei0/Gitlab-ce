@@ -1,11 +1,11 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe SystemCheck::App::GitUserDefaultSSHConfigCheck do
-  let(:username) { '_this_user_will_not_exist_unless_it_is_stubbed' }
+  let(:username) { "_this_user_will_not_exist_unless_it_is_stubbed" }
   let(:base_dir) { Dir.mktmpdir }
   let(:home_dir) { File.join(base_dir, "/var/lib/#{username}") }
-  let(:ssh_dir) { File.join(home_dir, '.ssh') }
-  let(:forbidden_file) { 'id_rsa' }
+  let(:ssh_dir) { File.join(home_dir, ".ssh") }
+  let(:forbidden_file) { "id_rsa" }
 
   before do
     allow(Gitlab.config.gitlab).to receive(:user).and_return(username)
@@ -15,16 +15,16 @@ describe SystemCheck::App::GitUserDefaultSSHConfigCheck do
     FileUtils.rm_rf(base_dir)
   end
 
-  it 'only whitelists safe files' do
+  it "only whitelists safe files" do
     expect(described_class::WHITELIST).to contain_exactly(
-      'authorized_keys',
-      'authorized_keys2',
-      'authorized_keys.lock',
-      'known_hosts'
+      "authorized_keys",
+      "authorized_keys2",
+      "authorized_keys.lock",
+      "known_hosts"
     )
   end
 
-  describe '#skip?' do
+  describe "#skip?" do
     subject { described_class.new.skip? }
 
     where(user_exists: [true, false], home_dir_exists: [true, false])
@@ -41,14 +41,14 @@ describe SystemCheck::App::GitUserDefaultSSHConfigCheck do
     end
   end
 
-  describe '#check?' do
+  describe "#check?" do
     subject { described_class.new.check? }
 
     before do
       stub_user
     end
 
-    it 'fails if a forbidden file exists' do
+    it "fails if a forbidden file exists" do
       stub_ssh_file(forbidden_file)
 
       is_expected.to be_falsy
@@ -60,7 +60,7 @@ describe SystemCheck::App::GitUserDefaultSSHConfigCheck do
       is_expected.to be_truthy
     end
 
-    it 'succeeds if all the whitelisted files exist' do
+    it "succeeds if all the whitelisted files exist" do
       described_class::WHITELIST.each do |filename|
         stub_ssh_file(filename)
       end

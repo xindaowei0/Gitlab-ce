@@ -11,8 +11,8 @@ class JiraService < IssueTrackerService
   validates :password, presence: true, if: :activated?
 
   validates :jira_issue_transition_id,
-            format: { with: Gitlab::Regex.jira_transition_id_regex, message: "transition ids can have only numbers which can be split with , or ;" },
-            allow_blank: true
+    format: {with: Gitlab::Regex.jira_transition_id_regex, message: "transition ids can have only numbers which can be split with , or ;"},
+    allow_blank: true
 
   # JIRA cloud version is deprecating authentication via username and password.
   # We should use username/password for JIRA server and email/api_token for JIRA cloud,
@@ -21,12 +21,12 @@ class JiraService < IssueTrackerService
 
   before_update :reset_password
 
-  alias_method :project_url, :url
+  alias project_url url
 
   # When these are false GitLab does not create cross reference
   # comments on JIRA except when an issue gets transitioned.
   def self.supported_events
-    %w(commit merge_request)
+    %w[commit merge_request]
   end
 
   # {PROJECT-KEY}-{NUMBER} Examples: JIRA-1, PROJECT-1
@@ -37,9 +37,9 @@ class JiraService < IssueTrackerService
   def initialize_properties
     super do
       self.properties = {
-        title: issues_tracker['title'],
-        url: issues_tracker['url'],
-        api_url: issues_tracker['api_url']
+        title: issues_tracker["title"],
+        url: issues_tracker["url"],
+        api_url: issues_tracker["api_url"],
       }
     end
   end
@@ -52,15 +52,15 @@ class JiraService < IssueTrackerService
     url = URI.parse(client_url)
 
     {
-      username: self.username,
-      password: self.password,
-      site: URI.join(url, '/').to_s, # Intended to find the root
-      context_path: url.path.chomp('/'),
+      username: username,
+      password: password,
+      site: URI.join(url, "/").to_s, # Intended to find the root
+      context_path: url.path.chomp("/"),
       auth_type: :basic,
       read_timeout: 120,
       use_cookies: true,
-      additional_cookies: ['OBBasicAuth=fromDialog'],
-      use_ssl: url.scheme == 'https'
+      additional_cookies: ["OBBasicAuth=fromDialog"],
+      use_ssl: url.scheme == "https",
     }
   end
 
@@ -71,36 +71,36 @@ class JiraService < IssueTrackerService
   def help
     "You need to configure JIRA before enabling this service. For more details
     read the
-    [JIRA service documentation](#{help_page_url('user/project/integrations/jira')})."
+    [JIRA service documentation](#{help_page_url("user/project/integrations/jira")})."
   end
 
   def title
-    if self.properties && self.properties['title'].present?
-      self.properties['title']
+    if properties && properties["title"].present?
+      properties["title"]
     else
-      'JIRA'
+      "JIRA"
     end
   end
 
   def description
-    if self.properties && self.properties['description'].present?
-      self.properties['description']
+    if properties && properties["description"].present?
+      properties["description"]
     else
-      'Jira issue tracker'
+      "Jira issue tracker"
     end
   end
 
   def self.to_param
-    'jira'
+    "jira"
   end
 
   def fields
     [
-      { type: 'text', name: 'url', title: 'Web URL', placeholder: 'https://jira.example.com', required: true },
-      { type: 'text', name: 'api_url', title: 'JIRA API URL', placeholder: 'If different from Web URL' },
-      { type: 'text', name: 'username', title: 'Username or Email', placeholder: 'Use a username for server version and an email for cloud version', required: true },
-      { type: 'password', name: 'password', title: 'Password or API token', placeholder: 'Use a password for server version and an API token for cloud version', required: true },
-      { type: 'text', name: 'jira_issue_transition_id', title: 'Transition ID(s)', placeholder: 'Use , or ; to separate multiple transition IDs' }
+      {type: "text", name: "url", title: "Web URL", placeholder: "https://jira.example.com", required: true},
+      {type: "text", name: "api_url", title: "JIRA API URL", placeholder: "If different from Web URL"},
+      {type: "text", name: "username", title: "Username or Email", placeholder: "Use a username for server version and an email for cloud version", required: true},
+      {type: "password", name: "password", title: "Password or API token", placeholder: "Use a password for server version and an API token for cloud version", required: true},
+      {type: "text", name: "jira_issue_transition_id", title: "Transition ID(s)", placeholder: "Use , or ; to separate multiple transition IDs"},
     ]
   end
 
@@ -123,10 +123,10 @@ class JiraService < IssueTrackerService
     return if issue.nil? || has_resolution?(issue) || !jira_issue_transition_id.present?
 
     commit_id = if entity.is_a?(Commit)
-                  entity.id
-                elsif entity.is_a?(MergeRequest)
-                  entity.diff_head_sha
-                end
+      entity.id
+    elsif entity.is_a?(MergeRequest)
+      entity.diff_head_sha
+    end
 
     commit_url = build_entity_url(:commit, commit_id)
 
@@ -153,17 +153,17 @@ class JiraService < IssueTrackerService
     data = {
       user: {
         name: author.name,
-        url: resource_url(user_path(author))
+        url: resource_url(user_path(author)),
       },
       project: {
         name: project.full_path,
-        url: resource_url(namespace_project_path(project.namespace, project)) # rubocop:disable Cop/ProjectPathHelper
+        url: resource_url(namespace_project_path(project.namespace, project)), # rubocop:disable Cop/ProjectPathHelper
       },
       entity: {
         name: noteable_type.humanize.downcase,
         url: entity_url,
-        title: noteable.title
-      }
+        title: noteable.title,
+      },
     }
 
     add_comment(data, jira_issue)
@@ -174,7 +174,7 @@ class JiraService < IssueTrackerService
     success = result.present?
     result = @error if @error && !success
 
-    { success: success, result: result }
+    {success: success, result: result}
   end
 
   # JIRA does not need test data.
@@ -205,12 +205,10 @@ class JiraService < IssueTrackerService
   # if any transition fails it will log the error message and stop the transition sequence
   def transition_issue(issue)
     jira_issue_transition_id.scan(Gitlab::Regex.jira_transition_id_regex).each do |transition_id|
-      begin
-        issue.transitions.build.save!(transition: { id: transition_id })
-      rescue => error
-        log_error("Issue transition failed", error: error.message, client_url: client_url)
-        return false
-      end
+      issue.transitions.build.save!(transition: {id: transition_id})
+    rescue => error
+      log_error("Issue transition failed", error: error.message, client_url: client_url)
+      return false
     end
   end
 
@@ -273,20 +271,20 @@ class JiraService < IssueTrackerService
 
   def build_remote_link_props(url:, title:, resolved: false)
     status = {
-      resolved: resolved
+      resolved: resolved,
     }
 
     {
-      GlobalID: 'GitLab',
-      relationship: 'mentioned on',
+      GlobalID: "GitLab",
+      relationship: "mentioned on",
       object: {
         url: url,
         title: title,
         status: status,
         icon: {
-          title: 'GitLab', url16x16: asset_url(Gitlab::Favicon.main, host: gitlab_config.url)
-        }
-      }
+          title: "GitLab", url16x16: asset_url(Gitlab::Favicon.main, host: gitlab_config.url),
+        },
+      },
     }
   end
 
@@ -297,11 +295,11 @@ class JiraService < IssueTrackerService
   def build_entity_url(noteable_type, entity_id)
     polymorphic_url(
       [
-        self.project.namespace.becomes(Namespace),
-        self.project,
-        noteable_type.to_sym
+        project.namespace.becomes(Namespace),
+        project,
+        noteable_type.to_sym,
       ],
-      id:   entity_id,
+      id: entity_id,
       host: Settings.gitlab.base_url
     )
   end
@@ -317,7 +315,6 @@ class JiraService < IssueTrackerService
   # Handle errors when doing JIRA API calls
   def jira_request
     yield
-
   rescue Timeout::Error, Errno::EINVAL, Errno::ECONNRESET, Errno::ECONNREFUSED, URI::InvalidURIError, JIRA::HTTPError, OpenSSL::SSL::SSLError => e
     @error = e.message
     log_error("Error sending message", client_url: client_url, error: @error)

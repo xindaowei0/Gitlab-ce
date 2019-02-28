@@ -14,7 +14,7 @@ module Projects
         @new_deploy_token = DeployTokens::CreateService.new(@project, current_user, deploy_token_params).execute
 
         if @new_deploy_token.persisted?
-          flash.now[:notice] = s_('DeployTokens|Your new project deploy token has been created.')
+          flash.now[:notice] = s_("DeployTokens|Your new project deploy token has been created.")
         end
 
         render_show
@@ -26,9 +26,9 @@ module Projects
 
         if result[:status] == :success
           RepositoryCleanupWorker.perform_async(project.id, current_user.id)
-          flash[:notice] = _('Repository cleanup has started. You will receive an email once the cleanup operation is complete.')
+          flash[:notice] = _("Repository cleanup has started. You will receive an email once the cleanup operation is complete.")
         else
-          flash[:alert] = _('Failed to upload object map file')
+          flash[:alert] = _("Failed to upload object map file")
         end
 
         redirect_to project_settings_repository_path(project)
@@ -44,7 +44,7 @@ module Projects
         define_protected_refs
         remote_mirror
 
-        render 'show'
+        render "show"
       end
 
       # rubocop: disable CodeReuse/ActiveRecord
@@ -69,23 +69,23 @@ module Projects
         {
           create_access_levels: levels_for_dropdown,
           push_access_levels: levels_for_dropdown,
-          merge_access_levels: levels_for_dropdown
+          merge_access_levels: levels_for_dropdown,
         }
       end
 
       def levels_for_dropdown
-        roles = ProtectedRefAccess::HUMAN_ACCESS_LEVELS.map do |id, text|
-          { id: id, text: text, before_divider: true }
-        end
-        { roles: roles }
+        roles = ProtectedRefAccess::HUMAN_ACCESS_LEVELS.map { |id, text|
+          {id: id, text: text, before_divider: true}
+        }
+        {roles: roles}
       end
 
       def protectable_tags_for_dropdown
-        { open_tags: ProtectableDropdown.new(@project, :tags).hash }
+        {open_tags: ProtectableDropdown.new(@project, :tags).hash}
       end
 
       def protectable_branches_for_dropdown
-        { open_branches: ProtectableDropdown.new(@project, :branches).hash }
+        {open_branches: ProtectableDropdown.new(@project, :branches).hash}
       end
 
       def load_gon_index

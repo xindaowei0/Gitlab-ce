@@ -6,7 +6,7 @@ module QA
       module UsersSelect
         def select_user(element, username)
           find("#{element_selector_css(element)} input").set(username)
-          find('.ajax-users-dropdown .user-username', text: "@#{username}").click
+          find(".ajax-users-dropdown .user-username", text: "@#{username}").click
         end
       end
     end

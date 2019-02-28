@@ -36,7 +36,7 @@ module Gitlab
           # updating the timestamp.
           project.update_column(:last_repository_updated_at, Time.zone.now)
 
-          project.repository.fetch_remote('github', forced: false)
+          project.repository.fetch_remote("github", forced: false)
 
           pname = project.path_with_namespace
 
@@ -65,13 +65,13 @@ module Gitlab
         end
 
         def collection_options
-          { state: 'all', sort: 'created', direction: 'asc' }
+          {state: "all", sort: "created", direction: "asc"}
         end
 
         def repository_updates_counter
           @repository_updates_counter ||= Gitlab::Metrics.counter(
             :github_importer_repository_updates,
-            'The number of times repositories have to be updated again'
+            "The number of times repositories have to be updated again"
           )
         end
       end

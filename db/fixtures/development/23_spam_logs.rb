@@ -8,15 +8,16 @@ module Db
           Gitlab::Seeder.quiet do
             (::SpamLog.default_per_page + 3).times do |i|
               ::SpamLog.create(
-                user: self.random_user,
+                user: random_user,
                 user_agent: FFaker::Lorem.sentence,
                 source_ip: FFaker::Internet.ip_v4_address,
                 title: FFaker::Lorem.sentence,
                 description: FFaker::Lorem.paragraph,
                 via_api: FFaker::Boolean.random,
                 submitted_as_ham: FFaker::Boolean.random,
-                recaptcha_verified: FFaker::Boolean.random)
-              print '.'
+                recaptcha_verified: FFaker::Boolean.random
+              )
+              print "."
             end
           end
         end

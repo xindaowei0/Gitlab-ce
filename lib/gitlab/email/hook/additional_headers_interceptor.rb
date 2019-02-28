@@ -5,8 +5,8 @@ module Gitlab
     module Hook
       class AdditionalHeadersInterceptor
         def self.delivering_email(message)
-          message.header['Auto-Submitted'] ||= 'auto-generated'
-          message.header['X-Auto-Response-Suppress'] ||= 'All'
+          message.header["Auto-Submitted"] ||= "auto-generated"
+          message.header["X-Auto-Response-Suppress"] ||= "All"
         end
       end
     end

@@ -2,7 +2,7 @@
 
 def get_prettier_files(files)
   files.select do |file|
-    file.end_with?('.js', '.scss', '.vue')
+    file.end_with?(".js", ".scss", ".vue")
   end
 end
 
@@ -11,13 +11,13 @@ prettier_candidates = get_prettier_files(helper.all_changed_files)
 return if prettier_candidates.empty?
 
 unpretty = `node_modules/prettier/bin-prettier.js --list-different #{prettier_candidates.join(" ")}`
-             .split(/$/)
-             .map(&:strip)
-             .reject(&:empty?)
+  .split(/$/)
+  .map(&:strip)
+  .reject(&:empty?)
 
 return if unpretty.empty?
 
-warn 'This merge request changed frontend files without pretty printing them.'
+warn "This merge request changed frontend files without pretty printing them."
 
 markdown(<<~MARKDOWN)
   ## Pretty print Frontend files

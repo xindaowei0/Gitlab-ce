@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::Kubernetes::Helm::BaseCommand do
   let(:application) { create(:clusters_applications_helm) }
@@ -22,7 +22,7 @@ describe Gitlab::Kubernetes::Helm::BaseCommand do
 
       def files
         {
-          some: 'value'
+          some: "value",
         }
       end
     end
@@ -34,29 +34,29 @@ describe Gitlab::Kubernetes::Helm::BaseCommand do
 
   subject { base_command }
 
-  it_behaves_like 'helm commands' do
-    let(:commands) { '' }
+  it_behaves_like "helm commands" do
+    let(:commands) { "" }
   end
 
-  describe '#pod_resource' do
+  describe "#pod_resource" do
     subject { base_command.pod_resource }
 
-    it 'should returns a kubeclient resoure with pod content for application' do
+    it "should returns a kubeclient resoure with pod content for application" do
       is_expected.to be_an_instance_of ::Kubeclient::Resource
     end
 
-    context 'when rbac is true' do
+    context "when rbac is true" do
       let(:rbac) { true }
 
-      it 'also returns a kubeclient resource' do
+      it "also returns a kubeclient resource" do
         is_expected.to be_an_instance_of ::Kubeclient::Resource
       end
     end
   end
 
-  describe '#pod_name' do
+  describe "#pod_name" do
     subject { base_command.pod_name }
 
-    it { is_expected.to eq('install-test-class-name') }
+    it { is_expected.to eq("install-test-class-name") }
   end
 end

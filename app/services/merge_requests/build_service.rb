@@ -10,7 +10,7 @@ module MergeRequests
       # TODO: this should handle all quick actions that don't have side effects
       # https://gitlab.com/gitlab-org/gitlab-ce/issues/53658
       merge_quick_actions_into_params!(merge_request, only: [:target_branch])
-      merge_request.merge_params['force_remove_source_branch'] = params.delete(:force_remove_source_branch) if params.has_key?(:force_remove_source_branch)
+      merge_request.merge_params["force_remove_source_branch"] = params.delete(:force_remove_source_branch) if params.key?(:force_remove_source_branch)
       merge_request.assign_attributes(params)
 
       merge_request.author = current_user
@@ -37,16 +37,16 @@ module MergeRequests
     attr_accessor :merge_request
 
     delegate :target_branch,
-             :target_branch_ref,
-             :target_project,
-             :source_branch,
-             :source_branch_ref,
-             :source_project,
-             :compare_commits,
-             :wip_title,
-             :description,
-             :errors,
-             to: :merge_request
+      :target_branch_ref,
+      :target_project,
+      :source_branch,
+      :source_branch_ref,
+      :source_project,
+      :compare_commits,
+      :wip_title,
+      :description,
+      :errors,
+      to: :merge_request
 
     def find_source_project
       return source_project if source_project.present? && can?(current_user, :create_merge_request_from, source_project)
@@ -105,8 +105,8 @@ module MergeRequests
 
       return if errors.any?
 
-      add_error('You must select source and target branch') unless branches_present?
-      add_error('You must select different branches') if same_source_and_target?
+      add_error("You must select source and target branch") unless branches_present?
+      add_error("You must select different branches") if same_source_and_target?
       add_error("Source branch \"#{source_branch}\" does not exist") unless source_branch_exists?
       add_error("Target branch \"#{target_branch}\" does not exist") unless target_branch_exists?
     end
@@ -200,15 +200,15 @@ module MergeRequests
       branch_title = source_branch.downcase.remove(issue_iid.downcase).titleize.humanize
 
       title_parts << "\"#{branch_title}\"" if branch_title.present?
-      title_parts.join(' ')
+      title_parts.join(" ")
     end
 
     def issue_iid
       strong_memoize(:issue_iid) do
         @params_issue_iid || begin
           id = if target_project.external_issue_tracker
-                 source_branch.match(target_project.external_issue_reference_pattern).try(:[], 0)
-               end
+            source_branch.match(target_project.external_issue_reference_pattern).try(:[], 0)
+          end
 
           id || source_branch.match(/\A(\d+)-/).try(:[], 1)
         end

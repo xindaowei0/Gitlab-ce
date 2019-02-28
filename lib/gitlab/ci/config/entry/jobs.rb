@@ -15,7 +15,7 @@ module Gitlab
 
             validate do
               unless has_visible_job?
-                errors.add(:config, 'should contain at least one visible job')
+                errors.add(:config, "should contain at least one visible job")
               end
             end
 
@@ -25,7 +25,7 @@ module Gitlab
           end
 
           def hidden?(name)
-            name.to_s.start_with?('.')
+            name.to_s.start_with?(".")
           end
 
           def node_type(name)

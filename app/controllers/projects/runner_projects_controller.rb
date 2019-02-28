@@ -3,7 +3,7 @@
 class Projects::RunnerProjectsController < Projects::ApplicationController
   before_action :authorize_admin_build!
 
-  layout 'project_settings'
+  layout "project_settings"
 
   def create
     @runner = Ci::Runner.find(params[:runner_project][:runner_id])
@@ -15,7 +15,7 @@ class Projects::RunnerProjectsController < Projects::ApplicationController
     if @runner.assign_to(project, current_user)
       redirect_to path
     else
-      redirect_to path, alert: 'Failed adding runner to project'
+      redirect_to path, alert: "Failed adding runner to project"
     end
   end
 

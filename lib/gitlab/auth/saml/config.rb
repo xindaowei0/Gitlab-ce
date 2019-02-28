@@ -6,7 +6,7 @@ module Gitlab
       class Config
         class << self
           def options
-            Gitlab::Auth::OAuth::Provider.config_for('saml')
+            Gitlab::Auth::OAuth::Provider.config_for("saml")
           end
 
           def upstream_two_factor_authn_contexts

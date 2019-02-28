@@ -15,13 +15,13 @@ class CompositePrimaryKeysMigration < ActiveRecord::Migration[4.2]
   Index = Struct.new(:table, :name, :columns)
 
   TABLES = [
-    Index.new(:issue_assignees, 'index_issue_assignees_on_issue_id_and_user_id', %i(issue_id user_id)),
-    Index.new(:user_interacted_projects, 'index_user_interacted_projects_on_project_id_and_user_id', %i(project_id user_id)),
-    Index.new(:merge_request_diff_files, 'index_merge_request_diff_files_on_mr_diff_id_and_order', %i(merge_request_diff_id relative_order)),
-    Index.new(:merge_request_diff_commits, 'index_merge_request_diff_commits_on_mr_diff_id_and_order', %i(merge_request_diff_id relative_order)),
-    Index.new(:project_authorizations, 'index_project_authorizations_on_user_id_project_id_access_level', %i(user_id project_id access_level)),
-    Index.new(:push_event_payloads, 'index_push_event_payloads_on_event_id', %i(event_id)),
-    Index.new(:schema_migrations, 'unique_schema_migrations', %(version))
+    Index.new(:issue_assignees, "index_issue_assignees_on_issue_id_and_user_id", %i[issue_id user_id]),
+    Index.new(:user_interacted_projects, "index_user_interacted_projects_on_project_id_and_user_id", %i[project_id user_id]),
+    Index.new(:merge_request_diff_files, "index_merge_request_diff_files_on_mr_diff_id_and_order", %i[merge_request_diff_id relative_order]),
+    Index.new(:merge_request_diff_commits, "index_merge_request_diff_commits_on_mr_diff_id_and_order", %i[merge_request_diff_id relative_order]),
+    Index.new(:project_authorizations, "index_project_authorizations_on_user_id_project_id_access_level", %i[user_id project_id access_level]),
+    Index.new(:push_event_payloads, "index_push_event_payloads_on_event_id", %i[event_id]),
+    Index.new(:schema_migrations, "unique_schema_migrations", %(version)),
   ].freeze
 
   disable_ddl_transaction!

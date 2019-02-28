@@ -15,9 +15,9 @@ module Gitlab
           end
 
           def from_services(job)
-            services = job.options[:services].to_a.map do |service|
+            services = job.options[:services].to_a.map { |service|
               Gitlab::Ci::Build::Image.new(service)
-            end
+            }
 
             services.select(&:valid?).compact
           end

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
+require "spec_helper"
 
 describe API::ResourceLabelEvents do
   set(:user) { create(:user) }
@@ -11,7 +11,7 @@ describe API::ResourceLabelEvents do
     project.add_developer(user)
   end
 
-  shared_examples 'resource_label_events API' do |parent_type, eventable_type, id_name|
+  shared_examples "resource_label_events API" do |parent_type, eventable_type, id_name|
     describe "GET /#{parent_type}/:id/#{eventable_type}/:noteable_id/resource_label_events" do
       it "returns an array of resource label events" do
         get api("/#{parent_type}/#{parent.id}/#{eventable_type}/#{eventable[id_name]}/resource_label_events", user)
@@ -19,7 +19,7 @@ describe API::ResourceLabelEvents do
         expect(response).to have_gitlab_http_status(200)
         expect(response).to include_pagination_headers
         expect(json_response).to be_an Array
-        expect(json_response.first['id']).to eq(event.id)
+        expect(json_response.first["id"]).to eq(event.id)
       end
 
       it "returns a 404 error when eventable id not found" do
@@ -42,7 +42,7 @@ describe API::ResourceLabelEvents do
         get api("/#{parent_type}/#{parent.id}/#{eventable_type}/#{eventable[id_name]}/resource_label_events/#{event.id}", user)
 
         expect(response).to have_gitlab_http_status(200)
-        expect(json_response['id']).to eq(event.id)
+        expect(json_response["id"]).to eq(event.id)
       end
 
       it "returns a 404 error if resource label event not found" do
@@ -53,20 +53,20 @@ describe API::ResourceLabelEvents do
     end
   end
 
-  context 'when eventable is an Issue' do
+  context "when eventable is an Issue" do
     let(:issue) { create(:issue, project: project, author: user) }
 
-    it_behaves_like 'resource_label_events API', 'projects', 'issues', 'iid' do
+    it_behaves_like "resource_label_events API", "projects", "issues", "iid" do
       let(:parent) { project }
       let(:eventable) { issue }
       let!(:event) { create(:resource_label_event, issue: issue) }
     end
   end
 
-  context 'when eventable is a Merge Request' do
+  context "when eventable is a Merge Request" do
     let(:merge_request) { create(:merge_request, source_project: project, target_project: project, author: user) }
 
-    it_behaves_like 'resource_label_events API', 'projects', 'merge_requests', 'iid' do
+    it_behaves_like "resource_label_events API", "projects", "merge_requests", "iid" do
       let(:parent) { project }
       let(:eventable) { merge_request }
       let!(:event) { create(:resource_label_event, merge_request: merge_request) }

@@ -54,7 +54,7 @@ module Gitlab
           return true if value.is_a?(Symbol)
           return false unless value.is_a?(String)
 
-          if value.first == '/' && value.last == '/'
+          if value.first == "/" && value.last == "/"
             validate_regexp(value[1...-1])
           else
             true

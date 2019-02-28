@@ -3,7 +3,7 @@ class MoveAppearanceToSystemDir < ActiveRecord::Migration[4.2]
   disable_ddl_transaction!
 
   DOWNTIME = false
-  DIRECTORY_TO_MOVE = 'appearance'.freeze
+  DIRECTORY_TO_MOVE = "appearance".freeze
 
   def up
     source = File.join(old_upload_dir, DIRECTORY_TO_MOVE)
@@ -21,7 +21,7 @@ class MoveAppearanceToSystemDir < ActiveRecord::Migration[4.2]
 
   def move_directory(source, destination)
     unless file_storage?
-      say 'Not using file storage, skipping'
+      say "Not using file storage, skipping"
       return
     end
 

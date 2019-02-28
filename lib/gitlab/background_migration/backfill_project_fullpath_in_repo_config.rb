@@ -14,7 +14,7 @@ module Gitlab
         class HashedProject
           attr_accessor :project
 
-          ROOT_PATH_PREFIX = '@hashed'
+          ROOT_PATH_PREFIX = "@hashed"
 
           def initialize(project)
             @project = project
@@ -57,7 +57,7 @@ module Gitlab
 
           raise OrphanedNamespaceError if parent.nil?
 
-          parent.full_path + '/' + path
+          parent.full_path + "/" + path
         end
 
         def has_parent?
@@ -82,30 +82,30 @@ module Gitlab
       # Namespace can be a user or group. It can be the root or a
       # child of another namespace.
       class Namespace < ActiveRecord::Base
-        self.table_name = 'namespaces'
+        self.table_name = "namespaces"
         self.inheritance_column = nil
 
         include Routable
 
-        belongs_to :parent, class_name: 'Namespace', inverse_of: 'namespaces'
+        belongs_to :parent, class_name: "Namespace", inverse_of: "namespaces"
         has_many :projects, inverse_of: :parent
         has_many :namespaces, inverse_of: :parent
       end
 
       # Project is where the repository (etc.) is stored
       class Project < ActiveRecord::Base
-        self.table_name = 'projects'
+        self.table_name = "projects"
 
         include Routable
         include EachBatch
 
-        FULLPATH_CONFIG_KEY = 'gitlab.fullpath'
+        FULLPATH_CONFIG_KEY = "gitlab.fullpath"
 
-        belongs_to :parent, class_name: 'Namespace', foreign_key: :namespace_id, inverse_of: 'projects'
+        belongs_to :parent, class_name: "Namespace", foreign_key: :namespace_id, inverse_of: "projects"
         delegate :disk_path, to: :storage
 
         def add_fullpath_config
-          entries = { FULLPATH_CONFIG_KEY => full_path }
+          entries = {FULLPATH_CONFIG_KEY => full_path}
 
           repository_service.set_config(entries)
         end
@@ -128,11 +128,11 @@ module Gitlab
         end
 
         def hashed_storage?
-          self.storage_version && self.storage_version >= 1
+          storage_version && storage_version >= 1
         end
 
         def repository
-          @repository ||= Repository.new(repository_storage, disk_path + '.git')
+          @repository ||= Repository.new(repository_storage, disk_path + ".git")
         end
 
         def repository_service

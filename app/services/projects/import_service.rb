@@ -25,13 +25,13 @@ module Projects
 
       success
     rescue Gitlab::UrlBlocker::BlockedUrlError => e
-      Gitlab::Sentry.track_acceptable_exception(e, extra: { project_path: project.full_path, importer: project.import_type })
+      Gitlab::Sentry.track_acceptable_exception(e, extra: {project_path: project.full_path, importer: project.import_type})
 
       error("Error importing repository #{project.safe_import_url} into #{project.full_path} - #{e.message}")
     rescue => e
       message = Projects::ImportErrorFilter.filter_message(e.message)
 
-      Gitlab::Sentry.track_acceptable_exception(e, extra: { project_path: project.full_path, importer: project.import_type })
+      Gitlab::Sentry.track_acceptable_exception(e, extra: {project_path: project.full_path, importer: project.import_type})
 
       error("Error importing repository #{project.safe_import_url} into #{project.full_path} - #{message}")
     end
@@ -61,28 +61,26 @@ module Projects
 
     def create_repository
       unless project.create_repository
-        raise Error, 'The repository could not be created.'
+        raise Error, "The repository could not be created."
       end
     end
 
     def import_repository
-      begin
-        refmap = importer_class.try(:refmap) if has_importer?
+      refmap = importer_class.try(:refmap) if has_importer?
 
-        if refmap
-          project.ensure_repository
-          project.repository.fetch_as_mirror(project.import_url, refmap: refmap)
-        else
-          gitlab_shell.import_project_repository(project)
-        end
-      rescue Gitlab::Shell::Error => e
-        # Expire cache to prevent scenarios such as:
-        # 1. First import failed, but the repo was imported successfully, so +exists?+ returns true
-        # 2. Retried import, repo is broken or not imported but +exists?+ still returns true
-        project.repository.expire_content_cache if project.repository_exists?
-
-        raise Error, e.message
+      if refmap
+        project.ensure_repository
+        project.repository.fetch_as_mirror(project.import_url, refmap: refmap)
+      else
+        gitlab_shell.import_project_repository(project)
       end
+    rescue Gitlab::Shell::Error => e
+      # Expire cache to prevent scenarios such as:
+      # 1. First import failed, but the repo was imported successfully, so +exists?+ returns true
+      # 2. Retried import, repo is broken or not imported but +exists?+ still returns true
+      project.repository.expire_content_cache if project.repository_exists?
+
+      raise Error, e.message
     end
 
     def download_lfs_objects
@@ -98,7 +96,7 @@ module Projects
 
       lfs_objects_to_download.each do |lfs_download_object|
         Projects::LfsPointers::LfsDownloadService.new(project, lfs_download_object)
-                                                 .execute
+          .execute
       end
     rescue => e
       # Right now, to avoid aborting the importing process, we silently fail
@@ -112,7 +110,7 @@ module Projects
       project.repository.expire_content_cache unless project.gitlab_project_import?
 
       unless importer.execute
-        raise Error, 'The remote data could not be imported.'
+        raise Error, "The remote data could not be imported."
       end
     end
 

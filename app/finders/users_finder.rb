@@ -86,9 +86,9 @@ class UsersFinder
 
   def by_2fa(users)
     case params[:two_factor]
-    when 'enabled'
+    when "enabled"
       users.with_two_factor
-    when 'disabled'
+    when "disabled"
       users.without_two_factor
     else
       users

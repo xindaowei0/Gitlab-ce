@@ -14,6 +14,6 @@ Mime::Type.register "video/webm", :webm
 Mime::Type.register "video/ogg",  :ogv
 
 Mime::Type.unregister :json
-Mime::Type.register 'application/json', :json, [LfsRequest::CONTENT_TYPE, 'application/json']
+Mime::Type.register "application/json", :json, [LfsRequest::CONTENT_TYPE, "application/json"]
 
-Mime::Type.register 'image/x-icon', :ico
+Mime::Type.register "image/x-icon", :ico

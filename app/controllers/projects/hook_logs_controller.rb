@@ -10,7 +10,7 @@ class Projects::HookLogsController < Projects::ApplicationController
 
   respond_to :html
 
-  layout 'project_settings'
+  layout "project_settings"
 
   def show
   end

@@ -24,13 +24,13 @@ module Lfs
 
     def new_file(file_path, file_content, encoding: nil)
       if project.lfs_enabled? && lfs_file?(file_path)
-        file_content = Base64.decode64(file_content) if encoding == 'base64'
+        file_content = Base64.decode64(file_content) if encoding == "base64"
         lfs_pointer_file = Gitlab::Git::LfsPointerFile.new(file_content)
         lfs_object = create_lfs_object!(lfs_pointer_file, file_content)
 
         link_lfs_object!(lfs_object)
 
-        Result.new(content: lfs_pointer_file.pointer, encoding: 'text')
+        Result.new(content: lfs_pointer_file.pointer, encoding: "text")
       else
         Result.new(content: file_content, encoding: encoding)
       end
@@ -48,7 +48,7 @@ module Lfs
     private
 
     def lfs_file?(file_path)
-      cached_attributes.attributes(file_path)['filter'] == 'lfs'
+      cached_attributes.attributes(file_path)["filter"] == "lfs"
     end
 
     def cached_attributes

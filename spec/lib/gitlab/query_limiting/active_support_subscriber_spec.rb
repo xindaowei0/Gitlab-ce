@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::QueryLimiting::ActiveSupportSubscriber do
   let(:transaction) { instance_double(Gitlab::QueryLimiting::Transaction, increment: true) }
@@ -9,8 +9,8 @@ describe Gitlab::QueryLimiting::ActiveSupportSubscriber do
       .and_return(transaction)
   end
 
-  describe '#sql' do
-    it 'increments the number of executed SQL queries' do
+  describe "#sql" do
+    it "increments the number of executed SQL queries" do
       User.count
 
       expect(transaction)
@@ -18,8 +18,8 @@ describe Gitlab::QueryLimiting::ActiveSupportSubscriber do
         .once
     end
 
-    context 'when the query is actually a rails cache hit' do
-      it 'does not increment the number of executed SQL queries' do
+    context "when the query is actually a rails cache hit" do
+      it "does not increment the number of executed SQL queries" do
         ActiveRecord::Base.connection.cache do
           User.count
           User.count

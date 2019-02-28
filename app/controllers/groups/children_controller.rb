@@ -7,10 +7,10 @@ module Groups
 
     def index
       parent = if params[:parent_id].present?
-                 GroupFinder.new(current_user).execute(id: params[:parent_id])
-               else
-                 @group
-               end
+        GroupFinder.new(current_user).execute(id: params[:parent_id])
+      else
+        @group
+      end
 
       if parent.nil?
         render_404
@@ -22,8 +22,8 @@ module Groups
       respond_to do |format|
         format.json do
           serializer = GroupChildSerializer
-                         .new(current_user: current_user)
-                         .with_pagination(request, response)
+            .new(current_user: current_user)
+            .with_pagination(request, response)
           serializer.expand_hierarchy(parent) if params[:filter].present?
           render json: serializer.represent(@children)
         end

@@ -19,7 +19,7 @@ module ChatMessage
       @issue_url = obj_attr[:url]
       @action = obj_attr[:action]
       @state = obj_attr[:state]
-      @description = obj_attr[:description] || ''
+      @description = obj_attr[:description] || ""
     end
 
     def attachments
@@ -34,7 +34,7 @@ module ChatMessage
         title: "Issue #{state} by #{user_combined_name}",
         subtitle: "in #{project_link}",
         text: issue_link,
-        image: user_avatar
+        image: user_avatar,
       }
     end
 
@@ -57,7 +57,7 @@ module ChatMessage
         title: issue_title,
         title_link: issue_url,
         text: format(description),
-        color: "#C95823"
+        color: "#C95823",
       }]
     end
 

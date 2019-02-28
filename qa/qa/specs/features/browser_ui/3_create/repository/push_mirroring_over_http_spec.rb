@@ -2,23 +2,23 @@
 
 module QA
   # https://gitlab.com/gitlab-org/quality/staging/issues/40
-  context 'Create', :quarantine do
-    describe 'Push mirror a repository over HTTP' do
-      it 'configures and syncs a (push) mirrored repository' do
+  context "Create", :quarantine do
+    describe "Push mirror a repository over HTTP" do
+      it "configures and syncs a (push) mirrored repository" do
         Runtime::Browser.visit(:gitlab, Page::Main::Login)
         Page::Main::Login.perform(&:sign_in_using_credentials)
 
-        target_project = Resource::Project.fabricate! do |project|
-          project.name = 'push-mirror-target-project'
-        end
+        target_project = Resource::Project.fabricate! { |project|
+          project.name = "push-mirror-target-project"
+        }
         target_project_uri = target_project.repository_http_location.uri
         target_project_uri.user = Runtime::User.username
 
-        source_project_push = Resource::Repository::ProjectPush.fabricate! do |push|
-          push.file_name = 'README.md'
-          push.file_content = '# This is a test project'
-          push.commit_message = 'Add README.md'
-        end
+        source_project_push = Resource::Repository::ProjectPush.fabricate! { |push|
+          push.file_name = "README.md"
+          push.file_content = "# This is a test project"
+          push.commit_message = "Add README.md"
+        }
         source_project_push.project.visit!
 
         Page::Project::Menu.perform(&:click_repository_settings)
@@ -36,8 +36,8 @@ module QA
 
         # Check that the target project has the commit from the source
         target_project.visit!
-        expect(page).to have_content('README.md')
-        expect(page).to have_content('This is a test project')
+        expect(page).to have_content("README.md")
+        expect(page).to have_content("This is a test project")
       end
     end
   end

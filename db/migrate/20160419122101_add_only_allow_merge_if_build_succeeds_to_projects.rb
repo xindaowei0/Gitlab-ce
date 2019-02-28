@@ -5,9 +5,9 @@ class AddOnlyAllowMergeIfBuildSucceedsToProjects < ActiveRecord::Migration[4.2]
 
   def up
     add_column_with_default(:projects,
-                            :only_allow_merge_if_build_succeeds,
-                            :boolean,
-                            default: false)
+      :only_allow_merge_if_build_succeeds,
+      :boolean,
+      default: false)
   end
 
   def down

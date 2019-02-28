@@ -10,17 +10,17 @@ class AddGitalyTimeoutPropertiesToApplicationSettings < ActiveRecord::Migration[
 
   def up
     add_column_with_default :application_settings,
-                            :gitaly_timeout_default,
-                            :integer,
-                            default: 55
+      :gitaly_timeout_default,
+      :integer,
+      default: 55
     add_column_with_default :application_settings,
-                            :gitaly_timeout_medium,
-                            :integer,
-                            default: 30
+      :gitaly_timeout_medium,
+      :integer,
+      default: 30
     add_column_with_default :application_settings,
-                            :gitaly_timeout_fast,
-                            :integer,
-                            default: 10
+      :gitaly_timeout_fast,
+      :integer,
+      default: 10
   end
 
   def down

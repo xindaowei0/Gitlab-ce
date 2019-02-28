@@ -1,8 +1,8 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'Group empty states' do
+describe "Group empty states" do
   let(:group) { create(:group) }
-  let(:user) { create(:group_member, :developer, user: create(:user), group: group ).user }
+  let(:user) { create(:group_member, :developer, user: create(:user), group: group).user }
 
   before do
     sign_in(user)
@@ -15,7 +15,7 @@ describe 'Group empty states' do
     context "for #{issuable_name}s" do
       let(:path) { public_send(:"#{issuable}s_group_path", group) }
 
-      context 'group has a project' do
+      context "group has a project" do
         let(:project) { create(:project, namespace: group) }
 
         before do
@@ -23,11 +23,11 @@ describe 'Group empty states' do
         end
 
         context "the project has #{issuable_name}s" do
-          it 'does not display an empty state' do
+          it "does not display an empty state" do
             create(issuable, project_relation => project)
 
             visit path
-            expect(page).not_to have_selector('.empty-state')
+            expect(page).not_to have_selector(".empty-state")
           end
 
           it "displays link to create new #{issuable} when no open #{issuable} is found" do
@@ -36,22 +36,22 @@ describe 'Group empty states' do
 
             visit public_send(issuable_link_fn, project)
 
-            page.within(find('.empty-state')) do
+            page.within(find(".empty-state")) do
               expect(page).to have_content(/There are no open #{issuable.to_s.humanize.downcase}/)
               expect(page).to have_selector("#new_#{issuable}_body_link")
             end
           end
 
-          it 'displays link to create new issue when the current search gave no results' do
+          it "displays link to create new issue when the current search gave no results" do
             create(issuable, project_relation => project)
 
             issuable_link_fn = "project_#{issuable}s_path"
 
-            visit public_send(issuable_link_fn, project, author_username: 'foo', scope: 'all', state: 'opened')
+            visit public_send(issuable_link_fn, project, author_username: "foo", scope: "all", state: "opened")
 
-            page.within(find('.empty-state')) do
+            page.within(find(".empty-state")) do
               expect(page).to have_content(/Sorry, your filter produced no results/)
-              new_issuable_path = issuable == :issue ? 'new_project_issue_path' : 'project_new_merge_request_path'
+              new_issuable_path = issuable == :issue ? "new_project_issue_path" : "project_new_merge_request_path"
 
               path = public_send(new_issuable_path, project)
 
@@ -64,9 +64,9 @@ describe 'Group empty states' do
 
             issuable_link_fn = "project_#{issuable}s_path"
 
-            visit public_send(issuable_link_fn, project, state: 'closed')
+            visit public_send(issuable_link_fn, project, state: "closed")
 
-            page.within(find('.empty-state')) do
+            page.within(find(".empty-state")) do
               expect(page).to have_content(/There are no closed #{issuable.to_s.humanize.downcase}/)
             end
           end
@@ -77,40 +77,40 @@ describe 'Group empty states' do
             visit path
           end
 
-          it 'displays an empty state' do
-            expect(page).to have_selector('.empty-state')
+          it "displays an empty state" do
+            expect(page).to have_selector(".empty-state")
           end
 
           it "shows a new #{issuable_name} button" do
-            within '.empty-state' do
+            within ".empty-state" do
               expect(page).to have_content("create #{issuable_name}")
             end
           end
 
           it "the new #{issuable_name} button opens a project dropdown" do
-            within '.empty-state' do
-              find('.new-project-item-select-button').click
+            within ".empty-state" do
+              find(".new-project-item-select-button").click
             end
 
-            expect(page).to have_selector('.ajax-project-dropdown')
+            expect(page).to have_selector(".ajax-project-dropdown")
           end
         end
       end
 
       shared_examples "no projects" do
-        it 'displays an empty state' do
-          expect(page).to have_selector('.empty-state')
+        it "displays an empty state" do
+          expect(page).to have_selector(".empty-state")
         end
 
         it "does not show a new #{issuable_name} button" do
-          within '.empty-state' do
+          within ".empty-state" do
             expect(page).not_to have_link("create #{issuable_name}")
           end
         end
       end
 
-      context 'group without a project' do
-        context 'group has a subgroup', :nested_groups do
+      context "group without a project" do
+        context "group has a subgroup", :nested_groups do
           let(:subgroup) { create(:group, parent: group) }
           let(:subgroup_project) { create(:project, namespace: subgroup) }
 
@@ -121,8 +121,8 @@ describe 'Group empty states' do
               visit path
             end
 
-            it 'does not display an empty state' do
-              expect(page).not_to have_selector('.empty-state')
+            it "does not display an empty state" do
+              expect(page).not_to have_selector(".empty-state")
             end
           end
 
@@ -131,13 +131,13 @@ describe 'Group empty states' do
               visit path
             end
 
-            it 'displays an empty state' do
-              expect(page).to have_selector('.empty-state')
+            it "displays an empty state" do
+              expect(page).to have_selector(".empty-state")
             end
           end
         end
 
-        context 'group has no subgroups' do
+        context "group has no subgroups" do
           before do
             visit path
           end
@@ -146,7 +146,7 @@ describe 'Group empty states' do
         end
       end
 
-      context 'group has only a project with issues disabled' do
+      context "group has only a project with issues disabled" do
         let(:project_with_issues_disabled) { create(:empty_project, :issues_disabled, group: group) }
 
         before do

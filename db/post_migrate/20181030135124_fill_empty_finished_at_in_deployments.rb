@@ -7,17 +7,17 @@ class FillEmptyFinishedAtInDeployments < ActiveRecord::Migration[4.2]
   DEPLOYMENT_STATUS_SUCCESS = 2 # Equivalent to Deployment.statuses[:success]
 
   class Deployments < ActiveRecord::Base
-    self.table_name = 'deployments'
+    self.table_name = "deployments"
 
     include EachBatch
   end
 
   def up
     FillEmptyFinishedAtInDeployments::Deployments
-      .where('finished_at IS NULL')
-      .where('status = ?', DEPLOYMENT_STATUS_SUCCESS)
+      .where("finished_at IS NULL")
+      .where("status = ?", DEPLOYMENT_STATUS_SUCCESS)
       .each_batch(of: 10_000) do |relation|
-      relation.update_all('finished_at=created_at')
+      relation.update_all("finished_at=created_at")
     end
   end
 

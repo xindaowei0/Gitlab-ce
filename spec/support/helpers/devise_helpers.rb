@@ -4,7 +4,7 @@ module DeviseHelpers
   def set_devise_mapping(context:)
     env = env_from_context(context)
 
-    env['devise.mapping'] = Devise.mappings[:user] if env
+    env["devise.mapping"] = Devise.mappings[:user] if env
   end
 
   def env_from_context(context)

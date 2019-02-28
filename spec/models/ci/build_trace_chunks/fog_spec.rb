@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Ci::BuildTraceChunks::Fog do
   let(:data_store) { described_class.new }
@@ -7,14 +7,14 @@ describe Ci::BuildTraceChunks::Fog do
     stub_artifacts_object_storage
   end
 
-  describe '#available?' do
+  describe "#available?" do
     subject { data_store.available? }
 
-    context 'when object storage is enabled' do
+    context "when object storage is enabled" do
       it { is_expected.to be_truthy }
     end
 
-    context 'when object storage is disabled' do
+    context "when object storage is disabled" do
       before do
         stub_artifacts_object_storage(enabled: false)
       end
@@ -23,64 +23,64 @@ describe Ci::BuildTraceChunks::Fog do
     end
   end
 
-  describe '#data' do
+  describe "#data" do
     subject { data_store.data(model) }
 
-    context 'when data exists' do
-      let(:model) { create(:ci_build_trace_chunk, :fog_with_data, initial_data: 'sample data in fog') }
+    context "when data exists" do
+      let(:model) { create(:ci_build_trace_chunk, :fog_with_data, initial_data: "sample data in fog") }
 
-      it 'returns the data' do
-        is_expected.to eq('sample data in fog')
+      it "returns the data" do
+        is_expected.to eq("sample data in fog")
       end
     end
 
-    context 'when data does not exist' do
+    context "when data does not exist" do
       let(:model) { create(:ci_build_trace_chunk, :fog_without_data) }
 
-      it 'returns nil' do
+      it "returns nil" do
         expect { data_store.data(model) }.to raise_error(Excon::Error::NotFound)
       end
     end
   end
 
-  describe '#set_data' do
+  describe "#set_data" do
     subject { data_store.set_data(model, data) }
 
-    let(:data) { 'abc123' }
+    let(:data) { "abc123" }
 
-    context 'when data exists' do
-      let(:model) { create(:ci_build_trace_chunk, :fog_with_data, initial_data: 'sample data in fog') }
+    context "when data exists" do
+      let(:model) { create(:ci_build_trace_chunk, :fog_with_data, initial_data: "sample data in fog") }
 
-      it 'overwrites data' do
-        expect(data_store.data(model)).to eq('sample data in fog')
+      it "overwrites data" do
+        expect(data_store.data(model)).to eq("sample data in fog")
 
         subject
 
-        expect(data_store.data(model)).to eq('abc123')
+        expect(data_store.data(model)).to eq("abc123")
       end
     end
 
-    context 'when data does not exist' do
+    context "when data does not exist" do
       let(:model) { create(:ci_build_trace_chunk, :fog_without_data) }
 
-      it 'sets new data' do
+      it "sets new data" do
         expect { data_store.data(model) }.to raise_error(Excon::Error::NotFound)
 
         subject
 
-        expect(data_store.data(model)).to eq('abc123')
+        expect(data_store.data(model)).to eq("abc123")
       end
     end
   end
 
-  describe '#delete_data' do
+  describe "#delete_data" do
     subject { data_store.delete_data(model) }
 
-    context 'when data exists' do
-      let(:model) { create(:ci_build_trace_chunk, :fog_with_data, initial_data: 'sample data in fog') }
+    context "when data exists" do
+      let(:model) { create(:ci_build_trace_chunk, :fog_with_data, initial_data: "sample data in fog") }
 
-      it 'deletes data' do
-        expect(data_store.data(model)).to eq('sample data in fog')
+      it "deletes data" do
+        expect(data_store.data(model)).to eq("sample data in fog")
 
         subject
 
@@ -88,10 +88,10 @@ describe Ci::BuildTraceChunks::Fog do
       end
     end
 
-    context 'when data does not exist' do
+    context "when data does not exist" do
       let(:model) { create(:ci_build_trace_chunk, :fog_without_data) }
 
-      it 'does nothing' do
+      it "does nothing" do
         expect { data_store.data(model) }.to raise_error(Excon::Error::NotFound)
 
         subject
@@ -101,7 +101,7 @@ describe Ci::BuildTraceChunks::Fog do
     end
   end
 
-  describe '#keys' do
+  describe "#keys" do
     subject { data_store.keys(relation) }
 
     let(:build) { create(:ci_build) }
@@ -112,12 +112,12 @@ describe Ci::BuildTraceChunks::Fog do
       create(:ci_build_trace_chunk, :fog_with_data, chunk_index: 1, build: build)
     end
 
-    it 'returns keys' do
+    it "returns keys" do
       is_expected.to eq([[build.id, 0], [build.id, 1]])
     end
   end
 
-  describe '#delete_keys' do
+  describe "#delete_keys" do
     subject { data_store.delete_keys(keys) }
 
     let(:build) { create(:ci_build) }
@@ -129,17 +129,17 @@ describe Ci::BuildTraceChunks::Fog do
       create(:ci_build_trace_chunk, :fog_with_data, chunk_index: 1, build: build)
     end
 
-    it 'deletes multiple data' do
+    it "deletes multiple data" do
       ::Fog::Storage.new(JobArtifactUploader.object_store_credentials).tap do |connection|
-        expect(connection.get_object('artifacts', "tmp/builds/#{build.id}/chunks/0.log")[:body]).to be_present
-        expect(connection.get_object('artifacts', "tmp/builds/#{build.id}/chunks/1.log")[:body]).to be_present
+        expect(connection.get_object("artifacts", "tmp/builds/#{build.id}/chunks/0.log")[:body]).to be_present
+        expect(connection.get_object("artifacts", "tmp/builds/#{build.id}/chunks/1.log")[:body]).to be_present
       end
 
       subject
 
       ::Fog::Storage.new(JobArtifactUploader.object_store_credentials).tap do |connection|
-        expect { connection.get_object('artifacts', "tmp/builds/#{build.id}/chunks/0.log")[:body] }.to raise_error(Excon::Error::NotFound)
-        expect { connection.get_object('artifacts', "tmp/builds/#{build.id}/chunks/1.log")[:body] }.to raise_error(Excon::Error::NotFound)
+        expect { connection.get_object("artifacts", "tmp/builds/#{build.id}/chunks/0.log")[:body] }.to raise_error(Excon::Error::NotFound)
+        expect { connection.get_object("artifacts", "tmp/builds/#{build.id}/chunks/1.log")[:body] }.to raise_error(Excon::Error::NotFound)
       end
     end
   end

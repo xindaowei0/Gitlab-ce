@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe GlobalPolicy do
   include TermsHelper
@@ -77,13 +77,13 @@ describe GlobalPolicy do
     end
   end
 
-  describe 'custom attributes' do
-    context 'regular user' do
+  describe "custom attributes" do
+    context "regular user" do
       it { is_expected.not_to be_allowed(:read_custom_attribute) }
       it { is_expected.not_to be_allowed(:update_custom_attribute) }
     end
 
-    context 'admin' do
+    context "admin" do
       let(:current_user) { create(:user, :admin) }
 
       it { is_expected.to be_allowed(:read_custom_attribute) }
@@ -91,7 +91,7 @@ describe GlobalPolicy do
     end
   end
 
-  shared_examples 'access allowed when terms accepted' do |ability|
+  shared_examples "access allowed when terms accepted" do |ability|
     it { is_expected.not_to be_allowed(ability) }
 
     it "allows #{ability} when the user accepted the terms" do
@@ -101,39 +101,39 @@ describe GlobalPolicy do
     end
   end
 
-  describe 'API access' do
-    context 'regular user' do
+  describe "API access" do
+    context "regular user" do
       it { is_expected.to be_allowed(:access_api) }
     end
 
-    context 'admin' do
+    context "admin" do
       let(:current_user) { create(:admin) }
 
       it { is_expected.to be_allowed(:access_api) }
     end
 
-    context 'anonymous' do
+    context "anonymous" do
       let(:current_user) { nil }
 
       it { is_expected.to be_allowed(:access_api) }
     end
 
-    context 'when terms are enforced' do
+    context "when terms are enforced" do
       before do
         enforce_terms
       end
 
-      context 'regular user' do
-        it_behaves_like 'access allowed when terms accepted', :access_api
+      context "regular user" do
+        it_behaves_like "access allowed when terms accepted", :access_api
       end
 
-      context 'admin' do
+      context "admin" do
         let(:current_user) { create(:admin) }
 
-        it_behaves_like 'access allowed when terms accepted', :access_api
+        it_behaves_like "access allowed when terms accepted", :access_api
       end
 
-      context 'anonymous' do
+      context "anonymous" do
         let(:current_user) { nil }
 
         it { is_expected.to be_allowed(:access_api) }
@@ -141,39 +141,39 @@ describe GlobalPolicy do
     end
   end
 
-  describe 'git access' do
-    describe 'regular user' do
+  describe "git access" do
+    describe "regular user" do
       it { is_expected.to be_allowed(:access_git) }
     end
 
-    describe 'admin' do
+    describe "admin" do
       let(:current_user) { create(:admin) }
 
       it { is_expected.to be_allowed(:access_git) }
     end
 
-    describe 'anonymous' do
+    describe "anonymous" do
       let(:current_user) { nil }
 
       it { is_expected.to be_allowed(:access_git) }
     end
 
-    context 'when terms are enforced' do
+    context "when terms are enforced" do
       before do
         enforce_terms
       end
 
-      context 'regular user' do
-        it_behaves_like 'access allowed when terms accepted', :access_git
+      context "regular user" do
+        it_behaves_like "access allowed when terms accepted", :access_git
       end
 
-      context 'admin' do
+      context "admin" do
         let(:current_user) { create(:admin) }
 
-        it_behaves_like 'access allowed when terms accepted', :access_git
+        it_behaves_like "access allowed when terms accepted", :access_git
       end
 
-      context 'anonymous' do
+      context "anonymous" do
         let(:current_user) { nil }
 
         it { is_expected.to be_allowed(:access_git) }
@@ -181,11 +181,11 @@ describe GlobalPolicy do
     end
   end
 
-  describe 'read instance statistics' do
-    context 'regular user' do
+  describe "read instance statistics" do
+    context "regular user" do
       it { is_expected.to be_allowed(:read_instance_statistics) }
 
-      context 'when instance statistics are set to private' do
+      context "when instance statistics are set to private" do
         before do
           stub_application_setting(instance_statistics_visibility_private: true)
         end
@@ -194,12 +194,12 @@ describe GlobalPolicy do
       end
     end
 
-    context 'admin' do
+    context "admin" do
       let(:current_user) { create(:admin) }
 
       it { is_expected.to be_allowed(:read_instance_statistics) }
 
-      context 'when instance statistics are set to private' do
+      context "when instance statistics are set to private" do
         before do
           stub_application_setting(instance_statistics_visibility_private: true)
         end
@@ -208,7 +208,7 @@ describe GlobalPolicy do
       end
     end
 
-    context 'anonymous' do
+    context "anonymous" do
       let(:current_user) { nil }
 
       it { is_expected.not_to be_allowed(:read_instance_statistics) }

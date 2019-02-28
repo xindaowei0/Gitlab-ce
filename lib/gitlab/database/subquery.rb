@@ -10,7 +10,7 @@ module Gitlab
           # See https://gitlab.com/gitlab-org/gitlab-ce/issues/51729
           r = relation.limit(nil).arel
           r.take(relation.limit_value) if relation.limit_value
-          t2 = r.as('t2')
+          t2 = r.as("t2")
 
           relation.unscoped.joins(t.join(t2).on(t[:id].eq(t2[:id])).join_sources.first)
         end

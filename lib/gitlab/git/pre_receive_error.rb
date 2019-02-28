@@ -7,7 +7,7 @@ module Gitlab
     # in the web UI. To prevent XSS we sanitize the message on
     # initialization.
     class PreReceiveError < StandardError
-      def initialize(msg = '')
+      def initialize(msg = "")
         super(nlbr(msg))
       end
 

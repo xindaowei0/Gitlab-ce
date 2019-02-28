@@ -1,21 +1,21 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::Auth::BlockedUserTracker do
-  describe '#log_blocked_user_activity!' do
-    context 'when user is not blocked' do
-      it 'does not log blocked user activity' do
+  describe "#log_blocked_user_activity!" do
+    context "when user is not blocked" do
+      it "does not log blocked user activity" do
         expect_any_instance_of(SystemHooksService)
           .not_to receive(:execute_hooks_for)
         expect(Gitlab::AppLogger).not_to receive(:info)
 
         user = create(:user)
 
-        described_class.new(user, spy('auth')).log_activity!
+        described_class.new(user, spy("auth")).log_activity!
       end
     end
 
-    context 'when user is not blocked' do
-      it 'logs blocked user activity' do
+    context "when user is not blocked" do
+      it "logs blocked user activity" do
         user = create(:user, :blocked)
 
         expect_any_instance_of(SystemHooksService)
@@ -24,7 +24,7 @@ describe Gitlab::Auth::BlockedUserTracker do
         expect(Gitlab::AppLogger).to receive(:info)
           .with(/Failed login for blocked user/)
 
-        described_class.new(user, spy('auth')).log_activity!
+        described_class.new(user, spy("auth")).log_activity!
       end
     end
   end

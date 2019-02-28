@@ -4,7 +4,7 @@ module Commits
   class TagService < BaseService
     def execute(commit)
       unless params[:tag_name]
-        return error('Missing parameter tag_name')
+        return error("Missing parameter tag_name")
       end
 
       tag_name = params[:tag_name]

@@ -15,8 +15,8 @@ module MergeRequestsHelper
         source_project_id: event.project.id,
         target_project_id: target_project.id,
         source_branch: event.branch_name,
-        target_branch: target_project.repository.root_ref
-      }
+        target_branch: target_project.repository.root_ref,
+      },
     }
   end
 
@@ -24,7 +24,7 @@ module MergeRequestsHelper
     classes = ["merge-request"]
     classes << "closed" if mr.closed?
     classes << "merged" if mr.merged?
-    classes.join(' ')
+    classes.join(" ")
   end
 
   def ci_build_details_path(merge_request)
@@ -34,7 +34,7 @@ module MergeRequestsHelper
     parsed_url = URI.parse(build_url)
 
     unless parsed_url.userinfo.blank?
-      parsed_url.userinfo = ''
+      parsed_url.userinfo = ""
     end
 
     parsed_url.to_s
@@ -55,7 +55,7 @@ module MergeRequestsHelper
         source_project_id: merge_request.source_project_id,
         target_project_id: merge_request.target_project_id,
         source_branch: merge_request.source_branch,
-        target_branch: merge_request.target_branch
+        target_branch: merge_request.target_branch,
       },
       change_branches: true
     )
@@ -80,7 +80,7 @@ module MergeRequestsHelper
   end
 
   def merge_request_button_visibility(merge_request, closed)
-    return 'hidden' if merge_request_button_hidden?(merge_request, closed)
+    return "hidden" if merge_request_button_hidden?(merge_request, closed)
   end
 
   def merge_request_button_hidden?(merge_request, closed)
@@ -106,7 +106,7 @@ module MergeRequestsHelper
       merge_when_pipeline_succeeds: true,
       should_remove_source_branch: true,
       sha: merge_request.diff_head_sha,
-      squash: merge_request.squash
+      squash: merge_request.squash,
     }
   end
 
@@ -114,12 +114,12 @@ module MergeRequestsHelper
     data_attrs = {
       action: tab.to_s,
       target: "##{tab}",
-      toggle: options.fetch(:force_link, false) ? '' : 'tabvue'
+      toggle: options.fetch(:force_link, false) ? "" : "tabvue",
     }
 
     url = case tab
           when :show
-            data_attrs[:target] = '#notes'
+            data_attrs[:target] = "#notes"
             method(:project_merge_request_path)
           when :commits
             method(:commits_project_merge_request_path)
@@ -129,7 +129,7 @@ module MergeRequestsHelper
             method(:diffs_project_merge_request_path)
           else
             raise "Cannot create tab #{tab}."
-          end
+    end
 
     link_to(url[merge_request.project, merge_request], data: data_attrs, &block)
   end
@@ -138,12 +138,12 @@ module MergeRequestsHelper
     return if merge_request.can_allow_collaboration?(current_user)
 
     minimum_visibility = [merge_request.target_project.visibility_level,
-                          merge_request.source_project.visibility_level].min
+                          merge_request.source_project.visibility_level,].min
 
     if minimum_visibility < Gitlab::VisibilityLevel::INTERNAL
-      _('Not available for private projects')
+      _("Not available for private projects")
     elsif ProtectedBranch.protected?(merge_request.source_project, merge_request.source_branch)
-      _('Not available for protected branches')
+      _("Not available for protected branches")
     end
   end
 

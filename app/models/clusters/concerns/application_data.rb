@@ -16,7 +16,7 @@ module Clusters
 
         def files
           @files ||= begin
-            files = { 'values.yaml': values }
+            files = {'values.yaml': values}
 
             files.merge!(certificate_files) if cluster.application_helm.has_ssl?
 
@@ -30,7 +30,7 @@ module Clusters
           {
             'ca.pem': ca_cert,
             'cert.pem': helm_cert.cert_string,
-            'key.pem': helm_cert.key_string
+            'key.pem': helm_cert.key_string,
           }
         end
 

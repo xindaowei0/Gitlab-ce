@@ -2,8 +2,8 @@ class EnqueueDeleteDiffFilesWorkers < ActiveRecord::Migration[4.2]
   include Gitlab::Database::MigrationHelpers
 
   DOWNTIME = false
-  SCHEDULER = 'ScheduleDiffFilesDeletion'.freeze
-  TMP_INDEX = 'tmp_partial_diff_id_with_files_index'.freeze
+  SCHEDULER = "ScheduleDiffFilesDeletion".freeze
+  TMP_INDEX = "tmp_partial_diff_id_with_files_index".freeze
 
   disable_ddl_transaction!
 

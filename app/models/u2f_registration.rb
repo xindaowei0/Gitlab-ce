@@ -7,7 +7,7 @@ class U2fRegistration < ActiveRecord::Base
 
   def self.register(user, app_id, params, challenges)
     u2f = U2F::U2F.new(app_id)
-    registration = self.new
+    registration = new
 
     begin
       response = U2F::RegisterResponse.load_from_json(params[:device_response])
@@ -19,7 +19,7 @@ class U2fRegistration < ActiveRecord::Base
                           user: user,
                           name: params[:name])
     rescue JSON::ParserError, NoMethodError, ArgumentError
-      registration.errors.add(:base, 'Your U2F device did not send a valid JSON response.')
+      registration.errors.add(:base, "Your U2F device did not send a valid JSON response.")
     rescue U2F::Error => e
       registration.errors.add(:base, e.message)
     end

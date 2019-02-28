@@ -6,15 +6,15 @@ module QA
       class Index < Page::Base
         include Component::LazyLoader
 
-        view 'app/views/shared/labels/_nav.html.haml' do
+        view "app/views/shared/labels/_nav.html.haml" do
           element :label_create_new
         end
 
-        view 'app/views/shared/empty_states/_labels.html.haml' do
+        view "app/views/shared/empty_states/_labels.html.haml" do
           element :label_svg
         end
 
-        view 'app/views/shared/empty_states/_priority_labels.html.haml' do
+        view "app/views/shared/empty_states/_priority_labels.html.haml" do
           element :label_svg
         end
 

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require 'digest/md5'
-require 'uri'
+require "digest/md5"
+require "uri"
 
 module ApplicationHelper
   # See https://docs.gitlab.com/ee/development/ee_features.html#code-in-app-views
@@ -58,10 +58,10 @@ module ApplicationHelper
     if project.repo_exists?
       time_ago_with_tooltip(project.repository.commit.committed_date)
     else
-      'Never'
+      "Never"
     end
   rescue
-    'Never'
+    "Never"
   end
 
   # Define whenever show last push event
@@ -69,7 +69,7 @@ module ApplicationHelper
   # rubocop: disable CodeReuse/ActiveRecord
   def show_last_push_widget?(event)
     # Skip if event is not about added or modified non-master branch
-    return false unless event && event.last_push_to_non_root? && !event.rm_ref?
+    return false unless event&.last_push_to_non_root? && !event.rm_ref?
 
     project = event.project
 
@@ -91,11 +91,11 @@ module ApplicationHelper
   end
 
   def simple_sanitize(str)
-    sanitize(str, tags: %w(a span))
+    sanitize(str, tags: %w[a span])
   end
 
   def body_data_page
-    [*controller.controller_path.split('/'), controller.action_name].compact.join(':')
+    [*controller.controller_path.split("/"), controller.action_name].compact.join(":")
   end
 
   # shortcut for gitlab config
@@ -124,32 +124,32 @@ module ApplicationHelper
   # `html_class` argument is provided.
   #
   # Returns an HTML-safe String
-  def time_ago_with_tooltip(time, placement: 'top', html_class: '', short_format: false)
-    css_classes = [short_format ? 'js-short-timeago' : 'js-timeago']
+  def time_ago_with_tooltip(time, placement: "top", html_class: "", short_format: false)
+    css_classes = [short_format ? "js-short-timeago" : "js-timeago"]
     css_classes << html_class unless html_class.blank?
 
     element = content_tag :time, l(time, format: "%b %d, %Y"),
-      class: css_classes.join(' '),
+      class: css_classes.join(" "),
       title: l(time.to_time.in_time_zone, format: :timeago_tooltip),
       datetime: time.to_time.getutc.iso8601,
       data: {
-        toggle: 'tooltip',
+        toggle: "tooltip",
         placement: placement,
-        container: 'body'
+        container: "body",
       }
 
     element
   end
 
-  def edited_time_ago_with_tooltip(object, placement: 'top', html_class: 'time_ago', exclude_author: false)
+  def edited_time_ago_with_tooltip(object, placement: "top", html_class: "time_ago", exclude_author: false)
     return unless object.edited?
 
-    content_tag :small, class: 'edited-text' do
-      output = content_tag(:span, 'Edited ')
+    content_tag :small, class: "edited-text" do
+      output = content_tag(:span, "Edited ")
       output << time_ago_with_tooltip(object.last_edited_at, placement: placement, html_class: html_class)
 
       if !exclude_author && object.last_edited_by
-        output << content_tag(:span, ' by ')
+        output << content_tag(:span, " by ")
         output << link_to_member(object.project, object.last_edited_by, avatar: false, author_class: nil)
       end
 
@@ -158,15 +158,15 @@ module ApplicationHelper
   end
 
   def promo_host
-    'about.gitlab.com'
+    "about.gitlab.com"
   end
 
   def promo_url
-    'https://' + promo_host
+    "https://" + promo_host
   end
 
   def support_url
-    Gitlab::CurrentSettings.current_application_settings.help_page_support_url.presence || promo_url + '/getting-help/'
+    Gitlab::CurrentSettings.current_application_settings.help_page_support_url.presence || promo_url + "/getting-help/"
   end
 
   def page_filter_path(options = {})
@@ -212,8 +212,8 @@ module ApplicationHelper
 
   def page_class
     class_names = []
-    class_names << 'issue-boards-page' if current_controller?(:boards)
-    class_names << 'with-performance-bar' if performance_bar_enabled?
+    class_names << "issue-boards-page" if current_controller?(:boards)
+    class_names << "with-performance-bar" if performance_bar_enabled?
     class_names << system_message_class
     class_names
   end
@@ -223,8 +223,8 @@ module ApplicationHelper
 
     return class_names unless appearance
 
-    class_names << 'with-system-header' if appearance.show_header?
-    class_names << 'with-system-footer' if appearance.show_footer?
+    class_names << "with-system-header" if appearance.show_header?
+    class_names << "with-system-footer" if appearance.show_footer?
 
     class_names
   end
@@ -235,16 +235,16 @@ module ApplicationHelper
   # Example:
   #   %li{ class: active_when(params[:filter] == '1') }
   def active_when(condition)
-    'active' if condition
+    "active" if condition
   end
 
   def show_callout?(name)
-    cookies[name] != 'true'
+    cookies[name] != "true"
   end
 
   def linkedin_url(user)
     name = user.linkedin
-    if name =~ %r{\Ahttps?://(www\.)?linkedin\.com/in/}
+    if %r{\Ahttps?://(www\.)?linkedin\.com/in/}.match?(name)
       name
     else
       "https://www.linkedin.com/in/#{name}"
@@ -253,7 +253,7 @@ module ApplicationHelper
 
   def twitter_url(user)
     name = user.twitter
-    if name =~ %r{\Ahttps?://(www\.)?twitter\.com/}
+    if %r{\Ahttps?://(www\.)?twitter\.com/}.match?(name)
       name
     else
       "https://twitter.com/#{name}"
@@ -272,7 +272,7 @@ module ApplicationHelper
   def read_only_message
     return unless Gitlab::Database.read_only?
 
-    _('You are on a read-only GitLab instance.')
+    _("You are on a read-only GitLab instance.")
   end
 
   def client_class_list
@@ -281,8 +281,8 @@ module ApplicationHelper
 
   def client_js_flags
     {
-      "is#{browser.id.to_s.titlecase}": true,
-      "is#{browser.platform.id.to_s.titlecase}": true
+      :"is#{browser.id.to_s.titlecase}" => true,
+      :"is#{browser.platform.id.to_s.titlecase}" => true,
     }
   end
 
@@ -296,7 +296,7 @@ module ApplicationHelper
       labels: labels_project_autocomplete_sources_path(object, type: noteable_type, type_id: params[:id]),
       milestones: milestones_project_autocomplete_sources_path(object),
       commands: commands_project_autocomplete_sources_path(object, type: noteable_type, type_id: params[:id]),
-      snippets: snippets_project_autocomplete_sources_path(object)
+      snippets: snippets_project_autocomplete_sources_path(object),
     }
   end
 

@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe ProgrammingLanguage do
   it { is_expected.to respond_to(:name) }

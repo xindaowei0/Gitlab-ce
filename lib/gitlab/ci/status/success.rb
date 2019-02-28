@@ -5,19 +5,19 @@ module Gitlab
     module Status
       class Success < Status::Core
         def text
-          s_('CiStatusText|passed')
+          s_("CiStatusText|passed")
         end
 
         def label
-          s_('CiStatusLabel|passed')
+          s_("CiStatusLabel|passed")
         end
 
         def icon
-          'status_success'
+          "status_success"
         end
 
         def favicon
-          'favicon_status_success'
+          "favicon_status_success"
         end
       end
     end

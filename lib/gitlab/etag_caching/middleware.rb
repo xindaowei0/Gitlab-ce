@@ -15,7 +15,7 @@ module Gitlab
         track_event(:etag_caching_middleware_used, route)
 
         etag, cached_value_present = get_etag(request)
-        if_none_match = env['HTTP_IF_NONE_MATCH']
+        if_none_match = env["HTTP_IF_NONE_MATCH"]
 
         if if_none_match == etag
           handle_cache_hit(etag, route)
@@ -23,7 +23,7 @@ module Gitlab
           track_cache_miss(if_none_match, cached_value_present, route)
 
           status, headers, body = @app.call(env)
-          headers['ETag'] = etag
+          headers["ETag"] = etag
           [status, headers, body]
         end
       end
@@ -44,7 +44,7 @@ module Gitlab
       end
 
       def weak_etag_format(value)
-        %Q{W/"#{value}"}
+        %(W/"#{value}")
       end
 
       def handle_cache_hit(etag, route)
@@ -52,7 +52,7 @@ module Gitlab
 
         status_code = Gitlab::PollingInterval.polling_enabled? ? 304 : 429
 
-        [status_code, { 'ETag' => etag, 'X-Gitlab-From-Cache' => 'true' }, []]
+        [status_code, {"ETag" => etag, "X-Gitlab-From-Cache" => "true"}, []]
       end
 
       def track_cache_miss(if_none_match, cached_value_present, route)

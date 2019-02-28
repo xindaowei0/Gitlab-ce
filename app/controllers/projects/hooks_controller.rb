@@ -32,10 +32,10 @@ class Projects::HooksController < Projects::ApplicationController
 
   def update
     if hook.update(hook_params)
-      flash[:notice] = 'Hook was successfully updated.'
+      flash[:notice] = "Hook was successfully updated."
       redirect_to project_settings_integrations_path(@project)
     else
-      render 'edit'
+      render "edit"
     end
   end
 
@@ -44,7 +44,7 @@ class Projects::HooksController < Projects::ApplicationController
 
     set_hook_execution_notice(result)
 
-    redirect_back_or_default(default: { action: 'index' })
+    redirect_back_or_default(default: {action: "index"})
   end
 
   def destroy

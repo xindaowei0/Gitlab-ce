@@ -44,7 +44,7 @@ module Gitlab
             # case insensitive match with the query as a whole
             if lower_exact_match
               Arel::Nodes::NamedFunction
-                .new('LOWER', [arel_table[column]])
+                .new("LOWER", [arel_table[column]])
                 .eq(query)
             else
               arel_table[column].matches(sanitize_sql_like(query))
@@ -55,7 +55,7 @@ module Gitlab
         def select_fuzzy_words(query)
           quoted_words = query.scan(REGEX_QUOTED_WORD)
 
-          query = quoted_words.reduce(query) { |q, quoted_word| q.sub(quoted_word, '') }
+          query = quoted_words.reduce(query) { |q, quoted_word| q.sub(quoted_word, "") }
 
           words = query.split
 

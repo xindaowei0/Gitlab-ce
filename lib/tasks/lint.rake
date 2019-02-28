@@ -1,7 +1,7 @@
 unless Rails.env.production?
   namespace :lint do
     task :static_verification_env do
-      ENV['STATIC_VERIFICATION'] = 'true'
+      ENV["STATIC_VERIFICATION"] = "true"
     end
 
     desc "GitLab | lint | Static verification"
@@ -14,16 +14,14 @@ unless Rails.env.production?
 
     desc "GitLab | lint | Lint JavaScript files using ESLint"
     task :javascript do
-      Rake::Task['eslint'].invoke
+      Rake::Task["eslint"].invoke
     end
 
     desc "GitLab | lint | Lint HAML files"
     task :haml do
-      begin
-        Rake::Task['haml_lint'].invoke
-      rescue RuntimeError # The haml_lint tasks raise a RuntimeError
-        exit(1)
-      end
+      Rake::Task["haml_lint"].invoke
+    rescue RuntimeError # The haml_lint tasks raise a RuntimeError
+      exit(1)
     end
 
     desc "GitLab | lint | Run several lint checks"
@@ -38,7 +36,7 @@ unless Rails.env.production?
         gettext:updated_check
         lint:static_verification
       ].each do |task|
-        pid = Process.fork do
+        pid = Process.fork {
           rd_out, wr_out = IO.pipe
           rd_err, wr_err = IO.pipe
           stdout = $stdout.dup
@@ -65,7 +63,7 @@ unless Rails.env.production?
             IO.copy_stream(rd_out, $stdout)
             IO.copy_stream(rd_err, $stderr)
           end
-        end
+        }
 
         Process.waitpid(pid)
         status += $?.exitstatus

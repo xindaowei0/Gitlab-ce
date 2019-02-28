@@ -6,17 +6,17 @@ class DeleteBranchService < BaseService
     branch = repository.find_branch(branch_name)
 
     unless current_user.can?(:push_code, project)
-      return error('You dont have push access to repo', 405)
+      return error("You dont have push access to repo", 405)
     end
 
     unless branch
-      return error('No such branch', 404)
+      return error("No such branch", 404)
     end
 
     if repository.rm_branch(current_user, branch_name)
-      success('Branch was deleted')
+      success("Branch was deleted")
     else
-      error('Failed to remove branch')
+      error("Failed to remove branch")
     end
   rescue Gitlab::Git::PreReceiveError => ex
     error(ex.message)
@@ -37,6 +37,7 @@ class DeleteBranchService < BaseService
       branch.dereferenced_target.sha,
       Gitlab::Git::BLANK_SHA,
       "#{Gitlab::Git::BRANCH_REF_PREFIX}#{branch.name}",
-      [])
+      []
+    )
   end
 end

@@ -18,7 +18,7 @@ module Gitlab
 
             def build_full_path
               if parent && path
-                parent.full_path + '/' + path
+                parent.full_path + "/" + path
               else
                 path
               end
@@ -38,42 +38,42 @@ module Gitlab
 
           class Namespace < ActiveRecord::Base
             include MigrationClasses::Routable
-            self.table_name = 'namespaces'
+            self.table_name = "namespaces"
             self.inheritance_column = :_type_disabled
             belongs_to :parent,
-                       class_name: "#{MigrationClasses.name}::Namespace"
+              class_name: "#{MigrationClasses.name}::Namespace"
             has_one :route, as: :source
             has_many :children,
-                     class_name: "#{MigrationClasses.name}::Namespace",
-                     foreign_key: :parent_id
+              class_name: "#{MigrationClasses.name}::Namespace",
+              foreign_key: :parent_id
 
             # Overridden to have the correct `source_type` for the `route` relation
             def self.name
-              'Namespace'
+              "Namespace"
             end
 
             def kind
-              type == 'Group' ? 'group' : 'user'
+              type == "Group" ? "group" : "user"
             end
           end
 
           class User < ActiveRecord::Base
-            self.table_name = 'users'
+            self.table_name = "users"
           end
 
           class Route < ActiveRecord::Base
-            self.table_name = 'routes'
+            self.table_name = "routes"
             belongs_to :source, polymorphic: true
           end
 
           class Project < ActiveRecord::Base
             include MigrationClasses::Routable
             has_one :route, as: :source
-            self.table_name = 'projects'
+            self.table_name = "projects"
 
             HASHED_STORAGE_FEATURES = {
               repository: 1,
-              attachments: 2
+              attachments: 2,
             }.freeze
 
             def repository_storage_path
@@ -82,14 +82,14 @@ module Gitlab
 
             # Overridden to have the correct `source_type` for the `route` relation
             def self.name
-              'Project'
+              "Project"
             end
 
             def hashed_storage?(feature)
               raise ArgumentError, "Invalid feature" unless HASHED_STORAGE_FEATURES.include?(feature)
               return false unless respond_to?(:storage_version)
 
-              self.storage_version && self.storage_version >= HASHED_STORAGE_FEATURES[feature]
+              storage_version && storage_version >= HASHED_STORAGE_FEATURES[feature]
             end
           end
         end

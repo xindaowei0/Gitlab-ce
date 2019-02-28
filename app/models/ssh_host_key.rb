@@ -12,7 +12,7 @@ class SshHostKey
     end
 
     def as_json(*)
-      { bits: bits, fingerprint: fingerprint, type: type, index: index }
+      {bits: bits, fingerprint: fingerprint, type: type, index: index}
     end
   end
 
@@ -29,7 +29,7 @@ class SshHostKey
     opts = HashWithIndifferentAccess.new(opts)
     return nil unless opts.key?(:id)
 
-    project_id, url = opts[:id].split(':', 2)
+    project_id, url = opts[:id].split(":", 2)
     project = Project.find_by(id: project_id)
 
     project.presence && new(project: project, url: url)
@@ -59,14 +59,14 @@ class SshHostKey
   end
 
   def id
-    [project.id, url].join(':')
+    [project.id, url].join(":")
   end
 
   def as_json(*)
     {
       host_keys_changed: host_keys_changed?,
       fingerprints: fingerprints,
-      known_hosts: known_hosts
+      known_hosts: known_hosts,
     }
   end
 
@@ -90,25 +90,25 @@ class SshHostKey
 
   def calculate_reactive_cache
     known_hosts, errors, status =
-      Open3.popen3({}, *%W[ssh-keyscan -T 5 -p #{url.port} -f-]) do |stdin, stdout, stderr, wait_thr|
+      Open3.popen3({}, "ssh-keyscan", "-T", "5", "-p", url.port.to_s, "-f-") { |stdin, stdout, stderr, wait_thr|
         stdin.puts(url.host)
         stdin.close
 
         [
           cleanup(stdout.read),
           cleanup(stderr.read),
-          wait_thr.value
+          wait_thr.value,
         ]
-      end
+      }
 
     # ssh-keyscan returns an exit code 0 in several error conditions, such as an
     # unknown hostname, so check both STDERR and the exit code
     if status.success? && !errors.present?
-      { known_hosts: known_hosts }
+      {known_hosts: known_hosts}
     else
       Rails.logger.debug("Failed to detect SSH host keys for #{id}: #{errors}")
 
-      { error: 'Failed to detect SSH host keys' }
+      {error: "Failed to detect SSH host keys"}
     end
   end
 
@@ -119,7 +119,7 @@ class SshHostKey
     data
       .to_s
       .each_line
-      .reject { |line| line.start_with?('#') || line.chomp.empty? }
+      .reject { |line| line.start_with?("#") || line.chomp.empty? }
       .uniq
       .sort
       .join
@@ -127,7 +127,7 @@ class SshHostKey
 
   def normalize_url(url)
     full_url = ::Addressable::URI.parse(url)
-    raise ArgumentError.new("Invalid URL") unless full_url&.scheme == 'ssh'
+    raise ArgumentError.new("Invalid URL") unless full_url&.scheme == "ssh"
 
     Addressable::URI.parse("ssh://#{full_url.host}:#{full_url.inferred_port}")
   rescue Addressable::URI::InvalidURIError

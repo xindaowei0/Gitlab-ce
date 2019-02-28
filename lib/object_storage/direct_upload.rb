@@ -27,7 +27,7 @@ module ObjectStorage
 
     def initialize(credentials, bucket_name, object_name, has_length:, maximum_size: nil)
       unless has_length
-        raise ArgumentError, 'maximum_size has to be specified if length is unknown' unless maximum_size
+        raise ArgumentError, "maximum_size has to be specified if length is unknown" unless maximum_size
       end
 
       @credentials = credentials
@@ -45,7 +45,7 @@ module ObjectStorage
         DeleteURL: delete_url,
         MultipartUpload: multipart_upload_hash,
         CustomPutHeaders: true,
-        PutHeaders: upload_options
+        PutHeaders: upload_options,
       }.compact
     end
 
@@ -56,7 +56,7 @@ module ObjectStorage
         PartSize: rounded_multipart_part_size,
         PartURLs: multipart_part_urls,
         CompleteURL: multipart_complete_url,
-        AbortURL: multipart_abort_url
+        AbortURL: multipart_abort_url,
       }
     end
 
@@ -88,32 +88,32 @@ module ObjectStorage
     # Implements https://docs.aws.amazon.com/AmazonS3/latest/API/mpUploadUploadPart.html
     def multipart_part_upload_url(part_number)
       connection.signed_url({
-        method: 'PUT',
+        method: "PUT",
         bucket_name: bucket_name,
         object_name: object_name,
-        query: { 'uploadId' => upload_id, 'partNumber' => part_number },
-        headers: upload_options
+        query: {"uploadId" => upload_id, "partNumber" => part_number},
+        headers: upload_options,
       }, expire_at)
     end
 
     # Implements https://docs.aws.amazon.com/AmazonS3/latest/API/mpUploadComplete.html
     def multipart_complete_url
       connection.signed_url({
-        method: 'POST',
+        method: "POST",
         bucket_name: bucket_name,
         object_name: object_name,
-        query: { 'uploadId' => upload_id },
-        headers: { 'Content-Type' => 'application/xml' }
+        query: {"uploadId" => upload_id},
+        headers: {"Content-Type" => "application/xml"},
       }, expire_at)
     end
 
     # Implements https://docs.aws.amazon.com/AmazonS3/latest/API/mpUploadAbort.html
     def multipart_abort_url
       connection.signed_url({
-        method: 'DELETE',
+        method: "DELETE",
         bucket_name: bucket_name,
         object_name: object_name,
-        query: { 'uploadId' => upload_id }
+        query: {"uploadId" => upload_id},
       }, expire_at)
     end
 
@@ -132,12 +132,12 @@ module ObjectStorage
       [
         # round maximum_size up to minimum_mulitpart_size
         (maximum_size + MINIMUM_MULTIPART_SIZE - 1) / MINIMUM_MULTIPART_SIZE,
-        MAXIMUM_MULTIPART_PARTS
+        MAXIMUM_MULTIPART_PARTS,
       ].min
     end
 
     def aws?
-      provider == 'AWS'
+      provider == "AWS"
     end
 
     def requires_multipart_upload?

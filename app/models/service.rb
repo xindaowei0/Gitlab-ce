@@ -34,9 +34,9 @@ class Service < ActiveRecord::Base
   validates :project_id, presence: true, unless: proc { |service| service.template? }
   validates :type, presence: true
 
-  scope :visible, -> { where.not(type: 'GitlabIssueTrackerService') }
-  scope :issue_trackers, -> { where(category: 'issue_tracker') }
-  scope :external_wikis, -> { where(type: 'ExternalWikiService').active }
+  scope :visible, -> { where.not(type: "GitlabIssueTrackerService") }
+  scope :issue_trackers, -> { where(category: "issue_tracker") }
+  scope :external_wikis, -> { where(type: "ExternalWikiService").active }
   scope :active, -> { where(active: true) }
   scope :without_defaults, -> { where(default: false) }
 
@@ -51,9 +51,9 @@ class Service < ActiveRecord::Base
   scope :pipeline_hooks, -> { where(pipeline_events: true, active: true) }
   scope :wiki_page_hooks, -> { where(wiki_page_events: true, active: true) }
   scope :external_issue_trackers, -> { issue_trackers.active.without_defaults }
-  scope :deployment, -> { where(category: 'deployment') }
+  scope :deployment, -> { where(category: "deployment") }
 
-  default_value_for :category, 'common'
+  default_value_for :category, "common"
 
   def activated?
     active
@@ -118,7 +118,7 @@ class Service < ActiveRecord::Base
   end
 
   def self.event_names
-    self.supported_events.map { |event| "#{event}_events" }
+    supported_events.map { |event| "#{event}_events" }
   end
 
   def event_field(event)
@@ -150,7 +150,7 @@ class Service < ActiveRecord::Base
   end
 
   def self.supported_events
-    %w(push tag_push issue confidential_issue merge_request wiki_page)
+    %w[push tag_push issue confidential_issue merge_request wiki_page]
   end
 
   def execute(data)
@@ -160,7 +160,7 @@ class Service < ActiveRecord::Base
   def test(data)
     # default implementation
     result = execute(data)
-    { success: result.present?, result: result }
+    {success: result.present?, result: result}
   end
 
   def can_test?
@@ -204,7 +204,7 @@ class Service < ActiveRecord::Base
   # for each serialized property.
   # Also keep track of updated properties in a similar way as ActiveModel::Dirty
   def self.boolean_accessor(*args)
-    self.prop_accessor(*args)
+    prop_accessor(*args)
 
     args.each do |arg|
       class_eval %{
@@ -237,7 +237,7 @@ class Service < ActiveRecord::Base
   end
 
   def issue_tracker?
-    self.category == :issue_tracker
+    category == :issue_tracker
   end
 
   def self.available_services_names

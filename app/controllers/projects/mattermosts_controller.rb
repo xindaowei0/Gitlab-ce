@@ -4,7 +4,7 @@ class Projects::MattermostsController < Projects::ApplicationController
   include TriggersHelper
   include ActionView::Helpers::AssetUrlHelper
 
-  layout 'project_settings'
+  layout "project_settings"
 
   before_action :authorize_admin_project!
   before_action :service
@@ -17,10 +17,10 @@ class Projects::MattermostsController < Projects::ApplicationController
     result, message = @service.configure(current_user, configure_params)
 
     if result
-      flash[:notice] = 'This service is now configured'
+      flash[:notice] = "This service is now configured"
       redirect_to edit_project_service_path(@project, service)
     else
-      flash[:alert] = message || 'Failed to configure service'
+      flash[:alert] = message || "Failed to configure service"
       redirect_to new_project_mattermost_path(@project)
     end
   end
@@ -30,7 +30,8 @@ class Projects::MattermostsController < Projects::ApplicationController
   def configure_params
     params.require(:mattermost).permit(:trigger, :team_id).merge(
       url: service_trigger_url(@service),
-      icon_url: asset_url('slash-command-logo.png'))
+      icon_url: asset_url("slash-command-logo.png")
+    )
   end
 
   def teams
@@ -38,6 +39,6 @@ class Projects::MattermostsController < Projects::ApplicationController
   end
 
   def service
-    @service ||= @project.find_or_initialize_service('mattermost_slash_commands')
+    @service ||= @project.find_or_initialize_service("mattermost_slash_commands")
   end
 end

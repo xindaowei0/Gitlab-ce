@@ -19,7 +19,7 @@ module Gitlab
 
       # as per https://kubernetes.io/docs/reference/access-authn-authz/service-accounts-admin/#to-create-additional-api-tokens
       def service_acount_token_type
-        'kubernetes.io/service-account-token'
+        "kubernetes.io/service-account-token"
       end
 
       def metadata
@@ -27,8 +27,8 @@ module Gitlab
           name: name,
           namespace: namespace_name,
           annotations: {
-            "kubernetes.io/service-account.name": service_account_name
-          }
+            "kubernetes.io/service-account.name": service_account_name,
+          },
         }
       end
     end

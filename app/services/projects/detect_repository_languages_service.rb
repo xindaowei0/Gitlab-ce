@@ -39,9 +39,9 @@ module Projects
       return existing_languages if detection.languages.size == existing_languages.size
 
       missing_languages = detection.languages - existing_languages.map(&:name)
-      created_languages = missing_languages.map do |name|
+      created_languages = missing_languages.map { |name|
         create_language(name, detection.language_color(name))
-      end
+      }
 
       existing_languages + created_languages
     end

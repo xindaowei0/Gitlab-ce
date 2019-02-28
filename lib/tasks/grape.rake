@@ -1,5 +1,5 @@
 namespace :grape do
-  desc 'Print compiled grape routes'
+  desc "Print compiled grape routes"
   task routes: :environment do
     API::API.routes.each do |route|
       puts "#{route.options[:method]} #{route.path} - #{route_description(route.options)}"

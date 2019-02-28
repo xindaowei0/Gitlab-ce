@@ -1,12 +1,11 @@
 namespace :gitlab do
   namespace :git do
-    desc 'GitLab | Git | Check all repos integrity'
+    desc "GitLab | Git | Check all repos integrity"
     task fsck: :gitlab_environment do
       failures = []
       Project.find_each(batch_size: 100) do |project|
         begin
           project.repository.fsck
-
         rescue => e
           failures << "#{project.full_path} on #{project.repository_storage}: #{e}"
         end

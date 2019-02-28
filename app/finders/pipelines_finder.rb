@@ -32,7 +32,7 @@ class PipelinesFinder
 
   # rubocop: disable CodeReuse/ActiveRecord
   def ids_for_ref(refs)
-    pipelines.where(ref: refs).group(:ref).select('max(id)')
+    pipelines.where(ref: refs).group(:ref).select("max(id)")
   end
   # rubocop: enable CodeReuse/ActiveRecord
 
@@ -52,15 +52,15 @@ class PipelinesFinder
 
   def by_scope(items)
     case params[:scope]
-    when 'running'
+    when "running"
       items.running
-    when 'pending'
+    when "pending"
       items.pending
-    when 'finished'
+    when "finished"
       items.finished
-    when 'branches'
+    when "branches"
       from_ids(ids_for_ref(branches))
-    when 'tags'
+    when "tags"
       from_ids(ids_for_ref(tags))
     else
       items
@@ -98,7 +98,7 @@ class PipelinesFinder
   # rubocop: disable CodeReuse/ActiveRecord
   def by_name(items)
     if params[:name].present?
-      items.joins(:user).where(users: { name: params[:name] })
+      items.joins(:user).where(users: {name: params[:name]})
     else
       items
     end
@@ -108,7 +108,7 @@ class PipelinesFinder
   # rubocop: disable CodeReuse/ActiveRecord
   def by_username(items)
     if params[:username].present?
-      items.joins(:user).where(users: { username: params[:username] })
+      items.joins(:user).where(users: {username: params[:username]})
     else
       items
     end
@@ -131,16 +131,16 @@ class PipelinesFinder
   # rubocop: disable CodeReuse/ActiveRecord
   def sort_items(items)
     order_by = if ALLOWED_INDEXED_COLUMNS.include?(params[:order_by])
-                 params[:order_by]
-               else
-                 :id
-               end
+      params[:order_by]
+    else
+      :id
+    end
 
-    sort = if params[:sort] =~ /\A(ASC|DESC)\z/i
-             params[:sort]
-           else
-             :desc
-           end
+    sort = if /\A(ASC|DESC)\z/i.match?(params[:sort])
+      params[:sort]
+    else
+      :desc
+    end
 
     items.order(order_by => sort)
   end

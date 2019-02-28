@@ -1,5 +1,5 @@
-require 'spec_helper'
-require Rails.root.join('db', 'post_migrate', '20180119121225_remove_redundant_pipeline_stages.rb')
+require "spec_helper"
+require Rails.root.join("db", "post_migrate", "20180119121225_remove_redundant_pipeline_stages.rb")
 
 describe RemoveRedundantPipelineStages, :migration do
   let(:projects) { table(:projects) }
@@ -8,15 +8,15 @@ describe RemoveRedundantPipelineStages, :migration do
   let(:builds) { table(:ci_builds) }
 
   before do
-    projects.create!(id: 123, name: 'gitlab', path: 'gitlab-ce')
-    pipelines.create!(id: 234, project_id: 123, ref: 'master', sha: 'adf43c3a')
+    projects.create!(id: 123, name: "gitlab", path: "gitlab-ce")
+    pipelines.create!(id: 234, project_id: 123, ref: "master", sha: "adf43c3a")
 
-    stages.create!(id: 6, project_id: 123, pipeline_id: 234, name: 'build')
-    stages.create!(id: 10, project_id: 123, pipeline_id: 234, name: 'build')
-    stages.create!(id: 21, project_id: 123, pipeline_id: 234, name: 'build')
-    stages.create!(id: 41, project_id: 123, pipeline_id: 234, name: 'test')
-    stages.create!(id: 62, project_id: 123, pipeline_id: 234, name: 'test')
-    stages.create!(id: 102, project_id: 123, pipeline_id: 234, name: 'deploy')
+    stages.create!(id: 6, project_id: 123, pipeline_id: 234, name: "build")
+    stages.create!(id: 10, project_id: 123, pipeline_id: 234, name: "build")
+    stages.create!(id: 21, project_id: 123, pipeline_id: 234, name: "build")
+    stages.create!(id: 41, project_id: 123, pipeline_id: 234, name: "test")
+    stages.create!(id: 62, project_id: 123, pipeline_id: 234, name: "test")
+    stages.create!(id: 102, project_id: 123, pipeline_id: 234, name: "deploy")
 
     builds.create!(id: 1, commit_id: 234, project_id: 123, stage_id: 10)
     builds.create!(id: 2, commit_id: 234, project_id: 123, stage_id: 21)
@@ -26,7 +26,7 @@ describe RemoveRedundantPipelineStages, :migration do
     builds.create!(id: 6, commit_id: 234, project_id: 123, stage_id: 102)
   end
 
-  it 'removes ambiguous stages and preserves builds' do
+  it "removes ambiguous stages and preserves builds" do
     expect(stages.all.count).to eq 6
     expect(builds.all.count).to eq 6
 
@@ -37,7 +37,7 @@ describe RemoveRedundantPipelineStages, :migration do
     expect(builds.all.pluck(:stage_id).compact).to eq [102]
   end
 
-  it 'retries when incorrectly added index exception is caught' do
+  it "retries when incorrectly added index exception is caught" do
     allow_any_instance_of(described_class)
       .to receive(:remove_redundant_pipeline_stages!)
 
@@ -49,7 +49,7 @@ describe RemoveRedundantPipelineStages, :migration do
       .to raise_error StandardError, /Failed to add an unique index/
   end
 
-  it 'does not retry when unknown exception is being raised' do
+  it "does not retry when unknown exception is being raised" do
     allow(subject).to receive(:remove_outdated_index!)
     expect(subject).to receive(:remove_redundant_pipeline_stages!).once
     allow(subject).to receive(:add_unique_index!).and_raise(StandardError)

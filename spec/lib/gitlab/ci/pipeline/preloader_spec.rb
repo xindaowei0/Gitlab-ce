@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::Ci::Pipeline::Preloader do
   let(:stage) { double(:stage) }
@@ -10,15 +10,15 @@ describe Gitlab::Ci::Pipeline::Preloader do
     double(:pipeline, commit: commit, stages: [stage])
   end
 
-  describe '.preload!' do
-    context 'when preloading multiple commits' do
+  describe ".preload!" do
+    context "when preloading multiple commits" do
       let(:project) { create(:project, :repository) }
 
-      it 'preloads all commits once' do
+      it "preloads all commits once" do
         expect(Commit).to receive(:decorate).once.and_call_original
 
-        pipelines = [build_pipeline(ref: 'HEAD'),
-                     build_pipeline(ref: 'HEAD~1')]
+        pipelines = [build_pipeline(ref: "HEAD"),
+                     build_pipeline(ref: "HEAD~1"),]
 
         described_class.preload!(pipelines)
       end
@@ -28,7 +28,7 @@ describe Gitlab::Ci::Pipeline::Preloader do
       end
     end
 
-    it 'preloads commit authors and number of warnings' do
+    it "preloads commit authors and number of warnings" do
       expect(commit).to receive(:lazy_author)
       expect(pipeline).to receive(:number_of_warnings)
       expect(stage).to receive(:number_of_warnings)
@@ -36,7 +36,7 @@ describe Gitlab::Ci::Pipeline::Preloader do
       described_class.preload!([pipeline])
     end
 
-    it 'returns original collection' do
+    it "returns original collection" do
       allow(commit).to receive(:lazy_author)
       allow(pipeline).to receive(:number_of_warnings)
       allow(stage).to receive(:number_of_warnings)

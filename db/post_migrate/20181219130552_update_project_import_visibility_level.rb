@@ -13,7 +13,7 @@ class UpdateProjectImportVisibilityLevel < ActiveRecord::Migration[5.0]
   disable_ddl_transaction!
 
   class Namespace < ActiveRecord::Base
-    self.table_name = 'namespaces'
+    self.table_name = "namespaces"
   end
 
   class Project < ActiveRecord::Base
@@ -21,16 +21,16 @@ class UpdateProjectImportVisibilityLevel < ActiveRecord::Migration[5.0]
 
     belongs_to :namespace
 
-    IMPORT_TYPE = 'gitlab_project'
+    IMPORT_TYPE = "gitlab_project"
 
     scope :with_group_visibility, ->(visibility) do
       joins(:namespace)
-        .where(namespaces: { type: 'Group', visibility_level: visibility })
+        .where(namespaces: {type: "Group", visibility_level: visibility})
         .where(import_type: IMPORT_TYPE)
-        .where('projects.visibility_level > namespaces.visibility_level')
+        .where("projects.visibility_level > namespaces.visibility_level")
     end
 
-    self.table_name = 'projects'
+    self.table_name = "projects"
   end
 
   def up
@@ -49,7 +49,7 @@ class UpdateProjectImportVisibilityLevel < ActiveRecord::Migration[5.0]
   def update_projects_visibility(visibility)
     say_with_time("Updating project visibility to #{visibility} on #{Project::IMPORT_TYPE} imports.") do
       Project.with_group_visibility(visibility).select(:id).each_batch(of: BATCH_SIZE) do |batch, _index|
-        batch_sql = Gitlab::Database.mysql? ? batch.pluck(:id).join(', ') : batch.select(:id).to_sql
+        batch_sql = Gitlab::Database.mysql? ? batch.pluck(:id).join(", ") : batch.select(:id).to_sql
 
         say("Updating #{batch.size} items.", true)
 

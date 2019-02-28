@@ -6,7 +6,7 @@ module Gitlab
       if user.present?
         gl_id_from_id_value(user.id)
       else
-        ''
+        ""
       end
     end
 

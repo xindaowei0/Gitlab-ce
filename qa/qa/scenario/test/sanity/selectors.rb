@@ -8,9 +8,9 @@ module QA
           PAGES = [QA::Page].freeze
 
           def perform(*)
-            validators = PAGES.map do |pages|
+            validators = PAGES.map { |pages|
               Page::Validator.new(pages)
-            end
+            }
 
             validators.map(&:errors).flatten.tap do |errors|
               break if errors.none?
@@ -45,7 +45,7 @@ module QA
 
             validators.each(&:validate!)
 
-            puts 'Views / selectors validation passed!'
+            puts "Views / selectors validation passed!"
           end
         end
       end

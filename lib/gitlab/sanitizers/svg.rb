@@ -47,11 +47,11 @@ module Gitlab
         end
 
         def unsafe_href?(attr)
-          attribute_name_with_namespace(attr) == 'xlink:href' && !attr.value.start_with?('#')
+          attribute_name_with_namespace(attr) == "xlink:href" && !attr.value.start_with?("#")
         end
 
         def data_attribute?(attr)
-          attr.name.start_with?('data-') && attr.name =~ DATA_ATTR_PATTERN && attr.namespace.nil?
+          attr.name.start_with?("data-") && attr.name =~ DATA_ATTR_PATTERN && attr.namespace.nil?
         end
       end
     end

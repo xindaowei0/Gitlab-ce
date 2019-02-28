@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative '../../code_reuse_helpers.rb'
+require_relative "../../code_reuse_helpers.rb"
 
 module RuboCop
   module Cop
@@ -9,11 +9,11 @@ module RuboCop
       class ServiceClass < RuboCop::Cop::Cop
         include CodeReuseHelpers
 
-        IN_FINDER = 'Service classes can not be used in a Finder.'
-        IN_PRESENTER = 'Service classes can not be used in a Presenter.'
-        IN_SERIALIZER = 'Service classes can not be used in a Serializer.'
-        IN_MODEL = 'Service classes can not be used in a model.'
-        SUFFIX = 'Service'
+        IN_FINDER = "Service classes can not be used in a Finder."
+        IN_PRESENTER = "Service classes can not be used in a Presenter."
+        IN_SERIALIZER = "Service classes can not be used in a Serializer."
+        IN_MODEL = "Service classes can not be used in a model."
+        SUFFIX = "Service"
 
         def on_class(node)
           check_all_send_nodes(node)

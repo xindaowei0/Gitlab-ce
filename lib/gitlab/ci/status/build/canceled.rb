@@ -7,9 +7,9 @@ module Gitlab
         class Canceled < Status::Extended
           def illustration
             {
-              image: 'illustrations/canceled-job_empty.svg',
-              size: 'svg-430',
-              title: _('This job has been canceled')
+              image: "illustrations/canceled-job_empty.svg",
+              size: "svg-430",
+              title: _("This job has been canceled"),
             }
           end
 

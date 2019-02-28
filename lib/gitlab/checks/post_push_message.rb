@@ -41,7 +41,7 @@ module Gitlab
       end
 
       def url_to_repo
-        protocol == 'ssh' ? project.ssh_url_to_repo : project.http_url_to_repo
+        protocol == "ssh" ? project.ssh_url_to_repo : project.http_url_to_repo
       end
     end
   end

@@ -3,20 +3,20 @@
 module API
   class Lint < Grape::API
     namespace :ci do
-      desc 'Validation of .gitlab-ci.yml content'
+      desc "Validation of .gitlab-ci.yml content"
       params do
-        requires :content, type: String, desc: 'Content of .gitlab-ci.yml'
+        requires :content, type: String, desc: "Content of .gitlab-ci.yml"
       end
-      post '/lint' do
+      post "/lint" do
         error = Gitlab::Ci::YamlProcessor.validation_message(params[:content],
           user: current_user)
 
         status 200
 
         if error.blank?
-          { status: 'valid', errors: [] }
+          {status: "valid", errors: []}
         else
-          { status: 'invalid', errors: [error] }
+          {status: "invalid", errors: [error]}
         end
       end
     end

@@ -27,7 +27,7 @@ class Projects::Ci::LintsController < Projects::ApplicationController
     {
       project: @project,
       user: current_user,
-      sha: project.repository.commit.sha
+      sha: project.repository.commit.sha,
     }
   end
 end

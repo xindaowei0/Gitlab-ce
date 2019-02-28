@@ -7,9 +7,9 @@ module IssuesCalendar
   # rubocop: disable CodeReuse/ActiveRecord
   def render_issues_calendar(issuables)
     @issues = issuables
-                  .non_archived
-                  .with_due_date
-                  .limit(100)
+      .non_archived
+      .with_due_date
+      .limit(100)
 
     respond_to do |format|
       format.ics do
@@ -18,7 +18,7 @@ module IssuesCalendar
         #       header). We want to display the content inline when accessed
         #       from GitLab, similarly to the RSS feed.
         if request.referer&.start_with?(::Settings.gitlab.base_url)
-          response.headers['Content-Type'] = 'text/plain'
+          response.headers["Content-Type"] = "text/plain"
         end
       end
     end

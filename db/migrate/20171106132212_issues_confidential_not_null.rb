@@ -8,11 +8,11 @@ class IssuesConfidentialNotNull < ActiveRecord::Migration[4.2]
   DOWNTIME = false
 
   class Issue < ActiveRecord::Base
-    self.table_name = 'issues'
+    self.table_name = "issues"
   end
 
   def up
-    Issue.where('confidential IS NULL').update_all(confidential: false)
+    Issue.where("confidential IS NULL").update_all(confidential: false)
 
     change_column_null :issues, :confidential, false
   end

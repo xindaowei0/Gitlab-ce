@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe "Internal Project Snippets Access" do
   include AccessMatchers

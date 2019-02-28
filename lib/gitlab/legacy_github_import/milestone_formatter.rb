@@ -12,7 +12,7 @@ module Gitlab
           due_date: raw_data.due_on,
           state: state,
           created_at: raw_data.created_at,
-          updated_at: raw_data.updated_at
+          updated_at: raw_data.updated_at,
         }
       end
 
@@ -21,7 +21,7 @@ module Gitlab
       end
 
       def find_condition
-        { iid: number }
+        {iid: number}
       end
 
       def number
@@ -35,7 +35,7 @@ module Gitlab
       private
 
       def state
-        raw_data.state == 'closed' ? 'closed' : 'active'
+        raw_data.state == "closed" ? "closed" : "active"
       end
     end
   end

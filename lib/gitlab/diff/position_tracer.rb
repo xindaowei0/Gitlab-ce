@@ -110,21 +110,21 @@ module Gitlab
             new_position = position(cd_diff, c_line, d_line)
             if valid_position?(new_position)
               # If the line is still in the MR, we don't treat this as outdated.
-              { position: new_position, outdated: false }
+              {position: new_position, outdated: false}
             else
               # If the line is no longer in the MR, we unfortunately cannot show
               # the current state on the CD diff, so we treat it as outdated.
               ac_diff = ac_diffs.diff_file_with_new_path(c_path)
 
-              { position: position(ac_diff, nil, c_line), outdated: true }
+              {position: position(ac_diff, nil, c_line), outdated: true}
             end
           else
             # If the line is still in D and not in C, it is still added.
-            { position: position(cd_diff, nil, d_line), outdated: false }
+            {position: position(cd_diff, nil, d_line), outdated: false}
           end
         else
           # If the line is no longer in D, it has been removed from the MR.
-          { position: position(bd_diff, b_line, nil), outdated: true }
+          {position: position(bd_diff, b_line, nil), outdated: true}
         end
       end
 
@@ -148,14 +148,14 @@ module Gitlab
             # removed line into an unchanged one.
             bd_diff = bd_diffs.diff_file_with_new_path(d_path)
 
-            { position: position(bd_diff, nil, d_line), outdated: true }
+            {position: position(bd_diff, nil, d_line), outdated: true}
           else
             # If the line is still in C and not in D, it is still removed.
-            { position: position(cd_diff, c_line, nil), outdated: false }
+            {position: position(cd_diff, c_line, nil), outdated: false}
           end
         else
           # If the line is no longer in C, it has been removed outside of the MR.
-          { position: position(ac_diff, a_line, nil), outdated: true }
+          {position: position(ac_diff, a_line, nil), outdated: true}
         end
       end
 
@@ -181,22 +181,22 @@ module Gitlab
           new_position = position(cd_diff, c_line, d_line)
           if valid_position?(new_position)
             # If the line is still in the MR, we don't treat this as outdated.
-            { position: new_position, outdated: false }
+            {position: new_position, outdated: false}
           else
             # If the line is no longer in the MR, we unfortunately cannot show
             # the current state on the CD diff or any change on the BD diff,
             # so we treat it as outdated.
-            { position: nil, outdated: true }
+            {position: nil, outdated: true}
           end
         elsif d_line # && !c_line
           # If the line is still in D but no longer in C, it has turned from
           # an unchanged line into an added one.
           # We don't treat this as outdated since the line is still in the MR.
-          { position: position(cd_diff, nil, d_line), outdated: false }
+          {position: position(cd_diff, nil, d_line), outdated: false}
         else # !d_line && (c_line || !c_line)
           # If the line is no longer in D, it has turned from an unchanged line
           # into a removed one.
-          { position: position(bd_diff, b_line, nil), outdated: true }
+          {position: position(bd_diff, b_line, nil), outdated: true}
         end
       end
 

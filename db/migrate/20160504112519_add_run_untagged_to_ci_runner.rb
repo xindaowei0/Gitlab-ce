@@ -4,7 +4,7 @@ class AddRunUntaggedToCiRunner < ActiveRecord::Migration[4.2]
 
   def up
     add_column_with_default(:ci_runners, :run_untagged, :boolean,
-                            default: true, allow_null: false)
+      default: true, allow_null: false)
   end
 
   def down

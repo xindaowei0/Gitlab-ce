@@ -5,8 +5,8 @@ module BlobViewer
     include Auxiliary
     include Static
 
-    self.partial_name = 'license'
-    self.file_types = %i(license)
+    self.partial_name = "license"
+    self.file_types = %i[license]
     self.binary = false
 
     def license

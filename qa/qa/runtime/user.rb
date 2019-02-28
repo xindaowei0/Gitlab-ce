@@ -4,15 +4,15 @@ module QA
       extend self
 
       def default_username
-        'root'
+        "root"
       end
 
       def default_email
-        'admin@example.com'
+        "admin@example.com"
       end
 
       def default_password
-        '5iveL!fe'
+        "5iveL!fe"
       end
 
       def username

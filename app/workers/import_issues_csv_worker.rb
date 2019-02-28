@@ -4,7 +4,7 @@ class ImportIssuesCsvWorker
   include ApplicationWorker
 
   sidekiq_retries_exhausted do |job|
-    Upload.find(job['args'][2]).destroy
+    Upload.find(job["args"][2]).destroy
   end
 
   def perform(current_user_id, project_id, upload_id)

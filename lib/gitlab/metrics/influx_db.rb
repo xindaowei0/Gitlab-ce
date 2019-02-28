@@ -30,13 +30,13 @@ module Gitlab
               host: current_settings[:metrics_host],
               port: current_settings[:metrics_port],
               sample_interval: current_settings[:metrics_sample_interval] || 15,
-              packet_size: current_settings[:metrics_packet_size] || 1
-          }
+              packet_size: current_settings[:metrics_packet_size] || 1,
+            }
           end
         end
 
         def mri?
-          RUBY_ENGINE == 'ruby'
+          RUBY_ENGINE == "ruby"
         end
 
         def method_call_threshold
@@ -52,14 +52,12 @@ module Gitlab
 
           pool&.with do |connection|
             prepared.each_slice(settings[:packet_size]) do |slice|
-              begin
-                connection.write_points(slice)
-              rescue StandardError
-              end
+              connection.write_points(slice)
+            rescue
             end
           end
         rescue Errno::EADDRNOTAVAIL, SocketError => ex
-          Gitlab::EnvironmentLogger.error('Cannot resolve InfluxDB address. GitLab Performance Monitoring will not work.')
+          Gitlab::EnvironmentLogger.error("Cannot resolve InfluxDB address. GitLab Performance Monitoring will not work.")
           Gitlab::EnvironmentLogger.error(ex)
         end
 
@@ -80,7 +78,7 @@ module Gitlab
         end
 
         def escape_value(value)
-          value.to_s.gsub('=', '\\=')
+          value.to_s.gsub("=", '\\=')
         end
 
         # Measures the execution time of a block.
@@ -110,20 +108,20 @@ module Gitlab
           real_time = (real_stop - real_start)
           cpu_time = cpu_stop - cpu_start
 
-          real_duration_seconds = fetch_histogram("gitlab_#{name}_real_duration_seconds".to_sym) do
+          real_duration_seconds = fetch_histogram("gitlab_#{name}_real_duration_seconds".to_sym) {
             docstring "Measure #{name}"
             base_labels Transaction::BASE_LABELS
             buckets EXECUTION_MEASUREMENT_BUCKETS
-          end
+          }
 
           real_duration_seconds.observe(trans.labels, real_time)
 
-          cpu_duration_seconds = fetch_histogram("gitlab_#{name}_cpu_duration_seconds".to_sym) do
+          cpu_duration_seconds = fetch_histogram("gitlab_#{name}_cpu_duration_seconds".to_sym) {
             docstring "Measure #{name}"
             base_labels Transaction::BASE_LABELS
             buckets EXECUTION_MEASUREMENT_BUCKETS
             with_feature "prometheus_metrics_measure_#{name}_cpu_duration"
-          end
+          }
           cpu_duration_seconds.observe(trans.labels, cpu_time)
 
           # InfluxDB stores the _real_time and _cpu_time time values as milliseconds
@@ -152,7 +150,7 @@ module Gitlab
 
         # Returns the prefix to use for the name of a series.
         def series_prefix
-          @series_prefix ||= Sidekiq.server? ? 'sidekiq_' : 'rails_'
+          @series_prefix ||= Sidekiq.server? ? "sidekiq_" : "rails_"
         end
 
         # Allow access from other metrics related middlewares
@@ -166,13 +164,13 @@ module Gitlab
           if influx_metrics_enabled?
             if @pool.nil?
               MUTEX.synchronize do
-                @pool ||= ConnectionPool.new(size: settings[:pool_size], timeout: settings[:timeout]) do
+                @pool ||= ConnectionPool.new(size: settings[:pool_size], timeout: settings[:timeout]) {
                   host = settings[:host]
                   port = settings[:port]
 
                   InfluxDB::Client
-                    .new(udp: { host: host, port: port })
-                end
+                    .new(udp: {host: host, port: port})
+                }
               end
             end
 

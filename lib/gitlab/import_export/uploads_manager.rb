@@ -7,7 +7,7 @@ module Gitlab
 
       UPLOADS_BATCH_SIZE = 100
 
-      def initialize(project:, shared:, relative_export_path: 'uploads')
+      def initialize(project:, shared:, relative_export_path: "uploads")
         @project = project
         @shared = shared
         @relative_export_path = relative_export_path
@@ -40,7 +40,7 @@ module Gitlab
       def add_upload(upload)
         uploader_context = FileUploader.extract_dynamic_path(upload).named_captures.symbolize_keys
 
-        UploadService.new(@project, File.open(upload, 'r'), FileUploader, uploader_context).execute.to_h
+        UploadService.new(@project, File.open(upload, "r"), FileUploader, uploader_context).execute.to_h
       end
 
       def copy_project_uploads
@@ -64,7 +64,7 @@ module Gitlab
       def each_uploader
         avatar_path = @project.avatar&.upload&.path
 
-        if @relative_export_path == 'avatar'
+        if @relative_export_path == "avatar"
           yield(@project.avatar)
         else
           project_uploads_except_avatar(avatar_path).find_each(batch_size: UPLOADS_BATCH_SIZE) do |upload|
@@ -80,7 +80,7 @@ module Gitlab
       end
 
       def download_and_copy(upload)
-        secret = upload.try(:secret) || ''
+        secret = upload.try(:secret) || ""
         upload_path = File.join(uploads_export_path, secret, upload.filename)
 
         mkdir_p(File.join(uploads_export_path, secret))

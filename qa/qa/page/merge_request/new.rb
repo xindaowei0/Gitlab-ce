@@ -2,31 +2,31 @@ module QA
   module Page
     module MergeRequest
       class New < Page::Base
-        view 'app/views/shared/issuable/_form.html.haml' do
+        view "app/views/shared/issuable/_form.html.haml" do
           element :issuable_create_button
         end
 
-        view 'app/views/shared/issuable/form/_title.html.haml' do
+        view "app/views/shared/issuable/form/_title.html.haml" do
           element :issuable_form_title
         end
 
-        view 'app/views/shared/issuable/form/_metadata.html.haml' do
+        view "app/views/shared/issuable/form/_metadata.html.haml" do
           element :issuable_milestone_dropdown
         end
 
-        view 'app/views/shared/form_elements/_description.html.haml' do
+        view "app/views/shared/form_elements/_description.html.haml" do
           element :issuable_form_description
         end
 
-        view 'app/views/shared/issuable/_milestone_dropdown.html.haml' do
+        view "app/views/shared/issuable/_milestone_dropdown.html.haml" do
           element :issuable_dropdown_menu_milestone
         end
 
-        view 'app/views/shared/issuable/_label_dropdown.html.haml' do
+        view "app/views/shared/issuable/_label_dropdown.html.haml" do
           element :issuable_label
         end
 
-        view 'app/views/shared/issuable/form/_metadata_merge_request_assignee.html.haml' do
+        view "app/views/shared/issuable/form/_metadata_merge_request_assignee.html.haml" do
           element :assign_to_me_link
         end
 

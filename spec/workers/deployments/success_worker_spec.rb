@@ -1,12 +1,12 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Deployments::SuccessWorker do
   subject { described_class.new.perform(deployment&.id) }
 
-  context 'when successful deployment' do
+  context "when successful deployment" do
     let(:deployment) { create(:deployment, :success) }
 
-    it 'executes UpdateDeploymentService' do
+    it "executes UpdateDeploymentService" do
       expect(UpdateDeploymentService)
         .to receive(:new).with(deployment).and_call_original
 
@@ -14,20 +14,20 @@ describe Deployments::SuccessWorker do
     end
   end
 
-  context 'when canceled deployment' do
+  context "when canceled deployment" do
     let(:deployment) { create(:deployment, :canceled) }
 
-    it 'does not execute UpdateDeploymentService' do
+    it "does not execute UpdateDeploymentService" do
       expect(UpdateDeploymentService).not_to receive(:new)
 
       subject
     end
   end
 
-  context 'when deploy record does not exist' do
+  context "when deploy record does not exist" do
     let(:deployment) { nil }
 
-    it 'does not execute UpdateDeploymentService' do
+    it "does not execute UpdateDeploymentService" do
       expect(UpdateDeploymentService).not_to receive(:new)
 
       subject

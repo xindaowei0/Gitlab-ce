@@ -36,7 +36,7 @@ class Blob < SimpleDelegator
     BlobViewer::PDF,
 
     BlobViewer::BinarySTL,
-    BlobViewer::TextSTL
+    BlobViewer::TextSTL,
   ].sort_by { |v| v.binary? ? 0 : 1 }.freeze
 
   AUXILIARY_VIEWERS = [
@@ -58,7 +58,7 @@ class Blob < SimpleDelegator
     BlobViewer::Podspec,
     BlobViewer::PodspecJson,
     BlobViewer::RequirementsTxt,
-    BlobViewer::YarnLock
+    BlobViewer::YarnLock,
   ].freeze
 
   attr_reader :project
@@ -166,7 +166,7 @@ class Blob < SimpleDelegator
   end
 
   def extension
-    @extension ||= extname.downcase.delete('.')
+    @extension ||= extname.downcase.delete(".")
   end
 
   def file_type

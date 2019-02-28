@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::SlashCommands::Presenters::IssueNew do
   let(:project) { create(:project) }
@@ -9,7 +9,7 @@ describe Gitlab::SlashCommands::Presenters::IssueNew do
 
   it { is_expected.to be_a(Hash) }
 
-  it 'shows the issue' do
+  it "shows the issue" do
     expect(subject[:response_type]).to be(:in_channel)
     expect(subject).to have_key(:attachments)
     expect(attachment[:title]).to start_with(issue.title)

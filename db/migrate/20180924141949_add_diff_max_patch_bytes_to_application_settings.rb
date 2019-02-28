@@ -13,10 +13,10 @@ class AddDiffMaxPatchBytesToApplicationSettings < ActiveRecord::Migration[4.2]
 
   def up
     add_column_with_default(:application_settings,
-                            :diff_max_patch_bytes,
-                            :integer,
-                            default: 100.kilobytes,
-                            allow_null: false)
+      :diff_max_patch_bytes,
+      :integer,
+      default: 100.kilobytes,
+      allow_null: false)
   end
 
   def down

@@ -13,7 +13,7 @@ class Import::GitlabProjectsController < Import::BaseController
 
   def create
     unless file_is_valid?
-      return redirect_back_or_default(options: { alert: "You need to upload a GitLab project export archive (ending in .gz)." })
+      return redirect_back_or_default(options: {alert: "You need to upload a GitLab project export archive (ending in .gz)."})
     end
 
     @project = ::Projects::GitlabProjectsImportService.new(current_user, project_params).execute
@@ -24,18 +24,18 @@ class Import::GitlabProjectsController < Import::BaseController
         notice: "Project '#{@project.name}' is being imported."
       )
     else
-      redirect_back_or_default(options: { alert: "Project could not be imported: #{@project.errors.full_messages.join(', ')}" })
+      redirect_back_or_default(options: {alert: "Project could not be imported: #{@project.errors.full_messages.join(", ")}"})
     end
   end
 
   private
 
   def file_is_valid?
-    return false unless project_params[:file] && project_params[:file].respond_to?(:read)
+    return false unless project_params[:file]&.respond_to?(:read)
 
     filename = project_params[:file].original_filename
 
-    ImportExportUploader::EXTENSION_WHITELIST.include?(File.extname(filename).delete('.'))
+    ImportExportUploader::EXTENSION_WHITELIST.include?(File.extname(filename).delete("."))
   end
 
   def verify_gitlab_project_import_enabled
@@ -49,6 +49,6 @@ class Import::GitlabProjectsController < Import::BaseController
   end
 
   def whitelist_query_limiting
-    Gitlab::QueryLimiting.whitelist('https://gitlab.com/gitlab-org/gitlab-ce/issues/42437')
+    Gitlab::QueryLimiting.whitelist("https://gitlab.com/gitlab-org/gitlab-ce/issues/42437")
   end
 end

@@ -26,7 +26,7 @@ module Gitlab
       end
 
       def cached_application_settings
-        return in_memory_application_settings if ENV['IN_MEMORY_APPLICATION_SETTINGS'] == 'true'
+        return in_memory_application_settings if ENV["IN_MEMORY_APPLICATION_SETTINGS"] == "true"
 
         begin
           ::ApplicationSetting.cached
@@ -65,10 +65,14 @@ module Gitlab
 
       def connect_to_db?
         # When the DBMS is not available, an exception (e.g. PG::ConnectionBad) is raised
-        active_db_connection = ActiveRecord::Base.connection.active? rescue false
+        active_db_connection = begin
+                                 ActiveRecord::Base.connection.active?
+                               rescue
+                                 false
+                               end
 
         active_db_connection &&
-          Gitlab::Database.cached_table_exists?('application_settings')
+          Gitlab::Database.cached_table_exists?("application_settings")
       rescue ActiveRecord::NoDatabaseError
         false
       end

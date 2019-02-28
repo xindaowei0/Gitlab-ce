@@ -19,7 +19,7 @@ module Gitlab
       end
 
       def title
-        raise NotImplementedError.new("Expected #{self.name} to implement title")
+        raise NotImplementedError.new("Expected #{name} to implement title")
       end
 
       def median
@@ -48,7 +48,7 @@ module Gitlab
       end
 
       def name
-        raise NotImplementedError.new("Expected #{self.name} to implement name")
+        raise NotImplementedError.new("Expected #{name} to implement name")
       end
 
       private

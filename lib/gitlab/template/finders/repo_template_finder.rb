@@ -40,7 +40,7 @@ module Gitlab
         def list_files_for(dir)
           return [] unless @commit
 
-          dir = "#{dir}/" unless dir.end_with?('/')
+          dir = "#{dir}/" unless dir.end_with?("/")
 
           entries = @repository.tree(:head, dir).entries
 

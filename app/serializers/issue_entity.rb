@@ -38,10 +38,10 @@ class IssueEntity < IssuableEntity
   end
 
   expose :create_note_path do |issue|
-    project_notes_path(issue.project, target_type: 'issue', target_id: issue.id)
+    project_notes_path(issue.project, target_type: "issue", target_id: issue.id)
   end
 
   expose :preview_note_path do |issue|
-    preview_markdown_path(issue.project, quick_actions_target_type: 'Issue', quick_actions_target_id: issue.iid)
+    preview_markdown_path(issue.project, quick_actions_target_type: "Issue", quick_actions_target_id: issue.iid)
   end
 end

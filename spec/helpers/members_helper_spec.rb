@@ -1,7 +1,7 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe MembersHelper do
-  describe '#remove_member_message' do
+  describe "#remove_member_message" do
     let(:requester) { create(:user) }
     let(:project) { create(:project, :public, :access_requestable) }
     let(:project_member) { build(:project_member, project: project) }
@@ -22,7 +22,7 @@ describe MembersHelper do
     it { expect(remove_member_message(group_member_request, user: requester)).to eq "Are you sure you want to withdraw your access request for the #{group.name} group?" }
   end
 
-  describe '#remove_member_title' do
+  describe "#remove_member_title" do
     let(:requester) { create(:user) }
     let(:project) { create(:project, :public, :access_requestable) }
     let(:project_member) { build(:project_member, project: project) }
@@ -31,13 +31,13 @@ describe MembersHelper do
     let(:group_member) { build(:group_member, group: group) }
     let(:group_member_request) { group.request_access(requester) }
 
-    it { expect(remove_member_title(project_member)).to eq 'Remove user from project' }
-    it { expect(remove_member_title(project_member_request)).to eq 'Deny access request from project' }
-    it { expect(remove_member_title(group_member)).to eq 'Remove user from group and any subresources' }
-    it { expect(remove_member_title(group_member_request)).to eq 'Deny access request from group' }
+    it { expect(remove_member_title(project_member)).to eq "Remove user from project" }
+    it { expect(remove_member_title(project_member_request)).to eq "Deny access request from project" }
+    it { expect(remove_member_title(group_member)).to eq "Remove user from group and any subresources" }
+    it { expect(remove_member_title(group_member_request)).to eq "Deny access request from group" }
   end
 
-  describe '#leave_confirmation_message' do
+  describe "#leave_confirmation_message" do
     let(:project) { build_stubbed(:project) }
     let(:group) { build_stubbed(:group) }
     let(:user) { build_stubbed(:user) }

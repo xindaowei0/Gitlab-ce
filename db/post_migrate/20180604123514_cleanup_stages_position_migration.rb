@@ -2,21 +2,21 @@ class CleanupStagesPositionMigration < ActiveRecord::Migration[4.2]
   include Gitlab::Database::MigrationHelpers
 
   DOWNTIME = false
-  TMP_INDEX_NAME = 'tmp_id_stage_position_partial_null_index'.freeze
+  TMP_INDEX_NAME = "tmp_id_stage_position_partial_null_index".freeze
 
   disable_ddl_transaction!
 
   class Stages < ActiveRecord::Base
     include EachBatch
-    self.table_name = 'ci_stages'
+    self.table_name = "ci_stages"
   end
 
   def up
     disable_statement_timeout do
-      Gitlab::BackgroundMigration.steal('MigrateStageIndex')
+      Gitlab::BackgroundMigration.steal("MigrateStageIndex")
 
       unless index_exists_by_name?(:ci_stages, TMP_INDEX_NAME)
-        add_concurrent_index(:ci_stages, :id, where: 'position IS NULL', name: TMP_INDEX_NAME)
+        add_concurrent_index(:ci_stages, :id, where: "position IS NULL", name: TMP_INDEX_NAME)
       end
 
       migratable = <<~SQL

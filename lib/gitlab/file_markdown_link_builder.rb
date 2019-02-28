@@ -9,7 +9,7 @@ module Gitlab
     def markdown_link
       return unless name = markdown_name
 
-      markdown = "[#{name.gsub(']', '\\]')}](#{secure_url})"
+      markdown = "[#{name.gsub("]", '\\]')}](#{secure_url})"
       markdown = "!#{markdown}" if image_or_video? || dangerous?
       markdown
     end

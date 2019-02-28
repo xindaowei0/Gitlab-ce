@@ -9,12 +9,12 @@ module API
         @version = version.to_s
 
         unless API.versions.include?(version)
-          raise ArgumentError, 'Unknown API version!'
+          raise ArgumentError, "Unknown API version!"
         end
       end
 
       def root_path
-        File.join('/', API.prefix.to_s, @version)
+        File.join("/", API.prefix.to_s, @version)
       end
 
       def root_url

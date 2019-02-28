@@ -1,11 +1,11 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe UserCustomAttribute do
-  describe 'assocations' do
+  describe "assocations" do
     it { is_expected.to belong_to(:user) }
   end
 
-  describe 'validations' do
+  describe "validations" do
     subject { build :user_custom_attribute }
 
     it { is_expected.to validate_presence_of(:user_id) }

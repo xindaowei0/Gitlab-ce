@@ -8,19 +8,19 @@ class RemoveOldCircuitbreakerConfig < ActiveRecord::Migration[4.2]
 
   def up
     remove_column :application_settings,
-                  :circuitbreaker_backoff_threshold
+      :circuitbreaker_backoff_threshold
     remove_column :application_settings,
-                  :circuitbreaker_failure_wait_time
+      :circuitbreaker_failure_wait_time
   end
 
   def down
     add_column :application_settings,
-               :circuitbreaker_backoff_threshold,
-               :integer,
-               default: 80
+      :circuitbreaker_backoff_threshold,
+      :integer,
+      default: 80
     add_column :application_settings,
-               :circuitbreaker_failure_wait_time,
-               :integer,
-               default: 30
+      :circuitbreaker_failure_wait_time,
+      :integer,
+      default: 30
   end
 end

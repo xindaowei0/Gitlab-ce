@@ -1,13 +1,13 @@
 # frozen_string_literal: true
 
-require 'flipper/adapters/active_record'
-require 'flipper/adapters/active_support_cache_store'
+require "flipper/adapters/active_record"
+require "flipper/adapters/active_support_cache_store"
 
 class Feature
   # Classes to override flipper table names
   class FlipperFeature < Flipper::Adapters::ActiveRecord::Feature
     # Using `self.table_name` won't work. ActiveRecord bug?
-    superclass.table_name = 'features'
+    superclass.table_name = "features"
 
     def self.feature_names
       pluck(:key)
@@ -15,7 +15,7 @@ class Feature
   end
 
   class FlipperGate < Flipper::Adapters::ActiveRecord::Gate
-    superclass.table_name = 'feature_gates'
+    superclass.table_name = "feature_gates"
   end
 
   class << self
@@ -94,12 +94,14 @@ class Feature
     def flipper_adapter
       active_record_adapter = Flipper::Adapters::ActiveRecord.new(
         feature_class: FlipperFeature,
-        gate_class: FlipperGate)
+        gate_class: FlipperGate
+      )
 
       Flipper::Adapters::ActiveSupportCacheStore.new(
         active_record_adapter,
         Rails.cache,
-        expires_in: 1.hour)
+        expires_in: 1.hour
+      )
     end
   end
 
@@ -111,7 +113,7 @@ class Feature
     end
 
     def gate_specified?
-      %i(user project group feature_group).any? { |key| params.key?(key) }
+      %i[user project group feature_group].any? { |key| params.key?(key) }
     end
 
     def targets

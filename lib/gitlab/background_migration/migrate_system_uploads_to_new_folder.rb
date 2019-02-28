@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 # rubocop:disable Style/Documentation
 
 module Gitlab
@@ -8,7 +9,7 @@ module Gitlab
       attr_reader :old_folder, :new_folder
 
       class Upload < ActiveRecord::Base
-        self.table_name = 'uploads'
+        self.table_name = "uploads"
         include EachBatch
       end
 
@@ -22,7 +23,7 @@ module Gitlab
       end
 
       def uploads
-        Arel::Table.new('uploads')
+        Arel::Table.new("uploads")
       end
     end
   end

@@ -11,7 +11,7 @@ class CreateProjectDailyStatistics < ActiveRecord::Migration[5.0]
       t.integer :fetch_count, null: false
       t.date :date
 
-      t.index [:project_id, :date], unique: true, order: { date: :desc }
+      t.index [:project_id, :date], unique: true, order: {date: :desc}
       t.foreign_key :projects, on_delete: :cascade
     end
   end

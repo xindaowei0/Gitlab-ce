@@ -8,10 +8,10 @@ module Gitlab
       begin
         entries = YAML.safe_load(data)
       rescue
-        raise FormatError, 'Route map is not valid YAML'
+        raise FormatError, "Route map is not valid YAML"
       end
 
-      raise FormatError, 'Route map is not an array' unless entries.is_a?(Array)
+      raise FormatError, "Route map is not an array" unless entries.is_a?(Array)
 
       @map = entries.map { |entry| parse_entry(entry) }
     end
@@ -30,15 +30,15 @@ module Gitlab
     private
 
     def parse_entry(entry)
-      raise FormatError, 'Route map entry is not a hash' unless entry.is_a?(Hash)
-      raise FormatError, 'Route map entry does not have a source key' unless entry.key?('source')
-      raise FormatError, 'Route map entry does not have a public key' unless entry.key?('public')
+      raise FormatError, "Route map entry is not a hash" unless entry.is_a?(Hash)
+      raise FormatError, "Route map entry does not have a source key" unless entry.key?("source")
+      raise FormatError, "Route map entry does not have a public key" unless entry.key?("public")
 
-      source_pattern = entry['source']
-      public_path = entry['public']
+      source_pattern = entry["source"]
+      public_path = entry["public"]
 
-      if source_pattern.start_with?('/') && source_pattern.end_with?('/')
-        source_pattern = source_pattern[1...-1].gsub('\/', '/')
+      if source_pattern.start_with?("/") && source_pattern.end_with?("/")
+        source_pattern = source_pattern[1...-1].gsub('\/', "/")
 
         begin
           source_pattern = Gitlab::UntrustedRegexp.new('\A' + source_pattern + '\z')
@@ -49,7 +49,7 @@ module Gitlab
 
       {
         source: source_pattern,
-        public: public_path
+        public: public_path,
       }
     end
   end

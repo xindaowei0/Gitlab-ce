@@ -8,7 +8,7 @@ module Gitlab
           attr_reader :username, :password
 
           def initialize(build)
-            @username = 'gitlab-ci-token'
+            @username = "gitlab-ci-token"
             @password = build.token
           end
 

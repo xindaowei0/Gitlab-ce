@@ -6,8 +6,8 @@ class WebHookService
 
     def initialize
       @headers = Gitlab::HTTP::Response::Headers.new({})
-      @body = ''
-      @code = 'internal error'
+      @body = ""
+      @code = "internal error"
     end
   end
 
@@ -17,7 +17,7 @@ class WebHookService
     @hook = hook
     @data = data
     @hook_name = hook_name.to_s
-    @request_options = { timeout: Gitlab.config.gitlab.webhook_timeout }
+    @request_options = {timeout: Gitlab.config.gitlab.webhook_timeout}
     @request_options.merge!(allow_local_requests: true) if @hook.is_a?(SystemHook)
   end
 
@@ -25,10 +25,10 @@ class WebHookService
     start_time = Gitlab::Metrics::System.monotonic_time
 
     response = if parsed_url.userinfo.blank?
-                 make_request(hook.url)
-               else
-                 make_request_with_auth
-               end
+      make_request(hook.url)
+    else
+      make_request_with_auth
+    end
 
     log_execution(
       trigger: hook_name,
@@ -41,7 +41,7 @@ class WebHookService
     {
       status: :success,
       http_status: response.code,
-      message: response.to_s
+      message: response.to_s,
     }
   rescue SocketError, OpenSSL::SSL::SSLError, Errno::ECONNRESET, Errno::ECONNREFUSED, Errno::EHOSTUNREACH, Net::OpenTimeout, Net::ReadTimeout, Gitlab::HTTP::BlockedUrlError, Gitlab::HTTP::RedirectionTooDeep => e
     log_execution(
@@ -57,7 +57,7 @@ class WebHookService
 
     {
       status: :error,
-      message: e.to_s
+      message: e.to_s,
     }
   end
 
@@ -81,10 +81,10 @@ class WebHookService
   end
 
   def make_request_with_auth
-    post_url = hook.url.gsub("#{parsed_url.userinfo}@", '')
+    post_url = hook.url.gsub("#{parsed_url.userinfo}@", "")
     basic_auth = {
       username: CGI.unescape(parsed_url.user),
-      password: CGI.unescape(parsed_url.password.presence || '')
+      password: CGI.unescape(parsed_url.password.presence || ""),
     }
     make_request(post_url, basic_auth)
   end
@@ -110,10 +110,10 @@ class WebHookService
   def build_headers(hook_name)
     @headers ||= begin
       {
-        'Content-Type' => 'application/json',
-        'X-Gitlab-Event' => hook_name.singularize.titleize
+        "Content-Type" => "application/json",
+        "X-Gitlab-Event" => hook_name.singularize.titleize,
       }.tap do |hash|
-        hash['X-Gitlab-Token'] = Gitlab::Utils.remove_line_breaks(hook.token) if hook.token.present?
+        hash["X-Gitlab-Token"] = Gitlab::Utils.remove_line_breaks(hook.token) if hook.token.present?
       end
     end
   end
@@ -126,8 +126,8 @@ class WebHookService
   end
 
   def safe_response_body(response)
-    return '' unless response.body
+    return "" unless response.body
 
-    response.body.encode('UTF-8', invalid: :replace, undef: :replace, replace: '')
+    response.body.encode("UTF-8", invalid: :replace, undef: :replace, replace: "")
   end
 end

@@ -6,23 +6,23 @@ class RescheduleBuildsStagesMigration < ActiveRecord::Migration[4.2]
   #
 
   DOWNTIME = false
-  MIGRATION = 'MigrateBuildStage'.freeze
+  MIGRATION = "MigrateBuildStage".freeze
   BATCH_SIZE = 500
 
   disable_ddl_transaction!
 
   class Build < ActiveRecord::Base
     include EachBatch
-    self.table_name = 'ci_builds'
+    self.table_name = "ci_builds"
   end
 
   def up
     disable_statement_timeout do
-      Build.where('stage_id IS NULL').tap do |relation|
+      Build.where("stage_id IS NULL").tap do |relation|
         queue_background_migration_jobs_by_range_at_intervals(relation,
-                                                              MIGRATION,
-                                                              5.minutes,
-                                                              batch_size: BATCH_SIZE)
+          MIGRATION,
+          5.minutes,
+          batch_size: BATCH_SIZE)
       end
     end
   end

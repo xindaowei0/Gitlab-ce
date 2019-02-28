@@ -47,15 +47,15 @@ module Gitlab
         expected = expected_checksum(object)
         actual = actual_checksum(object)
 
-        return failure(object, 'Checksum missing') unless expected.present?
-        return failure(object, 'Checksum mismatch') unless expected == actual
+        return failure(object, "Checksum missing") unless expected.present?
+        return failure(object, "Checksum mismatch") unless expected == actual
 
         success
       end
 
       # We don't calculate checksum for remote objects, so just check existence
       def verify_remote(object)
-        return failure(object, 'Remote object does not exist') unless remote_object_exists?(object)
+        return failure(object, "Remote object does not exist") unless remote_object_exists?(object)
 
         success
       end
@@ -71,7 +71,7 @@ module Gitlab
       # It's already set to Logger::INFO, but acts as if it is set to
       # Logger::DEBUG, and this fixes it...
       def fix_google_api_logger
-        if Object.const_defined?('Google::Apis')
+        if Object.const_defined?("Google::Apis")
           Google::Apis.logger.level = Logger::INFO
         end
       end

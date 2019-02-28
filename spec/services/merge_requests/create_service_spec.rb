@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe MergeRequests::CreateService do
   include ProjectForksHelper
@@ -7,15 +7,15 @@ describe MergeRequests::CreateService do
   let(:user) { create(:user) }
   let(:assignee) { create(:user) }
 
-  describe '#execute' do
-    context 'valid params' do
+  describe "#execute" do
+    context "valid params" do
       let(:opts) do
         {
-          title: 'Awesome merge_request',
-          description: 'please fix',
-          source_branch: 'feature',
-          target_branch: 'master',
-          force_remove_source_branch: '1'
+          title: "Awesome merge_request",
+          description: "please fix",
+          source_branch: "feature",
+          target_branch: "master",
+          force_remove_source_branch: "1",
         }
       end
 
@@ -28,91 +28,91 @@ describe MergeRequests::CreateService do
         allow(service).to receive(:execute_hooks)
       end
 
-      it 'creates an MR' do
+      it "creates an MR" do
         expect(merge_request).to be_valid
         expect(merge_request.work_in_progress?).to be(false)
-        expect(merge_request.title).to eq('Awesome merge_request')
+        expect(merge_request.title).to eq("Awesome merge_request")
         expect(merge_request.assignee).to be_nil
-        expect(merge_request.merge_params['force_remove_source_branch']).to eq('1')
+        expect(merge_request.merge_params["force_remove_source_branch"]).to eq("1")
       end
 
-      it 'executes hooks with default action' do
+      it "executes hooks with default action" do
         expect(service).to have_received(:execute_hooks).with(merge_request)
       end
 
-      it 'refreshes the number of open merge requests', :use_clean_rails_memory_store_caching do
+      it "refreshes the number of open merge requests", :use_clean_rails_memory_store_caching do
         expect { service.execute }
           .to change { project.open_merge_requests_count }.from(0).to(1)
       end
 
-      it 'does not creates todos' do
+      it "does not creates todos" do
         attributes = {
           project: project,
           target_id: merge_request.id,
-          target_type: merge_request.class.name
+          target_type: merge_request.class.name,
         }
 
         expect(Todo.where(attributes).count).to be_zero
       end
 
-      it 'creates exactly 1 create MR event' do
+      it "creates exactly 1 create MR event" do
         attributes = {
           action: Event::CREATED,
           target_id: merge_request.id,
-          target_type: merge_request.class.name
+          target_type: merge_request.class.name,
         }
 
         expect(Event.where(attributes).count).to eq(1)
       end
 
-      describe 'when marked with /wip' do
-        context 'in title and in description' do
+      describe "when marked with /wip" do
+        context "in title and in description" do
           let(:opts) do
             {
-              title: 'WIP: Awesome merge_request',
+              title: "WIP: Awesome merge_request",
               description: "well this is not done yet\n/wip",
-              source_branch: 'feature',
-              target_branch: 'master',
-              assignee: assignee
+              source_branch: "feature",
+              target_branch: "master",
+              assignee: assignee,
             }
           end
 
-          it 'sets MR to WIP' do
+          it "sets MR to WIP" do
             expect(merge_request.work_in_progress?).to be(true)
           end
         end
 
-        context 'in description only' do
+        context "in description only" do
           let(:opts) do
             {
-              title: 'Awesome merge_request',
+              title: "Awesome merge_request",
               description: "well this is not done yet\n/wip",
-              source_branch: 'feature',
-              target_branch: 'master',
-              assignee: assignee
+              source_branch: "feature",
+              target_branch: "master",
+              assignee: assignee,
             }
           end
 
-          it 'sets MR to WIP' do
+          it "sets MR to WIP" do
             expect(merge_request.work_in_progress?).to be(true)
           end
         end
       end
 
-      context 'when merge request is assigned to someone' do
+      context "when merge request is assigned to someone" do
         let(:opts) do
           {
-            title: 'Awesome merge_request',
-            description: 'please fix',
-            source_branch: 'feature',
-            target_branch: 'master',
-            assignee: assignee
+            title: "Awesome merge_request",
+            description: "please fix",
+            source_branch: "feature",
+            target_branch: "master",
+            assignee: assignee,
           }
         end
 
         it { expect(merge_request.assignee).to eq assignee }
 
-        it 'creates a todo for new assignee' do
+        it "creates a todo for new assignee" do
           attributes = {
             project: project,
             author: user,
@@ -120,14 +120,14 @@ describe MergeRequests::CreateService do
             target_id: merge_request.id,
             target_type: merge_request.class.name,
             action: Todo::ASSIGNED,
-            state: :pending
+            state: :pending,
           }
 
           expect(Todo.where(attributes).count).to eq 1
         end
       end
 
-      context 'when head pipelines already exist for merge request source branch' do
+      context "when head pipelines already exist for merge request source branch" do
         let(:shas) { project.repository.commits(opts[:source_branch], limit: 2).map(&:id) }
         let!(:pipeline_1) { create(:ci_pipeline, project: project, ref: opts[:source_branch], project_id: project.id, sha: shas[1]) }
         let!(:pipeline_2) { create(:ci_pipeline, project: project, ref: opts[:source_branch], project_id: project.id, sha: shas[0]) }
@@ -141,18 +141,18 @@ describe MergeRequests::CreateService do
           # rubocop: enable DestroyAll
         end
 
-        it 'sets head pipeline' do
+        it "sets head pipeline" do
           merge_request = service.execute
 
           expect(merge_request.reload.head_pipeline).to eq(pipeline_2)
           expect(merge_request).to be_persisted
         end
 
-        context 'when the new pipeline is associated with an old sha' do
+        context "when the new pipeline is associated with an old sha" do
           let!(:pipeline_1) { create(:ci_pipeline, project: project, ref: opts[:source_branch], project_id: project.id, sha: shas[0]) }
           let!(:pipeline_2) { create(:ci_pipeline, project: project, ref: opts[:source_branch], project_id: project.id, sha: shas[1]) }
 
-          it 'sets an old pipeline with associated with the latest sha as the head pipeline' do
+          it "sets an old pipeline with associated with the latest sha as the head pipeline" do
             merge_request = service.execute
 
             expect(merge_request.reload.head_pipeline).to eq(pipeline_1)
@@ -160,11 +160,11 @@ describe MergeRequests::CreateService do
           end
         end
 
-        context 'when there are no pipelines with the diff head sha' do
+        context "when there are no pipelines with the diff head sha" do
           let!(:pipeline_1) { create(:ci_pipeline, project: project, ref: opts[:source_branch], project_id: project.id, sha: shas[1]) }
           let!(:pipeline_2) { create(:ci_pipeline, project: project, ref: opts[:source_branch], project_id: project.id, sha: shas[1]) }
 
-          it 'does not set the head pipeline' do
+          it "does not set the head pipeline" do
             merge_request = service.execute
 
             expect(merge_request.reload.head_pipeline).to be_nil
@@ -173,7 +173,7 @@ describe MergeRequests::CreateService do
         end
       end
 
-      describe 'Merge request pipelines' do
+      describe "Merge request pipelines" do
         before do
           stub_ci_pipeline_yaml_file(YAML.dump(config))
         end
@@ -182,14 +182,14 @@ describe MergeRequests::CreateService do
           let(:config) do
             {
               test: {
-                stage: 'test',
-                script: 'echo',
-                only: ['merge_requests']
-              }
+                stage: "test",
+                script: "echo",
+                only: ["merge_requests"],
+              },
             }
           end
 
-          it 'creates a merge request pipeline and sets it as a head pipeline' do
+          it "creates a merge request pipeline and sets it as a head pipeline" do
             expect(merge_request).to be_persisted
 
             merge_request.reload
@@ -197,17 +197,17 @@ describe MergeRequests::CreateService do
             expect(merge_request.actual_head_pipeline).to be_merge_request
           end
 
-          context 'when there are no commits between source branch and target branch' do
+          context "when there are no commits between source branch and target branch" do
             let(:opts) do
               {
-                title: 'Awesome merge_request',
-                description: 'please fix',
-                source_branch: 'not-merged-branch',
-                target_branch: 'master'
+                title: "Awesome merge_request",
+                description: "please fix",
+                source_branch: "not-merged-branch",
+                target_branch: "master",
               }
             end
 
-            it 'does not create a merge request pipeline' do
+            it "does not create a merge request pipeline" do
               expect(merge_request).to be_persisted
 
               merge_request.reload
@@ -225,7 +225,7 @@ describe MergeRequests::CreateService do
               merge_request
             end
 
-            it 'sets the latest merge request pipeline as the head pipeline' do
+            it "sets the latest merge request pipeline as the head pipeline" do
               expect(merge_request.actual_head_pipeline).to be_merge_request
             end
           end
@@ -235,7 +235,7 @@ describe MergeRequests::CreateService do
               stub_feature_flags(ci_merge_request_pipeline: false)
             end
 
-            it 'does not create a merge request pipeline' do
+            it "does not create a merge request pipeline" do
               expect(merge_request).to be_persisted
 
               merge_request.reload
@@ -248,13 +248,13 @@ describe MergeRequests::CreateService do
           let(:config) do
             {
               test: {
-                stage: 'test',
-                script: 'echo'
-              }
+                stage: "test",
+                script: "echo",
+              },
             }
           end
 
-          it 'does not create a merge request pipeline' do
+          it "does not create a merge request pipeline" do
             expect(merge_request).to be_persisted
 
             merge_request.reload
@@ -264,17 +264,17 @@ describe MergeRequests::CreateService do
       end
     end
 
-    it_behaves_like 'new issuable record that supports quick actions' do
+    it_behaves_like "new issuable record that supports quick actions" do
       let(:default_params) do
         {
-          source_branch: 'feature',
-          target_branch: 'master'
+          source_branch: "feature",
+          target_branch: "master",
         }
       end
     end
 
-    context 'Quick actions' do
-      context 'with assignee and milestone in params and command' do
+    context "Quick actions" do
+      context "with assignee and milestone in params and command" do
         let(:merge_request) { described_class.new(project, user, opts).execute }
         let(:milestone) { create(:milestone, project: project) }
 
@@ -282,10 +282,10 @@ describe MergeRequests::CreateService do
           {
             assignee_id: create(:user).id,
             milestone_id: 1,
-            title: 'Title',
+            title: "Title",
             description: %(/assign @#{assignee.username}\n/milestone %"#{milestone.name}"),
-            source_branch: 'feature',
-            target_branch: 'master'
+            source_branch: "feature",
+            target_branch: "master",
           }
         end
 
@@ -294,7 +294,7 @@ describe MergeRequests::CreateService do
           project.add_maintainer(assignee)
         end
 
-        it 'assigns and sets milestone to issuable from command' do
+        it "assigns and sets milestone to issuable from command" do
           expect(merge_request).to be_persisted
           expect(merge_request.assignee).to eq(assignee)
           expect(merge_request.milestone).to eq(milestone)
@@ -302,51 +302,51 @@ describe MergeRequests::CreateService do
       end
     end
 
-    context 'merge request create service' do
-      context 'asssignee_id' do
+    context "merge request create service" do
+      context "asssignee_id" do
         let(:assignee) { create(:user) }
 
         before do
           project.add_maintainer(user)
         end
 
-        it 'removes assignee_id when user id is invalid' do
-          opts = { title: 'Title', description: 'Description', assignee_id: -1 }
+        it "removes assignee_id when user id is invalid" do
+          opts = {title: "Title", description: "Description", assignee_id: -1}
 
           merge_request = described_class.new(project, user, opts).execute
 
           expect(merge_request.assignee_id).to be_nil
         end
 
-        it 'removes assignee_id when user id is 0' do
-          opts = { title: 'Title', description: 'Description', assignee_id: 0 }
+        it "removes assignee_id when user id is 0" do
+          opts = {title: "Title", description: "Description", assignee_id: 0}
 
           merge_request = described_class.new(project, user, opts).execute
 
           expect(merge_request.assignee_id).to be_nil
         end
 
-        it 'saves assignee when user id is valid' do
+        it "saves assignee when user id is valid" do
           project.add_maintainer(assignee)
-          opts = { title: 'Title', description: 'Description', assignee_id: assignee.id }
+          opts = {title: "Title", description: "Description", assignee_id: assignee.id}
 
           merge_request = described_class.new(project, user, opts).execute
 
           expect(merge_request.assignee).to eq(assignee)
         end
 
-        context 'when assignee is set' do
+        context "when assignee is set" do
           let(:opts) do
             {
-              title: 'Title',
-              description: 'Description',
+              title: "Title",
+              description: "Description",
               assignee_id: assignee.id,
-              source_branch: 'feature',
-              target_branch: 'master'
+              source_branch: "feature",
+              target_branch: "master",
             }
           end
 
-          it 'invalidates open merge request counter for assignees when merge request is assigned' do
+          it "invalidates open merge request counter for assignees when merge request is assigned" do
             project.add_maintainer(assignee)
 
             described_class.new(project, user, opts).execute
@@ -366,7 +366,7 @@ describe MergeRequests::CreateService do
           levels.each do |level|
             it "removes not authorized assignee when project is #{Gitlab::VisibilityLevel.level_name(level)}" do
               project.update(visibility_level: level)
-              opts = { title: 'Title', description: 'Description', assignee_id: assignee.id }
+              opts = {title: "Title", description: "Description", assignee_id: assignee.id}
 
               merge_request = described_class.new(project, user, opts).execute
 
@@ -377,16 +377,16 @@ describe MergeRequests::CreateService do
       end
     end
 
-    context 'while saving references to issues that the created merge request closes' do
+    context "while saving references to issues that the created merge request closes" do
       let(:first_issue) { create(:issue, project: project) }
       let(:second_issue) { create(:issue, project: project) }
 
       let(:opts) do
         {
-          title: 'Awesome merge_request',
-          source_branch: 'feature',
-          target_branch: 'master',
-          force_remove_source_branch: '1'
+          title: "Awesome merge_request",
+          source_branch: "feature",
+          target_branch: "master",
+          force_remove_source_branch: "1",
         }
       end
 
@@ -395,7 +395,7 @@ describe MergeRequests::CreateService do
         project.add_developer(assignee)
       end
 
-      it 'creates a `MergeRequestsClosingIssues` record for each issue' do
+      it "creates a `MergeRequestsClosingIssues` record for each issue" do
         issue_closing_opts = opts.merge(description: "Closes #{first_issue.to_reference} and #{second_issue.to_reference}")
         service = described_class.new(project, user, issue_closing_opts)
         allow(service).to receive(:execute_hooks)
@@ -406,55 +406,55 @@ describe MergeRequests::CreateService do
       end
     end
 
-    context 'when source and target projects are different' do
+    context "when source and target projects are different" do
       let(:target_project) { fork_project(project, nil, repository: true) }
 
       let(:opts) do
         {
-          title: 'Awesome merge_request',
-          source_branch: 'feature',
-          target_branch: 'master',
-          target_project_id: target_project.id
+          title: "Awesome merge_request",
+          source_branch: "feature",
+          target_branch: "master",
+          target_project_id: target_project.id,
         }
       end
 
-      context 'when user can not access source project' do
+      context "when user can not access source project" do
         before do
           target_project.add_developer(assignee)
           target_project.add_maintainer(user)
         end
 
-        it 'raises an error' do
+        it "raises an error" do
           expect { described_class.new(project, user, opts).execute }
             .to raise_error Gitlab::Access::AccessDeniedError
         end
       end
 
-      context 'when user can not access target project' do
+      context "when user can not access target project" do
         before do
           target_project.add_developer(assignee)
           target_project.add_maintainer(user)
         end
 
-        it 'raises an error' do
+        it "raises an error" do
           expect { described_class.new(project, user, opts).execute }
             .to raise_error Gitlab::Access::AccessDeniedError
         end
       end
 
-      context 'when the user has access to both projects' do
+      context "when the user has access to both projects" do
         before do
           target_project.add_developer(user)
           project.add_developer(user)
         end
 
-        it 'creates the merge request' do
+        it "creates the merge request" do
           merge_request = described_class.new(project, user, opts).execute
 
           expect(merge_request).to be_persisted
         end
 
-        it 'does not create the merge request when the target project is archived' do
+        it "does not create the merge request when the target project is archived" do
           target_project.update!(archived: true)
 
           expect { described_class.new(project, user, opts).execute }
@@ -463,15 +463,15 @@ describe MergeRequests::CreateService do
       end
     end
 
-    context 'when user sets source project id' do
+    context "when user sets source project id" do
       let(:another_project) { create(:project) }
 
       let(:opts) do
         {
-          title: 'Awesome merge_request',
-          source_branch: 'feature',
-          target_branch: 'master',
-          source_project_id: another_project.id
+          title: "Awesome merge_request",
+          source_branch: "feature",
+          target_branch: "master",
+          source_project_id: another_project.id,
         }
       end
 
@@ -480,7 +480,7 @@ describe MergeRequests::CreateService do
         project.add_maintainer(user)
       end
 
-      it 'ignores source_project_id' do
+      it "ignores source_project_id" do
         merge_request = described_class.new(project, user, opts).execute
 
         expect(merge_request.source_project_id).to eq(project.id)

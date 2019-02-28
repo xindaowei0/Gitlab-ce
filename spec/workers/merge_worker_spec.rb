@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe MergeWorker do
   describe "remove source branch" do
@@ -12,19 +12,20 @@ describe MergeWorker do
       source_project.repository.expire_branches_cache
     end
 
-    it 'clears cache of source repo after removing source branch' do
-      expect(source_project.repository.branch_names).to include('markdown')
+    it "clears cache of source repo after removing source branch" do
+      expect(source_project.repository.branch_names).to include("markdown")
 
       described_class.new.perform(
         merge_request.id, merge_request.author_id,
-        commit_message: 'wow such merge',
-        should_remove_source_branch: true)
+        commit_message: "wow such merge",
+        should_remove_source_branch: true
+      )
 
       merge_request.reload
       expect(merge_request).to be_merged
 
       source_project.repository.expire_branches_cache
-      expect(source_project.repository.branch_names).not_to include('markdown')
+      expect(source_project.repository.branch_names).not_to include("markdown")
     end
   end
 end

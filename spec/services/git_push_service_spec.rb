@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe GitPushService, services: true do
   include RepoHelpers
@@ -8,70 +8,70 @@ describe GitPushService, services: true do
   let(:blankrev) { Gitlab::Git::BLANK_SHA }
   let(:oldrev)   { sample_commit.parent_id }
   let(:newrev)   { sample_commit.id }
-  let(:ref)      { 'refs/heads/master' }
+  let(:ref)      { "refs/heads/master" }
 
   before do
     project.add_maintainer(user)
   end
 
-  describe 'with remote mirrors' do
+  describe "with remote mirrors" do
     let(:project) { create(:project, :repository, :remote_mirror) }
 
     subject do
       described_class.new(project, user, oldrev: oldrev, newrev: newrev, ref: ref)
     end
 
-    context 'when remote mirror feature is enabled' do
-      it 'fails stuck remote mirrors' do
+    context "when remote mirror feature is enabled" do
+      it "fails stuck remote mirrors" do
         allow(project).to receive(:update_remote_mirrors).and_return(project.remote_mirrors)
         expect(project).to receive(:mark_stuck_remote_mirrors_as_failed!)
 
         subject.execute
       end
 
-      it 'updates remote mirrors' do
+      it "updates remote mirrors" do
         expect(project).to receive(:update_remote_mirrors)
 
         subject.execute
       end
     end
 
-    context 'when remote mirror feature is disabled' do
+    context "when remote mirror feature is disabled" do
       before do
         stub_application_setting(mirror_available: false)
       end
 
-      context 'with remote mirrors global setting overridden' do
+      context "with remote mirrors global setting overridden" do
         before do
           project.remote_mirror_available_overridden = true
         end
 
-        it 'fails stuck remote mirrors' do
+        it "fails stuck remote mirrors" do
           allow(project).to receive(:update_remote_mirrors).and_return(project.remote_mirrors)
           expect(project).to receive(:mark_stuck_remote_mirrors_as_failed!)
 
           subject.execute
         end
 
-        it 'updates remote mirrors' do
+        it "updates remote mirrors" do
           expect(project).to receive(:update_remote_mirrors)
 
           subject.execute
         end
       end
 
-      context 'without remote mirrors global setting overridden' do
+      context "without remote mirrors global setting overridden" do
         before do
           project.remote_mirror_available_overridden = false
         end
 
-        it 'does not fails stuck remote mirrors' do
+        it "does not fails stuck remote mirrors" do
           expect(project).not_to receive(:mark_stuck_remote_mirrors_as_failed!)
 
           subject.execute
         end
 
-        it 'does not updates remote mirrors' do
+        it "does not updates remote mirrors" do
           expect(project).not_to receive(:update_remote_mirrors)
 
           subject.execute
@@ -80,51 +80,51 @@ describe GitPushService, services: true do
     end
   end
 
-  describe 'Push branches' do
+  describe "Push branches" do
     subject do
       execute_service(project, user, oldrev, newrev, ref)
     end
 
-    context 'new branch' do
+    context "new branch" do
       let(:oldrev) { blankrev }
 
       it { is_expected.to be_truthy }
 
-      it 'calls the after_push_commit hook' do
-        expect(project.repository).to receive(:after_push_commit).with('master')
+      it "calls the after_push_commit hook" do
+        expect(project.repository).to receive(:after_push_commit).with("master")
 
         subject
       end
 
-      it 'calls the after_create_branch hook' do
+      it "calls the after_create_branch hook" do
         expect(project.repository).to receive(:after_create_branch)
 
         subject
       end
     end
 
-    context 'existing branch' do
+    context "existing branch" do
       it { is_expected.to be_truthy }
 
-      it 'calls the after_push_commit hook' do
-        expect(project.repository).to receive(:after_push_commit).with('master')
+      it "calls the after_push_commit hook" do
+        expect(project.repository).to receive(:after_push_commit).with("master")
 
         subject
       end
     end
 
-    context 'rm branch' do
+    context "rm branch" do
       let(:newrev) { blankrev }
 
       it { is_expected.to be_truthy }
 
-      it 'calls the after_push_commit hook' do
-        expect(project.repository).to receive(:after_push_commit).with('master')
+      it "calls the after_push_commit hook" do
+        expect(project.repository).to receive(:after_push_commit).with("master")
 
         subject
       end
 
-      it 'calls the after_remove_branch hook' do
+      it "calls the after_remove_branch hook" do
         expect(project.repository).to receive(:after_remove_branch)
 
         subject
@@ -137,7 +137,7 @@ describe GitPushService, services: true do
 
     subject { push_data_from_service(project, user, oldrev, newrev, ref) }
 
-    it { is_expected.to include(object_kind: 'push') }
+    it { is_expected.to include(object_kind: "push") }
     it { is_expected.to include(before: oldrev) }
     it { is_expected.to include(after: newrev) }
     it { is_expected.to include(ref: ref) }
@@ -158,7 +158,7 @@ describe GitPushService, services: true do
       subject { push_data_from_service(project, user, oldrev, newrev, ref)[:commits] }
 
       it { is_expected.to be_an(Array) }
-      it 'has 1 element' do
+      it "has 1 element" do
         expect(subject.size).to eq(1)
       end
 
@@ -174,9 +174,9 @@ describe GitPushService, services: true do
               Gitlab.config.gitlab.url,
               project.namespace.to_param,
               project.to_param,
-              'commit',
-              commit.id
-            ].join('/')
+              "commit",
+              commit.id,
+            ].join("/")
           )
         end
 
@@ -208,14 +208,14 @@ describe GitPushService, services: true do
       let!(:push_data) { push_data_from_service(project, user, oldrev, newrev, ref) }
       let(:event) { Event.find_by_action(Event::PUSHED) }
 
-      it 'generates a push event with one commit' do
+      it "generates a push event with one commit" do
         expect(event).to be_an_instance_of(PushEvent)
         expect(event.project).to eq(project)
         expect(event.action).to eq(Event::PUSHED)
         expect(event.push_event_payload).to be_an_instance_of(PushEventPayload)
         expect(event.push_event_payload.commit_from).to eq(oldrev)
         expect(event.push_event_payload.commit_to).to eq(newrev)
-        expect(event.push_event_payload.ref).to eq('master')
+        expect(event.push_event_payload.ref).to eq("master")
         expect(event.push_event_payload.commit_count).to eq(1)
       end
     end
@@ -224,14 +224,14 @@ describe GitPushService, services: true do
       let!(:new_branch_data) { push_data_from_service(project, user, Gitlab::Git::BLANK_SHA, newrev, ref) }
       let(:event) { Event.find_by_action(Event::PUSHED) }
 
-      it 'generates a push event with more than one commit' do
+      it "generates a push event with more than one commit" do
         expect(event).to be_an_instance_of(PushEvent)
         expect(event.project).to eq(project)
         expect(event.action).to eq(Event::PUSHED)
         expect(event.push_event_payload).to be_an_instance_of(PushEventPayload)
         expect(event.push_event_payload.commit_from).to be_nil
         expect(event.push_event_payload.commit_to).to eq(newrev)
-        expect(event.push_event_payload.ref).to eq('master')
+        expect(event.push_event_payload.ref).to eq("master")
         expect(event.push_event_payload.commit_count).to be > 1
       end
     end
@@ -239,12 +239,12 @@ describe GitPushService, services: true do
     context "Updates merge requests" do
       it "when pushing a new branch for the first time" do
         expect(UpdateMergeRequestsWorker).to receive(:perform_async)
-                                                .with(project.id, user.id, blankrev, 'newrev', ref)
-        execute_service(project, user, blankrev, 'newrev', ref )
+          .with(project.id, user.id, blankrev, "newrev", ref)
+        execute_service(project, user, blankrev, "newrev", ref)
       end
     end
 
-    describe 'system hooks' do
+    describe "system hooks" do
       let!(:push_data) { push_data_from_service(project, user, oldrev, newrev, ref) }
       let!(:system_hooks_service) { SystemHooksService.new }
 
@@ -262,22 +262,22 @@ describe GitPushService, services: true do
   describe "Updates git attributes" do
     context "for default branch" do
       it "calls the copy attributes method for the first push to the default branch" do
-        expect(project.repository).to receive(:copy_gitattributes).with('master')
+        expect(project.repository).to receive(:copy_gitattributes).with("master")
 
-        execute_service(project, user, blankrev, 'newrev', ref)
+        execute_service(project, user, blankrev, "newrev", ref)
       end
 
       it "calls the copy attributes method for changes to the default branch" do
         expect(project.repository).to receive(:copy_gitattributes).with(ref)
 
-        execute_service(project, user, 'oldrev', 'newrev', ref)
+        execute_service(project, user, "oldrev", "newrev", ref)
       end
     end
 
     context "for non-default branch" do
       before do
         # Make sure the "default" branch is different
-        allow(project).to receive(:default_branch).and_return('not-master')
+        allow(project).to receive(:default_branch).and_return("not-master")
       end
 
       it "does not call copy attributes method" do
@@ -293,7 +293,7 @@ describe GitPushService, services: true do
       it "when pushing a branch for the first time" do
         expect(project).to receive(:execute_hooks)
         expect(project.default_branch).to eq("master")
-        execute_service(project, user, blankrev, 'newrev', ref)
+        execute_service(project, user, blankrev, "newrev", ref)
         expect(project.protected_branches).not_to be_empty
         expect(project.protected_branches.first.push_access_levels.map(&:access_level)).to eq([Gitlab::Access::MAINTAINER])
         expect(project.protected_branches.first.merge_access_levels.map(&:access_level)).to eq([Gitlab::Access::MAINTAINER])
@@ -304,7 +304,7 @@ describe GitPushService, services: true do
 
         expect(project).to receive(:execute_hooks)
         expect(project.default_branch).to eq("master")
-        execute_service(project, user, blankrev, 'newrev', ref)
+        execute_service(project, user, blankrev, "newrev", ref)
         expect(project.protected_branches).to be_empty
       end
 
@@ -314,7 +314,7 @@ describe GitPushService, services: true do
         expect(project).to receive(:execute_hooks)
         expect(project.default_branch).to eq("master")
 
-        execute_service(project, user, blankrev, 'newrev', ref)
+        execute_service(project, user, blankrev, "newrev", ref)
 
         expect(project.protected_branches).not_to be_empty
         expect(project.protected_branches.last.push_access_levels.map(&:access_level)).to eq([Gitlab::Access::DEVELOPER])
@@ -324,12 +324,12 @@ describe GitPushService, services: true do
       it "when pushing a branch for the first time with an existing branch permission configured" do
         stub_application_setting(default_branch_protection: Gitlab::Access::PROTECTION_DEV_CAN_PUSH)
 
-        create(:protected_branch, :no_one_can_push, :developers_can_merge, project: project, name: 'master')
+        create(:protected_branch, :no_one_can_push, :developers_can_merge, project: project, name: "master")
         expect(project).to receive(:execute_hooks)
         expect(project.default_branch).to eq("master")
         expect_any_instance_of(ProtectedBranches::CreateService).not_to receive(:execute)
 
-        execute_service(project, user, blankrev, 'newrev', ref)
+        execute_service(project, user, blankrev, "newrev", ref)
 
         expect(project.protected_branches).not_to be_empty
         expect(project.protected_branches.last.push_access_levels.map(&:access_level)).to eq([Gitlab::Access::NO_ACCESS])
@@ -341,7 +341,7 @@ describe GitPushService, services: true do
 
         expect(project).to receive(:execute_hooks)
         expect(project.default_branch).to eq("master")
-        execute_service(project, user, blankrev, 'newrev', ref)
+        execute_service(project, user, blankrev, "newrev", ref)
         expect(project.protected_branches).not_to be_empty
         expect(project.protected_branches.first.push_access_levels.map(&:access_level)).to eq([Gitlab::Access::MAINTAINER])
         expect(project.protected_branches.first.merge_access_levels.map(&:access_level)).to eq([Gitlab::Access::DEVELOPER])
@@ -349,7 +349,7 @@ describe GitPushService, services: true do
 
       it "when pushing new commits to existing branch" do
         expect(project).to receive(:execute_hooks)
-        execute_service(project, user, 'oldrev', 'newrev', ref)
+        execute_service(project, user, "oldrev", "newrev", ref)
       end
     end
   end
@@ -392,8 +392,8 @@ describe GitPushService, services: true do
 
     it "defaults to the pushing user if the commit's author is not known" do
       allow(commit).to receive_messages(
-        author_name: 'unknown name',
-        author_email: 'unknown@email.com'
+        author_name: "unknown name",
+        author_email: "unknown@email.com"
       )
       expect(SystemNoteService).to receive(:cross_reference).with(issue, commit, user)
 
@@ -406,7 +406,7 @@ describe GitPushService, services: true do
 
       expect(SystemNoteService).to receive(:cross_reference).with(issue, commit, commit_author)
 
-      execute_service(project, user, blankrev, newrev, 'refs/heads/other')
+      execute_service(project, user, blankrev, newrev, "refs/heads/other")
     end
   end
 
@@ -435,13 +435,13 @@ describe GitPushService, services: true do
     end
 
     context "while saving the 'first_mentioned_in_commit_at' metric for an issue" do
-      it 'sets the metric for referenced issues' do
+      it "sets the metric for referenced issues" do
         execute_service(project, user, oldrev, newrev, ref)
 
         expect(issue.reload.metrics.first_mentioned_in_commit_at).to be_like_time(commit_time)
       end
 
-      it 'does not set the metric for non-referenced issues' do
+      it "does not set the metric for non-referenced issues" do
         non_referenced_issue = create(:issue, project: project)
         execute_service(project, user, oldrev, newrev, ref)
 
@@ -493,7 +493,7 @@ describe GitPushService, services: true do
     context "to non-default branches" do
       before do
         # Make sure the "default" branch is different
-        allow(project).to receive(:default_branch).and_return('not-master')
+        allow(project).to receive(:default_branch).and_return("not-master")
       end
 
       it "creates cross-reference notes" do
@@ -522,7 +522,7 @@ describe GitPushService, services: true do
           issue_closing_regex: Regexp.new(Gitlab.config.gitlab.issue_closing_pattern),
           safe_message: message,
           author_name: commit_author.name,
-          author_email: commit_author.email
+          author_email: commit_author.email,
         })
 
         allow(JIRA::Resource::Remotelink).to receive(:all).and_return([])
@@ -540,7 +540,7 @@ describe GitPushService, services: true do
         it "initiates one api call to jira server to mention the issue" do
           execute_service(project, user, oldrev, newrev, ref)
 
-          expect(WebMock).to have_requested(:post, jira_api_comment_url('JIRA-1')).with(
+          expect(WebMock).to have_requested(:post, jira_api_comment_url("JIRA-1")).with(
             body: /mentioned this issue in/
           ).once
         end
@@ -550,12 +550,12 @@ describe GitPushService, services: true do
         let(:message) { "this is some work.\n\ncloses JIRA-1" }
         let(:comment_body) do
           {
-            body: "Issue solved with [#{closing_commit.id}|http://#{Gitlab.config.gitlab.host}/#{project.full_path}/commit/#{closing_commit.id}]."
+            body: "Issue solved with [#{closing_commit.id}|http://#{Gitlab.config.gitlab.host}/#{project.full_path}/commit/#{closing_commit.id}].",
           }.to_json
         end
 
         before do
-          open_issue   = JIRA::Resource::Issue.new(jira_tracker.client, attrs: { "id" => "JIRA-1" })
+          open_issue   = JIRA::Resource::Issue.new(jira_tracker.client, attrs: {"id" => "JIRA-1"})
           closed_issue = open_issue.dup
           allow(open_issue).to receive(:resolution).and_return(false)
           allow(closed_issue).to receive(:resolution).and_return(true)
@@ -568,20 +568,20 @@ describe GitPushService, services: true do
           it "initiates one api call to jira server to close the issue" do
             execute_service(project, commit_author, oldrev, newrev, ref)
 
-            expect(WebMock).to have_requested(:post, jira_api_transition_url('JIRA-1')).once
+            expect(WebMock).to have_requested(:post, jira_api_transition_url("JIRA-1")).once
           end
 
           it "initiates one api call to jira server to comment on the issue" do
             execute_service(project, commit_author, oldrev, newrev, ref)
 
-            expect(WebMock).to have_requested(:post, jira_api_comment_url('JIRA-1')).with(
+            expect(WebMock).to have_requested(:post, jira_api_comment_url("JIRA-1")).with(
               body: comment_body
             ).once
           end
         end
 
         context "using internal issue reference" do
-          context 'when internal issues are disabled' do
+          context "when internal issues are disabled" do
             before do
               project.issues_enabled = false
               project.save!
@@ -591,32 +591,32 @@ describe GitPushService, services: true do
             it "does not initiates one api call to jira server to close the issue" do
               execute_service(project, commit_author, oldrev, newrev, ref)
 
-              expect(WebMock).not_to have_requested(:post, jira_api_transition_url('JIRA-1'))
+              expect(WebMock).not_to have_requested(:post, jira_api_transition_url("JIRA-1"))
             end
 
             it "does not initiates one api call to jira server to comment on the issue" do
               execute_service(project, commit_author, oldrev, newrev, ref)
 
-              expect(WebMock).not_to have_requested(:post, jira_api_comment_url('JIRA-1')).with(
+              expect(WebMock).not_to have_requested(:post, jira_api_comment_url("JIRA-1")).with(
                 body: comment_body
               ).once
             end
           end
 
-          context 'when internal issues are enabled' do
+          context "when internal issues are enabled" do
             let(:issue) { create(:issue, project: project) }
             let(:message) { "this is some work.\n\ncloses JIRA-1 \n\n closes #{issue.to_reference}" }
 
             it "initiates one api call to jira server to close the jira issue" do
               execute_service(project, commit_author, oldrev, newrev, ref)
 
-              expect(WebMock).to have_requested(:post, jira_api_transition_url('JIRA-1')).once
+              expect(WebMock).to have_requested(:post, jira_api_transition_url("JIRA-1")).once
             end
 
             it "initiates one api call to jira server to comment on the jira issue" do
               execute_service(project, commit_author, oldrev, newrev, ref)
 
-              expect(WebMock).to have_requested(:post, jira_api_comment_url('JIRA-1')).with(
+              expect(WebMock).to have_requested(:post, jira_api_comment_url("JIRA-1")).with(
                 body: comment_body
               ).once
             end
@@ -639,14 +639,14 @@ describe GitPushService, services: true do
 
   describe "empty project" do
     let(:project) { create(:project_empty_repo) }
-    let(:new_ref) { 'refs/heads/feature' }
+    let(:new_ref) { "refs/heads/feature" }
 
     before do
-      allow(project).to receive(:default_branch).and_return('feature')
-      expect(project).to receive(:change_head) { 'feature'}
+      allow(project).to receive(:default_branch).and_return("feature")
+      expect(project).to receive(:change_head) { "feature"}
     end
 
-    it 'push to first branch updates HEAD' do
+    it "push to first branch updates HEAD" do
       execute_service(project, user, blankrev, newrev, new_ref)
     end
   end
@@ -669,54 +669,54 @@ describe GitPushService, services: true do
       Gitlab::Redis::SharedState.with { |conn| conn.flushall }
     end
 
-    it 'does not perform housekeeping when not needed' do
+    it "does not perform housekeeping when not needed" do
       expect(housekeeping).not_to receive(:execute)
 
       execute_service(project, user, oldrev, newrev, ref)
     end
 
-    context 'when housekeeping is needed' do
+    context "when housekeeping is needed" do
       before do
         allow(housekeeping).to receive(:needed?).and_return(true)
       end
 
-      it 'performs housekeeping' do
+      it "performs housekeeping" do
         expect(housekeeping).to receive(:execute)
 
         execute_service(project, user, oldrev, newrev, ref)
       end
 
-      it 'does not raise an exception' do
+      it "does not raise an exception" do
         allow(housekeeping).to receive(:try_obtain_lease).and_return(false)
 
         execute_service(project, user, oldrev, newrev, ref)
       end
     end
 
-    it 'increments the push counter' do
+    it "increments the push counter" do
       expect(housekeeping).to receive(:increment!)
 
       execute_service(project, user, oldrev, newrev, ref)
     end
   end
 
-  describe '#update_caches' do
+  describe "#update_caches" do
     let(:service) do
       described_class.new(project,
-                          user,
-                          oldrev: oldrev,
-                          newrev: newrev,
-                          ref: ref)
+        user,
+        oldrev: oldrev,
+        newrev: newrev,
+        ref: ref)
     end
 
-    context 'on the default branch' do
+    context "on the default branch" do
       before do
         allow(service).to receive(:default_branch?).and_return(true)
       end
 
-      it 'flushes the caches of any special files that have been changed' do
+      it "flushes the caches of any special files that have been changed" do
         commit = double(:commit)
-        diff = double(:diff, new_path: 'README.md')
+        diff = double(:diff, new_path: "README.md")
 
         expect(commit).to receive(:raw_deltas)
           .and_return([diff])
@@ -724,20 +724,20 @@ describe GitPushService, services: true do
         service.push_commits = [commit]
 
         expect(ProjectCacheWorker).to receive(:perform_async)
-          .with(project.id, %i(readme), %i(commit_count repository_size))
+          .with(project.id, %i[readme], %i[commit_count repository_size])
 
         service.update_caches
       end
     end
 
-    context 'on a non-default branch' do
+    context "on a non-default branch" do
       before do
         allow(service).to receive(:default_branch?).and_return(false)
       end
 
-      it 'does not flush any conditional caches' do
+      it "does not flush any conditional caches" do
         expect(ProjectCacheWorker).to receive(:perform_async)
-          .with(project.id, [], %i(commit_count repository_size))
+          .with(project.id, [], %i[commit_count repository_size])
           .and_call_original
 
         service.update_caches
@@ -745,16 +745,16 @@ describe GitPushService, services: true do
     end
   end
 
-  describe '#process_commit_messages' do
+  describe "#process_commit_messages" do
     let(:service) do
       described_class.new(project,
-                          user,
-                          oldrev: oldrev,
-                          newrev: newrev,
-                          ref: ref)
+        user,
+        oldrev: oldrev,
+        newrev: newrev,
+        ref: ref)
     end
 
-    it 'only schedules a limited number of commits' do
+    it "only schedules a limited number of commits" do
       service.push_commits = Array.new(1000, double(:commit, to_hash: {}, matches_cross_reference_regex?: true))
 
       expect(ProcessCommitWorker).to receive(:perform_async).exactly(100).times
@@ -771,38 +771,38 @@ describe GitPushService, services: true do
     end
   end
 
-  describe '#update_signatures' do
+  describe "#update_signatures" do
     let(:service) do
       described_class.new(
         project,
         user,
         oldrev: oldrev,
         newrev: newrev,
-        ref: 'refs/heads/master'
+        ref: "refs/heads/master"
       )
     end
 
-    context 'when the commit has a signature' do
-      context 'when the signature is already cached' do
+    context "when the commit has a signature" do
+      context "when the signature is already cached" do
         before do
           create(:gpg_signature, commit_sha: sample_commit.id)
         end
 
-        it 'does not queue a CreateGpgSignatureWorker' do
+        it "does not queue a CreateGpgSignatureWorker" do
           expect(CreateGpgSignatureWorker).not_to receive(:perform_async)
 
           execute_service(project, user, oldrev, newrev, ref)
         end
       end
 
-      context 'when the signature is not yet cached' do
-        it 'queues a CreateGpgSignatureWorker' do
+      context "when the signature is not yet cached" do
+        it "queues a CreateGpgSignatureWorker" do
           expect(CreateGpgSignatureWorker).to receive(:perform_async).with([sample_commit.id], project.id)
 
           execute_service(project, user, oldrev, newrev, ref)
         end
 
-        it 'can queue several commits to create the gpg signature' do
+        it "can queue several commits to create the gpg signature" do
           allow(Gitlab::Git::Commit).to receive(:shas_with_signatures).and_return([sample_commit.id, another_sample_commit.id])
 
           expect(CreateGpgSignatureWorker).to receive(:perform_async).with([sample_commit.id, another_sample_commit.id], project.id)
@@ -812,12 +812,12 @@ describe GitPushService, services: true do
       end
     end
 
-    context 'when the commit does not have a signature' do
+    context "when the commit does not have a signature" do
       before do
         allow(Gitlab::Git::Commit).to receive(:shas_with_signatures).with(project.repository, [sample_commit.id]).and_return([])
       end
 
-      it 'does not queue a CreateGpgSignatureWorker' do
+      it "does not queue a CreateGpgSignatureWorker" do
         expect(CreateGpgSignatureWorker).not_to receive(:perform_async).with(sample_commit.id, project.id)
 
         execute_service(project, user, oldrev, newrev, ref)

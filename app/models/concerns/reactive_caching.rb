@@ -118,11 +118,11 @@ module ReactiveCaching
       prefix = self.class.reactive_cache_key
       prefix = prefix.call(self) if prefix.respond_to?(:call)
 
-      ([prefix].flatten + qualifiers).join(':')
+      ([prefix].flatten + qualifiers).join(":")
     end
 
     def alive_reactive_cache_key(*qualifiers)
-      full_reactive_cache_key(*(qualifiers + ['alive']))
+      full_reactive_cache_key(*(qualifiers + ["alive"]))
     end
 
     def locking_reactive_cache(*args)

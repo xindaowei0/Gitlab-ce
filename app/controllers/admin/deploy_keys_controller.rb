@@ -16,7 +16,7 @@ class Admin::DeployKeysController < Admin::ApplicationController
     if @deploy_key.persisted?
       redirect_to admin_deploy_keys_path
     else
-      render 'new'
+      render "new"
     end
   end
 
@@ -25,10 +25,10 @@ class Admin::DeployKeysController < Admin::ApplicationController
 
   def update
     if deploy_key.update(update_params)
-      flash[:notice] = 'Deploy key was successfully updated.'
+      flash[:notice] = "Deploy key was successfully updated."
       redirect_to admin_deploy_keys_path
     else
-      render 'edit'
+      render "edit"
     end
   end
 

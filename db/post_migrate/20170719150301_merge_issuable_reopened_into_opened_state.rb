@@ -9,13 +9,13 @@ class MergeIssuableReopenedIntoOpenedState < ActiveRecord::Migration[4.2]
   disable_ddl_transaction!
 
   class Issue < ActiveRecord::Base
-    self.table_name = 'issues'
+    self.table_name = "issues"
 
     include EachBatch
   end
 
   class MergeRequest < ActiveRecord::Base
-    self.table_name = 'merge_requests'
+    self.table_name = "merge_requests"
 
     include EachBatch
   end
@@ -24,8 +24,8 @@ class MergeIssuableReopenedIntoOpenedState < ActiveRecord::Migration[4.2]
     [Issue, MergeRequest].each do |model|
       say "Changing #{model.table_name}.state from 'reopened' to 'opened'"
 
-      model.where(state: 'reopened').each_batch do |batch|
-        batch.update_all(state: 'opened')
+      model.where(state: "reopened").each_batch do |batch|
+        batch.update_all(state: "opened")
       end
     end
   end

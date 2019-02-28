@@ -8,22 +8,22 @@ class PopulateExternalPipelineSource < ActiveRecord::Migration[4.2]
 
   # Set this constant to true if this migration requires downtime.
   DOWNTIME = false
-  MIGRATION = 'PopulateExternalPipelineSource'.freeze
+  MIGRATION = "PopulateExternalPipelineSource"
   BATCH_SIZE = 500
 
   disable_ddl_transaction!
 
   class Pipeline < ActiveRecord::Base
     include EachBatch
-    self.table_name = 'ci_pipelines'
+    self.table_name = "ci_pipelines"
   end
 
   def up
     Pipeline.where(source: nil).tap do |relation|
       queue_background_migration_jobs_by_range_at_intervals(relation,
-                                                            MIGRATION,
-                                                            5.minutes,
-                                                            batch_size: BATCH_SIZE)
+        MIGRATION,
+        5.minutes,
+        batch_size: BATCH_SIZE)
     end
   end
 

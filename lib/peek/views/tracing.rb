@@ -5,7 +5,7 @@ module Peek
     class Tracing < View
       def results
         {
-          tracing_url: Gitlab::Tracing.tracing_url
+          tracing_url: Gitlab::Tracing.tracing_url,
         }
       end
     end

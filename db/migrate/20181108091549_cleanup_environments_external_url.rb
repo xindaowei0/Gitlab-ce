@@ -9,7 +9,7 @@ class CleanupEnvironmentsExternalUrl < ActiveRecord::Migration[4.2]
 
   def up
     update_column_in_batches(:environments, :external_url, nil) do |table, query|
-      query.where(table[:external_url].matches('javascript://%'))
+      query.where(table[:external_url].matches("javascript://%"))
     end
   end
 

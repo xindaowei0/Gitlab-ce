@@ -1,4 +1,4 @@
-require_relative '../../migration_helpers'
+require_relative "../../migration_helpers"
 
 module RuboCop
   module Cop
@@ -8,8 +8,8 @@ module RuboCop
       class RemoveConcurrentIndex < RuboCop::Cop::Cop
         include MigrationHelpers
 
-        MSG = '`remove_concurrent_index` is not reversible so you must manually define ' \
-          'the `up` and `down` methods in your migration class, using `add_concurrent_index` in `down`'.freeze
+        MSG = "`remove_concurrent_index` is not reversible so you must manually define " \
+          "the `up` and `down` methods in your migration class, using `add_concurrent_index` in `down`".freeze
 
         def on_send(node)
           return unless in_migration?(node)

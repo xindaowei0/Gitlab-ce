@@ -1,7 +1,7 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::ActionRateLimiter do
-  let(:redis) { double('redis') }
+  let(:redis) { double("redis") }
   let(:user) { create(:user) }
   let(:project) { create(:project) }
   let(:key) { [user, project] }
@@ -13,14 +13,14 @@ describe Gitlab::ActionRateLimiter do
     allow(Gitlab::Redis::Cache).to receive(:with).and_yield(redis)
   end
 
-  it 'increases the throttle count and sets the expire time' do
+  it "increases the throttle count and sets the expire time" do
     expect(redis).to receive(:incr).with(cache_key).and_return(1)
     expect(redis).to receive(:expire).with(cache_key, 100)
 
     expect(subject.throttled?(key, 1)).to be false
   end
 
-  it 'returns true if the key is throttled' do
+  it "returns true if the key is throttled" do
     expect(redis).to receive(:incr).with(cache_key).and_return(2)
     expect(redis).not_to receive(:expire)
 

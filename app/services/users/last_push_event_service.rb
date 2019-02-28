@@ -15,7 +15,7 @@ module Users
     def cache_last_push_event(event)
       keys = [
         project_cache_key(event.project),
-        user_cache_key
+        user_cache_key,
       ]
 
       if forked_from = event.project.forked_from_project

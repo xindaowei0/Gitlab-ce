@@ -5,25 +5,25 @@ class FlowdockService < Service
   validates :token, presence: true, if: :activated?
 
   def title
-    'Flowdock'
+    "Flowdock"
   end
 
   def description
-    'Flowdock is a collaboration web app for technical teams.'
+    "Flowdock is a collaboration web app for technical teams."
   end
 
   def self.to_param
-    'flowdock'
+    "flowdock"
   end
 
   def fields
     [
-      { type: 'text', name: 'token', placeholder: 'Flowdock Git source token', required: true }
+      {type: "text", name: "token", placeholder: "Flowdock Git source token", required: true},
     ]
   end
 
   def self.supported_events
-    %w(push)
+    %w[push]
   end
 
   def execute(data)

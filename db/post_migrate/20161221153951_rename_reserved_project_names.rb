@@ -5,7 +5,7 @@ class RenameReservedProjectNames < ActiveRecord::Migration[4.2]
 
   THREAD_COUNT = 8
 
-  KNOWN_PATHS = %w(.well-known
+  KNOWN_PATHS = %w[.well-known
                    all
                    blame
                    blob
@@ -34,13 +34,13 @@ class RenameReservedProjectNames < ActiveRecord::Migration[4.2]
                    unsubscribes
                    update
                    users
-                   wikis).freeze
+                   wikis].freeze
 
   def up
     queues = Array.new(THREAD_COUNT) { Queue.new }
     start = false
 
-    threads = Array.new(THREAD_COUNT) do |index|
+    threads = Array.new(THREAD_COUNT) { |index|
       Thread.new do
         queue = queues[index]
 
@@ -49,7 +49,7 @@ class RenameReservedProjectNames < ActiveRecord::Migration[4.2]
 
         rename_projects(queue.pop) until queue.empty?
       end
-    end
+    }
 
     enum = queues.each
 
@@ -78,8 +78,8 @@ class RenameReservedProjectNames < ActiveRecord::Migration[4.2]
   def reserved_projects
     Project.unscoped
       .includes(:namespace)
-      .where('EXISTS (SELECT 1 FROM namespaces WHERE projects.namespace_id = namespaces.id)')
-      .where('projects.path' => KNOWN_PATHS)
+      .where("EXISTS (SELECT 1 FROM namespaces WHERE projects.namespace_id = namespaces.id)")
+      .where("projects.path" => KNOWN_PATHS)
   end
 
   def route_exists?(full_path)

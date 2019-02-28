@@ -7,7 +7,7 @@ module SystemCheck
       extend RakeTaskHelpers
 
       def self.name
-        'GitLab Shell'
+        "GitLab Shell"
       end
 
       def self.checks

@@ -6,8 +6,8 @@ module ProfilesHelper
     verified_emails = user.verified_emails - [private_email]
 
     [
-      [s_("Profiles|Use a private email - %{email}").html_safe % { email: private_email }, Gitlab::PrivateCommitEmail::TOKEN],
-      *verified_emails
+      [s_("Profiles|Use a private email - %{email}").html_safe % {email: private_email}, Gitlab::PrivateCommitEmail::TOKEN],
+      *verified_emails,
     ]
   end
 
@@ -21,12 +21,12 @@ module ProfilesHelper
       if user_synced_attributes_metadata.provider
         Gitlab::Auth::OAuth::Provider.label_for(user_synced_attributes_metadata.provider)
       else
-        'LDAP'
+        "LDAP"
       end
     end
   end
 
   def user_profile?
-    params[:controller] == 'users'
+    params[:controller] == "users"
   end
 end

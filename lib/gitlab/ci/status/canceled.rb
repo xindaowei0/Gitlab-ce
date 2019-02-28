@@ -5,19 +5,19 @@ module Gitlab
     module Status
       class Canceled < Status::Core
         def text
-          s_('CiStatusText|canceled')
+          s_("CiStatusText|canceled")
         end
 
         def label
-          s_('CiStatusLabel|canceled')
+          s_("CiStatusLabel|canceled")
         end
 
         def icon
-          'status_canceled'
+          "status_canceled"
         end
 
         def favicon
-          'favicon_status_canceled'
+          "favicon_status_canceled"
         end
       end
     end

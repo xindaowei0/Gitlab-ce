@@ -8,22 +8,22 @@ module QA
           include Page::Component::Issuable::Common
           include Page::Component::Note
 
-          view 'app/views/shared/notes/_form.html.haml' do
-            element :new_note_form, 'new-note' # rubocop:disable QA/ElementWithPattern
-            element :new_note_form, 'attr: :note' # rubocop:disable QA/ElementWithPattern
+          view "app/views/shared/notes/_form.html.haml" do
+            element :new_note_form, "new-note" # rubocop:disable QA/ElementWithPattern
+            element :new_note_form, "attr: :note" # rubocop:disable QA/ElementWithPattern
           end
 
-          view 'app/assets/javascripts/notes/components/comment_form.vue' do
+          view "app/assets/javascripts/notes/components/comment_form.vue" do
             element :comment_button
             element :comment_input
           end
 
-          view 'app/assets/javascripts/notes/components/discussion_filter.vue' do
+          view "app/assets/javascripts/notes/components/discussion_filter.vue" do
             element :discussion_filter
             element :filter_options
           end
 
-          view 'app/assets/javascripts/notes/components/noteable_note.vue' do
+          view "app/assets/javascripts/notes/components/noteable_note.vue" do
             element :noteable_note_item
           end
 
@@ -33,7 +33,7 @@ module QA
             fill_element :comment_input, text
 
             unless attachment.nil?
-              QA::Page::Component::Dropzone.new(self, '.new-note')
+              QA::Page::Component::Dropzone.new(self, ".new-note")
                 .attach_file(attachment)
             end
 
@@ -47,15 +47,15 @@ module QA
           end
 
           def select_comments_only_filter
-            select_filter_with_text('Show comments only')
+            select_filter_with_text("Show comments only")
           end
 
           def select_history_only_filter
-            select_filter_with_text('Show history only')
+            select_filter_with_text("Show history only")
           end
 
           def select_all_activities_filter
-            select_filter_with_text('Show all activity')
+            select_filter_with_text("Show all activity")
           end
 
           private

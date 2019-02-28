@@ -133,7 +133,7 @@ module Banzai
                 next
               end
 
-              if link =~ link_pattern_anchor
+              if link&.match?(link_pattern_anchor)
                 replace_link_node_with_href(node, link) do
                   object_link_filter(link, link_pattern, link_content: inner_html, link_reference: true)
                 end
@@ -161,10 +161,10 @@ module Banzai
       def object_link_filter(text, pattern, link_content: nil, link_reference: false)
         references_in(text, pattern) do |match, id, project_ref, namespace_ref, matches|
           parent_path = if parent_type == :group
-                          full_group_path(namespace_ref)
-                        else
-                          full_project_path(namespace_ref, project_ref)
-                        end
+            full_group_path(namespace_ref)
+          else
+            full_project_path(namespace_ref, project_ref)
+          end
 
           parent = from_ref_cached(parent_path)
 
@@ -182,8 +182,8 @@ module Banzai
             klass = reference_class(object_sym)
 
             data = data_attributes_for(link_content || match, parent, object,
-                                       link_content: !!link_content,
-                                       link_reference: link_reference)
+              link_content: !!link_content,
+              link_reference: link_reference)
 
             url =
               if matches.names.include?("url") && matches[:url]
@@ -207,11 +207,11 @@ module Banzai
         object_parent_type = parent.is_a?(Group) ? :group : :project
 
         data_attribute(
-          original:             text,
-          link:                 link_content,
-          link_reference:       link_reference,
+          :original => text,
+          :link => link_content,
+          :link_reference => link_reference,
           object_parent_type => parent.id,
-          object_sym =>         object.id
+          object_sym => object.id
         )
       end
 
@@ -256,10 +256,10 @@ module Banzai
           nodes.each do |node|
             node.to_html.scan(regex) do
               path = if parent_type == :project
-                       full_project_path($~[:namespace], $~[:project])
-                     else
-                       full_group_path($~[:group])
-                     end
+                full_project_path($~[:namespace], $~[:project])
+              else
+                full_group_path($~[:group])
+              end
 
               symbol = $~[object_sym]
               refs[path] << symbol if object_class.reference_valid?(symbol)

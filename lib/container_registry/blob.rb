@@ -20,19 +20,19 @@ module ContainerRegistry
     end
 
     def digest
-      config['digest'] || config['blobSum']
+      config["digest"] || config["blobSum"]
     end
 
     def type
-      config['mediaType']
+      config["mediaType"]
     end
 
     def size
-      config['size']
+      config["size"]
     end
 
     def revision
-      digest.split(':')[1]
+      digest.split(":")[1]
     end
 
     def short_revision

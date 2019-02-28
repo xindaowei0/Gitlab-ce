@@ -1,5 +1,5 @@
-require 'uri'
-require 'forwardable'
+require "uri"
+require "forwardable"
 
 module QA
   module Git
@@ -14,12 +14,12 @@ module QA
       def initialize(git_uri)
         @git_uri = git_uri
         @uri =
-          if git_uri =~ %r{\A(?:ssh|http|https)://}
+          if %r{\A(?:ssh|http|https)://}.match?(git_uri)
             URI.parse(git_uri)
           else
-            *rest, path = git_uri.split(':')
+            *rest, path = git_uri.split(":")
             # Host cannot have : so we'll need to escape it
-            user_host = rest.join('%3A').sub(/\A\[(.+)\]\z/, '\1')
+            user_host = rest.join("%3A").sub(/\A\[(.+)\]\z/, '\1')
             URI.parse("ssh://#{user_host}/#{path}")
           end
       end

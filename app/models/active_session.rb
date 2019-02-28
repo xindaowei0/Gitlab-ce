@@ -37,7 +37,7 @@ class ActiveSession
       redis.pipelined do
         redis.setex(
           key_name(user.id, session_id),
-          Settings.gitlab['session_expire_delay'] * 60,
+          Settings.gitlab["session_expire_delay"] * 60,
           Marshal.dump(active_user_session)
         )
 
@@ -80,7 +80,7 @@ class ActiveSession
     end
   end
 
-  def self.key_name(user_id, session_id = '*')
+  def self.key_name(user_id, session_id = "*")
     "#{Gitlab::Redis::SharedState::USER_SESSIONS_NAMESPACE}:#{user_id}:#{session_id}"
   end
 

@@ -5,7 +5,7 @@ describe Files::DeleteService do
 
   let(:project) { create(:project, :repository) }
   let(:user) { create(:user, :commit_email) }
-  let(:file_path) { 'files/ruby/popen.rb' }
+  let(:file_path) { "files/ruby/popen.rb" }
   let(:branch_name) { project.default_branch }
   let(:last_commit_sha) { nil }
   let(:commit) { project.repository.head_commit }
@@ -17,18 +17,18 @@ describe Files::DeleteService do
       last_commit_sha: last_commit_sha,
       start_project: project,
       start_branch: project.default_branch,
-      branch_name: branch_name
+      branch_name: branch_name,
     }
   end
 
-  shared_examples 'successfully deletes the file' do
-    it 'returns a hash with the :success status' do
+  shared_examples "successfully deletes the file" do
+    it "returns a hash with the :success status" do
       results = subject.execute
 
       expect(results[:status]).to match(:success)
     end
 
-    it 'deletes the file' do
+    it "deletes the file" do
       subject.execute
 
       blob = project.repository.blob_at_branch(project.default_branch, file_path)
@@ -36,7 +36,7 @@ describe Files::DeleteService do
       expect(blob).to be_nil
     end
 
-    it 'uses the commit email' do
+    it "uses the commit email" do
       subject.execute
 
       expect(user.commit_email).not_to eq(user.email)
@@ -56,18 +56,18 @@ describe Files::DeleteService do
       it "returns a hash with the correct error message and a :error status " do
         expect { subject.execute }
           .to raise_error(Files::UpdateService::FileChangedError,
-                         "You are attempting to delete a file that has been previously updated.")
+            "You are attempting to delete a file that has been previously updated.")
       end
     end
 
     context "when the file's last commit sha does match the supplied last_commit_sha" do
       let(:last_commit_sha) { Gitlab::Git::Commit.last_for_path(project.repository, project.default_branch, file_path).sha }
 
-      it_behaves_like 'successfully deletes the file'
+      it_behaves_like "successfully deletes the file"
     end
 
     context "when the last_commit_sha is not supplied" do
-      it_behaves_like 'successfully deletes the file'
+      it_behaves_like "successfully deletes the file"
     end
   end
 end

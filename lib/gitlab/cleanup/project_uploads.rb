@@ -3,7 +3,7 @@
 module Gitlab
   module Cleanup
     class ProjectUploads
-      LOST_AND_FOUND = File.join(ProjectUploadFileFinder::ABSOLUTE_UPLOAD_DIR, '-', 'project-lost-found')
+      LOST_AND_FOUND = File.join(ProjectUploadFileFinder::ABSOLUTE_UPLOAD_DIR, "-", "project-lost-found")
 
       attr_reader :logger
 
@@ -12,7 +12,7 @@ module Gitlab
       end
 
       def run!(dry_run: true)
-        logger.info "Looking for orphaned project uploads to clean up#{'. Dry run' if dry_run}..."
+        logger.info "Looking for orphaned project uploads to clean up#{". Dry run" if dry_run}..."
 
         each_orphan_file do |path, upload_path|
           result = cleanup(path, upload_path, dry_run)
@@ -31,7 +31,7 @@ module Gitlab
         correct_path = upload_path && find_correct_path(upload_path)
 
         if correct_path
-          move(path, correct_path, 'fix', dry_run)
+          move(path, correct_path, "fix", dry_run)
         else
           move_to_lost_and_found(path, dry_run)
         end
@@ -40,8 +40,8 @@ module Gitlab
       # Accepts a path in the form of "#{hex_secret}/#{filename}"
       # rubocop: disable CodeReuse/ActiveRecord
       def find_correct_path(upload_path)
-        upload = Upload.find_by(uploader: 'FileUploader', path: upload_path)
-        return unless upload && upload.local? && upload.model
+        upload = Upload.find_by(uploader: "FileUploader", path: upload_path)
+        return unless upload&.local? && upload&.model
 
         upload.absolute_path
       rescue => e
@@ -58,7 +58,7 @@ module Gitlab
       def move_to_lost_and_found(path, dry_run)
         new_path = path.sub(/\A#{ProjectUploadFileFinder::ABSOLUTE_UPLOAD_DIR}/, LOST_AND_FOUND)
 
-        move(path, new_path, 'move to lost and found', dry_run)
+        move(path, new_path, "move to lost and found", dry_run)
       end
 
       def move(path, new_path, prefix, dry_run)
@@ -114,7 +114,7 @@ module Gitlab
           return true if full_path.nil? || upload_path.nil?
 
           # It's possible to reduce to one query, but `where_full_path_in` is complex
-          !Upload.exists?(path: upload_path, model_id: project_id, model_type: 'Project', uploader: 'FileUploader')
+          !Upload.exists?(path: upload_path, model_id: project_id, model_type: "Project", uploader: "FileUploader")
         end
         # rubocop: enable CodeReuse/ActiveRecord
 

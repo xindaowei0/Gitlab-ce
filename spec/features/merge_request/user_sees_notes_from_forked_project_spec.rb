@@ -1,6 +1,6 @@
-require 'rails_helper'
+require "rails_helper"
 
-describe 'Merge request > User sees notes from forked project', :js do
+describe "Merge request > User sees notes from forked project", :js do
   include ProjectForksHelper
 
   let(:project) { create(:project, :public, :repository) }
@@ -9,29 +9,29 @@ describe 'Merge request > User sees notes from forked project', :js do
   let!(:merge_request) do
     create(:merge_request_with_diffs, source_project: forked_project,
                                       target_project: project,
-                                      description: 'Test merge request')
+                                      description: "Test merge request")
   end
 
   before do
-    create(:note_on_commit, note: 'A commit comment',
+    create(:note_on_commit, note: "A commit comment",
                             project: forked_project,
                             commit_id: merge_request.commit_shas.first)
     sign_in(user)
   end
 
-  it 'user can reply to the comment' do
+  it "user can reply to the comment" do
     visit project_merge_request_path(project, merge_request)
 
-    expect(page).to have_content('A commit comment')
+    expect(page).to have_content("A commit comment")
 
-    page.within('.discussion-notes') do
-      find('.btn-text-field').click
-      find('#note_note').send_keys('A reply comment')
-      find('.js-comment-button').click
+    page.within(".discussion-notes") do
+      find(".btn-text-field").click
+      find("#note_note").send_keys("A reply comment")
+      find(".js-comment-button").click
     end
 
     wait_for_requests
 
-    expect(page).to have_content('A reply comment')
+    expect(page).to have_content("A reply comment")
   end
 end

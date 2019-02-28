@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'User activates PivotalTracker' do
+describe "User activates PivotalTracker" do
   let(:project) { create(:project) }
   let(:user) { create(:user) }
 
@@ -10,14 +10,14 @@ describe 'User activates PivotalTracker' do
 
     visit(project_settings_integrations_path(project))
 
-    click_link('PivotalTracker')
+    click_link("PivotalTracker")
   end
 
-  it 'activates service' do
-    check('Active')
-    fill_in('Token', with: 'verySecret')
-    click_button('Save')
+  it "activates service" do
+    check("Active")
+    fill_in("Token", with: "verySecret")
+    click_button("Save")
 
-    expect(page).to have_content('PivotalTracker activated.')
+    expect(page).to have_content("PivotalTracker activated.")
   end
 end

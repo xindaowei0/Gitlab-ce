@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'notify/pipeline_failed_email.html.haml' do
+describe "notify/pipeline_failed_email.html.haml" do
   include Devise::Test::ControllerHelpers
 
   let(:user) { create(:user) }
@@ -9,11 +9,11 @@ describe 'notify/pipeline_failed_email.html.haml' do
 
   let(:pipeline) do
     create(:ci_pipeline,
-           project: project,
-           user: user,
-           ref: project.default_branch,
-           sha: project.commit.sha,
-           status: :success)
+      project: project,
+      user: user,
+      ref: project.default_branch,
+      sha: project.commit.sha,
+      status: :success)
   end
 
   before do
@@ -22,8 +22,8 @@ describe 'notify/pipeline_failed_email.html.haml' do
     assign(:merge_request, merge_request)
   end
 
-  context 'pipeline with user' do
-    it 'renders the email correctly' do
+  context "pipeline with user" do
+    it "renders the email correctly" do
       render
 
       expect(rendered).to have_content "Your pipeline has failed"
@@ -35,12 +35,12 @@ describe 'notify/pipeline_failed_email.html.haml' do
     end
   end
 
-  context 'pipeline without user' do
+  context "pipeline without user" do
     before do
       pipeline.update_attribute(:user, nil)
     end
 
-    it 'renders the email correctly' do
+    it "renders the email correctly" do
       render
 
       expect(rendered).to have_content "Your pipeline has failed"

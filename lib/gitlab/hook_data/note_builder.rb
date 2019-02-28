@@ -28,7 +28,7 @@ module Gitlab
         updated_by_id
       ].freeze
 
-      alias_method :note, :object
+      alias note object
 
       def build
         note

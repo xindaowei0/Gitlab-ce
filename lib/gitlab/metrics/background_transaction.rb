@@ -9,7 +9,7 @@ module Gitlab
       end
 
       def labels
-        { controller: @worker_class.name, action: 'perform' }
+        {controller: @worker_class.name, action: "perform"}
       end
     end
   end

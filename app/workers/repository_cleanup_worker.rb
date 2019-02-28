@@ -8,7 +8,7 @@ class RepositoryCleanupWorker
   sidekiq_retries_exhausted do |msg, err|
     next if err.is_a?(ActiveRecord::RecordNotFound)
 
-    args = msg['args'] + [msg['error_message']]
+    args = msg["args"] + [msg["error_message"]]
 
     new.perform_failure(*args)
   end

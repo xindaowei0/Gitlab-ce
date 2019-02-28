@@ -11,7 +11,7 @@ module Gitlab
 
           def satisfied_by?(pipeline, seed = nil)
             @patterns.any? do |pattern|
-              pattern, path = pattern.split('@', 2)
+              pattern, path = pattern.split("@", 2)
 
               matches_path?(path, pipeline) &&
                 matches_pattern?(pattern, pipeline)
@@ -27,8 +27,8 @@ module Gitlab
           end
 
           def matches_pattern?(pattern, pipeline)
-            return true if pipeline.tag? && pattern == 'tags'
-            return true if pipeline.branch? && pattern == 'branches'
+            return true if pipeline.tag? && pattern == "tags"
+            return true if pipeline.branch? && pattern == "branches"
             return true if pipeline.source == pattern
             return true if pipeline.source&.pluralize == pattern
 

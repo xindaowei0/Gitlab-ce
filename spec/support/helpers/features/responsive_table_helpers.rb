@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 # These helpers allow you to access rows in a responsive table
 #
 # Usage:
@@ -19,11 +20,11 @@ module Spec
       module Features
         module ResponsiveTableHelpers
           def first_row
-            page.all('.gl-responsive-table-row')[1]
+            page.all(".gl-responsive-table-row")[1]
           end
 
           def second_row
-            page.all('.gl-responsive-table-row')[2]
+            page.all(".gl-responsive-table-row")[2]
           end
         end
       end

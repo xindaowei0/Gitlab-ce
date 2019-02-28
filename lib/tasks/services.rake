@@ -1,60 +1,60 @@
-services_template = <<-ERB
-# Services
+services_template = <<~ERB
+  # Services
 
-<% services.each do |service| %>
-## <%= service[:title] %>
-
-
-<% unless service[:description].blank? %>
-<%= service[:description] %>
-<% end %>
+  <% services.each do |service| %>
+  ## <%= service[:title] %>
 
 
-### Create/Edit <%= service[:title] %> service
+  <% unless service[:description].blank? %>
+  <%= service[:description] %>
+  <% end %>
 
-Set <%= service[:title] %> service for a project.
-<% unless service[:help].blank? %>
 
-> <%= service[:help].gsub("\n", ' ') %>
+  ### Create/Edit <%= service[:title] %> service
 
-<% end %>
+  Set <%= service[:title] %> service for a project.
+  <% unless service[:help].blank? %>
 
-```
-PUT /projects/:id/services/<%= service[:dashed_name] %>
+  > <%= service[:help].gsub("\n", ' ') %>
 
-```
+  <% end %>
 
-Parameters:
+  ```
+  PUT /projects/:id/services/<%= service[:dashed_name] %>
 
-<% service[:params].each do |param| %>
-- `<%= param[:name] %>` <%= param[:required] ? "(**required**)" : "(optional)"  %><%= [" -",  param[:description]].join(" ").gsub("\n", '') unless param[:description].blank? %>
+  ```
 
-<% end %>
+  Parameters:
 
-### Delete <%= service[:title] %> service
+  <% service[:params].each do |param| %>
+  - `<%= param[:name] %>` <%= param[:required] ? "(**required**)" : "(optional)"  %><%= [" -",  param[:description]].join(" ").gsub("\n", '') unless param[:description].blank? %>
 
-Delete <%= service[:title] %> service for a project.
+  <% end %>
 
-```
-DELETE /projects/:id/services/<%= service[:dashed_name] %>
+  ### Delete <%= service[:title] %> service
 
-```
+  Delete <%= service[:title] %> service for a project.
 
-### Get <%= service[:title] %> service settings
+  ```
+  DELETE /projects/:id/services/<%= service[:dashed_name] %>
 
-Get <%= service[:title] %> service settings for a project.
+  ```
 
-```
-GET /projects/:id/services/<%= service[:dashed_name] %>
+  ### Get <%= service[:title] %> service settings
 
-```
+  Get <%= service[:title] %> service settings for a project.
 
-<% end %>
+  ```
+  GET /projects/:id/services/<%= service[:dashed_name] %>
+
+  ```
+
+  <% end %>
 ERB
 
 namespace :services do
   task doc: :environment do
-    services = Service.available_services_names.map do |s|
+    services = Service.available_services_names.map { |s|
       service_start = Time.now
       klass = "#{s}_service".classify.constantize
 
@@ -66,30 +66,30 @@ namespace :services do
       service_hash[:dashed_name] = s.dasherize
       service_hash[:description] = service.description
       service_hash[:help] = service.help
-      service_hash[:params] = service.fields.map do |p|
+      service_hash[:params] = service.fields.map { |p|
         param_hash = {}
 
         param_hash[:name] = p[:name]
         param_hash[:description] = p[:placeholder] || p[:title]
-        param_hash[:required] = klass.validators_on(p[:name].to_sym).any? do |v|
+        param_hash[:required] = klass.validators_on(p[:name].to_sym).any? { |v|
           v.class == ActiveRecord::Validations::PresenceValidator
-        end
+        }
 
         param_hash
-      end
+      }
       service_hash[:params].sort_by! { |p| p[:required] ? 0 : 1 }
 
       puts "Collected data for: #{service.title}, #{Time.now - service_start}"
       service_hash
-    end
+    }
 
     doc_start = Time.now
-    doc_path = File.join(Rails.root, 'doc', 'api', 'services.md')
+    doc_path = File.join(Rails.root, "doc", "api", "services.md")
 
-    result = ERB.new(services_template, 0, '>')
+    result = ERB.new(services_template, 0, ">")
       .result(OpenStruct.new(services: services).instance_eval { binding })
 
-    File.open(doc_path, 'w') do |f|
+    File.open(doc_path, "w") do |f|
       f.write result
     end
 

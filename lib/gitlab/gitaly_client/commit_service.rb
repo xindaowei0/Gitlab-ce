@@ -44,7 +44,7 @@ module Gitlab
                     else
                       from
                     end
-                  end
+        end
 
         to_id = case to
                 when NilClass
@@ -57,7 +57,7 @@ module Gitlab
                   else
                     to
                   end
-                end
+        end
 
         request_params = diff_between_commits_request_params(from_id, to_id, options)
 
@@ -78,7 +78,7 @@ module Gitlab
       end
 
       def tree_entry(ref, path, limit = nil)
-        if Pathname.new(path).cleanpath.to_s.start_with?('../')
+        if Pathname.new(path).cleanpath.to_s.start_with?("../")
           # The TreeEntry RPC should return an empty reponse in this case but in
           # Gitaly 0.107.0 and earlier we get an exception instead. This early return
           # saves us a Gitaly roundtrip while also avoiding the exception.
@@ -114,7 +114,7 @@ module Gitlab
         request = Gitaly::GetTreeEntriesRequest.new(
           repository: @gitaly_repo,
           revision: encode_binary(revision),
-          path: path.present? ? encode_binary(path) : '.',
+          path: path.present? ? encode_binary(path) : ".",
           recursive: recursive
         )
 
@@ -238,7 +238,7 @@ module Gitlab
         []
       end
 
-      def commits_by_message(query, revision: '', path: '', limit: 1000, offset: 0)
+      def commits_by_message(query, revision: "", path: "", limit: 1000, offset: 0)
         request = Gitaly::CommitsByMessageRequest.new(
           repository: @gitaly_repo,
           query: query,
@@ -253,10 +253,10 @@ module Gitlab
       end
 
       def languages(ref = nil)
-        request = Gitaly::CommitLanguagesRequest.new(repository: @gitaly_repo, revision: ref || '')
+        request = Gitaly::CommitLanguagesRequest.new(repository: @gitaly_repo, revision: ref || "")
         response = GitalyClient.call(@repository.storage, :commit_service, :commit_languages, request)
 
-        response.languages.map { |l| { value: l.share.round(2), label: l.name, color: l.color, highlight: l.color } }
+        response.languages.map { |l| {value: l.share.round(2), label: l.name, color: l.color, highlight: l.color} }
       end
 
       def raw_blame(revision, path)
@@ -279,7 +279,7 @@ module Gitlab
           key = {
             storage: @gitaly_repo.storage_name,
             relative_path: @gitaly_repo.relative_path,
-            commit_id: revision
+            commit_id: revision,
           }
           return Gitlab::SafeRequestStore[key] if Gitlab::SafeRequestStore.exist?(key)
 
@@ -315,12 +315,12 @@ module Gitlab
 
       def find_commits(options)
         request = Gitaly::FindCommitsRequest.new(
-          repository:   @gitaly_repo,
-          limit:        options[:limit],
-          offset:       options[:offset],
-          follow:       options[:follow],
-          skip_merges:  options[:skip_merges],
-          all:          !!options[:all],
+          repository: @gitaly_repo,
+          limit: options[:limit],
+          offset: options[:offset],
+          follow: options[:follow],
+          skip_merges: options[:skip_merges],
+          all: !!options[:all],
           disable_walk: true # This option is deprecated. The 'walk' implementation is being removed.
         )
         request.after    = GitalyClient.timestamp(options[:after]) if options[:after]
@@ -337,7 +337,7 @@ module Gitlab
       def filter_shas_with_signatures(shas)
         request = Gitaly::FilterShasWithSignaturesRequest.new(repository: @gitaly_repo)
 
-        enum = Enumerator.new do |y|
+        enum = Enumerator.new { |y|
           shas.each_slice(20) do |revs|
             request.shas = encode_repeated(revs)
 
@@ -345,7 +345,7 @@ module Gitlab
 
             request = Gitaly::FilterShasWithSignaturesRequest.new
           end
-        end
+        }
 
         response = GitalyClient.call(@repository.storage, :commit_service, :filter_shas_with_signatures, enum, timeout: GitalyClient.fast_timeout)
 
@@ -358,8 +358,8 @@ module Gitlab
         request = Gitaly::ExtractCommitSignatureRequest.new(repository: @gitaly_repo, commit_id: commit_id)
         response = GitalyClient.call(@repository.storage, :commit_service, :extract_commit_signature, request)
 
-        signature = +''.b
-        signed_text = +''.b
+        signature = +"".b
+        signed_text = +"".b
 
         response.each do |message|
           signature << message.signature
@@ -377,7 +377,7 @@ module Gitlab
         request = Gitaly::GetCommitSignaturesRequest.new(repository: @gitaly_repo, commit_ids: commit_ids)
         response = GitalyClient.call(@repository.storage, :commit_service, :get_commit_signatures, request, timeout: GitalyClient.fast_timeout)
 
-        signatures = Hash.new { |h, k| h[k] = [+''.b, +''.b] }
+        signatures = Hash.new { |h, k| h[k] = [+"".b, +"".b] }
         current_commit_id = nil
 
         response.each do |message|
@@ -396,7 +396,7 @@ module Gitlab
         request = Gitaly::GetCommitMessagesRequest.new(repository: @gitaly_repo, commit_ids: commit_ids)
         response = GitalyClient.call(@repository.storage, :commit_service, :get_commit_messages, request, timeout: GitalyClient.fast_timeout)
 
-        messages = Hash.new { |h, k| h[k] = +''.b }
+        messages = Hash.new { |h, k| h[k] = +"".b }
         current_commit_id = nil
 
         response.each do |rpc_message|
@@ -432,7 +432,7 @@ module Gitlab
           repository: @gitaly_repo,
           left_commit_id: from_id,
           right_commit_id: to_id,
-          paths: options.fetch(:paths, []).compact.map { |path| encode_binary(path) }
+          paths: options.fetch(:paths, []).compact.map { |path| encode_binary(path) },
         }
       end
 
@@ -445,7 +445,7 @@ module Gitlab
       end
 
       def encode_repeated(array)
-        Google::Protobuf::RepeatedField.new(:bytes, array.map { |s| encode_binary(s) } )
+        Google::Protobuf::RepeatedField.new(:bytes, array.map { |s| encode_binary(s) })
       end
 
       def call_find_commit(revision)

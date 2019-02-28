@@ -7,7 +7,7 @@ module Gitlab
         include Gitlab::Import::MergeRequestHelpers
 
         attr_reader :pull_request, :project, :client, :user_finder,
-                    :milestone_finder, :issuable_finder
+          :milestone_finder, :issuable_finder
 
         # pull_request - An instance of
         #                `Gitlab::GithubImport::Representation::PullRequest`.
@@ -59,7 +59,7 @@ module Gitlab
             author_id: author_id,
             assignee_id: user_finder.assignee_id_for(pull_request),
             created_at: pull_request.created_at,
-            updated_at: pull_request.updated_at
+            updated_at: pull_request.updated_at,
           }
 
           create_merge_request_without_hooks(project, attributes, pull_request.iid)
@@ -92,11 +92,11 @@ module Gitlab
           project.repository.add_branch(merge_request.author, source_branch, pull_request.source_branch_sha)
         rescue Gitlab::Git::CommandError => e
           Gitlab::Sentry.track_acceptable_exception(e,
-                                                    extra: {
-                                                      source_branch: source_branch,
-                                                      project_id: merge_request.project.id,
-                                                      merge_request_id: merge_request.id
-                                                    })
+            extra: {
+              source_branch: source_branch,
+              project_id: merge_request.project.id,
+              merge_request_id: merge_request.id,
+            })
         end
       end
     end

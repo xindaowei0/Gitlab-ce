@@ -17,14 +17,14 @@ module Gitlab
         end
 
         def entity
-          'pipeline'
+          "pipeline"
         end
 
         # rubocop: disable CodeReuse/ActiveRecord
         def status
           @project.ci_pipelines
             .where(sha: @sha)
-            .latest_status(@ref) || 'unknown'
+            .latest_status(@ref) || "unknown"
         end
         # rubocop: enable CodeReuse/ActiveRecord
 

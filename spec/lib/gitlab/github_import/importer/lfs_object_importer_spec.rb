@@ -1,12 +1,12 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::GithubImport::Importer::LfsObjectImporter do
   let(:project) { create(:project) }
   let(:lfs_attributes) do
     {
-      oid: 'oid',
+      oid: "oid",
       size: 1,
-      link: 'http://www.gitlab.com/lfs_objects/oid'
+      link: "http://www.gitlab.com/lfs_objects/oid",
     }
   end
 
@@ -15,8 +15,8 @@ describe Gitlab::GithubImport::Importer::LfsObjectImporter do
 
   let(:importer) { described_class.new(github_lfs_object, project, nil) }
 
-  describe '#execute' do
-    it 'calls the LfsDownloadService with the lfs object attributes' do
+  describe "#execute" do
+    it "calls the LfsDownloadService with the lfs object attributes" do
       allow(importer).to receive(:lfs_download_object).and_return(lfs_download_object)
 
       service = double

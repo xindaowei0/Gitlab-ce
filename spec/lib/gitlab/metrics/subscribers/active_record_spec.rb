@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::Metrics::Subscribers::ActiveRecord do
   let(:env) { {} }
@@ -7,12 +7,12 @@ describe Gitlab::Metrics::Subscribers::ActiveRecord do
 
   let(:event) do
     double(:event, duration: 2,
-                   payload:  { sql: 'SELECT * FROM users WHERE id = 10' })
+                   payload: {sql: "SELECT * FROM users WHERE id = 10"})
   end
 
-  describe '#sql' do
-    describe 'without a current transaction' do
-      it 'simply returns' do
+  describe "#sql" do
+    describe "without a current transaction" do
+      it "simply returns" do
         expect_any_instance_of(Gitlab::Metrics::Transaction)
           .not_to receive(:increment)
 
@@ -20,16 +20,16 @@ describe Gitlab::Metrics::Subscribers::ActiveRecord do
       end
     end
 
-    describe 'with a current transaction' do
-      it 'observes sql_duration metric' do
+    describe "with a current transaction" do
+      it "observes sql_duration metric" do
         expect(subscriber).to receive(:current_transaction)
-                                .at_least(:once)
-                                .and_return(transaction)
+          .at_least(:once)
+          .and_return(transaction)
         expect(described_class.send(:gitlab_sql_duration_seconds)).to receive(:observe).with({}, 0.002)
         subscriber.sql(event)
       end
 
-      it 'increments the :sql_duration value' do
+      it "increments the :sql_duration value" do
         expect(subscriber).to receive(:current_transaction)
           .at_least(:once)
           .and_return(transaction)
@@ -43,17 +43,17 @@ describe Gitlab::Metrics::Subscribers::ActiveRecord do
         subscriber.sql(event)
       end
 
-      context 'events are internal to Rails or irrelevant' do
+      context "events are internal to Rails or irrelevant" do
         let(:schema_event) do
           double(
             :event,
-            name: 'sql.active_record',
+            name: "sql.active_record",
             payload: {
               sql: "SELECT attr.attname FROM pg_attribute attr INNER JOIN pg_constraint cons ON attr.attrelid = cons.conrelid AND attr.attnum = any(cons.conkey) WHERE cons.contype = 'p' AND cons.conrelid = '\"projects\"'::regclass",
-              name: 'SCHEMA',
+              name: "SCHEMA",
               connection_id: 135,
               statement_name: nil,
-              binds: []
+              binds: [],
             },
             duration: 0.7
           )
@@ -62,13 +62,13 @@ describe Gitlab::Metrics::Subscribers::ActiveRecord do
         let(:begin_event) do
           double(
             :event,
-            name: 'sql.active_record',
+            name: "sql.active_record",
             payload: {
               sql: "BEGIN",
               name: nil,
               connection_id: 231,
               statement_name: nil,
-              binds: []
+              binds: [],
             },
             duration: 1.1
           )
@@ -77,22 +77,22 @@ describe Gitlab::Metrics::Subscribers::ActiveRecord do
         let(:commit_event) do
           double(
             :event,
-            name: 'sql.active_record',
+            name: "sql.active_record",
             payload: {
               sql: "COMMIT",
               name: nil,
               connection_id: 212,
               statement_name: nil,
-              binds: []
+              binds: [],
             },
             duration: 1.6
           )
         end
 
-        it 'skips schema/begin/commit sql commands' do
+        it "skips schema/begin/commit sql commands" do
           expect(subscriber).to receive(:current_transaction)
-                                  .at_least(:once)
-                                  .and_return(transaction)
+            .at_least(:once)
+            .and_return(transaction)
 
           expect(transaction).not_to receive(:increment)
 

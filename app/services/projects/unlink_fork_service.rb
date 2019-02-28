@@ -15,10 +15,10 @@ module Projects
       end
 
       merge_requests = @project.fork_network
-                         .merge_requests
-                         .opened
-                         .where.not(target_project: @project)
-                         .from_project(@project)
+        .merge_requests
+        .opened
+        .where.not(target_project: @project)
+        .from_project(@project)
 
       merge_requests.each do |mr|
         ::MergeRequests::CloseService.new(@project, @current_user).execute(mr)

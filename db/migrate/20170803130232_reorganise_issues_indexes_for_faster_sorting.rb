@@ -14,7 +14,7 @@ class ReorganiseIssuesIndexesForFasterSorting < ActiveRecord::Migration[4.2]
   ADD_INDEX_COLUMNS = [
     %i[project_id created_at id state],
     %i[project_id due_date id state],
-    %i[project_id updated_at id state]
+    %i[project_id updated_at id state],
   ].freeze
 
   TABLE = :issues

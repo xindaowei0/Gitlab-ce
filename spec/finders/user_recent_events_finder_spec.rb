@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe UserRecentEventsFinder do
   let(:current_user)     { create(:user) }
@@ -12,15 +12,15 @@ describe UserRecentEventsFinder do
 
   subject(:finder) { described_class.new(current_user, project_owner) }
 
-  describe '#execute' do
-    context 'when profile is public' do
-      it 'returns all the events' do
+  describe "#execute" do
+    context "when profile is public" do
+      it "returns all the events" do
         expect(finder.execute).to include(private_event, internal_event, public_event)
       end
     end
 
-    context 'when profile is private' do
-      it 'returns no event' do
+    context "when profile is private" do
+      it "returns no event" do
         allow(Ability).to receive(:allowed?).and_call_original
         allow(Ability).to receive(:allowed?).with(current_user, :read_user_profile, project_owner).and_return(false)
 
@@ -28,7 +28,7 @@ describe UserRecentEventsFinder do
       end
     end
 
-    it 'does not include the events if the user cannot read cross project' do
+    it "does not include the events if the user cannot read cross project" do
       allow(Ability).to receive(:allowed?).and_call_original
       expect(Ability).to receive(:allowed?).with(current_user, :read_cross_project) { false }
 

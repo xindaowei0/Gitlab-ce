@@ -1,17 +1,17 @@
-require 'rails_helper'
+require "rails_helper"
 
 describe Gitlab::DependencyLinker::PodfileLinker do
-  describe '.support?' do
-    it 'supports Podfile' do
-      expect(described_class.support?('Podfile')).to be_truthy
+  describe ".support?" do
+    it "supports Podfile" do
+      expect(described_class.support?("Podfile")).to be_truthy
     end
 
-    it 'does not support other files' do
-      expect(described_class.support?('Podfile.lock')).to be_falsey
+    it "does not support other files" do
+      expect(described_class.support?("Podfile.lock")).to be_falsey
     end
   end
 
-  describe '#link' do
+  describe "#link" do
     let(:file_name) { "Podfile" }
 
     let(:file_content) do
@@ -33,21 +33,21 @@ describe Gitlab::DependencyLinker::PodfileLinker do
     subject { Gitlab::Highlight.highlight(file_name, file_content) }
 
     def link(name, url)
-      %{<a href="#{url}" rel="nofollow noreferrer noopener" target="_blank">#{name}</a>}
+      %(<a href="#{url}" rel="nofollow noreferrer noopener" target="_blank">#{name}</a>)
     end
 
-    it 'links sources' do
-      expect(subject).to include(link('https://github.com/artsy/Specs.git', 'https://github.com/artsy/Specs.git'))
-      expect(subject).to include(link('https://github.com/CocoaPods/Specs.git', 'https://github.com/CocoaPods/Specs.git'))
+    it "links sources" do
+      expect(subject).to include(link("https://github.com/artsy/Specs.git", "https://github.com/artsy/Specs.git"))
+      expect(subject).to include(link("https://github.com/CocoaPods/Specs.git", "https://github.com/CocoaPods/Specs.git"))
     end
 
-    it 'links packages' do
-      expect(subject).to include(link('AFNetworking', 'https://cocoapods.org/pods/AFNetworking'))
-      expect(subject).to include(link('Interstellar/Core', 'https://cocoapods.org/pods/Interstellar'))
+    it "links packages" do
+      expect(subject).to include(link("AFNetworking", "https://cocoapods.org/pods/AFNetworking"))
+      expect(subject).to include(link("Interstellar/Core", "https://cocoapods.org/pods/Interstellar"))
     end
 
-    it 'links Git repos' do
-      expect(subject).to include(link('https://github.com/ashfurrow/Interstellar.git', 'https://github.com/ashfurrow/Interstellar.git'))
+    it "links Git repos" do
+      expect(subject).to include(link("https://github.com/ashfurrow/Interstellar.git", "https://github.com/ashfurrow/Interstellar.git"))
     end
   end
 end

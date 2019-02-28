@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Dashboard::LabelsController do
   let(:project) { create(:project) }
@@ -13,7 +13,7 @@ describe Dashboard::LabelsController do
   describe "#index" do
     let!(:unrelated_label) { create(:label, project: create(:project, :public)) }
 
-    it 'returns global labels for projects the user has a relationship with' do
+    it "returns global labels for projects the user has a relationship with" do
       get :index, format: :json
 
       expect(json_response).to be_kind_of(Array)

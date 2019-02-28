@@ -21,7 +21,7 @@ class Projects::ServicesController < Projects::ApplicationController
     if @service.save(context: :manual_change)
       redirect_to(project_settings_integrations_path(@project), notice: success_message)
     else
-      render 'edit'
+      render "edit"
     end
   end
 
@@ -43,13 +43,13 @@ class Projects::ServicesController < Projects::ApplicationController
       if outcome[:success]
         {}
       else
-        { error: true, message: 'Test failed.', service_response: outcome[:result].to_s, test_failed: true }
+        {error: true, message: "Test failed.", service_response: outcome[:result].to_s, test_failed: true}
       end
     else
-      { error: true, message: 'Validations failed.', service_response: @service.errors.full_messages.join(','), test_failed: false }
+      {error: true, message: "Validations failed.", service_response: @service.errors.full_messages.join(","), test_failed: false}
     end
   rescue Gitlab::HTTP::BlockedUrlError => e
-    { error: true, message: 'Test failed.', service_response: e.message, test_failed: true }
+    {error: true, message: "Test failed.", service_response: e.message, test_failed: true}
   end
 
   def success_message

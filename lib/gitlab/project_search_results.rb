@@ -14,13 +14,13 @@ module Gitlab
 
     def objects(scope, page = nil)
       case scope
-      when 'notes'
+      when "notes"
         notes.page(page).per(per_page)
-      when 'blobs'
+      when "blobs"
         paginated_blobs(blobs, page)
-      when 'wiki_blobs'
+      when "wiki_blobs"
         paginated_blobs(wiki_blobs, page)
-      when 'commits'
+      when "commits"
         Kaminari.paginate_array(commits).page(page).per(per_page)
       else
         super(scope, page, false)
@@ -35,7 +35,7 @@ module Gitlab
     def limited_notes_count
       return @limited_notes_count if defined?(@limited_notes_count)
 
-      types = %w(issue merge_request commit snippet)
+      types = %w[issue merge_request commit snippet]
       @limited_notes_count = 0
 
       types.each do |type|
@@ -58,9 +58,9 @@ module Gitlab
     def single_commit_result?
       return false if commits_count != 1
 
-      counts = %i(limited_milestones_count limited_notes_count
+      counts = %i[limited_milestones_count limited_notes_count
                   limited_merge_requests_count limited_issues_count
-                  blobs_count wiki_blobs_count)
+                  blobs_count wiki_blobs_count]
       counts.all? { |count_method| public_send(count_method).zero? } # rubocop:disable GitlabSecurity/PublicSend
     end
 
@@ -85,10 +85,10 @@ module Gitlab
 
       @wiki_blobs ||= begin
         if project.wiki_enabled? && query.present?
-          unless project.wiki.empty?
-            Gitlab::WikiFileFinder.new(project, repository_wiki_ref).find(query)
-          else
+          if project.wiki.empty?
             []
+          else
+            Gitlab::WikiFileFinder.new(project, repository_wiki_ref).find(query)
           end
         else
           []
@@ -102,7 +102,7 @@ module Gitlab
 
     # rubocop: disable CodeReuse/ActiveRecord
     def notes_finder(type)
-      NotesFinder.new(project, @current_user, search: query, target_type: type).execute.user.order('updated_at DESC')
+      NotesFinder.new(project, @current_user, search: query, target_type: type).execute.user.order("updated_at DESC")
     end
     # rubocop: enable CodeReuse/ActiveRecord
 

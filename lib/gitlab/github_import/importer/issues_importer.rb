@@ -27,7 +27,7 @@ module Gitlab
         end
 
         def collection_options
-          { state: 'all', sort: 'created', direction: 'asc' }
+          {state: "all", sort: "created", direction: "asc"}
         end
       end
     end

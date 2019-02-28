@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'rails_helper'
+require "rails_helper"
 
 describe Gitlab::BackgroundMigration::PopulateMergeRequestMetricsWithEventsDataImproved, :migration, schema: 20181204154019 do
   let(:namespaces) { table(:namespaces) }
@@ -8,18 +8,18 @@ describe Gitlab::BackgroundMigration::PopulateMergeRequestMetricsWithEventsDataI
   let(:users) { table(:users) }
   let(:events) { table(:events) }
 
-  let(:user) { users.create!(email: 'test@example.com', projects_limit: 100, username: 'test') }
+  let(:user) { users.create!(email: "test@example.com", projects_limit: 100, username: "test") }
 
-  let(:namespace) { namespaces.create(name: 'gitlab', path: 'gitlab-org') }
-  let(:project) { projects.create(namespace_id: namespace.id, name: 'foo') }
+  let(:namespace) { namespaces.create(name: "gitlab", path: "gitlab-org") }
+  let(:project) { projects.create(namespace_id: namespace.id, name: "foo") }
   let(:merge_requests) { table(:merge_requests) }
 
   def create_merge_request(id, params = {})
     params.merge!(id: id,
                   target_project_id: project.id,
-                  target_branch: 'master',
+                  target_branch: "master",
                   source_project_id: project.id,
-                  source_branch: 'mr name',
+                  source_branch: "mr name",
                   title: "mr name#{id}")
 
     merge_requests.create(params)
@@ -29,14 +29,14 @@ describe Gitlab::BackgroundMigration::PopulateMergeRequestMetricsWithEventsDataI
     params.merge!(id: id,
                   project_id: project.id,
                   author_id: user.id,
-                  target_type: 'MergeRequest')
+                  target_type: "MergeRequest")
 
     events.create(params)
   end
 
-  describe '#perform' do
-    it 'creates and updates closed and merged events' do
-      timestamp = Time.new('2018-01-01 12:00:00').utc
+  describe "#perform" do
+    it "creates and updates closed and merged events" do
+      timestamp = Time.new("2018-01-01 12:00:00").utc
 
       create_merge_request(1)
       create_merge_request_event(1, target_id: 1, action: 3, updated_at: timestamp)

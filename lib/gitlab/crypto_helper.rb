@@ -5,9 +5,9 @@ module Gitlab
     extend self
 
     AES256_GCM_OPTIONS = {
-      algorithm: 'aes-256-gcm',
+      algorithm: "aes-256-gcm",
       key: Settings.attr_encrypted_db_key_base_32,
-      iv: Settings.attr_encrypted_db_key_base_12
+      iv: Settings.attr_encrypted_db_key_base_12,
     }.freeze
 
     def sha256(value)

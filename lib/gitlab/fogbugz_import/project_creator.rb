@@ -21,10 +21,10 @@ module Gitlab
           namespace: namespace,
           creator: current_user,
           visibility_level: Gitlab::VisibilityLevel::INTERNAL,
-          import_type: 'fogbugz',
+          import_type: "fogbugz",
           import_source: repo.name,
           import_url: Project::UNKNOWN_IMPORT_URL,
-          import_data: { data: { 'repo' => repo.raw_data, 'user_map' => user_map }, credentials: { fb_session: fb_session } }
+          import_data: {data: {"repo" => repo.raw_data, "user_map" => user_map}, credentials: {fb_session: fb_session}}
         ).execute
       end
     end

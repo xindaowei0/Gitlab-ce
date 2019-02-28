@@ -17,7 +17,7 @@ module Gitlab
       end
 
       def create!
-        resource = ::Kubeclient::Resource.new(metadata: { name: name })
+        resource = ::Kubeclient::Resource.new(metadata: {name: name})
 
         @client.create_namespace(resource)
       end

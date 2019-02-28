@@ -7,8 +7,8 @@ class UpdateLegacyDiffNotesTypeForImport < ActiveRecord::Migration[4.2]
   disable_ddl_transaction!
 
   def up
-    update_column_in_batches(:notes, :type, 'LegacyDiffNote') do |table, query|
-      query.where(table[:type].eq('Github::Import::LegacyDiffNote'))
+    update_column_in_batches(:notes, :type, "LegacyDiffNote") do |table, query|
+      query.where(table[:type].eq("Github::Import::LegacyDiffNote"))
     end
   end
 

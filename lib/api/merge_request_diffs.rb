@@ -8,16 +8,16 @@ module API
     before { authenticate! }
 
     params do
-      requires :id, type: String, desc: 'The ID of a project'
+      requires :id, type: String, desc: "The ID of a project"
     end
     resource :projects, requirements: API::NAMESPACE_OR_PROJECT_REQUIREMENTS do
-      desc 'Get a list of merge request diff versions' do
-        detail 'This feature was introduced in GitLab 8.12.'
+      desc "Get a list of merge request diff versions" do
+        detail "This feature was introduced in GitLab 8.12."
         success Entities::MergeRequestDiff
       end
 
       params do
-        requires :merge_request_iid, type: Integer, desc: 'The IID of a merge request'
+        requires :merge_request_iid, type: Integer, desc: "The IID of a merge request"
         use :pagination
       end
       get ":id/merge_requests/:merge_request_iid/versions" do
@@ -26,14 +26,14 @@ module API
         present paginate(merge_request.merge_request_diffs.order_id_desc), with: Entities::MergeRequestDiff
       end
 
-      desc 'Get a single merge request diff version' do
-        detail 'This feature was introduced in GitLab 8.12.'
+      desc "Get a single merge request diff version" do
+        detail "This feature was introduced in GitLab 8.12."
         success Entities::MergeRequestDiffFull
       end
 
       params do
-        requires :merge_request_iid, type: Integer, desc: 'The IID of a merge request'
-        requires :version_id, type: Integer, desc: 'The ID of a merge request diff version'
+        requires :merge_request_iid, type: Integer, desc: "The IID of a merge request"
+        requires :version_id, type: Integer, desc: "The ID of a merge request diff version"
       end
 
       get ":id/merge_requests/:merge_request_iid/versions/:version_id" do

@@ -7,10 +7,10 @@ class MigrateGithubImporterAdvanceStageSidekiqQueue < ActiveRecord::Migration[4.
   DOWNTIME = false
 
   def up
-    sidekiq_queue_migrate 'github_importer_advance_stage', to: 'github_import_advance_stage'
+    sidekiq_queue_migrate "github_importer_advance_stage", to: "github_import_advance_stage"
   end
 
   def down
-    sidekiq_queue_migrate 'github_import_advance_stage', to: 'github_importer_advance_stage'
+    sidekiq_queue_migrate "github_import_advance_stage", to: "github_importer_advance_stage"
   end
 end

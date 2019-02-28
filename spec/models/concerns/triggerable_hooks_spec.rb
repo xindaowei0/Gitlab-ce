@@ -1,4 +1,4 @@
-require 'rails_helper'
+require "rails_helper"
 
 RSpec.describe TriggerableHooks do
   before do
@@ -8,43 +8,43 @@ RSpec.describe TriggerableHooks do
     end
   end
 
-  describe 'scopes' do
-    it 'defines a scope for each of the requested triggers' do
+  describe "scopes" do
+    it "defines a scope for each of the requested triggers" do
       expect(TestableHook).to respond_to :push_hooks
       expect(TestableHook).not_to respond_to :tag_push_hooks
     end
   end
 
-  describe '.hooks_for' do
-    context 'the model has the required trigger scope' do
-      it 'returns the record' do
-        hook = TestableHook.create!(url: 'http://example.com', push_events: true)
+  describe ".hooks_for" do
+    context "the model has the required trigger scope" do
+      it "returns the record" do
+        hook = TestableHook.create!(url: "http://example.com", push_events: true)
 
         expect(TestableHook.hooks_for(:push_hooks)).to eq [hook]
       end
     end
 
-    context 'the model does not have the required trigger scope' do
-      it 'returns an empty relation' do
-        TestableHook.create!(url: 'http://example.com')
+    context "the model does not have the required trigger scope" do
+      it "returns an empty relation" do
+        TestableHook.create!(url: "http://example.com")
 
         expect(TestableHook.hooks_for(:tag_push_hooks)).to eq []
       end
     end
 
     context 'the stock scope ".all" is accepted' do
-      it 'returns the record' do
-        hook = TestableHook.create!(url: 'http://example.com')
+      it "returns the record" do
+        hook = TestableHook.create!(url: "http://example.com")
 
         expect(TestableHook.hooks_for(:all)).to eq [hook]
       end
     end
   end
 
-  describe '.select_active' do
-    it 'returns hooks that match the active filter' do
-      TestableHook.create!(url: 'http://example1.com', push_events: true)
-      TestableHook.create!(url: 'http://example2.com', push_events: true)
+  describe ".select_active" do
+    it "returns hooks that match the active filter" do
+      TestableHook.create!(url: "http://example1.com", push_events: true)
+      TestableHook.create!(url: "http://example2.com", push_events: true)
       filter1 = double(:filter1)
       filter2 = double(:filter2)
       allow(ActiveHookFilter).to receive(:new).exactly(2).times.and_return(filter1, filter2)
@@ -55,8 +55,8 @@ RSpec.describe TriggerableHooks do
       expect(hooks.select_active(:push_hooks, {})).to eq [hooks.first]
     end
 
-    it 'returns empty list if no hooks match the active filter' do
-      TestableHook.create!(url: 'http://example1.com', push_events: true)
+    it "returns empty list if no hooks match the active filter" do
+      TestableHook.create!(url: "http://example1.com", push_events: true)
       filter = double(:filter)
       allow(ActiveHookFilter).to receive(:new).and_return(filter)
       expect(filter).to receive(:matches?).and_return(false)

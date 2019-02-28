@@ -1,4 +1,4 @@
-require 'spec_helper.rb'
+require "spec_helper.rb"
 
 describe Issues::ResolveDiscussions do
   class DummyService < Issues::BaseService
@@ -56,9 +56,9 @@ describe Issues::ResolveDiscussions do
 
       it "contains all discussions when only a merge request is passed" do
         second_discussion = Discussion.new([create(:diff_note_on_merge_request,
-                                                  noteable: merge_request,
-                                                  project: merge_request.target_project,
-                                                  line_number: 15)])
+          noteable: merge_request,
+          project: merge_request.target_project,
+          line_number: 15)])
         service = DummyService.new(
           project,
           user,
@@ -73,10 +73,9 @@ describe Issues::ResolveDiscussions do
 
       it "contains only unresolved discussions" do
         _second_discussion = Discussion.new([create(:diff_note_on_merge_request, :resolved,
-                                                   noteable: merge_request,
-                                                   project: merge_request.target_project,
-                                                   line_number: 15
-                                                   )])
+          noteable: merge_request,
+          project: merge_request.target_project,
+          line_number: 15)])
         service = DummyService.new(
           project,
           user,

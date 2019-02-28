@@ -11,7 +11,7 @@ module Gitlab
             External::File::Remote,
             External::File::Template,
             External::File::Local,
-            External::File::Project
+            External::File::Project,
           ].freeze
 
           AmbigiousSpecificationError = Class.new(StandardError)
@@ -45,16 +45,16 @@ module Gitlab
 
           def normalize_location_string(location)
             if ::Gitlab::UrlSanitizer.valid?(location)
-              { remote: location }
+              {remote: location}
             else
-              { local: location }
+              {local: location}
             end
           end
 
           def select_first_matching(location)
-            matching = FILE_CLASSES.map do |file_class|
+            matching = FILE_CLASSES.map { |file_class|
               file_class.new(location, context)
-            end.select(&:matching?)
+            }.select(&:matching?)
 
             raise AmbigiousSpecificationError, "Include `#{location.to_json}` needs to match exactly one accessor!" unless matching.one?
 

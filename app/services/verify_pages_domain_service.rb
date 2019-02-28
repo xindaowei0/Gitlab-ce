@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'resolv'
+require "resolv"
 
 class VerifyPagesDomainService < BaseService
   # The maximum number of seconds to be spent on each DNS lookup

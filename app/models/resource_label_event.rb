@@ -14,10 +14,10 @@ class ResourceLabelEvent < ActiveRecord::Base
   belongs_to :merge_request
   belongs_to :label
 
-  scope :created_after, ->(time) { where('created_at > ?', time) }
+  scope :created_after, ->(time) { where("created_at > ?", time) }
 
-  validates :user, presence: { unless: :importing? }, on: :create
-  validates :label, presence: { unless: :importing? }, on: :create
+  validates :user, presence: {unless: :importing?}, on: :create
+  validates :label, presence: {unless: :importing?}, on: :create
   validate :exactly_one_issuable
 
   after_save :expire_etag_cache
@@ -25,11 +25,11 @@ class ResourceLabelEvent < ActiveRecord::Base
 
   enum action: {
     add: 1,
-    remove: 2
+    remove: 2,
   }
 
   def self.issuable_attrs
-    %i(issue merge_request).freeze
+    %i[issue merge_request].freeze
   end
 
   def issuable
@@ -58,12 +58,12 @@ class ResourceLabelEvent < ActiveRecord::Base
   end
 
   def banzai_render_context(field)
-    super.merge(pipeline: 'label', only_path: true)
+    super.merge(pipeline: "label", only_path: true)
   end
 
   def refresh_invalid_reference
     # label_id could be nullified on label delete
-    self.reference = '' if label_id.nil?
+    self.reference = "" if label_id.nil?
 
     # reference is not set for events which were not rendered yet
     self.reference ||= label_reference
@@ -95,12 +95,12 @@ class ResourceLabelEvent < ActiveRecord::Base
     # if none of issuable IDs is set, check explicitly if nested issuable
     # object is set, this is used during project import
     if issuable_count == 0 && importing?
-      issuable_count = self.class.issuable_attrs.count { |attr| self.public_send(attr) } # rubocop:disable GitlabSecurity/PublicSend
+      issuable_count = self.class.issuable_attrs.count { |attr| public_send(attr) } # rubocop:disable GitlabSecurity/PublicSend
 
       return true if issuable_count == 1
     end
 
-    errors.add(:base, "Exactly one of #{self.class.issuable_attrs.join(', ')} is required")
+    errors.add(:base, "Exactly one of #{self.class.issuable_attrs.join(", ")} is required")
   end
 
   def expire_etag_cache
@@ -108,7 +108,7 @@ class ResourceLabelEvent < ActiveRecord::Base
   end
 
   def local_label?
-    params = { include_ancestor_groups: true }
+    params = {include_ancestor_groups: true}
     if resource_parent.is_a?(Project)
       params[:project_id] = resource_parent.id
     else

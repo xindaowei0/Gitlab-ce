@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class Projects::PagesDomainsController < Projects::ApplicationController
-  layout 'project_settings'
+  layout "project_settings"
 
   before_action :require_pages_enabled!
   before_action :authorize_update_pages!
@@ -18,9 +18,9 @@ class Projects::PagesDomainsController < Projects::ApplicationController
     result = VerifyPagesDomainService.new(@domain).execute
 
     if result[:status] == :success
-      flash[:notice] = 'Successfully verified domain ownership'
+      flash[:notice] = "Successfully verified domain ownership"
     else
-      flash[:alert] = 'Failed to verify domain ownership'
+      flash[:alert] = "Failed to verify domain ownership"
     end
 
     redirect_to project_pages_domain_path(@project, @domain)
@@ -35,7 +35,7 @@ class Projects::PagesDomainsController < Projects::ApplicationController
     if @domain.valid?
       redirect_to project_pages_domain_path(@project, @domain)
     else
-      render 'new'
+      render "new"
     end
   end
 
@@ -43,9 +43,9 @@ class Projects::PagesDomainsController < Projects::ApplicationController
     if @domain.update(update_params)
       redirect_to project_pages_path(@project),
         status: 302,
-        notice: 'Domain was updated'
+        notice: "Domain was updated"
     else
-      render 'edit'
+      render "edit"
     end
   end
 
@@ -55,8 +55,8 @@ class Projects::PagesDomainsController < Projects::ApplicationController
     respond_to do |format|
       format.html do
         redirect_to project_pages_path(@project),
-                    status: 302,
-                    notice: 'Domain was removed'
+          status: 302,
+          notice: "Domain was removed"
       end
       format.js
     end

@@ -90,7 +90,7 @@ shared_examples_for "chat service" do |service_name|
     end
 
     context "with issue events" do
-      let(:opts) { { title: "Awesome issue", description: "please fix" } }
+      let(:opts) { {title: "Awesome issue", description: "please fix"} }
       let(:sample_data) do
         service = Issues::CreateService.new(project, user, opts)
         issue = service.execute
@@ -106,7 +106,7 @@ shared_examples_for "chat service" do |service_name|
           title: "Awesome merge_request",
           description: "please fix",
           source_branch: "feature",
-          target_branch: "master"
+          target_branch: "master",
         }
       end
 
@@ -129,7 +129,7 @@ shared_examples_for "chat service" do |service_name|
           title: "Awesome wiki_page",
           content: "Some text describing some thing or another",
           format: "md",
-          message: "user created page: Awesome wiki_page"
+          message: "user created page: Awesome wiki_page",
         }
       end
       let(:wiki_page) { create(:wiki_page, wiki: project.wiki, attrs: opts) }
@@ -144,10 +144,10 @@ shared_examples_for "chat service" do |service_name|
       context "with commit comment" do
         let(:note) do
           create(:note_on_commit,
-                 author: user,
-                 project: project,
-                 commit_id: project.repository.commit.id,
-                 note: "a comment on a commit")
+            author: user,
+            project: project,
+            commit_id: project.repository.commit.id,
+            note: "a comment on a commit")
         end
 
         it_behaves_like "#{service_name} service"
@@ -181,8 +181,8 @@ shared_examples_for "chat service" do |service_name|
     context "with pipeline events" do
       let(:pipeline) do
         create(:ci_pipeline,
-               project: project, status: status,
-               sha: project.commit.sha, ref: project.default_branch)
+          project: project, status: status,
+          sha: project.commit.sha, ref: project.default_branch)
       end
       let(:sample_data) { Gitlab::DataBuilder::Pipeline.build(pipeline) }
 

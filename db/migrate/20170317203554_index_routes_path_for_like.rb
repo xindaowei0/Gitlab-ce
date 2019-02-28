@@ -7,7 +7,7 @@ class IndexRoutesPathForLike < ActiveRecord::Migration[4.2]
   # Set this constant to true if this migration requires downtime.
   DOWNTIME = false
 
-  INDEX_NAME = 'index_routes_on_path_text_pattern_ops'
+  INDEX_NAME = "index_routes_on_path_text_pattern_ops"
 
   disable_ddl_transaction!
 

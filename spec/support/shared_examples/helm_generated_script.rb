@@ -1,12 +1,12 @@
-shared_examples 'helm commands' do
-  describe '#generate_script' do
+shared_examples "helm commands" do
+  describe "#generate_script" do
     let(:helm_setup) do
       <<~EOS
-         set -xeo pipefail
+        set -xeo pipefail
       EOS
     end
 
-    it 'should return appropriate command' do
+    it "should return appropriate command" do
       expect(subject.generate_script.strip).to eq((helm_setup + commands).strip)
     end
   end

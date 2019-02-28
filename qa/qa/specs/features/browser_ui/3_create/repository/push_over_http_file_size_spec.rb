@@ -2,14 +2,14 @@
 
 module QA
   # Failure issue: https://gitlab.com/gitlab-org/quality/staging/issues/37
-  context 'Create', :quarantine do
-    describe 'push after setting the file size limit via admin/application_settings' do
+  context "Create", :quarantine do
+    describe "push after setting the file size limit via admin/application_settings" do
       before(:all) do
-        push = Resource::Repository::ProjectPush.fabricate! do |p|
-          p.file_name = 'README.md'
-          p.file_content = '# This is a test project'
-          p.commit_message = 'Add README.md'
-        end
+        push = Resource::Repository::ProjectPush.fabricate! { |p|
+          p.file_name = "README.md"
+          p.file_content = "# This is a test project"
+          p.commit_message = "Add README.md"
+        }
 
         @project = push.project
       end
@@ -25,23 +25,23 @@ module QA
         Runtime::Browser.visit(:gitlab, Page::Main::Login)
         Page::Main::Login.perform(&:sign_in_using_credentials)
 
-        set_file_size_limit('')
+        set_file_size_limit("")
       end
 
-      it 'push successful when the file size is under the limit' do
+      it "push successful when the file size is under the limit" do
         set_file_size_limit(5)
         expect(page).to have_content("Application settings saved successfully")
 
-        push = push_new_file('oversize_file_1.bin', wait_for_push: true)
-        expect(push.output).not_to have_content 'remote: fatal: pack exceeds maximum allowed size'
+        push = push_new_file("oversize_file_1.bin", wait_for_push: true)
+        expect(push.output).not_to have_content "remote: fatal: pack exceeds maximum allowed size"
       end
 
-      it 'push fails when the file size is above the limit' do
+      it "push fails when the file size is above the limit" do
         set_file_size_limit(1)
         expect(page).to have_content("Application settings saved successfully")
 
-        push = push_new_file('oversize_file_2.bin', wait_for_push: false)
-        expect(push.output).to have_content 'remote: fatal: pack exceeds maximum allowed size'
+        push = push_new_file("oversize_file_2.bin", wait_for_push: false)
+        expect(push.output).to have_content "remote: fatal: pack exceeds maximum allowed size"
       end
 
       def set_file_size_limit(limit)
@@ -63,7 +63,7 @@ module QA
           p.project = @project
           p.file_name = file_name
           p.file_content = SecureRandom.random_bytes(2000000)
-          p.commit_message = 'Adding a new file'
+          p.commit_message = "Adding a new file"
           p.wait_for_push = wait_for_push
         end
       end

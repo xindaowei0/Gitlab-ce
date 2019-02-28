@@ -22,7 +22,7 @@ class Admin::ServicesController < Admin::ApplicationController
       PropagateServiceTemplateWorker.perform_async(service.id) if service.active?
 
       redirect_to admin_application_settings_services_path,
-        notice: 'Application settings saved successfully'
+        notice: "Application settings saved successfully"
     else
       render :edit
     end
@@ -46,6 +46,6 @@ class Admin::ServicesController < Admin::ApplicationController
   # rubocop: enable CodeReuse/ActiveRecord
 
   def whitelist_query_limiting
-    Gitlab::QueryLimiting.whitelist('https://gitlab.com/gitlab-org/gitlab-ce/issues/42430')
+    Gitlab::QueryLimiting.whitelist("https://gitlab.com/gitlab-org/gitlab-ce/issues/42430")
   end
 end

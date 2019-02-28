@@ -6,7 +6,7 @@ module ActiveRecord
       @log = []
       @cached = []
       @skip_cached = skip_cached
-      ActiveSupport::Notifications.subscribed(method(:callback), 'sql.active_record', &block)
+      ActiveSupport::Notifications.subscribed(method(:callback), "sql.active_record", &block)
     end
 
     def show_backtrace(values)
@@ -15,7 +15,7 @@ module ActiveRecord
     end
 
     def callback(name, start, finish, message_id, values)
-      show_backtrace(values) if ENV['QUERY_RECORDER_DEBUG']
+      show_backtrace(values) if ENV["QUERY_RECORDER_DEBUG"]
 
       if values[:name]&.include?("CACHE") && skip_cached
         @cached << values[:sql]

@@ -3,7 +3,7 @@
 module Gitlab
   class SidekiqLogger < Gitlab::Logger
     def self.file_name_noext
-      'sidekiq'
+      "sidekiq"
     end
   end
 end

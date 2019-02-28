@@ -14,9 +14,9 @@ module Clusters
 
         request_operation do |operation|
           case operation.status
-          when 'PENDING', 'RUNNING'
+          when "PENDING", "RUNNING"
             continue_creation(operation)
-          when 'DONE'
+          when "DONE"
             finalize_creation
           else
             provider.make_errored!("Unexpected operation status; #{operation.status} #{operation.status_message}")
@@ -30,7 +30,7 @@ module Clusters
         if elapsed_time_from_creation(operation) < TIMEOUT
           WaitForClusterCreationWorker.perform_in(EAGER_INTERVAL, provider.cluster_id)
         else
-          provider.make_errored!(_('Kubernetes cluster creation time exceeds timeout; %{timeout}') % { timeout: TIMEOUT })
+          provider.make_errored!(_("Kubernetes cluster creation time exceeds timeout; %{timeout}") % {timeout: TIMEOUT})
         end
       end
 

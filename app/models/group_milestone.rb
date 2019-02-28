@@ -1,11 +1,12 @@
 # frozen_string_literal: true
+
 # Group Milestones are milestones that can be shared among many projects within the same group
 class GroupMilestone < GlobalMilestone
   attr_reader :group, :milestones
 
   def self.build_collection(group, projects, params)
     params =
-      { state: params[:state], search_title: params[:search_title] }
+      {state: params[:state], search_title: params[:search_title]}
 
     project_milestones = Milestone.of_projects(projects)
     project_milestones = project_milestones.search_title(params[:search_title]) if params[:search_title].present?
@@ -34,7 +35,7 @@ class GroupMilestone < GlobalMilestone
   end
 
   def issues_finder_params
-    { group_id: group.id }
+    {group_id: group.id}
   end
 
   def legacy_group_milestone?

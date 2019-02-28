@@ -12,7 +12,7 @@ module Gitlab
       def save
         mkdir_p(@shared.export_path)
 
-        File.write(version_file, Gitlab::ImportExport.version, mode: 'w')
+        File.write(version_file, Gitlab::ImportExport.version, mode: "w")
       rescue => e
         @shared.error(e)
         false

@@ -31,30 +31,30 @@ class BambooService < CiService
   end
 
   def title
-    'Atlassian Bamboo CI'
+    "Atlassian Bamboo CI"
   end
 
   def description
-    'A continuous integration and build server'
+    "A continuous integration and build server"
   end
 
   def help
-    'You must set up automatic revision labeling and a repository trigger in Bamboo.'
+    "You must set up automatic revision labeling and a repository trigger in Bamboo."
   end
 
   def self.to_param
-    'bamboo'
+    "bamboo"
   end
 
   def fields
     [
-        { type: 'text', name: 'bamboo_url',
-          placeholder: 'Bamboo root URL like https://bamboo.example.com', required: true },
-        { type: 'text', name: 'build_key',
-          placeholder: 'Bamboo build plan key like KEY', required: true },
-        { type: 'text', name: 'username',
-          placeholder: 'A user with API access, if applicable' },
-        { type: 'password', name: 'password' }
+      {type: "text", name: "bamboo_url",
+       placeholder: "Bamboo root URL like https://bamboo.example.com", required: true,},
+      {type: "text", name: "build_key",
+       placeholder: "Bamboo build plan key like KEY", required: true,},
+      {type: "text", name: "username",
+       placeholder: "A user with API access, if applicable",},
+      {type: "password", name: "password"},
     ]
   end
 
@@ -69,13 +69,13 @@ class BambooService < CiService
   def execute(data)
     return unless supported_events.include?(data[:object_kind])
 
-    get_path("updateAndBuild.action", { buildKey: build_key })
+    get_path("updateAndBuild.action", {buildKey: build_key})
   end
 
   def calculate_reactive_cache(sha, ref)
     response = get_path("rest/api/latest/result/byChangeset/#{sha}")
 
-    { build_page: read_build_page(response), commit_status: read_commit_status(response) }
+    {build_page: read_build_page(response), commit_status: read_commit_status(response)}
   end
 
   private
@@ -84,7 +84,7 @@ class BambooService < CiService
     return if response.code != 200
 
     # May be nil if no result, a single result hash, or an array if multiple results for a given changeset.
-    result = response.dig('results', 'results', 'result')
+    result = response.dig("results", "results", "result")
 
     # In case of multiple results, arbitrarily assume the last one is the most relevant.
     return result.last if result.is_a?(Array)
@@ -100,7 +100,7 @@ class BambooService < CiService
         build_key
       else
         # If actual build link is available, go to build result page.
-        result.dig('planResultKey', 'key')
+        result.dig("planResultKey", "key")
       end
 
     build_url("browse/#{key}")
@@ -112,19 +112,19 @@ class BambooService < CiService
     result = get_build_result(response)
     status =
       if result.blank?
-        'Pending'
+        "Pending"
       else
-        result.dig('buildState')
+        result.dig("buildState")
       end
 
     return :error unless status.present?
 
-    if status.include?('Success')
-      'success'
-    elsif status.include?('Failed')
-      'failed'
-    elsif status.include?('Pending')
-      'pending'
+    if status.include?("Success")
+      "success"
+    elsif status.include?("Failed")
+      "failed"
+    elsif status.include?("Pending")
+      "pending"
     else
       :error
     end
@@ -140,14 +140,14 @@ class BambooService < CiService
     if username.blank? && password.blank?
       Gitlab::HTTP.get(url, verify: false, query: query_params)
     else
-      query_params[:os_authType] = 'basic'
+      query_params[:os_authType] = "basic"
       Gitlab::HTTP.get(url,
-                       verify: false,
-                       query: query_params,
-                       basic_auth: {
-                         username: username,
-                         password: password
-                       })
+        verify: false,
+        query: query_params,
+        basic_auth: {
+          username: username,
+          password: password,
+        })
     end
   end
 end

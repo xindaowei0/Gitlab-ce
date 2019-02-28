@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Projects::MoveProjectGroupLinksService do
   let!(:user) { create(:user) }
@@ -10,14 +10,14 @@ describe Projects::MoveProjectGroupLinksService do
 
   subject { described_class.new(target_project, user) }
 
-  describe '#execute' do
+  describe "#execute" do
     before do
       project_with_groups.project_group_links.create(group: maintainer_group, group_access: Gitlab::Access::MAINTAINER)
       project_with_groups.project_group_links.create(group: developer_group, group_access: Gitlab::Access::DEVELOPER)
       project_with_groups.project_group_links.create(group: reporter_group, group_access: Gitlab::Access::REPORTER)
     end
 
-    it 'moves the group links from one project to another' do
+    it "moves the group links from one project to another" do
       expect(project_with_groups.project_group_links.count).to eq 3
       expect(target_project.project_group_links.count).to eq 0
 
@@ -27,7 +27,7 @@ describe Projects::MoveProjectGroupLinksService do
       expect(target_project.project_group_links.count).to eq 3
     end
 
-    it 'does not move existent group links in the current project' do
+    it "does not move existent group links in the current project" do
       target_project.project_group_links.create(group: maintainer_group, group_access: Gitlab::Access::MAINTAINER)
       target_project.project_group_links.create(group: developer_group, group_access: Gitlab::Access::DEVELOPER)
 
@@ -40,7 +40,7 @@ describe Projects::MoveProjectGroupLinksService do
       expect(target_project.project_group_links.count).to eq 3
     end
 
-    it 'rollbacks changes if transaction fails' do
+    it "rollbacks changes if transaction fails" do
       allow(subject).to receive(:success).and_raise(StandardError)
 
       expect { subject.execute(project_with_groups) }.to raise_error(StandardError)
@@ -49,10 +49,10 @@ describe Projects::MoveProjectGroupLinksService do
       expect(target_project.project_group_links.count).to eq 0
     end
 
-    context 'when remove_remaining_elements is false' do
-      let(:options) { { remove_remaining_elements: false } }
+    context "when remove_remaining_elements is false" do
+      let(:options) { {remove_remaining_elements: false} }
 
-      it 'does not remove remaining project group links' do
+      it "does not remove remaining project group links" do
         target_project.project_group_links.create(group: maintainer_group, group_access: Gitlab::Access::MAINTAINER)
         target_project.project_group_links.create(group: developer_group, group_access: Gitlab::Access::DEVELOPER)
 

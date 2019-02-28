@@ -2,7 +2,7 @@
 
 module Types
   class MilestoneType < BaseObject
-    graphql_name 'Milestone'
+    graphql_name "Milestone"
 
     field :description, GraphQL::STRING_TYPE, null: true
     field :title, GraphQL::STRING_TYPE, null: false

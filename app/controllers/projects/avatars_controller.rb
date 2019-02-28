@@ -15,6 +15,6 @@ class Projects::AvatarsController < Projects::ApplicationController
     @project.remove_avatar!
     @project.save
 
-    redirect_to edit_project_path(@project, anchor: 'js-general-project-settings'), status: :found
+    redirect_to edit_project_path(@project, anchor: "js-general-project-settings"), status: :found
   end
 end

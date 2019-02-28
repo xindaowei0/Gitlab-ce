@@ -20,7 +20,7 @@ module Ci
       return [] unless variables
 
       variables.map do |key, value|
-        { key: key, value: value, public: false }
+        {key: key, value: value, public: false}
       end
     end
   end

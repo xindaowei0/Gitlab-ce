@@ -4,7 +4,7 @@ module FakeBlobHelpers
 
     attr_reader :path, :size, :data, :lfs_oid, :lfs_size
 
-    def initialize(path: 'file.txt', size: 1.kilobyte, data: 'foo', binary: false, lfs: nil)
+    def initialize(path: "file.txt", size: 1.kilobyte, data: "foo", binary: false, lfs: nil)
       @path = path
       @size = size
       @data = data
@@ -17,7 +17,7 @@ module FakeBlobHelpers
       end
     end
 
-    alias_method :name, :path
+    alias name path
 
     def id
       0
@@ -31,7 +31,7 @@ module FakeBlobHelpers
       :lfs if @lfs_pointer
     end
 
-    alias_method :external_size, :lfs_size
+    alias external_size lfs_size
   end
 
   def fake_blob(**kwargs)

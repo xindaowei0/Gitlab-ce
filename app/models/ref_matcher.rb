@@ -20,7 +20,7 @@ class RefMatcher
 
   # Checks if this protected ref contains a wildcard
   def wildcard?
-    @ref_name_or_pattern && @ref_name_or_pattern.include?('*')
+    @ref_name_or_pattern&.include?("*")
   end
 
   protected
@@ -37,9 +37,9 @@ class RefMatcher
 
   def wildcard_regex
     @wildcard_regex ||= begin
-      name = @ref_name_or_pattern.gsub('*', 'STAR_DONT_ESCAPE')
+      name = @ref_name_or_pattern.gsub("*", "STAR_DONT_ESCAPE")
       quoted_name = Regexp.quote(name)
-      regex_string = quoted_name.gsub('STAR_DONT_ESCAPE', '.*?')
+      regex_string = quoted_name.gsub("STAR_DONT_ESCAPE", ".*?")
       /\A#{regex_string}\z/
     end
   end

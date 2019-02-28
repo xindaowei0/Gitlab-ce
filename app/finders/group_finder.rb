@@ -13,8 +13,6 @@ class GroupFinder
 
     if can?(@current_user, :read_group, group)
       group
-    else
-      nil
     end
   end
   # rubocop: enable CodeReuse/ActiveRecord

@@ -30,13 +30,13 @@ class Projects::ErrorTrackingController < Projects::ApplicationController
     result = service.execute
 
     unless result[:status] == :success
-      return render json: { message: result[:message] },
+      return render json: {message: result[:message]},
                     status: result[:http_status] || :bad_request
     end
 
     render json: {
       errors: serialize_errors(result[:issues]),
-      external_url: service.external_url
+      external_url: service.external_url,
     }
   end
 
@@ -50,13 +50,13 @@ class Projects::ErrorTrackingController < Projects::ApplicationController
 
     if result[:status] == :success
       render json: {
-        projects: serialize_projects(result[:projects])
+        projects: serialize_projects(result[:projects]),
       }
     else
       return render(
         status: result[:http_status] || :bad_request,
         json: {
-          message: result[:message]
+          message: result[:message],
         }
       )
     end

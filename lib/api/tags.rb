@@ -9,52 +9,52 @@ module API
     before { authorize! :download_code, user_project }
 
     params do
-      requires :id, type: String, desc: 'The ID of a project'
+      requires :id, type: String, desc: "The ID of a project"
     end
     resource :projects, requirements: API::NAMESPACE_OR_PROJECT_REQUIREMENTS do
-      desc 'Get a project repository tags' do
+      desc "Get a project repository tags" do
         success Entities::Tag
       end
       params do
-        optional :sort, type: String, values: %w[asc desc], default: 'desc',
-                        desc: 'Return tags sorted in updated by `asc` or `desc` order.'
-        optional :order_by, type: String, values: %w[name updated], default: 'updated',
-                            desc: 'Return tags ordered by `name` or `updated` fields.'
-        optional :search, type: String, desc: 'Return list of tags matching the search criteria'
+        optional :sort, type: String, values: %w[asc desc], default: "desc",
+                        desc: "Return tags sorted in updated by `asc` or `desc` order."
+        optional :order_by, type: String, values: %w[name updated], default: "updated",
+                            desc: "Return tags ordered by `name` or `updated` fields."
+        optional :search, type: String, desc: "Return list of tags matching the search criteria"
         use :pagination
       end
-      get ':id/repository/tags' do
+      get ":id/repository/tags" do
         tags = ::TagsFinder.new(user_project.repository,
-                                sort: "#{params[:order_by]}_#{params[:sort]}",
-                                search: params[:search]).execute
+          sort: "#{params[:order_by]}_#{params[:sort]}",
+          search: params[:search]).execute
 
         present paginate(::Kaminari.paginate_array(tags)), with: Entities::Tag, project: user_project
       end
 
-      desc 'Get a single repository tag' do
+      desc "Get a single repository tag" do
         success Entities::Tag
       end
       params do
-        requires :tag_name, type: String, desc: 'The name of the tag'
+        requires :tag_name, type: String, desc: "The name of the tag"
       end
-      get ':id/repository/tags/:tag_name', requirements: TAG_ENDPOINT_REQUIREMENTS do
+      get ":id/repository/tags/:tag_name", requirements: TAG_ENDPOINT_REQUIREMENTS do
         tag = user_project.repository.find_tag(params[:tag_name])
-        not_found!('Tag') unless tag
+        not_found!("Tag") unless tag
 
         present tag, with: Entities::Tag, project: user_project
       end
 
-      desc 'Create a new repository tag' do
-        detail 'This optional release_description parameter was deprecated in GitLab 11.7.'
+      desc "Create a new repository tag" do
+        detail "This optional release_description parameter was deprecated in GitLab 11.7."
         success Entities::Tag
       end
       params do
-        requires :tag_name,            type: String, desc: 'The name of the tag'
-        requires :ref,                 type: String, desc: 'The commit sha or branch name'
-        optional :message,             type: String, desc: 'Specifying a message creates an annotated tag'
-        optional :release_description, type: String, desc: 'Specifying release notes stored in the GitLab database (deprecated in GitLab 11.7)'
+        requires :tag_name,            type: String, desc: "The name of the tag"
+        requires :ref,                 type: String, desc: "The commit sha or branch name"
+        optional :message,             type: String, desc: "Specifying a message creates an annotated tag"
+        optional :release_description, type: String, desc: "Specifying release notes stored in the GitLab database (deprecated in GitLab 11.7)"
       end
-      post ':id/repository/tags' do
+      post ":id/repository/tags" do
         authorize_push_project
 
         result = ::Tags::CreateService.new(user_project, current_user)
@@ -66,7 +66,7 @@ module API
             release_create_params = {
               tag: params[:tag_name],
               name: params[:tag_name], # Name can be specified in new API
-              description: params[:release_description]
+              description: params[:release_description],
             }
 
             ::Releases::CreateService
@@ -75,28 +75,28 @@ module API
           end
 
           present result[:tag],
-                  with: Entities::Tag,
-                  project: user_project
+            with: Entities::Tag,
+            project: user_project
         else
           render_api_error!(result[:message], 400)
         end
       end
 
-      desc 'Delete a repository tag'
+      desc "Delete a repository tag"
       params do
-        requires :tag_name, type: String, desc: 'The name of the tag'
+        requires :tag_name, type: String, desc: "The name of the tag"
       end
-      delete ':id/repository/tags/:tag_name', requirements: TAG_ENDPOINT_REQUIREMENTS do
+      delete ":id/repository/tags/:tag_name", requirements: TAG_ENDPOINT_REQUIREMENTS do
         authorize_push_project
 
         tag = user_project.repository.find_tag(params[:tag_name])
-        not_found!('Tag') unless tag
+        not_found!("Tag") unless tag
 
         commit = user_project.repository.commit(tag.dereferenced_target)
 
         destroy_conditionally!(commit, last_updated: commit.authored_date) do
           result = ::Tags::DestroyService.new(user_project, current_user)
-                    .execute(params[:tag_name])
+            .execute(params[:tag_name])
 
           if result[:status] != :success
             render_api_error!(result[:message], result[:return_code])
@@ -104,25 +104,25 @@ module API
         end
       end
 
-      desc 'Add a release note to a tag' do
-        detail 'This feature was deprecated in GitLab 11.7.'
+      desc "Add a release note to a tag" do
+        detail "This feature was deprecated in GitLab 11.7."
         success Entities::TagRelease
       end
       params do
-        requires :tag_name,    type: String, desc: 'The name of the tag', as: :tag
-        requires :description, type: String, desc: 'Release notes with markdown support'
+        requires :tag_name,    type: String, desc: "The name of the tag", as: :tag
+        requires :description, type: String, desc: "Release notes with markdown support"
       end
-      post ':id/repository/tags/:tag_name/release', requirements: TAG_ENDPOINT_REQUIREMENTS do
+      post ":id/repository/tags/:tag_name/release", requirements: TAG_ENDPOINT_REQUIREMENTS do
         authorize_create_release!
 
         ##
         # Legacy API does not support tag auto creation.
-        not_found!('Tag') unless user_project.repository.find_tag(params[:tag])
+        not_found!("Tag") unless user_project.repository.find_tag(params[:tag])
 
         release_create_params = {
           tag: params[:tag],
           name: params[:tag], # Name can be specified in new API
-          description: params[:description]
+          description: params[:description],
         }
 
         result = ::Releases::CreateService
@@ -137,14 +137,14 @@ module API
       end
 
       desc "Update a tag's release note" do
-        detail 'This feature was deprecated in GitLab 11.7.'
+        detail "This feature was deprecated in GitLab 11.7."
         success Entities::TagRelease
       end
       params do
-        requires :tag_name,    type: String, desc: 'The name of the tag', as: :tag
-        requires :description, type: String, desc: 'Release notes with markdown support'
+        requires :tag_name,    type: String, desc: "The name of the tag", as: :tag
+        requires :description, type: String, desc: "Release notes with markdown support"
       end
-      put ':id/repository/tags/:tag_name/release', requirements: TAG_ENDPOINT_REQUIREMENTS do
+      put ":id/repository/tags/:tag_name/release", requirements: TAG_ENDPOINT_REQUIREMENTS do
         authorize_update_release!
 
         result = ::Releases::UpdateService

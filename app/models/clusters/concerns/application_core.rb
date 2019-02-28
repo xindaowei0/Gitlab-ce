@@ -6,7 +6,7 @@ module Clusters
       extend ActiveSupport::Concern
 
       included do
-        belongs_to :cluster, class_name: 'Clusters::Cluster', foreign_key: :cluster_id
+        belongs_to :cluster, class_name: "Clusters::Cluster", foreign_key: :cluster_id
 
         validates :cluster, presence: true
 
@@ -15,11 +15,11 @@ module Clusters
         def set_initial_status
           return unless not_installable?
 
-          self.status = 'installable' if cluster&.application_helm_available?
+          self.status = "installable" if cluster&.application_helm_available?
         end
 
         def self.application_name
-          self.to_s.demodulize.underscore
+          to_s.demodulize.underscore
         end
 
         def name

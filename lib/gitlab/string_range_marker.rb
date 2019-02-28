@@ -58,8 +58,8 @@ module Gitlab
 
           # The raw and rich lines are the same except for HTML tags,
           # so skip over any `<...>` segment
-          while rich_char == '<'
-            until rich_char == '>'
+          while rich_char == "<"
+            until rich_char == ">"
               rich_pos += 1
               rich_char = rich_line[rich_pos]
             end
@@ -69,9 +69,9 @@ module Gitlab
           end
 
           # multi-char HTML entities in the rich line correspond to a single character in the raw line
-          if rich_char == '&'
+          if rich_char == "&"
             multichar_mapping = [rich_pos]
-            until rich_char == ';'
+            until rich_char == ";"
               rich_pos += 1
               multichar_mapping << rich_pos
               rich_char = rich_line[rich_pos]

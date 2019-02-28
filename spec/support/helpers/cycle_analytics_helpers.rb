@@ -2,7 +2,7 @@ module CycleAnalyticsHelpers
   include GitHelpers
 
   def create_commit_referencing_issue(issue, branch_name: generate(:branch))
-    project.repository.add_branch(user, branch_name, 'master')
+    project.repository.add_branch(user, branch_name, "master")
     create_commit("Commit for ##{issue.iid}", issue.project, user, branch_name)
   end
 
@@ -14,20 +14,20 @@ module CycleAnalyticsHelpers
       mock_gitaly_multi_action_dates(repository, commit_time)
     end
 
-    commit_shas = Array.new(count) do |index|
+    commit_shas = Array.new(count) { |index|
       commit_sha = repository.create_file(user, generate(:branch), "content", message: message, branch_name: branch_name)
       repository.commit(commit_sha)
 
       commit_sha
-    end
+    }
 
     return if skip_push_handler
 
     GitPushService.new(project,
-                       user,
-                       oldrev: oldrev,
-                       newrev: commit_shas.last,
-                       ref: 'refs/heads/master').execute
+      user,
+      oldrev: oldrev,
+      newrev: commit_shas.last,
+      ref: "refs/heads/master").execute
   end
 
   def create_cycle(user, project, issue, mr, milestone, pipeline)
@@ -42,10 +42,10 @@ module CycleAnalyticsHelpers
     ci_build
   end
 
-  def create_merge_request_closing_issue(user, project, issue, message: nil, source_branch: nil, commit_message: 'commit message')
+  def create_merge_request_closing_issue(user, project, issue, message: nil, source_branch: nil, commit_message: "commit message")
     if !source_branch || project.repository.commit(source_branch).blank?
       source_branch = generate(:branch)
-      project.repository.add_branch(user, source_branch, 'master')
+      project.repository.add_branch(user, source_branch, "master")
     end
 
     # Cycle analytic specs often test with frozen times, which causes metrics to be
@@ -55,10 +55,10 @@ module CycleAnalyticsHelpers
     create_commit(commit_message, project, user, source_branch, commit_time: Time.now + 1.second, skip_push_handler: true)
 
     opts = {
-      title: 'Awesome merge_request',
+      title: "Awesome merge_request",
       description: message || "Fixes #{issue.to_reference}",
       source_branch: source_branch,
-      target_branch: 'master'
+      target_branch: "master",
     }
 
     mr = MergeRequests::CreateService.new(project, user, opts).execute
@@ -68,18 +68,18 @@ module CycleAnalyticsHelpers
 
   def merge_merge_requests_closing_issue(user, project, issue)
     merge_requests = Issues::ReferencedMergeRequestsService
-                       .new(project, user)
-                       .closed_by_merge_requests(issue)
+      .new(project, user)
+      .closed_by_merge_requests(issue)
 
     merge_requests.each { |merge_request| MergeRequests::MergeService.new(project, user).execute(merge_request) }
   end
 
-  def deploy_master(user, project, environment: 'production')
+  def deploy_master(user, project, environment: "production")
     dummy_job =
       case environment
-      when 'production'
+      when "production"
         dummy_production_job(user, project)
-      when 'staging'
+      when "staging"
         dummy_staging_job(user, project)
       else
         raise ArgumentError
@@ -89,17 +89,17 @@ module CycleAnalyticsHelpers
   end
 
   def dummy_production_job(user, project)
-    new_dummy_job(user, project, 'production')
+    new_dummy_job(user, project, "production")
   end
 
   def dummy_staging_job(user, project)
-    new_dummy_job(user, project, 'staging')
+    new_dummy_job(user, project, "staging")
   end
 
   def dummy_pipeline(project)
     create(:ci_pipeline,
-      sha: project.repository.commit('master').sha,
-      ref: 'master',
+      sha: project.repository.commit("master").sha,
+      ref: "master",
       source: :push,
       project: project,
       protected: false)
@@ -110,10 +110,10 @@ module CycleAnalyticsHelpers
       project: project,
       user: user,
       environment: environment,
-      ref: 'master',
+      ref: "master",
       tag: false,
-      name: 'dummy',
-      stage: 'dummy',
+      name: "dummy",
+      stage: "dummy",
       pipeline: dummy_pipeline(project),
       protected: false)
   end

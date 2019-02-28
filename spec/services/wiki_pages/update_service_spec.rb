@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe WikiPages::UpdateService do
   let(:project) { create(:project) }
@@ -7,10 +7,10 @@ describe WikiPages::UpdateService do
 
   let(:opts) do
     {
-      content: 'New content for wiki page',
-      format: 'markdown',
-      message: 'New wiki message',
-      title: 'New Title'
+      content: "New content for wiki page",
+      format: "markdown",
+      message: "New wiki message",
+      title: "New Title",
     }
   end
 
@@ -20,8 +20,8 @@ describe WikiPages::UpdateService do
     project.add_developer(user)
   end
 
-  describe '#execute' do
-    it 'updates the wiki page' do
+  describe "#execute" do
+    it "updates the wiki page" do
       updated_page = service.execute(page)
 
       expect(updated_page).to be_valid
@@ -31,9 +31,9 @@ describe WikiPages::UpdateService do
       expect(updated_page.title).to eq(opts[:title])
     end
 
-    it 'executes webhooks' do
+    it "executes webhooks" do
       expect(service).to receive(:execute_hooks).once
-        .with(instance_of(WikiPage), 'update')
+        .with(instance_of(WikiPage), "update")
 
       service.execute(page)
     end

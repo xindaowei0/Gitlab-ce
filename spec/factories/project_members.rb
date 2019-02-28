@@ -12,8 +12,8 @@ FactoryBot.define do
 
     trait(:invited) do
       user_id nil
-      invite_token 'xxx'
-      invite_email 'email@email.com'
+      invite_token "xxx"
+      invite_email "email@email.com"
     end
   end
 end

@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe MergeRequestUserEntity do
   let(:user) { create(:user) }
@@ -9,10 +9,10 @@ describe MergeRequestUserEntity do
     described_class.new(user, request: request)
   end
 
-  context 'as json' do
+  context "as json" do
     subject { entity.as_json }
 
-    it 'exposes needed attributes' do
+    it "exposes needed attributes" do
       expect(subject).to include(:can_fork, :can_create_merge_request, :fork_path)
     end
   end

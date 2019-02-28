@@ -14,7 +14,7 @@ module Gitlab
 
       def parse!
         if fork_merge_request? && @diff_head_sha
-          @merge_request.source_project_id = @relation_hash['project_id']
+          @merge_request.source_project_id = @relation_hash["project_id"]
 
           fetch_ref unless branch_exists?(@merge_request.source_branch)
           create_target_branch unless branch_exists?(@merge_request.target_branch)
@@ -41,7 +41,7 @@ module Gitlab
       end
 
       def fork_merge_request?
-        @relation_hash['source_project_id'] == FORKED_PROJECT_ID
+        @relation_hash["source_project_id"] == FORKED_PROJECT_ID
       end
     end
   end

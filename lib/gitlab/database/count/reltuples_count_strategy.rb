@@ -4,7 +4,7 @@ module Gitlab
   module Database
     module Count
       class PgClass < ActiveRecord::Base
-        self.table_name = 'pg_class'
+        self.table_name = "pg_class"
       end
 
       # This strategy counts based on PostgreSQL's statistics in pg_stat_user_tables.
@@ -64,11 +64,11 @@ module Gitlab
 
           query = PgClass.joins("LEFT JOIN pg_stat_user_tables USING (relname)")
             .where(relname: table_names)
-            .select('pg_class.relname AS table_name, reltuples::bigint AS estimate')
+            .select("pg_class.relname AS table_name, reltuples::bigint AS estimate")
 
           if check_statistics
-            query = query.where('last_vacuum > ? OR last_autovacuum > ? OR last_analyze > ? OR last_autoanalyze > ?',
-                                time, time, time, time)
+            query = query.where("last_vacuum > ? OR last_autovacuum > ? OR last_analyze > ? OR last_autoanalyze > ?",
+              time, time, time, time)
           end
 
           query

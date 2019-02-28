@@ -46,7 +46,8 @@ class GitTagPushService < BaseService
       params[:ref],
       commits,
       message,
-      push_options: params[:push_options] || [])
+      push_options: params[:push_options] || []
+    )
   end
 
   def build_system_push_data
@@ -57,7 +58,8 @@ class GitTagPushService < BaseService
       params[:newrev],
       params[:ref],
       [],
-      '')
+      ""
+    )
   end
 
   def pipeline_options

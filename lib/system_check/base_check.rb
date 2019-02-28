@@ -40,28 +40,28 @@ module SystemCheck
     #
     # @return [String] term when check passed ('yes' if not re-defined in a subclass)
     def self.check_pass
-      call_or_return(@check_pass) || 'yes'
+      call_or_return(@check_pass) || "yes"
     end
 
     ## Term to be displayed when check failed
     #
     # @return [String] term when check failed ('no' if not re-defined in a subclass)
     def self.check_fail
-      call_or_return(@check_fail) || 'no'
+      call_or_return(@check_fail) || "no"
     end
 
     # Name of the SystemCheck defined by the subclass
     #
     # @return [String] the name
     def self.display_name
-      call_or_return(@name) || self.name
+      call_or_return(@name) || name
     end
 
     # Skip reason defined by the subclass
     #
     # @return [String] the reason
     def self.skip_reason
-      call_or_return(@skip_reason) || 'skipped'
+      call_or_return(@skip_reason) || "skipped"
     end
 
     # Define a reason why we skipped the SystemCheck (during runtime)

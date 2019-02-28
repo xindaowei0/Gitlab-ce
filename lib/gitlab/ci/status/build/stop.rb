@@ -6,7 +6,7 @@ module Gitlab
       module Build
         class Stop < Status::Extended
           def label
-            'manual stop action'
+            "manual stop action"
           end
 
           def has_action?
@@ -14,15 +14,15 @@ module Gitlab
           end
 
           def action_icon
-            'stop'
+            "stop"
           end
 
           def action_title
-            'Stop'
+            "Stop"
           end
 
           def action_button_title
-            _('Stop this environment')
+            _("Stop this environment")
           end
 
           def action_path

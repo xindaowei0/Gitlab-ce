@@ -2,15 +2,15 @@
 
 class MockDeploymentService < DeploymentService
   def title
-    'Mock deployment'
+    "Mock deployment"
   end
 
   def description
-    'Mock deployment service'
+    "Mock deployment service"
   end
 
   def self.to_param
-    'mock_deployment'
+    "mock_deployment"
   end
 
   # No terminals support

@@ -10,7 +10,7 @@ module Gitlab
         class Namespace < ActiveRecord::Base
           include ::EachBatch
 
-          self.table_name = 'namespaces'
+          self.table_name = "namespaces"
           self.inheritance_column = :_type_disabled
 
           def runners_token=(value)
@@ -19,7 +19,7 @@ module Gitlab
           end
 
           def self.encrypted_attributes
-            { runners_token: { attribute: :runners_token_encrypted } }
+            {runners_token: {attribute: :runners_token_encrypted}}
           end
         end
       end

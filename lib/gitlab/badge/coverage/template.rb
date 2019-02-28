@@ -10,11 +10,11 @@ module Gitlab
       #
       class Template < Badge::Template
         STATUS_COLOR = {
-          good: '#4c1',
-          acceptable: '#a3c51c',
-          medium: '#dfb317',
-          low: '#e05d44',
-          unknown: '#9f9f9f'
+          good: "#4c1",
+          acceptable: "#a3c51c",
+          medium: "#dfb317",
+          low: "#e05d44",
+          unknown: "#9f9f9f",
         }.freeze
 
         def initialize(badge)
@@ -27,7 +27,7 @@ module Gitlab
         end
 
         def value_text
-          @status ? ("%.2f%%" % @status) : 'unknown'
+          @status ? ("%.2f%%" % @status) : "unknown"
         end
 
         def key_width

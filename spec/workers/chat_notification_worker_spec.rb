@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
+require "spec_helper"
 
 describe ChatNotificationWorker do
   let(:worker) { described_class.new }
@@ -8,14 +8,14 @@ describe ChatNotificationWorker do
     create(:ci_build, pipeline: create(:ci_pipeline, source: :chat))
   end
 
-  describe '#perform' do
-    it 'does nothing when the build no longer exists' do
+  describe "#perform" do
+    it "does nothing when the build no longer exists" do
       expect(worker).not_to receive(:send_response)
 
       worker.perform(-1)
     end
 
-    it 'sends a response for an existing build' do
+    it "sends a response for an existing build" do
       expect(worker)
         .to receive(:send_response)
         .with(an_instance_of(Ci::Build))
@@ -23,7 +23,7 @@ describe ChatNotificationWorker do
       worker.perform(chat_build.id)
     end
 
-    it 'reschedules the job if the trace sections could not be found' do
+    it "reschedules the job if the trace sections could not be found" do
       expect(worker)
         .to receive(:send_response)
         .and_raise(Gitlab::Chat::Output::MissingBuildSectionError)
@@ -36,9 +36,9 @@ describe ChatNotificationWorker do
     end
   end
 
-  describe '#send_response' do
-    context 'when a responder could not be found' do
-      it 'does nothing' do
+  describe "#send_response" do
+    context "when a responder could not be found" do
+      it "does nothing" do
         expect(Gitlab::Chat::Responder)
           .to receive(:responder_for)
           .with(chat_build)
@@ -48,7 +48,7 @@ describe ChatNotificationWorker do
       end
     end
 
-    context 'when a responder could be found' do
+    context "when a responder could be found" do
       let(:responder) { double(:responder) }
 
       before do
@@ -58,8 +58,8 @@ describe ChatNotificationWorker do
           .and_return(responder)
       end
 
-      it 'sends the response for a succeeded build' do
-        output = double(:output, to_s: 'this is the build output')
+      it "sends the response for a succeeded build" do
+        output = double(:output, to_s: "this is the build output")
 
         expect(chat_build)
           .to receive(:success?)
@@ -77,7 +77,7 @@ describe ChatNotificationWorker do
         worker.send_response(chat_build)
       end
 
-      it 'sends the response for a failed build' do
+      it "sends the response for a failed build" do
         expect(chat_build)
           .to receive(:success?)
           .and_return(false)

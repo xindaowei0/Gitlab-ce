@@ -17,13 +17,13 @@ module Gitlab
           def find_by_uid_and_provider(uid, provider)
             identity = ::Identity.with_extern_uid(provider, uid).take
 
-            identity && identity.user
+            identity&.user
           end
           # rubocop: enable CodeReuse/ActiveRecord
         end
 
         def save
-          super('LDAP')
+          super("LDAP")
         end
 
         # instance methods

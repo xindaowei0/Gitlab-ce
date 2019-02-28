@@ -5,7 +5,7 @@ class CreateProjectAutoDevOps < ActiveRecord::Migration[4.2]
 
   def up
     create_table :project_auto_devops do |t|
-      t.belongs_to :project, null: false, index: { unique: true }, foreign_key: { on_delete: :cascade }
+      t.belongs_to :project, null: false, index: {unique: true}, foreign_key: {on_delete: :cascade}
       t.datetime_with_timezone :created_at, null: false
       t.datetime_with_timezone :updated_at, null: false
       t.boolean :enabled, default: nil, null: true

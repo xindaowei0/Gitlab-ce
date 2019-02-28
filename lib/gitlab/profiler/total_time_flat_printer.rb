@@ -32,7 +32,7 @@ module Gitlab
             method.children_time,                # children
             method.called,                       # calls
             method.recursive? ? "*" : " ",       # cycle
-            method_name(method)                  # name
+            method_name(method), # name
           ]
         end
       end

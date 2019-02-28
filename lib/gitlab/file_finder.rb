@@ -14,11 +14,11 @@ module Gitlab
     end
 
     def find(query)
-      query = Gitlab::Search::Query.new(query, encode_binary: true) do
+      query = Gitlab::Search::Query.new(query, encode_binary: true) {
         filter :filename, matcher: ->(filter, blob) { blob.binary_filename =~ /#{filter[:regex_value]}$/i }
         filter :path, matcher: ->(filter, blob) { blob.binary_filename =~ /#{filter[:regex_value]}/i }
         filter :extension, matcher: ->(filter, blob) { blob.binary_filename =~ /\.#{filter[:regex_value]}$/i }
-      end
+      }
 
       files = find_by_filename(query.term) + find_by_content(query.term)
 

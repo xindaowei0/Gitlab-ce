@@ -20,7 +20,7 @@ module SafeZip
     def target_directories
       strong_memoize(:target_directories) do
         directories.map do |directory|
-          ::File.join(::File.expand_path(directory, extract_path), '')
+          ::File.join(::File.expand_path(directory, extract_path), "")
         end
       end
     end
@@ -28,7 +28,7 @@ module SafeZip
     def directories_wildcard
       strong_memoize(:directories_wildcard) do
         directories.map do |directory|
-          ::File.join(directory, '*')
+          ::File.join(directory, "*")
         end
       end
     end

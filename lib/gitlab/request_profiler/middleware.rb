@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'ruby-prof'
+require "ruby-prof"
 
 module Gitlab
   module RequestProfiler
@@ -18,7 +18,7 @@ module Gitlab
       end
 
       def profile?(env)
-        header_token = env['HTTP_X_PROFILE_TOKEN']
+        header_token = env["HTTP_X_PROFILE_TOKEN"]
         return unless header_token.present?
 
         profile_token = Gitlab::RequestProfiler.profile_token
@@ -29,18 +29,18 @@ module Gitlab
 
       def call_with_profiling(env)
         ret = nil
-        result = RubyProf::Profile.profile do
-          ret = catch(:warden) do
+        result = RubyProf::Profile.profile {
+          ret = catch(:warden) {
             @app.call(env)
-          end
-        end
+          }
+        }
 
         printer   = RubyProf::CallStackPrinter.new(result)
-        file_name = "#{env['PATH_INFO'].tr('/', '|')}_#{Time.current.to_i}.html"
+        file_name = "#{env["PATH_INFO"].tr("/", "|")}_#{Time.current.to_i}.html"
         file_path = "#{PROFILES_DIR}/#{file_name}"
 
         FileUtils.mkdir_p(PROFILES_DIR)
-        File.open(file_path, 'wb') do |file|
+        File.open(file_path, "wb") do |file|
           printer.print(file)
         end
 

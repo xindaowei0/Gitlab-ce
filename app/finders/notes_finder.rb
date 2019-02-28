@@ -71,7 +71,7 @@ class NotesFinder
 
   # rubocop: disable CodeReuse/ActiveRecord
   def notes_of_any_type
-    types = %w(commit issue merge_request snippet)
+    types = %w[commit issue merge_request snippet]
     note_relations = types.map { |t| notes_for_type(t) }
     note_relations.map! { |notes| search(notes) }
     UnionFinder.new.find_union(note_relations, Note.includes(:author)) # rubocop: disable CodeReuse/Finder
@@ -97,7 +97,7 @@ class NotesFinder
   def notes_for_type(noteable_type)
     if noteable_type == "commit"
       if Ability.allowed?(@current_user, :download_code, @project)
-        @project.notes.where(noteable_type: 'Commit')
+        @project.notes.where(noteable_type: "Commit")
       else
         Note.none
       end

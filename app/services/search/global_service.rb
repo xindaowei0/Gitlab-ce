@@ -14,7 +14,7 @@ module Search
 
     def execute
       Gitlab::SearchResults.new(current_user, projects, params[:search],
-                                default_project_filter: default_project_filter)
+        default_project_filter: default_project_filter)
     end
 
     def projects
@@ -29,7 +29,7 @@ module Search
 
     def scope
       strong_memoize(:scope) do
-        allowed_scopes.include?(params[:scope]) ? params[:scope] : 'projects'
+        allowed_scopes.include?(params[:scope]) ? params[:scope] : "projects"
       end
     end
   end

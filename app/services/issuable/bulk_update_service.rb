@@ -25,8 +25,8 @@ module Issuable
       end
 
       {
-        count:    items.count,
-        success:  !items.count.zero?
+        count: items.count,
+        success: !items.count.zero?,
       }
     end
     # rubocop: enable CodeReuse/ActiveRecord
@@ -34,9 +34,9 @@ module Issuable
     private
 
     def permitted_attrs(type)
-      attrs = %i(state_event milestone_id assignee_id assignee_ids add_label_ids remove_label_ids subscription_event)
+      attrs = %i[state_event milestone_id assignee_id assignee_ids add_label_ids remove_label_ids subscription_event]
 
-      if type == 'issue'
+      if type == "issue"
         attrs.push(:assignee_ids)
       else
         attrs.push(:assignee_id)

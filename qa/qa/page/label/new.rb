@@ -2,7 +2,7 @@ module QA
   module Page
     module Label
       class New < Page::Base
-        view 'app/views/shared/labels/_form.html.haml' do
+        view "app/views/shared/labels/_form.html.haml" do
           element :label_title
           element :label_description
           element :label_color

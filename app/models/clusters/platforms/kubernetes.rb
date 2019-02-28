@@ -8,22 +8,22 @@ module Clusters
       include EnumWithNil
       include AfterCommitQueue
 
-      RESERVED_NAMESPACES = %w(gitlab-managed-apps).freeze
+      RESERVED_NAMESPACES = %w[gitlab-managed-apps].freeze
 
-      self.table_name = 'cluster_platforms_kubernetes'
+      self.table_name = "cluster_platforms_kubernetes"
       self.reactive_cache_key = ->(kubernetes) { [kubernetes.class.model_name.singular, kubernetes.id] }
 
-      belongs_to :cluster, inverse_of: :platform_kubernetes, class_name: 'Clusters::Cluster'
+      belongs_to :cluster, inverse_of: :platform_kubernetes, class_name: "Clusters::Cluster"
 
       attr_encrypted :password,
         mode: :per_attribute_iv,
         key: Settings.attr_encrypted_db_key_base_truncated,
-        algorithm: 'aes-256-cbc'
+        algorithm: "aes-256-cbc"
 
       attr_encrypted :token,
         mode: :per_attribute_iv,
         key: Settings.attr_encrypted_db_key_base_truncated,
-        algorithm: 'aes-256-cbc'
+        algorithm: "aes-256-cbc"
 
       before_validation :enforce_namespace_to_lower_case
       before_validation :enforce_ca_whitespace_trimming
@@ -33,10 +33,10 @@ module Clusters
         length: 1..63,
         format: {
           with: Gitlab::Regex.kubernetes_namespace_regex,
-          message: Gitlab::Regex.kubernetes_namespace_regex_message
+          message: Gitlab::Regex.kubernetes_namespace_regex_message,
         }
 
-      validates :namespace, exclusion: { in: RESERVED_NAMESPACES }
+      validates :namespace, exclusion: {in: RESERVED_NAMESPACES}
 
       validate :no_namespace, unless: :allow_user_defined_namespace?
 
@@ -58,12 +58,12 @@ module Clusters
       delegate :allow_user_defined_namespace?, to: :cluster, allow_nil: true
       delegate :kubernetes_namespace, to: :cluster
 
-      alias_method :active?, :enabled?
+      alias active? enabled?
 
       enum_with_nil authorization_type: {
         unknown_authorization: nil,
         rbac: 1,
-        abac: 2
+        abac: 2,
       }
 
       default_value_for :authorization_type, :rbac
@@ -78,12 +78,12 @@ module Clusters
 
       def predefined_variables(project:)
         Gitlab::Ci::Variables::Collection.new.tap do |variables|
-          variables.append(key: 'KUBE_URL', value: api_url)
+          variables.append(key: "KUBE_URL", value: api_url)
 
           if ca_pem.present?
             variables
-              .append(key: 'KUBE_CA_PEM', value: ca_pem)
-              .append(key: 'KUBE_CA_PEM_FILE', value: ca_pem, file: true)
+              .append(key: "KUBE_CA_PEM", value: ca_pem)
+              .append(key: "KUBE_CA_PEM_FILE", value: ca_pem, file: true)
           end
 
           if kubernetes_namespace = cluster.kubernetes_namespaces.has_service_account_token.find_by(project: project)
@@ -94,10 +94,10 @@ module Clusters
             # this 'else' branch will be removed. For more information, please see
             # https://gitlab.com/gitlab-org/gitlab-ce/merge_requests/22433
             variables
-              .append(key: 'KUBE_URL', value: api_url)
-              .append(key: 'KUBE_TOKEN', value: token, public: false)
-              .append(key: 'KUBE_NAMESPACE', value: actual_namespace)
-              .append(key: 'KUBECONFIG', value: kubeconfig, public: false, file: true)
+              .append(key: "KUBE_URL", value: api_url)
+              .append(key: "KUBE_TOKEN", value: token, public: false)
+              .append(key: "KUBE_NAMESPACE", value: actual_namespace)
+              .append(key: "KUBECONFIG", value: kubeconfig, public: false, file: true)
           end
 
           variables.concat(cluster.predefined_variables)
@@ -122,7 +122,7 @@ module Clusters
         return unless enabled? && project && !project.pending_delete?
 
         # We may want to cache extra things in the future
-        { pods: read_pods }
+        {pods: read_pods}
       end
 
       def kubeclient
@@ -136,7 +136,8 @@ module Clusters
           url: api_url,
           namespace: actual_namespace,
           token: token,
-          ca_pem: ca_pem)
+          ca_pem: ca_pem
+        )
       end
 
       def default_namespace
@@ -167,7 +168,7 @@ module Clusters
           api_url,
           auth_options: kubeclient_auth_options,
           ssl_options: kubeclient_ssl_options,
-          http_proxy_uri: ENV['http_proxy']
+          http_proxy_uri: ENV["http_proxy"]
         )
       end
 
@@ -181,7 +182,7 @@ module Clusters
       end
 
       def kubeclient_ssl_options
-        opts = { verify_ssl: OpenSSL::SSL::VERIFY_PEER }
+        opts = {verify_ssl: OpenSSL::SSL::VERIFY_PEER}
 
         if ca_pem.present?
           opts[:cert_store] = OpenSSL::X509::Store.new
@@ -192,29 +193,29 @@ module Clusters
       end
 
       def kubeclient_auth_options
-        { bearer_token: token }
+        {bearer_token: token}
       end
 
       def terminal_auth
         {
           token: token,
           ca_pem: ca_pem,
-          max_session_time: Gitlab::CurrentSettings.terminal_max_session_time
+          max_session_time: Gitlab::CurrentSettings.terminal_max_session_time,
         }
       end
 
       def enforce_namespace_to_lower_case
-        self.namespace = self.namespace&.downcase
+        self.namespace = namespace&.downcase
       end
 
       def enforce_ca_whitespace_trimming
-        self.ca_pem = self.ca_pem&.strip
-        self.token = self.token&.strip
+        self.ca_pem = ca_pem&.strip
+        self.token = token&.strip
       end
 
       def no_namespace
         if namespace
-          errors.add(:namespace, 'only allowed for project cluster')
+          errors.add(:namespace, "only allowed for project cluster")
         end
       end
 
@@ -222,7 +223,7 @@ module Clusters
         return unless managed?
 
         if api_url_changed? || token_changed? || ca_pem_changed?
-          errors.add(:base, _('Cannot modify managed Kubernetes cluster'))
+          errors.add(:base, _("Cannot modify managed Kubernetes cluster"))
           return false
         end
 

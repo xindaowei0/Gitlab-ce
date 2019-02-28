@@ -20,7 +20,7 @@ module Gitlab
           kubeclient.create_pod(command.pod_resource)
         end
 
-        alias_method :update, :install
+        alias update install
 
         ##
         # Returns Pod phase

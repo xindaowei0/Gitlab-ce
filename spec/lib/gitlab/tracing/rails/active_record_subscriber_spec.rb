@@ -1,13 +1,13 @@
 # frozen_string_literal: true
 
-require 'fast_spec_helper'
-require 'rspec-parameterized'
+require "fast_spec_helper"
+require "rspec-parameterized"
 
 describe Gitlab::Tracing::Rails::ActiveRecordSubscriber do
   using RSpec::Parameterized::TableSyntax
 
-  describe '.instrument' do
-    it 'is unsubscribeable' do
+  describe ".instrument" do
+    it "is unsubscribeable" do
       unsubscribe = described_class.instrument
 
       expect(unsubscribe).not_to be_nil
@@ -15,7 +15,7 @@ describe Gitlab::Tracing::Rails::ActiveRecordSubscriber do
     end
   end
 
-  describe '#notify' do
+  describe "#notify" do
     subject { described_class.new }
     let(:start) { Time.now }
     let(:finish) { Time.now }
@@ -38,34 +38,34 @@ describe Gitlab::Tracing::Rails::ActiveRecordSubscriber do
           exception: exception,
           connection_id: connection_id,
           cached: cached,
-          sql: sql
+          sql: sql,
         }
       end
 
       def expected_tags
         {
-          "component" =>        "ActiveRecord",
-          "span.kind" =>        "client",
-          "db.type" =>          "sql",
+          "component" => "ActiveRecord",
+          "span.kind" => "client",
+          "db.type" => "sql",
           "db.connection_id" => connection_id,
-          "db.cached" =>        cached_response,
-          "db.statement" =>     sql
+          "db.cached" => cached_response,
+          "db.statement" => sql,
         }
       end
 
-      it 'should notify the tracer when the hash contains null values' do
+      it "should notify the tracer when the hash contains null values" do
         expect(subject).to receive(:postnotify_span).with(operation_name, start, finish, tags: expected_tags, exception: exception)
 
         subject.notify(start, finish, payload)
       end
 
-      it 'should notify the tracer when the payload is missing values' do
+      it "should notify the tracer when the payload is missing values" do
         expect(subject).to receive(:postnotify_span).with(operation_name, start, finish, tags: expected_tags, exception: exception)
 
         subject.notify(start, finish, payload.compact)
       end
 
-      it 'should not throw exceptions when with the default tracer' do
+      it "should not throw exceptions when with the default tracer" do
         expect { subject.notify(start, finish, payload) }.not_to raise_error
       end
     end

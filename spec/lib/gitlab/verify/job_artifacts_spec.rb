@@ -1,38 +1,38 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::Verify::JobArtifacts do
   include GitlabVerifyHelpers
 
-  it_behaves_like 'Gitlab::Verify::BatchVerifier subclass' do
+  it_behaves_like "Gitlab::Verify::BatchVerifier subclass" do
     let!(:objects) { create_list(:ci_job_artifact, 3, :archive) }
   end
 
-  describe '#run_batches' do
+  describe "#run_batches" do
     let(:failures) { collect_failures }
     let(:failure) { failures[artifact] }
 
     let!(:artifact) { create(:ci_job_artifact, :archive, :correct_checksum) }
 
-    it 'passes artifacts with the correct file' do
+    it "passes artifacts with the correct file" do
       expect(failures).to eq({})
     end
 
-    it 'fails artifacts with a missing file' do
+    it "fails artifacts with a missing file" do
       FileUtils.rm_f(artifact.file.path)
 
       expect(failures.keys).to contain_exactly(artifact)
-      expect(failure).to include('No such file or directory')
+      expect(failure).to include("No such file or directory")
       expect(failure).to include(artifact.file.path)
     end
 
-    it 'fails artifacts with a mismatched checksum' do
+    it "fails artifacts with a mismatched checksum" do
       File.truncate(artifact.file.path, 0)
 
       expect(failures.keys).to contain_exactly(artifact)
-      expect(failure).to include('Checksum mismatch')
+      expect(failure).to include("Checksum mismatch")
     end
 
-    context 'with remote files' do
+    context "with remote files" do
       let(:file) { double(:file) }
 
       before do
@@ -41,17 +41,17 @@ describe Gitlab::Verify::JobArtifacts do
         expect(CarrierWave::Storage::Fog::File).to receive(:new).and_return(file)
       end
 
-      it 'passes artifacts in object storage that exist' do
+      it "passes artifacts in object storage that exist" do
         expect(file).to receive(:exists?).and_return(true)
 
         expect(failures).to eq({})
       end
 
-      it 'fails artifacts in object storage that do not exist' do
+      it "fails artifacts in object storage that do not exist" do
         expect(file).to receive(:exists?).and_return(false)
 
         expect(failures.keys).to contain_exactly(artifact)
-        expect(failure).to include('Remote object does not exist')
+        expect(failure).to include("Remote object does not exist")
       end
     end
   end

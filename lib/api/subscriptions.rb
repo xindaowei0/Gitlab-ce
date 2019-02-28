@@ -8,29 +8,29 @@ module API
 
     subscribables = [
       {
-        type: 'merge_requests',
+        type: "merge_requests",
         entity: Entities::MergeRequest,
         source: Project,
-        finder: ->(id) { find_merge_request_with_access(id, :update_merge_request) }
+        finder: ->(id) { find_merge_request_with_access(id, :update_merge_request) },
       },
       {
-        type: 'issues',
+        type: "issues",
         entity: Entities::Issue,
         source: Project,
-        finder: ->(id) { find_project_issue(id) }
+        finder: ->(id) { find_project_issue(id) },
       },
       {
-        type: 'labels',
+        type: "labels",
         entity: Entities::ProjectLabel,
         source: Project,
-        finder: ->(id) { find_label(user_project, id) }
+        finder: ->(id) { find_label(user_project, id) },
       },
       {
-        type: 'labels',
+        type: "labels",
         entity: Entities::GroupLabel,
         source: Group,
-        finder: ->(id) { find_label(user_group, id) }
-      }
+        finder: ->(id) { find_label(user_group, id) },
+      },
     ]
 
     subscribables.each do |subscribable|
@@ -38,10 +38,10 @@ module API
 
       params do
         requires :id, type: String, desc: "The #{source_type} ID"
-        requires :subscribable_id, type: String, desc: 'The ID of a resource'
+        requires :subscribable_id, type: String, desc: "The ID of a resource"
       end
       resource source_type.pluralize, requirements: API::NAMESPACE_OR_PROJECT_REQUIREMENTS do
-        desc 'Subscribe to a resource' do
+        desc "Subscribe to a resource" do
           success subscribable[:entity]
         end
         post ":id/#{subscribable[:type]}/:subscribable_id/subscribe" do
@@ -56,7 +56,7 @@ module API
           end
         end
 
-        desc 'Unsubscribe from a resource' do
+        desc "Unsubscribe from a resource" do
           success subscribable[:entity]
         end
         post ":id/#{subscribable[:type]}/:subscribable_id/unsubscribe" do
@@ -78,10 +78,8 @@ module API
     helpers do
       def parent_resource(source_type)
         case source_type
-        when 'project'
+        when "project"
           user_project
-        else
-          nil
         end
       end
     end

@@ -34,8 +34,6 @@ module FinderMethods
 
     if can_read_object?(result)
       result
-    else
-      nil
     end
   end
 

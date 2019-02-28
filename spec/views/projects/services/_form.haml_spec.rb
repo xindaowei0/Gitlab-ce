@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'projects/services/_form' do
+describe "projects/services/_form" do
   let(:project) { create(:redmine_project) }
   let(:user) { create(:admin) }
 
@@ -14,32 +14,32 @@ describe 'projects/services/_form' do
                                     current_application_settings: Gitlab::CurrentSettings.current_application_settings)
   end
 
-  context 'commit_events and merge_request_events' do
+  context "commit_events and merge_request_events" do
     before do
       assign(:service, project.redmine_service)
     end
 
-    it 'display merge_request_events and commit_events descriptions' do
-      allow(RedmineService).to receive(:supported_events).and_return(%w(commit merge_request))
+    it "display merge_request_events and commit_events descriptions" do
+      allow(RedmineService).to receive(:supported_events).and_return(%w[commit merge_request])
 
       render
 
-      expect(rendered).to have_content('Event will be triggered when a commit is created/updated')
-      expect(rendered).to have_content('Event will be triggered when a merge request is created/updated/merged')
+      expect(rendered).to have_content("Event will be triggered when a commit is created/updated")
+      expect(rendered).to have_content("Event will be triggered when a merge request is created/updated/merged")
     end
 
-    context 'when service is JIRA' do
+    context "when service is JIRA" do
       let(:project) { create(:jira_project) }
 
       before do
         assign(:service, project.jira_service)
       end
 
-      it 'display merge_request_events and commit_events descriptions' do
+      it "display merge_request_events and commit_events descriptions" do
         render
 
-        expect(rendered).to have_content('JIRA comments will be created when an issue gets referenced in a commit.')
-        expect(rendered).to have_content('JIRA comments will be created when an issue gets referenced in a merge request.')
+        expect(rendered).to have_content("JIRA comments will be created when an issue gets referenced in a commit.")
+        expect(rendered).to have_content("JIRA comments will be created when an issue gets referenced in a merge request.")
       end
     end
   end

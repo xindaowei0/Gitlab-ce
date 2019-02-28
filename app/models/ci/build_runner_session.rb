@@ -6,21 +6,21 @@ module Ci
   class BuildRunnerSession < ActiveRecord::Base
     extend Gitlab::Ci::Model
 
-    self.table_name = 'ci_builds_runner_session'
+    self.table_name = "ci_builds_runner_session"
 
-    belongs_to :build, class_name: 'Ci::Build', inverse_of: :runner_session
+    belongs_to :build, class_name: "Ci::Build", inverse_of: :runner_session
 
     validates :build, presence: true
-    validates :url, url: { protocols: %w(https) }
+    validates :url, url: {protocols: %w[https]}
 
     def terminal_specification
       return {} unless url.present?
 
       {
-        subprotocols: ['terminal.gitlab.com'].freeze,
+        subprotocols: ["terminal.gitlab.com"].freeze,
         url: "#{url}/exec".sub("https://", "wss://"),
-        headers: { Authorization: [authorization.presence] }.compact,
-        ca_pem: certificate.presence
+        headers: {Authorization: [authorization.presence]}.compact,
+        ca_pem: certificate.presence,
       }
     end
   end

@@ -20,12 +20,12 @@ module Gitlab
         link_regex(/(git:|:git\s*=>)\s*['"](?<name>#{URL_REGEX})['"]/, &:itself)
 
         # Link `source "https://rubygems.org"` to https://rubygems.org
-        link_method_call('source', URL_REGEX, &:itself)
+        link_method_call("source", URL_REGEX, &:itself)
       end
 
       def link_packages
         # Link `gem "package_name"` to https://rubygems.org/gems/package_name
-        link_method_call('gem') do |name|
+        link_method_call("gem") do |name|
           "https://rubygems.org/gems/#{name}"
         end
       end

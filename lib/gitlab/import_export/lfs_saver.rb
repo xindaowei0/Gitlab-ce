@@ -36,7 +36,7 @@ module Gitlab
         destination = destination_path_for_object(lfs_object)
         mkdir_p(File.dirname(destination))
 
-        File.open(destination, 'w') do |file|
+        File.open(destination, "w") do |file|
           IO.copy_stream(URI.parse(lfs_object.file.url).open, file)
         end
       end
@@ -50,7 +50,7 @@ module Gitlab
       end
 
       def lfs_export_path
-        File.join(@shared.export_path, 'lfs-objects')
+        File.join(@shared.export_path, "lfs-objects")
       end
     end
   end

@@ -17,6 +17,6 @@ class DropSiteStatistics < ActiveRecord::Migration[5.0]
       t.integer :repositories_count, default: 0, null: false
     end
 
-    execute('INSERT INTO site_statistics (id) VALUES(1)')
+    execute("INSERT INTO site_statistics (id) VALUES(1)")
   end
 end

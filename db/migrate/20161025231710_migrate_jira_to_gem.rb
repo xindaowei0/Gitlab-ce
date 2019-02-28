@@ -13,28 +13,28 @@ class MigrateJiraToGem < ActiveRecord::Migration[4.2]
     active_services_query = "SELECT id, properties FROM services WHERE services.type IN ('JiraService') AND services.active = true"
 
     select_all(active_services_query).each do |service|
-      id = service['id']
-      properties = JSON.parse(service['properties'])
+      id = service["id"]
+      properties = JSON.parse(service["properties"])
       properties_was = properties.clone
 
       # Migrate `project_url` to `project_key`
       # Ignore if `project_url` doesn't have jql project query with project key
-      if properties['project_url'].present?
-        jql = properties['project_url'].match('project=([A-Za-z]*)')
-        properties['project_key'] = jql.captures.first if jql
+      if properties["project_url"].present?
+        jql = properties["project_url"].match("project=([A-Za-z]*)")
+        properties["project_key"] = jql.captures.first if jql
       end
 
       # Migrate `api_url` to `url`
-      if properties['api_url'].present?
-        url = properties['api_url'].match('(.*)\/rest\/api')
-        properties['url'] = url.captures.first if url
+      if properties["api_url"].present?
+        url = properties["api_url"].match('(.*)\/rest\/api')
+        properties["url"] = url.captures.first if url
       end
 
       # Delete now unnecessary properties
-      properties.delete('api_url')
-      properties.delete('project_url')
-      properties.delete('new_issue_url')
-      properties.delete('issues_url')
+      properties.delete("api_url")
+      properties.delete("project_url")
+      properties.delete("new_issue_url")
+      properties.delete("issues_url")
 
       # Update changes properties
       if properties != properties_was
@@ -47,22 +47,22 @@ class MigrateJiraToGem < ActiveRecord::Migration[4.2]
     active_services_query = "SELECT id, properties FROM services WHERE services.type IN ('JiraService') AND services.active = true"
 
     select_all(active_services_query).each do |service|
-      id = service['id']
-      properties = JSON.parse(service['properties'])
+      id = service["id"]
+      properties = JSON.parse(service["properties"])
       properties_was = properties.clone
 
       # Rebuild old properties based on sane defaults
-      if properties['url'].present?
-        properties['api_url'] = "#{properties['url']}/rest/api/2"
-        properties['project_url'] =
-          "#{properties['url']}/issues/?jql=project=#{properties['project_key']}"
-        properties['issues_url'] = "#{properties['url']}/browse/:id"
-        properties['new_issue_url'] = "#{properties['url']}/secure/CreateIssue.jspa"
+      if properties["url"].present?
+        properties["api_url"] = "#{properties["url"]}/rest/api/2"
+        properties["project_url"] =
+          "#{properties["url"]}/issues/?jql=project=#{properties["project_key"]}"
+        properties["issues_url"] = "#{properties["url"]}/browse/:id"
+        properties["new_issue_url"] = "#{properties["url"]}/secure/CreateIssue.jspa"
       end
 
       # Delete the new properties
-      properties.delete('url')
-      properties.delete('project_key')
+      properties.delete("url")
+      properties.delete("project_key")
 
       # Update changes properties
       if properties != properties_was

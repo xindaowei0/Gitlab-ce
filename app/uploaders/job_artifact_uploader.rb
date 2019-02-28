@@ -9,7 +9,7 @@ class JobArtifactUploader < GitlabUploader
 
   storage_options Gitlab.config.artifacts
 
-  alias_method :upload, :model
+  alias upload model
 
   def cached_size
     return model.size if model.size.present? && !model.file_changed?
@@ -24,7 +24,7 @@ class JobArtifactUploader < GitlabUploader
   private
 
   def dynamic_segment
-    raise ObjectNotReadyError, 'JobArtifact is not ready' unless model.id
+    raise ObjectNotReadyError, "JobArtifact is not ready" unless model.id
 
     if model.hashed_path?
       hashed_path
@@ -37,11 +37,11 @@ class JobArtifactUploader < GitlabUploader
 
   def hashed_path
     File.join(disk_hash[0..1], disk_hash[2..3], disk_hash,
-      model.created_at.utc.strftime('%Y_%m_%d'), model.job_id.to_s, model.id.to_s)
+      model.created_at.utc.strftime("%Y_%m_%d"), model.job_id.to_s, model.id.to_s)
   end
 
   def legacy_path
-    File.join(model.created_at.utc.strftime('%Y_%m'), model.project_id.to_s, model.job_id.to_s)
+    File.join(model.created_at.utc.strftime("%Y_%m"), model.project_id.to_s, model.job_id.to_s)
   end
 
   def disk_hash

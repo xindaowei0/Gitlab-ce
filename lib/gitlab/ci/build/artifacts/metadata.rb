@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require 'zlib'
-require 'json'
+require "zlib"
+require "json"
 
 module Gitlab
   module Ci
@@ -29,12 +29,12 @@ module Gitlab
             gzip do |gz|
               read_string(gz) # version
               errors = read_string(gz)
-              raise ParserError, 'Errors field not found!' unless errors
+              raise ParserError, "Errors field not found!" unless errors
 
               begin
                 JSON.parse(errors)
               rescue JSON::ParserError
-                raise ParserError, 'Invalid errors field!'
+                raise ParserError, "Invalid errors field!"
               end
             end
           end
@@ -56,13 +56,13 @@ module Gitlab
           def match_entries(gz)
             entries = {}
 
-            child_pattern = '[^/]*/?$' unless @opts[:recursive]
+            child_pattern = "[^/]*/?$" unless @opts[:recursive]
             match_pattern = /^#{Regexp.escape(@path)}#{child_pattern}/
 
             until gz.eof?
               begin
-                path = read_string(gz)&.force_encoding('UTF-8')
-                meta = read_string(gz)&.force_encoding('UTF-8')
+                path = read_string(gz)&.force_encoding("UTF-8")
+                meta = read_string(gz)&.force_encoding("UTF-8")
 
                 # We might hit an EOF while reading either value, so we should
                 # abort if we don't get any data.
@@ -85,11 +85,11 @@ module Gitlab
               version_string = read_string(gz)
 
               unless version_string
-                raise ParserError, 'Artifacts metadata file empty!'
+                raise ParserError, "Artifacts metadata file empty!"
               end
 
-              unless version_string =~ VERSION_PATTERN
-                raise ParserError, 'Invalid version!'
+              unless VERSION_PATTERN.match?(version_string)
+                raise ParserError, "Invalid version!"
               end
 
               version_string.chomp
@@ -98,7 +98,7 @@ module Gitlab
 
           def read_uint32(gz)
             binary = gz.read(4)
-            binary.unpack('L>')[0] if binary
+            binary&.unpack1("L>")
           end
 
           def read_string(gz)

@@ -14,7 +14,7 @@ module Gitlab
       SERIALIZE_KEYS = [
         :id, :message, :parent_ids,
         :authored_date, :author_name, :author_email,
-        :committed_date, :committer_name, :committer_email
+        :committed_date, :committer_name, :committer_email,
       ].freeze
 
       attr_accessor *SERIALIZE_KEYS # rubocop:disable Lint/AmbiguousOperator
@@ -39,7 +39,7 @@ module Gitlab
         #
         def where(options)
           repo = options.delete(:repo)
-          raise 'Gitlab::Git::Repository is required' unless repo.respond_to?(:log)
+          raise "Gitlab::Git::Repository is required" unless repo.respond_to?(:log)
 
           repo.log(options)
         end
@@ -60,11 +60,11 @@ module Gitlab
           return nil unless commit_id.is_a?(String)
 
           # This saves us an RPC round trip.
-          return nil if commit_id.include?(':')
+          return nil if commit_id.include?(":")
 
-          commit = wrapped_gitaly_errors do
+          commit = wrapped_gitaly_errors {
             repo.gitaly_commit_client.find_commit(commit_id)
-          end
+          }
 
           decorate(repo, commit) if commit
         rescue Gitlab::Git::CommandError, Gitlab::Git::Repository::NoRepository, ArgumentError

@@ -3,7 +3,7 @@
 module Gitlab
   module Plugin
     def self.files
-      Dir.glob(Rails.root.join('plugins/*')).select do |entry|
+      Dir.glob(Rails.root.join("plugins/*")).select do |entry|
         File.file?(entry)
       end
     end
@@ -15,9 +15,9 @@ module Gitlab
     end
 
     def self.execute(file, data)
-      result = Gitlab::Popen.popen_with_detail([file]) do |stdin|
+      result = Gitlab::Popen.popen_with_detail([file]) { |stdin|
         stdin.write(data.to_json)
-      end
+      }
 
       exit_status = result.status&.exitstatus
       [exit_status.zero?, result.stderr]

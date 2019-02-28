@@ -35,7 +35,7 @@ module MergeRequests
       return [] unless project.merge_requests_enabled?
 
       changes_list = Gitlab::ChangesList.new(changes)
-      changes_list.map do |change|
+      changes_list.map { |change|
         next unless Gitlab::Git.branch_ref?(change[:ref])
 
         # Deleted branch
@@ -46,19 +46,19 @@ module MergeRequests
         next if branch_name == project.default_branch
 
         branch_name
-      end.compact
+      }.compact
     end
 
     def url_for_new_merge_request(branch_name)
-      merge_request_params = { source_branch: branch_name }
+      merge_request_params = {source_branch: branch_name}
       url = Gitlab::Routing.url_helpers.project_new_merge_request_url(project, merge_request: merge_request_params)
-      { branch_name: branch_name, url: url, new_merge_request: true }
+      {branch_name: branch_name, url: url, new_merge_request: true}
     end
 
     def url_for_existing_merge_request(merge_request)
       target_project = merge_request.target_project
       url = Gitlab::Routing.url_helpers.project_merge_request_url(target_project, merge_request)
-      { branch_name: merge_request.source_branch, url: url, new_merge_request: false }
+      {branch_name: merge_request.source_branch, url: url, new_merge_request: false}
     end
   end
 end

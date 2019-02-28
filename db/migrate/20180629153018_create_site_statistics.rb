@@ -9,7 +9,7 @@ class CreateSiteStatistics < ActiveRecord::Migration[4.2]
       t.integer :wikis_count, default: 0, null: false
     end
 
-    execute('INSERT INTO site_statistics (id) VALUES(1)')
+    execute("INSERT INTO site_statistics (id) VALUES(1)")
   end
 
   def down

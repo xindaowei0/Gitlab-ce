@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::GithubImport::Importer::RepositoryImporter do
   let(:repository) { double(:repository) }
@@ -8,22 +8,22 @@ describe Gitlab::GithubImport::Importer::RepositoryImporter do
   let(:wiki) do
     double(
       :wiki,
-      disk_path: 'foo.wiki',
-      full_path: 'group/foo.wiki'
+      disk_path: "foo.wiki",
+      full_path: "group/foo.wiki"
     )
   end
 
   let(:project) do
     double(
       :project,
-      import_url: 'foo.git',
-      import_source: 'foo/bar',
-      repository_storage: 'foo',
-      disk_path: 'foo',
+      import_url: "foo.git",
+      import_source: "foo/bar",
+      repository_storage: "foo",
+      disk_path: "foo",
       repository: repository,
       create_wiki: true,
       import_state: import_state,
-      full_path: 'group/foo',
+      full_path: "group/foo",
       lfs_enabled?: true,
       wiki: wiki
     )
@@ -39,13 +39,13 @@ describe Gitlab::GithubImport::Importer::RepositoryImporter do
     allow(importer).to receive(:gitlab_shell).and_return(shell_adapter)
   end
 
-  describe '#import_wiki?' do
-    it 'returns true if the wiki should be imported' do
+  describe "#import_wiki?" do
+    it "returns true if the wiki should be imported" do
       repo = double(:repo, has_wiki: true)
 
       expect(client)
         .to receive(:repository)
-        .with('foo/bar')
+        .with("foo/bar")
         .and_return(repo)
 
       expect(project)
@@ -59,23 +59,23 @@ describe Gitlab::GithubImport::Importer::RepositoryImporter do
       expect(importer.import_wiki?).to be(true)
     end
 
-    it 'returns false if the GitHub wiki is disabled' do
+    it "returns false if the GitHub wiki is disabled" do
       repo = double(:repo, has_wiki: false)
 
       expect(client)
         .to receive(:repository)
-        .with('foo/bar')
+        .with("foo/bar")
         .and_return(repo)
 
       expect(importer.import_wiki?).to eq(false)
     end
 
-    it 'returns false if the wiki has already been imported' do
+    it "returns false if the wiki has already been imported" do
       repo = double(:repo, has_wiki: true)
 
       expect(client)
         .to receive(:repository)
-        .with('foo/bar')
+        .with("foo/bar")
         .and_return(repo)
 
       expect(project)
@@ -86,8 +86,8 @@ describe Gitlab::GithubImport::Importer::RepositoryImporter do
     end
   end
 
-  describe '#execute' do
-    it 'imports the repository and wiki' do
+  describe "#execute" do
+    it "imports the repository and wiki" do
       expect(project)
         .to receive(:empty_repo?)
         .and_return(true)
@@ -110,7 +110,7 @@ describe Gitlab::GithubImport::Importer::RepositoryImporter do
       expect(importer.execute).to eq(true)
     end
 
-    it 'does not import the repository if it already exists' do
+    it "does not import the repository if it already exists" do
       expect(project)
         .to receive(:empty_repo?)
         .and_return(false)
@@ -132,7 +132,7 @@ describe Gitlab::GithubImport::Importer::RepositoryImporter do
       expect(importer.execute).to eq(true)
     end
 
-    it 'does not import the wiki if it is disabled' do
+    it "does not import the wiki if it is disabled" do
       expect(project)
         .to receive(:empty_repo?)
         .and_return(true)
@@ -154,7 +154,7 @@ describe Gitlab::GithubImport::Importer::RepositoryImporter do
       expect(importer.execute).to eq(true)
     end
 
-    it 'does not import the wiki if the repository could not be imported' do
+    it "does not import the wiki if the repository could not be imported" do
       expect(project)
         .to receive(:empty_repo?)
         .and_return(true)
@@ -177,19 +177,19 @@ describe Gitlab::GithubImport::Importer::RepositoryImporter do
     end
   end
 
-  describe '#import_repository' do
-    it 'imports the repository' do
+  describe "#import_repository" do
+    it "imports the repository" do
       expect(project)
         .to receive(:ensure_repository)
 
       expect(repository)
         .to receive(:fetch_as_mirror)
-        .with(project.import_url, refmap: Gitlab::GithubImport.refmap, forced: true, remote_name: 'github')
+        .with(project.import_url, refmap: Gitlab::GithubImport.refmap, forced: true, remote_name: "github")
 
       expect(importer.import_repository).to eq(true)
     end
 
-    it 'marks the import as failed when an error was raised' do
+    it "marks the import as failed when an error was raised" do
       expect(project).to receive(:ensure_repository)
         .and_raise(Gitlab::Git::Repository::NoRepository)
 
@@ -201,16 +201,16 @@ describe Gitlab::GithubImport::Importer::RepositoryImporter do
     end
   end
 
-  describe '#import_wiki_repository' do
-    it 'imports the wiki repository' do
+  describe "#import_wiki_repository" do
+    it "imports the wiki repository" do
       expect(importer.gitlab_shell)
         .to receive(:import_repository)
-        .with('foo', 'foo.wiki', 'foo.wiki.git', 'group/foo.wiki')
+        .with("foo", "foo.wiki", "foo.wiki.git", "group/foo.wiki")
 
       expect(importer.import_wiki_repository).to eq(true)
     end
 
-    it 'marks the import as failed and creates an empty repo if an error was raised' do
+    it "marks the import as failed and creates an empty repo if an error was raised" do
       expect(importer.gitlab_shell)
         .to receive(:import_repository)
         .and_raise(Gitlab::Shell::Error)
@@ -226,16 +226,16 @@ describe Gitlab::GithubImport::Importer::RepositoryImporter do
     end
   end
 
-  describe '#fail_import' do
-    it 'marks the import as failed' do
-      expect(project.import_state).to receive(:mark_as_failed).with('foo')
+  describe "#fail_import" do
+    it "marks the import as failed" do
+      expect(project.import_state).to receive(:mark_as_failed).with("foo")
 
-      expect(importer.fail_import('foo')).to eq(false)
+      expect(importer.fail_import("foo")).to eq(false)
     end
   end
 
-  describe '#update_clone_time' do
-    it 'sets the timestamp for when the cloning process finished' do
+  describe "#update_clone_time" do
+    it "sets the timestamp for when the cloning process finished" do
       Timecop.freeze do
         expect(project)
           .to receive(:update_column)

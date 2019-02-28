@@ -3,12 +3,12 @@ class ScheduleMergeRequestDiffMigrations < ActiveRecord::Migration[4.2]
 
   DOWNTIME = false
   BATCH_SIZE = 2500
-  MIGRATION = 'DeserializeMergeRequestDiffsAndCommits'
+  MIGRATION = "DeserializeMergeRequestDiffsAndCommits"
 
   disable_ddl_transaction!
 
   class MergeRequestDiff < ActiveRecord::Base
-    self.table_name = 'merge_request_diffs'
+    self.table_name = "merge_request_diffs"
 
     include ::EachBatch
   end
@@ -19,10 +19,10 @@ class ScheduleMergeRequestDiffMigrations < ActiveRecord::Migration[4.2]
   #
   # On staging, plucking the IDs themselves takes 5 seconds.
   def up
-    non_empty = 'st_commits IS NOT NULL OR st_diffs IS NOT NULL'
+    non_empty = "st_commits IS NOT NULL OR st_diffs IS NOT NULL"
 
     MergeRequestDiff.where(non_empty).each_batch(of: BATCH_SIZE) do |relation, index|
-      range = relation.pluck('MIN(id)', 'MAX(id)').first
+      range = relation.pluck("MIN(id)", "MAX(id)").first
 
       BackgroundMigrationWorker.perform_in(index * 5.minutes, MIGRATION, range)
     end

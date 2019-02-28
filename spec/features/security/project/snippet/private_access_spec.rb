@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe "Private Project Snippets Access" do
   include AccessMatchers

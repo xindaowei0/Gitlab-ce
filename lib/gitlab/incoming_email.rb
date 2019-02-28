@@ -2,9 +2,9 @@
 
 module Gitlab
   module IncomingEmail
-    UNSUBSCRIBE_SUFFIX        = '-unsubscribe'.freeze
-    UNSUBSCRIBE_SUFFIX_LEGACY = '+unsubscribe'.freeze
-    WILDCARD_PLACEHOLDER      = '%{key}'.freeze
+    UNSUBSCRIBE_SUFFIX        = "-unsubscribe"
+    UNSUBSCRIBE_SUFFIX_LEGACY = "+unsubscribe"
+    WILDCARD_PLACEHOLDER      = "%{key}"
 
     class << self
       def enabled?
@@ -12,7 +12,7 @@ module Gitlab
       end
 
       def supports_wildcard?
-        config.address && config.address.include?(WILDCARD_PLACEHOLDER)
+        config.address&.include?(WILDCARD_PLACEHOLDER)
       end
 
       def supports_issue_creation?
@@ -60,7 +60,7 @@ module Gitlab
         return nil unless wildcard_address
 
         regex = Regexp.escape(wildcard_address)
-        regex = regex.sub(Regexp.escape(WILDCARD_PLACEHOLDER), '(.+)')
+        regex = regex.sub(Regexp.escape(WILDCARD_PLACEHOLDER), "(.+)")
         Regexp.new(/\A#{regex}\z/).freeze
       end
     end

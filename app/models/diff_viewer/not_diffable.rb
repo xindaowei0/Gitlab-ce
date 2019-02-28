@@ -5,7 +5,7 @@ module DiffViewer
     include Simple
     include Static
 
-    self.partial_name = 'not_diffable'
+    self.partial_name = "not_diffable"
     self.binary = true
   end
 end

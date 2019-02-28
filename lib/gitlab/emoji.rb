@@ -21,7 +21,7 @@ module Gitlab
     end
 
     def emojis_aliases
-      @emoji_aliases ||= JSON.parse(File.read(Rails.root.join('fixtures', 'emojis', 'aliases.json')))
+      @emoji_aliases ||= JSON.parse(File.read(Rails.root.join("fixtures", "emojis", "aliases.json")))
     end
 
     def emoji_filename(name)
@@ -52,17 +52,17 @@ module Gitlab
 
       data = {
         name: emoji_name,
-        unicode_version: emoji_unicode_version(emoji_name)
+        unicode_version: emoji_unicode_version(emoji_name),
       }
 
-      ActionController::Base.helpers.content_tag('gl-emoji', emoji_info['moji'], title: emoji_info['description'], data: data)
+      ActionController::Base.helpers.content_tag("gl-emoji", emoji_info["moji"], title: emoji_info["description"], data: data)
     end
 
     private
 
     def emoji_unicode_versions_by_name
       @emoji_unicode_versions_by_name ||=
-        JSON.parse(File.read(Rails.root.join('fixtures', 'emojis', 'emoji-unicode-version-map.json')))
+        JSON.parse(File.read(Rails.root.join("fixtures", "emojis", "emoji-unicode-version-map.json")))
     end
   end
 end

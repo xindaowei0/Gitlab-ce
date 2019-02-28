@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'CycleAnalytics#code' do
+describe "CycleAnalytics#code" do
   extend CycleAnalyticsHelpers::TestGeneration
 
   let(:project) { create(:project, :repository) }
@@ -8,22 +8,23 @@ describe 'CycleAnalytics#code' do
   let(:user) { create(:user, :admin) }
   subject { CycleAnalytics.new(project, from: from_date) }
 
-  context 'with deployment' do
+  context "with deployment" do
     generate_cycle_analytics_spec(
       phase: :code,
-      data_fn: -> (context) { { issue: context.create(:issue, project: context.project) } },
+      data_fn: ->(context) { {issue: context.create(:issue, project: context.project)} },
       start_time_conditions: [["issue mentioned in a commit",
-                               -> (context, data) do
+                               ->(context, data) do
                                  context.create_commit_referencing_issue(data[:issue])
-                               end]],
+                               end,]],
       end_time_conditions: [["merge request that closes issue is created",
-                             -> (context, data) do
+                             ->(context, data) do
                                context.create_merge_request_closing_issue(context.user, context.project, data[:issue])
-                             end]],
-      post_fn: -> (context, data) do
+                             end,]],
+      post_fn: ->(context, data) do
         context.merge_merge_requests_closing_issue(context.user, context.project, data[:issue])
         context.deploy_master(context.user, context.project)
-      end)
+      end
+    )
 
     context "when a regular merge request (that doesn't close the issue) is created" do
       it "returns nil" do
@@ -40,21 +41,22 @@ describe 'CycleAnalytics#code' do
     end
   end
 
-  context 'without deployment' do
+  context "without deployment" do
     generate_cycle_analytics_spec(
       phase: :code,
-      data_fn: -> (context) { { issue: context.create(:issue, project: context.project) } },
+      data_fn: ->(context) { {issue: context.create(:issue, project: context.project)} },
       start_time_conditions: [["issue mentioned in a commit",
-                               -> (context, data) do
+                               ->(context, data) do
                                  context.create_commit_referencing_issue(data[:issue])
-                               end]],
+                               end,]],
       end_time_conditions: [["merge request that closes issue is created",
-                             -> (context, data) do
+                             ->(context, data) do
                                context.create_merge_request_closing_issue(context.user, context.project, data[:issue])
-                             end]],
-      post_fn: -> (context, data) do
+                             end,]],
+      post_fn: ->(context, data) do
         context.merge_merge_requests_closing_issue(context.user, context.project, data[:issue])
-      end)
+      end
+    )
 
     context "when a regular merge request (that doesn't close the issue) is created" do
       it "returns nil" do

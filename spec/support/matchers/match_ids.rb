@@ -7,7 +7,7 @@ RSpec::Matchers.define :match_ids do |*expected|
   end
 
   description do
-    'matches elements by ids'
+    "matches elements by ids"
   end
 
   failure_message do

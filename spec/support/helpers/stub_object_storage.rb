@@ -1,12 +1,12 @@
 module StubObjectStorage
   def stub_object_storage_uploader(
-        config:,
-        uploader:,
-        remote_directory:,
-        enabled: true,
-        proxy_download: false,
-        background_upload: false,
-        direct_upload: false
+    config:,
+    uploader:,
+    remote_directory:,
+    enabled: true,
+    proxy_download: false,
+    background_upload: false,
+    direct_upload: false
   )
     allow(config).to receive(:enabled) { enabled }
     allow(config).to receive(:proxy_download) { proxy_download }
@@ -23,43 +23,41 @@ module StubObjectStorage
     Fog.mock!
 
     ::Fog::Storage.new(connection_params).tap do |connection|
-      begin
-        connection.directories.create(key: remote_directory)
+      connection.directories.create(key: remote_directory)
 
-        # Cleanup remaining files
-        connection.directories.each do |directory|
-          directory.files.map(&:destroy)
-        end
-      rescue Excon::Error::Conflict
+      # Cleanup remaining files
+      connection.directories.each do |directory|
+        directory.files.map(&:destroy)
       end
+    rescue Excon::Error::Conflict
     end
   end
 
   def stub_artifacts_object_storage(**params)
     stub_object_storage_uploader(config: Gitlab.config.artifacts.object_store,
                                  uploader: JobArtifactUploader,
-                                 remote_directory: 'artifacts',
+                                 remote_directory: "artifacts",
                                  **params)
   end
 
   def stub_external_diffs_object_storage(uploader = described_class, **params)
     stub_object_storage_uploader(config: Gitlab.config.external_diffs.object_store,
                                  uploader: uploader,
-                                 remote_directory: 'external_diffs',
+                                 remote_directory: "external_diffs",
                                  **params)
   end
 
   def stub_lfs_object_storage(**params)
     stub_object_storage_uploader(config: Gitlab.config.lfs.object_store,
                                  uploader: LfsObjectUploader,
-                                 remote_directory: 'lfs-objects',
+                                 remote_directory: "lfs-objects",
                                  **params)
   end
 
   def stub_uploads_object_storage(uploader = described_class, **params)
     stub_object_storage_uploader(config: Gitlab.config.uploads.object_store,
                                  uploader: uploader,
-                                 remote_directory: 'uploads',
+                                 remote_directory: "uploads",
                                  **params)
   end
 

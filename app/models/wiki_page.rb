@@ -11,11 +11,11 @@ class WikiPage
   extend ActiveModel::Naming
 
   def self.primary_key
-    'slug'
+    "slug"
   end
 
   def self.model_name
-    ActiveModel::Name.new(self, nil, 'wiki')
+    ActiveModel::Name.new(self, nil, "wiki")
   end
 
   # Sorts and groups pages by directory.
@@ -30,18 +30,18 @@ class WikiPage
 
     pages.sort_by { |page| [page.directory, page.slug] }
       .group_by(&:directory)
-      .map do |dir, pages|
+      .map { |dir, pages|
         if dir.present?
           WikiDirectory.new(dir, pages)
         else
           pages
         end
-      end
+      }
       .flatten
   end
 
   def self.unhyphenize(name)
-    name.gsub(/-+/, ' ')
+    name.gsub(/-+/, " ")
   end
 
   def to_key
@@ -83,10 +83,10 @@ class WikiPage
     end
   end
 
-  alias_method :to_param, :slug
+  alias to_param slug
 
   def human_title
-    return 'Home' if title == 'home'
+    return "Home" if title == "home"
 
     title
   end
@@ -256,7 +256,7 @@ class WikiPage
   # Relative path to the partial to be used when rendering collections
   # of this object.
   def to_partial_path
-    'projects/wikis/wiki_page'
+    "projects/wikis/wiki_page"
   end
 
   def id
@@ -286,8 +286,8 @@ class WikiPage
     current_dirname = File.dirname(title)
 
     if @page.present?
-      return title[1..-1] if current_dirname == '/'
-      return File.join([directory.presence, title].compact) if current_dirname == '.'
+      return title[1..-1] if current_dirname == "/"
+      return File.join([directory.presence, title].compact) if current_dirname == "."
     end
 
     title

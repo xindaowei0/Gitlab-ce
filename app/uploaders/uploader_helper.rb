@@ -9,7 +9,7 @@ module UploaderHelper
   def extension_match?(extensions)
     return false unless file
 
-    extension = file.try(:extension) || File.extname(file.path).delete('.')
+    extension = file.try(:extension) || File.extname(file.path).delete(".")
     extensions.include?(extension.downcase)
   end
 end

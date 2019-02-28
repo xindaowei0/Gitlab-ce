@@ -4,7 +4,7 @@ class StuckCiJobsWorker
   include ApplicationWorker
   include CronjobQueue
 
-  EXCLUSIVE_LEASE_KEY = 'stuck_ci_builds_worker_lease'.freeze
+  EXCLUSIVE_LEASE_KEY = "stuck_ci_builds_worker_lease"
 
   BUILD_RUNNING_OUTDATED_TIMEOUT = 1.hour
   BUILD_PENDING_OUTDATED_TIMEOUT = 1.day
@@ -16,10 +16,10 @@ class StuckCiJobsWorker
 
     Rails.logger.info "#{self.class}: Cleaning stuck builds"
 
-    drop :running, BUILD_RUNNING_OUTDATED_TIMEOUT, 'ci_builds.updated_at < ?', :stuck_or_timeout_failure
-    drop :pending, BUILD_PENDING_OUTDATED_TIMEOUT, 'ci_builds.updated_at < ?', :stuck_or_timeout_failure
-    drop :scheduled, BUILD_SCHEDULED_OUTDATED_TIMEOUT, 'scheduled_at IS NOT NULL AND scheduled_at < ?', :stale_schedule
-    drop_stuck :pending, BUILD_PENDING_STUCK_TIMEOUT, 'ci_builds.updated_at < ?', :stuck_or_timeout_failure
+    drop :running, BUILD_RUNNING_OUTDATED_TIMEOUT, "ci_builds.updated_at < ?", :stuck_or_timeout_failure
+    drop :pending, BUILD_PENDING_OUTDATED_TIMEOUT, "ci_builds.updated_at < ?", :stuck_or_timeout_failure
+    drop :scheduled, BUILD_SCHEDULED_OUTDATED_TIMEOUT, "scheduled_at IS NOT NULL AND scheduled_at < ?", :stale_schedule
+    drop_stuck :pending, BUILD_PENDING_STUCK_TIMEOUT, "ci_builds.updated_at < ?", :stuck_or_timeout_failure
 
     remove_lease
   end

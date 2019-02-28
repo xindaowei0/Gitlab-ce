@@ -5,7 +5,7 @@ module DiffViewer
     include Simple
     include ServerSide
 
-    self.partial_name = 'text'
+    self.partial_name = "text"
     self.binary = false
 
     # Since the text diff viewer doesn't render the old and new blobs in full,

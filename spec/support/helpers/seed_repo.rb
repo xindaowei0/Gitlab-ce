@@ -45,7 +45,7 @@ module SeedRepo
     FILES_COUNT      = 2
     C_FILE_PATH      = "files/ruby".freeze
     C_FILES          = ["popen.rb", "regex.rb", "version_info.rb"].freeze
-    BLOB_FILE        = %{%h3= @key.title\n%hr\n%pre= @key.key\n.actions\n  = link_to 'Remove', @key, :confirm => 'Are you sure?', :method => :delete, :class => \"btn danger delete-key\"\n\n\n}.freeze
+    BLOB_FILE        = %(%h3= @key.title\n%hr\n%pre= @key.key\n.actions\n  = link_to 'Remove', @key, :confirm => 'Are you sure?', :method => :delete, :class => \"btn danger delete-key\"\n\n\n).freeze
     BLOB_FILE_PATH   = "app/views/keys/show.html.haml".freeze
   end
 
@@ -111,44 +111,44 @@ module SeedRepo
   module RubyBlob
     ID = "7e3e39ebb9b2bf433b4ad17313770fbe4051649c".freeze
     NAME = "popen.rb".freeze
-    CONTENT = <<-eos.freeze
-require 'fileutils'
-require 'open3'
+    CONTENT = <<~eos.freeze
+      require 'fileutils'
+      require 'open3'
 
-module Popen
-  extend self
+      module Popen
+        extend self
 
-  def popen(cmd, path=nil)
-    unless cmd.is_a?(Array)
-      raise RuntimeError, "System commands must be given as an array of strings"
-    end
+        def popen(cmd, path=nil)
+          unless cmd.is_a?(Array)
+            raise RuntimeError, "System commands must be given as an array of strings"
+          end
 
-    path ||= Dir.pwd
+          path ||= Dir.pwd
 
-    vars = {
-      "PWD" => path
-    }
+          vars = {
+            "PWD" => path
+          }
 
-    options = {
-      chdir: path
-    }
+          options = {
+            chdir: path
+          }
 
-    unless File.directory?(path)
-      FileUtils.mkdir_p(path)
-    end
+          unless File.directory?(path)
+            FileUtils.mkdir_p(path)
+          end
 
-    @cmd_output = ""
-    @cmd_status = 0
+          @cmd_output = ""
+          @cmd_status = 0
 
-    Open3.popen3(vars, *cmd, options) do |stdin, stdout, stderr, wait_thr|
-      @cmd_output << stdout.read
-      @cmd_output << stderr.read
-      @cmd_status = wait_thr.value.exitstatus
-    end
+          Open3.popen3(vars, *cmd, options) do |stdin, stdout, stderr, wait_thr|
+            @cmd_output << stdout.read
+            @cmd_output << stderr.read
+            @cmd_status = wait_thr.value.exitstatus
+          end
 
-    return @cmd_output, @cmd_status
-  end
-end
+          return @cmd_output, @cmd_status
+        end
+      end
     eos
   end
 end

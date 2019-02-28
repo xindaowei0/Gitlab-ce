@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Groups::SharedProjectsController do
   def get_shared_projects(params = {})
@@ -22,14 +22,14 @@ describe Groups::SharedProjectsController do
     shared_project
   end
 
-  let(:json_project_ids) { json_response.map { |project_info| project_info['id'] } }
+  let(:json_project_ids) { json_response.map { |project_info| project_info["id"] } }
 
   before do
     sign_in(user)
   end
 
-  describe 'GET #index' do
-    it 'returns only projects shared with the group' do
+  describe "GET #index" do
+    it "returns only projects shared with the group" do
       create(:project, namespace: group)
 
       get_shared_projects
@@ -37,26 +37,26 @@ describe Groups::SharedProjectsController do
       expect(json_project_ids).to contain_exactly(shared_project.id)
     end
 
-    it 'allows filtering shared projects' do
+    it "allows filtering shared projects" do
       project = create(:project, namespace: user.namespace, name: "Searching for")
       share_project(project)
 
-      get_shared_projects(filter: 'search')
+      get_shared_projects(filter: "search")
 
       expect(json_project_ids).to contain_exactly(project.id)
     end
 
-    it 'allows sorting projects' do
-      shared_project.update!(name: 'bbb')
-      second_project = create(:project, namespace: user.namespace, name: 'aaaa')
+    it "allows sorting projects" do
+      shared_project.update!(name: "bbb")
+      second_project = create(:project, namespace: user.namespace, name: "aaaa")
       share_project(second_project)
 
-      get_shared_projects(sort: 'name_asc')
+      get_shared_projects(sort: "name_asc")
 
       expect(json_project_ids).to eq([second_project.id, shared_project.id])
     end
 
-    it 'does not include archived projects' do
+    it "does not include archived projects" do
       archived_project = create(:project, :archived, namespace: user.namespace)
       share_project(archived_project)
 

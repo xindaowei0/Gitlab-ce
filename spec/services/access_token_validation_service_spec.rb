@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe AccessTokenValidationService do
   describe ".include_any_scope?" do
@@ -32,7 +32,7 @@ describe AccessTokenValidationService do
       expect(described_class.new(token, request: request).include_any_scope?(scopes)).to be(true)
     end
 
-    it 'returns true if the list of required scopes is blank' do
+    it "returns true if the list of required scopes is blank" do
       token = double("token", scopes: [])
       scopes = []
 

@@ -11,11 +11,11 @@ module Gitlab
             # If the `#authorize` call is used on multiple classes, we add the
             # permissions specified on a subclass, to the ones that were specified
             # on it's superclass.
-            @required_permissions ||= if self.respond_to?(:superclass) && superclass.respond_to?(:required_permissions)
-                                        superclass.required_permissions.dup
-                                      else
-                                        []
-                                      end
+            @required_permissions ||= if respond_to?(:superclass) && superclass.respond_to?(:required_permissions)
+              superclass.required_permissions.dup
+            else
+              []
+            end
           end
 
           def authorize(*permissions)
@@ -43,7 +43,7 @@ module Gitlab
         def authorize!(object)
           unless authorized?(object)
             raise Gitlab::Graphql::Errors::ResourceNotAvailable,
-                  "The resource that you are attempting to access does not exist or you don't have permission to perform this action"
+              "The resource that you are attempting to access does not exist or you don't have permission to perform this action"
           end
         end
 

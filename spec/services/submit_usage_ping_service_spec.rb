@@ -1,12 +1,12 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe SubmitUsagePingService do
-  context 'when usage ping is disabled' do
+  context "when usage ping is disabled" do
     before do
       stub_application_setting(usage_ping_enabled: false)
     end
 
-    it 'does not run' do
+    it "does not run" do
       expect(HTTParty).not_to receive(:post)
 
       result = subject.execute
@@ -15,12 +15,12 @@ describe SubmitUsagePingService do
     end
   end
 
-  context 'when usage ping is enabled' do
+  context "when usage ping is enabled" do
     before do
       stub_application_setting(usage_ping_enabled: true)
     end
 
-    it 'sends a POST request' do
+    it "sends a POST request" do
       response = stub_response(without_conv_index_params)
 
       subject.execute
@@ -28,7 +28,7 @@ describe SubmitUsagePingService do
       expect(response).to have_been_requested
     end
 
-    it 'refreshes usage data statistics before submitting' do
+    it "refreshes usage data statistics before submitting" do
       stub_response(without_conv_index_params)
 
       expect(Gitlab::UsageData).to receive(:to_json)
@@ -38,7 +38,7 @@ describe SubmitUsagePingService do
       subject.execute
     end
 
-    it 'saves conversational development index data from the response' do
+    it "saves conversational development index data from the response" do
       stub_response(with_conv_index_params)
 
       expect { subject.execute }
@@ -53,7 +53,7 @@ describe SubmitUsagePingService do
 
   def without_conv_index_params
     {
-      conv_index: {}
+      conv_index: {},
     }
   end
 
@@ -91,15 +91,15 @@ describe SubmitUsagePingService do
         leader_service_desk_issues: 15.8,
         instance_service_desk_issues: 15.1,
 
-        non_existing_column: 'value'
-      }
+        non_existing_column: "value",
+      },
     }
   end
 
   def stub_response(body)
-    stub_request(:post, 'https://version.gitlab.com/usage_data')
+    stub_request(:post, "https://version.gitlab.com/usage_data")
       .to_return(
-        headers: { 'Content-Type' => 'application/json' },
+        headers: {"Content-Type" => "application/json"},
         body: body.to_json
       )
   end

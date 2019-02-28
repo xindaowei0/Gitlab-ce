@@ -20,7 +20,7 @@ module StubGitlabCalls
     allow_any_instance_of(Ci::Pipeline).to receive(:ci_yaml_file) { ci_yaml }
   end
 
-  def stub_repository_ci_yaml_file(sha:, path: '.gitlab-ci.yml')
+  def stub_repository_ci_yaml_file(sha:, path: ".gitlab-ci.yml")
     allow_any_instance_of(Repository)
       .to receive(:gitlab_ci_yml_for).with(sha, path)
       .and_return(gitlab_ci_yaml)
@@ -33,7 +33,7 @@ module StubGitlabCalls
   def stub_container_registry_config(registry_settings)
     allow(Gitlab.config.registry).to receive_messages(registry_settings)
     allow(Auth::ContainerRegistryAuthenticationService)
-      .to receive(:full_access_token).and_return('token')
+      .to receive(:full_access_token).and_return("token")
   end
 
   def stub_container_registry_tags(repository: :any, tags: [], with_manifest: false)
@@ -41,15 +41,15 @@ module StubGitlabCalls
 
     allow_any_instance_of(ContainerRegistry::Client)
       .to receive(:repository_tags).with(repository)
-      .and_return({ 'tags' => tags })
+      .and_return({"tags" => tags})
 
     if with_manifest
       tags.each do |tag|
         allow_any_instance_of(ContainerRegistry::Client)
           .to receive(:repository_tag_digest)
           .with(repository, tag)
-          .and_return('sha256:4c8e63ca4cb663ce6c688cb06f1c3' \
-                      '72b088dac5b6d7ad7d49cd620d85cf72a15')
+          .and_return("sha256:4c8e63ca4cb663ce6c688cb06f1c3" \
+                      "72b088dac5b6d7ad7d49cd620d85cf72a15")
       end
 
       allow_any_instance_of(ContainerRegistry::Client)
@@ -57,7 +57,7 @@ module StubGitlabCalls
         .and_return(stub_container_registry_tag_manifest_content)
 
       allow_any_instance_of(ContainerRegistry::Client)
-        .to receive(:blob).with(repository, anything, 'application/octet-stream')
+        .to receive(:blob).with(repository, anything, "application/octet-stream")
         .and_return(stub_container_registry_blob_content)
     end
   end
@@ -71,13 +71,13 @@ module StubGitlabCalls
   private
 
   def stub_container_registry_tag_manifest_content
-    fixture_path = 'spec/fixtures/container_registry/tag_manifest.json'
+    fixture_path = "spec/fixtures/container_registry/tag_manifest.json"
 
     JSON.parse(File.read(Rails.root + fixture_path))
   end
 
   def stub_container_registry_blob_content
-    fixture_path = 'spec/fixtures/container_registry/config_blob.json'
+    fixture_path = "spec/fixtures/container_registry/config_blob.json"
 
     File.read(Rails.root + fixture_path)
   end
@@ -87,49 +87,49 @@ module StubGitlabCalls
   end
 
   def stub_user
-    f = File.read(Rails.root.join('spec/support/gitlab_stubs/user.json'))
+    f = File.read(Rails.root.join("spec/support/gitlab_stubs/user.json"))
 
     stub_request(:get, "#{gitlab_url}api/v4/user?private_token=Wvjy2Krpb7y8xi93owUz")
-      .with(headers: { 'Content-Type' => 'application/json' })
-      .to_return(status: 200, body: f, headers: { 'Content-Type' => 'application/json' })
+      .with(headers: {"Content-Type" => "application/json"})
+      .to_return(status: 200, body: f, headers: {"Content-Type" => "application/json"})
 
     stub_request(:get, "#{gitlab_url}api/v4/user?access_token=some_token")
-      .with(headers: { 'Content-Type' => 'application/json' })
-      .to_return(status: 200, body: f, headers: { 'Content-Type' => 'application/json' })
+      .with(headers: {"Content-Type" => "application/json"})
+      .to_return(status: 200, body: f, headers: {"Content-Type" => "application/json"})
   end
 
   def stub_project_8
-    data = File.read(Rails.root.join('spec/support/gitlab_stubs/project_8.json'))
+    data = File.read(Rails.root.join("spec/support/gitlab_stubs/project_8.json"))
     allow_any_instance_of(Network).to receive(:project).and_return(JSON.parse(data))
   end
 
   def stub_project_8_hooks
-    data = File.read(Rails.root.join('spec/support/gitlab_stubs/project_8_hooks.json'))
+    data = File.read(Rails.root.join("spec/support/gitlab_stubs/project_8_hooks.json"))
     allow_any_instance_of(Network).to receive(:project_hooks).and_return(JSON.parse(data))
   end
 
   def stub_projects
-    f = File.read(Rails.root.join('spec/support/gitlab_stubs/projects.json'))
+    f = File.read(Rails.root.join("spec/support/gitlab_stubs/projects.json"))
 
     stub_request(:get, "#{gitlab_url}api/v4/projects.json?archived=false&ci_enabled_first=true&private_token=Wvjy2Krpb7y8xi93owUz")
-      .with(headers: { 'Content-Type' => 'application/json' })
-      .to_return(status: 200, body: f, headers: { 'Content-Type' => 'application/json' })
+      .with(headers: {"Content-Type" => "application/json"})
+      .to_return(status: 200, body: f, headers: {"Content-Type" => "application/json"})
   end
 
   def stub_projects_owned
     stub_request(:get, "#{gitlab_url}api/v4/projects?owned=true&archived=false&ci_enabled_first=true&private_token=Wvjy2Krpb7y8xi93owUz")
-      .with(headers: { 'Content-Type' => 'application/json' })
+      .with(headers: {"Content-Type" => "application/json"})
       .to_return(status: 200, body: "", headers: {})
   end
 
   def stub_ci_enable
     stub_request(:put, "#{gitlab_url}api/v4/projects/2/services/gitlab-ci.json?private_token=Wvjy2Krpb7y8xi93owUz")
-      .with(headers: { 'Content-Type' => 'application/json' })
+      .with(headers: {"Content-Type" => "application/json"})
       .to_return(status: 200, body: "", headers: {})
   end
 
   def project_hash_array
-    f = File.read(Rails.root.join('spec/support/gitlab_stubs/projects.json'))
+    f = File.read(Rails.root.join("spec/support/gitlab_stubs/projects.json"))
     JSON.parse f
   end
 end

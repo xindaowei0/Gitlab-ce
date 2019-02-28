@@ -108,7 +108,7 @@ module Gitlab
         .recursive(ancestors.to_arel, descendants.to_arel)
         .from_union([
           model.unscoped.from(ancestors_table),
-          model.unscoped.from(descendants_table)
+          model.unscoped.from(descendants_table),
         ])
 
       read_only(relation)

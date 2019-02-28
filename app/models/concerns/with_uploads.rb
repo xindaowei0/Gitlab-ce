@@ -23,12 +23,12 @@ module WithUploads
   # Currently there is no simple way how to select only not-mounted
   # uploads, it should be all FileUploaders so we select them by
   # `uploader` class
-  FILE_UPLOADERS = %w(PersonalFileUploader NamespaceFileUploader FileUploader).freeze
+  FILE_UPLOADERS = %w[PersonalFileUploader NamespaceFileUploader FileUploader].freeze
 
   included do
     has_many :uploads, as: :model
     has_many :file_uploads, -> { where(uploader: FILE_UPLOADERS) },
-      class_name: 'Upload', as: :model,
+      class_name: "Upload", as: :model,
       dependent: :delete_all # rubocop:disable Cop/ActiveRecordDependent
 
     use_fast_destroy :file_uploads

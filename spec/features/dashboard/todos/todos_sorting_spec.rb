@@ -1,24 +1,24 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'Dashboard > User sorts todos' do
+describe "Dashboard > User sorts todos" do
   let(:user)    { create(:user) }
   let(:project) { create(:project) }
 
-  let(:label_1) { create(:label, title: 'label_1', project: project, priority: 1) }
-  let(:label_2) { create(:label, title: 'label_2', project: project, priority: 2) }
-  let(:label_3) { create(:label, title: 'label_3', project: project, priority: 3) }
+  let(:label_1) { create(:label, title: "label_1", project: project, priority: 1) }
+  let(:label_2) { create(:label, title: "label_2", project: project, priority: 2) }
+  let(:label_3) { create(:label, title: "label_3", project: project, priority: 3) }
 
   before do
     project.add_developer(user)
   end
 
-  context 'sort options' do
-    let(:issue_1) { create(:issue, title: 'issue_1', project: project) }
-    let(:issue_2) { create(:issue, title: 'issue_2', project: project) }
-    let(:issue_3) { create(:issue, title: 'issue_3', project: project) }
-    let(:issue_4) { create(:issue, title: 'issue_4', project: project) }
+  context "sort options" do
+    let(:issue_1) { create(:issue, title: "issue_1", project: project) }
+    let(:issue_2) { create(:issue, title: "issue_2", project: project) }
+    let(:issue_3) { create(:issue, title: "issue_3", project: project) }
+    let(:issue_4) { create(:issue, title: "issue_4", project: project) }
 
-    let!(:merge_request_1) { create(:merge_request, source_project: project, title: 'merge_request_1') }
+    let!(:merge_request_1) { create(:merge_request, source_project: project, title: "merge_request_1") }
 
     before do
       create(:todo, user: user, project: project, target: issue_4, created_at: 5.hours.ago)
@@ -36,44 +36,44 @@ describe 'Dashboard > User sorts todos' do
       visit dashboard_todos_path
     end
 
-    it 'sorts with oldest created todos first' do
-      click_link 'Last created'
+    it "sorts with oldest created todos first" do
+      click_link "Last created"
 
-      results_list = page.find('.todos-list')
-      expect(results_list.all('p')[0]).to have_content('merge_request_1')
-      expect(results_list.all('p')[1]).to have_content('issue_1')
-      expect(results_list.all('p')[2]).to have_content('issue_3')
-      expect(results_list.all('p')[3]).to have_content('issue_2')
-      expect(results_list.all('p')[4]).to have_content('issue_4')
+      results_list = page.find(".todos-list")
+      expect(results_list.all("p")[0]).to have_content("merge_request_1")
+      expect(results_list.all("p")[1]).to have_content("issue_1")
+      expect(results_list.all("p")[2]).to have_content("issue_3")
+      expect(results_list.all("p")[3]).to have_content("issue_2")
+      expect(results_list.all("p")[4]).to have_content("issue_4")
     end
 
-    it 'sorts with newest created todos first' do
-      click_link 'Oldest created'
+    it "sorts with newest created todos first" do
+      click_link "Oldest created"
 
-      results_list = page.find('.todos-list')
-      expect(results_list.all('p')[0]).to have_content('issue_4')
-      expect(results_list.all('p')[1]).to have_content('issue_2')
-      expect(results_list.all('p')[2]).to have_content('issue_3')
-      expect(results_list.all('p')[3]).to have_content('issue_1')
-      expect(results_list.all('p')[4]).to have_content('merge_request_1')
+      results_list = page.find(".todos-list")
+      expect(results_list.all("p")[0]).to have_content("issue_4")
+      expect(results_list.all("p")[1]).to have_content("issue_2")
+      expect(results_list.all("p")[2]).to have_content("issue_3")
+      expect(results_list.all("p")[3]).to have_content("issue_1")
+      expect(results_list.all("p")[4]).to have_content("merge_request_1")
     end
 
-    it 'sorts by label priority' do
-      click_link 'Label priority'
+    it "sorts by label priority" do
+      click_link "Label priority"
 
-      results_list = page.find('.todos-list')
-      expect(results_list.all('p')[0]).to have_content('issue_3')
-      expect(results_list.all('p')[1]).to have_content('merge_request_1')
-      expect(results_list.all('p')[2]).to have_content('issue_1')
-      expect(results_list.all('p')[3]).to have_content('issue_2')
-      expect(results_list.all('p')[4]).to have_content('issue_4')
+      results_list = page.find(".todos-list")
+      expect(results_list.all("p")[0]).to have_content("issue_3")
+      expect(results_list.all("p")[1]).to have_content("merge_request_1")
+      expect(results_list.all("p")[2]).to have_content("issue_1")
+      expect(results_list.all("p")[3]).to have_content("issue_2")
+      expect(results_list.all("p")[4]).to have_content("issue_4")
     end
   end
 
-  context 'issues and merge requests' do
-    let(:issue_1) { create(:issue, id: 10000, title: 'issue_1', project: project) }
-    let(:issue_2) { create(:issue, id: 10001, title: 'issue_2', project: project) }
-    let(:merge_request_1) { create(:merge_request, id: 10000, title: 'merge_request_1', source_project: project) }
+  context "issues and merge requests" do
+    let(:issue_1) { create(:issue, id: 10000, title: "issue_1", project: project) }
+    let(:issue_2) { create(:issue, id: 10001, title: "issue_2", project: project) }
+    let(:merge_request_1) { create(:merge_request, id: 10000, title: "merge_request_1", source_project: project) }
 
     before do
       issue_1.labels << label_1
@@ -88,12 +88,12 @@ describe 'Dashboard > User sorts todos' do
     end
 
     it "doesn't mix issues and merge requests label priorities" do
-      click_link 'Label priority'
+      click_link "Label priority"
 
-      results_list = page.find('.todos-list')
-      expect(results_list.all('p')[0]).to have_content('issue_1')
-      expect(results_list.all('p')[1]).to have_content('issue_2')
-      expect(results_list.all('p')[2]).to have_content('merge_request_1')
+      results_list = page.find(".todos-list")
+      expect(results_list.all("p")[0]).to have_content("issue_1")
+      expect(results_list.all("p")[1]).to have_content("issue_2")
+      expect(results_list.all("p")[2]).to have_content("merge_request_1")
     end
   end
 end

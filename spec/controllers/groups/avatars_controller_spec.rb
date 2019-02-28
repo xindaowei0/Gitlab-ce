@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Groups::AvatarsController do
   let(:user)  { create(:user) }
@@ -9,8 +9,8 @@ describe Groups::AvatarsController do
     sign_in(user)
   end
 
-  it 'removes avatar from DB calling destroy' do
-    delete :destroy, params: { group_id: group.path }
+  it "removes avatar from DB calling destroy" do
+    delete :destroy, params: {group_id: group.path}
     @group = assigns(:group)
     expect(@group.avatar.present?).to be_falsey
     expect(@group).to be_valid

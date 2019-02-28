@@ -5,7 +5,7 @@ module Ci
     presents :variable
 
     def placeholder
-      'GROUP_VARIABLE'
+      "GROUP_VARIABLE"
     end
 
     def form_path

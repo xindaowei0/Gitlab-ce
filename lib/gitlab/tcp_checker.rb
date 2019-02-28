@@ -39,7 +39,7 @@ module Gitlab
     private
 
     def join_host_port(host, port)
-      host = "[#{host}]" if host.include?(':')
+      host = "[#{host}]" if host.include?(":")
 
       "#{host}:#{port}"
     end

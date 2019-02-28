@@ -34,9 +34,9 @@ module Gitlab
         def extended_statuses
           return @extended_statuses if defined?(@extended_statuses)
 
-          groups = self.class.extended_statuses.map do |group|
+          groups = self.class.extended_statuses.map { |group|
             Array(group).find { |status| status.matches?(@subject, @user) }
-          end
+          }
 
           @extended_statuses = groups.flatten.compact
         end

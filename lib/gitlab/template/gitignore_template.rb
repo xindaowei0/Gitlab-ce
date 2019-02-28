@@ -5,22 +5,22 @@ module Gitlab
     class GitignoreTemplate < BaseTemplate
       class << self
         def extension
-          '.gitignore'
+          ".gitignore"
         end
 
         def categories
           {
-            "Languages" => '',
-            "Global"    => 'Global'
+            "Languages" => "",
+            "Global" => "Global",
           }
         end
 
         def base_dir
-          Rails.root.join('vendor/gitignore')
+          Rails.root.join("vendor/gitignore")
         end
 
         def finder(project = nil)
-          Gitlab::Template::Finders::GlobalTemplateFinder.new(self.base_dir, self.extension, self.categories)
+          Gitlab::Template::Finders::GlobalTemplateFinder.new(base_dir, extension, categories)
         end
       end
     end

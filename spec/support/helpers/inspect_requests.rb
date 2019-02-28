@@ -1,4 +1,4 @@
-require_relative './wait_for_requests'
+require_relative "./wait_for_requests"
 
 module InspectRequests
   extend self

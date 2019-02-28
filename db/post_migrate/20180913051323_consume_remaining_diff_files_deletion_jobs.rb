@@ -7,8 +7,8 @@ class ConsumeRemainingDiffFilesDeletionJobs < ActiveRecord::Migration[4.2]
 
   disable_ddl_transaction!
 
-  MIGRATION = 'ScheduleDiffFilesDeletion'.freeze
-  TMP_INDEX = 'tmp_partial_diff_id_with_files_index'.freeze
+  MIGRATION = "ScheduleDiffFilesDeletion"
+  TMP_INDEX = "tmp_partial_diff_id_with_files_index"
 
   def up
     # Perform any ongoing background migration that might still be scheduled.

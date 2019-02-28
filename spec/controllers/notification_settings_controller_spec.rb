@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe NotificationSettingsController do
   let(:project) { create(:project) }
@@ -9,20 +9,20 @@ describe NotificationSettingsController do
     project.add_developer(user)
   end
 
-  describe '#create' do
-    context 'when not authorized' do
-      it 'redirects to sign in page' do
+  describe "#create" do
+    context "when not authorized" do
+      it "redirects to sign in page" do
         post :create,
-             params: {
-               project_id: project.id,
-               notification_setting: { level: :participating }
-             }
+          params: {
+            project_id: project.id,
+            notification_setting: {level: :participating},
+          }
 
         expect(response).to redirect_to(new_user_session_path)
       end
     end
 
-    context 'when authorized' do
+    context "when authorized" do
       let(:notification_setting) { user.notification_settings_for(source) }
       let(:custom_events) do
         events = {}
@@ -38,15 +38,15 @@ describe NotificationSettingsController do
         sign_in(user)
       end
 
-      context 'for projects' do
+      context "for projects" do
         let(:source) { project }
 
-        it 'creates notification setting' do
+        it "creates notification setting" do
           post :create,
-               params: {
-                 project_id: project.id,
-                 notification_setting: { level: :participating }
-               }
+            params: {
+              project_id: project.id,
+              notification_setting: {level: :participating},
+            }
 
           expect(response.status).to eq 200
           expect(notification_setting.level).to eq("participating")
@@ -55,13 +55,13 @@ describe NotificationSettingsController do
           expect(notification_setting.source_type).to eq("Project")
         end
 
-        context 'with custom settings' do
-          it 'creates notification setting' do
+        context "with custom settings" do
+          it "creates notification setting" do
             post :create,
-                 params: {
-                   project_id: project.id,
-                   notification_setting: { level: :custom }.merge(custom_events)
-                 }
+              params: {
+                project_id: project.id,
+                notification_setting: {level: :custom}.merge(custom_events),
+              }
 
             expect(response.status).to eq 200
             expect(notification_setting.level).to eq("custom")
@@ -73,15 +73,15 @@ describe NotificationSettingsController do
         end
       end
 
-      context 'for groups' do
+      context "for groups" do
         let(:source) { group }
 
-        it 'creates notification setting' do
+        it "creates notification setting" do
           post :create,
-               params: {
-                 namespace_id: group.id,
-                 notification_setting: { level: :watch }
-               }
+            params: {
+              namespace_id: group.id,
+              notification_setting: {level: :watch},
+            }
 
           expect(response.status).to eq 200
           expect(notification_setting.level).to eq("watch")
@@ -90,13 +90,13 @@ describe NotificationSettingsController do
           expect(notification_setting.source_type).to eq("Namespace")
         end
 
-        context 'with custom settings' do
-          it 'creates notification setting' do
+        context "with custom settings" do
+          it "creates notification setting" do
             post :create,
-                 params: {
-                   namespace_id: group.id,
-                   notification_setting: { level: :custom }.merge(custom_events)
-                 }
+              params: {
+                namespace_id: group.id,
+                notification_setting: {level: :custom}.merge(custom_events),
+              }
 
             expect(response.status).to eq 200
             expect(notification_setting.level).to eq("custom")
@@ -109,56 +109,56 @@ describe NotificationSettingsController do
       end
     end
 
-    context 'not authorized' do
+    context "not authorized" do
       let(:private_project) { create(:project, :private) }
 
       before do
         sign_in(user)
       end
 
-      it 'returns 404' do
+      it "returns 404" do
         post :create,
-             params: {
-               project_id: private_project.id,
-               notification_setting: { level: :participating }
-             }
+          params: {
+            project_id: private_project.id,
+            notification_setting: {level: :participating},
+          }
 
         expect(response).to have_gitlab_http_status(404)
       end
     end
   end
 
-  describe '#update' do
+  describe "#update" do
     let(:notification_setting) { user.global_notification_setting }
 
-    context 'when not authorized' do
-      it 'redirects to sign in page' do
+    context "when not authorized" do
+      it "redirects to sign in page" do
         put :update,
-            params: {
-              id: notification_setting,
-              notification_setting: { level: :participating }
-            }
+          params: {
+            id: notification_setting,
+            notification_setting: {level: :participating},
+          }
 
         expect(response).to redirect_to(new_user_session_path)
       end
     end
 
-    context 'when authorized' do
+    context "when authorized" do
       before do
         sign_in(user)
       end
 
-      it 'returns success' do
+      it "returns success" do
         put :update,
-            params: {
-              id: notification_setting,
-              notification_setting: { level: :participating }
-            }
+          params: {
+            id: notification_setting,
+            notification_setting: {level: :participating},
+          }
 
         expect(response.status).to eq 200
       end
 
-      context 'and setting custom notification setting' do
+      context "and setting custom notification setting" do
         let(:custom_events) do
           events = {}
 
@@ -167,31 +167,31 @@ describe NotificationSettingsController do
           end
         end
 
-        it 'returns success' do
+        it "returns success" do
           put :update,
-              params: {
-                id: notification_setting,
-                notification_setting: { level: :participating, events: custom_events }
-              }
+            params: {
+              id: notification_setting,
+              notification_setting: {level: :participating, events: custom_events},
+            }
 
           expect(response.status).to eq 200
         end
       end
     end
 
-    context 'not authorized' do
+    context "not authorized" do
       let(:other_user) { create(:user) }
 
       before do
         sign_in(other_user)
       end
 
-      it 'returns 404' do
+      it "returns 404" do
         put :update,
-            params: {
-              id: notification_setting,
-              notification_setting: { level: :participating }
-            }
+          params: {
+            id: notification_setting,
+            notification_setting: {level: :participating},
+          }
 
         expect(response).to have_gitlab_http_status(404)
       end

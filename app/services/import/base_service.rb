@@ -25,7 +25,7 @@ module Import
     end
 
     def project_save_error(project)
-      project.errors.full_messages.join(', ')
+      project.errors.full_messages.join(", ")
     end
 
     def success(project)

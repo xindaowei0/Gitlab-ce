@@ -3,12 +3,12 @@
 module MembersHelper
   def remove_member_message(member, user: nil)
     user = current_user if defined?(current_user)
-    text = 'Are you sure you want to'
+    text = "Are you sure you want to"
 
     action =
       if member.request?
         if member.user == user
-          'withdraw your access request for'
+          "withdraw your access request for"
         else
           "deny #{member.user.name}'s request to join"
         end
@@ -22,7 +22,7 @@ module MembersHelper
   end
 
   def remove_member_title(member)
-    action = member.request? ? 'Deny access request' : 'Remove user'
+    action = member.request? ? "Deny access request" : "Remove user"
 
     "#{action} from #{source_text(member)}"
   end
@@ -42,8 +42,8 @@ module MembersHelper
   def source_text(member)
     type = member.real_source_type.humanize(capitalize: false)
 
-    return type if member.request? || member.invite? || type != 'group'
+    return type if member.request? || member.invite? || type != "group"
 
-    'group and any subresources'
+    "group and any subresources"
   end
 end

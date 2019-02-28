@@ -1,4 +1,4 @@
-require_relative '../../migration_helpers'
+require_relative "../../migration_helpers"
 
 module RuboCop
   module Cop
@@ -19,9 +19,9 @@ module RuboCop
       class SaferBooleanColumn < RuboCop::Cop::Cop
         include MigrationHelpers
 
-        DEFAULT_OFFENSE = 'Boolean columns on the `%s` table should have a default. You may wish to use `add_column_with_default`.'.freeze
-        NULL_OFFENSE = 'Boolean columns on the `%s` table should disallow nulls.'.freeze
-        DEFAULT_AND_NULL_OFFENSE = 'Boolean columns on the `%s` table should have a default and should disallow nulls. You may wish to use `add_column_with_default`.'.freeze
+        DEFAULT_OFFENSE = "Boolean columns on the `%s` table should have a default. You may wish to use `add_column_with_default`.".freeze
+        NULL_OFFENSE = "Boolean columns on the `%s` table should disallow nulls.".freeze
+        DEFAULT_AND_NULL_OFFENSE = "Boolean columns on the `%s` table should have a default and should disallow nulls. You may wish to use `add_column_with_default`.".freeze
 
         SMALL_TABLES = %i[
           application_settings
@@ -47,12 +47,12 @@ module RuboCop
           nulls_allowed = nulls_allowed?(opts)
 
           offense = if no_default && nulls_allowed
-                      DEFAULT_AND_NULL_OFFENSE
-                    elsif no_default
-                      DEFAULT_OFFENSE
-                    elsif nulls_allowed
-                      NULL_OFFENSE
-                    end
+            DEFAULT_AND_NULL_OFFENSE
+          elsif no_default
+            DEFAULT_OFFENSE
+          elsif nulls_allowed
+            NULL_OFFENSE
+          end
 
           add_offense(node, location: :expression, message: format(offense, table)) if offense
         end
@@ -61,7 +61,7 @@ module RuboCop
           return true unless opts
 
           each_hash_node_pair(opts) do |key, value|
-            break value == 'nil' if key == :default
+            break value == "nil" if key == :default
           end
         end
 
@@ -69,7 +69,7 @@ module RuboCop
           return true unless opts
 
           each_hash_node_pair(opts) do |key, value|
-            break value != 'false' if key == :null
+            break value != "false" if key == :null
           end
         end
 

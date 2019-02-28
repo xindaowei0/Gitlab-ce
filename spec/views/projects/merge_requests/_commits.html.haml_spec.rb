@@ -1,6 +1,6 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'projects/merge_requests/_commits.html.haml' do
+describe "projects/merge_requests/_commits.html.haml" do
   include Devise::Test::ControllerHelpers
   include ProjectForksHelper
 
@@ -16,14 +16,14 @@ describe 'projects/merge_requests/_commits.html.haml' do
   end
 
   before do
-    controller.prepend_view_path('app/views/projects')
+    controller.prepend_view_path("app/views/projects")
 
     assign(:merge_request, merge_request)
     assign(:commits, merge_request.commits)
     assign(:hidden_commit_count, 0)
   end
 
-  it 'shows commits from source project' do
+  it "shows commits from source project" do
     render
 
     commit = merge_request.commits.first # HEAD
@@ -32,12 +32,12 @@ describe 'projects/merge_requests/_commits.html.haml' do
     expect(rendered).to have_link(href: href)
   end
 
-  context 'when there are hidden commits' do
+  context "when there are hidden commits" do
     before do
       assign(:hidden_commit_count, 1)
     end
 
-    it 'shows notice about omitted commits' do
+    it "shows notice about omitted commits" do
       render
 
       expect(rendered).to match(/1 additional commit has been omitted to prevent performance issues/)

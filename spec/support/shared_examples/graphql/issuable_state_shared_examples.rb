@@ -1,5 +1,5 @@
-RSpec.shared_examples 'issuable state' do
-  it 'exposes all the existing issuable states' do
-    expect(described_class.values.keys).to include(*%w[opened closed locked])
+RSpec.shared_examples "issuable state" do
+  it "exposes all the existing issuable states" do
+    expect(described_class.values.keys).to include("opened", "closed", "locked")
   end
 end

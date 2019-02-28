@@ -1,17 +1,17 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::Git::User do
-  let(:username) { 'janedoe' }
-  let(:name) { 'Jane Doé' }
-  let(:email) { 'janedoé@example.com' }
-  let(:gl_id) { 'user-123' }
+  let(:username) { "janedoe" }
+  let(:name) { "Jane Doé" }
+  let(:email) { "janedoé@example.com" }
+  let(:gl_id) { "user-123" }
   let(:user) do
     described_class.new(username, name, email, gl_id)
   end
 
   subject { described_class.new(username, name, email, gl_id) }
 
-  describe '.from_gitaly' do
+  describe ".from_gitaly" do
     let(:gitaly_user) do
       Gitaly::User.new(gl_username: username, name: name.b, email: email.b, gl_id: gl_id)
     end
@@ -21,23 +21,23 @@ describe Gitlab::Git::User do
     it { expect(subject).to eq(user) }
   end
 
-  describe '.from_gitlab' do
-    context 'when no commit_email has been set' do
-      let(:user) { build(:user, email: 'alice@example.com', commit_email: nil) }
+  describe ".from_gitlab" do
+    context "when no commit_email has been set" do
+      let(:user) { build(:user, email: "alice@example.com", commit_email: nil) }
       subject { described_class.from_gitlab(user) }
 
-      it { expect(subject).to eq(described_class.new(user.username, user.name, user.email, 'user-')) }
+      it { expect(subject).to eq(described_class.new(user.username, user.name, user.email, "user-")) }
     end
 
-    context 'when commit_email has been set' do
-      let(:user) { build(:user, email: 'alice@example.com', commit_email: 'bob@example.com') }
+    context "when commit_email has been set" do
+      let(:user) { build(:user, email: "alice@example.com", commit_email: "bob@example.com") }
       subject { described_class.from_gitlab(user) }
 
-      it { expect(subject).to eq(described_class.new(user.username, user.name, user.commit_email, 'user-')) }
+      it { expect(subject).to eq(described_class.new(user.username, user.name, user.commit_email, "user-")) }
     end
   end
 
-  describe '#==' do
+  describe "#==" do
     def eq_other(username, name, email, gl_id)
       eq(described_class.new(username, name, email, gl_id))
     end
@@ -45,16 +45,16 @@ describe Gitlab::Git::User do
     it { expect(subject).to eq_other(username, name, email, gl_id) }
 
     it { expect(subject).not_to eq_other(nil, nil, nil, nil) }
-    it { expect(subject).not_to eq_other(username + 'x', name, email, gl_id) }
-    it { expect(subject).not_to eq_other(username, name + 'x', email, gl_id) }
-    it { expect(subject).not_to eq_other(username, name, email + 'x', gl_id) }
-    it { expect(subject).not_to eq_other(username, name, email, gl_id + 'x') }
+    it { expect(subject).not_to eq_other(username + "x", name, email, gl_id) }
+    it { expect(subject).not_to eq_other(username, name + "x", email, gl_id) }
+    it { expect(subject).not_to eq_other(username, name, email + "x", gl_id) }
+    it { expect(subject).not_to eq_other(username, name, email, gl_id + "x") }
   end
 
-  describe '#to_gitaly' do
+  describe "#to_gitaly" do
     subject { user.to_gitaly }
 
-    it 'creates a Gitaly::User with the correct data' do
+    it "creates a Gitaly::User with the correct data" do
       expect(subject).to be_a(Gitaly::User)
       expect(subject.gl_username).to eq(username)
 

@@ -1,11 +1,11 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::Email::Hook::DisableEmailInterceptor do
   before do
     Mail.register_interceptor(described_class)
   end
 
-  it 'does not send emails' do
+  it "does not send emails" do
     allow(Gitlab.config.gitlab).to receive(:email_enabled).and_return(false)
     expect { deliver_mail }.not_to change(ActionMailer::Base.deliveries, :count)
   end

@@ -11,11 +11,11 @@ module Gitlab
     end
 
     def self.connection_string
-      ENV['GITLAB_TRACING']
+      ENV["GITLAB_TRACING"]
     end
 
     def self.tracing_url_template
-      ENV['GITLAB_TRACING_URL']
+      ENV["GITLAB_TRACING_URL"]
     end
 
     def self.tracing_url_enabled?

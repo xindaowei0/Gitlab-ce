@@ -1,7 +1,7 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'Mermaid rendering', :js do
-  it 'renders Mermaid diagrams correctly' do
+describe "Mermaid rendering", :js do
+  it "renders Mermaid diagrams correctly" do
     description = <<~MERMAID
       ```mermaid
       graph TD;
@@ -18,7 +18,7 @@ describe 'Mermaid rendering', :js do
     visit project_issue_path(project, issue)
 
     %w[A B C D].each do |label|
-      expect(page).to have_selector('svg text', text: label)
+      expect(page).to have_selector("svg text", text: label)
     end
   end
 end

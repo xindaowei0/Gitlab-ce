@@ -4,16 +4,16 @@ module QA
   module Resource
     class Branch < Base
       attr_accessor :project, :branch_name,
-                    :allow_to_push, :allow_to_merge, :protected
+        :allow_to_push, :allow_to_merge, :protected
 
       attribute :project do
         Project.fabricate! do |resource|
-          resource.name = 'protected-branch-project'
+          resource.name = "protected-branch-project"
         end
       end
 
       def initialize
-        @branch_name = 'test/branch'
+        @branch_name = "test/branch"
         @allow_to_push = true
         @allow_to_merge = true
         @protected = false
@@ -24,18 +24,18 @@ module QA
 
         Repository::ProjectPush.fabricate! do |resource|
           resource.project = project
-          resource.file_name = 'kick-off.txt'
-          resource.commit_message = 'First commit'
+          resource.file_name = "kick-off.txt"
+          resource.commit_message = "First commit"
         end
 
-        branch = Repository::ProjectPush.fabricate! do |resource|
+        branch = Repository::ProjectPush.fabricate! { |resource|
           resource.project = project
-          resource.file_name = 'README.md'
-          resource.commit_message = 'Add readme'
-          resource.branch_name = 'master'
+          resource.file_name = "README.md"
+          resource.commit_message = "Add readme"
+          resource.branch_name = "master"
           resource.new_branch = false
           resource.remote_branch = @branch_name
-        end
+        }
 
         Page::Project::Show.perform do |page|
           page.wait { page.has_content?(branch_name) }
@@ -65,7 +65,7 @@ module QA
             end
 
             page.wait(reload: false) do
-              !page.first('.btn-success').disabled?
+              !page.first(".btn-success").disabled?
             end
 
             page.protect_branch

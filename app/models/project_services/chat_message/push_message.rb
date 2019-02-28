@@ -14,7 +14,7 @@ module ChatMessage
       @after = params[:after]
       @before = params[:before]
       @commits = params.fetch(:commits, [])
-      @ref_type = Gitlab::Git.tag_ref?(params[:ref]) ? 'tag' : 'branch'
+      @ref_type = Gitlab::Git.tag_ref?(params[:ref]) ? "tag" : "branch"
       @ref = Gitlab::Git.ref_name(params[:ref])
     end
 
@@ -30,7 +30,7 @@ module ChatMessage
         title: humanized_action(short: true),
         subtitle: "in #{project_link}",
         text: compare_link,
-        image: user_avatar
+        image: user_avatar,
       }
     end
 
@@ -40,7 +40,7 @@ module ChatMessage
       action, ref_link, target_link = compose_action_details
       text = [user_combined_name, action, ref_type, ref_link]
       text << target_link unless short
-      text.join(' ')
+      text.join(" ")
     end
 
     def message
@@ -56,7 +56,7 @@ module ChatMessage
     end
 
     def commit_message_attachments
-      [{ text: format(commit_messages), color: attachment_color }]
+      [{text: format(commit_messages), color: attachment_color}]
     end
 
     def compose_commit_message(commit)
@@ -98,16 +98,16 @@ module ChatMessage
 
     def compose_action_details
       if new_branch?
-        ['pushed new', branch_link, "to #{project_link}"]
+        ["pushed new", branch_link, "to #{project_link}"]
       elsif removed_branch?
-        ['removed', ref, "from #{project_link}"]
+        ["removed", ref, "from #{project_link}"]
       else
-        ['pushed to', branch_link, "of #{project_link} (#{compare_link})"]
+        ["pushed to", branch_link, "of #{project_link} (#{compare_link})"]
       end
     end
 
     def attachment_color
-      '#345'
+      "#345"
     end
   end
 end

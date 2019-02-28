@@ -16,16 +16,14 @@ module Gitlab
       def map
         @map ||=
           begin
-            @exported_members.inject(missing_keys_tracking_hash) do |hash, member|
-              if member['user']
-                old_user_id = member['user']['id']
+            @exported_members.each_with_object(missing_keys_tracking_hash) do |member, hash|
+              if member["user"]
+                old_user_id = member["user"]["id"]
                 existing_user = User.where(find_project_user_query(member)).first
                 hash[old_user_id] = existing_user.id if existing_user && add_team_member(member, existing_user)
               else
                 add_team_member(member)
               end
-
-              hash
             end
           end
       end
@@ -35,7 +33,7 @@ module Gitlab
       end
 
       def include?(old_author_id)
-        map.keys.include?(old_author_id) && map[old_author_id] != default_user_id
+        map.key?(old_author_id) && map[old_author_id] != default_user_id
       end
 
       private
@@ -53,13 +51,13 @@ module Gitlab
       end
 
       def add_team_member(member, existing_user = nil)
-        member['user'] = existing_user
+        member["user"] = existing_user
 
         ProjectMember.create(member_hash(member)).persisted?
       end
 
       def member_hash(member)
-        parsed_hash(member).merge('source_id' => @project.id, 'importing' => true)
+        parsed_hash(member).merge("source_id" => @project.id, "importing" => true)
       end
 
       def parsed_hash(member)
@@ -68,7 +66,7 @@ module Gitlab
       end
 
       def find_project_user_query(member)
-        user_arel[:email].eq(member['user']['email']).or(user_arel[:username].eq(member['user']['username']))
+        user_arel[:email].eq(member["user"]["email"]).or(user_arel[:username].eq(member["user"]["username"]))
       end
 
       def user_arel

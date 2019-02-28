@@ -14,11 +14,11 @@ module EmailsHelper
         "action" => {
           "@type" => "ViewAction",
           "name" => name,
-          "url" => url
-          }
-        }
+          "url" => url,
+        },
+      }
 
-      content_tag :script, type: 'application/ld+json' do
+      content_tag :script, type: "application/ld+json" do
         data.to_json.html_safe
       end
     end
@@ -27,7 +27,7 @@ module EmailsHelper
   def action_title(url)
     return unless url
 
-    %w(merge_requests issues commit).each do |action|
+    %w[merge_requests issues commit].each do |action|
       if url.split("/").include?(action)
         return "View #{action.humanize.singularize}"
       end
@@ -37,8 +37,8 @@ module EmailsHelper
   end
 
   def sanitize_name(name)
-    if name =~ URI::DEFAULT_PARSER.regexp[:URI_REF]
-      name.tr('.', '_')
+    if name&.match?(URI::DEFAULT_PARSER.regexp[:URI_REF])
+      name.tr(".", "_")
     else
       name
     end
@@ -47,10 +47,10 @@ module EmailsHelper
   def password_reset_token_valid_time
     valid_hours = Devise.reset_password_within / 60 / 60
     if valid_hours >= 24
-      unit = 'day'
+      unit = "day"
       valid_length = (valid_hours / 24).floor
     else
-      unit = 'hour'
+      unit = "hour"
       valid_length = valid_hours.floor
     end
 
@@ -58,7 +58,7 @@ module EmailsHelper
   end
 
   def reset_token_expire_message
-    link_tag = link_to('request a new one', new_user_password_url(user_email: @user.email))
+    link_tag = link_to("request a new one", new_user_password_url(user_email: @user.email))
     "This link is valid for #{password_reset_token_valid_time}.  " \
     "After it expires, you can #{link_tag}."
   end
@@ -67,13 +67,13 @@ module EmailsHelper
     if current_appearance&.header_logo?
       image_tag(
         current_appearance.header_logo_path,
-        style: 'height: 50px'
+        style: "height: 50px"
       )
     else
       image_tag(
-        image_url('mailers/gitlab_header_logo.gif'),
-        size: '55x50',
-        alt: 'GitLab'
+        image_url("mailers/gitlab_header_logo.gif"),
+        size: "55x50",
+        alt: "GitLab"
       )
     end
   end
@@ -81,38 +81,38 @@ module EmailsHelper
   def email_default_heading(text)
     content_tag :h1, text, style: [
       "font-family:'Helvetica Neue',Helvetica,Arial,sans-serif",
-      'color:#333333',
-      'font-size:18px',
-      'font-weight:400',
-      'line-height:1.4',
-      'padding:0',
-      'margin:0',
-      'text-align:center'
-    ].join(';')
+      "color:#333333",
+      "font-size:18px",
+      "font-weight:400",
+      "line-height:1.4",
+      "padding:0",
+      "margin:0",
+      "text-align:center",
+    ].join(";")
   end
 
   # "You are receiving this email because #{reason}"
   def notification_reason_text(reason)
     string = case reason
              when NotificationReason::OWN_ACTIVITY
-               'of your activity'
+               "of your activity"
              when NotificationReason::ASSIGNED
-               'you have been assigned an item'
+               "you have been assigned an item"
              when NotificationReason::MENTIONED
-               'you have been mentioned'
+               "you have been mentioned"
              else
-               'of your account'
-             end
+               "of your account"
+    end
 
     "#{string} on #{Gitlab.config.gitlab.host}"
   end
 
   def create_list_id_string(project, list_id_max_length = 255)
     project_path_as_domain = project.full_path.downcase
-      .split('/').reverse.join('/')
-      .gsub(%r{[^a-z0-9\/]}, '-')
-      .gsub(%r{\/+}, '.')
-      .gsub(/(\A\.+|\.+\z)/, '')
+      .split("/").reverse.join("/")
+      .gsub(%r{[^a-z0-9\/]}, "-")
+      .gsub(%r{\/+}, ".")
+      .gsub(/(\A\.+|\.+\z)/, "")
 
     max_domain_length = list_id_max_length - Gitlab.config.gitlab.host.length - project.id.to_s.length - 2
 
@@ -135,25 +135,25 @@ module EmailsHelper
   def html_header_message
     return unless show_header?
 
-    render_message(:header_message, style: '')
+    render_message(:header_message, style: "")
   end
 
   def html_footer_message
     return unless show_footer?
 
-    render_message(:footer_message, style: '')
+    render_message(:footer_message, style: "")
   end
 
   def text_header_message
     return unless show_header?
 
-    strip_tags(render_message(:header_message, style: ''))
+    strip_tags(render_message(:header_message, style: ""))
   end
 
   def text_footer_message
     return unless show_footer?
 
-    strip_tags(render_message(:footer_message, style: ''))
+    strip_tags(render_message(:footer_message, style: ""))
   end
 
   private

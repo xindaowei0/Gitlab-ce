@@ -12,12 +12,12 @@ class PostPopulateCanPushFromDeployKeysProjects < ActiveRecord::Migration[4.2]
   class DeploysKeyProject < ActiveRecord::Base
     include EachBatch
 
-    self.table_name = 'deploy_keys_projects'
+    self.table_name = "deploy_keys_projects"
   end
 
   def up
     DeploysKeyProject.each_batch(of: 10_000) do |batch|
-      start_id, end_id = batch.pluck('MIN(id), MAX(id)').first
+      start_id, end_id = batch.pluck("MIN(id), MAX(id)").first
 
       if Gitlab::Database.mysql?
         execute <<-EOF.strip_heredoc
@@ -40,7 +40,7 @@ class PostPopulateCanPushFromDeployKeysProjects < ActiveRecord::Migration[4.2]
 
   def down
     DeploysKeyProject.each_batch(of: 10_000) do |batch|
-      start_id, end_id = batch.pluck('MIN(id), MAX(id)').first
+      start_id, end_id = batch.pluck("MIN(id), MAX(id)").first
 
       if Gitlab::Database.mysql?
         execute <<-EOF.strip_heredoc

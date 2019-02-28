@@ -40,10 +40,10 @@ class CreateMissingNamespaceForInternalUsers < ActiveRecord::Migration[4.2]
   end
 
   def create_namespace(user_id, username)
-    path = Uniquify.new.string(username) do |str|
+    path = Uniquify.new.string(username) { |str|
       query = "SELECT id FROM namespaces WHERE parent_id IS NULL AND path='#{str}' LIMIT 1"
       connection.exec_query(query).present?
-    end
+    }
 
     insert_query = "INSERT INTO namespaces(owner_id, path, name, created_at, updated_at) VALUES(#{user_id}, '#{path}', '#{path}', NOW(), NOW())"
     namespace_id = connection.insert(insert_query)
@@ -55,7 +55,7 @@ class CreateMissingNamespaceForInternalUsers < ActiveRecord::Migration[4.2]
     return unless namespace_id
 
     row = connection.exec_query("SELECT id, path FROM namespaces WHERE id=#{namespace_id}").first
-    id, path = row.values_at('id', 'path')
+    id, path = row.values_at("id", "path")
 
     execute("INSERT INTO routes(source_id, source_type, path, name, created_at, updated_at) VALUES(#{id}, 'Namespace', '#{path}', '#{path}', NOW(), NOW())")
   end

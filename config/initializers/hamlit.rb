@@ -14,5 +14,5 @@ ActionView::Template.register_template_handler(
   Hamlit::TemplateHandler.new
 )
 
-Hamlit::Filters.remove_filter('coffee')
-Hamlit::Filters.remove_filter('coffeescript')
+Hamlit::Filters.remove_filter("coffee")
+Hamlit::Filters.remove_filter("coffeescript")

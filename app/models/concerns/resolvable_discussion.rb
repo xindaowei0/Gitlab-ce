@@ -25,12 +25,11 @@ module ResolvableDiscussion
 
     delegate :potentially_resolvable?, to: :first_note
 
-    delegate  :resolved_at,
-              :resolved_by,
-              :resolved_by_push?,
-
-              to: :last_resolved_note,
-              allow_nil: true
+    delegate :resolved_at,
+      :resolved_by,
+      :resolved_by_push?,
+      to: :last_resolved_note,
+      allow_nil: true
   end
 
   def resolvable?
@@ -63,7 +62,7 @@ module ResolvableDiscussion
     return unless resolved?
 
     strong_memoize(:last_resolved_note) do
-      resolved_notes.sort_by(&:resolved_at).last
+      resolved_notes.max_by(&:resolved_at)
     end
   end
 
@@ -79,8 +78,8 @@ module ResolvableDiscussion
     return false unless current_user
     return false unless resolvable?
 
-    current_user == self.noteable.author ||
-      current_user.can?(:resolve_note, self.project)
+    current_user == noteable.author ||
+      current_user.can?(:resolve_note, project)
   end
 
   def resolve!(current_user)

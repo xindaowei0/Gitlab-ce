@@ -59,7 +59,7 @@ module Gitlab
       # +value+ existing model to be included in the hash
       # +json_config_hash+ the original hash containing the root model
       def create_model_value(current_key, value, json_config_hash)
-        json_config_hash[current_key] = parse_hash(value) || { include: value }
+        json_config_hash[current_key] = parse_hash(value) || {include: value}
       end
 
       # Calls attributes finder to parse the hash and add any attributes to it
@@ -70,7 +70,7 @@ module Gitlab
         return nil if already_contains_methods?(value)
 
         @attributes_finder.parse(value) do |hash|
-          { include: hash_or_merge(value, hash) }
+          {include: hash_or_merge(value, hash)}
         end
       end
 
@@ -86,7 +86,7 @@ module Gitlab
       # +json_config_hash+ the original hash containing the root model
       def add_model_value(current_key, value, json_config_hash)
         @attributes_finder.parse(value) do |hash|
-          value = { value => hash } unless value.is_a?(Hash)
+          value = {value => hash} unless value.is_a?(Hash)
         end
 
         add_to_array(current_key, json_config_hash, value)
@@ -110,7 +110,7 @@ module Gitlab
       # +hash+ hash containing configuration generated mainly from +@attributes_finder+
       # +value+ existing model to be included in the hash
       def hash_or_merge(value, hash)
-        value.is_a?(Hash) ? value.merge(hash) : { value => hash }
+        value.is_a?(Hash) ? value.merge(hash) : {value => hash}
       end
     end
   end

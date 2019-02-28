@@ -16,7 +16,7 @@ module Banzai
       def url_for_object(mr, project)
         h = Gitlab::Routing.url_helpers
         h.project_merge_request_url(project, mr,
-                                            only_path: context[:only_path])
+          only_path: context[:only_path])
       end
 
       def object_link_title(object, matches)
@@ -36,11 +36,11 @@ module Banzai
         path = matches[:path] if matches.names.include?("path")
 
         case path
-        when '/diffs'
+        when "/diffs"
           extras.unshift "diffs"
-        when '/commits'
+        when "/commits"
           extras.unshift "commits"
-        when '/builds'
+        when "/builds"
           extras.unshift "builds"
         end
 
@@ -64,12 +64,12 @@ module Banzai
       end
 
       def object_link_commit(object, matches)
-        return unless matches.names.include?('query') && query = matches[:query]
+        return unless matches.names.include?("query") && query = matches[:query]
 
         # Removes leading "?". CGI.parse expects "arg1&arg2&arg3"
-        params = CGI.parse(query.sub(/^\?/, ''))
+        params = CGI.parse(query.sub(/^\?/, ""))
 
-        return unless commit_sha = params['commit_id']&.first
+        return unless commit_sha = params["commit_id"]&.first
 
         if commit = find_commit_by_sha(object, commit_sha)
           Commit.from_hash(commit.to_hash, object.project)

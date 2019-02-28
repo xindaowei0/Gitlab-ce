@@ -20,8 +20,8 @@ module Gitlab
 
               @config.each_with_index do |config, i|
                 @entries[i] = ::Gitlab::Config::Entry::Factory.new(Entry::Include)
-                                .value(config || {})
-                                .create!
+                  .value(config || {})
+                  .create!
               end
             end
           end

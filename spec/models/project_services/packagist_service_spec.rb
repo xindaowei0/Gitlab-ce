@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe PackagistService do
   describe "Associations" do
@@ -8,26 +8,26 @@ describe PackagistService do
 
   let(:project) { create(:project) }
 
-  let(:packagist_server) { 'https://packagist.example.com' }
-  let(:packagist_username) { 'theUser' }
-  let(:packagist_token) { 'verySecret' }
+  let(:packagist_server) { "https://packagist.example.com" }
+  let(:packagist_username) { "theUser" }
+  let(:packagist_token) { "verySecret" }
   let(:packagist_hook_url) do
     "#{packagist_server}/api/update-package?username=#{packagist_username}&apiToken=#{packagist_token}"
   end
 
   let(:packagist_params) do
     {
-        active: true,
-        project: project,
-        properties: {
-            username: packagist_username,
-            token: packagist_token,
-            server: packagist_server
-        }
+      active: true,
+      project: project,
+      properties: {
+        username: packagist_username,
+        token: packagist_token,
+        server: packagist_server,
+      },
     }
   end
 
-  describe '#execute' do
+  describe "#execute" do
     let(:user)    { create(:user) }
     let(:project) { create(:project, :repository) }
     let(:push_sample_data) { Gitlab::DataBuilder::Push.build_sample(project, user) }
@@ -37,7 +37,7 @@ describe PackagistService do
       stub_request(:post, packagist_hook_url)
     end
 
-    it 'calls Packagist API' do
+    it "calls Packagist API" do
       packagist_service.execute(push_sample_data)
 
       expect(a_request(:post, packagist_hook_url)).to have_been_made.once

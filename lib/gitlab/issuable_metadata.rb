@@ -8,7 +8,7 @@ module Gitlab
           issuable_collection.respond_to?(:limit_value) &&
           issuable_collection.limit_value.nil?
 
-        raise 'Collection must have a limit applied for preloading meta-data'
+        raise "Collection must have a limit applied for preloading meta-data"
       end
 
       # map has to be used here since using pluck or select will
@@ -22,7 +22,7 @@ module Gitlab
       issuable_note_count = ::Note.count_for_collection(issuable_ids, collection_type)
       issuable_votes_count = ::AwardEmoji.votes_for_collection(issuable_ids, collection_type)
       issuable_merge_requests_count =
-        if collection_type == 'Issue'
+        if collection_type == "Issue"
           ::MergeRequestsClosingIssues.count_for_collection(issuable_ids)
         else
           []

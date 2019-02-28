@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'set'
+require "set"
 
 class Compare
   include Gitlab::Utils::StrongMemoize
@@ -13,7 +13,7 @@ class Compare
     if compare.is_a?(Compare)
       compare
     else
-      self.new(compare, project)
+      new(compare, project)
     end
   end
 
@@ -43,7 +43,7 @@ class Compare
       ::Commit.new(commit, project) if commit
     end
   end
-  alias_method :commit, :head_commit
+  alias commit head_commit
 
   def start_commit_sha
     start_commit&.sha
@@ -74,7 +74,7 @@ class Compare
 
   def diff_refs
     Gitlab::Diff::DiffRefs.new(
-      base_sha:  @straight ? start_commit_sha : base_commit_sha,
+      base_sha: @straight ? start_commit_sha : base_commit_sha,
       start_sha: start_commit_sha,
       head_sha: head_commit_sha
     )

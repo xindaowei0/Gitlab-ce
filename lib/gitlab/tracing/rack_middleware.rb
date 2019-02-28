@@ -1,13 +1,13 @@
 # frozen_string_literal: true
 
-require 'opentracing'
+require "opentracing"
 
 module Gitlab
   module Tracing
     class RackMiddleware
       include Common
 
-      REQUEST_METHOD = 'REQUEST_METHOD'
+      REQUEST_METHOD = "REQUEST_METHOD"
 
       def initialize(app)
         @app = app
@@ -18,15 +18,15 @@ module Gitlab
 
         context = tracer.extract(OpenTracing::FORMAT_RACK, env)
         tags = {
-          'component' =>   'rack',
-          'span.kind' =>   'server',
-          'http.method' => method,
-          'http.url' =>    self.class.build_sanitized_url_from_env(env)
+          "component" => "rack",
+          "span.kind" => "server",
+          "http.method" => method,
+          "http.url" => self.class.build_sanitized_url_from_env(env),
         }
 
         in_tracing_span(operation_name: "http:#{method}", child_of: context, tags: tags) do |span|
           @app.call(env).tap do |status_code, _headers, _body|
-            span.set_tag('http.status_code', status_code)
+            span.set_tag("http.status_code", status_code)
           end
         end
       end

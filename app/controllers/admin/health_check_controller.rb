@@ -8,6 +8,6 @@ class Admin::HealthCheckController < Admin::ApplicationController
   private
 
   def checks
-    ['standard']
+    ["standard"]
   end
 end

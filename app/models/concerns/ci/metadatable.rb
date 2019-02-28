@@ -9,7 +9,7 @@ module Ci
     extend ActiveSupport::Concern
 
     included do
-      has_one :metadata, class_name: 'Ci::BuildMetadata',
+      has_one :metadata, class_name: "Ci::BuildMetadata",
                          foreign_key: :build_id,
                          inverse_of: :build,
                          autosave: true
@@ -23,13 +23,13 @@ module Ci
     end
 
     def degenerated?
-      self.options.blank?
+      options.blank?
     end
 
     def degenerate!
       self.class.transaction do
-        self.update!(options: nil, yaml_variables: nil)
-        self.metadata&.destroy
+        update!(options: nil, yaml_variables: nil)
+        metadata&.destroy
       end
     end
 

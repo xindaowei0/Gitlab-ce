@@ -23,7 +23,7 @@ module Gitlab
             type = nil
             lines = []
             conflict_start = "<<<<<<< #{our_path}"
-            conflict_middle = '======='
+            conflict_middle = "======="
             conflict_end = ">>>>>>> #{their_path}"
 
             text.each_line.map do |line|
@@ -32,23 +32,23 @@ module Gitlab
               if full_line == conflict_start
                 validate_delimiter!(type.nil?)
 
-                type = 'new'
+                type = "new"
               elsif full_line == conflict_middle
-                validate_delimiter!(type == 'new')
+                validate_delimiter!(type == "new")
 
-                type = 'old'
+                type = "old"
               elsif full_line == conflict_end
-                validate_delimiter!(type == 'old')
+                validate_delimiter!(type == "old")
 
                 type = nil
               elsif line[0] == '\\'
-                type = 'nonewline'
+                type = "nonewline"
                 lines << {
                   full_line: full_line,
                   type: type,
                   line_obj_index: line_obj_index,
                   line_old: line_old,
-                  line_new: line_new
+                  line_new: line_new,
                 }
               else
                 lines << {
@@ -56,11 +56,11 @@ module Gitlab
                   type: type,
                   line_obj_index: line_obj_index,
                   line_old: line_old,
-                  line_new: line_new
+                  line_new: line_new,
                 }
 
-                line_old += 1 if type != 'new'
-                line_new += 1 if type != 'old'
+                line_old += 1 if type != "new"
+                line_new += 1 if type != "old"
 
                 line_obj_index += 1
               end

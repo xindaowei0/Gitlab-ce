@@ -6,7 +6,7 @@ module Types
 
     present_using MergeRequestPresenter
 
-    graphql_name 'MergeRequest'
+    graphql_name "MergeRequest"
 
     field :id, GraphQL::ID_TYPE, null: false
     field :iid, GraphQL::ID_TYPE, null: false
@@ -50,6 +50,6 @@ module Types
 
     field :head_pipeline, Types::Ci::PipelineType, null: true, method: :actual_head_pipeline, authorize: :read_pipeline
     field :pipelines, Types::Ci::PipelineType.connection_type,
-          resolver: Resolvers::MergeRequestPipelinesResolver
+      resolver: Resolvers::MergeRequestPipelinesResolver
   end
 end

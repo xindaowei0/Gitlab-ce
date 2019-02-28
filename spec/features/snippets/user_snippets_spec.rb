@@ -1,6 +1,6 @@
-require 'rails_helper'
+require "rails_helper"
 
-describe 'User Snippets' do
+describe "User Snippets" do
   let(:author) { create(:user) }
   let!(:public_snippet) { create(:personal_snippet, :public, author: author, title: "This is a public snippet") }
   let!(:internal_snippet) { create(:personal_snippet, :internal, author: author, title: "This is an internal snippet") }
@@ -11,14 +11,14 @@ describe 'User Snippets' do
     visit dashboard_snippets_path
   end
 
-  it 'View all of my snippets' do
+  it "View all of my snippets" do
     expect(page).to have_content(public_snippet.title)
     expect(page).to have_content(internal_snippet.title)
     expect(page).to have_content(private_snippet.title)
   end
 
-  it 'View my public snippets' do
-    page.within('.snippet-scope-menu') do
+  it "View my public snippets" do
+    page.within(".snippet-scope-menu") do
       click_link "Public"
     end
 
@@ -27,8 +27,8 @@ describe 'User Snippets' do
     expect(page).not_to have_content(private_snippet.title)
   end
 
-  it 'View my internal snippets' do
-    page.within('.snippet-scope-menu') do
+  it "View my internal snippets" do
+    page.within(".snippet-scope-menu") do
       click_link "Internal"
     end
 
@@ -37,8 +37,8 @@ describe 'User Snippets' do
     expect(page).not_to have_content(private_snippet.title)
   end
 
-  it 'View my private snippets' do
-    page.within('.snippet-scope-menu') do
+  it "View my private snippets" do
+    page.within(".snippet-scope-menu") do
       click_link "Private"
     end
 

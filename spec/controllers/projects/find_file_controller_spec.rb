@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Projects::FindFileController do
   let(:project) { create(:project, :repository) }
@@ -17,38 +17,38 @@ describe Projects::FindFileController do
 
     before do
       get(:show,
-          params: {
-            namespace_id: project.namespace,
-            project_id: project,
-            id: id
-          })
+        params: {
+          namespace_id: project.namespace,
+          project_id: project,
+          id: id,
+        })
     end
 
     context "valid branch" do
-      let(:id) { 'master' }
+      let(:id) { "master" }
       it { is_expected.to respond_with(:success) }
     end
 
     context "invalid branch" do
-      let(:id) { 'invalid-branch' }
+      let(:id) { "invalid-branch" }
       it { is_expected.to respond_with(:not_found) }
     end
   end
 
   describe "GET #list" do
-    def go(format: 'json')
+    def go(format: "json")
       get :list,
-          params: {
-            namespace_id: project.namespace,
-            project_id: project,
-            id: id
-          },
-          format: format
+        params: {
+          namespace_id: project.namespace,
+          project_id: project,
+          id: id,
+        },
+        format: format
     end
 
     context "valid branch" do
-      let(:id) { 'master' }
-      it 'returns an array of file path list' do
+      let(:id) { "master" }
+      it "returns an array of file path list" do
         go
 
         json = JSON.parse(response.body)
@@ -59,9 +59,9 @@ describe Projects::FindFileController do
     end
 
     context "invalid branch" do
-      let(:id) { 'invalid-branch' }
+      let(:id) { "invalid-branch" }
 
-      it 'responds with status 404' do
+      it "responds with status 404" do
         go
         is_expected.to respond_with(:not_found)
       end

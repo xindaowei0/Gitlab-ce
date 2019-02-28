@@ -14,7 +14,7 @@ shared_examples "builds correct paths" do |**patterns|
   let(:patterns) { patterns }
 
   before do
-    allow(subject).to receive(:filename).and_return('<filename>')
+    allow(subject).to receive(:filename).and_return("<filename>")
   end
 
   describe "#store_dir" do
@@ -34,8 +34,8 @@ shared_examples "builds correct paths" do |**patterns|
   end
 
   describe "#relative_path" do
-    it 'is relative' do
-      skip 'Path not set, skipping.' unless subject.path
+    it "is relative" do
+      skip "Path not set, skipping." unless subject.path
 
       expect(Pathname.new(subject.relative_path)).to be_relative
     end

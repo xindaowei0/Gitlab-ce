@@ -1,10 +1,10 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe PipelineBackgroundQueue do
   let(:worker) do
     Class.new do
       def self.name
-        'DummyWorker'
+        "DummyWorker"
       end
 
       include ApplicationWorker
@@ -12,8 +12,8 @@ describe PipelineBackgroundQueue do
     end
   end
 
-  it 'sets a default object storage queue automatically' do
-    expect(worker.sidekiq_options['queue'])
-      .to eq 'pipeline_background:dummy'
+  it "sets a default object storage queue automatically" do
+    expect(worker.sidekiq_options["queue"])
+      .to eq "pipeline_background:dummy"
   end
 end

@@ -1,17 +1,17 @@
 #!/usr/bin/env ruby
 
-require 'yaml'
+require "yaml"
 
-invalid_changelogs = Dir['changelogs/**/*'].reject do |changelog|
+invalid_changelogs = Dir["changelogs/**/*"].reject { |changelog|
   next true if changelog =~ /((README|archive)\.md|unreleased(-ee)?)$/
-  next false unless changelog.end_with?('.yml')
+  next false unless changelog.end_with?(".yml")
 
   begin
     YAML.load_file(changelog)
   rescue => exception
     puts exception
   end
-end
+}
 
 if invalid_changelogs.any?
   puts

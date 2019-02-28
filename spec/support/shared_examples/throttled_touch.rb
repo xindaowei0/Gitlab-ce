@@ -1,13 +1,13 @@
-shared_examples_for 'throttled touch' do
-  describe '#touch' do
-    it 'updates the updated_at timestamp' do
+shared_examples_for "throttled touch" do
+  describe "#touch" do
+    it "updates the updated_at timestamp" do
       Timecop.freeze do
         subject.touch
         expect(subject.updated_at).to be_like_time(Time.zone.now)
       end
     end
 
-    it 'updates the object at most once per minute' do
+    it "updates the object at most once per minute" do
       first_updated_at = Time.zone.now - (ThrottledTouch::TOUCH_INTERVAL * 2)
       second_updated_at = Time.zone.now - (ThrottledTouch::TOUCH_INTERVAL * 1.5)
 

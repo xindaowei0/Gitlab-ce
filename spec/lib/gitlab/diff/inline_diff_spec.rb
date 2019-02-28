@@ -1,7 +1,7 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::Diff::InlineDiff do
-  describe '.for_lines' do
+  describe ".for_lines" do
     let(:diff) do
       <<-EOF.strip_heredoc
          class Test
@@ -20,7 +20,7 @@ describe Gitlab::Diff::InlineDiff do
 
     let(:subject) { described_class.for_lines(diff.lines) }
 
-    it 'finds all inline diffs' do
+    it "finds all inline diffs" do
       expect(subject[0]).to be_nil
       expect(subject[1]).to eq([25..27])
       expect(subject[2]).to eq([25..28])
@@ -32,8 +32,8 @@ describe Gitlab::Diff::InlineDiff do
       expect(subject[8]).to be_nil
     end
 
-    it 'can handle unchanged empty lines' do
-      expect { described_class.for_lines(['- bar', '+ baz', '']) }.not_to raise_error
+    it "can handle unchanged empty lines" do
+      expect { described_class.for_lines(["- bar", "+ baz", ""]) }.not_to raise_error
     end
   end
 

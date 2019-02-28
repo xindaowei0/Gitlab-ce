@@ -3,7 +3,7 @@ FactoryBot.define do
     skip_create
 
     transient do
-      name 'test'
+      name "test"
       status nil
       warnings nil
       pipeline factory: :ci_empty_pipeline
@@ -20,8 +20,8 @@ FactoryBot.define do
     project factory: :project
     pipeline factory: :ci_empty_pipeline
 
-    name 'test'
+    name "test"
     position 1
-    status 'pending'
+    status "pending"
   end
 end

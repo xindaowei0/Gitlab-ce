@@ -15,7 +15,7 @@ module CompareHelper
       project,
       merge_request: {
         source_branch: to,
-        target_branch: from
+        target_branch: from,
       }
     )
   end

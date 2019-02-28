@@ -2,7 +2,7 @@
 
 module Files
   class MultiService < Files::BaseService
-    UPDATE_FILE_ACTIONS = %w(update move delete chmod).freeze
+    UPDATE_FILE_ACTIONS = %w[update move delete chmod].freeze
 
     def create_commit!
       transformer = Lfs::FileTransformer.new(project, @branch_name)
@@ -17,7 +17,7 @@ module Files
 
     def actions_after_lfs_transformation(transformer, actions)
       actions.map do |action|
-        if action[:action] == 'create'
+        if action[:action] == "create"
           result = transformer.new_file(action[:file_path], action[:content], encoding: action[:encoding])
           action[:content] = result.content
           action[:encoding] = result.encoding

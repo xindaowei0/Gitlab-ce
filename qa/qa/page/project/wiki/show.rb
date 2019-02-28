@@ -7,12 +7,12 @@ module QA
         class Show < Page::Base
           include Page::Component::LegacyClonePanel
 
-          view 'app/views/projects/wikis/pages.html.haml' do
-            element :clone_repository_link, 'Clone repository' # rubocop:disable QA/ElementWithPattern
+          view "app/views/projects/wikis/pages.html.haml" do
+            element :clone_repository_link, "Clone repository" # rubocop:disable QA/ElementWithPattern
           end
 
           def go_to_clone_repository
-            click_on 'Clone repository'
+            click_on "Clone repository"
           end
         end
       end

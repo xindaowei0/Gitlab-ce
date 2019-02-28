@@ -5,7 +5,7 @@
 # https://github.com/rails/rails/blob/15ef55efb591e5379486ccf53dd3e13f416564f6/activerecord/lib/active_record/connection_adapters/mysql/schema_creation.rb#L34-L36
 
 if Gitlab::Database.mysql?
-  require 'active_record/connection_adapters/abstract/schema_creation'
+  require "active_record/connection_adapters/abstract/schema_creation"
 
   module MySQLTimestampFix
     def add_column_options!(sql, options)
@@ -13,11 +13,11 @@ if Gitlab::Database.mysql?
       # and assigning NULL assigns the current timestamp. To permit a TIMESTAMP
       # column to contain NULL, explicitly declare it with the NULL attribute.
       # See http://dev.mysql.com/doc/refman/5.7/en/timestamp-initialization.html
-      if sql.end_with?('timestamp') && !options[:primary_key]
+      if sql.end_with?("timestamp") && !options[:primary_key]
         if options[:null] != false
-          sql << ' NULL'
+          sql << " NULL"
         elsif options[:column].default.nil?
-          sql << ' DEFAULT 0'
+          sql << " DEFAULT 0"
         end
       end
 

@@ -56,7 +56,7 @@ class MergeRequestWidgetEntity < IssuableEntity
     merge_request.diff_head_sha.presence
   end
 
-  expose :actual_head_pipeline, with: PipelineDetailsEntity, as: :pipeline, if: -> (mr, _) { presenter(mr).can_read_pipeline? }
+  expose :actual_head_pipeline, with: PipelineDetailsEntity, as: :pipeline, if: ->(mr, _) { presenter(mr).can_read_pipeline? }
 
   expose :merge_pipeline, with: PipelineDetailsEntity, if: ->(mr, _) { mr.merged? && can?(request.current_user, :read_pipeline, mr.target_project)}
 
@@ -226,7 +226,7 @@ class MergeRequestWidgetEntity < IssuableEntity
   end
 
   expose :create_note_path do |merge_request|
-    project_notes_path(merge_request.project, target_type: 'merge_request', target_id: merge_request.id)
+    project_notes_path(merge_request.project, target_type: "merge_request", target_id: merge_request.id)
   end
 
   expose :commit_change_content_path do |merge_request|
@@ -234,7 +234,7 @@ class MergeRequestWidgetEntity < IssuableEntity
   end
 
   expose :preview_note_path do |merge_request|
-    preview_markdown_path(merge_request.project, quick_actions_target_type: 'MergeRequest', quick_actions_target_id: merge_request.iid)
+    preview_markdown_path(merge_request.project, quick_actions_target_type: "MergeRequest", quick_actions_target_id: merge_request.iid)
   end
 
   expose :merge_commit_path do |merge_request|

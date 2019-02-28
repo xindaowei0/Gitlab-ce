@@ -8,9 +8,9 @@ module Banzai
           block do
             out("<pre#{sourcepos(node)}><code")
             out(' lang="', node.fence_info, '"') if node.fence_info.present?
-            out('>')
+            out(">")
             out(escape_html(node.string_content))
-            out('</code></pre>')
+            out("</code></pre>")
           end
         end
       end

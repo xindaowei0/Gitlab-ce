@@ -8,16 +8,16 @@ module QA
 
         attribute :project do
           Project.fabricate! do |resource|
-            resource.name = 'project-with-code'
-            resource.description = 'Project with repository'
+            resource.name = "project-with-code"
+            resource.description = "Project with repository"
           end
         end
 
         def initialize
-          @file_name = 'file.txt'
-          @file_content = '# This is test project'
+          @file_name = "file.txt"
+          @file_content = "# This is test project"
           @commit_message = "This is a test commit"
-          @branch_name = 'master'
+          @branch_name = "master"
           @new_branch = true
           @wait_for_push = true
         end

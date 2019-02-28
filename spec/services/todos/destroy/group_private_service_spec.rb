@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Todos::Destroy::GroupPrivateService do
   let(:group)         { create(:group, :public) }
@@ -12,7 +12,7 @@ describe Todos::Destroy::GroupPrivateService do
   let!(:todo_group_member)       { create(:todo, user: group_member, group: group) }
   let!(:todo_project_member)     { create(:todo, user: project_member, group: group) }
 
-  describe '#execute' do
+  describe "#execute" do
     before do
       group.add_developer(group_member)
       project.add_developer(project_member)
@@ -20,12 +20,12 @@ describe Todos::Destroy::GroupPrivateService do
 
     subject { described_class.new(group.id).execute }
 
-    context 'when a group set to private' do
+    context "when a group set to private" do
       before do
         group.update!(visibility_level: Gitlab::VisibilityLevel::PRIVATE)
       end
 
-      it 'removes todos only for users who are not group users' do
+      it "removes todos only for users who are not group users" do
         expect { subject }.to change { Todo.count }.from(4).to(2)
 
         expect(user.todos).to be_empty
@@ -33,7 +33,7 @@ describe Todos::Destroy::GroupPrivateService do
         expect(project_member.todos).to match_array([todo_project_member])
       end
 
-      context 'with nested groups', :nested_groups do
+      context "with nested groups", :nested_groups do
         let(:parent_group) { create(:group) }
         let(:subgroup)     { create(:group, :private, parent: group) }
         let(:subproject)   { create(:project, group: subgroup) }
@@ -54,14 +54,14 @@ describe Todos::Destroy::GroupPrivateService do
           subproject.add_developer(subgproject_member)
         end
 
-        it 'removes todos only for users who are not group users' do
+        it "removes todos only for users who are not group users" do
           expect { subject }.to change { Todo.count }.from(7).to(5)
         end
       end
     end
 
-    context 'when group is not private' do
-      it 'does not remove any todos' do
+    context "when group is not private" do
+      it "does not remove any todos" do
         expect { subject }.not_to change { Todo.count }
       end
     end

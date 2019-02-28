@@ -4,7 +4,7 @@ module Gitlab
   module Verify
     class JobArtifacts < BatchVerifier
       def name
-        'Job artifacts'
+        "Job artifacts"
       end
 
       def describe(object)

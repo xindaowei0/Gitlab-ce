@@ -8,25 +8,25 @@ module Issuable
       @issuable = issuable
 
       if is_update
-        if issuable.previous_changes.include?('title')
-          create_title_change_note(issuable.previous_changes['title'].first)
+        if issuable.previous_changes.include?("title")
+          create_title_change_note(issuable.previous_changes["title"].first)
         end
 
         handle_description_change_note
 
         handle_time_tracking_note if issuable.is_a?(TimeTrackable)
-        create_discussion_lock_note if issuable.previous_changes.include?('discussion_locked')
+        create_discussion_lock_note if issuable.previous_changes.include?("discussion_locked")
       end
 
-      create_due_date_note if issuable.previous_changes.include?('due_date')
-      create_milestone_note if issuable.previous_changes.include?('milestone_id')
+      create_due_date_note if issuable.previous_changes.include?("due_date")
+      create_milestone_note if issuable.previous_changes.include?("milestone_id")
       create_labels_note(old_labels) if old_labels && issuable.labels != old_labels
     end
 
     private
 
     def handle_time_tracking_note
-      if issuable.previous_changes.include?('time_estimate')
+      if issuable.previous_changes.include?("time_estimate")
         create_time_estimate_note
       end
 
@@ -36,7 +36,7 @@ module Issuable
     end
 
     def handle_description_change_note
-      if issuable.previous_changes.include?('description')
+      if issuable.previous_changes.include?("description")
         if issuable.tasks? && issuable.updated_tasks.any?
           create_task_status_note
         else

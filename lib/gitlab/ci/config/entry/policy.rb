@@ -8,10 +8,10 @@ module Gitlab
         # Entry that represents an only/except trigger policy for the job.
         #
         class Policy < ::Gitlab::Config::Entry::Simplifiable
-          strategy :RefsPolicy, if: -> (config) { config.is_a?(Array) }
-          strategy :ComplexPolicy, if: -> (config) { config.is_a?(Hash) }
+          strategy :RefsPolicy, if: ->(config) { config.is_a?(Array) }
+          strategy :ComplexPolicy, if: ->(config) { config.is_a?(Hash) }
 
-          DEFAULT_ONLY = { refs: %w[branches tags] }.freeze
+          DEFAULT_ONLY = {refs: %w[branches tags]}.freeze
 
           class RefsPolicy < ::Gitlab::Config::Entry::Node
             include ::Gitlab::Config::Entry::Validatable
@@ -21,7 +21,7 @@ module Gitlab
             end
 
             def value
-              { refs: @config }
+              {refs: @config}
             end
           end
 
@@ -47,9 +47,9 @@ module Gitlab
               def variables_expressions_syntax
                 return unless variables.is_a?(Array)
 
-                statements = variables.map do |statement|
+                statements = variables.map { |statement|
                   ::Gitlab::Ci::Pipeline::Expression::Statement.new(statement)
-                end
+                }
 
                 statements.each do |statement|
                   unless statement.valid?

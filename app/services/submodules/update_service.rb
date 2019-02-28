@@ -16,23 +16,23 @@ module Submodules
     def validate!
       super
 
-      raise ValidationError, 'The repository is empty' if repository.empty?
+      raise ValidationError, "The repository is empty" if repository.empty?
     end
 
     def execute
       super
-    rescue StandardError => e
+    rescue => e
       error(e.message)
     end
 
     def create_commit!
       repository.update_submodule(current_user,
-                                  @submodule,
-                                  @commit_sha,
-                                  message: @commit_message,
-                                  branch: @branch_name)
+        @submodule,
+        @commit_sha,
+        message: @commit_message,
+        branch: @branch_name)
     rescue ArgumentError, TypeError
-      raise ValidationError, 'Invalid parameters'
+      raise ValidationError, "Invalid parameters"
     end
   end
 end

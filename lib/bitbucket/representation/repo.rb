@@ -10,7 +10,7 @@ module Bitbucket
       end
 
       def owner_and_slug
-        @owner_and_slug ||= full_name.split('/', 2)
+        @owner_and_slug ||= full_name.split("/", 2)
       end
 
       def owner
@@ -22,7 +22,7 @@ module Bitbucket
       end
 
       def clone_url(token = nil)
-        url = raw['links']['clone'].find { |link| link['name'] == 'https' }.fetch('href')
+        url = raw["links"]["clone"].find { |link| link["name"] == "https" }.fetch("href")
 
         if token.present?
           clone_url = URI.parse(url)
@@ -34,31 +34,31 @@ module Bitbucket
       end
 
       def description
-        raw['description']
+        raw["description"]
       end
 
       def full_name
-        raw['full_name']
+        raw["full_name"]
       end
 
       def issues_enabled?
-        raw['has_issues']
+        raw["has_issues"]
       end
 
       def name
-        raw['name']
+        raw["name"]
       end
 
       def valid?
-        raw['scm'] == 'git'
+        raw["scm"] == "git"
       end
 
       def has_wiki?
-        raw['has_wiki']
+        raw["has_wiki"]
       end
 
       def visibility_level
-        if raw['is_private']
+        if raw["is_private"]
           Gitlab::VisibilityLevel::PRIVATE
         else
           Gitlab::VisibilityLevel::PUBLIC

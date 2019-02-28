@@ -21,7 +21,7 @@ module RuboCop
     #   end
     #
     class AvoidBreakFromStrongMemoize < RuboCop::Cop::Cop
-      MSG = 'Do not use break inside strong_memoize, use next instead.'
+      MSG = "Do not use break inside strong_memoize, use next instead."
 
       def on_block(node)
         block_body = node.body

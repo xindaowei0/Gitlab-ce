@@ -40,8 +40,8 @@ class Projects::MergeRequests::CreationsController < Projects::MergeRequests::Ap
 
     render json: {
       pipelines: PipelineSerializer
-      .new(project: @project, current_user: @current_user)
-      .represent(@pipelines)
+        .new(project: @project, current_user: @current_user)
+        .represent(@pipelines),
     }
   end
 
@@ -52,7 +52,7 @@ class Projects::MergeRequests::CreationsController < Projects::MergeRequests::Ap
 
     @environment = @merge_request.environments_for(current_user).last
 
-    render json: { html: view_to_html_string('projects/merge_requests/creations/_diffs', diffs: @diffs, environment: @environment) }
+    render json: {html: view_to_html_string("projects/merge_requests/creations/_diffs", diffs: @diffs, environment: @environment)}
   end
 
   def diff_for_path
@@ -100,10 +100,10 @@ class Projects::MergeRequests::CreationsController < Projects::MergeRequests::Ap
     @noteable = @merge_request
 
     @target_branches = if @merge_request.target_project
-                         @merge_request.target_project.repository.branch_names
-                       else
-                         []
-                       end
+      @merge_request.target_project.repository.branch_names
+    else
+      []
+    end
 
     @target_project = @merge_request.target_project
     @source_project = @merge_request.source_project
@@ -133,6 +133,6 @@ class Projects::MergeRequests::CreationsController < Projects::MergeRequests::Ap
   # rubocop: enable CodeReuse/ActiveRecord
 
   def whitelist_query_limiting
-    Gitlab::QueryLimiting.whitelist('https://gitlab.com/gitlab-org/gitlab-ce/issues/42384')
+    Gitlab::QueryLimiting.whitelist("https://gitlab.com/gitlab-org/gitlab-ce/issues/42384")
   end
 end

@@ -10,8 +10,8 @@ module Gitlab
         attr_reader :attributes
 
         expose_attribute :iid, :title, :description, :milestone_number,
-                         :created_at, :updated_at, :state, :assignees,
-                         :label_names, :author
+          :created_at, :updated_at, :state, :assignees,
+          :label_names, :author
 
         # Builds an issue from a GitHub API response.
         #
@@ -28,7 +28,7 @@ module Gitlab
             title: issue.title,
             description: issue.body,
             milestone_number: issue.milestone&.number,
-            state: issue.state == 'open' ? :opened : :closed,
+            state: issue.state == "open" ? :opened : :closed,
             assignees: issue.assignees.map do |u|
               Representation::User.from_api_response(u)
             end,
@@ -36,7 +36,7 @@ module Gitlab
             author: user,
             created_at: issue.created_at,
             updated_at: issue.updated_at,
-            pull_request: issue.pull_request ? true : false
+            pull_request: issue.pull_request ? true : false,
           }
 
           new(hash)
@@ -64,7 +64,7 @@ module Gitlab
         end
 
         def labels?
-          label_names && label_names.any?
+          label_names&.any?
         end
 
         def pull_request?
@@ -72,7 +72,7 @@ module Gitlab
         end
 
         def issuable_type
-          pull_request? ? 'MergeRequest' : 'Issue'
+          pull_request? ? "MergeRequest" : "Issue"
         end
       end
     end

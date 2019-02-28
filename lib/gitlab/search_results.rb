@@ -24,17 +24,17 @@ module Gitlab
 
     def objects(scope, page = nil, without_count = true)
       collection = case scope
-                   when 'projects'
+                   when "projects"
                      projects.page(page).per(per_page)
-                   when 'issues'
+                   when "issues"
                      issues.page(page).per(per_page)
-                   when 'merge_requests'
+                   when "merge_requests"
                      merge_requests.page(page).per(per_page)
-                   when 'milestones'
+                   when "milestones"
                      milestones.page(page).per(per_page)
                    else
                      Kaminari.paginate_array([]).page(page).per(per_page)
-                   end
+      end
 
       without_count ? collection.without_count : collection
     end
@@ -99,7 +99,7 @@ module Gitlab
           issues.full_search(query)
         end
 
-      issues.reorder('updated_at DESC')
+      issues.reorder("updated_at DESC")
     end
     # rubocop: enable CodeReuse/ActiveRecord
 
@@ -107,7 +107,7 @@ module Gitlab
     def milestones
       milestones = Milestone.where(project_id: project_ids_relation)
       milestones = milestones.search(query)
-      milestones.reorder('updated_at DESC')
+      milestones.reorder("updated_at DESC")
     end
     # rubocop: enable CodeReuse/ActiveRecord
 
@@ -125,12 +125,12 @@ module Gitlab
           merge_requests.full_search(query)
         end
 
-      merge_requests.reorder('updated_at DESC')
+      merge_requests.reorder("updated_at DESC")
     end
     # rubocop: enable CodeReuse/ActiveRecord
 
     def default_scope
-      'projects'
+      "projects"
     end
 
     # rubocop: disable CodeReuse/ActiveRecord

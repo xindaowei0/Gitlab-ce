@@ -8,9 +8,9 @@ class Route < ActiveRecord::Base
   validates :source, presence: true
 
   validates :path,
-    length: { within: 1..255 },
+    length: {within: 1..255},
     presence: true,
-    uniqueness: { case_sensitive: false }
+    uniqueness: {case_sensitive: false}
 
   before_validation :delete_conflicting_orphaned_routes
   after_create :delete_conflicting_redirects
@@ -18,7 +18,7 @@ class Route < ActiveRecord::Base
   after_update :create_redirect_for_old_path
   after_update :rename_descendants
 
-  scope :inside_path, -> (path) { where('routes.path LIKE ?', "#{sanitize_sql_like(path)}/%") }
+  scope :inside_path, ->(path) { where("routes.path LIKE ?", "#{sanitize_sql_like(path)}/%") }
 
   def rename_descendants
     return unless path_changed? || name_changed?
@@ -70,9 +70,9 @@ class Route < ActiveRecord::Base
 
   def delete_conflicting_orphaned_routes
     conflicting = self.class.iwhere(path: path)
-    conflicting_orphaned_routes = conflicting.select do |route|
+    conflicting_orphaned_routes = conflicting.select { |route|
       route.source.nil?
-    end
+    }
 
     conflicting_orphaned_routes.each(&:destroy)
   end

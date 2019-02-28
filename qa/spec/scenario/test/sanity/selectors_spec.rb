@@ -1,16 +1,16 @@
 describe QA::Scenario::Test::Sanity::Selectors do
-  let(:validator) { spy('validator') }
+  let(:validator) { spy("validator") }
 
   before do
-    stub_const('QA::Page::Validator', validator)
+    stub_const("QA::Page::Validator", validator)
   end
 
-  context 'when there are errors detected' do
+  context "when there are errors detected" do
     before do
-      allow(validator).to receive(:errors).and_return(['some error'])
+      allow(validator).to receive(:errors).and_return(["some error"])
     end
 
-    it 'outputs information about errors' do
+    it "outputs information about errors" do
       expect { described_class.perform }
         .to output(/some error/).to_stderr
 
@@ -20,18 +20,18 @@ describe QA::Scenario::Test::Sanity::Selectors do
     end
   end
 
-  context 'when there are no errors detected' do
+  context "when there are no errors detected" do
     before do
       allow(validator).to receive(:errors).and_return([])
     end
 
-    it 'processes pages module' do
+    it "processes pages module" do
       described_class.perform
 
       expect(validator).to have_received(:new).with(QA::Page)
     end
 
-    it 'triggers validation' do
+    it "triggers validation" do
       described_class.perform
 
       expect(validator).to have_received(:validate!).at_least(:once)

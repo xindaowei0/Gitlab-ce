@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module AuthHelper
-  PROVIDERS_WITH_ICONS = %w(twitter github gitlab bitbucket google_oauth2 facebook azure_oauth2 authentiq).freeze
+  PROVIDERS_WITH_ICONS = %w[twitter github gitlab bitbucket google_oauth2 facebook azure_oauth2 authentiq].freeze
   LDAP_PROVIDER = /\Aldap/
 
   def ldap_enabled?
@@ -18,8 +18,8 @@ module AuthHelper
 
   def qa_class_for_provider(provider)
     {
-      saml: 'qa-saml-login-button',
-      github: 'qa-github-login-button'
+      saml: "qa-saml-login-button",
+      github: "qa-github-login-button",
     }[provider.to_sym]
   end
 
@@ -32,7 +32,7 @@ module AuthHelper
   end
 
   def form_based_provider_priority
-    ['crowd', /^ldap/, 'kerberos']
+    ["crowd", /^ldap/, "kerberos"]
   end
 
   def form_based_provider_with_highest_priority
@@ -49,7 +49,7 @@ module AuthHelper
   end
 
   def form_based_provider?(name)
-    [LDAP_PROVIDER, 'crowd'].any? { |pattern| pattern === name.to_s }
+    [LDAP_PROVIDER, "crowd"].any? { |pattern| pattern === name.to_s }
   end
 
   def form_based_providers
@@ -86,7 +86,7 @@ module AuthHelper
     label = label_for_provider(provider)
 
     if provider_has_icon?(provider)
-      file_name = "#{provider.to_s.split('_').first}_#{size}.png"
+      file_name = "#{provider.to_s.split("_").first}_#{size}.png"
 
       image_tag("auth_buttons/#{file_name}", alt: label, title: "Sign in with #{label}")
     else
@@ -101,7 +101,7 @@ module AuthHelper
   # rubocop: enable CodeReuse/ActiveRecord
 
   def unlink_allowed?(provider)
-    %w(saml cas3).exclude?(provider.to_s)
+    %w[saml cas3].exclude?(provider.to_s)
   end
 
   extend self

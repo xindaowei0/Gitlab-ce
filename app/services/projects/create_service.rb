@@ -61,7 +61,7 @@ module Projects
       message = "Unable to save #{e.record.type}: #{e.record.errors.full_messages.join(", ")} "
       fail(error: message)
     rescue => e
-      @project.errors.add(:base, e.message) if @project
+      @project&.errors&.add(:base, e.message)
       fail(error: e.message)
     end
 
@@ -114,10 +114,10 @@ module Projects
 
     def create_readme
       commit_attrs = {
-        branch_name: 'master',
-        commit_message: 'Initial commit',
-        file_path: 'README.md',
-        file_content: "# #{@project.name}\n\n#{@project.description}"
+        branch_name: "master",
+        commit_message: "Initial commit",
+        file_path: "README.md",
+        file_content: "# #{@project.name}\n\n#{@project.description}",
       }
 
       Files::CreateService.new(@project, current_user, commit_attrs).execute
@@ -142,7 +142,7 @@ module Projects
           end
 
           unless @project.import?
-            raise 'Failed to create repository' unless @project.create_repository
+            raise "Failed to create repository" unless @project.create_repository
           end
         end
       end
@@ -191,7 +191,7 @@ module Projects
       if @project.errors.empty?
         @project.import_state.schedule if @project.import? && !@project.bare_repository_import?
       else
-        fail(error: @project.errors.full_messages.join(', '))
+        fail(error: @project.errors.full_messages.join(", "))
       end
     end
   end

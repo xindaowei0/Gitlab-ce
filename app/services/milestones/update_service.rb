@@ -7,9 +7,9 @@ module Milestones
       state = params[:state_event]
 
       case state
-      when 'activate'
+      when "activate"
         Milestones::ReopenService.new(parent, current_user, {}).execute(milestone)
-      when 'close'
+      when "close"
         Milestones::CloseService.new(parent, current_user, {}).execute(milestone)
       end
 

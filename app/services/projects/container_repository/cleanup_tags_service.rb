@@ -4,8 +4,8 @@ module Projects
   module ContainerRepository
     class CleanupTagsService < BaseService
       def execute(container_repository)
-        return error('feature disabled') unless can_use?
-        return error('access denied') unless can_admin?
+        return error("feature disabled") unless can_use?
+        return error("access denied") unless can_admin?
 
         tags = container_repository.tags
         tags_by_digest = group_by_digest(tags)
@@ -25,9 +25,9 @@ module Projects
       private
 
       def delete_tags(tags_to_delete, tags_by_digest)
-        deleted_digests = group_by_digest(tags_to_delete).select do |digest, tags|
+        deleted_digests = group_by_digest(tags_to_delete).select { |digest, tags|
           delete_tag_digest(digest, tags, tags_by_digest[digest])
-        end
+        }
 
         deleted_digests.values.flatten
       end
@@ -61,7 +61,7 @@ module Projects
       end
 
       def filter_by_name(tags)
-        regex = Gitlab::UntrustedRegexp.new("\\A#{params['name_regex']}\\z")
+        regex = Gitlab::UntrustedRegexp.new("\\A#{params["name_regex"]}\\z")
 
         tags.select do |tag|
           regex.scan(tag.name).any?
@@ -69,13 +69,13 @@ module Projects
       end
 
       def filter_keep_n(tags)
-        tags.drop(params['keep_n'].to_i)
+        tags.drop(params["keep_n"].to_i)
       end
 
       def filter_by_older_than(tags)
-        return tags unless params['older_than']
+        return tags unless params["older_than"]
 
-        older_than = ChronicDuration.parse(params['older_than']).seconds.ago
+        older_than = ChronicDuration.parse(params["older_than"]).seconds.ago
 
         tags.select do |tag|
           tag.created_at && tag.created_at < older_than

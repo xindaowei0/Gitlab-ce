@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe LabelLink do
   it { expect(build(:label_link)).to be_valid }

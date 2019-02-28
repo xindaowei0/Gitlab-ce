@@ -69,7 +69,7 @@ class Projects::SnippetsController < Projects::ApplicationController
 
         @discussions = @snippet.discussions
         @notes = prepare_notes_for_rendering(@discussions.flat_map(&:notes), @noteable)
-        render 'show'
+        render "show"
       end
 
       format.json do
@@ -78,7 +78,7 @@ class Projects::SnippetsController < Projects::ApplicationController
 
       format.js do
         if @snippet.embeddable?
-          render 'shared/snippets/show'
+          render "shared/snippets/show"
         else
           head :not_found
         end
@@ -99,8 +99,8 @@ class Projects::SnippetsController < Projects::ApplicationController
   def snippet
     @snippet ||= @project.snippets.inc_relations_for_view.find(params[:id])
   end
-  alias_method :awardable, :snippet
-  alias_method :spammable, :snippet
+  alias awardable snippet
+  alias spammable snippet
 
   def spammable_path
     project_snippet_path(@project, @snippet)

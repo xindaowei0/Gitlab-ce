@@ -1,16 +1,16 @@
-require 'spec_helper'
+require "spec_helper"
 
-describe 'Projects > Wiki > User previews markdown changes', :js do
+describe "Projects > Wiki > User previews markdown changes", :js do
   let(:user) { create(:user) }
   let(:project) { create(:project, :wiki_repo, namespace: user.namespace) }
-  let(:wiki_page) { create(:wiki_page, wiki: project.wiki, attrs: { title: 'home', content: '[some link](other-page)' }) }
+  let(:wiki_page) { create(:wiki_page, wiki: project.wiki, attrs: {title: "home", content: "[some link](other-page)"}) }
   let(:wiki_content) do
-    <<-HEREDOC
-[regular link](regular)
-[relative link 1](../relative)
-[relative link 2](./relative)
-[relative link 3](./e/f/relative)
-[spaced link](title with spaces)
+    <<~HEREDOC
+      [regular link](regular)
+      [relative link 1](../relative)
+      [relative link 2](./relative)
+      [relative link 3](./e/f/relative)
+      [spaced link](title with spaces)
     HEREDOC
   end
 
@@ -25,13 +25,13 @@ describe 'Projects > Wiki > User previews markdown changes', :js do
   context "while creating a new wiki page" do
     context "when there are no spaces or hyphens in the page name" do
       it "rewrites relative links as expected" do
-        find('.add-new-wiki').click
-        page.within '#modal-new-wiki' do
-          fill_in :new_wiki_path, with: 'a/b/c/d'
-          click_button 'Create page'
+        find(".add-new-wiki").click
+        page.within "#modal-new-wiki" do
+          fill_in :new_wiki_path, with: "a/b/c/d"
+          click_button "Create page"
         end
 
-        page.within '.wiki-form' do
+        page.within ".wiki-form" do
           fill_in :wiki_content, with: wiki_content
           click_on "Preview"
         end
@@ -48,13 +48,13 @@ describe 'Projects > Wiki > User previews markdown changes', :js do
 
     context "when there are spaces in the page name" do
       it "rewrites relative links as expected" do
-        click_link 'New page'
-        page.within '#modal-new-wiki' do
-          fill_in :new_wiki_path, with: 'a page/b page/c page/d page'
-          click_button 'Create page'
+        click_link "New page"
+        page.within "#modal-new-wiki" do
+          fill_in :new_wiki_path, with: "a page/b page/c page/d page"
+          click_button "Create page"
         end
 
-        page.within '.wiki-form' do
+        page.within ".wiki-form" do
           fill_in :wiki_content, with: wiki_content
           click_on "Preview"
         end
@@ -71,13 +71,13 @@ describe 'Projects > Wiki > User previews markdown changes', :js do
 
     context "when there are hyphens in the page name" do
       it "rewrites relative links as expected" do
-        click_link 'New page'
-        page.within '#modal-new-wiki' do
-          fill_in :new_wiki_path, with: 'a-page/b-page/c-page/d-page'
-          click_button 'Create page'
+        click_link "New page"
+        page.within "#modal-new-wiki" do
+          fill_in :new_wiki_path, with: "a-page/b-page/c-page/d-page"
+          click_button "Create page"
         end
 
-        page.within '.wiki-form' do
+        page.within ".wiki-form" do
           fill_in :wiki_content, with: wiki_content
           click_on "Preview"
         end
@@ -95,23 +95,23 @@ describe 'Projects > Wiki > User previews markdown changes', :js do
 
   context "while editing a wiki page" do
     def create_wiki_page(path)
-      find('.add-new-wiki').click
+      find(".add-new-wiki").click
 
-      page.within '#modal-new-wiki' do
+      page.within "#modal-new-wiki" do
         fill_in :new_wiki_path, with: path
-        click_button 'Create page'
+        click_button "Create page"
       end
 
-      page.within '.wiki-form' do
-        fill_in :wiki_content, with: 'content'
+      page.within ".wiki-form" do
+        fill_in :wiki_content, with: "content"
         click_on "Create page"
       end
     end
 
     context "when there are no spaces or hyphens in the page name" do
       it "rewrites relative links as expected" do
-        create_wiki_page 'a/b/c/d'
-        click_link 'Edit'
+        create_wiki_page "a/b/c/d"
+        click_link "Edit"
 
         fill_in :wiki_content, with: wiki_content
         click_on "Preview"
@@ -128,8 +128,8 @@ describe 'Projects > Wiki > User previews markdown changes', :js do
 
     context "when there are spaces in the page name" do
       it "rewrites relative links as expected" do
-        create_wiki_page 'a page/b page/c page/d page'
-        click_link 'Edit'
+        create_wiki_page "a page/b page/c page/d page"
+        click_link "Edit"
 
         fill_in :wiki_content, with: wiki_content
         click_on "Preview"
@@ -146,8 +146,8 @@ describe 'Projects > Wiki > User previews markdown changes', :js do
 
     context "when there are hyphens in the page name" do
       it "rewrites relative links as expected" do
-        create_wiki_page 'a-page/b-page/c-page/d-page'
-        click_link 'Edit'
+        create_wiki_page "a-page/b-page/c-page/d-page"
+        click_link "Edit"
 
         fill_in :wiki_content, with: wiki_content
         click_on "Preview"
@@ -162,10 +162,10 @@ describe 'Projects > Wiki > User previews markdown changes', :js do
       end
     end
 
-    context 'when rendering the preview' do
-      it 'renders content with CommonMark' do
-        create_wiki_page 'a-page/b-page/c-page/common-mark'
-        click_link 'Edit'
+    context "when rendering the preview" do
+      it "renders content with CommonMark" do
+        create_wiki_page "a-page/b-page/c-page/common-mark"
+        click_link "Edit"
 
         fill_in :wiki_content, with: "1. one\n  - sublist\n"
         click_on "Preview"
@@ -178,13 +178,13 @@ describe 'Projects > Wiki > User previews markdown changes', :js do
   end
 
   it "does not linkify double brackets inside code blocks as expected" do
-    click_link 'New page'
-    page.within '#modal-new-wiki' do
-      fill_in :new_wiki_path, with: 'linkify_test'
-      click_button 'Create page'
+    click_link "New page"
+    page.within "#modal-new-wiki" do
+      fill_in :new_wiki_path, with: "linkify_test"
+      click_button "Create page"
     end
 
-    page.within '.wiki-form' do
+    page.within ".wiki-form" do
       fill_in :wiki_content, with: <<-HEREDOC
         `[[do_not_linkify]]`
         ```
@@ -196,7 +196,7 @@ describe 'Projects > Wiki > User previews markdown changes', :js do
 
     expect(page).to have_content("do_not_linkify")
 
-    expect(page.html).to include('[[do_not_linkify]]')
-    expect(page.html).to include('[[also_do_not_linkify]]')
+    expect(page.html).to include("[[do_not_linkify]]")
+    expect(page.html).to include("[[also_do_not_linkify]]")
   end
 end

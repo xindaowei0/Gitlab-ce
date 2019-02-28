@@ -6,52 +6,52 @@ module QA
       class Show < Page::Base
         include Page::Component::ClonePanel
 
-        view 'app/views/layouts/header/_new_dropdown.haml' do
+        view "app/views/layouts/header/_new_dropdown.haml" do
           element :new_menu_toggle
           element :new_issue_link, "link_to _('New issue'), new_project_issue_path(@project)" # rubocop:disable QA/ElementWithPattern
         end
 
-        view 'app/views/projects/_last_push.html.haml' do
+        view "app/views/projects/_last_push.html.haml" do
           element :create_merge_request
         end
 
-        view 'app/views/projects/_home_panel.html.haml' do
+        view "app/views/projects/_home_panel.html.haml" do
           element :project_name
         end
 
-        view 'app/views/projects/_files.html.haml' do
-          element :tree_holder, '.tree-holder' # rubocop:disable QA/ElementWithPattern
+        view "app/views/projects/_files.html.haml" do
+          element :tree_holder, ".tree-holder" # rubocop:disable QA/ElementWithPattern
         end
 
-        view 'app/views/projects/buttons/_dropdown.html.haml' do
+        view "app/views/projects/buttons/_dropdown.html.haml" do
           element :create_new_dropdown
         end
 
-        view 'app/views/projects/buttons/_fork.html.haml' do
+        view "app/views/projects/buttons/_fork.html.haml" do
           element :fork_label, "%span= s_('ProjectOverview|Fork')" # rubocop:disable QA/ElementWithPattern
           element :fork_link, "link_to new_project_fork_path(@project)" # rubocop:disable QA/ElementWithPattern
         end
 
-        view 'app/views/projects/empty.html.haml' do
+        view "app/views/projects/empty.html.haml" do
           element :quick_actions
         end
 
-        view 'app/views/projects/tree/_tree_content.html.haml' do
+        view "app/views/projects/tree/_tree_content.html.haml" do
           element :file_tree
         end
 
-        view 'app/views/projects/tree/_tree_header.html.haml' do
+        view "app/views/projects/tree/_tree_header.html.haml" do
           element :add_to_tree
           element :new_file_option
           element :web_ide_button
         end
 
-        view 'app/views/shared/_ref_switcher.html.haml' do
+        view "app/views/shared/_ref_switcher.html.haml" do
           element :branches_select
           element :branches_dropdown
         end
 
-        view 'app/views/projects/blob/viewers/_loading.html.haml' do
+        view "app/views/projects/blob/viewers/_loading.html.haml" do
           element :spinner
         end
 
@@ -63,7 +63,7 @@ module QA
 
         def create_first_new_file!
           within_element(:quick_actions) do
-            click_link_with_text 'New file'
+            click_link_with_text "New file"
           end
         end
 
@@ -73,7 +73,7 @@ module QA
         end
 
         def fork_project
-          click_on 'Fork'
+          click_on "Fork"
         end
 
         def go_to_file(filename)
@@ -90,7 +90,7 @@ module QA
 
         def go_to_new_issue
           click_element :new_menu_toggle
-          click_link 'New issue'
+          click_link "New issue"
         end
 
         def last_commit_content
@@ -110,7 +110,7 @@ module QA
         end
 
         def project_name
-          find('.qa-project-name').text
+          find(".qa-project-name").text
         end
 
         def switch_to_branch(branch_name)
@@ -123,7 +123,7 @@ module QA
 
         def wait_for_import
           wait(reload: true) do
-            has_css?('.tree-holder')
+            has_css?(".tree-holder")
           end
         end
       end

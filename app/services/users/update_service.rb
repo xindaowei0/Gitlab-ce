@@ -22,7 +22,7 @@ module Users
         notify_success(user_exists)
       else
         messages = @user.errors.full_messages + Array(@user.status&.errors&.full_messages)
-        error(messages.uniq.join('. '))
+        error(messages.uniq.join(". "))
       end
     end
 

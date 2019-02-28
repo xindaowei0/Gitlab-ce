@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Awardable do
   let!(:issue)        { create(:issue) }
@@ -62,18 +62,18 @@ describe Awardable do
     end
   end
 
-  describe '#user_can_award?' do
+  describe "#user_can_award?" do
     let(:user) { create(:user) }
 
     before do
       issue.project.add_guest(user)
     end
 
-    it 'is truthy when the user is allowed to award emoji' do
+    it "is truthy when the user is allowed to award emoji" do
       expect(issue.user_can_award?(user)).to be_truthy
     end
 
-    it 'is falsy when the project is archived' do
+    it "is falsy when the project is archived" do
       issue.project.update!(archived: true)
 
       expect(issue.user_can_award?(user)).to be_falsy
@@ -90,10 +90,10 @@ describe Awardable do
     end
   end
 
-  describe 'querying award_emoji on an Awardable' do
+  describe "querying award_emoji on an Awardable" do
     let(:issue) { create(:issue) }
 
-    it 'sorts in ascending fashion' do
+    it "sorts in ascending fashion" do
       create_list(:award_emoji, 3, awardable: issue)
 
       expect(issue.award_emoji).to eq issue.award_emoji.sort_by(&:id)

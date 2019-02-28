@@ -1,42 +1,42 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe CiStatusHelper do
   include IconsHelper
 
-  let(:success_commit) { double("Ci::Pipeline", status: 'success') }
-  let(:failed_commit) { double("Ci::Pipeline", status: 'failed') }
+  let(:success_commit) { double("Ci::Pipeline", status: "success") }
+  let(:failed_commit) { double("Ci::Pipeline", status: "failed") }
 
-  describe '#ci_icon_for_status' do
-    it 'renders to correct svg on success' do
-      expect(helper.ci_icon_for_status('success').to_s)
-        .to include 'status_success'
+  describe "#ci_icon_for_status" do
+    it "renders to correct svg on success" do
+      expect(helper.ci_icon_for_status("success").to_s)
+        .to include "status_success"
     end
 
-    it 'renders the correct svg on failure' do
-      expect(helper.ci_icon_for_status('failed').to_s)
-        .to include 'status_failed'
+    it "renders the correct svg on failure" do
+      expect(helper.ci_icon_for_status("failed").to_s)
+        .to include "status_failed"
     end
   end
 
-  describe '#ci_text_for_status' do
-    context 'when status is manual' do
-      it 'changes the status to blocked' do
-        expect(helper.ci_text_for_status('manual'))
-          .to eq 'blocked'
+  describe "#ci_text_for_status" do
+    context "when status is manual" do
+      it "changes the status to blocked" do
+        expect(helper.ci_text_for_status("manual"))
+          .to eq "blocked"
       end
     end
 
-    context 'when status is success' do
-      it 'changes the status to passed' do
-        expect(helper.ci_text_for_status('success'))
-          .to eq 'passed'
+    context "when status is success" do
+      it "changes the status to passed" do
+        expect(helper.ci_text_for_status("success"))
+          .to eq "passed"
       end
     end
 
-    context 'when status is something else' do
-      it 'returns status unchanged' do
-        expect(helper.ci_text_for_status('some-status'))
-          .to eq 'some-status'
+    context "when status is something else" do
+      it "returns status unchanged" do
+        expect(helper.ci_text_for_status("some-status"))
+          .to eq "some-status"
       end
     end
   end
@@ -47,7 +47,7 @@ describe CiStatusHelper do
         build_stubbed(:project),
         pipeline_info: {
           sha: "123abc",
-          status: "success"
+          status: "success",
         }
       )
       expect(helper.pipeline_status_cache_key(pipeline_status)).to eq("pipeline-status/123abc-success")

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'uri'
+require "uri"
 
 # Generated HTML is transformed back to GFM by:
 # - app/assets/javascripts/behaviors/markdown/marks/math.js
@@ -11,17 +11,17 @@ module Banzai
     #
     class MathFilter < HTML::Pipeline::Filter
       # Attribute indicating inline or display math.
-      STYLE_ATTRIBUTE = 'data-math-style'.freeze
+      STYLE_ATTRIBUTE = "data-math-style"
 
       # Class used for tagging elements that should be rendered
-      TAG_CLASS = 'js-render-math'.freeze
+      TAG_CLASS = "js-render-math"
 
-      INLINE_CLASSES = "code math #{TAG_CLASS}".freeze
+      INLINE_CLASSES = "code math #{TAG_CLASS}"
 
-      DOLLAR_SIGN = '$'.freeze
+      DOLLAR_SIGN = "$"
 
       def call
-        doc.css('code').each do |code|
+        doc.css("code").each do |code|
           closing = code.next
           opening = code.previous
 
@@ -33,14 +33,14 @@ module Banzai
               opening.content.last == DOLLAR_SIGN
 
             code[:class] = INLINE_CLASSES
-            code[STYLE_ATTRIBUTE] = 'inline'
+            code[STYLE_ATTRIBUTE] = "inline"
             closing.content = closing.content[1..-1]
             opening.content = opening.content[0..-2]
           end
         end
 
-        doc.css('pre.code.math').each do |el|
-          el[STYLE_ATTRIBUTE] = 'display'
+        doc.css("pre.code.math").each do |el|
+          el[STYLE_ATTRIBUTE] = "display"
           el[:class] += " #{TAG_CLASS}"
         end
 

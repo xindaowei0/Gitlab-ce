@@ -32,7 +32,7 @@ module BitbucketServer
       payload = {
         name: branch_name,
         startPoint: sha,
-        message: 'GitLab temporary branch for import'
+        message: "GitLab temporary branch for import",
       }
 
       connection.post("/projects/#{project_key}/repos/#{repo}/branches", payload.to_json)
@@ -41,7 +41,7 @@ module BitbucketServer
     def delete_branch(project_key, repo, branch_name, sha)
       payload = {
         name: Gitlab::Git::BRANCH_REF_PREFIX + branch_name,
-        dryRun: false
+        dryRun: false,
       }
 
       connection.delete(:branches, "/projects/#{project_key}/repos/#{repo}/branches", payload.to_json)

@@ -27,9 +27,9 @@ module Network
 
       @project
         .notes
-        .where('noteable_type = ?', 'Commit')
-        .group('notes.commit_id')
-        .select('notes.commit_id, count(notes.id) as note_count')
+        .where("noteable_type = ?", "Commit")
+        .group("notes.commit_id")
+        .select("notes.commit_id, count(notes.id) as note_count")
         .each do |item|
           h[item.commit_id] = item.note_count.to_i
         end
@@ -85,9 +85,9 @@ module Network
       while offset == -1
         tmp_commits = find_commits(skip)
         if tmp_commits.present?
-          index = tmp_commits.index do |c|
+          index = tmp_commits.index { |c|
             c.id == @commit.id
-          end
+          }
 
           if index
             # Find the target commit
@@ -113,7 +113,7 @@ module Network
       opts = {
         max_count: self.class.max_count,
         skip: skip,
-        order: :date
+        order: :date,
       }
 
       opts[:ref] = @commit.id if @filter_ref
@@ -144,10 +144,10 @@ module Network
         range = commit.time..parent.time
 
         space = if commit.space >= parent.space
-                  find_free_parent_space(range, parent.space, -1, commit.space)
-                else
-                  find_free_parent_space(range, commit.space, -1, parent.space)
-                end
+          find_free_parent_space(range, parent.space, -1, commit.space)
+        else
+          find_free_parent_space(range, commit.space, -1, parent.space)
+        end
 
         mark_reserved(range, space)
         spaces << space

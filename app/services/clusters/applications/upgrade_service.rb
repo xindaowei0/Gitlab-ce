@@ -14,11 +14,12 @@ module Clusters
           helm_api.update(install_command)
 
           ClusterWaitForAppInstallationWorker.perform_in(
-            ClusterWaitForAppInstallationWorker::INTERVAL, app.name, app.id)
+            ClusterWaitForAppInstallationWorker::INTERVAL, app.name, app.id
+          )
         rescue Kubeclient::HttpError => e
           log_error(e)
           app.make_update_errored!("Kubernetes error: #{e.error_code}")
-        rescue StandardError => e
+        rescue => e
           log_error(e)
           app.make_update_errored!("Can't start upgrade process.")
         end

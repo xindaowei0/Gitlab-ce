@@ -1,42 +1,42 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::GitlabImport::Importer do
   include ImportSpecHelper
 
-  describe '#execute' do
+  describe "#execute" do
     before do
-      stub_omniauth_provider('gitlab')
-      stub_request('issues', [
+      stub_omniauth_provider("gitlab")
+      stub_request("issues", [
         {
-          'id' => 2579857,
-          'iid' => 3,
-          'title' => 'Issue',
-          'description' => 'Lorem ipsum',
-          'state' => 'opened',
-          'confidential' => true,
-          'author' => {
-            'id' => 283999,
-            'name' => 'John Doe'
-          }
-        }
+          "id" => 2579857,
+          "iid" => 3,
+          "title" => "Issue",
+          "description" => "Lorem ipsum",
+          "state" => "opened",
+          "confidential" => true,
+          "author" => {
+            "id" => 283999,
+            "name" => "John Doe",
+          },
+        },
       ])
-      stub_request('issues/3/notes', [])
+      stub_request("issues/3/notes", [])
     end
 
-    it 'persists issues' do
-      project = create(:project, import_source: 'asd/vim')
-      project.build_import_data(credentials: { password: 'password' })
+    it "persists issues" do
+      project = create(:project, import_source: "asd/vim")
+      project.build_import_data(credentials: {password: "password"})
 
       subject = described_class.new(project)
       subject.execute
 
       expected_attributes = {
         iid: 3,
-        title: 'Issue',
+        title: "Issue",
         description: "*Created by: John Doe*\n\nLorem ipsum",
-        state: 'opened',
+        state: "opened",
         confidential: true,
-        author_id: project.creator_id
+        author_id: project.creator_id,
       }
 
       expect(project.issues.first).to have_attributes(expected_attributes)
@@ -47,7 +47,7 @@ describe Gitlab::GitlabImport::Importer do
 
       WebMock.stub_request(:get, url)
         .to_return(
-          headers: { 'Content-Type' => 'application/json' },
+          headers: {"Content-Type" => "application/json"},
           body: body
         )
     end

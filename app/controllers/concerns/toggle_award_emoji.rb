@@ -13,9 +13,9 @@ module ToggleAwardEmoji
       todoable = to_todoable(awardable)
       TodoService.new.new_award_emoji(todoable, current_user) if todoable
 
-      render json: { ok: true }
+      render json: {ok: true}
     else
-      render json: { ok: false }
+      render json: {ok: false}
     end
   end
 

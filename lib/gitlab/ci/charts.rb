@@ -81,7 +81,7 @@ module Gitlab
         def initialize(*)
           @to     = Date.today.end_of_month.end_of_day
           @from   = @to.years_ago(1).beginning_of_month.beginning_of_day
-          @format = '%d %B %Y'
+          @format = "%d %B %Y"
 
           super
         end
@@ -94,7 +94,7 @@ module Gitlab
         def initialize(*)
           @to     = Date.today.end_of_day
           @from   = 1.month.ago.beginning_of_day
-          @format = '%d %B'
+          @format = "%d %B"
 
           super
         end
@@ -107,7 +107,7 @@ module Gitlab
         def initialize(*)
           @to     = Date.today.end_of_day
           @from   = 1.week.ago.beginning_of_day
-          @format = '%d %B'
+          @format = "%d %B"
 
           super
         end

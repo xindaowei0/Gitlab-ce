@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Banzai::Filter::MergeRequestReferenceFilter do
   include FilterSpecHelper
@@ -6,21 +6,21 @@ describe Banzai::Filter::MergeRequestReferenceFilter do
   let(:project) { create(:project, :public) }
   let(:merge)   { create(:merge_request, source_project: project) }
 
-  it 'requires project context' do
-    expect { described_class.call('') }.to raise_error(ArgumentError, /:project/)
+  it "requires project context" do
+    expect { described_class.call("") }.to raise_error(ArgumentError, /:project/)
   end
 
-  %w(pre code a style).each do |elem|
+  %w[pre code a style].each do |elem|
     it "ignores valid references contained inside '#{elem}' element" do
       exp = act = "<#{elem}>Merge #{merge.to_reference}</#{elem}>"
       expect(reference_filter(act).to_html).to eq exp
     end
   end
 
-  describe 'performance' do
-    let(:another_merge) { create(:merge_request, source_project: project, source_branch: 'fix') }
+  describe "performance" do
+    let(:another_merge) { create(:merge_request, source_project: project, source_branch: "fix") }
 
-    it 'does not have a N+1 query problem' do
+    it "does not have a N+1 query problem" do
       single_reference = "Merge request #{merge.to_reference}"
       multiple_references = "Merge requests #{merge.to_reference} and #{another_merge.to_reference}"
 
@@ -30,206 +30,206 @@ describe Banzai::Filter::MergeRequestReferenceFilter do
     end
   end
 
-  context 'internal reference' do
+  context "internal reference" do
     let(:reference) { merge.to_reference }
 
-    it 'links to a valid reference' do
+    it "links to a valid reference" do
       doc = reference_filter("See #{reference}")
 
-      expect(doc.css('a').first.attr('href')).to eq urls
+      expect(doc.css("a").first.attr("href")).to eq urls
         .project_merge_request_url(project, merge)
     end
 
-    it 'links with adjacent text' do
+    it "links with adjacent text" do
       doc = reference_filter("Merge (#{reference}.)")
       expect(doc.to_html).to match(%r{\(<a.+>#{Regexp.escape(reference)}</a>\.\)})
     end
 
-    it 'ignores invalid merge IDs' do
+    it "ignores invalid merge IDs" do
       exp = act = "Merge #{invalidate_reference(reference)}"
 
       expect(reference_filter(act).to_html).to eq exp
     end
 
-    it 'ignores out-of-bounds merge request IDs on the referenced project' do
+    it "ignores out-of-bounds merge request IDs on the referenced project" do
       exp = act = "Merge !#{Gitlab::Database::MAX_INT_VALUE + 1}"
 
       expect(reference_filter(act).to_html).to eq exp
     end
 
-    it 'includes a title attribute' do
+    it "includes a title attribute" do
       doc = reference_filter("Merge #{reference}")
-      expect(doc.css('a').first.attr('title')).to eq merge.title
+      expect(doc.css("a").first.attr("title")).to eq merge.title
     end
 
-    it 'escapes the title attribute' do
-      merge.update_attribute(:title, %{"></a>whatever<a title="})
+    it "escapes the title attribute" do
+      merge.update_attribute(:title, %("></a>whatever<a title="))
 
       doc = reference_filter("Merge #{reference}")
       expect(doc.text).to eq "Merge #{reference}"
     end
 
-    it 'includes default classes' do
+    it "includes default classes" do
       doc = reference_filter("Merge #{reference}")
-      expect(doc.css('a').first.attr('class')).to eq 'gfm gfm-merge_request has-tooltip'
+      expect(doc.css("a").first.attr("class")).to eq "gfm gfm-merge_request has-tooltip"
     end
 
-    it 'includes a data-project attribute' do
+    it "includes a data-project attribute" do
       doc = reference_filter("Merge #{reference}")
-      link = doc.css('a').first
+      link = doc.css("a").first
 
-      expect(link).to have_attribute('data-project')
-      expect(link.attr('data-project')).to eq project.id.to_s
+      expect(link).to have_attribute("data-project")
+      expect(link.attr("data-project")).to eq project.id.to_s
     end
 
-    it 'includes a data-merge-request attribute' do
+    it "includes a data-merge-request attribute" do
       doc = reference_filter("See #{reference}")
-      link = doc.css('a').first
+      link = doc.css("a").first
 
-      expect(link).to have_attribute('data-merge-request')
-      expect(link.attr('data-merge-request')).to eq merge.id.to_s
+      expect(link).to have_attribute("data-merge-request")
+      expect(link.attr("data-merge-request")).to eq merge.id.to_s
     end
 
-    it 'supports an :only_path context' do
+    it "supports an :only_path context" do
       doc = reference_filter("Merge #{reference}", only_path: true)
-      link = doc.css('a').first.attr('href')
+      link = doc.css("a").first.attr("href")
 
-      expect(link).not_to match %r(https?://)
+      expect(link).not_to match %r{https?://}
       expect(link).to eq urls.project_merge_request_url(project, merge, only_path: true)
     end
   end
 
-  context 'cross-project / cross-namespace complete reference' do
+  context "cross-project / cross-namespace complete reference" do
     let(:project2)          { create(:project, :public) }
     let(:merge)             { create(:merge_request, source_project: project2) }
     let(:reference)         { "#{project2.full_path}!#{merge.iid}" }
 
-    it 'links to a valid reference' do
+    it "links to a valid reference" do
       doc = reference_filter("See #{reference}")
 
-      expect(doc.css('a').first.attr('href'))
+      expect(doc.css("a").first.attr("href"))
         .to eq urls.project_merge_request_url(project2, merge)
     end
 
-    it 'link has valid text' do
+    it "link has valid text" do
       doc = reference_filter("Merge (#{reference}.)")
 
-      expect(doc.css('a').first.text).to eq(reference)
+      expect(doc.css("a").first.text).to eq(reference)
     end
 
-    it 'has valid text' do
+    it "has valid text" do
       doc = reference_filter("Merge (#{reference}.)")
 
       expect(doc.text).to eq("Merge (#{reference}.)")
     end
 
-    it 'ignores invalid merge IDs on the referenced project' do
+    it "ignores invalid merge IDs on the referenced project" do
       exp = act = "Merge #{invalidate_reference(reference)}"
 
       expect(reference_filter(act).to_html).to eq exp
     end
   end
 
-  context 'cross-project / same-namespace complete reference' do
+  context "cross-project / same-namespace complete reference" do
     let(:namespace) { create(:namespace) }
     let(:project)   { create(:project, :public, namespace: namespace) }
     let(:project2)  { create(:project, :public, namespace: namespace) }
     let!(:merge)    { create(:merge_request, source_project: project2) }
     let(:reference) { "#{project2.full_path}!#{merge.iid}" }
 
-    it 'links to a valid reference' do
+    it "links to a valid reference" do
       doc = reference_filter("See #{reference}")
 
-      expect(doc.css('a').first.attr('href'))
+      expect(doc.css("a").first.attr("href"))
         .to eq urls.project_merge_request_url(project2, merge)
     end
 
-    it 'link has valid text' do
+    it "link has valid text" do
       doc = reference_filter("Merge (#{reference}.)")
 
-      expect(doc.css('a').first.text).to eq("#{project2.path}!#{merge.iid}")
+      expect(doc.css("a").first.text).to eq("#{project2.path}!#{merge.iid}")
     end
 
-    it 'has valid text' do
+    it "has valid text" do
       doc = reference_filter("Merge (#{reference}.)")
 
       expect(doc.text).to eq("Merge (#{project2.path}!#{merge.iid}.)")
     end
 
-    it 'ignores invalid merge IDs on the referenced project' do
+    it "ignores invalid merge IDs on the referenced project" do
       exp = act = "Merge #{invalidate_reference(reference)}"
 
       expect(reference_filter(act).to_html).to eq exp
     end
   end
 
-  context 'cross-project shorthand reference' do
+  context "cross-project shorthand reference" do
     let(:namespace) { create(:namespace) }
     let(:project)   { create(:project, :public, namespace: namespace) }
     let(:project2)  { create(:project, :public, namespace: namespace) }
     let!(:merge)    { create(:merge_request, source_project: project2) }
     let(:reference) { "#{project2.path}!#{merge.iid}" }
 
-    it 'links to a valid reference' do
+    it "links to a valid reference" do
       doc = reference_filter("See #{reference}")
 
-      expect(doc.css('a').first.attr('href'))
+      expect(doc.css("a").first.attr("href"))
         .to eq urls.project_merge_request_url(project2, merge)
     end
 
-    it 'link has valid text' do
+    it "link has valid text" do
       doc = reference_filter("Merge (#{reference}.)")
 
-      expect(doc.css('a').first.text).to eq("#{project2.path}!#{merge.iid}")
+      expect(doc.css("a").first.text).to eq("#{project2.path}!#{merge.iid}")
     end
 
-    it 'has valid text' do
+    it "has valid text" do
       doc = reference_filter("Merge (#{reference}.)")
 
       expect(doc.text).to eq("Merge (#{project2.path}!#{merge.iid}.)")
     end
 
-    it 'ignores invalid merge IDs on the referenced project' do
+    it "ignores invalid merge IDs on the referenced project" do
       exp = act = "Merge #{invalidate_reference(reference)}"
 
       expect(reference_filter(act).to_html).to eq exp
     end
   end
 
-  context 'URL reference for a commit' do
+  context "URL reference for a commit" do
     let(:mr) { create(:merge_request, :with_diffs) }
     let(:reference) do
       urls.project_merge_request_url(mr.project, mr) + "/diffs?commit_id=#{mr.diff_head_sha}"
     end
     let(:commit) { mr.commits.find { |commit| commit.sha == mr.diff_head_sha } }
 
-    it 'links to a valid reference' do
+    it "links to a valid reference" do
       doc = reference_filter("See #{reference}")
 
-      expect(doc.css('a').first.attr('href'))
+      expect(doc.css("a").first.attr("href"))
         .to eq reference
     end
 
-    it 'commit ref tag is valid' do
+    it "commit ref tag is valid" do
       doc = reference_filter("See #{reference}")
-      commit_ref_tag = doc.css('a').first.css('span.gfm.gfm-commit')
+      commit_ref_tag = doc.css("a").first.css("span.gfm.gfm-commit")
 
       expect(commit_ref_tag.text).to eq(commit.short_id)
     end
 
-    it 'has valid text' do
+    it "has valid text" do
       doc = reference_filter("See #{reference}")
 
       expect(doc.text).to eq("See #{mr.to_reference(full: true)} (#{commit.short_id})")
     end
 
-    it 'has valid title attribute' do
+    it "has valid title attribute" do
       doc = reference_filter("See #{reference}")
 
-      expect(doc.css('a').first.attr('title')).to eq(commit.title)
+      expect(doc.css("a").first.attr("title")).to eq(commit.title)
     end
 
-    it 'ignores invalid commit short_ids on link text' do
+    it "ignores invalid commit short_ids on link text" do
       invalidate_commit_reference =
         urls.project_merge_request_url(mr.project, mr) + "/diffs?commit_id=12345678"
       doc = reference_filter("See #{invalidate_commit_reference}")
@@ -238,32 +238,32 @@ describe Banzai::Filter::MergeRequestReferenceFilter do
     end
   end
 
-  context 'cross-project URL reference' do
-    let(:namespace) { create(:namespace, name: 'cross-reference') }
+  context "cross-project URL reference" do
+    let(:namespace) { create(:namespace, name: "cross-reference") }
     let(:project2)  { create(:project, :public, namespace: namespace) }
     let(:merge)     { create(:merge_request, source_project: project2, target_project: project2) }
-    let(:reference) { urls.project_merge_request_url(project2, merge) + '/diffs#note_123' }
+    let(:reference) { urls.project_merge_request_url(project2, merge) + "/diffs#note_123" }
 
-    it 'links to a valid reference' do
+    it "links to a valid reference" do
       doc = reference_filter("See #{reference}")
 
-      expect(doc.css('a').first.attr('href'))
+      expect(doc.css("a").first.attr("href"))
         .to eq reference
     end
 
-    it 'links with adjacent text' do
+    it "links with adjacent text" do
       doc = reference_filter("Merge (#{reference}.)")
       expect(doc.to_html).to match(%r{\(<a.+>#{Regexp.escape(merge.to_reference(project))} \(diffs, comment 123\)</a>\.\)})
     end
   end
 
-  context 'group context' do
-    it 'links to a valid reference' do
+  context "group context" do
+    it "links to a valid reference" do
       reference = "#{project.full_path}!#{merge.iid}"
 
-      result = reference_filter("See #{reference}", { project: nil, group: create(:group) } )
+      result = reference_filter("See #{reference}", {project: nil, group: create(:group)})
 
-      expect(result.css('a').first.attr('href')).to eq(urls.project_merge_request_url(project, merge))
+      expect(result.css("a").first.attr("href")).to eq(urls.project_merge_request_url(project, merge))
     end
   end
 end

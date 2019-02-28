@@ -12,7 +12,7 @@ class AddLowerPathIndexToRoutes < ActiveRecord::Migration[4.2]
   def up
     return unless Gitlab::Database.postgresql?
 
-    execute 'CREATE INDEX CONCURRENTLY index_on_routes_lower_path ON routes (LOWER(path));'
+    execute "CREATE INDEX CONCURRENTLY index_on_routes_lower_path ON routes (LOWER(path));"
   end
 
   def down

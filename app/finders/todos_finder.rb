@@ -21,9 +21,9 @@ class TodosFinder
 
   requires_cross_project_access unless: -> { project? }
 
-  NONE = '0'.freeze
+  NONE = "0"
 
-  TODO_TYPES = Set.new(%w(Issue MergeRequest Epic)).freeze
+  TODO_TYPES = Set.new(%w[Issue MergeRequest Epic]).freeze
 
   attr_accessor :current_user, :params
 
@@ -165,7 +165,7 @@ class TodosFinder
   end
 
   def by_state(items)
-    if params[:state].to_s == 'done'
+    if params[:state].to_s == "done"
       items.done
     else
       items.pending

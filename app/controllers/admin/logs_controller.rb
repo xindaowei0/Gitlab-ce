@@ -15,7 +15,7 @@ class Admin::LogsController < Admin::ApplicationController
       Gitlab::EnvironmentLogger,
       Gitlab::SidekiqLogger,
       Gitlab::RepositoryCheckLogger,
-      Gitlab::ProjectServiceLogger
+      Gitlab::ProjectServiceLogger,
     ]
   end
 end

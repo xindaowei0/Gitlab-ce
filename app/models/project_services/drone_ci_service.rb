@@ -21,11 +21,11 @@ class DroneCiService < CiService
 
   def execute(data)
     case data[:object_kind]
-    when 'push'
+    when "push"
       service_hook.execute(data) if push_valid?(data)
-    when 'merge_request'
+    when "merge_request"
       service_hook.execute(data) if merge_request_valid?(data)
-    when 'tag_push'
+    when "tag_push"
       service_hook.execute(data) if tag_push_valid?(data)
     end
   end
@@ -35,13 +35,14 @@ class DroneCiService < CiService
   end
 
   def self.supported_events
-    %w(push merge_request tag_push)
+    %w[push merge_request tag_push]
   end
 
   def commit_status_path(sha, ref)
     Gitlab::Utils.append_path(
       drone_url,
-      "gitlab/#{project.full_path}/commits/#{sha}?branch=#{URI.encode(ref.to_s)}&access_token=#{token}")
+      "gitlab/#{project.full_path}/commits/#{sha}?branch=#{URI.encode(ref.to_s)}&access_token=#{token}"
+    )
   end
 
   def commit_status(sha, ref)
@@ -52,11 +53,11 @@ class DroneCiService < CiService
     response = Gitlab::HTTP.get(commit_status_path(sha, ref), verify: enable_ssl_verification)
 
     status =
-      if response.code == 200 && response['status']
-        case response['status']
-        when 'killed'
+      if response.code == 200 && response["status"]
+        case response["status"]
+        when "killed"
           :canceled
-        when 'failure', 'error'
+        when "failure", "error"
           # Because drone return error if some test env failed
           :failed
         else
@@ -66,34 +67,35 @@ class DroneCiService < CiService
         :error
       end
 
-    { commit_status: status }
+    {commit_status: status}
   rescue Errno::ECONNREFUSED
-    { commit_status: :error }
+    {commit_status: :error}
   end
 
   def build_page(sha, ref)
     Gitlab::Utils.append_path(
       drone_url,
-      "gitlab/#{project.full_path}/redirect/commits/#{sha}?branch=#{URI.encode(ref.to_s)}")
+      "gitlab/#{project.full_path}/redirect/commits/#{sha}?branch=#{URI.encode(ref.to_s)}"
+    )
   end
 
   def title
-    'Drone CI'
+    "Drone CI"
   end
 
   def description
-    'Drone is a Continuous Integration platform built on Docker, written in Go'
+    "Drone is a Continuous Integration platform built on Docker, written in Go"
   end
 
   def self.to_param
-    'drone_ci'
+    "drone_ci"
   end
 
   def fields
     [
-      { type: 'text', name: 'token', placeholder: 'Drone CI project specific token', required: true },
-      { type: 'text', name: 'drone_url', placeholder: 'http://drone.example.com', required: true },
-      { type: 'checkbox', name: 'enable_ssl_verification', title: "Enable SSL verification" }
+      {type: "text", name: "token", placeholder: "Drone CI project specific token", required: true},
+      {type: "text", name: "drone_url", placeholder: "http://drone.example.com", required: true},
+      {type: "checkbox", name: "enable_ssl_verification", title: "Enable SSL verification"},
     ]
   end
 
@@ -112,7 +114,7 @@ class DroneCiService < CiService
   end
 
   def merge_request_valid?(data)
-    data[:object_attributes][:state] == 'opened' &&
+    data[:object_attributes][:state] == "opened" &&
       MergeRequest.state_machines[:merge_status].check_state?(data[:object_attributes][:merge_status])
   end
 end

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_dependency 'gitlab/utils'
+require_dependency "gitlab/utils"
 
 module Gitlab
   module Utils

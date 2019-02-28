@@ -6,7 +6,7 @@ describe ProjectTeam do
   let(:guest) { create(:user) }
   let(:nonmember) { create(:user) }
 
-  context 'personal project' do
+  context "personal project" do
     let(:project) { create(:project) }
 
     before do
@@ -15,14 +15,14 @@ describe ProjectTeam do
       project.add_guest(guest)
     end
 
-    describe 'members collection' do
+    describe "members collection" do
       it { expect(project.team.maintainers).to include(maintainer) }
       it { expect(project.team.maintainers).not_to include(guest) }
       it { expect(project.team.maintainers).not_to include(reporter) }
       it { expect(project.team.maintainers).not_to include(nonmember) }
     end
 
-    describe 'access methods' do
+    describe "access methods" do
       it { expect(project.team.maintainer?(maintainer)).to be_truthy }
       it { expect(project.team.maintainer?(guest)).to be_falsey }
       it { expect(project.team.maintainer?(reporter)).to be_falsey }
@@ -35,7 +35,7 @@ describe ProjectTeam do
     end
   end
 
-  context 'group project' do
+  context "group project" do
     let(:group) { create(:group) }
     let!(:project) { create(:project, group: group) }
 
@@ -51,7 +51,7 @@ describe ProjectTeam do
       project.add_guest(maintainer)
     end
 
-    describe 'members collection' do
+    describe "members collection" do
       it { expect(project.team.reporters).to include(reporter) }
       it { expect(project.team.maintainers).to include(maintainer) }
       it { expect(project.team.maintainers).to include(guest) }
@@ -59,7 +59,7 @@ describe ProjectTeam do
       it { expect(project.team.maintainers).not_to include(nonmember) }
     end
 
-    describe 'access methods' do
+    describe "access methods" do
       it { expect(project.team.reporter?(reporter)).to be_truthy }
       it { expect(project.team.maintainer?(maintainer)).to be_truthy }
       it { expect(project.team.maintainer?(guest)).to be_truthy }
@@ -73,18 +73,18 @@ describe ProjectTeam do
     end
   end
 
-  describe '#fetch_members' do
-    context 'personal project' do
+  describe "#fetch_members" do
+    context "personal project" do
       let(:project) { create(:project) }
 
-      it 'returns project members' do
+      it "returns project members" do
         user = create(:user)
         project.add_guest(user)
 
         expect(project.team.members).to contain_exactly(user, project.owner)
       end
 
-      it 'returns project members of a specified level' do
+      it "returns project members of a specified level" do
         user = create(:user)
         project.add_reporter(user)
 
@@ -92,7 +92,7 @@ describe ProjectTeam do
         expect(project.team.reporters).to contain_exactly(user)
       end
 
-      it 'returns invited members of a group' do
+      it "returns invited members of a group" do
         group_member = create(:group_member)
 
         project.project_group_links.create!(
@@ -104,7 +104,7 @@ describe ProjectTeam do
           .to contain_exactly(group_member.user, project.owner)
       end
 
-      it 'returns invited members of a group of a specified level' do
+      it "returns invited members of a group of a specified level" do
         group_member = create(:group_member)
 
         project.project_group_links.create!(
@@ -117,17 +117,17 @@ describe ProjectTeam do
       end
     end
 
-    context 'group project' do
+    context "group project" do
       let(:group) { create(:group) }
       let!(:project) { create(:project, group: group) }
 
-      it 'returns project members' do
+      it "returns project members" do
         group_member = create(:group_member, group: group)
 
         expect(project.team.members).to contain_exactly(group_member.user)
       end
 
-      it 'returns project members of a specified level' do
+      it "returns project members of a specified level" do
         group_member = create(:group_member, :reporter, group: group)
 
         expect(project.team.guests).to be_empty
@@ -136,8 +136,8 @@ describe ProjectTeam do
     end
   end
 
-  describe '#find_member' do
-    context 'personal project' do
+  describe "#find_member" do
+    context "personal project" do
       let(:project) do
         create(:project, :public, :access_requestable)
       end
@@ -158,7 +158,7 @@ describe ProjectTeam do
       it { expect(project.team.find_member(requester.id)).to be_nil }
     end
 
-    context 'group project' do
+    context "group project" do
       let(:group) { create(:group, :access_requestable) }
       let(:project) { create(:project, group: group) }
       let(:requester) { create(:user) }
@@ -178,9 +178,9 @@ describe ProjectTeam do
     end
   end
 
-  describe '#members_in_project_and_ancestors' do
-    context 'group project' do
-      it 'filters out users who are not members of the project' do
+  describe "#members_in_project_and_ancestors" do
+    context "group project" do
+      it "filters out users who are not members of the project" do
         group = create(:group)
         project = create(:project, group: group)
         group_member = create(:group_member, group: group)
@@ -194,36 +194,36 @@ describe ProjectTeam do
   end
 
   describe "#human_max_access" do
-    it 'returns Maintainer role' do
+    it "returns Maintainer role" do
       user = create(:user)
       group = create(:group)
       project = create(:project, namespace: group)
 
       group.add_maintainer(user)
 
-      expect(project.team.human_max_access(user.id)).to eq 'Maintainer'
+      expect(project.team.human_max_access(user.id)).to eq "Maintainer"
     end
 
-    it 'returns Owner role' do
+    it "returns Owner role" do
       user = create(:user)
       group = create(:group)
       project = create(:project, namespace: group)
 
       group.add_owner(user)
 
-      expect(project.team.human_max_access(user.id)).to eq 'Owner'
+      expect(project.team.human_max_access(user.id)).to eq "Owner"
     end
   end
 
-  describe '#max_member_access' do
+  describe "#max_member_access" do
     let(:requester) { create(:user) }
 
-    context 'personal project' do
+    context "personal project" do
       let(:project) do
         create(:project, :public, :access_requestable)
       end
 
-      context 'when project is not shared with group' do
+      context "when project is not shared with group" do
         before do
           project.add_maintainer(maintainer)
           project.add_reporter(reporter)
@@ -238,12 +238,13 @@ describe ProjectTeam do
         it { expect(project.team.max_member_access(requester.id)).to eq(Gitlab::Access::NO_ACCESS) }
       end
 
-      context 'when project is shared with group' do
+      context "when project is shared with group" do
         before do
           group = create(:group)
           project.project_group_links.create(
             group: group,
-            group_access: Gitlab::Access::DEVELOPER)
+            group_access: Gitlab::Access::DEVELOPER
+          )
 
           group.add_maintainer(maintainer)
           group.add_reporter(reporter)
@@ -254,7 +255,7 @@ describe ProjectTeam do
         it { expect(project.team.max_member_access(nonmember.id)).to eq(Gitlab::Access::NO_ACCESS) }
         it { expect(project.team.max_member_access(requester.id)).to eq(Gitlab::Access::NO_ACCESS) }
 
-        context 'but share_with_group_lock is true' do
+        context "but share_with_group_lock is true" do
           before do
             project.namespace.update(share_with_group_lock: true)
           end
@@ -265,7 +266,7 @@ describe ProjectTeam do
       end
     end
 
-    context 'group project' do
+    context "group project" do
       let(:group) { create(:group, :access_requestable) }
       let!(:project) do
         create(:project, group: group)
@@ -286,7 +287,7 @@ describe ProjectTeam do
     end
   end
 
-  describe '#member?' do
+  describe "#member?" do
     let(:group) { create(:group) }
     let(:developer) { create(:user) }
     let(:maintainer) { create(:user) }
@@ -312,27 +313,27 @@ describe ProjectTeam do
       create(:project_group_link, project: shared_project, group: group)
     end
 
-    it 'returns false for no user' do
+    it "returns false for no user" do
       expect(personal_project.team.member?(nil)).to be(false)
     end
 
-    it 'returns true for personal projects of the user' do
+    it "returns true for personal projects of the user" do
       expect(personal_project.team.member?(developer)).to be(true)
     end
 
-    it 'returns true for projects of groups the user is a member of' do
+    it "returns true for projects of groups the user is a member of" do
       expect(group_project.team.member?(developer)).to be(true)
     end
 
-    it 'returns true for projects for which the user is a member of' do
+    it "returns true for projects for which the user is a member of" do
       expect(members_project.team.member?(developer)).to be(true)
     end
 
-    it 'returns true for projects shared on a group the user is a member of' do
+    it "returns true for projects shared on a group the user is a member of" do
       expect(shared_project.team.member?(developer)).to be(true)
     end
 
-    it 'checks for the correct minimum level access' do
+    it "checks for the correct minimum level access" do
       expect(group_project.team.member?(developer, Gitlab::Access::MAINTAINER)).to be(false)
       expect(group_project.team.member?(maintainer, Gitlab::Access::MAINTAINER)).to be(true)
       expect(members_project.team.member?(developer, Gitlab::Access::MAINTAINER)).to be(false)
@@ -344,7 +345,7 @@ describe ProjectTeam do
     end
   end
 
-  shared_examples 'max member access for users' do
+  shared_examples "max member access for users" do
     let(:project) { create(:project) }
     let(:group) { create(:group) }
     let(:second_group) { create(:group) }
@@ -373,7 +374,7 @@ describe ProjectTeam do
         guest.id => Gitlab::Access::GUEST,
         group_developer.id => Gitlab::Access::DEVELOPER,
         second_developer.id => Gitlab::Access::MAINTAINER,
-        user_without_access.id => Gitlab::Access::NO_ACCESS
+        user_without_access.id => Gitlab::Access::NO_ACCESS,
       }
     end
 
@@ -400,20 +401,20 @@ describe ProjectTeam do
       second_group.add_maintainer(second_developer)
     end
 
-    it 'returns correct roles for different users' do
+    it "returns correct roles for different users" do
       expect(project.team.max_member_access_for_user_ids(users)).to eq(expected)
     end
   end
 
-  describe '#max_member_access_for_user_ids' do
-    context 'with RequestStore enabled', :request_store do
-      include_examples 'max member access for users'
+  describe "#max_member_access_for_user_ids" do
+    context "with RequestStore enabled", :request_store do
+      include_examples "max member access for users"
 
       def access_levels(users)
         project.team.max_member_access_for_user_ids(users)
       end
 
-      it 'does not perform extra queries when asked for users who have already been found' do
+      it "does not perform extra queries when asked for users who have already been found" do
         access_levels(users)
 
         expect { access_levels(users) }.not_to exceed_query_limit(0)
@@ -421,7 +422,7 @@ describe ProjectTeam do
         expect(access_levels(users)).to eq(expected)
       end
 
-      it 'only requests the extra users when uncached users are passed' do
+      it "only requests the extra users when uncached users are passed" do
         new_user = create(:user)
         second_new_user = create(:user)
         all_users = users + [new_user.id, second_new_user.id]
@@ -441,8 +442,8 @@ describe ProjectTeam do
       end
     end
 
-    context 'with RequestStore disabled' do
-      include_examples 'max member access for users'
+    context "with RequestStore disabled" do
+      include_examples "max member access for users"
     end
   end
 end

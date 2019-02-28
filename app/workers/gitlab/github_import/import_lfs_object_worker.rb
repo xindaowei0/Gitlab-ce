@@ -18,7 +18,7 @@ module Gitlab
       end
 
       def counter_description
-        'The number of imported GitHub Lfs Objects'
+        "The number of imported GitHub Lfs Objects"
       end
     end
   end

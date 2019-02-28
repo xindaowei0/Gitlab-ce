@@ -3,7 +3,7 @@ module QA
     module Key
       class RSA < Base
         def initialize(bits = 4096)
-          super('rsa', bits)
+          super("rsa", bits)
         end
       end
     end

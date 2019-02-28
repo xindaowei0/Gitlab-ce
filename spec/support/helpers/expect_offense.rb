@@ -1,4 +1,4 @@
-require 'rubocop/rspec/support'
+require "rubocop/rspec/support"
 
 # https://github.com/backus/rubocop-rspec/blob/master/spec/support/expect_offense.rb
 # rubocop-rspec gem extension of RuboCop's ExpectOffense module.
@@ -8,7 +8,7 @@ require 'rubocop/rspec/support'
 module ExpectOffense
   include RuboCop::RSpec::ExpectOffense
 
-  DEFAULT_FILENAME = 'example_spec.rb'.freeze
+  DEFAULT_FILENAME = "example_spec.rb".freeze
 
   def expect_offense(source, filename = DEFAULT_FILENAME)
     super

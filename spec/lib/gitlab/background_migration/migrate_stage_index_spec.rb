@@ -1,4 +1,4 @@
-require 'spec_helper'
+require "spec_helper"
 
 describe Gitlab::BackgroundMigration::MigrateStageIndex, :migration, schema: 20180420080616 do
   let(:namespaces) { table(:namespaces) }
@@ -8,12 +8,12 @@ describe Gitlab::BackgroundMigration::MigrateStageIndex, :migration, schema: 201
   let(:jobs) { table(:ci_builds) }
 
   before do
-    namespaces.create(id: 10, name: 'gitlab-org', path: 'gitlab-org')
-    projects.create!(id: 11, namespace_id: 10, name: 'gitlab', path: 'gitlab')
-    pipelines.create!(id: 12, project_id: 11, ref: 'master', sha: 'adf43c3a')
+    namespaces.create(id: 10, name: "gitlab-org", path: "gitlab-org")
+    projects.create!(id: 11, namespace_id: 10, name: "gitlab", path: "gitlab")
+    pipelines.create!(id: 12, project_id: 11, ref: "master", sha: "adf43c3a")
 
-    stages.create(id: 100, project_id: 11, pipeline_id: 12, name: 'build')
-    stages.create(id: 101, project_id: 11, pipeline_id: 12, name: 'test')
+    stages.create(id: 100, project_id: 11, pipeline_id: 12, name: "build")
+    stages.create(id: 101, project_id: 11, pipeline_id: 12, name: "test")
 
     jobs.create!(id: 121, commit_id: 12, project_id: 11,
                  stage_idx: 2, stage_id: 100)
@@ -25,7 +25,7 @@ describe Gitlab::BackgroundMigration::MigrateStageIndex, :migration, schema: 201
                  stage_idx: 3, stage_id: 101)
   end
 
-  it 'correctly migrates stages indices' do
+  it "correctly migrates stages indices" do
     expect(stages.all.pluck(:position)).to all(be_nil)
 
     described_class.new.perform(100, 101)

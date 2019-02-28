@@ -32,7 +32,7 @@ class FixWronglyRenamedRoutes < ActiveRecord::Migration[4.2]
   FIXED_PATHS = DISALLOWED_ROOT_PATHS.map { |p| "#{p}0" }
 
   class Route < Gitlab::Database::RenameReservedPathsMigration::V1::MigrationClasses::Route
-    self.table_name = 'routes'
+    self.table_name = "routes"
   end
 
   def routes
@@ -61,7 +61,7 @@ class FixWronglyRenamedRoutes < ActiveRecord::Migration[4.2]
   def wrongly_renamed
     Route.joins("INNER JOIN namespaces ON routes.source_id = namespaces.id")
       .where(
-        routes[:source_type].eq('Namespace')
+        routes[:source_type].eq("Namespace")
           .and(namespaces[:parent_id].eq(nil))
       )
       .where(namespaces[:path].matches_any(wildcard_collection(DISALLOWED_ROOT_PATHS)))
@@ -77,7 +77,7 @@ class FixWronglyRenamedRoutes < ActiveRecord::Migration[4.2]
   #
   def paths_and_corrections
     connection.select_all(
-      wrongly_renamed.select(routes[:path], namespaces[:path].as('namespace_path')).to_sql
+      wrongly_renamed.select(routes[:path], namespaces[:path].as("namespace_path")).to_sql
     )
   end
 
@@ -90,8 +90,8 @@ class FixWronglyRenamedRoutes < ActiveRecord::Migration[4.2]
 
   def up
     paths_and_corrections.each do |root_namespace|
-      wrong_path = root_namespace['path']
-      correct_path = root_namespace['namespace_path']
+      wrong_path = root_namespace["path"]
+      correct_path = root_namespace["namespace_path"]
       replace_statement = replace_sql(Route.arel_table[:path], wrong_path, correct_path)
 
       update_column_in_batches(:routes, :path, replace_statement) do |table, query|

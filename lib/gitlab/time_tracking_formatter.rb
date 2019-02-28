@@ -6,9 +6,13 @@ module Gitlab
 
     def parse(string)
       with_custom_config do
-        string.sub!(/\A-/, '')
+        string.sub!(/\A-/, "")
 
-        seconds = ChronicDuration.parse(string, default_unit: 'hours') rescue nil
+        seconds = begin
+                    ChronicDuration.parse(string, default_unit: "hours")
+                  rescue
+                    nil
+                  end
         seconds *= -1 if seconds && Regexp.last_match
         seconds
       end
@@ -16,7 +20,9 @@ module Gitlab
 
     def output(seconds)
       with_custom_config do
-        ChronicDuration.output(seconds, format: :short, limit_to_hours: false, weeks: true) rescue nil
+        ChronicDuration.output(seconds, format: :short, limit_to_hours: false, weeks: true)
+      rescue
+        nil
       end
     end
 

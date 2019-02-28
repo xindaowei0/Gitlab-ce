@@ -56,9 +56,9 @@ module Gitlab
           if leaf?
             @config
           else
-            meaningful = @entries.select do |_key, value|
+            meaningful = @entries.select { |_key, value|
               value.specified? && value.relevant?
-            end
+            }
 
             Hash[meaningful.map { |key, entry| [key, entry.value] }]
           end
@@ -74,14 +74,14 @@ module Gitlab
 
         def location
           name = @key.presence || self.class.name.to_s.demodulize
-                                      .underscore.humanize.downcase
+            .underscore.humanize.downcase
 
-          ancestors.map(&:key).append(name).compact.join(':')
+          ancestors.map(&:key).append(name).compact.join(":")
         end
 
         def inspect
           val = leaf? ? config : descendants
-          unspecified = specified? ? '' : '(unspecified) '
+          unspecified = specified? ? "" : "(unspecified) "
           "#<#{self.class.name} #{unspecified}{#{key}: #{val.inspect}}>"
         end
 

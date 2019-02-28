@@ -13,9 +13,9 @@ class ScheduleSetConfidentialNoteEventsOnWebhooks < ActiveRecord::Migration[4.2]
     relation = migration::WebHook.hooks_to_update
 
     queue_background_migration_jobs_by_range_at_intervals(relation,
-                                                          migration_name,
-                                                          INTERVAL,
-                                                          batch_size: BATCH_SIZE)
+      migration_name,
+      INTERVAL,
+      batch_size: BATCH_SIZE)
   end
 
   def down

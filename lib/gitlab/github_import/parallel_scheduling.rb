@@ -7,7 +7,7 @@ module Gitlab
 
       # The base cache key to use for tracking already imported objects.
       ALREADY_IMPORTED_CACHE_KEY =
-        'github-importer/already-imported/%{project}/%{collection}'.freeze
+        "github-importer/already-imported/%{project}/%{collection}"
 
       # project - An instance of `Project`.
       # client - An instance of `Gitlab::GithubImport::Client`.
@@ -18,7 +18,7 @@ module Gitlab
         @parallel = parallel
         @page_counter = PageCounter.new(project, collection_method)
         @already_imported_cache_key = ALREADY_IMPORTED_CACHE_KEY %
-          { project: project.id, collection: collection_method }
+          {project: project.id, collection: collection_method}
       end
 
       def parallel?
