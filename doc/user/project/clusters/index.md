@@ -238,7 +238,7 @@ stages (ie. Auto-Review-Apps, Auto-Deploy).
 The domain should have a wildcard DNS configured to the Ingress IP address. After ingress has been installed (see [Installing Applications](#installing-applications))
 you can either:
 
-  1. Create an `A` record that points to the Ingress IP address with your domain provider  
+- Create an `A` record that points to the Ingress IP address with your domain provider.  
 
 - Enter a wildcard DNS address using a service such as nip.io or xip.io. For example, `192.168.1.1.xip.io`.
 
