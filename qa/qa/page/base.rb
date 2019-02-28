@@ -157,6 +157,10 @@ module QA
         find('body').click
       end
 
+      def visit_link_in_element(name)
+        visit find_link(name)['href']
+      end
+
       def self.path
         raise NotImplementedError
       end

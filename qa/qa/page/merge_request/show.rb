@@ -164,14 +164,14 @@ module QA
           click_element :edit_button
         end
 
-        def download_email_patches
+        def view_email_patches
           click_element :dropdown_toggle
-          visit find_link('Email patches')['href']
+          visit_link_in_element('Email patches')
         end
 
-        def download_plain_diff
+        def view_plain_diff
           click_element :dropdown_toggle
-          visit find_link('Plain diff')['href']
+          visit_link_in_element('Plain diff')
         end
       end
     end
