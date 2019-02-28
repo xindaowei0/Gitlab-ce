@@ -11,7 +11,6 @@ module Ci
     include Gitlab::Utils::StrongMemoize
     include AtomicInternalId
     include EnumWithNil
-    include HasRef
     include ShaAttribute
 
     sha_attribute :source_sha
@@ -418,7 +417,7 @@ module Ci
     end
 
     def branch?
-      super && !merge_request?
+      !tag? && !merge_request?
     end
 
     def stuck?
@@ -776,17 +775,14 @@ module Ci
       end
     end
 
+    ##
+    # git_ref is used for evaluating protected refs, which results in the number
+    # of protected variables.
     def git_ref
-      if merge_request?
-        ##
-        # In the future, we're going to change this ref to
-        # merge request's merged reference, such as "refs/merge-requests/:iid/merge".
-        # In order to do that, we have to update GitLab-Runner's source pulling
-        # logic.
-        # See https://gitlab.com/gitlab-org/gitlab-runner/merge_requests/1092
+      if branch? || merge_request?
         Gitlab::Git::BRANCH_REF_PREFIX + ref.to_s
-      else
-        super
+      elsif tag?
+        Gitlab::Git::TAG_REF_PREFIX + ref.to_s
       end
     end
 
