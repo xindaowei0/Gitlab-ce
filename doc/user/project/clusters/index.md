@@ -239,7 +239,7 @@ The domain should have a wildcard DNS configured to the Ingress IP address. Afte
 you can either:
 
   1. Create an `A` record that points to the Ingress IP address with your domain provider  
-  OR
+
 - Enter a wildcard DNS address using a service such as nip.io or xip.io. For example, `192.168.1.1.xip.io`.
 
 ## Access controls
