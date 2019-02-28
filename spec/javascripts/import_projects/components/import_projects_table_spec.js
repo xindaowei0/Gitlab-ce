@@ -1,7 +1,7 @@
 import Vue from 'vue';
 import MockAdapter from 'axios-mock-adapter';
 import axios from '~/lib/utils/axios_utils';
-import store from '~/import_projects/store';
+import createStore from '~/import_projects/store';
 import importProjectsTable from '~/import_projects/components/import_projects_table.vue';
 import STATUS_MAP from '~/import_projects/constants';
 import setTimeoutPromise from '../../helpers/set_timeout_promise_helper';
@@ -24,6 +24,7 @@ describe('ImportProjectsTable', () => {
   function createComponent() {
     const ImportProjectsTable = Vue.extend(importProjectsTable);
 
+    const store = createStore();
     const component = new ImportProjectsTable({
       store,
       propsData: {
