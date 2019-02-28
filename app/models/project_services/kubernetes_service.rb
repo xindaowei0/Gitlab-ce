@@ -131,7 +131,7 @@ class KubernetesService < DeploymentService
   # short time later
   def terminals(environment)
     with_reactive_cache do |data|
-      pods = filter_by_label(data[:pods], app: environment.slug)
+      pods = filter_by_environment_slug(data[:pods], environment.slug)
       terminals = pods.flat_map { |pod| terminals_for_pod(api_url, actual_namespace, pod) }
       terminals.each { |terminal| add_terminal_auth(terminal, terminal_auth) }
     end

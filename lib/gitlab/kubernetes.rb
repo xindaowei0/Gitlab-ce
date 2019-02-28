@@ -14,14 +14,22 @@ module Gitlab
     )
 
     # Filters an array of pods (as returned by the kubernetes API) by their labels
-    def filter_by_label(items, labels = {})
+    def filter_by_any_label(items, labels = {})
       items.select do |item|
         metadata = item.fetch("metadata", {})
         item_labels = metadata.fetch("labels", nil)
         next unless item_labels
 
-        labels.all? { |k, v| item_labels[k.to_s] == v }
+        labels.any? { |k, v| item_labels[k.to_s] == v }
       end
+    end
+
+    # Filters an array of pods (as returned by the kubernetes API) by their environment
+    def filter_by_environment_slug(items, slug)
+      filter_by_any_label(items, {
+        'app' => slug, # deprecated: replaced by app.gitlab.com/env
+        'app.gitlab.com/env' => slug
+      })
     end
 
     # Converts a pod (as returned by the kubernetes API) into a terminal

@@ -243,6 +243,7 @@ module KubernetesHelpers
         "creationTimestamp" => "2016-11-25T19:55:19Z",
         "labels" => {
           "app" => app,
+          "app.gitlab.com/env" => app,
           "track" => track
         }
       },

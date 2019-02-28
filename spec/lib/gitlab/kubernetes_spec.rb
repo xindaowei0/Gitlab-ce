@@ -38,12 +38,31 @@ describe Gitlab::Kubernetes do
     end
   end
 
-  describe '#filter_by_label' do
+  describe '#filter_by_any_label' do
     it 'returns matching labels' do
       matching_items = [kube_pod(app: 'foo')]
       items = matching_items + [kube_pod]
 
-      expect(filter_by_label(items, app: 'foo')).to eq(matching_items)
+      expect(filter_by_any_label(items, 'app.gitlab.com/env' => 'foo')).to eq(matching_items)
+    end
+  end
+
+  describe '#filter_by_environment_slug' do
+    let(:matching_pod) { kube_pod(app: 'production') }
+
+    it 'returns matching legacy env label' do
+      matching_pod['metadata']['labels'].delete('app.gitlab.com/env')
+      matching_items = [matching_pod]
+      items = matching_items + [kube_pod]
+
+      expect(filter_by_environment_slug(items, 'production')).to eq(matching_items)
+    end
+
+    it 'returns matching env label' do
+      matching_items = [matching_pod]
+      items = matching_items + [kube_pod]
+
+      expect(filter_by_environment_slug(items, 'production')).to eq(matching_items)
     end
   end
 
