@@ -46,6 +46,10 @@ class MergeRequestPresenter < Gitlab::View::Presenter::Delegated
     end
   end
 
+  def merge_request_path
+    project_merge_request_path(project, merge_request)
+  end
+
   def revert_in_fork_path
     if user_can_fork_project? && cached_can_be_reverted?
       continue_params = {
@@ -95,6 +99,12 @@ class MergeRequestPresenter < Gitlab::View::Presenter::Delegated
   def target_branch_commits_path
     if target_branch_exists?
       project_commits_path(project, target_branch)
+    end
+  end
+
+  def target_branch_path
+    if target_branch_exists?
+      project_branch_path(project, target_branch)
     end
   end
 
