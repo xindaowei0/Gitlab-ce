@@ -544,6 +544,12 @@ class MergeRequest < ActiveRecord::Base
     end
   end
 
+  def merge_ref_head
+    strong_memoize(:merge_ref_head) do
+      target_project.repository.commit(merge_ref_path)
+    end
+  end
+
   def branch_merge_base_commit
     start_sha = target_branch_sha
     head_sha  = source_branch_sha
@@ -1391,6 +1397,6 @@ class MergeRequest < ActiveRecord::Base
   private
 
   def find_actual_head_pipeline
-    all_pipelines(shas: [diff_head_sha]).first
+    all_pipelines(shas: [diff_head_sha, merge_ref_head&.id]).first
   end
 end
