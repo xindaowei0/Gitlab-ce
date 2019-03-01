@@ -1,0 +1,5 @@
+---
+title: Bring back Rugged implementation of tree_entries
+merge_request: 25674
+author:
+type: fixed
