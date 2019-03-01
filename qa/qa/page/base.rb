@@ -158,7 +158,7 @@ module QA
       end
 
       def visit_link_in_element(name)
-        visit find_link(name)['href']
+        visit find_element(name)['href']
       end
 
       def self.path
