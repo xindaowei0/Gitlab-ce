@@ -1133,7 +1133,7 @@ class MergeRequest < ActiveRecord::Base
     strong_memoize(:all_pipelines) do
       union = Gitlab::SQL::Union.new(
         [source_project.ci_pipelines.triggered_by_merge_request(self).select(:id),
-         source_project.ci_pipelines.triggered_for_branch(source_branch, all_commit_sha).select(:id)],
+         source_project.ci_pipelines.triggered_for_ref(source_branch, all_commit_sha).select(:id)],
         remove_duplicates: false)
 
       source_project.ci_pipelines.where("id IN (#{union.to_sql})").sort_by_merge_request_pipelines

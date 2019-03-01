@@ -202,8 +202,8 @@ module Ci
       triggered_by_merge_request(merge_request).where(target_sha: merge_request.target_branch_sha)
     end
 
-    scope :triggered_for_branch, -> (branch, shas = nil) do
-      where(ref: branch, sha: shas)
+    scope :triggered_for_ref, -> (ref, shas = nil) do
+      where(ref: ref, sha: shas)
     end
 
     # Returns the pipelines in descending order (= newest first), optionally
