@@ -100,7 +100,7 @@ describe('Pipeline Url Component', () => {
             latest: true,
             yaml_errors: true,
             stuck: true,
-            merge_request: true,
+            detached: true,
           },
         },
         autoDevopsHelpPath: 'foo',
@@ -112,8 +112,8 @@ describe('Pipeline Url Component', () => {
       'yaml invalid',
     );
 
-    expect(component.$el.querySelector('.js-pipeline-url-mergerequest').textContent).toContain(
-      'merge request',
+    expect(component.$el.querySelector('.js-pipeline-url-detached').textContent).toContain(
+      'detached',
     );
 
     expect(component.$el.querySelector('.js-pipeline-url-stuck').textContent).toContain('stuck');
