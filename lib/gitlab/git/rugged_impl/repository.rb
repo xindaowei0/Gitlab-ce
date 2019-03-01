@@ -10,7 +10,7 @@ module Gitlab
   module Git
     module RuggedImpl
       module Repository
-        FEATURE_FLAGS = %i(rugged_find_commit).freeze
+        FEATURE_FLAGS = %i(rugged_find_commit rugged_tree_entries).freeze
 
         def alternate_object_directories
           relative_object_directories.map { |d| File.join(path, d) }
@@ -40,6 +40,11 @@ module Gitlab
         def rev_parse_target(revspec)
           obj = rugged.rev_parse(revspec)
           Ref.dereference_object(obj)
+        end
+
+        # Lookup for rugged object by oid or ref name
+        def lookup(oid_or_ref_name)
+          rugged.rev_parse(oid_or_ref_name)
         end
       end
     end
