@@ -10,7 +10,7 @@ module Gitlab
   module Git
     module RuggedImpl
       module Repository
-        FEATURE_FLAGS = %i(rugged_find_commit rugged_tree_entries).freeze
+        FEATURE_FLAGS = %i(rugged_find_commit rugged_tree_entries rugged_tree_entry).freeze
 
         def alternate_object_directories
           relative_object_directories.map { |d| File.join(path, d) }
