@@ -48,8 +48,8 @@ module QA
           @elements = []
         end
 
-        def element(name, pattern = nil)
-          @elements.push(Page::Element.new(name, pattern))
+        def element(name, *options)
+          @elements.push(Page::Element.new(name, options))
         end
       end
     end
