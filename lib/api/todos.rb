@@ -6,10 +6,14 @@ module API
 
     before { authenticate! }
 
+    helpers ::Gitlab::IssuableMetadata
+
     ISSUABLE_TYPES = {
       'merge_requests' => ->(iid) { find_merge_request_with_access(iid) },
       'issues' => ->(iid) { find_project_issue(iid) }
     }.freeze
+
+    ISSUABLE_TARGET_TYPES = ['Issue', 'MergeRequest'].freeze
 
     params do
       requires :id, type: String, desc: 'The ID of a project'
@@ -51,7 +55,15 @@ module API
         use :pagination
       end
       get do
-        present paginate(find_todos), with: Entities::Todo, current_user: current_user
+        todos = paginate(find_todos.preload(:target))
+        options = { with: Entities::Todo, current_user: current_user }
+
+        ISSUABLE_TARGET_TYPES.each do |type|
+          todos_by_type = todos.where(target_type: type)
+          options[type] = { issuable_metadata: issuable_meta_data(todos_by_type, type) }
+        end
+
+        present todos, options
       end
 
       desc 'Mark a todo as done' do

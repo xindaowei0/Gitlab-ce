@@ -115,6 +115,19 @@ describe API::Todos do
         end
       end
     end
+
+    it 'avoids N+1 queries' do
+      get api('/todos', john_doe)
+
+      control = ActiveRecord::QueryRecorder.new { get api('/todos', john_doe) }
+
+      create(:todo, project: project_1, author: author_2, user: john_doe, target: merge_request)
+
+      byebug
+
+      expect(response.status).to eq(200)
+      expect { get api('/todos', john_doe) }.not_to exceed_query_limit(control)
+    end
   end
 
   describe 'POST /todos/:id/mark_as_done' do

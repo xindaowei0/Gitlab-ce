@@ -1,0 +1,5 @@
+---
+title: Reduce N+1 queries by batching issuable metadata lookups
+merge_request: 25711
+author:
+type: performance
