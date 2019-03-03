@@ -42,6 +42,10 @@ class NotificationRecipient
     # except if they were mentioned.
     return false if @type != :mention && unsubscribed?
 
+    if notification_level == :participating && @target.instance_of?(Issue)
+      return @target.mentioned_users.pluck(:id).include?(@user.id)
+    end
+
     true
   end
 

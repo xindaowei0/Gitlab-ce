@@ -121,12 +121,12 @@ module NotificationRecipientService
 
       # Get project/group users with CUSTOM notification level
       # rubocop: disable CodeReuse/ActiveRecord
-      def add_custom_notifications(action)
+      def add_custom_notifications
         user_ids = []
 
         # Users with a notification setting on group or project
-        user_ids += user_ids_notifiable_on(project, :custom, action)
-        user_ids += user_ids_notifiable_on(group, :custom, action)
+        user_ids += user_ids_notifiable_on(project, :custom)
+        user_ids += user_ids_notifiable_on(group, :custom)
 
         # Users with global level custom
         user_ids_with_project_level_global = user_ids_notifiable_on(project, :global)
@@ -181,14 +181,13 @@ module NotificationRecipientService
       end
 
       # rubocop: disable CodeReuse/ActiveRecord
-      def user_ids_notifiable_on(resource, notification_level = nil, action = nil)
+      def user_ids_notifiable_on(resource, notification_level = nil)
         return [] unless resource
 
         scope = resource.notification_settings
 
         if notification_level
           scope = scope.where(level: NotificationSetting.levels[notification_level])
-          scope = scope.select { |setting| setting.event_enabled?(action) } if action.present?
         end
 
         scope.pluck(:user_id)
@@ -267,7 +266,7 @@ module NotificationRecipientService
       def build!
         add_participants(current_user)
         add_watchers
-        add_custom_notifications(custom_action)
+        add_custom_notifications
 
         # Re-assign is considered as a mention of the new assignee
         case custom_action
@@ -357,7 +356,7 @@ module NotificationRecipientService
           add_group_watchers
         end
 
-        add_custom_notifications(custom_action)
+        add_custom_notifications
         add_subscribed_users
       end
 
