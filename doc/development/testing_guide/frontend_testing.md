@@ -13,6 +13,42 @@ in the future.
 See the [Testing Standards and Style Guidelines](index.md) page for more
 information on general testing practices at GitLab.
 
+## Jest
+
+GitLab has started to migrate tests to the (jest)[https://jestjs.io]
+test framework. You can read a [detailed evaluation](https://gitlab.com/gitlab-org/gitlab-ce/issues/49171)
+of jest compared to our use of karma and jasmine. In summary, it will allow us
+to improve the performance and consistency of our frontend tests.
+
+Jest tests can be found in `/spec/frontend` and `/ee/spec/frontend` in EE.
+
+It is not yet a requirement to use jest, although it is strongly recommended.
+
+### Migrating flaky karma tests
+
+Some of our karma tests are flaky because they access the properties of a shared scope.
+This also means that they are not easily parallelized.
+
+Migrating flaky karma tests to jest will help significantly as each test is executed
+in an isolated scope, improving performance and predictability.
+
+### Timeout error
+
+The default timeout for jest is set to 300ms. If your test fails to complete
+during this time, it will fail.
+If you cannot improve the performance of the tests, you can increase the timeout
+for a specific test using
+(`jest.setTimeout`)[https://jestjs.io/docs/en/jest-object#jestsettimeouttimeout].
+
+```js
+jest.setTimeout(500); 
+
+
+describe('Component', () = { ... });
+```
+
+Remember that the performance of each test may differ in different CI environments.
+
 ## Karma test suite
 
 GitLab uses the [Karma][karma] test runner with [Jasmine] as its test
