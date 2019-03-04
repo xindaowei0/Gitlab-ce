@@ -688,7 +688,7 @@ gitlab:ui:visual:
     - CSS_URL=./application.css yarn test
   artifacts:
     paths:
-      - gitlab-ui/
+      - tests/__image_snapshots__/
 
 karma:
   <<: *dedicated-no-docs-pull-cache-job
