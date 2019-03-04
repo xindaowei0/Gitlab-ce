@@ -7,8 +7,9 @@ import DropdownAjaxFilter from './dropdown_ajax_filter';
 import DropdownUtils from './dropdown_utils';
 
 export default class AvailableDropdownMappings {
-  constructor(container, groupsOnly, includeAncestorGroups, includeDescendantGroups) {
+  constructor(container, baseEndpoint, groupsOnly, includeAncestorGroups, includeDescendantGroups) {
     this.container = container;
+    this.baseEndpoint = baseEndpoint;
     this.groupsOnly = groupsOnly;
     this.includeAncestorGroups = includeAncestorGroups;
     this.includeDescendantGroups = includeDescendantGroups;
