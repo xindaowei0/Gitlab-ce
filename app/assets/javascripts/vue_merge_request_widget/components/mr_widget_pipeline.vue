@@ -1,5 +1,6 @@
 <script>
 /* eslint-disable vue/require-default-prop */
+import { GlTooltipDirective } from '@gitlab/ui';
 import { sprintf, __ } from '~/locale';
 import PipelineStage from '~/pipelines/components/stage.vue';
 import CiIcon from '~/vue_shared/components/ci_icon.vue';
@@ -16,6 +17,9 @@ export default {
     TooltipOnTruncate,
     LinkedPipelinesMiniList: () =>
       import('ee_component/vue_shared/components/linked_pipelines_mini_list.vue'),
+  },
+  directives: {
+    GlTooltip: GlTooltipDirective,
   },
   mixins: [mrWidgetPipelineMixin],
   props: {
@@ -100,28 +104,69 @@ export default {
         <div class="ci-widget-content">
           <div class="media-body">
             <div class="font-weight-bold">
-              Pipeline
+              {{ s__('Pipeline|Pipeline') }}
               <a :href="pipeline.path" class="pipeline-id font-weight-normal pipeline-number"
                 >#{{ pipeline.id }}</a
               >
               {{ pipeline.details.status.label }}
               <template v-if="hasCommitInfo">
-                for
+                {{ s__('Pipeline|for') }}
                 <a
                   :href="pipeline.commit.commit_path"
                   class="commit-sha js-commit-link font-weight-normal"
                   >{{ pipeline.commit.short_id }}</a
                 >
-                on
-                <tooltip-on-truncate
-                  :title="sourceBranch"
-                  truncate-target="child"
-                  class="label-branch label-truncate"
-                  v-html="sourceBranchLink"
-                />
+                {{ s__('Pipeline|on') }}
+                <span v-if="pipeline.merge_request">
+                  <a
+                    v-gl-tooltip
+                    :href="pipeline.merge_request.path"
+                    :title="pipeline.merge_request.title"
+                    class="font-weight-normal"
+                    >!{{ pipeline.merge_request.iid }}</a
+                  >
+                  {{ s__('Pipeline|with') }}
+                  <tooltip-on-truncate
+                    :title="pipeline.merge_request.source_branch"
+                    truncate-target="child"
+                    class="label-branch label-truncate"
+                  >
+                    <a
+                      :href="pipeline.merge_request.source_branch_path"
+                      class="font-weight-normal"
+                      >{{ pipeline.merge_request.source_branch }}</a
+                    >
+                  </tooltip-on-truncate>
+
+                  <span v-if="pipeline.flags.detached">
+                    {{ s__('Pipeline|into') }}
+                    <tooltip-on-truncate
+                      :title="targetBranch"
+                      truncate-target="child"
+                      class="label-branch label-truncate"
+                    >
+                      <a
+                        :href="pipeline.merge_request.target_branch_path"
+                        class="font-weight-normal"
+                        >{{ pipeline.merge_request.target_branch }}</a
+                      >
+                    </tooltip-on-truncate>
+                  </span>
+                </span>
+
+                <span v-else>
+                  <tooltip-on-truncate
+                    :title="sourceBranch"
+                    truncate-target="child"
+                    class="label-branch label-truncate"
+                    v-html="sourceBranchLink"
+                  />
+                </span>
               </template>
             </div>
-            <div v-if="pipeline.coverage" class="coverage">Coverage {{ pipeline.coverage }}%</div>
+            <div v-if="pipeline.coverage" class="coverage">
+              {{ s__('Pipeline|Coverage') }} {{ pipeline.coverage }}%
+            </div>
           </div>
         </div>
         <div>
