@@ -13,7 +13,7 @@ module QA
     class GeneratePerfTestdata
       include Support::Api
 
-      COUNT = 30
+
       def initialize
         raise ArgumentError, "Please provide GITLAB_ADDRESS" unless ENV['GITLAB_ADDRESS']
         raise ArgumentError, "Please provide PERSONAL_ACCESS_TOKEN" unless ENV['PERSONAL_ACCESS_TOKEN']
