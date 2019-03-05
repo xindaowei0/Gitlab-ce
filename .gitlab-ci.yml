@@ -1045,7 +1045,8 @@ review-qa-all:
     - gitlab-qa Test::Instance::Any "${QA_IMAGE}" "${CI_ENVIRONMENT_URL}"
   when: manual
 
-review-performance:
+
+.review-performance-base: &review-performance-base
   <<: *review-qa-base
   script:
     - mkdir gitlab-exporter
@@ -1058,6 +1059,9 @@ review-performance:
       - sitespeed-results/
     reports:
       performance: performance.json
+
+review-performance:
+  <<: *review-performance-base
 
 review-stop:
   <<: *review-base
@@ -1098,7 +1102,7 @@ schedule:review-cleanup:
     - ruby -rrubygems scripts/review_apps/automated_cleanup.rb
 
 schedule:review-perf:
-  <<: *review-performance
+  <<: *review-performance-base
   only:
     refs:
       - schedules@gitlab-org/gitlab-ce
