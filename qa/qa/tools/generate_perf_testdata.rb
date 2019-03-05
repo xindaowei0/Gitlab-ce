@@ -91,7 +91,7 @@ module QA
       end
 
       def add_new_file
-        COUNT.times do |i|
+        30.times do |i|
           post Runtime::API::Request.new(@api_client, "/projects/#{@group_name}%2F#{@project_name}/repository/files/hello#{i}.txt").url, "branch=branch#{i}&commit_message=\"hello\"&content=\"my new content\""
         end
         STDOUT.puts "Added Files"
