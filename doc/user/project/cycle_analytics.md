@@ -4,14 +4,12 @@
   8.14.
 
 Cycle Analytics measures the time spent to go from an [idea to production] for
-each project you have. Cycle Analytics calculates the total time it takes 
-for an idea to reach production in addition to the time spent in each DevOps
-stage an idea passes through in order to be shipped.
+each of your projects. Cycle Analytics displays the median time for an idea to
+reach production, along with the time typically spent in each DevOps stage along the way.
 
-Cycle Analytics is useful in order to quickly determine the velocity of a given 
-project. By understanding where bottlenecks are in the development process of
-the project, management is often able to uncover, triage, and root cause
-slowdowns in the software development life cycle.
+Cycle Analytics is useful in order to quickly determine the velocity of a given
+project. It points to bottlenecks in the development process, enabling management
+to uncover, triage, and root-cause slowdowns in the software development life cycle.
 
 Cycle Analytics is tightly coupled with the [GitLab flow] and
 calculates a separate median for each stage.
@@ -26,12 +24,19 @@ Analytics** tab.
 There are seven stages that are tracked as part of the Cycle Analytics calculations.
 
 - **Issue** (Tracker)
+    - Time to start working on an issue
 - **Plan** (Board)
+    - Time to first commit
 - **Code** (IDE)
+    - Time to create a merge request
 - **Test** (CI)
+    - Time it takes GitLab CI/CD to test your code
 - **Review** (Merge Request/MR)
+    - Time spent on code review
 - **Staging** (Continuous Deployment)
+    - Time between merging and deploying to production
 - **Production** (Total)
+    - Total lifecycle time; i.e. the velocity of the project or team
 
 ## How the data is measured
 
