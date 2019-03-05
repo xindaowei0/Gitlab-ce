@@ -106,7 +106,7 @@ module QA
 
       def create_issue_with_500_discussions
         issue_id = 1
-        500.times do |i|
+        500.times do
           post Runtime::API::Request.new(@api_client, "/projects/#{@group_name}%2F#{@project_name}/issues/#{issue_id}/discussions").url, "body=\"Let us discuss\""
         end
         @urls[:large_issue] = @urls[:project_page] + "/issues/#{issue_id}"
