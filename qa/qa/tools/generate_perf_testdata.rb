@@ -45,7 +45,7 @@ module QA
 
         threads_arr.each(&:join)
         STDOUT.puts "\nURLs: #{@urls}"
-        File.open("urls.txt", "w"){ |file| file.puts @urls.to_s}
+        File.open("urls.txt", "w") { |file| file.puts @urls.to_s}
         STDOUT.puts "\nDone"
       end
 
