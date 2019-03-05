@@ -64,7 +64,7 @@ module QA
       end
 
       def create_issues
-        create_issues_response = ""
+
         30.times do |i|
           create_issues_response = post Runtime::API::Request.new(@api_client, "/projects/#{@group_name}%2F#{@project_name}/issues").url, "title=issue#{i}&description=desc#{i}"
         end
