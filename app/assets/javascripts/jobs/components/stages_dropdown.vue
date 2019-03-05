@@ -43,8 +43,27 @@ export default {
       >#{{ pipeline.id }}</a
     >
     <template v-if="hasRef">
-      {{ __('from') }}
-      <a :href="pipeline.ref.path" class="link-commit ref-name">{{ pipeline.ref.name }}</a>
+      {{ __('for') }}
+
+      <span v-if="pipeline.merge_request">
+        <a :href="pipeline.merge_request.path" class="link-commit ref-name"
+          >!{{ pipeline.merge_request.iid }}</a
+        >
+        {{ __('with') }}
+        <a :href="pipeline.merge_request.source_branch_path" class="link-commit ref-name">{{
+          pipeline.merge_request.source_branch
+        }}</a>
+
+        <span v-if="!pipeline.flags.detached">
+          {{ __('into') }}
+          <a :href="pipeline.merge_request.target_branch_path" class="link-commit ref-name">{{
+            pipeline.merge_request.target_branch
+          }}</a>
+        </span>
+      </span>
+      <span v-else>
+        <a :href="pipeline.ref.path" class="link-commit ref-name">{{ pipeline.ref.name }}</a>
+      </span>
     </template>
 
     <button
