@@ -82,7 +82,7 @@ module QA
       end
 
       def create_merge_requests
-        create_mr_response = ""
+
         30.times do |i|
           post Runtime::API::Request.new(@api_client, "/projects/#{@group_name}%2F#{@project_name}/merge_requests").url, "source_branch=branch#{i}&target_branch=master&title=MR#{i}"
         end
