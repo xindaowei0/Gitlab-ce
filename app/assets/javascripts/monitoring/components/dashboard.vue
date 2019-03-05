@@ -117,8 +117,16 @@ export default {
     }
   },
   methods: {
-    getGraphAlerts(graphId) {
-      return this.alertData ? this.alertData[graphId] || {} : {};
+    getGraphAlerts(queries) {
+      // Output looks like:
+      // { '/path/to/alert': { id, operator, query, title, etc... } }
+      if (!this.allAlerts) return {};
+      return queries.reduce((accumulator, query) => {
+        if (query.alert_path && this.allAlerts[query.alert_path]) {
+          accumulator[query.alert_path] = this.allAlerts[query.alert_path];
+        }
+        return accumulator;
+      }, {});
     },
     getGraphsData() {
       this.state = 'loading';
@@ -191,7 +199,7 @@ export default {
         :key="graphIndex"
         :graph-data="graphData"
         :deployment-data="store.deploymentData"
-        :alert-data="getGraphAlerts(graphData.id)"
+        :thresholds="getGraphAlerts(graphData.queries)"
         :container-width="elWidth"
         group-id="monitor-area-chart"
       />

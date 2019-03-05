@@ -64,7 +64,7 @@ describe('Area component', () => {
         expect(props.data).toBe(areaChart.vm.chartData);
         expect(props.option).toBe(areaChart.vm.chartOptions);
         expect(props.formatTooltipText).toBe(areaChart.vm.formatTooltipText);
-        expect(props.thresholds).toBe(areaChart.props('alertData'));
+        expect(props.thresholds).toBe(areaChart.vm.thresholds);
       });
 
       it('recieves a tooltip title', () => {
@@ -76,7 +76,7 @@ describe('Area component', () => {
 
       it('recieves tooltip content', () => {
         const mockContent = 'mockContent';
-        areaChart.vm.tooltip.content = mockContent;
+        areaChart.vm.tooltip.content = [mockContent];
 
         expect(shallowWrapperContainsSlotText(glAreaChart, 'tooltipContent', mockContent)).toBe(
           true,
@@ -112,12 +112,13 @@ describe('Area component', () => {
           {
             componentSubType: type,
             value: [mockDate, 5.55555],
+            seriesIndex: 0,
           },
         ],
         value: mockDate,
       });
 
-      describe('series is of line type', () => {
+      describe('when series is of line type', () => {
         beforeEach(() => {
           areaChart.vm.formatTooltipText(generateSeriesData('line'));
         });
@@ -127,11 +128,12 @@ describe('Area component', () => {
         });
 
         it('formats tooltip content', () => {
-          expect(areaChart.vm.tooltip.content).toBe('CPU 5.556');
+          expect(areaChart.vm.tooltip.content.length).toBe(1);
+          expect(areaChart.vm.tooltip.content[0]).toBe('Core Usage (Cores): 5.556');
         });
       });
 
-      describe('series is of scatter type', () => {
+      describe('when series is of scatter type', () => {
         beforeEach(() => {
           areaChart.vm.formatTooltipText(generateSeriesData('scatter'));
         });
@@ -181,12 +183,12 @@ describe('Area component', () => {
   describe('computed', () => {
     describe('chartData', () => {
       it('utilizes all data points', () => {
-        expect(Object.keys(areaChart.vm.chartData)).toEqual(['Cores']);
-        expect(areaChart.vm.chartData.Cores.length).toBe(297);
+        expect(Object.keys(areaChart.vm.chartData)).toEqual(['Core Usage (Cores)']);
+        expect(areaChart.vm.chartData['Core Usage (Cores)'].length).toBe(297);
       });
 
       it('creates valid data', () => {
-        const data = areaChart.vm.chartData.Cores;
+        const data = areaChart.vm.chartData['Core Usage (Cores)'];
 
         expect(
           data.filter(([time, value]) => new Date(time).getTime() > 0 && typeof value === 'number')
@@ -202,12 +204,6 @@ describe('Area component', () => {
           ['2017-05-30T20:08:04.629Z', 0],
           ['2017-05-30T17:42:38.409Z', 0],
         ]);
-      });
-    });
-
-    describe('xAxisLabel', () => {
-      it('constructs a label for the chart x-axis', () => {
-        expect(areaChart.vm.xAxisLabel).toBe('Core Usage');
       });
     });
 
