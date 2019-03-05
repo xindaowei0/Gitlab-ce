@@ -74,7 +74,7 @@ module QA
 
       def create_todos
         create_todos_response = ""
-        COUNT.times do |i|
+        30.times do |i|
           create_todos_response = post Runtime::API::Request.new(@api_client, "/projects/#{@group_name}%2F#{@project_name}/issues/#{i + 1}/todo").url, nil
         end
         @urls[:todos_page] = ENV['GITLAB_ADDRESS'] + "/dashboard/todos"
