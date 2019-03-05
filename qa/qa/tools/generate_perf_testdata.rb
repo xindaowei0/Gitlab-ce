@@ -13,7 +13,7 @@ module QA
     class GeneratePerfTestdata
       include Support::Api
 
-      COUNT = 30
+
       def initialize
         raise ArgumentError, "Please provide GITLAB_ADDRESS" unless ENV['GITLAB_ADDRESS']
         raise ArgumentError, "Please provide PERSONAL_ACCESS_TOKEN" unless ENV['PERSONAL_ACCESS_TOKEN']
@@ -44,8 +44,8 @@ module QA
         end
 
         threads_arr.each(&:join)
-        STDOUT.puts "\nURLs: #{@urls.to_s}"
-        File.open("urls.txt", "w"){ |file| file.puts @urls.to_s}
+        STDOUT.puts "\nURLs: #{@urls}"
+        File.open("urls.txt", "w") { |file| file.puts @urls.to_s}
         STDOUT.puts "\nDone"
       end
 
@@ -64,41 +64,41 @@ module QA
       end
 
       def create_issues
-        create_issues_response = ""
-        COUNT.times do |i|
-          create_issues_response = post Runtime::API::Request.new(@api_client, "/projects/#{@group_name}%2F#{@project_name}/issues").url, "title=issue#{i}&description=desc#{i}"
+
+        30.times do |i|
+          post Runtime::API::Request.new(@api_client, "/projects/#{@group_name}%2F#{@project_name}/issues").url, "title=issue#{i}&description=desc#{i}"
         end
         @urls[:issues_list_page] = @urls[:project_page] + "/issues"
         STDOUT.puts "Created Issues"
       end
 
       def create_todos
-        create_todos_response = ""
-        COUNT.times do |i|
-          create_todos_response = post Runtime::API::Request.new(@api_client, "/projects/#{@group_name}%2F#{@project_name}/issues/#{i + 1}/todo").url, nil
+
+        30.times do |i|
+          post Runtime::API::Request.new(@api_client, "/projects/#{@group_name}%2F#{@project_name}/issues/#{i + 1}/todo").url, nil
         end
         @urls[:todos_page] = ENV['GITLAB_ADDRESS'] + "/dashboard/todos"
         STDOUT.puts "Created todos"
       end
 
       def create_merge_requests
-        create_mr_response = ""
-        COUNT.times do |i|
-          create_mr_response = post Runtime::API::Request.new(@api_client, "/projects/#{@group_name}%2F#{@project_name}/merge_requests").url, "source_branch=branch#{i}&target_branch=master&title=MR#{i}"
+
+        30.times do |i|
+          post Runtime::API::Request.new(@api_client, "/projects/#{@group_name}%2F#{@project_name}/merge_requests").url, "source_branch=branch#{i}&target_branch=master&title=MR#{i}"
         end
         @urls[:mr_list_page] = @urls[:project_page] + "/merge_requests"
         STDOUT.puts "Created MRs"
       end
 
       def add_new_file
-        COUNT.times do |i|
+        30.times do |i|
           post Runtime::API::Request.new(@api_client, "/projects/#{@group_name}%2F#{@project_name}/repository/files/hello#{i}.txt").url, "branch=branch#{i}&commit_message=\"hello\"&content=\"my new content\""
         end
         STDOUT.puts "Added Files"
       end
 
       def create_branch
-        COUNT.times do |i|
+        30.times do |i|
           post Runtime::API::Request.new(@api_client, "/projects/#{@group_name}%2F#{@project_name}/repository/branches").url, "branch=branch#{i}&ref=master"
         end
         STDOUT.puts "Created branches"
@@ -106,7 +106,7 @@ module QA
 
       def create_issue_with_500_discussions
         issue_id = 1
-        500.times do |i|
+        500.times do
           post Runtime::API::Request.new(@api_client, "/projects/#{@group_name}%2F#{@project_name}/issues/#{issue_id}/discussions").url, "body=\"Let us discuss\""
         end
         @urls[:large_issue] = @urls[:project_page] + "/issues/#{issue_id}"
@@ -133,7 +133,7 @@ module QA
         create_mr_response = post Runtime::API::Request.new(@api_client, "/projects/#{@group_name}%2F#{@project_name}/merge_requests").url, "source_branch=performance&target_branch=master&title=Large_MR"
 
         iid = JSON.parse(create_mr_response.body)["iid"]
-        500.times do |i|
+        500.times do
           post Runtime::API::Request.new(@api_client, "/projects/#{@group_name}%2F#{@project_name}/merge_requests/#{iid}/discussions").url, "body=\"Let us discuss\""
         end
         @urls[:large_mr] = JSON.parse(create_mr_response.body)["web_url"]
