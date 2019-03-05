@@ -6109,6 +6109,9 @@ msgstr ""
 msgid "Real-time features"
 msgstr ""
 
+msgid "Recent Project Activity"
+msgstr ""
+
 msgid "Recent searches"
 msgstr ""
 
