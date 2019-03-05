@@ -98,7 +98,7 @@ module QA
       end
 
       def create_branch
-        COUNT.times do |i|
+        30.times do |i|
           post Runtime::API::Request.new(@api_client, "/projects/#{@group_name}%2F#{@project_name}/repository/branches").url, "branch=branch#{i}&ref=master"
         end
         STDOUT.puts "Created branches"
