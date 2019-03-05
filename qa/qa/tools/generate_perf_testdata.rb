@@ -73,7 +73,7 @@ module QA
       end
 
       def create_todos
-        create_todos_response = ""
+
         30.times do |i|
           create_todos_response = post Runtime::API::Request.new(@api_client, "/projects/#{@group_name}%2F#{@project_name}/issues/#{i + 1}/todo").url, nil
         end
