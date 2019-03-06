@@ -990,7 +990,7 @@ review-build-cng:
   <<: *review-only
   <<: *review-build-cng-base
 
-review-scheduled-build-cng:
+schedule:review-build-cng:
   <<: *review-schedules-only
   <<: *review-build-cng-base
 
