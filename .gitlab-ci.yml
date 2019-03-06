@@ -1126,7 +1126,7 @@ schedule:review-cleanup:
     - ruby -rrubygems scripts/review_apps/automated_cleanup.rb
 
 schedule:review-performance:
-  <<: *review-schedules-only
   <<: *review-performance-base
+  <<: *review-schedules-only
   script:
     - wait_for_job_to_be_done "schedule:review-deploy"
