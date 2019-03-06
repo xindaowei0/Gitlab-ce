@@ -195,7 +195,7 @@ build any project.
 To enable the **Shared Runners** you have to go to your project's
 **Settings ➔ CI/CD** and click **Enable shared runners**. Please keep in mind
 that only project Maintainers and Admin users have the permissions to access
-a project settings.
+a project's settings.
 
 [Read more on Shared Runners](../runners/README.md).
 
