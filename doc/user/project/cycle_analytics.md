@@ -24,7 +24,7 @@ Analytics** tab.
 There are seven stages that are tracked as part of the Cycle Analytics calculations.
 
 - **Issue** (Tracker)
-    - Time to start working on an issue
+    - Time to schedule an issue (by milestone or by adding it to an issue board)
 - **Plan** (Board)
     - Time to first commit
 - **Code** (IDE)
