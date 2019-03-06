@@ -444,7 +444,7 @@ setup-test-env:
       - master
       - /(^docs[\/-].*|.*-docs$)/
 
-.scheduled-only: &scheduled-only
+.review-schedules-only: &review-schedules-only
   only:
     refs:
       - schedules@gitlab-org/gitlab-ce
@@ -991,7 +991,7 @@ review-build-cng:
   <<: *review-build-cng-base
 
 review-scheduled-build-cng:
-  <<: *scheduled-only
+  <<: *review-schedules-only
   <<: *review-build-cng-base
 
 .review-deploy-base: &review-deploy-base
@@ -1028,9 +1028,9 @@ review-scheduled-build-cng:
 review-deploy:
   <<: *review-deploy-base
 
-review-scheduled-deploy:
+schedule:review-deploy:
   <<: *review-deploy-base
-  <<: *scheduled-only
+  <<: *review-schedules-only
   script:
     - wait_for_job_to_be_done "review-scheduled-build-cng"
 
@@ -1113,7 +1113,7 @@ review-stop:
 
 schedule:review-cleanup:
   <<: *review-base
-  <<: *scheduled-only
+  <<: *review-schedules-only
   stage: build
   allow_failure: true
   variables:
@@ -1125,8 +1125,8 @@ schedule:review-cleanup:
   script:
     - ruby -rrubygems scripts/review_apps/automated_cleanup.rb
 
-schedule:review-perf:
-  <<: *scheduled-only
+schedule:review-performance:
+  <<: *review-schedules-only
   <<: *review-performance-base
   script:
-    - wait_for_job_to_be_done "review-scheduled-deploy"
+    - wait_for_job_to_be_done "schedule:review-deploy"
