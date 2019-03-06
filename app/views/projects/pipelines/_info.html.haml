@@ -10,8 +10,16 @@
     .icon-container
       = icon('clock-o')
     = pluralize @pipeline.total_size, "job"
-    - if @pipeline.ref
-      from
+    - if @pipeline.triggered_by_merge_request?
+      for
+      = link_to @pipeline.merge_request.iid, project_merge_request_path(@pipeline.merge_request.project, @pipeline.merge_request), class: "mr-iid"
+      with
+      = link_to @pipeline.merge_request.source_branch, project_ref_path(@pipeline.merge_request.project, @pipeline.merge_request.source_branch), class: "ref-name"
+      - if @pipeline.merge_request_pipeline?
+        into
+        = link_to @pipeline.merge_request.target_branch, project_ref_path(@pipeline.merge_request.project, @pipeline.merge_request.target_branch), class: "ref-name"
+    - elsif @pipeline.ref
+      for
       - if @pipeline.ref_exists?
         = link_to @pipeline.ref, project_ref_path(@project, @pipeline.ref), class: "ref-name"
       - else
@@ -48,9 +56,9 @@
         content: "<a class='autodevops-link' href='#{popover_content_url}' target='_blank' rel='noopener noreferrer nofollow'>#{popover_content_text}</a>",
       } }
         Auto DevOps
-    - if @pipeline.merge_request_event?
-      %span.js-pipeline-url-mergerequest.badge.badge-info.has-tooltip{ title: "This pipeline is run in a merge request context" }
-        merge request
+    - if @pipeline.detached_merge_request_pipeline?
+      %span.js-pipeline-url-mergerequest.badge.badge-info.has-tooltip{ title: "This pipeline is run on the source branch" }
+        detached
     - if @pipeline.stuck?
       %span.js-pipeline-url-stuck.badge.badge-warning
         stuck
