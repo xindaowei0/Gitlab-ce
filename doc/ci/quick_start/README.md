@@ -180,7 +180,7 @@ described in the next section.
 
 Once the Runner has been set up, you should see it on the Runners page of your
 project, following **Settings ➔ CI/CD**. Please keep in mind that only project
-Maintainers and Admin users have the permissions to access a project settings.
+Maintainers and Admin users have the permissions to access a project's settings.
 
 ![Activated runners](img/runners_activated.png)
 
