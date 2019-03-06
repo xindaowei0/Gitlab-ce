@@ -16,7 +16,7 @@ The following files require a review from a technical writer (`@marcia`, `@axil`
 The review does not need to block merging this merge request. See the:
 
 - [DevOps stages](https://about.gitlab.com/handbook/product/categories/#devops-stages) for the appropriate technical writer for this review.
-- [Documentation workflows](https://docs.gitlab.com/ee/development/documentation/workflow.html) for information on when to assign a merge request for review.
+- [Documentation workflows](https://docs.gitlab.com/ee/development/documentation/workflow.html) for information on when to assign a merge request for review or create a Doc Review issue for merged conent.
   MARKDOWN
 
   unless gitlab.mr_labels.include?('Documentation')
