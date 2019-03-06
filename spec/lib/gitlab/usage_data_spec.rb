@@ -118,7 +118,6 @@ describe Gitlab::UsageData do
         projects_prometheus_active
         projects_with_repositories_enabled
         pages_domains
-        deployed_pages_projects
         protected_branches
         releases
         remote_mirrors
