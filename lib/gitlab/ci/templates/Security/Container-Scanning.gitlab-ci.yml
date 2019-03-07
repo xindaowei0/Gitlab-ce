@@ -1,8 +1,5 @@
 # Read more about this feature here: https://docs.gitlab.com/ee/user/project/merge_requests/container_scanning.html
 
-stages:
-  - test
-
 container_scanning:
   stage: test
   image: docker:stable

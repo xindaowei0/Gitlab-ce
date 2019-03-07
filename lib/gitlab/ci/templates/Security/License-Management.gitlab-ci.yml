@@ -3,9 +3,6 @@
 variables:
   LICENSE_MANAGEMENT_SETUP_CMD: '' # If needed, specify a command to setup your environment with a custom package manager.
 
-stages:
-  - test
-
 license_management:
   stage: test
   image:

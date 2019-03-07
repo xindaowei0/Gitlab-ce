@@ -4,9 +4,6 @@
 # List of the variables: https://gitlab.com/gitlab-org/security-products/sast#settings
 # How to set: https://docs.gitlab.com/ee/ci/yaml/#variables
 
-stages:
-  - test
-
 sast:
   stage: test
   image: docker:stable

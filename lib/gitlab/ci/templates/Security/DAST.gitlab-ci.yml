@@ -8,6 +8,9 @@ variables:
   DAST_WEBSITE: http://example.com # Please edit to be your website to scan for vulnerabilities
 
 stages:
+  - build
+  - test
+  - deploy
   - dast
 
 dast:
