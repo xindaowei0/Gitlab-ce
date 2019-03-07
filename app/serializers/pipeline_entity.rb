@@ -29,6 +29,7 @@ class PipelineEntity < Grape::Entity
     expose :can_cancel?, as: :cancelable
     expose :failure_reason?, as: :failure_reason
     expose :detached_merge_request_pipeline?, as: :detached
+    expose :merge_request_pipeline?, as: :attached
   end
 
   expose :details do
