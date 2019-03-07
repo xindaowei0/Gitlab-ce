@@ -80,6 +80,8 @@ describe GroupPolicy do
     let(:current_user) { nil }
 
     before do
+      group.add_developer(user)
+
       Projects::GroupLinks::CreateService.new(
         project,
         user,
@@ -96,6 +98,8 @@ describe GroupPolicy do
     let(:current_user) { create(:user) }
 
     before do
+      group.add_developer(user)
+
       Projects::GroupLinks::CreateService.new(
         project,
         user,
