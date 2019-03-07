@@ -59,6 +59,46 @@ module QA
             push.commit_message = 'Create Auto DevOps compatible rack application'
           end
 
+          Page::Project::Menu.perform(&:click_ci_cd_pipelines)
+          Page::Project::Pipeline::Index.perform(&:go_to_latest_pipeline)
+
+          Page::Project::Pipeline::Show.perform do |pipeline|
+            pipeline.go_to_job('build')
+          end
+          Page::Project::Job::Show.perform do |job|
+            expect(job).to be_successful(timeout: 600)
+
+            job.click_element(:pipeline_path)
+          end
+
+          Page::Project::Pipeline::Show.perform do |pipeline|
+            pipeline.go_to_job('test')
+          end
+          Page::Project::Job::Show.perform do |job|
+            expect(job).to be_successful(timeout: 600)
+
+            job.click_element(:pipeline_path)
+          end
+
+          Page::Project::Pipeline::Show.perform do |pipeline|
+            pipeline.go_to_job('production')
+          end
+          Page::Project::Job::Show.perform do |job|
+            expect(job).to be_successful(timeout: 1200)
+
+            job.click_element(:pipeline_path)
+          end
+
+          Page::Project::Menu.perform(&:click_operations_environments)
+          Page::Project::Operations::Environments::Index.perform do |index|
+            index.go_to_environment('production')
+          end
+          Page::Project::Operations::Environments::Show.perform do |show|
+            show.view_deployment do
+              expect(page).to have_content('Hello World!')
+            end
+          end
+
           # Our current Auto DevOps implementation won't update the production
           # app if we only update a CI variable with no code change.
 
