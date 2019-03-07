@@ -72,23 +72,17 @@ class Notify < BaseMailer
   # Look up a User by their ID and return their email address
   #
   # recipient_id - User ID
-  # recipient_context - Project or Group
+  # notification_group - The parent group or subgroup of the notification
   #
   # Returns a String containing the User's email address.
-  def recipient(recipient_id, recipient_context = nil)
+  def recipient(recipient_id, notification_group = nil)
     @current_user = User.find(recipient_id)
-
-    # Look up the group from recipient context
-    group = case recipient_context
-            when Group
-              recipient_context
-            when Project
-              recipient_context.group
-            end
 
     # Check if @current_user is a member of the group, and if @current_user has
     # a group notification email address set
-    group_notification_email = group.members.find_by(user: @current_user)&.notification_email if group # rubocop: disable CodeReuse/ActiveRecord
+    if notification_group
+      group_notification_email = notification_group.members.find_by(user: @current_user)&.notification_email # rubocop: disable CodeReuse/ActiveRecord
+    end
 
     # Return group-specific email address if present, otherwise return global
     # email address
