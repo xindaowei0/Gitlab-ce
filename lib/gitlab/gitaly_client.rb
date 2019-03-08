@@ -282,8 +282,10 @@ module Gitlab
       # In that case we can use a feature flag to indicate that we do want to
       # enforce request limits.
       return true if feature_enabled?('enforce_requests_limits')
-      return !(Rails.env.production? || ENV["GITALY_DISABLE_REQUEST_LIMITS"])
+
+      !(Rails.env.production? || ENV["GITALY_DISABLE_REQUEST_LIMITS"])
     end
+    private_class_method :should_enforce_gitaly_request_limits?
 
     def self.allow_n_plus_1_calls
       return yield unless Gitlab::SafeRequestStore.active?
