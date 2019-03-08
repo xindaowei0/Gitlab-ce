@@ -30,7 +30,7 @@ if Rails.env.test?
       RspecProfiling::VCS::Git.prepend(RspecProfilingExt::Git)
       RspecProfiling::Run.prepend(RspecProfilingExt::Run)
       config.collector = RspecProfiling::Collectors::CSV
-      config.csv_path = ->{ "rspec_profiling/#{Time.now.to_i}-#{SecureRandom.hex(8)}-rspec-data.csv" }
+      config.csv_path = -> { "rspec_profiling/#{Time.now.to_i}-#{SecureRandom.hex(8)}-rspec-data.csv" }
     end
   end
 end
