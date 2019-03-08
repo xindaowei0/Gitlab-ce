@@ -23,6 +23,12 @@ To add or import a user, you can follow the
 
 See our [product handbook on permissions](https://about.gitlab.com/handbook/product#permissions-in-gitlab)
 
+## Instance-wide user permissions
+
+By default, users are able to create top-level groups and change their 
+usernames. A GitLab administrator can configure the GitLab instance to
+[disable this behavior](../administration/user_settings.md).
+
 ## Project members permissions
 
 NOTE: **Note:**
@@ -239,48 +245,6 @@ Here are some examples:
 - Use `^(?:(?!\.ext@domain\.com).)*$\r?` to mark users with email addresses NOT including .ext@domain.com internal.
 
 Please be aware that this regex could lead to a DOS attack, [see](https://en.wikipedia.org/wiki/ReDoS?) ReDos on Wikipedia.
-
-## Global users permissions
-
-### Don't allow users to create top-level groups
-
-By default, new users are able to create top-level groups. To disable this:
-
-#### Configuration for Omnibus installations
-
-In `/etc/gitlab/gitlab.rb`:
-
-```ruby
-gitlab_rails['gitlab_default_can_create_group'] = false
-```
-
-#### Configuration for installations from source
-
-In `config/gitlab.yml`, uncomment the following line:
-
-```yaml
-# default_can_create_group: false  # default: true
-```
-
-### Don't allow username changes
-
-By default, new users are able to change their usernames. To disable this:
-
-#### Configuration for Omnibus installations
-
-In `/etc/gitlab/gitlab.rb`:
-
-```ruby
-gitlab_rails['gitlab_username_changing_enabled'] = false
-```
-
-#### Configuration for installations from source
-
-In `config/gitlab.yml`, uncomment the following line:
-
-```yaml
-# username_changing_enabled: false # default: true - User can change her username/namespace
-```
 
 ## Auditor users **[PREMIUM ONLY]**
 
