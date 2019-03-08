@@ -16,3 +16,21 @@ desc "Generate Performance Testdata"
 task :generate_perf_testdata do
   QA::Tools::GeneratePerfTestdata.new.run
 end
+
+desc "Run artillery load tests"
+task :run_artillery_load_tests do
+  urls_file = 'urls.yml'
+  unless File.exist?(urls_file)
+    raise "\n#{urls_file} file is missing.\n\n"
+  end
+
+  urls = YAML.load(File.read(urls_file))
+  ENV['HOST'] = urls[:host]
+  ENV['LARGE_ISSUE'] = urls[:large_issue]
+  ENV['LARGE_MR'] =  urls[:large_mr]
+
+  sh('artillery run performance/artillery.yml')
+end
+
+desc "Generate data and run load tests"
+task generate_data_and_run_load_test: [:generate_perf_testdata, :run_artillery_load_tests]
