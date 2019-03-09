@@ -33,15 +33,17 @@ def insert_data(path)
 
   files.each do |filename|
     csv_data = CSV.open(filename, headers: :first_row)
+    count = 0
 
-    puts "#{Time.now}: Inserting #{csv_data.count} lines in #{filename}..."
+    puts "#{Time.now}: Inserting #{filename}..."
 
     csv_data.each do |entry|
       entry = entry.to_h.each_value { |x| x&.strip! }
-      collector.insert(entry)
+      result = collector.insert(entry)
+      count +=1
     end
 
-    puts "#{Time.now}: Done inserting #{filename}"
+    puts "#{Time.now}: Done inserting #{count} lines in #{filename}"
   end
 end
 
