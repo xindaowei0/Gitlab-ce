@@ -434,4 +434,8 @@ class Group < Namespace
 
     errors.add(:visibility_level, "#{visibility} is not allowed since there are sub-groups with higher visibility.")
   end
+
+  def project_creation_level
+    super || current_application_settings.default_project_creation
+  end
 end
