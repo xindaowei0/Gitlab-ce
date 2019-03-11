@@ -2,7 +2,7 @@
 
 ## Disallow users creating top-level groups
 
-By default, new users are able to create top-level groups. To disable this:
+By default, new users can create top-level groups. To disable this, modify the appropriate configuration file.
 
 #### Configuration for Omnibus installations
 
