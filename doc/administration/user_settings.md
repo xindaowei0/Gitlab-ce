@@ -12,7 +12,7 @@ In `/etc/gitlab/gitlab.rb`:
 gitlab_rails['gitlab_default_can_create_group'] = false
 ```
 
-#### Configuration for installations from source
+For source installations, uncomment the following line in `config/gitlab.yml`:
 
 In `config/gitlab.yml`, uncomment the following line:
 
