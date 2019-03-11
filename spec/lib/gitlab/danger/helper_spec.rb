@@ -184,7 +184,7 @@ describe Gitlab::Danger::Helper do
 
   describe '#changes_by_category' do
     it 'categorizes changed files' do
-      expect(fake_git).to receive(:added_files) { %w[foo foo.md foo.rb foo.js db/foo qa/foo] }
+      expect(fake_git).to receive(:added_files) { %w[foo foo.md foo.rb foo.js db/foo qa/foo ee/changelogs/foo.yml] }
       allow(fake_git).to receive(:modified_files) { [] }
       allow(fake_git).to receive(:renamed_files) { [] }
 
@@ -193,6 +193,7 @@ describe Gitlab::Danger::Helper do
         database: %w[db/foo],
         docs: %w[foo.md],
         frontend: %w[foo.js],
+        none: %w[ee/changelogs/foo.yml],
         qa: %w[qa/foo],
         unknown: %w[foo]
       )
@@ -216,6 +217,7 @@ describe Gitlab::Danger::Helper do
       'app/views/foo'        | :frontend
       'public/foo'           | :frontend
       'spec/javascripts/foo' | :frontend
+      'spec/frontend/bar'    | :frontend
       'vendor/assets/foo'    | :frontend
       'jest.config.js'       | :frontend
       'package.json'         | :frontend
@@ -224,6 +226,7 @@ describe Gitlab::Danger::Helper do
       'ee/app/assets/foo'       | :frontend
       'ee/app/views/foo'        | :frontend
       'ee/spec/javascripts/foo' | :frontend
+      'ee/spec/frontend/bar'    | :frontend
 
       'app/models/foo' | :backend
       'bin/foo'        | :backend
@@ -244,12 +247,13 @@ describe Gitlab::Danger::Helper do
       'vendor/languages.yml'    | :backend
       'vendor/licenses.csv'     | :backend
 
-      'Dangerfile'   | :backend
-      'Gemfile'      | :backend
-      'Gemfile.lock' | :backend
-      'Procfile'     | :backend
-      'Rakefile'     | :backend
-      'FOO_VERSION'  | :backend
+      'Dangerfile'     | :backend
+      'Gemfile'        | :backend
+      'Gemfile.lock'   | :backend
+      'Procfile'       | :backend
+      'Rakefile'       | :backend
+      '.gitlab-ci.yml' | :backend
+      'FOO_VERSION'    | :backend
 
       'ee/FOO_VERSION' | :unknown
 
@@ -258,6 +262,10 @@ describe Gitlab::Danger::Helper do
 
       'ee/db/foo' | :database
       'ee/qa/foo' | :qa
+
+      'changelogs/foo'    | :none
+      'ee/changelogs/foo' | :none
+      'locale/gitlab.pot' | :none
 
       'FOO'          | :unknown
       'foo'          | :unknown
@@ -282,6 +290,7 @@ describe Gitlab::Danger::Helper do
       :docs      | '~Documentation'
       :foo       | '~foo'
       :frontend  | '~frontend'
+      :none      | ''
       :qa        | '~QA'
     end
 

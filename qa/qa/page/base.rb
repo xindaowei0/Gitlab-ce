@@ -39,18 +39,9 @@ module QA
         false
       end
 
-      def retry_on_exception(max_attempts: 3, reload: false, sleep_interval: 0.0)
-        attempts = 0
-
-        begin
+      def retry_on_exception(max_attempts: 3, reload: false, sleep_interval: 0.5)
+        QA::Support::Retrier.retry_on_exception(max_attempts: max_attempts, reload_page: (reload && self), sleep_interval: sleep_interval) do
           yield
-        rescue StandardError
-          sleep sleep_interval
-          refresh if reload
-          attempts += 1
-
-          retry if attempts < max_attempts
-          raise
         end
       end
 
@@ -86,8 +77,8 @@ module QA
         page.evaluate_script('xhr.status') == 200
       end
 
-      def find_element(name, text_filter = nil, wait: Capybara.default_max_wait_time)
-        find(element_selector_css(name), wait: wait, text: text_filter)
+      def find_element(name, text: nil, wait: Capybara.default_max_wait_time)
+        find(element_selector_css(name), wait: wait, text: text)
       end
 
       def all_elements(name)
@@ -118,8 +109,8 @@ module QA
         element.select value.to_s.capitalize
       end
 
-      def has_element?(name, wait: Capybara.default_max_wait_time)
-        has_css?(element_selector_css(name), wait: wait)
+      def has_element?(name, text: nil, wait: Capybara.default_max_wait_time)
+        has_css?(element_selector_css(name), wait: wait, text: text)
       end
 
       def has_no_element?(name, wait: Capybara.default_max_wait_time)
@@ -160,6 +151,14 @@ module QA
 
       def click_link_with_text(text)
         click_link text
+      end
+
+      def click_body
+        find('body').click
+      end
+
+      def visit_link_in_element(name)
+        visit find_element(name)['href']
       end
 
       def self.path
