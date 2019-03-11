@@ -4,7 +4,7 @@
 
 By default, new users can create top-level groups. To disable this, modify the appropriate configuration file.
 
-#### Configuration for Omnibus installations
+For Omnibus installations, add the following to `/etc/gitlab/gitlab.rb`:
 
 In `/etc/gitlab/gitlab.rb`:
 
