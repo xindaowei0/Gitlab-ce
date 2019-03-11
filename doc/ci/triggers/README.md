@@ -17,6 +17,13 @@ The following methods of authentication are supported.
 
 A unique trigger token can be obtained when [adding a new trigger](#adding-a-new-trigger).
 
+> **Danger**:
+>
+> - If your project is public, passing the token in plain text poses a security
+>   issue. This makes potential attackers able to impersonate the user which
+>   exposed their trigger token publicly in their CI YAML file. You should use
+>   [variables](../variables/README.md#variables) to protect trigger tokens.
+
 ## Adding a new trigger
 
 You can add a new trigger by going to your project's
@@ -53,9 +60,6 @@ The action is irreversible.
 >
 > - Valid refs are only the branches and tags. If you pass a commit SHA as a ref,
 >   it will not trigger a job.
-> - If your project is public, passing the token in plain text is probably not the
->   wisest idea, so you might want to use a
->   [variable](../variables/README.md#variables) for that purpose.
 
 To trigger a job you need to send a `POST` request to GitLab's API endpoint:
 
