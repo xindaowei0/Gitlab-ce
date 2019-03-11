@@ -25,9 +25,9 @@ See our [product handbook on permissions](https://about.gitlab.com/handbook/prod
 
 ## Instance-wide user permissions
 
-By default, users are able to create top-level groups and change their 
+By default, users can create top-level groups and change their 
 usernames. A GitLab administrator can configure the GitLab instance to
-[disable this behavior](../administration/user_settings.md).
+[modify this behavior](../administration/user_settings.md).
 
 ## Project members permissions
 
