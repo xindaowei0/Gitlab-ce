@@ -1,6 +1,6 @@
 # Modifying global user settings
 
-### Don't allow users to create top-level groups
+## Disallow users creating top-level groups
 
 By default, new users are able to create top-level groups. To disable this:
 
