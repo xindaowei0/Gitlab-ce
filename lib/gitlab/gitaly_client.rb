@@ -257,7 +257,7 @@ module Gitlab
       # This is this actual number of times this call was made. Used for information purposes only
       actual_call_count = increment_call_count("gitaly_#{call_site}_actual")
 
-      return unless should_enforce_gitaly_request_limits?
+      return unless enforce_gitaly_request_limits?
 
       # Check if this call is nested within a allow_n_plus_1_calls
       # block and skip check if it is
@@ -274,7 +274,7 @@ module Gitlab
       raise TooManyInvocationsError.new(call_site, actual_call_count, max_call_count, max_stacks)
     end
 
-    def self.should_enforce_gitaly_request_limits?
+    def self.enforce_gitaly_request_limits?
       # We typically don't want to enforce request limits in production
       # However, we have some production-like test environments, i.e., ones
       # where `Rails.env.production?` returns `true`. We do want to be able to
@@ -285,7 +285,7 @@ module Gitlab
 
       !(Rails.env.production? || ENV["GITALY_DISABLE_REQUEST_LIMITS"])
     end
-    private_class_method :should_enforce_gitaly_request_limits?
+    private_class_method :enforce_gitaly_request_limits?
 
     def self.allow_n_plus_1_calls
       return yield unless Gitlab::SafeRequestStore.active?
