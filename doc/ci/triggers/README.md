@@ -19,7 +19,7 @@ A unique trigger token can be obtained when [adding a new trigger](#adding-a-new
 
 > **Danger**:
 >
-> - If your project is public, passing the token in plain text poses a security
+Passing plain text tokens in public projects is a security
 issue. Potential attackers can impersonate the user that
 >   exposed their trigger token publicly in their `.gitlab-ci.yml` file. Use
 >   [variables](../variables/README.md#variables) to protect trigger tokens.
