@@ -1,4 +1,4 @@
-## Global user settings
+# Modifying global user settings
 
 ### Don't allow users to create top-level groups
 
