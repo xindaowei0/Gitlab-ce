@@ -78,8 +78,11 @@ class IssuableBaseService < BaseService
 
   # rubocop: disable CodeReuse/ActiveRecord
   def filter_labels_in_param(key)
-    return if params[key].to_a.empty?
+    ids = params[key].to_a
 
+    return if ids.empty?
+
+    add_to_original_label_ids(ids)
     params[key] = available_labels.where(id: params[key]).pluck(:id)
   end
   # rubocop: enable CodeReuse/ActiveRecord
@@ -99,23 +102,69 @@ class IssuableBaseService < BaseService
 
       label.try(:id)
     end.compact
+
+    add_to_original_label_ids(params[:label_ids])
   end
 
-  def process_label_ids(attributes, existing_label_ids: nil)
+  def process_label_ids(attributes, existing_label_ids: [], override_existing: false)
     label_ids = attributes.delete(:label_ids)
     add_label_ids = attributes.delete(:add_label_ids)
     remove_label_ids = attributes.delete(:remove_label_ids)
 
-    new_label_ids = existing_label_ids || label_ids || []
+    new_label_ids = existing_label_ids # FIXME - this can be simplified
 
-    if add_label_ids.blank? && remove_label_ids.blank?
-      new_label_ids = label_ids if label_ids
+    if add_label_ids.blank? && remove_label_ids.blank? && label_ids
+      new_label_ids = override_existing ? label_ids : new_label_ids | label_ids
     else
       new_label_ids |= add_label_ids if add_label_ids
       new_label_ids -= remove_label_ids if remove_label_ids
     end
 
-    new_label_ids
+    filter_mutually_exclusive_labels(new_label_ids, new_label_ids - existing_label_ids)
+  end
+
+  def add_to_original_label_ids(ids)
+    params[:label_ids_original_order] ||= []
+    params[:label_ids_original_order] += ids
+  end
+
+  def filter_mutually_exclusive_labels(ids, added_label_ids)
+    if added_label_ids.empty?
+      params.delete(:label_ids_original_order)
+      return ids
+    end
+
+    filtered_ids = group_by_key(ids).each do |key, label_ids|
+      if key.nil? || label_ids.count < 2 || (label_ids & added_label_ids).empty?
+        label_ids
+      else
+        last_added_label(label_ids)
+      end
+    end
+
+    params.delete(:label_ids_original_order)
+    filtered_ids.flatten
+  end
+
+  def last_added_label(ids)
+    ids.max { |a, b| label_ids_original_index(a) <=> label_ids_original_index(b) }
+  end
+
+  def group_by_key(ids)
+    labels = Label.select(:id, :title).where(id: ids)
+    by_key = Hash.new{ |h, k| h[k] = [] }
+
+    labels.each do |label|
+      key = label.title[/^.*::/]
+      by_key[key] << label.id
+    end
+
+    by_key
+  end
+
+  def label_ids_original_index(id)
+    @label_indexes ||= {}
+    @label_indexes[id] ||= params[:label_ids_original_order].to_a.index(id.to_s) || 0
   end
 
   def available_labels
@@ -145,7 +194,7 @@ class IssuableBaseService < BaseService
 
     params.delete(:state_event)
     params[:author] ||= current_user
-    params[:label_ids] = issuable.label_ids.to_a + process_label_ids(params)
+    params[:label_ids] = process_label_ids(params, existing_label_ids: issuable.label_ids, override_existing: false)
 
     issuable.assign_attributes(params)
 
@@ -189,7 +238,7 @@ class IssuableBaseService < BaseService
     filter_params(issuable)
     old_associations = associations_before_update(issuable)
 
-    label_ids = process_label_ids(params, existing_label_ids: issuable.label_ids)
+    label_ids = process_label_ids(params, existing_label_ids: issuable.label_ids, override_existing: true)
     if labels_changing?(issuable.label_ids, label_ids)
       params[:label_ids] = label_ids
       issuable.touch
