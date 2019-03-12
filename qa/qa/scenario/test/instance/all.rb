@@ -8,6 +8,9 @@ module QA
       module Instance
         class All < Template
           include Bootable
+
+          attribute :gitlab_address, '--address URL', 'Address of the instance to test'
+          attribute :enable_feature, '--enable-feature FEATURE_FLAG', 'Enable a feature before running tests'
         end
       end
     end
