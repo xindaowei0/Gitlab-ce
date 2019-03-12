@@ -7,7 +7,7 @@ module Suggestions
     end
 
     def execute(suggestion)
-      unless suggestion.appliable?
+      if !suggestion.appliable? || suggestion.outdatable?
         return error('Suggestion is not appliable')
       end
 

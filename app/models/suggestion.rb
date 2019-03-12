@@ -8,6 +8,8 @@ class Suggestion < ApplicationRecord
   delegate :original_position, :position, :noteable, :latest_diff_file,
     to: :note
 
+  scope :active, -> { where(outdated: false) }
+
   class << self
     def calculate_from_line(line, above)
       # If what the content of the blob has between the
@@ -58,6 +60,16 @@ class Suggestion < ApplicationRecord
 
   def to_line_index
     to_line - 1
+  end
+
+  # Returns true if the suggestion is eligible to be outdated or not.
+  # Obs: This information is cached on `outdated`, avoid calling on
+  # iterations.
+  def outdatable?
+    return true unless latest_diff_file
+
+    from_content !=
+      self.class.from_content(latest_diff_file, from_line, to_line)
   end
 
   def appliable?

@@ -20,6 +20,7 @@ module MergeRequests
       close_upon_missing_source_branch_ref
       post_merge_manually_merged
       reload_merge_requests
+      outdate_suggestions
       reset_merge_when_pipeline_succeeds
       mark_pending_todos_done
       cache_merge_requests_closing_issues
@@ -123,6 +124,17 @@ module MergeRequests
     def branch_and_project_match?(merge_request)
       merge_request.source_project == @project &&
         merge_request.source_branch == @push.branch_name
+    end
+
+    def outdate_suggestions
+      outdatable_merge_requests =
+        merge_requests_for(@push.branch_name, mr_states: [:opened, :closed])
+
+      outdate_service = Suggestions::OutdateService.new
+
+      outdatable_merge_requests.each do |merge_request|
+        outdate_service.execute(merge_request)
+      end
     end
 
     def reset_merge_when_pipeline_succeeds
