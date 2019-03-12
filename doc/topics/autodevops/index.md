@@ -230,7 +230,22 @@ can enable/disable Auto DevOps at either the project-level or instance-level.
 1. Click **Save changes** for the changes to take effect.
 
 NOTE: **Note:**
-Even when disabled at the instance level, project maintainers are still able to enable
+Even when disabled at the instance level, group owners and project maintainers are still able to enable
+Auto DevOps group-level and project-level, respectively.
+
+### Enabling/disabling Auto DevOps at the group-level (Administrators and owners only)
+
+> [Introduced](https://gitlab.com/gitlab-org/gitlab-ce/issues/52447) in GitLab 11.10.
+
+1. Go to group's **Settings > CI/CD > Auto DevOps**.
+1. Toggle the **Default to Auto DevOps pipeline** checkbox (checked to enable, unchecked to disable).
+1. Click **Save changes** for the changes to take effect.
+
+When enabling or disabling Auto DevOps at group-level, group configuration will be implicitly used for
+the projects inside that group, unless Auto DevOps is specifically enabled or disabled on a project.
+
+NOTE: **Note:**
+Even when disabled at the group level, project maintainers are still able to enable
 Auto DevOps at the project level.
 
 ### Enabling/disabling Auto DevOps at the project-level
