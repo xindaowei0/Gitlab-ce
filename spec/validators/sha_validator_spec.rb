@@ -39,4 +39,46 @@ describe ShaValidator do
       expect(merge_diff.errors).not_to be_empty
     end
   end
+
+  context 'SHA length' do
+    context 'cannot be shorter than 8 chars' do
+      let(:value) { 'a' * 7 }
+
+      it do
+        subject
+
+        expect(merge_diff.errors).not_to be_empty
+      end
+    end
+
+    context 'can be longer than 8 chars' do
+      let(:value) { 'a' * 8 }
+
+      it do
+        subject
+
+        expect(merge_diff.errors).to be_empty
+      end
+    end
+
+    context 'can be shorter than 40 chars' do
+      let(:value) { 'a' * 40 }
+
+      it do
+        subject
+
+        expect(merge_diff.errors).to be_empty
+      end
+    end
+
+    context 'cannot be longer than 40 chars' do
+      let(:value) { 'a' * 41 }
+
+      it do
+        subject
+
+        expect(merge_diff.errors).not_to be_empty
+      end
+    end
+  end
 end
