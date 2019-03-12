@@ -5,7 +5,7 @@ shared_examples 'a QA scenario class' do
   let(:release) { spy('Runtime::Release') }
   let(:runner) { spy('Specs::Runner') }
 
-  let(:args) { ['gitlab_address'] }
+  let(:args) { [{ gitlab_address: 'http://gitlab_address' }] }
   let(:tags) { [] }
   let(:options) { %w[path1 path2] }
 
@@ -24,7 +24,7 @@ shared_examples 'a QA scenario class' do
   it 'sets an address of the subject' do
     subject.perform(*args)
 
-    expect(attributes).to have_received(:define).with(:gitlab_address, 'gitlab_address')
+    expect(attributes).to have_received(:define).with(:gitlab_address, 'http://gitlab_address')
   end
 
   it 'performs before hooks' do
