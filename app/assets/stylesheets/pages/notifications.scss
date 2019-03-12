@@ -5,13 +5,8 @@
     @extend .dropdown-menu-right;
   }
 
-  .notification-dropdown {
-    margin-right: 8px;
-  }
-
   @include media-breakpoint-down(sm) {
     .notification-dropdown {
-      margin-right: unset;
       width: 100%;
     }
 
