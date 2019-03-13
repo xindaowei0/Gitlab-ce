@@ -7,6 +7,10 @@ class Suggestion < ApplicationRecord
 
   delegate :original_position, :position, :noteable, to: :note
 
+  def self.multi_line_enabled?
+    Feature.enabled?(:multi_line_suggestions)
+  end
+
   def project
     noteable.source_project
   end
