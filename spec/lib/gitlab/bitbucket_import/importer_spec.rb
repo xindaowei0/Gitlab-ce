@@ -167,8 +167,8 @@ describe Gitlab::BitbucketImport::Importer do
     end
 
     context "when branches' sha is not found in the repository" do
-      let(:source_branch_sha) { 'a' * 8 }
-      let(:target_branch_sha) { 'b' * 8 }
+      let(:source_branch_sha) { 'a' * Commit::MIN_SHA_LENGTH }
+      let(:target_branch_sha) { 'b' * Commit::MIN_SHA_LENGTH }
 
       it 'uses the pull request sha references' do
         expect { subject.execute }.to change { MergeRequest.count }.by(1)
