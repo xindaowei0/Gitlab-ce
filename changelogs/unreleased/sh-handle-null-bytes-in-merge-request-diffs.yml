@@ -1,0 +1,5 @@
+---
+title: Base64 encode diffs that include a null byte
+merge_request: 26188
+author:
+type: fixed
