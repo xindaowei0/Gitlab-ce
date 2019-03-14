@@ -30,7 +30,7 @@ large deployments. It offers a number of benefits:
 - An unprivileged GitLab Runner
 - and plenty more.
 
-Learn more about the [GitLab chart](gitlab_chart.md).
+Learn more about the [GitLab chart](https://docs.gitlab.com/charts/).
 
 ## GitLab Runner Chart
 
