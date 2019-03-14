@@ -717,6 +717,7 @@ rollout 100%:
         --set postgresql.postgresDatabase="$POSTGRES_DB" \
         --set postgresql.imageTag="$POSTGRES_VERSION" \
         --set application.initializeCommand="$DB_INITIALIZE" \
+        $(if [ -n "$HELM_EXTRA_ARGS" ]; then eval "echo \"$HELM_EXTRA_ARGS\""; fi) \
         --namespace="$KUBE_NAMESPACE" \
         "$name" \
         chart/
@@ -753,6 +754,7 @@ rollout 100%:
         --set postgresql.postgresPassword="$POSTGRES_PASSWORD" \
         --set postgresql.postgresDatabase="$POSTGRES_DB" \
         --set application.migrateCommand="$DB_MIGRATE" \
+        $(if [ -n "$HELM_EXTRA_ARGS" ]; then eval "echo \"$HELM_EXTRA_ARGS\""; fi) \
         --namespace="$KUBE_NAMESPACE" \
         "$name" \
         chart/
