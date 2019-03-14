@@ -9,88 +9,133 @@ describe VerifyPagesDomainService do
   subject(:service) { described_class.new(domain) }
 
   describe '#execute' do
-    context 'verification code recognition (verified domain)' do
-      where(:domain_sym, :code_sym) do
-        :domain | :verification_code
-        :domain | :keyed_verification_code
+    where(:domain_sym, :code_sym) do
+      :domain | :verification_code
+      :domain | :keyed_verification_code
 
-        :verification_domain | :verification_code
-        :verification_domain | :keyed_verification_code
-      end
+      :verification_domain | :verification_code
+      :verification_domain | :keyed_verification_code
+    end
 
-      with_them do
-        set(:domain) { create(:pages_domain) }
+    with_them do
+      let(:domain_name) { domain.send(domain_sym) }
+      let(:verification_code) { domain.send(code_sym) }
 
-        let(:domain_name) { domain.send(domain_sym) }
-        let(:verification_code) { domain.send(code_sym) }
+      shared_examples 'successful verification' do
+        context 'when txt record contains verification code' do
+          before do
+            stub_resolver(domain_name => ['something else', verification_code])
+          end
 
-        it 'verifies and enables the domain' do
-          stub_resolver(domain_name => ['something else', verification_code])
-
-          expect(service.execute).to eq(status: :success)
-          expect(domain).to be_verified
-          expect(domain).to be_enabled
+          it 'verifies and enables the domain' do
+            expect(service.execute).to eq(status: :success)
+            expect(domain).to be_verified
+            expect(domain).to be_enabled
+          end
         end
 
-        it 'verifies and enables when the code is contained partway through a TXT record' do
-          stub_resolver(domain_name => "something #{verification_code} else")
+        context 'when txt record contains verification code with other text' do
+          before do
+            stub_resolver(domain_name => "something #{verification_code} else")
+          end
 
-          expect(service.execute).to eq(status: :success)
-          expect(domain).to be_verified
-          expect(domain).to be_enabled
-        end
-
-        it 'does not verify when the code is not present' do
-          stub_resolver(domain_name => 'something else')
-
-          expect(service.execute).to eq(error_status)
-
-          expect(domain).not_to be_verified
-          expect(domain).to be_enabled
+          it 'verifies and enables domain' do
+            expect(service.execute).to eq(status: :success)
+            expect(domain).to be_verified
+            expect(domain).to be_enabled
+          end
         end
       end
 
-      context 'verified domain' do
-        set(:domain) { create(:pages_domain) }
+      context 'when domain is disabled(or new)' do
+        let(:domain) { create(:pages_domain, :disabled) }
 
-        it 'unverifies (but does not disable) when the right code is not present' do
-          stub_resolver(domain.domain => 'something else')
+        include_examples 'successful verification'
 
-          expect(service.execute).to eq(error_status)
-          expect(domain).not_to be_verified
-          expect(domain).to be_enabled
+        context 'when txt record does not contain verification code' do
+          before do
+            stub_resolver(domain_name => 'something else')
+          end
+
+          it 'unverifies and disables domain' do
+            expect(service.execute).to eq(error_status)
+            expect(domain).not_to be_verified
+            expect(domain).not_to be_enabled
+          end
         end
 
-        it 'unverifies (but does not disable) when no records are present' do
-          stub_resolver
+        context 'when no txt records are present' do
+          before do
+            stub_resolver
+          end
 
-          expect(service.execute).to eq(error_status)
-          expect(domain).not_to be_verified
-          expect(domain).to be_enabled
+          it 'unverifies and disables domain' do
+            expect(service.execute).to eq(error_status)
+            expect(domain).not_to be_verified
+            expect(domain).not_to be_enabled
+          end
+        end
+      end
+
+      context 'when domain is verified' do
+        let(:domain) { create(:pages_domain) }
+
+        include_examples 'successful verification'
+
+        context 'when txt record does not contain verification code' do
+          before do
+            stub_resolver(domain_name => 'something else')
+          end
+
+          it 'unverifies but does not disable domain' do
+            expect(service.execute).to eq(error_status)
+            expect(domain).not_to be_verified
+            expect(domain).to be_enabled
+          end
+        end
+
+        context 'when no txt records are present' do
+          before do
+            stub_resolver
+          end
+
+          it 'unverifies but does not disable domain' do
+            expect(service.execute).to eq(error_status)
+            expect(domain).not_to be_verified
+            expect(domain).to be_enabled
+          end
         end
       end
 
       context 'expired domain' do
-        set(:domain) { create(:pages_domain, :expired) }
+        let(:domain) { create(:pages_domain, :expired) }
 
-        it 'verifies and enables when the right code is present' do
-          stub_resolver(domain.domain => domain.keyed_verification_code)
+        context 'when the right code is present' do
+          before do
+            stub_resolver(domain.domain => domain.keyed_verification_code)
+          end
 
-          expect(service.execute).to eq(status: :success)
+          it 'verifies and enables domain' do
+            expect(service.execute).to eq(status: :success)
 
-          expect(domain).to be_verified
-          expect(domain).to be_enabled
+            expect(domain).to be_verified
+            expect(domain).to be_enabled
+          end
         end
 
-        it 'disables when the right code is not present' do
-          error_status[:message] += '. It is now disabled.'
+        context 'when the right code is not present' do
+          before do
+            stub_resolver
+          end
 
-          stub_resolver
+          it 'disables domain' do
+            error_status[:message] += '. It is now disabled.'
 
-          expect(service.execute).to eq(error_status)
+            expect(service.execute).to eq(error_status)
 
-          expect(domain).not_to be_verified
-          expect(domain).not_to be_enabled
+            expect(domain).not_to be_verified
+            expect(domain).not_to be_enabled
+          end
         end
       end
 
