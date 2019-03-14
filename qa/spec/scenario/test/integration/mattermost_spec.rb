@@ -4,6 +4,12 @@ describe QA::Scenario::Test::Integration::Mattermost do
   context '#perform' do
     it_behaves_like 'a QA scenario class' do
       let(:args) { %w[gitlab_address mattermost_address] }
+      let(:args) do
+        [{
+          gitlab_address: 'http://gitlab_address',
+          mattermost_address: 'http://mattermost_address',
+          }]
+      end
       let(:tags) { [:mattermost] }
       let(:options) { ['path1']}
 
@@ -11,7 +17,7 @@ describe QA::Scenario::Test::Integration::Mattermost do
         subject.perform(*args)
 
         expect(attributes).to have_received(:define)
-          .with(:mattermost_address, 'mattermost_address')
+          .with(:mattermost_address, 'http://mattermost_address')
       end
     end
   end

@@ -33,7 +33,7 @@ module QA
         end
 
         def options
-          @options ||= []
+          @@options ||= []
         end
 
         def has_attributes?

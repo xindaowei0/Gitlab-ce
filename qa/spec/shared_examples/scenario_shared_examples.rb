@@ -24,7 +24,7 @@ shared_examples 'a QA scenario class' do
   it 'sets an address of the subject' do
     subject.perform(*args)
 
-    expect(attributes).to have_received(:define).with(:gitlab_address, 'http://gitlab_address')
+    expect(attributes).to have_received(:define).with(:gitlab_address, 'http://gitlab_address').at_least(:once)
   end
 
   it 'performs before hooks' do

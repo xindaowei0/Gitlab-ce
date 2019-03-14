@@ -18,12 +18,8 @@ module QA
         end
       end
 
-      def perform(options, *rspec_options)
-        address = options.key?(:gitlab_address) ? options[:gitlab_address] : rspec_options.shift
-
-        raise ::ArgumentError, "The address provided is not valid: #{address}" unless Runtime::Address.valid?(address)
-
-        Runtime::Scenario.define(:gitlab_address, address)
+      def perform(options, *args)
+        extract_address(:gitlab_address, options, args)
 
         ##
         # Perform before hooks, which are different for CE and EE
@@ -35,10 +31,31 @@ module QA
         Specs::Runner.perform do |specs|
           specs.tty = true
           specs.tags = self.class.focus
-          specs.options = rspec_options if rspec_options.any?
+          specs.options = args if args.any?
         end
       ensure
         Runtime::Feature.disable(options[:enable_feature]) if options.key?(:enable_feature)
+      end
+
+      def extract_option(name, options, args)
+        if options.key?(name)
+          option = options[name]
+        else
+          option = args.shift
+        end
+
+        Runtime::Scenario.define(name, option) #unless Runtime::Scenario.respond_to?(name)
+
+        option
+      end
+
+      # For backwards-compatibility, if the gitlab instance address is not
+      # specified as an option parsed by OptionParser, it can be specified as
+      # the first argument
+      def extract_address(name, options, args)
+        address = extract_option(name, options, args)
+
+        raise ::ArgumentError, "The address provided for `#{name}` is not valid: #{address}" unless Runtime::Address.valid?(address)
       end
     end
   end
