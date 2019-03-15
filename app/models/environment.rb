@@ -170,8 +170,8 @@ class Environment < ActiveRecord::Base
     prometheus_adapter.query(:environment, self) if has_metrics?
   end
 
-  def additional_metrics
-    prometheus_adapter.query(:additional_metrics_environment, self) if has_metrics?
+  def additional_metrics(*args)
+    prometheus_adapter.query(:additional_metrics_environment, self, *args) if has_metrics?
   end
 
   # rubocop: disable CodeReuse/ServiceClass
