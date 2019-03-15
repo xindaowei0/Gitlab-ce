@@ -4,13 +4,13 @@ config:
     - duration: 60
       arrivalRate: 1
       name: "Warm up"
-    - duration: 6
+    - duration: 120
       arrivalRate: 1
-      rampTo: 3
+      rampTo: 50
       name: "Gradual ramp up"
-#    - duration: 60
-#      arrivalRate: 50
-#      name: "Sustained max load"
+    - duration: 60
+      arrivalRate: 50
+      name: "Sustained max load"
 scenarios:
   - name: "Visit large issue url"
     flow:
