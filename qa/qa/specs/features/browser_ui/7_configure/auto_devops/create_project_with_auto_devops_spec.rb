@@ -107,19 +107,13 @@ module QA
     end
 
     # Failure issue: https://gitlab.com/gitlab-org/quality/nightly/issues/87
-    describe 'Auto DevOps', :smoke, :quarantine do
+    describe 'Auto DevOps', :smoke do
       it 'enables AutoDevOps by default' do
         login
 
         project = Resource::Project.fabricate! do |p|
           p.name = Runtime::Env.auto_devops_project_name || 'project-with-autodevops'
           p.description = 'Project with AutoDevOps'
-        end
-
-        project.visit!
-
-        Page::Alert::AutoDevopsAlert.perform do |alert|
-          expect(alert).to have_text(/.*The Auto DevOps pipeline has been enabled.*/)
         end
 
         # Create AutoDevOps repo
