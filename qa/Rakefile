@@ -26,7 +26,7 @@ task :run_artillery_load_tests do
       raise "\n#{urls_file} file is missing. Please provide correct URLS_FILE_PATH or all of HOST_URL, LARGE_ISSUE_URL and LARGE_MR_URL\n\n"
     end
 
-    urls = YAML.load(File.read(urls_file))
+    urls = YAML.safe_load(File.read(urls_file))
     ENV['HOST_URL'] = urls[:host]
     ENV['LARGE_ISSUE_URL'] = urls[:large_issue]
     ENV['LARGE_MR_URL'] = urls[:large_mr]
