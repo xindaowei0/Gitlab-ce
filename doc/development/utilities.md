@@ -176,3 +176,49 @@ class Commit
   request_cache(:author) { author_email }
 end
 ```
+
+## [`Popen`](https://gitlab.com/gitlab-org/gitlab-ce/blob/master/lib/gitlab/popen.rb)
+
+This module provides a safe way of calling the Ruby Standard Library
+method `Open3.popen3`. It avoids potential deadlocks by ensuring that
+standard out and standard error pipes are drained in separate threads
+before returning a response.
+
+There are two methods in this module:
+
+### popen
+
+``` ruby
+Gitlab::Popen.popen(%w[echo "hello, world!"])
+```
+
+This method returns a simple Array comprised of `[stdout + stderr, status]`.
+
+### popen_with_detail
+
+```ruby
+Gitlab::Popen.popen_with_detail(%w[echo "hello, world!"])
+```
+
+This method returns a `Struct` with the following properties:
+
+- **cmd** The command that was executed
+- **stdout** All standard out response of the command
+- **stderr** All standard error response of the command
+- **status** The exit code of the command
+- **duration** The elapsed time in seconds of the command
+
+### Extend your class with the module
+
+If your class will call methods in `Gitlab::Popen` more than once then
+consider extending the module to mix the methods into your class:
+
+```ruby
+class MyService
+  extend Gitlab::Popen
+
+  def execute
+    popen(%w[echo "hello, world!"])
+  end
+end
+```
