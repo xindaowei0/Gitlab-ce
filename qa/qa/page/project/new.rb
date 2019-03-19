@@ -35,7 +35,7 @@ module QA
           end
         end
 
-        def go_to_import_project
+        def click_import_project
           click_on 'Import project'
         end
 
@@ -51,7 +51,8 @@ module QA
           click_on 'Create project'
         end
 
-        def go_to_create_from_template
+        # Not in use
+        def click_create_from_template
           click_element(:project_create_from_template_tab)
         end
 
@@ -59,7 +60,7 @@ module QA
           choose visibility
         end
 
-        def go_to_github_import
+        def click_github_link
           click_link 'GitHub'
         end
       end
