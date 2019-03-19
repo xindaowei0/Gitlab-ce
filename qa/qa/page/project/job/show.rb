@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 module QA::Page
   module Project::Job
     class Show < QA::Page::Base
@@ -17,7 +19,11 @@ module QA::Page
       end
 
       def successful?(timeout: 60)
-        raise "Timed out waiting for the build trace to load" unless loaded?
+        wait(reload: true, max: timeout, interval: 1) do
+          loaded?(wait: 1)
+        end
+
+        raise "Timed out waiting for the build trace to load" unless loaded?(wait: 1)
         raise "Timed out waiting for the status to be a valid completed state" unless completed?(timeout: timeout)
 
         status_badge == PASSED_STATUS
