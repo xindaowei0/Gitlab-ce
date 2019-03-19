@@ -4,11 +4,29 @@ table_display_block: true
 
 # GitLab CI/CD Variables
 
+## Overview <!-- // Introduction -->
+
+- What it is
+- What is it for
+
+## Getting started
+
+- Use a pre-defined variable
+- Create you own variable
+- Use variable in your code
+- .gitlab-ci code + runner output side-by-side
+
+## Pre-defined variables
+
+<!-- (Move them up) -->
+
+<!-- To be reused:
+
 When receiving a job from GitLab CI, the [Runner](https://docs.gitlab.com/runner/) prepares the build environment.
 It starts by setting a list of:
 
 - [Predefined environment variables](#predefined-environment-variables).
-- Other variables.
+- Other variables. -->
 
 ## Priority of variables
 
@@ -209,6 +227,8 @@ script:
 
 ## Variables
 
+### Group-level variables
+
 > Group-level variables were introduced in GitLab 9.4.
 
 CAUTION: **Important:**
@@ -223,6 +243,8 @@ that are set in the pipeline environment. The variables are stored out of
 the repository (not in `.gitlab-ci.yml`) and are securely passed to GitLab Runner
 making them available during a pipeline run. It's the recommended method to
 use for storing things like passwords, SSH keys, and credentials.
+
+### Project-level variables
 
 Project-level variables can be added by:
 
