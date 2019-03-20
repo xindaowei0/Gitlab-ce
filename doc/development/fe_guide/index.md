@@ -73,6 +73,10 @@ How we use SVG for our Icons and Illustrations.
 
 How we use UI components.
 
+## [FAQ](frontend_faq.md)
+
+Small pieces of helpful information that fit nowhere else.
+
 ---
 
 ## Style Guides
