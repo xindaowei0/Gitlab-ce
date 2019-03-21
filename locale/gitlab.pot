@@ -3373,9 +3373,6 @@ msgstr ""
 msgid "Error fetching usage ping data."
 msgstr ""
 
-msgid "Error importing repository %{import_url} into %{project.full_path} - %{message}"
-msgstr ""
-
 msgid "Error importing repository %{import_url} into %{project_full_path} - %{message}"
 msgstr ""
 

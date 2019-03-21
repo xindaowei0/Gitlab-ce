@@ -33,7 +33,7 @@ module Projects
 
       Gitlab::Sentry.track_acceptable_exception(e, extra: { project_path: project.full_path, importer: project.import_type })
 
-      error(_("Error importing repository %{import_url} into %{project.full_path} - %{message}") % { import_url: project.safe_import_url, project_full_path: project.full_path, message: message })
+      error(_("Error importing repository %{import_url} into %{project_full_path} - %{message}") % { import_url: project.safe_import_url, project_full_path: project.full_path, message: message })
     end
 
     private
