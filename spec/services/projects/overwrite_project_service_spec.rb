@@ -14,7 +14,7 @@ describe Projects::OverwriteProjectService do
   subject { described_class.new(project_to, user) }
 
   before do
-    allow(project_to).to receive(:import_data).and_return(double(data: { 'original_path' => project_from.path }))
+    allow(project_to).to receive(:import_data).and_return(double(data: { 'original_path' => project_from.path }, destroy: ''))
   end
 
   describe '#execute' do
