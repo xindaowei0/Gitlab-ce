@@ -19,6 +19,9 @@ msgstr ""
 msgid " Status"
 msgstr ""
 
+msgid " You can now submit a merge request to get this change into the original %{target}."
+msgstr ""
+
 msgid " You need to do this before %{grace_period_deadline}."
 msgstr ""
 
@@ -97,6 +100,9 @@ msgstr[1] ""
 msgid "%{actionText} & %{openOrClose} %{noteable}"
 msgstr ""
 
+msgid "%{cls} does not implement %{method}"
+msgstr ""
+
 msgid "%{commit_author_link} authored %{commit_timeago}"
 msgstr ""
 
@@ -154,6 +160,9 @@ msgid "%{service_title} activated."
 msgstr ""
 
 msgid "%{service_title} settings saved, but not activated."
+msgstr ""
+
+msgid "%{spammable_titlecase} was submitted to Akismet successfully."
 msgstr ""
 
 msgid "%{strong_start}%{branch_count}%{strong_end} Branch"
@@ -379,6 +388,9 @@ msgid "Access denied! Please verify you can add deploy keys to this repository."
 msgstr ""
 
 msgid "Access expiration date"
+msgstr ""
+
+msgid "Access forbidden. Check your access level."
 msgstr ""
 
 msgid "Account"
@@ -621,7 +633,13 @@ msgstr ""
 msgid "All merge conflicts were resolved. The merge request can now be merged."
 msgstr ""
 
+msgid "All todos were marked as done."
+msgstr ""
+
 msgid "All users"
+msgstr ""
+
+msgid "All users must have a name."
 msgstr ""
 
 msgid "Allow commits from members who can merge to the target branch."
@@ -952,6 +970,9 @@ msgid "Authentication log"
 msgstr ""
 
 msgid "Authentication method"
+msgstr ""
+
+msgid "Authentication via U2F device failed."
 msgstr ""
 
 msgid "Author"
@@ -2453,6 +2474,9 @@ msgstr ""
 msgid "Copy token to clipboard"
 msgstr ""
 
+msgid "Could not connect to FogBugz, check your URL"
+msgstr ""
+
 msgid "Could not create Wiki Repository at this time. Please try again later."
 msgstr ""
 
@@ -3397,7 +3421,13 @@ msgstr ""
 msgid "Error updating todo status."
 msgstr ""
 
+msgid "Error uploading file"
+msgstr ""
+
 msgid "Error while loading the merge request. Please try again."
+msgstr ""
+
+msgid "Error with Akismet. Please check the logs for more info."
 msgstr ""
 
 msgid "Error:"
@@ -3548,6 +3578,12 @@ msgid "Failed"
 msgstr ""
 
 msgid "Failed Jobs"
+msgstr ""
+
+msgid "Failed Login: user=%{username} ip=%{remote_ip} method=OTP"
+msgstr ""
+
+msgid "Failed Login: user=%{username} ip=%{remote_ip} method=U2F"
 msgstr ""
 
 msgid "Failed to change the owner"
@@ -3825,6 +3861,9 @@ msgstr ""
 msgid "Git"
 msgstr ""
 
+msgid "Git LFS is not enabled on this GitLab server, contact your admin."
+msgstr ""
+
 msgid "Git global setup"
 msgstr ""
 
@@ -3994,6 +4033,9 @@ msgid "GroupSettings|Default to Auto DevOps pipeline for all projects within thi
 msgstr ""
 
 msgid "GroupSettings|Learn more about badges."
+msgstr ""
+
+msgid "GroupSettings|New runners registration token has been generated!"
 msgstr ""
 
 msgid "GroupSettings|Prevent sharing a project within %{group} with other groups"
@@ -4433,7 +4475,13 @@ msgstr ""
 msgid "Introducing Your Conversational Development Index"
 msgstr ""
 
+msgid "Invalid Login or password"
+msgstr ""
+
 msgid "Invalid URL in .lfsconfig file"
+msgstr ""
+
+msgid "Invalid file."
 msgstr ""
 
 msgid "Invalid input, please avoid emojis"
@@ -4443,6 +4491,9 @@ msgid "Invalid pin code"
 msgstr ""
 
 msgid "Invalid project import URL"
+msgstr ""
+
+msgid "Invalid two-factor code."
 msgstr ""
 
 msgid "Invitation"
@@ -5405,6 +5456,9 @@ msgstr ""
 msgid "Not enough data"
 msgstr ""
 
+msgid "Not found."
+msgstr ""
+
 msgid "Not now"
 msgstr ""
 
@@ -6247,6 +6301,12 @@ msgstr ""
 msgid "Project %{project_id} has been renamed from %{full_path_before} to %{full_path_after}"
 msgstr ""
 
+msgid "Project %{project_repo} could not be found"
+msgstr ""
+
+msgid "Project '%{project_name}' is being imported."
+msgstr ""
+
 msgid "Project '%{project_name}' is in the process of being deleted."
 msgstr ""
 
@@ -6278,6 +6338,9 @@ msgid "Project avatar in repository: %{link}"
 msgstr ""
 
 msgid "Project cannot be transferred, because tags are present in its container registry"
+msgstr ""
+
+msgid "Project could not be imported: %{full_messages}"
 msgstr ""
 
 msgid "Project could not be updated!"
@@ -7828,6 +7891,9 @@ msgstr ""
 msgid "The directory has been successfully created."
 msgstr ""
 
+msgid "The entered user map is not a valid JSON user map."
+msgstr ""
+
 msgid "The file has been successfully created."
 msgstr ""
 
@@ -7844,6 +7910,12 @@ msgid "The group settings for %{group_links} require you to enable Two-Factor Au
 msgstr ""
 
 msgid "The import will time out after %{timeout}. For repositories that take longer, use a clone/push combination."
+msgstr ""
+
+msgid "The invitation has already been accepted."
+msgstr ""
+
+msgid "The invitation was successfully resent."
 msgstr ""
 
 msgid "The issue stage shows the time it takes from creating an issue to assigning the issue to a milestone, or add the issue to a list on your Issue Board. Begin creating issues to see data for this stage."
@@ -7933,7 +8005,13 @@ msgstr ""
 msgid "The update action will time out after %{number_of_minutes} minutes. For big repositories, use a clone/push combination."
 msgstr ""
 
+msgid "The uploaded file is not a valid Google Takeout archive."
+msgstr ""
+
 msgid "The usage ping is disabled, and cannot be configured through this form."
+msgstr ""
+
+msgid "The user map has been saved. Continue by selecting the projects you want to import."
 msgstr ""
 
 msgid "The user map is a JSON document mapping the Google Code users that participated on your projects to the way their email addresses and usernames will be imported into GitLab. You can change this by changing the value on the right hand side of <code>:</code>. Be sure to preserve the surrounding double quotes, other punctuation and the email address or username on the left hand side."
@@ -7994,6 +8072,9 @@ msgid "There was an error when subscribing to this label."
 msgstr ""
 
 msgid "There was an error when unsubscribing from this label."
+msgstr ""
+
+msgid "There was an error with the reCAPTCHA. Please solve the reCAPTCHA again."
 msgstr ""
 
 msgid "These existing issues have a similar title. It might be better to comment there instead of creating another similar issue."
@@ -8144,6 +8225,9 @@ msgid "This means you can not push code until you create an empty repository or 
 msgstr ""
 
 msgid "This merge request is locked."
+msgstr ""
+
+msgid "This namespace has already been taken! Please choose another one."
 msgstr ""
 
 msgid "This option is disabled as you don't have write permissions for the current branch"
@@ -8468,6 +8552,9 @@ msgstr ""
 msgid "Todo"
 msgstr ""
 
+msgid "Todo was successfully marked as done."
+msgstr ""
+
 msgid "Todos"
 msgstr ""
 
@@ -8570,6 +8657,9 @@ msgstr ""
 msgid "Type"
 msgstr ""
 
+msgid "Unable to connect to server: %{e}"
+msgstr ""
+
 msgid "Unable to load the diff. %{button_try_again}"
 msgstr ""
 
@@ -8589,6 +8679,9 @@ msgid "Undo"
 msgstr ""
 
 msgid "Unfortunately, your email message to GitLab could not be processed."
+msgstr ""
+
+msgid "Unknown membershipable type: %{membershipable}!"
 msgstr ""
 
 msgid "Unlock"
@@ -8735,6 +8828,9 @@ msgstr ""
 msgid "User map"
 msgstr ""
 
+msgid "User was successfully removed from %{source}."
+msgstr ""
+
 msgid "UserProfile|Activity"
 msgstr ""
 
@@ -8814,6 +8910,9 @@ msgid "Users"
 msgstr ""
 
 msgid "Users requesting access to"
+msgstr ""
+
+msgid "Users were successfully added."
 msgstr ""
 
 msgid "Validate"
@@ -9230,6 +9329,9 @@ msgstr ""
 msgid "You have reached your project limit"
 msgstr ""
 
+msgid "You left the \"%{human_name}\" %{source_type}."
+msgstr ""
+
 msgid "You may also add variables that are made available to the running application by prepending the variable key with <code>K8S_SECRET_</code>."
 msgstr ""
 
@@ -9243,6 +9345,15 @@ msgid "You need permission."
 msgstr ""
 
 msgid "You need to register a two-factor authentication app before you can set up a U2F device."
+msgstr ""
+
+msgid "You need to specify both an Access Token and a Host URL."
+msgstr ""
+
+msgid "You need to upload a GitLab project export archive (ending in .gz)."
+msgstr ""
+
+msgid "You need to upload a Google Takeout archive."
 msgstr ""
 
 msgid "You will lose all changes you've made to this file. This action cannot be undone."
@@ -9317,6 +9428,9 @@ msgstr ""
 msgid "Your U2F device was registered!"
 msgstr ""
 
+msgid "Your access request to the %{source_type} has been withdrawn."
+msgstr ""
+
 msgid "Your account uses dedicated credentials for the \"%{group_name}\" group and can only be updated through SSO."
 msgstr ""
 
@@ -9336,6 +9450,9 @@ msgid "Your changes have been committed. Commit %{commitId} %{commitStats}"
 msgstr ""
 
 msgid "Your changes have been saved"
+msgstr ""
+
+msgid "Your changes have been successfully committed."
 msgstr ""
 
 msgid "Your comment will not be visible to the public."
@@ -9360,6 +9477,9 @@ msgid "Your project limit is %{limit} projects! Please contact your administrato
 msgstr ""
 
 msgid "Your projects"
+msgstr ""
+
+msgid "Your request for access has been queued for review."
 msgstr ""
 
 msgid "a deleted user"
@@ -9444,6 +9564,9 @@ msgstr ""
 msgid "estimateCommand|%{slash_command} will update the estimated time with the latest command."
 msgstr ""
 
+msgid "failed"
+msgstr ""
+
 msgid "for %{link_to_merge_request} with %{link_to_merge_request_source_branch}"
 msgstr ""
 
@@ -9466,6 +9589,9 @@ msgid "global_count must be implemented and return an hash indexed by the projec
 msgstr ""
 
 msgid "group"
+msgstr ""
+
+msgid "group and any subresources"
 msgstr ""
 
 msgid "here"
@@ -9836,6 +9962,9 @@ msgstr ""
 msgid "stuck"
 msgstr ""
 
+msgid "success"
+msgstr ""
+
 msgid "syntax is correct"
 msgstr ""
 
@@ -9878,4 +10007,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "yaml invalid"
+msgstr ""
+
+msgid "{cls} does not implement %{method}"
 msgstr ""
