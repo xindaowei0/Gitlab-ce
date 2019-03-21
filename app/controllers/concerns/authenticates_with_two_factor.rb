@@ -36,7 +36,7 @@ module AuthenticatesWithTwoFactor
   end
 
   def locked_user_redirect(user)
-    flash.now[:alert] = 'Invalid Login or password'
+    flash.now[:alert] = _('Invalid Login or password')
     render 'devise/sessions/new'
   end
 
@@ -65,8 +65,8 @@ module AuthenticatesWithTwoFactor
       sign_in(user, message: :two_factor_authenticated)
     else
       user.increment_failed_attempts!
-      Gitlab::AppLogger.info("Failed Login: user=#{user.username} ip=#{request.remote_ip} method=OTP")
-      flash.now[:alert] = 'Invalid two-factor code.'
+      Gitlab::AppLogger.info(_("Failed Login: user=%{username} ip=%{remote_ip} method=OTP") % { username: user.username, remote_ip: request.remote_ip })
+      flash.now[:alert] = _('Invalid two-factor code.')
       prompt_for_two_factor(user)
     end
   end
@@ -82,8 +82,8 @@ module AuthenticatesWithTwoFactor
       sign_in(user, message: :two_factor_authenticated)
     else
       user.increment_failed_attempts!
-      Gitlab::AppLogger.info("Failed Login: user=#{user.username} ip=#{request.remote_ip} method=U2F")
-      flash.now[:alert] = 'Authentication via U2F device failed.'
+      Gitlab::AppLogger.info(_("Failed Login: user=%{username} ip=%{remote_ip} method=U2F") % { username: user.username, remote_ip: request.remote_ip })
+      flash.now[:alert] = _('Authentication via U2F device failed.')
       prompt_for_two_factor(user)
     end
   end
