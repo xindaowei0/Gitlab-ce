@@ -103,6 +103,8 @@ module Ci
 
     scope :eager_load_job_artifacts, -> { includes(:job_artifacts) }
 
+    scope :with_artifacts_stored_locally, -> { with_artifacts_archive.with_files_stored_locally }
+    scope :with_archived_trace_stored_locally, -> { with_archived_trace.with_files_stored_locally }
     scope :with_artifacts_not_expired, ->() { with_artifacts_archive.where('artifacts_expire_at IS NULL OR artifacts_expire_at > ?', Time.now) }
     scope :with_expired_artifacts, ->() { with_artifacts_archive.where('artifacts_expire_at < ?', Time.now) }
     scope :last_month, ->() { where('created_at > ?', Date.today - 1.month) }
@@ -592,14 +594,12 @@ module Ci
     # and use that for `ExpireBuildInstanceArtifactsWorker`?
     def erase_erasable_artifacts!
       job_artifacts.erasable.destroy_all # rubocop: disable DestroyAll
-      erase_old_artifacts!
     end
 
     def erase(opts = {})
       return false unless erasable?
 
       job_artifacts.destroy_all # rubocop: disable DestroyAll
-      erase_old_artifacts!
       erase_trace!
       update_erased!(opts[:erased_by])
     end
@@ -758,13 +758,6 @@ module Ci
     end
 
     private
-
-    def erase_old_artifacts!
-      # TODO: To be removed once we get rid of
-      job_artifacts_archive.destroy
-      job_artifacts_metadata.destroy
-      save
-    end
 
     def successful_deployment_status
       if deployment&.last?
