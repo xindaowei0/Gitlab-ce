@@ -1,15 +1,17 @@
 config:
   target: "{{ $processEnvironment.HOST_URL }}"
+  http:
+    pool: 10 # All HTTP requests from all virtual users will be sent over the same 10 connections
   phases:
-    - duration: 60
-      arrivalRate: 1
-      name: "Warm up"
     - duration: 120
-      arrivalRate: 1
-      rampTo: 50
+      arrivalRate: 100
+      name: "Warm up"
+    - duration: 600
+      arrivalRate: 100
+      rampTo: 3000
       name: "Gradual ramp up"
-    - duration: 60
-      arrivalRate: 50
+    - duration: 600
+      arrivalRate: 3000
       name: "Sustained max load"
 scenarios:
   - name: "Visit large issue url"
