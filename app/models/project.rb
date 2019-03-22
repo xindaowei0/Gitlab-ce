@@ -459,13 +459,17 @@ class Project < ActiveRecord::Base
 
   # Returns a collection of projects that is either public or visible to the
   # logged in user.
-  def self.public_or_visible_to_user(user = nil)
-    if user
+  def self.public_or_visible_to_user(user = nil, requested_visibility_levels = [])
+    return public_to_user unless user
+
+    visible_levels = Gitlab::VisibilityLevel.levels_for_user(user)
+    visible_levels = visible_levels & Array(requested_visibility_levels) if requested_visibility_levels.present?
+
+    if visible_levels.present?
       where('EXISTS (?) OR projects.visibility_level IN (?)',
-            user.authorizations_for_projects,
-            Gitlab::VisibilityLevel.levels_for_user(user))
+            user.authorizations_for_projects, visible_levels)
     else
-      public_to_user
+      where('EXISTS (?)', user.authorizations_for_projects)
     end
   end
 
