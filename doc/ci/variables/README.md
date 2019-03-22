@@ -88,7 +88,7 @@ version of Runner required.
 
 NOTE: **Note:**
 Starting with GitLab 9.0, we have deprecated some variables. Read the
-[9.0 Renaming](gitlab-9-0-renamed-variables.md) document to find out their replacements. **You are
+[9.0 Renaming](gitlab_9_0_renamed_variables.md) document to find out their replacements. **You are
 strongly advised to use the new variables as we will remove the old ones in
 future GitLab releases.**
 
