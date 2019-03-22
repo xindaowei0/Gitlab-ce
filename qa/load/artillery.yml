@@ -8,10 +8,10 @@ config:
       name: "Warm up"
     - duration: 600
       arrivalRate: 100
-      rampTo: 3000
+      rampTo: 1000
       name: "Gradual ramp up"
     - duration: 600
-      arrivalRate: 3000
+      arrivalRate: 1000
       name: "Sustained max load"
 scenarios:
   - name: "Visit large issue url"
