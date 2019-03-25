@@ -12,6 +12,7 @@ import WidgetMergeHelp from './components/mr_widget_merge_help.vue';
 import MrWidgetPipelineContainer from './components/mr_widget_pipeline_container.vue';
 import Deployment from './components/deployment.vue';
 import WidgetRelatedLinks from './components/mr_widget_related_links.vue';
+import AlertMessages from './components/mr_widget_alert_messages.vue';
 import MergedState from './components/states/mr_widget_merged.vue';
 import ClosedState from './components/states/mr_widget_closed.vue';
 import MergingState from './components/states/mr_widget_merging.vue';
@@ -46,6 +47,7 @@ export default {
     MrWidgetPipelineContainer,
     Deployment,
     'mr-widget-related-links': WidgetRelatedLinks,
+    'mr-widget-alert-messages': AlertMessages,
     'mr-widget-merged': MergedState,
     'mr-widget-closed': ClosedState,
     'mr-widget-merging': MergingState,
@@ -327,6 +329,8 @@ export default {
           :state="mr.state"
           :related-links="mr.relatedLinks"
         />
+
+        <mr-widget-alert-messages :mr="mr" />
 
         <source-branch-removal-status v-if="shouldRenderSourceBranchRemovalStatus" />
       </div>
