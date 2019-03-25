@@ -1,0 +1,26 @@
+// Note: These styles are temporary. They will be removed once the alerts
+// shown in the mr_widget_alert_messages.vue are replaced with 
+// real alert components from gitlab-ui:
+// https://gitlab.com/gitlab-org/gitlab-ui/issues/210
+
+@mixin alert-color($background-color, $border-color, $text-color) {
+  border-left-color: $border-color;
+  background: $background-color;
+  color: $text-color;
+}
+
+.mr-widget-alert {
+  position: relative;
+  padding: .75rem 1.25rem;
+  border-left: 3px solid;
+  margin: $gl-padding;
+
+  &.mr-widget-alert-danger {
+    @include alert-color($red-100, $red-200, $red-900);
+  }
+
+  &.mr-widget-alert-warning {
+    @include alert-color($orange-100, $orange-200, $orange-900);
+  }
+}
+

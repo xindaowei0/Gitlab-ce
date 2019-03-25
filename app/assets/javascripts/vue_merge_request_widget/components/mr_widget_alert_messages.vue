@@ -28,11 +28,12 @@ export default {
   },
 };
 </script>
+
 <template>
-  <div>
+  <div class="mr-widget-alert-messages-container">
     <div
       v-if="showPostMergePipelineTargetBranchAdvancedLinearError"
-      class="alert alert-danger mb-0"
+      class="mr-widget-alert mr-widget-alert-danger ml-5"
     >
       {{
         s__(
@@ -44,7 +45,7 @@ export default {
 
     <div
       v-if="showPostMergePipelineTargetBranchAdvancedNonLinearError"
-      class="alert alert-danger mb-0"
+      class="mr-widget-alert mr-widget-alert-danger ml-5"
     >
       {{
         s__(
@@ -54,7 +55,10 @@ export default {
       }}
     </div>
 
-    <div v-if="showPostMergePipelineFailedError" class="alert alert-danger mb-0">
+    <div
+      v-if="showPostMergePipelineFailedError"
+      class="mr-widget-alert mr-widget-alert-danger ml-5"
+    >
       {{
         s__(
           'mrWidget|The merge pipeline for this merge request failed. Please ' +
@@ -63,7 +67,10 @@ export default {
       }}
     </div>
 
-    <div v-if="showPostMergePipelineForkWarning" class="alert alert-warning mb-0">
+    <div
+      v-if="showPostMergePipelineForkWarning"
+      class="mr-widget-alert mr-widget-alert-warning ml-5"
+    >
       {{
         s__(
           'mrWidget|Merge request pipelines which prevalidate a post merge ' +
