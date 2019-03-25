@@ -6,35 +6,60 @@ table_display_block: true
 
 ## Overview
 
-An environment variable is a dynamic-named value that can affect the way running processes will behave on a computer.
+An environment variable is a dynamic-named value that can
+affect the way running processes will behave on a computer.
 
-They are part of the environment in which a process runs. For example, a running process can query the value of the `TEMP` environment variable to discover a suitable location to store temporary files, or to define a `URL` for a database that can be reused in different scripts.
+They are part of the environment in which a process runs.
+For example, a running process can query the value of the
+`TEMP` environment variable to discover a suitable location
+to store temporary files, or to define a `URL` for a database
+that can be reused in different scripts.
 
-Variables are useful for customizing your jobs in GitLab CI/CD's pipelines. Using variables means no hardcoded values.
+Variables are useful for customizing your jobs in GitLab
+CI/CD's pipelines. Using variables means no hardcoded values.
 
 ### GitLab CI/CD predifined variables
 
-GitLab CI/CD has a default set of [predefined variables](#predefined-environment-variables) which can be used without any specification needed. You can call issues numbers, user names, branch names, pipeline and commit IDs, and much more.
+GitLab CI/CD has a default set of
+[predefined variables](#predefined-environment-variables)
+which can be used without any specification needed.
+You can call issues numbers, user names, branch names,
+pipeline and commit IDs, and much more.
 
-Predefined environment variables are the ones that GitLab provides out of the box for the local environment of the Runner.
+Predefined environment variables are the ones that GitLab
+provides out of the box for the local environment of the Runner.
 
-GitLab reads the `.gitlab-ci.yml` file, sends the output to the Runner (which runs the script commands in a Docker container), under which the variables are exposed.
+GitLab reads the `.gitlab-ci.yml` file, sends the output to the
+Runner (which runs the script commands in a Docker container),
+under which the variables are exposed.
 
-For example, two jobs under the same pipeline can share the same `CI_PIPELINE_ID` variable, but each one has its own `CI_JOB_ID` variable.
+For example, two jobs under the same pipeline can share the same
+`CI_PIPELINE_ID` variable, but each one has its own `CI_JOB_ID`
+variable.
 
 ### Custom variables
 
-When your use case requires a specific variable, you can [set them up easily from the UI](#creating-your-custom-variable) and reuse them as you wish.
+When your use case requires a specific variable, you can
+[set them up easily from the UI](#creating-your-custom-variable)
+and reuse them as you wish.
 
-That can be very powerful as it can be used for scripting without the need to specify the value itself.
+That can be very powerful as it can be used for scripting without
+the need to specify the value itself.
 
 ## Getting started
 
-To get started with environment variables in the scope of GitLab CI/CD, let's go over a few examples.
+To get started with environment variables in the scope of GitLab
+CI/CD, let's go over a few examples.
 
 ### Using predefined variables
 
-Choose one of the existing [predefined variables](#predefined-environment-variables) to be output by the Runner. For example, let's say that you want a given job you're running through your script to output the stage that job is running for. In your `.gitlab-ci.yml` file, call the variable from your script, always prefixing it with a dollar sign `$`. To output the job stage, use the predefined variable `CI_JOB_STAGE`:
+To get started, choose one of the existing
+[predefined variables](#predefined-environment-variables)
+to be output by the Runner. For example, let's say that you want
+a given job you're running through your script to output the
+stage that job is running for. In your `.gitlab-ci.yml` file,
+call the variable from your script according to the [syntaxes](#syntaxes-for-cicd-variables-in-job-scripts) available. To
+output the job stage, use the predefined variable `CI_JOB_STAGE`:
 
 ```yaml
 test_variable:
@@ -43,11 +68,15 @@ test_variable:
     - echo $CI_JOB_STAGE
 ```
 
-For this case, the Runner will output the `stage` for the job `test_variable`, which is `test`:
+For this case, the Runner will output the `stage` for the
+job `test_variable`, which is `test`:
 
 ![Output `$CI_JOB_STAGE`](img/ci_job_stage_output_example.png)
 
-As another example, let's say you're using your own GitLab instance you want to know what domain your GitLab Pages are served under. You can easily call it with the predefined variable `$CI_PAGES_DOMAIN` in your script:
+As another example, let's say you're using your own GitLab
+instance you want to know what domain your GitLab Pages are
+served under. You can easily call it with the predefined
+variable `$CI_PAGES_DOMAIN` in your script:
 
 ```yaml
 pages:
@@ -56,17 +85,25 @@ pages:
     - echo $CI_PAGES_DOMAIN
 ```
 
-For GitLab.com users, the output will be `gitlab.io`. For your private instance, the output will be whatever your sysadmin has defined.
+For GitLab.com users, the output will be `gitlab.io`. For your
+private instance, the output will be whatever your sysadmin has
+defined.
 
 ### Creating a custom variable
 
-Assume you have something you want to repeat through your scripts in GitLab CI/CD's configuration file. To keep this example simple, let's say you want to output `hello world` for a `TEST` variable.
+Assume you have something you want to repeat through your scripts
+in GitLab CI/CD's configuration file. To keep this example simple,
+let's say you want to output `HELLO WORLD` for a `TEST` variable.
 
-From the UI, navigate to your project's **Settings > CI/CD** and expand **Environment variables**. Create a new variable by naming it in the field **Input variable key**, and define its value in the **Input variable value** field:
+From the UI, navigate to your project's **Settings > CI/CD** and
+expand **Environment variables**. Create a new variable by naming
+it in the field **Input variable key**, and define its value in the
+**Input variable value** field:
 
 ![CI/CD settings - new variable](img/new_custom_variable_example.png)
 
-Once you've set them through the UI, add it to your `.gitlab-ci.yml` file:
+Once you've set them through the UI, add it to your `.gitlab-ci.yml`
+file:
 
 ```yaml
 test_variable:
@@ -82,15 +119,16 @@ The output will be:
 
 ## Predefined environment variables
 
-Some of the predefined environment variables are available only if a minimum
-version of [GitLab Runner](https://docs.gitlab.com/runner/) is used. Consult the table below to find the
-version of Runner required.
+The set of predefined environment variables are listed in the table
+below. Note that a minimum version of GitLab and
+[GitLab Runner](https://docs.gitlab.com/runner/) are required.
 
 NOTE: **Note:**
-Starting with GitLab 9.0, we have deprecated some variables. Read the
-[9.0 Renaming](gitlab_9_0_renamed_variables.md) document to find out their replacements. **You are
-strongly advised to use the new variables as we will remove the old ones in
-future GitLab releases.**
+Starting with GitLab 9.0, we have deprecated some variables.
+Read the [9.0 Renaming](gitlab_9_0_renamed_variables.md)
+document to find out their replacements. **You are strongly advised
+to use the new variables as we will remove the old ones in future
+GitLab releases.**
 
 | Variable                                  | GitLab | Runner | Description |
 |-------------------------------------------|--------|--------|-------------|
@@ -184,7 +222,7 @@ future GitLab releases.**
 | `RESTORE_CACHE_ATTEMPTS`                | 8.15   | 1.9    | Number of attempts to restore the cache running a job |
 | `GITLAB_FEATURES`                       | 10.6   | all    | The comma separated list of licensed features available for your instance and plan |
 
-## Using the CI variables in your job scripts
+## Syntaxes for CI/CD variables in job scripts
 
 All variables are set as environment variables in the build environment, and
 they are accessible with normal methods that are used to access such variables.
@@ -278,7 +316,8 @@ export CI_REGISTRY_PASSWORD="longalfanumstring"
 
 ## Priority of variables
 
-Variables of different types can take precedence over other variables, depending on where they are defined.
+Variables of different types can take precedence over other
+variables, depending on where they are defined.
 
 The order of precedence for variables is (from highest to lowest):
 
@@ -295,8 +334,8 @@ For example, you define:
 - `API_TOKEN=secure` as a project variable.
 - `API_TOKEN=yaml` in your `.gitlab-ci.yml`.
 
-`API_TOKEN` will take the value `secure` as the project variables take precedence over those defined
-in `.gitlab-ci.yml`.
+`API_TOKEN` will take the value `secure` as the project
+variables take precedence over those defined in `.gitlab-ci.yml`.
 
 ## Unsupported variables
 
@@ -358,11 +397,19 @@ Once you set them, they will be available for all subsequent pipelines.
 
 > [Introduced](https://gitlab.com/gitlab-org/gitlab-ce/issues/44059) in GitLab 10.8.
 
-[Manually triggered pipelines](../pipelines.md#manually-executing-pipelines) allow you to override the value of a current variable. Navigate to your project's **CI/CD > Pipelines** and click **Run pipeline**. Choose the branch you want to run the pipeline for, then add a new variable pair through the UI:
+[Manually triggered pipelines](../pipelines.md#manually-executing-pipelines) allow you to override the value of a current variable.
+
+For instance, suppose you added a
+[custom variable `$TEST`](#creating-a-custom-variable)
+as exemplified above and you want to override it in a manual pipeline.
+Navigate to your project's **CI/CD > Pipelines** and click **Run pipeline**.
+Choose the branch you want to run the pipeline for, then add a new variable
+pair through the UI:
 
 ![Override variable value](img/override_variable_manual_pipeline.png)
 
-The Runner will override the value previously set and use the custom value you set for this specific pipeline:
+The Runner will override the value previously set and use the custom
+value you set for this specific pipeline:
 
 ![Manually overridden variable output](img/override_value_via_manual_pipeline_output.png)
 

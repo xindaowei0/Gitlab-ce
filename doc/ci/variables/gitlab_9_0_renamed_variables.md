@@ -1,7 +1,7 @@
 # GitLab 9.0 renamed variables
 
 To follow conventions of naming across GitLab, and to further move away from the
-`build` term and toward `job` CI variables have been renamed for the 9.0
+`build` term and toward `job`, some [CI/CD environment variables](README.md#predefined-environment-variables) were renamed for GitLab 9.0
 release.
 
 NOTE: **Note:**
