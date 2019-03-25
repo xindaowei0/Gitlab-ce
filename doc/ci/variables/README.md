@@ -4,6 +4,11 @@ table_display_block: true
 
 # GitLab CI/CD Variables
 
+After a brief overview over the use of environment
+variables, this document teaches you how to use GitLab CI/CD's
+variables, presents the full reference for predefined variables,
+and flows to more advanced applications.
+
 ## Overview
 
 An environment variable is a dynamic-named value that can
@@ -378,11 +383,11 @@ Group-level variables can be added by:
 Once you set them, they will be available for all subsequent pipelines. You can also
 [protect your variables](#protected-variables).
 
-### Protected variables
+## Protected variables
 
 > Introduced in GitLab 9.3.
 
-Variables could be protected. Whenever a variable is
+Variables can be protected. Whenever a variable is
 protected, it would only be securely passed to pipelines running on the
 [protected branches] or [protected tags]. The other pipelines would not get any
 protected variables.
@@ -393,7 +398,7 @@ Protected variables can be added by going to your project's
 
 Once you set them, they will be available for all subsequent pipelines.
 
-### Manually-specified variables
+## Manually-specified variables
 
 > [Introduced](https://gitlab.com/gitlab-org/gitlab-ce/issues/44059) in GitLab 10.8.
 
