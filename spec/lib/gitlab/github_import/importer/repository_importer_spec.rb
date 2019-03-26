@@ -197,6 +197,9 @@ describe Gitlab::GithubImport::Importer::RepositoryImporter do
         .to receive(:fetch_as_mirror)
         .with(project.import_url, refmap: Gitlab::GithubImport.refmap, forced: true, remote_name: 'github')
 
+      expect(Projects::HousekeepingService)
+        .to receive(:new).with(project)
+
       expect(importer.import_repository).to eq(true)
     end
 
