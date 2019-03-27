@@ -17,7 +17,8 @@ module Ci
 
     BuildArchivedError = Class.new(StandardError)
 
-    ignore_column [:commands, :artifacts_file, :artifacts_metadata, :artifacts_file_store, :artifacts_metadata_store, :artifacts_size]
+    ignore_column [:commands, :artifacts_file, :artifacts_metadata,
+                   :artifacts_file_store, :artifacts_metadata_store, :artifacts_size]
 
     belongs_to :project, inverse_of: :builds
     belongs_to :runner
@@ -523,6 +524,22 @@ module Ci
 
     def has_trace?
       trace.exist?
+    end
+
+    def artifacts_file
+      job_artifacts_archive&.file
+    end
+
+    def artifacts_metadata
+      job_artifacts_metadata&.file
+    end
+
+    def artifacts?
+      !artifacts_expired? && artifacts_file.exists?
+    end
+
+    def artifacts_metadata?
+      artifacts? && artifacts_metadata.exists?
     end
 
     def has_job_artifacts?
