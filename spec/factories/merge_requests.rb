@@ -103,7 +103,7 @@ FactoryBot.define do
 
     trait :with_detached_merge_request_pipeline do
       after(:build) do |merge_request|
-        merge_request.merge_request_pipelines << build(:ci_pipeline,
+        merge_request.pipelines_for_merge_request << build(:ci_pipeline,
           source: :merge_request_event,
           merge_request: merge_request,
           project: merge_request.source_project,
@@ -120,7 +120,7 @@ FactoryBot.define do
       end
 
       after(:build) do |merge_request, evaluator|
-        merge_request.merge_request_pipelines << create(:ci_pipeline,
+        merge_request.pipelines_for_merge_request << create(:ci_pipeline,
           source: :merge_request_event,
           merge_request: merge_request,
           project: merge_request.source_project,
