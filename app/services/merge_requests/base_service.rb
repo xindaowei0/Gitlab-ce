@@ -62,7 +62,7 @@ module MergeRequests
       ##
       # UpdateMergeRequestsWorker could be retried by an exception.
       # MR pipelines should not be recreated in such case.
-      return if merge_request.merge_request_pipeline_exists?
+      return if merge_request.find_actual_head_pipeline&.triggered_by_merge_request?
       return if merge_request.has_no_commits?
 
       Ci::CreatePipelineService
