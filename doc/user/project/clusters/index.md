@@ -550,7 +550,7 @@ However, sometimes GitLab can not create them. In such instances, your job will 
 The job failed to complete prerequisite tasks
 ```
 
-To find the cause of this error when creating a namespace and service account, check the [logs](../../../administration/logs.md).
+To find the cause of this error when creating a namespace and service account, check the [logs](../../../administration/logs.md#sidekiqlog).
 
 Common reasons for failure include:
 
