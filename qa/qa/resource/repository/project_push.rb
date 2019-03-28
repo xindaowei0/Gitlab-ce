@@ -4,7 +4,7 @@ module QA
   module Resource
     module Repository
       class ProjectPush < Repository::Push
-        attr_writer :wait_for_push
+        attr_writer :wait_for_push, :new_branch
 
         attribute :project do
           Project.fabricate! do |resource|
