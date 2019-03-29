@@ -12,7 +12,7 @@ and dives into more advanced applications.
 ## Overview
 
 An environment variable is a dynamic-named value that can
-affect the way running processes will behave on a operating
+affect the way running processes will behave on an operating
 system.
 
 They are part of the environment in which a process runs.
@@ -24,10 +24,10 @@ that can be reused in different scripts.
 Variables are useful for customizing your jobs in GitLab
 CI/CD's pipelines. Using variables means no hardcoded values.
 
-### GitLab CI/CD predefined variables
+### Predefined environment variables
 
 GitLab CI/CD has a default set of
-[predefined variables](#predefined-environment-variables)
+[predefined variables](predefined_variables.md)
 which can be used without any specification needed.
 You can call issues numbers, user names, branch names,
 pipeline and commit IDs, and much more.
@@ -60,11 +60,11 @@ CI/CD, let's go over a few examples.
 ### Using predefined variables
 
 To get started, choose one of the existing
-[predefined variables](#predefined-environment-variables)
+[predefined variables](predefined_variables.md)
 to be output by the Runner. For example, let's say that you want
 a given job you're running through your script to output the
 stage that job is running for. In your `.gitlab-ci.yml` file,
-call the variable from your script according to the [syntaxes](#syntaxes-for-cicd-variables-in-job-scripts) available. To
+call the variable from your script according to the [syntaxes](#syntax-for-cicd-variables-in-job-scripts) available. To
 output the job stage, use the predefined variable `CI_JOB_STAGE`:
 
 ```yaml
@@ -104,14 +104,16 @@ let's say you want to output `HELLO WORLD` for a `TEST` variable.
 You can either set the variable directly in the `.gitlab-ci.yml`
 file or through the UI.
 
-**Via [`.gitlab-ci.yml`](../yaml/README.md#variables):**
+#### Via [`.gitlab-ci.yml`](../yaml/README.md#variables)
 
 ```yaml
 variables:
   TEST: "HELLO WORLD"
 ```
 
-**Via the UI:**
+For a deeper look into them, see [`.gitlab-ci.yml` defined variables](#gitlab-ciyml-defined-variables).
+
+#### Via the UI
 
 From the UI, navigate to your project's **Settings > CI/CD** and
 expand **Environment variables**. Create a new variable by naming
@@ -126,19 +128,15 @@ Once you've set the variables, call them from the `.gitlab-ci.yml` file:
 test_variable:
   stage: test
   script:
-    - echo $CI_JOB_STAGE
-    - echo $TEST
+    - echo $CI_JOB_STAGE # calls a predefined variable
+    - echo $TEST # calls a custom variable
 ```
 
 The output will be:
 
 ![Output custom variable](img/custom_variable_output.png)
 
-## Predefined environment variables
-
-See [full reference of predefined environment variables](predefined_variables.md).
-
-## Syntaxes for CI/CD variables in job scripts
+### Syntax for CI/CD variables in job scripts
 
 All variables are set as environment variables in the build environment, and
 they are accessible with normal methods that are used to access such variables.
@@ -230,9 +228,9 @@ export CI_REGISTRY_USER="gitlab-ci-token"
 export CI_REGISTRY_PASSWORD="longalfanumstring"
 ```
 
-## `.gitlab-ci.yml` defined variables
+### `.gitlab-ci.yml` defined variables
 
-NOTE **Note:**
+NOTE: **Note:**
 This feature requires GitLab Runner 0.5.0 or higher and GitLab 7.14 or higher.
 
 GitLab CI allows you to add to `.gitlab-ci.yml` variables that are set in the
@@ -283,7 +281,7 @@ The order of precedence for variables is (from highest to lowest):
 1. YAML-defined [job-level variables](../yaml/README.md#variables).
 1. YAML-defined [global variables](../yaml/README.md#variables).
 1. [Deployment variables](#deployment-variables).
-1. [Predefined environment variables](#predefined-environment-variables).
+1. [Predefined environment variables](predefined_variables.md).
 
 For example, you define:
 
@@ -299,7 +297,7 @@ There are cases where some variables cannot be used in the context of a
 `.gitlab-ci.yml` definition (for example under `script`). Read more
 about which variables are [not supported](where_variables_can_be_used.md).
 
-## Project and group variables
+## Advanced use
 
 ### Group-level variables
 
@@ -334,7 +332,7 @@ Group-level variables can be added by:
 Once you set them, they will be available for all subsequent pipelines. You can also
 [protect your variables](#protected-variables).
 
-## Protected variables
+### Protected variables
 
 > Introduced in GitLab 9.3.
 
@@ -349,7 +347,37 @@ Protected variables can be added by going to your project's
 
 Once you set them, they will be available for all subsequent pipelines.
 
-## Manually-specified variables
+### Deployment variables
+
+> Introduced in GitLab 8.15.
+
+[Project services](../../user/project/integrations/project_services.md) that are
+responsible for deployment configuration may define their own variables that
+are set in the build environment. These variables are only defined for
+[deployment jobs](../environments.md). Please consult the documentation of
+the project services that you are using to learn which variables they define.
+
+An example project service that defines deployment variables is the
+[Kubernetes integration](../../user/project/clusters/index.md#deployment-variables).
+
+### Auto DevOps application variables
+
+> [Introduced](https://gitlab.com/gitlab-org/gitlab-ce/issues/49056) in GitLab 11.7.
+
+You can configure [Auto DevOps](../../topics/autodevops/index.md) to
+pass CI variables to the running application by prefixing the key of the
+variable with `K8S_SECRET_`.
+
+These [prefixed
+variables](../../topics/autodevops/index.md#application-secret-variables) will
+then be available as environment variables on the running application
+container.
+
+CAUTION: **Caution:**
+Variables with multiline values are not currently supported due to
+limitations with the current Auto DevOps scripting environment.
+
+### Variables triggered manually
 
 > [Introduced](https://gitlab.com/gitlab-org/gitlab-ce/issues/44059) in GitLab 10.8.
 
@@ -368,36 +396,6 @@ The Runner will override the value previously set and use the custom
 value you set for this specific pipeline:
 
 ![Manually overridden variable output](img/override_value_via_manual_pipeline_output.png)
-
-## Deployment variables
-
-> Introduced in GitLab 8.15.
-
-[Project services](../../user/project/integrations/project_services.md) that are
-responsible for deployment configuration may define their own variables that
-are set in the build environment. These variables are only defined for
-[deployment jobs](../environments.md). Please consult the documentation of
-the project services that you are using to learn which variables they define.
-
-An example project service that defines deployment variables is the
-[Kubernetes integration](../../user/project/clusters/index.md#deployment-variables).
-
-## Auto DevOps application variables
-
-> [Introduced](https://gitlab.com/gitlab-org/gitlab-ce/issues/49056) in GitLab 11.7.
-
-You can configure [Auto DevOps](../../topics/autodevops/index.md) to
-pass CI variables to the running application by prefixing the key of the
-variable with `K8S_SECRET_`.
-
-These [prefixed
-variables](../../topics/autodevops/index.md#application-secret-variables) will
-then be available as environment variables on the running application
-container.
-
-CAUTION: **Caution:**
-Variables with multiline values are not currently supported due to
-limitations with the current Auto DevOps scripting environment.
 
 ## Variables expressions
 
