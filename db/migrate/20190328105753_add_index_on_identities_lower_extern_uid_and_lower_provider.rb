@@ -12,7 +12,9 @@ class AddIndexOnIdentitiesLowerExternUidAndLowerProvider < ActiveRecord::Migrati
   def up
     return unless Gitlab::Database.postgresql?
 
-    execute "CREATE INDEX CONCURRENTLY #{INDEX_NAME} ON identities (LOWER(extern_uid), LOWER(provider));"
+    unless index_exists?(:identities, 'lower(extern_uid), lower(provider)', name: INDEX_NAME)
+      add_concurrent_index(:identities, 'lower(extern_uid), lower(provider)', name: INDEX_NAME)
+    end
   end
 
   def down
