@@ -1,4 +1,6 @@
-# GitLab 9.0 renamed variables
+# Deprecated GitLab CI/CD variables
+
+## GitLab 9.0 renamed variables
 
 To follow conventions of naming across GitLab, and to further move away from the
 `build` term and toward `job`, some [CI/CD environment variables](README.md#predefined-environment-variables) were renamed for GitLab 9.0
@@ -23,4 +25,3 @@ future GitLab releases.**
 | `CI_BUILD_TRIGGERED`  | `CI_PIPELINE_TRIGGERED` |
 | `CI_BUILD_MANUAL`     | `CI_JOB_MANUAL`         |
 | `CI_BUILD_TOKEN`      | `CI_JOB_TOKEN`          |
-
