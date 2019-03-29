@@ -32,7 +32,11 @@ class Projects::Tags::ReleasesController < Projects::ApplicationController
 
   # rubocop: disable CodeReuse/ActiveRecord
   def release
-    @release ||= @project.releases.find_or_initialize_by(tag: @tag.name)
+    @release ||= @project.releases.find_or_initialize_by(tag: @tag.name) do |release|
+      release.sha = @tag.target_commit.sha
+      release.name = @tag.name
+      release.author = current_user
+    end
   end
   # rubocop: enable CodeReuse/ActiveRecord
 

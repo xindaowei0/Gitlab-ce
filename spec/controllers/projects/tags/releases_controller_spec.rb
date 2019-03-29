@@ -45,6 +45,42 @@ describe Projects::Tags::ReleasesController do
     it 'deletes release note when description is null' do
       expect { update_release('') }.to change(project.releases, :count).by(-1)
     end
+
+    it 'creates a release if one does not exist' do
+      tag_without_release = project.repository.tags.reject do |tag|
+        tag.name == release.tag
+      end.first
+
+      expect(project.releases.count).to eq(1)
+
+      put :update, params: {
+        namespace_id: project.namespace.to_param,
+        project_id: project,
+        tag_id: tag_without_release.name,
+        release: { description: "a new release" }
+      }
+
+      expect(project.releases.count).to eq(2)
+    end
+
+    it 'sets the release name, sha, and author for a new release' do
+      tag_without_release = project.repository.tags.reject do |tag|
+        tag.name == release.tag
+      end.first
+
+      put :update, params: {
+        namespace_id: project.namespace.to_param,
+        project_id: project,
+        tag_id: tag_without_release.name,
+        release: { description: "a new release" }
+      }
+
+      release = project.releases.find_by(description: "a new release")
+
+      expect(release.name).to eq(tag_without_release.name)
+      expect(release.sha).to eq(tag_without_release.target_commit.sha)
+      expect(release.author.id).to eq(user.id)
+    end
   end
 
   def update_release(description)
