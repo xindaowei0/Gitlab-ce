@@ -136,6 +136,13 @@ The output will be:
 
 ![Output custom variable](img/custom_variable_output.png)
 
+CAUTION: **Important:**
+Be aware that variables are not masked, and their values can be shown
+in the job logs if explicitly asked to do so. If your project is public or
+internal, you can set the pipelines private from your [project's Pipelines
+settings](../../user/project/pipelines/settings.md#visibility-of-pipelines).
+Follow the discussion in issue [#13784][ce-13784] for masking the variables.
+
 ### Syntax of variables in job scripts
 
 All variables are set as environment variables in the build environment, and
@@ -268,6 +275,24 @@ script:
   - 'eval $LS_CMD'  # will execute 'ls -al $TMP_DIR'
 ```
 
+### Group-level variables
+
+> Introduced in GitLab 9.4.
+
+GitLab CI/CD allows you to define per-project or per-group variables
+that are set in the pipeline environment. Group-level variables are stored out of
+the repository (not in `.gitlab-ci.yml`) and are securely passed to GitLab Runner
+making them available during a pipeline run. It's the **recommended method** to
+use for storing things like passwords, SSH keys, and credentials.
+
+Group-level variables can be added by:
+
+1. Navigating to your group's **Settings > CI/CD** page.
+1. Inputing variable keys and values in the **Environment variables** section.
+Any variables of [subgroups](../../user/group/subgroups/index.md) will be inherited recursively.
+
+Once you set them, they will be available for all subsequent pipelines.
+
 ## Priority of variables
 
 Variables of different types can take precedence over other
@@ -298,39 +323,6 @@ There are cases where some variables cannot be used in the context of a
 about which variables are [not supported](where_variables_can_be_used.md).
 
 ## Advanced use
-
-### Group-level variables
-
-> Group-level variables were introduced in GitLab 9.4.
-
-CAUTION: **Important:**
-Be aware that variables are not masked, and their values can be shown
-in the job logs if explicitly asked to do so. If your project is public or
-internal, you can set the pipelines private from your [project's Pipelines
-settings](../../user/project/pipelines/settings.md#visibility-of-pipelines).
-Follow the discussion in issue [#13784][ce-13784] for masking the variables.
-
-GitLab CI allows you to define per-project or per-group variables
-that are set in the pipeline environment. The variables are stored out of
-the repository (not in `.gitlab-ci.yml`) and are securely passed to GitLab Runner
-making them available during a pipeline run. It's the recommended method to
-use for storing things like passwords, SSH keys, and credentials.
-
-### Project-level variables
-
-Project-level variables can be added by:
-
-1. Navigating to your project's **Settings > CI/CD** page.
-1. Inputing variable keys and values in the **Environment variables** section.
-
-Group-level variables can be added by:
-
-1. Navigating to your group's **Settings > CI/CD** page.
-1. Inputing variable keys and values in the **Environment variables** section. Any variables of
-   [subgroups](../../user/group/subgroups/index.md) will be inherited recursively.
-
-Once you set them, they will be available for all subsequent pipelines. You can also
-[protect your variables](#protected-variables).
 
 ### Protected variables
 
