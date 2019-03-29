@@ -33,8 +33,13 @@ module SearchHelper
     "Showing #{from} - #{to} of #{count} #{scope.humanize(capitalize: false)} for \"#{term}\""
   end
 
-  def find_project_for_result_blob(result)
+  def find_project_for_result_blob(projects, result)
     @project
+  end
+
+  # Used in EE
+  def blob_projects(results)
+    nil
   end
 
   def parse_search_result(result)
@@ -43,6 +48,10 @@ module SearchHelper
 
   def search_blob_title(project, filename)
     filename
+  end
+
+  def search_service
+    @search_service ||= ::SearchService.new(current_user, params)
   end
 
   private
