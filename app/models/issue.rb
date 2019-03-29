@@ -281,24 +281,32 @@ class Issue < ApplicationRecord
   # for performance reasons, check commit: 002ad215818450d2cbbc5fa065850a953dc7ada8
   # Make sure to sync this method with issue_policy.rb
   def readable_by?(user)
-    if user.admin?
-      true
-    elsif project.owner == user
-      true
-    elsif confidential?
-      author == user ||
-        assignees.include?(user) ||
-        project.team.member?(user, Gitlab::Access::REPORTER)
+    is_readable = if user.admin?
+                    true
+                  elsif project.owner == user
+                    true
+                  elsif confidential?
+                    author == user ||
+                      assignees.include?(user) ||
+                      project.team.member?(user, Gitlab::Access::REPORTER)
+                  else
+                    project.public? ||
+                      project.internal? && !user.external? ||
+                      project.team.member?(user)
+                  end
+
+    if user.full_private_access?
+      is_readable
     else
-      project.public? ||
-        project.internal? && !user.external? ||
-        project.team.member?(user)
+      is_readable &&
+        ::Gitlab::ExternalAuthorization.access_allowed?(
+          user, project.external_authorization_classification_label)
     end
   end
 
   # Returns `true` if this Issue is visible to everybody.
   def publicly_visible?
-    project.public? && !confidential?
+    project.public? && !confidential? && !::Gitlab::ExternalAuthorization.enabled?
   end
 
   def expire_etag_cache

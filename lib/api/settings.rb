@@ -170,6 +170,8 @@ module API
 
       optional_attributes = ::ApplicationSettingsHelper.visible_attributes << :performance_bar_allowed_group_id
 
+      optional_attributes += ::ApplicationSettingsHelper.external_authorization_service_attributes
+
       if Gitlab.ee?
         optional_attributes += EE::ApplicationSettingsHelper.possible_licensed_attributes
       end

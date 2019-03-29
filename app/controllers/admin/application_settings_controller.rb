@@ -124,12 +124,16 @@ class Admin::ApplicationSettingsController < Admin::ApplicationController
   end
 
   def visible_application_setting_attributes
-    ApplicationSettingsHelper.visible_attributes + [
+    attrs = ApplicationSettingsHelper.visible_attributes + [
       :domain_blacklist_file,
       disabled_oauth_sign_in_sources: [],
       import_sources: [],
       repository_storages: [],
       restricted_visibility_levels: []
     ]
+
+    attrs += ::ApplicationSettingsHelper.external_authorization_service_attributes
+
+    attrs
   end
 end
