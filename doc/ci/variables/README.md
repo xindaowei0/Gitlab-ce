@@ -7,12 +7,13 @@ table_display_block: true
 After a brief overview over the use of environment
 variables, this document teaches you how to use GitLab CI/CD's
 variables, presents the full reference for predefined variables,
-and flows to more advanced applications.
+and dives into more advanced applications.
 
 ## Overview
 
 An environment variable is a dynamic-named value that can
-affect the way running processes will behave on a computer.
+affect the way running processes will behave on a operating
+system.
 
 They are part of the environment in which a process runs.
 For example, a running process can query the value of the
@@ -23,7 +24,7 @@ that can be reused in different scripts.
 Variables are useful for customizing your jobs in GitLab
 CI/CD's pipelines. Using variables means no hardcoded values.
 
-### GitLab CI/CD predifined variables
+### GitLab CI/CD predefined variables
 
 GitLab CI/CD has a default set of
 [predefined variables](#predefined-environment-variables)
@@ -46,7 +47,7 @@ variable.
 
 When your use case requires a specific variable, you can
 [set them up easily from the UI](#creating-your-custom-variable)
-and reuse them as you wish.
+or directly in the `.gitlab-ci.yml` file and reuse them as you wish.
 
 That can be very powerful as it can be used for scripting without
 the need to specify the value itself.
@@ -100,6 +101,18 @@ Assume you have something you want to repeat through your scripts
 in GitLab CI/CD's configuration file. To keep this example simple,
 let's say you want to output `HELLO WORLD` for a `TEST` variable.
 
+You can either set the variable directly in the `.gitlab-ci.yml`
+file or through the UI.
+
+**Via [`.gitlab-ci.yml`](../yaml/README.md#variables):**
+
+```yaml
+variables:
+  TEST: "HELLO WORLD"
+```
+
+**Via the UI:**
+
 From the UI, navigate to your project's **Settings > CI/CD** and
 expand **Environment variables**. Create a new variable by naming
 it in the field **Input variable key**, and define its value in the
@@ -107,8 +120,7 @@ it in the field **Input variable key**, and define its value in the
 
 ![CI/CD settings - new variable](img/new_custom_variable_example.png)
 
-Once you've set them through the UI, add it to your `.gitlab-ci.yml`
-file:
+Once you've set the variables, call them from the `.gitlab-ci.yml` file:
 
 ```yaml
 test_variable:
