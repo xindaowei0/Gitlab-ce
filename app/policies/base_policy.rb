@@ -26,7 +26,7 @@ class BasePolicy < DeclarativePolicy::Base
     ::Gitlab::ExternalAuthorization.perform_check?
   end
 
-  rule { external_authorization_enabled & ~admin & ~auditor }.policy do
+  rule { external_authorization_enabled & ~full_private_access }.policy do
     prevent :read_cross_project
   end
 

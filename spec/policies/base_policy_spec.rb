@@ -37,10 +37,6 @@ describe BasePolicy do
       it 'allows admins' do
         expect(described_class.new(build(:admin), nil)).to be_allowed(:read_cross_project)
       end
-
-      it 'allows auditors' do
-        expect(described_class.new(build(:auditor), nil)).to be_allowed(:read_cross_project)
-      end
     end
   end
 end

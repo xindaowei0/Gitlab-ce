@@ -826,15 +826,6 @@ describe Issue do
           issue.visible_to_user?(user)
         end
       end
-
-      it 'does not check the external webservice for auditors' do
-        issue = build(:issue)
-        user = build(:auditor)
-
-        expect(::Gitlab::ExternalAuthorization).not_to receive(:access_allowed?)
-
-        issue.visible_to_user?(user)
-      end
     end
   end
 end

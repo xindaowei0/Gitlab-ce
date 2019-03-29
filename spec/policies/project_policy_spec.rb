@@ -326,13 +326,6 @@ describe ProjectPolicy do
         expect(described_class.new(admin, project)).to be_allowed(:read_project)
       end
 
-      it 'allows auditors' do
-        stub_licensed_features(auditor_user: true)
-        auditor = create(:user, :auditor)
-
-        expect(described_class.new(auditor, project)).to be_allowed(:read_project)
-      end
-
       it 'prevents all but seeing a public project in a list when access is denied' do
         [developer, owner, build(:user), nil].each do |user|
           external_service_deny_access(user, project)
