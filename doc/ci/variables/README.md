@@ -64,7 +64,7 @@ To get started, choose one of the existing
 to be output by the Runner. For example, let's say that you want
 a given job you're running through your script to output the
 stage that job is running for. In your `.gitlab-ci.yml` file,
-call the variable from your script according to the [syntaxes](#syntax-for-cicd-variables-in-job-scripts) available. To
+call the variable from your script according to the [syntaxes](#syntax-of-variables-in-job-scripts) available. To
 output the job stage, use the predefined variable `CI_JOB_STAGE`:
 
 ```yaml
@@ -136,7 +136,7 @@ The output will be:
 
 ![Output custom variable](img/custom_variable_output.png)
 
-### Syntax for CI/CD variables in job scripts
+### Syntax of variables in job scripts
 
 All variables are set as environment variables in the build environment, and
 they are accessible with normal methods that are used to access such variables.
@@ -283,7 +283,7 @@ The order of precedence for variables is (from highest to lowest):
 1. [Deployment variables](#deployment-variables).
 1. [Predefined environment variables](predefined_variables.md).
 
-For example, you define:
+For example, if you define:
 
 - `API_TOKEN=secure` as a project variable.
 - `API_TOKEN=yaml` in your `.gitlab-ci.yml`.
