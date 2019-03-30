@@ -37,7 +37,7 @@ export const fetchRepos = ({ state, dispatch }, options = {}) => {
     .then(({ data, headers }) =>
       dispatch('receiveReposSuccess', {
         ...convertObjectPropsToCamelCase(data, { deep: true }),
-        totalItems: headers['x-total'],
+        nextPage: headers['x-next-page'] || 2, // Remove OR when BE is ready
       }),
     )
     .then(() => dispatch('fetchJobs'))

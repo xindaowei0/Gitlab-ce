@@ -13,7 +13,7 @@ export default {
 
   [types.RECEIVE_REPOS_SUCCESS](
     state,
-    { importedProjects, providerRepos, namespaces, totalItems },
+    { importedProjects, providerRepos, namespaces, nextPage },
   ) {
     state.isLoadingRepos = false;
 
@@ -21,7 +21,7 @@ export default {
     state.providerRepos = providerRepos;
     state.namespaces = namespaces;
 
-    state.totalItems = totalItems || importedProjects.length + providerRepos.length; // OR can be removed when X-total exists. Just here to demonstrate.
+    state.nextPage = nextPage || 0;
   },
 
   [types.RECEIVE_REPOS_ERROR](state) {

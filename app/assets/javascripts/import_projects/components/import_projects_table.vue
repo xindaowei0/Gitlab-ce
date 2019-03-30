@@ -1,6 +1,6 @@
 <script>
 import { mapActions, mapState, mapGetters } from 'vuex';
-import { GlLoadingIcon, GlPagination } from '@gitlab/ui';
+import { GlLoadingIcon, GlSteppablePagination } from '@gitlab/ui';
 import LoadingButton from '~/vue_shared/components/loading_button.vue';
 import { __, sprintf } from '~/locale';
 import ImportedProjectTableRow from './imported_project_table_row.vue';
@@ -14,7 +14,7 @@ export default {
     ProviderRepoTableRow,
     LoadingButton,
     GlLoadingIcon,
-    GlPagination,
+    GlSteppablePagination,
   },
   props: {
     providerTitle: {
@@ -24,8 +24,13 @@ export default {
   },
 
   computed: {
-    ...mapState(['importedProjects', 'providerRepos', 'isLoadingRepos', 'currentPage', 'totalItems', 'itemsPerPage']),
-    ...mapGetters(['isImportingAnyRepo', 'hasProviderRepos', 'hasImportedProjects']),
+    ...mapState([
+      'importedProjects',
+      'providerRepos',
+      'isLoadingRepos',
+      'currentPage',
+    ]),
+    ...mapGetters(['isImportingAnyRepo', 'hasProviderRepos', 'hasImportedProjects', 'hasNextPage']),
 
     emptyStateText() {
       return sprintf(__('No %{providerTitle} repositories available to import'), {
@@ -99,7 +104,12 @@ export default {
         </tbody>
       </table>
 
-      <gl-pagination :change="changePage" :page="currentPage" :per-page="itemsPerPage" :total-items="totalItems" align="center" />
+      <gl-steppable-pagination
+        :change="changePage"
+        :page="currentPage"
+        :has-next-page="hasNextPage"
+        align="center"
+      />
     </div>
     <div v-else class="text-center">
       <strong>{{ emptyStateText }}</strong>
