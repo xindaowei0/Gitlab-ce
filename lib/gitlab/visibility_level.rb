@@ -44,17 +44,17 @@ module Gitlab
 
       def options
         {
-          N_('VisibilityLevel|Private')  => PRIVATE,
-          N_('VisibilityLevel|Internal') => INTERNAL,
-          N_('VisibilityLevel|Public')   => PUBLIC
+            N_('VisibilityLevel|Private')  => PRIVATE,
+            N_('VisibilityLevel|Internal') => INTERNAL,
+            N_('VisibilityLevel|Public')   => PUBLIC
         }
       end
 
       def string_options
         {
-          'private'  => PRIVATE,
-          'internal' => INTERNAL,
-          'public'   => PUBLIC
+            'private'  => PRIVATE,
+            'internal' => INTERNAL,
+            'public'   => PUBLIC
         }
       end
 
@@ -72,13 +72,14 @@ module Gitlab
       end
 
       def allowed_for?(user, level)
-        user.admin? || allowed_level?(level.to_i)
+        user.admin? || allowed_level?(level)
       end
 
       # Return true if the specified level is allowed for the current user.
       # Level should be a numeric value, e.g. `20`.
       def allowed_level?(level)
-        valid_level?(level) && non_restricted_level?(level)
+        numeric_value = string_options[level]
+        valid_level?(numeric_value) && non_restricted_level?(level)
       end
 
       def non_restricted_level?(level)
@@ -100,13 +101,13 @@ module Gitlab
         options.each do |name, lvl|
           level_name = name if lvl == level.to_i
         end
-
         s_(level_name)
+
       end
 
       def level_value(level)
-        return level.to_i if level.to_i.to_s == level.to_s && string_options.key(level.to_i)
-
+        level_to_i =  string_options[level]
+        return string_options[level] if level == string_options.key(level_to_i)
         string_options[level] || PRIVATE
       end
 
