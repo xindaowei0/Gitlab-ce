@@ -16,7 +16,6 @@ describe 'The group page' do
       expect(page).to have_link('Overview')
       expect(page).to have_link('Details')
       expect(page).to have_link('Activity')
-      expect(page).to have_link('Contribution Analytics')
       expect(page).to have_link('Issues')
       expect(page).to have_link('Merge Requests')
       expect(page).to have_link('Members')
