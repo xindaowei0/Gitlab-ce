@@ -50,7 +50,7 @@ describe Clusters::Applications::CheckInstallationProgressService, '#execute' do
         expect(application.status_reason).to eq('Kubernetes error: 401')
       end
 
-      it 'should log error' do
+      it 'logs error' do
         expect(service.send(:logger)).to receive(:error)
 
         service.execute

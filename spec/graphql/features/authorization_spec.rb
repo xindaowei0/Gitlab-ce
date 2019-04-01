@@ -30,13 +30,13 @@ describe 'Gitlab::Graphql::Authorization' do
 
     subject { result['singlePermission'] }
 
-    it 'should return the protected field when user has permission' do
+    it 'returns the protected field when user has permission' do
       permit(:foo)
 
       expect(subject['name']).to eq(test_object.name)
     end
 
-    it 'should return nil when user is not authorized' do
+    it 'returns nil when user is not authorized' do
       expect(subject).to be_nil
     end
   end
@@ -46,19 +46,19 @@ describe 'Gitlab::Graphql::Authorization' do
 
     subject { result['permissionCollection'] }
 
-    it 'should return the protected field when user has all permissions' do
+    it 'returns the protected field when user has all permissions' do
       permit(:foo, :bar)
 
       expect(subject['name']).to eq(test_object.name)
     end
 
-    it 'should return nil when user only has one of the permissions' do
+    it 'returns nil when user only has one of the permissions' do
       permit(:foo)
 
       expect(subject).to be_nil
     end
 
-    it 'should return nil when user only has none of the permissions' do
+    it 'returns nil when user only has none of the permissions' do
       expect(subject).to be_nil
     end
   end
