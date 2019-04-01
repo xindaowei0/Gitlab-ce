@@ -106,7 +106,7 @@ module Gitlab
       end
 
       def level_value(level)
-        level_to_i =  string_options[level]
+        level_to_i = string_options[level]
         return string_options[level] if level == string_options.key(level_to_i)
         string_options[level] || PRIVATE
       end
