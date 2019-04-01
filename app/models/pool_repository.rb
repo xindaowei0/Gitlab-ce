@@ -83,7 +83,10 @@ class PoolRepository < ApplicationRecord
 
   # This RPC can cause data loss, as not all objects are present the local repository
   def unlink_repository(repository)
-    object_pool.unlink_repository(repository.raw)
+    begin
+      object_pool.unlink_repository(repository.raw)
+    rescue Gitlab::Git::ObjectPool::NoPoolRepository
+    end
 
     if member_projects.where.not(id: repository.project.id).exists?
       true

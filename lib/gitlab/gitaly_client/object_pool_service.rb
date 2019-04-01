@@ -42,6 +42,8 @@ module Gitlab
 
         GitalyClient.call(storage, :object_pool_service, :unlink_repository_from_object_pool,
                           request, timeout: GitalyClient.fast_timeout)
+      rescue GRPC::NotFound => ex
+        raise Gitlab::Git::ObjectPool::NoPoolRepository.new(ex)
       end
     end
   end
