@@ -301,7 +301,7 @@ describe ApplicationSetting do
       it { is_expected.to allow_value('').for(:external_auth_client_key) }
 
       context 'when setting a valid client certificate for external authorization' do
-        let(:certificate_data) { File.read('ee/spec/fixtures/passphrase_x509_certificate.crt') }
+        let(:certificate_data) { File.read('spec/fixtures/passphrase_x509_certificate.crt') }
 
         before do
           setting.external_auth_client_cert = certificate_data
@@ -312,7 +312,7 @@ describe ApplicationSetting do
         end
 
         it 'requires a matching certificate' do
-          other_private_key = File.read('ee/spec/fixtures/x509_certificate_pk.key')
+          other_private_key = File.read('spec/fixtures/x509_certificate_pk.key')
 
           expect(setting).not_to allow_value(other_private_key).for(:external_auth_client_key)
         end
@@ -321,7 +321,7 @@ describe ApplicationSetting do
           tls_attributes = [:external_auth_client_key_pass,
                             :external_auth_client_key,
                             :external_auth_client_cert]
-          setting.external_auth_client_key = File.read('ee/spec/fixtures/passphrase_x509_certificate_pk.key')
+          setting.external_auth_client_key = File.read('spec/fixtures/passphrase_x509_certificate_pk.key')
           setting.external_auth_client_key_pass = '5iveL!fe'
 
           setting.validate

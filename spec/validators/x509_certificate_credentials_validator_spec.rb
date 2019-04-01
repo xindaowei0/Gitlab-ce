@@ -1,8 +1,8 @@
 require 'spec_helper'
 
 describe X509CertificateCredentialsValidator do
-  let(:certificate_data) { File.read('ee/spec/fixtures/x509_certificate.crt') }
-  let(:pkey_data) { File.read('ee/spec/fixtures/x509_certificate_pk.key') }
+  let(:certificate_data) { File.read('spec/fixtures/x509_certificate.crt') }
+  let(:pkey_data) { File.read('spec/fixtures/x509_certificate_pk.key') }
 
   let(:validatable) do
     Class.new do
@@ -61,8 +61,8 @@ describe X509CertificateCredentialsValidator do
   end
 
   context 'when using a passphrase' do
-    let(:passphrase_certificate_data) { File.read('ee/spec/fixtures/passphrase_x509_certificate.crt') }
-    let(:passphrase_pkey_data) { File.read('ee/spec/fixtures/passphrase_x509_certificate_pk.key') }
+    let(:passphrase_certificate_data) { File.read('spec/fixtures/passphrase_x509_certificate.crt') }
+    let(:passphrase_pkey_data) { File.read('spec/fixtures/passphrase_x509_certificate_pk.key') }
 
     let(:record) { validatable.new(passphrase_certificate_data, passphrase_pkey_data, '5iveL!fe') }
 
