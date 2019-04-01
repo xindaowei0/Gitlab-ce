@@ -415,6 +415,12 @@ img.emoji {
 .ws-normal { white-space: normal; }
 .overflow-auto { overflow: auto; }
 
+.d-flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 /** COMMON SIZING CLASSES **/
 .w-0 { width: 0; }
 
@@ -456,10 +462,10 @@ img.emoji {
 }
 
 /** COMMON POSITIONING CLASSES */
-.position-bottom-0 { bottom: 0; }
-.position-left-0 { left: 0; }
-.position-right-0 { right: 0; }
-.position-top-0 { top: 0; }
+.position-bottom-0 { bottom: 0 !important; }
+.position-left-0 { left: 0 !important; }
+.position-right-0 { right: 0 !important; }
+.position-top-0 { top: 0 !important; }
 
 .drag-handle {
   width: 4px;
