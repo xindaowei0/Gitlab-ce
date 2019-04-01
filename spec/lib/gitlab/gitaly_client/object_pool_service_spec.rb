@@ -47,7 +47,7 @@ describe Gitlab::GitalyClient::ObjectPoolService do
   describe '#unlink_repository' do
     it 'translates NotFound into NoPoolRepository' do
       allow(Gitlab::GitalyClient).to receive(:call).and_raise(GRPC::NotFound)
-      
+
       expect { subject.unlink_repository(raw_repository) }.to raise_error(Gitlab::Git::ObjectPool::NoPoolRepository)
     end
   end
