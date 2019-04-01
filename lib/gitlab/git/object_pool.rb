@@ -7,10 +7,8 @@ module Gitlab
       # used for ObjectPools.
       GL_REPOSITORY = ""
 
-      NoPoolRepository = Class.new(StandardError)
-
       delegate :exists?, :size, to: :repository
-      delegate :unlink_repository, :delete, to: :object_pool_service
+      delegate :delete, to: :object_pool_service
 
       attr_reader :storage, :relative_path, :source_repository, :gl_project_path
 

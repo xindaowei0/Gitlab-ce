@@ -43,16 +43,5 @@ describe PoolRepository do
         pool.unlink_repository(pool.source_project.repository)
       end
     end
-
-    context 'when the pool repository does not exist yet' do
-      let(:pool) { create(:pool_repository) }
-      let(:repository) { create(:project).repository }
-
-      it 'handles the NoPoolRepository exception' do
-        allow(pool.object_pool).to receive(:unlink_repository).and_raise(Gitlab::Git::ObjectPool::NoPoolRepository)
-
-        expect { pool.unlink_repository(repository) }.not_to raise_error
-      end
-    end
   end
 end
