@@ -2,14 +2,16 @@
 
 > [Introduced](https://gitlab.com/gitlab-org/gitlab-ce/issues/15310) in GitLab 11.6.
 
-Usually, when you create a new merge request, a pipeline runs on the
+Usually, when you create a new merge request, a pipeline runs with the
 new change and checks if it's qualified to be merged into a target branch. This
-pipeline should contain only necessary jobs for checking the new changes.
+pipeline should contain whatever is necessary for validating the new changes.
 For example, unit tests, lint checks, and [Review Apps](../review_apps/index.md)
 are often used in this cycle.
 
 With pipelines for merge requests, you can design a specific pipeline structure
-for merge requests.
+for when you are running a pipeline in the context of a merge request. This
+could be either adding or removing steps in this context, to make sure that
+your pipelines are as efficient as possible.
 
 ## Configuring pipelines for merge requests
 
@@ -50,9 +52,9 @@ After the merge request is updated with new commits:
 - GitLab detects that changes have occurred and creates a new pipeline for the merge request.
 - The pipeline fetches the latest code from the source branch and run tests against it.
 
-In the above example, the pipeline contains only `test` job.
-Since the `build` and `deploy` job doesn't have the `only: merge_requests` parameter,
-deployment jobs will not happen in the merge request.
+In the above example, the pipeline contains only a `test` job.
+Since the `build` and `deploy` jobs don't have the `only: merge_requests` parameter,
+they will not run in the context of the merge request.
 
 Pipelines tagged with the **detached** badge indicate that they were triggered
 when a merge request was created or updated. For example:
@@ -63,27 +65,26 @@ when a merge request was created or updated. For example:
 
 > [Introduced](https://gitlab.com/gitlab-org/gitlab-ee/issues/7380) in GitLab 11.10.
 
-Teams need to keep master "green". It's a huge pain when someone merges a MR that
-breaks master because they didn't know of some conflict and their MR's pipeline was green.
-It's great that master has its own pipeline with tests so it won't accidentally
-deploy a broken codebase, but it sucks that master is left broken, and any MR based
-on master will now fail as well.
+It's possible for your source and target branches to diverge, which can result
+in the scenario that the source branch was green, the target branch was green,
+but the combined output fails. By having your merge request pipeline automatically
+create a new ref that contains the merge result of the source and target branch 
+(then running a pipeline on that ref), we can better test that the combined result
+is also valid.
 
-In order to keep master green, we can run a pipeline on the state that master
-would be in after the merge - by combining the source and target branch into a new ref,
-then running a pipeline on that ref, we can better test that the combined result is also valid
-(at least moreso than if we test only the source branch.) To achieve this,
-we introduced this feature that pipelines for merge requests now always run by default
-on the merged result: where the source and target branches are combined into a new ref
-and a pipeline is run that validates the result prior to merging.
+As of 11.10 we modified pipelines for merge requests so they can run by default
+on this merged result: where the source and target branches are combined into a
+new ref and a pipeline is run that validates the result prior to merging.
 
 ![Merge request pipeline as the head pipeline](img/merge_request_pipeline.png)
 
 (*Screenshot of a pipeline which ran on a merge ref*)
 
 There are some cases where creating a combined ref is not possible or not wanted;
-in these scenarios (for example, a source branch that has conflicts with the target, or a MR that is still in WIP status)
-it fallbacks to a "detached" state and run on the source branch ref - just like it works as well as a normal branch pipeline runs.
+in these scenarios (for example, a source branch that has conflicts with the target,
+or a MR that is still in WIP status.) In this case it fallbacks to a "detached" state
+and runs on the source branch ref - just like it works today for normal pipelines.
+
 Being in this detached state serves as a warning that you are working in a situation
 where you may eventually have merge problems, and helps highlight that you should
 get out of WIP status or resolve your merge conflicts as soon as reasonable.
