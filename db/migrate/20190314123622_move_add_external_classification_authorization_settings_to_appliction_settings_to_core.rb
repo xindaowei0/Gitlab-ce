@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class MoveAddExternalClassificationAuthorizationSettingsToApplictionSettingsToCore < ActiveRecord::Migration[5.0]
   include Gitlab::Database::MigrationHelpers
 
