@@ -348,24 +348,5 @@ describe Groups::GroupMembersController do
         expect(response).to have_gitlab_http_status(302)
       end
     end
-
-    describe 'POST #override' do
-      let(:group) { create(:group_with_ldap_group_link) }
-
-      it 'is successful' do
-        allow(Ability).to receive(:allowed?).and_call_original
-        allow(Ability).to receive(:allowed?).with(user, :override_group_member, membership) { true }
-
-        post :override,
-             params: {
-               group_id: group,
-               id: membership,
-               group_member: { override: true }
-             },
-             format: :js
-
-        expect(response).to have_gitlab_http_status(200)
-      end
-    end
   end
 end
