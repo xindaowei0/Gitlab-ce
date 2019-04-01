@@ -48,7 +48,7 @@ describe PoolRepository do
       let(:pool) { create(:pool_repository) }
       let(:repository) { create(:project).repository }
 
-      it 'raises NoPoolRepository' do
+      it 'handles the NoPoolRepository exception' do
         allow(pool.object_pool).to receive(:unlink_repository).and_raise(Gitlab::Git::ObjectPool::NoPoolRepository)
 
         expect { pool.unlink_repository(repository) }.not_to raise_error
