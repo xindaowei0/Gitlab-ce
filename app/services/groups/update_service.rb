@@ -18,6 +18,7 @@ module Groups
       begin
         success = group.save
 
+
         after_update if success
 
         success
