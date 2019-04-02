@@ -28,7 +28,7 @@ we need to solve before being able to use Jest for all our needs.
 
 ### Debugging Jest tests
 
-The [Jest docs](https://jestjs.io/docs/en/troubleshooting#tests-are-failing-and-you-don-t-know-why) show how to debug tests. We also need to pass `BABEL_ENV=jest` environment variable, e.g. `BABEL_ENV=jest node --inspect-brk node_modules/.bin/jest --runInBand`
+Running `yarn jest-debug` will run Jest in debug mode, allowing you to debug/inspect as described in the [Jest docs](https://jestjs.io/docs/en/troubleshooting#tests-are-failing-and-you-don-t-know-why).
 
 ### Timeout error
 
