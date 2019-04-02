@@ -72,14 +72,14 @@ module Gitlab
       end
 
       def allowed_for?(user, level)
-        user.admin? || allowed_level?(level)
+        numerical_value = string_options.key(level)
+        user.admin? || allowed_level?(numerical_value)
       end
 
       # Return true if the specified level is allowed for the current user.
       # Level should be a numeric value, e.g. `20`.
       def allowed_level?(level)
-        numeric_value = string_options[level]
-        valid_level?(numeric_value) && non_restricted_level?(level)
+        valid_level?(level) && non_restricted_level?(level)
       end
 
       def non_restricted_level?(level)
@@ -106,8 +106,7 @@ module Gitlab
       end
 
       def level_value(level)
-        level_to_i = string_options[level]
-        return string_options[level] if level == string_options.key(level_to_i)
+        return level.to_i if level.to_i.to_s == level.to_s && string_options.key(level.to_i)
         string_options[level] || PRIVATE
       end
 
