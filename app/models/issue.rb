@@ -230,7 +230,13 @@ class Issue < ApplicationRecord
   def visible_to_user?(user = nil)
     return false unless project && project.feature_available?(:issues, user)
 
-    user ? readable_by?(user) : publicly_visible?
+    return publicly_visible? unless user
+
+    return readable_by?(user) if user.full_private_access?
+
+    readable_by?(user) &&
+      ::Gitlab::ExternalAuthorization.access_allowed?(
+        user, project.external_authorization_classification_label)
   end
 
   def check_for_spam?
@@ -281,26 +287,18 @@ class Issue < ApplicationRecord
   # for performance reasons, check commit: 002ad215818450d2cbbc5fa065850a953dc7ada8
   # Make sure to sync this method with issue_policy.rb
   def readable_by?(user)
-    is_readable = if user.admin?
-                    true
-                  elsif project.owner == user
-                    true
-                  elsif confidential?
-                    author == user ||
-                      assignees.include?(user) ||
-                      project.team.member?(user, Gitlab::Access::REPORTER)
-                  else
-                    project.public? ||
-                      project.internal? && !user.external? ||
-                      project.team.member?(user)
-                  end
-
-    if user.full_private_access?
-      is_readable
+    if user.admin?
+      true
+    elsif project.owner == user
+      true
+    elsif confidential?
+      author == user ||
+        assignees.include?(user) ||
+        project.team.member?(user, Gitlab::Access::REPORTER)
     else
-      is_readable &&
-        ::Gitlab::ExternalAuthorization.access_allowed?(
-          user, project.external_authorization_classification_label)
+      project.public? ||
+        project.internal? && !user.external? ||
+        project.team.member?(user)
     end
   end
 
