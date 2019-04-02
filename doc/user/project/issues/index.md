@@ -98,7 +98,7 @@ You can reorder issues within a column, or drag an issue card to another column;
 
 For more information, see the [Issue Boards](../issue_board.md) page.
 
-### Epics
+### Epics **[ULTIMATE]**
 
 Epics let you manage your portfolio of projects more efficiently and with less effort by tracking groups of issues that share a theme, across projects and milestones.
 
