@@ -46,6 +46,10 @@ module RecordsUploads
       File.join(store_dir, filename.to_s)
     end
 
+    def filename
+      upload ? upload.path.split('/').last : super
+    end
+
     private
 
     # rubocop: disable CodeReuse/ActiveRecord
