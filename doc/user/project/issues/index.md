@@ -86,7 +86,7 @@ For more information, see the [Issue Functionalities](issues_functionalities.md)
 
 On the Issues List, you can view all issues in the current project, or from multiple projects when opening the Issues List from the higher-level group context. Filter the issue list by [any search query](../../search/index.md#issues-and-merge-requests-per-project) and/or specific metadata, such as label(s), assignees(s), status, and more. From this view, you can also make certain changes [in bulk](../bulk_editing.md) to the displayed issues.
 
-For more information, see the [Issue Functioinalities](issues_functionalities.md) page.
+For more information, see the [Issue Functionalities](issues_functionalities.md) page.
 
 ### Issue boards
 
@@ -118,8 +118,8 @@ For more information, see [Crosslinking Issues](crosslinking_issues.md).
 
 ## Issue actions
 
-- [Create an issue](create_new_issue.md) 
-- [Create an issue from a template](../../project/description_templates.md#using-the-templates) 
+- [Create an issue](create_new_issue.md)
+- [Create an issue from a template](../../project/description_templates.md#using-the-templates)
 - [Close an issue](closing_issues.md)
 - [Move an issue](moving_issues.md)
 - [Delete an issue](deleting_issues.md)
@@ -128,7 +128,7 @@ For more information, see [Crosslinking Issues](crosslinking_issues.md).
 ## Advanced issue management
 
 - [Bulk edit issues](../bulk_editing.md) - From the Issues List, select multiple issues in order to change their status, assignee, milestone, or labels in bulk.
-- [Import](csv_import.md) or [Export](https://docs.gitlab.com/ee/user/project/issues/csv_export.html) **[STARTER]** Issues 
+- [Import](csv_import.md) or [Export](https://docs.gitlab.com/ee/user/project/issues/csv_export.html) **[STARTER]** Issues
 - [Issues API](../../../api/issues.md)
 - Configure an [external issue tracker](../../../integration/external-issue-tracker.md) such as Jira, Redmine,
 or Bugzilla.
