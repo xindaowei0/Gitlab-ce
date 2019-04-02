@@ -1,9 +1,41 @@
 # frozen_string_literal: true
 
-class MoveAddExternalAuthMutualTlsFieldsToProjectSettingsToCore < ActiveRecord::Migration[5.0]
+class MoveExternalClassificationSettingsInApplicationSettingsToCore < ActiveRecord::Migration[5.0]
   DOWNTIME = false
 
   def up
+    unless column_exists?(:application_settings,
+                          :external_authorization_service_enabled)
+      add_column :application_settings,
+                 :external_authorization_service_enabled,
+                 :boolean,
+                 default: false,
+                 null: false
+
+    end
+
+    unless column_exists?(:application_settings,
+                          :external_authorization_service_url)
+      add_column :application_settings,
+                 :external_authorization_service_url,
+                 :string
+    end
+
+    unless column_exists?(:application_settings,
+                          :external_authorization_service_default_label)
+      add_column :application_settings,
+                 :external_authorization_service_default_label,
+                 :string
+    end
+
+    unless column_exists?(:application_settings,
+                          :external_authorization_service_timeout)
+      add_column :application_settings,
+                 :external_authorization_service_timeout,
+                 :float,
+                 default: 0.5
+    end
+
     unless column_exists?(:application_settings,
                           :external_auth_client_cert)
       add_column :application_settings,
@@ -36,6 +68,29 @@ class MoveAddExternalAuthMutualTlsFieldsToProjectSettingsToCore < ActiveRecord::
   end
 
   def down
+    if column_exists?(:application_settings,
+                      :external_authorization_service_enabled)
+      remove_column :application_settings,
+                    :external_authorization_service_enabled
+    end
+
+    if column_exists?(:application_settings,
+                      :external_authorization_service_url)
+      remove_column :application_settings,
+                    :external_authorization_service_url
+    end
+
+    if column_exists?(:application_settings,
+                      :external_authorization_service_default_label)
+      remove_column :application_settings,
+                    :external_authorization_service_default_label
+    end
+
+    if column_exists?(:application_settings,
+                      :external_authorization_service_timeout)
+      remove_column :application_settings, :external_authorization_service_timeout
+    end
+
     if column_exists?(:application_settings,
                       :external_auth_client_cert)
       remove_column :application_settings,
