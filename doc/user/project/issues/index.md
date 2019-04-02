@@ -25,7 +25,7 @@ See also the blog post "[Always start a discussion with an issue](https://about.
 
 Issues contain a variety of content and metadata, enabling a large range of flexibility in how they are used. Each issue can contain the following attributes, though some items may remain unset.
 
-<table>
+<table class="borderless-table center fixed-table">
 <tr>
     <td>
         <ul>
