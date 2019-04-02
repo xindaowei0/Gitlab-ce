@@ -60,7 +60,7 @@ Issues contain a variety of content and metadata, enabling a large range of flex
                 <li>Votes</li>
                 <li>Reaction emoji</li>
                 <li>Linked issues</li>
-                <li>Epic membership</li>
+                <li>Assigned epic</li>
                 <li>Unique issue number and URL</li>
             </ul>
        </ul>
@@ -70,7 +70,7 @@ Issues contain a variety of content and metadata, enabling a large range of flex
 
 ## Viewing and managing Issues
 
-While you can view and manage the full detail of an issue at its URL, you can also work with multiple issues at a time using the Issues List, Issue Boards, Epics [EE], and issue references.
+While you can view and manage the full detail of an issue at its URL, you can also work with multiple issues at a time using the Issues List, Issue Boards, Epics **[ULTIMATE]**, and issue references.
 
 ### Issue page
 
@@ -94,7 +94,7 @@ For more information, see the [Issue Functioinalities](issues_functionalities.md
 
 Issue boards are Kanban boards with columns that display issues based on their labels or their assignees**[PREMIUM]**. They offer the flexibility to manage issues using highly customizable workflows.
 
-You can reorder issues within a column, or drag an issue to another column; its associated label or assignee will change to match that of the new column. The entire board can also be filtered to only include issues from a certain milestone or an overarching label.
+You can reorder issues within a column, or drag an issue card to another column; its associated label or assignee will change to match that of the new column. The entire board can also be filtered to only include issues from a certain milestone or an overarching label.
 
 For more information, see the [Issue Boards](../issue_board.md) page.
 
