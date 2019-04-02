@@ -3,6 +3,7 @@ table_display_block: true
 ---
 
 # GitLab CI/CD environment variables
+{: #variables}
 
 After a brief overview over the use of environment
 variables, this document teaches you how to use GitLab CI/CD's
@@ -35,9 +36,9 @@ pipeline and commit IDs, and much more.
 Predefined environment variables are the ones that GitLab
 provides out of the box for the local environment of the Runner.
 
-GitLab reads the `.gitlab-ci.yml` file, sends the information to the
-Runner (which runs the script commands in an executor),
-under which the variables are exposed.
+GitLab reads the .gitlab-ci.yml file, sends the information
+to the Runner (which runs the script commands), under which
+the variables are exposed.
 
 For example, two jobs under the same pipeline can share the same
 `CI_PIPELINE_ID` variable, but each one has its own `CI_JOB_ID`
@@ -46,7 +47,7 @@ variable.
 ### Custom environment variables
 
 When your use case requires a specific variable, you can
-[set them up easily from the UI](#creating-your-custom-variable)
+[set them up easily from the UI](#creating-a-custom-environment-variable)
 or directly in the `.gitlab-ci.yml` file and reuse them as you wish.
 
 That can be very powerful as it can be used for scripting without
@@ -144,6 +145,7 @@ settings](../../user/project/pipelines/settings.md#visibility-of-pipelines).
 Follow the discussion in issue [#13784][ce-13784] for masking the variables.
 
 ### Syntax of environment variables in job scripts
+{: #syntax-of-variables-in-job-scripts}
 
 All variables are set as environment variables in the build environment, and
 they are accessible with normal methods that are used to access such variables.
@@ -276,6 +278,7 @@ script:
 ```
 
 ### Group-level environment variables
+{: #group-level-variables}
 
 > Introduced in GitLab 9.4.
 
@@ -294,6 +297,7 @@ Any variables of [subgroups](../../user/group/subgroups/index.md) will be inheri
 Once you set them, they will be available for all subsequent pipelines.
 
 ## Priority of environment variables
+{: #priority-of-variables}
 
 Variables of different types can take precedence over other
 variables, depending on where they are defined.
@@ -301,8 +305,8 @@ variables, depending on where they are defined.
 The order of precedence for variables is (from highest to lowest):
 
 1. [Trigger variables](../triggers/README.md#making-use-of-trigger-variables) or [scheduled pipeline variables](../../user/project/pipelines/schedules.md#making-use-of-scheduled-pipeline-variables).
-1. Project-level [variables](#variables) or [protected variables](#protected-variables).
-1. Group-level [variables](#variables) or [protected variables](#protected-variables).
+1. Project-level [variables](#creating-a-custom-environment-variable) or [protected variables](#protected-variables).
+1. Group-level [variables](#group-level-variables) or [protected variables](#protected-variables).
 1. YAML-defined [job-level variables](../yaml/README.md#variables).
 1. YAML-defined [global variables](../yaml/README.md#variables).
 1. [Deployment variables](#deployment-variables).
@@ -325,6 +329,7 @@ about which variables are [not supported](where_variables_can_be_used.md).
 ## Advanced use
 
 ### Protected environment variables
+{: #protected-variables}
 
 > Introduced in GitLab 9.3.
 
@@ -340,6 +345,7 @@ Protected variables can be added by going to your project's
 Once you set them, they will be available for all subsequent pipelines.
 
 ### Deployment environment variables
+{: #deployment-variables}
 
 > Introduced in GitLab 8.15.
 
@@ -390,6 +396,7 @@ value you set for this specific pipeline:
 ![Manually overridden variable output](img/override_value_via_manual_pipeline_output.png)
 
 ## Environment variables expressions
+{: #variables-expressions}
 
 > Introduced in GitLab 10.7.
 
