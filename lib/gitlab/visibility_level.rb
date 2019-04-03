@@ -92,9 +92,12 @@ module Gitlab
         end
       end
 
+      def level_to_i(level)
+        level.is_a?(String) ? string_options[level] : level
+      end
+
       def valid_level?(level)
-        level_to_i = level.is_a?(String) ? string_options[level] : level
-        options.value?(level_to_i)
+        options.value?(level_to_i(level))
       end
 
       def level_name(level)
