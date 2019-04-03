@@ -103,7 +103,6 @@ module Gitlab
           level_name = name if lvl == level.to_i
         end
         s_(level_name)
-
       end
 
       def level_value(level)
