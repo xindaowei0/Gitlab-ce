@@ -88,6 +88,24 @@ describe Groups::CreateService, '#execute' do
     end
   end
 
+  context "when checking if can access visibility level" do
+    let(:service) { described_class.new(user, group_params)}
+
+    before do
+      service.execute
+    end
+
+    it "it returns the corresponding numeric value of the visibility level" do
+      group = service.execute
+      expect(group.visibility_level).to eq(20)
+    end
+
+    it "returns the corresponding string value of visibility " do
+      group = service.execute
+      expect(group.visibility).to eq("public")
+    end
+  end
+
   describe 'creating a mattermost team' do
     let!(:params) { group_params.merge(create_chat_team: "true") }
     let!(:service) { described_class.new(user, params) }

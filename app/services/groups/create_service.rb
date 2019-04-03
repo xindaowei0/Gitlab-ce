@@ -60,7 +60,8 @@ module Groups
     end
 
     def can_use_visibility_level?
-      unless Gitlab::VisibilityLevel.allowed_for?(current_user, params[:visibility])
+      visibility_type = params[:visibility].presence || params[:visibility_level]
+      unless Gitlab::VisibilityLevel.allowed_for?(current_user, visibility_type)
         deny_visibility_level(@group)
         return false
       end
