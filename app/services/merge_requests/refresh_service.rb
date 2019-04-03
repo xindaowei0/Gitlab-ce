@@ -107,7 +107,7 @@ module MergeRequests
         end
 
         merge_request.mark_as_unchecked
-        create_pipeline_for(merge_request, current_user)
+        create_pipeline_for(merge_request, current_user) if @push.branch_name == merge_request.source_branch
         UpdateHeadPipelineForMergeRequestWorker.perform_async(merge_request.id)
       end
 
