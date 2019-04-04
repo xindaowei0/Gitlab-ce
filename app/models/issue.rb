@@ -232,9 +232,9 @@ class Issue < ApplicationRecord
 
     return publicly_visible? unless user
 
-    return readable_by?(user) if user.full_private_access?
+    return false unless readable_by?(user)
 
-    readable_by?(user) &&
+    user.full_private_access? ||
       ::Gitlab::ExternalAuthorization.access_allowed?(
         user, project.external_authorization_classification_label)
   end
