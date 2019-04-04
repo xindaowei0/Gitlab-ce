@@ -30,6 +30,7 @@ describe Gitlab::BackgroundMigration::MigrateStageIndex, :migration, schema: 201
 
     described_class.new.perform(100, 101)
 
-    expect(stages.all.pluck(:position)).to eq [2, 3]
+    expect(stages.find(100).position).to eq(2)
+    expect(stages.find(101).position).to eq(3)
   end
 end
