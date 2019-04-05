@@ -1,4 +1,4 @@
-# Big repositories
+# Optimising GitLab for large repositories
 
 > GitLab Runner 11.10 is required
 
