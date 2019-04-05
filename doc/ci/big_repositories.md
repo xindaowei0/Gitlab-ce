@@ -1,6 +1,6 @@
-# Optimising GitLab for large repositories
+# Big repositories
 
-> GitLab Runner 11.10 is required
+> GitLab Runner 11.10 is required.
 
 The big repositories consiting of more than 50k files in worktree
 very often require very special consideration due to taking
