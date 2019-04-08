@@ -5,7 +5,7 @@
 > - Pages was [introduced](https://gitlab.com/gitlab-org/gitlab-ee/merge_requests/80) in GitLab EE 8.3.
 > - Custom CNAMEs with TLS support were [introduced][ee-173] in GitLab EE 8.5.
 > - GitLab Pages [was ported][ce-14605] to Community Edition in GitLab 8.17.
-> - This document is an user guide. To learn how to enable GitLab Pages
+> - This document is a user guide. To learn how to enable GitLab Pages
 >   across your GitLab instance, visit the [administrator documentation](../../../administration/pages/index.md).
 
 Find here an [introduction to GitLab Pages](index.md#overview).
