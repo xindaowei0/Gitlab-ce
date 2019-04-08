@@ -5,7 +5,7 @@ require 'spec_helper'
 describe Blobs::UnfoldPresenter do
   include FakeBlobHelpers
 
-  let(:project) { create(:project, :repository) }
+  set(:project) { create(:project, :repository) }
   let(:blob) { fake_blob(path: 'foo', data: "1\n2\n3") }
   let(:subject) { described_class.new(blob, params) }
 
