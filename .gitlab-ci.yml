@@ -1,5 +1,12 @@
 image: "dev.gitlab.org:5005/gitlab/gitlab-build-images:ruby-2.5.3-golang-1.11-git-2.18-chrome-71.0-node-10.x-yarn-1.12-postgresql-9.6-graphicsmagick-1.3.29"
 
+global:
+  rules:
+    - branch: master
+    - branch: /-stable/
+    - tag: /^v.*/
+    - merge-requests: /.*/
+
 include:
   - local: /lib/gitlab/ci/templates/Code-Quality.gitlab-ci.yml
 
@@ -177,11 +184,15 @@ stages:
   <<: *use-mysql
 
 .only-canonical-masters: &only-canonical-masters
-  only:
-    - master@gitlab-org/gitlab-ce
-    - master@gitlab-org/gitlab-ee
-    - master@gitlab/gitlabhq
-    - master@gitlab/gitlab-ee
+  rules:
+    - project: gitlab-org/gitlab-ce
+      branch: master
+    - project: gitlab-org/gitlab-ee
+      branch: master
+    - project: gitlab/gitlabhq
+      branch: master
+    - project: lab/gitlab-ee
+      branch: master
 
 .gitlab-setup: &gitlab-setup
   <<: *dedicated-no-docs-and-no-qa-pull-cache-job
@@ -247,10 +258,13 @@ package-and-qa:
     - source ./scripts/review_apps/review-apps.sh
     - wait_for_job_to_be_done "gitlab:assets:compile"
     - ./scripts/trigger-build omnibus
-  when: manual
-  only:
-    - /.+/@gitlab-org/gitlab-ce
-    - /.+/@gitlab-org/gitlab-ee
+  rules:
+    - project: gitlab-org/gitlab-ce
+      branch: /.*/
+      policy: manual
+    - project: gitlab-org/gitlab-ee
+      branch: /.*/
+      policy: manual
 
 # Review docs base
 .review-docs: &review-docs
@@ -275,9 +289,10 @@ review-docs-deploy-manual:
     - gem install gitlab --no-document
     - ./$SCRIPT_NAME deploy
   when: manual
-  only:
-    - branches@gitlab-org/gitlab-ce
-    - branches@gitlab-org/gitlab-ee
+  rules:
+    - project: gitlab-org/gitlab-ce
+      branch: /.*/
+      policy: manual
   <<: *except-docs-and-qa
 
 # Always trigger a docs build in gitlab-docs only on docs-only branches.
@@ -288,9 +303,11 @@ review-docs-deploy:
   script:
     - gem install gitlab --no-document
     - ./$SCRIPT_NAME deploy
-  only:
-    - /(^docs[\/-].*|.*-docs$)/@gitlab-org/gitlab-ce
-    - /(^docs[\/-].*|.*-docs$)/@gitlab-org/gitlab-ee
+  rules:
+    - project: gitlab-org/gitlab-ce
+      branch: (^docs[\/-].*|.*-docs$)
+    - project: gitlab-org/gitlab-ee
+      branch: (^docs[\/-].*|.*-docs$)
   <<: *except-qa
 
 # Cleanup remote environment of gitlab-docs
@@ -303,10 +320,13 @@ review-docs-cleanup:
   script:
     - gem install gitlab --no-document
     - ./$SCRIPT_NAME cleanup
-  when: manual
-  only:
-    - branches@gitlab-org/gitlab-ce
-    - branches@gitlab-org/gitlab-ee
+  rules:
+    - project: gitlab-org/gitlab-ce
+      branch: branches
+      policy: manual
+    - project: gitlab-org/gitlab-ee
+      branch: branches
+      policy: manual
 
 ##
 # Trigger a docker image build in CNG (Cloud Native GitLab) repository
@@ -320,13 +340,16 @@ cloud-native-image:
   variables:
     GIT_DEPTH: "1"
   cache: {}
-  when: manual
   script:
     - gem install gitlab --no-document
     - CNG_PROJECT_PATH="gitlab-org/build/CNG" BUILD_TRIGGER_TOKEN=$CI_JOB_TOKEN ./scripts/trigger-build cng
-  only:
-    - tags@gitlab-org/gitlab-ce
-    - tags@gitlab-org/gitlab-ee
+  rules:
+    - project: gitlab-org/gitlab-ce
+      tags: /.*/
+      policy: manual
+    - project: gitlab-org/gitlab-ee
+      tags: /.*/
+      policy: manual
 
 # Retrieve knapsack and rspec_flaky reports
 retrieve-tests-metadata:
@@ -378,12 +401,17 @@ flaky-examples-check:
   stage: post-test
   allow_failure: true
   retry: 0
-  only:
-    - branches
-  except:
-    - master
-    - /(^docs[\/-].*|.*-docs$)/
-    - /(^qa[\/-].*|.*-qa$)/
+  rules:
+    - branch: master
+      policy: reject
+    - branch: /(^docs[\/-].*|.*-docs$)/
+      policy: reject
+    - branch: /(^qa[\/-].*|.*-qa$)/
+      policy: reject
+    - project: gitlab-org/gitlab-ce
+      branches: /.*/
+    - project: gitlab-org/gitlab-ee
+      branches: /.*/
   artifacts:
     expire_in: 30d
     paths:
@@ -441,26 +469,20 @@ setup-test-env:
 
 # GitLab Review apps
 .review-only: &review-only
-  only:
-    refs:
-      - branches@gitlab-org/gitlab-ce
-      - branches@gitlab-org/gitlab-ee
-    kubernetes: active
-  except:
-    refs:
-      - master
-      - /(^docs[\/-].*|.*-docs$)/
+  rules:
+    - branch: /(^docs[\/-].*|.*-docs$)/
+      policy: reject
+
+    - project: gitlab-org/gitlab-ce
+      merge-request: master
+      variables: $KUBECONFIG != ""
 
 .review-schedules-only: &review-schedules-only
-  only:
-    refs:
-      - schedules@gitlab-org/gitlab-ce
-      - schedules@gitlab-org/gitlab-ee
-    kubernetes: active
-  except:
-    refs:
-      - tags
-      - /(^docs[\/-].*|.*-docs$)/
+  rules:
+    - project: gitlab-org/gitlab-ce
+      branch: /.*/
+      source: schedule
+      variables: $KUBECONFIG != ""
 
 .review-base: &review-base
   <<: *dedicated-no-docs-no-db-pull-cache-job
@@ -506,15 +528,13 @@ danger-review:
   stage: test
   dependencies: []
   before_script: []
-  only:
-    variables:
-      - $DANGER_GITLAB_API_TOKEN
-  except:
-    refs:
-      - master
-    variables:
-      - $CI_COMMIT_REF_NAME =~ /^ce-to-ee-.*/
-      - $CI_COMMIT_REF_NAME =~ /.*-stable(-ee)?-prepare-.*/
+  rules:
+    - variables: $CI_COMMIT_REF_NAME =~ /^ce-to-ee-.*/
+      policy: reject
+    - variables: $CI_COMMIT_REF_NAME =~ /.*-stable(-ee)?-prepare-.*/
+      policy: reject
+    - merge-request: master
+      variables: $DANGER_GITLAB_API_TOKEN
   script:
     - git version
     - node --version
@@ -684,11 +704,11 @@ gitlab:assets:compile:
       - webpack-report/
       - public/assets/
   <<: *assets-compile-cache
-  only:
-    - /.+/@gitlab-org/gitlab-ce
-    - /.+/@gitlab-org/gitlab-ee
-    - /.+/@gitlab/gitlabhq
-    - /.+/@gitlab/gitlab-ee
+  rules:
+    - project: gitlab-org/gitlab-ce
+    - project: gitlab-org/gitlab-ee
+    - project: gitlab/gitlabhq
+    - project: gitlab/gitlab-ee
   tags:
     - docker
     - gitlab-org
@@ -708,17 +728,17 @@ gitlab:ui:visual:
     - cd gitlab-ui
     - yarn install
     - CSS_URL=./application.css yarn test
-  only:
-    changes:
+  rules:
+    - variables: $CI_COMMIT_MESSAGE =~ /\[skip visual\]/i
+      policy: reject
+    - branch: /(^docs[\/-].*|.*-docs$)/
+      policy: reject
+    - branch: master
+      policy: reject
+    - changes:
       - app/assets/stylesheets/*.scss
       - app/assets/stylesheets/**/*.scss
       - app/assets/stylesheets/**/**/*.scss
-  except:
-    refs:
-      - /(^docs[\/-].*|.*-docs$)/
-      - master
-    variables:
-      - $CI_COMMIT_MESSAGE =~ /\[skip visual\]/i
   artifacts:
     paths:
       - tests/__image_snapshots__/
@@ -948,9 +968,11 @@ pages:
   artifacts:
     paths:
       - public
-  only:
-    - master@gitlab-org/gitlab-ce
-    - master@gitlab-org/gitlab-ee
+  rules:
+    - project: gitlab-org/gitlab-ce
+      branch: master
+    - project: gitlab-org/gitlab-ee
+      branch: master
 
 # Insurance in case a gem needed by one of our releases gets yanked from
 # rubygems.org in the future.
@@ -961,10 +983,12 @@ cache gems:
   artifacts:
     paths:
       - vendor/cache
-  only:
-    - master@gitlab-org/gitlab-ce
-    - master@gitlab-org/gitlab-ee
-    - tags
+  rules:
+    - project: gitlab-org/gitlab-ce
+      branch: master
+    - project: gitlab-org/gitlab-ee
+      branch: master
+    - tags: /.*/
 
 gitlab_git_test:
   <<: *dedicated-runner
@@ -987,8 +1011,9 @@ no_ee_check:
   cache: {}
   script:
     - scripts/no-ee-check
-  only:
-    - /.+/@gitlab-org/gitlab-ce
+  rules:
+    - project: gitlab-org/gitlab-ce
+      branch: /.*/
 
 # GitLab Review apps
 .review-build-cng-base: &review-build-cng-base
