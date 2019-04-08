@@ -13,4 +13,4 @@ globals:
   preloadFixtures: false
   setFixtures: false
 rules:
-  jest/no-identical-title: error
+  jest/valid-describe: error
