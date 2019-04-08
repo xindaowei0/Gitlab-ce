@@ -84,7 +84,7 @@ To set up a mirror from GitLab to GitHub, you need to follow these steps:
 1. Fill in **Password** field with your GitHub personal access token.
 1. Click the **Mirror repository** button.
 
-The mirrored repository will be listed. For example, `https://*****:*****@github.com/<your_github_group>/<your_github_project>.git`. 
+The mirrored repository will be listed. For example, `https://*****:*****@github.com/<your_github_group>/<your_github_project>.git`.
 
 The repository will push soon. To force a push, click the appropriate button.
 
@@ -138,13 +138,20 @@ upstream and GitLab will no longer automatically update this branch to prevent a
 
 ### How it works
 
-Once you activate the pull mirroring feature, the mirror will be inserted into a queue. A scheduler
-will start every minute and schedule a fixed number of mirrors for update, based on the configured maximum capacity.
+Once you activate the pull mirroring feature, the mirror will be inserted into a Sidekiq queue.
 
-If the mirror updates successfully, it will be enqueued once again with a small backoff period.
+Sidekiq will:
 
-If the mirror fails (for example, a branch diverged from upstream), the project's backoff period is
-increased each time it fails, up to a maximum amount of time.
+- Start every minute to process the queue.
+- Schedule a fixed number of mirrors for update, based on the capacity available to Sidekiq.
+
+For GitLab.com, see [GitLab.com Sidekiq settings](../user/gitlab_com/index.md#sidekiq).
+
+If the mirror:
+
+- Updates successfully, it will be enqueued once again with a small backoff period.
+- Fails (for example, a branch diverged from upstream), the project's backoff period is
+  increased each time it fails, up to a maximum amount of time.
 
 ### SSH authentication
 
