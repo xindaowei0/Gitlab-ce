@@ -7,7 +7,12 @@ module Clusters
         return unless app.scheduled?
 
         app.make_updating!
+        patch
+      end
 
+      private
+
+      def patch
         helm_api.update(update_command)
 
         ClusterWaitForAppInstallationWorker.perform_in(

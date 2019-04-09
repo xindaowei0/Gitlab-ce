@@ -7,6 +7,12 @@ module Clusters
         return unless app.scheduled?
 
         app.make_installing!
+        install
+      end
+
+      private
+
+      def install
         helm_api.install(install_command)
 
         ClusterWaitForAppInstallationWorker.perform_in(
