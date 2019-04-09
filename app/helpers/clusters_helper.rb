@@ -21,7 +21,8 @@ module ClustersHelper
     !cluster.provider.legacy_abac?
   end
 
+  # EE overrides this
   def show_cluster_health_graphs?
-    @cluster.project_type? && @cluster.project.feature_available?(:cluster_health)
+    false
   end
 end
