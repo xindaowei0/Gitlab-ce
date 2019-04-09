@@ -20,4 +20,8 @@ module ClustersHelper
 
     !cluster.provider.legacy_abac?
   end
+
+  def show_cluster_health_graphs?
+    @cluster.project_type? && @cluster.project.feature_available?(:cluster_health)
+  end
 end
