@@ -24,7 +24,7 @@ module Clusters
         app.make_errored!("Kubernetes error: #{e.error_code}")
       rescue StandardError => e
         log_error(e)
-        app.make_errored!("Can't start upgrade process.")
+        app.make_errored!('Failed to upgrade.')
       end
     end
   end
