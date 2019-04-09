@@ -13,7 +13,9 @@ class Groups::LabelsController < Groups::ApplicationController
     respond_to do |format|
       format.html do
         @labels = GroupLabelsFinder
-          .new(current_user, @group, params.merge(sort: sort)).execute
+          .new(current_user, @group, params.merge(sort: sort)).execute.map do |label|
+            label.present(issuable_subject: @group)
+        end
       end
       format.json do
         render json: LabelSerializer.new.represent_appearance(available_labels)

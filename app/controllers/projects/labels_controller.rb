@@ -15,8 +15,13 @@ class Projects::LabelsController < Projects::ApplicationController
   respond_to :js, :html
 
   def index
-    @prioritized_labels = @available_labels.prioritized(@project)
-    @labels = @available_labels.unprioritized(@project).page(params[:page])
+    @prioritized_labels = @available_labels.prioritized(@project).map do |label|
+      label.present(issuable_subject: @project)
+    end
+
+    @labels = @available_labels.unprioritized(@project).page(params[:page]).map do |label|
+      label.present(issuable_subject: @project)
+    end
 
     respond_to do |format|
       format.html
