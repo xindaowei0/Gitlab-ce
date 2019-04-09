@@ -30,11 +30,11 @@ the `pushes_since_gc` value is 200 a `git gc` will be run.
   `git add`.
 - `git repack` ([man page][man-repack]) re-organize existing packs into a single, more efficient pack.
 
-You can find this option under your **[Project] > Edit Project**.
+You can find this option under your **[Project] > General Settings**.
 
 ---
 
-![Housekeeping settings](img/housekeeping_settings.png)
+![Housekeeping settings](img/settings_run_housekeeping.png)
 
 [ce-2371]: https://gitlab.com/gitlab-org/gitlab-ce/merge_requests/2371 "Housekeeping merge request"
 [man-gc]: https://www.kernel.org/pub/software/scm/git/docs/git-gc.html "git gc man page"
