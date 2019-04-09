@@ -643,6 +643,36 @@ describe NotificationService, :mailer do
     end
   end
 
+  describe 'Project settings have priority over group settings if available' do
+    let(:group) { create(:group) }
+    let(:project) { create(:project, :public, namespace: group) }
+    let(:another_project) { create(:project, :public, namespace: group) }
+    let(:issue) { create :issue, project: project, assignees: [assignee], description: '' }
+
+    let(:maintainer) { create(:user, username: 'maintainer') }
+    let(:user1) { create(:user, username: 'user_with_project_and_custom_setting') }
+
+    before do
+      project.update(namespace_id: group.id)
+      project.add_maintainer(maintainer)
+      project.save
+
+      reset_delivered_emails!
+
+      create_notification_setting(user1, project, :participating)
+    end
+
+    [nil, true].each do |new_issue_value|
+      value_caption = new_issue_value.nil? ? 'nil' : new_issue_value
+      it "does not send an email to user1 when a new issue is created and new_issue is set to #{value_caption}" do
+        update_custom_notification(:new_issue, user1, resource: group, value: new_issue_value)
+
+        notification.new_issue(issue, maintainer)
+        should_not_email(user1)
+      end
+    end
+  end
+
   describe 'Issues' do
     let(:group) { create(:group) }
     let(:project) { create(:project, :public, namespace: group) }
@@ -660,7 +690,7 @@ describe NotificationService, :mailer do
     end
 
     describe '#new_issue' do
-      it do
+      it 'notifies the expected users' do
         notification.new_issue(issue, @u_disabled)
 
         should_email(assignee)
@@ -1639,7 +1669,7 @@ describe NotificationService, :mailer do
     end
 
     describe '#project_was_moved' do
-      it do
+      it 'notifies the expected users' do
         notification.project_was_moved(project, "gitlab/gitlab")
 
         should_email(@u_watcher)
