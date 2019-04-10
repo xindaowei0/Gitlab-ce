@@ -176,6 +176,10 @@ module Clusters
     end
     alias_method :group, :first_group
 
+    def instance
+      InstanceClusterable.new if instance_type?
+    end
+
     def kubeclient
       platform_kubernetes.kubeclient if kubernetes?
     end
