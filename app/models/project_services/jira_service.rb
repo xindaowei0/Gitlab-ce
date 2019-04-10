@@ -213,8 +213,8 @@ class JiraService < IssueTrackerService
   end
 
   def add_issue_solved_comment(issue, commit_id, commit_url)
-    link_title   = s_("JiraService|Solved by commit %{commit_id}.") % { commit_id: commit_id }
-    comment      = s_("JiraService|Issue solved with [%{commit_id}|%{commit_url}].") % { commit_id: commit_id, commit_url: commit_url }
+    link_title   = s_("JiraService|Solved by commit %{commit_id}.") % { commit_id: commit_id }
+    comment      = s_("JiraService|Issue solved with [%{commit_id}|%{commit_url}].") % { commit_id: commit_id, commit_url: commit_url }
     link_props   = build_remote_link_props(url: commit_url, title: link_title, resolved: true)
     send_message(issue, comment, link_props)
   end
