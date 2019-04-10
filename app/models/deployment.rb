@@ -42,8 +42,16 @@ class Deployment < ApplicationRecord
       deployment.finished_at = Time.now
     end
 
+    after_transition any => [:success, :failed, :canceled] do |deployment|
+      deployment.run_after_commit do
+        # Do it here?  Because we want to fire for any finished deployment, regardless of success?
+        Deployments::FinishedWorker.perform_async(id)
+      end
+    end
+
     after_transition any => :success do |deployment|
       deployment.run_after_commit do
+        # Here is interesting too, but this would only be for successful deployments
         Deployments::SuccessWorker.perform_async(id)
       end
     end

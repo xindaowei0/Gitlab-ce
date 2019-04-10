@@ -62,6 +62,7 @@ module ServiceParams
     :url,
     :user_key,
     :username,
+    :environment,
     :webhook
   ].freeze
 

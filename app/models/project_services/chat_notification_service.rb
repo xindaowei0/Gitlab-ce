@@ -7,7 +7,7 @@ class ChatNotificationService < Service
 
   default_value_for :category, 'chat'
 
-  prop_accessor :webhook, :username, :channel
+  prop_accessor :webhook, :username, :channel, :environment
   boolean_accessor :notify_only_broken_pipelines, :notify_only_default_branch
 
   validates :webhook, presence: true, public_url: true, if: :activated?
@@ -33,7 +33,7 @@ class ChatNotificationService < Service
 
   def self.supported_events
     %w[push issue confidential_issue merge_request note confidential_note tag_push
-       pipeline wiki_page]
+       pipeline wiki_page deployment]
   end
 
   def fields
@@ -44,6 +44,7 @@ class ChatNotificationService < Service
     [
       { type: 'text', name: 'webhook', placeholder: "e.g. #{webhook_placeholder}", required: true },
       { type: 'text', name: 'username', placeholder: 'e.g. GitLab' },
+      { type: 'text', name: 'environment', placeholder: 'e.g. production' },
       { type: 'checkbox', name: 'notify_only_broken_pipelines' },
       { type: 'checkbox', name: 'notify_only_default_branch' }
     ]
@@ -72,6 +73,7 @@ class ChatNotificationService < Service
     opts = {}
     opts[:channel] = channel_name if channel_name
     opts[:username] = username if username
+    opts[:environment] = environment if environment
 
     return false unless notify(message, opts)
 
@@ -122,7 +124,14 @@ class ChatNotificationService < Service
       ChatMessage::PipelineMessage.new(data) if should_pipeline_be_notified?(data)
     when "wiki_page"
       ChatMessage::WikiPageMessage.new(data)
+    when "deployment"
+      ChatMessage::DeploymentMessage.new(data) if notify_for_environment?(data)
     end
+  end
+
+  def notify_for_environment?(data)
+    # check environment
+    true
   end
 
   def get_channel_field(event)
