@@ -1,0 +1,5 @@
+---
+title: Implement commands to uninstall a cluster application, and to remove Helm (Tiller)
+merge_request: 27348
+author:
+type: other
