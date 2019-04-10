@@ -9,7 +9,8 @@ class Projects::Environments::PrometheusApiController < Projects::ApplicationCon
       environment,
       request.method,
       params[:proxy_path],
-      params.permit!
+      params.permit!,
+      context
     ).execute
 
     if result.nil?
@@ -30,6 +31,10 @@ class Projects::Environments::PrometheusApiController < Projects::ApplicationCon
   end
 
   private
+
+  def context
+    Gitlab::Prometheus::QueryVariables.call(environment)
+  end
 
   def environment
     @environment ||= project.environments.find(params[:id])

@@ -11,7 +11,7 @@ module Prometheus
     self.reactive_cache_lifetime = 1.minute
     self.reactive_cache_worker_finder = ->(_id, *args) { from_cache(*args) }
 
-    attr_accessor :proxyable, :method, :path, :params
+    attr_accessor :proxyable, :method, :path, :params, :context
 
     PROXY_SUPPORT = {
       'query' => {
@@ -39,7 +39,7 @@ module Prometheus
 
     # proxyable can be any model which responds to .prometheus_adapter
     # like Environment.
-    def initialize(proxyable, method, path, params)
+    def initialize(proxyable, method, path, params, context = {})
       @proxyable = proxyable
       @path = path
 
@@ -48,6 +48,7 @@ module Prometheus
       @params = filter_params(params, path).to_hash
 
       @method = method
+      @context = context
     end
 
     def id
@@ -57,6 +58,9 @@ module Prometheus
     def execute
       return cannot_proxy_response unless can_proxy?
       return no_prometheus_response unless can_query?
+
+      # Replace variables like ci_environment_slug
+      @params['query'] %= @context
 
       with_reactive_cache(*cache_key) do |result|
         result

@@ -14,6 +14,8 @@ describe Projects::Environments::PrometheusApiController do
 
   describe 'GET #proxy' do
     let(:prometheus_proxy_service) { instance_double(Prometheus::ProxyService) }
+    let(:context) { Gitlab::Prometheus::QueryVariables.call(environment) }
+
     let(:expected_params) do
       ActionController::Parameters.new(
         environment_params(
@@ -27,7 +29,7 @@ describe Projects::Environments::PrometheusApiController do
     context 'with valid requests' do
       before do
         allow(Prometheus::ProxyService).to receive(:new)
-          .with(environment, 'GET', 'query', expected_params)
+          .with(environment, 'GET', 'query', expected_params, context)
           .and_return(prometheus_proxy_service)
 
         allow(prometheus_proxy_service).to receive(:execute)
@@ -43,7 +45,7 @@ describe Projects::Environments::PrometheusApiController do
           get :proxy, params: environment_params
 
           expect(Prometheus::ProxyService).to have_received(:new)
-            .with(environment, 'GET', 'query', expected_params)
+            .with(environment, 'GET', 'query', expected_params, context)
           expect(response).to have_gitlab_http_status(:ok)
           expect(json_response).to eq(prometheus_json_body)
         end
