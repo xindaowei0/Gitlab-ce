@@ -19,11 +19,11 @@ module Gitlab
     def changes_refs
       return changes unless block_given?
 
-      changes.each do |change|
+      changes.each_with_index do |change, index|
         change.strip!
         oldrev, newrev, ref = change.split(' ')
 
-        yield oldrev, newrev, ref
+        yield oldrev, newrev, ref, index
       end
     end
 

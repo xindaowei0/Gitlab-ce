@@ -1,0 +1,5 @@
+---
+title: Process at most 4 pipelines during push
+merge_request:
+author:
+type: performance
