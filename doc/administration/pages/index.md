@@ -174,6 +174,10 @@ behavior:
 
 1. [Reconfigure GitLab][reconfigure].
 
+NOTE: **Note:**
+`inplace_chroot` option might not work with the other features, such as [Pages Access Control](#access-control).
+See more in [caveat section](https://gitlab.com/gitlab-org/gitlab-pages#caveats) for the limitations.
+
 ## Advanced configuration
 
 In addition to the wildcard domains, you can also have the option to configure
