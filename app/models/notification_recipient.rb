@@ -54,7 +54,7 @@ class NotificationRecipient
   end
 
   def maintainer?
-    @project.respond_to?(:team) && @project.team.maintainer?(user)
+    @project.respond_to?(:team) && @project.team.maintainers.include?(user)
   end
 
   def merge_participant?
