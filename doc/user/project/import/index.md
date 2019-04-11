@@ -38,7 +38,7 @@ The order of assets to migrate from a self-hosted instance to GitLab is the foll
 
 Keep in mind the limitations of our [import/export feature](../settings/import_export.md#exported-contents)
 
-You will still need to migrate you container registry over a series of docker pulls and pushes and re-run any CI pipelines to retrieve any build artifacts.
+You will still need to migrate your container registry over a series of docker pulls and pushes and re-run any CI pipelines to retrieve any build artifacts.
 
 ## Migrating between two self-hosted GitLab instances
 
@@ -47,5 +47,5 @@ perhaps from an old server to a new server for example, is to
 [back up the project](../../../raketasks/backup_restore.md),
 then restore it on the new server.
 
-In the event you are merging two GitLab instances together (for example both instances have existing date on them and one can't be wiped), 
+In the event of merging two GitLab instances together (for example, both instances have existing data on them and one can't be wiped), 
 refer to the instructions in [Migrating from self-hosted GitLab to GitLab.com](#migrating-from-self-hosted-gitlab-to-gitlabcom)
