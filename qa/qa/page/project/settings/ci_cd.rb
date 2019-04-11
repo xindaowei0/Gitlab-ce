@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 module QA # rubocop:disable Naming/FileName
   module Page
     module Project
