@@ -655,7 +655,7 @@ describe NotificationService, :mailer do
     before do
       project.update(namespace_id: group.id)
       project.add_maintainer(maintainer)
-      project.save
+      project.save!
 
       reset_delivered_emails!
 
@@ -678,6 +678,36 @@ describe NotificationService, :mailer do
       it 'does not send an email' do
         setting = user1.notification_settings_for(group)
         setting.level = :watch
+        setting.save!
+
+        notification.new_issue(issue, maintainer)
+        should_not_email(user1)
+      end
+    end
+
+    context 'custom on global, global on group' do
+      it 'does not send an email' do
+        setting = user1.notification_settings_for(nil)
+        setting.level = :custom
+        setting.save!
+
+        setting = user1.notification_settings_for(group)
+        setting.level = :global
+        setting.save!
+
+        notification.new_issue(issue, maintainer)
+        should_not_email(user1)
+      end
+    end
+
+    context 'watch on global, global on group' do
+      it 'does not send an email' do
+        setting = user1.notification_settings_for(nil)
+        setting.level = :watch
+        setting.save!
+
+        setting = user1.notification_settings_for(group)
+        setting.level = :global
         setting.save!
 
         notification.new_issue(issue, maintainer)
