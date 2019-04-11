@@ -25,10 +25,6 @@ RSpec.configure do |config|
     DatabaseCleaner.clean_with(:truncation)
   end
 
-  config.append_after(:context) do
-    DatabaseCleaner.clean_with(:deletion, cache_tables: false)
-  end
-
   config.before do
     setup_database_cleaner
     DatabaseCleaner.strategy = :transaction
