@@ -643,7 +643,7 @@ describe NotificationService, :mailer do
     end
   end
 
-  describe 'Project settings have priority over group settings if available' do
+  describe 'Participating project notification settings have priority over group and global settings if available' do
     let(:group) { create(:group) }
     let(:project) { create(:project, :public, namespace: group) }
     let(:another_project) { create(:project, :public, namespace: group) }
@@ -662,10 +662,23 @@ describe NotificationService, :mailer do
       create_notification_setting(user1, project, :participating)
     end
 
-    [nil, true].each do |new_issue_value|
-      value_caption = new_issue_value.nil? ? 'nil' : new_issue_value
-      it "does not send an email to user1 when a new issue is created and new_issue is set to #{value_caption}" do
-        update_custom_notification(:new_issue, user1, resource: group, value: new_issue_value)
+    context 'custom on group' do
+      [nil, true].each do |new_issue_value|
+        value_caption = new_issue_value.nil? ? 'nil' : new_issue_value
+        it "does not send an email to user1 when a new issue is created and new_issue is set to #{value_caption}" do
+          update_custom_notification(:new_issue, user1, resource: group, value: new_issue_value)
+
+          notification.new_issue(issue, maintainer)
+          should_not_email(user1)
+        end
+      end
+    end
+
+    context 'watch on group' do
+      it 'does not send an email' do
+        setting = user1.notification_settings_for(group)
+        setting.level = :watch
+        setting.save!
 
         notification.new_issue(issue, maintainer)
         should_not_email(user1)
