@@ -41,6 +41,7 @@ variables:
   KNAPSACK_RSPEC_SUITE_REPORT_PATH: knapsack/${CI_PROJECT_NAME}/rspec_report-master.json
   FLAKY_RSPEC_SUITE_REPORT_PATH: rspec_flaky/report-suite.json
   BUILD_ASSETS_IMAGE: "false"
+  LD_PRELOAD: /usr/lib/x86_64-linux-gnu/libeatmydata.so
 
 before_script:
   - bundle --version
