@@ -1,5 +1,9 @@
 # Pipelines for merge requests
 
+NOTE: **Note**:
+To use Merge Request Pipelines you have to have GitLab Runner 11.9 or higher
+installed. Anything lower used will cause the pipeline to fail.
+
 > [Introduced](https://gitlab.com/gitlab-org/gitlab-ce/issues/15310) in GitLab 11.6.
 
 Usually, when you create a new merge request, a pipeline runs with the
