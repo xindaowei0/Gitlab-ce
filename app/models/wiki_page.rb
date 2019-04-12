@@ -31,7 +31,8 @@ class WikiPage
     pages.each_with_object([]) do |page, grouped_pages|
       next grouped_pages << page unless page.directory.present?
 
-      directory = grouped_pages.find { |dir| dir.slug == page.directory }
+      directories = grouped_pages.select { |obj| obj.is_a?(WikiDirectory) }
+      directory = directories.find { |dir| dir.slug == page.directory }
 
       next directory.pages << page if directory
 
