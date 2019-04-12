@@ -61,14 +61,14 @@ class NotificationRecipient
     case notification_level
     when :disabled, nil
       false
+    when :mention
+      @type == :mention
+    when :participating
+      !excluded_participating_action? && (%i[watch mention].include?(@type) || participating?)
     when :custom
       custom_enabled? || @type == :mention || (@type == :participating && participating?)
     when :watch
       !excluded_watcher_action?
-    when :participating
-      !excluded_participating_action? && (%i[watch mention].include?(@type) || participating?)
-    when :mention
-      @type == :mention
     else
       false
     end
