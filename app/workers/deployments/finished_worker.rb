@@ -7,9 +7,8 @@ module Deployments
     queue_namespace :deployment
 
     def perform(deployment_id)
-      data = {object_kind: 'deployment'}
-
       Deployment.find_by(id: deployment_id).try do |deployment|
+        data = Gitlab::DataBuilder::Deployment.build(deployment)
         deployment.project.execute_services(data, :deployment_hooks)
       end
     end
