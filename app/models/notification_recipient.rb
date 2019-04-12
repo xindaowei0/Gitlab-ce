@@ -53,10 +53,6 @@ class NotificationRecipient
     @target.respond_to?(:participants) && @target.participants.include?(user)
   end
 
-  def maintainer?
-    @project.respond_to?(:team) && @project.team.maintainers.include?(user)
-  end
-
   def merge_participant?
     @target.respond_to?(:merge_participants) && @target.merge_participants.include?(user)
   end
@@ -70,7 +66,7 @@ class NotificationRecipient
     when :watch
       !excluded_watcher_action?
     when :participating
-      !excluded_participating_action? && (@type == :mention || participating? || maintainer?)
+      !excluded_participating_action? && (%i[watch mention].include?(@type) || participating?)
     when :mention
       @type == :mention
     else
