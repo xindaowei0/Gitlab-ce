@@ -653,7 +653,6 @@ describe NotificationService, :mailer do
     let(:user1) { create(:user, username: 'user_with_project_and_custom_setting') }
 
     before do
-      project.update(namespace_id: group.id)
       project.add_maintainer(maintainer)
       project.save!
 
