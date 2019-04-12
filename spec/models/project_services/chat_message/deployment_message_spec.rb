@@ -12,7 +12,7 @@ describe ChatMessage::DeploymentMessage do
       id = deployable.id
 
       data = Gitlab::DataBuilder::Deployment.build(deployment)
-      message = ChatMessage::DeploymentMessage.new(data)
+      message = described_class.new(data)
 
       expect(message.pretext).to eq("Deploy to myenvironment succeeded (<#{job_url}|Job ##{id}>)")
     end
@@ -25,7 +25,7 @@ describe ChatMessage::DeploymentMessage do
         environment: 'production'
       }
 
-      message = ChatMessage::DeploymentMessage.new(data)
+      message = described_class.new(data)
 
       expect(message.pretext).to eq('Deploy to production succeeded (<http://example.com/jobs/2|Job #2>)')
     end
@@ -38,7 +38,7 @@ describe ChatMessage::DeploymentMessage do
         environment: 'production'
       }
 
-      message = ChatMessage::DeploymentMessage.new(data)
+      message = described_class.new(data)
 
       expect(message.pretext).to eq('Deploy to production failed (<http://example.com/jobs/2|Job #2>)')
     end
@@ -50,7 +50,7 @@ describe ChatMessage::DeploymentMessage do
         deployable_url: 'http://example.com/jobs/2',
         environment: 'production'
       }
-      message = ChatMessage::DeploymentMessage.new(data)
+      message = described_class.new(data)
 
       expect(message.pretext).to eq('Deploy to production canceled (<http://example.com/jobs/2|Job #2>)')
     end
@@ -63,7 +63,7 @@ describe ChatMessage::DeploymentMessage do
         environment: 'staging'
       }
 
-      message = ChatMessage::DeploymentMessage.new(data)
+      message = described_class.new(data)
 
       expect(message.pretext).to eq('Deploy to staging succeeded (<http://example.com/jobs/2|Job #2>)')
     end
@@ -76,7 +76,7 @@ describe ChatMessage::DeploymentMessage do
         environment: 'staging'
       }
 
-      message = ChatMessage::DeploymentMessage.new(data)
+      message = described_class.new(data)
 
       expect(message.pretext).to eq('Deploy to staging succeeded (<http://www.example.com/things/5|Job #5>)')
     end

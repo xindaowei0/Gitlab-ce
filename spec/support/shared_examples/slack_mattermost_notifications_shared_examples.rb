@@ -107,7 +107,7 @@ RSpec.shared_examples 'slack or mattermost notifications' do
     end
 
     it "calls Slack/Mattermost API for deployment events" do
-      deployment_event_data = {object_kind: 'deployment'}
+      deployment_event_data = { object_kind: 'deployment' }
 
       chat_service.execute(deployment_event_data)
 

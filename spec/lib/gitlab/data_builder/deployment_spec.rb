@@ -5,7 +5,7 @@ describe Gitlab::DataBuilder::Deployment do
     it 'returns the object kind for a deployment' do
       deployment = build(:deployment)
 
-      data = Gitlab::DataBuilder::Deployment.build(deployment)
+      data = described_class.build(deployment)
 
       expect(data[:object_kind]).to eq('deployment')
     end
@@ -16,7 +16,7 @@ describe Gitlab::DataBuilder::Deployment do
       deployable = deployment.deployable
       expected_url = Gitlab::Routing.url_helpers.project_job_url(deployable.project, deployable)
 
-      data = Gitlab::DataBuilder::Deployment.build(deployment)
+      data = described_class.build(deployment)
 
       expect(data[:status]).to eq('failed')
       expect(data[:environment]).to eq("somewhere")

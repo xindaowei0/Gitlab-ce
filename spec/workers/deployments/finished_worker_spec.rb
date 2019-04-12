@@ -23,7 +23,7 @@ describe Deployments::FinishedWorker do
     it 'does not execute an inactive service' do
       deployment = create(:deployment)
       project = deployment.project
-      service = create(:service, type: 'SlackService', project: project, deployment_events: true, active: false)
+      create(:service, type: 'SlackService', project: project, deployment_events: true, active: false)
 
       worker.perform(deployment.id)
 
