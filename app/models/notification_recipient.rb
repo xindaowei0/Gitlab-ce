@@ -70,9 +70,7 @@ class NotificationRecipient
     when :watch
       !excluded_watcher_action?
     when :participating
-      return false if excluded_participating_action?
-
-      @type == :mention || participating? || maintainer?
+      !excluded_participating_action? && (@type == :mention || participating? || maintainer?)
     when :mention
       @type == :mention
     else
