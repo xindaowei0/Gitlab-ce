@@ -14,7 +14,6 @@ describe Projects::Environments::PrometheusApiController do
 
   describe 'GET #proxy' do
     let(:prometheus_proxy_service) { instance_double(Prometheus::ProxyService) }
-    let(:context) { Gitlab::Prometheus::QueryVariables.call(environment) }
 
     let(:expected_params) do
       ActionController::Parameters.new(
@@ -27,9 +26,11 @@ describe Projects::Environments::PrometheusApiController do
     end
 
     context 'with valid requests' do
+      let(:service_result) { }
+
       before do
         allow(Prometheus::ProxyService).to receive(:new)
-          .with(environment, 'GET', 'query', expected_params, context)
+          .with(environment, 'GET', 'query', expected_params)
           .and_return(prometheus_proxy_service)
 
         allow(prometheus_proxy_service).to receive(:execute)
@@ -45,9 +46,35 @@ describe Projects::Environments::PrometheusApiController do
           get :proxy, params: environment_params
 
           expect(Prometheus::ProxyService).to have_received(:new)
-            .with(environment, 'GET', 'query', expected_params, context)
+            .with(environment, 'GET', 'query', expected_params)
           expect(response).to have_gitlab_http_status(:ok)
           expect(json_response).to eq(prometheus_json_body)
+        end
+      end
+
+      context 'with query variables' do
+        before do
+          expected_params[:query] = %{up{environment="#{environment.slug}"}}
+        end
+
+        it 'replaces variables with values' do
+          get :proxy, params: environment_params.merge(query: 'up{environment="%{ci_environment_slug}"}')
+
+          expect(Prometheus::ProxyService).to have_received(:new)
+            .with(environment, 'GET', 'query', expected_params)
+        end
+
+        context 'with nil query' do
+          before do
+            expected_params[:query] = ''
+          end
+
+          it 'does not raise error' do
+            get :proxy, params: environment_params.merge(query: nil)
+
+            expect(Prometheus::ProxyService).to have_received(:new)
+              .with(environment, 'GET', 'query', expected_params)
+          end
         end
       end
 

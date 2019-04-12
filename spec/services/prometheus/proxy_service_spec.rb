@@ -7,19 +7,17 @@ describe Prometheus::ProxyService do
 
   set(:project) { create(:project) }
   set(:environment) { create(:environment, project: project) }
-  let(:context) { Gitlab::Prometheus::QueryVariables.call(environment) }
 
   describe '#initialize' do
     let(:params) { ActionController::Parameters.new(query: '1').permit! }
 
     it 'initializes attributes' do
-      result = described_class.new(environment, 'GET', 'query', params, context)
+      result = described_class.new(environment, 'GET', 'query', params)
 
       expect(result.proxyable).to eq(environment)
       expect(result.method).to eq('GET')
       expect(result.path).to eq('query')
       expect(result.params).to eq('query' => '1')
-      expect(result.context).to eq(context)
     end
 
     it 'converts ActionController::Parameters into hash' do
@@ -43,7 +41,7 @@ describe Prometheus::ProxyService do
     let(:prometheus_adapter) { instance_double(PrometheusService) }
     let(:params) { ActionController::Parameters.new(query: '1').permit! }
 
-    subject { described_class.new(environment, 'GET', 'query', params, context) }
+    subject { described_class.new(environment, 'GET', 'query', params) }
 
     context 'when prometheus_adapter is nil' do
       before do
@@ -121,22 +119,6 @@ describe Prometheus::ProxyService do
 
           expect(result).to eq(nil)
         end
-      end
-    end
-
-    context 'with context variables' do
-      let(:params) { ActionController::Parameters.new(query: 'up{env="%{ci_environment_slug}"}').permit! }
-
-      before do
-        allow(environment).to receive(:prometheus_adapter)
-          .and_return(prometheus_adapter)
-        allow(prometheus_adapter).to receive(:can_query?).and_return(true)
-      end
-
-      it 'replaces with context values' do
-        subject.execute
-
-        expect(subject.params['query']).to eq("up{env=\"#{environment.slug}\"}")
       end
     end
 

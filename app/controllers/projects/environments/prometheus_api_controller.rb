@@ -5,12 +5,13 @@ class Projects::Environments::PrometheusApiController < Projects::ApplicationCon
   before_action :environment
 
   def proxy
+    params[:query] = substitute_query_variables(params[:query])
+
     result = Prometheus::ProxyService.new(
       environment,
       request.method,
       params[:proxy_path],
-      params.permit!,
-      context
+      params.permit!
     ).execute
 
     if result.nil?
@@ -32,7 +33,13 @@ class Projects::Environments::PrometheusApiController < Projects::ApplicationCon
 
   private
 
-  def context
+  def substitute_query_variables(str)
+    return unless str
+
+    str % query_context
+  end
+
+  def query_context
     Gitlab::Prometheus::QueryVariables.call(environment)
   end
 
