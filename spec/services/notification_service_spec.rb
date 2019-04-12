@@ -675,9 +675,7 @@ describe NotificationService, :mailer do
 
     context 'watch on group' do
       it 'does not send an email' do
-        setting = user1.notification_settings_for(group)
-        setting.level = :watch
-        setting.save!
+        user1.notification_settings_for(group).update!(level: :watch)
 
         notification.new_issue(issue, maintainer)
         should_not_email(user1)
@@ -686,13 +684,9 @@ describe NotificationService, :mailer do
 
     context 'custom on global, global on group' do
       it 'does not send an email' do
-        setting = user1.notification_settings_for(nil)
-        setting.level = :custom
-        setting.save!
+        user1.notification_settings_for(nil).update!(level: :custom)
 
-        setting = user1.notification_settings_for(group)
-        setting.level = :global
-        setting.save!
+        user1.notification_settings_for(group).update!(level: :global)
 
         notification.new_issue(issue, maintainer)
         should_not_email(user1)
@@ -701,13 +695,9 @@ describe NotificationService, :mailer do
 
     context 'watch on global, global on group' do
       it 'does not send an email' do
-        setting = user1.notification_settings_for(nil)
-        setting.level = :watch
-        setting.save!
+        user1.notification_settings_for(nil).update!(level: :watch)
 
-        setting = user1.notification_settings_for(group)
-        setting.level = :global
-        setting.save!
+        user1.notification_settings_for(group).update!(level: :global)
 
         notification.new_issue(issue, maintainer)
         should_not_email(user1)
