@@ -45,18 +45,6 @@ class NotificationRecipient
     true
   end
 
-  def participating?
-    participant? || merge_participant?
-  end
-
-  def participant?
-    @target.respond_to?(:participants) && @target.participants.include?(user)
-  end
-
-  def merge_participant?
-    @target.respond_to?(:merge_participants) && @target.merge_participants.include?(user)
-  end
-
   def suitable_notification_level?
     case notification_level
     when :mention
