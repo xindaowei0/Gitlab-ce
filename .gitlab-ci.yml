@@ -78,8 +78,9 @@ stages:
 
 .use-pg: &use-pg
   services:
-    - postgres:9.6
-    - redis:alpine
+    - name: postgres:9.6
+      command: ["postgres", "-c", "fsync=off"]
+    - name: redis:alpine
 
 .use-pg-10: &use-pg-10
   services:
