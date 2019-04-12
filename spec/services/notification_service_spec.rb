@@ -663,7 +663,7 @@ describe NotificationService, :mailer do
 
     context 'custom on group' do
       [nil, true].each do |new_issue_value|
-        value_caption = new_issue_value.nil? ? 'nil' : new_issue_value
+        value_caption = new_issue_value || 'nil'
         it "does not send an email to user1 when a new issue is created and new_issue is set to #{value_caption}" do
           update_custom_notification(:new_issue, user1, resource: group, value: new_issue_value)
 
