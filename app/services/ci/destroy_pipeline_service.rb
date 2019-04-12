@@ -7,7 +7,7 @@ module Ci
 
       pipeline.destroy!
 
-      Gitlab::Cache::Ci::ProjectPipelineStatus.new(pipeline.project).delete_from_cache
+      Ci::ExpirePipelineCacheService.new(pipeline).execute
     end
   end
 end
