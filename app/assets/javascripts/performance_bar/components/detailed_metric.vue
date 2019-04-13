@@ -59,7 +59,10 @@ export default {
             <td>
               <strong>{{ item.duration }}ms</strong>
             </td>
-            <td v-for="key in keys" :key="key" class="break-word">{{ item[key] }}</td>
+            <td v-for="key in keys" :key="key" class="break-word">
+              <div v-if="Array.isArray(item[key])"><pre class="array">{{ item[key] }}</pre></div>
+              <div v-else class="break-word">{{ item[key] }}</div>
+            </td>
           </tr>
         </template>
         <template v-else>
