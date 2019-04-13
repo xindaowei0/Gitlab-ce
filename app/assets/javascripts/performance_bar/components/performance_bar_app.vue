@@ -40,7 +40,7 @@ export default {
       metric: 'gitaly',
       header: 'Gitaly calls',
       details: 'details',
-      keys: ['feature', 'request'],
+      keys: ['feature', 'request', 'backtrace'],
     },
   ],
   simpleMetrics: ['redis'],

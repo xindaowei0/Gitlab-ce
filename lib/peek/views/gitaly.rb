@@ -31,7 +31,8 @@ module Peek
         pretty_request = call[:request]&.reject { |k, v| v.blank? }.to_h.pretty_inspect
 
         call.merge(duration: (call[:duration] * 1000).round(3),
-                   request: pretty_request || {})
+                   request: pretty_request || {},
+                   backtrace: call[:backtrace])
       end
 
       def formatted_duration
