@@ -644,18 +644,14 @@ describe NotificationService, :mailer do
   end
 
   describe 'Participating project notification settings have priority over group and global settings if available' do
-    let(:group) { create(:group) }
+    let!(:group) { create(:group) }
+    let!(:maintainer) { group.add_owner(create(:user, username: 'maintainer')).user }
+    let!(:user1) { group.add_developer(create(:user, username: 'user_with_project_and_custom_setting')).user }
+
     let(:project) { create(:project, :public, namespace: group) }
-    let(:another_project) { create(:project, :public, namespace: group) }
     let(:issue) { create :issue, project: project, assignees: [assignee], description: '' }
 
-    let(:maintainer) { create(:user, username: 'maintainer') }
-    let(:user1) { create(:user, username: 'user_with_project_and_custom_setting') }
-
     before do
-      project.add_maintainer(maintainer)
-      project.save!
-
       reset_delivered_emails!
 
       create_notification_setting(user1, project, :participating)
