@@ -1,0 +1,1046 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Resizable Chart Container Pagination renders 1 item on page 7 with page eize of 2 and 13 total items 1`] = `
+<div>
+  <div
+    class="row-content-block second-block d-sm-flex justify-content-between"
+  >
+     
+    <glsearchboxbytype-stub
+      class="mt-3 mt-sm-0"
+      value=""
+    />
+  </div>
+    
+  <ul
+    class="list-group list-group-flush list-unstyled"
+  >
+    <li>
+      <div
+        class="slot"
+      >
+        <span
+          class="item"
+        >
+          Item Name: thud
+        </span>
+      </div>
+    </li>
+  </ul>
+   
+  <paginationlinks-stub
+    change="function () { [native code] }"
+    class="d-flex justify-content-center prepend-top-default"
+    pageinfo="[object Object]"
+  />
+   
+  <!---->
+   
+  <!---->
+</div>
+`;
+
+exports[`Resizable Chart Container Pagination renders 3 items on page 2 with default page size of 10 and 13 total items 1`] = `
+<div>
+  <div
+    class="row-content-block second-block d-sm-flex justify-content-between"
+  >
+     
+    <glsearchboxbytype-stub
+      class="mt-3 mt-sm-0"
+      value=""
+    />
+  </div>
+    
+  <ul
+    class="list-group list-group-flush list-unstyled"
+  >
+    <li>
+      <div
+        class="slot"
+      >
+        <span
+          class="item"
+        >
+          Item Name: xyzzy
+        </span>
+      </div>
+    </li>
+    <li>
+      <div
+        class="slot"
+      >
+        <span
+          class="item"
+        >
+          Item Name: plugh
+        </span>
+      </div>
+    </li>
+    <li>
+      <div
+        class="slot"
+      >
+        <span
+          class="item"
+        >
+          Item Name: thud
+        </span>
+      </div>
+    </li>
+  </ul>
+   
+  <paginationlinks-stub
+    change="function () { [native code] }"
+    class="d-flex justify-content-center prepend-top-default"
+    pageinfo="[object Object]"
+  />
+   
+  <!---->
+   
+  <!---->
+</div>
+`;
+
+exports[`Resizable Chart Container Pagination renders 5 items on page 1 for a page size of 5, 13 total itmes and renders pagination 1`] = `
+<div>
+  <div
+    class="row-content-block second-block d-sm-flex justify-content-between"
+  >
+     
+    <div
+      class="position-relative ms-no-clear mt-3 mt-sm-0"
+      data-v-409eac79=""
+    >
+      <input
+        aria-label="Search"
+        class="pl-5 form-control"
+        data-v-409eac79=""
+        id="__BVID__59"
+        placeholder="Search"
+        type="text"
+        value=""
+      />
+       
+      <div
+        class="pl-2 pr-2 position-left-0 position-absolute position-top-0 h-100 d-flex align-items-center text-muted"
+        data-v-409eac79=""
+      >
+        <i
+          aria-hidden="true"
+          class="fa fa-search"
+          data-v-409eac79=""
+        />
+      </div>
+       
+      <div
+        class="pr-2 pl-2 position-right-0 position-absolute position-top-0 h-100 d-flex align-items-center text-muted"
+        data-v-409eac79=""
+        style="display: none;"
+      >
+        <span
+          class="loading-container text-center"
+          data-v-409eac79=""
+          style="display: none;"
+        >
+          <span
+            aria-hidden="true"
+            aria-label="Loading"
+            class="spinner"
+          />
+        </span>
+         
+        <i
+          aria-hidden="true"
+          class="fa fa-times fa-lg cursor-pointer"
+          data-original-title="Clear"
+          data-v-409eac79=""
+          style="display: none;"
+          title=""
+        />
+      </div>
+    </div>
+  </div>
+    
+  <ul
+    class="list-group list-group-flush list-unstyled"
+  >
+    <li>
+      <div
+        class="slot"
+      >
+        <span
+          class="item"
+        >
+          Item Name: foo
+        </span>
+      </div>
+    </li>
+    <li>
+      <div
+        class="slot"
+      >
+        <span
+          class="item"
+        >
+          Item Name: bar
+        </span>
+      </div>
+    </li>
+    <li>
+      <div
+        class="slot"
+      >
+        <span
+          class="item"
+        >
+          Item Name: baz
+        </span>
+      </div>
+    </li>
+    <li>
+      <div
+        class="slot"
+      >
+        <span
+          class="item"
+        >
+          Item Name: qux
+        </span>
+      </div>
+    </li>
+    <li>
+      <div
+        class="slot"
+      >
+        <span
+          class="item"
+        >
+          Item Name: quux
+        </span>
+      </div>
+    </li>
+  </ul>
+   
+  <ul
+    aria-disabled="false"
+    aria-label="Pagination"
+    class="gl-pagination d-flex justify-content-center prepend-top-default pagination b-pagination pagination-md"
+    first-text="« First"
+    last-text="Last »"
+    next-text="Next"
+    prev-text="Prev"
+    role="menubar"
+  >
+    <!---->
+    <li
+      aria-hidden="true"
+      class="page-item disabled"
+      role="none presentation"
+    >
+      <span
+        class="page-link"
+      >
+        Prev
+      </span>
+    </li>
+    <!---->
+    <li
+      class="page-item active"
+      role="none presentation"
+    >
+      <a
+        aria-checked="true"
+        aria-label="Goto page 1"
+        aria-posinset="1"
+        aria-setsize="3"
+        class="page-link btn-primary"
+        href="#"
+        role="menuitemradio"
+        tabindex="0"
+        target="_self"
+      >
+        1
+      </a>
+    </li>
+    <li
+      class="page-item"
+      role="none presentation"
+    >
+      <a
+        aria-checked="false"
+        aria-label="Goto page 2"
+        aria-posinset="2"
+        aria-setsize="3"
+        class="page-link"
+        href="#"
+        role="menuitemradio"
+        tabindex="-1"
+        target="_self"
+      >
+        2
+      </a>
+    </li>
+    <li
+      class="page-item"
+      role="none presentation"
+    >
+      <a
+        aria-checked="false"
+        aria-label="Goto page 3"
+        aria-posinset="3"
+        aria-setsize="3"
+        class="page-link"
+        href="#"
+        role="menuitemradio"
+        tabindex="-1"
+        target="_self"
+      >
+        3
+      </a>
+    </li>
+    <!---->
+    <li
+      class="page-item"
+      role="none presentation"
+    >
+      <a
+        aria-label="Goto next page"
+        class="page-link"
+        href="#"
+        role="menuitem"
+        tabindex="-1"
+        target="_self"
+      >
+        <span
+          aria-hidden="true"
+        >
+          Next
+        </span>
+      </a>
+    </li>
+    <!---->
+  </ul>
+   
+  <!---->
+   
+  <!---->
+</div>
+`;
+
+exports[`Resizable Chart Container Pagination renders 10 items for a default page size of 10, 13 total and renders pagination 1`] = `
+<div>
+  <div
+    class="row-content-block second-block d-sm-flex justify-content-between"
+  >
+     
+    <div
+      class="position-relative ms-no-clear mt-3 mt-sm-0"
+      data-v-409eac79=""
+    >
+      <input
+        aria-label="Search"
+        class="pl-5 form-control"
+        data-v-409eac79=""
+        id="__BVID__40"
+        placeholder="Search"
+        type="text"
+        value=""
+      />
+       
+      <div
+        class="pl-2 pr-2 position-left-0 position-absolute position-top-0 h-100 d-flex align-items-center text-muted"
+        data-v-409eac79=""
+      >
+        <i
+          aria-hidden="true"
+          class="fa fa-search"
+          data-v-409eac79=""
+        />
+      </div>
+       
+      <div
+        class="pr-2 pl-2 position-right-0 position-absolute position-top-0 h-100 d-flex align-items-center text-muted"
+        data-v-409eac79=""
+        style="display: none;"
+      >
+        <span
+          class="loading-container text-center"
+          data-v-409eac79=""
+          style="display: none;"
+        >
+          <span
+            aria-hidden="true"
+            aria-label="Loading"
+            class="spinner"
+          />
+        </span>
+         
+        <i
+          aria-hidden="true"
+          class="fa fa-times fa-lg cursor-pointer"
+          data-original-title="Clear"
+          data-v-409eac79=""
+          style="display: none;"
+          title=""
+        />
+      </div>
+    </div>
+  </div>
+    
+  <ul
+    class="list-group list-group-flush list-unstyled"
+  >
+    <li>
+      <div
+        class="slot"
+      >
+        <span
+          class="item"
+        >
+          Item Name: foo
+        </span>
+      </div>
+    </li>
+    <li>
+      <div
+        class="slot"
+      >
+        <span
+          class="item"
+        >
+          Item Name: bar
+        </span>
+      </div>
+    </li>
+    <li>
+      <div
+        class="slot"
+      >
+        <span
+          class="item"
+        >
+          Item Name: baz
+        </span>
+      </div>
+    </li>
+    <li>
+      <div
+        class="slot"
+      >
+        <span
+          class="item"
+        >
+          Item Name: qux
+        </span>
+      </div>
+    </li>
+    <li>
+      <div
+        class="slot"
+      >
+        <span
+          class="item"
+        >
+          Item Name: quux
+        </span>
+      </div>
+    </li>
+    <li>
+      <div
+        class="slot"
+      >
+        <span
+          class="item"
+        >
+          Item Name: corge
+        </span>
+      </div>
+    </li>
+    <li>
+      <div
+        class="slot"
+      >
+        <span
+          class="item"
+        >
+          Item Name: grault
+        </span>
+      </div>
+    </li>
+    <li>
+      <div
+        class="slot"
+      >
+        <span
+          class="item"
+        >
+          Item Name: garply
+        </span>
+      </div>
+    </li>
+    <li>
+      <div
+        class="slot"
+      >
+        <span
+          class="item"
+        >
+          Item Name: waldo
+        </span>
+      </div>
+    </li>
+    <li>
+      <div
+        class="slot"
+      >
+        <span
+          class="item"
+        >
+          Item Name: fred
+        </span>
+      </div>
+    </li>
+  </ul>
+   
+  <ul
+    aria-disabled="false"
+    aria-label="Pagination"
+    class="gl-pagination d-flex justify-content-center prepend-top-default pagination b-pagination pagination-md"
+    first-text="« First"
+    last-text="Last »"
+    next-text="Next"
+    prev-text="Prev"
+    role="menubar"
+  >
+    <!---->
+    <li
+      aria-hidden="true"
+      class="page-item disabled"
+      role="none presentation"
+    >
+      <span
+        class="page-link"
+      >
+        Prev
+      </span>
+    </li>
+    <!---->
+    <li
+      class="page-item active"
+      role="none presentation"
+    >
+      <a
+        aria-checked="true"
+        aria-label="Goto page 1"
+        aria-posinset="1"
+        aria-setsize="2"
+        class="page-link btn-primary"
+        href="#"
+        role="menuitemradio"
+        tabindex="0"
+        target="_self"
+      >
+        1
+      </a>
+    </li>
+    <li
+      class="page-item"
+      role="none presentation"
+    >
+      <a
+        aria-checked="false"
+        aria-label="Goto page 2"
+        aria-posinset="2"
+        aria-setsize="2"
+        class="page-link"
+        href="#"
+        role="menuitemradio"
+        tabindex="-1"
+        target="_self"
+      >
+        2
+      </a>
+    </li>
+    <!---->
+    <li
+      class="page-item"
+      role="none presentation"
+    >
+      <a
+        aria-label="Goto next page"
+        class="page-link"
+        href="#"
+        role="menuitem"
+        tabindex="-1"
+        target="_self"
+      >
+        <span
+          aria-hidden="true"
+        >
+          Next
+        </span>
+      </a>
+    </li>
+    <!---->
+  </ul>
+   
+  <!---->
+   
+  <!---->
+</div>
+`;
+
+exports[`Resizable Chart Container Pagination renders 13 items for a default page size of 20, 13 total items, and does not render pagination 1`] = `
+<div>
+  <div
+    class="row-content-block second-block d-sm-flex justify-content-between"
+  >
+     
+    <div
+      class="position-relative ms-no-clear mt-3 mt-sm-0"
+      data-v-409eac79=""
+    >
+      <input
+        aria-label="Search"
+        class="pl-5 form-control"
+        data-v-409eac79=""
+        id="__BVID__50"
+        placeholder="Search"
+        type="text"
+        value=""
+      />
+       
+      <div
+        class="pl-2 pr-2 position-left-0 position-absolute position-top-0 h-100 d-flex align-items-center text-muted"
+        data-v-409eac79=""
+      >
+        <i
+          aria-hidden="true"
+          class="fa fa-search"
+          data-v-409eac79=""
+        />
+      </div>
+       
+      <div
+        class="pr-2 pl-2 position-right-0 position-absolute position-top-0 h-100 d-flex align-items-center text-muted"
+        data-v-409eac79=""
+        style="display: none;"
+      >
+        <span
+          class="loading-container text-center"
+          data-v-409eac79=""
+          style="display: none;"
+        >
+          <span
+            aria-hidden="true"
+            aria-label="Loading"
+            class="spinner"
+          />
+        </span>
+         
+        <i
+          aria-hidden="true"
+          class="fa fa-times fa-lg cursor-pointer"
+          data-original-title="Clear"
+          data-v-409eac79=""
+          style="display: none;"
+          title=""
+        />
+      </div>
+    </div>
+  </div>
+    
+  <ul
+    class="list-group list-group-flush list-unstyled"
+  >
+    <li>
+      <div
+        class="slot"
+      >
+        <span
+          class="item"
+        >
+          Item Name: foo
+        </span>
+      </div>
+    </li>
+    <li>
+      <div
+        class="slot"
+      >
+        <span
+          class="item"
+        >
+          Item Name: bar
+        </span>
+      </div>
+    </li>
+    <li>
+      <div
+        class="slot"
+      >
+        <span
+          class="item"
+        >
+          Item Name: baz
+        </span>
+      </div>
+    </li>
+    <li>
+      <div
+        class="slot"
+      >
+        <span
+          class="item"
+        >
+          Item Name: qux
+        </span>
+      </div>
+    </li>
+    <li>
+      <div
+        class="slot"
+      >
+        <span
+          class="item"
+        >
+          Item Name: quux
+        </span>
+      </div>
+    </li>
+    <li>
+      <div
+        class="slot"
+      >
+        <span
+          class="item"
+        >
+          Item Name: corge
+        </span>
+      </div>
+    </li>
+    <li>
+      <div
+        class="slot"
+      >
+        <span
+          class="item"
+        >
+          Item Name: grault
+        </span>
+      </div>
+    </li>
+    <li>
+      <div
+        class="slot"
+      >
+        <span
+          class="item"
+        >
+          Item Name: garply
+        </span>
+      </div>
+    </li>
+    <li>
+      <div
+        class="slot"
+      >
+        <span
+          class="item"
+        >
+          Item Name: waldo
+        </span>
+      </div>
+    </li>
+    <li>
+      <div
+        class="slot"
+      >
+        <span
+          class="item"
+        >
+          Item Name: fred
+        </span>
+      </div>
+    </li>
+    <li>
+      <div
+        class="slot"
+      >
+        <span
+          class="item"
+        >
+          Item Name: xyzzy
+        </span>
+      </div>
+    </li>
+    <li>
+      <div
+        class="slot"
+      >
+        <span
+          class="item"
+        >
+          Item Name: plugh
+        </span>
+      </div>
+    </li>
+    <li>
+      <div
+        class="slot"
+      >
+        <span
+          class="item"
+        >
+          Item Name: thud
+        </span>
+      </div>
+    </li>
+  </ul>
+   
+  <!---->
+   
+  <!---->
+   
+  <!---->
+</div>
+`;
+
+exports[`Resizable Chart Container Search states renders the custom empty search message when there are no search results 1`] = `
+<div>
+  <div
+    class="row-content-block second-block d-sm-flex justify-content-between"
+  >
+     
+    <glsearchboxbytype-stub
+      class="mt-3 mt-sm-0"
+      value=""
+    />
+  </div>
+    
+  <ul
+    class="list-group list-group-flush list-unstyled"
+  />
+   
+  <paginationlinks-stub
+    change="function () { [native code] }"
+    class="d-flex justify-content-center prepend-top-default"
+    pageinfo="[object Object]"
+  />
+   
+  <!---->
+   
+  <div
+    class="bs-callout bs-callout-warning mt-3 empty-search"
+  >
+    
+    Custom empty message
+  
+  </div>
+</div>
+`;
+
+exports[`Resizable Chart Container Search states renders the default empty search message when there are no search results 1`] = `
+<div>
+  <div
+    class="row-content-block second-block d-sm-flex justify-content-between"
+  >
+     
+    <glsearchboxbytype-stub
+      class="mt-3 mt-sm-0"
+      value=""
+    />
+  </div>
+    
+  <ul
+    class="list-group list-group-flush list-unstyled"
+  />
+   
+  <paginationlinks-stub
+    change="function () { [native code] }"
+    class="d-flex justify-content-center prepend-top-default"
+    pageinfo="[object Object]"
+  />
+   
+  <!---->
+   
+  <div
+    class="bs-callout bs-callout-warning mt-3 empty-search"
+  >
+    
+    There are currently no items that match.
+  
+  </div>
+</div>
+`;
+
+exports[`Resizable Chart Container Search states renders the list flitered by search results 1`] = `
+<div>
+  <div
+    class="row-content-block second-block d-sm-flex justify-content-between"
+  >
+     
+    <glsearchboxbytype-stub
+      class="mt-3 mt-sm-0"
+      value=""
+    />
+  </div>
+    
+  <ul
+    class="list-group list-group-flush list-unstyled"
+  >
+    <li>
+      <div
+        class="slot"
+      >
+        <span
+          class="item"
+        >
+          Item Name: bar
+        </span>
+      </div>
+    </li>
+    <li>
+      <div
+        class="slot"
+      >
+        <span
+          class="item"
+        >
+          Item Name: baz
+        </span>
+      </div>
+    </li>
+  </ul>
+   
+  <paginationlinks-stub
+    change="function () { [native code] }"
+    class="d-flex justify-content-center prepend-top-default"
+    pageinfo="[object Object]"
+  />
+   
+  <!---->
+   
+  <!---->
+</div>
+`;
+
+exports[`Resizable Chart Container Searchless states renders the list in an empty state 1`] = `
+<div>
+  <div
+    class="row-content-block second-block d-sm-flex justify-content-between"
+  >
+     
+    <glsearchboxbytype-stub
+      class="mt-3 mt-sm-0"
+      value=""
+    />
+  </div>
+    
+  <ul
+    class="list-group list-group-flush list-unstyled"
+  />
+   
+  <paginationlinks-stub
+    change="function () { [native code] }"
+    class="d-flex justify-content-center prepend-top-default"
+    pageinfo="[object Object]"
+  />
+   
+  <div
+    class="bs-callout bs-callout-warning mt-3 empty-message"
+  >
+    
+    There are currently no items.
+  
+  </div>
+   
+  <!---->
+</div>
+`;
+
+exports[`Resizable Chart Container Searchless states renders the list in an empty state with a custom empty message 1`] = `
+<div>
+  <div
+    class="row-content-block second-block d-sm-flex justify-content-between"
+  >
+     
+    <glsearchboxbytype-stub
+      class="mt-3 mt-sm-0"
+      value=""
+    />
+  </div>
+    
+  <ul
+    class="list-group list-group-flush list-unstyled"
+  />
+   
+  <paginationlinks-stub
+    change="function () { [native code] }"
+    class="d-flex justify-content-center prepend-top-default"
+    pageinfo="[object Object]"
+  />
+   
+  <div
+    class="bs-callout bs-callout-warning mt-3 empty-message"
+  >
+    
+    List is passed in empty
+  
+  </div>
+   
+  <!---->
+</div>
+`;
+
+exports[`Resizable Chart Container Searchless states renders the list with nested items 1`] = `
+<div>
+  <div
+    class="row-content-block second-block d-sm-flex justify-content-between"
+  >
+     
+    <glsearchboxbytype-stub
+      class="mt-3 mt-sm-0"
+      value=""
+    />
+  </div>
+    
+  <ul
+    class="list-group list-group-flush list-unstyled"
+  >
+    <li>
+      <div
+        class="slot"
+      >
+        <span
+          class="item"
+        >
+          Item Name: foo
+        </span>
+      </div>
+    </li>
+    <li>
+      <div
+        class="slot"
+      >
+        <span
+          class="item"
+        >
+          Item Name: bar
+        </span>
+      </div>
+    </li>
+  </ul>
+   
+  <paginationlinks-stub
+    change="function () { [native code] }"
+    class="d-flex justify-content-center prepend-top-default"
+    pageinfo="[object Object]"
+  />
+   
+  <!---->
+   
+  <!---->
+</div>
+`;

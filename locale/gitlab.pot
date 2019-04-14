@@ -6262,6 +6262,12 @@ msgstr ""
 msgid "Pages Domains"
 msgstr ""
 
+msgid "PaginatedList|There are currently no items that match."
+msgstr ""
+
+msgid "PaginatedList|There are currently no items."
+msgstr ""
+
 msgid "Pages getting started guide"
 msgstr ""
 
