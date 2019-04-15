@@ -62,6 +62,8 @@ it difficult to browse for the information you need and difficult to maintain up
 Instead, organize content by its subject (e.g. everything related to CI goes together)
 and cross-link between any related content.
 
+For more details, see the [Content](styleguide.md#content) section of the [Documentation Style Guide](styleguide.md).
+
 ### Location and naming of files
 
 Our goal is to have a clear hierarchical structure with meaningful URLs
