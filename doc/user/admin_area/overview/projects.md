@@ -16,7 +16,7 @@ Search or filter the list of projects, with the following options:
 
 Change the order in which projects are listed by clicking on the **Last updated** dropdown, and
 select the preferred order. In the same dropdown you can also include or exclude archived projects, 
-nd filter projects owned by yourself.
+and filter projects owned by yourself.
 
 You can combine these options to filter the list of projects. For example, click the **Public** tab,
 and use the **Filter by name...** box to select only those projects with "score" in their name.
