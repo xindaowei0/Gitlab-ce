@@ -10,7 +10,7 @@ updated.
 
 Search or filter the list of projects, with the following options:
 
-* Enter all or part of the projects' name in the **Filter by name...**.
+* Enter all or part of the projects' name in the **Filter by name...** input box.
 * Select the **Private**, **Internal**, or **Public** tab to list projects of that type.
 * Select or search for a specific Namespace by clicking on the **Namespace** dropdown.
 
