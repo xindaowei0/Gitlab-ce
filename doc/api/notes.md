@@ -2,7 +2,7 @@
 
 Notes are comments on snippets, issues or merge requests.
 
-Label events are in [resource label events](resource_label_events.md).
+This includes system notes, which are notes about changes to the object. (For instance, when a milestone changes, there will be a corresponding system note.) Label notes are not part of this API, but recorded as separate events in [resource label events](resource_label_events.md).
 
 ## Notes pagination
 
