@@ -73,15 +73,15 @@ module Gitlab
 
       def validate_unescaped_chars(errors, entry)
         if entry.msgid_contains_unescaped_chars?
-          errors << 'contains unescaped `%`, escape it using `%%`'
+          errors << _('contains unescaped `%`, escape it using `%%`')
         end
 
         if entry.plural_id_contains_unescaped_chars?
-          errors << 'plural id contains unescaped `%`, escape it using `%%`'
+          errors << _('plural id contains unescaped `%`, escape it using `%%`')
         end
 
         if entry.translations_contain_unescaped_chars?
-          errors << 'translation contains unescaped `%`, escape it using `%%`'
+          errors << _('translation contains unescaped `%`, escape it using `%%`')
         end
       end
 
@@ -97,15 +97,15 @@ module Gitlab
 
       def validate_newlines(errors, entry)
         if entry.msgid_has_multiple_lines?
-          errors << 'is defined over multiple lines, this breaks some tooling.'
+          errors << _('is defined over multiple lines, this breaks some tooling.')
         end
 
         if entry.plural_id_has_multiple_lines?
-          errors << 'plural is defined over multiple lines, this breaks some tooling.'
+          errors << _('plural is defined over multiple lines, this breaks some tooling.')
         end
 
         if entry.translations_have_multiple_lines?
-          errors << 'has translations defined over multiple lines, this breaks some tooling.'
+          errors << _('has translations defined over multiple lines, this breaks some tooling.')
         end
       end
 
@@ -241,11 +241,11 @@ module Gitlab
         unnamed_variables, named_variables = variables.partition { |name| unnamed_variable?(name) }
 
         if unnamed_variables.any? && named_variables.any?
-          errors << 'is combining named variables with unnamed variables'
+          errors << _('is combining named variables with unnamed variables')
         end
 
         if unnamed_variables.size > 1
-          errors << 'is combining multiple unnamed variables'
+          errors << _('is combining multiple unnamed variables')
         end
       end
 
@@ -273,7 +273,7 @@ module Gitlab
       end
 
       def validate_flags(errors, entry)
-        errors << "is marked #{entry.flag}" if entry.flag
+        errors << _('is marked %{entry_flag}') % { entry_flag: entry.flag } if entry.flag
       end
     end
   end
