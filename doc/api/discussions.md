@@ -2,6 +2,8 @@
 
 Discussions are set of related notes on snippets, issues, merge requests or commits.
 
+Label events are in [resource label events](resource_label_events.md).
+
 ## Discussions pagination
 
 By default, `GET` requests return 20 results at a time because the API results
