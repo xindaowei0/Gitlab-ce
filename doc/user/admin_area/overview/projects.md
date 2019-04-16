@@ -1,24 +1,19 @@
 # Projects
 
-The **Projects** page allows you to administer all projects in the GitLab instance.
+You can administer all projects in the GitLab instance from the Admin Area's **Projects** page.
 
 To access the Projects page, navigate to **Admin Area > Overview > Projects**.
 
-The Projects page has four tabs, **All**, **Private**, **Internal**, or **Public**, which list all
-respective projects. By default, all projects are listed, in reverse order of when they were last
-updated.
+By default, all projects are listed, in reverse order of when they were last
+updated. For each project, the name, namespace, description, and size is listed, also options to **Edit** or **Delete** it.
 
-Search or filter the list of projects, with the following options:
+Sort projects by **Name**, **Last created**, **Oldest created**, **Last updated**, **Oldest updated**, **Owner**, and choose to hide or show archived projects.
 
-* Enter all or part of the projects' name in the **Filter by name...** input box.
-* Select the **Private**, **Internal**, or **Public** tab to list projects of that type.
-* Select or search for a specific Namespace by clicking on the **Namespace** dropdown.
+Click the **All**, **Private**, **Internal**, or **Public** tab to list only projects of that criteria. 
 
-Change the order in which projects are listed by clicking on the **Last updated** dropdown, and
-select the preferred order. In the same dropdown you can also include or exclude archived projects, 
-nd filter projects owned by yourself.
+In the **Filter by name** field, type the project name you want to find, and GitLab will filter them for you as you type.
 
-You can combine these options to filter the list of projects. For example, click the **Public** tab,
-and use the **Filter by name...** box to select only those projects with "score" in their name.
+Click on the **Namespace** dropdown to filter only projects in the selected namespace.
 
-For each project you can either **Edit** or **Delete** it.
+You can combine the filter options. For example, click the **Public** tab,
+and enter `score` in the **Filter by name...** input box to list only public projects with `score` in their name.
