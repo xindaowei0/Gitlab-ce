@@ -6,6 +6,8 @@ import { s__, sprintf } from '../../locale';
 import eventHub from '../event_hub';
 import identicon from '../../vue_shared/components/identicon.vue';
 import loadingButton from '../../vue_shared/components/loading_button.vue';
+import UninstallApplicationButton from './uninstall_application_button.vue';
+
 import {
   APPLICATION_STATUS,
   REQUEST_SUBMITTED,
@@ -19,6 +21,7 @@ export default {
     identicon,
     TimeagoTooltip,
     GlLink,
+    UninstallApplicationButton,
   },
   props: {
     id: {
@@ -43,6 +46,11 @@ export default {
       default: null,
     },
     disabled: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
+    uninstallable: {
       type: Boolean,
       required: false,
       default: false,
@@ -357,12 +365,14 @@ export default {
         </div>
         <div class="btn-group table-action-buttons">
           <loading-button
+            v-if="!installed || !uninstallable"
             :loading="installButtonLoading"
             :disabled="disabled || installButtonDisabled"
             :label="installButtonLabel"
             class="js-cluster-application-install-button"
             @click="installClicked"
           />
+          <uninstall-application-button class="js-cluster-application-uninstall-button" v-if="installed && uninstallable" />
         </div>
       </div>
     </div>
