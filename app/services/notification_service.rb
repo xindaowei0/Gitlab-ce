@@ -415,7 +415,7 @@ class NotificationService
     return unless mailer.respond_to?(email_template)
 
     recipients ||= notifiable_users(
-      [pipeline.user], :watch,
+      [pipeline.user], :pipeline,
       custom_action: :"#{pipeline.status}_pipeline",
       target: pipeline
     ).map(&:notification_email)

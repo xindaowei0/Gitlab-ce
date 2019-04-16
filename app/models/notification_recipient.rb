@@ -5,10 +5,6 @@ class NotificationRecipient
 
   attr_reader :user, :type, :reason
   def initialize(user, type, **opts)
-    unless NotificationSetting.levels.key?(type) || type == :subscription
-      raise ArgumentError, "invalid type: #{type.inspect}"
-    end
-
     @custom_action = opts[:custom_action]
     @acting_user = opts[:acting_user]
     @target = opts[:target]
@@ -50,7 +46,7 @@ class NotificationRecipient
     when :mention
       @type == :mention
     when :participating
-      !excluded_participating_action? && %i[participating mention watch].include?(@type)
+      !excluded_participating_action? && %i[participating mention pipeline].include?(@type)
     when :custom
       custom_enabled? || %i[participating mention].include?(@type)
     when :watch
