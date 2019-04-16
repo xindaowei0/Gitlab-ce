@@ -2,7 +2,7 @@
 
 Discussions are set of related notes on snippets, issues, merge requests or commits.
 
-This includes system notes, which are notes about changes to the object. (For instance, when a milestone changes, there will be a corresponding system note.) Label notes are not part of this API, but recorded as separate events in [resource label events](resource_label_events.md).
+This includes system notes, which are notes about changes to the object (for example, when a milestone changes, there will be a corresponding system note). Label notes are not part of this API, but recorded as separate events in [resource label events](resource_label_events.md).
 
 ## Discussions pagination
 
