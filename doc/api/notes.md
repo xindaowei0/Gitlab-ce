@@ -2,6 +2,8 @@
 
 Notes are comments on snippets, issues or merge requests.
 
+Label events are in [resource label events](resource_label_events.md).
+
 ## Notes pagination
 
 By default, `GET` requests return 20 results at a time because the API results
