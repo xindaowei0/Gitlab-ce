@@ -953,7 +953,7 @@ import mixin from 'ee_else_ce/path/mixin';
     <li>element</li>
     <li>that is rendered</li>
     <li>in EE only</li>
-  </template>
+  </ul>
 ```
 
 ### Non Vue Files
@@ -961,20 +961,8 @@ For regular JS files, the approach is similar.
 
 1. We will keep using the [`ee_else_ce`](https://docs.gitlab.com/ee/development/ee_features.html#javascript-code-in-assetsjavascripts) helper, this means that EE only code should be inside the `ee/` folder.
   1. An EE file should be created with the EE only code, and it should extend the CE counterpart.
-1. For code inside functions that can't be extended, we will use an `if` statement with the `ifEE` helper
 
-##### Example:
 
-```javascript
-import { ifEE } from '~/lib/utils/common_utils'
-if (ifEE) {
-  $('.js-import-git-toggle-button').on('click', () => {
-    const $projectMirror = $('#project_mirror');
-
-    $projectMirror.attr('disabled', !$projectMirror.attr('disabled'));
-  });
-}
-```
 
 ## SCSS code in `assets/stylesheets`
 
