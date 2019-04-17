@@ -216,6 +216,7 @@ module Gitlab
       metadata['call_site'] = feature.to_s if feature
       metadata['gitaly-servers'] = address_metadata(remote_storage) if remote_storage
       metadata['x-gitlab-correlation-id'] = Gitlab::CorrelationId.current_id if Gitlab::CorrelationId.current_id
+      metadata['gitaly-session-id'] = session_id unless session_id.nil?
 
       metadata.merge!(server_feature_flags)
 
@@ -232,7 +233,13 @@ module Gitlab
       result
     end
 
-    SERVER_FEATURE_FLAGS = %w[].freeze
+    def self.session_id
+      return unless feature_enabled?('catfile-cache')
+
+      Gitlab::SafeRequestStore.store[:gitaly_session_id] ||= SecureRandom.uuid
+    end
+
+    SERVER_FEATURE_FLAGS = %w[catfile-cache].freeze
 
     def self.server_feature_flags
       SERVER_FEATURE_FLAGS.map do |f|
