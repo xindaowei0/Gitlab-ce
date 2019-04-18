@@ -58,7 +58,7 @@ describe API::Badges do
     end
   end
 
-  shared_examples 'GET /:sources/:id/badges/:badge_id' do |source_type|
+  shared_examples 'GET /:sources/:id/badges/:badge_id', :quarantine do |source_type|
     include_context 'source helpers'
 
     let(:source) { get_source(source_type) }
@@ -160,7 +160,7 @@ describe API::Badges do
     end
   end
 
-  shared_examples 'PUT /:sources/:id/badges/:badge_id' do |source_type|
+  shared_examples 'PUT /:sources/:id/badges/:badge_id', :quarantine do |source_type|
     include_context 'source helpers'
 
     let(:source) { get_source(source_type) }
@@ -213,7 +213,7 @@ describe API::Badges do
     end
   end
 
-  shared_examples 'DELETE /:sources/:id/badges/:badge_id' do |source_type|
+  shared_examples 'DELETE /:sources/:id/badges/:badge_id', :quarantine do |source_type|
     include_context 'source helpers'
 
     let(:source) { get_source(source_type) }
