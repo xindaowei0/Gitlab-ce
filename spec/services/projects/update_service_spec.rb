@@ -440,7 +440,7 @@ describe Projects::UpdateService do
     context 'when auto devops is set to instance setting' do
       before do
         project.create_auto_devops!(enabled: nil)
-        allow(project.auto_devops).to receive(:previous_changes).and_return('enabled' => true)
+        project.reload
       end
 
       context 'when auto devops is enabled system-wide' do
