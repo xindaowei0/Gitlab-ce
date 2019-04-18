@@ -32,10 +32,11 @@ RSpec.configure do |config|
   config.before do
     setup_database_cleaner
     DatabaseCleaner.strategy = :transaction
+    self.use_transactional_tests = false
   end
 
   config.before(:each, :js) do
-    DatabaseCleaner.strategy = :deletion, { except: deletion_except_tables, cache_tables: false }
+    self.use_transactional_tests = true
   end
 
   config.before(:each, :delete) do
@@ -47,10 +48,10 @@ RSpec.configure do |config|
   end
 
   config.before do
-    DatabaseCleaner.start
+    DatabaseCleaner.start unless self.use_transactional_tests
   end
 
   config.append_after do
-    DatabaseCleaner.clean
+    DatabaseCleaner.clean unless self.use_transactional_tests
   end
 end
