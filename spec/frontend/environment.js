@@ -1,7 +1,7 @@
 /* eslint-disable import/no-commonjs */
 
 const { ErrorWithStack } = require('jest-util');
-const JSDOMEnvironment = require('jest-environment-jsdom');
+const JSDOMEnvironment = require('jest-environment-jsdom-fourteen');
 
 class CustomEnvironment extends JSDOMEnvironment {
   constructor(config, context) {
