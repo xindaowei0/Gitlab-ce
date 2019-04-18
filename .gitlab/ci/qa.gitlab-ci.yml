@@ -1,6 +1,7 @@
 package-and-qa:
   image: ruby:2.5-alpine
   stage: test
+  when: manual
   before_script: []
   dependencies: []
   cache: {}
@@ -14,7 +15,6 @@ package-and-qa:
     - source ./scripts/review_apps/review-apps.sh
     - wait_for_job_to_be_done "gitlab:assets:compile"
     - ./scripts/trigger-build omnibus
-  when: manual
   only:
     - /.+/@gitlab-org/gitlab-ce
     - /.+/@gitlab-org/gitlab-ee
