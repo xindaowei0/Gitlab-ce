@@ -16,5 +16,16 @@ describe ImportExportUploader do
     it_behaves_like 'builds correct paths',
                     store_dir: %r[import_export_upload/import_file/],
                     upload_path: %r[import_export_upload/import_file/]
+
+    describe '#delete_tmp_dir' do
+      it 'deletes the cache dir if the CarrierWave cache ID matches' do
+        cache_id = CarrierWave.generate_cache_id
+
+        expect(FileUtils).to receive(:rm_rf)
+
+        subject.remember_cache_id(cache_id)
+        subject.delete_tmp_dir('dummy')
+      end
+    end
   end
 end
