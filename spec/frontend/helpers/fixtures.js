@@ -16,7 +16,10 @@ Did you run bin/rake karma:fixtures?`,
     );
   }
 
-  return fs.readFileSync(absolutePath, 'utf8');
+  console.time('fs.readFileSync');
+  const fileContent = fs.readFileSync(absolutePath, 'utf8');
+  console.timeEnd('fs.readFileSync');
+  return fileContent;
 }
 
 export const getJSONFixture = relativePath => JSON.parse(getFixture(relativePath));
@@ -26,11 +29,15 @@ export const resetHTMLFixture = () => {
 };
 
 export const setHTMLFixture = (htmlContent, resetHook = afterEach) => {
+  console.time('document.body.outerHTML');
   document.body.outerHTML = htmlContent;
+  console.timeEnd('document.body.outerHTML');
   resetHook(resetHTMLFixture);
 };
 
 export const loadHTMLFixture = (relativePath, resetHook = afterEach) => {
+  console.time('loadHTMLFixture');
   const fileContent = getFixture(relativePath);
   setHTMLFixture(fileContent, resetHook);
+  console.timeEnd('loadHTMLFixture');
 };
