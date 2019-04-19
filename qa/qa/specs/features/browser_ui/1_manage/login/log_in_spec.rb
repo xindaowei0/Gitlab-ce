@@ -13,7 +13,6 @@ module QA
 
         Page::Main::Menu.perform do |menu|
           menu.sign_out
-          expect(menu).not_to have_personal_area
         end
 
         Page::Main::Login.perform do |form|
