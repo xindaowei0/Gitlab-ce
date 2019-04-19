@@ -874,6 +874,7 @@ describe Ci::Build do
     context 'when transits to success' do
       before do
         allow(Deployments::SuccessWorker).to receive(:perform_async)
+        allow(Deployments::FinishedWorker).to receive(:perform_async)
         build.success!
       end
 
@@ -884,6 +885,7 @@ describe Ci::Build do
 
     context 'when transits to failed' do
       before do
+        allow(Deployments::FinishedWorker).to receive(:perform_async)
         build.drop!
       end
 
@@ -894,6 +896,7 @@ describe Ci::Build do
 
     context 'when transits to skipped' do
       before do
+        allow(Deployments::FinishedWorker).to receive(:perform_async)
         build.skip!
       end
 
@@ -904,6 +907,7 @@ describe Ci::Build do
 
     context 'when transits to canceled' do
       before do
+        allow(Deployments::FinishedWorker).to receive(:perform_async)
         build.cancel!
       end
 
