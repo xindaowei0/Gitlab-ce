@@ -1,6 +1,6 @@
 require 'spec_helper'
 
-describe 'Raw files', '(JavaScript fixtures)', type: :controller do
+describe Projects::RawController, '(JavaScript fixtures)', type: :controller do
   include JavaScriptFixturesHelpers
 
   let(:namespace) { create(:namespace, name: 'frontend-fixtures' )}
@@ -15,20 +15,33 @@ describe 'Raw files', '(JavaScript fixtures)', type: :controller do
   end
 
   it 'blob/notebook/basic.json' do |example|
-    blob = project.repository.blob_at('6d85bb69', 'files/ipython/basic.ipynb')
+    get_raw_file('6d85bb69', 'files/ipython/basic.ipynb')
 
-    store_frontend_fixture(blob.data, example.description)
+    store_frontend_fixture(response, example.description)
   end
 
   it 'blob/notebook/worksheets.json' do |example|
-    blob = project.repository.blob_at('6d85bb69', 'files/ipython/worksheets.ipynb')
+    get_raw_file('6d85bb69', 'files/ipython/worksheets.ipynb')
 
-    store_frontend_fixture(blob.data, example.description)
+    store_frontend_fixture(response, example.description)
   end
 
   it 'blob/notebook/math.json' do |example|
-    blob = project.repository.blob_at('93ee732', 'files/ipython/math.ipynb')
+    get_raw_file('93ee732', 'files/ipython/math.ipynb')
 
-    store_frontend_fixture(blob.data, example.description)
+    store_frontend_fixture(response, example.description)
+  end
+
+  private
+
+  def get_raw_file(sha, path)
+    filepath = "#{sha}/#{path}"
+    get(:show,
+        params: {
+            namespace_id: project.namespace,
+            project_id: project,
+            id: filepath
+        })
+    expect(response).to have_gitlab_http_status(200)
   end
 end
