@@ -7,12 +7,19 @@ describe Projects::RawController, '(JavaScript fixtures)', type: :controller do
   let(:project) { create(:project, :repository, namespace: namespace, path: 'raw-project') }
 
   before(:all) do
+    clean_frontend_fixtures('blob/balsamiq/')
     clean_frontend_fixtures('blob/notebook/')
     clean_frontend_fixtures('blob/pdf/')
   end
 
   after do
     remove_repository(project)
+  end
+
+  it 'blob/balsamiq/test.bmpr' do |example|
+    get_raw_file('b89b56d79', 'files/images/balsamiq.bmpr')
+
+    store_frontend_fixture(response, example.description)
   end
 
   it 'blob/notebook/basic.json' do |example|
