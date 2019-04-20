@@ -16,34 +16,29 @@ describe Projects::RawController, '(JavaScript fixtures)', type: :controller do
     remove_repository(project)
   end
 
-  it 'blob/balsamiq/test.bmpr' do |example|
+  it 'blob/balsamiq/test.bmpr' do
     get_raw_file('b89b56d79', 'files/images/balsamiq.bmpr')
 
-    store_frontend_fixture(response, example.description)
   end
 
-  it 'blob/notebook/basic.json' do |example|
+  it 'blob/notebook/basic.json' do
     get_raw_file('6d85bb69', 'files/ipython/basic.ipynb')
 
-    store_frontend_fixture(response, example.description)
   end
 
-  it 'blob/notebook/worksheets.json' do |example|
+  it 'blob/notebook/worksheets.json' do
     get_raw_file('6d85bb69', 'files/ipython/worksheets.ipynb')
 
-    store_frontend_fixture(response, example.description)
   end
 
-  it 'blob/notebook/math.json' do |example|
+  it 'blob/notebook/math.json' do
     get_raw_file('93ee732', 'files/ipython/math.ipynb')
 
-    store_frontend_fixture(response, example.description)
   end
 
-  it 'blob/pdf/test.pdf' do |example|
+  it 'blob/pdf/test.pdf' do
     get_raw_file('e774ebd33', 'files/pdf/test.pdf')
 
-    store_frontend_fixture(response, example.description)
   end
 
   private

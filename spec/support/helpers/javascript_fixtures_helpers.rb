@@ -11,6 +11,8 @@ module JavaScriptFixturesHelpers
     base.around do |example|
       # pick an arbitrary date from the past, so tests are not time dependent
       Timecop.freeze(Time.utc(2015, 7, 3, 10)) { example.run }
+
+      store_frontend_fixture(response, example.description)
     end
   end
 
