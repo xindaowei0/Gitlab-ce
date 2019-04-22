@@ -86,7 +86,7 @@ ruby:
   - rspec spec/lib/ --format RspecJunitFormatter --out rspec.xml
   artifacts:
     paths:
-      - /path/to/junit/report
+      - rspec.xml
     reports:
       junit: rspec.xml
 ```
