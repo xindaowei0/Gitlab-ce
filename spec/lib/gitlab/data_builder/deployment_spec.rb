@@ -6,6 +6,7 @@ describe Gitlab::DataBuilder::Deployment do
   describe '.build' do
     it 'returns the object kind for a deployment' do
       deployment = build(:deployment)
+      allow(deployment).to receive(:commit).and_return(build(:commit))
 
       data = described_class.build(deployment)
 
