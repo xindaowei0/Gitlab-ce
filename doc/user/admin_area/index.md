@@ -16,7 +16,7 @@ The Admin Area is made up of the following sections:
 
 | Section           | Description                                                                                                                                              |
 |:------------------|:---------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Overview          | View your GitLab Dashboard, and maintain projects, users, groups, jobs, runners, and Gitaly servers.                                                     |
+| Overview          | View your GitLab Dashboard, and maintain projects, [users](users.md), groups, jobs, runners, and Gitaly servers.                                                     |
 | Monitoring        | View GitLab system information, and information on background jobs, logs, [health checks](monitoring/health_check.md), request profiles, and audit logs. |
 | Messages          | Send and manage [broadcast messages](broadcast_messages.md) for your users.                                                                              |
 | System Hooks      | Configure [system hooks](../../system_hooks/system_hooks.md) for many events.                                                                            |

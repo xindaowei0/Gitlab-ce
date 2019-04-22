@@ -1,4 +1,4 @@
-# Administer Projects
+# Administer Users
 
 You can administer all users in the GitLab instance from the Admin Area's Users page.
 
