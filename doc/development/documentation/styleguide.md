@@ -652,9 +652,8 @@ keyword "only":
 - For GitLab Ultimate: `**[ULTIMATE ONLY]**`.
 
 For GitLab.com only tiers (when the feature is not available for self-hosted instances):
-
-- For GitLab Bronze: `**[BRONZE ONLY]**`.
-- For GitLab Silver: `**[SILVER ONLY]**`.
+- For GitLab Bronze and higher tiers: `**[BRONZE ONLY]**`.
+- For GitLab Silver and higher tiers: `**[SILVER ONLY]**`.
 - For GitLab Gold: `**[GOLD ONLY]**`.
 
 The tier should be ideally added to headers, so that the full badge will be displayed.
