@@ -337,7 +337,7 @@ class Service < ApplicationRecord
     when "commit", "commit_events"
       "Event will be triggered when a commit is created/updated"
     when "deployment"
-      "Event will be triggered when a deployment has started/finished"
+      "Event will be triggered when a deployment finishes"
     end
   end
 
