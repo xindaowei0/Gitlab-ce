@@ -97,7 +97,7 @@ Some things to note about precedence:
 
 > [Introduced](https://gitlab.com/gitlab-org/gitlab-ce/issues/2508) in GitLab 9.1
 
-[Jupyter][jupyter] Notebook (previously IPython Notebook) files are used for
+[Jupyter](https://jupyter.org) Notebook (previously IPython Notebook) files are used for
 interactive computing in many fields and contain a complete record of the
 user's sessions and include code, narrative text, equations and rich output.
 
@@ -259,5 +259,3 @@ By clicking the download icon, a dropdown will open with links to download the f
   `tar`, `tar.gz` and `tar.bz2`.
 - **Artifacts:**
   allows users to download the artifacts of the latest CI build.
-
-[jupyter]: https://jupyter.org
