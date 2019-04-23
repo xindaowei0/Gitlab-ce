@@ -218,23 +218,16 @@ describe 'Projects > Settings > Repository settings' do
       end
     end
 
-    context 'with a disabled mirror' do
-      let(:mirrored_project) { create(:project, :repository, :remote_mirror) }
+    it 'shows a disabled mirror' do
+      remote_mirror = create(:remote_mirror, project: project, enabled: false)
 
-      before do
-        mirrored_project.remote_mirrors.first.update(enabled: false)
-        mirrored_project.add_maintainer(user)
+      visit project_settings_repository_path(project)
 
-        visit project_settings_repository_path(mirrored_project)
-      end
+      mirror = find('.qa-mirrored-repository-row')
 
-      it 'shows the disabled mirror' do
-        mirror = find('.qa-mirrored-repository-row')
-
-        expect(mirror).to have_selector('.qa-delete-mirror')
-        expect(mirror).to have_selector('.qa-disabled-mirror-badge')
-        expect(mirror).not_to have_selector('.qa-update-now-button')
-      end
+      expect(mirror).to have_selector('.qa-delete-mirror')
+      expect(mirror).to have_selector('.qa-disabled-mirror-badge')
+      expect(mirror).not_to have_selector('.qa-update-now-button')
     end
   end
 end
