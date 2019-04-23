@@ -256,6 +256,6 @@ By clicking the download icon, a dropdown will open with links to download the f
 - **Directory:**
   only shows up when viewing a sub-directory. This allows users to download
   the specific directory they're currently viewing. Also available in `zip`,
-  `tar`, `tar.gz` and `tar.bz2`.
+  `tar`, `tar.gz`, and `tar.bz2`.
 - **Artifacts:**
   allows users to download the artifacts of the latest CI build.
