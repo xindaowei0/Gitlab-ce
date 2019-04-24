@@ -51,7 +51,7 @@ will need to [modify your GDK setup](https://gitlab.com/gitlab-org/gitlab-qa/blo
 
 - [Writing tests from scratch tutorial](docs/WRITING_TESTS_FROM_SCRATCH.md)
     - [Using page objects](qa/page/README.md)
-    - [Style guide](docs/STYLE_GUIDE.md)
+    - [Guidelines](docs/GUIDELINES.md)
 
 ### Running specific tests
 
