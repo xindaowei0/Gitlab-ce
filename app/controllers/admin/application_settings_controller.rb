@@ -89,6 +89,10 @@ class Admin::ApplicationSettingsController < Admin::ApplicationController
     )
   end
 
+  def lets_encrypt_terms_of_service
+    redirect_to ::Gitlab::LetsEncrypt.terms_of_service_url
+  end
+
   private
 
   def set_application_setting
