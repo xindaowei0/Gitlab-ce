@@ -5,30 +5,31 @@ In this tutorial, you will find different examples, and the steps involved, in t
 This document covers the following items:
 
 1. Identifying the [DevOps stage](https://about.gitlab.com/stages-devops-lifecycle/) of the feature that you are going to cover with _e2e_ tests
-2. Creating the skeleton of the test file (`*_._spec.rb`)
-3. The first version of the test logic
+2. Creating the skeleton of the test file (`*_spec.rb`)
+3. The [MVC](https://about.gitlab.com/handbook/values/#minimum-viable-change-mvc) of the test cases logic
 4. Evolving the test to use [Page Objects](./qa/page/README.md)
+    - Adding testability to the application
 5. Evolving the test to use resources
 
 ## The first example
 
 We will use the [scoped labels](https://about.gitlab.com/2019/04/22/gitlab-11-10-released/#scoped-labels) feature of GitLab EE as a first example.
 
-### Identifying the DevOps stage
+### 1. Identifying the DevOps stage
 
-The GitLab QA _e2e_ tests are organized by the different [stages in the DevOps lifecycle](https://about.gitlab.com/stages-devops-lifecycle/), and so, if you are creating tests for issue creation, for instance, you would locate the spec files under the `qa/qa/specs/features/browser_ui/2_plan/` directory since issue creation is part of the Plan stage, and in case of a test for listing merged merged requests (MRs), the should go under the `qa/qa/specs/features/browser_ui/3_create/` directory since issue is a feature from the Create stage.
+The GitLab QA _e2e_ tests are organized by the different [stages in the DevOps lifecycle](https://gitlab.com/gitlab-org/gitlab-ce/tree/master/qa/qa/specs/features/browser_ui), and so, if you are creating tests for issue creation, for instance, you would locate the spec files under the `qa/qa/specs/features/browser_ui/2_plan/` directory since issue creation is part of the Plan stage, and in case of a test for listing merged merge requests (MRs), the test should go under the `qa/qa/specs/features/browser_ui/3_create/` directory since issue is a feature from the Create stage.
 
-> There may be sub-directories inside of each of the stages direcotories, for different features. For example: `.../2_plan/ee_epics/` and `.../2_plan/issues/`.
+> There may be sub-directories inside of each of the stages direcotories, for different features. For example: `.../browser_ui/2_plan/ee_epics/` and `.../browser_ui/2_plan/issues/`.
 
-Now, let's say we want to create tests for the [scoped labels](https://about.gitlab.com/2019/04/22/gitlab-11-10-released/#scoped-labels) feature, available on GitLab EE (this feature is part of the Plan stage.)
+Now, let's say we want to create tests for the [scoped labels](https://about.gitlab.com/2019/04/22/gitlab-11-10-released/#scoped-labels) feature, available on GitLab EE Premium (this feature is part of the Plan stage.)
 
 Since there is no specific directory for this feature, we could create a sub-directory for it.
 
-Under `.../2_plan/` create a sub-directory called `scoped_labels/`.
+Under `.../browser_ui/2_plan/`, let's create a sub-directory called `scoped_labels/`.
 
-### The test skeleton
+### 2. Test skeleton
 
-Inside the just created sub-directory, create a file describing the test suite (e.g., `editing_scoped_lables_spec.rb`.)
+Inside the just created sub-directory, let's create a file describing the test suite (e.g., `editing_scoped_lables_spec.rb`.)
 
 #### The `describe` statement
 
@@ -45,7 +46,7 @@ end
 
 The `describe` statement receives a string that briefly describes the test suite
 
-> Note that the test suite is a module from `QA`, and that its context is the Plan stage.
+> Note that the test suite is a module from `QA`, and that its `context` is the Plan stage.
 
 #### The `it` statements
 
@@ -67,14 +68,20 @@ end
 
 > It was hard to find a short description for the first test. Ideas are welcome!
 
-### Test cases v1
+### 3. Test cases MVC
+
+For the MVC of our test cases, let's imagine that we already have the application in the state needed for the tests, and then let's focus in the logic of the test cases only.
+
+To evolve the test cases drafted on step 2, let's imagine that the user is already logged in, there is already a project/repo created, there is already an issue opened for such project, the issue already has a scoped label (e.g., foo::bar), and finally, the user is already in the issue's page.
+
+> Note: there are different approaches to create an application state for _e2e_ tests. Some of them are very time consuming and subject to failures, such as when using the GUI for all the pre-conditions of the tests. In the other hand, other approaches are more efficient, such as using fixtures or calling and API, since those don't depend on the GUI. We won't focus on this part yet, but it's good to keep it in mind!
+
+...
+
+### 4. Test cases using Page Objects
 
 TBD.
 
-### Test cases v2 - Page Objects
-
-TBD.
-
-### Test cases v3 - Resources
+### 5. Test cases using Resources
 
 TBD.
