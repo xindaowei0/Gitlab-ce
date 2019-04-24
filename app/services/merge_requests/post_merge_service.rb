@@ -18,6 +18,7 @@ module MergeRequests
       invalidate_cache_counts(merge_request, users: merge_request.assignees)
       merge_request.update_project_counter_caches
       delete_non_latest_diffs(merge_request)
+      stop_environments(merge_request)
     end
 
     private
@@ -49,6 +50,12 @@ module MergeRequests
         merge_event = create_merge_event(merge_request, current_user)
         merge_request_metrics_service(merge_request).merge(merge_event)
       end
+    end
+
+    def stop_environments(merge_request)
+      stop_service = Ci::StopEnvironmentsService.new(project, current_user)
+      stop_service.execute(merge_request.ref_path)
+      stop_service.execute(merge_request.merge_ref_path)
     end
   end
 end
