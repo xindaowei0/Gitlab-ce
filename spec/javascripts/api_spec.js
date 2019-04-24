@@ -4,7 +4,7 @@ import Api from '~/api';
 
 describe('Api', () => {
   const dummyApiVersion = 'v3000';
-  const dummyUrlRoot = 'http://host.invalid';
+  const dummyUrlRoot = '/gitlab';
   const dummyGon = {
     api_version: dummyApiVersion,
     relative_url_root: dummyUrlRoot,
@@ -27,6 +27,16 @@ describe('Api', () => {
     it('adds URL root and fills in API version', () => {
       const input = '/api/:version/foo/bar';
       const expectedOutput = `${dummyUrlRoot}/api/${dummyApiVersion}/foo/bar`;
+
+      const builtUrl = Api.buildUrl(input);
+
+      expect(builtUrl).toEqual(expectedOutput);
+    });
+
+    it('works when gon.relative_url_root is "/"', () => {
+      window.gon.relative_url_root = '/';
+      const input = '/api/:version/foo/bar';
+      const expectedOutput = `/api/${dummyApiVersion}/foo/bar`;
 
       const builtUrl = Api.buildUrl(input);
 
