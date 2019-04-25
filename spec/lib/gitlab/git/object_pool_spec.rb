@@ -76,4 +76,10 @@ describe Gitlab::Git::ObjectPool do
       end
     end
   end
+
+  describe '#fetch' do
+    it 'does not raise an error' do
+      expect{ subject.fetch }.not_to raise_error
+    end
+  end
 end
