@@ -9,5 +9,17 @@ module Resolvers
         end
       end
     end
+
+    def self.resolver_complexity(args)
+      complexity = 1
+      complexity += 1 if args[:sort]
+      complexity += 5 if args[:search]
+
+      complexity
+    end
+
+    def self.complexity_multiplier(args)
+      [args[:iid], args[:iids]].any? ? 0 : 0.01
+    end
   end
 end
