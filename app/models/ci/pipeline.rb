@@ -759,6 +759,14 @@ module Ci
       user == current_user
     end
 
+    def generic_ref_name
+      if merge_request_ref?
+        merge_request.source_branch
+      else
+        ref
+      end
+    end
+
     private
 
     def ci_yaml_from_repo

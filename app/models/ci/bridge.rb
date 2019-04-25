@@ -7,13 +7,12 @@ module Ci
     include Importable
     include AfterCommitQueue
     include HasRef
+    include PipelineDelegator
     include Gitlab::Utils::StrongMemoize
 
     belongs_to :project
     belongs_to :trigger_request
     validates :ref, presence: true
-
-    delegate :merge_request_event?, to: :pipeline
 
     def self.retry(bridge, current_user)
       raise NotImplementedError
