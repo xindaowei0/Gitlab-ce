@@ -804,6 +804,9 @@ msgstr ""
 msgid "An error occurred while fetching markdown preview"
 msgstr ""
 
+msgid "An error occurred while fetching projects autocomplete."
+msgstr ""
+
 msgid "An error occurred while fetching sidebar data"
 msgstr ""
 
@@ -844,6 +847,9 @@ msgid "An error occurred while loading the file"
 msgstr ""
 
 msgid "An error occurred while making the request."
+msgstr ""
+
+msgid "An error occurred while moving the issue."
 msgstr ""
 
 msgid "An error occurred while rendering KaTeX"
@@ -3701,6 +3707,9 @@ msgid "Error loading template types."
 msgstr ""
 
 msgid "Error loading template."
+msgstr ""
+
+msgid "Error occurred when fetching sidebar data"
 msgstr ""
 
 msgid "Error occurred when toggling the notification subscription"
