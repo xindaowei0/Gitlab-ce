@@ -99,7 +99,7 @@
       "selector-list-comma-newline-after":"always",
       "selector-max-compound-selectors":[3, { "severity": "warning" }],
       "selector-max-id":1,
-      "selector-no-vendor-prefix":true,
+      "selector-no-vendor-prefix": [true, { "ignoreSelectors": ["/.*-user-select/"] }],
       "selector-pseudo-element-colon-notation":"double",
       "selector-pseudo-element-no-unknown":true,
       "shorthand-property-no-redundant-values":true,
