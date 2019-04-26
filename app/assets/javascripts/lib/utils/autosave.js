@@ -1,4 +1,5 @@
 import { capitalizeFirstCharacter } from '~/lib/utils/text_utility';
+import { __ } from '~/locale';
 
 export const clearDraft = autosaveKey => {
   try {
@@ -29,4 +30,4 @@ export const updateDraft = (autosaveKey, text) => {
 };
 
 export const getDiscussionReplyKey = (noteableType, discussionId) =>
-  ['Note', capitalizeFirstCharacter(noteableType), discussionId, 'Reply'].join('/');
+  [__('Note'), capitalizeFirstCharacter(noteableType), discussionId, __('Reply')].join('/');
