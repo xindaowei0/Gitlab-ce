@@ -5,6 +5,8 @@ module Git
     include Gitlab::Access
     include Gitlab::Utils::StrongMemoize
 
+    PACK_REFS_TIMEOUT = 5.minutes
+
     # This method will be called after each git update
     # and only if the provided user and project are present in GitLab.
     #
@@ -26,6 +28,7 @@ module Git
 
       execute_related_hooks
       perform_housekeeping
+      schedule_pack_refs
 
       update_remote_mirrors
       stop_environments
@@ -88,6 +91,15 @@ module Git
       strong_memoize(:default_branch) do
         [nil, branch_name].include?(project.default_branch)
       end
+    end
+
+    def schedule_pack_refs
+      key = "pack_refs:#{project.id}"
+      lease = ::Gitlab::ExclusiveLease.new(key, timeout: PACK_REFS_TIMEOUT)
+
+      return unless lease.try_obtain
+
+      PackRefsWorker.perform_in(PACK_REFS_TIMEOUT, project.id)
     end
   end
 end

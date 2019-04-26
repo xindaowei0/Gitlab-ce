@@ -1014,6 +1014,12 @@ module Gitlab
         raise NoRepository # Guard against data races.
       end
 
+      def pack_refs
+        wrapped_gitaly_errors do
+          gitaly_ref_client.pack_refs
+        end
+      end
+
       private
 
       def compare(base_ref, head_ref, straight:)
