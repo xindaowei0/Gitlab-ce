@@ -2438,6 +2438,9 @@ msgstr ""
 msgid "Commit to %{branchName} branch"
 msgstr ""
 
+msgid "Commit to source branch"
+msgstr ""
+
 msgid "CommitBoxTitle|Commit"
 msgstr ""
 
@@ -2475,6 +2478,9 @@ msgid "Commits|No related merge requests found"
 msgstr ""
 
 msgid "Committed by"
+msgstr ""
+
+msgid "Committing..."
 msgstr ""
 
 msgid "Commit…"
@@ -3973,6 +3979,9 @@ msgstr ""
 msgid "Failed to remove user key."
 msgstr ""
 
+msgid "Failed to save merge conflicts resolutions. Please try again!"
+msgstr ""
+
 msgid "Failed to save new settings"
 msgstr ""
 
@@ -4525,6 +4534,9 @@ msgid "GroupsTree|No groups or projects matched your search"
 msgstr ""
 
 msgid "GroupsTree|Search by name"
+msgstr ""
+
+msgid "HEAD//our changes"
 msgstr ""
 
 msgid "HTTP Basic: Access denied\\nYou must use a personal access token with 'api' scope for Git over HTTP.\\nYou can generate one at %{profile_personal_access_tokens_url}"
@@ -9925,10 +9937,16 @@ msgstr ""
 msgid "Use one line per URI"
 msgstr ""
 
+msgid "Use ours"
+msgstr ""
+
 msgid "Use template"
 msgstr ""
 
 msgid "Use the following registration token during setup:"
+msgstr ""
+
+msgid "Use theirs"
 msgstr ""
 
 msgid "Use your global notification setting"
@@ -10779,6 +10797,12 @@ msgstr ""
 msgid "confidentiality|You are going to turn on the confidentiality. This means that only team members with <strong>at least Reporter access</strong> are able to see and leave comments on the issue."
 msgstr ""
 
+msgid "conflict"
+msgstr ""
+
+msgid "conflicts"
+msgstr ""
+
 msgid "connecting"
 msgstr ""
 
@@ -11173,6 +11197,9 @@ msgid "nounSeries|%{item}, and %{lastItem}"
 msgstr ""
 
 msgid "or"
+msgstr ""
+
+msgid "origin//their changes"
 msgstr ""
 
 msgid "out of %d total test"
