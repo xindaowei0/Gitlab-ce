@@ -20,6 +20,14 @@ module QA::Specs::Helpers
       end
     end
 
+    # Skip the entire context if a context is quarantined. This avoids running
+    # before blocks unnecessarily.
+    def skip_or_run_quarantined_contexts(filters, example)
+      return unless example.metadata.key?(:quarantine)
+
+      skip_or_run_quarantined_tests_or_contexts(filters, example)
+    end
+
     # Skip tests in quarantine unless we explicitly focus on them.
     def skip_or_run_quarantined_tests_or_contexts(filters, example)
       if filters.key?(:quarantine)
@@ -34,17 +42,8 @@ module QA::Specs::Helpers
         # We could use an exclusion filter, but this way the test report will list
         # the quarantined tests when they're not run so that we're aware of them
         skip("Only running tests tagged with :quarantine and any of #{included_filters.keys}") if should_skip_when_focused?(example.metadata, included_filters)
-      else
-        skip('In quarantine') if example.metadata.key?(:quarantine)
       end
-    end
-
-    # Skip the entire context if a context is quarantined. This avoids running
-    # before blocks unnecessarily.
-    def skip_or_run_quarantined_contexts(filters, example)
-      return unless example.metadata.key?(:quarantine)
-
-      skip_or_run_quarantined_tests_or_contexts(filters, example)
+      skip('In quarantine') if example.metadata.key?(:quarantine)
     end
 
     def filters_other_than_quarantine(filter)
