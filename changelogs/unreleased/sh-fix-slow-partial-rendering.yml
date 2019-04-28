@@ -1,0 +1,5 @@
+---
+title: Fix slow performance with rendering HAML templates
+merge_request:
+author:
+type: performance
