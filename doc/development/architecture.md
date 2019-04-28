@@ -212,29 +212,68 @@ To serve repositories over SSH there's an add-on application called gitlab-shell
 
 ```mermaid
 graph TB
-  subgraph GitLab
+  subgraph Omnibus GitLab EE
     SSH((SSH)) --TCP 22 --> GitLabShell(GitLab Shell)
     HTTP(HTTP/HTTPS) -- TCP 80, 443 --> NGINX
     GitLabShell --TCP 8080 -->Unicorn("Unicorn (GitLab Rails)")
     GitLabShell --> Gitaly
     GitLabShell --> Redis
-    Unicorn --> PostgreSQL
+    Unicorn --> PgBouncer
     Unicorn --> Redis
     Unicorn --> Gitaly
     Redis --> Sidekiq
-    Sidekiq("Sidekiq (GitLab Rails)") --> PostgreSQL
+    Sidekiq("Sidekiq (GitLab Rails, ES Indexer)") --> PgBouncer
     GitLabWorkhorse(GitLab Workhorse) --> Unicorn
     GitLabWorkhorse --> Redis
     GitLabWorkhorse --> Gitaly
     Gitaly --> Redis
     NGINX --> GitLabWorkhorse
     NGINX -- TCP 8090 --> GitLabPages(GitLab Pages)
+    NGINX --> Grafana
+    Grafana -- TCP 9090 --> Prometheus
+    Prometheus -- TCP 80, 443 --> Unicorn
+    RedisExporter(Redis Exporter) --> Redis
+    Prometheus -- TCP 9121 --> RedisExporter
+    PostgreSQLExporter(PostgreSQL Exporter) --> PostgreSQL
+    PgBouncerExporter(PgBouncer Exporter) --> PgBouncer
+    Prometheus -- TCP 9187 --> PostgreSQLExporter
+    Prometheus -- TCP 9100 --> NodeExporter(Node Exporter)
+    Prometheus -- TCP 9168 --> GitLabMonitor(GitLab Monitor)
+    Prometheus -- TCP 9127 --> PgBouncerExporter
+    GitLabMonitor --> PostgreSQL
+    GitLabMonitor --> GitLabShell
+    GitLabMonitor --> Sidekiq
+    Consul
+    PgBouncer --> Consul
+    PostgreSQL --> Consul
+    PgBouncer --> PostgreSQL
+    NGINX --> Registry
+    Unicorn --> Registry
   end
+
+  subgraph Kubernetes
+    PrometheusK8s(Prometheus)
+    TillerK8s(Tiller)
+    nginx-ingressK8s(NGINX Ingress)
+    Cert-ManagerK8s(Cert-Manager)
+    GitLabRunnerK8s(GitLab Runner)
+    JupyterHubK8s(JupyterHub)
+    KnativeK8s(Knative)
+  end
+  Unicorn -- TCP 9200 --> ElasticSearch
+  Sidekiq -- TCP 9200 --> ElasticSearch
+
+classDef defaultoff stroke-dasharray: 5, 5
+class ElasticSearch defaultoff
+class Grafana defaultoff
+class PrometheusK8s defaultoff
+class TillerK8s defaultoff
+class nginx-ingressK8s defaultoff
+class Cert-ManagerK8s defaultoff
+class GitLabRunnerK8s defaultoff
+class JupyterHubK8s defaultoff
+class KnativeK8s defaultoff
 ```
-
-<img src="https://docs.google.com/drawings/d/1fBzAyklyveF-i-2q-OHUIqDkYfjjxC4mq5shwKSZHLs/pub?w=987&amp;h=797">
-
-_[edit diagram (for GitLab team members only)](https://docs.google.com/drawings/d/1fBzAyklyveF-i-2q-OHUIqDkYfjjxC4mq5shwKSZHLs/edit)_
 
 A typical install of GitLab will be on GNU/Linux. It uses Nginx or Apache as a web front end to proxypass the Unicorn web server. By default, communication between Unicorn and the front end is via a Unix domain socket but forwarding requests via TCP is also supported. The web front end accesses `/home/git/gitlab/public` bypassing the Unicorn server to serve static pages, uploads (e.g. avatar images or attachments), and precompiled assets. GitLab serves web pages and a [GitLab API](https://gitlab.com/gitlab-org/gitlab-ce/tree/master/doc/api) using the Unicorn web server. It uses Sidekiq as a job queue which, in turn, uses redis as a non-persistent database backend for job information, meta data, and incoming jobs.
 
