@@ -251,6 +251,9 @@ graph TB
     PgBouncer --> PostgreSQL
     NGINX --> Registry
     Unicorn --> Registry
+    NGINX --> Mattermost
+    Mattermost --- Unicorn
+
   end
 
   HTTPK8s(HTTP/HTTPS) -- TCP 80, 443 --> LoadBalancerK8s(Load Balancer)
