@@ -485,8 +485,10 @@ class Project < ApplicationRecord
       with_feature_enabled(feature)
     elsif user
       column = ProjectFeature.quoted_access_level_column(feature)
+      cte = Gitlab::SQL::CTE.new(ProjectAuthorization.table_name, user.project_authorizations)
 
       with_project_feature
+        .with(cte.to_arel)
         .where(
           "(projects.visibility_level > :private AND (#{column} IS NULL OR #{column} >= (:public_visible) OR (#{column} = :private_visible AND EXISTS(:authorizations))))"\
           " OR (projects.visibility_level = :private AND (#{column} IS NULL OR #{column} >= :private_visible) AND EXISTS(:authorizations))",

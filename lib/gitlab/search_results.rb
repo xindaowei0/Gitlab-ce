@@ -2,48 +2,44 @@
 
 module Gitlab
   class SearchResults
+    COUNT_LIMIT = 1001
+
     attr_reader :current_user, :query, :per_page
 
     # Limit search results by passed projects
     # It allows us to search only for projects user has access to
     attr_reader :limit_projects
 
-    # Whether a custom filter is used to restrict scope of projects.
-    # If the default filter (which lists all projects user has access to)
-    # is used, we can skip it when filtering merge requests and optimize the
-    # query
-    attr_reader :default_project_filter
-
-    def initialize(current_user, limit_projects, query, default_project_filter: false, per_page: 20)
+    def initialize(current_user, limit_projects, query, per_page: 20)
       @current_user = current_user
       @limit_projects = limit_projects || Project.all
       @query = query
-      @default_project_filter = default_project_filter
       @per_page = per_page
     end
 
     def objects(scope, page = nil, without_count = true)
       collection = case scope
                    when 'projects'
-                     projects.page(page).per(per_page)
+                     projects
                    when 'issues'
-                     issues.page(page).per(per_page)
+                     issues
                    when 'merge_requests'
-                     merge_requests.page(page).per(per_page)
+                     merge_requests
                    when 'milestones'
-                     milestones.page(page).per(per_page)
+                     milestones
                    when 'users'
-                     users.page(page).per(per_page)
+                     users
                    else
-                     Kaminari.paginate_array([]).page(page).per(per_page)
+                     Kaminari.paginate_array([])
                    end
 
+      collection = collection.page(page).per(per_page)
       without_count ? collection.without_count : collection
     end
 
     # rubocop: disable CodeReuse/ActiveRecord
     def limited_projects_count
-      @limited_projects_count ||= projects.limit(count_limit).count
+      @limited_projects_count ||= projects.limit(count_limit).size
     end
     # rubocop: enable CodeReuse/ActiveRecord
 
@@ -56,26 +52,26 @@ module Gitlab
       # and confidential issues user has access to, is too complex.
       # It's faster to try to fetch all public issues first, then only
       # if necessary try to fetch all issues.
-      sum = issues(public_only: true).limit(count_limit).count
-      @limited_issues_count = sum < count_limit ? issues.limit(count_limit).count : sum
+      sum = issues(public_only: true).limit(count_limit).size
+      @limited_issues_count = sum < count_limit ? issues.limit(count_limit).size : sum
     end
     # rubocop: enable CodeReuse/ActiveRecord
 
     # rubocop: disable CodeReuse/ActiveRecord
     def limited_merge_requests_count
-      @limited_merge_requests_count ||= merge_requests.limit(count_limit).count
+      @limited_merge_requests_count ||= merge_requests.limit(count_limit).size
     end
     # rubocop: enable CodeReuse/ActiveRecord
 
     # rubocop: disable CodeReuse/ActiveRecord
     def limited_milestones_count
-      @limited_milestones_count ||= milestones.limit(count_limit).count
+      @limited_milestones_count ||= milestones.limit(count_limit).size
     end
     # rubocop: enable CodeReuse/ActiveRecord
 
     # rubocop:disable CodeReuse/ActiveRecord
     def limited_users_count
-      @limited_users_count ||= users.limit(count_limit).count
+      @limited_users_count ||= users.limit(count_limit).size
     end
     # rubocop:enable CodeReuse/ActiveRecord
 
@@ -84,7 +80,7 @@ module Gitlab
     end
 
     def count_limit
-      1001
+      COUNT_LIMIT
     end
 
     def users
@@ -101,18 +97,7 @@ module Gitlab
 
     # rubocop: disable CodeReuse/ActiveRecord
     def issues(finder_params = {})
-      issues = IssuesFinder.new(current_user, finder_params).execute
-      unless default_project_filter
-        issues = issues.where(project_id: project_ids_relation)
-      end
-
-      issues =
-        if query =~ /#(\d+)\z/
-          issues.where(iid: $1)
-        else
-          issues.full_search(query)
-        end
-
+      issues = IssuesFinder.new(current_user, issuable_params.merge(finder_params)).execute
       issues.reorder('issues.updated_at DESC')
     end
     # rubocop: enable CodeReuse/ActiveRecord
@@ -127,18 +112,7 @@ module Gitlab
 
     # rubocop: disable CodeReuse/ActiveRecord
     def merge_requests
-      merge_requests = MergeRequestsFinder.new(current_user).execute
-      unless default_project_filter
-        merge_requests = merge_requests.in_projects(project_ids_relation)
-      end
-
-      merge_requests =
-        if query =~ /[#!](\d+)\z/
-          merge_requests.where(iid: $1)
-        else
-          merge_requests.full_search(query)
-        end
-
+      merge_requests = MergeRequestsFinder.new(current_user, issuable_params).execute
       merge_requests.reorder('merge_requests.updated_at DESC')
     end
     # rubocop: enable CodeReuse/ActiveRecord
@@ -152,5 +126,15 @@ module Gitlab
       limit_projects.select(:id).reorder(nil)
     end
     # rubocop: enable CodeReuse/ActiveRecord
+
+    def issuable_params
+      {}.tap do |params|
+        if query =~ /#(\d+)\z/
+          params[:iids] = $1
+        else
+          params[:search] = query
+        end
+      end
+    end
   end
 end

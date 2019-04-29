@@ -317,7 +317,9 @@ class IssuableFinder
       # Only simple unsorted & simple sorts can use CTE
       next false if params[:sort].present? && !params[:sort].in?(klass.simple_sorts.keys)
 
-      attempt_group_search_optimizations? || attempt_project_search_optimizations?
+      attempt_group_search_optimizations? ||
+        attempt_project_search_optimizations? ||
+        attempt_global_search_optimizations?
     end
   end
 
@@ -334,6 +336,11 @@ class IssuableFinder
   def attempt_group_search_optimizations?
     params[:attempt_group_search_optimizations] &&
       Feature.enabled?(:attempt_group_search_optimizations, default_enabled: true)
+  end
+
+  def attempt_global_search_optimizations?
+    params[:attempt_global_search_optimizations] &&
+      Feature.enabled?(:attempt_global_search_optimizations, default_enabled: true)
   end
 
   def attempt_project_search_optimizations?
