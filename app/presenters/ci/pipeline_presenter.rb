@@ -65,17 +65,25 @@ module Ci
     def link_to_merge_request_source_branch
       return unless merge_request_presenter
 
-      link_to(merge_request_presenter.source_branch,
-        merge_request_presenter.source_branch_commits_path,
-        class: 'ref-name')
+      if merge_request_presenter.source_branch_exists?
+        link_to(merge_request_presenter.source_branch,
+          merge_request_presenter.source_branch_commits_path,
+          class: 'ref-name')
+      else
+        content_tag(:span, merge_request_presenter.source_branch, class: 'ref-name')
+      end
     end
 
     def link_to_merge_request_target_branch
       return unless merge_request_presenter
 
-      link_to(merge_request_presenter.target_branch,
-        merge_request_presenter.target_branch_commits_path,
-        class: 'ref-name')
+      if merge_request_presenter.target_branch_exists?
+        link_to(merge_request_presenter.target_branch,
+          merge_request_presenter.target_branch_commits_path,
+          class: 'ref-name')
+      else
+        content_tag(:span, merge_request_presenter.target_branch, class: 'ref-name')
+      end
     end
 
     private
