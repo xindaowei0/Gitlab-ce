@@ -215,6 +215,7 @@ graph TB
 
   HTTP(HTTP/HTTPS) -- TCP 80, 443 --> NGINX
   SSH((SSH)) --TCP 22 --> GitLabShell(GitLab Shell)
+  SMTP(SMTP Gateway)
 
   subgraph Omnibus GitLab EE
     GitLabShell --TCP 8080 -->Unicorn("Unicorn (GitLab Rails)")
@@ -252,7 +253,7 @@ graph TB
     Unicorn --> Registry
     NGINX --> Mattermost
     Mattermost --- Unicorn
-
+    Prometheus --> Alertmanager
   end
 
   HTTPK8s(HTTP/HTTPS) -- TCP 80, 443 --> LoadBalancerK8s(Load Balancer)
@@ -267,7 +268,6 @@ graph TB
     JupyterHubK8s(JupyterHub)
     nginx-ingressK8s --> JupyterHubK8s
     KnativeK8s(Knative)
-    Istio
   end
   Unicorn -- TCP 9200 --> ElasticSearch
   Sidekiq -- TCP 9200 --> ElasticSearch
@@ -278,6 +278,9 @@ graph TB
   Gitaly -- UDP 6831 --> Jaeger
   GitLabShell -- UDP 6831 --> Jaeger
   GitLabWorkhorse -- UDP 6831 --> Jaeger
+  Alertmanager -- TCP 25 --> SMTP
+  Sidekiq -- TCP 25 --> SMTP
+  Unicorn -- TCP 25 --> SMTP
 
 classDef defaultoff stroke-dasharray: 5, 5
 class ElasticSearch defaultoff
@@ -293,7 +296,33 @@ class HTTPK8s defaultoff
 class LoadBalancerK8s defaultoff
 class Sentry defaultoff
 class Jaeger defaultoff
+class Alertmanager defaultoff
+class SMTP defaultoff
 ```
+
+| Component | Description | On by Default | Required | CE/EE | Configuration |
+| --------- | ----------- |:-------------:|:--------:|:--------:| --------------------- |
+| NGINX | Routes requests to appropriate components, terminates SSL | ✅ |  | CE & EE | [NGINX Settings](https://docs.gitlab.com/omnibus/settings/nginx.html) |
+| Unicorn (GitLab Rails) | Handles requests for the web interface and API | ✅ | ✅ | CE & EE | [Unicorn specific settings](https://docs.gitlab.com/omnibus/settings/unicorn.html), for general GitLab Rails settings search for `gitlab_rails` in the Omnibus [`gitlab.rb` configuration file](https://gitlab.com/gitlab-org/omnibus-gitlab/blob/master/files/gitlab-config-template/gitlab.rb.template) |
+| Sidekiq | Background jobs processor | ✅ | ✅ | CE & EE | Search for `sidekiq` in Omnibus [`gitlab.rb` configuration file](https://gitlab.com/gitlab-org/omnibus-gitlab/blob/master/files/gitlab-config-template/gitlab.rb.template) |
+| Gitaly | Git RPC service for handling all git calls made by GitLab | ✅ | ✅ | CE & EE  | [Gitaly Settings](https://docs.gitlab.com/ee/administration/gitaly/) |
+| GitLab Workhorse | Smart reverse proxy, handles large HTTP requests | ✅ | ✅ | CE & EE | Search for `gitlab_workhorse` in Omnibus [`gitlab.rb` configuration file](https://gitlab.com/gitlab-org/omnibus-gitlab/blob/master/files/gitlab-config-template/gitlab.rb.template) |
+| GitLab Shell | Handles `git` over SSH sessions | ✅ | ✅ | CE & EE | Search for `gitlab_shell` in Omnibus [`gitlab.rb` configuration file](https://gitlab.com/gitlab-org/omnibus-gitlab/blob/master/files/gitlab-config-template/gitlab.rb.template) |
+| GitLab Pages | Hosts static websites | | | CE & EE  | [Pages Settings](https://docs.gitlab.com/ee/administration/pages/) |
+| Registry | Container registry, allows pushing and pulling of images | | | CE & EE  | [Registry settings](https://docs.gitlab.com/ee/administration/container_registry.html#container-registry-domain-configuration) |
+| Redis | Caching service | ✅ | ✅ | CE & EE | [Redis Settings](https://docs.gitlab.com/omnibus/settings/redis.html) |
+| PostgreSQL | Database | ✅ | ✅ | CE & EE | [Database settings](https://docs.gitlab.com/omnibus/settings/database.html) |
+| PgBouncer | Database connection pooling, failover | | | EE Only | [PgBouncer settings](https://docs.gitlab.com/ee/administration/high_availability/pgbouncer.html) |
+| Consul | Database node discovery, failover | | | EE Only| [Consul settings](https://docs.gitlab.com/ee/administration/high_availability/consul.html) |
+| Prometheus | Time-series database, metrics collection, and query service | ✅ | | CE & EE | [Prometheus settings](https://docs.gitlab.com/ee/administration/monitoring/prometheus/)|
+| Prometheus Alertmanager | Deduplicates, groups, and routes alerts from Prometheus | ✅ | | CE & EE | Search for `alertmanager` in Omnibus [`gitlab.rb` configuration file](https://gitlab.com/gitlab-org/omnibus-gitlab/blob/master/files/gitlab-config-template/gitlab.rb.template)|
+| Grafana | | | | CE & EE | [Grafana settings](https://docs.gitlab.com/ee/administration/monitoring/performance/grafana_configuration.html) |
+| Redis Exporter | Prometheus endpoint with Redis metrics | ✅ | | CE & EE | |
+| PostgreSQL Exporter | Prometheus endpoint with PostgreSQL metrics | ✅ | | CE & EE | [PostgreSQL Exporter](https://docs.gitlab.com/ee/administration/monitoring/prometheus/postgres_exporter.html) |
+| PgBouncer Exporter | Prometheus endpoint with PgBouncer metrics | | | CE & EE | [PgBouncer Exporter settings](https://docs.gitlab.com/ee/administration/monitoring/prometheus/pgbouncer_exporter.html) |
+| GitLab Monitor | | ✅ | | CE & EE | |
+| Mattermost | | | | CE & EE | |
+| ElasticSearch | | | | EE Only | |
 
 A typical install of GitLab will be on GNU/Linux. It uses Nginx or Apache as a web front end to proxypass the Unicorn web server. By default, communication between Unicorn and the front end is via a Unix domain socket but forwarding requests via TCP is also supported. The web front end accesses `/home/git/gitlab/public` bypassing the Unicorn server to serve static pages, uploads (e.g. avatar images or attachments), and precompiled assets. GitLab serves web pages and a [GitLab API](https://gitlab.com/gitlab-org/gitlab-ce/tree/master/doc/api) using the Unicorn web server. It uses Sidekiq as a job queue which, in turn, uses redis as a non-persistent database backend for job information, meta data, and incoming jobs.
 
