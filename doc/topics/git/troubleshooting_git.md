@@ -103,6 +103,8 @@ Increase `MaxStartups` by adding or modifying the value in `/etc/ssh/sshd_config
 MaxStartups 100
 ```
 
+Restart SSHD for the change to take effect. 
+
 ## Timeout during git push/pull
 
 If pulling/pushing from/to your repository ends up taking more than 50 seconds,
