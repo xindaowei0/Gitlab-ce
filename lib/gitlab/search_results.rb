@@ -34,16 +34,14 @@ module Gitlab
                    end
 
       collection = collection.page(page).per(per_page)
+
       without_count ? collection.without_count : collection
     end
 
-    # rubocop: disable CodeReuse/ActiveRecord
     def limited_projects_count
-      @limited_projects_count ||= projects.limit(count_limit).size
+      @limited_projects_count ||= limited_count(projects)
     end
-    # rubocop: enable CodeReuse/ActiveRecord
 
-    # rubocop: disable CodeReuse/ActiveRecord
     def limited_issues_count
       return @limited_issues_count if @limited_issues_count
 
@@ -52,35 +50,24 @@ module Gitlab
       # and confidential issues user has access to, is too complex.
       # It's faster to try to fetch all public issues first, then only
       # if necessary try to fetch all issues.
-      sum = issues(public_only: true).limit(count_limit).size
-      @limited_issues_count = sum < count_limit ? issues.limit(count_limit).size : sum
+      sum = limited_count(issues(public_only: true))
+      @limited_issues_count = sum < COUNT_LIMIT ? limited_count(issues) : sum
     end
-    # rubocop: enable CodeReuse/ActiveRecord
 
-    # rubocop: disable CodeReuse/ActiveRecord
     def limited_merge_requests_count
-      @limited_merge_requests_count ||= merge_requests.limit(count_limit).size
+      @limited_merge_requests_count ||= limited_count(merge_requests)
     end
-    # rubocop: enable CodeReuse/ActiveRecord
 
-    # rubocop: disable CodeReuse/ActiveRecord
     def limited_milestones_count
-      @limited_milestones_count ||= milestones.limit(count_limit).size
+      @limited_milestones_count ||= limited_count(milestones)
     end
-    # rubocop: enable CodeReuse/ActiveRecord
 
-    # rubocop:disable CodeReuse/ActiveRecord
     def limited_users_count
-      @limited_users_count ||= users.limit(count_limit).size
+      @limited_users_count ||= limited_count(users).size
     end
-    # rubocop:enable CodeReuse/ActiveRecord
 
     def single_commit_result?
       false
-    end
-
-    def count_limit
-      COUNT_LIMIT
     end
 
     def users
@@ -95,12 +82,10 @@ module Gitlab
       limit_projects.search(query)
     end
 
-    # rubocop: disable CodeReuse/ActiveRecord
     def issues(finder_params = {})
       issues = IssuesFinder.new(current_user, issuable_params.merge(finder_params)).execute
-      issues.reorder('issues.updated_at DESC')
+      issues
     end
-    # rubocop: enable CodeReuse/ActiveRecord
 
     # rubocop: disable CodeReuse/ActiveRecord
     def milestones
@@ -110,12 +95,9 @@ module Gitlab
     end
     # rubocop: enable CodeReuse/ActiveRecord
 
-    # rubocop: disable CodeReuse/ActiveRecord
     def merge_requests
-      merge_requests = MergeRequestsFinder.new(current_user, issuable_params).execute
-      merge_requests.reorder('merge_requests.updated_at DESC')
+      MergeRequestsFinder.new(current_user, issuable_params).execute
     end
-    # rubocop: enable CodeReuse/ActiveRecord
 
     def default_scope
       'projects'
@@ -129,6 +111,8 @@ module Gitlab
 
     def issuable_params
       {}.tap do |params|
+        params[:sort] = 'updated_desc'
+
         if query =~ /#(\d+)\z/
           params[:iids] = $1
         else
@@ -136,5 +120,11 @@ module Gitlab
         end
       end
     end
+
+    # rubocop: disable CodeReuse/ActiveRecord
+    def limited_count(relation)
+      relation.reorder(nil).limit(COUNT_LIMIT).size
+    end
+    # rubocop: enable CodeReuse/ActiveRecord
   end
 end
