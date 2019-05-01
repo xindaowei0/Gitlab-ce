@@ -192,12 +192,12 @@ class IssuableFinder
 
     projects =
       if current_user && params[:authorized_only].presence && !current_user_related?
-        current_user.authorized_projects
+        current_user.authorized_projects(min_access_level)
       elsif group
         finder_options = { include_subgroups: params[:include_subgroups], only_owned: true }
-        GroupProjectsFinder.new(group: group, current_user: current_user, options: finder_options).execute # rubocop: disable CodeReuse/Finder
+        GroupProjectsFinder.new(group: group, current_user: current_user, options: finder_options, params: { min_access_level: min_access_level }).execute # rubocop: disable CodeReuse/Finder
       else
-        ProjectsFinder.new(current_user: current_user).execute # rubocop: disable CodeReuse/Finder
+        ProjectsFinder.new(current_user: current_user, params: { min_access_level: min_access_level }).execute # rubocop: disable CodeReuse/Finder
       end
 
     @projects = projects.with_feature_available_for_user(klass, current_user).reorder(nil)
@@ -576,5 +576,9 @@ class IssuableFinder
   def current_user_related?
     scope = params[:scope]
     scope == 'created_by_me' || scope == 'authored' || scope == 'assigned_to_me'
+  end
+
+  def min_access_level
+    ProjectFeature.required_minimum_access_level(klass)
   end
 end

@@ -460,10 +460,12 @@ class Project < ApplicationRecord
 
   # Returns a collection of projects that is either public or visible to the
   # logged in user.
-  def self.public_or_visible_to_user(user = nil)
+  def self.public_or_visible_to_user(user = nil, min_access_level = nil)
+    min_access_level = nil if user&.admin?
+
     if user
       where('EXISTS (?) OR projects.visibility_level IN (?)',
-            user.authorizations_for_projects,
+            user.authorizations_for_projects(min_access_level: min_access_level),
             Gitlab::VisibilityLevel.levels_for_user(user))
     else
       public_to_user
@@ -487,17 +489,26 @@ class Project < ApplicationRecord
       column = ProjectFeature.quoted_access_level_column(feature)
       cte = Gitlab::SQL::CTE.new(ProjectAuthorization.table_name, user.project_authorizations)
 
+
+      # "#{column} IS NULL OR #{column} >= (:public_visible) OR (#{column} = :private_visible AND EXISTS(:authorizations))",
+      # with_project_feature
+      #   .with(cte.to_arel)
+      #   .where(
+      #     "(projects.visibility_level > :private AND (#{column} IS NULL OR #{column} >= (:public_visible) OR (#{column} = :private_visible AND EXISTS(:authorizations))))"\
+      #     " OR (projects.visibility_level = :private AND (#{column} IS NULL OR #{column} >= :private_visible) AND EXISTS(:authorizations))",
+      #     {
+      #       private: Gitlab::VisibilityLevel::PRIVATE,
+      #       public_visible: ProjectFeature::ENABLED,
+      #       private_visible: ProjectFeature::PRIVATE,
+      #       authorizations: user.authorizations_for_projects(min_access_level: min_access_level)
+      #     })
+
+      # .visible_to_user_and_access_level(user, min_access_level)
       with_project_feature
-        .with(cte.to_arel)
-        .where(
-          "(projects.visibility_level > :private AND (#{column} IS NULL OR #{column} >= (:public_visible) OR (#{column} = :private_visible AND EXISTS(:authorizations))))"\
-          " OR (projects.visibility_level = :private AND (#{column} IS NULL OR #{column} >= :private_visible) AND EXISTS(:authorizations))",
-          {
-            private: Gitlab::VisibilityLevel::PRIVATE,
-            public_visible: ProjectFeature::ENABLED,
-            private_visible: ProjectFeature::PRIVATE,
-            authorizations: user.authorizations_for_projects(min_access_level: min_access_level)
-          })
+      .where("#{column} IN (?) OR (#{column} = ? AND EXISTS (?))",
+            visible,
+            ProjectFeature::PRIVATE,
+            user.authorizations_for_projects(min_access_level: min_access_level))
     else
       with_feature_access_level(feature, visible)
     end

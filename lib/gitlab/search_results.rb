@@ -51,7 +51,7 @@ module Gitlab
       # It's faster to try to fetch all public issues first, then only
       # if necessary try to fetch all issues.
       sum = limited_count(issues(public_only: true))
-      @limited_issues_count = sum < COUNT_LIMIT ? limited_count(issues) : sum
+      @limited_issues_count = sum < count_limit ? limited_count(issues) : sum
     end
 
     def limited_merge_requests_count
@@ -103,6 +103,10 @@ module Gitlab
       'projects'
     end
 
+    def count_limit
+      COUNT_LIMIT
+    end
+
     # rubocop: disable CodeReuse/ActiveRecord
     def project_ids_relation
       limit_projects.select(:id).reorder(nil)
@@ -123,7 +127,7 @@ module Gitlab
 
     # rubocop: disable CodeReuse/ActiveRecord
     def limited_count(relation)
-      relation.reorder(nil).limit(COUNT_LIMIT).size
+      relation.reorder(nil).limit(count_limit).size
     end
     # rubocop: enable CodeReuse/ActiveRecord
   end

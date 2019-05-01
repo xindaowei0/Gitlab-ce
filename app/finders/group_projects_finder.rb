@@ -41,14 +41,16 @@ class GroupProjectsFinder < ProjectsFinder
   end
 
   def collection_with_user
+    min_access_level = params[:min_access_level].presence
+
     if only_shared?
-      [shared_projects.public_or_visible_to_user(current_user)]
+      [shared_projects.public_or_visible_to_user(current_user, min_access_level)]
     elsif only_owned?
-      [owned_projects.public_or_visible_to_user(current_user)]
+      [owned_projects.public_or_visible_to_user(current_user, min_access_level)]
     else
       [
-        owned_projects.public_or_visible_to_user(current_user),
-        shared_projects.public_or_visible_to_user(current_user)
+        owned_projects.public_or_visible_to_user(current_user, min_access_level),
+        shared_projects.public_or_visible_to_user(current_user, min_access_level)
       ]
     end
   end
