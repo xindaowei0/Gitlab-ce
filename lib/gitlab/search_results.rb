@@ -75,6 +75,10 @@ module Gitlab
       false
     end
 
+    def count_limit
+      COUNT_LIMIT
+    end
+
     def users
       return User.none unless Ability.allowed?(current_user, :read_users_list)
 
@@ -117,10 +121,6 @@ module Gitlab
 
     def default_scope
       'projects'
-    end
-
-    def count_limit
-      COUNT_LIMIT
     end
 
     # rubocop: disable CodeReuse/ActiveRecord
