@@ -215,10 +215,6 @@ class IssuableFinder
                        params: { public_or_min_access_level: min_access_level }).execute
   end
 
-  def min_access_level_param
-    { min_access_level: min_access_level }
-  end
-
   def search
     params[:search].presence
   end
