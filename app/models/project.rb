@@ -490,6 +490,7 @@ class Project < ApplicationRecord
       # DELETE
       # cte = Gitlab::SQL::CTE.new(ProjectAuthorization.table_name, user.project_authorizations)
 
+      # .with(cte.to_arel)
       with_project_feature
       .where("#{column} IS NULL OR #{column} IN (?) OR (#{column} = ? AND EXISTS (?))",
             visible,

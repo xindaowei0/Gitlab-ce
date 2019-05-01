@@ -429,7 +429,7 @@ class IssuableFinder
   def by_search(items)
     return items unless search
 
-    if use_cte_for_search?
+    if use_cte_for_search? && items != ApplicationRecord.none
       cte = Gitlab::SQL::RecursiveCTE.new(klass.table_name)
       cte << items
 
@@ -586,6 +586,6 @@ class IssuableFinder
   end
 
   def min_access_level
-    ProjectFeature.required_minimum_access_level(klass)
+    current_user && ProjectFeature.required_minimum_access_level(klass)
   end
 end

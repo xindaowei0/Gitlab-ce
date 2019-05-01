@@ -13,8 +13,8 @@ module Search
     end
 
     def execute
-      Gitlab::SearchResults.new(current_user, projects, params[:search],
-                                default_project_filter: default_project_filter)
+      Gitlab::GlobalSearchResults.new(current_user, projects, params[:search],
+                                      default_project_filter: default_project_filter)
     end
 
     def projects
