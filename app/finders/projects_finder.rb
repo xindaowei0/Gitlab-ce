@@ -20,6 +20,7 @@
 #     non_archived: boolean
 #     archived: 'only' or boolean
 #     min_access_level: integer
+#     public_or_min_access_level: integer - Return projects with min_access_level or public ones
 #
 class ProjectsFinder < UnionFinder
   include CustomAttributesFilter
@@ -74,10 +75,10 @@ class ProjectsFinder < UnionFinder
   def collection_with_user
     if owned_projects?
       current_user.owned_projects
-    elsif private_only?
+    elsif min_access_level? || private_only?
       current_user.authorized_projects(params[:min_access_level])
     else
-      Project.public_or_visible_to_user(current_user, params[:min_access_level])
+      Project.public_or_visible_to_user(current_user, params[:public_or_min_access_level])
     end
   end
 
