@@ -75,7 +75,7 @@ If you also want the ability to browse JUnit output files, include the
 
 ### Ruby example
 
-Use the following job in `.gitlab-ci.yml`, which includes the `artifacts:paths` keyword to browse the JUnit output file:
+Use the following job in `.gitlab-ci.yml`. This includes the `artifacts:paths` keyword to provide a link to the JUnit output file.
 
 ```yaml
 ## Use https://github.com/sj26/rspec_junit_formatter to generate a JUnit report with rspec
