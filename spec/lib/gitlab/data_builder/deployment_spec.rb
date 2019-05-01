@@ -33,7 +33,7 @@ describe Gitlab::DataBuilder::Deployment do
       expect(data[:user]).to eq(deployment.user.hook_attrs)
       expect(data[:user_url]).to eq(expected_user_url)
       expect(data[:commit_url]).to eq(expected_commit_url)
-      expect(data[:commit_title]).to eq(commit.full_title)
+      expect(data[:commit_title]).to eq(commit.title)
     end
   end
 end
