@@ -481,31 +481,17 @@ class Project < ApplicationRecord
   # feature.
   def self.with_feature_available_for_user(feature, user)
     visible = [ProjectFeature::ENABLED, ProjectFeature::PUBLIC]
-    min_access_level = ProjectFeature.required_minimum_access_level(feature)
 
     if user&.admin?
       with_feature_enabled(feature)
     elsif user
+      min_access_level = ProjectFeature.required_minimum_access_level(feature)
       column = ProjectFeature.quoted_access_level_column(feature)
-      cte = Gitlab::SQL::CTE.new(ProjectAuthorization.table_name, user.project_authorizations)
+      # DELETE
+      # cte = Gitlab::SQL::CTE.new(ProjectAuthorization.table_name, user.project_authorizations)
 
-
-      # "#{column} IS NULL OR #{column} >= (:public_visible) OR (#{column} = :private_visible AND EXISTS(:authorizations))",
-      # with_project_feature
-      #   .with(cte.to_arel)
-      #   .where(
-      #     "(projects.visibility_level > :private AND (#{column} IS NULL OR #{column} >= (:public_visible) OR (#{column} = :private_visible AND EXISTS(:authorizations))))"\
-      #     " OR (projects.visibility_level = :private AND (#{column} IS NULL OR #{column} >= :private_visible) AND EXISTS(:authorizations))",
-      #     {
-      #       private: Gitlab::VisibilityLevel::PRIVATE,
-      #       public_visible: ProjectFeature::ENABLED,
-      #       private_visible: ProjectFeature::PRIVATE,
-      #       authorizations: user.authorizations_for_projects(min_access_level: min_access_level)
-      #     })
-
-      # .visible_to_user_and_access_level(user, min_access_level)
       with_project_feature
-      .where("#{column} IN (?) OR (#{column} = ? AND EXISTS (?))",
+      .where("#{column} IS NULL OR #{column} IN (?) OR (#{column} = ? AND EXISTS (?))",
             visible,
             ProjectFeature::PRIVATE,
             user.authorizations_for_projects(min_access_level: min_access_level))

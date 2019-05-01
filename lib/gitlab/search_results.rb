@@ -10,10 +10,17 @@ module Gitlab
     # It allows us to search only for projects user has access to
     attr_reader :limit_projects
 
-    def initialize(current_user, limit_projects, query, per_page: 20)
+    # Whether a custom filter is used to restrict scope of projects.
+    # If the default filter (which lists all projects user has access to)
+    # is used, we can skip it when filtering merge requests and optimize the
+    # query
+    attr_reader :default_project_filter
+
+    def initialize(current_user, limit_projects, query, default_project_filter: false, per_page: 20)
       @current_user = current_user
       @limit_projects = limit_projects || Project.all
       @query = query
+      @default_project_filter = default_project_filter
       @per_page = per_page
     end
 
@@ -31,9 +38,7 @@ module Gitlab
                      users
                    else
                      Kaminari.paginate_array([])
-                   end
-
-      collection = collection.page(page).per(per_page)
+                   end.page(page).per(per_page)
 
       without_count ? collection.without_count : collection
     end
@@ -84,6 +89,11 @@ module Gitlab
 
     def issues(finder_params = {})
       issues = IssuesFinder.new(current_user, issuable_params.merge(finder_params)).execute
+
+      unless default_project_filter
+        issues = issues.where(project_id: project_ids_relation) # rubocop: disable CodeReuse/ActiveRecord
+      end
+
       issues
     end
 
@@ -96,7 +106,13 @@ module Gitlab
     # rubocop: enable CodeReuse/ActiveRecord
 
     def merge_requests
-      MergeRequestsFinder.new(current_user, issuable_params).execute
+      merge_requests = MergeRequestsFinder.new(current_user, issuable_params).execute
+
+      unless default_project_filter
+        merge_requests = merge_requests.in_projects(project_ids_relation)
+      end
+
+      merge_requests
     end
 
     def default_scope

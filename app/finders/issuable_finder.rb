@@ -194,15 +194,22 @@ class IssuableFinder
       if current_user && params[:authorized_only].presence && !current_user_related?
         current_user.authorized_projects(min_access_level)
       elsif group
-        finder_options = { include_subgroups: params[:include_subgroups], only_owned: true }
-        GroupProjectsFinder.new(group: group, current_user: current_user, options: finder_options, params: { min_access_level: min_access_level }).execute # rubocop: disable CodeReuse/Finder
+        GroupProjectsFinder.new(group: group, current_user: current_user, options: group_finder_options, params: min_access_level_param).execute # rubocop: disable CodeReuse/Finder
       else
-        ProjectsFinder.new(current_user: current_user, params: { min_access_level: min_access_level }).execute # rubocop: disable CodeReuse/Finder
+        ProjectsFinder.new(current_user: current_user, params: min_access_level_param).execute # rubocop: disable CodeReuse/Finder
       end
 
     @projects = projects.with_feature_available_for_user(klass, current_user).reorder(nil)
   end
   # rubocop: enable CodeReuse/ActiveRecord
+
+  def group_finder_options
+    { include_subgroups: params[:include_subgroups], only_owned: true }
+  end
+
+  def min_access_level_param
+    { min_access_level: min_access_level }
+  end
 
   def search
     params[:search].presence
@@ -340,7 +347,7 @@ class IssuableFinder
 
   def attempt_global_search_optimizations?
     params[:attempt_global_search_optimizations] &&
-      Feature.enabled?(:attempt_global_search_optimizations, default_enabled: true)
+      Feature.enabled?(:attempt_global_search_optimizations)
   end
 
   def attempt_project_search_optimizations?
