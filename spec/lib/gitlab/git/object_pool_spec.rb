@@ -7,8 +7,6 @@ describe Gitlab::Git::ObjectPool do
 
   let(:pool_repository) { create(:pool_repository) }
   let(:source_repository) { pool_repository.source_project.repository }
-  let(:source_repository_path) { File.join(TestEnv.repos_path, source_repository.relative_path) }
-  let(:source_repository_rugged) { Rugged::Repository.new(source_repository_path) }
 
   subject { pool_repository.object_pool }
 
@@ -82,6 +80,8 @@ describe Gitlab::Git::ObjectPool do
   end
 
   describe '#fetch' do
+    let(:source_repository_path) { File.join(TestEnv.repos_path, source_repository.relative_path) }
+    let(:source_repository_rugged) { Rugged::Repository.new(source_repository_path) }
     let(:commit_count) { source_repository.commit_count }
 
     context "when the object's pool repository exists" do
@@ -115,6 +115,26 @@ describe Gitlab::Git::ObjectPool do
         expect(subject.repository.commit_count('refs/remotes/origin/master')).to eq(commit_count)
         expect(subject.repository.commit(new_commit_id).id).to eq(new_commit_id)
       end
+    end
+  end
+
+  describe '#disconnect' do
+    let(:project) { create(:project, :repository) }
+    let(:repository) { project.repository }
+    let(:repository_path) { File.join(TestEnv.repos_path, repository.relative_path) }
+
+    it 'does not raise an error when disconnecting a non-linked repository' do
+      expect { subject.disconnect(repository) }.not_to raise_error
+    end
+
+    it 'disconnects a linked repository' do
+      subject.link(repository)
+      alternates_file = File.join(repository_path, "objects", "info", "alternates")
+      expect(File.exist?(alternates_file)).to be true
+
+      subject.disconnect(repository)
+
+      expect(File.exist?(alternates_file)).to be false
     end
   end
 end

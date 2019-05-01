@@ -3,8 +3,9 @@
 require 'spec_helper'
 
 describe Gitlab::GitalyClient::ObjectPoolService do
-  let(:pool_repository) { create(:pool_repository) }
   let(:project) { create(:project, :repository) }
+  let(:repository) { project.repository }
+  let(:pool_repository) { create(:pool_repository) }
   let(:raw_repository) { project.repository.raw }
   let(:object_pool) { pool_repository.object_pool }
 
@@ -60,6 +61,30 @@ describe Gitlab::GitalyClient::ObjectPoolService do
         subject.delete
 
         expect { subject.fetch(project.repository) }.not_to raise_error
+      end
+    end
+  end
+
+  describe '#disconnect' do
+    let(:repository_path) { File.join(TestEnv.repos_path, repository.relative_path) }
+
+    before do
+      subject.link_repository(repository)
+    end
+
+    it 'deletes the alternates file' do
+      subject.disconnect(repository)
+
+      alternates_file = File.join(repository_path, "objects", "info", "alternates")
+
+      expect(File.exist?(alternates_file)).to be(false)
+    end
+
+    context 'when called twice' do
+      it "doesn't raise an error" do
+        subject.disconnect(repository)
+
+        expect { subject.disconnect(repository) }.not_to raise_error
       end
     end
   end

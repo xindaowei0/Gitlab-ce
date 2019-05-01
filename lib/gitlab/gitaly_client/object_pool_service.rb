@@ -42,6 +42,14 @@ module Gitlab
 
         GitalyClient.call(storage, :object_pool_service, :fetch_into_object_pool, request)
       end
+
+      def disconnect(repository)
+        request = Gitaly::DisconnectGitAlternatesRequest.new(
+          repository: repository.gitaly_repository
+        )
+
+        GitalyClient.call(storage, :object_pool_service, :disconnect_git_alternates, request)
+      end
     end
   end
 end

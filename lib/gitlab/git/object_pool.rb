@@ -44,6 +44,10 @@ module Gitlab
         object_pool_service.fetch(source_repository)
       end
 
+      def disconnect(repository)
+        object_pool_service.disconnect(repository)
+      end
+
       private
 
       def object_pool_service
