@@ -281,6 +281,10 @@ graph TB
   Alertmanager -- TCP 25 --> SMTP
   Sidekiq -- TCP 25 --> SMTP
   Unicorn -- TCP 25 --> SMTP
+  Unicorn -- TCP 443 --> ObjectStorage(Object Storage)
+  Sidekiq -- TCP 443 --> ObjectStorage(Object Storage)
+  GitLabWorkhorse -- TCP 443 --> ObjectStorage(Object Storage)
+  Registry -- TCP 443 --> ObjectStorage(Object Storage)
 
 classDef defaultoff stroke-dasharray: 5, 5
 class ElasticSearch defaultoff
@@ -298,6 +302,7 @@ class Sentry defaultoff
 class Jaeger defaultoff
 class Alertmanager defaultoff
 class SMTP defaultoff
+class ObjectStorage defaultoff
 ```
 
 | Component | Description | On by Default | Required | CE/EE | Configuration |
