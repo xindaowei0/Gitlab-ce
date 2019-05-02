@@ -68,7 +68,7 @@ module Gitlab
     end
 
     def limited_users_count
-      @limited_users_count ||= limited_count(users).size
+      @limited_users_count ||= limited_count(users)
     end
 
     def single_commit_result?
