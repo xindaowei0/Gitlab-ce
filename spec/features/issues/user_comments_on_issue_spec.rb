@@ -1,6 +1,7 @@
 require "spec_helper"
 
 describe "User comments on issue", :js do
+  
   include Spec::Support::Helpers::Features::NotesHelpers
 
   let(:project) { create(:project_empty_repo, :public) }
