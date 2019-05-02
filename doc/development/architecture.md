@@ -316,13 +316,13 @@ class SMTP defaultoff
 | Consul | Database node discovery, failover | | | EE Only| [Consul settings](https://docs.gitlab.com/ee/administration/high_availability/consul.html) |
 | Prometheus | Time-series database, metrics collection, and query service | ✅ | | CE & EE | [Prometheus settings](https://docs.gitlab.com/ee/administration/monitoring/prometheus/)|
 | Prometheus Alertmanager | Deduplicates, groups, and routes alerts from Prometheus | ✅ | | CE & EE | Search for `alertmanager` in Omnibus [`gitlab.rb` configuration file](https://gitlab.com/gitlab-org/omnibus-gitlab/blob/master/files/gitlab-config-template/gitlab.rb.template)|
-| Grafana | | | | CE & EE | [Grafana settings](https://docs.gitlab.com/ee/administration/monitoring/performance/grafana_configuration.html) |
-| Redis Exporter | Prometheus endpoint with Redis metrics | ✅ | | CE & EE | |
+| Grafana | Metrics dashboard | | | CE & EE | [Grafana settings](https://docs.gitlab.com/ee/administration/monitoring/performance/grafana_configuration.html) |
+| Redis Exporter | Prometheus endpoint with Redis metrics | ✅ | | CE & EE | [Redis Exporter settings](https://docs.gitlab.com/ee/administration/monitoring/prometheus/redis_exporter.html) |
 | PostgreSQL Exporter | Prometheus endpoint with PostgreSQL metrics | ✅ | | CE & EE | [PostgreSQL Exporter](https://docs.gitlab.com/ee/administration/monitoring/prometheus/postgres_exporter.html) |
 | PgBouncer Exporter | Prometheus endpoint with PgBouncer metrics | | | CE & EE | [PgBouncer Exporter settings](https://docs.gitlab.com/ee/administration/monitoring/prometheus/pgbouncer_exporter.html) |
-| GitLab Monitor | | ✅ | | CE & EE | |
-| Mattermost | | | | CE & EE | |
-| ElasticSearch | | | | EE Only | |
+| GitLab Monitor | Tracks a variety of GitLab metrics | ✅ | | CE & EE | [GitLab Monitor settings](https://docs.gitlab.com/ee/administration/monitoring/prometheus/gitlab_monitor_exporter.html)|
+| Mattermost | Open-source Slack alternative | | | CE & EE | [Mattermost settings](https://docs.gitlab.com/omnibus/gitlab-mattermost/) |
+| ElasticSearch | Advanced search engine | | | EE Only | [Elasticsearch settings](https://docs.gitlab.com/ee/integration/elasticsearch.html) |
 
 A typical install of GitLab will be on GNU/Linux. It uses Nginx or Apache as a web front end to proxypass the Unicorn web server. By default, communication between Unicorn and the front end is via a Unix domain socket but forwarding requests via TCP is also supported. The web front end accesses `/home/git/gitlab/public` bypassing the Unicorn server to serve static pages, uploads (e.g. avatar images or attachments), and precompiled assets. GitLab serves web pages and a [GitLab API](https://gitlab.com/gitlab-org/gitlab-ce/tree/master/doc/api) using the Unicorn web server. It uses Sidekiq as a job queue which, in turn, uses redis as a non-persistent database backend for job information, meta data, and incoming jobs.
 
