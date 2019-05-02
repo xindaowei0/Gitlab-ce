@@ -1,0 +1,5 @@
+---
+title: Fix state_id nil when importing from GitHub
+merge_request:
+author:
+type: fixed
