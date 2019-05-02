@@ -73,14 +73,14 @@ module API
         "read_#{noteable.class.to_s.underscore}".to_sym
       end
 
-      def find_noteable(parent, noteables_str, noteable_id)
-        noteable = public_send("find_#{parent}_#{noteables_str.singularize}", noteable_id) # rubocop:disable GitlabSecurity/PublicSend
+      def find_noteable(parent, noteables_str, noteable_id, noteable_type)
+        project = find_project_by_noteable_type(noteable_type)
+        NotesFinder.new(project, current_user, target_type: noteable_type.name.underscore, target_id: noteable_id).target
+      end
 
-        readable = can?(current_user, noteable_read_ability_name(noteable), noteable)
-
-        return not_found!(noteables_str) unless readable
-
-        noteable
+      def find_project_by_noteable_type(type)
+        parent = public_send("user_#{type.parent_class.to_s.underscore}")
+        parent if parent.is_a?(Project)
       end
 
       def noteable_parent(noteable)
