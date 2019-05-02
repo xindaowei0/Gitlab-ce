@@ -30,8 +30,7 @@ To update, add the time zone that best applies to your location. Here's an examp
 gitlab_rails['time_zone'] = 'America/New_York'
 ```
 
----
-After you added the configuration parameter, reconfigure and restart your GitLab instance:
+After adding the configuration parameter, reconfigure and restart your GitLab instance:
 
 ```
 gitlab-ctl reconfigure
