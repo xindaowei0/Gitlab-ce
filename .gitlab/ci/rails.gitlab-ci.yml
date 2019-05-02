@@ -145,7 +145,6 @@ rspec-pg:
 
 rspec-pg-10:
   <<: *rspec-metadata-pg-10
-  <<: *only-schedules-master
   parallel: 50
 
 rspec-mysql:
