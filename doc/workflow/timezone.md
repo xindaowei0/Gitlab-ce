@@ -36,4 +36,3 @@ After adding the configuration parameter, reconfigure and restart your GitLab in
 gitlab-ctl reconfigure
 gitlab-ctl restart
 ```
-
