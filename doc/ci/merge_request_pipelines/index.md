@@ -97,12 +97,15 @@ get out of WIP status or resolve merge conflicts as soon as possible.
 
 This feature disabled by default until we resolve issues with [contention handling](https://gitlab.com/gitlab-org/gitlab-ee/issues/9186). It can be enabled at the project level:
 
-1. Make sure your gitlab-ci.yml is [configured properly "Pipelines for merge requests"](#configuring-pipelines-for-merge-requests)
 1. Visit your project's **Settings > General** and expand **Merge requests**.
 1. Check **Merge pipelines will try to validate the post-merge result prior to merging**.
 1. Click **Save changes** button.
 
 ![Merge request pipeline config](img/merge_request_pipeline_config.png)
+
+CAUTION: **Warning:**
+Make sure your gitlab-ci.yml is [configured properly "Pipelines for merge requests"](#configuring-pipelines-for-merge-requests),
+otherwise pipelines for merged results won't run and your merge requests will be stuck as in an unresolved state.
 
 ### Pipelines for Merged Result's limitations
 
