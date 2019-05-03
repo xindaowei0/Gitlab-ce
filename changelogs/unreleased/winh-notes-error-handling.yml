@@ -1,0 +1,5 @@
+---
+title: Handle errors in successful notes reply
+merge_request: 5021
+author:
+type: fixed
