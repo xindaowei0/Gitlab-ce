@@ -1,7 +1,7 @@
 # GitLab
 
 Testing some stuff
-Foo bar
+Foo asdf
 
 ## Test coverage
 
