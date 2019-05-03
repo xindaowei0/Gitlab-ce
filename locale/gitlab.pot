@@ -952,6 +952,9 @@ msgstr ""
 msgid "Any"
 msgstr ""
 
+msgid "Any Label"
+msgstr ""
+
 msgid "Any encrypted tokens"
 msgstr ""
 
@@ -5358,6 +5361,9 @@ msgstr ""
 msgid "Labels can be applied to issues and merge requests."
 msgstr ""
 
+msgid "Labels| more"
+msgstr ""
+
 msgid "Labels|<span>Promote label</span> %{labelTitle} <span>to Group Label?</span>"
 msgstr ""
 
@@ -5365,6 +5371,9 @@ msgid "Labels|Promote Label"
 msgstr ""
 
 msgid "Labels|Promoting %{labelTitle} will make it available for all projects inside %{groupName}. Existing project labels with the same title will be merged. This action cannot be reversed."
+msgstr ""
+
+msgid "Labels|and "
 msgstr ""
 
 msgid "Language"
@@ -6130,6 +6139,9 @@ msgid "No"
 msgstr ""
 
 msgid "No %{providerTitle} repositories available to import"
+msgstr ""
+
+msgid "No Label"
 msgstr ""
 
 msgid "No Milestone"
@@ -10095,6 +10107,9 @@ msgid "Unable to resolve"
 msgstr ""
 
 msgid "Unable to schedule a pipeline to run immediately"
+msgstr ""
+
+msgid "Unable to update label prioritization at this time"
 msgstr ""
 
 msgid "Unarchive project"
