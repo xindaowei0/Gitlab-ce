@@ -27,7 +27,7 @@ export const getQuickActionText = note => {
   return text;
 };
 
-export const hasQuickActions = note => REGEX_QUICK_ACTIONS.test(note);
+export const hasQuickActions = note => note.search(REGEX_QUICK_ACTIONS) > -1;
 
 export const stripQuickActions = note => note.replace(REGEX_QUICK_ACTIONS, '').trim();
 
