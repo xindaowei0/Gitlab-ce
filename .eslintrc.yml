@@ -1,5 +1,6 @@
 extends:
   - '@gitlab'
+  - 'plugin:vue-i18n/recommended'
 globals:
   __webpack_public_path__: true
   gl: false
@@ -13,8 +14,10 @@ settings:
   import/resolver:
     webpack:
       config: './config/webpack.config.js'
+  vue-i18n:
+    localeDir: './locale'
 rules:
-  import/no-commonjs: error
+  import/no-commonjs: error  
   no-underscore-dangle:
     - error
     - allow:
@@ -33,3 +36,8 @@ rules:
   vue/no-v-html: off
   vue/use-v-on-exact: off
   vanilla-i18n/detect-non-i18n-string: error
+  vue-i18n/no-dynamic-keys: error,
+  vue-i18n/no-unused-keys: 
+    - error
+    - extensions: .vue
+  vue/attributes-order: off
