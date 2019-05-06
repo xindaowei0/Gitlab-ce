@@ -73,14 +73,24 @@ module API
         "read_#{noteable.class.to_s.underscore}".to_sym
       end
 
-      def find_noteable(parent, noteables_str, noteable_id, noteable_type)
-        project = find_project_by_noteable_type(noteable_type)
-        NotesFinder.new(project, current_user, target_type: noteable_type.name.underscore, target_id: noteable_id).target
+      def find_noteable(noteable_type, noteable_id)
+        params = params_by_noteable_type_and_id(noteable_type, noteable_id)
+
+        noteable = NotesFinder.new(user_project, current_user, params).target
+        not_found!("noteable") unless noteable
+
+        noteable
       end
 
-      def find_project_by_noteable_type(type)
-        parent = public_send("user_#{type.parent_class.to_s.underscore}")
-        parent if parent.is_a?(Project)
+      def params_by_noteable_type_and_id(type, id)
+        target_type = type.name.underscore
+        { target_type: target_type }.tap do |h|
+          if target_type.casecmp('issue').zero?
+            h[:target_iid] = id
+          else
+            h[:target_id] = id
+          end
+        end
       end
 
       def noteable_parent(noteable)
