@@ -283,6 +283,8 @@ class Repository
   end
 
   def diverging_commit_counts(branch)
+    return diverging_commit_counts_without_max(branch) if Feature.enabled?('gitaly_count-diverging-commits-no-max')
+
     @root_ref_hash ||= raw_repository.commit(root_ref).id
     cache.fetch(:"diverging_commit_counts_#{branch.name}") do
       # Rugged seems to throw a `ReferenceError` when given branch_names rather
@@ -296,6 +298,21 @@ class Repository
       if number_commits_behind + number_commits_ahead >= MAX_DIVERGING_COUNT
         { distance: MAX_DIVERGING_COUNT }
       else
+        { behind: number_commits_behind, ahead: number_commits_ahead }
+      end
+    end
+  end
+
+  def diverging_commit_counts_without_max(branch)
+    @root_ref_hash ||= raw_repository.commit(root_ref).id
+    cache.fetch(:"diverging_commit_counts_#{branch.name}") do
+      # Rugged seems to throw a `ReferenceError` when given branch_names rather
+      # than SHA-1 hashes
+      number_commits_behind, number_commits_ahead =
+        raw_repository.diverging_commit_count(
+          @root_ref_hash,
+          branch.dereferenced_target.sha)
+
         { behind: number_commits_behind, ahead: number_commits_ahead }
       end
     end
