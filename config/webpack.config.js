@@ -72,6 +72,7 @@ function generateEntries() {
   const manualEntries = {
     default: defaultEntries,
     raven: './raven/index.js',
+    visualReviewToolbar: './visual_review_toolbar/index.js',
   };
 
   return Object.assign(manualEntries, autoEntries);

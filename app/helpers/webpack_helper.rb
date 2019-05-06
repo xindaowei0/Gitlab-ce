@@ -33,6 +33,10 @@ module WebpackHelper
     javascript_include_tag(*chunks)
   end
 
+  def webpack_entrypoint_path(source, **options)
+    webpack_entrypoint_paths(source, options).find {|path| path.include?(source)}
+  end
+
   def webpack_entrypoint_paths(source, extension: nil, exclude_duplicates: true)
     return "" unless source.present?
 

@@ -90,6 +90,8 @@ Rails.application.routes.draw do
       get '/chaos/sleep' => 'chaos#sleep'
       get '/chaos/kill' => 'chaos#kill'
     end
+
+    get 'visual_review_toolbar.js' => 'visual_review_toolbar#index'
   end
 
   concern :clusterable do
