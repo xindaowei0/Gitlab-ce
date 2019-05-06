@@ -85,7 +85,7 @@ module API
       def params_by_noteable_type_and_id(type, id)
         target_type = type.name.underscore
         { target_type: target_type }.tap do |h|
-          if target_type.casecmp('issue').zero?
+          if target_type.casecmp('issue').zero? || target_type.casecmp('merge_request').zero?
             h[:target_iid] = id
           else
             h[:target_id] = id
