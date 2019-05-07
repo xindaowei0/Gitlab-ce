@@ -701,6 +701,10 @@ the need to leave GitLab.
 
 [Read more about Canary Deployments](https://docs.gitlab.com/ee/user/project/canary_deployments.html)
 
+### Pod logs **[ULTIMATE]**
+
+GitLab makes it easy to [view the logs of running pods](https://docs.gitlab.com/ee/user/project/clusters/kubernetes_pod_logs.html) in connected Kubernetes clusters. By displaying the logs directly in GitLab, developers can avoid having to manage console tools or jump to a different interface.
+
 ### Kubernetes monitoring
 
 Automatically detect and monitor Kubernetes metrics. Automatic monitoring of
