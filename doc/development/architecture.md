@@ -313,6 +313,7 @@ class Geo defaultoff
 ```
 
 **Legend**:
+
 * ✅ - Automatically configured
 * ⚙ - Requires additional configuration
 * ⤓ - Additional software/service required
