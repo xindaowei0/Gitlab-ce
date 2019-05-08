@@ -23,7 +23,9 @@ module Members
 
       members.each do |member|
         if member.errors.any?
-          errors << "#{member.user.username}: #{member.errors.full_messages.to_sentence}"
+          # Invited users may not have an associated user
+          errors << "#{member.user.username}: " if member.user.present?
+          errors << member.errors.full_messages.to_sentence
         else
           after_execute(member: member)
         end
