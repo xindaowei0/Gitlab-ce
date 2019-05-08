@@ -705,7 +705,7 @@ the need to leave GitLab.
 
 GitLab makes it easy to view the logs of running pods in connected Kubernetes clusters. By displaying the logs directly in GitLab, developers can avoid having to manage console tools or jump to a different interface.
 
-[Read more about Kubernetes pod logs]((https://docs.gitlab.com/ee/user/project/clusters/kubernetes_pod_logs.html))
+[Read more about Kubernetes pod logs](kubernetes_pod_logs.html)
 
 ### Kubernetes monitoring
 
