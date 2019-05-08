@@ -15,16 +15,24 @@ information on general testing practices at GitLab.
 
 ## Jest
 
-GitLab has started to migrate tests to the [Jest](https://jestjs.io)
-testing framework. You can read a [detailed evaluation](https://gitlab.com/gitlab-org/gitlab-ce/issues/49171)
-of Jest compared to our use of Karma and Jasmine. In summary, it will allow us
-to improve the performance and consistency of our frontend tests.
+We have started to migrate frontend tests to the [Jest](https://jestjs.io) testing framework (see also the corresponding
+[epic](https://gitlab.com/groups/gitlab-org/-/epics/895)).
 
 Jest tests can be found in `/spec/frontend` and `/ee/spec/frontend` in EE.
 
 It is not yet a requirement to use Jest. You can view the
 [epic](https://gitlab.com/groups/gitlab-org/-/epics/873) of issues
 we need to solve before being able to use Jest for all our needs.
+
+### Variations from Karma
+
+- Jest runs in a node.js environment not in a browser (see also the [issue for using a browser](https://gitlab.com/gitlab-org/gitlab-ce/issues/58205))
+- as a consequence it uses [jsdom](https://github.com/jsdom/jsdom) by default
+- all calls to `setTimeout()` / `setInterval()` are mocked away (see also [Timer Mocks](https://jestjs.io/docs/en/timer-mocks))
+- unmocked requests fail the test
+- unhandled Promise rejections fail the test
+- rewire is not used because Jest supports mocking modules (see also [Manual Mocks](https://jestjs.io/docs/en/manual-mocks))
+- `console.warn()` (including Vue warnings) fail the test
 
 ### Debugging Jest tests
 
