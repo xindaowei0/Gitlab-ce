@@ -97,9 +97,14 @@ sudo apt-get install -y git-core
 
 # Make sure Git is version 2.21.0 or higher
 git --version
+
+# Make sure Git is compiled with libpcre2
+ldd /usr/local/bin/git | grep pcre2
+
+>> libpcre2-8.so.0 => /usr/lib/libpcre2-8.so.0 (0x00007f08461c3000)
 ```
 
-Is the system packaged Git too old? Remove it and compile from source.
+Is the system packaged Git too old, or is it not compiled with pcre2? Remove it and compile from source.
 
 ```sh
 # Remove packaged Git
@@ -108,12 +113,21 @@ sudo apt-get remove git-core
 # Install dependencies
 sudo apt-get install -y libcurl4-openssl-dev libexpat1-dev gettext libz-dev libssl-dev build-essential
 
+# Download and compile pcre2 from source
+curl -fsSL https://ftp.pcre.org/pub/pcre/pcre2-10.33.tar.gz -o pcre2.tar.gz
+tar -xzf pcre2.tar.gz
+cd pcre2-10.33
+chmod +x configure
+./configure --prefix=/usr --enable-jit
+make
+make install
+
 # Download and compile from source
 cd /tmp
 curl --remote-name --location --progress https://www.kernel.org/pub/software/scm/git/git-2.21.0.tar.gz
 echo '85eca51c7404da75e353eba587f87fea9481ba41e162206a6f70ad8118147bee  git-2.21.0.tar.gz' | shasum -a256 -c - && tar -xzf git-2.21.0.tar.gz
 cd git-2.21.0/
-./configure
+./configure --with-libpcre
 make prefix=/usr/local all
 
 # Install into /usr/local/bin
