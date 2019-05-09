@@ -32,7 +32,7 @@ we need to solve before being able to use Jest for all our needs.
 - Un-mocked requests will fail the test.
 - Unhandled Promise rejections fail the test.
 - `rewire` is not required because Jest supports mocking modules. (See also [Manual Mocks](https://jestjs.io/docs/en/manual-mocks))
-- `console.warn()` (including Vue warnings) fail the test
+- Calls to `console.warn` fail the test, including warnings from libraries like Vue.
 
 ### Debugging Jest tests
 
