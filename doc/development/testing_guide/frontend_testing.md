@@ -30,7 +30,7 @@ we need to solve before being able to use Jest for all our needs.
 - It uses [jsdom](https://github.com/jsdom/jsdom) by default as a consequence of running in a node.js environment.
 - All calls to `setTimeout` and `setInterval` are mocked away. (See also [Jest Timer Mocks](https://jestjs.io/docs/en/timer-mocks))
 - Un-mocked requests will fail the test.
-- unhandled Promise rejections fail the test
+- Unhandled Promise rejections fail the test.
 - rewire is not used because Jest supports mocking modules (see also [Manual Mocks](https://jestjs.io/docs/en/manual-mocks))
 - `console.warn()` (including Vue warnings) fail the test
 
