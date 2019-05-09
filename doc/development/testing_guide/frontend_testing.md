@@ -31,7 +31,7 @@ we need to solve before being able to use Jest for all our needs.
 - All calls to `setTimeout` and `setInterval` are mocked away. (See also [Jest Timer Mocks](https://jestjs.io/docs/en/timer-mocks))
 - Un-mocked requests will fail the test.
 - Unhandled Promise rejections fail the test.
-- rewire is not used because Jest supports mocking modules (see also [Manual Mocks](https://jestjs.io/docs/en/manual-mocks))
+- `rewire` is not required because Jest supports mocking modules. (See also [Manual Mocks](https://jestjs.io/docs/en/manual-mocks))
 - `console.warn()` (including Vue warnings) fail the test
 
 ### Debugging Jest tests
