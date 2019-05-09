@@ -26,7 +26,7 @@ we need to solve before being able to use Jest for all our needs.
 
 ### Variations from Karma
 
-- Jest runs in a node.js environment not in a browser (see also the [issue for using a browser](https://gitlab.com/gitlab-org/gitlab-ce/issues/58205))
+- Jest runs in a node.js environment, not in a browser. (See also the [issue for using a browser](https://gitlab.com/gitlab-org/gitlab-ce/issues/58205))
 - It uses [jsdom](https://github.com/jsdom/jsdom) by default as a consequence of running in a node.js environment.
 - all calls to `setTimeout()` / `setInterval()` are mocked away (see also [Timer Mocks](https://jestjs.io/docs/en/timer-mocks))
 - unmocked requests fail the test
