@@ -1,5 +1,6 @@
 import types from './mutation_types';
 import { PROJECT_BADGE } from '../constants';
+import { transformBackendBadge } from '~/badges/store/actions';
 
 const reorderBadges = badges =>
   badges.sort((a, b) => {
@@ -11,7 +12,8 @@ const reorderBadges = badges =>
   });
 
 export default {
-  [types.RECEIVE_NEW_BADGE](state, newBadge) {
+  [types.RECEIVE_NEW_BADGE](state, { result }) {
+    const newBadge = transformBackendBadge(result.data);
     Object.assign(state, {
       badgeInAddForm: null,
       badges: reorderBadges(state.badges.concat(newBadge)),

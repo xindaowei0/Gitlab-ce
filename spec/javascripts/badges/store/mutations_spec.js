@@ -2,7 +2,7 @@ import { GROUP_BADGE, PROJECT_BADGE } from '~/badges/constants';
 import store from '~/badges/store';
 import types from '~/badges/store/mutation_types';
 import createState from '~/badges/store/state';
-import { createDummyBadge } from '../dummy_badge';
+import { createDummyBadge, createDummyBadgeResponse } from '../dummy_badge';
 
 describe('Badges store mutations', () => {
   let dummyBadge;
@@ -95,6 +95,8 @@ describe('Badges store mutations', () => {
   });
 
   describe('RECEIVE_NEW_BADGE', () => {
+    const badgeIndex = ({ id }) => store.state.badges.findIndex(badge => badge.id === id);
+
     beforeEach(() => {
       const badges = [
         { ...dummyBadge, id: dummyBadge.id - 1, kind: GROUP_BADGE },
@@ -112,7 +114,8 @@ describe('Badges store mutations', () => {
     });
 
     it('resets the add form', () => {
-      store.commit(types.RECEIVE_NEW_BADGE, dummyBadge);
+      const data = createDummyBadgeResponse();
+      store.commit(types.RECEIVE_NEW_BADGE, { result: { data } });
 
       expect(store.state.badgeInAddForm).toBe(null);
       expect(store.state.isSaving).toBe(false);
@@ -121,22 +124,20 @@ describe('Badges store mutations', () => {
 
     it('inserts group badge at correct position', () => {
       const badgeCount = store.state.badges.length;
-      dummyBadge = { ...dummyBadge, kind: GROUP_BADGE };
-
-      store.commit(types.RECEIVE_NEW_BADGE, dummyBadge);
+      const data = { ...createDummyBadgeResponse(), kind: GROUP_BADGE };
+      store.commit(types.RECEIVE_NEW_BADGE, { result: { data } });
 
       expect(store.state.badges.length).toBe(badgeCount + 1);
-      expect(store.state.badges.indexOf(dummyBadge)).toBe(1);
+      expect(badgeIndex(data)).toBe(1);
     });
 
     it('inserts project badge at correct position', () => {
       const badgeCount = store.state.badges.length;
-      dummyBadge = { ...dummyBadge, kind: PROJECT_BADGE };
-
-      store.commit(types.RECEIVE_NEW_BADGE, dummyBadge);
+      const data = { ...createDummyBadgeResponse(), kind: PROJECT_BADGE };
+      store.commit(types.RECEIVE_NEW_BADGE, { result: { data } });
 
       expect(store.state.badges.length).toBe(badgeCount + 1);
-      expect(store.state.badges.indexOf(dummyBadge)).toBe(3);
+      expect(badgeIndex(data)).toBe(3);
     });
   });
 
