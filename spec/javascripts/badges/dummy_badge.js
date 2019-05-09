@@ -15,10 +15,14 @@ export const createDummyBadge = () => {
   };
 };
 
-export const createDummyBadgeResponse = () => ({
-  image_url: `${TEST_HOST}/badge/image/url`,
-  link_url: `${TEST_HOST}/badge/link/url`,
-  kind: PROJECT_BADGE,
-  rendered_image_url: DUMMY_IMAGE_URL,
-  rendered_link_url: `${TEST_HOST}/rendered/badge/link/url`,
-});
+export const createDummyBadgeResponse = () => {
+  const id = _.uniqueId();
+  return {
+    id,
+    image_url: `${TEST_HOST}/badge/image/url`,
+    link_url: `${TEST_HOST}/badge/link/url`,
+    kind: PROJECT_BADGE,
+    rendered_image_url: DUMMY_IMAGE_URL,
+    rendered_link_url: `${TEST_HOST}/rendered/badge/link/url`,
+  };
+};
