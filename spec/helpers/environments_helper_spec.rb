@@ -9,8 +9,8 @@ describe EnvironmentsHelper do
   describe '#metrics_data' do
     subject { helper.metrics_data(project, environment) }
 
-    it 'contains all keys' do
-      expect(subject).to include(
+    it 'returns data' do
+      expect(subject).to match(
         'settings-path' => edit_project_service_path(project, 'prometheus'),
         'clusters-path' => project_clusters_path(project),
         'current-environment-name': environment.name,
