@@ -15,7 +15,7 @@ settings:
     webpack:
       config: './config/webpack.config.js'
   vue-i18n:
-    localeDir: './locale'
+    localeDir: './locale/*.po'
 rules:
   import/no-commonjs: error  
   no-underscore-dangle:
