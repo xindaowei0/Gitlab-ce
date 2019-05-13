@@ -41,7 +41,6 @@ options:
 
 NOTE: **Note:**
 This is only available starting in certain versions of GitLab:
-
   * 11.5.11
   * 11.6.11
   * 11.7.12
