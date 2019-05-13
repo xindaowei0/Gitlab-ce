@@ -1,6 +1,8 @@
 import $ from 'jquery';
 import Vue from 'vue';
 import fieldComponent from '~/vue_shared/components/markdown/field.vue';
+import { mount } from '@vue/test-utils';
+import '~/behaviors/markdown/render_gfm';
 
 function assertMarkdownTabs(isWrite, writeLink, previewLink, vm) {
   expect(writeLink.parentNode.classList.contains('active')).toEqual(isWrite);
@@ -10,18 +12,20 @@ function assertMarkdownTabs(isWrite, writeLink, previewLink, vm) {
 
 describe('Markdown field component', () => {
   let vm;
+  let wrapper;
 
   beforeEach(done => {
-    vm = new Vue({
-      components: {
-        fieldComponent,
-      },
-      data() {
-        return {
-          text: 'testing\n123',
-        };
-      },
-      template: `
+    wrapper = mount(
+      {
+        components: {
+          fieldComponent,
+        },
+        data() {
+          return {
+            text: 'testing\n123',
+          };
+        },
+        template: `
         <field-component
           markdown-preview-path="/preview"
           markdown-docs-path="/docs"
@@ -32,7 +36,24 @@ describe('Markdown field component', () => {
           </textarea>
         </field-component>
       `,
-    }).$mount();
+      },
+      {
+        mocks: {
+          $http: {
+            post: () =>
+              Promise.resolve({
+                json() {
+                  return {
+                    body: '<p>markdown preview</p>',
+                  };
+                },
+              }),
+          },
+        },
+      },
+    );
+
+    ({ vm } = wrapper);
 
     Vue.nextTick(done);
   });
@@ -47,42 +68,25 @@ describe('Markdown field component', () => {
       let writeLink;
 
       beforeEach(() => {
-        spyOn(Vue.http, 'post').and.callFake(
-          () =>
-            new Promise(resolve => {
-              setTimeout(() => {
-                resolve({
-                  json() {
-                    return {
-                      body: '<p>markdown preview</p>',
-                    };
-                  },
-                });
-              });
-            }),
-        );
-
         previewLink = vm.$el.querySelector('.nav-links .js-preview-link');
         writeLink = vm.$el.querySelector('.nav-links .js-write-link');
       });
 
-      it('sets preview link as active', done => {
+      it('sets preview link as active', () => {
         previewLink.click();
 
-        Vue.nextTick(() => {
+        return Vue.nextTick().then(() => {
           expect(previewLink.parentNode.classList.contains('active')).toBeTruthy();
-
-          done();
         });
       });
 
       it('shows preview loading text', done => {
         previewLink.click();
 
+        const holder = vm.$el.querySelector('.md-preview-holder');
+
         Vue.nextTick(() => {
-          expect(vm.$el.querySelector('.md-preview-holder').textContent.trim()).toContain(
-            'Loading…',
-          );
+          expect(holder.textContent.trim()).toContain('Loading…');
 
           done();
         });
@@ -91,25 +95,32 @@ describe('Markdown field component', () => {
       it('renders markdown preview', done => {
         previewLink.click();
 
-        setTimeout(() => {
-          expect(vm.$el.querySelector('.md-preview-holder').innerHTML).toContain(
-            '<p>markdown preview</p>',
-          );
+        jest.runAllTicks();
 
-          done();
-        });
+        return Vue.nextTick()
+          .then(() => {
+            expect(vm.$el.querySelector('.md-preview-holder').innerHTML).toContain(
+              '<p>markdown preview</p>',
+            );
+            done();
+          })
+          .catch(done.fail);
       });
 
       it('renders GFM with jQuery', done => {
-        spyOn($.fn, 'renderGFM');
+        jest.spyOn($.fn, 'renderGFM').mockImplementation(() => {});
 
         previewLink.click();
 
-        setTimeout(() => {
-          expect($.fn.renderGFM).toHaveBeenCalled();
+        jest.runAllTicks();
 
-          done();
-        }, 0);
+        return Vue.nextTick()
+          .then(() => Vue.nextTick())
+          .then(() => {
+            expect($.fn.renderGFM).toHaveBeenCalled();
+            done();
+          })
+          .catch(done.fail);
       });
 
       it('clicking already active write or preview link does nothing', done => {
@@ -131,42 +142,36 @@ describe('Markdown field component', () => {
     });
 
     describe('markdown buttons', () => {
-      it('converts single words', done => {
+      it('converts single words', () => {
         const textarea = vm.$el.querySelector('textarea');
 
         textarea.setSelectionRange(0, 7);
         vm.$el.querySelector('.js-md').click();
 
-        Vue.nextTick(() => {
+        return Vue.nextTick().then(() => {
           expect(textarea.value).toContain('**testing**');
-
-          done();
         });
       });
 
-      it('converts a line', done => {
+      it('converts a line', () => {
         const textarea = vm.$el.querySelector('textarea');
 
         textarea.setSelectionRange(0, 0);
         vm.$el.querySelectorAll('.js-md')[5].click();
 
-        Vue.nextTick(() => {
+        return Vue.nextTick().then(() => {
           expect(textarea.value).toContain('*  testing');
-
-          done();
         });
       });
 
-      it('converts multiple lines', done => {
+      it('converts multiple lines', () => {
         const textarea = vm.$el.querySelector('textarea');
 
         textarea.setSelectionRange(0, 50);
         vm.$el.querySelectorAll('.js-md')[5].click();
 
-        Vue.nextTick(() => {
+        return Vue.nextTick().then(() => {
           expect(textarea.value).toContain('* testing\n* 123');
-
-          done();
         });
       });
     });

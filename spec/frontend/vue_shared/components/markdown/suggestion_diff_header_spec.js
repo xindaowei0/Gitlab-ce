@@ -1,103 +1,75 @@
-import { GlLoadingIcon } from '@gitlab/ui';
-import { shallowMount, createLocalVue } from '@vue/test-utils';
-import SuggestionDiffHeader from '~/vue_shared/components/markdown/suggestion_diff_header.vue';
+import Vue from 'vue';
+import SuggestionDiffHeaderComponent from '~/vue_shared/components/markdown/suggestion_diff_header.vue';
 
-const localVue = createLocalVue();
-
-const DEFAULT_PROPS = {
+const MOCK_DATA = {
   canApply: true,
   isApplied: false,
   helpPagePath: 'path_to_docs',
 };
 
 describe('Suggestion Diff component', () => {
-  let wrapper;
+  let vm;
 
-  const createComponent = props => {
-    wrapper = shallowMount(localVue.extend(SuggestionDiffHeader), {
-      propsData: {
-        ...DEFAULT_PROPS,
-        ...props,
-      },
-      localVue,
-      sync: false,
-    });
-  };
+  function createComponent(propsData) {
+    const Component = Vue.extend(SuggestionDiffHeaderComponent);
 
-  afterEach(() => {
-    wrapper.destroy();
+    return new Component({
+      propsData,
+    }).$mount();
+  }
+
+  beforeEach(done => {
+    vm = createComponent(MOCK_DATA);
+    Vue.nextTick(done);
   });
 
-  const findApplyButton = () => wrapper.find('.qa-apply-btn');
-  const findHeader = () => wrapper.find('.qa-suggestion-diff-header');
-  const findHelpButton = () => wrapper.find('.js-help-btn');
-  const findLoading = () => wrapper.find(GlLoadingIcon);
+  describe('init', () => {
+    it('renders a suggestion header', () => {
+      const header = vm.$el.querySelector('.qa-suggestion-diff-header');
 
-  it('renders a suggestion header', () => {
-    createComponent();
-
-    const header = findHeader();
-
-    expect(header.exists()).toBe(true);
-    expect(header.html().includes('Suggested change')).toBe(true);
-  });
-
-  it('renders a help button', () => {
-    createComponent();
-
-    expect(findHelpButton().exists()).toBe(true);
-  });
-
-  it('renders an apply button', () => {
-    createComponent();
-
-    const applyBtn = findApplyButton();
-
-    expect(applyBtn.exists()).toBe(true);
-    expect(applyBtn.html().includes('Apply suggestion')).toBe(true);
-  });
-
-  it('does not render an apply button if `canApply` is set to false', () => {
-    createComponent({ canApply: false });
-
-    expect(findApplyButton().exists()).toBe(false);
-  });
-
-  describe('when apply suggestion is clicked', () => {
-    beforeEach(done => {
-      createComponent();
-
-      findApplyButton().vm.$emit('click');
-
-      wrapper.vm.$nextTick(done);
+      expect(header).not.toBeNull();
+      expect(header.innerHTML.includes('Suggested change')).toBe(true);
     });
 
-    it('emits apply', () => {
-      expect(wrapper.emittedByOrder()).toEqual([{ name: 'apply', args: [expect.any(Function)] }]);
+    it('renders a help button', () => {
+      const helpBtn = vm.$el.querySelector('.js-help-btn');
+
+      expect(helpBtn).not.toBeNull();
     });
 
-    it('hides apply button', () => {
-      expect(findApplyButton().exists()).toBe(false);
+    it('renders an apply button', () => {
+      const applyBtn = vm.$el.querySelector('.qa-apply-btn');
+
+      expect(applyBtn).not.toBeNull();
+      expect(applyBtn.innerHTML.includes('Apply suggestion')).toBe(true);
     });
 
-    it('shows loading', () => {
-      expect(findLoading().exists()).toBe(true);
-      expect(wrapper.text()).toContain('Applying suggestion');
+    it('does not render an apply button if `canApply` is set to false', () => {
+      const props = Object.assign(MOCK_DATA, { canApply: false });
+
+      vm = createComponent(props);
+
+      expect(vm.$el.querySelector('.qa-apply-btn')).toBeNull();
+    });
+  });
+
+  describe('applySuggestion', () => {
+    it('emits when the apply button is clicked', () => {
+      const props = Object.assign(MOCK_DATA, { canApply: true });
+
+      vm = createComponent(props);
+      jest.spyOn(vm, '$emit').mockImplementation(() => {});
+      vm.applySuggestion();
+
+      expect(vm.$emit).toHaveBeenCalled();
     });
 
-    it('when callback of apply is called, hides loading', done => {
-      const [callback] = wrapper.emitted().apply[0];
+    it('does not emit when the canApply is set to false', () => {
+      jest.spyOn(vm, '$emit').mockImplementation(() => {});
+      vm.canApply = false;
+      vm.applySuggestion();
 
-      callback();
-
-      wrapper.vm
-        .$nextTick()
-        .then(() => {
-          expect(findApplyButton().exists()).toBe(true);
-          expect(findLoading().exists()).toBe(false);
-        })
-        .then(done)
-        .catch(done.fail);
+      expect(vm.$emit).not.toHaveBeenCalled();
     });
   });
 });
