@@ -59,13 +59,13 @@ details.
 To do this, run the Rake task:
 
 ```sh
-gitlab-rake gitlab:features:enable_rugged
+sudo gitlab-rake gitlab:features:enable_rugged
 ```
 
 If you need to undo this setting for some reason, run:
 
 ```sh
-gitlab-rake gitlab:features:disable_rugged
+sudo gitlab-rake gitlab:features:disable_rugged
 ```
 
 ### Known issues
