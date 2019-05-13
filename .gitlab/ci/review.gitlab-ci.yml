@@ -145,6 +145,7 @@ review-stop:
   artifacts:
     paths:
       - ./qa/gitlab-qa-run-*
+      - knapsack/
     expire_in: 7 days
     when: always
   before_script:
@@ -166,6 +167,10 @@ review-qa-all:
   allow_failure: true
   when: manual
   script:
+    - JOB_NAME=( $CI_JOB_NAME )
+    - TEST_TOOL=${JOB_NAME[0]}
+    - export KNAPSACK_REPORT_PATH=knapsack/${CI_PROJECT_NAME}/${TEST_TOOL}_master_report.json
+    - export KNAPSACK_GENERATE_REPORT=true
     - gitlab-qa Test::Instance::Any "${QA_IMAGE}" "${CI_ENVIRONMENT_URL}"
 
 .review-performance-base: &review-performance-base
