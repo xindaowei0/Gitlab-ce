@@ -165,28 +165,15 @@ review-qa-all:
   <<: *review-qa-base
   allow_failure: true
   when: manual
+  parallel: 5
   script:
     - apk add --update git
     - git clone -b ml-enable-knapsack https://gitlab.com/gitlab-org/gitlab-qa.git
     - cd gitlab-qa
     - gem build gitlab-qa
     - gem install gitlab-qa
-    - export KNAPSACK_REPORT_PATH=/home/qa/tmp/qa_knapsack_master_report.json
-    - export KNAPSACK_GENERATE_REPORT=true
+    - export KNAPSACK_REPORT_PATH=/home/qa/knapsack/${CI_PROJECT_NAME}/review-qa-all_master_report.json
     - gitlab-qa Test::Instance::Any "${QA_IMAGE}" "${CI_ENVIRONMENT_URL}"
-
-review-qa-all-quarantine:
-  <<: *review-qa-base
-  when: manual
-  script:
-    - apk add --update git
-    - git clone -b ml-enable-knapsack https://gitlab.com/gitlab-org/gitlab-qa.git
-    - cd gitlab-qa
-    - gem build gitlab-qa
-    - gem install gitlab-qa
-    - export KNAPSACK_REPORT_PATH=/home/qa/tmp/qa_quarantine_knapsack_master_report.json
-    - export KNAPSACK_GENERATE_REPORT=true
-    - gitlab-qa Test::Instance::Any "${QA_IMAGE}" "${CI_ENVIRONMENT_URL}" -- --tag quarantine
 
 .review-performance-base: &review-performance-base
   <<: *review-qa-base
