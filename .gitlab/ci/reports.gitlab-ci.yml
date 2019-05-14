@@ -7,10 +7,7 @@ code_quality:
   # since we're using Docker in Docker
   tags: []
   before_script: []
-  cache: {}
   dependencies: []
-  variables:
-    SETUP_DB: "false"
 
 sast:
   extends: .dedicated-no-docs-no-db-pull-cache-job
@@ -21,7 +18,6 @@ sast:
   allow_failure: true
   tags: []
   before_script: []
-  cache: {}
   dependencies: []
   services:
     - docker:stable-dind
@@ -64,7 +60,6 @@ dependency_scanning:
   allow_failure: true
   tags: []
   before_script: []
-  cache: {}
   dependencies: []
   services:
     - docker:stable-dind

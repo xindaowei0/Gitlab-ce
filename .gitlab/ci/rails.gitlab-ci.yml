@@ -26,6 +26,8 @@
 .gitlab-setup: &gitlab-setup
   extends: .dedicated-no-docs-and-no-qa-pull-cache-job
   <<: *use-pg
+  dependencies:
+    - setup-test-env
   variables:
     SETUP_DB: "false"
   script:
@@ -102,6 +104,8 @@
 
 .migration-paths: &migration-paths
   extends: .dedicated-no-docs-and-no-qa-pull-cache-job
+  dependencies:
+    - setup-test-env
   variables:
     SETUP_DB: "false"
   script:
@@ -121,8 +125,6 @@
     - . scripts/prepare_build.sh
     - date
     - bundle exec rake db:migrate
-  dependencies:
-    - setup-test-env
 
 setup-test-env:
   extends: .dedicated-runner-default-cache
@@ -136,7 +138,8 @@ setup-test-env:
     paths:
       - tmp/tests
       - config/secrets.yml
-      - vendor/gitaly-ruby
+      - vendor/ruby/
+      - vendor/gitaly-ruby/
   except:
     - /(^docs[\/-].*|.*-docs$)/
 
@@ -181,26 +184,23 @@ static-analysis:
   dependencies:
     - compile-assets
     - setup-test-env
+  cache:
+    key: "rubocop_cache"
+    paths:
+      - tmp/rubocop_cache
   script:
     - scripts/static-analysis
-  cache:
-    key: "debian-stretch-ruby-2.6.3-node-10.x-and-rubocop"
-    paths:
-      - vendor/ruby
-      - .yarn-cache/
-      - tmp/rubocop_cache
-    policy: pull-push
 
 downtime_check:
   <<: *rake-exec
+  dependencies:
+    - setup-test-env
   except:
     - master
     - tags
     - /^[\d-]+-stable(-ee)?$/
     - /(^docs[\/-].*|.*-docs$)/
     - /(^qa[\/-].*|.*-qa$)/
-  dependencies:
-    - setup-test-env
 
 ee_compat_check:
   <<: *rake-exec
@@ -261,24 +261,16 @@ db:rollback-mysql:
 gitlab:setup-pg:
   <<: *gitlab-setup
   <<: *use-pg
-  dependencies:
-    - setup-test-env
 
 gitlab:setup-mysql:
   <<: *gitlab-setup
   <<: *use-mysql
-  dependencies:
-    - setup-test-env
 
 coverage:
-  # Don't include dedicated-no-docs-no-db-pull-cache-job here since we need to
-  # download artifacts from all the rspec jobs instead of from setup-test-env only
-  extends: .dedicated-runner-default-cache
-  cache:
-    policy: pull
+  extends: .dedicated-no-docs-and-no-qa-pull-cache-job
+  stage: post-test
   variables:
     SETUP_DB: "false"
-  stage: post-test
   script:
     - bundle exec scripts/merge-simplecov
   coverage: '/LOC \((\d+\.\d+%)\) covered.$/'
@@ -288,6 +280,3 @@ coverage:
     paths:
     - coverage/index.html
     - coverage/assets/
-  except:
-    - /(^docs[\/-].*|.*-docs$)/
-    - /(^qa[\/-].*|.*-qa$)/

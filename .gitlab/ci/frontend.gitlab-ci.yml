@@ -3,9 +3,9 @@
     key: "assets-compile:vendor_ruby:.yarn-cache:tmp_cache_assets_sprockets:v5"
     paths:
       - vendor/ruby/
+      - vendor/gitaly-ruby/
       - .yarn-cache/
       - tmp/cache/assets/sprockets
-    policy: pull-push
 
 .use-pg: &use-pg
   services:
@@ -33,9 +33,9 @@ gitlab:assets:compile:
     DOCKER_HOST: tcp://docker:2375
   script:
     - node --version
-    - yarn install --frozen-lockfile --production --cache-folder .yarn-cache
+    - time yarn install --frozen-lockfile --production --cache-folder .yarn-cache
     - free -m
-    - bundle exec rake gitlab:assets:compile
+    - time bundle exec rake gitlab:assets:compile
     - time scripts/build_assets_image
     - scripts/clean-old-cached-assets
     # Play dependent manual jobs
@@ -58,15 +58,15 @@ gitlab:assets:compile:
     - gitlab-org
 
 compile-assets:
-  extends: .dedicated-runner
+  extends: .dedicated-no-docs-pull-cache-job
   <<: *use-pg
   <<: *assets-compile-cache
   stage: prepare
   script:
     - node --version
-    - yarn install --frozen-lockfile --cache-folder .yarn-cache
+    - time yarn install --frozen-lockfile --cache-folder .yarn-cache
     - free -m
-    - bundle exec rake gitlab:assets:compile
+    - time bundle exec rake gitlab:assets:compile
     - scripts/clean-old-cached-assets
   variables:
     # we override the max_old_space_size to prevent OOM errors
@@ -74,14 +74,11 @@ compile-assets:
   artifacts:
     expire_in: 7d
     paths:
-      - node_modules
-      - public/assets
-  except:
-    refs:
-      - /(^docs[\/-].*|.*-docs$)/
+      - node_modules/
+      - public/assets/
 
 gitlab:ui:visual:
-  extends: .dedicated-runner
+  extends: .dedicated-no-docs-pull-cache-job
   before_script: []
   allow_failure: true
   dependencies:
@@ -92,7 +89,7 @@ gitlab:ui:visual:
     - git clone https://gitlab.com/gitlab-org/gitlab-ui.git
     - cp public/assets/application-*.css gitlab-ui/styles/application.css
     - cd gitlab-ui
-    - yarn install
+    - time yarn install
     - CSS_URL=./application.css yarn test
   only:
     changes:
@@ -140,8 +137,8 @@ jest:
   extends: .dedicated-no-docs-and-no-qa-pull-cache-job
   <<: *use-pg
   dependencies:
-  - compile-assets
-  - setup-test-env
+    - compile-assets
+    - setup-test-env
   script:
     - scripts/gitaly-test-spawn
     - date
@@ -161,43 +158,40 @@ jest:
     key: jest
     paths:
       - tmp/jest/jest/
-    policy: pull-push
 
 qa:internal:
   extends: .dedicated-no-docs-no-db-pull-cache-job
-  services: []
-  script:
-    - cd qa/
-    - bundle install
-    - bundle exec rspec
+  before_script: []
   dependencies:
     - setup-test-env
+  script:
+    - mkdir -p qa/vendor && mv vendor/ruby qa/vendor/ruby
+    - cd qa/
+    - time bundle install --without=production --jobs=$(nproc) --path=vendor --retry=3 --quiet
+    - bundle exec rspec
 
 qa:selectors:
   extends: .dedicated-no-docs-no-db-pull-cache-job
-  services: []
-  script:
-    - cd qa/
-    - bundle install
-    - bundle exec bin/qa Test::Sanity::Selectors
+  before_script: []
   dependencies:
     - setup-test-env
+  script:
+    - mkdir -p qa/vendor && mv vendor/ruby qa/vendor/ruby
+    - cd qa/
+    - time bundle install --without=production --jobs=$(nproc) --path=vendor --retry=3 --quiet
+    - bundle exec bin/qa Test::Sanity::Selectors
 
 .qa-frontend-node: &qa-frontend-node
   extends: .dedicated-no-docs-no-db-pull-cache-job
-  stage: test
+  before_script: []
+  dependencies: []
   cache:
     key: "$CI_JOB_NAME"
     paths:
       - .yarn-cache/
-    policy: pull-push
-  dependencies: []
-  before_script: []
   script:
-    - date
-    - yarn install --frozen-lockfile --cache-folder .yarn-cache
-    - date
-    - yarn run webpack-prod
+    - time yarn install --frozen-lockfile --cache-folder .yarn-cache
+    - time yarn run webpack-prod
 
 qa-frontend-node:8:
   <<: *qa-frontend-node
@@ -215,11 +209,11 @@ qa-frontend-node:latest:
 lint:javascript:report:
   extends: .dedicated-no-docs-no-db-pull-cache-job
   stage: post-test
-  dependencies: []
   before_script: []
+  dependencies:
+    - compile-assets
   script:
-    - date
-    - yarn run eslint-report || true # ignore exit code
+    - time yarn run eslint-report || true # ignore exit code
   artifacts:
     name: eslint-report
     expire_in: 31d
@@ -229,12 +223,11 @@ lint:javascript:report:
 jsdoc:
   extends: .dedicated-no-docs-no-db-pull-cache-job
   stage: post-test
+  before_script: []
   dependencies:
     - compile-assets
-  before_script: []
   script:
-    - date
-    - yarn run jsdoc || true # ignore exit code
+    - time yarn run jsdoc || true # ignore exit code
   artifacts:
     name: jsdoc
     expire_in: 31d

@@ -11,22 +11,24 @@
 .default-cache: &default-cache
   key: "debian-stretch-ruby-2.6.3-node-10.x"
   paths:
-    - vendor/ruby
-    - .yarn-cache/
-    - vendor/gitaly-ruby
+    - vendor/ruby/
+    - vendor/gitaly-ruby/
 
 .dedicated-runner-default-cache:
   extends: .dedicated-runner
   cache:
     <<: *default-cache
 
-# Jobs that only need to pull cache
+# Jobs that do not need to pull cache
 .dedicated-pull-cache-job:
   extends: .dedicated-runner
-  cache:
-    <<: *default-cache
-    policy: pull
+  cache: {}
   stage: test
+
+.dedicated-no-docs:
+  extends: .dedicated-runner
+  except:
+    - /(^docs[\/-].*|.*-docs$)/
 
 .dedicated-no-docs-pull-cache-job:
   extends: .dedicated-pull-cache-job
