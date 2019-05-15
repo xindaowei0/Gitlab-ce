@@ -361,7 +361,17 @@ Finally, the `select_label_and_refresh` method is changed to `select_labels_and_
 
 ### 7. Resources
 
-TBD.
+You can think of resources as anything that can be created on GitLab CE or EE, either through the GUI, or via the API.
+
+With that in mind, resources can be a project, an epic, an issue, a label, etc.
+
+As you saw in the tests' pre-conditions and in the optimization sections, we're creating some of these resources, and we are doing that by calling the `fabricate_via_api` method.
+
+> We could be using the `fabricate` method instead, which would use the `fabricate_via_api` method if it exists, or it would fabricate it through the GUI if fabrication through the API didn't exist, but via GUI did exist, but we recommend being explicit to make it clear what the test does. Also, we always recommend fabricating resources via API since this makes tests faster and more reliable.
+
+For our test suite example, one of the resources already had a `fabricate_via_api` method available, which is the [project resource](https://gitlab.com/gitlab-org/gitlab-ee/blob/master/qa/qa/resource/project.rb#L55), while others didn't have it, and so we have to create them, like the issue and label resources.
+
+...
 
 ### 8. Page Objects
 
