@@ -18,6 +18,11 @@ module QA
       end
 
       def perform
+        if Runtime::Env.knapsack?
+          Knapsack::Runners::RSpecRunner.run(nil)
+          return # won't be reached as long as Knapsack::Runners::RSpecRunner.run uses exec
+        end
+
         args = []
         args.push('--tty') if tty
 
@@ -38,12 +43,8 @@ module QA
 
         Runtime::Browser.configure!
 
-        if Runtime::Env.knapsack?
-          Knapsack::Runners::RSpecRunner.run(args.flatten)
-        else
-          RSpec::Core::Runner.run(args.flatten, $stderr, $stdout).tap do |status|
-            abort if status.nonzero?
-          end
+        RSpec::Core::Runner.run(args.flatten, $stderr, $stdout).tap do |status|
+          abort if status.nonzero?
         end
       end
     end
