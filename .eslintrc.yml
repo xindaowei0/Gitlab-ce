@@ -9,13 +9,14 @@ globals:
 plugins:
   - import
   - html
-  - vanilla-i18n
+  # - vanilla-i18n
+  - vue-i18n
 settings:
   import/resolver:
     webpack:
       config: './config/webpack.config.js'
   vue-i18n:
-    localeDir: './locale/*.po'
+    localeDir: './app/assets/javascripts/locale/**/app.js'
 rules:
   import/no-commonjs: error  
   no-underscore-dangle:
@@ -35,9 +36,9 @@ rules:
   vue/no-use-v-if-with-v-for: off
   vue/no-v-html: off
   vue/use-v-on-exact: off
-  vanilla-i18n/detect-non-i18n-string: error
-  vue-i18n/no-dynamic-keys: error,
+  # vanilla-i18n/detect-non-i18n-string: error
+  vue-i18n/no-dynamic-keys: error
   vue-i18n/no-unused-keys: 
     - error
-    - extensions: .vue
+    - extensions: [.vue]
   vue/attributes-order: off
