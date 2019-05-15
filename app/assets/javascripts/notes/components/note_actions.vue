@@ -148,10 +148,7 @@ export default {
         href="#"
         title="Add reaction"
       >
-        <icon
-          css-classes="link-highlight award-control-icon-neutral"
-          name="slight_smile"
-        />
+        <icon css-classes="link-highlight award-control-icon-neutral" name="slight_smile" />
         <icon css-classes="link-highlight award-control-icon-positive" name="smiley" />
         <icon css-classes="link-highlight award-control-icon-super-positive" name="smiley" />
       </a>
@@ -160,7 +157,7 @@ export default {
       v-if="showReply"
       ref="replyButton"
       class="js-reply-button"
-      @startReplying="$emit('startReplying')"
+      @startReplying="$emit('startReplying');"
     />
     <div v-if="canEdit" class="note-actions-item">
       <button
