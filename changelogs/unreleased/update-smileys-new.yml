@@ -1,6 +1,5 @@
 ---
-title: Added new emoji icons outline in GitLab SVGs, find n replace all old names
-  with new ones
-merge_request: !28338
+title: Update new smiley icons, find n replace old names with new ones
+merge_request: 28338
 author: Jarek Ostrowski
 type: changed
