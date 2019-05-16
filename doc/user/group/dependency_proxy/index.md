@@ -35,8 +35,9 @@ To get a Docker image into the dependency proxy:
 
 1. Find the proxy URL on your group's page under **Overview > Dependency Proxy**,
    for example `gitlab.com/groupname/dependency_proxy/containers`.
-1. Trigger GitLab to pull the Docker image you want (e.g., `alpine:latest`) and
-   store it in the proxy storage by using one of the following ways:
+1. Trigger GitLab to pull the Docker image you want (e.g., `alpine:latest` or
+   `linuxserver/nextcloud:latest`) and store it in the proxy storage by using
+   one of the following ways:
 
    - Manually pulling the Docker image:
 
