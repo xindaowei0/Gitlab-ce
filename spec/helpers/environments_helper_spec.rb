@@ -5,8 +5,15 @@ require 'spec_helper'
 describe EnvironmentsHelper do
   let(:environment) { create(:environment) }
   let(:project) { environment.project }
+  let(:user) { create(:user) }
 
   describe '#metrics_data' do
+    before do
+      # This is so that this spec also passes in EE.
+      allow(helper).to receive(:current_user).and_return(user)
+      allow(helper).to receive(:can?).and_return(true)
+    end
+
     subject { helper.metrics_data(project, environment) }
 
     it 'returns data' do
@@ -25,8 +32,18 @@ describe EnvironmentsHelper do
         'project-path' => project_path(project),
         'tags-path' => project_tags_path(project),
         'has-metrics' => "#{environment.has_metrics?}",
-        'external-dashboard-url' => project.metrics_setting&.external_dashboard_url
+        'external-dashboard-url' => nil
       )
+    end
+
+    context 'with metrics_setting' do
+      before do
+        create(:project_metrics_setting, project: project, external_dashboard_url: 'http://gitlab.com')
+      end
+
+      it 'adds external_dashboard_url' do
+        expect(subject['external-dashboard-url']).to eq('http://gitlab.com')
+      end
     end
   end
 end
