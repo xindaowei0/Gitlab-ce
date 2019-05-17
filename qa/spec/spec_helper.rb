@@ -3,7 +3,7 @@
 require_relative '../qa'
 require 'rspec/retry'
 
-if ENV['CI'] && ENV['KNAPSACK_GENERATE_REPORT'] && !ENV['NO_KNAPSACK']
+if ENV['CI'] && Runtime::Env.knapsack? && !ENV['NO_KNAPSACK']
   require 'knapsack'
   Knapsack::Adapters::RSpecAdapter.bind
 end
