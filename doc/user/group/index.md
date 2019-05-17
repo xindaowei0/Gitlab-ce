@@ -368,7 +368,7 @@ and issues) performed by your group members.
 
 With [GitLab Issues Analytics](issues_analytics/index.md), in groups, you can see a bar chart of the number of issues created each month.
 
-# Dependency Proxy **[PREMIUM]**
+## Dependency Proxy **[PREMIUM]**
 
 Use GitLab as a [dependency proxy](dependency_proxy/index.md) for upstream Docker images.
 

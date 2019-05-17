@@ -2,11 +2,10 @@
 
 > [Introduced](https://gitlab.com/gitlab-org/gitlab-ee/issues/7934) in [GitLab Premium](https://about.gitlab.com/pricing) 11.11.
 
-NOTE: **Note:**
+GitLab can be utilized as a dependency proxy for a variety of common package managers.
+
 This is the administration documentation. If you want to learn how to use the
 dependency proxies, see the [user guide](../user/group/dependency_proxy/index.md).
-
-GitLab can be utilized as a dependency proxy for a variety of common package managers.
 
 ## Enabling the Dependency Proxy feature
 

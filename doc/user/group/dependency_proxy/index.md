@@ -62,6 +62,9 @@ on the GitLab server. The next time you pull the same image, it will get the lat
 information about the image from Docker Hub but will serve the existing blobs
 from GitLab.
 
+The blobs are kept forever, and there is no hard limit on how much data can be
+stored.
+
 ## Limitations
 
 The following limitations apply:
