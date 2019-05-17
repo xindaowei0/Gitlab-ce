@@ -6,7 +6,7 @@
     "eslint": "eslint --max-warnings 0 --report-unused-disable-directives --ext .js,.vue .",
     "eslint-fix": "eslint --max-warnings 0 --report-unused-disable-directives --ext .js,.vue --fix .",
     "eslint-report": "eslint --max-warnings 0 --ext .js,.vue --format html --output-file ./eslint-report.html --no-inline-config .",
-    "eslint-vue": "eslint --max-warnings 0 --report-unused-disable-directives --ext .vue .",
+    "eslint-vue": "eslint --max-warnings 0 --report-unused-disable-directives --ext .vue ./app/assets/javascripts/vue_shared/bad.vue",
     "eslint-vue-fix": "eslint --max-warnings 0 --report-unused-disable-directives --ext .vue --fix .",
     "fix-i18n-imports": "jscodeshift -v 2 -t ./transform.js",
     "jest-debug": "node --inspect-brk node_modules/.bin/jest --runInBand",
