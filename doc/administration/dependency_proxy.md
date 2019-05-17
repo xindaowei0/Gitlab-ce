@@ -38,7 +38,7 @@ To enable the Dependency proxy feature:
    ```
 
 1. [Restart GitLab] for the changes to take effect.
-1. Enable the Puma web server. Documentation [is not ready yet](https://gitlab.com/gitlab-org/gitlab-ce/issues/61376)
+1. Enable the [Puma web server](../install/installation.md#using-puma).
 
 ## Changing the storage path
 
