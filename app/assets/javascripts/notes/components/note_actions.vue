@@ -148,7 +148,7 @@ export default {
         href="#"
         title="Add reaction"
       >
-        <icon css-classes="link-highlight award-control-icon-neutral" name="slight_smile" />
+        <icon css-classes="link-highlight award-control-icon-neutral" name="slight-smile" />
         <icon css-classes="link-highlight award-control-icon-positive" name="smiley" />
         <icon css-classes="link-highlight award-control-icon-super-positive" name="smiley" />
       </a>

@@ -189,7 +189,7 @@ export default {
           type="button"
         >
           <span class="award-control-icon award-control-icon-neutral">
-            <icon name="slight_smile" />
+            <icon name="slight-smile" />
           </span>
           <span class="award-control-icon award-control-icon-positive">
             <icon name="smiley" />
