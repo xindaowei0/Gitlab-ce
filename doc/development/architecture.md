@@ -12,7 +12,21 @@ Both EE and CE require some add-on components called gitlab-shell and Gitaly. Th
 
 ## Components
 
-### Component diagram
+A typical install of GitLab will be on GNU/Linux. It uses Nginx or Apache as a web front end to proxypass the Unicorn web server. By default, communication between Unicorn and the front end is via a Unix domain socket but forwarding requests via TCP is also supported. The web front end accesses `/home/git/gitlab/public` bypassing the Unicorn server to serve static pages, uploads (e.g. avatar images or attachments), and precompiled assets. GitLab serves web pages and a [GitLab API](https://gitlab.com/gitlab-org/gitlab-ce/tree/master/doc/api) using the Unicorn web server. It uses Sidekiq as a job queue which, in turn, uses redis as a non-persistent database backend for job information, meta data, and incoming jobs.
+
+We also support deploying GitLab on Kubernetes using our [gitlab Helm chart](https://docs.gitlab.com/charts/).
+
+The GitLab web app uses MySQL or PostgreSQL for persistent database information (e.g. users, permissions, issues, other meta data). GitLab stores the bare git repositories it serves in `/home/git/repositories` by default. It also keeps default branch and hook information with the bare repository.
+
+When serving repositories over HTTP/HTTPS GitLab utilizes the GitLab API to resolve authorization and access as well as serving git objects.
+
+The add-on component gitlab-shell serves repositories over SSH. It manages the SSH keys within `/home/git/.ssh/authorized_keys` which should not be manually edited. gitlab-shell accesses the bare repositories through Gitaly to serve git objects and communicates with redis to submit jobs to Sidekiq for GitLab to process. gitlab-shell queries the GitLab API to determine authorization and access.
+
+Gitaly executes git operations from gitlab-shell and the GitLab web app, and provides an API to the GitLab web app to get attributes from git (e.g. title, branches, tags, other meta data), and to get blobs (e.g. diffs, commits, files).
+
+You may also be interested in the [production architecture of GitLab.com](https://about.gitlab.com/handbook/engineering/infrastructure/production-architecture/).
+
+### Architecture diagram
 
 ```mermaid
 graph TB
@@ -90,7 +104,7 @@ graph TB
 
 Component statuses are linked to configuration documentation for each component.
 
-### Component table
+### Component list
 
 | Component | Description | [Omnibus GitLab](https://docs.gitlab.com/omnibus/README.html) | [GitLab chart](https://docs.gitlab.com/charts/) | [Minikube Minimal](https://docs.gitlab.com/charts/development/minikube/#deploying-gitlab-with-minimal-settings) | [GitLab.com](https://gitlab.com) | CE/EE |
 | --------- | ----------- |:--------------------:|:------------------:|:-----:|:--------:|:--------:|
@@ -129,22 +143,6 @@ Component statuses are linked to configuration documentation for each component.
 | [Sentry integration](#sentry) | Error tracking for deployed apps | [⤓][sentry-integration] | [⤓][sentry-integration] | [⤓][sentry-integration] | [⤓][sentry-integration] | CE & EE |
 | [Jaeger integration](#jaeger) | Distributed tracing for deployed apps | [⤓][jaeger-integration] | [⤓][jaeger-integration] | [⤓][jaeger-integration] | [⤓][jaeger-integration] | EE Only |
 | Kubernetes cluster apps | Deploy [Helm](https://docs.helm.sh/), [Ingress](https://kubernetes.io/docs/concepts/services-networking/ingress/), [Cert-Manager](https://docs.cert-manager.io/en/latest/), [Prometheus](https://prometheus.io/docs/introduction/overview/), a [Runner](https://docs.gitlab.com/runner/), [JupyterHub](http://jupyter.org/), [Knative](https://cloud.google.com/knative) to a cluster | [⤓][managed-k8s-apps] | [⤓][managed-k8s-apps] | [⤓][managed-k8s-apps] | [⤓][managed-k8s-apps] | CE & EE |
-
-### Component overview
-
-A typical install of GitLab will be on GNU/Linux. It uses Nginx or Apache as a web front end to proxypass the Unicorn web server. By default, communication between Unicorn and the front end is via a Unix domain socket but forwarding requests via TCP is also supported. The web front end accesses `/home/git/gitlab/public` bypassing the Unicorn server to serve static pages, uploads (e.g. avatar images or attachments), and precompiled assets. GitLab serves web pages and a [GitLab API](https://gitlab.com/gitlab-org/gitlab-ce/tree/master/doc/api) using the Unicorn web server. It uses Sidekiq as a job queue which, in turn, uses redis as a non-persistent database backend for job information, meta data, and incoming jobs.
-
-We also support deploying GitLab on Kubernetes using our [gitlab Helm chart](https://docs.gitlab.com/charts/).
-
-The GitLab web app uses MySQL or PostgreSQL for persistent database information (e.g. users, permissions, issues, other meta data). GitLab stores the bare git repositories it serves in `/home/git/repositories` by default. It also keeps default branch and hook information with the bare repository.
-
-When serving repositories over HTTP/HTTPS GitLab utilizes the GitLab API to resolve authorization and access as well as serving git objects.
-
-The add-on component gitlab-shell serves repositories over SSH. It manages the SSH keys within `/home/git/.ssh/authorized_keys` which should not be manually edited. gitlab-shell accesses the bare repositories through Gitaly to serve git objects and communicates with redis to submit jobs to Sidekiq for GitLab to process. gitlab-shell queries the GitLab API to determine authorization and access.
-
-Gitaly executes git operations from gitlab-shell and the GitLab web app, and provides an API to the GitLab web app to get attributes from git (e.g. title, branches, tags, other meta data), and to get blobs (e.g. diffs, commits, files).
-
-You may also be interested in the [production architecture of GitLab.com](https://about.gitlab.com/handbook/engineering/infrastructure/production-architecture/).
 
 ### Component details
 
@@ -185,7 +183,7 @@ run: unicorn: (pid 30960) 14204s; run: log: (pid 13809) 2432047s
 #### alertmanager
 
 - [Project page](https://github.com/prometheus/alertmanager/blob/master/README.md)
-- Configuration: [Omnibus][alertmanager-omnibus] | [Charts][alertmanager-charts]
+- Configuration: [Omnibus][alertmanager-omnibus], [Charts][alertmanager-charts]
 - Layer: Monitoring
 
 [Alert manager](https://prometheus.io/docs/alerting/alertmanager/) is a tool provided by Prometheus that _"handles alerts sent by client applications such as the Prometheus server. It takes care of deduplicating, grouping, and routing them to the correct receiver integration such as email, PagerDuty, or OpsGenie. It also takes care of silencing and inhibition of alerts."_ You can read more in [issue gitlab-ce#45740](https://gitlab.com/gitlab-org/gitlab-ce/issues/45740) about what we will be alerting on.
@@ -193,7 +191,7 @@ run: unicorn: (pid 30960) 14204s; run: log: (pid 13809) 2432047s
 #### gitaly
 
 - [Project page](https://gitlab.com/gitlab-org/gitaly/blob/master/README.md)
-- Configuration: [Omnibus][gitaly-omnibus] | [Charts][gitaly-charts]
+- Configuration: [Omnibus][gitaly-omnibus], [Charts][gitaly-charts]
 - Layer: Core Service (Data)
 
 Gitaly is a service designed by GitLab to remove our need for NFS for Git storage in distributed deployments of GitLab (think GitLab.com or High Availability Deployments). As of 11.3.0, this service handles all Git level access in GitLab. You can read more about the project [in the project's readme](https://gitlab.com/gitlab-org/gitaly).
@@ -201,7 +199,7 @@ Gitaly is a service designed by GitLab to remove our need for NFS for Git storag
 #### gitlab-monitor
 
 - [Project page](https://gitlab.com/gitlab-org/gitlab-monitor)
-- Configuration: [Omnibus][gitlab-monitor-omnibus] | [Charts][gitlab-monitor-charts]
+- Configuration: [Omnibus][gitlab-monitor-omnibus], [Charts][gitlab-monitor-charts]
 - Layer: Monitoring
 
 GitLab Monitor is a process designed in house that allows us to export metrics about GitLab application internals to Prometheus. You can read more [in the project's readme](https://gitlab.com/gitlab-org/gitlab-monitor).
@@ -209,7 +207,7 @@ GitLab Monitor is a process designed in house that allows us to export metrics a
 #### gitlab-workhorse
 
 - [Project page](https://gitlab.com/gitlab-org/gitlab-workhorse/blob/master/README.md)
-- Configuration: [Omnibus][gitlab-workhorse-omnibus] | [Charts][gitlab-workhorse-charts]
+- Configuration: [Omnibus][gitlab-workhorse-omnibus], [Charts][gitlab-workhorse-charts]
 - Layer: Core Service (Processor)
 
 [GitLab Workhorse](https://gitlab.com/gitlab-org/gitlab-workhorse) is a program designed at GitLab to help alleviate pressure from Unicorn. You can read more about the [historical reasons for developing](https://about.gitlab.com/2016/04/12/a-brief-history-of-gitlab-workhorse/). It's designed to act as a smart reverse proxy to help speed up GitLab as a whole.
@@ -224,8 +222,8 @@ GitLab is comprised of a large number of services that all log. We started bundl
 
 #### nginx
 
-- Project page: [Omnibus](https://github.com/nginx/nginx) | [Charts](https://github.com/kubernetes/ingress-nginx/blob/master/README.md)
-- Configuration: [Omnibus][nginx-omnibus] | [Charts][nginx-charts]
+- Project page: [Omnibus](https://github.com/nginx/nginx), [Charts](https://github.com/kubernetes/ingress-nginx/blob/master/README.md)
+- Configuration: [Omnibus][nginx-omnibus], [Charts][nginx-charts]
 - Layer: Core Service (Processor)
 
 Nginx as an ingress port for all HTTP requests and routes them to the approriate sub-systems within GitLab. We are bundling an unmodified version of the popular open source webserver.
@@ -233,7 +231,7 @@ Nginx as an ingress port for all HTTP requests and routes them to the approriate
 #### node-exporter
 
 - [Project page](https://github.com/prometheus/node_exporter/blob/master/README.md)
-- Configuration: [Omnibus][node-exporter-omnibus] | [Charts][node-exporter-charts]
+- Configuration: [Omnibus][node-exporter-omnibus], [Charts][node-exporter-charts]
 - Layer: Monitoring
 
 [Node Exporter](https://github.com/prometheus/node_exporter) is a Prometheus tool that gives us metrics on the underlying machine (think CPU/Disk/Load). It's just a packaged version of the common open source offering from the Prometheus project.
@@ -241,7 +239,7 @@ Nginx as an ingress port for all HTTP requests and routes them to the approriate
 #### postgres-exporter
 
 - [Project page](https://github.com/wrouesnel/postgres_exporter/blob/master/README.md)
-- Configuration: [Omnibus][postgres-exporter-omnibus] | [Charts][postgres-exporter-charts]
+- Configuration: [Omnibus][postgres-exporter-omnibus], [Charts][postgres-exporter-charts]
 - Layer: Monitoring
 
 [Postgres-exporter](https://github.com/wrouesnel/postgres_exporter) is the community provided Prometheus exporter that will deliver data about Postgres to Prometheus for use in Grafana Dashboards.
@@ -249,7 +247,7 @@ Nginx as an ingress port for all HTTP requests and routes them to the approriate
 #### postgresql
 
 - [Project page](https://github.com/postgres/postgres/blob/master/README)
-- Configuration: [Omnibus][postgres-omnibus] | [Charts][postgres-charts]
+- Configuration: [Omnibus][postgres-omnibus], [Charts][postgres-charts]
 - Layer: Core Service (Data)
 
 GitLab packages the popular Database to provide storage for Application meta data and user information.
@@ -257,7 +255,7 @@ GitLab packages the popular Database to provide storage for Application meta dat
 #### prometheus
 
 - [Project page](https://github.com/prometheus/prometheus/blob/master/README.md)
-- Configuration: [Omnibus][prometheus-omnibus] | [Charts][prometheus-charts]
+- Configuration: [Omnibus][prometheus-omnibus], [Charts][prometheus-charts]
 - Layer: Monitoring
 
 Prometheus is a time-series tool that helps GitLab administrators expose metrics about the individual processes used to provide GitLab the service.
@@ -265,7 +263,7 @@ Prometheus is a time-series tool that helps GitLab administrators expose metrics
 #### redis
 
 - [Project page](https://github.com/antirez/redis/blob/unstable/README.md)
-- Configuration: [Omnibus][redis-omnibus] | [Charts][redis-charts]
+- Configuration: [Omnibus][redis-omnibus], [Charts][redis-charts]
 - Layer: Core Service (Data)
 
 Redis is packaged to provide a place to store:
@@ -277,7 +275,7 @@ Redis is packaged to provide a place to store:
 #### redis-exporter
 
 - [Project page](https://github.com/oliver006/redis_exporter/blob/master/README.md)
-- Configuration: [Omnibus][redis-exporter-omnibus] | [Charts][redis-exporter-charts]
+- Configuration: [Omnibus][redis-exporter-omnibus], [Charts][redis-exporter-charts]
 - Layer: Monitoring
 
 [Redis Exporter](https://github.com/oliver006/redis_exporter) is designed to give specific metrics about the Redis process to Prometheus so that we can graph these metrics in Grafana.
@@ -285,7 +283,7 @@ Redis is packaged to provide a place to store:
 #### sidekiq
 
 - [Project page](https://github.com/mperham/sidekiq/blob/master/README.md)
-- Configuration: [Omnibus][sidekiq-omnibus] | [Charts][sidekiq-charts]
+- Configuration: [Omnibus][sidekiq-omnibus], [Charts][sidekiq-charts]
 - Layer: Core Service (Processor)
 
 Sidekiq is a Ruby background job processor that pulls jobs from the redis queue and processes them. Background jobs allow GitLab to provide a faster request/response cycle by moving work into the background.
@@ -293,7 +291,7 @@ Sidekiq is a Ruby background job processor that pulls jobs from the redis queue 
 #### unicorn
 
 - [Project page](https://gitlab.com/gitlab-org/gitlab-ee/blob/master/README.md)
-- Configuration: [Omnibus][unicorn-omnibus] | [Charts][unicorn-charts]
+- Configuration: [Omnibus][unicorn-omnibus], [Charts][unicorn-charts]
 - Layer: Core Service (Processor)
 
 [Unicorn](https://bogomips.org/unicorn/) is a Ruby application server that is used to run the core Rails Application that provides the user facing features in GitLab. Often process output you will see this as `bundle` or `config.ru` depending on the GitLab version.
@@ -304,7 +302,8 @@ The following processes will be running if corresponding feature is enabled.
 
 ##### gitlab-pages
 
-- Configuration: [Omnibus][pages-omnibus] | [Charts][pages-charts]
+- Configuration: [Omnibus][pages-omnibus], [Charts][pages-charts]
+- Layer: Core Service (Processor)
 
 GitLab Pages is a feature that allows you to publish static websites directly from a repository in GitLab.
 
@@ -313,22 +312,24 @@ You can use it either for personal or business websites, such as portfolios, doc
 #### gitlab-shell
 
 - [Project page](https://gitlab.com/gitlab-org/gitlab-shell/blob/master/README.md)
-- Configuration: [Omnibus][shell-omnibus] | [Charts][shell-charts]
+- Configuration: [Omnibus][shell-omnibus], [Charts][shell-charts]
 - Layer: Core Service (Processor)
 
 [GitLab Shell](https://gitlab.com/gitlab-org/gitlab-shell) is a program designed at GitLab to handle ssh-based `git` sessions, and modifies the list of authorized keys. GitLab Shell is not a Unix shell nor a replacement for Bash or Zsh.
 
-##### mattermost
+#### mattermost
 
 - [Project page](https://github.com/mattermost/mattermost-server/blob/master/README.md)
-- Configuration: [Omnibus][mattermost-omnibus] | [Charts][mattermost-charts]
+- Configuration: [Omnibus][mattermost-omnibus], [Charts][mattermost-charts]
+- Layer: Core Service (Processor)
 
 Mattermost is an open source, private cloud, Slack-alternative from https://mattermost.com.
 
 #### gitlab-runner
 
 - [Project page](https://gitlab.com/gitlab-org/gitlab-runner/blob/master/README.md)
-- Configuration: [Omnibus][runner-omnibus] | [Charts][runner-charts]
+- Configuration: [Omnibus][runner-omnibus], [Charts][runner-charts]
+- Layer: Core Service (Processor)
 
 GitLab Runner runs tests and sends the results to GitLab.
 
@@ -337,7 +338,8 @@ GitLab CI is the open-source continuous integration service included with GitLab
 #### registry
 
 - [Project page](https://github.com/docker/distribution/blob/master/README.md)
-- Configuration: [Omnibus][registry-omnibus] | [Charts][registry-charts]
+- Configuration: [Omnibus][registry-omnibus], [Charts][registry-charts]
+- Layer: Core Service (Processor)
 
 The registry is what users use to store their own Docker images. The bundled
 registry uses nginx as a load balancer and GitLab as an authentication manager.
@@ -351,88 +353,98 @@ An external registry can also be configured to use GitLab as an auth endpoint.
 
 ##### Database migrations
 
-- Configuration: [Omnibus][registry-omnibus] | [Charts][registry-charts]
+- Configuration: [Omnibus][registry-omnibus], [Charts][registry-charts]
+- Layer: Core Service (Data)
 
 ##### Certificate management
 
-- Project page: [Omnibus](https://github.com/certbot/certbot/blob/master/README.rst) | [Charts](https://github.com/jetstack/cert-manager/blob/master/README.md)
-- Configuration: [Omnibus][certificate-management-omnibus] | [Charts][certificate-management-charts]
+- Project page: [Omnibus](https://github.com/certbot/certbot/blob/master/README.rst), [Charts](https://github.com/jetstack/cert-manager/blob/master/README.md)
+- Configuration: [Omnibus][certificate-management-omnibus], [Charts][certificate-management-charts]
+- Layer: Core Service (Processor)
 
 #### PgBouncer
 
 - [Project page](https://github.com/pgbouncer/pgbouncer/blob/master/README.md)
-- Configuration: [Omnibus][pgbouncer-omnibus] | [Charts][pgbouncer-charts]
+- Configuration: [Omnibus][pgbouncer-omnibus], [Charts][pgbouncer-charts]
+- Layer: Core Service (Data)
 
 Lightweight connection pooler for PostgreSQL.
 
 #### PgBouncer Exporter
 
 - [Project page](https://github.com/stanhu/pgbouncer_exporter/blob/master/README.md)
-- Configuration: [Omnibus][pgbouncer-exporter-omnibus] | [Charts][pgbouncer-exporter-charts]
+- Configuration: [Omnibus][pgbouncer-exporter-omnibus], [Charts][pgbouncer-exporter-charts]
+- Layer: Monitoring
 
 Prometheus exporter for PgBouncer. Exports metrics at 9127/metrics.
 
 #### Consul
 
 - [Project page](https://github.com/hashicorp/consul/blob/master/README.md)
-- Configuration: [Omnibus][consul-omnibus] | [Charts][consul-charts]
+- Configuration: [Omnibus][consul-omnibus], [Charts][consul-charts]
+- Layer: Core Service (Data)
 
 Consul is a tool for service discovery and configuration. Consul is distributed, highly available, and extremely scalable.
 
 #### Grafana
 
 - [Project page](https://github.com/grafana/grafana/blob/master/README.md)
-- Configuration: [Omnibus][grafana-omnibus] | [Charts][grafana-charts]
+- Configuration: [Omnibus][grafana-omnibus], [Charts][grafana-charts]
+- Layer: Monitoring
 
 Grafana is an open source, feature rich metrics dashboard and graph editor for Graphite, Elasticsearch, OpenTSDB, Prometheus and InfluxDB.
 
 #### Sentry
 
 - [Project page](https://github.com/getsentry/sentry/blob/master/README.rst)
-- Configuration: [Omnibus][sentry-omnibus] | [Charts][sentry-charts]
+- Configuration: [Omnibus][sentry-omnibus], [Charts][sentry-charts]
+- Layer: Monitoring
 
 Sentry fundamentally is a service that helps you monitor and fix crashes in realtime. The server is in Python, but it contains a full API for sending events from any language, in any application.
 
 #### Jaeger
 
 - [Project page](https://github.com/jaegertracing/jaeger/blob/master/README.md)
-- Configuration: [Omnibus][jaeger-omnibus] | [Charts][jaeger-charts]
+- Configuration: [Omnibus][jaeger-omnibus], [Charts][jaeger-charts]
+- Layer: Monitoring
 
 Jaeger, inspired by Dapper and OpenZipkin, is a distributed tracing system released as open source by Uber Technologies. It can be used for monitoring microservices-based distributed systems.
 
 #### Elasticsearch
 
 - [Project page](https://github.com/elastic/elasticsearch/blob/master/README.textile)
-- Configuration: [Omnibus][elasticsearch-omnibus] | [Charts][elasticsearch-charts]
+- Configuration: [Omnibus][elasticsearch-omnibus], [Charts][elasticsearch-charts]
+- Layer: Core Service (Data)
 
 Elasticsearch is a distributed RESTful search engine built for the cloud.
 
 #### MinIO
 
 - [Project page](https://github.com/minio/minio/blob/master/README.md)
-- Configuration: [Omnibus][minio-omnibus] | [Charts][minio-charts]
+- Configuration: [Omnibus][minio-omnibus], [Charts][minio-charts]
+- Layer: Core Service (Data)
 
 MinIO is an object storage server released under Apache License v2.0. It is compatible with Amazon S3 cloud storage service. It is best suited for storing unstructured data such as photos, videos, log files, backups and container / VM images. Size of an object can range from a few KBs to a maximum of 5TB.
 
-#### Gitlab-Migrations
-
-- Configuration: [Omnibus][database-migrations-omnibus] | [Charts][database-migrations-charts]
-
 #### Gitlab Geo
 
-- Configuration: [Omnibus][geo-omnibus] | [Charts][geo-charts]
+- Configuration: [Omnibus][geo-omnibus], [Charts][geo-charts]
+- Layer: Core Service (Processor)
 
 #### LDAP Authentication
 
-- Configuration: [Omnibus][ldap-omnibus] | [Charts][ldap-charts]
+- Configuration: [Omnibus][ldap-omnibus], [Charts][ldap-charts]
+- Layer: Core Service (Processor)
 
 #### Outbound Email
 
-- Configuration: [Omnibus][outbound-email-omnibus] | [Charts][outbound-email-charts]
+- Configuration: [Omnibus][outbound-email-omnibus], [Charts][outbound-email-charts]
+- Layer: Core Service (Processor)
 
 #### Inbound Email
 
-- Configuration: [Omnibus][inbound-email-omnibus] | [Charts][inbound-email-charts]
+- Configuration: [Omnibus][inbound-email-omnibus], [Charts][inbound-email-charts]
+- Layer: Core Service (Processor)
 
 ## GitLab by Request Type
 
