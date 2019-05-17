@@ -19,7 +19,7 @@ The Slack Notifications Service allows your GitLab project to send events (e.g. 
 1. For each event, optionally enter the Slack channel where you want to send the event. (Do _not_ include the `#` symbol.) If left empty, the event will be sent to the default channel that you configured in the Slack Configuration step.
 1. Paste the **Webhook URL** that you copied from the Slack Configuration step.
 1. Optionally customize the Slack bot username that will be sending the notifications.
-1. Configure the remaining options and click `Save changes`.
+1. Configure the remaining options and click `Test settings and save changes`.
 
 Your Slack team will now start receiving GitLab event notifications as configured.
 
