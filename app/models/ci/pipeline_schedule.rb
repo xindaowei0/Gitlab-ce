@@ -27,6 +27,7 @@ module Ci
 
     scope :active, -> { where(active: true) }
     scope :inactive, -> { where(active: false) }
+    scope :runnable_schedules, -> { active.where("next_run_at < ?", Time.now).preload(:owner, :project) }
 
     accepts_nested_attributes_for :variables, allow_destroy: true
 
@@ -47,7 +48,8 @@ module Ci
     end
 
     def set_next_run_at
-      self.next_run_at = Gitlab::Ci::CronParser.new(cron, cron_timezone).next_time_from(Time.now)
+      self.next_run_at = Gitlab::Ci::CronParser.new(cron, cron_timezone)
+        .next_time_from(next_cron_worker_run_at)
     end
 
     def schedule_next_run!
@@ -56,15 +58,19 @@ module Ci
       update_attribute(:next_run_at, nil) # update without validation
     end
 
-    def real_next_run(
-        worker_cron: Settings.cron_jobs['pipeline_schedule_worker']['cron'],
-        worker_time_zone: Time.zone.name)
-      Gitlab::Ci::CronParser.new(worker_cron, worker_time_zone)
-                            .next_time_from(next_run_at)
+    def real_next_run
+      self.next_run_at
     end
 
     def job_variables
       variables&.map(&:to_runner_variable) || []
+    end
+
+    private
+
+    def next_cron_worker_run_at
+      Gitlab::Ci::CronParser.new(Settings.cron_jobs['pipeline_schedule_worker']['cron'],
+                                 Time.zone.name).next_time_from(Time.now)
     end
   end
 end
