@@ -388,6 +388,10 @@ class MergeRequest < ApplicationRecord
     update_column(:merge_jid, jid)
   end
 
+  def update_merge_ref
+    MergeRequests::UpdateMergeRefService.new(self).execute
+  end
+
   def merge_participants
     participants = [author]
 
@@ -712,19 +716,6 @@ class MergeRequest < ApplicationRecord
   end
   # rubocop: enable CodeReuse/ServiceClass
 
-  def check_if_can_be_merged
-    return unless self.class.state_machines[:merge_status].check_state?(merge_status) && Gitlab::Database.read_write?
-
-    can_be_merged =
-      !broken? && project.repository.can_be_merged?(diff_head_sha, target_branch)
-
-    if can_be_merged
-      mark_as_mergeable
-    else
-      mark_as_unmergeable
-    end
-  end
-
   def merge_event
     @merge_event ||= target_project.events.where(target_id: self.id, target_type: "MergeRequest", action: Event::MERGED).last
   end
@@ -748,7 +739,7 @@ class MergeRequest < ApplicationRecord
   def mergeable?(skip_ci_check: false)
     return false unless mergeable_state?(skip_ci_check: skip_ci_check)
 
-    check_if_can_be_merged
+    update_merge_ref
 
     can_be_merged? && !should_be_rebased?
   end
