@@ -1,4 +1,5 @@
 <script>
+import { GlAvatar } from '@gitlab/ui';
 import { visitUrl } from '../../lib/utils/url_utility';
 import tooltip from '../../vue_shared/directives/tooltip';
 import identicon from '../../vue_shared/components/identicon.vue';
@@ -19,6 +20,7 @@ export default {
     itemTypeIcon,
     itemStats,
     itemActions,
+    GlAvatar,
   },
   props: {
     parentGroup: {
@@ -91,8 +93,7 @@ export default {
         class="avatar-container rect-avatar s24 d-none d-sm-flex"
       >
         <a :href="group.relativePath" class="no-expand">
-          <img v-if="hasAvatar" :src="group.avatarUrl" class="avatar s24" />
-          <identicon v-else :entity-id="group.id" :entity-name="group.name" size-class="s24" />
+          <gl-avatar :src="group.avatarUrl" :entity-id="group.id" :entity-name="group.name" size="24" shape="rect"/>
         </a>
       </div>
       <div class="group-text flex-grow">
