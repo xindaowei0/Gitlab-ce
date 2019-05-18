@@ -106,7 +106,7 @@ class Member < ApplicationRecord
     end
 
     def search_invited(query)
-      invite.where('invite_email ILIKE ?', "%#{query}%")
+      invite.where(['invite_email ILIKE ?', "%#{query}%"])
     end
 
     def filter_by_2fa(value)
