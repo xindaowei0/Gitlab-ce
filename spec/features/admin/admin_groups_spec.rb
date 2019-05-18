@@ -155,7 +155,7 @@ describe 'Admin Groups' do
 
       click_button 'Add to group'
 
-      page.within '.content-list.members_list' do
+      page.within '.content-list' do
         expect(page).to have_content(current_user.name)
         expect(page).to have_content('Developer')
       end
@@ -168,7 +168,7 @@ describe 'Admin Groups' do
 
       visit group_group_members_path(group)
 
-      page.within '.content-list.members_list' do
+      page.within '.content-list' do
         expect(page).to have_content(current_user.name)
         expect(page).to have_content('Developer')
       end

@@ -38,7 +38,7 @@
       = render partial: 'shared/members/member', collection: @members, as: :member
   = paginate @members, theme: 'gitlab'
 
-  - if can_manage_members
+  - if can_manage_members && @invited_members&.count.to_i > 0
     .clearfix
       %h5.member.existing-title
         Invited members
