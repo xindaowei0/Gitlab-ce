@@ -3680,6 +3680,9 @@ msgstr ""
 msgid "Enable access to the Performance Bar for a given group."
 msgstr ""
 
+msgid "Enable access to the Performance Bar"
+msgstr ""
+
 msgid "Enable two-factor authentication"
 msgstr ""
 
