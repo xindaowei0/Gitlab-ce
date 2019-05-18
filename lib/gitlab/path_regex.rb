@@ -86,25 +86,11 @@ module Gitlab
     PROJECT_WILDCARD_ROUTES = %w[
       -
       badges
-      blame
-      blob
       builds
-      commits
-      create
-      create_dir
-      edit
       environments/folders
-      files
-      find_file
       gitlab-lfs/objects
       info/lfs/objects
-      new
-      preview
-      raw
       refs
-      tree
-      update
-      wikis
     ].freeze
 
     # These are all the paths that follow `/groups/*id/ or `/groups/*group_id`

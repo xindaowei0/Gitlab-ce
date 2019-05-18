@@ -267,6 +267,8 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
         resources :functions, only: [:index]
       end
 
+      # All new routes must go here.
+      # All existing routes will be moved here too.
       scope '-' do
         get 'archive/*id', constraints: { format: Gitlab::PathRegex.archive_formats_regex, id: /.+?/ }, to: 'repositories#archive', as: 'archive'
 
@@ -306,6 +308,11 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
         namespace :ci do
           resource :lint, only: [:show, :create]
         end
+
+        # Since both wiki and repository routing contains wildcard characters
+        # its preferable to keep it below all other project routes
+        draw :wiki
+        draw :repository
       end
 
       draw :legacy_builds
@@ -460,11 +467,6 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
           post :list_projects
         end
       end
-
-      # Since both wiki and repository routing contains wildcard characters
-      # its preferable to keep it below all other project routes
-      draw :wiki
-      draw :repository
 
       namespace :settings do
         resource :operations, only: [:show, :update]
