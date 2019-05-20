@@ -211,18 +211,36 @@ bundle exec rake geo:db:migrate
 
 The use of [FDW](#fdw) was introduced in GitLab 10.1.
 
-This is useful for the [Geo Log Cursor](#geo-log-cursor) and improves
-the performance of some synchronization operations.
+This is used by the [Geo Log Cursor](#geo-log-cursor) and improves
+the performance of many synchronization operations.
 
 While FDW is available in older versions of PostgreSQL, we needed to
 raise the minimum required version to 9.6 as this includes many
 performance improvements to the FDW implementation.
 
+The FDW is a postgres extension (`postgres_fdw`) that is enabled in
+a Geo Tracking Database (on a **secondary** node), which allows it
+to connect to the database replica and performs queries filtering with
+data from both instances.
+
+This persistent connection is configured as an FDW server,
+named `gitlab_secondary`. This configuration exists on the database's user
+context only. To access the `gitlab_secondary`, GitLab needs to use the
+same database user that had it configured in advance.
+
+The Geo Tracking Database access the replica via FDW as a regular user, 
+limited by its own restrictions. The credentials are configured as a 
+`USER MAPPING` associated with the `SERVER` mapped previously 
+(`gitlab_secondary`).
+
+FDW configuration and credentials definition is managed automatically by
+Omnibus GitLab `gitlab-ctl reconfigure` command. 
+
 #### Refeshing the Foreign Tables
 
-Whenever the database schema changes on the **primary** node, the
-**secondary** node will need to refresh its foreign tables by running
-the following:
+Whenever a new Geo node is configured or the database schema changes on 
+the **primary** node, the **secondary** node will need to refresh its 
+foreign tables by running the following:
 
 ```sh
 bundle exec rake geo:db:refresh_foreign_tables
@@ -241,6 +259,53 @@ STATEMENT:                SELECT a.attname, format_type(a.atttypid, a.atttypmod)
                     WHERE a.attrelid = '"gitlab_secondary"."ci_job_artifacts"'::regclass
                       AND a.attnum > 0 AND NOT a.attisdropped
                     ORDER BY a.attnum
+```
+
+#### Accessing data from a Foreign Table
+
+On the SQL level, all you have to do is `SELECT` data from `gitlab_secondary.*`.
+
+This is an example how to access all projects, from the Geo Tracking Database's FDW
+connection:
+
+```sql
+SELECT * FROM gitlab_secondary.projects;
+```
+
+In a more useful example, this is how you filter for projects (not archived)
+on the Tracking Database:
+
+```sql
+SELECT project_registry.*
+  FROM project_registry
+  JOIN gitlab_secondary.projects
+    ON (project_registry.project_id = gitlab_secondary.projects.id 
+   AND gitlab_secondary.projects.archived IS FALSE)
+```
+
+On the ActiveRecord level, we have additional Models that represent the 
+foreign tables, in `ee/app/models/geo/fdw`. They have to be mapped in a
+slightly different way (see existing for example), and they are read-only.
+
+From a developer's perspective, it's no different than creating a model that
+represents a Database View.
+
+With the examples above, you can access the projects with:
+
+```ruby
+Geo::Fdw::Project.all
+```
+
+and to access the ProjectRegistry filtering by unarchived projects:
+
+```ruby
+# We have to use Arel here:
+project_registry_table = Geo::ProjectRegistry.arel_table
+fdw_project_table = Geo::Fdw::Project.arel_table
+
+project_registry_table.join(fdw_project_table)
+                      .on(project_registry_table[:project_id].eq(fdw_project_table[:id]))
+                      .where((fdw_project_table[:archived]).eq(true)) # if you append `.to_sql` you can check generated query
 ```
 
 ## Finders
