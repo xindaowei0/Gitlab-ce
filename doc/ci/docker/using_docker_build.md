@@ -163,8 +163,6 @@ In order to do that, follow the steps:
         - docker run my-docker-image /script/to/run/tests
     ```
 
-NOTE: **Note:** If you're using the [Kubernetes executor with docker-in-docker](https://docs.gitlab.com/runner/executors/kubernetes.html#using-dockerdind) be sure to set `DOCKER_HOST` to `tcp://localhost:2375/` instead.
-
 Docker-in-Docker works well, and is the recommended configuration, but it is
 not without its own challenges:
 
