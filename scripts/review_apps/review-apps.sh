@@ -205,6 +205,7 @@ function deploy() {
 
 HELM_CMD=$(cat << EOF
   helm upgrade --install \
+    --debug \
     --wait \
     --timeout 600 \
     --set global.appConfig.enableUsagePing=false \
