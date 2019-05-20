@@ -157,7 +157,7 @@ export default {
       v-if="showReply"
       ref="replyButton"
       class="js-reply-button"
-      @startReplying="$emit('startReplying');"
+      @startReplying="$emit('startReplying')"
     />
     <div v-if="canEdit" class="note-actions-item">
       <button
