@@ -330,6 +330,17 @@ GitLab provides API endpoints to:
   - [Triggering pipelines through the API](triggers/README.md).
   - [Pipeline triggers API](../api/pipeline_triggers.md).
 
+### Start multiple manual actions in a stage
+
+> [Introduced](https://gitlab.com/gitlab-org/gitlab-ce/merge_requests/27188) in GitLab 11.11
+
+Multiple manual actions in a single stage can be started at once with the 'Play all manual button'.
+Once the user clicks this button, each individual manual action will be triggered and refreshed
+to an updated status.
+
+The button is only visible for users with at least developer access and
+if the stage only contains [manual actions](#manual-actions-from-pipeline-graphs).
+
 ## Security on protected branches
 
 A strict security model is enforced when pipelines are executed on
