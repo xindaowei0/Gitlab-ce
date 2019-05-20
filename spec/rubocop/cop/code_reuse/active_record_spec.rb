@@ -11,21 +11,25 @@ describe RuboCop::Cop::CodeReuse::ActiveRecord do
   subject(:cop) { described_class.new }
 
   it 'flags the use of "where" without any arguments' do
-    expect_offense(<<~SOURCE)
+    inspect_source(<<~SOURCE)
     def foo
       User.where
-           ^^^^^ This method can only be used inside an ActiveRecord model
     end
     SOURCE
+
+    expect(cop.offenses.size).to eq(1)
+    expect(cop.offenses.first.location.source).to eq('where')
   end
 
   it 'flags the use of "where" with arguments' do
-    expect_offense(<<~SOURCE)
+    inspect_source(<<~SOURCE)
     def foo
       User.where(id: 10)
-           ^^^^^ This method can only be used inside an ActiveRecord model
     end
     SOURCE
+
+    expect(cop.offenses.size).to eq(1)
+    expect(cop.offenses.first.location.source).to eq('where')
   end
 
   it 'does not flag the use of "group" without any arguments' do
@@ -37,12 +41,14 @@ describe RuboCop::Cop::CodeReuse::ActiveRecord do
   end
 
   it 'flags the use of "group" with arguments' do
-    expect_offense(<<~SOURCE)
+    inspect_source(<<~SOURCE)
     def foo
       project.group(:name)
-              ^^^^^ This method can only be used inside an ActiveRecord model
     end
     SOURCE
+
+    expect(cop.offenses.size).to eq(1)
+    expect(cop.offenses.first.location.source).to eq('group')
   end
 
   it 'does not flag the use of ActiveRecord models in a model' do
