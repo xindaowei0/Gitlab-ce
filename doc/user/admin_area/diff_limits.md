@@ -1,3 +1,5 @@
+# type: howto
+
 # Diff limits administration
 
 NOTE: **Note:**
