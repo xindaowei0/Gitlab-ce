@@ -23,6 +23,9 @@ to help identify if something is wrong:
 
 ![Geo health check](img/geo_node_healthcheck.png)
 
+Check [Common errors reported from the Admin UI](#common-errors-reported-from-the-admin-ui)
+to get help on how to fix them.
+
 If the UI is not working, or you are unable to log in, you can run the Geo
 health check manually to get this information as well as a few more details.
 This rake task can be run on an app node in the **primary** or **secondary**
@@ -40,7 +43,8 @@ Checking Geo ...
 GitLab Geo is available ... yes
 GitLab Geo is enabled ... yes
 GitLab Geo secondary database is correctly configured ... yes
-Using database streaming replication? ... yes
+Database replication enabled? ... yes
+Database replication working? ... yes
 GitLab Geo tracking database is configured to use Foreign Data Wrapper? ... yes
 GitLab Geo tracking database Foreign Data Wrapper schema is up-to-date? ... yes
 GitLab Geo HTTP(S) connectivity ...
@@ -68,22 +72,22 @@ Example output:
 ```
 http://secondary.example.com/
 -----------------------------------------------------
-                        GitLab Version: 11.8.1-ee
+                        GitLab Version: 11.10.4-ee
                               Geo Role: Secondary
                          Health Status: Healthy
-                          Repositories: 190/190 (100%)
-                 Verified Repositories: 190/190 (100%)
-                                 Wikis: 190/190 (100%)
-                        Verified Wikis: 190/190 (100%)
-                           LFS Objects: 35/35 (100%)
-                           Attachments: 528/528 (100%)
-                      CI job artifacts: 477/477 (100%)
-                  Repositories Checked: 0/190 (0%)
+                          Repositories: 289/289 (100%)
+                 Verified Repositories: 289/289 (100%)
+                                 Wikis: 289/289 (100%)
+                        Verified Wikis: 289/289 (100%)
+                           LFS Objects: 8/8 (100%)
+                           Attachments: 5/5 (100%)
+                      CI job artifacts: 0/0 (0%)
+                  Repositories Checked: 0/289 (0%)
                          Sync Settings: Full
               Database replication lag: 0 seconds
-       Last event ID seen from primary: 2158 (about 2 minute ago)
-     Last event ID processed by cursor: 2158 (about 2 minute ago)
-                Last status report was: 4 minutes ago
+       Last event ID seen from primary: 10215 (about 2 minutes ago)
+     Last event ID processed by cursor: 10215 (about 2 minutes ago)
+                Last status report was: 2 minutes ago
 ```
 
 ## Is Postgres replication working?
@@ -455,3 +459,45 @@ reload of the FDW schema. To manually reload the FDW schema:
 
 [database-start-replication]: database.md#step-3-initiate-the-replication-process
 [database-pg-replication]: database.md#postgresql-replication
+
+## Common errors reported from the Admin UI
+
+### Geo database configuration file is missing.
+
+GitLab cannot find or doesn't have the right permission to access `database_geo.yml` configuration file.
+
+In a Omnibus GitLab installation, you can find that file in `/var/opt/gitlab/gitlab-rails/etc`.
+If you inadvertently made changes to it, you can simply run `sudo gitlab-ctl reconfigure` to restore it's
+correct state.
+
+If you that path is mounted in a remote volume, please check your volume configuration, and that you assigned
+and/or mapped the correct permissions. 
+
+### Geo node has a database that is writable which is an indication it is not configured for replication with the primary node.
+
+A Geo secondary node expects to have access to a replica of the main database. This error usually means that an 
+unsupported replication method was used (for ex. Logical Replication) or the instructions to setup a [Geo database replication](database.md)
+was not followed correctly. 
+
+### Geo node does not appear to be replicating the database from the primary node.
+
+Most common problems that can prevent database to replicate correctly are:
+
+- Secondary cannot reach primary (check credentials, firewall rules, etc)
+- SSL certificate problems (make sure you copied `/etc/gitlab/gitlab-secrets.json` from the primary node)
+- Database storage disk is full
+- Database replication slot is misconfigured
+- Database is not using a replication slot or another alternative and cannot catch-up because WAL files were purged.
+
+Make sure you followed the [Geo database replication](database.md) instructions for supported configuration.
+
+### Geo database version (...) does not match latest migration (...). You may have to run `gitlab-rake geo:db:migrate` as root on the secondary.
+
+If you are using GitLab Omnibus installation, something might have failed during upgrade. 
+You can simply run: `sudo gitlab-ctl reconfigure`. Alternatively if that doesn't fix the issue, you can manually trigger the
+database migration by running: `sudo gitlab-rake geo:db:migrate`.
+
+
+### Geo database is not configured to use Foreign Data Wrapper.
+
+See [How do I fix a "Foreign Data Wrapper (FDW) is not configured" error?](#how-do-i-fix-a-foreign-data-wrapper-fdw-is-not-configured-error)
