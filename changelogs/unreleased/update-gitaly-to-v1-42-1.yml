@@ -1,5 +1,5 @@
 ---
 title: "Update Gitaly to v1.42.1"
 merge_request: 28425
-author: Paul Okstad
-type: fixed
+author:
+type: other
