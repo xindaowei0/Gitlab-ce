@@ -2,25 +2,27 @@
 
 # Diff limits administration
 
+### Maximum diff patch size
+
+You can set a maximum size for display of diff files (patches),
+measured in bytes. Diff files surpassing this limit will be presented as
+'too large' and won't be expandable. Instead of an expandable view,
+a link redirecting to the blob view will be shown.
+
+Patches surpassing 10% of this content size will be automatically
+collapsed, but expandable (a link to expand the diff will be presented).
+
 NOTE: **Note:**
 Merge requests and branch comparison views will be affected.
 
 CAUTION: **Caution:**
-These settings are currently under experimental state. They'll
-increase the resource consumption of your instance and should
-be edited mindfully.
+This setting is experimental. An increased maximum will increase resource
+consumption of your instance. Keep this in mind when adjusting the maximum.
 
-1. Access **Admin area > Settings > General**
+1. Go to **Admin area > Settings > General**
 1. Expand **Diff limits**
-
-### Maximum diff patch size
-
-This is the content size each diff file (patch) is allowed to reach before
-it's collapsed, without the possibility of being expanded. A link redirecting
-to the blob view will be presented for the patches that surpass this limit.
-
-Patches surpassing 10% of this content size will be automatically collapsed,
-but expandable (a link to expand the diff will be presented).
+1. Enter a value for **Maximum diff patch size**, measured in bytes.
+1. Click on **Save changes**
 
 <!-- ## Troubleshooting
 
