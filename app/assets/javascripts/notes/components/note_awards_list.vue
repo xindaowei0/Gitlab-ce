@@ -189,7 +189,11 @@ export default {
           type="button"
         >
           <span class="award-control-icon award-control-icon-neutral">
+<<<<<<< HEAD
             <icon name="slight-smile" />
+=======
+            <icon name="slight_smile" />
+>>>>>>> fa4a51d263c... Add new emoji icons, find n replace old names with new names
           </span>
           <span class="award-control-icon award-control-icon-positive">
             <icon name="smiley" />

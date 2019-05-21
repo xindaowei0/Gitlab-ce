@@ -194,7 +194,11 @@ export default {
                 v-show="noEmoji"
                 class="js-no-emoji-placeholder no-emoji-placeholder position-relative"
               >
+<<<<<<< HEAD
                 <icon name="slight-smile" css-classes="award-control-icon-neutral" />
+=======
+                <icon name="slight_smile" css-classes="award-control-icon-neutral" />
+>>>>>>> fa4a51d263c... Add new emoji icons, find n replace old names with new names
                 <icon name="smiley" css-classes="award-control-icon-positive" />
                 <icon name="smile" css-classes="award-control-icon-super-positive" />
               </span>

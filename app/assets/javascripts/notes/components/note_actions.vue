@@ -148,7 +148,14 @@ export default {
         href="#"
         title="Add reaction"
       >
+<<<<<<< HEAD
         <icon css-classes="link-highlight award-control-icon-neutral" name="slight-smile" />
+=======
+        <icon
+          css-classes="link-highlight award-control-icon-neutral"
+          name="slight_smile"
+        />
+>>>>>>> fa4a51d263c... Add new emoji icons, find n replace old names with new names
         <icon css-classes="link-highlight award-control-icon-positive" name="smiley" />
         <icon css-classes="link-highlight award-control-icon-super-positive" name="smiley" />
       </a>

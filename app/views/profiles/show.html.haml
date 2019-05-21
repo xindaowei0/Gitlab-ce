@@ -47,7 +47,11 @@
           - if @user.status
             = emoji_icon @user.status.emoji
           %span#js-no-emoji-placeholder.no-emoji-placeholder{ class: ('hidden' if @user.status) }
+<<<<<<< HEAD
             = sprite_icon('slight-smile', css_class: 'award-control-icon-neutral')
+=======
+            = sprite_icon('slight_smile', css_class: 'award-control-icon-neutral')
+>>>>>>> fa4a51d263c... Add new emoji icons, find n replace old names with new names
             = sprite_icon('smiley', css_class: 'award-control-icon-positive')
             = sprite_icon('smile', css_class: 'award-control-icon-super-positive')
         - reset_message_button = button_tag type: :button,
