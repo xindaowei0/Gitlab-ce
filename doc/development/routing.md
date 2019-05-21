@@ -22,7 +22,7 @@ To achieve that, use the `scope '-'` method.
 
 ## Project routes
 
-Every project route must be under `/-/` scope. Except cases when git client or other
+Every project route must be under the `/-/` scope. Except cases when git client or other
 software requires us to have it different. Currently only part of project routes
 are places under `/-/` scope. You can help us by migrating more of it.
 
