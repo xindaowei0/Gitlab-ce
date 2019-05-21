@@ -220,7 +220,7 @@ performance improvements to the FDW implementation.
 
 FDW is a PostgreSQL extension ([`postgres_fdw`](https://www.postgresql.org/docs/current/postgres-fdw.html)) that is enabled within
 the Geo Tracking Database (on a **secondary** node), which allows it
-to connect to the database replica and performs queries filtering with
+to connect to the readonly database replica and perform queries and filter
 data from both instances.
 
 This persistent connection is configured as an FDW server,
