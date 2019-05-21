@@ -218,7 +218,7 @@ While FDW is available in older versions of PostgreSQL, we needed to
 raise the minimum required version to 9.6 as this includes many
 performance improvements to the FDW implementation.
 
-The FDW is a postgres extension (`postgres_fdw`) that is enabled in
+FDW is a PostgreSQL extension ([`postgres_fdw`](https://www.postgresql.org/docs/current/postgres-fdw.html)) that is enabled within
 a Geo Tracking Database (on a **secondary** node), which allows it
 to connect to the database replica and performs queries filtering with
 data from both instances.
