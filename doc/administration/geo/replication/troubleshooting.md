@@ -481,7 +481,7 @@ was not followed correctly.
 
 ### Geo node does not appear to be replicating the database from the primary node.
 
-Most common problems that can prevent database to replicate correctly are:
+Most common problems that can prevent the database from replicating correctly are:
 
 - Secondary cannot reach primary (check credentials, firewall rules, etc)
 - SSL certificate problems (make sure you copied `/etc/gitlab/gitlab-secrets.json` from the primary node)
