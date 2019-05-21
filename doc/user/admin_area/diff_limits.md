@@ -1,13 +1,13 @@
-<!-- # type: howto -->
+<!-- type: howto -->
 
 # Diff limits administration
 
 ### Maximum diff patch size
 
-You can set a maximum size for display of diff files (patches),
-measured in bytes. Diff files surpassing this limit will be presented as
-'too large' and won't be expandable. Instead of an expandable view,
-a link redirecting to the blob view will be shown.
+You can set a maximum size for display of diff files (patches). Diff files
+surpassing this limit will be presented as 'too large' and won't be
+expandable. Instead of an expandable view, a link to the blob view will be
+shown.
 
 Patches surpassing 10% of this content size will be automatically
 collapsed, but expandable (a link to expand the diff will be presented).
