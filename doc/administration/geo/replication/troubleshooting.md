@@ -470,7 +470,7 @@ In an Omnibus GitLab installation, you can find that file in `/var/opt/gitlab/gi
 If you inadvertently made changes to it, you can run `sudo gitlab-ctl reconfigure` to restore it's
 correct state.
 
-If you that path is mounted in a remote volume, please check your volume configuration, and that you assigned
+If have this path mounted in a remote volume, please check your volume configuration, and that you assigned
 and/or mapped the correct permissions. 
 
 ### Geo node has a database that is writable which is an indication it is not configured for replication with the primary node.
