@@ -228,7 +228,7 @@ named `gitlab_secondary`. This configuration exists within the database's user
 context only. To access the `gitlab_secondary`, GitLab needs to use the
 same database user that had previously been configured.
 
-The Geo Tracking Database access the replica via FDW as a regular user, 
+The Geo Tracking Database accesses the readonly database replica via FDW as a regular user, 
 limited by its own restrictions. The credentials are configured as a 
 `USER MAPPING` associated with the `SERVER` mapped previously 
 (`gitlab_secondary`).
