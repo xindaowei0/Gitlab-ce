@@ -224,7 +224,7 @@ to connect to the readonly database replica and perform queries and filter
 data from both instances.
 
 This persistent connection is configured as an FDW server,
-named `gitlab_secondary`. This configuration exists on the database's user
+named `gitlab_secondary`. This configuration exists within the database's user
 context only. To access the `gitlab_secondary`, GitLab needs to use the
 same database user that had it configured in advance.
 
