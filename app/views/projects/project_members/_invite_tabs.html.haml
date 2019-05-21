@@ -1,0 +1,20 @@
+%ul.nav-links.nav.nav-tabs.gitlab-tabs{ role: 'tablist' }
+  %li.nav-tab{ role: 'presentation' }
+    %a.nav-link.active{ href: '#invite-member-pane', id: 'invite-member-tab', data: { toggle: 'tab' }, role: 'tab' }= _("Invite member")
+  - if @project.allowed_to_share_with_group?
+    %li.nav-tab{ role: 'presentation' }
+      %a.nav-link{ href: '#invite-group-pane', id: 'invite-group-tab', data: { toggle: 'tab' }, role: 'tab' }= _("Invite group")
+
+.tab-content.gitlab-tab-content
+  .tab-pane.active{ id: 'invite-member-pane', role: 'tabpanel' }
+    = render 'projects/project_members/new_project_member', tab_title: _('Invite member')
+  .tab-pane{ id: 'invite-group-pane', role: 'tabpanel' }
+    = render 'projects/project_members/new_project_group', tab_title: _('Invite group')
+
+= render 'shared/members/requests', membership_source: @project, requesters: @requesters
+.clearfix
+  %h5.member.existing-title
+    = _("Existing members and groups")
+- if @group_links.any?
+  = render 'projects/project_members/groups', group_links: @group_links
+

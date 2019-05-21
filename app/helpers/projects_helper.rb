@@ -319,6 +319,14 @@ module ProjectsHelper
     Ability.allowed?(current_user, :admin_project_member, @project)
   end
 
+  def project_can_be_shared?
+    true
+  end
+
+  def share_project_description(project)
+    _("You can invite a new member to <strong>%{project_name}</strong> or invite another group.").html_safe % { project_name: project.name}
+  end
+
   private
 
   def get_project_nav_tabs(project, current_user)
