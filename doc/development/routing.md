@@ -5,7 +5,7 @@ Beside Rails best practices there are few rules unique to GitLab application.
 Because both project and group routes contain wildcard character, the routing 
 becomes quite complex. To make it easier to maintain and less error-prone, we 
 introduced the `/-/` scope. The purpose of it is to separate group or project paths
-from the rest of route. Also it helps to reduce the amount of [reserved names](../user/reserved_names.md).
+from the rest of the routes. Also it helps to reduce the amount of [reserved names](../user/reserved_names.md).
 
 ## Group routes
 
