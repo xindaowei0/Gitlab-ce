@@ -476,7 +476,7 @@ and/or mapped the correct permissions.
 ### Geo node has a database that is writable which is an indication it is not configured for replication with the primary node.
 
 A Geo secondary node expects to have access to a replica of the main database. This error usually means that an 
-unsupported replication method was used (for ex. Logical Replication) or the instructions to setup a [Geo database replication](database.md)
+unsupported replication method was used (for example, Logical Replication) or the instructions to setup a [Geo database replication](database.md)
 was not followed correctly. 
 
 ### Geo node does not appear to be replicating the database from the primary node.
