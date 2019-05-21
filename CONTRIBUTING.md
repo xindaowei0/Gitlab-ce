@@ -22,7 +22,7 @@ As of July 2018, all the documentation for contributing to the GitLab project ha
 
 ## Contribute to GitLab
 
-This [documentation](https://about.gitlab.com/community/contribute/) has been moved.
+[View the new documentation](https://about.gitlab.com/community/contribute/) to find the latest information.
 
 ## Security vulnerability disclosure
 
