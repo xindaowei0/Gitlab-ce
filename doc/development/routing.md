@@ -9,7 +9,7 @@ from the rest of route. Also it helps to reduce the amount of [reserved names](.
 
 ## Group routes
 
-Every group route must be under `/-/` scope. 
+Every group route must be under the `/-/` scope. 
 
 Examples:
 
