@@ -467,7 +467,7 @@ reload of the FDW schema. To manually reload the FDW schema:
 GitLab cannot find or doesn't have the right permission to access the `database_geo.yml` configuration file.
 
 In an Omnibus GitLab installation, you can find that file in `/var/opt/gitlab/gitlab-rails/etc`.
-If you inadvertently made changes to it, you can simply run `sudo gitlab-ctl reconfigure` to restore it's
+If you inadvertently made changes to it, you can run `sudo gitlab-ctl reconfigure` to restore it's
 correct state.
 
 If you that path is mounted in a remote volume, please check your volume configuration, and that you assigned
