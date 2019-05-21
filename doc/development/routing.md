@@ -19,7 +19,6 @@ Examples:
     gitlab-org/serverless/-/activity
 
 To achieve that, use the `scope '-'` method.
-   
 
 ## Project routes
 
