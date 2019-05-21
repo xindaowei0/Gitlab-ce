@@ -1,4 +1,4 @@
-# type: howto
+<!-- # type: howto -->
 
 # Diff limits administration
 
