@@ -23,8 +23,7 @@ To achieve that, use the `scope '-'` method.
 ## Project routes
 
 Every project route must be under the `/-/` scope. Except cases when git client or other
-software requires us to have it different. Currently only part of project routes
-are places under the `/-/` scope. You can help us by migrating more of it.
+software requires us to have it different.
 
 Examples:
 
@@ -32,3 +31,12 @@ Examples:
     gitlab-org/gitlab-ce/-/jobs/123
     gitlab-org/gitlab-ce/-/settings/repository
     gitlab-org/serverless/runtimes/-/settings/repository
+
+Currently only part of project routes are places under the `/-/` scope.
+You can help us by migrating more of it. The recommended process is next:
+
+* Modify existing routes by adding `-` scope.
+* Add redirect for legacy routes by using `Gitlab::Routing.redirect_legacy_paths`
+* Create a technical debt issue to remove deprecated routes in later releases.
+
+See [this merge request](https://gitlab.com/gitlab-org/gitlab-ce/merge_requests/28435) as an example.
