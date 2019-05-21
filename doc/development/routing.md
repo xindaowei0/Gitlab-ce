@@ -24,7 +24,7 @@ To achieve that, use the `scope '-'` method.
 
 Every project route must be under the `/-/` scope. Except cases when git client or other
 software requires us to have it different. Currently only part of project routes
-are places under `/-/` scope. You can help us by migrating more of it.
+are places under the `/-/` scope. You can help us by migrating more of it.
 
 Examples:
 
