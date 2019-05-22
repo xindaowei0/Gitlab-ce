@@ -280,3 +280,14 @@ label {
   max-width: $input-lg-width;
   width: 100%;
 }
+
+.gl-form-checkbox {
+  .form-check-inline .form-check-input {  
+    margin-right: 8px;
+  }
+
+  .help-text {
+    margin-left: calc(1rem + #{$label-padding});
+    margin-bottom: 0;
+  }
+}
