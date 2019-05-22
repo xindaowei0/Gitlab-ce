@@ -42,7 +42,7 @@ This [documentation](doc/development/contributing/index.md#helping-others) has b
 
 ## I want to contribute!
 
-This [documentation](https://about.gitlab.com/community/contribute/) has been moved.
+[View the new documentation](https://about.gitlab.com/community/contribute/) to find the latest information.
 
 ## Contribution Flow
 
