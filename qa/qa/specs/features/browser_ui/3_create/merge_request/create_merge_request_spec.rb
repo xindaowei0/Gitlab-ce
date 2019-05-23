@@ -34,16 +34,16 @@ module QA
 
       it 'with a milestone and label' do
         # Set a gitlab account username
-        @gitlab_account_username = "@#{Runtime::User.username}"
+        gitlab_account_username = "@#{Runtime::User.username}"
 
         # Create a milestone for the project with the API
-        @milestone = Resource::ProjectMilestone.fabricate_via_api! do |milestone|
+        milestone = Resource::ProjectMilestone.fabricate_via_api! do |milestone|
           milestone.project = @project
           milestone.title = 'milestone'
         end
 
         # Create a label for the project with the API
-        @label = Resource::Label.fabricate_via_api! do |label|
+        label = Resource::Label.fabricate_via_api! do |label|
           label.project = @project
           label.title = 'label'
         end
@@ -53,9 +53,9 @@ module QA
           merge_request.title = @merge_request_title
           merge_request.description = @merge_request_description
           merge_request.project = @project
-          merge_request.milestone = @milestone
+          merge_request.milestone = milestone
           merge_request.assignee = 'me'
-          merge_request.labels.push(@label)
+          merge_request.labels.push(label)
         end
 
         # Assert the created merge request
@@ -63,13 +63,13 @@ module QA
           expect(merge_request).to have_content(@merge_request_title)
           expect(merge_request).to have_content(@merge_request_description)
           expect(merge_request).to have_content(/Opened just now/)
-          expect(merge_request).to have_assignee(@gitlab_account_username)
-          expect(merge_request).to have_label(@label.title)
+          expect(merge_request).to have_assignee(gitlab_account_username)
+          expect(merge_request).to have_label(label.title)
         end
 
         # Assert the milestone
         Page::Issuable::Sidebar.perform do |sidebar|
-          expect(sidebar).to have_milestone(@milestone.title)
+          expect(sidebar).to have_milestone(milestone.title)
         end
       end
     end
