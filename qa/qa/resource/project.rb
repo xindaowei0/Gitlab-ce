@@ -9,6 +9,7 @@ module QA
 
       attribute :name
       attribute :description
+      attribute :id
 
       attribute :group do
         Group.fabricate!
