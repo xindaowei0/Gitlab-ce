@@ -36,10 +36,23 @@ module Gitlab
         hash_arguments = provider['args'].merge(provider_defaults(provider))
 
         # A Hash from the configuration will be passed as is.
-        provider_arguments << hash_arguments.symbolize_keys
+        provider_arguments << normalize_hash_arguments(hash_arguments)
       end
 
       provider_arguments
+    end
+
+    def normalize_hash_arguments(args)
+      args.symbolize_keys!
+
+      return args unless args[:strategy_class].is_a?(String)
+
+      # Rails 5.1 deprecated the use of string names in the middleware
+      # (https://github.com/rails/rails/commit/83b767ce), so we need to
+      # pass in the actual class to Devise.
+      args[:strategy_class] = args[:strategy_class].constantize
+
+      args
     end
 
     def provider_defaults(provider)
