@@ -1,0 +1,5 @@
+---
+title: Fix milestone references containing &, <, or >
+merge_request:
+author:
+type: fixed
