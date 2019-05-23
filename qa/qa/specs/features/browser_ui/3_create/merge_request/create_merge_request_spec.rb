@@ -24,7 +24,6 @@ module QA
 
         expect(page).to have_content(@merge_request_title)
         expect(page).to have_content(@merge_request_description)
-        expect(page).to have_content(/Opened just now/)
       end
 
       it 'with a milestone and label' do
@@ -52,7 +51,6 @@ module QA
         Page::MergeRequest::Show.perform do |merge_request|
           expect(merge_request).to have_content(@merge_request_title)
           expect(merge_request).to have_content(@merge_request_description)
-          expect(merge_request).to have_content(/Opened just now/)
           expect(merge_request).to have_assignee(gitlab_account_username)
           expect(merge_request).to have_label(label.title)
         end
