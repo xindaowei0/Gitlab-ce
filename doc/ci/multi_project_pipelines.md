@@ -158,7 +158,7 @@ downstream:
   trigger: my/project
 ```
 
-`UPSTREAM_BRANCH` is will be passed to a downstream pipeline and will be
+`UPSTREAM_BRANCH` will be passed to a downstream pipeline and will be
 available within the context of all downstream builds.
 
 ### Limitations
