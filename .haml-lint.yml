@@ -7,7 +7,7 @@ exclude:
   - 'vendor/**/*'
   - 'spec/**/*'
 require:
-  - './haml_lint/linter/no_plain_nodes.rb'
+  - './lib/haml_lint/linter/no_plain_nodes.rb'
 
 linters:
   AltText:
