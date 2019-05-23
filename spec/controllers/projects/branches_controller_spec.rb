@@ -143,14 +143,6 @@ describe Projects::BranchesController do
           end
         end
 
-        context 'when user configured kubernetes from Integration > Kubernetes' do
-          before do
-            project.services << build(:kubernetes_service)
-          end
-
-          it_behaves_like 'same behavior between KubernetesService and Platform::Kubernetes'
-        end
-
         context 'when user configured kubernetes from CI/CD > Clusters' do
           before do
             create(:cluster, :provided_by_gcp, projects: [project])
