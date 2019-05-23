@@ -131,9 +131,9 @@ module Gitlab
 
         def on_109(_) set_bg_color(9, 'l') end
 
-        attr_accessor :offset, :n_open_tags, :fg_color, :bg_color, :style_mask
+        attr_accessor :offset, :n_open_tags, :fg_color, :bg_color, :style_mask, :sections
 
-        STATE_PARAMS = [:offset, :n_open_tags, :fg_color, :bg_color, :style_mask].freeze
+        STATE_PARAMS = [:offset, :n_open_tags, :fg_color, :bg_color, :style_mask, :sections].freeze
 
         def convert(stream, new_state)
           reset_state
@@ -153,14 +153,17 @@ module Gitlab
 
           start_offset = @offset
 
+          # TODO: This is not efficient, as we can generate empty `<span></span>`
+          # we should try to avoid that
           open_new_tag
 
           stream.each_line do |line|
             s = StringScanner.new(line)
             until s.eos?
-
               if s.scan(Gitlab::Regex.build_trace_section_regex)
+                close_open_tags
                 handle_section(s)
+                open_new_tag
               elsif s.scan(/\e([@-_])(.*?)([@-~])/)
                 handle_sequence(s)
               elsif s.scan(/\e(([@-_])(.*?)?)?$/)
@@ -169,6 +172,8 @@ module Gitlab
                 @out << '&lt;'
               elsif s.scan(/\r?\n/)
                 @out << '<br>'
+                close_open_tags
+                open_new_tag
               else
                 @out << s.scan(/./m)
               end
@@ -196,7 +201,34 @@ module Gitlab
           section = scanner[3]
           line = scanner.matched[0...-5] # strips \r\033[0K
 
-          @out << %{<div class="hidden" data-action="#{action}" data-timestamp="#{timestamp}" data-section="#{section}">#{line}</div>}
+          if action == "start"
+            handle_section_start(section, timestamp, line)
+          elsif action == "end"
+            handle_section_end(section, timestamp)
+          end
+        end
+
+        def handle_section_start(section, timestamp, line)
+          return if @sections.include?(section)
+
+          @sections << section
+          @out << %{<div class="hidden" data-action="start" data-timestamp="#{timestamp}" data-section="#{data_section_names}">#{line}</div>}
+        end
+
+        def handle_section_end(section, timestamp)
+          return unless @sections.include?(section)
+
+          # close all sections up to section
+          until @sections.empty?
+            # TODO: we do not .pop as we want to make `data-section` to have all sections
+            @out << %{<div class="hidden" data-action="end" data-timestamp="#{timestamp}" data-section="#{data_section_names}"></div>}
+            last_section = @sections.pop
+            break if section == last_section
+          end
+        end
+
+        def data_section_names
+          @sections.join(" ")
         end
 
         def handle_sequence(scanner)
@@ -251,9 +283,10 @@ module Gitlab
             css_classes << "term-#{css_class}" if @style_mask & flag != 0
           end
 
-          return if css_classes.empty?
+          # TODO: Always generate a new tag, some of them are redundant
+          # return if css_classes.empty?
 
-          @out << %{<span class="#{css_classes.join(' ')}">}
+          @out << %{<span class="#{css_classes.join(' ')}" data-section="#{data_section_names}">}
           @n_open_tags += 1
         end
 
@@ -268,6 +301,7 @@ module Gitlab
           @offset = 0
           @n_open_tags = 0
           @out = +''
+          @sections = []
           reset
         end
 
