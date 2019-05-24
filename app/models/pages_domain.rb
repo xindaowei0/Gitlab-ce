@@ -6,6 +6,8 @@ class PagesDomain < ApplicationRecord
 
   belongs_to :project
 
+  before_validation :set_certificate_validity_time
+
   validates :domain, hostname: { allow_numeric_hostname: true }
   validates :domain, uniqueness: { case_sensitive: false }
   validates :certificate, presence: { message: 'must be present if HTTPS-only is enabled' }, if: ->(domain) { domain.project&.pages_https_only? }
@@ -140,6 +142,12 @@ class PagesDomain < ApplicationRecord
     return if self.verification_code.present?
 
     self.verification_code = SecureRandom.hex(16)
+  end
+
+  def set_certificate_validity_time
+    # set nil, if certificate is nil
+    self.certificate_valid_not_before = x509&.not_before
+    self.certificate_valid_not_after = x509&.not_after
   end
 
   # rubocop: disable CodeReuse/ServiceClass
