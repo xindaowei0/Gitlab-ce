@@ -281,9 +281,9 @@ A portable [graphical interface](https://git-scm.com/docs/git-gui) to Git that a
 
 Sometimes written HA/DR, this usually refers to a strategy for having a failover server in place in case the main server fails.
 
-### Hip Chat
+### Hipchat
 
-Atlassian's real time chat application for teams, Hip Chat is a competitor to Slack, RocketChat and MatterMost.
+Atlassian's real time chat application for teams, Hipchat was a competitor to Slack, RocketChat and MatterMost.
 
 ### High Availability
 
