@@ -90,3 +90,20 @@ You can combine the filter options. For example, to list only public projects wi
 
 1. Click the **Public** tab.
 1. Enter `score` in the **Filter by name...** input box.
+
+## Administer Jobs
+
+You can administer all jobs in the GitLab instance from the Admin Area's Jobs page.
+
+To access the Jobs page, go to **Admin Area > Overview > Jobs**.
+
+Jobs are grouped by their status:
+
+- All
+- Pending
+- Running
+- Finished
+
+Click on each status to list jobs of the matching status.
+
+The Job field includes links to the job, branch, and the commit that started the job. The Pipeline field includes a link to the specific pipeline.
