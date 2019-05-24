@@ -1,0 +1,5 @@
+---
+title: Add Object.entries polyfill for IE11 compatibility
+merge_request: 28732
+author:
+type: fixed
