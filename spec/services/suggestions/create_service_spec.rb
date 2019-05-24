@@ -151,6 +151,22 @@ describe Suggestions::CreateService do
           subject.execute
         end
       end
+
+      context 'when a patch removes an empty line' do
+        let(:markdown) do
+          <<-MARKDOWN.strip_heredoc
+              ```suggestion
+              ```
+          MARKDOWN
+        end
+        let(:position) { build_position(new_line: 13) }
+
+        it 'creates an appliable suggestion' do
+          subject.execute
+
+          expect(note.suggestions.last).to be_appliable
+        end
+      end
     end
   end
 end

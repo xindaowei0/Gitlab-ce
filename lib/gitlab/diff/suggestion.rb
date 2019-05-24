@@ -38,7 +38,7 @@ module Gitlab
         # this information from the last line being changed (last
         # characters).
         endline_chars = line_break_chars(from_content.lines.last)
-        "#{@text}#{endline_chars}"
+        "#{@text}#{endline_chars if @text.present?}"
       end
 
       private

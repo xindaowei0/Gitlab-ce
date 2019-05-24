@@ -1,0 +1,5 @@
+---
+title: Append endline only if suggestion present
+merge_request: 28703
+author:
+type: fixed
