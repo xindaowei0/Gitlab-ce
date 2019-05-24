@@ -445,15 +445,94 @@ By defining the `api_post_body` method, we we allow for the [`ApiFabricator.api_
 
 ### 8. Page Objects
 
-> Page Objects are auto-loaded in the `qa/qa.rb` file and available in all the  test files (`*_spec.rb`).
-
 Page Objects are used in end-to-end tests for maintenance reasons, where page's elements and methods are defined to be reused in any test.
+
+> Page Objects are auto-loaded in the `qa/qa.rb` file and available in all the test files (`*_spec.rb`).
 
 Take a look at [this document that specifically details the usage of Page Objects](./qa/page/README.md).
 
 Now, let's go back to our examples.
 
-...
+As you may have noticed, we are defining elements with CSS selectors and the `select_labels_and_refresh` methods directly in the test file, and this is an anti-pattern since we need to better separate the responsibilities.
+
+To address this issue, we will move such implementation to Page Objects, and the test suite will only focus in the business rules that we are testing.
+
+#### Updates in the test file
+
+As in a test-driven development approach, let's start changing the test file even before the Page Object implementation being in place.
+
+```ruby
+module QA
+  context 'Plan' do
+    describe 'Editing scoped labels properties on issues' do
+      before do
+        ...
+      end
+
+      it 'correctly applies the scoped labels depending if they are from the same or a different scope' do
+        Page::Project::Issue::Show.perform do |issue_page|
+          issue_page.select_labels_and_refresh @labels
+
+          expect(page).to have_content("added #{@foo_bar_scoped_label}")
+          expect(page).to have_content("added #{@labels[1]} #{@labels[0]} labels and removed #{@foo_bar_scoped_label}")
+          expect(issue_page.get_text_of_labels_block).to have_content(@labels[0])
+          expect(issue_page.get_text_of_labels_block).to have_content(@labels[1])
+          expect(issue_page.get_text_of_labels_block).not_to have_content(@foo_bar_scoped_label)
+        end
+      end
+    end
+  end
+end
+```
+
+Notice that `select_labels_and_refresh` will now be a method from the `issue_page`, and that we will verify the text of the before called `labels_block` element by using a `get_text_of_labels_block` method, that will also be implemented in the `issue_page`.
+
+Let's now update the issue Page Object.
+
+#### Updates in the issue Page Object
+
+> Page Objects are located in the `qa/qa/page/` directory, and its sub-directories.
+
+The file we will have to change is the [issue Page Object](https://gitlab.com/gitlab-org/gitlab-ee/blob/master/qa/qa/page/project/issue/show.rb).
+
+First, add the following code right below the definition of an already implemented view:
+
+```ruby
+view 'app/views/shared/issuable/_sidebar.html.haml' do
+  element :labels_block
+  element :edit_link_labels
+  element :dropdown_menu_labels
+end
+```
+
+Similarly to what we did before, let's first change the Page Object even without the elements being defined in the view file (`_sidebar.html.haml`), and later we will update it, where the CSS selectors will be added.
+
+Then, let's implement the methods `select_labels_and_refresh` and `get_text_of_labels_block`.
+
+Somewhere between the definition of the views and the private methods, add the following snippet of code:
+
+```ruby
+def select_labels_and_refresh(labels)
+  click_element(:edit_link_labels)
+  labels.each do |label|
+    wait(reload: false) do
+      has_element?(:dropdown_menu_labels, text: label)
+      find('.dropdown-menu-labels .dropdown-input-field').send_keys [label, :enter]
+    end
+  end
+  find('#content-body').click
+  labels.each do |label|
+    wait(reload: false) do
+      has_element?(:labels_block, text: label)
+    end
+  end
+  refresh
+end
+
+def get_text_of_labels_block
+  find_element(:labels_block)
+end
+```
 
 #### Adding testability
 
