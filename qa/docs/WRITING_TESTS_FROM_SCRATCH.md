@@ -12,20 +12,19 @@ If you don't exactly understand what we mean by **not everything needs to happen
 
 ## This document covers the following items:
 
-0. Identifying if end-to-end tests are really needed
-1. Identifying the [DevOps stage](https://about.gitlab.com/stages-devops-lifecycle/) of the feature that you are going to cover with end-to-end tests
-2. Creating the skeleton of the test file (`*_spec.rb`)
-3. The [MVC](https://about.gitlab.com/handbook/values/#minimum-viable-change-mvc) of the test cases logic
-4. Extracting duplicated code into methods
-5. Tests' pre-conditions (`before :all` and `before`) using resources and [Page Objects](./qa/page/README.md)
-6. Optimizing the test suite
-7. Using and implementing resources
-8. Moving elements definitions and its methods to [Page Objects](./qa/page/README.md)
-    - Adding testability to the application
+- [0.](###-0.-Are-end-to-end-tests-needed?) Identifying if end-to-end tests are really needed
+- [1.](###-1.-Identifying-the-DevOps-stage) Identifying the [DevOps stage](https://about.gitlab.com/stages-devops-lifecycle/) of the feature that you are going to cover with end-to-end tests
+- [2.](###-2.-Test-skeleton) Creating the skeleton of the test file (`*_spec.rb`)
+- [3.](###-3.-Test-cases-MVC) The [MVC](https://about.gitlab.com/handbook/values/#minimum-viable-change-mvc) of the test cases logic
+- [4.](###-4.-Extracting-duplicated-code) Extracting duplicated code into methods
+- [5.](###-5.-Tests'-pre-conditions-using-resources-and-Page-Objects) Tests' pre-conditions (`before :all` and `before`) using resources and [Page Objects](./qa/page/README.md)
+- [6.](###-6.-Optimization) Optimizing the test suite
+- [7.](###-7.-Resources) Using and implementing resources
+- [8.](###-8.-Page-Objects) Moving elements definitions and its methods to [Page Objects](./qa/page/README.md)
 
 ### 0. Are end-to-end tests needed?
 
-At GitLab we respect the [test pyramid](https://gitlab.com/gitlab-org/gitlab-ce/blob/master/doc/development/testing_guide/testing_levels.md), and so, we recommend to check the code coverage of a specific feature before writing end-to-end tests.
+At GitLab we respect the [test pyramid](https://gitlab.com/gitlab-org/gitlab-ce/blob/master/doc/development/testing_guide/testing_levels.md), and so, we recommend to check the code coverage of a specific feature before writing end-to-end tests, for both [CE](https://gitlab-org.gitlab.io/gitlab-ce/coverage-ruby/#_AllFiles) and [EE](https://gitlab-org.gitlab.io/gitlab-ee/coverage-ruby/#_AllFiles) projects.
 
 Sometimes you may notice that there is already a good coverage in other test levels, and we can stay confident that if we break a feature, we will still have quick feedback about it, even without having end-to-end tests.
 
@@ -68,7 +67,7 @@ end
 
 #### The `it` blocks
 
-Every test suite is composed by at least one `it` block, and a good way to start writing end-to-end tests is by typing test cases descriptions as `it` blocks. Take a look at the following example:
+Every test suite is composed by at least one `it` block, and a good way to start writing end-to-end tests is by typing test cases descriptions as `it` blocks since these might help you on thinking on different test scenarios. Take a look at the following example:
 
 ```ruby
 module QA
@@ -88,38 +87,38 @@ end
 
 For the [MVC](https://about.gitlab.com/handbook/values/#minimum-viable-change-mvc) of our test cases, let's say that we already have the application in the state needed for the tests, and then let's focus on the logic of the test cases only.
 
-To evolve the test cases drafted on step 2, let's imagine that the user is already logged in a GitLab EE instance, they already have at least a Premium license in use, there is already a project created, there is already an issue opened in the project, the issue already has a scoped label (e.g. `foo::bar`), there are other scoped labels (for the same scope and for a different scope, e.g. `foo::baz` and `bar::bah`), and finally, the user is already on the issue's page. Let's also suppose that for every test case the application is in a clean state, meaning that one test case won't affect another.
+To evolve the test cases drafted on step 2, let's imagine that the user is already logged in a GitLab EE instance, they already have at least a Premium license in use, there is already a project created, there is already an issue opened in the project, the issue already has a scoped label (e.g. `foo::bar`), there are other scoped labels (for the same scope and for a different scope (e.g. `foo::baz` and `bar::bah`), and finally, the user is already on the issue's page. Let's also suppose that for every test case the application is in a clean state, meaning that one test case won't affect another.
 
 > Note: there are different approaches to create an application state for end-to-end tests. Some of them are very time consuming and subject to failures, such as when using the GUI for all the pre-conditions of the tests. On the other hand, other approaches are more efficient, such as using the public APIs. The latter is more efficient since it doesn't depend on the GUI. We won't focus on this part yet, but it's good to keep it in mind.
 
 Let's now focus on the first test case.
 
 ```ruby
-it 'keeps the latest scoped label when adding a label with the same key of an existing one, but with a different value' do
+it 'replaces an existing label if it has the same key' do
   # This implementation is only for tutorial purposes. We normally encapsulate elements in Page Objects.
   page.find('.block.labels .edit-link').click
   page.find('.dropdown-menu-labels .dropdown-input-field').send_keys ['foo::baz', :enter]
   page.find('#content-body').click
   page.refresh
 
-  scoped_label = page.find('.qa-labels-block .scoped-label-wrapper')
+  labels_block = page.find('.qa-labels-block')
 
-  expect(scoped_label).to have_content('foo::baz')
-  expect(scoped_label).not_to have_content('foo::bar')
+  expect(labels_block).to have_content('foo::baz')
+  expect(labels_block).not_to have_content('foo::bar')
   expect(page).to have_content('added foo::baz label and removed foo::bar')
 end
 ```
 
 > Notice that the test itself is simple. The most challenging part is the creation of the application state, which will be covered later.
 
-> The exemplified test cases' MVC is not enough for the change to be submitted in an MR, but they help on building up the test logic. The reason is that we do not want to use locators directly in the tests, and tests **must** use [Page Objects](./qa/page/README.md) before they can be merged.
+> The exemplified test cases' MVC is not enough for the change to be submitted in an MR, but they help on building up the test logic. The reason is that we do not want to use locators directly in the tests, and tests **must** use [Page Objects](./qa/page/README.md) before they can be merged, this way we better separate the responsibilities, where the Page Objects encapsulate elements and methods that can be performed in the pages, while the spec files describe the test cases in a more business-related language.
 
 Below are the steps that the test covers:
 
-1. The test finds the 'Edit' link for the labels and clicks on it
-2. Then it fills in the 'Assign labels' input field with the value 'foo::baz' and press enter
-3. Then it clicks in the content body to apply the label and refreshes the page
-4. Finally the expectation that the previous scoped label was removed and that the new one was added happens
+1. The test finds the 'Edit' link for the labels and clicks on it.
+2. Then it fills in the 'Assign labels' input field with the value 'foo::baz' and press enter.
+3. Then it clicks in the content body to apply the label and refreshes the page.
+4. Finally the expectation that the previous scoped label was removed and that the new one was added happens.
 
 Let's now see how the second test case would look like.
 
@@ -131,12 +130,12 @@ it 'keeps both scoped labels when adding a label with a different key' do
   page.find('#content-body').click
   page.refresh
 
-  scoped_labels = page.all('.qa-labels-block .scoped-label-wrapper')
+  labels_block = page.find('.qa-labels-block')
 
-  expect(scoped_labels.first).to have_content('bar::bah')
-  expect(scoped_labels.last).to have_content('foo::ba')
+  expect(labels_block).to have_content('bar::bah')
+  expect(labels_block).to have_content('foo::bar')
   expect(page).to have_content('added bar::bah')
-  expect(page).to have_content('added foo::ba')
+  expect(page).to have_content('added foo::bar')
 end
 ```
 
@@ -144,10 +143,10 @@ end
 
 Below are the steps that the test covers:
 
-1. The test finds the 'Edit' link for the labels and clicks on it
-2. Then it fills in the 'Assign labels' input field with the value 'bar::bah' and press enter
-3. Then it clicks in the content body to apply the label and refreshes the page
-4. Finally the expectation that the both scoped labels are present happens
+1. The test finds the 'Edit' link for the labels and clicks on it.
+2. Then it fills in the 'Assign labels' input field with the value 'bar::bah' and press enter.
+3. Then it clicks in the content body to apply the label and refreshes the page.
+4. Finally the expectation that the both scoped labels are present happens.
 
 > Similar to the previous test, this one is also very straight forward, but there is some code duplication. Let's address it.
 
@@ -156,28 +155,38 @@ Below are the steps that the test covers:
 If we refactor the tests created on step 3 we could come up with something like this:
 
 ```ruby
-it 'keeps the latest scoped label when adding a label with the same key of an existing one, but with a different value' do
-  select_label_and_refresh 'foo::baz'
+before do
+  ...
 
-  expect(page).to have_content('added foo::baz')
-  expect(page).to have_content('and removed foo::bar')
+  @foo_bar_scoped_label = 'foo::bar'
 
-  scoped_label = page.find('.qa-labels-block .scoped-label-wrapper')
+  ...
 
-  expect(scoped_label).to have_content('foo::baz')
-  expect(scoped_label).not_to have_content('foo::bar')
+  @labels = ['foo::baz', 'bar::bah']
+
+  ...
+end
+
+it 'replaces an existing label if it has the same key' do
+  select_label_and_refresh @labels[0]
+
+  labels_block = page.find('.qa-labels-block')
+
+  expect(labels_block).to have_content(@labels[0])
+  expect(labels_block).not_to have_content(@foo_bar_scoped_label)
+  expect(page).to have_content("added #{@labels[0]}")
+  expect(page).to have_content("and removed #{@foo_bar_scoped_label}")
 end
 
 it 'keeps both scoped label when adding a label with a different key' do
-  select_label_and_refresh 'bar::bah'
+  select_label_and_refresh @labels[1]
 
-  expect(page).to have_content('added bar::bah')
-  expect(page).to have_content('added foo::ba')
+  labels_block = page.find('.qa-labels-block')
 
-  scoped_labels = page.all('.qa-labels-block .scoped-label-wrapper')
-
-  expect(scoped_labels.first).to have_content('bar::bah')
-  expect(scoped_labels.last).to have_content('foo::ba')
+  expect(labels_blocks).to have_content(@labels[1])
+  expect(labels_blocks).to have_content(@foo_bar_scoped_label)
+  expect(page).to have_content("added #{@labels[1]}")
+  expect(page).to have_content("added #{@foo_bar_scoped_label}")
 end
 
 def select_label_and_refresh(label)
@@ -188,9 +197,11 @@ def select_label_and_refresh(label)
 end
 ```
 
-By creating a reusable `select_label_and_refresh` method, we remove the code duplication, and later we can move this method to a Page Object class that will be created for easier maintenance purposes.
+First, we remove the duplication of strings by defining the global variables `@foo_bar_scoped_label` and `@labels` in the `before` block, and by using them in the expectations.
 
-> Notice that the reusable method is created in the bottom of the file. The reason for that is that reading the code should be similar to reading a newspaper, where high-level information is at the top, like the title and summary of the news, while low level, or more specific information, is at the bottom.
+Then, by creating a reusable `select_label_and_refresh` method, we remove the code duplication of this action, and later we can move this method to a Page Object class that will be created for easier maintenance purposes.
+
+> Notice that the reusable method is created in the bottom of the file. The reason for that is that reading the code should be similar to reading a newspaper, where high-level information is at the top, like the title and summary of the news, while low level, or more specific information, is at the bottom (this helps on readability).
 
 ### 5. Tests' pre-conditions using resources and Page Objects
 
@@ -200,35 +211,35 @@ In this section, we will address the previously mentioned subject of creating th
 
 A pre-condition for the entire test suite is defined in the `before :all` block.
 
-For our test suite example, some things that could happen before the entire test suite starts are:
+> For our test suite, due to the need of the tests being completely independent of each other, we won't use the `before :all` block. The `before :all` block would make the tests dependent on each other because the first test changes the label of the issue, and the second one depends on the `'foo::bar'` label being set.
 
-- The user logging in;
-- A premium license already being set up;
-- A project being created with an issue and labels already setup.
-
-> In case of a test suite with only one `it` block it's ok to use only the `before` block (see below) with all the test's pre-conditions.
+> **Tip:** In case of a test suite with only one `it` block it's ok to use only the `before` block (see below) with all the test's pre-conditions.
 
 #### `before`
 
-A pre-condition for each test case is defined in the `before` block.
+As the pre-conditions for our test suite, the things that needs to happen before each test starts are:
 
-For our test cases samples, what we need is that for every test the issue page is opened, and there is only one scoped label applied to it.
+- The user logging in;
+- A premium license already being set;
+- A project being created with an issue and labels already set;
+- The issue page being opened with only one scoped label applied to the it.
+
+> When running end-to-end tests as part of the GitLab's continuous integration process a licence is already set as an environment varialbe. For running tests locally you can set up such license by following the document [what tests can be run?](https://gitlab.com/gitlab-org/gitlab-qa/blob/master/docs/what_tests_can_be_run.md#supported-remote-grid-environment-variables), based on the [supported GitLab environment variables](https://gitlab.com/gitlab-org/gitlab-qa/blob/master/docs/what_tests_can_be_run.md#supported-gitlab-environment-variables).
 
 #### Implementation
 
-In the following code we will focus on the test suite and the test cases' pre-conditions only:
+In the following code we will focus only on the test suite's pre-conditions:
 
 ```ruby
 module QA
   context 'Plan' do
     describe 'Editing scoped labels properties on issues' do
-      before :all do
+      before do
         project = Resource::Project.fabricate_via_api! do |resource|
           resource.name = 'scoped-labels-project'
         end
 
         @foo_bar_scoped_label = 'foo::bar'
-
         @issue = Resource::Issue.fabricate_via_api! do |issue|
           issue.project = project
           issue.title = 'Issue to test the scoped labels'
@@ -245,15 +256,10 @@ module QA
 
         Runtime::Browser.visit(:gitlab, Page::Main::Login)
         Page::Main::Login.perform(&:sign_in_using_credentials)
+        Page::Project::Issue::Show.perform { @issue.visit! }
       end
 
-      before do
-        Page::Project::Issue::Show.perform do |issue_page|
-          @issue.visit!
-        end
-      end
-
-      it 'keeps the latest scoped label when adding a label with the same key of an existing one, but with a different value' do
+      it 'replaces an existing label if it has the same key' do
         ...
       end
 
@@ -269,9 +275,9 @@ module QA
 end
 ```
 
-In the `before :all` block we create all the application state needed for the tests to run. We do that by fabricating resources via APIs (`project`, `@issue`, and `@labels`), by using the `Runtime::Browser.visit` method to go to the login page, and by performing a `sign_in_using_credentials` from the `Login` Page Object.
+In the `before` block we create all the application state needed for the tests to run. We do that by fabricating resources via APIs (`project`, `@issue`, and `@labels`), by using the `Runtime::Browser.visit` method to go to the login page, by performing a `sign_in_using_credentials` from the `Login` Page Object, and by using the `Page::Project::Issue::Show.perform { @issue.visit! }` to visit the issue page.
 
-> When creating the resources, notice that when calling the `fabricate_via_api` method, we pass some attribute:values, like `name` for the `project` resource; `project`, `title`, and `labels` for the `issue` resource; and `project`, and `title` for `label` resources.
+> When creating the resources, notice that when calling the `fabricate_via_api` method, we pass some attribute:values, like `name` for the `project` resource; `project`, `title`, and `labels` for the `issue` resource; and `project` and `title` for the `label` resource.
 
 > What's important to understand here is that by creating the application state mostly using the public APIs we save a lot of time in the test suite setup stage.
 
@@ -285,9 +291,8 @@ As already mentioned in the [best practices](./BEST_PRACTICES.md) document, end-
 
 Some improvements that we could make in our test suite to optimize its time to run are:
 
-1. Having a single test case (an `it` block) that exercise both scenarios to avoid "wasting" time in the tests' pre-conditions, instead of having two different test cases.
-2. Moving all the pre-conditions to the `before` block since there will be only one `it` block.
-3. Making the selection of labels more performant by allowing for the selection of more than one label in the same reusable method.
+1. Having a single test case (an `it` block) that exercises both scenarios to avoid "wasting" time in the tests' pre-conditions, instead of having two different test cases.
+2. Making the selection of labels more performant by allowing for the selection of more than one label in the same reusable method.
 
 Let's look at a suggestion that addresses the above points, one by one:
 
@@ -296,43 +301,19 @@ module QA
     context 'Plan' do
       describe 'Editing scoped labels properties on issues' do
         before do
-          project = Resource::Project.fabricate_via_api! do |resource|
-            resource.name = 'scoped-labels-project'
-          end
-
-          @foo_bar_scoped_label = 'foo::bar'
-
-          @issue = Resource::Issue.fabricate_via_api! do |issue|
-            issue.project = project
-            issue.title = 'Issue to test the scoped labels'
-            issue.labels = @foo_bar_scoped_label
-          end
-
-          @labels = ['foo::baz', 'bar::bah']
-          @labels.each do |label|
-            Resource::Label.fabricate_via_api! do |l|
-              l.project = project.id
-              l.title = label
-            end
-          end
-
-          Runtime::Browser.visit(:gitlab, Page::Main::Login)
-          Page::Main::Login.perform(&:sign_in_using_credentials)
-          Page::Project::Issue::Show.perform do |issue_page|
-            @issue.visit!
-          end
+          ...
         end
 
         it 'correctly applies the scoped labels depending if they are from the same or a different scope' do
           select_labels_and_refresh @labels
 
-          scoped_labels = page.all('.qa-labels-block .scoped-label-wrapper')
+          labels_block = page.all('.qa-labels-block')
 
+          expect(labels_block).to have_content(@labels[0])
+          expect(labels_block).to have_content(@labels[1])
+          expect(labels_block).not_to have_content(@foo_bar_scoped_label)
           expect(page).to have_content("added #{@foo_bar_scoped_label}")
           expect(page).to have_content("added #{@labels[1]} #{@labels[0]} labels and removed #{@foo_bar_scoped_label}")
-          expect(scoped_labels.count).to eq(2)
-          expect(scoped_labels.first).to have_content(@labels[1])
-          expect(scoped_labels.last).to have_content(@labels[0])
         end
 
         def select_labels_and_refresh(labels)
@@ -348,16 +329,13 @@ module QA
   end
 ```
 
-As you can see, now all the pre-conditions from the `before :all` block were moved to the `before` block, addressing point 2.
-
 To address point 1, we changed the test implementation from two `it` blocks into a single one that exercises both scenarios. Now the new test description is: `'correctly applies the scoped labels depending if they are from the same or a different scope'`. It's a long description, but it describes well what the test does.
 
 > Notice that the implementation of the new and unique `it` block had to change a little bit. Below we describe in details what it does.
 
 1. At the same time, it selects two scoped labels, one from the same scope of the one already applied in the issue during the setup phase (in the `before` block), and another one from a different scope.
-2. It runs the assertions that the labels where correctly added and removed; that only two labels are applied; and that those are the correct ones, and that they are shown in the right order.
-
-Finally, the `select_label_and_refresh` method is changed to `select_labels_and_refresh`, which accepts an array of labels instead of a single label, and it iterates on them for faster label selection (this is what is used in step 1 explained above.)
+2. It runs the assertions that the correct labels are visible in the `labels_block`, and that the labels were correctly added and removed;
+3. Finally, the `select_label_and_refresh` method is changed to `select_labels_and_refresh`, which accepts an array of labels instead of a single label, and it iterates on them for faster label selection (this is what is used in step 1 explained above.)
 
 ### 7. Resources
 
@@ -369,7 +347,7 @@ As you saw in the tests' pre-conditions and the optimization sections, we're alr
 
 > We could be using the `fabricate!` method instead, which would use the `fabricate_via_api!` method if it exists, and fallback to GUI fabrication otherwise, but we recommend being explicit to make it clear what the test does. Also, we recommend fabricating resources via API since this makes tests faster and more reliable, unless the test is focusing on the GUI itself, or there's no GUI coverage for that specific part in any other test.
 
-For our test suite example, the [project resource](https://gitlab.com/gitlab-org/gitlab-ee/blob/d3584e80b4236acdf393d815d604801573af72cc/qa/qa/resource/project.rb#L55) already had a `fabricate_via_api!` method available, while other resources don't have it, so we will have to create them, like for the issue and label resources. Also, we will have to make a small change in the project resource to expose its `id` attribute so that we can refer to it when fabricating the issue.
+For our test suite example, the [project resource](https://gitlab.com/gitlab-org/gitlab-ee/blob/d3584e80b4236acdf393d815d604801573af72cc/qa/qa/resource/project.rb#L55) already had a `fabricate_via_api!` method available, while other resources don't have it, so we will have to create them, like for the issue and label resources. Also, we will have to make a small change in the project resource to expose its `id` attribute so that we can refer to it when fabricating issues and labels.
 
 #### Implementation
 
