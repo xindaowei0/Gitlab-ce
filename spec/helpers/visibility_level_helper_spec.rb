@@ -162,4 +162,56 @@ describe VisibilityLevelHelper do
       end
     end
   end
+
+  describe "max_allowed_visibility_level" do
+    let(:group) { create(:group, :internal) }
+    let!(:project) { create(:project, :internal, group: group) }
+
+    using RSpec::Parameterized::TableSyntax
+
+    PUBLIC = Gitlab::VisibilityLevel::PUBLIC
+    INTERNAL = Gitlab::VisibilityLevel::INTERNAL
+    PRIVATE = Gitlab::VisibilityLevel::PRIVATE
+
+    # This is a subset of the 3 * 3 * 3 = 27 permutations
+    where(:requested_level, :set_level, :global_default_level, :expected) do
+      PUBLIC | PUBLIC | PUBLIC | PUBLIC
+      INTERNAL | PUBLIC | PUBLIC | INTERNAL
+      INTERNAL | PRIVATE | PRIVATE | PRIVATE
+      PRIVATE | PUBLIC | PUBLIC | PRIVATE
+      PUBLIC | PRIVATE | INTERNAL | PRIVATE
+      PUBLIC | INTERNAL | PUBLIC | INTERNAL
+      PUBLIC | PRIVATE | PUBLIC | PRIVATE
+      PUBLIC | INTERNAL | INTERNAL | INTERNAL
+      PUBLIC | PUBLIC | INTERNAL | PUBLIC
+    end
+
+    describe "project" do
+      let!(:forked_project) { fork_project(project) }
+
+      before do
+        stub_application_setting(default_project_visibility: global_default_level)
+        forked_project.visibility_level = set_level
+      end
+
+      with_them do
+        it "provides correct visibility level" do
+          expect(max_allowed_visibility_level(project, requested_level)).to eq(expected)
+        end
+      end
+    end
+
+    describe "group" do
+      before do
+        stub_application_setting(default_project_visibility: global_default_level)
+        group.visibility_level = set_level
+      end
+
+      with_them do
+        it "provides correct visbility level" do
+          expect(max_allowed_visibility_level(group, requested_level)).to eq(expected)
+        end
+      end
+    end
+  end
 end
