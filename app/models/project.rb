@@ -1084,10 +1084,24 @@ class Project < ApplicationRecord
   end
 
   def find_or_initialize_services(exceptions: [])
-    available_services_names = Service.available_services_names - exceptions
+    available_services_names = Service.available_services_names - exceptions - disabled_services
+    services_by_name = services.available(available_services_names).group_by(&:to_param)
+    templates_by_name = Service.available(available_services_names).template.group_by(&:to_param)
 
     available_services = available_services_names.map do |service_name|
-      find_or_initialize_service(service_name)
+      service = services_by_name[service_name]&.first
+
+      if service.nil?
+        template = templates_by_name[service_name]&.first
+        if template
+          service = Service.build_from_template(id, template)
+        else
+          # If no template, we should create an instance. Ex `build_gitlab_ci_service`
+          service = public_send("build_#{service_name}_service") # rubocop:disable GitlabSecurity/PublicSend
+        end
+      end
+
+      service
     end
 
     available_services.compact
@@ -1100,11 +1114,11 @@ class Project < ApplicationRecord
   def find_or_initialize_service(name)
     return if disabled_services.include?(name)
 
-    service = find_service(services, name)
+    service = services.available.find_by_name(name)
     return service if service
 
     # We should check if template for the service exists
-    template = find_service(services_templates, name)
+    template = Service.template.available.find_by_name(name)
 
     if template
       Service.build_from_template(id, template)
@@ -2267,9 +2281,5 @@ class Project < ApplicationRecord
         end
       end
     end
-  end
-
-  def services_templates
-    @services_templates ||= Service.where(template: true)
   end
 end
