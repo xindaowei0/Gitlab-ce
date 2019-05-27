@@ -459,9 +459,10 @@ Information on setting up and running RSpec integration tests with
 
 ## Frontend test fixtures
 
-Some frontend tests require HTML or JSON from the backend to run.
-This is the case if frontend code is added to HAML templates (`app/views/`) or makes Ajax requests to the backend.
-The input files for those tests are located at `spec/javascripts/fixtures/` and `ee/spec/javascripts/fixtures/`.
+Code that is added to HAML templates (in `app/views/`) or makes Ajax requests to the backend has tests that require HTML or JSON from the backend. Fixtures for these tests is located at:
+
+- `spec/javascripts/fixtures/`.
+- `ee/spec/javascripts/fixtures/`, for EE-specific code tests.
 
 In the Karma test suite they are served by [jasmine-jquery](https://github.com/velesin/jasmine-jquery),
 in Jest we have `spec/frontend/helpers/fixtures.js`. The following examples work for both:
