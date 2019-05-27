@@ -4344,7 +4344,7 @@ msgstr ""
 msgid "Error updating status for all todos."
 msgstr ""
 
-msgid "Error updating todo status."
+msgid "Error updating status of to-do item."
 msgstr ""
 
 msgid "Error uploading file"

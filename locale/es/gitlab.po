@@ -4344,7 +4344,7 @@ msgstr "Se ha producido un error al actualizar %{issuableType}"
 msgid "Error updating status for all todos."
 msgstr "Se ha producido un error al actualizar el estado de las tareas pendientes."
 
-msgid "Error updating todo status."
+msgid "Error updating status of to-do item."
 msgstr "Se ha producido un error al actualizar el estado de las tareas pendientes."
 
 msgid "Error uploading file"

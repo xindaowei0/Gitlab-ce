@@ -4302,7 +4302,7 @@ msgstr ""
 msgid "Error updating status for all todos."
 msgstr "すべての TODO のステータスを更新中にエラーが発生しました。"
 
-msgid "Error updating todo status."
+msgid "Error updating status of to-do item."
 msgstr "TODO のステータスを更新中にエラーが発生しました。"
 
 msgid "Error uploading file"

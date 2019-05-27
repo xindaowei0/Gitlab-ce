@@ -4344,7 +4344,7 @@ msgstr ""
 msgid "Error updating status for all todos."
 msgstr "Erreur lors de la mise à jour de l’état de la liste de tâches à faire."
 
-msgid "Error updating todo status."
+msgid "Error updating status of to-do item."
 msgstr "Erreur lors de la mise à jour du statut de tâche à faire."
 
 msgid "Error uploading file"

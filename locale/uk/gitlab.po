@@ -4428,7 +4428,7 @@ msgstr "Помилка при оновленні %{issuableType}"
 msgid "Error updating status for all todos."
 msgstr "Помилка оновлення статусу для всіх нагадувань."
 
-msgid "Error updating todo status."
+msgid "Error updating status of to-do item."
 msgstr "Помилка при оновленні статусу нагадування."
 
 msgid "Error uploading file"
