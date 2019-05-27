@@ -464,8 +464,12 @@ Code that is added to HAML templates (in `app/views/`) or makes Ajax requests to
 - `spec/javascripts/fixtures/`.
 - `ee/spec/javascripts/fixtures/`, for EE-specific code tests.
 
-In the Karma test suite they are served by [jasmine-jquery](https://github.com/velesin/jasmine-jquery),
-in Jest we have `spec/frontend/helpers/fixtures.js`. The following examples work for both:
+Tests in:
+
+- The Karma test suite are served by [jasmine-jquery](https://github.com/velesin/jasmine-jquery).
+- Jest use `spec/frontend/helpers/fixtures.js`.
+
+The following are examples of tests that work for both Karma and Jest:
 
 ```javascript
 it('makes a request', () => {
