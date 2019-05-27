@@ -11826,7 +11826,7 @@ msgstr ""
 msgid "Todo"
 msgstr ""
 
-msgid "Todo was successfully marked as done."
+msgid "To-do item successfully marked as done."
 msgstr ""
 
 msgid "Todos"

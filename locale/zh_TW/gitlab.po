@@ -11712,7 +11712,7 @@ msgstr "今天"
 msgid "Todo"
 msgstr "待辦事項"
 
-msgid "Todo was successfully marked as done."
+msgid "To-do item successfully marked as done."
 msgstr ""
 
 msgid "Todos"
