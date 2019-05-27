@@ -490,9 +490,10 @@ it('uses some HTML element', () => {
 });
 ```
 
-We generate HTML and JSON fixtures from backend views and controllers
+HTML and JSON fixtures from backend views and controllers are generated
 using RSpec (see `spec/javascripts/fixtures/*.rb`).
-For each fixture the content of the `response` variable is stored in the output file.
+
+For each fixture, the content of the `response` variable is stored in the output file.
 This variable gets automagically set if the test is marked as `type: :request` or `type: :controller`.
 Fixtures are regenerated using the `bin/rake karma:fixtures` command but you can also generate them individually,
 for example `bin/rspec spec/javascripts/fixtures/merge_requests.rb`.
