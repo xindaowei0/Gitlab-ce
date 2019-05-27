@@ -792,7 +792,7 @@ msgstr "このマイルストーンに関する課題はすべて解決されま
 msgid "All merge conflicts were resolved. The merge request can now be merged."
 msgstr ""
 
-msgid "All todos were marked as done."
+msgid "Everything on your to-do list is marked as done."
 msgstr ""
 
 msgid "All users"

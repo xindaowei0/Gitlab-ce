@@ -544,9 +544,6 @@ msgstr ""
 msgid "Add a task list"
 msgstr ""
 
-msgid "Add a to do"
-msgstr ""
-
 msgid "Add a todo"
 msgstr ""
 
@@ -770,9 +767,6 @@ msgid "All merge conflicts were resolved. The merge request can now be merged."
 msgstr ""
 
 msgid "All projects"
-msgstr ""
-
-msgid "All todos were marked as done."
 msgstr ""
 
 msgid "All users"
@@ -4100,6 +4094,9 @@ msgid "Everyone"
 msgstr ""
 
 msgid "Everyone can contribute"
+msgstr ""
+
+msgid "Everything on your to-do list is marked as done."
 msgstr ""
 
 msgid "Everything you need to create a GitLab Pages site using GitBook."
