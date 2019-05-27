@@ -102,10 +102,10 @@
         %p
           Are you looking for things to do? Take a look at
           = succeed "," do
-            = link_to "the opened issues", issues_dashboard_path
+            = link_to "our open issues", issues_dashboard_path
           contribute to
-          = link_to "merge requests", merge_requests_dashboard_path
-          or mention someone in a comment to automatically assign a new to-do item.
+          = link_to "a merge request\,", merge_requests_dashboard_path 
+          or mention someone in a comment to automatically assign them a new to-do item.
       - else
         %h4.text-center
           Nothing is on your to-do list. Nice work!
