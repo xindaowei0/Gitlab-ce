@@ -12,15 +12,15 @@ If you don't exactly understand what we mean by **not everything needs to happen
 
 ## This document covers the following items:
 
-- [0.](###-0.-Are-end-to-end-tests-needed?) Identifying if end-to-end tests are really needed
-- [1.](###-1.-Identifying-the-DevOps-stage) Identifying the [DevOps stage](https://about.gitlab.com/stages-devops-lifecycle/) of the feature that you are going to cover with end-to-end tests
-- [2.](###-2.-Test-skeleton) Creating the skeleton of the test file (`*_spec.rb`)
-- [3.](###-3.-Test-cases-MVC) The [MVC](https://about.gitlab.com/handbook/values/#minimum-viable-change-mvc) of the test cases logic
-- [4.](###-4.-Extracting-duplicated-code) Extracting duplicated code into methods
-- [5.](###-5.-Tests'-pre-conditions-using-resources-and-Page-Objects) Tests' pre-conditions (`before :all` and `before`) using resources and [Page Objects](./qa/page/README.md)
-- [6.](###-6.-Optimization) Optimizing the test suite
-- [7.](###-7.-Resources) Using and implementing resources
-- [8.](###-8.-Page-Objects) Moving elements definitions and its methods to [Page Objects](./qa/page/README.md)
+- [0.](#0-are-end-to-end-tests-needed) Identifying if end-to-end tests are really needed
+- [1.](#1-identifying-the-devops-stage) Identifying the [DevOps stage](https://about.gitlab.com/stages-devops-lifecycle/) of the feature that you are going to cover with end-to-end tests
+- [2.](#2-test-skeleton) Creating the skeleton of the test file (`*_spec.rb`)
+- [3.](#3-test-cases-mvc) The [MVC](https://about.gitlab.com/handbook/values/#minimum-viable-change-mvc) of the test cases logic
+- [4.](#4-extracting-duplicated-code) Extracting duplicated code into methods
+- [5.](#5-tests-pre-conditions-using-resources-and-page-objects) Tests' pre-conditions (`before :all` and `before`) using resources and [Page Objects](./qa/page/README.md)
+- [6.](#6-optimization) Optimizing the test suite
+- [7.](#7-resources) Using and implementing resources
+- [8.](#8-page-objects) Moving element definitions and methods to [Page Objects](./qa/page/README.md)
 
 ### 0. Are end-to-end tests needed?
 
