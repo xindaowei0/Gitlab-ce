@@ -4341,7 +4341,7 @@ msgstr "Se ha producido un error al guardar la actualización de la etiqueta."
 msgid "Error updating %{issuableType}"
 msgstr "Se ha producido un error al actualizar %{issuableType}"
 
-msgid "Error updating status for all todos."
+msgid "Error updating status for all to-do items."
 msgstr "Se ha producido un error al actualizar el estado de las tareas pendientes."
 
 msgid "Error updating status of to-do item."

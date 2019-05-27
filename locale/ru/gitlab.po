@@ -4425,7 +4425,7 @@ msgstr "Ошибка при обновлении метки."
 msgid "Error updating %{issuableType}"
 msgstr ""
 
-msgid "Error updating status for all todos."
+msgid "Error updating status for all to-do items."
 msgstr "Ошибка при обновлении статуса для всех дел."
 
 msgid "Error updating status of to-do item."

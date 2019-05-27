@@ -4299,7 +4299,7 @@ msgstr "ラベルの更新中にエラーが発生しました。"
 msgid "Error updating %{issuableType}"
 msgstr ""
 
-msgid "Error updating status for all todos."
+msgid "Error updating status for all to-do items."
 msgstr "すべての TODO のステータスを更新中にエラーが発生しました。"
 
 msgid "Error updating status of to-do item."

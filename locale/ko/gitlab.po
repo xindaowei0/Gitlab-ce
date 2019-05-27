@@ -4299,7 +4299,7 @@ msgstr "레이블 갱신 중 오류 발생"
 msgid "Error updating %{issuableType}"
 msgstr ""
 
-msgid "Error updating status for all todos."
+msgid "Error updating status for all to-do items."
 msgstr "모든 해야할 일의 상태를 변경하던 중 오류"
 
 msgid "Error updating status of to-do item."

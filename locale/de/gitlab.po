@@ -4341,7 +4341,7 @@ msgstr "Fehler beim Speichern der Label-Aktualisierung."
 msgid "Error updating %{issuableType}"
 msgstr ""
 
-msgid "Error updating status for all todos."
+msgid "Error updating status for all to-do items."
 msgstr "Fehler beim Aktualisieren des Status für alle To-dos."
 
 msgid "Error updating status of to-do item."

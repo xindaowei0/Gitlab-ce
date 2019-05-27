@@ -4425,7 +4425,7 @@ msgstr "Помилка при збереженні мітки."
 msgid "Error updating %{issuableType}"
 msgstr "Помилка при оновленні %{issuableType}"
 
-msgid "Error updating status for all todos."
+msgid "Error updating status for all to-do items."
 msgstr "Помилка оновлення статусу для всіх нагадувань."
 
 msgid "Error updating status of to-do item."

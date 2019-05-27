@@ -4341,7 +4341,7 @@ msgstr "Erreur lors de la mise à jour de l’étiquette."
 msgid "Error updating %{issuableType}"
 msgstr ""
 
-msgid "Error updating status for all todos."
+msgid "Error updating status for all to-do items."
 msgstr "Erreur lors de la mise à jour de l’état de la liste de tâches à faire."
 
 msgid "Error updating status of to-do item."

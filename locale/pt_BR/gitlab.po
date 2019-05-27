@@ -4341,7 +4341,7 @@ msgstr "Erro ao salvar alteração de etiqueta."
 msgid "Error updating %{issuableType}"
 msgstr "Erro ao atualizar %{issuableType}"
 
-msgid "Error updating status for all todos."
+msgid "Error updating status for all to-do items."
 msgstr "Erro ao atualizar status para todas as tarefas."
 
 msgid "Error updating status of to-do item."

@@ -4299,7 +4299,7 @@ msgstr "保存标记更新时出错。"
 msgid "Error updating %{issuableType}"
 msgstr "更新 %{issuableType} 时出错"
 
-msgid "Error updating status for all todos."
+msgid "Error updating status for all to-do items."
 msgstr "更新所有待办事项的状态时出错。"
 
 msgid "Error updating status of to-do item."
