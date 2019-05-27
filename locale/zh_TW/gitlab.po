@@ -12904,7 +12904,7 @@ msgstr "您的專案（預設值）"
 msgid "Your Projects' Activity"
 msgstr "您的專案活動"
 
-msgid "Your Todos"
+msgid "Your To-Do List"
 msgstr "您的待辦事項"
 
 msgid "Your U2F device needs to be set up. Plug it in (if not already) and click the button on the left."

@@ -11406,7 +11406,7 @@ msgstr ""
 msgid "Your Projects' Activity"
 msgstr ""
 
-msgid "Your Todos"
+msgid "Your To-Do List"
 msgstr ""
 
 msgid "Your U2F device did not send a valid JSON response."

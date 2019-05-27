@@ -12904,7 +12904,7 @@ msgstr "당신의 프로젝트 (기본값)"
 msgid "Your Projects' Activity"
 msgstr "당신의 프로젝트 활동"
 
-msgid "Your Todos"
+msgid "Your To-Do List"
 msgstr "당신의 할일"
 
 msgid "Your U2F device needs to be set up. Plug it in (if not already) and click the button on the left."

@@ -12962,7 +12962,7 @@ msgstr "Seus projetos (padrão)"
 msgid "Your Projects' Activity"
 msgstr "Atividade dos seus projetos"
 
-msgid "Your Todos"
+msgid "Your To-Do List"
 msgstr "Seus lembretes"
 
 msgid "Your U2F device needs to be set up. Plug it in (if not already) and click the button on the left."
