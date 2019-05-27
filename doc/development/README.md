@@ -105,6 +105,7 @@ description: 'Learn how to contribute to GitLab.'
 - [Database Debugging and Troubleshooting](database_debugging.md)
 - [Query Count Limits](query_count_limits.md)
 - [Database helper modules](database_helpers.md)
+- ["What every developer should know about SQL performance"](https://use-the-index-luke.com/sql/table-of-contents)
 
 ## Integration guides
 
