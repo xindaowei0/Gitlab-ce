@@ -6803,7 +6803,7 @@ msgstr "3月"
 msgid "March"
 msgstr "3月"
 
-msgid "Mark todo as done"
+msgid "Mark as done"
 msgstr "标记为已完成"
 
 msgid "Markdown"

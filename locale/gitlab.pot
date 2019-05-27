@@ -5823,7 +5823,7 @@ msgstr ""
 msgid "Mark this issue as a duplicate of another issue"
 msgstr ""
 
-msgid "Mark todo as done"
+msgid "Mark as done"
 msgstr ""
 
 msgid "Markdown"

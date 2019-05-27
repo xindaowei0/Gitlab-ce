@@ -6944,7 +6944,7 @@ msgstr "Мар."
 msgid "March"
 msgstr "Март"
 
-msgid "Mark todo as done"
+msgid "Mark as done"
 msgstr "Отметить как сделанное"
 
 msgid "Markdown"

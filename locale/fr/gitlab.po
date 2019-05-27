@@ -6850,7 +6850,7 @@ msgstr "mars"
 msgid "March"
 msgstr "mars"
 
-msgid "Mark todo as done"
+msgid "Mark as done"
 msgstr "Marquer comme fait"
 
 msgid "Markdown"

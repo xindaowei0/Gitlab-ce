@@ -6803,7 +6803,7 @@ msgstr "3월"
 msgid "March"
 msgstr "3월"
 
-msgid "Mark todo as done"
+msgid "Mark as done"
 msgstr "할 일을 완료로 표시"
 
 msgid "Markdown"

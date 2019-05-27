@@ -5,7 +5,7 @@ import { GlLoadingIcon } from '@gitlab/ui';
 
 import Icon from '~/vue_shared/components/icon.vue';
 
-const MARK_TEXT = __('Mark todo as done');
+const MARK_TEXT = __('Mark as done');
 const TODO_TEXT = __('Add todo');
 
 export default {

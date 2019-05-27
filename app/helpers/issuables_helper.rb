@@ -391,7 +391,7 @@ module IssuablesHelper
   def issuable_todo_button_data(issuable, is_collapsed)
     {
       todo_text: _('Add todo'),
-      mark_text: _('Mark todo as done'),
+      mark_text: _('Mark as done'),
       todo_icon: sprite_icon('todo-add'),
       mark_icon: sprite_icon('todo-done', css_class: 'todo-undone'),
       issuable_id: issuable[:id],
