@@ -118,7 +118,7 @@ Below are the steps that the test covers:
 1. The test finds the 'Edit' link for the labels and clicks on it.
 2. Then it fills in the 'Assign labels' input field with the value 'foo::baz' and press enter.
 3. Then it clicks in the content body to apply the label and refreshes the page.
-4. Finally the expectation that the previous scoped label was removed and that the new one was added happens.
+4. Finally, the expectation that the previous scoped label was removed and that the new one was added happens.
 
 Let's now see how the second test case would look like.
 
