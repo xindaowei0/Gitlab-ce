@@ -520,6 +520,9 @@ msgstr ""
 msgid "Add README"
 msgstr ""
 
+msgid "Add a To Do"
+msgstr ""
+
 msgid "Add a bullet list"
 msgstr ""
 
@@ -539,6 +542,9 @@ msgid "Add a table"
 msgstr ""
 
 msgid "Add a task list"
+msgstr ""
+
+msgid "Add a to do"
 msgstr ""
 
 msgid "Add a todo"
@@ -584,9 +590,6 @@ msgid "Add to project"
 msgstr ""
 
 msgid "Add to review"
-msgstr ""
-
-msgid "Add a To Do"
 msgstr ""
 
 msgid "Add user(s) to the group:"
@@ -5814,6 +5817,9 @@ msgstr ""
 msgid "March"
 msgstr ""
 
+msgid "Mark as done"
+msgstr ""
+
 msgid "Mark as resolved"
 msgstr ""
 
@@ -5821,9 +5827,6 @@ msgid "Mark comment as resolved"
 msgstr ""
 
 msgid "Mark this issue as a duplicate of another issue"
-msgstr ""
-
-msgid "Mark as done"
 msgstr ""
 
 msgid "Markdown"
@@ -10276,13 +10279,13 @@ msgstr ""
 msgid "To widen your search, change or remove filters above"
 msgstr ""
 
+msgid "To-do item successfully marked as done."
+msgstr ""
+
 msgid "Today"
 msgstr ""
 
 msgid "Todo"
-msgstr ""
-
-msgid "To-do item successfully marked as done."
 msgstr ""
 
 msgid "Todos"
