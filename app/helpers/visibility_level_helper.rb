@@ -171,26 +171,18 @@ module VisibilityLevelHelper
   # all projects to be private)
   # 2. The global allowed visibility settinsg, set by the admin
   def max_allowed_visibility_level(form_model, requested_level)
+    # First obtain the maximum visibility for the group
+    current_level = max_allowed_visibility_level_by_model(form_model)
+
+    # Now limit this by the global setting
+    max_allowed = Gitlab::VisibilityLevel.closest_allowed_level(current_level)
+
     requested_level =
       if requested_level.present?
         requested_level.to_i
       else
         default_project_visibility
       end
-
-    current_level = Gitlab::VisibilityLevel::PRIVATE
-
-    # First obtain the maximum visibility for the group
-    Gitlab::VisibilityLevel.values.each do |value|
-      if disallowed_visibility_level?(form_model, value)
-        break
-      else
-        current_level = value
-      end
-    end
-
-    # Now limit this by the global setting
-    max_allowed = Gitlab::VisibilityLevel.closest_allowed_level(current_level)
 
     if requested_level <= max_allowed
       requested_level
@@ -200,6 +192,20 @@ module VisibilityLevelHelper
   end
 
   private
+
+  def max_allowed_visibility_level_by_model(form_model)
+    current_level = Gitlab::VisibilityLevel::PRIVATE
+
+    Gitlab::VisibilityLevel.values.each do |value|
+      if disallowed_visibility_level?(form_model, value)
+        break
+      else
+        current_level = value
+      end
+    end
+
+    current_level
+  end
 
   def visibility_level_errors_for_group(group, level_name)
     group_name = link_to group.name, group_path(group)
