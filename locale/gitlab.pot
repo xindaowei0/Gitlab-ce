@@ -10288,9 +10288,6 @@ msgstr ""
 msgid "Todo"
 msgstr ""
 
-msgid "Todos"
-msgstr ""
-
 msgid "Toggle Sidebar"
 msgstr ""
 
