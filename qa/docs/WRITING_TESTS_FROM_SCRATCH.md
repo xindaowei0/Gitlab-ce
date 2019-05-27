@@ -455,7 +455,7 @@ Now, let's go back to our examples.
 
 As you may have noticed, we are defining elements with CSS selectors and the `select_labels_and_refresh` methods directly in the test file, and this is an anti-pattern since we need to better separate the responsibilities.
 
-To address this issue, we will move such implementation to Page Objects, and the test suite will only focus in the business rules that we are testing.
+To address this issue, we will move such implementation to Page Objects, and the test suite will only focus on the business rules that we are testing.
 
 #### Updates in the test file
 
