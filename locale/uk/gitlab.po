@@ -704,7 +704,7 @@ msgstr "Додати до проекту"
 msgid "Add to review"
 msgstr "Додати до перевірки"
 
-msgid "Add todo"
+msgid "Add a To Do"
 msgstr "Додати нагадування"
 
 msgid "Add user(s) to the group:"

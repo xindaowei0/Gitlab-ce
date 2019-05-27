@@ -599,7 +599,7 @@ msgstr "프로젝트에 추가"
 msgid "Add to review"
 msgstr "리뷰 추가"
 
-msgid "Add todo"
+msgid "Add a To Do"
 msgstr "할 일 추가"
 
 msgid "Add user(s) to the group:"

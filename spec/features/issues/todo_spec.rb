@@ -13,7 +13,7 @@ describe 'Manually create a todo item from issue', :js do
 
   it 'creates todo when clicking button' do
     page.within '.issuable-sidebar' do
-      click_button 'Add todo'
+      click_button 'Add a To Do'
       expect(page).to have_content 'Mark as done'
     end
 
@@ -30,7 +30,7 @@ describe 'Manually create a todo item from issue', :js do
 
   it 'marks a todo as done' do
     page.within '.issuable-sidebar' do
-      click_button 'Add todo'
+      click_button 'Add a To Do'
       click_button 'Mark as done'
     end
 

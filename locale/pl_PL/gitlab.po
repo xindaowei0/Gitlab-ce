@@ -704,7 +704,7 @@ msgstr ""
 msgid "Add to review"
 msgstr ""
 
-msgid "Add todo"
+msgid "Add a To Do"
 msgstr ""
 
 msgid "Add user(s) to the group:"

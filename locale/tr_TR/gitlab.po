@@ -634,7 +634,7 @@ msgstr "Projeye ekle"
 msgid "Add to review"
 msgstr "İncelemeye ekle"
 
-msgid "Add todo"
+msgid "Add a To Do"
 msgstr "Yapılacaklara Ekle"
 
 msgid "Add user(s) to the group:"

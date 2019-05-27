@@ -634,7 +634,7 @@ msgstr "Adicionar ao projeto"
 msgid "Add to review"
 msgstr "Adicionar à revisão"
 
-msgid "Add todo"
+msgid "Add a To Do"
 msgstr "Adicionar tarefa"
 
 msgid "Add user(s) to the group:"

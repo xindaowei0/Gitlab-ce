@@ -599,7 +599,7 @@ msgstr "プロジェクトに追加"
 msgid "Add to review"
 msgstr "レビュー追加"
 
-msgid "Add todo"
+msgid "Add a To Do"
 msgstr "Todoを追加"
 
 msgid "Add user(s) to the group:"

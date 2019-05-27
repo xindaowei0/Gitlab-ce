@@ -599,7 +599,7 @@ msgstr ""
 msgid "Add to review"
 msgstr "新增要加入到檢閱的內容"
 
-msgid "Add todo"
+msgid "Add a To Do"
 msgstr "新增待辦事項"
 
 msgid "Add user(s) to the group:"
