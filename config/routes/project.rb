@@ -124,6 +124,96 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
             put :revoke
           end
         end
+
+        resources :milestones, constraints: { id: /\d+/ } do
+          member do
+            post :promote
+            put :sort_issues
+            put :sort_merge_requests
+            get :merge_requests
+            get :participants
+            get :labels
+          end
+        end
+
+        resources :labels, except: [:show], constraints: { id: /\d+/ } do
+          collection do
+            post :generate
+            post :set_priorities
+          end
+
+          member do
+            post :promote
+            post :toggle_subscription
+            delete :remove_priority
+          end
+        end
+
+        resources :issues, concerns: :awardable, constraints: { id: /\d+/ } do
+          member do
+            post :toggle_subscription
+            post :mark_as_spam
+            post :move
+            get :related_branches
+            get :can_create_branch
+            get :realtime_changes
+            post :create_merge_request
+            get :discussions, format: :json
+          end
+
+          collection do
+            post :bulk_update
+            post :import_csv
+          end
+        end
+
+        resources :merge_requests, concerns: :awardable, except: [:new, :create], constraints: { id: /\d+/ } do
+          member do
+            get :commit_change_content
+            post :merge
+            post :cancel_merge_when_pipeline_succeeds
+            get :pipeline_status
+            get :ci_environments_status
+            post :toggle_subscription
+            post :remove_wip
+            post :assign_related_issues
+            get :discussions, format: :json
+            post :rebase
+            get :test_reports
+
+            scope constraints: { format: nil }, action: :show do
+              get :commits, defaults: { tab: 'commits' }
+              get :pipelines, defaults: { tab: 'pipelines' }
+              get :diffs, defaults: { tab: 'diffs' }
+            end
+
+            scope constraints: { format: 'json' }, as: :json do
+              get :commits
+              get :pipelines
+              get :diffs, to: 'merge_requests/diffs#show'
+            end
+
+            get :diff_for_path, controller: 'merge_requests/diffs'
+
+            scope controller: 'merge_requests/conflicts' do
+              get :conflicts, action: :show
+              get :conflict_for_path
+              post :resolve_conflicts
+            end
+          end
+
+          collection do
+            get :diff_for_path
+            post :bulk_update
+          end
+
+          resources :discussions, only: [:show], constraints: { id: /\h{40}/ } do
+            member do
+              post :resolve
+              delete :resolve, action: :unresolve
+            end
+          end
+        end
       end
       # End of the /-/ scope.
 
@@ -176,54 +266,6 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
       resources :releases, only: [:index]
       resources :forks, only: [:index, :new, :create]
       resource :import, only: [:new, :create, :show]
-
-      resources :merge_requests, concerns: :awardable, except: [:new, :create], constraints: { id: /\d+/ } do
-        member do
-          get :commit_change_content
-          post :merge
-          post :cancel_merge_when_pipeline_succeeds
-          get :pipeline_status
-          get :ci_environments_status
-          post :toggle_subscription
-          post :remove_wip
-          post :assign_related_issues
-          get :discussions, format: :json
-          post :rebase
-          get :test_reports
-
-          scope constraints: { format: nil }, action: :show do
-            get :commits, defaults: { tab: 'commits' }
-            get :pipelines, defaults: { tab: 'pipelines' }
-            get :diffs, defaults: { tab: 'diffs' }
-          end
-
-          scope constraints: { format: 'json' }, as: :json do
-            get :commits
-            get :pipelines
-            get :diffs, to: 'merge_requests/diffs#show'
-          end
-
-          get :diff_for_path, controller: 'merge_requests/diffs'
-
-          scope controller: 'merge_requests/conflicts' do
-            get :conflicts, action: :show
-            get :conflict_for_path
-            post :resolve_conflicts
-          end
-        end
-
-        collection do
-          get :diff_for_path
-          post :bulk_update
-        end
-
-        resources :discussions, only: [:show], constraints: { id: /\h{40}/ } do
-          member do
-            post :resolve
-            delete :resolve, action: :unresolve
-          end
-        end
-      end
 
       scope path: 'merge_requests', controller: 'merge_requests/creations' do
         post '', action: :create, as: nil
@@ -372,47 +414,7 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
         end
       end
 
-      resources :milestones, constraints: { id: /\d+/ } do
-        member do
-          post :promote
-          put :sort_issues
-          put :sort_merge_requests
-          get :merge_requests
-          get :participants
-          get :labels
-        end
-      end
-
-      resources :labels, except: [:show], constraints: { id: /\d+/ } do
-        collection do
-          post :generate
-          post :set_priorities
-        end
-
-        member do
-          post :promote
-          post :toggle_subscription
-          delete :remove_priority
-        end
-      end
-
       get :issues, to: 'issues#calendar', constraints: lambda { |req| req.format == :ics }
-      resources :issues, concerns: :awardable, constraints: { id: /\d+/ } do
-        member do
-          post :toggle_subscription
-          post :mark_as_spam
-          post :move
-          get :related_branches
-          get :can_create_branch
-          get :realtime_changes
-          post :create_merge_request
-          get :discussions, format: :json
-        end
-        collection do
-          post :bulk_update
-          post :import_csv
-        end
-      end
 
       resources :group_links, only: [:index, :create, :update, :destroy], constraints: { id: /\d+/ }
 
@@ -510,7 +512,8 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
           as: :project) do
       Gitlab::Routing.redirect_legacy_paths(self, :settings, :branches, :tags,
                                             :network, :graphs, :autocomplete_sources,
-                                            :project_members, :deploy_keys, :deploy_tokens)
+                                            :project_members, :deploy_keys, :deploy_tokens,
+                                            :labels, :milestones, :issues, :merge_requests)
     end
   end
 end
