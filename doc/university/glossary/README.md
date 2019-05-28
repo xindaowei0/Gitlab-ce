@@ -283,7 +283,7 @@ Sometimes written HA/DR, this usually refers to a strategy for having a failover
 
 ### Hipchat
 
-Atlassian's real time chat application for teams, Hipchat was a competitor to Slack, RocketChat and MatterMost.
+Atlassian's real-time chat application for teams. Hipchat was a competitor to Slack, RocketChat and Mattermost.
 
 ### High Availability
 
