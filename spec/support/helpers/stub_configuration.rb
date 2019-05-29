@@ -121,6 +121,3 @@ module StubConfiguration
     end
   end
 end
-
-require_relative '../../../ee/spec/support/helpers/ee/stub_configuration' if
-  Dir.exist?("#{__dir__}/../../../ee")
