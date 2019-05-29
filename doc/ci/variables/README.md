@@ -91,6 +91,7 @@ This means that the value of the variable will be hidden in job logs,
 though it must match certain requirements to do so:
 
 - The value must be in a single line.
+- The value must contain only letters, numbers, or underscores.
 - The value must not have escape characters.
 - The value must not use variables.
 - The value must not have any whitespace.
