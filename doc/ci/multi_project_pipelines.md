@@ -134,14 +134,15 @@ staging:
 The `ENVIRONMENT` variable will be passed to every job defined in a downstream
 pipeline. It will be available as an environment variable when GitLab Runner picks a job.
 
-In the following configuration, the `MY_VARIABLE` variable will be passed
-downstream to the `downstream-job` job, because jobs inherit variables declared in global `variables` blocks:
+In the following configuration, the `MY_VARIABLE` variable will be passed to the downstream pipeline
+that is created when the `trigger-downstream` job is queued. This is because downstream pipelines
+inherit variables declared in global `variables` blocks.
 
 ```yaml
 variables:
   MY_VARIABLE: my-value
 
-downstream-job:
+trigger-downstream:
   variables:
     ENVIRONMENT: something
   trigger: my/project
