@@ -311,6 +311,7 @@ describe('note_app', () => {
         },
       });
       const toggleAwardAction = jasmine.createSpy('toggleAward');
+      wrapper = mountComponent();
       wrapper.vm.$store.hotUpdate({
         actions: {
           toggleAward: toggleAwardAction,
