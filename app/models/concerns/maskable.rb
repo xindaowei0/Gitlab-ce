@@ -7,7 +7,7 @@ module Maskable
   # * No escape characters
   # * No variables
   # * No spaces
-  # * Minimal length of 8 characters from the base 64 alphabeth (RFC4648)
+  # * Minimal length of 8 characters from the Base64 alphabets (RFC4648)
   # * Absolutely no fun is allowed
   REGEX = /\A[a-zA-Z0-9_+=\/-]{8,}\z/.freeze
 
