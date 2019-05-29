@@ -11,7 +11,7 @@ describe QA::Page::Element do
   describe '#selector_css' do
     it 'transforms element name into QA-specific clickable css selector' do
       expect(described_class.new(:sign_in_button).selector_css)
-        .to eq '.qa-sign-in-button'
+        .to include('.qa-sign-in-button')
     end
   end
 
@@ -104,6 +104,13 @@ describe QA::Page::Element do
       it 'has a selector of the name' do
         expect(subject.selector).to eq 'qa-something'
       end
+    end
+  end
+
+  describe 'data-qa selectors' do
+    subject { described_class.new(:my_element) }
+    it 'properly translates to a data-qa-selector' do
+      expect(subject.selector_css).to include('[data-qa-selector="my_element"]')
     end
   end
 end
