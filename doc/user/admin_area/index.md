@@ -114,3 +114,30 @@ To change the sort order, click the sort dropdown and select the desired order. 
 To search for users, enter your criteria in the search field. The user search is case
 insensitive, and applies partial matching to name and username. To search for an email address,
 you must provide the complete email address.
+
+## Administer Runners
+
+You can adminster all Runners in the GitLab instance from the Admin Area's Runners page.
+
+To access the Runners page, go to **Admin Area > Overview > Runners**.
+
+Runners are listed in reverse order by the date they were created.
+
+In the search field, type the name of the runner you want to find, and GitLab will filter
+them as you type.
+
+For each runner, the following attributes are listed:
+
+| Attribute    | Description |
+| ------------ | ----------- |
+| Type         | State of the runner: shared, group, specific, locked, paused |
+| Runner token | Token with which the runner was registered |
+| Description  | Description given to the runner when it was created |
+| Version      | GitLab Runner version |
+| IP address   | IP address of the host on which the runner is registered |
+| Projects     | Projects to which this runner is assigned |
+| Jobs         | Number of jobs waiting on this runner |
+| Tags         | Tags associated with this runner |
+| Last contact | Timestamp indicating when the GitLab instance last contacted the runner |
+
+You can also edit, pause, or remove each runner.
