@@ -1,4 +1,4 @@
-import $ from 'jquery';
+import $ from 'helpers/jquery';
 import _ from 'underscore';
 import Vue from 'vue';
 import { mount, createLocalVue } from '@vue/test-utils';
@@ -6,7 +6,8 @@ import NotesApp from '~/notes/components/notes_app.vue';
 import service from '~/notes/services/notes_service';
 import createStore from '~/notes/stores';
 import '~/behaviors/markdown/render_gfm';
-import * as mockData from '../mock_data';
+// TODO: use generated fixture (https://gitlab.com/gitlab-org/gitlab-ce/issues/62491)
+import * as mockData from '../../../javascripts/notes/mock_data';
 
 describe('note_app', () => {
   let mountComponent;
@@ -33,6 +34,7 @@ describe('note_app', () => {
           template: '<div class="js-vue-notes-event"><notes-app v-bind="$attrs" /></div>',
         },
         {
+          attachToDocument: true,
           propsData,
           store,
           localVue,
@@ -167,7 +169,7 @@ describe('note_app', () => {
     describe('individual note', () => {
       beforeEach(done => {
         Vue.http.interceptors.push(mockData.individualNoteInterceptor);
-        spyOn(service, 'updateNote').and.callThrough();
+        jest.spyOn(service, 'updateNote');
         wrapper = mountComponent();
         setTimeout(() => {
           wrapper.find('.js-note-edit').trigger('click');
@@ -201,7 +203,7 @@ describe('note_app', () => {
     describe('discussion note', () => {
       beforeEach(done => {
         Vue.http.interceptors.push(mockData.discussionNoteInterceptor);
-        spyOn(service, 'updateNote').and.callThrough();
+        jest.spyOn(service, 'updateNote');
         wrapper = mountComponent();
 
         setTimeout(() => {
@@ -310,7 +312,7 @@ describe('note_app', () => {
           noteId: 1,
         },
       });
-      const toggleAwardAction = jasmine.createSpy('toggleAward');
+      const toggleAwardAction = jest.fn().mockName('toggleAward');
       wrapper.vm.$store.hotUpdate({
         actions: {
           toggleAward: toggleAwardAction,
