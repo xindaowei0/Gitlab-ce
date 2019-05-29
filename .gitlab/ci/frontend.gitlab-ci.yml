@@ -74,7 +74,6 @@ compile-assets:
   artifacts:
     expire_in: 7d
     paths:
-      - node_modules
       - public/assets
   except:
     refs:
