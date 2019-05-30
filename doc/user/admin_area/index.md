@@ -138,3 +138,19 @@ For each job, the following details are listed:
 | Name     | Name of the job specified in a `.gitlab-ci.yml` file.                   |
 | Timing   | Duration of the job, and how long ago the job completed.                |
 | Coverage | Percentage of tests coverage.                                           |
+
+## Administer Gitaly Servers
+
+You can list all Gitaly Servers in the GitLab instance from the Admin Area's Gitaly Servers page.
+
+To access the Gitaly Servers page, go to **Admin Area > Overview > Gitaly Servers**.
+
+For each Gitaly Server, the following details are listed:
+
+| Field          | Description |
+| -------------- | ----------- |
+| Storage        | |
+| Address        | Network address on which the Gitaly Server is listening |
+| Server version | Gitaly Server version |
+| Git version    | Version of Git on the Gitaly Server |
+| Up to date     | Indicates if the Gitaly Server version is the latest version available |
