@@ -82,6 +82,10 @@ module QA
         find(element_selector_css(name), wait: wait, text: text)
       end
 
+      def active_element?(name)
+        find_element(name, class: 'active')
+      end
+
       def all_elements(name)
         all(element_selector_css(name))
       end
@@ -130,6 +134,15 @@ module QA
 
       def finished_loading?
         has_no_css?('.fa-spinner', wait: Capybara.default_max_wait_time)
+      end
+
+      def wait_for_animated_element(name)
+        # It would be ideal if we could detect when the animation is complete
+        # but in some cases there's nothing we can easily access via capybara
+        # so instead we wait for the element, and then we wait a little longer
+        raise ElementNotFound, %Q(Couldn't find element named "#{name}") unless has_element?(name)
+
+        sleep 1
       end
 
       def within_element(name, text: nil)
