@@ -61,6 +61,40 @@ describe Gitlab::Metrics::Samplers::PumaSampler do
       end
     end
 
+    context 'with empty worker stats' do
+      let(:puma_stats) do
+        <<~EOS
+        {
+          "workers": 2,
+          "phase": 2,
+          "booted_workers": 2,
+          "old_workers": 0,
+          "worker_status": [{
+            "pid": 32534,
+            "index": 0,
+            "phase": 1,
+            "booted": true,
+            "last_checkin": "2019-05-15T07:57:55Z",
+            "last_status": {}
+          }]
+        }
+        EOS
+      end
+
+      it 'samples worker statistics with zeros' do
+        labels = { worker: 'worker_0' }
+
+        expect(subject.metrics[:puma_queued_connections]).to receive(:set).with(labels, 0)
+        expect(subject.metrics[:puma_active_connections]).to receive(:set).with(labels, 0)
+        expect(subject.metrics[:puma_running]).to receive(:set).with(labels, 0)
+        expect(subject.metrics[:puma_pool_capacity]).to receive(:set).with(labels, 0)
+        expect(subject.metrics[:puma_max_threads]).to receive(:set).with(labels, 0)
+        expect(subject.metrics[:puma_idle_threads]).to receive(:set).with(labels, 0)
+
+        subject.sample
+      end
+    end
+
     context 'in single mode' do
       let(:puma_stats) do
         <<~EOS

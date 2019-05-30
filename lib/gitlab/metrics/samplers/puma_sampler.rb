@@ -79,12 +79,12 @@ module Gitlab
         end
 
         def set_worker_metrics(stats, labels = {})
-          metrics[:puma_running].set(labels, stats['running'])
-          metrics[:puma_queued_connections].set(labels, stats['backlog'])
-          metrics[:puma_active_connections].set(labels, stats['max_threads'] - stats['pool_capacity'])
-          metrics[:puma_pool_capacity].set(labels, stats['pool_capacity'])
-          metrics[:puma_max_threads].set(labels, stats['max_threads'])
-          metrics[:puma_idle_threads].set(labels, stats['running'] + stats['pool_capacity'] - stats['max_threads'])
+          metrics[:puma_running].set(labels, stats['running'].to_i)
+          metrics[:puma_queued_connections].set(labels, stats['backlog'].to_i)
+          metrics[:puma_active_connections].set(labels, stats['max_threads'].to_i - stats['pool_capacity'].to_i)
+          metrics[:puma_pool_capacity].set(labels, stats['pool_capacity'].to_i)
+          metrics[:puma_max_threads].set(labels, stats['max_threads'].to_i)
+          metrics[:puma_idle_threads].set(labels, stats['running'].to_i + stats['pool_capacity'].to_i - stats['max_threads'].to_i)
         end
       end
     end
