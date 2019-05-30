@@ -135,6 +135,7 @@ export default {
               :path="entry.flatPath"
               :type="entry.type"
               :url="entry.webUrl"
+              :commit="entry.commit"
             />
           </template>
         </tbody>
