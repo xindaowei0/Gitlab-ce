@@ -28,15 +28,12 @@ RUN wget -q https://download.docker.com/linux/static/stable/x86_64/docker-17.09.
 ##
 # Install Google Chrome version with headless support
 #
-RUN curl -sS -L https://dl.google.com/linux/linux_signing_key.pub | apt-key add -
-RUN echo "deb [arch=amd64] http://dl.google.com/linux/chrome/deb/ stable main" > /etc/apt/sources.list.d/google.list
-RUN apt-get update -q && apt-get install -y google-chrome-stable && apt-get clean
+RUN wget -q -O chrome.deb https://s3.amazonaws.com/gitlab-google-chrome-stable/google-chrome-stable_74.0.3729.169-1_amd64.deb && dpkg -i chrome.deb && rm -f chrome.deb
 
 ##
 # Install chromedriver to make it work with Selenium
 #
-RUN wget -q https://chromedriver.storage.googleapis.com/$(wget -q -O - https://chromedriver.storage.googleapis.com/LATEST_RELEASE)/chromedriver_linux64.zip
-RUN unzip chromedriver_linux64.zip -d /usr/local/bin
+RUN wget -q https://chromedriver.storage.googleapis.com/74.0.3729.6/chromedriver_linux64.zip && unzip chromedriver_linux64.zip -d /usr/local/bin && rm -f chromedriver_linux64.zip
 
 ##
 # Install gcloud and kubectl CLI used in Auto DevOps test to create K8s
