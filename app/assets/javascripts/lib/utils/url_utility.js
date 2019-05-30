@@ -121,4 +121,39 @@ export function webIDEUrl(route = undefined) {
   return returnUrl;
 }
 
+/**
+ * Returns true if url is an absolute or root-relative URL
+ *
+ * @param {String} url
+ */
+export function isAbsoluteOrRootRelative(url) {
+  return /^(https?:)?\//.test(url);
+}
+
+/**
+ * Checks if the provided URL is a safe URL (absolute http(s) or root-relative URL)
+ *
+ * @param {String} url that will be checked
+ * @returns {Boolean}
+ */
+export function isSafeURL(url) {
+  let parsedUrl;
+
+  if (!isAbsoluteOrRootRelative(url)) {
+    return false;
+  }
+
+  /*
+   Trying to use URL constructor, IE11 does not support it, so we fall back on the a element trick
+   */
+  try {
+    parsedUrl = new URL(url);
+  } catch (e) {
+    parsedUrl = document.createElement('a');
+    parsedUrl.href = url;
+  }
+
+  return ['http:', 'https:'].includes(parsedUrl.protocol);
+}
+
 export { join as joinPaths } from 'path';
