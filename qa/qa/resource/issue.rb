@@ -13,6 +13,7 @@ module QA
       end
 
       attribute :title
+      attribute :labels
 
       def fabricate!
         project.visit!
@@ -24,6 +25,21 @@ module QA
           page.add_description(@description)
           page.create_new_issue
         end
+      end
+
+      def api_get_path
+        "/projects/#{project.id}/issues/#{id}"
+      end
+
+      def api_post_path
+        "/projects/#{project.id}/issues"
+      end
+
+      def api_post_body
+        {
+          title: title,
+          labels: [labels]
+        }
       end
     end
   end
