@@ -149,8 +149,8 @@ For each Gitaly Server, the following details are listed:
 
 | Field          | Description |
 | -------------- | ----------- |
-| Storage        | |
-| Address        | Network address on which the Gitaly Server is listening |
-| Server version | Gitaly Server version |
-| Git version    | Version of Git on the Gitaly Server |
-| Up to date     | Indicates if the Gitaly Server version is the latest version available |
+| Storage        | Repository storage |
+| Address        | Network address on which the Gitaly server is listening |
+| Server version | Gitaly version |
+| Git version    | Version of Git installed on the Gitaly server |
+| Up to date     | Indicates if the Gitaly server version is the latest version available |
