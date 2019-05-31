@@ -584,14 +584,15 @@ a helm pre-upgrade hook.
 
 For example, in a Rails application:
 
-- `DB_INITIALIZE` can be set to `cd /app && RAILS_ENV=production
-  bin/setup`
-- `DB_MIGRATE` can be set to `cd /app && RAILS_ENV=production bin/update`
+- `DB_INITIALIZE` can be set to `RAILS_ENV=production /bin/herokuish procfile exec bin/rails db:setup`
+- `DB_MIGRATE` can be set to `RAILS_ENV=production /bin/herokuish procfile exec bin/rails db:migrate`
 
 NOTE: **Note:**
-The `/app` path is the directory of your project inside the docker image
-as [configured by
-Herokuish](https://github.com/gliderlabs/herokuish#paths)
+Unless you have a `Dockerfile` in your repo then your image will have been
+built by [Herokuish](https://github.com/gliderlabs/herokuish). When running
+commands in these images you will need to prefix commands with `/bin/herokuish
+procfile exec` (as in above Rails example) in order to replicate the
+environment your application is run in.
 
 ### Auto Monitoring
 
