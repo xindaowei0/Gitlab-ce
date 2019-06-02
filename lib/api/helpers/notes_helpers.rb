@@ -73,11 +73,11 @@ module API
         "read_#{noteable.class.to_s.underscore}".to_sym
       end
 
-      def noteable
-        noteable_by_params_id(:noteable_id)
+      def find_noteable_by_params(parent_type)
+        noteable_by_params_id(parent_type,:noteable_id)
       end
 
-      def noteable_by_params_id(id_key)
+      def noteable_by_params_id(parent_type, id_key)
         @noteable ||= find_noteable(parent_type, params[:id], noteable_type, params[id_key])
       end
 
