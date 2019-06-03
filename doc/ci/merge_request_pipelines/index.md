@@ -118,9 +118,33 @@ otherwise pipelines for merged results won't run and your merge requests will be
 
 - This feature requires [GitLab Runner](https://gitlab.com/gitlab-org/gitlab-runner) 11.9 or newer.
 - This feature requires [Gitaly](https://gitlab.com/gitlab-org/gitaly) 1.21.0 or newer.
-- After the merge request pipeline succeeds, if the target branch has moved forward, the result of the pipeline is stale and must be retried. In busy repos, this can become a problem as it is highly probable that the target branch will have moved ahead. Improvements are [planned](https://gitlab.com/gitlab-org/gitlab-ee/issues/9186) for future versions of GitLab.
 - Forking/cross-repo workflows are not currently supported. To follow progress, see [#9713](https://gitlab.com/gitlab-org/gitlab-ee/issues/9713).
 - This feature is not available for [fast forward merges](../../user/project/merge_requests/fast_forward_merge.md) yet. To follow progress, see [#58226](https://gitlab.com/gitlab-org/gitlab-ce/issues/58226).
+
+## Merge Trains **[PREMIUM]**
+
+7380 (closed) introduces running a build on the result of the merged code prior to merging, as a way to keep master green. There's a scenario, however, for teams with a high number of changes in the target branch (typically master) where in many or even all cases, by the time the merged code is validated another commit has made it to master, invalidating the merged result.
+We need some kind of queuing, cancellation or retry mechanism for these scenarios in order to ensure an orderly flow of changes into the target branch.
+
+For this MVC we will introduce merge trains that run sequentially only, which is an important step forward for this feature. A clear optimization would be to optimistically run these in parallel; this will be introduced in the follow up issue #11222. Depending on your usage pattern, this MVC iteration may not be usable because it would result in unacceptable queue lengths. However, if your pipelines run quickly or rate of pushes is relatively low, this MVC can be a good solution.
+Until we have more strategies, however, one at a time is not sufficiently workable for enough cases that this feature can be on by default. The plan is eventually to make this the case, though.
+
+### Enabling Merge Trains
+
+To enable merge trains at the project level:
+
+1. Visit your project's **Settings > General** and expand **Merge requests**.
+1. Check **Allow merge trains**.
+1. Click **Save changes** button.
+
+![Merge request pipeline config](img/merge_request_pipeline_config.png)
+
+CAUTION: **Warning:**
+This feature requires [Pipelines for merged results](#pipelines-for-merged-results-premium) to be **enabled**.
+
+### Merge Train's limitations
+
+- Until we have more strategies, however, one at a time is not sufficiently workable for enough cases that this feature can be on by default. The plan is eventually to make this the case, though. https://gitlab.com/gitlab-org/gitlab-ee/issues/11222
 
 ## Excluding certain jobs
 
