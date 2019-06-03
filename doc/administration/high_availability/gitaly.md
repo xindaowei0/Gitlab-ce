@@ -82,6 +82,8 @@ Omnibus:
     gitaly['key_path'] = "path/to/key.pem"
     ```
 
+1. [Disable rugged if previously manually enabled](nfs.md#improving-nfs-performance-with-gitlab)
+
 Again, reconfigure (Omnibus) or restart (source).
 
 Continue configuration of other components by going back to:
