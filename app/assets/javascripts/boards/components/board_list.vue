@@ -51,6 +51,7 @@ export default {
       filters: boardsStore.state.filters,
       showCount: false,
       showIssueForm: false,
+      moving: {},
     };
   },
   watch: {
@@ -142,16 +143,16 @@ export default {
         const card = this.$refs.issue[e.oldIndex];
 
         card.showDetail = false;
-        boardsStore.moving.list = card.list;
-        boardsStore.moving.issue = boardsStore.moving.list.findIssue(+e.item.dataset.issueId);
+        this.moving.list = card.list;
+        this.moving.issue = this.moving.list.findIssue(+e.item.dataset.issueId);
 
         sortableStart();
       },
       onAdd: e => {
         boardsStore.moveIssueToList(
-          boardsStore.moving.list,
+          this.moving.list,
           this.list,
-          boardsStore.moving.issue,
+          this.moving.issue,
           e.newIndex,
         );
 
@@ -163,7 +164,7 @@ export default {
         const sortedArray = this.sortable.toArray().filter(id => id !== '-1');
         boardsStore.moveIssueInList(
           this.list,
-          boardsStore.moving.issue,
+          this.moving.issue,
           e.oldIndex,
           e.newIndex,
           sortedArray,
