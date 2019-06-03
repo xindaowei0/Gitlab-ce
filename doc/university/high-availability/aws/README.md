@@ -1,8 +1,10 @@
 ---
 comments: false
+type: howto
 ---
 
-> **Note**: We **do not** recommend using the AWS Elastic File System (EFS), as it can result
+NOTE: **Note:**
+We **do not** recommend using the AWS Elastic File System (EFS), as it can result
 in [significantly degraded performance](../../../administration/high_availability/nfs.md#avoid-using-awss-elastic-file-system-efs).
 
 # High Availability on AWS
@@ -18,8 +20,6 @@ services such as RDS for our database server and ElastiCache as a Redis
 cluster to finally manage them within an auto scaling group with custom
 scaling policies.
 
-***
-
 ## Where to Start
 
 Login to your AWS account through the `My Account` dropdown on
@@ -31,8 +31,6 @@ we'll be using to configure our cloud infrastructure.
 ### Reference Architecture
 
 ![Reference Architecture](img/reference-arch2.png)
-
-***
 
 ## Network
 
@@ -101,8 +99,6 @@ Before leaving this screen select the next tab to the right which is
 Subnet Associations and add our public subnets. If you followed our
 naming convention they should be easy to find.
 
-***
-
 ## Database with RDS
 
 For our database server we will use Amazon RDS which offers Multi-AZ
@@ -143,8 +139,6 @@ and to leave it to create a new security group. The only additional
 change which will be helpful is the database name for which we can use
 `gitlabhq_production`.
 
-***
-
 ## ElastiCache
 
 EC is an in-memory hosted caching solution. Redis maintains its own
@@ -166,8 +160,6 @@ subnet and security group and
 
 ![Redis Network](img/redis-net.png)
 
-***
-
 ## Network File System
 
 GitLab requires a shared filesystem such as NFS. The file share(s) will be
@@ -181,10 +173,9 @@ shows options such as NetApp, SoftNAS and others.
 Another option is to build a simple NFS server using a vanilla Linux server backed
 by AWS Elastic Block Storage (EBS).
 
-> **Note:** GitLab does not recommend using AWS Elastic File System (EFS). See
-  details in [High Availability NFS documentation](../../../administration/high_availability/nfs.md#avoid-using-awss-elastic-file-system-efs)
-
-***
+NOTE: **Note:**
+GitLab does not recommend using AWS Elastic File System (EFS). See
+details in [High Availability NFS documentation](../../../administration/high_availability/nfs.md#avoid-using-awss-elastic-file-system-efs)
 
 ## Initiate AMI
 
@@ -229,7 +220,9 @@ chose available and with the correct permissions such as `400`.
 After accessing your server don't forget to update and upgrade your
 packages.
 
-    sudo apt-get update && sudo apt-get upgrade -y
+```sh
+sudo apt-get update && sudo apt-get upgrade -y
+```
 
 Then follow installation instructions from
 [GitLab](https://about.gitlab.com/downloads-ee/#ubuntu1404), but before
@@ -241,16 +234,18 @@ file.
 
 Connect to your new RDS instance to verify access and to install
 a required extension. We can find the host or endpoint by selecting the
-instance and  we just created and after the details drop down we'll find
+instance and we just created and after the details dropdown we'll find
 it labeled as 'Endpoint'; do remember not to include the colon and port
 number.
 
-    sudo /opt/gitlab/embedded/bin/psql -U gitlab -h <rds-endpoint> -d gitlabhq_production
-    psql (9.4.7)
-    Type "help" for help.
+```sh
+sudo /opt/gitlab/embedded/bin/psql -U gitlab -h <rds-endpoint> -d gitlabhq_production
+psql (9.4.7)
+Type "help" for help.
 
-    gitlab=# CREATE EXTENSION pg_trgm;
-    gitlab=# \q
+gitlab=# CREATE EXTENSION pg_trgm;
+gitlab=# \q
+```
 
 ### Configure GitLab
 
@@ -259,7 +254,8 @@ find the `external_url 'http://gitlab.example.com'` option and change it
 to the domain you will be using or the public IP address of the current
 instance to test the configuration.
 
-For a more detailed description about configuring GitLab read [Configuring GitLab for HA](http://docs.gitlab.com/ee/administration/high_availability/gitlab.html)
+For a more detailed description about configuring GitLab,
+read [Configuring GitLab for HA](http://docs.gitlab.com/ee/administration/high_availability/gitlab.html).
 
 Now look for the GitLab database settings and uncomment as necessary. In
 our current case we'll specify the adapter, encoding, host, db name,
@@ -284,9 +280,11 @@ to make the EFS integration easier to manage.
 Finally, run reconfigure. You might find it useful to run a check and
 a service status to make sure everything has been set up correctly.
 
-    sudo gitlab-ctl reconfigure
-    sudo gitlab-rake gitlab:check
-    sudo gitlab-ctl status
+```sh
+sudo gitlab-ctl reconfigure
+sudo gitlab-rake gitlab:check
+sudo gitlab-ctl status
+```
 
 If everything looks good copy the Elastic IP over to your browser and
 test the instance manually.
@@ -296,8 +294,6 @@ test the instance manually.
 After you finish testing your EC2 instance go back to its dashboard and
 while the instance is selected press on the Actions dropdown to choose
 Image -> Create an Image. Give it a name and description and confirm.
-
-***
 
 ## Load Balancer
 
@@ -323,8 +319,6 @@ the Enable Cross-Zone and Enable Connection Draining active.
 After we finish creating the Load Balancer we can revisit our Security
 Groups to improve access only through the ELB and any other requirement
 you might have.
-
-***
 
 ## Auto Scaling Group
 
@@ -377,8 +371,6 @@ You'll notice that after we save this AWS starts launching our two
 instances in different AZs and without a public IP which is exactly what
 we where aiming for.
 
-***
-
 ## Final Thoughts
 
 After you're done with the policies section have some fun trying to break
@@ -392,3 +384,15 @@ resources and feel free to open an issue to request additional material.
 
 - [GitLab High Availability](../../../administration/high_availability/README.md)
 - [GitLab Geo](../../../administration/geo/replication/index.md)
+
+<!-- ## Troubleshooting
+
+Include any troubleshooting steps that you can foresee. If you know beforehand what issues
+one might have when setting this up, or when something is changed, or on upgrading, it's
+important to describe those, too. Think of things that may go wrong and include them here.
+This is important to minimize requests for support, and to avoid doc comments with
+questions that you know someone might ask.
+
+Each scenario can be a third-level heading, e.g. `### Getting error message X`.
+If you have none to add when creating a doc, leave this section in place
+but commented out to help encourage others to add to it in the future. -->
