@@ -37,3 +37,5 @@ module Gitlab
     end
   end
 end
+
+Gitlab::BackgroundMigration::PopulateImportState.prepend(EE::Gitlab::BackgroundMigration::PopulateImportState)

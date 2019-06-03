@@ -1,0 +1,6 @@
+query getDesign($id: ID!) {
+  design(id: $id) @client {
+    image
+    filename
+  }
+}

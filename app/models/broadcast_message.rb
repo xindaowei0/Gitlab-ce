@@ -87,3 +87,5 @@ class BroadcastMessage < ApplicationRecord
     self.class.remove_legacy_cache_key
   end
 end
+
+BroadcastMessage.prepend(EE::BroadcastMessage)

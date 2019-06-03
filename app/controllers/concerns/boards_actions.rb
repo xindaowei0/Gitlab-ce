@@ -36,3 +36,5 @@ module BoardsActions
     end
   end
 end
+
+BoardsActions.prepend(EE::BoardsActions)

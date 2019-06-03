@@ -131,3 +131,6 @@ module Noteable
     )
   end
 end
+
+Noteable::ClassMethods.prepend(EE::Noteable::ClassMethods) # rubocop: disable Cop/InjectEnterpriseEditionModule
+Noteable.prepend(EE::Noteable)

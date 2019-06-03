@@ -32,3 +32,5 @@ class BasePolicy < DeclarativePolicy::Base
 
   rule { default }.enable :read_cross_project
 end
+
+BasePolicy.prepend(EE::BasePolicy)

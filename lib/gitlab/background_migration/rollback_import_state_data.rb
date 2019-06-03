@@ -38,3 +38,5 @@ module Gitlab
     end
   end
 end
+
+Gitlab::BackgroundMigration::RollbackImportStateData.prepend(EE::Gitlab::BackgroundMigration::RollbackImportStateData)

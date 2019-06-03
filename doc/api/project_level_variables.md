@@ -73,6 +73,7 @@ POST /projects/:id/variables
 | `value`         | string  | yes      | The `value` of a variable |
 | `variable_type` | string  | no       | The type of a variable. Available types are: `env_var` (default) and `file` |
 | `protected`     | boolean | no       | Whether the variable is protected |
+| `environment_scope` | string  | no   | The `environment_scope` of the variable |
 | `masked`        | boolean | no       | Whether the variable is masked |
 
 ```
@@ -85,6 +86,7 @@ curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitla
     "value": "new value",
     "variable_type": "env_var",
     "protected": false,
+    "environment_scope": "*",
     "masked": false
 }
 ```
@@ -104,6 +106,7 @@ PUT /projects/:id/variables/:key
 | `value`         | string  | yes      | The `value` of a variable |
 | `variable_type` | string  | no       | The type of a variable. Available types are: `env_var` (default) and `file` |
 | `protected`     | boolean | no       | Whether the variable is protected |
+| `environment_scope` | string | no    | The `environment_scope` of the variable |
 | `masked`        | boolean | no       | Whether the variable is masked |
 
 ```
@@ -116,6 +119,7 @@ curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab
     "value": "updated value",
     "variable_type": "env_var",
     "protected": true,
+    "environment_scope": "*",
     "masked": false
 }
 ```
