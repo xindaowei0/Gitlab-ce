@@ -164,7 +164,7 @@ script to configure the extension.
 JupyterLab's Git extension enables full version control of your notebooks as well as issuance of git commands within Jupyter. Git commands
 can be issued via the "Git" tab on the left panel or via Jupyter's command line prompt.
 
-![Jupyter's Git Extension](img/jupyter-git.gif)
+![Jupyter's Git Extension](img/jupyter-git-extension.gif)
 
 ### Knative
 
