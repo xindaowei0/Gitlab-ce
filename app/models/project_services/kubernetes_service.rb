@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
-class KubernetesService < DeploymentService
+class KubernetesService < Service
+  default_value_for :category, 'deployment'
+
   # Namespace defaults to the project path, but can be overridden in case that
   # is an invalid or inappropriate name
   prop_accessor :namespace
@@ -31,6 +33,14 @@ class KubernetesService < DeploymentService
       with: Gitlab::Regex.kubernetes_namespace_regex,
       message: Gitlab::Regex.kubernetes_namespace_regex_message
     }
+
+  def self.supported_events
+    %w()
+  end
+
+  def can_test?
+    false
+  end
 
   def initialize_properties
     self.properties = {} if properties.nil?

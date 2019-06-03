@@ -165,10 +165,8 @@ class Project < ApplicationRecord
   has_one :bugzilla_service
   has_one :gitlab_issue_tracker_service, inverse_of: :project
   has_one :external_wiki_service
-  has_one :kubernetes_service, inverse_of: :project
   has_one :prometheus_service, inverse_of: :project
   has_one :mock_ci_service
-  has_one :mock_deployment_service
   has_one :mock_monitoring_service
   has_one :microsoft_teams_service
   has_one :packagist_service
