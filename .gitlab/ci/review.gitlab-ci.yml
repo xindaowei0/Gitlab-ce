@@ -164,6 +164,7 @@ review-qa-smoke:
 review-qa-all:
   <<: *review-qa-base
   allow_failure: true
+  when: manual
   parallel: 5
   script:
     - export KNAPSACK_REPORT_PATH=knapsack/${CI_PROJECT_NAME}/review-qa-all_master_report.json
