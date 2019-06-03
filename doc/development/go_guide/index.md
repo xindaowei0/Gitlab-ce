@@ -140,6 +140,68 @@ case we decide to use a specific library or framework:
 Use [subtests](https://blog.golang.org/subtests) whenever possible to improve
 code readability and test output.
 
+### Table Driven Tests
+
+[Table Driven Tests](https://github.com/golang/go/wiki/TableDrivenTests)
+are generally good practice when you have to test multiple scenarios for
+the same function. There are different ways to set up a test like this
+below are some few guidelines one should follow.
+
+Below is an example of all the guidelines defined below
+
+```go
+tests := map[string]struct {
+	name        string
+	url         string
+	headers     map[string]string
+	wantHeaders map[string]string
+	wantQuery   string
+}{
+	"trivial": {
+		url:         "/api/projects",
+		headers:     map[string]string{},
+		wantHeaders: map[string]string{},
+		wantQuery:   "",
+	},
+}
+
+for name, tt := range tests {
+	t.Run(name, func(t *testing.T) {
+			...
+	}
+}
+```
+
+#### Defining test cases
+
+Each test case can have a name to better describe what it's asserting
+and testing. This is ideally done with a `map[string]struct{}` where the
+key of the map is the name of the test case. This has a few advantages
+over have the name inside of a `struct{}`:
+
+- Looping is cleaner since you don't have to ignore the index.
+- Indentation of each case is more clear since the struct with the test
+  content is indented by 1 more level.
+- The anonymous struct is smaller.
+
+Keep in mind a `map[string]struct{}` might be needed and a simple
+`struct{}` is enough for test cases that don't require a name.
+
+#### Contents of the anonymous struct
+
+Since it's an anonymous struct it can have anything you want and this
+always depends on the nature of the test but there are are few things to
+keep in mind:
+
+- Anything that is expected should have the word `want` in it. For
+example: `wantHeaders`, `wantErr`, `wantOutput`.
+
+#### Variable names
+
+- Each table driven test map/slice of struct needs to be named `tests`
+- When looping through `tests` the anonymous struct needs to be referred
+  to as `tt`.
+
 ### Benchmarks
 
 Programs handling a lot of IO or complex operations should always include
