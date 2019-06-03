@@ -140,8 +140,8 @@ that installs additional useful packages on top of the base Jupyter. You
 will also see ready-to-use DevOps Runbooks built with Nurtch's [Rubix library](https://github.com/amit1rrr/rubix).
 
 More information on
-creating executable runbooks can be found in [our Nurtch
-documentation](../project/clusters/runbooks/index.md#nurtch-executable-runbooks). Note that
+creating executable runbooks can be found in [our Runbooks
+documentation](../project/clusters/runbooks/index.md#executable-runbooks). Note that
 Ingress must be installed and have an IP address assigned before
 JupyterHub can be installed.
 
@@ -151,6 +151,20 @@ The
 chart is used to install this application with a
 [`values.yaml`](https://gitlab.com/gitlab-org/gitlab-ce/blob/master/vendor/jupyter/values.yaml)
 file.
+
+#### Jupyter Git Integration
+
+> Available for project-level clusters since GitLab 12.0
+
+When installing JupyterHub onto your Kubernetes cluster, [JupyterLab's Git extension](https://github.com/jupyterlab/jupyterlab-git)
+will be automatically provisioned and configured using the authenticated user's name, email, and newly access token. Once a user logs in to 
+Jupyter, a post-start hook executes configuration of the extension by setting user's data as environment variables and running a
+script to configure the extension.
+
+JupyterLab's Git extension enables full version control of your notebooks as well as issuance of git commands within Jupyter. Git commands
+can be issued via the "Git" tab on the left panel or via Jupyter's command line prompt.
+
+![Jupyter's Git Extension](img/jupyter-git.gif)
 
 ### Knative
 
