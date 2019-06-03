@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
 module QA
-  # Failure issue: https://gitlab.com/gitlab-org/quality/staging/issues/37
-  context 'Create', :quarantine do
+  context 'Create', :requires_admin do
     describe 'push after setting the file size limit via admin/application_settings' do
       before(:all) do
         push = Resource::Repository::ProjectPush.fabricate! do |p|
@@ -16,16 +15,18 @@ module QA
 
       before do
         Runtime::Browser.visit(:gitlab, Page::Main::Login)
-        Page::Main::Login.perform(&:sign_in_using_credentials)
+        Page::Main::Login.perform(&:sign_in_using_admin_credentials)
       end
 
       after(:all) do
         # need to set the default value after test
         # default value for file size limit is empty
         Runtime::Browser.visit(:gitlab, Page::Main::Login)
-        Page::Main::Login.perform(&:sign_in_using_credentials)
+        Page::Main::Login.perform(&:sign_in_using_admin_credentials)
 
         set_file_size_limit('')
+
+        Page::Main::Menu.perform(&:sign_out)
       end
 
       it 'push successful when the file size is under the limit' do
