@@ -1,22 +1,16 @@
+/* eslint-disable class-methods-use-this */
+
 import axios from '../../lib/utils/axios_utils';
 import { mergeUrlParams } from '../../lib/utils/url_utility';
+import boardsStore from '~/boards/stores/boards_store';
 
 export default class BoardService {
-  constructor({ boardsEndpoint, listsEndpoint, bulkUpdatePath, boardId, recentBoardsEndpoint }) {
-    this.boardsEndpoint = boardsEndpoint;
-    this.boardId = boardId;
-    this.listsEndpoint = listsEndpoint;
-    this.listsEndpointGenerate = `${listsEndpoint}/generate.json`;
-    this.bulkUpdatePath = bulkUpdatePath;
-    this.recentBoardsEndpoint = `${recentBoardsEndpoint}.json`;
-  }
-
   generateBoardsPath(id) {
-    return `${this.boardsEndpoint}${id ? `/${id}` : ''}.json`;
+    return `${boardsStore.state.endpoints.boardsEndpoint}${id ? `/${id}` : ''}.json`;
   }
 
   generateIssuesPath(id) {
-    return `${this.listsEndpoint}${id ? `/${id}` : ''}/issues`;
+    return `${boardsStore.state.endpoints.listsEndpoint}${id ? `/${id}` : ''}/issues`;
   }
 
   static generateIssuePath(boardId, id) {
@@ -26,11 +20,11 @@ export default class BoardService {
   }
 
   all() {
-    return axios.get(this.listsEndpoint);
+    return axios.get(boardsStore.state.endpoints.listsEndpoint);
   }
 
   generateDefaultLists() {
-    return axios.post(this.listsEndpointGenerate, {});
+    return axios.post(boardsStore.state.endpoints.listsEndpointGenerate, {});
   }
 
   createList(entityId, entityType) {
@@ -38,13 +32,13 @@ export default class BoardService {
       [entityType]: entityId,
     };
 
-    return axios.post(this.listsEndpoint, {
+    return axios.post(boardsStore.state.endpoints.listsEndpoint, {
       list,
     });
   }
 
   updateList(id, position) {
-    return axios.put(`${this.listsEndpoint}/${id}`, {
+    return axios.put(`${boardsStore.state.endpoints.listsEndpoint}/${id}`, {
       list: {
         position,
       },
@@ -52,7 +46,7 @@ export default class BoardService {
   }
 
   destroyList(id) {
-    return axios.delete(`${this.listsEndpoint}/${id}`);
+    return axios.delete(`${boardsStore.state.endpoints.listsEndpoint}/${id}`);
   }
 
   getIssuesForList(id, filter = {}) {
@@ -65,7 +59,7 @@ export default class BoardService {
   }
 
   moveIssue(id, fromListId = null, toListId = null, moveBeforeId = null, moveAfterId = null) {
-    return axios.put(BoardService.generateIssuePath(this.boardId, id), {
+    return axios.put(BoardService.generateIssuePath(boardsStore.state.endpoints.boardId, id), {
       from_list_id: fromListId,
       to_list_id: toListId,
       move_before_id: moveBeforeId,
@@ -81,7 +75,10 @@ export default class BoardService {
 
   getBacklog(data) {
     return axios.get(
-      mergeUrlParams(data, `${gon.relative_url_root}/-/boards/${this.boardId}/issues.json`),
+      mergeUrlParams(
+        data,
+        `${gon.relative_url_root}/-/boards/${boardsStore.state.endpoints.boardId}/issues.json`,
+      ),
     );
   }
 
@@ -92,7 +89,7 @@ export default class BoardService {
       }),
     };
 
-    return axios.post(this.bulkUpdatePath, data);
+    return axios.post(boardsStore.state.endpoints.bulkUpdatePath, data);
   }
 
   static getIssueInfo(endpoint) {
