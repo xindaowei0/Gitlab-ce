@@ -167,7 +167,8 @@ Once a user logs in to
 Jupyter, a post-start hook executes configuration of the extension by setting user's data as environment variables and running a
 script to configure the extension.
 
-JupyterLab's Git extension enables full version control of your notebooks as well as issuance of git commands within Jupyter. Git commands
+JupyterLab's Git extension enables full version control of your notebooks as well as issuance of Git commands within Jupyter. Git commands
+can be issued via the **Git** tab on the left panel or via Jupyter's command line prompt.
 can be issued via the "Git" tab on the left panel or via Jupyter's command line prompt.
 
 ![Jupyter's Git Extension](img/jupyter-git-extension.gif)
