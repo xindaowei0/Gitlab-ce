@@ -16,8 +16,7 @@ enforce everyone to set up 2FA, you can choose from two different ways:
 - Enforce on next login.
 - Suggest on next login, but allow a grace period before enforcing.
 
-After a configured grace period has elapsed, users will be unable to log in
-without 2FA.
+After the configured grace period has elapsed, users will be able to log in but won't be able to leave the 2FA configuration area `/profile/two_factor_auth`.
 
 To enable 2FA for all users:
 
