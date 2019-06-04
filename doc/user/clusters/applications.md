@@ -170,7 +170,7 @@ Git commands can be issued via the **Git** tab on the left panel or via Jupyter'
 
 Clone repositories from the files tab in Jupyter
 
-![Jupyter clone repository](img/jupyter-git-clone.png)
+![Jupyter clone repository](img/jupyter-gitclone.png)
 
 ### Knative
 
