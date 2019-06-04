@@ -95,7 +95,7 @@ Omnibus: [Download/install](https://about.gitlab.com/installation) the Omnibus G
 package you want using **steps 1 and 2** from the GitLab downloads page but
 **_do not_** provide the `EXTERNAL_URL=` value.
 
-Source: [Install Gitaly](https://docs.gitlab.com/ce/install/installation.html#install-gitaly)
+Source: [Install Gitaly](../../install/installation.md#install-gitaly)
 
 ### Client side token configuration
 
