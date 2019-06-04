@@ -2736,6 +2736,11 @@ git push -o ci.skip
 
 <!-- ## Troubleshooting
 
+Note: uncomment this heading to add a troubleshooting section to this document.
+Alternatively, if the content is extensive, consider creating a new
+document (exclusive for troubleshooting) under this same path, linking it
+from here.
+
 Include any troubleshooting steps that you can foresee. If you know beforehand what issues
 one might have when setting this up, or when something is changed, or on upgrading, it's
 important to describe those, too. Think of things that may go wrong and include them here.
