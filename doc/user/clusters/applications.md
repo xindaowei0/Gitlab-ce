@@ -154,7 +154,7 @@ file.
 
 #### Jupyter Git Integration
 
-> Available for project-level clusters since GitLab 12.0
+> [Introduced](https://gitlab.com/gitlab-org/gitlab-ce/merge_requests/28783) in GitLab 12 for project-level clusters.
 
 When installing JupyterHub onto your Kubernetes cluster, [JupyterLab's Git extension](https://github.com/jupyterlab/jupyterlab-git)
 will be automatically provisioned and configured using the authenticated user's name, email, and newly access token. Once a user logs in to 
