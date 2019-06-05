@@ -127,7 +127,7 @@ export default {
     },
     dashboardEndpoint: {
       type: String,
-      required: false,
+
       default: '',
     },
   },
@@ -195,6 +195,7 @@ export default {
       'fetchData',
       'setGettingStartedEmptyState',
       'setEndpoints',
+      'setDashboardEnabled',
     ]),
     getGraphAlerts(queries) {
       if (!this.allAlerts) return {};
