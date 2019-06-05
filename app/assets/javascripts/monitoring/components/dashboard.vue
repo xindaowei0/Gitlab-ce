@@ -117,11 +117,18 @@ export default {
     },
     customMetricsPath: {
       type: String,
-      required: true,
+      required: false,
+      default: '',
     },
     validateQueryPath: {
       type: String,
-      required: true,
+      required: false,
+      default: '',
+    },
+    dashboardEndpoint: {
+      type: String,
+      required: false,
+      default: '',
     },
   },
   data() {
@@ -150,6 +157,7 @@ export default {
       metricsEndpoint: this.metricsEndpoint,
       environmentsEndpoint: this.environmentsEndpoint,
       deploymentsEndpoint: this.deploymentEndpoint,
+      dashboardEndpoint: this.dashboardEndpoint,
     });
 
     this.timeWindows = timeWindows;

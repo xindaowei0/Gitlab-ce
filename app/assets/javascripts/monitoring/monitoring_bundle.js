@@ -7,6 +7,8 @@ export default (props = {}) => {
   const el = document.getElementById('prometheus-graphs');
 
   if (el && el.dataset) {
+    store.dispatch('setDashboardEnabled', gon.features.environmentMetricsUsePrometheusEndpoint);
+
     // eslint-disable-next-line no-new
     new Vue({
       el,
