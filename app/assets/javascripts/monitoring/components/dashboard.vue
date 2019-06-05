@@ -117,11 +117,23 @@ export default {
     },
     customMetricsPath: {
       type: String,
-      required: true,
+      required: false,
+      default: '',
     },
     validateQueryPath: {
       type: String,
-      required: true,
+      required: false,
+      default: '',
+    },
+    usePrometheusEndpoint: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
+    dashboardEndpoint: {
+      type: String,
+      required: false,
+      default: '',
     },
   },
   data() {
@@ -146,10 +158,12 @@ export default {
     ]),
   },
   created() {
+    this.setDashboardEnabled(this.usePrometheusEndpoint);
     this.setEndpoints({
       metricsEndpoint: this.metricsEndpoint,
       environmentsEndpoint: this.environmentsEndpoint,
       deploymentsEndpoint: this.deploymentEndpoint,
+      dashboardEndpoint: this.dashboardEndpoint,
     });
 
     this.timeWindows = timeWindows;
@@ -187,6 +201,7 @@ export default {
       'fetchData',
       'setGettingStartedEmptyState',
       'setEndpoints',
+      'setDashboardEnabled',
     ]),
     getGraphAlerts(queries) {
       if (!this.allAlerts) return {};
