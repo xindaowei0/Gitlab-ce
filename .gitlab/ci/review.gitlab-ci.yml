@@ -76,6 +76,7 @@ schedule:review-build-cng:
 
 .review-deploy-base: &review-deploy-base
   <<: *review-base
+  allow_failure: true
   stage: review
   retry: 2
   variables:
@@ -128,6 +129,7 @@ review-stop:
 
 .review-qa-base: &review-qa-base
   <<: *review-docker
+  allow_failure: true
   stage: qa
   variables:
     <<: *review-docker-variables
