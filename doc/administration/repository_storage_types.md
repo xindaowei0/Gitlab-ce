@@ -106,6 +106,9 @@ enabled for individual projects by executing
 be on hashed storage, should not be a fork itself, and hashed storage should be
 enabled for all new projects.
 
+> Never run `git prune` or `git gc` in a pool repository. This can lead
+> to data loss in repositories that rely on that pool.
+
 ### How to migrate to Hashed Storage
 
 To start a migration, enable Hashed Storage for new projects:
