@@ -1,6 +1,6 @@
 ---
 description: "How to secure GitLab Pages websites with Let's Encrypt."
-type: tutorial
+type: howto
 last_updated: 2019-06-04
 ---
 
