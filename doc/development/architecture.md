@@ -26,6 +26,12 @@ Gitaly executes git operations from gitlab-shell and the GitLab web app, and pro
 
 You may also be interested in the [production architecture of GitLab.com](https://about.gitlab.com/handbook/engineering/infrastructure/production-architecture/).
 
+### Simplified Component Overview
+
+<img src="/doc/development/architecture_simplified.png">
+
+_[edit diagram (for GitLab team members only)](https://docs.google.com/drawings/d/1fBzAyklyveF-i-2q-OHUIqDkYfjjxC4mq5shwKSZHLs/edit)_
+
 ### Component diagram
 
 ```mermaid
@@ -103,12 +109,6 @@ graph TB
 * ❌ - Not supported or no instructions available
 
 Component statuses are linked to configuration documentation for each component.
-
-### High Level Component Overview
-
-<img src="https://docs.google.com/drawings/d/1fBzAyklyveF-i-2q-OHUIqDkYfjjxC4mq5shwKSZHLs/pub?w=987&amp;h=797">
-
-_[edit diagram (for GitLab team members only)](https://docs.google.com/drawings/d/1fBzAyklyveF-i-2q-OHUIqDkYfjjxC4mq5shwKSZHLs/edit)_
 
 ### Component list
 
