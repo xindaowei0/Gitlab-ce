@@ -43,7 +43,7 @@ describe PagesDomains::CreateAcmeOrderService do
     service.execute
 
     saved_order = PagesDomainAcmeOrder.last
-    expect { OpenSSL::PKey::RSA.new(saved_order.private_key) }.not_to raise_error(OpenSSL::PKey::RSAError)
+    expect { OpenSSL::PKey::RSA.new(saved_order.private_key) }.not_to raise_error
   end
 
   it 'properly saves order attributes' do

@@ -13,6 +13,25 @@ describe PagesDomainAcmeOrder do
     end
   end
 
+  describe '.find_by_domain_and_token' do
+    using RSpec::Parameterized::TableSyntax
+
+    let!(:domain) { create(:pages_domain, domain: 'test.com') }
+    let!(:acme_order) { create(:pages_domain_acme_order, challenge_token: 'righttoken', pages_domain: domain) }
+
+    where(:domain_name, :challenge_token, :present) do
+      'test.com' | 'righttoken' | true
+      'test.com' | 'wrongtoken' | false
+      'test.org' | 'righttoken' | false
+    end
+
+    with_them do
+      subject { described_class.find_by_domain_and_token(domain_name, challenge_token) }
+
+      it { expect(subject.present?).to eq(present) }
+    end
+  end
+
   subject { create(:pages_domain_acme_order) }
 
   describe 'associations' do

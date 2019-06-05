@@ -1,14 +1,17 @@
 # frozen_string_literal: true
 
 class AcmeChallengesController < ActionController::Base
-  rescue_from ActiveRecord::RecordNotFound do
-    head :not_found
+  def show
+    if acme_order
+      render plain: acme_order.challenge_file_content, content_type: 'text/plain'
+    else
+      head :not_found
+    end
   end
 
-  def show
-    domain = PagesDomain.find_by_domain!(params[:domain])
-    acme_order = domain.acme_orders.find_by_challenge_token!(params[:token].to_s)
+  private
 
-    render plain: acme_order.challenge_file_content, content_type: 'text/plain'
+  def acme_order
+    @acme_order ||= PagesDomainAcmeOrder.find_by_domain_and_token(params[:domain], params[:token])
   end
 end
