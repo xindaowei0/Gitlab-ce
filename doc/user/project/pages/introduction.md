@@ -1,5 +1,6 @@
 ---
 type: reference
+last_updated: 2018-06-04
 ---
 
 # Exploring GitLab Pages
