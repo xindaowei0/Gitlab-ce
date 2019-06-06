@@ -4,7 +4,7 @@ module MergeRequests
   class MergeabilityCheckService < ::BaseService
     include Gitlab::Utils::StrongMemoize
 
-    delegate :project, to: :@merge_request
+    delegate :project, :merge_ref_head, to: :@merge_request
     delegate :repository, to: :project
 
     def initialize(merge_request)
@@ -47,7 +47,7 @@ module MergeRequests
     end
 
     def merge_ref_head_payload
-      commit = merge_request.merge_ref_head
+      commit = merge_ref_head
 
       return unless commit
 
@@ -61,6 +61,8 @@ module MergeRequests
     end
 
     def update_merge_status
+      ensure_unchecked_merge_status
+
       return unless merge_request.recheck_merge_status?
 
       if can_git_merge?
@@ -68,6 +70,27 @@ module MergeRequests
       else
         merge_request.mark_as_unmergeable
       end
+    end
+
+    # Updates MergeRequest#merge_status to "unchecked" if the merge-ref got out of
+    # sync with the target-branch state.
+    #
+    # Given MergeRequests::RefreshService is called async, it might happen that the target
+    # branch gets updated, but the MergeRequest#merge_status lags behind.
+    def ensure_unchecked_merge_status
+      merge_request.mark_as_unchecked if merge_request.can_be_merged? && outdated_merge_ref?
+    end
+
+    # Checks if the existing merge-ref is synced with the target branch.
+    #
+    # Returns false if the merge-ref does not exists or is out of sync.
+    def outdated_merge_ref?
+      ref_head = merge_ref_head
+
+      return true unless ref_head
+      return true unless target_id = merge_request.target_branch_sha
+
+      ref_head.parent_ids.exclude?(target_id)
     end
 
     def can_git_merge?

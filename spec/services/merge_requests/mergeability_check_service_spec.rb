@@ -77,6 +77,53 @@ describe MergeRequests::MergeabilityCheckService do
       end
     end
 
+    context 'when MR is mergeable but merge-ref does not exists' do
+      before do
+        merge_request.mark_as_mergeable!
+      end
+
+      it_behaves_like 'mergeable merge request'
+    end
+
+    context 'when MR is mergeable but target-branch is out of sync with merge-ref' do
+      let(:fake_commit) { build(:commit) }
+
+      before do
+        MergeRequests::MergeToRefService.new(project, merge_request.author).execute(merge_request)
+
+        allow(merge_request).to receive(:target_branch_sha) { fake_commit.id }
+
+        merge_request.mark_as_mergeable!
+      end
+
+      it 'keeps merge status as can_be_merged' do
+        expect { subject }.not_to change(merge_request, :merge_status).from('can_be_merged')
+      end
+
+      it 'updates the merge ref' do
+        expect_next_instance_of(MergeRequests::MergeToRefService) do |merge_to_ref|
+          expect(merge_to_ref).to receive(:execute).and_call_original
+        end
+
+        subject
+      end
+
+      it 'returns ServiceResponse.success' do
+        result = subject
+
+        expect(result).to be_a(ServiceResponse)
+        expect(result).to be_success
+      end
+
+      it 'ServiceResponse has merge_ref_head payload' do
+        result = subject
+
+        expect(result.payload.keys).to contain_exactly(:merge_ref_head)
+        expect(result.payload[:merge_ref_head].keys)
+          .to contain_exactly(:commit_id, :target_id, :source_id)
+      end
+    end
+
     context 'when broken' do
       before do
         allow(merge_request).to receive(:broken?) { true }
@@ -163,24 +210,6 @@ describe MergeRequests::MergeabilityCheckService do
 
         expect(result).to be_a(ServiceResponse)
         expect(result.message).to eq('Unsupported operation')
-      end
-    end
-
-    context 'when MR is mergeable but merge-ref does not exists' do
-      before do
-        merge_request.mark_as_mergeable!
-      end
-
-      it 'keeps merge status as can_be_merged' do
-        expect { subject }.not_to change(merge_request, :merge_status).from('can_be_merged')
-      end
-
-      it 'returns ServiceResponse.error' do
-        result = subject
-
-        expect(result).to be_a(ServiceResponse)
-        expect(result.error?).to be(true)
-        expect(result.message).to eq('Merge ref was not found')
       end
     end
   end
