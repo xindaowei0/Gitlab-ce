@@ -11,4 +11,5 @@ export default () => ({
   groups: [],
   deploymentData: [],
   environments: [],
+  metricsWithData: [],
 });
