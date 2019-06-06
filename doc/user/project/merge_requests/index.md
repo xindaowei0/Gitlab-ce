@@ -1,3 +1,7 @@
+---
+type: index, reference, concepts
+---
+
 # Merge requests
 
 Merge requests allow you to exchange changes you made to source code and
