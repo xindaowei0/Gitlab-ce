@@ -50,8 +50,6 @@ We have split this stage in steps so it is easier to follow.
     **Permission Schemes**. Click **Add Permission Scheme** and fill in a name
     and (optional) description.
     
-     ![Jira add new permission scheme](img/jira_add_permission_scheme.png)
-    
 1. Once your permission scheme is created, you'll be taken back to the permissions scheme list.
    Locate your new permissions scheme and click **Permissions**. Next to **Administer Projects**, 
    click **Edit**. In the resulting dialog box, select **Group** and select `gitlab-developers`
