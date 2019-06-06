@@ -46,9 +46,8 @@ We have split this stage in steps so it is easier to follow.
      ![Jira added user to group](img/jira_added_user_to_group.png)
 
 1. To give the newly-created group 'write' access, you need to create a **Permission Scheme**.
-   To do this, click the gear > **Issues**. On the left hand menu, click
-    **Permission Schemes**. Click **Add Permission Scheme** and fill in a name
-    and (optional) description.
+   To do this, click the gear icon and select **Issues**. Then click **Permission Schemes**.
+   Click **Add Permission Scheme** and enter a **Name** and, optionally, a **Description**.
     
 1. Once your permission scheme is created, you'll be taken back to the permissions scheme list.
    Locate your new permissions scheme and click **Permissions**. Next to **Administer Projects**, 
