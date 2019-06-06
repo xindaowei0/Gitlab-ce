@@ -40,8 +40,8 @@ We have split this stage in steps so it is easier to follow.
 
      ![Jira add user to group](img/jira_add_user_to_group.png)
      
-   Click **Add selected users** and `gitlab` should appear in the middle box. It 
-   is saved automatically.
+   Click **Add selected users** and `gitlab` should appear in the **Group member(s)** box.
+   This membership is saved automatically.
    
      ![Jira added user to group](img/jira_added_user_to_group.png)
 
