@@ -35,8 +35,8 @@ We have split this stage in steps so it is easier to follow.
      Give it a name and click **Add group**.
 
 1. Add the `gitlab` user to the `gitlab-developers` group by clicking **Edit members**.
-   The `gitlab-developers` group should be listed in the leftmost box as a selected group. Under **Add members to selected group(s)**,
-   enter `gitlab`.
+   The `gitlab-developers` group should be listed in the leftmost box as a selected group.
+   Under **Add members to selected group(s)**, enter `gitlab`.
 
      ![Jira add user to group](img/jira_add_user_to_group.png)
      
