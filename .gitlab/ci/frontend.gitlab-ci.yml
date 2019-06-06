@@ -1,11 +1,18 @@
 .assets-compile-cache: &assets-compile-cache
+  before_script:
+    - "[ -f cache_archives/vendor-ruby.tar ] && tar -xf cache_archives/vendor-ruby.tar"
+    - "[ -f cache_archives/yarn-cache.tar ] && tar -xf cache_archives/yarn-cache.tar"
+    - "[ -f cache_archives/tmp-cache-assets-sprockets.tar ] && mkdir -p tmp/cache/assets && tar -xf cache_archives/tmp-cache-assets-sprockets.tar -C tmp/cache/assets"
   cache:
-    key: "assets-compile:vendor_ruby:.yarn-cache:tmp_cache_assets_sprockets:v5"
+    key: "assets-compile:vendor_ruby:.yarn-cache:tmp_cache_assets_sprockets:v6"
     paths:
-      - vendor/ruby/
-      - .yarn-cache/
-      - tmp/cache/assets/sprockets
+      - cache_archives
     policy: pull-push
+  after_script:
+    - mkdir -p cache_archives
+    - tar -cf cache_archives/vendor-ruby.tar vendor/ruby
+    - tar -cf cache_archives/yarn-cache.tar .yarn-cache
+    - tar -cf cache_archives/tmp-cache-assets-sprockets.tar tmp/cache/assets/sprockets
 
 .use-pg: &use-pg
   services:
