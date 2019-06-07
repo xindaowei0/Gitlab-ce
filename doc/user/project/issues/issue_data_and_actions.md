@@ -25,10 +25,10 @@ Comments and system notes also appear automatically in response to various actio
 - Close issue: close this issue
 - Edit: edit the same fields available when you create an issue.
 
-#### 2. Todos
+#### 2. To Do
 
-- Add a To Do: add that issue to your [GitLab Todo](../../../workflow/todos.md) list
-- Mark as done: mark that issue as done (reflects on the Todo list)
+- Add a To Do: add that issue to your [GitLab To Do](../../../workflow/todos.md) list
+- Mark as done: mark that issue as done (reflects on the To-Do List)
 
 #### 3. Assignee
 
@@ -119,7 +119,7 @@ Read more in the [notifications documentation](https://docs.gitlab.com/ee/workfl
 #### 13. Mentions
 
 - You can mention a user or a group present in your GitLab instance with
-  `@username` or `@groupname` and they will be notified via todos and email, unless
+  `@username` or `@groupname` and they will be notified via To-Do items and email, unless
   they have disabled all notifications in their profile settings.
 - Mentions for yourself (the current logged in user), will be highlighted
   in a different color, allowing you to easily see which comments involve you,

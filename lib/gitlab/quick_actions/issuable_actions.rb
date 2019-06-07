@@ -147,7 +147,7 @@ module Gitlab
         end
 
         desc _('Mark as done')
-        explanation _('Marks todo as done.')
+        explanation _('Marks to do as done.')
         types Issuable
         condition do
           quick_action_target.persisted? &&
