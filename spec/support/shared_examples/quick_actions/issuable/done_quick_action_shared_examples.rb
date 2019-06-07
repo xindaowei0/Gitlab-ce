@@ -97,7 +97,7 @@ shared_examples 'done quick action' do |issuable_type|
       preview_note('/done')
 
       expect(page).not_to have_content '/done'
-      expect(page).to have_content "Marks todo as done."
+      expect(page).to have_content "Marks to do as done."
     end
   end
 end
