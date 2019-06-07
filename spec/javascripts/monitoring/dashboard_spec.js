@@ -49,9 +49,6 @@ describe('Dashboard', () => {
     window.gon = {
       ...window.gon,
       ee: false,
-      features: {
-        grafanaDashboardLink: true,
-      },
     };
 
     store = createStore();
@@ -443,7 +440,6 @@ describe('Dashboard', () => {
 
     describe('without feature flage enabled', () => {
       beforeEach(() => {
-        window.gon.features.grafanaDashboardLink = false;
         component = new DashboardComponent({
           el: document.querySelector('.prometheus-graphs'),
           propsData: {
