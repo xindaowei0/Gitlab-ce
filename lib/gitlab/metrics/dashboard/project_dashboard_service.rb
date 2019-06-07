@@ -16,7 +16,11 @@ module Gitlab
               .map do |filepath|
                 Rails.cache.delete(cache_key(project.id, filepath))
 
-                { path: filepath, default: false }
+                {
+                  path: filepath,
+                  display_name: name_for_path(filepath),
+                  default: false
+                }
               end
           end
 
@@ -26,6 +30,13 @@ module Gitlab
 
           def cache_key(id, dashboard_path)
             "project_#{id}_metrics_dashboard_#{dashboard_path}"
+          end
+
+          # Grabs the filepath after the base directory.
+          def name_for_path(filepath)
+            starting_index = DASHBOARD_ROOT.length + 1
+
+            filepath[starting_index..-1]
           end
         end
 

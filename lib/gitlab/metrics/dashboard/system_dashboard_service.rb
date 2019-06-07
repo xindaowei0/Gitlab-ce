@@ -12,6 +12,7 @@ module Gitlab
           def all_dashboard_paths(_project)
             [{
               path: SYSTEM_DASHBOARD_PATH,
+              display_name: 'Default',
               default: true
             }]
           end
