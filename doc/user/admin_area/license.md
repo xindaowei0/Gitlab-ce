@@ -50,7 +50,7 @@ Otherwise, you can:
 ## Add your license at install time
 
 A license can be automatically imported at install time, by placing a file named
-`Gitlab.gitlab-release` in `/etc/gitlab/` for Omnibus, or `config/` for source installations.
+`Gitlab.gitlab-license` in `/etc/gitlab/` for Omnibus, or `config/` for source installations.
 
 It is also possible to specify a custom location and filename for the license.
 
