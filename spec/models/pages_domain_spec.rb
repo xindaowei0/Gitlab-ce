@@ -356,6 +356,109 @@ describe PagesDomain do
     end
   end
 
+  describe '#user_provided_key' do
+    subject { domain.user_provided_key }
+
+    context 'when certificate is provided by user' do
+      let(:domain) { create(:pages_domain) }
+
+      it 'returns key' do
+        is_expected.to eq(domain.key)
+      end
+    end
+
+    context 'when certificate is provided by gitlab' do
+      let(:domain) { create(:pages_domain, :letsencrypt) }
+
+      it 'returns nil' do
+        is_expected.to be_nil
+      end
+    end
+  end
+
+  describe '#user_provided_key=' do
+    subject { domain.user_provided_key = new_key }
+
+    context 'when current certificate is provided by gitlab' do
+      let(:domain) { create(:pages_domain, :letsencrypt) }
+
+      context 'when key is changed' do
+        let(:new_key) { 'abc' }
+
+        it 'marks cerificate as uploaded by user' do
+          expect do
+            subject
+          end.to change { domain.certificate_source }.from("gitlab_provided").to("user_provided")
+        end
+
+        it 'assignes new certificate' do
+          expect do
+            subject
+          end.to change { domain.key }.to(new_key)
+        end
+      end
+
+      context 'when key is not changed' do
+        let(:new_key) { domain.key }
+
+        it 'does change certificate source' do
+          expect do
+            subject
+          end.not_to change { domain.certificate_source }.from("gitlab_provided")
+        end
+      end
+    end
+
+    context 'when current certificate is provided by user' do
+      let(:domain) { create(:pages_domain) }
+
+      context 'when key is changed' do
+        let(:new_key) { 'abc' }
+
+        it 'assignes new certificate' do
+          expect do
+            subject
+          end.to change { domain.key }.to(new_key)
+        end
+
+        it 'does change certificate source' do
+          expect do
+            subject
+          end.not_to change { domain.certificate_source }.from("user_provided")
+        end
+      end
+
+      context 'when key is not changed' do
+        let(:new_key) { domain.key }
+
+        it 'does change certificate source' do
+          expect do
+            subject
+          end.not_to change { domain.certificate_source }.from("user_provided")
+        end
+      end
+    end
+  end
+
+  describe '#gitlab_provided_key=' do
+    let(:domain) { create(:pages_domain) }
+    let(:new_key) { 'abc' }
+
+    subject { domain.gitlab_provided_key = new_key }
+
+    it 'assignes new certificate' do
+      expect do
+        subject
+      end.to change { domain.key }.to(new_key)
+    end
+
+    it 'changes certificate source to gitlab_provided' do
+      expect do
+        subject
+      end.to change { domain.certificate_source }.from("user_provided").to("gitlab_provided")
+    end
+  end
+
   describe '.for_removal' do
     subject { described_class.for_removal }
 
