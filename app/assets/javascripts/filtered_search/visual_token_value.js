@@ -58,7 +58,7 @@ export default class VisualTokenValue {
     const filteredSearchInput = FilteredSearchContainer.container.querySelector('.filtered-search');
     const { baseEndpoint } = filteredSearchInput.dataset;
     const labelsEndpoint = FilteredSearchVisualTokens.getEndpointWithQueryParams(
-      `${baseEndpoint}/labels.json`,
+      `${baseEndpoint}/-/labels.json`,
       filteredSearchInput.dataset.endpointQueryParams,
     );
 

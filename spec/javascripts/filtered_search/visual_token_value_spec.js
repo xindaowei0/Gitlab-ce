@@ -158,7 +158,7 @@ describe('Filtered Search Visual Tokens', () => {
       filteredSearchInput.dataset.baseEndpoint = dummyEndpoint;
 
       AjaxCache.internalStorage = {};
-      AjaxCache.internalStorage[`${dummyEndpoint}/labels.json`] = labelData;
+      AjaxCache.internalStorage[`${dummyEndpoint}/-/labels.json`] = labelData;
     });
 
     const parseColor = color => {
