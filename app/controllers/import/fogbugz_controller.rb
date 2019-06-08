@@ -100,7 +100,7 @@ class Import::FogbugzController < Import::BaseController
   end
 
   def user_map_params
-    params.permit(users: ['name', 'email', 'gitlab_user'])
+    params.permit(users: %w(name email gitlab_user))
   end
 
   def verify_fogbugz_import_enabled
