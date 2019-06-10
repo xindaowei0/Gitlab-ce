@@ -18,8 +18,13 @@ module Gitlab
 
         # Summary of all known dashboards for the service.
         # @return [Array<Hash>] ex) [{ path: String, default: Boolean }]
-        def all_dashboard_paths(_project)
+        def self.all_dashboard_paths(_project)
           raise NotImplementedError
+        end
+
+        # Returns an un-processed dashboard from the cache.
+        def raw_dashboard
+          Rails.cache.fetch(cache_key) { get_raw_dashboard }
         end
 
         private
@@ -28,17 +33,15 @@ module Gitlab
         def process_dashboard
           Gitlab::Metrics::Dashboard::Processor
             .new(project, params[:environment], raw_dashboard)
-            .process(insert_project_metrics: insert_project_metrics?)
+            .process(
+              insert_project_metrics: insert_project_metrics?,
+              metric_identifiers: metric_identifiers
+            )
         end
 
         # @return [String] Relative filepath of the dashboard yml
         def dashboard_path
           params[:dashboard_path]
-        end
-
-        # Returns an un-processed dashboard from the cache.
-        def raw_dashboard
-          Rails.cache.fetch(cache_key) { get_raw_dashboard }
         end
 
         # @return [Hash] an unmodified dashboard
@@ -53,8 +56,16 @@ module Gitlab
 
         # Determines whether custom metrics should be included
         # in the processed output.
+        # @return [Boolean]
         def insert_project_metrics?
           false
+        end
+
+        # Used to limit dashboard metrics to specific dashboards.
+        # If unspecified, no filtering will occur.
+        # @return [Array, Nil]
+        def metric_identifiers
+          nil
         end
 
         # Checks if dashboard path exists or should be rejected
