@@ -24,7 +24,6 @@ The following table lists examples with step-by-step tutorials that are containe
 |:----------------------------|:---------------------------------------------------------------------------------------------------------------------------|
 | Browser performance testing | [Browser Performance Testing with the Sitespeed.io container](browser_performance.md).                                     |
 | Clojure                     | [Test a Clojure application with GitLab CI/CD](test-clojure-application.md).                                               |
-| Code quality analysis       | [Analyze your project's Code Quality](code_quality.md). **[STARTER]**                                                      |
 | Deployment with `dpl`       | [Using `dpl` as deployment tool](deployment/README.md).                                                                    |
 | Elixir                      | [Testing a Phoenix application with GitLab CI/CD](test_phoenix_app_with_gitlab_ci_cd/index.md).                            |
 | End-to-end testing          | [End-to-end testing with GitLab CI/CD and WebdriverIO](end_to_end_testing_webdriverio/index.md).                           |
@@ -52,16 +51,15 @@ If you want to have customized examples and templates for your own self-managed 
 
 ## Other resources
 
-This section provides further resources to help you get familiar with different aspects of GitLab CI/CD.
-
-NOTE: **Note:**
-These resources may no longer reflect the current state of GitLab CI/CD.
+This section provides further resources to help you get familiar with various uses of GitLab CI/CD.
+Note that older articles and videos may not reflect the state of the latest GitLab release.
 
 ### CI/CD in the cloud
 
 For examples of setting up GitLab CI/CD for cloud-based environments, see:
 
 - [How to set up multi-account AWS SAM deployments with GitLab CI](https://about.gitlab.com/2019/02/04/multi-account-aws-sam-deployments-with-gitlab-ci/)
+- [Automating Kubernetes Deployments with GitLab CI/CD](https://www.youtube.com/watch?v=wEDRfAz6_Uw)
 - [How to autoscale continuous deployment with GitLab Runner on DigitalOcean](https://about.gitlab.com/2018/06/19/autoscale-continuous-deployment-gitlab-runner-digital-ocean/)
 - [How to create a CI/CD pipeline with Auto Deploy to Kubernetes using GitLab and Helm](https://about.gitlab.com/2017/09/21/how-to-create-ci-cd-pipeline-with-autodeploy-to-kubernetes-using-gitlab-and-helm/)
 
@@ -79,7 +77,6 @@ For some examples to help get you started, see:
 
 - [GitLab CI/CD's 2018 highlights](https://about.gitlab.com/2019/01/21/gitlab-ci-cd-features-improvements/)
 - [A beginner's guide to continuous integration](https://about.gitlab.com/2018/01/22/a-beginners-guide-to-continuous-integration/)
-- [Making CI easier with GitLab](https://about.gitlab.com/2017/07/13/making-ci-easier-with-gitlab/)
 
 ### Implementing GitLab CI/CD
 
