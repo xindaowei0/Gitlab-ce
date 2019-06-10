@@ -8,7 +8,7 @@ class AddIndexToMembersInviteEmail < ActiveRecord::Migration[5.1]
 
   # Set this constant to true if this migration requires downtime.
   DOWNTIME = false
-  
+
   disable_ddl_transaction!
 
   def up
