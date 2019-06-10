@@ -36,7 +36,7 @@ The following table lists examples with step-by-step tutorials that are containe
 | PHP with Laravel, Ennvoy    | [Test and deploy Laravel applications with GitLab CI/CD and Envoy](laravel_with_gitlab_and_envoy/index.md).                |
 | Python on Heroku            | [Test and deploy a Python application with GitLab CI/CD](test-and-deploy-python-application-to-heroku.md).                 |
 | Ruby on Heroku              | [Test and deploy a Ruby application with GitLab CI/CD](test-and-deploy-ruby-application-to-heroku.md).                     |
-| Scala                       | [Test and deploy a Scala application to Heroku](test-scala-application.md).                                                |
+| Scala on Heroku             | [Test and deploy a Scala application to Heroku](test-scala-application.md).                                                |
 
 ### Contributing examples
 
