@@ -172,9 +172,9 @@ review-qa-all:
     - gitlab-qa Test::Instance::Any "${QA_IMAGE}" "${CI_ENVIRONMENT_URL}" -- --format RspecJunitFormatter --out tmp/rspec.json
 
 parallel-spec-reports:
+  extends: .dedicated-runner
   dependencies:
     - review-qa-all
-  extends: .dedicated-runner
   image: ruby:2.6-alpine
   services: []
   before_script: []
@@ -191,7 +191,8 @@ parallel-spec-reports:
       - qa/
   script:
     - '[[ -f $NEW_PARALLEL_SPECS_REPORT ]] || echo "{}" > ${NEW_PARALLEL_SPECS_REPORT}'
-    - scripts/merge-reports ${NEW_PARALLEL_SPECS_REPORT} qa/gitlab-qa-run-*/gitlab-*/rspec.json
+    - ls
+    - scripts/merge-reports ${NEW_PARALLEL_SPECS_REPORT} qa/gitlab-qa-run-*/gitlab-*-qa-*/rspec.json
 
 .review-performance-base: &review-performance-base
   <<: *review-qa-base
