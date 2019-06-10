@@ -196,9 +196,12 @@ parallel-spec-reports:
     - ls
     - cd gitlab-qa-run-*
     - ls
+    - cd gitlab-*
+    - ls
     - cd ..
     - cd ..
-    - cat qa/gitlab-qa-run-*/gitlab-*/rspec.json > ${NEW_PARALLEL_SPECS_REPORT}
+    - cd ..
+    - cat qa/gitlab-qa-run-*/**/rspec.json > ${NEW_PARALLEL_SPECS_REPORT}
 
 .review-performance-base: &review-performance-base
   <<: *review-qa-base
