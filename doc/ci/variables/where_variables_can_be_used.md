@@ -89,6 +89,11 @@ Supported:
   - In `script`, it will work in the following lines of `script`.
   - In `after_script`, it will work in following lines of `after_script`.
 
+CAUTION: **Please notice the specific case of `after_script`**. As it is clearly stated above, `after_script`,
+in case of the variables defined as part of the script, may use only variables defined earlier in `after_script`.
+Variables from `before_script` and `script` **will be not available** because `after_script` [is executed in a
+separated shell context](https://docs.gitlab.com/ee/ci/yaml/README.html#before_script-and-after_script).
+
 ## Persisted variables
 
 NOTE: **Note:**

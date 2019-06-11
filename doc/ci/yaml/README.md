@@ -220,6 +220,16 @@ The `after_script` is run separately. The current working directory is set back 
 default. Depending on the executor, changes done outside of the working tree might
 not be visible, e.g. software installed in the `before_script`.
 
+CAUTION: **Remember: `before_script` and `script` are concatenated and executed together as one script
+in one shell context**. Of course `before_script` may be defined globally or on job level, when the
+second one overwrites the first one. But finally GitLab will concatenate both scripts computed for the
+job and executed them as one.
+
+CAUTION: **Remember: `after_script` is executed in a separated, fresh shell context.** It means that it will
+not contain any shell changes prepared in `before_script` or `script`, like command aliases or variables
+defined in script, will be not available! Depending on used executor it may also not have the changes added
+_globally_ like packages installation etc.
+
 It's possible to overwrite the globally defined `before_script` and `after_script`
 if you set it per-job:
 
