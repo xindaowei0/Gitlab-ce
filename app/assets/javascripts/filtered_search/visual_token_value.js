@@ -56,7 +56,7 @@ export default class VisualTokenValue {
   updateLabelTokenColor(tokenValueContainer) {
     const { tokenValue } = this;
     const filteredSearchInput = FilteredSearchContainer.container.querySelector('.filtered-search');
-    const { baseEndpoint, labelsEndpoint, milestonesEndpoint } = filteredSearchInput.dataset;
+    const { labelsEndpoint } = filteredSearchInput.dataset;
     const labelsEndpointWithParams = FilteredSearchVisualTokens.getEndpointWithQueryParams(
       `${labelsEndpoint}.json`,
       filteredSearchInput.dataset.endpointQueryParams,

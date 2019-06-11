@@ -149,7 +149,7 @@ describe SearchHelper do
       it 'includes dashboard endpoints' do
         expect(search_filter_input_options('')[:data]['base-endpoint']).to eq("/dashboard")
         expect(search_filter_input_options('')[:data]['labels-endpoint']).to eq(dashboard_labels_path)
-        expect(search_filter_input_options('')[:data]['miletones-endpoint']).to eq(dashboard_milestones_path)
+        expect(search_filter_input_options('')[:data]['milestones-endpoint']).to eq(dashboard_milestones_path)
       end
     end
   end
