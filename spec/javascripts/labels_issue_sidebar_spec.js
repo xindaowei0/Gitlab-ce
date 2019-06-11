@@ -26,7 +26,7 @@ describe('Issue dropdown sidebar', () => {
     new IssuableContext('{"id":1,"name":"Administrator","username":"root"}');
     new LabelsSelect();
 
-    mock.onGet('/root/test/-/labels.json').reply(() => {
+    mock.onGet('/root/test/labels.json').reply(() => {
       const labels = Array(10)
         .fill()
         .map((_, i) => ({
