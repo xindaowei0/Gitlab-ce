@@ -169,7 +169,7 @@ review-qa-all:
   script:
     - export KNAPSACK_REPORT_PATH=knapsack/${CI_PROJECT_NAME}/review-qa-all_master_report.json
     - export KNAPSACK_TEST_FILE_PATTERN=qa/specs/features/**/*_spec.rb
-    - gitlab-qa Test::Instance::Any "${QA_IMAGE}" "${CI_ENVIRONMENT_URL}" -- --format RspecJunitFormatter --out tmp/rspec.xml
+    - gitlab-qa Test::Instance::Any "${QA_IMAGE}" "${CI_ENVIRONMENT_URL}" -- --format RspecJunitFormatter --out tmp/rspec.log
 
 parallel-spec-reports:
   extends: .dedicated-runner
@@ -181,27 +181,17 @@ parallel-spec-reports:
   variables:
     SETUP_DB: "false"
     USE_BUNDLE_INSTALL: "false"
-    NEW_PARALLEL_SPECS_REPORT: qa/report-new.xml
+    NEW_PARALLEL_SPECS_REPORT: qa/report-new.log
   stage: post-test
   allow_failure: true
   retry: 0
   artifacts:
     expire_in: 3d
     paths:
-      - qa/
+      - qa/report-new.log
   script:
     - '[[ -f $NEW_PARALLEL_SPECS_REPORT ]] || echo "{}" > ${NEW_PARALLEL_SPECS_REPORT}'
-    - ls
-    - cd qa
-    - ls
-    - cd gitlab-qa-run-*
-    - ls
-    - cd gitlab-*
-    - ls
-    - cd ..
-    - cd ..
-    - cd ..
-    - cat qa/gitlab-qa-run-*/**/rspec.xml > ${NEW_PARALLEL_SPECS_REPORT}
+    - cat qa/gitlab-qa-run-*/**/rspec.log > ${NEW_PARALLEL_SPECS_REPORT}
 
 .review-performance-base: &review-performance-base
   <<: *review-qa-base
