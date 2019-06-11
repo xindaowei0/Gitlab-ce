@@ -189,6 +189,8 @@ parallel-spec-reports:
     expire_in: 3d
     paths:
       - qa/report-new.log
+    reports:
+      junit: qa/report-new.log
   script:
     - '[[ -f $NEW_PARALLEL_SPECS_REPORT ]] || echo "{}" > ${NEW_PARALLEL_SPECS_REPORT}'
     - cat qa/gitlab-qa-run-*/**/rspec.log > ${NEW_PARALLEL_SPECS_REPORT}
