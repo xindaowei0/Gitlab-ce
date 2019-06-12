@@ -8,18 +8,40 @@ module Gitlab
       class BaseService < ::BaseService
         DASHBOARD_LAYOUT_ERROR = Gitlab::Metrics::Dashboard::Stages::BaseStage::DashboardLayoutError
 
+        class << self
+          # Summary of all known dashboards for the service.
+          # @return [Array<Hash>] ex) [{ path: String, default: Boolean }]
+          def all_dashboard_paths(_project)
+            raise NotImplementedError
+          end
+
+          private
+
+          # Represents a dashboard as an object with
+          # descriptive attributes
+          # @return [Hash]
+          def serialize_dashboard(filepath, is_default = false)
+            {
+              path: filepath,
+              display_name: name_for_path(filepath),
+              default: is_default
+            }
+          end
+
+          # Designates a name for the dashboard; To be
+          # presented in the dashboard selection UI
+          # @return [String]
+          def name_for_path
+            raise NotImplementedError
+          end
+        end
+
         def get_dashboard
           return error("#{dashboard_path} could not be found.", :not_found) unless path_available?
 
           success(dashboard: process_dashboard)
         rescue DASHBOARD_LAYOUT_ERROR => e
           error(e.message, :unprocessable_entity)
-        end
-
-        # Summary of all known dashboards for the service.
-        # @return [Array<Hash>] ex) [{ path: String, default: Boolean }]
-        def all_dashboard_paths(_project)
-          raise NotImplementedError
         end
 
         private
