@@ -408,17 +408,15 @@ Or open and close brackets:
 OU=Gitlab (Inc),DC=gitlab,DC=com
 ```
 
-These characters needs to be escaped as documented in [RFC 4515](https://tools.ietf.org/search/rfc4515).
+These characters need to be escaped as documented in [RFC 4515](https://tools.ietf.org/search/rfc4515).
 
-Due to the way the string is parsed, some special characters need to be converted
-to hex and `\\5C\\` (`5C` = `\` in hex) added before it.
-As an example the above DN would look like
+For example, the comma would be escaped with `\2C`:
 
 ```
-OU=GitLab\\5C\\2C Inc,DC=gitlab,DC=com
+OU=GitLab\2C Inc,DC=gitlab,DC=com
 ```
 
-Other characters, like the brackets, don't require the slash to be converted to hex:
+And the open and close brackets would be escaped with `\28` and `\29`, respectively:
 
 ```
 OU=Gitlab \28Inc\29,DC=gitlab,DC=com
