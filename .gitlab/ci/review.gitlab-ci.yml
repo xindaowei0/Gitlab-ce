@@ -186,14 +186,13 @@ parallel-spec-reports:
   allow_failure: true
   retry: 0
   artifacts:
-    expire_in: 3d
     paths:
       - qa/report-new.html
     reports:
       junit: qa/gitlab-qa-run-*/**/rspec-*.xml
   script:
     - '[[ -f $NEW_PARALLEL_SPECS_REPORT ]] || echo "{}" > ${NEW_PARALLEL_SPECS_REPORT}'
-    - cat qa/gitlab-qa-run-*/**/rspec.html > ${NEW_PARALLEL_SPECS_REPORT}
+    - scripts/merge-html-reports ${NEW_PARALLEL_SPECS_REPORT} qa/gitlab-qa-run-*/**/rspec.html
 
 .review-performance-base: &review-performance-base
   <<: *review-qa-base
