@@ -10,7 +10,7 @@ import axios from '~/lib/utils/axios_utils';
 
 function updateIssue(url, { move_before_id, move_after_id }) {
   return axios
-    .put(`${url}/reorder.json`, {
+    .put(`${url}/reorder`, {
       confidential: false,
       move_before_id,
       move_after_id,
