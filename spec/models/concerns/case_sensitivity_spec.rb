@@ -17,14 +17,18 @@ describe CaseSensitivity do
 
     it 'finds a single instance by a single attribute regardless of case' do
       expect(model.iwhere(path: 'MODEL-1')).to contain_exactly(model_1)
+      expect(model.iwhere(namespaces: { path: 'MODEL-1' })).to contain_exactly(model_1)
     end
 
     it 'finds multiple instances by a single attribute regardless of case' do
       expect(model.iwhere(path: %w(MODEL-1 model-2))).to contain_exactly(model_1, model_2)
+      expect(model.iwhere(namespaces: { path: %w(MODEL-1 model-2) })).to contain_exactly(model_1, model_2)
     end
 
     it 'finds instances by multiple attributes' do
       expect(model.iwhere(path: %w(MODEL-1 model-2), name: 'model 1'))
+        .to contain_exactly(model_1)
+      expect(model.iwhere(namespaces: { path: %w(MODEL-1 model-2), name: 'model 1' }))
         .to contain_exactly(model_1)
     end
 

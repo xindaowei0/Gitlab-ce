@@ -5,10 +5,11 @@ require 'spec_helper'
 describe Gitlab::UserExtractor do
   let(:text) do
     <<~TXT
-    This is a long texth that mentions some users.
+    This is a long text that mentions some users.
     @user-1, @user-2 and user@gitlab.org take a walk in the park.
     There they meet @user-4 that was out with other-user@gitlab.org.
-    @user-1 thought it was late, so went home straight away
+    @user-1 thought it was late, so went home straight away not to
+    run into a @dangerous group of people
     TXT
   end
   subject(:extractor) { described_class.new(text) }
@@ -47,7 +48,11 @@ describe Gitlab::UserExtractor do
         user_4 = create(:user, username: "USER-4")
         user_email = create(:user, email: 'user@gitlab.org')
 
-        expect(extractor.users).to contain_exactly(user_1, user_4, user_email)
+        user_from_group = create(:user)
+        group = create(:group, path: 'Dangerous')
+        group.add_developer(user_from_group)
+
+        expect(extractor.users).to contain_exactly(user_1, user_4, user_email, user_from_group)
       end
     end
   end
@@ -58,7 +63,9 @@ describe Gitlab::UserExtractor do
     end
 
     it 'includes all mentioned usernames' do
-      expect(extractor.matches[:usernames]).to contain_exactly('user-1', 'user-2', 'user-4')
+      expect(extractor.matches[:usernames]).to contain_exactly(
+        'user-1', 'user-2', 'user-4', 'dangerous'
+      )
     end
 
     context 'input has no matching e-mail or usernames' do
@@ -72,7 +79,9 @@ describe Gitlab::UserExtractor do
 
   describe '#references' do
     it 'includes all user-references once' do
-      expect(extractor.references).to contain_exactly('user-1', 'user-2', 'user@gitlab.org', 'user-4', 'other-user@gitlab.org')
+      expect(extractor.references).to contain_exactly(
+        'user-1', 'user-2', 'user@gitlab.org', 'user-4', 'other-user@gitlab.org', 'dangerous'
+      )
     end
   end
 end

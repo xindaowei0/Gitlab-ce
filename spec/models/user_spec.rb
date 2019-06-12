@@ -521,6 +521,31 @@ describe User do
           .to contain_exactly(user)
       end
     end
+
+    describe '.by_group' do
+      it 'finds users regardless of the case passed' do
+        group = create(:group, path: 'CaMeLcAsEd')
+        group2 = create(:group, path: 'UPPERCASE')
+
+        user = create(:user)
+        user2 = create(:user)
+
+        group.add_developer(user)
+        group2.add_guest(user2)
+
+        expect(described_class.by_group(%w(CAMELCASED uppercase)))
+          .to contain_exactly(user, user2)
+      end
+
+      it 'finds a single user regardless of the case passed' do
+        group = create(:group, path: 'CaMeLcAsEd')
+        user = create(:user)
+        group.add_reporter(user)
+
+        expect(described_class.by_group('CAMELCASED'))
+          .to contain_exactly(user)
+      end
+    end
   end
 
   describe "Respond to" do

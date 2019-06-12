@@ -49,6 +49,7 @@ module Gitlab
 
       relations << User.by_any_email(emails) if emails.any?
       relations << User.by_username(usernames) if usernames.any?
+      relations << User.by_group(usernames) if usernames.any?
 
       relations
     end

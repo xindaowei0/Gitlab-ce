@@ -9,26 +9,30 @@ module CaseSensitivity
     #
     # Unlike other ActiveRecord methods this method only operates on a Hash.
     def iwhere(params)
-      criteria = self
+      iwhere_for(self, arel_table, params)
+    end
 
+    private
+
+    def iwhere_for(criteria, table, params)
       params.each do |key, value|
         criteria = case value
+                   when Hash
+                     iwhere_for(criteria, Arel::Table.new(key), value)
                    when Array
-                     criteria.where(value_in(key, value))
+                     criteria.where(value_in(table[key], value))
                    else
-                     criteria.where(value_equal(key, value))
+                     criteria.where(value_equal(table[key], value))
                    end
       end
 
       criteria
     end
 
-    private
-
     def value_equal(column, value)
       lower_value = lower_value(value)
 
-      lower_column(arel_table[column]).eq(lower_value).to_sql
+      lower_column(column).eq(lower_value).to_sql
     end
 
     def value_in(column, values)
@@ -36,7 +40,7 @@ module CaseSensitivity
         lower_value(value)
       end
 
-      lower_column(arel_table[column]).in(lower_values).to_sql
+      lower_column(column).in(lower_values).to_sql
     end
 
     def lower_value(value)
