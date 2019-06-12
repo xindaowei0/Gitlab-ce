@@ -396,13 +396,15 @@ omniauth-ldap.
 
 ### Escaping special characters
 
-If the `user_filter` DN contains special characters. For example, a comma:
+If the `user_filter` DN contains special characters. For example:
+
+- A comma:
 
 ```
 OU=GitLab, Inc,DC=gitlab,DC=com
 ```
 
-Or open and close brackets:
+- Open and close brackets:
 
 ```
 OU=Gitlab (Inc),DC=gitlab,DC=com
@@ -410,13 +412,13 @@ OU=Gitlab (Inc),DC=gitlab,DC=com
 
 These characters need to be escaped as documented in [RFC 4515](https://tools.ietf.org/search/rfc4515).
 
-For example, the comma would be escaped with `\2C`:
+- The comma would be escaped with `\2C`:
 
 ```
 OU=GitLab\2C Inc,DC=gitlab,DC=com
 ```
 
-And the open and close brackets would be escaped with `\28` and `\29`, respectively:
+- The open and close brackets would be escaped with `\28` and `\29`, respectively:
 
 ```
 OU=Gitlab \28Inc\29,DC=gitlab,DC=com
