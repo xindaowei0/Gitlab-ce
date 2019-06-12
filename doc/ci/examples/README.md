@@ -69,7 +69,6 @@ See also the following video overviews:
 - [Containers, Schedulers, and GitLab CI](https://www.youtube.com/watch?v=d-9awBxEbvQ).
 - [Deploying to IBM Cloud with GitLab CI/CD](https://www.youtube.com/watch?v=6ZF4vgKMd-g).
 
-
 ### Customer stories
 
 For some customer experiences with GitLab CI/CD, see:
