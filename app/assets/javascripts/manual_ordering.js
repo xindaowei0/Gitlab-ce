@@ -10,7 +10,7 @@ import axios from '~/lib/utils/axios_utils';
 
 function updateIssue(url, { move_before_id, move_after_id }) {
   return axios
-    .put(url, {
+    .put(`${url}/reorder.json`, {
       confidential: false,
       move_before_id,
       move_after_id,
@@ -21,7 +21,10 @@ function updateIssue(url, { move_before_id, move_after_id }) {
 }
 
 export default function initManualOrdering() {
-  if (getParameterByName('sort') !== 'relative_position' || !gon.features.manualSorting) {
+  if (
+    getParameterByName('sort') !== 'relative_position' ||
+    !(gon.features && gon.features.manualSorting)
+  ) {
     return;
   }
 
