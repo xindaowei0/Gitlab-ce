@@ -10,6 +10,7 @@ module Commits
 
       @start_project = params[:start_project] || @project
       @start_branch = params[:start_branch]
+      @start_sha = params[:start_sha]
       @branch_name = params[:branch_name]
       @force = params[:force] || false
     end
@@ -40,7 +41,7 @@ module Commits
     end
 
     def different_branch?
-      @start_branch != @branch_name || @start_project != @project
+      @start_project != @project || @start_branch != @branch_name || @start_sha
     end
 
     def force?
@@ -49,7 +50,8 @@ module Commits
 
     def validate!
       validate_permissions!
-      validate_on_branch!
+      validate_on_branch! if @start_branch
+      validate_commit_existence! if @start_sha
       validate_branch_existence!
 
       validate_new_branch_name! if different_branch?
@@ -66,6 +68,12 @@ module Commits
     def validate_on_branch!
       if !@start_project.empty_repo? && !@start_project.repository.branch_exists?(@start_branch)
         raise_error('You can only create or edit files when you are on a branch')
+      end
+    end
+
+    def validate_commit_existence!
+      unless @start_project.repository.commit(@start_sha)
+        raise_error("The start commit '#{@start_sha}' does not exist in '#{@start_project.full_path}'")
       end
     end
 
