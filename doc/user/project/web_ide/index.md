@@ -231,6 +231,52 @@ While the terminal is running, it can be stopped by clicking **Stop Terminal**.
 This will disconnect the terminal and stop the runner's terminal job. From here,
 click **Restart Terminal** to start a new terminal session.
 
+### File syncing
+
+NOTE: **Note:** Only file changes in the Web IDE are synced to the terminal.
+Cahnges made in the terminal are **not** synced to the Web IDE.
+
+[If configured](#configuration_for_file_syncing), file changes in the Web IDE will
+automatically sync to a running terminal's project directory (in `$CI_PROJECT_DIR`)
+whenever the user:
+
+- Presses <kbd>Ctrl</kbd> + <kbd>S</kbd> (or <kbd>Cmd</kbd> + <kbd>S</kbd> on Mac), while focused on the file editor.
+- Changes focus to an element outside the file editor.
+
+### Configuration for File Syncing
+
+NOTE: **Note:** This feature is only available for kubernetes runners.
+
+To enable file syncing from the Web IDE to a running interactive terminal, the 
+`.gitlab/.gitlab-webide.yml` needs to have a `webide-file-sync` service configured.
+
+Here is an example `.gitlab/.gitlab-webide.yml` for a Node JS project which uses 
+this service:
+
+```yaml
+terminal:
+  image: 
+    name: node:10-alpine
+  services:
+    - name: registry.gitlab.com/gitlab-org/webide-file-sync:latest
+      alias: webide-file-sync
+      entrypoint: ["/bin/sh"]
+      command: ["-c", "sleep 5 && ./webide-file-sync -project-dir $CI_PROJECT_DIR"]
+      ports:
+        - number: 3000
+```
+
+Please note:
+- The `webide-file-sync` is a separate service 
+  [maintained by GitLab](https://gitlab.com/gitlab-org/webide-file-sync).
+- While in beta, this service should sleep before starting the command. See 
+  [this issue](https://gitlab.com/gitlab-org/webide-file-sync/issues/7) for details.
+
+If all is configured correctly, then the Web IDE will show a **Terminal** status in the 
+status bar. 
+
+![Web IDE Client Side Evaluation](img/terminal_status.png)
+
 ### Limitations
 
 Interactive Terminals is in a beta phase and will continue to be improved upon in upcoming 
