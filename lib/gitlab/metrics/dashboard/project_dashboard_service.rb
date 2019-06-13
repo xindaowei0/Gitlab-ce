@@ -34,9 +34,7 @@ module Gitlab
 
           # Grabs the filepath after the base directory.
           def name_for_path(filepath)
-            starting_index = DASHBOARD_ROOT.length + 1
-
-            filepath[starting_index..-1]
+            filepath.delete_prefix("#{DASHBOARD_ROOT}/")
           end
         end
 
