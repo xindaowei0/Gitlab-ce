@@ -43,5 +43,11 @@ describe PagesDomainSslRenewalWorker do
 
       include_examples 'does nothing'
     end
+
+    context 'when domain is disabled' do
+      let(:domain) { create(:pages_domain, :disabled) }
+
+      include_examples 'does nothing'
+    end
   end
 end
