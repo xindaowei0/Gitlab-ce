@@ -180,17 +180,19 @@ parallel-spec-reports:
   before_script: []
   variables:
     SETUP_DB: "false"
-    USE_BUNDLE_INSTALL: "false"
     NEW_PARALLEL_SPECS_REPORT: qa/report-new.html
   stage: post-test
   allow_failure: true
   retry: 0
   artifacts:
+    when: always
     paths:
       - qa/report-new.html
     reports:
       junit: qa/gitlab-qa-run-*/**/rspec-*.xml
   script:
+    - apk add --update build-base libxml2-dev libxslt-dev postgresql-dev && rm -rf /var/cache/apk/*
+    - gem install nokogiri -- --use-system-libraries
     - '[[ -f $NEW_PARALLEL_SPECS_REPORT ]] || echo "{}" > ${NEW_PARALLEL_SPECS_REPORT}'
     - scripts/merge-html-reports ${NEW_PARALLEL_SPECS_REPORT} qa/gitlab-qa-run-*/**/rspec.html
 
