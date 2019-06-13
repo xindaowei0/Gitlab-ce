@@ -15,7 +15,12 @@ module Gitlab
               .list_files_for(DASHBOARD_ROOT)
               .map do |filepath|
                 Rails.cache.delete(cache_key(project.id, filepath))
-                serialize_dashboard(filepath)
+
+                {
+                  path: filepath,
+                  display_name: name_for_path(filepath),
+                  default: false
+                }
               end
           end
 
@@ -27,11 +32,11 @@ module Gitlab
             "project_#{id}_metrics_dashboard_#{dashboard_path}"
           end
 
-          private
-
           # Grabs the filepath after the base directory.
           def name_for_path(filepath)
-            filepath.delete_prefix("#{DASHBOARD_ROOT}/")
+            starting_index = DASHBOARD_ROOT.length + 1
+
+            filepath[starting_index..-1]
           end
         end
 

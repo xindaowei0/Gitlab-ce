@@ -10,17 +10,15 @@ module Gitlab
 
         class << self
           def all_dashboard_paths(_project)
-            [serialize_dashboard(SYSTEM_DASHBOARD_PATH, true)]
+            [{
+              path: SYSTEM_DASHBOARD_PATH,
+              display_name: 'Default',
+              default: true
+            }]
           end
 
           def system_dashboard?(filepath)
             filepath == SYSTEM_DASHBOARD_PATH
-          end
-
-          private
-
-          def name_for_path(_filepath)
-            'Default'
           end
         end
 
