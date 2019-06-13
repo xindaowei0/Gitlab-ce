@@ -163,9 +163,7 @@ module API
       post do
         authenticated_as_admin!
 
-        params = declared_params(include_missing: false)
-        user = ::Users::CreateService.new(current_user, params).execute(skip_authorization: true)
-
+        user = ::Users::CreateService.new(current_user, post_params).execute(skip_authorization: true)
         if user.persisted?
           present user, with: Entities::UserPublic, current_user: current_user
         else
@@ -208,23 +206,21 @@ module API
             User.by_username(params[:username])
                 .where.not(id: user.id).count > 0
 
-        user_params = declared_params(include_missing: false)
-        identity_attrs = user_params.slice(:provider, :extern_uid)
-
-        if identity_attrs.any?
-          identity = user.identities.find_by(provider: identity_attrs[:provider])
+        if identity_put_params.any?
+          identity = find_identity(user)
 
           if identity
-            identity.update(identity_attrs)
+            identity.update(identity_put_params)
           else
-            identity = user.identities.build(identity_attrs)
+            identity = user.identities.build(identity_put_params)
             identity.save
           end
+
         end
 
-        user_params[:password_expires_at] = Time.now if user_params[:password].present?
+        user_put_params[:password_expires_at] = Time.now if user_put_params[:password].present?
 
-        result = ::Users::UpdateService.new(current_user, user_params.except(:extern_uid, :provider).merge(user: user)).execute
+        result = ::Users::UpdateService.new(current_user, user_put_params.except(*identity_attributes).merge(user: user)).execute
 
         if result[:status] == :success
           present user, with: Entities::UserPublic, current_user: current_user
