@@ -179,7 +179,7 @@ There can be multiple facets of the impact. The below is a guideline.
 
 | Label | Meaning           | Functionality                                         | Affected Customers/Users                                             | GitLab.com Availability                            | Performance Degradation      |
 |-------|-------------------|-------------------------------------------------------|----------------------------------------------------------------------|----------------------------------------------------|------------------------------|
-| ~S1   | Blocker           | Unusable feature with no workaround                   | >50% users affected (possible company extinction level event)        | Outage, Significant impact on all of GitLab.com            |                              |
+| ~S1   | Blocker           | Unusable feature with no workaround, user is blocked  | >50% users affected (possible company extinction level event)        | Outage, Significant impact on all of GitLab.com    |                              |
 | ~S2   | Critical Severity | Broken Feature, workaround too complex & unacceptable | Many users or multiple paid customers affected (but not apocalyptic) | Significant impact on large portions of GitLab.com | Degradation is guaranteed to occur in the near future |
 | ~S3   | Major Severity    | Broken feature with an acceptable workaround          | A few users or a single paid customer affected                       | Limited impact on important portions of GitLab.com | Degradation is likely to occur in the near future     |
 | ~S4   | Low Severity      | Functionality inconvenience or cosmetic issue         | No paid users/customer affected, or expected to in the near future   | Minor impact on GitLab.com                         | Degradation _may_ occur but it's not likely           |
@@ -194,7 +194,8 @@ If a bug seems to fall between two severity labels, assign it to the higher-seve
   * Cannot submit changes through the web IDE but the commandline works.
   * A status widget on the merge request page is not working but information can be seen in the test pipeline page.
 * Example(s) of ~S3
-  * Can create merge requests only from the Merge Requests page, not through the Issue page.
+  * Can create merge requests only from the Merge Requests list view, not from an Issue page.
+  * Status is not updated in real time and needs a page refresh.
 * Example(s) of ~S4
   * Label colors are incorrect.
   * UI elements are not fully aligned.
