@@ -156,7 +156,11 @@ After adding Review Apps to your workflow, you follow the branched Git flow. Tha
 
 ### Review Toolbar
 
-The Review Toolbar can be added to a Review App to make it easier to post comments directly from the app back to the merge request that spawned the Review App.
+The Review Toolbar can be added to a Review App to make it possible to post comments
+directly from the app back to the merge request that spawned the Review App.
+
+For example, a form like the following can be made to post the contents of the 
+text field into the discussion thread of a merge request:
 
 ![feedback form](img/toolbar_feeback_form.png)
 
