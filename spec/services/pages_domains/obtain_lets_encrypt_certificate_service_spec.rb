@@ -8,6 +8,12 @@ describe PagesDomains::ObtainLetsEncryptCertificateService do
   let(:pages_domain) { create(:pages_domain, :without_certificate, :without_key) }
   let(:service) { described_class.new(pages_domain) }
 
+  around do |example|
+    Sidekiq::Testing.fake! do
+      example.run
+    end
+  end
+
   before do
     stub_lets_encrypt_settings
   end
@@ -34,10 +40,12 @@ describe PagesDomains::ObtainLetsEncryptCertificateService do
   end
 
   context 'when there is no acme order' do
-    it 'creates acme order' do
+    it 'creates acme order and schedules next step' do
       expect_to_create_acme_challenge
 
-      service.execute
+      expect do
+        service.execute
+      end.to change(PagesDomainSslRenewalWorker.jobs, :size).by(1)
     end
   end
 
@@ -82,10 +90,12 @@ describe PagesDomains::ObtainLetsEncryptCertificateService do
       stub_lets_encrypt_order(existing_order.url, 'ready')
     end
 
-    it 'request certificate' do
+    it 'request certificate and schedules next step' do
       expect(api_order).to receive(:request_certificate).and_call_original
 
-      service.execute
+      expect do
+        service.execute
+      end.to change(PagesDomainSslRenewalWorker.jobs, :size).by(1)
     end
   end
 
