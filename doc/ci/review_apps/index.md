@@ -166,7 +166,7 @@ text field into the discussion thread of a merge request:
 
 #### Using the Toolbar
 
-To use the toolbar, you will need a [personal access token](https://docs.gitlab.com/ee/user/profile/personal_access_tokens.html) with the [API scope](https://docs.gitlab.com/ee/user/profile/personal_access_tokens.html#limiting-scopes-of-a-personal-access-token).
+To use the toolbar, you will need a [personal access token](../../user/profile/personal_access_tokens.md) with the [API scope](../../user/profile/personal_access_tokens.md#limiting-scopes-of-a-personal-access-token).
 
 Comments can make use of all the markdown annotations available in merge request comment boxes.
 
