@@ -166,7 +166,7 @@ If you still need to run tests during `mvn install`, add `-DskipTests=false` to
 `MAVEN_CLI_OPTS`.
 
 ### Selecting the version of Python
-
+> [Introduced](https://gitlab.com/gitlab-org/security-products/license-management/merge_requests/36) in GitLab Ultimate 12.0.
 License Management uses Python 2.7 and pip 10.0 by default.
 If your project requires Python 3, you can switch to Python 3.5 and pip 19.1
 by setting the `LM_PYTHON_VERSION` environment variable to `3`.
