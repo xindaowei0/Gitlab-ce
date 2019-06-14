@@ -64,6 +64,7 @@ export default {
   mounted() {
     this.renderGFM();
     this.updateTaskStatusText();
+    console.log('hello');
   },
   methods: {
     renderGFM() {
@@ -141,6 +142,7 @@ export default {
         'issue-realtime-trigger-pulse': pulseAnimation,
       }"
       class="md"
+      :style="{ backgroundColor: 'grey' }"
       v-html="descriptionHtml"
     ></div>
     <textarea
