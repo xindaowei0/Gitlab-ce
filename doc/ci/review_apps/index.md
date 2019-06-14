@@ -173,7 +173,9 @@ available in merge request comment boxes.
 
 #### Configuring the Toolbar
 
-The toolbar is served through a script injected into the pages in your Review App. The base script to be included can be found by clicking the Review button in the Review App footer in the MR.
+The toolbar is served through a script you add to pages in your Review App. 
+The contents of the script can be found by clicking the **Review** button in the 
+Review App footer in the MR.
 
 ![review button](img/review_button.png)
 ![review modal](img/review_modal.png)
