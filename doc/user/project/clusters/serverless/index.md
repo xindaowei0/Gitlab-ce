@@ -86,7 +86,7 @@ on a given project but not both. The current implementation makes use of a `serv
 ## Using an existing installation of Knative
 
 NOTE: **Note:**
-The minimum recommended cluster size to run Knative is 3-nodes, 6 vCPUs, and 22.50 GB memory. **RBAC must be enabled.**
+The "invocations" monitoring feature of GitLab serverless will not work when adding an existing installation of Knative.
 
 It is also possible to use GitLab Serverless with an existing Kubernetes cluster which already has Knative installed.
 Simply follow the steps to [add an existing Kubernetes cluster](https://docs.gitlab.com/ee/user/project/clusters/#adding-an-existing-kubernetes-cluster)
