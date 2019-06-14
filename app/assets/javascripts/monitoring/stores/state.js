@@ -11,6 +11,7 @@ export default () => ({
   multipleDashboardsEnabled: false,
   emptyState: 'gettingStarted',
   showEmptyState: true,
+  showErrorBanner: true,
   groups: [],
   deploymentData: [],
   environments: [],
