@@ -180,7 +180,11 @@ Review App footer in the MR.
 ![review button](img/review_button.png)
 ![review modal](img/review_modal.png)
 
-The base script hardcodes the project and merge request ids. You may want to consider using features of your programming language to use environment variables or another means to inject these at runtime. (And keep your eyes peeled for new features to make it even easier in upcoming releases!)
+The base script hardcodes the project and merge request IDs. You may want to consider
+using features of your programming language to use environment variables or another
+means to inject these at runtime. 
+
+Future enhancements will make this process even easier.
 
 ## Limitations
 
