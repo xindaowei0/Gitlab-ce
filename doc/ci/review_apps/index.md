@@ -168,7 +168,8 @@ text field into the discussion thread of a merge request:
 
 To use the toolbar, you will need a [personal access token](../../user/profile/personal_access_tokens.md) with the [API scope](../../user/profile/personal_access_tokens.md#limiting-scopes-of-a-personal-access-token).
 
-Comments can make use of all the markdown annotations available in merge request comment boxes.
+Comments can make use of all the [Markdown annotations](../../user/markdown.md)
+available in merge request comment boxes.
 
 #### Configuring the Toolbar
 
