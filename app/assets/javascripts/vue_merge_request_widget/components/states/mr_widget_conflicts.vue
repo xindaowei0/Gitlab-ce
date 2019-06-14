@@ -75,7 +75,8 @@ export default {
       <span v-if="mr.shouldBeRebased" class="bold">
         {{
           s__(`mrWidget|Fast-forward merge is not possible.
-To merge this request, first rebase locally.`)
+          Conflict free rebase is not possible.
+          To merge this request, first rebase locally.`)
         }}
       </span>
       <template v-else>
