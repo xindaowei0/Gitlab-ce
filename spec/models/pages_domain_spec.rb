@@ -487,8 +487,8 @@ describe PagesDomain do
     end
   end
 
-  describe '.needs_ssl_renewal' do
-    subject { described_class.needs_ssl_renewal }
+  describe '.need_auto_ssl_renewal' do
+    subject { described_class.need_auto_ssl_renewal }
 
     let!(:domain_with_user_provided_certificate) { create(:pages_domain) }
     let!(:domain_with_expired_user_provided_certificate) do

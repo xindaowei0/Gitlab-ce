@@ -9,7 +9,7 @@ class AddPagesDomainsSslRenewIndex < ActiveRecord::Migration[5.1]
   # Set this constant to true if this migration requires downtime.
   DOWNTIME = false
 
-  INDEX_NAME = 'index_pages_domains_needs_ssl_renewal'
+  INDEX_NAME = 'index_pages_domains_need_auto_ssl_renewal'
 
   disable_ddl_transaction!
 

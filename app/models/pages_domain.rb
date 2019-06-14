@@ -42,7 +42,7 @@ class PagesDomain < ApplicationRecord
     where(verified_at.eq(nil).or(enabled_until.eq(nil).or(enabled_until.lt(threshold))))
   end
 
-  scope :needs_ssl_renewal, -> do
+  scope :need_auto_ssl_renewal, -> do
     expiring = where("certificate_valid_not_after is NULL").or(
       where("certificate_valid_not_after < ?", SSL_RENEWAL_THRESHOLD.from_now))
 

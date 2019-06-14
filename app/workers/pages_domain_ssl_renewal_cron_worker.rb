@@ -9,7 +9,7 @@ class PagesDomainSslRenewalCronWorker
 
     return if Gitlab::Database.read_only?
 
-    PagesDomain.needs_ssl_renewal.find_each do |domain|
+    PagesDomain.need_auto_ssl_renewal.find_each do |domain|
       PagesDomainSslRenewalWorker.perform_async(domain.id)
     end
   end
