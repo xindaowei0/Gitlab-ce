@@ -145,6 +145,9 @@ DELETE /projects/:id/registry/repositories/:repository_id/tags/:tag_name
 curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/5/registry/repositories/2/tags/v10.0.0"
 ```
 
+NOTE: **Note:**
+This does not delete blobs.  Run garbage collection to remove blobs and free disk space.  Either run `registry garbage-collect` (ideally with `-m`) or the pruner `docker-distribution-pruner`.
+
 ## Delete repository tags in bulk
 
 Delete repository tags in bulk based on given criteria.
@@ -178,6 +181,9 @@ once an hour for a given container repository.
 NOTE: **Note:**
 Due to a [Docker Distribution deficiency](https://gitlab.com/gitlab-org/gitlab-ce/issues/21405),
 it doesn't remove tags whose manifest is shared by multiple tags.
+
+NOTE: **Note:**
+This does not delete blobs.  Run garbage collection to remove blobs and free disk space.  Either run `registry garbage-collect` (ideally with `-m`) or the pruner `docker-distribution-pruner`.
 
 Examples:
 
