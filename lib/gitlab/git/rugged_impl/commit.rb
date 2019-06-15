@@ -34,7 +34,8 @@ module Gitlab
 
           override :find_commit
           def find_commit(repo, commit_id)
-            if Feature.enabled?(:rugged_find_commit)
+            byebug
+            if Gitlab::Git::RuggedImpl::DetectNFS.can_use_rugged(repo)
               rugged_find(repo, commit_id)
             else
               super

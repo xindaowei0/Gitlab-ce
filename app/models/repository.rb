@@ -100,6 +100,17 @@ class Repository
       end
   end
 
+  def path_to_gitaly_metadata_file
+    @path_to_storage ||=
+      begin
+        storage = Gitlab.config.repositories.storages[@project.repository_storage]
+
+        File.expand_path(
+          File.join(storage.legacy_disk_path, '.gitaly-metadata')
+        )
+      end
+  end
+
   def inspect
     "#<#{self.class.name}:#{@disk_path}>"
   end
