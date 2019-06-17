@@ -549,7 +549,7 @@ In the [app/views/shared/issuable/_sidebar.html.haml](https://gitlab.com/gitlab-
 
 The code should look like this:
 
-```ruby
+```haml
 = link_to _('Edit'), '#', class: 'js-sidebar-dropdown-toggle edit-link float-right qa-edit-link-labels'
 ```
 
