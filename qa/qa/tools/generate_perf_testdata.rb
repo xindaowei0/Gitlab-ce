@@ -19,23 +19,23 @@ module QA
         raise ArgumentError, "Please provide GITLAB_QA_ACCESS_TOKEN" unless ENV['GITLAB_QA_ACCESS_TOKEN']
 
         @api_client = Runtime::API::Client.new(ENV['GITLAB_ADDRESS'], personal_access_token: ENV['GITLAB_QA_ACCESS_TOKEN'])
-        @group_name = "gitlab-qa-perf-sandbox-#{SecureRandom.hex(8)}"
-        @project_name = "my-test-project-#{SecureRandom.hex(8)}"
+        @group_name = ENV['GROUP_NAME'] || "gitlab-qa-perf-sandbox-#{SecureRandom.hex(8)}"
+        @project_name = ENV['PROJECT_NAME'] || "my-test-project-#{SecureRandom.hex(8)}"
         @visibility = "public"
         @urls = { host: ENV['GITLAB_ADDRESS'] }
       end
 
-      def run
+      def all
         STDOUT.puts 'Running...'
         group_id = create_group
         create_project(group_id)
-        create_branch
-        add_new_file
+        create_many_branches
+        create_many_new_files
         methods_arr = [
           method(:create_issues),
           method(:create_labels),
           method(:create_todos),
-          method(:create_merge_requests),
+          method(:create_many_merge_requests),
           method(:create_issue_with_500_discussions),
           method(:create_mr_with_large_files)
         ]
@@ -84,31 +84,31 @@ module QA
       def create_labels
         30.times do |i|
           post Runtime::API::Request.new(@api_client, "/projects/#{@group_name}%2F#{@project_name}/labels").url,
-          "name=label#{i}&color=#{Faker::Color.hex_color}"
+               "name=label#{i}&color=#{Faker::Color.hex_color}"
         end
         @urls[:labels_page] = @urls[:project_page] + "/labels"
         STDOUT.puts "Created labels"
       end
 
-      def create_merge_requests
+      def create_many_merge_requests
         30.times do |i|
-          post Runtime::API::Request.new(@api_client, "/projects/#{@group_name}%2F#{@project_name}/merge_requests").url, "source_branch=branch#{i}&target_branch=master&title=MR#{i}"
+          create_a_merge_request("#{@group_name}%2F#{@project_name}", "branch#{i}", "master", "MR#{i}")
         end
         @urls[:mr_list_page] = @urls[:project_page] + "/merge_requests"
         STDOUT.puts "Created MRs"
       end
 
-      def add_new_file
-        post Runtime::API::Request.new(@api_client, "/projects/#{@group_name}%2F#{@project_name}/repository/files/hello.txt").url, "branch=master&commit_message=\"hello\"&content=\"my new content\""
+      def create_many_new_files
+        create_a_new_file("hello.txt", "master", "#{@group_name}%2F#{@project_name}", "hello", "my new content")
         30.times do |i|
-          post Runtime::API::Request.new(@api_client, "/projects/#{@group_name}%2F#{@project_name}/repository/files/hello#{i}.txt").url, "branch=branch#{i}&commit_message=\"hello\"&content=\"my new content\""
+          create_a_new_file("hello#{i}.txt", "branch#{i}", "#{@group_name}%2F#{@project_name}", "hello", "my new content")
         end
         STDOUT.puts "Added Files"
       end
 
-      def create_branch
+      def create_many_branches
         30.times do |i|
-          post Runtime::API::Request.new(@api_client, "/projects/#{@group_name}%2F#{@project_name}/repository/branches").url, "branch=branch#{i}&ref=master"
+          create_a_branch("branch#{i}", "#{@group_name}%2F#{@project_name}")
         end
         STDOUT.puts "Created branches"
       end
@@ -119,7 +119,7 @@ module QA
           post Runtime::API::Request.new(@api_client, "/projects/#{@group_name}%2F#{@project_name}/issues/#{issue_id}/discussions").url, "body=\"Let us discuss\""
         end
 
-        labels_list = (0..15).map {|i| "label#{i}"}.join(',')
+        labels_list = (0..15).map { |i| "label#{i}" }.join(',')
         # Add description and labels
         put Runtime::API::Request.new(@api_client, "/projects/#{@group_name}%2F#{@project_name}/issues/#{issue_id}").url, "description=#{Faker::Lorem.sentences(500).join(" ")}&labels=#{labels_list}"
         @urls[:large_issue] = @urls[:project_page] + "/issues/#{issue_id}"
@@ -132,22 +132,22 @@ module QA
           faker_line_arr = Faker::Lorem.sentences(1500)
           content = faker_line_arr.join("\n\r")
           post Runtime::API::Request.new(@api_client, "/projects/#{@group_name}%2F#{@project_name}/repository/files/hello#{i}.txt").url,
-            "branch=master&commit_message=\"Add hello#{i}.txt\"&content=#{content}"
+               "branch=master&commit_message=\"Add hello#{i}.txt\"&content=#{content}"
           content_arr[i] = faker_line_arr
         end
 
         post Runtime::API::Request.new(@api_client, "/projects/#{@group_name}%2F#{@project_name}/repository/branches").url,
-        "branch=performance&ref=master"
+             "branch=performance&ref=master"
 
         16.times do |i|
           missed_line_array = content_arr[i].each_slice(2).map(&:first)
           content = missed_line_array.join("\n\rIm new!:D \n\r ")
           put Runtime::API::Request.new(@api_client, "/projects/#{@group_name}%2F#{@project_name}/repository/files/hello#{i}.txt").url,
-          "branch=performance&commit_message=\"Update hello#{i}.txt\"&content=#{content}"
+              "branch=performance&commit_message=\"Update hello#{i}.txt\"&content=#{content}"
         end
 
-        create_mr_response = post Runtime::API::Request.new(@api_client, """/projects/#{@group_name}%2F#{@project_name}/merge_requests""").url,
-        "source_branch=performance&target_branch=master&title=Large_MR"
+        create_mr_response = post Runtime::API::Request.new(@api_client, "" "/projects/#{@group_name}%2F#{@project_name}/merge_requests" "").url,
+                                  "source_branch=performance&target_branch=master&title=Large_MR"
 
         iid = JSON.parse(create_mr_response.body)["iid"]
         diff_refs = JSON.parse(create_mr_response.body)["diff_refs"]
@@ -161,8 +161,8 @@ module QA
 
             if should_resolve
               discussion_id = JSON.parse(create_diff_note_response.body)["id"]
-              put Runtime::API::Request.new(@api_client, """/projects/#{@group_name}%2F#{@project_name}/merge_requests/#{iid}/discussions/#{discussion_id}""").url,
-              "resolved=true"
+              put Runtime::API::Request.new(@api_client, "" "/projects/#{@group_name}%2F#{@project_name}/merge_requests/#{iid}/discussions/#{discussion_id}" "").url,
+                  "resolved=true"
             end
 
             should_resolve ^= true
@@ -172,7 +172,7 @@ module QA
         # Add discussions to main tab
         100.times do
           post Runtime::API::Request.new(@api_client, "/projects/#{@group_name}%2F#{@project_name}/merge_requests/#{iid}/discussions").url,
-          "body=\"Let us discuss\""
+               "body=\"Let us discuss\""
         end
         @urls[:large_mr] = JSON.parse(create_mr_response.body)["web_url"]
         STDOUT.puts "Created MR with 500 Discussions and 20 Very Large Files"
@@ -180,14 +180,38 @@ module QA
 
       def create_diff_note(iid, file_count, line_count, head_sha, start_sha, base_sha, line_type)
         post Runtime::API::Request.new(@api_client, "/projects/#{@group_name}%2F#{@project_name}/merge_requests/#{iid}/discussions").url,
-          """body=\"Let us discuss\"&
+             "" "body=\"Let us discuss\"&
           position[position_type]=text&
           position[new_path]=hello#{file_count}.txt&
           position[old_path]=hello#{file_count}.txt&
           position[#{line_type}]=#{line_count * 100}&
           position[head_sha]=#{head_sha}&
           position[start_sha]=#{start_sha}&
-          position[base_sha]=#{base_sha}"""
+          position[base_sha]=#{base_sha}" ""
+      end
+
+      def create_mr_with_many_commits
+        project_path = "#{@group_name}%2F#{@project_name}"
+        branch_name = "branch_with_many_commits-#{SecureRandom.hex(8)}"
+        file_name = "file_for_many_commits.txt"
+        create_a_branch(branch_name, project_path)
+        create_a_new_file(file_name, branch_name, project_path, "Initial commit for new file", "Initial file content")
+        create_a_merge_request(project_path, branch_name, "master", "MR with many commits")
+
+      end
+
+      private
+
+      def create_a_branch(branch_name, project_path_or_id)
+        post Runtime::API::Request.new(@api_client, "/projects/#{project_path_or_id}/repository/branches").url, "branch=#{branch_name}&ref=master"
+      end
+
+      def create_a_new_file(file_path, branch_name, project_path_or_id, commit_message, content)
+        post Runtime::API::Request.new(@api_client, "/projects/#{project_path_or_id}/repository/files/#{file_path}").url, "branch=#{branch_name}&commit_message=\"#{commit_message}\"&content=\"#{content}\""
+      end
+
+      def create_a_merge_request(project_path_or_id, source_branch, target_branch, mr_title)
+        post Runtime::API::Request.new(@api_client, "/projects/#{project_path_or_id}/merge_requests").url, "source_branch=#{source_branch}&target_branch=#{target_branch}&title=#{mr_title}"
       end
     end
   end
