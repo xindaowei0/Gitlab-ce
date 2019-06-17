@@ -557,7 +557,7 @@ In the same file, on [line 121](https://gitlab.com/gitlab-org/gitlab-ee/blob/840
 
 The code should look like this:
 
-```ruby
+```haml
 .dropdown-menu.dropdown-select.dropdown-menu-paging.dropdown-menu-labels.dropdown-menu-selectable.qa-dropdown-menu-labels
 ```
 
