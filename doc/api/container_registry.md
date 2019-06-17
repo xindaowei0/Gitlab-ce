@@ -146,7 +146,7 @@ curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://git
 ```
 
 NOTE: **Note:**
-This does not delete blobs.  Run garbage collection to remove blobs and free disk space.  Either run `registry garbage-collect` (ideally with `-m`) or the pruner `docker-distribution-pruner`.
+This does not delete blobs.  Run garbage collection to remove blobs and recycle disk space.  Either run `registry garbage-collect` (ideally with `-m`) or the pruner `docker-distribution-pruner`.
 
 ## Delete repository tags in bulk
 
@@ -183,7 +183,7 @@ Due to a [Docker Distribution deficiency](https://gitlab.com/gitlab-org/gitlab-c
 it doesn't remove tags whose manifest is shared by multiple tags.
 
 NOTE: **Note:**
-This does not delete blobs.  Run garbage collection to remove blobs and free disk space.  Either run `registry garbage-collect` (ideally with `-m`) or the pruner `docker-distribution-pruner`.
+This does not delete blobs.  Run garbage collection to remove blobs and recycle disk space.  Either run `registry garbage-collect` (ideally with `-m`) or the pruner `docker-distribution-pruner`.
 
 Examples:
 
