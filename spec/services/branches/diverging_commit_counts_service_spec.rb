@@ -14,7 +14,7 @@ describe Branches::DivergingCommitCountsService do
     let(:service) { described_class.new(repository) }
 
     it 'returns the commit counts behind and ahead of default branch' do
-      result = service.call(diverged_branch.dereferenced_target.sha)
+      result = service.call(diverged_branch_sha)
 
       expect(result).to eq(behind: 29, ahead: 2)
     end
@@ -45,7 +45,7 @@ describe Branches::DivergingCommitCountsService do
           .with(root_ref_sha, diverged_branch_sha, max_count: Repository::MAX_DIVERGING_COUNT)
           .and_return([29, 2])
 
-        service.call(diverged_branch.dereferenced_target.sha)
+        service.call(diverged_branch_sha)
       end
     end
   end
