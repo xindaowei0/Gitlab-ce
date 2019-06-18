@@ -43,4 +43,4 @@ Continue configuration of other components by going back to:
      node_exporter['listen_address'] = '0.0.0.0:9100' 
      gitaly['prometheus_listen_addr'] = "0.0.0.0:9236"
      ```
-  1. [Reconfigure Omnibus GitLab][reconfigure] for the changes to take effect. 
+  1. Run `sudo gitlab-ctl reconfigure` to compile the configuration.

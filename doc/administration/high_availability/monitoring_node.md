@@ -57,5 +57,5 @@ Omnibus:
     unicorn['enable'] = false
     node_exporter['enable'] = false
     ````
-1. [Reconfigure Omnibus GitLab][reconfigure] for the changes to take effect. 
+1. Run `sudo gitlab-ctl reconfigure` to compile the configuration.
  

@@ -165,7 +165,7 @@ Monitoring will need to be enabled on **all** GitLab servers.
    gitlab_rails['monitoring_whitelist'] = ['monitoring.gitlab.example.com']
    nginx['status']['options']['allow'] = ['monitoring.gitlab.example.com']
    ```
-1. [Reconfigure Omnibus GitLab][reconfigure] for the changes to take effect. 
+1. Run `sudo gitlab-ctl reconfigure` to compile the configuration.
 
 > **Warning:** After changing `unicorn['listen']` in `gitlab.rb`, and running `sudo gitlab-ctl reconfigure`,
     it can take an extended period of time for unicorn to complete reloading after receiving a `HUP`.

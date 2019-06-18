@@ -778,7 +778,7 @@ gitlab_rails['redis_sentinels'] = [
      node_exporter['listen_address'] = '0.0.0.0:9100'
      redis_exporter['listen_address'] = '0.0.0.0:9121'
      ```
-  1. [Reconfigure Omnibus GitLab][reconfigure] for the changes to take effect. 
+  1. Run `sudo gitlab-ctl reconfigure` to compile the configuration.
 
 ## Advanced configuration
 

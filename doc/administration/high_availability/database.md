@@ -408,7 +408,7 @@ check the [Troubleshooting section](#troubleshooting) before proceeding.
 >   you also need to specify: `postgresql['pgbouncer_user'] = PGBOUNCER_USERNAME` in
 >   your configuration.
 
-### Enable Monitoring
+##### Enable Monitoring
 
 > [Introduced](https://gitlab.com/gitlab-org/omnibus-gitlab/issues/3786) in GitLab 12.0.
 
@@ -424,7 +424,7 @@ Monitoring will need to be enabled on **all** database servers.
    node_exporter['listen_address'] = '0.0.0.0:9100' 
    postgres_exporter['listen_address'] = '0.0.0.0:9187'
    ```
-1. [Reconfigure Omnibus GitLab][reconfigure] for the changes to take effect. 
+1. Run `sudo gitlab-ctl reconfigure` to compile the configuration.
 
 ##### Database nodes post-configuration
 
