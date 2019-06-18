@@ -964,6 +964,7 @@ Run the following:
 sudo chown -R registry:registry /var/opt/gitlab/gitlab-rails/shared/registry/docker
 ```
 
+NOTE: **Note:**
 If you have changed the default filesystem location for the registry, you will
 want to run the chown against your custom location instead of
 `/var/opt/gitlab/gitlab-rails/shared/registry/docker`
