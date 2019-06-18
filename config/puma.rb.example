@@ -44,6 +44,10 @@ on_restart do
 end
 
 before_fork do
+  # We want to clean things up (e.g. metric files) at first boot. So make sure
+  # Puma calls the same callback at boot as Unicorn.
+  Gitlab::Cluster::LifecycleEvents.do_master_restart
+
   # Signal to the puma killer
   Gitlab::Cluster::PumaWorkerKillerInitializer.start @config.options unless ENV['DISABLE_PUMA_WORKER_KILLER']
 
