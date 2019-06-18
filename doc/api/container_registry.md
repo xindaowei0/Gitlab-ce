@@ -145,8 +145,8 @@ DELETE /projects/:id/registry/repositories/:repository_id/tags/:tag_name
 curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/5/registry/repositories/2/tags/v10.0.0"
 ```
 
-NOTE: **Note:**
-This does not delete blobs. Run garbage collection to remove blobs and recycle disk space. Either run `registry garbage-collect` (ideally with `-m`) or the pruner `docker-distribution-pruner`.
+This action does not delete blobs. In order to delete them and recycle disk space,
+[run the garbage collection](https://docs.gitlab.com/omnibus/maintenance/README.html#removing-unused-layers-not-referenced-by-manifests).
 
 ## Delete repository tags in bulk
 
