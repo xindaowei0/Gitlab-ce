@@ -6,21 +6,30 @@ require 'webmock/rspec'
 require 'gitlab/danger/roulette'
 
 describe Gitlab::Danger::Roulette do
-  let(:teammate_json) do
-    <<~JSON
+  let(:mock) do
+    class MockRoulette
+      include described_class
+
+      def roulette_data
+        teammate_data
+      end
+    end
+    MockRoulette
+  end
+
+  let(:teammate_data) do
     [
       {
-        "username": "in-gitlab-ce",
-        "name": "CE maintainer",
-        "projects":{ "gitlab-ce": "maintainer backend" }
+        "username" => "in-gitlab-ce",
+        "name" => "CE maintainer",
+        "projects" => { "gitlab-ce" => "maintainer backend" }
       },
       {
-        "username": "in-gitlab-ee",
-        "name": "EE reviewer",
-        "projects":{ "gitlab-ee": "reviewer frontend" }
+        "username" => "in-gitlab-ee",
+        "name" => "EE reviewer",
+        "projects" => { "gitlab-ee" => "reviewer frontend" }
       }
     ]
-    JSON
   end
 
   let(:ce_teammate_matcher) do
@@ -39,60 +48,38 @@ describe Gitlab::Danger::Roulette do
     end
   end
 
-  subject(:roulette) { Object.new.extend(described_class) }
+  subject(:roulette) { mock.new }
 
+  # We don't need to test that `http_get_json` does what it says it does - it
+  # is not our code after all. Since we are propagating errors, we just need to
+  # make sure we don't swallow them.
   describe '#team' do
     subject(:team) { roulette.team }
 
-    context 'HTTP failure' do
-      before do
-        WebMock
-          .stub_request(:get, described_class::ROULETTE_DATA_URL)
-          .to_return(status: 404)
+    context 'on error' do
+      let(:teammate_data) do
+        raise "BOOM!"
       end
 
-      it 'raises a pretty error' do
-        expect { team }.to raise_error(/Failed to read/)
-      end
-    end
-
-    context 'JSON failure' do
-      before do
-        WebMock
-          .stub_request(:get, described_class::ROULETTE_DATA_URL)
-          .to_return(body: 'INVALID JSON')
-      end
-
-      it 'raises a pretty error' do
-        expect { team }.to raise_error(/Failed to parse/)
+      it 'propagates the error' do
+        expect { team }.to raise_error(/BOOM/)
       end
     end
 
     context 'success' do
-      before do
-        WebMock
-          .stub_request(:get, described_class::ROULETTE_DATA_URL)
-          .to_return(body: teammate_json)
-      end
-
       it 'returns an array of teammates' do
         is_expected.to contain_exactly(ce_teammate_matcher, ee_teammate_matcher)
       end
 
       it 'memoizes the result' do
-        expect(team.object_id).to eq(roulette.team.object_id)
+        allow(mock).to receive(:roulette_data).at_most(:once)
+        expect(team).to eq(roulette.team)
       end
     end
   end
 
   describe '#project_team' do
     subject { roulette.project_team('gitlab-ce') }
-
-    before do
-      WebMock
-        .stub_request(:get, described_class::ROULETTE_DATA_URL)
-        .to_return(body: teammate_json)
-    end
 
     it 'filters team by project_name' do
       is_expected.to contain_exactly(ce_teammate_matcher)
