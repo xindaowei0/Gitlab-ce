@@ -592,7 +592,6 @@ Check the [Troubleshooting section](#troubleshooting) before proceeding.
     ```sh
     gitlab-ctl write-pgpass --host 127.0.0.1 --database pgbouncer --user pgbouncer --hostuser gitlab-consul
     ```
-    
 ##### PGBouncer Checkpoint
 
 1. Ensure the node is talking to the current master:

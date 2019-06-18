@@ -1,4 +1,4 @@
-# Configuring a Monitoring node with Prometheus and Grafana for Scaled and High Availability
+# Configuring a Monitoring node with Prometheus and Grafana for Scaling and High Availability
 
 > [Introduced](https://gitlab.com/gitlab-org/omnibus-gitlab/issues/3786) in GitLab 12.0.
 

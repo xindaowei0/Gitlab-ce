@@ -74,32 +74,6 @@
     web_server['gid'] = 9001
     registry['uid'] = 9002
     registry['gid'] = 9002
- 
-    # Enable service discovery for Prometheus
-    consul['enable'] = true
-    consul['monitoring_service_discovery'] =  true
-     
-    # Replace placeholders:
-     #
-     # Y.Y.Y.Y consul1.gitlab.example.com Z.Z.Z.Z
-     # with the addresses gathered for CONSUL_SERVER_NODES
-     consul['configuration'] = {
-        retry_join: %w(Y.Y.Y.Y consul1.gitlab.example.com Z.Z.Z.Z),
-     }
- 
-    # Enable each bundled service’s exporter to listen on a network address
-    node_exporter['listen_address'] = '0.0.0.0:9100'
-    gitlab_workhorse['prometheus_listen_addr'] = '0.0.0.0:9229'
-    sidekiq['listen_address'] = "0.0.0.0"
-    unicorn['listen'] = '0.0.0.0'
-    
-    # Add the monitoring node's IP address to the monitoring whitelist and allow it to scrap the NGINX metrics
-    # Replace placeholder:
-         #
-         # monitoring.gitlab.example.com
-         # with the addresses gathered for the monitoring node
-    gitlab_rails['monitoring_whitelist'] = ['monitoring.gitlab.example.com']
-    nginx['status']['options']['allow'] = ['monitoring.gitlab.example.com']
     ```
 
     > **Note:** To maintain uniformity of links across HA clusters, the `external_url`
