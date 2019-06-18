@@ -37,16 +37,16 @@ module QA
 
         @api_url = `kubectl config view --minify -o jsonpath='{.clusters[].cluster.server}'`
 
-        @admin_user = "#{cluster_name}-admin"
-        master_auth = JSON.parse(`gcloud container clusters describe #{cluster_name} --zone #{Runtime::Env.gcloud_zone} --format 'json(masterAuth.username, masterAuth.password)'`)
-        shell <<~CMD.tr("\n", ' ')
-          kubectl config set-credentials #{@admin_user}
-          --username #{master_auth['masterAuth']['username']}
-          --password #{master_auth['masterAuth']['password']}
-        CMD
-
         if rbac
-          create_service_account
+          admin_user = "#{cluster_name}-admin"
+          master_auth = JSON.parse(`gcloud container clusters describe #{cluster_name} --zone #{Runtime::Env.gcloud_zone} --format 'json(masterAuth.username, masterAuth.password)'`)
+          shell <<~CMD.tr("\n", ' ')
+          kubectl config set-credentials #{admin_user}
+            --username #{master_auth['masterAuth']['username']}
+            --password #{master_auth['masterAuth']['password']}
+          CMD
+
+          create_service_account(admin_user)
 
           secrets = JSON.parse(`kubectl get secrets -o json`)
           gitlab_account = secrets['items'].find do |item|
@@ -74,9 +74,9 @@ module QA
 
       private
 
-      def create_service_account
+      def create_service_account(admin_user)
         shell('kubectl create -f -', stdin_data: service_account)
-        shell("kubectl --user #{@admin_user} create -f -", stdin_data: service_account_role_binding)
+        shell("kubectl --user #{admin_user} create -f -", stdin_data: service_account_role_binding)
       end
 
       def service_account
