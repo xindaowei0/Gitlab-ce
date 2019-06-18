@@ -182,9 +182,6 @@ NOTE: **Note:**
 Due to a [Docker Distribution deficiency](https://gitlab.com/gitlab-org/gitlab-ce/issues/21405),
 it doesn't remove tags whose manifest is shared by multiple tags.
 
-NOTE: **Note:**
-This does not delete blobs. Run garbage collection to remove blobs and recycle disk space. Either run `registry garbage-collect` (ideally with `-m`) or the pruner `docker-distribution-pruner`.
-
 Examples:
 
 1. Remove tag names that are matching the regex (Git SHA), keep always at least 5,
