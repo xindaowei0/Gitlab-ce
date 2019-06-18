@@ -408,6 +408,24 @@ check the [Troubleshooting section](#troubleshooting) before proceeding.
 >   you also need to specify: `postgresql['pgbouncer_user'] = PGBOUNCER_USERNAME` in
 >   your configuration.
 
+### Enable Monitoring
+
+> [Introduced](https://gitlab.com/gitlab-org/omnibus-gitlab/issues/3786) in GitLab 12.0.
+
+Monitoring will need to be enabled on **all** database servers.
+
+1. Create/edit `/etc/gitlab/gitlab.rb` and add the following configuration.
+
+   ```ruby
+   # Enable service discovery for Prometheus
+   consul['monitoring_service_discovery'] =  true
+    
+   # Enable the exporters to listen on a network address
+   node_exporter['listen_address'] = '0.0.0.0:9100' 
+   postgres_exporter['listen_address'] = '0.0.0.0:9187'
+   ```
+1. [Reconfigure Omnibus GitLab][reconfigure] for the changes to take effect. 
+
 ##### Database nodes post-configuration
 
 ###### Primary node
@@ -574,7 +592,7 @@ Check the [Troubleshooting section](#troubleshooting) before proceeding.
     ```sh
     gitlab-ctl write-pgpass --host 127.0.0.1 --database pgbouncer --user pgbouncer --hostuser gitlab-consul
     ```
-
+    
 ##### PGBouncer Checkpoint
 
 1. Ensure the node is talking to the current master:

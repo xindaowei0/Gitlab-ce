@@ -19,3 +19,28 @@ Continue configuration of other components by going back to:
 
 - [Scaled Architectures](README.md#scalable-architecture-examples)
 - [High Availability Architectures](README.md#high-availability-architecture-examples)
+
+## Enable Monitoring
+  
+> [Introduced](https://gitlab.com/gitlab-org/omnibus-gitlab/issues/3786) in GitLab 12.0.
+  
+  1. Create/edit `/etc/gitlab/gitlab.rb` and add the following configuration.
+  
+     ```ruby
+     # Enable service discovery for Prometheus
+     consul['enable'] = true
+     consul['monitoring_service_discovery'] =  true
+              
+     # Replace placeholders:
+      #
+      # Y.Y.Y.Y consul1.gitlab.example.com Z.Z.Z.Z
+      # with the addresses gathered for CONSUL_SERVER_NODES
+     consul['configuration'] = {
+        retry_join: %w(Y.Y.Y.Y consul1.gitlab.example.com Z.Z.Z.Z),
+     }
+      
+     # Enable the exporters to listen on a network address
+     node_exporter['listen_address'] = '0.0.0.0:9100' 
+     gitaly['prometheus_listen_addr'] = "0.0.0.0:9236"
+     ```
+  1. [Reconfigure Omnibus GitLab][reconfigure] for the changes to take effect. 

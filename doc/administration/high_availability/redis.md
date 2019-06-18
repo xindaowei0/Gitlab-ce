@@ -81,6 +81,10 @@ needed.
 Continue configuration of other components by going
 [back to Scaled Architectures](README.md#scalable-architecture-examples)
 
+#### Monitoring
+
+To enable monitoring for your Redis server, see [Enable Monitoring](#enable-monitoring).
+
 ## Redis with High Availability
 
 This section is relevant for [High Availability Architecture](README.md#high-availability-architecture-examples)
@@ -748,6 +752,33 @@ gitlab_rails['redis_sentinels'] = [
 ```
 
 [Reconfigure Omnibus GitLab][reconfigure] for the changes to take effect.
+
+## Enable Monitoring
+  
+> [Introduced](https://gitlab.com/gitlab-org/omnibus-gitlab/issues/3786) in GitLab 12.0.
+  
+  Monitoring will need to be enabled on **all** Redis servers.
+  
+  1. Create/edit `/etc/gitlab/gitlab.rb` and add the following configuration.
+  
+     ```ruby
+     # Enable service discovery for Prometheus
+     consul['enable'] = true
+     consul['monitoring_service_discovery'] =  true
+              
+     # Replace placeholders:
+      #
+      # Y.Y.Y.Y consul1.gitlab.example.com Z.Z.Z.Z
+      # with the addresses gathered for CONSUL_SERVER_NODES
+     consul['configuration'] = {
+        retry_join: %w(Y.Y.Y.Y consul1.gitlab.example.com Z.Z.Z.Z),
+     }
+      
+     # Enable the exporters to listen on a network address
+     node_exporter['listen_address'] = '0.0.0.0:9100'
+     redis_exporter['listen_address'] = '0.0.0.0:9121'
+     ```
+  1. [Reconfigure Omnibus GitLab][reconfigure] for the changes to take effect. 
 
 ## Advanced configuration
 

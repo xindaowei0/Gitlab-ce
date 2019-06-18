@@ -74,6 +74,32 @@
     web_server['gid'] = 9001
     registry['uid'] = 9002
     registry['gid'] = 9002
+ 
+    # Enable service discovery for Prometheus
+    consul['enable'] = true
+    consul['monitoring_service_discovery'] =  true
+     
+    # Replace placeholders:
+     #
+     # Y.Y.Y.Y consul1.gitlab.example.com Z.Z.Z.Z
+     # with the addresses gathered for CONSUL_SERVER_NODES
+     consul['configuration'] = {
+        retry_join: %w(Y.Y.Y.Y consul1.gitlab.example.com Z.Z.Z.Z),
+     }
+ 
+    # Enable each bundled service’s exporter to listen on a network address
+    node_exporter['listen_address'] = '0.0.0.0:9100'
+    gitlab_workhorse['prometheus_listen_addr'] = '0.0.0.0:9229'
+    sidekiq['listen_address'] = "0.0.0.0"
+    unicorn['listen'] = '0.0.0.0'
+    
+    # Add the monitoring node's IP address to the monitoring whitelist and allow it to scrap the NGINX metrics
+    # Replace placeholder:
+         #
+         # monitoring.gitlab.example.com
+         # with the addresses gathered for the monitoring node
+    gitlab_rails['monitoring_whitelist'] = ['monitoring.gitlab.example.com']
+    nginx['status']['options']['allow'] = ['monitoring.gitlab.example.com']
     ```
 
     > **Note:** To maintain uniformity of links across HA clusters, the `external_url`
@@ -88,8 +114,9 @@
     [Nginx documentation](https://docs.gitlab.com/omnibus/settings/nginx.html#enable-https)
     for more information.
     >
-    > **Note:** It is best to set the `uid` and `gid`s prior to the initial reconfigure of GitLab. Omnibus will not recursively `chown` directories if set after the initial reconfigure.
-
+    > **Note:** It is best to set the `uid` and `gid`s prior to the initial reconfigure
+    of GitLab. Omnibus will not recursively `chown` directories if set after the initial reconfigure.
+    
 ## First GitLab application server
 
 As a final step, run the setup rake task **only on** the first GitLab application server.
@@ -128,6 +155,47 @@ need some extra configuration.
    High Availability cluster behind a load balancer.
 
 1. Run `sudo gitlab-ctl reconfigure` to compile the configuration.
+
+## Enable Monitoring
+
+> [Introduced](https://gitlab.com/gitlab-org/omnibus-gitlab/issues/3786) in GitLab 12.0.
+
+Monitoring will need to be enabled on **all** GitLab servers.
+
+1. Create/edit `/etc/gitlab/gitlab.rb` and add the following configuration.
+
+   ```ruby
+   # Enable service discovery for Prometheus
+   consul['enable'] = true
+   consul['monitoring_service_discovery'] =  true
+        
+   # Replace placeholders:
+    #
+    # Y.Y.Y.Y consul1.gitlab.example.com Z.Z.Z.Z
+    # with the addresses gathered for CONSUL_SERVER_NODES
+    consul['configuration'] = {
+       retry_join: %w(Y.Y.Y.Y consul1.gitlab.example.com Z.Z.Z.Z),
+    }
+    
+   # Enable each bundled service’s exporter to listen on a network address
+   node_exporter['listen_address'] = '0.0.0.0:9100'
+   gitlab_workhorse['prometheus_listen_addr'] = '0.0.0.0:9229'
+   sidekiq['listen_address'] = "0.0.0.0"
+   unicorn['listen'] = '0.0.0.0'
+       
+   # Add the monitoring node's IP address to the monitoring whitelist and allow it to scrap the NGINX metrics
+   # Replace placeholder:
+        #
+        # monitoring.gitlab.example.com
+        # with the addresses gathered for the monitoring node
+   gitlab_rails['monitoring_whitelist'] = ['monitoring.gitlab.example.com']
+   nginx['status']['options']['allow'] = ['monitoring.gitlab.example.com']
+   ```
+1. [Reconfigure Omnibus GitLab][reconfigure] for the changes to take effect. 
+
+> **Warning:** After changing `unicorn['listen']` in `gitlab.rb`, and running `sudo gitlab-ctl reconfigure`,
+    it can take an extended period of time for unicorn to complete reloading after receiving a `HUP`.
+    For more information, see the [issue](https://gitlab.com/gitlab-org/omnibus-gitlab/issues/4401).
 
 ## Troubleshooting
 
