@@ -75,6 +75,8 @@
     registry['uid'] = 9002
     registry['gid'] = 9002
     ```
+    
+    1. [Enable monitoring](#enable-monitoring)
 
     > **Note:** To maintain uniformity of links across HA clusters, the `external_url`
     on the first application server as well as the additional application

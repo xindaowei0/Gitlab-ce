@@ -1,10 +1,10 @@
-# Configuring a Monitoring node with Prometheus and Grafana for Scaling and High Availability
+# Configuring a Monitoring node for Scaling and High Availability
 
 > [Introduced](https://gitlab.com/gitlab-org/omnibus-gitlab/issues/3786) in GitLab 12.0.
 
 ### Standalone Monitoring node using GitLab Omnibus
 
-The GitLab Omnibus package can be used to configure a standalone Monitoring node.
+The GitLab Omnibus package can be used to configure a standalone Monitoring node running Prometheus and Grafana.
 In this configuration, the monitoring node is not highly available. See [Scaling and High Availability](README.md)
 for an overview of GitLab scaling and high availability options.
 
@@ -35,9 +35,9 @@ Omnibus:
     consul['monitoring_service_discovery'] =  true
  
     # Replace placeholders:
-     #
-     # Y.Y.Y.Y consul1.gitlab.example.com Z.Z.Z.Z
-     # with the addresses gathered for CONSUL_SERVER_NODES
+    #
+    # Y.Y.Y.Y consul1.gitlab.example.com Z.Z.Z.Z
+    # with the addresses gathered for CONSUL_SERVER_NODES
     consul['configuration'] = {
        retry_join: %w(Y.Y.Y.Y consul1.gitlab.example.com Z.Z.Z.Z),
      }
@@ -56,6 +56,6 @@ Omnibus:
     sidekiq['enable'] = false
     unicorn['enable'] = false
     node_exporter['enable'] = false
-    ````
+    ```
 1. Run `sudo gitlab-ctl reconfigure` to compile the configuration.
  

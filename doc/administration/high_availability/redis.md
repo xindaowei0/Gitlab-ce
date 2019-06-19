@@ -78,12 +78,12 @@ Omnibus:
 Advanced configuration options are supported and can be added if
 needed.
 
+#### Monitoring
+   
+To enable monitoring for your PostgreSQL server, see [Enable Monitoring](#enable-monitoring).
+
 Continue configuration of other components by going
 [back to Scaled Architectures](README.md#scalable-architecture-examples)
-
-#### Monitoring
-
-To enable monitoring for your Redis server, see [Enable Monitoring](#enable-monitoring).
 
 ## Redis with High Availability
 
@@ -767,9 +767,9 @@ gitlab_rails['redis_sentinels'] = [
      consul['monitoring_service_discovery'] =  true
               
      # Replace placeholders:
-      #
-      # Y.Y.Y.Y consul1.gitlab.example.com Z.Z.Z.Z
-      # with the addresses gathered for CONSUL_SERVER_NODES
+     #
+     # Y.Y.Y.Y consul1.gitlab.example.com Z.Z.Z.Z
+     # with the addresses gathered for CONSUL_SERVER_NODES
      consul['configuration'] = {
         retry_join: %w(Y.Y.Y.Y consul1.gitlab.example.com Z.Z.Z.Z),
      }

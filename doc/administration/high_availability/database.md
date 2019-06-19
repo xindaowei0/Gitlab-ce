@@ -82,9 +82,13 @@ deploy the bundled PostgreSQL.
 1. Note the PostgreSQL node's IP address or hostname, port, and
    plain text password. These will be necessary when configuring the GitLab
    application servers later.
-
+   
 Advanced configuration options are supported and can be added if
-needed.
+needed.   
+   
+#### Monitoring
+   
+To enable monitoring for your PostgreSQL server, see [Enable Monitoring](#enable-monitoring).
 
 Continue configuration of other components by going
 [back to Scaled Architectures](README.md#scalable-architecture-examples)
@@ -407,24 +411,6 @@ check the [Troubleshooting section](#troubleshooting) before proceeding.
 > - If your Pgbouncer service runs under a different user account,
 >   you also need to specify: `postgresql['pgbouncer_user'] = PGBOUNCER_USERNAME` in
 >   your configuration.
-
-##### Enable Monitoring
-
-> [Introduced](https://gitlab.com/gitlab-org/omnibus-gitlab/issues/3786) in GitLab 12.0.
-
-Monitoring will need to be enabled on **all** database servers.
-
-1. Create/edit `/etc/gitlab/gitlab.rb` and add the following configuration.
-
-   ```ruby
-   # Enable service discovery for Prometheus
-   consul['monitoring_service_discovery'] =  true
-    
-   # Enable the exporters to listen on a network address
-   node_exporter['listen_address'] = '0.0.0.0:9100' 
-   postgres_exporter['listen_address'] = '0.0.0.0:9187'
-   ```
-1. Run `sudo gitlab-ctl reconfigure` to compile the configuration.
 
 ##### Database nodes post-configuration
 
@@ -1102,6 +1088,28 @@ the previous section:
    1. Ensure `gitlab_rails['db_password']` is set to the plaintext password for
       the `gitlab` database user
    1. [Reconfigure GitLab] for the changes to take effect
+   
+#### Monitoring
+
+To enable monitoring for your PostgreSQL servers, see [Enable Monitoring](#enable-monitoring).
+ 
+## Enable Monitoring
+
+> [Introduced](https://gitlab.com/gitlab-org/omnibus-gitlab/issues/3786) in GitLab 12.0.
+
+Monitoring will need to be enabled on **all** database servers.
+
+1. Create/edit `/etc/gitlab/gitlab.rb` and add the following configuration.
+
+   ```ruby
+   # Enable service discovery for Prometheus
+   consul['monitoring_service_discovery'] =  true
+    
+   # Enable the exporters to listen on a network address
+   node_exporter['listen_address'] = '0.0.0.0:9100' 
+   postgres_exporter['listen_address'] = '0.0.0.0:9187'
+   ```
+1. Run `sudo gitlab-ctl reconfigure` to compile the configuration.   
 
 ## Troubleshooting
 
