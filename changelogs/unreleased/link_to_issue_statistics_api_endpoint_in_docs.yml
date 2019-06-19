@@ -1,0 +1,5 @@
+---
+title: Adds the missing link to issue_statistics api endpoint
+merge_request:
+author:
+type: fixed
