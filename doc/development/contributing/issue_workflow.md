@@ -177,12 +177,12 @@ This label documents the planned timeline & urgency which is used to measure aga
 Severity labels help us clearly communicate the impact of a ~bug on users.
 There can be multiple facets of the impact. The below is a guideline.
 
-| Label | Meaning           | Functionality                                         | Affected Customers/Users                                             | GitLab.com Availability                            | Performance Degradation      |
-|-------|-------------------|-------------------------------------------------------|----------------------------------------------------------------------|----------------------------------------------------|------------------------------|
-| ~S1   | Blocker           | Unusable feature with no workaround, user is blocked  | >50% users affected (possible company extinction level event)        | Outage, Significant impact on all of GitLab.com    |                              |
-| ~S2   | Critical Severity | Broken Feature, workaround too complex & unacceptable | Many users or multiple paid customers affected (but not apocalyptic) | Significant impact on large portions of GitLab.com | Degradation is guaranteed to occur in the near future |
-| ~S3   | Major Severity    | Broken feature with an acceptable workaround          | A few users or a single paid customer affected                       | Limited impact on important portions of GitLab.com | Degradation is likely to occur in the near future     |
-| ~S4   | Low Severity      | Functionality inconvenience or cosmetic issue         | No paid users/customer affected, or expected to in the near future   | Minor impact on GitLab.com                         | Degradation _may_ occur but it's not likely           |
+| Label | Meaning           | Functionality                                         | Affected Customers/Users                                                                         | GitLab.com Availability                            | Performance Degradation      |
+|-------|-------------------|-------------------------------------------------------|--------------------------------------------------------------------------------------------------|----------------------------------------------------|------------------------------|
+| ~S1   | Blocker           | Unusable feature with no workaround, user is blocked  | More than 50% users affected (possible company extinction level event)                           | Outage, Significant impact on all of GitLab.com    |                                                       |
+| ~S2   | Critical Severity | Broken Feature, workaround too complex & unacceptable | Less than 50% but more than 30% of users affected including paid customers (but not apocalyptic) | Significant impact on large portions of GitLab.com | Degradation is guaranteed to occur in the near future |
+| ~S3   | Major Severity    | Broken feature with an acceptable workaround          | Less than 30% but more than 5% of users affected including paid customers.                       | Limited impact on important portions of GitLab.com | Degradation is likely to occur in the near future     |
+| ~S4   | Low Severity      | Functionality inconvenience or cosmetic issue         | Less than 5% of users affected or expected to in the near future including paid customers.       | Minor impact on GitLab.com                         | Degradation _may_ occur but it's not likely           |
 
 If a bug seems to fall between two severity labels, assign it to the higher-severity label.
 
