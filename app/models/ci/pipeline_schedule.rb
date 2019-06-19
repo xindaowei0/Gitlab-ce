@@ -55,9 +55,11 @@ module Ci
     # This way, a schedule like `*/1 * * * *` won't be triggered in a short interval
     # when PipelineScheduleWorker runs irregularly by Sidekiq Memory Killer.
     def set_next_run_at
-      self.next_run_at = Gitlab::Ci::CronParser.new(Settings.cron_jobs['pipeline_schedule_worker']['cron'],
-                                                    Time.zone.name)
-                                               .next_time_from(ideal_next_run_at)
+      self.next_run_at = if ideal_next_run_at == cron_worker_next_run_at
+                           cron_worker_next_run_at
+                         else
+                           cron_worker_next_run_at_from_ideal
+                         end
     end
 
     def schedule_next_run!
@@ -73,8 +75,23 @@ module Ci
     private
 
     def ideal_next_run_at
-      Gitlab::Ci::CronParser.new(cron, cron_timezone)
-        .next_time_from(Time.zone.now)
+      @ideal_next_run_at ||=
+        Gitlab::Ci::CronParser.new(cron, cron_timezone)
+                              .next_time_from(Time.zone.now)
+    end
+
+    def cron_worker_next_run_at
+      @cron_worker_next_run_at ||=
+        Gitlab::Ci::CronParser.new(Settings.cron_jobs['pipeline_schedule_worker']['cron'],
+                                   Time.zone.name)
+                              .next_time_from(Time.zone.now)
+    end
+
+    def cron_worker_next_run_at_from_ideal
+      @cron_worker_next_run_at_from_ideal ||=
+        Gitlab::Ci::CronParser.new(Settings.cron_jobs['pipeline_schedule_worker']['cron'],
+                                   Time.zone.name)
+                              .next_time_from(ideal_next_run_at)
     end
   end
 end
