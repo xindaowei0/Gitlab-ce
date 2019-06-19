@@ -583,6 +583,26 @@ describe Gitlab::Database::MigrationHelpers do
           model.add_column_with_default(:projects, :foo, :integer, default: 10, limit: 8)
         end
       end
+
+      it 'adds a column with an array default value for a jsonb type' do
+        create(:project)
+        allow(model).to receive(:transaction_open?).and_return(false)
+        allow(model).to receive(:transaction).and_yield
+
+        expect do
+          model.add_column_with_default(:projects, :foo, :jsonb, default: [{ foo: "json" }])
+        end.not_to raise_error
+      end
+
+      it 'adds a column with an object default value for a jsonb type' do
+        create(:project)
+        allow(model).to receive(:transaction_open?).and_return(false)
+        allow(model).to receive(:transaction).and_yield
+
+        expect do
+          model.add_column_with_default(:projects, :foo, :jsonb, default: { foo: "json" })
+        end.not_to raise_error
+      end
     end
 
     context 'inside a transaction' do

@@ -434,7 +434,8 @@ module Gitlab
           end
 
           begin
-            update_column_in_batches(table, column, default, &block)
+            primitive_default = type == :jsonb ? ActiveSupport::JSON.encode(default) : default
+            update_column_in_batches(table, column, primitive_default, &block)
 
             change_column_null(table, column, false) unless allow_null
           # We want to rescue _all_ exceptions here, even those that don't inherit
