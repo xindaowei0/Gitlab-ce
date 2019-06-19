@@ -956,9 +956,7 @@ This is caused by the restore being run as the unprivileged user `git` which was
 unable to assign the correct ownership to the registry files during the restore
 ([issue 62759](https://gitlab.com/gitlab-org/gitlab-ce/issues/62759)).
 
-**To get your registry working again:**
-
-Run the following:
+To get your registry working again:
 
 ```bash
 sudo chown -R registry:registry /var/opt/gitlab/gitlab-rails/shared/registry/docker
