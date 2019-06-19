@@ -965,7 +965,7 @@ sudo chown -R registry:registry /var/opt/gitlab/gitlab-rails/shared/registry/doc
 NOTE: **Note:**
 If you have changed the default filesystem location for the registry, you will
 want to run the chown against your custom location instead of
-`/var/opt/gitlab/gitlab-rails/shared/registry/docker`
+`/var/opt/gitlab/gitlab-rails/shared/registry/docker`.
 
 [reconfigure GitLab]: ../administration/restart_gitlab.md#omnibus-gitlab-reconfigure
 [restart GitLab]: ../administration/restart_gitlab.md#installations-from-source
