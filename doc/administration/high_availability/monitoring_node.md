@@ -40,7 +40,7 @@ Omnibus:
     # with the addresses gathered for CONSUL_SERVER_NODES
     consul['configuration'] = {
        retry_join: %w(Y.Y.Y.Y consul1.gitlab.example.com Z.Z.Z.Z),
-     }
+    }
     
     # Disable all other services
     gitlab_rails['auto_migrate'] = false
