@@ -75,8 +75,9 @@ module API
         ).execute
         projects = projects.with_issues_available_for_user(current_user) if params[:with_issues_enabled]
         projects = projects.with_merge_requests_enabled if params[:with_merge_requests_enabled]
+        projects = projects.visible_to_user_and_access_level(current_user, ::Gitlab::Access::REPORTER) if true
         projects = reorder_projects(projects)
-        paginate(projects)
+        projects = paginate(projects)
       end
 
       def present_groups(params, groups)
