@@ -8,7 +8,7 @@ module QA
         Page::Main::Login.act { sign_in_using_credentials }
 
         Page::Main::Menu.perform do |menu|
-          expect(menu).not_to have_personal_area
+          expect(menu).to have_personal_area
         end
 
         Page::Main::Menu.perform do |menu|
