@@ -80,7 +80,7 @@ needed.
 
 #### Monitoring
    
-To enable monitoring for your PostgreSQL server, see [Enable Monitoring](#enable-monitoring).
+To enable monitoring for your Redis server, see [Enable Monitoring](#enable-monitoring).
 
 Continue configuration of other components by going
 [back to Scaled Architectures](README.md#scalable-architecture-examples)
