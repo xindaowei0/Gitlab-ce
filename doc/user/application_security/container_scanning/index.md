@@ -35,6 +35,10 @@ to perform audits for your Docker-based apps.
 
 To enable Container Scanning in your pipeline, you need:
 
+- The minimal Docker version on the client must be `18.09.03` if
+  you have an XFS based file system. This implies you're using your own
+  GitLab Runner. See the [troubleshooting](#troubleshooting) section for more
+  details.
 - A GitLab Runner with the
   [`docker`](https://docs.gitlab.com/runner/executors/docker.html#use-docker-in-docker-with-privileged-mode) or
   [`kubernetes`](https://docs.gitlab.com/runner/install/kubernetes.html#running-privileged-containers-for-the-runners)
@@ -202,3 +206,21 @@ vulnerabilities in your groups and projects. Read more about the
 
 Once a vulnerability is found, you can interact with it. Read more on how to
 [interact with the vulnerabilities](../index.md#interacting-with-the-vulnerabilities).
+
+## Troubleshooting
+
+Sometimes things don't go as expected.
+
+### docker: Error response from daemon: failed to copy xattrs
+
+When the GitLab Runner uses the Docker executor and NFS is used
+(e.g., `/var/lib/docker` is on an NFS mount), Container Scanning will fail with
+an error like the following:
+
+```
+docker: Error response from daemon: failed to copy xattrs: failed to set xattr "security.selinux" on /path/to/file: operation not supported.
+```
+
+This was a bug in Docker and is now [fixed](https://github.com/containerd/continuity/pull/138).
+You need to make sure that Docker version is greater than 18.09.03. For more
+information you can see [issue #10241](https://gitlab.com/gitlab-org/gitlab-ee/issues/10241).
