@@ -1,7 +1,7 @@
 <script>
 import _ from 'underscore';
 import { mapGetters, mapState, mapActions } from 'vuex';
-import { GlLoadingIcon } from '@gitlab-org/gitlab-ui';
+import { GlLoadingIcon } from '@gitlab/ui';
 import { isScrolledToBottom } from '~/lib/utils/scroll_utils';
 import { polyfillSticky } from '~/lib/utils/sticky';
 import bp from '~/breakpoints';
@@ -15,6 +15,7 @@ import ErasedBlock from './erased_block.vue';
 import Log from './job_log.vue';
 import LogTopBar from './job_log_controllers.vue';
 import StuckBlock from './stuck_block.vue';
+import UnmetPrerequisitesBlock from './unmet_prerequisites_block.vue';
 import Sidebar from './sidebar.vue';
 import { sprintf } from '~/locale';
 import delayedJobMixin from '../mixins/delayed_job_mixin';
@@ -32,8 +33,10 @@ export default {
     Log,
     LogTopBar,
     StuckBlock,
+    UnmetPrerequisitesBlock,
     Sidebar,
     GlLoadingIcon,
+    SharedRunner: () => import('ee_component/jobs/components/shared_runner_limit_block.vue'),
   },
   mixins: [delayedJobMixin],
   props: {
@@ -43,6 +46,11 @@ export default {
       default: null,
     },
     runnerHelpUrl: {
+      type: String,
+      required: false,
+      default: null,
+    },
+    deploymentHelpUrl: {
       type: String,
       required: false,
       default: null,
@@ -78,13 +86,15 @@ export default {
       'isScrollTopDisabled',
       'isScrolledToBottomBeforeReceivingTrace',
       'hasError',
+      'selectedStage',
     ]),
     ...mapGetters([
-      'headerActions',
       'headerTime',
+      'hasUnmetPrerequisitesFailure',
       'shouldRenderCalloutMessage',
       'shouldRenderTriggeredLabel',
       'hasEnvironment',
+      'shouldRenderSharedRunnerLimitWarning',
       'hasTrace',
       'emptyStateIllustration',
       'isScrollingDown',
@@ -112,7 +122,13 @@ export default {
     // fetch the stages for the dropdown on the sidebar
     job(newVal, oldVal) {
       if (_.isEmpty(oldVal) && !_.isEmpty(newVal.pipeline)) {
-        this.fetchStages();
+        const stages = this.job.pipeline.details.stages || [];
+
+        const defaultStage = stages.find(stage => stage && stage.name === this.selectedStage);
+
+        if (defaultStage) {
+          this.fetchJobsForStage(defaultStage);
+        }
       }
 
       if (newVal.archived) {
@@ -151,7 +167,7 @@ export default {
       'setJobEndpoint',
       'setTraceOptions',
       'fetchJob',
-      'fetchStages',
+      'fetchJobsForStage',
       'hideSidebar',
       'showSidebar',
       'toggleSidebar',
@@ -202,7 +218,6 @@ export default {
               :item-id="job.id"
               :time="headerTime"
               :user="job.user"
-              :actions="headerActions"
               :has-sidebar-button="true"
               :should-render-triggered-label="shouldRenderTriggeredLabel"
               :item-name="__('Job')"
@@ -211,7 +226,7 @@ export default {
           </div>
 
           <callout
-            v-if="shouldRenderCalloutMessage"
+            v-if="shouldRenderCalloutMessage && !hasUnmetPrerequisitesFailure"
             :message="job.callout_message"
           />
         </header>
@@ -224,6 +239,20 @@ export default {
           :has-no-runners-for-project="hasRunnersForProject"
           :tags="job.tags"
           :runners-path="runnerSettingsUrl"
+        />
+
+        <unmet-prerequisites-block
+          v-if="hasUnmetPrerequisitesFailure"
+          class="js-job-failed"
+          :help-path="deploymentHelpUrl"
+        />
+
+        <shared-runner
+          v-if="shouldRenderSharedRunnerLimitWarning"
+          class="js-shared-runner-limit"
+          :quota-used="job.runners.quota.used"
+          :quota-limit="job.runners.quota.limit"
+          :runners-path="runnerHelpUrl"
         />
 
         <environments-block
@@ -243,25 +272,23 @@ export default {
         <div
           v-if="job.archived"
           ref="sticky"
-          class="js-archived-job prepend-top-default archived-sticky sticky-top"
+          class="js-archived-job prepend-top-default archived-job"
+          :class="{ 'sticky-top border-bottom-0': hasTrace }"
         >
-          <icon
-            name="lock"
-            class="align-text-bottom"
-          />
-
+          <icon name="lock" class="align-text-bottom" />
           {{ __('This job is archived. Only the complete pipeline can be retried.') }}
         </div>
-        <!--job log -->
+        <!-- job log -->
         <div
           v-if="hasTrace"
-          class="build-trace-container"
+          class="build-trace-container position-relative"
+          :class="{ 'prepend-top-default': !job.archived }"
         >
           <log-top-bar
             :class="{
               'sidebar-expanded': isSidebarOpen,
               'sidebar-collapsed': !isSidebarOpen,
-              'has-archived-block': job.archived
+              'has-archived-block': job.archived,
             }"
             :erase-path="job.erase_path"
             :size="traceSize"
@@ -273,14 +300,11 @@ export default {
             @scrollJobLogTop="scrollTop"
             @scrollJobLogBottom="scrollBottom"
           />
-          <log
-            :trace="trace"
-            :is-complete="isTraceComplete"
-          />
+          <log :trace="trace" :is-complete="isTraceComplete" />
         </div>
         <!-- EO job log -->
 
-        <!--empty state -->
+        <!-- empty state -->
         <empty-state
           v-if="!hasTrace"
           class="js-job-empty-state"
@@ -290,9 +314,9 @@ export default {
           :content="emptyStateIllustration.content"
           :action="emptyStateAction"
         />
-      <!-- EO empty state -->
+        <!-- EO empty state -->
 
-      <!-- EO Body Section -->
+        <!-- EO Body Section -->
       </div>
     </template>
 
@@ -301,7 +325,7 @@ export default {
       class="js-job-sidebar"
       :class="{
         'right-sidebar-expanded': isSidebarOpen,
-        'right-sidebar-collapsed': !isSidebarOpen
+        'right-sidebar-collapsed': !isSidebarOpen,
       }"
       :runner-help-url="runnerHelpUrl"
     />

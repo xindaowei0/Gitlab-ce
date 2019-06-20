@@ -7,7 +7,7 @@ module ProfilesHelper
 
     [
       [s_("Profiles|Use a private email - %{email}").html_safe % { email: private_email }, Gitlab::PrivateCommitEmail::TOKEN],
-      verified_emails
+      *verified_emails
     ]
   end
 
@@ -24,5 +24,9 @@ module ProfilesHelper
         'LDAP'
       end
     end
+  end
+
+  def user_profile?
+    params[:controller] == 'users'
   end
 end

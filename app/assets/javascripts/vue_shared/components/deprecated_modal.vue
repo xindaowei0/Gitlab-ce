@@ -84,24 +84,12 @@ export default {
 
 <template>
   <div class="modal-open">
-    <div
-      :id="id"
-      :class="id ? '' : 'd-block'"
-      class="modal"
-      role="dialog"
-      tabindex="-1"
-    >
-      <div
-        :class="modalDialogClass"
-        class="modal-dialog"
-        role="document"
-      >
+    <div :id="id" :class="id ? '' : 'd-block'" class="modal" role="dialog" tabindex="-1">
+      <div :class="modalDialogClass" class="modal-dialog" role="document">
         <div class="modal-content">
           <div class="modal-header">
             <slot name="header">
-              <h4 class="modal-title float-left">
-                {{ title }}
-              </h4>
+              <h4 class="modal-title float-left">{{ title }}</h4>
               <button
                 type="button"
                 class="close float-right"
@@ -114,17 +102,11 @@ export default {
             </slot>
           </div>
           <div class="modal-body">
-            <slot
-              :text="text"
-              name="body"
-            >
+            <slot :text="text" name="body">
               <p>{{ text }}</p>
             </slot>
           </div>
-          <div
-            v-if="!hideFooter"
-            class="modal-footer"
-          >
+          <div v-if="!hideFooter" class="modal-footer">
             <button
               :class="btnCancelKindClass"
               type="button"
@@ -135,16 +117,8 @@ export default {
               {{ closeButtonLabel }}
             </button>
 
-            <slot
-              v-if="secondaryButtonLabel"
-              name="secondary-button"
-            >
-              <button
-                v-if="secondaryButtonLabel"
-                type="button"
-                class="btn"
-                data-dismiss="modal"
-              >
+            <slot v-if="secondaryButtonLabel" name="secondary-button">
+              <button v-if="secondaryButtonLabel" type="button" class="btn" data-dismiss="modal">
                 {{ secondaryButtonLabel }}
               </button>
             </slot>
@@ -164,10 +138,6 @@ export default {
         </div>
       </div>
     </div>
-    <div
-      v-if="!id"
-      class="modal-backdrop fade show"
-    >
-    </div>
+    <div v-if="!id" class="modal-backdrop fade show"></div>
   </div>
 </template>

@@ -23,7 +23,7 @@ export default {
       type: Object,
       required: true,
     },
-    mouseOver: {
+    dropdownOpen: {
       type: Boolean,
       required: true,
     },
@@ -69,13 +69,8 @@ export default {
 
 <template>
   <div class="float-right ide-file-icon-holder">
-    <mr-file-icon
-      v-if="file.mrChange"
-    />
-    <span
-      v-if="showTreeChangesCount"
-      class="ide-tree-changes"
-    >
+    <mr-file-icon v-if="file.mrChange" />
+    <span v-if="showTreeChangesCount" class="ide-tree-changes">
       {{ changesCount }}
       <icon
         v-tooltip
@@ -97,8 +92,9 @@ export default {
     <new-dropdown
       :type="file.type"
       :path="file.path"
-      :mouse-over="mouseOver"
+      :is-open="dropdownOpen"
       class="prepend-left-8"
+      v-on="$listeners"
     />
   </div>
 </template>

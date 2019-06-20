@@ -2,11 +2,11 @@
 
 module DashboardHelper
   def assigned_issues_dashboard_path
-    issues_dashboard_path(assignee_id: current_user.id)
+    issues_dashboard_path(assignee_username: current_user.username)
   end
 
   def assigned_mrs_dashboard_path
-    merge_requests_dashboard_path(assignee_id: current_user.id)
+    merge_requests_dashboard_path(assignee_username: current_user.username)
   end
 
   def dashboard_nav_links
@@ -19,6 +19,10 @@ module DashboardHelper
 
   def any_dashboard_nav_link?(links)
     links.any? { |link| dashboard_nav_link?(link) }
+  end
+
+  def has_start_trial?
+    false
   end
 
   private

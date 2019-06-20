@@ -21,7 +21,7 @@ module QA
 
         Page::Group::Show.perform do |group_show|
           if group_show.has_subgroup?(path)
-            group_show.go_to_subgroup(path)
+            group_show.click_subgroup(path)
           else
             group_show.go_to_new_subgroup
 
@@ -33,7 +33,7 @@ module QA
             end
 
             # Ensure that the group was actually created
-            group_show.wait(time: 1) do
+            group_show.wait(interval: 1) do
               group_show.has_text?(path) &&
                 group_show.has_new_project_or_subgroup_dropdown?
             end
@@ -49,6 +49,10 @@ module QA
 
       def api_get_path
         "/groups/#{CGI.escape("#{sandbox.path}/#{path}")}"
+      end
+
+      def api_members_path
+        "#{api_get_path}/members"
       end
 
       def api_post_path

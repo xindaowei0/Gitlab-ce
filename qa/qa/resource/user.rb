@@ -6,26 +6,38 @@ module QA
   module Resource
     class User < Base
       attr_reader :unique_id
-      attr_writer :username, :password, :name
+      attr_writer :username, :password
+      attr_accessor :provider, :extern_uid
+
+      attribute :name
+      attribute :email
 
       def initialize
         @unique_id = SecureRandom.hex(8)
       end
 
       def username
-        @username ||= "qa-user-#{unique_id}"
+        @username || "qa-user-#{unique_id}"
       end
 
       def password
-        @password ||= 'password'
+        @password || 'password'
       end
 
       def name
-        @name ||= username
+        @name ||= api_resource&.dig(:name) || username
       end
 
       def email
         @email ||= "#{username}@example.com"
+      end
+
+      def public_email
+        @public_email ||= begin
+          api_public_email = api_resource&.dig(:public_email)
+
+          api_public_email && api_public_email != '' ? api_public_email : Runtime::User.default_email
+        end
       end
 
       def credentials_given?
@@ -73,10 +85,30 @@ module QA
           username: username,
           name: name,
           skip_confirmation: true
-        }
+        }.merge(ldap_post_body)
+      end
+
+      def self.fabricate_or_use(username, password)
+        if Runtime::Env.signup_disabled?
+          self.new.tap do |user|
+            user.username = username
+            user.password = password
+          end
+        else
+          self.fabricate!
+        end
       end
 
       private
+
+      def ldap_post_body
+        return {} unless extern_uid && provider
+
+        {
+            extern_uid: extern_uid,
+            provider: provider
+        }
+      end
 
       def fetch_id(username)
         users = parse_body(api_get_from("/users?username=#{username}"))

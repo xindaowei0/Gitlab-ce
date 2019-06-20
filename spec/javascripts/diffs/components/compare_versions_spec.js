@@ -3,12 +3,17 @@ import CompareVersionsComponent from '~/diffs/components/compare_versions.vue';
 import store from '~/mr_notes/stores';
 import { createComponentWithStore } from 'spec/helpers/vue_mount_component_helper';
 import diffsMockData from '../mock_data/merge_request_diffs';
+import getDiffWithCommit from '../mock_data/diff_with_commit';
 
 describe('CompareVersions', () => {
   let vm;
   const targetBranch = { branchName: 'tmp-wine-dev', versionIndex: -1 };
 
   beforeEach(() => {
+    store.state.diffs.addedLines = 10;
+    store.state.diffs.removedLines = 20;
+    store.state.diffs.diffFiles.push('test');
+
     vm = createComponentWithStore(Vue.extend(CompareVersionsComponent), store, {
       mergeRequestDiffs: diffsMockData,
       mergeRequestDiff: diffsMockData[0],
@@ -21,10 +26,10 @@ describe('CompareVersions', () => {
       const treeListBtn = vm.$el.querySelector('.js-toggle-tree-list');
 
       expect(treeListBtn).not.toBeNull();
-      expect(treeListBtn.dataset.originalTitle).toBe('Toggle file browser');
+      expect(treeListBtn.dataset.originalTitle).toBe('Hide file browser');
       expect(treeListBtn.querySelectorAll('svg use').length).not.toBe(0);
       expect(treeListBtn.querySelector('svg use').getAttribute('xlink:href')).toContain(
-        '#hamburger',
+        '#collapse-left',
       );
     });
 
@@ -50,15 +55,6 @@ describe('CompareVersions', () => {
       });
     });
 
-    it('should render whitespace toggle button with correct attributes', () => {
-      const whitespaceBtn = vm.$el.querySelector('.qa-toggle-whitespace');
-      const href = vm.toggleWhitespacePath;
-
-      expect(whitespaceBtn).not.toBeNull();
-      expect(whitespaceBtn.getAttribute('href')).toEqual(href);
-      expect(whitespaceBtn.innerHTML).toContain('Hide whitespace changes');
-    });
-
     it('should render view types buttons with correct values', () => {
       const inlineBtn = vm.$el.querySelector('#inline-diff-btn');
       const parallelBtn = vm.$el.querySelector('#parallel-diff-btn');
@@ -69,6 +65,26 @@ describe('CompareVersions', () => {
       expect(parallelBtn.dataset.viewType).toEqual('parallel');
       expect(inlineBtn.innerHTML).toContain('Inline');
       expect(parallelBtn.innerHTML).toContain('Side-by-side');
+    });
+
+    it('adds container-limiting classes when showFileTree is false with inline diffs', () => {
+      vm.isLimitedContainer = true;
+
+      vm.$nextTick(() => {
+        const limitedContainer = vm.$el.querySelector('.container-limited.limit-container-width');
+
+        expect(limitedContainer).not.toBeNull();
+      });
+    });
+
+    it('does not add container-limiting classes when showFileTree is false with inline diffs', () => {
+      vm.isLimitedContainer = false;
+
+      vm.$nextTick(() => {
+        const limitedContainer = vm.$el.querySelector('.container-limited.limit-container-width');
+
+        expect(limitedContainer).toBeNull();
+      });
     });
   });
 
@@ -99,27 +115,29 @@ describe('CompareVersions', () => {
     });
   });
 
-  describe('isWhitespaceVisible', () => {
-    const originalHref = window.location.href;
+  describe('baseVersionPath', () => {
+    it('should be set correctly from mergeRequestDiff', () => {
+      expect(vm.baseVersionPath).toEqual(vm.mergeRequestDiff.base_version_path);
+    });
+  });
 
-    afterEach(() => {
-      window.history.replaceState({}, null, originalHref);
+  describe('commit', () => {
+    beforeEach(done => {
+      vm.$store.state.diffs.commit = getDiffWithCommit().commit;
+      vm.mergeRequestDiffs = [];
+
+      vm.$nextTick(done);
     });
 
-    it('should return "true" when no "w" flag is present in the URL (default)', () => {
-      expect(vm.isWhitespaceVisible()).toBe(true);
+    it('renders latest version button', () => {
+      expect(vm.$el.querySelector('.js-latest-version').textContent.trim()).toBe(
+        'Show latest version',
+      );
     });
 
-    it('should return "false" when the flag is set to "1" in the URL', () => {
-      window.history.replaceState({}, null, '?w=1');
-
-      expect(vm.isWhitespaceVisible()).toBe(false);
-    });
-
-    it('should return "true" when the flag is set to "0" in the URL', () => {
-      window.history.replaceState({}, null, '?w=0');
-
-      expect(vm.isWhitespaceVisible()).toBe(true);
+    it('renders short commit ID', () => {
+      expect(vm.$el.textContent).toContain('Viewing commit');
+      expect(vm.$el.textContent).toContain(vm.commit.short_id);
     });
   });
 });

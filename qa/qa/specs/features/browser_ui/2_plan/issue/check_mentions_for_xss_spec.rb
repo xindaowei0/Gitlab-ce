@@ -31,7 +31,7 @@ module QA
 
         Page::Project::Issue::Show.perform do |show_page|
           show_page.select_all_activities_filter
-          show_page.enter_comment('cc-ing you here @eve')
+          show_page.comment('cc-ing you here @eve')
 
           expect do
             expect(show_page).to have_content("cc-ing you here")

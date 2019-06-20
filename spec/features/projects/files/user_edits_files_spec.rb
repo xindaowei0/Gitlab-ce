@@ -9,6 +9,9 @@ describe 'Projects > Files > User edits files', :js do
   let(:user) { create(:user) }
 
   before do
+    stub_feature_flags(web_ide_default: false)
+    stub_feature_flags(vue_file_list: false)
+
     sign_in(user)
   end
 

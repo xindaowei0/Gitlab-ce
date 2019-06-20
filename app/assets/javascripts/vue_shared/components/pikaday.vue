@@ -1,6 +1,7 @@
 <script>
 import Pikaday from 'pikaday';
 import { parsePikadayDate, pikadayToString } from '~/lib/utils/datetime_utility';
+import { __ } from '~/locale';
 
 export default {
   name: 'DatePicker',
@@ -8,7 +9,7 @@ export default {
     label: {
       type: String,
       required: false,
-      default: 'Date picker',
+      default: __('Date picker'),
     },
     selectedDate: {
       type: Date,
@@ -33,13 +34,14 @@ export default {
       format: 'yyyy-mm-dd',
       container: this.$el,
       defaultDate: this.selectedDate,
-      setDefaultDate: !!this.selectedDate,
+      setDefaultDate: Boolean(this.selectedDate),
       minDate: this.minDate,
       maxDate: this.maxDate,
       parse: dateString => parsePikadayDate(dateString),
       toString: date => pikadayToString(date),
       onSelect: this.selected.bind(this),
       onClose: this.toggled.bind(this),
+      firstDay: gon.first_day_of_week,
     });
 
     this.$el.append(this.calendar.el);
@@ -62,20 +64,9 @@ export default {
 <template>
   <div class="pikaday-container">
     <div class="dropdown open">
-      <button
-        type="button"
-        class="dropdown-menu-toggle"
-        data-toggle="dropdown"
-        @click="toggled"
-      >
-        <span class="dropdown-toggle-text">
-          {{ label }}
-        </span>
-        <i
-          class="fa fa-chevron-down"
-          aria-hidden="true"
-        >
-        </i>
+      <button type="button" class="dropdown-menu-toggle" data-toggle="dropdown" @click="toggled">
+        <span class="dropdown-toggle-text"> {{ label }} </span>
+        <i class="fa fa-chevron-down" aria-hidden="true"> </i>
       </button>
     </div>
   </div>

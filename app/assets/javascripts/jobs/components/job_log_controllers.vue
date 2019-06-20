@@ -1,5 +1,5 @@
 <script>
-import { GlTooltipDirective, GlLink, GlButton } from '@gitlab-org/gitlab-ui';
+import { GlTooltipDirective, GlLink, GlButton } from '@gitlab/ui';
 import { polyfillSticky } from '~/lib/utils/sticky';
 import Icon from '~/vue_shared/components/icon.vue';
 import { numberToHumanSize } from '~/lib/utils/number_utils';
@@ -78,9 +78,9 @@ export default {
         <gl-link
           v-if="rawPath"
           :href="rawPath"
-          class="js-raw-link raw-link"
+          class="js-raw-link text-plain text-underline prepend-left-5"
         >
-          {{ s__("Job|Complete Raw") }}
+          {{ s__('Job|Complete Raw') }}
         </gl-link>
       </template>
     </div>
@@ -112,11 +112,7 @@ export default {
       <!-- eo links -->
 
       <!-- scroll buttons -->
-      <div
-        v-gl-tooltip
-        :title="s__('Job|Scroll to top')"
-        class="controllers-buttons"
-      >
+      <div v-gl-tooltip :title="s__('Job|Scroll to top')" class="controllers-buttons">
         <gl-button
           :disabled="isScrollTopDisabled"
           type="button"
@@ -127,11 +123,7 @@ export default {
         </gl-button>
       </div>
 
-      <div
-        v-gl-tooltip
-        :title="s__('Job|Scroll to bottom')"
-        class="controllers-buttons"
-      >
+      <div v-gl-tooltip :title="s__('Job|Scroll to bottom')" class="controllers-buttons">
         <gl-button
           :disabled="isScrollBottomDisabled"
           class="js-scroll-bottom btn-scroll btn-transparent btn-blank"

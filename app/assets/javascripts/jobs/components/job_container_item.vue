@@ -1,5 +1,5 @@
 <script>
-import { GlLink } from '@gitlab-org/gitlab-ui';
+import { GlLink } from '@gitlab/ui';
 import tooltip from '~/vue_shared/directives/tooltip';
 import CiIcon from '~/vue_shared/components/ci_icon.vue';
 import Icon from '~/vue_shared/components/icon.vue';
@@ -43,10 +43,10 @@ export default {
 
 <template>
   <div
-    class="build-job"
+    class="build-job position-relative"
     :class="{
       retried: job.retried,
-      active: isActive
+      active: isActive,
     }"
   >
     <gl-link
@@ -59,18 +59,14 @@ export default {
       <icon
         v-if="isActive"
         name="arrow-right"
-        class="js-arrow-right icon-arrow-right"
+        class="js-arrow-right icon-arrow-right position-absolute d-block"
       />
 
       <ci-icon :status="job.status" />
 
       <span>{{ job.name ? job.name : job.id }}</span>
 
-      <icon
-        v-if="job.retried"
-        name="retry"
-        class="js-retry-icon"
-      />
+      <icon v-if="job.retried" name="retry" class="js-retry-icon" />
     </gl-link>
   </div>
 </template>

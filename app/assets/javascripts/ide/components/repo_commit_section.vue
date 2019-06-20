@@ -5,7 +5,7 @@ import Icon from '~/vue_shared/components/icon.vue';
 import DeprecatedModal from '~/vue_shared/components/deprecated_modal.vue';
 import CommitFilesList from './commit_sidebar/list.vue';
 import EmptyState from './commit_sidebar/empty_state.vue';
-import * as consts from '../stores/modules/commit/constants';
+import consts from '../stores/modules/commit/constants';
 import { activityBarViews, stageKeys } from '../constants';
 
 export default {
@@ -30,7 +30,7 @@ export default {
     ...mapGetters(['lastOpenedFile', 'hasChanges', 'someUncommittedChanges', 'activeFile']),
     ...mapGetters('commit', ['discardDraftButtonDisabled']),
     showStageUnstageArea() {
-      return !!(this.someUncommittedChanges || this.lastCommitMsg || !this.unusedSeal);
+      return Boolean(this.someUncommittedChanges || this.lastCommitMsg || !this.unusedSeal);
     },
     activeFileKey() {
       return this.activeFile ? this.activeFile.key : null;
@@ -71,9 +71,7 @@ export default {
 </script>
 
 <template>
-  <div
-    class="multi-file-commit-panel-section"
-  >
+  <div class="multi-file-commit-panel-section">
     <deprecated-modal
       id="ide-create-branch-modal"
       :primary-button-label="__('Create new branch')"
@@ -82,13 +80,13 @@ export default {
       @submit="forceCreateNewBranch"
     >
       <template slot="body">
-        {{ __(`This branch has changed since you started editing.
-          Would you like to create a new branch?`) }}
+        {{
+          __(`This branch has changed since you started editing.
+          Would you like to create a new branch?`)
+        }}
       </template>
     </deprecated-modal>
-    <template
-      v-if="showStageUnstageArea"
-    >
+    <template v-if="showStageUnstageArea">
       <commit-files-list
         :title="__('Unstaged')"
         :key-prefix="$options.stageKeys.unstaged"
@@ -116,8 +114,6 @@ export default {
         icon-name="staged"
       />
     </template>
-    <empty-state
-      v-if="unusedSeal"
-    />
+    <empty-state v-if="unusedSeal" />
   </div>
 </template>

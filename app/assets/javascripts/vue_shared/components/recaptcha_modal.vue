@@ -19,7 +19,7 @@ export default {
   data() {
     return {
       script: {},
-      scriptSrc: 'https://www.google.com/recaptcha/api.js',
+      scriptSrc: 'https://www.recaptcha.net/recaptcha/api.js',
     };
   },
 
@@ -73,14 +73,8 @@ export default {
     @cancel="close"
   >
     <div slot="body">
-      <p>
-        {{ __('We want to be sure it is you, please confirm you are not a robot.') }}
-      </p>
-      <div
-        ref="recaptcha"
-        v-html="html"
-      >
-      </div>
+      <p>{{ __('We want to be sure it is you, please confirm you are not a robot.') }}</p>
+      <div ref="recaptcha" v-html="html"></div>
     </div>
   </deprecated-modal>
 </template>

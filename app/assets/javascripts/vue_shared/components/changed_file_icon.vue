@@ -1,5 +1,5 @@
 <script>
-import { GlTooltipDirective } from '@gitlab-org/gitlab-ui';
+import { GlTooltipDirective } from '@gitlab/ui';
 import Icon from '~/vue_shared/components/icon.vue';
 import { pluralize } from '~/lib/utils/text_utility';
 import { __, sprintf } from '~/locale';
@@ -36,6 +36,11 @@ export default {
       type: Number,
       required: false,
       default: 12,
+    },
+    isCentered: {
+      type: Boolean,
+      required: false,
+      default: true,
     },
   },
   computed: {
@@ -81,14 +86,10 @@ export default {
   <span
     v-gl-tooltip.right
     :title="tooltipTitle"
-    class="file-changed-icon ml-auto"
+    :class="{ 'ml-auto': isCentered }"
+    class="file-changed-icon"
   >
-    <icon
-      v-if="showIcon"
-      :name="changedIcon"
-      :size="size"
-      :css-classes="changedIconClass"
-    />
+    <icon v-if="showIcon" :name="changedIcon" :size="size" :css-classes="changedIconClass" />
   </span>
 </template>
 

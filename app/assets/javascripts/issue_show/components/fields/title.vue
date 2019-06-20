@@ -14,19 +14,18 @@ export default {
 
 <template>
   <fieldset>
-    <label
-      class="sr-only"
-      for="issuable-title">
-      Title
-    </label>
+    <label class="sr-only" for="issuable-title"> Title </label>
     <input
       id="issuable-title"
+      ref="input"
       v-model="formState.title"
       class="form-control qa-title-input"
+      dir="auto"
       type="text"
       placeholder="Title"
       aria-label="Title"
       @keydown.meta.enter="updateIssuable"
-      @keydown.ctrl.enter="updateIssuable" />
+      @keydown.ctrl.enter="updateIssuable"
+    />
   </fieldset>
 </template>

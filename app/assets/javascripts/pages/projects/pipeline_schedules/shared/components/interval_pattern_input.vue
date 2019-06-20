@@ -29,7 +29,7 @@ export default {
     // The text input is editable when there's a custom interval, or when it's
     // a preset interval and the user clicks the 'custom' radio button
     isEditable() {
-      return !!(this.customInputEnabled || !this.intervalIsPreset);
+      return Boolean(this.customInputEnabled || !this.intervalIsPreset);
     },
   },
   watch: {
@@ -73,17 +73,10 @@ export default {
         @click="toggleCustomInput(true)"
       />
 
-      <label for="custom">
-        {{ s__('PipelineSheduleIntervalPattern|Custom') }}
-      </label>
+      <label for="custom"> {{ s__('PipelineSheduleIntervalPattern|Custom') }} </label>
 
       <span class="cron-syntax-link-wrap">
-        (<a
-          :href="cronSyntaxUrl"
-          target="_blank"
-        >
-          {{ __('Cron syntax') }}
-        </a>)
+        (<a :href="cronSyntaxUrl" target="_blank"> {{ __('Cron syntax') }} </a>)
       </span>
     </div>
 
@@ -98,12 +91,7 @@ export default {
         @click="toggleCustomInput(false)"
       />
 
-      <label
-        class="label-bold"
-        for="every-day"
-      >
-        {{ __('Every day (at 4:00am)') }}
-      </label>
+      <label class="label-bold" for="every-day"> {{ __('Every day (at 4:00am)') }} </label>
     </div>
 
     <div class="cron-preset-radio-input">
@@ -117,10 +105,7 @@ export default {
         @click="toggleCustomInput(false)"
       />
 
-      <label
-        class="label-bold"
-        for="every-week"
-      >
+      <label class="label-bold" for="every-week">
         {{ __('Every week (Sundays at 4:00am)') }}
       </label>
     </div>
@@ -136,10 +121,7 @@ export default {
         @click="toggleCustomInput(false)"
       />
 
-      <label
-        class="label-bold"
-        for="every-month"
-      >
+      <label class="label-bold" for="every-month">
         {{ __('Every month (on the 1st at 4:00am)') }}
       </label>
     </div>

@@ -1,9 +1,10 @@
 <script>
-import { GlLoadingIcon } from '@gitlab-org/gitlab-ui';
+import { GlLoadingIcon } from '@gitlab/ui';
 import datePicker from '../pikaday.vue';
 import toggleSidebar from './toggle_sidebar.vue';
 import collapsedCalendarIcon from './collapsed_calendar_icon.vue';
 import { dateInWords } from '../../../lib/utils/datetime_utility';
+import { __ } from '~/locale';
 
 export default {
   name: 'SidebarDatePicker',
@@ -42,7 +43,7 @@ export default {
     label: {
       type: String,
       required: false,
-      default: 'Date picker',
+      default: __('Date picker'),
     },
     selectedDate: {
       type: Date,
@@ -96,26 +97,14 @@ export default {
 </script>
 
 <template>
-  <div
-    :class="blockClass"
-    class="block"
-  >
+  <div :class="blockClass" class="block">
     <div class="issuable-sidebar-header">
-      <toggle-sidebar
-        :collapsed="collapsed"
-        @toggle="toggleSidebar"
-      />
+      <toggle-sidebar :collapsed="collapsed" @toggle="toggleSidebar" />
     </div>
-    <collapsed-calendar-icon
-      :text="collapsedText"
-      class="sidebar-collapsed-icon"
-    />
+    <collapsed-calendar-icon :text="collapsedText" class="sidebar-collapsed-icon" />
     <div class="title">
       {{ label }}
-      <gl-loading-icon
-        v-if="isLoading"
-        :inline="true"
-      />
+      <gl-loading-icon v-if="isLoading" :inline="true" />
       <div class="float-right">
         <button
           v-if="editable && !editing"
@@ -125,11 +114,7 @@ export default {
         >
           Edit
         </button>
-        <toggle-sidebar
-          v-if="showToggleSidebar"
-          :collapsed="collapsed"
-          @toggle="toggleSidebar"
-        />
+        <toggle-sidebar v-if="showToggleSidebar" :collapsed="collapsed" @toggle="toggleSidebar" />
       </div>
     </div>
     <div class="value">
@@ -142,16 +127,10 @@ export default {
         @newDateSelected="newDateSelected"
         @hidePicker="stopEditing"
       />
-      <span
-        v-else
-        class="value-content"
-      >
+      <span v-else class="value-content">
         <template v-if="selectedDate">
           <strong>{{ selectedDateWords }}</strong>
-          <span
-            v-if="selectedAndEditable"
-            class="no-value"
-          >
+          <span v-if="selectedAndEditable" class="no-value">
             -
             <button
               type="button"
@@ -162,12 +141,7 @@ export default {
             </button>
           </span>
         </template>
-        <span
-          v-else
-          class="no-value"
-        >
-          None
-        </span>
+        <span v-else class="no-value"> None </span>
       </span>
     </div>
   </div>
