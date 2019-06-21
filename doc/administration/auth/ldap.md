@@ -412,7 +412,7 @@ OU=Gitlab (Inc),DC=gitlab,DC=com
 
 These characters need to be escaped as documented in [RFC 4515](https://tools.ietf.org/search/rfc4515).
 
-- The comma would be escaped with `\2C`:
+- Escape commas with `\2C`. For example:
 
 ```
 OU=GitLab\2C Inc,DC=gitlab,DC=com
