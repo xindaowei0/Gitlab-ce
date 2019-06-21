@@ -396,7 +396,7 @@ omniauth-ldap.
 
 ### Escaping special characters
 
-If the `user_filter` DN contains special characters. For example:
+The `user_filter` DN can contain special characters. For example:
 
 - A comma:
 
