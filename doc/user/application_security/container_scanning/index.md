@@ -222,5 +222,5 @@ docker: Error response from daemon: failed to copy xattrs: failed to set xattr "
 ```
 
 This was a bug in Docker and is now [fixed](https://github.com/containerd/continuity/pull/138).
-You need to make sure that Docker version is greater than 18.09.03. For more
+You need to make sure that Docker version is greater than `18.09.03`. For more
 information you can see [issue #10241](https://gitlab.com/gitlab-org/gitlab-ee/issues/10241).
