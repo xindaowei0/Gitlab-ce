@@ -173,6 +173,7 @@ review-qa-all:
   artifacts:
     when: always
     paths:
+      - qa/gitlab-qa-run-*/**/qa-test-*/
       - qa/gitlab-qa-run-*/**/rspec.htm
       - qa/gitlab-qa-run-*/**/rspec-*.xml
 
@@ -193,6 +194,7 @@ parallel-spec-reports:
     when: always
     paths:
       - qa/report-new.html
+      - qa/gitlab-qa-run-*/**/qa-test-*/
     reports:
       junit: qa/gitlab-qa-run-*/**/rspec-*.xml
   script:
