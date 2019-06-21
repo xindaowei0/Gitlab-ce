@@ -419,7 +419,7 @@ These characters must be escaped as documented in
 OU=GitLab\2C Inc,DC=gitlab,DC=com
 ```
 
-- The open and close brackets would be escaped with `\28` and `\29`, respectively:
+- Escape open and close brackets with `\28` and `\29`, respectively. For example:
 
 ```
 OU=Gitlab \28Inc\29,DC=gitlab,DC=com
