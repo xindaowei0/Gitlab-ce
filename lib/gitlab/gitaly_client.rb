@@ -301,16 +301,31 @@ module Gitlab
     end
     private_class_method :enforce_gitaly_request_limits?
 
-    def self.allow_n_plus_1_calls
-      return yield unless Gitlab::SafeRequestStore.active?
+    def self.allow_n_plus_1_calls(call_site)
+      increment_call_count(:gitaly_call_count_exception_block_depth) if Gitlab::SafeRequestStore.active?
+      start_time = Time.zone.now
+      start_call_count = get_request_count
+      yield
+    ensure
+      labels = {
+        transaction: Gitlab::Database.inside_transaction? ? 1 : 0,
+        call_site: call_site
+      }
+      n_plus_one_histogram.observe(labels, Time.now - start_time)
+      n_plus_one_call_counter.increment(labels, get_request_count - start_call_count)
 
-      begin
-        increment_call_count(:gitaly_call_count_exception_block_depth)
-        yield
-      ensure
-        decrement_call_count(:gitaly_call_count_exception_block_depth)
-      end
+      decrement_call_count(:gitaly_call_count_exception_block_depth) if Gitlab::SafeRequestStore.active?
     end
+
+    def self.n_plus_one_histogram
+      @n_plus_one_histogram ||= Gitlab::Metrics.histogram(:gitaly_n_plus_one_duration_seconds, 'Time spent in Gitaly n plus one blocks, in seconds')
+    end
+    private_class_method :n_plus_one_histogram
+
+    def self.n_plus_one_call_counter
+      @n_plus_one_call_counter ||= Gitlab::Metrics.counter(:gitaly_n_plus_one_calls_total, 'Calls made in Gitaly n plus one blocks')
+    end
+    private_class_method :n_plus_one_call_counter
 
     # Normally a FindCommit RPC will cache the commit with its SHA
     # instead of a ref name, since it's possible the branch is mutated
