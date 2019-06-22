@@ -140,6 +140,30 @@ case we decide to use a specific library or framework:
 Use [subtests](https://blog.golang.org/subtests) whenever possible to improve
 code readability and test output.
 
+When comparing expected and actual values in tests, use [cmp.Diff](https://godoc.org/github.com/google/go-cmp/cmp#Diff)
+function for better results readability when it comes to comparing structs or large portions of text or JSON:
+
+```go
+type TestData struct {
+    // ...
+}
+
+func FuncUnderTest() TestData {
+    // ...
+}
+
+func Test(t *testing.T) {
+    t.Run("FuncUnderTest", func(t *testing.T) {
+        want := TestData{}
+        got := FuncUnderTest()
+
+        if !reflect.DeepEqual(want, got) {
+            t.Errorf("Wrong result. Diff:\n%s", cmp.Diff(got, want))
+        }
+    })
+}
+```
+
 ### Benchmarks
 
 Programs handling a lot of IO or complex operations should always include
