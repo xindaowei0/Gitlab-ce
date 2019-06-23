@@ -83,6 +83,31 @@ describe Dashboard::TodosController do
         expect(response).to redirect_to(dashboard_todos_path(page: last_page))
       end
 
+      context "with render_views" do
+        render_views
+
+        it 'avoids N+1 queries', :request_store do
+          merge_request = create(:merge_request, source_project: project)
+          create(:todo, project: project, author: author, user: user, target: merge_request)
+          group = create(:group)
+          group.add_owner(user)
+
+          get :index, params: { page: 1 }
+
+          control = ActiveRecord::QueryRecorder.new { get :index, params: { page: 1 } }
+
+          group_2 = create(:group)
+          group_2.add_owner(user)
+          project_2 = create(:project)
+          project_2.add_developer(user)
+          merge_request_2 = create(:merge_request, source_project: project_2)
+          create(:todo, project: project, author: author, user: user, target: merge_request_2)
+
+          expect { get :index, params: { page: 1 } }.not_to exceed_query_limit(control)
+          expect(response.status).to eq(200)
+        end
+      end
+
       context 'when providing no filters' do
         it 'does not perform a query to get the page count, but gets that from the user' do
           allow(controller).to receive(:current_user).and_return(user)
