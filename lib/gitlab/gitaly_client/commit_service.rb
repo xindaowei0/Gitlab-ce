@@ -284,9 +284,13 @@ module Gitlab
           return Gitlab::SafeRequestStore[key] if Gitlab::SafeRequestStore.exist?(key)
 
           commit = call_find_commit(revision)
-          return unless commit
 
-          key[:commit_id] = commit.id unless GitalyClient.ref_name_caching_allowed?
+          unless GitalyClient.ref_name_caching_allowed?
+            return unless commit
+
+            key[:commit_id] = commit.id
+          end
+
           Gitlab::SafeRequestStore[key] = commit
         else
           call_find_commit(revision)
