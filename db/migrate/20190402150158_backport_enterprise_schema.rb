@@ -117,6 +117,8 @@ class BackportEnterpriseSchema < ActiveRecord::Migration[5.0]
   end
 
   def up
+    check_schema!
+
     create_missing_tables
 
     update_appearances
@@ -866,6 +868,71 @@ class BackportEnterpriseSchema < ActiveRecord::Migration[5.0]
 
   def revert_geo_nodes
     remove_column_if_exists(:geo_nodes, :internal_url)
+  end
+
+  # Some users may have upgraded to EE at some point but downgraded to
+  # CE v11.11.3.  As a result, their EE tables may not be in the right
+  # state. Here we check for these such cases and attempt to guide the
+  # user into recovering from this state by dropping those tables.
+  def check_schema!
+    columns_to_check = [
+      [:epics, :parent_id], # Added in GitLab 11.7
+      [:geo_event_log, :cache_invalidation_event_id], # Added in GitLab 11.4
+      [:vulnerability_feedback, :merge_request_id] # Added in GitLab 11.9
+    ].freeze
+
+    columns_to_check.each do |table, column|
+      check_ee_columns!(table, column)
+    end
+  end
+
+  def check_ee_columns!(table, column)
+    return unless table_exists?(table)
+    return if column_exists?(table, column)
+
+    raise_error_or_drop_ee_table!(table)
+  end
+
+  def raise_error_or_drop_ee_table!(table)
+    if ::Gitlab.ce? && ENV['DROP_BACKPORT_EE_TABLES'] =~ /^(true|1)$/i
+      warn "Attempting to drop #{table}..."
+      drop_table table, force: :cascade
+      return
+    end
+
+    message = "Your database contains the '#{table}' table from GitLab EE that has not been fully migrated to GitLab 11.11.3 EE."
+
+    message +=
+      if ::Gitlab.ee?
+        "\nUpgrade your GitLab instance to 11.11.3 EE first!"
+      else
+        <<~MSG
+
+          Since you're running a CE installation, you can attempt to
+          recover in one of two ways:
+
+          1. Install GitLab 11.11.3 EE
+
+          2. Re-run the migrations with the DROP_BACKPORT_EE_TABLES=1.
+          flag. Note that this will drop data in three tables:
+
+            * epics (Epics: https://docs.gitlab.com/ee/user/group/epics/)
+            * geo_event_log (Geo: https://docs.gitlab.com/ee/administration/geo/replication/)
+            * vulnerability_feedback (SAST: https://docs.gitlab.com/ee/user/application_security/sast/)
+
+          If you have never used these EE features, you can safely drop this data.
+
+          For Omnibus installations:
+
+          DROP_BACKPORT_EE_TABLES=1 gitlab-rake db:migrate
+
+          For source installations:
+
+          DROP_BACKPORT_EE_TABLES=1 bundle exec rake db:migrate
+        MSG
+      end
+
+    raise Exception.new(message)
   end
 
   def create_missing_tables
