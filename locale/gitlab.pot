@@ -8735,6 +8735,9 @@ msgstr ""
 msgid "Save variables"
 msgstr ""
 
+msgid "Saving"
+msgstr ""
+
 msgid "Saving project."
 msgstr ""
 
@@ -10963,6 +10966,12 @@ msgstr ""
 msgid "Unfortunately, your email message to GitLab could not be processed."
 msgstr ""
 
+msgid "Uninstall"
+msgstr ""
+
+msgid "Uninstalling"
+msgstr ""
+
 msgid "Unknown encryption strategy: %{encrypted_strategy}!"
 msgstr ""
 
@@ -12595,6 +12604,9 @@ msgid "syntax is incorrect"
 msgstr ""
 
 msgid "this document"
+msgstr ""
+
+msgid "to"
 msgstr ""
 
 msgid "triggered"
