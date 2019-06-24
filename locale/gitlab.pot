@@ -252,6 +252,9 @@ msgstr ""
 msgid "'%{source}' is not a import source"
 msgstr ""
 
+msgid "(base)"
+msgstr ""
+
 msgid "(external source)"
 msgstr ""
 
@@ -9137,6 +9140,9 @@ msgstr ""
 msgid "Show command"
 msgstr ""
 
+msgid "Show comments"
+msgstr ""
+
 msgid "Show comments only"
 msgstr ""
 
@@ -12128,6 +12134,9 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "done"
+msgstr ""
+
+msgid "edit"
 msgstr ""
 
 msgid "element is not a hierarchy"
