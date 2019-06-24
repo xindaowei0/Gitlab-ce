@@ -188,12 +188,12 @@ parallel-spec-reports:
     when: always
     paths:
       - qa/report-new.html
-      - qa/gitlab-qa-run-*/**/qa-test-*/
+      - qa/gitlab-qa-run-*
     reports:
       junit: qa/gitlab-qa-run-*/**/rspec-*.xml
   script:
-    - apk add --update build-base libxml2-dev libxslt-dev postgresql-dev && rm -rf /var/cache/apk/*
-    - gem install nokogiri -- --use-system-libraries
+    - apk add --update build-base libxml2-dev libxslt-dev && rm -rf /var/cache/apk/*
+    - gem install nokogiri
     - '[[ -f $NEW_PARALLEL_SPECS_REPORT ]] || echo "{}" > ${NEW_PARALLEL_SPECS_REPORT}'
     - scripts/merge-html-reports ${NEW_PARALLEL_SPECS_REPORT} qa/gitlab-qa-run-*/**/rspec.htm
 
