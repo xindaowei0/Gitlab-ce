@@ -243,6 +243,9 @@ msgstr ""
 msgid "%{user_name} profile page"
 msgstr ""
 
+msgid "%{username}'s avatar'"
+msgstr ""
+
 msgid "%{verb} %{time_spent_value} spent time."
 msgstr ""
 
@@ -3353,6 +3356,9 @@ msgid "Deploy Keys"
 msgstr ""
 
 msgid "Deploy key was successfully updated."
+msgstr ""
+
+msgid "Deploy to..."
 msgstr ""
 
 msgid "DeployKeys|+%{count} others"
@@ -9890,6 +9896,9 @@ msgid "Template"
 msgstr ""
 
 msgid "Templates"
+msgstr ""
+
+msgid "Terminal"
 msgstr ""
 
 msgid "Terminal for environment"
