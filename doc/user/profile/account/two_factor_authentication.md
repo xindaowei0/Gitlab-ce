@@ -89,7 +89,7 @@ the **Download codes** button for storage in a safe place.
 
 ![Download Recovery Codes](img/2fa_download_recovery_codes.png)
 
-If you choose to download them the file will be called **gitlab-recovery-codes.txt**.
+If you choose to download them, the file will be called **gitlab-recovery-codes.txt**.
 
 CAUTION: **Caution:**
 Each code can be used only once to log in to your account.
