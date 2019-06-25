@@ -14,7 +14,7 @@ describe('Markdown field component', () => {
   let vm;
   let wrapper;
 
-  beforeEach(done => {
+  beforeEach(() => {
     wrapper = mount(
       {
         components: {
@@ -55,7 +55,7 @@ describe('Markdown field component', () => {
 
     ({ vm } = wrapper);
 
-    Vue.nextTick(done);
+    return Vue.nextTick();
   });
 
   describe('mounted', () => {
@@ -80,35 +80,30 @@ describe('Markdown field component', () => {
         });
       });
 
-      it('shows preview loading text', done => {
+      it('shows preview loading text', () => {
         previewLink.click();
 
         const holder = vm.$el.querySelector('.md-preview-holder');
 
-        Vue.nextTick(() => {
+        return Vue.nextTick().then(() => {
           expect(holder.textContent.trim()).toContain('Loading…');
-
-          done();
         });
       });
 
-      it('renders markdown preview', done => {
+      it('renders markdown preview', () => {
         previewLink.click();
 
         // wait for request to complete
         jest.runAllTicks();
 
-        return Vue.nextTick()
-          .then(() => {
-            expect(vm.$el.querySelector('.md-preview-holder').innerHTML).toContain(
-              '<p>markdown preview</p>',
-            );
-            done();
-          })
-          .catch(done.fail);
+        return Vue.nextTick().then(() => {
+          expect(vm.$el.querySelector('.md-preview-holder').innerHTML).toContain(
+            '<p>markdown preview</p>',
+          );
+        });
       });
 
-      it('renders GFM with jQuery', done => {
+      it('renders GFM with jQuery', () => {
         jest.spyOn($.fn, 'renderGFM').mockImplementation(() => {});
 
         previewLink.click();
@@ -120,14 +115,12 @@ describe('Markdown field component', () => {
           .then(() => Vue.nextTick())
           .then(() => {
             expect($.fn.renderGFM).toHaveBeenCalled();
-            done();
-          })
-          .catch(done.fail);
+          });
       });
 
-      it('clicking already active write or preview link does nothing', done => {
+      it('clicking already active write or preview link does nothing', () => {
         writeLink.click();
-        Vue.nextTick()
+        return Vue.nextTick()
           .then(() => assertMarkdownTabs(true, writeLink, previewLink, vm))
           .then(() => writeLink.click())
           .then(() => Vue.nextTick())
@@ -137,9 +130,7 @@ describe('Markdown field component', () => {
           .then(() => assertMarkdownTabs(false, writeLink, previewLink, vm))
           .then(() => previewLink.click())
           .then(() => Vue.nextTick())
-          .then(() => assertMarkdownTabs(false, writeLink, previewLink, vm))
-          .then(done)
-          .catch(done.fail);
+          .then(() => assertMarkdownTabs(false, writeLink, previewLink, vm));
       });
     });
 
