@@ -1536,6 +1536,9 @@ msgstr ""
 msgid "Branch not loaded - %{branchId}"
 msgstr ""
 
+msgid "Branch was deleted"
+msgstr ""
+
 msgid "BranchSwitcherPlaceholder|Search branches"
 msgstr ""
 
@@ -3164,6 +3167,9 @@ msgstr ""
 msgid "CurrentUser|Settings"
 msgstr ""
 
+msgid "Currently there are no changes in this merge request's source branch. Please push new commits or use a different branch."
+msgstr ""
+
 msgid "Custom CI config path"
 msgstr ""
 
@@ -3493,6 +3499,9 @@ msgstr ""
 msgid "Deploying to"
 msgstr ""
 
+msgid "Deployment"
+msgstr ""
+
 msgid "Deprioritize label"
 msgstr ""
 
@@ -3620,6 +3629,9 @@ msgid "Download"
 msgstr ""
 
 msgid "Download artifacts"
+msgstr ""
+
+msgid "Download as"
 msgstr ""
 
 msgid "Download asset"
@@ -4409,6 +4421,9 @@ msgid "Failed to upload object map file"
 msgstr ""
 
 msgid "Failure"
+msgstr ""
+
+msgid "Fast-forward merge is not possible. Rebase the source branch onto the target branch or merge target branch into source branch to allow this merge request to be merged."
 msgstr ""
 
 msgid "Fast-forward merge without a merge commit"
@@ -5925,6 +5940,9 @@ msgstr ""
 msgid "MRDiff|Show full file"
 msgstr ""
 
+msgid "MRWidget"
+msgstr ""
+
 msgid "Make and review changes in the browser with the Web IDE"
 msgstr ""
 
@@ -6085,6 +6103,9 @@ msgid "Merge request"
 msgstr ""
 
 msgid "Merge requests"
+msgstr ""
+
+msgid "Merge requests are a place to propose changes you have made to a project and discuss those changes with others."
 msgstr ""
 
 msgid "Merge requests are a place to propose changes you've made to a project and discuss those changes with others"
@@ -8266,6 +8287,9 @@ msgstr ""
 msgid "Real-time features"
 msgstr ""
 
+msgid "Rebase in progress"
+msgstr ""
+
 msgid "Receive notifications about your own activity"
 msgstr ""
 
@@ -8909,6 +8933,9 @@ msgstr ""
 msgid "Select members to invite"
 msgstr ""
 
+msgid "Select merge moment"
+msgstr ""
+
 msgid "Select project"
 msgstr ""
 
@@ -9323,6 +9350,9 @@ msgid "Something went wrong while reopening the %{issuable}. Please try again la
 msgstr ""
 
 msgid "Something went wrong while resolving this discussion. Please try again."
+msgstr ""
+
+msgid "Something went wrong while stopping this environment. Please try again."
 msgstr ""
 
 msgid "Something went wrong, unable to search projects"
@@ -11480,6 +11510,9 @@ msgid "When this merge request is accepted"
 msgid_plural "When these merge requests are accepted"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "When this merge request is ready, remove the WIP: prefix from the title to allow it to be merged"
+msgstr ""
 
 msgid "When:"
 msgstr ""
