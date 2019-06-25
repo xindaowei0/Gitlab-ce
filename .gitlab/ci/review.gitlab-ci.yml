@@ -232,4 +232,5 @@ danger-review:
     - git version
     - node --version
     - yarn install --frozen-lockfile --cache-folder .yarn-cache
+    - export LC_ALL="en_US.UTF-8"
     - danger --fail-on-errors=true
