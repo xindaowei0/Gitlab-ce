@@ -5423,6 +5423,9 @@ msgstr ""
 msgid "Invite member"
 msgstr ""
 
+msgid "Invocations"
+msgstr ""
+
 msgid "Invoke Count"
 msgstr ""
 
@@ -6627,6 +6630,9 @@ msgid "No other labels with such name or description"
 msgstr ""
 
 msgid "No parent group"
+msgstr ""
+
+msgid "No pods loaded at this time."
 msgstr ""
 
 msgid "No preview for this file type"
@@ -9976,6 +9982,9 @@ msgid "The collection of events added to the data gathered for that stage."
 msgstr ""
 
 msgid "The content of this page is not encoded in UTF-8. Edits can only be made via the Git repository."
+msgstr ""
+
+msgid "The deploy job has not finished."
 msgstr ""
 
 msgid "The deployment of this job to %{environmentLink} did not succeed."

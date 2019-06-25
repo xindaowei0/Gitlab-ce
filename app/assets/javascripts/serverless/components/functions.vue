@@ -87,13 +87,27 @@ export default {
             }}
           </p>
           <ul>
-            <li>Your repository does not have a corresponding <code>serverless.yml</code> file.</li>
-            <li>Your <code>.gitlab-ci.yml</code> file is not properly configured.</li>
+            <!-- 
+              TODO: will need to add eslint-disable vue-i18n/no-bare-strings 
+              After https://gitlab.com/ekigbo/eslint-plugin-vue-i18n is merged in
+              Don't want to translate `serverless.yml` and `.gitlab-ci.yml`
+            -->
             <li>
-              The functions listed in the <code>serverless.yml</code> file don't match the namespace
-              of your cluster.
+              Your repository does not have a corresponding
+              <code>{{ 'serverless.yml' }}</code> file.
             </li>
-            <li>The deploy job has not finished.</li>
+            <li>
+              Your <code>{{ '.gitlab-ci.yml' }}</code> file is not properly configured.
+            </li>
+            <li>
+              The functions listed in the <code>{{ 'serverless.yml' }}</code> file don't match the
+              namespace of your cluster.
+            </li>
+            <li>{{ __('The deploy job has not finished.') }}</li>
+            <!-- 
+              TODO: will need to add eslint-enable vue-i18n/no-bare-strings 
+              After https://gitlab.com/ekigbo/eslint-plugin-vue-i18n is merged in
+            -->
           </ul>
 
           <p>
