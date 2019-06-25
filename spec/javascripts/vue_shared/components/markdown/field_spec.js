@@ -81,7 +81,7 @@ describe('Markdown field component', () => {
 
         Vue.nextTick(() => {
           expect(vm.$el.querySelector('.md-preview-holder').textContent.trim()).toContain(
-            'Loading…',
+            'Loading…', // changed
           );
 
           done();
