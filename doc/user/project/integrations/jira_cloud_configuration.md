@@ -17,4 +17,4 @@ It is important that the user associated with this email address has *write* acc
 
 NOTE: **Note**
 
-The Jira configuration is complete. You are going to need this new created token and the email you used to log in when [configuring GitLab in the next section](jira.md#configuring-gitlab).
+The Jira configuration is complete. You need the newly created token, and the associated email address, when [configuring GitLab](jira.md#configuring-gitlab) in the next section.
