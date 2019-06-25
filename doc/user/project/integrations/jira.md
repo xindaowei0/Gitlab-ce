@@ -47,7 +47,7 @@ project in Jira and then enter the correct values in GitLab.
 
 ### Configuring Jira
 
-When connecting to **Jira Server**, which supports basic authentication, a **username and password** are required. Check the link below and proceed to the next step:
+When connecting to **Jira Server**, which supports basic authentication, a **username and password** are required. Complete the steps in the document linked below, then proceed to [Configuring GitLab](#configuring-gitlab):
 
 - [Setting up a user in Jira server](jira_server_configuration.md)
 
