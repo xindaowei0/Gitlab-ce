@@ -11,7 +11,7 @@ class MergeRequestsClosingIssues < ApplicationRecord
     def count_for_collection(ids)
       group(:issue_id)
         .where(issue_id: ids)
-        .pluck('issue_id', 'COUNT(*) as count')
+        .pluck('issue_id', Arel.sql('COUNT(*) as count'))
     end
   end
 end
