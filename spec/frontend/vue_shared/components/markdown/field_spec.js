@@ -95,6 +95,7 @@ describe('Markdown field component', () => {
       it('renders markdown preview', done => {
         previewLink.click();
 
+        // wait for request to complete
         jest.runAllTicks();
 
         return Vue.nextTick()
@@ -112,6 +113,7 @@ describe('Markdown field component', () => {
 
         previewLink.click();
 
+        // wait for request to complete
         jest.runAllTicks();
 
         return Vue.nextTick()
