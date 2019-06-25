@@ -532,17 +532,19 @@ This job failed because the necessary resources were not successfully created.
 
 To find the cause of this error when creating a namespace and service account, check the [logs](../../../administration/logs.md#kuberneteslog).
 
-Common reasons for failure include:
+Reasons for failure include:
 
 - The token you gave GitLab does not have [`cluster-admin`](https://kubernetes.io/docs/reference/access-authn-authz/rbac/#user-facing-roles)
   privileges required by GitLab.
-- Your cluster runs GitLab 12.1 or newer, you manage namespaces and service
-  accounts yourself, but have enabled the [GitLab-managed cluster](#gitlab-managed-clusters) option.
-  [From GitLab 12.1](https://gitlab.com/gitlab-org/gitlab-ce/merge_requests/29262),
-  `cluster-admin` tokens are required for all GitLab-managed project-level clusters.
 - Missing `KUBECONFIG` or `KUBE_TOKEN` variables. To be passed to your job, they must have a matching
   [`environment:name`](../../../ci/environments.md#defining-environments). If your job has no
   `environment:name` set, it will not be passed the Kubernetes credentials.
+
+NOTE: **NOTE:**
+Self-managed GitLab clusters upgraded from GitLab 12 or older may be configured
+in a way that causes this error. Ensure you deselect the
+[GitLab-managed cluster](#gitlab-managed-clusters) option if you want to manage
+namespaces and service accounts yourself.
 
 ## Monitoring your Kubernetes cluster **[ULTIMATE]**
 
