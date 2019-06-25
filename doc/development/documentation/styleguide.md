@@ -471,7 +471,7 @@ For a video tutorial, see [Video Title](link-to-video).
 ### Embedded videos
 
 GitLab docs (docs.gitlab.com) support embedded videos from
-[GitLab's official YT account](https://www.youtube.com/channel/UCnMGQ8QHMAnVIsI3xJrihhg).
+[GitLab's official YouTube account](https://www.youtube.com/channel/UCnMGQ8QHMAnVIsI3xJrihhg).
 To embed a video, follow the instructions below and make sure
 you have your MR reviewed and approved by a technical writer.
 
