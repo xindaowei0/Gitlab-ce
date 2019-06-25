@@ -20,6 +20,10 @@ module Gitlab
             end
           end
 
+          def from_legacy_trigger?
+            current_user.nil?
+          end
+
           def branch_exists?
             strong_memoize(:is_branch) do
               project.repository.branch_exists?(ref)

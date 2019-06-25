@@ -14,6 +14,11 @@ module Gitlab
                 return error('Pipelines are disabled!')
               end
 
+              # TODO: ensure we only receive current_user=nil with legacy triggers
+              if @command.from_legacy_trigger? && Feature.disabled?(:use_legacy_pipeline_triggers)
+                return error('Trigger token is invalid because is not owned by any user')
+              end
+
               unless allowed_to_trigger_pipeline?
                 if can?(current_user, :create_pipeline, project)
                   return error("Insufficient permissions for protected ref '#{command.ref}'")
