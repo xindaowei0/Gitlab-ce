@@ -13,7 +13,7 @@ It is important that the user associated with this email address has *write* acc
 
 ![Jira API token](img/jira_api_token.png)
 
-1. Make sure to write down your new API token as you will need it in the next [steps](jira.md#configuring-gitlab).
+1. Click **Copy to clipboard**, or click **View** and write down the new API token. It is required when [configuring GitLab](`jira.md#configuring-gitlab`).
 
 NOTE: **Note**
 It is important that the user associated with this email has 'write' access to projects in Jira.
