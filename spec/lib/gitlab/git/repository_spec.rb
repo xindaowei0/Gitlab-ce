@@ -2038,7 +2038,7 @@ describe Gitlab::Git::Repository, :seed_helper do
   end
 
   describe '#clean_stale_repository_files' do
-    let(:worktree_path) { File.join(repository_path, 'worktrees', 'delete-me') }
+    let(:worktree_path) { File.join(repository_path, 'gitlab-worktree', 'delete-me') }
 
     it 'cleans up the files' do
       create_worktree = %W[git -C #{repository_path} worktree add --detach #{worktree_path} master]
