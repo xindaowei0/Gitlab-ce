@@ -3,7 +3,10 @@
 An API token is needed when integrating with Jira Cloud, follow the steps
 below to create one:
 
-1. Log in to <https://id.atlassian.com/manage/api-tokens> with your email.
+1. Log in to <https://id.atlassian.com/manage/api-tokens> with your email address.
+
+NOTE: **Note**
+It is important that the user associated with this email address has *write* access to projects in Jira.
 1. Click **Create API token**.
 
 ![Jira API token](img/jira_api_token_menu.png)
