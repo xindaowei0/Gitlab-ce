@@ -55,7 +55,7 @@ export default {
         qa-description-textarea"
         dir="auto"
         data-supports-quick-actions="false"
-        :aria-label="__(`Description`)"
+        :aria-label="__('Description')"
         :placeholder="__(`Write a comment or drag your files here…`)"
         @keydown.meta.enter="updateIssuable"
         @keydown.ctrl.enter="updateIssuable"
