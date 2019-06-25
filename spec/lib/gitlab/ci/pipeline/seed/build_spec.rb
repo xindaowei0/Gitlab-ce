@@ -5,73 +5,64 @@ describe Gitlab::Ci::Pipeline::Seed::Build do
   let(:pipeline) { create(:ci_empty_pipeline, project: project) }
   let(:attributes) { { name: 'rspec', ref: 'master' } }
 
-  subject { described_class.new(pipeline, attributes) }
+  let(:seed_build) { described_class.new(pipeline, attributes) }
 
   describe '#attributes' do
-    it 'returns hash attributes of a build' do
-      expect(subject.attributes).to be_a Hash
-      expect(subject.attributes)
-        .to include(:name, :project, :ref)
-    end
+    subject { seed_build.attributes }
+
+    it { is_expected.to be_a(Hash) }
+    it { is_expected.to include(:name, :project, :ref) }
   end
 
   describe '#bridge?' do
-    context 'when job is a bridge' do
-      let(:attributes) do
-        { name: 'rspec', ref: 'master', options: { trigger: 'my/project' } }
-      end
+    subject { seed_build.bridge? }
 
-      it { is_expected.to be_bridge }
+    context 'when job is a bridge' do
+      let(:attributes) { { name: 'rspec', ref: 'master', options: { trigger: 'my/project' } } }
+
+      it { is_expected.to be_truthy }
     end
 
     context 'when trigger definition is empty' do
-      let(:attributes) do
-        { name: 'rspec', ref: 'master', options: { trigger: '' } }
-      end
+      let(:attributes) { { name: 'rspec', ref: 'master', options: { trigger: '' } } }
 
-      it { is_expected.not_to be_bridge }
+      it { is_expected.to be_falsey }
     end
 
     context 'when job is not a bridge' do
-      it { is_expected.not_to be_bridge }
+      it { is_expected.to be_falsey }
     end
   end
 
   describe '#to_resource' do
+    subject { seed_build.to_resource }
+
     context 'when job is not a bridge' do
-      it 'returns a valid build resource' do
-        expect(subject.to_resource).to be_a(::Ci::Build)
-        expect(subject.to_resource).to be_valid
-      end
+      it { is_expected.to be_a(::Ci::Build) }
+      it { is_expected.to be_valid }
     end
 
     context 'when job is a bridge' do
-      let(:attributes) do
-        { name: 'rspec', ref: 'master', options: { trigger: 'my/project' } }
-      end
+      let(:attributes) { { name: 'rspec', ref: 'master', options: { trigger: 'my/project' } } }
 
-      it 'returns a valid bridge resource' do
-        expect(subject.to_resource).to be_a(::Ci::Bridge)
-        expect(subject.to_resource).to be_valid
-      end
+      it { is_expected.to be_a(::Ci::Bridge) }
+      it { is_expected.to be_valid }
     end
 
     it 'memoizes a resource object' do
-      build = subject.to_resource
-
-      expect(build.object_id).to eq subject.to_resource.object_id
+      expect(subject.object_id).to eq seed_build.to_resource.object_id
     end
 
     it 'can not be persisted without explicit assignment' do
-      build = subject.to_resource
-
       pipeline.save!
 
-      expect(build).not_to be_persisted
+      expect(subject).not_to be_persisted
     end
   end
 
   describe 'applying job inclusion policies' do
+    subject { seed_build }
+
     context 'when no branch policy is specified' do
       let(:attributes) { { name: 'rspec' } }
 
@@ -181,7 +172,7 @@ describe Gitlab::Ci::Pipeline::Seed::Build do
     context 'with source-keyword policy' do
       using RSpec::Parameterized
 
-      let(:pipeline) { build(:ci_empty_pipeline, ref: 'deploy', tag: false, source: source) }
+      let(:pipeline) { create(:ci_empty_pipeline, ref: 'deploy', tag: false, source: source) }
 
       context 'matches' do
         where(:keyword, :source) do
@@ -250,25 +241,19 @@ describe Gitlab::Ci::Pipeline::Seed::Build do
 
     context 'when repository path matches' do
       context 'when using only' do
-        let(:attributes) do
-          { name: 'rspec', only: { refs: ["branches@#{pipeline.project_full_path}"] } }
-        end
+        let(:attributes) { { name: 'rspec', only: { refs: ["branches@#{pipeline.project_full_path}"] } } }
 
         it { is_expected.to be_included }
       end
 
       context 'when using except' do
-        let(:attributes) do
-          { name: 'rspec', except: { refs: ["branches@#{pipeline.project_full_path}"] } }
-        end
+        let(:attributes) { { name: 'rspec', except: { refs: ["branches@#{pipeline.project_full_path}"] } } }
 
         it { is_expected.not_to be_included }
       end
 
       context 'when using both only and except policies' do
-        let(:attributes) do
-          { name: 'rspec', only: { refs: ["branches@#{pipeline.project_full_path}"] }, except: { refs: ["branches@#{pipeline.project_full_path}"] } }
-        end
+        let(:attributes) { { name: 'rspec', only: { refs: ["branches@#{pipeline.project_full_path}"] }, except: { refs: ["branches@#{pipeline.project_full_path}"] } } }
 
         it { is_expected.not_to be_included }
       end
@@ -276,25 +261,19 @@ describe Gitlab::Ci::Pipeline::Seed::Build do
 
     context 'when repository path does not matches' do
       context 'when using only' do
-        let(:attributes) do
-          { name: 'rspec', only: { refs: ['branches@fork'] } }
-        end
+        let(:attributes) { { name: 'rspec', only: { refs: ['branches@fork'] } } }
 
         it { is_expected.not_to be_included }
       end
 
       context 'when using except' do
-        let(:attributes) do
-          { name: 'rspec', except: { refs: ['branches@fork'] } }
-        end
+        let(:attributes) { { name: 'rspec', except: { refs: ['branches@fork'] } } }
 
         it { is_expected.to be_included }
       end
 
       context 'when using both only and except policies' do
-        let(:attributes) do
-          { name: 'rspec', only: { refs: ['branches@fork'] }, except: { refs: ['branches@fork'] } }
-        end
+        let(:attributes) { { name: 'rspec', only: { refs: ['branches@fork'] }, except: { refs: ['branches@fork'] } } }
 
         it { is_expected.not_to be_included }
       end
