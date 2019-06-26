@@ -23,6 +23,12 @@ module AutoMerge
       end
     end
 
+    def abort(merge_request, reason)
+      super do
+        SystemNoteService.abort_merge_when_pipeline_succeeds(merge_request, project, current_user, reason)
+      end
+    end
+
     def available_for?(merge_request)
       merge_request.actual_head_pipeline&.active?
     end
