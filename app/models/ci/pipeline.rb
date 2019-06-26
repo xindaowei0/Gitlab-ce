@@ -785,6 +785,10 @@ module Ci
       stages.find_by!(name: name)
     end
 
+    def errors_message
+      errors ? errors.full_messages.join(',') : ""
+    end
+
     private
 
     def ci_yaml_from_repo
