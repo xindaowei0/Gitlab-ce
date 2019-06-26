@@ -150,7 +150,8 @@ The table below shows what kind of documentation goes where.
    a proper naming would be `import_projects_from_github.md`. The same rule
    applies to images.
 1. For image files, do not exceed 100KB.
-1. Embed [videos](#videos) from GitLab's YouTube account only.
+1. Do not upload video files to the product repositories.
+[Link or embed videos](#videos) instead.
 1. There are four main directories, `user`, `administration`, `api` and `development`.
 1. The `doc/user/` directory has five main subdirectories: `project/`, `group/`,
    `profile/`, `dashboard/` and `admin_area/`.
@@ -460,6 +461,8 @@ Adding GitLab's existing YouTube video tutorials to the documentation is
 highly encouraged, unless the video is outdated. Videos should not
 replace documentation, but complement or illustrate it.
 
+Do not upload videos to the product repositories. [Link](#link-to-video) or [embed](#embed-videos) them instead.
+
 ### Link to video
 
 To link them out, use a YouTube icon indicating a video, so that anyone
@@ -467,13 +470,18 @@ can quickly and easily scan the page for videos before reading:
 
 ```md
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
-For a video tutorial, see [Video Title](link-to-video).
+For an overview, see [Video Title](link-to-video).
 ```
+
+You can link any up-to-date video that is useful to the GitLab user.
 
 ### Embed videos
 
+> [Introduced](https://gitlab.com/gitlab-com/gitlab-docs/merge_requests/472) in GitLab 12.1.
+
 GitLab docs (docs.gitlab.com) support embedded videos from
-[GitLab's official YouTube account](https://www.youtube.com/channel/UCnMGQ8QHMAnVIsI3xJrihhg).
+[GitLab's official YouTube account](https://www.youtube.com/channel/UCnMGQ8QHMAnVIsI3xJrihhg) only. For videos from other sources,
+[link](#link-to-video) them instead.
 
 In most cases, it is better to [link to video](#link-to-video), instead, because
 an embed takes up a lot of space on the page and can be distracting to readers.
@@ -485,7 +493,7 @@ you have your MR reviewed and approved by a technical writer.
   Leave a blank line above and below it. Do NOT edit the code
   (don't remove or add any spaces, etc).
 1. On YouTube, visit the video URL you want to display. Copy
-  the regular URL (`https://www.youtube.com/watch?v=VIDEO-ID`)
+  the regular URL from your browser (`https://www.youtube.com/watch?v=VIDEO-ID`)
   and replace the video title and link in the `<div class="video-fallback">`.
 1. On YouTube, click on "Share", then "Embed".
 1. Copy the `<iframe>` source (`src`) **URL only**
@@ -507,7 +515,7 @@ leave a blank line here
 This is how it renders on docs.gitlab.com:
 
 <div class="video-fallback">
-  See the video: [Video title](https://www.youtube.com/watch?v=enMumwvLAug).
+  See the video: [What is GitLab](https://www.youtube.com/watch?v=enMumwvLAug).
 </div>
 <figure class="video-container">
   <iframe src="https://www.youtube.com/embed/MqL6BMOySIQ" frameborder="0" allowfullscreen="true"> </iframe>
