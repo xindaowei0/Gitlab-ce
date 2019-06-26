@@ -29,7 +29,9 @@ git clone PASTE HTTPS OR SSH HERE
 
 A clone of the project will be created in your computer.
 
->**Note:** If you clone your project via a URL that contains special characters, make sure that characters are URL-encoded.
+NOTE: **Note:**
+If you clone your project via a URL that contains special characters, make sure
+that characters are URL-encoded.
 
 ### Go into a project directory to work in it
 
@@ -90,7 +92,7 @@ cat README.md
 rm NAME-OF-FILE
 ```
 
->**Note:** This will permanently delete the file.
+NOTE: **Note:** This will permanently delete the file.
 
 ### Remove a directory and all of its contents
 
@@ -98,7 +100,7 @@ rm NAME-OF-FILE
 rm -r NAME-OF-DIRECTORY
 ```
 
->**Note:** This will permanently delete the directory and all of its contents.
+NOTE: **Note:** This will permanently delete the directory and all of its contents.
 
 ### View command history
 
@@ -120,7 +122,9 @@ You will be asked for an administrator’s password.
 sudo COMMAND
 ```
 
->**Note:** Please be careful of the commands you run with `sudo`. Certain commands may cause damage to your data and system.
+NOTE: **Note:**
+Be careful of the commands you run with `sudo`. Certain commands may cause
+damage to your data and system.
 
 ### Show which directory I am in
 
