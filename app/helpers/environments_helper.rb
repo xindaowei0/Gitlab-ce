@@ -32,7 +32,8 @@ module EnvironmentsHelper
       "project-path" => project_path(project),
       "tags-path" => project_tags_path(project),
       "has-metrics" => "#{environment.has_metrics?}",
-      "external-dashboard-url" => project.metrics_setting_external_dashboard_url
+      "external-dashboard-url" => project.metrics_setting_external_dashboard_url,
+      "environment_metrics_use_prometheus_endpoint" => Feature.enabled?(:environment_metrics_use_prometheus_endpoint, project)
     }
   end
 end

@@ -9,7 +9,7 @@ export default (props = {}) => {
   if (el && el.dataset) {
     store.dispatch(
       'monitoringDashboard/setDashboardEnabled',
-      gon.features.environmentMetricsUsePrometheusEndpoint,
+      el.dataset.environmentMetricsUsePrometheusEndpoint,
     );
 
     // eslint-disable-next-line no-new
