@@ -460,6 +460,8 @@ Adding GitLab's existing YouTube video tutorials to the documentation is
 highly encouraged, unless the video is outdated. Videos should not
 replace documentation, but complement or illustrate it.
 
+### Link to video
+
 To link them out, use a YouTube icon indicating a video, so that anyone
 can quickly and easily scan the page for videos before reading:
 
@@ -468,10 +470,14 @@ can quickly and easily scan the page for videos before reading:
 For a video tutorial, see [Video Title](link-to-video).
 ```
 
-### Embedded videos
+### Embed videos
 
 GitLab docs (docs.gitlab.com) support embedded videos from
 [GitLab's official YouTube account](https://www.youtube.com/channel/UCnMGQ8QHMAnVIsI3xJrihhg).
+
+In most cases, it is better to [link to video](#link-to-video), instead, because
+an embed takes up a lot of space on the page and can be distracting to readers.
+
 To embed a video, follow the instructions below and make sure
 you have your MR reviewed and approved by a technical writer.
 
