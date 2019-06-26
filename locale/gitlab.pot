@@ -5423,9 +5423,6 @@ msgstr ""
 msgid "Invite member"
 msgstr ""
 
-msgid "Invocations"
-msgstr ""
-
 msgid "Invoke Count"
 msgstr ""
 
@@ -6630,9 +6627,6 @@ msgid "No other labels with such name or description"
 msgstr ""
 
 msgid "No parent group"
-msgstr ""
-
-msgid "No pods loaded at this time."
 msgstr ""
 
 msgid "No preview for this file type"
@@ -8993,6 +8987,9 @@ msgstr ""
 msgid "ServerlessDetails|More information"
 msgstr ""
 
+msgid "ServerlessDetails|No pods loaded at this time."
+msgstr ""
+
 msgid "ServerlessDetails|Number of Kubernetes pods in use over time based on necessity."
 msgstr ""
 
@@ -9000,6 +8997,9 @@ msgid "ServerlessDetails|pod in use"
 msgstr ""
 
 msgid "ServerlessDetails|pods in use"
+msgstr ""
+
+msgid "ServerlessPrometheusGraph|Invocations"
 msgstr ""
 
 msgid "ServerlessURL|Copy URL to clipboard"
@@ -9021,6 +9021,9 @@ msgid "Serverless|Learn more about Serverless"
 msgstr ""
 
 msgid "Serverless|No functions available"
+msgstr ""
+
+msgid "Serverless|The deploy job has not finished."
 msgstr ""
 
 msgid "Serverless|There is currently no function data available from Knative. This could be for a variety of reasons including:"
@@ -9982,9 +9985,6 @@ msgid "The collection of events added to the data gathered for that stage."
 msgstr ""
 
 msgid "The content of this page is not encoded in UTF-8. Edits can only be made via the Git repository."
-msgstr ""
-
-msgid "The deploy job has not finished."
 msgstr ""
 
 msgid "The deployment of this job to %{environmentLink} did not succeed."

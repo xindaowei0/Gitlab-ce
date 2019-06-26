@@ -90,7 +90,7 @@ export default {
       </p>
     </div>
     <div v-else>
-      <p>{{ __('No pods loaded at this time.') }}</p>
+      <p>{{ s__('ServerlessDetails|No pods loaded at this time.') }}</p>
     </div>
 
     <area-chart v-if="hasPrometheusData" :graph-data="graphData" :container-width="elWidth" />

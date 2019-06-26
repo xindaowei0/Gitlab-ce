@@ -82,8 +82,9 @@ export default {
           <h4 class="state-title text-center">{{ s__('Serverless|No functions available') }}</h4>
           <p class="state-description">
             {{
-              s__(`Serverless|There is currently no function data available from Knative.
-                   This could be for a variety of reasons including:`)
+              s__(
+                'Serverless|There is currently no function data available from Knative. This could be for a variety of reasons including:',
+              )
             }}
           </p>
           <ul>
@@ -103,18 +104,18 @@ export default {
               The functions listed in the <code>{{ 'serverless.yml' }}</code> file don't match the
               namespace of your cluster.
             </li>
-            <li>{{ __('The deploy job has not finished.') }}</li>
             <!-- 
               TODO: will need to add eslint-enable vue-i18n/no-bare-strings 
               After https://gitlab.com/ekigbo/eslint-plugin-vue-i18n is merged in
             -->
+            <li>{{ s__('Serverless|The deploy job has not finished.') }}</li>
           </ul>
 
           <p>
             {{
-              s__(`Serverless|If you believe none of these apply, please check
-                   back later as the function data may be in the process of becoming
-                   available.`)
+              s__(
+                'Serverless|If you believe none of these apply, please check back later as the function data may be in the process of becoming available.',
+              )
             }}
           </p>
           <div class="text-center">

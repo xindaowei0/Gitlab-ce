@@ -43,7 +43,7 @@ export default {
     },
     generateSeries() {
       return {
-        name: __('Invocations'),
+        name: __('ServerlessPrometheusGraph|Invocations'),
         type: 'line',
         data: this.chartData.requests.map(data => [data.time, data.value]),
         symbolSize: 0,
