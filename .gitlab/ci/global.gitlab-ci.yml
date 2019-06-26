@@ -30,7 +30,8 @@
 
 .no-docs:
   except:
-    - /(^docs[\/-].*|.*-docs$)/
+    refs:
+      - /(^docs[\/-].*|.*-docs$)/
 
 .dedicated-no-docs-pull-cache-job:
   extends:
