@@ -1,0 +1,13 @@
+# frozen_string_literal: true
+
+return unless helper.all_changed_files.all? { |file| file.start_with('doc/') }
+
+markdown(<<~MARKDOWN)
+
+  ## Documentation only changes
+
+  Hey! Seems your merge request contains only docs changes.
+  Tired of waiting 2 hours for the pipeline to finish?
+  Next time, prepend `docs-` to your branch name and the pipeline will finish before you say GitLab (x300)
+
+MARKDOWN
