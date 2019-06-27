@@ -8,6 +8,7 @@ module Gitlab
       def initialize(ip)
         @ip = ip
         @banned = false
+        @trusted_ips = trusted_ips
       end
 
       def enabled?
@@ -37,7 +38,18 @@ module Gitlab
       end
 
       def ip_can_be_banned?
-        config.ip_whitelist.exclude?(ip)
+        !trusted_ip?
+      end
+
+      def trusted_ip?
+        @trusted_ips.any? { |netmask| netmask.include?(ip) }
+      end
+
+      def trusted_ips
+        config.ip_whitelist.map do |proxy|
+          IPAddr.new(proxy)
+        rescue IPAddr::InvalidAddressError
+        end.compact
       end
     end
   end
