@@ -27,8 +27,8 @@ module QA
 
       def all
         STDOUT.puts 'Running...'
-        group_id = create_group
-        create_project(group_id)
+        create_group
+        create_project
 
         create_many_branches
         create_many_new_files
@@ -59,12 +59,12 @@ module QA
         group_search_response = create_a_group_api_req(@group_name, @visibility)
         group = JSON.parse(group_search_response.body)
         @urls[:group_page] = group["web_url"]
-        group["id"]
         STDOUT.puts "Created a group: #{@urls[:group_page]}"
+        group["id"]
       end
 
-      def create_project(group_id)
-        create_project_response = create_a_project_api_req(@project_name, group_id, @visibility)
+      def create_project
+        create_project_response = create_a_project_api_req(@project_name, @group_name, @visibility)
         @urls[:project_page] = JSON.parse(create_project_response.body)["web_url"]
         STDOUT.puts "Created a project: #{@urls[:project_page]}"
       end
@@ -256,6 +256,7 @@ module QA
       end
 
       def create_a_merge_request_api_req(project_path_or_id, source_branch, target_branch, mr_title)
+        pp "/projects/#{project_path_or_id}/merge_requests?source_branch=#{source_branch}&target_branch=#{target_branch}&title=#{mr_title}"
         post Runtime::API::Request.new(@api_client, "/projects/#{project_path_or_id}/merge_requests").url, "source_branch=#{source_branch}&target_branch=#{target_branch}&title=#{mr_title}"
       end
 
