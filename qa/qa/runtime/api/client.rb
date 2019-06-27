@@ -20,7 +20,7 @@ module QA
             # you can set the environment variable GITLAB_QA_ACCESS_TOKEN
             # to use a specific access token rather than create one from the UI
             # unless a specific user has been passed
-            @user.nil? && Runtime::Env.personal_access_token ? Runtime::Env.personal_access_token : create_personal_access_token
+            @user.nil? ? Runtime::Env.personal_access_token ||= create_personal_access_token : create_personal_access_token
           end
         end
 
