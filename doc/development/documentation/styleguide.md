@@ -479,12 +479,15 @@ You can link any up-to-date video that is useful to the GitLab user.
 
 > [Introduced](https://gitlab.com/gitlab-com/gitlab-docs/merge_requests/472) in GitLab 12.1.
 
-GitLab docs (docs.gitlab.com) support embedded videos from
-[GitLab's official YouTube account](https://www.youtube.com/channel/UCnMGQ8QHMAnVIsI3xJrihhg) only. For videos from other sources,
+GitLab docs (docs.gitlab.com) support embedded videos.
+
+You can only from embed videos from
+[GitLab's official YouTube account](https://www.youtube.com/channel/UCnMGQ8QHMAnVIsI3xJrihhg). For videos from other sources,
 [link](#link-to-video) them instead.
 
-In most cases, it is better to [link to video](#link-to-video), instead, because
-an embed takes up a lot of space on the page and can be distracting to readers.
+In most cases, it is better to [link to video](#link-to-video) instead,
+because an embed takes up a lot of space on the page and can be distracting
+to readers.
 
 To embed a video, follow the instructions below and make sure
 you have your MR reviewed and approved by a technical writer.
