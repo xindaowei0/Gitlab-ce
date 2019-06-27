@@ -28,12 +28,25 @@ describe Gitlab::GitalyClient do
   end
 
   describe '.stub_address' do
-    it 'returns the same result after being called multiple times' do
-      address = 'tcp://localhost:9876'
-      stub_repos_storages address
+    before do
+      stub_repos_storages('tcp://localhost:9876')
+    end
 
+    it 'returns the same result after being called multiple times' do
       2.times do
         expect(described_class.stub_address('default')).to eq('localhost:9876')
+      end
+    end
+
+    context 'when a praefect server is configured' do
+      let(:praefect_address) { 'tcp://localhost:2305' }
+
+      it 'returns the praefect server' do
+        allow(Gitlab.config.repositories).to receive(:praefect_servers).and_return({
+          'default' => { 'praefect_address' => 'tcp://localhost:2305' }
+        })
+
+        expect(described_class.stub_address('default')).to eq('localhost:2305')
       end
     end
   end

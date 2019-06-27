@@ -109,10 +109,12 @@ module Gitlab
     end
 
     def self.address(storage)
-      params = Gitlab.config.repositories.storages[storage]
+      repos = Gitlab.config.repositories
+      params = repos.praefect_servers[storage] || repos.storages[storage]
+
       raise "storage not found: #{storage.inspect}" if params.nil?
 
-      address = params['gitaly_address']
+      address = params['praefect_address'] || params['gitaly_address']
       unless address.present?
         raise "storage #{storage.inspect} is missing a gitaly_address"
       end

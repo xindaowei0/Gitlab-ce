@@ -422,6 +422,10 @@ Settings.repositories.storages.each do |key, storage|
 end
 
 #
+# Praefect
+#
+Settings.repositories['praefect_servers'] ||= {}
+
 # The repository_downloads_path is used to remove outdated repository
 # archives, if someone has it configured incorrectly, and it points
 # to the path where repositories are stored this can cause some
