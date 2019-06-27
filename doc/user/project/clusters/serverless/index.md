@@ -126,6 +126,7 @@ You must do the following:
       - patch
       - watch
     ```
+
     then run
 
     ```bash
