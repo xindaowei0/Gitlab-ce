@@ -130,6 +130,7 @@ You must do the following:
     ```bash
     kubectl apply -f knative-serving-only-role.yaml
     ```
+
 1. Follow the steps to deploy [functions](#deploying-functions)
    or [serverless applications](#deploying-serverless-applications) onto your
    cluster.
