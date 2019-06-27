@@ -341,8 +341,6 @@
 }
 
 .filter-dropdown-container {
-  display: flex;
-
   .dropdown-toggle {
     line-height: 22px;
   }
@@ -350,14 +348,22 @@
 
 @include media-breakpoint-down(xs) {
   .issues-details-filters {
-    padding: 0 0 10px;
+    padding-top: 0;
+    padding-bottom: 0;
     background-color: $white-light;
     border-top: 0;
   }
 
   .filter-dropdown-container {
-    .dropdown {
+    .dropdown,
+    .board-extra-actions {
+      margin-bottom: 10px;
       margin-left: 0;
+
+      > button {
+        margin: 0;
+        width: 100%;
+      }
     }
   }
 }
