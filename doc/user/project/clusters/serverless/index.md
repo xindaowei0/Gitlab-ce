@@ -99,6 +99,7 @@ You must do the following:
 1. Follow the steps to
    [add an existing Kubernetes cluster](../index.md#adding-an-existing-kubernetes-cluster).
 1. Give GitLab access to serve through Knative: Save the following YAML as `knative-serving-only-role.yaml`
+
     ```yaml
     apiVersion: rbac.authorization.k8s.io/v1
     kind: ClusterRole
