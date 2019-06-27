@@ -43,12 +43,16 @@ describe Ci::TriggerPolicy do
     context 'when owner is undefined' do
       let(:owner) { nil }
 
+      before do
+        stub_feature_flags(use_legacy_pipeline_triggers: false)
+      end
+
       context 'when user is maintainer of the project' do
         before do
           project.add_maintainer(user)
         end
 
-        it_behaves_like 'allows to admin and manage trigger'
+        it_behaves_like 'allows to manage trigger'
       end
 
       context 'when user is developer of the project' do
@@ -59,8 +63,30 @@ describe Ci::TriggerPolicy do
         it_behaves_like 'disallows to admin and manage trigger'
       end
 
-      context 'when user is not member of the project' do
-        it_behaves_like 'disallows to admin and manage trigger'
+      context 'when :use_legacy_pipeline_triggers feature flag is enabled' do
+        before do
+          stub_feature_flags(use_legacy_pipeline_triggers: true)
+        end
+
+        context 'when user is maintainer of the project' do
+          before do
+            project.add_maintainer(user)
+          end
+
+          it_behaves_like 'allows to admin and manage trigger'
+        end
+
+        context 'when user is developer of the project' do
+          before do
+            project.add_developer(user)
+          end
+
+          it_behaves_like 'disallows to admin and manage trigger'
+        end
+
+        context 'when user is not member of the project' do
+          it_behaves_like 'disallows to admin and manage trigger'
+        end
       end
     end
 

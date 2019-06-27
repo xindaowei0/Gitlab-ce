@@ -5,7 +5,10 @@ module Ci
     presents :trigger
 
     def has_token_exposed?
-      can?(current_user, :admin_trigger, trigger)
+      # TODO: ensure this change is correct.
+      # we still want to display the full token for legacy triggers.
+      # otherwise this requires another policy but preferably not.
+      can?(current_user, :manage_trigger, trigger)
     end
 
     def token

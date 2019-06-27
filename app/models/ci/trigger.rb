@@ -38,7 +38,11 @@ module Ci
     end
 
     def can_access_project?
-      self.owner_id.blank? || Ability.allowed?(self.owner, :create_build, project)
+      if Feature.enabled?(:use_legacy_pipeline_triggers)
+        legacy? || Ability.allowed?(self.owner, :create_build, project)
+      else
+        Ability.allowed?(self.owner, :create_build, project)
+      end
     end
   end
 end

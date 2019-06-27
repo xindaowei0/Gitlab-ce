@@ -7,10 +7,18 @@
       %span= trigger.short_token
 
     .label-container
-      - if trigger.legacy?
-        %span.badge.badge-primary.has-tooltip{ title: "Trigger makes use of deprecated functionality" } legacy
-      - if !trigger.can_access_project?
-        %span.badge.badge-danger.has-tooltip{ title: "Trigger user has insufficient permissions to project" } invalid
+      - if Feature.enabled?(:user_legacy_pipeline_triggers)
+        - if trigger.legacy?
+          %span.badge.badge-primary.has-tooltip{ title: "Trigger makes use of deprecated functionality" } legacy
+
+        - if !trigger.can_access_project?
+          %span.badge.badge-danger.has-tooltip{ title: "Trigger user has insufficient permissions to project" } invalid
+
+      - else
+        - if trigger.legacy?
+          %span.badge.badge-danger.has-tooltip{ title: "Trigger is invalid because it has no owner"} invalid
+        - elsif !trigger.can_access_project?
+          %span.badge.badge-danger.has-tooltip{ title: "Trigger user has insufficient permissions to project" } invalid
 
   %td
     - if trigger.description? && trigger.description.length > 15
