@@ -126,7 +126,8 @@ You must do the following:
       - patch
       - watch
     ```
-    and then run
+    then run
+
     ```bash
     kubectl apply -f knative-serving-only-role.yaml
     ```
