@@ -41,7 +41,10 @@ module Clusters
 
           kubeclient.create_or_update_service_account(service_account_resource)
           kubeclient.create_or_update_secret(service_account_token_resource)
-          create_role_or_cluster_role_binding if rbac
+          if rbac
+            create_role_or_cluster_role_binding
+            create_knative_serving_only_cluster_role
+          end
         end
 
         private
@@ -61,6 +64,10 @@ module Clusters
           else
             kubeclient.create_or_update_cluster_role_binding(cluster_role_binding_resource)
           end
+        end
+
+        def create_knative_serving_only_cluster_role
+          kubeclient.update_cluster_role(knative_serving_only_cluster_role_resource)
         end
 
         def service_account_resource
@@ -94,6 +101,18 @@ module Clusters
             role_name: Clusters::Gcp::Kubernetes::PROJECT_CLUSTER_ROLE_NAME,
             namespace: service_account_namespace,
             service_account_name: service_account_name
+          ).generate
+        end
+
+        def knative_serving_only_cluster_role_resource
+          Gitlab::Kubernetes::ClusterRole.new(
+            name: Clusters::Gcp::Kubernetes::GITLAB_KNATIVE_SERVING_ONLY_CLUSTER_ROLE_NAME,
+            labels: { 'rbac.authorization.k8s.io/aggregate-to-edit' => 'true' },
+            rules: [{
+              apiGroups: %w(serving.knative.dev),
+              resources: %w(configurations configurationgenerations routes revisions revisionuids autoscalers services),
+              verbs: %w(get list create update delete patch watch)
+            }]
           ).generate
         end
       end

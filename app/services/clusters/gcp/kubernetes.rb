@@ -9,6 +9,7 @@ module Clusters
       GITLAB_CLUSTER_ROLE_BINDING_NAME = 'gitlab-admin'
       GITLAB_CLUSTER_ROLE_NAME = 'cluster-admin'
       PROJECT_CLUSTER_ROLE_NAME = 'edit'
+      GITLAB_KNATIVE_SERVING_ONLY_CLUSTER_ROLE_NAME = 'gitlab-knative-serving-only-role'
     end
   end
 end
