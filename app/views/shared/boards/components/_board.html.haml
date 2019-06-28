@@ -12,8 +12,10 @@
           -# haml-lint:disable AltText
           %img.avatar.s20.has-tooltip{ height: "20", width: "20", ":src": "list.assignee.avatar", ":alt": "list.assignee.name" }
 
-        %span.board-title-text.has-tooltip.block-truncated{ "v-if": "list.type !== \"label\"",
-          ":title" => '((list.label && list.label.description) || list.title || "")', data: { container: "body" } }
+        %span.board-title-text.block-truncated{ "v-if": "list.type !== \"label\"",
+          ":title" => '((list.label && list.label.description) || list.title || "")',
+          data: { container: "body" },
+          ":class": "{ 'has-tooltip': !['backlog', 'closed'].includes(list.type) }" }
           {{ list.title }}
 
         %span.board-title-sub-text.prepend-left-5.has-tooltip{ "v-if": "list.type === \"assignee\"",
