@@ -90,8 +90,7 @@ export default {
             <li>Your repository does not have a corresponding <code>serverless.yml</code> file.</li>
             <li>Your <code>.gitlab-ci.yml</code> file is not properly configured.</li>
             <li>
-              The functions listed in the <code>serverless.yml</code> file don't match the namespace
-              of your cluster.
+              {{ sprintf(s__('Serverless|The functions listed in the %{startTag}serverless.yml%{endTag} file don\'t match the namespace of your cluster.'), { startTag: '<code>', endTag: '</code>' }) }}
             </li>
             <li>The deploy job has not finished.</li>
           </ul>
