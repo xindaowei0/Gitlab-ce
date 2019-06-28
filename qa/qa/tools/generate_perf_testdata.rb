@@ -256,7 +256,6 @@ module QA
       end
 
       def create_a_merge_request_api_req(project_path_or_id, source_branch, target_branch, mr_title)
-        pp "/projects/#{project_path_or_id}/merge_requests?source_branch=#{source_branch}&target_branch=#{target_branch}&title=#{mr_title}"
         post Runtime::API::Request.new(@api_client, "/projects/#{project_path_or_id}/merge_requests").url, "source_branch=#{source_branch}&target_branch=#{target_branch}&title=#{mr_title}"
       end
 
