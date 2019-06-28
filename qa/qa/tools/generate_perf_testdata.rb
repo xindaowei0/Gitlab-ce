@@ -27,8 +27,8 @@ module QA
 
       def all
         STDOUT.puts 'Running...'
-        create_group
-        create_project
+        group_id = create_group
+        create_project(group_id)
 
         create_many_branches
         create_many_new_files
@@ -63,8 +63,8 @@ module QA
         group["id"]
       end
 
-      def create_project
-        create_project_response = create_a_project_api_req(@project_name, @group_name, @visibility)
+      def create_project(group_id)
+        create_project_response = create_a_project_api_req(@project_name, group_id, @visibility)
         @urls[:project_page] = JSON.parse(create_project_response.body)["web_url"]
         STDOUT.puts "Created a project: #{@urls[:project_page]}"
       end
