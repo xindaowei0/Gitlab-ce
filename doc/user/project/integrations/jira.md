@@ -49,7 +49,7 @@ When connecting to **Jira Server**, which supports basic authentication, a **use
 
 When connecting to **Jira Cloud**, which supports authentication via API token, an **email and API token**, are required. Complete the steps in the document linked below, then proceed to [Configuring GitLab](#configuring-gitlab):
 
-- [Setting up a user in Jira cloud](jira_cloud_configuration.md)
+- [Setting up a user in Jira Cloud](jira_cloud_configuration.md)
 
 ### Configuring GitLab
 
