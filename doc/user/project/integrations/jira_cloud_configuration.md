@@ -1,4 +1,4 @@
-# Creating an API token in Jira cloud
+# Creating an API token in Jira Cloud
 
 An API token is needed when integrating with Jira Cloud, follow the steps
 below to create one:
