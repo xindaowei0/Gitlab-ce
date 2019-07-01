@@ -221,7 +221,7 @@ and the following syntax rules.
     URL is `user/project/cycle_analytics.html`.
 - For `README.html` files, add the complete path `path/to/README.html`.
 - For `index.html` files, use the clean (canonical) URL: `path/to/`.
-- For EE-only docs, use the same relative path, but add the attribute `ee_only: true` below.
+- For EE-only docs, use the same relative path, but add the attribute `ee_only: true` below
   the `doc_url` or `category_url`, as explained above. This displays
   an "info" icon on the nav to make the user aware that the feature is
   EE-only.
@@ -315,11 +315,11 @@ categories (`cat[:category_url]`), and docs (`doc[:doc_url]`) URLs.
 
 #### `ee-only` docs
 
-If a given doc for a feature present only in GitLab EE, it's tagged
+Docs for features present only in GitLab EE are tagged
 in the data file by `ee-only` and an icon is displayed on the nav
 link indicating that the `ee-only` feature is not available in CE.
 
-The `ee-only` attribute is available for `categories` (`<% if \ cat[:ee_only] %>`)
+The `ee-only` attribute is available for `categories` (`<% if cat[:ee_only] %>`)
 and `docs` (`<% if doc[:ee_only] %>`), but not for `sections`.
 
 ### CSS classes
