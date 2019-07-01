@@ -1,0 +1,1 @@
+Gitlab::ThreadMemoryCache.ensure_cache_backend
