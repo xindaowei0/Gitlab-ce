@@ -54,7 +54,6 @@ meaningful commit messages and:
 
 - It's simpler to [revert](revert_changes.md) if necessary.
 - The merged branch will retain the full commit history.
-and the merged branch will retain the full commit history.
 
 ## Enabling squash for a merge request
 
