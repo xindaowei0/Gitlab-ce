@@ -101,8 +101,8 @@ You must do the following:
 
 1. Give GitLab the ability to manage resources in the `serving.knative.dev` API
    group. We suggest you do this with an
-   [Aggregated ClusterRole](https://kubernetes.io/docs/reference/access-authn-authz/rbac/#aggregated-clusterroles):
-   First, save the following YAML as `knative-serving-only-role.yaml`
+   [aggregated ClusterRole](https://kubernetes.io/docs/reference/access-authn-authz/rbac/#aggregated-clusterroles).
+   First, save the following YAML as `knative-serving-only-role.yaml`:
 
     ```yaml
     apiVersion: rbac.authorization.k8s.io/v1
