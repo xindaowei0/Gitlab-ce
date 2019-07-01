@@ -281,7 +281,8 @@ gem 'sentry-raven', '~> 2.9'
 gem 'premailer-rails', '~> 1.9.7'
 
 # LabKit: Tracing and Correlation
-gem 'gitlab-labkit', '~> 0.3.0'
+# gem 'gitlab-labkit', '~> 0.3.0'
+gem 'gitlab-labkit', :git => "https://gitlab.com/gitlab-org/labkit-ruby.git", :branch => "active-cache-support"
 
 # I18n
 gem 'ruby_parser', '~> 3.8', require: false
