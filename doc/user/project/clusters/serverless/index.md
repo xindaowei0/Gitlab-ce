@@ -132,7 +132,7 @@ You must do the following:
       - watch
     ```
 
-    then run
+    Then run the following command:
 
     ```bash
     kubectl apply -f knative-serving-only-role.yaml
