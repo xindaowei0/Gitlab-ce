@@ -22,7 +22,6 @@ describe MergeRequests::MergeToRefService do
   shared_examples_for 'successfully merges to ref with merge method' do
     it 'writes commit to merge ref' do
       repository = project.repository
-      target_ref = merge_request.merge_ref_path
 
       expect(repository.ref_exists?(target_ref)).to be(false)
 
@@ -71,11 +70,14 @@ describe MergeRequests::MergeToRefService do
   set(:user) { create(:user) }
   let(:merge_request) { create(:merge_request, :simple) }
   let(:project) { merge_request.project }
+  let(:arg_target_ref) {}
+  let(:target_ref) { merge_request.merge_ref_path }
 
   describe '#execute' do
     let(:service) do
       described_class.new(project, user, commit_message: 'Awesome message',
-                                         should_remove_source_branch: true)
+                                         should_remove_source_branch: true,
+                                         target_ref: arg_target_ref)
     end
 
     def process_merge_to_ref
@@ -84,7 +86,20 @@ describe MergeRequests::MergeToRefService do
       end
     end
 
-    it_behaves_like 'successfully merges to ref with merge method'
+    context 'when target ref argument is nil' do
+      it_behaves_like 'successfully merges to ref with merge method' do
+        let(:arg_target_ref) { nil }
+        let(:target_ref) { merge_request.merge_ref_path }
+      end
+    end
+
+    context 'when target ref argument is merge train path' do
+      it_behaves_like 'successfully merges to ref with merge method' do
+        let(:arg_target_ref) { merge_request.train_ref_path }
+        let(:target_ref) { merge_request.train_ref_path }
+      end
+    end
+
     it_behaves_like 'successfully evaluates pre-condition checks'
 
     context 'commit history comparison with regular MergeService' do

@@ -1101,6 +1101,14 @@ class MergeRequest < ApplicationRecord
     "refs/#{Repository::REF_MERGE_REQUEST}/#{iid}/merge"
   end
 
+  ##
+  # This ref is mainly used for the Merge Train feature, which generates
+  # cascading merge refs from the previous merge requests on the same train.
+  # See more https://gitlab.com/gitlab-org/gitlab-ee/issues/11222
+  def train_ref_path
+    "refs/#{Repository::REF_MERGE_REQUEST}/#{iid}/train"
+  end
+
   def self.merge_request_ref?(ref)
     ref.start_with?("refs/#{Repository::REF_MERGE_REQUEST}/")
   end
@@ -1382,6 +1390,10 @@ class MergeRequest < ApplicationRecord
 
   def find_actual_head_pipeline
     all_pipelines.for_sha_or_source_sha(diff_head_sha).first
+  end
+
+  def delete_train_ref
+    project.repository.delete_refs(train_ref_path)
   end
 
   private

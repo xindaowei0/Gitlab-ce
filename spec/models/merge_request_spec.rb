@@ -3153,4 +3153,17 @@ describe MergeRequest do
       it { is_expected.to be_truthy }
     end
   end
+
+  describe '#delete_train_ref' do
+    subject { merge_request.delete_train_ref }
+
+    let(:merge_request) { build(:merge_request) }
+
+    it 'deletes train ref from the target project' do
+      expect(merge_request.target_project.repository)
+        .to receive(:delete_refs).with(merge_request.train_ref_path)
+
+      subject
+    end
+  end
 end
