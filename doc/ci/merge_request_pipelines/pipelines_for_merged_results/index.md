@@ -43,7 +43,7 @@ In addition, pipelines for merged results have the following limitations:
 - Forking/cross-repo workflows are not currently supported. To follow progress,
   see [#9713](https://gitlab.com/gitlab-org/gitlab-ee/issues/9713).
 - This feature is not available for
-  [fast forward merges](../../user/project/merge_requests/fast_forward_merge.md) yet.
+  [fast forward merges](../../../user/project/merge_requests/fast_forward_merge.md) yet.
   To follow progress, see [#58226](https://gitlab.com/gitlab-org/gitlab-ce/issues/58226).
 
 ## Enabling Pipelines for Merged Results
@@ -62,4 +62,4 @@ otherwise pipelines for merged results won't run and your merge requests will be
 
 ## Merge Trains **[PREMIUM]**
 
-Read the [documentation on Merge Trains](pipelines_for_merged_results/merge_trains/index.md).
+Read the [documentation on Merge Trains](merge_trains/index.md).
