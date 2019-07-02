@@ -105,7 +105,7 @@ class Feature
 
       Flipper::Adapters::ActiveSupportCacheStore.new(
         active_record_adapter,
-        Rails.cache,
+        Gitlab::ThreadMemoryCache.cache_backend,
         expires_in: 1.hour)
     end
   end
