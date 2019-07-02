@@ -141,8 +141,8 @@ library or framework:
 Use [subtests](https://blog.golang.org/subtests) whenever possible to improve
 code readability and test output.
 
-When comparing expected and actual values in tests, use [cmp.Diff](https://godoc.org/github.com/google/go-cmp/cmp#Diff)
-function for better results readability when it comes to comparing structs or large portions of text or JSON:
+When comparing expected and actual values in tests, use [testify/require.Equal](https://godoc.org/github.com/stretchr/testify/require#Equal)
+and its name-likes for better results readability when it comes to comparing structs or large portions of text or JSON:
 
 ```go
 type TestData struct {
