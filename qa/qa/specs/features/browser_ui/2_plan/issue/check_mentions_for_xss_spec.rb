@@ -29,11 +29,6 @@ module QA
           issue.project = project
         end
 
-        # Resource::Issue.fabricate! do |issue|
-        #   issue.title = issue_title
-        #   issue.project = project
-        # end
-
         Page::Project::Issue::Show.perform do |show_page|
           show_page.select_all_activities_filter
           show_page.comment('cc-ing you here @eve')
