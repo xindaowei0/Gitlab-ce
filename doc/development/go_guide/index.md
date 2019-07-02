@@ -131,8 +131,9 @@ deploy a new pod, migrating the data automatically.
 
 We should not use any specific library or framework for testing, as the
 [standard library](https://golang.org/pkg/) provides already everything to get
-started. For example, some external dependencies might be worth considering in
-case we decide to use a specific library or framework:
+started. If there is a need for more sophisticated testing tools, the following
+external dependencies might be worth considering in case we decide to use a specific
+library or framework:
 
 - [Testify](https://github.com/stretchr/testify)
 - [httpexpect](https://github.com/gavv/httpexpect)
@@ -157,9 +158,7 @@ func Test(t *testing.T) {
         want := TestData{}
         got := FuncUnderTest()
 
-        if !reflect.DeepEqual(want, got) {
-            t.Errorf("Wrong result. Diff:\n%s", cmp.Diff(got, want))
-        }
+        require.Equal(t, want, got) // note that expected value comes first, then comes the actual one ("diff" semantics)
     })
 }
 ```
