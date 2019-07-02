@@ -19,15 +19,20 @@ module QA
         end
         project.visit!
 
-        Page::Project::SubMenus::Settings.perform(&:go_to_members_settings)
+        Page::Project::Show.perform(&:go_to_members_settings)
         Page::Project::Settings::Members.perform do |page|
           page.add_member(user.username)
         end
 
-        Resource::Issue.fabricate! do |issue|
+        Resource::Issue.fabricate_via_browser_ui! do |issue|
           issue.title = issue_title
           issue.project = project
         end
+
+        # Resource::Issue.fabricate! do |issue|
+        #   issue.title = issue_title
+        #   issue.project = project
+        # end
 
         Page::Project::Issue::Show.perform do |show_page|
           show_page.select_all_activities_filter
