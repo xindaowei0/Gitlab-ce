@@ -65,6 +65,8 @@ class ProjectFeature < ApplicationRecord
   validate :repository_children_level
   validate :allowed_access_levels
 
+  before_validation :set_pages_access_level, on: :create
+
   default_value_for :builds_access_level,         value: ENABLED, allows_nil: false
   default_value_for :issues_access_level,         value: ENABLED, allows_nil: false
   default_value_for :merge_requests_access_level, value: ENABLED, allows_nil: false
@@ -154,5 +156,13 @@ class ProjectFeature < ApplicationRecord
     return true if user.full_private_access?
 
     project.team.member?(user, ProjectFeature.required_minimum_access_level(feature))
+  end
+
+  # Set appropriate pages access level based on project visibility
+  # Default in the database column is ENABLED, which does not match allowed
+  # values for all project visibilities (specifically, private project
+  # visibility does not allow ENABLED access level)
+  def set_pages_access_level
+    self.pages_access_level = project.public? ? ENABLED : PRIVATE
   end
 end
