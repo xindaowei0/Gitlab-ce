@@ -35,8 +35,17 @@ class AuditEventService
     @file_logger ||= Gitlab::AuditJsonLogger.build
   end
 
+  def formatted_details
+    formatted_details = @details.dup
+    formatted_details.each do |key, value|
+      formatted_details[key] = value.to_s if [:from, :to].include?(key)
+    end
+
+    formatted_details
+  end
+
   def log_security_event_to_file
-    file_logger.info(base_payload.merge(@details))
+    file_logger.info(base_payload.merge(formatted_details))
   end
 
   def log_security_event_to_database
