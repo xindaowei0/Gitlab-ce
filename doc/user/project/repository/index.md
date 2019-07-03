@@ -178,14 +178,7 @@ updated every 15 minutes at most, so may not reflect recent activity. The displa
 
 The project size may differ slightly from one instance to another due to compression, housekeeping, and other factors.
 
-The repository size limit for:
-
-- GitLab.com [is set by GitLab](../../gitlab_com/index.md#repository-size-limit).
-- Self-managed instances is set by your GitLab administrators.
-
-**Note:** The repository size limit does not include artifacts.
-
-You can [reduce a repository's size using Git](reducing_the_repo_size_using_git.md).
+[Repository size limit](../admin_area/settings/account_and_limit_settings.md) may be set by admins.
 
 ## Contributors
 
