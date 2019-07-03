@@ -5,6 +5,7 @@ module Ci
     include AfterCommitQueue
     include ObjectStorage::BackgroundMove
     include UpdateProjectStatistics
+    include FastDestroyAll
     extend Gitlab::Ci::Model
 
     NotSupportedAdapterError = Class.new(StandardError)
@@ -64,6 +65,7 @@ module Ci
     after_save :update_file_store, if: :saved_change_to_file?
 
     scope :with_files_stored_locally, -> { where(file_store: [nil, ::JobArtifactUploader::Store::LOCAL]) }
+    scope :with_files_stored_remotely, -> { where(file_store: ::JobArtifactUploader::Store::REMOTE) }
 
     scope :with_file_types, -> (file_types) do
       types = self.file_types.select { |file_type| file_types.include?(file_type) }.values
@@ -141,8 +143,21 @@ module Ci
       self.update_column(:file_store, file.object_store)
     end
 
-    def self.artifacts_size_for(project)
-      self.where(project: project).sum(:size)
+    class << self
+      def artifacts_size_for(project)
+        where(project: project).sum(:size)
+      end
+
+      def begin_fast_destroy
+        {
+          ::JobArtifactUploader::Store::LOCAL => with_files_stored_locally.pluck(:file_location),
+          ::JobArtifactUploader::Store::REMOTE => with_files_stored_remotely.pluck(:file_location)
+        }
+      end
+
+      def finalize_fast_destroy(file_locations)
+        # TODO: Delete artifact files
+      end
     end
 
     def local_store?
