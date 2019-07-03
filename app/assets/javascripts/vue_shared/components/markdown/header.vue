@@ -38,9 +38,12 @@ export default {
   computed: {
     mdTable() {
       return [
+        // eslint-disable-next-line @gitlab/i18n/no-non-i18n-strings
         '| header | header |',
         '| ------ | ------ |',
+        // eslint-disable-next-line @gitlab/i18n/no-non-i18n-strings
         '| cell | cell |',
+        // eslint-disable-next-line @gitlab/i18n/no-non-i18n-strings
         '| cell | cell |',
       ].join('\n');
     },
@@ -137,9 +140,9 @@ export default {
               <p class="mb-2">
                 {{ __('Suggest code changes which are immediately applied. Try it out!') }}
               </p>
-              <gl-button variant="primary" size="sm" @click="handleSuggestDismissed">
-                {{ __('Got it') }}
-              </gl-button>
+              <gl-button variant="primary" size="sm" @click="handleSuggestDismissed">{{
+                __('Got it')
+              }}</gl-button>
             </gl-popover>
           </template>
           <toolbar-button tag="`" tag-block="```" :button-title="__('Insert code')" icon="code" />

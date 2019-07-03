@@ -1,5 +1,6 @@
 <script>
 import { getTimeago } from '../../lib/utils/datetime_utility';
+import { __, sprintf } from '~/locale';
 
 export default {
   name: 'MemoryGraph',
@@ -20,7 +21,7 @@ export default {
   computed: {
     getFormattedMedian() {
       const deployedSince = getTimeago().format(this.deploymentTime * 1000);
-      return `Deployed ${deployedSince}`;
+      return sprintf(__(`Deployed %{deployedSince}`), { deployedSince });
     },
   },
   mounted() {

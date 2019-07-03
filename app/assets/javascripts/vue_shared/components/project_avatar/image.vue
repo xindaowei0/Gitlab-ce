@@ -17,6 +17,7 @@
 
 import defaultAvatarUrl from 'images/no_avatar.png';
 import { placeholderImage } from '../../../lazy_loader';
+import { __ } from '~/locale';
 
 export default {
   name: 'ProjectAvatarImage',
@@ -39,7 +40,7 @@ export default {
     imgAlt: {
       type: String,
       required: false,
-      default: 'project avatar',
+      default: __('project avatar'),
     },
     size: {
       type: Number,
