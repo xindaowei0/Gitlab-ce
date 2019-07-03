@@ -113,6 +113,10 @@ module Gitlab
         %r{\A[A-Z_]+_VERSION\z} => :backend,
 
         %r{\A(ee/)?db/} => :database,
+        %r{\A(ee/)?lib/gitlab/(database|background_migration|sql|github_import)} => :database,
+        %r{\A(app/models/project_authorization|app/services/users/refresh_authorized_projects_service).rb\z} => :database,
+        %r{\Arubocop/cop/migration} => :database,
+
         %r{\A(ee/)?qa/} => :qa,
 
         # Files that don't fit into any category are marked with :none
