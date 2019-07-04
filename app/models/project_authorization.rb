@@ -29,3 +29,4 @@ class ProjectAuthorization < ApplicationRecord
     end
   end
 end
+# TOON: touching file to trigger Danger
