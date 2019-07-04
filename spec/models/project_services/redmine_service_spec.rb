@@ -50,7 +50,10 @@ describe RedmineService do
     # this  will be removed as part of https://gitlab.com/gitlab-org/gitlab-ce/issues/63084
     context 'when data are stored in properties' do
       let(:properties) { access_params.merge(title: title, description: description) }
-      let(:service) { create(:redmine_service, properties: properties) }
+      let(:service) do
+        skip_properties_callback
+        create(:redmine_service, properties: properties).tap { set_properties_callback }
+      end
 
       include_examples 'issue tracker fields'
     end
@@ -66,7 +69,10 @@ describe RedmineService do
     context 'when data are stored in both properties and separated fields' do
       let(:properties) { access_params.merge(title: 'wrong title', description: 'wrong description') }
       let(:service) do
-        create(:redmine_service, title: title, description: description, properties: properties)
+        skip_properties_callback
+        create(:redmine_service, title: title, description: description, properties: properties).tap do
+          set_properties_callback
+        end
       end
 
       include_examples 'issue tracker fields'

@@ -1,5 +1,14 @@
 # frozen_string_literal: true
 
+# skiping callbacks inside factories does not work
+def skip_properties_callback
+  IssueTrackerService.skip_callback(:save, :before, :handle_properties)
+end
+
+def set_properties_callback
+  IssueTrackerService.set_callback(:save, :before, :handle_properties)
+end
+
 shared_examples 'issue tracker fields' do
   let(:title) { 'custom title' }
   let(:description) { 'custom description' }
