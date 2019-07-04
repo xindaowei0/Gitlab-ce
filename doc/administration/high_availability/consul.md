@@ -50,7 +50,7 @@ On each Consul node perform the following:
 
 1. [Reconfigure GitLab] for the changes to take effect.
 
-##### Consul Checkpoint
+### Consul checkpoint
 
 Before moving on, make sure Consul is configured correctly. Run the following
 command to verify all server nodes are communicating:
