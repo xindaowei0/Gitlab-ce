@@ -41,7 +41,7 @@ describe('ProjectListItem component', () => {
     expect(wrapper.contains('.js-selected-icon.js-selected')).toBe(true);
   });
 
-  it(`emits a "clicked" event when clicked`, () => {
+  it('emits a "clicked" event when clicked', () => {
     wrapper = shallowMount(Component, options);
     ({ vm } = wrapper);
 
@@ -51,13 +51,13 @@ describe('ProjectListItem component', () => {
     expect(wrapper.vm.$emit).toHaveBeenCalledWith('click');
   });
 
-  it(`renders the project avatar`, () => {
+  it('renders the project avatar', () => {
     wrapper = shallowMount(Component, options);
 
     expect(wrapper.contains('.js-project-avatar')).toBe(true);
   });
 
-  it(`renders a simple namespace name with a trailing slash`, () => {
+  it('renders a simple namespace name with a trailing slash', () => {
     options.propsData.project.name_with_namespace = 'a / b';
 
     wrapper = shallowMount(Component, options);
@@ -66,7 +66,7 @@ describe('ProjectListItem component', () => {
     expect(renderedNamespace).toBe('a /');
   });
 
-  it(`renders a properly truncated namespace with a trailing slash`, () => {
+  it('renders a properly truncated namespace with a trailing slash', () => {
     options.propsData.project.name_with_namespace = 'a / b / c / d / e / f';
 
     wrapper = shallowMount(Component, options);
@@ -75,7 +75,7 @@ describe('ProjectListItem component', () => {
     expect(renderedNamespace).toBe('a / ... / e /');
   });
 
-  it(`renders the project name`, () => {
+  it('renders the project name', () => {
     options.propsData.project.name = 'my-test-project';
 
     wrapper = shallowMount(Component, options);
@@ -84,7 +84,7 @@ describe('ProjectListItem component', () => {
     expect(renderedName).toBe('my-test-project');
   });
 
-  it(`renders the project name with highlighting in the case of a search query match`, () => {
+  it('renders the project name with highlighting in the case of a search query match', () => {
     options.propsData.project.name = 'my-test-project';
     options.propsData.matcher = 'pro';
 

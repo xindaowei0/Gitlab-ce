@@ -9,7 +9,7 @@ const mockData = [
       message: 'testing message',
       committed_date: '2019-01-01',
     },
-    commit_path: `https://test.com`,
+    commit_path: 'https://test.com',
     file_name: 'index.js',
     type: 'blob',
   },

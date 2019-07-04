@@ -41,7 +41,7 @@ describe('ProjectSelector component', () => {
     expect(wrapper.findAll('.js-project-list-item').length).toBe(5);
   });
 
-  it(`triggers a (debounced) search when the search input value changes`, () => {
+  it('triggers a (debounced) search when the search input value changes', () => {
     spyOn(vm, '$emit');
     const query = 'my test query!';
     const searchInput = wrapper.find('.js-project-selector-input');
@@ -54,7 +54,7 @@ describe('ProjectSelector component', () => {
     expect(vm.$emit).toHaveBeenCalledWith('searched', query);
   });
 
-  it(`debounces the search input`, () => {
+  it('debounces the search input', () => {
     spyOn(vm, '$emit');
     const searchInput = wrapper.find('.js-project-selector-input');
 
@@ -63,7 +63,7 @@ describe('ProjectSelector component', () => {
         jasmine.clock().tick(101);
 
         expect(vm.$emit).toHaveBeenCalledTimes(1);
-        expect(vm.$emit).toHaveBeenCalledWith('searched', `search query #9`);
+        expect(vm.$emit).toHaveBeenCalledWith('searched', 'search query #9');
       } else {
         searchInput.setValue(`search query #${count}`);
         searchInput.trigger('input');
@@ -76,20 +76,20 @@ describe('ProjectSelector component', () => {
     updateSearchQuery();
   });
 
-  it(`includes a placeholder in the search box`, () => {
+  it('includes a placeholder in the search box', () => {
     expect(wrapper.find('.js-project-selector-input').attributes('placeholder')).toBe(
       'Search your projects',
     );
   });
 
-  it(`triggers a "projectClicked" event when a project is clicked`, () => {
+  it('triggers a "projectClicked" event when a project is clicked', () => {
     spyOn(vm, '$emit');
     wrapper.find(ProjectListItem).vm.$emit('click', _.first(searchResults));
 
     expect(vm.$emit).toHaveBeenCalledWith('projectClicked', _.first(searchResults));
   });
 
-  it(`shows a "no results" message if showNoResultsMessage === true`, () => {
+  it('shows a "no results" message if showNoResultsMessage === true', () => {
     wrapper.setProps({ showNoResultsMessage: true });
 
     expect(wrapper.contains('.js-no-results-message')).toBe(true);
@@ -99,7 +99,7 @@ describe('ProjectSelector component', () => {
     expect(trimText(noResultsEl.text())).toEqual('Sorry, no projects matched your search');
   });
 
-  it(`shows a "minimum search query" message if showMinimumSearchQueryMessage === true`, () => {
+  it('shows a "minimum search query" message if showMinimumSearchQueryMessage === true', () => {
     wrapper.setProps({ showMinimumSearchQueryMessage: true });
 
     expect(wrapper.contains('.js-minimum-search-query-message')).toBe(true);
@@ -109,7 +109,7 @@ describe('ProjectSelector component', () => {
     expect(trimText(minimumSearchEl.text())).toEqual('Enter at least three characters to search');
   });
 
-  it(`shows a error message if showSearchErrorMessage === true`, () => {
+  it('shows a error message if showSearchErrorMessage === true', () => {
     wrapper.setProps({ showSearchErrorMessage: true });
 
     expect(wrapper.contains('.js-search-error-message')).toBe(true);
@@ -121,7 +121,7 @@ describe('ProjectSelector component', () => {
     );
   });
 
-  it(`focuses the input element when the focusSearchInput() method is called`, () => {
+  it('focuses the input element when the focusSearchInput() method is called', () => {
     const input = wrapper.find('.js-project-selector-input');
 
     expect(document.activeElement).not.toBe(input.element);

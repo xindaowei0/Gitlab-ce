@@ -24,7 +24,7 @@ export default {
     submitText() {
       const count = ModalStore.selectedCount();
       if (!count) return __('Add issues');
-      return n__(`Add %d issue`, `Add %d issues`, count);
+      return n__('Add %d issue', 'Add %d issues', count);
     },
   },
   methods: {

@@ -330,7 +330,7 @@ describe('Clusters', () => {
       ingressNewState = { externalIp: '127.0.0.1' };
     });
 
-    describe(`when ingress have an external ip assigned`, () => {
+    describe('when ingress have an external ip assigned', () => {
       beforeEach(() => {
         cluster.toggleIngressDomainHelpText(ingressPreviousState, ingressNewState);
       });
@@ -346,7 +346,7 @@ describe('Clusters', () => {
       });
     });
 
-    describe(`when ingress does not have an external ip assigned`, () => {
+    describe('when ingress does not have an external ip assigned', () => {
       it('hides custom domain help text', () => {
         ingressPreviousState.externalIp = '127.0.0.1';
         ingressNewState.externalIp = null;

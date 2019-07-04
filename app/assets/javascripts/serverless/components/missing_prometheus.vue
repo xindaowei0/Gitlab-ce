@@ -30,9 +30,9 @@ export default {
     },
     description() {
       return this.missingData
-        ? s__(`ServerlessDetails|Invocation metrics loading or not available at this time.`)
+        ? s__('ServerlessDetails|Invocation metrics loading or not available at this time.')
         : s__(
-            `ServerlessDetails|Function invocation metrics require Prometheus to be installed first.`,
+            'ServerlessDetails|Function invocation metrics require Prometheus to be installed first.',
           );
     },
   },

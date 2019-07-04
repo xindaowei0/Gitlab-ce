@@ -19,7 +19,7 @@ export default {
   },
   computed: {
     lockTooltip() {
-      return sprintf(__(`Locked by %{fileLockUserName}`), {
+      return sprintf(__('Locked by %{fileLockUserName}'), {
         fileLockUserName: this.file.file_lock.user.name,
       });
     },

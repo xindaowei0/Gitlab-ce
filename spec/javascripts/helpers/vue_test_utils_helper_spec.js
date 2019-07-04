@@ -11,7 +11,7 @@ describe('Vue test utils helpers', () => {
       mockComponent = shallowMount(
         {
           render(h) {
-            h(`<div>mockedComponent</div>`);
+            h('<div>mockedComponent</div>');
           },
         },
         {

@@ -27,7 +27,7 @@ export function startPolling({ commit, dispatch }, endpoint) {
       }
       commit(types.SET_LOADING, false);
       createFlash(
-        sprintf(__(`Failed to load errors from Sentry. Error message: %{errorMessage}`), {
+        sprintf(__('Failed to load errors from Sentry. Error message: %{errorMessage}'), {
           errorMessage,
         }),
       );

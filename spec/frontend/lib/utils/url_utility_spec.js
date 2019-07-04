@@ -133,11 +133,11 @@ describe('URL utility', () => {
 
     const invalidUrls = [' https://gitlab.com/', './file/path', 'notanurl', '<a></a>'];
 
-    it.each(validUrls)(`returns true for %s`, url => {
+    it.each(validUrls)('returns true for %s', url => {
       expect(urlUtils.isAbsoluteOrRootRelative(url)).toBe(true);
     });
 
-    it.each(invalidUrls)(`returns false for %s`, url => {
+    it.each(invalidUrls)('returns false for %s', url => {
       expect(urlUtils.isAbsoluteOrRootRelative(url)).toBe(false);
     });
   });

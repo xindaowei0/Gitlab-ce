@@ -45,7 +45,7 @@ describe('Icon utils', () => {
     });
 
     it('returns null if icon path content does not exist', done => {
-      mockEndpoint.replyOnce(200, ``);
+      mockEndpoint.replyOnce(200, '');
       getIcon
         .then(path => {
           expect(path).toBe(null);

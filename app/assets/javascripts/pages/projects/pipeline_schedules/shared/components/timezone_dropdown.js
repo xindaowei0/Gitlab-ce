@@ -9,7 +9,7 @@ const defaults = {
 export const formatUtcOffset = offset => {
   const parsed = parseInt(offset, 10);
   if (Number.isNaN(parsed) || parsed === 0) {
-    return `0`;
+    return '0';
   }
   const prefix = offset > 0 ? '+' : '-';
   return `${prefix} ${Math.abs(offset / 3600)}`;

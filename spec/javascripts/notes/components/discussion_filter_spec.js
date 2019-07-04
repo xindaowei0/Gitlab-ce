@@ -152,7 +152,7 @@ describe('DiscussionFilter component', () => {
     });
 
     it('only updates filter when the URL links to a note', done => {
-      window.location.hash = `testing123`;
+      window.location.hash = 'testing123';
       vm.handleLocationHash();
 
       vm.$nextTick(() => {

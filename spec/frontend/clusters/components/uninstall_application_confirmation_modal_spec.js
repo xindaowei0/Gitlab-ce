@@ -50,7 +50,7 @@ describe('UninstallApplicationConfirmationModal', () => {
 
   it('displays a custom warning text depending on the application', () => {
     expect(wrapper.text()).toContain(
-      `The associated load balancer and IP will be deleted and cannot be restored.`,
+      'The associated load balancer and IP will be deleted and cannot be restored.',
     );
   });
 });

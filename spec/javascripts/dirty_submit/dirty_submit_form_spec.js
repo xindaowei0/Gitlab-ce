@@ -102,7 +102,7 @@ describe('DirtySubmitForm', () => {
 
       range.forEach(i => {
         const input = form.querySelector(`.js-input-${i}`);
-        setInputValue(input, `change`, false);
+        setInputValue(input, 'change', false);
       });
 
       jasmine.clock().tick(101);

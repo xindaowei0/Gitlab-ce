@@ -17,8 +17,8 @@ export default {
           "You're only seeing %{startTag}other activity%{endTag} in the feed. To add a comment, switch to one of the following options.",
         ),
         {
-          startTag: `<b>`,
-          endTag: `</b>`,
+          startTag: '<b>',
+          endTag: '</b>',
         },
         false,
       );

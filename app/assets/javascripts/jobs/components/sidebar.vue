@@ -64,7 +64,7 @@ export default {
 
       let t = this.job.metadata.timeout_human_readable;
       if (this.job.metadata.timeout_source !== '') {
-        t += sprintf(__(` (from %{timeoutSource})`), {
+        t += sprintf(__(' (from %{timeoutSource})'), {
           timeoutSource: this.job.metadata.timeout_source,
         });
       }

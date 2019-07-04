@@ -34,7 +34,7 @@ function genericError(e) {
   } else {
     key = 'Ctrl';
   }
-  showTooltip(e.trigger, sprintf(__(`Press %{key}-C to copy`), { key }));
+  showTooltip(e.trigger, sprintf(__('Press %{key}-C to copy'), { key }));
 }
 
 export default function initCopyToClipboard() {

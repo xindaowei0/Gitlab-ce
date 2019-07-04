@@ -14,7 +14,7 @@ jest.mock('~/flash');
 describe('operation settings external dashboard component', () => {
   let wrapper;
   const operationsSettingsEndpoint = `${TEST_HOST}/mock/ops/settings/endpoint`;
-  const externalDashboardUrl = `http://mock-external-domain.com/external/dashboard/url`;
+  const externalDashboardUrl = 'http://mock-external-domain.com/external/dashboard/url';
   const externalDashboardHelpPagePath = `${TEST_HOST}/help/page/path`;
   const localVue = createLocalVue();
   const mountComponent = (shallow = true) => {

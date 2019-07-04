@@ -54,7 +54,7 @@ export default {
   },
   methods: {
     commitsText(version) {
-      return n__(`%d commit,`, `%d commits,`, version.commits_count);
+      return n__('%d commit,', '%d commits,', version.commits_count);
     },
     href(version) {
       if (this.isBase(version)) {
@@ -72,7 +72,7 @@ export default {
       if (this.targetBranch && (this.isBase(version) || !version)) {
         return this.targetBranch.branchName;
       }
-      return sprintf(__(`version %{versionIndex}`), { versionIndex: version.version_index });
+      return sprintf(__('version %{versionIndex}'), { versionIndex: version.version_index });
     },
     isActive(version) {
       if (!version) {

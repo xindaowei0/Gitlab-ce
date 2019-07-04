@@ -37,7 +37,7 @@ export default {
     },
     modalText() {
       return sprintf(
-        s__(`Pipeline|You’re about to stop pipeline %{pipelineId}.`),
+        s__('Pipeline|You’re about to stop pipeline %{pipelineId}.'),
         {
           pipelineId: `<strong>#${this.pipeline.id}</strong>`,
         },

@@ -8,7 +8,7 @@ import popover from '~/vue_shared/directives/popover';
 const popoverTitle = sprintf(
   _.escape(
     __(
-      `This pipeline makes use of a predefined CI/CD configuration enabled by %{strongStart}Auto DevOps.%{strongEnd}`,
+      'This pipeline makes use of a predefined CI/CD configuration enabled by %{strongStart}Auto DevOps.%{strongEnd}',
     ),
   ),
   { strongStart: '<b>', strongEnd: '</b>' },

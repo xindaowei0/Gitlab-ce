@@ -103,7 +103,7 @@ export default {
       return sprintf(
         _.escape(
           s__(
-            `ClusterIntegration|Installing Ingress may incur additional costs. Learn more about %{pricingLink}.`,
+            'ClusterIntegration|Installing Ingress may incur additional costs. Learn more about %{pricingLink}.',
           ),
         ),
         {

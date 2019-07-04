@@ -77,7 +77,7 @@ describe('Stages Dropdown', () => {
       expect(vm.$el.querySelector('.dropdown .js-selected-stage').textContent).toContain('deploy');
     });
 
-    it(`renders the pipeline info text like "Pipeline #123 for source_branch"`, () => {
+    it('renders the pipeline info text like "Pipeline #123 for source_branch"', () => {
       const expected = `Pipeline #${pipeline.id} for ${pipeline.ref.name}`;
       const actual = trimText(vm.$el.querySelector('.js-pipeline-info').innerText);
 
@@ -100,26 +100,26 @@ describe('Stages Dropdown', () => {
       });
     });
 
-    it(`renders the pipeline info text like "Pipeline #123 for !456 with source_branch into target_branch"`, () => {
+    it('renders the pipeline info text like "Pipeline #123 for !456 with source_branch into target_branch"', () => {
       const expected = `Pipeline #${pipeline.id} for !${pipeline.merge_request.iid} with ${pipeline.merge_request.source_branch} into ${pipeline.merge_request.target_branch}`;
       const actual = trimText(vm.$el.querySelector('.js-pipeline-info').innerText);
 
       expect(actual).toBe(expected);
     });
 
-    it(`renders the correct merge request link`, () => {
+    it('renders the correct merge request link', () => {
       const actual = vm.$el.querySelector('.js-mr-link').href;
 
       expect(actual).toContain(pipeline.merge_request.path);
     });
 
-    it(`renders the correct source branch link`, () => {
+    it('renders the correct source branch link', () => {
       const actual = vm.$el.querySelector('.js-source-branch-link').href;
 
       expect(actual).toContain(pipeline.merge_request.source_branch_path);
     });
 
-    it(`renders the correct target branch link`, () => {
+    it('renders the correct target branch link', () => {
       const actual = vm.$el.querySelector('.js-target-branch-link').href;
 
       expect(actual).toContain(pipeline.merge_request.target_branch_path);
@@ -141,20 +141,20 @@ describe('Stages Dropdown', () => {
       });
     });
 
-    it(`renders the pipeline info like "Pipeline #123 for !456 with source_branch"`, () => {
+    it('renders the pipeline info like "Pipeline #123 for !456 with source_branch"', () => {
       const expected = `Pipeline #${pipeline.id} for !${pipeline.merge_request.iid} with ${pipeline.merge_request.source_branch}`;
       const actual = trimText(vm.$el.querySelector('.js-pipeline-info').innerText);
 
       expect(actual).toBe(expected);
     });
 
-    it(`renders the correct merge request link`, () => {
+    it('renders the correct merge request link', () => {
       const actual = vm.$el.querySelector('.js-mr-link').href;
 
       expect(actual).toContain(pipeline.merge_request.path);
     });
 
-    it(`renders the correct source branch link`, () => {
+    it('renders the correct source branch link', () => {
       const actual = vm.$el.querySelector('.js-source-branch-link').href;
 
       expect(actual).toContain(pipeline.merge_request.source_branch_path);

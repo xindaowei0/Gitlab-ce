@@ -18,7 +18,7 @@ function factory(propsData = {}) {
       ...propsData,
       name: propsData.path,
       projectPath: 'gitlab-org/gitlab-ce',
-      url: `https://test.com`,
+      url: 'https://test.com',
     },
     mocks: {
       $router,

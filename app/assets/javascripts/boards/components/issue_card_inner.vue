@@ -124,7 +124,7 @@ export default {
       return `${this.rootPath}${assignee.username}`;
     },
     avatarUrlTitle(assignee) {
-      return sprintf(__(`Avatar for %{assigneeName}`), { assigneeName: assignee.name });
+      return sprintf(__('Avatar for %{assigneeName}'), { assigneeName: assignee.name });
     },
     showLabel(label) {
       if (!label.id) return false;

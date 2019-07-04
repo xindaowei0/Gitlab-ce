@@ -53,7 +53,7 @@ describe('DiffDiscussionReply', () => {
           hasForm: true,
         },
         {
-          form: `<div id="test-form"></div>`,
+          form: '<div id="test-form"></div>',
         },
       );
 

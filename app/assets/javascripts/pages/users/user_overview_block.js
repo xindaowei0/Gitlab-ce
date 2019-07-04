@@ -16,7 +16,7 @@ export default class UserOverviewBlock {
 
   loadData() {
     const containerEl = document.querySelector(this.container);
-    const loadingEl = containerEl.querySelector(`.loading`);
+    const loadingEl = containerEl.querySelector('.loading');
 
     loadingEl.classList.remove('hide');
 

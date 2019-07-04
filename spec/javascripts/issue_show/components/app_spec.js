@@ -259,7 +259,7 @@ describe('Issuable output', () => {
         setTimeout(() => {
           expect(eventHub.$emit).not.toHaveBeenCalledWith('close.form');
           expect(document.querySelector('.flash-container .flash-text').innerText.trim()).toBe(
-            `Error updating issue`,
+            'Error updating issue',
           );
 
           done();
@@ -276,7 +276,7 @@ describe('Issuable output', () => {
           setTimeout(() => {
             expect(eventHub.$emit).not.toHaveBeenCalledWith('close.form');
             expect(document.querySelector('.flash-container .flash-text').innerText.trim()).toBe(
-              `Error updating merge request`,
+              'Error updating merge request',
             );
 
             done();
