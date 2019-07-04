@@ -71,7 +71,6 @@ CONSUL_NODE_THREE    XXX.XXX.XXX.YYY:8301  alive   server  0.9.2  2         gitl
 If any of the nodes isn't `alive` or if any of the three nodes are missing,
 check the [Troubleshooting section](#troubleshooting) before proceeding.
 
-
 ## Operations
 
 ### Checking cluster membership
