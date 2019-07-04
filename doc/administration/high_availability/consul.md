@@ -11,8 +11,11 @@ A Consul cluster consists of multiple server agents, as well as client agents th
 First, make sure to [download/install](https://about.gitlab.com/installation)
 GitLab Omnibus **on each node**.
 
-Make sure you install the necessary dependencies from step 1,
-add GitLab package repository from step 2.
+Make sure you:
+
+- Install the necessary dependencies from step 1.
+- Add GitLab package repository from step 2.
+
 When installing the GitLab package, do not supply `EXTERNAL_URL` value.
 
 ## Configuring the Consul nodes
