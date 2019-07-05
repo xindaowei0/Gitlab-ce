@@ -526,7 +526,7 @@ When creating a new fixture, it often makes sense to take a look at the correspo
 
 This approach of storing a backend response as fixture for running frontend tests is preferable to pasting HTML or JSON chunks into test files.
 It guarantees that if backend entities or HAML views are updated, we are considering the changes in our frontend code.
-Copied static chunks in frontend test files are likely not to be updated when the makes backend changes which then results in frontend bugs going unnoticed.
+Copied static chunks in frontend test files are likely not to be updated when the backend makes changes which can then result in frontend bugs going unnoticed.
 
 ## Gotchas
 
