@@ -85,6 +85,10 @@ body.modal-open {
 .modal {
   background-color: $black-transparent;
 
+  .modal-content {
+    border-radius: 0.25rem;
+  }
+
   @include media-breakpoint-up(md) {
     .modal-dialog {
       margin: 30px auto;
