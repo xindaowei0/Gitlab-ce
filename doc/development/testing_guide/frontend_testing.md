@@ -524,6 +524,10 @@ Fixtures are regenerated using the `bin/rake karma:fixtures` command but you can
 for example `bin/rspec spec/javascripts/fixtures/merge_requests.rb`.
 When creating a new fixture, it often makes sense to take a look at the corresponding tests for the endpoint in `(ee/)spec/controllers/` or `(ee/)spec/requests/`.
 
+This approach of storing a backend response as fixture for running frontend tests is preferable to pasting HTML or JSON chunks into test files.
+It guarantees that if backend entities or HAML views are updated, we are considering the changes in our frontend code.
+Copied static chunks in frontend test files are likely not to be updated when the makes backend changes which then results in frontend bugs going unnoticed.
+
 ## Gotchas
 
 ### RSpec errors due to JavaScript
