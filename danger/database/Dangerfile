@@ -45,11 +45,11 @@ if gitlab.mr_labels.include?('database') || db_paths_to_review.any?
   markdown(DB_MESSAGE)
   markdown(DB_FILES_MESSAGE + helper.markdown_list(db_paths_to_review)) if db_paths_to_review.any?
 
-  unless gitlab.mr_labels.include?('database')
-    warn 'This merge request is missing the ~database label.'
-  end
+  new_labels = gitlab.mr_labels
+  new_labels << 'database' unless gitlab.mr_labels.include?('database')
+  new_labels << 'database::review pending' unless gitlab.mr_labels.any? { |label| label.start_with?('database::') }
 
-  unless gitlab.mr_labels.any? { |label| label.start_with?('database::') }
-    warn 'This merge request is missing the ~"database::review pending" label.'
+  if new_labels != gitlab.mr_labels
+    gitlab.api.update_merge_request(gitlab.ci_source.repo_slug, gitlab.ci_source.pull_request_id, labels: new_labels.join(','))
   end
 end
