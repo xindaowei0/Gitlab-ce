@@ -29,6 +29,11 @@ module MergeRequests
     private
 
     # Overridden in EE.
+    def check_size_limit
+      # No-op
+    end
+
+    # Overridden in EE.
     def error_check!
       # No-op
     end
