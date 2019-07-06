@@ -35,6 +35,8 @@ class Namespace < ApplicationRecord
   belongs_to :parent, class_name: "Namespace"
   has_many :children, class_name: "Namespace", foreign_key: :parent_id
   has_one :chat_team, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
+  has_one :root_storage_statistics, class_name: 'Namespace::RootStorageStatistics'
+  has_one :aggregation_schedule, class_name: 'Namespace::AggregationSchedule'
 
   validates :owner, presence: true, unless: ->(n) { n.type == "Group" }
   validates :name,
@@ -248,7 +250,9 @@ class Namespace < ApplicationRecord
   end
 
   def root_ancestor
-    self_and_ancestors.reorder(nil).find_by(parent_id: nil)
+    strong_memoize(:root_ancestor) do
+      self_and_ancestors.reorder(nil).find_by(parent_id: nil)
+    end
   end
 
   def subgroup?
@@ -287,6 +291,10 @@ class Namespace < ApplicationRecord
         { scope: :instance, status: Gitlab::CurrentSettings.auto_devops_enabled? }
       end
     end
+  end
+
+  def aggregation_scheduled?
+    aggregation_schedule.present?
   end
 
   private
