@@ -1,12 +1,9 @@
 # GitLab Container Registry administration
 
-> **Notes:**
->
-> - [Introduced][ce-4040] in GitLab 8.8.
-> - Container Registry manifest `v1` support was added in GitLab 8.9 to support
->   Docker versions earlier than 1.10.
-> - This document is about the admin guide. To learn how to use GitLab Container
->   Registry [user documentation](../user/project/container_registry.md).
+- [Introduced][ce-4040] in GitLab 8.8.
+- Container Registry manifest `v1` support was added in GitLab 8.9 to support Docker versions earlier than 1.10.
+This document is about the admin guide. To learn how to use GitLab Container
+- Registry [user documentation](../user/project/container_registry.md).
 
 With the Container Registry integrated into GitLab, every project can have its
 own space to store its Docker images.
@@ -694,9 +691,9 @@ You can add a configuration option for backwards compatibility.
 A Docker connection error can occur when there are special characters in either the group,
 project or branch name. Special characters can include:
 
-* Leading underscore
-* Trailing hyphen/dash
-* Double hyphen/dash
+- Leading underscore
+- Trailing hyphen/dash
+- Double hyphen/dash
 
 To get around this, you can [change the group path](../user/group/index.md#changing-a-groups-path), 
 [change the project path](../user/project/settings/index.md#renaming-a-repository) or change the 
