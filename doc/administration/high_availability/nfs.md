@@ -71,6 +71,16 @@ If you need to undo this setting for some reason such as switching to [Gitaly wi
 sudo gitlab-rake gitlab:features:disable_rugged
 ```
 
+NOTE: **Node:** If you are on 12.1+, we have added the capability to automatically detect per storage if rugged
+be used. For auto detection to work, you need to unset the feature flags above by using:
+
+```sh
+sudo gitlab-rake gitlab:features:disable_rugged
+```
+
+Explicitly set feature flags take precedence over auto detection, so if you set the rugged flags then it will attempt to
+use rugged regardless of whether or not it can reach the storage directly.
+
 ### Known issues
 
 On some customer systems, we have seen NFS clients slow precipitously due to
