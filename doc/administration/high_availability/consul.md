@@ -8,7 +8,7 @@ A Consul cluster consists of multiple server agents, as well as client agents th
 
 ## Prerequisites
 
-First, make sure to [download/install](https://about.gitlab.com/installation)
+First, make sure to [download/install](https://about.gitlab.com/install/)
 GitLab Omnibus **on each node**.
 
 Make sure you:
