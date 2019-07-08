@@ -28,10 +28,11 @@ module QA
           create #{cluster_name}
           #{auth_options}
           --enable-basic-auth
-          --zone #{Runtime::Env.gcloud_zone}
+          #{zone_or_region}
+          --num-nodes #{num_nodes}
           && gcloud container clusters
           get-credentials
-          --zone #{Runtime::Env.gcloud_zone}
+          #{zone_or_region}
           #{cluster_name}
         CMD
 
@@ -66,13 +67,25 @@ module QA
       def remove!
         shell <<~CMD.tr("\n", ' ')
           gcloud container clusters delete
-          --zone #{Runtime::Env.gcloud_zone}
-	  #{cluster_name}
-	  --quiet --async
-	CMD
+          #{zone_or_region}
+          #{cluster_name}
+          --quiet --async
+        CMD
       end
 
       private
+
+      def zone_or_region
+        begin
+          "--zone #{Runtime::Env.gcloud_zone}"
+        rescue KeyError
+          "--region #{Runtime::Env.gcloud_region}"
+        end
+      end
+
+      def num_nodes
+        ENV["GCLOUD_NUM_NODES"] || 3
+      end
 
       def create_service_account
         shell('kubectl create -f -', stdin_data: service_account)

@@ -177,6 +177,10 @@ module QA
         ENV.fetch('GCLOUD_ZONE')
       end
 
+      def gcloud_region
+        ENV.fetch('GCLOUD_REGION')
+      end
+
       def has_gcloud_credentials?
         %w[GCLOUD_ACCOUNT_KEY GCLOUD_ACCOUNT_EMAIL].none? { |var| ENV[var].to_s.empty? }
       end
