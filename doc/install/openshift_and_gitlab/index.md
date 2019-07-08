@@ -13,7 +13,7 @@ for details.
 
 ## Introduction
 
-[OpenShift Origin](https://www.okd.io/) is an open source container application
+[OpenShift Origin](https://www.okd.io/) (**Note:** renamed to OKD in Aug 2018) is an open source container application
 platform created by [RedHat], based on [kubernetes](https://kubernetes.io/) and [Docker]. That means
 you can host your own PaaS for free and almost with no hassle.
 
@@ -26,6 +26,9 @@ For a video demonstration on installing GitLab on OpenShift, check the article [
 ---
 
 ## Prerequisites
+
+CAUTION: **Caution:** This information is no longer up to date, as the current versions
+have changed and products have been renamed.
 
 OpenShift 3 is not yet deployed on RedHat's offered Online platform, [openshift.com](https://www.openshift.com/),
 so in order to test it, we will use an [all-in-one Virtualbox image](https://www.okd.io/minishift/) that is
