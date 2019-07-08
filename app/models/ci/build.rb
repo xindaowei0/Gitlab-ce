@@ -331,10 +331,10 @@ module Ci
     end
 
     # rubocop: disable CodeReuse/ServiceClass
-    def play(current_user)
+    def play(current_user, variables)
       Ci::PlayBuildService
         .new(project, current_user)
-        .execute(self)
+        .execute(self, variables)
     end
     # rubocop: enable CodeReuse/ServiceClass
 

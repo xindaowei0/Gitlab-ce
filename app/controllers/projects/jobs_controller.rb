@@ -94,7 +94,7 @@ class Projects::JobsController < Projects::ApplicationController
   def play
     return respond_422 unless @build.playable?
 
-    build = @build.play(current_user)
+    build = @build.play(current_user, play_params)
     redirect_to build_path(build)
   end
 
@@ -188,6 +188,10 @@ class Projects::JobsController < Projects::ApplicationController
 
   def raw_redirect_params
     { query: { 'response-content-type' => 'text/plain; charset=utf-8', 'response-content-disposition' => 'inline' } }
+  end
+
+  def play_params
+    params.require(:build).permit(variables_attributes: %i[key secret_value])
   end
 
   def trace_artifact_file

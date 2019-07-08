@@ -2,7 +2,7 @@
 
 module Ci
   class PlayBuildService < ::BaseService
-    def execute(build)
+    def execute(build, variables_hash)
       unless can?(current_user, :update_build, build)
         raise Gitlab::Access::AccessDeniedError
       end
