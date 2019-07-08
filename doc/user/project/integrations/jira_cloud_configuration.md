@@ -5,7 +5,9 @@ below to create one:
 
 1. Log in to <https://id.atlassian.com/manage/api-tokens> with your email address.
 
-NOTE: **Note**
+   NOTE: **Note**
+   It is important that the user associated with this email address has *write* access
+   to projects in Jira.
 It is important that the user associated with this email address has *write* access to projects in Jira.
 
 2. Click **Create API token**.
