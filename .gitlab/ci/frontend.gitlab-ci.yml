@@ -192,7 +192,7 @@ jest:
     - date
     - bundle exec rake karma:fixtures
     - date
-    - yarn jest --ci --forceExit
+    - yarn jest --ci --forceExit --maxWorkers=2
   artifacts:
     name: coverage-frontend
     expire_in: 31d
