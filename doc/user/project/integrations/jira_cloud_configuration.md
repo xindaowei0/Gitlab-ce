@@ -8,7 +8,6 @@ below to create one:
    NOTE: **Note**
    It is important that the user associated with this email address has *write* access
    to projects in Jira.
-It is important that the user associated with this email address has *write* access to projects in Jira.
 
 2. Click **Create API token**.
 
