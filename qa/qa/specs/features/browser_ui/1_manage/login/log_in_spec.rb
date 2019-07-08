@@ -11,11 +11,10 @@ module QA
           expect(menu).to have_personal_area
         end
 
-        Page::Main::Menu.perform do |menu|
-          menu.sign_out
-        end
+        Page::Main::Menu.perform(&:sign_out)
 
         Page::Main::Login.perform do |form|
+          form.wait_for_sign_in_tab
           expect(form.sign_in_tab?).to be(true)
         end
       end

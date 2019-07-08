@@ -80,6 +80,10 @@ module QA
           '/users/sign_in'
         end
 
+        def wait_for_sign_in_tab
+          wait(reload: false) { has_sign_in_tab? }
+        end
+
         def has_sign_in_tab?
           has_element?(:sign_in_tab)
         end
