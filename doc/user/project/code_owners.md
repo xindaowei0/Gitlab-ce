@@ -58,7 +58,7 @@ Example `CODEOWNERS` file:
 \#file_with_pound.rb @owner-file-with-pound
 
 # Multiple codeowners can be specified, separated by whitespace
-CODEOWNERS @multiple @owners	@tab-separated
+CODEOWNERS @multiple @owners @tab-separated
 
 # Both usernames or email addresses can be used to match
 # users. Everything else will be ignored. For example this will
