@@ -126,7 +126,6 @@ describe 'User uses header search field' do
     before do
       group.add_owner(user)
       subgroup.add_owner(user)
-
       project.project_group_links.create(group: subgroup)
     end
 
