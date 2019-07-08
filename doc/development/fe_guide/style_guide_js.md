@@ -631,7 +631,7 @@ When using `v-for` you need to provide a *unique* `:key` attribute for each item
 1. When using `v-for` with `template` and there is more than one child element, the `:key` values must be unique. It's advised to use `kebab-case` namespaces.
 
     ```html
-      <template v-for="(item, index) in items">
+        <template v-for="(item, index) in items">
         <span :key="`span-${index}`"></span>
         <button :key="`button-${index}`"></button>
       </template>
