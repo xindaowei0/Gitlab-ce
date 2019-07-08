@@ -53,7 +53,7 @@ It is recommended to run pgbouncer alongside the `gitlab-rails` service, or on i
 
     > `pgbouncer_role` was introduced with GitLab 10.3
 
-1. [Reconfigure GitLab] for the changes to take effect.
+1.  Run `gitlab-ctl reconfigure`
 
 1. Create a `.pgpass` file so Consul is able to
    reload pgbouncer. Enter the `PGBOUNCER_PASSWORD` twice when asked:
