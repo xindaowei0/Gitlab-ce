@@ -1,7 +1,7 @@
 # GraphQL API
 
-> - [Introduced][ce-19008] in GitLab 11.0.
-> - [Enabled by default](https://gitlab.com/gitlab-org/gitlab-ce/merge_requests/30444)
+> - [Introduced][ce-19008] in GitLab 11.0 (enabled by feature flag `graphql`).
+> - [Always enabled](https://gitlab.com/gitlab-org/gitlab-ce/merge_requests/30444)
   in GitLab 12.1.
 
 [GraphQL](https://graphql.org/) is a query language for APIs that
