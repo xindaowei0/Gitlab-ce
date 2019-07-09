@@ -97,7 +97,6 @@ It is recommended to run pgbouncer alongside the `gitlab-rails` service, or on i
     (2 rows)
     ```
 
-
 ### Running Pgbouncer as part of a non-HA GitLab installation
 
 1. Generate PGBOUNCER_USER_PASSWORD_HASH with the command `gitlab-ctl pg-password-md5 pgbouncer`
