@@ -53,26 +53,31 @@ Example:
 
 ## CNAME record
 
-CNAME records define an alias for canonical name for your server (one defined by an A record). It points a subdomain to another domain.
+CNAME records define an alias for canonical name for your server (one defined
+by an A record). It points a subdomain to another domain.
 
 Example:
 
 - `www` => `CNAME` => `example.com`
 
-This way, visitors visiting both `example.com` and `www.example.com` will
-access the content hosted at `192.192.192.192`.
+This way, visitors visiting `www.example.com` will be redirected to
+`example.com`.
 
 ## MX record
 
-MX records are used to define the mail exchanges that are used for the domain. This helps email messages arrive at your mail server correctly.
+MX records are used to define the mail exchanges that are used for the domain.
+This helps email messages arrive at your mail server correctly.
 
-Example
+Example:
 
 - `MX` => `mail.example.com`
 
+Then you can register emails for `users@mail.example.com`.
+
 ## TXT record
 
-A `TXT` record can associate arbitrary text with a host or other name. A common use is for site verification.
+A `TXT` record can associate arbitrary text with a host or other name. A common
+use is for site verification.
 
 Example:
 
