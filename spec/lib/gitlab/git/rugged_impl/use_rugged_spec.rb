@@ -5,6 +5,7 @@ require 'json'
 require 'tempfile'
 
 describe Gitlab::Git::RuggedImpl::UseRugged, :seed_helper do
+  pending('temporary disabled because of https://gitlab.com/gitlab-org/gitlab-ce/issues/64338')
   let(:project) { create(:project, :repository) }
   let(:repository) { project.repository }
   let(:feature_flag_name) { 'feature-flag-name' }

@@ -388,6 +388,7 @@ module Gitlab
     end
 
     def self.can_use_disk?(storage)
+      return false
       cached_value = MUTEX.synchronize do
         @can_use_disk ||= {}
         @can_use_disk[storage]
