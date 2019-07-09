@@ -62,7 +62,7 @@ It is recommended to run pgbouncer alongside the `gitlab-rails` service, or on i
     gitlab-ctl write-pgpass --host 127.0.0.1 --database pgbouncer --user pgbouncer --hostuser gitlab-consul
     ```
 
-##### PGBouncer Checkpoint
+#### PGBouncer Checkpoint
 
 1. Ensure the node is talking to the current master:
 
