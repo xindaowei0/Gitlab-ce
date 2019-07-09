@@ -31,10 +31,11 @@ module Gitlab
         temporarily_allow(ALLOW_KEY) { yield }
       end
 
-      def self.disk_access_denied?
-        return false if rugged_enabled?
+      def disk_access_denied?
+        return false if self.class.rugged_enabled?
+        return false if Gitlab::GitalyClient.can_use_disk?(@name)
 
-        !temporarily_allowed?(ALLOW_KEY) && Feature::Gitaly.enabled?(DISK_ACCESS_DENIED_FLAG)
+        !self.class.temporarily_allowed?(ALLOW_KEY) && Feature::Gitaly.enabled?(DISK_ACCESS_DENIED_FLAG)
       rescue
         false # Err on the side of caution, don't break gitlab for people
       end
@@ -45,7 +46,7 @@ module Gitlab
         end
       end
 
-      def initialize(storage)
+      def initialize(name, storage)
         raise InvalidConfigurationError, "expected a Hash, got a #{storage.class.name}" unless storage.is_a?(Hash)
         raise InvalidConfigurationError, INVALID_STORAGE_MESSAGE unless storage.has_key?('path')
 
@@ -54,6 +55,7 @@ module Gitlab
 
         storage['path'] = Deprecated
         @hash = storage
+        @name = name
       end
 
       def gitaly_address
@@ -61,7 +63,7 @@ module Gitlab
       end
 
       def legacy_disk_path
-        if self.class.disk_access_denied?
+        if disk_access_denied?
           raise DirectPathAccessError, "git disk access denied via the gitaly_#{DISK_ACCESS_DENIED_FLAG} feature"
         end
 
