@@ -721,7 +721,7 @@ POST /projects
 | `public_builds` | boolean | no | If `true`, jobs can be viewed by non-project-members |
 | `only_allow_merge_if_pipeline_succeeds` | boolean | no | Set whether merge requests can only be merged with successful jobs |
 | `only_allow_merge_if_all_discussions_are_resolved` | boolean | no | Set whether merge requests can only be merged when all the discussions are resolved |
-| `merge_method` | string | no | Set the merge method used |
+| `merge_method` | string | no | See [merge methods](#project-merge-method) |
 | `lfs_enabled` | boolean | no | Enable LFS |
 | `request_access_enabled` | boolean | no | Allow users to request member access |
 | `tag_list`    | array   | no       | The list of tags for a project; put array of tags, that should be finally assigned to a project |
@@ -746,38 +746,38 @@ Creates a new project owned by the specified user. Available only for admins.
 POST /projects/user/:user_id
 ```
 
-| Attribute | Type | Required | Description |
-| --------- | ---- | -------- | ----------- |
-| `user_id` | integer | yes | The user ID of the project owner |
-| `name` | string | yes | The name of the new project |
-| `path` | string | no | Custom repository name for new project. By default generated based on name |
-| `namespace_id` | integer | no | Namespace for the new project (defaults to the current user's namespace) |
-| `description` | string | no | Short project description |
-| `issues_enabled` | boolean | no | Enable issues for this project |
-| `merge_requests_enabled` | boolean | no | Enable merge requests for this project |
-| `jobs_enabled` | boolean | no | Enable jobs for this project |
-| `wiki_enabled` | boolean | no | Enable wiki for this project |
-| `snippets_enabled` | boolean | no | Enable snippets for this project |
-| `resolve_outdated_diff_discussions` | boolean | no | Automatically resolve merge request diffs discussions on lines changed with a push |
-| `container_registry_enabled` | boolean | no | Enable container registry for this project |
-| `shared_runners_enabled` | boolean | no | Enable shared runners for this project |
-| `visibility` | string | no | See [project visibility level](#project-visibility-level) |
-| `import_url` | string | no | URL to import repository from |
-| `public_builds` | boolean | no | If `true`, jobs can be viewed by non-project-members |
-| `only_allow_merge_if_pipeline_succeeds` | boolean | no | Set whether merge requests can only be merged with successful jobs |
-| `only_allow_merge_if_all_discussions_are_resolved` | boolean | no | Set whether merge requests can only be merged when all the discussions are resolved |
-| `merge_method` | string | no | Set the merge method used |
-| `lfs_enabled` | boolean | no | Enable LFS |
-| `request_access_enabled` | boolean | no | Allow users to request member access |
-| `tag_list`    | array   | no       | The list of tags for a project; put array of tags, that should be finally assigned to a project |
-| `avatar`    | mixed   | no      | Image file for avatar of the project                |
-| `printing_merge_request_link_enabled` | boolean | no | Show link to create/view merge request when pushing from the command line |
-| `ci_config_path` | string | no | The path to CI config file |
-| `repository_storage` | string | no | Which storage shard the repository is on. Available only to admins |
-| `approvals_before_merge` | integer | no | **(STARTER)** How many approvers should approve merge requests by default |
-| `external_authorization_classification_label` | string | no | **(CORE ONLY)** The classification label for the project |
-| `mirror` | boolean | no | **(STARTER)** Enables pull mirroring in a project |
-| `mirror_trigger_builds` | boolean | no | **(STARTER)** Pull mirroring triggers builds |
+| Attribute                                          | Type    | Required | Description                                                                                     |
+| ---------                                          | ----    | -------- | -----------                                                                                     |
+| `user_id`                                          | integer | yes      | The user ID of the project owner                                                                |
+| `name`                                             | string  | yes      | The name of the new project                                                                     |
+| `path`                                             | string  | no       | Custom repository name for new project. By default generated based on name                      |
+| `namespace_id`                                     | integer | no       | Namespace for the new project (defaults to the current user's namespace)                        |
+| `description`                                      | string  | no       | Short project description                                                                       |
+| `issues_enabled`                                   | boolean | no       | Enable issues for this project                                                                  |
+| `merge_requests_enabled`                           | boolean | no       | Enable merge requests for this project                                                          |
+| `jobs_enabled`                                     | boolean | no       | Enable jobs for this project                                                                    |
+| `wiki_enabled`                                     | boolean | no       | Enable wiki for this project                                                                    |
+| `snippets_enabled`                                 | boolean | no       | Enable snippets for this project                                                                |
+| `resolve_outdated_diff_discussions`                | boolean | no       | Automatically resolve merge request diffs discussions on lines changed with a push              |
+| `container_registry_enabled`                       | boolean | no       | Enable container registry for this project                                                      |
+| `shared_runners_enabled`                           | boolean | no       | Enable shared runners for this project                                                          |
+| `visibility`                                       | string  | no       | See [project visibility level](#project-visibility-level)                                       |
+| `import_url`                                       | string  | no       | URL to import repository from                                                                   |
+| `public_builds`                                    | boolean | no       | If `true`, jobs can be viewed by non-project-members                                            |
+| `only_allow_merge_if_pipeline_succeeds`            | boolean | no       | Set whether merge requests can only be merged with successful jobs                              |
+| `only_allow_merge_if_all_discussions_are_resolved` | boolean | no       | Set whether merge requests can only be merged when all the discussions are resolved             |
+| `merge_method`                                     | string  | no       | See [merge methods](#project-merge-method)                                                      |
+| `lfs_enabled`                                      | boolean | no       | Enable LFS                                                                                      |
+| `request_access_enabled`                           | boolean | no       | Allow users to request member access                                                            |
+| `tag_list`                                         | array   | no       | The list of tags for a project; put array of tags, that should be finally assigned to a project |
+| `avatar`                                           | mixed   | no       | Image file for avatar of the project                                                            |
+| `printing_merge_request_link_enabled`              | boolean | no       | Show link to create/view merge request when pushing from the command line                       |
+| `ci_config_path`                                   | string  | no       | The path to CI config file                                                                      |
+| `repository_storage`                               | string  | no       | Which storage shard the repository is on. Available only to admins                              |
+| `approvals_before_merge`                           | integer | no       | **(STARTER)** How many approvers should approve merge requests by default                       |
+| `external_authorization_classification_label`      | string  | no       | **(CORE ONLY)** The classification label for the project                                        |
+| `mirror`                                           | boolean | no       | **(STARTER)** Enables pull mirroring in a project                                               |
+| `mirror_trigger_builds`                            | boolean | no       | **(STARTER)** Pull mirroring triggers builds                                                    |
 
 NOTE: **Note:** If your HTTP repository is not publicly accessible,
 add authentication information to the URL: `https://username:password@gitlab.company.com/group/project.git`
@@ -791,42 +791,42 @@ Updates an existing project.
 PUT /projects/:id
 ```
 
-| Attribute | Type | Required | Description |
-| --------- | ---- | -------- | ----------- |
-| `id` | integer/string | yes | The ID or [URL-encoded path of the project](README.md#namespaced-path-encoding) |
-| `name` | string | no | The name of the project |
-| `path` | string | no | Custom repository name for the project. By default generated based on name |
-| `default_branch` | string | no | `master` by default |
-| `description` | string | no | Short project description |
-| `issues_enabled` | boolean | no | Enable issues for this project |
-| `merge_requests_enabled` | boolean | no | Enable merge requests for this project |
-| `jobs_enabled` | boolean | no | Enable jobs for this project |
-| `wiki_enabled` | boolean | no | Enable wiki for this project |
-| `snippets_enabled` | boolean | no | Enable snippets for this project |
-| `resolve_outdated_diff_discussions` | boolean | no | Automatically resolve merge request diffs discussions on lines changed with a push |
-| `container_registry_enabled` | boolean | no | Enable container registry for this project |
-| `shared_runners_enabled` | boolean | no | Enable shared runners for this project |
-| `visibility` | string | no | See [project visibility level](#project-visibility-level) |
-| `import_url` | string | no | URL to import repository from |
-| `public_builds` | boolean | no | If `true`, jobs can be viewed by non-project-members |
-| `only_allow_merge_if_pipeline_succeeds` | boolean | no | Set whether merge requests can only be merged with successful jobs |
-| `only_allow_merge_if_all_discussions_are_resolved` | boolean | no | Set whether merge requests can only be merged when all the discussions are resolved |
-| `merge_method` | string | no | Set the merge method used |
-| `lfs_enabled` | boolean | no | Enable LFS |
-| `request_access_enabled` | boolean | no | Allow users to request member access |
-| `tag_list`    | array   | no       | The list of tags for a project; put array of tags, that should be finally assigned to a project |
-| `avatar`    | mixed   | no      | Image file for avatar of the project                |
-| `ci_config_path` | string | no | The path to CI config file |
-| `ci_default_git_depth` | integer | no | Default number of revisions for [shallow cloning](../user/project/pipelines/settings.md#git-shallow-clone) |
-| `repository_storage` | string | no | Which storage shard the repository is on. Available only to admins |
-| `approvals_before_merge` | integer | no | **(STARTER)** How many approvers should approve merge request by default |
-| `external_authorization_classification_label` | string | no | **(CORE ONLY)** The classification label for the project |
-| `mirror` | boolean | no | **(STARTER)** Enables pull mirroring in a project |
-| `mirror_user_id` | integer | no | **(STARTER)** User responsible for all the activity surrounding a pull mirror event |
-| `mirror_trigger_builds` | boolean | no | **(STARTER)** Pull mirroring triggers builds |
-| `only_mirror_protected_branches` | boolean | no | **(STARTER)** Only mirror protected branches |
-| `mirror_overwrites_diverged_branches` | boolean | no | **(STARTER)** Pull mirror overwrites diverged branches |
-| `packages_enabled` | boolean | no | **(PREMIUM ONLY)** Enable or disable packages repository feature |
+| Attribute                                          | Type           | Required | Description                                                                                                |
+| ---------                                          | ----           | -------- | -----------                                                                                                |
+| `id`                                               | integer/string | yes      | The ID or [URL-encoded path of the project](README.md#namespaced-path-encoding)                            |
+| `name`                                             | string         | no       | The name of the project                                                                                    |
+| `path`                                             | string         | no       | Custom repository name for the project. By default generated based on name                                 |
+| `default_branch`                                   | string         | no       | `master` by default                                                                                        |
+| `description`                                      | string         | no       | Short project description                                                                                  |
+| `issues_enabled`                                   | boolean        | no       | Enable issues for this project                                                                             |
+| `merge_requests_enabled`                           | boolean        | no       | Enable merge requests for this project                                                                     |
+| `jobs_enabled`                                     | boolean        | no       | Enable jobs for this project                                                                               |
+| `wiki_enabled`                                     | boolean        | no       | Enable wiki for this project                                                                               |
+| `snippets_enabled`                                 | boolean        | no       | Enable snippets for this project                                                                           |
+| `resolve_outdated_diff_discussions`                | boolean        | no       | Automatically resolve merge request diffs discussions on lines changed with a push                         |
+| `container_registry_enabled`                       | boolean        | no       | Enable container registry for this project                                                                 |
+| `shared_runners_enabled`                           | boolean        | no       | Enable shared runners for this project                                                                     |
+| `visibility`                                       | string         | no       | See [project visibility level](#project-visibility-level)                                                  |
+| `import_url`                                       | string         | no       | URL to import repository from                                                                              |
+| `public_builds`                                    | boolean        | no       | If `true`, jobs can be viewed by non-project-members                                                       |
+| `only_allow_merge_if_pipeline_succeeds`            | boolean        | no       | Set whether merge requests can only be merged with successful jobs                                         |
+| `only_allow_merge_if_all_discussions_are_resolved` | boolean        | no       | Set whether merge requests can only be merged when all the discussions are resolved                        |
+| `merge_method`                                     | string         | no       | See [merge methods](#project-merge-method)                                                                 |
+| `lfs_enabled`                                      | boolean        | no       | Enable LFS                                                                                                 |
+| `request_access_enabled`                           | boolean        | no       | Allow users to request member access                                                                       |
+| `tag_list`                                         | array          | no       | The list of tags for a project; put array of tags, that should be finally assigned to a project            |
+| `avatar`                                           | mixed          | no       | Image file for avatar of the project                                                                       |
+| `ci_config_path`                                   | string         | no       | The path to CI config file                                                                                 |
+| `ci_default_git_depth`                             | integer        | no       | Default number of revisions for [shallow cloning](../user/project/pipelines/settings.md#git-shallow-clone) |
+| `repository_storage`                               | string         | no       | Which storage shard the repository is on. Available only to admins                                         |
+| `approvals_before_merge`                           | integer        | no       | **(STARTER)** How many approvers should approve merge request by default                                   |
+| `external_authorization_classification_label`      | string         | no       | **(CORE ONLY)** The classification label for the project                                                   |
+| `mirror`                                           | boolean        | no       | **(STARTER)** Enables pull mirroring in a project                                                          |
+| `mirror_user_id`                                   | integer        | no       | **(STARTER)** User responsible for all the activity surrounding a pull mirror event                        |
+| `mirror_trigger_builds`                            | boolean        | no       | **(STARTER)** Pull mirroring triggers builds                                                               |
+| `only_mirror_protected_branches`                   | boolean        | no       | **(STARTER)** Only mirror protected branches                                                               |
+| `mirror_overwrites_diverged_branches`              | boolean        | no       | **(STARTER)** Pull mirror overwrites diverged branches                                                     |
+| `packages_enabled`                                 | boolean        | no       | **(PREMIUM ONLY)** Enable or disable packages repository feature                                           |
 
 NOTE: **Note:** If your HTTP repository is not publicly accessible,
 add authentication information to the URL: `https://username:password@gitlab.company.com/group/project.git`
