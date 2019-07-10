@@ -99,7 +99,7 @@ Source: [Install Gitaly](../../install/installation.md#install-gitaly)
 
 ### Client side token configuration
 
-Configure a token on the client side.
+Configure a token on the instance that runs the GitLab Rails application.
 
 Omnibus installations:
 
@@ -232,8 +232,8 @@ Omnibus installations:
 ```ruby
 # /etc/gitlab/gitlab.rb
 git_data_dirs({
-  'default' => { 'gitaly_address' => 'tcp://gitaly.internal:8075' },
-  'storage1' => { 'gitaly_address' => 'tcp://gitaly.internal:8075' },
+  'default' => { 'path' => '/mnt/gitlab/default', 'gitaly_address' => 'tcp://gitaly.internal:8075' },
+  'storage1' => { 'path' => '/mnt/gitlab/storage1', 'gitaly_address' => 'tcp://gitaly.internal:8075' },
 })
 
 gitlab_rails['gitaly_token'] = 'abc123secret'
