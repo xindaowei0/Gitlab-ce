@@ -27,9 +27,11 @@ from creating an account on your GitLab server. This is particularly useful to p
 
 ## Settings
 
-To access this feature navigate to the **Settings > General** section of the Admin area and expand the **Sign-up restrictions** header. You have the option of entering the list manually, or uploading a `.txt` file with the list.
+To access this feature navigate to the **Settings > General** section of the Admin area and expand the **Sign-up restrictions** header.
 
-Both whitelist and blacklist accept wildcards, so for example, you can use
+For the blacklist, you have the option of entering the list manually, or uploading a `.txt` file with it. For the whitelist you must enter the list manually.
+
+Both the whitelist and blacklist accept wildcards, so for example, you can use
 `*.company.com` to accept every `company.com` subdomain, or `*.io` to block all
 domains ending in `.io`. Domains should be separated by a whitespace,
 semicolon, comma, or a new line.
