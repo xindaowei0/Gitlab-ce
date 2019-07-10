@@ -18,6 +18,15 @@ module QA
             element :filter_options
           end
 
+          view 'app/assets/javascripts/notes/components/note_actions.vue' do
+            element :note_edit
+          end
+
+          view 'app/assets/javascripts/notes/components/note_form.vue' do
+            element :reply_comment_button
+            element :reply_input
+          end
+
           view 'app/assets/javascripts/notes/components/noteable_note.vue' do
             element :noteable_note_item
           end
@@ -49,6 +58,12 @@ module QA
             end
 
             click_element :comment_button
+          end
+
+          def edit_comment(text)
+            click_element :note_edit
+            fill_element :reply_input, text
+            click_element :reply_comment_button
           end
 
           def has_comment?(comment_text)
