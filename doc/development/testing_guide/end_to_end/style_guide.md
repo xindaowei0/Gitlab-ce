@@ -66,7 +66,7 @@ We follow a simple formula roughly based on hungarian notation.
   
 *Note: This list is a work in progress. This list will eventually be the end-all enumeration of all available types.
         I.e., any element that does not end with something in this list is bad form.*
-  
+
 #### Examples
 
 **Good**
