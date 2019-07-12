@@ -129,11 +129,8 @@ By default, all projects include a GitLab-defined Prometheus dashboard, which
 includes a few key metrics, but you can also define your own custom dashboards.
 
 NOTE: **Note:**
-[Additional metrics](#adding-additional-metrics-premium) to the GitLab-defined
-(system) dashboard are set through the UI and are different from metrics defined in
-dashboard configuration files. Custom metrics will appear on the system dashboard
-and will support alerting, whereas metrics defined in configuration files do not
-support alerts.
+The custom metrics as defined below do not support alerts, unlike 
+[additional metrics](#adding-additional-metrics-premium).
 
 Dashboards have several components:
 
