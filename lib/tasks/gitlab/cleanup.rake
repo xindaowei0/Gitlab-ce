@@ -127,6 +127,50 @@ namespace :gitlab do
       end
     end
 
+    namespace :sessions do
+      desc "GitLab | Cleanup | Clean repositories"
+      task active_sessions_lookup_keys: :gitlab_environment do
+        session_key_pattern = "session:lookup:user:gitlab:*"
+        last_save_check = Time.at(0)
+        wait_time = 10.seconds
+
+        Gitlab::Redis::SharedState.with do |redis|
+          cursor, keys = redis.scan(0, match: session_key_pattern)
+
+          begin
+            if last_save_check < Time.now - 1.second
+              while redis.info('persistence')['rdb_bgsave_in_progress'] == '1'
+                puts "BGSAVE in progress, waiting #{wait_time} seconds"
+                sleep(wait_time)
+              end
+              last_save_check = Time.now
+            end
+
+            keys.each do |key|
+              user_id = key.split(':').last
+              user = User.find(user_id)
+
+              lookup_key_count = redis.scard(key)
+
+              session_ids = ActiveSession.session_ids_for_user(user)
+              entries = ActiveSession.raw_active_session_entries(session_ids, user.id)
+
+              session_ids_and_entries = session_ids.zip(entries)
+              deleted_lookup_keys = session_ids_and_entries.reject { |_session_id, entry| entry }.each do |session_id, _entry|
+                redis.srem(key, session_id)
+              end
+
+              puts "deleted #{deleted_lookup_keys.count} out of #{lookup_key_count} lookup keys for User ##{user_id}" if deleted_lookup_keys
+            end
+
+            cursor, keys = redis.scan(cursor, match: session_key_pattern)
+          end while cursor.to_i != 0
+
+          puts '--- All done!'
+        end
+      end
+    end
+
     def remove?
       ENV['REMOVE'] == 'true'
     end
