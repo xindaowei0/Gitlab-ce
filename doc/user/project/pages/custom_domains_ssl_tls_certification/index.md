@@ -35,8 +35,12 @@ this document for an [overview on DNS records](dns_concepts.md).
 #### 1. Add a custom domain to Pages
 
 Navigate to your project's **Setting > Pages** and click **+ New domain**
-to add your custom domain to GitLab Pages. You can choose whether to add
-an [SSL/TLS certificate](#adding-an-ssltls-certificate-to-pages) or leave it blank (you can edit this and add it later). Click **Create New Domain**.
+to add your custom domain to GitLab Pages. You can choose whether to:
+
+- Add an [SSL/TLS certificate](#adding-an-ssltls-certificate-to-pages).
+- Leave it blank (it can be added later).
+
+Click **Create New Domain**.
 
 ![Add new domain](img/add_certificate_to_pages.png)
 
