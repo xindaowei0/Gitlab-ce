@@ -184,6 +184,64 @@ The above sample dashboard would display a single area chart. The following sect
 | `query` | string | required unless `query_range` is defined | Defines the Prometheus query to be used to populate the chart/panel. If defined, the `query` endpoint of the [Prometheus API](https://prometheus.io/docs/prometheus/latest/querying/api/) will be utilized. |
 | `query_range` | string | required unless `query` is defined | Defines the Prometheus query to be used to populate the chart/panel. If defined, the `query_range` endpoint of the [Prometheus API](https://prometheus.io/docs/prometheus/latest/querying/api/) will be utilized. |
 
+#### Panel types for dashboards
+
+Currently in our monitoring dashboards, it is possible to use two types of panel types, area panel types and single stat panel types
+
+##### Area
+
+To add an area panel type to a dashboard, look at the following sample dashboard file:
+
+```
+dashboard: 'Dashboard Title'
+priority: 2
+panel_groups:
+  - group: 'Group Title'
+    panels:
+      - type: area-chart
+        title: "Chart Title"
+        y_label: "Y-Axis"
+        metrics:
+          - id: 10
+            query_range: 'http_requests_total'
+            label: "Metric of Ages"
+            unit: "count"
+```
+The properties to take note are the following
+
+| Property | Type | Required? | Meaning |
+| ------ | ------ | ------ | ------ |
+| type | string | optional | used to determine the type of panel to be rendered, for area panel types, this is an optional property |
+| query_range | string | required | For area panel types, it is necessary to use a [range query](https://prometheus.io/docs/prometheus/latest/querying/api/#range-queries) |
+
+![area panel type](img/prometheus_dashboard_area_panel_type.png)
+
+##### Single Stat
+
+To add a single stat panel type to a dashboard, look at the following sample dashboard file:
+
+```
+dashboard: 'Dashboard Title'
+priority: 2
+panel_groups:
+  - group: 'Group Title'
+    panels:
+      - title: "Single Stat"
+        type: "single-stat"
+        metrics:
+        - id: 10
+          query: 'max(go_memstats_alloc_bytes{job="prometheus"})'
+          unit: MB
+          label: "Total"
+```
+
+| Property | Type | Required? | Meaning |
+| ------ | ------ | ------ | ------ |
+| type | string | required | used to determine the type of panel to be rendered, for single stat panel types, the 'single-stat' needs to be set |
+| query | string | required | For single stat panel types, it is necessary to use an [instant query](https://prometheus.io/docs/prometheus/latest/querying/api/#instant-queries) |
+
+![single stat panel type](img/prometheus_dashboard_single_stat_panel_type.png)
+
 ### Setting up alerts for Prometheus metrics **[ULTIMATE]**
 
 #### Managed Prometheus instances
