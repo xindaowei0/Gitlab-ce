@@ -60,7 +60,7 @@ according to the type of domain you want to use with your Pages site:
 
 Root domains (`example.com`) require:
 
-- A [DNS A record](dns_concepts.md#a-record) poiting your domain to Pages server.
+- A [DNS A record](dns_concepts.md#a-record) pointing your domain to the Pages server.
 - A [TXT record](dns_concepts.md#txt-record) to verify your domain's ownership.
 
 | From | DNS Record | To |
