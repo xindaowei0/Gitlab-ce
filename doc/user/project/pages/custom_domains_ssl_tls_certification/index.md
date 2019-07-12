@@ -236,8 +236,10 @@ website via HTTP will be automatically redirected to HTTPS via 301.
 It works with both GitLab's default domain and with your custom
 domain (as long as you've set a valid certificate for it).
 
-To enable this setting, navigate to your project's **Settings > Pages**
-and tick the checkbox **Force HTTPS (requires valid certificates)**.
+To enable this setting:
+
+1. Navigate to your project's **Settings > Pages**.
+1. Tick the checkbox **Force HTTPS (requires valid certificates)**.
 
 <!-- ## Troubleshooting
 
