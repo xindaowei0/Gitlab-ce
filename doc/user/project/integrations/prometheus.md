@@ -141,7 +141,7 @@ comprised of panels, which support one or more metrics.
 To configure a custom dashboard:
 
 1. Create a YAML file with the `.yml` extension under your repository's root
-   directory inside `.gitlab/dashboards/`. For example create
+   directory inside `.gitlab/dashboards/`. For example, create
    `.gitlab/dashboards/prom_alerts.yml` with the following contents:
 
    ```yaml
