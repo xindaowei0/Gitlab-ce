@@ -135,8 +135,10 @@ dashboard configuration files. Custom metrics will appear on the system dashboar
 and will support alerting, whereas metrics defined in configuration files do not
 support alerts.
 
-Dashboards have several components. A dashboard has many panel groups, which are
-comprised of panels, which support one or more metrics.
+Dashboards have several components:
+
+- Panel groups, which comprise panels.
+- Panels, which support one or more metrics.
 
 To configure a custom dashboard:
 
