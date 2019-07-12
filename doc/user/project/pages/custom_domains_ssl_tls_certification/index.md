@@ -176,7 +176,7 @@ From that page, you can view, add, and remove them.
 
 ### Redirecting `www.domain.com` to `domain.com` with Cloudflare
 
-If you use Cloudflare, you can redirect `www` to `domain.com` without the need of adding both
+If you use Cloudflare, you can redirect `www` to `domain.com` without adding both
 `www.domain.com` and `domain.com` to GitLab. This happens due to a [Cloudflare feature that creates
 a 301 redirect as a "page rule"](https://gitlab.com/gitlab-org/gitlab-ce/issues/48848#note_87314849) for redirecting `www.domain.com` to `domain.com`. In this case,
 you can use the following setup:
