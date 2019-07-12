@@ -137,8 +137,11 @@ If you're using CloudFlare, check
 
 #### 4. Verify the domain's ownership
 
-Once you have added all the DNS records accordingly, go back at your project's Pages **Settings > Pages**, locate your domain name,
-click **Details**. Click the **Retry verification** button to activate your new domain:
+Once you have added all the DNS records:
+
+1. Go back at your project's **Settings > Pages**.
+1. Locate your domain name and click **Details**.
+1. Click the **Retry verification** button to activate your new domain.
 
 ![Verify your domain](img/retry_domain_verification_v12_0.png)
 
