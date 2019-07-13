@@ -16,7 +16,7 @@ module Types
       end
 
       field :submodules, Types::Tree::SubmoduleType.connection_type, null: false, calls_gitaly: true, resolve: -> (obj, args, ctx) do
-        Gitlab::Graphql::Representation::TreeEntry.decorate(obj.submodules, obj.repository)
+        Gitlab::Graphql::Representation::SubmoduleTreeEntry.decorate(obj)
       end
 
       field :blobs, Types::Tree::BlobType.connection_type, null: false, calls_gitaly: true, resolve: -> (obj, args, ctx) do
