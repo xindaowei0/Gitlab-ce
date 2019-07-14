@@ -4,7 +4,8 @@ type: reference
 
 # Sign-up restrictions
 
-By implementing sign-up restrictions you can block email addresses of specific domains, or whitelist only some specific domains.
+By implementing sign-up restrictions, you can blacklist or whitelist email addresses
+belonging to specific domains.
 
 >**Note**: These restrictions are only applied during sign-up. An admin is
 able to add a user through the admin panel with a disallowed domain. Also
