@@ -27,7 +27,10 @@ from creating an account on your GitLab server. This is particularly useful to p
 
 ## Settings
 
-To access this feature navigate to the **Settings > General** section of the Admin area and expand the **Sign-up restrictions** header.
+To access this feature:
+
+1. Navigate to the **Settings > General** in the Admin area.
+1. Expand the **Sign-up restrictions** section.
 
 For the blacklist, you have the option of entering the list manually, or uploading a `.txt` file with it. For the whitelist you must enter the list manually.
 
