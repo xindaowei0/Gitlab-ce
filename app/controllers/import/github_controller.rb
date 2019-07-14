@@ -10,16 +10,7 @@ class Import::GithubController < Import::BaseController
   rescue_from Octokit::Unauthorized, with: :provider_unauthorized
 
   def new
-    if github_import_configured? && logged_in_with_provider?
-      go_to_provider_for_permissions
-    elsif session[access_token_key]
-      redirect_to status_import_url
-    end
-  end
-
-  def callback
-    session[access_token_key] = client.get_token(params[:code])
-    redirect_to status_import_url
+    redirect_to status_import_url if session[access_token_key]
   end
 
   def personal_access_token
@@ -111,10 +102,6 @@ class Import::GithubController < Import::BaseController
     render_404 unless import_enabled?
   end
 
-  def go_to_provider_for_permissions
-    redirect_to client.authorize_url(callback_import_url)
-  end
-
   def import_enabled?
     __send__("#{provider}_import_enabled?") # rubocop:disable GitlabSecurity/PublicSend
   end
@@ -129,10 +116,6 @@ class Import::GithubController < Import::BaseController
 
   def status_import_url
     public_send("status_import_#{provider}_url", extra_import_params) # rubocop:disable GitlabSecurity/PublicSend
-  end
-
-  def callback_import_url
-    public_send("users_import_#{provider}_callback_url", extra_import_params) # rubocop:disable GitlabSecurity/PublicSend
   end
 
   def provider_unauthorized
@@ -162,15 +145,10 @@ class Import::GithubController < Import::BaseController
     end
   end
 
-  # rubocop: disable CodeReuse/ActiveRecord
-  def logged_in_with_provider?
-    current_user.identities.exists?(provider: provider)
-  end
-  # rubocop: enable CodeReuse/ActiveRecord
-
   def provider_auth
     if session[access_token_key].blank?
-      go_to_provider_for_permissions
+      flash[:alert] = "You do not have your PAT configured"
+      redirect_to new_import_github_url
     end
   end
 
