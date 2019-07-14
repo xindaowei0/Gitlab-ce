@@ -34,7 +34,7 @@ To access this feature:
 
 For the blacklist, you have the option of entering the list manually, or uploading a `.txt` file with it. For the whitelist you must enter the list manually.
 
-Both the whitelist and blacklist accept wildcards, so for example, you can use
+Both the whitelist and blacklist accept wildcards. For example, you can use
 `*.company.com` to accept every `company.com` subdomain, or `*.io` to block all
 domains ending in `.io`. Domains should be separated by a whitespace,
 semicolon, comma, or a new line.
