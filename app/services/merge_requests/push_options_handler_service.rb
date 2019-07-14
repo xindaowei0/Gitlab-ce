@@ -146,6 +146,12 @@ module MergeRequests
         )
       end
 
+      if push_options.key?(:should_remove_source_branch)
+        params.merge!(
+          should_remove_source_branch: push_options[:should_remove_source_branch],
+        )
+      end
+
       if push_options.key?(:target)
         params[:target_branch] = push_options[:target]
       end
