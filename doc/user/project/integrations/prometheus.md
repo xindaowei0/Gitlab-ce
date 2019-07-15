@@ -232,7 +232,8 @@ Alerts can be used to trigger actions, like open an issue automatically (enabled
 1. Optionally, select whether to send an email notification to the developers of the project.
 1. Click **Save changes**.
 
-Once enabled, an issue will be opened automatically when an alert is triggered which contains values extracted from [alert's payload][prometheus-webhook-config]:
+Once enabled, an issue will be opened automatically when an alert is triggered which contains values extracted from [alert's payload](https://prometheus.io/docs/alerting/configuration/#webhook_config
+):
 
 * issue author - `GitLab Alert Bot`
 * issue title - extract from `annotations/title`, `annotations/summary` or `labels/alertname`
