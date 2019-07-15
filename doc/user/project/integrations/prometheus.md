@@ -235,12 +235,12 @@ Alerts can be used to trigger actions, like open an issue automatically (enabled
 Once enabled, an issue will be opened automatically when an alert is triggered which contains values extracted from [alert's payload](https://prometheus.io/docs/alerting/configuration/#webhook_config
 ):
 
-* issue author - `GitLab Alert Bot`
-* issue title - extract from `annotations/title`, `annotations/summary` or `labels/alertname`
-* alert `Summary` - a list of properties
-  * `starts_at` - alert start time via `startsAt`
-  * `full_query` - alert query extracted from `generatorURL`
-  * optional list of attached annotations extracted from `annotations/*`
+- Issue author: `GitLab Alert Bot`
+- Issue title: Extract from `annotations/title`, `annotations/summary` or `labels/alertname`
+- Alert `Summary`: A list of properties
+  - `starts_at`: Alert start time via `startsAt`
+  - `full_query`: Alert query extracted from `generatorURL`
+  - Optional list of attached annotations extracted from `annotations/*`
 
 To further customize the issue, you can add labels, mentions, or any other supported [quick action](../quick_actions.md) in the selected issue template.
 
