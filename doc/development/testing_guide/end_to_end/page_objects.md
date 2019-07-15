@@ -165,7 +165,7 @@ There are two supported methods of defining elements within a view.
 1. `data-qa-selector` attribute
 1. `.qa-selector` class
 
-Any existing for a `.qa-selector` class should be considered "deprecated" 
+Any existing `.qa-selector` class should be considered deprecated
 and we should prefer the `data-qa-selector` method of definition.
 
 ## Running the test locally
