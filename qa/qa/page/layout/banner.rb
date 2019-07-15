@@ -5,11 +5,11 @@ module QA
     module Layout
       class Banner < Page::Base
         view 'app/views/layouts/header/_read_only_banner.html.haml' do
-          element :flash_notice, ".flash-notice" # rubocop:disable QA/ElementWithPattern
+          element :flash_notice_content
         end
 
         def has_notice?(message)
-          page.within('.flash-notice') do
+          page.within_element(:flash_notice_content) do
             !!find('span', text: message)
           end
         end

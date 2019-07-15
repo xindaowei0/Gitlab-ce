@@ -1,7 +1,7 @@
 - message = read_only_message
 - if message
   .flash-container.flash-container-page
-    .flash-notice
+    .flash-notice{ data: { qa_selector: 'flash_notice_content' } }
       %div{ class: (container_class) }
         %span
           = message
