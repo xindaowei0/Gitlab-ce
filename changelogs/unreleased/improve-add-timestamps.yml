@@ -1,0 +1,4 @@
+---
+title: Improves add_timestamps_with_timezone helper
+merge_request: 30720
+type: added
