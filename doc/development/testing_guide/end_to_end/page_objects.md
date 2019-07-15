@@ -106,7 +106,7 @@ view 'app/views/my/view.html.haml' do
 
   ### Good ###
  
-  # Implicitly require the CSS selector `[data-qa-selector="logout_button"],.qa-logout-button` to be present in the view
+  # Implicitly require the CSS selector `[data-qa-selector="logout_button"]` to be present in the view
   element :logout_button
 
   ### Bad ###
