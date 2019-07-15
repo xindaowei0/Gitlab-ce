@@ -27,6 +27,7 @@ module QA
         Repository::ProjectPush.fabricate! do |resource|
           resource.project = project
           resource.branch_name = 'master'
+          resource.new_branch = false
           resource.remote_branch = target_branch
         end
       end
