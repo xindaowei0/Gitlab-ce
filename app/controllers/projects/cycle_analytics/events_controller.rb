@@ -54,9 +54,9 @@ module Projects
       end
 
       def events_params
-        return {} unless params[:events].present?
+        return {} unless params[:cycle_analytics].present?
 
-        params[:events].permit(:start_date, :branch_name)
+        params[:cycle_analytics].permit(:start_date, :branch_name)
       end
     end
   end
