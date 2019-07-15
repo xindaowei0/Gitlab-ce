@@ -113,7 +113,7 @@ module NotesActions
         discussion = note.discussion
         prepare_notes_for_rendering(discussion.notes)
 
-        attrs[:discussion] = discussion_serializer.represent(discussion, context: self)
+        attrs[:discussion] = discussion_serializer.represent(discussion, context: self, submodule_links: SubmoduleLinks.new(project.repository))
       elsif use_note_serializer?
         attrs.merge!(note_serializer.represent(note))
       else

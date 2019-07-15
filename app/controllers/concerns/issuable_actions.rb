@@ -115,7 +115,7 @@ module IssuableActions
 
     discussions = Discussion.build_collection(notes, issuable)
 
-    render json: discussion_serializer.represent(discussions, context: self)
+    render json: discussion_serializer.represent(discussions, context: self, submodule_links: SubmoduleLinks.new(project.repository))
   end
   # rubocop: enable CodeReuse/ActiveRecord
 

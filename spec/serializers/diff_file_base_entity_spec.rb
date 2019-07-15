@@ -12,7 +12,8 @@ describe DiffFileBaseEntity do
     end
     let(:commit) { project.commit(commit_sha_with_changed_submodule) }
     let(:diff_file) { commit.diffs.diff_files.to_a.last }
-    let(:entity) { described_class.new(diff_file, request: {}).as_json }
+    let(:options) { { request: {}, submodule_links: SubmoduleLinks.new(repository) } }
+    let(:entity) { described_class.new(diff_file, options).as_json }
 
     it do
       expect(entity[:submodule]).to eq(true)
