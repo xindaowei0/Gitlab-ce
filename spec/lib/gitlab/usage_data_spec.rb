@@ -65,7 +65,7 @@ describe Gitlab::UsageData do
       ))
     end
 
-    it 'calls expected usage data methods'do
+    it 'calls expected usage data methods' do
       expect(Gitlab::UsageDataCounters::WebIdeCounter).to receive(:total_commits_count)
       expect(Gitlab::UsageDataCounters::WebIdeCounter).to receive(:total_merge_requests_count)
       expect(Gitlab::UsageDataCounters::WebIdeCounter).to receive(:total_views_count)
