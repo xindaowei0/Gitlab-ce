@@ -14,6 +14,12 @@ FactoryBot.define do
       end
     end
 
+    factory :group_with_cluster do
+      after(:create) do |group|
+        create_list(:cluster, 1, :provided_by_gcp, :group, groups: [group])
+      end
+    end
+
     trait :public do
       visibility_level Gitlab::VisibilityLevel::PUBLIC
     end
