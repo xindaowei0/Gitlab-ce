@@ -73,8 +73,9 @@ module API
         not_found! 'References for commit' unless ref
 
         name = params[:name] || params[:context] || 'default'
+
         pipeline = if params[:pipeline_id]
-                     @project.ci_pipelines.find_by(id: params[:pipeline_id])
+                     @project.ci_pipelines.find_by(sha: commit.sha, ref: ref, id: params[:pipeline_id])
                    else
                      @project.pipeline_for(ref, commit.sha)
                    end

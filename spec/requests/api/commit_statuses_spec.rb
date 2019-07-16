@@ -239,6 +239,25 @@ describe API::CommitStatuses do
             expect(CommitStatus.count).to eq 1
           end
         end
+
+        context 'when a pipeline id is specified' do
+          let!(:other_pipeline) { project.ci_pipelines.create(:ci_pipeline, ref: 'master', sha: sha, :created) }
+
+          subject do
+            post api(post_url, developer), params: {
+              pipeline_id: other_pipeline.id,
+              state: 'success',
+              ref: 'master',
+            }
+          end
+
+          it 'update the correct pipeline' do
+            subject
+
+            expect(commit_status.reload.status).to eq(:pending)
+            expect(other_pipeline.reload.status).to eq('success')
+          end
+        end
       end
 
       context 'when retrying a commit status' do
