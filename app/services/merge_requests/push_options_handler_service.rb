@@ -135,6 +135,14 @@ module MergeRequests
         params[:target_branch] = push_options[:target]
       end
 
+      if push_options.key?(:title)
+        params[:title] = push_options[:title]
+      end
+
+      if push_options.key?(:description)
+        params[:description] = push_options[:description]
+      end
+
       params
     end
 

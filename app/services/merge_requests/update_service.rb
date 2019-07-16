@@ -20,6 +20,14 @@ module MergeRequests
         merge_request.merge_params['force_remove_source_branch'] = params.delete(:force_remove_source_branch)
       end
 
+      if params.has_key?(:title)
+        merge_request.title = params.delete(:title)
+      end
+
+      if params.has_key?(:description)
+        merge_request.description = params.delete(:description)
+      end
+
       handle_wip_event(merge_request)
       update_task_event(merge_request) || update(merge_request)
     end
