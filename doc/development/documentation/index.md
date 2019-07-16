@@ -48,6 +48,20 @@ as its markdown rendering engine. See the [GitLab Markdown Guide](https://about.
 
 Adhere to the [Documentation Style Guide](styleguide.md). If a style standard is missing, you are welcome to suggest one via a merge request.
 
+### Markdown Rules
+
+GitLab ensures that documentation is consistent and easy to read across all documents
+by testing documentation changes with [Markdown lint (mdl)](https://github.com/markdownlint/markdownlint). This lint test checks many common problems
+with markdown, and fails when any document has an issue with markdown formatting that
+may cause the page to render incorrectly within GitLab. It will also fail when a document
+is using non-standard markdown (which may render correctly, but is not the current standard
+in GitLab documentation).
+
+Each formatting issue that mdl checks has an associated [rule](https://github.com/markdownlint/markdownlint/blob/master/docs/RULES.md),
+and the rules that are currently enabled for GitLab documentation are listed in
+[`.mdlrc.style`](https://gitlab.com/gitlab-org/gitlab-ce/blob/master/.mdlrc.style).
+Configuration options are set in [`.mdlrc`](https://gitlab.com/gitlab-org/gitlab-ce/blob/master/.mdlrc.style)
+
 ## Folder structure and files
 
 See the [Structure](styleguide.md#structure) section of the [Documentation Style Guide](styleguide.md).
