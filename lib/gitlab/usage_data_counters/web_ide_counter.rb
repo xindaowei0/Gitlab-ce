@@ -22,12 +22,24 @@ module Gitlab
           total_count(redis_merge_requests_key)
         end
 
+        def increment_views_count
+          increment(redis_views_key)
+        end
+
+        def total_views_count
+          total_count(redis_views_key)
+        end
+
         def redis_commits_key
           'WEB_IDE_COMMITS_COUNT'
         end
 
         def redis_merge_requests_key
           'WEB_IDE_MERGE_REQUESTS_COUNT'
+        end
+
+        def redis_views_key
+          'WEB_IDE_VIEWS_COUNT'
         end
       end
     end
