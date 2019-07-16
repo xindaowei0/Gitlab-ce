@@ -85,19 +85,7 @@ describe DeploymentPlatform do
     end
   end
 
-  context 'legacy implementation' do
-    before do
-      stub_feature_flags(clusters_cte: false)
-    end
-
-    include_examples '#deployment_platform'
-  end
-
   context 'CTE implementation' do
-    before do
-      stub_feature_flags(clusters_cte: true)
-    end
-
     include_examples '#deployment_platform'
   end
 end
