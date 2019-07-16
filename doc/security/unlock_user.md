@@ -19,7 +19,7 @@ To unlock a locked user:
    sudo -u git -H bundle exec rails console RAILS_ENV=production
    ```
 
-1. Find the user to unlock. You can search by email or id.
+1. Find the user to unlock. You can search by email or ID.
 
    ```ruby
    user = User.find_by(email: 'admin@local.host')
