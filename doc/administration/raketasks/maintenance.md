@@ -260,7 +260,8 @@ To check the status of migrations, you can use the following rake task:
 sudo gitlab-rake db:migrations:status
 ```
 
-This will output a table with a `Status` of `up` or `down` for each Migration ID
+This will output a table with a `Status` of `up` or `down` for 
+each Migration ID.
 
 ```bash
 database: gitlabhq_production
