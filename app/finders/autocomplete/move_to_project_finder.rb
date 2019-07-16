@@ -28,6 +28,7 @@ module Autocomplete
         .optionally_search(search)
         .excluding_project(project_id)
         .eager_load_namespace_and_owner
+        .reorder(:name)
         .limit(LIMIT)
         .to_a
     end
