@@ -130,7 +130,8 @@ module Gitlab
 
       def usage_counters
         {
-          web_ide_commits: Gitlab::UsageDataCounters::WebIdeCommitsCounter.total_count
+          web_ide_commits: Gitlab::UsageDataCounters::WebIdeCommitsCounter.total_count,
+          web_ide_merge_requests: Gitlab::UsageDataCounters::WebIdeMergeRequestsCounter.total_count
         }
       end
 
