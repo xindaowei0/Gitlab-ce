@@ -212,4 +212,54 @@ describe Projects::MergeRequests::CreationsController do
       expect(response).to have_gitlab_http_status(200)
     end
   end
+
+  describe 'POST create' do
+    let(:params) do
+      {
+        namespace_id: fork_project.namespace.to_param,
+        project_id: fork_project,
+        merge_request: {
+          title: 'Test merge request',
+          source_branch: 'remove-submodule',
+          target_branch: 'master'
+        }
+      }
+    end
+    let(:merge_request_params) { params }
+
+    shared_examples 'creates merge request' do
+      it do
+        expect do
+          post_request
+        end.to change { MergeRequest.count }.from(0).to(1)
+      end
+    end
+
+    it_behaves_like 'creates merge request'
+
+    describe 'web ide merge requets counter' do
+      context 'when the merge request is not created from the web ide' do
+        before do
+          expect(Gitlab::UsageDataCounters::WebIdeCounter).not_to receive(:increment_merge_requests_count)
+        end
+
+        it_behaves_like 'creates merge request'
+      end
+
+      context 'when the merge request is created from the web ide' do
+        let(:nav_source) { { nav_source: 'webide' } }
+        let(:merge_request_params) { params.merge(nav_source) }
+
+        before do
+          expect(Gitlab::UsageDataCounters::WebIdeCounter).to receive(:increment_merge_requests_count)
+        end
+
+        it_behaves_like 'creates merge request'
+      end
+    end
+
+    def post_request
+      post :create, params: merge_request_params
+    end
+  end
 end

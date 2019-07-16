@@ -141,6 +141,6 @@ class Projects::MergeRequests::CreationsController < Projects::MergeRequests::Ap
   def incr_count_webide_merge_request
     return if params[:nav_source] != 'webide'
 
-    Gitlab::UsageDataCounters::WebIdeMergeRequestsCounter.increment
+    Gitlab::UsageDataCounters::WebIdeCounter.increment_merge_requests_count
   end
 end

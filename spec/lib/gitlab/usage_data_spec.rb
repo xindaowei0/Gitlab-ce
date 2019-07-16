@@ -58,6 +58,7 @@ describe Gitlab::UsageData do
         database
         avg_cycle_analytics
         web_ide_commits
+        web_ide_merge_requests
         influxdb_metrics_enabled
         prometheus_metrics_enabled
       ))
