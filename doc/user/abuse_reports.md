@@ -6,7 +6,7 @@ A GitLab administrator [can then choose](admin_area/abuse_reports.md) to:
 
 - Remove the user, which deletes them from the instance.
 - Block the user, which denies them access to the instance.
-- Or remove the report, which retains the users access to the instance.
+- Or remove the report, which retains the user's access to the instance.
 
 You can report a user through their:
 
