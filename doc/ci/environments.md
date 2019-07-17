@@ -621,6 +621,10 @@ versions of the app, all without leaving GitLab.
 
 Add a [button to the Monitoring dashboard](../user/project/operations/linking_to_an_external_dashboard.md) linking directly to your existing external dashboards.
 
+#### Displaying metrics in Gitlab Flavoured Markdown
+
+Metrics charts are able to be embedded within Gitlab Flavoured Markdown.
+
 ### Web terminals
 
 > Web terminals were added in GitLab 8.15 and are only available to project Maintainers and Owners.
