@@ -13,7 +13,15 @@ module Gitlab
 
         def wrap_rugged_call(&block)
           Gitlab::GitalyClient::StorageSettings.allow_disk_access do
-            yield
+            start = Gitlab::Metrics::System.monotonic_time
+
+            result = yield
+
+            duration = Gitlab::Metrics::System.monotonic_time - start
+            Gitlab::RuggedClient.increment_query_count
+            Gitlab::RuggedClient.query_time += duration
+
+            result
           end
         end
       end
