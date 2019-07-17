@@ -9,7 +9,6 @@ describe 'Metrics rendering', :js, :use_clean_rails_memory_store_caching do
   let(:pipeline) { create(:ci_pipeline, project: project) }
   let(:build) { create(:ci_build, pipeline: pipeline) }
   let(:environment) { create(:environment, project: project) }
-  let(:current_time) { Time.now.utc }
 
   before do
     configure_host
@@ -20,10 +19,6 @@ describe 'Metrics rendering', :js, :use_clean_rails_memory_store_caching do
     create(:deployment, environment: environment, deployable: build)
 
     sign_in(user)
-  end
-
-  around do |example|
-    Timecop.freeze(current_time) { example.run }
   end
 
   context 'with deployments and related deployable present' do
