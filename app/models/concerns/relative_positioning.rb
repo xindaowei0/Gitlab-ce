@@ -107,15 +107,48 @@ module RelativePositioning
     pos_before = before.relative_position
     pos_after = before.next_relative_position
 
+    # TODO - load 2 positions in one query
     if before.shift_after?
-      issue_to_move = self.class.in_parents(parent_ids).find_by!(relative_position: pos_after)
-      issue_to_move.move_after
-      @positionable_neighbours = [issue_to_move] # rubocop:disable Gitlab/ModuleWithInstanceVariables
+      before.shift_after
+      #issue_to_move = self.class.in_parents(parent_ids).find_by!(relative_position: pos_after)
+      #issue_to_move.move_after
+      #@positionable_neighbours = [issue_to_move] # rubocop:disable Gitlab/ModuleWithInstanceVariables
 
-      pos_after = issue_to_move.relative_position
+      #pos_after = issue_to_move.relative_position
     end
 
     self.relative_position = self.class.position_between(pos_before, pos_after)
+  end
+
+  def shift_after
+    relation = self.class.in_parents(parent_ids).where('relative_position > ?', self.relative_position).order(:relative_position, :asc).limit(1000)
+    recs = relation.select(:id, :relative_position)
+
+    gap_idx = find_gap(recs)
+    if gap_idx.nil?
+      # gap was not found, raise an exception
+    elsif gap_idx == 0
+      # no shift of items should be needed here
+    else
+      gap_size = recs[gap_idx].relative_position - recs[gap_idx - 1].relative_position
+      shift_delta = gap_size / 2 # move all recs before gap size to the middle of this gap
+      shift_ids(shift_delta, recs.map(&:id))
+    end
+  end
+
+  def shift_ids(delta, ids)
+    self.class.where(id: ids).update_all(relative_positon: "relative_position-#{delta}")
+  end
+
+  def find_gap(recs)
+    prev = self.relative_position
+    recs.each_with_index do |rec, idx|
+      return idx if rec.relative_position - 1 != prev || rec.relative_position != prev # position might be same for two items
+
+      prev = rec.relative_position
+    end
+
+    return nil
   end
 
   def move_before(after = self)
