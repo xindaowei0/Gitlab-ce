@@ -1,0 +1,23 @@
+# frozen_string_literal: true
+
+module Gitlab
+  module UsageDataCounters
+    class WebIdeCounter
+      extend RedisCounter
+
+      class << self
+        def increment_commits_count
+          increment(redis_commits_key)
+        end
+
+        def total_commits_count
+          total_count(redis_commits_key)
+        end
+
+        def redis_commits_key
+          'WEB_IDE_COMMITS_COUNT'
+        end
+      end
+    end
+  end
+end
