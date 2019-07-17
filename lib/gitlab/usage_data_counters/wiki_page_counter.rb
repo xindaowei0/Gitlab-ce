@@ -5,16 +5,21 @@ module Gitlab::UsageDataCounters
     extend RedisCounter
 
     class << self
-      def page_created!
-        increment(redis_page_created_key)
+      def redis_key(event)
+        "USAGE_WIKI_PAGES_#{event}".upcase
       end
 
-      def total_created
-        total_count(redis_page_created_key)
-      end
+      def method_missing(sym, *args)
+        keys = %r/created|edited/
+        msg = sym.to_s
 
-      def redis_page_created_key
-        'USAGE_WIKI_PAGES_CREATED'
+        if args.none? && m = msg.match(%r/page_(#{keys})!/)
+          increment(redis_key m[1])
+        elsif args.none? && m = msg.match(%r/total_(#{keys})/)
+          total_count(redis_key m[1])
+        else
+          super
+        end
       end
     end
   end

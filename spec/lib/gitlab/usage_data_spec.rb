@@ -61,6 +61,7 @@ describe Gitlab::UsageData do
         influxdb_metrics_enabled
         prometheus_metrics_enabled
         wiki_pages_created
+        wiki_pages_edited
       ))
     end
 

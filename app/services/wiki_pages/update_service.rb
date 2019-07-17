@@ -5,6 +5,7 @@ module WikiPages
     def execute(page)
       if page.update(@params)
         execute_hooks(page, 'update')
+        Gitlab::UsageDataCounters::WikiPageCounter.page_edited!
       end
 
       page

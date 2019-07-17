@@ -132,7 +132,8 @@ module Gitlab
 
       def usage_counters
         {
-          wiki_pages_created: Gitlab::UsageDataCounters::WikiPageCounter.total_created,
+          wiki_pages_created: Gitlab::UsageDataCounters::WikiPageCounter.total_edited,
+          wiki_pages_edited: Gitlab::UsageDataCounters::WikiPageCounter.total_created,
           web_ide_commits: Gitlab::UsageDataCounters::WebIdeCounter.total_commits_count
         }
       end
