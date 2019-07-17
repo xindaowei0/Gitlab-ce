@@ -25,6 +25,8 @@ variables:
   MYSQL_ROOT_PASSWORD: "<your_mysql_password>"
 ```
 
+*Note: It isn't possible to set the `MYSQL_DATABASE` or `MYSQL_ROOT_PASSWORD` variables from the GitLab UI. If you do want to do that, you'll need to assign them to a different variable in the UI, and then assign that variable to the `MYSQL_DATABASE` and `MYSQL_ROOT_PASSWORD` variables in your `.gitlab-ci.yml`.*
+
 And then configure your application to use the database, for example:
 
 ```yaml
