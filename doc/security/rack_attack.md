@@ -2,7 +2,10 @@
 type: reference, howto
 ---
 
-# Rack Attack
+# Rack Attack initializer
+
+NOTE: **Note:**
+See [User and IP rate limits] for simpler throttles that are configured in UI.
 
 [Rack Attack](https://github.com/kickstarter/rack-attack), also known as Rack::Attack, is a Ruby gem
 that is meant to protect GitLab with the ability to customize throttling and
