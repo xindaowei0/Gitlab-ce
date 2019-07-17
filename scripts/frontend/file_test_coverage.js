@@ -4,9 +4,15 @@ const path = require('path');
 let numSourceFiles = 0;
 let numTestFiles = 0;
 
+const isVerbose = process.argv.some(arg => arg === '-v');
+
 const countSourceFiles = path =>
   forEachFileIn(path, fileName => {
     if (fileName.endsWith('.vue') || fileName.endsWith('.js')) {
+      if (isVerbose) {
+        console.log(`source file: ${fileName}`);
+      }
+
       numSourceFiles += 1;
     }
   });
@@ -14,6 +20,10 @@ const countSourceFiles = path =>
 const countTestFiles = path =>
   forEachFileIn(path, fileName => {
     if (fileName.endsWith('_spec.js')) {
+      if (isVerbose) {
+        console.log(`test file: ${fileName}`);
+      }
+
       numTestFiles += 1;
     }
   });
@@ -42,7 +52,7 @@ function forEachFileIn(dirPath, callback) {
       const absolutePath = path.join(dirPath, fileName);
       const stats = fs.statSync(absolutePath);
       if (stats.isFile()) {
-        callback(fileName);
+        callback(absolutePath);
       } else if (stats.isDirectory()) {
         forEachFileIn(absolutePath, callback);
       }
