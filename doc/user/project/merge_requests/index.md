@@ -392,7 +392,7 @@ can show the Code Climate report right in the merge request widget area.
 Requires GitLab Runner 11.10 and above.
 
 If you are using [GitLab CI][ci], you can configure your job to output custom
-metric data and GitLab will display a Metrics Report on the merge request so
+metrics and GitLab will display the Metrics Report on the merge request so
 that it's fast and easy to identify changes to important metrics.
 
 [Read more about Metrics Reports.](/ci/metrics_reports.md)
