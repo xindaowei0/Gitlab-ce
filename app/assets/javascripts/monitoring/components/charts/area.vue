@@ -1,6 +1,6 @@
 <script>
 import { __ } from '~/locale';
-import { GlLink } from '@gitlab/ui';
+import { GlLink, GlButton } from '@gitlab/ui';
 import { GlAreaChart, GlChartSeriesLabel } from '@gitlab/ui/dist/charts';
 import dateFormat from 'dateformat';
 import { debounceByAnimationFrame, roundOffFloat } from '~/lib/utils/common_utils';
@@ -15,6 +15,7 @@ let debouncedResize;
 export default {
   components: {
     GlAreaChart,
+    GlButton,
     GlChartSeriesLabel,
     GlLink,
     Icon,
@@ -239,6 +240,13 @@ export default {
       <h5 ref="graphTitle" class="prometheus-graph-title">{{ graphData.title }}</h5>
       <div ref="graphWidgets" class="prometheus-graph-widgets"><slot></slot></div>
     </div>
+    <gl-button
+      :title="__('Download CSV')"
+      :aria-label="__('Download CSV')"
+      @click="downloadCsv"
+      >
+      {{ __('Download CSV') }}
+    </gl-button>
     <gl-area-chart
       ref="areaChart"
       v-bind="$attrs"
