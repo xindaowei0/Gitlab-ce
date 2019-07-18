@@ -307,7 +307,7 @@ The following requirements must be met for the metric to unfurl:
 
  If all of the above is true, the metric will unfurl as seen below:
 
-TODO: Add screenshot
+![Embedded Metrics](img/embed_metrics.png)
 
 ## Troubleshooting
 
