@@ -621,9 +621,9 @@ versions of the app, all without leaving GitLab.
 
 Add a [button to the Monitoring dashboard](../user/project/operations/linking_to_an_external_dashboard.md) linking directly to your existing external dashboards.
 
-#### Displaying metrics in Gitlab Flavoured Markdown
+#### Embedding metrics in GitLab Flavored Markdown
 
-Metrics charts are able to be embedded within Gitlab Flavoured Markdown.
+Metric charts can be embedded within GitLab Flavored Markdown. See [Embedding Metrics within GitLab Flavored Markdown](doc/user/project/integrations/prometheus.md#embedding-metric-charts-within-gitlab-flavored-markdown) for more details.
 
 ### Web terminals
 
