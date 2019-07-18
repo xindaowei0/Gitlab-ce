@@ -300,7 +300,7 @@ To display a metric chart, include a link of the form `https://<root_url>/<proje
 
 The following requirements must be met for the metric to unfurl:
 
- * The environment must be one that exists.
+ * The `<environment_id>` must correspond to a real environment.
  * Prometheus must be monitoring the environment.
  * The GitLab instance must be configured to recieve data from the environment.
  * The user must be allowed access to the monitoring dashboard for the environment (Maintainer or higher permission).
