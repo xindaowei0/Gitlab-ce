@@ -12,14 +12,15 @@ const requestEndCallbacksForUrl = {}; // Will be called when a request to a cert
 const onRequestEnd = function onRequestEnd(config) {
   // Running callbacks in setImmediate ensures that the response interceptor cleans up before the
   // callback is run
+  const runCallback = cb => { setImmediate(cb) };
 
   if (config && requestEndCallbacksForUrl[config.url]) {
-    requestEndCallbacksForUrl[config.url].forEach(setImmediate);
+    requestEndCallbacksForUrl[config.url].forEach(runCallback);
     delete requestEndCallbacksForUrl[config.url];
   }
 
   if (activeRequests === 0) {
-    requestEndCallbacks.forEach(setImmediate);
+    requestEndCallbacks.forEach(runCallback);
     requestEndCallbacks.length = 0;
   }
 };
