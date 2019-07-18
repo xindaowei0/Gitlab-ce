@@ -662,23 +662,15 @@ class Project < ApplicationRecord
   alias_method :lfs_enabled, :lfs_enabled?
 
   def auto_devops_enabled?
-    if auto_devops&.enabled.nil?
-      has_auto_devops_implicitly_enabled?
-    else
-      auto_devops.enabled?
-    end
+    Projects::AutoDevops::ConfigService.new(self).auto_devops_enabled?
   end
 
   def has_auto_devops_implicitly_enabled?
-    auto_devops_config = first_auto_devops_config
-
-    auto_devops_config[:scope] != :project && auto_devops_config[:status]
+    Projects::AutoDevops::ConfigService.new(self).has_auto_devops_implicitly_enabled?
   end
 
   def has_auto_devops_implicitly_disabled?
-    auto_devops_config = first_auto_devops_config
-
-    auto_devops_config[:scope] != :project && !auto_devops_config[:status]
+    Projects::AutoDevops::ConfigService.new(self).has_auto_devops_implicitly_disabled?
   end
 
   def first_auto_devops_config
