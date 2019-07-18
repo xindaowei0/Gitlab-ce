@@ -299,13 +299,14 @@ It is possible to display metrics charts within [GitLab Flavored Markdown](https
 To display a metric chart, include a link of the form `https://<root_url>/<project>/environments/<environment_id>/metrics`
 
 The following requirements must be met for the metric to unfurl:
+
  * The environment must be one that exists.
  * Prometheus must be monitoring the environment.
  * The GitLab instance must be configured to recieve data from the environment.
  * The user must be allowed access to the monitoring dashboard for the environment (Maintainer or higher permission).
  * The dashboard must have data within the last 8 hours.
 
- If all of the above is true, the metric will unfurl as seen below:
+ If all of the above are true, the metric will unfurl as seen below:
 
 ![Embedded Metrics](img/embed_metrics.png)
 
