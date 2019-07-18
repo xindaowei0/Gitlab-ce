@@ -139,6 +139,11 @@ module Gitlab
         if job.trace_chunks.any?
           Gitlab::Ci::Trace::ChunkedIO.new(job) do |stream|
             archive_stream!(stream)
+
+            unless Ci::JobArtifact.where(job_id: job.id).take.file.file.exists?
+              raise ArchiveError, 'Archived trace does not exist before removing trace chunks'
+            end
+
             stream.destroy!
           end
         elsif current_path
@@ -167,7 +172,7 @@ module Gitlab
 
       def clone_file!(src_stream, temp_dir)
         FileUtils.mkdir_p(temp_dir)
-        Dir.mktmpdir('tmp-trace', temp_dir) do |dir_path|
+        Dir.mktmpdir("tmp-trace-#{job.id}", temp_dir) do |dir_path|
           temp_path = File.join(dir_path, "job.log")
           FileUtils.touch(temp_path)
           size = IO.copy_stream(src_stream, temp_path)
