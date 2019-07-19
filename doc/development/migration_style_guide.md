@@ -87,6 +87,25 @@ be possible to downgrade in case of a vulnerability or bugs.
 In your migration, add a comment describing how the reversibility of the
 migration was tested.
 
+## Atomicy
+
+When it is possible, your changes must be groupped into a single migration,
+or to as few migrations as possible. For example, if you create an empty table
+and need to build an index for it, it is recommended to have a single migration,
+*without* `disable_ddl_transaction!`. Of course, in this case you have to use
+`add_index` (without `concurrently`), a blocking operation – it will not block
+anything because this table is not yet used.
+
+Such approach allows to have fewer migration steps, which are atomic ("all or
+nothing").
+
+## No DDL and DML in a single transaction
+
+However, a single-transaction migration (that one without
+`disable_ddl_transaction!`) with schema changes must not include any processing
+of significant (more than 1000 rows) data processing. If you need to insert,
+update, or delete something, you must not do it inside a tranasction with DDL.
+
 ## Multi Threading
 
 Sometimes a migration might need to use multiple Ruby threads to speed up a
@@ -130,7 +149,8 @@ should be more than enough.
 
 ## Removing indexes
 
-When removing an index make sure to use the method `remove_concurrent_index` instead
+If the table is not empty, when removing an index make sure to use the method
+`remove_concurrent_index` instead
 of the regular `remove_index` method. The `remove_concurrent_index` method
 automatically drops concurrent indexes when using PostgreSQL, removing the
 need for downtime. To use this method you must disable single-transaction mode
@@ -151,6 +171,10 @@ end
 Note that it is not necessary to check if the index exists prior to
 removing it.
 
+For an empty table (such as a fresh one), it is recommended to use
+`remove_index` in a single-transction migration, combining it with other
+operations that don't require `disable_ddl_transaction!`.
+
 ## Adding indexes
 
 If you need to add a unique index please keep in mind there is the possibility
@@ -158,7 +182,8 @@ of existing duplicates being present in the database. This means that should
 always _first_ add a migration that removes any duplicates, before adding the
 unique index.
 
-When adding an index make sure to use the method `add_concurrent_index` instead
+When adding an index to a non-empty table make sure to use the method
+`add_concurrent_index` instead
 of the regular `add_index` method. The `add_concurrent_index` method
 automatically creates concurrent indexes when using PostgreSQL, removing the
 need for downtime. To use this method you must disable transactions by calling
@@ -180,6 +205,10 @@ class MyMigration < ActiveRecord::Migration[4.2]
   end
 end
 ```
+
+For an empty table (such as a fresh one), it is recommended to use
+`add_index` in a single-transction migration, combining it with other
+operations that don't require `disable_ddl_transaction!`.
 
 ## Adding foreign-key constraints
 
@@ -204,13 +233,17 @@ class Migration < ActiveRecord::Migration[4.2]
 end
 ```
 
-When adding a foreign-key constraint to an existing column, we
-have to employ `add_concurrent_foreign_key` and `add_concurrent_index`
+When adding a foreign-key constraint to an existing column in a non-empty table
+we have to employ `add_concurrent_foreign_key` and `add_concurrent_index`
 instead of `add_reference`.
+
+For an empty table (such as a fresh one), it is recommended to use
+`add_reference` in a single-transction migration, combining it with other
+operations that don't require `disable_ddl_transaction!`.
 
 ## Adding Columns With Default Values
 
-When adding columns with default values you must use the method
+When adding columns with default values to non-empty tables you must use
 `add_column_with_default`. This method ensures the table is updated without
 requiring downtime. This method is not reversible so you must manually define
 the `up` and `down` methods in your migration class.
@@ -238,6 +271,10 @@ larger installations (e.g. GitLab.com). As a result you should only add default
 values if absolutely necessary. There is a RuboCop cop that will fail if this
 method is used on some tables that are very large on GitLab.com, which would
 cause other issues.
+
+For an empty table (such as a fresh one), it is recommended to use
+`add_column` + `change_column_default` in a single-transction migration,
+combining it with other operations that don't require `disable_ddl_transaction!`.
 
 ## Updating an existing column
 
