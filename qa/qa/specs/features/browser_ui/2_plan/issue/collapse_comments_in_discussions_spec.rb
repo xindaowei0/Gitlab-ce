@@ -17,25 +17,25 @@ module QA
 
         expect(page).to have_content(issue_title)
 
-        Page::Project::Issue::Show.perform do |show_page|
+        Page::Project::Issue::Show.perform do |show|
           my_first_discussion = "My first discussion"
           my_first_reply = "My First Reply"
           one_reply = "1 reply"
 
-          show_page.select_all_activities_filter
-          show_page.start_discussion(my_first_discussion)
-          expect(show_page).to have_content(my_first_discussion)
+          show.select_all_activities_filter
+          show.start_discussion(my_first_discussion)
+          expect(show).to have_content(my_first_discussion)
 
-          show_page.reply_to_discussion(my_first_reply)
-          expect(show_page).to have_content(my_first_reply)
+          show.reply_to_discussion(my_first_reply)
+          expect(show).to have_content(my_first_reply)
 
-          show_page.collapse_replies
-          expect(show_page).to have_content(one_reply)
-          expect(show_page).not_to have_content(my_first_reply)
+          show.collapse_replies
+          expect(show).to have_content(one_reply)
+          expect(show).not_to have_content(my_first_reply)
 
-          show_page.expand_replies
-          expect(show_page).to have_content(my_first_reply)
-          expect(show_page).not_to have_content(one_reply)
+          show.expand_replies
+          expect(show).to have_content(my_first_reply)
+          expect(show).not_to have_content(one_reply)
         end
       end
     end
