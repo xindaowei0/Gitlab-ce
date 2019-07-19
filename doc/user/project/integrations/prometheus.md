@@ -306,7 +306,7 @@ The following requirements must be met for the metric to unfurl:
  * The user must be allowed access to the monitoring dashboard for the environment (Maintainer or higher permission).
  * The dashboard must have data within the last 8 hours.
 
- If all of the above are true, the metric will unfurl as seen below:
+ If all of the above are true then the metric will unfurl as seen below:
 
 ![Embedded Metrics](img/embed_metrics.png)
 
