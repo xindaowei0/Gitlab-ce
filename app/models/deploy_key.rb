@@ -1,15 +1,11 @@
 # frozen_string_literal: true
 
 class DeployKey < Key
-  include IgnorableColumn
-
   has_many :deploy_keys_projects, inverse_of: :deploy_key, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
   has_many :projects, through: :deploy_keys_projects
 
   scope :in_projects, ->(projects) { joins(:deploy_keys_projects).where('deploy_keys_projects.project_id in (?)', projects) }
   scope :are_public,  -> { where(public: true) }
-
-  ignore_column :can_push
 
   accepts_nested_attributes_for :deploy_keys_projects
 
