@@ -5,8 +5,15 @@ module QA
     describe 'Issue creation' do
       let(:issue_title) { 'issue title' }
 
+      before do
+        Runtime::Browser.visit(:gitlab, Page::Main::Login)
+        Page::Main::Login.perform(&:sign_in_using_credentials)
+      end
+
       it 'user creates an issue' do
-        create_issue
+        Resource::Issue.fabricate_via_browser_ui! do |issue|
+          issue.title = issue_title
+        end
 
         Page::Project::Menu.perform(&:click_issues)
 
@@ -19,7 +26,11 @@ module QA
         end
 
         it 'user comments on an issue with an attachment' do
-          create_issue
+          issue = Resource::Issue.fabricate_via_api! do |issue|
+            issue.title = issue_title
+          end
+
+          issue.visit!
 
           Page::Project::Issue::Show.perform do |show|
             show.comment('See attached banana for scale', attachment: file_to_attach)
@@ -34,15 +45,6 @@ module QA
 
             expect(found).to be_truthy
           end
-        end
-      end
-
-      def create_issue
-        Runtime::Browser.visit(:gitlab, Page::Main::Login)
-        Page::Main::Login.perform(&:sign_in_using_credentials)
-
-        Resource::Issue.fabricate_via_browser_ui! do |issue|
-          issue.title = issue_title
         end
       end
     end
