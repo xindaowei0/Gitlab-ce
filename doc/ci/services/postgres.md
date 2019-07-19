@@ -25,7 +25,11 @@ variables:
   POSTGRES_PASSWORD: ""
 ```
 
-*Note: It isn't possible to set the `POSTGRES_DB`, `POSTGRES_USER`, or `POSTGRES_PASSWORD` variables from the GitLab UI. If you do want to do that, you'll need to assign them to a variable in the UI, and then assign that variable to the `POSTGRES_DB`, `POSTGRES_USER`, and `POSTGRES_PASSWORD` variables in your `.gitlab-ci.yml`.*
+NOTE: **Note:**
+The `POSTGRES_DB`, `POSTGRES_USER`, and `POSTGRES_PASSWORD` variables can't be set in
+the GitLab UI. To set them, assign them to a variable in the UI, and then assign that
+variable to the `POSTGRES_DB`, `POSTGRES_USER`, and `POSTGRES_PASSWORD` variables in
+your `.gitlab-ci.yml`.
 
 And then configure your application to use the database, for example:
 
