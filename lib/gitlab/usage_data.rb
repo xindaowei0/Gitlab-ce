@@ -132,7 +132,8 @@ module Gitlab
         {
           web_ide_commits: Gitlab::UsageDataCounters::WebIdeCounter.total_commits_count,
           web_ide_merge_requests: Gitlab::UsageDataCounters::WebIdeCounter.total_merge_requests_count,
-          web_ide_views: Gitlab::UsageDataCounters::WebIdeCounter.total_views_count
+          web_ide_views: Gitlab::UsageDataCounters::WebIdeCounter.total_views_count,
+          navbar_searches: Gitlab::UsageDataCounters::SearchCounter.total_navbar_searches_count
         }
       end
 

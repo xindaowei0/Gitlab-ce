@@ -62,6 +62,7 @@ describe Gitlab::UsageData do
         web_ide_merge_requests
         influxdb_metrics_enabled
         prometheus_metrics_enabled
+        navbar_searches
       ))
     end
 
@@ -69,6 +70,7 @@ describe Gitlab::UsageData do
       expect(Gitlab::UsageDataCounters::WebIdeCounter).to receive(:total_commits_count)
       expect(Gitlab::UsageDataCounters::WebIdeCounter).to receive(:total_merge_requests_count)
       expect(Gitlab::UsageDataCounters::WebIdeCounter).to receive(:total_views_count)
+      expect(Gitlab::UsageDataCounters::SearchCounter).to receive(:total_navbar_searches_count)
 
       subject
     end
