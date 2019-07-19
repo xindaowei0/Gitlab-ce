@@ -5,14 +5,22 @@ module QA
     describe 'check xss occurence in @mentions in issues' do
       let(:issue_title) { 'issue title' }
 
-      it 'user mentions a user in comment' do
+      before do
         Runtime::Browser.visit(:gitlab, Page::Main::Login)
-        Page::Main::Login.perform(&:sign_in_using_credentials)
+        Page::Main::Login.perform(&:sign_in_using_admin_credentials)
 
-        user = Resource::User.fabricate_via_api! do |user|
+        @user = Resource::User.fabricate_via_api! do |user|
           user.name = "eve <img src=x onerror=alert(2)&lt;img src=x onerror=alert(1)&gt;"
           user.password = "test1234"
         end
+
+        QA::Runtime::Env.personal_access_token = nil
+
+        Page::Main::Menu.perform(&:sign_out)
+      end
+
+      it 'user mentions a user in comment' do
+        Page::Main::Login.perform(&:sign_in_using_credentials)
 
         project = Resource::Project.fabricate_via_api! do |resource|
           resource.name = 'xss-test-for-mentions-project'
@@ -21,7 +29,7 @@ module QA
 
         Page::Project::Show.perform(&:go_to_members_settings)
         Page::Project::Settings::Members.perform do |page|
-          page.add_member(user.username)
+          page.add_member(@user.username)
         end
 
         issue = Resource::Issue.fabricate_via_api! do |issue|
