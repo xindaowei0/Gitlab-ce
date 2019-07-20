@@ -516,10 +516,10 @@ sum(rate(grpc_client_handled_total[5m])) by (grpc_method) > 0
 If you're running Gitaly on its own server and notice that users can
 successfully clone and fetch repositories (via both SSH and HTTPS), but can't
 push to them or make changes to the repository in the web UI without getting a
-`401 Unauthorized` message, then it's likely Gitaly is failing to authenticate
-with the other nodes due to having a [wrong secrets file](#3-gitaly-server-configuration).
+`401 Unauthorized` message, then it's possible Gitaly is failing to authenticate
+with the other nodes due to having the [wrong secrets file](#3-gitaly-server-configuration).
 
-Here's what you'll see:
+Confirm the following are all true:
 
 - When any user performs a `git push` to any repository on this Gitaly node, it
   fails with the following error (note the `401 Unauthorized`):
@@ -532,11 +532,9 @@ Here's what you'll see:
   ```
 
 - When any user adds or modifies a file from the repository using the GitLab
-  UI, it immediatley fails with the same `401 Unauthorized` message.
+  UI, it immediatley fails with a red `401 Unauthorized` banner.
 - Creating a new project and [initializing it with a README](../../gitlab-basics/create-project.md#blank-projects)
   successfully creates the project but doesn't create the README.
-- The `api_json.log` and `nginx_access.log` each have **401** errors when
-  hitting the `/api/v4/internal/allowed` endpoint:
 - When [tailing the logs](../../../omnibus/settings/logs.md#tail-logs-in-a-console-on-the-server) on an app node and reproducing the error, you get `401` errors
   when reaching the `/api/v4/internal/allowed` endpoint:
 
