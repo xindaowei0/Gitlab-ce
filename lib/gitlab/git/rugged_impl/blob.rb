@@ -15,8 +15,10 @@ module Gitlab
 
           override :tree_entry
           def tree_entry(repository, sha, path, limit)
-            if use_rugged?(repository, :rugged_tree_entry)
-              wrap_rugged_call { rugged_tree_entry(repository, sha, path, limit) }
+            feature_name = :rugged_tree_entry
+
+            if use_rugged?(repository, feature_name)
+              wrap_rugged_call(feature_name) { rugged_tree_entry(repository, sha, path, limit) }
             else
               super
             end

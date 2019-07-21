@@ -47,8 +47,10 @@ module Gitlab
 
         override :ancestor?
         def ancestor?(from, to)
-          if use_rugged?(self, :rugged_commit_is_ancestor)
-            wrap_rugged_call { rugged_is_ancestor?(from, to) }
+          feature_name = :rugged_commit_is_ancestor
+
+          if use_rugged?(self, feature_name)
+            wrap_rugged_call(feature_name) { rugged_is_ancestor?(from, to) }
           else
             super
           end
