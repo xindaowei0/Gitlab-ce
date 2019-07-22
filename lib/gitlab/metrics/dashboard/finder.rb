@@ -62,7 +62,7 @@ module Gitlab
           end
 
           def dynamic_service
-            Gitlab::Metrics::Dashboard::DynamicDashboardService
+            Gitlab::Metrics::Dashboard::Services::DynamicDashboardService
           end
 
           def system_dashboard?(filepath)
