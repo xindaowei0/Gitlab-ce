@@ -13,7 +13,7 @@ module Gitlab
   module Metrics
     module Dashboard
       module Services
-        class DynamicDashboardService < Gitlab::Metrics::Dashboard::Services::BaseService
+        class DefaultEmbedService < Gitlab::Metrics::Dashboard::Services::BaseService
           # For the default filtering for embedded metrics,
           # uses the 'id' key in dashboard-yml definition for
           # identification.

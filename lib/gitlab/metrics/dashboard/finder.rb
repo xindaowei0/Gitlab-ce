@@ -47,7 +47,7 @@ module Gitlab
           private
 
           def service_for_path(dashboard_path, embedded:)
-            return dynamic_service if embedded
+            return embed_service if embedded
             return system_service if system_dashboard?(dashboard_path)
 
             project_service
@@ -61,8 +61,8 @@ module Gitlab
             Gitlab::Metrics::Dashboard::Services::ProjectDashboardService
           end
 
-          def dynamic_service
-            Gitlab::Metrics::Dashboard::Services::DynamicDashboardService
+          def embed_service
+            Gitlab::Metrics::Dashboard::Services::DefaultEmbedService
           end
 
           def system_dashboard?(filepath)
