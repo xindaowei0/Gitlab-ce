@@ -91,8 +91,12 @@ class Issue < ApplicationRecord
     end
   end
 
-  class << self
-    alias_method :in_parents, :in_projects
+  def self.relative_positioning_query_base(issue)
+    in_projects(issue.parent_ids)
+  end
+
+  def self.relative_positioning_group_column
+    parent_column
   end
 
   def self.parent_column

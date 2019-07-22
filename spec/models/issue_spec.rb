@@ -871,4 +871,17 @@ describe Issue do
       expect(issue.labels_hook_attrs).to eq([label.hook_attrs])
     end
   end
+
+  context "relative positioning" do
+    let(:project) { create(:project) }
+    let(:item1) { create(:issue, project: project) }
+    let(:item2) { create(:issue, project: project) }
+    let(:new_item) { create(:issue, project: project) }
+
+    def create_item(params)
+      create(:issue, params.merge(project: project))
+    end
+
+    it_behaves_like 'relative_positioning_examples'
+  end
 end
