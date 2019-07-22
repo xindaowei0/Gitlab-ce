@@ -44,7 +44,7 @@ module Gitlab
           # Returns an array of the panels groups on the
           # system dashboard
           def panel_groups
-            Gitlab::Metrics::Dashboard::SystemDashboardService
+            Gitlab::Metrics::Dashboard::Services::SystemDashboardService
               .new(project, nil)
               .raw_dashboard['panel_groups']
           end

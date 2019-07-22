@@ -54,7 +54,7 @@ module Gitlab
           end
 
           def system_service
-            Gitlab::Metrics::Dashboard::SystemDashboardService
+            Gitlab::Metrics::Dashboard::Services::SystemDashboardService
           end
 
           def project_service
