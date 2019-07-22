@@ -6,7 +6,7 @@
 module Gitlab
   module Metrics
     module Dashboard
-      class ProjectDashboardService < Gitlab::Metrics::Dashboard::BaseService
+      class ProjectDashboardService < Gitlab::Metrics::Dashboard::Services::BaseService
         DASHBOARD_ROOT = ".gitlab/dashboards"
 
         class << self

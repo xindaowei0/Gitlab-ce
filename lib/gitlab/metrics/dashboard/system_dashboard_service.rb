@@ -5,7 +5,7 @@
 module Gitlab
   module Metrics
     module Dashboard
-      class SystemDashboardService < Gitlab::Metrics::Dashboard::BaseService
+      class SystemDashboardService < Gitlab::Metrics::Dashboard::Services::BaseService
         SYSTEM_DASHBOARD_PATH = 'config/prometheus/common_metrics.yml'
         SYSTEM_DASHBOARD_NAME = 'Default'
 
