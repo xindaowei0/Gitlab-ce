@@ -162,6 +162,8 @@ module ApplicationSettingsHelper
       :allow_local_requests_from_hooks_and_services,
       :dns_rebinding_protection_enabled,
       :archive_builds_in_human_readable,
+      :static_objects_external_storage_auth_token,
+      :static_objects_external_storage_url,
       :authorized_keys_enabled,
       :auto_devops_enabled,
       :auto_devops_domain,
