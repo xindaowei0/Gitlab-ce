@@ -58,7 +58,7 @@ module Gitlab
           end
 
           def project_service
-            Gitlab::Metrics::Dashboard::ProjectDashboardService
+            Gitlab::Metrics::Dashboard::Services::ProjectDashboardService
           end
 
           def dynamic_service
