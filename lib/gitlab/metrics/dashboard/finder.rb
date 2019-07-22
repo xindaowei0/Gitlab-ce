@@ -27,6 +27,15 @@ module Gitlab
               .get_dashboard
           end
 
+          # Returns a dashboard without any supplemental info.
+          # See ::find for options.
+          # @return [Hash]
+          def find_raw(project, dashboard_path: nil, embedded: false)
+            service_for_path(dashboard_path, embedded: embedded)
+              .new(project, nil, dashboard_path: dashboard_path)
+              .raw_dashboard
+          end
+
           # Summary of all known dashboards.
           # @return [Array<Hash>] ex) [{ path: String,
           #                              display_name: String,
@@ -46,13 +55,6 @@ module Gitlab
 
           private
 
-          def service_for_path(dashboard_path, embedded:)
-            return embed_service if embedded
-            return system_service if system_dashboard?(dashboard_path)
-
-            project_service
-          end
-
           def system_service
             Gitlab::Metrics::Dashboard::Services::SystemDashboardService
           end
@@ -61,12 +63,11 @@ module Gitlab
             Gitlab::Metrics::Dashboard::Services::ProjectDashboardService
           end
 
-          def embed_service
-            Gitlab::Metrics::Dashboard::Services::DefaultEmbedService
-          end
-
-          def system_dashboard?(filepath)
-            !filepath || system_service.system_dashboard?(filepath)
+          def service_for_path(dashboard_path, embedded:)
+            Gitlab::Metrics::Dashboard::ServiceSelector.call(
+              dashboard_path: dashboard_path,
+              embedded: embedded
+            )
           end
         end
       end

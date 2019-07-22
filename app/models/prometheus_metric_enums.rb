@@ -10,8 +10,12 @@ module PrometheusMetricEnums
       nginx: -4,
       kubernetes: -5,
       nginx_ingress: -6,
+    }.merge(custom_groups)
+  end
 
-      # custom/user groups
+  # custom/user groups
+  def self.custom_groups
+    {
       business: 0,
       response: 1,
       system: 2
