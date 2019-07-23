@@ -27,7 +27,8 @@ variables:
 
 NOTE: **Note:**
 The `POSTGRES_DB`, `POSTGRES_USER`, and `POSTGRES_PASSWORD` variables can't be set in
-the GitLab UI. To set them, assign them to a variable [in the UI](https://docs.gitlab.com/ee/ci/variables/#via-the-ui), and then assign that
+the GitLab UI. To set them, assign them to a variable
+[in the UI](../variables/README.md#via-the-ui), and then assign that
 variable to the `POSTGRES_DB`, `POSTGRES_USER`, and `POSTGRES_PASSWORD` variables in
 your `.gitlab-ci.yml`.
 
