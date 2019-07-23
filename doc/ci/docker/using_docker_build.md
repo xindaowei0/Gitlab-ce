@@ -88,9 +88,9 @@ For more information please read [On Docker security: `docker` group considered 
 The second approach is to use the special docker-in-docker (dind)
 [Docker image](https://hub.docker.com/_/docker/) with all tools installed
 (`docker`) and run the job script in context of that
-image in privileged mode. 
+image in privileged mode.
 
-NOTE: **Note:** `docker-compose` is not part of docker-in-docker (dind). In case you'd like to use `docker-compose` in your CI builds, please follow the [installation instructions for docker-compose](https://docs.docker.com/compose/install/) provided by docker. 
+NOTE: **Note:** `docker-compose` is not part of docker-in-docker (dind). In case you'd like to use `docker-compose` in your CI builds, please follow the [installation instructions for docker-compose](https://docs.docker.com/compose/install/) provided by docker.
 
 In order to do that, follow the steps:
 
@@ -107,13 +107,21 @@ In order to do that, follow the steps:
       --description "My Docker Runner" \
       --docker-image "docker:stable" \
       --docker-privileged
-    ```
+      --docker-volumes "/tmp/gitlab-runner/docker/certs:/certs"
+      ```
 
     The above command will register a new Runner to use the special
-    `docker:stable` image which is provided by Docker. **Notice that it's using
-    the `privileged` mode to start the build and service containers.** If you
-    want to use [docker-in-docker] mode, you always have to use `privileged = true`
-    in your Docker containers.
+    `docker:stable` image which is provided by Docker. **Notice that
+    it's using the `privileged` mode to start the build and service
+    containers.** If you want to use [docker-in-docker] mode, you always
+    have to use `privileged = true` in your Docker containers. Starting
+    in 18.09 or greater, the docker:dind service will automatically
+    generate TLS certificates in the directory specified by the
+    DOCKER_TLS_CERTDIR environment variable if set. The last flag will
+    create a mount to share between services and build container. This
+    mount is optional for 18.09 or less, but required for 19.03 or
+    greater since DOCKER_TLS_CERTDIR is enabled by default.
+
 
     The above command will create a `config.toml` entry similar to this:
 
@@ -127,7 +135,7 @@ In order to do that, follow the steps:
         image = "docker:stable"
         privileged = true
         disable_cache = false
-        volumes = ["/cache"]
+        volumes = ["/tmp/gitlab-runner/docker/certs:/certs", "/cache"]
       [runners.cache]
         Insecure = false
     ```
@@ -152,10 +160,23 @@ In order to do that, follow the steps:
       # DOCKER_HOST: tcp://localhost:2375/
       #
       # For non-Kubernetes executors, we use tcp://docker:2375/
-      DOCKER_HOST: tcp://docker:2375/
+      # DCOKER_HOST is set automatically when using docker 18.09 or
+      # greater.
+      # DOCKER_HOST: tcp://docker:2375/
       # When using dind, it's wise to use the overlayfs driver for
       # improved performance.
       DOCKER_DRIVER: overlay2
+      #
+      # Starting in 18.09 or greater, the docker:dind service will
+      # automatically generate TLS certificates in the directory
+      # specified by the DOCKER_TLS_CERTDIR environment variable.  Set a
+      # certificate directory specific for the Job to avoid collisions
+      # with other jobs. We configured the executor to mount the certs
+      # directory so it's shared between the service and build
+      # container. For this to work make sure that `/certs` is set
+      # inside of the volumes of the docker executor configuration.
+      # This is a required value for 19.03 or greater.
+      DOCKER_TLS_CERTDIR: "/certs/${CI_JOB_ID}"
 
     services:
       - docker:dind
@@ -168,6 +189,10 @@ In order to do that, follow the steps:
       script:
         - docker build -t my-docker-image .
         - docker run my-docker-image /script/to/run/tests
+      after_script:
+        # Remove the certificates created by the docker:dind service,
+        # since it's not longer needed by the host.
+        - rm -rf $DOCKER_TLS_CERTDIR
     ```
 
 Docker-in-Docker works well, and is the recommended configuration, but it is
