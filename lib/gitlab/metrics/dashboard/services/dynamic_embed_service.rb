@@ -17,7 +17,7 @@ module Gitlab
           # Returns a new dashboard with only the matching
           # metrics from the system dashboard, stripped of groups.
           # @return [Hash]
-          def raw_dashboard
+          def get_raw_dashboard
             target_dashboard = base_dashboard(dashboard_path)
 
             missing_panel_groups! unless panel_groups = target_dashboard['panel_groups']

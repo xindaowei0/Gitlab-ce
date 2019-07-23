@@ -18,14 +18,24 @@ module Gitlab
           # metrics from the system dashboard, stripped of groups.
           # @return [Hash]
           def raw_dashboard
-            { 'panel_groups' => [{ 'panels' => panels }] }
+            p = panels
+            raise MissingPanelError.new('The panel aint here') if p.empty?
+            { 'panel_groups' => [{ 'panels' => p }] }
           end
 
           private
 
+          def group_id
+            key, _ = PrometheusMetricEnums.group_details.find do |group_key, group_info|
+              group_info[:group_title] == group
+            end
+
+            key
+          end
+
           def metrics
-            metrics = PrometheusMetric.where(
-              group: group,
+            PrometheusMetric.where(
+              group: group_id,
               title: title,
               y_label: y_label
             )
@@ -37,7 +47,8 @@ module Gitlab
                 type: 'area-chart',
                 title: metric.title,
                 y_label: metric.y_label,
-                metrics: metric.queries.first.merge(metric_id: metric.id)
+                weight: 0,
+                metrics: [metric.queries.first.merge(metric_id: metric.id)]
               }
             end
           end

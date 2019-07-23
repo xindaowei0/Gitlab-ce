@@ -23,7 +23,7 @@ module Gitlab
           end
 
           def custom_metrics_embed?(params)
-            params[:embedded] &&
+            all_embed_params_present?(params) &&
               system_dashboard?(params[:dashboard_path]) &&
               custom_metrics_group?(params[:group])
           end
