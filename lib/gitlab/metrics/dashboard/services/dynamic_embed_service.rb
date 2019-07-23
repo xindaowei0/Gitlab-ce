@@ -20,19 +20,40 @@ module Gitlab
           def raw_dashboard
             target_dashboard = base_dashboard(dashboard_path)
 
-            panel_groups = target_dashboard.try(:[], 'panel_groups')
+            missing_panel_groups! unless panel_groups = target_dashboard['panel_groups']
+
             target_group = panel_groups.find { |panel_group| panel_group['group'] == group }
 
-            panels = target_group.try(:[], 'panels')
-            panels.select { |panel| panel['title'] == title && panel['y_label'] == y_label }
+            missing_panel_group! unless target_group
+            missing_panels! unless panels = target_group['panels']
 
-            { 'panel_groups' => [{ 'panels' => panels }] }
+            target_panels = panels.select { |panel| panel['title'] == title && panel['y_label'] == y_label }
+
+            missing_embed! if target_panels.empty?
+
+            { 'panel_groups' => [{ 'panels' => target_panels }] }
           end
 
           private
 
           def base_dashboard(dashboard_path)
             Gitlab::Metrics::Dashboard::Finder.find_raw(project, dashboard_path: dashboard_path)
+          end
+
+          def missing_panel_groups!
+            raise MissingPanelError.new("Missing top-level key :panel_groups in dashboard #{dashboard_path}")
+          end
+
+          def missing_panel_group!
+            raise MissingPanelError.new("Missing panel_group with group #{group}")
+          end
+
+          def missing_panels!
+            raise MissingPanelError.new("Missing key :panels for group #{group}")
+          end
+
+          def missing_embed!
+            raise MissingPanelError.new("Missing panels matching title #{title} and label #{y_label}")
           end
         end
       end
