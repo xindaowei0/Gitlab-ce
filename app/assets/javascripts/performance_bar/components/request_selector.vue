@@ -1,5 +1,12 @@
 <script>
+import { glEmojiTag } from '~/emoji';
+
+import requestWarning from './request_warning.vue';
+
 export default {
+  components: {
+    requestWarning,
+  },
   props: {
     currentRequest: {
       type: Object,
@@ -31,6 +38,7 @@ export default {
 
       return truncated;
     },
+    glEmojiTag: glEmojiTag,
   },
 };
 </script>
@@ -43,6 +51,7 @@ export default {
         :value="request.id"
         class="qa-performance-bar-request"
       >
+        <request-warning :current-request="request" :popover="false"/>
         {{ truncatedUrl(request.url) }}
       </option>
     </select>

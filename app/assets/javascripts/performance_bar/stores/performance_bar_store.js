@@ -1,3 +1,5 @@
+import _ from 'underscore';
+
 export default class PerformanceBarStore {
   constructor() {
     this.requests = [];
@@ -23,8 +25,36 @@ export default class PerformanceBarStore {
     const request = this.findRequest(requestId);
 
     request.details = requestDetails;
+    request.warnings = this.warningsForRequest(requestDetails);
 
     return request;
+  }
+
+  warningsForRequest(requestDetails) {
+    const thresholds = {
+      gitaly: {
+        calls: 10,
+        duration: 100
+      },
+      pg: {
+        calls: 100,
+        duration: 500
+      }
+    };
+
+    return _.chain(thresholds).
+      map(function(metrics, service) {
+        return _.map(metrics, function(threshold, metric) {
+          const actual = parseInt(requestDetails[service][metric]);
+
+          if (actual > threshold) {
+            return `${actual} ${service} ${metric} (over ${threshold})`;
+          }
+        });
+      }).
+      flatten().
+      filter().
+      value();
   }
 
   requestsWithDetails() {

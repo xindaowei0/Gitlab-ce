@@ -4,12 +4,14 @@ import { glEmojiTag } from '~/emoji';
 
 import detailedMetric from './detailed_metric.vue';
 import requestSelector from './request_selector.vue';
+import requestWarning from './request_warning.vue';
 import { s__ } from '~/locale';
 
 export default {
   components: {
     detailedMetric,
     requestSelector,
+    requestWarning,
   },
   props: {
     store: {
@@ -107,6 +109,7 @@ export default {
           {{ currentRequest.details.host.hostname }}
         </span>
       </div>
+      <request-warning :current-request="currentRequest"/>
       <detailed-metric
         v-for="metric in $options.detailedMetrics"
         :key="metric.metric"
