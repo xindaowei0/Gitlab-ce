@@ -26,7 +26,13 @@ module Boards
 
     def update
       list = board.lists.movable.find(params[:id])
-      service = Boards::Lists::MoveService.new(board_parent, current_user, move_params)
+
+      service =
+        if move_params
+          Boards::Lists::MoveService.new(board_parent, current_user, move_params)
+        else
+          Boards::Lists::UpdateService.new(board_parent, current_user, list_params)
+        end
 
       if service.execute(list)
         head :ok
@@ -59,7 +65,7 @@ module Boards
     private
 
     def list_creation_attrs
-      %i[label_id]
+      %i[label_id collapsed]
     end
 
     def list_params

@@ -124,6 +124,7 @@ export default Vue.extend({
           localStorage.setItem(`${this.uniqueKey}.expanded`, this.list.isExpanded);
         }
 
+        alert("call controller to save expanded option here: " + this.list.isExpanded);
         // When expanding/collapsing, the tooltip on the caret button sometimes stays open.
         // Close all tooltips manually to prevent dangling tooltips.
         $('.tooltip').tooltip('hide');

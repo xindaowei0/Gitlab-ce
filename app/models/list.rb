@@ -3,6 +3,8 @@
 class List < ApplicationRecord
   belongs_to :board
   belongs_to :label
+  has_many :board_lists_settings
+  alias_attribute :settings, :board_lists_settings
 
   enum list_type: { backlog: 0, label: 1, closed: 2, assignee: 3, milestone: 4 }
 
@@ -18,6 +20,8 @@ class List < ApplicationRecord
   scope :preload_associations, -> { preload(:board, :label) }
   scope :ordered, -> { order(:list_type, :position) }
 
+  alias_method :settings, :board_lists_settings
+
   class << self
     def destroyable_types
       [:label]
@@ -26,6 +30,18 @@ class List < ApplicationRecord
     def movable_types
       [:label]
     end
+  end
+
+  def settings_for(user)
+    settings.find_or_initialize_by(user: user)
+  end
+
+  def collapsed_for?(user)
+    settings_for(user).collapsed
+  end
+
+  def update_settings_for(user, settings: {})
+    settings_for(user).update_attributes(settings)
   end
 
   def destroyable?
