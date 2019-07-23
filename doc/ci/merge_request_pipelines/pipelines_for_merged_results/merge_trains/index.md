@@ -80,14 +80,46 @@ button while the latest pipeline is running.
 
 ![Add to merge train when pipeline succeeds](img/merge_train_start_when_pipeline_succeeds_v12_0.png)
 
-<!-- ## Troubleshooting
+## Troubleshooting
 
-Include any troubleshooting steps that you can foresee. If you know beforehand what issues
-one might have when setting this up, or when something is changed, or on upgrading, it's
-important to describe those, too. Think of things that may go wrong and include them here.
-This is important to minimize requests for support, and to avoid doc comments with
-questions that you know someone might ask.
+### Q: My merge request will be dropped from the merge train immediately
 
-Each scenario can be a third-level heading, e.g. `### Getting error message X`.
-If you have none to add when creating a doc, leave this section in place
-but commented out to help encourage others to add to it in the future. -->
+A: If your merge request is not mergeable (e.g. it's WIP status, there is a merge conflict, etc),
+your merge request will be dropped from the merge train automatically.
+
+In such case, you can see the reason of _why your merge request was dropped_ in the **system notes**.
+
+1. Visit a merge request in question
+1. Choose "Discussion" tab
+1. Find a system note includes *... removed this merge request from the merge train because ...*
+   or *... aborted this merge request from the merge train because ...*
+
+![Merge Train Failure](img/merge_train_failure.png)
+
+### Q: I don't want to use Merge Train at all. Can I still merge the merge request manually?
+
+A: Yes, you can still merge merge requests with "Merge Immediately" button.
+
+![Merge Immediately](img/merge_train_immediate_merge.png)
+
+However, keeps in mind that this is not ideal 
+
+### Q: How can I hide Start/Add Merge Train button
+
+A: Start/Add Merge Train buttons are shown by deafult when you enable [Pipelines for merged results](../index.md),
+however, you can hide this buttons manually by the following steps:
+
+You can hide Start/Add Merge Train by disabling the feature flag `merge_trains_enabled`.
+
+To check if it's enabled on your GitLab instance, please ask administrator to execute the following commands:
+
+```shell
+> sudo gitlab-rails console                         # Login to Rails console of GitLab instance.
+> Feature.enabled?(:merge_trains_enabled)           # Check if it's enabled or not.
+> Feature.enable(:merge_trains_enabled)             # Enable the feature flag.
+```
+
+### Q: I want to use [Merge When Pipeline Succeeds](../../../user/project/merge_requests/merge_when_pipeline_succeeds.md) as a merge strategy
+
+A: Currently, you cannot use this merge option during [Pipelines for Merged Results is enabled](../index.md#enabling-pipelines-for-merged-results).
+   Please follow [this issue](https://gitlab.com/gitlab-org/gitlab-ee/issues/12267) for tracking the status.
