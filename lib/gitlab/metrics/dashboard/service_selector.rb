@@ -7,6 +7,8 @@ module Gitlab
         SERVICES = Gitlab::Metrics::Dashboard::Services
 
         class << self
+          include Gitlab::Utils::StrongMemoize
+
           def call(params)
             return SERVICES::CustomMetricEmbedService if custom_metrics_embed?(params)
             return SERVICES::DynamicEmbedService if all_embed_params_present?(params)
@@ -29,7 +31,7 @@ module Gitlab
           end
 
           def custom_metrics_group?(group)
-            PrometheusMetricEnums.custom_groups.keys.include?(group&.to_sym)
+            custom_metrics_group_titles.include?(group)
           end
 
           def all_embed_params_present?(params)
@@ -40,6 +42,14 @@ module Gitlab
               params[:title],
               params[:y_label]
             ].all?
+          end
+
+          def custom_metrics_group_titles
+            strong_memoize(:custom_metrics_group_titles) do
+              custom_groups = PrometheusMetricEnums.custom_groups.keys
+              group_details = PrometheusMetricEnums.group_details.values_at(*custom_groups)
+              group_details.map { |details| details[:group_title] }
+            end
           end
         end
       end

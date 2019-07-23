@@ -14,13 +14,6 @@ module Gitlab
     module Dashboard
       module Services
         class BaseEmbedService < Gitlab::Metrics::Dashboard::Services::BaseService
-          # Returns a new dashboard with only the matching
-          # metrics from the system dashboard, stripped of groups.
-          # @return [Hash]
-          def raw_dashboard
-            raise NotImplementedError
-          end
-
           def cache_key
             "dynamic_metrics_dashboard_#{stringify_identifiers}"
           end
@@ -44,7 +37,7 @@ module Gitlab
           end
 
           def stringify_identifiers
-            metric_identifiers.flat_map(&:values).join('|')
+            [dashboard_path, group, title, y_label].join('_')
           end
         end
       end

@@ -52,7 +52,7 @@ describe Gitlab::Metrics::Dashboard::ServiceSelector do
           {
             embedded: true,
             dashboard_path: system_path,
-            group: PrometheusMetricEnums.custom_groups.first[0],
+            group: PrometheusMetricEnums.group_details[:business][:group_title],
             title: 'Total Requests',
             y_label: 'req/sec'
           }
