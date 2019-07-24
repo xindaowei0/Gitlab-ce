@@ -51,7 +51,7 @@ describe IssuesFinder do
           end
         end
 
-        context 'when include_subgroup param is true', :nested_groups do
+        context 'when include_subgroup param is true' do
           before do
             params[:include_subgroups] = true
           end
@@ -690,7 +690,7 @@ describe IssuesFinder do
     let(:finder) { described_class.new(nil, params) }
 
     before do
-      allow(Gitlab::Database).to receive(:postgresql?).and_return(true)
+      allow(Gitlab::Database).to receive(?).and_return(true)
       stub_feature_flags(attempt_group_search_optimizations: true)
     end
 
@@ -706,7 +706,7 @@ describe IssuesFinder do
       let(:params) { { search: 'foo', attempt_group_search_optimizations: true } }
 
       before do
-        allow(Gitlab::Database).to receive(:postgresql?).and_return(false)
+        allow(Gitlab::Database).to receive(?).and_return(false)
       end
 
       it 'returns false' do

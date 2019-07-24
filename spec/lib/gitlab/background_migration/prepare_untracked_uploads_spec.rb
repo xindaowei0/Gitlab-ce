@@ -137,7 +137,7 @@ describe Gitlab::BackgroundMigration::PrepareUntrackedUploads, :sidekiq, :migrat
   # the bulk insert functionality without ON CONFLICT DO NOTHING or IGNORE.
   context 'test bulk insert without ON CONFLICT DO NOTHING or IGNORE' do
     before do
-      allow_any_instance_of(described_class).to receive(:postgresql_pre_9_5?).and_return(true)
+      allow_any_instance_of(described_class).to receive(_pre_9_5?).and_return(true)
     end
 
     it_behaves_like 'prepares the untracked_files_for_uploads table'

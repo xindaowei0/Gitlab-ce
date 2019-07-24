@@ -8,7 +8,7 @@ describe Gitlab::Database::Count::ReltuplesCountStrategy do
 
   subject { described_class.new(models).count }
 
-  describe '#count', :postgresql do
+  describe '#count' do
     let(:models) { [Project, Identity] }
 
     context 'when reltuples is up to date' do
@@ -51,13 +51,13 @@ describe Gitlab::Database::Count::ReltuplesCountStrategy do
 
   describe '.enabled?' do
     it 'is enabled for PostgreSQL' do
-      allow(Gitlab::Database).to receive(:postgresql?).and_return(true)
+      allow(Gitlab::Database).to receive(?).and_return(true)
 
       expect(described_class.enabled?).to be_truthy
     end
 
     it 'is disabled for MySQL' do
-      allow(Gitlab::Database).to receive(:postgresql?).and_return(false)
+      allow(Gitlab::Database).to receive(?).and_return(false)
 
       expect(described_class.enabled?).to be_falsey
     end
