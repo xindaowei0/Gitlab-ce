@@ -14,14 +14,19 @@ module Gitlab
             return SERVICES::DynamicEmbedService if all_embed_params_present?(params)
             return SERVICES::DefaultEmbedService if params[:embedded]
             return SERVICES::SystemDashboardService if system_dashboard?(params[:dashboard_path])
+            return SERVICES::ProjectDashboardService if params[:dashboard_path]
 
-            SERVICES::ProjectDashboardService
+            default_service
           end
 
           private
 
+          def default_service
+            SERVICES::SystemDashboardService
+          end
+
           def system_dashboard?(filepath)
-            !filepath || SERVICES::SystemDashboardService.system_dashboard?(filepath)
+            SERVICES::SystemDashboardService.system_dashboard?(filepath)
           end
 
           def custom_metrics_embed?(params)
@@ -46,9 +51,9 @@ module Gitlab
 
           def custom_metrics_group_titles
             strong_memoize(:custom_metrics_group_titles) do
-              custom_groups = PrometheusMetricEnums.custom_groups.keys
-              group_details = PrometheusMetricEnums.group_details.values_at(*custom_groups)
-              group_details.map { |details| details[:group_title] }
+              PrometheusMetricEnums
+                .custom_group_details
+                .map { |_, details| details[:group_title] }
             end
           end
         end
