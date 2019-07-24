@@ -1,7 +1,13 @@
 {
   "type": "object",
-  "required": ["unit", "label"],
-  "oneOf": [{ "required": ["query"] }, { "required": ["query_range"] }],
+  "required": [
+    "unit",
+    "label"
+  ],
+  "oneOf": [
+    { "required": ["query"] },
+    { "required": ["query_range"] }
+  ],
   "properties": {
     "id": { "type": "string" },
     "query_range": { "type": "string" },
