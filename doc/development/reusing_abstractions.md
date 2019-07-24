@@ -214,5 +214,4 @@ The API provided by Active Record itself, such as the `where` method, `save`,
 Everything in `app/workers`.
 
 Use `SomeWorker.perform_async` or `SomeWorker.perform_in` to schedule Sidekiq
-jobs. Never directly invoke a worker using `SomeWorker.new.perform`,
-though this is fine to use in tests.
+jobs. Never directly invoke a worker using `SomeWorker.new.perform`.
