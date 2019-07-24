@@ -41,6 +41,12 @@ describe Gitlab::Metrics::Dashboard::Services::CustomMetricEmbedService do
 
       it_behaves_like 'valid embedded dashboard service response'
 
+      it 'does not cache the unprocessed dashboard' do
+        expect(Gitlab::Metrics::Dashboard::Cache).not_to receive(:fetch)
+
+        described_class.new(*service_params).get_dashboard
+      end
+
       context 'multiple metrics meet criteria' do
         let!(:metric_2) { create(:prometheus_metric, project: project, query: 'avg(metric_2)') }
 
