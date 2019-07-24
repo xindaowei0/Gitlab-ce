@@ -1,12 +1,12 @@
 # frozen_string_literal: true
 
-# Responsible for returning a filtered system dashboard
-# containing only the default embedded metrics. In future,
-# this class may be updated to support filtering to
-# alternate metrics/panels.
-#
-# Why isn't this filtering in a processing stage? By filtering
-# here, we ensure the dynamically-determined dashboard is cached.
+# Responsible for returning a filtered project dashboard
+# containing only the request-provided metrics. The result
+# is then cached for future requests. Metrics are identified
+# based on a combination of identifiers for now, but the ideal
+# would be similar to the approach in DefaultEmbedService, but
+# a single unique identifier is not currently available across
+# all metric types (custom, project-defined, cluster, or system).
 #
 # Use Gitlab::Metrics::Dashboard::Finder to retrive dashboards.
 module Gitlab
@@ -45,11 +45,15 @@ module Gitlab
           end
 
           def find_group(groups)
-            groups.find { |candidate_group| candidate_group['group'] == group }
+            groups.find do |candidate_group|
+              candidate_group['group'] == group
+            end
           end
 
           def find_panels(all_panels)
-            all_panels.select { |panel| panel['title'] == title && panel['y_label'] == y_label }
+            all_panels.select do |panel|
+              panel['title'] == title && panel['y_label'] == y_label
+            end
           end
 
           def not_found!

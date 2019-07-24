@@ -11,6 +11,7 @@ module Gitlab
       module Services
         class CustomMetricEmbedService < Gitlab::Metrics::Dashboard::Services::BaseEmbedService
           include Gitlab::Metrics::Dashboard::Defaults
+
           # Returns a new dashboard with only the matching
           # metrics from the system dashboard, stripped of group
           # info.
