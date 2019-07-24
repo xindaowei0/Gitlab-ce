@@ -1,14 +1,7 @@
 # frozen_string_literal: true
 
-# Responsible for returning a filtered system dashboard
-# containing only the default embedded metrics. In future,
-# this class may be updated to support filtering to
-# alternate metrics/panels.
-#
-# Why isn't this filtering in a processing stage? By filtering
-# here, we ensure the dynamically-determined dashboard is cached.
-#
-# Use Gitlab::Metrics::Dashboard::Finder to retrive dashboards.
+# Base class for embed services. Contains a few basic helper
+# methods that the embed services share.
 module Gitlab
   module Metrics
     module Dashboard
