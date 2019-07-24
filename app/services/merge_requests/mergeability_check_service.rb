@@ -4,7 +4,9 @@ module MergeRequests
   class MergeabilityCheckService < ::BaseService
     include Gitlab::Utils::StrongMemoize
 
-    delegate :project, to: :@merge_request
+    LEASE_TIMEOUT = 1.minute.to_i
+
+    delegate :project, :target_branch_sha, :source_branch_sha, to: :@merge_request
     delegate :repository, to: :project
 
     def initialize(merge_request)
@@ -27,6 +29,9 @@ module MergeRequests
     def execute(recheck: false)
       return ServiceResponse.error(message: 'Invalid argument') unless merge_request
       return ServiceResponse.error(message: 'Unsupported operation') if Gitlab::Database.read_only?
+      unless lease.try_obtain
+        return ServiceResponse.error(message: 'Unable to get exclusive lease')
+      end
 
       recheck! if recheck
       update_merge_status
@@ -49,6 +54,16 @@ module MergeRequests
     private
 
     attr_reader :merge_request
+
+    # It's possible for this service to send concurrent requests to Gitaly in order
+    # to "git update-ref" the same ref. Therefore we handle a light exclusive
+    # lease here with the current state of source/target branches.
+    #
+    def lease
+      lease_key = "#{source_branch_sha}:#{target_branch_sha}"
+
+      Gitlab::ExclusiveLease.new(lease_key, timeout: LEASE_TIMEOUT)
+    end
 
     def payload
       strong_memoize(:payload) do
@@ -96,8 +111,8 @@ module MergeRequests
       return false unless merge_request.open?
 
       return true unless ref_head = merge_request.merge_ref_head
-      return true unless target_sha = merge_request.target_branch_sha
-      return true unless source_sha = merge_request.source_branch_sha
+      return true unless target_sha = target_branch_sha
+      return true unless source_sha = source_branch_sha
 
       ref_head.parent_ids != [target_sha, source_sha]
     end

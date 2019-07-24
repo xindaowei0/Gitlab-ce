@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-describe MergeRequests::MergeabilityCheckService do
+describe MergeRequests::MergeabilityCheckService, :clean_gitlab_redis_shared_state do
   shared_examples_for 'unmergeable merge request' do
     it 'updates or keeps merge status as cannot_be_merged' do
       subject
@@ -66,18 +66,14 @@ describe MergeRequests::MergeabilityCheckService do
 
     it_behaves_like 'mergeable merge request'
 
-    context 'when multiple calls to the service' do
-      it 'returns success' do
-        subject
-        result = subject
+    context 'when cannot obtain exclusive lease' do
+      it 'returns error' do
+        first_run = described_class.new(merge_request).execute
+        second_run = described_class.new(merge_request.reload).execute
 
-        expect(result).to be_a(ServiceResponse)
-        expect(result.success?).to be(true)
-      end
-
-      it 'second call does not change the merge-ref' do
-        expect { subject }.to change(merge_request, :merge_ref_head).from(nil)
-        expect { subject }.not_to change(merge_request.merge_ref_head, :id)
+        expect(first_run).to be_success
+        expect(second_run).to be_error
+        expect(second_run.message).to eq('Unable to get exclusive lease')
       end
     end
 
