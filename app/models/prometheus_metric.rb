@@ -15,6 +15,10 @@ class PrometheusMetric < ApplicationRecord
   validates :project, absence: true, if: :common?
 
   scope :common, -> { where(common: true) }
+  scope :for_project, -> (project) { where(project_id: project) if project }
+  scope :for_group, -> (group) { where(group: group) if group }
+  scope :for_title, -> (title) { where(title: title) if title }
+  scope :for_y_label, -> (y_label) { where(y_label: y_label) if y_label }
 
   def priority
     group_details(group).fetch(:priority)

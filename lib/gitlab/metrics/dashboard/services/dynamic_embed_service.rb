@@ -14,46 +14,46 @@ module Gitlab
     module Dashboard
       module Services
         class DynamicEmbedService < Gitlab::Metrics::Dashboard::Services::BaseEmbedService
+          include Gitlab::Utils::StrongMemoize
+
           # Returns a new dashboard with only the matching
           # metrics from the system dashboard, stripped of groups.
           # @return [Hash]
           def get_raw_dashboard
-            target_dashboard = base_dashboard(dashboard_path)
+            not_found! if panels.empty?
 
-            missing_panel_groups! unless panel_groups = target_dashboard['panel_groups']
-
-            target_group = panel_groups.find { |panel_group| panel_group['group'] == group }
-
-            missing_panel_group! unless target_group
-            missing_panels! unless panels = target_group['panels']
-
-            target_panels = panels.select { |panel| panel['title'] == title && panel['y_label'] == y_label }
-
-            missing_embed! if target_panels.empty?
-
-            { 'panel_groups' => [{ 'panels' => target_panels }] }
+            { 'panel_groups' => [{ 'panels' => panels }] }
           end
 
           private
 
-          def base_dashboard(dashboard_path)
-            Gitlab::Metrics::Dashboard::Finder.find_raw(project, dashboard_path: dashboard_path)
+          def panels
+            strong_memoize(:panels) do
+              not_found! unless base_dashboard
+              not_found! unless groups = base_dashboard['panel_groups']
+              not_found! unless matching_group = find_group(groups)
+              not_found! unless all_panels = matching_group['panels']
+
+              find_panels(all_panels)
+            end
           end
 
-          def missing_panel_groups!
-            raise MissingPanelError.new("Missing top-level key :panel_groups in dashboard #{dashboard_path}")
+          def base_dashboard
+            strong_memoize(:base_dashboard) do
+              Gitlab::Metrics::Dashboard::Finder.find_raw(project, dashboard_path: dashboard_path)
+            end
           end
 
-          def missing_panel_group!
-            raise MissingPanelError.new("Missing panel_group with group #{group}")
+          def find_group(groups)
+            groups.find { |candidate_group| candidate_group['group'] == group }
           end
 
-          def missing_panels!
-            raise MissingPanelError.new("Missing key :panels for group #{group}")
+          def find_panels(all_panels)
+            all_panels.select { |panel| panel['title'] == title && panel['y_label'] == y_label }
           end
 
-          def missing_embed!
-            raise MissingPanelError.new("Missing panels matching title #{title} and label #{y_label}")
+          def not_found!
+            missing_panels!(identifiers)
           end
         end
       end

@@ -15,7 +15,7 @@ module Gitlab
       module Services
         class BaseEmbedService < Gitlab::Metrics::Dashboard::Services::BaseService
           def cache_key
-            "dynamic_metrics_dashboard_#{stringify_identifiers}"
+            "dynamic_metrics_dashboard_#{identifiers}"
           end
 
           protected
@@ -36,8 +36,8 @@ module Gitlab
             params[:y_label]
           end
 
-          def stringify_identifiers
-            [dashboard_path, group, title, y_label].join('_')
+          def identifiers
+            [dashboard_path, group, title, y_label].join('|')
           end
         end
       end

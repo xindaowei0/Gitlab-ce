@@ -37,12 +37,12 @@ describe Gitlab::Metrics::Dashboard::Services::CustomMetricEmbedService do
     it_behaves_like 'raises error for users with insufficient permissions'
 
     context 'the custom metric exists' do
-      let!(:metric) { create(:prometheus_metric, project: project, group: :business) }
+      let!(:metric) { create(:prometheus_metric, project: project) }
 
       it_behaves_like 'valid embedded dashboard service response'
 
       context 'multiple metrics meet criteria' do
-        let!(:metric_2) { create(:prometheus_metric, project: project, group: :business, query: 'avg(metric_2)') }
+        let!(:metric_2) { create(:prometheus_metric, project: project, query: 'avg(metric_2)') }
 
         it_behaves_like 'valid embedded dashboard service response'
 
@@ -53,6 +53,12 @@ describe Gitlab::Metrics::Dashboard::Services::CustomMetricEmbedService do
           expect(included_queries).to include('avg(metric_2)', 'avg(metric)')
         end
       end
+    end
+
+    context 'when the metric exists in another project' do
+      let!(:metric) { create(:prometheus_metric, project: create(:project)) }
+
+      it_behaves_like 'misconfigured dashboard service response', :not_found
     end
   end
 

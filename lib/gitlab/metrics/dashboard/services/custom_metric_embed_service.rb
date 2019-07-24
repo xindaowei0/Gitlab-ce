@@ -14,43 +14,50 @@ module Gitlab
     module Dashboard
       module Services
         class CustomMetricEmbedService < Gitlab::Metrics::Dashboard::Services::BaseEmbedService
+          include Gitlab::Utils::StrongMemoize
+
           # Returns a new dashboard with only the matching
           # metrics from the system dashboard, stripped of groups.
           # @return [Hash]
           def raw_dashboard
-            p = panels
-            raise MissingPanelError.new('The panel aint here') if p.empty?
-            { 'panel_groups' => [{ 'panels' => p }] }
+             missing_panels!(identifiers) if panels.empty?
+
+            { 'panel_groups' => [{ 'panels' => panels }] }
           end
 
           private
 
-          def group_id
-            key, _ = PrometheusMetricEnums.group_details.find do |group_key, group_info|
-              group_info[:group_title] == group
+          def panels
+            strong_memoize(:panels) do
+              matching_metrics.map { |metric| panel_for_metric(metric) }
             end
-
-            key
           end
 
-          def metrics
-            PrometheusMetric.where(
-              group: group_id,
+          def matching_metrics
+            PrometheusMetricsFinder.new(
+              project: project,
+              group: group_key,
               title: title,
               y_label: y_label
-            )
+            ).execute
           end
 
-          def panels
-            metrics.map do |metric|
-              {
-                type: 'area-chart',
-                title: metric.title,
-                y_label: metric.y_label,
-                weight: 0,
-                metrics: [metric.queries.first.merge(metric_id: metric.id)]
-              }
-            end
+          def group_key
+            groups = PrometheusMetricEnums.group_details
+
+            matching_group = groups.find { |_, group_info| group_info[:group_title] == group }
+
+            matching_group&.first
+          end
+
+          def panel_for_metric(metric)
+            {
+              type: DEFAULT_PANEL_TYPE,
+              weight: 0,
+              title: metric.title,
+              y_label: metric.y_label,
+              metrics: [metric.queries.first.merge(metric_id: metric.id)]
+            }
           end
         end
       end

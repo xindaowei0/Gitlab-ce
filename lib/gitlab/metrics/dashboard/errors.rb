@@ -21,6 +21,10 @@ module Gitlab
             raise error
           end
         end
+
+        def missing_panels!(opts)
+          raise MissingPanelError.new("Missing panels matching properties #{opts}")
+        end
       end
     end
   end
