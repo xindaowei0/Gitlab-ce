@@ -8,7 +8,6 @@ module Gitlab
       module Services
         class BaseService < ::BaseService
           include Gitlab::Metrics::Dashboard::Errors
-          include Gitlab::Metrics::Dashboard::Defaults
 
           def get_dashboard
             return error('Insufficient permissions.', :unauthorized) unless allowed?
