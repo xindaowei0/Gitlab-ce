@@ -67,7 +67,7 @@ describe Gitlab::Metrics::Dashboard::Finder, :use_clean_rails_memory_store_cachi
           let(:params) do
             { embedded: true,
               dashboard_path: system_dashboard_path,
-              group: PrometheusMetricEnums.group_details[:business][:group_title],
+              group: business_metric_title,
               title: 'title',
               y_label: 'y_label' }
           end
