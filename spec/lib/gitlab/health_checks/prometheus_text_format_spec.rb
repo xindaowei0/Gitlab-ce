@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 describe Gitlab::HealthChecks::PrometheusTextFormat do
   let(:metric_class) { Gitlab::HealthChecks::Metric }
   subject { described_class.new }
