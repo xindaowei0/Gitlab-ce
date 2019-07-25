@@ -7,7 +7,8 @@ module ContainerRegistry
   class Client
     attr_accessor :uri
 
-    MANIFEST_VERSION = 'application/vnd.docker.distribution.manifest.v2+json'.freeze
+    MANIFEST_VERSION = 'application/vnd.docker.distribution.manifest.v2+json'
+    OCI_MANIFEST_TYPE = 'application/vnd.oci.image.manifest.v1+json'
 
     # Taken from: FaradayMiddleware::FollowRedirects
     REDIRECT_CODES = Set.new [301, 302, 303, 307]
@@ -61,11 +62,13 @@ module ContainerRegistry
 
     def accept_manifest(conn)
       conn.headers['Accept'] = MANIFEST_VERSION
+      conn.headers['Accept'] = OCI_MANIFEST_TYPE
 
       conn.response :json, content_type: 'application/json'
       conn.response :json, content_type: 'application/vnd.docker.distribution.manifest.v1+prettyjws'
       conn.response :json, content_type: 'application/vnd.docker.distribution.manifest.v1+json'
       conn.response :json, content_type: 'application/vnd.docker.distribution.manifest.v2+json'
+      conn.response :json, content_type: OCI_MANIFEST_TYPE
     end
 
     def response_body(response, allow_redirect: false)
