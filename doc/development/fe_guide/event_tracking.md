@@ -1,15 +1,15 @@
 # Event Tracking
 
-We use [Snowplow](https://github.com/snowplow/snowplow) for tracking custom events (available in GitLab [Enterprise Edition](https://about.gitlab.com/pricing/) only).
+We use [Snowplow](https://github.com/snowplow/snowplow) for tracking custom events.
 
 ## Generic tracking function
 
 In addition to Snowplow's built-in method for tracking page views, we use a generic tracking function which enables us to selectively apply listeners to events.
 
-The generic tracking function can be imported in EE-specific JS files as follows:
+The generic tracking function can be imported in JS files as follows:
 
 ```javascript
-import { trackEvent } from `ee/stats`;
+import { trackEvent } from `~/stats`;
 ```
 
 This gives the user access to the `trackEvent` method, which takes the following parameters:
@@ -29,7 +29,7 @@ The most simple use case is to add tracking programmatically to an event of inte
 The following example demonstrates how to track a click on a button in Javascript by calling the `trackEvent` method explicitly:
 
 ```javascript
-import { trackEvent } from `ee/stats`;
+import { trackEvent } from `~/stats`;
 
 trackEvent('dashboard:projects:index', 'click_button', {
     label: 'create_from_template',
@@ -53,7 +53,7 @@ Below is an example of `data-track-*` attributes assigned to a button in HAML:
 By calling `bindTrackableContainer('.my-container')`, click handlers get bound to all elements located in `.my-container` provided that they have the necessary `data-track-*` attributes assigned to them.
 
 ```javascript
-import Stats from 'ee/stats';
+import Stats from '~/stats';
 
 document.addEventListener('DOMContentLoaded', () => {
   Stats.bindTrackableContainer('.my-container', 'category');
