@@ -41,8 +41,11 @@ We intend to add a similar SSO requirement for [Git and API activity](https://gi
 
 #### Group managed accounts
 
+- [Introduced in GitLab 12.1](https://gitlab.com/groups/gitlab-org/-/epics/709).
 
+When SSO is being enforced, groups can enable an additional level of protection by enforcing the creation of dedicated user accounts to access the group.
 
+Without group managed accounts, users can link their SAML identity with any existing user on the instance. With group managed accounts enabled, users are required to create a new, dedicated user linked to the group. The notification email address associated with the user is locked to the email address received from the configured identity provider.
 
 ### NameID
 
