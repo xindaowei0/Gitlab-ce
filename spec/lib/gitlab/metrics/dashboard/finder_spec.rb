@@ -118,14 +118,6 @@ describe Gitlab::Metrics::Dashboard::Finder, :use_clean_rails_memory_store_cachi
           JSON::Validator.fully_validate(dashboard_schema, metric).empty?
         end
       end
-
-      def all_metrics(dashboard)
-        dashboard['panel_groups'].flat_map do |group|
-          group['panels'].flat_map do |panel|
-            panel['metrics']
-          end
-        end
-      end
     end
 
     context 'when an existing project dashboard is specified' do

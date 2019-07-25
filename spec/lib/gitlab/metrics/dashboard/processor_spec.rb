@@ -3,6 +3,8 @@
 require 'spec_helper'
 
 describe Gitlab::Metrics::Dashboard::Processor do
+  include MetricsDashboardHelpers
+
   let(:project) { build(:project) }
   let(:environment) { create(:environment, project: project) }
   let(:dashboard_yml) { YAML.load_file('spec/fixtures/lib/gitlab/metrics/dashboard/sample_dashboard.yml') }
@@ -12,7 +14,7 @@ describe Gitlab::Metrics::Dashboard::Processor do
     let(:dashboard) { described_class.new(*process_params).process(insert_project_metrics: true) }
 
     it 'includes a path for the prometheus endpoint with each metric' do
-      expect(all_metrics).to satisfy_all do |metric|
+      expect(all_metrics(dashboard)).to satisfy_all do |metric|
         metric[:prometheus_endpoint_path] == prometheus_path(metric[:query_range])
       end
     end
@@ -21,7 +23,7 @@ describe Gitlab::Metrics::Dashboard::Processor do
       let!(:common_metric) { create(:prometheus_metric, :common, identifier: 'metric_a1') }
 
       it 'inserts metric ids into the config' do
-        target_metric = all_metrics.find { |metric| metric[:id] == 'metric_a1' }
+        target_metric = all_metrics(dashboard).find { |metric| metric[:id] == 'metric_a1' }
 
         expect(target_metric).to include(:metric_id)
         expect(target_metric[:metric_id]).to eq(common_metric.id)
@@ -34,9 +36,9 @@ describe Gitlab::Metrics::Dashboard::Processor do
       let!(:project_business_metric) { create(:prometheus_metric, project: project, group: :business) }
 
       it 'includes project-specific metrics' do
-        expect(all_metrics).to include get_metric_details(project_system_metric)
-        expect(all_metrics).to include get_metric_details(project_response_metric)
-        expect(all_metrics).to include get_metric_details(project_business_metric)
+        expect(all_metrics(dashboard)).to include get_metric_details(project_system_metric)
+        expect(all_metrics(dashboard)).to include get_metric_details(project_response_metric)
+        expect(all_metrics(dashboard)).to include get_metric_details(project_business_metric)
       end
 
       it 'orders groups by priority and panels by weight' do
@@ -48,7 +50,7 @@ describe Gitlab::Metrics::Dashboard::Processor do
           project_response_metric.id, # group priority -5, panel weight nil (0)
           project_system_metric.id, # group priority -10, panel weight nil (0)
         ]
-        actual_metrics_order = all_metrics.map { |m| m[:id] || m[:metric_id] }
+        actual_metrics_order = all_metrics(dashboard).map { |m| m[:id] || m[:metric_id] }
 
         expect(actual_metrics_order).to eq expected_metrics_order
       end
@@ -57,7 +59,7 @@ describe Gitlab::Metrics::Dashboard::Processor do
         let(:dashboard) { described_class.new(*process_params).process(insert_project_metrics: false) }
 
         it 'includes only dashboard metrics' do
-          metrics = all_metrics.map { |m| m[:id] }
+          metrics = all_metrics(dashboard).map { |m| m[:id] }
 
           expect(metrics.length).to be(3)
           expect(metrics).to eq %w(metric_b metric_a2 metric_a1)
@@ -99,12 +101,6 @@ describe Gitlab::Metrics::Dashboard::Processor do
   end
 
   private
-
-  def all_metrics
-    dashboard[:panel_groups].map do |group|
-      group[:panels].map { |panel| panel[:metrics] }
-    end.flatten
-  end
 
   def get_metric_details(metric)
     {

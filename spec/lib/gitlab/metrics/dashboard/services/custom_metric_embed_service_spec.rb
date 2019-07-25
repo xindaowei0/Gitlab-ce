@@ -3,6 +3,8 @@
 require 'spec_helper'
 
 describe Gitlab::Metrics::Dashboard::Services::CustomMetricEmbedService do
+  include MetricsDashboardHelpers
+
   set(:project) { build(:project) }
   set(:user) { create(:user) }
   set(:environment) { create(:environment, project: project) }
@@ -71,12 +73,6 @@ describe Gitlab::Metrics::Dashboard::Services::CustomMetricEmbedService do
   private
 
   def all_queries(dashboard)
-    dashboard[:panel_groups].flat_map do |group|
-      group[:panels].flat_map do |panel|
-        panel[:metrics].map do |metric|
-          metric[:query_range]
-        end
-      end
-    end
+    all_metrics(dashboard).map { |metric| metric[:query_range] }
   end
 end
