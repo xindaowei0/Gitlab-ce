@@ -75,6 +75,16 @@ RSpec.shared_examples 'application settings examples' do
 
       expect(setting.outbound_local_requests_whitelist_arrays).to contain_exactly(ip_whitelist, domain_whitelist)
     end
+
+    context 'outbound_local_requests_whitelist is nil' do
+      before do
+        setting.outbound_local_requests_whitelist = nil
+      end
+
+      it 'returns blank lists' do
+        expect(setting.outbound_local_requests_whitelist_arrays).to eq([[], []])
+      end
+    end
   end
 
   describe 'usage ping settings' do
