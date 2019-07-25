@@ -150,4 +150,48 @@ describe PrometheusMetric do
       expect(subject.to_query_metric.queries).to eq(queries)
     end
   end
+
+  describe 'scopes' do
+    set(:project) { create(:project) }
+    set(:project_metric) { create(:prometheus_metric, project: project) }
+    set(:alt_metric) { create(:prometheus_metric, group: :system, title: 'Alt Title', y_label: 'Alt Label') }
+
+    shared_examples 'scoped_metrics' do
+      it { is_expected.to match_array [project_metric] }
+
+      context 'when input is nil' do
+        let(:input) { nil }
+
+        it { is_expected.to match_array [project_metric, alt_metric] }
+      end
+    end
+
+    describe '.for_project' do
+      let(:subject) { described_class.for_project(input) }
+      let(:input) { project }
+
+      it_behaves_like 'scoped_metrics'
+    end
+
+    describe '.for_group' do
+      let(:subject) { described_class.for_group(input) }
+      let(:input) { project_metric.group }
+
+      it_behaves_like 'scoped_metrics'
+    end
+
+    describe '.for_title' do
+      let(:subject) { described_class.for_title(input) }
+      let(:input) { project_metric.title }
+
+      it_behaves_like 'scoped_metrics'
+    end
+
+    describe '.for_y_label' do
+      let(:subject) { described_class.for_y_label(input) }
+      let(:input) { project_metric.y_label }
+
+      it_behaves_like 'scoped_metrics'
+    end
+  end
 end
