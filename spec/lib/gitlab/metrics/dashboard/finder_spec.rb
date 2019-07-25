@@ -8,7 +8,6 @@ describe Gitlab::Metrics::Dashboard::Finder, :use_clean_rails_memory_store_cachi
   set(:project) { create(:project) }
   set(:user) { create(:user) }
   set(:environment) { create(:environment, project: project) }
-  let(:system_dashboard_path) { Gitlab::Metrics::Dashboard::Services::SystemDashboardService::SYSTEM_DASHBOARD_PATH }
 
   before do
     project.add_maintainer(user)

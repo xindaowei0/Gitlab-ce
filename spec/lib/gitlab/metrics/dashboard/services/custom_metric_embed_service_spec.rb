@@ -14,7 +14,7 @@ describe Gitlab::Metrics::Dashboard::Services::CustomMetricEmbedService do
   end
 
   describe '#get_dashboard' do
-    let(:dashboard_path) { Gitlab::Metrics::Dashboard::Services::SystemDashboardService::SYSTEM_DASHBOARD_PATH }
+    let(:dashboard_path) { system_dashboard_path }
     let(:group) { PrometheusMetricEnums.group_details[:business][:group_title] }
     let(:title) { 'title' }
     let(:y_label) { 'y_label' }

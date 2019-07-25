@@ -3,6 +3,8 @@
 require 'spec_helper'
 
 describe Gitlab::Metrics::Dashboard::ServiceSelector do
+  include MetricsDashboardHelpers
+
   describe '#call' do
     let(:arguments) { {} }
 
@@ -16,7 +18,7 @@ describe Gitlab::Metrics::Dashboard::ServiceSelector do
       it { is_expected.to be services::ProjectDashboardService }
 
       context 'when the path is for the system dashboard' do
-        let(:arguments) { { dashboard_path: system_path } }
+        let(:arguments) { { dashboard_path: system_dashboard_path } }
 
         it { is_expected.to be services::SystemDashboardService }
       end
@@ -51,7 +53,7 @@ describe Gitlab::Metrics::Dashboard::ServiceSelector do
         let(:arguments) do
           {
             embedded: true,
-            dashboard_path: system_path,
+            dashboard_path: system_dashboard_path,
             group: PrometheusMetricEnums.group_details[:business][:group_title],
             title: 'Total Requests',
             y_label: 'req/sec'
@@ -65,9 +67,5 @@ describe Gitlab::Metrics::Dashboard::ServiceSelector do
 
   def services
     Gitlab::Metrics::Dashboard::Services
-  end
-
-  def system_path
-    services::SystemDashboardService::SYSTEM_DASHBOARD_PATH
   end
 end

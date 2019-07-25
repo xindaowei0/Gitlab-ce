@@ -28,6 +28,10 @@ module MetricsDashboardHelpers
     end
   end
 
+  def system_dashboard_path
+    Gitlab::Metrics::Dashboard::Services::SystemDashboardService::SYSTEM_DASHBOARD_PATH
+  end
+
   shared_examples_for 'misconfigured dashboard service response' do |status_code|
     it 'returns an appropriate message and status code' do
       result = service_call
