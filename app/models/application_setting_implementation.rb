@@ -166,7 +166,7 @@ module ApplicationSettingImplementation
       ip_whitelist = []
       domain_whitelist = []
 
-      self.outbound_local_requests_whitelist.each do |str|
+      (outbound_local_requests_whitelist || []).each do |str|
         ip_obj = Gitlab::Utils.string_to_ip_object(str)
 
         if ip_obj
