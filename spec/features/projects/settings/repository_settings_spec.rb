@@ -252,7 +252,7 @@ describe 'Projects > Settings > Repository settings' do
 
       expect(mirror).to have_selector('.rspec-delete-mirror')
       expect(mirror).to have_selector('.rspec-disabled-mirror-badge')
-      expect(mirror).not_to have_selector('.qa-update-now-button')
+      expect(mirror).not_to have_selector('.rspec-update-now-button')
     end
   end
 end
