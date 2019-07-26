@@ -804,6 +804,12 @@ describe Environment, :use_clean_rails_memory_store_caching do
       it 'returns the full external URL' do
         expect(environment.external_url_for(source_path, sha)).to eq('http://example.com/file.html')
       end
+
+      it 'returns the proper url when the environment external_url ends in a slash' do
+        environment.external_url = 'http://example.com/sub/'
+
+        expect(environment.external_url_for(source_path, sha)).to eq('http://example.com/sub/file.html')
+      end
     end
   end
 
