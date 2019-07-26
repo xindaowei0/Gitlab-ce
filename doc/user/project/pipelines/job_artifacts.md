@@ -17,6 +17,7 @@ Job artifacts that are created by GitLab Runner are uploaded to GitLab and are d
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an overview, watch the video [GitLab CI Pipeline, Artifacts, and Environments](https://www.youtube.com/watch?v=PCKDICEe10s).
+Watch also [GitLab CI pipeline tutorial for beginners](https://www.youtube.com/watch?v=Jav4vbUrqII).
 
 ## Defining artifacts in `.gitlab-ci.yml`
 
