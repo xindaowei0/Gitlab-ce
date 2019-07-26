@@ -61,7 +61,17 @@ module Gitlab
           disable_statement_timeout
         end
 
+        # If "name" is not provided, this check might not work correctly
+        # with functional, partial, etc indexes in Rails 5.2 and older – 
+        # see https://github.com/rails/rails/issues/36739
         if index_exists?(table_name, column_name, options)
+          Rails.logger.warn "Index already exists (this may be due to an aborted migration or similar), it will be dropped and re-created: table_name: #{table_name}, column_name: #{column_name}"
+          
+          # TODO: We can do it better if we drop index only if it is INVALID.
+          # Example: multiple `add_concurrent_index` calls inside a single
+          # migration with `disable_ddl_transaction!`, if it fails at some point,
+          # there is no reason to waste time and resources for re-creation of
+          # those indexes that exist and are VALID.
           remove_concurrent_index(table_name, column_name, options)
         end
 
@@ -146,7 +156,7 @@ module Gitlab
       # on_delete - The action to perform when associated data is removed,
       #             defaults to "CASCADE".
       def add_concurrent_foreign_key(source, target, column:, on_delete: :cascade)
-        # Transactions would result in ALTER TABLE locks being held for the
+        # Single-transaction mode would result in ALTER TABLE locks being held for the
         # duration of the transaction, defeating the purpose of this method.
         if transaction_open?
           raise 'add_concurrent_foreign_key cannot run inside a transaction block'
