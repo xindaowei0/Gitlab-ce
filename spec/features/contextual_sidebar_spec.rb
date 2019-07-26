@@ -20,7 +20,7 @@ describe 'Contextual sidebar', :js do
 
     expect(page).to have_selector('.is-showing-fly-out')
 
-    find('.qa-link-project').hover
+    find('.shortcuts-project').hover
 
     expect(page).not_to have_selector('.is-showing-fly-out')
 
@@ -30,7 +30,7 @@ describe 'Contextual sidebar', :js do
 
     expect(page).to have_selector('.is-showing-fly-out')
 
-    find('.qa-link-project').hover
+    find('.shortcuts-project').hover
 
     expect(page).to have_selector('.is-showing-fly-out')
   end
