@@ -250,7 +250,7 @@ describe 'Projects > Settings > Repository settings' do
 
       mirror = find('.rspec-mirrored-repository-row')
 
-      expect(mirror).to have_selector('.qa-delete-mirror')
+      expect(mirror).to have_selector('.rspec-delete-mirror')
       expect(mirror).to have_selector('.qa-disabled-mirror-badge')
       expect(mirror).not_to have_selector('.qa-update-now-button')
     end
