@@ -124,6 +124,12 @@ module API
       optional :usage_ping_enabled, type: Boolean, desc: 'Every week GitLab will report license usage back to GitLab, Inc.'
       optional :instance_statistics_visibility_private, type: Boolean, desc: 'When set to `true` Instance statistics will only be available to admins'
       optional :local_markdown_version, type: Integer, desc: "Local markdown version, increase this value when any cached markdown should be invalidated"
+      optional :snowplow_enabled, type: Grape::API::Boolean, desc: 'Enable Snowplow Tracking'
+      given snowplow_enabled: ->(val) { val } do
+        requires :snowplow_collector_uri, type: String, desc: 'Snowplow Collector URI'
+        optional :snowplow_cookie_domain, type: String, desc: 'Snowplow cookie domain'
+        optional :snowplow_site_id, type: String, desc: 'Snowplow Site/Application ID'
+      end
 
       ApplicationSetting::SUPPORTED_KEY_TYPES.each do |type|
         optional :"#{type}_key_restriction",

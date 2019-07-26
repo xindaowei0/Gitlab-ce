@@ -300,6 +300,9 @@ gem 'peek-gc', '~> 0.0.2'
 gem 'peek-pg', '~> 1.3.0', group: :postgres
 gem 'peek-rblineprof', '~> 0.2.0'
 
+# Snowplow events tracking
+gem 'snowplow-tracker', '~> 0.6.1'
+
 # Memory benchmarks
 gem 'derailed_benchmarks', require: false
 
