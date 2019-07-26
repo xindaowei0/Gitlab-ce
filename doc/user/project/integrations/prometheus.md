@@ -291,7 +291,7 @@ Prometheus server.
 
 ## Embedding metric charts within Gitlab Flavored Markdown
 
-> [Introduced][ce-30423] in GitLab 12.2
+> [Introduced][ce-30423] in GitLab 12.2.
 > Requires [Kubernetes](prometheus_library/kubernetes.md) metrics
 
 It is possible to display metrics charts within [GitLab Flavored Markdown](https://gitlab.com/help/user/markdown#gitlab-flavored-markdown-gfm).
@@ -332,4 +332,5 @@ If the "No data found" screen continues to appear, it could be due to:
 [ci-environment-slug]: ../../../ci/variables/#predefined-environment-variables
 [ce-8935]: https://gitlab.com/gitlab-org/gitlab-ce/merge_requests/8935
 [ce-10408]: https://gitlab.com/gitlab-org/gitlab-ce/merge_requests/10408
+[ce-30423]: https://gitlab.com/gitlab-org/gitlab-ce/merge_requests/30423
 [promgldocs]: ../../../administration/monitoring/prometheus/index.md
