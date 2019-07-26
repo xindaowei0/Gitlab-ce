@@ -24,7 +24,7 @@ describe 'Contextual sidebar', :js do
 
     expect(page).not_to have_selector('.is-showing-fly-out')
 
-    find('.qa-toggle-sidebar').click
+    find('.rspec-toggle-sidebar').click
 
     find('.rspec-link-pipelines').hover
 
