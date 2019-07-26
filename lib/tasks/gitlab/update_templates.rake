@@ -5,25 +5,33 @@ namespace :gitlab do
   end
 
   desc "GitLab | Update project templates"
-  task :update_project_templates do
+  task :update_project_templates, [] => :environment do |_task, args|
     include Gitlab::ImportExport::CommandLineUtil
 
+    template_names = args.extras.to_set
+
+    had_errors = false
+
     if Rails.env.production?
-      puts "This rake task is not meant fo production instances".red
-      exit(1)
+      raise "This rake task is not meant for production instances"
     end
 
     admin = User.find_by(admin: true)
 
     unless admin
-      puts "No admin user could be found".red
-      exit(1)
+      raise "No admin user could be found"
     end
 
+    tmp_namespace_path = "tmp-project-import-#{Time.now.to_i}"
+    puts "Creating temporary namespace #{tmp_namespace_path}"
+    tmp_namespace = Namespace.create!(owner: admin, name: tmp_namespace_path, path: tmp_namespace_path)
+
     Gitlab::ProjectTemplate.all.each do |template|
+      next unless template_names.empty? || template_names.include?(template.name)
+
       params = {
         import_url: template.clone_url,
-        namespace_id: admin.namespace.id,
+        namespace_id: tmp_namespace.id,
         path: template.name,
         skip_wiki: true
       }
@@ -32,19 +40,17 @@ namespace :gitlab do
       project = Projects::CreateService.new(admin, params).execute
 
       unless project.persisted?
-        puts project.errors.messages
-        exit(1)
+        raise "Failed to create project: #{project.errors.messages}"
       end
 
       loop do
-        if project.finished?
+        if project.import_finished?
           puts "Import finished for #{template.name}"
           break
         end
 
-        if project.failed?
-          puts "Failed to import from #{project_params[:import_url]}".red
-          exit(1)
+        if project.import_failed?
+          raise "Failed to import from #{project_params[:import_url]}"
         end
 
         puts "Waiting for the import to finish"
@@ -58,7 +64,13 @@ namespace :gitlab do
       Projects::DestroyService.new(admin, project).execute
       puts "Exported #{template.name}".green
     end
-    puts "Done".green
+  rescue => e
+    puts e.message.red
+    had_errors = true
+  ensure
+    puts "Destroying temporary namespace #{tmp_namespace_path}"
+    tmp_namespace&.destroy
+    puts "Done".green unless had_errors
   end
 
   def update(template)
