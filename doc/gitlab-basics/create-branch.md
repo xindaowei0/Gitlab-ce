@@ -1,3 +1,7 @@
+---
+type: howto
+---
+
 # How to create a branch
 
 A branch is an independent line of development.

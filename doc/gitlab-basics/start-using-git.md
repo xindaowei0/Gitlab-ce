@@ -1,3 +1,7 @@
+---
+type: howto, tutorial
+---
+
 # Start using Git on the command line
 
 If you want to start using Git and GitLab, make sure that you have created and/or signed into an account on GitLab.

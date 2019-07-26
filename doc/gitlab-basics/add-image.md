@@ -1,3 +1,7 @@
+---
+type: howto
+---
+
 # How to add an image
 
 Using your standard tool for copying files (e.g. Finder in Mac OS, or Explorer

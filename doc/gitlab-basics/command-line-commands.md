@@ -1,3 +1,7 @@
+---
+type: howto, reference
+---
+
 # Command Line basic commands
 
 ## Start working on your project

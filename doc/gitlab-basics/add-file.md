@@ -1,3 +1,7 @@
+---
+type: howto
+---
+
 # How to add a file
 
 You can create a file in your [terminal](command-line-commands.md) and push

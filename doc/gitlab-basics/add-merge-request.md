@@ -1,3 +1,7 @@
+---
+type: howto
+---
+
 # How to create a merge request
 
 Merge requests are useful to integrate separate changes that you've made to a

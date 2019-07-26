@@ -1,5 +1,6 @@
 ---
 comments: false
+type: index
 ---
 
 # GitLab basics guides

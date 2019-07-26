@@ -1,3 +1,7 @@
+---
+type: howto
+---
+
 # Create a project
 
 [Projects](../user/project/index.md) combine many features of GitLab together.

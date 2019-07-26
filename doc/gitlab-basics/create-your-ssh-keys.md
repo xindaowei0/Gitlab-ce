@@ -1,3 +1,7 @@
+---
+type: howto
+---
+
 # Create and add your SSH public key
 
 This topic describes how to:
