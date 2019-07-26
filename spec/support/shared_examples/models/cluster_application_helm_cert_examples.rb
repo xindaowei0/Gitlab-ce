@@ -30,6 +30,8 @@ shared_examples 'cluster application helm specs' do |application_name|
   end
 
   describe '#files' do
+    let(:application) { create(application_name, :with_ssl) }
+
     subject { application.files }
 
     context 'when the helm application does not have a ca_cert' do

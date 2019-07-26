@@ -2,6 +2,22 @@ FactoryBot.define do
   factory :clusters_applications_helm, class: Clusters::Applications::Helm do
     cluster factory: %i(cluster provided_by_gcp)
 
+    before(:create) do |app|
+      if app.is_a?(Clusters::Applications::Helm)
+        allow(app).to receive(:create_keys_and_certs)
+      end
+    end
+
+    trait :with_ssl do
+      before(:create) do |app|
+        helm = app.is_a?(Clusters::Applications::Helm) ? app : app.cluster.application_helm
+
+        ca_cert = Gitlab::Kubernetes::Helm::Certificate.generate_root
+        helm.ca_key = ca_cert.key_string
+        helm.ca_cert = ca_cert.cert_string
+      end
+    end
+
     trait :not_installable do
       status(-2)
     end

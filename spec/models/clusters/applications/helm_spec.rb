@@ -27,7 +27,7 @@ describe Clusters::Applications::Helm do
   end
 
   describe '#issue_client_cert' do
-    let(:application) { create(:clusters_applications_helm) }
+    let(:application) { create(:clusters_applications_helm, :with_ssl) }
     subject { application.issue_client_cert }
 
     it 'returns a new cert' do
@@ -38,7 +38,7 @@ describe Clusters::Applications::Helm do
   end
 
   describe '#install_command' do
-    let(:helm) { create(:clusters_applications_helm) }
+    let(:helm) { create(:clusters_applications_helm, :with_ssl) }
 
     subject { helm.install_command }
 
