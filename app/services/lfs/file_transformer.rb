@@ -73,7 +73,7 @@ module Lfs
 
     def link_lfs_object!(lfs_object)
       LfsObjectsProject.safe_find_or_create_by!(
-        project: project,
+        project: project.lfs_storage_project,
         lfs_object: lfs_object,
         repository_type: repository_type
       )
