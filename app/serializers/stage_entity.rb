@@ -9,6 +9,8 @@ class StageEntity < Grape::Entity
     "#{stage.name}: #{detailed_status.label}"
   end
 
+  expose :duration
+
   expose :groups,
     if: -> (_, opts) { opts[:grouped] },
     with: JobGroupEntity

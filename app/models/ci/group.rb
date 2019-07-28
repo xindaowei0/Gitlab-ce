@@ -33,6 +33,17 @@ module Ci
       end
     end
 
+    def duration
+      started_at = jobs.map(&:started_at).compact.min
+      finished_at = jobs.map(&:finished_at).compact.max
+
+      if started_at && finished_at
+        finished_at - started_at
+      elsif started_at
+        Time.now - started_at
+      end
+    end
+
     def self.fabricate(stage)
       stage.statuses.ordered.latest
         .sort_by(&:sortable_name).group_by(&:group_name)

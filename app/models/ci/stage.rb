@@ -76,6 +76,17 @@ module Ci
       end
     end
 
+    def duration
+      started_at = statuses.map(&:started_at).compact.min
+      finished_at = statuses.map(&:finished_at).compact.max
+
+      if started_at && finished_at
+        finished_at - started_at
+      elsif started_at
+        Time.now - started_at
+      end
+    end
+
     def update_status
       retry_optimistic_lock(self) do
         case statuses.latest.status

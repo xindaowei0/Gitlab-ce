@@ -21,6 +21,7 @@ export default {
           v-for="(stage, index) in graph"
           :key="stage.name"
           :title="capitalizeStageName(stage.name)"
+          :duration="stage.duration"
           :groups="stage.groups"
           :stage-connector-class="stageConnectorClass(index, stage)"
           :is-first-column="isFirstColumn(index)"

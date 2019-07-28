@@ -5,6 +5,7 @@ class JobGroupEntity < Grape::Entity
 
   expose :name
   expose :size
+  expose :duration
   expose :detailed_status, as: :status, with: DetailedStatusEntity
   expose :jobs, with: JobEntity
 

@@ -1,5 +1,6 @@
 <script>
 import _ from 'underscore';
+import { timeIntervalInWords } from '~/lib/utils/datetime_utility';
 import stageColumnMixin from 'ee_else_ce/pipelines/mixins/stage_column_mixin';
 import JobItem from './job_item.vue';
 import JobGroupDropdown from './job_group_dropdown.vue';
@@ -16,6 +17,11 @@ export default {
     title: {
       type: String,
       required: true,
+    },
+    duration: {
+      type: Number,
+      required: false,
+      default: null,
     },
     groups: {
       type: Array,
@@ -41,6 +47,9 @@ export default {
     hasAction() {
       return !_.isEmpty(this.action);
     },
+    durationInWords() {
+      return timeIntervalInWords(this.duration);
+    },
   },
   methods: {
     groupId(group) {
@@ -55,7 +64,7 @@ export default {
 <template>
   <li :class="stageConnectorClass" class="stage-column">
     <div class="stage-name position-relative">
-      {{ title }}
+      {{ title }} {{ durationInWords }}
       <action-component
         v-if="hasAction"
         :action-icon="action.icon"
@@ -75,6 +84,11 @@ export default {
           :class="buildConnnectorClass(index)"
           class="build"
         >
+
+          <span>
+            {{ group.duration }} / {{ duration }}
+          </span>
+
           <div class="curve"></div>
 
           <job-item
