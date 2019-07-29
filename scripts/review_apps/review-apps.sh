@@ -97,7 +97,15 @@ function ensure_namespace() {
 }
 
 function install_tiller() {
-  echoinfo "Checking deployment/tiller-deploy status in the ${TILLER_NAMESPACE} namespace..." true
+  # https://console.cloud.google.com/gcr/images/kubernetes-helm/GLOBAL/tiller
+  local helm_version="2.14.2"
+
+  echoinfo "Installing Helm/Tiller ${helm_version} status..." true
+
+  curl -sS "https://kubernetes-helm.storage.googleapis.com/helm-v${helm_version}-linux-amd64.tar.gz" | tar zx
+  mv linux-amd64/helm /usr/bin/
+  mv linux-amd64/tiller /usr/bin/
+  helm version --debug
 
   echoinfo "Initiating the Helm client..."
   helm init --client-only
@@ -113,6 +121,7 @@ function install_tiller() {
     --override "spec.template.spec.tolerations[0].value"="helm" \
     --override "spec.template.spec.tolerations[0].effect"="NoSchedule"
 
+  echoinfo "Checking deployment/tiller-deploy status in the ${TILLER_NAMESPACE} namespace..."
   kubectl rollout status -n "$TILLER_NAMESPACE" -w "deployment/tiller-deploy"
 
   if ! helm version --debug; then
