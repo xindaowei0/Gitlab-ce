@@ -122,7 +122,17 @@ bottom of the **Provisioning** screen, together with a link to the audit logs.
 
 ### Azure: (Field) can't be blank sync error
 
-When checking the Audit Logs for the Provisioning, if you are receiving one or more "can't be blank" errors, such as `Namespace can't be blank, Name can't be blank, and User can't be blank.`, this is likely because not all required fields (such as first name and last name) are present for all users being mapped. As a workaround, try an alternate mapping.
+When checking the Audit Logs for the Provisioning, you can sometimes see "can't be 
+blank" errors such as:
+
+- `Namespace can't be blank`.
+- `Name can't be blank`.
+- `User can't be blank`.
+
+These are likely caused because not all required fields (such as first name and 
+last name) are present for all users being mapped.
+
+As a workaround, try an alternate mapping:
 
 1. Follow the Azure mapping instructions from above.
 1. Delete the `name.formatted` target attribute entry.
