@@ -13,14 +13,13 @@ make sure that you have created and/or signed into an account on GitLab.
 Depending on your operating system, you will need to use a shell of your preference.
 Here are some suggestions:
 
-- [Terminal](http://blog.teamtreehouse.com/introduction-to-the-mac-os-x-command-line) on Mac OSX
+- [Terminal](http://blog.teamtreehouse.com/introduction-to-the-mac-os-x-command-line) on macOS
 - [GitBash](https://msysgit.github.io) on Windows
 - [Linux Terminal](http://www.howtogeek.com/140679/beginner-geek-how-to-start-using-the-linux-terminal/) on Linux
 
 ## Check if Git has already been installed
 
-Git is usually preinstalled on Mac and Linux, so you can ype the following command
-and then press enter:
+Git is usually preinstalled on Mac and Linux, so run the following command:
 
 ```bash
 git --version
@@ -148,17 +147,17 @@ git checkout master
 
 To work on an up-to-date copy of the project (it is important to do this every time
 you start working on a project), you `pull` to get all the changes made by users since
-the last time you cloned or pulled the project. User `master` for the NAME-OF-BRANCH
+the last time you cloned or pulled the project. Use `master` for the `<name-of-branch>`
 to get the main branch code, or the branch name of the branch you are currently working
 in.
 
 ```bash
-git pull REMOTE NAME-OF-BRANCH
+git pull REMOTE <name-of-branch>
 ```
 
-When you first clone a repository, REMOTE is typically "origin". This is where the
+When you first clone a repository, REMOTE is typically `origin`. This is where the
 repository was cloned from, and it indicates the SSH or HTTPS URL of the repository
-on the remote server. NAME-OF-BRANCH is usually "master", but it may be any existing
+on the remote server. `<name-of-branch>` is usually `master`, but it may be any existing
 branch.
 
 ### View your remote repositories
@@ -174,7 +173,7 @@ git remote -v
 To add a link to a remote repository:
 
 ```bash
-git remote add SOURCE-NAME REPOSITORY-PATH
+git remote add <source-name> <repository-path>
 ```
 
 You'll use this source name every time you [push changes to GitLab.com](#send-changes-to-gitlabcom),
@@ -182,12 +181,12 @@ so use something easy to remember and type.
 
 ### Create a branch
 
-To create a new branch, to work from without affecting the master branch, type the
+To create a new branch, to work from without affecting the `master` branch, type the
 following (spaces won't be recognized in the branch name, so you will need to use a
 hyphen or underscore):
 
 ```bash
-git checkout -b NAME-OF-BRANCH
+git checkout -b <name-of-branch>>
 ```
 
 ### Work on an existing branch
@@ -195,7 +194,7 @@ git checkout -b NAME-OF-BRANCH
 To switch to an existing branch, so you can work on it:
 
 ```bash
-git checkout NAME-OF-BRANCH
+git checkout <name-of-branch>
 ```
 
 ### View the changes you've made
@@ -225,7 +224,7 @@ a local file/folder for committing. Then use `git commit` to commit (save) the s
 files:
 
 ```bash
-git add FILE OR FOLDER
+git add <file-name OR folder-name>
 git commit -m "COMMENT TO DESCRIBE THE INTENTION OF THE COMMIT"
 ```
 
@@ -246,10 +245,10 @@ The `.` character typically means _all_ in Git.
 To push all local commits (saved changes) to the remote repository:
 
 ```bash
-git push REMOTE NAME-OF-BRANCH
+git push <remote> <name-of-branch>
 ```
 
-For example, to push your local commits to the _master_ branch of the _origin_ remote:
+For example, to push your local commits to the _`master`_ branch of the _`origin`_ remote:
 
 ```bash
 git push origin master
@@ -295,7 +294,7 @@ When you are ready to make all the changes in a branch a permanent addition to
 the master branch, you `merge` the two together:
 
 ```bash
-git checkout NAME-OF-BRANCH
+git checkout <name-of-branch>
 git merge master
 ```
 

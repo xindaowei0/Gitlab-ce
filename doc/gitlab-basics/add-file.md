@@ -18,27 +18,27 @@ also be done from the [terminal](command-line-commands.md#create-a-text-file-in-
 
 ## Add a file using the command line
 
-Open a [terminal/shell](command-line-commands.md), and move into the folder of your
+Open a [terminal/shell](command-line-commands.md), and change into the folder of your
 GitLab project. This usually means running the following command until you get
 to the desired destination:
 
-```
-cd NAME-OF-FOLDER-YOU'D-LIKE-TO-OPEN
+```sh
+cd <destination folder>
 ```
 
-[Create a branch](create-branch.md), to add your file to, before it is added to the master
+[Create a branch](create-branch.md) to add your file to, before it is added to the master
 (main) branch of the project. It is not strictly necessary, but working directly in
-the master branch is not recommended unless your project is very small, and you are
+the `master` branch is not recommended unless your project is very small, and you are
 the only person working on it. You can [switch to an existing branch](start-using-git.md#work-on-an-existing-branch),
 if you have one already.
 
-Using your standard tool for copying files (e.g. Finder in Mac OS, or Explorer
-in Windows, or...), put the file into a directory within the GitLab project.
+Using your standard tool for copying files (for example, Finder in macOS, or File Explorer
+in Windows), put the file into a directory within the GitLab project.
 
 Check if your file is actually present in the directory (if you are in Windows,
 use `dir` instead):
 
-```
+```sh
 ls
 ```
 
@@ -46,34 +46,34 @@ You should see the name of the file in the list shown.
 
 Check the status:
 
-```
+```sh
 git status
 ```
 
 Your file's name should appear in red, so `git` took notice of it! Now add it
 to the repository:
 
-```
-git add NAME-OF-YOUR-FILE
+```sh
+git add <name of file>
 ```
 
 Check the status again, your file's name should have turned green:
 
-```
+```sh
 git status
 ```
 
-Commit:
+Commit (save) your file to the repository:
 
-```
+```sh
 git commit -m "DESCRIBE COMMIT IN A FEW WORDS"
 ```
 
-Now you can push (send) your changes (in the branch NAME-OF-BRANCH) to GitLab
+Now you can push (send) your changes (in the branch `<branch name>`) to GitLab
 (the git remote named 'origin'):
 
-```
-git push origin NAME-OF-BRANCH
+```sh
+git push origin <branch name>
 ```
 
 Your image will be added to your branch in your repository in GitLab.

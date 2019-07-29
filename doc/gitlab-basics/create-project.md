@@ -71,7 +71,7 @@ To use a built-in template on the **New project** page:
    - **Preview** button to look at the template source itself.
    - **Use template** button to start creating the project.
 1. Finish creating the project by filling out the project's details. The process is
-   the same as when creating a [blank project](#blank-projects).
+   the same as creating a [blank project](#blank-projects).
 
 TIP: **Tip:**
 You can improve the existing built-in templates or contribute new ones in the
@@ -97,7 +97,7 @@ To use a custom project template on the **New project** page:
    - **Preview** button to look at the template source itself.
    - **Use template** button to start creating the project.
 1. Finish creating the project by filling out the project's details. The process is
-   the same as when creating a [blank project](#blank-projects).
+   the same as creating a [blank project](#blank-projects).
 
 ## Push to create a new project
 
