@@ -1,5 +1,6 @@
 require_relative '../settings'
 require_relative '../object_store_settings'
+require_relative 'protected_paths_parser'
 
 # Default settings
 Settings['ldap'] ||= Settingslogic.new({})
@@ -622,6 +623,10 @@ Settings.rack_attack.git_basic_auth['ip_whitelist'] ||= %w{127.0.0.1}
 Settings.rack_attack.git_basic_auth['maxretry'] ||= 10
 Settings.rack_attack.git_basic_auth['findtime'] ||= 1.minute
 Settings.rack_attack.git_basic_auth['bantime'] ||= 1.hour
+
+configured_protected_paths = Settings['rack_attack']['protected_paths']
+
+Settings.rack_attack['protected_paths'] = ProtectedPathsParser.new(configured_protected_paths).execute
 
 #
 # Gitaly

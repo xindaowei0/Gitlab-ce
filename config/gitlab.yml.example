@@ -999,6 +999,17 @@ production: &base
       #
       # Ban an IP for one hour (3600s) after too many auth attempts
       # bantime: 3600
+    protected_paths: []
+      # '/users/password',
+      # '/users/sign_in',
+      # '/api/v3/session.json',
+      # '/api/v3/session',
+      # '/api/v4/session.json',
+      # '/api/v4/session',
+      # '/users',
+      # '/users/confirmation',
+      # '/unsubscribes/',
+      # '/import/github/personal_access_token'
 
 development:
   <<: *base
