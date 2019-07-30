@@ -45,9 +45,6 @@ describe Gitlab::SidekiqMiddleware::MemoryKiller do
       expect(subject).to receive(:sleep).with(10).ordered
       expect(Process).to receive(:kill).with('SIGKILL', pid).ordered
 
-      expect(Sidekiq.logger)
-        .to receive(:warn).with(class: 'TestWorker', message: anything, pid: pid, signal: anything).at_least(:once)
-
       run
     end
 
@@ -60,6 +57,24 @@ describe Gitlab::SidekiqMiddleware::MemoryKiller do
       expect(Process).to receive(:kill).with('SIGKILL', 0).ordered
 
       run
+    end
+
+    context 'when worker is ProjectCacheWorker' do
+      let(:worker) { ProjectCacheWorker.new }
+
+      before do
+        allow(Process).to receive(:kill)
+      end
+
+      it 'logs the worker name' do
+        expect(Sidekiq.logger)
+          .to receive(:warn).with(class: 'ProjectCacheWorker',
+                                  message: anything,
+                                  pid: pid,
+                                  signal: anything).at_least(:once)
+
+        run
+      end
     end
   end
 
