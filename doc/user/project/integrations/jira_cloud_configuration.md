@@ -9,12 +9,12 @@ below to create one:
    It is important that the user associated with this email address has *write* access
    to projects in Jira.
 
-2. Click **Create API token**.
+1. Click **Create API token**.
+![Create Jira API token](img/jira_api_token_menu.png)
 
-![Jira API token](img/jira_api_token_menu.png)
+1. Click **Copy to clipboard**, or click **View** and write down the new API token.
+![View Jira API token](img/jira_api_token.png)
 
-![Jira API token](img/jira_api_token.png)
+The Jira configuration is complete. You need the newly created API token, and the associated email address to complete the integration of GitLab and Jira.
 
-1. Click **Copy to clipboard**, or click **View** and write down the new API token. It is required when [configuring GitLab](jira.md#configuring-gitlab).
-
-The Jira configuration is complete. You need the newly created token, and the associated email address, when [configuring GitLab](jira.md#configuring-gitlab) in the next section.
+Continue to [configuring GitLab](jira.md#configuring-gitlab).
