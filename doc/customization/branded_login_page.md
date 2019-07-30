@@ -19,7 +19,7 @@ of the logo for your organization.
 
 ![appearance](branded_login_page/appearance.png)
 
-Press the Save button. Your GitLab login page will display the details you
+Save your changes. Your GitLab login page will display the details you
 provided:
 
 ![company_login_page](branded_login_page/custom_sign_in.png)
