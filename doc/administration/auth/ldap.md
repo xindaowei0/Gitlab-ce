@@ -26,6 +26,9 @@ email on the LDAP server can potentially
 [take over any account](#enabling-ldap-sign-in-for-existing-gitlab-users)
 on your GitLab server.
 
+GitLab also assumes that LDAP users have unique email addresses, otherwise it is 
+possible for LDAP users with the same email address to share the same GitLab account.
+
 We recommend against using LDAP integration if your LDAP users are
 allowed to change their 'mail', 'email' or 'userPrincipalName'  attribute on
 the LDAP server.
