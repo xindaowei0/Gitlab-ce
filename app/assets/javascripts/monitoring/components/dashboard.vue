@@ -168,9 +168,6 @@ export default {
       'additionalPanelTypesEnabled',
     ]),
     selectedDashboardText() {
-      console.log('allDashboards', this.allDashboards);
-      console.log('currentDashboard', this.currentDashboard);
-      console.log('dashboardEndpoint', this.dashboardEndpoint);
       return this.currentDashboard || (this.allDashboards[0] && this.allDashboards[0].display_name);
     },
     addingMetricsAvailable() {
