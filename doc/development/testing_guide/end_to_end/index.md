@@ -74,15 +74,15 @@ graph LR
     A1 -.->|1. Triggers an omnibus-gitlab pipeline and wait for it to be done| A2
     B2[<b>`Trigger-qa` stage</b><br />`Trigger:qa-test` job] -.->|2. Triggers a gitlab-qa pipeline and wait for it to be done| A3
 
-subgraph gitlab-ce/ee pipeline
+subgraph "gitlab-ce/ee pipeline"
     A1[<b>`test` stage</b><br />`package-and-qa` job]
     end
 
-subgraph omnibus-gitlab pipeline
+subgraph "omnibus-gitlab pipeline"
     A2[<b>`Trigger-docker` stage</b><br />`Trigger:gitlab-docker` job] -->|once done| B2
     end
 
-subgraph gitlab-qa pipeline
+subgraph "gitlab-qa pipeline"
     A3>QA jobs run] -.->|3. Reports back the pipeline result to the `package-and-qa` job<br />and post the result  on the original commit tested| A1
     end
 </pre>
