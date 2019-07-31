@@ -7,15 +7,15 @@ type: howto
 You can customize the logo that appears in email headers and in the navigation
 bar on pages that are displayed by your GitLab server.
 
-1. Navigate to the **Admin** area and go to the **Appearance** page.
+Navigate to the **Admin** area and go to the **Appearance** page.
 
-1. Locate the **Navigation bar** section on the **Appearance** page.
+Locate the **Navigation bar** section on the **Appearance** page.
 
-1. For the **Header Logo**, choose an image file of the logo for your organization.
+For the **Header Logo**, choose an image file of the logo for your organization.
 
 ![appearance](branded_page_and_email_header/appearance.png)
 
-1. Save your changes. Your GitLab navigation bar will display the custom logo:
+Save your changes. Your GitLab navigation bar will display the custom logo:
 
 ![custom_brand_header](branded_page_and_email_header/custom_brand_header.png)
 

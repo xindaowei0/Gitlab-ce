@@ -13,14 +13,14 @@ By default, the page shows the GitLab logo and description:
 
 To customize the login page:
 
-1. Navigate to the **Admin** area and go to the **Appearance** page.
+Navigate to the **Admin** area and go to the **Appearance** page.
 
-1. Fill in your desired Title and Description. You can also choose an image file
+Fill in your desired Title and Description. You can also choose an image file
 of the logo for your organization.
 
 ![appearance](branded_login_page/appearance.png)
 
-1. Save your changes. Your GitLab login page will display the details you
+Save your changes. Your GitLab login page will display the details you
 provided:
 
 ![company_login_page](branded_login_page/custom_sign_in.png)

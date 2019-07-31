@@ -11,14 +11,14 @@ type: howto
 You can customize the favicon (the icon displayed in your web browser's
 address bar and web page tabs) for your GitLab server.
 
-1. Navigate to the **Admin** area and go to the **Appearance** page.
+Navigate to the **Admin** area and go to the **Appearance** page.
 
-1. Locate the **Favicon** section on the **Appearance** page and upload an image
+Locate the **Favicon** section on the **Appearance** page and upload an image
 file of your favicon.
 
 ![appearance](favicon/appearance.png)
 
-1. Save your changes. Your new favicon will be shown in the browser. The main
+Save your changes. Your new favicon will be shown in the browser. The main
 favicon as well as the CI status icons will show the custom icon:
 
 ![custom_favicon](favicon/custom_favicon.png)

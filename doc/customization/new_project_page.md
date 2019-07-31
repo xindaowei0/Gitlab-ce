@@ -12,15 +12,15 @@ By default, the new project page shows a sidebar with general information:
 
 To customize the information in the sidebar:
 
-1. Navigate to the **Admin** area and go to the **Appearance** page.
+Navigate to the **Admin** area and go to the **Appearance** page.
 
-1. Locate the **New project pages** section on the **Appearance** page.
+Locate the **New project pages** section on the **Appearance** page.
 
-1. Fill in your new project project guidelines:
+Fill in your new project project guidelines:
 
 ![](new_project_page/appearance_settings.png)
 
-1. Save the page. Your new project page will show the customized guidelines in
+Save the page. Your new project page will show the customized guidelines in
 the sidebar, below the general information:
 
 ![](new_project_page/custom_new_project_page.png)
