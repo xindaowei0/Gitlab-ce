@@ -287,7 +287,7 @@ Check specific punctuation rules for [list items](#list-items) below.
   that are in backticks, or similar.
 - Always leave a blank line before and after a list.
 - Begin a line with spaces (not tabs) to denote a subitem.
-- To [nest subitems/sublists](#sublists):
+- To create [nest subitems/sublists](#sublists):
   - use two spaces if nested under an unordered list.
   - use three spaces if nested under an ordered list.
 - To nest code blocks, quotes, notes and images, indent them the same as subitems (above).
@@ -312,7 +312,7 @@ Check specific punctuation rules for [list items](#list-items) below.
 **Markup:**
 
 - Use dashes (`-`) for unordered lists instead of asterisks (`*`).
-- Use the number one (`1.`) for each item in an ordered list.
+- Prefix `1.` to each item in an ordered list.
   When rendered, the list items will appear with sequential numbering automatically.
 
 **Punctuation:**
@@ -367,7 +367,7 @@ In unordered lists (using `-`), this means two spaces.
 
 Examples:
 
-````md
+~~~md
 - Unordered list item 1
 
   A line nested using 2 spaces to align with the `U` above.
@@ -386,12 +386,12 @@ Examples:
 - Unordered list item 4
 
   ![an image that will nest inside list item 4](image.png)
-````
+~~~
 
 In the case of ordered lists (starting with `1.`) use three spaces to align with the
 first character of the list
 
-````md
+~~~md
 1. Ordered list item 1
 
    A line nested using 3 spaces to align with the `O` above.
@@ -410,7 +410,7 @@ first character of the list
 1. Ordered list item 4
 
    ![an image that will nest inside list item 4](image.png)
-````
+~~~
 
 ## Quotes
 
