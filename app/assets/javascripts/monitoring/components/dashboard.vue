@@ -170,6 +170,7 @@ export default {
     selectedDashboardText() {
       console.log('allDashboards', this.allDashboards);
       console.log('currentDashboard', this.currentDashboard);
+      console.log('dashboardEndpoint', this.dashboardEndpoint);
       return this.currentDashboard || (this.allDashboards[0] && this.allDashboards[0].display_name);
     },
     addingMetricsAvailable() {
@@ -245,11 +246,12 @@ export default {
       return Object.values(this.getGraphAlerts(queries));
     },
     generateLink(group, title, yLabel) {
-      console.log('currentDashboard', this.currentDashboard);
+      const dashboard = this.currentDashboard || this.allDashboards[0].path;
+      console.log('dashboard', dashboard);
       console.log('group', group);
       console.log('title', title);
       console.log('y_label', yLabel);
-      return `${this.currentDashboard}.${group}.${title}.${yLabel}`;
+      return `${dashboard}.${group}.${title}.${yLabel}`;
     },
     // TODO: END
     hideAddMetricModal() {
