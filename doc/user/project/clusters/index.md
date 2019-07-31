@@ -620,8 +620,10 @@ use an A record. If your external endpoint is a hostname, use a CNAME record.
 
 ## Deploying to a Kubernetes cluster
 
-A Kubernetes cluster can be the destination for a deployment job using special
-[deployment variables](#deployment-variables).
+A Kubernetes cluster can be the destination for a deployment job using:
+
+- Special [deployment variables](#deployment-variables).
+- Features of the `kubectl` command executed in the pipelines.
 
 ### Deployment variables
 
