@@ -225,6 +225,10 @@ class MergeRequestWidgetEntity < IssuableEntity
     widget_project_json_merge_request_path(merge_request.target_project, merge_request, format: :json)
   end
 
+  expose :merge_request_cached_widget_path do |merge_request|
+    cached_widget_project_json_merge_request_path(merge_request.target_project, merge_request, format: :json)
+  end
+
   expose :ci_environments_status_path do |merge_request|
     ci_environments_status_project_merge_request_path(merge_request.project, merge_request)
   end

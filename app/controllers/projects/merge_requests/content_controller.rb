@@ -14,8 +14,19 @@ class Projects::MergeRequests::ContentController < Projects::MergeRequests::Appl
       format.json do
         Gitlab::PollingInterval.set_header(response, interval: 10_000)
 
-        serializer = MergeRequestSerializer.new(current_user: current_user, project: merge_request.project)
-        render json: serializer.represent(merge_request, serializer: 'widget')
+        serializer = BaseSerializer.new(current_user: current_user, project: merge_request.project)
+        render json: serializer.represent(merge_request, {}, MergeRequestPollWidgetEntity)
+      end
+    end
+  end
+
+  def cached_widget
+    respond_to do |format|
+      format.json do
+        Gitlab::PollingInterval.set_header(response, interval: 10_000)
+
+        serializer = BaseSerializer.new(project: merge_request.project)
+        render json: serializer.represent(merge_request, {}, MergeRequestPollCachedWidgetEntity)
       end
     end
   end
