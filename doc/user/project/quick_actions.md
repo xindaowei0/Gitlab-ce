@@ -70,6 +70,15 @@ Many quick actions require a parameter, for example: username, milestone, and
 label. [Autocomplete characters](autocomplete_characters.md) can make it easier
 to enter a parameter, compared to selecting items from a list.
 
+When passing the parameter without autcomplete, it must be in double
+quotes unless it contains only:
+
+1. ASCII letters.
+2. Numerals.
+3. Underscore, hyphen, question mark, dot, and ampersand.
+
+Autocomplete handles this automatically.
+
 ## Quick actions for commit messages
 
 The following quick actions are applicable for commit messages:
