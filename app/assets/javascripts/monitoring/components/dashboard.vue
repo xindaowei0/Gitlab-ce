@@ -12,7 +12,7 @@ import { mapActions, mapState } from 'vuex';
 import { s__ } from '~/locale';
 import Icon from '~/vue_shared/components/icon.vue';
 import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
-import { getParameterValues } from '~/lib/utils/url_utility';
+import { getParameterValues, mergeUrlParams } from '~/lib/utils/url_utility';
 import invalidUrl from '~/lib/utils/invalid_url';
 import MonitorAreaChart from './charts/area.vue';
 import MonitorSingleStatChart from './charts/single_stat.vue';
@@ -247,11 +247,14 @@ export default {
     },
     generateLink(group, title, yLabel) {
       const dashboard = this.currentDashboard || this.allDashboards[0].path;
-      console.log('dashboard', dashboard);
-      console.log('group', group);
-      console.log('title', title);
-      console.log('y_label', yLabel);
-      return `${dashboard}.${group}.${title}.${yLabel}`;
+      const params = {
+        dashboard,
+        group,
+        title,
+        y_label: yLabel,
+      };
+      const url = mergeUrlParams(params, window.location.href);
+      return url;
     },
     // TODO: END
     hideAddMetricModal() {
