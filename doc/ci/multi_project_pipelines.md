@@ -173,7 +173,7 @@ within the context of all downstream builds.
 
 NOTE: **Tip:**
 Upstream pipelines take precedence over downstream ones. If there are two
-variables with the same name defined in both upstream and downstream projects
+variables with the same name defined in both upstream and downstream projects,
 the ones defined in the upstream project will take precedence.
 
 ### Limitations
