@@ -32,7 +32,7 @@ SAST supports the following official analyzers:
 - [PMD Apex](https://gitlab.com/gitlab-org/security-products/analyzers/pmd-apex)
 
 In order to use these analyzers please use the below values for the `SAST_DEFAULT_ANALYZERS` keyword:
-
+ 
 - Bandit: `bandit`
 - Brakeman: `brakeman`
 - ESLint (Javascript): `eslint`
