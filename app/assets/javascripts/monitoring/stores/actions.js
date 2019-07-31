@@ -173,8 +173,12 @@ export const fetchPrometheusMetrics = ({ state, commit, dispatch }, params) => {
 
   const promises = [];
   state.groups.forEach(group => {
+    // console.log('group', group);
     group.panels.forEach(panel => {
+      // console.log('panel', panel);
       panel.metrics.forEach(metric => {
+        // console.log('metric', metric);
+        // console.log('ids', group.group, panel.title, panel.y_label, metric.label);
         promises.push(dispatch('fetchPrometheusMetric', { metric, params }));
       });
     });

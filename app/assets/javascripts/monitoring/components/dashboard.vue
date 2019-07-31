@@ -11,6 +11,7 @@ import _ from 'underscore';
 import { mapActions, mapState } from 'vuex';
 import { s__ } from '~/locale';
 import Icon from '~/vue_shared/components/icon.vue';
+import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
 import { getParameterValues } from '~/lib/utils/url_utility';
 import invalidUrl from '~/lib/utils/invalid_url';
 import MonitorAreaChart from './charts/area.vue';
@@ -25,6 +26,7 @@ let sidebarMutationObserver;
 
 export default {
   components: {
+    ClipboardButton,
     MonitorAreaChart,
     MonitorSingleStatChart,
     PanelType,
@@ -166,6 +168,8 @@ export default {
       'additionalPanelTypesEnabled',
     ]),
     selectedDashboardText() {
+      console.log('allDashboards', this.allDashboards);
+      console.log('currentDashboard', this.currentDashboard);
       return this.currentDashboard || (this.allDashboards[0] && this.allDashboards[0].display_name);
     },
     addingMetricsAvailable() {
@@ -239,6 +243,13 @@ export default {
     },
     getGraphAlertValues(queries) {
       return Object.values(this.getGraphAlerts(queries));
+    },
+    generateLink(group, title, yLabel) {
+      console.log('currentDashboard', this.currentDashboard);
+      console.log('group', group);
+      console.log('title', title);
+      console.log('y_label', yLabel);
+      return `${this.currentDashboard}.${group}.${title}.${yLabel}`;
     },
     // TODO: END
     hideAddMetricModal() {
@@ -413,7 +424,6 @@ export default {
                 @setAlerts="setAlerts"
               />
               <gl-dropdown
-                v-if="alertWidgetAvailable"
                 v-gl-tooltip
                 class="mx-2"
                 toggle-class="btn btn-transparent border-0"
@@ -424,6 +434,13 @@ export default {
                 <template slot="button-content">
                   <icon name="ellipsis_v" class="text-secondary" />
                 </template>
+                <gl-dropdown-item>
+                  <clipboard-button
+                    :text="generateLink(groupData.group, graphData.title, graphData.y_label)"
+                    :title="__('Copy chart link to clipboard')"
+                    class="btn btn-default"
+                  />
+                </gl-dropdown-item>
                 <gl-dropdown-item
                   v-if="alertWidgetAvailable"
                   v-gl-modal="`alert-modal-${index}-${graphIndex}`"
