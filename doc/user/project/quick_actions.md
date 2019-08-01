@@ -70,8 +70,8 @@ Many quick actions require a parameter, for example: username, milestone, and
 label. [Autocomplete characters](autocomplete_characters.md) can make it easier
 to enter a parameter, compared to selecting items from a list.
 
-When passing the parameter without autcomplete, it must be in double
-quotes unless it contains only:
+If you manually enter a parameter, it must be enclosed in double quotation
+marks (`"`), unless it contains only:
 
 1. ASCII letters.
 2. Numerals.
