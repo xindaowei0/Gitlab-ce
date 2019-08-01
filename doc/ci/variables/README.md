@@ -481,9 +481,10 @@ Below you can find supported syntax reference:
 
 1. Equality matching using a string
 
-    > Example: `$VARIABLE == "some value"`
-
-    > Example: `$VARIABLE != "some value"` (introduced in GitLab 11.11)
+    > Examples:
+    >
+    > - `$VARIABLE == "some value"`
+    > - `$VARIABLE != "some value"` (introduced in GitLab 11.11)
 
     You can use equality operator `==` or `!=` to compare a variable content to a
     string. We support both, double quotes and single quotes to define a string
@@ -492,9 +493,10 @@ Below you can find supported syntax reference:
 
 1. Checking for an undefined value
 
-    > Example: `$VARIABLE == null`
-
-    > Example: `$VARIABLE != null` (introduced in GitLab 11.11)
+    > Examples:
+    >
+    > - `$VARIABLE == null`
+    > - `$VARIABLE != null` (introduced in GitLab 11.11)
 
     It sometimes happens that you want to check whether a variable is defined
     or not. To do that, you can compare a variable to `null` keyword, like
@@ -503,9 +505,10 @@ Below you can find supported syntax reference:
 
 1. Checking for an empty variable
 
-    > Example: `$VARIABLE == ""`
-
-    > Example: `$VARIABLE != ""` (introduced in GitLab 11.11)
+    > Examples:
+    >
+    > - `$VARIABLE == ""`
+    > - `$VARIABLE != ""` (introduced in GitLab 11.11)
 
     If you want to check whether a variable is defined, but is empty, you can
     simply compare it against an empty string, like `$VAR == ''` or non-empty
@@ -513,9 +516,10 @@ Below you can find supported syntax reference:
 
 1. Comparing two variables
 
-    > Example: `$VARIABLE_1 == $VARIABLE_2`
-
-    > Example: `$VARIABLE_1 != $VARIABLE_2` (introduced in GitLab 11.11)
+    > Examples
+    >
+    > - `$VARIABLE_1 == $VARIABLE_2`
+    > - `$VARIABLE_1 != $VARIABLE_2` (introduced in GitLab 11.11)
 
     It is possible to compare two variables. This is going to compare values
     of these variables.
@@ -533,9 +537,10 @@ Below you can find supported syntax reference:
 
 1. Pattern matching (introduced in GitLab 11.0)
 
-    > Example: `$VARIABLE =~ /^content.*/`
-
-    > Example: `$VARIABLE_1 !~ /^content.*/` (introduced in GitLab 11.11)
+   > Examples:
+   >
+   > - `$VARIABLE =~ /^content.*/`
+   > - `$VARIABLE_1 !~ /^content.*/` (introduced in GitLab 11.11)
 
     It is possible perform pattern matching against a variable and regular
     expression. Expression like this evaluates to truth if matches are found
@@ -546,11 +551,11 @@ Below you can find supported syntax reference:
 
 1. Conjunction / Disjunction ([introduced](https://gitlab.com/gitlab-org/gitlab-ce/merge_requests/27925) in GitLab 12.0)
 
-    > Example: `$VARIABLE1 =~ /^content.*/ && $VARIABLE2 == "something"`
-
-    > Example: `$VARIABLE1 =~ /^content.*/ && $VARIABLE2 =~ /thing$/ && $VARIABLE3`
-
-    > Example: `$VARIABLE1 =~ /^content.*/ || $VARIABLE2 =~ /thing$/ && $VARIABLE3`
+    > Examples:
+    >
+    > - `$VARIABLE1 =~ /^content.*/ && $VARIABLE2 == "something"`
+    > - `$VARIABLE1 =~ /^content.*/ && $VARIABLE2 =~ /thing$/ && $VARIABLE3`
+    > - `$VARIABLE1 =~ /^content.*/ || $VARIABLE2 =~ /thing$/ && $VARIABLE3`
 
     It is possible to join multiple conditions using `&&` or `||`. Any of the otherwise
     supported syntax may be used in a conjunctive or disjunctive statement.
