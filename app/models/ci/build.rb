@@ -421,7 +421,7 @@ module Ci
     end
 
     def timeout
-      options[:yaml_timeout] || project.build_timeout
+      options[:job_timeout] || project.build_timeout
     end
 
     def triggered_by?(current_user)

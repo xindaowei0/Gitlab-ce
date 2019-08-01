@@ -1762,7 +1762,7 @@ Possible values for `when` are:
 
 ### timeout
 
-`timeout` allows you to configure a build timeout specifically per given item.
+`timeout` allows you to configure a timeout (in seconds) for a specific job.
 
 A simple example:
 

@@ -1958,9 +1958,7 @@ describe Ci::Build do
 
         context 'when some build-specific timeout was provided' do
           let(:build) do
-            create(:ci_build, pipeline: pipeline, additional_options: {
-              yaml_timeout: 3
-            })
+            create(:ci_build, pipeline: pipeline, options: { job_timeout: 3 })
           end
 
           it 'returns build-specific timeout' do

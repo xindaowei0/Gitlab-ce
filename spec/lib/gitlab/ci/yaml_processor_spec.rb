@@ -1055,24 +1055,21 @@ module Gitlab
         end
 
         let(:processor) { Gitlab::Ci::YamlProcessor.new(YAML.dump(config)) }
-
-        let(:builds) do
-          processor.pipeline_stage_builds('deploy', pipeline(ref: 'master'))
-        end
+        let(:builds) { processor.stage_builds_attributes('deploy') }
 
         context 'when no timeout was provided' do
           let(:timeout) {}
 
-          it 'does not return yaml_timeout' do
+          it 'does not include job_timeout' do
             expect(builds.size).to eq(1)
-            expect(builds.first[:options]).not_to include(:yaml_timeout)
+            expect(builds.first[:options]).not_to include(:job_timeout)
           end
         end
 
         context 'when an invalid timeout was provided' do
           let(:timeout) { 'snow' }
 
-          it 'returns provided yaml_tiemout' do
+          it 'raises an error for invalid number' do
             expect { builds }.to raise_error('jobs:deploy_to_production timeout is not a number')
           end
         end
@@ -1080,9 +1077,9 @@ module Gitlab
         context 'when some valid timeout was provided' do
           let(:timeout) { 3 }
 
-          it 'returns provided yaml_tiemout' do
+          it 'returns provided timeout value' do
             expect(builds.size).to eq(1)
-            expect(builds.first[:options]).to include(yaml_timeout: 3)
+            expect(builds.first[:options]).to include(job_timeout: 3)
           end
         end
       end

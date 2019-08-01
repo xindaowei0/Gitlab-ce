@@ -591,35 +591,33 @@ describe Ci::CreatePipelineService do
       end
     end
 
-    context 'when builds with no custom timeouts are configured (thus inherit them from their project)' do
-      set(:project) { create(:project, :repository, build_timeout: 1337) }
+    context 'with environment' do
+      context 'when builds with no custom timeouts are configured' do
+        before do
+          config = YAML.dump(rspec: { script: 'rspec' })
+          stub_ci_pipeline_yaml_file(config)
+        end
 
-      before do
-        config = YAML.dump(rspec: { script: 'rspec' })
-        stub_ci_pipeline_yaml_file(config)
+        it 'correctly creates builds inheriting timeout values from their project' do
+          pipeline = execute_service
+
+          expect(pipeline).to be_persisted
+          expect(pipeline.builds.find_by(name: 'rspec').timeout).to eq 3600
+        end
       end
 
-      it 'correctly creates builds inheriting timeout values from their project' do
-        pipeline = execute_service
+      context 'when builds with custom timeouts are configured' do
+        before do
+          config = YAML.dump(rspec: { script: 'rspec', timeout: 123 })
+          stub_ci_pipeline_yaml_file(config)
+        end
 
-        expect(pipeline).to be_persisted
-        expect(pipeline.builds.find_by(name: 'rspec').timeout).to eq 1337
-      end
-    end
+        it 'correctly creates builds with custom timeout value configured' do
+          pipeline = execute_service
 
-    context 'when builds with custom timeouts are configured' do
-      set(:project) { create(:project, :repository, build_timeout: 1337) }
-
-      before do
-        config = YAML.dump(rspec: { script: 'rspec', timeout: 666 })
-        stub_ci_pipeline_yaml_file(config)
-      end
-
-      it 'correctly creates builds with custom timeout value configured' do
-        pipeline = execute_service
-
-        expect(pipeline).to be_persisted
-        expect(pipeline.builds.find_by(name: 'rspec').timeout).to eq 666
+          expect(pipeline).to be_persisted
+          expect(pipeline.builds.find_by(name: 'rspec').timeout).to eq 123
+        end
       end
     end
 
