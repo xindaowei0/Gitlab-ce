@@ -580,7 +580,7 @@ nicely on different mobile devices.
   ```
 
   ```md
-  [Markdown code](index.md)
+  [Markdown code example](example.md)
   ```
 
   ```text
