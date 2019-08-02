@@ -44,6 +44,7 @@ module Hamlit
       end
     end
 
+    register :securejavascript, SecureJavascript
     register :secure_javascript, SecureJavascript
   end
 end

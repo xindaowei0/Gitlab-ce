@@ -4,7 +4,7 @@
 - content_for :page_specific_javascripts do
   - if snippets_upload_path
     -# haml-lint:disable InlineJavaScript
-    :secure_javascript
+    :securejavascript
       window.uploads_path = "#{snippets_upload_path}";
 
 = render template: "layouts/application"

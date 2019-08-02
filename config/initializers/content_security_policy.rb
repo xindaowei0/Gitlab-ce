@@ -1,5 +1,9 @@
 # frozen_string_literal: true
 
+# This register the HAML filter, which is needed by gettext to work.
+# The Hamlit filter is used by Rails.
+::Haml::Filters::SecureJavascript
+
 if Settings.gitlab.content_security_policy_enabled
   Rails.application.config.content_security_policy do |policy|
     loader = ::Gitlab::ContentSecurityPolicy::ConfigLoader.new

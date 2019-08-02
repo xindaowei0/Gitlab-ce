@@ -8,7 +8,7 @@
   - project = @target_project || @project
   - if current_user
     -# haml-lint:disable InlineJavaScript
-    :secure_javascript
+    :securejavascript
       window.uploads_path = "#{project_uploads_path(project)}";
 
 = render template: "layouts/application"
