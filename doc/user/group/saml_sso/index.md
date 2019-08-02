@@ -47,6 +47,17 @@ When SSO is being enforced, groups can enable an additional level of protection 
 
 Without group managed accounts, users can link their SAML identity with any existing user on the instance. With group managed accounts enabled, users are required to create a new, dedicated user linked to the group. The notification email address associated with the user is locked to the email address received from the configured identity provider.
 
+When this option is enabled:
+
+- All existing and new users in the group will be required to log in via the SSO URL associated with the group.
+- On successfully authenticating, GitLab will prompt the user to create a new, dedicated account using the email address received from the configured identity provider.
+- After the group managed account has been created, group activity will require the use of this user account.
+
+Since use of the group managed account requires the use of SSO, users of group managed accounts will lose access to these accounts when they are no longer able to authenticate with the connected identity provider. In the case of an offboarded employee who has been removed from your identity provider:
+
+- The user will be unable to access the group (their credentials will no longer work on the identity provider when prompted to SSO)
+- Contributions in the group (e.g. issues, merge requests) will remain intact
+
 ### NameID
 
 GitLab.com uses the SAML NameID to identify users. The NameID element:
