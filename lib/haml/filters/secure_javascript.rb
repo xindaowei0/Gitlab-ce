@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 module Haml
   module Filters
     module SecureJavascript
@@ -6,10 +8,8 @@ module Haml
       def render_with_options(*args)
         javascript = Javascript.render_with_options(*args)
 
-        if nonce
-          javascript.sub(/\A<script([^>]*)>/, "<script\\1 nonce='#{nonce}'>")
-        else
-          javascript
+        javascript.tap do
+          javascript.sub!(/\A<script([^>]*)>/, "<script\\1 nonce='#{nonce}'>") if nonce
         end
       end
 

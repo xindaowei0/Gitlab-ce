@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# This register the HAML filter, which is needed by gettext to work.
+# This registers the HAML filter, which is needed by gettext to work.
 # The Hamlit filter is used by Rails.
 ::Haml::Filters::SecureJavascript
 
