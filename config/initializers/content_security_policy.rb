@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 # This registers the HAML filter, which is needed by gettext to work.
-# The Hamlit filter is used by Rails.
+# Hamlit is used by Rails. gettext can use Hamlit but the output
+# results appear to be incomplete.
 ::Haml::Filters::SecureJavascript # rubocop:disable Lint/Void
 
 if Settings.gitlab.content_security_policy_enabled
