@@ -43,10 +43,16 @@ class CommitStatus < ApplicationRecord
   scope :after_stage, -> (index) { where('stage_idx > ?', index) }
   scope :processables, -> { where(type: %w[Ci::Build Ci::Bridge]) }
 
+  scope :for_stage_idx, ->(stage_idx) { where(stage_idx: stage_idx) } 
+
   scope :with_needs, -> (names = nil) do
     needs = Ci::BuildNeed.scoped_build.select(1)
     needs = needs.where(name: names) if names
     where('EXISTS (?)', needs).preload(:needs)
+  end
+
+  scope :without_needs, -> do
+    where('NOT EXISTS (?)', Ci::BuildNeed.scoped_build.select(1))
   end
 
   # We use `CommitStatusEnums.failure_reasons` here so that EE can more easily
@@ -142,6 +148,20 @@ class CommitStatus < ApplicationRecord
           .new(project, nil).execute(self)
       end
       # rubocop: enable CodeReuse/ServiceClass
+    end
+  end
+
+  class << self
+    def status_for_prior_stages(index)
+      where('stage_idx < ?', index).latest.status || 'success'
+    end
+
+    def status_for_build_names(names)
+      where(name: names).latest.status || 'success'
+    end
+
+    def stages_indexes
+      order(:stage_idx).pluck(Arel.sql('DISTINCT stage_idx'))
     end
   end
 
