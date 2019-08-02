@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-if Settings.gitlab.content_security_policy.enabled
+if Settings.gitlab.content_security_policy_enabled
   Rails.application.config.content_security_policy do |policy|
     loader = ::Gitlab::ContentSecurityPolicy::ConfigLoader.new
     loader.load(policy)
