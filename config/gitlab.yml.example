@@ -54,7 +54,7 @@ production: &base
       directives:
         base_uri:
         child_src:
-        connect_src: "'self' http://localhost:3808 ws://localhost:3808 wss://gitlab.com https://sentry.gitlab.net https://customers.gitlab.com"
+        connect_src: "'self' http://localhost:3808 ws://localhost:3808 wss://localhost:3000"
         default_src: "'self'"
         font_src:
         form_action:
