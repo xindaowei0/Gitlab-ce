@@ -2,7 +2,7 @@
 
 # This registers the HAML filter, which is needed by gettext to work.
 # The Hamlit filter is used by Rails.
-::Haml::Filters::SecureJavascript
+::Haml::Filters::SecureJavascript # rubocop:disable Lint/Void
 
 if Settings.gitlab.content_security_policy_enabled
   Rails.application.config.content_security_policy do |policy|
