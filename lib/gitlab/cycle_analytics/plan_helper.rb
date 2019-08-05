@@ -8,6 +8,7 @@ module Gitlab
           .join(projects_table).on(issue_table[:project_id].eq(projects_table[:id]))
           .join(routes_table).on(projects_table[:namespace_id].eq(routes_table[:source_id]))
           .project(issue_table[:project_id].as("project_id"))
+          .project(projects_table[:path].as("project_path"))
           .where(issue_table[:project_id].in(project_ids))
           .where(routes_table[:source_type].eq('Namespace'))
         query = add_conditions_to_query(query)

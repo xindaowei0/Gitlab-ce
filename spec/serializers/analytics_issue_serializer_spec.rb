@@ -17,7 +17,7 @@ describe AnalyticsIssueSerializer do
       id: "1",
       created_at: "2016-11-12 15:04:02.948604",
       author: user,
-      name: project.name,
+      project_path: project.path,
       path: project.namespace
     }
   end
