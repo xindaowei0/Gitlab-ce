@@ -75,7 +75,6 @@ The following metrics and visualizations are available on a project or group lev
 
 Users can retrieve six months of data when they deploy Cycle Analytics for the first time.
 
-The charts are updated every [x] hours with jobs triggered at [x] UTC.
 
 To retrieve data for a different time span:
 
