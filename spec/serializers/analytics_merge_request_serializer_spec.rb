@@ -8,7 +8,7 @@ describe AnalyticsMergeRequestSerializer do
   end
 
   let(:user) { create(:user) }
-  let(:project) { create(:project) }
+  let(:project) { create(:project, name: 'my project') }
   let(:resource) do
     {
       total_time: "172802.724419",
@@ -19,7 +19,7 @@ describe AnalyticsMergeRequestSerializer do
       created_at: "2016-11-12 15:04:02.948604",
       author: user,
       project_path: project.path,
-      path: project.namespace
+      namespace_path: project.namespace
     }
   end
 

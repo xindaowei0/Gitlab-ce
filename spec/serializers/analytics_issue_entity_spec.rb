@@ -11,11 +11,11 @@ describe AnalyticsIssueEntity do
       created_at: "2016-11-12 15:04:02.948604",
       author: user,
       project_path: project.path,
-      path: project.namespace
+      namespace_path: project.namespace
     }
   end
 
-  let(:project) { create(:project) }
+  let(:project) { create(:project, name: 'my project') }
   let(:request) { EntityRequest.new(entity: :merge_request) }
 
   let(:entity) do

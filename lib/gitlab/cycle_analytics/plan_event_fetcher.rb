@@ -10,8 +10,7 @@ module Gitlab
                         issue_table[:iid],
                         issue_table[:id],
                         issue_table[:created_at],
-                        issue_table[:author_id],
-                        routes_table[:path]]
+                        issue_table[:author_id]]
 
         super(*args)
       end
