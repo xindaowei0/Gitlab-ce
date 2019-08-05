@@ -27,7 +27,15 @@ module Gitlab
 
           klass = target_parent.is_a?(Namespace) ? NamespaceFileUploader : FileUploader
           moved = klass.copy_to(file, target_parent)
-          moved.markdown_link
+
+          new_markdown = moved.markdown_link
+
+          # Prevents rewritting plain image or video markdown links as embedded
+          if embedded?(markdown)
+            new_markdown
+          else
+            new_markdown.sub(/\A!/, "")
+          end
         end
       end
 
@@ -41,6 +49,10 @@ module Gitlab
         end
 
         referenced_files.compact.select(&:exists?)
+      end
+
+      def embedded?(markdown)
+        markdown.starts_with?("!")
       end
 
       private
