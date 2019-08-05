@@ -51,7 +51,7 @@ The following metrics and visualizations are available on a project or group lev
     - Number of LOCs per commit
     - Number of files touched 
     
-- **A scatterplot with a moving median **
+- **A scatterplot with a moving median**
   - Users can see trends with specific MRs or 30 day moving median for any of the below metrics:
     - Time to Merge
     - Time from First Commit until First Comment
@@ -60,7 +60,7 @@ The following metrics and visualizations are available on a project or group lev
     - Number of commits per MR
     - Number of LOCs per commit
     - Number of files touched 
-    - 
+
 - **A table showing a list of merge requests with their respective times and size metrics**
   - Users can sort by:
     - Time to Merge
