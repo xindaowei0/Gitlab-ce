@@ -1,5 +1,5 @@
 ---
-title: Fix bug with wrong url params
+title: Fix bug with passing project name instead of project path into url what was resulting with error
 merge_request: 31471
 author:
 type: fixed
