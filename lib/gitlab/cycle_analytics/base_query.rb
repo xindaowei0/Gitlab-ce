@@ -20,15 +20,20 @@ module Gitlab
           .join(routes_table).on(projects_table[:namespace_id].eq(routes_table[:source_id]))
           .project(issue_table[:project_id].as("project_id"))
           .project(projects_table[:path].as("project_path"))
-          .where(issue_table[:project_id].in(project_ids))
-          .where(routes_table[:source_type].eq('Namespace'))
-          .where(issue_table[:created_at].gteq(options[:from]))
+
+        query = limit_query(query, project_ids)
 
         # Load merge_requests
 
         query = load_merge_requests(query)
 
         query
+      end
+
+      def limit_query(query, project_ids)
+        query.where(issue_table[:project_id].in(project_ids))
+          .where(routes_table[:source_type].eq('Namespace'))
+          .where(issue_table[:created_at].gteq(options[:from]))
       end
 
       def load_merge_requests(query)
