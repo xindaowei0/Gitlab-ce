@@ -78,7 +78,8 @@ Users can retrieve six months of data when they deploy Cycle Analytics for the f
 
 To retrieve data for a different time span:
 
-<then add the steps here>
+1. Open terminal
+2. Run `MERGED_AT_AFTER = YOUR_DATE_HERE rake gitlab:productivity_analytics:recalc` while in gitlab  directory.
 
 ## Permissions
 
