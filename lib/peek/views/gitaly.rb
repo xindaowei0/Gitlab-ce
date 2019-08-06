@@ -3,6 +3,21 @@
 module Peek
   module Views
     class Gitaly < DetailedView
+      def self.thresholds
+        @thresholds ||= {
+          production: {
+            calls: 30,
+            duration: 1,
+            individual_call: 0.5
+          },
+          development: {
+            calls: 30,
+            duration: 1,
+            individual_call: 0.5
+          }
+        }[Rails.env.to_sym]
+      end
+
       private
 
       def duration

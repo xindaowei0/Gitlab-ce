@@ -3,6 +3,21 @@
 module Peek
   module Views
     class ActiveRecord < DetailedView
+      def self.thresholds
+        @thresholds ||= {
+          production: {
+            calls: 100,
+            duration: 15,
+            individual_call: 5
+          },
+          development: {
+            calls: 100,
+            duration: 3,
+            individual_call: 1
+          }
+        }[Rails.env.to_sym]
+      end
+
       private
 
       def setup_subscribers
