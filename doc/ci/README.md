@@ -53,7 +53,7 @@ the following documents:
 - [GitLab CI/CD basic workflow](introduction/index.md#basic-cicd-workflow).
 - [Step-by-step guide for writing `.gitlab-ci.yml` for the first time](../user/project/pages/getting_started_part_four.md).
 
-If you're coming over from Jenkins, you can also check out our handy [reference](jenkins/README.md)
+If you're coming over from Jenkins, you can also check out our handy [reference](jenkins/index.md)
 for converting your pipelines.
 
 You can also get started by using one of the
