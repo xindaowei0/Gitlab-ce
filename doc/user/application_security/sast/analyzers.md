@@ -17,19 +17,19 @@ This is achieved by implementing the [common API](https://gitlab.com/gitlab-org/
 
 SAST supports the following official analyzers:
 
-- [Bandit](https://gitlab.com/gitlab-org/security-products/analyzers/bandit): `bandit`
-- [Brakeman](https://gitlab.com/gitlab-org/security-products/analyzers/brakeman): `brakeman`
-- [ESLint (Javascript)](https://gitlab.com/gitlab-org/security-products/analyzers/eslint): `eslint`
-- [SpotBugs with the Find Sec Bugs plugin (Ant, Gradle and wrapper, Grails, Maven and wrapper, SBT)](https://gitlab.com/gitlab-org/security-products/analyzers/spotbugs): `spotbugs`
-- [Flawfinder](https://gitlab.com/gitlab-org/security-products/analyzers/flawfinder): `flawfinder`
-- [Gosec](https://gitlab.com/gitlab-org/security-products/analyzers/gosec): `gosec`
-- [NodeJsScan](https://gitlab.com/gitlab-org/security-products/analyzers/nodejs-scan): `nodejs-scan`
-- [PHP CS security-audit](https://gitlab.com/gitlab-org/security-products/analyzers/phpcs-security-audit): `phpcs-security-audit`
-- [Secrets (Gitleaks, TruffleHog & Diffence secret detectors)](https://gitlab.com/gitlab-org/security-products/analyzers/secrets): `secrets`
-- [Security Code Scan (.NET)](https://gitlab.com/gitlab-org/security-products/analyzers/security-code-scan): `security-code-scan`
-- [TSLint (Typescript)](https://gitlab.com/gitlab-org/security-products/analyzers/tslint): `tslint`
-- [Sobelow (Elixir Phoenix)](https://gitlab.com/gitlab-org/security-products/analyzers/sobelow): `sobelow`
-- [PMD Apex](https://gitlab.com/gitlab-org/security-products/analyzers/pmd-apex): `pmd-apex`
+- [`bandit`](https://gitlab.com/gitlab-org/security-products/analyzers/bandit) (Bandit)
+- [`brakeman`](https://gitlab.com/gitlab-org/security-products/analyzers/brakeman) (Brakeman)
+- [`eslint`](https://gitlab.com/gitlab-org/security-products/analyzers/eslint) (ESLint (Javascript))
+- [`flawfinder`](https://gitlab.com/gitlab-org/security-products/analyzers/flawfinder) (Flawfinder)
+- [`gosec`](https://gitlab.com/gitlab-org/security-products/analyzers/gosec) (Gosec)
+- [`nodejs-scan`](https://gitlab.com/gitlab-org/security-products/analyzers/nodejs-scan) (NodeJsScan)
+- [`phpcs-security-audit`](https://gitlab.com/gitlab-org/security-products/analyzers/phpcs-security-audit) (PHP CS security-audit)
+- [`pmd-apex`](https://gitlab.com/gitlab-org/security-products/analyzers/pmd-apex) (PMD Apex)
+- [`secrets`](https://gitlab.com/gitlab-org/security-products/analyzers/secrets) ([Secrets (Gitleaks, TruffleHog & Diffence secret detectors))
+- [`security-code-scan`](https://gitlab.com/gitlab-org/security-products/analyzers/security-code-scan) (Security Code Scan (.NET))
+- [`sobelow`](https://gitlab.com/gitlab-org/security-products/analyzers/sobelow) (Sobelow (Elixir Phoenix))
+- [`spotbugs`](https://gitlab.com/gitlab-org/security-products/analyzers/spotbugs) (SpotBugs with the Find Sec Bugs plugin (Ant, Gradle and wrapper, Grails, Maven and wrapper, SBT))
+- [`tslint`](https://gitlab.com/gitlab-org/security-products/analyzers/tslint) (TSLint (Typescript))
 
 The analyzers are published as Docker images that SAST will use to launch
 dedicated containers for each analysis.
