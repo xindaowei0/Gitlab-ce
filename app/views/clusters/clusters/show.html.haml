@@ -34,7 +34,7 @@
     %h4= @cluster.name
     = render 'banner'
 
-    - if @cluster.cluster_type.in? 'group_type'
+    - if (@cluster.cluster_type.in? 'group_type') && Feature.enabled?(:group_level_environments)
       .js-toggle-container
         .top-area
           %ul.nav-links.mobile-separator.nav.nav-tabs{ role: 'tablist' }
