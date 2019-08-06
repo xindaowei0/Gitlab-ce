@@ -1,4 +1,6 @@
 <script>
+import { glEmojiTag } from '~/emoji';
+
 export default {
   props: {
     currentRequest: {
@@ -31,6 +33,7 @@ export default {
 
       return truncated;
     },
+    glEmojiTag: glEmojiTag,
   },
 };
 </script>

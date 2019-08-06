@@ -1,9 +1,12 @@
 <script>
+import requestWarning from './request_warning.vue';
+
 import GlModal from '~/vue_shared/components/gl_modal.vue';
 import Icon from '~/vue_shared/components/icon.vue';
 
 export default {
   components: {
+    requestWarning,
     GlModal,
     Icon,
   },
@@ -39,6 +42,13 @@ export default {
     detailsList() {
       return this.metricDetails.details;
     },
+    id() {
+      if (this.currentRequest) {
+        return `performance-bar-warning-${this.currentRequest.id}-${this.metric}`;
+      }
+
+      return '';
+    },
   },
 };
 </script>
@@ -48,6 +58,7 @@ export default {
     :id="`peek-view-${metric}`"
     class="view qa-performance-bar-detailed-metric"
   >
+    <request-warning :details="metricDetails" :id="id" />
     <button
       :data-target="`#modal-peek-${metric}-details`"
       class="btn-blank btn-link bold"
