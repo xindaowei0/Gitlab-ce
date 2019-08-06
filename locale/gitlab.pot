@@ -4241,6 +4241,9 @@ msgstr ""
 msgid "Enter zen mode"
 msgstr ""
 
+msgid "Environment"
+msgstr ""
+
 msgid "Environment variables are applied to environments via the runner. They can be protected by only exposing them to protected branches or tags. Additionally, they can be masked so they are hidden in job logs, though they must match certain regexp requirements to do so. You can use environment variables for passwords, secret keys, or whatever you want."
 msgstr ""
 
@@ -7956,6 +7959,9 @@ msgid "Please wait a moment, this page will automatically refresh when ready."
 msgstr ""
 
 msgid "Please wait while we import the repository for you. Refresh at will."
+msgstr ""
+
+msgid "Pods in use"
 msgstr ""
 
 msgid "Preferences"
