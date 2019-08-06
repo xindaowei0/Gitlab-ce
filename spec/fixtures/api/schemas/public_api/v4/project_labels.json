@@ -1,0 +1,17 @@
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties" : {
+      "id" : { "type": "integer" },
+      "name" : { "type": "string "},
+      "color" : { "type": "string "},
+      "text_color" : { "type": "string "},
+      "description" : { "type": "string "},
+      "subscribed" : { "type": "boolean" },
+      "priority" : { "type": ["integer", "null"] },
+      "is_project_label" : { "type": "boolean" }
+    },
+    "additionalProperties": false
+  }
+}

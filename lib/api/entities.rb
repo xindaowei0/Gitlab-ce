@@ -1085,15 +1085,17 @@ module API
     end
 
     class Label < LabelBasic
-      expose :open_issues_count do |label, options|
+      WITH_COUNTS = lambda { |_, options| options[:with_counts] }
+
+      expose :open_issues_count, if: WITH_COUNTS do |label, options|
         label.open_issues_count(options[:current_user])
       end
 
-      expose :closed_issues_count do |label, options|
+      expose :closed_issues_count, if: WITH_COUNTS do |label, options|
         label.closed_issues_count(options[:current_user])
       end
 
-      expose :open_merge_requests_count do |label, options|
+      expose :open_merge_requests_count, if: WITH_COUNTS do |label, options|
         label.open_merge_requests_count(options[:current_user])
       end
 
