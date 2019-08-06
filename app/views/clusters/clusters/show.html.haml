@@ -34,28 +34,23 @@
     %h4= @cluster.name
     = render 'banner'
 
-    - unless @cluster.status_name.in? %i/scheduled creating/
-      = render 'form'
+    - if @cluster.cluster_type.in? 'group_type'
+      .js-toggle-container
+        .top-area
+          %ul.nav-links.mobile-separator.nav.nav-tabs{ role: 'tablist' }
+            %li.nav-item{ role: 'presentation' }
+              %a.nav-link.active{ href: '#group-cluster-configure-pane', id: 'group-cluster-configure-tab', data: { toggle: 'tab' }, role: 'tab' }
+                %span Configure
+            %li.nav-item{ role: 'presentation' }
+              %a.nav-link{ href: '#group-cluster-deployments-pane', id: 'group-cluster-deployments-tab', data: { toggle: 'tab' }, role: 'tab' }
+                %span Deployments
 
-  - unless @cluster.status_name.in? %i/scheduled creating/
-    = render_if_exists 'projects/clusters/prometheus_graphs'
+        .tab-content
+          .tab-pane.active{ id: 'group-cluster-configure-pane', role: 'tabpanel' }
+            = render 'configure', expanded: expanded
 
-    .cluster-applications-table#js-cluster-applications
+          .tab-pane{ id: 'group-cluster-deployments-pane', role: 'tabpanel' }
+            %div= "TODO - Add deployments page"
 
-    %section.settings#js-cluster-details{ class: ('expanded' if expanded) }
-      .settings-header
-        %h4= s_('ClusterIntegration|Kubernetes cluster details')
-        %button.btn.js-settings-toggle{ type: 'button' }
-          = expanded ? _('Collapse') : _('Expand')
-        %p= s_('ClusterIntegration|See and edit the details for your Kubernetes cluster')
-      .settings-content
-        = render 'clusters/platforms/kubernetes/form', cluster: @cluster, platform: @cluster.platform_kubernetes, update_cluster_url_path: clusterable.cluster_path(@cluster)
-
-    %section.settings.no-animate#js-cluster-advanced-settings{ class: ('expanded' if expanded) }
-      .settings-header
-        %h4= _('Advanced settings')
-        %button.btn.js-settings-toggle{ type: 'button' }
-          = expanded ? _('Collapse') : _('Expand')
-        %p= s_("ClusterIntegration|Advanced options on this Kubernetes cluster's integration")
-      .settings-content#advanced-settings-section
-        = render 'advanced_settings'
+    - else
+      = render 'configure', expanded: expanded
