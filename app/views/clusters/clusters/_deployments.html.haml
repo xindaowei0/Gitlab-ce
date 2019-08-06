@@ -1,0 +1,23 @@
+.environments-container
+  - if @deployments.blank?
+    .empty-state
+      .text-content
+        %h4.state-title
+          = _("You don't have any deployments right now.")
+        %p.blank-state-text
+          = _("Define environments in the deploy stage(s) in <code>.gitlab-ci.yml</code> to track deployments here.").html_safe
+        .text-center
+          = link_to _("Read more"), help_page_path("ci/environments"), class: "btn btn-success"
+  - else
+    .table-holder
+      .ci-table.environments{ role: 'grid' }
+        .gl-responsive-table-row.table-row-header{ role: 'row' }
+          .table-section.section-15{ role: 'columnheader' }= _('Project')
+          .table-section.section-10{ role: 'columnheader' }= _('Environment')
+          .table-section.section-15{ role: 'columnheader' }= _('Job')
+          .table-section.section-50{ role: 'columnheader' }= _('Pods in use')
+          .table-section.section-10{ role: 'columnheader' }= _('Last updated')
+
+        = render @deployments
+
+    = paginate @deployments, theme: 'gitlab'
