@@ -1,0 +1,4 @@
+*
+!config/initializers/0_inject_enterprise_edition_module.rb
+!lib/gitlab.rb
+!qa/
