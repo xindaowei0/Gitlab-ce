@@ -35,7 +35,7 @@ pipelines. There are equivalents for all of these in GitLab, which we've documen
 
 ### Sections
 
-### `agent`
+#### `agent`
 
 The agent section is used to define how a pipeline will be executed. For GitLab, we use the [GitLab Runner](../runners/README.md)
 to provide this capability. You can configure your own runners in Kubernetes or on any host, or take advantage
