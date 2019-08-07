@@ -31,7 +31,7 @@ There are some high level differences between the products worth mentioning:
 ## Declarative Jenkinsfiles
 
 Declarative Jenkinsfiles contain "Sections" and "Directives" which are used to control the behavior of your
-pipelines. There are equivalents for all of these in GitLab, which we've documented below:
+pipelines. There are equivalents for all of these in GitLab, which we've documented below.
 
 ## Sections
 
