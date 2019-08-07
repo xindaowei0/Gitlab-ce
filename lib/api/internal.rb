@@ -271,10 +271,7 @@ module API
         broadcast_message = BroadcastMessage.current&.last&.message
         reference_counter_decreased = Gitlab::ReferenceCounter.new(params[:gl_repository]).decrease
 
-        output.merge!(
-          broadcast_message: broadcast_message,
-          reference_counter_decreased: reference_counter_decreased,
-        )
+        output.merge!(reference_counter_decreased: reference_counter_decreased)
 
         # A user is not guaranteed to be returned; an orphaned write deploy
         # key could be used
@@ -286,6 +283,7 @@ module API
           output[:project_created_message] = project_created_message if project_created_message
         end
 
+        messages << post_receive_message(broadcast_message, alert: true) if broadcast_message
         messages += merge_request_url_messages
 
         output[:messages] = messages
