@@ -63,7 +63,9 @@ namespace :gitlab do
             Gitlab::TaskHelpers.run_command!(%w(git init))
             Gitlab::TaskHelpers.run_command!(%w(git add .))
             Gitlab::TaskHelpers.run_command!(['git', 'commit', '--author', 'GitLab <root@localhost>', '--message', "Initialized from '#{template.title}' project template"])
-            Gitlab::TaskHelpers.run_command!(['git', 'remote', 'add', 'origin', project.http_url_to_repo])
+            Gitlab::GitalyClient::StorageSettings.allow_disk_access do
+              Gitlab::TaskHelpers.run_command!(['git', 'remote', 'add', 'origin', "file://#{project.repository.raw.path}"])
+            end
             Gitlab::TaskHelpers.run_command!(['git', 'push', '-u', 'origin', 'master'])
           end
         end
