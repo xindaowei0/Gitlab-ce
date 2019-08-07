@@ -48,7 +48,7 @@ Additionally, we have package management features like a built-in container, NPM
 can leverage. You can see the complete list of packaging features (which includes links to documentation)
 in the [Packaging section of our documentation](../../README.md#package).
 
-### Integrated features (Code Quality, unit tests, security scanning, etc.)
+### Integrated features
 
 Where you may have used plugins to get things like code quality, unit tests, security scanning, and so on working in Jenkins,
 GitLab takes advantage of our connected ecosystem to automatically pull these kinds of results into
