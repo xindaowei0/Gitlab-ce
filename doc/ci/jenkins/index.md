@@ -94,7 +94,7 @@ my_job:
   ...
 ```
 
-### `steps`
+#### `steps`
 
 The `steps` section is equivalent to the [`script` section](../yaml/README.md#script) of an individual job. This is
 a simple YAML array with each line representing an individual command to be run.
