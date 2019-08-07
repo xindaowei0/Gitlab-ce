@@ -68,7 +68,7 @@ stages:
   - after_pipeline
 ```  
 
-Setting a step to be performed before any job can be done via the [`before_script` and `after_script` keywords](../yaml/README.md#before_script-and-after_script).
+Setting a step to be performed before and after any job can be done via the [`before_script` and `after_script` keywords](../yaml/README.md#before_script-and-after_script).
 
 ```yaml
 default:
