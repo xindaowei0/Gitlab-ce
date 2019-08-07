@@ -40,7 +40,6 @@ namespace :gitlab do
 
     templates.each do |template|
       params = {
-        import_url: template.clone_url,
         namespace_id: tmp_namespace.id,
         path: template.name,
         skip_wiki: true
@@ -53,21 +52,24 @@ namespace :gitlab do
         raise "Failed to create project: #{project.errors.messages}"
       end
 
-      loop do
-        if project.import_finished?
-          puts "Import finished for #{template.name}"
-          break
+      export_basename = "#{File.basename(template.preview)}-master"
+      archive_name = "#{export_basename}.tar.gz"
+
+      Dir.mktmpdir do |tmpdir|
+        Dir.chdir(tmpdir) do
+          Gitlab::TaskHelpers.run_command!(['wget', "#{template.preview}/-/archive/master/#{archive_name}"])
+          Gitlab::TaskHelpers.run_command!(['tar', 'xf', archive_name])
+          Dir.chdir(export_basename) do
+            Gitlab::TaskHelpers.run_command!(%w(git init))
+            Gitlab::TaskHelpers.run_command!(%w(git add .))
+            Gitlab::TaskHelpers.run_command!(['git', 'commit', '--author', 'GitLab <root@localhost>', '--message', "Initialized from '#{template.title}' project template"])
+            Gitlab::TaskHelpers.run_command!(['git', 'remote', 'add', 'origin', project.http_url_to_repo])
+            Gitlab::TaskHelpers.run_command!(['git', 'push', '-u', 'origin', 'master'])
+          end
         end
-
-        if project.import_failed?
-          raise "Failed to import from #{project_params[:import_url]}"
-        end
-
-        puts "Waiting for the import to finish"
-
-        sleep(5)
-        project.reset
       end
+
+      project.reset
 
       Projects::ImportExport::ExportService.new(project, admin).execute
       downloader.call(project.export_file, template.archive_path)
