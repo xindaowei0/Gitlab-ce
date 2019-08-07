@@ -141,9 +141,9 @@ my_job:
   ...
 ```
 
-## Directives
+### Directives
 
-### `environment`
+#### `environment`
 
 In GitLab, we use the [`variables` keyword](../yaml/README.md#variables) to define different variables at runtime.
 These can also be set up through the GitLab UI, under CI/CD settings. See also our [general documentation on variables](../variables/README.md),
@@ -156,23 +156,23 @@ variables:
   POSTGRES_PASSWORD: testing_password
 ```
 
-### `options`
+#### `options`
 
 Here, options for different things exist associated with the object in question itself. For example, options related
 to jobs are defined in relation to the job itself. If you're looking for a certain option, you should be able to find
 where it's located by searching our [complete configuration reference](../yaml/README.md) page.
 
-### `parameters`
+#### `parameters`
 
 GitLab does not require you to define which variables you want to be available when starting a manual job. A user
 can provide any variables they like.
 
-### `triggers` / `cron`
+#### `triggers` / `cron`
 
 Because GitLab is integrated tightly with git, SCM polling options for triggers are not needed. We support an easy to use
 [syntax for scheduling pipelines](../../user/project/pipelines/schedules.md).
 
-### `tools`
+#### `tools`
 
 GitLab does not support a separate `tools` directive. Our best-practice reccomendation is to use pre-built
 container images, which can be cached, and can be built to already contain the tools you need for your pipelines. Pipelines can
@@ -182,12 +182,12 @@ If you're not using container images with Docker/Kubernetes, for example on Mac 
 set up your environment either in advance or as part of the jobs. You could create a `before_script`
 action that handles this for you.
 
-### `input`
+#### `input`
 
 Similar to the `parameters` keyword, this is not needed because a manual job can always be provided runtime
 variable entry.
 
-### `when`
+#### `when`
 
 GitLab does support a [`when` keyword](../yaml/README.md#when) which is used to indicate when a job should be
 run in case of (or despite) failure, but most of the logic for controlling pipelines can be found in
