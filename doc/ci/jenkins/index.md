@@ -83,6 +83,10 @@ is a top level setting that enumerates the list of stages, but you are not requi
 the `stages` section. Any job defined in the `.gitlab-ci.yml` can be made a part of any stage through use of the 
 [`stage:` keyword](../yaml/README.md#stage).
 
+Note that, unless otherwise specified, every pipeline is instantiated with a `build`, `test`, and `deploy` stage
+which are run in that order. Jobs that have no `stage` defined are placed by default in the `test` stage.
+Of course, each job that refers to a stage must refer to a stage that exists in the pipeline configuration.
+
 ```yaml
 stages:
   - build
