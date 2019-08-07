@@ -76,7 +76,7 @@ default:
     - echo "I run before any jobs starts in the entire pipeline, and can be responsible for setting up the environment."
 ```
 
-### `stages`
+#### `stages`
 
 GitLab CI also lets you define stages, but is a little bit more free-form to configure. The GitLab [`stages` keyword](../yaml/README.md#stages)
 is a top level setting that enumerates the list of stages, but you are not required to nest individual jobs underneath
