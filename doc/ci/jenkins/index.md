@@ -44,7 +44,7 @@ up and running quickly. We also support using [tags](../runners/README.md#using-
 to different Runners (execution agents).
 
 The `agent` section also allows you to define which Docker images should be used for execution, for which we use
-the [`image`](../yaml/README.md#image) tag. The `image` can be set on a single job or at the top level, in which
+the [`image`](../yaml/README.md#image) keyword. The `image` can be set on a single job or at the top level, in which
 case it will apply to all jobs in the pipeline.
 
 ```yaml
