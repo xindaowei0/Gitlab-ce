@@ -978,7 +978,8 @@ describe API::Internal do
 
         post api('/internal/post_receive'), params: valid_params
 
-        expect(json_response['warnings']).to eq('Error encountered with push options \'merge_request.create\': my error')
+        expect(json_response['messages'].first['type']).to eq('alert')
+        expect(json_response['messages'].first['message']).to eq('Error encountered with push options \'merge_request.create\': my error')
       end
 
       it 'adds ActiveRecord errors on invalid MergeRequest records to warnings' do
@@ -991,7 +992,8 @@ describe API::Internal do
 
         post api('/internal/post_receive'), params: valid_params
 
-        expect(json_response['warnings']).to eq('Error encountered with push options \'merge_request.create\': my error')
+        expect(json_response['messages'].first['type']).to eq('alert')
+        expect(json_response['messages'].first['message']).to eq('Error encountered with push options \'merge_request.create\': my error')
       end
     end
 

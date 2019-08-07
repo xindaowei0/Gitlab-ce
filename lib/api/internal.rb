@@ -266,14 +266,17 @@ module API
           params[:changes], push_options.as_json)
 
         mr_options = push_options.get(:merge_request)
-        output.merge!(process_mr_push_options(mr_options, project, user, params[:changes])) if mr_options.present?
+        if mr_options.present?
+          message = process_mr_push_options(mr_options, project, user, params[:changes])
+          add_post_receive_message(messages, message, alert: true)
+        end
 
         broadcast_message = BroadcastMessage.current&.last&.message
         reference_counter_decreased = Gitlab::ReferenceCounter.new(params[:gl_repository]).decrease
 
         output.merge!(reference_counter_decreased: reference_counter_decreased)
 
-        messages << post_receive_message(broadcast_message, alert: true) if broadcast_message
+        add_post_receive_message(messages, broadcast_message, alert: true)
         messages += merge_request_url_messages
 
         # A user is not guaranteed to be returned; an orphaned write deploy
@@ -282,8 +285,8 @@ module API
           redirect_message = Gitlab::Checks::ProjectMoved.fetch_message(user.id, project.id)
           project_created_message = Gitlab::Checks::ProjectCreated.fetch_message(user.id, project.id)
 
-          messages << post_receive_message(redirect_message) if redirect_message
-          messages << post_receive_message(project_created_message) if project_created_message
+          add_post_receive_message(messages, redirect_message)
+          add_post_receive_message(messages, project_created_message)
         end
 
         output[:messages] = messages
