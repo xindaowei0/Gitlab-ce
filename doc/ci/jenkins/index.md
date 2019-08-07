@@ -16,7 +16,7 @@ and deploy your applications with little to no configuration needed at all.
 Otherwise, read on for important information that will help you get the ball rolling. Welcome
 to GitLab!
 
-### Important differences
+## Important differences
 
 There are some high level differences between the products worth mentioning:
 
@@ -30,7 +30,7 @@ There are some high level differences between the products worth mentioning:
 - GitLab comes with a [container registry](../../user/project/container_registry.md), and we recommend using
   container images to set up your build environment.
 
-### Artifact publishing
+## Artifact publishing
 
 Artifacts may work a bit differently than you've used them with Jenkins. In GitLab, any job can define
 a set of artifacts to be saved by using the `artifacts:` keyword. This can be configured to point to a file
@@ -50,7 +50,7 @@ Additionally, we have package management features like a built-in container, NPM
 can leverage. You can see the complete list of packaging features (which includes links to documentation)
 in the [Packaging section of our documentation](../../README.md#package).
 
-### Integrated features
+## Integrated features
 
 Where you may have used plugins to get things like code quality, unit tests, security scanning, and so on working in Jenkins,
 GitLab takes advantage of our connected ecosystem to automatically pull these kinds of results into
