@@ -5,14 +5,16 @@ type: index
 
 # Migrating from Jenkins
 
-GitLab's pipelines are easy to use, but there are some resources that you might
-find useful for converting your pipelines over.
+A lot of GitLab users end up converting to GitLab CI/CD from Jenkins. To make this
+easier, we've collected several resources here that you might find useful to get you
+started.
 
-In general, there are a couple general resources you may find useful to get started:
+First of all, our [Quick Start Guide](../quick_start/README.md) contains a good overview of how GitLab CI/CD works.
+You may also be interested in [Auto DevOps](../../topics/autodevops/index.md) which can potentially be used to build, test,
+and deploy your applications with little to no configuration needed at all.
 
-- Our [Quick Start Guide](../quick_start/README.md) contains a good overview of how GitLab CI/CD works.
-- [Auto DevOps](../../topics/autodevops/index.md) may be able to be used with your repositories with very little configuration needed at all.
-- This document refers to the [Jenkinsfile syntax documentation](https://jenkins.io/doc/book/pipeline/syntax/).
+Otherwise, read on for important information that will help you get the ball rolling. Welcome
+to GitLab!
 
 ### Important differences
 
@@ -62,6 +64,9 @@ of bundled features and links to the documentation for each.
 
 Declarative Jenkinsfiles contain "Sections" and "Directives" which are used to control the behavior of your
 pipelines. There are equivalents for all of these in GitLab, which we've documented below.
+
+This section is based on the [Jenkinsfile syntax documentation](https://jenkins.io/doc/book/pipeline/syntax/)
+and is meant to be a mapping of concepts there to concepts in GitLab.
 
 ### Sections
 
