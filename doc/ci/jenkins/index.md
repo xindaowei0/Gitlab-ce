@@ -53,7 +53,7 @@ my_job:
   ...
 ```
 
-### `post`
+#### `post`
 
 The `post` section defines the actions that should be performed at the end of the pipeline. GitLab also supports
 this through the use of stages. You can define your stages as follows, and any jobs assigned to the `before_pipeline`
