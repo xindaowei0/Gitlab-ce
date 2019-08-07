@@ -14,7 +14,9 @@ In general, there are a couple general resources you may find useful to get star
 - [Auto DevOps](../../topics/autodevops/index.md) may be able to be used with your repositories with very little configuration needed at all.
 - This document refers to the [Jenkinsfile syntax documentation](https://jenkins.io/doc/book/pipeline/syntax/).
 
-## High-level differences
+## Important differences
+
+### General concepts
 
 There are some high level differences between the products worth mentioning:
 
@@ -28,7 +30,37 @@ There are some high level differences between the products worth mentioning:
 - GitLab comes with a [container registry](../../user/project/container_registry.md), and we recommend using
   container images to set up your build environment.
 
-## Declarative Jenkinsfiles
+### Artifact publishing
+
+Artifacts may work a bit differently than you've used them with Jenkins. In GitLab, any job can define
+a set of artifacts to be saved by using the `artifacts:` keyword. This can be configured to point to a file
+or set of files that can then be persisted from job to job. Read more on our detailed [artifacts documentation](../../user/project/pipelines/job_artifacts.html)
+
+```yaml
+pdf:
+  script: xelatex mycv.tex
+  artifacts:
+    paths:
+    - ./mycv.pdf
+    - ./output/
+    expire_in: 1 week
+```
+
+Additionally, we have package management features like a built-in container, NPM, and Maven registry that you
+can leverage. You can see the complete list of packaging features (which includes links to documentation)
+in the [Packaging section of our documentation](../../README.md#feature-set).
+
+### Integrated features (Code Quality, unit tests, security scanning, etc.)
+
+Where you may have used plugins to get things like code quality, unit tests, security scanning, and so on working in Jenkins,
+GitLab takes advantage of our connected ecosystem to automatically pull these kinds of results into
+your Merge Requests, pipeline details pages, and other locations. You may find that you actually don't
+need to configure anything to have these appear.
+
+If they aren't working as expected, or if you'd like to see what's available, our [CI feature index](../README.md#feature-set) has the full list
+of bundled features and links to the documentation for each.
+
+## Converting Declarative Jenkinsfiles
 
 Declarative Jenkinsfiles contain "Sections" and "Directives" which are used to control the behavior of your
 pipelines. There are equivalents for all of these in GitLab, which we've documented below.
