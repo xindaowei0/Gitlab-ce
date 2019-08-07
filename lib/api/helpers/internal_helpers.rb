@@ -39,8 +39,28 @@ module API
         ::Users::ActivityService.new(actor, 'Git SSH').execute if commands.include?(params[:action])
       end
 
+      def merge_request_url_messages
+        merge_request_urls.map do |url_data|
+          message = if url_data[:new_merge_request]
+            "To create a merge request for #{url_data[:branch_name]}, visit:"
+          else
+            "View merge request for #{url_data[:branch_name]}:"
+          end
+
+          message += "\n  #{url_data[:url]}"
+
+          post_receive_message(message)
+        end
+      end
+
       def merge_request_urls
         ::MergeRequests::GetUrlsService.new(project).execute(params[:changes])
+      end
+
+      def post_receive_message(message, alert: false)
+        type = alert ? :alert : :basic
+
+        { type: type, message: message }
       end
 
       def process_mr_push_options(push_options, project, user, changes)

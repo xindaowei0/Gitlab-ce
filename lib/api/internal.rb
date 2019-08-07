@@ -256,7 +256,8 @@ module API
       post '/post_receive' do
         status 200
 
-        output = {} # Messages to gitlab-shell
+        output = {}
+        messages = []
         user = identify(params[:identifier])
         project = Gitlab::GlRepository.parse(params[:gl_repository]).first
         push_options = Gitlab::PushOptions.new(params[:push_options])
@@ -273,7 +274,6 @@ module API
         output.merge!(
           broadcast_message: broadcast_message,
           reference_counter_decreased: reference_counter_decreased,
-          merge_request_urls: merge_request_urls
         )
 
         # A user is not guaranteed to be returned; an orphaned write deploy
@@ -285,6 +285,10 @@ module API
           output[:redirected_message] = redirect_message if redirect_message
           output[:project_created_message] = project_created_message if project_created_message
         end
+
+        messages += merge_request_url_messages
+
+        output[:messages] = messages
 
         output
       end
