@@ -14,9 +14,7 @@ In general, there are a couple general resources you may find useful to get star
 - [Auto DevOps](../../topics/autodevops/index.md) may be able to be used with your repositories with very little configuration needed at all.
 - This document refers to the [Jenkinsfile syntax documentation](https://jenkins.io/doc/book/pipeline/syntax/).
 
-## Important differences
-
-### General concepts
+### Important differences
 
 There are some high level differences between the products worth mentioning:
 
