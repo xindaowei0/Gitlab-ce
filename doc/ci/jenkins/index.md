@@ -48,7 +48,7 @@ pdf:
 
 Additionally, we have package management features like a built-in container, NPM, and Maven registry that you
 can leverage. You can see the complete list of packaging features (which includes links to documentation)
-in the [Packaging section of our documentation](../../README.md#feature-set).
+in the [Packaging section of our documentation](../../README.md#package).
 
 ### Integrated features (Code Quality, unit tests, security scanning, etc.)
 
@@ -57,7 +57,7 @@ GitLab takes advantage of our connected ecosystem to automatically pull these ki
 your Merge Requests, pipeline details pages, and other locations. You may find that you actually don't
 need to configure anything to have these appear.
 
-If they aren't working as expected, or if you'd like to see what's available, our [CI feature index](../README.md#feature-set) has the full list
+If they aren't working as expected, or if you'd like to see what's available, our [CI feature index](../../README.md#feature-set) has the full list
 of bundled features and links to the documentation for each.
 
 ## Converting Declarative Jenkinsfiles
