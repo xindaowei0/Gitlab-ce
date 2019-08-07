@@ -13,8 +13,7 @@ calculates a separate median for each stage.
 
 ## Overview
 
-You can find the Cycle Analytics page under your project's **Project ➔ Cycle
-Analytics** tab.
+You can find the Cycle Analytics page under your the main navigation's bar **Analytics -> Cycle Analytics**. The current project level Cycle Analytics, which can be found under the **Project ➔ Cycle Analytics** tab is expected to be deprecated during 12.3.
 
 ![Cycle Analytics landing page](img/cycle_analytics_landing_page.png)
 
