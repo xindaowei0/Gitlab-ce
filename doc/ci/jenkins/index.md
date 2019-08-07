@@ -41,7 +41,7 @@ The agent section is used to define how a pipeline will be executed. For GitLab,
 to provide this capability. You can configure your own runners in Kubernetes or on any host, or take advantage
 of our shared runner fleet (note that the shared runner fleet is only available for gitlab.com users.) The link above will bring you to the documenation which will describe how to get
 up and running quickly. We also support using [tags](../runners/README.md#using-tags) to direct different jobs
-to different execution agents.
+to different Runners (execution agents).
 
 The `agent` section also allows you to define which Docker images should be used for execution, for which we use
 the [`image`](../yaml/README.md#image) tag. The `image` can be set on a single job or at the top level, in which
