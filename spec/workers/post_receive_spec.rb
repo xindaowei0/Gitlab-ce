@@ -73,6 +73,28 @@ describe PostReceive do
         end
       end
 
+      context "many tags" do
+        let(:changes) do
+          <<-EOF.strip_heredoc
+            654321 210987 refs/tags/tag1
+            654322 210986 refs/tags/tag2
+            654323 210985 refs/tags/tag3
+            654324 210984 refs/tags/tag4
+            654325 210983 refs/tags/tag5
+          EOF
+        end
+
+        before do
+          expect(Gitlab::GlRepository).to receive(:parse).and_return([project, Gitlab::GlRepository::PROJECT])
+        end
+
+        it "only invalidates tags once" do
+          expect(project.repository).to receive(:expire_tags_cache).once.and_call_original
+
+          described_class.new.perform(gl_repository, key_id, base64_changes)
+        end
+      end
+
       context "tags" do
         let(:changes) { "123456 789012 refs/tags/tag" }
 

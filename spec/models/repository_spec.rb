@@ -1748,7 +1748,7 @@ describe Repository do
     it 'flushes the cache' do
       expect(repository).to receive(:expire_statistics_caches)
       expect(repository).to receive(:expire_emptiness_caches)
-      expect(repository).to receive(:expire_tags_cache)
+      expect(repository).not_to receive(:expire_tags_cache)
 
       repository.before_push_tag
     end

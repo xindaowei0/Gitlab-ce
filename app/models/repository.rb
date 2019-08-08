@@ -418,10 +418,12 @@ class Repository
   end
 
   # Runs code before pushing (= creating or removing) a tag.
+  #
+  # Note that this doesn't expire the tags. You may need to call
+  # expire_tags_cache.
   def before_push_tag
     expire_statistics_caches
     expire_emptiness_caches
-    expire_tags_cache
 
     repository_event(:push_tag)
   end
