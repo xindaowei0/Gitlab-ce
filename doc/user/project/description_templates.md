@@ -75,8 +75,8 @@ for merge requests" text area. Under the **Default issue template**, click *Expa
  support [Markdown](../markdown.md), you can use special markup like
 headings, lists, etc.
 
-![Default merge request description templates](img/description_templates_issue_settings.png)
-![Default issue description templates](img/description_templates_merge_request_settings.png)
+![Default merge request description templates](img/description_templates_merge_request_settings.png)
+![Default issue description templates](img/description_templates_issue_settings.png)
 
 After you add the description, hit **Save changes** for the settings to take
 effect. Now, every time a new merge request or issue is created, it will be
