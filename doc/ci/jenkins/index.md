@@ -42,7 +42,7 @@ and manage.
 
 That said, we do of course still value DRY (don't repeat yourself) principles and want to ensure that
 behaviors of your jobs can be codified once and applied as needed. You can use the `extends:` syntax to
-[templatize your jobs](../yaml/#extends), and `include:` can be used to [bring in entire sets of behaviors](../yaml/#include)
+[templatize your jobs](../yaml/README.md#extends), and `include:` can be used to [bring in entire sets of behaviors](../yaml/README.md#include)
 to pipelines in different projects.
 
 ```yaml
