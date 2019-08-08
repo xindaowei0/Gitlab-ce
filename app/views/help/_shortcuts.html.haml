@@ -4,8 +4,6 @@
       .modal-header
         %h4.modal-title
           Keyboard Shortcuts
-          %small
-            = link_to '(Show all)', '#', class: 'js-more-help-button'
         %button.close{ type: "button", "data-dismiss": "modal", "aria-label" => _('Close') }
           %span{ "aria-hidden": true } &times;
       .modal-body
@@ -18,77 +16,63 @@
                   %th Global Shortcuts
                 %tr
                   %td.shortcut
-                    %kbd s
-                  %td Focus Search
+                    %kbd ?
+                  %td
+                    Toggle this dialog
                 %tr
                   %td.shortcut
-                    %kbd f
-                  %td Focus Filter
+                    %kbd shift p
+                  %td
+                    Go to your projects
+                %tr
+                  %td.shortcut
+                    %kbd shift g
+                  %td
+                    Go to your groups
+                %tr
+                  %td.shortcut
+                    %kbd shift a
+                  %td
+                    Go to the global activity feed
+                %tr
+                  %td.shortcut
+                    %kbd shift l
+                  %td
+                    Go to global milestones list
+                %tr
+                  %td.shortcut
+                    %kbd shift s
+                  %td
+                    Go to your snippets
+                %tr
+                  %td.shortcut
+                    %kbd s
+                  %td
+                    Put cursor in search box
+                %tr
+                  %td.shortcut
+                    %kbd shift i
+                  %td
+                    Go to your issues
+                %tr
+                  %td.shortcut
+                    %kbd shift m
+                  %td
+                    Go to your merge requests
+                %tr
+                  %td.shortcut
+                    %kbd shift t
+                  %td
+                    Go to your To-Do list
                 %tr
                   %td.shortcut
                     %kbd p
                     %kbd b
                   %td Toggle the Performance Bar
-                %tr
-                  %td.shortcut
-                    %kbd ?
-                  %td Show/hide this dialog
-                %tr
-                  %td.shortcut
-                    - if browser.platform.mac?
-                      %kbd &#8984; shift p
-                    - else
-                      %kbd ctrl shift p
-                  %td Toggle Markdown preview
-                %tr
-                  %td.shortcut
-                    %kbd
-                      %i.fa.fa-arrow-up
-                  %td Edit last comment (when focused on an empty textarea)
-                %tr
-                  %td.shortcut
-                    %kbd shift t
-                  %td
-                    Go to todos
-                %tr
-                  %td.shortcut
-                    %kbd shift a
-                  %td
-                    Go to the activity feed
-                %tr
-                  %td.shortcut
-                    %kbd shift p
-                  %td
-                    Go to projects
-                %tr
-                  %td.shortcut
-                    %kbd shift i
-                  %td
-                    Go to issues
-                %tr
-                  %td.shortcut
-                    %kbd shift m
-                  %td
-                    Go to merge requests
-                %tr
-                  %td.shortcut
-                    %kbd shift g
-                  %td
-                    Go to groups
-                %tr
-                  %td.shortcut
-                    %kbd shift l
-                  %td
-                    Go to milestones
-                %tr
-                  %td.shortcut
-                    %kbd shift s
-                  %td
-                    Go to snippets
               %tbody
                 %tr
                   %th
-                  %th Finding Project File
+                  %th Project Files
                 %tr
                   %td.shortcut
                     %kbd
@@ -106,7 +90,54 @@
                 %tr
                   %td.shortcut
                     %kbd esc
-                  %td Go back
+                  %td Go back (while searching for files)
+                %tr
+                  %td.shortcut
+                    %kbd y
+                  %td Go to file permalink (while viewing a file)
+              %tbody
+                %tr
+                  %th
+                  %th Editing
+                %tr
+                  %td.shortcut
+                    - if browser.platform.mac?
+                      %kbd &#8984; shift p
+                    - else
+                      %kbd ctrl shift p
+                  %td Toggle Markdown preview (from a text area with a preview tab)
+                %tr
+                  %td.shortcut
+                    %kbd
+                      %i.fa.fa-arrow-up
+                  %td
+                    Start editing your most recent comment in a thread (from an empty textarea)
+              %tbody
+                %tr
+                  %th
+                  %th Web IDE
+                %tr
+                  %td.shortcut
+                    - if browser.platform.mac?
+                      %kbd &#8984; p
+                    - else
+                      %kbd ctrl p
+                  %td Go to file
+                %tr
+                  %td.shortcut
+                    - if browser.platform.mac?
+                      %kbd &#8984; enter
+                    - else
+                      %kbd ctrl enter
+                  %td Commit (when editing commit message)
+              %tbody
+                %tr
+                  %th
+                  %th Wiki pages
+                %tr
+                  %td.shortcut
+                    %kbd e
+                  %td Edit wiki page
           .col-lg-4
             %table.shortcut-mappings
               %tbody
@@ -133,16 +164,15 @@
                     Go to files
                 %tr
                   %td.shortcut
+                    %kbd t
+                  %td
+                    Go to finding file
+                %tr
+                  %td.shortcut
                     %kbd g
                     %kbd c
                   %td
                     Go to commits
-                %tr
-                  %td.shortcut
-                    %kbd g
-                    %kbd j
-                  %td
-                    Go to jobs
                 %tr
                   %td.shortcut
                     %kbd g
@@ -163,6 +193,11 @@
                     Go to issues
                 %tr
                   %td.shortcut
+                    %kbd i
+                  %td
+                    New issue
+                %tr
+                  %td.shortcut
                     %kbd g
                     %kbd b
                   %td
@@ -176,15 +211,21 @@
                 %tr
                   %td.shortcut
                     %kbd g
-                    %kbd e
+                    %kbd j
                   %td
-                    Go to environments
+                    Go to jobs
                 %tr
                   %td.shortcut
                     %kbd g
                     %kbd l
                   %td
                     Go to metrics
+                %tr
+                  %td.shortcut
+                    %kbd g
+                    %kbd e
+                  %td
+                    Go to environments
                 %tr
                   %td.shortcut
                     %kbd g
@@ -203,65 +244,10 @@
                     %kbd w
                   %td
                     Go to wiki
-                %tr
-                  %td.shortcut
-                    %kbd t
-                  %td Go to finding file
-                %tr
-                  %td.shortcut
-                    %kbd i
-                  %td New issue
-
               %tbody
                 %tr
                   %th
-                  %th Project Files browsing
-                %tr
-                  %td.shortcut
-                    %kbd
-                      %i.fa.fa-arrow-up
-                  %td Move selection up
-                %tr
-                  %td.shortcut
-                    %kbd
-                      %i.fa.fa-arrow-down
-                  %td Move selection down
-                %tr
-                  %td.shortcut
-                    %kbd enter
-                  %td Open Selection
-              %tbody
-                %tr
-                  %th
-                  %th Project File
-                %tr
-                  %td.shortcut
-                    %kbd y
-                  %td Go to file permalink
-              %tbody
-                %tr
-                  %th
-                  %th Web IDE
-                %tr
-                  %td.shortcut
-                    - if browser.platform.mac?
-                      %kbd &#8984; p
-                    - else
-                      %kbd ctrl p
-                  %td Go to file
-                %tr
-                  %td.shortcut
-                    - if browser.platform.mac?
-                      %kbd &#8984; enter
-                    - else
-                      %kbd ctrl enter
-                  %td Commit (when editing commit message)
-          .col-lg-4
-            %table.shortcut-mappings
-              %tbody.hidden-shortcut{ style: 'display:none' }
-                %tr
-                  %th
-                  %th Network Graph
+                  %th Repository Graph
                 %tr
                   %td.shortcut
                     %kbd
@@ -308,7 +294,9 @@
                     %kbd
                       shift j
                   %td Scroll to bottom
-              %tbody.hidden-shortcut{ style: 'display:none' }
+          .col-lg-4
+            %table.shortcut-mappings
+              %tbody
                 %tr
                   %th
                   %th Issues
@@ -323,16 +311,16 @@
                 %tr
                   %td.shortcut
                     %kbd r
-                  %td Reply (quoting selected text)
+                  %td Reply/Comment (quoting selected text)
                 %tr
                   %td.shortcut
                     %kbd e
-                  %td Edit issue
+                  %td Edit issue description
                 %tr
                   %td.shortcut
                     %kbd l
                   %td Change Label
-              %tbody.hidden-shortcut{ style: 'display:none' }
+              %tbody
                 %tr
                   %th
                   %th Merge Requests
@@ -347,11 +335,11 @@
                 %tr
                   %td.shortcut
                     %kbd r
-                  %td Reply (quoting selected text)
+                  %td Reply/Comment (quoting selected text)
                 %tr
                   %td.shortcut
                     %kbd e
-                  %td Edit merge request
+                  %td Edit merge request description
                 %tr
                   %td.shortcut
                     %kbd l
@@ -368,11 +356,19 @@
                     \/
                     %kbd k
                   %td Move to previous file
-              %tbody.hidden-shortcut{ style: 'display:none' }
+              %tbody
                 %tr
                   %th
-                  %th Wiki pages
+                  %th Epics (Ultimate/Gold License only)
+                %tr
+                  %td.shortcut
+                    %kbd r
+                  %td Reply/Comment (quoting selected text)
                 %tr
                   %td.shortcut
                     %kbd e
-                  %td Edit wiki page
+                  %td Edit epic description
+                %tr
+                  %td.shortcut
+                    %kbd l
+                  %td change label
