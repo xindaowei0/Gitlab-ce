@@ -32,10 +32,9 @@ There are some high level differences between the products worth mentioning:
 
 ## Groovy vs. YAML
 
-Jenkins Pipelines are code with embeddable scripts right inside of the file itself; these scripts are part
-of the structure of the pipeline itself. GitLab works a bit differently, we use a more highly structured
-YAML format which places scripting elements inside of `script:` blocks separate from the pipeline specification
-itself.
+Jenkins Pipelines are based on [Groovy](https://groovy-lang.org/) so the pipeline specification itself is generated as code. 
+GitLab works a bit differently, we use the more highly structured [YAML](https://yaml.org/) format, which
+places scripting elements inside of `script:` blocks separate from the pipeline specification itself.
 
 This is a strength of GitLab, in that it helps keep the learning curve much simpler to get up and running
 and avoids some of the problem of unconstrained complexity which can make your Jenkinsfiles hard to understand
