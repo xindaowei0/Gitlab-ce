@@ -653,7 +653,7 @@ Prior to GitLab 11.5, `KUBE_TOKEN` was the Kubernetes token of the main
 service account of the cluster integration.
 
 NOTE: **Note:**
-If your cluster was created before GitLab 12.2 the default `KUBE_NAMESPACE` will be `<project_name>-<project_id>`.
+If your cluster was created before GitLab 12.2, default `KUBE_NAMESPACE` will be set to `<project_name>-<project_id>`.
 
 ### Troubleshooting
 
