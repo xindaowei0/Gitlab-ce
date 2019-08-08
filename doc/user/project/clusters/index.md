@@ -438,7 +438,7 @@ NOTE: **Note:**
 Environment-specific resources are only created if your cluster is [managed by GitLab](#gitlab-managed-clusters).
 
 NOTE: **Note:**
-If your cluster was created before GitLab 12.2 it will use a single namespace for all project environments.
+If your cluster was created before GitLab 12.2, it will use a single namespace for all project environments.
 
 #### Security of GitLab Runners
 
