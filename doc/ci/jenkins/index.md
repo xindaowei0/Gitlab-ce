@@ -38,10 +38,10 @@ places scripting elements inside of `script:` blocks separate from the pipeline 
 
 This is a strength of GitLab, in that it helps keep the learning curve much simpler to get up and running
 and avoids some of the problem of unconstrained complexity which can make your Jenkinsfiles hard to understand
-and manage (which is perhaps why you're looking at us as an alternative in the first place).
+and manage.
 
 That said, we do of course still value DRY (don't repeat yourself) principles and want to ensure that
-behaviors of your jobs can be codified once and applied as needed. You can use you `extends:` syntax to
+behaviors of your jobs can be codified once and applied as needed. You can use the `extends:` syntax to
 [templatize your jobs](../yaml/#extends), and `include:` can be used to [bring in entire sets of behaviors](../yaml/#include)
 to pipelines in different projects.
 
