@@ -45,6 +45,7 @@ module Gitlab
         payload = payload.dup
         payload['duration'] = elapsed(started_at)
         payload['completed_at'] = Time.now.utc
+        InstrumentationHelper.add_instrumentation_data(payload)
 
         message = base_message(payload)
 
