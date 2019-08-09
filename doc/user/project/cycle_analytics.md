@@ -15,7 +15,8 @@ calculates a separate median for each stage.
 
 Cycle Analytics are available at a:
 
-- Group level from a group's **Analytics > Cycle Analytics**.
+- Group level from the top navigation bar **Analytics > Cycle Analytics**. Please note we are working on enabling the selection of multiple groups in the next milestones, which moves Cycle Analytics effectively to instance level.
+
 - Project level from a project's **Project > Cycle Analytics**.
 
 ![Cycle Analytics landing page](img/cycle_analytics_landing_page.png)
@@ -136,13 +137,21 @@ A few notes:
 
 ## Permissions
 
-The current permissions on the Cycle Analytics dashboard are:
+The current permissions on the Project Cycle Analytics dashboard are:
 
 - Public projects - anyone can access
 - Internal projects - any authenticated user can access
 - Private projects - any member Guest and above can access
 
 You can [read more about permissions][permissions] in general.
+
+With the extention of Cycle Analytics to a group level, we will deprecate the project level page, but will ensure that the same functionality is available to CE users in the new analytics space.
+
+For all new functionality, permissions are as follows:
+
+- Only reporters and above can access
+- Only instances Premium and above can access on self-hosted
+- Only namespaces Silver and above can access on GitLab.com
 
 ## More resources
 
