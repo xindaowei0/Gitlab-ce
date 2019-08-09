@@ -52,7 +52,7 @@ namespace :gitlab do
         raise "Failed to create project: #{project.errors.messages}"
       end
 
-      project_path = URI.parse(template.preview).path[1..-1] # strip leading slash
+      project_path = URI.parse(template.preview).path[1..] # strip leading slash
       uri_encoded_project_path = project_path.gsub('/', '%2F')
 
       # extract a concrete commit for signing off what we actually downloaded
@@ -68,7 +68,7 @@ namespace :gitlab do
       commit_message = <<~MSG
         Initialized from '#{template.title}' project template
 
-        Template repository URL: #{template.preview}
+        Template repository: #{template.preview}
         Commit SHA: #{commit_sha}
       MSG
 
