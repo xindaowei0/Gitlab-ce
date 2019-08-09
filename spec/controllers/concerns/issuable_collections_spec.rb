@@ -28,9 +28,9 @@ describe IssuableCollections do
     describe 'when sort param given' do
       let(:params) { { sort: 'updated_desc' } }
 
-      context 'when issuable_sorting_field is defined' do
+      context 'when sorting_field is defined' do
         before do
-          controller.class.define_method(:issuable_sorting_field) { :issues_sort}
+          controller.class.define_method(:sorting_field) { :issues_sort }
         end
 
         it 'sets user_preference with the right value' do
@@ -40,7 +40,7 @@ describe IssuableCollections do
         end
       end
 
-      context 'when no issuable_sorting_field is defined on the controller' do
+      context 'when no sorting_field is defined on the controller' do
         it 'does not touch user_preference' do
           allow(user).to receive(:user_preference)
 
@@ -55,7 +55,7 @@ describe IssuableCollections do
       let(:params) { {} }
 
       before do
-        controller.class.define_method(:issuable_sorting_field) { :issues_sort }
+        controller.class.define_method(:sorting_field) { :issues_sort }
       end
 
       it 'returns the set preference' do
@@ -69,6 +69,10 @@ describe IssuableCollections do
   end
 
   describe '#set_set_order_from_cookie' do
+    before do
+      controller.class.define_method(:sorting_field) { :issues_sort }
+    end
+
     describe 'when sort param given' do
       let(:cookies) { {} }
       let(:params) { { sort: 'downvotes_asc' } }

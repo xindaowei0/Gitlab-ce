@@ -50,12 +50,24 @@ module SortingPreference
     sort_param = params[:sort] if params[:sort].present?
     # fallback to legacy cookie value for backward compatibility
     sort_param ||= cookies[legacy_sort_cookie_name]
-    sort_param ||= cookies[sorting_field.to_s]
+    sort_param ||= cookies[remember_sorting_key]
 
     sort_value = update_cookie_value(sort_param)
-    set_secure_cookie(sorting_field.to_s, sort_value)
+    set_secure_cookie(remember_sorting_key, sort_value)
     sort_value
   end
+
+  # rubocop:disable Gitlab/ModuleWithInstanceVariables
+  def remember_sorting_key
+    collection_type = if sorting_field == MergeRequest::SORTING_PREFERENCE_FIELD
+                        'MergeRequest'
+                      elsif sorting_field == Issue::SORTING_PREFERENCE_FIELD
+                        'Issue'
+                      end
+
+    @remember_sorting_key ||= "#{collection_type.try(:downcase)}_sort"
+  end
+  # rubocop:enable Gitlab/ModuleWithInstanceVariables
 
   # Update old values to the actual ones.
   def update_cookie_value(value)
