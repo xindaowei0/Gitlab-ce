@@ -10,7 +10,7 @@ type: reference
 ## Overview
 
 With Contribution Analytics you can get an overview of the following activity in your
-group (including subgroups as of 12.2):
+group:
 
 - Issues
 - Merge requests
