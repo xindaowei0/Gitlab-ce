@@ -52,17 +52,35 @@ namespace :gitlab do
         raise "Failed to create project: #{project.errors.messages}"
       end
 
-      export_basename = "#{File.basename(template.preview)}-master"
-      archive_name = "#{export_basename}.tar.gz"
+      project_path = URI.parse(template.preview).path[1..-1] # strip leading slash
+      uri_encoded_project_path = project_path.gsub('/', '%2F')
+
+      # extract a concrete commit for signing off what we actually downloaded
+      # this way we do the right thing even if the repository gets updated in the meantime
+      get_commits_response = Gitlab::HTTP.get("https://gitlab.com/api/v4/projects/#{uri_encoded_project_path}/repository/commits",
+        query: { page: 1, per_page: 1 }
+      )
+      raise "Failed to retrieve latest commit for template '#{template.name}'" unless get_commits_response.success?
+
+      commit_sha = get_commits_response.parsed_response.dig(0, 'id')
+
+      project_archive_uri = "https://gitlab.com/api/v4/projects/#{uri_encoded_project_path}/repository/archive.tar.gz?sha=#{commit_sha}"
+      commit_message = <<~MSG
+        Initialized from '#{template.title}' project template
+
+        Template repository URL: #{template.preview}
+        Commit SHA: #{commit_sha}
+      MSG
 
       Dir.mktmpdir do |tmpdir|
         Dir.chdir(tmpdir) do
-          Gitlab::TaskHelpers.run_command!(['wget', "#{template.preview}/-/archive/master/#{archive_name}"])
-          Gitlab::TaskHelpers.run_command!(['tar', 'xf', archive_name])
-          Dir.chdir(export_basename) do
+          Gitlab::TaskHelpers.run_command!(['wget', project_archive_uri, '-O', 'archive.tar.gz'])
+          Gitlab::TaskHelpers.run_command!(['tar', 'xf', 'archive.tar.gz'])
+          extracted_project_basename = Dir['*/'].first
+          Dir.chdir(extracted_project_basename) do
             Gitlab::TaskHelpers.run_command!(%w(git init))
             Gitlab::TaskHelpers.run_command!(%w(git add .))
-            Gitlab::TaskHelpers.run_command!(['git', 'commit', '--author', 'GitLab <root@localhost>', '--message', "Initialized from '#{template.title}' project template"])
+            Gitlab::TaskHelpers.run_command!(['git', 'commit', '--author', 'GitLab <root@localhost>', '--message', commit_message])
             Gitlab::GitalyClient::StorageSettings.allow_disk_access do
               Gitlab::TaskHelpers.run_command!(['git', 'remote', 'add', 'origin', "file://#{project.repository.raw.path}"])
             end
