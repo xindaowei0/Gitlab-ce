@@ -12,7 +12,11 @@ describe 'gitlab:update_project_templates rake task' do
       .to receive(:archive_directory)
         .and_return(Pathname.new(tmpdir))
     stub_request(:get, %r{^https://.*/api/v4/projects/gitlab-org%2Fproject-templates%2Frails/repository/commits\?page=1&per_page=1})
-      .to_return(status: 200, body: [{ id: '67812735b83cb42710f22dc98d73d42c8bf4d907' }].to_json, headers: { 'Content-Type' => 'application/json'})
+      .to_return(
+        status: 200,
+        body: [{ id: '67812735b83cb42710f22dc98d73d42c8bf4d907' }].to_json,
+        headers: { 'Content-Type' => 'application/json' }
+      )
   end
 
   after do
