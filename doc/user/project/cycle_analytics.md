@@ -1,5 +1,7 @@
 # Cycle Analytics
 
+> Introduced at a group level in GitLab 12.2.
+
 Cycle Analytics measures the time spent to go from an [idea to production] - also known
 as cycle time - for each of your projects. Cycle Analytics displays the median time for an idea to
 reach production, along with the time typically spent in each DevOps stage along the way.
