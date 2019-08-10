@@ -1,5 +1,5 @@
-.review-docs: &review-docs
-  extends: .single-script-job-dedicated-runner
+.review-docs:
+  stage: review
   variables:
     SCRIPT_NAME: trigger-build-docs
   environment:
@@ -13,9 +13,9 @@
 # Useful to preview the docs changes live.
 review-docs-deploy-manual:
   extends:
+    - .single-script-job
     - .review-docs
     - .no-docs-and-no-qa
-  stage: review
   script:
     - gem install gitlab --no-document
     - ./$SCRIPT_NAME deploy
@@ -27,21 +27,22 @@ review-docs-deploy-manual:
 # Always trigger a docs build in gitlab-docs only on docs-only branches.
 # Useful to preview the docs changes live.
 review-docs-deploy:
-  <<: *review-docs
-  stage: review
+  extends:
+    - .single-script-job
+    - .review-docs
+    - .no-qa
   script:
     - gem install gitlab --no-document
     - ./$SCRIPT_NAME deploy
   only:
     - /(^docs[\/-].+|.+-docs$)/@gitlab-org/gitlab-ce
     - /(^docs[\/-].+|.+-docs$)/@gitlab-org/gitlab-ee
-  except:
-    - /(^qa[\/-].*|.*-qa$)/
 
 # Cleanup remote environment of gitlab-docs
 review-docs-cleanup:
-  <<: *review-docs
-  stage: review
+  extends:
+    - .single-script-job
+    - .review-docs
   environment:
     name: review-docs/$CI_COMMIT_REF_SLUG
     action: stop
@@ -54,10 +55,9 @@ review-docs-cleanup:
     - branches@gitlab-org/gitlab-ee
 
 docs lint:
-  extends: .dedicated-runner
+  extends: .no-qa
   image: "registry.gitlab.com/gitlab-org/gitlab-build-images:gitlab-docs-lint"
   stage: test
-  cache: {}
   dependencies: []
   before_script: []
   script:
@@ -72,5 +72,3 @@ docs lint:
     - bundle exec nanoc check internal_links
     # Check the internal anchor links
     - bundle exec nanoc check internal_anchors
-  except:
-    - /(^qa[\/-].*|.*-qa$)/

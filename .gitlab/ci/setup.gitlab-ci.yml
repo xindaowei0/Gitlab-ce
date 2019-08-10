@@ -1,7 +1,11 @@
 # Insurance in case a gem needed by one of our releases gets yanked from
 # rubygems.org in the future.
 cache gems:
-  extends: .dedicated-no-docs-no-db-pull-cache-job
+  extends:
+    - .dedicated-pull-cache-job
+    - .no-docs
+  variables:
+    SETUP_DB: "false"
   script:
     - bundle package --all --all-platforms
   artifacts:
@@ -15,9 +19,7 @@ cache gems:
     - setup-test-env
 
 gitlab_git_test:
-  extends:
-    - .dedicated-runner
-    - .no-docs-and-no-qa
+  extends: .no-docs-and-no-qa
   variables:
     SETUP_DB: "false"
   before_script: []
@@ -27,9 +29,7 @@ gitlab_git_test:
     - spec/support/prepare-gitlab-git-test-for-commit --check-for-changes
 
 no_ee_check:
-  extends:
-    - .dedicated-runner
-    - .no-docs-and-no-qa
+  extends: .no-docs-and-no-qa
   variables:
     SETUP_DB: "false"
   before_script: []

@@ -3,7 +3,6 @@
   stage: review  # So even if review-deploy failed we can still run this
   before_script: []
   dependencies: []
-  cache: {}
   variables:
     GIT_DEPTH: "1"
   retry: 0

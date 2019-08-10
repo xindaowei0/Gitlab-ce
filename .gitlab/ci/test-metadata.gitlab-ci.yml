@@ -1,5 +1,4 @@
 .tests-metadata-state: &tests-metadata-state
-  extends: .dedicated-runner
   variables:
     TESTS_METADATA_S3_BUCKET: "gitlab-ce-cache"
   before_script:
@@ -55,7 +54,6 @@ update-tests-metadata:
     - master@gitlab/gitlab-ee
 
 flaky-examples-check:
-  extends: .dedicated-runner
   image: ruby:2.6-alpine
   services: []
   before_script: []

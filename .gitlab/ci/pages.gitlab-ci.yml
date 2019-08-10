@@ -1,5 +1,9 @@
 pages:
-  extends: .dedicated-no-docs-no-db-pull-cache-job
+  extends:
+    - .dedicated-pull-cache-job
+    - .no-docs
+  variables:
+    SETUP_DB: "false"
   before_script: []
   stage: pages
   dependencies:
