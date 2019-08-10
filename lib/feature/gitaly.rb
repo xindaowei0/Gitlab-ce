@@ -8,6 +8,7 @@ class Feature
     SERVER_FEATURE_FLAGS =
       [
         'get_commit_signatures'.freeze
+        'get_all_lfs_pointers_go'.freeze
       ].freeze
 
     DEFAULT_ON_FLAGS = Set.new([]).freeze
