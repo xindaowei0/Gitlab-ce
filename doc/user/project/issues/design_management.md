@@ -38,6 +38,9 @@ to be enabled:
 - Files uploaded must have a file extension of either `png`, `jpg`, `jpeg`, `gif`, `bmp`, `tiff` or `ico`. The [`svg` extension is not yet supported](https://gitlab.com/gitlab-org/gitlab-ee/issues/12771).
 - [Designs cannot yet be deleted](https://gitlab.com/gitlab-org/gitlab-ee/issues/11089).
 - Design Management is [not yet supported in the project export](https://gitlab.com/gitlab-org/gitlab-ee/issues/11090).
+- Design Management data is [not yet deleted when a project is destroyed](https://gitlab.com/gitlab-org/gitlab-ee/issues/13429).
+- Design Management data will not yet [be moved](https://gitlab.com/gitlab-org/gitlab-ee/issues/13426) when an Issue is moved, or [be deleted](https://gitlab.com/gitlab-org/gitlab-ee/issues/13427) when an Issue is deleted.
+- Design Management is [not yet supported by Geo](https://gitlab.com/groups/gitlab-org/-/epics/1633).
 
 ## The Design Management page
 
