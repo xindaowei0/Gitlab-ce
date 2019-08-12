@@ -153,11 +153,11 @@ project-level Cycle Analytics from **Analytics > Cycle Analytics** in the top
 navigation bar. We will ensure that the same project-level functionality is available
 to CE users in the new analytics space.
 
-For all new functionality, permissions are as follows:
+For Cycle Analytics functionality introduced in GitLab 12.2 and later:
 
-- Only reporters and above can access
-- Only instances Premium and above can access on self-hosted
-- Only namespaces Silver and above can access on GitLab.com
+- Users must have Reporter access or above.
+- Features are available only on 
+  [Premium or Silver tiers](https://about.gitlab.com/pricing/) and above.
 
 ## More resources
 
