@@ -129,13 +129,13 @@ After upgrading, the Grafana dashboard will be disabled and the location of your
 
 To prevent the data from being relocated, you can run the following command prior to upgrading:
 
-```
+```sh
 echo "0" > /var/opt/gitlab/grafana/CVE_reset_status
 ```
 
 To reinstate your old data, move it back into its original location:
 
-```sh
+```
 sudo mv /var/opt/gitlab/grafana/data.bak.xxxx/ /var/opt/gitlab/grafana/data/
 ```
 
