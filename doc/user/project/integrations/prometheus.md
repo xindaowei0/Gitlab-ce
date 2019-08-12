@@ -296,7 +296,7 @@ Prometheus server.
 
 It is possible to display metrics charts within [GitLab Flavored Markdown](https://gitlab.com/help/user/markdown#gitlab-flavored-markdown-gfm).
 
-To display a metric chart, include a link of the form `https://<root_url>/<project>/environments/<environment_id>/metrics`
+To display a metric chart, include a link of the form `https://<root_url>/<project>/environments/<environment_id>/metrics`.
 
 The following requirements must be met for the metric to unfurl:
 
