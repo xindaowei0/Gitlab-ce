@@ -1,6 +1,9 @@
 # Cycle Analytics
 
-> [Introduced](gitlab-ee#12077 (closed)) at a group level in GitLab 12.2.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab-ee/issues/12077)
+    at a group level in GitLab 12.2.
+> - Scatterplots [added](https://gitlab.com/gitlab-org/gitlab-ee/issues/12078)
+    in GitLab 12.2.
 
 Cycle Analytics measures the time spent to go from an [idea to production] - also known
 as cycle time - for each of your projects. Cycle Analytics displays the median time for an idea to
