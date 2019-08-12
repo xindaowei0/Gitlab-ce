@@ -1041,17 +1041,17 @@ ActiveRecord::Schema.define(version: 2019_08_06_071559) do
   end
 
   create_table "cycle_analytics_group_stages", force: :cascade do |t|
-    t.bigint "group_id", null: false
-    t.string "name", null: false
-    t.boolean "hidden", default: false, null: false
-    t.boolean "custom", default: true, null: false
+    t.datetime_with_timezone "created_at", null: false
+    t.datetime_with_timezone "updated_at", null: false
     t.integer "relative_position"
     t.integer "start_event_identifier", null: false
     t.integer "end_event_identifier", null: false
+    t.bigint "group_id", null: false
     t.bigint "start_event_label_id"
     t.bigint "end_event_label_id"
-    t.datetime_with_timezone "created_at", null: false
-    t.datetime_with_timezone "updated_at", null: false
+    t.boolean "hidden", default: false, null: false
+    t.boolean "custom", default: true, null: false
+    t.string "name", limit: 255, null: false
     t.index ["end_event_label_id"], name: "index_cycle_analytics_group_stages_on_end_event_label_id"
     t.index ["group_id", "name"], name: "index_cycle_analytics_stages_on_group_id_and_name", unique: true
     t.index ["group_id"], name: "index_cycle_analytics_group_stages_on_group_id"
@@ -1060,17 +1060,17 @@ ActiveRecord::Schema.define(version: 2019_08_06_071559) do
   end
 
   create_table "cycle_analytics_project_stages", force: :cascade do |t|
-    t.bigint "project_id", null: false
-    t.string "name", null: false
-    t.boolean "hidden", default: false, null: false
-    t.boolean "custom", default: true, null: false
+    t.datetime_with_timezone "created_at", null: false
+    t.datetime_with_timezone "updated_at", null: false
     t.integer "relative_position"
     t.integer "start_event_identifier", null: false
     t.integer "end_event_identifier", null: false
+    t.bigint "project_id", null: false
     t.bigint "start_event_label_id"
     t.bigint "end_event_label_id"
-    t.datetime_with_timezone "created_at", null: false
-    t.datetime_with_timezone "updated_at", null: false
+    t.boolean "hidden", default: false, null: false
+    t.boolean "custom", default: true, null: false
+    t.string "name", limit: 255, null: false
     t.index ["end_event_label_id"], name: "index_cycle_analytics_project_stages_on_end_event_label_id"
     t.index ["project_id", "name"], name: "index_cycle_analytics_stages_on_project_id_and_name", unique: true
     t.index ["project_id"], name: "index_cycle_analytics_project_stages_on_project_id"

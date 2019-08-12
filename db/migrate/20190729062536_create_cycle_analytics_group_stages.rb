@@ -6,17 +6,16 @@ class CreateCycleAnalyticsGroupStages < ActiveRecord::Migration[5.2]
 
   def change
     create_table :cycle_analytics_group_stages do |t|
-      t.references :group, null: false, foreign_key: { to_table: :namespaces, on_delete: :cascade }
-      t.string :name, null: false, limit: 255
-      t.boolean :hidden, default: false, null: false
-      t.boolean :custom, default: true, null: false
+      t.timestamps_with_timezone
       t.integer :relative_position
       t.integer :start_event_identifier, null: false
       t.integer :end_event_identifier, null: false
+      t.references :group, null: false, foreign_key: { to_table: :namespaces, on_delete: :cascade }
       t.references :start_event_label, foreign_key: { to_table: :labels, on_delete: :cascade }
       t.references :end_event_label, foreign_key: { to_table: :labels, on_delete: :cascade }
-
-      t.timestamps_with_timezone
+      t.boolean :hidden, default: false, null: false
+      t.boolean :custom, default: true, null: false
+      t.string :name, null: false, limit: 255
     end
 
     add_index :cycle_analytics_group_stages, [:group_id, :name], unique: true, name: INDEX_NAME
