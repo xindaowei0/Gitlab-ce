@@ -294,7 +294,7 @@ Prometheus server.
 > [Introduced][ce-30423] in GitLab 12.2.
 > Requires [Kubernetes](prometheus_library/kubernetes.md) metrics
 
-It is possible to display metrics charts within [GitLab Flavored Markdown](https://gitlab.com/help/user/markdown#gitlab-flavored-markdown-gfm).
+It is possible to display metrics charts within [GitLab Flavored Markdown](../../markdown.md#gitlab-flavored-markdown-gfm).
 
 To display a metric chart, include a link of the form `https://<root_url>/<project>/environments/<environment_id>/metrics`.
 
