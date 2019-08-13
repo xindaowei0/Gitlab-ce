@@ -17,7 +17,10 @@ calculates a separate median for each stage.
 
 Cycle Analytics are available at a:
 
-- Group level from the top navigation bar **Analytics > Cycle Analytics**. In the future, multiple groups will be selectable which will effectively make this an instance-level feature.
+- Group level from the top navigation bar **Analytics > Cycle Analytics**. **(PREMIUM)**
+  
+  In the future, multiple groups will be selectable which will effectively make this an 
+  instance-level feature. 
 - Project level from a project's **Project > Cycle Analytics**.
 
 ![Cycle Analytics landing page](img/cycle_analytics_landing_page.png)
