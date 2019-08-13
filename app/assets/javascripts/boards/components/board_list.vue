@@ -170,6 +170,7 @@ export default {
             // min of all the newIndicies
             // Whenever the we select multiple items and drag
             const newIndex = Math.min(...e.newIndicies.map(obj => obj.index));
+
             boardsStore.moveMultipleIssuesToList(
               boardsStore.moving.list,
               this.list,
@@ -198,6 +199,18 @@ export default {
       },
       onUpdate: e => {
         const sortedArray = this.sortable.toArray().filter(id => id !== '-1');
+
+        if (e.items && e.items.length) {
+          const newIndex = Math.min(...e.newIndicies.map(obj => obj.index));
+          return boardsStore.moveMultipleIssuesInList(
+            this.list,
+            boardsStore.moving.issue,
+            e.oldIndex,
+            newIndex,
+            sortedArray,
+          )
+        }
+
         boardsStore.moveIssueInList(
           this.list,
           boardsStore.moving.issue,

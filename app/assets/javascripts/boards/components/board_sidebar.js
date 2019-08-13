@@ -123,7 +123,6 @@ export default Vue.extend({
   },
   methods: {
     diffIssue(issues) {
-      console.log(issues);
       if (issues.length === 0) return {};
 
       const allSubscribed = _.every(issues, issue => issue.subscribed);
@@ -145,6 +144,7 @@ export default Vue.extend({
     },
     closeSidebar() {
       this.detail.issue = {};
+      this.multiSelect.list = [];
     },
     assignSelf() {
       // Notify gl dropdown that we are now assigning to current user

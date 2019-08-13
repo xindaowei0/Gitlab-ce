@@ -193,8 +193,9 @@ export default () => {
         boardsStore.setIssueDetail(newIssue);
       },
       clearDetailIssue(multiSelect = false) {
+        console.log('coming');
         if (multiSelect) {
-          boardsStore.clearMultiSelect();
+          return boardsStore.clearMultiSelect();
         }
         boardsStore.clearDetailIssue();
       },

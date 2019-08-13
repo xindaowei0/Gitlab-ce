@@ -183,15 +183,15 @@ class List {
 
     if (!listHasIssues) {
       if (newIndex !== undefined) {
-        this.issues.splice(newIndex, 0, ...issues);
-
         if (this.issues[newIndex - 1]) {
           moveBeforeId = this.issues[newIndex - 1].id;
         }
 
-        if (this.issues[newIndex + 1]) {
-          moveAfterId = this.issues[newIndex + 1].id;
+        if (this.issues[newIndex]) {
+          moveAfterId = this.issues[newIndex].id;
         }
+
+        this.issues.splice(newIndex, 0, ...issues);
       } else {
         Array.prototype.push.apply(this.issues, issues);
       }
@@ -274,6 +274,17 @@ class List {
     gl.boardService.moveIssue(issue.id, null, null, moveBeforeId, moveAfterId).catch(() => {
       // TODO: handle request error
     });
+  }
+
+  moveMultipleIssues(issues, oldIndex, newIndex, moveBeforeId, moveAfterId) {
+    this.issues.splice(oldIndex, issues.length);
+    this.issues.splice(newIndex, 0, ...issues);
+
+    gl.boardService
+      .moveMultipleIssues(issues.map(issue => issue.id), null, null, moveBeforeId, moveAfterId)
+      .catch(() => {
+        // TODO: handle request error
+      });
   }
 
   updateIssueLabel(issue, listFrom, moveBeforeId, moveAfterId) {
