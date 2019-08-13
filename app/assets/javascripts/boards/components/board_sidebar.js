@@ -2,6 +2,7 @@
 
 import $ from 'jquery';
 import Vue from 'vue';
+import _ from 'underscore';
 import Flash from '~/flash';
 import { sprintf, __ } from '~/locale';
 import Sidebar from '~/right_sidebar';
@@ -17,6 +18,7 @@ import MilestoneSelect from '~/milestone_select';
 import RemoveBtn from './sidebar/remove_issue.vue';
 import boardsStore from '../stores/boards_store';
 import { isScopedLabel } from '~/lib/utils/common_utils';
+import { intersectionArrayById } from '../boards_util';
 
 export default Vue.extend({
   components: {
@@ -39,11 +41,15 @@ export default Vue.extend({
       list: {},
       loadingAssignees: false,
       timeTrackingLimitToHours: boardsStore.timeTracking.limitToHours,
+      multiSelect: boardsStore.multiSelect,
     };
   },
   computed: {
+    hasMultiSelect() {
+      return this.multiSelect.list.length > 0;
+    },
     showSidebar() {
-      return Object.keys(this.issue).length;
+      return Object.keys(this.issue).length || this.hasMultiSelect;
     },
     milestoneTitle() {
       return this.issue.milestone ? this.issue.milestone.title : __('No Milestone');
@@ -88,6 +94,12 @@ export default Vue.extend({
       },
       deep: true,
     },
+    multiSelect: {
+      handler(prevMultiSelect, nextMultiSelect) {
+        this.issue = this.diffIssue(nextMultiSelect.list);
+      },
+      deep: true,
+    },
   },
   created() {
     // Get events from glDropdown
@@ -110,6 +122,27 @@ export default Vue.extend({
     new Sidebar();
   },
   methods: {
+    diffIssue(issues) {
+      console.log(issues);
+      if (issues.length === 0) return {};
+
+      const allSubscribed = _.every(issues, issue => issue.subscribed);
+      const allAssignees = intersectionArrayById(issues.map(issue => issue.assignees));
+      const allLabels = intersectionArrayById(issues.map(issue => issue.labels));
+      const assignableLabelsEndpoint = issues[0].assignableLabelsEndpoint;
+
+      return {
+        title: sprintf(__('%{issueLength} selected'), { issueLength: issues.length }),
+        assignees: allAssignees,
+        labels: allLabels,
+        assignableLabelsEndpoint,
+        project: { id: 8, path: 'html5-boilerplater' },
+        project_id: 8,
+        timeEstimate: 0,
+        selected: false,
+        subscribed: allSubscribed,
+      };
+    },
     closeSidebar() {
       this.detail.issue = {};
     },

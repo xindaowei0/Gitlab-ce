@@ -7,7 +7,7 @@
             %strong.bold
               {{ issue.title }}
             %br/
-            %span
+            %span{ "v-if" => "!hasMultiSelect" }
               = render_if_exists "shared/boards/components/sidebar/issue_project_path"
               = precede "#" do
                 {{ issue.iid }}

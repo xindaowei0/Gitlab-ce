@@ -212,6 +212,8 @@ export default class LabelsSelect {
         showMenuAbove: showMenuAbove,
         data: function(term, callback) {
           labelUrl = $dropdown.attr('data-labels');
+          console.log(labelUrl);
+          console.log($dropdown);
           axios
             .get(labelUrl)
             .then(res => {
@@ -241,7 +243,10 @@ export default class LabelsSelect {
                 $dropdown.data('glDropdown').positionMenuAbove();
               }
             })
-            .catch(() => flash(__('Error fetching labels.')));
+            .catch(err => {
+              console.log(err);
+              flash(__('Error fetching labels.'));
+            });
         },
         renderRow: function(label, instance) {
           var linkEl,
@@ -463,14 +468,27 @@ export default class LabelsSelect {
             return $dropdown.closest('form').submit();
           } else if ($dropdown.hasClass('js-issue-board-sidebar')) {
             if ($el.hasClass('is-active')) {
-              boardsStore.detail.issue.labels.push(
-                new ListLabel({
-                  id: label.id,
-                  title: label.title,
-                  color: label.color,
-                  textColor: '#fff',
-                }),
-              );
+              if (boardsStore.multiSelect.list.length) {
+                boardsStore.multiSelect.list.forEach(issue => {
+                  issue.labels.push(
+                    new ListLabel({
+                      id: label.id,
+                      title: label.title,
+                      color: label.color,
+                      textColor: '#fff',
+                    }),
+                  );
+                });
+              } else {
+                boardsStore.detail.issue.labels.push(
+                  new ListLabel({
+                    id: label.id,
+                    title: label.title,
+                    color: label.color,
+                    textColor: '#fff',
+                  }),
+                );
+              }
             } else {
               var { labels } = boardsStore.detail.issue;
               labels = labels.filter(function(selectedLabel) {
@@ -480,7 +498,8 @@ export default class LabelsSelect {
             }
 
             $loading.fadeIn();
-
+            console.log(boardsStore);
+            debugger;
             boardsStore.detail.issue
               .update($dropdown.attr('data-issue-update'))
               .then(fadeOutLoader)

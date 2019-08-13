@@ -82,28 +82,28 @@ export default Vue.extend({
   mounted() {
     const instance = this;
 
-    const sortableOptions = getBoardSortableDefaultOptions({
-      disabled: this.disabled,
-      group: 'boards',
-      draggable: '.is-draggable',
-      handle: '.js-board-handle',
-      onEnd(e) {
-        sortableEnd();
+    // const sortableOptions = getBoardSortableDefaultOptions({
+    //   disabled: this.disabled,
+    //   group: 'boards',
+    //   draggable: '.is-draggable',
+    //   handle: '.js-board-handle',
+    //   onEnd(e) {
+    //     sortableEnd();
 
-        const sortable = this;
+    //     const sortable = this;
 
-        if (e.newIndex !== undefined && e.oldIndex !== e.newIndex) {
-          const order = sortable.toArray();
-          const list = boardsStore.findList('id', parseInt(e.item.dataset.id, 10));
+    //     if (e.newIndex !== undefined && e.oldIndex !== e.newIndex) {
+    //       const order = sortable.toArray();
+    //       const list = boardsStore.findList('id', parseInt(e.item.dataset.id, 10));
 
-          instance.$nextTick(() => {
-            boardsStore.moveList(list, order);
-          });
-        }
-      },
-    });
+    //       instance.$nextTick(() => {
+    //         boardsStore.moveList(list, order);
+    //       });
+    //     }
+    //   },
+    // });
 
-    Sortable.create(this.$el.parentNode, sortableOptions);
+    // Sortable.create(this.$el.parentNode, sortableOptions);
   },
   created() {
     if (this.list.isExpandable && AccessorUtilities.isLocalStorageAccessSafe()) {

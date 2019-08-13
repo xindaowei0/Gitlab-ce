@@ -1,12 +1,14 @@
 <script>
-/* eslint-disable @gitlab/vue-i18n/no-bare-strings */
-import Sortable from 'sortablejs';
+import { Sortable, MultiDrag } from 'sortablejs';
 import { GlLoadingIcon } from '@gitlab/ui';
 import boardNewIssue from './board_new_issue.vue';
 import boardCard from './board_card.vue';
 import eventHub from '../eventhub';
 import boardsStore from '../stores/boards_store';
 import { getBoardSortableDefaultOptions, sortableStart } from '../mixins/sortable_default_options';
+
+Sortable.mount(new MultiDrag());
+window.keep = [];
 
 export default {
   name: 'BoardList',
@@ -92,6 +94,9 @@ export default {
       disabled: this.disabled,
       filter: '.board-list-count, .is-disabled',
       dataIdAttr: 'data-issue-id',
+      multiDrag: true,
+      selectedClass: 'multi-select',
+      animation: 500,
       group: {
         name: 'issues',
         /**
@@ -106,7 +111,7 @@ export default {
           // a library's bug or our markup structure is too complex
           // that `to` never points to correct container
           // See https://github.com/RubaXa/Sortable/issues/1037
-          //
+
           // So we use `e.target` which is always accurate about
           // which element we're currently dragging our card upon
           // So from there, we can get reference to actual container
@@ -145,20 +150,49 @@ export default {
         card.showDetail = false;
 
         const { list } = card;
-        const issue = list.findIssue(Number(e.item.dataset.issueId));
+
+        let issue = list.findIssue(Number(e.item.dataset.issueId));
+
+        if (e.items && e.items.length) {
+          issue = [];
+          e.items.forEach((item) => {
+            issue.push(list.findIssue(Number(item.dataset.issueId)));
+          });
+        }
+
         boardsStore.startMoving(list, issue);
 
         sortableStart();
       },
       onAdd: e => {
-        boardsStore.moveIssueToList(
-          boardsStore.moving.list,
-          this.list,
-          boardsStore.moving.issue,
-          e.newIndex,
-        );
+        if (e.items && e.items.length) {
+            // Not using e.newIndex here instead taking
+            // min of all the newIndicies
+            // Whenever the we select multiple items and drag
+            const newIndex = Math.min(...e.newIndicies.map(obj => obj.index));
+            boardsStore.moveMultipleIssuesToList(
+              boardsStore.moving.list,
+              this.list,
+              boardsStore.moving.issue,
+              newIndex,
+            )
+        } else {
+          boardsStore.moveIssueToList(
+            boardsStore.moving.list,
+            this.list,
+            boardsStore.moving.issue,
+            e.newIndex,
+          );
+        }
 
         this.$nextTick(() => {
+          if (e.items && e.items.length) {
+            e.items.forEach((item) => {
+              item.remove();
+            });
+            return;
+          }
+
           e.item.remove();
         });
       },
@@ -177,9 +211,11 @@ export default {
       },
     });
 
+
+
     this.sortable = Sortable.create(this.$refs.list, options);
 
-    // Scroll event on list to load more
+  // Scroll event on list to load more
     this.$refs.list.addEventListener('scroll', this.onScroll);
   },
   beforeDestroy() {
