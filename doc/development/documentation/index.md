@@ -455,7 +455,7 @@ The following GitLab features are used among others:
 
 ## Testing
 
-We treat documentation as code, and so use tests.
+We treat documentation as code, and so use tests to maintain the standards and quality of the docs.
 The current tests are:
 
 1. `docs lint`: Check that all internal (relative) links work correctly and
