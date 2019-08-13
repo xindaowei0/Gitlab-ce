@@ -33,6 +33,12 @@ module Gitlab
             end
           end
 
+          def errors
+            strong_memoize(:errors) do
+              seeds.flat_map(&:errors).compact
+            end
+          end
+
           def seeds_names
             strong_memoize(:seeds_names) do
               seeds.map(&:name).to_set
@@ -44,6 +50,8 @@ module Gitlab
           end
 
           def to_resource
+            return if errors.present?
+
             strong_memoize(:stage) do
               ::Ci::Stage.new(attributes).tap do |stage|
                 stage.statuses = seeds.map(&:to_resource)
