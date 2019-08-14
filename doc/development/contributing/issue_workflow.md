@@ -71,6 +71,7 @@ The current team labels are:
 
 - ~Delivery
 - ~Documentation
+- ~Quality
 
 
 Team labels are always capitalized so that they show up as the first label for
