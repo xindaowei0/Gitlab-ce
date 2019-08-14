@@ -73,7 +73,6 @@ The current team labels are:
 - ~Documentation
 - ~Quality
 
-
 Team labels are always capitalized so that they show up as the first label for
 any issue.
 
