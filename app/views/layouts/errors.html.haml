@@ -15,5 +15,7 @@
 
           if (goBackElement && history.length > 1) {
             goBackElement.style.display = 'block';
+
+            goBackElement.querySelector('a').onclick = function () { history.back(); };
           }
         }());
