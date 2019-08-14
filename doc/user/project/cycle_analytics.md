@@ -21,6 +21,9 @@ Cycle Analytics are available at a:
   
   In the future, multiple groups will be selectable which will effectively make this an 
   instance-level feature. 
+
+![Analytics Workspace](source/images/feature_page/screenshots/analytics_workspace.png)
+
 - Project level from a project's **Project > Cycle Analytics**.
 
 ![Cycle Analytics landing page](img/cycle_analytics_landing_page.png)
