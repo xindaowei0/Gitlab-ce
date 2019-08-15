@@ -18,15 +18,13 @@ calculates a separate median for each stage.
 Cycle Analytics are available at a:
 
 - Group level from the top navigation bar **Analytics > Cycle Analytics**. **(PREMIUM)**
-  
-  In the future, multiple groups will be selectable which will effectively make this an 
-  instance-level feature. 
 
-![Analytics Workspace](source/images/feature_page/screenshots/analytics_workspace.png)
+  In the future, multiple groups will be selectable which will effectively make this an
+  instance-level feature.
 
 - Project level from a project's **Project > Cycle Analytics**.
 
-![Cycle Analytics landing page](img/cycle_analytics_landing_page.png)
+  ![Cycle Analytics landing page](img/cycle_analytics_landing_page.png)
 
 There are seven stages that are tracked as part of the Cycle Analytics calculations.
 
@@ -161,7 +159,7 @@ to CE users in the new analytics space.
 For Cycle Analytics functionality introduced in GitLab 12.2 and later:
 
 - Users must have Reporter access or above.
-- Features are available only on 
+- Features are available only on
   [Premium or Silver tiers](https://about.gitlab.com/pricing/) and above.
 
 ## More resources
