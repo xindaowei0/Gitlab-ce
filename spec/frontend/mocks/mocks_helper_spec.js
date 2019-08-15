@@ -124,9 +124,8 @@ describe('mocks_helper.js', () => {
     it('survives jest.isolateModules()', done => {
       jest.isolateModules(() => {
         const axios2 = require('~/lib/utils/axios_utils').default;
-        expect(axios2.get('http://gitlab.com'))
-          .rejects.toThrow('Unexpected unmocked request')
-          .then(done);
+        expect(axios2.isMock).toBe(true);
+        done();
       });
     });
 
