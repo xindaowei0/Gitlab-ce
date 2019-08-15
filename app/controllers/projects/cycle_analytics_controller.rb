@@ -11,10 +11,9 @@ class Projects::CycleAnalyticsController < Projects::ApplicationController
   def show
     @cycle_analytics = ::CycleAnalytics::ProjectLevel.new(@project, options: options(cycle_analytics_params))
 
-    @cycle_analytics_no_data = @cycle_analytics.no_stats?
-
     respond_to do |format|
       format.html do
+        @cycle_analytics_no_data = @cycle_analytics.no_stats?
         Gitlab::UsageDataCounters::CycleAnalyticsCounter.count(:views)
 
         render :show
@@ -23,6 +22,13 @@ class Projects::CycleAnalyticsController < Projects::ApplicationController
         render json: cycle_analytics_json
       end
     end
+  end
+
+  def median
+    stage = Analytics::CycleAnalytics::StageFindService.new(parent: project, id: params[:stage_id]).execute
+    data_collector = Gitlab::Analytics::CycleAnalytics::DataCollector.new(stage, { from: cycle_analytics_params[:start_date] })
+
+    render json: Analytics::CycleAnalytics::MedianEntity.new(data_collector.median.seconds)
   end
 
   private
@@ -34,11 +40,20 @@ class Projects::CycleAnalyticsController < Projects::ApplicationController
   end
 
   def cycle_analytics_json
-    {
-      summary: @cycle_analytics.summary,
-      stats: @cycle_analytics.stats,
-      permissions: @cycle_analytics.permissions(user: current_user)
-    }
+    if params[:new_api] # Use new API when FE is ready
+      stages = Analytics::CycleAnalytics::StageListService.new(parent: project).execute
+      Analytics::CycleAnalytics::CycleAnalyticsEntity.new({
+        stages: stages,
+        summary: @cycle_analytics.summary,
+        permissions: @cycle_analytics.permissions(user: current_user)
+      })
+    else
+      {
+        summary: @cycle_analytics.summary,
+        stats: @cycle_analytics.stats,
+        permissions: @cycle_analytics.permissions(user: current_user)
+      }
+    end
   end
 
   def whitelist_query_limiting
