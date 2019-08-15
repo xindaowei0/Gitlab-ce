@@ -189,5 +189,9 @@ Rails.application.routes.draw do
 
   root to: "root#index"
 
+  Gitlab.ee do
+    draw :username
+  end
+
   get '*unmatched_route', to: 'application#route_not_found'
 end
