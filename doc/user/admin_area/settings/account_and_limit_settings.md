@@ -44,8 +44,10 @@ there are no restrictions.
 
 These settings can be found within:
 
-- Each project's settings.
-- A group's settings.
+- Each project's settings:
+  - Navigate to **Project > Settings > General** and fill in the **Size limit per repository (MB)** field in the **Naming, tags, avatar** section
+- A group's settings:
+  - Navigate to **Group > Settings > General** and fill in the **Size limit per repository (MB)** field in the **Naming, visibility** section
 - The **Size limit per repository (MB)** field in the **Account and limit** section of a GitLab instance's
   settings by navigating to either:
   - **Admin Area > Settings > General**.
