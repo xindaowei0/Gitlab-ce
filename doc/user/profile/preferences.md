@@ -89,8 +89,8 @@ You have 8 options here that you can use for your default dashboard view:
 
 ### Group overview content
 
-The group overview content setting allows you to choose what content you want to
-see on a group’s home page.
+The **Group overview content** dropdown allows you to choose what information is
+displayed on a group’s home page.
 
 You can choose between 2 options:
 
