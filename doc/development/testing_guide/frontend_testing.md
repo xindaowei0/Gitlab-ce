@@ -593,7 +593,7 @@ end
 [capybara]: https://github.com/teamcapybara/capybara
 [jasmine]: https://jasmine.github.io/
 
-# Overview of Frontend Testing Levels
+## Overview of Frontend Testing Levels
 
 Tests relevant for frontend development can be found at the following places:
 
@@ -618,11 +618,11 @@ See also:
 - [Old testing guide](../../testing_guide/frontend_testing.html).
 - [Notes on testing Vue components](../../fe_guide/vue.html#testing-vue-components).
 
-## Frontend unit tests
+### Frontend unit tests
 
 Unit tests are on the lowest abstraction level and typically test functionality that is not directly perceivable by a user.
 
-### When to use unit tests
+#### When to use unit tests
 
 <details>
   <summary>exported functions and classes</summary>
@@ -640,7 +640,7 @@ Unit tests are on the lowest abstraction level and typically test functionality 
   For complex Vuex mutations it helps to identify the source of a problem by separating the tests from other parts of the Vuex store.
 </details>
 
-### When *not* to use unit tests
+#### When *not* to use unit tests
 
 <details>
   <summary>non-exported functions or classes</summary>
@@ -660,7 +660,7 @@ Unit tests are on the lowest abstraction level and typically test functionality 
   The <a href="https://vue-test-utils.vuejs.org/guides/#getting-started">official Vue guidelines</a> suggest the same.
 </details>
 
-### What to mock in unit tests
+#### What to mock in unit tests
 
 <details>
   <summary>state of the class under test</summary>
@@ -688,7 +688,7 @@ Unit tests are on the lowest abstraction level and typically test functionality 
   Background operations cannot be stopped or waited on, so they will continue running in the following tests and cause side effects.
 </details>
 
-### What *not* to mock in unit tests
+#### What *not* to mock in unit tests
 
 <details>
   <summary>non-exported functions or classes</summary>
@@ -710,15 +710,15 @@ Unit tests are on the lowest abstraction level and typically test functionality 
   Loading the HTML of a full page slows down tests, so it should be avoided in unit tests.
 </details>
 
-## Frontend component tests
+### Frontend component tests
 
 Component tests cover the state of a single component that is perceivable by a user depending on external signals such as user input, events fired from other components, or application state.
 
-### When to use component tests
+#### When to use component tests
 
 - Vue components
 
-### When *not* to use component tests
+#### When *not* to use component tests
 
 <details>
   <summary>Vue applications</summary>
@@ -733,7 +733,7 @@ Component tests cover the state of a single component that is perceivable by a u
   Therefore they are not complete components.
 </details>
 
-### What to mock in component tests
+#### What to mock in component tests
 
 <details>
   <summary>DOM</summary>
@@ -767,7 +767,7 @@ Component tests cover the state of a single component that is perceivable by a u
   See also <a href="https://vue-test-utils.vuejs.org/api/#shallowmount">shallowMount()</a>
 </details>
 
-### What *not* to mock in component tests
+#### What *not* to mock in component tests
 
 <details>
   <summary>methods or computed properties of the component under test</summary>
@@ -779,12 +779,12 @@ Component tests cover the state of a single component that is perceivable by a u
   All plain JavaScript code is already covered by unit tests and needs not to be mocked in component tests.
 </details>
 
-## Frontend integration tests
+### Frontend integration tests
 
 Integration tests cover the interaction between all components on a single page.
 Their abstraction level is comparable to how a user would interact with the UI.
 
-### When to use integration tests
+#### When to use integration tests
 
 <details>
   <summary>page bundles (<code>index.js</code> files in <code>app/assets/javascripts/pages/</code>)</summary>
@@ -796,7 +796,7 @@ Their abstraction level is comparable to how a user would interact with the UI.
   Testing Vue applications as a whole ensures the corresponding frontend components integrate well.
 </details>
 
-### What to mock in integration tests
+#### What to mock in integration tests
 
 <details>
   <summary>HAML views (use fixtures instead)</summary>
@@ -815,7 +815,7 @@ Their abstraction level is comparable to how a user would interact with the UI.
   All other background operations cannot be stopped or waited on, so they will continue running in the following tests and cause side effects.
 </details>
 
-### What *not* to mock in integration tests
+#### What *not* to mock in integration tests
 
 <details>
   <summary>DOM</summary>
@@ -834,19 +834,19 @@ Their abstraction level is comparable to how a user would interact with the UI.
   When testing the frontend code of a page as a whole, the interaction between Vue components and Vuex stores is covered as well.
 </details>
 
-## Feature tests
+### Feature tests
 
 In contrast to [frontend integration tests](#frontend-integration-tests), feature tests make requests against the real backend instead of using fixtures.
 This also implies that database queries are executed which makes this category significantly slower.
 
 See also the [RSpec testing guidelines](../../testing_guide/best_practices.md#rspec).
 
-### When to use feature tests
+#### When to use feature tests
 
 - use cases that require a backend and cannot be tested using fixtures
 - behavior that is not part of a page bundle but defined globally
 
-### Relevant notes
+#### Relevant notes
 
 A `:js` flag is added to the test to make sure the full environment is loaded.
 
