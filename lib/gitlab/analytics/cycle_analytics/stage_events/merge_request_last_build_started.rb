@@ -16,6 +16,14 @@ module Gitlab
           def object_type
             MergeRequest
           end
+
+          def timestamp_projection
+            mr_metrics_table[:latest_build_started_at]
+          end
+
+          def apply_query_customization(query)
+            inner_join(query, mr_metrics_table[:merge_request_id])
+          end
         end
       end
     end
