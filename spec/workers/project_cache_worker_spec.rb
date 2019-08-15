@@ -31,7 +31,7 @@ describe ProjectCacheWorker do
         expect(worker).to receive(:update_statistics)
         expect_any_instance_of(Repository).not_to receive(:refresh_method_caches)
 
-        worker.perform(project.id)
+        worker.perform(project.id, [], %i(commit_count))
       end
     end
 
@@ -47,6 +47,16 @@ describe ProjectCacheWorker do
           .and_call_original
 
         worker.perform(project.id, %w(readme))
+      end
+
+      context 'with no statistics' do
+        let(:statistics) { [] }
+
+        it 'does not update the project statistics' do
+          expect(worker).not_to receive(:update_statistics)
+
+          worker.perform(project.id, [], statistics)
+        end
       end
 
       context 'with statistics' do

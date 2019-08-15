@@ -18,7 +18,7 @@ class ProjectCacheWorker
 
     return unless project
 
-    update_statistics(project, statistics)
+    update_statistics(project, statistics) if statistics.present?
 
     return unless project.repository.exists?
 
