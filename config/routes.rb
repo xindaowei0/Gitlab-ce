@@ -109,6 +109,7 @@ Rails.application.routes.draw do
     Gitlab.ee do
       draw :smartcard
       draw :jira_connect
+      draw :username
     end
 
     Gitlab.ee do
@@ -188,10 +189,6 @@ Rails.application.routes.draw do
   draw :project
 
   root to: "root#index"
-
-  Gitlab.ee do
-    draw :username
-  end
 
   get '*unmatched_route', to: 'application#route_not_found'
 end
