@@ -11,6 +11,25 @@ module Gitlab
         tracker&.track_struct_event(category, action, label, property, value, context, Time.now.to_i)
       end
 
+      def client_options(group)
+        ret = {
+          namespace: NAMESPACE,
+          hostname: Gitlab::CurrentSettings.snowplow_collector_hostname,
+          cookieDomain: Gitlab::CurrentSettings.snowplow_cookie_domain,
+          # TODO: rename snowplow_site_id to snowplow_app_id
+          appId: Gitlab::CurrentSettings.snowplow_site_id,
+        }
+
+        if Feature.enabled?(:additional_snowplow_tracking, group)
+          ret[:features] = {
+            pageTracking: true,
+            activityTracking: true,
+          }
+        end
+
+        ret
+      end
+
       private
 
       def tracker

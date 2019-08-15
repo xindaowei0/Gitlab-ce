@@ -1,5 +1,29 @@
 import $ from 'jquery';
 
+const { snowplow, snowplowOptions, location } = window;
+
+const DEFAULT_SNOWPLOW_OPTIONS = {
+  namespace: 'gl',
+  hostname: location.hostname,
+  cookieDomain: location.hostname,
+  appId: '',
+  userFingerprint: false,
+  respectDoNotTrack: true,
+  forceSecureTracker: true,
+  eventMethod: "post",
+  contexts: {
+    webPage: true,
+  },
+  features: {
+    // Page tracking tracks a single event when the page loads.
+    pageTracking: false,
+    // Activity tracking tracks when a user is still interacting with the page.
+    // Events like scrolling and mouse movements are used to determine if the
+    // user has the tab active and is still actively engaging.
+    activityTracking: false,
+  },
+};
+
 const extractData = (el, opts = {}) => {
   const { trackEvent, trackLabel = '', trackProperty = '' } = el.dataset;
   let trackValue = el.dataset.trackValue || el.value || '';
@@ -16,7 +40,7 @@ const extractData = (el, opts = {}) => {
 
 export default class Tracking {
   static enabled() {
-    return typeof window.snowplow === 'function';
+    return typeof snowplow === 'function';
   }
 
   static event(category = document.body.dataset.page, event = 'generic', data = {}) {
@@ -24,7 +48,7 @@ export default class Tracking {
     // eslint-disable-next-line @gitlab/i18n/no-non-i18n-strings
     if (!category) throw new Error('Tracking: no category provided for tracking.');
 
-    return window.snowplow(
+    return snowplow(
       'trackStructEvent',
       category,
       event,
@@ -64,4 +88,15 @@ export default class Tracking {
       this.constructor.event(category || this.category, ...extractData(e.currentTarget, opts));
     };
   }
+}
+
+export function initUserTracking() {
+  if (!Tracking.enabled()) return;
+
+  const opts = $.extend(true, DEFAULT_SNOWPLOW_OPTIONS, snowplowOptions);
+  snowplow('newTracker', opts.namespace, opts.hostname, opts);
+
+  const { features } = opts;
+  if (features.activityTracking) snowplow('enableActivityTracking', 30, 30);
+  if (features.pageTracking) snowplow('trackPageView'); // must be after enableActivityTracking
 }
