@@ -13,7 +13,6 @@ Migrations are **not** allowed to require GitLab installations to be taken
 offline unless _absolutely necessary_. Downtime assumptions should be based on
 the behavior of the migration when performed using PostgreSQL, as various
 operations in MySQL may require downtime without there being alternatives.
->>>>>>> Migrations guide: use atomic steps, when possible
 
 When downtime is necessary the migration has to be approved by:
 
@@ -105,7 +104,7 @@ nothing").
 However, a single-transaction migration (that one without
 `disable_ddl_transaction!`) involving schema changes must not include any
 processing of significant (more than a few records rows) amounts of data.
-If you need to insert, update, or delete something, you must not do it inside
+insert, update, or delete a significant amount of data, you must not do it inside
 a transaction with DDL.
 
 ## Multi-Threading
