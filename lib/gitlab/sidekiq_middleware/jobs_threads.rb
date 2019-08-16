@@ -13,11 +13,7 @@ module Gitlab
           JOBS[jid] = Thread.current
         end
 
-        puts 'X'*100
-        puts jid
-        puts 'Y'*100
         return if cancelled?(jid)
-        puts 'Z'*100
 
         yield
       ensure
@@ -29,7 +25,7 @@ module Gitlab
       def self.interrupt(jid)
         MUTEX.synchronize do
           thread = JOBS[jid]
-          return unless thread
+          break unless thread
 
           # TODO:
           # should we use different exception and make decision
@@ -40,12 +36,7 @@ module Gitlab
       end
 
       def cancelled?(jid)
-#         return false
-
-        test = Sidekiq.redis {|c| c.exists("cancelled-#{jid}") }
-        print "jid: #{jid}  cancelled? : "
-        puts test
-        test
+        Sidekiq.redis {|c| c.exists("cancelled-#{jid}") }
       end
     end
   end
