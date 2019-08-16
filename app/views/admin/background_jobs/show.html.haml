@@ -3,6 +3,18 @@
 
 %div{ class: container_class }
   %h3.page-title Background Jobs
+
+  %hr
+    = form_for(@cancel_job, url: {action: "update" }, html: { method: :put }) do |f|
+      .form-group.row
+        .col-sm-2.col-form-label
+          = f.label "Cancel job by jid:"
+        .col-sm-5
+          = f.text_field :jid, class: "form-control", required: true
+        .col-sm-5
+          = f.submit "Kill job", id: "submit", class: 'btn btn-success js-save-button'
+
+  %hr
   %p.light GitLab uses #{link_to "sidekiq", "http://sidekiq.org/"} library for async job processing
 
   %hr
