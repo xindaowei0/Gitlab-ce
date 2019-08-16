@@ -139,15 +139,12 @@ otherwise you will run into conflicts.
 
 1. Validate using:
 
-    ```
-    openssl s_client -showcerts -servername gitlab.example.com -connect gitlab.example.com:443 > cacert.pem
-    ```
+   ```sh
+   openssl s_client -showcerts -servername gitlab.example.com -connect gitlab.example.com:443 > cacert.pem
+   ```
 
->**Note:**
+NOTE: **Note:**
 If your certificate provider provides the CA Bundle certificates, append them to the TLS certificate file.
-
-
----
 
 **Installations from source**
 
