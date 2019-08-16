@@ -3,14 +3,14 @@
 module Gitlab
   module SidekiqMiddleware
     class JobsThreads
-      jobs = {}
+      @@jobs = {}
       MUTEX = Mutex.new
 
       def call(worker, job, queue)
         jid = job['jid']
 
         MUTEX.synchronize do
-          jobs[jid] = Thread.current
+          @@jobs[jid] = Thread.current
         end
 
         return if cancelled?(jid)
@@ -18,13 +18,13 @@ module Gitlab
         yield
       ensure
         MUTEX.synchronize do
-          jobs.delete(jid)
+          @@jobs.delete(jid)
         end
       end
 
       def self.interrupt(jid)
         MUTEX.synchronize do
-          thread = jobs[jid]
+          thread = @@jobs[jid]
           break unless thread
 
           thread.raise(Interrupt)
