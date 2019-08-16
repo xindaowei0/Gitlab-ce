@@ -27,9 +27,6 @@ module Gitlab
           thread = jobs[jid]
           break unless thread
 
-          # TODO:
-          # should we use different exception and make decision
-          # what we do with retries?
           thread.raise(Interrupt)
           thread
         end
