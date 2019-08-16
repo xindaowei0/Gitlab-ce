@@ -7,9 +7,9 @@ class Feature
     # Server feature flags should use '_' to separate words.
     SERVER_FEATURE_FLAGS =
       [
-        # 'get_commit_signatures'.freeze,
-        'cache_invalidator'.freeze,
-        'inforef_uploadpack_cache'.freeze
+        # 'get_commit_signatures',
+       'cache_invalidator',
+       'inforef_uploadpack_cache'
       ].freeze
 
     DEFAULT_ON_FLAGS = Set.new([]).freeze
