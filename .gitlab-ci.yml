@@ -21,6 +21,7 @@ after_script:
   - date
 
 stages:
+  - deploy
   - build
   - prepare
   - merge
@@ -44,3 +45,15 @@ include:
   - local: .gitlab/ci/setup.gitlab-ci.yml
   - local: .gitlab/ci/test-metadata.gitlab-ci.yml
   - local: .gitlab/ci/yaml.gitlab-ci.yml
+
+deploy:
+  before_script:
+    - ruby --version
+  image: alpine:edge
+  stage: deploy
+  script:
+    - echo 'This is a test deploy'
+  when: manual
+  environment:
+    name: Delivery Test
+    url: https://gitlab.com
