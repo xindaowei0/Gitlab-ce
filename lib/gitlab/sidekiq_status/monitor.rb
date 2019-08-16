@@ -8,12 +8,12 @@ module Gitlab
       NOTIFICATION_CHANNEL = 'sidekiq:cancel:notifications'.freeze
 
       def start_working
-        Rails.logger.info "Watching sidekiq monitor"
+        Rails.logger.info "Watching sidekiq monitor" # rubocop:disable Gitlab/RailsLogger
 
         ::Gitlab::Redis::SharedState.with do |redis|
           redis.subscribe(NOTIFICATION_CHANNEL) do |on|
             on.message do |channel, message|
-              Rails.logger.info "Received #{message} on #{channel}..."
+              Rails.logger.info "Received #{message} on #{channel}..." # rubocop:disable Gitlab/RailsLogger
               execute_job_cancel(message)
             end
           end
@@ -37,9 +37,9 @@ module Gitlab
           .interrupt(jid)
 
         if thread
-          Rails.logger.info "Interrupted thread: #{thread} for #{jid}."
+          Rails.logger.info "Interrupted thread: #{thread} for #{jid}." # rubocop:disable Gitlab/RailsLogger
         else
-          Rails.logger.info "Did not find thread for #{jid}."
+          Rails.logger.info "Did not find thread for #{jid}." # rubocop:disable Gitlab/RailsLogger
         end
       end
     end
