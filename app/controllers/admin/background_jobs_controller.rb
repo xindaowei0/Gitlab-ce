@@ -7,7 +7,12 @@ class Admin::BackgroundJobsController < Admin::ApplicationController
   end
 
   def update
-    Gitlab::SidekiqStatus::Monitor.cancel_job(params[:jid])
+    jid = params[:jid]
+
+    if jid
+      Gitlab::SidekiqStatus::Monitor.mark_job_as_cancelled(params[:jid])
+      Gitlab::SidekiqStatus::Monitor.cancel_job(params[:jid])
+    end
 
     redirect_to sction: "show"
   end

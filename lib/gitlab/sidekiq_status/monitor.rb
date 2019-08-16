@@ -26,6 +26,10 @@ module Gitlab
         end
       end
 
+      def self.mark_job_as_cancelled(jid)
+        Sidekiq.redis {|c| c.setex("cancelled-#{jid}", 86400, 1) }
+      end
+
       private
 
       def execute_job_cancel(jid)
