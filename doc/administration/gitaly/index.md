@@ -178,16 +178,28 @@ Check the directory layout on your Gitaly server to be sure.
    gitaly['listen_addr'] = "0.0.0.0:8075"
    gitaly['auth_token'] = 'abc123secret'
 
-   gitaly['storage'] = [
-     { 'name' => 'default' },
-     { 'name' => 'storage1' },
-     { 'name' => 'storage2' },
-   ]
-
    # To use TLS for Gitaly you need to add
    gitaly['tls_listen_addr'] = "0.0.0.0:9999"
    gitaly['certificate_path'] = "path/to/cert.pem"
    gitaly['key_path'] = "path/to/key.pem"
+   ```
+
+1. Append the following to `/etc/gitlab/gitlab.rb` for each respective server:
+
+   
+   `gitaly1.internal`
+   ```
+   gitaly['storage'] = [
+     { 'name' => 'default' },
+     { 'name' => 'storage1' },
+   ]
+   ```
+   
+   `gitaly2.internal`
+   ```
+   gitaly['storage'] = [
+     { 'name' => 'storage2' },
+   ]
    ```
 
    NOTE: **Note:**
@@ -210,12 +222,24 @@ Check the directory layout on your Gitaly server to be sure.
 
    [auth]
    token = 'abc123secret'
+   ```
 
+1. Append the following to `/home/git/gitaly/config.toml` for each respective server:
+
+   
+   `gitaly1.internal`
+   ```toml
    [[storage]]
    name = 'default'
 
    [[storage]]
    name = 'storage1'
+   ```
+   
+   `gitaly2.internal`
+   ```toml
+   [[storage]]
+   name = 'storage2'
    ```
 
    NOTE: **Note:**
@@ -247,6 +271,7 @@ write to `/mnt/gitlab/default` and `/mnt/gitlab/storage1` respectively.
    git_data_dirs({
      'default' => { 'gitaly_address' => 'tcp://gitaly1.internal:8075' },
      'storage1' => { 'gitaly_address' => 'tcp://gitaly1.internal:8075' },
+     'storage2' => { 'gitaly_address' => 'tcp://gitaly2.internal:8075' },
    })
 
    gitlab_rails['gitaly_token'] = 'abc123secret'
@@ -275,6 +300,8 @@ write to `/mnt/gitlab/default` and `/mnt/gitlab/storage1` respectively.
            gitaly_address: tcp://gitaly1.internal:8075
          storage1:
            gitaly_address: tcp://gitaly1.internal:8075
+         storage2:
+           gitaly_address: tcp://gitaly2.internal:8075
 
      gitaly:
        token: 'abc123secret'
@@ -356,6 +383,7 @@ To configure Gitaly with TLS:
    git_data_dirs({
      'default' => { 'gitaly_address' => 'tls://gitaly1.internal:9999' },
      'storage1' => { 'gitaly_address' => 'tls://gitaly1.internal:9999' },
+     'storage2' => { 'gitaly_address' => 'tls://gitaly2.internal:9999' },
    })
 
    gitlab_rails['gitaly_token'] = 'abc123secret'
@@ -384,6 +412,8 @@ To configure Gitaly with TLS:
            gitaly_address: tls://gitaly1.internal:9999
          storage1:
            gitaly_address: tls://gitaly1.internal:9999
+         storage2:
+           gitaly_address: tls://gitaly2.internal:9999
 
      gitaly:
        token: 'abc123secret'
