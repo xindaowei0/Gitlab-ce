@@ -125,12 +125,6 @@ module Gitlab
               commits: commits)
       end
 
-      def sample_data
-        SAMPLE_DATA
-      end
-
-      private
-
       def checkout_sha(repository, newrev, ref)
         # Checkout sha is nil when we remove branch or tag
         return if Gitlab::Git.blank_ref?(newrev)
@@ -147,6 +141,12 @@ module Gitlab
         else
           newrev
         end
+      end
+
+      private
+
+      def sample_data
+        SAMPLE_DATA
       end
     end
   end
