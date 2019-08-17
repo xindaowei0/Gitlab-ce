@@ -79,9 +79,9 @@ The following list depicts what the network architecture of Gitaly is:
   and GitLab Rails nodes.
 
 Below we describe how to configure two Gitaly servers one at
-`gitaly1.internal:8075` and the other at `gitaly2.internal:8075`
+`gitaly1.internal` and the other at `gitaly2.internal`
 with secret token `abc123secret`. We assume
-your GitLab installation has three repository storages, `default`,
+your GitLab installation has three repository storages: `default`,
 `storage1` and `storage2`.
 
 ### 1. Installation
@@ -259,9 +259,13 @@ then all Gitaly requests will fail.
 Additionally, you need to
 [disable Rugged if previously manually enabled](../high_availability/nfs.md#improving-nfs-performance-with-gitlab).
 
-We assume that your Gitaly server can be reached at
-`gitaly1.internal:8075` from your GitLab server, and that Gitaly can read and
-write to `/mnt/gitlab/default` and `/mnt/gitlab/storage1` respectively.
+We assume that your `gitaly1.internal` Gitaly server can be reached at
+`gitaly1.internal:8075` from your GitLab server, and that Gitaly server 
+can read and write to `/mnt/gitlab/default` and `/mnt/gitlab/storage1`.
+
+We assume also that your `gitaly2.internal` Gitaly server can be reached at
+`gitaly2.internal:8075` from your GitLab server, and that Gitaly server 
+can read and write to `/mnt/gitlab/storage2`. 
 
 **For Omnibus GitLab**
 
