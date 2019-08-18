@@ -45,7 +45,6 @@ The following table gives an overview of the API response for each check:
 | `message`  | Optional. A message string describing more about the failure. |
 | `labels`| Optional. A key/value object of labels to provide more context around the status check. |
 
-
 `readiness` probe example output:
 
 ```json
