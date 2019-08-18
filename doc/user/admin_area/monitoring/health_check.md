@@ -37,12 +37,22 @@ GitLab OK
 
 The readiness and liveness probes will provide a report of system health in JSON format.
 
+The following table gives an overview of the API response for each check:
+
+| Key | Description |
+| ------------ | ----------- |
+| `status`   | `ok` if status checked passed, `failed` if not. |
+| `message`  | Optional. A message string describing more about the failure. |
+| `labels`| Optional. A key/value object of labels to provide more context around the status check. |
+
+
 `readiness` probe example output:
 
 ```json
 {
    "db_check":{
-      "status":"ok"
+      "status":"failed",
+      "message": "unexpected Db check result: 0"
    },
    "redis_check":{
       "status":"ok"
