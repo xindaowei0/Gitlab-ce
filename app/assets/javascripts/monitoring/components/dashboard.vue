@@ -266,7 +266,10 @@ export default {
     },
     generateLink(group, title, yLabel) {
       const dashboard = this.currentDashboard || this.firstDashboard.path;
-      const params = { dashboard, group, title, y_label: yLabel };
+      const params = { group, title, y_label: yLabel };
+      if (dashboard) {
+        params.dashboard = dashboard;
+      }
       return mergeUrlParams(params, window.location.href);
     },
     // TODO: END
