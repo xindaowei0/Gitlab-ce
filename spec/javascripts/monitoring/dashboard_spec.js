@@ -418,9 +418,8 @@ describe('Dashboard', () => {
       wrapper.setProps({ currentDashboard: undefined });
 
       wrapper.vm.$nextTick(() => {
-        console.log(clipboardText());
-
         expect(clipboardText()).not.toContain(`dashboard=`);
+        expect(clipboardText()).toContain(`y_label=`);
         done();
       });
     });
