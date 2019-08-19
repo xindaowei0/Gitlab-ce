@@ -678,6 +678,38 @@ describe User do
     end
   end
 
+  describe '#getters' do
+    context 'only name is present' do
+      let(:user) { create(:user, name: 'Kane Martin William') }
+
+      it 'derives first name from full name' do
+        expect(user.first_name).to eq('Kane')
+      end
+
+      it 'derives last name from full name' do
+        expect(user.last_name).to eq('Martin William')
+      end
+    end
+
+    context 'name is not present' do
+      let(:user) { create(:user, first_name: 'Lee', last_name: 'William Tracy') }
+
+      it 'derives name from first and last name' do
+        expect(user.name).to eq('Lee William Tracy')
+      end
+    end
+  end
+
+  describe '#setters' do
+    let(:user) { create(:user) }
+
+    it 'updates name, when first/last name is updated' do
+      user.update_attributes(first_name: 'Shane', last_name: 'Filan')
+
+      expect(user.name).to eq('Shane Filan')
+    end
+  end
+
   describe '#highest_role' do
     let(:user) { create(:user) }
 

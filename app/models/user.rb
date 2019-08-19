@@ -896,6 +896,8 @@ class User < ApplicationRecord
     end
   end
 
+  # Every time first/last name is updated, we update name too.
+  # This is until we completely migrate from name to first/last name.
   def first_name=(value)
     write_attribute(:name, "#{read_attribute(:first_name)} #{read_attribute(:last_name)}")
     super(value)
