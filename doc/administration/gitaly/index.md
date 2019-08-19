@@ -186,7 +186,8 @@ Check the directory layout on your Gitaly server to be sure.
 
 1. Append the following to `/etc/gitlab/gitlab.rb` for each respective server:
    
-   `gitaly1.internal`
+   For `gitaly1.internal`:
+
    ```
    gitaly['storage'] = [
      { 'name' => 'default' },
