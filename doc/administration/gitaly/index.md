@@ -237,7 +237,8 @@ Check the directory layout on your Gitaly server to be sure.
    name = 'storage1'
    ```
    
-   `gitaly2.internal`
+   For `gitaly2.internal`:
+
    ```toml
    [[storage]]
    name = 'storage2'
