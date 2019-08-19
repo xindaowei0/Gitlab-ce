@@ -177,18 +177,21 @@ describe Projects::PipelinesController do
       end
 
       it 'does not perform N + 1 queries' do
+        # Set up all required variables
+        get_pipeline_json
+
         control_count = ActiveRecord::QueryRecorder.new { get_pipeline_json }.count
 
-        create_build('test', 1, 'rspec 1')
-        create_build('test', 1, 'spinach 0')
-        create_build('test', 1, 'spinach 1')
-        create_build('test', 1, 'audit')
-        create_build('post deploy', 3, 'pages 1')
-        create_build('post deploy', 3, 'pages 2')
+        create_build_with_tags_deployments('test', 1, 'spinach 0')
+        create_build_with_tags_deployments('test', 1, 'spinach 1')
+        create_build_with_tags_deployments('test', 1, 'audit')
+        create_build_with_tags_deployments('post deploy', 3, 'pages 1')
+        create_build_with_tags_deployments('post deploy', 3, 'pages 2')
 
         new_count = ActiveRecord::QueryRecorder.new { get_pipeline_json }.count
 
-        expect(new_count).to be_within(12).of(control_count)
+        # QueryCount without tags and deployments is within 24 of control
+        expect(new_count).to be_within(25).of(control_count)
       end
     end
 
@@ -219,6 +222,12 @@ describe Projects::PipelinesController do
 
     def create_build(stage, stage_idx, name)
       create(:ci_build, pipeline: pipeline, stage: stage, stage_idx: stage_idx, name: name)
+    end
+
+    def create_build_with_tags_deployments(stage, stage_idx, name)
+      build = create(:ci_build, :tags, pipeline: pipeline, stage: stage, stage_idx: stage_idx, name: name)
+
+      create(:deployment, deployable: build)
     end
   end
 
