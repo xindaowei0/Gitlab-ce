@@ -21,31 +21,55 @@ traffic until the system is ready or restart the container as needed.
 To access monitoring resources, the requesting client IP needs to be included in a whitelist.
 For details, see [how to add IPs to a whitelist for the monitoring endpoints](../../../administration/monitoring/ip_whitelist.md).
 
-## Using the endpoints
+## Using the endpoints locally
 
 With default whitelist settings, the probes can be accessed from localhost using the following URLs:
 
-- `http://localhost/-/health`
-- `http://localhost/-/readiness`
-- `http://localhost/-/liveness`
+```text
+GET http://localhost/-/health
+```
+```text
+GET http://localhost/-/readiness
+```
+```text
+GET http://localhost/-/liveness
+```
 
-The first endpoint, `health`, only checks whether the application server is running. It does not verify the database or other services are running. A successful response will return a 200 status code with the following message:
+## Health
+
+Checks whether the application server is running. It does not verify the database or other services are running.
+
+```text
+GET /-/health
+```
+
+Example request:
+
+```sh
+curl 'https://gitlab.example.com/-/health'
+```
+
+Example response:
 
 ```text
 GitLab OK
 ```
 
-The readiness and liveness probes will provide a report of system health in JSON format.
+## Readiness
 
-The following table gives an overview of the API response for each check:
+The readiness probe checks whether the Gitlab instance is ready to use. is running. It checks the dependent services (Database, Redis, Gitaly etc.) and gives a status for each.
 
-| Key | Description |
-| ------------ | ----------- |
-| `status`   | `ok` if status checked passed, `failed` if not. |
-| `message`  | Optional. A message string describing more about the failure. |
-| `labels`| Optional. A key/value object of labels to provide more context around the status check. |
+```text
+GET /-/readiness
+```
 
-`readiness` probe example output:
+Example request:
+
+```sh
+curl 'https://gitlab.example.com/-/readiness'
+```
+
+Example response:
 
 ```json
 {
@@ -74,7 +98,23 @@ The following table gives an overview of the API response for each check:
    }
 ```
 
-`liveness` probe example output:
+## Liveness
+
+The liveness probe checks whether the application server is alive. Unlike the [`health`](#health) check, this check hits the database.
+
+```text
+GET /-/liveness
+```
+
+Example request:
+
+```sh
+curl 'https://gitlab.example.com/-/liveness'
+```
+
+Example response:
+
+On success, the endpoint will return a valid successful HTTP status code, and a response like below.
 
 ```json
 {
@@ -99,10 +139,7 @@ The following table gives an overview of the API response for each check:
 }
 ```
 
-## Status
-
-On failure, the endpoint will return a `500` HTTP status code. On success, the endpoint
-will return a valid successful HTTP status code, and a `success` message.
+On failure, the endpoint will return a `500` HTTP status code.
 
 ## Access token (Deprecated)
 
