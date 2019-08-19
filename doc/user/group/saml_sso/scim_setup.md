@@ -63,7 +63,7 @@ The SAML application that was created during [Single sign-on](index.md) setup no
 
 1. Check the configuration for your GitLab SAML app and ensure that **Name identifier value** (NameID) points to `user.objectid` or another unique identifier. This will match the `extern_uid` used on GitLab.
 
-![Name identifier value mapping](img/scim_name_identifier_mapping.png)
+   ![Name identifier value mapping](img/scim_name_identifier_mapping.png)
 
 1. Set up automatic provisioning and administrative credentials by following the
    [Provisioning users and groups to applications that support SCIM](https://docs.microsoft.com/en-us/azure/active-directory/manage-apps/use-scim-to-provision-users-and-groups#provisioning-users-and-groups-to-applications-that-support-scim) section in Azure's SCIM setup documentation.
