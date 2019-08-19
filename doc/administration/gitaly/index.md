@@ -195,7 +195,8 @@ Check the directory layout on your Gitaly server to be sure.
    ]
    ```
    
-   `gitaly2.internal`
+   For `gitaly2.internal`:
+
    ```
    gitaly['storage'] = [
      { 'name' => 'storage2' },
