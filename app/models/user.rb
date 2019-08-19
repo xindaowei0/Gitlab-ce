@@ -888,24 +888,12 @@ class User < ApplicationRecord
     read_attribute(:last_name) || read_attribute(:name)&.split&.from(1)&.join(" ")
   end
 
-  def name
-    if read_attribute(:first_name).present? || read_attribute(:last_name).present?
-      "#{read_attribute(:first_name)} #{read_attribute(:last_name)}"
-    else
-      read_attribute(:name)
-    end
-  end
-
   # Every time first/last name is updated, we update name too.
   # This is until we completely migrate from name to first/last name.
-  def first_name=(value)
-    write_attribute(:name, "#{read_attribute(:first_name)} #{read_attribute(:last_name)}")
-    super(value)
-  end
-
-  def last_name=(value)
-    write_attribute(:name, "#{read_attribute(:first_name)} #{read_attribute(:last_name)}")
-    super(value)
+  def update_name
+    if first_name_changed? || last_name_changed?
+      write_attribute(:name, "#{read_attribute(:first_name)} #{read_attribute(:last_name)}")
+    end
   end
 
   def projects_limit_left
