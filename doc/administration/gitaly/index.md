@@ -226,7 +226,8 @@ Check the directory layout on your Gitaly server to be sure.
 
 1. Append the following to `/home/git/gitaly/config.toml` for each respective server:
    
-   `gitaly1.internal`
+   For `gitaly1.internal`:
+
    ```toml
    [[storage]]
    name = 'default'
