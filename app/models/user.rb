@@ -881,7 +881,29 @@ class User < ApplicationRecord
   end
 
   def first_name
-    name.split.first unless name.blank?
+    read_attribute(:first_name) || read_attribute(:name)&.split&.first
+  end
+
+  def last_name
+    read_attribute(:last_name) || read_attribute(:name)&.split&.from(1)&.join(" ")
+  end
+
+  def name
+    if read_attribute(:first_name).present? || read_attribute(:last_name).present?
+      "#{read_attribute(:first_name)} #{read_attribute(:last_name)}"
+    else
+      read_attribute(:name)
+    end
+  end
+
+  def first_name=(value)
+    write_attribute(:name, "#{read_attribute(:first_name)} #{read_attribute(:last_name)}")
+    super(value)
+  end
+
+  def last_name=(value)
+    write_attribute(:name, "#{read_attribute(:first_name)} #{read_attribute(:last_name)}")
+    super(value)
   end
 
   def projects_limit_left
