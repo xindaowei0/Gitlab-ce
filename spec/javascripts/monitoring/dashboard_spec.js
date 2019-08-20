@@ -414,8 +414,18 @@ describe('Dashboard', () => {
       expect(clipboardText()).toContain(`y_label=`);
     });
 
-    it('undefined dashboard parameter is stripped', done => {
+    it('undefined parameter is stripped', done => {
       wrapper.setProps({ currentDashboard: undefined });
+
+      wrapper.vm.$nextTick(() => {
+        expect(clipboardText()).not.toContain(`dashboard=`);
+        expect(clipboardText()).toContain(`y_label=`);
+        done();
+      });
+    });
+
+    it('null parameter is stripped', done => {
+      wrapper.setProps({ currentDashboard: null });
 
       wrapper.vm.$nextTick(() => {
         expect(clipboardText()).not.toContain(`dashboard=`);
