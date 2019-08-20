@@ -35,8 +35,8 @@ module Gitlab
           GitalyServer: {
             address: Gitlab::GitalyClient.address(project.repository_storage),
             token: Gitlab::GitalyClient.token(project.repository_storage),
-            features: Feature::Gitaly.server_feature_flags,
-          }
+          },
+          GitalyFeatures: Feature::Gitaly.server_feature_flags
         }
 
         # Custom option for git-receive-pack command
@@ -50,13 +50,12 @@ module Gitlab
 
       def send_git_blob(repository, blob)
         params = {
-          'GitalyServer' => gitaly_server_hash(repository),
           'GetBlobRequest' => {
             repository: repository.gitaly_repository.to_h,
             oid: blob.id,
             limit: -1
           }
-        }
+        }.merge(gitaly_metadata(repository))
 
         [
           SEND_DATA_HEADER,
@@ -91,7 +90,7 @@ module Gitlab
         # If present, DisableCache must be a Boolean. Otherwise
         # workhorse ignores it.
         params['DisableCache'] = true if git_archive_cache_disabled?
-        params['GitalyServer'] = gitaly_server_hash(repository)
+        params.merge!(gitaly_metadata(repository))
 
         [
           SEND_DATA_HEADER,
@@ -101,11 +100,10 @@ module Gitlab
 
       def send_git_snapshot(repository)
         params = {
-          'GitalyServer' => gitaly_server_hash(repository),
           'GetSnapshotRequest' => Gitaly::GetSnapshotRequest.new(
             repository: repository.gitaly_repository
           ).to_json
-        }
+        }.merge(gitaly_metadata(repository))
 
         [
           SEND_DATA_HEADER,
@@ -115,11 +113,10 @@ module Gitlab
 
       def send_git_diff(repository, diff_refs)
         params = {
-          'GitalyServer' => gitaly_server_hash(repository),
           'RawDiffRequest' => Gitaly::RawDiffRequest.new(
             gitaly_diff_or_patch_hash(repository, diff_refs)
           ).to_json
-        }
+        }.merge(gitaly_metadata(repository))
 
         [
           SEND_DATA_HEADER,
@@ -129,11 +126,10 @@ module Gitlab
 
       def send_git_patch(repository, diff_refs)
         params = {
-          'GitalyServer' => gitaly_server_hash(repository),
           'RawPatchRequest' => Gitaly::RawPatchRequest.new(
             gitaly_diff_or_patch_hash(repository, diff_refs)
           ).to_json
-        }
+        }.merge(gitaly_metadata(repository))
 
         [
           SEND_DATA_HEADER,
@@ -248,10 +244,13 @@ module Gitlab
         Base64.encode64(binary)
       end
 
-      def gitaly_server_hash(repository)
+      def gitaly_metadata(repository)
         {
-          address: Gitlab::GitalyClient.address(repository.project.repository_storage),
-          token: Gitlab::GitalyClient.token(repository.project.repository_storage)
+          'GitalyServer' => {
+            address: Gitlab::GitalyClient.address(repository.project.repository_storage),
+            token: Gitlab::GitalyClient.token(repository.project.repository_storage)
+          },
+          'GitalyFeatures' => Feature::Gitaly.server_feature_flags
         }
       end
 
