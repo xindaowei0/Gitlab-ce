@@ -3511,8 +3511,8 @@ ActiveRecord::Schema.define(version: 2019_08_20_163320) do
     t.text "note"
     t.integer "roadmap_layout", limit: 2
     t.integer "bot_type", limit: 2
-    t.string "first_name", limit: 80
-    t.string "last_name", limit: 80
+    t.string "first_name", limit: 255
+    t.string "last_name", limit: 255
     t.index ["accepted_term_id"], name: "index_users_on_accepted_term_id"
     t.index ["admin"], name: "index_users_on_admin"
     t.index ["bot_type"], name: "index_users_on_bot_type"

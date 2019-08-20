@@ -890,7 +890,7 @@ class User < ApplicationRecord
   end
 
   # Every time first/last name is updated, we update name too.
-  # This is until we completely migrate from name to first/last name.
+  # This is until we completely migrate from name to first/last name - https://gitlab.com/gitlab-org/gitlab-ee/issues/13661
   def update_name
     if first_name_changed? || last_name_changed?
       write_attribute(:name, "#{read_attribute(:first_name)} #{read_attribute(:last_name)}")
