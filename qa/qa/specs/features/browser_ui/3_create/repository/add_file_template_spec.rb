@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 module QA
-  context 'Create' do
-    # Issue: https://gitlab.com/gitlab-org/quality/nightly/issues/97
-    describe 'File templates', :quarantine do
+  # Failure issue: https://gitlab.com/gitlab-org/quality/nightly/issues/127
+  context 'Create', :quarantine do
+    describe 'File templates' do
       include Runtime::Fixtures
 
       def login

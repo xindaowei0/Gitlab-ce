@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require 'spec_helper'
 
 describe 'User browses jobs' do
@@ -14,12 +16,6 @@ describe 'User browses jobs' do
     sign_in(user)
 
     visit(project_jobs_path(project))
-  end
-
-  it 'shows pipeline id and IID' do
-    page.within('td.pipeline-link') do
-      expect(page).to have_content("##{pipeline.id} (##{pipeline.iid})")
-    end
   end
 
   it 'shows the coverage' do

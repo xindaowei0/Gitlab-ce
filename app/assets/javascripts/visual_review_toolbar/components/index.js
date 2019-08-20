@@ -1,23 +1,23 @@
-import { comment, postComment } from './comment';
-import { COLLAPSE_BUTTON, COMMENT_BUTTON, LOGIN, LOGOUT, REVIEW_CONTAINER } from './constants';
+import { changeSelectedMr, comment, logoutUser, postComment, saveComment } from './comment';
 import { authorizeUser, login } from './login';
-import { selectContainer } from './utils';
-import { form, logoutUser, toggleForm } from './wrapper';
-import { collapseButton } from './wrapper_icons';
+import { addMr, mrForm } from './mr_id';
+import { note } from './note';
+import { selectContainer, selectForm } from './utils';
+import { buttonAndForm, toggleForm } from './wrapper';
 
 export {
+  addMr,
   authorizeUser,
-  collapseButton,
+  buttonAndForm,
+  changeSelectedMr,
   comment,
-  form,
   login,
   logoutUser,
+  mrForm,
+  note,
   postComment,
+  saveComment,
   selectContainer,
+  selectForm,
   toggleForm,
-  COLLAPSE_BUTTON,
-  COMMENT_BUTTON,
-  LOGIN,
-  LOGOUT,
-  REVIEW_CONTAINER,
 };

@@ -507,7 +507,6 @@ $toast-height: 48px;
 $toast-max-width: 586px;
 $toast-padding-right: 42px;
 $toast-default-margin: 8px;
-$toast-action-margin-left: 16px;
 $toast-background-opacity: 0.95;
 
 /*
@@ -604,6 +603,7 @@ $blame-blue: #254e77;
 * Builds
 */
 $builds-trace-bg: #111;
+$job-log-highlight-height: 18px;
 
 /*
 * Commit Page
@@ -805,8 +805,9 @@ $border-color-settings: #e1e1e1;
 /*
 Modals
 */
-$modal-body-height: 134px;
+$modal-body-height: 80px;
 $modal-border-color: #e9ecef;
+$modal-border-radius: 0.25rem;
 
 $priority-label-empty-state-width: 114px;
 
@@ -823,7 +824,7 @@ $issues-analytics-popover-boarder-color: rgba(0, 0, 0, 0.15);
 /*
 Merge Requests
 */
-$mr-tabs-height: 51px;
+$mr-tabs-height: 48px;
 $mr-version-controls-height: 56px;
 
 /*

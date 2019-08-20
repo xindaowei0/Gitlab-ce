@@ -14,6 +14,8 @@ import ReviewAppLink from './review_app_link.vue';
 import MRWidgetService from '../services/mr_widget_service';
 
 export default {
+  // name: 'Deployment' is a false positive: https://gitlab.com/gitlab-org/frontend/eslint-plugin-i18n/issues/26#possible-false-positives
+  // eslint-disable-next-line @gitlab/i18n/no-non-i18n-strings
   name: 'Deployment',
   components: {
     LoadingButton,
@@ -49,6 +51,7 @@ export default {
       required: false,
       default: () => ({
         sourceProjectId: '',
+        sourceProjectPath: '',
         mergeRequestId: '',
         appUrl: '',
       }),
@@ -124,7 +127,9 @@ export default {
             this.isStopping = false;
           })
           .catch(() => {
-            createFlash('Something went wrong while stopping this environment. Please try again.');
+            createFlash(
+              __('Something went wrong while stopping this environment. Please try again.'),
+            );
             this.isStopping = false;
           });
       }
@@ -184,11 +189,6 @@ export default {
                     :link="deploymentExternalUrl"
                     :css-class="`deploy-link js-deploy-url inline ${slotProps.className}`"
                   />
-                  <visual-review-app-link
-                    v-if="showVisualReviewApp"
-                    :link="deploymentExternalUrl"
-                    :app-metadata="visualReviewAppMeta"
-                  />
                 </template>
 
                 <template slot="result" slot-scope="slotProps">
@@ -213,12 +213,12 @@ export default {
                   :link="deploymentExternalUrl"
                   css-class="js-deploy-url js-deploy-url-feature-flag deploy-link btn btn-default btn-sm inline"
                 />
-                <visual-review-app-link
-                  v-if="showVisualReviewApp"
-                  :link="deploymentExternalUrl"
-                  :app-metadata="visualReviewAppMeta"
-                />
               </template>
+              <visual-review-app-link
+                v-if="showVisualReviewApp"
+                :link="deploymentExternalUrl"
+                :app-metadata="visualReviewAppMeta"
+              />
             </template>
             <span
               v-if="deployment.stop_url"

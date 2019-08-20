@@ -2,7 +2,6 @@
 import { GlLink, GlTooltipDirective } from '@gitlab/ui';
 import _ from 'underscore';
 import { __, sprintf } from '~/locale';
-import PipelineLink from '~/vue_shared/components/ci_pipeline_link.vue';
 import UserAvatarLink from '~/vue_shared/components/user_avatar/user_avatar_link.vue';
 import popover from '~/vue_shared/directives/popover';
 
@@ -20,7 +19,6 @@ export default {
   components: {
     UserAvatarLink,
     GlLink,
-    PipelineLink,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -61,13 +59,10 @@ export default {
 };
 </script>
 <template>
-  <div class="table-section section-10 d-none d-sm-none d-md-block pipeline-tags section-wrap">
-    <pipeline-link
-      :href="pipeline.path"
-      :pipeline-id="pipeline.id"
-      :pipeline-iid="pipeline.iid"
-      class="js-pipeline-url-link"
-    />
+  <div class="table-section section-10 d-none d-sm-none d-md-block pipeline-tags">
+    <gl-link :href="pipeline.path" class="js-pipeline-url-link js-onboarding-pipeline-item">
+      <span class="pipeline-id">#{{ pipeline.id }}</span>
+    </gl-link>
     <div class="label-container">
       <span
         v-if="pipeline.flags.latest"
@@ -99,16 +94,19 @@ export default {
         tabindex="0"
         class="js-pipeline-url-autodevops badge badge-info autodevops-badge"
         role="button"
+        >{{ __('Auto DevOps') }}</gl-link
       >
-        Auto DevOps
-      </gl-link>
       <span v-if="pipeline.flags.stuck" class="js-pipeline-url-stuck badge badge-warning">
         {{ __('stuck') }}
       </span>
       <span
         v-if="pipeline.flags.detached_merge_request_pipeline"
         v-gl-tooltip
-        :title="__('This pipeline is run on the source branch')"
+        :title="
+          __(
+            'Pipelines for merge requests are configured. A detached pipeline runs in the context of the merge request, and not against the merged result. Learn more on the documentation for Pipelines for Merged Results.',
+          )
+        "
         class="js-pipeline-url-detached badge badge-info"
       >
         {{ __('detached') }}
