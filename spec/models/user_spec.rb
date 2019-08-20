@@ -694,7 +694,7 @@ describe User do
     let(:user) { create(:user) }
 
     it 'updates name, when first/last name is updated' do
-      user.update_attributes(first_name: 'Shane', last_name: 'Filan')
+      user.update(first_name: 'Shane', last_name: 'Filan')
 
       expect(user.name).to eq('Shane Filan')
     end

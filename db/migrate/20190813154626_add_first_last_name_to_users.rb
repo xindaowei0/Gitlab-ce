@@ -4,13 +4,11 @@
 # for more information on how to write migrations for GitLab.
 
 class AddFirstLastNameToUsers < ActiveRecord::Migration[5.2]
-  include Gitlab::Database::MigrationHelpers
-
   # Set this constant to true if this migration requires downtime.
   DOWNTIME = false
 
   def change
-    add_column(:users, :first_name, :string, null: true)
-    add_column(:users, :last_name, :string, null: true)
+    add_column(:users, :first_name, :string, null: true, limit: 80)
+    add_column(:users, :last_name, :string, null: true, limit: 80)
   end
 end
