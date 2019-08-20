@@ -15,8 +15,20 @@ const extractData = (el, opts = {}) => {
 };
 
 export default class Tracking {
+  static trackable() {
+    const dnt = window.doNotTrack || navigator.doNotTrack;
+    if (dnt) return !(dnt === '1' || dnt === 'yes');
+
+    // legacy IE support
+    if (navigator.msDoNotTrack || 'msTrackingProtectionEnabled' in window.external) {
+      return !(navigator.msDoNotTrack === '1' || window.external.msTrackingProtectionEnabled());
+    }
+
+    return true;
+  }
+
   static enabled() {
-    return typeof window.snowplow === 'function';
+    return typeof window.snowplow === 'function' && this.trackable();
   }
 
   static event(category = document.body.dataset.page, event = 'generic', data = {}) {
