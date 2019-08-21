@@ -39,7 +39,7 @@ However, users will not be prompted to log via SSO on each visit. GitLab will ch
 
 We intend to add a similar SSO requirement for [Git and API activity](https://gitlab.com/gitlab-org/gitlab-ee/issues/9152) in the future.
 
-#### Group managed accounts
+#### Group-managed accounts
 
 - [Introduced in GitLab 12.1](https://gitlab.com/groups/gitlab-org/-/epics/709).
 
