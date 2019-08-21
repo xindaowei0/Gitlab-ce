@@ -52,7 +52,7 @@ describe('Tracking', () => {
       expect(snowplowSpy).not.toHaveBeenCalled();
     });
 
-    it('skips tracking if the user does not want to be tracked (IE 10 legacy)', () => {
+    it('skips tracking if the user does not want to be tracked (IE legacy)', () => {
       navigator.msDoNotTrack = '1';
       Tracking.event('_category_', '_eventName_');
 

@@ -16,15 +16,8 @@ const extractData = (el, opts = {}) => {
 
 export default class Tracking {
   static trackable() {
-    const dnt = window.doNotTrack || navigator.doNotTrack;
-    if (dnt) return !(dnt === '1' || dnt === 'yes');
-
-    // legacy IE support
-    if (navigator.msDoNotTrack || 'msTrackingProtectionEnabled' in window.external) {
-      return !(navigator.msDoNotTrack === '1' || window.external.msTrackingProtectionEnabled());
-    }
-
-    return true;
+    const doNotTrack = window.doNotTrack || navigator.doNotTrack || navigator.msDoNotTrack;
+    return !(doNotTrack === '1' || doNotTrack === 'yes');
   }
 
   static enabled() {
