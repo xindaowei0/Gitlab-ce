@@ -97,7 +97,7 @@ and they will assist you with any issues you are having.
   command `gitlab-ctl tail`:
 
   ```bash
-  kubectl logs -f -lrelease=gitlab --all-containers=true --max-log-requests=100
+  kubectl logs -f -l release=gitlab --all-containers=true --max-log-requests=100
   ```
 
 - Check all events in the `gitlab` namespace (the namespace name can be different if you
