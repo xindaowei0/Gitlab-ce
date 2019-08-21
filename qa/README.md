@@ -41,7 +41,8 @@ This is the recommended option if you would like to contribute to the tests.
 
 Note: GitLab QA uses [Selenium WebDriver](https://www.seleniumhq.org/) via
 [Cabybara](http://teamcapybara.github.io/capybara/), and by default it targets Chrome as
-the browser to use. You will need to have Chrome (or Chromium) installed.
+the browser to use. You will need to have Chrome (or Chromium) and
+[chromedriver](https://chromedriver.chromium.org/) installed.
 
 ### Run the end-to-end tests in a local development environment
 
