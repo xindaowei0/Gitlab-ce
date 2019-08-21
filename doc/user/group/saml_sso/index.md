@@ -55,8 +55,8 @@ When this option is enabled:
 
 Since use of the group managed account requires the use of SSO, users of group managed accounts will lose access to these accounts when they are no longer able to authenticate with the connected identity provider. In the case of an offboarded employee who has been removed from your identity provider:
 
-- The user will be unable to access the group (their credentials will no longer work on the identity provider when prompted to SSO)
-- Contributions in the group (e.g. issues, merge requests) will remain intact
+- The user will be unable to access the group (their credentials will no longer work on the identity provider when prompted to SSO).
+- Contributions in the group (e.g. issues, merge requests) will remain intact.
 
 ### NameID
 
