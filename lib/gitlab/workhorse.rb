@@ -35,8 +35,8 @@ module Gitlab
           GitalyServer: {
             address: Gitlab::GitalyClient.address(project.repository_storage),
             token: Gitlab::GitalyClient.token(project.repository_storage),
-          },
-          GitalyFeatures: Feature::Gitaly.server_feature_flags
+            features: Feature::Gitaly.server_feature_flags
+          }
         }
 
         # Custom option for git-receive-pack command
@@ -248,9 +248,9 @@ module Gitlab
         {
           'GitalyServer' => {
             address: Gitlab::GitalyClient.address(repository.project.repository_storage),
-            token: Gitlab::GitalyClient.token(repository.project.repository_storage)
-          },
-          'GitalyFeatures' => Feature::Gitaly.server_feature_flags
+            token: Gitlab::GitalyClient.token(repository.project.repository_storage),
+            features: Feature::Gitaly.server_feature_flags
+         },
         }
       end
 
