@@ -23,6 +23,8 @@ package-and-qa:
 
 package-and-qa-always:
   extends: .package-and-qa-base
+  needs: [build-qa-image]
+  dependencies: []
   allow_failure: true
   only:
     - /(^qa[\/-].*|.*-qa$)/@gitlab-org/gitlab-ce
