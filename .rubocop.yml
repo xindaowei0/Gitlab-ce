@@ -211,3 +211,10 @@ ActiveRecordAssociationReload:
   Exclude:
     - 'spec/**/*'
     - 'ee/spec/**/*'
+
+RSpec/FactoriesInMigrationSpecs:
+  Include:
+    - 'spec/migrations/**/*'
+    - 'ee/spec/migrations/**/*'
+    - 'spec/lib/gitlab/background_migration/**/*'
+    - 'ee/spec/lib/gitlab/background_migration/**/*'
