@@ -22,6 +22,8 @@ module Banzai
         @uri_types = {}
         clear_memoization(:linkable_files)
 
+        load_uri_types
+
         doc.search('a:not(.gfm)').each do |el|
           process_link_attr el.attribute('href')
         end
@@ -36,10 +38,44 @@ module Banzai
 
       protected
 
+      def load_uri_types
+        paths = doc.search('a:not(.gfm)').collect do |el|
+          relative_file_path(get_uri(el.attribute('href')))
+        end
+
+        doc.css('img, video').each do |el|
+          paths << relative_file_path(get_uri(el.attribute('src'))) << relative_file_path(get_uri(el.attribute('data-src')))
+        end
+
+        paths.compact!
+
+        @uri_types = get_uri_types(paths) unless repository.nil?
+      end
+
       def linkable_files?
         strong_memoize(:linkable_files) do
           context[:project_wiki].nil? && repository.try(:exists?) && !repository.empty?
         end
+      end
+
+      def get_uri_types(paths)
+        revision_paths = paths.collect do |path|
+          [ref, path]
+        end
+
+        @uri_types = Gitlab::GitalyClient::BlobService.new(repository).get_blob_types(revision_paths, 1)
+      end
+
+      def get_uri(html_attr)
+        return if html_attr.blank?
+        return if html_attr.value.start_with?('//')
+
+        uri = URI(html_attr.value)
+        if uri.relative? && uri.path.present?
+          return uri
+        end
+      rescue URI::Error, Addressable::URI::InvalidURIError
+        # noop
       end
 
       def process_link_attr(html_attr)
@@ -102,6 +138,8 @@ module Banzai
       end
 
       def relative_file_path(uri)
+        return if uri.nil?
+
         path = Addressable::URI.unescape(uri.path).delete("\0")
         request_path = Addressable::URI.unescape(context[:requested_path])
         nested_path = build_relative_path(path, request_path)
@@ -152,10 +190,7 @@ module Banzai
       end
 
       def uri_type(path)
-        # https://gitlab.com/gitlab-org/gitlab-ce/issues/58657
-        Gitlab::GitalyClient.allow_n_plus_1_calls do
-          @uri_types[path] ||= current_commit.uri_type(path)
-        end
+        @uri_types[path]
       end
 
       def current_commit

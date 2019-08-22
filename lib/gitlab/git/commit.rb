@@ -329,6 +329,7 @@ module Gitlab
       end
 
       def commit_tree_entry(path)
+        #open('/tmp/gitaly-request.log', 'a') { |f| f.printf(%({"commit_tree_entry":"%s"}\n), path) }
         # We're only interested in metadata, so limit actual data to 1 byte
         # since Gitaly doesn't support "send no data" option.
         entry = @repository.gitaly_commit_client.tree_entry(id, path, 1)

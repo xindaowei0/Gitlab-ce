@@ -25,6 +25,7 @@ module Gitlab
           end
         end
 
+
         yield new_blob(current_blob_data) if current_blob_data
       end
 

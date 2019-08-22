@@ -151,6 +151,13 @@ module Gitlab
       kwargs = request_kwargs(storage, timeout, remote_storage: remote_storage)
       kwargs = yield(kwargs) if block_given?
 
+      if request.respond_to?(:each)
+        first_request = request.first
+      else
+        first_request = request
+      end
+#      open('/tmp/gitaly-request.log', 'a') { |f| f.printf(%({"service":"%s","method":"%s","request":%s}\n), service, rpc, first_request.to_json) }
+
       stub(service, storage).__send__(rpc, request, kwargs) # rubocop:disable GitlabSecurity/PublicSend
     ensure
       duration = Gitlab::Metrics::System.monotonic_time - start
