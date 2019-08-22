@@ -194,7 +194,7 @@ class User < ApplicationRecord
   before_save :ensure_user_rights_and_limits, if: ->(user) { user.new_record? || user.external_changed? }
   before_save :skip_reconfirmation!, if: ->(user) { user.email_changed? && user.read_only_attribute?(:email) }
   before_save :check_for_verified_email, if: ->(user) { user.email_changed? && !user.new_record? }
-  before_save :update_name
+  before_save :update_name_via_first_name_and_last_name
   before_validation :ensure_namespace_correct
   before_save :ensure_namespace_correct # in case validation is skipped
   after_validation :set_username_errors
@@ -884,16 +884,20 @@ class User < ApplicationRecord
   end
 
   def first_name
-    read_attribute(:first_name) || read_attribute(:name)&.split&.first
+    read_attribute(:first_name) || begin
+      name.split(' ').first unless name.blank?
+    end
   end
 
   def last_name
-    read_attribute(:last_name) || read_attribute(:name)&.split&.from(1)&.join(" ")
+    read_attribute(:last_name) || begin
+      name.split(' ').drop(1).join(' ') unless name.blank?
+    end
   end
 
   # Every time first/last name is updated, we update name too.
   # This is until we completely migrate from name to first/last name - https://gitlab.com/gitlab-org/gitlab-ee/issues/13661
-  def update_name
+  def update_name_via_first_name_and_last_name
     if first_name_changed? || last_name_changed?
       write_attribute(:name, "#{read_attribute(:first_name)} #{read_attribute(:last_name)}")
     end

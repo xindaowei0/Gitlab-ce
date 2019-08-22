@@ -686,7 +686,7 @@ describe User do
     end
   end
 
-  describe '#getters' do
+  describe 'name getters' do
     let(:user) { create(:user, name: 'Kane Martin William') }
 
     it 'derives first name from full name, if not present' do
