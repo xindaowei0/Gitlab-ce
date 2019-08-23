@@ -883,5 +883,3 @@ Style/UnneededSort:
   Exclude:
     - 'app/models/concerns/resolvable_discussion.rb'
     - 'lib/gitlab/highlight.rb'
-
-# Newline
