@@ -125,7 +125,7 @@ variables:
 Because the template is [evaluated before](../../../ci/yaml/README.md#include)
 the pipeline configuration, the last mention of the variable will take precedence.
 
-#### Example: Use a variable to pass username and password to a private Maven repository
+#### Using a variable to pass username and password to a private Maven repository
 
 If you have a private Apache Maven repository that requires login credentials, you can use the `MAVEN_CLI_OPTS` [environment variable](#available-variables) to pass a username and password. If the username is `myuser` and the password is `verysecret` then you can set:
 
