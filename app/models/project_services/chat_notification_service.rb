@@ -7,10 +7,17 @@ class ChatNotificationService < Service
 
   default_value_for :category, 'chat'
 
-  prop_accessor :webhook, :username, :channel
-  boolean_accessor :notify_only_broken_pipelines, :notify_only_default_branch
+  prop_accessor :webhook, :username, :channel, :branches_to_be_notified
+  boolean_accessor :notify_only_broken_pipelines
 
   validates :webhook, presence: true, public_url: true, if: :activated?
+
+  BRANCH_CHOICES = [
+    ['All branches', 'all'],
+    ['Default branch', 'default'],
+    ['Protected branches', 'protected'],
+    ['Default branch and protected branches', 'defaultandprotected']
+  ].freeze
 
   def initialize_properties
     # Custom serialized properties initialization
@@ -19,7 +26,7 @@ class ChatNotificationService < Service
     if properties.nil?
       self.properties = {}
       self.notify_only_broken_pipelines = true
-      self.notify_only_default_branch = true
+      self.branches_to_be_notified = "all"
     end
   end
 
@@ -45,7 +52,7 @@ class ChatNotificationService < Service
       { type: 'text', name: 'webhook', placeholder: "e.g. #{webhook_placeholder}", required: true },
       { type: 'text', name: 'username', placeholder: 'e.g. GitLab' },
       { type: 'checkbox', name: 'notify_only_broken_pipelines' },
-      { type: 'checkbox', name: 'notify_only_default_branch' }
+      { type: 'select', name: 'branches_to_be_notified', choices: BRANCH_CHOICES }
     ]
   end
 
@@ -161,7 +168,6 @@ class ChatNotificationService < Service
   def notify_for_ref?(data)
     return true if data[:object_kind] == 'tag_push'
     return true if data.dig(:object_attributes, :tag)
-    return true unless notify_only_default_branch?
 
     ref = if data[:ref]
             Gitlab::Git.ref_name(data[:ref])
@@ -169,7 +175,15 @@ class ChatNotificationService < Service
             data.dig(:object_attributes, :ref)
           end
 
-    ref == project.default_branch
+    if branches_to_be_notified == "all"
+      true
+    elsif %w[default defaultandprotected].include?(branches_to_be_notified)
+      ref == project.default_branch
+    elsif %w[protected defaultandprotected].include?(branches_to_be_notified)
+      !p.protected_branches.find_by(name: ref).nil?
+    else
+      false
+    end
   end
 
   def notify_for_pipeline?(data)
