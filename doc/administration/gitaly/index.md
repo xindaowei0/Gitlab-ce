@@ -265,8 +265,10 @@ write to `/mnt/gitlab/default` and `/mnt/gitlab/storage1` respectively.
        storages:
          default:
            gitaly_address: tcp://gitaly.internal:8075
+           path: /some/dummy/path
          storage1:
            gitaly_address: tcp://gitaly.internal:8075
+           path: /some/dummy/path
 
      gitaly:
        token: 'abc123secret'
@@ -372,6 +374,7 @@ To configure Gitaly with TLS:
            path: /some/dummy/path
            gitaly_address: tls://gitaly.internal:9999
          storage1:
+           path: /some/dummy/path
            gitaly_address: tls://gitaly.internal:9999
 
      gitaly:
