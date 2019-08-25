@@ -274,6 +274,11 @@ write to `/mnt/gitlab/default` and `/mnt/gitlab/storage1` respectively.
        token: 'abc123secret'
    ```
 
+   NOTE: **Note:**
+   `/some/dummy/path` should be set to a local folder that exists however no
+   data will be stored in this folder. This will no longer be necessary after
+   [this issue](https://gitlab.com/gitlab-org/gitaly/issues/1282) is resolved.
+
 1. Save the file and [restart GitLab](../restart_gitlab.md#installations-from-source).
 1. Tail the logs to see the requests:
 
@@ -380,6 +385,11 @@ To configure Gitaly with TLS:
      gitaly:
        token: 'abc123secret'
    ```
+
+   NOTE: **Note:**
+   `/some/dummy/path` should be set to a local folder that exists however no
+   data will be stored in this folder. This will no longer be necessary after
+   [this issue](https://gitlab.com/gitlab-org/gitaly/issues/1282) is resolved.
 
 1. Save the file and [restart GitLab](../restart_gitlab.md#installations-from-source).
 1. On the Gitaly server nodes, edit `/home/git/gitaly/config.toml`:
