@@ -37,6 +37,7 @@ import notify from '~/lib/utils/notify';
 import SourceBranchRemovalStatus from './components/source_branch_removal_status.vue';
 import GroupedTestReportsApp from '../reports/components/grouped_test_reports_app.vue';
 import { setFaviconOverlay } from '../lib/utils/common_utils';
+import axios from '~/lib/utils/axios_utils';
 
 export default {
   el: '#js-vue-mr-widget',
@@ -80,12 +81,9 @@ export default {
     },
   },
   data() {
-    const store = new MRWidgetStore(this.mrData || window.gl.mrWidgetData);
-    const service = this.createService(store);
     return {
-      mr: store,
-      state: store.state,
-      service,
+      isLoaded: false,
+      mergeRequestWidgetPath: window.gl.mrWidgetData.mergeRequestWidgetPath
     };
   },
   computed: {
@@ -134,17 +132,7 @@ export default {
     },
   },
   created() {
-    this.initPolling();
-    this.bindEventHubListeners();
-    eventHub.$on('mr.discussion.updated', this.checkStatus);
-  },
-  mounted() {
-    this.setFaviconHelper();
-    this.initDeploymentsPolling();
-
-    if (this.shouldRenderMergedPipeline) {
-      this.initPostMergeDeploymentsPolling();
-    }
+    this.getData()
   },
   beforeDestroy() {
     eventHub.$off('mr.discussion.updated', this.checkStatus);
@@ -156,6 +144,34 @@ export default {
     }
   },
   methods: {
+    getData() {
+      axios.get(this.mergeRequestWidgetPath)
+        .then(({ data }) => {
+          this.init(data);
+
+          this.initPolling();
+          this.bindEventHubListeners();
+          eventHub.$on('mr.discussion.updated', this.checkStatus);
+
+          this.setFaviconHelper();
+          this.initDeploymentsPolling();
+
+          if (this.shouldRenderMergedPipeline) {
+            this.initPostMergeDeploymentsPolling();
+          }
+
+          this.isLoaded = true;
+        })
+        .catch(() => createFlash(__('Something went wrong. Please try again.')));
+    },
+    init(data) {
+      const store = new MRWidgetStore(data);
+      const service = this.createService(store);
+
+      this.mr = store;
+      this.state = store.state,
+      this.service = service;
+    },
     getServiceEndpoints(store) {
       return {
         mergePath: store.mergePath,
@@ -165,7 +181,7 @@ export default {
         sourceBranchPath: store.sourceBranchPath,
         ciEnvironmentsStatusPath: store.ciEnvironmentsStatusPath,
         mergeRequestBasicPath: store.mergeRequestBasicPath,
-        mergeRequestWidgetPath: store.mergeRequestWidgetPath,
+        mergeRequestPollWidgetPath: store.mergeRequestPollWidgetPath,
         mergeRequestCachedWidgetPath: store.mergeRequestCachedWidgetPath,
         mergeActionsContentPath: store.mergeActionsContentPath,
         rebasePath: store.rebasePath,
@@ -319,7 +335,7 @@ export default {
 };
 </script>
 <template>
-  <div class="mr-state-widget prepend-top-default">
+  <div v-if="isLoaded" class="mr-state-widget prepend-top-default">
     <mr-widget-header :mr="mr" />
     <mr-widget-pipeline-container
       v-if="shouldRenderPipelines"
