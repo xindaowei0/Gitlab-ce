@@ -369,6 +369,7 @@ To configure Gitaly with TLS:
      repositories:
        storages:
          default:
+           path: /some/dummy/path
            gitaly_address: tls://gitaly.internal:9999
          storage1:
            gitaly_address: tls://gitaly.internal:9999
