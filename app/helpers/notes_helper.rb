@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 module NotesHelper
+  MAX_NOTES_PRERENDERED_AS_SCELETON = 10
+
   def note_target_fields(note)
     if note.noteable
       hidden_field_tag(:target_type, note.noteable.class.name.underscore) +
@@ -169,7 +171,7 @@ module NotesHelper
       closePath: close_issuable_path(issuable),
       reopenPath: reopen_issuable_path(issuable),
       notesPath: notes_url,
-      totalNotes: issuable.discussions.length,
+      totalNotes: issuable.notes.limit(MAX_NOTES_PRERENDERED_AS_SCELETON).count,
       lastFetchedAt: Time.now.to_i
     }
   end
