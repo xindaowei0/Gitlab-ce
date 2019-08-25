@@ -482,6 +482,16 @@ module Gitlab
         copy_foreign_keys(table, old, new)
       end
 
+      def undo_rename_column_concurrently(table, old, new)
+        trigger_name = rename_trigger_name(table, old, new)
+
+        check_trigger_permissions!(table)
+
+        remove_rename_triggers_for_postgresql(table, trigger_name)
+
+        remove_column(table, new)
+      end
+
       # Installs triggers in a table that keep a new column in sync with an old
       # one.
       #
@@ -545,6 +555,45 @@ module Gitlab
         remove_rename_triggers_for_postgresql(table, trigger_name)
 
         remove_column(table, old)
+      end
+
+      # rubocop:disable Metrics/ParameterLists
+      def undo_cleanup_concurrent_column_rename(
+        table,
+        old,
+        new,
+        type,
+        limit: nil,
+        precision: nil,
+        scale: nil,
+        default: nil,
+        null: true)
+        # rubocop:enable Metrics/ParameterLists
+
+        if transaction_open?
+          raise 'undo_cleanup_concurrent_column_rename can not be run inside a transaction'
+        end
+
+        check_trigger_permissions!(table)
+
+        add_column(table, old, type,
+                   limit: limit,
+                   precision: precision,
+                   scale: scale)
+
+        # We set the default value _after_ adding the column so we don't end up
+        # updating any existing data with the default value. This isn't
+        # necessary since we copy over old values further down.
+        change_column_default(table, old, default) unless default.nil?
+
+        install_rename_triggers(table, old, new)
+
+        update_column_in_batches(table, old, Arel::Table.new(table)[new])
+
+        change_column_null(table, old, false) unless null
+
+        copy_indexes(table, new, old)
+        copy_foreign_keys(table, new, old)
       end
 
       # Changes the column type of a table using a background migration.
