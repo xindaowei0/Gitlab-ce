@@ -1707,3 +1707,20 @@ module API
     end
   end
 end
+
+API::Entities.prepend_if_ee('EE::API::Entities::Entities') # rubocop: disable Cop/InjectEnterpriseEditionModule
+::API::Entities::ApplicationSetting.prepend_entity_if_ee('EE::API::Entities::ApplicationSetting')
+::API::Entities::Board.prepend_entity_if_ee('EE::API::Entities::Board')
+::API::Entities::Group.prepend_entity_if_ee('EE::API::Entities::Group')
+::API::Entities::GroupDetail.prepend_entity_if_ee('EE::API::Entities::GroupDetail')
+::API::Entities::IssueBasic.prepend_entity_if_ee('EE::API::Entities::IssueBasic')
+::API::Entities::List.prepend_entity_if_ee('EE::API::Entities::List')
+::API::Entities::MergeRequestBasic.prepend_entity_if_ee('EE::API::Entities::MergeRequestBasic')
+::API::Entities::Namespace.prepend_entity_if_ee('EE::API::Entities::Namespace')
+::API::Entities::Project.prepend_entity_if_ee('EE::API::Entities::Project')
+::API::Entities::ProtectedRefAccess.prepend_entity_if_ee('EE::API::Entities::ProtectedRefAccess')
+::API::Entities::UserPublic.prepend_entity_if_ee('EE::API::Entities::UserPublic')
+::API::Entities::Todo.prepend_entity_if_ee('EE::API::Entities::Todo')
+::API::Entities::ProtectedBranch.prepend_entity_if_ee('EE::API::Entities::ProtectedBranch')
+::API::Entities::Identity.prepend_entity_if_ee('EE::API::Entities::Identity')
+::API::Entities::UserWithAdmin.prepend_entity_if_ee('EE::API::Entities::UserWithAdmin')
