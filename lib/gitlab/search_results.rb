@@ -2,7 +2,7 @@
 
 module Gitlab
   class SearchResults
-    COUNT_LIMIT = 1001
+    COUNT_LIMIT = 101
 
     attr_reader :current_user, :query, :per_page
 
