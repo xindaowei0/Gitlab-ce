@@ -4,7 +4,7 @@ Depending on which version of Geo you are updating to/from, there may be differe
 
 ## General update steps
 
-NOTE: **Note:** These general update steps are for simple Omnibus installations (not a high-availability installation) and will cause downtime. If you want to avoid downtime, consider using [zero downtime updates](https://docs.gitlab.com/omnibus/update/README.html#zero-downtime-updates).
+NOTE: **Note:** These general update steps are for simple Omnibus installations, not [high-availability deployments](https://docs.gitlab.com/omnibus/update/README.html#multi-node--ha-deployment), and will cause downtime. If you want to avoid downtime, consider using [zero downtime updates](https://docs.gitlab.com/omnibus/update/README.html#zero-downtime-updates).
 
 In order to update the Geo nodes when a new GitLab version is released, you need to update the **primary** and all **secondary** nodes:
 
