@@ -3,10 +3,21 @@
 module WithPerformanceBar
   extend ActiveSupport::Concern
 
+  included do
+    helper_method :peek_request_id
+    before_action :peek_enabled? # Warm cache
+  end
+
+  protected
+
   def peek_enabled?
     return false unless Gitlab::PerformanceBar.enabled?(current_user)
 
     Gitlab::SafeRequestStore.fetch(:peek_enabled) { cookie_or_default_value }
+  end
+
+  def peek_request_id
+    request.env['action_dispatch.request_id']
   end
 
   private
