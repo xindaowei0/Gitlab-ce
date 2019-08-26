@@ -6,19 +6,15 @@ describe Gitlab::FogbugzImport::ProjectCreator do
   let(:user) { create(:user) }
 
   let(:repo) do
-    double(name: 'Vim',
-           slug: 'vim',
-           safe_name: 'vim',
-           description: 'Test repo',
-           path: 'vim',
-           raw_data: '',
-           owner: "owner",
-           full_name: 'Vim repo',
-           visibility_level: Gitlab::VisibilityLevel::INTERNAL)
+    instance_double(Gitlab::FogbugzImport::Repository,
+      name: 'Vim',
+      safe_name: 'vim',
+      path: 'vim',
+      raw_data: '')
   end
 
-  let(:uri) { "https://testing.fogbugz.com" }
-  let(:token) { "token" }
+  let(:uri) { 'https://testing.fogbugz.com' }
+  let(:token) { 'token' }
   let(:fb_session) { { uri: uri, token: token } }
   let(:project_creator) { described_class.new(repo, fb_session, user.namespace, user) }
 
