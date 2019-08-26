@@ -35,7 +35,6 @@ describe Gitlab::SearchResults do
     describe '#formatted_count' do
       using RSpec::Parameterized::TableSyntax
 
-
       where(:scope, :count_method, :expected) do
         'projects'       | :limited_projects_count       | max_limited_count
         'issues'         | :limited_issues_count         | max_limited_count
