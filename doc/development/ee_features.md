@@ -140,7 +140,14 @@ User.prepend_if_ee('EE::User')
 ```
 
 Do not use methods such as `prepend`, `extend`, and `include`. Instead, use
-`prepend_if_ee`, `extend_if_ee`, or `include_if_ee`. These methods take a
+one of the following:
+
+- `prepend_if_ee`
+- `extend_if_ee`
+- `include_if_ee`
+- `prepend_entity_if_ee`
+
+These methods take a
 _String_ containing the full module name as the argument, not the module itself.
 
 Since the module would require an `EE` namespace, the file should also be
