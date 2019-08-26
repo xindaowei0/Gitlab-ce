@@ -698,16 +698,6 @@ describe User do
     end
   end
 
-  describe '#update_name' do
-    let(:user) { create(:user) }
-
-    it 'updates name, when first/last name is updated' do
-      user.update(first_name: 'Shane', last_name: 'Filan')
-
-      expect(user.name).to eq('Shane Filan')
-    end
-  end
-
   describe '#highest_role' do
     let(:user) { create(:user) }
 
