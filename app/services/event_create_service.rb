@@ -95,12 +95,16 @@ class EventCreateService
   private
 
   def create_record_event(record, current_user, status)
-    create_event(record.project, current_user, status, target_id: record.id, target_type: record.class.name)
+    parent = record.class.parent_class == ::Group ? record.group : record.project
+
+    create_event(parent, current_user, status, target_id: record.id, target_type: record.class.name)
   end
 
-  def create_event(project, current_user, status, attributes = {})
+  def create_event(parent, current_user, status, attributes = {})
+    parent_attr = parent.is_a?(Project) ? :project : :group
+
     attributes.reverse_merge!(
-      project: project,
+      parent_attr => parent,
       action: status,
       author_id: current_user.id
     )
