@@ -30,6 +30,10 @@ module StubConfiguration
     allow(Gitlab.config.gitlab).to receive_messages(to_settings(messages))
   end
 
+  def stub_extra_setting(messages)
+    allow(Gitlab.config.extra).to receive_messages(to_settings(messages))
+  end
+
   def stub_config(messages)
     allow(Gitlab.config).to receive_messages(to_settings(messages))
   end
