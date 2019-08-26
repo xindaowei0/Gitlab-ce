@@ -19,3 +19,5 @@ module RuboCop
     end
   end
 end
+
+# Some changes
