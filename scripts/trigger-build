@@ -129,7 +129,7 @@ module Trigger
           'master'
         end
 
-      ENV['CNG_BRANCH'] || default_ref
+      'force-image-build-for-unicorn-sidekiq-and-task-runner'
     end
 
     def trigger_token
