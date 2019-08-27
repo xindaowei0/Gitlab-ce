@@ -44,3 +44,21 @@ class ImportCommonMetrics < ActiveRecord::Migration[4.2]
   end
 end
 ```
+
+## GitLab Prometheus metrics
+
+GitLab provides [Prometheus metrics](../administration/monitoring/prometheus/gitlab_metrics.md)
+to monitor itself. This section describes how to add new metrics for
+self-monitoring.
+
+### Adding a new metric
+
+1. Select the type of metric you wish to measure. Refer to https://gitlab.com/gitlab-org/prometheus-client-mmap#metrics for details of each type of metric:
+    * `Gitlab::Metrics.counter`
+    * `Gitlab::Metrics.gauge`
+    * `Gitlab::Metrics.histogram`
+    * `Gitlab::Metrics.summary`
+1. Select the approriate name for your metric. Refer to the guidelines
+   for [Prometheus metric names](https://prometheus.io/docs/practices/naming/#metric-names).
+1. Update the list of [GitLab Prometheus metrics](../administration/monitoring/prometheus/gitlab_metrics.md).
+1. Check that the new metric is appearing at the `/-/metrics` endpoint.
