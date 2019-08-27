@@ -23,7 +23,7 @@ class DeploymentEntity < Grape::Entity
   expose :last?
   expose :user, using: UserEntity
 
-  expose :deployable do |deployment, opts|
+  expose :deployable, if: -> (*) { deployable_exist? } do |deployment, opts|
     deployment.deployable.yield_self do |deployable|
       if include_details?
         JobEntity.represent(deployable, opts)
@@ -39,6 +39,10 @@ class DeploymentEntity < Grape::Entity
   expose :scheduled_actions, using: JobEntity, if: -> (*) { include_details? && can_create_deployment? }
 
   private
+
+  def deployable_exist?
+    object.deployable.present?
+  end
 
   def include_details?
     options.fetch(:deployment_details, true)
