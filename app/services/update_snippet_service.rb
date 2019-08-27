@@ -13,6 +13,7 @@ class UpdateSnippetService < BaseService
   def execute
     # check that user is allowed to set specified visibility_level
     new_visibility = params[:visibility_level]
+    new_visibility ||= Gitlab::VisibilityLevel.level_value(params[:visibility]) if params[:visibility].is_a?(String)
 
     if new_visibility && new_visibility.to_i != snippet.visibility_level
       unless Gitlab::VisibilityLevel.allowed_for?(current_user, new_visibility)

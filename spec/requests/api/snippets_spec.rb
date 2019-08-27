@@ -189,8 +189,13 @@ describe API::Snippets do
         file_name: 'test.rb',
         description: 'test description',
         content: 'puts "hello world"',
-        visibility: 'public'
+        visibility: 'private'
       }
+    end
+
+    before do
+      stub_application_setting(restricted_visibility_levels:
+                                 [Gitlab::VisibilityLevel::INTERNAL])
     end
 
     it 'creates a new snippet' do
@@ -257,12 +262,13 @@ describe API::Snippets do
       new_content = 'New content'
       new_description = 'New description'
 
-      put api("/snippets/#{snippet.id}", user), params: { content: new_content, description: new_description }
+      put api("/snippets/#{snippet.id}", user), params: { content: new_content, description: new_description, visibility: 'private' }
 
       expect(response).to have_gitlab_http_status(200)
       snippet.reload
       expect(snippet.content).to eq(new_content)
       expect(snippet.description).to eq(new_description)
+      expect(snippet.visibility).to eq('private')
     end
 
     it 'returns 404 for invalid snippet id' do
