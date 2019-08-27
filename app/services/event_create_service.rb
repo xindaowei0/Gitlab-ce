@@ -95,9 +95,7 @@ class EventCreateService
   private
 
   def create_record_event(record, current_user, status)
-    parent = record.class.parent_class == ::Group ? record.group : record.project
-
-    create_event(parent, current_user, status, target_id: record.id, target_type: record.class.name)
+    create_event(record.scope_parent, current_user, status, target_id: record.id, target_type: record.class.name)
   end
 
   def create_event(parent, current_user, status, attributes = {})

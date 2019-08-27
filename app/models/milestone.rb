@@ -253,6 +253,7 @@ class Milestone < ApplicationRecord
   def parent
     group || project
   end
+  alias_method :scope_parent, :parent
 
   def group_milestone?
     group_id.present?

@@ -146,6 +146,7 @@ class Todo < ApplicationRecord
   def parent
     project
   end
+  alias_method :scope_parent, :parent
 
   def unmergeable?
     action == UNMERGEABLE

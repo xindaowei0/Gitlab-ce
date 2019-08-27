@@ -19,6 +19,7 @@ class Board < ApplicationRecord
   def parent
     @parent ||= group || project
   end
+  alias_method :scope_parent, :parent
 
   def group_board?
     group_id.present?
