@@ -73,6 +73,7 @@ module Projects
         define_triggers_variables
         define_badges_variables
         define_auto_devops_variables
+        define_domain_variables
       end
 
       def define_runners_variables
@@ -118,6 +119,10 @@ module Projects
 
       def define_auto_devops_variables
         @auto_devops = @project.auto_devops || ProjectAutoDevops.new
+      end
+
+      def define_domain_variables
+        @has_base_domain = @project.clusters.any? { |cluster| !cluster.base_domain.empty? }
       end
     end
   end
