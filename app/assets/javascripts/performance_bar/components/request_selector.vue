@@ -22,6 +22,11 @@ export default {
       this.$emit('change-current-request', newRequestId);
     },
   },
+  computed: {
+    anyRequestsWithWarnings() {
+      return this.requests.filter(request => request.hasWarnings).length;
+    },
+  },
   methods: {
     truncatedUrl(requestUrl) {
       const components = requestUrl.replace(/\/$/, '').split('/');
@@ -39,6 +44,7 @@ export default {
 </script>
 <template>
   <div id="peek-request-selector">
+    <span v-if="anyRequestsWithWarnings" v-html="glEmojiTag('warning')" />
     <select v-model="currentRequestId">
       <option
         v-for="request in requests"
@@ -46,6 +52,7 @@ export default {
         :value="request.id"
         class="qa-performance-bar-request"
       >
+        <span v-if="request.hasWarnings" v-html="glEmojiTag('warning')" />
         {{ truncatedUrl(request.url) }}
       </option>
     </select>

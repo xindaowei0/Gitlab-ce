@@ -31,10 +31,6 @@ export default {
 <template>
   <span v-if="warnings">
     <span :id="id" v-html="glEmojiTag('warning')" />
-    <gl-popover
-      :target="id"
-      :content="warnings.join('\n')"
-      triggers="hover focus"
-    />
+    <gl-popover :target="id" :content="warnings.join('\n')" triggers="hover focus" />
   </span>
 </template>
