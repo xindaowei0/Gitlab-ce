@@ -2886,6 +2886,10 @@ test:mysql:
 You can see that the hidden keys are conveniently used as templates.
 
 ## Triggers
+NOTE: **Note:**
+Using a `trigger` with `when:manual` together it will result in the error
+`jobs:triggered-job when should be on_success, on_failure or always`.
+This is because `when:manual` will prevent any trigger from being used.
 
 Triggers can be used to force a rebuild of a specific branch, tag or commit,
 with an API call when a pipeline gets created using a trigger token.
