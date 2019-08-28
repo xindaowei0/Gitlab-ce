@@ -339,15 +339,7 @@ describe Service do
     end
 
     let(:service) do
-      fake_service.new(properties: [
-        { token: 'token-value' },
-        { api_token: 'api_token-value' },
-        { key: 'key-value' },
-        { api_key: 'api_key-value' },
-        { password: 'password-value' },
-        { password_field: 'password_field-value' },
-        { safe_field: 'safe_field-value' }
-      ])
+      fake_service.new
     end
 
     it 'filters out sensitive fields' do

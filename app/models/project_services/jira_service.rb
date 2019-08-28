@@ -21,7 +21,7 @@ class JiraService < IssueTrackerService
 
   before_update :reset_password
 
-  alias_method :project_url, :url
+  alias_attribute :project_url, :url
 
   # When these are false GitLab does not create cross reference
   # comments on Jira except when an issue gets transitioned.
@@ -103,10 +103,8 @@ class JiraService < IssueTrackerService
     "#{url}/secure/CreateIssue.jspa"
   end
 
-  alias_method :original_url, :url
-
   def url
-    original_url&.chomp('/')
+    super&.chomp('/')
   end
 
   def execute(push)
