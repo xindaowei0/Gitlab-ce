@@ -2,6 +2,9 @@
 
 class SearchService
   include Gitlab::Allowable
+  include Gitlab::Utils::StrongMemoize
+
+  SEARCH_TERM_MIN_LENGTH = 2
 
   def initialize(current_user, params = {})
     @current_user = current_user
@@ -10,46 +13,52 @@ class SearchService
 
   # rubocop: disable CodeReuse/ActiveRecord
   def project
-    return @project if defined?(@project)
+    strong_memoize(:project) do
+      next if params[:project_id].blank?
 
-    @project =
-      if params[:project_id].present?
-        the_project = Project.find_by(id: params[:project_id])
-        can?(current_user, :read_project, the_project) ? the_project : nil
-      else
-        nil
-      end
+      the_project = Project.find_by(id: params[:project_id])
+      the_project if can?(current_user, :read_project, the_project)
+    end
   end
   # rubocop: enable CodeReuse/ActiveRecord
 
   # rubocop: disable CodeReuse/ActiveRecord
   def group
-    return @group if defined?(@group)
+    strong_memoize(:group) do
+      next if params[:group_id].blank?
 
-    @group =
-      if params[:group_id].present?
-        the_group = Group.find_by(id: params[:group_id])
-        can?(current_user, :read_group, the_group) ? the_group : nil
-      else
-        nil
-      end
+      the_group = Group.find_by(id: params[:group_id])
+      the_group if can?(current_user, :read_group, the_group)
+    end
   end
   # rubocop: enable CodeReuse/ActiveRecord
 
   def show_snippets?
-    return @show_snippets if defined?(@show_snippets)
-
-    @show_snippets = params[:snippets] == 'true'
+    strong_memoize(:show_snippets) do
+      params[:snippets] == 'true'
+    end
   end
 
   delegate :scope, to: :search_service
 
+  def execute
+    return error_search_term_length unless search_param_valid?
+
+    success(search_results: search_service.execute)
+  end
+
   def search_results
-    @search_results ||= search_service.execute
+    strong_memoize(:search_results) do
+      puts execute
+      execute[:search_results] || Search::BlankResultsService.new
+    end
   end
 
   def search_objects
-    @search_objects ||= search_results.objects(scope, params[:page])
+    strong_memoize(:search_objects) do
+      puts search_results
+      search_results.objects(scope, params[:page])
+    end
   end
 
   private
@@ -65,6 +74,25 @@ class SearchService
       else
         Search::GlobalService.new(current_user, params)
       end
+  end
+
+  def search_param_valid?
+    params[:search].to_s.length >= SEARCH_TERM_MIN_LENGTH
+  end
+
+  def error(message)
+    {
+      message: message,
+      status: :error
+    }
+  end
+
+  def error_search_term_length
+    error("You need at least %{length} characters to perform the search" % { length: SEARCH_TERM_MIN_LENGTH })
+  end
+
+  def success(pass_back = {})
+    pass_back.merge(status: :success)
   end
 
   attr_reader :current_user, :params

@@ -19,20 +19,26 @@ class SearchController < ApplicationController
     @project = search_service.project
     @group = search_service.group
 
-    return if params[:search].blank?
+    return if params[:search].nil?
+
+    result = search_service.execute
+
+    if result[:status] == :error
+      @error = result[:message]
+
+      return
+    end
 
     @search_term = params[:search]
-
     @scope = search_service.scope
     @show_snippets = search_service.show_snippets?
+
     @search_results = search_service.search_results
     @search_objects = search_service.search_objects
 
-    render_commits if @scope == 'commits'
-    eager_load_user_status if @scope == 'users'
-
+    render_commits
+    eager_load_user_status
     increment_navbar_searches_counter
-
     check_single_commit_result
   end
 
@@ -40,33 +46,30 @@ class SearchController < ApplicationController
     params.require([:search, :scope])
 
     scope = search_service.scope
-    count = search_service.search_results.formatted_count(scope)
+    count = search_service.search_results&.formatted_count(scope) || 0
 
     render json: { count: count }
   end
 
-  # rubocop: disable CodeReuse/ActiveRecord
   def autocomplete
     term = params[:term]
 
-    if params[:project_id].present?
-      @project = Project.find_by(id: params[:project_id])
-      @project = nil unless can?(current_user, :read_project, @project)
-    end
-
+    @project = search_service.project
     @ref = params[:project_ref] if params[:project_ref].present?
 
     render json: search_autocomplete_opts(term).to_json
   end
-  # rubocop: enable CodeReuse/ActiveRecord
 
   private
 
   def render_commits
+    return unless @scope == 'commits'
+
     @search_objects = prepare_commits_for_rendering(@search_objects)
   end
 
   def eager_load_user_status
+    return unless @scope == 'users'
     return if Feature.disabled?(:users_search, default_enabled: true)
 
     @search_objects = @search_objects.eager_load(:status) # rubocop:disable CodeReuse/ActiveRecord

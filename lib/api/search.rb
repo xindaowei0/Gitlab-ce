@@ -30,9 +30,14 @@ module API
           per_page: params[:per_page]
         }.merge(additional_params)
 
-        results = SearchService.new(current_user, search_params).search_objects
+        service = SearchService.new(current_user, search_params)
+        results = service.execute
 
-        process_results(results)
+        if results[:status] == :error
+          render_api_error!(results[:message], 422)
+        else
+          process_results(service.search_objects)
+        end
       end
 
       def process_results(results)
