@@ -61,19 +61,6 @@ describe('Time series component', () => {
       expect(timeSeriesChart.find('.js-graph-widgets').text()).toBe(mockWidgets);
     });
 
-    describe('when exportMetricsToCsvEnabled is disabled', () => {
-      beforeEach(() => {
-        store.dispatch('monitoringDashboard/setFeatureFlags', { exportMetricsToCsvEnabled: false });
-      });
-
-      it('does not render the Download CSV button', done => {
-        timeSeriesChart.vm.$nextTick(() => {
-          expect(timeSeriesChart.contains('glbutton-stub')).toBe(false);
-          done();
-        });
-      });
-    });
-
     describe('methods', () => {
       describe('formatTooltipText', () => {
         const mockDate = deploymentData[0].created_at;
@@ -232,24 +219,6 @@ describe('Time series component', () => {
       describe('yAxisLabel', () => {
         it('constructs a label for the chart y-axis', () => {
           expect(timeSeriesChart.vm.yAxisLabel).toBe('CPU');
-        });
-      });
-
-      describe('csvText', () => {
-        it('converts data from json to csv', () => {
-          const header = `timestamp,${mockGraphData.y_label}`;
-          const data = mockGraphData.queries[0].result[0].values;
-          const firstRow = `${data[0][0]},${data[0][1]}`;
-
-          expect(timeSeriesChart.vm.csvText).toMatch(`^${header}\r\n${firstRow}`);
-        });
-      });
-
-      describe('downloadLink', () => {
-        it('produces a link to download metrics as csv', () => {
-          const link = timeSeriesChart.vm.downloadLink;
-
-          expect(link).toContain('blob:');
         });
       });
     });
