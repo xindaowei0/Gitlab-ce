@@ -11,7 +11,7 @@ describe UpdateFingerprintsOnNonDefaultBranchFeedback, :migration do
   let(:vulnerability_feedback) { table(:vulnerability_feedback) }
   let(:users) { table(:users) }
 
-  let(:job) { jobs.create }
+  let(:job) { jobs.create(commit_id: pipeline.id) }
   let(:namespace) { namespaces.create(name: 'gitlab', path: 'gitlab') }
   let(:pipeline) { pipelines.create }
   let(:project) { projects.create(name: 'gitlab', path: 'gitlab', namespace_id: namespace.id) }
