@@ -2,7 +2,7 @@
 
 module Gitlab
   module ImportExport
-    class Config
+    class LegacyConfig
       # Returns a Hash of the YAML file, including EE specific data if EE is
       # used.
       def to_h
@@ -71,7 +71,7 @@ module Gitlab
       end
 
       def parse_yaml
-        YAML.load_file(Gitlab::ImportExport.config_file)
+        YAML.load_file(Gitlab::ImportExport.legacy_config_file)
       end
     end
   end

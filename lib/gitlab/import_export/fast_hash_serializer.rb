@@ -23,59 +23,77 @@
 #  import_export.yml.
 module Gitlab
   module ImportExport
-    class ProjectHashSerializer
-      attr_reader :project, :tree
+    class FastHashSerializer
+      attr_reader :subject, :tree
 
-      def initialize(project, tree)
-        @project = project
+      def initialize(subject, tree)
+        @subject = subject
         @tree = tree
       end
 
-      # Serializes the project into a Hash for the given option tree
+      # Serializes the subject into a Hash for the given option tree
       # (e.g. Project#as_json)
       def execute
         if Feature.enabled?(:import_export_fast_serialize, default_enabled: true)
-          fast_serialize
+          simple_serialize
+            .merge(includes_serialize)
         else
-          project.as_json(tree)
+          full_serialize
         end
       end
 
       private
 
-      def fast_serialize
-        included_tree = tree.delete(:include)
-        preload_tree = tree.delete(:preload)
+      def full_serialize
+        subject.as_json(tree)
+      end
 
-        data = project.as_json(tree)
+      def simple_serialize
+        subject.as_json(
+          tree.merge(include: nil, preloads: nil))
+      end
 
-        # Now serialize each top-level association (e.g. issues, merge requests, etc.)
-        # in batches.
-        included_tree.each do |included_key|
-          key = included_key.first.first
-          options = included_key.first.second
+      def includes_serialize
+        return {} unless includes
 
-          record = project.public_send(key)
-          next unless record
+        includes.map do |definition|
+          # definition:
+          # { labels: { includes: ... } }
+          key = definition.first.first
+          options = definition.first.second
 
-          unless record.respond_to?(:as_json)
-            raise "Invalid type of #{key} is #{record.class}"
-          end
+          [key, include_serialize(key, options)]
+        end.compact.to_h
+      end
 
-          unless record.is_a?(ActiveRecord::Relation)
-            data[key.to_s] = record.as_json(options)
-            next
-          end
+      def include_serialize(key, options)
+        record = subject.public_send(key)
+        return unless record
 
-          data[key.to_s] = []
+        # no has-many relation
+        unless record.is_a?(ActiveRecord::Relation)
+          raise "Invalid type of #{key} is #{record.class}" unless record.respond_to?(:as_json)
 
-          record.in_batches do |batch| # rubocop:disable Cop/InBatches
-            batch = batch.preload(preload_tree[key]) if preload_tree[key]
-            data[key.to_s] += batch.as_json(options)
-          end
+          return record.as_json(options)
+        end
+
+        # has-many relation
+        data = []
+
+        record.in_batches do |batch| # rubocop:disable Cop/InBatches
+          batch = batch.preload(preloads[key]) if preloads&.key?(key)
+          data += batch.as_json(options)
         end
 
         data
+      end
+
+      def includes
+        tree[:include]
+      end
+
+      def preloads
+        tree[:preload]
       end
     end
   end

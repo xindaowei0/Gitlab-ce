@@ -44,7 +44,7 @@ module Gitlab
       end
 
       def serializer
-        @serializer ||= ProjectHashSerializer.new(@project, reader.project_tree)
+        @serializer ||= Gitlab::ImportExport::FastHashSerializer.new(@project, reader.project_tree)
       end
 
       def reader

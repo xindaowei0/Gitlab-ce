@@ -2,7 +2,7 @@
 
 module Gitlab
   module ImportExport
-    class AttributesFinder
+    class LegacyAttributesFinder
       def initialize(included_attributes:, excluded_attributes:, methods:)
         @included_attributes = included_attributes || {}
         @excluded_attributes = excluded_attributes || {}
