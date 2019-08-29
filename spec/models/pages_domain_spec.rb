@@ -151,6 +151,14 @@ describe PagesDomain do
         end
       end
     end
+
+    context 'with ecdsa certificate' do
+      it "doesn't add errors to certificate or key" do
+        domain = create(:pages_domain, :ecdsa)
+
+        expect(domain).to be_valid
+      end
+    end
   end
 
   describe 'validations' do
