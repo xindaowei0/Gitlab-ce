@@ -7,6 +7,7 @@ class SearchService
   # Using a min search term by default of 3 because of the trigram
   # indexes we already have in place.
   SEARCH_TERM_MIN_LENGTH = 3
+  SEARCH_TERM_LENGTH_ERROR_MESSAGE = "Search term must be at least %{length} characters long" % { length: SEARCH_TERM_MIN_LENGTH }.freeze
 
   def initialize(current_user, params = {})
     @current_user = current_user
@@ -44,7 +45,7 @@ class SearchService
   delegate :scope, to: :search_service
 
   def execute
-    return error_search_term_length unless search_param_valid?
+    return error(SEARCH_TERM_LENGTH_ERROR_MESSAGE) unless search_param_valid?
 
     success(search_results: search_service.execute)
   end
@@ -64,6 +65,10 @@ class SearchService
     end
   end
 
+  def search_param_valid?
+    params[:search].to_s.length >= SEARCH_TERM_MIN_LENGTH
+  end
+
   private
 
   def search_service
@@ -79,19 +84,11 @@ class SearchService
       end
   end
 
-  def search_param_valid?
-    params[:search].to_s.length >= SEARCH_TERM_MIN_LENGTH
-  end
-
   def error(message)
     {
       message: message,
       status: :error
     }
-  end
-
-  def error_search_term_length
-    error("You need at least %{length} characters to perform the search" % { length: SEARCH_TERM_MIN_LENGTH })
   end
 
   def success(pass_back = {})

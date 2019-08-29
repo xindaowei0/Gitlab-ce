@@ -8,20 +8,23 @@
       %label{ for: "dashboard_search" }
         = _("What are you searching for?")
       .position-relative
-        = search_field_tag :search, params[:search], placeholder: _("Search for projects, issues, etc."), class: ["form-control search-text-input js-search-input", ("gl-field-error-outline" if @error)], id: "dashboard_search", autofocus: true, spellcheck: false
+        = search_field_tag :search, params[:search],
+            placeholder: _("Search for projects, issues, etc."),
+            class: ["form-control search-text-input js-search-input", ("gl-field-error-outline" if @error)],
+            id: "dashboard_search",
+            autofocus: true,
+            spellcheck: false,
+            data: { min_length: SearchService::SEARCH_TERM_MIN_LENGTH, length_error_message:  SearchService::SEARCH_TERM_LENGTH_ERROR_MESSAGE }
         = icon("search", class: "search-icon")
         %button.search-clear.js-search-clear{ class: ("hidden" if !params[:search].present?), type: "button", tabindex: "-1" }
           = icon("times-circle")
           %span.sr-only
             = _("Clear search")
-        - if @error
-          %p.form-text.hint.gl-field-error
+        %p.form-text.hint.gl-field-error{ id: 'dashboard_search_error' }
+          - if @error
             = @error
-        - else
-          %p.form-text.hint.text-muted
-            = _("You need at least %{length} characters to perform the search" % { length: SearchService::SEARCH_TERM_MIN_LENGTH })
-    - unless params[:snippets].eql? 'true'
+    - unless @show_snippets
       = render 'filter'
     .d-flex-center.flex-column.flex-lg-row
-      = button_tag _("Search"), class: "btn btn-success btn-search form-control mt-lg-0 ml-lg-1 align-self-end"
+      = button_tag _("Search"), class: "btn btn-success btn-search form-control mt-lg-0 ml-lg-1 align-self-end", id: "dashboard_search_button", disabled: !search_service.search_param_valid?
       = render_if_exists 'search/form_elasticsearch'
