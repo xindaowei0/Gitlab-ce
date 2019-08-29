@@ -42,10 +42,6 @@ module Gitlab
       Rails.root.join('lib/gitlab/import_export/import_export.yml')
     end
 
-    def legacy_config_file
-      Rails.root.join('lib/gitlab/import_export/legacy_import_export.yml')
-    end
-
     def version_filename
       'VERSION'
     end
