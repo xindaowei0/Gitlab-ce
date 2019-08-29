@@ -6,9 +6,14 @@ describe 'listing forks of a project' do
   include ProjectForksHelper
   include ExternalAuthorizationServiceHelpers
 
-  let(:source) { create(:project, :public, :repository) }
-  let!(:fork) { fork_project(source, nil, repository: true) }
   let(:user) { create(:user) }
+
+  before(:all) do
+    @source = create(:project, :public, :repository)
+    @fork = fork_project(@source, nil, repository: true)
+  end
+
+  attr_reader :source, :fork
 
   before do
     source.add_maintainer(user)

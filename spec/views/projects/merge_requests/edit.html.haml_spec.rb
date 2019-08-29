@@ -6,7 +6,7 @@ describe 'projects/merge_requests/edit.html.haml' do
 
   let(:user) { create(:user) }
   let(:project) { create(:project, :repository) }
-  let(:forked_project) { fork_project(project, user, repository: true) }
+  let(:forked_project) { fork_project(project, user) }
   let(:unlink_project) { Projects::UnlinkForkService.new(forked_project, user) }
   let(:milestone) { create(:milestone, project: project) }
 

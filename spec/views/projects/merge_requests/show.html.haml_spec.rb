@@ -6,7 +6,7 @@ describe 'projects/merge_requests/show.html.haml' do
 
   let(:user) { create(:user) }
   let(:project) { create(:project, :public, :repository) }
-  let(:forked_project) { fork_project(project, user, repository: true) }
+  let(:forked_project) { fork_project(project, user) }
   let(:unlink_project) { Projects::UnlinkForkService.new(forked_project, user) }
   let(:note) { create(:note_on_merge_request, project: project, noteable: closed_merge_request) }
 

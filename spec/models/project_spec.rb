@@ -4428,9 +4428,14 @@ describe Project do
   end
 
   context 'with cross project merge requests' do
+    before(:all) do
+      @target_project = create(:project, :repository)
+      @project = fork_project(@target_project, nil, repository: true)
+    end
+
     let(:user) { create(:user) }
-    let(:target_project) { create(:project, :repository) }
-    let(:project) { fork_project(target_project, nil, repository: true) }
+    let(:project) { @project }
+    let(:target_project) { @target_project }
     let!(:local_merge_request) do
       create(
         :merge_request,

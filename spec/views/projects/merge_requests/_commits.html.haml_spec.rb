@@ -4,16 +4,16 @@ describe 'projects/merge_requests/_commits.html.haml' do
   include Devise::Test::ControllerHelpers
   include ProjectForksHelper
 
-  let(:user) { create(:user) }
-  let(:target_project) { create(:project, :public, :repository) }
-  let(:source_project) { fork_project(target_project, user, repository: true) }
+  before(:all) do
+    @user = create(:user)
+    @target_project = create(:project, :public, :repository)
+    @source_project = fork_project(target_project, user, repository: true)
 
-  let(:merge_request) do
-    create(:merge_request, :simple,
-      source_project: source_project,
-      target_project: target_project,
-      author: user)
+    @merge_request = create(:merge_request, :simple,
+      source_project: @source_project, target_project: @target_project, author: @user)
   end
+
+  attr_reader :user, :target_project, :source_project, :merge_request
 
   before do
     controller.prepend_view_path('app/views/projects')

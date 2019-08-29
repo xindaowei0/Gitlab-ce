@@ -17,7 +17,7 @@ describe RepositoryForkWorker do
     let(:forked_project) { create(:project, :repository, :import_scheduled) }
 
     before do
-      fork_project(project, forked_project.creator, target_project: forked_project, repository: true)
+      fork_project(project, forked_project.creator, target_project: forked_project)
     end
 
     shared_examples 'RepositoryForkWorker performing' do

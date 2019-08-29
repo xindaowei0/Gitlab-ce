@@ -182,9 +182,15 @@ describe 'Project' do
   end
 
   describe 'showing information about source of a project fork' do
-    let(:user) { create(:user) }
-    let(:base_project) { create(:project, :public, :repository) }
-    let(:forked_project) { fork_project(base_project, user, repository: true) }
+    before(:all) do
+      @user = create(:user)
+      @base_project = create(:project, :public, :repository)
+      @forked_project = fork_project(@base_project, @user, repository: true)
+    end
+
+    let(:user) { @user }
+    let(:base_project) { @base_project }
+    let(:forked_project) { @forked_project }
 
     before do
       sign_in user

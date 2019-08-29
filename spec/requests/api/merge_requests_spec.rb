@@ -1284,7 +1284,7 @@ describe API::MergeRequests do
     context 'forked projects' do
       let!(:user2) { create(:user) }
       let(:project) { create(:project, :public, :repository) }
-      let!(:forked_project) { fork_project(project, user2, repository: true) }
+      let(:forked_project) { fork_project(project, user2) }
       let!(:unrelated_project) { create(:project, namespace: create(:user).namespace, creator_id: user2.id) }
 
       before do
@@ -1342,14 +1342,6 @@ describe API::MergeRequests do
         expect(response).to have_gitlab_http_status(400)
       end
 
-      it 'allows setting `allow_collaboration`' do
-        post api("/projects/#{forked_project.id}/merge_requests", user2),
-             params: { title: 'Test merge_request', source_branch: "feature_conflict", target_branch: "master", author: user2, target_project_id: project.id, allow_collaboration: true }
-        expect(response).to have_gitlab_http_status(201)
-        expect(json_response['allow_collaboration']).to be_truthy
-        expect(json_response['allow_maintainer_to_push']).to be_truthy
-      end
-
       context 'when target_branch and target_project_id is specified' do
         let(:params) do
           { title: 'Test merge_request',
@@ -1374,10 +1366,28 @@ describe API::MergeRequests do
         end
       end
 
-      it "returns 201 when target_branch is specified and for the same project" do
-        post api("/projects/#{forked_project.id}/merge_requests", user2),
-        params: { title: 'Test merge_request', target_branch: 'master', source_branch: 'markdown', author: user2, target_project_id: forked_project.id }
-        expect(response).to have_gitlab_http_status(201)
+      context 'with repository' do
+        before(:all) do
+          @user2 = create(:user)
+          @project = create(:project, :public, :repository)
+          @forked_project = fork_project(@project, @user2, repository: true)
+        end
+
+        attr_reader :project, :user2, :forked_project
+
+        it 'allows setting `allow_collaboration`' do
+          post api("/projects/#{forked_project.id}/merge_requests", user2),
+              params: { title: 'Test merge_request', source_branch: "feature_conflict", target_branch: "master", author: user2, target_project_id: project.id, allow_collaboration: true }
+          expect(response).to have_gitlab_http_status(201)
+          expect(json_response['allow_collaboration']).to be_truthy
+          expect(json_response['allow_maintainer_to_push']).to be_truthy
+        end
+
+        it "returns 201 when target_branch is specified and for the same project" do
+          post api("/projects/#{forked_project.id}/merge_requests", user2),
+          params: { title: 'Test merge_request', target_branch: 'master', source_branch: 'markdown', author: user2, target_project_id: forked_project.id }
+          expect(response).to have_gitlab_http_status(201)
+        end
       end
     end
   end

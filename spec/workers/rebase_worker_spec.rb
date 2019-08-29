@@ -7,7 +7,7 @@ describe RebaseWorker, '#perform' do
 
   context 'when rebasing an MR from a fork where upstream has protected branches' do
     let(:upstream_project) { create(:project, :repository) }
-    let(:forked_project) { fork_project(upstream_project, nil, repository: true) }
+    let(:forked_project) { fork_project(upstream_project, nil) }
 
     let(:merge_request) do
       create(:merge_request,

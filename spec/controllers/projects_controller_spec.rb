@@ -667,7 +667,7 @@ describe ProjectsController do
 
     context "when the project is forked" do
       let(:project) { create(:project, :repository) }
-      let(:forked_project) { fork_project(project, nil, repository: true) }
+      let(:forked_project) { fork_project(project, nil) }
       let(:merge_request) do
         create(:merge_request,
           source_project: forked_project,

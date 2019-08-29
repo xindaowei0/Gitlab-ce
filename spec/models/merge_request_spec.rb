@@ -1117,8 +1117,13 @@ describe MergeRequest do
   end
 
   describe '#diverged_commits_count' do
-    let(:project) { create(:project, :repository) }
-    let(:forked_project) { fork_project(project, nil, repository: true) }
+    before(:all) do
+      @project = create(:project, :repository)
+      @forked_project = fork_project(project, nil, repository: true)
+    end
+
+    let(:project) { @project }
+    let(:forked_project) { @forked_project }
 
     context 'when the target branch does not exist anymore' do
       subject { create(:merge_request, source_project: project, target_project: project) }
@@ -2271,7 +2276,13 @@ describe MergeRequest do
     end
 
     context 'with environments on source project' do
-      let(:source_project) { fork_project(project, nil, repository: true) }
+      before(:all) do
+        @project = create(:project, :repository)
+        @source_project = fork_project(@project, nil, repository: true)
+      end
+
+      let(:project) { @project }
+      let(:source_project) { @source_project }
 
       let(:merge_request) do
         create(:merge_request,

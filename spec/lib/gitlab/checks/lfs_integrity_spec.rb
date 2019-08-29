@@ -59,8 +59,12 @@ describe Gitlab::Checks::LfsIntegrity do
     end
 
     context 'for forked project' do
-      let(:parent_project) { create(:project, :repository) }
-      let(:project) { fork_project(parent_project, nil, repository: true) }
+      before(:all) do
+        @parent_project = create(:project, :repository)
+        @project = fork_project(@parent_project, nil, repository: true)
+      end
+
+      attr_reader :project, :parent_project
 
       before do
         allow(project).to receive(:lfs_enabled?).and_return(true)
