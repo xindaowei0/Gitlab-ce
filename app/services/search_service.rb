@@ -4,7 +4,9 @@ class SearchService
   include Gitlab::Allowable
   include Gitlab::Utils::StrongMemoize
 
-  SEARCH_TERM_MIN_LENGTH = 2
+  # Using a min search term by default of 3 because of the trigram
+  # indexes we already have in place.
+  SEARCH_TERM_MIN_LENGTH = 3
 
   def initialize(current_user, params = {})
     @current_user = current_user
@@ -47,16 +49,17 @@ class SearchService
     success(search_results: search_service.execute)
   end
 
+  # The memoization is necessary at the moment because this service
+  # receives calls to `search_results` and `search_objects` in the
+  # same request.
   def search_results
     strong_memoize(:search_results) do
-      puts execute
       execute[:search_results] || Search::BlankResultsService.new
     end
   end
 
   def search_objects
     strong_memoize(:search_objects) do
-      puts search_results
       search_results.objects(scope, params[:page])
     end
   end

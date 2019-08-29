@@ -19,6 +19,9 @@ class SearchController < ApplicationController
     @project = search_service.project
     @group = search_service.group
 
+    # Keeping this guard clause to avoid showing an error
+    # message when the user access the search page without
+    # a search term
     return if params[:search].nil?
 
     result = search_service.execute
