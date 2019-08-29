@@ -11,4 +11,18 @@ module ReleasesHelper
   def help_page
     help_page_path(DOCUMENTATION_PATH)
   end
+
+  def url_for_merge_requests
+    project_merge_requests_path(@project, params_for_issue_and_mr_urls)
+  end
+
+  def url_for_issues
+    project_issues_path(@project, params_for_issue_and_mr_urls)
+  end
+
+  private
+
+  def params_for_issue_and_mr_urls
+    { scope: 'all', state: 'opened' }
+  end
 end
