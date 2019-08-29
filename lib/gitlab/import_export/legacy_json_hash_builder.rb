@@ -4,7 +4,7 @@ module Gitlab
   module ImportExport
     # Generates a hash that conforms with http://apidock.com/rails/Hash/to_json
     # and its peculiar options.
-    class JsonHashBuilder
+    class LegacyJsonHashBuilder
       def self.build(model_objects, attributes_finder)
         new(model_objects, attributes_finder).build
       end

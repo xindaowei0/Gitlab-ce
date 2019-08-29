@@ -3,87 +3,86 @@
 # This list _must_ only contain relationships that are available to both CE and
 # EE. EE specific relationships must be defined in the `ee` section further
 # down below.
-project_tree:
-  - labels:
-    - :priorities
-  - milestones:
-    - events:
-      - :push_event_payload
-  - issues:
-    - events:
-      - :push_event_payload
-    - :timelogs
-    - notes:
-      - :author
-      - events:
-        - :push_event_payload
-    - label_links:
-      - label:
-        - :priorities
-    - milestone:
-      - events:
-        - :push_event_payload
-    - resource_label_events:
-      - label:
-        - :priorities
-    - :issue_assignees
-  - snippets:
-    - :award_emoji
-    - notes:
-      - :author
-  - releases:
-    - :links
-  - project_members:
+tree:
+  project:
+    - :labels
+    - :milestones
+    - :issues
+    - :snippets
+    - :releases
+    - :project_members
+    - :merge_requests
+    - :ci_pipelines
+    - :auto_devops
+    - :triggers
+    - :pipeline_schedules
+    - :services
+    - :protected_branches
+    - :protected_tags
+    - :project_feature
+    - :custom_attributes
+    - :prometheus_metrics
+    - :project_badges
+    - :ci_cd_settings
+    - :error_tracking_setting
+    - :metrics_setting
+    - :boards
+  project_members:
     - :user
-  - merge_requests:
+  merge_requests:
     - :metrics
-    - notes:
-      - :author
-      - events:
-        - :push_event_payload
-      - :suggestions
-    - merge_request_diff:
-      - :merge_request_diff_commits
-      - :merge_request_diff_files
-    - events:
-      - :push_event_payload
+    - :notes
+    - :merge_request_diff
+    - :events
     - :timelogs
-    - label_links:
-      - label:
-        - :priorities
-    - milestone:
-      - events:
-        - :push_event_payload
-    - resource_label_events:
-      - label:
-        - :priorities
-  - ci_pipelines:
-    - notes:
-      - :author
-      - events:
-        - :push_event_payload
-    - stages:
-      - :statuses
-  - :auto_devops
-  - :triggers
-  - :pipeline_schedules
-  - :services
-  - protected_branches:
+    - :label_links
+    - :milestone
+    - :resource_label_events
+  merge_request_diff:
+    - :merge_request_diff_commits
+    - :merge_request_diff_files
+  milestone:
+    - :events
+  resource_label_events:
+    - :label
+  ci_pipelines:
+    - :stages
+  notes:
+    - :author
+    - :events
+    - :suggestions
+  events:
+    - :push_event_payload
+  stages:
+    - :statuses
+  protected_branches:
     - :merge_access_levels
     - :push_access_levels
-  - protected_tags:
+  protected_tags:
     - :create_access_levels
-  - :project_feature
-  - :custom_attributes
-  - :prometheus_metrics
-  - :project_badges
-  - :ci_cd_settings
-  - :error_tracking_setting
-  - :metrics_setting
-  - boards:
-    - lists:
-      - label:
-        - :priorities
+  boards:
+    - :lists
+  label_links:
+    - :label
+  lists:
+    - :label
+  labels:
+    - :priorities
+  label:
+    - :priorities
+  issues:
+    - :events
+    - :timelogs
+    - :notes
+    - :label_links
+    - :milestone
+    - :resource_label_events
+    - :issue_assignees
+  snippets:
+    - :award_emoji
+    - :notes
+  releases:
+    - :links
 
 # Only include the following attributes for the models specified.
 included_attributes:
@@ -224,11 +223,16 @@ methods:
   lists:
     - :list_type
 
+preloads:
+  statuses:
+    tags:
+    project:
+
 # EE specific relationships and settings to include. All of this will be merged
 # into the previous structures if EE is used.
 ee:
-  project_tree:
-    - protected_branches:
+  tree:
+    protected_branches:
       - :unprotect_access_levels
-    - protected_environments:
+    protected_environments:
       - :deploy_access_levels
