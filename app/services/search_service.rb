@@ -55,7 +55,7 @@ class SearchService
   # same request.
   def search_results
     strong_memoize(:search_results) do
-      execute[:search_results] || Search::BlankResultsService.new
+      execute[:search_results] || Gitlab::EmptySearchResults.new
     end
   end
 

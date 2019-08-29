@@ -30,7 +30,6 @@ class SearchController < ApplicationController
     @search_term = params[:search]
     @scope = search_service.scope
     @show_snippets = search_service.show_snippets?
-
     @search_results = search_service.search_results
     @search_objects = search_service.search_objects
 

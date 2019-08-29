@@ -9,5 +9,9 @@ module Gitlab
     def objects(scope, page = nil, without_count = true)
       Kaminari.paginate_array([])
     end
+
+    def formatted_count(scope)
+      "0"
+    end
   end
 end
