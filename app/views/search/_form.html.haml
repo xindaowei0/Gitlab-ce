@@ -9,12 +9,12 @@
         = _("What are you searching for?")
       .position-relative
         = search_field_tag :search, params[:search],
-            placeholder: _("Search for projects, issues, etc."),
-            class: ["form-control search-text-input js-search-input", ("gl-field-error-outline" if @error)],
-            id: "dashboard_search",
-            autofocus: true,
-            spellcheck: false,
-            data: { min_length: SearchService::SEARCH_TERM_MIN_LENGTH, length_error_message:  SearchService::SEARCH_TERM_LENGTH_ERROR_MESSAGE }
+          placeholder: _("Search for projects, issues, etc."),
+          class: ["form-control search-text-input js-search-input", ("gl-field-error-outline" if @error)],
+          id: "dashboard_search",
+          autofocus: true,
+          spellcheck: false,
+          data: { min_length: SearchService::SEARCH_TERM_MIN_LENGTH, length_error_message:  SearchService::SEARCH_TERM_LENGTH_ERROR_MESSAGE }
         = icon("search", class: "search-icon")
         %button.search-clear.js-search-clear{ class: ("hidden" if !params[:search].present?), type: "button", tabindex: "-1" }
           = icon("times-circle")

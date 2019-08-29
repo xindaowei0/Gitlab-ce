@@ -234,6 +234,16 @@ describe SearchService do
         expect(search_results).to be_a Gitlab::SearchResults
       end
     end
+
+    context 'when the search term is invalid' do
+      it 'returns an instance of Gitlab::EmptySearchResults' do
+        search_results = described_class.new(
+          user,
+          search: '').search_results
+
+        expect(search_results).to be_a Gitlab::EmptySearchResults
+      end
+    end
   end
 
   describe '#search_objects' do
@@ -291,6 +301,50 @@ describe SearchService do
           search: public_project.name).search_objects
 
         expect(search_objects.first).to eq public_project
+      end
+    end
+
+    context 'when the search term is invalid' do
+      it 'returns an empty paginated array' do
+        search_objects = described_class.new(
+          user,
+          search: '').search_objects
+
+        expect(search_objects).to be_a Kaminari::PaginatableArray
+        expect(search_objects).to be_empty
+      end
+    end
+  end
+
+  describe '#execute' do
+    let(:search_term) { '' }
+    let(:min_length) { described_class::SEARCH_TERM_MIN_LENGTH }
+    let(:error_message) { described_class::SEARCH_TERM_LENGTH_ERROR_MESSAGE }
+
+    subject { described_class.new(user, search: search_term).execute }
+
+    context 'when the search term is blank' do
+      it 'returns an error' do
+        expect(subject[:status]).to eq :error
+        expect(subject[:message]).to eq error_message
+      end
+    end
+
+    context "when search term length is lower than the min length" do
+      let(:search_term) { 'a' * (min_length - 1) }
+
+      it 'returns an error' do
+        expect(subject[:status]).to eq :error
+        expect(subject[:message]).to eq error_message
+      end
+    end
+
+    context "when search term length is equal to the min length" do
+      let(:search_term) { 'a' * min_length }
+
+      it 'returns a success result' do
+        expect(subject[:status]).to eq :success
+        expect(subject[:search_results]).to be_a Gitlab::SearchResults
       end
     end
   end

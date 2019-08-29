@@ -31,10 +31,10 @@ module API
         }.merge(additional_params)
 
         service = SearchService.new(current_user, search_params)
-        results = service.execute
+        result = service.execute
 
-        if results[:status] == :error
-          render_api_error!(results[:message], 422)
+        if result[:status] == :error
+          render_api_error!(result[:message], 400)
         else
           process_results(service.search_objects)
         end

@@ -147,6 +147,38 @@ describe SearchController do
         expect(assigns[:search_objects].count).to eq(0)
       end
     end
+
+    context 'when invalid search term' do
+      let(:params) { { scope: 'projects', search: search_term } }
+
+      shared_examples 'response with search error' do
+        it "returns an error" do
+          expect(assigns[:error]).not_to be_empty
+        end
+      end
+
+      before do
+        get :show, params: params
+      end
+
+      context "when length is lower than #{SearchService::SEARCH_TERM_MIN_LENGTH}" do
+        let(:search_term) { 'a' * (SearchService::SEARCH_TERM_MIN_LENGTH - 1) }
+
+        it_behaves_like 'response with search error'
+      end
+
+      context "when is empty" do
+        let(:search_term) { '' }
+
+        it_behaves_like 'response with search error'
+      end
+
+      context "when is not present" do
+        let(:params) { { scope: 'projects' } }
+
+        it_behaves_like 'response with search error'
+      end
+    end
   end
 
   describe 'GET #count' do

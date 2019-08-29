@@ -13,6 +13,33 @@ describe API::Search do
     it { expect(json_response.size).to eq(size) }
   end
 
+  shared_examples 'search term length validation' do
+    let(:scope) { "projects" }
+
+    before do
+      get api(path, user), params: { scope: scope, search: search_term }
+    end
+
+    shared_examples 'invalid search request' do
+      it 'returns 400 error' do
+        expect(response).to have_gitlab_http_status(400)
+        expect(json_response['message']).to eq SearchService::SEARCH_TERM_LENGTH_ERROR_MESSAGE
+      end
+    end
+
+    context "when search param length is lower than #{SearchService::SEARCH_TERM_MIN_LENGTH}" do
+      let(:search_term) { 'a' * (SearchService::SEARCH_TERM_MIN_LENGTH - 1) }
+
+      it_behaves_like 'invalid search request'
+    end
+
+    context "when search param is empty" do
+      let(:search_term) { '' }
+
+      it_behaves_like 'invalid search request'
+    end
+  end
+
   describe 'GET /search'  do
     context 'when user is not authenticated' do
       it 'returns 401 error' do
@@ -36,6 +63,10 @@ describe API::Search do
 
         expect(response).to have_gitlab_http_status(400)
       end
+    end
+
+    it_behaves_like 'search term length validation' do
+      let(:path) { '/search' }
     end
 
     context 'with correct params' do
@@ -183,6 +214,10 @@ describe API::Search do
       end
     end
 
+    it_behaves_like 'search term length validation' do
+      let(:path) { "/groups/#{group.id}/search" }
+    end
+
     context 'with correct params' do
       context 'for projects scope' do
         before do
@@ -311,6 +346,11 @@ describe API::Search do
 
         expect(response).to have_gitlab_http_status(404)
       end
+    end
+
+    it_behaves_like 'search term length validation' do
+      let(:path) { "/projects/#{project.id}/search" }
+      let(:scope) { "issues" }
     end
 
     context 'with correct params' do
