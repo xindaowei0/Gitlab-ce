@@ -40,7 +40,7 @@ module Bitbucket
 
     def repos(filter: nil)
       path = "/repositories?role=member"
-      path += CGI::escape("&q=name~'#{filter}'") if filter
+      path += "&q=name~\"#{filter}\"" if filter
       get_collection(path, :repo)
     end
 

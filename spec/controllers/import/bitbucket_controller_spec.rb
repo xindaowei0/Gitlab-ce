@@ -80,6 +80,16 @@ describe Import::BitbucketController do
       expect(assigns(:already_added_projects)).to eq([@project])
       expect(assigns(:repos)).to eq([])
     end
+
+    context 'when filtering' do
+      let(:filter) { 'test' }
+
+      it 'passes filter param to bitbucket client' do
+        allow_any_instance_of(Bitbucket::Client).to receive(:repos).with(filter: filter).and_return([@repo])
+
+        get :status, params: { filter: filter }, as: :json
+      end
+    end
   end
 
   describe "POST create" do
