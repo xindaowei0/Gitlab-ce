@@ -85,7 +85,7 @@ describe Import::BitbucketController do
       let(:filter) { 'test' }
 
       it 'passes filter param to bitbucket client' do
-        allow_any_instance_of(Bitbucket::Client).to receive(:repos).with(filter: filter).and_return([@repo])
+        expect_any_instance_of(Bitbucket::Client).to receive(:repos).with(filter: filter).and_return([@repo])
 
         get :status, params: { filter: filter }, as: :json
       end
