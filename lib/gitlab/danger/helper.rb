@@ -113,6 +113,8 @@ module Gitlab
           yarn\.lock
         )\z}x => :frontend,
 
+        %r{\A(\.gitlab/ci/frontend\.gitlab-ci\.yml)\z} => :frontend,
+
         %r{\A(ee/)?db/(?!fixtures)[^/]+} => :database,
         %r{\A(ee/)?lib/gitlab/(database|background_migration|sql|github_import)(/|\.rb)} => :database,
         %r{\A(app/models/project_authorization|app/services/users/refresh_authorized_projects_service)(/|\.rb)} => :database,
