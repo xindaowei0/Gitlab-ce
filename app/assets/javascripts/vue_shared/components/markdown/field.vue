@@ -169,7 +169,7 @@ export default {
         this.markdownPreviewLoading = true;
         this.markdownPreview = __('Loading…');
         axios.post(this.markdownPreviewPath, { text })
-          .then(data => this.renderMarkdown(data))
+          .then(({ data }) => this.renderMarkdown(data))
           .catch(() => new Flash(__('Error loading markdown preview')));
       } else {
         this.renderMarkdown();
