@@ -262,6 +262,88 @@ describe Service do
     end
   end
 
+  describe '.prop_accessor_encrypted' do
+    class EncryptedService < Service
+      prop_accessor_encrypted :token, :secret
+    end
+
+    let(:described_class) { EncryptedService }
+    let(:project) { create(:project) }
+    let(:loaded) { described_class.find(service.id) }
+
+    let(:service) do
+      described_class.create!(project: project, **properties)
+    end
+
+    context 'with properties changes' do
+      let(:token_value) { 'token' }
+      let(:secret_value) { 'secret' }
+
+      let(:properties) do
+        { token: token_value, secret: secret_value }
+      end
+
+      it 'assigns attributes' do
+        expect(service.token).to eq(token_value)
+        expect(service.secret).to eq(secret_value)
+      end
+
+      it 'stores properties encrypted' do
+        expect(service.properties.values).not_to include(
+          token_value, secret_value
+        )
+      end
+
+      it 'decrypts properly after loading' do
+        expect(loaded.token).to eq(token_value)
+        expect(loaded.secret).to eq(secret_value)
+      end
+
+      context 'when changed' do
+        let(:new_value) { 'changed' }
+
+        before do
+          service.token = new_value
+        end
+
+        it 'tracks changes, touches and was' do
+          expect(service.token).to eq(new_value)
+          expect(service.token_changed?).to eq(true)
+          expect(service.token_touched?).to eq(true)
+          expect(service.token_was).to eq(token_value)
+
+          expect(service.secret).to eq(secret_value)
+          expect(service.secret_changed?).to eq(false)
+          expect(service.secret_touched?).to eq(false)
+          expect(service.secret_was).to eq(nil)
+        end
+      end
+
+      context 'when touched' do
+        before do
+          service.token = token_value
+        end
+
+        it 'tracks changes, touches and was' do
+          expect(service.token).to eq(token_value)
+          expect(service.token_changed?).to eq(false)
+          expect(service.token_touched?).to eq(true)
+          expect(service.token_was).to eq(token_value)
+        end
+      end
+    end
+
+    context 'no property changes' do
+      let(:properties) { {} }
+
+      it 'properties are nil' do
+        expect(service.token).to be_nil
+        expect(service.secret).to be_nil
+        expect(service.properties).to be_empty
+      end
+    end
+  end
+
   describe "callbacks" do
     let(:project) { create(:project) }
     let!(:service) do

@@ -177,7 +177,7 @@ class Service < ApplicationRecord
       class_eval <<~RUBY, __FILE__, __LINE__ + 1
         unless method_defined?(arg)
           def #{arg}
-            properties['#{arg}']
+            properties['#{arg}'] if properties
           end
         end
 
@@ -213,6 +213,44 @@ class Service < ApplicationRecord
         def #{arg}?
           # '!!' is used because nil or empty string is converted to nil
           !!ActiveRecord::Type::Boolean.new.cast(#{arg})
+        end
+      RUBY
+    end
+  end
+
+  def self.prop_accessor_encrypted(*args)
+    encrypted_args = args.flat_map do |arg|
+      ["encrypted_#{arg}", "encrypted_#{arg}_iv"]
+    end
+    prop_accessor(*encrypted_args)
+
+    encryption_options = {
+      mode: :per_attribute_iv,
+      key: Settings.attr_encrypted_db_key_base_truncated,
+      algorithm: 'aes-256-gcm'
+    }
+    attr_encrypted(*args, encryption_options)
+
+    args.each do |arg|
+      class_eval <<~RUBY, __FILE__, __LINE__ + 1
+        alias_method :_old_prop_accessor_encrypted_#{arg}=, :#{arg}=
+        undef_method :#{arg}= # avoid warnings of method redefintions
+
+        def #{arg}=(value)
+          updated_properties['#{arg}'] = #{arg} unless #{arg}_changed?
+          self._old_prop_accessor_encrypted_#{arg} = value
+        end
+
+        def #{arg}_changed?
+          #{arg}_touched? && #{arg} != #{arg}_was
+        end
+
+        def #{arg}_touched?
+          updated_properties.include?('#{arg}')
+        end
+
+        def #{arg}_was
+          updated_properties['#{arg}']
         end
       RUBY
     end
