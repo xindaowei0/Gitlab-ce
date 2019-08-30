@@ -233,6 +233,10 @@ preloads:
   statuses:
     tags:
     project:
+  merge_requests:
+    source_project:
+    target_project:
+    assignees:
 
 # EE specific relationships and settings to include. All of this will be merged
 # into the previous structures if EE is used.
