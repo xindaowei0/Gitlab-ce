@@ -106,7 +106,7 @@ module Gitlab
 
         data = []
 
-        record.in_batches(of: 100) do |batch| # rubocop:disable Cop/InBatches
+        record.in_batches(of: 10) do |batch| # rubocop:disable Cop/InBatches
           data.append(JSONBatchRelation.new(batch, options, preloads[key]))
         end
 
