@@ -19,8 +19,8 @@
       = _('Import all projects')
       = icon('spinner spin', class: 'loading-icon')
 .input-btn-group.float-right
-  = form_tag status_import_bitbucket_path, :method => 'get' do
-    = text_field_tag :filter, sanitize(params[:filter]), class: 'form-control append-bottom-10', placeholder: _('Filter your projects by name'), size: 40, autoFocus: true
+  = form_tag status_import_bitbucket_path, method: 'get' do
+    = text_field_tag :filter, @filter, class: 'form-control append-bottom-10', placeholder: _('Filter your projects by name'), size: 40, autofocus: true
 
 
 .table-responsive

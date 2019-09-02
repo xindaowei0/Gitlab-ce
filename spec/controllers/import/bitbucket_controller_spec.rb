@@ -82,12 +82,17 @@ describe Import::BitbucketController do
     end
 
     context 'when filtering' do
-      let(:filter) { 'test' }
+      let(:filter) { '<html>test</html>' }
+      let(:expected_filter) { 'test' }
 
-      it 'passes filter param to bitbucket client' do
-        expect_any_instance_of(Bitbucket::Client).to receive(:repos).with(filter: filter).and_return([@repo])
+      subject { get :status, params: { filter: filter }, as: :json }
 
-        get :status, params: { filter: filter }, as: :json
+      it 'passes sanitized filter param to bitbucket client' do
+        expect_next_instance_of(Bitbucket::Client) do |client|
+          expect(client).to receive(:repos).with(filter: expected_filter).and_return([@repo])
+        end
+
+        subject
       end
     end
   end

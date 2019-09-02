@@ -108,6 +108,6 @@ class Import::BitbucketController < Import::BaseController
   end
 
   def sanitized_filter_param
-    sanitize(params[:filter])
+    @filter ||= sanitize(params[:filter])
   end
 end
