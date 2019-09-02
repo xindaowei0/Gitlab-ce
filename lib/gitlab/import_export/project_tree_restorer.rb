@@ -107,7 +107,7 @@ module Gitlab
 
       def project_params
         @project_params ||= begin
-          attrs = json_params.merge(override_params).merge(visibility_level)
+          attrs = json_params.merge(override_params).merge(visibility_level).merge(external_label)
 
           # Cleaning all imported and overridden params
           Gitlab::ImportExport::AttributeCleaner.clean(relation_hash: attrs,
@@ -133,6 +133,18 @@ module Gitlab
         level = Gitlab::VisibilityLevel::PRIVATE if level == Gitlab::VisibilityLevel::INTERNAL && Gitlab::CurrentSettings.restricted_visibility_levels.include?(level)
 
         { 'visibility_level' => level }
+      end
+
+      def external_label
+        label = override_params['external_authorization_classification_label'] ||
+          json_params['external_authorization_classification_label'] ||
+          @project.external_authorization_classification_label
+
+        unless label.present?
+          label = nil
+        end
+
+        { 'external_authorization_classification_label' => label }
       end
 
       # Given a relation hash containing one or more models and its relationships,

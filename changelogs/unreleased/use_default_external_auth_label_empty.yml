@@ -1,0 +1,6 @@
+---
+title: Prevent empty external authorization classification labels from overriding
+  the default label
+merge_request:
+author: Will Chandler
+type: fixed
