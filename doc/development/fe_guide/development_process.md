@@ -58,6 +58,21 @@ Please use your best judgement when to use it and please contribute new points t
 - [ ] Follow up on issues that came out of the review. Create issues for discovered edge cases that should be covered in future iterations.
 ```
 
+### Merge Request Review
+
+With the purpose of being [respectful of others' time][respectful-of-others-time] please follow these guidelines when asking for a review:
+
+- Make sure your Merge Request:
+  - labels and milestones are set
+  - has a clear description
+  - when there is a UI change, there are screenshots of the before and after
+  - the pipeline is green
+  - tests were added
+  - changelog was added
+- Before assigning to a maintainer, please assign to a reviewer
+- If you assigned a Merge Request, or pinged someone directly, please keep in mind that we work in different timezones and asynchronously and be patient. Unless the merge request is urgent (like fixing a broken master), please don't DM or reassign the Merge Request before waiting for a 24 hour window
+- If you have a question regarding your Merge Request/Issue, please make it on the Merge Request/Issue. When we DM each other we no longer have a SSOT and [no one else is able to contribute][public-by-default]
+
 ### Share your work early
 
 1. Before writing code, ensure your vision of the architecture is aligned with
@@ -75,3 +90,6 @@ Please use your best judgement when to use it and please contribute new points t
 1. Follow the style guide.
 1. Only a handful of people are allowed to merge Vue related features.
    Reach out to one of Vue experts early in this process.
+
+[respectful-of-others-time]: https://about.gitlab.com/handbook/values/#be-respectful-of-others-time
+[public-by-default]: https://about.gitlab.com/handbook/values/#public-by-default
