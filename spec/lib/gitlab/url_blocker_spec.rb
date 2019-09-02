@@ -4,12 +4,16 @@
 require 'spec_helper'
 
 describe Gitlab::UrlBlocker do
+  include StubRequests
+
   describe '#validate!' do
+    subject { described_class.validate!(import_url) }
+
     context 'when URI is nil' do
       let(:import_url) { nil }
 
       it 'returns no URI and hostname' do
-        uri, hostname = described_class.validate!(import_url)
+        uri, hostname = subject
 
         expect(uri).to be(nil)
         expect(hostname).to be(nil)
@@ -20,7 +24,7 @@ describe Gitlab::UrlBlocker do
       let(:import_url) { 'http://localhost' }
 
       it 'returns URI and no hostname' do
-        uri, hostname = described_class.validate!(import_url)
+        uri, hostname = subject
 
         expect(uri).to eq(Addressable::URI.parse('http://[::1]'))
         expect(hostname).to eq('localhost')
@@ -30,8 +34,12 @@ describe Gitlab::UrlBlocker do
     context 'when the URL hostname is a domain' do
       let(:import_url) { 'https://example.org' }
 
+      before do
+        stub_dns(import_url, ip_address: '93.184.216.34')
+      end
+
       it 'returns URI and hostname' do
-        uri, hostname = described_class.validate!(import_url)
+        uri, hostname = subject
 
         expect(uri).to eq(Addressable::URI.parse('https://93.184.216.34'))
         expect(hostname).to eq('example.org')
@@ -42,19 +50,31 @@ describe Gitlab::UrlBlocker do
       let(:import_url) { 'https://93.184.216.34' }
 
       it 'returns URI and no hostname' do
-        uri, hostname = described_class.validate!(import_url)
+        uri, hostname = subject
 
         expect(uri).to eq(Addressable::URI.parse('https://93.184.216.34'))
         expect(hostname).to be(nil)
       end
     end
 
+    context 'when the URL cannot be resolved' do
+      let(:import_url) { 'http://foobar.x' }
+
+      it 'raises error' do
+        stub_env('RSPEC_ALLOW_INVALID_URLS', 'false')
+
+        expect { subject }.to raise_error(described_class::BlockedUrlError)
+      end
+    end
+
     context 'disabled DNS rebinding protection' do
+      subject { described_class.validate!(import_url, dns_rebind_protection: false) }
+
       context 'when URI is internal' do
         let(:import_url) { 'http://localhost' }
 
         it 'returns URI and no hostname' do
-          uri, hostname = described_class.validate!(import_url, dns_rebind_protection: false)
+          uri, hostname = subject
 
           expect(uri).to eq(Addressable::URI.parse('http://localhost'))
           expect(hostname).to be(nil)
@@ -65,19 +85,20 @@ describe Gitlab::UrlBlocker do
         let(:import_url) { 'https://example.org' }
 
         it 'returns URI and no hostname' do
-          uri, hostname = described_class.validate!(import_url, dns_rebind_protection: false)
+          uri, hostname = subject
 
           expect(uri).to eq(Addressable::URI.parse('https://example.org'))
           expect(hostname).to eq(nil)
         end
 
-        context 'when it cannot be resolved' do
+        context 'when the URL cannot be resolved' do
           let(:import_url) { 'http://foobar.x' }
 
           it 'raises error' do
-            stub_env('RSPEC_ALLOW_INVALID_URLS', 'false')
+            uri, hostname = subject
 
-            expect { described_class.validate!(import_url) }.to raise_error(described_class::BlockedUrlError)
+            expect(uri).to eq(Addressable::URI.parse(import_url))
+            expect(hostname).to eq(nil)
           end
         end
       end
@@ -86,7 +107,7 @@ describe Gitlab::UrlBlocker do
         let(:import_url) { 'https://93.184.216.34' }
 
         it 'returns URI and no hostname' do
-          uri, hostname = described_class.validate!(import_url, dns_rebind_protection: false)
+          uri, hostname = subject
 
           expect(uri).to eq(Addressable::URI.parse('https://93.184.216.34'))
           expect(hostname).to be(nil)
@@ -96,9 +117,10 @@ describe Gitlab::UrlBlocker do
           let(:import_url) { 'http://1.1.1.1.1' }
 
           it 'raises an error' do
-            stub_env('RSPEC_ALLOW_INVALID_URLS', 'false')
+            uri, hostname = subject
 
-            expect { described_class.validate!(import_url) }.to raise_error(described_class::BlockedUrlError)
+            expect(uri).to eq(Addressable::URI.parse(import_url))
+            expect(hostname).to eq(nil)
           end
         end
       end

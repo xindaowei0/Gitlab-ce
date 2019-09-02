@@ -181,7 +181,10 @@ module ApplicationSettingImplementation
 
   def outbound_local_requests_whitelist_arrays
     strong_memoize(:outbound_local_requests_whitelist_arrays) do
-      next [[], []] unless self.outbound_local_requests_whitelist
+      if self.outbound_local_requests_whitelist.blank? ||
+          self.outbound_local_requests_whitelist == [].to_s
+        next [[], []]
+      end
 
       ip_whitelist = []
       domain_whitelist = []
