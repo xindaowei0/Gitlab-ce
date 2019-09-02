@@ -96,15 +96,17 @@ describe Admin::ClustersController do
           expect(session[session_key_for_redirect_uri]).to eq(new_admin_cluster_path)
         end
 
-        context 'when selected provider is gke and no valid token' do
+        context 'when create_eks_clusters feature flag is enabled' do
           before do
             stub_feature_flags(create_eks_clusters: true)
           end
 
-          it 'redirects to authorize_url' do
-            get_new
+          context 'when selected provider is gke and no valid gcp token exists' do
+            it 'redirects to gcp authorize_url' do
+              get_new
 
-            expect(response).to redirect_to(assigns(:authorize_url))
+              expect(response).to redirect_to(assigns(:authorize_url))
+            end
           end
         end
       end
