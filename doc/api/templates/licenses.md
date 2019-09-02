@@ -4,6 +4,11 @@ type: reference
 
 # Licenses API
 
+In GitLab, there is an API endpoint available for working with various open
+source license templates. For more information on the terms of various
+licenses, see [this site](https://choosealicense.com/) or any of the many other
+resources available online.
+
 ## List license templates
 
 Get all license templates.
