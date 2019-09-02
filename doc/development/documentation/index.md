@@ -481,7 +481,7 @@ The current tests are:
 
 ### Linting
 
-To help adhere to the [documentation style guidelines](styleguide.md) and improve the content
+To help adhere to the [documentation style guidelines](styleguide.md), and improve the content
 added to documentation, consider locally installing and running documentation linters. This will
 help you catch common issues before raising merge requests for review of documentation.
 
