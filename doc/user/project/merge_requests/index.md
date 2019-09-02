@@ -164,6 +164,25 @@ you hide threads that are no longer relevant.
 
 [Read more about resolving threads in merge requests reviews.](../../discussions/index.md)
 
+## View changes between file versions
+
+The **Changes** tab of a Merge Request shows the changes to files between commits.
+This view of changes to a file is also known as a **diff**.
+
+The diff view includes the following features:
+
+- The file's name and path.
+- The number of lines added, and deleted.
+- Buttons for the following options:
+  - Toggle comments for this file.
+  - Edit file.
+  - Show full file.
+  - View file at current commit.
+  - View file in the review app.
+- A extract of the changed lines, with the specific changes highlighted.
+
+![Example screenshot of a source code diff](img/merge_request_diff_v12_2.png)
+
 ## Commenting on any file line in merge requests
 
 > [Introduced](https://gitlab.com/gitlab-org/gitlab-ce/issues/13950) in GitLab 11.5.
