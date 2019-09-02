@@ -26,6 +26,33 @@ module Gitlab
     class FastHashSerializer
       attr_reader :subject, :tree
 
+      class JSONBatchRelation
+        def initialize(relation, options, preloads)
+          @relation = relation
+          @options = options
+          @preloads = preloads
+        end
+
+        def to_json(options = {})
+          result = String.new
+          items = 0
+
+          batch = @relation
+          batch = batch.preload(@preloads) if @preloads
+          batch.each do |item|
+            result.concat(",") unless result.empty?
+            result.concat(item.to_json(@options))
+            items += 1
+          end
+
+          result
+        end
+
+        def as_json(*)
+          raise NotImplementedError
+        end
+      end
+
       def initialize(subject, tree)
         @subject = subject
         @tree = tree
@@ -62,7 +89,7 @@ module Gitlab
           key = definition.first.first
           options = definition.first.second
 
-          [key, include_serialize(key, options)]
+          [key.to_s, include_serialize(key, options)]
         end.compact.to_h
       end
 
@@ -77,12 +104,10 @@ module Gitlab
           return record.as_json(options)
         end
 
-        # has-many relation
         data = []
 
-        record.in_batches do |batch| # rubocop:disable Cop/InBatches
-          batch = batch.preload(preloads[key]) if preloads&.key?(key)
-          data += batch.as_json(options)
+        record.in_batches(of: 100) do |batch| # rubocop:disable Cop/InBatches
+          data.append(JSONBatchRelation.new(batch, options, preloads[key]))
         end
 
         data

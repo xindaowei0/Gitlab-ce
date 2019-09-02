@@ -36,7 +36,7 @@ module Gitlab
 
         RelationRenameService.add_new_associations(project_json)
 
-        project_json.to_json
+        JSON.generate(project_json)
       end
 
       def project_json
