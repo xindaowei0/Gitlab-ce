@@ -4,6 +4,10 @@ type: reference
 
 # `.gitignore` API
 
+In GitLab, there is an API endpoint available for `.gitignore`. For more
+information on `gitignore`, see the
+[git documentation](https://git-scm.com/docs/gitignore).
+
 ## List `.gitignore` templates
 
 Get all `.gitignore` templates.
