@@ -81,6 +81,9 @@ export default {
     isProjectCluster() {
       return this.type === CLUSTER_TYPE.PROJECT;
     },
+    isProjectOrGroupCluster() {
+      return this.type === CLUSTER_TYPE.PROJECT || this.type === CLUSTER_TYPE.GROUP;
+    },
     helmInstalled() {
       return (
         this.applications.helm.status === APPLICATION_STATUS.INSTALLED ||
@@ -397,7 +400,7 @@ export default {
         </div>
       </application-row>
       <application-row
-        v-if="isProjectCluster"
+        v-if="isProjectOrGroupCluster"
         id="jupyter"
         :logo-url="jupyterhubLogo"
         :title="applications.jupyter.title"
