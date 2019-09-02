@@ -4,6 +4,10 @@ type: reference
 
 # Dockerfiles API
 
+In GitLab, there is an API endpoint available for Dockerfiles. For more
+information on Dockerfiles, see the
+[Docker documentation](https://docs.docker.com/engine/reference/builder/).
+
 ## List Dockerfile templates
 
 Get all Dockerfile templates.
