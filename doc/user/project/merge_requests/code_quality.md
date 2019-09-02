@@ -26,7 +26,7 @@ Code Quality:
 Going a step further, GitLab can show the Code Quality report right
 in the merge request widget area:
 
-![Code Quality Widget](img/code_quality.gif)
+![Code Quality Widget](img/code_quality.png)
 
 ## Use cases
 
