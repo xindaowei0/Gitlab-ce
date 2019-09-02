@@ -26,6 +26,7 @@ class ApplicationController < ActionController::Base
   before_action :require_email, unless: :devise_controller?
   before_action :set_usage_stats_consent_flag
   before_action :check_impersonation_availability
+  before_action :set_unleash_context
 
   around_action :set_locale
   around_action :set_session_storage
@@ -532,6 +533,16 @@ class ApplicationController < ActionController::Base
     ::Gitlab::GitalyClient.allow_ref_name_caching do
       yield
     end
+  end
+
+  private
+
+  def set_unleash_context
+    @unleash_context = Unleash::Context.new(
+      session_id: session.id,
+      remote_address: request.remote_ip,
+      user_id: session[:user_id]
+    )
   end
 end
 
