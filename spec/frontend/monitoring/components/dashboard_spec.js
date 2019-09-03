@@ -7,6 +7,7 @@ import { timeWindows, timeWindowsKeyNames } from '~/monitoring/constants';
 import * as types from '~/monitoring/stores/mutation_types';
 import { createStore } from '~/monitoring/stores';
 import axios from '~/lib/utils/axios_utils';
+import { getParameterValues } from '~/lib/utils/url_utility';
 
 // TODO: replace with dynamic fixture
 // https://gitlab.com/gitlab-org/gitlab-ce/issues/62785
@@ -17,6 +18,8 @@ import MonitoringMock, {
   singleGroupResponse,
   dashboardGitResponse,
 } from '../../../../spec/javascripts/monitoring/mock_data';
+
+jest.mock('~/lib/utils/url_utility');
 
 const localVue = createLocalVue();
 const propsData = {
@@ -342,7 +345,7 @@ describe('Dashboard', () => {
         start,
         end,
       });
-      spyOnDependency(Dashboard, 'getParameterValues').and.callFake(param => {
+      getParameterValues.mockImplementation(param => {
         if (param === 'start') return [start];
         if (param === 'end') return [end];
         return [];
@@ -363,9 +366,7 @@ describe('Dashboard', () => {
     });
 
     it('defaults to the eight hours time window for non valid url parameters', done => {
-      spyOnDependency(Dashboard, 'getParameterValues').and.returnValue([
-        '<script>alert("XSS")</script>',
-      ]);
+      getParameterValues.mockReturnValue(['<script>alert("XSS")</script>']);
 
       component = new DashboardComponent({
         el: document.querySelector('.prometheus-graphs'),
