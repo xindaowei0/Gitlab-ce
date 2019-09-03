@@ -315,7 +315,7 @@ describe('Dashboard', () => {
         store,
       });
 
-      spyOn(component.$store, 'dispatch').and.stub();
+      jest.spyOn(component.$store, 'dispatch').and.stub();
       const getTimeDiffSpy = spyOnDependency(Dashboard, 'getTimeDiff').and.callThrough();
 
       component.$store.commit(
@@ -438,7 +438,7 @@ describe('Dashboard', () => {
     });
 
     it('creates a toast when clicked', () => {
-      spyOn(wrapper.vm.$toast, 'show').and.stub();
+      jest.spyOn(wrapper.vm.$toast, 'show').and.stub();
 
       link().vm.$emit('click');
 
