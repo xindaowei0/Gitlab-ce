@@ -352,19 +352,20 @@ describe('Dashboard', () => {
       });
     });
 
-    it('defaults to the eight hours time window for non valid url parameters', done => {
-      getParameterValues.mockReturnValue(['<script>alert("XSS")</script>']);
+    it('defaults to the eight hours time window for non valid url parameters', () => {
+      urlUtility.getParameterValues.mockReturnValue(['<script>alert("XSS")</script>']);
 
-      component = new DashboardComponent({
-        el: document.querySelector('.prometheus-graphs'),
-        propsData: { ...propsData, hasMetrics: true },
+      const wrapper = shallowMount(DashboardComponent, {
+        propsData: {
+          ...propsData,
+          hasMetrics: true,
+          showPanels: false,
+        },
         store,
       });
 
       Vue.nextTick(() => {
-        expect(component.selectedTimeWindowKey).toEqual(timeWindowsKeyNames.eightHours);
-
-        done();
+        expect(wrapper.vm.selectedTimeWindowKey).toEqual(timeWindowsKeyNames.eightHours);
       });
     });
   });
