@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-if ! yarn check --integrity > /dev/null 2> /dev/null
+if ! yarn check --integrity 2>&1 > /dev/null
 then
   echo
   echo "    $(tput setaf 1)yarn check --integrity$(tput sgr0) failed!"
