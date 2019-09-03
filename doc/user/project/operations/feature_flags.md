@@ -2,7 +2,6 @@
 
 > [Introduced](https://gitlab.com/gitlab-org/gitlab-ce/merge_requests/11845) in GitLab 11.4.
 
-
 Feature flags allow you to ship a project in different flavors by
 dynamically toggling certain functionality.
 
