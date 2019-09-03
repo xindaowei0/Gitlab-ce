@@ -392,7 +392,6 @@ describe('Dashboard', () => {
 
       wrapper = shallowMount(DashboardComponent, {
         localVue,
-        attachToDocument: true,
         propsData: { ...propsData, hasMetrics: true, currentDashboard },
         store,
       });
@@ -481,11 +480,13 @@ describe('Dashboard', () => {
   });
 
   describe('external dashboard link', () => {
-    beforeEach(() => {
+    let wrapper;
+
+    beforeEach(done => {
       mock.onGet(mockApiEndpoint).reply(200, metricsGroupsAPIResponse);
 
-      component = new DashboardComponent({
-        el: document.querySelector('.prometheus-graphs'),
+      wrapper = shallowMount(DashboardComponent, {
+        localVue,
         propsData: {
           ...propsData,
           hasMetrics: true,
@@ -495,15 +496,12 @@ describe('Dashboard', () => {
         },
         store,
       });
+
+      setImmediate(done);
     });
 
-    it('shows the link', done => {
-      setTimeout(() => {
-        expect(component.$el.querySelector('.js-external-dashboard-link').innerText).toContain(
-          'View full dashboard',
-        );
-        done();
-      });
+    it('shows the link', () => {
+      expect(wrapper.find('.js-external-dashboard-link').text()).toContain('View full dashboard');
     });
   });
 
@@ -515,7 +513,6 @@ describe('Dashboard', () => {
 
       wrapper = shallowMount(DashboardComponent, {
         localVue,
-        attachToDocument: true,
         propsData: { ...propsData, hasMetrics: true, showPanels: false },
         store,
       });
