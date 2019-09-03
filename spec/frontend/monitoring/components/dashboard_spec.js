@@ -575,13 +575,25 @@ describe('Dashboard', () => {
         const data = mockGraphData.queries[0].result[0].values;
         const firstRow = `${data[0][0]},${data[0][1]}`;
 
-        expect(component.csvText(mockGraphData)).toMatch(`^${header}\r\n${firstRow}`);
+        expect(component.csvText(mockGraphData)).toContain(`${header}\r\n${firstRow}`);
       });
     });
 
     describe('downloadCsv', () => {
-      it('produces a link with a Blob', () => {
-        expect(component.downloadCsv(mockGraphData)).toContain(`blob:`);
+      let spy;
+
+      beforeEach(() => {
+        spy = jest.spyOn(window.URL, 'createObjectURL');
+      });
+
+      afterEach(() => {
+        spy.mockRestore();
+      });
+
+      it('produces a link to the object', () => {
+        component.downloadCsv(mockGraphData);
+
+        expect(spy).toHaveBeenCalled();
       });
     });
   });
