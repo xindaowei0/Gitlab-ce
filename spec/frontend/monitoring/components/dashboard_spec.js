@@ -20,9 +20,6 @@ import MonitoringMock, {
   dashboardGitResponse,
 } from '../../../../spec/javascripts/monitoring/mock_data';
 
-jest.mock('~/lib/utils/url_utility');
-jest.mock('~/monitoring/utils');
-
 const localVue = createLocalVue();
 const propsData = {
   hasMetrics: false,
@@ -395,13 +392,14 @@ describe('Dashboard', () => {
 
       wrapper = shallowMount(DashboardComponent, {
         localVue,
-        sync: false,
         attachToDocument: true,
         propsData: { ...propsData, hasMetrics: true, currentDashboard },
         store,
       });
 
-      setTimeout(done);
+      setImmediate(() => {
+        done();
+      });
     });
 
     afterEach(() => {
@@ -440,7 +438,7 @@ describe('Dashboard', () => {
     });
 
     it('creates a toast when clicked', () => {
-      jest.spyOn(wrapper.vm.$toast, 'show').and.stub();
+      jest.spyOn(wrapper.vm.$toast, 'show').mockImplementation(() => {});
 
       link().vm.$emit('click');
 
