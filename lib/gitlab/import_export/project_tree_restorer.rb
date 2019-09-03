@@ -139,10 +139,7 @@ module Gitlab
         label = override_params['external_authorization_classification_label'] ||
           json_params['external_authorization_classification_label'] ||
           @project.external_authorization_classification_label
-
-        unless label.present?
-          label = nil
-        end
+        label = label.presence
 
         { 'external_authorization_classification_label' => label }
       end
