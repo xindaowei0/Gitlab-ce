@@ -6,7 +6,7 @@ type: reference
 
 In GitLab, there is an API endpoint available to work with CI YMLs. For more
 information on CI/CD pipeline configuration in GitLab, see the
-[configuration reference documentation](https://docs.gitlab.com/ce/ci/yaml/).
+[configuration reference documentation](../../ci/yaml/README.md).
 
 ## List GitLab CI YML templates
 
