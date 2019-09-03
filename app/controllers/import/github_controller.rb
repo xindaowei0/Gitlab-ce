@@ -2,6 +2,7 @@
 
 class Import::GithubController < Import::BaseController
   include ImportHelper
+  include ActionView::Helpers::SanitizeHelper
 
   before_action :verify_import_enabled
   before_action :provider_auth, only: [:status, :realtime_changes, :create]
@@ -30,7 +31,7 @@ class Import::GithubController < Import::BaseController
   def status
     # Request repos to display error page if provider token is invalid
     # Improving in https://gitlab.com/gitlab-org/gitlab-ce/issues/55585
-    client_repos
+    client_repos(filter: sanitized_filter_param)
 
     respond_to do |format|
       format.json do
@@ -103,8 +104,9 @@ class Import::GithubController < Import::BaseController
     @client ||= Gitlab::LegacyGithubImport::Client.new(session[access_token_key], client_options)
   end
 
-  def client_repos
+  def client_repos(filter: nil)
     @client_repos ||= client.repos
+    # @client_repos = @client_repos.select { |repo| repo[:name].include?(filter) } if filter
   end
 
   def verify_import_enabled
@@ -184,5 +186,9 @@ class Import::GithubController < Import::BaseController
 
   def extra_import_params
     {}
+  end
+
+  def sanitized_filter_param
+    sanitize(params[:filter])
   end
 end

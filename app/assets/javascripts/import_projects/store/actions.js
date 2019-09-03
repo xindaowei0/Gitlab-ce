@@ -25,6 +25,7 @@ export const receiveReposSuccess = ({ commit }, repos) =>
   commit(types.RECEIVE_REPOS_SUCCESS, repos);
 export const receiveReposError = ({ commit }) => commit(types.RECEIVE_REPOS_ERROR);
 export const fetchRepos = ({ state, dispatch }) => {
+  console.log(arguments);
   dispatch('requestRepos');
 
   return axios
@@ -42,6 +43,27 @@ export const fetchRepos = ({ state, dispatch }) => {
 
       dispatch('receiveReposError');
     });
+};
+
+export const requestReposFiltered = ({ commit }, repos) => commit(types.REQUEST_REPOS_FILTERED, repos);
+export const fetchReposFiltered = ({ state, dispatch, filter }) => {
+  dispatch('requestReposFiltered', filter);
+
+  return axios
+  .get(state.reposPath)
+  .then(({ data }) =>
+    dispatch('receiveReposSuccess', convertObjectPropsToCamelCase(data, { deep: true })),
+  )
+  .then(() => dispatch('fetchJobs'))
+  .catch(() => {
+    createFlash(
+      sprintf(s__('ImportProjects|Requesting your %{provider} repositories failed'), {
+        provider: state.provider,
+      }),
+    );
+
+    dispatch('receiveReposError');
+  });
 };
 
 export const requestImport = ({ commit, state }, repoId) => {

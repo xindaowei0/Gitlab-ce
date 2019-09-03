@@ -20,6 +20,10 @@ export default {
       type: String,
       required: true,
     },
+    filter: {
+      type: String,
+      required: false,
+    }
   },
 
   computed: {
@@ -47,10 +51,16 @@ export default {
   },
 
   methods: {
-    ...mapActions(['fetchRepos', 'fetchJobs', 'stopJobsPolling', 'clearJobsEtagPoll']),
+    ...mapActions(['fetchRepos', 'fetchReposFiltered', 'fetchJobs', 'stopJobsPolling', 'clearJobsEtagPoll']),
 
     importAll() {
       eventHub.$emit('importAll');
+    },
+
+    fetchReposWithFilter(e) {
+      const filter = e.target.value;
+
+      return this.fetchReposFiltered({ filter });
     },
   },
 };
@@ -58,10 +68,11 @@ export default {
 
 <template>
   <div>
+    <p class="light text-nowrap mt-2">
+      {{ s__('ImportProjects|Select the projects you want to import') }}
+    </p>
+
     <div class="d-flex justify-content-between align-items-end flex-wrap mb-3">
-      <p class="light text-nowrap mt-2 my-sm-0">
-        {{ s__('ImportProjects|Select the projects you want to import') }}
-      </p>
       <loading-button
         container-class="btn btn-success js-import-all"
         :loading="isImportingAnyRepo"
@@ -69,6 +80,13 @@ export default {
         :disabled="!hasProviderRepos"
         type="button"
         @click="importAll"
+      />
+      <input
+        class="form-control float-right"
+        name="filter"
+        :placeholder="s__('Filter your projects by name')"
+        autofocus
+        @keyup.enter="fetchReposWithFilter"
       />
     </div>
     <gl-loading-icon

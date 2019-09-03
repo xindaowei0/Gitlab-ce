@@ -22,6 +22,11 @@ export default {
     state.isLoadingRepos = false;
   },
 
+  [types.REQUEST_REPOS_FILTERED](state, filter) {
+    state.isLoadingRepos = true;
+    state.filter = filter;
+  },
+
   [types.REQUEST_IMPORT](state, repoId) {
     state.reposBeingImported.push(repoId);
   },
