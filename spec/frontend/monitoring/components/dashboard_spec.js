@@ -449,11 +449,6 @@ describe('Dashboard', () => {
   describe('when the window resizes', () => {
     beforeEach(() => {
       mock.onGet(mockApiEndpoint).reply(200, metricsGroupsAPIResponse);
-      jasmine.clock().install();
-    });
-
-    afterEach(() => {
-      jasmine.clock().uninstall();
     });
 
     it('sets elWidth to page width when the sidebar is resized', done => {
@@ -474,7 +469,7 @@ describe('Dashboard', () => {
 
       Vue.nextTick()
         .then(() => {
-          jasmine.clock().tick(1000);
+          jest.advanceTimersByTime(1000);
           return Vue.nextTick();
         })
         .then(() => {
