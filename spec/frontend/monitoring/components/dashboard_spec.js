@@ -8,6 +8,7 @@ import * as types from '~/monitoring/stores/mutation_types';
 import { createStore } from '~/monitoring/stores';
 import axios from '~/lib/utils/axios_utils';
 import { getParameterValues } from '~/lib/utils/url_utility';
+import { getTimeDiff } from '~/monitoring/utils';
 
 // TODO: replace with dynamic fixture
 // https://gitlab.com/gitlab-org/gitlab-ce/issues/62785
@@ -20,6 +21,7 @@ import MonitoringMock, {
 } from '../../../../spec/javascripts/monitoring/mock_data';
 
 jest.mock('~/lib/utils/url_utility');
+jest.mock('~/monitoring/utils');
 
 const localVue = createLocalVue();
 const propsData = {
@@ -319,7 +321,6 @@ describe('Dashboard', () => {
       });
 
       jest.spyOn(component.$store, 'dispatch').and.stub();
-      const getTimeDiffSpy = spyOnDependency(Dashboard, 'getTimeDiff').and.callThrough();
 
       component.$store.commit(
         `monitoringDashboard/${types.RECEIVE_ENVIRONMENTS_DATA_SUCCESS}`,
@@ -331,7 +332,7 @@ describe('Dashboard', () => {
       Vue.nextTick()
         .then(() => {
           expect(component.$store.dispatch).toHaveBeenCalled();
-          expect(getTimeDiffSpy).toHaveBeenCalled();
+          expect(getTimeDiff).toHaveBeenCalled();
 
           done();
         })
@@ -341,7 +342,7 @@ describe('Dashboard', () => {
     it('shows a specific time window selected from the url params', done => {
       const start = 1564439536;
       const end = 1564441336;
-      spyOnDependency(Dashboard, 'getTimeDiff').and.returnValue({
+      getTimeDiff.mockReturnValue({
         start,
         end,
       });
