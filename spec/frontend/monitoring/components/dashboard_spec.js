@@ -142,8 +142,7 @@ describe('Dashboard', () => {
     });
 
     it('renders the environments dropdown with a number of environments', done => {
-      component = new DashboardComponent({
-        el: document.querySelector('.prometheus-graphs'),
+      const wrapper = shallowMount(DashboardComponent, {
         propsData: {
           ...propsData,
           hasMetrics: true,
@@ -152,27 +151,27 @@ describe('Dashboard', () => {
         store,
       });
 
-      component.$store.commit(
+      store.commit(
         `monitoringDashboard/${types.RECEIVE_ENVIRONMENTS_DATA_SUCCESS}`,
         environmentData,
       );
-      component.$store.commit(
+      store.commit(
         `monitoringDashboard/${types.RECEIVE_METRICS_DATA_SUCCESS}`,
         singleGroupResponse,
       );
 
       Vue.nextTick()
         .then(() => {
-          const dropdownMenuEnvironments = component.$el.querySelectorAll(
-            '.js-environments-dropdown .dropdown-item',
-          );
+          const dropdownMenuEnvironments = wrapper
+            .find('.js-environments-dropdown')
+            .findAll(GlDropdownItem);
 
-          expect(component.environments.length).toEqual(environmentData.length);
-          expect(dropdownMenuEnvironments.length).toEqual(component.environments.length);
+          expect(wrapper.vm.environments.length).toEqual(environmentData.length);
+          expect(dropdownMenuEnvironments.length).toEqual(environmentData.length);
 
-          Array.from(dropdownMenuEnvironments).forEach((value, index) => {
+          dropdownMenuEnvironments.wrappers.forEach((value, index) => {
             if (environmentData[index].metrics_path) {
-              expect(value).toHaveAttr('href', environmentData[index].metrics_path);
+              expect(value.attributes('href')).toEqual(environmentData[index].metrics_path);
             }
           });
 
