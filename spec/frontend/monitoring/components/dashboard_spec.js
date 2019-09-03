@@ -201,9 +201,8 @@ describe('Dashboard', () => {
       });
     });
 
-    it('renders the environments dropdown with a single active element', done => {
-      component = new DashboardComponent({
-        el: document.querySelector('.prometheus-graphs'),
+    it('renders the environments dropdown with a single active element', () => {
+      const wrapper = shallowMount(DashboardComponent, {
         propsData: {
           ...propsData,
           hasMetrics: true,
@@ -212,25 +211,23 @@ describe('Dashboard', () => {
         store,
       });
 
-      component.$store.commit(
+      store.commit(
         `monitoringDashboard/${types.RECEIVE_ENVIRONMENTS_DATA_SUCCESS}`,
         environmentData,
       );
-      component.$store.commit(
+      store.commit(
         `monitoringDashboard/${types.RECEIVE_METRICS_DATA_SUCCESS}`,
         singleGroupResponse,
       );
 
-      Vue.nextTick()
-        .then(() => {
-          const dropdownItems = component.$el.querySelectorAll(
-            '.js-environments-dropdown .dropdown-item.active',
-          );
+      Vue.nextTick(() => {
+        const activeDropdownMenuEnvironments = wrapper
+          .find('.js-environments-dropdown')
+          .findAll(GlDropdownItem)
+          .filter(item => item.attributes('active') === true);
 
-          expect(dropdownItems.length).toEqual(1);
-          done();
-        })
-        .catch(done.fail);
+        expect(activeDropdownMenuEnvironments.length).toEqual(1);
+      });
     });
 
     it('hides the dropdown', done => {
