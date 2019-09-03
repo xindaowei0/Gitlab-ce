@@ -141,7 +141,7 @@ describe('Dashboard', () => {
       });
     });
 
-    it('renders the environments dropdown with a number of environments', done => {
+    it('renders the environments dropdown with a number of environments', () => {
       const wrapper = shallowMount(DashboardComponent, {
         propsData: {
           ...propsData,
@@ -160,29 +160,24 @@ describe('Dashboard', () => {
         singleGroupResponse,
       );
 
-      Vue.nextTick()
-        .then(() => {
-          const dropdownMenuEnvironments = wrapper
-            .find('.js-environments-dropdown')
-            .findAll(GlDropdownItem);
+      Vue.nextTick(() => {
+        const dropdownMenuEnvironments = wrapper
+          .find('.js-environments-dropdown')
+          .findAll(GlDropdownItem);
 
-          expect(wrapper.vm.environments.length).toEqual(environmentData.length);
-          expect(dropdownMenuEnvironments.length).toEqual(environmentData.length);
+        expect(wrapper.vm.environments.length).toEqual(environmentData.length);
+        expect(dropdownMenuEnvironments.length).toEqual(environmentData.length);
 
-          dropdownMenuEnvironments.wrappers.forEach((value, index) => {
-            if (environmentData[index].metrics_path) {
-              expect(value.attributes('href')).toEqual(environmentData[index].metrics_path);
-            }
-          });
-
-          done();
-        })
-        .catch(done.fail);
+        dropdownMenuEnvironments.wrappers.forEach((value, index) => {
+          if (environmentData[index].metrics_path) {
+            expect(value.attributes('href')).toEqual(environmentData[index].metrics_path);
+          }
+        });
+      });
     });
 
-    it('hides the environments dropdown list when there is no environments', done => {
-      component = new DashboardComponent({
-        el: document.querySelector('.prometheus-graphs'),
+    it('hides the environments dropdown list when there is no environments', () => {
+      const wrapper = shallowMount(DashboardComponent, {
         propsData: {
           ...propsData,
           hasMetrics: true,
@@ -191,22 +186,19 @@ describe('Dashboard', () => {
         store,
       });
 
-      component.$store.commit(`monitoringDashboard/${types.RECEIVE_ENVIRONMENTS_DATA_SUCCESS}`, []);
-      component.$store.commit(
+      store.commit(`monitoringDashboard/${types.RECEIVE_ENVIRONMENTS_DATA_SUCCESS}`, []);
+      store.commit(
         `monitoringDashboard/${types.RECEIVE_METRICS_DATA_SUCCESS}`,
         singleGroupResponse,
       );
 
-      Vue.nextTick()
-        .then(() => {
-          const dropdownMenuEnvironments = component.$el.querySelectorAll(
-            '.js-environments-dropdown .dropdown-item',
-          );
+      Vue.nextTick(() => {
+        const dropdownMenuEnvironments = wrapper
+          .find('.js-environments-dropdown')
+          .find(GlDropdownItem);
 
-          expect(dropdownMenuEnvironments.length).toEqual(0);
-          done();
-        })
-        .catch(done.fail);
+        expect(dropdownMenuEnvironments.exists()).toEqual(false);
+      });
     });
 
     it('renders the environments dropdown with a single active element', done => {
