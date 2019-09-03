@@ -467,7 +467,6 @@ describe('Dashboard', () => {
       mock.onGet(mockApiEndpoint).reply(200, metricsGroupsAPIResponse);
 
       wrapper = shallowMount(DashboardComponent, {
-        localVue,
         propsData: {
           ...propsData,
           hasMetrics: true,
@@ -493,7 +492,6 @@ describe('Dashboard', () => {
       mock.onGet(mockApiEndpoint).reply(200, metricsGroupsAPIResponse);
 
       wrapper = shallowMount(DashboardComponent, {
-        localVue,
         propsData: { ...propsData, hasMetrics: true, showPanels: false },
         store,
       });
