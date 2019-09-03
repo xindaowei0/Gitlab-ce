@@ -56,6 +56,14 @@ module QA
           element :spinner
         end
 
+        view 'app/views/projects/buttons/_download.html.haml' do
+          element :download_source_code_button
+        end
+
+        view 'app/views/projects/buttons/_download_links.html.haml' do
+          element :zip_download_button, 'qa_selector: "#{fmt.gsub(".", "_")}_download_button"' # rubocop:disable QA/ElementWithPattern, Lint/InterpolationCheck
+        end
+
         def wait_for_viewers_to_load
           wait(reload: false) do
             has_no_element?(:spinner)
@@ -126,6 +134,17 @@ module QA
           wait(reload: true) do
             has_css?('.tree-holder')
           end
+        end
+
+        def download_zip
+          click_download_source_code_button do
+            click_element :zip_download_button
+          end
+        end
+
+        def click_download_source_code_button
+          click_element :download_source_code_button
+          yield
         end
       end
     end
