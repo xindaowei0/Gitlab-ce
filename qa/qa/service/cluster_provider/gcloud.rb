@@ -5,6 +5,8 @@ module QA
     module ClusterProvider
       class Gcloud < Base
         def validate_dependencies
+          Runtime::Env.require_gcloud_environment!
+
           find_executable('gcloud') || raise("You must first install `gcloud` executable to run these tests.")
         end
 
