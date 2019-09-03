@@ -251,8 +251,7 @@ describe('Dashboard', () => {
     });
 
     it('renders the time window dropdown with a set of options', done => {
-      component = new DashboardComponent({
-        el: document.querySelector('.prometheus-graphs'),
+      const wrapper = shallowMount(DashboardComponent, {
         propsData: {
           ...propsData,
           hasMetrics: true,
@@ -260,15 +259,16 @@ describe('Dashboard', () => {
         },
         store,
       });
+
       const numberOfTimeWindows = Object.keys(timeWindows).length;
 
-      setTimeout(() => {
-        const timeWindowDropdown = component.$el.querySelector('.js-time-window-dropdown');
-        const timeWindowDropdownEls = component.$el.querySelectorAll(
-          '.js-time-window-dropdown .dropdown-item',
-        );
+      setImmediate(() => {
+        const timeWindowDropdown = wrapper.find('.js-time-window-dropdown');
+        const timeWindowDropdownEls = wrapper
+          .find('.js-time-window-dropdown')
+          .findAll(GlDropdownItem);
 
-        expect(timeWindowDropdown).not.toBeNull();
+        expect(timeWindowDropdown.exists()).toBe(true);
         expect(timeWindowDropdownEls.length).toEqual(numberOfTimeWindows);
 
         done();
