@@ -508,47 +508,40 @@ describe('Dashboard', () => {
   });
 
   describe('Dashboard dropdown', () => {
-    beforeEach(() => {
+    let wrapper;
+
+    beforeEach(done => {
       mock.onGet(mockApiEndpoint).reply(200, metricsGroupsAPIResponse);
 
-      component = new DashboardComponent({
-        el: document.querySelector('.prometheus-graphs'),
-        propsData: {
-          ...propsData,
-          hasMetrics: true,
-          showPanels: false,
-        },
+      wrapper = shallowMount(DashboardComponent, {
+        localVue,
+        attachToDocument: true,
+        propsData: { ...propsData, hasMetrics: true, showPanels: false },
         store,
       });
 
-      component.$store.dispatch('monitoringDashboard/setFeatureFlags', {
-        prometheusEndpoint: false,
-        multipleDashboardsEnabled: true,
-      });
+      setImmediate(() => {
+        store.dispatch('monitoringDashboard/setFeatureFlags', {
+          prometheusEndpoint: false,
+          multipleDashboardsEnabled: true,
+        });
 
-      component.$store.commit(
-        `monitoringDashboard/${types.RECEIVE_ENVIRONMENTS_DATA_SUCCESS}`,
-        environmentData,
-      );
+        store.commit(
+          `monitoringDashboard/${types.RECEIVE_ENVIRONMENTS_DATA_SUCCESS}`,
+          environmentData,
+        );
+        store.commit(
+          `monitoringDashboard/${types.RECEIVE_METRICS_DATA_SUCCESS}`,
+          singleGroupResponse,
+        );
 
-      component.$store.commit(
-        `monitoringDashboard/${types.RECEIVE_METRICS_DATA_SUCCESS}`,
-        singleGroupResponse,
-      );
-
-      component.$store.commit(
-        `monitoringDashboard/${types.SET_ALL_DASHBOARDS}`,
-        dashboardGitResponse,
-      );
-    });
-
-    it('shows the dashboard dropdown', done => {
-      setTimeout(() => {
-        const dashboardDropdown = component.$el.querySelector('.js-dashboards-dropdown');
-
-        expect(dashboardDropdown).not.toEqual(null);
+        store.commit(`monitoringDashboard/${types.SET_ALL_DASHBOARDS}`, dashboardGitResponse);
         done();
       });
+    });
+
+    it('shows the dashboard dropdown', () => {
+      expect(wrapper.find('.js-dashboards-dropdown').exists()).toEqual(true);
     });
   });
 
