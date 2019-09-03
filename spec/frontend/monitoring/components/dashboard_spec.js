@@ -9,7 +9,6 @@ import * as types from '~/monitoring/stores/mutation_types';
 import { createStore } from '~/monitoring/stores';
 import axios from '~/lib/utils/axios_utils';
 import { getParameterValues } from '~/lib/utils/url_utility';
-import { getTimeDiff } from '~/monitoring/utils';
 
 // TODO: replace with dynamic fixture
 // https://gitlab.com/gitlab-org/gitlab-ce/issues/62785
@@ -20,6 +19,26 @@ import MonitoringMock, {
   singleGroupResponse,
   dashboardGitResponse,
 } from '../../../../spec/javascripts/monitoring/mock_data';
+
+function mockMonitoringUtils() {
+  const original = require.requireActual('~/monitoring/utils');
+  return {
+    ...original, // Pass down all the exported objects
+    getTimeDiff: jest.spyOn(original, 'getTimeDiff'),
+  };
+}
+jest.mock('~/monitoring/utils', () => mockMonitoringUtils());
+const monitoringUtils = require.requireMock('~/monitoring/utils');
+
+function mockUrlUtility() {
+  const original = require.requireActual('~/lib/utils/url_utility');
+  return {
+    ...original, // Pass down all the exported objects
+    getParameterValues: jest.spyOn(original, 'getParameterValues'),
+  };
+}
+jest.mock('~/lib/utils/url_utility', () => mockUrlUtility());
+const urlUtility = require.requireMock('~/lib/utils/url_utility');
 
 const localVue = createLocalVue();
 const propsData = {
@@ -224,7 +243,7 @@ describe('Dashboard', () => {
         const activeDropdownMenuEnvironments = wrapper
           .find('.js-environments-dropdown')
           .findAll(GlDropdownItem)
-          .filter(item => item.attributes('active') === true);
+          .filter(item => item.attributes('active') === 'true');
 
         expect(activeDropdownMenuEnvironments.length).toEqual(1);
       });
@@ -275,9 +294,15 @@ describe('Dashboard', () => {
       });
     });
 
-    it('fetches the metrics data with proper time window', done => {
-      component = new DashboardComponent({
-        el: document.querySelector('.prometheus-graphs'),
+    it('fetches the metrics data with proper time window', () => {
+      jest.spyOn(store, 'dispatch').mockImplementationOnce(() => {});
+
+      store.commit(
+        `monitoringDashboard/${types.RECEIVE_ENVIRONMENTS_DATA_SUCCESS}`,
+        environmentData,
+      );
+
+      shallowMount(DashboardComponent, {
         propsData: {
           ...propsData,
           hasMetrics: true,
@@ -286,23 +311,10 @@ describe('Dashboard', () => {
         store,
       });
 
-      jest.spyOn(component.$store, 'dispatch').and.stub();
-
-      component.$store.commit(
-        `monitoringDashboard/${types.RECEIVE_ENVIRONMENTS_DATA_SUCCESS}`,
-        environmentData,
-      );
-
-      component.$mount();
-
-      Vue.nextTick()
-        .then(() => {
-          expect(component.$store.dispatch).toHaveBeenCalled();
-          expect(getTimeDiff).toHaveBeenCalled();
-
-          done();
-        })
-        .catch(done.fail);
+      Vue.nextTick(() => {
+        expect(store.dispatch).toHaveBeenCalled();
+        expect(monitoringUtils.getTimeDiff).toHaveBeenCalled();
+      });
     });
 
     it('shows a specific time window selected from the url params', done => {
