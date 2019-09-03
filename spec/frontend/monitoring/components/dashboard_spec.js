@@ -320,26 +320,34 @@ describe('Dashboard', () => {
     it('shows a specific time window selected from the url params', done => {
       const start = 1564439536;
       const end = 1564441336;
-      getTimeDiff.mockReturnValue({
+      monitoringUtils.getTimeDiff.mockReturnValueOnce({
         start,
         end,
       });
-      getParameterValues.mockImplementation(param => {
+      urlUtility.getParameterValues.mockImplementationOnce(param => {
         if (param === 'start') return [start];
         if (param === 'end') return [end];
         return [];
       });
 
-      component = new DashboardComponent({
-        el: document.querySelector('.prometheus-graphs'),
-        propsData: { ...propsData, hasMetrics: true },
+      const wrapper = shallowMount(DashboardComponent, {
+        propsData: {
+          ...propsData,
+          hasMetrics: true,
+          showPanels: false,
+        },
         store,
       });
 
-      setTimeout(() => {
-        const selectedTimeWindow = component.$el.querySelector('.js-time-window-dropdown .active');
+      setImmediate(() => {
+        const activeTimeWindowItems = wrapper
+          .find('.js-time-window-dropdown')
+          .findAll(GlDropdownItem)
+          .filter(item => item.attributes('active') === 'true');
 
-        expect(selectedTimeWindow.textContent.trim()).toEqual('30 minutes');
+        expect(activeTimeWindowItems.length).toEqual(1);
+        expect(activeTimeWindowItems.wrappers[0].text().trim()).toEqual('30 minutes');
+
         done();
       });
     });
