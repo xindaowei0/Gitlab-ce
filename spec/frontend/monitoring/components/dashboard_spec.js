@@ -8,7 +8,6 @@ import { timeWindows, timeWindowsKeyNames } from '~/monitoring/constants';
 import * as types from '~/monitoring/stores/mutation_types';
 import { createStore } from '~/monitoring/stores';
 import axios from '~/lib/utils/axios_utils';
-import { getParameterValues } from '~/lib/utils/url_utility';
 
 // TODO: replace with dynamic fixture
 // https://gitlab.com/gitlab-org/gitlab-ce/issues/62785
@@ -20,6 +19,8 @@ import MonitoringMock, {
   dashboardGitResponse,
 } from '../../../../spec/javascripts/monitoring/mock_data';
 
+// Mock imported files while retaining the original behaviour
+// See https://github.com/facebook/jest/issues/936#issuecomment-265074320
 function mockMonitoringUtils() {
   const original = require.requireActual('~/monitoring/utils');
   return {
