@@ -122,7 +122,7 @@ Avoid:
 reviewer requires you to do so. If the comments are added due to an actionable task, 
 a link to an issue must be included.
 * Assigning merge requests with failed tests to maintainers. If the tests are failing 
-and you have to assign, ensure a comment is left with an explanation.
+and you have to assign, ensure you leave a comment with an explanation.
 * Excessively mentioning maintainers through email or Slack (if the maintainer is reachable 
 through Slack). If you can't assign a merge request, `@` mentioning a maintainer in a comment 
 is acceptable and in all other cases assigning the merge request is sufficient.  
