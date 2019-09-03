@@ -444,9 +444,8 @@ describe Gitlab::UrlBlocker do
               end
             end
 
-            context 'when the domain cannot be resolved' do
+            shared_examples 'dns rebinding checks' do
               shared_examples 'whitelists the domain' do
-                let(:domain) { 'foobar.x' }
                 let(:whitelist) { [domain] }
                 let(:attrs) { { dns_rebind_protection: dns_rebind_value } }
                 let(:url) { "http://#{domain}" }
@@ -468,11 +467,27 @@ describe Gitlab::UrlBlocker do
                 end
 
                 context 'disabled' do
-                  let(:dns_rebind_value) { true }
+                  let(:dns_rebind_value) { false }
 
                   it_behaves_like 'whitelists the domain'
                 end
               end
+            end
+
+            context 'when the domain cannot be resolved' do
+              let(:domain) { 'foobar.x' }
+
+              it_behaves_like 'dns rebinding checks'
+            end
+
+            context 'when the domain can be resolved' do
+              let(:domain) { 'example.com' }
+
+              before do
+                stub_dns(url, ip_address: '93.184.216.34')
+              end
+
+              it_behaves_like 'dns rebinding checks'
             end
           end
 

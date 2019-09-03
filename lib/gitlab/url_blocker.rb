@@ -83,6 +83,7 @@ module Gitlab
       # The original hostname is used to validate the SSL, given in that scenario
       # we'll be making the request to the IP address, instead of using the hostname.
       def enforce_uri_hostname(ip_address, uri, dns_rebind_protection)
+        return [uri, nil] if domain_whitelisted?(uri.normalized_host)
         return [uri, nil] unless dns_rebind_protection && ip_address && ip_address != uri.hostname
 
         new_uri = uri.dup
