@@ -146,8 +146,6 @@ directory** (one level up from this directory):
 docker build -t gitlab/gitlab-ce-qa:nightly --file ./qa/Dockerfile ./
 ```
 
-[GDK]: https://gitlab.com/gitlab-org/gitlab-development-kit/
-
 ### Quarantined tests
 
 Tests can be put in quarantine by assigning `:quarantine` metadata. This means
@@ -190,3 +188,5 @@ but [that capability is planned](https://gitlab.com/gitlab-org/quality/team-task
 
 Note also that the `--` separator isn't used because `--enable-feature` is a QA
 framework option, not an `rspec` option.
+
+[GDK]: https://gitlab.com/gitlab-org/gitlab-development-kit/
