@@ -243,6 +243,7 @@ export default {
         </gl-dropdown-header>
 
         <div
+          data-qa-selector="boards_dropdown_content"
           v-if="!loading"
           ref="content"
           class="dropdown-content flex-fill"
