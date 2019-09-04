@@ -8,7 +8,7 @@ import ProviderRepoTableRow from './provider_repo_table_row.vue';
 import eventHub from '../event_hub';
 import _ from 'underscore';
 
-const reposFetchDelay = 1000;
+const reposFetchThrottleDelay = 1000;
 
 export default {
   name: 'ImportProjectsTable',
@@ -68,7 +68,7 @@ export default {
 
     throttledFetchRepos: _.throttle(function() {
       this.fetchRepos();
-    }, reposFetchDelay),
+    }, reposFetchThrottleDelay),
   },
 };
 </script>

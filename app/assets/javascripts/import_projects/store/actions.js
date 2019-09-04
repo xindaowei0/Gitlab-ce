@@ -18,14 +18,14 @@ export const restartJobsPolling = () => {
   if (eTagPoll) eTagPoll.restart();
 };
 
-export const getReposPath = (defaultReposPath, filter) => {
+export const pathWithFilter = (path, filter) => {
   let reposPathWithFilter;
 
   if (filter && filter.length > 0) {
-    reposPathWithFilter = defaultReposPath.concat(`?filter=${filter}`)
+    reposPathWithFilter = path.concat(`?filter=${filter}`)
   }
 
-  return reposPathWithFilter || defaultReposPath;
+  return reposPathWithFilter || path;
 };
 
 export const setInitialData = ({ commit }, data) => commit(types.SET_INITIAL_DATA, data);
@@ -41,7 +41,7 @@ export const fetchRepos = ({ state, dispatch }) => {
   const { reposPath, provider, filter } = state;
 
   return axios
-    .get(getReposPath(reposPath, filter))
+    .get(pathWithFilter(reposPath, filter))
     .then(({ data }) =>
       dispatch('receiveReposSuccess', convertObjectPropsToCamelCase(data, { deep: true })),
     )
@@ -90,16 +90,24 @@ export const fetchImport = ({ state, dispatch }, { newName, targetNamespace, rep
 export const receiveJobsSuccess = ({ commit }, updatedProjects) =>
   commit(types.RECEIVE_JOBS_SUCCESS, updatedProjects);
 export const fetchJobs = ({ state, dispatch }) => {
-  if (eTagPoll) return;
+  const { jobsPath, filter } = state;
+
+  if (eTagPoll && eTagPoll.options.data.filter === filter) return;
+
+  if (eTagPoll) {
+    stopJobsPolling();
+    clearJobsEtagPoll();
+  }
 
   eTagPoll = new Poll({
     resource: {
-      fetchJobs: () => axios.get(state.jobsPath),
+      fetchJobs: () => axios.get(pathWithFilter(jobsPath, filter)),
     },
     method: 'fetchJobs',
     successCallback: ({ data }) =>
       dispatch('receiveJobsSuccess', convertObjectPropsToCamelCase(data, { deep: true })),
     errorCallback: () => createFlash(s__('ImportProjects|Updating the imported projects failed')),
+    data: { filter },
   });
 
   if (!Visibility.hidden()) {

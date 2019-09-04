@@ -31,7 +31,7 @@ class Import::GithubController < Import::BaseController
   def status
     # Request repos to display error page if provider token is invalid
     # Improving in https://gitlab.com/gitlab-org/gitlab-ce/issues/55585
-    client_repos(filter: sanitized_filter_param)
+    filtered(client_repos)
 
     respond_to do |format|
       format.json do
@@ -56,7 +56,7 @@ class Import::GithubController < Import::BaseController
   def realtime_changes
     Gitlab::PollingInterval.set_header(response, interval: 3_000)
 
-    render json: find_jobs(provider)
+    render json: already_added_projects.to_json(only: [:id], methods: [:import_status])
   end
 
   private
@@ -70,8 +70,6 @@ class Import::GithubController < Import::BaseController
   end
 
   def serialized_imported_projects(projects = already_added_projects)
-    projects = projects.select { |project| project.name.include?(sanitized_filter_param) } if sanitized_filter_param
-
     ProjectSerializer.new.represent(projects, serializer: :import, provider_url: provider_url)
   end
 
@@ -85,7 +83,7 @@ class Import::GithubController < Import::BaseController
   end
 
   def already_added_projects
-    @already_added_projects ||= find_already_added_projects(provider)
+    @already_added_projects ||= filtered(find_already_added_projects(provider))
   end
 
   def already_added_project_names
@@ -106,10 +104,8 @@ class Import::GithubController < Import::BaseController
     @client ||= Gitlab::LegacyGithubImport::Client.new(session[access_token_key], client_options)
   end
 
-  def client_repos(filter: nil)
-    @client_repos ||= client.repos
-    @client_repos = @client_repos.select { |repo| repo[:name].include?(filter) } if filter
-    @client_repos
+  def client_repos
+    @client_repos ||= filtered(client.repos)
   end
 
   def verify_import_enabled
@@ -193,5 +189,15 @@ class Import::GithubController < Import::BaseController
 
   def sanitized_filter_param
     @filter ||= sanitize(params[:filter])
+  end
+
+  def filter_attribute
+    :name
+  end
+
+  def filtered(collection)
+    return collection unless sanitized_filter_param
+
+    collection.select { |item| item[filter_attribute].include?(sanitized_filter_param) }
   end
 end
