@@ -20,6 +20,8 @@ package-and-qa-manual:
     refs:
       - master
       - /(^docs[\/-].+|.+-docs$)/
+      - /(^qa[\/-].*|.*-qa$)/@gitlab-org/gitlab-ce
+      - /(^qa[\/-].*|.*-qa$)/@gitlab-org/gitlab-ee
   when: manual
   needs: ["build-qa-image", "gitlab:assets:compile pull-cache"]
 
