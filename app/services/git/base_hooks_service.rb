@@ -133,6 +133,7 @@ module Git
     def log_pipeline_errors(exception)
       data = {
         class: self.class.name,
+        correlation_id: Labkit::Correlation::CorrelationId.current_id.to_s,
         project_id: project.id,
         project_path: project.full_path,
         message: "Error creating pipeline",
