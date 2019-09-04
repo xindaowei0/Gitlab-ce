@@ -6,6 +6,10 @@ export default {
     Object.assign(state, data);
   },
 
+  [types.SET_FILTER](state, filter) {
+    state.filter = filter;
+  },
+
   [types.REQUEST_REPOS](state) {
     state.isLoadingRepos = true;
   },
@@ -20,11 +24,6 @@ export default {
 
   [types.RECEIVE_REPOS_ERROR](state) {
     state.isLoadingRepos = false;
-  },
-
-  [types.REQUEST_REPOS_FILTERED](state, filter) {
-    state.isLoadingRepos = true;
-    state.filter = filter;
   },
 
   [types.REQUEST_IMPORT](state, repoId) {

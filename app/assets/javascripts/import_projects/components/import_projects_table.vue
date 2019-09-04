@@ -7,6 +7,8 @@ import ImportedProjectTableRow from './imported_project_table_row.vue';
 import ProviderRepoTableRow from './provider_repo_table_row.vue';
 import eventHub from '../event_hub';
 
+const reposFetchDelay = 1000;
+
 export default {
   name: 'ImportProjectsTable',
   components: {
@@ -20,14 +22,10 @@ export default {
       type: String,
       required: true,
     },
-    filter: {
-      type: String,
-      required: false,
-    }
   },
 
   computed: {
-    ...mapState(['importedProjects', 'providerRepos', 'isLoadingRepos']),
+    ...mapState(['importedProjects', 'providerRepos', 'isLoadingRepos', 'filter']),
     ...mapGetters(['isImportingAnyRepo', 'hasProviderRepos', 'hasImportedProjects']),
 
     emptyStateText() {
@@ -56,12 +54,12 @@ export default {
     importAll() {
       eventHub.$emit('importAll');
     },
+  },
 
-    fetchReposWithFilter(e) {
-      const filter = e.target.value;
-
-      return this.fetchReposFiltered({ filter });
-    },
+  filter: {
+    set(filter) {
+      this.$store.state.filter = filter;
+    }
   },
 };
 </script>
@@ -81,13 +79,19 @@ export default {
         type="button"
         @click="importAll"
       />
-      <input
-        class="form-control float-right"
-        name="filter"
-        :placeholder="s__('Filter your projects by name')"
-        autofocus
-        @keyup.enter="fetchReposWithFilter"
-      />
+        <form
+         novalidate
+         v-on:submit.prevent
+        >
+            <input
+            class="form-control float-right"
+            name="filter"
+            :placeholder="s__('Filter your projects by name')"
+            autofocus
+            v-model="filter"
+            @keyup.enter="fetchRepos"
+          />
+        </form>
     </div>
     <gl-loading-icon
       v-if="isLoadingRepos"
