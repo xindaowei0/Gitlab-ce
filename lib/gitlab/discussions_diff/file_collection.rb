@@ -16,14 +16,15 @@ module Gitlab
       end
 
       # Writes cache and preloads highlighted diff lines for
-      # object IDs, in @collection.
-      #
-      # highlightable_ids - Diff file `Array` responding to ID. The ID will be used
-      # to generate the cache key.
+      # highlightable object IDs, in @collection.
       #
       # - Highlight cache is written just for uncached diff files
       # - The cache content is not updated (there's no need to do so)
-      def load_highlight(highlightable_ids)
+      def load_highlight
+        highlightable_ids = @collection.map do |file|
+          file.id unless file.resolved_at
+        end.compact
+
         preload_highlighted_lines(highlightable_ids)
       end
 

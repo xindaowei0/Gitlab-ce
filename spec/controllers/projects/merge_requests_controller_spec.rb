@@ -1236,13 +1236,41 @@ describe Projects::MergeRequestsController do
         project.add_developer(user)
         sign_in(user)
 
-        expect(::Gitlab::GitalyClient).to receive(:allow_ref_name_caching).and_call_original
+        expect(::Gitlab::GitalyClient).to receive(:allow_ref_name_caching).at_least(:once).and_call_original
+      end
+
+      def send_request
+        get :discussions, params: { namespace_id: project.namespace, project_id: project, id: merge_request.iid }
       end
 
       it 'returns 200' do
-        get :discussions, params: { namespace_id: project.namespace, project_id: project, id: merge_request.iid }
+        send_request
 
         expect(response.status).to eq(200)
+      end
+
+      it 'avoids N+1 DB queries', :request_store do
+        control = ActiveRecord::QueryRecorder.new { send_request }
+
+        create(:diff_note_on_merge_request, noteable: merge_request,
+               project: merge_request.project)
+
+        expect do
+          send_request
+        end.not_to exceed_query_limit(control)
+      end
+
+      it 'limits Gitaly queries', :request_store do
+        Gitlab::GitalyClient.allow_n_plus_1_calls do
+          create_list(:diff_note_on_merge_request, 7, noteable: merge_request,
+                      project: merge_request.project)
+        end
+
+        # The creations above write into the Gitaly counts
+        Gitlab::GitalyClient.reset_counts
+
+        expect { send_request }
+          .to change { Gitlab::GitalyClient.get_request_count }.by_at_most(4)
       end
 
       context 'highlight preloading' do
@@ -1255,11 +1283,11 @@ describe Projects::MergeRequestsController do
             expect_next_instance_of(Gitlab::DiscussionsDiff::FileCollection) do |collection|
               note_diff_file = commit_diff_note.note_diff_file
 
-              expect(collection).to receive(:load_highlight).with([note_diff_file.id]).and_call_original
+              expect(collection).to receive(:load_highlight)
               expect(collection).to receive(:find_by_id).with(note_diff_file.id).and_call_original
             end
 
-            get :discussions, params: { namespace_id: project.namespace, project_id: project, id: merge_request.iid }
+            send_request
           end
         end
 
@@ -1272,24 +1300,11 @@ describe Projects::MergeRequestsController do
             expect_next_instance_of(Gitlab::DiscussionsDiff::FileCollection) do |collection|
               note_diff_file = diff_note.note_diff_file
 
-              expect(collection).to receive(:load_highlight).with([note_diff_file.id]).and_call_original
+              expect(collection).to receive(:load_highlight)
               expect(collection).to receive(:find_by_id).with(note_diff_file.id).and_call_original
             end
 
-            get :discussions, params: { namespace_id: project.namespace, project_id: project, id: merge_request.iid }
-          end
-
-          it 'does not preload highlights when diff note is resolved' do
-            Notes::ResolveService.new(diff_note.project, user).execute(diff_note)
-
-            expect_next_instance_of(Gitlab::DiscussionsDiff::FileCollection) do |collection|
-              note_diff_file = diff_note.note_diff_file
-
-              expect(collection).to receive(:load_highlight).with([]).and_call_original
-              expect(collection).to receive(:find_by_id).with(note_diff_file.id).and_call_original
-            end
-
-            get :discussions, params: { namespace_id: project.namespace, project_id: project, id: merge_request.iid }
+            send_request
           end
         end
       end
