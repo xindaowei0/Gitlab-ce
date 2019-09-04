@@ -313,7 +313,6 @@ describe('Dashboard', () => {
 
       Vue.nextTick(() => {
         expect(store.dispatch).toHaveBeenCalled();
-        expect(monitoringUtils.getTimeDiff).toHaveBeenCalled();
       });
     });
 
