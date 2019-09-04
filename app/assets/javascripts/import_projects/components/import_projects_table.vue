@@ -6,6 +6,7 @@ import { __, sprintf } from '~/locale';
 import ImportedProjectTableRow from './imported_project_table_row.vue';
 import ProviderRepoTableRow from './provider_repo_table_row.vue';
 import eventHub from '../event_hub';
+import _ from 'underscore';
 
 const reposFetchDelay = 1000;
 
@@ -65,9 +66,9 @@ export default {
       eventHub.$emit('importAll');
     },
 
-    debouncedSetFilter() {
-      _.debounce(this.setFilter, reposFetchDelay);
-    }
+    throttledFetchRepos: _.throttle(function() {
+      this.fetchRepos();
+    }, reposFetchDelay),
   },
 };
 </script>
@@ -97,8 +98,8 @@ export default {
             :placeholder="s__('Filter your projects by name')"
             autofocus
             v-model="filter"
-            @input="debouncedSetFilter"
-            @keyup.enter="fetchRepos"
+            @input="setFilter"
+            @keyup.enter="throttledFetchRepos"
           />
         </form>
     </div>
