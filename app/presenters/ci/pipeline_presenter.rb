@@ -87,9 +87,11 @@ module Ci
     private
 
     def merge_request_presenter
-      return unless pipeline.triggered_by_merge_request?
-
-      @merge_request_presenter ||= pipeline.merge_request.present(current_user: current_user)
+      strong_memoize(:merge_request_presenter) do
+        if pipeline.triggered_by_merge_request?
+          pipeline.merge_request.present(current_user: current_user)
+        end
+      end
     end
   end
 end
