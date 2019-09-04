@@ -70,6 +70,8 @@ class Import::GithubController < Import::BaseController
   end
 
   def serialized_imported_projects(projects = already_added_projects)
+    projects = projects.select { |project| project.name.include?(sanitized_filter_param) } if sanitized_filter_param
+
     ProjectSerializer.new.represent(projects, serializer: :import, provider_url: provider_url)
   end
 
@@ -106,7 +108,8 @@ class Import::GithubController < Import::BaseController
 
   def client_repos(filter: nil)
     @client_repos ||= client.repos
-    # @client_repos = @client_repos.select { |repo| repo[:name].include?(filter) } if filter
+    @client_repos = @client_repos.select { |repo| repo[:name].include?(filter) } if filter
+    @client_repos
   end
 
   def verify_import_enabled
@@ -189,6 +192,6 @@ class Import::GithubController < Import::BaseController
   end
 
   def sanitized_filter_param
-    sanitize(params[:filter])
+    @filter ||= sanitize(params[:filter])
   end
 end
