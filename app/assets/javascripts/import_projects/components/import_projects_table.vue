@@ -37,6 +37,16 @@ export default {
     fromHeaderText() {
       return sprintf(__('From %{providerTitle}'), { providerTitle: this.providerTitle });
     },
+
+    filter: {
+      get() {
+        return this.$store.state.filter;
+      },
+
+      set(value) {
+        this.$store.state.filter = value;
+      },
+    },
   },
 
   mounted() {
@@ -49,16 +59,14 @@ export default {
   },
 
   methods: {
-    ...mapActions(['fetchRepos', 'fetchReposFiltered', 'fetchJobs', 'stopJobsPolling', 'clearJobsEtagPoll']),
+    ...mapActions(['fetchRepos', 'fetchReposFiltered', 'fetchJobs', 'stopJobsPolling', 'clearJobsEtagPoll', 'setFilter']),
 
     importAll() {
       eventHub.$emit('importAll');
     },
-  },
 
-  filter: {
-    set(filter) {
-      this.$store.state.filter = filter;
+    debouncedSetFilter() {
+      _.debounce(this.setFilter, reposFetchDelay);
     }
   },
 };
@@ -89,6 +97,7 @@ export default {
             :placeholder="s__('Filter your projects by name')"
             autofocus
             v-model="filter"
+            @input="debouncedSetFilter"
             @keyup.enter="fetchRepos"
           />
         </form>

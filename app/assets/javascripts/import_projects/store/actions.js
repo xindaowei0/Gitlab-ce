@@ -18,19 +18,30 @@ export const restartJobsPolling = () => {
   if (eTagPoll) eTagPoll.restart();
 };
 
+export const getReposPath = (defaultReposPath, filter) => {
+  let reposPathWithFilter;
+
+  if (filter && filter.length > 0) {
+    reposPathWithFilter = defaultReposPath.concat(`?filter=${filter}`)
+  }
+
+  return reposPathWithFilter || defaultReposPath;
+};
+
 export const setInitialData = ({ commit }, data) => commit(types.SET_INITIAL_DATA, data);
-export const setFilter = ({ commit }, filter) => commit(types.SET_FILTER, filter);
+export const setFilter = ({ commit }, event) => commit(types.SET_FILTER, event.target.value);
 
 export const requestRepos = ({ commit }, repos) => commit(types.REQUEST_REPOS, repos);
 export const receiveReposSuccess = ({ commit }, repos) =>
   commit(types.RECEIVE_REPOS_SUCCESS, repos);
 export const receiveReposError = ({ commit }) => commit(types.RECEIVE_REPOS_ERROR);
-export const fetchRepos = ({ state, dispatch }, filter) => {
-  console.log(filter);
+export const fetchRepos = ({ state, dispatch }) => {
   dispatch('requestRepos');
 
+  const { reposPath, provider, filter } = state;
+
   return axios
-    .get(state.reposPath)
+    .get(getReposPath(reposPath, filter))
     .then(({ data }) =>
       dispatch('receiveReposSuccess', convertObjectPropsToCamelCase(data, { deep: true })),
     )
@@ -38,7 +49,7 @@ export const fetchRepos = ({ state, dispatch }, filter) => {
     .catch(() => {
       createFlash(
         sprintf(s__('ImportProjects|Requesting your %{provider} repositories failed'), {
-          provider: state.provider,
+          provider,
         }),
       );
 
