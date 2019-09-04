@@ -64,20 +64,26 @@ describe 'Clusters', :js do
     end
   end
 
-  context 'when user access create cluster page' do
+  context 'when create_eks_clusters feature flag is enabled' do
     before do
-      visit project_clusters_path(project)
-
-      click_link 'Add Kubernetes cluster'
-      click_link 'Create new Cluster on GKE'
+      stub_feature_flags(create_eks_clusters: true)
     end
 
-    it 'user sees a link to create a GKE cluster' do
-      expect(page).to have_link('Google GKE')
-    end
+    context 'when user access create cluster page' do
+      before do
+        visit project_clusters_path(project)
 
-    it 'user sees a link to create an EKS cluster' do
-      expect(page).to have_link('Amazon EKS')
+        click_link 'Add Kubernetes cluster'
+        click_link 'Create new Cluster on GKE'
+      end
+
+      it 'user sees a link to create a GKE cluster' do
+        expect(page).to have_link('Google GKE')
+      end
+
+      it 'user sees a link to create an EKS cluster' do
+        expect(page).to have_link('Amazon EKS')
+      end
     end
   end
 end
