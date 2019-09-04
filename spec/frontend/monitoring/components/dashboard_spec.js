@@ -185,7 +185,6 @@ describe('Dashboard', () => {
           .find('.js-environments-dropdown')
           .findAll(GlDropdownItem);
 
-        expect(wrapper.vm.environments.length).toEqual(environmentData.length);
         expect(dropdownMenuEnvironments.length).toEqual(environmentData.length);
 
         dropdownMenuEnvironments.wrappers.forEach((value, index) => {
