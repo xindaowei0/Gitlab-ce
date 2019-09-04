@@ -55,9 +55,13 @@ module Git
     def create_pipelines
       return unless params.fetch(:create_pipelines, true)
 
-      Ci::CreatePipelineService
-        .new(project, current_user, pipeline_params)
-        .execute(:push, pipeline_options)
+      begin
+        Ci::CreatePipelineService
+          .new(project, current_user, pipeline_params)
+          .execute!(:push, pipeline_options)
+      rescue Ci::CreatePipelineService::CreateError => ex
+        log_pipeline_errors(ex)
+      end
     end
 
     def execute_project_hooks
@@ -124,6 +128,21 @@ module Git
 
       project.mark_stuck_remote_mirrors_as_failed!
       project.update_remote_mirrors
+    end
+
+    def log_pipeline_errors(exception)
+      data = {
+        class: self.class.name,
+        project_id: project.id,
+        project_path: project.full_path,
+        message: "Error creating pipeline",
+        errors: exception.to_s,
+        pipeline_params: pipeline_params
+      }
+
+      Sidekiq.logger.info(data)
+      exception = RuntimeError.new("Error creating pipeline in #{self.class.name}")
+      Gitlab::Sentry.track_acceptable_exception(exception, extra: data)
     end
   end
 end
