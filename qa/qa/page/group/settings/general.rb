@@ -99,3 +99,5 @@ module QA
     end
   end
 end
+
+QA::Page::Group::Settings::General.prepend_if_ee('QA::EE::Page::Group::Settings::General')
