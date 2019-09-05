@@ -36,6 +36,7 @@ export const receiveReposSuccess = ({ commit }, repos) =>
   commit(types.RECEIVE_REPOS_SUCCESS, repos);
 export const receiveReposError = ({ commit }) => commit(types.RECEIVE_REPOS_ERROR);
 export const fetchRepos = ({ state, dispatch }) => {
+  dispatch('stopJobsPolling');
   dispatch('requestRepos');
 
   const { reposPath, provider, filter } = state;
@@ -92,8 +93,6 @@ export const receiveJobsSuccess = ({ commit }, updatedProjects) =>
 export const fetchJobs = ({ state, dispatch }) => {
   const { jobsPath, filter } = state;
 
-  if (eTagPoll && eTagPoll.options.data.filter === filter) return;
-
   if (eTagPoll) {
     stopJobsPolling();
     clearJobsEtagPoll();
@@ -106,7 +105,7 @@ export const fetchJobs = ({ state, dispatch }) => {
     method: 'fetchJobs',
     successCallback: ({ data }) =>
       dispatch('receiveJobsSuccess', convertObjectPropsToCamelCase(data, { deep: true })),
-    errorCallback: () => createFlash(s__('ImportProjects|Updating the imported projects failed')),
+    errorCallback: () => createFlash(s__('ImportProjects|Update of imported projects with realtime changes failed')),
     data: { filter },
   });
 

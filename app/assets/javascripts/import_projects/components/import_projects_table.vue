@@ -88,15 +88,13 @@ export default {
         type="button"
         @click="importAll"
       />
-        <form
-         novalidate
-         v-on:submit.prevent
-        >
-            <input
-            class="form-control float-right"
+        <form novalidate v-on:submit.prevent>
+          <input
+            class="form-control"
             name="filter"
-            :placeholder="s__('Filter your projects by name')"
+            :placeholder="__('Filter your projects by name')"
             autofocus
+            size="40"
             v-model="filter"
             @input="setFilter"
             @keyup.enter="throttledFetchRepos"
