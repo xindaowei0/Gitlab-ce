@@ -79,7 +79,7 @@ The dashboard only shows projects with [security reports](#supported-reports) en
 ![dashboard with action buttons and metrics](img/group_security_dashboard_v12_3.png)
 
 Selecting one or more filters will filter the results in this page. Disabling the **Hide dismissed**
-toggle button will let you see vulnerabilities that had been dismissed previously.
+toggle button will let you also see vulnerabilities that have been dismissed.
 
 The main section is a list of all the vulnerabilities in the group, sorted by severity.
 In that list, you can see the severity of the vulnerability, its name, its
