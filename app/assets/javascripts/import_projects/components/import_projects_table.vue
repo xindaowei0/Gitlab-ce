@@ -67,6 +67,7 @@ export default {
     },
 
     throttledFetchRepos: _.throttle(function() {
+      eventHub.$off('importAll');
       this.fetchRepos();
     }, reposFetchThrottleDelay),
   },
