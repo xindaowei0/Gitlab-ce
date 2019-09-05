@@ -82,9 +82,8 @@ module MergeRequests
     end
 
     def find_target_branch
-      if source_branch == target_project.default_branch && !target_branch_specified?
-        return
-      end
+      binding.pry
+      return if source_branch_default? && !target_branch_specified?
 
       target_branch || target_project.default_branch
     end
@@ -141,7 +140,15 @@ module MergeRequests
     end
 
     def same_source_and_target?
-      source_project == target_project && target_branch == source_branch
+      same_source_and_target_project? && target_branch == source_branch
+    end
+
+    def source_branch_default?
+      same_source_and_target_project? && source_branch == target_project.default_branch
+    end
+
+    def same_source_and_target_project?
+      source_project == target_project
     end
 
     def source_branch_exists?
