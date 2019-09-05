@@ -58,6 +58,18 @@ module Ci
       end
     end
 
+    def related_merge_request_text
+      if related_merge_requests.none?
+        'No related merge requests found.'
+      else
+        ("%{count} related %{pluralized_subject}: %{links}" % {
+          count: related_merge_requests.count,
+          pluralized_subject: 'merge request'.pluralize(related_merge_requests.count),
+          links: related_merge_request_links
+        }).html_safe
+      end
+    end
+
     def link_to_pipeline_ref
       link_to(pipeline.ref,
         project_commits_path(pipeline.project, pipeline.ref),
@@ -91,6 +103,28 @@ module Ci
         if pipeline.triggered_by_merge_request?
           pipeline.merge_request.present(current_user: current_user)
         end
+      end
+    end
+
+    def related_merge_request_links
+      related_merge_request_presenters.map do |presenter|
+        mr_path = project_merge_request_path(presenter.project, presenter)
+
+        link_to "#{presenter.to_reference} #{presenter.title}", mr_path, class: 'mr-iid'
+      end.join(', ')
+    end
+
+    def related_merge_request_presenters
+      strong_memoize(:merge_request_presenter) do
+        related_merge_requests.map do |merge_request|
+          merge_request.present(current_user: current_user)
+        end
+      end
+    end
+
+    def related_merge_requests
+      strong_memoize(:merge_request) do
+        pipeline.ref ? pipeline.all_merge_requests : []
       end
     end
   end
