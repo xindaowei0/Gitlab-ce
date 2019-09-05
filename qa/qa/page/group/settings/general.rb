@@ -15,10 +15,6 @@ module QA
             element :save_permissions_changes_button
           end
 
-          view 'ee/app/views/shared/_repository_size_limit_setting.html.haml' do
-            element :repository_size_limit_field
-          end
-
           view 'app/views/groups/settings/_general.html.haml' do
             element :group_name_field
             element :save_name_visibility_settings_button
@@ -42,10 +38,6 @@ module QA
 
           view 'app/views/groups/settings/_project_creation_level.html.haml' do
             element :project_creation_level_dropdown
-          end
-
-          def set_repository_size_limit(limit)
-            find_element(:repository_size_limit_field).set limit
           end
 
           def set_group_name(name)
