@@ -427,7 +427,8 @@ group :ed25519 do
 end
 
 # Gitaly GRPC protocol definitions
-gem 'gitaly', '~> 1.58.0'
+#gem 'gitaly', '~> 1.58.0'
+gem 'gitaly', :git => 'https://gitlab.com/gitlab-org/gitaly.git', :branch => 'jc-rename-repository'
 
 gem 'grpc', '~> 1.19.0'
 

@@ -17,7 +17,7 @@ module Storage
                      Namespace.find(parent_id_before_last_save) # raise NotFound early if needed
                    end
 
-      move_repositories
+      move_repositories_and_wikis
 
       if saved_change_to_parent?
         former_parent_full_path = parent_was&.full_path
@@ -53,14 +53,16 @@ module Storage
 
     private
 
-    def move_repositories
+    def move_repositories_and_wikis
       all_projects.each do |p|
         next unless p.legacy_storage?
 
-        hashed_project = Storage::HashedProject.new(p)
         from_repo = Gitlab::Git::Repository.new(p.repository.storage, "#{full_path_before_last_save}/#{p.name}.git", nil, nil)
+        from_wiki = Gitlab::Git::Repository.new(p.repository.storage, "#{full_path_before_last_save}/#{p.name}.wiki.git", nil, nil)
 
+        hashed_project = Storage::HashedProject.new(p)
         Gitlab::GitalyClient::RepositoryService.new(from_repo).rename("#{hashed_project.disk_path}.git")
+        Gitlab::GitalyClient::RepositoryService.new(from_wiki).rename("#{hashed_project.disk_path}.wiki.git")
 
         p.storage_version = ::Project::HASHED_STORAGE_FEATURES[:repository]
         p.save!
