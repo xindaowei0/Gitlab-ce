@@ -54,22 +54,16 @@ module Storage
     private
 
     def move_repositories
-      # Move the namespace directory in all storages used by member projects
-      repository_storages.each do |repository_storage|
-        # Ensure old directory exists before moving it
-        gitlab_shell.add_namespace(repository_storage, full_path_before_last_save)
+      all_projects.each do |p|
+        next unless p.legacy_storage?
 
-        # Ensure new directory exists before moving it (if there's a parent)
-        gitlab_shell.add_namespace(repository_storage, parent.full_path) if parent
+        hashed_project = Storage::HashedProject.new(p)
+        from_repo = Gitlab::Git::Repository.new(p.repository.storage, "#{full_path_before_last_save}/#{p.name}.git", nil, nil)
 
-        unless gitlab_shell.mv_namespace(repository_storage, full_path_before_last_save, full_path)
+        Gitlab::GitalyClient::RepositoryService.new(from_repo).rename("#{hashed_project.disk_path}.git")
 
-          Rails.logger.error "Exception moving path #{repository_storage} from #{full_path_before_last_save} to #{full_path}" # rubocop:disable Gitlab/RailsLogger
-
-          # if we cannot move namespace directory we should rollback
-          # db changes in order to prevent out of sync between db and fs
-          raise Gitlab::UpdatePathError.new('namespace directory cannot be moved')
-        end
+        p.storage_version = ::Project::HASHED_STORAGE_FEATURES[:repository]
+        p.save!
       end
     end
 
