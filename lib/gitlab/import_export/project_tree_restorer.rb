@@ -107,7 +107,7 @@ module Gitlab
 
       def project_params
         @project_params ||= begin
-          attrs = json_params.merge(override_params).merge(visibility_level).merge(external_label)
+          attrs = json_params.merge(override_params).merge(visibility_level, external_label)
 
           # Cleaning all imported and overridden params
           Gitlab::ImportExport::AttributeCleaner.clean(relation_hash: attrs,
@@ -136,10 +136,8 @@ module Gitlab
       end
 
       def external_label
-        label = override_params['external_authorization_classification_label'] ||
-          json_params['external_authorization_classification_label'] ||
-          @project.external_authorization_classification_label
-        label = label.presence
+        label = override_params['external_authorization_classification_label'].presence ||
+          json_params['external_authorization_classification_label'].presence
 
         { 'external_authorization_classification_label' => label }
       end
