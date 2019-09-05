@@ -82,6 +82,10 @@ module MergeRequests
     end
 
     def find_target_branch
+      if source_branch == target_project.default_branch && !target_branch_specified?
+        return
+      end
+
       target_branch || target_project.default_branch
     end
 
