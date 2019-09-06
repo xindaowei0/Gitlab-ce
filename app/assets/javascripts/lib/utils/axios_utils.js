@@ -25,6 +25,29 @@ axios.interceptors.response.use(
   },
 );
 
+let isUserNavigating = false;
+window.addEventListener('beforeunload', event => {
+  isUserNavigating = true;
+});
+
+// Ignore AJAX errors cause by requests
+// being cancelled due to browser navigation
+axios.interceptors.response.use(
+  response => response,
+  err => {
+    if (isUserNavigating) {
+      // If the user is navigating away from the current page,
+      // prevent .catch() handlers from being called by
+      // returning a promise that never resolves
+      return new Promise(() => {});
+    }
+
+    // The error is not related to browser navigation,
+    // so propagate the error
+    return Promise.reject(err);
+  },
+);
+
 export default axios;
 
 /**
