@@ -19,5 +19,5 @@ integrated [Container Registry][registry-storage].
 
 [ee]: https://about.gitlab.com/pricing/
 [Docker Registry]: https://docs.docker.com/registry/
-[registry-storage]: ../../container_registry.md#container-registry-storage-driver
+[registry-storage]: ../../package_registry/container_registry.md#container-registry-storage-driver
 [registry-load-balancing]: https://docs.docker.com/registry/deploying/#load-balancing-considerations
