@@ -1,0 +1,112 @@
+global:
+  appConfig:
+    enableUsagePing: false
+  imagePullPolicy: Always
+  ingress:
+    annotations:
+      external-dns.alpha.kubernetes.io/ttl: 10
+    configureCertmanager: false
+    tls:
+      secretName: tls-cert
+
+
+gitlab:
+  gitaly:
+    resources:
+      limits:
+        cpu: 300m
+        memory: 420M
+      requests:
+        cpu: 150m
+        memory: 200M
+  gitlab-shell:
+    resources:
+      limits:
+        cpu: 140m
+        memory: 40M
+      requests:
+        cpu: 70m
+        memory: 20M
+  sidekiq:
+    resources:
+      limits:
+        cpu: 300m
+        memory: 1.2G
+      requests:
+        cpu: 200m
+        memory: 800M
+  unicorn:
+    resources:
+      limits:
+        cpu: 800m
+        memory: 2.6G
+      requests:
+        cpu: 400m
+        memory: 1.4G
+    workhorse:
+      resources:
+        limits:
+          cpu: 200m
+          memory: 150M
+        requests:
+          cpu: 100m
+          memory: 100M
+
+gitlab-runner:
+  resources:
+    limits:
+      cpu: 600m
+      memory: 600M
+    requests:
+      cpu: 300m
+      memory: 300M
+
+minio:
+  resources:
+    limits:
+      cpu: 200m
+      memory: 280M
+    requests:
+      cpu: 100m
+      memory: 128Mi
+
+nginx-ingress:
+  controller:
+    config:
+      ssl-ciphers: ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-RSA-AES256-SHA384:ECDHE-RSA-AES128-SHA256:ECDHE-RSA-AES256-SHA:ECDHE-RSA-AES128-SHA:AES256-GCM-SHA384:AES128-GCM-SHA256:AES256-SHA256:AES128-SHA256:AES256-SHA:AES128-SHA:!aNULL:!eNULL:!EXPORT:!DES:!MD5:!PSK:!RC4
+    replicaCount: 1
+    resources:
+      limits:
+        cpu: 200m
+        memory: 420M
+      requests:
+        cpu: 100m
+        memory: 210M
+    minAvailable: 1
+    service:
+      enableHttp: false
+  defaultBackend:
+    resources:
+      limits:
+        cpu: 10m
+        memory: 24M
+      requests:
+        cpu: 5m
+        memory: 12M
+    replicaCount: 1
+
+
+certmanager:
+  install: false
+
+prometheus:
+  install: false
+
+redis:
+  resources:
+    limits:
+      cpu: 200m
+      memory: 130M
+    requests:
+      cpu: 100m
+      memory: 60M
