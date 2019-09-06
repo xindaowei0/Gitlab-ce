@@ -7,13 +7,14 @@ your self-hosted GitLab instance.
 
 NOTE: **Note:**
 While these instructions will always work for users on GitLab.com, if you are an
-administrator of a self-hosted GitLab instance, you will need to enable the
-[GitHub integration][gh-import] in order for users to follow the preferred
-import method described on this page. If this is not enabled, users can alternatively import their
+administrator of a self-hosted GitLab instance or if you are importing from GitHub Enterprise,
+you must enable the [GitHub integration][gh-import] in order for users to follow the preferred
+import method described on this page. If GitHub integration is not enabled, users can alternatively import their
 GitHub repositories using a [personal access token](#using-a-github-token) from GitHub,
-but this method will not be able to associate all user activity (such as issues and pull requests)
-with matching GitLab users. As an administrator of a self-hosted GitLab instance, you can also use
-the [GitHub rake task](../../../administration/raketasks/github_import.md) to import projects from
+but this method does not work with GitHub Enterprise and is unable to associate all user activity
+(such as issues and pull requests) with matching GitLab users, thus it is not recommended.
+If you are an administrator of a self-hosted GitLab instance, you can also use the
+[GitHub rake task](../../../administration/raketasks/github_import.md) to import projects from
 GitHub without the constraints of a Sidekiq worker.
 
 The following aspects of a project are imported:
@@ -88,10 +89,11 @@ If you are using a self-hosted GitLab instance, this process requires that you h
 ### Using a GitHub token
 
 NOTE: **Note:**
-For a proper author/assignee mapping for issues and pull requests, the [GitHub integration method (above)](#using-the-github-integration)
-should be used instead of the personal access token. If you are using GitLab.com or a self-hosted GitLab instance with the GitHub
-integration enabled, it is strongly recommended that you use the GitHub integration method to import your repositories. Read more in the
-[How it works](#how-it-works) section.
+Using a personal access token to import your project causes problems with author and assignee mapping for issues and pull requests.
+It is recommended that you use the [GitHub integration method (above)](#using-the-github-integration) instead of the personal
+access token. If you are using GitHub Enterprise, you must use the GitHub integration method. If you are using
+GitLab.com or a self-hosted GitLab instance with GitHub integration enabled, it is recommended that
+you use the GitHub integration method to import your repositories. Read more in the [How it works](#how-it-works) section.
 
 If you are not using the GitHub integration, you can still perform an authorization with GitHub to grant GitLab access your repositories:
 
