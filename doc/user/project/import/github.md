@@ -8,8 +8,8 @@ your self-hosted GitLab instance.
 NOTE: **Note:**
 These instructions work for users on GitLab.com, but if you are an
 administrator of a self-hosted GitLab instance or if you are importing from GitHub Enterprise,
-you must enable [GitHub integration][gh-import]. GitHub integration is the only way to
-import from GitHub Enterprise. If you are using GitLab.com, you can alternatively import
+you must enable [GitHub integration][gh-import]. GitHub integration is the only method for
+importing from GitHub Enterprise. If you are using GitLab.com, you can alternatively import
 GitHub repositories using a [personal access token](#using-a-github-token),
 but this method is not recommended because it cannot associate all user activity
 (such as issues and pull requests) with matching GitLab users.
