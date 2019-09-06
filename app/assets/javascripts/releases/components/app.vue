@@ -23,6 +23,22 @@ export default {
       type: String,
       required: true,
     },
+    projectMilestoneIssuesPath: {
+      type: String,
+      required: true,
+    },
+    groupMilestoneIssuesPath: {
+      type: String,
+      required: true,
+    },
+    projectMilestoneMergeRequestsPath: {
+      type: String,
+      required: true,
+    },
+    groupMilestoneMergeRequestsPath: {
+      type: String,
+      required: true,
+    },
   },
   computed: {
     ...mapState(['isLoading', 'releases', 'hasError']),
@@ -65,6 +81,10 @@ export default {
         :key="release.tag_name"
         :release="release"
         :class="{ 'linked-card': releases.length > 1 && index !== releases.length - 1 }"
+        :project-milestone-issues-path="projectMilestoneIssuesPath"
+        :group-milestone-issues-path="groupMilestoneIssuesPath"
+        :project-milestone-merge-requests-path="projectMilestoneMergeRequestsPath"
+        :group-milestone-merge-requests-path="groupMilestoneMergeRequestsPath"
       />
     </div>
   </div>

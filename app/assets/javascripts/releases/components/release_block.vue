@@ -6,6 +6,7 @@ import Icon from '~/vue_shared/components/icon.vue';
 import UserAvatarLink from '~/vue_shared/components/user_avatar/user_avatar_link.vue';
 import timeagoMixin from '~/vue_shared/mixins/timeago';
 import { __, sprintf } from '../../locale';
+import IssueMergeRequestLinks from './issue_merge_request_links.vue';
 
 export default {
   name: 'ReleaseBlock',
@@ -14,6 +15,7 @@ export default {
     GlBadge,
     Icon,
     UserAvatarLink,
+    IssueMergeRequestLinks,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -24,6 +26,22 @@ export default {
       type: Object,
       required: true,
       default: () => ({}),
+    },
+    projectMilestoneIssuesPath: {
+      type: String,
+      required: true,
+    },
+    groupMilestoneIssuesPath: {
+      type: String,
+      required: true,
+    },
+    projectMilestoneMergeRequestsPath: {
+      type: String,
+      required: true,
+    },
+    groupMilestoneMergeRequestsPath: {
+      type: String,
+      required: true,
     },
   },
   computed: {
@@ -45,6 +63,9 @@ export default {
     },
     author() {
       return this.release.author || {};
+    },
+    shouldRenderIssueMergeRequestLinks() {
+      return Boolean(this.release.milestone);
     },
     hasAuthor() {
       return !_.isEmpty(this.author);
@@ -135,6 +156,16 @@ export default {
       <div class="card-text prepend-top-default">
         <div v-html="release.description_html"></div>
       </div>
+    </div>
+
+    <div v-if="shouldRenderIssueMergeRequestLinks" class="card-footer">
+      <issue-merge-request-links
+        :milestone="release.milestone"
+        :project-milestone-issues-path="projectMilestoneIssuesPath"
+        :group-milestone-issues-path="groupMilestoneIssuesPath"
+        :project-milestone-merge-requests-path="projectMilestoneMergeRequestsPath"
+        :group-milestone-merge-requests-path="groupMilestoneMergeRequestsPath"
+      />
     </div>
   </div>
 </template>

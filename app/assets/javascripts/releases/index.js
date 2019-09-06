@@ -14,9 +14,13 @@ export default () => {
     render(createElement) {
       return createElement('app', {
         props: {
-          projectId: element.dataset.projectId,
-          documentationLink: element.dataset.documentationPath,
-          illustrationPath: element.dataset.illustrationPath,
+          ...element.dataset,
+
+          // temporary for testing
+          projectMilestoneIssuesPath: '/path/to/project/milestone/issues',
+          groupMilestoneIssuesPath: '/path/to/group/milestone/issues',
+          projectMilestoneMergeRequestsPath: '/path/to/project/milestone/merge_requests',
+          groupMilestoneMergeRequestsPath: '/path/to/group/milestone/merge_requests',
         },
       });
     },
