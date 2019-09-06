@@ -107,6 +107,10 @@ class Service < ApplicationRecord
     []
   end
 
+  def json_fields
+    %w(active)
+  end
+
   def test_data(project, user)
     Gitlab::DataBuilder::Push.build_sample(project, user)
   end
