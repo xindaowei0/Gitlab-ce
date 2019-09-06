@@ -6,13 +6,13 @@ your self-hosted GitLab instance.
 ## Overview
 
 NOTE: **Note:**
-While these instructions will always work for users on GitLab.com, if you are an
+These instructions work for users on GitLab.com, but if you are an
 administrator of a self-hosted GitLab instance or if you are importing from GitHub Enterprise,
-you must enable the [GitHub integration][gh-import] in order for users to follow the preferred
-import method described on this page. If GitHub integration is not enabled, users can alternatively import their
-GitHub repositories using a [personal access token](#using-a-github-token) from GitHub,
-but this method does not work with GitHub Enterprise and is unable to associate all user activity
-(such as issues and pull requests) with matching GitLab users, thus it is not recommended.
+you must enable [GitHub integration][gh-import]. GitHub integration is the only way to
+import from GitHub Enterprise. If you are using GitLab.com, you can alternatively import
+GitHub repositories using a [personal access token](#using-a-github-token),
+but this method is not recommended because it cannot associate all user activity
+(such as issues and pull requests) with matching GitLab users.
 If you are an administrator of a self-hosted GitLab instance, you can also use the
 [GitHub rake task](../../../administration/raketasks/github_import.md) to import projects from
 GitHub without the constraints of a Sidekiq worker.
@@ -77,7 +77,7 @@ User-matching attempts occur in that order, and if a user is not identified eith
 the user account that is performing the import.
 
 NOTE: **Note:**
-If you are using a self-hosted GitLab instance, this process requires that you have configured the
+If you are using a self-hosted GitLab instance or if you are importing from GitHub Enterprise, this process requires that you have configured
 [GitHub integration][gh-import].
 
 1. From the top navigation bar, click **+** and select **New project**.
@@ -89,11 +89,13 @@ If you are using a self-hosted GitLab instance, this process requires that you h
 ### Using a GitHub token
 
 NOTE: **Note:**
-Using a personal access token to import your project causes problems with author and assignee mapping for issues and pull requests.
-It is recommended that you use the [GitHub integration method (above)](#using-the-github-integration) instead of the personal
-access token. If you are using GitHub Enterprise, you must use the GitHub integration method. If you are using
-GitLab.com or a self-hosted GitLab instance with GitHub integration enabled, it is recommended that
-you use the GitHub integration method to import your repositories. Read more in the [How it works](#how-it-works) section.
+Using a personal access token to import projects is not recommended. If you are a GitLab.com user,
+you can use a personal access token to import your project from GitHub, but this method cannot
+associate all user activity (such as issues and pull requests) with matching GitLab users.
+If you are an administrator of a self-hosted GitLab instance or if you are importing from
+GitHub Enterprise, you cannot use a personal access token.
+The [GitHub integration method (above)](#using-the-github-integration) is recommended for all users.
+Read more in the [How it works](#how-it-works) section.
 
 If you are not using the GitHub integration, you can still perform an authorization with GitHub to grant GitLab access your repositories:
 
