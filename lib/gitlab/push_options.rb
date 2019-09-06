@@ -53,9 +53,14 @@ module Gitlab
 
       Array.wrap(raw_options).each do |option|
         namespace, key, value = parse_option(option)
-
         next if [namespace, key].any?(&:nil?)
+        store_option_info(options, namespace, key, value)
+      end
 
+      options
+    end
+
+    def store_option_info(options, namespace, key, value)
         options[namespace] ||= HashWithIndifferentAccess.new
 
         if option_multi_value?(namespace, key)
@@ -64,9 +69,6 @@ module Gitlab
         else
           options[namespace][key] = value
         end
-      end
-
-      options
     end
 
     def option_multi_value?(namespace, key)
