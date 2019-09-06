@@ -4,6 +4,10 @@ FactoryBot.define do
   factory :service do
     project
     type 'Service'
+
+    trait :inactive do
+      active false
+    end
   end
 
   factory :custom_issue_tracker_service, class: CustomIssueTrackerService do

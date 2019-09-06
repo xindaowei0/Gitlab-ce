@@ -19,7 +19,7 @@ describe Projects::ServicesController do
       it 'renders 404' do
         allow_any_instance_of(Service).to receive(:can_test?).and_return(false)
 
-        put :test, params: { namespace_id: project.namespace, project_id: project, id: service.to_param }
+        put :test, params: project_params
 
         expect(response).to have_gitlab_http_status(404)
       end
@@ -29,7 +29,7 @@ describe Projects::ServicesController do
       let(:service_params) { { active: 'true', url: '' } }
 
       it 'returns error messages in JSON response' do
-        put :test, params: { namespace_id: project.namespace, project_id: project, id: service.to_param, service: service_params }
+        put :test, params: project_params(service: service_params)
 
         expect(json_response['message']).to eq "Validations failed."
         expect(json_response['service_response']).to include "Url can't be blank"
@@ -47,7 +47,7 @@ describe Projects::ServicesController do
           it 'returns success' do
             allow_any_instance_of(MicrosoftTeams::Notifier).to receive(:ping).and_return(true)
 
-            put :test, params: { namespace_id: project.namespace, project_id: project, id: service.to_param }
+            put :test, params: project_params
 
             expect(response.status).to eq(200)
           end
@@ -59,7 +59,7 @@ describe Projects::ServicesController do
 
           expect(Gitlab::HTTP).to receive(:get).with("/rest/api/2/serverInfo", any_args).and_call_original
 
-          put :test, params: { namespace_id: project.namespace, project_id: project, id: service.to_param, service: service_params }
+          put :test, params: project_params
 
           expect(response.status).to eq(200)
         end
@@ -71,12 +71,21 @@ describe Projects::ServicesController do
 
         expect(Gitlab::HTTP).to receive(:get).with("/rest/api/2/serverInfo", any_args).and_call_original
 
-        put :test, params: { namespace_id: project.namespace, project_id: project, id: service.to_param, service: service_params }
+        put :test, params: project_params(service: service_params)
 
         expect(response.status).to eq(200)
       end
 
       context 'when service is configured for the first time' do
+        let(:service_params) do
+          {
+            'active' => '1',
+            'push_events' => '1',
+            'token' => 'token',
+            'project_url' => 'http://test.com'
+          }
+        end
+
         before do
           allow_any_instance_of(ServiceHook).to receive(:execute).and_return(true)
         end
@@ -98,12 +107,8 @@ describe Projects::ServicesController do
         end
 
         def do_put
-          put :test, params: {
-                       namespace_id: project.namespace,
-                       project_id: project,
-                       id: 'buildkite',
-                       service: { 'active' => '1', 'push_events' => '1', token: 'token', 'project_url' => 'http://test.com' }
-                     }
+          put :test, params: project_params(id: 'buildkite',
+                                            service: service_params)
         end
       end
     end
@@ -113,7 +118,7 @@ describe Projects::ServicesController do
         stub_request(:get, 'http://example.com/rest/api/2/serverInfo')
           .to_return(status: 404)
 
-        put :test, params: { namespace_id: project.namespace, project_id: project, id: service.to_param, service: service_params }
+        put :test, params: project_params(service: service_params)
 
         expect(response).to have_gitlab_http_status(200)
         expect(json_response).to eq(
@@ -129,8 +134,9 @@ describe Projects::ServicesController do
   describe 'PUT #update' do
     context 'when param `active` is set to true' do
       it 'activates the service and redirects to integrations paths' do
-        put :update,
-          params: { namespace_id: project.namespace, project_id: project, id: service.to_param, service: { active: true } }
+        service.update!(active: false)
+
+        put :update, params: project_params(service: { active: true })
 
         expect(response).to redirect_to(project_settings_integrations_path(project))
         expect(flash[:notice]).to eq 'Jira activated.'
@@ -139,18 +145,19 @@ describe Projects::ServicesController do
 
     context 'when param `active` is set to false' do
       it 'does not  activate the service but saves the settings' do
-        put :update,
-          params: { namespace_id: project.namespace, project_id: project, id: service.to_param, service: { active: false } }
+        put :update, params: project_params(service: { active: false })
 
         expect(flash[:notice]).to eq 'Jira settings saved, but not activated.'
       end
     end
 
     context 'when activating Jira service from a template' do
-      let(:template_service) { create(:jira_service, project: project, template: true) }
+      let(:template_service) do
+        create(:jira_service, :inactive, project: project, template: true)
+      end
 
       it 'activate Jira service from template' do
-        put :update, params: { namespace_id: project.namespace, project_id: project, id: service.to_param, service: { active: true } }
+        put :update, params: project_params(service: { active: true })
 
         expect(flash[:notice]).to eq 'Jira activated.'
       end
@@ -159,7 +166,7 @@ describe Projects::ServicesController do
 
   describe "GET #edit" do
     before do
-      get :edit, params: { namespace_id: project.namespace, project_id: project, id: 'jira' }
+      get :edit, params: project_params(id: 'jira')
     end
 
     context 'with approved services' do
@@ -167,5 +174,15 @@ describe Projects::ServicesController do
         expect(response).to be_successful
       end
     end
+  end
+
+  private
+
+  def project_params(opts = {})
+    opts.reverse_merge(
+      namespace_id: project.namespace,
+      project_id: project,
+      id: service.to_param
+    )
   end
 end
