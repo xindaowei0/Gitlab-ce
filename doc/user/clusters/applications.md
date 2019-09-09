@@ -19,13 +19,11 @@ This namespace:
 - Is created once.
 - Has a non-configurable name.
 
-To see a list of available applications to install:
+To see a list of available applications to install. For a:
 
-1. For a:
-   - [Project-level cluster](../project/clusters/index.md),
-     navigate to your project's **Operations > Kubernetes**.
-   - [Group-level cluster](../group/clusters/index.md),
-     navigate to your group's **Kubernetes** page.
+- [Project-level cluster](../project/clusters/index.md), navigate to your project's
+  **Operations > Kubernetes**.
+- [Group-level cluster](../group/clusters/index.md), navigate to your group's **Kubernetes** page.
 
 Install Helm first as it's used to install other applications.
 
