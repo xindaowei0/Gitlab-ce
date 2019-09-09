@@ -11,12 +11,21 @@ import boardsStore from '../stores/boards_store';
 
 class ListIssue {
   constructor(obj, defaultAvatar) {
+    this.refreshData(obj, defaultAvatar);
+  }
+
+  refreshData(obj, defaultAvatar) {
     this.id = obj.id;
     this.iid = obj.iid;
     this.title = obj.title;
     this.confidential = obj.confidential;
     this.dueDate = obj.due_date;
-    this.subscribed = obj.subscribed;
+
+    // PUT /boards/:id/issues/:iid may not return a definition here
+    if (obj.subscribed !== undefined) {
+      this.subscribed = obj.subscribed;
+    }
+
     this.labels = [];
     this.assignees = [];
     this.selected = false;
