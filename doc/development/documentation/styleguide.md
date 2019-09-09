@@ -287,11 +287,13 @@ Only use ordered lists when their items describe a sequence of steps to follow.
 
 Do:
 
-> These are the steps to do something:
->
->  1. First, do the first step.
->  1. Then, do the next step.
->  1. Finally, do the last step.
+```md
+These are the steps to do something:
+
+1. First, do the first step.
+1. Then, do the next step.
+1. Finally, do the last step.
+```
 
 Don't:
 
