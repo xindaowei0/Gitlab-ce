@@ -25,15 +25,15 @@ describe EventPresenter do
     end
   end
 
-  describe '#target_link' do
+  describe '#target_link_options' do
     context 'with group event' do
-      subject { group_event.present.target_link }
+      subject { group_event.present.target_link_options }
 
       it { is_expected.to eq([group, target]) }
     end
 
     context 'with project label' do
-      subject { project_event.present.target_link }
+      subject { project_event.present.target_link_options }
 
       it { is_expected.to eq([group.becomes(Namespace), project, target]) }
     end

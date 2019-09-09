@@ -4,16 +4,10 @@ class EventPresenter < Gitlab::View::Presenter::Delegated
   presents :event
 
   def resource_parent_name
-    if project_id
-      project.full_name
-    elsif group_id
-      group.full_name
-    else
-      ''
-    end
+    resource_parent&.full_name || ''
   end
 
-  def target_link
+  def target_link_options
     case resource_parent
     when Group
       [event.group, event.target]
