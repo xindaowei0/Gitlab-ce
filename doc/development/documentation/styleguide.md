@@ -295,11 +295,13 @@ Do:
 
 Don't:
 
->  This is a list of available features:
->
->  1. Feature 1
->  1. Feature 2
->  1. Feature 3
+```md
+This is a list of available features:
+
+1. Feature 1
+1. Feature 2
+1. Feature 3
+```
 
 ### Markup
 
