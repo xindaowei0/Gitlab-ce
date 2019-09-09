@@ -23,7 +23,7 @@ for more information.
 
 CAUTION: **Caution:**
 This feature covers only certificates for **custom domains**,
-not the wildcard certificate required to run pages daemon.
+not the wildcard certificate required to run [Pages daemon](../../../../administration/pages/index.md) **(CORE ONLY)**.
 Wildcard certificate generation is tracked in [this issue](https://gitlab.com/gitlab-org/omnibus-gitlab/issues/3342).
 
 ## Requirements
