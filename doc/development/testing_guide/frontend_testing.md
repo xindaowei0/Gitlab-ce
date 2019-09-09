@@ -20,7 +20,7 @@ We have started to migrate frontend tests to the [Jest](https://jestjs.io) testi
 
 Jest tests can be found in `/spec/frontend` and `/ee/spec/frontend` in EE.
 
-## When should I use Jest over Karma?
+### When should I use Jest over Karma?
 
 If you need to update an existing Karma test file (found in `spec/javascripts`), you do not
 need to migrate the whole spec to Jest. Simply updating the karma spec to test your change
