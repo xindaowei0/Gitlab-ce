@@ -1,5 +1,5 @@
 desc 'Show a list of obsolete `ignored_columns`'
-task 'db:obsolete_ignored_columns' do
+task 'db:obsolete_ignored_columns' => :environment do
   list = Gitlab::Database::ObsoleteIgnoredColumns.new.execute
 
   if list.empty?
