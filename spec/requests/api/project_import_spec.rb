@@ -33,6 +33,22 @@ describe API::ProjectImport do
       expect(response).to have_gitlab_http_status(201)
     end
 
+    it 'schedules an import using a namespace and a different name' do
+      stub_import(namespace)
+
+      post api('/projects/import', user), params: { path: 'test-import', file: fixture_file_upload(file), namespace: namespace.id, name: 'test project import' }
+
+      expect(response).to have_gitlab_http_status(201)
+    end
+
+    it 'schedules an import using the namespace path and a different name' do
+      stub_import(namespace)
+
+      post api('/projects/import', user), params: { path: 'test-import', file: fixture_file_upload(file), namespace: namespace.full_path, name: 'test project import' }
+
+      expect(response).to have_gitlab_http_status(201)
+    end
+
     it 'schedules an import at the user namespace level' do
       stub_import(user.namespace)
 

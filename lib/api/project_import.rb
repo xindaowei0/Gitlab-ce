@@ -26,8 +26,9 @@ module API
 
     resource :projects, requirements: API::NAMESPACE_OR_PROJECT_REQUIREMENTS do
       params do
-        requires :path, type: String, desc: 'The new project path and name'
+        requires :path, type: String, desc: 'The new project path and name (if name is not provided)'
         requires :file, type: File, desc: 'The project export file to be imported'
+        optional :name, type: String, desc: 'The name of the project to be imported'
         optional :namespace, type: String, desc: "The ID or name of the namespace that the project will be imported into. Defaults to the current user's namespace."
         optional :overwrite, type: Boolean, default: false, desc: 'If there is a project in the same namespace and with the same name overwrite it'
         optional :override_params,
@@ -57,6 +58,10 @@ module API
             file: import_params[:file]['tempfile'],
             overwrite: import_params[:overwrite]
         }
+
+        if import_params[:name]
+          project_params[:name] = import_params[:name]
+        end
 
         override_params = import_params.delete(:override_params)
         filter_attributes_using_license!(override_params) if override_params
