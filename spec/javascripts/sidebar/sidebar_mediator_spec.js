@@ -5,13 +5,15 @@ import SidebarStore from '~/sidebar/stores/sidebar_store';
 import SidebarService from '~/sidebar/services/sidebar_service';
 import Mock from './mock_data';
 
+const { mediator: mediatorMockData } = Mock;
+
 describe('Sidebar mediator', function() {
   let mock;
 
   beforeEach(() => {
     mock = new MockAdapter(axios);
 
-    this.mediator = new SidebarMediator(Mock.mediator);
+    this.mediator = new SidebarMediator(mediatorMockData);
   });
 
   afterEach(() => {
@@ -24,8 +26,8 @@ describe('Sidebar mediator', function() {
   it('assigns yourself ', () => {
     this.mediator.assignYourself();
 
-    expect(this.mediator.store.currentUser).toEqual(Mock.mediator.currentUser);
-    expect(this.mediator.store.assignees[0]).toEqual(Mock.mediator.currentUser);
+    expect(this.mediator.store.currentUser).toEqual(mediatorMockData.currentUser);
+    expect(this.mediator.store.assignees[0]).toEqual(mediatorMockData.currentUser);
   });
 
   it('saves assignees', done => {
