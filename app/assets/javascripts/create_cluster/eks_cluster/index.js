@@ -12,7 +12,9 @@ export default () =>
     components: {
       CreateEksCluster,
     },
-    data() {},
+    data() {
+      return {};
+    },
     render(createElement) {
       return createElement('create-eks-cluster');
     },
