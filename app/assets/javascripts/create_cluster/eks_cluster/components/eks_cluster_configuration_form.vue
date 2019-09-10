@@ -19,7 +19,7 @@ export default {
     this.fetchRegions();
   },
   computed: {
-    ...mapState(['isLoadingRegions', 'regions']),
+    ...mapState(['isLoadingRegions', 'loadingRegionsError', 'regions']),
   },
   methods: {
     ...mapActions(['fetchRegions']),
@@ -32,7 +32,11 @@ export default {
       <label class="label-bold" name="role" for="eks-role">
         {{ s__('ClusterIntegration|Role name') }}
       </label>
-      <region-dropdown :regions="regions" :loading="isLoadingRegions" />
+      <region-dropdown
+        :regions="regions"
+        :error="loadingRegionsError"
+        :loading="isLoadingRegions"
+      />
     </div>
     <div class="form-group">
       <label class="label-bold" name="role" for="eks-role">

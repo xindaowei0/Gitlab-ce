@@ -20,13 +20,19 @@ export default {
       required: false,
       default: false,
     },
+    error: {
+      type: Object,
+      required: false,
+      default: null,
+    },
   },
   computed: {
+    hasErrors() {
+      return Boolean(this.error);
+    },
     helpText() {
       return sprintf(
-        s__(
-          'ClusterIntegration|Learn more about %{startLink}Regions%{endLink}.',
-        ),
+        s__('ClusterIntegration|Learn more about %{startLink}Regions%{endLink}.'),
         {
           startLink:
             '<a href="https://aws.amazon.com/about-aws/global-infrastructure/regional-product-services/" target="_blank" rel="noopener noreferrer">',
@@ -49,6 +55,8 @@ export default {
       :placeholder="s__('ClusterIntergation|Select a region')"
       :search-field-placeholder="s__('ClusterIntegration|Search regions')"
       :empty-text="s__('ClusterIntegration|No region found')"
+      :has-errors="hasErrors"
+      :error-message="s__('ClusterIntegration|Could not load regions from your AWS account')"
     />
     <p class="form-text text-muted" v-html="helpText"></p>
   </div>

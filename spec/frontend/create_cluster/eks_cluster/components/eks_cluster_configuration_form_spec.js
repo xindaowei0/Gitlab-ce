@@ -18,6 +18,7 @@ describe('EksClusterConfigurationForm', () => {
     state = {
       regions: [{ name: 'region 1' }],
       isLoadingRegions: false,
+      loadingRegionsError: { message: '' },
     };
     store = new Vuex.Store({
       state,
@@ -51,5 +52,11 @@ describe('EksClusterConfigurationForm', () => {
     const vm = buildVM();
 
     expect(vm.find(RegionDropdown).props('regions')).toEqual(state.regions);
+  });
+
+  it('sets loadingRegionsError to RegionDropdown error property', () => {
+    const vm = buildVM();
+
+    expect(vm.find(RegionDropdown).props('error')).toEqual(state.loadingRegionsError);
   });
 });

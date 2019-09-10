@@ -45,8 +45,20 @@ describe('RegionDropdown', () => {
   it('sets a search field placeholder', () => {
     const vm = buildVM();
 
-    expect(vm.find(ClusterFormDropdown).props('searchFieldPlaceholder')).toEqual(
-      'Search regions',
+    expect(vm.find(ClusterFormDropdown).props('searchFieldPlaceholder')).toEqual('Search regions');
+  });
+
+  it('sets hasErrors property', () => {
+    const vm = buildVM({ error: {} });
+
+    expect(vm.find(ClusterFormDropdown).props('hasErrors')).toEqual(true);
+  });
+
+  it('sets an error message', () => {
+    const vm = buildVM();
+
+    expect(vm.find(ClusterFormDropdown).props('errorMessage')).toEqual(
+      'Could not load regions from your AWS account',
     );
   });
 });
