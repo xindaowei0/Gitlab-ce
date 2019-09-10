@@ -12,5 +12,5 @@ export default {
   [types.RECEIVE_REGIONS_ERROR](state, { error }) {
     state.isLoadingRegions = false;
     state.loadingRegionsError = error;
-  }
-}
+  },
+};

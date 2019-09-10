@@ -10,11 +10,9 @@ describe('EKS Cluster Store Actions', () => {
 
   describe('fetchRegions', () => {
     describe('on success', () => {
-
-
       beforeEach(() => {
         jest.spyOn(awsServicesFacade, 'fetchRegions').mockResolvedValueOnce(regions);
-      })
+      });
 
       it('dispatches success with received regions', () =>
         testAction(
@@ -26,11 +24,10 @@ describe('EKS Cluster Store Actions', () => {
             { type: 'requestRegions' },
             {
               type: 'receiveRegionsSuccess',
-              payload: { regions }
+              payload: { regions },
             },
           ],
-        )
-      );
+        ));
     });
 
     describe('on failure', () => {
@@ -53,40 +50,25 @@ describe('EKS Cluster Store Actions', () => {
               payload: { error },
             },
           ],
-        )
-      );
+        ));
     });
   });
 
   describe('requestRegions', () => {
     it(`commits ${types.REQUEST_REGIONS} mutation`, () =>
-      testAction(
-        actions.requestRegions,
-        null,
-        createState(),
-        [
-          { type: types.REQUEST_REGIONS }
-        ],
-      )
-    )
+      testAction(actions.requestRegions, null, createState(), [{ type: types.REQUEST_REGIONS }]));
   });
 
   describe('receiveRegionsSuccess', () => {
     it(`commits ${types.RECEIVE_REGIONS_SUCCESS} mutation`, () =>
-      testAction(
-        actions.receiveRegionsSuccess,
-        { regions },
-        createState(),
-        [
-          {
-            type: types.RECEIVE_REGIONS_SUCCESS,
-            payload: {
-              regions
-            }
-          }
-        ],
-      )
-    )
+      testAction(actions.receiveRegionsSuccess, { regions }, createState(), [
+        {
+          type: types.RECEIVE_REGIONS_SUCCESS,
+          payload: {
+            regions,
+          },
+        },
+      ]));
   });
 
   describe('receiveRegionsError', () => {
@@ -100,7 +82,7 @@ describe('EKS Cluster Store Actions', () => {
             error,
           },
         },
-      ])
+      ]);
     });
   });
 });

@@ -7,7 +7,7 @@ describe('Create EKS cluster store mutations', () => {
 
   beforeEach(() => {
     state = createState();
-  })
+  });
 
   describe(`${types.REQUEST_REGIONS}`, () => {
     beforeEach(() => {
@@ -21,7 +21,7 @@ describe('Create EKS cluster store mutations', () => {
     it('sets loadingRegionsError to null', () => {
       expect(state.loadingRegionsError).toBe(null);
     });
-  })
+  });
 
   describe(`${types.RECEIVE_REGIONS_SUCCESS}`, () => {
     const regions = [{ name: 'regions-1' }];
@@ -41,7 +41,7 @@ describe('Create EKS cluster store mutations', () => {
   });
 
   describe(`${types.RECEIVE_REGIONS_ERROR}`, () => {
-    const error = new Error('could not load error')
+    const error = new Error('could not load error');
 
     beforeEach(() => {
       mutations[types.REQUEST_REGIONS](state);
@@ -56,4 +56,4 @@ describe('Create EKS cluster store mutations', () => {
       expect(state.loadingRegionsError).toBe(error);
     });
   });
-})
+});
