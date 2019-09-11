@@ -1,7 +1,5 @@
 ---
 type: reference, howto
-disqus_identifier: 'https://docs.gitlab.com/ee/user/project/merge_requests/code_quality_diff.html'
-disqus_identifier: 'https://docs.gitlab.com/ee/ci/examples/code_climate.html'
 ---
 
 # Code Quality **(STARTER)**
