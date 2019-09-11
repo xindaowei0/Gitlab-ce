@@ -283,7 +283,7 @@ describe('DiffFileHeader component', () => {
         createComponent({
           addMergeRequestButtons: true,
         });
-        expect(wrapper.find(EditButton).exists()).toBeTruthy();
+        expect(wrapper.find(EditButton).exists()).toBe(true);
       });
 
       describe('view on environment button', () => {
