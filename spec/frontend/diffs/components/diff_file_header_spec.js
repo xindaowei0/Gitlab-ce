@@ -298,7 +298,7 @@ describe('DiffFileHeader component', () => {
             },
             addMergeRequestButtons: true,
           });
-          expect(findExternalLink().exists()).toBeTruthy();
+          expect(findExternalLink().exists()).toBe(true);
         });
 
         it('is hidden by default', () => {
