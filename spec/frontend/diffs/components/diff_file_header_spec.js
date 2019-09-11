@@ -244,7 +244,7 @@ describe('DiffFileHeader component', () => {
       createComponent({
         diffFile: { ...diffFile, replaced_view_path: null },
       });
-      expect(findReplacedFileButton().exists()).toBeFalsy();
+      expect(findReplacedFileButton().exists()).toBe(false);
     });
 
     describe('when addMergeRequestButtons is false', () => {
