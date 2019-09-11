@@ -181,7 +181,7 @@ describe('DiffFileHeader component', () => {
         diffFile: submoduleDiffFile,
         addMergeRequestButtons: true,
       });
-      expect(findFileActions().exists()).toBeFalsy();
+      expect(findFileActions().exists()).toBe(false);
     });
   });
 
