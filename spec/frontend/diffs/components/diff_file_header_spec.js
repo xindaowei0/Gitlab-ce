@@ -237,7 +237,7 @@ describe('DiffFileHeader component', () => {
       createComponent({
         diffFile: { ...diffFile, stored_externally: false },
       });
-      expect(findLfsLabel().exists()).toBeFalsy();
+      expect(findLfsLabel().exists()).toBe(false);
     });
 
     it('does not render view replaced file button if no replaced view path is present', () => {
