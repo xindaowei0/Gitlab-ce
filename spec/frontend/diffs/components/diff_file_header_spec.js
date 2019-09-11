@@ -375,7 +375,7 @@ describe('DiffFileHeader component', () => {
 
         it('renders expand to full file button if not showing full file already', () => {
           createComponent(fullyNotExpandedFileProps);
-          expect(findExpandButton().exists()).toBeTruthy();
+          expect(findExpandButton().exists()).toBe(true);
         });
 
         it('renders loading icon when loading full file', () => {
