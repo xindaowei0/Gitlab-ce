@@ -250,7 +250,7 @@ describe('DiffFileHeader component', () => {
     describe('when addMergeRequestButtons is false', () => {
       it('does not render file actions', () => {
         createComponent({ addMergeRequestButtons: false });
-        expect(findFileActions().exists()).toBeFalsy();
+        expect(findFileActions().exists()).toBe(false);
       });
       it('should not render edit button', () => {
         createComponent({ addMergeRequestButtons: false });
