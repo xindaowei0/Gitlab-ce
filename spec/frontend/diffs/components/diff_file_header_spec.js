@@ -133,7 +133,7 @@ describe('DiffFileHeader component', () => {
 
   it('displays a copy to clipboard button', () => {
     createComponent();
-    expect(wrapper.find(ClipboardButton).exists()).toBeTruthy();
+    expect(wrapper.find(ClipboardButton).exists()).toBe(true);
   });
 
   describe('for submodule', () => {
