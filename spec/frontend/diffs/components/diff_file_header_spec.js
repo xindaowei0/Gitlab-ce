@@ -438,7 +438,7 @@ describe('DiffFileHeader component', () => {
 
     it('does not show edit button', () => {
       createComponent({ diffFile: { ...diffFile, deleted_file: true } });
-      expect(wrapper.find(EditButton).exists()).toBeFalsy();
+      expect(wrapper.find(EditButton).exists()).toBe(false);
     });
   });
 
