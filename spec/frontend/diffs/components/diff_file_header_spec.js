@@ -344,7 +344,7 @@ describe('DiffFileHeader component', () => {
               is_fully_expanded: true,
             },
           });
-          expect(findExpandButton().exists()).toBeFalsy();
+          expect(findExpandButton().exists()).toBe(false);
         });
       });
       describe('when diff is not fully expanded', () => {
