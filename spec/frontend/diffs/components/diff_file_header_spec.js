@@ -303,7 +303,7 @@ describe('DiffFileHeader component', () => {
 
         it('is hidden by default', () => {
           createComponent({ addMergeRequestButtons: true });
-          expect(findExternalLink().exists()).toBeFalsy();
+          expect(findExternalLink().exists()).toBe(false);
         });
       });
 
