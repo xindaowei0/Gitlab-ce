@@ -369,7 +369,7 @@ describe('DiffFileHeader component', () => {
               ...fullyNotExpandedFileProps,
               diffFile: { ...fullyNotExpandedFileProps.diffFile, isShowingFullFile },
             });
-            expect(findIconByName(iconName).exists()).toBeTruthy();
+            expect(findIconByName(iconName).exists()).toBe(true);
           },
         );
 
