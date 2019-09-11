@@ -466,7 +466,7 @@ describe('DiffFileHeader component', () => {
         },
         addMergeRequestButtons: true,
       });
-      expect(findReplacedFileButton().exists()).toBeTruthy();
+      expect(findReplacedFileButton().exists()).toBe(true);
     });
   });
 });
