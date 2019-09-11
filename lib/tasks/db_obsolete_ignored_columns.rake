@@ -10,5 +10,12 @@ task 'db:obsolete_ignored_columns' => :environment do
     list.each do |name, ignored_columns|
       puts "- #{name}: #{ignored_columns.join(', ')}"
     end
+
+    puts <<~TEXT
+
+      WARNING: Removing columns is tricky because running GitLab processes may still be using the columns.
+
+      See also https://docs.gitlab.com/ee/development/what_requires_downtime.html#dropping-columns
+    TEXT
   end
 end
