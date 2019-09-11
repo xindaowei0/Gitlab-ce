@@ -5,7 +5,7 @@ type: reference, howto
 # Protected Branches
 
 [Permissions](../permissions.md) in GitLab are fundamentally defined around the
-idea of having read or write permission to the repository and branches. To impose 
+idea of having read or write permission to the repository and branches. To impose
 further restrictions on certain branches, they can be protected.
 
 ## Overview
