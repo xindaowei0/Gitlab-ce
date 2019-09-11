@@ -181,7 +181,7 @@ describe('DiffFileHeader component', () => {
         diffFile: submoduleDiffFile,
         addMergeRequestButtons: true,
       });
-      expect(findFileActions().exists()).toBe(false);
+      expect(findFileActions().exists()).toBeFalsy();
     });
   });
 
@@ -223,7 +223,7 @@ describe('DiffFileHeader component', () => {
           },
         },
       });
-      expect(findModeChangedLine().exists()).toBeFalsy();
+      expect(findModeChangedLine().exists()).toBe(false);
     });
 
     it('displays the LFS label for files stored in LFS', () => {
