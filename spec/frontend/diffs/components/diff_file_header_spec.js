@@ -254,7 +254,7 @@ describe('DiffFileHeader component', () => {
       });
       it('should not render edit button', () => {
         createComponent({ addMergeRequestButtons: false });
-        expect(wrapper.find(EditButton).exists()).toBeFalsy();
+        expect(wrapper.find(EditButton).exists()).toBe(false);
       });
     });
 
