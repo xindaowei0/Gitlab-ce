@@ -380,7 +380,7 @@ describe('DiffFileHeader component', () => {
 
         it('renders loading icon when loading full file', () => {
           createComponent(fullyNotExpandedFileProps);
-          expect(findExpandButton().exists()).toBeTruthy();
+          expect(findExpandButton().exists()).toBe(true);
         });
 
         it('toggles full diff on click', () => {
