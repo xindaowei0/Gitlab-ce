@@ -263,7 +263,7 @@ describe('DiffFileHeader component', () => {
         it('renders a disabled toggle discussions button', () => {
           diffHasDiscussionsResultMock.mockReturnValue(false);
           createComponent({ addMergeRequestButtons: true });
-          expect(findToggleDiscussionsButton().attributes('disabled')).toBeTruthy();
+          expect(findToggleDiscussionsButton().attributes('disabled')).toBe(true);
         });
       });
 
