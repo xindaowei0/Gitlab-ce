@@ -20,14 +20,15 @@ it takes for merge requests to be merged.
 
 Productivity Analytics allows GitLab users to:
 
-- Visualize typical Merge Request lifetime and statistics. Use a histogram
+- Visualize typical merge request (MR) lifetime and statistics. Use a histogram
   that shows the distribution of the time elapsed between creating and merging
   merge requests.
-- Drill down into the most time consuming Merge Requests, select a number of outliers,
+- Drill down into the most time consuming merge requests, select a number of outliers,
   and filter down all subsequent charts to investigate potential causes.
 - Filter by group, project, author, label, milestone, or a specific date range.
-  Filter down, for example, to the Merge Requests of a specific author in a group
+  Filter down, for example, to the merge requests of a specific author in a group
   or project during a milestone or specific date range.
+- Measure velocity over time. Visualize the trends of each metric from the charts above over time in order to observe progress. Zoom in on a particular date range if   you notice outliers.
 
 ## Accessing metrics and visualizations
 
@@ -37,18 +38,20 @@ The following metrics and visualizations are available on a project or group lev
 
 - Histogram showing the number of merge request that took a specified number of days to
   merge after creation. Select a specific column to filter down subsequent charts.
-- Histogram showing a breakdown of the time taken (in hours) to merge a Merge Request.
+- Histogram showing a breakdown of the time taken (in hours) to merge a merge request.
   The following intervals are available:
   - Time from first commit to first comment.
   - Time from first comment until last commit.
   - Time from last commit to merge.
-- Histogram showing the size or complexity of a Merge Request, using the following:
-  - Number of commits per Merge Request.
+- Histogram showing the size or complexity of a merge request, using the following:
+  - Number of commits per merge request.
   - Number of lines of code per commit.
   - Number of files touched.
-- Table showing list of Merge Requests with their respective times and size metrics.
+- Scatterplot showing all MRs merged on a certain date, together with the days it took to complete the action and a 30 day rolling median
+  - Users can zoom in and out on specific days of interest.
+- Table showing list of merge requests with their respective times and size metrics.
   Can be sorted by the above metrics.
-  - Users can sort by any of the above metrics
+  - Users can sort by any of the above metrics.
 
 ## Retrieving data
 
