@@ -43,7 +43,7 @@ The following metrics and visualizations are available on a project or group lev
   - Time from first comment until last commit.
   - Time from last commit to merge.
 - Histogram showing the size or complexity of a Merge Request, using the following:
-  - Number of commits per Merge Request.
+  - Number of commits per merge request.
   - Number of lines of code per commit.
   - Number of files touched.
 - Table showing list of Merge Requests with their respective times and size metrics.
