@@ -43,7 +43,7 @@ The following metrics and visualizations are available on a project or group lev
   - Time from first comment until last commit.
   - Time from last commit to merge.
 - Histogram showing the size or complexity of a Merge Request, using the following:
-  - Number of commits per merge request.
+  - Number of commits per Merge Request.
   - Number of lines of code per commit.
   - Number of files touched.
 - Table showing list of Merge Requests with their respective times and size metrics.
@@ -64,6 +64,6 @@ MERGED_AT_AFTER = <your_date> rake gitlab:productivity_analytics:recalc
 
 The **Productivity Analytics** dashboard can be accessed only:
 
-- On GitLab instances and namespaces on
+- On GitLab.com instances and namespaces on
   [Premium or Silver tier](https://about.gitlab.com/pricing/) and above.
 - By users with [Reporter access](../permissions.md) and above.
