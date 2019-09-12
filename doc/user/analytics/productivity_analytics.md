@@ -8,7 +8,7 @@ For many companies, the development cycle is a blackbox and getting an estimate 
 long, on average, it takes to deliver features is an enormous endeavor.
 
 While [Cycle Analytics](../project/cycle_analytics.md) focuses on the entire
-SDLC process, Productivity Analytics provides a way for Engineering Management to
+Software Development Life Cycle (SDLC) process, Productivity Analytics provides a way for Engineering Management to
 drill down in a systematic way to uncover patterns and causes for success or failure at
 an individual, project or group level.
 
