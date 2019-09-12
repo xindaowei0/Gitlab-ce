@@ -22,7 +22,7 @@ Productivity Analytics allows GitLab users to:
 
 - Visualize typical Merge Request lifetime and statistics. Use a histogram
   that shows the distribution of the time elapsed between creating and merging
-  Merge Requests.
+  merge requests.
 - Drill down into the most time consuming Merge Requests, select a number of outliers,
   and filter down all subsequent charts to investigate potential causes.
 - Filter by group, project, author, label, milestone, or a specific date range.
