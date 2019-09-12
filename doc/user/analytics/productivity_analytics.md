@@ -35,7 +35,7 @@ To access the **Productivity Analytics** page, go to **Analytics > Productivity 
 
 The following metrics and visualizations are available on a project or group level:
 
-- Histogram showing the number of Merge Request that took a specified number of days to
+- Histogram showing the number of merge request that took a specified number of days to
   merge after creation. Select a specific column to filter down subsequent charts.
 - Histogram showing a breakdown of the time taken (in hours) to merge a Merge Request.
   The following intervals are available:
