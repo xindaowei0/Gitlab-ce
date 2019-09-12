@@ -6,14 +6,14 @@ The Analytics workspace will make it possible to aggregate analytics across
 GitLab, so that users can view information across multiple projects and groups
 in one place.
 
-To access the centralized analytics workspace, click on **Analytics** from the top navigation bar.
+To access the centralized analytics workspace, you need to enable at least one of the features under the workspace (please see 'Available analytics'). Once this is done, please click on **Analytics** from the top navigation bar.
 
 ## Available analytics
 
 From the centralized analytics workspace, the following analytics are available:
 
-- [Cycle Analytics](cycle_analytics.md).
-- [Productivity Analytics](productivity_analytics.md). **(PREMIUM)**
+- [Cycle Analytics](cycle_analytics.md). To enable, please turn `cycle_analytics` on.**(PREMIUM)**
+- [Productivity Analytics](productivity_analytics.md). To enable, please turn `productivity_analytics` on. **(PREMIUM)**
 
 NOTE: **Note:**
 Project-level Cycle Analytics are still available at a project's **Project > Cycle Analytics**.
