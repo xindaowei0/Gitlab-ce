@@ -8,26 +8,17 @@ For many companies, the development cycle is a blackbox and getting an estimate 
 long, on average, it takes to deliver features is an enormous endeavor.
 
 While [Cycle Analytics](../project/cycle_analytics.md) focuses on the entire
-Software Development Life Cycle (SDLC) process, Productivity Analytics provides a way for Engineering Management to
-drill down in a systematic way to uncover patterns and causes for success or failure at
-an individual, project or group level.
+Software Development Life Cycle (SDLC) process, Productivity Analytics provides a way for Engineering Management to drill down in a systematic way to uncover patterns and causes for success or failure at an individual, project or group level.
 
-Productivity can slow down for many reasons ranging from degrading code base to quickly
-growing teams. In order to investigate, department or team leaders can start by visualizing the time
-it takes for merge requests to be merged.
+Productivity can slow down for many reasons ranging from degrading code base to quickly growing teams. In order to investigate, department or team leaders can start by visualizing the time it takes for merge requests to be merged.
 
 ## Supported features
 
 Productivity Analytics allows GitLab users to:
 
-- Visualize typical merge request (MR) lifetime and statistics. Use a histogram
-  that shows the distribution of the time elapsed between creating and merging
-  merge requests.
-- Drill down into the most time consuming merge requests, select a number of outliers,
-  and filter down all subsequent charts to investigate potential causes.
-- Filter by group, project, author, label, milestone, or a specific date range.
-  Filter down, for example, to the merge requests of a specific author in a group
-  or project during a milestone or specific date range.
+- Visualize typical merge request (MR) lifetime and statistics. Use a histogram that shows the distribution of the time elapsed between creating and merging merge     requests.
+- Drill down into the most time consuming merge requests, select a number of outliers, and filter down all subsequent charts to investigate potential causes.
+- Filter by group, project, author, label, milestone, or a specific date range. Filter down, for example, to the merge requests of a specific author in a group or     project during a milestone or specific date range.
 - Measure velocity over time. Visualize the trends of each metric from the charts above over time in order to observe progress. Zoom in on a particular date range if   you notice outliers.
 
 ## Accessing metrics and visualizations
@@ -36,8 +27,7 @@ To access the **Productivity Analytics** page, go to **Analytics > Productivity 
 
 The following metrics and visualizations are available on a project or group level:
 
-- Histogram showing the number of merge request that took a specified number of days to
-  merge after creation. Select a specific column to filter down subsequent charts.
+- Histogram showing the number of merge request that took a specified number of days to merge after creation. Select a specific column to filter down subsequent       charts.
 - Histogram showing a breakdown of the time taken (in hours) to merge a merge request.
   The following intervals are available:
   - Time from first commit to first comment.
@@ -47,10 +37,9 @@ The following metrics and visualizations are available on a project or group lev
   - Number of commits per merge request.
   - Number of lines of code per commit.
   - Number of files touched.
-- Scatterplot showing all MRs merged on a certain date, together with the days it took to complete the action and a 30 day rolling median
+- Scatterplot showing all MRs merged on a certain date, together with the days it took to complete the action and a 30 day rolling median:
   - Users can zoom in and out on specific days of interest.
-- Table showing list of merge requests with their respective times and size metrics.
-  Can be sorted by the above metrics.
+- Table showing list of merge requests with their respective times and size metrics:
   - Users can sort by any of the above metrics.
 
 ## Retrieving data
