@@ -67,6 +67,9 @@ required to install all the other applications. It is installed in its
 own pod inside the cluster which can run the `helm` CLI in a safe
 environment.
 
+NOTE: **Note:**
+Installing Helm as a GitLab managed app behind a proxy is not supported, but this can be worked around by injecting environment variables to pods. [Details](../../topics/autodevops/index.md#installing-helm-behind-a-proxy).
+
 ### Cert-Manager
 
 > Introduced in GitLab 11.6 for project- and group-level clusters.
