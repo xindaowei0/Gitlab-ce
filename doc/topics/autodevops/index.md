@@ -1167,7 +1167,7 @@ simplify configuration and prevent any unforeseen issues.
 ### Installing Helm behind a proxy
 
 GitLab does not yet support installing Helm as a GitLab managed app when
-behind a proxy. Operators who wish to do so must inject their proxy settings
+behind a proxy. Users who wish to do so must inject their proxy settings
 into the installation pods at runtime, for example by using a
 [`PodPreset`](https://kubernetes.io/docs/concepts/workloads/pods/podpreset/):
 
