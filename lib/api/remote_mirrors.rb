@@ -73,6 +73,27 @@ module API
           render_api_error!(result[:message], result[:http_status])
         end
       end
+
+      desc 'Trigger a mirror sync of a simgle remote mirror' do
+        success Entities::RemoteMirror
+      end
+      params do
+        requires :mirror_id, type: String, desc: 'The ID of a remote mirror'
+      end
+      post ':id/remote_mirrors/:mirror_id/trigger' do
+        mirror = user_project.remote_mirrors.find(params[:mirror_id])
+
+        project = mirror.project
+        current_user = project.creator
+        result = Projects::UpdateRemoteMirrorService.new(project, current_user).execute(mirror, 1)
+
+        if result[:status] == :success
+          present mirror.reset, with: Entities::RemoteMirror
+        else
+          render_api_error!(result[:message], result[:http_status])
+        end
+      end
     end
   end
 end
+
