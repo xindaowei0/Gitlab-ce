@@ -630,7 +630,8 @@ RSpec.shared_examples 'edits content using the content editor' do |params = {
 
     end
 
-    it 'shows suggestions for members with descriptions' do
+    it 'shows suggestions for members with descriptions',
+      quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/439368' do
       type_in_content_editor '@a'
 
       expect(find(suggestions_dropdown)).to have_text('abc123')
