@@ -21,7 +21,7 @@ export default {
     StorageTypeHelpLink,
     StorageTypeWarning,
   },
-  inject: ['isUsingProjectEnforcementWithLimits'],
+  inject: ['initialSortKey'],
   props: {
     projects: {
       type: Array,
@@ -38,18 +38,21 @@ export default {
     sortBy: {
       type: String,
       required: false,
-      default: undefined,
+      default: null,
     },
-    sortDesc: {
-      type: Boolean,
-      required: false,
-      default: undefined,
+  },
+  computed: {
+    isSortable() {
+      return this.initialSortKey === 'STORAGE_SIZE_DESC';
+    },
+    glTableSortBy() {
+      return this.isSortable ? 'storage' : '';
     },
   },
   created() {
     this.fields = [
       { key: 'name', label: __('Project') },
-      { key: 'storage', label: __('Total'), sortable: !this.isUsingProjectEnforcementWithLimits },
+      { key: 'storage', label: __('Total'), sortable: this.isSortable },
       { key: 'repository', label: __('Repository') },
       { key: 'snippets', label: __('Snippets') },
       { key: 'buildArtifacts', label: __('Jobs') },
@@ -106,8 +109,8 @@ export default {
     :empty-text="s__('UsageQuota|No projects to display.')"
     small
     stacked="lg"
-    :sort-by="sortBy"
-    :sort-desc="sortDesc"
+    sort-by="storage"
+    :sort-desc="true"
     no-local-sorting
     no-sort-reset
     @sort-changed="$emit('sortChanged', $event)"
