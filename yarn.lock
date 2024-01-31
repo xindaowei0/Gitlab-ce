@@ -1321,10 +1321,10 @@
   resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.79.0.tgz#ba15db14ba175579ca1fef8290acf5102e3d9a69"
   integrity sha512-5h4+wRTFhMLolSzm7UUENn9yRVIWICB0Urbl25H9BBQV3WxBRktbe9c052AvUwNNUTEdWqUYu7yiAKI5ZwqRzQ==
 
-"@gitlab/ui@^72.12.1":
-  version "72.12.1"
-  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-72.12.1.tgz#a607782a4cd0816e2d2fb3c54ec0066204611648"
-  integrity sha512-TfxVtp4n1PHl8SLZZZFtJaCv/JWp2rQyQKBpcewDGWVBy0C6v4A4cAzp78v4yUqg1WcXmvEzDB4FWRXPpYALLw==
+"@gitlab/ui@^73.1.0":
+  version "73.1.0"
+  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-73.1.0.tgz#773498f0290e7cbd9eced915306cc25186ad0bb0"
+  integrity sha512-PiqL06y0cfoiKrVpTsJa5FimKWHBBl5uu9E1kSCF0nfI+Eyc1UnYnWK6wGbmAO0HocCfD3uz02m6ebxgfvDZMA==
   dependencies:
     "@floating-ui/dom" "1.4.3"
     bootstrap-vue "2.23.1"
