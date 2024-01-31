@@ -1,0 +1,9 @@
+---
+migration_job_name: BackfillUsersColorModeId
+description: Backfills the users table color_mode_id column with dark mode value when user has dark mode theme selected
+feature_category: user_profile
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/142772
+milestone: '16.9'
+queued_migration_version: 20240123045637
+finalize_after: '2024-03-15'
+finalized_by: 20240123045637

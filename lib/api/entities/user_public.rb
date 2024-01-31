@@ -9,6 +9,7 @@ module API
       expose :email, documentation: { type: 'string', example: 'john@example.com' }
       expose :theme_id, documentation: { type: 'integer', example: 2 }
       expose :color_scheme_id, documentation: { type: 'integer', example: 1 }
+      expose :color_mode_id, documentation: { type: 'integer', example: 1 }
       expose :projects_limit, documentation: { type: 'integer', example: 10 }
       expose :current_sign_in_at, documentation: { type: 'dateTime', example: '2015-09-03T07:24:01.670Z' }
       expose :identities, using: Entities::Identity
