@@ -48,7 +48,7 @@ export default {
   created() {
     this.fields = [
       { key: 'name', label: __('Project') },
-      { key: 'storage', label: __('Total'), sortable: this.sortableFields.storage },
+      { key: 'storage', label: __('Total'), sortable: this.sortableFields?.storage },
       { key: 'repository', label: __('Repository') },
       { key: 'snippets', label: __('Snippets') },
       { key: 'buildArtifacts', label: __('Jobs') },
@@ -89,6 +89,10 @@ export default {
       return fullPath.replace(/.*?\s?\/\s?/, '');
     },
     isCostFactored(project) {
+      if (project.statistics.costFactoredStorageSize === undefined) {
+        return false;
+      }
+
       return project.statistics.storageSize !== project.statistics.costFactoredStorageSize;
     },
   },
