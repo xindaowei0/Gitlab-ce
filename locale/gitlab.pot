@@ -1019,6 +1019,9 @@ msgstr ""
 msgid "%{percent}%{percentSymbol} complete"
 msgstr ""
 
+msgid "%{placeholder} is not a valid color mode"
+msgstr ""
+
 msgid "%{placeholder} is not a valid color scheme"
 msgstr ""
 
@@ -12284,6 +12287,12 @@ msgid "Collector hostname"
 msgstr ""
 
 msgid "Color"
+msgstr ""
+
+msgid "ColorTheme|Dark mode"
+msgstr ""
+
+msgid "ColorTheme|Light mode"
 msgstr ""
 
 msgid "ColorWidget|An error occurred while updating color."
@@ -32097,9 +32106,6 @@ msgstr ""
 msgid "NavigationTheme|Blue"
 msgstr ""
 
-msgid "NavigationTheme|Dark Mode (alpha)"
-msgstr ""
-
 msgid "NavigationTheme|Gray"
 msgstr ""
 
@@ -37089,13 +37095,16 @@ msgstr ""
 msgid "Preferences|Customize integrations with third party services."
 msgstr ""
 
+msgid "Preferences|Customize the UI background."
+msgstr ""
+
 msgid "Preferences|Customize the appearance of the syntax."
 msgstr ""
 
 msgid "Preferences|Customize the behavior of the system layout and default views."
 msgstr ""
 
-msgid "Preferences|Customize the color of GitLab."
+msgid "Preferences|Customize the colors in the UI."
 msgstr ""
 
 msgid "Preferences|Customize the colors of removed and added lines in diffs."
@@ -37147,6 +37156,9 @@ msgid "Preferences|Keyboard shortcuts"
 msgstr ""
 
 msgid "Preferences|Layout width"
+msgstr ""
+
+msgid "Preferences|Mode"
 msgstr ""
 
 msgid "Preferences|Must be a number between %{min} and %{max}"
@@ -40721,6 +40733,9 @@ msgid "ReleaseAssetLinkType|Runbooks"
 msgstr ""
 
 msgid "Released"
+msgstr ""
+
+msgid "Released at"
 msgstr ""
 
 msgid "Released date"

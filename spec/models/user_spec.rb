@@ -247,6 +247,7 @@ RSpec.describe User, feature_category: :user_profile do
       it { expect(user.preferred_language).to eq(Gitlab::CurrentSettings.default_preferred_language) }
       it { expect(user.theme_id).to eq(described_class.gitlab_config.default_theme) }
       it { expect(user.color_scheme_id).to eq(Gitlab::CurrentSettings.default_syntax_highlighting_theme) }
+      it { expect(user.color_mode_id).to eq(described_class.gitlab_config.default_color_mode) }
     end
 
     describe '#user_detail' do

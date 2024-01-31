@@ -45,6 +45,7 @@ class UserPreference < MainClusterwide::ApplicationRecord
   attribute :project_shortcut_buttons, default: true
   attribute :keyboard_shortcuts_enabled, default: true
   attribute :use_web_ide_extension_marketplace, default: false
+  attribute :color_mode_id, default: -> { Gitlab::ColorModes::APPLICATION_DEFAULT }
 
   enum visibility_pipeline_id_type: { id: 0, iid: 1 }
 

@@ -29,6 +29,9 @@ export default {
     integrationViews: {
       default: [],
     },
+    colorModes: {
+      default: [],
+    },
     themes: {
       default: [],
     },
@@ -49,6 +52,12 @@ export default {
     };
   },
   computed: {
+    applicationColorModes() {
+      return this.colorModes.reduce((colorModes, mode) => {
+        const { id, ...rest } = mode;
+        return { ...colorModes, [id]: rest };
+      }, {});
+    },
     applicationThemes() {
       return this.themes.reduce((themes, theme) => {
         const { id, ...rest } = theme;
@@ -70,8 +79,12 @@ export default {
   },
   methods: {
     darkModeSelected() {
-      const theme = this.getSelectedTheme();
-      return theme ? theme.css_class === 'gl-dark' : null;
+      const mode = this.getSelectedColorMode();
+      return mode ? mode.css_class === 'gl-dark' : null;
+    },
+    getSelectedColorMode() {
+      const modeId = new FormData(this.formEl).get('user[color_mode_id]');
+      return this.applicationColorModes[modeId] ?? null;
     },
     getSelectedTheme() {
       const themeId = new FormData(this.formEl).get('user[theme_id]');
