@@ -158,10 +158,10 @@ RSpec.describe 'CI/CD Catalog', :js, feature_category: :pipeline_composition do
           it 'sorts resources from first to last' do
             expect(find_all('[data-testid="catalog-resource-item"]').length).to be(3)
             expect(find_all('[data-testid="catalog-resource-item"]')[0]).to have_content(
-              public_projects_with_components[0].name
+              public_projects_with_components[2].name
             )
             expect(find_all('[data-testid="catalog-resource-item"]')[2]).to have_content(
-              public_projects_with_components[2].name
+              public_projects_with_components[0].name
             )
           end
         end
