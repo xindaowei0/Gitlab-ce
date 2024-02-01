@@ -9259,10 +9259,16 @@ msgstr ""
 msgid "BulkImport|Path of the new group."
 msgstr ""
 
+msgid "BulkImport|Please select a parent group."
+msgstr ""
+
 msgid "BulkImport|Project import history"
 msgstr ""
 
 msgid "BulkImport|Re-import creates a new group. It does not sync with the existing group."
+msgstr ""
+
+msgid "BulkImport|Select parent group"
 msgstr ""
 
 msgid "BulkImport|Showing %{start}-%{end} of %{total}"
@@ -30125,6 +30131,9 @@ msgstr ""
 msgid "Member"
 msgstr ""
 
+msgid "Member guidelines"
+msgstr ""
+
 msgid "Member since"
 msgstr ""
 
@@ -50318,6 +50327,9 @@ msgid "These examples show common methods of triggering a pipeline with a pipeli
 msgstr ""
 
 msgid "These existing issues have a similar title. It might be better to comment there instead of creating another similar issue."
+msgstr ""
+
+msgid "These guidelines are displayed on the group's or project's members page, and are visible to users who can manage team member permissions."
 msgstr ""
 
 msgid "These guidelines for public avatars are displayed on the user settings page."
