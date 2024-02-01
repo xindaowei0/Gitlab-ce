@@ -19,14 +19,17 @@ module Groups
         authenticate_with_http_token do |token, _|
           @authentication_result = EMPTY_AUTH_RESULT
 
-          user_or_deploy_token = ::DependencyProxy::AuthTokenService.user_or_deploy_token_from_jwt(token)
+          user_or_token = ::DependencyProxy::AuthTokenService.user_or_token_from_jwt(token)
 
-          case user_or_deploy_token
+          case user_or_token
           when User
-            @authentication_result = Gitlab::Auth::Result.new(user_or_deploy_token, nil, :user, [])
-            sign_in(user_or_deploy_token) unless user_or_deploy_token.project_bot?
+            @authentication_result = Gitlab::Auth::Result.new(user_or_token, nil, :user, [])
+            sign_in(user_or_token)
+          when PersonalAccessToken
+            @authentication_result = Gitlab::Auth::Result.new(user_or_token.user, nil, :personal_access_token, [])
+            @auth_token = user_or_token
           when DeployToken
-            @authentication_result = Gitlab::Auth::Result.new(user_or_deploy_token, nil, :deploy_token, [])
+            @authentication_result = Gitlab::Auth::Result.new(user_or_token, nil, :deploy_token, [])
           end
         end
 

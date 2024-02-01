@@ -12,11 +12,15 @@ module DependencyProxy
       JSONWebToken::HMACToken.decode(token, ::Auth::DependencyProxyAuthenticationService.secret).first
     end
 
-    def self.user_or_deploy_token_from_jwt(raw_jwt)
+    def self.user_or_token_from_jwt(raw_jwt)
       token_payload = self.new(raw_jwt).execute
 
       if token_payload['user_id']
         User.find(token_payload['user_id'])
+      elsif token_payload['personal_access_token']
+        PersonalAccessTokensFinder.new(state: 'active').find_by_token(token_payload['personal_access_token'])
+      elsif token_payload['group_access_token']
+        PersonalAccessTokensFinder.new(state: 'active').find_by_token(token_payload['group_access_token'])
       elsif token_payload['deploy_token']
         DeployToken.active.find_by_token(token_payload['deploy_token'])
       end

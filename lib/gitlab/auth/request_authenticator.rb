@@ -100,7 +100,7 @@ module Gitlab
 
         return unless token
 
-        user_or_deploy_token = ::DependencyProxy::AuthTokenService.user_or_deploy_token_from_jwt(token)
+        user_or_deploy_token = ::DependencyProxy::AuthTokenService.user_or_token_from_jwt(token)
 
         # Do not return deploy tokens
         # See https://gitlab.com/gitlab-org/gitlab/-/issues/342481

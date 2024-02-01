@@ -5,10 +5,13 @@ RSpec.describe DependencyProxy::AuthTokenService, feature_category: :dependency_
   include DependencyProxyHelpers
 
   let_it_be(:user) { create(:user) }
+  let_it_be(:personal_access_token) { create(:personal_access_token, user: user) }
+  let_it_be(:project_bot_user) { create(:user, :project_bot) }
+  let_it_be(:group_access_token) { create(:personal_access_token, user: project_bot_user) }
   let_it_be(:deploy_token) { create(:deploy_token) }
 
-  describe '.user_or_deploy_token_from_jwt' do
-    subject { described_class.user_or_deploy_token_from_jwt(token.encoded) }
+  describe '.user_or_token_from_jwt' do
+    subject { described_class.user_or_token_from_jwt(token.encoded) }
 
     shared_examples 'handling token errors' do
       context 'with a decoding error' do
@@ -50,6 +53,46 @@ RSpec.describe DependencyProxy::AuthTokenService, feature_category: :dependency_
       end
 
       it_behaves_like 'handling token errors'
+    end
+
+    context 'with a personal access token' do
+      let_it_be(:token) { build_jwt(personal_access_token) }
+
+      it { is_expected.to eq(personal_access_token) }
+
+      context 'with an inactive token' do
+        before do
+          personal_access_token.revoke!
+        end
+
+        it { is_expected.to eq(nil) }
+      end
+
+      context 'with an invalid token' do
+        let_it_be(:token) { build_jwt { |jwt| jwt['personal_access_token'] = 'this_is_not_a_token' } }
+
+        it { is_expected.to eq(nil) }
+      end
+    end
+
+    context 'with a group access token' do
+      let_it_be(:token) { build_jwt(group_access_token) }
+
+      it { is_expected.to eq(group_access_token) }
+
+      context 'with an inactive token' do
+        before do
+          group_access_token.revoke!
+        end
+
+        it { is_expected.to eq(nil) }
+      end
+
+      context 'with an invalid token' do
+        let_it_be(:token) { build_jwt { |jwt| jwt['group_access_token'] = 'this_is_not_a_token' } }
+
+        it { is_expected.to eq(nil) }
+      end
     end
 
     context 'with a deploy token' do

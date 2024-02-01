@@ -62,6 +62,8 @@ RSpec.describe Groups::DependencyProxyForContainersController, feature_category:
 
     context 'with invalid group access token' do
       let_it_be(:user) { create(:user, :project_bot) }
+      let_it_be(:token) { create(:personal_access_token, user: user, scopes: [Gitlab::Auth::READ_API_SCOPE]) }
+      let_it_be(:jwt) { build_jwt(token) }
 
       context 'not under the group' do
         it { is_expected.to have_gitlab_http_status(:not_found) }
@@ -82,8 +84,6 @@ RSpec.describe Groups::DependencyProxyForContainersController, feature_category:
       end
 
       context 'with insufficient scopes' do
-        let_it_be(:pat) { create(:personal_access_token, user: user, scopes: [Gitlab::Auth::READ_API_SCOPE]) }
-
         it { is_expected.to have_gitlab_http_status(:not_found) }
 
         context 'packages_dependency_proxy_containers_scope_check disabled' do
@@ -188,6 +188,7 @@ RSpec.describe Groups::DependencyProxyForContainersController, feature_category:
     context 'with a valid group access token' do
       let_it_be(:user) { create(:user, :project_bot) }
       let_it_be_with_reload(:token) { create(:personal_access_token, user: user) }
+      let_it_be(:jwt) { build_jwt(token) }
 
       before do
         token.update_column(:scopes, Gitlab::Auth::REGISTRY_SCOPES)
@@ -339,6 +340,7 @@ RSpec.describe Groups::DependencyProxyForContainersController, feature_category:
       context 'a valid group access token' do
         let_it_be(:user) { create(:user, :project_bot) }
         let_it_be(:token) { create(:personal_access_token, :dependency_proxy_scopes, user: user) }
+        let_it_be(:jwt) { build_jwt(token) }
 
         before do
           group.add_guest(user)

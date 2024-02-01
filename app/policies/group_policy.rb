@@ -372,19 +372,28 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
 
   def access_level(for_any_session: false)
     return GroupMember::NO_ACCESS if @user.nil?
-    return GroupMember::NO_ACCESS unless user_is_user?
 
     @access_level ||= lookup_access_level!(for_any_session: for_any_session)
   end
 
   def lookup_access_level!(for_any_session: false)
-    @subject.max_member_access_for_user(@user)
+    if user_is_user?
+      @subject.max_member_access_for_user(@user)
+    elsif user_is_personal_access_token?
+      @subject.max_member_access_for_user(@user.user)
+    else
+      GroupMember::NO_ACCESS
+    end
   end
 
   private
 
   def user_is_user?
     user.is_a?(User)
+  end
+
+  def user_is_personal_access_token?
+    user.is_a?(PersonalAccessToken)
   end
 
   def group

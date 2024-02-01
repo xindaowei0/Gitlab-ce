@@ -37,19 +37,25 @@ module Auth
     def valid_user_actor?(authentication_abilities)
       feature_user = deploy_token&.user || current_user
       if Feature.enabled?(:packages_dependency_proxy_containers_scope_check, feature_user)
-        if deploy_token
-          deploy_token.valid_for_dependency_proxy?
-        elsif current_user&.project_bot?
-          group_access_token&.active? && has_required_abilities?(authentication_abilities)
-        else
-          current_user
-        end
+        validate_authentication_abilities(authentication_abilities)
       else
         current_user || valid_deploy_token?
       end
     end
 
+    def validate_authentication_abilities(authentication_abilities)
+      if deploy_token
+        deploy_token.valid_for_dependency_proxy?
+      elsif current_user&.project_bot?
+        group_access_token&.active? && has_required_abilities?(authentication_abilities)
+      else
+        current_user
+      end
+    end
+
     def has_required_abilities?(authentication_abilities)
+      return false unless authentication_abilities.present?
+
       (REQUIRED_ABILITIES & authentication_abilities).size == REQUIRED_ABILITIES.size
     end
 
@@ -63,8 +69,16 @@ module Auth
 
     def authorized_token
       JSONWebToken::HMACToken.new(self.class.secret).tap do |token|
-        token['user_id'] = current_user.id if current_user
-        token['deploy_token'] = deploy_token.token if deploy_token
+        if personal_access_token_user?
+          token['personal_access_token'] = raw_token
+        elsif group_access_token_user?
+          token['group_access_token'] = raw_token
+        elsif deploy_token
+          token['deploy_token'] = deploy_token.token
+        elsif current_user
+          token['user_id'] = current_user.id
+        end
+
         token.expire_time = self.class.token_expire_at
       end
     end
@@ -75,6 +89,14 @@ module Auth
 
     def raw_token
       params[:raw_token]
+    end
+
+    def group_access_token_user?
+      raw_token && current_user&.project_bot? && current_user.resource_bot_resource.is_a?(Group)
+    end
+
+    def personal_access_token_user?
+      raw_token && current_user&.human?
     end
   end
 end

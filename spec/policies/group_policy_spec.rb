@@ -1163,6 +1163,24 @@ RSpec.describe GroupPolicy, feature_category: :system_access do
         end
       end
 
+      context 'human user personal access token' do
+        subject { described_class.new(auth_token, group) }
+
+        context 'not a member of the group' do
+          let_it_be(:current_user) { non_group_member }
+          let_it_be(:auth_token) { create(:personal_access_token, user: current_user) }
+
+          it_behaves_like 'disallows all dependency proxy access'
+        end
+
+        context 'a member of the group' do
+          let_it_be(:current_user) { guest }
+          let_it_be(:auth_token) { create(:personal_access_token, user: current_user) }
+
+          it_behaves_like 'allows dependency proxy read access but not admin'
+        end
+      end
+
       context 'deploy token user' do
         let!(:group_deploy_token) do
           create(:group_deploy_token, group: group, deploy_token: deploy_token)
