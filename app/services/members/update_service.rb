@@ -7,6 +7,7 @@ module Members
     def execute(members, permission: :update)
       members = Array.wrap(members)
 
+      members = check_and_queue_for_approval(members)
       old_access_level_expiry_map = members.to_h do |member|
         [member.id, { human_access: member.human_access, expires_at: member.expires_at }]
       end
@@ -20,6 +21,11 @@ module Members
     end
 
     private
+
+    # overriden in EE
+    def check_and_queue_for_approval(members)
+      members
+    end
 
     def update_members(members, permission)
       # `filter_map` avoids the `post_update` call for the member that resulted in no change
