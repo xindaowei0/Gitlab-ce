@@ -45282,6 +45282,9 @@ msgstr ""
 msgid "SecurityReports|There was an error fetching the finding. Please try again."
 msgstr ""
 
+msgid "SecurityReports|There was an error fetching the finding. The security report for this pipeline may have expired. Go to the 'Pipelines' tab and select 'Run pipeline' to generate a new security report."
+msgstr ""
+
 msgid "SecurityReports|There was an error reverting the dismissal."
 msgstr ""
 
