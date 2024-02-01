@@ -44,6 +44,7 @@ class WebHook < ApplicationRecord
   validates :url_variables, json_schema: { filename: 'web_hooks_url_variables' }
   validate :no_missing_url_variables
   validates :interpolated_url, public_url: true, if: ->(hook) { hook.url_variables? && hook.errors.empty? }
+  validate :valid_custom_payload_template, if: ->(hook) { hook.custom_payload_template.present? }
 
   enum branch_filter_strategy: {
     wildcard: 0,
@@ -166,6 +167,12 @@ class WebHook < ApplicationRecord
     return if missing.empty?
 
     errors.add(:url, "Invalid URL template. Missing keys: #{missing}")
+  end
+
+  def valid_custom_payload_template
+    Liquid::Template.parse(custom_payload_template)
+  rescue Liquid::SyntaxError => e
+    errors.add(:custom_payload_template, e.message)
   end
 
   def set_branch_filter_nil

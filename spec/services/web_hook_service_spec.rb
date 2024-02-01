@@ -369,6 +369,93 @@ RSpec.describe WebHookService, :request_store, :clean_gitlab_redis_shared_state,
       end
     end
 
+    context 'when custom_payload_template is set' do
+      before do
+        stub_full_request(project_hook.url, method: :post)
+      end
+
+      context 'when template is valid' do
+        before do
+          project_hook.custom_payload_template = '{"before":"{{event.before}}"}'
+        end
+
+        it 'renders custom_payload_template for body' do
+          service_instance.execute
+
+          expect(WebMock).to have_requested(:post, stubbed_hostname(project_hook.url))
+            .with(headers: headers, body: '{"before":"oldrev"}')
+            .once
+        end
+
+        context 'when feature flag is disabled' do
+          before do
+            stub_feature_flags(custom_webhook_payload: false)
+          end
+
+          it 'does not render custom template', :aggregate_failures do
+            allow(Liquid::Template).to receive(:new)
+
+            service_instance.execute
+
+            expect(Liquid::Template).not_to have_received(:new)
+            expect(WebMock).to have_requested(:post, stubbed_hostname(project_hook.url))
+              .with(headers: headers, body: '{"before":"oldrev","after":"newrev","ref":"ref"}')
+              .once
+          end
+        end
+      end
+
+      context 'when template is invalid' do
+        before do
+          project_hook.custom_payload_template = '{"test":"{{event}"}'
+        end
+
+        it 'handles the error', :aggregate_failures do
+          expect(service_instance.execute).to have_attributes(
+            status: :error,
+            message: 'Liquid syntax error: Variable \'{{event}\' was not properly terminated with regexp: /\\}\\}/'
+          )
+          expect { service_instance.execute }.not_to raise_error
+        end
+      end
+
+      context 'when template is too complex' do
+        before do
+          project_hook.custom_payload_template = '{
+            {% for i in (1..500) -%}
+            "event": "static",
+            {% endfor %}
+            "key":"value"
+            }
+          '
+        end
+
+        it 'stops rendering the template', :aggregate_failures do
+          expect(service_instance.execute).to have_attributes(
+            status: :error,
+            message: 'Liquid error: Error while rendering custom payload template: Memory limits exceeded'
+          )
+          expect { service_instance.execute }.not_to raise_error
+        end
+      end
+
+      context 'when template renders invalid json' do
+        before do
+          project_hook.custom_payload_template = '{"test":"{{event}}}'
+        end
+
+        it 'handles the error', :aggregate_failures do
+          expect(service_instance.execute).to have_attributes(
+            status: :error,
+            message: 'Error while parsing rendered custom payload template: unexpected character (after test) ' \
+                     'at line 1, column 12 [parse.c:804] in ' \
+                     '\'{"test":"{"before"=>"oldrev", "after"=>"newrev", "ref"=>"ref"}}'
+          )
+          expect { service_instance.execute }.not_to raise_error
+        end
+      end
+    end
+
     it 'handles 200 status code' do
       stub_full_request(project_hook.url, method: :post).to_return(status: 200, body: 'Success')
 

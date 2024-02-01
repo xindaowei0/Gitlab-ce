@@ -77,6 +77,11 @@
             integration_webhook_event_human_name(:emoji_events),
             help_text: s_('Webhooks|An emoji is awarded or revoked. %{help_link}?').html_safe % { help_link: emoji_help_link }
 
+- if Feature.enabled?(:custom_webhook_payload, hook.parent, type: :beta)
+  .form-group
+    = form.label :custom_payload_template, s_('Webhooks|Custom Payload Template (optional)'), class: 'label-bold'
+    = form.text_area :custom_payload_template, value: hook.custom_payload_template, class: 'form-control gl-form-input gl-form-input-xl', rows: 8, maxlength: 4096
+
 .form-group
   = form.label :enable_ssl_verification, s_('Webhooks|SSL verification'), class: 'label-bold checkbox'
   %ul.list-unstyled

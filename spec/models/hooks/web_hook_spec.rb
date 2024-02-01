@@ -290,6 +290,28 @@ RSpec.describe WebHook, feature_category: :webhooks do
       expected_valid_types = %w[all_branches regex wildcard]
       expect(described_class.branch_filter_strategies.keys).to contain_exactly(*expected_valid_types)
     end
+
+    describe 'custom_payload_template' do
+      subject { build_stubbed(:project_hook, project: project, url: 'http://example.com', custom_payload_template: custom_payload_template) }
+
+      context 'when template is not set' do
+        let(:custom_payload_template) { nil }
+
+        it { is_expected.to be_valid }
+      end
+
+      context 'when template is valid' do
+        let(:custom_payload_template) { '{"event":"{{event.object_kind}}"}' }
+
+        it { is_expected.to be_valid }
+      end
+
+      context 'when template is invalid' do
+        let(:custom_payload_template) { '{"event":"{{event.object_kind}"}' }
+
+        it { is_expected.not_to be_valid }
+      end
+    end
   end
 
   describe 'encrypted attributes' do

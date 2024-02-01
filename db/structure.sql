@@ -25896,8 +25896,10 @@ CREATE TABLE web_hooks (
     emoji_events boolean DEFAULT false NOT NULL,
     name text,
     description text,
+    custom_payload_template text,
     CONSTRAINT check_1e4d5cbdc5 CHECK ((char_length(name) <= 255)),
-    CONSTRAINT check_23a96ad211 CHECK ((char_length(description) <= 2048))
+    CONSTRAINT check_23a96ad211 CHECK ((char_length(description) <= 2048)),
+    CONSTRAINT check_78df43030f CHECK ((char_length(custom_payload_template) <= 4096))
 );
 
 CREATE SEQUENCE web_hooks_id_seq
