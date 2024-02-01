@@ -44,7 +44,8 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
       'zoekt_indices.namespace_id',
       'zoekt_repositories.project_identifier',
       'namespace_descendants.namespace_id',
-      'value_stream_dashboard_counts.namespace_id' # https://gitlab.com/gitlab-org/gitlab/-/issues/439555
+      'value_stream_dashboard_counts.namespace_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/439555
+      'project_data_transfers.project_id' # https://gitlab.com/gitlab-org/gitlab/-/issues/439201
     ]
   end
 
