@@ -12173,6 +12173,9 @@ msgstr ""
 msgid "CodeSuggestions|Enhance your coding experience with intelligent recommendations. %{linkStart}Duo Pro%{linkEnd} offers features that use generative AI to suggest code."
 msgstr ""
 
+msgid "CodeSuggestions|Group invite"
+msgstr ""
+
 msgid "CodeSuggestions|Introducing Duo Pro"
 msgstr ""
 
@@ -12180,6 +12183,9 @@ msgid "CodeSuggestions|Introducing the GitLab Duo Pro add-on"
 msgstr ""
 
 msgid "CodeSuggestions|Manage seat assignments for Duo Pro across your instance."
+msgstr ""
+
+msgid "CodeSuggestions|Project invite"
 msgstr ""
 
 msgid "CodeSuggestions|Projects in this group can use Code Suggestions"
