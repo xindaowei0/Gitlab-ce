@@ -10,11 +10,21 @@ module Gitlab
           end
 
           def input_file_path
-            data.dig('input_file', 'path')
+            case source_type.to_sym
+            when :dependency_scanning
+              data.dig('input_file', 'path')
+            when :trivy
+              data['FilePath']
+            end
           end
 
           def packager
-            data.dig('package_manager', 'name')
+            case source_type.to_sym
+            when :dependency_scanning
+              data.dig('package_manager', 'name')
+            when :trivy
+              ::Enums::Sbom.package_manager_from_trivy_pkg_type(data['PkgType'])
+            end
           end
 
           def language
@@ -26,6 +36,8 @@ module Gitlab
           end
 
           def image_tag
+            return unless image_name.present?
+
             data.dig('image', 'tag')
           end
 
