@@ -9,6 +9,8 @@
 #
 module Integrations
   class GroupMentionService
+    GROUP_MENTION_LIMIT = 10
+
     def initialize(mentionable, hook_data:, is_confidential:)
       @mentionable = mentionable
       @hook_data = hook_data
@@ -17,6 +19,12 @@ module Integrations
 
     def execute
       return ServiceResponse.success if mentionable.nil? || hook_data.nil?
+
+      unless mentionable.respond_to?(:to_ability_name)
+        message = "Mentionable without to_ability_name: #{mentionable.class}"
+        Gitlab::IntegrationsLogger.error(message)
+        return ServiceResponse.error(message: message)
+      end
 
       @hook_data = hook_data.clone
       # Fake a "group_mention" object kind so integrations can handle this as a separate class of event
@@ -31,8 +39,12 @@ module Integrations
         hook_scope = :group_mention_hooks
       end
 
-      groups = mentionable.referenced_groups(mentionable.author)
+      groups = mentionable.referenced_groups(mentionable.author).first(group_mention_limit)
       groups.each do |group|
+        # Check if direct group members have read access to the context of the group mention
+        users = GroupMembersFinder.new(group).execute(include_relations: [:direct]).preload_user.map(&:user)
+        next unless all_users_can_read?(users, mentionable)
+
         group_hook_data = hook_data.merge(
           mentioned: {
             object_kind: 'group',
@@ -54,6 +66,17 @@ module Integrations
       return is_confidential if is_confidential.present?
 
       mentionable.project.visibility_level != Gitlab::VisibilityLevel::PUBLIC
+    end
+
+    def all_users_can_read?(users, target)
+      ability = :"read_#{target.to_ability_name}".to_sym
+      users.all? { |user| user.can?(ability, target) }
+    end
+
+    def group_mention_limit
+      return 1 if Feature.disabled?(:group_mention_access_check)
+
+      GROUP_MENTION_LIMIT
     end
   end
 end

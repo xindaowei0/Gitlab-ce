@@ -88,11 +88,14 @@ The following triggers are available for Slack notifications:
 ## Trigger notifications for group mentions
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/417751) in GitLab 16.4.
+> - Restrictions on notification triggers [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/134677) in GitLab 16.7.
 
 To trigger a [notification event](#triggers-for-slack-notifications) for a group mention, use `@<group_name>` in:
 
 - Issue and merge request descriptions
 - Comments on issues, merge requests, and commits
+
+Notifications are triggered only if direct group members have permission to view the resource (for example, merge request) where the mention is made. The number of notifications is limited to 10 groups per event.
 
 ## Troubleshooting
 
