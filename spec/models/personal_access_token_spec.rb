@@ -38,6 +38,23 @@ RSpec.describe PersonalAccessToken, feature_category: :system_access do
       it { is_expected.to contain_exactly(project_access_token) }
     end
 
+    describe '.preload_resource' do
+      let(:group) { create(:group) }
+      let(:personal_access_token) { create(:personal_access_token) }
+
+      subject { described_class.preload_resource }
+
+      it 'preloads groups and projects' do
+        group.add_developer(personal_access_token.user)
+
+        subject
+
+        query = ActiveRecord::QueryRecorder.new { subject.map(&:user).map(&:full_path) }
+
+        expect(query.count).to eq(4)
+      end
+    end
+
     describe '.owner_is_human' do
       let_it_be(:user) { create(:user, :project_bot) }
       let_it_be(:project_member) { create(:project_member, user: user) }

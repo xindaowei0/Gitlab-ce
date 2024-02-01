@@ -49258,6 +49258,9 @@ msgstr ""
 msgid "TestHooks|Ensure the project has notes."
 msgstr ""
 
+msgid "TestHooks|Ensure the project has related project or group access tokens."
+msgstr ""
+
 msgid "TestHooks|Ensure the project has releases."
 msgstr ""
 
@@ -55280,6 +55283,9 @@ msgstr ""
 msgid "Webhooks Help"
 msgstr ""
 
+msgid "Webhooks| Access token events"
+msgstr ""
+
 msgid "Webhooks|+ Mask another portion of URL"
 msgstr ""
 
@@ -55326,6 +55332,9 @@ msgid "Webhooks|A webhook in this project was automatically disabled after being
 msgstr ""
 
 msgid "Webhooks|A wiki page is created or updated."
+msgstr ""
+
+msgid "Webhooks|An access token is going to expire in the next 7 days. %{help_link}?"
 msgstr ""
 
 msgid "Webhooks|An emoji is awarded or revoked. %{help_link}?"
@@ -55620,6 +55629,9 @@ msgid "Which API requests are affected?"
 msgstr ""
 
 msgid "Which emoji events trigger webhooks"
+msgstr ""
+
+msgid "Which project or group access token events trigger webhooks"
 msgstr ""
 
 msgid "While it's rare to have no vulnerabilities, it can happen. In any event, we ask that you please double check your settings to make sure you've set up your dashboard correctly."

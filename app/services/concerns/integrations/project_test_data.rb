@@ -92,5 +92,23 @@ module Integrations
 
       Gitlab::DataBuilder::Emoji.build(award_emoji, current_user, 'award')
     end
+
+    def access_tokens_events_data
+      unless project.bots.any?
+        no_data_error(
+          s_('TestHooks|Ensure the project has related project or group access tokens.')
+        )
+      end
+
+      resource_access_token = PersonalAccessToken.new(
+        id: 1,
+        name: 'pat1',
+        user: current_user,
+        created_at: Time.zone.now,
+        updated_at: Time.zone.now
+      )
+
+      Gitlab::DataBuilder::AccessToken.build(resource_access_token, :expiring)
+    end
   end
 end

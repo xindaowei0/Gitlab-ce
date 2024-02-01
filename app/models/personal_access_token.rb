@@ -37,6 +37,7 @@ class PersonalAccessToken < ApplicationRecord
   scope :for_user, -> (user) { where(user: user) }
   scope :for_users, -> (users) { where(user: users) }
   scope :preload_users, -> { preload(:user) }
+  scope :preload_resource, -> { preload(user: [:groups, :projects]) }
   scope :order_expires_at_asc_id_desc, -> { reorder(expires_at: :asc, id: :desc) }
   scope :project_access_token, -> { includes(:user).references(:user).merge(User.project_bot) }
   scope :owner_is_human, -> { includes(:user).references(:user).merge(User.human) }
@@ -72,6 +73,10 @@ class PersonalAccessToken < ApplicationRecord
 
   def self.search(query)
     fuzzy_search(query, [:name])
+  end
+
+  def hook_attrs
+    Gitlab::HookData::ResourceAccessTokenBuilder.new(self).build
   end
 
   protected

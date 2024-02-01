@@ -30,7 +30,7 @@ Event type                                   | Trigger
 [Feature flag event](#feature-flag-events)   | A feature flag is turned on or off.
 [Release event](#release-events)             | A release is created, updated, or deleted.
 [Emoji event](#emoji-events)                 | An emoji reaction is added or removed.
-
+[Project or group access token event](#access-token-events) | A project or group access token will expire in seven days
 **Events triggered for group webhooks only:**
 
 Event type                                   | Trigger
@@ -2045,5 +2045,93 @@ Payload example:
     "state": "opened",
     "severity": "unknown"
   }
+}
+```
+
+## Access token events
+
+[Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/141907) in GitLab 16.9 [with a flag](../../../administration/feature_flags.md) named `access_token_webhooks`. Disabled by default.
+
+An access token event is triggered when a [project or group access token](../../../security/token_overview.md) will expire in seven days or less
+
+The available values for `object_attributes.action` in the payload are:
+
+- `expiring`
+
+Request header:
+
+```plaintext
+X-Gitlab-Event:  Access Token Hook
+```
+
+Payload example for project:
+
+```json
+{
+  "object_kind": "access_token",
+  "user": {
+    "id": 90,
+    "name": "acd",
+    "username": "project_7_bot_af90fd611d09f520dd4bbd55e6f9304b",
+    "avatar_url": "https://example.com/avatar/bac24f65b6c57f5437ff93571ef6a17?s=80&d=identicon",
+    "email": "[REDACTED]"
+  },
+  "project_id": 7,
+  "project": {
+    "id": 7,
+    "name": "Flight",
+    "description": "Eum dolore maxime atque reprehenderit voluptatem.",
+    "web_url": "https://example.com/flightjs/Flight",
+    "avatar_url": null,
+    "git_ssh_url": "ssh://git@example.com/flightjs/Flight.git",
+    "git_http_url": "https://example.com/flightjs/Flight.git",
+    "namespace": "Flightjs",
+    "visibility_level": 0,
+    "path_with_namespace": "flightjs/Flight",
+    "default_branch": "master",
+    "ci_config_path": null,
+    "homepage": "https://example.com/flightjs/Flight",
+    "url": "ssh://git@example.com/flightjs/Flight.git",
+    "ssh_url": "ssh://git@example.com/flightjs/Flight.git",
+    "http_url": "https://example.com/flightjs/Flight.git"
+  },
+  "object_attributes": {
+    "user_id": 90,
+    "created_at": "2024-01-24 16:27:40 UTC",
+    "id": 25,
+    "name": "acd",
+    "expires_at": "2024-01-26",
+  },
+  "event_name": "expiring_access_token"
+}
+```
+
+Payload example for group:
+
+```json
+{
+  "object_kind": "access_token",
+  "user": {
+    "id": 90,
+    "name": "acd",
+    "username": "project_7_bot_af90fd611d09f520dd4bbd55e6f9304b",
+    "avatar_url": "https://example.com/avatar/bac24f65b6c57f5437ff93571ef6a17?s=80&d=identicon",
+    "email": "[REDACTED]"
+  },
+  "group_id": 35,
+  "group": {
+    "group_name": "Twitter",
+    "group_path": "twitter",
+    "full_path": "twitter",
+    "group_id": 35
+  },
+  "object_attributes": {
+    "user_id": 90,
+    "created_at": "2024-01-24 16:27:40 UTC",
+    "id": 25,
+    "name": "acd",
+    "expires_at": "2024-01-26",
+  },
+  "event_name": "expiring_access_token"
 }
 ```
