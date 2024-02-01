@@ -2,6 +2,7 @@ import VueApollo from 'vue-apollo';
 import Vue from 'vue';
 import { GlLoadingIcon, GlEmptyState, GlKeysetPagination } from '@gitlab/ui';
 import ProjectsView from '~/organizations/shared/components/projects_view.vue';
+import NewProjectButton from '~/organizations/shared/components/new_project_button.vue';
 import projectsQuery from '~/organizations/shared/graphql/queries/projects.query.graphql';
 import { formatProjects } from '~/organizations/shared/utils';
 import ProjectsList from '~/vue_shared/components/projects_list/projects_list.vue';
@@ -66,6 +67,7 @@ describe('ProjectsView', () => {
   const findLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
   const findEmptyState = () => wrapper.findComponent(GlEmptyState);
   const findProjectsList = () => wrapper.findComponent(ProjectsList);
+  const findNewProjectButton = () => wrapper.findComponent(NewProjectButton);
 
   afterEach(() => {
     mockApollo = null;
@@ -104,9 +106,9 @@ describe('ProjectsView', () => {
             'Projects are where you can store your code, access issues, wiki, and other features of GitLab.',
           svgHeight: 144,
           svgPath: defaultProvide.projectsEmptyStateSvgPath,
-          primaryButtonLink: null,
-          primaryButtonText: null,
         });
+
+        expect(findNewProjectButton().exists()).toBe(false);
       });
 
       describe('when `shouldShowEmptyStateButtons` is `true` and `projectsEmptyStateSvgPath` is set', () => {
@@ -118,10 +120,7 @@ describe('ProjectsView', () => {
 
           await waitForPromises();
 
-          expect(findEmptyState().props()).toMatchObject({
-            primaryButtonLink: defaultProvide.newProjectPath,
-            primaryButtonText: 'New project',
-          });
+          expect(findNewProjectButton().exists()).toBe(true);
         });
       });
     });

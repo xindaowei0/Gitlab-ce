@@ -13,11 +13,13 @@ import {
   FILTERED_SEARCH_TERM,
   TOKEN_EMPTY_SEARCH_TERM,
 } from '~/vue_shared/components/filtered_search_bar/constants';
-import { RESOURCE_TYPE_GROUPS, RESOURCE_TYPE_PROJECTS } from '../../constants';
-import GroupsView from '../../shared/components/groups_view.vue';
-import ProjectsView from '../../shared/components/projects_view.vue';
-import { onPageChange } from '../../shared/utils';
-import { QUERY_PARAM_END_CURSOR, QUERY_PARAM_START_CURSOR } from '../../shared/constants';
+import { RESOURCE_TYPE_GROUPS, RESOURCE_TYPE_PROJECTS } from '~/organizations/constants';
+import GroupsView from '~/organizations/shared/components/groups_view.vue';
+import ProjectsView from '~/organizations/shared/components/projects_view.vue';
+import NewGroupButton from '~/organizations/shared/components/new_group_button.vue';
+import NewProjectButton from '~/organizations/shared/components/new_project_button.vue';
+import { onPageChange } from '~/organizations/shared/utils';
+import { QUERY_PARAM_END_CURSOR, QUERY_PARAM_START_CURSOR } from '~/organizations/shared/constants';
 import {
   DISPLAY_LISTBOX_ITEMS,
   SORT_DIRECTION_ASC,
@@ -33,7 +35,13 @@ export default {
     searchInputPlaceholder: s__('Organization|Search or filter list'),
     displayListboxHeaderText: __('Display'),
   },
-  components: { FilteredSearchBar, GlCollapsibleListbox, GlSorting },
+  components: {
+    FilteredSearchBar,
+    GlCollapsibleListbox,
+    GlSorting,
+    NewGroupButton,
+    NewProjectButton,
+  },
   filteredSearch: {
     tokens: [],
     namespace: 'organization_groups_and_projects',
@@ -139,7 +147,15 @@ export default {
 
 <template>
   <div>
-    <h1 class="gl-font-size-h-display">{{ $options.i18n.pageTitle }}</h1>
+    <div class="gl-display-flex gl-align-items-center">
+      <h1 class="gl-font-size-h-display">{{ $options.i18n.pageTitle }}</h1>
+      <div
+        class="gl-display-flex gl-sm-flex-direction-row gl-flex-direction-column gl-align-items-flex-end gl-justify-content-end gl-flex-grow-1 gl-flex-basis-0 gl-sm-mt-0 gl-sm-mb-0 gl-mt-3 gl-mb-3"
+      >
+        <new-group-button class="gl-sm-mb-0 gl-sm-mr-3 gl-mb-3 gl-mr-0" category="secondary" />
+        <new-project-button />
+      </div>
+    </div>
     <div class="gl-p-5 gl-bg-gray-10 gl-border-t gl-border-b">
       <div class="gl-mx-n2 gl-my-n2 gl-md-display-flex">
         <div class="gl-p-2 gl-flex-grow-1">

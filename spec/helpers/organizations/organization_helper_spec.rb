@@ -3,6 +3,9 @@
 require 'spec_helper'
 
 RSpec.describe Organizations::OrganizationHelper, feature_category: :cell do
+  include Devise::Test::ControllerHelpers
+
+  let_it_be(:user) { build_stubbed(:user) }
   let_it_be(:organization_detail) { build_stubbed(:organization_detail, description_html: '<em>description</em>') }
   let_it_be(:organization) { organization_detail.organization }
   let_it_be(:organization_gid) { 'gid://gitlab/Organizations::Organization/1' }
@@ -62,57 +65,106 @@ RSpec.describe Organizations::OrganizationHelper, feature_category: :cell do
   end
 
   describe '#organization_show_app_data' do
-    before do
-      allow(helper).to receive(:groups_and_projects_organization_path)
-        .with(organization)
-        .and_return(groups_and_projects_organization_path)
-    end
+    [
+      [false, false, false],
+      [false, false, true],
+      [false, true, false],
+      [false, true, true],
+      [true, false, false],
+      [true, false, true],
+      [true, true, false],
+      [true, true, true]
+    ].each do |can_create_group, can_create_project, has_groups|
+      context "with can_create_group #{can_create_group}, " \
+              "can_create_project #{can_create_project}, " \
+              "and has_groups #{has_groups}" do
+        before do
+          allow(helper).to receive(:current_user).and_return(user)
+          allow(helper).to receive(:groups_and_projects_organization_path)
+          .with(organization)
+          .and_return(groups_and_projects_organization_path)
 
-    it 'returns expected json' do
-      expect(organization).to receive(:avatar_url).with(size: 128).and_return('avatar.jpg')
-      expect(
-        Gitlab::Json.parse(
-          helper.organization_show_app_data(organization)
-        )
-      ).to eq(
-        {
-          'organization_gid' => organization_gid,
-          'organization' => {
-            'id' => organization.id,
-            'name' => organization.name,
-            'description_html' => organization.description_html,
-            'avatar_url' => 'avatar.jpg'
-          },
-          'groups_and_projects_organization_path' => groups_and_projects_organization_path,
-          'new_group_path' => new_group_path,
-          'new_project_path' => new_project_path,
-          'groups_empty_state_svg_path' => groups_empty_state_svg_path,
-          'projects_empty_state_svg_path' => projects_empty_state_svg_path,
-          'association_counts' => {
-            'groups' => 10,
-            'projects' => 5,
-            'users' => 1050
-          }
-        }
-      )
+          allow(helper).to receive(:can?).with(user, :create_group, organization).and_return(can_create_group)
+          allow(user).to receive(:can_create_project?).and_return(can_create_project)
+          allow(helper).to receive(:has_groups?).and_return(has_groups)
+        end
+
+        it 'returns expected json' do
+          expect(organization).to receive(:avatar_url).with(size: 128).and_return('avatar.jpg')
+          expect(
+            Gitlab::Json.parse(
+              helper.organization_show_app_data(organization)
+            )
+          ).to eq(
+            {
+              'organization_gid' => organization_gid,
+              'organization' => {
+                'id' => organization.id,
+                'name' => organization.name,
+                'description_html' => organization.description_html,
+                'avatar_url' => 'avatar.jpg'
+              },
+              'groups_and_projects_organization_path' => groups_and_projects_organization_path,
+              'new_group_path' => new_group_path,
+              'new_project_path' => new_project_path,
+              'groups_empty_state_svg_path' => groups_empty_state_svg_path,
+              'projects_empty_state_svg_path' => projects_empty_state_svg_path,
+              'association_counts' => {
+                'groups' => 10,
+                'projects' => 5,
+                'users' => 1050
+              },
+              'can_create_group' => can_create_group,
+              'can_create_project' => can_create_project,
+              'has_groups' => has_groups
+            }
+          )
+        end
+      end
     end
   end
 
   describe '#organization_groups_and_projects_app_data' do
-    it 'returns expected json' do
-      expect(
-        Gitlab::Json.parse(
-          helper.organization_groups_and_projects_app_data(organization)
-        )
-      ).to eq(
-        {
-          'organization_gid' => organization_gid,
-          'new_group_path' => new_group_path,
-          'new_project_path' => new_project_path,
-          'groups_empty_state_svg_path' => groups_empty_state_svg_path,
-          'projects_empty_state_svg_path' => projects_empty_state_svg_path
-        }
-      )
+    [
+      [false, false, false],
+      [false, false, true],
+      [false, true, false],
+      [false, true, true],
+      [true, false, false],
+      [true, false, true],
+      [true, true, false],
+      [true, true, true]
+    ].each do |can_create_group, can_create_project, has_groups|
+      context "with can_create_group #{can_create_group}, " \
+              "can_create_project #{can_create_project}, " \
+              "and has_groups #{has_groups}" do
+        before do
+          allow(helper).to receive(:current_user).and_return(user)
+
+          allow(helper).to receive(:can?).with(user, :create_group, organization).and_return(can_create_group)
+          allow(user).to receive(:can_create_project?).and_return(can_create_project)
+          allow(helper).to receive(:has_groups?).and_return(has_groups)
+        end
+
+        it 'returns expected json' do
+          expect(
+            Gitlab::Json.parse(
+              helper.organization_groups_and_projects_app_data(organization)
+            )
+          ).to eq(
+            {
+              'organization_gid' => organization_gid,
+              'new_group_path' => new_group_path,
+              'new_project_path' => new_project_path,
+              'groups_empty_state_svg_path' => groups_empty_state_svg_path,
+              'projects_empty_state_svg_path' => projects_empty_state_svg_path,
+              'can_create_group' => can_create_group,
+              'can_create_project' => can_create_project,
+              'has_groups' => has_groups
+            }
+          )
+        end
+      end
     end
   end
 

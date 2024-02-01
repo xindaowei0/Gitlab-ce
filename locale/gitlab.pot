@@ -14703,6 +14703,9 @@ msgstr ""
 msgid "CreateGitTag|Set tag message"
 msgstr ""
 
+msgid "CreateGroup|You can't create a group in a different organization than the parent group."
+msgstr ""
+
 msgid "CreateGroup|You don't have permission to create a group in the provided organization."
 msgstr ""
 
@@ -34445,6 +34448,9 @@ msgid "Organization|Organizations"
 msgstr ""
 
 msgid "Organization|Perform advanced options such as deleting the organization."
+msgstr ""
+
+msgid "Organization|Projects are hosted/created in groups. Before creating a project, you must create a group."
 msgstr ""
 
 msgid "Organization|Public - The organization can be accessed without any authentication."
