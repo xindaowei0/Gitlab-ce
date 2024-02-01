@@ -232,6 +232,17 @@ module Gitlab
       question
     ]
 
+    config.filter_parameters += [
+      ->(k, v) do
+        if k == 'SAMLResponse'
+          response = Nokogiri.XML(Base64.decode64(v))
+          response.at_xpath('/samlp:Response[string-length(@IssueInstant) > 0]')['IssueInstant'] = 'REDACTED'
+          response.at_xpath('/samlp:Response/saml:Assertion[string-length(@IssueInstant) > 0]')['IssueInstant'] = 'REDACTED'
+          v.replace(Base64.encode64(response.to_xml))
+        end
+      end
+    ]
+
     # This config option can be removed after Rails 7.1 by https://gitlab.com/gitlab-org/gitlab/-/issues/416270
     config.active_support.use_rfc4122_namespaced_uuids = true
 
