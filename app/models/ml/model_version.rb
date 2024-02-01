@@ -4,11 +4,13 @@ module Ml
   class ModelVersion < ApplicationRecord
     include Presentable
     include Sortable
+    include SemanticVersionable
+
+    semantic_versionable_column :version
 
     validates :project, :model, presence: true
 
     validates :version,
-      format: Gitlab::Regex.semver_regex,
       uniqueness: { scope: [:project, :model_id] },
       presence: true,
       length: { maximum: 255 }

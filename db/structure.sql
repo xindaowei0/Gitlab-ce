@@ -19832,6 +19832,11 @@ CREATE TABLE ml_model_versions (
     package_id bigint,
     version text NOT NULL,
     description text,
+    major integer,
+    minor integer,
+    patch integer,
+    prerelease text,
+    CONSTRAINT check_0ad28a2ccd CHECK ((char_length(prerelease) <= 255)),
     CONSTRAINT check_28b2d892c8 CHECK ((char_length(version) <= 255)),
     CONSTRAINT check_caff7d000b CHECK ((char_length(description) <= 500))
 );

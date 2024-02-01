@@ -59298,6 +59298,9 @@ msgstr ""
 msgid "must be in same hierarchy as custom role's namespace"
 msgstr ""
 
+msgid "must be in semver format"
+msgstr ""
+
 msgid "must be inside the fork network"
 msgstr ""
 
