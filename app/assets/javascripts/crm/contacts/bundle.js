@@ -26,6 +26,7 @@ export default () => {
     basePath,
     groupFullPath,
     groupIssuesPath,
+    groupOrganizationsPath,
     canAdminCrmContact,
     groupId,
     textQuery,
@@ -44,6 +45,7 @@ export default () => {
     provide: {
       groupFullPath,
       groupIssuesPath,
+      groupOrganizationsPath,
       canAdminCrmContact: parseBoolean(canAdminCrmContact),
       groupId,
       textQuery,

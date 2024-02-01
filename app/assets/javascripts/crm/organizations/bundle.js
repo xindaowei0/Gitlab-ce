@@ -25,6 +25,7 @@ export default () => {
   const {
     basePath,
     canAdminCrmOrganization,
+    groupContactsPath,
     groupFullPath,
     groupId,
     groupIssuesPath,
@@ -43,6 +44,7 @@ export default () => {
     apolloProvider,
     provide: {
       canAdminCrmOrganization: parseBoolean(canAdminCrmOrganization),
+      groupContactsPath,
       groupFullPath,
       groupId,
       groupIssuesPath,
