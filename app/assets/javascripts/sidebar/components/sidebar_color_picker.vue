@@ -44,13 +44,14 @@ export default {
 };
 </script>
 <template>
-  <div class="dropdown-content gl-px-3">
+  <div class="dropdown-content">
     <div class="suggest-colors suggest-colors-dropdown gl-mt-0!">
       <gl-link
         v-for="(color, index) in suggestedColors"
         :key="index"
         v-gl-tooltip:tooltipcontainer
         :style="{ backgroundColor: getColorCode(color) }"
+        class="gl-rounded-base gl-mr-2 gl-mb-2"
         :title="getColorName(color)"
         @click.prevent="handleColorClick(getColorCode(color))"
       />
