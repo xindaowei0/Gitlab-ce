@@ -16,5 +16,9 @@ module Deployments
         }
       end
     end
+
+    def ref_path
+      project_tree_path(project, id: ref)
+    end
   end
 end
