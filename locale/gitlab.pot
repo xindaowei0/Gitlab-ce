@@ -18118,6 +18118,9 @@ msgstr ""
 msgid "Display blame info"
 msgstr ""
 
+msgid "Display by"
+msgstr ""
+
 msgid "Display milestones"
 msgstr ""
 
@@ -21180,9 +21183,6 @@ msgid "Filter"
 msgstr ""
 
 msgid "Filter activity"
-msgstr ""
-
-msgid "Filter by"
 msgstr ""
 
 msgid "Filter by %{page_context_word} that are currently open."
@@ -26887,6 +26887,9 @@ msgstr ""
 msgid "Issue cannot be found."
 msgstr ""
 
+msgid "Issue count"
+msgstr ""
+
 msgid "Issue created from vulnerability %{vulnerability_link}"
 msgstr ""
 
@@ -30185,7 +30188,7 @@ msgstr ""
 msgid "MemberRole|Failed to create role."
 msgstr ""
 
-msgid "MemberRole|Failed to create role: %{message}"
+msgid "MemberRole|Failed to create role: %{error}"
 msgstr ""
 
 msgid "MemberRole|Failed to delete role."
@@ -38353,9 +38356,6 @@ msgid "ProjectOverview|Star"
 msgstr ""
 
 msgid "ProjectOverview|Star toggle failed. Try again later."
-msgstr ""
-
-msgid "ProjectOverview|Starrer"
 msgstr ""
 
 msgid "ProjectOverview|Starrers"
