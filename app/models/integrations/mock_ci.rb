@@ -9,6 +9,7 @@ module Integrations
 
     field :mock_service_url,
       title: -> { s_('ProjectService|Mock service URL') },
+      description: -> { _('URL of the Mock integration.') },
       placeholder: 'http://localhost:4004',
       required: true
 
@@ -19,7 +20,7 @@ module Integrations
     end
 
     def self.description
-      'Mock an external CI'
+      _('Mock an external CI service.')
     end
 
     def self.to_param
