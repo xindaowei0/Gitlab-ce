@@ -110,3 +110,9 @@ export const storageTypeHelpPaths = {
     anchor: 'reduce-wiki-repository-size',
   }),
 };
+
+export const storageTabMetadata = {
+  title: __('Storage'),
+  component: 'NamespaceStorageApp',
+  metadataEl: '#js-namespace-storage-app',
+};
