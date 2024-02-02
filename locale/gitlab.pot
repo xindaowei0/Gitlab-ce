@@ -25078,6 +25078,9 @@ msgstr ""
 msgid "If enabled, all branches will be mirrored."
 msgstr ""
 
+msgid "If enabled, individual user accounts will only be able to use issued SSH certificates for Git access. It does not apply to service accounts, deploy keys, and other types of internal accounts."
+msgstr ""
+
 msgid "If enabled, only protected branches will be mirrored."
 msgstr ""
 
