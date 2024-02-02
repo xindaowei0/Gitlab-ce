@@ -2126,6 +2126,20 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
+  describe '.order_by_storage_size' do
+    let_it_be(:project_1) { create(:project_statistics, repository_size: 1).project }
+    let_it_be(:project_2) { create(:project_statistics, repository_size: 3).project }
+    let_it_be(:project_3) { create(:project_statistics, repository_size: 2).project }
+
+    context 'ascending' do
+      it { expect(described_class.order_by_storage_size(:asc)).to eq([project_1, project_3, project_2]) }
+    end
+
+    context 'descending' do
+      it { expect(described_class.order_by_storage_size(:desc)).to eq([project_2, project_3, project_1]) }
+    end
+  end
+
   describe '.with_shared_runners_enabled' do
     subject { described_class.with_shared_runners_enabled }
 
@@ -9026,6 +9040,28 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         expect(project.public_send(project_method)).to eq(true)
         expect(project.project_feature.public_send(project_feature_attr)).to eq(ProjectFeature::ENABLED)
       end
+    end
+  end
+
+  describe '#repository_object_format' do
+    subject { project.repository_object_format }
+
+    let_it_be(:project) { create(:project) }
+
+    context 'when project without a repository' do
+      it { is_expected.to be_nil }
+    end
+
+    context 'when project with sha1 repository' do
+      let_it_be(:project_repository) { create(:project_repository, project: project, object_format: 'sha1') }
+
+      it { is_expected.to eq 'sha1' }
+    end
+
+    context 'when project with sha256 repository' do
+      let_it_be(:project_repository) { create(:project_repository, project: project, object_format: 'sha256') }
+
+      it { is_expected.to eq 'sha256' }
     end
   end
 
