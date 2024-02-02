@@ -5,7 +5,7 @@ require 'spec_helper'
 RSpec.describe BulkImports::Projects::Pipelines::PipelineSchedulesPipeline, :clean_gitlab_redis_cache, feature_category: :importers do
   let_it_be(:user) { create(:user) }
   let_it_be(:group) { create(:group) }
-  let_it_be(:project) { create(:project, group: group) }
+  let_it_be(:project) { create(:project, :repository, group: group) }
   let_it_be(:bulk_import) { create(:bulk_import, user: user) }
   let_it_be(:entity) do
     create(
@@ -22,13 +22,14 @@ RSpec.describe BulkImports::Projects::Pipelines::PipelineSchedulesPipeline, :cle
   let_it_be(:tracker) { create(:bulk_import_tracker, entity: entity) }
   let_it_be(:context) { BulkImports::Pipeline::Context.new(tracker) }
 
+  let(:repository) { project.repository }
   let(:schedule_attributes) { {} }
   let(:schedule) do
     {
       'description' => 'test pipeline schedule',
       'cron' => '1 1 1 1 1',
       'cron_timezone' => 'UTC',
-      'ref' => 'testref',
+      'ref' => "#{Gitlab::Git::BRANCH_REF_PREFIX}testref",
       'created_at' => '2016-06-13T15:02:47.967Z',
       'updated_at' => '2016-06-14T15:02:47.967Z'
     }.merge(schedule_attributes)
@@ -38,6 +39,7 @@ RSpec.describe BulkImports::Projects::Pipelines::PipelineSchedulesPipeline, :cle
 
   before do
     group.add_owner(user)
+    repository.add_branch(project.creator, 'testref', 'master')
 
     allow_next_instance_of(BulkImports::Common::Extractors::NdjsonExtractor) do |extractor|
       allow(extractor).to receive(:extract).and_return(BulkImports::Pipeline::ExtractedData.new(data: [schedule]))

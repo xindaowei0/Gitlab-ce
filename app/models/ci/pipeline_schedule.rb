@@ -9,6 +9,10 @@ module Ci
     include Limitable
     include EachBatch
     include BatchNullifyDependentAssociations
+    include Gitlab::Utils::StrongMemoize
+
+    VALID_REF_REGEX = %r{(#{Gitlab::Git::TAG_REF_PREFIX}|#{Gitlab::Git::BRANCH_REF_PREFIX}).+}
+    INVALID_REF_MESSAGE = 'is invalid'
 
     self.limit_name = 'ci_pipeline_schedules'
     self.limit_scope = :project
@@ -21,9 +25,11 @@ module Ci
 
     validates :cron, unless: :importing?, cron: true, presence: { unless: :importing? }
     validates :cron_timezone, cron_timezone: true, presence: { unless: :importing? }
-    validates :ref, presence: { unless: :importing? }
+    validates :ref, presence: { unless: :importing? },
+      format: { with: VALID_REF_REGEX, allow_nil: true, message: INVALID_REF_MESSAGE }
     validates :description, presence: true
     validates :variables, nested_attributes_duplicates: true
+    validate :ensure_branch_or_tag_ref
 
     strip_attributes! :cron
 
@@ -32,6 +38,8 @@ module Ci
     scope :preloaded, -> { preload(:owner, project: [:route]) }
     scope :owned_by, ->(user) { where(owner: user) }
     scope :for_project, ->(project_id) { where(project_id: project_id) }
+
+    before_validation :expand_short_ref
 
     accepts_nested_attributes_for :variables, allow_destroy: true
 
@@ -82,6 +90,40 @@ module Ci
 
     def worker_cron_expression
       Settings.cron_jobs['pipeline_schedule_worker']['cron']
+    end
+
+    def expand_short_ref
+      return unless ref.present? && !VALID_REF_REGEX.match?(ref)
+      return if ambiguous_ref?
+
+      # In case the ref doesn't exist default to the initial value
+      self.ref = project.repository.expand_ref(ref) || ref
+    end
+
+    # The only cases where the short_ref reaches the validation level is
+    # when the ref is ambiguous or when the ref doesn't exist
+    # and we finally check if the ref exists (if it's a full ref)
+    def ensure_branch_or_tag_ref
+      return unless ref.present?
+
+      if (VALID_REF_REGEX.match?(ref) && !project.repository.ref_exists?(ref)) ||
+          (!VALID_REF_REGEX.match?(ref) && !ambiguous_ref?)
+        errors.add(:ref, 'is not a branch or tag')
+      elsif !VALID_REF_REGEX.match?(ref) && ambiguous_ref?
+        errors.add(:ref, 'is ambiguous')
+      end
+    end
+
+    # This method doesn't support full refs
+    def branch_or_tag_ref?
+      project.repository.branch_exists?(ref) ||
+        project.repository.tag_exists?(ref)
+    end
+
+    def ambiguous_ref?
+      strong_memoize_with(:ambiguous_ref, ref) do
+        project.repository.ambiguous_ref?(ref)
+      end
     end
 
     # Using destroy instead of before_destroy as we want nullify_dependent_associations_in_batches

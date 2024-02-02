@@ -40,7 +40,6 @@ class Repository
   delegate_missing_to :raw_repository
 
   CreateTreeError = Class.new(StandardError)
-  AmbiguousRefError = Class.new(StandardError)
 
   # Methods that cache data from the Git repository.
   #
