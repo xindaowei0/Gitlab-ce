@@ -30185,7 +30185,7 @@ msgstr ""
 msgid "MemberRole|Failed to create role."
 msgstr ""
 
-msgid "MemberRole|Failed to create role: %{message}"
+msgid "MemberRole|Failed to create role: %{error}"
 msgstr ""
 
 msgid "MemberRole|Failed to delete role."
@@ -54815,6 +54815,9 @@ msgstr ""
 msgid "Vulnerability|%{scannerName} (version %{scannerVersion})"
 msgstr ""
 
+msgid "Vulnerability|A solution is available for this vulnerability"
+msgstr ""
+
 msgid "Vulnerability|Activity"
 msgstr ""
 
@@ -54870,6 +54873,9 @@ msgid "Vulnerability|Crash type"
 msgstr ""
 
 msgid "Vulnerability|Crash type:"
+msgstr ""
+
+msgid "Vulnerability|Create a merge request to implement this solution, or download and apply the patch manually."
 msgstr ""
 
 msgid "Vulnerability|Description"
