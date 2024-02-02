@@ -40,8 +40,11 @@ module ProtectedRefAccess
     scope :developer, -> { where(access_level: Gitlab::Access::DEVELOPER) }
     scope :for_role, -> {
       if non_role_types.present?
-        where.missing(*non_role_types)
-          .allow_cross_joins_across_databases(url: "https://gitlab.com/gitlab-org/gitlab/-/issues/417457")
+        non_role_query = non_role_types.each_with_object({}) do |non_role_type, hash|
+          hash["#{non_role_type}_id"] = nil
+        end
+
+        where(**non_role_query)
       else
         all
       end
