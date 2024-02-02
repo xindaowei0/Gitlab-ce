@@ -289,7 +289,7 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
           "data-track-label": id,
           "data-track-action": "click_link",
           "data-track-property": "nav_create_menu",
-          "data-testid": 'create_menu_item',
+          "data-testid": "create-menu-item",
           "data-qa-create-menu-item": id
         }
       }
@@ -321,7 +321,7 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
           "data-track-label": id,
           "data-track-action": "click_link",
           "data-track-property": "nav_create_menu",
-          "data-testid": 'create_menu_item',
+          "data-testid": "create-menu-item",
           "data-qa-create-menu-item": id
         }
       }

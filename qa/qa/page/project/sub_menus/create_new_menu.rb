@@ -17,25 +17,25 @@ module QA
 
           def go_to_new_issue
             within_new_item_menu do
-              click_element(:create_menu_item, create_menu_item: 'new_issue')
+              click_element('create-menu-item', create_menu_item: 'new_issue')
             end
           end
 
           def go_to_new_merge_request
             within_new_item_menu do
-              click_element(:create_menu_item, create_menu_item: 'new_mr')
+              click_element('create-menu-item', create_menu_item: 'new_mr')
             end
           end
 
           def go_to_new_project_snippet
             within_new_item_menu do
-              click_element(:create_menu_item, create_menu_item: 'new_snippet')
+              click_element('create-menu-item', create_menu_item: 'new_snippet')
             end
           end
 
           def go_to_invite_members
             within_new_item_menu do
-              click_element(:create_menu_item, create_menu_item: 'invite')
+              click_element('create-menu-item', create_menu_item: 'invite')
             end
           end
         end

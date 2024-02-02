@@ -12,7 +12,7 @@ module QA
           view 'app/assets/javascripts/packages_and_registries/container_registry/explorer/components/details_page/tags_list_row.vue' do
             element 'additional-actions'
             element 'single-delete-button'
-            element :name
+            element 'name'
           end
 
           def has_registry_repository?(name)
@@ -24,11 +24,11 @@ module QA
           end
 
           def has_tag?(tag_name)
-            has_element?(:name, text: tag_name)
+            has_element?('name', text: tag_name)
           end
 
           def has_no_tag?(tag_name)
-            has_no_element?(:name, text: tag_name)
+            has_no_element?('name', text: tag_name)
           end
 
           def click_delete

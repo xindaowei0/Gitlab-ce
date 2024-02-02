@@ -12,12 +12,12 @@ RSpec.describe QA::Page::Base do
     subject do
       Class.new(described_class) do
         view 'path/to/some/view.html.haml' do
-          element :something, 'string pattern'
-          element :something_else, /regexp pattern/
+          element 'something', 'string pattern'
+          element 'something-else', /regexp pattern/
         end
 
         view 'path/to/some/_partial.html.haml' do
-          element :another_element, 'string pattern'
+          element 'another-element', 'string pattern'
         end
       end
     end
@@ -31,7 +31,7 @@ RSpec.describe QA::Page::Base do
       expect(subject.elements.size).to eq 3
       expect(subject.elements).to all(be_an_instance_of(QA::Page::Element))
       expect(subject.elements.map(&:name))
-        .to eq [:something, :something_else, :another_element]
+        .to eq %w[something something-else another-element]
     end
   end
 
@@ -114,8 +114,8 @@ RSpec.describe QA::Page::Base do
     subject do
       Class.new(described_class) do
         view 'path/to/some/view.html.haml' do
-          element :something, required: true
-          element :something_else
+          element 'something', required: true
+          element 'something-else'
         end
       end
     end
@@ -169,8 +169,8 @@ RSpec.describe QA::Page::Base do
         subject do
           Class.new(described_class) do
             view 'path/to/some/view.html.haml' do
-              element :something
-              element :something_else
+              element 'something'
+              element 'something-else'
             end
           end
         end

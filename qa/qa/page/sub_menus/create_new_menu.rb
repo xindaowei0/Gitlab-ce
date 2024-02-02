@@ -13,32 +13,32 @@ module QA
             include QA::Page::SubMenus::Common
 
             view 'app/helpers/sidebars_helper.rb' do
-              element :create_menu_item
+              element 'create-menu-item'
             end
           end
         end
 
         def go_to_create_project
           within_new_item_menu do
-            click_element(:create_menu_item, create_menu_item: 'general_new_project')
+            click_element('create-menu-item', create_menu_item: 'general_new_project')
           end
         end
 
         def go_to_create_snippet
           within_new_item_menu do
-            click_element(:create_menu_item, create_menu_item: 'general_new_snippet')
+            click_element('create-menu-item', create_menu_item: 'general_new_snippet')
           end
         end
 
         def go_to_create_group
           within_new_item_menu do
-            click_element(:create_menu_item, create_menu_item: 'general_new_group')
+            click_element('create-menu-item', create_menu_item: 'general_new_group')
           end
         end
 
         def go_to_create_organization
           within_new_item_menu do
-            click_element(:create_menu_item, create_menu_item: 'general_new_organization')
+            click_element('create-menu-item', create_menu_item: 'general_new_organization')
           end
         end
       end
