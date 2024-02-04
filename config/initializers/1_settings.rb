@@ -2,6 +2,7 @@
 
 require_relative '../settings'
 require_relative '../object_store_settings'
+require_relative '../../ee/lib/remote_development/settings'
 require_relative '../smime_signature_settings'
 
 # Default settings
@@ -990,6 +991,13 @@ Gitlab.ee do
   Settings['zoekt'] ||= {}
   Settings.zoekt['username_file'] ||= Rails.root.join('.gitlab_zoekt_username')
   Settings.zoekt['password_file'] ||= Rails.root.join('.gitlab_zoekt_password')
+end
+
+#
+# Remote Development
+#
+Gitlab.ee do
+  RemoteDevelopment::Settings.initialize_settings(settings: Settings)
 end
 
 #
