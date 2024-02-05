@@ -3,7 +3,7 @@
 require 'spec_helper'
 
 RSpec.describe Gitlab::Ci::Pipeline::Chain::Validate::Abilities, feature_category: :continuous_integration do
-  let(:project) { create(:project, :test_repo) }
+  let(:project) { create(:project, :empty_repo) }
   let_it_be(:user) { create(:user) }
 
   let(:pipeline) do

@@ -316,7 +316,7 @@ FactoryBot.define do
 
     # Test repository - https://gitlab.com/gitlab-org/gitlab-test
     trait :repository do
-      test_repo
+      empty_repo
 
       transient do
         create_templates { nil }
@@ -455,15 +455,6 @@ FactoryBot.define do
 
     trait :read_only do
       repository_read_only { true }
-    end
-
-    trait :test_repo do
-      after :create do |project|
-        # There are various tests that rely on there being no repository cache.
-        # Using raw avoids caching.
-        repo = Gitlab::GlRepository::PROJECT.repository_for(project).raw
-        repo.create_from_bundle(TestEnv.factory_repo_bundle_path)
-      end
     end
 
     trait :with_import_url do

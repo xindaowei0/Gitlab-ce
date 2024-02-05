@@ -338,7 +338,7 @@ RSpec.describe MergeRequestDiff, feature_category: :code_review_workflow do
     end
 
     context 'diff adds an empty file' do
-      let(:project) { create(:project, :test_repo) }
+      let(:project) { create(:project, :empty_repo) }
       let(:merge_request) do
         create(
           :merge_request,
@@ -1105,7 +1105,7 @@ RSpec.describe MergeRequestDiff, feature_category: :code_review_workflow do
     end
 
     context 'diff adding an empty file' do
-      let(:project) { create(:project, :test_repo) }
+      let(:project) { create(:project, :empty_repo) }
       let(:merge_request) do
         create(
           :merge_request,
@@ -1422,7 +1422,7 @@ RSpec.describe MergeRequestDiff, feature_category: :code_review_workflow do
   describe '#commits' do
     include ProjectForksHelper
 
-    let_it_be(:target) { create(:project, :test_repo) }
+    let_it_be(:target) { create(:project, :empty_repo) }
     let_it_be(:forked) { fork_project(target, nil, repository: true) }
     let_it_be(:mr) { create(:merge_request, source_project: forked, target_project: target) }
 

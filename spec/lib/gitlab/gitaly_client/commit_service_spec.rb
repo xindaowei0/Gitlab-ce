@@ -1101,7 +1101,7 @@ RSpec.describe Gitlab::GitalyClient::CommitService, feature_category: :gitaly do
   end
 
   describe '#raw_blame' do
-    let_it_be(:project) { create(:project, :test_repo) }
+    let_it_be(:project) { create(:project, :empty_repo) }
 
     let(:revision) { 'blame-on-renamed' }
     let(:path) { 'files/plain_text/renamed' }
@@ -1163,7 +1163,7 @@ RSpec.describe Gitlab::GitalyClient::CommitService, feature_category: :gitaly do
   end
 
   describe '#get_commit_signatures' do
-    let(:project) { create(:project, :test_repo) }
+    let(:project) { create(:project, :empty_repo) }
 
     it 'returns commit signatures for specified commit ids', :aggregate_failures do
       without_signature = "e63f41fe459e62e1228fcef60d7189127aeba95a" # has no signature

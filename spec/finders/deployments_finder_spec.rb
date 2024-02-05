@@ -77,7 +77,7 @@ RSpec.describe DeploymentsFinder, feature_category: :deployment_management do
     end
 
     context 'at project scope' do
-      let_it_be(:project) { create(:project, :public, :test_repo) }
+      let_it_be(:project) { create(:project, :public, :empty_repo) }
 
       let(:base_params) { { project: project } }
 
@@ -302,9 +302,9 @@ RSpec.describe DeploymentsFinder, feature_category: :deployment_management do
       let_it_be(:group) { create(:group) }
       let_it_be(:subgroup) { create(:group, parent: group) }
 
-      let_it_be(:group_project_1) { create(:project, :public, :test_repo, group: group) }
-      let_it_be(:group_project_2) { create(:project, :public, :test_repo, group: group) }
-      let_it_be(:subgroup_project_1) { create(:project, :public, :test_repo, group: subgroup) }
+      let_it_be(:group_project_1) { create(:project, :public, :empty_repo, group: group) }
+      let_it_be(:group_project_2) { create(:project, :public, :empty_repo, group: group) }
+      let_it_be(:subgroup_project_1) { create(:project, :public, :empty_repo, group: subgroup) }
 
       let(:base_params) { { group: group } }
 

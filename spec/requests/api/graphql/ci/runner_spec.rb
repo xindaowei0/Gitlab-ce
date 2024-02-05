@@ -735,7 +735,7 @@ RSpec.describe 'Query.runner(id)', :freeze_time, feature_category: :fleet_visibi
   end
 
   describe 'for multiple runners' do
-    let_it_be(:project2) { create(:project, :test_repo) }
+    let_it_be(:project2) { create(:project, :empty_repo) }
     let_it_be(:project_runner1) { create(:ci_runner, :project, projects: [project1, project2], description: 'Runner 1') }
     let_it_be(:project_runner2) { create(:ci_runner, :project, projects: [], description: 'Runner 2') }
 

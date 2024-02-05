@@ -5,7 +5,7 @@ require 'spec_helper'
 RSpec.describe 'ConfigureSecretDetection', feature_category: :secret_detection do
   include GraphqlHelpers
 
-  let_it_be(:project) { create(:project, :test_repo) }
+  let_it_be(:project) { create(:project, :empty_repo) }
 
   let(:variables) { { project_path: project.full_path } }
   let(:mutation) { graphql_mutation(:configure_secret_detection, variables) }

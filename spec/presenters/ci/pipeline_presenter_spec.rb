@@ -6,7 +6,7 @@ RSpec.describe Ci::PipelinePresenter do
   include Gitlab::Routing
 
   let_it_be(:user) { create(:user) }
-  let_it_be_with_reload(:project) { create(:project, :test_repo) }
+  let_it_be_with_reload(:project) { create(:project, :empty_repo) }
   let_it_be_with_reload(:pipeline) { create(:ci_pipeline, project: project) }
 
   let(:current_user) { user }

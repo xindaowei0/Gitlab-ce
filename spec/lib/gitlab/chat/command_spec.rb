@@ -40,7 +40,7 @@ RSpec.describe Gitlab::Chat::Command do
   end
 
   describe '#create_pipeline' do
-    let(:project) { create(:project, :test_repo) }
+    let(:project) { create(:project, :empty_repo) }
     let(:pipeline) { command.create_pipeline }
 
     before do

@@ -131,7 +131,7 @@ RSpec.describe Integrations::Test::ProjectService, feature_category: :integratio
       end
 
       context 'deployment' do
-        let_it_be(:project) { create(:project, :test_repo) }
+        let_it_be(:project) { create(:project, :empty_repo) }
 
         let(:deployment) { build(:deployment) }
         let(:event) { 'deployment' }
