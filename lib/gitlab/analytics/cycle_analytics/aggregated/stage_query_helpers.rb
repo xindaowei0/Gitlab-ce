@@ -20,10 +20,7 @@ module Gitlab
                 query.model.arel_table[:start_event_timestamp]
               )
             else
-              Arel::Nodes::Subtraction.new(
-                query.model.arel_table[:end_event_timestamp],
-                query.model.arel_table[:start_event_timestamp]
-              )
+              calculate_duration
             end
           end
 
@@ -33,6 +30,20 @@ module Gitlab
 
           def duration_in_seconds(duration_expression = duration)
             Arel::Nodes::NamedFunction.new('CAST', [Arel::Nodes::Extract.new(duration_expression, :epoch).as('double precision')])
+          end
+
+          private
+
+          def calculate_duration
+            if Feature.enabled?(:vsa_duration_from_db, type: :gitlab_com_derisk)
+              column = "#{query.model.table_name}.duration_in_milliseconds / 1000.0 || ' seconds'"
+              Arel::Nodes::NamedFunction.new('CAST', [Arel.sql("(#{column}) as interval")])
+            else
+              Arel::Nodes::Subtraction.new(
+                query.model.arel_table[:end_event_timestamp],
+                query.model.arel_table[:start_event_timestamp]
+              )
+            end
           end
         end
       end

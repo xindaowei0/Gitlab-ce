@@ -42,7 +42,6 @@ module Gitlab
               # InOperatorOptimization::QueryBuilder only columns
               # used in ORDER BY statement would be selected by Arel.star operation
               selections = [stage_event_model.arel_table[Arel.star]]
-              selections << duration_in_seconds.as('total_time') if params[:sort] != :duration # duration sorting already exposes this data
 
               records = limited_query.select(*selections)
 
@@ -53,11 +52,17 @@ module Gitlab
 
               issuables_and_records.map do |issuable, record|
                 project = issuable.project
+                # Temporary until the vsa_duration_from_db feature flag is cleaned up. After that
+                # we can use the duration_in_milliseconds attribute.
+                #
+                # - total_time attribute: calculated from end_event_timestamp - start_event_timestamp
+                # - duration_in_milliseconds: newly introduced column in the table
+                total_time = record.has_attribute?(:duration_in_milliseconds) ? record[:duration_in_milliseconds] : record[:total_time]
                 attributes = issuable.attributes.merge({
                   project_path: project.path,
                   namespace_path: project.namespace.route.path,
                   author: issuable.author,
-                  total_time: record.total_time,
+                  total_time: total_time,
                   start_event_timestamp: record.start_event_timestamp,
                   end_event_timestamp: record.end_event_timestamp
                 })
