@@ -118,7 +118,7 @@ RSpec.describe 'Triggers', :js, feature_category: :continuous_integration do
         end
 
         aggregate_failures 'trigger is removed' do
-          expect(page.find('[data-testid="alert-info"]')).to have_content 'Trigger removed'
+          expect(page.find('[data-testid="alert-info"]')).to have_content 'Trigger token removed'
           expect(page).to have_css('[data-testid="no_triggers_content"]')
         end
       end
