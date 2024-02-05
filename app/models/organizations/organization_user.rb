@@ -44,5 +44,10 @@ module Organizations
         :default
       end
     end
+
+    def self.create_organization_record_for(user_id, organization_id)
+      # leverage default db setting for access_level
+      find_or_create_by(user_id: user_id, organization_id: organization_id)
+    end
   end
 end
