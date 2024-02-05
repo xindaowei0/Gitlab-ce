@@ -1088,7 +1088,6 @@ Style/InlineDisableAnnotation:
     - 'app/workers/wikis/git_garbage_collect_worker.rb'
     - 'app/workers/x509_issuer_crl_check_worker.rb'
     - 'config/application.rb'
-    - 'config/initializers/00_deprecations.rb'
     - 'config/initializers/01_secret_token.rb'
     - 'config/initializers/0_inject_enterprise_edition_module.rb'
     - 'config/initializers/0_postgresql_types.rb'

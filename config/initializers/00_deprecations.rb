@@ -19,7 +19,7 @@ else
   ActiveSupport::Deprecation.silenced = false
   ActiveSupport::Deprecation.behavior = [:stderr, :notify]
 
-  # rubocop:disable Lint/RaiseException
+  # rubocop:disable Lint/RaiseException -- See comment below
   # Raising an `Exception` instead of `DeprecationException` or `StandardError`
   # increases the probability that this exception is not caught in application
   # code.
@@ -27,6 +27,11 @@ else
   # rubocop:enable Lint/RaiseException
 
   ActiveSupport::Deprecation.disallowed_behavior = [:stderr, raise_exception]
+
+  common_warnings = [
+    # https://gitlab.com/gitlab-org/gitlab/-/issues/440413
+    /The asset .* is not present in the asset pipeline/
+  ]
 
   rails7_deprecation_warnings = [
     # https://gitlab.com/gitlab-org/gitlab/-/issues/366910
@@ -53,7 +58,11 @@ else
     # https://gitlab.com/gitlab-org/gitlab/-/issues/408988
     /Setting a slot with `#\w+` is deprecated and will be removed from ViewComponent 3.0.0/
   ]
-  ActiveSupport::Deprecation.disallowed_warnings = rails7_deprecation_warnings + view_component_3_warnings
+
+  ActiveSupport::Deprecation.disallowed_warnings = \
+    common_warnings +
+    rails7_deprecation_warnings +
+    view_component_3_warnings
 end
 
 unless ActiveSupport::Deprecation.silenced
