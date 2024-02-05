@@ -234,6 +234,13 @@ curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" \
 
 ### Within a project
 
+> - Keyset pagination [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/432470) in GitLab 16.9 [with a flag](../user/feature_flags.md) named `use_registry_api_to_list_tags`. Disabled by default.
+
+FLAG:
+On self-managed GitLab, by default keyset pagination is not available. To make it available,
+an administrator can [enable the feature flag](../user/feature_flags.md) named `use_registry_api_to_list_tags`.
+On GitLab.com, this feature is not available.
+
 Get a list of tags for given registry repository.
 
 ```plaintext

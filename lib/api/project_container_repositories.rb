@@ -71,6 +71,7 @@ module API
         detail 'This feature was introduced in GitLab 11.8.'
         success Entities::ContainerRegistry::Tag
         failure [
+          { code: 400, message: 'Bad Request' },
           { code: 401, message: 'Unauthorized' },
           { code: 404, message: 'Not Found' }
         ]
@@ -81,13 +82,40 @@ module API
         requires :repository_id, type: Integer, desc: 'The ID of the repository'
         use :pagination
       end
+
       get ':id/registry/repositories/:repository_id/tags', requirements: REPOSITORY_ENDPOINT_REQUIREMENTS do
         authorize_read_container_image!
 
-        tags = Kaminari.paginate_array(repository.tags)
-        track_package_event('list_tags', :container, project: user_project, namespace: user_project.namespace)
+        if params[:pagination] == 'keyset'
+          next status :bad_request unless repository.migrated? &&
+            Feature.enabled?(:use_registry_api_to_list_tags, repository.project, type: :gitlab_com_derisk)
 
-        present paginate(tags), with: Entities::ContainerRegistry::Tag
+          per_page_param = params[:per_page] || 20
+          sort_param = params[:sort] == 'desc' ? '-name' : 'name'
+
+          response = repository.tags_page(page_size: per_page_param, sort: sort_param, last: params[:last])
+
+          next_link_uri = response.dig(:pagination, :next, :uri)
+          if next_link_uri.present?
+            parsed_params = Rack::Utils.parse_query(next_link_uri.query)
+
+            next_params = {}
+            next_params[:per_page] = parsed_params["n"] if parsed_params["n"]
+            next_params[:last] = parsed_params["last"] if parsed_params["last"]
+            next_params[:sort] = parsed_params["sort"] == '-name' ? 'desc' : 'asc'
+
+            Gitlab::Pagination::Keyset::HeaderBuilder
+            .new(self)
+            .add_next_page_header(next_params)
+          end
+
+          present response[:tags], with: Entities::ContainerRegistry::Tag
+        else
+          tags = Kaminari.paginate_array(repository.tags)
+          track_package_event('list_tags', :container, project: user_project, namespace: user_project.namespace)
+
+          present paginate(tags), with: Entities::ContainerRegistry::Tag
+        end
       end
 
       desc 'Delete repository tags (in bulk)' do
