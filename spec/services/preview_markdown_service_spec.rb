@@ -3,13 +3,16 @@
 require 'spec_helper'
 
 RSpec.describe PreviewMarkdownService, feature_category: :team_planning do
-  let_it_be_with_reload(:project) { create(:project, :repository) }
-  let_it_be(:developer) { create(:user).tap { |u| project.add_developer(u) } }
-  let(:user) { developer }
-  let(:service) { described_class.new(container: project, current_user: user, params: params) }
+  let(:user) { create(:user) }
+  let(:project) { create(:project, :repository) }
+
+  before do
+    project.add_developer(user)
+  end
 
   describe 'user references' do
     let(:params) { { text: "Take a look #{user.to_reference}" } }
+    let(:service) { described_class.new(project, user, params) }
 
     it 'returns users referenced in text' do
       result = service.execute
@@ -31,6 +34,8 @@ RSpec.describe PreviewMarkdownService, feature_category: :team_planning do
         target_id: merge_request.iid
       )
     end
+
+    let(:service) { described_class.new(project, user, params) }
 
     context 'when preview markdown param is present' do
       let(:path) { "files/ruby/popen.rb" }
@@ -67,7 +72,12 @@ RSpec.describe PreviewMarkdownService, feature_category: :team_planning do
       end
 
       context 'when user is not authorized' do
-        let(:user) { create(:user).tap { |u| project.add_guest(u) } }
+        let(:another_user) { create(:user) }
+        let(:service) { described_class.new(project, another_user, params) }
+
+        before do
+          project.add_guest(another_user)
+        end
 
         it 'returns no suggestions' do
           result = service.execute
@@ -102,6 +112,8 @@ RSpec.describe PreviewMarkdownService, feature_category: :team_planning do
       }
     end
 
+    let(:service) { described_class.new(project, user, params) }
+
     it 'removes quick actions from text' do
       result = service.execute
 
@@ -133,6 +145,8 @@ RSpec.describe PreviewMarkdownService, feature_category: :team_planning do
       }
     end
 
+    let(:service) { described_class.new(project, user, params) }
+
     it 'removes quick actions from text' do
       result = service.execute
 
@@ -147,6 +161,7 @@ RSpec.describe PreviewMarkdownService, feature_category: :team_planning do
   end
 
   context 'commit description' do
+    let(:project) { create(:project, :repository) }
     let(:commit) { project.commit }
     let(:params) do
       {
@@ -155,6 +170,8 @@ RSpec.describe PreviewMarkdownService, feature_category: :team_planning do
         target_id: commit.id
       }
     end
+
+    let(:service) { described_class.new(project, user, params) }
 
     it 'removes quick actions from text' do
       result = service.execute
@@ -179,6 +196,8 @@ RSpec.describe PreviewMarkdownService, feature_category: :team_planning do
       }
     end
 
+    let(:service) { described_class.new(project, user, params) }
+
     it 'renders quick actions on multiple lines' do
       result = service.execute
 
@@ -197,7 +216,7 @@ RSpec.describe PreviewMarkdownService, feature_category: :team_planning do
       }
     end
 
-    let(:result) { service.execute }
+    let(:result) { described_class.new(project, user, params).execute }
 
     it 'renders the quick action preview' do
       expect(result[:commands]).to eq "Changes the title to \"new title\"."

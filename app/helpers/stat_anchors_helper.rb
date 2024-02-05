@@ -29,7 +29,7 @@ module StatAnchorsHelper
     elsif anchor.is_link
       'stat-link'
     else
-      button_attribute(anchor)
+      "gl-button btn #{button_attribute(anchor)}"
     end
   end
 end

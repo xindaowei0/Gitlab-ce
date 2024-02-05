@@ -1,6 +1,6 @@
 <script>
 import { GlCollapsibleListbox } from '@gitlab/ui';
-import { debounce, isNull } from 'lodash';
+import { debounce } from 'lodash';
 
 import { __, s__ } from '~/locale';
 import { createAlert } from '~/alert';
@@ -33,13 +33,7 @@ export default {
     },
     selected: {
       type: String,
-      required: false,
-      default: null,
-    },
-    toggleText: {
-      type: String,
-      required: false,
-      default: null,
+      required: true,
     },
     userNamespace: {
       type: String,
@@ -88,11 +82,7 @@ export default {
       );
     },
 
-    listboxToggleText() {
-      if (isNull(this.selected)) {
-        return this.toggleText;
-      }
-
+    toggleText() {
       return truncate(this.selected, this.$options.MAX_IMPORT_TARGET_LENGTH);
     },
 
@@ -156,7 +146,7 @@ export default {
     :items="items"
     :disabled="disabled"
     :selected="selected"
-    :toggle-text="listboxToggleText"
+    :toggle-text="toggleText"
     searchable
     fluid-width
     toggle-class="gl-rounded-top-right-none! gl-rounded-bottom-right-none!"

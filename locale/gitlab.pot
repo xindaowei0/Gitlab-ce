@@ -6222,11 +6222,6 @@ msgstr ""
 msgid "Approval rejected."
 msgstr ""
 
-msgid "Approval required"
-msgid_plural "Approvals required"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "Approval rules"
 msgstr ""
 
@@ -6304,6 +6299,9 @@ msgstr ""
 msgid "ApprovalRule|More than"
 msgstr ""
 
+msgid "ApprovalRule|Name"
+msgstr ""
+
 msgid "ApprovalRule|Need triage"
 msgstr ""
 
@@ -6320,9 +6318,6 @@ msgid "ApprovalRule|Reduce your time to merge."
 msgstr ""
 
 msgid "ApprovalRule|Resolved"
-msgstr ""
-
-msgid "ApprovalRule|Rule"
 msgstr ""
 
 msgid "ApprovalRule|Rule name"
@@ -8580,6 +8575,9 @@ msgstr ""
 msgid "Bot"
 msgstr ""
 
+msgid "Bot comments"
+msgstr ""
+
 msgid "Both SSH and HTTP(S)"
 msgstr ""
 
@@ -9123,6 +9121,12 @@ msgstr ""
 msgid "Browse templates"
 msgstr ""
 
+msgid "Bugs created per month by Priority"
+msgstr ""
+
+msgid "Bugs created per month by Severity"
+msgstr ""
+
 msgid "Build cannot be erased"
 msgstr ""
 
@@ -9255,16 +9259,10 @@ msgstr ""
 msgid "BulkImport|Path of the new group."
 msgstr ""
 
-msgid "BulkImport|Please select a parent group."
-msgstr ""
-
 msgid "BulkImport|Project import history"
 msgstr ""
 
 msgid "BulkImport|Re-import creates a new group. It does not sync with the existing group."
-msgstr ""
-
-msgid "BulkImport|Select parent group"
 msgstr ""
 
 msgid "BulkImport|Showing %{start}-%{end} of %{total}"
@@ -10537,6 +10535,9 @@ msgid "CiCatalog|No release available"
 msgstr ""
 
 msgid "CiCatalog|No result found"
+msgstr ""
+
+msgid "CiCatalog|Page %{currentPage} of %{totalPage}"
 msgstr ""
 
 msgid "CiCatalog|Readme"
@@ -12409,12 +12410,6 @@ msgid "Commenting on this line is not supported"
 msgstr ""
 
 msgid "Comments"
-msgstr ""
-
-msgid "Comments (from bots)"
-msgstr ""
-
-msgid "Comments (from users)"
 msgstr ""
 
 msgid "Commit"
@@ -14543,6 +14538,9 @@ msgstr ""
 msgid "Create and enforce custom CI jobs and scripts using this new policy action. %{link_start}Learn more%{link_end}."
 msgstr ""
 
+msgid "Create and provide your GitHub %{link_start}Personal Access Token%{link_end}. You will need to select the %{code_open}repo%{code_close} scope, so we can display a list of your public and private repositories which are available to import."
+msgstr ""
+
 msgid "Create branch"
 msgstr ""
 
@@ -14697,9 +14695,6 @@ msgid "CreateGitTag|Add a message to the tag. Leaving this blank creates a light
 msgstr ""
 
 msgid "CreateGitTag|Set tag message"
-msgstr ""
-
-msgid "CreateGroup|You can't create a group in a different organization than the parent group."
 msgstr ""
 
 msgid "CreateGroup|You don't have permission to create a group in the provided organization."
@@ -15023,9 +15018,6 @@ msgstr ""
 msgid "Crm|Contact has been updated."
 msgstr ""
 
-msgid "Crm|Contacts"
-msgstr ""
-
 msgid "Crm|Customer relations contacts"
 msgstr ""
 
@@ -15063,9 +15055,6 @@ msgid "Crm|Organization has been added."
 msgstr ""
 
 msgid "Crm|Organization has been updated."
-msgstr ""
-
-msgid "Crm|Organizations"
 msgstr ""
 
 msgid "Cron time zone"
@@ -15197,7 +15186,13 @@ msgstr ""
 msgid "Custom range"
 msgstr ""
 
+msgid "Customer contacts"
+msgstr ""
+
 msgid "Customer experience improvement and third-party offers"
+msgstr ""
+
+msgid "Customer organizations"
 msgstr ""
 
 msgid "Customer relations"
@@ -18120,9 +18115,6 @@ msgstr ""
 msgid "Display blame info"
 msgstr ""
 
-msgid "Display by"
-msgstr ""
-
 msgid "Display milestones"
 msgstr ""
 
@@ -19540,9 +19532,6 @@ msgid "Epic details"
 msgstr ""
 
 msgid "Epic events"
-msgstr ""
-
-msgid "Epic issue not found for given params"
 msgstr ""
 
 msgid "Epic not found for given params"
@@ -21190,6 +21179,9 @@ msgstr ""
 msgid "Filter activity"
 msgstr ""
 
+msgid "Filter by"
+msgstr ""
+
 msgid "Filter by %{page_context_word} that are currently open."
 msgstr ""
 
@@ -22651,15 +22643,6 @@ msgstr ""
 msgid "Gitea import"
 msgstr ""
 
-msgid "GithubImporter|%{code_start}repo%{code_end}: Used to display a list of your public and private repositories that are available to connect to."
-msgstr ""
-
-msgid "GithubImporter|%{code_start}repo%{code_end}: Used to display a list of your public and private repositories that are available to import from."
-msgstr ""
-
-msgid "GithubImporter|%{code_start}repo.org%{code_end} (optional): Used to import collaborators from GitHub repositories."
-msgstr ""
-
 msgid "GithubImporter|%{noteable_type} comment %{note_id}"
 msgstr ""
 
@@ -22733,15 +22716,6 @@ msgid "GithubImporter|Release attachments"
 msgstr ""
 
 msgid "GithubImporter|Your import of GitHub gists into GitLab snippets is complete."
-msgstr ""
-
-msgid "GithubImport|Create and provide your GitHub %{link_start}personal access token%{link_end}. You must select the following scopes:"
-msgstr ""
-
-msgid "GithubImport|To connect to GitHub repositories, you must first authorize GitLab to access your GitHub repositories."
-msgstr ""
-
-msgid "GithubImport|To import GitHub repositories, you must first authorize GitLab to access your GitHub repositories."
 msgstr ""
 
 msgid "GithubIntegration|Create a %{token_link_start}personal access token%{token_link_end} with %{status_html} access granted and paste it here."
@@ -23164,24 +23138,7 @@ msgstr ""
 msgid "Google Play service account key."
 msgstr ""
 
-msgid "GoogleArtifactRegistry|%d more tag"
-msgid_plural "GoogleArtifactRegistry|%d more tags"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "GoogleArtifactRegistry|An error occurred while fetching the artifacts."
-msgstr ""
-
-msgid "GoogleArtifactRegistry|Configure in settings"
-msgstr ""
-
-msgid "GoogleArtifactRegistry|Copy image name"
-msgstr ""
-
-msgid "GoogleArtifactRegistry|Created"
-msgstr ""
-
-msgid "GoogleArtifactRegistry|Name"
 msgstr ""
 
 msgid "GoogleArtifactRegistry|Open in Google Cloud"
@@ -23191,12 +23148,6 @@ msgid "GoogleArtifactRegistry|Project ID"
 msgstr ""
 
 msgid "GoogleArtifactRegistry|Repository name"
-msgstr ""
-
-msgid "GoogleArtifactRegistry|Tags"
-msgstr ""
-
-msgid "GoogleArtifactRegistry|Updated"
 msgstr ""
 
 msgid "GoogleCloudPlatformService|Connect Google Cloud Artifact Registry to GitLab."
@@ -26142,9 +26093,6 @@ msgstr ""
 msgid "Insufficient permissions for dast_configuration keyword"
 msgstr ""
 
-msgid "Insufficient permissions to update relation"
-msgstr ""
-
 msgid "Integration"
 msgstr ""
 
@@ -26934,9 +26882,6 @@ msgid "Issue boards"
 msgstr ""
 
 msgid "Issue cannot be found."
-msgstr ""
-
-msgid "Issue count"
 msgstr ""
 
 msgid "Issue created from vulnerability %{vulnerability_link}"
@@ -30219,10 +30164,13 @@ msgstr ""
 msgid "MemberRole|Create new role"
 msgstr ""
 
-msgid "MemberRole|Custom role"
+msgid "MemberRole|Custom permissions:"
 msgstr ""
 
 msgid "MemberRole|Custom roles"
+msgstr ""
+
+msgid "MemberRole|Custom roles based on %{accessLevel}"
 msgstr ""
 
 msgid "MemberRole|Delete role"
@@ -30237,7 +30185,7 @@ msgstr ""
 msgid "MemberRole|Failed to create role."
 msgstr ""
 
-msgid "MemberRole|Failed to create role: %{error}"
+msgid "MemberRole|Failed to create role: %{message}"
 msgstr ""
 
 msgid "MemberRole|Failed to delete role."
@@ -31847,6 +31795,9 @@ msgstr ""
 msgid "Name can't be blank"
 msgstr ""
 
+msgid "Name has already been taken"
+msgstr ""
+
 msgid "Name is already taken."
 msgstr ""
 
@@ -32963,7 +32914,13 @@ msgstr ""
 msgid "Note parameters are invalid: %{errors}"
 msgstr ""
 
+msgid "Note: As an administrator you may like to configure %{github_integration_link}, which will allow login via GitHub and allow connecting repositories without generating a Personal Access Token."
+msgstr ""
+
 msgid "Note: As an administrator you may like to configure %{github_integration_link}, which will allow login via GitHub and allow importing repositories without generating a Personal Access Token."
+msgstr ""
+
+msgid "Note: Consider asking your GitLab administrator to configure %{github_integration_link}, which will allow login via GitHub and allow connecting repositories without generating a Personal Access Token."
 msgstr ""
 
 msgid "Note: Consider asking your GitLab administrator to configure %{github_integration_link}, which will allow login via GitHub and allow importing repositories without generating a Personal Access Token."
@@ -33614,48 +33571,6 @@ msgid "OWASP Top 10 2021"
 msgstr ""
 
 msgid "Object does not exist on the server or you don't have permissions to access it"
-msgstr ""
-
-msgid "ObservabilityLogs|Check again"
-msgstr ""
-
-msgid "ObservabilityLogs|Date"
-msgstr ""
-
-msgid "ObservabilityLogs|Debug"
-msgstr ""
-
-msgid "ObservabilityLogs|Error"
-msgstr ""
-
-msgid "ObservabilityLogs|Failed to load logs."
-msgstr ""
-
-msgid "ObservabilityLogs|Fatal"
-msgstr ""
-
-msgid "ObservabilityLogs|Info"
-msgstr ""
-
-msgid "ObservabilityLogs|Level"
-msgstr ""
-
-msgid "ObservabilityLogs|Logs"
-msgstr ""
-
-msgid "ObservabilityLogs|Message"
-msgstr ""
-
-msgid "ObservabilityLogs|No logs to display."
-msgstr ""
-
-msgid "ObservabilityLogs|Service"
-msgstr ""
-
-msgid "ObservabilityLogs|Trace"
-msgstr ""
-
-msgid "ObservabilityLogs|Warning"
 msgstr ""
 
 msgid "ObservabilityMetrics|Date"
@@ -35270,9 +35185,6 @@ msgid "PackageRegistry|Summary: %{summary}"
 msgstr ""
 
 msgid "PackageRegistry|Target SHA: %{sha}"
-msgstr ""
-
-msgid "PackageRegistry|Terraform module"
 msgstr ""
 
 msgid "PackageRegistry|There are no other versions of this package."
@@ -38272,9 +38184,6 @@ msgstr ""
 msgid "Project already deleted"
 msgstr ""
 
-msgid "Project already forked"
-msgstr ""
-
 msgid "Project and wiki repositories"
 msgstr ""
 
@@ -38444,6 +38353,9 @@ msgid "ProjectOverview|Star"
 msgstr ""
 
 msgid "ProjectOverview|Star toggle failed. Try again later."
+msgstr ""
+
+msgid "ProjectOverview|Starrer"
 msgstr ""
 
 msgid "ProjectOverview|Starrers"
@@ -40811,6 +40723,9 @@ msgstr ""
 msgid "Released"
 msgstr ""
 
+msgid "Released at"
+msgstr ""
+
 msgid "Released date"
 msgstr ""
 
@@ -42096,9 +42011,6 @@ msgid "Root cause analysis is a feature that analyzes your logs to determine why
 msgstr ""
 
 msgid "Ruby"
-msgstr ""
-
-msgid "Rule"
 msgstr ""
 
 msgid "Rule name is already taken."
@@ -45365,9 +45277,6 @@ msgid "SecurityReports|There was an error dismissing the vulnerability."
 msgstr ""
 
 msgid "SecurityReports|There was an error fetching the finding. Please try again."
-msgstr ""
-
-msgid "SecurityReports|There was an error fetching the finding. The security report for this pipeline may have expired. To generate a new security report, go the %{boldStart}Pipelines%{boldEnd} tab and run a pipeline."
 msgstr ""
 
 msgid "SecurityReports|There was an error reverting the dismissal."
@@ -51545,6 +51454,15 @@ msgstr ""
 msgid "To approve this merge request, please enter your password. This project requires all approvals to be authenticated."
 msgstr ""
 
+msgid "To connect GitHub repositories, you can use a %{personal_access_token_link}. When you create your Personal Access Token, you will need to select the %{code_open}repo%{code_close} scope, so we can display a list of your public and private repositories which are available to connect."
+msgstr ""
+
+msgid "To connect GitHub repositories, you first need to authorize GitLab to access the list of your GitHub repositories."
+msgstr ""
+
+msgid "To connect GitHub repositories, you first need to authorize GitLab to access the list of your GitHub repositories:"
+msgstr ""
+
 msgid "To connect an SVN repository, check out %{svn_link}."
 msgstr ""
 
@@ -52098,9 +52016,6 @@ msgstr ""
 msgid "Tracing|Error"
 msgstr ""
 
-msgid "Tracing|Error rate (%%)"
-msgstr ""
-
 msgid "Tracing|Error: Failed to load trace details. Try reloading the page."
 msgstr ""
 
@@ -52126,9 +52041,6 @@ msgid "Tracing|Operation"
 msgstr ""
 
 msgid "Tracing|Refresh the page, or edit your search filter and try again"
-msgstr ""
-
-msgid "Tracing|Request rate (req/s)"
 msgstr ""
 
 msgid "Tracing|Resource attributes"
@@ -52367,13 +52279,13 @@ msgstr ""
 msgid "Trigger token was created successfully."
 msgstr ""
 
-msgid "Trigger token was successfully updated."
-msgstr ""
-
 msgid "Trigger token:"
 msgstr ""
 
 msgid "Trigger variables"
+msgstr ""
+
+msgid "Trigger was successfully updated."
 msgstr ""
 
 msgid "Triggerer"
@@ -58071,10 +57983,19 @@ msgstr ""
 msgid "ciReport|%{danger_start}%{degradedNum} degraded%{danger_end}, %{same_start}%{sameNum} same%{same_end}, and %{success_start}%{improvedNum} improved%{success_end}"
 msgstr ""
 
+msgid "ciReport|%{degradedNum} degraded"
+msgstr ""
+
+msgid "ciReport|%{improvedNum} improved"
+msgstr ""
+
 msgid "ciReport|%{prefix} %{strong_start}%{score}%{strong_end} %{delta} %{deltaPercent} in %{path}"
 msgstr ""
 
 msgid "ciReport|%{remainingPackagesCount} more"
+msgstr ""
+
+msgid "ciReport|%{sameNum} same"
 msgstr ""
 
 msgid "ciReport|%{scanner} detected %{atleastStart}at least%{atleastEnd} %{number} new potential %{vulnStr}"
@@ -58238,6 +58159,12 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "ciReport|Load performance test metrics results are being parsed"
+msgstr ""
+
+msgid "ciReport|Load performance test metrics: "
+msgstr ""
+
+msgid "ciReport|Load performance test metrics: No changes"
 msgstr ""
 
 msgid "ciReport|Loading %{reportName} report"

@@ -77,12 +77,12 @@ export const MR_FILTER_OPTIONS = [
     ],
   },
   {
-    text: __('Comments (from bots)'),
+    text: __('Bot comments'),
     value: 'bot_comments',
     bot: true,
   },
   {
-    text: __('Comments (from users)'),
+    text: __('Comments'),
     value: 'comments',
     noteType: ['DiscussionNote', 'DiffNote'],
     individualNote: true,

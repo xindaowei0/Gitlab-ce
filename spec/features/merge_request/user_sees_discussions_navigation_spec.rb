@@ -173,9 +173,7 @@ RSpec.describe 'Merge request > User sees discussions navigation', :js, feature_
       before do
         # we can't go directly to the commits page since it doesn't load discussions
         visit project_merge_request_path(project, merge_request)
-        within '.merge-request-tabs' do
-          click_link 'Commits'
-        end
+        click_link 'Commits'
       end
 
       it_behaves_like 'a page with no code discussions'

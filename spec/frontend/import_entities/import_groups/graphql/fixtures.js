@@ -8,7 +8,7 @@ export const generateFakeEntry = ({ id, status, hasFailures = false, message, ..
   fullName: `fake_name_${id}`,
   lastImportTarget: {
     id,
-    targetNamespace: 'Commit451',
+    targetNamespace: 'root',
     newName: `group${id}`,
   },
   id,

@@ -1,5 +1,5 @@
 .whats-new-drawer {
-  box-shadow: none;
+  @include gl-shadow-none;
   overflow-y: hidden;
   width: 500px;
 

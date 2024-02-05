@@ -6,5 +6,4 @@
       = _("Enter the code from your two-factor authenticator app. If you've lost your device, you can enter one of your recovery codes.")
 
   .submit-container
-    = render Pajamas::ButtonComponent.new(type: :submit, variant: :confirm, block: true) do
-      = _("Verify code")
+    = submit_tag 'Verify code', class: 'gl-button btn btn-confirm'

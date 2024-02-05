@@ -134,8 +134,8 @@ body {
 
 .gl--flex-full {
   display: flex;
-  align-items: stretch;
-  overflow: hidden;
+  @include gl-align-items-stretch;
+  @include gl-overflow-hidden;
 }
 
 .fullscreen-layout {

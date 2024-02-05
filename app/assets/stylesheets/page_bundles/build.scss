@@ -85,7 +85,7 @@
   top: $calc-application-header-height;
 
   @include media-breakpoint-up(lg) {
-    border-left-width: 0;
+    @include gl-border-l-0;
   }
 
   &.right-sidebar-collapsed {

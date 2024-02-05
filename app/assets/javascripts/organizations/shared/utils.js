@@ -39,9 +39,10 @@ export const formatGroups = (groups) =>
 export const onPageChange = ({
   startCursor,
   endCursor,
+  hasPreviousPage,
   routeQuery: { start_cursor, end_cursor, ...routeQuery },
 }) => {
-  if (startCursor) {
+  if (startCursor && hasPreviousPage) {
     return {
       ...routeQuery,
       [QUERY_PARAM_START_CURSOR]: startCursor,

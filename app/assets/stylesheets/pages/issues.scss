@@ -135,10 +135,10 @@ ul.related-merge-requests > li gl-emoji {
 
     @include media-breakpoint-down(xs) {
       .btn.btn-confirm {
-        justify-content: flex-start;
+        @include gl-justify-content-start;
 
         &.dropdown-toggle {
-          flex-grow: 0;
+          @include gl-flex-grow-0;
         }
       }
     }

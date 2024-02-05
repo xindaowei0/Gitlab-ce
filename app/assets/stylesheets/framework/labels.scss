@@ -14,11 +14,11 @@
   // GitLab UI's label component
   .gl-label,
   .gl-label-sm {
-    vertical-align: bottom;
+    @include gl-vertical-align-bottom;
 
     &:focus:active {
-      color: inherit;
-      box-shadow: none;
+      @include gl-reset-color;
+      @include gl-shadow-none;
       outline: none;
     }
 
@@ -51,6 +51,6 @@
   }
 
   .md code {
-    vertical-align: bottom;
+    @include gl-vertical-align-bottom;
   }
 }

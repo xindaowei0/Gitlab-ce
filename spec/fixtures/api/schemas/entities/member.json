@@ -168,9 +168,6 @@
             },
             "name": {
               "type": "string"
-            },
-            "description": {
-              "type": "string"
             }
           },
           "additionalProperties": false

@@ -39,7 +39,7 @@ export default function deviseState() {
     return stateKey.shaMismatch;
   }
   if (this.autoMergeEnabled && !this.mergeError) {
-    return window.gon?.features?.mergeBlockedComponent ? null : stateKey.autoMergeEnabled;
+    return stateKey.autoMergeEnabled;
   }
   if (
     this.detailedMergeStatus === DETAILED_MERGE_STATUS.MERGEABLE ||

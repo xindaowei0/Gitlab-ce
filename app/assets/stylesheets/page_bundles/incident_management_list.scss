@@ -12,7 +12,7 @@
       color: var(--gray-500, $gray-500);
 
       > .gl-tab-counter-badge {
-        color: inherit;
+        @include gl-reset-color;
         font-size: $gl-font-size-sm;
         background-color: var(--gray-50, $gray-50);
       }
@@ -21,7 +21,7 @@
 
   @include media-breakpoint-down(xs) {
     .list-header {
-      flex-direction: column-reverse;
+      @include gl-flex-direction-column-reverse;
     }
 
     .create-incident-button {

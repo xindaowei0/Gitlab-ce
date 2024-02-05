@@ -2,7 +2,6 @@ import { GlToast } from '@gitlab/ui';
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 import createDefaultClient from '~/lib/graphql';
-import { parseBoolean } from '../lib/utils/common_utils';
 import StarCount from './components/star_count.vue';
 
 Vue.use(GlToast);
@@ -20,16 +19,17 @@ export default () => {
   }
 
   return containers.forEach((el) => {
-    const { projectId, starCount, starred, starrersPath, signInPath } = el.dataset;
+    const { containerClass, projectPath, projectId, starCount, starred, starrersPath } = el.dataset;
 
     return new Vue({
       el,
       provide: {
-        starred: parseBoolean(starred),
+        containerClass,
+        starred: starred !== undefined,
         starCount,
         projectId,
+        projectPath,
         starrersPath,
-        signInPath,
       },
       render(h) {
         return h(StarCount);

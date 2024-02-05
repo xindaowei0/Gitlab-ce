@@ -7,9 +7,7 @@ import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { TYPE_EPIC, TYPE_ISSUE, TYPE_MERGE_REQUEST, TYPE_TEST_CASE } from '~/issues/constants';
 
 import { __ } from '~/locale';
-import { keysFor, ISSUABLE_CHANGE_LABEL } from '~/behaviors/shortcuts/keybindings';
-import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
-import { sanitize } from '~/lib/dompurify';
+import { ISSUABLE_CHANGE_LABEL } from '~/behaviors/shortcuts/keybindings';
 import { issuableLabelsQueries } from '../../../queries/constants';
 import SidebarEditableItem from '../../sidebar_editable_item.vue';
 import { DEBOUNCE_DROPDOWN_DELAY, VARIANT_SIDEBAR } from './constants';
@@ -163,17 +161,10 @@ export default {
       return this.issuableSupportsLockOnMerge || this.issuable?.supportsLockOnMerge;
     },
     labelShortcutDescription() {
-      return shouldDisableShortcuts() ? null : ISSUABLE_CHANGE_LABEL.description;
+      return ISSUABLE_CHANGE_LABEL.description;
     },
     labelShortcutKey() {
-      return shouldDisableShortcuts() ? null : keysFor(ISSUABLE_CHANGE_LABEL)[0];
-    },
-    labelTooltip() {
-      const description = this.labelShortcutDescription;
-      const key = this.labelShortcutKey;
-      return shouldDisableShortcuts()
-        ? null
-        : sanitize(`${description} <kbd class="flat gl-ml-1" aria-hidden=true>${key}</kbd>`);
+      return ISSUABLE_CHANGE_LABEL.defaultKeys[0];
     },
   },
   apollo: {
@@ -391,7 +382,7 @@ export default {
       <sidebar-editable-item
         ref="editable"
         :title="__('Labels')"
-        :edit-tooltip="labelTooltip"
+        :edit-tooltip="`${labelShortcutDescription} <kbd class='flat ml-1' aria-hidden=true>${labelShortcutKey}</kbd>`"
         :edit-aria-label="labelShortcutDescription"
         :edit-keyshortcuts="labelShortcutKey"
         :loading="isLoading"

@@ -117,7 +117,7 @@ export default {
             v-else
             :href="definitionPath"
             :target="isDefinitionCurrentBlob ? null : '_blank'"
-            class="gl-w-full"
+            class="w-100"
             variant="default"
             data-testid="go-to-definition-btn"
           >

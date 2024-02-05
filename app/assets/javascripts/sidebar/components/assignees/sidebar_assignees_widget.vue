@@ -6,9 +6,7 @@ import { TYPE_ALERT, TYPE_ISSUE, TYPE_MERGE_REQUEST } from '~/issues/constants';
 import { __, n__ } from '~/locale';
 import UserSelect from '~/vue_shared/components/user_select/user_select.vue';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import { keysFor, ISSUE_MR_CHANGE_ASSIGNEE } from '~/behaviors/shortcuts/keybindings';
-import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
-import { sanitize } from '~/lib/dompurify';
+import { ISSUE_MR_CHANGE_ASSIGNEE } from '~/behaviors/shortcuts/keybindings';
 import { assigneesQueries } from '../../queries/constants';
 import SidebarEditableItem from '../sidebar_editable_item.vue';
 import SidebarAssigneesRealtime from './assignees_realtime.vue';
@@ -160,17 +158,10 @@ export default {
       return this.issuable?.author;
     },
     assigneeShortcutDescription() {
-      return shouldDisableShortcuts() ? null : ISSUE_MR_CHANGE_ASSIGNEE.description;
+      return ISSUE_MR_CHANGE_ASSIGNEE.description;
     },
     assigneeShortcutKey() {
-      return shouldDisableShortcuts() ? null : keysFor(ISSUE_MR_CHANGE_ASSIGNEE)[0];
-    },
-    assigneeTooltip() {
-      const description = this.assigneeShortcutDescription;
-      const key = this.assigneeShortcutKey;
-      return shouldDisableShortcuts()
-        ? null
-        : sanitize(`${description} <kbd class="flat gl-ml-1" aria-hidden=true>${key}</kbd>`);
+      return ISSUE_MR_CHANGE_ASSIGNEE.defaultKeys[0];
     },
   },
   watch: {
@@ -262,7 +253,7 @@ export default {
       :loading="isSettingAssignees"
       :initial-loading="isAssigneesLoading"
       :title="assigneeText"
-      :edit-tooltip="assigneeTooltip"
+      :edit-tooltip="`${assigneeShortcutDescription} <kbd class='flat ml-1' aria-hidden=true>${assigneeShortcutKey}</kbd>`"
       :edit-aria-label="assigneeShortcutDescription"
       :edit-keyshortcuts="assigneeShortcutKey"
       :is-dirty="isDirty"

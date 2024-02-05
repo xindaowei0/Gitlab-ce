@@ -5,7 +5,7 @@ module Gitlab
     module Reports
       module Sbom
         class Source
-          include ::Sbom::SourceHelper
+          include SourceHelper
 
           attr_reader :source_type, :data
 

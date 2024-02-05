@@ -167,7 +167,7 @@ export default {
         if (!filter.type) {
           createAlert({
             message: RAW_TEXT_WARNING,
-            variant: 'warning',
+            type: 'warning',
           });
         }
 

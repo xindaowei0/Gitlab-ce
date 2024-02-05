@@ -13,7 +13,7 @@ module Gitlab
         # status code to ensure adequate coverage of error cases.
         case e.code
         when GRPC::Core::StatusCodes::NOT_FOUND
-          handle_not_found(e)
+          handle_not_found_error(e)
         when GRPC::Core::StatusCodes::INVALID_ARGUMENT
           raise ArgumentError, e
         when GRPC::Core::StatusCodes::DEADLINE_EXCEEDED
@@ -41,17 +41,26 @@ module Gitlab
         end
       end
 
-      def handle_not_found(exception)
+      # handle_notfound_error is called when a NOT_FOUND code is found. it further inspects the details of the error
+      # and raises a more specific error.
+      def handle_not_found_error(exception)
         detail = Gitlab::GitalyClient.decode_detailed_error(exception)
+        raise Gitlab::Git::Repository::NoRepository unless detail.is_a?(Gitaly::FindCommitsError)
 
-        case detail.class.name
-        when Gitaly::ReferenceNotFoundError.name
-          raise Gitlab::Git::ReferenceNotFoundError.new(
-            exception, detail.reference_name
-          )
-        else
-          raise Gitlab::Git::Repository::NoRepository, exception
+        if detail.ambiguous_ref
+          raise Gitlab::Git::Repository::CommitNotFound, "ambiguous reference:#{detail.ambiguous_ref.reference}"
         end
+
+        if detail.bad_object
+          raise Gitlab::Git::Repository::CommitNotFound,
+            "bad object:#{detail.bad_object.to_h[:object_id]}"
+        end
+
+        if detail.invalid_range
+          raise Gitlab::Git::Repository::CommitNotFound, "invalid range:#{detail.invalid_range.range}"
+        end
+
+        raise Gitlab::Git::Repository::CommitNotFound, exception
       end
     end
   end

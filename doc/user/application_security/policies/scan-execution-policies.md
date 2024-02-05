@@ -175,8 +175,8 @@ When using the `schedule` rule type in conjunction with the `branches` field, no
 
 Use this schema to define `agents` objects in the [`schedule` rule type](#schedule-rule-type).
 
-| Field        | Type                | Required | Description |
-|--------------|---------------------|----------|-------------|
+| Field        | Type                | Required | Possible values          | Description |
+|--------------|---------------------|----------|--------------------------|-------------|
 | `namespaces` | `array` of `string` | true | The namespace that is scanned. If empty, all namespaces are scanned. |
 
 #### Policy example
@@ -381,7 +381,7 @@ Note the following:
 
 - For `custom` scans, you must specify one of `ci_configuration` or `ci_configuration_path`.
 - `custom` scans are being executed for triggered rules only.
-- Jobs variables from `custom` scans take precedence over the project's CI/CD configuration.
+- Jobs variables and stages definitions from `custom` scans take precedence over the project's CI/CD configuration.
 
 #### Example security policies project
 

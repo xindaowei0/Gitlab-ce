@@ -8,7 +8,7 @@ module Sidebars
 
         override :link
         def link
-          user_settings_profile_path
+          profile_path
         end
 
         override :title
@@ -23,7 +23,7 @@ module Sidebars
 
         override :active_routes
         def active_routes
-          { path: 'user_settings/profiles#show' }
+          { path: 'profiles#show' }
         end
       end
     end

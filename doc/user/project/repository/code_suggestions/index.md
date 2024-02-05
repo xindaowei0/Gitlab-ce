@@ -23,14 +23,9 @@ With GitLab Duo Code Suggestions, you get:
 Get started with Code Suggestions on your [self-managed](self_managed.md) instance
 or on [SaaS](saas.md).
 
-## Watch a demo
-
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 [Watch a video overview](https://youtu.be/xQUlrbIWo8o).
 <!-- Video published on 2023-12-09 -->
-
-[View a click-through demo](https://gitlab.navattic.com/code-suggestions).
-<!-- Demo published on 2024-02-01 -->
 
 ## Required subscription
 
@@ -49,8 +44,6 @@ Starting February 15, 2024, Code Suggestions will be part of [GitLab Duo Pro](ht
 NOTE:
 On February 15th, if you have not purchased GitLab Duo Pro,
 you will no longer have access to Code Suggestions.
-Get access by
-[contacting your sales team and assigning seats to the users who want access](../../../../subscriptions/subscription-add-ons.md#assign-gitlab-duo-pro-seats).
 
 Code Suggestions are not available for the GitLab Community Edition.
 
@@ -63,8 +56,8 @@ To use Code Suggestions, use one of these editor extensions:
 | VSCode           | [VS Code GitLab Workflow extension](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow)|
 | [GitLab WebIDE (VS Code in the Cloud)](../../../project/web_ide/index.md)  | No configuration required. |
 | Microsoft Visual Studio | [Visual Studio GitLab extension](https://marketplace.visualstudio.com/items?itemName=GitLab.GitLabExtensionForVisualStudio) |
-| JetBrains IDEs  | [GitLab plugin](https://plugins.jetbrains.com/plugin/22325-gitlab) |
-| Neovim           | [`gitlab.vim` plugin](https://gitlab.com/gitlab-org/editor-extensions/gitlab.vim) |
+ JetBrains IDEs  | [GitLab plugin](https://plugins.jetbrains.com/plugin/22325-gitlab) |
+ Neovim           | [`gitlab.vim` plugin](https://gitlab.com/gitlab-org/editor-extensions/gitlab.vim) |
 
 A [GitLab Language Server](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp) is used in VS Code, Visual Studio, and Neovim. The Language Server supports faster iteration across more platforms. You can also configure it to support Code Suggestions in IDEs where GitLab doesn't provide official support.
 

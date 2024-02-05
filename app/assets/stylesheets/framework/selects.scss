@@ -47,7 +47,7 @@
 
   .dropdown-menu {
     width: 100%;
-    max-width: none;
+    @include gl-max-w-none;
   }
 
   .gl-dropdown-item-check-icon {

@@ -612,35 +612,20 @@ describe('Tracking', () => {
         expect(mixin.computed.trackingOptions()).toEqual({ foo: 'baz', baz: 'bar' });
       });
 
-      describe('experiment', () => {
+      it('includes experiment data if linked to an experiment', () => {
         const mockExperimentData = {
           variant: 'candidate',
           experiment: 'darkMode',
         };
+        getExperimentData.mockReturnValue(mockExperimentData);
 
-        const expectedOptions = {
+        const mixin = Tracking.mixin({ foo: 'bar', experiment: 'darkMode' });
+        expect(mixin.computed.trackingOptions()).toEqual({
           foo: 'bar',
           context: {
             schema: TRACKING_CONTEXT_SCHEMA,
             data: mockExperimentData,
           },
-        };
-
-        beforeEach(() => {
-          getExperimentData.mockReturnValue(mockExperimentData);
-        });
-
-        it('includes experiment data if linked to an experiment', () => {
-          const mixin = Tracking.mixin({ foo: 'bar', experiment: 'darkMode' });
-
-          expect(mixin.computed.trackingOptions()).toEqual(expectedOptions);
-        });
-
-        it('includes experiment data if local tracking value provides experiment name', () => {
-          const mixin = Tracking.mixin({ foo: 'bar' });
-          mixin.computed.tracking = { experiment: 'darkMode' };
-
-          expect(mixin.computed.trackingOptions()).toEqual(expectedOptions);
         });
       });
 

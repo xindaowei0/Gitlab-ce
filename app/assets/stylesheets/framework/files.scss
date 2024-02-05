@@ -478,7 +478,7 @@ span.idiff {
   overflow: hidden;
 
   .tree-list-parent::before {
-    content: '';
+    @include gl-content-empty;
     position: absolute;
     z-index: 1;
     pointer-events: none;

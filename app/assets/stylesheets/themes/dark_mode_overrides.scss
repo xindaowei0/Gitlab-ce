@@ -130,7 +130,7 @@
 }
 
 .gl-avatar {
-  border-style: none;
+  @include gl-border-none;
   box-shadow: inset 0 0 0 1px rgba($gray-950, $gl-avatar-border-opacity);
 }
 

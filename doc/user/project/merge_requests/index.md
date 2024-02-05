@@ -320,7 +320,6 @@ For a web developer writing a webpage for your company's website:
 > - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/387070) in GitLab 16.0.
 > - [Enabled on self-managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/126998) in GitLab 16.3 by default.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/132355) in GitLab 16.5. Feature flag `mr_activity_filters` removed.
-> - Filtering bot comments [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/128473) in GitLab 16.9.
 
 To understand the history of a merge request, filter its activity feed to show you
 only the items that are relevant to you.
@@ -336,8 +335,7 @@ only the items that are relevant to you.
 
    - Assignees & Reviewers
    - Approvals
-   - Comments (from bots)
-   - Comments (from users)
+   - Comments
    - Commits & branches
    - Edits
    - Labels

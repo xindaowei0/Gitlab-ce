@@ -10,7 +10,6 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"gitlab.com/gitlab-org/gitlab/workhorse/internal/config"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/testhelper"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/upload/destination"
 )
@@ -26,7 +25,7 @@ func TestSavedFileTracking(t *testing.T) {
 
 	file := &destination.FileHandler{}
 	ctx := context.Background()
-	tracker.ProcessFile(ctx, "test", file, nil, config.NewDefaultConfig())
+	tracker.ProcessFile(ctx, "test", file, nil)
 	require.Equal(t, 1, tracker.Count())
 
 	tracker.Finalize(ctx)
@@ -43,9 +42,9 @@ func TestDuplicatedFileProcessing(t *testing.T) {
 	tracker := SavedFileTracker{}
 	file := &destination.FileHandler{}
 
-	require.NoError(t, tracker.ProcessFile(context.Background(), "file", file, nil, config.NewDefaultConfig()))
+	require.NoError(t, tracker.ProcessFile(context.Background(), "file", file, nil))
 
-	err := tracker.ProcessFile(context.Background(), "file", file, nil, config.NewDefaultConfig())
+	err := tracker.ProcessFile(context.Background(), "file", file, nil)
 	require.Error(t, err)
 	require.Equal(t, "the file field has already been processed", err.Error())
 }

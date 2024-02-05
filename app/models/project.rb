@@ -3092,10 +3092,6 @@ class Project < ApplicationRecord
     end
   end
 
-  def parent_groups
-    Gitlab::ObjectHierarchy.new(Group.where(id: group)).base_and_ancestors
-  end
-
   def enforced_runner_token_expiration_interval
     all_parent_groups = Gitlab::ObjectHierarchy.new(Group.where(id: group)).base_and_ancestors
     all_group_settings = NamespaceSetting.where(namespace_id: all_parent_groups)
@@ -3223,10 +3219,6 @@ class Project < ApplicationRecord
     return unless ProjectSetting.where(pages_unique_domain: base).exists?
 
     errors.add(:path, s_('Project|already in use'))
-  end
-
-  def repository_object_format
-    project_repository&.object_format
   end
 
   def instance_runner_running_jobs_count

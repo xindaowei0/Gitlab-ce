@@ -25,7 +25,8 @@ module Sidebars
             :milestones,
             :iterations,
             :group_wiki,
-            :crm_contacts
+            :crm_contacts,
+            :crm_organizations
           ].each { |id| add_item(::Sidebars::NilMenuItem.new(item_id: id)) }
         end
       end

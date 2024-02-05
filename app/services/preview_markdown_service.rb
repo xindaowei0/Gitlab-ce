@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class PreviewMarkdownService < BaseContainerService
+class PreviewMarkdownService < BaseService
   def execute
     text, commands = explain_quick_actions(params[:text])
     users = find_user_references(text)
@@ -55,7 +55,7 @@ class PreviewMarkdownService < BaseContainerService
 
   def find_commands_target
     QuickActions::TargetService
-      .new(container: container, current_user: current_user)
+      .new(container: project, current_user: current_user, params: { group: params[:group] })
       .execute(target_type, target_id)
   end
 
@@ -68,4 +68,4 @@ class PreviewMarkdownService < BaseContainerService
   end
 end
 
-PreviewMarkdownService.prepend_mod
+PreviewMarkdownService.prepend_mod_with('PreviewMarkdownService')

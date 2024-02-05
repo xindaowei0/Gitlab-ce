@@ -2,11 +2,7 @@
 import Draggable from 'vuedraggable';
 import { s__ } from '~/locale';
 import { setCookie, getCookie } from '~/lib/utils/common_utils';
-import {
-  PINNED_NAV_STORAGE_KEY,
-  SIDEBAR_PINS_EXPANDED_COOKIE,
-  SIDEBAR_COOKIE_EXPIRATION,
-} from '../constants';
+import { SIDEBAR_PINS_EXPANDED_COOKIE, SIDEBAR_COOKIE_EXPIRATION } from '../constants';
 import MenuSection from './menu_section.vue';
 import NavItem from './nav_item.vue';
 
@@ -39,24 +35,22 @@ export default {
       required: false,
       default: false,
     },
-    wasPinnedNav: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
-      expanded: getCookie(SIDEBAR_PINS_EXPANDED_COOKIE) !== 'false' || this.wasPinnedNav,
+      expanded: getCookie(SIDEBAR_PINS_EXPANDED_COOKIE) !== 'false',
       draggableItems: this.renameSettings(this.items),
     };
   },
   computed: {
+    isActive() {
+      return this.items.some((item) => item.is_active);
+    },
     sectionItem() {
       return {
         title: this.$options.i18n.pinned,
         icon: 'thumbtack',
-        is_active: this.wasPinnedNav,
+        is_active: this.isActive,
         items: this.draggableItems,
       };
     },
@@ -93,9 +87,6 @@ export default {
     onPinRemove(itemId, itemTitle) {
       this.$emit('pin-remove', itemId, itemTitle);
     },
-    writePinnedClick() {
-      sessionStorage.setItem(PINNED_NAV_STORAGE_KEY, true);
-    },
   },
 };
 </script>
@@ -107,7 +98,6 @@ export default {
     :has-flyout="hasFlyout"
     @collapse-toggle="expanded = !expanded"
     @pin-remove="onPinRemove"
-    @nav-link-click="writePinnedClick"
   >
     <draggable
       v-if="items.length > 0"
@@ -124,7 +114,6 @@ export default {
         :item="item"
         is-in-pinned-section
         @pin-remove="onPinRemove(item.id, item.title)"
-        @nav-link-click="writePinnedClick"
       />
     </draggable>
     <li

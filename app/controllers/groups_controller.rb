@@ -389,9 +389,9 @@ class GroupsController < Groups::ApplicationController
     end
   end
 
-  override :resource_parent
-  def resource_parent
-    group
+  override :markdown_service_params
+  def markdown_service_params
+    params.merge(group: group)
   end
 
   override :has_project_list?
@@ -412,4 +412,4 @@ class GroupsController < Groups::ApplicationController
   end
 end
 
-GroupsController.prepend_mod
+GroupsController.prepend_mod_with('GroupsController')

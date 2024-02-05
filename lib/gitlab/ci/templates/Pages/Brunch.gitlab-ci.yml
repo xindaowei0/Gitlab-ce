@@ -5,15 +5,14 @@
 
 default:
   # Full project: https://gitlab.com/pages/brunch
-  image: node:16
+  image: node:4.2.2
 
 pages:
   cache:
     paths:
       - node_modules/
   script:
-    - npm update
-    - npm install -g brunch@4.0.2
+    - npm install -g brunch
     - brunch build --production
   artifacts:
     paths:

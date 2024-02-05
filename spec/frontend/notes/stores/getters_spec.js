@@ -89,23 +89,14 @@ describe('Getters Notes Store', () => {
 
     describe('merge request filters', () => {
       it('returns only bot comments', () => {
-        const normalDiscussion = JSON.parse(JSON.stringify(discussionMock));
         const discussion = JSON.parse(JSON.stringify(discussionMock));
         discussion.notes[0].author.bot = true;
 
-        const individualBotNote = JSON.parse(JSON.stringify(discussionMock));
-        individualBotNote.notes[0].author.bot = true;
-        individualBotNote.individual_note = true;
-
         state.noteableData = { targetType: 'merge_request' };
-        state.discussions = [discussion, normalDiscussion, individualBotNote];
+        state.discussions = [discussion];
         state.mergeRequestFilters = ['bot_comments'];
 
-        const discussions = getDiscussions();
-
-        expect(discussions).toContain(discussion);
-        expect(discussions).not.toContain(normalDiscussion);
-        expect(discussions).toContain(individualBotNote);
+        expect(getDiscussions()).toContain(discussion);
       });
     });
 

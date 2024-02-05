@@ -325,7 +325,7 @@ $language-filter-max-height: 20rem;
     pre {
       padding: 0; // This overrides the existing style that will add space between each line.
       .line {
-        word-break: break-word;
+        @include gl-word-break-word;
         white-space: break-spaces;
       }
     }

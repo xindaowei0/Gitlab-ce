@@ -431,29 +431,35 @@ async function fetchMetricSearchMetadata(searchMetadataUrl, name, type) {
       throw new Error('fetchMetric() - metric type is required.');
     }
 
-    const params = new URLSearchParams({
-      mname: name,
-      mtype: type,
-    });
-    const { data } = await axios.get(searchMetadataUrl, {
-      params,
-      withCredentials: true,
-    });
-    return data;
-  } catch (e) {
-    return reportErrorAndThrow(e);
-  }
-}
+    // TODO remove mocks once API has been implemented https://gitlab.com/gitlab-org/opstrace/opstrace/-/work_items/2624
+    // const params = new URLSearchParams({
+    //   mname: name,
+    //   mtype: type,
+    // });
+    // const { data } = await axios.get(searchMetadataUrl, {
+    //   params,
+    //   withCredentials: true,
+    // });
+    // return data;
 
-export async function fetchLogs(logsSearchUrl) {
-  try {
-    const { data } = await axios.get(logsSearchUrl, {
-      withCredentials: true,
+    return new Promise((resolve) => {
+      setTimeout(() =>
+        resolve(
+          {
+            name: 'cpu_seconds_total',
+            type: 'sum',
+            description: 'some_description',
+            last_ingested_at: 1705374438711900000,
+            attribute_keys: ['host.name', 'host.dc', 'host.type'],
+            supported_aggregations: ['1m', '1h'],
+            supported_functions: ['min', 'max', 'avg', 'sum', 'count'],
+            default_group_by_attributes: ['host.name'],
+            default_group_by_function: 'avg',
+          },
+          1000,
+        ),
+      );
     });
-    if (!Array.isArray(data.results)) {
-      throw new Error('logs are missing/invalid in the response'); // eslint-disable-line @gitlab/require-i18n-strings
-    }
-    return data.results;
   } catch (e) {
     return reportErrorAndThrow(e);
   }
@@ -473,7 +479,6 @@ export function buildClient(config) {
     metricsUrl,
     metricsSearchUrl,
     metricsSearchMetadataUrl,
-    logsSearchUrl,
   } = config;
 
   if (typeof provisioningUrl !== 'string') {
@@ -508,10 +513,6 @@ export function buildClient(config) {
     throw new Error('metricsSearchMetadataUrl param must be a string');
   }
 
-  if (typeof logsSearchUrl !== 'string') {
-    throw new Error('logsSearchUrl param must be a string');
-  }
-
   return {
     enableObservability: () => enableObservability(provisioningUrl),
     isObservabilityEnabled: () => isObservabilityEnabled(provisioningUrl),
@@ -525,6 +526,5 @@ export function buildClient(config) {
       fetchMetric(metricsSearchUrl, metricName, metricType, options),
     fetchMetricSearchMetadata: (metricName, metricType) =>
       fetchMetricSearchMetadata(metricsSearchMetadataUrl, metricName, metricType),
-    fetchLogs: () => fetchLogs(logsSearchUrl),
   };
 }

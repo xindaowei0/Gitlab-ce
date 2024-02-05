@@ -1377,10 +1377,10 @@ Use `artifacts:public` to determine whether the job artifacts should be
 publicly available.
 
 When `artifacts:public` is `true` (default), the artifacts in
-public pipelines are available for download by anonymous, guest, and reporter users.
+public pipelines are available for download by anonymous and guest users.
 
-To deny read access to artifacts in public
-pipelines for anonymous, guest, and reporter users, set `artifacts:public` to `false`:
+To deny read access for anonymous and guest users to artifacts in public
+pipelines, set `artifacts:public` to `false`:
 
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
@@ -2441,12 +2441,9 @@ job1:
 
 - [GitLab Runner configuration](https://docs.gitlab.com/runner/configuration/advanced-configuration.html#the-runners-section)
 
-### `identity_provider`
+### `identity_provider` **(EXPERIMENT)**
 
-DETAILS:
-**Status:** Experiment
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/142054) in GitLab 16.9. This feature is an [Experiment](../../policy/experiment-beta-support.md).
+> [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/142054) in GitLab 16.9. This feature is an [Experiment](../../policy/experiment-beta-support.md).
 
 FLAG:
 On GitLab.com, this feature is not available.

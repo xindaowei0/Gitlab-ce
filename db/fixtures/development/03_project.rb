@@ -128,15 +128,7 @@ class Gitlab::Seeder::Projects
       project = Project.find_by_full_path(project_name)
 
       User.offset(1).first(5).each do |user|
-        response = ::Projects::ForkService.new(project, user).execute
-
-        if response.error?
-          print 'F'
-          puts response.errors
-          next
-        end
-
-        new_project = response[:project]
+        new_project = ::Projects::ForkService.new(project, user).execute
 
         if new_project.valid? && (new_project.valid_repo? || new_project.import_state.scheduled?)
           print '.'

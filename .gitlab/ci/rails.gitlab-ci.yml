@@ -358,25 +358,22 @@ gitlab:setup:
 rspec:artifact-collector unit:
   extends:
     - .artifact-collector
-    - .rails:rules:artifact-collector-unit
+    - .rails:rules:ee-and-foss-unit
   needs:
-    - job: rspec unit pg14  # 32 jobs
-      optional: true
+    - rspec unit pg14  # 32 jobs
     - job: rspec unit clickhouse  # 1 job
       optional: true
 
 rspec:artifact-collector system:
   extends:
     - .artifact-collector
-    - .rails:rules:artifact-collector-system
+    - .rails:rules:ee-and-foss-system
   needs:
-    - job: rspec system pg14  # 32 jobs
-      optional: true
+    - rspec system pg14  # 32 jobs
 
 rspec:artifact-collector remainder:
   extends:
     - .artifact-collector
-    - .rails:rules:artifact-collector-remainder
   needs:
     - job: rspec integration pg14  # 16 jobs
       optional: true
@@ -384,30 +381,31 @@ rspec:artifact-collector remainder:
       optional: true
     - job: rspec background_migration pg14  # 5 jobs
       optional: true
+  rules:
+    - !reference ['.rails:rules:ee-and-foss-integration', rules]
+    - !reference ['.rails:rules:ee-and-foss-migration', rules]
+    - !reference ['.rails:rules:ee-and-foss-background-migration', rules]
 
 rspec:artifact-collector unit single-redis:
   extends:
     - .artifact-collector
     - .rails:rules:single-redis
   needs:
-    - job: rspec unit pg14 single-redis  # 32 jobs
-      optional: true
+    - rspec unit pg14 single-redis  # 32 jobs
 
 rspec:artifact-collector system single-redis:
   extends:
     - .artifact-collector
     - .rails:rules:single-redis
   needs:
-    - job: rspec system pg14 single-redis  # 32 jobs
-      optional: true
+    - rspec system pg14 single-redis  # 32 jobs
 
 rspec:artifact-collector remainder single-redis:
   extends:
     - .artifact-collector
     - .rails:rules:single-redis
   needs:
-    - job: rspec integration pg14 single-redis  # 16 jobs
-      optional: true
+    - rspec integration pg14 single-redis  # 16 jobs
 
 rspec:artifact-collector ee single-redis:
   extends:
