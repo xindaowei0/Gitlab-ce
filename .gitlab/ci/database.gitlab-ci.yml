@@ -107,13 +107,19 @@ db:migrate-non-superuser:
   script:
     - bundle exec rake gitlab:db:reset_as_non_superuser
 
+# Depends on building gdk-image first, as gdk-image
+# is used by gitlab-com-database-testing project.
 db:gitlabcom-database-testing:
   extends: .rails:rules:db:gitlabcom-database-testing
   stage: test
   image: ruby:${RUBY_VERSION}-alpine
-  needs: []
+  needs:
+    - build-gdk-image
   allow_failure: true
+  before_script:
+    - apk add --no-cache --update git
   script:
+    - git fetch origin $CI_MERGE_REQUEST_TARGET_BRANCH_NAME:$CI_MERGE_REQUEST_TARGET_BRANCH_NAME --depth 20
     - source scripts/utils.sh
     - install_gitlab_gem
     - ./scripts/trigger-build.rb gitlab-com-database-testing

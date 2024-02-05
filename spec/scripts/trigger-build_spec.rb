@@ -16,6 +16,7 @@ RSpec.describe Trigger, feature_category: :tooling do
       'CI_COMMIT_SHA' => 'ci_commit_sha',
       'CI_MERGE_REQUEST_PROJECT_ID' => 'ci_merge_request_project_id',
       'CI_MERGE_REQUEST_IID' => 'ci_merge_request_iid',
+      'CI_REGISTRY_IMAGE' => 'registry.gitlab.com/gitlab-org/gitlab',
       'PROJECT_TOKEN_FOR_CI_SCRIPTS_API_USAGE' => 'bot-token',
       'CI_JOB_TOKEN' => 'job-token',
       'GITLAB_USER_NAME' => 'gitlab_user_name',
@@ -708,6 +709,8 @@ RSpec.describe Trigger, feature_category: :tooling do
       let(:ops_api_endpoint) { 'https://ops.gitlab.net/api/v4' }
       let(:ops_api_token) { 'gitlabcom_database_testing_access_token' }
       let(:ops_gitlab_client) { double('ops_gitlab_client') }
+      let(:ci_commit_sha) { 'sha-123' }
+      let(:registry_image) { 'registry.gitlab.com/gitlab-org/gitlab/gitlab-qa-gdk:sha-123' }
 
       let(:downstream_gitlab_client_endpoint) { ops_api_endpoint }
       let(:downstream_gitlab_client) { ops_gitlab_client }
@@ -722,6 +725,8 @@ RSpec.describe Trigger, feature_category: :tooling do
       end
 
       before do
+        stub_env('CI_COMMIT_SHA', ci_commit_sha)
+
         allow(Gitlab).to receive(:client)
           .with(
             endpoint: com_api_endpoint,
@@ -744,7 +749,7 @@ RSpec.describe Trigger, feature_category: :tooling do
       end
 
       it 'invokes the trigger with expected variables' do
-        expect_run_trigger_with_params
+        expect_run_trigger_with_params('REGISTRY_IMAGE' => registry_image)
 
         subject.invoke!
       end

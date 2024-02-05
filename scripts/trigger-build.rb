@@ -338,6 +338,8 @@ module Trigger
 
   class DatabaseTesting < Base
     IDENTIFIABLE_NOTE_TAG = 'gitlab-org/database-team/gitlab-com-database-testing:identifiable-note'
+    EE_GDK_IMAGE_NAME = 'gitlab-qa-gdk'
+    MIGRATION_FOLDERS = ['db/migrate', 'db/post_migrate'].freeze
 
     def invoke!
       pipeline = super
@@ -384,9 +386,12 @@ module Trigger
 
     def extra_variables
       {
-        'GITLAB_COMMIT_SHA' => Trigger.non_empty_variable_value('CI_MERGE_REQUEST_SOURCE_BRANCH_SHA') || ENV['CI_COMMIT_SHA'],
+        'GITLAB_COMMIT_SHA' => gitlab_commit_sha,
+        'TOP_UPSTREAM_SOURCE_SHA' => gitlab_commit_sha,
         'TRIGGERED_USER_LOGIN' => ENV['GITLAB_USER_LOGIN'],
-        'TOP_UPSTREAM_SOURCE_SHA' => Trigger.non_empty_variable_value('CI_MERGE_REQUEST_SOURCE_BRANCH_SHA') || ENV['CI_COMMIT_SHA']
+        'MIGRATION_CHANGES' => migration_changes,
+        'REGISTRY_IMAGE' => registry_image,
+        'IMAGE_SHA' => ENV['CI_COMMIT_SHA']
       }
     end
 
@@ -396,6 +401,18 @@ module Trigger
 
     def primary_ref
       'master'
+    end
+
+    def registry_image
+      "#{ENV['CI_REGISTRY_IMAGE']}/#{EE_GDK_IMAGE_NAME}:#{ENV['CI_COMMIT_SHA']}"
+    end
+
+    def gitlab_commit_sha
+      @gitlab_commig_sha ||= Trigger.non_empty_variable_value('CI_MERGE_REQUEST_SOURCE_BRANCH_SHA') || ENV['CI_COMMIT_SHA']
+    end
+
+    def migration_changes
+      `git diff --name-status origin/master...HEAD #{MIGRATION_FOLDERS.join(' ')}`
     end
   end
 
