@@ -2,7 +2,6 @@ import { escape } from 'lodash';
 import { spriteIcon } from '~/lib/utils/common_utils';
 import { differenceInMilliseconds } from '~/lib/utils/datetime_utility';
 import { s__, sprintf } from '~/locale';
-import { unrestrictedPages } from './constants';
 
 // Renders math using KaTeX in an element.
 //
@@ -22,7 +21,7 @@ const waitForReflow = (fn) => {
   window.requestIdleCallback(fn);
 };
 
-const katexOptions = (el) => {
+const katexOptions = (el, mathRenderingLimitsEnabled) => {
   const options = {
     displayMode: el.dataset.mathStyle === 'display',
     throwOnError: true,
@@ -34,7 +33,7 @@ const katexOptions = (el) => {
       ['http', 'https', 'mailto', '_relative'].includes(context.protocol),
   };
 
-  if (gon.math_rendering_limits_enabled) {
+  if (mathRenderingLimitsEnabled) {
     options.maxSize = MAX_USER_SPECIFIED_EMS;
     // See https://gitlab.com/gitlab-org/gitlab/-/merge_requests/111107 for
     // reasoning behind this value
@@ -77,6 +76,11 @@ class SafeMathRenderer {
     this.render = this.render.bind(this);
     this.attachEvents = this.attachEvents.bind(this);
     this.pageName = document.querySelector('body').dataset.page;
+
+    this.mathRenderingLimitsEnabled = true;
+    if (document.querySelector('body').dataset.mathRenderingLimits === 'disabled') {
+      this.mathRenderingLimitsEnabled = false;
+    }
   }
 
   renderElement(chosenEl) {
@@ -85,15 +89,12 @@ class SafeMathRenderer {
     }
 
     const el = chosenEl || this.queue.shift();
-    const forceRender =
-      Boolean(chosenEl) ||
-      unrestrictedPages.includes(this.pageName) ||
-      !gon.math_rendering_limits_enabled;
+    const forceRender = Boolean(chosenEl) || !this.mathRenderingLimitsEnabled;
     const text = el.textContent;
 
     el.removeAttribute('style');
     if (!forceRender && (this.totalMS >= MAX_RENDER_TIME_MS || text.length > MAX_MATH_CHARS)) {
-      // Show unrendered math code
+      // Show un-rendered math code
       const codeElement = document.createElement('pre');
 
       codeElement.className = 'code';
@@ -156,7 +157,10 @@ class SafeMathRenderer {
         }
 
         // eslint-disable-next-line no-unsanitized/property
-        displayContainer.innerHTML = this.katex.renderToString(text, katexOptions(el));
+        displayContainer.innerHTML = this.katex.renderToString(
+          text,
+          katexOptions(el, this.mathRenderingLimitsEnabled),
+        );
       } catch (e) {
         // Don't show a flash for now because it would override an existing flash message
         if (e.message.match(/Too many expansions/)) {

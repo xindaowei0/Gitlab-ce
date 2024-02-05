@@ -127,6 +127,7 @@ module ApplicationHelper
       group: @group&.path,
       group_full_path: @group&.full_path
     }.merge(project_data)
+    .merge(markdown_rendering_data)
   end
 
   def project_data
@@ -143,6 +144,15 @@ module ApplicationHelper
 
   def body_data_page
     [*controller.controller_path.split('/'), controller.action_name].compact.join(':')
+  end
+
+  def markdown_rendering_data
+    group = @group || @project&.parent
+
+    return {} unless group && group.namespace_settings
+    return {} if group.namespace_settings.math_rendering_limits_enabled?
+
+    { math_rendering_limits: 'disabled' }
   end
 
   # shortcut for gitlab config

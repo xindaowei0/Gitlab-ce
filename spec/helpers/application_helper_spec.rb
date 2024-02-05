@@ -557,6 +557,37 @@ RSpec.describe ApplicationHelper do
         end
       end
 
+      context 'when adding markdown_rendering_data' do
+        context 'when @project is owned by a group with default namespace settings' do
+          let_it_be(:namespace_settings) { create(:namespace_settings) }
+          let_it_be(:group) { create(:group, namespace_settings: namespace_settings) }
+          let_it_be(:project) { create(:project, :repository, group: group) }
+
+          it 'does not include math_rendering_limits' do
+            expect(helper.body_data).not_to include(:math_rendering_limits)
+          end
+        end
+
+        context 'when @project is owned by a group with math_rendering_limits_enabled' do
+          let_it_be(:namespace_settings) { create(:namespace_settings, math_rendering_limits_enabled: true) }
+          let_it_be(:group) { create(:group, namespace_settings: namespace_settings) }
+          let_it_be(:project) { create(:project, :repository, group: group) }
+
+          it 'includes disabled math_rendering_limits' do
+            expect(helper.body_data).not_to include(math_rendering_limits: 'disabled')
+          end
+        end
+
+        context 'when there is no group or project' do
+          let_it_be(:group) { nil }
+          let_it_be(:project) { nil }
+
+          it 'does not include math_rendering_limits' do
+            expect(helper.body_data).not_to include(:math_rendering_limits)
+          end
+        end
+      end
+
       context 'when controller is issues' do
         before do
           stub_controller_method(:controller_path, 'projects:issues')
