@@ -162,9 +162,14 @@ export default Extension.create({
                 language: 'markdown',
               });
 
-              const contentToInsert = isMarkdownCodeBlockActive
-                ? gfmContent || textContent
-                : textContent.replace(/^\s+|\s+$/gm, '');
+              let contentToInsert;
+              if (isMarkdownCodeBlockActive) {
+                contentToInsert = gfmContent || textContent;
+              } else if (pasteRaw) {
+                contentToInsert = textContent.replace(/^\s+|\s+$/gm, '');
+              } else {
+                contentToInsert = textContent;
+              }
 
               if (!contentToInsert) return false;
 
