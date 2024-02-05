@@ -8,6 +8,10 @@ module ServicePing
       enabled? && !User.single_user&.requires_usage_stats_consent?
     end
 
+    def license_operational_metric_enabled?
+      false
+    end
+
     def enabled?
       ::Gitlab::CurrentSettings.usage_ping_enabled?
     end

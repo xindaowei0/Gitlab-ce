@@ -111,6 +111,7 @@ module ApplicationSettingImplementation
         housekeeping_gc_period: 200,
         housekeeping_incremental_repack_period: 10,
         import_sources: Settings.gitlab['import_sources'],
+        include_optional_metrics_in_service_ping: Settings.gitlab['usage_ping_enabled'],
         instance_level_ai_beta_features_enabled: false,
         instance_level_code_suggestions_enabled: false,
         invisible_captcha_enabled: false,
@@ -512,12 +513,25 @@ module ApplicationSettingImplementation
   end
 
   def usage_ping_features_enabled?
-    usage_ping_enabled? && usage_ping_features_enabled
+    if Gitlab.ee?
+      include_optional_metrics_in_service_ping && usage_ping_features_enabled
+    else
+      usage_ping_enabled? && usage_ping_features_enabled
+    end
   end
 
   def usage_ping_enabled
+    # If it is EE and license operational metric is true,
+    # then we will show enable service ping checkbox checked,
+    # as it will always send service ping
+
+    if Gitlab.ee? && ::License.current&.customer_service_enabled?
+      true
+    end
+
     usage_ping_can_be_configured? && super
   end
+
   alias_method :usage_ping_enabled?, :usage_ping_enabled
 
   def allowed_key_types

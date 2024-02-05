@@ -3598,6 +3598,9 @@ msgstr ""
 msgid "AdminSettings|For a list of included Registration Features, see %{link_start}the documentation%{link_end}."
 msgstr ""
 
+msgid "AdminSettings|For more information, see %{link_start}the documentation%{link_end}."
+msgstr ""
+
 msgid "AdminSettings|Git abuse rate limit"
 msgstr ""
 
@@ -3638,6 +3641,9 @@ msgid "AdminSettings|Improve non-code indexing throughput by enqueuing Sidekiq j
 msgstr ""
 
 msgid "AdminSettings|Inactive project deletion"
+msgstr ""
+
+msgid "AdminSettings|Include Optional data in Service Ping."
 msgstr ""
 
 msgid "AdminSettings|Instance runners expiration"
@@ -3829,6 +3835,9 @@ msgstr ""
 msgid "AdminSettings|This limit cannot be disabled. Set to 0 to block all DAG dependencies."
 msgstr ""
 
+msgid "AdminSettings|To enable Registration Features, first enable Optional data in Service Ping."
+msgstr ""
+
 msgid "AdminSettings|To enable Registration Features, first enable Service Ping."
 msgstr ""
 
@@ -3848,6 +3857,9 @@ msgid "AdminSettings|Users and groups must accept the invitation before they're 
 msgstr ""
 
 msgid "AdminSettings|When to delete inactive projects"
+msgstr ""
+
+msgid "AdminSettings|You can enable Registration Features because Optional data in Service Ping is enabled. To continue using Registration Features in the future, you will also need to register with GitLab via a new cloud licensing service."
 msgstr ""
 
 msgid "AdminSettings|You can enable Registration Features because Service Ping is enabled. To continue using Registration Features in the future, you will also need to register with GitLab via a new cloud licensing service."
@@ -6139,6 +6151,12 @@ msgstr ""
 msgid "ApplicationSettings|Text shown after a user signs up. Markdown enabled."
 msgstr ""
 
+msgid "ApplicationSettings|To enable Registration Features, first enable Service Ping."
+msgstr ""
+
+msgid "ApplicationSettings|To enable Registration Features, first enable optional data in Service Ping."
+msgstr ""
+
 msgid "ApplicationSettings|Upload denylist file"
 msgstr ""
 
@@ -6161,6 +6179,12 @@ msgid "ApplicationSettings|When enabled, new passwords must contain at least one
 msgstr ""
 
 msgid "ApplicationSettings|When enabled, new passwords must contain at least one uppercase letter (A-Z)."
+msgstr ""
+
+msgid "ApplicationSettings|You can enable Registration Features because Service Ping is enabled. To continue using Registration Features in the future, you will also need to register with GitLab via a new cloud licensing service."
+msgstr ""
+
+msgid "ApplicationSettings|You can enable Registration Features because optional data in Service Ping is enabled. To continue using Registration Features in the future, you will also need to register with GitLab via a new cloud licensing service."
 msgstr ""
 
 msgid "ApplicationSettings|domain.com"
@@ -25896,6 +25920,9 @@ msgstr ""
 msgid "Incident|Timeline text..."
 msgstr ""
 
+msgid "Include additional optional data in Service Ping. To enable Optional Data, first enable Service Ping."
+msgstr ""
+
 msgid "Include author name in notification email body"
 msgstr ""
 
@@ -31845,9 +31872,6 @@ msgid "Name can contain only lowercase or uppercase letters, digits, emoji, spac
 msgstr ""
 
 msgid "Name can't be blank"
-msgstr ""
-
-msgid "Name has already been taken"
 msgstr ""
 
 msgid "Name is already taken."
@@ -38273,6 +38297,9 @@ msgid "Project access token creation is disabled in this group."
 msgstr ""
 
 msgid "Project already deleted"
+msgstr ""
+
+msgid "Project already forked"
 msgstr ""
 
 msgid "Project and wiki repositories"
@@ -51560,9 +51587,6 @@ msgstr ""
 msgid "To edit the pipeline configuration, you must go to the project or external site that hosts the file."
 msgstr ""
 
-msgid "To enable Registration Features, first enable Service Ping."
-msgstr ""
-
 msgid "To ensure %{project_link} is unscheduled for deletion, check that activity has been logged by GitLab. For example:"
 msgstr ""
 
@@ -56780,9 +56804,6 @@ msgid "You can create new ones at your Personal Access Tokens settings %{pat_lin
 msgstr ""
 
 msgid "You can easily contribute to them by requesting to join these groups."
-msgstr ""
-
-msgid "You can enable Registration Features because Service Ping is enabled. To continue using Registration Features in the future, you will also need to register with GitLab via a new cloud licensing service."
 msgstr ""
 
 msgid "You can enable group access token creation in %{link_start}group settings%{link_end}."
