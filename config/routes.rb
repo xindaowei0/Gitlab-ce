@@ -256,7 +256,11 @@ InitializerConnections.raise_if_new_database_connection do
       end
     end
 
-    resources :groups, only: [:index, :new, :create] do
+    resources(
+      :groups,
+      path: '/',
+      constraints: { id: Gitlab::PathRegex.full_namespace_route_regex },
+      only: [:index, :new, :create]) do
       post :preview_markdown
     end
 
