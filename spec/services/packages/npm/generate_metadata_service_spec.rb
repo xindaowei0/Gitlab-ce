@@ -170,6 +170,28 @@ RSpec.describe ::Packages::Npm::GenerateMetadataService, feature_category: :pack
           expect(subject['latest']).to eq(package2.version)
         end
       end
+
+      context 'when fetching all package tags' do
+        let_it_be(:tags_limit) { 3 }
+
+        before do
+          stub_const('Packages::Tag::FOR_PACKAGES_TAGS_LIMIT', tags_limit)
+        end
+
+        it 'returns all tags' do
+          expect(subject.size).to eq(Packages::Tag.count)
+        end
+
+        context 'with disabled package_registry_npm_fetch_all_tags feature flag' do
+          before do
+            stub_feature_flags(package_registry_npm_fetch_all_tags: false)
+          end
+
+          it 'adheres to the tags limit' do
+            expect(subject.size).to eq(tags_limit)
+          end
+        end
+      end
     end
   end
 
