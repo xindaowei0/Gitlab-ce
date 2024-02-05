@@ -32,7 +32,6 @@ import Preparing from '~/vue_merge_request_widget/components/states/mr_widget_pr
 import ShaMismatch from '~/vue_merge_request_widget/components/states/sha_mismatch.vue';
 import MergedState from '~/vue_merge_request_widget/components/states/mr_widget_merged.vue';
 import WidgetContainer from '~/vue_merge_request_widget/components/widget/app.vue';
-import WidgetSuggestPipeline from '~/vue_merge_request_widget/components/mr_widget_suggest_pipeline.vue';
 import MrWidgetAlertMessage from '~/vue_merge_request_widget/components/mr_widget_alert_message.vue';
 import StatusIcon from '~/vue_merge_request_widget/components/extensions/status_icon.vue';
 import getStateQuery from '~/vue_merge_request_widget/queries/get_state.query.graphql';
@@ -159,7 +158,6 @@ describe('MrWidgetOptions', () => {
     wrapper.find('[data-testid="widget-extension"] [data-testid="toggle-button"]');
   const findExtensionLink = (linkHref) =>
     wrapper.find(`[data-testid="widget-extension"] [href="${linkHref}"]`);
-  const findSuggestPipeline = () => wrapper.findComponent(WidgetSuggestPipeline);
   const findWidgetContainer = () => wrapper.findComponent(WidgetContainer);
 
   beforeEach(() => {
@@ -286,31 +284,6 @@ describe('MrWidgetOptions', () => {
           Vue.set(wrapper.vm.mr, 'mergePipelinesEnabled', true);
           await nextTick();
           expect(findMergePipelineForkAlert().exists()).toBe(true);
-        });
-      });
-
-      describe('formattedHumanAccess', () => {
-        it('renders empty string when user is a tool admin but not a member of project', () => {
-          createComponent({
-            updatedMrData: {
-              human_access: null,
-              merge_request_add_ci_config_path: 'test',
-              has_ci: false,
-              is_dismissed_suggest_pipeline: false,
-            },
-          });
-          expect(findSuggestPipeline().props('humanAccess')).toBe('');
-        });
-        it('renders human access when user is a member of the project', () => {
-          createComponent({
-            updatedMrData: {
-              human_access: 'Owner',
-              merge_request_add_ci_config_path: 'test',
-              has_ci: false,
-              is_dismissed_suggest_pipeline: false,
-            },
-          });
-          expect(findSuggestPipeline().props('humanAccess')).toBe('owner');
         });
       });
     });
@@ -659,41 +632,6 @@ describe('MrWidgetOptions', () => {
           await createComponent({ updatedMrData: { state: 'archived' } });
           expect(findMergedPipelineContainer().exists()).toBe(false);
         });
-      });
-    });
-
-    it('should not suggest pipelines when feature flag is not present', () => {
-      createComponent();
-      expect(findSuggestPipeline().exists()).toBe(false);
-    });
-  });
-
-  describe('suggestPipeline', () => {
-    beforeEach(() => {
-      mock.onAny().reply(HTTP_STATUS_OK);
-    });
-
-    describe('given feature flag is enabled', () => {
-      it('should suggest pipelines when none exist', async () => {
-        await createComponent({ updatedMrData: { has_ci: false } });
-        expect(findSuggestPipeline().exists()).toBe(true);
-      });
-
-      it.each([
-        { is_dismissed_suggest_pipeline: true },
-        { merge_request_add_ci_config_path: null },
-        { has_ci: true },
-      ])('with %s, should not suggest pipeline', async (obj) => {
-        await createComponent({ updatedMrData: { has_ci: false, ...obj } });
-
-        expect(findSuggestPipeline().exists()).toBe(false);
-      });
-
-      it('should allow dismiss of the suggest pipeline message', async () => {
-        await createComponent({ updatedMrData: { has_ci: false } });
-        await findSuggestPipeline().vm.$emit('dismiss');
-
-        expect(findSuggestPipeline().exists()).toBe(false);
       });
     });
   });

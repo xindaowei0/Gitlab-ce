@@ -17,7 +17,6 @@ import { setFaviconOverlay } from '~/lib/utils/favicon';
 import Loading from './components/loading.vue';
 import MrWidgetAlertMessage from './components/mr_widget_alert_message.vue';
 import MrWidgetPipelineContainer from './components/mr_widget_pipeline_container.vue';
-import WidgetSuggestPipeline from './components/mr_widget_suggest_pipeline.vue';
 import SourceBranchRemovalStatus from './components/source_branch_removal_status.vue';
 import ArchivedState from './components/states/mr_widget_archived.vue';
 import MrWidgetAutoMergeEnabled from './components/states/mr_widget_auto_merge_enabled.vue';
@@ -67,7 +66,6 @@ export default {
     Loading,
     ExtensionsContainer,
     WidgetContainer,
-    MrWidgetSuggestPipeline: WidgetSuggestPipeline,
     MrWidgetPipelineContainer,
     MrWidgetAlertMessage,
     MrWidgetMerged: MergedState,
@@ -201,11 +199,6 @@ export default {
     },
     shouldRenderPipelines() {
       return this.mr.hasCI || this.hasPipelineMustSucceedConflict;
-    },
-    shouldSuggestPipelines() {
-      const { hasCI, mergeRequestAddCiConfigPath, isDismissedSuggestPipeline } = this.mr;
-
-      return !hasCI && mergeRequestAddCiConfigPath && !isDismissedSuggestPipeline;
     },
     shouldRenderCollaborationStatus() {
       return this.mr.allowCollaboration && this.mr.isOpen;
@@ -512,9 +505,6 @@ export default {
         }
       });
     },
-    dismissSuggestPipelines() {
-      this.mr.isDismissedSuggestPipeline = true;
-    },
   },
 };
 </script>
@@ -528,16 +518,6 @@ export default {
         {{ s__('mrWidget|Members who can merge are allowed to add commits.') }}
       </mr-widget-alert-message>
     </header>
-    <mr-widget-suggest-pipeline
-      v-if="shouldSuggestPipelines"
-      class="mr-widget-workflow"
-      :pipeline-path="mr.mergeRequestAddCiConfigPath"
-      :pipeline-svg-path="mr.pipelinesEmptySvgPath"
-      :human-access="formattedHumanAccess"
-      :user-callouts-path="mr.userCalloutsPath"
-      :user-callout-feature-id="mr.suggestPipelineFeatureId"
-      @dismiss="dismissSuggestPipelines"
-    />
     <mr-widget-pipeline-container
       v-if="shouldRenderPipelines"
       :mr="mr"

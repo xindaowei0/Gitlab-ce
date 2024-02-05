@@ -286,9 +286,6 @@ export default class MergeRequestStore {
     this.humanAccess = data.human_access;
     this.newPipelinePath = data.new_project_pipeline_path;
     this.sourceProjectDefaultUrl = data.source_project_default_url;
-    this.userCalloutsPath = data.user_callouts_path;
-    this.suggestPipelineFeatureId = data.suggest_pipeline_feature_id;
-    this.isDismissedSuggestPipeline = data.is_dismissed_suggest_pipeline;
     this.securityReportsDocsPath = data.security_reports_docs_path;
     this.securityConfigurationPath = data.security_configuration_path;
 
