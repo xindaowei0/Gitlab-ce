@@ -94,11 +94,15 @@
 
   - if display_sha256_repository
     .form-group
-      = render Pajamas::CheckboxTagComponent.new(name: 'project[use_sha256_repository]') do |c|
+      - sha256_component = render Pajamas::CheckboxTagComponent.new(name: 'project[use_sha256_repository]') do |c|
         - c.with_label do
-          = s_('ProjectsNew|Use SHA-256 as the repository hashing algorithm')
+          = s_('ProjectsNew|Use SHA-256 for repository hashing algorithm')
+          = render 'shared/experimental_badge_tag'
         - c.with_help_text do
-          = s_('ProjectsNew|Default hashing algorithm is SHA-1.')
+          = s_("ProjectsNew|Might break existing functionality with other repositories or APIs. It's not possible to change SHA-256 repositories back to the default SHA-1 hashing algorithm.")
+
+      #js-experimental-setting-accordion
+        = render Pajamas::AccordionComponent.new(title: "Experimental settings", body: sha256_component, state: :closed)
 
 -# this partial is from JiHu, see details in https://jihulab.com/gitlab-cn/gitlab/-/merge_requests/675
 = render_if_exists 'shared/other_project_options', f: f, visibility_level: visibility_level, track_label: track_label
