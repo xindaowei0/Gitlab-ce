@@ -42,8 +42,8 @@ RSpec.describe 'Group navbar', :with_license, :js, feature_category: :navigation
     it_behaves_like 'verified navigation bar'
   end
 
-  context 'when customer_relations feature is enabled' do
-    let(:group) { create(:group, :crm_enabled) }
+  context 'when crm feature is disabled' do
+    let(:group) { create(:group, :crm_disabled) }
 
     before do
       if Gitlab.ee?
@@ -58,8 +58,8 @@ RSpec.describe 'Group navbar', :with_license, :js, feature_category: :navigation
     it_behaves_like 'verified navigation bar'
   end
 
-  context 'when customer_relations feature is enabled but subgroup' do
-    let(:group) { create(:group, :crm_enabled, parent: create(:group)) }
+  context 'when crm feature is enabled but subgroup' do
+    let(:group) { create(:group, parent: create(:group)) }
 
     before do
       visit group_path(group)

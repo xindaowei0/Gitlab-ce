@@ -1,0 +1,7 @@
+# frozen_string_literal: true
+
+class ChangeGroupCrmSettingsEnabledDefault < Gitlab::Database::Migration[2.1]
+  def change
+    change_column_default(:group_crm_settings, :enabled, from: false, to: true)
+  end
+end
