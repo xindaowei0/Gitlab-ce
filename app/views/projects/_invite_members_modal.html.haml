@@ -7,4 +7,5 @@
   is_signup_enabled: signup_enabled?.to_s,
   new_users_url: new_admin_user_url,
   is_current_user_admin: current_user&.admin?.to_s,
+  overage_members_modal_available: overage_members_modal_available.to_s
   }.merge(common_invite_modal_dataset(project)).merge(users_filter_data(project.group)) }

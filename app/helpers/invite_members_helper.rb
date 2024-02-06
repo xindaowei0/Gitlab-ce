@@ -60,6 +60,11 @@ module InviteMembersHelper
   def users_filter_data(group)
     {}
   end
+
+  # Overridden in EE
+  def overage_members_modal_available
+    false
+  end
 end
 
 InviteMembersHelper.prepend_mod_with('InviteMembersHelper')

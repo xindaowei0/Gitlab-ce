@@ -29,6 +29,7 @@ export default (function initInviteMembersModal() {
           isCurrentUserAdmin: parseBoolean(el.dataset.isCurrentUserAdmin),
           isEmailSignupEnabled: parseBoolean(el.dataset.isSignupEnabled),
           manageMemberRolesPath: el.dataset.manageMemberRolesPath,
+          overageMembersModalAvailable: parseBoolean(el.dataset.overageMembersModalAvailable),
         },
         render: (createElement) =>
           createElement(InviteMembersModal, {
