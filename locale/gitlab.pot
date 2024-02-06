@@ -5544,6 +5544,12 @@ msgstr ""
 msgid "Analytics| Last updated: %{recordedAt}"
 msgstr ""
 
+msgid "Analytics|%{eventsUsedPercentage}%% used"
+msgstr ""
+
+msgid "Analytics|%{eventsUsed} / %{storedEventsLimit} events"
+msgstr ""
+
 msgid "Analytics|A dashboard with that name already exists."
 msgstr ""
 
@@ -10249,6 +10255,9 @@ msgid "Checkout|Discount"
 msgstr ""
 
 msgid "Checkout|Edit"
+msgstr ""
+
+msgid "Checkout|Edit in Customers Portal"
 msgstr ""
 
 msgid "Checkout|Exp %{expirationMonth}/%{expirationYear}"
