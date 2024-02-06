@@ -33,7 +33,7 @@ RSpec.describe 'User comments on a merge request', :js, feature_category: :code_
     end
   end
 
-  context 'with content editor', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/439368' do
+  context 'with content editor' do
     it_behaves_like 'edits content using the content editor'
   end
 
