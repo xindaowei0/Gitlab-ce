@@ -7,7 +7,9 @@ RSpec.describe Gitlab::UserAccessSnippet do
 
   let_it_be(:project) { create(:project, :private) }
   let_it_be(:snippet) { create(:project_snippet, :private, project: project) }
-  let_it_be(:migration_bot) { Users::Internal.migration_bot }
+  let_it_be(:migration_bot) do
+    Gitlab::ExclusiveLease.allowing_attempt_in_transaction { Users::Internal.migration_bot }
+  end
 
   let(:user) { create(:user) }
 

@@ -20,8 +20,10 @@ module Packages
         return error('Package protected.', ERROR_REASON_PACKAGE_PROTECTED) if current_package_protected?
         return error('File is too large.', ERROR_REASON_INVALID_PARAMETER) if file_size_exceeded?
 
-        package = try_obtain_lease do
-          ApplicationRecord.transaction { create_npm_package! }
+        package = Gitlab::ExclusiveLease.allowing_attempt_in_transaction do
+          try_obtain_lease do
+            ApplicationRecord.transaction { create_npm_package! }
+          end
         end
 
         unless package

@@ -540,7 +540,9 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_profile 
 
     context "when admin" do
       context 'exclude_internal param' do
-        let_it_be(:internal_user) { Users::Internal.alert_bot }
+        let_it_be(:internal_user) do
+          Gitlab::ExclusiveLease.allowing_attempt_in_transaction { Users::Internal.alert_bot }
+        end
 
         it 'returns all users when it is not set' do
           get api("/users?exclude_internal=false", admin)

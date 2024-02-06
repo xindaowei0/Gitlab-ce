@@ -12,6 +12,8 @@ module Gitlab
   # ExclusiveLease.
   #
   class ExclusiveLease
+    LeaseWithinTransactionError = Class.new(StandardError)
+
     PREFIX = 'gitlab:exclusive_lease'
     NoKey = Class.new(ArgumentError)
 
@@ -86,6 +88,19 @@ module Gitlab
       end
     end
 
+    def self.allow_attempt_in_transaction
+      Thread.current[:allow_exclusive_lease_attempt_in_transaction]
+    end
+
+    def self.allowing_attempt_in_transaction
+      previous_skip_transaction_check = allow_attempt_in_transaction
+      Thread.current[:allow_exclusive_lease_attempt_in_transaction] = true
+
+      yield
+    ensure
+      Thread.current[:allow_exclusive_lease_attempt_in_transaction] = previous_skip_transaction_check
+    end
+
     def initialize(key, uuid: nil, timeout:)
       @redis_shared_state_key = self.class.redis_shared_state_key(key)
       @timeout = timeout
@@ -95,10 +110,23 @@ module Gitlab
     # Try to obtain the lease. Return lease UUID on success,
     # false if the lease is already taken.
     def try_obtain
+      ensure_lock_attempt_outside_transaction unless self.class.allow_attempt_in_transaction
+
       # Performing a single SET is atomic
       Gitlab::Redis::SharedState.with do |redis|
         redis.set(@redis_shared_state_key, @uuid, nx: true, ex: @timeout) && @uuid
       end
+    end
+
+    def ensure_lock_attempt_outside_transaction
+      return unless ::ApplicationRecord.inside_transaction? || ::Ci::ApplicationRecord.inside_transaction?
+
+      raise LeaseWithinTransactionError,
+        "Exclusive lease cannot be obtained within a transaction as it could lead to idle transactions."
+    rescue LeaseWithinTransactionError => e
+      Gitlab::ErrorTracking.track_and_raise_for_dev_exception(
+        e, issue_url: "https://gitlab.com/gitlab-org/gitlab/-/issues/440368"
+      )
     end
 
     # This lease is waiting to obtain

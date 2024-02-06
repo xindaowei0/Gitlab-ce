@@ -436,7 +436,7 @@ RSpec.describe Ci::CreateCommitStatusService, :clean_gitlab_redis_cache, feature
       expect do
         snyk_params_list.map do |snyk_params|
           Thread.new do
-            response = execute_service(snyk_params)
+            response = Gitlab::ExclusiveLease.allowing_attempt_in_transaction { execute_service(snyk_params) }
             expect(response).to be_success
           end
         end.each(&:join)

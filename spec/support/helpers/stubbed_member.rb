@@ -12,7 +12,9 @@ module StubbedMember
     private
 
     def refresh_member_authorized_projects
-      AuthorizedProjectsWorker.new.perform(user_id)
+      Gitlab::ExclusiveLease.allowing_attempt_in_transaction do
+        AuthorizedProjectsWorker.new.perform(user_id)
+      end
     end
   end
 
@@ -20,7 +22,9 @@ module StubbedMember
     private
 
     def execute_project_authorizations_refresh
-      AuthorizedProjectUpdate::ProjectRecalculatePerUserWorker.new.perform(project.id, user.id)
+      Gitlab::ExclusiveLease.allowing_attempt_in_transaction do
+        AuthorizedProjectUpdate::ProjectRecalculatePerUserWorker.new.perform(project.id, user.id)
+      end
     end
   end
 end

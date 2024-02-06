@@ -21,10 +21,14 @@ module Gitlab
 
         @client.sadd?(GitlabPerformanceBarStatsWorker::STATS_KEY, request_id)
 
-        return unless uuid = Gitlab::ExclusiveLease.new(
-          GitlabPerformanceBarStatsWorker::LEASE_KEY,
-          timeout: GitlabPerformanceBarStatsWorker::LEASE_TIMEOUT
-        ).try_obtain
+        uuid = Gitlab::ExclusiveLease.allowing_attempt_in_transaction do
+          Gitlab::ExclusiveLease.new(
+            GitlabPerformanceBarStatsWorker::LEASE_KEY,
+            timeout: GitlabPerformanceBarStatsWorker::LEASE_TIMEOUT
+          ).try_obtain
+        end
+
+        return unless uuid
 
         # stats key should be periodically processed and deleted by
         # GitlabPerformanceBarStatsWorker but if it doesn't happen for

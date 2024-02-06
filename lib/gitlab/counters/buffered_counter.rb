@@ -148,7 +148,9 @@ module Gitlab
           next if flush_amount == 0
 
           counter_record.transaction do
-            counter_record.update_counters_with_lease({ attribute => flush_amount })
+            Gitlab::ExclusiveLease.allowing_attempt_in_transaction do
+              counter_record.update_counters_with_lease({ attribute => flush_amount })
+            end
             remove_flushed_key
           end
 

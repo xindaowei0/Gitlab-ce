@@ -241,11 +241,15 @@ class NotifyPreview < ActionMailer::Preview
   end
 
   def service_desk_new_note_email
-    cleanup do
-      note = create_note(noteable_type: 'Issue', noteable_id: issue.id, note: 'Issue note content')
-      participant = IssueEmailParticipant.create!(issue: issue, email: 'user@example.com')
+    # TODO: exclusive lease obtained when creating support_bot in app/mailers/emails/service_desk.rb
+    # cleanup wraps the email-generating-block in a transaction
+    Gitlab::ExclusiveLease.allowing_attempt_in_transaction do
+      cleanup do
+        note = create_note(noteable_type: 'Issue', noteable_id: issue.id, note: 'Issue note content')
+        participant = IssueEmailParticipant.create!(issue: issue, email: 'user@example.com')
 
-      Notify.service_desk_new_note_email(issue.id, note.id, participant).message
+        Notify.service_desk_new_note_email(issue.id, note.id, participant).message
+      end
     end
   end
 
@@ -254,10 +258,14 @@ class NotifyPreview < ActionMailer::Preview
   end
 
   def service_desk_custom_email_verification_email
-    cleanup do
-      setup_service_desk_custom_email_objects
+    # TODO: exclusive lease obtained when creating support_bot in app/mailers/emails/service_desk.rb
+    # cleanup wraps the email-generating-block in a transaction
+    Gitlab::ExclusiveLease.allowing_attempt_in_transaction do
+      cleanup do
+        setup_service_desk_custom_email_objects
 
-      Notify.service_desk_custom_email_verification_email(service_desk_setting).message
+        Notify.service_desk_custom_email_verification_email(service_desk_setting).message
+      end
     end
   end
 
@@ -440,10 +448,14 @@ class NotifyPreview < ActionMailer::Preview
   end
 
   def note_email(method)
-    cleanup do
-      note = yield
+    # TODO: exclusive lease obtained when creating support_bot in app/mailers/emails/service_desk.rb
+    # cleanup wraps the email-generating-block in a transaction
+    Gitlab::ExclusiveLease.allowing_attempt_in_transaction do
+      cleanup do
+        note = yield
 
-      Notify.public_send(method, user.id, note) # rubocop:disable GitlabSecurity/PublicSend
+        Notify.public_send(method, user.id, note) # rubocop:disable GitlabSecurity/PublicSend
+      end
     end
   end
 

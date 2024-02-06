@@ -44,9 +44,14 @@ module Ci
           .close(new_job)
       end
 
-      ::Ci::Pipelines::AddJobService.new(job.pipeline).execute!(new_job) do |processable|
-        BulkInsertableAssociations.with_bulk_insert do
-          processable.save!
+      # ::Ci::Pipelines::AddJobService uses ExclusiveLeaseHelper on a sleeping lock
+      # RetryJobService is called on the `drop!` state transition which does not run the retry
+      # using the after_commit_queue.
+      Gitlab::ExclusiveLease.allowing_attempt_in_transaction do
+        ::Ci::Pipelines::AddJobService.new(job.pipeline).execute!(new_job) do |processable|
+          BulkInsertableAssociations.with_bulk_insert do
+            processable.save!
+          end
         end
       end
 

@@ -341,7 +341,11 @@ class IssuableBaseService < ::BaseContainerService
 
         issuable.updated_by = current_user if should_touch
 
-        transaction_update(issuable, { save_with_touch: should_touch })
+        # issuable could create a ghost user when updating last_edited_by
+        # Users::Internal.ghost will obtain an ExclusiveLease within this transaction
+        Gitlab::ExclusiveLease.allowing_attempt_in_transaction do
+          transaction_update(issuable, { save_with_touch: should_touch })
+        end
       end
 
       if issuable_saved

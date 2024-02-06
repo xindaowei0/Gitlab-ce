@@ -383,7 +383,8 @@ RSpec.describe Emails::ServiceDesk, feature_category: :service_desk do
       end
 
       context 'with all-user reference in a an external author comment' do
-        let_it_be(:note) { create(:note_on_issue, noteable: issue, project: project, note: "Hey @all, just a ping", author: Users::Internal.support_bot) }
+        let_it_be(:author) { Gitlab::ExclusiveLease.allowing_attempt_in_transaction { Users::Internal.support_bot } }
+        let_it_be(:note) { create(:note_on_issue, noteable: issue, project: project, note: "Hey @all, just a ping", author: author) }
 
         let(:template_content) { 'some text %{ NOTE_TEXT  }' }
 

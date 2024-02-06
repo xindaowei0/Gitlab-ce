@@ -57,8 +57,9 @@ RSpec.describe Abuse::SpamAbuseEventsWorker, :clean_gitlab_redis_shared_state, f
 
   context "when the user exists" do
     context 'and there is an existing abuse report' do
+      let_it_be(:reporter) { Gitlab::ExclusiveLease.allowing_attempt_in_transaction { Users::Internal.security_bot } }
       let_it_be(:abuse_report) do
-        create(:abuse_report, user: user, reporter: Users::Internal.security_bot, message: 'Test report')
+        create(:abuse_report, user: user, reporter: reporter, message: 'Test report')
       end
 
       it_behaves_like 'creates an abuse event with the correct data' do

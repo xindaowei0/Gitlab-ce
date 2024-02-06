@@ -1563,7 +1563,9 @@ RSpec.describe Issue, feature_category: :team_planning do
   end
 
   describe '#check_for_spam?' do
-    let_it_be(:support_bot) { ::Users::Internal.support_bot }
+    let_it_be(:support_bot) do
+      Gitlab::ExclusiveLease.allowing_attempt_in_transaction { ::Users::Internal.support_bot }
+    end
 
     where(:support_bot?, :visibility_level, :confidential, :new_attributes, :check_for_spam?) do
       ### non-support-bot cases

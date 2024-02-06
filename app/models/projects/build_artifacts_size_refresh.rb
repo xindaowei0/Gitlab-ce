@@ -106,7 +106,10 @@ module Projects
     end
 
     def reset_project_statistics!
-      project.statistics.initiate_refresh!(COUNTER_ATTRIBUTE_NAME)
+      # This method is called in the `before_transition` block which is in a transaction.
+      Gitlab::ExclusiveLease.allowing_attempt_in_transaction do
+        project.statistics.initiate_refresh!(COUNTER_ATTRIBUTE_NAME)
+      end
     end
 
     def next_batch(limit:)
