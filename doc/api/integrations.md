@@ -878,6 +878,48 @@ Get the Google Cloud Artifact Registry integration settings for a project.
 GET /projects/:id/integrations/google-cloud-platform-artifact-registry
 ```
 
+## Google Cloud Workload Identity Federation
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/439200) in GitLab 16.9 with feature [with a flag](../administration/feature_flags.md) named `google_cloud_wlif_integration`. Disabled by default.
+
+FLAG:
+On self-managed GitLab, by default this feature is not available. To make it available, an administrator can [enable the feature flag](../administration/feature_flags.md) named `google_cloud_wlif_integration`.
+On GitLab.com, this feature is not available.
+This feature is not ready for production use.
+
+### Set up Google Cloud Workload Identity Federation
+
+Set up the Google Cloud Workload Identity Federation integration for a project.
+
+```plaintext
+PUT /projects/:id/integrations/google-cloud-platform-workload-identity-federation
+```
+
+Parameters:
+
+| Parameter | Type | Required | Description |
+| --------- | ---- | -------- | ----------- |
+| `workload_identity_federation_project_id` | string | true | Google Cloud project ID. |
+| `workload_identity_federation_project_number` | string | true | Google Cloud project number. |
+| `workload_identity_pool_id` | string | true | Workload Identity Pool ID. |
+| `workload_identity_pool_provider_id` | string | true | Workload Identity Pool provider ID. |
+
+### Disable Google Cloud Workload Identity Federation
+
+Disable the Google Cloud Workload Identity Federation integration for a project. Integration settings are reset.
+
+```plaintext
+DELETE /projects/:id/integrations/google-cloud-platform-workload-identity-federation
+```
+
+### Get Google Cloud Artifact Workload Identity Federation
+
+Get the Google Cloud Artifact Workload Identity Federation settings for a project.
+
+```plaintext
+GET /projects/:id/integration/google-cloud-platform-workload-identity-federation
+```
+
 ## Google Play
 
 ### Set up Google Play

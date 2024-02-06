@@ -1,0 +1,20 @@
+---
+key_path: counts.instances_google_cloud_platform_workload_identity_federation_active
+description: Count of instances with active integrations for Google Cloud Platform Workload Identity Federation
+product_section: dev
+product_stage: manage
+product_group: integrations
+value_type: number
+status: active
+milestone: "16.9"
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/143729
+time_frame: all
+data_source: database
+data_category: optional
+performance_indicator_type: []
+distribution:
+- ee
+tier:
+- free
+- premium
+- ultimate
