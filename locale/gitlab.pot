@@ -21280,6 +21280,12 @@ msgstr ""
 msgid "FindingsDrawer|SAST Finding"
 msgstr ""
 
+msgid "FindingsDrawer|next finding"
+msgstr ""
+
+msgid "FindingsDrawer|previous finding"
+msgstr ""
+
 msgid "Fingerprint (MD5)"
 msgstr ""
 
