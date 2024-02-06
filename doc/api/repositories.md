@@ -334,7 +334,7 @@ Changelogs support these attributes:
 
 | Attribute | Type     | Required   | Description |
 | :-------- | :------- | :--------- | :---------- |
-| `version` | string   | yes | The version to generate the changelog for. The format must follow [semantic versioning](https://semver.org/). |
+| `version` | string   | yes | The version to generate the changelog for. The format must follow [semantic versioning](https://semver.org/), with the addition of "v" at the start of a tag name. [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/437616) in GitLab 16.9. |
 | `branch`  | string   | no | The branch to commit the changelog changes to. Defaults to the project's default branch. |
 | `config_file` | string   | no | Path to the changelog configuration file in the project's Git repository. Defaults to `.gitlab/changelog_config.yml`. |
 | `date`    | datetime | no | The date and time of the release. Defaults to the current time. |
@@ -435,7 +435,7 @@ Supported attributes:
 
 | Attribute | Type     | Required   | Description |
 | :-------- | :------- | :--------- | :---------- |
-| `version` | string   | yes | The version to generate the changelog for. The format must follow [semantic versioning](https://semver.org/). |
+| `version` | string   | yes | The version to generate the changelog for. The format must follow [semantic versioning](https://semver.org/), with the addition of "v" at the start of a tag name. [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/437616) in GitLab 16.9. |
 | `config_file` | string   | no | The path of changelog configuration file in the project's Git repository. Defaults to `.gitlab/changelog_config.yml`. |
 | `date`    | datetime | no | The date and time of the release. Uses ISO 8601 format. Example: `2016-03-11T03:45:40Z`. Defaults to the current time. |
 | `from`    | string   | no | The start of the range of commits (as a SHA) to use for generating the changelog. This commit itself isn't included in the list. |
