@@ -22018,12 +22018,6 @@ msgstr ""
 msgid "Geo|Offline"
 msgstr ""
 
-msgid "Geo|Pending synchronization"
-msgstr ""
-
-msgid "Geo|Pending verification"
-msgstr ""
-
 msgid "Geo|Primary"
 msgstr ""
 
@@ -34812,9 +34806,6 @@ msgid "Package type must be PyPi"
 msgstr ""
 
 msgid "Package type must be RPM"
-msgstr ""
-
-msgid "Package type must be RubyGems"
 msgstr ""
 
 msgid "Package type must be Terraform Module"
