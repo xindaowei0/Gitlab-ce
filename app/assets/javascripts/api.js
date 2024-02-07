@@ -83,6 +83,7 @@ const Api = {
   rawFilePath: '/api/:version/projects/:id/repository/files/:path/raw',
   issuePath: '/api/:version/projects/:id/issues/:issue_iid',
   tagsPath: '/api/:version/projects/:id/repository/tags',
+  filePath: '/api/:version/projects/:id/repository/files/:file_path',
   freezePeriodsPath: '/api/:version/projects/:id/freeze_periods',
   freezePeriodPath: '/api/:version/projects/:id/freeze_periods/:freeze_period_id',
   serviceDataIncrementCounterPath: '/api/:version/usage_data/increment_counter',
@@ -267,6 +268,16 @@ const Api = {
     const url = Api.buildUrl(Api.projectPath).replace(':id', encodeURIComponent(projectPath));
 
     return axios.get(url);
+  },
+
+  updateFile(id, filePath, params = {}) {
+    const url = Api.buildUrl(this.filePath)
+      .replace(':id', encodeURIComponent(id))
+      .replace(':file_path', encodeURIComponent(filePath));
+
+    return axios.put(url, params).then(() => {
+      window.location.reload(); // TODO - redirect to blob page
+    });
   },
 
   // Update a single project

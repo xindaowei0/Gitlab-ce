@@ -1,4 +1,5 @@
 import $ from 'jquery';
+import Api from '~/api';
 import { renderGFM } from '~/behaviors/markdown/render_gfm';
 import { SourceEditorExtension } from '~/editor/extensions/source_editor_extension_base';
 import { FileTemplateExtension } from '~/editor/extensions/source_editor_file_template_ext';
@@ -7,7 +8,6 @@ import SourceEditor from '~/editor/source_editor';
 import { createAlert } from '~/alert';
 import axios from '~/lib/utils/axios_utils';
 import { addEditorMarkdownListeners } from '~/lib/utils/text_markdown';
-import { insertFinalNewline } from '~/lib/utils/text_utility';
 import FilepathFormMediator from '~/blob/filepath_form_mediator';
 import { BLOB_EDITOR_ERROR, BLOB_PREVIEW_ERROR } from './constants';
 
@@ -90,8 +90,18 @@ export default class EditBlob {
       { definition: FileTemplateExtension },
     ]);
 
-    form.addEventListener('submit', () => {
-      fileContentEl.value = insertFinalNewline(this.editor.getValue());
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      fileContentEl.value = this.editor.getValue();
+      const formData = {
+        content: this.editor.getValue(),
+        branch: document.getElementById('branch_name').value,
+        commit_message: document.querySelector('.js-commit-message').value,
+      };
+
+      const { projectId, filePath } = this.options;
+      Api.updateFile(projectId, filePath, formData);
     });
 
     // onDidChangeModelLanguage is part of the native Monaco API

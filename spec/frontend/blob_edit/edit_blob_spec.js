@@ -173,7 +173,8 @@ describe('Blob Editing', () => {
     );
   });
 
-  it('adds trailing newline to the blob content on submit', async () => {
+  it('replaces all CRLF with LF line endings on submit', async () => {
+    mockInstance.getValue = jest.fn().mockReturnValue('test \r\n value\r\n');
     const form = document.querySelector('.js-edit-blob-form');
     const fileContentEl = document.getElementById('file-content');
 
@@ -181,6 +182,6 @@ describe('Blob Editing', () => {
 
     form.dispatchEvent(new Event('submit'));
 
-    expect(fileContentEl.value).toBe('test value\n');
+    expect(fileContentEl.value).toBe('test \n value\n');
   });
 });
