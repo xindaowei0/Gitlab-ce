@@ -121,7 +121,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     context 'when transitioning to any state from running' do
       it 'removes runner_session' do
         %w[success drop cancel].each do |event|
-          build = FactoryBot.create(:ci_build, :running, :with_runner_session, pipeline: pipeline)
+          build = create(:ci_build, :running, :with_runner_session, pipeline: pipeline)
 
           build.fire_events!(event)
 
@@ -5063,6 +5063,19 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       end
 
       it { is_expected.to eq false }
+    end
+
+    context 'when metadata does not exist' do
+      before do
+        build.metadata.destroy!
+      end
+
+      it 'creates the metadata' do
+        expect(build.reload.metadata).to be_falsey
+
+        expect(build.debug_mode?).to eq false
+        expect(build.metadata).to be_truthy
+      end
     end
   end
 
