@@ -164,8 +164,8 @@ export default {
     },
 
     onTransaction({ transaction }) {
-      const { uploading = '', progress = 0 } = transaction.getMeta('uploadProgress') || {};
-      if (this.uploading === uploading) {
+      const { filename = '', progress = 0 } = transaction.getMeta('uploadProgress') || {};
+      if (this.uploading === filename) {
         this.uploadProgress = Math.round(progress * 100);
       }
     },
