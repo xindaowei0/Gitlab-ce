@@ -22,8 +22,9 @@ class NotePolicy < BasePolicy
 
   # if noteable is a work item it needs to check the notes widget availability
   condition(:notes_widget_enabled, scope: :subject) do
-    !@subject.noteable.respond_to?(:work_item_type) ||
-      @subject.noteable.work_item_type.widgets.include?(::WorkItems::Widgets::Notes)
+    noteable = @subject.noteable
+    !noteable.respond_to?(:work_item_type) ||
+      noteable.work_item_type.widgets(noteable.resource_parent).include?(::WorkItems::Widgets::Notes)
   end
 
   rule { ~notes_widget_enabled }.prevent_all

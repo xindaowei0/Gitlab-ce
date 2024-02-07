@@ -639,7 +639,7 @@ class Issue < ApplicationRecord
   end
 
   def supports_assignee?
-    work_item_type_with_default.supports_assignee?
+    work_item_type_with_default.supports_assignee?(resource_parent)
   end
 
   def supports_time_tracking?

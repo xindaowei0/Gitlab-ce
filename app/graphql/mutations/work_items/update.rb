@@ -21,7 +21,7 @@ module Mutations
 
         work_item = authorized_find!(id: id)
 
-        widget_params = extract_widget_params!(work_item.work_item_type, attributes)
+        widget_params = extract_widget_params!(work_item.work_item_type, attributes, work_item.resource_parent)
         interpret_quick_actions!(work_item, current_user, widget_params, attributes)
 
         # Only checks permissions for base attributes because widgets define their own permissions independently
@@ -46,7 +46,9 @@ module Mutations
       private
 
       def interpret_quick_actions!(work_item, current_user, widget_params, attributes = {})
-        return unless work_item.work_item_type.widgets.include?(::WorkItems::Widgets::Description)
+        unless work_item.work_item_type.widgets(work_item.resource_parent).include?(::WorkItems::Widgets::Description)
+          return
+        end
 
         description_param = widget_params[::WorkItems::Widgets::Description.api_symbol]
         return unless description_param
