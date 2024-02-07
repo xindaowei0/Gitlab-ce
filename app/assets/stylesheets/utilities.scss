@@ -152,3 +152,9 @@
     margin-right: auto;
   }
 }
+
+.gl-md-flex-basis-13 {
+  @include gl-media-breakpoint-up(md) {
+    flex-basis: $gl-spacing-scale-13;
+  }
+}
