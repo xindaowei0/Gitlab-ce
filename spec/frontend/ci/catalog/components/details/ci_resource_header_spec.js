@@ -1,7 +1,9 @@
 import { GlAvatar, GlAvatarLink, GlBadge } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
-import CiResourceHeader from '~/ci/catalog/components/details/ci_resource_header.vue';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
+import { TEST_HOST } from 'helpers/test_constants';
+import AbuseCategorySelector from '~/abuse_reports/components/abuse_category_selector.vue';
+import CiResourceHeader from '~/ci/catalog/components/details/ci_resource_header.vue';
 import CiResourceAbout from '~/ci/catalog/components/details/ci_resource_about.vue';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 import { catalogSharedDataMock, catalogAdditionalDetailsMock } from '../../mock';
@@ -21,6 +23,8 @@ describe('CiResourceHeader', () => {
   };
 
   const findAboutComponent = () => wrapper.findComponent(CiResourceAbout);
+  const findReportAbuseButton = () => wrapper.findByTestId('report-abuse-button');
+  const findAbuseCategorySelector = () => wrapper.findComponent(AbuseCategorySelector);
   const findAvatar = () => wrapper.findComponent(GlAvatar);
   const findAvatarLink = () => wrapper.findComponent(GlAvatarLink);
   const findVersionBadge = () => wrapper.findComponent(GlBadge);
@@ -133,6 +137,38 @@ describe('CiResourceHeader', () => {
           });
         }
       });
+    });
+  });
+
+  describe('report abuse button', () => {
+    beforeEach(() => {
+      gon.gitlab_url = TEST_HOST;
+      createComponent();
+    });
+
+    it('does not render the abuse category selector', () => {
+      expect(findReportAbuseButton().exists()).toBe(true);
+      expect(findAbuseCategorySelector().exists()).toBe(false);
+    });
+
+    it('opens the abuse category drawer', async () => {
+      const reportedUrl = `${gon.gitlab_url}/explore/catalog${resource.webPath}`;
+      await findReportAbuseButton().vm.$emit('action');
+
+      expect(findAbuseCategorySelector().exists()).toBe(true);
+      expect(findAbuseCategorySelector().props()).toMatchObject({
+        showDrawer: true,
+        reportedUserId: 1,
+        reportedFromUrl: reportedUrl,
+      });
+    });
+
+    it('closes the abuse category drawer', async () => {
+      await findReportAbuseButton().vm.$emit('action');
+      expect(findAbuseCategorySelector().exists()).toEqual(true);
+
+      await findAbuseCategorySelector().vm.$emit('close-drawer');
+      expect(findAbuseCategorySelector().exists()).toEqual(false);
     });
   });
 });
