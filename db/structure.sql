@@ -23683,7 +23683,7 @@ CREATE TABLE sbom_occurrences (
     traversal_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     CONSTRAINT check_3f2d2c7ffc CHECK ((char_length(package_manager) <= 255)),
     CONSTRAINT check_9b29021fa8 CHECK ((char_length(component_name) <= 255)),
-    CONSTRAINT check_bd1367d4c1 CHECK ((char_length(input_file_path) <= 255))
+    CONSTRAINT check_e6b8437cfe CHECK ((char_length(input_file_path) <= 1024))
 );
 
 CREATE SEQUENCE sbom_occurrences_id_seq
@@ -34358,6 +34358,8 @@ CREATE INDEX index_member_approval_on_member_namespace_id ON member_approvals US
 CREATE INDEX index_member_approval_on_requested_by_id ON member_approvals USING btree (requested_by_id);
 
 CREATE INDEX index_member_approval_on_reviewed_by_id ON member_approvals USING btree (reviewed_by_id);
+
+CREATE UNIQUE INDEX index_member_approvals_on_unique_pending ON member_approvals USING btree (member_id, member_namespace_id, new_access_level) WHERE (status = 0);
 
 CREATE INDEX index_member_roles_on_namespace_id ON member_roles USING btree (namespace_id);
 
