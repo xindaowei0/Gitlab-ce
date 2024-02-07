@@ -11,6 +11,8 @@ require_relative 'lazy_response'
 module Gitlab
   module HTTP_V2
     class Client
+      RequestWithinTransactionError = Class.new(StandardError)
+
       DEFAULT_TIMEOUT_OPTIONS = {
         open_timeout: 10,
         read_timeout: 20,
@@ -49,6 +51,7 @@ module Gitlab
         def perform_request(http_method, path, options, &block)
           raise_if_options_are_invalid(options)
           raise_if_blocked_by_silent_mode(http_method) if options.delete(:silent_mode_enabled)
+          raise_if_in_pg_transaction
 
           log_info = options.delete(:extra_log_info)
           async = options.delete(:async)
@@ -123,6 +126,14 @@ module Gitlab
           configuration.silent_mode_log_info('Outbound HTTP request blocked', http_method.to_s)
 
           raise SilentModeBlockedError, 'only get, head, options, and trace methods are allowed in silent mode'
+        end
+
+        def raise_if_in_pg_transaction
+          return unless Rails.env.test?
+          return unless ::ApplicationRecord.inside_transaction? || ::Ci::ApplicationRecord.inside_transaction?
+
+          raise RequestWithinTransactionError,
+            "HTTP calls cannot be made within a PG transaction as it could lead to idle transactions."
         end
 
         def system_monotonic_time
