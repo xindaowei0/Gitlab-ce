@@ -10,20 +10,70 @@ RSpec.describe Ci::CancelPipelineWorker, :aggregate_failures, feature_category: 
 
     let(:cancel_service) { instance_double(::Ci::CancelPipelineService) }
 
-    it 'cancels the pipeline' do
-      allow(::Ci::Pipeline).to receive(:find_by_id).twice.and_return(pipeline)
-      expect(::Ci::CancelPipelineService)
-        .to receive(:new)
-        .with(
-          pipeline: pipeline,
-          current_user: nil,
-          auto_canceled_by_pipeline: pipeline,
-          cascade_to_children: false)
-        .and_return(cancel_service)
+    context 'when the current user id is not provided' do
+      it 'cancels the pipeline by calling force_execute' do
+        allow(::Ci::Pipeline).to receive(:find_by_id).twice.and_return(pipeline)
+        expect(::Ci::CancelPipelineService)
+          .to receive(:new)
+          .with(
+            pipeline: pipeline,
+            current_user: nil,
+            auto_canceled_by_pipeline: pipeline,
+            cascade_to_children: false)
+          .and_return(cancel_service)
 
-      expect(cancel_service).to receive(:force_execute)
+        expect(cancel_service).to receive(:force_execute)
 
-      perform
+        perform
+      end
+    end
+
+    context 'when the current user id is provided' do
+      context 'when the user does not exist' do
+        subject(:perform) do
+          described_class.new.perform(pipeline.id, pipeline.id, { current_user_id: non_existing_record_id })
+        end
+
+        it 'cancels the pipeline by calling force_execute' do
+          allow(::Ci::Pipeline).to receive(:find_by_id).twice.and_return(pipeline)
+          expect(::Ci::CancelPipelineService)
+            .to receive(:new)
+            .with(
+              pipeline: pipeline,
+              current_user: nil,
+              auto_canceled_by_pipeline: pipeline,
+              cascade_to_children: false)
+            .and_return(cancel_service)
+
+          expect(cancel_service).to receive(:force_execute)
+
+          perform
+        end
+      end
+
+      context 'when the user exists' do
+        let(:user) { create(:user) }
+
+        subject(:perform) do
+          described_class.new.perform(pipeline.id, pipeline.id, { current_user_id: user.id })
+        end
+
+        it 'cancels the pipeline by calling execute' do
+          allow(::Ci::Pipeline).to receive(:find_by_id).twice.and_return(pipeline)
+          expect(::Ci::CancelPipelineService)
+            .to receive(:new)
+            .with(
+              pipeline: pipeline,
+              current_user: user,
+              auto_canceled_by_pipeline: pipeline,
+              cascade_to_children: false)
+            .and_return(cancel_service)
+
+          expect(cancel_service).to receive(:execute)
+
+          perform
+        end
+      end
     end
 
     context 'if pipeline is deleted' do
