@@ -43325,6 +43325,9 @@ msgstr ""
 msgid "Saving project."
 msgstr ""
 
+msgid "Scan pushed document contents for policy breaks. %{docs_link}"
+msgstr ""
+
 msgid "ScanExecutionPolicy|%{boldStart}Run%{boldEnd} %{typeSelector} %{actionType}"
 msgstr ""
 
@@ -49027,6 +49030,9 @@ msgid "Target branch"
 msgstr ""
 
 msgid "Target branch: %{target_branch}"
+msgstr ""
+
+msgid "Target project cannot be equal to source project"
 msgstr ""
 
 msgid "Target roles"
