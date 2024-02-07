@@ -36,12 +36,11 @@
           - c.with_body do
             %span
               = domain_presenter.pages_domain.subject || _('missing')
-            = link_button_to _('Remove'),
+            = link_to _('Remove'),
               clean_certificate_project_pages_domain_path(@project, domain_presenter),
               data: { confirm: _('Are you sure?'), 'confirm-btn-variant': 'danger' },
               'aria-label': s_("GitLabPages|Remove certificate"),
-              variant: :danger,
-              size: :small,
+              class: 'gl-button btn btn-danger btn-sm',
               method: :delete
   - else
     .row

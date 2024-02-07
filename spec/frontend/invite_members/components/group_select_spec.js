@@ -4,11 +4,9 @@ import { mount } from '@vue/test-utils';
 import axios from 'axios';
 import waitForPromises from 'helpers/wait_for_promises';
 import { getGroups } from '~/api/groups_api';
-import { getProjectShareLocations } from '~/api/projects_api';
 import GroupSelect from '~/invite_members/components/group_select.vue';
 
 jest.mock('~/api/groups_api');
-jest.mock('~/api/projects_api');
 
 const group1 = { id: 1, full_name: 'Group One', avatar_url: 'test' };
 const group2 = { id: 2, full_name: 'Group Two', avatar_url: 'test' };
@@ -22,24 +20,22 @@ const headers = {
   'X-Total-Pages': 2,
 };
 
-const defaultProps = {
-  selectedGroup: {},
-  invalidGroups: [],
-  sourceId: '1',
-  isProject: false,
-};
-
 describe('GroupSelect', () => {
   let wrapper;
 
   const createComponent = (props = {}) => {
     wrapper = mount(GroupSelect, {
       propsData: {
-        ...defaultProps,
+        selectedGroup: {},
+        invalidGroups: [],
         ...props,
       },
     });
   };
+
+  beforeEach(() => {
+    getGroups.mockResolvedValueOnce({ data: allGroups, headers });
+  });
 
   const findListbox = () => wrapper.findComponent(GlCollapsibleListbox);
   const findListboxToggle = () => findListbox().find('button[aria-haspopup="listbox"]');
@@ -49,220 +45,178 @@ describe('GroupSelect', () => {
       .wrappers.find((dropdownItemWrapper) => dropdownItemWrapper.props('label') === text);
 
   describe('when user types in the search input', () => {
-    describe('isProject is false', () => {
-      beforeEach(async () => {
-        createComponent({ isProject: false });
-        await waitForPromises();
+    beforeEach(async () => {
+      createComponent();
+      await waitForPromises();
+      getGroups.mockClear();
+      getGroups.mockReturnValueOnce(new Promise(() => {}));
+      findListbox().vm.$emit('search', group1.full_name);
+      await nextTick();
+    });
 
-        getGroups.mockReturnValueOnce(new Promise(() => {}));
-        findListbox().vm.$emit('search', group1.full_name);
-      });
+    it('calls the API', () => {
+      expect(getGroups).toHaveBeenCalledWith(
+        group1.full_name,
+        {
+          exclude_internal: true,
+          active: true,
+          order_by: 'similarity',
+        },
+        undefined,
+        {
+          signal: expect.any(AbortSignal),
+        },
+      );
+    });
 
-      it('displays loading icon while waiting for API call to resolve', () => {
-        expect(findListbox().props('searching')).toBe(true);
-      });
+    it('displays loading icon while waiting for API call to resolve', () => {
+      expect(findListbox().props('searching')).toBe(true);
+    });
+  });
 
-      it('calls the legacy API', async () => {
-        await nextTick();
+  describe('avatar label', () => {
+    it('includes the correct attributes with name and avatar_url', async () => {
+      createComponent();
+      await waitForPromises();
 
-        expect(getGroups).toHaveBeenCalledWith(
-          group1.full_name,
-          {
-            exclude_internal: true,
-            active: true,
-            order_by: 'similarity',
-          },
-          undefined,
-          {
-            signal: expect.any(AbortSignal),
-          },
-        );
+      expect(findAvatarByLabel(group1.full_name).attributes()).toMatchObject({
+        src: group1.avatar_url,
+        'entity-id': `${group1.id}`,
+        'entity-name': group1.full_name,
+        size: '32',
       });
     });
 
-    describe('isProject is true', () => {
+    describe('when filtering out the group from results', () => {
       beforeEach(async () => {
-        createComponent({ isProject: true });
+        createComponent({ invalidGroups: [group1.id] });
         await waitForPromises();
-
-        getProjectShareLocations.mockReturnValueOnce(new Promise(() => {}));
-        findListbox().vm.$emit('search', group1.full_name);
       });
 
-      it('displays loading icon while waiting for API call to resolve', () => {
-        expect(findListbox().props('searching')).toBe(true);
+      it('does not find an invalid group', () => {
+        expect(findAvatarByLabel(group1.full_name)).toBe(undefined);
       });
 
-      it('calls the new API', async () => {
-        await nextTick();
-
-        expect(getProjectShareLocations).toHaveBeenCalledWith(
-          defaultProps.sourceId,
-          {
-            search: group1.full_name,
-          },
-          {
-            signal: expect.any(AbortSignal),
-          },
-        );
+      it('finds a group that is valid', () => {
+        expect(findAvatarByLabel(group2.full_name).exists()).toBe(true);
       });
     });
   });
 
-  describe.each`
-    isProject
-    ${true}
-    ${false}
-  `('isProject is $isProject', ({ isProject }) => {
-    const apiAction = isProject ? getProjectShareLocations : getGroups;
-
-    beforeEach(() => {
-      apiAction.mockResolvedValueOnce({ data: allGroups, headers });
+  describe('when group is selected from the dropdown', () => {
+    beforeEach(async () => {
+      createComponent({
+        selectedGroup: {
+          value: group1.id,
+          id: group1.id,
+          name: group1.full_name,
+          path: group1.path,
+          avatarUrl: group1.avatar_url,
+        },
+      });
+      await waitForPromises();
+      findListbox().vm.$emit('select', group1.id);
+      await nextTick();
     });
 
-    describe('avatar label', () => {
-      it('includes the correct attributes with name and avatar_url', async () => {
-        createComponent({ isProject });
-        await waitForPromises();
-
-        expect(findAvatarByLabel(group1.full_name).attributes()).toMatchObject({
-          src: group1.avatar_url,
-          'entity-id': `${group1.id}`,
-          'entity-name': group1.full_name,
-          size: '32',
-        });
-      });
-
-      describe('when filtering out the group from results', () => {
-        beforeEach(async () => {
-          createComponent({ isProject, invalidGroups: [group1.id] });
-          await waitForPromises();
-        });
-
-        it('does not find an invalid group', () => {
-          expect(findAvatarByLabel(group1.full_name)).toBe(undefined);
-        });
-
-        it('finds a group that is valid', () => {
-          expect(findAvatarByLabel(group2.full_name).exists()).toBe(true);
-        });
-      });
-    });
-
-    describe('when group is selected from the dropdown', () => {
-      beforeEach(async () => {
-        createComponent({
-          isProject,
-          selectedGroup: {
+    it('emits `input` event used by `v-model`', () => {
+      expect(wrapper.emitted('input')).toMatchObject([
+        [
+          {
             value: group1.id,
             id: group1.id,
             name: group1.full_name,
             path: group1.path,
             avatarUrl: group1.avatar_url,
           },
-        });
-        await waitForPromises();
-        findListbox().vm.$emit('select', group1.id);
-        await nextTick();
-      });
+        ],
+      ]);
+    });
 
-      it('emits `input` event used by `v-model`', () => {
-        expect(wrapper.emitted('input')).toMatchObject([
-          [
-            {
-              value: group1.id,
-              id: group1.id,
-              name: group1.full_name,
-              path: group1.path,
-              avatarUrl: group1.avatar_url,
-            },
-          ],
-        ]);
-      });
+    it('sets dropdown toggle text to selected item', () => {
+      expect(findListboxToggle().text()).toBe(group1.full_name);
+    });
+  });
 
-      it('sets dropdown toggle text to selected item', () => {
-        expect(findListboxToggle().text()).toBe(group1.full_name);
+  describe('infinite scroll', () => {
+    it('sets infinite scroll related props', async () => {
+      createComponent();
+      await waitForPromises();
+
+      expect(findListbox().props()).toMatchObject({
+        infiniteScroll: true,
+        infiniteScrollLoading: false,
+        totalItems: 40,
       });
     });
 
-    describe('infinite scroll', () => {
-      beforeEach(async () => {
-        createComponent({ isProject });
+    describe('when `bottom-reached` event is fired', () => {
+      it('indicates new groups are loading and adds them to the listbox', async () => {
+        createComponent();
         await waitForPromises();
-      });
 
-      it('sets infinite scroll related props', () => {
-        expect(findListbox().props()).toMatchObject({
-          infiniteScroll: true,
-          infiniteScrollLoading: false,
-          totalItems: 40,
+        const infiniteScrollGroup = {
+          id: 3,
+          full_name: 'Infinite scroll group',
+          avatar_url: 'test',
+        };
+
+        getGroups.mockResolvedValueOnce({ data: [infiniteScrollGroup], headers });
+
+        findListbox().vm.$emit('bottom-reached');
+        await nextTick();
+
+        expect(findListbox().props('infiniteScrollLoading')).toBe(true);
+
+        await waitForPromises();
+
+        expect(findListbox().props('items')[2]).toMatchObject({
+          value: infiniteScrollGroup.id,
+          id: infiniteScrollGroup.id,
+          name: infiniteScrollGroup.full_name,
+          avatarUrl: infiniteScrollGroup.avatar_url,
         });
       });
 
-      describe('when `bottom-reached` event is fired', () => {
-        it('indicates new groups are loading and adds them to the listbox', async () => {
-          const infiniteScrollGroup = {
-            id: 3,
-            full_name: 'Infinite scroll group',
-            avatar_url: 'test',
-          };
-
-          apiAction.mockResolvedValueOnce({ data: [infiniteScrollGroup], headers });
-
-          findListbox().vm.$emit('bottom-reached');
-          await nextTick();
-
-          expect(findListbox().props('infiniteScrollLoading')).toBe(true);
-
+      describe('when API request fails', () => {
+        it('emits `error` event', async () => {
+          createComponent();
           await waitForPromises();
 
-          expect(findListbox().props('items')[2]).toMatchObject({
-            value: infiniteScrollGroup.id,
-            id: infiniteScrollGroup.id,
-            name: infiniteScrollGroup.full_name,
-            avatarUrl: infiniteScrollGroup.avatar_url,
-          });
+          getGroups.mockRejectedValueOnce();
+
+          findListbox().vm.$emit('bottom-reached');
+          await waitForPromises();
+
+          expect(wrapper.emitted('error')).toEqual([[GroupSelect.i18n.errorMessage]]);
         });
 
-        describe('when API request fails', () => {
-          it('emits `error` event', async () => {
-            apiAction.mockRejectedValueOnce();
+        it('does not emit `error` event if error is from request cancellation', async () => {
+          createComponent();
+          await waitForPromises();
 
-            findListbox().vm.$emit('bottom-reached');
-            await waitForPromises();
+          getGroups.mockRejectedValueOnce(new axios.Cancel());
 
-            expect(wrapper.emitted('error')).toEqual([[GroupSelect.i18n.errorMessage]]);
-          });
+          findListbox().vm.$emit('bottom-reached');
+          await waitForPromises();
 
-          it('does not emit `error` event if error is from request cancellation', async () => {
-            apiAction.mockRejectedValueOnce(new axios.Cancel());
-
-            findListbox().vm.$emit('bottom-reached');
-            await waitForPromises();
-
-            expect(wrapper.emitted('error')).toEqual(undefined);
-          });
+          expect(wrapper.emitted('error')).toEqual(undefined);
         });
       });
     });
+  });
 
-    describe('when multiple API calls are in-flight', () => {
-      let abortSpy;
+  describe('when multiple API calls are in-flight', () => {
+    it('aborts the first API call and resolves second API call', async () => {
+      const abortSpy = jest.spyOn(AbortController.prototype, 'abort');
 
-      beforeEach(async () => {
-        abortSpy = jest.spyOn(AbortController.prototype, 'abort');
-        apiAction.mockResolvedValueOnce({ data: allGroups, headers });
+      createComponent();
+      await waitForPromises();
 
-        createComponent({ isProject });
-        await waitForPromises();
-      });
+      findListbox().vm.$emit('search', group1.full_name);
 
-      it('aborts the first API call and resolves second API call', () => {
-        findListbox().vm.$emit('search', group1.full_name);
-
-        expect(abortSpy).toHaveBeenCalledTimes(1);
-        expect(wrapper.emitted('error')).toEqual(undefined);
-      });
+      expect(abortSpy).toHaveBeenCalledTimes(1);
+      expect(wrapper.emitted('error')).toEqual(undefined);
     });
   });
 });
