@@ -31,7 +31,7 @@ RSpec.describe Ci::PipelineCreation::CancelRedundantPipelinesService, feature_ca
       it 'ignores old pipelines' do
         execute
 
-        expect(build_statuses(prev_pipeline)).to contain_exactly('canceled', 'success', 'canceled')
+        expect(build_statuses(prev_pipeline)).to contain_exactly('canceling', 'success', 'canceled')
         expect(build_statuses(pipeline)).to contain_exactly('pending')
         expect(build_statuses(old_pipeline)).to contain_exactly('pending')
       end
@@ -56,7 +56,7 @@ RSpec.describe Ci::PipelineCreation::CancelRedundantPipelinesService, feature_ca
       it 'cancels only previous non started builds' do
         execute
 
-        expect(build_statuses(prev_pipeline)).to contain_exactly('canceled', 'success', 'canceled')
+        expect(build_statuses(prev_pipeline)).to contain_exactly('canceling', 'success', 'canceled')
         expect(build_statuses(pipeline)).to contain_exactly('pending')
       end
 
@@ -90,7 +90,7 @@ RSpec.describe Ci::PipelineCreation::CancelRedundantPipelinesService, feature_ca
 
             execute
 
-            expect(build_statuses(another_child_pipeline)).to contain_exactly('canceled', 'canceled')
+            expect(build_statuses(another_child_pipeline)).to contain_exactly('canceling', 'canceling')
           end
         end
 
@@ -105,7 +105,7 @@ RSpec.describe Ci::PipelineCreation::CancelRedundantPipelinesService, feature_ca
 
             execute
 
-            expect(build_statuses(child_pipeline)).to contain_exactly('canceled')
+            expect(build_statuses(child_pipeline)).to contain_exactly('canceling')
           end
         end
 
@@ -120,7 +120,7 @@ RSpec.describe Ci::PipelineCreation::CancelRedundantPipelinesService, feature_ca
 
             execute
 
-            expect(build_statuses(child_pipeline)).to contain_exactly('canceled', 'canceled')
+            expect(build_statuses(child_pipeline)).to contain_exactly('canceling', 'canceling')
           end
 
           context 'when the child pipeline includes completed interruptible jobs' do
@@ -134,7 +134,7 @@ RSpec.describe Ci::PipelineCreation::CancelRedundantPipelinesService, feature_ca
 
               execute
 
-              expect(build_statuses(child_pipeline)).to contain_exactly('canceled', 'canceled', 'failed', 'success')
+              expect(build_statuses(child_pipeline)).to contain_exactly('canceling', 'canceling', 'failed', 'success')
             end
           end
         end
@@ -166,7 +166,7 @@ RSpec.describe Ci::PipelineCreation::CancelRedundantPipelinesService, feature_ca
 
               execute
 
-              expect(build_statuses(child_pipeline)).to contain_exactly('canceled', 'success')
+              expect(build_statuses(child_pipeline)).to contain_exactly('canceling', 'success')
             end
 
             context 'when the FF ci_workflow_auto_cancel_on_new_commit is disabled' do
@@ -203,7 +203,7 @@ RSpec.describe Ci::PipelineCreation::CancelRedundantPipelinesService, feature_ca
 
                 execute
 
-                expect(build_statuses(child_pipeline)).to contain_exactly('canceled', 'canceled')
+                expect(build_statuses(child_pipeline)).to contain_exactly('canceled', 'canceling')
               end
             end
           end
@@ -219,7 +219,7 @@ RSpec.describe Ci::PipelineCreation::CancelRedundantPipelinesService, feature_ca
 
                 execute
 
-                expect(build_statuses(child_pipeline)).to contain_exactly('canceled', status)
+                expect(build_statuses(child_pipeline)).to contain_exactly('canceling', status)
               end
             end
           end
@@ -302,7 +302,7 @@ RSpec.describe Ci::PipelineCreation::CancelRedundantPipelinesService, feature_ca
           execute
 
           expect(job_statuses(prev_pipeline)).to contain_exactly(
-            'canceled', 'success', 'canceled', 'canceled', 'canceled', 'success', 'canceled', 'canceled', 'success')
+            'canceling', 'success', 'canceled', 'canceled', 'canceled', 'success', 'canceled', 'canceled', 'success')
           expect(job_statuses(pipeline)).to contain_exactly('pending')
         end
       end
@@ -317,7 +317,7 @@ RSpec.describe Ci::PipelineCreation::CancelRedundantPipelinesService, feature_ca
         it 'cancels only interruptible jobs' do
           execute
 
-          expect(job_statuses(prev_pipeline)).to contain_exactly('canceled', 'success', 'created')
+          expect(job_statuses(prev_pipeline)).to contain_exactly('canceling', 'success', 'created')
           expect(job_statuses(pipeline)).to contain_exactly('pending')
         end
 
@@ -329,7 +329,7 @@ RSpec.describe Ci::PipelineCreation::CancelRedundantPipelinesService, feature_ca
           it 'cancels non started builds' do
             execute
 
-            expect(build_statuses(prev_pipeline)).to contain_exactly('canceled', 'success', 'canceled')
+            expect(build_statuses(prev_pipeline)).to contain_exactly('canceled', 'success', 'canceling')
             expect(build_statuses(pipeline)).to contain_exactly('pending')
           end
         end
@@ -344,7 +344,7 @@ RSpec.describe Ci::PipelineCreation::CancelRedundantPipelinesService, feature_ca
             execute
 
             expect(job_statuses(prev_pipeline)).to contain_exactly(
-              'canceled', 'success', 'created', 'failed', 'success'
+              'canceling', 'success', 'created', 'failed', 'success'
             )
             expect(job_statuses(pipeline)).to contain_exactly('pending')
           end
@@ -391,7 +391,7 @@ RSpec.describe Ci::PipelineCreation::CancelRedundantPipelinesService, feature_ca
         it 'cancels only previous non started builds' do
           execute
 
-          expect(build_statuses(prev_pipeline)).to contain_exactly('canceled', 'success', 'canceled')
+          expect(build_statuses(prev_pipeline)).to contain_exactly('canceled', 'success', 'canceling')
           expect(build_statuses(pipeline)).to contain_exactly('pending')
         end
 
@@ -403,7 +403,7 @@ RSpec.describe Ci::PipelineCreation::CancelRedundantPipelinesService, feature_ca
           it 'cancels only previous non started builds' do
             execute
 
-            expect(build_statuses(prev_pipeline)).to contain_exactly('canceled', 'success', 'canceled')
+            expect(build_statuses(prev_pipeline)).to contain_exactly('canceled', 'success', 'canceling')
             expect(build_statuses(pipeline)).to contain_exactly('pending')
           end
         end

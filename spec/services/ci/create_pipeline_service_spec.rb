@@ -315,7 +315,7 @@ RSpec.describe Ci::CreatePipelineService, :yaml_processor_feature_flag_corectnes
                 pipeline
 
                 expect(pipeline_on_previous_commit.reload).to have_attributes(
-                  status: 'canceled', auto_canceled_by_id: pipeline.id)
+                  status: 'canceling', auto_canceled_by_id: pipeline.id)
               end
             end
 
@@ -330,7 +330,7 @@ RSpec.describe Ci::CreatePipelineService, :yaml_processor_feature_flag_corectnes
                 pipeline
 
                 expect(pipeline_on_previous_commit.reload).to have_attributes(
-                  status: 'canceled', auto_canceled_by_id: pipeline.id)
+                  status: 'canceling', auto_canceled_by_id: pipeline.id)
               end
             end
           end

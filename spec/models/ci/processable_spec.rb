@@ -336,6 +336,30 @@ RSpec.describe Ci::Processable, feature_category: :continuous_integration do
     end
   end
 
+  describe '#supports_canceling?' do
+    let(:build) { create(:ci_build, :created, project: project) }
+
+    context 'when the ci_canceling_status flag is enabled' do
+      before do
+        stub_feature_flags(ci_canceling_status: true)
+      end
+
+      it 'returns true' do
+        expect(build.supports_canceling?).to be true
+      end
+    end
+
+    context 'when the ci_canceling_status flag is disabled' do
+      before do
+        stub_feature_flags(ci_canceling_status: false)
+      end
+
+      it 'returns false' do
+        expect(build.supports_canceling?).to be false
+      end
+    end
+  end
+
   describe '#aggregated_needs_names' do
     let(:with_aggregated_needs) { pipeline.processables.select_with_aggregated_needs(project) }
 

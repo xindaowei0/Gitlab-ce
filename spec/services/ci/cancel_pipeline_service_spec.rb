@@ -63,7 +63,7 @@ RSpec.describe Ci::CancelPipelineService, :aggregate_failures, feature_category:
       it 'cancels all cancelable jobs' do
         expect(response).to be_success
         expect(pipeline.all_jobs.pluck(:name, :status)).to match_array([
-          %w[build1 canceled],
+          %w[build1 canceling], # running build transitions to canceling only
           %w[build2 canceled],
           %w[build3 success],
           %w[build4 canceled],
@@ -137,8 +137,8 @@ RSpec.describe Ci::CancelPipelineService, :aggregate_failures, feature_category:
             expect(child_pipeline.bridges.pluck(:name, :status)).to match_array([
               %w[grandchild_pipeline_bridge canceled]
             ])
-            expect(child_job.reload).to be_canceled
-            expect(grandchild_job.reload).to be_canceled
+            expect(child_job.reload).to be_canceling
+            expect(grandchild_job.reload).to be_canceling
           end
         end
 

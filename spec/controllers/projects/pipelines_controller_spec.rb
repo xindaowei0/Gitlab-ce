@@ -1016,22 +1016,49 @@ RSpec.describe Projects::PipelinesController, feature_category: :continuous_inte
     let!(:pipeline) { create(:ci_pipeline, project: project) }
     let!(:build) { create(:ci_build, :running, pipeline: pipeline) }
 
-    before do
+    subject do
       post :cancel, params: {
         namespace_id: project.namespace, project_id: project, id: pipeline.id
       }, format: :json
     end
 
-    it 'cancels a pipeline without returning any content', :sidekiq_might_not_need_inline do
-      expect(response).to have_gitlab_http_status(:no_content)
-      expect(pipeline.reload).to be_canceled
+    it 'sets a pipeline status to canceling', :sidekiq_inline do
+      subject
+
+      expect(pipeline.reload).to be_canceling
     end
 
-    context 'when builds are disabled' do
-      let(:feature) { ProjectFeature::DISABLED }
+    it 'returns a no content http status' do
+      subject
 
-      it 'fails to retry pipeline' do
-        expect(response).to have_gitlab_http_status(:not_found)
+      expect(response).to have_gitlab_http_status(:no_content)
+    end
+
+    context 'when ci_canceling_status is disabled' do
+      before do
+        stub_feature_flags(ci_canceling_status: false)
+      end
+
+      it 'sets a pipeline status to canceled', :sidekiq_inline do
+        subject
+
+        expect(pipeline.reload).to be_canceled
+      end
+
+      it 'returns a no content http status' do
+        subject
+
+        expect(response).to have_gitlab_http_status(:no_content)
+      end
+
+      context 'when builds are disabled' do
+        let(:feature) { ProjectFeature::DISABLED }
+
+        it 'fails to retry pipeline' do
+          subject
+
+          expect(response).to have_gitlab_http_status(:not_found)
+        end
       end
     end
   end

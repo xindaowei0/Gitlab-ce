@@ -46,7 +46,7 @@ RSpec.describe Ci::CancelRedundantPipelinesWorker, feature_category: :continuous
         it 'cancels the previous pending pipeline' do
           perform
 
-          expect(prev_pipeline.builds.pluck(:status)).to contain_exactly('canceled')
+          expect(prev_pipeline.builds.pluck(:status)).to contain_exactly('canceling')
         end
       end
     end

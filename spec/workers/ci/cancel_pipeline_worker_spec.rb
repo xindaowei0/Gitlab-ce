@@ -64,8 +64,8 @@ RSpec.describe Ci::CancelPipelineWorker, :aggregate_failures, feature_category: 
 
           pipeline.reload
 
-          expect(pipeline).to be_canceled
-          expect(pipeline.builds.first).to be_canceled
+          expect(pipeline).to be_canceling
+          expect(pipeline.builds.first).to be_canceling
           expect(pipeline.builds.first.auto_canceled_by_id).to eq pipeline.id
           expect(pipeline.auto_canceled_by_id).to eq pipeline.id
         end

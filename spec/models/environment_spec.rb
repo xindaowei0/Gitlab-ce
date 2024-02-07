@@ -2054,7 +2054,7 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
     it 'cancels an active deployment job' do
       subject
 
-      expect(job.reset).to be_canceled
+      expect(job.reset).to be_canceling
     end
 
     context 'when deployment job is bridge' do
