@@ -20,7 +20,7 @@ class PropagateIntegrationProjectWorker
 
     return if batch.empty?
 
-    Integrations::Propagation::BulkCreateService.new(integration, batch, 'project').execute
+    BulkCreateIntegrationService.new(integration, batch, 'project').execute
   end
   # rubocop: enable CodeReuse/ActiveRecord
 end

@@ -16,7 +16,8 @@ module AuthenticatesWithTwoFactor
   #
   # Returns nil
   def prompt_for_two_factor(user)
-    @user = user # rubocop:disable Gitlab/ModuleWithInstanceVariables -- Set @user for Devise views
+    # Set @user for Devise views
+    @user = user # rubocop:disable Gitlab/ModuleWithInstanceVariables
 
     return handle_locked_user(user) unless user.can?(:log_in)
 

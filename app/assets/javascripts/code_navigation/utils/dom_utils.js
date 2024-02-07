@@ -16,19 +16,18 @@ const createSpan = (content, classList) => {
 const wrapSpacesWithSpans = (text) =>
   text.replace(/ /g, createSpan(' ').outerHTML).replace(/\t/g, createSpan('	').outerHTML);
 
-const wrapTextWithSpan = (el, text, classList, dataset) => {
+const wrapTextWithSpan = (el, text, classList) => {
   if (isTextNode(el) && isMatch(el.textContent, text)) {
     const newEl = createSpan(text.trim(), classList);
-    Object.assign(newEl.dataset, dataset);
     el.replaceWith(newEl);
   }
 };
 
-const wrapNodes = (text, classList, dataset) => {
+const wrapNodes = (text, classList) => {
   const wrapper = createSpan();
   // eslint-disable-next-line no-unsanitized/property
   wrapper.innerHTML = wrapSpacesWithSpans(text);
-  wrapper.childNodes.forEach((el) => wrapTextWithSpan(el, text, classList, dataset));
+  wrapper.childNodes.forEach((el) => wrapTextWithSpan(el, text, classList));
   return wrapper.childNodes;
 };
 

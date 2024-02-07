@@ -89,7 +89,6 @@
     "MergeRequest"
   ],
   "OrchestrationPolicy": [
-    "ApprovalPolicy",
     "ScanExecutionPolicy",
     "ScanResultPolicy"
   ],
@@ -206,7 +205,6 @@
     "WorkItemWidgetStartAndDueDate",
     "WorkItemWidgetStatus",
     "WorkItemWidgetTestReports",
-    "WorkItemWidgetTimeTracking",
     "WorkItemWidgetWeight"
   ],
   "WorkItemWidgetDefinition": [

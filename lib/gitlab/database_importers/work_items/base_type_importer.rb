@@ -25,8 +25,7 @@ module Gitlab
           linked_items: 'Linked items',
           color: 'Color',
           rolledup_dates: 'Rolledup dates',
-          participants: 'Participants',
-          time_tracking: 'Time tracking'
+          participants: 'Participants'
         }.freeze
 
         WIDGETS_FOR_TYPE = {
@@ -45,8 +44,7 @@ module Gitlab
             :current_user_todos,
             :award_emoji,
             :linked_items,
-            :participants,
-            :time_tracking
+            :participants
           ],
           incident: [
             :assignees,
@@ -57,8 +55,7 @@ module Gitlab
             :current_user_todos,
             :award_emoji,
             :linked_items,
-            :participants,
-            :time_tracking
+            :participants
           ],
           test_case: [
             :description,
@@ -67,8 +64,7 @@ module Gitlab
             :current_user_todos,
             :award_emoji,
             :linked_items,
-            :participants,
-            :time_tracking
+            :participants
           ],
           requirement: [
             :description,
@@ -80,8 +76,7 @@ module Gitlab
             :current_user_todos,
             :award_emoji,
             :linked_items,
-            :participants,
-            :time_tracking
+            :participants
           ],
           task: [
             :assignees,
@@ -97,8 +92,7 @@ module Gitlab
             :current_user_todos,
             :award_emoji,
             :linked_items,
-            :participants,
-            :time_tracking
+            :participants
           ],
           objective: [
             :assignees,
@@ -145,8 +139,7 @@ module Gitlab
             :linked_items,
             :color,
             :rolledup_dates,
-            :participants,
-            :time_tracking
+            :participants
           ],
           ticket: [
             :assignees,
@@ -163,8 +156,7 @@ module Gitlab
             :current_user_todos,
             :award_emoji,
             :linked_items,
-            :participants,
-            :time_tracking
+            :participants
           ]
         }.freeze
 

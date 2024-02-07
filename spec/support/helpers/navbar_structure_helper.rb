@@ -59,7 +59,12 @@ module NavbarStructureHelper
     insert_after_sub_nav_item(
       after,
       within: _('Plan'),
-      new_sub_nav_item_name: _("Customer relations")
+      new_sub_nav_item_name: _("Customer contacts")
+    )
+    insert_after_sub_nav_item(
+      _("Customer contacts"),
+      within: _('Plan'),
+      new_sub_nav_item_name: _("Customer organizations")
     )
   end
 

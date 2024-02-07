@@ -27,9 +27,7 @@ module BulkImports
             schemes: %w[http https],
             allow_local_network: allow_local_requests?,
             allow_localhost: allow_local_requests?,
-            deny_all_requests_except_allowed: Gitlab::CurrentSettings.deny_all_requests_except_allowed?,
-            outbound_local_requests_allowlist: Gitlab::CurrentSettings.outbound_local_requests_whitelist # rubocop:disable Naming/InclusiveLanguage -- existing setting
-          )
+            deny_all_requests_except_allowed: Gitlab::CurrentSettings.deny_all_requests_except_allowed?)
 
           wiki.create_wiki_repository
           wiki.repository.fetch_as_mirror(url)

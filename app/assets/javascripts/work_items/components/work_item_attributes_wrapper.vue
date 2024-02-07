@@ -1,5 +1,4 @@
 <script>
-import Participants from '~/sidebar/components/participants/participants.vue';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import {
   WIDGET_TYPE_ASSIGNEES,
@@ -8,11 +7,9 @@ import {
   WIDGET_TYPE_ITERATION,
   WIDGET_TYPE_LABELS,
   WIDGET_TYPE_MILESTONE,
-  WIDGET_TYPE_PARTICIPANTS,
   WIDGET_TYPE_PROGRESS,
   WIDGET_TYPE_START_AND_DUE_DATE,
   WIDGET_TYPE_WEIGHT,
-  WIDGET_TYPE_COLOR,
   WORK_ITEM_TYPE_VALUE_KEY_RESULT,
   WORK_ITEM_TYPE_VALUE_OBJECTIVE,
   WORK_ITEM_TYPE_VALUE_TASK,
@@ -29,7 +26,6 @@ import WorkItemParent from './work_item_parent_with_edit.vue';
 
 export default {
   components: {
-    Participants,
     WorkItemLabels,
     WorkItemMilestoneInline,
     WorkItemMilestoneWithEdit,
@@ -52,8 +48,6 @@ export default {
       import('ee_component/work_items/components/work_item_health_status_with_edit.vue'),
     WorkItemHealthStatusInline: () =>
       import('ee_component/work_items/components/work_item_health_status_inline.vue'),
-    WorkItemColorInline: () =>
-      import('ee_component/work_items/components/work_item_color_inline.vue'),
   },
   mixins: [glFeatureFlagMixin()],
   props: {
@@ -88,9 +82,6 @@ export default {
     workItemWeight() {
       return this.isWidgetPresent(WIDGET_TYPE_WEIGHT);
     },
-    workItemParticipants() {
-      return this.isWidgetPresent(WIDGET_TYPE_PARTICIPANTS);
-    },
     workItemProgress() {
       return this.isWidgetPresent(WIDGET_TYPE_PROGRESS);
     },
@@ -115,9 +106,6 @@ export default {
     },
     workItemParent() {
       return this.isWidgetPresent(WIDGET_TYPE_HIERARCHY)?.parent;
-    },
-    workItemColor() {
-      return this.isWidgetPresent(WIDGET_TYPE_COLOR);
     },
   },
   methods: {
@@ -302,18 +290,5 @@ export default {
         @error="$emit('error', $event)"
       />
     </template>
-    <work-item-color-inline
-      v-if="workItemColor"
-      class="gl-mb-5"
-      :work-item="workItem"
-      :can-update="canUpdate"
-      @error="$emit('error', $event)"
-    />
-    <participants
-      v-if="workItemParticipants && glFeatures.workItemsMvc"
-      class="gl-mb-5"
-      :number-of-less-participants="10"
-      :participants="workItemParticipants.participants.nodes"
-    />
   </div>
 </template>

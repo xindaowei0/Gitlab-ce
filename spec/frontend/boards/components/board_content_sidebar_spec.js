@@ -34,7 +34,7 @@ describe('BoardContentSidebar', () => {
     mockApollo.clients.defaultClient.cache.writeQuery({
       query: activeBoardItemQuery,
       data: {
-        activeBoardItem: { ...issuable, listId: 'gid://gitlab/List/1' },
+        activeBoardItem: issuable,
       },
     });
 
@@ -142,7 +142,6 @@ describe('BoardContentSidebar', () => {
         {},
         {
           boardItem: null,
-          listId: null,
         },
         expect.anything(),
         expect.anything(),
