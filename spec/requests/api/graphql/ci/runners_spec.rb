@@ -36,7 +36,8 @@ RSpec.describe 'Query.runners', feature_category: :fleet_visibility do
     # Exclude fields from deeper objects which are problematic:
     # - ownerProject.pipeline: Needs arguments (iid or sha)
     # - project.productAnalyticsState: Can be requested only for 1 Project(s) at a time.
-    let(:excluded_fields) { %w[pipeline productAnalyticsState] }
+    # - project.googleCloudArtifactRegistryRepositoryArtifacts: SaaS only feature
+    let(:excluded_fields) { %w[pipeline productAnalyticsState googleCloudArtifactRegistryRepositoryArtifacts] }
 
     it 'returns expected runners' do
       post_graphql(query, current_user: current_user)

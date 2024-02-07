@@ -11,7 +11,11 @@ RSpec.describe 'container repository details', feature_category: :container_regi
   let_it_be_with_reload(:project) { create(:project) }
   let_it_be_with_reload(:container_repository) { create(:container_repository, project: project) }
 
-  let(:excluded) { %w[pipeline size agentConfigurations iterations iterationCadences productAnalyticsState] }
+  let(:excluded) do
+    %w[pipeline size agentConfigurations iterations iterationCadences productAnalyticsState
+      googleCloudArtifactRegistryRepositoryArtifacts]
+  end
+
   let(:query) do
     graphql_query_for(
       'containerRepository',
