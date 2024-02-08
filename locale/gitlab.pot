@@ -2728,6 +2728,9 @@ msgstr ""
 msgid "Achievements|Awarded %{timeAgo} by a private namespace"
 msgstr ""
 
+msgid "Achievements|There are currently no achievements."
+msgstr ""
+
 msgid "Achievements|View your achievements on your %{link_start}profile%{link_end}."
 msgstr ""
 
@@ -30279,7 +30282,7 @@ msgstr ""
 msgid "MemberRole|Base role to use as template"
 msgstr ""
 
-msgid "MemberRole|Could not fetch available permissions: %{message}"
+msgid "MemberRole|Could not fetch available permissions."
 msgstr ""
 
 msgid "MemberRole|Create new role"
@@ -30312,7 +30315,7 @@ msgstr ""
 msgid "MemberRole|Failed to delete role. %{message}"
 msgstr ""
 
-msgid "MemberRole|Failed to fetch roles: %{message}"
+msgid "MemberRole|Failed to fetch roles."
 msgstr ""
 
 msgid "MemberRole|ID"
@@ -42724,6 +42727,12 @@ msgid "Runners|Only administrators can view this."
 msgstr ""
 
 msgid "Runners|Operating systems"
+msgstr ""
+
+msgid "Runners|Other projects"
+msgstr ""
+
+msgid "Runners|Other runners"
 msgstr ""
 
 msgid "Runners|Owner"
