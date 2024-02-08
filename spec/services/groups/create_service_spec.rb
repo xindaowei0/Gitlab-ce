@@ -177,9 +177,8 @@ RSpec.describe Groups::CreateService, '#execute', feature_category: :groups_and_
       end
     end
 
-    context 'when organization is not set by params' do
+    context 'when organization is not set by params', :with_current_organization do
       let_it_be(:default_organization) { create(:organization, :default) }
-      let_it_be(:current_organization) { create(:organization, name: 'Current Organization') }
 
       context 'and the parent of the group has an organization' do
         let_it_be(:parent_group) { create(:group, organization: other_organization) }
@@ -191,21 +190,9 @@ RSpec.describe Groups::CreateService, '#execute', feature_category: :groups_and_
         end
       end
 
-      context 'and current_organization is known' do
-        before do
-          allow_next_instance_of(Groups::CreateService) do |instance|
-            allow(instance).to receive(:current_organization).and_return(current_organization)
-          end
-        end
-
+      context 'and has no parent group' do
         it 'creates group with the current organization' do
           expect(created_group.organization).to eq(current_organization)
-        end
-      end
-
-      context 'and no group can be found' do
-        it 'creates group with the default organization' do
-          expect(created_group.organization).to eq(default_organization)
         end
       end
     end

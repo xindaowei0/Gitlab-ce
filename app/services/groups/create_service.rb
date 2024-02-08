@@ -2,8 +2,6 @@
 
 module Groups
   class CreateService < Groups::BaseService
-    include Organization::CurrentOrganization
-
     def initialize(user, params = {})
       @current_user = user
       @params = params.dup
@@ -17,7 +15,7 @@ module Groups
 
       @group = Group.new(params.except(*::NamespaceSetting.allowed_namespace_settings_params))
 
-      set_organization unless @params[:organization_id]
+      set_organization
 
       @group.build_namespace_settings
       handle_namespace_settings
@@ -162,10 +160,12 @@ module Groups
     end
 
     def set_organization
-      if @group.parent_id
+      if params[:organization_id]
+        nil # nothing to do, already assigned from params
+      elsif @group.parent_id
         @group.organization = @group.parent.organization
-      elsif current_organization
-        @group.organization = current_organization
+      else # rely on middleware setting of the organization
+        @group.organization = Current.organization
       end
     end
   end
