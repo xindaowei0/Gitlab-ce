@@ -33,6 +33,7 @@ module Ci
     attribute :config_options, :sym_jsonb
     attribute :config_variables, :sym_jsonb
     attribute :runtime_runner_features, :sym_jsonb
+    attribute :exit_code, :integer
 
     chronic_duration_attr_reader :timeout_human_readable, :timeout
 
@@ -61,6 +62,12 @@ module Ci
       return unless timeout
 
       update(timeout: timeout.value, timeout_source: timeout.source)
+    end
+
+    def update_exit_code(exit_code)
+      return unless exit_code
+
+      update(exit_code: exit_code)
     end
 
     def set_cancel_gracefully
