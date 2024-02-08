@@ -10422,6 +10422,9 @@ msgstr ""
 msgid "Child issues and epics"
 msgstr ""
 
+msgid "Child work item removed successfully"
+msgstr ""
+
 msgid "Child work item(s) added successfully"
 msgstr ""
 
@@ -30279,7 +30282,7 @@ msgstr ""
 msgid "MemberRole|Base role to use as template"
 msgstr ""
 
-msgid "MemberRole|Could not fetch available permissions: %{message}"
+msgid "MemberRole|Could not fetch available permissions."
 msgstr ""
 
 msgid "MemberRole|Create new role"
@@ -30312,7 +30315,7 @@ msgstr ""
 msgid "MemberRole|Failed to delete role. %{message}"
 msgstr ""
 
-msgid "MemberRole|Failed to fetch roles: %{message}"
+msgid "MemberRole|Failed to fetch roles."
 msgstr ""
 
 msgid "MemberRole|ID"
@@ -41003,6 +41006,9 @@ msgstr ""
 msgid "Remove"
 msgstr ""
 
+msgid "Remove %{child_ref} from this work item as child."
+msgstr ""
+
 msgid "Remove %{displayReference}"
 msgstr ""
 
@@ -41049,6 +41055,9 @@ msgid "Remove card"
 msgstr ""
 
 msgid "Remove child epic from an epic"
+msgstr ""
+
+msgid "Remove child from work item"
 msgstr ""
 
 msgid "Remove customer relation contact(s)."

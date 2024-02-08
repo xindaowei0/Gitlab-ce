@@ -13,6 +13,8 @@ module WorkItems
             update_work_item_parent(params.delete(:parent))
           elsif params.key?(:children)
             update_work_item_children(params.delete(:children))
+          elsif params.key?(:remove_child)
+            remove_child(params.delete(:remove_child))
           else
             invalid_args_error(params)
           end
@@ -33,13 +35,21 @@ module WorkItems
         end
 
         # rubocop: disable CodeReuse/ActiveRecord
-        def remove_parent
-          link = ::WorkItems::ParentLink.find_by(work_item: work_item)
+        def remove_parent_link(child)
+          link = ::WorkItems::ParentLink.find_by(work_item: child)
           return success unless link.present?
 
           ::WorkItems::ParentLinks::DestroyService.new(link, current_user).execute
         end
         # rubocop: enable CodeReuse/ActiveRecord
+
+        def remove_parent
+          remove_parent_link(work_item)
+        end
+
+        def remove_child(child)
+          remove_parent_link(child)
+        end
 
         def update_work_item_children(children)
           ::WorkItems::ParentLinks::CreateService
