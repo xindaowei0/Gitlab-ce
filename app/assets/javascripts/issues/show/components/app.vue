@@ -1,6 +1,9 @@
 <script>
+import { GlModal, GlLink } from '@gitlab/ui';
 import Visibility from 'visibilityjs';
 import { createAlert } from '~/alert';
+import AbuseCategorySelector from '~/abuse_reports/components/abuse_category_selector.vue';
+import noteEventHub from '~/notes/event_hub';
 import { TYPE_EPIC, TYPE_INCIDENT, TYPE_ISSUE } from '~/issues/constants';
 import updateDescription from '~/issues/show/utils/update_description';
 import { sanitize } from '~/lib/dompurify';
@@ -21,10 +24,21 @@ import IssueHeader from './issue_header.vue';
 import PinnedLinks from './pinned_links.vue';
 import StickyHeader from './sticky_header.vue';
 import TitleComponent from './title.vue';
+import DeleteIssueModal from './delete_issue_modal.vue';
 
 const STICKY_HEADER_VISIBLE_CLASS = 'issuable-sticky-header-visible';
 
 export default {
+  actionCancel: {
+    text: __('Cancel'),
+  },
+  actionPrimary: {
+    text: __('Yes, close issue'),
+  },
+  deleteModalId: 'delete-modal-id',
+  i18n: {
+    reportAbuse: __('Report abuse to administrator'),
+  },
   components: {
     HeaderActions,
     IssueHeader,
@@ -33,7 +47,12 @@ export default {
     FormComponent,
     PinnedLinks,
     StickyHeader,
+    AbuseCategorySelector,
+    DeleteIssueModal,
+    GlModal,
+    GlLink,
   },
+  inject: ['reportedUserId', 'reportedFromUrl', 'issuePath', 'issueType'],
   props: {
     author: {
       type: Object,
@@ -181,6 +200,10 @@ export default {
       required: false,
       default: true,
     },
+    blockingIssues: {
+      type: Object,
+      required: true,
+    },
     isHidden: {
       type: Boolean,
       required: false,
@@ -247,6 +270,7 @@ export default {
       templatesRequested: false,
       isStickyHeaderShowing: false,
       issueState: {},
+      isReportAbuseDrawerOpen: false,
     };
   },
   apollo: {
@@ -288,6 +312,10 @@ export default {
     shouldShowStickyHeader() {
       return [TYPE_INCIDENT, TYPE_ISSUE, TYPE_EPIC].includes(this.issuableType);
     },
+
+    deleteButtonText() {
+      return sprintf(__('Delete %{issuableType}'), { issuableType: this.issuableType });
+    },
   },
   created() {
     this.alert = null;
@@ -318,11 +346,13 @@ export default {
     eventHub.$on('update.issuable', this.updateIssuable);
     eventHub.$on('close.form', this.closeForm);
     eventHub.$on('open.form', this.openForm);
+    noteEventHub.$on('toggle.issuable.state', this.toggleIssueState);
   },
   beforeDestroy() {
     eventHub.$off('update.issuable', this.updateIssuable);
     eventHub.$off('close.form', this.closeForm);
     eventHub.$off('open.form', this.openForm);
+    noteEventHub.$off('toggle.issuable.state', this.toggleIssueState);
     window.removeEventListener('beforeunload', this.handleBeforeUnloadEvent);
     this.hideStickyHeader();
   },
@@ -397,6 +427,26 @@ export default {
           });
           this.updateAndShowForm();
         });
+    },
+
+    toggleReportAbuseDrawer(isOpen) {
+      this.isReportAbuseDrawerOpen = isOpen;
+    },
+
+    toggleIssueState() {
+      this.$refs.actions.toggleIssueState();
+    },
+
+    showBlockedIssueModal() {
+      this.$refs.blockedByIssuesModal.show();
+    },
+
+    showDeleteModal() {
+      this.$refs.deleteModal.show();
+    },
+
+    closeBlocked() {
+      this.$refs.actions.invokeUpdateIssueMutation();
     },
 
     openForm() {
@@ -542,7 +592,12 @@ export default {
       >
         <template #actions>
           <slot name="actions">
-            <header-actions />
+            <header-actions
+              ref="actions"
+              @openReportAbuse="toggleReportAbuseDrawer(true, $event)"
+              @showBlockedModal="showBlockedIssueModal"
+              @showDeleteModal="showDeleteModal"
+            />
           </slot>
         </template>
       </title-component>
@@ -558,7 +613,18 @@ export default {
         :title="state.titleText"
         @hide="hideStickyHeader"
         @show="showStickyHeader"
-      />
+      >
+        <template #sticky-actions>
+          <slot name="sticky-actions">
+            <header-actions
+              class="gl-display-none! gl-sm-display-flex!"
+              @openReportAbuse="toggleReportAbuseDrawer(true, $event)"
+              @showBlockedModal="showBlockedIssueModal"
+              @showDeleteModal="showDeleteModal"
+            />
+          </slot>
+        </template>
+      </sticky-header>
 
       <slot name="header">
         <issue-header
@@ -609,6 +675,40 @@ export default {
         :updated-at="state.updatedAt"
         :updated-by-name="state.updatedByName"
         :updated-by-path="state.updatedByPath"
+      />
+
+      <!-- IMPORTANT: show this component lazily because it causes layout thrashing -->
+      <!-- https://gitlab.com/gitlab-org/gitlab/-/issues/331172#note_1269378396 -->
+      <abuse-category-selector
+        v-if="isReportAbuseDrawerOpen"
+        :reported-user-id="reportedUserId"
+        :reported-from-url="reportedFromUrl"
+        :show-drawer="isReportAbuseDrawerOpen"
+        @close-drawer="toggleReportAbuseDrawer(false)"
+      />
+
+      <gl-modal
+        ref="blockedByIssuesModal"
+        modal-id="blocked-by-issues-modal"
+        :action-cancel="$options.actionCancel"
+        :action-primary="$options.actionPrimary"
+        :title="__('Are you sure you want to close this blocked issue?')"
+        @primary="closeBlocked"
+      >
+        <p>{{ __('This issue is currently blocked by the following issues:') }}</p>
+        <ul>
+          <li v-for="issue in blockingIssues" :key="issue.iid">
+            <gl-link :href="issue.web_url">#{{ issue.iid }}</gl-link>
+          </li>
+        </ul>
+      </gl-modal>
+
+      <delete-issue-modal
+        ref="deleteModal"
+        :issue-path="issuePath"
+        :issue-type="issuableType"
+        :modal-id="$options.deleteModalId"
+        :title="deleteButtonText"
       />
     </div>
   </div>

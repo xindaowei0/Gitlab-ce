@@ -31,6 +31,9 @@ describe('StickyHeader component', () => {
         title: 'A sticky issue',
         ...props,
       },
+      slots: {
+        actions: `Header actions slot`,
+      },
     });
   };
 
@@ -108,5 +111,11 @@ describe('StickyHeader component', () => {
 
     expect(title.text()).toContain('A sticky issue');
     expect(title.attributes('href')).toBe('#top');
+  });
+
+  it('renders actions slot', () => {
+    createComponent();
+
+    expect(wrapper.text()).toContain('Header actions slot');
   });
 });

@@ -243,6 +243,7 @@ ul.related-merge-requests > li gl-emoji {
   right: var(--application-bar-right);
   width: auto;
   top: $calc-application-header-height;
+  z-index: 205;
 }
 
 .limit-container-width {

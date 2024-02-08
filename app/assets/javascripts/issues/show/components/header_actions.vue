@@ -4,8 +4,6 @@ import {
   GlDisclosureDropdown,
   GlDropdownDivider,
   GlDisclosureDropdownItem,
-  GlLink,
-  GlModal,
   GlModalDirective,
   GlTooltipDirective,
 } from '@gitlab/ui';
@@ -23,10 +21,8 @@ import { capitalizeFirstCharacter } from '~/lib/utils/text_utility';
 import { isLoggedIn } from '~/lib/utils/common_utils';
 import { visitUrl } from '~/lib/utils/url_utility';
 import { __, sprintf } from '~/locale';
-import eventHub from '~/notes/event_hub';
 import Tracking from '~/tracking';
 import toast from '~/vue_shared/plugins/global_toast';
-import AbuseCategorySelector from '~/abuse_reports/components/abuse_category_selector.vue';
 import SidebarSubscriptionsWidget from '~/sidebar/components/subscriptions/sidebar_subscriptions_widget.vue';
 import IssuableLockForm from '~/sidebar/components/lock/issuable_lock_form.vue';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
@@ -34,17 +30,10 @@ import issueReferenceQuery from '~/sidebar/queries/issue_reference.query.graphql
 import issuesEventHub from '../event_hub';
 import promoteToEpicMutation from '../queries/promote_to_epic.mutation.graphql';
 import updateIssueMutation from '../queries/update_issue.mutation.graphql';
-import DeleteIssueModal from './delete_issue_modal.vue';
 
 const trackingMixin = Tracking.mixin({ label: 'delete_issue' });
 
 export default {
-  actionCancel: {
-    text: __('Cancel'),
-  },
-  actionPrimary: {
-    text: __('Yes, close issue'),
-  },
   deleteModalId: 'delete-modal-id',
   i18n: {
     edit: __('Edit'),
@@ -60,14 +49,10 @@ export default {
     copyReferenceText: __('Copy reference'),
   },
   components: {
-    DeleteIssueModal,
     GlButton,
     GlDisclosureDropdown,
     GlDropdownDivider,
     GlDisclosureDropdownItem,
-    GlLink,
-    GlModal,
-    AbuseCategorySelector,
     SidebarSubscriptionsWidget,
     IssuableLockForm,
   },
@@ -97,7 +82,6 @@ export default {
   ],
   data() {
     return {
-      isReportAbuseDrawerOpen: false,
       isUserSignedIn: isLoggedIn(),
     };
   },
@@ -204,26 +188,20 @@ export default {
         : sanitize(`${description} <kbd class="flat gl-ml-1" aria-hidden=true>${key}</kbd>`);
     },
   },
-  created() {
-    eventHub.$on('toggle.issuable.state', this.toggleIssueState);
-  },
-  beforeDestroy() {
-    eventHub.$off('toggle.issuable.state', this.toggleIssueState);
-  },
   methods: {
     ...mapActions(['toggleStateButtonLoading']),
     ...mapActions(['updateLockedAttribute']),
     toggleIssueState() {
       if (!this.isClosed && this.getBlockedByIssues?.length) {
-        this.$refs.blockedByIssuesModal.show();
+        this.$emit('showBlockedModal');
         this.closeActionsDropdown();
         return;
       }
 
       this.invokeUpdateIssueMutation();
     },
-    toggleReportAbuseDrawer(isOpen) {
-      this.isReportAbuseDrawerOpen = isOpen;
+    reportAbuse() {
+      this.$emit('openReportAbuse');
       this.closeActionsDropdown();
     },
     invokeUpdateIssueMutation() {
@@ -303,6 +281,10 @@ export default {
     copyEmailAddress() {
       toast(__('Email address copied'));
       this.closeActionsDropdown();
+    },
+    showDeleteModal() {
+      this.track('click_dropdown');
+      this.$emit.showDeleteModal();
     },
     closeActionsDropdown() {
       this.$refs.issuableActionsDropdownMobile?.close();
@@ -391,7 +373,7 @@ export default {
         <gl-disclosure-dropdown-item
           v-if="!isIssueAuthor && isUserSignedIn"
           data-testid="report-abuse-item"
-          @action="toggleReportAbuseDrawer(true)"
+          @action="reportAbuse"
         >
           <template #list-item>{{ $options.i18n.reportAbuse }}</template>
         </gl-disclosure-dropdown-item>
@@ -482,7 +464,7 @@ export default {
       <gl-disclosure-dropdown-item
         v-if="!isIssueAuthor && isUserSignedIn"
         data-testid="report-abuse-item"
-        @action="toggleReportAbuseDrawer(true)"
+        @action="reportAbuse"
       >
         <template #list-item>{{ $options.i18n.reportAbuse }}</template>
       </gl-disclosure-dropdown-item>
@@ -491,44 +473,10 @@ export default {
           v-gl-modal="$options.deleteModalId"
           variant="danger"
           data-testid="delete-issue-button"
-          @action="track('click_dropdown')"
         >
           <template #list-item>{{ deleteButtonText }}</template>
         </gl-disclosure-dropdown-item>
       </template>
     </gl-disclosure-dropdown>
-
-    <gl-modal
-      ref="blockedByIssuesModal"
-      modal-id="blocked-by-issues-modal"
-      :action-cancel="$options.actionCancel"
-      :action-primary="$options.actionPrimary"
-      :title="__('Are you sure you want to close this blocked issue?')"
-      @primary="invokeUpdateIssueMutation"
-    >
-      <p>{{ __('This issue is currently blocked by the following issues:') }}</p>
-      <ul>
-        <li v-for="issue in getBlockedByIssues" :key="issue.iid">
-          <gl-link :href="issue.web_url">#{{ issue.iid }}</gl-link>
-        </li>
-      </ul>
-    </gl-modal>
-
-    <delete-issue-modal
-      :issue-path="issuePath"
-      :issue-type="issueType"
-      :modal-id="$options.deleteModalId"
-      :title="deleteButtonText"
-    />
-
-    <!-- IMPORTANT: show this component lazily because it causes layout thrashing -->
-    <!-- https://gitlab.com/gitlab-org/gitlab/-/issues/331172#note_1269378396 -->
-    <abuse-category-selector
-      v-if="isReportAbuseDrawerOpen"
-      :reported-user-id="reportedUserId"
-      :reported-from-url="reportedFromUrl"
-      :show-drawer="isReportAbuseDrawerOpen"
-      @close-drawer="toggleReportAbuseDrawer(false)"
-    />
   </div>
 </template>

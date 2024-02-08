@@ -72,13 +72,13 @@ export default {
     <transition name="issuable-header-slide">
       <div
         v-if="show"
-        class="issue-sticky-header gl-fixed gl-z-index-3 gl-bg-white gl-border-1 gl-border-b-solid gl-border-b-gray-100 gl-py-3"
+        class="issue-sticky-header gl-fixed gl-bg-white gl-border-1 gl-border-b-solid gl-border-b-gray-100 gl-py-2"
         data-testid="issue-sticky-header"
       >
         <div
           class="issue-sticky-header-text gl-display-flex gl-align-items-center gl-gap-2 gl-mx-auto"
         >
-          <gl-badge :variant="statusVariant">
+          <gl-badge :variant="statusVariant" class="gl-my-2">
             <gl-icon :name="statusIcon" />
             <span class="gl-display-none gl-sm-display-block gl-ml-2">{{ statusText }}</span>
           </gl-badge>
@@ -89,13 +89,16 @@ export default {
           />
           <locked-badge v-if="isLocked" :issuable-type="issuableType" />
           <hidden-badge v-if="isHidden" :issuable-type="issuableType" />
-          <gl-link
-            class="gl-font-weight-bold gl-text-black-normal gl-text-truncate"
-            href="#top"
-            :title="title"
-          >
-            {{ title }}
-          </gl-link>
+          <div class="gl-display-inline-flex gl-flex-grow-1 gl-overflow-hidden">
+            <gl-link
+              class="gl-font-weight-bold gl-text-black-normal gl-text-truncate"
+              href="#top"
+              :title="title"
+            >
+              {{ title }}
+            </gl-link>
+          </div>
+          <slot name="sticky-actions"></slot>
         </div>
       </div>
     </transition>

@@ -134,6 +134,7 @@ export function initIssuableApp(store) {
           issueId: this.getNoteableData?.id?.toString(),
           issueIid: this.getNoteableData?.iid?.toString(),
           showTitleBorder: issueType !== TYPE_INCIDENT,
+          blockingIssues: this.getNoteableData?.blocked_by_issues,
         },
       });
     },
