@@ -2,6 +2,7 @@
 import { GlBadge } from '@gitlab/ui';
 import isProjectPendingRemoval from 'ee_else_ce/groups/mixins/is_project_pending_removal';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
+import { numberToMetricPrefix } from '~/lib/utils/number_utils';
 import { ITEM_TYPE } from '../constants';
 import ItemStatsValue from './item_stats_value.vue';
 
@@ -25,6 +26,19 @@ export default {
     isGroup() {
       return this.item.type === ITEM_TYPE.GROUP;
     },
+    subgroupCount() {
+      return numberToMetricPrefix(this.item.subgroupCount);
+    },
+    projectCount() {
+      return numberToMetricPrefix(this.item.projectCount);
+    },
+    starCount() {
+      if (this.item.starCount === undefined) {
+        return '0';
+      }
+
+      return numberToMetricPrefix(this.item.starCount);
+    },
   },
   methods: {
     displayValue(value) {
@@ -42,18 +56,18 @@ export default {
     <item-stats-value
       v-if="displayValue(item.subgroupCount)"
       :title="__('Subgroups')"
-      :value="item.subgroupCount"
+      :value="subgroupCount"
       css-class="number-subgroups gl-ml-5"
       icon-name="subgroup"
-      data-testid="subgroups-count"
+      data-testid="subgroup-count"
     />
     <item-stats-value
       v-if="displayValue(item.projectCount)"
       :title="__('Projects')"
-      :value="item.projectCount"
+      :value="projectCount"
       css-class="number-projects gl-ml-5"
       icon-name="project"
-      data-testid="projects-count"
+      data-testid="project-count"
     />
     <item-stats-value
       v-if="isGroup"
@@ -64,8 +78,9 @@ export default {
     />
     <item-stats-value
       v-if="isProject"
-      :value="item.starCount"
+      :value="starCount"
       css-class="project-stars"
+      data-testid="star-count"
       icon-name="star"
     />
     <div v-if="isProject" class="last-updated gl-font-sm">
