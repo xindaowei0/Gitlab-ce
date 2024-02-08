@@ -34838,9 +34838,6 @@ msgstr ""
 msgid "Package type must be RPM"
 msgstr ""
 
-msgid "Package type must be RubyGems"
-msgstr ""
-
 msgid "Package type must be Terraform Module"
 msgstr ""
 
@@ -43329,6 +43326,9 @@ msgid "Saving"
 msgstr ""
 
 msgid "Saving project."
+msgstr ""
+
+msgid "Scan pushed document contents for policy breaks. %{docs_link}"
 msgstr ""
 
 msgid "ScanExecutionPolicy|%{boldStart}Run%{boldEnd} %{typeSelector} %{actionType}"
