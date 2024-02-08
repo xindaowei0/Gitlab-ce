@@ -26,8 +26,7 @@ module Gitlab
           color: 'Color',
           rolledup_dates: 'Rolledup dates',
           participants: 'Participants',
-          time_tracking: 'Time tracking',
-          designs: 'Designs'
+          time_tracking: 'Time tracking'
         }.freeze
 
         WIDGETS_FOR_TYPE = {
@@ -47,8 +46,7 @@ module Gitlab
             :award_emoji,
             :linked_items,
             :participants,
-            :time_tracking,
-            :designs
+            :time_tracking
           ],
           incident: [
             :assignees,

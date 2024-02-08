@@ -1,23 +1,12 @@
-#import "~/graphql_shared/fragments/page_info.fragment.graphql"
-
-query getProjectPackageProtectionRules(
-  $projectPath: ID!
-  $first: Int
-  $last: Int
-  $after: String
-  $before: String
-) {
+query getProjectPackageProtectionRules($projectPath: ID!, $first: Int) {
   project(fullPath: $projectPath) {
     id
-    packagesProtectionRules(first: $first, last: $last, after: $after, before: $before) {
+    packagesProtectionRules(first: $first) {
       nodes {
         id
         packageNamePattern
         packageType
         pushProtectedUpToAccessLevel
-      }
-      pageInfo {
-        ...PageInfo
       }
     }
   }

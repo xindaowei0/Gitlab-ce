@@ -274,7 +274,7 @@ export default {
 };
 </script>
 <template>
-  <div class="paginated-table-wrapper">
+  <div class="incident-management-list">
     <gl-alert v-if="showErrorMsg" variant="danger" @dismiss="$emit('error-alert-dismissed')">
       <span v-safe-html="serverErrorMessage || i18n.errorMsg"></span>
     </gl-alert>

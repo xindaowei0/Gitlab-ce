@@ -3,7 +3,8 @@ import {
   GlAlert,
   GlIcon,
   GlButton,
-  GlCollapsibleListbox,
+  GlDropdown,
+  GlDropdownItem,
   GlForm,
   GlFormGroup,
   GlFormInput,
@@ -29,6 +30,7 @@ import createPipelineMutation from '../graphql/mutations/create_pipeline.mutatio
 import ciConfigVariablesQuery from '../graphql/queries/ci_config_variables.graphql';
 import filterVariables from '../utils/filter_variables';
 import RefsDropdown from './refs_dropdown.vue';
+import VariableValuesListbox from './variable_values_listbox.vue';
 
 let pollTimeout;
 export const POLLING_INTERVAL = 2000;
@@ -49,6 +51,10 @@ const i18n = {
 };
 
 export default {
+  typeOptions: {
+    [VARIABLE_TYPE]: __('Variable'),
+    [FILE_TYPE]: __('File'),
+  },
   i18n,
   formElementClasses: 'gl-mr-3 gl-mb-3 gl-flex-basis-quarter gl-flex-shrink-0 gl-flex-grow-0',
   // this height value is used inline on the textarea to match the input field height
@@ -58,7 +64,8 @@ export default {
     GlAlert,
     GlIcon,
     GlButton,
-    GlCollapsibleListbox,
+    GlDropdown,
+    GlDropdownItem,
     GlForm,
     GlFormGroup,
     GlFormInput,
@@ -67,6 +74,7 @@ export default {
     GlSprintf,
     GlLoadingIcon,
     RefsDropdown,
+    VariableValuesListbox,
     CcValidationRequiredAlert: () =>
       import('ee_component/billings/components/cc_validation_required_alert.vue'),
   },
@@ -221,18 +229,6 @@ export default {
     ccRequiredError() {
       return this.error === CC_VALIDATION_REQUIRED_ERROR && !this.ccAlertDismissed;
     },
-    variableTypeListboxItems() {
-      return [
-        {
-          value: VARIABLE_TYPE,
-          text: s__('Pipeline|Variable'),
-        },
-        {
-          value: FILE_TYPE,
-          text: s__('Pipeline|File'),
-        },
-      ];
-    },
   },
   methods: {
     addEmptyVariable(refValue) {
@@ -318,6 +314,9 @@ export default {
         this.setVariable(refValue, type, key, value);
       });
     },
+    setVariableValue(value, key) {
+      this.setVariableAttribute(key, 'value', value);
+    },
     shouldShowValuesDropdown(key) {
       return this.configVariablesWithDescription.options[key]?.length > 1;
     },
@@ -374,12 +373,6 @@ export default {
     dismissError() {
       this.ccAlertDismissed = true;
       this.error = null;
-    },
-    createListItemsFromVariableOptions(key) {
-      return this.configVariablesWithDescription.options[key].map((option) => ({
-        text: option,
-        value: option,
-      }));
     },
   },
 };
@@ -455,15 +448,19 @@ export default {
         <div
           class="gl-display-flex gl-align-items-stretch gl-flex-direction-column gl-md-flex-direction-row"
         >
-          <gl-collapsible-listbox
-            :items="variableTypeListboxItems"
-            :selected="variable.variable_type"
-            block
-            fluid-width
+          <gl-dropdown
+            :text="$options.typeOptions[variable.variable_type]"
             :class="$options.formElementClasses"
             data-testid="pipeline-form-ci-variable-type"
-            @select="setVariableAttribute(variable.key, 'variable_type', $event)"
-          />
+          >
+            <gl-dropdown-item
+              v-for="type in Object.keys($options.typeOptions)"
+              :key="type"
+              @click="setVariableAttribute(variable.key, 'variable_type', type)"
+            >
+              {{ $options.typeOptions[type] }}
+            </gl-dropdown-item>
+          </gl-dropdown>
           <gl-form-input
             v-model="variable.key"
             :placeholder="s__('CiVariables|Input variable key')"
@@ -471,16 +468,13 @@ export default {
             data-testid="pipeline-form-ci-variable-key-field"
             @change="addEmptyVariable(refFullName)"
           />
-          <gl-collapsible-listbox
+          <variable-values-listbox
             v-if="shouldShowValuesDropdown(variable.key)"
-            :items="createListItemsFromVariableOptions(variable.key)"
-            :selected="variable.value"
-            block
-            fluid-width
+            :variable="variable"
+            :value-options="configVariablesWithDescription.options[variable.key]"
             :class="$options.formElementClasses"
             class="gl-flex-grow-1 gl-mr-0!"
-            data-testid="pipeline-form-ci-variable-value-dropdown"
-            @select="setVariableAttribute(variable.key, 'value', $event)"
+            @select="setVariableValue($event, variable.key)"
           />
           <gl-form-textarea
             v-else

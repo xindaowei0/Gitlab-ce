@@ -29,7 +29,6 @@ RSpec.describe Types::WorkItems::WidgetInterface, feature_category: :team_planni
       WorkItems::Widgets::Milestone        | Types::WorkItems::Widgets::MilestoneType
       WorkItems::Widgets::Participants     | Types::WorkItems::Widgets::ParticipantsType
       WorkItems::Widgets::TimeTracking     | Types::WorkItems::Widgets::TimeTrackingType
-      WorkItems::Widgets::Designs          | Types::WorkItems::Widgets::DesignsType
     end
 
     with_them do

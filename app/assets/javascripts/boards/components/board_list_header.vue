@@ -235,7 +235,7 @@ export default {
     openSidebarSettings() {
       this.$apollo.mutate({
         mutation: setActiveBoardItemMutation,
-        variables: { boardItem: null, listId: null },
+        variables: { boardItem: null },
       });
       this.$emit('setActiveList', this.list.id);
 

@@ -20,6 +20,7 @@ import PipelineNewForm, {
 import ciConfigVariablesQuery from '~/ci/pipeline_new/graphql/queries/ci_config_variables.graphql';
 import { resolvers } from '~/ci/pipeline_new/graphql/resolvers';
 import RefsDropdown from '~/ci/pipeline_new/components/refs_dropdown.vue';
+import VariableValuesListbox from '~/ci/pipeline_new/components/variable_values_listbox.vue';
 import {
   mockCreditCardValidationRequiredError,
   mockCiConfigVariablesResponse,
@@ -58,12 +59,10 @@ describe('Pipeline New Form', () => {
   const findSubmitButton = () => wrapper.findByTestId('run-pipeline-button');
   const findVariableRows = () => wrapper.findAllByTestId('ci-variable-row-container');
   const findRemoveIcons = () => wrapper.findAllByTestId('remove-ci-variable-row');
-  const findCollapsableListsWithVariableTypes = () =>
-    wrapper.findAllByTestId('pipeline-form-ci-variable-type');
+  const findVariableTypes = () => wrapper.findAllByTestId('pipeline-form-ci-variable-type');
   const findKeyInputs = () => wrapper.findAllByTestId('pipeline-form-ci-variable-key-field');
   const findValueInputs = () => wrapper.findAllByTestId('pipeline-form-ci-variable-value-field');
-  const findCollapsableListWithVariableOptions = () =>
-    wrapper.findAllByTestId('pipeline-form-ci-variable-value-dropdown').at(0);
+  const findValuesListbox = () => wrapper.findComponent(VariableValuesListbox);
   const findErrorAlert = () => wrapper.findByTestId('run-pipeline-error-alert');
   const findPipelineConfigButton = () => wrapper.findByTestId('ci-cd-pipeline-configuration');
   const findWarningAlert = () => wrapper.findByTestId('run-pipeline-warning-alert');
@@ -137,10 +136,8 @@ describe('Pipeline New Form', () => {
     });
 
     it('displays the correct values for the provided query params', () => {
-      const collapsableLists = findCollapsableListsWithVariableTypes();
-
-      expect(collapsableLists.at(0).props('selected')).toBe('env_var');
-      expect(collapsableLists.at(1).props('selected')).toBe('file');
+      expect(findVariableTypes().at(0).props('text')).toBe('Variable');
+      expect(findVariableTypes().at(1).props('text')).toBe('File');
       expect(findRefsDropdown().props('value')).toEqual({ shortName: 'tag-1' });
       expect(findVariableRows()).toHaveLength(3);
     });
@@ -151,11 +148,9 @@ describe('Pipeline New Form', () => {
     });
 
     it('displays an empty variable for the user to fill out', () => {
-      const collapsableLists = findCollapsableListsWithVariableTypes();
-
       expect(findKeyInputs().at(2).attributes('value')).toBe('');
       expect(findValueInputs().at(2).attributes('value')).toBe('');
-      expect(collapsableLists.at(2).props('selected')).toBe('env_var');
+      expect(findVariableTypes().at(2).props('text')).toBe('Variable');
     });
 
     it('does not display remove icon for last row', () => {
@@ -363,11 +358,9 @@ describe('Pipeline New Form', () => {
       createComponentWithApollo();
       await waitForPromises();
 
-      const collapsableLists = findCollapsableListsWithVariableTypes();
-
       expect(findKeyInputs().at(0).attributes('value')).toBe('');
       expect(findValueInputs().at(0).attributes('value')).toBe('');
-      expect(collapsableLists.at(0).props('selected')).toBe('env_var');
+      expect(findVariableTypes().at(0).props('text')).toBe('Variable');
     });
   });
 
@@ -385,21 +378,14 @@ describe('Pipeline New Form', () => {
         expect(findValueInputs().at(1).attributes('value')).toBe(mockYamlVariables[1].value);
       });
 
-      it('passes the correct data to the collapsible list, which will be displayed as items of the collapsible list', () => {
-        const collapsableList = findCollapsableListWithVariableOptions();
-        const expectedItems = mockYamlVariables[2].valueOptions.map((item) => ({
-          text: item,
-          value: item,
-        }));
-
-        expect(collapsableList.props('items')).toMatchObject(expectedItems);
-      });
-
-      it('passes the correct default variable option value to the collapsable list', () => {
-        const collapsableList = findCollapsableListWithVariableOptions();
-        const { valueOptions } = mockYamlVariables[2];
-
-        expect(collapsableList.props('selected')).toBe(valueOptions[1]);
+      it('passes props to the variables values listbox', () => {
+        expect(findValuesListbox().props()).toMatchObject({
+          valueOptions: ['development', 'staging', 'production'],
+          variable: {
+            key: 'VAR_WITH_OPTIONS',
+            value: 'staging',
+          },
+        });
       });
     });
 
