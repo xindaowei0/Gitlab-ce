@@ -121,11 +121,13 @@ class GroupsFinder < UnionFinder
   def by_parent(groups)
     return groups unless params[:parent]
 
-    if params.fetch(:include_parent_descendants, false)
-      groups.id_in(params[:parent].descendants)
-    else
-      groups.where(parent: params[:parent])
-    end
+    return groups.where(parent: params[:parent]) unless include_parent_descendants? || include_shared_groups?
+
+    group_ids = []
+    group_ids += params[:parent].descendants if include_parent_descendants?
+    group_ids += params[:parent].shared_with_groups if include_shared_groups?
+
+    groups.id_in(group_ids)
   end
   # rubocop: enable CodeReuse/ActiveRecord
 
@@ -145,6 +147,14 @@ class GroupsFinder < UnionFinder
     return groups unless params[:search].present?
 
     groups.search(params[:search], include_parents: params[:parent].blank?)
+  end
+
+  def include_shared_groups?
+    params.fetch(:include_shared_groups, false)
+  end
+
+  def include_parent_descendants?
+    params.fetch(:include_parent_descendants, false)
   end
 
   def min_access_level?
