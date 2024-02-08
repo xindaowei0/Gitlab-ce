@@ -169,8 +169,6 @@ RSpec.describe Gitlab::GithubGistsImport::Importer::GistImporter, feature_catego
             .to receive(:allow_local_requests_from_web_hooks_and_services?).and_return(true)
           allow(::Gitlab::CurrentSettings)
             .to receive(:deny_all_requests_except_allowed?).and_return(true)
-          allow(::Gitlab::CurrentSettings)
-            .to receive(:outbound_local_requests_allowlist?).and_return([])
         end
 
         it 'raises error' do
@@ -178,8 +176,7 @@ RSpec.describe Gitlab::GithubGistsImport::Importer::GistImporter, feature_catego
             .to receive(:validate!)
             .with(url, ports: [80, 443], schemes: %w[http https git],
                        allow_localhost: true, allow_local_network: true,
-                       deny_all_requests_except_allowed: true,
-                       outbound_local_requests_allowlist: [])
+                       deny_all_requests_except_allowed: true)
             .and_raise(Gitlab::HTTP_V2::UrlBlocker::BlockedUrlError)
 
           expect { subject.execute }.to raise_error(Gitlab::HTTP_V2::UrlBlocker::BlockedUrlError)
@@ -192,8 +189,6 @@ RSpec.describe Gitlab::GithubGistsImport::Importer::GistImporter, feature_catego
             .to receive(:allow_local_requests_from_web_hooks_and_services?).and_return(false)
           allow(::Gitlab::CurrentSettings)
             .to receive(:deny_all_requests_except_allowed?).and_return(true)
-          allow(::Gitlab::CurrentSettings)
-            .to receive(:outbound_local_requests_allowlist?).and_return([])
         end
 
         it 'raises error' do
@@ -201,8 +196,7 @@ RSpec.describe Gitlab::GithubGistsImport::Importer::GistImporter, feature_catego
             .to receive(:validate!)
             .with(url, ports: [80, 443], schemes: %w[http https git],
                        allow_localhost: false, allow_local_network: false,
-                       deny_all_requests_except_allowed: true,
-                       outbound_local_requests_allowlist: [])
+                       deny_all_requests_except_allowed: true)
             .and_raise(Gitlab::HTTP_V2::UrlBlocker::BlockedUrlError)
 
           expect { subject.execute }.to raise_error(Gitlab::HTTP_V2::UrlBlocker::BlockedUrlError)

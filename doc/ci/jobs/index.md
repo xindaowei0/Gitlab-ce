@@ -342,8 +342,7 @@ escape the special characters like so: `\\e` and `\\r`.
 In the example above:
 
 - `date +%s`: The Unix timestamp (for example `1560896352`).
-- `my_first_section`: The name given to the section. The name can only be composed of
-  letters, numbers, and the `_`, `.`, or `-` characters.
+- `my_first_section`: The name given to the section.
 - `\r\e[0K`: Prevents the section markers from displaying in the rendered (colored)
   job log, but they are displayed in the raw job log. To see them, in the upper-right corner
   of the job log, select **Show complete raw** (**{doc-text}**).

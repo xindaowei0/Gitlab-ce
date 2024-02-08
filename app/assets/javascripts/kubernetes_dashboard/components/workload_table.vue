@@ -23,16 +23,6 @@ export default {
       default: () => DEFAULT_WORKLOAD_TABLE_FIELDS,
       required: false,
     },
-    pageSize: {
-      type: Number,
-      default: PAGE_SIZE,
-      required: false,
-    },
-    rowClickable: {
-      type: Boolean,
-      default: true,
-      required: false,
-    },
   },
   data() {
     return {
@@ -48,43 +38,34 @@ export default {
         };
       });
     },
-    tableRowClass() {
-      return this.rowClickable ? 'gl-hover-cursor-pointer' : '';
-    },
   },
   methods: {
     selectItem(item) {
-      const selectedItem = item[0];
-
-      if (selectedItem) {
-        this.$emit('select-item', selectedItem);
-      }
+      this.$emit('select-item', item);
     },
   },
   i18n: {
     emptyText: __('No results found'),
   },
+  PAGE_SIZE,
   WORKLOAD_STATUS_BADGE_VARIANTS,
+  TABLE_CELL_CLASSES: 'gl-p-2',
 };
 </script>
 
 <template>
-  <div>
+  <div class="gl-mt-8">
     <gl-table
       :items="items"
       :fields="tableFields"
-      :per-page="pageSize"
+      :per-page="$options.PAGE_SIZE"
       :current-page="currentPage"
       :empty-text="$options.i18n.emptyText"
-      :tbody-tr-class="tableRowClass"
-      :hover="rowClickable"
-      :selectable="rowClickable"
-      :no-select-on-click="!rowClickable"
-      select-mode="single"
-      selected-variant="primary"
+      tbody-tr-class="gl-hover-cursor-pointer"
       show-empty
       stacked="md"
-      @row-selected="selectItem"
+      hover
+      @row-clicked="selectItem"
     >
       <template #cell(status)="{ item: { status } }">
         <gl-badge
@@ -98,7 +79,7 @@ export default {
 
     <gl-pagination
       v-model="currentPage"
-      :per-page="pageSize"
+      :per-page="$options.PAGE_SIZE"
       :total-items="items.length"
       align="center"
       class="gl-mt-6"

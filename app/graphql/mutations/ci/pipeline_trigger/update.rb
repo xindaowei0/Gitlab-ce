@@ -3,14 +3,8 @@
 module Mutations
   module Ci
     module PipelineTrigger
-      class Update < BaseMutation
+      class Update < Base
         graphql_name 'PipelineTriggerUpdate'
-
-        authorize :admin_trigger
-
-        argument :id, ::Types::GlobalIDType[::Ci::Trigger],
-          required: true,
-          description: 'ID of the pipeline trigger token to update.'
 
         argument :description, GraphQL::Types::String,
           required: true,
@@ -23,12 +17,13 @@ module Mutations
         def resolve(id:, description:)
           trigger = authorized_find!(id: id)
 
-          response = ::Ci::PipelineTriggers::UpdateService.new(user: current_user, trigger: trigger,
-            description: description).execute
+          trigger.description = description
+
+          trigger.save
 
           {
-            pipeline_trigger: response.payload[:trigger],
-            errors: response.errors
+            pipeline_trigger: trigger,
+            errors: trigger.errors.full_messages
           }
         end
       end

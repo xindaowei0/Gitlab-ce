@@ -336,8 +336,8 @@ only the items that are relevant to you.
 
    - Assignees & Reviewers
    - Approvals
-   - Comments (from bots)
-   - Comments (from users)
+   - Bot comments
+   - Comments
    - Commits & branches
    - Edits
    - Labels

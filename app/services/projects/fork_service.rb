@@ -3,11 +3,14 @@
 module Projects
   class ForkService < BaseService
     def execute(fork_to_project = nil)
-      response = fork_to_project ? link_existing_project(fork_to_project) : fork_new_project
+      forked_project = fork_to_project ? link_existing_project(fork_to_project) : fork_new_project
 
-      after_fork(response[:project]) if response.success?
+      if forked_project&.saved?
+        refresh_forks_count
+        stream_audit_event(forked_project)
+      end
 
-      response
+      forked_project
     end
 
     def valid_fork_targets(options = {})
@@ -26,43 +29,23 @@ module Projects
 
     private
 
-    def after_fork(project)
-      return unless project&.saved?
-
-      refresh_forks_count
-      stream_audit_event(project)
-    end
-
     def link_existing_project(fork_to_project)
-      if fork_to_project.forked?
-        return ServiceResponse.error(message: _('Project already forked'), reason: :already_forked)
-      end
-
-      if fork_to_project == @project
-        return ServiceResponse.error(message: _('Target project cannot be equal to source project'), reason: :self_fork)
-      end
+      return if fork_to_project.forked?
 
       build_fork_network_member(fork_to_project)
 
-      if link_fork_network(fork_to_project)
-        ServiceResponse.success(payload: { project: fork_to_project })
-      else
-        ServiceResponse.error(message: fork_to_project.errors.full_messages)
-      end
+      fork_to_project if link_fork_network(fork_to_project)
     end
 
     def fork_new_project
       new_project = CreateService.new(current_user, new_fork_params).execute
-
-      unless new_project.persisted?
-        return ServiceResponse.error(message: new_project.errors.full_messages)
-      end
+      return new_project unless new_project.persisted?
 
       new_project.project_feature.update!(
         @project.project_feature.slice(ProjectFeature::FEATURES.map { |f| "#{f}_access_level" })
       )
 
-      ServiceResponse.success(payload: { project: new_project })
+      new_project
     end
 
     def new_fork_params

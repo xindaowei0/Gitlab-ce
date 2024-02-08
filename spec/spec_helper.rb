@@ -225,12 +225,7 @@ RSpec.configure do |config|
 
     # Gradually stop using rspec-retry
     # See https://gitlab.com/gitlab-org/gitlab/-/issues/438388
-    %i[
-      lib mailers metrics_server
-      migrations models policies presenters rack_servers requests
-      routing rubocop scripts serializers services sidekiq sidekiq_cluster
-      spam support_specs tasks tooling uploaders validators views workers
-    ].each do |type|
+    %i[lib migrations models requests services].each do |type|
       config.prepend_before(:each, type: type) do |example|
         example.metadata[:retry] = 1
       end
@@ -539,15 +534,15 @@ end
 
 Rack::Test::UploadedFile.prepend(TouchRackUploadedFile)
 
-# Inject middleware to enable ActiveSupport::Notifications for Redis commands
+# Monkey-patch to enable ActiveSupport::Notifications for Redis commands
 module RedisCommands
   module Instrumentation
-    def call(command, redis_config)
-      ActiveSupport::Notifications.instrument('redis.process_commands', commands: command) do
-        super(command, redis_config)
+    def process(commands, &block)
+      ActiveSupport::Notifications.instrument('redis.process_commands', commands: commands) do
+        super(commands, &block)
       end
     end
   end
 end
 
-RedisClient.register(RedisCommands::Instrumentation)
+Redis::Client.prepend(RedisCommands::Instrumentation)

@@ -79,11 +79,7 @@ class GitlabSchema < GraphQL::Schema
     def resolve_type(type, object, ctx = :__undefined__)
       return if type.respond_to?(:assignable?) && !type.assignable?(object)
 
-      if type.kind.object?
-        type
-      else
-        super
-      end
+      super
     end
 
     # Find an object by looking it up from its 'GlobalID'.

@@ -23,7 +23,8 @@ RSpec.describe Sidebars::Groups::SuperSidebarMenus::PlanMenu, feature_category: 
       :milestones,
       :iterations,
       :group_wiki,
-      :crm_contacts
+      :crm_contacts,
+      :crm_organizations
     ])
   end
 end

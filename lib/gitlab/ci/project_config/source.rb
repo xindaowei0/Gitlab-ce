@@ -6,15 +6,12 @@ module Gitlab
       class Source
         include Gitlab::Utils::StrongMemoize
 
-        def initialize(
-          project, sha, custom_content, pipeline_source, pipeline_source_bridge,
-          triggered_for_branch = false)
+        def initialize(project, sha, custom_content, pipeline_source, pipeline_source_bridge)
           @project = project
           @sha = sha
           @custom_content = custom_content
           @pipeline_source = pipeline_source
           @pipeline_source_bridge = pipeline_source_bridge
-          @triggered_for_branch = triggered_for_branch
         end
 
         def exists?

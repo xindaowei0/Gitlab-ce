@@ -53,8 +53,7 @@ module API
           page: params[:page],
           per_page: params[:per_page],
           order_by: params[:order_by],
-          sort: params[:sort],
-          source: 'api'
+          sort: params[:sort]
         }.merge(additional_params)
 
         SearchService.new(current_user, search_params)

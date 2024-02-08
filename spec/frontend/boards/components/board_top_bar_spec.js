@@ -103,11 +103,6 @@ describe('BoardTopBar', () => {
       wrapper.findComponent(IssueBoardFilteredSearch).vm.$emit('setFilters');
       expect(wrapper.emitted('setFilters')).toHaveLength(1);
     });
-
-    it('emits updateBoard when updateBoard is emitted by boards selector', () => {
-      wrapper.findComponent(BoardsSelector).vm.$emit('updateBoard');
-      expect(wrapper.emitted('updateBoard')).toHaveLength(1);
-    });
   });
 
   describe('when user can admin list', () => {

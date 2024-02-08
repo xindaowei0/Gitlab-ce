@@ -317,7 +317,7 @@ module Gitlab
     config.assets.precompile << "page_bundles/group.css"
     config.assets.precompile << "page_bundles/ide.css"
     config.assets.precompile << "page_bundles/import.css"
-    config.assets.precompile << "page_bundles/paginated_table.css"
+    config.assets.precompile << "page_bundles/incident_management_list.css"
     config.assets.precompile << "page_bundles/incidents.css"
     config.assets.precompile << "page_bundles/issues_analytics.css"
     config.assets.precompile << "page_bundles/issuable.css"
@@ -655,8 +655,7 @@ module Gitlab
         ActiveSupport::TimeWithZone,
         ActiveSupport::TimeZone,
         Gitlab::Color, # https://gitlab.com/gitlab-org/gitlab/-/issues/368844,
-        Hashie::Array, # https://gitlab.com/gitlab-org/gitlab/-/issues/378089
-        Hashie::Mash # https://gitlab.com/gitlab-org/gitlab/-/issues/440316
+        Hashie::Array # https://gitlab.com/gitlab-org/gitlab/-/issues/378089
       ]
       #
       # Restore setting the YAML permitted classes for ActiveRecord

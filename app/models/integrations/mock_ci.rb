@@ -8,8 +8,7 @@ module Integrations
     ALLOWED_STATES = %w[failed canceled running pending success success-with-warnings skipped not_found].freeze
 
     field :mock_service_url,
-      title: -> { s_('ProjectService|Mock CI URL') },
-      description: -> { _('URL of the Mock CI integration.') },
+      title: -> { s_('ProjectService|Mock service URL') },
       placeholder: 'http://localhost:4004',
       required: true
 
@@ -20,7 +19,7 @@ module Integrations
     end
 
     def self.description
-      _('Mock an external CI integration.')
+      'Mock an external CI'
     end
 
     def self.to_param

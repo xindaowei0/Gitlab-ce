@@ -7,10 +7,7 @@ RSpec.describe Gitlab::Ci::ProjectConfig::Repository, feature_category: :continu
   let(:sha) { project.repository.head_commit.sha }
   let(:files) { { 'README.md' => 'hello' } }
 
-  subject(:config) do
-    described_class.new(project, sha, nil, nil, nil,
-      nil)
-  end
+  subject(:config) { described_class.new(project, sha, nil, nil, nil) }
 
   describe '#content' do
     subject(:content) { config.content }

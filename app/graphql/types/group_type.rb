@@ -22,7 +22,8 @@ module Types
           type: Types::CustomEmojiType.connection_type,
           null: true,
           resolver: Resolvers::CustomEmojiResolver,
-          description: 'Custom emoji in this namespace.'
+          description: 'Custom emoji in this namespace.',
+          alpha: { milestone: '13.6' }
 
     field :share_with_group_lock,
           type: GraphQL::Types::Boolean,
@@ -60,11 +61,6 @@ module Types
           type: GraphQL::Types::Boolean,
           null: true,
           description: 'Indicates if a group has email notifications disabled.'
-
-    field :emails_enabled,
-          type: GraphQL::Types::Boolean,
-          null: true,
-          description: 'Indicates if a group has email notifications enabled.'
 
     field :max_access_level, Types::AccessLevelType,
           null: false,
@@ -367,10 +363,6 @@ module Types
         descendants_counts = Group.id_in(group_ids).descendant_groups_counts
         descendants_counts.each { |group_id, count| loader.call(group_id, count) }
       end
-    end
-
-    def emails_disabled
-      !group.emails_enabled?
     end
 
     def projects_count

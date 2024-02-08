@@ -23,14 +23,9 @@ With GitLab Duo Code Suggestions, you get:
 Get started with Code Suggestions on your [self-managed](self_managed.md) instance
 or on [SaaS](saas.md).
 
-## Watch a demo
-
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 [Watch a video overview](https://youtu.be/xQUlrbIWo8o).
 <!-- Video published on 2023-12-09 -->
-
-[View a click-through demo](https://gitlab.navattic.com/code-suggestions).
-<!-- Demo published on 2024-02-01 -->
 
 ## Required subscription
 
@@ -63,8 +58,8 @@ To use Code Suggestions, use one of these editor extensions:
 | VSCode           | [VS Code GitLab Workflow extension](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow)|
 | [GitLab WebIDE (VS Code in the Cloud)](../../../project/web_ide/index.md)  | No configuration required. |
 | Microsoft Visual Studio | [Visual Studio GitLab extension](https://marketplace.visualstudio.com/items?itemName=GitLab.GitLabExtensionForVisualStudio) |
-| JetBrains IDEs  | [GitLab plugin](https://plugins.jetbrains.com/plugin/22325-gitlab) |
-| Neovim           | [`gitlab.vim` plugin](https://gitlab.com/gitlab-org/editor-extensions/gitlab.vim) |
+ JetBrains IDEs  | [GitLab plugin](https://plugins.jetbrains.com/plugin/22325-gitlab) |
+ Neovim           | [`gitlab.vim` plugin](https://gitlab.com/gitlab-org/editor-extensions/gitlab.vim) |
 
 A [GitLab Language Server](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp) is used in VS Code, Visual Studio, and Neovim. The Language Server supports faster iteration across more platforms. You can also configure it to support Code Suggestions in IDEs where GitLab doesn't provide official support.
 

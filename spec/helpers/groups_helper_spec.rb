@@ -569,28 +569,38 @@ RSpec.describe GroupsHelper, feature_category: :groups_and_projects do
 
     let_it_be(:group) { create(:group) }
 
-    context 'with nil group' do
-      let(:group) { nil }
-
-      it { is_expected.to eq(nil) }
-    end
-
-    context 'with current_user who has no permissions' do
+    context 'with feature flag disabled' do
       before do
-        allow(helper).to receive(:current_user).and_return(create(:user))
+        stub_feature_flags(custom_emoji: false)
       end
 
       it { is_expected.to eq(nil) }
     end
 
-    context 'with current_user who has permissions' do
-      before do
-        user = create(:user)
-        group.add_owner(user)
-        allow(helper).to receive(:current_user).and_return(user)
+    context 'with feature flag enabled' do
+      context 'with nil group' do
+        let(:group) { nil }
+
+        it { is_expected.to eq(nil) }
       end
 
-      it { is_expected.to eq(new_group_custom_emoji_path(group)) }
+      context 'with current_user who has no permissions' do
+        before do
+          allow(helper).to receive(:current_user).and_return(create(:user))
+        end
+
+        it { is_expected.to eq(nil) }
+      end
+
+      context 'with current_user who has permissions' do
+        before do
+          user = create(:user)
+          group.add_owner(user)
+          allow(helper).to receive(:current_user).and_return(user)
+        end
+
+        it { is_expected.to eq(new_group_custom_emoji_path(group)) }
+      end
     end
   end
 
