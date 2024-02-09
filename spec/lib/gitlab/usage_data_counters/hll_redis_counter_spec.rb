@@ -427,8 +427,8 @@ RSpec.describe Gitlab::UsageDataCounters::HLLRedisCounter, :clean_gitlab_redis_s
           end
 
           context "with a property_name for a legacy event" do
-            it "tracks the events using a Redis key with the property_name" do
-              expected_key = "{hll_counters}_g_analytics_productivity-project-2020-22"
+            it "tracks the events using a Redis key with no property_name" do
+              expected_key = "{hll_counters}_g_analytics_productivity-2020-22"
               expect(Gitlab::Redis::HLL).to receive(:count).with(keys: [expected_key])
 
               described_class.unique_events(event_names: 'g_analytics_productivity', property_name: 'project', start_date: 7.days.ago, end_date: Date.current)
@@ -541,7 +541,8 @@ RSpec.describe Gitlab::UsageDataCounters::HLLRedisCounter, :clean_gitlab_redis_s
         { name: 'g_project_management_epic_created' },
         { name: 'g_project_management_epic_closed' },
         { name: 'g_project_management_epic_reopened' },
-        { name: 'g_project_management_epic_issue_added' }
+        { name: 'g_project_management_epic_issue_added' },
+        { name: 'g_analytics_insights' }
       ].map(&:with_indifferent_access)
     end
 
@@ -558,6 +559,10 @@ RSpec.describe Gitlab::UsageDataCounters::HLLRedisCounter, :clean_gitlab_redis_s
       described_class.track_event('g_project_management_epic_closed', values: entity2, time: 3.days.ago, property_name: :user)
       described_class.track_event('g_project_management_epic_reopened', values: entity2, time: 3.days.ago, property_name: :user)
 
+      # legacy event
+      described_class.track_event('g_analytics_insights', values: entity1, time: 3.days.ago)
+      described_class.track_event('g_analytics_insights', values: entity2, time: 3.days.ago)
+
       # events out of time scope
       described_class.track_event('g_project_management_epic_created', values: entity4, time: 8.days.ago, property_name: :user)
 
@@ -567,13 +572,27 @@ RSpec.describe Gitlab::UsageDataCounters::HLLRedisCounter, :clean_gitlab_redis_s
     end
 
     it 'calculates union of given events', :aggregate_failures do
-      expect(described_class.calculate_events_union(**time_range.merge(event_names: %w[g_project_management_epic_issue_added]))).to eq 2
-      expect(described_class.calculate_events_union(**time_range.merge(event_names: %w[g_compliance_dashboard g_project_management_epic_created g_project_management_epic_closed]))).to eq 3
+      expect(described_class.calculate_events_union(**time_range.merge(event_names: %w[g_project_management_epic_issue_added], property_name: nil))).to eq 2
+      expect(described_class.calculate_events_union(**time_range.merge(event_names: %w[g_compliance_dashboard g_project_management_epic_created g_project_management_epic_closed], property_name: nil))).to eq 3
     end
 
-    it 'returns 0 if there are no keys for given events' do
+    context "with property_name" do
+      it 'calculates union of given events', :aggregate_failures do
+        expect(described_class.calculate_events_union(**time_range.merge(event_names: %w[g_project_management_epic_issue_added], property_name: 'user.id'))).to eq 2
+        expect(described_class.calculate_events_union(**time_range.merge(event_names: %w[g_compliance_dashboard g_project_management_epic_created g_project_management_epic_closed], property_name: 'user.id'))).to eq 3
+      end
+
+      context "with a legacy event" do
+        it 'ignores the property_name and uses original redis key for the event', :aggregate_failures do
+          expect(described_class.calculate_events_union(**time_range.merge(event_names: %w[g_analytics_insights], property_name: 'user.id'))).to eq 2
+          expect(described_class.calculate_events_union(**time_range.merge(event_names: %w[g_analytics_insights], property_name: 'project.id'))).to eq 2
+        end
+      end
+    end
+
+    it 'returns fallback value if there are no keys for given events' do
       expect(Gitlab::Redis::HLL).not_to receive(:count)
-      expect(described_class.calculate_events_union(event_names: %w[g_compliance_dashboard g_project_management_epic_created g_project_management_epic_closed], start_date: Date.current, end_date: 4.weeks.ago)).to eq(-1)
+      expect(described_class.calculate_events_union(event_names: %w[g_compliance_dashboard g_project_management_epic_created g_project_management_epic_closed], start_date: Date.current, end_date: 4.weeks.ago, property_name: nil)).to eq(-1)
     end
   end
 
