@@ -14,6 +14,7 @@ module TabHelper
     gl_tabs_classes = %w[nav gl-tabs-nav]
 
     html_options = html_options.merge(
+      role: 'tablist',
       class: [*html_options[:class], gl_tabs_classes].join(' ')
     )
 
@@ -42,6 +43,7 @@ module TabHelper
     end
 
     html_options = html_options.merge(
+      role: 'tab',
       class: [*html_options[:class], link_classes].join(' ')
     )
 
