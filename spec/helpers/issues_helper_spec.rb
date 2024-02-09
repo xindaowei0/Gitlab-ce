@@ -220,6 +220,7 @@ RSpec.describe IssuesHelper, feature_category: :team_planning do
         initial_email: project.new_issuable_address(current_user, 'issue'),
         initial_sort: current_user&.user_preference&.issues_sort,
         is_issue_repositioning_disabled: 'true',
+        is_archived: 'false',
         is_project: 'true',
         is_public_visibility_restricted: Gitlab::CurrentSettings.restricted_visibility_levels ? 'false' : '',
         is_signed_in: current_user.present?.to_s,

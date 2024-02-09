@@ -177,6 +177,7 @@ export default {
     'initialEmail',
     'initialSort',
     'isIssueRepositioningDisabled',
+    'isArchived',
     'isProject',
     'isPublicVisibilityRestricted',
     'isSignedIn',
@@ -330,7 +331,7 @@ export default {
       return this.isProject && this.isSignedIn;
     },
     showIssuableByEmail() {
-      return this.initialEmail && this.isSignedIn;
+      return this.initialEmail && !this.isArchived && this.isSignedIn;
     },
     showNewIssueDropdown() {
       return !this.isProject && this.hasAnyProjects;

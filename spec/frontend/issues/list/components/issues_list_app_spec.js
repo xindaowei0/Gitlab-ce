@@ -120,6 +120,7 @@ describe('CE IssuesListApp component', () => {
     initialEmail: 'email@example.com',
     initialSort: CREATED_DESC,
     isIssueRepositioningDisabled: false,
+    isArchived: false,
     isProject: true,
     isPublicVisibilityRestricted: false,
     isSignedIn: true,
@@ -543,20 +544,20 @@ describe('CE IssuesListApp component', () => {
 
   describe('IssuableByEmail component', () => {
     describe.each`
-      initialEmail | hasAnyIssues | isSignedIn | exists
-      ${false}     | ${false}     | ${false}   | ${false}
-      ${false}     | ${true}      | ${false}   | ${false}
-      ${false}     | ${false}     | ${true}    | ${false}
-      ${false}     | ${true}      | ${true}    | ${false}
-      ${true}      | ${false}     | ${false}   | ${false}
-      ${true}      | ${true}      | ${false}   | ${false}
-      ${true}      | ${false}     | ${true}    | ${true}
-      ${true}      | ${true}      | ${true}    | ${true}
+      initialEmail | isArchived | isSignedIn | exists
+      ${false}     | ${false}   | ${false}   | ${false}
+      ${false}     | ${true}    | ${false}   | ${false}
+      ${false}     | ${false}   | ${true}    | ${false}
+      ${false}     | ${true}    | ${true}    | ${false}
+      ${true}      | ${false}   | ${false}   | ${false}
+      ${true}      | ${true}    | ${false}   | ${false}
+      ${true}      | ${false}   | ${true}    | ${true}
+      ${true}      | ${true}    | ${true}    | ${false}
     `(
       `when issue creation by email is enabled=$initialEmail`,
-      ({ initialEmail, hasAnyIssues, isSignedIn, exists }) => {
+      ({ initialEmail, isArchived, isSignedIn, exists }) => {
         it(`${initialEmail ? 'renders' : 'does not render'}`, () => {
-          wrapper = mountComponent({ provide: { initialEmail, hasAnyIssues, isSignedIn } });
+          wrapper = mountComponent({ provide: { initialEmail, isArchived, isSignedIn } });
 
           expect(findIssuableByEmail().exists()).toBe(exists);
         });
