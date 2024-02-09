@@ -1,0 +1,3 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`RunnerConfigurationPopover renders complete text 1`] = `"A runner configuration is where you configure runners based on your requirements. Each runner in this table represents a single runner entry in the config.toml. Multiple runners can be linked to the same configuration. When there are multiple runners in a configuration, the one that contacted GitLab most recently displays here."`;

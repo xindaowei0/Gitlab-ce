@@ -60,17 +60,20 @@ describe('RunnerList', () => {
       mountExtended,
     );
 
-    const headerLabels = findHeaders().wrappers.map((w) => w.text());
+    const headers = findHeaders().wrappers;
 
-    expect(findHeaders().at(0).findComponent(HelpPopover).exists()).toBe(true);
-    expect(findHeaders().at(2).findComponent(HelpPopover).exists()).toBe(true);
+    expect(headers).toHaveLength(4);
 
-    expect(headerLabels).toEqual([
-      s__('Runners|Status'),
-      s__('Runners|Runner'),
-      s__('Runners|Owner'),
-      '', // actions has no label
-    ]);
+    expect(headers[0].findComponent(HelpPopover).exists()).toBe(true);
+    expect(headers[0].text()).toBe(s__('Runners|Status'));
+
+    expect(headers[1].findComponent(HelpPopover).exists()).toBe(true);
+    expect(headers[1].text()).toBe(s__('Runners|Runner configuration'));
+
+    expect(headers[2].findComponent(HelpPopover).exists()).toBe(true);
+    expect(headers[2].text()).toBe(s__('Runners|Owner'));
+
+    expect(headers[3].text()).toBe(''); // actions has no label
   });
 
   it('Sets runner id as a row key', () => {
