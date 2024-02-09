@@ -112,6 +112,8 @@ class AddressableUrlValidator < ActiveModel::EachValidator
       if deny_all_requests_except_allowed?
         args[:deny_all_requests_except_allowed] = true
       end
+
+      args[:outbound_local_requests_allowlist] = ApplicationSetting.current&.outbound_local_requests_whitelist # rubocop:disable Naming/InclusiveLanguage -- existing setting
     end
   end
 
