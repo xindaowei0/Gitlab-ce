@@ -14,10 +14,20 @@ RSpec.describe 'Slack application', :js, feature_category: :integrations do
     gitlab_sign_in(user)
   end
 
-  it 'I can edit slack integration' do
+  def visit_slack_application_form
     visit slack_application_form_path
+    wait_for_requests
+  end
+
+  it 'shows the workspace name and alias and allows the user to edit it' do
+    visit_slack_application_form
 
     within_testid 'integration-settings-form' do
+      expect(page).to have_content('Workspace name')
+      expect(page).to have_content(integration.slack_integration.team_name)
+      expect(page).to have_content('Project alias')
+      expect(page).to have_content(integration.slack_integration.alias)
+
       click_link 'Edit'
     end
 
@@ -31,8 +41,20 @@ RSpec.describe 'Slack application', :js, feature_category: :integrations do
     end
   end
 
+  it 'allows the user to unlink the GitLab for Slack app' do
+    visit_slack_application_form
+
+    within_testid 'integration-settings-form' do
+      page.find('a.btn-danger').click
+      page.find('#confirmationModal button.btn-danger').click
+      wait_for_requests
+    end
+
+    expect(page).to have_content('Install GitLab for Slack app...')
+  end
+
   it 'shows the trigger form fields' do
-    visit slack_application_form_path
+    visit_slack_application_form
 
     expect(page).to have_selector('[data-testid="trigger-fields-group"]')
   end
@@ -43,6 +65,8 @@ RSpec.describe 'Slack application', :js, feature_category: :integrations do
     end
 
     it 'does not show the trigger form fields' do
+      visit_slack_application_form
+
       expect(page).not_to have_selector('[data-testid="trigger-fields-group"]')
     end
   end

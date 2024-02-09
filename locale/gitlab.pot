@@ -44613,6 +44613,9 @@ msgstr ""
 msgid "SecurityOrchestration|For large groups, there may be a significant delay in applying policy changes to pre-existing merge requests. Policy changes typically apply almost immediately for newly created merge requests."
 msgstr ""
 
+msgid "SecurityOrchestration|Granularly scope your policies to selected projects. Enforce custom CI with pipeline execution action for scan execution policies. %{linkStart}How do I implement these features?%{linkEnd}"
+msgstr ""
+
 msgid "SecurityOrchestration|Groups"
 msgstr ""
 
@@ -44632,6 +44635,9 @@ msgid "SecurityOrchestration|Inherited"
 msgstr ""
 
 msgid "SecurityOrchestration|Inherited from %{namespace}"
+msgstr ""
+
+msgid "SecurityOrchestration|Introducing Policy Scoping and Pipeline Execution Policy Action experimental features"
 msgstr ""
 
 msgid "SecurityOrchestration|Invalid Compliance Framework ID(s)"
@@ -44844,6 +44850,9 @@ msgid "SecurityOrchestration|Select users"
 msgstr ""
 
 msgid "SecurityOrchestration|Severity is %{severity}."
+msgstr ""
+
+msgid "SecurityOrchestration|Share feedback"
 msgstr ""
 
 msgid "SecurityOrchestration|Show all included projects"
@@ -46905,7 +46914,7 @@ msgstr ""
 msgid "SlackIntegration|- *Slash commands:* Quickly open, access, or close issues from Slack using the `%{slash_command}` command. Streamline your GitLab deployments with ChatOps."
 msgstr ""
 
-msgid "SlackIntegration|Are you sure you want to remove this project from the GitLab for Slack app?"
+msgid "SlackIntegration|Are you sure you want to unlink this Slack Workspace from this integration?"
 msgstr ""
 
 msgid "SlackIntegration|Client ID"
@@ -46956,7 +46965,7 @@ msgstr ""
 msgid "SlackIntegration|Reinstall GitLab for Slack app…"
 msgstr ""
 
-msgid "SlackIntegration|Remove project"
+msgid "SlackIntegration|Remove"
 msgstr ""
 
 msgid "SlackIntegration|Run ChatOps jobs."
@@ -46980,10 +46989,7 @@ msgstr ""
 msgid "SlackIntegration|Step 2: Configure the app settings"
 msgstr ""
 
-msgid "SlackIntegration|Team name"
-msgstr ""
-
-msgid "SlackIntegration|This integration allows users to perform common operations on this project by entering slash commands in Slack."
+msgid "SlackIntegration|This integration allows users to perform common operations on their projects by entering slash commands in Slack."
 msgstr ""
 
 msgid "SlackIntegration|Update to the latest version"
@@ -47011,6 +47017,9 @@ msgid "SlackIntegration|Verification token"
 msgstr ""
 
 msgid "SlackIntegration|When GitLab releases new features for the GitLab for Slack app, you might have to manually update your copy to use the new features."
+msgstr ""
+
+msgid "SlackIntegration|Workspace name"
 msgstr ""
 
 msgid "SlackIntegration|You can now close this window and go to your Slack workspace."
