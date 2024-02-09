@@ -2722,6 +2722,9 @@ msgstr ""
 msgid "Achievements|%{namespace_link} awarded you the %{bold_start}%{achievement_name}%{bold_end} achievement!"
 msgstr ""
 
+msgid "Achievements|Achievements"
+msgstr ""
+
 msgid "Achievements|Awarded %{timeAgo} by %{namespace}"
 msgstr ""
 
@@ -18594,6 +18597,9 @@ msgstr ""
 msgid "Edit environment"
 msgstr ""
 
+msgid "Edit file"
+msgstr ""
+
 msgid "Edit files in the editor and commit changes here"
 msgstr ""
 
@@ -20327,6 +20333,9 @@ msgid "Expand"
 msgstr ""
 
 msgid "Expand AI-generated summary"
+msgstr ""
+
+msgid "Expand Readme"
 msgstr ""
 
 msgid "Expand all"
@@ -42555,6 +42564,9 @@ msgstr ""
 msgid "Runners|Environment"
 msgstr ""
 
+msgid "Runners|Execution environment"
+msgstr ""
+
 msgid "Runners|Executor"
 msgstr ""
 
@@ -42645,6 +42657,9 @@ msgstr ""
 msgid "Runners|Instance: Median job queued time"
 msgstr ""
 
+msgid "Runners|Isolated location within a region. The zone determines what computing resources are available and where your data is stored and used."
+msgstr ""
+
 msgid "Runners|Jobs"
 msgstr ""
 
@@ -42657,7 +42672,16 @@ msgstr ""
 msgid "Runners|Last contact: %{timeAgo}"
 msgstr ""
 
+msgid "Runners|Learn more in the %{linkStart}Google Cloud documentation%{linkEnd}."
+msgstr ""
+
 msgid "Runners|Locked to this project"
+msgstr ""
+
+msgid "Runners|Machine type"
+msgstr ""
+
+msgid "Runners|Machine type with preset amounts of virtual machines processors (vCPUs) and memory"
 msgstr ""
 
 msgid "Runners|Maintenance note"
@@ -42817,6 +42841,9 @@ msgstr ""
 msgid "Runners|Recommended"
 msgstr ""
 
+msgid "Runners|Region"
+msgstr ""
+
 msgid "Runners|Register"
 msgstr ""
 
@@ -42946,6 +42973,9 @@ msgstr ""
 msgid "Runners|Runners"
 msgstr ""
 
+msgid "Runners|Runners are created based on demand, in temporary virtual machine (VM) instances. The VMs use the Google Container-Optimized OS and Docker Engine with support for auto-scaling"
+msgstr ""
+
 msgid "Runners|Runners are either:"
 msgstr ""
 
@@ -43004,6 +43034,9 @@ msgid "Runners|Something went wrong while fetching runner data."
 msgstr ""
 
 msgid "Runners|Something went wrong while fetching the tags suggestions"
+msgstr ""
+
+msgid "Runners|Specific geographical location where you can run your resources."
 msgstr ""
 
 msgid "Runners|Stale"
@@ -43218,6 +43251,9 @@ msgid "Runners|You may lose access to the runner token if you leave this page."
 msgstr ""
 
 msgid "Runners|You've created a new runner!"
+msgstr ""
+
+msgid "Runners|Zone"
 msgstr ""
 
 msgid "Runners|active"
@@ -53968,6 +54004,9 @@ msgstr ""
 msgid "UserProfile|%{id} · created %{created} by %{author}"
 msgstr ""
 
+msgid "UserProfile|About"
+msgstr ""
+
 msgid "UserProfile|Activity"
 msgstr ""
 
@@ -53990,6 +54029,9 @@ msgid "UserProfile|Bot activity"
 msgstr ""
 
 msgid "UserProfile|Busy"
+msgstr ""
+
+msgid "UserProfile|Contact"
 msgstr ""
 
 msgid "UserProfile|Contributed projects"
@@ -54022,10 +54064,10 @@ msgstr ""
 msgid "UserProfile|Groups are the best way to manage projects and members."
 msgstr ""
 
-msgid "UserProfile|Join or create a group to start contributing by commenting on issues or submitting merge requests!"
+msgid "UserProfile|Info"
 msgstr ""
 
-msgid "UserProfile|Most Recent Activity"
+msgid "UserProfile|Join or create a group to start contributing by commenting on issues or submitting merge requests!"
 msgstr ""
 
 msgid "UserProfile|No snippets found."
@@ -54037,7 +54079,10 @@ msgstr ""
 msgid "UserProfile|Personal projects"
 msgstr ""
 
-msgid "UserProfile|Pronounced as: %{pronunciation}"
+msgid "UserProfile|Pronounced as: %{div_start}%{pronunciation}%{div_end}"
+msgstr ""
+
+msgid "UserProfile|Pronouns: %{div_start}%{pronouns}%{div_end}"
 msgstr ""
 
 msgid "UserProfile|Retry"
@@ -54100,7 +54145,13 @@ msgstr ""
 msgid "UserProfile|User profile navigation"
 msgstr ""
 
+msgid "UserProfile|User profile picture"
+msgstr ""
+
 msgid "UserProfile|View all"
+msgstr ""
+
+msgid "UserProfile|View large avatar"
 msgstr ""
 
 msgid "UserProfile|View user in admin area"
