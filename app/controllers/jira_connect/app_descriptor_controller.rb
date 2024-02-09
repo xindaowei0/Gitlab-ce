@@ -77,6 +77,15 @@ class JiraConnect::AppDescriptorController < JiraConnect::ApplicationController
         actions: {
           createBranch: {
             templateUrl: "#{new_jira_connect_branch_url}?issue_key={issue.key}&issue_summary={issue.summary}"
+          },
+          searchConnectedWorkspaces: {
+            templateUrl: search_jira_connect_workspaces_url
+          },
+          searchRepositories: {
+            templateUrl: search_jira_connect_repositories_url
+          },
+          associateRepository: {
+            templateUrl: associate_jira_connect_repositories_url
           }
         },
         key: 'gitlab-development-tool',

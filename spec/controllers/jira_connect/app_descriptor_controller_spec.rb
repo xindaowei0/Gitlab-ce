@@ -64,6 +64,15 @@ RSpec.describe JiraConnect::AppDescriptorController, feature_category: :integrat
           actions: {
             createBranch: {
               templateUrl: 'http://test.host/-/jira_connect/branches/new?issue_key={issue.key}&issue_summary={issue.summary}'
+            },
+            searchConnectedWorkspaces: {
+              templateUrl: 'http://test.host/-/jira_connect/workspaces/search'
+            },
+            searchRepositories: {
+              templateUrl: 'http://test.host/-/jira_connect/repositories/search'
+            },
+            associateRepository: {
+              templateUrl: 'http://test.host/-/jira_connect/repositories/associate'
             }
           },
           key: 'gitlab-development-tool',
