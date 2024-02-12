@@ -774,7 +774,7 @@ DRIs:
 | Leadership                   | Mark Nuzzo             |
 | Product                      | Dov Hershkovitch       |
 | Engineering                  | Fabio Pitino           |
-| UX                           | Sunjung Park           |
+| UX                           | Kevin Comoli (interim), Sunjung Park          |
 
 Domain experts:
 

@@ -9,8 +9,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
     [
       'abuse_report_assignees', # https://gitlab.com/gitlab-org/gitlab/-/issues/432365
       'sbom_occurrences_vulnerabilities', # https://gitlab.com/gitlab-org/gitlab/-/issues/432900
-      'p_ci_pipeline_variables', # https://gitlab.com/gitlab-org/gitlab/-/issues/436360
-      'ml_model_metadata' # has a desired sharding key instead.
+      'p_ci_pipeline_variables' # https://gitlab.com/gitlab-org/gitlab/-/issues/436360
     ]
   end
 
@@ -48,8 +47,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
       'project_data_transfers.project_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/439201
       'value_stream_dashboard_counts.namespace_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/439555
       'zoekt_indices.namespace_id',
-      'zoekt_repositories.project_identifier',
-      'ci_namespace_monthly_usages.namespace_id' # https://gitlab.com/gitlab-org/gitlab/-/issues/321400
+      'zoekt_repositories.project_identifier'
     ]
   end
 

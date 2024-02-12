@@ -113,9 +113,9 @@ FactoryBot.define do
       end
     end
 
-    trait :crm_disabled do
+    trait :crm_enabled do
       after(:create) do |group|
-        create(:crm_settings, group: group, enabled: false)
+        create(:crm_settings, group: group, enabled: true)
       end
     end
 

@@ -19,7 +19,6 @@ module Gitlab
       EMPTY_REPOSITORY_CHECKSUM = '0000000000000000000000000000000000000000'
 
       NoRepository = Class.new(::Gitlab::Git::BaseError)
-      CommitNotFound = Class.new(::Gitlab::Git::BaseError)
       RepositoryExists = Class.new(::Gitlab::Git::BaseError)
       InvalidRepository = Class.new(::Gitlab::Git::BaseError)
       InvalidBlobName = Class.new(::Gitlab::Git::BaseError)
@@ -381,13 +380,8 @@ module Gitlab
           raise ArgumentError, "invalid Repository#log limit: #{limit.inspect}"
         end
 
-        # call Gitaly client to fetch commits, if a NotFound happens we return an empty array
-        begin
-          wrapped_gitaly_errors do
-            gitaly_commit_client.find_commits(options)
-          end
-        rescue Gitlab::Git::Repository::CommitNotFound
-          []
+        wrapped_gitaly_errors do
+          gitaly_commit_client.find_commits(options)
         end
       end
 
@@ -1231,10 +1225,6 @@ module Gitlab
       def detect_generated_files(base, head, changed_paths)
         return Set.new if changed_paths.blank?
 
-        # We only display diffs upto the diff_max_files size so we can avoid
-        # checking the rest if it exceeds the limit.
-        changed_paths = changed_paths.take(Gitlab::CurrentSettings.diff_max_files)
-
         # Check .gitattributes overrides first
         checked_files = get_file_attributes(
           base,
@@ -1252,16 +1242,14 @@ module Gitlab
           .pluck(:path)
           .to_set
 
-      rescue Gitlab::Git::CommandError, Gitlab::Git::ResourceExhaustedError => e
+      rescue Gitlab::Git::CommandError => e
         # An exception can be raised due to an unknown revision or paths.
-        # Gitlab::Git::ResourceExhaustedError could be raised if the request payload is too large.
         Gitlab::ErrorTracking.track_exception(
           e,
           gl_project_path: @gl_project_path,
           base: base,
           head: head,
-          paths_count: changed_paths.count,
-          paths_bytesize: changed_paths.map(&:path).join.bytesize
+          paths: changed_paths.map(&:path)
         )
 
         Set.new

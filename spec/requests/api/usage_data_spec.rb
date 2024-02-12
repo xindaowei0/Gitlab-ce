@@ -60,13 +60,6 @@ RSpec.describe API::UsageData, feature_category: :service_ping do
 
         expect(response.body).to eq(usage_data.to_json)
       end
-
-      it 'tracks an internal event' do
-        expect(Gitlab::InternalEvents).to receive(:track_event)
-          .with('request_service_ping_via_rest', user: user)
-
-        get api(endpoint, personal_access_token: personal_access_token)
-      end
     end
   end
 
@@ -137,6 +130,7 @@ RSpec.describe API::UsageData, feature_category: :service_ping do
 
       context 'with unknown event' do
         before do
+          skip_feature_flags_yaml_validation
           skip_default_enabled_yaml_check
         end
 
@@ -213,6 +207,10 @@ RSpec.describe API::UsageData, feature_category: :service_ping do
       end
 
       context 'with unknown event' do
+        before do
+          skip_feature_flags_yaml_validation
+        end
+
         it 'returns status ok' do
           expect(Gitlab::Redis::HLL).not_to receive(:add)
 

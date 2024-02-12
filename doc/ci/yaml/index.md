@@ -62,7 +62,7 @@ A GitLab CI/CD pipeline configuration includes:
   | [`dependencies`](#dependencies)             | Restrict which artifacts are passed to a specific job by providing a list of jobs to fetch artifacts from. |
   | [`environment`](#environment)               | Name of an environment to which the job deploys. |
   | [`extends`](#extends)                       | Configuration entries that this job inherits from. |
-  | [`identity`](#identity)                     | Authenticate with third party services using identity federation. |
+  | [`identity_provider`](#identity_provider)   | Authenticate with third party services. |
   | [`image`](#image)                           | Use Docker images. |
   | [`inherit`](#inherit)                       | Select which global defaults all jobs inherit. |
   | [`interruptible`](#interruptible)           | Defines if a job can be canceled when made redundant by a newer run. |
@@ -423,8 +423,6 @@ In this example:
 
 ### `stages`
 
-> - Support for nested array of strings [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/439451) in GitLab 16.9.
-
 Use `stages` to define stages that contain groups of jobs. Use [`stage`](#stage)
 in a job to configure the job to run in a specific stage.
 
@@ -471,7 +469,7 @@ start. Jobs in the current stage are not stopped and continue to run.
 
 - If a job does not specify a [`stage`](#stage), the job is assigned the `test` stage.
 - If a stage is defined but no jobs use it, the stage is not visible in the pipeline,
-  which can help [compliance pipeline configurations](../../user/group/compliance_pipelines.md):
+  which can help [compliance pipeline configurations](../../user/group/compliance_frameworks.md#compliance-pipelines):
   - Stages can be defined in the compliance configuration but remain hidden if not used.
   - The defined stages become visible when developers use them in job definitions.
 
@@ -1322,11 +1320,7 @@ test:
 
 **Additional details**:
 
-- Artifacts are saved, but do not display in the UI if the `artifacts:paths` values:
-  - Use [CI/CD variables](../variables/index.md).
-  - Define a directory, but do not end with `/`. For example, `directory/` works with `artifacts:expose_as`,
-    but `directory` does not.
-  - Start with `./`. For example, `file` works with `artifacts:expose_as`, but `./file` does not.
+- If `artifacts:paths` uses [CI/CD variables](../variables/index.md), the artifacts do not display in the UI.
 - A maximum of 10 job artifacts per merge request can be exposed.
 - Glob patterns are unsupported.
 - If a directory is specified and there is more than one file in the directory,
@@ -2448,7 +2442,7 @@ job1:
 
 - [GitLab Runner configuration](https://docs.gitlab.com/runner/configuration/advanced-configuration.html#the-runners-section)
 
-### `identity`
+### `identity_provider`
 
 DETAILS:
 **Status:** Experiment
@@ -2459,17 +2453,17 @@ FLAG:
 On GitLab.com, this feature is not available.
 The feature is not ready for production use.
 
-Use `identity` to authenticate with third party services using identity federation.
+Use `identity_provider` to authenticate with third party services.
 
 **Keyword type**: Job keyword. You can use it only as part of a job or in the [`default:` section](#default).
 
-**Possible inputs**: An identifier. Supported providers: `google_cloud` (Google Cloud).
+**Possible inputs**: A provider identifier. Supported providers: `google_cloud` (Google Cloud). The Google Cloud
 
-**Example of `identity`**:
+**Example of `identity_provider`**:
 
 ```yaml
-job_with_workload_identity:
-  identity: google_cloud
+job_with_identity_provider:
+  identity_provider: google_cloud
   script:
     - gcloud compute instances list
 ```
@@ -2498,7 +2492,7 @@ JWTs created this way support OIDC authentication. The required `aud` sub-keywor
 job_with_id_tokens:
   id_tokens:
     ID_TOKEN_1:
-      aud: https://vault.example.com
+      aud: https://gitlab.com
     ID_TOKEN_2:
       aud:
         - https://gcp.com
@@ -2506,9 +2500,8 @@ job_with_id_tokens:
     SIGSTORE_ID_TOKEN:
       aud: sigstore
   script:
-    - command_to_authenticate_with_vault $ID_TOKEN_1
+    - command_to_authenticate_with_gitlab $ID_TOKEN_1
     - command_to_authenticate_with_aws $ID_TOKEN_2
-    - command_to_authenticate_with_gcp $ID_TOKEN_2
 ```
 
 **Related topics**:
@@ -3110,7 +3103,7 @@ can use that variable in `needs:pipeline` to download artifacts from the parent 
 **Additional details**:
 
 - The `pipeline` attribute does not accept the current pipeline ID (`$CI_PIPELINE_ID`).
-  To download artifacts from a job in the current pipeline, use [`needs:artifacts`](#needsartifacts).
+  To download artifacts from a job in the current pipeline, use [`needs`](#needsartifacts).
 
 #### `needs:optional`
 
@@ -4033,7 +4026,7 @@ docker build:
 
 **Related topics**:
 
-- [Jobs or pipelines can run unexpectedly when using `rules: changes`](../jobs/job_troubleshooting.md#jobs-or-pipelines-run-unexpectedly-when-using-changes).
+- [Jobs or pipelines can run unexpectedly when using `rules: changes`](../jobs/job_control.md#jobs-or-pipelines-run-unexpectedly-when-using-changes).
 
 ##### `rules:changes:paths`
 
@@ -5530,7 +5523,7 @@ docker build:
 - [`only: changes` and `except: changes` examples](../jobs/job_control.md#onlychanges--exceptchanges-examples).
 - If you use `changes` with [only allow merge requests to be merged if the pipeline succeeds](../../user/project/merge_requests/merge_when_pipeline_succeeds.md#require-a-successful-pipeline-for-merge),
   you should [also use `only:merge_requests`](../jobs/job_control.md#use-onlychanges-with-merge-request-pipelines).
-- [Jobs or pipelines can run unexpectedly when using `only: changes`](../jobs/job_troubleshooting.md#jobs-or-pipelines-run-unexpectedly-when-using-changes).
+- [Jobs or pipelines can run unexpectedly when using `only: changes`](../jobs/job_control.md#jobs-or-pipelines-run-unexpectedly-when-using-changes).
 
 #### `only:kubernetes` / `except:kubernetes`
 

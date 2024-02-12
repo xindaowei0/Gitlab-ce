@@ -3,7 +3,7 @@
 module WorkItems
   module Callbacks
     class Description < Base
-      def after_initialize
+      def before_update
         params[:description] = nil if excluded_in_new_type?
 
         return unless params.present? && params.key?(:description)

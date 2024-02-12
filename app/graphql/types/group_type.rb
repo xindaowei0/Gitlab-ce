@@ -22,7 +22,8 @@ module Types
           type: Types::CustomEmojiType.connection_type,
           null: true,
           resolver: Resolvers::CustomEmojiResolver,
-          description: 'Custom emoji in this namespace.'
+          description: 'Custom emoji in this namespace.',
+          alpha: { milestone: '13.6' }
 
     field :share_with_group_lock,
           type: GraphQL::Types::Boolean,
@@ -310,18 +311,6 @@ module Types
           null: true,
           resolver: Resolvers::AutocompleteUsersResolver,
           description: 'Search users for autocompletion'
-
-    field :lock_math_rendering_limits_enabled,
-          GraphQL::Types::Boolean,
-          null: true,
-          method: :lock_math_rendering_limits_enabled?,
-          description: 'Indicates if math rendering limits are locked for all descendant groups.'
-
-    field :math_rendering_limits_enabled,
-          GraphQL::Types::Boolean,
-          null: true,
-          method: :math_rendering_limits_enabled?,
-          description: 'Indicates if math rendering limits are used for this group.'
 
     def label(title:)
       BatchLoader::GraphQL.for(title).batch(key: group) do |titles, loader, args|

@@ -65,9 +65,7 @@ module Organizations
         groups_organization_path: groups_and_projects_organization_path(organization, { display: 'groups' }),
         mattermost_enabled: Gitlab.config.mattermost.enabled,
         available_visibility_levels: available_visibility_levels(Group),
-        restricted_visibility_levels: restricted_visibility_levels,
-        path_maxlength: ::Namespace::URL_MAX_LENGTH,
-        path_pattern: Gitlab::PathRegex::NAMESPACE_FORMAT_REGEX_JS
+        restricted_visibility_levels: restricted_visibility_levels
       }.to_json
     end
 
@@ -79,10 +77,7 @@ module Organizations
         projects_empty_state_svg_path: image_path('illustrations/empty-state/empty-projects-md.svg'),
         groups_empty_state_svg_path: image_path('illustrations/empty-state/empty-groups-md.svg'),
         new_group_path: new_group_path,
-        new_project_path: new_project_path,
-        can_create_group: can?(current_user, :create_group, organization),
-        can_create_project: current_user&.can_create_project?,
-        has_groups: has_groups?(organization)
+        new_project_path: new_project_path
       }
     end
 
@@ -99,10 +94,6 @@ module Organizations
       {
         admin_user: admin_user_path(:id)
       }
-    end
-
-    def has_groups?(organization)
-      organization.groups.exists?
     end
   end
 end

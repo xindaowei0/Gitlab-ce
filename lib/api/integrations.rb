@@ -30,8 +30,20 @@ module API
     end
 
     SLASH_COMMAND_INTEGRATIONS = {
-      'mattermost-slash-commands' => ::Integrations::MattermostSlashCommands.api_fields,
-      'slack-slash-commands' => ::Integrations::SlackSlashCommands.api_fields
+      'mattermost-slash-commands' => [
+        {
+          name: :token,
+          type: String,
+          desc: 'The Mattermost token'
+        }
+      ],
+      'slack-slash-commands' => [
+        {
+          name: :token,
+          type: String,
+          desc: 'The Slack token'
+        }
+      ]
     }.freeze
 
     helpers do
@@ -90,7 +102,7 @@ module API
             end
           end
           put "#{path}/#{slug}" do
-            if slug == "git-guardian" && Feature.disabled?(:git_guardian_integration)
+            if slug == "git-guardian" && Feature.disabled?(:git_guardian_integration, type: :wip)
               render_api_error!('GitGuardian feature is disabled', 400)
             end
 
@@ -128,7 +140,7 @@ module API
           requires :slug, type: String, values: INTEGRATIONS.keys, desc: 'The name of the integration'
         end
         delete "#{path}/:slug" do
-          if params[:slug] == "git-guardian" && Feature.disabled?(:git_guardian_integration)
+          if params[:slug] == "git-guardian" && Feature.disabled?(:git_guardian_integration, type: :wip)
             render_api_error!('GitGuardian feature is disabled', 400)
           end
 

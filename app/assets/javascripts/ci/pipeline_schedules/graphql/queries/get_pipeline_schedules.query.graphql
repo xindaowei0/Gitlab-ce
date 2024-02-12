@@ -15,9 +15,6 @@ query getPipelineSchedulesQuery(
   }
   project(fullPath: $projectPath) {
     id
-    projectPlanLimits {
-      ciPipelineSchedules
-    }
     pipelineSchedules(
       status: $status
       ids: $ids

@@ -8,20 +8,16 @@ toc: false
 # Deprecations and removals by version
 
 The following GitLab features are deprecated and no longer recommended for use.
+Each deprecated feature will be removed in a future release.
+Some features cause breaking changes when they are removed.
 
-- Each deprecated feature will be removed in a future release.
-- Some features cause breaking changes when they are removed.
-- On GitLab.com, deprecated features can be removed at any time during the month leading up to the release.
-
-For advanced searching and filtering of this deprecation information, try
-[a tool built by our Customer Success team](https://gitlab-com.gitlab.io/cs-tools/gitlab-cs-tools/what-is-new-since/?tab=deprecations).
-
-[REST API deprecations](https://docs.gitlab.com/ee/api/rest/deprecations.html)
-and [GraphQL deprecations](https://docs.gitlab.com/ee/api/graphql/removed_items.html)
-are documented separately.
+On GitLab.com, deprecated features can be removed at any time during the month leading up to the release.
 
 **{rss}** **To be notified of upcoming breaking changes**,
 add this URL to your RSS feed reader: `https://about.gitlab.com/breaking-changes.xml`
+
+You can also view [REST API](https://docs.gitlab.com/ee/api/rest/deprecations.html)
+and [GraphQL](https://docs.gitlab.com/ee/api/graphql/removed_items.html) deprecations/removals.
 
 <!-- vale off -->
 
@@ -73,23 +69,6 @@ next major release, GitLab 18.0. This gem sees very little use and its
 
 <div class="deprecation breaking-change" data-milestone="18.0">
 
-### Deprecate License Scanning CI/CD artifact report type
-
-<div class="deprecation-notes">
-- Announced in GitLab <span class="milestone">16.9</span>
-- Removal in GitLab <span class="milestone">18.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/439301).
-</div>
-
-The CI/CD [artifact report](https://docs.gitlab.com/ee/ci/yaml/artifacts_reports.html) type is deprecated in GitLab 16.9, and will be removed in GitLab 18.0. CI/CD configurations using this keyword will stop working in GitLab 18.0.
-
-The artifact report type is no longer used because of the removal of the legacy License Scanning CI/CD job in GitLab 16.3.
-Instead, you should use [License scanning of CycloneDX files](https://docs.gitlab.com/ee/user/compliance/license_scanning_of_cyclonedx_files/).
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="18.0">
-
 ### Deprecate Terraform CI/CD templates
 
 <div class="deprecation-notes">
@@ -122,24 +101,6 @@ proposes to add this feature. If CI/CD components become available on self-manag
 the OpenTofu CI/CD template will be removed.
 
 You can read more about the new OpenTofu CI/CD component [here](https://gitlab.com/components/opentofu).
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="18.0">
-
-### Deprecate license metadata format V1
-
-<div class="deprecation-notes">
-- Announced in GitLab <span class="milestone">16.9</span>
-- Removal in GitLab <span class="milestone">18.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/438477).
-</div>
-
-The license metadata format V1 dataset has been deprecated and will be removed
-in GitLab 18.0.
-
-Users who have the `package_metadata_synchronization` feature flag enabled are advised to
-upgrade to GitLab 16.3 or above, and remove the feature flag configuration.
 
 </div>
 
@@ -303,24 +264,6 @@ From GitLab 18.0 and later, the methods to register runners introduced by the ne
 
 <div class="deprecation breaking-change" data-milestone="17.0">
 
-### 'repository_download_operation' audit event type for public projects
-
-<div class="deprecation-notes">
-- Announced in GitLab <span class="milestone">16.9</span>
-- Removal in GitLab <span class="milestone">17.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/383218).
-</div>
-
-The audit event type `repository_download_operation` is currently saved to the database for all project downloads, both public projects and private projects. For
-public projects, this audit event is not the most useful for auditing purposes because it can be triggered by non-authenticated users.
-
-From GitLab 17.0, the `repository_download_operation` audit event type will only be triggered for private or internal projects. We will add a new audit event type
-called `public_repository_download_operation` for public project downloads. This new audit even type will be streaming only.
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="17.0">
-
 ### Agent for Kubernetes option `ca-cert-file` renamed
 
 <div class="deprecation-notes">
@@ -351,29 +294,6 @@ be removed in GitLab 17.0.
 Auto DevOps support for Herokuish is deprecated in favor of [Cloud Native Buildpacks](https://docs.gitlab.com/ee/topics/autodevops/stages.html#auto-build-using-cloud-native-buildpacks). You should [migrate your builds from Herokuish to Cloud Native Buildpacks](https://docs.gitlab.com/ee/topics/autodevops/stages.html#moving-from-herokuish-to-cloud-native-buildpacks). From GitLab 14.0, Auto Build uses Cloud Native Buildpacks by default.
 
 Because Cloud Native Buildpacks do not support automatic testing, the Auto Test feature of Auto DevOps is also deprecated.
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="17.0">
-
-### Autogenerated Markdown anchor links with dash (`-`) characters
-
-<div class="deprecation-notes">
-- Announced in GitLab <span class="milestone">16.9</span>
-- Removal in GitLab <span class="milestone">17.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/440733).
-</div>
-
-GitLab automatically creates anchor links for all headings, so you can link to
-a specific place in a Markdown document or wiki page. But in some edge cases,
-the autogenerated anchor is created with fewer dash (`-`) characters than many users expect.
-For example, with a heading with `## Step - 1`, most other Markdown tools and linters would expect `#step---1`.
-But GitLab generates an anchor of `#step-1`, with consecutive dashes compressed down to one.
-
-In GitLab 17.0, we will align our autogenerated anchors to the industry standard by no longer stripping consecutive dashes.
-If you have Markdown documents and link to headings that could have multiple dashes in 17.0,
-you should update the heading to avoid this edge case. With the example above, you
-can change `## Step - 1` to `## Step 1` to ensure in-page links continue to work.
 
 </div>
 
@@ -438,23 +358,6 @@ If you rely on the order of the returned projects to be `id_asc`, change your sc
 
 The `CiRunnerUpgradeStatusType` GraphQL type has been renamed to `CiRunnerUpgradeStatus`. In GitLab 17.0,
 the aliasing for the `CiRunnerUpgradeStatusType` type will be removed.
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="17.0">
-
-### Compliance framework in general settings
-
-<div class="deprecation-notes">
-- Announced in GitLab <span class="milestone">16.9</span>
-- Removal in GitLab <span class="milestone">17.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/422783).
-</div>
-
-We moved compliance framework management to the framework and projects reports in the
-[Compliance Center](https://docs.gitlab.com/ee/user/compliance/compliance_center/).
-
-Therefore, in GitLab 17.0, we are removing the management of compliance frameworks from the **General** settings page of groups and projects.
 
 </div>
 
@@ -591,27 +494,6 @@ The GraphQL fields, `isTemporaryStorageIncreaseEnabled` and `temporaryStorageInc
 
 <div class="deprecation breaking-change" data-milestone="17.0">
 
-### Deprecate Grype scanner for Container Scanning
-
-<div class="deprecation-notes">
-- Announced in GitLab <span class="milestone">16.9</span>
-- Removal in GitLab <span class="milestone">17.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/439164).
-</div>
-
-Support for the Grype scanner in the GitLab Container Scanning analyzer is deprecated in
-GitLab 16.9 and will be removed in GitLab 17.0.
-
-You should use the default setting for `CS_ANALYZER_IMAGE`, which uses the Trivy
-scanner.
-
-To continue to use Grype, see the [Security scanner integration documentation](https://docs.gitlab.com/ee/development/integrations/secure.html) to learn how to
-create your own integration with GitLab.
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="17.0">
-
 ### Deprecate License Scanning CI templates
 
 <div class="deprecation-notes">
@@ -650,23 +532,6 @@ Users are advised to upgrade to 3.8.8 or greater.
 
 <div class="deprecation breaking-change" data-milestone="17.0">
 
-### Deprecate Python 3.9 in Dependency Scanning and License Scanning
-
-<div class="deprecation-notes">
-- Announced in GitLab <span class="milestone">16.9</span>
-- Removal in GitLab <span class="milestone">17.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/441201).
-</div>
-
-From GitLab 16.9, Dependency Scanning and License Scanning support for Python 3.9 is deprecated. In GitLab 17.0, Python 3.10 is the default version for the Dependency Scanning CI/CD job.
-
-From GitLab 17.0, Dependency Scanning and License Scanning features won't support projects that require Python 3.9 without a
-[compatible lockfile](https://docs.gitlab.com/ee/user/application_security/dependency_scanning/#obtaining-dependency-information-by-parsing-lockfiles).
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="17.0">
-
 ### Deprecate Windows CMD in GitLab Runner
 
 <div class="deprecation-notes">
@@ -690,34 +555,6 @@ In GitLab 11.11 the Windows Batch executor, the CMD shell was deprecated in GitL
 </div>
 
 These fields (`architectureName`, `ipAddress`, `platformName`, `revision`, `version`) are now deprecated from the [GraphQL `CiRunner`](https://docs.gitlab.com/ee/api/graphql/reference/#cirunner) type as they are duplicated with the introduction of runner managers grouped within a runner configuration.
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="17.0">
-
-### Deprecate `fmt` job in Terraform Module CI/CD template
-
-<div class="deprecation-notes">
-- Announced in GitLab <span class="milestone">16.9</span>
-- Removal in GitLab <span class="milestone">17.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/440249).
-</div>
-
-The `fmt` job in the Terraform Module CI/CD templates is deprecated and will be removed in GitLab 17.0.
-This affects the following templates:
-
-- `Terraform-Module.gitlab-ci.yml`
-- `Terraform/Module-Base.gitlab-ci.yml`
-
-You can manually add back a Terraform `fmt` job to your pipeline using:
-
-```yaml
-fmt:
-  image: hashicorp/terraform
-  script: terraform fmt -chdir "$TF_ROOT" -check -diff -recursive
-```
-
-You can also use the `fmt` template from the [OpenTofu CI/CD component](https://gitlab.com/components/opentofu).
 
 </div>
 
@@ -823,6 +660,24 @@ Use `Vulnerability.hasRemediations` instead.
 </div>
 
 The runner's legacy escape sequence mechanism to handle variable expansion implements a sub-optimal implementation of Ansi-C quoting. This method means that the runner would expand arguments included in double quotes. As of 15.11, we are deprecating the legacy escaping and quoting methods in the runner shell executor.
+
+</div>
+
+<div class="deprecation breaking-change" data-milestone="17.0">
+
+### Deprecate license metadata format V1
+
+<div class="deprecation-notes">
+- Announced in GitLab <span class="milestone">16.9</span>
+- Removal in GitLab <span class="milestone">17.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/438477).
+</div>
+
+The license metadata format V1 dataset has been deprecated and will be removed
+in GitLab 17.0.
+
+Users who have the `package_metadata_synchronization` feature flag enabled are advised to
+upgrade to GitLab 16.3 or above, and remove the feature flag configuration.
 
 </div>
 
@@ -1291,24 +1146,6 @@ settings for the group using either the GitLab UI or GraphQL API.
 
 <div class="deprecation breaking-change" data-milestone="17.0">
 
-### Min concurrency and max concurrency in Sidekiq options
-
-<div class="deprecation-notes">
-- Announced in GitLab <span class="milestone">16.9</span>
-- Removal in GitLab <span class="milestone">17.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/439687).
-</div>
-
-The [`sidekiq['min_concurrency']` and `sidekiq['max_concurrency']`](https://docs.gitlab.com/ee/administration/sidekiq/extra_sidekiq_processes.html#manage-thread-counts-explicitly) settings are deprecated in GitLab 16.9 and will be removed in GitLab 17.0.
-
-You can use `sidekiq['concurrency']` in GitLab 16.9 and later to set thread counts explicitly in each process.
-
-This change only applies to Linux package (Omnibus) installations.
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="17.0">
-
 ### Offset pagination for `/users` REST API endpoint is deprecated
 
 <div class="deprecation-notes">
@@ -1437,7 +1274,7 @@ PostgreSQL 14 will also be supported for instances that want to upgrade prior to
 - To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/430966).
 </div>
 
-As of GitLab 17.0, Proxy-based DAST will not be supported. Please migrate to Browser-based DAST to continue analyzing your projects for security findings via dynamic analysis.  [Breach and Attack Simulation](https://docs.gitlab.com/ee/user/application_security/breach_and_attack_simulation/), an incubating feature which is built on top of Proxy-based DAST, is also included in this deprecation and will not be supported after 17.0.
+As of GitLab 17.0, Proxy-based DAST will not be supported. Please migrate to Browser-based DAST to continue analyzing your projects for security findings via dynamic analysis.
 
 </div>
 
@@ -1491,22 +1328,6 @@ This change is a breaking change. You should [create a runner in the UI](../ci/r
 
 <div class="deprecation breaking-change" data-milestone="17.0">
 
-### Rename the 'require_password_to_approve' field
-
-<div class="deprecation-notes">
-- Announced in GitLab <span class="milestone">16.9</span>
-- Removal in GitLab <span class="milestone">17.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/431346).
-</div>
-
-In GitLab 16.7, we added the ability to re-authenticate with SAML SSO for the [Require user re-authentication to approve](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/settings.html#require-user-re-authentication-to-approve) feature.
-
-For this reason, in GitLab 17.0, we are renaming the `require_password_to_approve` field to `require_reauthentication_to_approve` in the UI, API, and the database.
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="17.0">
-
 ### Required Pipeline Configuration is deprecated
 
 <div class="deprecation-notes">
@@ -1551,36 +1372,6 @@ the GitLab 17.0 release:
 
 - Container Scanning: version 6
 - Dependency Scanning: version 4
-- DAST: version 4
-- DAST API: version 3
-- Fuzz API: version 3
-- Secret Detection: version 5
-- Static Application Security Testing (SAST): version 4 of [all analyzers](https://docs.gitlab.com/ee/user/application_security/sast/analyzers/)
-  - `brakeman`
-  - `flawfinder`
-  - `kubesec`
-  - `mobsf`
-  - `nodejs-scan`
-  - `phpcs-security-audit`
-  - `pmd-apex`
-  - `semgrep`
-  - `sobelow`
-  - `spotbugs`
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="17.0">
-
-### Security policy field `match_on_inclusion` is deprecated
-
-<div class="deprecation-notes">
-- Announced in GitLab <span class="milestone">16.9</span>
-- Removal in GitLab <span class="milestone">17.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/424513).
-</div>
-
-In [Support additional filters for scan result policies](https://gitlab.com/groups/gitlab-org/-/epics/6826#note_1341377224), we broke the `newly_detected` field into two options: `new_needs_triage` and `new_dismissed`. By including both options in the security policy YAML, you will achieve the same result as the original `newly_detected` field. However, you may now narrow your filter to ignore findings that have been dismissed by only using `new_needs_triage`.
-Based on discussion in [epic 10203](https://gitlab.com/groups/gitlab-org/-/epics/10203#note_1545826313), we have changed the name of the `match_on_inclusion` field to `match_on_inclusion_license` for more clarity in the YAML definition.
 
 </div>
 
@@ -1862,24 +1653,6 @@ The [`after_script`](https://docs.gitlab.com/ee/ci/yaml/#after_script) CI/CD key
 
 <div class="deprecation breaking-change" data-milestone="17.0">
 
-### `dependency_files` is deprecated
-
-<div class="deprecation-notes">
-- Announced in GitLab <span class="milestone">16.9</span>
-- Removal in GitLab <span class="milestone">17.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/396376).
-</div>
-
-Today in GitLab, a project's dependency list is generated using content from `dependency_files` in the Dependency Scanning report. However, to maintain consistency with the group dependency list, starting with GitLab 17.0, the project's dependency list will use CycloneDX SBOM report artifacts, stored in GitLab's PostgreSQL database. As such, the `dependency_files` property of the Dependency Scanning report schema is deprecated, and will be removed in 17.0.
-
-As a part of this deprecation, the [`dependency_path`](https://docs.gitlab.com/ee/user/application_security/dependency_list/#dependency-paths) will also be deprecated and removed in 17.0. GitLab will move forward with the implementation of the [dependency graph using the CycloneDX specification](https://gitlab.com/gitlab-org/gitlab/-/issues/441118) to provide similar information.
-
-Additionally, the Container Scanning CI job [will no longer produce a Dependency Scanning report](https://gitlab.com/gitlab-org/gitlab/-/issues/439782) to provide the list of Operating System components as this is replaced with the CycloneDX SBOM report. The `CS_DISABLE_DEPENDENCY_LIST` environment variable for Container Scanning is no longer in use and will also be removed in 17.0.
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="17.0">
-
 ### `metric` filter and `value` field for DORA API
 
 <div class="deprecation-notes">
@@ -1969,24 +1742,6 @@ We encourage GitLab administrators to switch to the webhook delivery method for
 
 [Issue 393157](https://gitlab.com/gitlab-org/gitlab/-/issues/393157) tracks improving email ingestion in general.
 We hope this will simplify infrastructure setup and add several improvements to how you manage GitLab in the near future.
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="17.0">
-
-### npm package uploads now occur asynchronously
-
-<div class="deprecation-notes">
-- Announced in GitLab <span class="milestone">16.9</span>
-- Removal in GitLab <span class="milestone">17.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/433009).
-</div>
-
-The GitLab package registry supports npm and Yarn. When you upload an npm or Yarn package, the upload is synchronous. However, there are known issues with synchronous uploads. For example, GitLab doesn't support features like [overrides](https://gitlab.com/gitlab-org/gitlab/-/issues/432876).
-
-From 17.0, npm and Yarn packages will be uploaded asynchronously. This is a breaking change because you might have pipelines that expect the package to be available as soon as it's published.
-
-As a workaround, you should use the [packages API](https://docs.gitlab.com/ee/api/packages.html) to check for packages.
 
 </div>
 

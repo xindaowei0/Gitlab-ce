@@ -165,7 +165,7 @@ export default {
             :id="`L${line}`"
             :key="line"
             class="gl-user-select-none gl-shadow-none! file-line-num"
-            :href="`#L${line}`"
+            :href="`#LC${line}`"
             :data-line-number="line"
             @click="scrollToLine(`#LC${line}`)"
           >

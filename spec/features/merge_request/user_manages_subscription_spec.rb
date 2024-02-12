@@ -22,16 +22,12 @@ RSpec.describe 'User manages subscription', :js, feature_category: :code_review_
     find('#new-actions-header-dropdown button').click
 
     expect(page).to have_selector('.gl-toggle:not(.is-checked)')
-    within_testid('notification-toggle') do
-      find('.gl-toggle').click
-    end
+    find('[data-testid="notification-toggle"] .gl-toggle').click
 
     wait_for_requests
 
     expect(page).to have_selector('.gl-toggle.is-checked')
-    within_testid('notification-toggle') do
-      find('.gl-toggle').click
-    end
+    find('[data-testid="notification-toggle"] .gl-toggle').click
 
     wait_for_requests
 
@@ -44,10 +40,10 @@ RSpec.describe 'User manages subscription', :js, feature_category: :code_review_
     it 'toggles subscription' do
       wait_for_requests
 
-      find_by_testid('subscribe-button').click
+      find('[data-testid="subscribe-button"]').click
       expect(page).to have_selector('[data-testid="notifications-off-icon"]')
 
-      find_by_testid('subscribe-button').click
+      find('[data-testid="subscribe-button"]').click
       expect(page).to have_selector('[data-testid="notifications-icon"]')
     end
   end
