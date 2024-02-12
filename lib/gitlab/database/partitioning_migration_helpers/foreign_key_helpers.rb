@@ -95,6 +95,11 @@ module Gitlab
           assert_not_in_transaction_block(scope: ERROR_SCOPE)
 
           Gitlab::Database::PostgresPartitionedTable.each_partition(source) do |partition|
+            unless foreign_key_exists?(partition.identifier, name: name)
+              Gitlab::AppLogger.warn("Missing #{name} on #{partition.identifier}")
+              next
+            end
+
             validate_foreign_key(partition.identifier, column, name: name)
           end
         end

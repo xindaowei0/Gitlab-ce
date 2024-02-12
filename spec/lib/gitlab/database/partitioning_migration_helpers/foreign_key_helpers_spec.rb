@@ -238,6 +238,30 @@ RSpec.describe Gitlab::Database::PartitioningMigrationHelpers::ForeignKeyHelpers
 
         migration.validate_partitioned_foreign_key(source_table_name, column_name, name: foreign_key_name)
       end
+
+      context 'when FK does not exist for a given partition' do
+        before do
+          allow(migration).to receive(:foreign_key_exists?)
+            .with(partition1_name, name: foreign_key_name)
+            .and_return(true)
+          allow(migration).to receive(:foreign_key_exists?)
+            .with(partition2_name, name: foreign_key_name)
+            .and_return(false)
+        end
+
+        it 'does not validate missing FK', :aggregate_failures do
+          allow(migration).to receive(:statement_timeout_disabled?).and_return(false)
+          expect(migration).to receive(:execute).with(/SET statement_timeout TO 0/)
+          expect(migration).to receive(:execute).with(/RESET statement_timeout/)
+          expect(migration).to receive(:execute)
+            .with(/ALTER TABLE #{partition1_name} VALIDATE CONSTRAINT #{foreign_key_name}/).ordered
+          expect(migration).not_to receive(:execute)
+            .with(/ALTER TABLE #{partition2_name} VALIDATE CONSTRAINT #{foreign_key_name}/).ordered
+          expect(Gitlab::AppLogger).to receive(:warn).with("Missing #{foreign_key_name} on #{partition2_name}")
+
+          migration.validate_partitioned_foreign_key(source_table_name, column_name, name: foreign_key_name)
+        end
+      end
     end
   end
 end
