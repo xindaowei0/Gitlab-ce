@@ -60,7 +60,7 @@ module Gitlab
 
           case context
           when :block
-            ['NOTE:', *parts].join("\n")
+            ['DETAILS:', *parts].join("\n")
           when :inline
             parts.join(' ')
           end
@@ -140,9 +140,9 @@ module Gitlab
 
           case format
           when :plain
-            "#{verb} in #{milestone}"
+            "#{verb} in GitLab #{milestone}"
           when :markdown
-            "**#{verb}** in #{milestone}"
+            "**#{verb}** in GitLab #{milestone}"
           end
         end
       end
