@@ -31,15 +31,6 @@ module Backup
 
       # a string returned here will be displayed to the user after calling #restore
       def post_restore_warning = ''
-
-      private
-
-      attr_reader :progress
-
-      def puts_time(msg)
-        progress.puts "#{Time.zone.now} -- #{msg}"
-        Gitlab::BackupLogger.info(message: Rainbow.uncolor(msg).to_s)
-      end
     end
   end
 end

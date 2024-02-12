@@ -9,6 +9,9 @@ RSpec.describe 'gitlab:backup namespace rake tasks', :delete, feature_category: 
     %w[db repo uploads builds artifacts pages lfs terraform_state registry packages ci_secure_files]
   end
 
+  let(:progress) { StringIO.new }
+  let(:logger) { Gitlab::BackupLogger.new(progress) }
+
   let(:backup_types) do
     %w[db repositories uploads builds artifacts pages lfs terraform_state registry packages ci_secure_files]
   end
@@ -298,27 +301,27 @@ RSpec.describe 'gitlab:backup namespace rake tasks', :delete, feature_category: 
       end
 
       it 'logs the progress to log file' do
-        expect(Gitlab::BackupLogger).to receive(:info).with(message: "Dumping database ... [SKIPPED]")
-        expect(Gitlab::BackupLogger).to receive(:info).with(message: "Dumping repositories ... ")
-        expect(Gitlab::BackupLogger).to receive(:info).with(message: "Dumping repositories ... done")
-        expect(Gitlab::BackupLogger).to receive(:info).with(message: "Dumping uploads ... ")
-        expect(Gitlab::BackupLogger).to receive(:info).with(message: "Dumping uploads ... done")
-        expect(Gitlab::BackupLogger).to receive(:info).with(message: "Dumping builds ... ")
-        expect(Gitlab::BackupLogger).to receive(:info).with(message: "Dumping builds ... done")
-        expect(Gitlab::BackupLogger).to receive(:info).with(message: "Dumping artifacts ... ")
-        expect(Gitlab::BackupLogger).to receive(:info).with(message: "Dumping artifacts ... done")
-        expect(Gitlab::BackupLogger).to receive(:info).with(message: "Dumping pages ... ")
-        expect(Gitlab::BackupLogger).to receive(:info).with(message: "Dumping pages ... done")
-        expect(Gitlab::BackupLogger).to receive(:info).with(message: "Dumping lfs objects ... ")
-        expect(Gitlab::BackupLogger).to receive(:info).with(message: "Dumping lfs objects ... done")
-        expect(Gitlab::BackupLogger).to receive(:info).with(message: "Dumping terraform states ... ")
-        expect(Gitlab::BackupLogger).to receive(:info).with(message: "Dumping terraform states ... done")
-        expect(Gitlab::BackupLogger).to receive(:info).with(message: "Dumping container registry images ... ")
-        expect(Gitlab::BackupLogger).to receive(:info).with(message: "Dumping container registry images ... done")
-        expect(Gitlab::BackupLogger).to receive(:info).with(message: "Dumping packages ... ")
-        expect(Gitlab::BackupLogger).to receive(:info).with(message: "Dumping packages ... done")
-        expect(Gitlab::BackupLogger).to receive(:info).with(message: "Dumping ci secure files ... ")
-        expect(Gitlab::BackupLogger).to receive(:info).with(message: "Dumping ci secure files ... done")
+        expect(logger).to receive(:info).with(message: "Dumping database ... [SKIPPED]")
+        expect(logger).to receive(:info).with(message: "Dumping repositories ... ")
+        expect(logger).to receive(:info).with(message: "Dumping repositories ... done")
+        expect(logger).to receive(:info).with(message: "Dumping uploads ... ")
+        expect(logger).to receive(:info).with(message: "Dumping uploads ... done")
+        expect(logger).to receive(:info).with(message: "Dumping builds ... ")
+        expect(logger).to receive(:info).with(message: "Dumping builds ... done")
+        expect(logger).to receive(:info).with(message: "Dumping artifacts ... ")
+        expect(logger).to receive(:info).with(message: "Dumping artifacts ... done")
+        expect(logger).to receive(:info).with(message: "Dumping pages ... ")
+        expect(logger).to receive(:info).with(message: "Dumping pages ... done")
+        expect(logger).to receive(:info).with(message: "Dumping lfs objects ... ")
+        expect(logger).to receive(:info).with(message: "Dumping lfs objects ... done")
+        expect(logger).to receive(:info).with(message: "Dumping terraform states ... ")
+        expect(logger).to receive(:info).with(message: "Dumping terraform states ... done")
+        expect(logger).to receive(:info).with(message: "Dumping container registry images ... ")
+        expect(logger).to receive(:info).with(message: "Dumping container registry images ... done")
+        expect(logger).to receive(:info).with(message: "Dumping packages ... ")
+        expect(logger).to receive(:info).with(message: "Dumping packages ... done")
+        expect(logger).to receive(:info).with(message: "Dumping ci secure files ... ")
+        expect(logger).to receive(:info).with(message: "Dumping ci secure files ... done")
 
         backup_tasks.each do |task|
           run_rake_task("gitlab:backup:#{task}:create")

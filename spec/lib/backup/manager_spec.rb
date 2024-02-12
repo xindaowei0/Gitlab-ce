@@ -8,6 +8,7 @@ RSpec.describe Backup::Manager, feature_category: :backup_restore do
   let(:progress) { StringIO.new }
   let(:definitions) { nil }
   let(:options) { build(:backup_options, :skip_none) }
+  let(:logger) { subject.logger }
 
   subject { described_class.new(progress, definitions: definitions) }
 
@@ -35,8 +36,8 @@ RSpec.describe Backup::Manager, feature_category: :backup_restore do
 
     it 'calls the named task' do
       expect(target).to receive(:dump)
-      expect(Gitlab::BackupLogger).to receive(:info).with(message: 'Dumping terraform states ... ')
-      expect(Gitlab::BackupLogger).to receive(:info).with(message: 'Dumping terraform states ... done')
+      expect(logger).to receive(:info).with(message: 'Dumping terraform states ... ')
+      expect(logger).to receive(:info).with(message: 'Dumping terraform states ... done')
 
       subject.run_create_task('terraform_state')
     end
@@ -45,7 +46,7 @@ RSpec.describe Backup::Manager, feature_category: :backup_restore do
       it 'informs the user' do
         allow(terraform_state).to receive(:enabled).and_return(false)
 
-        expect(Gitlab::BackupLogger).to receive(:info).with(message: 'Dumping terraform states ... [DISABLED]')
+        expect(logger).to receive(:info).with(message: 'Dumping terraform states ... [DISABLED]')
 
         subject.run_create_task('terraform_state')
       end
@@ -55,7 +56,7 @@ RSpec.describe Backup::Manager, feature_category: :backup_restore do
       it 'informs the user' do
         stub_env('SKIP', 'terraform_state')
 
-        expect(Gitlab::BackupLogger).to receive(:info).with(message: 'Dumping terraform states ... [SKIPPED]')
+        expect(logger).to receive(:info).with(message: 'Dumping terraform states ... [SKIPPED]')
 
         subject.run_create_task('terraform_state')
       end
@@ -86,8 +87,8 @@ RSpec.describe Backup::Manager, feature_category: :backup_restore do
     end
 
     it 'calls the named task' do
-      expect(Gitlab::BackupLogger).to receive(:info).with(message: 'Restoring terraform states ... ').ordered
-      expect(Gitlab::BackupLogger).to receive(:info).with(message: 'Restoring terraform states ... done').ordered
+      expect(logger).to receive(:info).with(message: 'Restoring terraform states ... ').ordered
+      expect(logger).to receive(:info).with(message: 'Restoring terraform states ... done').ordered
       expect(target).to receive(:restore)
 
       subject.run_restore_task('terraform_state')
@@ -96,7 +97,7 @@ RSpec.describe Backup::Manager, feature_category: :backup_restore do
     describe 'disabled' do
       it 'informs the user' do
         allow(terraform_state).to receive(:enabled).and_return(false)
-        expect(Gitlab::BackupLogger).to receive(:info).with(message: 'Restoring terraform states ... [DISABLED]').ordered
+        expect(logger).to receive(:info).with(message: 'Restoring terraform states ... [DISABLED]').ordered
 
         subject.run_restore_task('terraform_state')
       end
@@ -106,9 +107,9 @@ RSpec.describe Backup::Manager, feature_category: :backup_restore do
       let(:pre_restore_warning) { 'Watch out!' }
 
       it 'displays and waits for the user' do
-        expect(Gitlab::BackupLogger).to receive(:info).with(message: 'Restoring terraform states ... ').ordered
-        expect(Gitlab::BackupLogger).to receive(:info).with(message: 'Watch out!').ordered
-        expect(Gitlab::BackupLogger).to receive(:info).with(message: 'Restoring terraform states ... done').ordered
+        expect(logger).to receive(:info).with(message: 'Restoring terraform states ... ').ordered
+        expect(logger).to receive(:info).with(message: 'Watch out!').ordered
+        expect(logger).to receive(:info).with(message: 'Restoring terraform states ... done').ordered
         expect(Gitlab::TaskHelpers).to receive(:ask_to_continue)
         expect(target).to receive(:restore)
 
@@ -116,9 +117,9 @@ RSpec.describe Backup::Manager, feature_category: :backup_restore do
       end
 
       it 'does not continue when the user quits' do
-        expect(Gitlab::BackupLogger).to receive(:info).with(message: 'Restoring terraform states ... ').ordered
-        expect(Gitlab::BackupLogger).to receive(:info).with(message: 'Watch out!').ordered
-        expect(Gitlab::BackupLogger).to receive(:info).with(message: 'Quitting...').ordered
+        expect(logger).to receive(:info).with(message: 'Restoring terraform states ... ').ordered
+        expect(logger).to receive(:info).with(message: 'Watch out!').ordered
+        expect(logger).to receive(:info).with(message: 'Quitting...').ordered
         expect(Gitlab::TaskHelpers).to receive(:ask_to_continue).and_raise(Gitlab::TaskAbortedByUserError)
 
         expect do
@@ -131,9 +132,9 @@ RSpec.describe Backup::Manager, feature_category: :backup_restore do
       let(:post_restore_warning) { 'Watch out!' }
 
       it 'displays and waits for the user' do
-        expect(Gitlab::BackupLogger).to receive(:info).with(message: 'Restoring terraform states ... ').ordered
-        expect(Gitlab::BackupLogger).to receive(:info).with(message: 'Restoring terraform states ... done').ordered
-        expect(Gitlab::BackupLogger).to receive(:info).with(message: 'Watch out!').ordered
+        expect(logger).to receive(:info).with(message: 'Restoring terraform states ... ').ordered
+        expect(logger).to receive(:info).with(message: 'Restoring terraform states ... done').ordered
+        expect(logger).to receive(:info).with(message: 'Watch out!').ordered
         expect(Gitlab::TaskHelpers).to receive(:ask_to_continue)
         expect(target).to receive(:restore)
 
@@ -141,10 +142,10 @@ RSpec.describe Backup::Manager, feature_category: :backup_restore do
       end
 
       it 'does not continue when the user quits' do
-        expect(Gitlab::BackupLogger).to receive(:info).with(message: 'Restoring terraform states ... ').ordered
-        expect(Gitlab::BackupLogger).to receive(:info).with(message: 'Restoring terraform states ... done').ordered
-        expect(Gitlab::BackupLogger).to receive(:info).with(message: 'Watch out!').ordered
-        expect(Gitlab::BackupLogger).to receive(:info).with(message: 'Quitting...').ordered
+        expect(logger).to receive(:info).with(message: 'Restoring terraform states ... ').ordered
+        expect(logger).to receive(:info).with(message: 'Restoring terraform states ... done').ordered
+        expect(logger).to receive(:info).with(message: 'Watch out!').ordered
+        expect(logger).to receive(:info).with(message: 'Quitting...').ordered
         expect(target).to receive(:restore)
         expect(Gitlab::TaskHelpers).to receive(:ask_to_continue).and_raise(Gitlab::TaskAbortedByUserError)
 
@@ -184,7 +185,7 @@ RSpec.describe Backup::Manager, feature_category: :backup_restore do
     before do
       stub_env('INCREMENTAL', incremental_env)
       allow(ApplicationRecord.connection).to receive(:reconnect!)
-      allow(Gitlab::BackupLogger).to receive(:info)
+      allow(logger).to receive(:info)
       allow(Kernel).to receive(:system).and_return(true)
 
       allow(target1).to receive(:dump).with(File.join(Gitlab.config.backup.path, 'lfs.tar.gz'), backup_id)
@@ -224,7 +225,7 @@ RSpec.describe Backup::Manager, feature_category: :backup_restore do
             subject.create # rubocop:disable Rails/SaveBang
           end.to raise_error(Backup::Error, 'Backup failed')
 
-          expect(Gitlab::BackupLogger).to have_received(:info).with(message: "Creating archive #{pack_tar_file} failed")
+          expect(logger).to have_received(:info).with(message: "Creating archive #{pack_tar_file} failed")
           expect(FileUtils).to have_received(:rm_rf).with(File.join(Gitlab.config.backup.path, 'backup_information.yml'))
           expect(FileUtils).to have_received(:rm_rf).with(File.join(Gitlab.config.backup.path, 'tmp'))
         end
@@ -279,7 +280,7 @@ RSpec.describe Backup::Manager, feature_category: :backup_restore do
         end
 
         before do
-          allow(Gitlab::BackupLogger).to receive(:info)
+          allow(logger).to receive(:info)
           allow(Dir).to receive(:chdir).and_yield
           allow(Dir).to receive(:glob).and_return(files)
           allow(FileUtils).to receive(:rm)
@@ -298,7 +299,7 @@ RSpec.describe Backup::Manager, feature_category: :backup_restore do
           end
 
           it 'prints a skipped message' do
-            expect(Gitlab::BackupLogger).to have_received(:info).with(message: 'Deleting old backups ... [SKIPPED]')
+            expect(logger).to have_received(:info).with(message: 'Deleting old backups ... [SKIPPED]')
           end
         end
 
@@ -322,7 +323,7 @@ RSpec.describe Backup::Manager, feature_category: :backup_restore do
           end
 
           it 'prints a done message' do
-            expect(Gitlab::BackupLogger).to have_received(:info).with(message: 'Deleting old backups ... done. (0 removed)')
+            expect(logger).to have_received(:info).with(message: 'Deleting old backups ... done. (0 removed)')
           end
         end
 
@@ -339,7 +340,7 @@ RSpec.describe Backup::Manager, feature_category: :backup_restore do
           end
 
           it 'prints a done message' do
-            expect(Gitlab::BackupLogger).to have_received(:info).with(message: 'Deleting old backups ... done. (0 removed)')
+            expect(logger).to have_received(:info).with(message: 'Deleting old backups ... done. (0 removed)')
           end
         end
 
@@ -380,7 +381,7 @@ RSpec.describe Backup::Manager, feature_category: :backup_restore do
           end
 
           it 'prints a done message' do
-            expect(Gitlab::BackupLogger).to have_received(:info).with(message: 'Deleting old backups ... done. (8 removed)')
+            expect(logger).to have_received(:info).with(message: 'Deleting old backups ... done. (8 removed)')
           end
         end
 
@@ -404,11 +405,11 @@ RSpec.describe Backup::Manager, feature_category: :backup_restore do
           end
 
           it 'sets the correct removed count' do
-            expect(Gitlab::BackupLogger).to have_received(:info).with(message: 'Deleting old backups ... done. (7 removed)')
+            expect(logger).to have_received(:info).with(message: 'Deleting old backups ... done. (7 removed)')
           end
 
           it 'prints the error from file that could not be removed' do
-            expect(Gitlab::BackupLogger).to have_received(:info).with(message: a_string_matching(message))
+            expect(logger).to have_received(:info).with(message: a_string_matching(message))
           end
         end
       end
@@ -418,7 +419,7 @@ RSpec.describe Backup::Manager, feature_category: :backup_restore do
         let(:backup_filename) { File.basename(backup_file.path) }
 
         before do
-          allow(Gitlab::BackupLogger).to receive(:info)
+          allow(logger).to receive(:info)
           allow_next_instance_of(described_class) do |manager|
             allow(manager).to receive(:tar_file).and_return(backup_filename)
             allow(manager.remote_storage).to receive(:tar_file).and_return(backup_filename)
@@ -459,7 +460,7 @@ RSpec.describe Backup::Manager, feature_category: :backup_restore do
             stub_env('SKIP', 'remote')
             subject.create # rubocop:disable Rails/SaveBang
 
-            expect(Gitlab::BackupLogger).to have_received(:info).with(message: 'Uploading backup archive to remote storage directory ... [SKIPPED]')
+            expect(logger).to have_received(:info).with(message: 'Uploading backup archive to remote storage directory ... [SKIPPED]')
           end
         end
 
@@ -515,7 +516,7 @@ RSpec.describe Backup::Manager, feature_category: :backup_restore do
             it 'sets encryption attributes' do
               subject.create # rubocop:disable Rails/SaveBang
 
-              expect(Gitlab::BackupLogger).to have_received(:info).with(message: 'Uploading backup archive to remote storage directory ... done (encrypted with AES256)')
+              expect(logger).to have_received(:info).with(message: 'Uploading backup archive to remote storage directory ... done (encrypted with AES256)')
             end
           end
 
@@ -526,7 +527,7 @@ RSpec.describe Backup::Manager, feature_category: :backup_restore do
             it 'sets encryption attributes' do
               subject.create # rubocop:disable Rails/SaveBang
 
-              expect(Gitlab::BackupLogger).to have_received(:info).with(message: 'Uploading backup archive to remote storage directory ... done (encrypted with AES256)')
+              expect(logger).to have_received(:info).with(message: 'Uploading backup archive to remote storage directory ... done (encrypted with AES256)')
             end
           end
 
@@ -541,7 +542,7 @@ RSpec.describe Backup::Manager, feature_category: :backup_restore do
             it 'sets encryption attributes' do
               subject.create # rubocop:disable Rails/SaveBang
 
-              expect(Gitlab::BackupLogger).to have_received(:info).with(message: 'Uploading backup archive to remote storage directory ... done (encrypted with aws:kms)')
+              expect(logger).to have_received(:info).with(message: 'Uploading backup archive to remote storage directory ... done (encrypted with aws:kms)')
             end
           end
         end
@@ -707,7 +708,7 @@ RSpec.describe Backup::Manager, feature_category: :backup_restore do
         let(:backup_id) { '1451606400_2016_01_01_1.2.3' }
 
         before do
-          allow(Gitlab::BackupLogger).to receive(:info)
+          allow(logger).to receive(:info)
           allow(Dir).to receive(:glob).and_return(
             [
               '1451606400_2016_01_01_1.2.3_gitlab_backup.tar'
@@ -740,7 +741,7 @@ RSpec.describe Backup::Manager, feature_category: :backup_restore do
               subject.create # rubocop:disable Rails/SaveBang
             end.to raise_error(SystemExit)
 
-            expect(Gitlab::BackupLogger).to have_received(:info).with(message: 'Unpacking backup failed')
+            expect(logger).to have_received(:info).with(message: 'Unpacking backup failed')
           end
         end
 
@@ -754,7 +755,7 @@ RSpec.describe Backup::Manager, feature_category: :backup_restore do
               subject.create # rubocop:disable Rails/SaveBang
             end.to raise_error(Backup::Error, 'Backup failed')
 
-            expect(Gitlab::BackupLogger).to have_received(:info).with(message: "Creating archive #{pack_tar_file} failed")
+            expect(logger).to have_received(:info).with(message: "Creating archive #{pack_tar_file} failed")
             expect(FileUtils).to have_received(:rm_rf).with(File.join(Gitlab.config.backup.path, 'backup_information.yml'))
             expect(FileUtils).to have_received(:rm_rf).with(File.join(Gitlab.config.backup.path, 'tmp'))
           end
@@ -800,7 +801,7 @@ RSpec.describe Backup::Manager, feature_category: :backup_restore do
         let(:full_backup_id) { 'some_previous_backup' }
 
         before do
-          allow(Gitlab::BackupLogger).to receive(:info)
+          allow(logger).to receive(:info)
           allow(Dir).to receive(:glob).and_return(
             [
               'some_previous_backup_gitlab_backup.tar'
@@ -835,7 +836,7 @@ RSpec.describe Backup::Manager, feature_category: :backup_restore do
               end
             end.to raise_error(SystemExit)
 
-            expect(Gitlab::BackupLogger).to have_received(:info).with(message: 'Unpacking backup failed')
+            expect(logger).to have_received(:info).with(message: 'Unpacking backup failed')
           end
         end
 
@@ -851,7 +852,7 @@ RSpec.describe Backup::Manager, feature_category: :backup_restore do
               end
             end.to raise_error(Backup::Error, 'Backup failed')
 
-            expect(Gitlab::BackupLogger).to have_received(:info).with(message: "Creating archive #{pack_tar_file} failed")
+            expect(logger).to have_received(:info).with(message: "Creating archive #{pack_tar_file} failed")
             expect(FileUtils).to have_received(:rm_rf).with(File.join(Gitlab.config.backup.path, 'backup_information.yml'))
             expect(FileUtils).to have_received(:rm_rf).with(File.join(Gitlab.config.backup.path, 'tmp'))
           end
@@ -962,7 +963,7 @@ RSpec.describe Backup::Manager, feature_category: :backup_restore do
       Rake.application.rake_require 'tasks/gitlab/shell'
       Rake.application.rake_require 'tasks/cache'
 
-      allow(Gitlab::BackupLogger).to receive(:info)
+      allow(logger).to receive(:info)
       allow(target1).to receive(:restore).with(File.join(Gitlab.config.backup.path, 'lfs.tar.gz'), backup_id)
       allow(target2).to receive(:restore).with(File.join(Gitlab.config.backup.path, 'pages.tar.gz'), backup_id)
       allow_next_instance_of(Backup::Metadata) do |metadata|
@@ -1032,7 +1033,7 @@ RSpec.describe Backup::Manager, feature_category: :backup_restore do
       let(:backup_id) { "1451606400_2016_01_01_1.2.3" }
 
       before do
-        allow(Gitlab::BackupLogger).to receive(:info)
+        allow(logger).to receive(:info)
         allow(Dir).to receive(:glob).and_return(
           [
             '1451606400_2016_01_01_1.2.3_gitlab_backup.tar'
@@ -1084,7 +1085,7 @@ RSpec.describe Backup::Manager, feature_category: :backup_restore do
             subject.restore
           end.to raise_error(SystemExit)
 
-          expect(Gitlab::BackupLogger).to have_received(:info).with(message: 'Unpacking backup failed')
+          expect(logger).to have_received(:info).with(message: 'Unpacking backup failed')
         end
       end
 

@@ -5,7 +5,7 @@ module Backup
     FILE_NAME_SUFFIX = '_gitlab_backup.tar'
     MANIFEST_NAME = 'backup_information.yml'
 
-    attr_reader :progress, :remote_storage, :options
+    attr_reader :remote_storage, :options, :logger
 
     def initialize(progress, definitions: nil)
       @progress = progress
@@ -14,6 +14,7 @@ module Backup
       @metadata = Backup::Metadata.new(manifest_filepath)
       @options.extract_from_env! # preserve existing behavior
       @remote_storage = Backup::RemoteStorage.new(progress: progress, options: options)
+      @logger = Gitlab::BackupLogger.new(progress)
     end
 
     def create
@@ -23,10 +24,10 @@ module Backup
       unpack(previous_backup) if options.incremental?
       run_all_create_tasks
 
-      puts_time "Warning: Your gitlab.rb and gitlab-secrets.json files contain sensitive data \n" \
+      logger.warn "Warning: Your gitlab.rb and gitlab-secrets.json files contain sensitive data \n" \
            "and are not included in this backup. You will need these files to restore a backup.\n" \
-           "Please back them up manually.".color(:red)
-      puts_time "Backup #{backup_id} is done."
+           "Please back them up manually."
+      logger.info "Backup #{backup_id} is done."
     end
 
     def run_create_task(task_name)
@@ -36,30 +37,30 @@ module Backup
       destination_dir = File.join(Gitlab.config.backup.path, definition.destination_path)
 
       unless definition.enabled?
-        puts_time "Dumping #{definition.human_name} ... ".color(:blue) + "[DISABLED]".color(:cyan)
+        logger.info "Dumping #{definition.human_name} ... " + "[DISABLED]"
         return
       end
 
       if options.skip_task?(task_name)
-        puts_time "Dumping #{definition.human_name} ... ".color(:blue) + "[SKIPPED]".color(:cyan)
+        logger.info "Dumping #{definition.human_name} ... " + "[SKIPPED]"
         return
       end
 
-      puts_time "Dumping #{definition.human_name} ... ".color(:blue)
+      logger.info "Dumping #{definition.human_name} ... "
       definition.target.dump(destination_dir, backup_id)
-      puts_time "Dumping #{definition.human_name} ... ".color(:blue) + "done".color(:green)
+      logger.info "Dumping #{definition.human_name} ... " + "done"
 
     rescue Backup::DatabaseBackupError, Backup::FileBackupError => e
-      puts_time "Dumping #{definition.human_name} failed: #{e.message}".color(:red)
+      logger.info "Dumping #{definition.human_name} failed: #{e.message}"
     end
 
     def restore
       unpack(options.backup_id)
       run_all_restore_tasks
 
-      puts_time "Warning: Your gitlab.rb and gitlab-secrets.json files contain sensitive data \n" \
-        "and are not included in this backup. You will need to restore these files manually.".color(:red)
-      puts_time "Restore task is done."
+      logger.warn "Warning: Your gitlab.rb and gitlab-secrets.json files contain sensitive data \n" \
+        "and are not included in this backup. You will need to restore these files manually."
+      logger.info "Restore task is done."
     end
 
     def run_restore_task(task_name)
@@ -68,30 +69,30 @@ module Backup
       definition = definitions[task_name]
 
       unless definition.enabled?
-        puts_time "Restoring #{definition.human_name} ... ".color(:blue) + "[DISABLED]".color(:cyan)
+        logger.info "Restoring #{definition.human_name} ... " + "[DISABLED]"
         return
       end
 
-      puts_time "Restoring #{definition.human_name} ... ".color(:blue)
+      logger.info "Restoring #{definition.human_name} ... "
 
       warning = definition.target.pre_restore_warning
       if warning.present?
-        puts_time warning.color(:red)
+        logger.warn warning
         Gitlab::TaskHelpers.ask_to_continue
       end
 
       definition.target.restore(File.join(Gitlab.config.backup.path, definition.destination_path), backup_id)
 
-      puts_time "Restoring #{definition.human_name} ... ".color(:blue) + "done".color(:green)
+      logger.info "Restoring #{definition.human_name} ... " + "done"
 
       warning = definition.target.post_restore_warning
       if warning.present?
-        puts_time warning.color(:red)
+        logger.warn warning
         Gitlab::TaskHelpers.ask_to_continue
       end
 
     rescue Gitlab::TaskAbortedByUserError
-      puts_time "Quitting...".color(:red)
+      logger.info "Quitting..."
       exit 1
     end
 
@@ -225,13 +226,13 @@ module Backup
     def pack
       Dir.chdir(backup_path) do
         # create archive
-        puts_time "Creating backup archive: #{tar_file} ... ".color(:blue)
+        logger.info "Creating backup archive: #{tar_file} ... "
         # Set file permissions on open to prevent chmod races.
         tar_system_options = { out: [tar_file, 'w', Gitlab.config.backup.archive_permissions] }
         if Kernel.system('tar', '-cf', '-', *backup_contents, tar_system_options)
-          puts_time "Creating backup archive: #{tar_file} ... ".color(:blue) + 'done'.color(:green)
+          logger.info "Creating backup archive: #{tar_file} ... " + 'done'
         else
-          puts_time "Creating archive #{tar_file} failed".color(:red)
+          logger.info "Creating archive #{tar_file} failed"
           raise Backup::Error, 'Backup failed'
         end
       end
@@ -242,30 +243,30 @@ module Backup
     end
 
     def cleanup
-      puts_time "Deleting tar staging files ... ".color(:blue)
+      logger.info "Deleting tar staging files ... "
 
       remove_backup_path(MANIFEST_NAME)
       definitions.each do |_, definition|
         remove_backup_path(definition.cleanup_path || definition.destination_path)
       end
 
-      puts_time "Deleting tar staging files ... ".color(:blue) + 'done'.color(:green)
+      logger.info "Deleting tar staging files ... " + 'done'
     end
 
     def remove_backup_path(path)
       absolute_path = File.join(backup_path, path)
       return unless File.exist?(absolute_path)
 
-      puts_time "Cleaning up #{absolute_path}"
+      logger.info "Cleaning up #{absolute_path}"
       FileUtils.rm_rf(absolute_path)
     end
 
     def remove_tmp
       # delete tmp inside backups
-      puts_time "Deleting backups/tmp ... ".color(:blue)
+      logger.info "Deleting backups/tmp ... "
 
       FileUtils.rm_rf(File.join(backup_path, "tmp"))
-      puts_time "Deleting backups/tmp ... ".color(:blue) + "done".color(:green)
+      logger.info "Deleting backups/tmp ... " + "done"
     end
 
     def remove_old
@@ -273,11 +274,11 @@ module Backup
       keep_time = Gitlab.config.backup.keep_time.to_i
 
       if keep_time <= 0
-        puts_time "Deleting old backups ... ".color(:blue) + "[SKIPPED]".color(:cyan)
+        logger.info "Deleting old backups ... " + "[SKIPPED]"
         return
       end
 
-      puts_time "Deleting old backups ... ".color(:blue)
+      logger.info "Deleting old backups ... "
       removed = 0
 
       Dir.chdir(backup_path) do
@@ -297,26 +298,26 @@ module Backup
             FileUtils.rm(file)
             removed += 1
           rescue StandardError => e
-            puts_time "Deleting #{file} failed: #{e.message}".color(:red)
+            logger.info "Deleting #{file} failed: #{e.message}"
           end
         end
       end
 
-      puts_time "Deleting old backups ... ".color(:blue) + "done. (#{removed} removed)".color(:green)
+      logger.info "Deleting old backups ... " + "done. (#{removed} removed)"
     end
 
     def verify_backup_version
       Dir.chdir(backup_path) do
         # restoring mismatching backups can lead to unexpected problems
         if backup_information[:gitlab_version] != Gitlab::VERSION
-          progress.puts(<<~HEREDOC.color(:red))
+          logger.info(<<~HEREDOC.color(:red))
             GitLab version mismatch:
               Your current GitLab version (#{Gitlab::VERSION}) differs from the GitLab version in the backup!
               Please switch to the following version and try again:
               version: #{backup_information[:gitlab_version]}
           HEREDOC
-          progress.puts
-          progress.puts "Hint: git checkout v#{backup_information[:gitlab_version]}"
+          logger.info
+          logger.info "Hint: git checkout v#{backup_information[:gitlab_version]}"
           exit 1
         end
       end
@@ -324,33 +325,33 @@ module Backup
 
     def puts_available_timestamps
       available_timestamps.each do |available_timestamp|
-        puts_time " " + available_timestamp
+        logger.info " " + available_timestamp
       end
     end
 
     def unpack(source_backup_id)
       if source_backup_id.blank? && non_tarred_backup?
-        puts_time "Non tarred backup found in #{backup_path}, using that"
+        logger.info "Non tarred backup found in #{backup_path}, using that"
         return
       end
 
       Dir.chdir(backup_path) do
         # check for existing backups in the backup dir
         if backup_file_list.empty?
-          puts_time "No backups found in #{backup_path}"
-          puts_time "Please make sure that file name ends with #{FILE_NAME_SUFFIX}"
+          logger.info "No backups found in #{backup_path}"
+          logger.info "Please make sure that file name ends with #{FILE_NAME_SUFFIX}"
           exit 1
         elsif backup_file_list.many? && source_backup_id.nil?
-          puts_time 'Found more than one backup:'
+          logger.info 'Found more than one backup:'
           # print list of available backups
           puts_available_timestamps
 
           if options.incremental?
-            puts_time 'Please specify which one you want to create an incremental backup for:'
-            puts_time 'rake gitlab:backup:create INCREMENTAL=true PREVIOUS_BACKUP=timestamp_of_backup'
+            logger.info 'Please specify which one you want to create an incremental backup for:'
+            logger.info 'rake gitlab:backup:create INCREMENTAL=true PREVIOUS_BACKUP=timestamp_of_backup'
           else
-            puts_time 'Please specify which one you want to restore:'
-            puts_time 'rake gitlab:backup:restore BACKUP=timestamp_of_backup'
+            logger.info 'Please specify which one you want to restore:'
+            logger.info 'rake gitlab:backup:restore BACKUP=timestamp_of_backup'
           end
 
           exit 1
@@ -363,16 +364,16 @@ module Backup
                    end
 
         unless File.exist?(tar_file)
-          puts_time "The backup file #{tar_file} does not exist!"
+          logger.info "The backup file #{tar_file} does not exist!"
           exit 1
         end
 
-        puts_time 'Unpacking backup ... '.color(:blue)
+        logger.info 'Unpacking backup ... '
 
         if Kernel.system(*%W[tar -xf #{tar_file}])
-          puts_time 'Unpacking backup ... '.color(:blue) + 'done'.color(:green)
+          logger.info 'Unpacking backup ... ' + 'done'
         else
-          puts_time 'Unpacking backup failed'.color(:red)
+          logger.info 'Unpacking backup failed'
           exit 1
         end
       end
@@ -436,11 +437,6 @@ module Backup
       else
         "#{backup_information[:backup_created_at].strftime('%s_%Y_%m_%d_')}#{backup_information[:gitlab_version]}"
       end
-    end
-
-    def puts_time(msg)
-      progress.puts "#{Time.current} -- #{msg}"
-      Gitlab::BackupLogger.info(message: "#{Rainbow.uncolor(msg)}")
     end
   end
 end
