@@ -543,12 +543,11 @@ RSpec.describe API::CommitStatuses, :clean_gitlab_redis_cache, feature_category:
       end
 
       context 'with partitions', :ci_partitionable do
-        include Ci::PartitioningHelpers
-
-        let(:current_partition_id) { ci_testing_partition_id_for_check_constraints }
+        let(:current_partition_id) { ci_testing_partition_id }
 
         before do
-          stub_current_partition_id(ci_testing_partition_id_for_check_constraints)
+          allow(Ci::Pipeline)
+            .to receive(:current_partition_value) { current_partition_id }
         end
 
         it 'creates records in the current partition' do

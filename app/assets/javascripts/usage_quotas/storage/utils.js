@@ -1,5 +1,8 @@
+import { parseBoolean } from '~/lib/utils/common_utils';
 import { numberToHumanSize } from '~/lib/utils/number_utils';
 import { __ } from '~/locale';
+import { STORAGE_TAB_METADATA_EL_SELECTOR } from '../constants';
+import { storageTypeHelpPaths } from './constants';
 
 /**
  * Populates an array of storage types with usage value and other details
@@ -79,5 +82,35 @@ export const parseGetStorageResults = (data) => {
     totalUsage,
     rootStorageStatistics,
     limit: storageSizeLimit,
+  };
+};
+
+export const parseProvideData = () => {
+  const el = document.querySelector(STORAGE_TAB_METADATA_EL_SELECTOR);
+
+  if (!el) {
+    return {};
+  }
+
+  const { namespaceId, namespacePath, userNamespace, defaultPerPage } = el.dataset;
+
+  return {
+    namespaceId,
+    namespacePath,
+    userNamespace: parseBoolean(userNamespace),
+    defaultPerPage: Number(defaultPerPage),
+    helpLinks: storageTypeHelpPaths,
+    // only used in EE
+    purchaseStorageUrl: '',
+    buyAddonTargetAttr: '',
+    namespacePlanName: '',
+    isInNamespaceLimitsPreEnforcement: false,
+    perProjectStorageLimit: false,
+    namespaceStorageLimit: false,
+    totalRepositorySizeExcess: false,
+    isUsingProjectEnforcementWithLimits: false,
+    isUsingProjectEnforcementWithNoLimits: false,
+    isUsingNamespaceEnforcement: false,
+    customSortKey: null,
   };
 };

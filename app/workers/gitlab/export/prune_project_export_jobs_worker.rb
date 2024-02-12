@@ -16,7 +16,7 @@ module Gitlab
       idempotent!
 
       def perform
-        Projects::ImportExport::PruneExpiredExportJobsService.execute
+        ProjectExportJob.prune_expired_jobs
       end
     end
   end

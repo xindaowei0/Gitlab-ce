@@ -6,7 +6,7 @@ RSpec.describe Resolvers::Crm::ContactStateCountsResolver do
   include GraphqlHelpers
 
   let_it_be(:user) { create(:user) }
-  let_it_be(:group) { create(:group) }
+  let_it_be(:group) { create(:group, :crm_enabled) }
 
   before_all do
     create(:contact, group: group, email: "x@test.com")

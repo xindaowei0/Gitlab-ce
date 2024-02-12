@@ -26,7 +26,7 @@ class IssuePolicy < IssuablePolicy
 
   # accessing notes requires the notes widget to be available for work items(or issue)
   condition(:notes_widget_enabled, scope: :subject) do
-    @subject.has_widget?(:notes)
+    @subject.work_item_type.widgets.include?(::WorkItems::Widgets::Notes)
   end
 
   condition(:group_issue, scope: :subject) { subject_container.is_a?(Group) }

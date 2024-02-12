@@ -65,11 +65,7 @@ module QA
           end
 
           def click_commit_tab
-            if has_element?('.codicon-source-control-view-icon + .badge')
-              click_element('.codicon-source-control-view-icon + .badge')
-            else
-              click_element('.codicon-source-control-view-icon')
-            end
+            click_element('.codicon-source-control-view-icon')
           end
 
           def has_commit_message_box?

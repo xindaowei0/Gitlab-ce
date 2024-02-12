@@ -2401,8 +2401,12 @@ class Project < ApplicationRecord
   end
 
   def has_ci_config_file?
-    strong_memoize(:has_ci_config_file) do
-      ci_config_for('HEAD').present?
+    if ::Feature.enabled?(:ci_refactor_has_ci_config_file, self, type: :gitlab_com_derisk)
+      strong_memoize(:has_ci_config_file) do
+        ci_config_for('HEAD').present?
+      end
+    else
+      repository.gitlab_ci_yml.present?
     end
   end
 

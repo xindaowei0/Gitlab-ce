@@ -338,11 +338,6 @@ RSpec.configure do |config|
 
       # This is going to be removed with https://gitlab.com/gitlab-org/gitlab/-/issues/432866
       stub_feature_flags(redis_hll_property_name_tracking: false)
-
-      # The code under this flag will be removed soon
-      # We are temporarily keeping it in place while we confirm some assumptions
-      # https://gitlab.com/gitlab-org/gitlab/-/issues/440667
-      stub_feature_flags(ci_text_interpolation: false)
     else
       unstub_all_feature_flags
     end
@@ -544,15 +539,15 @@ end
 
 Rack::Test::UploadedFile.prepend(TouchRackUploadedFile)
 
-# Monkey-patch to enable ActiveSupport::Notifications for Redis commands
+# Inject middleware to enable ActiveSupport::Notifications for Redis commands
 module RedisCommands
   module Instrumentation
-    def process(commands, &block)
-      ActiveSupport::Notifications.instrument('redis.process_commands', commands: commands) do
-        super(commands, &block)
+    def call(command, redis_config)
+      ActiveSupport::Notifications.instrument('redis.process_commands', commands: command) do
+        super(command, redis_config)
       end
     end
   end
 end
 
-Redis::Client.prepend(RedisCommands::Instrumentation)
+RedisClient.register(RedisCommands::Instrumentation)
