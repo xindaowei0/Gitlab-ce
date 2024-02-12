@@ -36,7 +36,7 @@ export default {
   methods: {
     processNodes(nodes) {
       return Object.entries(groupBy(nodes, 'achievement.id'))
-        .slice(0, 3)
+        .slice(0, 7)
         .map(([id, values]) => {
           const {
             achievement: { name, avatarUrl, description, namespace },
