@@ -16,9 +16,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-msgid " %{start} to %{end}"
-msgstr ""
-
 msgid " (from %{timeoutSource})"
 msgstr ""
 
@@ -57761,9 +57758,6 @@ msgid "Your license does not support on-call rotations"
 msgstr ""
 
 msgid "Your license does not support on-call schedules"
-msgstr ""
-
-msgid "Your license is valid from"
 msgstr ""
 
 msgid "Your membership in %{group} no longer expires."
