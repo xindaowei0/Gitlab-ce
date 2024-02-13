@@ -608,6 +608,11 @@ class User < MainClusterwide::ApplicationRecord
     )
   end
 
+  scope :with_id_and_personal_access_tokens, ->(ids) do
+    where(id: ids)
+    .includes(:personal_access_tokens)
+  end
+
   scope :with_ssh_key_expiring_soon, -> do
     includes(:expiring_soon_and_unnotified_keys)
       .where('EXISTS (?)', ::Key
@@ -634,6 +639,7 @@ class User < MainClusterwide::ApplicationRecord
   end
 
   scope :preload_user_detail, -> { preload(:user_detail) }
+  scope :preload_personal_access_token, -> { preload(:personal_access_tokens) }
 
   def self.supported_keyset_orderings
     {

@@ -27,7 +27,7 @@ module PersonalAccessTokens
 
         break if tokens.empty?
 
-        users = User.where(id: tokens.pluck(:user_id).uniq)
+        users = User.with_id_and_personal_access_tokens(tokens.pluck(:user_id).uniq)
 
         users.each do |user|
           with_context(user: user) do
