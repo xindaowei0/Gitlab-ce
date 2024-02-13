@@ -51,7 +51,7 @@ module Gitlab
       def diff(from, to, options = {})
         from_id = case from
                   when NilClass
-                    Gitlab::Git::EMPTY_TREE_ID
+                    Gitlab::Git::SHA1_EMPTY_TREE_ID
                   else
                     if from.respond_to?(:oid)
                       # This is meant to match a Rugged::Commit. This should be impossible in
@@ -64,7 +64,7 @@ module Gitlab
 
         to_id = case to
                 when NilClass
-                  Gitlab::Git::EMPTY_TREE_ID
+                  Gitlab::Git::SHA1_EMPTY_TREE_ID
                 else
                   if to.respond_to?(:oid)
                     # This is meant to match a Rugged::Commit. This should be impossible in
@@ -633,7 +633,7 @@ module Gitlab
       end
 
       def diff_from_parent_request_params(commit, options = {})
-        parent_id = commit.parent_ids.first || Gitlab::Git::EMPTY_TREE_ID
+        parent_id = commit.parent_ids.first || Gitlab::Git::SHA1_EMPTY_TREE_ID
 
         diff_between_commits_request_params(parent_id, commit.id, options)
       end
