@@ -10,6 +10,8 @@ module Gitlab
           attr_reader :blocks, :ctx
 
           MAX_BLOCKS = 10_000
+          BLOCK_PATTERN = /(?<block>\$\[\[\s*(?<data>\S{1}.*?\S{1})\s*\]\])/
+          BLOCK_PREFIX = '$[['
 
           def initialize(config, ctx)
             @config = Interpolation::Config.fabricate(config)
@@ -39,20 +41,38 @@ module Gitlab
           private
 
           def interpolate!
-            @result = @config.replace! do |data|
+            @result = @config.replace! do |node|
               break if @errors.any?
+              next node unless node_might_contain_interpolation_block?(node)
 
-              Interpolation::Block.match(data) do |block, data|
-                block = (@blocks[block] ||= Interpolation::Block.new(block, data, ctx))
+              match = node.match(BLOCK_PATTERN)
+              next node unless match
 
-                break @errors.push('too many interpolation blocks') if @blocks.size > MAX_BLOCKS
-                break unless block.valid?
+              block = interpolate_block(match)
 
-                block.value
-              end
+              break @errors.push('too many interpolation blocks') if @blocks.size > MAX_BLOCKS
+              break unless block.valid?
+
+              get_block_value!(node, match, block)
             end
           end
           strong_memoize_attr :interpolate!
+
+          def node_might_contain_interpolation_block?(node)
+            node.is_a?(String) && node.include?(BLOCK_PREFIX)
+          end
+
+          def interpolate_block(match)
+            @blocks[match[:block]] ||= Interpolation::Block.new(match[:data], ctx)
+          end
+
+          def get_block_value!(node, match, block)
+            if node.length == match[:block].length
+              block.value
+            else
+              node.gsub(match[:block], block.value.to_s)
+            end
+          end
         end
       end
     end
