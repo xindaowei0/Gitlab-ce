@@ -34,7 +34,6 @@ export const mockFindings = [
     create_vulnerability_feedback_issue_path: '/gitlab-org/gitlab-ui/vulnerability_feedback',
     create_vulnerability_feedback_merge_request_path:
       '/gitlab-org/gitlab-ui/vulnerability_feedback',
-    create_vulnerability_feedback_dismissal_path: '/gitlab-org/gitlab-ui/vulnerability_feedback',
     project: {
       id: 7071551,
       name: 'gitlab-ui',
@@ -75,7 +74,6 @@ export const mockFindings = [
     create_vulnerability_feedback_issue_path: '/gitlab-org/gitlab-ui/vulnerability_feedback',
     create_vulnerability_feedback_merge_request_path:
       '/gitlab-org/gitlab-ui/vulnerability_feedback',
-    create_vulnerability_feedback_dismissal_path: '/gitlab-org/gitlab-ui/vulnerability_feedback',
     project: {
       id: 7071551,
       name: 'gitlab-ui',
@@ -156,7 +154,6 @@ export const mockFindings = [
     create_vulnerability_feedback_issue_path: '/gitlab-org/gitlab-ui/vulnerability_feedback',
     create_vulnerability_feedback_merge_request_path:
       '/gitlab-org/gitlab-ui/vulnerability_feedback',
-    create_vulnerability_feedback_dismissal_path: '/gitlab-org/gitlab-ui/vulnerability_feedback',
     project: {
       id: 7071551,
       name: 'gitlab-ui',
@@ -236,7 +233,6 @@ export const mockFindings = [
     create_vulnerability_feedback_issue_path: '/gitlab-org/gitlab-ui/vulnerability_feedback',
     create_vulnerability_feedback_merge_request_path:
       '/gitlab-org/gitlab-ui/vulnerability_feedback',
-    create_vulnerability_feedback_dismissal_path: '/gitlab-org/gitlab-ui/vulnerability_feedback',
     project: {
       id: 7071551,
       name: 'gitlab-ui',
