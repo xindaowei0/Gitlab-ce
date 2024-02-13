@@ -51,7 +51,10 @@ module QA
         Resource::ProjectWebHook.setup(session: session, issues: true, note: true) do |webhook, smocker|
           issue = create(:issue, project: webhook.project)
 
-          create(:issue_note, project: issue.project, issue: issue)
+          Resource::ProjectIssueNote.fabricate_via_api! do |note|
+            note.project = issue.project
+            note.issue = issue
+          end
 
           expect { smocker.events(session).size }.to eventually_eq(2)
                                                 .within(max_duration: 30, sleep_interval: 2),

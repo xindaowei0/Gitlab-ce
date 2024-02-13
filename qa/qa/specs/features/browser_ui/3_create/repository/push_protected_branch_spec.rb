@@ -39,7 +39,11 @@ module QA
       end
 
       def create_protected_branch(allowed_to_push:)
-        create(:protected_branch, branch_name: branch_name, project: project, allowed_to_push: allowed_to_push)
+        Resource::ProtectedBranch.fabricate_via_api! do |resource|
+          resource.branch_name = branch_name
+          resource.project = project
+          resource.allowed_to_push = allowed_to_push
+        end
       end
 
       def push_new_file(branch)
