@@ -187,6 +187,90 @@ RSpec.describe Gitlab::Ci::Components::InstancePath, feature_category: :pipeline
           expect(path.sha).to eq(project.commit('master').id)
         end
       end
+
+      describe '#sha' do
+        context 'when project with components has a release' do
+          let_it_be(:version) { '0.1.0' }
+
+          let_it_be(:project_with_components) do
+            create(
+              :project,
+              :custom_repo,
+              files: {
+                'templates/secret-detection.yml' => 'image: alpine_1',
+                'templates/dast/template.yml' => 'image: alpine_2',
+                'templates/dast/another-template.yml' => 'image: alpine_3',
+                'templates/dast/another-folder/template.yml' => 'image: alpine_4'
+              }
+            )
+          end
+
+          let_it_be(:catalog_resource) { create(:ci_catalog_resource, :published, project: project_with_components) }
+          let_it_be(:commit_0_1_0) { project_with_components.repository.commit }
+          let_it_be(:tag_0_1_0) { project_with_components.repository.add_tag(user, version, commit_0_1_0.id) }
+
+          let_it_be(:release_0_1_0) do
+            create(
+              :release, :with_catalog_resource_version,
+              project: project_with_components, tag: version, author: user, sha: commit_0_1_0.id
+            )
+          end
+
+          let(:project_path) { project_with_components.full_path }
+          let(:address) { "acme.com/#{project_path}/secret-detection@#{version}" }
+
+          let(:forced_commit) { create(:commit, project: project_with_components) }
+
+          before do
+            project_with_components.add_maintainer(user)
+            project_with_components.repository.rm_tag(user, version)
+            project_with_components.repository.add_tag(user, version, forced_commit.id)
+          end
+
+          it 'returns the release with the correct sha' do
+            result = path.fetch_content!(current_user: user)
+
+            expect(result.content).to eq('image: alpine_1')
+            expect(result.path).to eq('templates/secret-detection.yml')
+            expect(path.host).to eq(current_host)
+            expect(path.project).to eq(project_with_components)
+            expect(path.sha).to eq(release_0_1_0.sha)
+          end
+        end
+
+        context 'when project dont have releases' do
+          let_it_be(:project_without_release) do
+            create(
+              :project, :custom_repo,
+              files: {
+                'templates/secret-detection.yml' => 'image: alpine_1',
+                'templates/dast/template.yml' => 'image: alpine_2',
+                'templates/dast/another-template.yml' => 'image: alpine_3',
+                'templates/dast/another-folder/template.yml' => 'image: alpine_4'
+              }
+            )
+          end
+
+          let_it_be(:version) { 'master' }
+          let_it_be(:commit) { project_without_release.repository.commit }
+          let(:project_path) { project_without_release.full_path }
+          let(:address) { "acme.com/#{project_path}/secret-detection@#{version}" }
+
+          before do
+            project_without_release.add_maintainer(user)
+          end
+
+          it 'returns the project branch sha' do
+            result = path.fetch_content!(current_user: user)
+
+            expect(result.content).to eq('image: alpine_1')
+            expect(result.path).to eq('templates/secret-detection.yml')
+            expect(path.host).to eq(current_host)
+            expect(path.project).to eq(project_without_release)
+            expect(path.sha).to eq(project_without_release.commit('master').id)
+          end
+        end
+      end
     end
   end
 end
