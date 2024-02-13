@@ -34,6 +34,31 @@ class GroupMember < Member
     Gitlab::Access.options_with_owner
   end
 
+  def self.with_group_group_sharing_access
+    member_columns = member_columns_with_group_sharing_access
+
+    joins("LEFT OUTER JOIN group_group_links ON members.source_id = group_group_links.shared_with_group_id")
+      .select(member_columns)
+  end
+
+  def self.member_columns_with_group_sharing_access
+    group_group_link_table = GroupGroupLink.arel_table
+    table = arel_table
+
+    column_names.map do |column_name|
+      if column_name == 'access_level'
+        args = [group_group_link_table[:group_access], table[:access_level]]
+        smallest_value_arel(args, 'access_level')
+      else
+        table[column_name]
+      end
+    end
+  end
+
+  def self.smallest_value_arel(args, column_alias)
+    Arel::Nodes::As.new(Arel::Nodes::NamedFunction.new('LEAST', args), Arel::Nodes::SqlLiteral.new(column_alias))
+  end
+
   def group
     source
   end
