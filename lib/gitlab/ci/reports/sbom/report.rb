@@ -23,6 +23,7 @@ module Gitlab
             }
             @components = []
             @metadata = ::Gitlab::Ci::Reports::Sbom::Metadata.new
+            @dependency_list = DependencyAdjacencyList.new
             @errors = []
           end
 
@@ -40,11 +41,21 @@ module Gitlab
 
           def add_component(component)
             components << component
+            dependency_list.add_component_info(component.ref, component.name, component.version)
+          end
+
+          def add_dependency(parent, child)
+            dependency_list.add_edge(parent, child)
+          end
+
+          def get_ancestors(ref)
+            dependency_list.get_ancestors(ref)
           end
 
           private
 
           attr_writer :source
+          attr_reader :dependency_list
         end
       end
     end
