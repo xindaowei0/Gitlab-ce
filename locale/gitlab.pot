@@ -23229,6 +23229,9 @@ msgstr ""
 msgid "GoogleArtifactRegistry|Created"
 msgstr ""
 
+msgid "GoogleArtifactRegistry|Manage your artifacts in Google Artifact Registry:"
+msgstr ""
+
 msgid "GoogleArtifactRegistry|Name"
 msgstr ""
 
@@ -23238,6 +23241,9 @@ msgstr ""
 msgid "GoogleArtifactRegistry|Project ID"
 msgstr ""
 
+msgid "GoogleArtifactRegistry|Push new ones from your CI/CD pipeline."
+msgstr ""
+
 msgid "GoogleArtifactRegistry|Repository name"
 msgstr ""
 
@@ -23245,6 +23251,12 @@ msgid "GoogleArtifactRegistry|Tags"
 msgstr ""
 
 msgid "GoogleArtifactRegistry|Updated"
+msgstr ""
+
+msgid "GoogleArtifactRegistry|View artifacts"
+msgstr ""
+
+msgid "GoogleArtifactRegistry|View them in %{strongStart}Deploy &gt; Google Artifact Registry%{strongEnd}."
 msgstr ""
 
 msgid "GoogleCloudPlatformService|Connect Google Cloud Artifact Registry to GitLab."
