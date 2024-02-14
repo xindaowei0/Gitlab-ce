@@ -15,6 +15,8 @@ RSpec.describe GitlabSchema.types['OrganizationGroupSort'], feature_category: :c
       UPDATED_AT_DESC
       CREATED_AT_ASC
       CREATED_AT_DESC
+      VISIT_COUNT_ASC
+      VISIT_COUNT_DESC
     ]
   end
 

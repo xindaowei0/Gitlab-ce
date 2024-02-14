@@ -6,7 +6,7 @@ module Types
       graphql_name 'OrganizationGroupSort'
       description 'Values for sorting organization groups'
 
-      sortable_fields = ['ID', 'Name', 'Path', 'Updated at', 'Created at']
+      sortable_fields = ['ID', 'Name', 'Path', 'Updated at', 'Created at', 'Visit count']
 
       sortable_fields.each do |field|
         value "#{field.upcase.tr(' ', '_')}_ASC",

@@ -1042,6 +1042,27 @@ RSpec.describe Group, feature_category: :groups_and_projects do
 
       it { is_expected.to eq([group_2, group_4, group_1, group_3]) }
     end
+
+    context 'when sort by visit_count' do
+      before do
+        create_list :group_visit, 4, target_group: group_4
+        create_list :group_visit, 3, target_group: group_3
+        create_list :group_visit, 2, target_group: group_2
+        create_list :group_visit, 1, target_group: group_1
+      end
+
+      context 'in ascending order' do
+        let(:sort) { 'visit_count_asc' }
+
+        it { is_expected.to eq([group_1, group_2, group_3, group_4]) }
+      end
+
+      context 'in descending order' do
+        let(:sort) { 'visit_count_desc' }
+
+        it { is_expected.to eq([group_4, group_3, group_2, group_1]) }
+      end
+    end
   end
 
   describe 'scopes' do

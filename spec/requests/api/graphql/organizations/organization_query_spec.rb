@@ -157,6 +157,12 @@ RSpec.describe 'getting organization information', feature_category: :cell do
       context 'with `sort` argument' do
         let(:authorized_groups) { [public_group, private_group, other_group] }
 
+        before_all do
+          create_list :group_visit, 3, target_group: private_group
+          create_list :group_visit, 2, target_group: public_group
+          create_list :group_visit, 1, target_group: other_group
+        end
+
         where(:field, :direction, :sorted_groups) do
           'id'   | 'asc'  | lazy { authorized_groups.sort_by(&:id) }
           'id'   | 'desc' | lazy { authorized_groups.sort_by(&:id).reverse }
@@ -164,6 +170,8 @@ RSpec.describe 'getting organization information', feature_category: :cell do
           'name' | 'desc' | lazy { authorized_groups.sort_by(&:name).reverse }
           'path' | 'asc'  | lazy { authorized_groups.sort_by(&:path) }
           'path' | 'desc' | lazy { authorized_groups.sort_by(&:path).reverse }
+          'visit_count' | 'asc' | lazy { [other_group, public_group, private_group] }
+          'visit_count' | 'desc' | lazy { [private_group, public_group, other_group] }
         end
 
         with_them do

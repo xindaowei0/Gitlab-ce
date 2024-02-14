@@ -135,6 +135,8 @@ class Group < Namespace
 
   has_many :protected_branches, inverse_of: :group, foreign_key: :namespace_id
 
+  has_many :visits, class_name: 'Users::GroupVisit', foreign_key: :entity_id
+
   has_one :group_feature, inverse_of: :group, class_name: 'Groups::FeatureSetting'
 
   delegate :prevent_sharing_groups_outside_hierarchy, :new_user_signups_cap, :setup_for_company, :jobs_to_be_done, to: :namespace_settings
@@ -257,6 +259,8 @@ class Group < Namespace
 
   scope :order_path_asc, -> { reorder(self.arel_table['path'].asc) }
   scope :order_path_desc, -> { reorder(self.arel_table['path'].desc) }
+  scope :order_visit_count_asc, -> { joins(:visits).group(attribute_names).reorder(order_by_visit_count(:asc)) }
+  scope :order_visit_count_desc, -> { joins(:visits).group(attribute_names).reorder(order_by_visit_count(:desc)) }
 
   class << self
     def sort_by_attribute(method)
@@ -269,9 +273,34 @@ class Group < Namespace
         order_path_asc
       when 'path_desc'
         order_path_desc
+      when 'visit_count_asc'
+        order_visit_count_asc
+      when 'visit_count_desc'
+        order_visit_count_desc
       else
         order_by(method)
       end
+    end
+
+    def order_by_visit_count(direction)
+      order_expr = Arel.sql('COUNT(namespaces.id)')
+      order_expr = case direction
+                   when :asc
+                     order_expr.asc
+                   when :desc
+                     order_expr.desc
+                   end
+
+      Gitlab::Pagination::Keyset::Order.build([
+        Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
+          attribute_name: 'visit_count',
+          order_expression: order_expr,
+          nullable: :not_nullable,
+          order_direction: direction,
+          distinct: false,
+          add_to_projections: true
+        )
+      ])
     end
 
     # WARNING: This method should never be used on its own
