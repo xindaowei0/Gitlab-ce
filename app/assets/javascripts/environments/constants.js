@@ -98,43 +98,41 @@ export const HEALTH_BADGES = {
   success: {
     variant: 'success',
     text: CLUSTER_STATUS_HEALTHY_TEXT,
-    icon: 'status-success',
   },
   error: {
     variant: 'danger',
     text: CLUSTER_STATUS_UNHEALTHY_TEXT,
-    icon: 'status-alert',
   },
 };
 
 export const SYNC_STATUS_BADGES = {
   reconciled: {
     variant: 'success',
-    icon: 'status-success',
+    icon: 'status_success',
     text: s__('Environment|Reconciled'),
     popoverText: s__('Deployment|Flux sync reconciled successfully'),
   },
   reconciling: {
     variant: 'info',
-    icon: 'status-running',
+    icon: 'status_running',
     text: s__('Environment|Reconciling'),
     popoverText: s__('Deployment|Flux sync reconciling'),
   },
   stalled: {
     variant: 'warning',
-    icon: 'status-paused',
+    icon: 'status_pending',
     text: s__('Environment|Stalled'),
     popoverTitle: s__('Deployment|Flux sync stalled'),
   },
   failed: {
     variant: 'danger',
-    icon: 'status-failed',
+    icon: 'status_failed',
     text: s__('Deployment|Failed'),
     popoverTitle: s__('Deployment|Flux sync failed'),
   },
   unknown: {
     variant: 'neutral',
-    icon: 'status-waiting',
+    icon: 'status_notfound',
     text: s__('Deployment|Unknown'),
     popoverTitle: s__('Deployment|Flux sync status is unknown'),
     popoverText: s__(
@@ -144,7 +142,7 @@ export const SYNC_STATUS_BADGES = {
   },
   unavailable: {
     variant: 'muted',
-    icon: 'status-waiting',
+    icon: 'status_notfound',
     text: s__('Deployment|Unavailable'),
     popoverTitle: s__('Deployment|Flux sync status is unavailable'),
     popoverText: s__(

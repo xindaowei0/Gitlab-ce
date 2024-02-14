@@ -5,9 +5,9 @@ module ValueStreamsDashboardHelpers
     visit group_analytics_dashboards_path(group)
   end
 
-  def visit_group_value_streams_dashboard(group, vsd_title = 'Value Streams Dashboard')
+  def visit_group_value_streams_dashboard(group)
     visit group_analytics_dashboards_path(group)
-    click_link(vsd_title)
+    click_link "Value Streams Dashboard"
 
     wait_for_requests
   end
@@ -34,9 +34,5 @@ module ValueStreamsDashboardHelpers
 
   def dashboard_by_gitlab_testid
     "[data-testid='dashboard-by-gitlab']"
-  end
-
-  def dashboard_list_item_testid
-    "[data-testid='dashboard-list-item']"
   end
 end

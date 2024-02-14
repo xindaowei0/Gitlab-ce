@@ -71,7 +71,6 @@ GitLab Dedicated offers the following [compliance certifications](https://about.
 - ISO/IEC 27001:2013
 - ISO/IEC 27017:2015
 - ISO/IEC 27018:2019
-- TISAX Assessment Level 3
 
 #### Isolation
 
@@ -124,10 +123,7 @@ To enable GitLab Pages for GitLab Dedicated, submit a [support request](https://
 
 #### GitLab Runners
 
-##### Hosted by GitLab
-
-DETAILS:
-**Status:** Beta
+##### Hosted by GitLab (Beta)
 
 On 2024-01-31, GitLab released Hosted runners in closed [Beta](../../policy/experiment-beta-support.md#beta).
 
@@ -198,7 +194,6 @@ The following is a list of AWS regions verified for use in GitLab Dedicated. Reg
 
 - Asia Pacific (Singapore)
 - Asia Pacific (Sydney)
-- Asia Pacific (Tokyo)
 - Europe (Frankfurt)
 - Europe (Ireland)
 - Europe (London)
