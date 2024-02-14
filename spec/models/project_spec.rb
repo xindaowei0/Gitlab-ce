@@ -2165,6 +2165,12 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
       expect(projects).to eq([project1, project2, project3].sort_by(&:path).reverse)
     end
+
+    it 'reorders the input relation by id desc' do
+      projects = described_class.sort_by_attribute(:id_desc)
+
+      expect(projects).to eq([project1, project2, project3].sort_by(&:id).reverse)
+    end
   end
 
   describe '.order_by_storage_size' do

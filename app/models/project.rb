@@ -981,6 +981,8 @@ class Project < ApplicationRecord
         sorted_by_stars_desc
       when 'stars_asc'
         sorted_by_stars_asc
+      when 'id_desc'
+        projects_order_id_desc
       else
         order_by(method)
       end
