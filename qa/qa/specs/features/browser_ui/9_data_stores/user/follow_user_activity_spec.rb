@@ -30,11 +30,12 @@ module QA
       let(:issue) { create(:issue, project: project, api_client: followed_user_api_client) }
 
       let(:comment) do
-        create(:issue_note,
-          project: project,
-          issue: issue,
-          body: 'This is a comment',
-          api_client: followed_user_api_client)
+        Resource::ProjectIssueNote.fabricate_via_api! do |project_issue_note|
+          project_issue_note.project = project
+          project_issue_note.issue = issue
+          project_issue_note.body = 'This is a comment'
+          project_issue_note.api_client = followed_user_api_client
+        end
       end
 
       before do

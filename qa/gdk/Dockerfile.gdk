@@ -1,4 +1,4 @@
-ARG GDK_SHA=fb96a94cf54d4b0c5db2a3bdf905874dbbc1cf67
+ARG GDK_SHA=03dcfc5fc17c0aef1253223652b15a2fa1544dc0
 
 FROM registry.gitlab.com/gitlab-org/gitlab-development-kit/asdf-bootstrapped-verify/main:${GDK_SHA} as base
 
@@ -55,7 +55,7 @@ RUN set -eux; \
 #
 FROM base as gitlab-gems
 
-COPY --chown=gdk:gdk Gemfile Gemfile.lock .tool-versions ./gitlab/
+COPY --chown=gdk:gdk Gemfile Gemfile.lock ./gitlab/
 COPY --chown=gdk:gdk vendor/gems/ ./gitlab/vendor/gems/
 COPY --chown=gdk:gdk gems/ ./gitlab/gems/
 RUN make .gitlab-bundle \
