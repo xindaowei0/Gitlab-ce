@@ -2,11 +2,11 @@
 
 require 'spec_helper'
 
-RSpec.describe SavedReplies::DestroyService, feature_category: :team_planning do
+RSpec.describe Users::SavedReplies::DestroyService, feature_category: :team_planning do
   describe '#execute' do
     let!(:saved_reply) { create(:saved_reply) }
 
-    subject(:service) { described_class.new(saved_reply: saved_reply).execute }
+    subject { described_class.new(saved_reply: saved_reply).execute }
 
     context 'when destroy fails' do
       before do
@@ -14,21 +14,21 @@ RSpec.describe SavedReplies::DestroyService, feature_category: :team_planning do
       end
 
       it 'does not remove Saved Reply from database' do
-        expect { service }.not_to change { ::Users::SavedReply.count }
+        expect { subject }.not_to change(::Users::SavedReply, :count)
       end
 
-      it { expect(service[:status]).to eq(:error) }
+      it { is_expected.not_to be_success }
     end
 
     context 'when destroy succeeds' do
-      it { expect(service[:status]).to eq(:success) }
+      it { is_expected.to be_success }
 
       it 'removes Saved Reply from database' do
-        expect { service }.to change { ::Users::SavedReply.count }.by(-1)
+        expect { subject }.to change(::Users::SavedReply, :count).by(-1)
       end
 
       it 'returns saved reply' do
-        expect(service[:saved_reply]).to eq(saved_reply)
+        expect(subject[:saved_reply]).to eq(saved_reply)
       end
     end
   end

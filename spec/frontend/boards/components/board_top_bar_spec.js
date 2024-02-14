@@ -45,7 +45,6 @@ describe('BoardTopBar', () => {
         boardId: 'gid://gitlab/Board/1',
         isSwimlanesOn: false,
         addColumnFormVisible: false,
-        filters: {},
       },
       provide: {
         swimlanesFeatureAvailable: false,

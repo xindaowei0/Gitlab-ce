@@ -750,6 +750,12 @@ msgstr ""
 msgid "%{fork_icon} %{source_project_path}:%{source_branch}"
 msgstr ""
 
+msgid "%{gitlab_experience_text}. Don't worry, this information isn't shared outside of your self-managed GitLab instance."
+msgstr ""
+
+msgid "%{gitlab_experience_text}. We won't share this information with anyone."
+msgstr ""
+
 msgid "%{global_id} is not a valid ID for %{expected_types}."
 msgstr ""
 
@@ -31688,6 +31694,9 @@ msgstr ""
 msgid "Modal updated"
 msgstr ""
 
+msgid "ModalButton|Add projects"
+msgstr ""
+
 msgid "Modal|Close"
 msgstr ""
 
@@ -34928,9 +34937,6 @@ msgstr ""
 msgid "PackageRegistry|App name: %{name}"
 msgstr ""
 
-msgid "PackageRegistry|Are you sure you want to delete the package protection rule?"
-msgstr ""
-
 msgid "PackageRegistry|Author email: %{authorEmail}"
 msgstr ""
 
@@ -35212,12 +35218,6 @@ msgstr[1] ""
 msgid "PackageRegistry|Package name pattern"
 msgstr ""
 
-msgid "PackageRegistry|Package protection rule deleted."
-msgstr ""
-
-msgid "PackageRegistry|Package protection rules"
-msgstr ""
-
 msgid "PackageRegistry|Package type"
 msgstr ""
 
@@ -35243,6 +35243,9 @@ msgid "PackageRegistry|Pip Command"
 msgstr ""
 
 msgid "PackageRegistry|Project-level"
+msgstr ""
+
+msgid "PackageRegistry|Protected packages"
 msgstr ""
 
 msgid "PackageRegistry|Publish packages if their name or version matches this regex."
@@ -35378,9 +35381,6 @@ msgid "PackageRegistry|Unable to fetch package version information."
 msgstr ""
 
 msgid "PackageRegistry|Unable to load package"
-msgstr ""
-
-msgid "PackageRegistry|Users with at least the Developer role for this project will be able to publish, edit, and delete packages."
 msgstr ""
 
 msgid "PackageRegistry|When a package is protected then only certain user roles are able to update and delete the protected package. This helps to avoid tampering with the package."
@@ -44541,6 +44541,9 @@ msgstr ""
 msgid "SecurityOrchestration|Clear all"
 msgstr ""
 
+msgid "SecurityOrchestration|Compliance Framework ID(s) can only be set for group policies"
+msgstr ""
+
 msgid "SecurityOrchestration|Compliance framework has no projects"
 msgstr ""
 
@@ -51781,7 +51784,7 @@ msgstr ""
 msgid "To pass variables to the triggered pipeline, add %{code_start}variables[VARIABLE]=VALUE%{code_end} to the API request."
 msgstr ""
 
-msgid "To personalize your GitLab experience, we'd like to know a bit more about you. We won't share this information with anyone."
+msgid "To personalize your GitLab experience, we'd like to know a bit more about you"
 msgstr ""
 
 msgid "To protect this issue's confidentiality, %{linkStart}fork this project%{linkEnd} and set the fork's visibility to private."
@@ -53439,9 +53442,6 @@ msgid "UsageQuota|Something went wrong while fetching pipeline statistics"
 msgstr ""
 
 msgid "UsageQuota|Something went wrong while fetching project storage statistics"
-msgstr ""
-
-msgid "UsageQuota|Something went wrong while loading Usage Quotas Tabs."
 msgstr ""
 
 msgid "UsageQuota|Storage"
@@ -57242,9 +57242,6 @@ msgid "You have insufficient permissions to create a Todo for this alert"
 msgstr ""
 
 msgid "You have insufficient permissions to create a branch target"
-msgstr ""
-
-msgid "You have insufficient permissions to create a saved reply"
 msgstr ""
 
 msgid "You have insufficient permissions to create an HTTP integration for this project"

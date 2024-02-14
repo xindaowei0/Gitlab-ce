@@ -11,9 +11,7 @@ Gitlab::Seeder.quiet do
         note: FFaker::Lorem.sentence,
       }
 
-      Gitlab::ExclusiveLease.skipping_transaction_check do
-        Notes::CreateService.new(project, user, note_params).execute
-      end
+      Notes::CreateService.new(project, user, note_params).execute
       print '.'
     end
   end
@@ -27,9 +25,8 @@ Gitlab::Seeder.quiet do
         noteable_id: mr.id,
         note: FFaker::Lorem.sentence,
       }
-      Gitlab::ExclusiveLease.skipping_transaction_check do
-        Notes::CreateService.new(project, user, note_params).execute
-      end
+
+      Notes::CreateService.new(project, user, note_params).execute
       print '.'
     end
   end
