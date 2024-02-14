@@ -4325,9 +4325,107 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
   end
 
   describe '#complete_and_has_reports?' do
-    subject { pipeline.complete_and_has_reports?(Ci::JobArtifact.of_report_type(:test)) }
+    subject(:complete_and_has_reports?) { pipeline.complete_and_has_reports?(Ci::JobArtifact.of_report_type(report_type)) }
 
-    context 'when pipeline has builds with test reports' do
+    context 'for test reports' do
+      let_it_be(:report_type) { :test }
+
+      context 'when pipeline has builds' do
+        before do
+          create(:ci_build, :test_reports, pipeline: pipeline)
+        end
+
+        context 'when pipeline status is running' do
+          let(:pipeline) { create(:ci_pipeline, :running) }
+
+          context 'with mr_show_reports_immediately flag enabled' do
+            before do
+              stub_feature_flags(mr_show_reports_immediately: project)
+            end
+
+            it { is_expected.to be_truthy }
+          end
+
+          context 'with mr_show_reports_immediately flag disabled' do
+            before do
+              stub_feature_flags(mr_show_reports_immediately: false)
+            end
+
+            it { is_expected.to be_falsey }
+          end
+        end
+
+        context 'when pipeline status is success' do
+          let(:pipeline) { create(:ci_pipeline, :success) }
+
+          it { is_expected.to be_truthy }
+        end
+      end
+
+      context 'when pipeline does not have builds' do
+        before do
+          create(:ci_build, :artifacts, pipeline: pipeline)
+        end
+
+        let(:pipeline) { create(:ci_pipeline, :success) }
+
+        it { is_expected.to be_falsey }
+      end
+
+      context 'when pipeline has retried build' do
+        before do
+          create(:ci_build, :retried, :test_reports, pipeline: pipeline)
+        end
+
+        let(:pipeline) { create(:ci_pipeline, :success) }
+
+        it { is_expected.to be_falsey }
+      end
+    end
+
+    context 'for pipeline with security reports' do
+      let(:pipeline) { create(:ci_pipeline, :with_sast_report, :running) }
+      let_it_be(:report_type) { :sast }
+
+      shared_examples 'does not invoke complete_or_manual_and_has_reports?' do
+        it do
+          expect(pipeline).not_to receive(:complete_or_manual_and_has_reports?)
+
+          complete_and_has_reports?
+        end
+      end
+
+      context 'when mr_show_reports_immediately is disabled' do
+        before do
+          stub_feature_flags(mr_show_reports_immediately: false)
+        end
+
+        it 'invokes complete_or_manual_and_has_reports?' do
+          expect(pipeline).to receive(:complete_or_manual_and_has_reports?).with(Ci::JobArtifact.of_report_type(report_type))
+
+          complete_and_has_reports?
+        end
+
+        context 'when include_manual_to_pipeline_completion is disabled' do
+          before do
+            stub_feature_flags(include_manual_to_pipeline_completion: false)
+          end
+
+          it_behaves_like 'does not invoke complete_or_manual_and_has_reports?'
+        end
+      end
+
+      it_behaves_like 'does not invoke complete_or_manual_and_has_reports?'
+    end
+  end
+
+  describe '#complete_or_manual_and_has_reports?' do
+    subject(:complete_or_manual_and_has_reports?) do
+      pipeline.complete_or_manual_and_has_reports?(
+        Ci::JobArtifact.of_report_type(:test))
+    end
+
+    context 'when pipeline has builds' do
       before do
         create(:ci_build, :test_reports, pipeline: pipeline)
       end
@@ -4335,21 +4433,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
       context 'when pipeline status is running' do
         let(:pipeline) { create(:ci_pipeline, :running) }
 
-        context 'with mr_show_reports_immediately flag enabled' do
-          before do
-            stub_feature_flags(mr_show_reports_immediately: project)
-          end
-
-          it { expect(subject).to be_truthy }
-        end
-
-        context 'with mr_show_reports_immediately flag disabled' do
-          before do
-            stub_feature_flags(mr_show_reports_immediately: false)
-          end
-
-          it { expect(subject).to be_falsey }
-        end
+        it { is_expected.to be_falsey }
       end
 
       context 'when pipeline status is success' do
@@ -4357,26 +4441,54 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
 
         it { is_expected.to be_truthy }
       end
+
+      context 'when pipeline status is manual' do
+        let(:pipeline) { create(:ci_pipeline, :manual) }
+
+        it { is_expected.to be_truthy }
+      end
     end
 
-    context 'when pipeline does not have builds with test reports' do
+    context 'when pipeline does not have builds' do
       before do
         create(:ci_build, :artifacts, pipeline: pipeline)
       end
 
-      let(:pipeline) { create(:ci_pipeline, :success) }
+      context 'when pipeline status is success' do
+        let(:pipeline) { create(:ci_pipeline, :success) }
 
-      it { is_expected.to be_falsey }
+        it { is_expected.to be_falsey }
+      end
+
+      context 'when pipeline status is manual' do
+        let(:pipeline) { create(:ci_pipeline, :manual) }
+
+        it { is_expected.to be_falsey }
+      end
     end
 
-    context 'when retried build has test reports' do
+    context 'when pipeline has retried build' do
       before do
         create(:ci_build, :retried, :test_reports, pipeline: pipeline)
       end
 
-      let(:pipeline) { create(:ci_pipeline, :success) }
+      context 'when pipeline status is running' do
+        let(:pipeline) { create(:ci_pipeline, :running) }
 
-      it { is_expected.to be_falsey }
+        it { is_expected.to be_falsey }
+      end
+
+      context 'when pipeline status is success' do
+        let(:pipeline) { create(:ci_pipeline, :success) }
+
+        it { is_expected.to be_falsey }
+      end
+
+      context 'when pipeline status is manual' do
+        let(:pipeline) { create(:ci_pipeline, :manual) }
+
+        it { is_expected.to be_falsey }
+      end
     end
   end
 

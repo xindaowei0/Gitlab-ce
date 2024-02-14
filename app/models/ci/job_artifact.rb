@@ -230,6 +230,11 @@ module Ci
       repository_xray: 31 ## EE-specifric
     }
 
+    SECURITY_REPORT_FILE_TYPES = %w[sast secret_detection dependency_scanning container_scanning cluster_image_scanning dast coverage_fuzzing api_fuzzing].freeze
+
+    SECURITY_LICENSE_SCANNING_SBOM_REPORTS_ENUM_VALUES = ::Ci::JobArtifact.file_types
+      .values_at(*(SECURITY_REPORT_FILE_TYPES | %w[license_scanning cyclonedx])).freeze
+
     # `file_location` indicates where actual files are stored.
     # Ideally, actual files should be stored in the same directory, and use the same
     # convention to generate its path. However, sometimes we can't do so due to backward-compatibility.

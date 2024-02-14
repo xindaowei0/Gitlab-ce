@@ -1125,11 +1125,24 @@ module Ci
     end
 
     def complete_and_has_reports?(reports_scope)
-      if Feature.enabled?(:mr_show_reports_immediately, project, type: :development)
-        latest_report_builds(reports_scope).exists?
-      else
-        complete? && has_reports?(reports_scope)
+      return latest_report_builds(reports_scope).exists? if Feature.enabled?(:mr_show_reports_immediately, project, type: :development)
+
+      reports_scope_where_values = Array(reports_scope.where_values_hash.fetch('file_type', []))
+
+      is_security_or_license_scanning_or_sbom_type = reports_scope_where_values.present? &&
+        reports_scope_where_values.all? do |value|
+          ::Ci::JobArtifact::SECURITY_LICENSE_SCANNING_SBOM_REPORTS_ENUM_VALUES.include?(value)
+        end
+
+      if include_manual_to_pipeline_completion_enabled? && is_security_or_license_scanning_or_sbom_type
+        return complete_or_manual_and_has_reports?(reports_scope)
       end
+
+      complete? && has_reports?(reports_scope)
+    end
+
+    def complete_or_manual_and_has_reports?(reports_scope)
+      complete_or_manual? && has_reports?(reports_scope)
     end
 
     def has_coverage_reports?
@@ -1399,6 +1412,12 @@ module Ci
 
     def auto_cancel_on_new_commit
       pipeline_metadata&.auto_cancel_on_new_commit || 'conservative'
+    end
+
+    def include_manual_to_pipeline_completion_enabled?
+      strong_memoize(:include_manual_to_pipeline_completion_enabled) do
+        ::Feature.enabled?(:include_manual_to_pipeline_completion, self.project, type: :gitlab_com_derisk)
+      end
     end
 
     private
