@@ -14,9 +14,9 @@ import WorkItemAttributesWrapper from '~/work_items/components/work_item_attribu
 import {
   workItemResponseFactory,
   taskType,
-  issueType,
   objectiveType,
   keyResultType,
+  epicType,
 } from '../mock_data';
 
 describe('WorkItemAttributesWrapper component', () => {
@@ -165,7 +165,7 @@ describe('WorkItemAttributesWrapper component', () => {
       ${'when work item type is task'}      | ${taskType}      | ${true}
       ${'when work item type is objective'} | ${objectiveType} | ${true}
       ${'when work item type is keyresult'} | ${keyResultType} | ${true}
-      ${'when work item type is issue'}     | ${issueType}     | ${false}
+      ${'when work item type is epic'}      | ${epicType}      | ${true}
     `('$description', ({ workItemType, exists }) => {
       it(`${exists ? 'renders' : 'does not render'} parent component`, async () => {
         const response = workItemResponseFactory({ workItemType });
