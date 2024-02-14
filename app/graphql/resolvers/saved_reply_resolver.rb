@@ -2,7 +2,7 @@
 
 module Resolvers
   class SavedReplyResolver < BaseResolver
-    type Types::SavedReplyType, null: true
+    type ::Types::Users::SavedReplyType, null: true
 
     alias_method :target, :object
 
