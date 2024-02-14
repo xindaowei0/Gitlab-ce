@@ -15,6 +15,7 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
   after_action :verify_known_sign_in
 
   protect_from_forgery except: [:failure] + AuthHelper.saml_providers, with: :exception, prepend: true
+  before_action :log_saml_response, only: [:saml]
 
   feature_category :system_access
 
@@ -356,6 +357,10 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
     else
       session.delete(:provider_2FA)
     end
+  end
+
+  def log_saml_response
+    Gitlab::AuthLogger.info(payload_type: 'saml_response', saml_response: ParameterFilters::SamlResponse.call(params['SAMLResponse'].dup))
   end
 end
 
