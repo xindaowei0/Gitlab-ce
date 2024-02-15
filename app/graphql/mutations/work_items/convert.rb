@@ -54,11 +54,18 @@ module Mutations
       end
 
       def authorize_work_item_type!(work_item, work_item_type)
-        return if current_user.can?(:"create_#{work_item_type.base_type}", work_item)
+        return if current_user.can?(:"create_#{work_item_type.base_type}", work_item) &&
+          !work_item_synced_epic?(work_item)
 
         message = format(_('You are not allowed to change the Work Item type to %{name}.'), name: work_item_type.name)
         raise_resource_not_available_error! message
       end
+
+      def work_item_synced_epic?(_work_item)
+        false
+      end
     end
   end
 end
+
+Mutations::WorkItems::Convert.prepend_mod
