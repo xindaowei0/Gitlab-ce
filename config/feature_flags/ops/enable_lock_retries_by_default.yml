@@ -1,0 +1,8 @@
+---
+name: enable_lock_retries_by_default
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/135808
+rollout_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/441630
+milestone: '16.10'
+type: ops
+group: group::database
+default_enabled: false

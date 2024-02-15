@@ -12,6 +12,8 @@ module Gitlab
           end
 
           def enable_lock_retries?
+            return true if Feature.enabled?(:enable_lock_retries_by_default, type: :ops)
+
             @enable_lock_retries
           end
         end

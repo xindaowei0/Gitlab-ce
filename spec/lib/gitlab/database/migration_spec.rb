@@ -42,6 +42,18 @@ RSpec.describe Gitlab::Database::Migration do
     end
   end
 
+  shared_examples 'enabled lock retries by default' do
+    specify do
+      expect(subject.enable_lock_retries?).to be_truthy
+    end
+  end
+
+  shared_examples 'disabled lock retries by default' do
+    specify do
+      expect(subject.enable_lock_retries?).not_to be_truthy
+    end
+  end
+
   describe Gitlab::Database::Migration::LockRetriesConcern do
     subject { class_def.new }
 
@@ -52,12 +64,18 @@ RSpec.describe Gitlab::Database::Migration do
         end
       end
 
-      it 'does not disable lock retries by default' do
-        expect(subject.enable_lock_retries?).not_to be_truthy
+      it_behaves_like 'enabled lock retries by default'
+
+      context 'without enable_lock_retries_by_default feature flag' do
+        before do
+          stub_feature_flags(enable_lock_retries_by_default: false)
+        end
+
+        it_behaves_like 'disabled lock retries by default'
       end
     end
 
-    context 'when explicitly disabled' do
+    context 'when explicitly called' do
       let(:class_def) do
         Class.new do
           include Gitlab::Database::Migration::LockRetriesConcern
@@ -66,9 +84,7 @@ RSpec.describe Gitlab::Database::Migration do
         end
       end
 
-      it 'does not disable lock retries by default' do
-        expect(subject.enable_lock_retries?).to be_truthy
-      end
+      it_behaves_like 'enabled lock retries by default'
     end
   end
 end
