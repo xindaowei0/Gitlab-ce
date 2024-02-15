@@ -241,17 +241,11 @@ class NotifyPreview < ActionMailer::Preview
   end
 
   def service_desk_new_note_email
-    # TODO: create support_bot outside of the transaction
-    # The exclusive lease is obtained when creating support_bot in app/mailers/emails/service_desk.rb
-    # The `cleanup` method wraps the email-generating-block in a transaction.
-    # See issue: https://gitlab.com/gitlab-org/gitlab/-/issues/441523
-    Gitlab::ExclusiveLease.skipping_transaction_check do
-      cleanup do
-        note = create_note(noteable_type: 'Issue', noteable_id: issue.id, note: 'Issue note content')
-        participant = IssueEmailParticipant.create!(issue: issue, email: 'user@example.com')
+    cleanup do
+      note = create_note(noteable_type: 'Issue', noteable_id: issue.id, note: 'Issue note content')
+      participant = IssueEmailParticipant.create!(issue: issue, email: 'user@example.com')
 
-        Notify.service_desk_new_note_email(issue.id, note.id, participant).message
-      end
+      Notify.service_desk_new_note_email(issue.id, note.id, participant).message
     end
   end
 
@@ -260,16 +254,10 @@ class NotifyPreview < ActionMailer::Preview
   end
 
   def service_desk_custom_email_verification_email
-    # TODO: create support_bot outside of the transaction
-    # The exclusive lease is obtained when creating support_bot in app/mailers/emails/service_desk.rb
-    # The `cleanup` method wraps the email-generating-block in a transaction.
-    # See issue: https://gitlab.com/gitlab-org/gitlab/-/issues/441523
-    Gitlab::ExclusiveLease.skipping_transaction_check do
-      cleanup do
-        setup_service_desk_custom_email_objects
+    cleanup do
+      setup_service_desk_custom_email_objects
 
-        Notify.service_desk_custom_email_verification_email(service_desk_setting).message
-      end
+      Notify.service_desk_custom_email_verification_email(service_desk_setting).message
     end
   end
 
@@ -452,16 +440,10 @@ class NotifyPreview < ActionMailer::Preview
   end
 
   def note_email(method)
-    # TODO: create support_bot outside of the transaction
-    # The exclusive lease is obtained when creating support_bot in app/mailers/emails/service_desk.rb
-    # The `cleanup` method wraps the email-generating-block in a transaction.
-    # See issue: https://gitlab.com/gitlab-org/gitlab/-/issues/441523
-    Gitlab::ExclusiveLease.skipping_transaction_check do
-      cleanup do
-        note = yield
+    cleanup do
+      note = yield
 
-        Notify.public_send(method, user.id, note) # rubocop:disable GitlabSecurity/PublicSend
-      end
+      Notify.public_send(method, user.id, note) # rubocop:disable GitlabSecurity/PublicSend
     end
   end
 

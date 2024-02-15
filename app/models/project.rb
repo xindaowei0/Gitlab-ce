@@ -1962,8 +1962,11 @@ class Project < ApplicationRecord
     (project_repository || build_project_repository).tap do |proj_repo|
       attributes = { shard_name: repository_storage, disk_path: disk_path }
 
-      object_format = repository.object_format
-      attributes[:object_format] = object_format if object_format.present?
+      if Feature.enabled?(:store_object_format, namespace, type: :gitlab_com_derisk)
+        object_format = repository.object_format
+
+        attributes[:object_format] = object_format if object_format.present?
+      end
 
       proj_repo.update!(**attributes)
     end
@@ -2398,8 +2401,12 @@ class Project < ApplicationRecord
   end
 
   def has_ci_config_file?
-    strong_memoize(:has_ci_config_file) do
-      ci_config_for('HEAD').present?
+    if ::Feature.enabled?(:ci_refactor_has_ci_config_file, self, type: :gitlab_com_derisk)
+      strong_memoize(:has_ci_config_file) do
+        ci_config_for('HEAD').present?
+      end
+    else
+      repository.gitlab_ci_yml.present?
     end
   end
 
@@ -3151,8 +3158,8 @@ class Project < ApplicationRecord
     group&.work_items_feature_flag_enabled? || Feature.enabled?(:work_items, self)
   end
 
-  def work_items_mvc_feature_flag_enabled?
-    group&.work_items_mvc_feature_flag_enabled? || Feature.enabled?(:work_items_mvc)
+  def work_items_beta_feature_flag_enabled?
+    group&.work_items_beta_feature_flag_enabled? || Feature.enabled?(:work_items_beta, type: :beta)
   end
 
   def work_items_mvc_2_feature_flag_enabled?

@@ -151,7 +151,7 @@ module Ci
     accepts_nested_attributes_for :variables, reject_if: :persisted?
 
     delegate :full_path, to: :project, prefix: true
-    delegate :name, to: :pipeline_metadata, allow_nil: true
+    delegate :name, :auto_cancel_on_job_failure, to: :pipeline_metadata, allow_nil: true
 
     validates :sha, presence: { unless: :importing? }
     validates :ref, presence: { unless: :importing? }
@@ -1393,10 +1393,6 @@ module Ci
       merge_request.merge_request_diff_for(merge_request_diff_sha)
     end
 
-    def auto_cancel_on_job_failure
-      pipeline_metadata&.auto_cancel_on_job_failure || 'none'
-    end
-
     def auto_cancel_on_new_commit
       pipeline_metadata&.auto_cancel_on_new_commit || 'conservative'
     end
@@ -1472,6 +1468,8 @@ module Ci
     end
 
     def track_ci_pipeline_created_event
+      return unless Feature.enabled?(:track_ci_pipeline_created_event, project, type: :gitlab_com_derisk)
+
       Gitlab::InternalEvents.track_event('create_ci_internal_pipeline', project: project, user: user)
     end
   end

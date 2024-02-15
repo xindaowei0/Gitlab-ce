@@ -21,10 +21,12 @@ import setActiveBoardItemMutation from 'ee_else_ce/boards/graphql/client/set_act
 import AccessorUtilities from '~/lib/utils/accessor';
 import {
   ListType,
+  toggleFormEventPrefix,
   updateListQueries,
   toggleCollapsedMutations,
   listsDeferredQuery,
 } from 'ee_else_ce/boards/constants';
+import eventHub from '../eventhub';
 import { setError } from '../graphql/cache_updates';
 import ItemCount from './item_count.vue';
 
@@ -242,15 +244,18 @@ export default {
     showScopedLabels(label) {
       return this.scopedLabelsAvailable && isScopedLabel(label);
     },
-    showNewForm() {
+    showNewIssueForm() {
       if (this.isSwimlanesHeader) {
         this.$emit('openUnassignedLane');
         this.$nextTick(() => {
-          this.$emit('toggleNewForm');
+          eventHub.$emit(`${toggleFormEventPrefix.issue}${this.list.id}`);
         });
       } else {
-        this.$emit('toggleNewForm');
+        eventHub.$emit(`${toggleFormEventPrefix.issue}${this.list.id}`);
       }
+    },
+    showNewEpicForm() {
+      eventHub.$emit(`${toggleFormEventPrefix.epic}${this.list.id}`);
     },
     toggleExpanded() {
       const collapsed = !this.list.collapsed;
@@ -492,7 +497,7 @@ export default {
           size="small"
           icon="plus"
           data-testid="new-issue-btn"
-          @click="showNewForm"
+          @click="showNewIssueForm"
         />
 
         <gl-button
@@ -503,7 +508,7 @@ export default {
           size="small"
           icon="plus"
           data-testid="new-epic-btn"
-          @click="showNewForm"
+          @click="showNewEpicForm"
         />
 
         <gl-button

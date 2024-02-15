@@ -12,7 +12,7 @@ import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import { s__, __ } from '~/locale';
 import DeploymentStatusLink from '~/environments/environment_details/components/deployment_status_link.vue';
 import DeploymentCommit from '~/environments/components/commit.vue';
-import { isFinished } from '../utils';
+import { FINISHED_STATUSES } from '../utils';
 
 export default {
   components: {
@@ -56,7 +56,7 @@ export default {
     },
     needsApproval() {
       return (
-        !this.isFinished(this.deployment) &&
+        !this.isFinished(this.deployment.status) &&
         this.deployment.approvalSummary?.status === 'PENDING_APPROVAL'
       );
     },
@@ -91,16 +91,18 @@ export default {
       return this.triggerer?.webUrl;
     },
     timeagoText() {
-      return this.isFinished(this.deployment)
+      return this.isFinished(this.deployment.status)
         ? this.$options.i18n.finishedTimeagoText
         : this.$options.i18n.startedTimeagoText;
     },
     timeagoTime() {
-      return this.isFinished(this.deployment) ? this.finishedAt : this.createdAt;
+      return this.isFinished(this.deployment.status) ? this.finishedAt : this.createdAt;
     },
   },
   methods: {
-    isFinished,
+    isFinished(status) {
+      return FINISHED_STATUSES.includes(status);
+    },
   },
   i18n: {
     copyButton: __('Copy commit SHA'),

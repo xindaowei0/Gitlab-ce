@@ -3130,6 +3130,22 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
               object_format: 'sha256'
             )
           end
+
+          context 'when feature flag "store_object_format" is disabled' do
+            before do
+              stub_feature_flags(store_object_format: false)
+            end
+
+            it 'tracks a SHA1 object format' do
+              project.track_project_repository
+
+              expect(project.project_repository).to have_attributes(
+                disk_path: project.disk_path,
+                shard_name: project.repository_storage,
+                object_format: 'sha1'
+              )
+            end
+          end
         end
       end
 
@@ -5386,32 +5402,57 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
   describe '#has_ci_config_file?' do
     subject(:has_ci_config_file) { project.has_ci_config_file? }
 
-    context 'when the repository does not exist' do
-      let_it_be(:project) { create(:project) }
+    # Extract these from `shared_examples` when the FF ci_refactor_has_ci_config_file is removed.
+    shared_examples '#has_ci_config_file?' do
+      context 'when the repository does not exist' do
+        let_it_be(:project) { create(:project) }
 
-      it { is_expected.to be_falsey }
-    end
-
-    context 'when the repository has a .gitlab-ci.yml file' do
-      let_it_be(:project) { create(:project, :small_repo, files: { '.gitlab-ci.yml' => 'test' }) }
-
-      it { is_expected.to be_truthy }
-    end
-
-    context 'when the repository does not have a .gitlab-ci.yml file' do
-      let_it_be(:project) { create(:project, :small_repo, files: { 'README.md' => 'hello' }) }
-
-      it { is_expected.to be_falsey }
-    end
-
-    context 'when the repository has a custom CI config file' do
-      let_it_be(:project) { create(:project, :small_repo, files: { 'my_ci_file.yml' => 'test' }) }
-
-      before do
-        project.ci_config_path = 'my_ci_file.yml'
+        it { is_expected.to be_falsey }
       end
 
-      it { is_expected.to be_truthy }
+      context 'when the repository has a .gitlab-ci.yml file' do
+        let_it_be(:project) { create(:project, :small_repo, files: { '.gitlab-ci.yml' => 'test' }) }
+
+        it { is_expected.to be_truthy }
+      end
+
+      context 'when the repository does not have a .gitlab-ci.yml file' do
+        let_it_be(:project) { create(:project, :small_repo, files: { 'README.md' => 'hello' }) }
+
+        it { is_expected.to be_falsey }
+      end
+    end
+
+    context 'when the FF ci_refactor_has_ci_config_file is enabled' do
+      it_behaves_like '#has_ci_config_file?'
+
+      context 'when the repository has a custom CI config file' do
+        let_it_be(:project) { create(:project, :small_repo, files: { 'my_ci_file.yml' => 'test' }) }
+
+        before do
+          project.ci_config_path = 'my_ci_file.yml'
+        end
+
+        it { is_expected.to be_truthy }
+      end
+    end
+
+    context 'when the FF ci_refactor_has_ci_config_file is disabled' do
+      before do
+        stub_feature_flags(ci_refactor_has_ci_config_file: false)
+      end
+
+      it_behaves_like '#has_ci_config_file?'
+
+      context 'when the repository has a custom CI config file' do
+        let_it_be(:project) { create(:project, :small_repo, files: { 'my_ci_file.yml' => 'test' }) }
+
+        before do
+          project.ci_config_path = 'my_ci_file.yml'
+        end
+
+        it { is_expected.to be_falsey }
+      end
     end
   end
 
@@ -8627,12 +8668,12 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
-  describe '#work_items_mvc_feature_flag_enabled?' do
+  describe '#work_items_beta_feature_flag_enabled?' do
     let_it_be(:group_project) { create(:project, :in_subgroup) }
 
     it_behaves_like 'checks parent group feature flag' do
-      let(:feature_flag_method) { :work_items_mvc_feature_flag_enabled? }
-      let(:feature_flag) { :work_items_mvc }
+      let(:feature_flag_method) { :work_items_beta_feature_flag_enabled? }
+      let(:feature_flag) { :work_items_beta }
       let(:subject_project) { group_project }
     end
   end

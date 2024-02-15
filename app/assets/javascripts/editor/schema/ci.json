@@ -91,17 +91,7 @@
         "deploy"
       ],
       "items": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        ]
+        "type": "string"
       },
       "uniqueItems": true,
       "minItems": 1

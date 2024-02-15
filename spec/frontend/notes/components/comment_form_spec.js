@@ -277,12 +277,14 @@ describe('issue_comment_form component', () => {
         expect(errorAlerts[1].text()).toBe(commandErrors[2]);
       });
 
-      it('should toggle issue state when no note', async () => {
+      it('should toggle issue state when no note', () => {
         mountComponent({ mountFunction: mount });
-        jest.spyOn(eventHub, '$emit');
-        expect(eventHub.$emit).not.toHaveBeenCalledWith('toggle.issuable.state');
-        await findCloseReopenButton().trigger('click');
-        expect(eventHub.$emit).toHaveBeenCalledWith('toggle.issuable.state');
+
+        jest.spyOn(wrapper.vm, 'toggleIssueState');
+
+        findCloseReopenButton().trigger('click');
+
+        expect(wrapper.vm.toggleIssueState).toHaveBeenCalled();
       });
 
       it('should disable action button while submitting', async () => {
@@ -519,28 +521,34 @@ describe('issue_comment_form component', () => {
           ${'epic'}          | ${'Epic'}
         `('when $type', ({ type, noteableType }) => {
           describe('when open', () => {
-            it(`makes an API call to close it`, () => {
-              jest.spyOn(axios, 'put').mockResolvedValue({ data: {} });
+            it(`makes an API call to open it`, () => {
               mountComponent({
                 noteableType,
                 noteableData: { ...noteableDataMock, state: STATUS_OPEN },
                 mountFunction: mount,
               });
-              expect(axios.put).not.toHaveBeenCalledWith();
+
+              jest.spyOn(wrapper.vm, 'closeIssuable').mockResolvedValue();
+
               findCloseReopenButton().trigger('click');
-              expect(axios.put).toHaveBeenCalledWith(notesDataMock.closePath);
+
+              expect(wrapper.vm.closeIssuable).toHaveBeenCalled();
             });
 
             it(`shows an error when the API call fails`, async () => {
-              jest.spyOn(axios, 'put').mockRejectedValue();
               mountComponent({
                 noteableType,
                 noteableData: { ...noteableDataMock, state: STATUS_OPEN },
                 mountFunction: mount,
               });
+
+              jest.spyOn(wrapper.vm, 'closeIssuable').mockRejectedValue();
+
               await findCloseReopenButton().trigger('click');
+
               await nextTick();
               await nextTick();
+
               expect(createAlert).toHaveBeenCalledWith({
                 message: `Something went wrong while closing the ${type}. Please try again later.`,
               });
@@ -549,28 +557,31 @@ describe('issue_comment_form component', () => {
 
           describe('when closed', () => {
             it('makes an API call to close it', () => {
-              jest.spyOn(axios, 'put').mockResolvedValue({ data: {} });
               mountComponent({
                 noteableType,
                 noteableData: { ...noteableDataMock, state: STATUS_CLOSED },
                 mountFunction: mount,
               });
 
-              expect(findCloseReopenButton().text()).toBe(`Reopen ${type}`);
-              expect(axios.put).not.toHaveBeenCalled();
+              jest.spyOn(wrapper.vm, 'reopenIssuable').mockResolvedValue();
+
               findCloseReopenButton().trigger('click');
-              expect(axios.put).toHaveBeenCalledWith(notesDataMock.reopenPath);
+
+              expect(wrapper.vm.reopenIssuable).toHaveBeenCalled();
             });
           });
 
           it(`shows an error when the API call fails`, async () => {
-            jest.spyOn(axios, 'put').mockRejectedValue();
             mountComponent({
               noteableType,
               noteableData: { ...noteableDataMock, state: STATUS_CLOSED },
               mountFunction: mount,
             });
+
+            jest.spyOn(wrapper.vm, 'reopenIssuable').mockRejectedValue();
+
             await findCloseReopenButton().trigger('click');
+
             await nextTick();
             await nextTick();
 
@@ -581,15 +592,17 @@ describe('issue_comment_form component', () => {
         });
 
         it('when merge request, should update MR count', async () => {
-          jest.spyOn(axios, 'put').mockResolvedValue({ data: {} });
           mountComponent({
             noteableType: constants.MERGE_REQUEST_NOTEABLE_TYPE,
             mountFunction: mount,
           });
-          await findCloseReopenButton().trigger('click');
-          await waitForPromises();
 
-          expect(axios.put).toHaveBeenCalledWith(notesDataMock.closePath);
+          jest.spyOn(wrapper.vm, 'closeIssuable').mockResolvedValue();
+
+          await findCloseReopenButton().trigger('click');
+
+          await nextTick();
+
           expect(fetchUserCounts).toHaveBeenCalled();
         });
       });

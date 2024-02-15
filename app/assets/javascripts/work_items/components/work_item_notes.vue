@@ -129,12 +129,11 @@ export default {
       return this.sortOrder === DESC;
     },
     markdownPreviewPath() {
-      const { fullPath, isGroup, workItemIid: iid } = this;
-      return markdownPreviewPath({ fullPath, iid, isGroup });
+      return markdownPreviewPath(this.fullPath, this.workItemIid);
     },
     autocompleteDataSources() {
       const { fullPath, isGroup, workItemIid: iid } = this;
-      return autocompleteDataSources({ fullPath, iid, isGroup });
+      return autocompleteDataSources({ fullPath, isGroup, iid });
     },
     workItemCommentFormProps() {
       return {

@@ -423,8 +423,6 @@ In this example:
 
 ### `stages`
 
-> - Support for nested array of strings [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/439451) in GitLab 16.9.
-
 Use `stages` to define stages that contain groups of jobs. Use [`stage`](#stage)
 in a job to configure the job to run in a specific stage.
 
@@ -471,7 +469,7 @@ start. Jobs in the current stage are not stopped and continue to run.
 
 - If a job does not specify a [`stage`](#stage), the job is assigned the `test` stage.
 - If a stage is defined but no jobs use it, the stage is not visible in the pipeline,
-  which can help [compliance pipeline configurations](../../user/group/compliance_pipelines.md):
+  which can help [compliance pipeline configurations](../../user/group/compliance_frameworks.md#compliance-pipelines):
   - Stages can be defined in the compliance configuration but remain hidden if not used.
   - The defined stages become visible when developers use them in job definitions.
 
@@ -1322,11 +1320,7 @@ test:
 
 **Additional details**:
 
-- Artifacts are saved, but do not display in the UI if the `artifacts:paths` values:
-  - Use [CI/CD variables](../variables/index.md).
-  - Define a directory, but do not end with `/`. For example, `directory/` works with `artifacts:expose_as`,
-    but `directory` does not.
-  - Start with `./`. For example, `file` works with `artifacts:expose_as`, but `./file` does not.
+- If `artifacts:paths` uses [CI/CD variables](../variables/index.md), the artifacts do not display in the UI.
 - A maximum of 10 job artifacts per merge request can be exposed.
 - Glob patterns are unsupported.
 - If a directory is specified and there is more than one file in the directory,
@@ -2498,7 +2492,7 @@ JWTs created this way support OIDC authentication. The required `aud` sub-keywor
 job_with_id_tokens:
   id_tokens:
     ID_TOKEN_1:
-      aud: https://vault.example.com
+      aud: https://gitlab.com
     ID_TOKEN_2:
       aud:
         - https://gcp.com
@@ -2506,9 +2500,8 @@ job_with_id_tokens:
     SIGSTORE_ID_TOKEN:
       aud: sigstore
   script:
-    - command_to_authenticate_with_vault $ID_TOKEN_1
+    - command_to_authenticate_with_gitlab $ID_TOKEN_1
     - command_to_authenticate_with_aws $ID_TOKEN_2
-    - command_to_authenticate_with_gcp $ID_TOKEN_2
 ```
 
 **Related topics**:
@@ -2568,10 +2561,8 @@ The name of the Docker image that the job runs in. Similar to [`image`](#image) 
 **Example of `image:name`**:
 
 ```yaml
-test-job:
-  image:
-    name: "registry.example.com/my/image:latest"
-  script: echo "Hello world"
+image:
+  name: "registry.example.com/my/image:latest"
 ```
 
 **Related topics**:
@@ -2596,11 +2587,9 @@ where each shell token is a separate string in the array.
 **Example of `image:entrypoint`**:
 
 ```yaml
-test-job:
-  image:
-    name: super/sql:experimental
-    entrypoint: [""]
-  script: echo "Hello world"
+image:
+  name: super/sql:experimental
+  entrypoint: [""]
 ```
 
 **Related topics**:
@@ -4037,7 +4026,7 @@ docker build:
 
 **Related topics**:
 
-- [Jobs or pipelines can run unexpectedly when using `rules: changes`](../jobs/job_troubleshooting.md#jobs-or-pipelines-run-unexpectedly-when-using-changes).
+- [Jobs or pipelines can run unexpectedly when using `rules: changes`](../jobs/job_control.md#jobs-or-pipelines-run-unexpectedly-when-using-changes).
 
 ##### `rules:changes:paths`
 
@@ -5534,7 +5523,7 @@ docker build:
 - [`only: changes` and `except: changes` examples](../jobs/job_control.md#onlychanges--exceptchanges-examples).
 - If you use `changes` with [only allow merge requests to be merged if the pipeline succeeds](../../user/project/merge_requests/merge_when_pipeline_succeeds.md#require-a-successful-pipeline-for-merge),
   you should [also use `only:merge_requests`](../jobs/job_control.md#use-onlychanges-with-merge-request-pipelines).
-- [Jobs or pipelines can run unexpectedly when using `only: changes`](../jobs/job_troubleshooting.md#jobs-or-pipelines-run-unexpectedly-when-using-changes).
+- [Jobs or pipelines can run unexpectedly when using `only: changes`](../jobs/job_control.md#jobs-or-pipelines-run-unexpectedly-when-using-changes).
 
 #### `only:kubernetes` / `except:kubernetes`
 

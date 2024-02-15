@@ -72,6 +72,7 @@ module Gitlab
 
       # Initialize gon.features with any flags that should be
       # made globally available to the frontend
+      push_frontend_feature_flag(:usage_data_api, type: :ops)
       push_frontend_feature_flag(:security_auto_fix)
       push_frontend_feature_flag(:source_editor_toolbar)
       push_frontend_feature_flag(:vscode_web_ide, current_user)
@@ -108,12 +109,6 @@ module Gitlab
     # enabled - Boolean to be pushed directly to the frontend. Should be fetched by checking a feature flag.
     def push_force_frontend_feature_flag(name, enabled)
       push_to_gon_attributes(:features, name, !!enabled)
-    end
-
-    def push_namespace_setting(key, object)
-      return unless object&.namespace_settings.respond_to?(key)
-
-      gon.push({ key => object.namespace_settings.public_send(key) }) # rubocop:disable GitlabSecurity/PublicSend
     end
 
     def push_to_gon_attributes(key, name, enabled)

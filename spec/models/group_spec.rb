@@ -3260,8 +3260,8 @@ RSpec.describe Group, feature_category: :groups_and_projects do
   end
 
   describe '#crm_enabled?' do
-    it 'returns true where no crm_settings exist' do
-      expect(group.crm_enabled?).to be_truthy
+    it 'returns false where no crm_settings exist' do
+      expect(group.crm_enabled?).to be_falsey
     end
 
     it 'returns false where crm_settings.state is disabled' do
@@ -3277,7 +3277,7 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     end
 
     it 'returns true where crm_settings.state is enabled for subgroup' do
-      subgroup = create(:group, parent: group)
+      subgroup = create(:group, :crm_enabled, parent: group)
 
       expect(subgroup.crm_enabled?).to be_truthy
     end
@@ -3621,10 +3621,10 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     end
   end
 
-  describe '#work_items_mvc_feature_flag_enabled?' do
+  describe '#work_items_beta_feature_flag_enabled?' do
     it_behaves_like 'checks self and root ancestor feature flag' do
-      let(:feature_flag) { :work_items_mvc }
-      let(:feature_flag_method) { :work_items_mvc_feature_flag_enabled? }
+      let(:feature_flag) { :work_items_beta }
+      let(:feature_flag_method) { :work_items_beta_feature_flag_enabled? }
     end
   end
 

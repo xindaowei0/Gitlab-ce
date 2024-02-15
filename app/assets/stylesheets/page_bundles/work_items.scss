@@ -161,7 +161,7 @@ $work-item-overview-gap-width: 2rem;
     margin-top: 0;
     grid-row-start: 1;
     grid-column-start: 2;
-    grid-row-end: 50;
+    grid-row-end: 4;
 
     &.is-modal {
       .work-item-attributes-wrapper {
@@ -177,7 +177,6 @@ $work-item-overview-gap-width: 2rem;
       top: calc(#{$calc-application-header-height} + #{$work-item-sticky-header-height});
       height: calc(#{$calc-application-viewport-height} - #{$work-item-sticky-header-height});
       margin-bottom: calc(#{$content-wrapper-padding} * -1);
-      padding-inline: 0.5rem;
       position: sticky;
       overflow-y: auto;
       overflow-x: hidden;
