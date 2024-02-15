@@ -13805,6 +13805,9 @@ msgstr ""
 msgid "ContributionAnalytics|Contributions per group member"
 msgstr ""
 
+msgid "ContributionAnalytics|Data source"
+msgstr ""
+
 msgid "ContributionAnalytics|Failed to load the contribution stats"
 msgstr ""
 
@@ -13850,6 +13853,9 @@ msgstr ""
 msgid "ContributionAnalytics|Pushed"
 msgstr ""
 
+msgid "ContributionAnalytics|The data on this page comes from our analytical database (ClickHouse) which ingests data with a few minutes of delay. %{link_start}Learn more%{link_end}."
+msgstr ""
+
 msgid "ContributionAnalytics|The given date range is larger than %{number_of_days} days"
 msgstr ""
 
@@ -13860,6 +13866,9 @@ msgid "ContributionAnalytics|There is too much data to calculate. Try lowering t
 msgstr ""
 
 msgid "ContributionAnalytics|Total Contributions"
+msgstr ""
+
+msgid "ContributionAnalytics|Using ClickHouse"
 msgstr ""
 
 msgid "ContributionEvent|Accepted merge request %{targetLink} in %{resourceParentLink}."
@@ -19364,6 +19373,9 @@ msgstr ""
 msgid "Environments|Kubernetes namespace (optional)"
 msgstr ""
 
+msgid "Environments|Kubernetes overview"
+msgstr ""
+
 msgid "Environments|Kustomizations"
 msgstr ""
 
@@ -19499,10 +19511,16 @@ msgstr ""
 msgid "Environment|Forbidden to access the cluster agent from this environment."
 msgstr ""
 
+msgid "Environment|Get started"
+msgstr ""
+
 msgid "Environment|Healthy"
 msgstr ""
 
 msgid "Environment|Kubernetes overview"
+msgstr ""
+
+msgid "Environment|No Kubernetes clusters configured"
 msgstr ""
 
 msgid "Environment|Pods"
@@ -19524,6 +19542,9 @@ msgid "Environment|Stalled"
 msgstr ""
 
 msgid "Environment|Sync status"
+msgstr ""
+
+msgid "Environment|There are no Kubernetes cluster connections configured for this environment. Connect a cluster to add the status of your workloads, resources, and the Flux reconciliation state to the dashboard. %{linkStart}Learn more about Kubernetes integration.%{linkEnd}"
 msgstr ""
 
 msgid "Environment|There was an error connecting to the cluster agent."
