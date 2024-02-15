@@ -2,7 +2,7 @@ import { shallowMount } from '@vue/test-utils';
 import { GlTruncate } from '@gitlab/ui';
 
 import timezoneMock from 'timezone-mock';
-import { getTimeago } from '~/lib/utils/datetime_utility';
+import { getTimeago, timeagoLanguageCode } from '~/lib/utils/datetime_utility';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import { DATE_ONLY_FORMAT } from '~/lib/utils/datetime/locale_dateformat';
 
@@ -10,7 +10,7 @@ describe('Time ago with tooltip component', () => {
   let vm;
 
   const timestamp = '2017-05-08T14:57:39.781Z';
-  const timeAgoTimestamp = getTimeago().format(timestamp);
+  const timeAgoTimestamp = getTimeago().format(timestamp, timeagoLanguageCode);
 
   const defaultProps = {
     time: timestamp,

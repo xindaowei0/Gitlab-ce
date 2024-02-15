@@ -57,8 +57,8 @@ const memoizedLocale = () => {
     () => [s__('Timeago|%s weeks ago'), s__('Timeago|in %s weeks')],
     () => [s__('Timeago|1 month ago'), s__('Timeago|in 1 month')],
     () => [s__('Timeago|%s months ago'), s__('Timeago|in %s months')],
-    () => [s__('Timeago|1 year ago'), s__('Timeago|in 1 year')],
-    () => [s__('Timeago|%s years ago'), s__('Timeago|in %s years')],
+    () => [s__('Timeago|over 1 year ago'), s__('Timeago|in 1 year')],
+    () => [s__('Timeago|over %s years ago'), s__('Timeago|in %s years')],
   ];
 
   return (number, index) => {

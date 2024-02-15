@@ -230,7 +230,7 @@ describe('JobArtifactsTable component', () => {
     });
 
     it('shows the created time', () => {
-      expect(findCreated().text()).toBe('5 years ago');
+      expect(findCreated().text()).toBe('over 5 years ago');
     });
 
     describe('row expansion', () => {

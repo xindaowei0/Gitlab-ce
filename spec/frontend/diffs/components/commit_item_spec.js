@@ -4,7 +4,7 @@ import getDiffWithCommit from 'test_fixtures/merge_request_diffs/with_commit.jso
 import { TEST_HOST } from 'helpers/test_constants';
 import { trimText } from 'helpers/text_helper';
 import Component from '~/diffs/components/commit_item.vue';
-import { getTimeago } from '~/lib/utils/datetime_utility';
+import { getTimeago, timeagoLanguageCode } from '~/lib/utils/datetime_utility';
 import CommitPipelineStatus from '~/projects/tree/components/commit_pipeline_status.vue';
 
 const TEST_AUTHOR_NAME = 'test';
@@ -88,7 +88,7 @@ describe('diffs/components/commit_item', () => {
       const committerElement = getCommitterElement();
       const nameElement = committerElement.find('a');
 
-      const expectTimeText = timeago.format(commit.authored_date);
+      const expectTimeText = timeago.format(commit.authored_date, timeagoLanguageCode);
       const expectedText = `${commit.author.name} authored ${expectTimeText}`;
 
       expect(trimText(committerElement.text())).toEqual(expectedText);

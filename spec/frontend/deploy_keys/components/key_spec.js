@@ -10,7 +10,7 @@ import waitForPromises from 'helpers/wait_for_promises';
 import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
 import key from '~/deploy_keys/components/key.vue';
 import ActionBtn from '~/deploy_keys/components/action_btn.vue';
-import { getTimeago, localeDateFormat } from '~/lib/utils/datetime_utility';
+import { getTimeago, timeagoLanguageCode, localeDateFormat } from '~/lib/utils/datetime_utility';
 
 jest.mock('~/alert');
 
@@ -64,7 +64,7 @@ describe('Deploy keys key', () => {
       await createComponent({ deployKey });
 
       expect(findTextAndTrim('.key-created-at')).toBe(
-        `${getTimeago().format(deployKey.createdAt)}`,
+        `${getTimeago().format(deployKey.createdAt, timeagoLanguageCode)}`,
       );
     });
 

@@ -2,7 +2,7 @@ import { GlPopover } from '@gitlab/ui';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import { trimText } from 'helpers/text_helper';
 import ArtifactsBlock from '~/ci/job_details/components/sidebar/artifacts_block.vue';
-import { getTimeago } from '~/lib/utils/datetime_utility';
+import { getTimeago, timeagoLanguageCode } from '~/lib/utils/datetime_utility';
 
 describe('Artifacts block', () => {
   let wrapper;
@@ -25,7 +25,7 @@ describe('Artifacts block', () => {
 
   const expireAt = '2018-08-14T09:38:49.157Z';
   const timeago = getTimeago();
-  const formattedDate = timeago.format(expireAt);
+  const formattedDate = timeago.format(expireAt, timeagoLanguageCode);
   const lockedText =
     'These artifacts are the latest. They will not be deleted (even if expired) until newer artifacts are available.';
 

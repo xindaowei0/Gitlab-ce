@@ -53,7 +53,7 @@ describe('Release block footer', () => {
     describe.each`
       dateType           | dateFlag          | expectedInfoStringPrefix | expectedDateString
       ${'empty'}         | ${undefined}      | ${null}                  | ${null}
-      ${'in the past'}   | ${dateAt}         | ${null}                  | ${'1 year ago'}
+      ${'in the past'}   | ${dateAt}         | ${null}                  | ${'over 1 year ago'}
       ${'in the future'} | ${mockFutureDate} | ${'Will be'}             | ${'in 1 month'}
     `(
       'with date set to $dateType',

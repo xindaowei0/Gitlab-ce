@@ -1,6 +1,6 @@
 import { GlLink } from '@gitlab/ui';
 import { mount } from '@vue/test-utils';
-import { getTimeago } from '~/lib/utils/datetime_utility';
+import { getTimeago, timeagoLanguageCode } from '~/lib/utils/datetime_utility';
 import Edited from '~/issues/show/components/edited.vue';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 
@@ -76,7 +76,9 @@ describe('Edited component', () => {
       updatedByPath: '/some_user',
     });
 
-    expect(formatText(wrapper.text())).toBe(`Edited ${timeago.format(updatedAt)} by Some User`);
+    expect(formatText(wrapper.text())).toBe(
+      `Edited ${timeago.format(updatedAt, timeagoLanguageCode)} by Some User`,
+    );
     expect(findAuthorLink().attributes('href')).toBe('/some_user');
     expect(findTimeAgoTooltip().exists()).toBe(true);
   });
@@ -86,7 +88,9 @@ describe('Edited component', () => {
       updatedAt,
     });
 
-    expect(formatText(wrapper.text())).toBe(`Edited ${timeago.format(updatedAt)}`);
+    expect(formatText(wrapper.text())).toBe(
+      `Edited ${timeago.format(updatedAt, timeagoLanguageCode)}`,
+    );
     expect(findAuthorLink().exists()).toBe(false);
     expect(findTimeAgoTooltip().exists()).toBe(true);
   });
