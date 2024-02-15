@@ -2,6 +2,8 @@
 import { GlLoadingIcon, GlBadge, GlPopover, GlSprintf, GlLink } from '@gitlab/ui';
 import { s__ } from '~/locale';
 import {
+  CLUSTER_HEALTH_SUCCESS,
+  CLUSTER_HEALTH_ERROR,
   HEALTH_BADGES,
   SYNC_STATUS_BADGES,
   STATUS_TRUE,
@@ -10,9 +12,9 @@ import {
   REASON_PROGRESSING,
   HELM_RELEASES_RESOURCE_TYPE,
   KUSTOMIZATIONS_RESOURCE_TYPE,
-} from '../constants';
-import fluxKustomizationStatusQuery from '../graphql/queries/flux_kustomization_status.query.graphql';
-import fluxHelmReleaseStatusQuery from '../graphql/queries/flux_helm_release_status.query.graphql';
+} from '~/environments/constants';
+import fluxKustomizationStatusQuery from '~/environments/graphql/queries/flux_kustomization_status.query.graphql';
+import fluxHelmReleaseStatusQuery from '~/environments/graphql/queries/flux_helm_release_status.query.graphql';
 
 export default {
   components: {
@@ -28,7 +30,7 @@ export default {
       type: String,
       default: '',
       validator(val) {
-        return ['error', 'success', ''].includes(val);
+        return [CLUSTER_HEALTH_ERROR, CLUSTER_HEALTH_SUCCESS, ''].includes(val);
       },
     },
     configuration: {
