@@ -1321,10 +1321,9 @@
   resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.83.0.tgz#5d6799e5fe3fb564b7e4190d90876469bd1608ba"
   integrity sha512-881f6OsxREgBXYn9fkg+XGweBFbrGdrssrIzFIZFSG95GF/K+HILw1mXZ9nq7C5Xb5JDWPKJGYnKuHw5vvWm5Q==
 
-"@gitlab/ui@^74.6.0":
+"@gitlab/ui@https://gitlab.com/gitlab-org/gitlab-ui/-/jobs/6178005846/artifacts/raw/gitlab-ui.labels-reduce-variants.tgz":
   version "74.6.0"
-  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-74.6.0.tgz#187b76e9e153365ce15a3d8d7bb6eae7f5209978"
-  integrity sha512-a9hTrqg+1wbZYrNZs0AX1F6mPGRdPBhh6pebzP/KAGRUqlQ5o6mOE8WVBbEy2DCMhEAnvmFSdramP4aD4WKzvg==
+  resolved "https://gitlab.com/gitlab-org/gitlab-ui/-/jobs/6178005846/artifacts/raw/gitlab-ui.labels-reduce-variants.tgz#93a5b30b1ff773a076481b5bab7eb533404a4dad"
   dependencies:
     "@floating-ui/dom" "1.4.3"
     bootstrap-vue "2.23.1"
