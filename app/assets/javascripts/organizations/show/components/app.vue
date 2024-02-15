@@ -16,6 +16,10 @@ export default {
       type: String,
       required: true,
     },
+    usersOrganizationPath: {
+      type: String,
+      required: true,
+    },
     associationCounts: {
       type: Object,
       required: true,
@@ -31,6 +35,7 @@ export default {
     <association-counts
       :association-counts="associationCounts"
       :groups-and-projects-organization-path="groupsAndProjectsOrganizationPath"
+      :users-organization-path="usersOrganizationPath"
     />
     <groups-and-projects
       :groups-and-projects-organization-path="groupsAndProjectsOrganizationPath"

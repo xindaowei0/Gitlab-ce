@@ -19,6 +19,7 @@ describe('OrganizationShowApp', () => {
       users: 6,
     },
     groupsAndProjectsOrganizationPath: '/-/organizations/default/groups_and_projects',
+    usersOrganizationPath: '/-/organizations/default/users',
   };
 
   const createComponent = () => {
@@ -51,6 +52,7 @@ describe('OrganizationShowApp', () => {
     expect(wrapper.findComponent(AssociationCount).props()).toEqual({
       associationCounts: defaultPropsData.associationCounts,
       groupsAndProjectsOrganizationPath: defaultPropsData.groupsAndProjectsOrganizationPath,
+      usersOrganizationPath: defaultPropsData.usersOrganizationPath,
     });
   });
 });
