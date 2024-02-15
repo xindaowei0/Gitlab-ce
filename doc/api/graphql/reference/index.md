@@ -16473,6 +16473,7 @@ Options for runner Google Cloud provisioning.
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
+| <a id="cirunnergooglecloudprovisioningoptionsnewprojectsetupinstructionshtml"></a>`newProjectSetupInstructionsHtml` | [`String`](#string) | Instructions for setting up a new Google Cloud project. |
 | <a id="cirunnergooglecloudprovisioningoptionsregions"></a>`regions` | [`CiRunnerCloudProvisioningRegionConnection`](#cirunnercloudprovisioningregionconnection) | Regions available for provisioning a runner. (see [Connections](#connections)) |
 
 #### Fields with arguments
