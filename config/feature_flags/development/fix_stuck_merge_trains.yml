@@ -1,0 +1,8 @@
+---
+name: fix_stuck_merge_trains
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/126272
+rollout_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/418917
+milestone: '16.6'
+type: development
+group: group::pipeline execution
+default_enabled: false
