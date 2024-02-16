@@ -4079,10 +4079,6 @@ CREATE TABLE application_settings (
     enable_member_promotion_management boolean DEFAULT false NOT NULL,
     lock_math_rendering_limits_enabled boolean DEFAULT false NOT NULL,
     security_approval_policies_limit integer DEFAULT 5 NOT NULL,
-    encrypted_arkose_labs_client_xid bytea,
-    encrypted_arkose_labs_client_xid_iv bytea,
-    encrypted_arkose_labs_client_secret bytea,
-    encrypted_arkose_labs_client_secret_iv bytea,
     CONSTRAINT app_settings_container_reg_cleanup_tags_max_list_size_positive CHECK ((container_registry_cleanup_tags_service_max_list_size >= 0)),
     CONSTRAINT app_settings_container_registry_pre_import_tags_rate_positive CHECK ((container_registry_pre_import_tags_rate >= (0)::numeric)),
     CONSTRAINT app_settings_dep_proxy_ttl_policies_worker_capacity_positive CHECK ((dependency_proxy_ttl_group_policy_worker_capacity >= 0)),
@@ -5516,12 +5512,7 @@ CREATE TABLE catalog_resource_versions (
     catalog_resource_id bigint NOT NULL,
     project_id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
-    released_at timestamp with time zone DEFAULT '1970-01-01 00:00:00+00'::timestamp with time zone NOT NULL,
-    semver_major integer,
-    semver_minor integer,
-    semver_patch integer,
-    semver_prerelease text,
-    CONSTRAINT check_701bdce47b CHECK ((char_length(semver_prerelease) <= 255))
+    released_at timestamp with time zone DEFAULT '1970-01-01 00:00:00+00'::timestamp with time zone NOT NULL
 );
 
 CREATE SEQUENCE catalog_resource_versions_id_seq
@@ -12716,7 +12707,9 @@ CREATE TABLE packages_protection_rules (
     push_protected_up_to_access_level smallint NOT NULL,
     package_type smallint NOT NULL,
     package_name_pattern text NOT NULL,
-    CONSTRAINT check_d2d75d206d CHECK ((char_length(package_name_pattern) <= 255))
+    package_name_pattern_ilike_query text,
+    CONSTRAINT check_d2d75d206d CHECK ((char_length(package_name_pattern) <= 255)),
+    CONSTRAINT check_ff47b09794 CHECK ((char_length(package_name_pattern_ilike_query) <= 255))
 );
 
 CREATE SEQUENCE packages_protection_rules_id_seq
@@ -16928,8 +16921,7 @@ CREATE TABLE vulnerabilities (
     present_on_default_branch boolean DEFAULT true NOT NULL,
     detected_at timestamp with time zone DEFAULT now(),
     finding_id bigint,
-    cvss jsonb DEFAULT '[]'::jsonb,
-    CONSTRAINT check_4d8a873f1f CHECK ((finding_id IS NOT NULL))
+    cvss jsonb DEFAULT '[]'::jsonb
 );
 
 CREATE SEQUENCE vulnerabilities_id_seq
@@ -26098,6 +26090,8 @@ CREATE UNIQUE INDEX index_personal_access_tokens_on_token_digest ON personal_acc
 CREATE INDEX index_personal_access_tokens_on_user_id ON personal_access_tokens USING btree (user_id);
 
 CREATE INDEX index_pipeline_metadata_on_name_text_pattern_pipeline_id ON ci_pipeline_metadata USING btree (name text_pattern_ops, pipeline_id);
+
+CREATE INDEX index_pipeline_metadata_on_pipeline_id_name_text_pattern ON ci_pipeline_metadata USING btree (pipeline_id, name text_pattern_ops);
 
 CREATE UNIQUE INDEX p_ci_pipeline_variables_pipeline_id_key_partition_id_idx ON ONLY p_ci_pipeline_variables USING btree (pipeline_id, key, partition_id);
 
