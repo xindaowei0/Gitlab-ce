@@ -46,8 +46,7 @@ RSpec.describe Gitlab::BitbucketImport::Importers::LfsObjectsImporter, feature_c
         end
 
         expect(Gitlab::BitbucketImport::ImportLfsObjectWorker).to receive(:perform_in)
-          .with(an_instance_of(Float), project.id,
-            lfs_attributes.stringify_keys, start_with(Gitlab::JobWaiter::KEY_PREFIX))
+          .with(1.second, project.id, lfs_attributes.stringify_keys, start_with(Gitlab::JobWaiter::KEY_PREFIX))
 
         waiter = importer.execute
 

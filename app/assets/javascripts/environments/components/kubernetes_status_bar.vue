@@ -2,8 +2,6 @@
 import { GlLoadingIcon, GlBadge, GlPopover, GlSprintf, GlLink } from '@gitlab/ui';
 import { s__ } from '~/locale';
 import {
-  CLUSTER_HEALTH_SUCCESS,
-  CLUSTER_HEALTH_ERROR,
   HEALTH_BADGES,
   SYNC_STATUS_BADGES,
   STATUS_TRUE,
@@ -30,7 +28,7 @@ export default {
       type: String,
       default: '',
       validator(val) {
-        return [CLUSTER_HEALTH_ERROR, CLUSTER_HEALTH_SUCCESS, ''].includes(val);
+        return ['error', 'success', ''].includes(val);
       },
     },
     configuration: {
@@ -183,12 +181,8 @@ export default {
     <div :class="$options.badgeContainerClasses">
       <span class="gl-mr-3">{{ $options.i18n.healthLabel }}</span>
       <gl-loading-icon v-if="!clusterHealthStatus" size="sm" inline />
-      <gl-badge
-        v-else-if="healthBadge"
-        :icon="healthBadge.icon"
-        :variant="healthBadge.variant"
-        data-testid="health-badge"
-        >{{ healthBadge.text }}
+      <gl-badge v-else-if="healthBadge" :variant="healthBadge.variant" data-testid="health-badge">
+        {{ healthBadge.text }}
       </gl-badge>
     </div>
 

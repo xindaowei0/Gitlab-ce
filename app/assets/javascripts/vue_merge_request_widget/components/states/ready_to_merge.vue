@@ -65,7 +65,7 @@ export default {
       },
       manual: true,
       result({ data }) {
-        if (!data?.project?.mergeRequest) {
+        if (!data.project) {
           return;
         }
 

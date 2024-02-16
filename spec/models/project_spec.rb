@@ -3130,6 +3130,22 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
               object_format: 'sha256'
             )
           end
+
+          context 'when feature flag "store_object_format" is disabled' do
+            before do
+              stub_feature_flags(store_object_format: false)
+            end
+
+            it 'tracks a SHA1 object format' do
+              project.track_project_repository
+
+              expect(project.project_repository).to have_attributes(
+                disk_path: project.disk_path,
+                shard_name: project.repository_storage,
+                object_format: 'sha1'
+              )
+            end
+          end
         end
       end
 
@@ -6736,7 +6752,26 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
   describe '#disabled_integrations' do
     subject { build(:project).disabled_integrations }
 
-    it { is_expected.to include('zentao') }
+    it { is_expected.to include('gitlab_slack_application') }
+    it { is_expected.not_to include('slack_slash_commands') }
+
+    context 'when slack_app_enabled setting is enabled' do
+      before do
+        stub_application_setting(slack_app_enabled: true)
+      end
+
+      it { is_expected.to include('slack_slash_commands') }
+      it { is_expected.not_to include('gitlab_slack_application') }
+    end
+
+    context 'when Rails.env.development?' do
+      before do
+        allow(Rails.env).to receive(:development?).and_return(true)
+      end
+
+      it { is_expected.not_to include('slack_slash_commands') }
+      it { is_expected.not_to include('gitlab_slack_application') }
+    end
   end
 
   describe '#find_or_initialize_integration' do

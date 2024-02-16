@@ -113,20 +113,6 @@ const sassLoaderOptions = {
   importer: sassSmartImporter,
 };
 
-// Some dependencies need to be transpiled for webpack to be happy
-const transpileDependencyConfig = {
-  loader: 'babel-loader',
-  options: {
-    presets: [['@babel/preset-env', { targets: { esmodules: true } }]],
-    plugins: [
-      // See: https://gitlab.com/gitlab-org/gitlab/-/issues/336216
-      '@babel/plugin-proposal-optional-chaining',
-      // See: https://gitlab.com/gitlab-org/gitlab/-/issues/336216
-      '@babel/plugin-proposal-nullish-coalescing-operator',
-    ],
-  },
-};
-
 module.exports = function storybookWebpackConfig({ config }) {
   // Add any missing extensions from the main GitLab webpack config
   config.resolve.extensions = Array.from(
@@ -164,10 +150,6 @@ module.exports = function storybookWebpackConfig({ config }) {
       options: {
         esModule: false,
       },
-    },
-    {
-      test: /marked\/.*\.js?$/,
-      use: transpileDependencyConfig,
     },
   ];
 

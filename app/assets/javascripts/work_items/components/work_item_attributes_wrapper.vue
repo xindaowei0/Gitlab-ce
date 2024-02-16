@@ -11,7 +11,6 @@ import {
   WIDGET_TYPE_PARTICIPANTS,
   WIDGET_TYPE_PROGRESS,
   WIDGET_TYPE_START_AND_DUE_DATE,
-  WIDGET_TYPE_TIME_TRACKING,
   WIDGET_TYPE_WEIGHT,
   WIDGET_TYPE_COLOR,
   WORK_ITEM_TYPE_VALUE_KEY_RESULT,
@@ -27,7 +26,6 @@ import WorkItemMilestoneInline from './work_item_milestone_inline.vue';
 import WorkItemMilestoneWithEdit from './work_item_milestone_with_edit.vue';
 import WorkItemParentInline from './work_item_parent_inline.vue';
 import WorkItemParent from './work_item_parent_with_edit.vue';
-import WorkItemTimeTracking from './work_item_time_tracking.vue';
 
 export default {
   components: {
@@ -41,7 +39,6 @@ export default {
     WorkItemDueDateWithEdit,
     WorkItemParent,
     WorkItemParentInline,
-    WorkItemTimeTracking,
     WorkItemWeightInline: () =>
       import('ee_component/work_items/components/work_item_weight_inline.vue'),
     WorkItemWeight: () =>
@@ -119,9 +116,6 @@ export default {
     workItemParent() {
       return this.isWidgetPresent(WIDGET_TYPE_HIERARCHY)?.parent;
     },
-    workItemTimeTracking() {
-      return this.isWidgetPresent(WIDGET_TYPE_TIME_TRACKING);
-    },
     workItemColor() {
       return this.isWidgetPresent(WIDGET_TYPE_COLOR);
     },
@@ -169,24 +163,22 @@ export default {
       :work-item-iid="workItem.iid"
       @error="$emit('error', $event)"
     />
-    <template v-if="workItemWeight">
-      <work-item-weight
+    <template v-if="workItemDueDate">
+      <work-item-due-date-with-edit
         v-if="glFeatures.workItemsMvc2"
-        class="gl-mb-5"
         :can-update="canUpdate"
-        :weight="workItemWeight.weight"
-        :work-item-id="workItem.id"
-        :work-item-iid="workItem.iid"
+        :due-date="workItemDueDate.dueDate"
+        :start-date="workItemDueDate.startDate"
         :work-item-type="workItemType"
+        :work-item="workItem"
         @error="$emit('error', $event)"
       />
-      <work-item-weight-inline
+      <work-item-due-date-inline
         v-else
-        class="gl-mb-5"
         :can-update="canUpdate"
-        :weight="workItemWeight.weight"
+        :due-date="workItemDueDate.dueDate"
+        :start-date="workItemDueDate.startDate"
         :work-item-id="workItem.id"
-        :work-item-iid="workItem.iid"
         :work-item-type="workItemType"
         @error="$emit('error', $event)"
       />
@@ -213,6 +205,37 @@ export default {
         @error="$emit('error', $event)"
       />
     </template>
+    <template v-if="workItemWeight">
+      <work-item-weight
+        v-if="glFeatures.workItemsMvc2"
+        class="gl-mb-5"
+        :can-update="canUpdate"
+        :weight="workItemWeight.weight"
+        :work-item-id="workItem.id"
+        :work-item-iid="workItem.iid"
+        :work-item-type="workItemType"
+        @error="$emit('error', $event)"
+      />
+      <work-item-weight-inline
+        v-else
+        class="gl-mb-5"
+        :can-update="canUpdate"
+        :weight="workItemWeight.weight"
+        :work-item-id="workItem.id"
+        :work-item-iid="workItem.iid"
+        :work-item-type="workItemType"
+        @error="$emit('error', $event)"
+      />
+    </template>
+    <work-item-progress
+      v-if="workItemProgress"
+      class="gl-mb-5"
+      :can-update="canUpdate"
+      :progress="workItemProgress.progress"
+      :work-item-id="workItem.id"
+      :work-item-type="workItemType"
+      @error="$emit('error', $event)"
+    />
     <template v-if="workItemIteration">
       <work-item-iteration
         v-if="glFeatures.workItemsMvc2"
@@ -237,35 +260,6 @@ export default {
         @error="$emit('error', $event)"
       />
     </template>
-    <template v-if="workItemDueDate">
-      <work-item-due-date-with-edit
-        v-if="glFeatures.workItemsMvc2"
-        :can-update="canUpdate"
-        :due-date="workItemDueDate.dueDate"
-        :start-date="workItemDueDate.startDate"
-        :work-item-type="workItemType"
-        :work-item="workItem"
-        @error="$emit('error', $event)"
-      />
-      <work-item-due-date-inline
-        v-else
-        :can-update="canUpdate"
-        :due-date="workItemDueDate.dueDate"
-        :start-date="workItemDueDate.startDate"
-        :work-item-id="workItem.id"
-        :work-item-type="workItemType"
-        @error="$emit('error', $event)"
-      />
-    </template>
-    <work-item-progress
-      v-if="workItemProgress"
-      class="gl-mb-5"
-      :can-update="canUpdate"
-      :progress="workItemProgress.progress"
-      :work-item-id="workItem.id"
-      :work-item-type="workItemType"
-      @error="$emit('error', $event)"
-    />
     <template v-if="workItemHealthStatus">
       <work-item-health-status
         v-if="glFeatures.workItemsMvc2"
@@ -291,7 +285,7 @@ export default {
     <template v-if="showWorkItemParent">
       <work-item-parent
         v-if="glFeatures.workItemsMvc2"
-        class="gl-mb-5 gl-pt-5 gl-border-t gl-border-gray-50"
+        class="gl-mb-5"
         :can-update="canUpdate"
         :work-item-id="workItem.id"
         :work-item-type="workItemType"
@@ -315,15 +309,9 @@ export default {
       :can-update="canUpdate"
       @error="$emit('error', $event)"
     />
-    <work-item-time-tracking
-      v-if="workItemTimeTracking && glFeatures.workItemsMvc2"
-      class="gl-mb-5"
-      :time-estimate="workItemTimeTracking.timeEstimate"
-      :total-time-spent="workItemTimeTracking.totalTimeSpent"
-    />
     <participants
       v-if="workItemParticipants && glFeatures.workItemsMvc"
-      class="gl-mb-5 gl-pt-5 gl-border-t gl-border-gray-50"
+      class="gl-mb-5"
       :number-of-less-participants="10"
       :participants="workItemParticipants.participants.nodes"
     />

@@ -257,7 +257,6 @@ class Group < Namespace
 
   scope :order_path_asc, -> { reorder(self.arel_table['path'].asc) }
   scope :order_path_desc, -> { reorder(self.arel_table['path'].desc) }
-  scope :in_organization, -> (organization) { where(organization: organization) }
 
   class << self
     def sort_by_attribute(method)
@@ -895,10 +894,6 @@ class Group < Namespace
 
   def usage_quotas_enabled?
     ::Feature.enabled?(:usage_quotas_for_all_editions, self) && root?
-  end
-
-  def supports_saved_replies?
-    false
   end
 
   # Check for enabled features, similar to `Project#feature_available?`

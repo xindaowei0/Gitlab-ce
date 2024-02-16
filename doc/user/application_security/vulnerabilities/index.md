@@ -44,9 +44,9 @@ GitLab can help you with a vulnerability by using a large language model to:
 - Help developers and security analysts to understand the vulnerability, how it could be exploited, and how to fix it.
 - Provide a suggested mitigation.
 
-### Vulnerability explanation
+### Explain a vulnerability
 
-Explain a vulnerability with GitLab Duo Vulnerability explanation. Use the explanation to better
+Explain a vulnerability with GitLab Duo Vulnerability summary. Use the explanation to better
 understand a vulnerability and its possible mitigation.
 
 Prerequisites:
@@ -184,6 +184,7 @@ vulnerability's action log.
 ## Create a GitLab issue for a vulnerability
 
 You can create a GitLab issue to track any action taken to resolve or mitigate a vulnerability.
+
 To create a GitLab issue for a vulnerability:
 
 1. On the left sidebar, select **Search or go to** and find your project.
@@ -191,7 +192,7 @@ To create a GitLab issue for a vulnerability:
 1. Select the vulnerability's description.
 1. Select **Create issue**.
 
-The issue is created in the GitLab project with information from the vulnerability report.
+A GitLab issue is created in the project with information from the vulnerability report.
 
 To create a Jira issue, see [Create a Jira issue for a vulnerability](../../../integration/jira/configure.md#create-a-jira-issue-for-a-vulnerability).
 

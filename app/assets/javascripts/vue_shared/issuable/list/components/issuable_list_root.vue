@@ -411,9 +411,6 @@ export default {
           <template #statistics>
             <slot name="statistics" :issuable="issuable"></slot>
           </template>
-          <template #pipeline-status>
-            <slot name="pipeline-status" :issuable="issuable"></slot>
-          </template>
         </issuable-item>
       </component>
       <div v-else-if="issuables.length > 0 && isGridView">
