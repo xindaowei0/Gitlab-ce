@@ -4,6 +4,7 @@ import VueApollo from 'vue-apollo';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 
+import { formType } from '~/boards/constants';
 import BoardTopBar from '~/boards/components/board_top_bar.vue';
 import BoardAddNewColumnTrigger from '~/boards/components/board_add_new_column_trigger.vue';
 import BoardsSelector from '~/boards/components/boards_selector.vue';
@@ -108,6 +109,12 @@ describe('BoardTopBar', () => {
     it('emits updateBoard when updateBoard is emitted by boards selector', () => {
       wrapper.findComponent(BoardsSelector).vm.$emit('updateBoard');
       expect(wrapper.emitted('updateBoard')).toHaveLength(1);
+    });
+
+    it('sets current form when showBoardModal is emitted by config toggle', async () => {
+      wrapper.findComponent(ConfigToggle).vm.$emit('showBoardModal', formType.edit);
+      await nextTick();
+      expect(wrapper.vm.currentForm).toEqual(formType.edit);
     });
   });
 
