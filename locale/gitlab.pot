@@ -8491,6 +8491,9 @@ msgstr ""
 msgid "Boards|New board"
 msgstr ""
 
+msgid "Boards|No cadence matches current iteration filter"
+msgstr ""
+
 msgid "Boards|Retrieving blocking %{issuableType}s"
 msgstr ""
 
@@ -26652,6 +26655,9 @@ msgid "Invalid input, please avoid emoji"
 msgstr ""
 
 msgid "Invalid login or password"
+msgstr ""
+
+msgid "Invalid name %{input} was given for this default stage, allowed names: %{names}"
 msgstr ""
 
 msgid "Invalid period"
