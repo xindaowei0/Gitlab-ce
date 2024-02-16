@@ -89,6 +89,22 @@ Returns [`AddOnPurchase`](#addonpurchase).
 | <a id="queryaddonpurchaseaddontype"></a>`addOnType` | [`GitlabSubscriptionsAddOnType!`](#gitlabsubscriptionsaddontype) | Type of add-on for the add-on purchase. |
 | <a id="queryaddonpurchasenamespaceid"></a>`namespaceId` | [`NamespaceID`](#namespaceid) | ID of namespace that the add-on was purchased for. |
 
+### `Query.aiAgent`
+
+Find AI Agents.
+
+NOTE:
+**Introduced** in 16.9.
+**Status**: Experiment.
+
+Returns [`AiAgent`](#aiagent).
+
+#### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="queryaiagentid"></a>`id` | [`AiAgentID!`](#aiagentid) | ID of the Agent. |
+
 ### `Query.aiMessages`
 
 Find GitLab Duo Chat messages.
@@ -14721,6 +14737,7 @@ An AI agent.
 | ---- | ---- | ----------- |
 | <a id="aiagentcreatedat"></a>`createdAt` | [`Time!`](#time) | Date of creation. |
 | <a id="aiagentid"></a>`id` | [`ID!`](#id) | ID of the agent. |
+| <a id="aiagentlatestversion"></a>`latestVersion` | [`AiAgentVersion`](#aiagentversion) | Latest version of the agent. |
 | <a id="aiagentname"></a>`name` | [`String!`](#string) | Name of the agent. |
 | <a id="aiagentrouteid"></a>`routeId` | [`Int!`](#int) | Route ID of the agent. |
 | <a id="aiagentversions"></a>`versions` | [`[AiAgentVersion!]`](#aiagentversion) | Versions of the agent. |
@@ -33147,6 +33164,12 @@ An example `AchievementsAchievementID` is: `"gid://gitlab/Achievements::Achievem
 A `AchievementsUserAchievementID` is a global ID. It is encoded as a string.
 
 An example `AchievementsUserAchievementID` is: `"gid://gitlab/Achievements::UserAchievement/1"`.
+
+### `AiAgentID`
+
+A `AiAgentID` is a global ID. It is encoded as a string.
+
+An example `AiAgentID` is: `"gid://gitlab/Ai::Agent/1"`.
 
 ### `AiAgentVersionID`
 
