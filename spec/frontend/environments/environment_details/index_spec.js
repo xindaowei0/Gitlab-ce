@@ -1,89 +1,108 @@
-import { GlTabs, GlTab } from '@gitlab/ui';
-import { shallowMount } from '@vue/test-utils';
-import { nextTick } from 'vue';
+import Vue from 'vue';
+import VueApollo from 'vue-apollo';
+import { GlLoadingIcon, GlTableLite } from '@gitlab/ui';
+import resolvedEnvironmentDetails from 'test_fixtures/graphql/environments/graphql/queries/environment_details.query.graphql.json';
+import emptyEnvironmentDetails from 'test_fixtures/graphql/environments/graphql/queries/environment_details.query.graphql.empty.json';
+import { mountExtended } from 'helpers/vue_test_utils_helper';
 import EnvironmentsDetailPage from '~/environments/environment_details/index.vue';
-import DeploymentsHistory from '~/environments/environment_details/components/deployment_history.vue';
-import KubernetesOverview from '~/environments/environment_details/components/kubernetes_overview.vue';
+import ConfirmRollbackModal from '~/environments/components/confirm_rollback_modal.vue';
+import EmptyState from '~/environments/environment_details/empty_state.vue';
+import getEnvironmentDetails from '~/environments/graphql/queries/environment_details.query.graphql';
+import createMockApollo from 'helpers/mock_apollo_helper';
+import waitForPromises from 'helpers/wait_for_promises';
 
-const projectFullPath = 'gitlab-group/test-project';
-const environmentName = 'test-environment-name';
-const after = 'after';
-const before = null;
+const GRAPHQL_ETAG_KEY = '/graphql/environments';
 
 describe('~/environments/environment_details/index.vue', () => {
-  let wrapper;
+  Vue.use(VueApollo);
 
-  const createWrapper = () => {
-    return shallowMount(EnvironmentsDetailPage, {
+  let wrapper;
+  let routerMock;
+
+  const emptyEnvironmentToRollbackData = { id: '', name: '', lastDeployment: null, retryUrl: '' };
+  const environmentToRollbackMock = jest.fn();
+
+  const mockResolvers = {
+    Query: {
+      environmentToRollback: environmentToRollbackMock,
+    },
+  };
+
+  const defaultWrapperParameters = {
+    resolvedData: resolvedEnvironmentDetails,
+    environmentToRollbackData: emptyEnvironmentToRollbackData,
+  };
+
+  const createWrapper = ({
+    resolvedData,
+    environmentToRollbackData,
+  } = defaultWrapperParameters) => {
+    const mockApollo = createMockApollo(
+      [[getEnvironmentDetails, jest.fn().mockResolvedValue(resolvedData)]],
+      mockResolvers,
+    );
+    environmentToRollbackMock.mockReturnValue(
+      environmentToRollbackData || emptyEnvironmentToRollbackData,
+    );
+    const projectFullPath = 'gitlab-group/test-project';
+    routerMock = {
+      push: jest.fn(),
+    };
+
+    return mountExtended(EnvironmentsDetailPage, {
+      apolloProvider: mockApollo,
+      provide: {
+        projectPath: projectFullPath,
+        graphqlEtagKey: GRAPHQL_ETAG_KEY,
+      },
       propsData: {
         projectFullPath,
-        environmentName,
-        after,
-        before,
+        environmentName: 'test-environment-name',
       },
-      stubs: { GlTab },
+      mocks: {
+        $router: routerMock,
+      },
     });
   };
 
-  const findTabs = () => wrapper.findComponent(GlTabs);
-  const findAllTabs = () => wrapper.findAllComponents(GlTab);
-  const findTabByIndex = (index) => findAllTabs().at(index);
-  const findDeploymentHistory = () => wrapper.findComponent(DeploymentsHistory);
-  const findKubernetesOverview = () => wrapper.findComponent(KubernetesOverview);
+  describe('when fetching data', () => {
+    it('should show a loading indicator', () => {
+      wrapper = createWrapper();
 
-  beforeEach(() => {
-    wrapper = createWrapper();
-  });
-
-  it('renders tabs component with the correct props', () => {
-    expect(findTabs().props('syncActiveTabWithQueryParams')).toBe(true);
-  });
-
-  it('sets proper CSS class to the active tab', () => {
-    expect(findTabByIndex(0).props('titleLinkClass')).toBe('gl-inset-border-b-2-theme-accent');
-    expect(findTabByIndex(1).props('titleLinkClass')).toBe('');
-  });
-
-  it('updates the CSS class when the active tab changes', async () => {
-    findTabs().vm.$emit('input', 1);
-    await nextTick();
-
-    expect(findTabByIndex(0).props('titleLinkClass')).toBe('');
-    expect(findTabByIndex(1).props('titleLinkClass')).toBe('gl-inset-border-b-2-theme-accent');
-  });
-
-  describe('kubernetes overview tab', () => {
-    it('renders correct title', () => {
-      expect(findTabByIndex(0).attributes('title')).toBe('Kubernetes overview');
+      expect(wrapper.findComponent(GlLoadingIcon).exists()).toBe(true);
+      expect(wrapper.findComponent(GlTableLite).exists()).not.toBe(true);
     });
+  });
 
-    it('renders correct query param value', () => {
-      expect(findTabByIndex(0).attributes('query-param-value')).toBe('kubernetes-overview');
-    });
+  describe('when data is fetched', () => {
+    describe('and there are deployments', () => {
+      beforeEach(async () => {
+        wrapper = createWrapper();
+        await waitForPromises();
+      });
+      it('should render a table when query is loaded', () => {
+        expect(wrapper.findComponent(GlLoadingIcon).exists()).not.toBe(true);
+        expect(wrapper.findComponent(GlTableLite).exists()).toBe(true);
+      });
 
-    it('renders kubernetes_overview component with correct props', () => {
-      expect(findKubernetesOverview().props()).toEqual({
-        projectFullPath,
-        environmentName,
+      describe('on rollback', () => {
+        it('sets the page back to default', () => {
+          wrapper.findComponent(ConfirmRollbackModal).vm.$emit('rollback');
+
+          expect(routerMock.push).toHaveBeenCalledWith({ query: {} });
+        });
       });
     });
-  });
 
-  describe('deployment history tab', () => {
-    it('renders correct title', () => {
-      expect(findTabByIndex(1).attributes('title')).toBe('Deployment history');
-    });
+    describe('and there are no deployments', () => {
+      beforeEach(async () => {
+        wrapper = createWrapper({ resolvedData: emptyEnvironmentDetails });
+        await waitForPromises();
+      });
 
-    it('renders correct query param value', () => {
-      expect(findTabByIndex(1).attributes('query-param-value')).toBe('deployment-history');
-    });
-
-    it('renders deployment_history component with correct props', () => {
-      expect(findDeploymentHistory().props()).toEqual({
-        projectFullPath,
-        environmentName,
-        after,
-        before,
+      it('should render empty state component', () => {
+        expect(wrapper.findComponent(GlTableLite).exists()).toBe(false);
+        expect(wrapper.findComponent(EmptyState).exists()).toBe(true);
       });
     });
   });

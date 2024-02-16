@@ -8,17 +8,10 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
   using RSpec::Parameterized::TableSyntax
 
   shared_examples 'wrapping gRPC errors' do |gitaly_client_class, gitaly_client_method|
-    context 'when commit is not found' do
-      let(:find_commits_error) { Gitaly::FindCommitsError.new }
-
-      before do
-        allow(Gitlab::GitalyClient).to receive(:decode_detailed_error).and_return(find_commits_error)
-      end
-
-      it 'wraps gRPC not found error' do
-        expect_any_instance_of(gitaly_client_class).to receive(gitaly_client_method).and_raise(GRPC::NotFound)
-        expect { subject }.to raise_error(Gitlab::Git::Repository::CommitNotFound)
-      end
+    it 'wraps gRPC not found error' do
+      expect_any_instance_of(gitaly_client_class).to receive(gitaly_client_method)
+        .and_raise(GRPC::NotFound)
+      expect { subject }.to raise_error(Gitlab::Git::Repository::NoRepository)
     end
 
     it 'wraps gRPC unknown error' do
@@ -1706,6 +1699,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
     let_it_be(:commit_3) { repository.commit('6f6d7e7ed97bb5f0054f2b1df789b39ca89b6ff9') }
 
     let_it_be(:initial_commit) { repository.commit('1a0b36b3cdad1d2ee32457c102a8c0b7056fa863') }
+    let_it_be(:diff_tree) { Gitlab::Git::DiffTree.from_commit(initial_commit) }
 
     let(:commit_1_files) do
       [
@@ -1738,7 +1732,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
       ]
     end
 
-    let(:initial_commit_files) do
+    let(:diff_tree_files) do
       [
         Gitlab::Git::ChangedPath.new(
           status: :ADDED, path: ".gitignore", old_mode: "0", new_mode: "100644",
@@ -1756,10 +1750,10 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
     end
 
     it 'returns a list of paths' do
-      collection = repository.find_changed_paths([commit_1, commit_2, commit_3, initial_commit])
+      collection = repository.find_changed_paths([commit_1, commit_2, commit_3, diff_tree])
 
       expect(collection).to be_a(Enumerable)
-      expect(collection.as_json).to eq((commit_1_files + commit_2_files + commit_3_files + initial_commit_files).as_json)
+      expect(collection.as_json).to eq((commit_1_files + commit_2_files + commit_3_files + diff_tree_files).as_json)
     end
 
     it 'returns only paths with valid SHAs' do
@@ -1883,12 +1877,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
 
     context 'with gitattributes' do
       before do
-        # this line can be removed once gitaly stops using info/attributes
         repository.copy_gitattributes('gitattributes')
-
-        # This line is added to make sure this test works when gitaly stops using
-        # info/attributes. See https://gitlab.com/gitlab-org/gitaly/-/issues/5348 for details.
-        repository.write_ref('HEAD', 'refs/heads/gitattributes')
       end
 
       it 'returns matching language attribute' do

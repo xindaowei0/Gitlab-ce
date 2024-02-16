@@ -8,20 +8,16 @@ toc: false
 # Deprecations and removals by version
 
 The following GitLab features are deprecated and no longer recommended for use.
+Each deprecated feature will be removed in a future release.
+Some features cause breaking changes when they are removed.
 
-- Each deprecated feature will be removed in a future release.
-- Some features cause breaking changes when they are removed.
-- On GitLab.com, deprecated features can be removed at any time during the month leading up to the release.
-
-For advanced searching and filtering of this deprecation information, try
-[a tool built by our Customer Success team](https://gitlab-com.gitlab.io/cs-tools/gitlab-cs-tools/what-is-new-since/?tab=deprecations).
-
-[REST API deprecations](https://docs.gitlab.com/ee/api/rest/deprecations.html)
-and [GraphQL deprecations](https://docs.gitlab.com/ee/api/graphql/removed_items.html)
-are documented separately.
+On GitLab.com, deprecated features can be removed at any time during the month leading up to the release.
 
 **{rss}** **To be notified of upcoming breaking changes**,
 add this URL to your RSS feed reader: `https://about.gitlab.com/breaking-changes.xml`
+
+You can also view [REST API](https://docs.gitlab.com/ee/api/rest/deprecations.html)
+and [GraphQL](https://docs.gitlab.com/ee/api/graphql/removed_items.html) deprecations/removals.
 
 <!-- vale off -->
 
@@ -68,23 +64,6 @@ The `omniauth_crowd` gem that provides GitLab with the Atlassian Crowd OmniAuth 
 next major release, GitLab 18.0. This gem sees very little use and its
 [lack of compatibility](https://github.com/robdimarco/omniauth_crowd/issues/37) with OmniAuth 2.0 is
 [blocking our upgrade](https://gitlab.com/gitlab-org/gitlab/-/issues/30073).
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="18.0">
-
-### Deprecate License Scanning CI/CD artifact report type
-
-<div class="deprecation-notes">
-- Announced in GitLab <span class="milestone">16.9</span>
-- Removal in GitLab <span class="milestone">18.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/439301).
-</div>
-
-The CI/CD [artifact report](https://docs.gitlab.com/ee/ci/yaml/artifacts_reports.html) type is deprecated in GitLab 16.9, and will be removed in GitLab 18.0. CI/CD configurations using this keyword will stop working in GitLab 18.0.
-
-The artifact report type is no longer used because of the removal of the legacy License Scanning CI/CD job in GitLab 16.3.
-Instead, you should use [License scanning of CycloneDX files](https://docs.gitlab.com/ee/user/compliance/license_scanning_of_cyclonedx_files/).
 
 </div>
 
@@ -303,24 +282,6 @@ From GitLab 18.0 and later, the methods to register runners introduced by the ne
 
 <div class="deprecation breaking-change" data-milestone="17.0">
 
-### 'repository_download_operation' audit event type for public projects
-
-<div class="deprecation-notes">
-- Announced in GitLab <span class="milestone">16.9</span>
-- Removal in GitLab <span class="milestone">17.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/383218).
-</div>
-
-The audit event type `repository_download_operation` is currently saved to the database for all project downloads, both public projects and private projects. For
-public projects, this audit event is not the most useful for auditing purposes because it can be triggered by non-authenticated users.
-
-From GitLab 17.0, the `repository_download_operation` audit event type will only be triggered for private or internal projects. We will add a new audit event type
-called `public_repository_download_operation` for public project downloads. This new audit event type will be streaming only.
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="17.0">
-
 ### Agent for Kubernetes option `ca-cert-file` renamed
 
 <div class="deprecation-notes">
@@ -438,23 +399,6 @@ If you rely on the order of the returned projects to be `id_asc`, change your sc
 
 The `CiRunnerUpgradeStatusType` GraphQL type has been renamed to `CiRunnerUpgradeStatus`. In GitLab 17.0,
 the aliasing for the `CiRunnerUpgradeStatusType` type will be removed.
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="17.0">
-
-### Compliance framework in general settings
-
-<div class="deprecation-notes">
-- Announced in GitLab <span class="milestone">16.9</span>
-- Removal in GitLab <span class="milestone">17.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/422783).
-</div>
-
-We moved compliance framework management to the framework and projects reports in the
-[Compliance Center](https://docs.gitlab.com/ee/user/compliance/compliance_center/).
-
-Therefore, in GitLab 17.0, we are removing the management of compliance frameworks from the **General** settings page of groups and projects.
 
 </div>
 
@@ -591,27 +535,6 @@ The GraphQL fields, `isTemporaryStorageIncreaseEnabled` and `temporaryStorageInc
 
 <div class="deprecation breaking-change" data-milestone="17.0">
 
-### Deprecate Grype scanner for Container Scanning
-
-<div class="deprecation-notes">
-- Announced in GitLab <span class="milestone">16.9</span>
-- Removal in GitLab <span class="milestone">17.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/439164).
-</div>
-
-Support for the Grype scanner in the GitLab Container Scanning analyzer is deprecated in
-GitLab 16.9 and will be removed in GitLab 17.0.
-
-You should use the default setting for `CS_ANALYZER_IMAGE`, which uses the Trivy
-scanner.
-
-To continue to use Grype, see the [Security scanner integration documentation](https://docs.gitlab.com/ee/development/integrations/secure.html) to learn how to
-create your own integration with GitLab.
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="17.0">
-
 ### Deprecate License Scanning CI templates
 
 <div class="deprecation-notes">
@@ -634,18 +557,17 @@ Users are advised to use [License scanning of CycloneDX files](https://docs.gitl
 
 <div class="deprecation breaking-change" data-milestone="17.0">
 
-### Deprecate Python 3.9 in Dependency Scanning and License Scanning
+### Deprecate Maven versions below 3.8.8
 
 <div class="deprecation-notes">
 - Announced in GitLab <span class="milestone">16.9</span>
 - Removal in GitLab <span class="milestone">17.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/441201).
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/438772).
 </div>
 
-From GitLab 16.9, Dependency Scanning and License Scanning support for Python 3.9 is deprecated. In GitLab 17.0, Python 3.10 is the default version for the Dependency Scanning CI/CD job.
+GitLab 17.0 drops Dependency Scanning support for Maven versions below 3.8.8.
 
-From GitLab 17.0, Dependency Scanning and License Scanning features won't support projects that require Python 3.9 without a
-[compatible lockfile](https://docs.gitlab.com/ee/user/application_security/dependency_scanning/#obtaining-dependency-information-by-parsing-lockfiles).
+Users are advised to upgrade to 3.8.8 or greater.
 
 </div>
 
@@ -768,7 +690,7 @@ The ability for Developers to change the status of vulnerabilities is now deprec
 
 <div class="deprecation breaking-change" data-milestone="17.0">
 
-### Deprecate custom role creation for group owners on self-managed
+### Deprecate custom role creation for group owners
 
 <div class="deprecation-notes">
 - Announced in GitLab <span class="milestone">16.9</span>
@@ -778,8 +700,6 @@ The ability for Developers to change the status of vulnerabilities is now deprec
 
 In self-managed GitLab 17.0, custom role creation will be removed for group Owners. This functionality will move to the instance level for administrators only.
 Group Owners will be able to assign custom roles at the group level.
-
-Group owners on GitLab.com can continue to manage custom roles and assign at the group level.
 
 </div>
 
@@ -823,22 +743,6 @@ The runner's legacy escape sequence mechanism to handle variable expansion imple
 </div>
 
 The parameters, `sign_in_text` and `help_text`, are deprecated in the [Settings API](https://docs.gitlab.com/ee/api/settings.html). To add a custom text to the sign-in and sign-up pages, use the `description` field in the [Appearance API](https://docs.gitlab.com/ee/api/appearance.html).
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="17.0">
-
-### Deprecating Windows Server 2019 in favor of 2022
-
-<div class="deprecation-notes">
-- Announced in GitLab <span class="milestone">16.9</span>
-- Removal in GitLab <span class="milestone">17.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/438554).
-</div>
-
-We have recently announced the release of Windows Server 2022 for our SaaS runners on Windows (Beta). With it, we are deprecating Windows 2019 in GitLab 17.0.
-
-For more information about how to migrate to using Windows 2022, see [Windows 2022 support for GitLab SaaS runners now available](https://about.gitlab.com/blog/2024/01/22/windows-2022-support-for-gitlab-saas-runners/).
 
 </div>
 
@@ -1293,22 +1197,6 @@ settings for the group using either the GitLab UI or GraphQL API.
 
 <div class="deprecation breaking-change" data-milestone="17.0">
 
-### Maven versions below 3.8.8 support in Dependency Scanning and License Scanning
-
-<div class="deprecation-notes">
-- Announced in GitLab <span class="milestone">16.9</span>
-- Removal in GitLab <span class="milestone">17.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/438772).
-</div>
-
-GitLab 17.0 drops Dependency Scanning and License Scanning support for Maven versions below 3.8.8.
-
-Users are advised to upgrade to 3.8.8 or greater.
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="17.0">
-
 ### Min concurrency and max concurrency in Sidekiq options
 
 <div class="deprecation-notes">
@@ -1509,40 +1397,6 @@ This change is a breaking change. You should [create a runner in the UI](../ci/r
 
 <div class="deprecation breaking-change" data-milestone="17.0">
 
-### Removal of tags from small SaaS runners on Linux
-
-<div class="deprecation-notes">
-- Announced in GitLab <span class="milestone">16.9</span>
-- Removal in GitLab <span class="milestone">17.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab-runner/-/issues/30829).
-</div>
-
-Due to historical reasons, small Linux SaaS Runners had a lot of tags attached because they were used as labels. We want to streamline the tag to just use `saas-linux-small-amd64` and be consistent across all SaaS runners.
-
-We are deprecating the tags: `docker`, `east-c`, `gce`, `git-annex`, `linux`, `mongo`, `mysql`, `postgres`, `ruby`, `shared`.
-
-For more information, see [Removing tags from our small SaaS runner on Linux](https://about.gitlab.com/blog/2023/08/15/removing-tags-from-small-saas-runner-on-linux/).
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="17.0">
-
-### Rename the 'require_password_to_approve' field
-
-<div class="deprecation-notes">
-- Announced in GitLab <span class="milestone">16.9</span>
-- Removal in GitLab <span class="milestone">17.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/431346).
-</div>
-
-In GitLab 16.7, we added the ability to re-authenticate with SAML SSO for the [Require user re-authentication to approve](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/settings.html#require-user-re-authentication-to-approve) feature.
-
-For this reason, in GitLab 17.0, we are renaming the `require_password_to_approve` field to `require_reauthentication_to_approve` in the UI, API, and the database.
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="17.0">
-
 ### Required Pipeline Configuration is deprecated
 
 <div class="deprecation-notes">
@@ -1590,18 +1444,6 @@ the GitLab 17.0 release:
 - DAST: version 4
 - DAST API: version 3
 - Fuzz API: version 3
-- Secret Detection: version 5
-- Static Application Security Testing (SAST): version 4 of [all analyzers](https://docs.gitlab.com/ee/user/application_security/sast/analyzers/)
-  - `brakeman`
-  - `flawfinder`
-  - `kubesec`
-  - `mobsf`
-  - `nodejs-scan`
-  - `phpcs-security-audit`
-  - `pmd-apex`
-  - `semgrep`
-  - `sobelow`
-  - `spotbugs`
 
 </div>
 
@@ -1867,25 +1709,6 @@ You can still access unified approval rules with the API.
 
 <div class="deprecation breaking-change" data-milestone="17.0">
 
-### Upgrading the operating system version of GitLab SaaS runners on Linux
-
-<div class="deprecation-notes">
-- Announced in GitLab <span class="milestone">16.9</span>
-- Removal in GitLab <span class="milestone">17.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/ci-cd/shared-runners/infrastructure/-/issues/60).
-</div>
-
-GitLab is upgrading the container-optimized operating system (COS) of the ephemeral VMs used to execute jobs for SaaS runners on Linux.
-That COS upgrade includes a Docker Engine upgrade from Version 19.03.15 to Version 23.0.5, which introduces a known compatibility issue.
-
-Docker-in-Docker prior to version 20.10 or Kaniko images older than v1.9.0, will be unable to detect the container runtime and fail.
-
-For more information, see [Upgrading the operating system version of our SaaS runners on Linux](https://about.gitlab.com/blog/2023/10/04/updating-the-os-version-of-saas-runners-on-linux/).
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="17.0">
-
 ### Vulnerability confidence field
 
 <div class="deprecation-notes">
@@ -2024,24 +1847,6 @@ We encourage GitLab administrators to switch to the webhook delivery method for
 
 [Issue 393157](https://gitlab.com/gitlab-org/gitlab/-/issues/393157) tracks improving email ingestion in general.
 We hope this will simplify infrastructure setup and add several improvements to how you manage GitLab in the near future.
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="17.0">
-
-### npm package uploads now occur asynchronously
-
-<div class="deprecation-notes">
-- Announced in GitLab <span class="milestone">16.9</span>
-- Removal in GitLab <span class="milestone">17.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/433009).
-</div>
-
-The GitLab package registry supports npm and Yarn. When you upload an npm or Yarn package, the upload is synchronous. However, there are known issues with synchronous uploads. For example, GitLab doesn't support features like [overrides](https://gitlab.com/gitlab-org/gitlab/-/issues/432876).
-
-From 17.0, npm and Yarn packages will be uploaded asynchronously. This is a breaking change because you might have pipelines that expect the package to be available as soon as it's published.
-
-As a workaround, you should use the [packages API](https://docs.gitlab.com/ee/api/packages.html) to check for packages.
 
 </div>
 

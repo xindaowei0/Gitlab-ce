@@ -1749,12 +1749,14 @@ class Project < ApplicationRecord
       .sort_by(&:title)
   end
 
-  # Returns a list of integration names that should be disabled at the project-level.
-  # Globally disabled integrations should go in Integration.disabled_integration_names.
   def disabled_integrations
     return [] if Rails.env.development?
 
-    %w[zentao]
+    names = %w[zentao]
+
+    # The Slack Slash Commands integration is only available for customers who cannot use the GitLab for Slack app.
+    # The GitLab for Slack app integration is only available when enabled through settings.
+    names << (Gitlab::CurrentSettings.slack_app_enabled ? 'slack_slash_commands' : 'gitlab_slack_application')
   end
 
   def find_or_initialize_integration(name)
@@ -1960,8 +1962,11 @@ class Project < ApplicationRecord
     (project_repository || build_project_repository).tap do |proj_repo|
       attributes = { shard_name: repository_storage, disk_path: disk_path }
 
-      object_format = repository.object_format
-      attributes[:object_format] = object_format if object_format.present?
+      if Feature.enabled?(:store_object_format, namespace, type: :gitlab_com_derisk)
+        object_format = repository.object_format
+
+        attributes[:object_format] = object_format if object_format.present?
+      end
 
       proj_repo.update!(**attributes)
     end

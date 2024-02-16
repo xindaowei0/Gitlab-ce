@@ -28,7 +28,7 @@ Here are the examples of use cases:
 | [Ask about code](#ask-about-code)                          | I want to understand how this code works.            | GitLab, VS Code, and Web IDE <sup>1</sup> | GitLab.com, self-managed, and GitLab Dedicated |
 | [Ask about CI/CD](#ask-about-cicd)                         | I want to create a new CI/CD pipeline configuration. | GitLab, VS Code, and Web IDE <sup>1</sup> | GitLab.com, self-managed, and GitLab Dedicated |
 | [Explain code in the IDE](#explain-code-in-the-ide)        | I want to understand how this code works.            | VS Code and Web IDE <sup>1</sup>          | GitLab.com, self-managed, and GitLab Dedicated |
-| [Refactor code in the IDE](#refactor-code-in-the-ide)       | I want to write a test for this code.                | VS Code and Web IDE <sup>1</sup>          | GitLab.com, self-managed, and GitLab Dedicated |
+| [Refactor code in the IDE](#explain-code-in-the-ide)       | I want to write a test for this code.                | VS Code and Web IDE <sup>1</sup>          | GitLab.com, self-managed, and GitLab Dedicated |
 | [Write tests in the IDE](#write-tests-in-the-ide)          | I want to refactor this code.                        | VS Code and Web IDE <sup>1</sup>         | GitLab.com, self-managed, and GitLab Dedicated |
 
 <html>
@@ -104,8 +104,6 @@ And you can ask GitLab Duo Chat to explain code:
 
 - `Provide a clear explanation of the given Ruby code: def sum(a, b) a + b end. Describe what this code does and how it works.`
 
-Alternatively, you can use the [`/explain` command](#explain-code-in-the-ide) to explain the selected code in your editor.
-
 ### Ask about CI/CD
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/423524) for SaaS in GitLab 16.7.
@@ -136,12 +134,7 @@ NOTE:
 This feature is available in VS Code and the Web IDE only.
 
 `/refactor` is a special command to generate a refactoring suggestion for the selected code in your editor.
-You can include additional instructions to be considered. For example:
-
-- Use a specific coding pattern, for example `/refactor with ActiveRecord`.
-- Use a specific library, for example `/refactor using mysql`.
-- Refactor to a different programming language, for example `/refactor to TypeScript`.
-
+You can also add additional instructions to be considered, for example: `/refactor with ActiveRecord`
 See [Use GitLab Duo Chat in the VS Code](#use-gitlab-duo-chat-in-vs-code) for more information.
 
 ### Write tests in the IDE
@@ -182,7 +175,7 @@ Learn about [data usage when using GitLab Duo Chat](ai_features.md#data-usage).
 Prerequisites:
 
 - You are using GitLab version 16.8 or later.
-- The Premium or Ultimate license is activated in your GitLab instance by using [cloud licensing](https://about.gitlab.com/pricing/licensing-faq/cloud-licensing/).
+- The Ultimate license is activated in your GitLab instance by using [cloud Licensing](https://about.gitlab.com/pricing/licensing-faq/cloud-licensing/).
 - All of the users in your instance have the latest version of their IDE extension.
 - You are an administrator.
 
@@ -199,8 +192,8 @@ To enable GitLab Duo Chat for your self-managed GitLab instance:
 
 You must [manually synchronize your subscription](../subscriptions/self_managed/index.md#manually-synchronize-your-subscription-details) if either:
 
-- You have just purchased a subscription for the Premium or Ultimate tier and have upgraded to GitLab 16.8.
-- You already have a subscription for the Premium or Ultimate tier and have upgraded to GitLab 16.8.
+- You have just purchased a subscription for the Ultimate tier and have upgraded to GitLab 16.8.
+- You already have a subscription for the Ultimate tier and have upgraded to GitLab 16.8.
 
 Without the manual synchronization, it might take up to 24 hours to activate GitLab Duo Chat on your instance.
 
@@ -225,7 +218,7 @@ To delete all previous conversations:
 ## Use GitLab Duo Chat in the Web IDE
 
 DETAILS:
-**Tier:** Premium, Ultimate
+**Tier:** Ultimate
 **Status:** Experiment
 
 > - Introduced in GitLab 16.6 as an [Experiment](../policy/experiment-beta-support.md#experiment)
@@ -253,7 +246,7 @@ GitLab Duo Chat is not available in the Web IDE on self-managed.
 ## Use GitLab Duo Chat in VS Code
 
 DETAILS:
-**Tier:** Premium, Ultimate
+**Tier:** Ultimate
 **Status:** Experiment
 
 > - Introduced in GitLab 16.6 as an [Experiment](../policy/experiment-beta-support.md#experiment).

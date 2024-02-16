@@ -43,6 +43,7 @@ Each of the GitLab application security tools is relevant to specific stages of 
   - Secret Detection
   - IaC Scanning
   - Dependency Scanning
+  - License Scanning
   - Coverage-guided Fuzz Testing
 - Build
   - Container Scanning
@@ -147,14 +148,15 @@ All customization of GitLab security scanning tools should be tested in a merge 
 merging these changes to the default branch. Failure to do so can give unexpected results,
 including a large number of false positives.
 
-To enable Static Application Security Testing, Dependency Scanning, and Secret
+To enable Static Application Security Testing, Dependency Scanning, License Scanning, and Secret
 Detection, add:
 
 ```yaml
 include:
-  - template: Jobs/Dependency-Scanning.gitlab-ci.yml
-  - template: Jobs/SAST.gitlab-ci.yml
-  - template: Jobs/Secret-Detection.gitlab-ci.yml
+  - template: Security/Dependency-Scanning.gitlab-ci.yml
+  - template: Security/License-Scanning.gitlab-ci.yml
+  - template: Security/SAST.gitlab-ci.yml
+  - template: Security/Secret-Detection.gitlab-ci.yml
 ```
 
 To enable Dynamic Application Security Testing (DAST) scanning, add the following to your
@@ -380,9 +382,10 @@ For example, the following attempts to use a `unit-tests` stage:
 
 ```yaml
 include:
-  - template: Jobs/Dependency-Scanning.gitlab-ci.yml
-  - template: Jobs/SAST.gitlab-ci.yml
-  - template: Jobs/Secret-Detection.gitlab-ci.yml
+  - template: Security/Dependency-Scanning.gitlab-ci.yml
+  - template: Security/License-Scanning.gitlab-ci.yml
+  - template: Security/SAST.gitlab-ci.yml
+  - template: Security/Secret-Detection.gitlab-ci.yml
 
 stages:
   - unit-tests
@@ -409,9 +412,10 @@ To fix this issue, you can either:
 
   ```yaml
   include:
-    - template: Jobs/Dependency-Scanning.gitlab-ci.yml
-    - template: Jobs/SAST.gitlab-ci.yml
-    - template: Jobs/Secret-Detection.gitlab-ci.yml
+    - template: Security/Dependency-Scanning.gitlab-ci.yml
+    - template: Security/License-Scanning.gitlab-ci.yml
+    - template: Security/SAST.gitlab-ci.yml
+    - template: Security/Secret-Detection.gitlab-ci.yml
 
   stages:
     - test
@@ -427,14 +431,18 @@ To fix this issue, you can either:
 
   ```yaml
   include:
-    - template: Jobs/Dependency-Scanning.gitlab-ci.yml
-    - template: Jobs/SAST.gitlab-ci.yml
-    - template: Jobs/Secret-Detection.gitlab-ci.yml
+    - template: Security/Dependency-Scanning.gitlab-ci.yml
+    - template: Security/License-Scanning.gitlab-ci.yml
+    - template: Security/SAST.gitlab-ci.yml
+    - template: Security/Secret-Detection.gitlab-ci.yml
 
   stages:
     - unit-tests
 
   dependency_scanning:
+    stage: unit-tests
+
+  license_scanning:
     stage: unit-tests
 
   sast:
@@ -538,11 +546,11 @@ Security and compliance teams must ensure that security scans:
 
 GitLab provides two methods of accomplishing this, each with advantages and disadvantages.
 
-- [Compliance framework pipelines](../group/compliance_pipelines.md)
+- [Compliance framework pipelines](../group/compliance_frameworks.md#compliance-pipelines)
   are recommended when:
 
   - Scan execution enforcement is required for any scanner that uses a GitLab template, such as SAST IaC, DAST, Dependency Scanning,
-    API Fuzzing, or Coverage-guided Fuzzing.
+    License Compliance, API Fuzzing, or Coverage-guided Fuzzing.
   - Scan execution enforcement is required for scanners external to GitLab.
   - Scan execution enforcement is required for custom jobs other than security scans.
 

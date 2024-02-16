@@ -471,7 +471,7 @@ start. Jobs in the current stage are not stopped and continue to run.
 
 - If a job does not specify a [`stage`](#stage), the job is assigned the `test` stage.
 - If a stage is defined but no jobs use it, the stage is not visible in the pipeline,
-  which can help [compliance pipeline configurations](../../user/group/compliance_pipelines.md):
+  which can help [compliance pipeline configurations](../../user/group/compliance_frameworks.md#compliance-pipelines):
   - Stages can be defined in the compliance configuration but remain hidden if not used.
   - The defined stages become visible when developers use them in job definitions.
 
@@ -2568,10 +2568,8 @@ The name of the Docker image that the job runs in. Similar to [`image`](#image) 
 **Example of `image:name`**:
 
 ```yaml
-test-job:
-  image:
-    name: "registry.example.com/my/image:latest"
-  script: echo "Hello world"
+image:
+  name: "registry.example.com/my/image:latest"
 ```
 
 **Related topics**:
@@ -2596,11 +2594,9 @@ where each shell token is a separate string in the array.
 **Example of `image:entrypoint`**:
 
 ```yaml
-test-job:
-  image:
-    name: super/sql:experimental
-    entrypoint: [""]
-  script: echo "Hello world"
+image:
+  name: super/sql:experimental
+  entrypoint: [""]
 ```
 
 **Related topics**:
@@ -4262,35 +4258,6 @@ job:
     - echo "Run script with $DEPLOY_VARIABLE as an argument"
     - echo "Run another script if $IS_A_FEATURE exists"
 ```
-
-#### `rules:interruptible`
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/194023) in GitLab 16.10.
-
-Use `interruptible` in rules to update a job's [`interruptible`](#interruptible) value for specific conditions.
-
-**Keyword type**: Job-specific. You can use it only as part of a job.
-
-**Possible inputs**:
-
-- `true` or `false`.
-
-**Example of `rules:interruptible`**:
-
-```yaml
-job:
-  script: echo "Hello, Rules!"
-  interruptible: true
-  rules:
-    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
-      interruptible: false  # Override interruptible defined at the job level.
-    - when: on_success
-```
-
-**Additional details**:
-
-- The rule-level `rules:interruptible` overrides the job-level [`interruptible`](#interruptible),
-  and only applies when the specific rule triggers the job.
 
 ### `script`
 

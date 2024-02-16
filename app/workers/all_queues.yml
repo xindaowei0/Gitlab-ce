@@ -237,6 +237,15 @@
   :weight: 1
   :idempotent: true
   :tags: []
+- :name: cronjob:bulk_imports_stuck_import
+  :worker_name: BulkImports::StuckImportWorker
+  :feature_category: :importers
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
 - :name: cronjob:ci_archive_traces_cron
   :worker_name: Ci::ArchiveTracesCronWorker
   :feature_category: :continuous_integration
@@ -374,15 +383,6 @@
   :tags: []
 - :name: cronjob:click_house_events_sync
   :worker_name: ClickHouse::EventsSyncWorker
-  :feature_category: :value_stream_management
-  :has_external_dependencies: true
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-- :name: cronjob:click_house_rebuild_materialized_view_cron
-  :worker_name: ClickHouse::RebuildMaterializedViewCronWorker
   :feature_category: :value_stream_management
   :has_external_dependencies: true
   :urgency: :low
@@ -2852,15 +2852,6 @@
   :feature_category: :build_artifacts
   :has_external_dependencies: false
   :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-- :name: ci_user_cancel_pipeline
-  :worker_name: Ci::UserCancelPipelineWorker
-  :feature_category: :continuous_integration
-  :has_external_dependencies: false
-  :urgency: :high
   :resource_boundary: :unknown
   :weight: 1
   :idempotent: true

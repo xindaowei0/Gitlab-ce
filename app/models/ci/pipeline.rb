@@ -151,7 +151,7 @@ module Ci
     accepts_nested_attributes_for :variables, reject_if: :persisted?
 
     delegate :full_path, to: :project, prefix: true
-    delegate :name, to: :pipeline_metadata, allow_nil: true
+    delegate :name, :auto_cancel_on_job_failure, to: :pipeline_metadata, allow_nil: true
 
     validates :sha, presence: { unless: :importing? }
     validates :ref, presence: { unless: :importing? }
@@ -769,7 +769,7 @@ module Ci
       ::Gitlab::SafeRequestStore.fetch("pipeline:#{self.id}:latest_report_artifacts") do
         ::Ci::JobArtifact.where(
           id: job_artifacts.all_reports
-            .select("max(#{Ci::JobArtifact.quoted_table_name}.id) as id")
+            .select('max(ci_job_artifacts.id) as id')
             .group(:file_type)
         )
           .preload(:job)
@@ -1391,10 +1391,6 @@ module Ci
       return unless merge_request?
 
       merge_request.merge_request_diff_for(merge_request_diff_sha)
-    end
-
-    def auto_cancel_on_job_failure
-      pipeline_metadata&.auto_cancel_on_job_failure || 'none'
     end
 
     def auto_cancel_on_new_commit

@@ -136,12 +136,7 @@ export default {
       return this.workItemDescription?.lastEditedBy?.webPath;
     },
     markdownPreviewPath() {
-      const {
-        fullPath,
-        isGroup,
-        workItem: { iid },
-      } = this;
-      return markdownPreviewPath({ fullPath, iid, isGroup });
+      return markdownPreviewPath(this.fullPath, this.workItem.iid);
     },
     autocompleteDataSources() {
       const {
@@ -149,7 +144,7 @@ export default {
         isGroup,
         workItem: { iid },
       } = this;
-      return autocompleteDataSources({ fullPath, iid, isGroup });
+      return autocompleteDataSources({ fullPath, isGroup, iid });
     },
     saveButtonText() {
       return this.editMode ? __('Save changes') : __('Save');

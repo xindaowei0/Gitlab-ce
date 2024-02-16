@@ -2,7 +2,6 @@
 
 require 'active_support/core_ext/string'
 require 'gitlab/housekeeper/keep'
-require 'gitlab/housekeeper/keeps/rubocop_fixer'
 require 'gitlab/housekeeper/gitlab_client'
 require 'gitlab/housekeeper/git'
 require 'gitlab/housekeeper/change'
@@ -38,8 +37,6 @@ module Gitlab
                 puts "Ignoring invalid change from: #{keep_class}"
                 next
               end
-
-              change.keep_class ||= keep_class
 
               branch_name = git.commit_in_branch(change)
               add_standard_change_data(change)
@@ -96,12 +93,6 @@ module Gitlab
         if change.labels.present?
           puts '=> Attributes:'
           puts "Labels: #{change.labels.join(', ')}"
-          puts
-        end
-
-        if change.reviewers.present?
-          puts '=> Reviewers:'
-          puts "Reviewers: #{change.reviewers.join(', ')}"
           puts
         end
 
