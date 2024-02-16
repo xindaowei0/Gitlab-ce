@@ -41,10 +41,8 @@ RSpec.describe Gitlab::SidekiqMiddleware::PauseControl::Strategies::ClickHouseMi
       include ExclusiveLeaseHelpers
 
       around do |example|
-        Gitlab::ExclusiveLease.skipping_transaction_check do
-          ClickHouse::MigrationSupport::ExclusiveLock.execute_migration do
-            example.run
-          end
+        ClickHouse::MigrationSupport::ExclusiveLock.execute_migration do
+          example.run
         end
       end
 

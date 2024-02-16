@@ -151,7 +151,7 @@ module Ci
     accepts_nested_attributes_for :variables, reject_if: :persisted?
 
     delegate :full_path, to: :project, prefix: true
-    delegate :name, to: :pipeline_metadata, allow_nil: true
+    delegate :name, :auto_cancel_on_job_failure, to: :pipeline_metadata, allow_nil: true
 
     validates :sha, presence: { unless: :importing? }
     validates :ref, presence: { unless: :importing? }
@@ -769,7 +769,7 @@ module Ci
       ::Gitlab::SafeRequestStore.fetch("pipeline:#{self.id}:latest_report_artifacts") do
         ::Ci::JobArtifact.where(
           id: job_artifacts.all_reports
-            .select("max(#{Ci::JobArtifact.quoted_table_name}.id) as id")
+            .select('max(ci_job_artifacts.id) as id')
             .group(:file_type)
         )
           .preload(:job)
@@ -1132,14 +1132,6 @@ module Ci
       end
     end
 
-    def complete_or_manual_and_has_reports?(reports_scope)
-      return complete_and_has_reports?(reports_scope) unless include_manual_to_pipeline_completion_enabled?
-
-      return latest_report_builds(reports_scope).exists? if Feature.enabled?(:mr_show_reports_immediately, project, type: :development)
-
-      complete_or_manual? && has_reports?(reports_scope)
-    end
-
     def has_coverage_reports?
       pipeline_artifacts&.report_exists?(:code_coverage)
     end
@@ -1401,18 +1393,8 @@ module Ci
       merge_request.merge_request_diff_for(merge_request_diff_sha)
     end
 
-    def auto_cancel_on_job_failure
-      pipeline_metadata&.auto_cancel_on_job_failure || 'none'
-    end
-
     def auto_cancel_on_new_commit
       pipeline_metadata&.auto_cancel_on_new_commit || 'conservative'
-    end
-
-    def include_manual_to_pipeline_completion_enabled?
-      strong_memoize(:include_manual_to_pipeline_completion_enabled) do
-        ::Feature.enabled?(:include_manual_to_pipeline_completion, self.project, type: :gitlab_com_derisk)
-      end
     end
 
     private

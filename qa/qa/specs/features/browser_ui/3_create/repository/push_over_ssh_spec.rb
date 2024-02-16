@@ -6,10 +6,16 @@ module QA
       # Note: If you run these tests against GDK make sure you've enabled sshd
       # See: https://gitlab.com/gitlab-org/gitlab-qa/blob/master/docs/run_qa_against_gdk.md
 
-      let(:project) { create(:project, name: 'ssh-tests') }
+      let(:project) do
+        Resource::Project.fabricate! do |project|
+          project.name = 'ssh-tests'
+        end
+      end
 
       before(:context) do
-        @key = create(:ssh_key, title: "key for ssh tests #{Time.now.to_f}")
+        @key = Resource::SSHKey.fabricate_via_api! do |resource|
+          resource.title = "key for ssh tests #{Time.now.to_f}"
+        end
       end
 
       after(:context) do
