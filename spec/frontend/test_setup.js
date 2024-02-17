@@ -1,9 +1,11 @@
 /* Setup for unit test environment */
 // eslint-disable-next-line no-restricted-syntax
 import { setImmediate } from 'timers';
+import { ErrorWithStack } from 'jest-util';
 import Dexie from 'dexie';
 import { IDBKeyRange, IDBFactory } from 'fake-indexeddb';
 import 'helpers/shared_test_setup';
+import { forgetConsoleCalls, getConsoleCalls } from 'helpers/console_watcher';
 
 const indexedDB = new IDBFactory();
 
@@ -18,6 +20,24 @@ afterEach(() =>
     jest.runOnlyPendingTimers();
   }),
 );
+
+afterEach(() => {
+  const consoleCalls = getConsoleCalls();
+  forgetConsoleCalls();
+
+  if (consoleCalls.length) {
+    const consoleCallsList = consoleCalls
+      .map((x, idx) => `\n[${idx + 1}] ${x}\n`)
+      .join('')
+      .split('\n')
+      .map((x) => `\t${x}`)
+      .join('\n');
+
+    throw new ErrorWithStack(
+      `Unexpected calls to console (${consoleCalls.length}) with:\n\n${consoleCallsList}\n`,
+    );
+  }
+});
 
 afterEach(async () => {
   const dbs = await indexedDB.databases();

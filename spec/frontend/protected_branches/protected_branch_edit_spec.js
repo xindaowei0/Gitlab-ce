@@ -7,6 +7,7 @@ import axios from '~/lib/utils/axios_utils';
 import { HTTP_STATUS_INTERNAL_SERVER_ERROR, HTTP_STATUS_OK } from '~/lib/utils/http_status';
 import ProtectedBranchEdit from '~/protected_branches/protected_branch_edit';
 import waitForPromises from 'helpers/wait_for_promises';
+import { ignoreVueConsoleWarnings } from 'helpers/console_watcher';
 
 jest.mock('~/alert');
 
@@ -60,6 +61,9 @@ const INIT_MERGE_DATA_TESTID = 'js-allowed-to-merge';
 const INIT_PUSH_DATA_TESTID = 'js-allowed-to-push';
 
 describe('ProtectedBranchEdit', () => {
+  // TODO we should fix the warnings instead of ignoring them
+  ignoreVueConsoleWarnings();
+
   let mock;
 
   const findForcePushToggle = () =>
