@@ -34,6 +34,18 @@ module Types
             null: false,
             description: "Allow list of groups that can access the current project through its CI Job tokens.",
             method: :groups
+
+      field :inbound_allowlist_count,
+            GraphQL::Types::Int,
+            null: false,
+            description: "Count of projects that can access the current project through its CI Job tokens.",
+            method: :inbound_projects_count
+
+      field :groups_allowlist_count,
+            GraphQL::Types::Int,
+            null: false,
+            description: "Count of groups that can access the current project through its CI Job tokens.",
+            method: :groups_count
     end
   end
   # rubocop: enable Graphql/AuthorizeTypes
