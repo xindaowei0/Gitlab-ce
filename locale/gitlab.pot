@@ -33819,6 +33819,9 @@ msgstr ""
 msgid "ObservabilityLogs|Warning"
 msgstr ""
 
+msgid "ObservabilityMetrics|Cancel"
+msgstr ""
+
 msgid "ObservabilityMetrics|Date"
 msgstr ""
 
@@ -33853,6 +33856,12 @@ msgid "ObservabilityMetrics|Search metrics starting with..."
 msgstr ""
 
 msgid "ObservabilityMetrics|Select attributes"
+msgstr ""
+
+msgid "ObservabilityMetrics|Submit"
+msgstr ""
+
+msgid "ObservabilityMetrics|The search query has been canceled."
 msgstr ""
 
 msgid "ObservabilityMetrics|Type"
