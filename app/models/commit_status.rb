@@ -194,7 +194,6 @@ class CommitStatus < Ci::ApplicationRecord
 
       commit_status.failure_reason = reason.failure_reason_enum
       commit_status.allow_failure = true if reason.force_allow_failure?
-      commit_status.exit_code = reason.exit_code if Feature.enabled?(:ci_retry_on_exit_codes, Feature.current_request)
     end
 
     before_transition [:skipped, :manual] => :created do |commit_status, transition|
@@ -338,9 +337,6 @@ class CommitStatus < Ci::ApplicationRecord
   def stage_name
     ci_stage&.name
   end
-
-  # Handled only by ci_build
-  def exit_code=(value); end
 
   # For AiAction
   def to_ability_name

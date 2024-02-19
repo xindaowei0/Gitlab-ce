@@ -1280,19 +1280,6 @@ RSpec.describe Group, feature_category: :groups_and_projects do
         end
       end
     end
-
-    describe '.in_organization' do
-      let_it_be(:organization) { create(:organization) }
-      let_it_be(:groups) { create_pair(:group, organization: organization) }
-
-      before do
-        create(:group)
-      end
-
-      subject { described_class.in_organization(organization) }
-
-      it { is_expected.to match_array(groups) }
-    end
   end
 
   describe '#to_reference' do
@@ -3634,10 +3621,10 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     end
   end
 
-  describe '#work_items_beta_feature_flag_enabled?' do
+  describe '#work_items_mvc_feature_flag_enabled?' do
     it_behaves_like 'checks self and root ancestor feature flag' do
-      let(:feature_flag) { :work_items_beta }
-      let(:feature_flag_method) { :work_items_beta_feature_flag_enabled? }
+      let(:feature_flag) { :work_items_mvc }
+      let(:feature_flag_method) { :work_items_mvc_feature_flag_enabled? }
     end
   end
 

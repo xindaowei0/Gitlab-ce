@@ -80,9 +80,7 @@ export default {
      * different apps it avoids repetition & complexity.
      *
      */
-    onClickAction(e) {
-      e.preventDefault();
-
+    onClickAction() {
       if (this.withConfirmationModal) {
         this.$emit('showActionConfirmationModal');
       } else {

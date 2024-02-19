@@ -885,8 +885,7 @@ CREATE TABLE p_ci_builds_metadata (
     runtime_runner_features jsonb DEFAULT '{}'::jsonb NOT NULL,
     id_tokens jsonb DEFAULT '{}'::jsonb NOT NULL,
     partition_id bigint NOT NULL,
-    debug_trace_enabled boolean DEFAULT false NOT NULL,
-    exit_code smallint
+    debug_trace_enabled boolean DEFAULT false NOT NULL
 )
 PARTITION BY LIST (partition_id);
 
@@ -5781,8 +5780,7 @@ CREATE TABLE ci_builds_metadata (
     runtime_runner_features jsonb DEFAULT '{}'::jsonb NOT NULL,
     id_tokens jsonb DEFAULT '{}'::jsonb NOT NULL,
     partition_id bigint NOT NULL,
-    debug_trace_enabled boolean DEFAULT false NOT NULL,
-    exit_code smallint
+    debug_trace_enabled boolean DEFAULT false NOT NULL
 );
 
 CREATE TABLE ci_builds_runner_session (
@@ -12718,7 +12716,9 @@ CREATE TABLE packages_protection_rules (
     push_protected_up_to_access_level smallint NOT NULL,
     package_type smallint NOT NULL,
     package_name_pattern text NOT NULL,
-    CONSTRAINT check_d2d75d206d CHECK ((char_length(package_name_pattern) <= 255))
+    package_name_pattern_ilike_query text,
+    CONSTRAINT check_d2d75d206d CHECK ((char_length(package_name_pattern) <= 255)),
+    CONSTRAINT check_ff47b09794 CHECK ((char_length(package_name_pattern_ilike_query) <= 255))
 );
 
 CREATE SEQUENCE packages_protection_rules_id_seq
@@ -16930,8 +16930,7 @@ CREATE TABLE vulnerabilities (
     present_on_default_branch boolean DEFAULT true NOT NULL,
     detected_at timestamp with time zone DEFAULT now(),
     finding_id bigint,
-    cvss jsonb DEFAULT '[]'::jsonb,
-    CONSTRAINT check_4d8a873f1f CHECK ((finding_id IS NOT NULL))
+    cvss jsonb DEFAULT '[]'::jsonb
 );
 
 CREATE SEQUENCE vulnerabilities_id_seq
@@ -17455,10 +17454,8 @@ CREATE TABLE web_hooks (
     emoji_events boolean DEFAULT false NOT NULL,
     name text,
     description text,
-    custom_webhook_template text,
     CONSTRAINT check_1e4d5cbdc5 CHECK ((char_length(name) <= 255)),
-    CONSTRAINT check_23a96ad211 CHECK ((char_length(description) <= 2048)),
-    CONSTRAINT check_69ef76ee0c CHECK ((char_length(custom_webhook_template) <= 4096))
+    CONSTRAINT check_23a96ad211 CHECK ((char_length(description) <= 2048))
 );
 
 CREATE SEQUENCE web_hooks_id_seq
@@ -25741,8 +25738,6 @@ CREATE INDEX index_namespaces_on_name_trigram ON namespaces USING gin (name gin_
 
 CREATE INDEX index_namespaces_on_organization_id ON namespaces USING btree (organization_id);
 
-CREATE INDEX index_namespaces_on_organization_id_for_groups ON namespaces USING btree (organization_id) WHERE ((type)::text = 'Group'::text);
-
 CREATE INDEX index_namespaces_on_owner_id ON namespaces USING btree (owner_id);
 
 CREATE UNIQUE INDEX index_namespaces_on_parent_id_and_id ON namespaces USING btree (parent_id, id);
@@ -26104,6 +26099,8 @@ CREATE UNIQUE INDEX index_personal_access_tokens_on_token_digest ON personal_acc
 CREATE INDEX index_personal_access_tokens_on_user_id ON personal_access_tokens USING btree (user_id);
 
 CREATE INDEX index_pipeline_metadata_on_name_text_pattern_pipeline_id ON ci_pipeline_metadata USING btree (name text_pattern_ops, pipeline_id);
+
+CREATE INDEX index_pipeline_metadata_on_pipeline_id_name_text_pattern ON ci_pipeline_metadata USING btree (pipeline_id, name text_pattern_ops);
 
 CREATE UNIQUE INDEX p_ci_pipeline_variables_pipeline_id_key_partition_id_idx ON ONLY p_ci_pipeline_variables USING btree (pipeline_id, key, partition_id);
 
@@ -27444,8 +27441,6 @@ CREATE INDEX tmp_index_cis_vulnerability_reads_on_id ON vulnerability_reads USIN
 CREATE INDEX tmp_index_for_null_member_namespace_id ON members USING btree (member_namespace_id) WHERE (member_namespace_id IS NULL);
 
 CREATE INDEX tmp_index_for_project_namespace_id_migration_on_routes ON routes USING btree (id) WHERE ((namespace_id IS NULL) AND ((source_type)::text = 'Project'::text));
-
-CREATE INDEX tmp_index_for_succeeded_security_scans ON security_scans USING btree (id) WHERE (status = 1);
 
 CREATE INDEX tmp_index_on_vulnerabilities_non_dismissed ON vulnerabilities USING btree (id) WHERE (state <> 2);
 

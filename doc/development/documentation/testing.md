@@ -308,19 +308,6 @@ included in backticks. For example:
   - `git clone` is a command, so it must be lowercase, while Git is the product,
     so it must have a capital G.
 
-### Mermaid
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/144328) in GitLab 16.10.
-
-[Mermaid](https://mermaid.js.org/) builds charts and diagrams from code.
-
-The `mermaidlint` job runs on merge requests that contain changes to Markdown files.
-The script (`scripts/lint/check_mermaid.mjs`) returns an error if any Markdown
-files return a Mermaid syntax error.
-
-To help debug your Mermaid charts, use the
-[Mermaid Live Editor](https://mermaid-js.github.io/mermaid-live-editor/edit).
-
 ### Vale
 
 [Vale](https://vale.sh/) is a grammar, style, and word usage linter for the
@@ -637,34 +624,6 @@ vale --config .vale.ini --minAlertLevel error doc/**/*.md
 ```
 
 Omit the flag to display all alerts, including `suggestion` level alerts.
-
-### Test one rule at a time
-
-To test only a single rule when running Vale from the command line, modify this
-command, replacing `OutdatedVersions` with the name of the rule:
-
-```shell
-vale --no-wrap --filter='.Name=="gitlab.OutdatedVersions"' doc/**/*.md
-```
-
-### Export Vale results to a file
-
-To export all (or filtered) Vale results to a file, modify this command:
-
-```shell
-# Returns results of types suggestion, warning, and error
-find . -name '*.md' | sort | xargs vale --minAlertLevel suggestion --output line > ../../results.txt
-
-# Returns only warnings and errors
-find . -name '*.md' | sort | xargs vale --minAlertLevel warning --output line > ../../results.txt
-
-# Returns only errors
-find . -name '*.md' | sort | xargs vale --minAlertLevel error --output line > ../../results.txt
-```
-
-These results can be used with the
-[`create_issues.js` script](https://gitlab.com/gitlab-org/gitlab-docs/-/blob/main/scripts/create_issues.js)
-to generate [documentation-related issues for Hackathons](https://handbook.gitlab.com/handbook/product/ux/technical-writing/workflow/#create-issues-for-a-hackathon).
 
 ### Disable Vale tests
 

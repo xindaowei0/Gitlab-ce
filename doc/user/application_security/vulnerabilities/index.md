@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** SaaS, self-managed
+**Offering:** SaaS, Self-managed
 
 Each vulnerability in a project has a vulnerability page containing details of the vulnerability,
 including:
@@ -44,9 +44,9 @@ GitLab can help you with a vulnerability by using a large language model to:
 - Help developers and security analysts to understand the vulnerability, how it could be exploited, and how to fix it.
 - Provide a suggested mitigation.
 
-### Vulnerability explanation
+### Explain a vulnerability
 
-Explain a vulnerability with GitLab Duo Vulnerability explanation. Use the explanation to better
+Explain a vulnerability with GitLab Duo Vulnerability summary. Use the explanation to better
 understand a vulnerability and its possible mitigation.
 
 Prerequisites:

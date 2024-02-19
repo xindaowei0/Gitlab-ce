@@ -146,8 +146,26 @@ describe('ErrorTrackingList', () => {
       expect(findErrorListRows().length).toEqual(store.state.list.errors.length);
     });
 
-    it('shows user count', () => {
-      expect(findErrorListTable().find('thead').text()).toContain('Users');
+    describe('user count', () => {
+      it('shows user count', () => {
+        mountComponent({
+          integratedErrorTrackingEnabled: false,
+          stubs: {
+            GlTable: false,
+          },
+        });
+        expect(findErrorListTable().find('thead').text()).toContain('Users');
+      });
+
+      it('does not show user count', () => {
+        mountComponent({
+          integratedErrorTrackingEnabled: true,
+          stubs: {
+            GlTable: false,
+          },
+        });
+        expect(findErrorListTable().find('thead').text()).not.toContain('Users');
+      });
     });
 
     describe.each([

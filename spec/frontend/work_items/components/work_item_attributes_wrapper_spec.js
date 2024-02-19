@@ -4,22 +4,19 @@ import Participants from '~/sidebar/components/participants/participants.vue';
 import WorkItemAssigneesWithEdit from '~/work_items/components/work_item_assignees_with_edit.vue';
 import WorkItemDueDateInline from '~/work_items/components/work_item_due_date_inline.vue';
 import WorkItemDueDateWithEdit from '~/work_items/components/work_item_due_date_with_edit.vue';
-import WorkItemLabelsInline from '~/work_items/components/work_item_labels_inline.vue';
-import WorkItemLabelsWithEdit from '~/work_items/components/work_item_labels_with_edit.vue';
+import WorkItemLabels from '~/work_items/components/work_item_labels.vue';
 import WorkItemMilestoneInline from '~/work_items/components/work_item_milestone_inline.vue';
 import WorkItemMilestoneWithEdit from '~/work_items/components/work_item_milestone_with_edit.vue';
 import WorkItemParentInline from '~/work_items/components/work_item_parent_inline.vue';
 import WorkItemParent from '~/work_items/components/work_item_parent_with_edit.vue';
-import WorkItemTimeTracking from '~/work_items/components/work_item_time_tracking.vue';
 import waitForPromises from 'helpers/wait_for_promises';
 import WorkItemAttributesWrapper from '~/work_items/components/work_item_attributes_wrapper.vue';
 import {
   workItemResponseFactory,
   taskType,
+  issueType,
   objectiveType,
   keyResultType,
-  issueType,
-  epicType,
 } from '../mock_data';
 
 describe('WorkItemAttributesWrapper component', () => {
@@ -30,14 +27,12 @@ describe('WorkItemAttributesWrapper component', () => {
   const findWorkItemAssignees = () => wrapper.findComponent(WorkItemAssigneesWithEdit);
   const findWorkItemDueDate = () => wrapper.findComponent(WorkItemDueDateWithEdit);
   const findWorkItemDueDateInline = () => wrapper.findComponent(WorkItemDueDateInline);
-  const findWorkItemLabelsInline = () => wrapper.findComponent(WorkItemLabelsInline);
-  const findWorkItemLabels = () => wrapper.findComponent(WorkItemLabelsWithEdit);
+  const findWorkItemLabels = () => wrapper.findComponent(WorkItemLabels);
   const findWorkItemMilestone = () => wrapper.findComponent(WorkItemMilestoneWithEdit);
   const findWorkItemMilestoneInline = () => wrapper.findComponent(WorkItemMilestoneInline);
   const findWorkItemParentInline = () => wrapper.findComponent(WorkItemParentInline);
   const findWorkItemParent = () => wrapper.findComponent(WorkItemParent);
-  const findWorkItemTimeTracking = () => wrapper.findComponent(WorkItemTimeTracking);
-  const findWorkItemParticipants = () => wrapper.findComponent(Participants);
+  const findWorkItemParticipents = () => wrapper.findComponent(Participants);
 
   const createComponent = ({
     workItem = workItemQueryResponse.data.workItem,
@@ -55,7 +50,7 @@ describe('WorkItemAttributesWrapper component', () => {
         hasIssuableHealthStatusFeature: true,
         projectNamespace: 'namespace',
         glFeatures: {
-          workItemsBeta: true,
+          workItemsMvc: true,
           workItemsMvc2,
         },
       },
@@ -94,26 +89,6 @@ describe('WorkItemAttributesWrapper component', () => {
 
       expect(findWorkItemLabels().exists()).toBe(exists);
     });
-
-    it.each`
-      description                                                   | labelsWidgetInlinePresent | labelsWidgetWithEditPresent | workItemsMvc2FlagEnabled
-      ${'renders WorkItemLabels when workItemsMvc2 enabled'}        | ${false}                  | ${true}                     | ${true}
-      ${'renders WorkItemLabelsInline when workItemsMvc2 disabled'} | ${true}                   | ${false}                    | ${false}
-    `(
-      '$description',
-      async ({
-        labelsWidgetInlinePresent,
-        labelsWidgetWithEditPresent,
-        workItemsMvc2FlagEnabled,
-      }) => {
-        createComponent({ workItemsMvc2: workItemsMvc2FlagEnabled });
-
-        await waitForPromises();
-
-        expect(findWorkItemLabels().exists()).toBe(labelsWidgetWithEditPresent);
-        expect(findWorkItemLabelsInline().exists()).toBe(labelsWidgetInlinePresent);
-      },
-    );
   });
 
   describe('dates widget', () => {
@@ -186,12 +161,11 @@ describe('WorkItemAttributesWrapper component', () => {
 
   describe('parent widget', () => {
     describe.each`
-      description                            | workItemType     | exists
-      ${'when work item type is task'}       | ${taskType}      | ${true}
-      ${'when work item type is objective'}  | ${objectiveType} | ${true}
-      ${'when work item type is key result'} | ${keyResultType} | ${true}
-      ${'when work item type is issue'}      | ${issueType}     | ${true}
-      ${'when work item type is epic'}       | ${epicType}      | ${true}
+      description                           | workItemType     | exists
+      ${'when work item type is task'}      | ${taskType}      | ${true}
+      ${'when work item type is objective'} | ${objectiveType} | ${true}
+      ${'when work item type is keyresult'} | ${keyResultType} | ${true}
+      ${'when work item type is issue'}     | ${issueType}     | ${false}
     `('$description', ({ workItemType, exists }) => {
       it(`${exists ? 'renders' : 'does not render'} parent component`, async () => {
         const response = workItemResponseFactory({ workItemType });
@@ -235,19 +209,6 @@ describe('WorkItemAttributesWrapper component', () => {
     });
   });
 
-  describe('time tracking widget', () => {
-    it.each`
-      description                                               | timeTrackingWidgetPresent | exists
-      ${'renders when widget is returned from API'}             | ${true}                   | ${true}
-      ${'does not render when widget is not returned from API'} | ${false}                  | ${false}
-    `('$description', ({ timeTrackingWidgetPresent, exists }) => {
-      const response = workItemResponseFactory({ timeTrackingWidgetPresent });
-      createComponent({ workItem: response.data.workItem });
-
-      expect(findWorkItemTimeTracking().exists()).toBe(exists);
-    });
-  });
-
   describe('participants widget', () => {
     it.each`
       description                                               | participantsWidgetPresent | exists
@@ -257,7 +218,7 @@ describe('WorkItemAttributesWrapper component', () => {
       const response = workItemResponseFactory({ participantsWidgetPresent });
       createComponent({ workItem: response.data.workItem });
 
-      expect(findWorkItemParticipants().exists()).toBe(exists);
+      expect(findWorkItemParticipents().exists()).toBe(exists);
     });
   });
 });

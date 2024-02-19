@@ -77,6 +77,9 @@ msgstr ""
 msgid "\"%{path}\" did not exist on \"%{ref}\""
 msgstr ""
 
+msgid "\"%{repository_name}\" size (%{repository_size}) is larger than the limit of %{limit}."
+msgstr ""
+
 msgid "##### ERROR ##### You have used %{usage_percentage} of the storage quota for %{namespace_name} (%{current_size} of %{size_limit}). %{namespace_name} is now read-only. Projects under this namespace are locked and actions will be restricted. To manage storage, or purchase additional storage, see %{manage_storage_url}. To learn more about restricted actions, see %{restricted_actions_url}"
 msgstr ""
 
@@ -316,11 +319,6 @@ msgstr[1] ""
 
 msgid "%d job"
 msgid_plural "%d jobs"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "%d label"
-msgid_plural "%d labels"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -1769,6 +1767,9 @@ msgid "A Jekyll site that uses Netlify for CI/CD instead of GitLab, but still wi
 msgstr ""
 
 msgid "A Let's Encrypt SSL certificate can not be obtained until your domain is verified."
+msgstr ""
+
+msgid "A Work Item can be a parent or a child, but not both."
 msgstr ""
 
 msgid "A basic folder structure of Astro Starter Kit, to help you get started."
@@ -5610,9 +5611,6 @@ msgstr ""
 msgid "Analytics|Enter a dashboard title"
 msgstr ""
 
-msgid "Analytics|Enter a prompt to continue."
-msgstr ""
-
 msgid "Analytics|Enter a visualization title"
 msgstr ""
 
@@ -5740,9 +5738,6 @@ msgid "Analytics|Tables"
 msgstr ""
 
 msgid "Analytics|Target URL"
-msgstr ""
-
-msgid "Analytics|There was a problem generating your query. Please try again."
 msgstr ""
 
 msgid "Analytics|To create your own dashboards, first configure a project to store your dashboards."
@@ -8214,9 +8209,6 @@ msgstr ""
 msgid "Bitbucket import"
 msgstr ""
 
-msgid "BitbucketImport|You are not allowed to import projects in this namespace."
-msgstr ""
-
 msgid "Blame"
 msgstr ""
 
@@ -8500,9 +8492,6 @@ msgid "Boards|Move to start of list"
 msgstr ""
 
 msgid "Boards|New board"
-msgstr ""
-
-msgid "Boards|No cadence matches current iteration filter"
 msgstr ""
 
 msgid "Boards|Retrieving blocking %{issuableType}s"
@@ -10396,9 +10385,6 @@ msgid "Child epic"
 msgstr ""
 
 msgid "Child issues and epics"
-msgstr ""
-
-msgid "Child work item removed successfully"
 msgstr ""
 
 msgid "Child work item(s) added successfully"
@@ -19522,6 +19508,9 @@ msgstr ""
 msgid "Environment|Healthy"
 msgstr ""
 
+msgid "Environment|Kubernetes overview"
+msgstr ""
+
 msgid "Environment|No Kubernetes clusters configured"
 msgstr ""
 
@@ -22781,28 +22770,13 @@ msgstr ""
 msgid "GithubImporter|Your import of GitHub gists into GitLab snippets is complete."
 msgstr ""
 
-msgid "GithubImport|\"%{repository_name}\" size (%{repository_size}) is larger than the limit of %{limit}."
-msgstr ""
-
 msgid "GithubImport|Create and provide your GitHub %{link_start}personal access token%{link_end}. You must select the following scopes:"
-msgstr ""
-
-msgid "GithubImport|Import failed due to a GitHub error: %{original} (HTTP %{code})"
-msgstr ""
-
-msgid "GithubImport|Namespace or group to import repository into does not exist."
-msgstr ""
-
-msgid "GithubImport|Target namespace is required"
 msgstr ""
 
 msgid "GithubImport|To connect to GitHub repositories, you must first authorize GitLab to access your GitHub repositories."
 msgstr ""
 
 msgid "GithubImport|To import GitHub repositories, you must first authorize GitLab to access your GitHub repositories."
-msgstr ""
-
-msgid "GithubImport|You are not allowed to import projects in this namespace."
 msgstr ""
 
 msgid "GithubIntegration|Create a %{token_link_start}personal access token%{token_link_end} with %{status_html} access granted and paste it here."
@@ -23272,19 +23246,10 @@ msgid_plural "GoogleArtifactRegistry|%d more tags"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "GoogleArtifactRegistry|An error occurred while fetching the artifact details."
-msgstr ""
-
 msgid "GoogleArtifactRegistry|An error occurred while fetching the artifacts."
 msgstr ""
 
-msgid "GoogleArtifactRegistry|Built"
-msgstr ""
-
 msgid "GoogleArtifactRegistry|Configure in settings"
-msgstr ""
-
-msgid "GoogleArtifactRegistry|Copy image URI"
 msgstr ""
 
 msgid "GoogleArtifactRegistry|Copy image name"
@@ -23293,37 +23258,13 @@ msgstr ""
 msgid "GoogleArtifactRegistry|Created"
 msgstr ""
 
-msgid "GoogleArtifactRegistry|Digest"
-msgstr ""
-
-msgid "GoogleArtifactRegistry|Image"
-msgstr ""
-
-msgid "GoogleArtifactRegistry|Location"
-msgstr ""
-
-msgid "GoogleArtifactRegistry|Manage your artifacts in Google Artifact Registry:"
-msgstr ""
-
-msgid "GoogleArtifactRegistry|Media type"
-msgstr ""
-
 msgid "GoogleArtifactRegistry|Name"
 msgstr ""
 
 msgid "GoogleArtifactRegistry|Open in Google Cloud"
 msgstr ""
 
-msgid "GoogleArtifactRegistry|Project"
-msgstr ""
-
 msgid "GoogleArtifactRegistry|Project ID"
-msgstr ""
-
-msgid "GoogleArtifactRegistry|Push new ones from your CI/CD pipeline."
-msgstr ""
-
-msgid "GoogleArtifactRegistry|Repository"
 msgstr ""
 
 msgid "GoogleArtifactRegistry|Repository name"
@@ -23335,37 +23276,13 @@ msgstr ""
 msgid "GoogleArtifactRegistry|Updated"
 msgstr ""
 
-msgid "GoogleArtifactRegistry|View artifacts"
-msgstr ""
-
-msgid "GoogleArtifactRegistry|View them in %{strong_start}Deploy &gt; Google Artifact Registry%{strong_end}."
-msgstr ""
-
-msgid "GoogleArtifactRegistry|Virtual size"
-msgstr ""
-
 msgid "GoogleCloudPlatformService|Connect Google Cloud Artifact Registry to GitLab."
-msgstr ""
-
-msgid "GoogleCloudPlatformService|Connect Google Cloud Workload Identity Federation to GitLab."
 msgstr ""
 
 msgid "GoogleCloudPlatformService|Google Cloud Artifact Registry"
 msgstr ""
 
-msgid "GoogleCloudPlatformService|Google Cloud Identity and Access Management"
-msgstr ""
-
 msgid "GoogleCloudPlatformService|Google Cloud project ID"
-msgstr ""
-
-msgid "GoogleCloudPlatformService|Google Cloud project ID for the Workload Identity Federation."
-msgstr ""
-
-msgid "GoogleCloudPlatformService|Google Cloud project number"
-msgstr ""
-
-msgid "GoogleCloudPlatformService|Google Cloud project number for the Workload Identity Federation."
 msgstr ""
 
 msgid "GoogleCloudPlatformService|ID of the Google Cloud project."
@@ -25433,6 +25350,9 @@ msgstr ""
 msgid "Import and export settings"
 msgstr ""
 
+msgid "Import failed due to a GitHub error: %{original} (HTTP %{code})"
+msgstr ""
+
 msgid "Import from"
 msgstr ""
 
@@ -26702,9 +26622,6 @@ msgid "Invalid input, please avoid emoji"
 msgstr ""
 
 msgid "Invalid login or password"
-msgstr ""
-
-msgid "Invalid name %{input} was given for this default stage, allowed names: %{names}"
 msgstr ""
 
 msgid "Invalid period"
@@ -29145,6 +29062,9 @@ msgid "LearnGitLab|Your team is growing! You've successfully invited new team me
 msgstr ""
 
 msgid "LearnGitlab|- Included in trial"
+msgstr ""
+
+msgid "LearnGitlab|After your 30-day trial, this feature is available on the %{planName} tier only."
 msgstr ""
 
 msgid "LearnGitlab|Contact your administrator to enable this action."
@@ -32061,6 +31981,9 @@ msgstr ""
 msgid "Namespace must be provided."
 msgstr ""
 
+msgid "Namespace or group to import repository into does not exist."
+msgstr ""
+
 msgid "Namespace or project is required"
 msgstr ""
 
@@ -32867,9 +32790,6 @@ msgid "No iteration"
 msgstr ""
 
 msgid "No label"
-msgstr ""
-
-msgid "No labels"
 msgstr ""
 
 msgid "No labels found"
@@ -34364,9 +34284,6 @@ msgid "Onboarding|Looking for your team?"
 msgstr ""
 
 msgid "Once imported, repositories can be mirrored over SSH. Read more %{link_start}here%{link_end}."
-msgstr ""
-
-msgid "One and only one of %{params} is required"
 msgstr ""
 
 msgid "One more item"
@@ -41193,9 +41110,6 @@ msgstr ""
 msgid "Remove child epic from an epic"
 msgstr ""
 
-msgid "Remove child from work item"
-msgstr ""
-
 msgid "Remove customer relation contact(s)."
 msgstr ""
 
@@ -41299,9 +41213,6 @@ msgid "Remove spent time"
 msgstr ""
 
 msgid "Remove summary"
-msgstr ""
-
-msgid "Remove the child %{child_ref} from this work item."
 msgstr ""
 
 msgid "Remove time estimate"
@@ -47068,7 +46979,7 @@ msgstr ""
 msgid "SlackIntegration|- *Slash commands:* Quickly open, access, or close issues from Slack using the `%{slash_command}` command. Streamline your GitLab deployments with ChatOps."
 msgstr ""
 
-msgid "SlackIntegration|Are you sure you want to unlink this Slack Workspace from this integration?"
+msgid "SlackIntegration|Are you sure you want to remove this project from the GitLab for Slack app?"
 msgstr ""
 
 msgid "SlackIntegration|Client ID"
@@ -47119,6 +47030,9 @@ msgstr ""
 msgid "SlackIntegration|Reinstall GitLab for Slack app…"
 msgstr ""
 
+msgid "SlackIntegration|Remove project"
+msgstr ""
+
 msgid "SlackIntegration|Run ChatOps jobs."
 msgstr ""
 
@@ -47140,7 +47054,10 @@ msgstr ""
 msgid "SlackIntegration|Step 2: Configure the app settings"
 msgstr ""
 
-msgid "SlackIntegration|This integration allows users to perform common operations on their projects by entering slash commands in Slack."
+msgid "SlackIntegration|Team name"
+msgstr ""
+
+msgid "SlackIntegration|This integration allows users to perform common operations on this project by entering slash commands in Slack."
 msgstr ""
 
 msgid "SlackIntegration|Update to the latest version"
@@ -47168,9 +47085,6 @@ msgid "SlackIntegration|Verification token"
 msgstr ""
 
 msgid "SlackIntegration|When GitLab releases new features for the GitLab for Slack app, you might have to manually update your copy to use the new features."
-msgstr ""
-
-msgid "SlackIntegration|Workspace name"
 msgstr ""
 
 msgid "SlackIntegration|You can now close this window and go to your Slack workspace."
@@ -48094,9 +48008,6 @@ msgid "Status was retried."
 msgstr ""
 
 msgid "Status:"
-msgstr ""
-
-msgid "Status: %{status}"
 msgstr ""
 
 msgid "Status: %{title}"
@@ -51530,12 +51441,6 @@ msgstr ""
 msgid "TimeTracking|%{spentStart}Spent: %{spentEnd}"
 msgstr ""
 
-msgid "TimeTracking|%{time} over"
-msgstr ""
-
-msgid "TimeTracking|%{time} remaining"
-msgstr ""
-
 msgid "TimeTracking|An error occurred while removing the timelog."
 msgstr ""
 
@@ -51579,9 +51484,6 @@ msgid "TimeTracking|Spent"
 msgstr ""
 
 msgid "TimeTracking|Time remaining: %{timeRemainingHumanReadable}"
-msgstr ""
-
-msgid "TimeTracking|Use /spend or /estimate to manage time."
 msgstr ""
 
 msgid "Timeago|%s days ago"
@@ -55858,9 +55760,6 @@ msgstr ""
 msgid "Webhooks|Confidential issues events"
 msgstr ""
 
-msgid "Webhooks|Custom webhook template (optional)"
-msgstr ""
-
 msgid "Webhooks|Delete webhook"
 msgstr ""
 
@@ -55889,9 +55788,6 @@ msgid "Webhooks|Go to webhooks"
 msgstr ""
 
 msgid "Webhooks|How it looks in the UI"
-msgstr ""
-
-msgid "Webhooks|How to create a custom webhook template?"
 msgstr ""
 
 msgid "Webhooks|Issues events"
@@ -57075,6 +56971,9 @@ msgid "You are not allowed to create this tag as it is protected."
 msgstr ""
 
 msgid "You are not allowed to download code from this project."
+msgstr ""
+
+msgid "You are not allowed to import projects in this namespace."
 msgstr ""
 
 msgid "You are not allowed to log in using password"
