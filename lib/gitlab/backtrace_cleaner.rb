@@ -26,10 +26,10 @@ module Gitlab
 
     IGNORED_BACKTRACES_REGEXP = Regexp.union(IGNORE_BACKTRACES).freeze
 
-    def self.clean_backtrace(backtrace)
+    def self.clean_backtrace(backtrace, cleaner = Rails.backtrace_cleaner)
       return unless backtrace
 
-      Array(Rails.backtrace_cleaner.clean(backtrace)).reject do |line|
+      Array(cleaner.clean(backtrace)).reject do |line|
         IGNORED_BACKTRACES_REGEXP.match?(line)
       end
     end

@@ -27,7 +27,7 @@ module ActiveRecord
         print_to_log(:SQL, line)
       end
       print_to_log(:DURATION, duration)
-      Gitlab::BacktraceCleaner.clean_backtrace(caller).each do |line|
+      Gitlab::BacktraceCleaner.clean_backtrace(caller, backtrace_cleaner).each do |line|
         print_to_log(:backtrace, line)
       end
     end
@@ -111,6 +111,12 @@ module ActiveRecord
       return true if values[:name]&.match(/License Load/)
 
       false
+    end
+
+    def backtrace_cleaner
+      @backtrace_cleaner ||= Rails::BacktraceCleaner.new.tap do |cleaner|
+        cleaner.add_silencer { |line| line !~ Gitlab::APP_DIRS_PATTERN }
+      end
     end
   end
 end

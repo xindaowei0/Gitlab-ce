@@ -109,10 +109,16 @@ module Gitlab
 
             super
 
-            Gitlab::BacktraceCleaner.clean_backtrace(caller).each do |caller_line|
+            Gitlab::BacktraceCleaner.clean_backtrace(caller, backtrace_cleaner).each do |caller_line|
               stripped_caller_line = caller_line.sub("#{Rails.root}/", '')
 
               super("  ↳ #{stripped_caller_line}")
+            end
+          end
+
+          def backtrace_cleaner
+            @backtrace_cleaner ||= Rails::BacktraceCleaner.new.tap do |cleaner|
+              cleaner.add_silencer { |line| line !~ Gitlab::APP_DIRS_PATTERN }
             end
           end
         end
