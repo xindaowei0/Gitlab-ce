@@ -46,7 +46,7 @@ POST /import/github
 curl --request POST \
   --url "https://gitlab.example.com/api/v4/import/github" \
   --header "content-type: application/json" \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
+  --header "Authorization: Bearer <your_access_token>" \
   --data '{
     "personal_access_token": "aBc123abC12aBc123abC12abC123+_A/c123",
     "repo_id": "12345",
@@ -58,8 +58,8 @@ curl --request POST \
       "single_endpoint_notes_import": true,
       "attachments_import": true,
       "collaborators_import": true
-    },
-}'
+    }
+}
 ```
 
 The following keys are available for `optional_stages`:

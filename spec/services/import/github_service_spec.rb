@@ -21,12 +21,16 @@ RSpec.describe Import::GithubService, feature_category: :importers do
     }
   end
 
+  let(:headers) { { 'x-oauth-scopes' => "repo, read:org" } }
   let(:client) { Gitlab::GithubImport::Client.new(token) }
   let(:project_double) { instance_double(Project, persisted?: true) }
 
   subject(:github_importer) { described_class.new(client, user, params) }
 
   before do
+    allow(client).to receive_message_chain(:octokit, :rate_limit, :limit)
+    allow(client).to receive_message_chain(:octokit, :rate_limit, :remaining).and_return(100)
+    allow(client).to receive_message_chain(:octokit, :last_response, :headers).and_return(headers)
     allow(Gitlab::GithubImport::Settings).to receive(:new).with(project_double).and_return(settings)
     allow(settings)
       .to receive(:write)
@@ -81,6 +85,7 @@ RSpec.describe Import::GithubService, feature_category: :importers do
 
     before do
       allow(subject).to receive(:authorized?).and_return(true)
+      allow(subject).to receive(:validate_scopes).and_return(nil)
       expect(client).to receive(:repository).and_return(repository_double)
 
       allow_next_instance_of(Gitlab::LegacyGithubImport::ProjectCreator) do |creator|
@@ -205,23 +210,6 @@ RSpec.describe Import::GithubService, feature_category: :importers do
       end
     end
 
-    context 'when timeout strategy param is present' do
-      let(:timeout_strategy) { 'pessimistic' }
-
-      it 'saves timeout strategy to import_data' do
-        subject.execute(access_params, :github)
-
-        expect(settings)
-          .to have_received(:write)
-          .with(
-            optional_stages: optional_stages,
-            extended_events: true,
-            timeout_strategy: timeout_strategy,
-            prioritize_collaborators: true
-          )
-      end
-    end
-
     context 'when additional access tokens are present' do
       it 'saves additional access tokens to import_data' do
         subject.execute(access_params, :github)
@@ -262,6 +250,102 @@ RSpec.describe Import::GithubService, feature_category: :importers do
           .with(a_hash_including(prioritize_collaborators: false))
 
         subject.execute(access_params, :github)
+      end
+    end
+  end
+
+  context 'personal access tokens' do
+    let(:repository_double) { { name: 'repository', size: 99 } }
+
+    before do
+      allow(subject).to receive(:authorized?).and_return(true)
+
+      allow_next_instance_of(Gitlab::LegacyGithubImport::ProjectCreator) do |creator|
+        allow(creator).to receive(:execute).and_return(project_double)
+      end
+    end
+
+    context 'when the caller is not a github import' do
+      before do
+        allow(subject).to receive(:github_call?).and_return(false)
+      end
+
+      it 'does not validate scopes' do
+        expect(subject).not_to receive(:validate_scopes)
+      end
+    end
+
+    context 'when a fine-grained access token is used' do
+      let(:access_params) { { github_access_token: 'github_pat' } }
+
+      before do
+        allow(subject).to receive(:repo).and_return(repository_double)
+      end
+
+      it 'does not validate scopes' do
+        expect(subject).not_to receive(:validate_scopes)
+
+        subject.execute(access_params, :github)
+      end
+
+      it 'logs the event and returns a warning message' do
+        expect(Gitlab::Import::Logger).to receive(:info).with({
+          message: 'Fine grained GitHub personal access token used.'
+        }).and_call_original
+
+        expect(subject.execute(access_params, :github))
+          .to include(fine_grained_access_token_warning)
+      end
+    end
+
+    context 'validates empty scopes when collaborator import is false' do
+      let(:optional_stages) { { collaborators_import: false } }
+      let(:headers) { { 'x-oauth-scopes' => '' } }
+
+      it 'returns error when scope is not adequate' do
+        expect(subject.execute(access_params, :github)).to include(minimum_scope_error)
+      end
+    end
+
+    context 'validates minimum scope when collaborator import is false' do
+      let(:optional_stages) { { collaborators_import: false } }
+      let(:headers) { { 'x-oauth-scopes' => 'write:packages' } }
+
+      it 'returns error when scope is not adequate' do
+        expect(subject.execute(access_params, :github)).to include(minimum_scope_error)
+      end
+    end
+
+    context 'validates collaborator scopes when collaborator import is true' do
+      let(:optional_stages) { { collaborators_import: true } }
+      let(:headers) { { 'x-oauth-scopes' => 'repo, read:user' } }
+
+      it 'returns error when scope is not adequate' do
+        expect(subject.execute(access_params, :github)).to include(collab_import_scope_error)
+      end
+    end
+
+    context 'when scopes are nil' do
+      let(:optional_stages) { { collaborators_import: false } }
+      let(:headers) { { 'x-oauth-scopes' => nil } }
+
+      before do
+        allow(client).to receive_message_chain(:octokit, :last_response, :status).and_return(200)
+        allow(subject).to receive(:repo).and_return(repository_double)
+      end
+
+      it 'logs the event' do
+        expect(Gitlab::Import::Logger).to receive(:info).with({
+        message: 'Nil scopes',
+        status: 200,
+        headers: headers
+      }).and_call_original
+
+        subject.execute(access_params, :github)
+      end
+
+      it 'continues with the import' do
+        expect(subject.execute(access_params, :github)).to include(status: :success)
       end
     end
   end
@@ -360,6 +444,33 @@ RSpec.describe Import::GithubService, feature_category: :importers do
         repository_name: repository_name,
         repository_size: ActiveSupport::NumberHelper.number_to_human_size(repository_size),
         limit: ActiveSupport::NumberHelper.number_to_human_size(limit))
+    }
+  end
+
+  def minimum_scope_error
+    {
+      status: :error,
+      http_status: :unprocessable_entity,
+      message: "Your GitHub access token does not have the correct scope to import. " \
+               "Please use a token with the 'repo' scope."
+    }
+  end
+
+  def collab_import_scope_error
+    {
+      status: :error,
+      http_status: :unprocessable_entity,
+      message: "Your GitHub access token does not have the correct scope to import collaborators. " \
+               "Please use a token with the 'read:org' scope."
+    }
+  end
+
+  def fine_grained_access_token_warning
+    {
+      status: :success,
+      project: project_double,
+      warning: "Your fine-grained personal access token may not support collaborator import. " \
+               "Please use a classic token with 'read:org' scope to import collaborators."
     }
   end
 

@@ -25607,6 +25607,9 @@ msgstr ""
 msgid "ImportProjects|Update of imported projects with realtime changes failed"
 msgstr ""
 
+msgid "ImportProjects|Your fine-grained personal access token may not support collaborator import. Please use a classic token with %{codeStart}read:org%{codeEnd} scope to import collaborators. See the %{linkStart}documentation%{linkEnd} for further details."
+msgstr ""
+
 msgid "Imported requirements"
 msgstr ""
 
@@ -57824,6 +57827,15 @@ msgid "Your Free top-level group, %{group_name}, has more than %{free_users_limi
 msgstr ""
 
 msgid "Your GPG keys"
+msgstr ""
+
+msgid "Your GitHub access token does not have the correct scope to import collaborators. Please use a token with the 'read:org' scope."
+msgstr ""
+
+msgid "Your GitHub access token does not have the correct scope to import. Please use a token with the '%{repo}' or '%{read_org}' scopes."
+msgstr ""
+
+msgid "Your GitHub access token does not have the correct scope to import. Please use a token with the 'repo' scope."
 msgstr ""
 
 msgid "Your GitLab account has been locked due to an excessive number of unsuccessful sign in attempts. You can wait for your account to automatically unlock in %{duration} or you can click the link below to unlock now."

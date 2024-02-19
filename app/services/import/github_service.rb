@@ -5,6 +5,10 @@ module Import
     include ActiveSupport::NumberHelper
     include Gitlab::Utils::StrongMemoize
 
+    API_CALL = "POST /api/:version/import/github"
+    MINIMUM_IMPORT_SCOPE = 'repo'
+    COLLAB_IMPORT_SCOPES = %w[admin:org read:org].freeze
+
     attr_accessor :client
     attr_reader :params, :current_user
 
@@ -12,12 +16,29 @@ module Import
       context_error = validate_context
       return context_error if context_error
 
+      if provider == :github # we skip scope validation for Gitea importer calls
+        fine_grained = Gitlab::GithubImport.fine_grained_token?(access_params[:github_access_token])
+
+        if fine_grained
+          Gitlab::GithubImport::Logger.info(
+            message: 'Fine grained GitHub personal access token used.'
+          )
+          warning = "Your fine-grained personal access token may not support collaborator import. " \
+                    "Please use a classic token with 'read:org' scope to import collaborators."
+        end
+
+        unless fine_grained
+          scope_error = validate_scopes
+          return scope_error if scope_error
+        end
+      end
+
       project = create_project(access_params, provider)
       track_access_level('github')
 
       if project.persisted?
         store_import_settings(project)
-        success(project)
+        success(project, warning: warning)
       elsif project.errors[:import_source_disabled].present?
         error(project.errors[:import_source_disabled], :forbidden)
       else
@@ -98,6 +119,41 @@ module Import
     end
 
     private
+
+    def validate_scopes
+      # We need to make an api call to ensure the `#last_response` from the client has the headers we need.
+      # We're using a call to the /rate_limit endpoint as this will be accessible to any token.
+      client.octokit.rate_limit
+
+      last_response = client.octokit.last_response
+
+      scopes = last_response.headers["x-oauth-scopes"]
+
+      # We want to log cases where scopes are nil for debugging purposes.
+      if scopes.nil?
+        Gitlab::GithubImport::Logger.info(
+          message: 'Nil scopes',
+          status: last_response.status,
+          headers: last_response.headers
+        )
+
+        return
+      end
+
+      scopes = scopes.split(',').map(&:strip)
+
+      unless scopes.include?(MINIMUM_IMPORT_SCOPE)
+        return log_and_return_error('Invalid Scope', _("Your GitHub access token does not have the correct scope to import. Please use a token with the 'repo' scope."), :unprocessable_entity)
+      end
+
+      collaborators_import = params.dig(:optional_stages, :collaborators_import)
+
+      # A value for `collaborators_import` may not be included in POST params
+      # and the default value is `true`
+      return if collaborators_import == false || scopes.intersect?(COLLAB_IMPORT_SCOPES)
+
+      log_and_return_error('Invalid scope', _("Your GitHub access token does not have the correct scope to import collaborators. Please use a token with the 'read:org' scope."), :unprocessable_entity)
+    end
 
     def validate_context
       if blocked_url?
