@@ -102,6 +102,18 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
         build.save!
       end
+
+      context 'with FF track_ci_build_created_internal_event disabled' do
+        before do
+          stub_feature_flags(track_ci_build_created_internal_event: false)
+        end
+
+        it 'does not track creation event' do
+          expect(Gitlab::InternalEvents).not_to receive(:track_event)
+
+          create(:ci_build)
+        end
+      end
     end
   end
 
@@ -109,7 +121,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     context 'when transitioning to any state from running' do
       it 'removes runner_session' do
         %w[success drop cancel].each do |event|
-          build = create(:ci_build, :running, :with_runner_session, pipeline: pipeline)
+          build = FactoryBot.create(:ci_build, :running, :with_runner_session, pipeline: pipeline)
 
           build.fire_events!(event)
 
@@ -5052,14 +5064,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
       it { is_expected.to eq false }
     end
-
-    context 'when metadata does not exist' do
-      before do
-        build.metadata.destroy!
-      end
-
-      it { is_expected.to eq false }
-    end
   end
 
   describe '#drop_with_exit_code!' do
@@ -5073,11 +5077,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     subject(:drop_with_exit_code) do
       build.drop_with_exit_code!(:unknown_failure, exit_code)
-    end
-
-    it 'correctly sets the exit code' do
-      expect { drop_with_exit_code }
-        .to change { build.reload.metadata&.exit_code }.from(nil).to(1)
     end
 
     shared_examples 'drops the build without changing allow_failure' do
@@ -5180,93 +5179,38 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       build.exit_codes_defined?
     end
 
-    context 'without allow_failure_criteria nor retry' do
+    context 'without allow_failure_criteria' do
       it { is_expected.to be_falsey }
     end
 
-    context 'with allow_failure_critera' do
-      context 'when exit_codes is nil' do
-        let(:options) do
-          {
-            allow_failure_criteria: {
-              exit_codes: nil
-            }
-          }
-        end
-
-        it { is_expected.to be_falsey }
-      end
-
-      context 'when exit_codes is an empty array' do
-        let(:options) do
-          {
-            allow_failure_criteria: {
-              exit_codes: []
-            }
-          }
-        end
-
-        it { is_expected.to be_falsey }
-      end
-
-      context 'when exit_codes are defined' do
-        let(:options) do
-          {
-            allow_failure_criteria: {
-              exit_codes: [5, 6]
-            }
-          }
-        end
-
-        it { is_expected.to be_truthy }
-      end
-    end
-
-    context 'with retry' do
-      context 'when exit_codes is nil' do
-        let(:options) do
-          {
-            retry: {
-              exit_codes: nil
-            }
-          }
-        end
-
-        it { is_expected.to be_falsey }
-      end
-
-      context 'when exit_codes is an empty array' do
-        let(:options) do
-          {
-            retry: {
-              exit_codes: []
-            }
-          }
-        end
-
-        it { is_expected.to be_falsey }
-      end
-
-      context 'when exit_codes are defined' do
-        let(:options) do
-          {
-            retry: {
-              exit_codes: [5, 6]
-            }
-          }
-        end
-
-        it { is_expected.to be_truthy }
-      end
-    end
-
-    context "with exit_codes defined for retry and allow_failure_criteria" do
+    context 'when exit_codes is nil' do
       let(:options) do
         {
           allow_failure_criteria: {
-            exit_codes: [1]
-          },
-          retry: {
+            exit_codes: nil
+          }
+        }
+      end
+
+      it { is_expected.to be_falsey }
+    end
+
+    context 'when exit_codes is an empty array' do
+      let(:options) do
+        {
+          allow_failure_criteria: {
+            exit_codes: []
+          }
+        }
+      end
+
+      it { is_expected.to be_falsey }
+    end
+
+    context 'when exit_codes are defined' do
+      let(:options) do
+        {
+          allow_failure_criteria: {
             exit_codes: [5, 6]
           }
         }
@@ -5649,14 +5593,14 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     let(:ci_build) { create(:ci_build, pipeline: new_pipeline) }
 
     before do
-      stub_current_partition_id(ci_testing_partition_id_for_check_constraints)
+      stub_current_partition_id
     end
 
     it 'includes partition_id in the token prefix' do
       prefix = ci_build.token.match(/^glcbt-([\h]+)_/)
       partition_prefix = prefix[1].to_i(16)
 
-      expect(partition_prefix).to eq(ci_testing_partition_id_for_check_constraints)
+      expect(partition_prefix).to eq(ci_testing_partition_id)
     end
   end
 

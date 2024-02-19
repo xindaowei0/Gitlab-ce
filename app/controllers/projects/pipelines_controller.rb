@@ -232,11 +232,8 @@ class Projects::PipelinesController < Projects::ApplicationController
       .represent(
         @pipelines,
         disable_coverage: true,
-        disable_failed_builds: true,
-        disable_manual_and_scheduled_actions: true,
         preload: true,
-        preload_statuses: false,
-        preload_downstream_statuses: false
+        disable_manual_and_scheduled_actions: true
       )
   end
 

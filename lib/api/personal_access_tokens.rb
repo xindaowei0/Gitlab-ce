@@ -82,9 +82,16 @@ module API
         token = PersonalAccessToken.find_by_id(params[:id])
 
         if Ability.allowed?(current_user, :manage_user_personal_access_token, token&.user)
-          new_token = rotate_token(token, declared_params)
+          response = ::PersonalAccessTokens::RotateService.new(current_user, token).execute(declared_params)
 
-          present new_token, with: Entities::PersonalAccessTokenWithToken
+          if response.success?
+            status :ok
+
+            new_token = response.payload[:personal_access_token]
+            present new_token, with: Entities::PersonalAccessTokenWithToken
+          else
+            bad_request!(response.message)
+          end
         else
           # Only admins should be informed if the token doesn't exist
           current_user.can_admin_all_resources? ? not_found! : unauthorized!

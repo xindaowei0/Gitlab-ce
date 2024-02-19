@@ -38,15 +38,11 @@ import StatusIcon from '~/vue_merge_request_widget/components/extensions/status_
 import getStateQuery from '~/vue_merge_request_widget/queries/get_state.query.graphql';
 import getStateSubscription from '~/vue_merge_request_widget/queries/get_state.subscription.graphql';
 import readyToMergeSubscription from '~/vue_merge_request_widget/queries/states/ready_to_merge.subscription.graphql';
-import securityReportMergeRequestDownloadPathsQuery from '~/vue_merge_request_widget/extensions/security_reports/graphql/security_report_merge_request_download_paths.query.graphql';
 import readyToMergeQuery from 'ee_else_ce/vue_merge_request_widget/queries/states/ready_to_merge.query.graphql';
 import approvalsQuery from 'ee_else_ce/vue_merge_request_widget/components/approvals/queries/approvals.query.graphql';
 import approvedBySubscription from 'ee_else_ce/vue_merge_request_widget/components/approvals/queries/approvals.subscription.graphql';
 import userPermissionsQuery from '~/vue_merge_request_widget/queries/permissions.query.graphql';
 import conflictsStateQuery from '~/vue_merge_request_widget/queries/states/conflicts.query.graphql';
-import MRWidgetStore from 'ee_else_ce/vue_merge_request_widget/stores/mr_widget_store';
-import ExtensionsContainer from '~/vue_merge_request_widget/components/extensions/container';
-
 import { faviconDataUrl, overlayDataUrl } from '../lib/utils/mock_data';
 import mockData, { mockDeployment, mockMergePipeline, mockPostMergeDeployments } from './mock_data';
 import {
@@ -79,6 +75,7 @@ describe('MrWidgetOptions', () => {
   let queryResponse;
   let wrapper;
   let mock;
+  let stateSubscription;
 
   const COLLABORATION_MESSAGE = 'Members who can merge are allowed to add commits';
 
@@ -86,9 +83,6 @@ describe('MrWidgetOptions', () => {
     updatedMrData = {},
     options = {},
     data = {},
-    stateSubscriptionHandler = jest
-      .fn()
-      .mockResolvedValue({ data: { mergeRequestMergeStatusUpdated: {} } }),
     mountFn = shallowMountExtended,
   } = {}) => {
     gl.mrWidgetData = { ...mockData, ...updatedMrData };
@@ -109,6 +103,7 @@ describe('MrWidgetOptions', () => {
       },
     };
     stateQueryHandler = jest.fn().mockResolvedValue(queryResponse);
+    stateSubscription = createMockApolloSubscription();
 
     const queryHandlers = [
       [approvalsQuery, jest.fn().mockResolvedValue(approvedByCurrentUser)],
@@ -124,13 +119,13 @@ describe('MrWidgetOptions', () => {
         conflictsStateQuery,
         jest.fn().mockResolvedValue({ data: { project: { mergeRequest: {} } } }),
       ],
-      [securityReportMergeRequestDownloadPathsQuery, jest.fn().mockResolvedValue(null)],
       ...(options.apolloMock || []),
     ];
     const subscriptionHandlers = [
       [approvedBySubscription, () => mockedApprovalsSubscription],
-      [getStateSubscription, stateSubscriptionHandler],
+      [getStateSubscription, () => stateSubscription],
       [readyToMergeSubscription, () => createMockApolloSubscription()],
+      ...(options.apolloSubscriptions || []),
     ];
     const apolloProvider = createMockApollo(queryHandlers);
 
@@ -175,6 +170,9 @@ describe('MrWidgetOptions', () => {
   });
 
   afterEach(() => {
+    mock.restore();
+    // eslint-disable-next-line @gitlab/vtu-no-explicit-wrapper-destroy
+    wrapper.destroy();
     gl.mrWidgetData = {};
   });
 
@@ -360,7 +358,6 @@ describe('MrWidgetOptions', () => {
               mr: {
                 setData: mockSetData,
                 setGraphqlData: jest.fn(),
-                setGraphqlSubscriptionData: jest.fn(),
               },
             },
           });
@@ -394,14 +391,10 @@ describe('MrWidgetOptions', () => {
         });
 
         it('should fetch deployments', async () => {
-          expect(findPipelineContainer().props('mr').deployments).toHaveLength(0);
-          expect(findMergedPipelineContainer().exists()).toBe(false);
           eventHub.$emit('FetchDeployments', {});
           await waitForPromises();
-          expect(findPipelineContainer().props('isPostMerge')).toBe(false);
-          expect(findMergedPipelineContainer().exists()).toBe(false);
-          expect(findPipelineContainer().props('mr').deployments).toHaveLength(1);
-          expect(findPipelineContainer().props('mr').deployments[0].id).toBe(1);
+          expect(wrapper.vm.mr.deployments.length).toEqual(1);
+          expect(wrapper.vm.mr.deployments[0].id).toBe(1);
         });
       });
 
@@ -424,27 +417,30 @@ describe('MrWidgetOptions', () => {
       });
 
       describe('bindEventHubListeners', () => {
-        let mockSetData;
-
+        const mockSetData = jest.fn();
         beforeEach(async () => {
-          mockSetData = jest.spyOn(MRWidgetStore.prototype, 'setData');
-          await createComponent();
+          await createComponent({
+            data: {
+              mr: {
+                setData: mockSetData,
+                setGraphqlData: jest.fn(),
+              },
+            },
+          });
         });
 
         it('refetches when "MRWidgetUpdateRequested" event is emitted', async () => {
           expect(stateQueryHandler).toHaveBeenCalledTimes(1);
           eventHub.$emit('MRWidgetUpdateRequested', () => {});
           await waitForPromises();
-          // apollo query resolves twice with notifyOnNetworkStatusChange enabled, so 3 calls in total
-          expect(stateQueryHandler).toHaveBeenCalledTimes(3);
+          expect(stateQueryHandler).toHaveBeenCalledTimes(2);
         });
 
         it('refetches when "MRWidgetRebaseSuccess" event is emitted', async () => {
           expect(stateQueryHandler).toHaveBeenCalledTimes(1);
           eventHub.$emit('MRWidgetRebaseSuccess', () => {});
           await waitForPromises();
-          // apollo query resolves twice with notifyOnNetworkStatusChange enabled, so 3 calls in total
-          expect(stateQueryHandler).toHaveBeenCalledTimes(3);
+          expect(stateQueryHandler).toHaveBeenCalledTimes(2);
         });
 
         it('should bind to SetBranchRemoveFlag', () => {
@@ -459,10 +455,10 @@ describe('MrWidgetOptions', () => {
 
         it('should bind to FailedToMerge', async () => {
           expect(findAlertMessage().exists()).toBe(false);
-          const props = findPipelineContainer().props('mr');
-          expect(props.state).toBe('merged');
-          // Due to Vue 2 and 3 differences in handling props we must check for both undefined and null
-          expect(props.mergeError == null).toBe(true);
+          expect(findPipelineContainer().props('mr')).toMatchObject({
+            mergeError: undefined,
+            state: 'merged',
+          });
           const mergeError = 'Something bad happened!';
           await eventHub.$emit('FailedToMerge', mergeError);
 
@@ -567,7 +563,6 @@ describe('MrWidgetOptions', () => {
               mr: {
                 setData: mockSetData,
                 setGraphqlData: mockSetGraphqlData,
-                setGraphqlSubscriptionData: jest.fn(),
               },
               service: {
                 checkStatus: mockCheckStatus,
@@ -749,7 +744,7 @@ describe('MrWidgetOptions', () => {
           .exists(),
       ).toBe(false);
 
-      await waitForPromises();
+      await nextTick();
 
       const collapsedSection = wrapper.find('[data-testid="widget-extension-collapsed-section"]');
       expect(collapsedSection.exists()).toBe(true);
@@ -953,14 +948,11 @@ describe('MrWidgetOptions', () => {
         extension = workingExtension();
       });
 
-      it('reports events without a CE suffix', async () => {
+      it('reports events without a CE suffix', () => {
         extension.name = `${extension.name}CE`;
 
         registerExtension(extension);
-        await createComponent({
-          mountFn: mountExtended,
-          options: { stubs: { ExtensionsContainer } },
-        });
+        createComponent({ mountFn: mountExtended });
 
         expect(api.trackRedisHllUserEvent).toHaveBeenCalledWith(
           'i_code_review_merge_request_widget_test_extension_view',
@@ -970,14 +962,11 @@ describe('MrWidgetOptions', () => {
         );
       });
 
-      it('reports events without a EE suffix', async () => {
+      it('reports events without a EE suffix', () => {
         extension.name = `${extension.name}EE`;
 
         registerExtension(extension);
-        await createComponent({
-          mountFn: mountExtended,
-          options: { stubs: { ExtensionsContainer } },
-        });
+        createComponent({ mountFn: mountExtended });
 
         expect(api.trackRedisHllUserEvent).toHaveBeenCalledWith(
           'i_code_review_merge_request_widget_test_extension_view',
@@ -987,14 +976,11 @@ describe('MrWidgetOptions', () => {
         );
       });
 
-      it('leaves non-CE & non-EE all caps suffixes intact', async () => {
+      it('leaves non-CE & non-EE all caps suffixes intact', () => {
         extension.name = `${extension.name}HI`;
 
         registerExtension(extension);
-        await createComponent({
-          mountFn: mountExtended,
-          options: { stubs: { ExtensionsContainer } },
-        });
+        createComponent({ mountFn: mountExtended });
 
         expect(api.trackRedisHllUserEvent).not.toHaveBeenCalledWith(
           'i_code_review_merge_request_widget_test_extension_view',
@@ -1004,14 +990,11 @@ describe('MrWidgetOptions', () => {
         );
       });
 
-      it("doesn't remove CE or EE from the middle of a widget name", async () => {
+      it("doesn't remove CE or EE from the middle of a widget name", () => {
         extension.name = 'TestCEExtensionEETest';
 
         registerExtension(extension);
-        await createComponent({
-          mountFn: mountExtended,
-          options: { stubs: { ExtensionsContainer } },
-        });
+        createComponent({ mountFn: mountExtended });
 
         expect(api.trackRedisHllUserEvent).toHaveBeenCalledWith(
           'i_code_review_merge_request_widget_test_c_e_extension_e_e_test_view',
@@ -1019,12 +1002,9 @@ describe('MrWidgetOptions', () => {
       });
     });
 
-    it('triggers view events when mounted', async () => {
+    it('triggers view events when mounted', () => {
       registerExtension(workingExtension());
-      await createComponent({
-        mountFn: mountExtended,
-        options: { stubs: { ExtensionsContainer } },
-      });
+      createComponent({ mountFn: mountExtended });
 
       expect(api.trackRedisHllUserEvent).toHaveBeenCalledTimes(1);
       expect(api.trackRedisHllUserEvent).toHaveBeenCalledWith(
@@ -1066,13 +1046,9 @@ describe('MrWidgetOptions', () => {
       });
     });
 
-    it('triggers the "full report clicked" events when the appropriate button is clicked', async () => {
+    it('triggers the "full report clicked" events when the appropriate button is clicked', () => {
       registerExtension(fullReportExtension);
-
-      await createComponent({
-        mountFn: mountExtended,
-        options: { stubs: { ExtensionsContainer } },
-      });
+      createComponent({ mountFn: mountExtended });
 
       api.trackRedisHllUserEvent.mockClear();
       api.trackRedisCounterEvent.mockClear();
@@ -1155,13 +1131,10 @@ describe('MrWidgetOptions', () => {
       });
 
       it('removes the Preparing widget when the MR indicates it has been prepared', async () => {
-        const stateSubscription = createMockApolloSubscription();
-
         await createComponent({
           updatedMrData: { state: 'opened', detailedMergeStatus: 'PREPARING' },
           options: {},
           data: {},
-          stateSubscriptionHandler: () => stateSubscription,
         });
 
         expect(wrapper.html()).toContain('mr-widget-preparing-stub');

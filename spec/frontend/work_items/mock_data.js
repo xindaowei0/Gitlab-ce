@@ -628,7 +628,6 @@ export const workItemResponseFactory = ({
   assigneesWidgetPresent = true,
   datesWidgetPresent = true,
   weightWidgetPresent = true,
-  timeTrackingWidgetPresent = true,
   participantsWidgetPresent = true,
   progressWidgetPresent = true,
   milestoneWidgetPresent = true,
@@ -640,7 +639,6 @@ export const workItemResponseFactory = ({
   canInviteMembers = false,
   labelsWidgetPresent = true,
   linkedItemsWidgetPresent = true,
-  colorWidgetPresent = true,
   labels = mockLabels,
   allowsScopedLabels = false,
   lastEditedAt = null,
@@ -654,7 +652,6 @@ export const workItemResponseFactory = ({
   awardEmoji = mockAwardsWidget,
   state = 'OPEN',
   linkedItems = mockEmptyLinkedItems,
-  color = '#1068bf',
 } = {}) => ({
   data: {
     workItem: {
@@ -756,14 +753,6 @@ export const workItemResponseFactory = ({
                   __typename: 'IterationCadence',
                 },
               },
-            }
-          : { type: 'MOCK TYPE' },
-        timeTrackingWidgetPresent
-          ? {
-              __typename: 'WorkItemWidgetTimeTracking',
-              type: 'TIME_TRACKING',
-              timeEstimate: '5h',
-              totalTimeSpent: '3h',
             }
           : { type: 'MOCK TYPE' },
         participantsWidgetPresent
@@ -893,14 +882,6 @@ export const workItemResponseFactory = ({
             }
           : { type: 'MOCK TYPE' },
         linkedItemsWidgetPresent ? linkedItems : { type: 'MOCK TYPE' },
-        colorWidgetPresent
-          ? {
-              color,
-              textColor: '#FFFFFF',
-              type: 'COLOR',
-              __typename: 'WorkItemWidgetColor',
-            }
-          : { type: 'MOCK TYPE' },
       ],
     },
   },

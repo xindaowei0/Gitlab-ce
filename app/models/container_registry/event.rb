@@ -14,7 +14,6 @@ module ContainerRegistry
       personal_access_token
       build
       gitlab_or_ldap
-      deploy_token
     ].freeze
 
     TRACKABLE_ACTOR_EVENTS = %w[
@@ -40,6 +39,7 @@ module ContainerRegistry
     end
 
     def track!
+      tracked_target = target_tag? ? :tag : :repository
       tracking_action = "#{action}_#{tracked_target}"
 
       if target_repository? && action_push? && !container_repository_exists?
@@ -57,10 +57,6 @@ module ContainerRegistry
     end
 
     private
-
-    def tracked_target
-      target_tag? ? :tag : :repository
-    end
 
     def target_tag?
       # There is no clear indication in the event structure when we delete a top-level manifest
@@ -112,51 +108,22 @@ module ContainerRegistry
       return unless originator
       return unless TRACKABLE_ACTOR_EVENTS.include?(tracking_action)
 
-      "#{EVENT_PREFIX}_#{tracking_action}_#{originator_suffix}"
-    end
-
-    def originator
-      return unless ALLOWED_ACTOR_TYPES.include?(originator_type)
-
-      origin_id = get_origin_id(originator_type)
-      return unless origin_id
-
-      origin_class.find(origin_id)
-    end
-    strong_memoize_attr :originator
-
-    def originator_suffix
-      originator.is_a?(DeployToken) ? 'deploy_token' : 'user'
+      "#{EVENT_PREFIX}_#{tracking_action}_user"
     end
 
     def originator_type
       event.dig('actor', 'user_type')
     end
 
-    def origin_class
-      deploy_token?(originator_type) ? DeployToken : User
-    end
+    def originator
+      return unless ALLOWED_ACTOR_TYPES.include?(originator_type)
 
-    def get_origin_id(originator_type)
-      encoded_user_jwt = event.dig('actor', 'user')
-      return unless encoded_user_jwt
+      username = event.dig('actor', 'name')
+      return unless username
 
-      key = deploy_token?(originator_type) ? 'deploy_token_id' : 'user_id'
-      user_info = decode_user_info(encoded_user_jwt)
-      user_info&.dig('user_info', key)
-    end
-
-    def decode_user_info(encoded_user_jwt)
-      registry_key_file = File.read(Gitlab.config.registry.key)
-      registry_key = OpenSSL::PKey::RSA.new(registry_key_file)
-
-      JSONWebToken::RSAToken.decode(encoded_user_jwt, registry_key).first
-    rescue Errno::ENOENT, JWT::VerificationError, JWT::DecodeError, JWT::ExpiredSignature, JWT::ImmatureSignature
-      nil
-    end
-
-    def deploy_token?(originator_type)
-      originator_type == 'deploy_token'
+      strong_memoize(:originator) do
+        User.find_by_username(username)
+      end
     end
 
     def manifest_delete_event?

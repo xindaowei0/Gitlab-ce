@@ -2639,27 +2639,6 @@ Returned object:
 }
 ```
 
-## Download a project avatar
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/144039) in GitLab 16.9.
-
-Get a project avatar.
-You can access this endpoint without authentication if the project is publicly accessible.
-
-```plaintext
-GET /projects/:id/avatar
-```
-
-| Attribute | Type              | Required | Description           |
-| --------- | ----------------- | -------- | --------------------- |
-| `id`      | integer or string | yes      | ID or [URL-encoded path](rest/index.md#namespaced-path-encoding) of the project. |
-
-Example:
-
-```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/4/avatar"
-```
-
 ## Remove a project avatar
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/92604) in GitLab 15.4.
@@ -2996,8 +2975,6 @@ Adds a push rule to a specified project.
 POST /projects/:id/push_rule
 ```
 
-<!-- markdownlint-disable MD056 -->
-
 | Attribute                       | Type              | Required | Description |
 |---------------------------------|-------------------|----------|-------------|
 | `id`                            | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
@@ -3014,8 +2991,6 @@ POST /projects/:id/push_rule
 | `prevent_secrets`               | boolean           | No       | GitLab rejects any files that are likely to contain secrets. |
 | `reject_unsigned_commits`       | boolean           | No       | Reject commit when it's not signed through GPG. |
 
-<!-- markdownlint-enable MD056 -->
-
 ### Edit project push rule
 
 Edits a push rule for a specified project.
@@ -3023,8 +2998,6 @@ Edits a push rule for a specified project.
 ```plaintext
 PUT /projects/:id/push_rule
 ```
-
-<!-- markdownlint-disable MD056 -->
 
 | Attribute                       | Type              | Required | Description |
 |---------------------------------|-------------------|----------|-------------|
@@ -3041,8 +3014,6 @@ PUT /projects/:id/push_rule
 | `member_check`                  | boolean           | No       | Restrict commits by author (email) to existing GitLab users. |
 | `prevent_secrets`               | boolean           | No       | GitLab rejects any files that are likely to contain secrets. |
 | `reject_unsigned_commits`       | boolean           | No       | Reject commits when they are not GPG signed. |
-
-<!-- markdownlint-enable MD056 -->
 
 ### Delete project push rule
 

@@ -404,13 +404,12 @@ RSpec.describe Ci::CreateCommitStatusService, :clean_gitlab_redis_cache, feature
   end
 
   context 'with partitions', :ci_partitionable do
-    include Ci::PartitioningHelpers
-
-    let(:current_partition_id) { ci_testing_partition_id_for_check_constraints }
+    let(:current_partition_id) { ci_testing_partition_id }
     let(:params) { { state: 'running' } }
 
     before do
-      stub_current_partition_id(ci_testing_partition_id_for_check_constraints)
+      allow(Ci::Pipeline)
+        .to receive(:current_partition_value) { current_partition_id }
     end
 
     it 'creates records in the current partition' do
@@ -437,7 +436,7 @@ RSpec.describe Ci::CreateCommitStatusService, :clean_gitlab_redis_cache, feature
       expect do
         snyk_params_list.map do |snyk_params|
           Thread.new do
-            response = Gitlab::ExclusiveLease.skipping_transaction_check { execute_service(snyk_params) }
+            response = execute_service(snyk_params)
             expect(response).to be_success
           end
         end.each(&:join)

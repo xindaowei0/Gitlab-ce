@@ -700,58 +700,6 @@ Get the external wiki settings for a project.
 GET /projects/:id/integrations/external-wiki
 ```
 
-## GitGuardian
-
-DETAILS:
-**Tier:** Premium, Ultimate
-**Offering:** Self-managed
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/435706) in GitLab 16.9 [with a flag](../administration/feature_flags.md) named `git_guardian_integration`. Enabled by default. Disabled on GitLab.com.
-
-FLAG:
-On self-managed GitLab, by default this feature is available. To hide the feature, ask an administrator to [disable the feature flag](../administration/feature_flags.md) named `git_guardian_integration`.
-On GitLab.com, this feature is not available.
-
-WARNING:
-Pushes can be delayed or can time out. With the GitGuardian integration, pushes are sent to a third-party, and GitLab has no control over the connection with GitGuardian or the GitGuardian process.
-
-[GitGuardian](https://www.gitguardian.com/) is a cybersecurity service that detects sensitive data such as API keys
-and passwords in source code repositories.
-It scans Git repositories, alerts on policy violations, and helps organizations
-fix security issues before hackers can exploit them.
-
-You can configure GitLab to reject commits based on GitGuardian policies.
-
-### Set up GitGuardian
-
-Set up the GitGuardian integration for a project.
-
-```plaintext
-PUT /projects/:id/integrations/git-guardian
-```
-
-Parameters:
-
-| Parameter | Type | Required | Description                                   |
-| --------- | ---- | -------- |-----------------------------------------------|
-| `token` | string | true | GitGuardian API token with `scan` scope. |
-
-### Disable GitGuardian
-
-Disable the GitGuardian integration for a project. Integration settings are reset.
-
-```plaintext
-DELETE /projects/:id/integrations/git-guardian
-```
-
-### Get GitGuardian settings
-
-Get the GitGuardian integration settings for a project.
-
-```plaintext
-GET /projects/:id/integrations/git-guardian
-```
-
 ## GitHub
 
 DETAILS:
@@ -928,47 +876,6 @@ Get the Google Cloud Artifact Registry integration settings for a project.
 
 ```plaintext
 GET /projects/:id/integrations/google-cloud-platform-artifact-registry
-```
-
-## Google Cloud Identity and Access Management (IAM)
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/439200) in GitLab 16.10 as a [Beta](../policy/experiment-beta-support.md) feature [with a flag](../administration/feature_flags.md) named `google_cloud_workload_identity_federation`. Disabled by default.
-
-FLAG:
-On GitLab.com, this feature is not available.
-This feature is not ready for production use.
-
-### Set up Google Cloud Identity and Access Management
-
-Set up the Google Cloud Identity and Access Management integration for a project.
-
-```plaintext
-PUT /projects/:id/integrations/google-cloud-platform-workload-identity-federation
-```
-
-Parameters:
-
-| Parameter | Type | Required | Description |
-| --------- | ---- | -------- | ----------- |
-| `workload_identity_federation_project_id` | string | true | Google Cloud project ID for the Workload Identity Federation. |
-| `workload_identity_federation_project_number` | integer | true | Google Cloud project number for the Workload Identity Federation. |
-| `workload_identity_pool_id` | string | true | ID of the Workload Identity Pool. |
-| `workload_identity_pool_provider_id` | string | true | ID of the Workload Identity Pool provider. |
-
-### Disable Google Cloud Identity and Access Management
-
-Disable the Google Cloud Identity and Access Management integration for a project. Integration settings are reset.
-
-```plaintext
-DELETE /projects/:id/integrations/google-cloud-platform-workload-identity-federation
-```
-
-### Get Google Cloud Artifact Identity and Access Management
-
-Get the settings for the Google Cloud Artifact Identity and Access Management for a project.
-
-```plaintext
-GET /projects/:id/integration/google-cloud-platform-workload-identity-federation
 ```
 
 ## Google Play

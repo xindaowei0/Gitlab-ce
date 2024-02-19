@@ -807,7 +807,7 @@ the following are the names of GitLab Duo features:
 - GitLab Duo Merge request summary
 - GitLab Duo Code review summary
 - GitLab Duo Code explanation
-- GitLab Duo Vulnerability explanation
+- GitLab Duo Vulnerability summary
 - GitLab Duo Vulnerability resolution
 - GitLab Duo Test generation
 - GitLab Duo Git suggestions
@@ -864,9 +864,8 @@ See also:
 
 ## GitLab SaaS
 
-**GitLab SaaS** refers to both [GitLab.com](#gitlabcom) (multi-tenant SaaS) as well as [GitLab Dedicated](#gitlab-dedicated) (single-tenant SaaS).
-
-Try to avoid **GitLab SaaS** and instead, refer to the [specific offering](#offerings) instead.
+Use **GitLab SaaS** to refer to the product offering.
+It does not refer to the GitLab instance, which is [GitLab.com](#gitlabcom).
 
 ## GitLab self-managed
 
@@ -874,7 +873,7 @@ Use **GitLab self-managed** to refer to the product offering. It refers to a Git
 
 ## GitLab.com
 
-Use **GitLab.com** to refer to the URL or product offering. GitLab.com is the instance that's managed by GitLab.
+Use **GitLab.com** to refer to the URL. GitLab.com is the instance that's managed by GitLab.
 
 ## guide
 
@@ -1288,7 +1287,7 @@ Instead of:
 
 The current product offerings are:
 
-- [GitLab.com](#gitlabcom)
+- [GitLab SaaS](#gitlab-saas)
 - [GitLab self-managed](#gitlab-self-managed)
 - [GitLab Dedicated](#gitlab-dedicated)
 
@@ -1993,12 +1992,12 @@ Use sentence case for **Vulnerability resolution**.
 On first mention on a page, use **GitLab Duo Vulnerability resolution**.
 Thereafter, use **Vulnerability resolution** by itself.
 
-## Vulnerability explanation
+## Vulnerability summary
 
-Use sentence case for **Vulnerability explanation**.
+Use sentence case for **Vulnerability summary**.
 
-On first mention on a page, use **GitLab Duo Vulnerability explanation**.
-Thereafter, use **Vulnerability explanation** by itself.
+On first mention on a page, use **GitLab Duo Vulnerability summary**.
+Thereafter, use **Vulnerability summary** by itself.
 
 ## we
 

@@ -52,13 +52,13 @@ export default {
       return getIdFromGraphQLId(this.resource.id);
     },
     formattedDate() {
-      return formatDate(this.latestVersion?.createdAt);
+      return formatDate(this.latestVersion?.releasedAt);
     },
     hasComponents() {
       return Boolean(this.componentNames);
     },
     hasReleasedVersion() {
-      return Boolean(this.latestVersion?.createdAt);
+      return Boolean(this.latestVersion?.releasedAt);
     },
     latestVersion() {
       return this.resource?.latestVersion || {};
@@ -66,8 +66,8 @@ export default {
     name() {
       return this.latestVersion?.name || this.$options.i18n.unreleased;
     },
-    createdAt() {
-      return getTimeago().format(this.latestVersion?.createdAt);
+    releasedAt() {
+      return getTimeago().format(this.latestVersion?.releasedAt);
     },
     resourceId() {
       return cleanLeadingSeparator(this.resource.webPath);
@@ -142,23 +142,13 @@ export default {
       <div
         class="gl-display-flex gl-flex-direction-column gl-md-flex-direction-row gl-justify-content-space-between gl-font-sm"
       >
-        <div>
-          <span class="gl-display-flex gl-flex-basis-two-thirds">{{ resource.description }}</span>
-          <div
-            v-if="hasComponents"
-            data-testid="ci-resource-component-names"
-            class="gl-font-sm gl-mt-1"
-          >
-            <span class="gl-font-weight-bold"> &#8226; {{ $options.i18n.components }} </span>
-            <span class="gl-text-gray-900">{{ componentNames }}</span>
-          </div>
-        </div>
+        <span class="gl-display-flex gl-flex-basis-two-thirds">{{ resource.description }}</span>
         <div class="gl-display-flex gl-justify-content-end">
           <span v-if="hasReleasedVersion">
             <gl-sprintf :message="$options.i18n.releasedMessage">
               <template #timeAgo>
                 <span v-gl-tooltip.top :title="formattedDate">
-                  {{ createdAt }}
+                  {{ releasedAt }}
                 </span>
               </template>
               <template #author>
@@ -169,6 +159,14 @@ export default {
             </gl-sprintf>
           </span>
         </div>
+      </div>
+      <div
+        v-if="hasComponents"
+        data-testid="ci-resource-component-names"
+        class="gl-font-sm gl-mt-1"
+      >
+        <span class="gl-font-weight-bold"> &#8226; {{ $options.i18n.components }} </span>
+        <span class="gl-text-gray-900">{{ componentNames }}</span>
       </div>
     </div>
   </li>

@@ -71,7 +71,6 @@ GitLab Dedicated offers the following [compliance certifications](https://about.
 - ISO/IEC 27001:2013
 - ISO/IEC 27017:2015
 - ISO/IEC 27018:2019
-- TISAX Assessment Level 3
 
 #### Isolation
 
@@ -93,7 +92,7 @@ GitLab leverages [weekly maintenance windows](../../administration/dedicated/cre
 
 #### Upgrades
 
-GitLab performs monthly upgrades to your instance with the latest security release during your preferred [maintenance window](../../administration/dedicated/create_instance.md#maintenance-window) tracking one release behind the latest GitLab release. For example, if the latest version of GitLab available is 16.8, GitLab Dedicated runs on 16.7.
+GitLab performs monthly upgrades to your instance with the latest security release during your preferred [maintenance window](../../administration/dedicated/create_instance.md#maintenance-window) tracking one release behind the latest GitLab release. For example, if the latest version of GitLab available is 15.8, GitLab Dedicated runs on 15.7.
 
 #### Unscheduled maintenance
 
@@ -103,33 +102,9 @@ GitLab may conduct unscheduled maintenance to address high-severity issues affec
 
 GitLab Dedicated comes with the self-managed [Ultimate feature set](https://about.gitlab.com/pricing/feature-comparison/) with the exception of the [unsupported features](#features-that-are-not-available) listed below.
 
-#### GitLab Pages
-
-You can use GitLab Pages on GitLab Dedicated to host your static website. The domain name is `tenant_name.gitlab-dedicated.site`, where `tenant_name` is the same as your instance URL.
-
-You can control access to your Pages website with [GitLab Pages access control](../../user/project/pages/pages_access_control.md).
-
-In addition, you can limit access to your Pages website by using an [IP allowlist](../../administration/dedicated/configure_instance.md#ip-allowlist). Any existing IP allowlists for your GitLab Dedicated instances are applied.
-
-The following GitLab Pages features are not available:
-
-- Custom domains
-- PrivateLink access
-- Change of authentication scope
-
-In addition, GitLab Pages:
-
-- Only works in the primary site if [Geo](../../administration/geo/index.md) is enabled.
-- Is not included as part of instance migrations to GitLab Dedicated.
-
-GitLab Pages for GitLab Dedicated is enabled by default for all customers.
-
 #### GitLab Runners
 
-##### Hosted by GitLab
-
-DETAILS:
-**Status:** Beta
+##### Hosted by GitLab (Beta)
 
 On 2024-01-31, GitLab released Hosted runners in closed [Beta](../../policy/experiment-beta-support.md#beta).
 
@@ -166,8 +141,9 @@ To help you migrate your data to GitLab Dedicated, you can choose from the follo
 
 The following GitLab application features are not available:
 
-- LDAP, smart card, or Kerberos authentication
+- LDAP, Smartcard, or Kerberos authentication
 - Multiple login providers
+- GitLab Pages
 - FortiAuthenticator, or FortiToken 2FA
 - Reply-by email
 - Service Desk
@@ -200,7 +176,6 @@ The following is a list of AWS regions verified for use in GitLab Dedicated. Reg
 
 - Asia Pacific (Singapore)
 - Asia Pacific (Sydney)
-- Asia Pacific (Tokyo)
 - Europe (Frankfurt)
 - Europe (Ireland)
 - Europe (London)

@@ -7,6 +7,7 @@ import { __ } from '~/locale';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
 import { TYPE_USERS_SAVED_REPLY } from '~/graphql_shared/constants';
 import CreateForm from '../components/form.vue';
+import getSavedReply from '../queries/get_saved_reply.query.graphql';
 
 export default {
   components: {
@@ -16,21 +17,19 @@ export default {
   apollo: {
     savedReply: {
       fetchPolicy: fetchPolicies.NETWORK_ONLY,
-      query() {
-        return this.fetchSingleQuery;
-      },
+      query: getSavedReply,
       variables() {
         return {
           id: convertToGraphQLId(TYPE_USERS_SAVED_REPLY, this.$route.params.id),
         };
       },
-      update: (r) => r.object.savedReply,
+      update: (r) => r.currentUser.savedReply,
       skip() {
         return !this.$route.params.id;
       },
       result({
         data: {
-          object: { savedReply },
+          currentUser: { savedReply },
         },
       }) {
         if (!savedReply) {
@@ -40,7 +39,6 @@ export default {
       },
     },
   },
-  inject: ['fetchSingleQuery'],
   data() {
     return {
       savedReply: null,

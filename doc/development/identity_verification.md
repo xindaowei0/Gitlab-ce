@@ -60,10 +60,18 @@ On rows where `json.event` is `Failed Attempt`, you can find valuable debugging 
 
 #### View Telesign SMS status update logs
 
-To view Telesign status updates logs for SMS sent to a user, query the GitLab production logs with:
+To view logs of Telesign status updates for an SMS sent to a user:
+
+1. Get a `telesign_reference_id` value for an SMS sent to a specific user:
 
    ```plaintext
-   json.message: "IdentityVerification::Phone" AND json.event: "Telesign transaction status update" AND json.username:<username>`
+   json.message: "IdentityVerification::Phone" AND json.username:<username>`
+   ```
+
+1. Search for status update logs associated with `telesign_reference_id` value:
+
+   ```plaintext
+   json.message: "IdentityVerification::Phone" AND json.event: "Telesign transaction status update" AND json.telesign_reference_id:replace_ref_id_value_here`
    ```
 
 Status update logs include the following fields:

@@ -40,8 +40,6 @@ module Gitlab
         # https://ruby.social/@getajobmike/109326475545816363
         @max_concurrency = 20
         @min_concurrency = 0
-        # TODO: to be set to 20 once max_concurrency and min_concurrency is removed https://gitlab.com/gitlab-com/gl-infra/scalability/-/issues/2760
-        @concurrency = 0
         @environment = ENV['RAILS_ENV'] || 'development'
         @metrics_dir = ENV["prometheus_multiproc_dir"] || File.absolute_path("tmp/prometheus_multiproc_dir/sidekiq")
         @pid = nil
@@ -110,13 +108,14 @@ module Gitlab
         # This means all jobs go to 'default' queue and mailer jobs go to 'mailers' queue.
         # See config/initializers/1_settings.rb and Settings.build_sidekiq_routing_rules.
         #
-        # We can override queue_groups to listen to just the default queues, any more additional queues
-        # incurs CPU overhead in Redis.
+        # Now, in case queue_selector is used, we ensure all Sidekiq processes are still processing jobs
+        # from default and mailers queues.
+        # https://gitlab.com/gitlab-com/gl-infra/scalability/-/issues/1491
         if routing_rules.empty?
-          queue_groups.map! { DEFAULT_QUEUES }
-          # setting min_concurrency equal to max_concurrency so that the concurrency eventually
-          # is set to 20 (default value) instead of based on the number of queues, which is only 2+1 in this case.
-          @min_concurrency = @min_concurrency == 0 ? @max_concurrency : @min_concurrency
+          queue_groups.each do |queues|
+            queues.concat(DEFAULT_QUEUES)
+            queues.uniq!
+          end
         end
 
         if @list_queues
@@ -144,7 +143,6 @@ module Gitlab
           directory: @rails_path,
           max_concurrency: @max_concurrency,
           min_concurrency: @min_concurrency,
-          concurrency: @concurrency,
           dryrun: @dryrun,
           timeout: @soft_timeout_seconds
         )
@@ -220,10 +218,6 @@ module Gitlab
 
           opt.on('-h', '--help', 'Shows this help message') do
             abort opt.to_s
-          end
-
-          opt.on('-c', '--concurrency INT', 'Number of threads to use with Sidekiq (default: 0)') do |int|
-            @concurrency = int.to_i
           end
 
           opt.on('-m', '--max-concurrency INT', 'Maximum threads to use with Sidekiq (default: 20, 0 to disable)') do |int|

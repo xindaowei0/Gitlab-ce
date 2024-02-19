@@ -19,12 +19,6 @@ module Analytics
         scope :with_milestone_id, ->(milestone_id) { where(milestone_id: milestone_id) }
         scope :without_milestone_id, -> (milestone_id) { where('milestone_id <> ? or milestone_id IS NULL', milestone_id) }
         scope :end_event_is_not_happened_yet, -> { where(end_event_timestamp: nil) }
-        scope :for_consistency_check_worker, -> (direction) do
-          keyset_order(
-            :end_event_timestamp => { order_expression: arel_order(arel_table[:end_event_timestamp], direction), distinct: false, nullable: direction == :asc ? :nulls_last : :nulls_first },
-            issuable_id_column => { order_expression: arel_order(arel_table[issuable_id_column], direction), nullable: :not_nullable, distinct: true }
-          )
-        end
         scope :order_by_end_event, -> (direction) do
           # ORDER BY end_event_timestamp, merge_request_id/issue_id, start_event_timestamp
           # start_event_timestamp must be included in the ORDER BY clause for the duration
@@ -35,29 +29,19 @@ module Analytics
             :start_event_timestamp => { order_expression: arel_order(arel_table[:start_event_timestamp], direction), distinct: false }
           )
         end
-        scope :order_by_end_event_with_db_duration, -> (direction) do
-          # ORDER BY end_event_timestamp, merge_request_id/issue_id, start_event_timestamp
-          # start_event_timestamp must be included in the ORDER BY clause for the duration
-          # calculation to work: SELECT end_event_timestamp - start_event_timestamp
-          keyset_order(
-            :end_event_timestamp => { order_expression: arel_order(arel_table[:end_event_timestamp], direction), distinct: false, nullable: direction == :asc ? :nulls_last : :nulls_first },
-            issuable_id_column => { order_expression: arel_order(arel_table[issuable_id_column], direction), distinct: true },
-            :start_event_timestamp => { order_expression: arel_order(arel_table[:start_event_timestamp], direction), distinct: false },
-            :duration_in_milliseconds => {
-              order_expression: arel_order(arel_table[:duration_in_milliseconds], direction),
-              distinct: false, nullable: direction == :asc ? :nulls_last : :nulls_first, sql_type: 'bigint'
-            }
+        scope :order_by_duration, -> (direction) do
+          # ORDER BY EXTRACT('epoch', end_event_timestamp - start_event_timestamp)
+          duration = Arel::Nodes::Subtraction.new(
+            arel_table[:end_event_timestamp],
+            arel_table[:start_event_timestamp]
           )
-        end
-        scope :order_by_db_duration, -> (direction) do
+          duration_in_seconds = Arel::Nodes::Extract.new(duration, :epoch)
+
           # start_event_timestamp and end_event_timestamp do not really influence the order,
           # but are included so that they are part of the returned result, for example when
           # using Gitlab::Analytics::CycleAnalytics::Aggregated::RecordsFetcher
           keyset_order(
-            :duration_in_milliseconds => {
-              order_expression: arel_order(arel_table[:duration_in_milliseconds], direction),
-              distinct: false, nullable: direction == :asc ? :nulls_last : :nulls_first, sql_type: 'bigint'
-            },
+            :total_time => { order_expression: arel_order(duration_in_seconds, direction), distinct: false, sql_type: 'double precision' },
             issuable_id_column => { order_expression: arel_order(arel_table[issuable_id_column], direction), distinct: true },
             :end_event_timestamp => { order_expression: arel_order(arel_table[:end_event_timestamp], direction), distinct: true },
             :start_event_timestamp => { order_expression: arel_order(arel_table[:start_event_timestamp], direction), distinct: true }
@@ -70,7 +54,7 @@ module Analytics
       end
 
       def total_time
-        duration_in_milliseconds&.fdiv(1000)
+        read_attribute(:total_time) || (end_event_timestamp - start_event_timestamp).to_f
       end
 
       class_methods do

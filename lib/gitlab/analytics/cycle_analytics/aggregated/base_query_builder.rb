@@ -41,9 +41,9 @@ module Gitlab
             direction = params[:direction] || :desc
 
             if params[:sort] == :duration
-              build.order_by_db_duration(direction)
+              build.order_by_duration(direction)
             else
-              build.order_by_end_event_with_db_duration(direction)
+              build.order_by_end_event(direction)
             end
           end
 

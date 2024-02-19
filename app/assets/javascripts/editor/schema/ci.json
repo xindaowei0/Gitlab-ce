@@ -61,8 +61,8 @@
         "id_tokens": {
           "$ref": "#/definitions/id_tokens"
         },
-        "identity": {
-          "$ref": "#/definitions/identity"
+        "identity_provider": {
+          "$ref": "#/definitions/identity_provider"
         },
         "retry": {
           "$ref": "#/definitions/retry"
@@ -91,17 +91,7 @@
         "deploy"
       ],
       "items": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        ]
+        "type": "string"
       },
       "uniqueItems": true,
       "minItems": 1
@@ -716,9 +706,9 @@
         }
       }
     },
-    "identity": {
+    "identity_provider": {
       "type": "string",
-      "markdownDescription": "Sets a workload identity (experimental), allowing automatic authentication with the external system. [Learn More](https://docs.gitlab.com/ee/ci/yaml/#identity).",
+      "markdownDescription": "Sets an identity provider (experimental), allowing automatic authentication with the external provider. [Learn More](https://docs.gitlab.com/ee/ci/yaml/#identity_provider).",
       "enum": [
         "google_cloud"
       ]
@@ -936,9 +926,6 @@
               },
               "needs": {
                 "$ref": "#/definitions/rulesNeeds"
-              },
-              "interruptible": {
-                "$ref": "#/definitions/interruptible"
               }
             }
           },
@@ -1655,8 +1642,8 @@
         "id_tokens": {
           "$ref": "#/definitions/id_tokens"
         },
-        "identity": {
-          "$ref": "#/definitions/identity"
+        "identity_provider": {
+          "$ref": "#/definitions/identity_provider"
         },
         "secrets": {
           "$ref": "#/definitions/secrets"

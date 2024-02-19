@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** SaaS, self-managed
+**Offering:** SaaS, Self-managed
 
 Each vulnerability in a project has a vulnerability page containing details of the vulnerability,
 including:
@@ -44,9 +44,9 @@ GitLab can help you with a vulnerability by using a large language model to:
 - Help developers and security analysts to understand the vulnerability, how it could be exploited, and how to fix it.
 - Provide a suggested mitigation.
 
-### Vulnerability explanation
+### Explain a vulnerability
 
-Explain a vulnerability with GitLab Duo Vulnerability explanation. Use the explanation to better
+Explain a vulnerability with GitLab Duo Vulnerability summary. Use the explanation to better
 understand a vulnerability and its possible mitigation.
 
 Prerequisites:
@@ -184,6 +184,7 @@ vulnerability's action log.
 ## Create a GitLab issue for a vulnerability
 
 You can create a GitLab issue to track any action taken to resolve or mitigate a vulnerability.
+
 To create a GitLab issue for a vulnerability:
 
 1. On the left sidebar, select **Search or go to** and find your project.
@@ -191,7 +192,7 @@ To create a GitLab issue for a vulnerability:
 1. Select the vulnerability's description.
 1. Select **Create issue**.
 
-The issue is created in the GitLab project with information from the vulnerability report.
+A GitLab issue is created in the project with information from the vulnerability report.
 
 To create a Jira issue, see [Create a Jira issue for a vulnerability](../../../integration/jira/configure.md#create-a-jira-issue-for-a-vulnerability).
 
@@ -234,8 +235,7 @@ Be aware of the following conditions between a vulnerability and a linked GitLab
 
 Prerequisites:
 
-- Ensure the Jira issue integration is [configured](../../../integration/jira/configure.md#configure-the-integration) and the
-  **Enable Jira issues** and **Enable Jira issue creation from vulnerabilities** checkboxes are selected.
+- [Jira issue integration](../../../integration/jira/configure.md) must be enabled, with option **Enable Jira issue creation from vulnerabilities** also enabled.
 
 To link a vulnerability to existing Jira issues, add the following line to the Jira issue's description:
 

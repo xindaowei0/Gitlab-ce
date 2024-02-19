@@ -30,15 +30,11 @@ export const initOrganizationsShow = () => {
     organizationGid,
     organization,
     groupsAndProjectsOrganizationPath,
-    usersOrganizationPath,
     projectsEmptyStateSvgPath,
     groupsEmptyStateSvgPath,
     newGroupPath,
     newProjectPath,
     associationCounts,
-    canCreateProject,
-    canCreateGroup,
-    hasGroups,
   } = convertObjectPropsToCamelCase(JSON.parse(appData));
 
   Vue.use(VueRouter);
@@ -58,18 +54,10 @@ export const initOrganizationsShow = () => {
       groupsEmptyStateSvgPath,
       newGroupPath,
       newProjectPath,
-      canCreateProject,
-      canCreateGroup,
-      hasGroups,
     },
     render(createElement) {
       return createElement(App, {
-        props: {
-          organization,
-          groupsAndProjectsOrganizationPath,
-          usersOrganizationPath,
-          associationCounts,
-        },
+        props: { organization, groupsAndProjectsOrganizationPath, associationCounts },
       });
     },
   });

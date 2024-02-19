@@ -48,10 +48,10 @@
   if: '($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:mr-approved/'
 
 .if-merge-request-approved-and-specific-devops-stage: &if-merge-request-approved-and-specific-devops-stage
-  if: '($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && ($CI_MERGE_REQUEST_LABELS =~ /pipeline:mr-approved/ && $CI_MERGE_REQUEST_LABELS =~ /devops::(create|govern|manage|plan|verify|package|monitor|data stores|fulfillment|systems)/)'
+  if: '($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && ($CI_MERGE_REQUEST_LABELS =~ /pipeline:mr-approved/ && $CI_MERGE_REQUEST_LABELS =~ /devops::(create|govern|manage|plan|verify|package)/)'
 
 .if-merge-request-and-specific-devops-stage: &if-merge-request-and-specific-devops-stage
-  if: '($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && $CI_MERGE_REQUEST_LABELS =~ /devops::(create|govern|manage|plan|verify|package|monitor|data stores|fulfillment|systems)/'
+  if: '($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && $CI_MERGE_REQUEST_LABELS =~ /devops::(create|govern|manage|plan|verify|package)/'
 
 .if-merge-request-and-devops-fulfillment: &if-merge-request-and-devops-fulfillment
   if: '($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && $CI_MERGE_REQUEST_LABELS =~ /devops::fulfillment/'
@@ -191,7 +191,6 @@
   - "{,ee/,jh/}{bin,config}/**/*.rb"
 
 .ci-templates-patterns: &ci-templates-patterns
-  - ".gitlab/ci/static-analysis.gitlab-ci.yml"
   - "lib/gitlab/ci/templates/**/*.gitlab-ci.yml"
 
 .ci-qa-patterns: &ci-qa-patterns
@@ -445,6 +444,7 @@
   - "{,ee/,jh/}{app,bin,config,db,elastic,generator_templates,gems,haml_lint,lib,locale,public,scripts,storybook,symbol,vendor}/**/*"
   # Auto-generated files
   - "doc/api/graphql/reference/*"
+  - "doc/administration/audit_event_streaming/audit_event_types.md"
   # CI changes
   - ".gitlab-ci.yml"
   - ".gitlab/ci/**/*"
@@ -470,6 +470,7 @@
   - "{,ee/,jh/}{app,bin,config,db,elastic,generator_templates,gems,haml_lint,lib,locale,public,scripts,storybook,symbol,vendor}/**/*"
   # Auto-generated files
   - "doc/api/graphql/reference/*"
+  - "doc/administration/audit_event_streaming/audit_event_types.md"
   # CI changes
   - ".gitlab-ci.yml"
   - ".gitlab/ci/**/*"
@@ -502,15 +503,16 @@
   - "{,ee/,jh/}{app,bin,config,db,elastic,generator_templates,gems,haml_lint,lib,locale,public,scripts,storybook,symbol,vendor}/**/*"
   # Auto-generated files
   - "doc/api/graphql/reference/*"
+  - "doc/administration/audit_event_streaming/audit_event_types.md"
   # CI changes
   - ".gitlab-ci.yml"
   - ".gitlab/ci/**/*"
-  # Mapped patterns (see tests.yml)
-  - "data/whats_new/*.yml"
-  - "doc/index.md"
   # QA changes
   - ".dockerignore"
   - "{,jh/}qa/**/*"
+  # Mapped patterns (see tests.yml)
+  - "data/whats_new/*.yml"
+  - "doc/index.md"
 
 # .code-patterns + .backstage-patterns + .qa-patterns
 .code-backstage-qa-patterns: &code-backstage-qa-patterns
@@ -531,6 +533,7 @@
   - "{,ee/,jh/}{app,bin,config,db,elastic,generator_templates,gems,haml_lint,lib,locale,public,scripts,storybook,symbol,vendor}/**/*"
   # Auto-generated files
   - "doc/api/graphql/reference/*"
+  - "doc/administration/audit_event_streaming/audit_event_types.md"
   # CI changes
   - ".gitlab-ci.yml"
   - ".gitlab/ci/**/*"
@@ -569,6 +572,7 @@
   - "{,ee/,jh/}{app,bin,config,db,elastic,generator_templates,gems,haml_lint,lib,locale,public,scripts,storybook,symbol,vendor}/**/*"
   # Auto-generated files
   - "doc/api/graphql/reference/*"
+  - "doc/administration/audit_event_streaming/audit_event_types.md"
   # CI changes
   - ".gitlab-ci.yml"
   - ".gitlab/ci/**/*"
@@ -624,7 +628,7 @@
   - "vendor/assets/javascripts/**/*"
 
 .feature-flag-development-config-patterns: &feature-flag-development-config-patterns
-  - "{,ee/,jh/}config/feature_flags/**/*.yml"
+  - "{,ee/,jh/}config/feature_flags/{development,ops}/*.yml"
 
 .glfm-patterns: &glfm-patterns
   - ".gitlab/ci/rules.gitlab-ci.yml"
@@ -647,20 +651,6 @@
   - GITLAB_SHELL_VERSION
   - GITALY_SERVER_VERSION
 
-.audit-events-patterns: &audit-events-patterns
-  - "{,ee/}config/audit_events/types/*.yml"
-  - "doc/administration/audit_event_types.md"
-  - "tooling/audit_events/docs/templates/audit_event_types.md.erb"
-  - "lib/tasks/gitlab/audit_event_types/audit_event_types.rake"
-  - "lib/tasks/gitlab/audit_event_types/check_docs_task.rb"
-  - "lib/gitlab/audit/type/definition.rb"
-  - "ee/lib/ee/gitlab/audit/type/definition.rb"
-
-.custom-roles-patterns: &custom-roles-patterns
-  - "ee/config/custom_abilities/*.yml"
-  - "doc/user/custom_roles/abilities.md"
-  - "tooling/custom_roles/docs/templates/custom_abilities.md.erb"
-
 ##################
 # Conditions set #
 ##################
@@ -669,6 +659,17 @@
     - <<: *if-not-ee
       when: never
     - <<: *if-jh
+      when: never
+
+.as-if-jh-default-exclusion-rules:
+  rules:
+    - if: '$ADD_JH_FILES_TOKEN == null'
+      when: never
+    - <<: *if-security-merge-request
+      when: never
+    - <<: *if-merge-request-targeting-stable-branch
+      when: never
+    - <<: *if-merge-request-labels-pipeline-expedite
       when: never
 
 .rails:rules:run-search-tests:
@@ -931,16 +932,6 @@
       variables:
         ARCH: amd64,arm64
 
-# When new minor release tag is pushed, re-tag gdk image with pattern ignored by registry cleanup
-.build-images:rules:retag-gdk-image:
-  rules:
-    - !reference [".qa:rules:package-and-test-never-run", rules]
-    - if: '$CI_COMMIT_TAG =~ /^v\d+\.\d+\.0-ee$/ && $CI_PIPELINE_SOURCE == "push"'
-    # In case gdk base tag is updated via backport mr, make sure we retag it with stable prefix as well
-    - if: '$CI_MERGE_REQUEST_IID && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME =~ /^[\d-]+-stable-ee$/'
-      changes:
-        - qa/gdk/Dockerfile.gdk
-
 # We use a multi-stage image to:
 # - (re)build the first stage in master pipelines (including scheduled pipelines), and
 # - build the final stage in code-change pipelines (including MRs), and scheduled pipelines
@@ -1200,17 +1191,7 @@
     - <<: *if-not-ee
       when: never
     - <<: *if-default-refs
-      changes: *audit-events-patterns
-
-############################
-# Custom roles rules  #
-############################
-.custom-roles:rules:custom-roles-verify:
-  rules:
-    - <<: *if-not-ee
-      when: never
-    - <<: *if-default-refs
-      changes: *custom-roles-patterns
+      changes: *code-backstage-qa-patterns
 
 ##################
 # Frontend rules #
@@ -1638,25 +1619,30 @@
 .qa:rules:e2e-blocking:
   rules:
     - !reference [".qa:rules:package-and-test-never-run", rules]
-    - <<: *if-merge-request-labels-run-all-e2e
-    - <<: *if-force-ci
-      when: manual
-    # Run tests automatically for MRs that touch QA files
-    - <<: *if-merge-request
-      changes: *qa-patterns
-    # Otherwise, only run tests after the MR is approved
-    - <<: *if-merge-request-not-approved
-      when: never
     - <<: *if-merge-request-targeting-stable-branch
       changes: *setup-test-env-patterns
     - <<: *if-ruby-branch
-    # Certain components trigger a rebuild of the e2e GDK image so we want to test it too
     - <<: *if-merge-request
+      # Certain components trigger a rebuild of the e2e GDK image so we want to test it too
       changes: *gdk-component-patterns
+    - <<: *if-merge-request
+      changes: *dependency-patterns
+    - <<: *if-merge-request-labels-run-all-e2e
+    - <<: *if-dot-com-gitlab-org-and-security-merge-request-manual-ff-package-and-e2e
+      changes: *feature-flag-development-config-patterns
+      when: manual
+    - <<: *if-merge-request
+      changes: *nodejs-patterns
+    - <<: *if-dot-com-gitlab-org-and-security-merge-request-and-qa-tests-specified
+      changes: *code-patterns
     - <<: *if-merge-request
       changes: *code-patterns
       variables:
         MR_CODE_PATTERNS: "true"
+    - <<: *if-merge-request
+      changes: *code-qa-patterns  # Includes all CI changes
+    - <<: *if-force-ci
+      when: manual
 
 .qa:e2e-test-schedule-variables: &qa-e2e-test-schedule-variables
   variables:
@@ -2537,19 +2523,6 @@
     - <<: *if-default-branch-refs
     - <<: *if-default-refs
       changes: *code-backstage-qa-patterns
-
-.reports:rules:code_quality_cache:
-  rules:
-    - <<: *if-default-branch-refs
-      when: never
-    - <<: *if-merge-request-labels-pipeline-expedite
-      when: never
-    - if: '$CODE_QUALITY_DISABLED'
-      when: never
-    - <<: *if-default-refs
-      changes: *code-backstage-qa-patterns
-      when: never
-      # Use the cached report in docs-only pipelines only, never in pipelines for code changes.
     - <<: *if-default-refs
       changes: *docs-patterns
 
@@ -3206,8 +3179,10 @@
 ##################
 .as-if-jh:rules:prepare-as-if-jh:
   rules:
+    - !reference [".strict-ee-only-rules", rules]
+    - !reference [".as-if-jh-default-exclusion-rules", rules]
     - <<: *if-merge-request-labels-as-if-jh
-    - <<: *if-merge-request
+    - <<: *if-dot-com-gitlab-org-merge-request
       changes: *feature-flag-development-config-patterns
 
 # This rule should share the same logic with .as-if-jh:rules:prepare-as-if-jh
@@ -3229,6 +3204,8 @@
 # dependencies changes.
 .as-if-jh:rules:sync-as-if-jh:
   rules:
+    - !reference [".strict-ee-only-rules", rules]
+    - !reference [".as-if-jh-default-exclusion-rules", rules]
     - <<: *if-merge-request-labels-as-if-jh
       changes: *dependency-patterns
       # Ideally, we should be able to do this:
@@ -3239,12 +3216,12 @@
 # Because the jobs using this need jobs using the preparation rules
 .as-if-jh:rules:start-as-if-jh:
   rules:
+    - !reference [".strict-ee-only-rules", rules]
+    - !reference [".as-if-jh-default-exclusion-rules", rules]
     - <<: *if-merge-request-labels-as-if-jh
-      when: never # See https://gitlab.com/gitlab-org/gitlab/-/issues/442194
       allow_failure: true  # See https://gitlab.com/gitlab-org/gitlab/-/issues/351136
-    - <<: *if-merge-request
+    - <<: *if-dot-com-gitlab-org-merge-request
       changes: *feature-flag-development-config-patterns
-      when: never # See https://gitlab.com/gitlab-org/gitlab/-/issues/442194
       allow_failure: true  # See https://gitlab.com/gitlab-org/gitlab/-/issues/351136
 
 ##############################

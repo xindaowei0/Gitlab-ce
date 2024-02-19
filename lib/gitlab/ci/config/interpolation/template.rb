@@ -9,9 +9,10 @@ module Gitlab
 
           attr_reader :blocks, :ctx
 
+          TooManyBlocksError = Class.new(StandardError)
+          InvalidBlockError = Class.new(StandardError)
+
           MAX_BLOCKS = 10_000
-          BLOCK_PATTERN = /(?<block>\$\[\[\s*(?<data>\S{1}.*?\S{1})\s*\]\])/
-          BLOCK_PREFIX = '$[['
 
           def initialize(config, ctx)
             @config = Interpolation::Config.fabricate(config)
@@ -41,41 +42,25 @@ module Gitlab
           private
 
           def interpolate!
-            @result = @config.replace! do |node|
-              break if @errors.any?
-              next node unless node_might_contain_interpolation_block?(node)
-
-              match = node.match(BLOCK_PATTERN)
-              next node unless match
-
-              block = interpolate_block(match)
-
-              break @errors.push('too many interpolation blocks') if @blocks.size > MAX_BLOCKS
-              break unless block.valid?
-
-              get_block_value!(node, match, block)
+            @result = @config.replace! do |data|
+              Interpolation::Block.match(data) do |block, data|
+                evaluate_block(block, data)
+              end
             end
+          rescue TooManyBlocksError
+            @errors.push('too many interpolation blocks')
+          rescue InvalidBlockError
+            @errors.push('interpolation interrupted by errors')
           end
           strong_memoize_attr :interpolate!
 
-          def node_might_contain_interpolation_block?(node)
-            node.is_a?(String) && node.include?(BLOCK_PREFIX)
-          end
+          def evaluate_block(block, data)
+            block = (@blocks[block] ||= Interpolation::Block.new(block, data, ctx))
 
-          def interpolate_block(match)
-            @blocks[match[:block]] ||= Interpolation::Block.new(match[:data], ctx)
-          end
+            raise TooManyBlocksError if @blocks.count > MAX_BLOCKS
+            raise InvalidBlockError unless block.valid?
 
-          def get_block_value!(node, match, block)
-            if used_inside_a_string?(node, match)
-              node.gsub(match[:block], block.value.to_s)
-            else
-              block.value
-            end
-          end
-
-          def used_inside_a_string?(node, match)
-            node.length != match[:block].length
+            block.value
           end
         end
       end

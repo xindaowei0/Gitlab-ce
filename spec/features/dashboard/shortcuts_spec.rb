@@ -28,7 +28,7 @@ RSpec.describe 'Dashboard shortcuts', :js, feature_category: :shared do
 
       find('body').send_keys([:shift, 'T'])
 
-      expect(page).to have_selector('.js-todos-all')
+      check_page_title('To-Do List')
 
       find('body').send_keys([:shift, 'G'])
 

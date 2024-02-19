@@ -21,9 +21,7 @@ let savedRepliesResp;
 function createMockApolloProvider(response) {
   Vue.use(VueApollo);
 
-  savedRepliesResp = jest
-    .fn()
-    .mockResolvedValue({ data: { currentUser: { ...response.data.object } } });
+  savedRepliesResp = jest.fn().mockResolvedValue(response);
 
   const requestHandlers = [[savedRepliesQuery, savedRepliesResp]];
 
@@ -52,7 +50,7 @@ async function selectSavedReply() {
 
   await waitForPromises();
 
-  dropdown.vm.$emit('select', savedRepliesResponse.data.object.savedReplies.nodes[0].id);
+  dropdown.vm.$emit('select', savedRepliesResponse.data.currentUser.savedReplies.nodes[0].id);
 }
 
 useMockLocationHelper();

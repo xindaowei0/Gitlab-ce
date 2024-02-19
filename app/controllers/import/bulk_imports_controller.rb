@@ -5,7 +5,6 @@ class Import::BulkImportsController < ApplicationController
 
   before_action :ensure_bulk_import_enabled
   before_action :verify_blocked_uri, only: :status
-  before_action :bulk_import, only: [:history, :failures]
 
   feature_category :importers
   urgency :low
@@ -50,11 +49,7 @@ class Import::BulkImportsController < ApplicationController
     end
   end
 
-  def history; end
-
-  def failures
-    bulk_import_entity
-  end
+  def details; end
 
   def create
     return render json: { success: false }, status: :too_many_requests if throttled_request?
@@ -79,17 +74,6 @@ class Import::BulkImportsController < ApplicationController
   end
 
   private
-
-  def bulk_import
-    return unless params[:id]
-
-    @bulk_import ||= BulkImport.find(params[:id])
-    @bulk_import || render_404
-  end
-
-  def bulk_import_entity
-    @bulk_import_entity ||= @bulk_import.entities.find(params[:entity_id])
-  end
 
   def pagination_headers
     %w[x-next-page x-page x-per-page x-prev-page x-total x-total-pages]

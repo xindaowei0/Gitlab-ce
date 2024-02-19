@@ -22,10 +22,10 @@ RSpec.describe WorkItems::Callbacks::Description, feature_category: :portfolio_m
     )
   end
 
-  describe '#after_initialize' do
+  describe '#update' do
     let(:service) { described_class.new(issuable: work_item, current_user: current_user, params: params) }
 
-    subject(:after_initialize_callback) { service.after_initialize }
+    subject(:before_update_callback) { service.before_update }
 
     shared_examples 'sets work item description' do
       it 'correctly sets work item description value' do
@@ -94,7 +94,7 @@ RSpec.describe WorkItems::Callbacks::Description, feature_category: :portfolio_m
         end
 
         it "resets the work item's description" do
-          expect { after_initialize_callback }
+          expect { before_update_callback }
             .to change { work_item.description }
             .from('test')
             .to(nil)

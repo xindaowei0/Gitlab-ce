@@ -83,14 +83,9 @@ module Gitlab
       end
 
       def calculate_job_delay(job_index)
-        runtime = Time.current - job_started_at
-        multiplier = (job_index / BATCH_SIZE.to_f)
+        multiplier = (job_index / BATCH_SIZE)
 
-        (multiplier * 1.minute) + 1.second - runtime
-      end
-
-      def job_started_at
-        @job_started_at ||= Time.current
+        (multiplier * 1.minute) + 1.second
       end
 
       def track_import_failure!(project, exception:, **args)

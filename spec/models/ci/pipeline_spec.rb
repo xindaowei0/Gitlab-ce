@@ -190,6 +190,18 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
           pipeline.save!
         end
       end
+
+      context 'with FF track_ci_pipeline_created_event disabled' do
+        before do
+          stub_feature_flags(track_ci_pipeline_created_event: false)
+        end
+
+        it 'does not track the creation event' do
+          expect(Gitlab::InternalEvents).not_to receive(:track_event)
+
+          pipeline.save!
+        end
+      end
     end
   end
 
@@ -4380,97 +4392,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     end
   end
 
-  describe '#complete_or_manual_and_has_reports?' do
-    subject(:complete_or_manual_and_has_reports?) do
-      pipeline.complete_or_manual_and_has_reports?(
-        Ci::JobArtifact.of_report_type(:test))
-    end
-
-    context 'when pipeline has builds' do
-      let(:pipeline) { create(:ci_pipeline) }
-
-      before do
-        create(:ci_build, :test_reports, pipeline: pipeline)
-      end
-
-      context 'with mr_show_reports_immediately flag enabled' do
-        before do
-          stub_feature_flags(mr_show_reports_immediately: project)
-        end
-
-        it { expect(subject).to be_truthy }
-      end
-
-      context 'with mr_show_reports_immediately flag disabled' do
-        before do
-          stub_feature_flags(mr_show_reports_immediately: false)
-        end
-
-        it { expect(subject).to be_falsey }
-
-        context 'when pipeline status is running' do
-          let(:pipeline) { create(:ci_pipeline, :running) }
-
-          it { is_expected.to be_falsey }
-        end
-
-        context 'when pipeline status is success' do
-          let(:pipeline) { create(:ci_pipeline, :success) }
-
-          it { is_expected.to be_truthy }
-        end
-
-        context 'when pipeline status is manual' do
-          let(:pipeline) { create(:ci_pipeline, :manual) }
-
-          it { is_expected.to be_truthy }
-        end
-      end
-    end
-
-    context 'when pipeline does not have builds' do
-      before do
-        create(:ci_build, :artifacts, pipeline: pipeline)
-      end
-
-      context 'when pipeline status is success' do
-        let(:pipeline) { create(:ci_pipeline, :success) }
-
-        it { is_expected.to be_falsey }
-      end
-
-      context 'when pipeline status is manual' do
-        let(:pipeline) { create(:ci_pipeline, :manual) }
-
-        it { is_expected.to be_falsey }
-      end
-    end
-
-    context 'when pipeline has retried build' do
-      before do
-        create(:ci_build, :retried, :test_reports, pipeline: pipeline)
-      end
-
-      context 'when pipeline status is running' do
-        let(:pipeline) { create(:ci_pipeline, :running) }
-
-        it { is_expected.to be_falsey }
-      end
-
-      context 'when pipeline status is success' do
-        let(:pipeline) { create(:ci_pipeline, :success) }
-
-        it { is_expected.to be_falsey }
-      end
-
-      context 'when pipeline status is manual' do
-        let(:pipeline) { create(:ci_pipeline, :manual) }
-
-        it { is_expected.to be_falsey }
-      end
-    end
-  end
-
   describe '#has_coverage_reports?' do
     subject { pipeline.has_coverage_reports? }
 
@@ -5882,38 +5803,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
         end
 
         it { is_expected.to eq('interruptible') }
-      end
-    end
-  end
-
-  describe '#auto_cancel_on_job_failure' do
-    let_it_be_with_reload(:pipeline) { create(:ci_pipeline, project: project) }
-
-    subject(:auto_cancel_on_job_failure) { pipeline.auto_cancel_on_job_failure }
-
-    context 'when pipeline_metadata is not present' do
-      it { is_expected.to eq('none') }
-    end
-
-    context 'when pipeline_metadata is present' do
-      before_all do
-        create(:ci_pipeline_metadata, project: pipeline.project, pipeline: pipeline)
-      end
-
-      context 'when auto_cancel_on_job_failure is nil' do
-        before do
-          pipeline.pipeline_metadata.auto_cancel_on_job_failure = nil
-        end
-
-        it { is_expected.to eq('none') }
-      end
-
-      context 'when auto_cancel_on_job_failure is a valid value' do
-        before do
-          pipeline.pipeline_metadata.auto_cancel_on_job_failure = 'all'
-        end
-
-        it { is_expected.to eq('all') }
       end
     end
   end

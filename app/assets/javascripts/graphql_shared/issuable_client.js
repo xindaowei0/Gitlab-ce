@@ -220,12 +220,12 @@ export const resolvers = {
       });
       cache.writeQuery({ query: getIssueStateQuery, data });
     },
-    setActiveBoardItem(_, { boardItem, listId }, { cache }) {
+    setActiveBoardItem(_, { boardItem }, { cache }) {
       cache.writeQuery({
         query: activeBoardItemQuery,
-        data: { activeBoardItem: { ...boardItem, listId } },
+        data: { activeBoardItem: boardItem },
       });
-      return { ...boardItem, listId };
+      return boardItem;
     },
     setSelectedBoardItems(_, { itemId }, { cache }) {
       const sourceData = cache.readQuery({ query: selectedBoardItemsQuery });

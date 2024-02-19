@@ -21,10 +21,12 @@ import setActiveBoardItemMutation from 'ee_else_ce/boards/graphql/client/set_act
 import AccessorUtilities from '~/lib/utils/accessor';
 import {
   ListType,
+  toggleFormEventPrefix,
   updateListQueries,
   toggleCollapsedMutations,
   listsDeferredQuery,
 } from 'ee_else_ce/boards/constants';
+import eventHub from '../eventhub';
 import { setError } from '../graphql/cache_updates';
 import ItemCount from './item_count.vue';
 
@@ -107,9 +109,6 @@ export default {
     },
     itemsCount() {
       return this.isEpicBoard ? this.list.metadata.epicsCount : this.boardList?.issuesCount;
-    },
-    boardItemsSizeExceedsMax() {
-      return this.list.maxIssueCount > 0 && this.itemsCount > this.list.maxIssueCount;
     },
     listAssignee() {
       return this.list?.assignee?.username || '';
@@ -233,7 +232,7 @@ export default {
     openSidebarSettings() {
       this.$apollo.mutate({
         mutation: setActiveBoardItemMutation,
-        variables: { boardItem: null, listId: null },
+        variables: { boardItem: null },
       });
       this.$emit('setActiveList', this.list.id);
 
@@ -242,15 +241,18 @@ export default {
     showScopedLabels(label) {
       return this.scopedLabelsAvailable && isScopedLabel(label);
     },
-    showNewForm() {
+    showNewIssueForm() {
       if (this.isSwimlanesHeader) {
         this.$emit('openUnassignedLane');
         this.$nextTick(() => {
-          this.$emit('toggleNewForm');
+          eventHub.$emit(`${toggleFormEventPrefix.issue}${this.list.id}`);
         });
       } else {
-        this.$emit('toggleNewForm');
+        eventHub.$emit(`${toggleFormEventPrefix.issue}${this.list.id}`);
       }
+    },
+    showNewEpicForm() {
+      eventHub.$emit(`${toggleFormEventPrefix.epic}${this.list.id}`);
     },
     toggleExpanded() {
       const collapsed = !this.list.collapsed;
@@ -331,7 +333,6 @@ export default {
       'gl-h-full': list.collapsed,
       'gl-bg-gray-50': isSwimlanesHeader,
       'gl-border-t-solid gl-border-4 gl-rounded-top-left-base gl-rounded-top-right-base': isLabelList,
-      'gl-bg-red-50 gl-rounded-top-left-base gl-rounded-top-right-base': boardItemsSizeExceedsMax,
     }"
     :style="headerStyle"
     class="board-header gl-relative"
@@ -492,7 +493,7 @@ export default {
           size="small"
           icon="plus"
           data-testid="new-issue-btn"
-          @click="showNewForm"
+          @click="showNewIssueForm"
         />
 
         <gl-button
@@ -503,7 +504,7 @@ export default {
           size="small"
           icon="plus"
           data-testid="new-epic-btn"
-          @click="showNewForm"
+          @click="showNewEpicForm"
         />
 
         <gl-button

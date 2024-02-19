@@ -2576,14 +2576,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       let(:merge_request) { create(:merge_request, :with_sast_reports, source_project: project) }
 
       it { is_expected.to be_truthy }
-
-      context 'when head pipeline is blocked by manual jobs' do
-        before do
-          merge_request.actual_head_pipeline.block!
-        end
-
-        it { is_expected.to be_truthy }
-      end
     end
 
     context 'when head pipeline does not have sast reports' do
@@ -2606,14 +2598,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       let(:merge_request) { create(:merge_request, :with_secret_detection_reports, source_project: project) }
 
       it { is_expected.to be_truthy }
-
-      context 'when head pipeline is blocked by manual jobs' do
-        before do
-          merge_request.actual_head_pipeline.block!
-        end
-
-        it { is_expected.to be_truthy }
-      end
     end
 
     context 'when head pipeline does not have secrets detection reports' do
@@ -3454,7 +3438,7 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
     context 'with skip_ci_check option' do
       before do
         allow(subject.project).to receive(:only_allow_merge_if_pipeline_succeeds?).and_return(true)
-        allow(subject).to receive_messages(check_mergeability: nil, can_be_merged?: true, has_no_commits?: false)
+        allow(subject).to receive_messages(check_mergeability: nil, can_be_merged?: true, broken?: false)
       end
 
       where(:mergeable_ci_state, :skip_ci_check, :expected_mergeable) do
@@ -3481,7 +3465,7 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
           mergeable_ci_state?: true,
           check_mergeability: nil,
           can_be_merged?: true,
-          has_no_commits?: false
+          broken?: false
         )
       end
 
@@ -3646,9 +3630,9 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       end
     end
 
-    context 'when has no commits' do
+    context 'when broken' do
       before do
-        allow(subject).to receive(:has_no_commits?) { true }
+        allow(subject).to receive(:broken?) { true }
       end
 
       it 'returns false' do

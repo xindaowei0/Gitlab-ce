@@ -81,12 +81,18 @@ export const packagesCleanupPolicyMutationPayload = ({ override, errors = [] } =
 });
 
 export const packagesProtectionRulesData = [
-  ...Array.from(Array(15)).map((_e, i) => ({
-    id: `gid://gitlab/Packages::Protection::Rule/${i}`,
-    packageNamePattern: `@flight/flight-maintainer-${i}-*`,
+  {
+    id: `gid://gitlab/Packages::Protection::Rule/14`,
+    packageNamePattern: `@flight/flight-maintainer-14-*`,
     packageType: 'NPM',
     pushProtectedUpToAccessLevel: 'MAINTAINER',
-  })),
+  },
+  {
+    id: `gid://gitlab/Packages::Protection::Rule/15`,
+    packageNamePattern: `@flight/flight-maintainer-15-*`,
+    packageType: 'NPM',
+    pushProtectedUpToAccessLevel: 'MAINTAINER',
+  },
   {
     id: 'gid://gitlab/Packages::Protection::Rule/16',
     packageNamePattern: '@flight/flight-owner-16-*',
@@ -95,22 +101,12 @@ export const packagesProtectionRulesData = [
   },
 ];
 
-export const packagesProtectionRuleQueryPayload = ({
-  errors = [],
-  nodes = packagesProtectionRulesData.slice(0, 10),
-  pageInfo = {
-    hasNextPage: true,
-    hasPreviousPage: false,
-    startCursor: '0',
-    endCursor: '10',
-  },
-} = {}) => ({
+export const packagesProtectionRuleQueryPayload = ({ override, errors = [] } = {}) => ({
   data: {
     project: {
       id: '1',
       packagesProtectionRules: {
-        nodes,
-        pageInfo: { __typename: 'PageInfo', ...pageInfo },
+        nodes: override || packagesProtectionRulesData,
       },
       errors,
     },
@@ -138,15 +134,3 @@ export const createPackagesProtectionRuleMutationInput = {
 export const createPackagesProtectionRuleMutationPayloadErrors = [
   'Package name pattern has already been taken',
 ];
-
-export const deletePackagesProtectionRuleMutationPayload = ({
-  packageProtectionRule = { ...packagesProtectionRulesData[0] },
-  errors = [],
-} = {}) => ({
-  data: {
-    deletePackagesProtectionRule: {
-      packageProtectionRule,
-      errors,
-    },
-  },
-});

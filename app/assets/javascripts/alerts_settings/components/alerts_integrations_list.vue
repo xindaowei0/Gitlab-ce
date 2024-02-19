@@ -147,7 +147,7 @@ export default {
 </script>
 
 <template>
-  <div class="paginated-table-wrapper">
+  <div class="incident-management-list">
     <gl-table
       class="integration-list"
       :items="integrations"

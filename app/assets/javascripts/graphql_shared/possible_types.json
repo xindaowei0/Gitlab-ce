@@ -11,9 +11,6 @@
     "AuditEventStreamingHeader",
     "AuditEventsStreamingInstanceHeader"
   ],
-  "CiRunnerCloudProvisioningOptions": [
-    "CiRunnerGoogleCloudProvisioningOptions"
-  ],
   "CiVariable": [
     "CiGroupVariable",
     "CiInstanceVariable",
@@ -54,9 +51,6 @@
   "ExternalAuditEventDestinationInterface": [
     "ExternalAuditEventDestination",
     "InstanceExternalAuditEventDestination"
-  ],
-  "GoogleCloudArtifactRegistryArtifact": [
-    "GoogleCloudArtifactRegistryDockerImage"
   ],
   "GoogleCloudLoggingConfigurationInterface": [
     "GoogleCloudLoggingConfigurationType",
@@ -197,7 +191,6 @@
     "WorkItemWidgetColor",
     "WorkItemWidgetCurrentUserTodos",
     "WorkItemWidgetDescription",
-    "WorkItemWidgetDesigns",
     "WorkItemWidgetHealthStatus",
     "WorkItemWidgetHierarchy",
     "WorkItemWidgetIteration",

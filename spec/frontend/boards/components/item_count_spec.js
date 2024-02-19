@@ -2,17 +2,19 @@ import { shallowMount } from '@vue/test-utils';
 import IssueCount from '~/boards/components/item_count.vue';
 
 describe('IssueCount', () => {
-  let wrapper;
+  let vm;
   let maxIssueCount;
   let itemsSize;
 
   const createComponent = (props) => {
-    wrapper = shallowMount(IssueCount, { propsData: props });
+    vm = shallowMount(IssueCount, { propsData: props });
   };
 
   afterEach(() => {
     maxIssueCount = 0;
     itemsSize = 0;
+
+    if (vm) vm.destroy();
   });
 
   describe('when maxIssueCount is zero', () => {
@@ -23,11 +25,11 @@ describe('IssueCount', () => {
     });
 
     it('contains issueSize in the template', () => {
-      expect(wrapper.find('[data-testid="board-items-count"]').text()).toEqual(String(itemsSize));
+      expect(vm.find('[data-testid="board-items-count"]').text()).toEqual(String(itemsSize));
     });
 
     it('does not contains maxIssueCount in the template', () => {
-      expect(wrapper.find('.max-issue-size').exists()).toBe(false);
+      expect(vm.find('.max-issue-size').exists()).toBe(false);
     });
   });
 
@@ -40,15 +42,15 @@ describe('IssueCount', () => {
     });
 
     it('contains issueSize in the template', () => {
-      expect(wrapper.find('[data-testid="board-items-count"]').text()).toEqual(String(itemsSize));
+      expect(vm.find('[data-testid="board-items-count"]').text()).toEqual(String(itemsSize));
     });
 
     it('contains maxIssueCount in the template', () => {
-      expect(wrapper.find('.max-issue-size').text()).toContain(String(maxIssueCount));
+      expect(vm.find('.max-issue-size').text()).toContain(String(maxIssueCount));
     });
 
-    it('does not have red text when issueSize is less than maxIssueCount', () => {
-      expect(wrapper.classes('.gl-text-red-700')).toBe(false);
+    it('does not have text-danger class when issueSize is less than maxIssueCount', () => {
+      expect(vm.classes('.text-danger')).toBe(false);
     });
   });
 
@@ -61,15 +63,15 @@ describe('IssueCount', () => {
     });
 
     it('contains issueSize in the template', () => {
-      expect(wrapper.find('[data-testid="board-items-count"]').text()).toEqual(String(itemsSize));
+      expect(vm.find('[data-testid="board-items-count"]').text()).toEqual(String(itemsSize));
     });
 
     it('contains maxIssueCount in the template', () => {
-      expect(wrapper.find('.max-issue-size').text()).toContain(String(maxIssueCount));
+      expect(vm.find('.max-issue-size').text()).toContain(String(maxIssueCount));
     });
 
-    it('has red text', () => {
-      expect(wrapper.find('.gl-text-red-700').text()).toEqual(String(itemsSize));
+    it('has text-danger class', () => {
+      expect(vm.find('.text-danger').text()).toEqual(String(itemsSize));
     });
   });
 });

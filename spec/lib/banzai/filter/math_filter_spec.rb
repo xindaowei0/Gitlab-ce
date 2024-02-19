@@ -208,9 +208,7 @@ RSpec.describe Banzai::Filter::MathFilter, feature_category: :team_planning do
   end
 
   context 'when limiting how many elements can be marked as math' do
-    let_it_be(:context) { {} }
-
-    subject { pipeline_filter('$`2+2`$ + $3+3$ + $$4+4$$', context) }
+    subject { pipeline_filter('$`2+2`$ + $3+3$ + $$4+4$$') }
 
     before do
       stub_const('Banzai::Filter::MathFilter::RENDER_NODES_LIMIT', 2)
@@ -220,61 +218,22 @@ RSpec.describe Banzai::Filter::MathFilter, feature_category: :team_planning do
       expect(subject.search('.js-render-math').count).to eq(2)
     end
 
-    context 'when project with user namespace (no group)' do
-      let_it_be(:project) { create(:project, :public) }
-      let_it_be(:context) { { project: project } }
+    it 'does not limit when math_rendering_limits_enabled is false' do
+      stub_application_setting(math_rendering_limits_enabled: false)
 
-      it 'limits' do
-        expect(subject.search('.js-render-math').count).to eq(2)
-      end
+      expect(subject.search('.js-render-math').count).to eq(3)
     end
 
-    context 'when project with group, no namespace settings' do
-      let_it_be(:group) { create(:group) }
-      let_it_be(:project) { create(:project, :public, group: group) }
-      let_it_be(:context) { { project: project } }
+    it 'does not limit for the wiki' do
+      doc = pipeline_filter('$`2+2`$ + $3+3$ + $$4+4$$', { wiki: true })
 
-      it 'limits' do
-        expect(subject.search('.js-render-math').count).to eq(2)
-      end
+      expect(doc.search('.js-render-math').count).to eq(3)
     end
 
-    context 'when project with group, default namespace settings' do
-      let_it_be(:namespace_settings) { create(:namespace_settings) }
-      let_it_be(:group) { create(:group, namespace_settings: namespace_settings) }
-      let_it_be(:project) { create(:project, :public, group: group) }
-      let_it_be(:context) { { project: project } }
+    it 'does not limit for blobs' do
+      doc = pipeline_filter('$`2+2`$ + $3+3$ + $$4+4$$', { text_source: :blob })
 
-      it 'limits' do
-        expect(subject.search('.js-render-math').count).to eq(2)
-      end
-    end
-
-    context 'when limits math_rendering_limits_enabled is false' do
-      let_it_be(:namespace_settings) { create(:namespace_settings, math_rendering_limits_enabled: false) }
-      let_it_be(:group) { create(:group, namespace_settings: namespace_settings) }
-      let_it_be(:project) { create(:project, :public, group: group) }
-      let_it_be(:context) { { project: project } }
-
-      it 'does not limit' do
-        expect(subject.search('.js-render-math').count).to eq(3)
-      end
-    end
-
-    context 'when for wikis' do
-      let_it_be(:context) { { wiki: true } }
-
-      it 'does limit' do
-        expect(subject.search('.js-render-math').count).to eq(2)
-      end
-    end
-
-    context 'when for blobs' do
-      let_it_be(:context) { { text_source: :blob } }
-
-      it 'does limit for blobs' do
-        expect(subject.search('.js-render-math').count).to eq(2)
-      end
+      expect(doc.search('.js-render-math').count).to eq(3)
     end
   end
 
