@@ -715,6 +715,8 @@
   - 1
 - - security_sync_scan_policies
   - 1
+- - security_unassign_redundant_policy_configurations
+  - 1
 - - security_unenforceable_policy_rules_notification
   - 1
 - - security_unenforceable_policy_rules_pipeline_notification

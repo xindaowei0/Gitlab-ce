@@ -45935,6 +45935,9 @@ msgstr ""
 msgid "Selected for some items."
 msgstr ""
 
+msgid "Selected security policy project is already inherited"
+msgstr ""
+
 msgid "Selected tag is already in use. Choose another option."
 msgstr ""
 
