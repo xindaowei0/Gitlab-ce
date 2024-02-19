@@ -1665,4 +1665,9 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
   context 'security txt content' do
     it { is_expected.to validate_length_of(:security_txt_content).is_at_most(2048) }
   end
+
+  context 'ascii max includes' do
+    it { is_expected.to validate_numericality_of(:asciidoc_max_includes).only_integer.is_greater_than_or_equal_to(0) }
+    it { is_expected.to validate_numericality_of(:asciidoc_max_includes).only_integer.is_less_than_or_equal_to(64) }
+  end
 end
