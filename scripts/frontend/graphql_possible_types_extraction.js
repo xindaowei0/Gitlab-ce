@@ -63,7 +63,4 @@ Options:
   `);
 }
 
-main().catch((error) => {
-  console.warn(error.message);
-  process.exitCode = 1;
-});
+main();
