@@ -9,12 +9,15 @@ export default {
   },
   inject: ['print', 'history'],
   computed: {
+    isTemplate() {
+      return window.location.href.includes('/wikis/templates/');
+    },
     dropdownItems() {
       const items = [];
 
       if (this.history) {
         items.push({
-          text: s__('Wiki|Page history'),
+          text: this.isTemplate ? s__('Wiki|Template history') : s__('Wiki|Page history'),
           href: this.history,
           extraAttrs: {
             'data-testid': 'page-history-button',
@@ -22,7 +25,7 @@ export default {
         });
       }
 
-      if (this.print) {
+      if (this.print && !this.isTemplate) {
         items.push({
           text: __('Print as PDF'),
           action: this.printPage,

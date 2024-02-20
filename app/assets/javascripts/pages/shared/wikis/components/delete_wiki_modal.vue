@@ -15,23 +15,25 @@ export default {
     deleteWikiUrl: {
       type: String,
       required: true,
-      default: '',
     },
     pageTitle: {
       type: String,
       required: true,
-      default: '',
     },
     csrfToken: {
       type: String,
       required: true,
-      default: '',
     },
   },
   computed: {
+    isTemplate() {
+      return window.location.href.includes('/wikis/templates/');
+    },
     title() {
       return sprintf(
-        s__('WikiPageConfirmDelete|Delete page %{pageTitle}?'),
+        this.isTemplate
+          ? this.$options.i18n.deleteTemplateTitle
+          : this.$options.i18n.deletePageTitle,
         {
           pageTitle: escape(this.pageTitle),
         },
@@ -40,7 +42,9 @@ export default {
     },
     primaryProps() {
       return {
-        text: this.$options.i18n.deletePageText,
+        text: this.isTemplate
+          ? this.$options.i18n.deleteTemplateText
+          : this.$options.i18n.deletePageText,
         attributes: {
           variant: 'danger',
           'data-testid': 'confirm-deletion-button',
@@ -60,8 +64,12 @@ export default {
     },
   },
   i18n: {
+    deletePageTitle: s__('WikiPageConfirmDelete|Delete page "%{pageTitle}"?'),
+    deleteTemplateTitle: s__('WikiPageConfirmDelete|Delete template "%{pageTitle}"?'),
     deletePageText: s__('WikiPageConfirmDelete|Delete page'),
+    deleteTemplateText: s__('WikiPageConfirmDelete|Delete template'),
     modalBody: s__('WikiPageConfirmDelete|Are you sure you want to delete this page?'),
+    modalBodyTemplate: s__('WikiPageConfirmDelete|Are you sure you want to delete this template?'),
     cancelButtonText: __('Cancel'),
   },
   modal: {
@@ -78,7 +86,7 @@ export default {
       variant="danger"
       data-testid="delete-button"
     >
-      {{ $options.i18n.deletePageText }}
+      {{ isTemplate ? $options.i18n.deleteTemplateText : $options.i18n.deletePageText }}
     </gl-button>
     <gl-modal
       :title="title"
@@ -88,7 +96,7 @@ export default {
       size="sm"
       @ok="onSubmit"
     >
-      {{ $options.i18n.modalBody }}
+      {{ isTemplate ? $options.i18n.modalBodyTemplate : $options.i18n.modalBody }}
       <form ref="form" :action="deleteWikiUrl" method="post" class="js-requires-input">
         <input ref="method" type="hidden" name="_method" value="delete" />
         <input :value="csrfToken" type="hidden" name="authenticity_token" />
