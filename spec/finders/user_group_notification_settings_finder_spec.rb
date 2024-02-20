@@ -134,10 +134,12 @@ RSpec.describe UserGroupNotificationSettingsFinder, feature_category: :team_plan
         let_it_be(:sub_sub_group) { create(:group, parent: sub_group) }
 
         let_it_be(:another_root_group) { create(:group) }
-        let_it_be(:sub_group_with_emails_disabled) { create(:group, emails_enabled: false, parent: another_root_group) }
+        let_it_be(:sub_group_with_emails_disabled_settings) { create(:namespace_settings) }
+        let_it_be(:sub_group_with_emails_disabled) { create(:group, namespace_settings: sub_group_with_emails_disabled_settings, emails_enabled: false, parent: another_root_group) }
         let_it_be(:another_sub_sub_group) { create(:group, parent: sub_group_with_emails_disabled) }
 
-        let_it_be(:root_group_with_emails_disabled) { create(:group, emails_enabled: false) }
+        let_it_be(:root_group_with_emails_disabled_settings) { create(:namespace_settings) }
+        let_it_be(:root_group_with_emails_disabled) { create(:group, namespace_settings: root_group_with_emails_disabled_settings, emails_enabled: false) }
         let_it_be(:group) { create(:group, parent: root_group_with_emails_disabled) }
 
         let(:groups) { Group.where(id: [sub_sub_group, another_sub_sub_group, group]) }

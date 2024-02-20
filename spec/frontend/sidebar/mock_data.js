@@ -317,7 +317,11 @@ export const issueReferenceResponse = (reference) => ({
   },
 });
 
-export const issueSubscriptionsResponse = (subscribed = false, emailsDisabled = false) => ({
+export const issueSubscriptionsResponse = (
+  subscribed = false,
+  emailsDisabled = false,
+  emailsEnabled = true,
+) => ({
   data: {
     workspace: {
       id: '1',
@@ -327,6 +331,7 @@ export const issueSubscriptionsResponse = (subscribed = false, emailsDisabled = 
         id: 'gid://gitlab/Issue/4',
         subscribed,
         emailsDisabled,
+        emailsEnabled,
       },
     },
   },
