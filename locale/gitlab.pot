@@ -23308,7 +23308,7 @@ msgstr ""
 msgid "GoogleArtifactRegistry|Project"
 msgstr ""
 
-msgid "GoogleArtifactRegistry|Project ID"
+msgid "GoogleArtifactRegistry|Project ID: %{projectId}"
 msgstr ""
 
 msgid "GoogleArtifactRegistry|Push new ones from your CI/CD pipeline."
@@ -23317,7 +23317,7 @@ msgstr ""
 msgid "GoogleArtifactRegistry|Repository"
 msgstr ""
 
-msgid "GoogleArtifactRegistry|Repository name"
+msgid "GoogleArtifactRegistry|Repository: %{repository}"
 msgstr ""
 
 msgid "GoogleArtifactRegistry|Tags"
@@ -59593,9 +59593,6 @@ msgstr ""
 msgid "mrWidget|Go to first unresolved thread"
 msgstr ""
 
-msgid "mrWidget|Hide %{widget} details"
-msgstr ""
-
 msgid "mrWidget|If the %{type} branch exists in your local repository, you can merge this merge request manually using the command line."
 msgstr ""
 
@@ -59680,9 +59677,6 @@ msgid "mrWidget|Set by %{merge_author} to be merged automatically when the pipel
 msgstr ""
 
 msgid "mrWidget|Set by %{merge_author} to start a merge train when the pipeline succeeds"
-msgstr ""
-
-msgid "mrWidget|Show %{widget} details"
 msgstr ""
 
 msgid "mrWidget|The %{type} branch %{codeStart}%{name}%{codeEnd} does not exist."
