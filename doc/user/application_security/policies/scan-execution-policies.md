@@ -235,6 +235,8 @@ Note the following:
 - A container scanning scan that is configured for the `pipeline` rule type ignores the agent defined in the `agents` object. The `agents` object is only considered for `schedule` rule types.
   An agent with a name provided in the `agents` object must be created and configured for the project.
 - Variables defined in a Scan Execution Policy follow the standard [CI/CD variable precedence](../../../ci/variables/index.md#cicd-variable-precedence).
+- `DS_EXCLUDED_PATHS`, `SAST_EXCLUDED_PATHS`, `SECRET_DETECTION_EXCLUDED_PATHS` and `SECRET_DETECTION_HISTORIC_SCAN` are predefined variables that can be overridden only when are defined in the policy,
+- You can only turn off the selected scan when the variable is defined on the policy level (by setting `SAST_DISABLED_ANALYZERS` or `DS_DISABLED_ANALYZERS` variables).
 
 ## Example security policies project
 
