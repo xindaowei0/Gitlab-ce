@@ -32,7 +32,7 @@ module ImportHelper
   end
 
   def import_svn_message(_ci_cd_only)
-    svn_link = link_to _('this document'), help_page_path('user/project/import/svn')
+    svn_link = link_to _('this document'), help_page_path('user/project/import/index', anchor: 'import-repositories-from-subversion')
     _('To import an SVN repository, check out %{svn_link}.').html_safe % { svn_link: svn_link }
   end
 
