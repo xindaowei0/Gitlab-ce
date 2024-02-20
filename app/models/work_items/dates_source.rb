@@ -18,6 +18,9 @@ module WorkItems
 
     before_validation :set_namespace
 
+    scope :by_work_item_id, ->(id) { where(issue_id: id) }
+    scope :rolledup, ->(field) { where(model.arel_table["#{field}_is_fixed"].eq(false)) }
+
     private
 
     def set_namespace

@@ -761,6 +761,8 @@
   - 1
 - - vulnerabilities_mark_dropped_as_resolved
   - 1
+- - vulnerabilities_process_archived_events
+  - 1
 - - vulnerabilities_process_transfer_events
   - 1
 - - vulnerabilities_remove_all_vulnerabilities
@@ -782,6 +784,10 @@
 - - wikis_git_garbage_collect
   - 1
 - - work_items_import_work_items_csv
+  - 1
+- - work_items_rolledup_dates_update_rolledup_dates
+  - 1
+- - work_items_rolledup_dates_update_rolledup_dates_event_handler
   - 1
 - - work_items_update_parent_objectives_progress
   - 1

@@ -19,7 +19,8 @@ module WorkItems
         container: @project,
         current_user: @current_user,
         params: @params.merge(title: @params[:title].strip).reverse_merge(confidential: confidential_parent),
-        perform_spam_check: @perform_spam_check
+        perform_spam_check: @perform_spam_check,
+        publish_event: false # Skip triggering a Worker from a database transaction
       ).execute
       return create_result if create_result.error?
 

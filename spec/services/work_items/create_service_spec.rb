@@ -201,6 +201,27 @@ RSpec.describe WorkItems::CreateService, feature_category: :team_planning do
           end
         end
       end
+
+      describe "publishing WorkItems::WorkItemCreatedEvent" do
+        it "publishes the event by default" do
+          expect { service_result }
+            .to change { WorkItem.count }.by(1)
+            .and publish_event(WorkItems::WorkItemCreatedEvent).with(
+              id: kind_of(Numeric),
+              namespace_id: kind_of(Numeric)
+            )
+        end
+
+        context "when publish_event is false" do
+          let(:publish_event_arg) { false }
+
+          it "does not publish the event" do
+            expect { service_result }
+              .to change { WorkItem.count }.by(1)
+              .and not_publish_event(WorkItems::WorkItemCreatedEvent)
+          end
+        end
+      end
     end
   end
 

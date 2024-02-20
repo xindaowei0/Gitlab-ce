@@ -27,6 +27,7 @@ RSpec.shared_context 'with container for work items service' do |container_type|
   let(:widget_params) { {} }
   let(:extra_params) { {} }
   let(:perform_spam_check) { false }
+  let(:publish_event_arg) { true }
   let(:current_user) { guest }
   let(:opts) do
     {
@@ -41,7 +42,8 @@ RSpec.shared_context 'with container for work items service' do |container_type|
       current_user: current_user,
       params: opts.merge(extra_params),
       perform_spam_check: perform_spam_check,
-      widget_params: widget_params
+      widget_params: widget_params,
+      publish_event: publish_event_arg
     )
   end
 

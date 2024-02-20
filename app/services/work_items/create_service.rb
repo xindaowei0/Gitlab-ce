@@ -5,7 +5,14 @@ module WorkItems
     extend ::Gitlab::Utils::Override
     include WidgetableService
 
-    def initialize(container:, perform_spam_check: true, current_user: nil, params: {}, widget_params: {})
+    def initialize(
+      container:,
+      perform_spam_check: true,
+      current_user: nil,
+      params: {},
+      widget_params: {},
+      publish_event: true
+    )
       super(
         container: container,
         current_user: current_user,
@@ -14,6 +21,7 @@ module WorkItems
         build_service: ::WorkItems::BuildService.new(container: container, current_user: current_user, params: params)
       )
       @widget_params = widget_params
+      @publish_event = publish_event
     end
 
     def execute(skip_system_notes: false)
@@ -23,6 +31,7 @@ module WorkItems
       work_item = result[:issue]
 
       if work_item.valid?
+        publish_event(work_item)
         success(payload(work_item))
       else
         error(work_item.errors.full_messages, :unprocessable_entity, pass_back: payload(work_item))
@@ -89,6 +98,20 @@ module WorkItems
 
     def skip_system_notes?
       false
+    end
+
+    def publish_event(work_item)
+      # Some services, like ::WorkItems::CreateFromTaskService, uses ::WorkItems::CreateService within a
+      # database transaction. So to avoid publishing events for not committed objects, we have this ability to skip
+      # the publishing of this event.
+      return unless @publish_event
+
+      Gitlab::EventStore.publish(
+        WorkItems::WorkItemCreatedEvent.new(data: {
+          id: work_item.id,
+          namespace_id: work_item.namespace_id
+        })
+      )
     end
   end
 end
