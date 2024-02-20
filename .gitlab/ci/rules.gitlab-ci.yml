@@ -1211,6 +1211,8 @@
       when: never
     - <<: *if-default-refs
       changes: *custom-roles-patterns
+    - <<: *if-merge-request
+      changes: *custom-roles-patterns
 
 ##################
 # Frontend rules #
