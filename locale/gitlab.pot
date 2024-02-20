@@ -77,6 +77,9 @@ msgstr ""
 msgid "\"%{path}\" did not exist on \"%{ref}\""
 msgstr ""
 
+msgid "\"%{repository_name}\" size (%{repository_size}) is larger than the limit of %{limit}."
+msgstr ""
+
 msgid "##### ERROR ##### You have used %{usage_percentage} of the storage quota for %{namespace_name} (%{current_size} of %{size_limit}). %{namespace_name} is now read-only. Projects under this namespace are locked and actions will be restricted. To manage storage, or purchase additional storage, see %{manage_storage_url}. To learn more about restricted actions, see %{restricted_actions_url}"
 msgstr ""
 
@@ -316,11 +319,6 @@ msgstr[1] ""
 
 msgid "%d job"
 msgid_plural "%d jobs"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "%d label"
-msgid_plural "%d labels"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -8214,9 +8212,6 @@ msgstr ""
 msgid "Bitbucket import"
 msgstr ""
 
-msgid "BitbucketImport|You are not allowed to import projects in this namespace."
-msgstr ""
-
 msgid "Blame"
 msgstr ""
 
@@ -12123,10 +12118,16 @@ msgstr ""
 msgid "CodeSuggestions|%{linkStart}Code Suggestions%{linkEnd} uses generative AI to suggest code while you're developing."
 msgstr ""
 
+msgid "CodeSuggestions|%{link_start}What are code suggestions?%{link_end}"
+msgstr ""
+
 msgid "CodeSuggestions|A user can be assigned a GitLab Duo Pro seat only once each billable month."
 msgstr ""
 
 msgid "CodeSuggestions|Boost productivity by using %{linkStart}Code Suggestions%{linkEnd} to write and understand code. Starting in February 2024, Code Suggestions will be part of %{duoLinkStart}GitLab Duo Pro%{duoLinkEnd}, available to Premium and Ultimate users for purchase now."
+msgstr ""
+
+msgid "CodeSuggestions|Code Suggestions"
 msgstr ""
 
 msgid "CodeSuggestions|Enhance your coding experience with intelligent recommendations. %{linkStart}GitLab Duo Pro%{linkEnd} offers features that use generative AI to suggest code."
@@ -12151,6 +12152,12 @@ msgid "CodeSuggestions|Introducing the GitLab Duo Pro add-on"
 msgstr ""
 
 msgid "CodeSuggestions|Manage seat assignments for GitLab Duo Pro across your instance."
+msgstr ""
+
+msgid "CodeSuggestions|Projects in this group can use Code Suggestions"
+msgstr ""
+
+msgid "CodeSuggestions|Subject to the %{terms_link_start}Testing Terms of Use%{link_end}. Code Suggestions uses third-party AI services."
 msgstr ""
 
 msgid "CodeownersValidation|An error occurred while loading the validation errors. Please try again later."
@@ -12946,9 +12953,6 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|Check"
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|Date since last status change"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Failure reason"
 msgstr ""
 
@@ -12970,10 +12974,13 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|How to fix"
 msgstr ""
 
+msgid "ComplianceStandardsAdherence|Last Scanned"
+msgstr ""
+
 msgid "ComplianceStandardsAdherence|Merge request approval rules"
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|More information"
+msgid "ComplianceStandardsAdherence|More Information"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|No projects with standards adherence checks found"
@@ -19510,6 +19517,9 @@ msgstr ""
 msgid "Environment|Healthy"
 msgstr ""
 
+msgid "Environment|Kubernetes overview"
+msgstr ""
+
 msgid "Environment|No Kubernetes clusters configured"
 msgstr ""
 
@@ -22769,28 +22779,13 @@ msgstr ""
 msgid "GithubImporter|Your import of GitHub gists into GitLab snippets is complete."
 msgstr ""
 
-msgid "GithubImport|\"%{repository_name}\" size (%{repository_size}) is larger than the limit of %{limit}."
-msgstr ""
-
 msgid "GithubImport|Create and provide your GitHub %{link_start}personal access token%{link_end}. You must select the following scopes:"
-msgstr ""
-
-msgid "GithubImport|Import failed due to a GitHub error: %{original} (HTTP %{code})"
-msgstr ""
-
-msgid "GithubImport|Namespace or group to import repository into does not exist."
-msgstr ""
-
-msgid "GithubImport|Target namespace is required"
 msgstr ""
 
 msgid "GithubImport|To connect to GitHub repositories, you must first authorize GitLab to access your GitHub repositories."
 msgstr ""
 
 msgid "GithubImport|To import GitHub repositories, you must first authorize GitLab to access your GitHub repositories."
-msgstr ""
-
-msgid "GithubImport|You are not allowed to import projects in this namespace."
 msgstr ""
 
 msgid "GithubIntegration|Create a %{token_link_start}personal access token%{token_link_end} with %{status_html} access granted and paste it here."
@@ -22949,9 +22944,6 @@ msgstr ""
 msgid "GlobalSearch|Language"
 msgstr ""
 
-msgid "GlobalSearch|List of filtered labels."
-msgstr ""
-
 msgid "GlobalSearch|Merge requests I've created"
 msgstr ""
 
@@ -23054,10 +23046,10 @@ msgstr ""
 msgid "GlobalSearch|Type %{kbdOpen}/%{kbdClose} to search"
 msgstr ""
 
-msgid "GlobalSearch|Type for new suggestions to appear below."
+msgid "GlobalSearch|Type and press the enter key to submit search."
 msgstr ""
 
-msgid "GlobalSearch|Type to filter labels."
+msgid "GlobalSearch|Type for new suggestions to appear below."
 msgstr ""
 
 msgid "GlobalSearch|Users"
@@ -23293,9 +23285,6 @@ msgstr ""
 msgid "GoogleArtifactRegistry|Location"
 msgstr ""
 
-msgid "GoogleArtifactRegistry|Manage your artifacts in Google Artifact Registry:"
-msgstr ""
-
 msgid "GoogleArtifactRegistry|Media type"
 msgstr ""
 
@@ -23308,16 +23297,13 @@ msgstr ""
 msgid "GoogleArtifactRegistry|Project"
 msgstr ""
 
-msgid "GoogleArtifactRegistry|Project ID: %{projectId}"
-msgstr ""
-
-msgid "GoogleArtifactRegistry|Push new ones from your CI/CD pipeline."
+msgid "GoogleArtifactRegistry|Project ID"
 msgstr ""
 
 msgid "GoogleArtifactRegistry|Repository"
 msgstr ""
 
-msgid "GoogleArtifactRegistry|Repository: %{repository}"
+msgid "GoogleArtifactRegistry|Repository name"
 msgstr ""
 
 msgid "GoogleArtifactRegistry|Tags"
@@ -23326,37 +23312,16 @@ msgstr ""
 msgid "GoogleArtifactRegistry|Updated"
 msgstr ""
 
-msgid "GoogleArtifactRegistry|View artifacts"
-msgstr ""
-
-msgid "GoogleArtifactRegistry|View them in %{strong_start}Deploy &gt; Google Artifact Registry%{strong_end}."
-msgstr ""
-
 msgid "GoogleArtifactRegistry|Virtual size"
 msgstr ""
 
 msgid "GoogleCloudPlatformService|Connect Google Cloud Artifact Registry to GitLab."
 msgstr ""
 
-msgid "GoogleCloudPlatformService|Connect Google Cloud Workload Identity Federation to GitLab."
-msgstr ""
-
 msgid "GoogleCloudPlatformService|Google Cloud Artifact Registry"
 msgstr ""
 
-msgid "GoogleCloudPlatformService|Google Cloud Identity and Access Management"
-msgstr ""
-
 msgid "GoogleCloudPlatformService|Google Cloud project ID"
-msgstr ""
-
-msgid "GoogleCloudPlatformService|Google Cloud project ID for the Workload Identity Federation."
-msgstr ""
-
-msgid "GoogleCloudPlatformService|Google Cloud project number"
-msgstr ""
-
-msgid "GoogleCloudPlatformService|Google Cloud project number for the Workload Identity Federation."
 msgstr ""
 
 msgid "GoogleCloudPlatformService|ID of the Google Cloud project."
@@ -25422,6 +25387,9 @@ msgid "Import and export rate limits"
 msgstr ""
 
 msgid "Import and export settings"
+msgstr ""
+
+msgid "Import failed due to a GitHub error: %{original} (HTTP %{code})"
 msgstr ""
 
 msgid "Import from"
@@ -29701,6 +29669,18 @@ msgstr ""
 msgid "MLExperimentTracking|Delete experiment?"
 msgstr ""
 
+msgid "MR widget|Back to the merge request"
+msgstr ""
+
+msgid "MR widget|See your pipeline in action"
+msgstr ""
+
+msgid "MR widget|Take a look at our %{beginnerLinkStart}Beginner's Guide to Continuous Integration%{beginnerLinkEnd} and our %{exampleLinkStart}examples of GitLab CI/CD%{exampleLinkEnd} to learn more."
+msgstr ""
+
+msgid "MR widget|The pipeline will test your code on every commit. A %{codeQualityLinkStart}code quality report%{codeQualityLinkEnd} will appear in your merge requests to warn you about potential code degradations."
+msgstr ""
+
 msgid "MRApprovals|Approvals"
 msgstr ""
 
@@ -32040,6 +32020,9 @@ msgstr ""
 msgid "Namespace must be provided."
 msgstr ""
 
+msgid "Namespace or group to import repository into does not exist."
+msgstr ""
+
 msgid "Namespace or project is required"
 msgstr ""
 
@@ -32846,9 +32829,6 @@ msgid "No iteration"
 msgstr ""
 
 msgid "No label"
-msgstr ""
-
-msgid "No labels"
 msgstr ""
 
 msgid "No labels found"
@@ -44224,9 +44204,6 @@ msgstr ""
 msgid "Secrets"
 msgstr ""
 
-msgid "Secrets|Actions"
-msgstr ""
-
 msgid "Secrets|Add a new secret to the group by following the instructions in the form below."
 msgstr ""
 
@@ -44236,37 +44213,22 @@ msgstr ""
 msgid "Secrets|Audit log"
 msgstr ""
 
-msgid "Secrets|Created"
-msgstr ""
-
-msgid "Secrets|Delete"
-msgstr ""
-
 msgid "Secrets|Edit %{key}"
-msgstr ""
-
-msgid "Secrets|Edit secret"
-msgstr ""
-
-msgid "Secrets|Last accessed"
-msgstr ""
-
-msgid "Secrets|Name"
 msgstr ""
 
 msgid "Secrets|New secret"
 msgstr ""
 
-msgid "Secrets|Revoke"
+msgid "Secrets|Secret details"
 msgstr ""
 
-msgid "Secrets|Secret details"
+msgid "Secrets|Secret name"
 msgstr ""
 
 msgid "Secrets|Secrets"
 msgstr ""
 
-msgid "Secrets|Secrets represent sensitive information your CI job needs to complete work. This sensitive information can be items like API tokens, database credentials, or private keys. Unlike CI/CD variables, which are always presented to a job, secrets must be explicitly required by a job."
+msgid "Secrets|Secrets represent sensitive information your CI job needs to complete work. This sensitive information can be items like API tokens, database credentials, or private keys. Unlike CI/CD variables, which are always presented to a job, secrets must be explicitly required by a job. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
 
 msgid "Secrets|Stored secrets"
@@ -48093,9 +48055,6 @@ msgstr ""
 msgid "Status:"
 msgstr ""
 
-msgid "Status: %{status}"
-msgstr ""
-
 msgid "Status: %{title}"
 msgstr ""
 
@@ -49711,6 +49670,9 @@ msgid "Thanks for your purchase!"
 msgstr ""
 
 msgid "That's OK, I don't want to renew"
+msgstr ""
+
+msgid "That's it, well done!"
 msgstr ""
 
 msgid "The %{plan_name} is no longer available to purchase. For more information about how this will impact you, check our %{faq_link_start}frequently asked questions%{faq_link_end}."
@@ -57071,6 +57033,9 @@ msgstr ""
 msgid "You are not allowed to download code from this project."
 msgstr ""
 
+msgid "You are not allowed to import projects in this namespace."
+msgstr ""
+
 msgid "You are not allowed to log in using password"
 msgstr ""
 
@@ -58430,13 +58395,7 @@ msgstr ""
 msgid "cannot be changed to %{new_type} when linked to a parent %{parent_type}."
 msgstr ""
 
-msgid "cannot be changed to %{new_type} when the work item is a legacy epic synced work item"
-msgstr ""
-
 msgid "cannot be changed to %{new_type} with these child item types."
-msgstr ""
-
-msgid "cannot be destroyed because this is a synced work item for a legacy epic"
 msgstr ""
 
 msgid "cannot be enabled"
@@ -60251,6 +60210,21 @@ msgid "stuck"
 msgstr ""
 
 msgid "success"
+msgstr ""
+
+msgid "suggestPipeline|1/2: Choose a template"
+msgstr ""
+
+msgid "suggestPipeline|2/2: Commit your changes"
+msgstr ""
+
+msgid "suggestPipeline|Choose %{boldStart}Code Quality%{boldEnd} to add a pipeline that tests the quality of your code."
+msgstr ""
+
+msgid "suggestPipeline|The template is ready! You can now commit it to create your first pipeline."
+msgstr ""
+
+msgid "suggestPipeline|We’re adding a GitLab CI configuration file to add a pipeline to the project. You could create it manually, but we recommend that you start with a GitLab template that works out of the box."
 msgstr ""
 
 msgid "supported SSH public key."

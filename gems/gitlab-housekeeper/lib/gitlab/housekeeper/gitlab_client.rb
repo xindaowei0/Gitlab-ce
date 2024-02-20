@@ -178,7 +178,7 @@ module Gitlab
       end
 
       def usernames_to_ids(usernames)
-        Array(usernames).map do |username|
+        usernames.map do |username|
           data = request(:get, "/users", query: { username: username })
           data[0]['id']
         end

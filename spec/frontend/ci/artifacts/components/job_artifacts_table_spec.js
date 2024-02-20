@@ -205,8 +205,7 @@ describe('JobArtifactsTable component', () => {
     it('shows the job status as an icon for a successful job', () => {
       expect(findCiIcon().props()).toMatchObject({
         status: {
-          text: 'Passed',
-          icon: 'status_success',
+          group: 'success',
         },
         showStatusText: false,
       });

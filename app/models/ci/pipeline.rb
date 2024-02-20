@@ -1132,14 +1132,6 @@ module Ci
       end
     end
 
-    def complete_or_manual_and_has_reports?(reports_scope)
-      return complete_and_has_reports?(reports_scope) unless include_manual_to_pipeline_completion_enabled?
-
-      return latest_report_builds(reports_scope).exists? if Feature.enabled?(:mr_show_reports_immediately, project, type: :development)
-
-      complete_or_manual? && has_reports?(reports_scope)
-    end
-
     def has_coverage_reports?
       pipeline_artifacts&.report_exists?(:code_coverage)
     end
@@ -1409,12 +1401,6 @@ module Ci
       pipeline_metadata&.auto_cancel_on_new_commit || 'conservative'
     end
 
-    def include_manual_to_pipeline_completion_enabled?
-      strong_memoize(:include_manual_to_pipeline_completion_enabled) do
-        ::Feature.enabled?(:include_manual_to_pipeline_completion, self.project, type: :gitlab_com_derisk)
-      end
-    end
-
     private
 
     def add_message(severity, content)
@@ -1456,7 +1442,7 @@ module Ci
     def keep_around_commits
       return unless project
 
-      project.repository.keep_around(self.sha, self.before_sha, source: self.class.name)
+      project.repository.keep_around(self.sha, self.before_sha)
     end
 
     def observe_age_in_minutes

@@ -829,7 +829,7 @@ class Note < ApplicationRecord
   end
 
   def keep_around_commit
-    project.repository.keep_around(self.commit_id, source: self.class.name)
+    project.repository.keep_around(self.commit_id)
   end
 
   def ensure_namespace_id
