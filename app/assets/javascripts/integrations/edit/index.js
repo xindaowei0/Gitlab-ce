@@ -36,6 +36,7 @@ function parseDatasetToProps(data) {
     jiraIssueTransitionAutomatic,
     jiraIssueTransitionId,
     artifactRegistryPath,
+    workloadIdentityFederationPath,
     redirectTo,
     upgradeSlackUrl,
     ...booleanAttributes
@@ -87,6 +88,7 @@ function parseDatasetToProps(data) {
     },
     googleCloudArtifactRegistryProps: {
       artifactRegistryPath,
+      workloadIdentityFederationPath,
     },
     learnMorePath,
     aboutPricingUrl,
