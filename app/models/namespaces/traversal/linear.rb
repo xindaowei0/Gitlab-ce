@@ -261,7 +261,13 @@ module Namespaces
         skope = self.class
 
         if top
-          skope = skope.where("traversal_ids @> ('{?}')", top.id)
+          lower = top.traversal_ids
+          upper = lower.dup
+          upper[-1] = upper[-1].next
+
+          skope = skope
+            .where("traversal_ids >= ('{?}')", lower)
+            .where("traversal_ids < ('{?}')", upper)
         end
 
         if bottom
