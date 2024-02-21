@@ -28,7 +28,7 @@ export default () => {
     apolloProvider,
     provide: {
       namespaceName,
-      tabs: usageQuotasTabsMetadata.filter(Boolean),
+      tabs: usageQuotasTabsMetadata,
       ...usageQuotasViewProvideData,
     },
     render(createElement) {

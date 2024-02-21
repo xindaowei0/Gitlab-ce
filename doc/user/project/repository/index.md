@@ -2,7 +2,6 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: "How to create, clone, and use GitLab repositories."
 ---
 
 # Repository
@@ -34,7 +33,7 @@ You can add files to a repository:
 - After you create a project, by using:
   - [The web editor](web_editor.md#upload-a-file).
   - [The UI](#add-a-file-from-the-ui).
-  - [The command line](../../../gitlab-basics/add-file.md).
+  - [The command line](../../../topics/git/git_add.md).
 
 ### Add a file from the UI
 

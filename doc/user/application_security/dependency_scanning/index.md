@@ -1255,21 +1255,3 @@ environment variable due to a possible exploit documented by [CVE-2018-20225](ht
 intended to obtain a private package from a private index. This only affects use of the `PIP_EXTRA_INDEX_URL` option, and exploitation
 requires that the package does not already exist in the public index (and thus the attacker can put the package there with an arbitrary
 version number).
-
-### Version number parsing
-
-In some cases it's not possible to determine if the version of a project dependency is in the affected range of a security advisory.
-
-For example:
-
-- The version is unknown.
-- The version is invalid.
-- Parsing the version or comparing it to the range fails.
-- The version is a branch, like `dev-master` or `1.5.x`.
-- The compared versions are ambiguous. For example, `1.0.0-20241502` can't be compared to `1.0.0-2`
-  because one version contains a timestamp while the other does not.
-
-In these cases, the analyzer skips the dependency and outputs a message to the log.
-
-The GitLab analyzers do not make assumptions as they could result in a false positive or false
-negative. For a discussion, see [issue 442027](https://gitlab.com/gitlab-org/gitlab/-/issues/442027).

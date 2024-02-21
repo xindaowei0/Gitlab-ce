@@ -19,13 +19,13 @@ RSpec.describe Gitlab::Usage::Metrics::Aggregates::Aggregate, :clean_gitlab_redi
     end
 
     context 'with valid configuration' do
-      where(:number_of_days, :datasource, :attribute) do
-        28 | 'redis_hll'       | 'user.id'
-        7  | 'redis_hll'       | 'project.id'
-        28 | 'database'        | 'user.id'
-        7  | 'database'        | 'user.id'
-        28 | 'internal_events' | 'user.id'
-        7  | 'internal_events' | 'user.id'
+      where(:number_of_days, :operator, :datasource, :attribute, :expected_method) do
+        28 | 'OR'  | 'redis_hll'       | 'user.id'    | :calculate_metrics_union
+        7  | 'OR'  | 'redis_hll'       | 'project.id' | :calculate_metrics_union
+        28 | 'OR'  | 'database'        | 'user.id'    | :calculate_metrics_union
+        7  | 'OR'  | 'database'        | 'user.id'    | :calculate_metrics_union
+        28 | 'OR'  | 'internal_events' | 'user.id'    | :calculate_metrics_union
+        7  | 'OR'  | 'internal_events' | 'user.id'    | :calculate_metrics_union
       end
 
       with_them do
@@ -35,6 +35,7 @@ RSpec.describe Gitlab::Usage::Metrics::Aggregates::Aggregate, :clean_gitlab_redi
         let(:aggregate) do
           {
             source: datasource,
+            operator: operator,
             events: %w[event1 event2],
             attribute: attribute
           }
@@ -48,7 +49,7 @@ RSpec.describe Gitlab::Usage::Metrics::Aggregates::Aggregate, :clean_gitlab_redi
 
         it 'returns the number of unique events for aggregation', :aggregate_failures do
           expect(namespace::SOURCES[datasource])
-            .to receive(:calculate_metrics_union)
+            .to receive(expected_method)
                   .with(params.merge(metric_names: %w[event1 event2], property_name: attribute))
                   .and_return(5)
           expect(calculate_count_for_aggregation).to eq(5)
@@ -65,9 +66,9 @@ RSpec.describe Gitlab::Usage::Metrics::Aggregates::Aggregate, :clean_gitlab_redi
         allow(Gitlab::UsageDataCounters::HLLRedisCounter).to receive(:known_event?).with('event3').and_return(false)
       end
 
-      where(:datasource, :expected_events) do
-        'redis_hll' | %w[event1 event2]
-        'database'  | %w[event1 event2 event3]
+      where(:operator, :datasource, :expected_method, :expected_events) do
+        'OR'  | 'redis_hll' | :calculate_metrics_union         | %w[event1 event2]
+        'OR'  | 'database'  | :calculate_metrics_union         | %w[event1 event2 event3]
       end
 
       with_them do
@@ -77,6 +78,7 @@ RSpec.describe Gitlab::Usage::Metrics::Aggregates::Aggregate, :clean_gitlab_redi
         let(:aggregate) do
           {
             source: datasource,
+            operator: operator,
             events: %w[event1 event2 event3]
           }
         end
@@ -89,7 +91,7 @@ RSpec.describe Gitlab::Usage::Metrics::Aggregates::Aggregate, :clean_gitlab_redi
 
         it 'returns the number of unique events for aggregation', :aggregate_failures do
           expect(namespace::SOURCES[datasource])
-            .to receive(:calculate_metrics_union)
+            .to receive(expected_method)
                   .with(params.merge(metric_names: expected_events, property_name: nil))
                   .and_return(5)
           expect(calculate_count_for_aggregation).to eq(5)
@@ -98,15 +100,17 @@ RSpec.describe Gitlab::Usage::Metrics::Aggregates::Aggregate, :clean_gitlab_redi
     end
 
     context 'with invalid configuration' do
-      where(:time_frame, :datasource, :expected_error) do
-        '7d'  | 'mongodb'   | namespace::UnknownAggregationSource
-        'all' | 'redis_hll' | namespace::DisallowedAggregationTimeFrame
+      where(:time_frame, :operator, :datasource, :expected_error) do
+        '28d' | 'SUM' | 'redis_hll' | namespace::UnknownAggregationOperator
+        '7d'  | 'OR' | 'mongodb'   | namespace::UnknownAggregationSource
+        'all' | 'OR' | 'redis_hll' | namespace::DisallowedAggregationTimeFrame
       end
 
       with_them do
         let(:aggregate) do
           {
             source: datasource,
+            operator: operator,
             events: %w[event1 event2]
           }
         end
@@ -142,10 +146,10 @@ RSpec.describe Gitlab::Usage::Metrics::Aggregates::Aggregate, :clean_gitlab_redi
           .calculate_count_for_aggregation(aggregation: aggregate, time_frame: time_frame)
       end
 
-      where(:time_frame, :datasource) do
-        '28d' | 'redis_hll'
-        '7d'  | 'database'
-        '28d' | 'internal_events'
+      where(:time_frame, :operator, :datasource) do
+        '28d' | 'OR' | 'redis_hll'
+        '7d'  | 'OR' | 'database'
+        '28d' | 'OR' | 'internal_events'
       end
 
       with_them do
@@ -156,6 +160,7 @@ RSpec.describe Gitlab::Usage::Metrics::Aggregates::Aggregate, :clean_gitlab_redi
         let(:aggregate) do
           {
             source: datasource,
+            operator: operator,
             events: %w[event1 event2]
           }
         end

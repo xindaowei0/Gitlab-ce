@@ -1475,9 +1475,6 @@ msgstr ""
 msgid "+ %{count} more"
 msgstr ""
 
-msgid "+ %{hiddenLabelsLength} more"
-msgstr ""
-
 msgid "+ %{itemsLength} more"
 msgstr ""
 
@@ -12126,10 +12123,16 @@ msgstr ""
 msgid "CodeSuggestions|%{linkStart}Code Suggestions%{linkEnd} uses generative AI to suggest code while you're developing."
 msgstr ""
 
+msgid "CodeSuggestions|%{link_start}What are code suggestions?%{link_end}"
+msgstr ""
+
 msgid "CodeSuggestions|A user can be assigned a GitLab Duo Pro seat only once each billable month."
 msgstr ""
 
 msgid "CodeSuggestions|Boost productivity by using %{linkStart}Code Suggestions%{linkEnd} to write and understand code. Starting in February 2024, Code Suggestions will be part of %{duoLinkStart}GitLab Duo Pro%{duoLinkEnd}, available to Premium and Ultimate users for purchase now."
+msgstr ""
+
+msgid "CodeSuggestions|Code Suggestions"
 msgstr ""
 
 msgid "CodeSuggestions|Enhance your coding experience with intelligent recommendations. %{linkStart}GitLab Duo Pro%{linkEnd} offers features that use generative AI to suggest code."
@@ -12154,6 +12157,12 @@ msgid "CodeSuggestions|Introducing the GitLab Duo Pro add-on"
 msgstr ""
 
 msgid "CodeSuggestions|Manage seat assignments for GitLab Duo Pro across your instance."
+msgstr ""
+
+msgid "CodeSuggestions|Projects in this group can use Code Suggestions"
+msgstr ""
+
+msgid "CodeSuggestions|Subject to the %{terms_link_start}Testing Terms of Use%{link_end}. Code Suggestions uses third-party AI services."
 msgstr ""
 
 msgid "CodeownersValidation|An error occurred while loading the validation errors. Please try again later."
@@ -12949,9 +12958,6 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|Check"
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|Date since last status change"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Failure reason"
 msgstr ""
 
@@ -12973,10 +12979,13 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|How to fix"
 msgstr ""
 
+msgid "ComplianceStandardsAdherence|Last Scanned"
+msgstr ""
+
 msgid "ComplianceStandardsAdherence|Merge request approval rules"
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|More information"
+msgid "ComplianceStandardsAdherence|More Information"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|No projects with standards adherence checks found"
@@ -22952,9 +22961,6 @@ msgstr ""
 msgid "GlobalSearch|Language"
 msgstr ""
 
-msgid "GlobalSearch|List of filtered labels."
-msgstr ""
-
 msgid "GlobalSearch|Merge requests I've created"
 msgstr ""
 
@@ -23057,10 +23063,10 @@ msgstr ""
 msgid "GlobalSearch|Type %{kbdOpen}/%{kbdClose} to search"
 msgstr ""
 
-msgid "GlobalSearch|Type for new suggestions to appear below."
+msgid "GlobalSearch|Type and press the enter key to submit search."
 msgstr ""
 
-msgid "GlobalSearch|Type to filter labels."
+msgid "GlobalSearch|Type for new suggestions to appear below."
 msgstr ""
 
 msgid "GlobalSearch|Users"
@@ -23311,7 +23317,7 @@ msgstr ""
 msgid "GoogleArtifactRegistry|Project"
 msgstr ""
 
-msgid "GoogleArtifactRegistry|Project ID: %{projectId}"
+msgid "GoogleArtifactRegistry|Project ID"
 msgstr ""
 
 msgid "GoogleArtifactRegistry|Push new ones from your CI/CD pipeline."
@@ -23320,7 +23326,7 @@ msgstr ""
 msgid "GoogleArtifactRegistry|Repository"
 msgstr ""
 
-msgid "GoogleArtifactRegistry|Repository: %{repository}"
+msgid "GoogleArtifactRegistry|Repository name"
 msgstr ""
 
 msgid "GoogleArtifactRegistry|Tags"
@@ -23708,6 +23714,9 @@ msgid "GroupPage|Group ID copied to clipboard."
 msgstr ""
 
 msgid "GroupPage|Group ID: %{id}"
+msgstr ""
+
+msgid "GroupPage|Group settings"
 msgstr ""
 
 msgid "GroupRoadmap|%{dateWord} – No end date"
@@ -27249,16 +27258,16 @@ msgstr ""
 msgid "IssueTracker|Use IBM Engineering Workflow Management as this project's issue tracker. %{docs_link}"
 msgstr ""
 
-msgid "IssueTracker|Use JetBrains YouTrack as this project's issue tracker."
-msgstr ""
-
-msgid "IssueTracker|Use JetBrains YouTrack as this project's issue tracker. %{docs_link}"
-msgstr ""
-
 msgid "IssueTracker|Use Redmine as the issue tracker. %{docs_link}"
 msgstr ""
 
 msgid "IssueTracker|Use Redmine as this project's issue tracker."
+msgstr ""
+
+msgid "IssueTracker|Use YouTrack as this project's issue tracker."
+msgstr ""
+
+msgid "IssueTracker|Use YouTrack as this project's issue tracker. %{docs_link}"
 msgstr ""
 
 msgid "IssueTracker|Use a custom issue tracker as this project's issue tracker."
@@ -29702,6 +29711,18 @@ msgid "MD5"
 msgstr ""
 
 msgid "MLExperimentTracking|Delete experiment?"
+msgstr ""
+
+msgid "MR widget|Back to the merge request"
+msgstr ""
+
+msgid "MR widget|See your pipeline in action"
+msgstr ""
+
+msgid "MR widget|Take a look at our %{beginnerLinkStart}Beginner's Guide to Continuous Integration%{beginnerLinkEnd} and our %{exampleLinkStart}examples of GitLab CI/CD%{exampleLinkEnd} to learn more."
+msgstr ""
+
+msgid "MR widget|The pipeline will test your code on every commit. A %{codeQualityLinkStart}code quality report%{codeQualityLinkEnd} will appear in your merge requests to warn you about potential code degradations."
 msgstr ""
 
 msgid "MRApprovals|Approvals"
@@ -32789,6 +32810,9 @@ msgid "No contributions were found"
 msgstr ""
 
 msgid "No credit card data for matching"
+msgstr ""
+
+msgid "No credit card required."
 msgstr ""
 
 msgid "No data"
@@ -37796,7 +37820,7 @@ msgstr ""
 msgid "ProductAnalytics|Product analytics onboarding"
 msgstr ""
 
-msgid "ProductAnalytics|Product analytics usage is calculated based on the total number of events received from projects within the group. Contact your account manager if you need additional event quota. %{linkStart}Learn more%{linkEnd}."
+msgid "ProductAnalytics|Product analytics usage is calculated based on the total number of events received from projects within the group. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
 msgid "ProductAnalytics|Projects"
@@ -44224,9 +44248,6 @@ msgstr ""
 msgid "Secrets"
 msgstr ""
 
-msgid "Secrets|Actions"
-msgstr ""
-
 msgid "Secrets|Add a new secret to the group by following the instructions in the form below."
 msgstr ""
 
@@ -44236,37 +44257,22 @@ msgstr ""
 msgid "Secrets|Audit log"
 msgstr ""
 
-msgid "Secrets|Created"
-msgstr ""
-
-msgid "Secrets|Delete"
-msgstr ""
-
 msgid "Secrets|Edit %{key}"
-msgstr ""
-
-msgid "Secrets|Edit secret"
-msgstr ""
-
-msgid "Secrets|Last accessed"
-msgstr ""
-
-msgid "Secrets|Name"
 msgstr ""
 
 msgid "Secrets|New secret"
 msgstr ""
 
-msgid "Secrets|Revoke"
+msgid "Secrets|Secret details"
 msgstr ""
 
-msgid "Secrets|Secret details"
+msgid "Secrets|Secret name"
 msgstr ""
 
 msgid "Secrets|Secrets"
 msgstr ""
 
-msgid "Secrets|Secrets represent sensitive information your CI job needs to complete work. This sensitive information can be items like API tokens, database credentials, or private keys. Unlike CI/CD variables, which are always presented to a job, secrets must be explicitly required by a job."
+msgid "Secrets|Secrets represent sensitive information your CI job needs to complete work. This sensitive information can be items like API tokens, database credentials, or private keys. Unlike CI/CD variables, which are always presented to a job, secrets must be explicitly required by a job. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
 
 msgid "Secrets|Stored secrets"
@@ -45411,6 +45417,9 @@ msgstr ""
 msgid "SecurityReports|Ensure that %{trackingStart}issue tracking%{trackingEnd} is enabled for this project and you have %{permissionsStart}permission to create new issues%{permissionsEnd}."
 msgstr ""
 
+msgid "SecurityReports|Error fetching the vulnerabilities over time. Please check your network connection and try again."
+msgstr ""
+
 msgid "SecurityReports|Error fetching the vulnerability counts. Please check your network connection and try again."
 msgstr ""
 
@@ -45421,9 +45430,6 @@ msgid "SecurityReports|Error parsing security reports"
 msgstr ""
 
 msgid "SecurityReports|Failed to get security report information. Please reload the page or try again later."
-msgstr ""
-
-msgid "SecurityReports|Failed to retrieve the vulnerability data. Please refresh the page."
 msgstr ""
 
 msgid "SecurityReports|Failed updating vulnerabilities with the following IDs: %{ids}"
@@ -49713,6 +49719,9 @@ msgstr ""
 msgid "That's OK, I don't want to renew"
 msgstr ""
 
+msgid "That's it, well done!"
+msgstr ""
+
 msgid "The %{plan_name} is no longer available to purchase. For more information about how this will impact you, check our %{faq_link_start}frequently asked questions%{faq_link_end}."
 msgstr ""
 
@@ -50200,9 +50209,6 @@ msgid "The repository must be accessible over %{code_open}http://%{code_close}, 
 msgstr ""
 
 msgid "The repository must be accessible over %{code_open}http://%{code_close}, %{code_open}https://%{code_close}, %{code_open}ssh://%{code_close} or %{code_open}git://%{code_close}."
-msgstr ""
-
-msgid "The requested `version` attribute format is not correct. Use formats such as `1.0.0` or `v1.0.0`."
 msgstr ""
 
 msgid "The resource that you are attempting to access does not exist or you don't have permission to perform this action."
@@ -50929,9 +50935,6 @@ msgid "This feature requires local storage to be enabled"
 msgstr ""
 
 msgid "This field is auto-calculated based on the Progress score of its direct children. You can overwrite this value but it will be replaced by the auto-calculation anytime the Progress score of its direct children are updated."
-msgstr ""
-
-msgid "This field is auto-calculated based on the progress score of its direct children. You can overwrite this value but it will be replaced by the auto-calculation anytime the progress score of its direct children are updated."
 msgstr ""
 
 msgid "This field is required"
@@ -52791,7 +52794,7 @@ msgstr ""
 msgid "Try again?"
 msgstr ""
 
-msgid "Try all GitLab has to offer for 30 days. No credit card required."
+msgid "Try all GitLab has to offer for 30 days."
 msgstr ""
 
 msgid "Try changing or removing filters."
@@ -58436,13 +58439,7 @@ msgstr ""
 msgid "cannot be changed to %{new_type} when linked to a parent %{parent_type}."
 msgstr ""
 
-msgid "cannot be changed to %{new_type} when the work item is a legacy epic synced work item"
-msgstr ""
-
 msgid "cannot be changed to %{new_type} with these child item types."
-msgstr ""
-
-msgid "cannot be destroyed because this is a synced work item for a legacy epic"
 msgstr ""
 
 msgid "cannot be enabled"
@@ -60257,6 +60254,21 @@ msgid "stuck"
 msgstr ""
 
 msgid "success"
+msgstr ""
+
+msgid "suggestPipeline|1/2: Choose a template"
+msgstr ""
+
+msgid "suggestPipeline|2/2: Commit your changes"
+msgstr ""
+
+msgid "suggestPipeline|Choose %{boldStart}Code Quality%{boldEnd} to add a pipeline that tests the quality of your code."
+msgstr ""
+
+msgid "suggestPipeline|The template is ready! You can now commit it to create your first pipeline."
+msgstr ""
+
+msgid "suggestPipeline|We’re adding a GitLab CI configuration file to add a pipeline to the project. You could create it manually, but we recommend that you start with a GitLab template that works out of the box."
 msgstr ""
 
 msgid "supported SSH public key."

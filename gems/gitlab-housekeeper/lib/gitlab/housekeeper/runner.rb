@@ -93,10 +93,9 @@ module Gitlab
         puts change.description
         puts
 
-        if change.labels.present? || change.reviewers.present?
+        if change.labels.present?
           puts '=> Attributes:'
           puts "Labels: #{change.labels.join(', ')}"
-          puts "Reviewers: #{change.reviewers.join(', ')}"
           puts
         end
 

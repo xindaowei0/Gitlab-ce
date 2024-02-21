@@ -19,6 +19,8 @@ describe('moreActionsDropdown', () => {
         withdrawPath: '',
         withdrawConfirmMessage: '',
         requestAccessPath: '',
+        canEdit: false,
+        editPath: '',
         ...provideData,
       },
       propsData,
@@ -195,6 +197,41 @@ describe('moreActionsDropdown', () => {
 
         expect(wrapper.findByTestId('leave-project-link').exists()).toBe(false);
         expect(wrapper.findByTestId('leave-group-link').exists()).toBe(true);
+      });
+    });
+  });
+
+  describe('settings', () => {
+    describe('project settings link', () => {
+      const provideData = {
+        id: 22,
+        canEdit: true,
+        editPath: '/settings',
+      };
+
+      beforeEach(async () => {
+        createComponent({
+          provideData: {
+            ...provideData,
+          },
+        });
+        await showDropdown();
+      });
+
+      it('renders project with correct test id', () => {
+        expect(wrapper.findByTestId('settings-project-link').exists()).toBe(true);
+        expect(wrapper.findByTestId('settings-group-link').exists()).toBe(false);
+      });
+
+      it('renders group with correct link', () => {
+        createComponent({
+          provideData: {
+            ...provideData,
+            isGroup: true,
+          },
+        });
+
+        expect(wrapper.findByTestId('settings-group-link').attributes('href')).toBe('/settings');
       });
     });
   });

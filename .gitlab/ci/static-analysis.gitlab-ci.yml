@@ -219,7 +219,7 @@ templates-shellcheck:
     - .default-before_script
     - .default-retry
     - .ruby-cache
-    - .use-pg16
+    - .use-pg15
   stage: lint
   needs:
     - setup-test-env
