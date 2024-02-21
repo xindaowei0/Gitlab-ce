@@ -384,6 +384,26 @@ Whether Gitpod is enabled in application settings.
 
 Returns [`Boolean`](#boolean).
 
+### `Query.googleCloudArtifactRegistryRepositoryArtifactDetails`
+
+Details about an artifact in the Google Cloud Artifact Registry.
+
+NOTE:
+**Introduced** in 16.10.
+**Status**: Experiment.
+
+Returns [`GoogleCloudArtifactRegistryArtifact`](#googlecloudartifactregistryartifact).
+
+#### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="querygooglecloudartifactregistryrepositoryartifactdetailsgooglecloudprojectid"></a>`googleCloudProjectId` | [`String!`](#string) | ID of the Google Cloud project. |
+| <a id="querygooglecloudartifactregistryrepositoryartifactdetailsimage"></a>`image` | [`String!`](#string) | Name of the image in the Google Cloud Artifact Registry. |
+| <a id="querygooglecloudartifactregistryrepositoryartifactdetailslocation"></a>`location` | [`String!`](#string) | Location of the Artifact Registry repository. |
+| <a id="querygooglecloudartifactregistryrepositoryartifactdetailsprojectpath"></a>`projectPath` | [`ID!`](#id) | Full project path. |
+| <a id="querygooglecloudartifactregistryrepositoryartifactdetailsrepository"></a>`repository` | [`String!`](#string) | Repository on the Google Cloud Artifact Registry. |
+
 ### `Query.group`
 
 Find a group.
