@@ -52,7 +52,6 @@ module Tasks
         puts "Generating the SHA256 hash for #{asset_files.size} Webpack-related assets..." if verbose
 
         assets_sha256 = asset_files.map { |asset_file| Digest::SHA256.file(asset_file).hexdigest }.join
-        assets_sha256 += ENV.fetch('USE_NEW_CSS_PIPELINE', 'true')
 
         Digest::SHA256.hexdigest(assets_sha256).tap { |sha256| puts "=> SHA256 generated in #{Time.now - start_time}: #{sha256}" if verbose }
       end
@@ -84,21 +83,11 @@ namespace :gitlab do
   namespace :assets do
     desc 'GitLab | Assets | Return the hash sum of all frontend assets'
     task :hash_sum do
-      Rake::Task['gitlab:assets:tailwind'].invoke('silent')
       print Tasks::Gitlab::Assets.sha256_of_assets_impacting_compilation(verbose: false)
     end
 
-    task :tailwind, [:silent] do |_t, args|
-      cmd = 'yarn tailwindcss:build'
-      cmd += '> /dev/null 2>&1' if args[:silent].present?
-
-      unless system(cmd)
-        abort 'Error: Unable to build Tailwind CSS bundle.'.color(:red)
-      end
-    end
-
     desc 'GitLab | Assets | Compile all frontend assets'
-    task compile: :tailwind do
+    task :compile do
       require 'fileutils'
 
       require_dependency 'gitlab/task_helpers'

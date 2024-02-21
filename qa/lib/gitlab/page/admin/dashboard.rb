@@ -6,8 +6,8 @@ module Gitlab
       class Dashboard < Chemlab::Page
         path '/admin'
 
-        span :users_in_license
-        span :billable_users
+        h2 :users_in_license
+        h2 :billable_users
       end
     end
   end

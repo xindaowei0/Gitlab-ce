@@ -260,7 +260,7 @@ module Gitlab
     # For more context, see: https://gitlab.com/gitlab-org/gitlab/-/issues/438278
     # Need to be loaded before initializers
     config.before_configuration do
-      if Gitlab::Utils.to_boolean(ENV["USE_NEW_CSS_PIPELINE"], default: true)
+      if Gitlab::Utils.to_boolean(ENV["USE_NEW_CSS_PIPELINE"])
         require 'cssbundling-rails'
       else
         require 'fileutils'
@@ -281,7 +281,6 @@ module Gitlab
     config.assets.precompile << "application_utilities.css"
     config.assets.precompile << "application_utilities_dark.css"
     config.assets.precompile << "application_dark.css"
-    config.assets.precompile << "tailwind.css"
 
     config.assets.precompile << "print.css"
     config.assets.precompile << "mailer.css"

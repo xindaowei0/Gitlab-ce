@@ -38,7 +38,7 @@ jest.mock('~/vue_shared/components/filtered_search_bar/filtered_search_utils', (
 
 const defaultProps = {
   namespace: 'gitlab-org/gitlab-test',
-  recentSearchesStorageKey: 'issues',
+  recentSearchesStorageKey: 'requirements',
   tokens: mockAvailableTokens,
   initialFilterValue: [],
   showCheckbox: false,
@@ -283,7 +283,7 @@ describe('FilteredSearchBarRoot', () => {
         expect(wrapper.vm.recentSearchesStore.setRecentSearches).toHaveBeenCalledWith([]);
         expect(localStorage.setItem).toHaveBeenCalledTimes(4);
         expect(localStorage.setItem).toHaveBeenLastCalledWith(
-          'gitlab-org/gitlab-test-issue-recent-searches',
+          'gitlab-org/gitlab-test-requirements-recent-searches',
           '[]',
         );
         expect(wrapper.vm.recentSearches).toEqual([]);
@@ -330,7 +330,7 @@ describe('FilteredSearchBarRoot', () => {
 
         expect(localStorage.setItem).toHaveBeenCalledTimes(6);
         expect(localStorage.setItem).toHaveBeenLastCalledWith(
-          'gitlab-org/gitlab-test-issue-recent-searches',
+          'gitlab-org/gitlab-test-requirements-recent-searches',
           JSON.stringify([mockFilters]),
         );
       });
@@ -342,7 +342,7 @@ describe('FilteredSearchBarRoot', () => {
 
         expect(localStorage.setItem).toHaveBeenCalledTimes(6);
         expect(localStorage.setItem).toHaveBeenLastCalledWith(
-          'gitlab-org/gitlab-test-issue-recent-searches',
+          'gitlab-org/gitlab-test-requirements-recent-searches',
           JSON.stringify([mockFilters]),
         );
       });

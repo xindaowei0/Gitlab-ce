@@ -1,27 +1,22 @@
 import { shallowMount } from '@vue/test-utils';
+import { getParameterValues } from '~/lib/utils/url_utility';
 
 import BulkImportDetailsApp from '~/import/details/components/bulk_import_details_app.vue';
-import ImportDetailsTable from '~/import/details/components/import_details_table.vue';
 
 jest.mock('~/lib/utils/url_utility');
 
 describe('Bulk import details app', () => {
   let wrapper;
 
-  const mockId = '151';
-  const mockEntityId = '46584';
-  const defaultProps = {
-    id: mockId,
-    entityId: mockEntityId,
-  };
+  const mockId = 151;
 
   const createComponent = () => {
-    wrapper = shallowMount(BulkImportDetailsApp, {
-      propsData: { ...defaultProps },
-    });
+    wrapper = shallowMount(BulkImportDetailsApp);
   };
 
-  const findImportTable = () => wrapper.findComponent(ImportDetailsTable);
+  beforeEach(() => {
+    getParameterValues.mockReturnValueOnce([mockId]);
+  });
 
   describe('template', () => {
     it('renders heading', () => {
@@ -29,17 +24,7 @@ describe('Bulk import details app', () => {
 
       const headingText = wrapper.find('h1').text();
 
-      expect(headingText).toBe(`Items that failed to be imported for ${mockEntityId}`);
-    });
-
-    it('renders import table', () => {
-      createComponent();
-
-      expect(findImportTable().props()).toMatchObject({
-        id: mockId,
-        bulkImport: true,
-        entityId: mockEntityId,
-      });
+      expect(headingText).toBe(`Items that failed to be imported for ${mockId}`);
     });
   });
 });

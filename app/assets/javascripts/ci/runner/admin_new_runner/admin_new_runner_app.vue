@@ -60,7 +60,7 @@ export default {
       {{ s__('Runners|Platform') }}
     </h2>
 
-    <runner-platforms-radio-group v-model="platform" />
+    <runner-platforms-radio-group v-model="platform" admin />
 
     <hr aria-hidden="true" />
 
