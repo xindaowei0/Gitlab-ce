@@ -1,2 +1,4 @@
+- css_class = local_assigns.fetch(:css_class, '')
+
 - if project.archived
-  = gl_badge_tag _('archived'), { variant: :warning }, { class: 'gl-display-flex gl-ml-3' }
+  = render Pajamas::BadgeComponent.new(_('Archived'), variant: 'warning', class: css_class)

@@ -1,5 +1,6 @@
 - if project.archived?
-  .text-warning.center.prepend-top-20
-    %p
-      = sprite_icon('warning-solid')
-      = _('Archived project! Repository and other project resources are read-only')
+  = render Pajamas::AlertComponent.new(variant: :warning,
+    dismissible: false,
+    alert_options: { class: 'gl-mt-3' }) do |c|
+    = c.with_body do
+      = _('This is an archived project, repository and other project resources are read-only.')

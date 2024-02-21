@@ -270,6 +270,9 @@ export default {
               :description="complianceFramework.description"
               size="sm"
             />
+            <div v-if="group.archived">
+              <gl-badge variant="warning">{{ __('Archived') }}</gl-badge>
+            </div>
           </div>
           <div v-if="group.description" class="description gl-font-sm gl-mt-1">
             <span
