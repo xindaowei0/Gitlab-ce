@@ -7,7 +7,8 @@ import { AVATAR_SHAPE_OPTION_RECT } from '~/vue_shared/constants';
 export default {
   i18n: {
     uploadText: __('Drop or %{linkStart}upload%{linkEnd} an avatar.'),
-    maxFileSize: __('Max file size is 200 KiB.'),
+    maxFileSize: __('The maximum file size allowed is 200KB.'),
+    imageDimensions: __('The recommended image size is 192x192px.'),
     removeAvatar: __('Remove avatar'),
   },
   AVATAR_SHAPE_OPTION_RECT,
@@ -106,7 +107,10 @@ export default {
           </gl-sprintf>
         </template>
       </upload-dropzone>
-      <p class="gl-mb-0 gl-mt-3 gl-text-secondary">{{ $options.i18n.maxFileSize }}</p>
+      <p class="gl-mb-0 gl-mt-3 gl-text-secondary">
+        {{ $options.i18n.imageDimensions }}
+        {{ $options.i18n.maxFileSize }}
+      </p>
     </div>
   </div>
 </template>

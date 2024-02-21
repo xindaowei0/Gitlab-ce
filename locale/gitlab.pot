@@ -12691,7 +12691,7 @@ msgstr ""
 msgid "ComplianceFrameworksReport|Edit framework"
 msgstr ""
 
-msgid "ComplianceFrameworks| Frameworks export"
+msgid "ComplianceFrameworks| Project frameworks export"
 msgstr ""
 
 msgid "ComplianceFrameworks|Active compliance frameworks"
@@ -12820,10 +12820,10 @@ msgstr ""
 msgid "ComplianceFrameworks|You are about to permanently delete the compliance framework %{framework} from all projects which currently have it applied, which may remove other functionality. This cannot be undone."
 msgstr ""
 
-msgid "ComplianceFrameworks|Your Compliance Frameworks CSV export for the group \"%{group_name}\" has been attached to this email."
+msgid "ComplianceFrameworks|Your Compliance Project Frameworks CSV export for the group \"%{group_name}\" has been attached to this email."
 msgstr ""
 
-msgid "ComplianceFrameworks|Your Compliance Frameworks CSV export for the group %{group_link} has been attached to this email."
+msgid "ComplianceFrameworks|Your Compliance Project Frameworks CSV export for the group %{group_link} has been attached to this email."
 msgstr ""
 
 msgid "ComplianceFrameworks|default"
@@ -30049,9 +30049,6 @@ msgstr ""
 msgid "Max authenticated Git LFS requests per period per user"
 msgstr ""
 
-msgid "Max file size is 200 KiB."
-msgstr ""
-
 msgid "Max role"
 msgstr ""
 
@@ -38240,6 +38237,9 @@ msgstr ""
 msgid "Profiles|Publicly visible private SSH keys can compromise your system."
 msgstr ""
 
+msgid "Profiles|Recommended image size: 192x192px."
+msgstr ""
+
 msgid "Profiles|Remove avatar"
 msgstr ""
 
@@ -38277,6 +38277,9 @@ msgid "Profiles|The ability to update your name has been disabled by your admini
 msgstr ""
 
 msgid "Profiles|The maximum file size allowed is 200KB."
+msgstr ""
+
+msgid "Profiles|The recommended image size is 192x192px."
 msgstr ""
 
 msgid "Profiles|This email will be displayed on your public profile."
@@ -50082,6 +50085,9 @@ msgstr ""
 msgid "The maximum file size allowed is %{size}."
 msgstr ""
 
+msgid "The maximum file size allowed is 200KB."
+msgstr ""
+
 msgid "The maximum file size for job artifacts."
 msgstr ""
 
@@ -50164,6 +50170,9 @@ msgid "The project was successfully imported."
 msgstr ""
 
 msgid "The project-group link could not be removed."
+msgstr ""
+
+msgid "The recommended image size is 192x192px."
 msgstr ""
 
 msgid "The related CI build failed."
