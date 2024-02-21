@@ -18,7 +18,6 @@ module InternalEventsCli
     :product_category,
     :distribution,
     :tier,
-    :options,
     :events
   ].freeze
 
@@ -80,19 +79,6 @@ module InternalEventsCli
       self[:key_path] ||= "#{key_path_prefix}.#{key}"
     end
 
-    def events
-      self[:events] ||= actions.map do |action|
-        if identifier
-          {
-            'name' => action,
-            'unique' => "#{identifier}.id"
-          }
-        else
-          { 'name' => action }
-        end
-      end
-    end
-
     def key_path_prefix
       if identifier
         'redis_hll_counters'
@@ -102,7 +88,7 @@ module InternalEventsCli
     end
 
     def actions
-      options&.dig('events')&.sort || []
+      events&.map { |event| event['name'] } || []
     end
 
     def identifier_prefix

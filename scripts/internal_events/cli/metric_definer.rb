@@ -114,9 +114,9 @@ module InternalEventsCli
 
       @metrics = cli.select('Which metrics do you want to add?', eligible_metrics, **select_opts)
 
-      assign_shared_attrs(:options, :milestone) do
+      assign_shared_attrs(:events, :milestone) do |metric|
         {
-          options: { 'events' => selected_events.map(&:action) },
+          events: metric_events(metric, selected_events),
           milestone: MILESTONE
         }
       end
@@ -305,6 +305,19 @@ module InternalEventsCli
 
     def bulk_assign(attrs)
       @metrics.each { |metric| metric.bulk_assign(attrs) }
+    end
+
+    def metric_events(metric, selected_events)
+      selected_events.map do |event|
+        if metric.identifier
+          {
+            'name' => event.action,
+            'unique' => "#{metric.identifier}.id"
+          }
+        else
+          { 'name' => event.action }
+        end
+      end
     end
   end
 end
