@@ -1,0 +1,10 @@
+---
+table_name: catalog_resource_component_usages
+feature_categories:
+- pipeline_composition
+description: Tracks when a catalog resource component is included in a pipeline.
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/144932
+milestone: '16.10'
+gitlab_schema: gitlab_main_cell
+sharding_key:
+  project_id: projects

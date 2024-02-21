@@ -532,6 +532,7 @@ project:
 - catalog_resource_sync_events
 - catalog_resource_versions
 - ci_components
+- ci_component_usages
 - external_status_checks
 - base_tags
 - project_topics
@@ -1073,6 +1074,7 @@ iterations_cadence:
 catalog_resource:
   - project
   - catalog_resource_components
+  - catalog_resource_component_usages
   - catalog_resource_versions
   - catalog_resource_sync_events
 catalog_resource_versions:
