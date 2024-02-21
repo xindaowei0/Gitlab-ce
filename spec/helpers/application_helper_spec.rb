@@ -5,6 +5,21 @@ require 'spec_helper'
 RSpec.describe ApplicationHelper do
   include Devise::Test::ControllerHelpers
 
+  # In non-CI environment assets are not precompiled and `File.binread` is not
+  # used by Sprockets.
+  # See # https://gitlab.com/gitlab-com/gl-infra/production/-/issues/17627#note_1782396646
+  describe '#error_css', if: ENV['CI'] do
+    context 'with a locale containing UTF-8 chars' do
+      around do |example|
+        Gitlab::I18n.with_locale(:zh_CN, &example)
+      end
+
+      it 'returns precompiled error CSS with proper encoding' do
+        expect(error_css.encoding.name).to eq('UTF-8')
+      end
+    end
+  end
+
   describe 'current_controller?' do
     before do
       stub_controller_name('foo')
