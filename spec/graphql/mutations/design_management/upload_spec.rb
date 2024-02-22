@@ -15,7 +15,9 @@ RSpec.describe Mutations::DesignManagement::Upload do
 
   def run_mutation(files_to_upload = files, project_path = project.full_path, iid = issue.iid)
     mutation = described_class.new(object: nil, context: { current_user: user }, field: nil)
-    mutation.resolve(project_path: project_path, iid: iid, files: files_to_upload)
+    Gitlab::ExclusiveLease.skipping_transaction_check do
+      mutation.resolve(project_path: project_path, iid: iid, files: files_to_upload)
+    end
   end
 
   describe "#resolve" do
@@ -65,7 +67,7 @@ RSpec.describe Mutations::DesignManagement::Upload do
         end
 
         describe 'running requests in parallel' do
-          it 'does not cause errors', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/442468' do
+          it 'does not cause errors' do
             creates_designs do
               run_parallel(files.map { |f| -> { run_mutation([f]) } })
             end
