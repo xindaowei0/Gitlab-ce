@@ -31,6 +31,11 @@ RSpec.describe Gitlab::EventStore::Event, feature_category: :shared do
       end
     end
 
+    it 'returns data with indifferent access' do
+      expect(event.data[:project_id]).to eq(123)
+      expect(event.data['project_id']).to eq(123)
+    end
+
     describe 'schema validation' do
       context 'when data matches the schema' do
         it 'initializes the event correctly' do
