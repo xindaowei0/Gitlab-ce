@@ -141,7 +141,7 @@ describe('WorkItemLabelsWithEdit component', () => {
       dropdownName: 'label',
       updateInProgress: false,
       toggleDropdownText: 'No labels',
-      headerText: 'Select label',
+      headerText: 'Select labels',
       resetButtonLabel: 'Clear',
       multiSelect: true,
       itemValue: [],

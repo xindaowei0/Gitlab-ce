@@ -131,6 +131,8 @@ export default {
       } else {
         this.isDirty = true;
         this.$emit('updateSelected', this.localSelectedItem);
+        this.setSearchKey('');
+        this.$refs.listbox.$refs.searchBox.clearInput();
       }
     },
     onListboxShown() {
@@ -184,6 +186,7 @@ export default {
       </div>
       <gl-collapsible-listbox
         :id="inputId"
+        ref="listbox"
         :multiple="multiSelect"
         block
         searchable
@@ -215,7 +218,6 @@ export default {
           </div>
         </template>
       </gl-collapsible-listbox>
-      {{ hasValue }}
     </gl-form>
     <slot v-else-if="hasValue" name="readonly"></slot>
     <slot v-else name="none">
