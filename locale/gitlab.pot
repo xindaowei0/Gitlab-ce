@@ -1665,11 +1665,6 @@ msgid_plural "%{merge_requests} open merge requests"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "1 pipeline"
-msgid_plural "%d pipelines"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "1 role"
 msgid_plural "%d roles"
 msgstr[0] ""
@@ -1931,6 +1926,18 @@ msgid "AIAgents|New agent"
 msgstr ""
 
 msgid "AIAgent|AI Agent: %{agentId}"
+msgstr ""
+
+msgid "AIAgent|Agent"
+msgstr ""
+
+msgid "AIAgent|Ask your agent"
+msgstr ""
+
+msgid "AIAgent|Try out your agent"
+msgstr ""
+
+msgid "AIAgent|Your agent's system prompt will be applied to the chat input."
 msgstr ""
 
 msgid "AIPoweredSM|AI-powered features"
@@ -36056,22 +36063,19 @@ msgstr ""
 msgid "PipelineCharts|CI/CD Analytics"
 msgstr ""
 
-msgid "PipelineCharts|Failed:"
+msgid "PipelineCharts|Failed pipelines"
 msgstr ""
 
-msgid "PipelineCharts|Overall statistics"
+msgid "PipelineCharts|Success ratio"
 msgstr ""
 
-msgid "PipelineCharts|Success ratio:"
-msgstr ""
-
-msgid "PipelineCharts|Successful:"
+msgid "PipelineCharts|Successful pipelines"
 msgstr ""
 
 msgid "PipelineCharts|There was an error parsing the data for the charts."
 msgstr ""
 
-msgid "PipelineCharts|Total:"
+msgid "PipelineCharts|Total pipelines"
 msgstr ""
 
 msgid "PipelineEditorFileTree|Configuration files added with the include keyword"
@@ -36858,6 +36862,9 @@ msgid "Pipeline|Run pipeline"
 msgstr ""
 
 msgid "Pipeline|Running"
+msgstr ""
+
+msgid "Pipeline|See details"
 msgstr ""
 
 msgid "Pipeline|Skipped"
@@ -49007,7 +49014,7 @@ msgstr ""
 msgid "Sync LDAP"
 msgstr ""
 
-msgid "Sync now"
+msgid "Sync changes"
 msgstr ""
 
 msgid "Synced"
@@ -58523,12 +58530,6 @@ msgstr ""
 msgid "ciReport|%{scanner} detected %{number} new potential %{vulnStr}"
 msgstr ""
 
-msgid "ciReport|%{scanner} detected %{strong_start}%{number}%{strong_end} new potential %{vulnStr}"
-msgstr ""
-
-msgid "ciReport|%{scanner} detected no new %{vulnStr}"
-msgstr ""
-
 msgid "ciReport|%{scanner} detected no new potential vulnerabilities"
 msgstr ""
 
@@ -59617,9 +59618,6 @@ msgstr ""
 msgid "mrWidget|Go to first unresolved thread"
 msgstr ""
 
-msgid "mrWidget|Hide %{widget} details"
-msgstr ""
-
 msgid "mrWidget|If the %{type} branch exists in your local repository, you can merge this merge request manually using the command line."
 msgstr ""
 
@@ -59704,9 +59702,6 @@ msgid "mrWidget|Set by %{merge_author} to be merged automatically when the pipel
 msgstr ""
 
 msgid "mrWidget|Set by %{merge_author} to start a merge train when the pipeline succeeds"
-msgstr ""
-
-msgid "mrWidget|Show %{widget} details"
 msgstr ""
 
 msgid "mrWidget|The %{type} branch %{codeStart}%{name}%{codeEnd} does not exist."
