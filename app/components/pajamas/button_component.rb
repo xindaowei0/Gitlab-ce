@@ -122,6 +122,7 @@ module Pajamas
       attributes['disabled'] = 'disabled' if @disabled || @loading
       attributes['aria-disabled'] = true if @disabled || @loading
       attributes['type'] = @type unless @href
+      attributes['rel'] = 'noopener noreferrer' if link? && @target == '_blank'
 
       attributes
     end
