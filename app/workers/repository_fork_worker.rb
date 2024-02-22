@@ -68,10 +68,13 @@ class RepositoryForkWorker # rubocop:disable Scalability/IdempotentWorker
   end
 
   def link_lfs_objects(source_project, target_project)
+    Gitlab::Metrics::Lfs.record_link_lfs_objects
+
     Projects::LfsPointers::LfsLinkService
         .new(target_project)
         .execute(source_project.lfs_objects_oids)
   rescue Projects::LfsPointers::LfsLinkService::TooManyOidsError
+    Gitlab::Metrics::Lfs.record_link_lfs_objects_error
     raise_fork_failure(
       source_project,
       target_project,

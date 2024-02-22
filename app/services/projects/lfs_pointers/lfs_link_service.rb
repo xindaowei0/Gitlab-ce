@@ -26,8 +26,12 @@ module Projects
       private
 
       def validate!(oids)
-        return if oids.size <= MAX_OIDS
+        if oids.size <= MAX_OIDS
+          Gitlab::Metrics::Lfs.record_validate_oids_total
+          return
+        end
 
+        Gitlab::Metrics::Lfs.record_validate_oids_error_total
         raise TooManyOidsError, 'Too many LFS object ids to link, please push them manually'
       end
 

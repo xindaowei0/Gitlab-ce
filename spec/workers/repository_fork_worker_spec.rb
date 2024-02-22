@@ -40,6 +40,7 @@ RSpec.describe RepositoryForkWorker, feature_category: :source_code_management d
           allow(subject).to receive(:jid).and_return(jid)
 
           expect_fork_repository(success: true, branch: branch)
+          expect(Gitlab::Metrics::Lfs).to receive(:record_link_lfs_objects).once
 
           perform!
         end
@@ -47,12 +48,14 @@ RSpec.describe RepositoryForkWorker, feature_category: :source_code_management d
 
       it "creates a new repository from a fork" do
         expect_fork_repository(success: true, branch: branch)
+        expect(Gitlab::Metrics::Lfs).to receive(:record_link_lfs_objects).once
 
         perform!
       end
 
       it 'protects the default branch' do
         expect_fork_repository(success: true, branch: branch)
+        expect(Gitlab::Metrics::Lfs).to receive(:record_link_lfs_objects).once
 
         perform!
 
@@ -73,6 +76,8 @@ RSpec.describe RepositoryForkWorker, feature_category: :source_code_management d
         expect(forked_project.wiki.repository).to receive(:expire_exists_cache)
           .and_call_original
 
+        expect(Gitlab::Metrics::Lfs).to receive(:record_link_lfs_objects).once
+
         perform!
       end
 
@@ -86,6 +91,7 @@ RSpec.describe RepositoryForkWorker, feature_category: :source_code_management d
 
       it 'calls Projects::LfsPointers::LfsLinkService#execute with OIDs of source project LFS objects' do
         expect_fork_repository(success: true, branch: branch)
+        expect(Gitlab::Metrics::Lfs).to receive(:record_link_lfs_objects).once
         expect_next_instance_of(Projects::LfsPointers::LfsLinkService) do |service|
           expect(service).to receive(:execute).with(project.lfs_objects_oids)
         end
@@ -97,6 +103,8 @@ RSpec.describe RepositoryForkWorker, feature_category: :source_code_management d
         error_message = "Unable to fork project #{forked_project.id} for repository #{project.disk_path} -> #{forked_project.disk_path}: Source project has too many LFS objects"
 
         expect_fork_repository(success: true, branch: branch)
+        expect(Gitlab::Metrics::Lfs).to receive(:record_link_lfs_objects).once
+        expect(Gitlab::Metrics::Lfs).to receive(:record_link_lfs_objects_error).once
         expect_next_instance_of(Projects::LfsPointers::LfsLinkService) do |service|
           expect(service).to receive(:execute).and_raise(Projects::LfsPointers::LfsLinkService::TooManyOidsError)
         end

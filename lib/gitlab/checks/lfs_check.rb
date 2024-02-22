@@ -13,7 +13,10 @@ module Gitlab
           newrevs = changes.map { |change| change[:newrev] }
           lfs_check = Checks::LfsIntegrity.new(project, newrevs, logger.time_left)
 
+          Gitlab::Metrics::Lfs.record_check_objects
+
           if lfs_check.objects_missing?
+            Gitlab::Metrics::Lfs.record_check_objects_error
             raise GitAccess::ForbiddenError, ERROR_MESSAGE
           end
         end

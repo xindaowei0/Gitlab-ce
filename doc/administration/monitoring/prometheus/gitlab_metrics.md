@@ -513,6 +513,21 @@ instance. For example, `cache` or `shared_state`.
 | `gitlab_redis_client_redirections_total` | Counter | 15.10 | Number of Redis Cluster MOVED/ASK redirections, broken down by redirection type |
 | `gitlab_redis_client_requests_pipelined_commands` | Histogram | 16.4 | Number of commands per pipeline sent to a single Redis server |
 
+## Git LFS metrics
+
+Metrics to track various [Git LFS](https://git-lfs.com/) functionality.
+
+| Metric                                  | Type    | Since | Description |
+|:--------------------------------------- |:------- |:----- |:----------- |
+| `gitlab_lfs_check_objects_total`        | Counter | 16.10 | Number of check LFS objects in total |
+| `gitlab_lfs_checks_objects_error_total` | Counter | 16.10 | Number of check LFS objects errors |
+| `gitlab_lfs_update_objects_total`       | Counter | 16.10 | Number of update LFS objects in total |
+| `gitlab_lfs_update_objects_error_total` | Counter | 16.10 | Number of update LFS objects errors |
+| `gitlab_lfs_link_objects_total`         | Counter | 16.10 | Number of link LFS objects in total |
+| `gitlab_lfs_link_objects_error_total`   | Counter | 16.10 | Number of link LFS objects errors |
+| `gitlab_lfs_validate_oids_total`        | Counter | 16.10 | Number of LFS object ID validations in total |
+| `gitlab_lfs_validate_oids_error_total`  | Counter | 16.10 | Number of LFS object ID validations errors |
+
 ## Metrics shared directory
 
 The GitLab Prometheus client requires a directory to store metrics data shared between multi-process services.
