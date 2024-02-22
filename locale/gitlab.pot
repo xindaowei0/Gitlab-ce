@@ -26653,6 +26653,9 @@ msgstr ""
 msgid "Introducing Your DevOps Reports"
 msgstr ""
 
+msgid "Introducing: Summarize code changes"
+msgstr ""
+
 msgid "Invalid 'schemaVersion' '%{schema_version}'"
 msgstr ""
 
@@ -35379,6 +35382,9 @@ msgid "PackageRegistry|Published to %{projectName}, %{date}"
 msgstr ""
 
 msgid "PackageRegistry|Published to the %{project} Package Registry %{datetime}"
+msgstr ""
+
+msgid "PackageRegistry|Published to the %{project} Terraform Module Registry %{datetime}"
 msgstr ""
 
 msgid "PackageRegistry|Push protected up to access level"
@@ -45707,6 +45713,9 @@ msgstr ""
 msgid "SecurityTxt|When present, this will be publicly available at %{codeOpen}https://gitlab.example.com/.well-known/security.txt%{codeClose}. Maximum 2048 characters."
 msgstr ""
 
+msgid "See an AI-generated summary of your code changes."
+msgstr ""
+
 msgid "See example DevOps Score page in our documentation."
 msgstr ""
 
@@ -48724,6 +48733,9 @@ msgid "Suggestions:"
 msgstr ""
 
 msgid "Suite"
+msgstr ""
+
+msgid "Summarize code changes"
 msgstr ""
 
 msgid "Summarize comments"
