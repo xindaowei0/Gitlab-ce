@@ -31,6 +31,17 @@ For example:
 If it is important that a documentation update is present in that month's release,
 merge it as early as possible.
 
+## Source files
+
+`/help` can render Markdown files with the level 1 heading either:
+
+- Specified in YAML front matter using `title`. For example, `title: My Markdown file`.
+  [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/145627) in GitLab 16.10.
+- Specified in the Markdown itself. For example, `# My Markdown file`.
+
+You should not specify the level 1 heading for a page using both methods at the same time, otherwise the level 1 heading
+is repeated.
+
 ## Linking to `/help`
 
 When you're building a new feature, you may need to link to the documentation

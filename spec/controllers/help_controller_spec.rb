@@ -137,6 +137,32 @@ RSpec.describe HelpController do
         expect(response).not_to redirect_to(profile_two_factor_auth_path)
       end
     end
+
+    context 'when requesting help index' do
+      subject { get :index }
+
+      before do
+        stub_application_setting(help_page_documentation_base_url: '')
+      end
+
+      context 'and the doc/index.md file has the level 1 heading in frontmatter' do
+        content = "---\ntitle: Test heading\n---\n\nTest content"
+        it 'returns content with title in Markdown' do
+          stub_doc_file_read(content: content)
+          expect(subject).to be_successful
+          expect(assigns[:help_index]).to eq "# Test heading\n\nTest content"
+        end
+      end
+
+      context 'and the doc/index.md file has the level 1 heading in Markdown' do
+        content = "# Test heading\n\nTest content"
+        it 'returns content with title in Markdown' do
+          stub_doc_file_read(content: content)
+          expect(subject).to be_successful
+          expect(assigns[:help_index]).to eq "# Test heading\n\nTest content"
+        end
+      end
+    end
   end
 
   describe 'GET #drawers' do
@@ -288,6 +314,32 @@ RSpec.describe HelpController do
       it 'always renders not found' do
         get :show, params: { path: 'user/ssh' }, format: :foo
         expect(response).to be_not_found
+      end
+    end
+
+    context 'when requesting content' do
+      subject { get :show, params: { path: 'install/install_methods' }, format: :md }
+
+      before do
+        stub_application_setting(help_page_documentation_base_url: '')
+      end
+
+      context 'and the Markdown file has the level 1 heading in frontmatter' do
+        content = "---\ntitle: Test heading\n---\n\nTest content"
+        it 'returns content with the level 1 heading in Markdown' do
+          stub_doc_file_read(content: content, file_name: 'install/install_methods.md')
+          expect(subject).to be_successful
+          expect(assigns[:markdown]).to eq "# Test heading\n\nTest content"
+        end
+      end
+
+      context 'and the Markdown file has the level 1 heading in Markdown' do
+        content = "# Test heading\n\nTest content"
+        it 'returns content with the level 1 heading in Markdown' do
+          stub_doc_file_read(content: content, file_name: 'install/install_methods.md')
+          expect(subject).to be_successful
+          expect(assigns[:markdown]).to eq "# Test heading\n\nTest content"
+        end
       end
     end
   end

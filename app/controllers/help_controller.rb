@@ -74,7 +74,13 @@ class HelpController < ApplicationController
   # Remove YAML frontmatter so that it doesn't look weird
   helper_method :get_markdown_without_frontmatter
   def get_markdown_without_frontmatter(path)
-    File.read(path).gsub(YAML_FRONT_MATTER_REGEXP, '')
+    markdown = File.read(path)
+    markdown_title_matches = markdown.match(/^title: (.+)$/)
+    if markdown_title_matches
+      "# #{markdown_title_matches[1]}\n\n" + markdown.sub(YAML_FRONT_MATTER_REGEXP, '')
+    else
+      markdown.sub(YAML_FRONT_MATTER_REGEXP, '')
+    end
   end
 
   def redirect_to_documentation_website?
