@@ -27,7 +27,8 @@ implicitly so that the policies can be enforced. This ensures policies enabling 
 secret detection, static analysis, or other scanners that do not require a build in the
 project, are still able to execute and be enforced.
 
-GitLab appends a hyphen and a number to the job name. The number is unique per policy action to avoid name conflicts.
+In the event of a job name collision, GitLab appends a hyphen and a number to the job name. GitLab
+increments the number until the name no longer conflicts with existing job names. If you create a
 policy at the group level, it applies to every child project or subgroup. You cannot edit a
 group-level policy from a child project or subgroup.
 
@@ -345,7 +346,7 @@ Prerequisites:
   1. On the left sidebar, select **Search or go to** and find your group.
   1. Select **Settings > General**.
   1. Expand **Permissions and group features**.
-  1. Select the **Security policy pipeline execution action** checkbox.
+  1. Select the **Run customized CI YAML as security policy actions** checkbox.
   1. Optional. Select **Enforce for all subgroups**.
 
      If the setting is not enforced for all subgroups, subgroup owners can manage the setting per subgroup.

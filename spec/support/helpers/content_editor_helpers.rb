@@ -1,10 +1,6 @@
 # frozen_string_literal: true
 
-module RichTextEditorHelpers
-  def content_editor_testid
-    '[data-testid="content-editor"] [contenteditable].ProseMirror'
-  end
-
+module ContentEditorHelpers
   def switch_to_markdown_editor
     click_button("Switch to plain text editing")
   end
