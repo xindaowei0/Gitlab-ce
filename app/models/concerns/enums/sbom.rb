@@ -41,6 +41,20 @@ module Enums
       wolfi
     ].freeze
 
+    # Namespaces are PURL type specific, so we define a list of
+    # types that use namespaces as mentioned in the specification.
+    # See https://github.com/package-url/purl-spec/blob/346589846130317464b677bc4eab30bf5040183a/PURL-TYPES.rst
+    NAMESPACED_PURL_TYPES = %w[
+      apk
+      composer
+      conan
+      deb
+      golang
+      maven
+      npm
+      rpm
+    ].freeze
+
     # Package types supported by Trivy are sourced from
     # https://github.com/aquasecurity/trivy/blob/214546427e76da21bbc61a5b70ec00d5b95f6d0b/pkg/sbom/cyclonedx/marshal.go#L21
     PACKAGE_MANAGERS_FROM_TRIVY_PKG_TYPE = {
@@ -120,6 +134,10 @@ module Enums
 
     def self.package_manager_from_trivy_pkg_type(pkg_type)
       PACKAGE_MANAGERS_FROM_TRIVY_PKG_TYPE[pkg_type]
+    end
+
+    def self.purl_type_supports_namespaces?(purl_type)
+      NAMESPACED_PURL_TYPES.include?(purl_type)
     end
   end
 end
