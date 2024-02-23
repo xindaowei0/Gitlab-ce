@@ -1,9 +1,11 @@
 <script>
-import { GlDropdownItem, GlLoadingIcon, GlIntersectionObserver } from '@gitlab/ui';
+import { GlDropdownItem, GlLoadingIcon, GlIntersectionObserver, GlTooltip } from '@gitlab/ui';
+import { GlBreakpointInstance as bp } from '@gitlab/ui/dist/utils';
 import fuzzaldrinPlus from 'fuzzaldrin-plus';
 import { createAlert } from '~/alert';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { __ } from '~/locale';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { workspaceLabelsQueries } from '../../../queries/constants';
 import LabelItem from './label_item.vue';
 
@@ -13,7 +15,9 @@ export default {
     GlLoadingIcon,
     GlIntersectionObserver,
     LabelItem,
+    GlTooltip,
   },
+  mixins: [glFeatureFlagMixin()],
   model: {
     prop: 'localSelectedLabels',
   },
@@ -43,6 +47,7 @@ export default {
     return {
       labels: [],
       isVisible: false,
+      showLabelTooltip: true,
     };
   },
   apollo: {
@@ -86,6 +91,15 @@ export default {
     shouldHighlightFirstItem() {
       return this.searchKey !== '' && this.visibleLabels.length > 0;
     },
+    isLabelTooltipFeatureFlagEnabled() {
+      return this.glFeatures.labelDropdownTooltip;
+    },
+  },
+  created() {
+    window.addEventListener('resize', this.onResize);
+  },
+  beforeDestroy() {
+    window.removeEventListener('resize', this.onResize);
   },
   methods: {
     isLabelSelected(label) {
@@ -145,6 +159,13 @@ export default {
         }
       }
     },
+    onResize() {
+      if (bp.getBreakpointSize() === 'xs') {
+        this.showLabelTooltip = false;
+      } else {
+        this.showLabelTooltip = true;
+      }
+    },
   },
 };
 </script>
@@ -159,8 +180,21 @@ export default {
           size="sm"
         />
         <template v-else>
+          <template v-if="isLabelTooltipFeatureFlagEnabled">
+            <template v-for="(label, index) in visibleLabels">
+              <gl-tooltip
+                v-if="label.description && showLabelTooltip"
+                :key="`${label.id}-tooltip`"
+                placement="left"
+                :target="() => $refs['labels'][index].$el"
+                boundary="viewport"
+                >{{ label.description }}</gl-tooltip
+              >
+            </template>
+          </template>
           <gl-dropdown-item
             v-for="(label, index) in visibleLabels"
+            ref="labels"
             :key="label.id"
             :is-checked="isLabelSelected(label)"
             is-check-item

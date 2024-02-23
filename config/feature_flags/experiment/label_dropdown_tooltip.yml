@@ -1,0 +1,9 @@
+---
+name: label_dropdown_tooltip
+feature_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/333886
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/145587
+rollout_issue_url: https://gitlab.com/gitlab-com/gl-infra/production/-/issues/17316
+milestone: '16.10'
+group: group::project management
+type: experiment
+default_enabled: false
