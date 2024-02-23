@@ -77,6 +77,7 @@ module Gitlab
         validate_job_needs!(name, job)
         validate_dynamic_child_pipeline_dependencies!(name, job)
         validate_job_environment!(name, job)
+        validate_job_identity!(name, job)
       end
 
       def validate_job_stage!(name, job)
@@ -188,6 +189,24 @@ module Gitlab
         unless on_stop_job[:environment][:action] == 'stop'
           error!("#{name} job: on_stop job #{on_stop} needs to have action stop defined")
         end
+      end
+
+      def validate_job_identity!(name, job)
+        return unless job[:identity].is_a?(String)
+
+        unless ::Gitlab::Saas.feature_available?(:google_cloud_support)
+          error!("#{name} job: google_cloud_support feature is not available")
+        end
+
+        feature_flag = :ci_yaml_support_for_identity_provider
+        unless ::Gitlab::Ci::YamlProcessor::FeatureFlags.enabled?(feature_flag, type: :beta)
+          error!("#{name} job: #{feature_flag} feature flag is not enabled for this project")
+        end
+
+        integration = project.google_cloud_platform_workload_identity_federation_integration
+        title = ::Integrations::GoogleCloudPlatform::WorkloadIdentityFederation.title
+        error!("#{name} job: #{title} integration is not configured for this project") if integration.nil?
+        error!("#{name} job: #{title} integration is not enabled for this project") unless integration.active?
       end
 
       def check_circular_dependencies
