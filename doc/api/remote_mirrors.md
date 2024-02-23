@@ -43,6 +43,7 @@ Example response:
   {
     "enabled": true,
     "id": 101486,
+    "auth_method": "ssh_public_key",
     "last_error": null,
     "last_successful_update_at": "2020-01-06T17:32:02.823Z",
     "last_update_at": "2020-01-06T17:32:02.823Z",
@@ -112,6 +113,7 @@ POST /projects/:id/remote_mirrors
 | `keep_divergent_refs`     | Boolean | no         | Determines if divergent refs are skipped.           |
 | `only_protected_branches` | Boolean | no         | Determines if only protected branches are mirrored. |
 | `mirror_branch_regex`     | String  | no         | Contains a regular expression. Only branches with names matching the regex are mirrored. Requires `only_protected_branches` to be disabled. Premium and Ultimate only. |
+| `auth_method`             | String  | no         | Determines the mirror authentication method (`ssh_public_key` or `password`). |
 
 Example request:
 
@@ -126,6 +128,7 @@ Example response:
 {
     "enabled": false,
     "id": 101486,
+    "auth_method": "password",
     "last_error": null,
     "last_successful_update_at": null,
     "last_update_at": null,
@@ -153,6 +156,7 @@ PUT /projects/:id/remote_mirrors/:mirror_id
 | `keep_divergent_refs`     | Boolean | no         | Determines if divergent refs are skipped.           |
 | `only_protected_branches` | Boolean | no         | Determines if only protected branches are mirrored. |
 | `mirror_branch_regex`     | String  | no         |  Determines if only the branch whose name matches the regex is mirrored. It does not work with `only_protected_branches` enabled. Premium and Ultimate only. |
+| `auth_method`             | String  | no         | Determines the mirror authentication method (`ssh_public_key` or `password`). |
 
 Example request:
 
@@ -166,6 +170,7 @@ Example response:
 {
     "enabled": false,
     "id": 101486,
+    "auth_method": "password",
     "last_error": null,
     "last_successful_update_at": "2020-01-06T17:32:02.823Z",
     "last_update_at": "2020-01-06T17:32:02.823Z",
