@@ -26,6 +26,36 @@ RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', feature_category: :tooling do
     end
   end
 
+  describe '.rails:rules:ee-and-foss-default-rules' do
+    let(:base_rules) { config.dig('.rails:rules:ee-and-foss-default-rules', 'rules') }
+
+    context 'with .rails:rules:rspec-predictive' do
+      let(:derived_rules) { config.dig('.rails:rules:rspec-predictive', 'rules') }
+
+      it 'has the "when: never" in reverse compared to the base' do
+        base_rules.zip(derived_rules).each do |(base, derived)|
+          # exception: `.if-merge-request-labels-pipeline-expedite` should be the same in both
+          if base['if'] == config['.if-merge-request-labels-pipeline-expedite']['if']
+            expect(derived).to eq(base)
+            next
+          end
+
+          # exception: `.if-merge-request-not-approved` in the should be `.if-merge-request-approved` in derived
+          if base['if'] == config['.if-merge-request-not-approved']['if']
+            expect(derived).to eq(base.merge(config['.if-merge-request-approved']))
+            next
+          end
+
+          if base['when'] == 'never'
+            expect(derived).to eq(base.except('when'))
+          elsif base['when'].nil?
+            expect(derived).to eq(base.merge('when' => 'never'))
+          end
+        end
+      end
+    end
+  end
+
   describe 'start-as-if-foss' do
     let(:base_rules) { config.dig('.as-if-foss:rules:start-as-if-foss', 'rules') }
 
