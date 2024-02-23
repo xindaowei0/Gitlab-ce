@@ -24,7 +24,7 @@ export default function InitMoreActionsDropdown() {
     name: 'MoreActionsDropdownRoot',
     provide: {
       isGroup: parseBoolean(isGroup),
-      groupOrProjectId: id,
+      id,
       leavePath,
       leaveConfirmMessage,
       withdrawPath,

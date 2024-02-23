@@ -10,9 +10,6 @@ DETAILS:
 **Tier:** Premium, Ultimate
 **Offering:** GitLab.com, self-managed, GitLab Dedicated. GitLab Duo Pro required.
 
-NOTE:
-GitLab Duo Code Suggestions requires [GitLab 16.8](https://about.gitlab.com/releases/2024/01/18/gitlab-16-8-released/) and newer. Earlier GitLab versions not supported.
-
 > - [Introduced support for Google Vertex AI Codey APIs](https://gitlab.com/groups/gitlab-org/-/epics/10562) in GitLab 16.1.
 > - [Removed support for GitLab native model](https://gitlab.com/groups/gitlab-org/-/epics/10752) in GitLab 16.2.
 > - [Introduced support for Code Generation](https://gitlab.com/gitlab-org/gitlab/-/issues/415583) in GitLab 16.3.
@@ -102,30 +99,13 @@ When using Code Suggestions, [code review best practice](../../../../development
 ## Progressive enhancement
 
 This feature is designed as a progressive enhancement to developer IDEs.
-Code Suggestions offer a completion if a suitable recommendation is provided to the user in a timely manner.
+Code Suggestions offer a completion if a suitable recommendation is provided to the user in a timely matter.
 In the event of a connection issue or model inference failure, the feature gracefully degrades.
 Code Suggestions do not prevent you from writing code in your IDE.
 
 ## Disable Code Suggestions
 
 To disable Code Suggestions, disable the feature in your IDE editor extension.
-
-### Disable Code Suggestions for a project
-
-DETAILS:
-**Status:** Experiment
-
-> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/12404) in GitLab 16.10. This feature is an [Experiment](../../../../policy/experiment-beta-support.md).
-
-Prerequisites:
-
-- You must have at least the Maintainer role in the project.
-
-You can disable Code Suggestions for specific projects.
-
-To do so, use the GraphQL API to [update the `duoFeaturesEnabled` setting in your project](../../../../api/graphql/getting_started.md#update-project-settings).
-
-For more information on this setting, see the [API documentation on the `projectSettingsUpdate` mutation](../../../../api/graphql/reference/index.md#mutationprojectsettingsupdate).
 
 ## Feedback
 

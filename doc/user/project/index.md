@@ -99,7 +99,7 @@ Custom project templates are available at:
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** SaaS, self-managed
+**Offering:** SaaS, Self-managed
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/13756) in GitLab 12.10
 
@@ -230,5 +230,5 @@ Federal regulations, such as NIST and CISA [guidelines](https://csrc.nist.gov/pr
 ## Related topics
 
 - [Reserved project and group names](../../user/reserved_names.md)
-- [Limitations on project and group names](../../user/reserved_names.md#limitations-on-usernames-project-and-group-names)
+- [Limitations on project and group names](../../user/reserved_names.md#limitations-on-project-and-group-names)
 - [Manage projects](working_with_projects.md)

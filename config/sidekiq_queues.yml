@@ -189,11 +189,11 @@
   - 1
 - - compliance_management_chain_of_custody_report
   - 1
+- - compliance_management_framework_export_mailer
+  - 1
 - - compliance_management_merge_requests_compliance_violations
   - 1
 - - compliance_management_pending_status_check
-  - 1
-- - compliance_management_project_framework_export_mailer
   - 1
 - - compliance_management_standards_adherence_export_mailer
   - 1
@@ -659,8 +659,6 @@
   - 1
 - - sbom_reports
   - 1
-- - sbom_sync_archived_status
-  - 1
 - - sbom_sync_project_traversal_ids
   - 1
 - - search_elastic_default_branch_changed
@@ -713,8 +711,6 @@
   - 2
 - - security_scans_purge_by_job_id
   - 1
-- - security_sync_policy_violation_comment
-  - 1
 - - security_sync_scan_policies
   - 1
 - - security_unenforceable_policy_rules_notification
@@ -763,8 +759,6 @@
   - 1
 - - vulnerabilities_mark_dropped_as_resolved
   - 1
-- - vulnerabilities_process_archived_events
-  - 1
 - - vulnerabilities_process_transfer_events
   - 1
 - - vulnerabilities_remove_all_vulnerabilities
@@ -788,8 +782,6 @@
 - - work_items_import_work_items_csv
   - 1
 - - work_items_update_parent_objectives_progress
-  - 1
-- - work_items_validate_epic_work_item_sync
   - 1
 - - x509_certificate_revoke
   - 1

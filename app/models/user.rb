@@ -182,7 +182,7 @@ class User < MainClusterwide::ApplicationRecord
   has_many :followees, through: :followed_users
 
   has_many :following_users, foreign_key: :followee_id, class_name: 'Users::UserFollowUser'
-  has_many :followers, -> { active }, through: :following_users
+  has_many :followers, through: :following_users
 
   # Namespaces
   has_many :members
@@ -654,6 +654,10 @@ class User < MainClusterwide::ApplicationRecord
   end
 
   strip_attributes! :name
+
+  def user_belongs_to_organization?(organization)
+    organization_users.exists?(organization: organization)
+  end
 
   def preferred_language
     read_attribute('preferred_language').presence || Gitlab::CurrentSettings.default_preferred_language

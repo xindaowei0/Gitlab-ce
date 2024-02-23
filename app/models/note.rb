@@ -652,7 +652,7 @@ class Note < ApplicationRecord
   end
 
   def resource_parent
-    noteable.try(:resource_parent) || project
+    project
   end
 
   def user_mentions
@@ -829,7 +829,7 @@ class Note < ApplicationRecord
   end
 
   def keep_around_commit
-    project.repository.keep_around(self.commit_id, source: self.class.name)
+    project.repository.keep_around(self.commit_id)
   end
 
   def ensure_namespace_id
@@ -943,4 +943,4 @@ class Note < ApplicationRecord
   end
 end
 
-Note.prepend_mod
+Note.prepend_mod_with('Note')

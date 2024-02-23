@@ -43,11 +43,7 @@ module Ci
       end
 
       def build_ids(relation)
-        if Feature.enabled?(:use_partition_id_for_register_job_service, Feature.current_request)
-          relation.pluck(:build_id, :partition_id)
-        else
-          relation.pluck(:build_id)
-        end
+        relation.pluck(:build_id)
       end
 
       private

@@ -8,18 +8,12 @@ module Gitlab
         :description,
         :changed_files,
         :labels,
-        :keep_class,
-        :changelog_type,
-        :mr_web_url
-      attr_reader :reviewers
+        :reviewers,
+        :keep_class
 
       def initialize
         @labels = []
         @reviewers = []
-      end
-
-      def reviewers=(reviewers)
-        @reviewers = Array(reviewers)
       end
 
       def mr_description
@@ -41,7 +35,7 @@ module Gitlab
 
         #{mr_description}
 
-        Changelog: #{changelog_type || 'other'}
+        Changelog: other
         MARKDOWN
       end
 

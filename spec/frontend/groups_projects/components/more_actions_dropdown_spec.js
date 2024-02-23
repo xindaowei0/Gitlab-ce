@@ -13,7 +13,7 @@ describe('moreActionsDropdown', () => {
     wrapper = shallowMountExtended(moreActionsDropdown, {
       provide: {
         isGroup: false,
-        groupOrProjectId: 1,
+        id: 1,
         leavePath: '',
         leaveConfirmMessage: '',
         withdrawPath: '',
@@ -39,7 +39,7 @@ describe('moreActionsDropdown', () => {
       beforeEach(async () => {
         createComponent({
           provideData: {
-            groupOrProjectId: 22,
+            id: 22,
           },
         });
         await showDropdown();
@@ -60,7 +60,7 @@ describe('moreActionsDropdown', () => {
         createComponent({
           provideData: {
             isGroup: true,
-            groupOrProjectId: 11,
+            id: 11,
           },
         });
         await showDropdown();

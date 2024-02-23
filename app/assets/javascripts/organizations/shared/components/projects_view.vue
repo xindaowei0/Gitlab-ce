@@ -168,20 +168,18 @@ export default {
         startCursor,
       });
     },
-    setProjectIsDeleting(nodeIndex, value) {
-      this.projects.nodes[nodeIndex].actionLoadingStates[ACTION_DELETE] = value;
+    setProjectIsDeleting(project, val) {
+      this.$set(project.actionLoadingStates, ACTION_DELETE, val);
     },
-    async deleteProject(project) {
-      const nodeIndex = this.projects.nodes.findIndex((node) => node.id === project.id);
-
+    async deleteProject(data) {
       try {
-        this.setProjectIsDeleting(nodeIndex, true);
-        await deleteProject(project.id);
-        this.$apollo.queries.projects.refetch();
+        this.setProjectIsDeleting(data, true);
+        await deleteProject(data.id);
       } catch (error) {
         createAlert({ message: this.$options.i18n.deleteErrorMessage, error, captureError: true });
       } finally {
-        this.setProjectIsDeleting(nodeIndex, false);
+        this.setProjectIsDeleting(data, false);
+        this.$apollo.queries.projects.refetch();
       }
     },
   },

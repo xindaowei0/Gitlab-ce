@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** SaaS, self-managed
+**Offering:** SaaS, Self-managed
 
 GitLab can check your application for security vulnerabilities including:
 
@@ -18,9 +18,6 @@ GitLab can check your application for security vulnerabilities including:
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an overview of GitLab application security, see [Shifting Security Left](https://www.youtube.com/watch?v=XnYstHObqlA&t).
-
-For a click-through demo, see [Integrating security to the pipeline](https://gitlab.navattic.com/gitlab-scans).
-<!-- Demo published on 2023-02-23 -->
 
 Statistics and details on vulnerabilities are included in the merge request. Providing
 actionable information _before_ changes are merged enables you to be proactive.
@@ -184,14 +181,14 @@ the instructions for
 
 ### Use security scanning tools with merge request pipelines
 
-From GitLab 16.0 and later, all `stable` security templates support merge request pipelines.
-
-From GitLab 15.11 and earlier, the application security jobs were configured to run for branch pipelines only.
-To use them with [merge request pipelines](../../ci/pipelines/merge_request_pipelines.md) on these versions,
+By default, the application security jobs are configured to run for branch pipelines only.
+To use them with [merge request pipelines](../../ci/pipelines/merge_request_pipelines.md),
 you must reference the [`latest` templates](../../development/cicd/templates.md).
 
 The latest version of the template may include breaking changes. Use the stable template unless you
 need a feature provided only in the latest template.
+
+All `latest` security templates support merge request pipelines.
 
 For example, to run both SAST and Dependency Scanning, the following template is used:
 
@@ -554,7 +551,7 @@ GitLab provides two methods of accomplishing this, each with advantages and disa
 
   - Scan execution enforcement is required for DAST which uses a DAST site or scan profile.
   - Scan execution enforcement is required for SAST, SAST IaC, Secret Detection, Dependency Scanning, or Container Scanning with project-specific
-    variable customizations. To accomplish this, users must create a separate security policy per project.
+variable customizations. To accomplish this, users must create a separate security policy per project.
   - Scans are required to run on a regular, scheduled cadence.
 
 - Either solution can be used equally well when:

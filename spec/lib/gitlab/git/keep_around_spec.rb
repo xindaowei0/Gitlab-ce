@@ -9,22 +9,12 @@ RSpec.describe Gitlab::Git::KeepAround do
   let(:service) { described_class.new(repository) }
   let(:keep_around_ref_name) { "refs/#{::Repository::REF_KEEP_AROUND}/#{sample_commit.id}" }
 
-  def expect_metrics_change(requested, created, &block)
-    requested_metric = Gitlab::Metrics.registry.get(:gitlab_keeparound_refs_requested_total)
-    created_metric = Gitlab::Metrics.registry.get(:gitlab_keeparound_refs_created_total)
-
-    expect(&block).to change { requested_metric.get(source: 'keeparound_spec') }.by(requested)
-      .and change { created_metric.get(source: 'keeparound_spec') }.by(created)
-  end
-
   it "does not fail if we attempt to reference bad commit" do
     expect(service.kept_around?('abc1234')).to be_falsey
   end
 
   it "stores a reference to the specified commit sha so it isn't garbage collected" do
-    expect_metrics_change(1, 1) do
-      service.execute([sample_commit.id], source: 'keeparound_spec')
-    end
+    service.execute([sample_commit.id])
 
     expect(service.kept_around?(sample_commit.id)).to be_truthy
     expect(repository.list_refs([keep_around_ref_name])).not_to be_empty
@@ -35,33 +25,24 @@ RSpec.describe Gitlab::Git::KeepAround do
 
     expect(service.kept_around?(sample_commit.id)).to be_falsey
 
-    expect_metrics_change(1, 0) do
-      service.execute([sample_commit.id], source: 'keeparound_spec')
-    end
+    service.execute([sample_commit.id])
 
     expect(service.kept_around?(sample_commit.id)).to be_falsey
   end
 
   context 'for multiple SHAs' do
     it 'skips non-existent SHAs' do
-      expect_metrics_change(1, 1) do
-        service.execute(
-          ['aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', sample_commit.id],
-          source: 'keeparound_spec'
-        )
-      end
+      service.execute(['aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', sample_commit.id])
 
       expect(service.kept_around?(sample_commit.id)).to be_truthy
     end
 
     it 'skips already-kept-around SHAs' do
-      service.execute([sample_commit.id], source: 'keeparound_spec')
+      service.execute([sample_commit.id])
 
       expect(repository.raw_repository).to receive(:write_ref).exactly(1).and_call_original
 
-      expect_metrics_change(2, 1) do
-        service.execute([sample_commit.id, another_sample_commit.id], source: 'keeparound_spec')
-      end
+      service.execute([sample_commit.id, another_sample_commit.id])
 
       expect(service.kept_around?(another_sample_commit.id)).to be_truthy
     end
@@ -73,9 +54,7 @@ RSpec.describe Gitlab::Git::KeepAround do
     end
 
     it 'does not create keep-around refs' do
-      expect_metrics_change(0, 0) do
-        service.execute([sample_commit.id], source: 'keeparound_spec')
-      end
+      service.execute([sample_commit.id])
 
       expect(service.kept_around?(sample_commit.id)).to be_truthy
       expect(repository.list_refs([keep_around_ref_name])).to be_empty

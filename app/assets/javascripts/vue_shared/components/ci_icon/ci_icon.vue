@@ -1,6 +1,5 @@
 <script>
 import { GlBadge, GlTooltipDirective, GlIcon } from '@gitlab/ui';
-import { sprintf, __ } from '~/locale';
 
 /**
  * Renders CI icon based on API response shared between all places where it is used.
@@ -59,7 +58,11 @@ export default {
       return null;
     },
     ariaLabel() {
-      return sprintf(__('Status: %{status}'), { status: this.status?.text });
+      // show aria-label only when text is not rendered
+      if (!this.showStatusText) {
+        return this.status?.text;
+      }
+      return null;
     },
     href() {
       // href can come from GraphQL (camelCase) or REST API (snake_case)

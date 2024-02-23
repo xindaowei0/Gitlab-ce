@@ -105,7 +105,6 @@ RSpec.describe 'Database schema', feature_category: :database do
     p_ci_finished_build_ch_sync_events: %w[build_id],
     p_ci_job_artifacts: %w[partition_id project_id job_id],
     p_ci_pipeline_variables: %w[partition_id],
-    p_ci_stages: %w[partition_id project_id pipeline_id],
     project_build_artifacts_size_refreshes: %w[last_job_artifact_id],
     project_data_transfers: %w[project_id namespace_id],
     project_error_tracking_settings: %w[sentry_project_id],
@@ -140,8 +139,7 @@ RSpec.describe 'Database schema', feature_category: :database do
     ml_candidates: %w[internal_id],
     value_stream_dashboard_counts: %w[namespace_id],
     zoekt_indices: %w[namespace_id], # needed for cells sharding key
-    zoekt_repositories: %w[namespace_id project_identifier], # needed for cells sharding key
-    zoekt_tasks: %w[project_identifier partition_id zoekt_repository_id] # needed for: cells sharding key, partitioning, and performance reasons
+    zoekt_repositories: %w[namespace_id project_identifier] # needed for cells sharding key
   }.with_indifferent_access.freeze
 
   context 'for table' do

@@ -33,6 +33,7 @@ Some features are still in development. View details about [support for each sta
 | Helps you understand code by explaining it in English language. <br><br><i class="fa fa-youtube-play youtube" aria-hidden="true"></i> [Watch overview](https://www.youtube.com/watch?v=1izKaLmmaCA) | [Code explanation](#explain-code-in-the-web-ui-with-code-explanation) | **Tier:** Ultimate <br>**Offering:** SaaS <br>**Status:** Experiment |
 | Assists you in determining the root cause for a pipeline failure and failed CI/CD build. | [Root cause analysis](#root-cause-analysis) | **Tier:** Ultimate <br>**Offering:** SaaS <br>**Status:** Experiment |
 | Assists you with predicting productivity metrics and identifying anomalies across your software development lifecycle. | [Value stream forecasting](#forecast-deployment-frequency-with-value-stream-forecasting) | **Tier:** Ultimate <br>**Offering:** SaaS, self-managed <br>**Status:** Experiment |
+| Processes and responds to your questions about your application's usage data. | [Product Analytics](product_analytics/index.md) | **Tier:** Ultimate <br>**Offering:** SaaS <br>**Status:** Experiment |
 
 ## Enable AI/ML features
 
@@ -49,9 +50,6 @@ Some features are still in development. View details about [support for each sta
   - View [how to enable this setting](group/manage.md#enable-experiment-and-beta-features).
 - [Code Suggestions](project/repository/code_suggestions/index.md) is enabled when you purchase the
   GitLab Duo Pro add-on and assign seats to users.
-- [Chat](gitlab_duo_chat.md)
-  - View [how to enable for self-managed](gitlab_duo_chat.md#for-self-managed-users).
-  - View [how to enable for SaaS](gitlab_duo_chat.md#for-saas-users).
 
 ## Experimental AI features and how to use them
 
@@ -256,8 +254,6 @@ The below reflects the current retention periods of GitLab AI model [Sub-Process
 - Google discards model input and output data immediately after the output is provided. Google currently does not store data for abuse monitoring. Model input and output is not used to train models.
 
 All of these AI providers are under data protection agreements with GitLab that prohibit the use of Customer Content for their own purposes, except to perform their independent legal obligations.
-
-GitLab retains input and output for up to 30 days for the purpose of troubleshooting, debugging, and addressing latency issues.
 
 ### Telemetry
 

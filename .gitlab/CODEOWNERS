@@ -6,8 +6,8 @@
 
 .gitlab/CODEOWNERS @gitlab-org/development-leaders @gitlab-org/tw-leadership
 
-## Allows release tooling and Gitaly team members to update the Gitaly Version
-GITALY_SERVER_VERSION @project_278964_bot6 @gitlab-org/maintainers/rails-backend @gitlab-org/delivery @gl-gitaly
+## Allows release tooling to update the Gitaly Version
+GITALY_SERVER_VERSION @project_278964_bot6 @gitlab-org/maintainers/rails-backend @gitlab-org/delivery
 
 ## Files that are excluded from required approval
 ## These rules override the * rule above, so that changes to docs and templates
@@ -990,9 +990,6 @@ lib/gitlab/checks/**
 /app/policies/
 /ee/app/policies/
 /ee/app/models/members/member_role.rb
-/ee/app/models/auth/member_role_ability_loader.rb
-/ee/app/models/preloaders/user_member_roles_in_groups_preloader.rb
-/ee/app/models/preloaders/user_member_roles_in_projects_preloader.rb
 /ee/app/services/member_roles/
 /ee/app/graphql/types/member_roles/
 /ee/app/graphql/mutations/member_roles/
@@ -1168,6 +1165,7 @@ lib/gitlab/checks/**
 /ee/app/helpers/ee/access_tokens_helper.rb
 /ee/app/helpers/ee/auth_helper.rb
 /ee/app/helpers/ee/personal_access_tokens_helper.rb
+/ee/app/models/auth/
 /ee/app/models/concerns/identity_verifiable.rb
 /ee/app/models/concerns/password_complexity.rb
 /ee/app/models/ee/personal_access_token.rb
@@ -1291,6 +1289,7 @@ lib/gitlab/checks/**
 /app/views/projects/pipeline_schedules/
 /app/views/projects/pipelines/
 /app/views/projects/triggers/
+/app/workers/build_hooks_worker.rb
 /app/workers/build_queue_worker.rb
 /app/workers/build_success_worker.rb
 /app/workers/ci_platform_metrics_update_cron_worker.rb
@@ -1519,7 +1518,7 @@ ee/lib/ee/api/entities/project.rb
 /gems/gitlab-housekeeper/
 /keeps/
 
-^[Storage Statistics] @jagood @suraj_tripathy @vij
+^[Storage Statistics] @gitlab-org/fulfillment/utilization/be
 /app/models/namespace/root_storage_statistics.rb
 /ee/app/models/ee/namespace/root_storage_statistics.rb
 /app/models/project_statistics.rb

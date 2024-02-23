@@ -7593,55 +7593,33 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     let_it_be(:user) { create(:user) }
     let_it_be(:project) { create(:project) }
 
-    context 'when parallel_project_export feature flag is enabled' do
-      it 'enqueues CreateionProjectExportWorker' do
-        expect(Projects::ImportExport::CreateRelationExportsWorker)
-          .to receive(:perform_async)
-          .with(user.id, project.id, nil, {})
+    context 'when project storage_size does not exceed the application setting max_export_size' do
+      it 'starts project export worker' do
+        stub_application_setting(max_export_size: 1)
+        allow(project.statistics).to receive(:storage_size).and_return(0.megabytes)
+
+        expect(ProjectExportWorker).to receive(:perform_async).with(user.id, project.id, nil, {})
 
         project.add_export_job(current_user: user)
       end
     end
 
-    context 'when parallel_project_export feature flag is disabled' do
-      before do
-        stub_feature_flags(parallel_project_export: false)
-      end
+    context 'when project storage_size exceeds the application setting max_export_size' do
+      it 'raises Project::ExportLimitExceeded' do
+        stub_application_setting(max_export_size: 1)
+        allow(project.statistics).to receive(:storage_size).and_return(2.megabytes)
 
-      it 'enquques ProjectExportWorker' do
+        expect(ProjectExportWorker).not_to receive(:perform_async).with(user.id, project.id, nil, {})
+        expect { project.add_export_job(current_user: user) }.to raise_error(Project::ExportLimitExceeded)
+      end
+    end
+
+    context 'when application setting max_export_size is not set' do
+      it 'starts project export worker' do
+        allow(project.statistics).to receive(:storage_size).and_return(2.megabytes)
         expect(ProjectExportWorker).to receive(:perform_async).with(user.id, project.id, nil, {})
 
         project.add_export_job(current_user: user)
-      end
-
-      context 'when project storage_size does not exceed the application setting max_export_size' do
-        it 'starts project export worker' do
-          stub_application_setting(max_export_size: 1)
-          allow(project.statistics).to receive(:storage_size).and_return(0.megabytes)
-
-          expect(ProjectExportWorker).to receive(:perform_async).with(user.id, project.id, nil, {})
-
-          project.add_export_job(current_user: user)
-        end
-      end
-
-      context 'when project storage_size exceeds the application setting max_export_size' do
-        it 'raises Project::ExportLimitExceeded' do
-          stub_application_setting(max_export_size: 1)
-          allow(project.statistics).to receive(:storage_size).and_return(2.megabytes)
-
-          expect(ProjectExportWorker).not_to receive(:perform_async).with(user.id, project.id, nil, {})
-          expect { project.add_export_job(current_user: user) }.to raise_error(Project::ExportLimitExceeded)
-        end
-      end
-
-      context 'when application setting max_export_size is not set' do
-        it 'starts project export worker' do
-          allow(project.statistics).to receive(:storage_size).and_return(2.megabytes)
-          expect(ProjectExportWorker).to receive(:perform_async).with(user.id, project.id, nil, {})
-
-          project.add_export_job(current_user: user)
-        end
       end
     end
   end
@@ -8630,12 +8608,12 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
-  describe '#work_items_beta_feature_flag_enabled?' do
+  describe '#work_items_mvc_feature_flag_enabled?' do
     let_it_be(:group_project) { create(:project, :in_subgroup) }
 
     it_behaves_like 'checks parent group feature flag' do
-      let(:feature_flag_method) { :work_items_beta_feature_flag_enabled? }
-      let(:feature_flag) { :work_items_beta }
+      let(:feature_flag_method) { :work_items_mvc_feature_flag_enabled? }
+      let(:feature_flag) { :work_items_mvc }
       let(:subject_project) { group_project }
     end
   end
@@ -9153,6 +9131,14 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     let_it_be(:project) { create(:project) }
 
     subject(:on_demand_dast_available?) { project.on_demand_dast_available? }
+
+    it { is_expected.to be_falsy }
+  end
+
+  describe '#code_suggestions_enabled?' do
+    let(:project) { build_stubbed(:project) }
+
+    subject(:code_suggestions_enabled?) { project.code_suggestions_enabled? }
 
     it { is_expected.to be_falsy }
   end

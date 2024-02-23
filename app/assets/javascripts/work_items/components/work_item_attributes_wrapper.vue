@@ -14,13 +14,15 @@ import {
   WIDGET_TYPE_TIME_TRACKING,
   WIDGET_TYPE_WEIGHT,
   WIDGET_TYPE_COLOR,
+  WORK_ITEM_TYPE_VALUE_KEY_RESULT,
+  WORK_ITEM_TYPE_VALUE_OBJECTIVE,
+  WORK_ITEM_TYPE_VALUE_TASK,
 } from '../constants';
 import WorkItemAssigneesInline from './work_item_assignees_inline.vue';
 import WorkItemAssigneesWithEdit from './work_item_assignees_with_edit.vue';
 import WorkItemDueDateInline from './work_item_due_date_inline.vue';
 import WorkItemDueDateWithEdit from './work_item_due_date_with_edit.vue';
-import WorkItemLabelsInline from './work_item_labels_inline.vue';
-import WorkItemLabelsWithEdit from './work_item_labels_with_edit.vue';
+import WorkItemLabels from './work_item_labels.vue';
 import WorkItemMilestoneInline from './work_item_milestone_inline.vue';
 import WorkItemMilestoneWithEdit from './work_item_milestone_with_edit.vue';
 import WorkItemParentInline from './work_item_parent_inline.vue';
@@ -30,8 +32,7 @@ import WorkItemTimeTracking from './work_item_time_tracking.vue';
 export default {
   components: {
     Participants,
-    WorkItemLabelsInline,
-    WorkItemLabelsWithEdit,
+    WorkItemLabels,
     WorkItemMilestoneInline,
     WorkItemMilestoneWithEdit,
     WorkItemAssigneesInline,
@@ -45,10 +46,7 @@ export default {
       import('ee_component/work_items/components/work_item_weight_inline.vue'),
     WorkItemWeight: () =>
       import('ee_component/work_items/components/work_item_weight_with_edit.vue'),
-    WorkItemProgressInline: () =>
-      import('ee_component/work_items/components/work_item_progress_inline.vue'),
-    WorkItemProgressWithEdit: () =>
-      import('ee_component/work_items/components/work_item_progress_with_edit.vue'),
+    WorkItemProgress: () => import('ee_component/work_items/components/work_item_progress.vue'),
     WorkItemIterationInline: () =>
       import('ee_component/work_items/components/work_item_iteration_inline.vue'),
     WorkItemIteration: () =>
@@ -111,6 +109,13 @@ export default {
     workItemMilestone() {
       return this.isWidgetPresent(WIDGET_TYPE_MILESTONE);
     },
+    showWorkItemParent() {
+      return (
+        this.workItemType === WORK_ITEM_TYPE_VALUE_OBJECTIVE ||
+        this.workItemType === WORK_ITEM_TYPE_VALUE_KEY_RESULT ||
+        this.workItemType === WORK_ITEM_TYPE_VALUE_TASK
+      );
+    },
     workItemParent() {
       return this.isWidgetPresent(WIDGET_TYPE_HIERARCHY)?.parent;
     },
@@ -156,26 +161,14 @@ export default {
         @error="$emit('error', $event)"
       />
     </template>
-    <template v-if="workItemLabels">
-      <work-item-labels-with-edit
-        v-if="glFeatures.workItemsMvc2"
-        class="gl-mb-5"
-        :can-update="canUpdate"
-        :full-path="fullPath"
-        :work-item-id="workItem.id"
-        :work-item-iid="workItem.iid"
-        :work-item-type="workItemType"
-        @error="$emit('error', $event)"
-      />
-      <work-item-labels-inline
-        v-else
-        :can-update="canUpdate"
-        :full-path="fullPath"
-        :work-item-id="workItem.id"
-        :work-item-iid="workItem.iid"
-        @error="$emit('error', $event)"
-      />
-    </template>
+    <work-item-labels
+      v-if="workItemLabels"
+      :can-update="canUpdate"
+      :full-path="fullPath"
+      :work-item-id="workItem.id"
+      :work-item-iid="workItem.iid"
+      @error="$emit('error', $event)"
+    />
     <template v-if="workItemWeight">
       <work-item-weight
         v-if="glFeatures.workItemsMvc2"
@@ -264,26 +257,15 @@ export default {
         @error="$emit('error', $event)"
       />
     </template>
-    <template v-if="workItemProgress">
-      <work-item-progress-with-edit
-        v-if="glFeatures.workItemsMvc2"
-        class="gl-mb-5"
-        :can-update="canUpdate"
-        :progress="workItemProgress.progress"
-        :work-item-id="workItem.id"
-        :work-item-type="workItemType"
-        @error="$emit('error', $event)"
-      />
-      <work-item-progress-inline
-        v-else
-        class="gl-mb-5"
-        :can-update="canUpdate"
-        :progress="workItemProgress.progress"
-        :work-item-id="workItem.id"
-        :work-item-type="workItemType"
-        @error="$emit('error', $event)"
-      />
-    </template>
+    <work-item-progress
+      v-if="workItemProgress"
+      class="gl-mb-5"
+      :can-update="canUpdate"
+      :progress="workItemProgress.progress"
+      :work-item-id="workItem.id"
+      :work-item-type="workItemType"
+      @error="$emit('error', $event)"
+    />
     <template v-if="workItemHealthStatus">
       <work-item-health-status
         v-if="glFeatures.workItemsMvc2"
@@ -306,7 +288,7 @@ export default {
         @error="$emit('error', $event)"
       />
     </template>
-    <template v-if="workItemHierarchy">
+    <template v-if="showWorkItemParent">
       <work-item-parent
         v-if="glFeatures.workItemsMvc2"
         class="gl-mb-5 gl-pt-5 gl-border-t gl-border-gray-50"
@@ -335,12 +317,12 @@ export default {
     />
     <work-item-time-tracking
       v-if="workItemTimeTracking && glFeatures.workItemsMvc2"
-      class="gl-mb-5 gl-pt-5 gl-border-t gl-border-gray-50"
+      class="gl-mb-5"
       :time-estimate="workItemTimeTracking.timeEstimate"
       :total-time-spent="workItemTimeTracking.totalTimeSpent"
     />
     <participants
-      v-if="workItemParticipants && glFeatures.workItemsBeta"
+      v-if="workItemParticipants && glFeatures.workItemsMvc"
       class="gl-mb-5 gl-pt-5 gl-border-t gl-border-gray-50"
       :number-of-less-participants="10"
       :participants="workItemParticipants.participants.nodes"

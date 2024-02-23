@@ -23,7 +23,7 @@ export default {
   },
   inject: [
     'isGroup',
-    'groupOrProjectId',
+    'id',
     'leavePath',
     'leaveConfirmMessage',
     'withdrawPath',
@@ -90,7 +90,7 @@ export default {
     },
     copyIdItem() {
       return {
-        text: sprintf(this.copyTitle, { id: this.groupOrProjectId }),
+        text: sprintf(this.copyTitle, { id: this.id }),
         action: () => {
           this.$toast.show(this.copiedToClipboard);
         },
@@ -148,11 +148,7 @@ export default {
       </div>
     </template>
 
-    <gl-disclosure-dropdown-item
-      v-if="groupOrProjectId"
-      :item="copyIdItem"
-      :data-clipboard-text="groupOrProjectId"
-    />
+    <gl-disclosure-dropdown-item v-if="id" :item="copyIdItem" :data-clipboard-text="id" />
 
     <gl-disclosure-dropdown-group v-if="hasPath" bordered>
       <gl-disclosure-dropdown-item v-if="leavePath" ref="leaveItem" :item="leaveItem" />

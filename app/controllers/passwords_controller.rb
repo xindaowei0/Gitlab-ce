@@ -60,7 +60,11 @@ class PasswordsController < Devise::PasswordsController
   end
 
   def check_password_authentication_available
-    return if Gitlab::CurrentSettings.password_authentication_enabled?
+    if resource
+      return if resource.allow_password_authentication?
+    elsif Gitlab::CurrentSettings.password_authentication_enabled?
+      return
+    end
 
     redirect_to after_sending_reset_password_instructions_path_for(resource_name),
       alert: _("Password authentication is unavailable.")

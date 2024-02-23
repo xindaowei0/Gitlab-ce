@@ -16,12 +16,12 @@ module Backup
       def target
         excludes = [LEGACY_PAGES_TMP_PATH]
 
-        ::Backup::Targets::Files.new(progress, storage_path, options: options, excludes: excludes)
+        ::Backup::Targets::Files.new(progress, app_files_dir, options: options, excludes: excludes)
       end
 
       private
 
-      def storage_path
+      def app_files_dir
         Gitlab.config.pages.path
       end
     end

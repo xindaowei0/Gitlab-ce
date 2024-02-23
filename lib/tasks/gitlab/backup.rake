@@ -22,21 +22,15 @@ module Tasks
         end
       end
 
-      def self.create_task(task_id)
+      def self.create_task(task)
         lock_backup do
-          backup_manager = ::Backup::Manager.new(backup_progress)
-          task = backup_manager.find_task(task_id)
-
-          backup_manager.run_create_task(task)
+          ::Backup::Manager.new(backup_progress).run_create_task(task)
         end
       end
 
-      def self.restore_task(task_id)
+      def self.restore_task(task)
         lock_backup do
-          backup_manager = ::Backup::Manager.new(backup_progress)
-          task = backup_manager.find_task(task_id)
-
-          backup_manager.run_restore_task(task)
+          ::Backup::Manager.new(backup_progress).run_restore_task(task)
         end
       end
 

@@ -11,51 +11,44 @@ module Gitlab
         @branch_from = branch_from
       end
 
-      def with_clean_state
-        result = Shell.execute('git', 'stash')
-        stashed = !result.include?('No local changes to save')
-
-        with_return_to_current_branch(stashed: stashed) do
-          checkout_branch(@branch_from)
-
-          yield
-        end
-      end
-
-      def create_branch(change)
+      def commit_in_branch(change)
         branch_name = branch_name(change.identifiers)
 
-        Shell.execute("git", "branch", "-f", branch_name)
+        create_commit(branch_name, change)
 
         branch_name
       end
 
-      def in_branch(branch_name)
-        with_return_to_current_branch do
-          checkout_branch(branch_name)
+      def with_branch_from_branch
+        stashed = false
+        current_branch = Shell.execute('git', 'branch', '--show-current').chomp
 
-          yield
-        end
+        result = Shell.execute('git', 'stash')
+        stashed = !result.include?('No local changes to save')
+
+        Shell.execute("git", "checkout", @branch_from)
+
+        yield
+      ensure
+        # The `current_branch` won't be set in CI due to how the repo is cloned. Therefore we should only checkout
+        # `current_branch` if we actually have one.
+        Shell.execute("git", "checkout", current_branch) if current_branch.present?
+        Shell.execute('git', 'stash', 'pop') if stashed
       end
 
-      def create_commit(change)
-        Shell.execute("git", "add", *change.changed_files)
-        Shell.execute("git", "commit", "-m", change.commit_message)
-      end
+      def create_commit(branch_name, change)
+        current_branch = Shell.execute('git', 'branch', '--show-current').chomp
 
-      private
-
-      def create_and_checkout_branch(branch_name)
         begin
           Shell.execute("git", "branch", '-D', branch_name)
         rescue Shell::Error # Might not exist yet
         end
 
         Shell.execute("git", "checkout", "-b", branch_name)
-      end
-
-      def checkout_branch(branch_name)
-        Shell.execute("git", "checkout", branch_name)
+        Shell.execute("git", "add", *change.changed_files)
+        Shell.execute("git", "commit", "-m", change.commit_message)
+      ensure
+        Shell.execute("git", "checkout", current_branch)
       end
 
       def branch_name(identifiers)
@@ -72,17 +65,6 @@ module Gitlab
         end
 
         branch_name
-      end
-
-      def with_return_to_current_branch(stashed: false)
-        current_branch = Shell.execute('git', 'branch', '--show-current').chomp
-
-        yield
-      ensure
-        # The `current_branch` won't be set in CI due to how the repo is cloned. Therefore we should only checkout
-        # `current_branch` if we actually have one.
-        checkout_branch(current_branch) if current_branch.present?
-        Shell.execute('git', 'stash', 'pop') if stashed
       end
     end
   end

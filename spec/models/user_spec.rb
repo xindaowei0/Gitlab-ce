@@ -1521,6 +1521,25 @@ RSpec.describe User, feature_category: :user_profile do
     end
   end
 
+  describe '#user_belongs_to_organization?' do
+    let_it_be(:user) { create(:user) }
+    let_it_be(:organization) { create(:organization) }
+
+    subject { user.user_belongs_to_organization?(organization) }
+
+    context 'when user is an organization user' do
+      before do
+        create(:organization_user, organization: organization, user: user)
+      end
+
+      it { is_expected.to eq true }
+    end
+
+    context 'when user is not an organization user' do
+      it { is_expected.to eq false }
+    end
+  end
+
   context 'strip attributes' do
     context 'name' do
       let(:user) { described_class.new(name: ' John Smith ') }
@@ -4377,19 +4396,6 @@ RSpec.describe User, feature_category: :user_profile do
       expect(user.follow(followee)).to eq(false)
 
       expect(user.following?(followee)).to be_falsey
-    end
-
-    it 'does not include follow if follower user is banned' do
-      user = create(:user)
-
-      follower = create(:user)
-      follower.follow(user)
-
-      expect(user.followed_by?(follower)).to be_truthy
-
-      follower.ban
-
-      expect(user.followed_by?(follower)).to be_falsey
     end
   end
 

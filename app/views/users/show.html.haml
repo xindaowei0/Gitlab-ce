@@ -110,15 +110,11 @@
                     %h2.gl-font-base.gl-mb-2.gl-mt-4= s_('UserProfile|About')
                     .gl-display-flex.gl-gap-2.gl-flex-direction-column
                       - if @user.pronouns.present? || @user.pronunciation.present?
-                        .gl-mb-2
+                        %div
                           - if @user.pronunciation.present?
-                            %p.gl-m-0
-                              = s_("UserProfile|Pronounced as:")
-                              %span.gl-font-sm.gl-text-secondary.gl-display-inline-flex= @user.pronunciation
+                            %div= sprintf(s_("UserProfile|Pronounced as: %{div_start}%{pronunciation}%{div_end}"), { pronunciation: @user.pronunciation, div_start: '<div class="gl-font-sm gl-text-secondary gl-display-inline-flex">', div_end: '</div>' }).html_safe
                           - if @user.pronouns.present?
-                            %p.gl-m-0
-                              = s_("UserProfile|Pronouns:")
-                              %span.gl-font-sm.gl-text-secondary.gl-display-inline-flex= @user.pronouns
+                            %div= sprintf(s_("UserProfile|Pronouns: %{div_start}%{pronouns}%{div_end}"), { pronouns: @user.pronouns, div_start: '<div class="gl-font-sm gl-text-secondary gl-display-inline-flex">', div_end: '</div>' }).html_safe
                       - if @user.bio.present?
                         %p.profile-user-bio.gl-mb-0
                           = @user.bio

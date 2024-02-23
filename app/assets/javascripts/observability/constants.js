@@ -36,9 +36,9 @@ export const TIME_RANGE_OPTIONS = [
 ];
 Object.freeze(TIME_RANGE_OPTIONS);
 
-export const OPERERATOR_LIKE = '=~';
+const OPERERATOR_LIKE = '=~';
 const OPERERATOR_LIKE_TEXT = s__('ObservabilityMetrics|is like');
-export const OPERERATOR_NOT_LIKE = '!~';
+const OPERERATOR_NOT_LIKE = '!~';
 const OPERERATOR_NOT_LIKE_TEXT = s__('ObservabilityMetrics|is not like');
 
 const OPERATORS_LIKE = [{ value: OPERERATOR_LIKE, description: OPERERATOR_LIKE_TEXT }];

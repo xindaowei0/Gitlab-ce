@@ -7,9 +7,9 @@ module Backup
 
     attr_reader :progress, :remote_storage, :options
 
-    def initialize(progress, backup_tasks: nil)
+    def initialize(progress, definitions: nil)
       @progress = progress
-      @backup_tasks = backup_tasks
+      @definitions = definitions
       @options = Backup::Options.new
       @metadata = Backup::Metadata.new(manifest_filepath)
       @options.extract_from_env! # preserve existing behavior
@@ -29,28 +29,28 @@ module Backup
       puts_time "Backup #{backup_id} is done."
     end
 
-    # @param [Gitlab::Backup::Tasks::Task] task
-    def run_create_task(task)
+    def run_create_task(task_name)
       build_backup_information
 
-      destination_dir = backup_path.join(task.destination_path)
+      definition = definitions[task_name]
+      destination_dir = File.join(Gitlab.config.backup.path, definition.destination_path)
 
-      unless task.enabled?
-        puts_time "Dumping #{task.human_name} ... ".color(:blue) + "[DISABLED]".color(:cyan)
+      unless definition.enabled?
+        puts_time "Dumping #{definition.human_name} ... ".color(:blue) + "[DISABLED]".color(:cyan)
         return
       end
 
-      if options.skip_task?(task.id)
-        puts_time "Dumping #{task.human_name} ... ".color(:blue) + "[SKIPPED]".color(:cyan)
+      if options.skip_task?(task_name)
+        puts_time "Dumping #{definition.human_name} ... ".color(:blue) + "[SKIPPED]".color(:cyan)
         return
       end
 
-      puts_time "Dumping #{task.human_name} ... ".color(:blue)
-      task.target.dump(destination_dir, backup_id)
-      puts_time "Dumping #{task.human_name} ... ".color(:blue) + "done".color(:green)
+      puts_time "Dumping #{definition.human_name} ... ".color(:blue)
+      definition.target.dump(destination_dir, backup_id)
+      puts_time "Dumping #{definition.human_name} ... ".color(:blue) + "done".color(:green)
 
     rescue Backup::DatabaseBackupError, Backup::FileBackupError => e
-      puts_time "Dumping #{task.human_name} failed: #{e.message}".color(:red)
+      puts_time "Dumping #{definition.human_name} failed: #{e.message}".color(:red)
     end
 
     def restore
@@ -62,29 +62,29 @@ module Backup
       puts_time "Restore task is done."
     end
 
-    # @param [Gitlab::Backup::Tasks::Task] task
-    def run_restore_task(task)
+    def run_restore_task(task_name)
       read_backup_information
 
-      destination_dir = backup_path.join(task.destination_path)
+      definition = definitions[task_name]
 
-      unless task.enabled?
-        puts_time "Restoring #{task.human_name} ... ".color(:blue) + "[DISABLED]".color(:cyan)
+      unless definition.enabled?
+        puts_time "Restoring #{definition.human_name} ... ".color(:blue) + "[DISABLED]".color(:cyan)
         return
       end
 
-      puts_time "Restoring #{task.human_name} ... ".color(:blue)
+      puts_time "Restoring #{definition.human_name} ... ".color(:blue)
 
-      warning = task.target.pre_restore_warning
+      warning = definition.target.pre_restore_warning
       if warning.present?
         puts_time warning.color(:red)
         Gitlab::TaskHelpers.ask_to_continue
       end
 
-      task.target.restore(destination_dir, backup_id)
-      puts_time "Restoring #{task.human_name} ... ".color(:blue) + "done".color(:green)
+      definition.target.restore(File.join(Gitlab.config.backup.path, definition.destination_path), backup_id)
 
-      warning = task.target.post_restore_warning
+      puts_time "Restoring #{definition.human_name} ... ".color(:blue) + "done".color(:green)
+
+      warning = definition.target.post_restore_warning
       if warning.present?
         puts_time warning.color(:red)
         Gitlab::TaskHelpers.ask_to_continue
@@ -95,24 +95,13 @@ module Backup
       exit 1
     end
 
-    # Finds a task by id
-    #
-    # @param [String] task_id
-    # @return [Backup::Tasks::Task]
-    def find_task(task_id)
-      backup_tasks[task_id].tap do |task|
-        raise ArgumentError, "Cannot find task with name: #{task_id}" unless task
-      end
-    end
-
     private
 
-    # @return [Hash<String, Backup::Tasks::Task>]
-    def backup_tasks
-      @backup_tasks ||= {
+    def definitions
+      @definitions ||= {
         Backup::Tasks::Database.id => Backup::Tasks::Database.new(progress: progress, options: options),
         Backup::Tasks::Repositories.id => Backup::Tasks::Repositories.new(progress: progress, options: options,
-          server_side_callable: -> { backup_information[:repositories_server_side] }),
+          server_side: backup_information[:repositories_server_side]),
         Backup::Tasks::Uploads.id => Backup::Tasks::Uploads.new(progress: progress, options: options),
         Backup::Tasks::Builds.id => Backup::Tasks::Builds.new(progress: progress, options: options),
         Backup::Tasks::Artifacts.id => Backup::Tasks::Artifacts.new(progress: progress, options: options),
@@ -134,7 +123,9 @@ module Backup
 
       build_backup_information
 
-      backup_tasks.each_value { |task| run_create_task(task) }
+      definitions.each_key do |task_name|
+        run_create_task(task_name)
+      end
 
       write_backup_information
 
@@ -153,9 +144,9 @@ module Backup
       read_backup_information
       verify_backup_version
 
-      backup_tasks.each_value do |task|
-        if !options.skip_task?(task.id) && task.enabled?
-          run_restore_task(task)
+      definitions.each do |task_name, definition|
+        if !options.skip_task?(task_name) && definition.enabled?
+          run_restore_task(task_name)
         end
       end
 
@@ -236,8 +227,7 @@ module Backup
         # create archive
         puts_time "Creating backup archive: #{tar_file} ... ".color(:blue)
         # Set file permissions on open to prevent chmod races.
-        archive_permissions = Gitlab.config.backup.archive_permissions
-        tar_system_options = { out: [tar_file, 'w', archive_permissions] }
+        tar_system_options = { out: [tar_file, 'w', Gitlab.config.backup.archive_permissions] }
         if Kernel.system('tar', '-cf', '-', *backup_contents, tar_system_options)
           puts_time "Creating backup archive: #{tar_file} ... ".color(:blue) + 'done'.color(:green)
         else
@@ -255,15 +245,15 @@ module Backup
       puts_time "Deleting tar staging files ... ".color(:blue)
 
       remove_backup_path(MANIFEST_NAME)
-      backup_tasks.each_value do |task|
-        remove_backup_path(task.cleanup_path || task.destination_path)
+      definitions.each do |_, definition|
+        remove_backup_path(definition.cleanup_path || definition.destination_path)
       end
 
       puts_time "Deleting tar staging files ... ".color(:blue) + 'done'.color(:green)
     end
 
     def remove_backup_path(path)
-      absolute_path = backup_path.join(path)
+      absolute_path = File.join(backup_path, path)
       return unless File.exist?(absolute_path)
 
       puts_time "Cleaning up #{absolute_path}"
@@ -274,7 +264,7 @@ module Backup
       # delete tmp inside backups
       puts_time "Deleting backups/tmp ... ".color(:blue)
 
-      FileUtils.rm_rf(backup_path.join('tmp'))
+      FileUtils.rm_rf(File.join(backup_path, "tmp"))
       puts_time "Deleting backups/tmp ... ".color(:blue) + "done".color(:green)
     end
 
@@ -402,11 +392,11 @@ module Backup
     end
 
     def manifest_filepath
-      backup_path.join(MANIFEST_NAME)
+      File.join(backup_path, MANIFEST_NAME)
     end
 
     def backup_path
-      Pathname(Gitlab.config.backup.path)
+      Gitlab.config.backup.path
     end
 
     def backup_file_list
@@ -418,11 +408,10 @@ module Backup
     end
 
     def backup_contents
-      [MANIFEST_NAME] + backup_tasks.values.reject do |task|
-        options.skip_task?(task.id) || # task skipped via CLI option
-          !task.enabled? || # task disabled via code/configuration
-          (task.destination_optional && !File.exist?(backup_path.join(task.destination_path)))
-      end.map(&:destination_path)
+      [MANIFEST_NAME] + definitions.reject do |name, definition|
+        options.skip_task?(name) || !definition.enabled? ||
+          (definition.destination_optional && !File.exist?(File.join(backup_path, definition.destination_path)))
+      end.values.map(&:destination_path)
     end
 
     def tar_file
