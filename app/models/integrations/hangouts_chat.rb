@@ -22,7 +22,7 @@ module Integrations
     end
 
     def self.description
-      'Send notifications from GitLab to a room in Google Chat.'
+      'Send notifications from GitLab to a space in Google Chat.'
     end
 
     def self.to_param
@@ -34,8 +34,8 @@ module Integrations
         Rails.application.routes.url_helpers.help_page_url('user/project/integrations/hangouts_chat'),
         target: '_blank', rel: 'noopener noreferrer')
       format(
-        s_('Before enabling this integration, create a webhook for the room in Google Chat where you want to receive ' \
-           'notifications from this project. %{docs_link}').html_safe, docs_link: docs_link.html_safe)
+        s_('Before enabling this integration, create a webhook for the space in Google Chat where you want to ' \
+           'receive notifications from this project. %{docs_link}').html_safe, docs_link: docs_link.html_safe)
     end
 
     def default_channel_placeholder; end
@@ -49,10 +49,10 @@ module Integrations
     def notify(message, _opts)
       url = webhook.dup
 
-      key = parse_thread_key(message)
-      url = Gitlab::Utils.add_url_parameters(url, { threadKey: key }) if key
+      url = Gitlab::Utils.add_url_parameters(url, { messageReplyOption: 'REPLY_MESSAGE_FALLBACK_TO_NEW_THREAD' })
 
-      payload = { text: parse_simple_text_message(message) }
+      key = parse_thread_key(message)
+      payload = { text: parse_simple_text_message(message), thread: ({ threadKey: key } if key) }.compact
 
       Gitlab::HTTP.post(
         url,
