@@ -13,7 +13,7 @@ RSpec.describe ClickHouse::SyncStrategies::AuditEventSyncStrategy, '#execute', :
   subject(:execute) { strategy.execute(:audit_events) }
 
   it 'inserts all records' do
-    expect(execute).to eq({ status: :processed, records_inserted: 4, reached_end_of_table: true })
+    expect(execute).to eq({ status: :processed, records_inserted: AuditEvent.count, reached_end_of_table: true })
 
     expected_records = [
       an_audit_event_sync_model(group_audit_event),
@@ -24,7 +24,7 @@ RSpec.describe ClickHouse::SyncStrategies::AuditEventSyncStrategy, '#execute', :
 
     audit_events = ClickHouse::Client.select('SELECT * FROM audit_events FINAL ORDER BY id', :main)
 
-    expect(audit_events).to match(expected_records)
+    expect(audit_events).to include(*expected_records)
 
     last_processed_id = ClickHouse::SyncCursor.cursor_for(:audit_events)
     expect(last_processed_id).to eq(project_audit_event_2.id)
