@@ -86,8 +86,21 @@ module GroupsHelper
 
   # Overridden in EE
   def remove_group_message(group)
-    _("You are going to remove %{group_name}. This will also delete all of its subgroups and projects. Removed groups CANNOT be restored! Are you ABSOLUTELY sure?") %
-      { group_name: group.name }
+    content_tag :div do
+      content = ''.html_safe
+      content += content_tag :p, _("You are going to remove %{group_name}. This will also delete:") % { group_name: group.name }
+      content += content_tag :ul do
+        list_content = ''.html_safe
+        list_content += content_tag(:li, pluralize(group.subgroup_count, 'subgroup'))
+        list_content += content_tag(:li, pluralize(group.projects.non_archived.count, 'active project'))
+        list_content += content_tag(:li, pluralize(group.projects.archived.count, 'archived project'))
+        list_content
+      end
+      content += content_tag :p, class: 'gl-mb-0' do
+        _("Removed groups CANNOT be restored! Are you ABSOLUTELY sure?")
+      end
+      content
+    end
   end
 
   def share_with_group_lock_help_text(group)
