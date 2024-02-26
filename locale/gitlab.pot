@@ -1918,9 +1918,6 @@ msgstr ""
 msgid "AIAgents|AI Agents"
 msgstr ""
 
-msgid "AIAgents|Agent name"
-msgstr ""
-
 msgid "AIAgents|An error has occurred when saving the agent."
 msgstr ""
 
@@ -1936,7 +1933,16 @@ msgstr ""
 msgid "AIAgent|Agent"
 msgstr ""
 
+msgid "AIAgent|Agent name"
+msgstr ""
+
 msgid "AIAgent|Ask your agent"
+msgstr ""
+
+msgid "AIAgent|Create agent"
+msgstr ""
+
+msgid "AIAgent|Prompt (optional)"
 msgstr ""
 
 msgid "AIAgent|Try out your agent"
@@ -37055,9 +37061,6 @@ msgstr ""
 msgid "Please accept the Terms of Service before continuing."
 msgstr ""
 
-msgid "Please add a comment in the text area above"
-msgstr ""
-
 msgid "Please check the configuration file for this chart"
 msgstr ""
 
@@ -40046,9 +40049,6 @@ msgid "Promotions|When you have a lot of issues, it can be hard to get an overvi
 msgstr ""
 
 msgid "Promotions|You can restrict access to protected branches by choosing a role (Maintainers, Developers) as well as certain users."
-msgstr ""
-
-msgid "Prompt"
 msgstr ""
 
 msgid "Prompt users to upload SSH keys"
@@ -58654,13 +58654,7 @@ msgstr ""
 msgid "ciReport|Coverage fuzzing"
 msgstr ""
 
-msgid "ciReport|Create Jira issue"
-msgstr ""
-
 msgid "ciReport|Create a merge request to implement this solution, or download and apply the patch manually."
-msgstr ""
-
-msgid "ciReport|Create issue"
 msgstr ""
 
 msgid "ciReport|DAST"
@@ -58715,9 +58709,6 @@ msgid "ciReport|Full report"
 msgstr ""
 
 msgid "ciReport|Generic Report"
-msgstr ""
-
-msgid "ciReport|Investigate this vulnerability by creating an issue"
 msgstr ""
 
 msgid "ciReport|License Compliance"
@@ -60456,27 +60447,6 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "vulnerability|Add a comment"
-msgstr ""
-
-msgid "vulnerability|Add a comment or reason for dismissal"
-msgstr ""
-
-msgid "vulnerability|Add comment"
-msgstr ""
-
-msgid "vulnerability|Add comment & dismiss"
-msgstr ""
-
-msgid "vulnerability|Add comment and dismiss"
-msgstr ""
-
-msgid "vulnerability|Dismiss vulnerability"
-msgstr ""
-
-msgid "vulnerability|Save comment"
-msgstr ""
-
-msgid "vulnerability|Undo dismiss"
 msgstr ""
 
 msgid "vulnerability|dismissed"
