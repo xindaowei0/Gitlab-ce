@@ -17,6 +17,7 @@ class StuckCiJobsWorker # rubocop:disable Scalability/IdempotentWorker
   def perform
     Ci::StuckBuilds::DropRunningWorker.perform_in(20.minutes)
     Ci::StuckBuilds::DropScheduledWorker.perform_in(40.minutes)
+    Ci::StuckBuilds::DropCancelingWorker.perform_in(60.minutes)
 
     try_obtain_lease do
       Ci::StuckBuilds::DropPendingService.new.execute

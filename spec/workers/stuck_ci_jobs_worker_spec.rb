@@ -23,6 +23,12 @@ RSpec.describe StuckCiJobsWorker, feature_category: :continuous_integration do
       subject
     end
 
+    it 'enqueues a Ci::StuckBuilds::DropCancelingWorker job' do
+      expect(Ci::StuckBuilds::DropCancelingWorker).to receive(:perform_in).with(60.minutes).exactly(:once)
+
+      subject
+    end
+
     it 'executes an instance of Ci::StuckBuilds::DropPendingService' do
       expect_to_obtain_exclusive_lease(worker.lease_key, lease_uuid)
 
