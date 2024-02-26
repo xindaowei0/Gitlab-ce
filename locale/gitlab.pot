@@ -3544,7 +3544,7 @@ msgstr ""
 msgid "AdminSettings|Git abuse rate limit"
 msgstr ""
 
-msgid "AdminSettings|GitLab uses the %{bold_start}Rails%{bold_end} and %{bold_start}Browser JavaScript%{bold_end} Sentry SDKs to send events to Sentry. For changes to Rails integration settings to take effect, enable the %{code_start}enable_new_sentry_integration%{code_end} feature flag and restart GitLab."
+msgid "AdminSettings|GitLab uses the %{bold_start}Rails%{bold_end} and %{bold_start}Browser JavaScript%{bold_end} Sentry SDKs to send events to Sentry. For changes to Rails integration settings to take effect, enable the %{code_start}enable_new_sentry_integration%{code_end} and %{code_start}enable_new_sentry_clientside_integration%{code_end} feature flags and restart GitLab."
 msgstr ""
 
 msgid "AdminSettings|GitLab uses the %{bold_start}Rails%{bold_end} and %{bold_start}Browser JavaScript%{bold_end} Sentry SDKs to send events to Sentry. For changes to Rails integration settings to take effect, restart GitLab."
@@ -3595,7 +3595,7 @@ msgstr ""
 msgid "AdminSettings|Let's Encrypt email"
 msgstr ""
 
-msgid "AdminSettings|Limit the amount of namespace and project data to index"
+msgid "AdminSettings|Limit the number of namespaces and projects that can be indexed."
 msgstr ""
 
 msgid "AdminSettings|Maximum downstream pipelines triggered in a project per user"
@@ -10605,9 +10605,6 @@ msgstr ""
 msgid "CiStatusLabel|canceled"
 msgstr ""
 
-msgid "CiStatusLabel|canceling"
-msgstr ""
-
 msgid "CiStatusLabel|created"
 msgstr ""
 
@@ -10654,9 +10651,6 @@ msgid "CiStatusText|Blocked"
 msgstr ""
 
 msgid "CiStatusText|Canceled"
-msgstr ""
-
-msgid "CiStatusText|Canceling"
 msgstr ""
 
 msgid "CiStatusText|Created"
@@ -11512,7 +11506,7 @@ msgstr ""
 msgid "ClusterAgents|How do I register an agent?"
 msgstr ""
 
-msgid "ClusterAgents|How do I update an agent?"
+msgid "ClusterAgents|How to update an agent?"
 msgstr ""
 
 msgid "ClusterAgents|Install using Helm (recommended)"
@@ -11664,7 +11658,7 @@ msgstr ""
 msgid "ClusterAgents|You will need to create a token to connect to your agent"
 msgstr ""
 
-msgid "ClusterAgents|Your agent version is out of sync with your GitLab KAS version (v%{version}), which might cause compatibility problems. Update the agent installed on your cluster to the most recent version."
+msgid "ClusterAgents|Your agent version is out of sync with your GitLab version (v%{version}), which might cause compatibility problems. Update the agent installed on your cluster to the most recent version."
 msgstr ""
 
 msgid "ClusterAgents|Your instance doesn't have the %{linkStart}GitLab Agent Server (KAS)%{linkEnd} set up. Ask a GitLab Administrator to install it."
@@ -20673,9 +20667,6 @@ msgstr ""
 msgid "Failed to assign a user because no user was found."
 msgstr ""
 
-msgid "Failed to assign the framework to the project"
-msgstr ""
-
 msgid "Failed to assign you issues related to the merge request."
 msgstr ""
 
@@ -24083,12 +24074,6 @@ msgid "GroupSettings|Group mentions are disabled"
 msgstr ""
 
 msgid "GroupSettings|Group path cannot be longer than %{length} characters."
-msgstr ""
-
-msgid "GroupSettings|How do I manage group SSH certificates?"
-msgstr ""
-
-msgid "GroupSettings|If enabled, individual user accounts will be able to use only issued SSH certificates for Git access. It doesn't apply to service accounts, deploy keys, and other types of internal accounts."
 msgstr ""
 
 msgid "GroupSettings|If not specified at the group or instance level, the default is %{default_initial_branch_name}. Does not affect existing repositories."
@@ -30802,7 +30787,7 @@ msgstr ""
 msgid "Merge request dependencies"
 msgstr ""
 
-msgid "Merge request dependencies must be merged."
+msgid "Merge request dependencies have been merged."
 msgstr ""
 
 msgid "Merge request events"
@@ -31822,9 +31807,6 @@ msgid "Mock an external CI integration."
 msgstr ""
 
 msgid "Modal updated"
-msgstr ""
-
-msgid "ModalButton|Add projects"
 msgstr ""
 
 msgid "Modal|Close"
@@ -33402,6 +33384,9 @@ msgid "Notify|%{mr_highlight}Merge request%{highlight_end} %{mr_link} %{reviewer
 msgstr ""
 
 msgid "Notify|%{mr_highlight}Merge request%{highlight_end} %{mr_link} %{reviewer_highlight}was unapproved by%{highlight_end} %{reviewer_avatar} %{reviewer_link}"
+msgstr ""
+
+msgid "Notify|%{name} requested a new review on %{mr_link}."
 msgstr ""
 
 msgid "Notify|%{p_start}To update the remote url in your local repository run (for ssh):%{p_end} %{ssh_url_to_repo} %{p_start}or for http(s):%{p_end} %{http_url_to_repo}"
@@ -36356,7 +36341,7 @@ msgstr ""
 msgid "PipelineSchedules|There was a problem taking ownership of the pipeline schedule."
 msgstr ""
 
-msgid "PipelineSchedules|You have exceeded the maximum number of pipeline schedules for your plan. To create a new schedule, either increase your plan limit or delete an existing schedule."
+msgid "PipelineSchedules|You have exceeded the maximum number of pipeline schedules for your plan. To create a new schedule, either increase your plan limit or delete an exisiting schedule."
 msgstr ""
 
 msgid "PipelineSource|API"
@@ -37041,9 +37026,6 @@ msgid "Please %{startTagRegister}register%{endRegisterTag} or %{startTagSignIn}s
 msgstr ""
 
 msgid "Please accept the Terms of Service before continuing."
-msgstr ""
-
-msgid "Please add a comment in the text area above"
 msgstr ""
 
 msgid "Please check the configuration file for this chart"
@@ -44671,9 +44653,6 @@ msgstr ""
 msgid "SecurityOrchestration|Apply this policy to %{projectScopeType}named %{frameworkSelector}"
 msgstr ""
 
-msgid "SecurityOrchestration|Apply this policy to current project."
-msgstr ""
-
 msgid "SecurityOrchestration|Are you sure you want to delete this policy? This action cannot be undone."
 msgstr ""
 
@@ -44773,9 +44752,6 @@ msgstr ""
 msgid "SecurityOrchestration|Exceptions"
 msgstr ""
 
-msgid "SecurityOrchestration|Failed to fetch the scope information. Please refresh the page to try again."
-msgstr ""
-
 msgid "SecurityOrchestration|Failed to load cluster agents."
 msgstr ""
 
@@ -44786,9 +44762,6 @@ msgid "SecurityOrchestration|Failed to load group projects"
 msgstr ""
 
 msgid "SecurityOrchestration|Failed to load images."
-msgstr ""
-
-msgid "SecurityOrchestration|Fetching the scope information."
 msgstr ""
 
 msgid "SecurityOrchestration|Fill in branch name with project name in the format of %{boldStart}branch-name@project-path,%{boldEnd} separate with `,`"
@@ -46202,6 +46175,9 @@ msgstr ""
 msgid "ServiceDesk|Enable custom email address"
 msgstr ""
 
+msgid "ServiceDesk|For help setting up the Service Desk for your instance, please contact an administrator."
+msgstr ""
+
 msgid "ServiceDesk|Forward all emails to the custom email address to %{incomingEmail}."
 msgstr ""
 
@@ -46304,6 +46280,12 @@ msgstr ""
 msgid "ServiceDesk|Service Desk email address to forward emails to"
 msgstr ""
 
+msgid "ServiceDesk|Service Desk is not enabled"
+msgstr ""
+
+msgid "ServiceDesk|Service Desk is not supported"
+msgstr ""
+
 msgid "ServiceDesk|Service Desk setting missing"
 msgstr ""
 
@@ -46329,6 +46311,9 @@ msgid "ServiceDesk|This issue has been converted to a Service Desk ticket. The e
 msgstr ""
 
 msgid "ServiceDesk|This issue has been reopened because it received a new comment from an external participant."
+msgstr ""
+
+msgid "ServiceDesk|To enable Service Desk on this instance, an instance administrator must first set up incoming email."
 msgstr ""
 
 msgid "ServiceDesk|To use a custom email address for this Service Desk, you'll need to configure and verify an email address again."
@@ -47110,9 +47095,6 @@ msgstr ""
 msgid "SlackIntegration|- *Slash commands:* Quickly open, access, or close issues from Slack using the `%{slash_command}` command. Streamline your GitLab deployments with ChatOps."
 msgstr ""
 
-msgid "SlackIntegration|Access request canceled"
-msgstr ""
-
 msgid "SlackIntegration|Are you sure you want to unlink this Slack Workspace from this integration?"
 msgstr ""
 
@@ -47135,12 +47117,6 @@ msgid "SlackIntegration|Create and read issue data and comments."
 msgstr ""
 
 msgid "SlackIntegration|Download latest manifest file"
-msgstr ""
-
-msgid "SlackIntegration|Error exchanging OAuth token with Slack"
-msgstr ""
-
-msgid "SlackIntegration|Error exchanging OAuth token with Slack: %{error}"
 msgstr ""
 
 msgid "SlackIntegration|Generated for %{host} by GitLab %{version}."
@@ -47185,9 +47161,6 @@ msgstr ""
 msgid "SlackIntegration|Signing secret"
 msgstr ""
 
-msgid "SlackIntegration|Slack app not enabled on GitLab instance"
-msgstr ""
-
 msgid "SlackIntegration|Step 1: Create your GitLab for Slack app"
 msgstr ""
 
@@ -47195,9 +47168,6 @@ msgid "SlackIntegration|Step 2: Configure the app settings"
 msgstr ""
 
 msgid "SlackIntegration|This integration allows users to perform common operations on their projects by entering slash commands in Slack."
-msgstr ""
-
-msgid "SlackIntegration|Unauthorized"
 msgstr ""
 
 msgid "SlackIntegration|Update to the latest version"
@@ -47396,9 +47366,6 @@ msgid "Some child epics may be hidden due to applied filters"
 msgstr ""
 
 msgid "Some common domains are not allowed. %{learn_more_link}."
-msgstr ""
-
-msgid "Some members were queued for approval"
 msgstr ""
 
 msgid "Someone edited the %{issuableType} at the same time you did. Review %{linkStart}the %{issuableType}%{linkEnd} and make sure you don't unintentionally overwrite their changes."
@@ -47993,9 +47960,6 @@ msgid "SquashTmIntegration|Update Squash TM requirements when GitLab issues are 
 msgstr ""
 
 msgid "Stack trace"
-msgstr ""
-
-msgid "Stacktrace snippet"
 msgstr ""
 
 msgid "Stage"
@@ -51196,9 +51160,6 @@ msgid "This job is deployed to %{environmentLink}."
 msgstr ""
 
 msgid "This job is in pending state and is waiting to be picked by a runner"
-msgstr ""
-
-msgid "This job is in the process of canceling"
 msgstr ""
 
 msgid "This job is performing tasks that must complete before it can start"
@@ -55384,9 +55345,6 @@ msgstr ""
 msgid "Vulnerability|Activity"
 msgstr ""
 
-msgid "Vulnerability|Actual Response"
-msgstr ""
-
 msgid "Vulnerability|Actual received response is the one received when this fault was detected"
 msgstr ""
 
@@ -55408,9 +55366,6 @@ msgstr ""
 msgid "Vulnerability|CVSS v3"
 msgstr ""
 
-msgid "Vulnerability|Class"
-msgstr ""
-
 msgid "Vulnerability|Cluster"
 msgstr ""
 
@@ -55423,16 +55378,7 @@ msgstr ""
 msgid "Vulnerability|Could not load prompt."
 msgstr ""
 
-msgid "Vulnerability|Crash address"
-msgstr ""
-
 msgid "Vulnerability|Crash address:"
-msgstr ""
-
-msgid "Vulnerability|Crash state"
-msgstr ""
-
-msgid "Vulnerability|Crash type"
 msgstr ""
 
 msgid "Vulnerability|Crash type:"
@@ -55451,9 +55397,6 @@ msgid "Vulnerability|Detected"
 msgstr ""
 
 msgid "Vulnerability|Detection method"
-msgstr ""
-
-msgid "Vulnerability|Download"
 msgstr ""
 
 msgid "Vulnerability|Enter the associated CVE or CWE entries for this vulnerability."
@@ -55480,9 +55423,6 @@ msgstr ""
 msgid "Vulnerability|False positive detected"
 msgstr ""
 
-msgid "Vulnerability|File"
-msgstr ""
-
 msgid "Vulnerability|File:"
 msgstr ""
 
@@ -55507,9 +55447,6 @@ msgstr ""
 msgid "Vulnerability|Identifiers"
 msgstr ""
 
-msgid "Vulnerability|Image"
-msgstr ""
-
 msgid "Vulnerability|Image:"
 msgstr ""
 
@@ -55522,16 +55459,7 @@ msgstr ""
 msgid "Vulnerability|Location"
 msgstr ""
 
-msgid "Vulnerability|Method"
-msgstr ""
-
-msgid "Vulnerability|Namespace"
-msgstr ""
-
 msgid "Vulnerability|Namespace:"
-msgstr ""
-
-msgid "Vulnerability|Project"
 msgstr ""
 
 msgid "Vulnerability|Project:"
@@ -55546,16 +55474,10 @@ msgstr ""
 msgid "Vulnerability|Reproduction Assets"
 msgstr ""
 
-msgid "Vulnerability|Request"
-msgstr ""
-
 msgid "Vulnerability|Request/Response"
 msgstr ""
 
 msgid "Vulnerability|Response generated by AI"
-msgstr ""
-
-msgid "Vulnerability|Scanner Provider"
 msgstr ""
 
 msgid "Vulnerability|Scanner:"
@@ -55612,9 +55534,6 @@ msgstr ""
 msgid "Vulnerability|This is a beta feature that uses AI to explain the vulnerability and provide recommendations. Use this feature with caution as we continue to iterate. Please provide your feedback and ideas in %{linkStart}this issue%{linkEnd}."
 msgstr ""
 
-msgid "Vulnerability|Tool"
-msgstr ""
-
 msgid "Vulnerability|Tool:"
 msgstr ""
 
@@ -55625,9 +55544,6 @@ msgid "Vulnerability|Training not available for this vulnerability."
 msgstr ""
 
 msgid "Vulnerability|URL:"
-msgstr ""
-
-msgid "Vulnerability|Unmodified Response"
 msgstr ""
 
 msgid "Vulnerability|Unmodified response:"
@@ -58636,13 +58552,7 @@ msgstr ""
 msgid "ciReport|Coverage fuzzing"
 msgstr ""
 
-msgid "ciReport|Create Jira issue"
-msgstr ""
-
 msgid "ciReport|Create a merge request to implement this solution, or download and apply the patch manually."
-msgstr ""
-
-msgid "ciReport|Create issue"
 msgstr ""
 
 msgid "ciReport|DAST"
@@ -58697,9 +58607,6 @@ msgid "ciReport|Full report"
 msgstr ""
 
 msgid "ciReport|Generic Report"
-msgstr ""
-
-msgid "ciReport|Investigate this vulnerability by creating an issue"
 msgstr ""
 
 msgid "ciReport|License Compliance"
@@ -60438,27 +60345,6 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "vulnerability|Add a comment"
-msgstr ""
-
-msgid "vulnerability|Add a comment or reason for dismissal"
-msgstr ""
-
-msgid "vulnerability|Add comment"
-msgstr ""
-
-msgid "vulnerability|Add comment & dismiss"
-msgstr ""
-
-msgid "vulnerability|Add comment and dismiss"
-msgstr ""
-
-msgid "vulnerability|Dismiss vulnerability"
-msgstr ""
-
-msgid "vulnerability|Save comment"
-msgstr ""
-
-msgid "vulnerability|Undo dismiss"
 msgstr ""
 
 msgid "vulnerability|dismissed"

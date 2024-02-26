@@ -4,20 +4,40 @@ module BranchRules
   class UpdateService < BaseService
     PERMITTED_PARAMS = %i[name].freeze
 
-    private
+    attr_reader :skip_authorization
 
-    def authorized?
-      can?(current_user, :update_branch_rule, branch_rule)
+    def execute(skip_authorization: false)
+      @skip_authorization = skip_authorization
+
+      raise Gitlab::Access::AccessDeniedError unless can_update_branch_rule?
+
+      return update_protected_branch if branch_rule.instance_of?(Projects::BranchRule)
+
+      yield if block_given?
+
+      ServiceResponse.error(message: 'Unknown branch rule type.')
     end
 
-    def execute_on_branch_rule
-      protected_branch = ProtectedBranches::UpdateService
-        .new(project, current_user, params)
-        .execute(branch_rule.protected_branch, skip_authorization: true)
+    private
 
-      return ServiceResponse.success unless protected_branch.errors.any?
+    def permitted_params
+      PERMITTED_PARAMS
+    end
 
-      ServiceResponse.error(message: protected_branch.errors.full_messages)
+    def can_update_branch_rule?
+      return true if skip_authorization
+
+      can?(current_user, :update_protected_branch, branch_rule)
+    end
+
+    def update_protected_branch
+      service = ProtectedBranches::UpdateService.new(project, current_user, params)
+
+      service_response = service.execute(branch_rule.protected_branch, skip_authorization: skip_authorization)
+
+      return ServiceResponse.success unless service_response.errors.any?
+
+      ServiceResponse.error(message: service_response.errors.full_messages)
     end
   end
 end
