@@ -116,6 +116,7 @@ RSpec.describe Projects::Settings::AccessTokensController, feature_category: :sy
 
     it 'sets available scopes' do
       expect(assigns(:scopes)).to include(Gitlab::Auth::K8S_PROXY_SCOPE)
+      expect(assigns(:scopes)).to include(Gitlab::Auth::ROTATE_SELF_SCOPE)
     end
   end
 end
