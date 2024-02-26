@@ -45,4 +45,11 @@ RSpec.describe 'Search for labels', :js, feature_category: :team_planning do
     expect(page).not_to have_content(label2.title)
     expect(page).not_to have_content(label2.description)
   end
+
+  it 'sorts by relevance when searching' do
+    fill_in 'label-search', with: 'Bar'
+    find('#label-search').native.send_keys(:enter)
+
+    expect(page).to have_button('Relevance')
+  end
 end

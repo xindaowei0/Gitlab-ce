@@ -68,11 +68,13 @@ class LabelsFinder < UnionFinder
 
   # rubocop: disable CodeReuse/ActiveRecord
   def sort(items)
-    if params[:sort]
-      items.order_by(params[:sort])
-    else
-      items.reorder(title: :asc)
+    return items.reorder(title: :asc) unless params[:sort]
+
+    if params[:sort] == 'relevance' && params[:search].present?
+      return items.sorted_by_similarity_desc(params[:search])
     end
+
+    items.order_by(params[:sort])
   end
   # rubocop: enable CodeReuse/ActiveRecord
 

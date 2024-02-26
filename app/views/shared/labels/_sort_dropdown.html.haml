@@ -1,3 +1,6 @@
 - label_sort_options = label_sort_options_hash.map { |value, text| { value: value, text: text, href: page_filter_path(sort: value) } }
+- if params[:search] && params[:search] != ''
+  - relevance = s_('SortOptions|Relevance')
+  - label_sort_options.unshift({ value: 'relevance', text: relevance, href: page_filter_path(sort: 'relevance') })
 
 = gl_redirect_listbox_tag label_sort_options, @sort, data: { placement: 'right' }

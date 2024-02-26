@@ -403,6 +403,16 @@ RSpec.describe Label, feature_category: :team_planning do
     end
   end
 
+  describe '.sorted_by_similarity_desc' do
+    let(:desc) { create(:label, title: 'other', description: 'mentions exact') }
+    let(:exact) { create(:label, title: 'exact') }
+    let(:not_exact) { create(:label, title: 'less exact') }
+
+    it 'returns relevant labels, sorted by similarity' do
+      expect(described_class.sorted_by_similarity_desc('exact')[0..2]).to eq([exact, not_exact, desc])
+    end
+  end
+
   describe '.optionally_subscribed_by' do
     let!(:user)   { create(:user) }
     let!(:label)  { create(:label) }
