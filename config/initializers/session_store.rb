@@ -33,7 +33,7 @@ store = Gitlab::Redis::Sessions.store(namespace: Gitlab::Redis::Sessions::SESSIO
 
 Rails.application.configure do
   config.session_store(
-    :redis_store, # Using the cookie_store would enable session replay attacks.
+    Gitlab::Sessions::RedisStore, # Using the cookie_store would enable session replay attacks
     redis_store: store,
     key: cookie_key,
     secure: Gitlab.config.gitlab.https,
@@ -42,5 +42,5 @@ Rails.application.configure do
     path: Rails.application.config.relative_url_root.presence || '/'
   )
 
-  config.middleware.insert_after ActionDispatch::Session::RedisStore, Gitlab::Middleware::UnauthenticatedSessionExpiry
+  config.middleware.insert_after Gitlab::Sessions::RedisStore, Gitlab::Middleware::UnauthenticatedSessionExpiry
 end
