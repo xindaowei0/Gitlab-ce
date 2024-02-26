@@ -311,7 +311,17 @@ class IssuableBaseService < ::BaseContainerService
     GraphqlTriggers.issuable_description_updated(issuable)
   end
 
-  def update(issuable)
+  def assign_issuable_attributes(issuable)
+    allowed_params = allowed_update_params(params)
+    if Feature.enabled?(:atomic_label_update, issuable.try(:resource_parent))
+      non_label_params = allowed_params.except(:label_ids, :add_label_ids, :remove_label_ids)
+      issuable.assign_attributes(non_label_params)
+    else
+      issuable.assign_attributes(allowed_params)
+    end
+  end
+
+  def update(issuable) # rubocop:disable Metrics/AbcSize,Metrics/CyclomaticComplexity,Metrics/PerceivedComplexity
     old_associations = associations_before_update(issuable)
 
     initialize_callbacks!(issuable)
@@ -322,13 +332,13 @@ class IssuableBaseService < ::BaseContainerService
 
     change_additional_attributes(issuable)
 
-    assign_requested_labels(issuable)
+    assign_requested_labels(issuable) unless Feature.enabled?(:atomic_label_update, issuable.try(:resource_parent))
     assign_requested_assignees(issuable)
     assign_requested_crm_contacts(issuable)
     widget_params = filter_widget_params
 
     if issuable.changed? || params.present? || widget_params.present? || @callbacks.present?
-      issuable.assign_attributes(allowed_update_params(params))
+      assign_issuable_attributes(issuable)
 
       assign_last_edited(issuable)
 
@@ -355,7 +365,9 @@ class IssuableBaseService < ::BaseContainerService
         end
       end
 
-      if issuable_saved
+      updated_labels = update_labels!(issuable) if Feature.enabled?(:atomic_label_update, issuable.try(:resource_parent))
+
+      if issuable_saved || updated_labels
         @callbacks.each(&:after_update_commit)
         @callbacks.each(&:after_save_commit)
 
@@ -382,6 +394,25 @@ class IssuableBaseService < ::BaseContainerService
     end
 
     issuable
+  end
+
+  def update_labels!(issuable)
+    ApplicationRecord.transaction do
+      # issuable.lock!
+      issuable.labels.reset
+      old_ids = issuable.labels.map(&:id)
+      label_ids = process_label_ids(params, issuable: issuable, existing_label_ids: issuable.label_ids)
+      issuable.assign_attributes(label_ids: label_ids)
+      new_ids = issuable.labels.map(&:id)
+
+      if ids_changing?(old_ids, new_ids)
+        issuable.touch
+
+        true
+      else
+        false
+      end
+    end
   end
 
   def transaction_update(issuable, opts = {})
