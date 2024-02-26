@@ -12,7 +12,7 @@ describe('DiffsFileTree', () => {
   let store;
 
   const createComponent = ({ renderDiffFiles = true, showTreeList = true } = {}) => {
-    store = createDiffsStore();
+    store = createDiffsStore({});
     store.commit(`diffs/${SET_SHOW_TREE_LIST}`, showTreeList);
     wrapper = shallowMount(DiffsFileTree, {
       store,
