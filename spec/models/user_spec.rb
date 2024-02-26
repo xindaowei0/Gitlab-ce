@@ -162,7 +162,6 @@ RSpec.describe User, feature_category: :user_profile do
     it { is_expected.to have_many(:groups) }
     it { is_expected.to have_many(:keys).dependent(:destroy) }
     it { is_expected.to have_many(:expired_today_and_unnotified_keys) }
-    it { is_expected.to have_many(:expiring_soon_and_unnotified_personal_access_tokens) }
     it { is_expected.to have_many(:deploy_keys).dependent(:nullify) }
     it { is_expected.to have_many(:group_deploy_keys) }
     it { is_expected.to have_many(:events).dependent(:delete_all) }
@@ -1414,24 +1413,6 @@ RSpec.describe User, feature_category: :user_profile do
       end
     end
 
-    describe '.with_personal_access_tokens_expiring_soon_and_ids' do
-      let_it_be(:user1) { create(:user) }
-      let_it_be(:user2) { create(:user) }
-      let_it_be(:pat1) { create(:personal_access_token, user: user1, expires_at: 2.days.from_now) }
-      let_it_be(:pat2) { create(:personal_access_token, user: user2, expires_at: 7.days.from_now) }
-      let_it_be(:ids) { [user1.id] }
-
-      subject(:users) { described_class.with_personal_access_tokens_expiring_soon_and_ids(ids) }
-
-      it 'filters users only by id' do
-        expect(users).to contain_exactly(user1)
-      end
-
-      it 'includes expiring personal access tokens' do
-        expect(users.first.expiring_soon_and_unnotified_personal_access_tokens).to be_loaded
-      end
-    end
-
     describe '.active_without_ghosts' do
       let_it_be(:user1) { create(:user, :external) }
       let_it_be(:user2) { create(:user, state: 'blocked') }
@@ -1518,6 +1499,25 @@ RSpec.describe User, feature_category: :user_profile do
       it 'returns only the trusted users' do
         expect(described_class.trusted).to match_array([trusted_user1, trusted_user2])
       end
+    end
+  end
+
+  describe '#user_belongs_to_organization?' do
+    let_it_be(:user) { create(:user) }
+    let_it_be(:organization) { create(:organization) }
+
+    subject { user.user_belongs_to_organization?(organization) }
+
+    context 'when user is an organization user' do
+      before do
+        create(:organization_user, organization: organization, user: user)
+      end
+
+      it { is_expected.to eq true }
+    end
+
+    context 'when user is not an organization user' do
+      it { is_expected.to eq false }
     end
   end
 
@@ -4377,19 +4377,6 @@ RSpec.describe User, feature_category: :user_profile do
       expect(user.follow(followee)).to eq(false)
 
       expect(user.following?(followee)).to be_falsey
-    end
-
-    it 'does not include follow if follower user is banned' do
-      user = create(:user)
-
-      follower = create(:user)
-      follower.follow(user)
-
-      expect(user.followed_by?(follower)).to be_truthy
-
-      follower.ban
-
-      expect(user.followed_by?(follower)).to be_falsey
     end
   end
 

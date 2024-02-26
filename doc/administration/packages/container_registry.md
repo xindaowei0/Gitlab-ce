@@ -1073,22 +1073,6 @@ end
 
 You can also [run cleanup on a schedule](../../user/packages/container_registry/reduce_container_registry_storage.md#cleanup-policy).
 
-To enable cleanup policies for all projects instance-wide, you need to find all projects
-with a container registry, but with the cleanup policy disabled:
-
-```ruby
-# Find all projects where Container registry is enabled, and cleanup policies disabled
-
-projects = Project.find_by_sql ("SELECT * FROM projects WHERE id IN (SELECT project_id FROM container_expiration_policies WHERE enabled=false AND id IN (SELECT project_id FROM container_repositories))")
-
-# Loop through each project
-projects.each do |p|
-
-# Print project IDs and project full names
-    puts "#{p.id},#{p.full_name}"
-end
-```
-
 ## Container registry metadata database
 
 DETAILS:
@@ -1294,10 +1278,10 @@ DETAILS:
 **Status:** Beta
 
 You can run garbage collection in the background without the need to schedule it or require read-only mode,
-if you migrate to the [metadata database](container_registry_metadata_database.md).
+if you migrate to the [metadata database (beta)](container_registry_metadata_database.md).
 
 NOTE:
-If you would like to try this [Beta feature](../../policy/experiment-beta-support.md#beta),
+If you would like to try this [beta feature](../../policy/experiment-beta-support.md#beta),
 you should review the [known limitations](container_registry_metadata_database.md#known-limitations). If you have any feedback,
 you can let us know in the [feedback issue](https://gitlab.com/gitlab-org/gitlab/-/issues/423459).
 

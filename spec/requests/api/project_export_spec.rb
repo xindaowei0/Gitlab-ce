@@ -519,27 +519,15 @@ RSpec.describe API::ProjectExport, :aggregate_failures, :clean_gitlab_redis_cach
       end
 
       context 'when overriding description' do
-        context 'when parallel_project_export feature flag is disabled' do
-          it 'starts export service', :sidekiq_might_not_need_inline do
-            stub_feature_flags(parallel_project_export: false)
+        it 'starts', :sidekiq_might_not_need_inline do
+          params = { description: "Foo" }
 
-            params = { description: "Foo" }
-
-            expect_next_instance_of(Projects::ImportExport::ExportService) do |service|
-              expect(service).to receive(:execute)
-            end
-            post api(path, project.first_owner), params: params
-
-            expect(response).to have_gitlab_http_status(:accepted)
+          expect_next_instance_of(Projects::ImportExport::ExportService) do |service|
+            expect(service).to receive(:execute)
           end
-        end
+          post api(path, project.first_owner), params: params
 
-        context 'when parallel_project_export feature flag is enabled' do
-          it 'enqueues CreateRelationExportsWorker' do
-            expect(Projects::ImportExport::CreateRelationExportsWorker).to receive(:perform_async)
-
-            post api(path, project.first_owner), params: params
-          end
+          expect(response).to have_gitlab_http_status(:accepted)
         end
       end
     end

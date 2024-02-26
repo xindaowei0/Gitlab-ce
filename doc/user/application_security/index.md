@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** SaaS, self-managed
+**Offering:** SaaS, Self-managed
 
 GitLab can check your application for security vulnerabilities including:
 
@@ -18,9 +18,6 @@ GitLab can check your application for security vulnerabilities including:
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an overview of GitLab application security, see [Shifting Security Left](https://www.youtube.com/watch?v=XnYstHObqlA&t).
-
-For a click-through demo, see [Integrating security to the pipeline](https://gitlab.navattic.com/gitlab-scans).
-<!-- Demo published on 2023-01-15 -->
 
 Statistics and details on vulnerabilities are included in the merge request. Providing
 actionable information _before_ changes are merged enables you to be proactive.
@@ -46,6 +43,7 @@ Each of the GitLab application security tools is relevant to specific stages of 
   - Secret Detection
   - IaC Scanning
   - Dependency Scanning
+  - License Scanning
   - Coverage-guided Fuzz Testing
 - Build
   - Container Scanning
@@ -150,14 +148,15 @@ All customization of GitLab security scanning tools should be tested in a merge 
 merging these changes to the default branch. Failure to do so can give unexpected results,
 including a large number of false positives.
 
-To enable Static Application Security Testing, Dependency Scanning, and Secret
+To enable Static Application Security Testing, Dependency Scanning, License Scanning, and Secret
 Detection, add:
 
 ```yaml
 include:
-  - template: Jobs/Dependency-Scanning.gitlab-ci.yml
-  - template: Jobs/SAST.gitlab-ci.yml
-  - template: Jobs/Secret-Detection.gitlab-ci.yml
+  - template: Security/Dependency-Scanning.gitlab-ci.yml
+  - template: Security/License-Scanning.gitlab-ci.yml
+  - template: Security/SAST.gitlab-ci.yml
+  - template: Security/Secret-Detection.gitlab-ci.yml
 ```
 
 To enable Dynamic Application Security Testing (DAST) scanning, add the following to your
@@ -383,9 +382,10 @@ For example, the following attempts to use a `unit-tests` stage:
 
 ```yaml
 include:
-  - template: Jobs/Dependency-Scanning.gitlab-ci.yml
-  - template: Jobs/SAST.gitlab-ci.yml
-  - template: Jobs/Secret-Detection.gitlab-ci.yml
+  - template: Security/Dependency-Scanning.gitlab-ci.yml
+  - template: Security/License-Scanning.gitlab-ci.yml
+  - template: Security/SAST.gitlab-ci.yml
+  - template: Security/Secret-Detection.gitlab-ci.yml
 
 stages:
   - unit-tests
@@ -412,9 +412,10 @@ To fix this issue, you can either:
 
   ```yaml
   include:
-    - template: Jobs/Dependency-Scanning.gitlab-ci.yml
-    - template: Jobs/SAST.gitlab-ci.yml
-    - template: Jobs/Secret-Detection.gitlab-ci.yml
+    - template: Security/Dependency-Scanning.gitlab-ci.yml
+    - template: Security/License-Scanning.gitlab-ci.yml
+    - template: Security/SAST.gitlab-ci.yml
+    - template: Security/Secret-Detection.gitlab-ci.yml
 
   stages:
     - test
@@ -430,14 +431,18 @@ To fix this issue, you can either:
 
   ```yaml
   include:
-    - template: Jobs/Dependency-Scanning.gitlab-ci.yml
-    - template: Jobs/SAST.gitlab-ci.yml
-    - template: Jobs/Secret-Detection.gitlab-ci.yml
+    - template: Security/Dependency-Scanning.gitlab-ci.yml
+    - template: Security/License-Scanning.gitlab-ci.yml
+    - template: Security/SAST.gitlab-ci.yml
+    - template: Security/Secret-Detection.gitlab-ci.yml
 
   stages:
     - unit-tests
 
   dependency_scanning:
+    stage: unit-tests
+
+  license_scanning:
     stage: unit-tests
 
   sast:
@@ -545,7 +550,7 @@ GitLab provides two methods of accomplishing this, each with advantages and disa
   are recommended when:
 
   - Scan execution enforcement is required for any scanner that uses a GitLab template, such as SAST IaC, DAST, Dependency Scanning,
-    API Fuzzing, or Coverage-guided Fuzzing.
+    License Compliance, API Fuzzing, or Coverage-guided Fuzzing.
   - Scan execution enforcement is required for scanners external to GitLab.
   - Scan execution enforcement is required for custom jobs other than security scans.
 
@@ -554,7 +559,7 @@ GitLab provides two methods of accomplishing this, each with advantages and disa
 
   - Scan execution enforcement is required for DAST which uses a DAST site or scan profile.
   - Scan execution enforcement is required for SAST, SAST IaC, Secret Detection, Dependency Scanning, or Container Scanning with project-specific
-    variable customizations. To accomplish this, users must create a separate security policy per project.
+variable customizations. To accomplish this, users must create a separate security policy per project.
   - Scans are required to run on a regular, scheduled cadence.
 
 - Either solution can be used equally well when:

@@ -1,6 +1,6 @@
 ---
 stage: Fulfillment
-group: Subscription Management
+group: Purchase
 description: Seat usage, compute minutes, storage limits, renewal info.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
@@ -119,10 +119,8 @@ To view your subscription information and a summary of seat counts:
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings > Billing**.
 
-- The usage statistics are updated once per day, which may cause a difference between the information
-  in the **Usage Quotas** page and the **Billing page**.
-- The **Last login** field is updated when a user signs in after they have signed out. If there is an active session
-  when a user re-authenticates (for example, after a 24 hour SAML session timeout), this field is not updated.
+The usage statistics are updated once per day, which may cause
+a difference between the information in the **Usage Quotas** page and the **Billing page**.
 
 ### Search seat usage
 
@@ -519,10 +517,3 @@ apply, contact [GitLab Support](https://support.gitlab.com/hc/en-us/requests/new
 
 If you cannot link a subscription to your namespace, ensure that you have the Owner role
 for that namespace.
-
-### No purchases listed in the Customers Portal account
-
-To view purchases in the Customers Portal, in the **Manage Purchases** page, you
-must be a contact in your organization for the subscription.
-
-To be added as a contact, [create a ticket with the GitLab Support team](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=360000071293).

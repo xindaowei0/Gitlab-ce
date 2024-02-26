@@ -198,7 +198,6 @@ Naming/FileName:
     - 'qa/bin/*'
     - 'qa/spec/**/*'
     - 'qa/qa/factories/**/*'
-    - 'qa/qa/ee/factories/**/*'
     - 'qa/qa/specs/**/*'
     - 'qa/tasks/**/*.rake'
     - '**/*.ru'
@@ -329,13 +328,6 @@ Rails/InverseOf:
   Include:
     - app/models/**/*.rb
     - ee/app/models/**/*.rb
-
-Rails/MigrationTimestamp:
-  Enabled: true
-  Include:
-    - 'db/migrate/*.rb'
-    - 'db/post_migrate/*.rb'
-    - 'ee/db/geo/migrate/*.rb'
 
 # This is currently exiting with a rubocop exception error and should be
 # resolved hopefully a future update

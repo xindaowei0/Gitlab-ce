@@ -20,10 +20,6 @@
     "category": {
       "type": "string"
     },
-    "internal_events": {
-      "type": "boolean",
-      "const": true
-    },
     "action": {
       "type": "string",
       "pattern": "^[a-z0-9_]+$"

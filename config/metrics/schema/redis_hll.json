@@ -50,14 +50,18 @@
               "aggregate": {
                 "type": "object",
                 "properties": {
-                  "attribute": {
+                  "operator": {
                     "enum": [
-                      "user_id",
-                      "project_id"
+                      "OR",
+                      "AND"
                     ]
+                  },
+                  "attribute": {
+                    "type": "string"
                   }
                 },
                 "required": [
+                  "operator",
                   "attribute"
                 ],
                 "additionalProperties": false

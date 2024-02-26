@@ -49,23 +49,23 @@ module Keeps
 
         `touch #{file_name}`
 
-        change = ::Gitlab::Housekeeper::Change.new
+        identifiers = [self.class.name.demodulize, "new_file#{i}"]
 
-        change.identifiers = [self.class.name.demodulize, "new_file#{i}"]
+        title = "Make new file #{file_name}"
 
-        change.title = "Make new file #{file_name}"
-
-        change.description = <<~MARKDOWN
+        description = <<~MARKDOWN
         ## New files
 
         This MR makes a new file #{file_name}
         MARKDOWN
 
-        change.labels = %w(type::feature)
+        labels = %w(type::feature)
 
-        change.changed_files = [file_name]
+        changed_files = [file_name]
 
-        yield(change)
+        yield(::Gitlab::Housekeeper::Change.new(
+          identifiers, title, description, changed_files, labels
+        ))
       end
     end
   end

@@ -506,7 +506,7 @@ For example, in a GitLab CI/CD `.gitlab-ci.yml` file:
 workflow:
   rules:
     - changes:
-        - .gitlab/**/**.md
+      - .gitlab/**/**.md
       when: never
 ```
 
@@ -690,7 +690,7 @@ SAST scanning to your pipeline, add the following to your `.gitlab-ci.yml`:
 
 ```yaml
 include:
-  - template: Jobs/SAST.gitlab-ci.yml
+  - template: Security/SAST.gitlab-ci.yml
 ```
 
 You can customize the behavior of security scanners by using CI/CD variables, for example

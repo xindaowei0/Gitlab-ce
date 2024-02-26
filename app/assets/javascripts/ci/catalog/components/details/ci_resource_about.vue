@@ -45,7 +45,7 @@ export default {
     lastReleaseText() {
       if (this.hasVersion) {
         return sprintf(this.$options.i18n.lastRelease, {
-          date: this.createdAt,
+          date: this.releasedAt,
         });
       }
 
@@ -57,8 +57,8 @@ export default {
     openMergeRequestText() {
       return n__('%d merge request', '%d merge requests', this.openMergeRequestsCount);
     },
-    createdAt() {
-      return this.hasVersion && formatDate(this.latestVersion.createdAt, 'yyyy-mm-dd');
+    releasedAt() {
+      return this.hasVersion && formatDate(this.latestVersion.releasedAt, 'yyyy-mm-dd');
     },
     projectInfoItems() {
       return [

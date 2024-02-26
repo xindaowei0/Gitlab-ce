@@ -395,12 +395,6 @@ module Ci
       in_merge_request(merge_request_ids).pluck(:id)
     end
 
-    # A Ci::Bridge may transition to `canceling` as a result of strategy: :depend
-    # but only a Ci::Build will transition to `canceling`` via `.cancel`
-    def supports_canceling?
-      Feature.enabled?(:ci_canceling_status, project, type: :wip) && cancel_gracefully?
-    end
-
     def build_matcher
       strong_memoize(:build_matcher) do
         Gitlab::Ci::Matching::BuildMatcher.new({
@@ -414,10 +408,6 @@ module Ci
 
     def auto_retry_allowed?
       auto_retry.allowed?
-    end
-
-    def exit_code=(value)
-      ensure_metadata.exit_code = value
     end
 
     def auto_retry_expected?
@@ -478,7 +468,7 @@ module Ci
     # rubocop: enable CodeReuse/ServiceClass
 
     def cancelable?
-      (active? || created?) && !canceling?
+      active? || created?
     end
 
     def retries_count
@@ -1040,7 +1030,7 @@ module Ci
     end
 
     def exit_codes_defined?
-      options.dig(:allow_failure_criteria, :exit_codes).present? || options.dig(:retry, :exit_codes).present?
+      options.dig(:allow_failure_criteria, :exit_codes).present?
     end
 
     def create_queuing_entry!
@@ -1255,6 +1245,8 @@ module Ci
     end
 
     def track_ci_build_created_event
+      return unless Feature.enabled?(:track_ci_build_created_internal_event, project, type: :gitlab_com_derisk)
+
       Gitlab::InternalEvents.track_event('create_ci_build', project: project, user: user)
     end
 

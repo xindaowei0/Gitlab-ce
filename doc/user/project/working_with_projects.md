@@ -202,19 +202,7 @@ To restore a project marked for deletion:
 ## Archive a project
 
 When you archive a project, the repository, packages, issues, merge requests, and all
-other features become read-only, with the exception of active pipeline schedules.
-
-Archived projects are:
-
-- Labeled with an `archived` badge on the project page.
-- Listed on the group page in the **Archived projects** tab.
-- Hidden from project lists in **Your Work** and **Explore**.
-- Read-only.
-
-Prerequisites:
-
-- [Deactivate](../../ci/pipelines/schedules.md#edit-a-pipeline-schedule) or delete any active pipeline schedules for the project.
-<!-- LP: Remove this prerequisite after the issue is resolved (when a project is archived, active pipeline schedules continue to run). -->
+other features become read-only. Archived projects are also hidden from project lists.
 
 To archive a project:
 
@@ -421,4 +409,4 @@ repository. For example, if an administrator creates the alias `gitlab` for the 
 - [Connect an external repository to GitLab CI/CD](../../ci/ci_cd_for_external_repos/index.md).
 - [Fork a project](repository/forking_workflow.md#create-a-fork).
 - Adjust [project visibility](../../user/public_access.md#change-project-visibility) and [permissions](settings/project_features_permissions.md#configure-project-features-and-permissions).
-- [Limitations on project and group names](../../user/reserved_names.md#limitations-on-usernames-project-and-group-names)
+- [Limitations on project and group names](../../user/reserved_names.md#limitations-on-project-and-group-names)

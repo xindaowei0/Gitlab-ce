@@ -2,6 +2,8 @@
 
 module Organizations
   class OrganizationSetting < ApplicationRecord
+    extend ::Organization::CurrentOrganization
+
     belongs_to :organization
 
     validates :settings, json_schema: { filename: "organization_settings" }
@@ -18,9 +20,9 @@ module Organizations
     end
 
     def self.for_current_organization
-      return unless Current.organization
+      return unless current_organization
 
-      Current.organization.settings || Current.organization.build_settings
+      current_organization.settings || current_organization.build_settings
     end
   end
 end

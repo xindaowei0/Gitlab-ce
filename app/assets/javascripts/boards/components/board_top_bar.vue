@@ -45,15 +45,10 @@ export default {
       type: Boolean,
       required: true,
     },
-    filters: {
-      type: Object,
-      required: true,
-    },
   },
   data() {
     return {
       board: {},
-      currentForm: '',
     };
   },
   apollo: {
@@ -87,11 +82,6 @@ export default {
       return this.$apollo.queries.board.loading;
     },
   },
-  methods: {
-    setCurrentForm(formType) {
-      this.currentForm = formType;
-    },
-  },
 };
 </script>
 
@@ -106,23 +96,19 @@ export default {
         <boards-selector
           :board="board"
           :is-current-board-loading="isLoading"
-          :board-modal-form="currentForm"
           @switchBoard="$emit('switchBoard', $event)"
           @updateBoard="$emit('updateBoard', $event)"
-          @showBoardModal="setCurrentForm"
         />
-        <new-board-button @showBoardModal="setCurrentForm" />
+        <new-board-button />
         <issue-board-filtered-search
           v-if="isIssueBoard"
           :board="board"
           :is-swimlanes-on="isSwimlanesOn"
-          :filters="filters"
           @setFilters="$emit('setFilters', $event)"
         />
         <epic-board-filtered-search
           v-else
           :board="board"
-          :filters="filters"
           @setFilters="$emit('setFilters', $event)"
         />
       </div>
@@ -135,7 +121,7 @@ export default {
           :is-swimlanes-on="isSwimlanesOn"
           @toggleSwimlanes="$emit('toggleSwimlanes', $event)"
         />
-        <config-toggle @showBoardModal="setCurrentForm" />
+        <config-toggle />
         <board-add-new-column-trigger
           v-if="canAdminList"
           :is-new-list-showing="addColumnFormVisible"

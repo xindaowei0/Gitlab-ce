@@ -4,11 +4,12 @@ import { WORKSPACE_GROUP } from '~/issues/constants';
 import { parseBoolean } from '~/lib/utils/common_utils';
 import { apolloProvider } from '~/graphql_shared/issuable_client';
 import App from './components/app.vue';
+import WorkItemRoot from './pages/work_item_root.vue';
 import { createRouter } from './router';
 
 Vue.use(VueApollo);
 
-export const initWorkItemsRoot = ({ workItemType, workspaceType } = {}) => {
+export const initWorkItemsRoot = (workspace) => {
   const el = document.querySelector('#js-work-items');
 
   if (!el) {
@@ -29,16 +30,16 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType } = {}) => {
     reportAbusePath,
   } = el.dataset;
 
-  const isGroup = workspaceType === WORKSPACE_GROUP;
+  const Component = workspace === WORKSPACE_GROUP ? WorkItemRoot : App;
 
   return new Vue({
     el,
     name: 'WorkItemsRoot',
-    router: createRouter({ fullPath, workItemType, workspaceType }),
+    router: createRouter(el.dataset.fullPath),
     apolloProvider,
     provide: {
       fullPath,
-      isGroup,
+      isGroup: workspace === WORKSPACE_GROUP,
       hasIssueWeightsFeature: parseBoolean(hasIssueWeightsFeature),
       hasOkrsFeature: parseBoolean(hasOkrsFeature),
       issuesListPath,
@@ -50,9 +51,9 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType } = {}) => {
       reportAbusePath,
     },
     render(createElement) {
-      return createElement(App, {
+      return createElement(Component, {
         props: {
-          iid: isGroup ? iid : undefined,
+          iid: workspace === WORKSPACE_GROUP ? iid : undefined,
         },
       });
     },

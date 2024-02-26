@@ -247,7 +247,7 @@ The cost factors for jobs running on instance runners on GitLab.com are:
 - Exceptions for public projects:
   - `0.5` for projects in the [GitLab for Open Source program](../../subscriptions/community_programs.md#gitlab-for-open-source).
   - `0.008` for forks of projects in the [GitLab for Open Source program](../../subscriptions/community_programs.md#gitlab-for-open-source). For every 125 minutes of job execution time,
-    you use 1 compute minute.
+  you use 1 compute minute.
 - Discounted dynamically for [community contributions to GitLab projects](#cost-factor-for-community-contributions-to-gitlab-projects).
 
 The cost factors on self-managed instances are:
@@ -291,8 +291,8 @@ GitLab SaaS runners have different cost factors, depending on the runner type (L
 | Linux OS amd64               | `xlarge`               | 6           |
 | Linux OS amd64               | `2xlarge`              | 12          |
 | Linux OS amd64 + GPU-enabled | `medium`, GPU standard | 7           |
-| macOS M1                     | `medium`               | 6 (**Status:** Beta)    |
-| Windows Server               | -                      | 1 (**Status:** Beta)    |
+| macOS M1                     | `medium`               | 6 (Beta)    |
+| Windows Server               | -                      | 1 (Beta)    |
 
 ### Monthly reset of compute usage
 
