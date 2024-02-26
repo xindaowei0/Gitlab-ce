@@ -178,6 +178,7 @@ export default {
     :loading="isLoading"
     :title="buttonLabel"
     category="secondary"
+    class="btn-icon"
     :aria-label="buttonLabel"
     @click="onToggle"
   >

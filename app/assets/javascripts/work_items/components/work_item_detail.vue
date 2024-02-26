@@ -33,7 +33,9 @@ import { findHierarchyWidgetChildren } from '../utils';
 
 import WorkItemTree from './work_item_links/work_item_tree.vue';
 import WorkItemActions from './work_item_actions.vue';
+import WorkItemActionsWithoutSubscribe from './work_item_actions_without_subscribe.vue';
 import WorkItemTodos from './work_item_todos.vue';
+import WorkItemNotificationsWidget from './work_item_notifications_widget.vue';
 import WorkItemTitle from './work_item_title.vue';
 import WorkItemAttributesWrapper from './work_item_attributes_wrapper.vue';
 import WorkItemCreatedUpdated from './work_item_created_updated.vue';
@@ -58,7 +60,9 @@ export default {
     GlSkeletonLoader,
     GlEmptyState,
     WorkItemActions,
+    WorkItemActionsWithoutSubscribe,
     WorkItemTodos,
+    WorkItemNotificationsWidget,
     WorkItemCreatedUpdated,
     WorkItemDescription,
     WorkItemAwardEmoji,
@@ -180,6 +184,9 @@ export default {
     },
     workItemsMvc2Enabled() {
       return this.glFeatures.workItemsMvc2;
+    },
+    newTodoAndNotificationsEnabled() {
+      return this.glFeatures.notificationsTodosButtons;
     },
     parentWorkItem() {
       return this.isWidgetPresent(WIDGET_TYPE_HIERARCHY)?.parent;
@@ -482,7 +489,36 @@ export default {
               :current-user-todos="currentUserTodos"
               @error="updateError = $event"
             />
+            <template v-if="newTodoAndNotificationsEnabled">
+              <work-item-notifications-widget
+                :full-path="fullPath"
+                :work-item-id="workItem.id"
+                :subscribed-to-notifications="workItemNotificationsSubscribed"
+                :can-update="canUpdate"
+                @error="updateError = $event"
+              />
+              <work-item-actions-without-subscribe
+                :full-path="fullPath"
+                :work-item-id="workItem.id"
+                :work-item-type="workItemType"
+                :work-item-type-id="workItemTypeId"
+                :can-delete="canDelete"
+                :can-update="canUpdate"
+                :is-confidential="workItem.confidential"
+                :is-discussion-locked="isDiscussionLocked"
+                :is-parent-confidential="parentWorkItemConfidentiality"
+                :work-item-reference="workItem.reference"
+                :work-item-create-note-email="workItem.createNoteEmail"
+                :is-modal="isModal"
+                :work-item-state="workItem.state"
+                @deleteWorkItem="$emit('deleteWorkItem', { workItemType, workItemId: workItem.id })"
+                @toggleWorkItemConfidentiality="toggleConfidentiality"
+                @error="updateError = $event"
+                @promotedToObjective="$emit('promotedToObjective', workItemIid)"
+              />
+            </template>
             <work-item-actions
+              v-else
               :full-path="fullPath"
               :work-item-id="workItem.id"
               :subscribed-to-notifications="workItemNotificationsSubscribed"
