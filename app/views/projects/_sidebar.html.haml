@@ -58,7 +58,7 @@
         = render 'stat_anchor_list', anchors: @project.statistics_anchors(show_auto_devops_callout: show_auto_devops_callout)
 
   -# Buttons
-  - if has_project_shortcut_buttons
+  - if can?(current_user, :read_code, @project) && has_project_shortcut_buttons
     .project-page-sidebar-block.gl-py-4.gl-border-b.gl-border-gray-50
       .project-buttons.gl-mb-2.js-show-on-project-root{ data: { testid: 'project-buttons' } }
         - if @project.empty_repo?
