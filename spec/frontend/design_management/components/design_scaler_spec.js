@@ -1,6 +1,6 @@
 import { GlButton } from '@gitlab/ui';
-import { shallowMount } from '@vue/test-utils';
 import { nextTick } from 'vue';
+import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import DesignScaler from '~/design_management/components/design_scaler.vue';
 
 describe('Design management design scaler component', () => {
@@ -8,13 +8,13 @@ describe('Design management design scaler component', () => {
 
   const getButtons = () => wrapper.findAllComponents(GlButton);
   const getDecreaseScaleButton = () => getButtons().at(0);
-  const getResetScaleButton = () => getButtons().at(1);
-  const getIncreaseScaleButton = () => getButtons().at(2);
+  const getIncreaseScaleButton = () => getButtons().at(1);
+  const getScaleValue = () => wrapper.findByTestId('scale-value');
 
   const setScale = (scale) => wrapper.vm.setScale(scale);
 
   const createComponent = () => {
-    wrapper = shallowMount(DesignScaler, {
+    wrapper = shallowMountExtended(DesignScaler, {
       propsData: {
         maxScale: 2,
       },
@@ -25,27 +25,20 @@ describe('Design management design scaler component', () => {
     createComponent();
   });
 
+  it('renders the scale value', () => {
+    expect(getScaleValue().exists()).toBe(true);
+    expect(getScaleValue().text()).toBe('100%');
+  });
+
   describe('when `scale` value is greater than 1', () => {
     beforeEach(async () => {
       setScale(1.6);
       await nextTick();
     });
 
-    it('emits @scale event when "reset" button clicked', () => {
-      getResetScaleButton().vm.$emit('click');
-      expect(wrapper.emitted('scale')[1]).toEqual([1]);
-    });
-
     it('emits @scale event when "decrement" button clicked', () => {
       getDecreaseScaleButton().vm.$emit('click');
       expect(wrapper.emitted('scale')[1]).toEqual([1.4]);
-    });
-
-    it('enables the "reset" button', () => {
-      const resetButton = getResetScaleButton();
-
-      expect(resetButton.exists()).toBe(true);
-      expect(resetButton.props('disabled')).toBe(false);
     });
 
     it('enables the "decrement" button', () => {
@@ -74,13 +67,6 @@ describe('Design management design scaler component', () => {
   });
 
   describe('when `scale` value is 1', () => {
-    it('disables the "reset" button', () => {
-      const resetButton = getResetScaleButton();
-
-      expect(resetButton.exists()).toBe(true);
-      expect(resetButton.props('disabled')).toBe(true);
-    });
-
     it('disables the "decrement" button', () => {
       const decrementButton = getDecreaseScaleButton();
 
