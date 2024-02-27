@@ -12,6 +12,7 @@ query getOrganizationProjects(
     projects(first: $first, last: $last, before: $before, after: $after) {
       nodes {
         id
+        archived
         nameWithNamespace
         webUrl
         topics
@@ -22,6 +23,7 @@ query getOrganizationProjects(
         openMergeRequestsCount
         openIssuesCount
         descriptionHtml
+        markedForDeletionOn
         mergeRequestsAccessLevel {
           stringValue
         }

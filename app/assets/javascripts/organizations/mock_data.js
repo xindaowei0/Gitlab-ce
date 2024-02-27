@@ -54,6 +54,8 @@ export const organizationProjects = [
     openIssuesCount: 48,
     descriptionHtml:
       '<p data-sourcepos="1:1-1:59" dir="auto">Optio et reprehenderit enim doloremque deserunt et commodi. Sed sit amet iaculis neque. Morbi vel convallis elit. Aliquam vitae arcu orci. Aenean sem velit, dapibus eget enim id, tempor lobortis orci. Pellentesque dignissim nec velit eget sagittis. Maecenas lectus sapien, tincidunt ac cursus a, aliquam eu ipsum. Aliquam posuere maximus augue, ut vehicula elit vulputate condimentum. In libero leo, vehicula nec risus in, ullamcorper convallis risus. Phasellus sit amet lectus sit amet sem volutpat cursus. Nullam facilisis nulla nec lacus pretium, in pretium ex aliquam.</p>',
+    archived: false,
+    markedForDeletionOn: null,
     mergeRequestsAccessLevel: {
       stringValue: 'ENABLED',
     },
@@ -83,6 +85,8 @@ export const organizationProjects = [
     openIssuesCount: 37,
     descriptionHtml:
       '<p data-sourcepos="1:1-1:49" dir="auto">Dolor dicta rerum et ut eius voluptate earum qui.</p>',
+    archived: false,
+    markedForDeletionOn: null,
     mergeRequestsAccessLevel: {
       stringValue: 'ENABLED',
     },
@@ -112,6 +116,8 @@ export const organizationProjects = [
     openIssuesCount: 34,
     descriptionHtml:
       '<p data-sourcepos="1:1-1:52" dir="auto">Incidunt est aliquam autem nihil eveniet quis autem.</p>',
+    archived: false,
+    markedForDeletionOn: null,
     mergeRequestsAccessLevel: {
       stringValue: 'ENABLED',
     },
@@ -141,6 +147,8 @@ export const organizationProjects = [
     openIssuesCount: 49,
     descriptionHtml:
       '<p data-sourcepos="1:1-1:34" dir="auto">Sint eos dolorem impedit rerum et.</p>',
+    archived: true,
+    markedForDeletionOn: null,
     mergeRequestsAccessLevel: {
       stringValue: 'ENABLED',
     },
@@ -170,6 +178,8 @@ export const organizationProjects = [
     openIssuesCount: 34,
     descriptionHtml:
       '<p data-sourcepos="1:1-1:40" dir="auto">Veritatis error laboriosam libero autem.</p>',
+    archived: false,
+    markedForDeletionOn: '2024-01-01',
     mergeRequestsAccessLevel: {
       stringValue: 'ENABLED',
     },
