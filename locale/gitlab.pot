@@ -14485,6 +14485,9 @@ msgstr ""
 msgid "Couldn't create link due to an internal error."
 msgstr ""
 
+msgid "Couldn't delete link due to an internal error."
+msgstr ""
+
 msgid "Couldn't fetch the pinned file."
 msgstr ""
 
@@ -25256,9 +25259,6 @@ msgid "IdentityVerification|The code has expired. Send a new code and try again.
 msgstr ""
 
 msgid "IdentityVerification|The code is incorrect. Enter it again, or send a new code."
-msgstr ""
-
-msgid "IdentityVerification|There was a problem with the credit card details you entered. Use a different credit card and try again."
 msgstr ""
 
 msgid "IdentityVerification|Update email"
