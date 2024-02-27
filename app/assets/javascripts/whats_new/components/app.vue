@@ -69,7 +69,7 @@ export default {
 </script>
 
 <template>
-  <div>
+  <div tabindex="0">
     <gl-drawer
       ref="drawer"
       v-gl-resize-observer="handleResize"
@@ -77,6 +77,7 @@ export default {
       :header-height="getDrawerHeaderHeight"
       :z-index="700"
       :open="open"
+      @opened="$el.focus()"
       @close="closeDrawer"
     >
       <template #title>
