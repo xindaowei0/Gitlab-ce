@@ -597,10 +597,34 @@ FactoryBot.define do
       end
     end
 
+    trait :with_access_developer do
+      options do
+        {
+          artifacts: { access: 'developer' }
+        }
+      end
+    end
+
+    trait :with_access_none do
+      options do
+        {
+          artifacts: { access: 'none' }
+        }
+      end
+    end
+
     trait :with_public_artifacts_config do
       options do
         {
           artifacts: { public: true }
+        }
+      end
+    end
+
+    trait :with_access_all do
+      options do
+        {
+          artifacts: { access: 'all' }
         }
       end
     end

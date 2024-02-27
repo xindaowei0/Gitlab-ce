@@ -10,6 +10,7 @@ RSpec.describe Ci::JobArtifacts::CreateService, :clean_gitlab_redis_shared_state
 
   let(:service) { described_class.new(job) }
   let(:job) { create(:ci_build, project: project) }
+  let(:access_job) { create(:ci_build, :with_access_none, project: project) }
 
   describe '#authorize', :aggregate_failures do
     let(:artifact_type) { 'archive' }
@@ -152,6 +153,19 @@ RSpec.describe Ci::JobArtifacts::CreateService, :clean_gitlab_redis_shared_state
 
           expect(job.job_artifacts).not_to be_empty
           expect(job.job_artifacts).to all be_private_accessibility
+        end
+      end
+
+      shared_examples 'none accessibility' do
+        context 'when job access is set to none' do
+          let(:access_service) { described_class.new(access_job) }
+
+          it 'sets accessibility to none' do
+            access_service.execute(artifacts_file, params, metadata_file: metadata_file)
+
+            expect(job.job_artifacts).not_to be_empty
+            expect(job.job_artifacts).to all be_none_accessibility
+          end
         end
       end
 

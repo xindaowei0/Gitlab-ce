@@ -67,3 +67,8 @@ artifacts-when-array:
 artifacts-when-boolean:
   artifacts:
     when: true
+
+artifacts-access-all:
+  artifacts:
+    public: true
+    accesss: all

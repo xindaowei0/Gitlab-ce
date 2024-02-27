@@ -759,12 +759,19 @@ module Ci
       job_artifacts_archive.public_access?
     end
 
-    def artifact_is_public_in_config?
+    def artifact_access_setting_in_config
       artifacts_public = options.dig(:artifacts, :public)
+      artifacts_access = options.dig(:artifacts, :access)
 
-      return true if artifacts_public.nil? # Default artifacts:public to true
+      if (artifacts_public.nil? && artifacts_access.nil?) || artifacts_public || artifacts_access == 'all'
+        return :public
+      end
 
-      artifacts_public
+      if (!artifacts_public.nil? && !artifacts_public) || artifacts_access == 'developer'
+        return :private
+      end
+
+      artifacts_access&.to_sym
     end
 
     def artifacts_metadata_entry(path, **options)
