@@ -54,6 +54,16 @@ export default {
       required: false,
       default: false,
     },
+    participants: {
+      type: Array,
+      required: false,
+      default: () => [],
+    },
+    workItemAuthor: {
+      type: Object,
+      required: false,
+      default: () => ({}),
+    },
   },
   data() {
     return {
@@ -92,15 +102,21 @@ export default {
     },
   },
   computed: {
+    isSearchEmpty() {
+      return this.searchKey === '';
+    },
+    shouldShowParticipants() {
+      return this.isSearchEmpty;
+    },
     searchUsers() {
-      return this.users.map((user) => ({
+      const allUsers = this.shouldShowParticipants
+        ? unionBy(this.users, this.participants, 'id')
+        : this.users;
+      return allUsers.map((user) => ({
         ...user,
         value: user.id,
         text: user.name,
       }));
-    },
-    pageInfo() {
-      return this.users.pageInfo;
     },
     tracking() {
       return {
@@ -111,9 +127,6 @@ export default {
     },
     isLoadingUsers() {
       return this.$apollo.queries.users.loading;
-    },
-    hasNextPage() {
-      return this.pageInfo?.hasNextPage;
     },
     selectedAssigneeIds() {
       return this.allowsMultipleAssignees ? this.localAssigneeIds : this.localAssigneeIds[0];
@@ -136,7 +149,7 @@ export default {
       return this.allowsMultipleAssignees ? __('Select assignees') : __('Select assignee');
     },
     filteredAssignees() {
-      return unionBy(this.assignees, this.searchUsers, 'id');
+      return unionBy(this.assignees, this.searchUsers, this.participants, 'id');
     },
     localAssignees() {
       return (
