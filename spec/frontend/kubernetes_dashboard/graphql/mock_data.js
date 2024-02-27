@@ -143,6 +143,7 @@ const pendingDeployment = {
     labels: {},
     annotations: {},
   },
+  spec: {},
 };
 const readyDeployment = {
   status: {
@@ -158,6 +159,7 @@ const readyDeployment = {
     labels: {},
     annotations: {},
   },
+  spec: {},
 };
 const failedDeployment = {
   status: {
@@ -173,6 +175,7 @@ const failedDeployment = {
     labels: {},
     annotations: {},
   },
+  spec: {},
 };
 
 export const k8sDeploymentsMock = [
@@ -317,6 +320,7 @@ const readyDaemonSet = {
     labels: {},
     annotations: {},
   },
+  spec: {},
 };
 
 const failedDaemonSet = {
@@ -328,6 +332,7 @@ const failedDaemonSet = {
     labels: {},
     annotations: {},
   },
+  spec: {},
 };
 
 export const mockDaemonSetsStats = [
@@ -548,6 +553,7 @@ export const k8sServicesMock = [
       externalIP: '-',
       type: 'ClusterIP',
     },
+    status: {},
   },
   {
     metadata: {
@@ -580,6 +586,7 @@ export const k8sServicesMock = [
       externalIP: '-',
       type: 'NodePort',
     },
+    status: {},
   },
 ];
 

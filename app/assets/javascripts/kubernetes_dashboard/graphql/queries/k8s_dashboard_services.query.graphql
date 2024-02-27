@@ -7,11 +7,7 @@ query getK8sDashboardServices($configuration: LocalConfiguration) {
       labels
       annotations
     }
-    spec {
-      type
-      clusterIP
-      externalIP
-      ports
-    }
+    status
+    spec
   }
 }

@@ -4,12 +4,8 @@ import {
   getK8sPods,
   handleClusterError,
   mapWorkloadItem,
-  mapSetItem,
   buildWatchPath,
   watchWorkloadItems,
-  mapJobItem,
-  mapCronJobItem,
-  mapServicesItems,
 } from '../helpers/resolver_helpers';
 import k8sDashboardPodsQuery from '../queries/k8s_dashboard_pods.query.graphql';
 import k8sDashboardDeploymentsQuery from '../queries/k8s_dashboard_deployments.query.graphql';
@@ -84,12 +80,11 @@ export default {
           namespace,
           watchPath,
           queryField: 'k8sStatefulSets',
-          mapFn: mapSetItem,
         });
 
         const data = res?.items || [];
 
-        return data.map(mapSetItem);
+        return data.map(mapWorkloadItem);
       })
       .catch(async (err) => {
         try {
@@ -121,12 +116,11 @@ export default {
           namespace,
           watchPath,
           queryField: 'k8sReplicaSets',
-          mapFn: mapSetItem,
         });
 
         const data = res?.items || [];
 
-        return data.map(mapSetItem);
+        return data.map(mapWorkloadItem);
       })
       .catch(async (err) => {
         try {
@@ -194,12 +188,11 @@ export default {
           namespace,
           watchPath,
           queryField: 'k8sJobs',
-          mapFn: mapJobItem,
         });
 
         const data = res?.items || [];
 
-        return data.map(mapJobItem);
+        return data.map(mapWorkloadItem);
       })
       .catch(async (err) => {
         try {
@@ -231,12 +224,11 @@ export default {
           namespace,
           watchPath,
           queryField: 'k8sCronJobs',
-          mapFn: mapCronJobItem,
         });
 
         const data = res?.items || [];
 
-        return data.map(mapCronJobItem);
+        return data.map(mapWorkloadItem);
       })
       .catch(async (err) => {
         try {
@@ -267,12 +259,11 @@ export default {
           namespace,
           watchPath,
           queryField: 'k8sServices',
-          mapFn: mapServicesItems,
         });
 
         const data = res?.items || [];
 
-        return data.map(mapServicesItems);
+        return data.map(mapWorkloadItem);
       })
       .catch(async (err) => {
         try {

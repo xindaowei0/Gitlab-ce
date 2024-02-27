@@ -17,6 +17,8 @@ export const apolloProvider = () => {
   });
   const { cache } = defaultClient;
 
+  const defaultFields = { status: {}, spec: {} };
+
   const metadata = {
     name: null,
     namespace: null,
@@ -28,100 +30,64 @@ export const apolloProvider = () => {
   cache.writeQuery({
     query: k8sPodsQuery,
     data: {
+      ...defaultFields,
       metadata,
-      spec: {},
-      status: {
-        phase: null,
-      },
     },
   });
 
   cache.writeQuery({
     query: k8sDeploymentsQuery,
     data: {
+      ...defaultFields,
       metadata,
-      status: {
-        conditions: null,
-      },
     },
   });
 
   cache.writeQuery({
     query: k8sStatefulSetsQuery,
     data: {
+      ...defaultFields,
       metadata,
-      status: {
-        readyReplicas: null,
-      },
-      spec: {
-        replicas: null,
-      },
     },
   });
 
   cache.writeQuery({
     query: k8sReplicaSetsQuery,
     data: {
+      ...defaultFields,
       metadata,
-      status: {
-        readyReplicas: null,
-      },
-      spec: {
-        replicas: null,
-      },
     },
   });
 
   cache.writeQuery({
     query: k8sDaemonSetsQuery,
     data: {
+      ...defaultFields,
       metadata,
-      status: {
-        numberMisscheduled: null,
-        numberReady: null,
-        desiredNumberScheduled: null,
-      },
     },
   });
 
   cache.writeQuery({
     query: k8sJobsQuery,
     data: {
+      ...defaultFields,
       metadata,
-      status: {
-        failed: null,
-        succeeded: null,
-      },
-      spec: {
-        completions: null,
-      },
     },
   });
 
   cache.writeQuery({
     query: k8sCronJobsQuery,
     data: {
+      ...defaultFields,
       metadata,
-      status: {
-        active: null,
-        lastScheduleTime: null,
-      },
-      spec: {
-        suspend: null,
-      },
     },
   });
 
   cache.writeQuery({
     query: k8sServicesQuery,
     data: {
+      ...defaultFields,
       metadata,
-      spec: {
-        type: null,
-        clusterIP: null,
-        externalIP: null,
-        ports: null,
-      },
     },
   });
 

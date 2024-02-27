@@ -7,12 +7,7 @@ query getK8sDashboardJobs($configuration: LocalConfiguration) {
       labels
       annotations
     }
-    status {
-      failed
-      succeeded
-    }
-    spec {
-      completions
-    }
+    status
+    spec
   }
 }

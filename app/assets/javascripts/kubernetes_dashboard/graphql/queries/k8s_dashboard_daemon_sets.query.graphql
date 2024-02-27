@@ -7,10 +7,7 @@ query getK8sDashboardDaemonSets($configuration: LocalConfiguration) {
       labels
       annotations
     }
-    status {
-      numberMisscheduled
-      numberReady
-      desiredNumberScheduled
-    }
+    status
+    spec
   }
 }

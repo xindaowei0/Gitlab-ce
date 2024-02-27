@@ -7,12 +7,7 @@ query getK8sDashboardCronJobs($configuration: LocalConfiguration) {
       labels
       annotations
     }
-    status {
-      active
-      lastScheduleTime
-    }
-    spec {
-      suspend
-    }
+    status
+    spec
   }
 }

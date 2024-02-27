@@ -7,11 +7,7 @@ query getK8sDashboardStatefulSets($configuration: LocalConfiguration) {
       labels
       annotations
     }
-    status {
-      readyReplicas
-    }
-    spec {
-      replicas
-    }
+    status
+    spec
   }
 }
