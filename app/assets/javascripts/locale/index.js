@@ -2,7 +2,7 @@ import Jed from 'jed';
 import ensureSingleLine from './ensure_single_line.cjs';
 import sprintf from './sprintf';
 
-const GITLAB_FALLBACK_LANGUAGE = 'en';
+export const GITLAB_FALLBACK_LANGUAGE = 'en';
 
 const languageCode = () =>
   document.querySelector('html').getAttribute('lang') || GITLAB_FALLBACK_LANGUAGE;
