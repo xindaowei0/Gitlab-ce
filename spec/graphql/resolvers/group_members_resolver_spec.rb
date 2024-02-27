@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Resolvers::GroupMembersResolver' do
+RSpec.describe 'Resolvers::GroupMembersResolver', feature_category: :groups_and_projects do
   include GraphqlHelpers
 
   let(:described_class) { Resolvers::GroupMembersResolver }
@@ -14,5 +14,46 @@ RSpec.describe 'Resolvers::GroupMembersResolver' do
   it_behaves_like 'querying members with a group' do
     let_it_be(:resource_member) { create(:group_member, user: user_1, group: group_1) }
     let_it_be(:resource) { group_1 }
+  end
+
+  context 'when filtering by enterprise users' do
+    let_it_be(:group) { create(:group, :private, :nested) }
+    let_it_be(:user) { create(:user, name: 'test user') }
+    let_it_be(:resource_member) { create(:group_member, user: user, group: group) }
+
+    let_it_be(:enterprise_user) { create(:user, :enterprise_user, enterprise_group: group) }
+    let_it_be(:enterprise_user_member) { group.add_developer(enterprise_user) }
+
+    subject(:group_members) do
+      resolve(described_class, obj: group, args: args, ctx: { current_user: user }, arg_style: :internal)
+    end
+
+    before do
+      allow(group).to receive(:domain_verification_available?).and_return(true)
+    end
+
+    context 'with enterprise filter set as true' do
+      let(:args) { { relations: described_class.arguments['relations'].default_value, enterprise: true } }
+
+      it 'returns only enterprise users members' do
+        expect(group_members).to contain_exactly(enterprise_user_member)
+      end
+    end
+
+    context 'with enterprise filter set as false' do
+      let(:args) { { relations: described_class.arguments['relations'].default_value, enterprise: false } }
+
+      it 'returns only non-enterprise users' do
+        expect(group_members).to contain_exactly(resource_member)
+      end
+    end
+
+    context 'with no enterprise filter' do
+      let(:args) { { relations: described_class.arguments['relations'].default_value } }
+
+      it 'returns all users' do
+        expect(group_members).to contain_exactly(resource_member, enterprise_user_member)
+      end
+    end
   end
 end
