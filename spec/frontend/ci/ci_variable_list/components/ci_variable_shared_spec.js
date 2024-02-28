@@ -15,11 +15,7 @@ import { getProjectEnvironments } from '~/ci/common/private/ci_environments_drop
 import getAdminVariables from '~/ci/ci_variable_list/graphql/queries/variables.query.graphql';
 import getGroupVariables from '~/ci/ci_variable_list/graphql/queries/group_variables.query.graphql';
 import getProjectVariables from '~/ci/ci_variable_list/graphql/queries/project_variables.query.graphql';
-import {
-  environmentFetchErrorText,
-  genericMutationErrorText,
-  variableFetchErrorText,
-} from '~/ci/ci_variable_list/constants';
+import { genericMutationErrorText, variableFetchErrorText } from '~/ci/ci_variable_list/constants';
 
 import {
   createGroupProps,
@@ -194,7 +190,9 @@ describe('Ci Variable Shared Component', () => {
         });
 
         it('calls createAlert with the expected error message', () => {
-          expect(createAlert).toHaveBeenCalledWith({ message: environmentFetchErrorText });
+          expect(createAlert).toHaveBeenCalledWith({
+            message: 'There was an error fetching the environments information.',
+          });
         });
       });
     });
