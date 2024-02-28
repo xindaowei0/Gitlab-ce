@@ -33962,7 +33962,7 @@ msgstr ""
 msgid "ObservabilityMetrics|Name"
 msgstr ""
 
-msgid "ObservabilityMetrics|No data found for the selected metric."
+msgid "ObservabilityMetrics|No data found for the selected time range"
 msgstr ""
 
 msgid "ObservabilityMetrics|Search"
