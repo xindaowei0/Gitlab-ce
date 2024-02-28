@@ -8,6 +8,10 @@ module ProtectedBranchAccess
     belongs_to :protected_branch
 
     delegate :project, to: :protected_branch
+
+    def protected_branch_group
+      protected_branch.group
+    end
   end
 end
 
