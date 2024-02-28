@@ -6192,6 +6192,9 @@ msgstr ""
 msgid "Apply template"
 msgstr ""
 
+msgid "Apply the Terraform script"
+msgstr ""
+
 msgid "Apply this approval rule to all branches or a specific protected branch."
 msgstr ""
 
@@ -43657,6 +43660,9 @@ msgid "Save internal note"
 msgstr ""
 
 msgid "Save password"
+msgstr ""
+
+msgid "Save the Terraform script to a file"
 msgstr ""
 
 msgid "Saving"
