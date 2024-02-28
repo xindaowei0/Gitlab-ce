@@ -229,6 +229,10 @@ module MergeRequestsHelper
     }
   end
 
+  def show_issues_mrs_empty_state_experiment(_project)
+    false
+  end
+
   private
 
   def review_requested_merge_requests_count

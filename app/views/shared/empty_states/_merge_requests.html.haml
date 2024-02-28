@@ -4,15 +4,15 @@
 - is_opened_state = params[:state] == 'opened'
 - is_closed_state = params[:state] == 'closed'
 - can_create_merge_request = merge_request_source_project_for_project(@project)
+- is_issues_mrs_empty_state_experiment = show_issues_mrs_empty_state_experiment(@project)
+- learn_more_merge_request_url = help_page_url('user/project/merge_requests/creating_merge_requests')
 - tracking_data = { event_tracking: 'click_new_merge_request_empty_list' }
 
 .row.empty-state.merge-requests{ data: { testid: 'issuable-empty-state' } }
-  .col-12
-    .svg-content.svg-150
-      = image_tag 'illustrations/empty-state/empty-merge-requests-md.svg', { auto_dark: true }
-  .col-12
-    .text-content
-      - if has_filter_bar_param?
+  - if has_filter_bar_param?
+    = render 'shared/empty_states/empty_merge_requests_illustration'
+    .col-12
+      .text-content
         %h4.text-center
           = _("Sorry, your filter produced no results")
         %p.text-center
@@ -21,7 +21,10 @@
           - if can_create_merge_request
             = link_button_to _("New merge request"), button_path || project_new_merge_request_path(@project),
               title: _("New merge request"), variant: :confirm, data: tracking_data
-      - elsif is_opened_state && opened_merged_count == 0 && closed_merged_count > 0
+  - elsif is_opened_state && opened_merged_count == 0 && closed_merged_count > 0
+    = render 'shared/empty_states/empty_merge_requests_illustration'
+    .col-12
+      .text-content
         %h4.text-center
           = _("There are no open merge requests")
         %p.text-center
@@ -30,18 +33,44 @@
           - if can_create_merge_request
             = link_button_to _("New merge request"), button_path || project_new_merge_request_path(@project),
               title: _("New merge request"), variant: :confirm, data: tracking_data
-      - elsif is_closed_state && opened_merged_count > 0 && closed_merged_count == 0
+  - elsif is_closed_state && opened_merged_count > 0 && closed_merged_count == 0
+    = render 'shared/empty_states/empty_merge_requests_illustration'
+    .col-12
+      .text-content
         %h4.text-center
           = _("There are no closed merge requests")
-      - else
-        %h4
-          = _("Merge requests are a place to propose changes you've made to a project and discuss those changes with others")
-        %p
-          = _("Interested parties can even contribute by pushing commits if they want to.")
+  - else
+    - if is_issues_mrs_empty_state_experiment
+      .col-12.gl-text-center
+        = render_if_exists 'projects/merge_requests/iframe_video'
+      .col-12.gl-text-center
+        %h4.gl-font-size-h-display.gl-max-w-75.gl-m-auto.gl-pt-8
+          = _('A merge request (MR) is a proposal to incorporate changes from a source branch to a target branch.')
+        %p.gl-max-w-75.gl-m-auto.gl-py-4
+          = _('When you open a merge request, you can visualize and collaborate on the changes before merge.')
         - if button_path
-          .text-center
-            = link_button_to _('New merge request'), button_path,
-              title: _('New merge request'),
-              id: 'new_merge_request_link',
-              variant: :confirm,
-              data: { testid: "new-merge-request-button", **tracking_data }
+          = link_button_to _('Create a new merge request'), button_path,
+            title: _('Create a new merge request'),
+            id: 'new_merge_request_link',
+            variant: :confirm,
+            data: { testid: "new-merge-request-button", **tracking_data }
+
+          = link_button_to _('Learn more about merge requests'), learn_more_merge_request_url,
+            title: _(' Learn more about merge requests'),
+            id: 'learn_more_merge_request_link',
+            target: '_blank'
+    - else
+      = render 'shared/empty_states/empty_merge_requests_illustration'
+      .col-12
+        .text-content
+          %h4
+            = _("Merge requests are a place to propose changes you've made to a project and discuss those changes with others")
+          %p
+            = _("Interested parties can even contribute by pushing commits if they want to.")
+          - if button_path
+            .text-center
+              = link_button_to _('New merge request'), button_path,
+                title: _('New merge request'),
+                id: 'new_merge_request_link',
+                variant: :confirm,
+                data: { testid: "new-merge-request-button", **tracking_data }
