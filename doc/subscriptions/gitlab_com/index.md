@@ -1,6 +1,6 @@
 ---
 stage: Fulfillment
-group: Subscription Management
+group: Purchase
 description: Seat usage, compute minutes, storage limits, renewal info.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
@@ -9,7 +9,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com
+**Offering:** SaaS
 
 GitLab SaaS is the GitLab software-as-a-service offering, which is available at GitLab.com.
 You don't need to install anything to use GitLab SaaS, you only need to
@@ -119,10 +119,8 @@ To view your subscription information and a summary of seat counts:
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings > Billing**.
 
-- The usage statistics are updated once per day, which may cause a difference between the information
-  in the **Usage Quotas** page and the **Billing page**.
-- The **Last login** field is updated when a user signs in after they have signed out. If there is an active session
-  when a user re-authenticates (for example, after a 24 hour SAML session timeout), this field is not updated.
+The usage statistics are updated once per day, which may cause
+a difference between the information in the **Usage Quotas** page and the **Billing page**.
 
 ### Search seat usage
 
@@ -173,7 +171,7 @@ Seats owed = 12 - 10 (Maximum users - users in subscription)
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 In the **Ultimate** tier, users who are assigned the Guest role do not consume a seat.
 The user must not be assigned any other role, anywhere in the instance or in the namespace for GitLab SaaS.
@@ -333,8 +331,7 @@ To renew your subscription:
 1. Review your renewal details and complete the payment process.
 1. Select **Confirm purchase**.
 
-Your updated subscription is applied to your namespace. The renewal period start date
-is displayed on the group Billing page under **Next subscription term start date**. 
+Your updated subscription is applied to your namespace on the renewal period start date. It may take up to one day for the renewal to be processed.
 
 An invoice is generated for the renewal and available for viewing or download on the [View invoices](https://customers.gitlab.com/receipts) page.
 If you have difficulty during the renewal process, contact the [Support team](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=360000071293) for assistance.
@@ -520,10 +517,3 @@ apply, contact [GitLab Support](https://support.gitlab.com/hc/en-us/requests/new
 
 If you cannot link a subscription to your namespace, ensure that you have the Owner role
 for that namespace.
-
-### No purchases listed in the Customers Portal account
-
-To view purchases in the Customers Portal, in the **Manage Purchases** page, you
-must be a contact in your organization for the subscription.
-
-To be added as a contact, [create a ticket with the GitLab Support team](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=360000071293).

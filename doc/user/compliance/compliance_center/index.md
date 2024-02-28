@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 > - [Renamed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/122931) from Compliance report in GitLab 16.3.
 
@@ -22,12 +22,11 @@ The compliance center is the central location for compliance teams to manage the
 > - [Feature flag `compliance_adherence_report` and `adherence_report_ui`](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/137398) removed in GitLab 16.7.
 > - Standards adherence filtering [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/413734) in GitLab 16.7.
 > - Standards adherence grouping [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/413735) in GitLab 16.9.
-> - **Last Scanned** column [renamed](https://gitlab.com/gitlab-org/gitlab/-/issues/439545) to **Date since last status change** in GitLab 16.10.
 
 The compliance standards adherence dashboard lists the adherence status of projects complying to the _GitLab standard_.
 
-When a project is added, or an associated project or group setting is changed, an adherence scan is run on that project to update the standards adherence for that project.
-The field in the **Date since last status change** column reflects the date of the initial status and any subsequent changes to the status.
+When a project is added or an associated project or group setting is changed, an adherence scan is run on that project to update the standards adherence for that project. The date in the
+**Last Scanned** column reflects any changes.
 
 ### View the compliance standards adherence dashboard
 
@@ -80,29 +79,6 @@ To update the adherence status for these projects, the group-level or the projec
 
 To comply with the GitLab standard, you must have at least two users approve a merge request to get it merged. For more
 information, see [Merge request approval rules](../../project/merge_requests/approvals/rules.md).
-
-### SOC 2 standard
-
-The SOC 2 standard consists of one rule:
-
-- At least one non-author approval.
-
-#### At least one non-author approval
-
-To comply with the SOC 2 standard, you must:
-
-- Prevent users from approving their own merge requests. For more information, see
-  [Prevent approval by author](../../project/merge_requests/approvals/settings.md#prevent-approval-by-author).
-- Prevent users from approving merge requests where they've added commits, see
-  [Prevent approvals by users who add commits](../../project/merge_requests/approvals/settings.md#prevent-approvals-by-users-who-add-commits).
-- At least one approval is required, see [Merge request approval rules](../../project/merge_requests/approvals/rules.md).
-
-These settings are available for an entire self-managed GitLab instance. However, when these settings are updated at the instance level,
-the adherence status for all the projects on the instance is not updated automatically. To update the adherence status
-for these projects, you must update the group-level or project-level setting. For more information on the instance-level settings, see:
-
-- [Prevent approval by author](../../../administration/merge_requests_approvals.md).
-- [Prevent approvals by users who add commits](../../../administration/merge_requests_approvals.md).
 
 ### Export compliance standards adherence report for projects in a group
 
@@ -405,7 +381,7 @@ To export a report of compliance frameworks on projects in a group:
 
 A report is compiled and delivered to your email inbox as an attachment.
 
-### Filter the compliance projects report
+#### Filter the compliance projects report
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/387911) in GitLab 15.11.
 
@@ -421,49 +397,6 @@ To filter the list of compliance frameworks:
 1. Select **Search**.
 
 Repeat this process to filter by multiple attributes.
-
-### Create a new compliance framework
-
-Prerequisites:
-
-- You must be an administrator or have the Owner role for the group.
-
-To create a new compliance framework from the compliance projects report:
-
-1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Secure > Compliance center**.
-1. On the page, select the **Projects** tab.
-1. Select the **+ Add framework**.
-1. Select the **Create a new framework**.
-1. Select the **Add framework** to create compliance framework.
-
-### Edit a compliance framework
-
-Prerequisites:
-
-- You must be an administrator or have the Owner role for the group.
-
-To edit a compliance framework from the compliance projects report:
-
-1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Secure > Compliance center**.
-1. On the page, select the **Projects** tab.
-1. Hover over framework and select **Edit the framework**.
-1. Select the **Save changes** to edit compliance framework.
-
-### Delete a compliance framework
-
-Prerequisites:
-
-- You must be an administrator or have the Owner role for the group.
-
-To delete a compliance framework from the compliance projects report:
-
-1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Secure > Compliance center**.
-1. On the page, select the **Projects** tab.
-1. Hover over framework and select **Edit the framework**.
-1. Select the **Delete framework** to delete compliance framework.
 
 ## Compliance frameworks report
 
@@ -488,50 +421,8 @@ Prerequisites:
 
 - You must be an administrator or have the Owner role for the group.
 
-To view the compliance frameworks report:
+To view the compliance projects report:
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Secure > Compliance center**.
 1. On the page, select the **Frameworks** tab.
-
-### Create a new compliance framework
-
-Prerequisites:
-
-- You must be an administrator or have the Owner role for the group.
-
-To create a new compliance framework from the compliance frameworks report:
-
-1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Secure > Compliance center**.
-1. On the page, select the **Frameworks** tab.
-1. Select the **New framework**.
-1. Select the **Add framework** to create compliance framework.
-
-### Edit a compliance framework
-
-Prerequisites:
-
-- You must be an administrator or have the Owner role for the group.
-
-To edit a compliance framework from the compliance frameworks report:
-
-1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Secure > Compliance center**.
-1. On the page, select the **Frameworks** tab.
-1. Hover over framework and select **Edit the framework**.
-1. Select the **Save changes** to edit compliance framework.
-
-### Delete a compliance framework
-
-Prerequisites:
-
-- You must be an administrator or have the Owner role for the group.
-
-To delete a compliance framework from the compliance frameworks report:
-
-1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Secure > Compliance center**.
-1. On the page, select the **Frameworks** tab.
-1. Hover over framework and select **Edit the framework**.
-1. Select the **Delete framework** to delete compliance framework.

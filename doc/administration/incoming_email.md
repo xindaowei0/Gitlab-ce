@@ -161,9 +161,6 @@ If the sender's address is spoofed, the reject notice is delivered to the spoofe
 `FROM` address, which can cause the mail server's IP or domain to appear on a block
 list.
 
-WARNING:
-Users can use the incoming email features without having to use two-factor authentication (2FA) to authenticate themselves first. This applies even if you have [enforced two-factor authentication](../security/two_factor_authentication.md) for your instance.
-
 ### Linux package installations
 
 1. Find the `incoming_email` section in `/etc/gitlab/gitlab.rb`, enable the feature
@@ -205,7 +202,7 @@ Reply by email should now be working.
    [this explanation](../development/emails.md#mailroom-gem-updates) for more details.
 
 1. Find the `incoming_email` section in `config/gitlab.yml`, enable the feature
-   and fill in the details for your specific IMAP server and email account (see [examples](#configuration-examples) below).
+  and fill in the details for your specific IMAP server and email account (see [examples](#configuration-examples) below).
 
 If you use systemd units to manage GitLab:
 

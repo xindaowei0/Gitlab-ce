@@ -7,20 +7,18 @@ module Gitlab
 
     attr_reader :contributor
     attr_reader :current_user
-    attr_reader :groups
     attr_reader :projects
 
     def initialize(contributor, current_user = nil)
       @contributor = contributor
       @contributor_time_instance = local_timezone_instance(contributor.timezone).now
       @current_user = current_user
-      @groups = [] # Overriden in EE
       @projects = ContributedProjectsFinder.new(contributor)
         .execute(current_user, ignore_visibility: @contributor.include_private_contributions?)
     end
 
     def activity_dates
-      return {} if groups.blank? && projects.blank?
+      return {} if projects.empty?
 
       start_time = @contributor_time_instance.years_ago(1).beginning_of_day
       end_time = @contributor_time_instance.end_of_day
@@ -41,13 +39,6 @@ module Gitlab
     private
 
     def contributions_between(start_time, end_time)
-      Event.from_union(
-        collect_events_between(start_time, end_time),
-        remove_duplicates: false
-      )
-    end
-
-    def collect_events_between(start_time, end_time)
       # Can't use Event.contributions here because we need to check 3 different
       # project_features for the (currently) 4 different contribution types
       repo_events =
@@ -64,11 +55,11 @@ module Gitlab
           .for_merge_request
           .for_action(%i[merged created closed approved])
 
-      project_note_events =
+      note_events =
         project_events_created_between(start_time, end_time, features: %i[issues merge_requests])
           .for_action(:commented)
 
-      [repo_events, issue_events, mr_events, project_note_events]
+      Event.from_union([repo_events, issue_events, mr_events, note_events], remove_duplicates: false)
     end
 
     def can_read_cross_project?
@@ -112,5 +103,3 @@ module Gitlab
     end
   end
 end
-
-Gitlab::ContributionsCalendar.prepend_mod

@@ -886,6 +886,10 @@ const Api = {
   },
 
   trackRedisCounterEvent(event) {
+    if (!gon.features?.usageDataApi) {
+      return null;
+    }
+
     const url = Api.buildUrl(this.serviceDataIncrementCounterPath);
     const headers = {
       'Content-Type': 'application/json',
@@ -895,7 +899,7 @@ const Api = {
   },
 
   trackRedisHllUserEvent(event) {
-    if (!gon.current_user_id) {
+    if (!gon.current_user_id || !gon.features?.usageDataApi) {
       return null;
     }
 
@@ -908,7 +912,7 @@ const Api = {
   },
 
   trackInternalEvent(event) {
-    if (!gon.current_user_id) {
+    if (!gon.current_user_id || !gon.features?.usageDataApi) {
       return null;
     }
     const url = Api.buildUrl(this.serviceDataInternalEventPath);

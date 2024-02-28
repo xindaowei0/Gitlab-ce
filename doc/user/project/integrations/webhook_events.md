@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 This page lists the events that are triggered for [project webhooks](webhooks.md) and [group webhooks](webhooks.md#group-webhooks).
 
@@ -916,7 +916,6 @@ Payload example:
     "merge_status": "unchecked",
     "target_project_id": 14,
     "description": "",
-    "prepared_at": "2013-12-03T19:23:34Z",
     "total_time_spent": 1800,
     "time_change": 30,
     "human_total_time_spent": "30m",
@@ -1593,7 +1592,7 @@ Payload example:
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 These events are triggered for [group webhooks](webhooks.md#group-webhooks) only.
 
@@ -1692,7 +1691,7 @@ Payload example:
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 These events are triggered for [group webhooks](webhooks.md#group-webhooks) only.
 

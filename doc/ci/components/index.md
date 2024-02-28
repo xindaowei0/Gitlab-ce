@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 **Status:** Beta
 
 > - Introduced as an [experimental feature](../../policy/experiment-beta-support.md) in GitLab 16.0, [with a flag](../../administration/feature_flags.md) named `ci_namespace_catalog_experimental`. Disabled by default.
@@ -38,10 +38,8 @@ For an introduction and hands-on examples, see [Efficient DevSecOps workflows wi
 
 ## Component project
 
-> - The maximum number of components per project [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/436565) from 10 to 30 in GitLab 16.9.
-
 A component project is a GitLab project with a repository that hosts one or more components.
-All components in the project are versioned together, with a maximum of 30 components per project.
+All components in the project are versioned together, with a maximum of 10 components per project.
 
 If a component requires different versioning from other components, the component should be moved
 to a dedicated component project.
@@ -174,7 +172,7 @@ change this behavior.
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 **Status:** Beta
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/407249) in GitLab 16.1 as an [experiment](../../policy/experiment-beta-support.md#experiment).
@@ -185,9 +183,6 @@ to extend your CI/CD workflow.
 
 Anyone can [create a component project](#create-a-component-project) and add it to
 the CI/CD Catalog, or contribute to an existing project to improve the available components.
-
-For a click-through demo, see [the CI/CD Catalog beta Product Tour](https://gitlab.navattic.com/cicd-catalog).
-<!-- Demo published on 2024-01-24 -->
 
 ### View the CI/CD Catalog
 
@@ -265,7 +260,7 @@ To publish a new version of the component to the catalog:
    running the release job.
 
 After the release job completes successfully, the release is created and the new version
-is published to the CI/CD catalog. Tags must use semantic versioning, for example `1.0.0`.
+is published to the CI/CD catalog.
 
 ### Unpublish a component project
 

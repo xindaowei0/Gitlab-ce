@@ -283,11 +283,10 @@ export default {
         redirectTo(data.web_url); // eslint-disable-line import/no-deprecated
       } catch (error) {
         this.isSaving = false;
-        const message =
-          error?.response?.data?.message?.join('. ') ||
-          s__('ForkProject|An error occurred while forking the project. Please try again.');
         createAlert({
-          message,
+          message: s__(
+            'ForkProject|An error occurred while forking the project. Please try again.',
+          ),
         });
       }
     },

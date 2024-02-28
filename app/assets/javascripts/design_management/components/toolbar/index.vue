@@ -6,7 +6,6 @@ import { __, s__, sprintf } from '~/locale';
 import timeagoMixin from '~/vue_shared/mixins/timeago';
 import { DESIGNS_ROUTE_NAME } from '../../router/constants';
 import DeleteButton from '../delete_button.vue';
-import DesignTodoButton from '../design_todo_button.vue';
 import DesignNavigation from './design_navigation.vue';
 
 export default {
@@ -19,7 +18,6 @@ export default {
     GlSkeletonLoader,
     DesignNavigation,
     DeleteButton,
-    DesignTodoButton,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -70,10 +68,6 @@ export default {
       type: Boolean,
       required: true,
     },
-    design: {
-      type: Object,
-      required: true,
-    },
   },
   data() {
     return {
@@ -111,9 +105,20 @@ export default {
 
 <template>
   <header
-    class="gl-display-flex gl-align-items-center gl-justify-content-space-between gl-bg-white gl-py-4 gl-pl-5 gl-border-b js-design-header"
+    class="gl-display-flex gl-align-items-center gl-justify-content-space-between gl-bg-white gl-py-4 gl-pl-4 js-design-header"
   >
     <div class="gl-display-flex gl-align-items-center">
+      <router-link
+        :to="{
+          name: $options.DESIGNS_ROUTE_NAME,
+          query: $route.query,
+        }"
+        :aria-label="s__('DesignManagement|Go back to designs')"
+        data-testid="close-design"
+        class="gl-mr-5 gl-display-flex gl-align-items-center gl-justify-content-center text-plain"
+      >
+        <gl-icon name="close" />
+      </router-link>
       <div class="gl-overflow-hidden gl-display-flex gl-align-items-center">
         <gl-skeleton-loader v-if="isLoading" :lines="1" />
         <h2 v-else class="gl-m-0 str-truncated-100 gl-font-base">{{ filename }}</h2>
@@ -121,7 +126,6 @@ export default {
       </div>
     </div>
     <design-navigation :id="id" class="gl-ml-auto gl-flex-shrink-0" />
-    <design-todo-button :design="design" class="gl-mr-3" @error="$emit('todoError', $event)" />
     <gl-button
       v-gl-tooltip.bottom
       :href="image"
@@ -140,19 +144,5 @@ export default {
       :title="s__('DesignManagement|Archive design')"
       @delete-selected-designs="$emit('delete')"
     />
-    <div class="gl-ml-5 gl-border-l">
-      <router-link
-        :to="{
-          name: $options.DESIGNS_ROUTE_NAME,
-          query: $route.query,
-        }"
-        :aria-label="s__('DesignManagement|Go back to designs')"
-        data-testid="close-design"
-        class="btn btn-default-tertiary gl-display-flex gl-align-items-center gl-justify-content-center text-plain gl-p-3 gl-mx-3 gl-border-0"
-        tag="button"
-      >
-        <gl-icon name="close" />
-      </router-link>
-    </div>
   </header>
 </template>

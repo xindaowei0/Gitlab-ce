@@ -326,8 +326,8 @@ class Repository
     raw_repository.languages(root_ref)
   end
 
-  def keep_around(*shas, source:)
-    Gitlab::Git::KeepAround.execute(self, shas, source: source)
+  def keep_around(*shas)
+    Gitlab::Git::KeepAround.execute(self, shas)
   end
 
   def archive_metadata(ref, storage_path, format = "tar.gz", append_sha:, path: nil)
@@ -1239,7 +1239,7 @@ class Repository
   def remove_prohibited_branches
     return unless exists?
 
-    prohibited_branches = raw_repository.branch_names.select { |name| name.match(Gitlab::Git::COMMIT_ID) }
+    prohibited_branches = raw_repository.branch_names.select { |name| name.match(/\A\h{40}\z/) }
 
     return if prohibited_branches.blank?
 
@@ -1292,18 +1292,6 @@ class Repository
     end
   rescue Gitlab::Git::Repository::NoRepository
     nil
-  end
-
-  def empty_tree_id
-    return Gitlab::Git::SHA1_EMPTY_TREE_ID unless exists? &&
-      Feature.enabled?(:dynamic_empty_tree_id, project)
-
-    case object_format
-    when FORMAT_SHA1
-      Gitlab::Git::SHA1_EMPTY_TREE_ID
-    when FORMAT_SHA256
-      Gitlab::Git::SHA256_EMPTY_TREE_ID
-    end
   end
 
   def blank_ref

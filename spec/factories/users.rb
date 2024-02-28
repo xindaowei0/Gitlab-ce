@@ -52,9 +52,7 @@ FactoryBot.define do
     end
 
     trait :locked do
-      after(:build) do |user, _|
-        Gitlab::ExclusiveLease.skipping_transaction_check { user.lock_access! }
-      end
+      after(:build) { |user, _| user.lock_access! }
     end
 
     trait :disallowed_password do

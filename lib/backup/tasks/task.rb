@@ -16,8 +16,8 @@ module Backup
       end
 
       # Key string that identifies the task
-      def id
-        self.class.id
+      def key
+        raise NotImplementedError
       end
 
       # Name of the task used for logging.

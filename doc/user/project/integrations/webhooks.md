@@ -9,7 +9,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 [Webhooks](https://en.wikipedia.org/wiki/Webhook) are custom HTTP callbacks
 that you define. They are usually triggered by an
@@ -46,7 +46,7 @@ including:
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 You can configure a group webhook, which is triggered by events
 that occur across all projects in the group and its subgroups. If you configure identical webhooks
@@ -105,39 +105,6 @@ You must define the following variables:
 
 Variable names can contain only lowercase letters (`a-z`), numbers (`0-9`), or underscores (`_`).
 You can define URL variables directly using the REST API.
-
-## Custom webhook template
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/142738) in GitLab 16.10 [with a flag](../../../administration/feature_flags.md) named `custom_webhook_template`. Enabled by default.
-
-FLAG:
-On self-managed GitLab, by default this feature is available. To hide the feature, an administrator can
-[disable the feature flag](../../../administration/feature_flags.md) named `custom_webhook_template`.
-On GitLab.com, this feature is available.
-
-You can set a custom payload template in the webhook configuration. The request body is rendered from the template
-with the data for the current event. The template must render as valid JSON.
-
-You can use any field from the [payload of any event](webhook_events.md), such as `{{build_name}}` for a job event and `{{deployable_url}}`
-for a deployment event. To access properties nested in objects, specify the path segments separated with `.`. For example:
-
-Given this custom payload template:
-
-```json
-{
-  "event": "{{object_kind}}",
-  "project_name": "{{project.name}}"
-}
-```
-
-You'll have this request payload that combines the template with a `push` event:
-
-```json
-{
-  "event": "push",
-  "project_name": "Example"
-}
-```
 
 ## Configure your webhook receiver endpoint
 
@@ -371,7 +338,7 @@ You can [review recently triggered webhook payloads](#troubleshooting) in GitLab
 ## Configure webhooks to support mutual TLS
 
 DETAILS:
-**Offering:** Self-managed, GitLab Dedicated
+**Offering:** self-managed
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/27450) in GitLab 16.9.
 

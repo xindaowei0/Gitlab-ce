@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 NOTE:
 This page contains user documentation for the GitLab for Jira Cloud app. For administrator documentation, see [GitLab for Jira Cloud app administration](../../administration/settings/jira_cloud_app.md).
@@ -44,12 +44,12 @@ After you link a group, the following GitLab data is synced to Jira for all proj
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com
+**Offering:** SaaS
 
 Prerequisites:
 
+- You must have [site administrator](https://support.atlassian.com/user-management/docs/give-users-admin-permissions/#Make-someone-a-site-admin) access to the Jira instance.
 - Your network must allow inbound and outbound connections between GitLab and Jira.
-- You must meet certain [Jira user requirements](../../administration/settings/jira_cloud_app.md#jira-user-requirements).
 
 To install the GitLab for Jira Cloud app:
 
@@ -68,29 +68,25 @@ For an overview, see
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com
+**Offering:** SaaS
 
 > - **Add namespace** [renamed](https://gitlab.com/gitlab-org/gitlab/-/issues/331432) to **Link groups** in GitLab 16.1.
 
 Prerequisites:
 
 - You must have at least the Maintainer role for the GitLab group.
-- You must meet certain [Jira user requirements](../../administration/settings/jira_cloud_app.md#jira-user-requirements).
+- The Jira user that installs and configures the GitLab for Jira Cloud app must meet certain [requirements](../../administration/settings/jira_cloud_app.md#jira-user-requirements).
 
 You can sync data from GitLab to Jira by linking the GitLab for Jira Cloud app to one or more GitLab groups.
 To configure the GitLab for Jira Cloud app:
 
-<!-- markdownlint-disable MD044 -->
-
 1. In Jira, on the top bar, select **Apps > Manage your apps**.
-1. Expand **GitLab for Jira (gitlab.com)**.
+1. Expand **GitLab for Jira**.
 1. Select **Get started**.
-1. Optional. To set the GitLab instance to use with Jira, select **Change GitLab version**.
-1. Select **Sign in to GitLab**.
+1. Optional. Select **Change GitLab version** to set the GitLab instance to use with Jira.
+1. Select **Sign into GitLab**.
 1. For a list of groups you can link to, select **Link groups**.
 1. To link to a group, select **Link**.
-
-<!-- markdownlint-enable MD044 -->
 
 After you link to a GitLab group, data is synced to Jira for all projects in that group.
 The initial data sync happens in batches of 20 projects per minute.
@@ -130,5 +126,5 @@ Failed to link group. Please try again.
 
 A `403 Forbidden` is returned if the user information cannot be fetched from Jira because of insufficient permissions.
 
-To resolve this issue, ensure you meet certain
-[Jira user requirements](../../administration/settings/jira_cloud_app.md#jira-user-requirements).
+To resolve this issue, ensure the Jira user that installs and configures the app meets certain
+[requirements](../../administration/settings/jira_cloud_app.md#jira-user-requirements).

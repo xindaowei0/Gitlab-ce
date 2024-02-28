@@ -8,10 +8,11 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/381902) in GitLab 15.8, GitLab no longer automatically creates namespaces or groups that don't exist. GitLab also no longer falls back to using the user's personal namespace if the namespace or group name is taken.
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/388716) in GitLab 15.10, you no longer need to add any users to the parent group in GitLab to successfully import the **Require a pull request before merging - Allow specified actors to bypass required pull requests** branch protection rule.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/378267) in GitLab 15.11, GitLab instances behind proxies no longer require `github.com` and `api.github.com` entries in the [allowlist for local requests](../../../security/webhooks.md#allow-outbound-requests-to-certain-ip-addresses-and-domains).
 
 You can import your GitHub projects from either GitHub.com or GitHub Enterprise. Importing projects does not
 migrate or import any types of groups or organizations from GitHub to GitLab.
@@ -21,7 +22,7 @@ The namespace is a user or group in GitLab, such as `gitlab.com/sidney-jones` or
 
 Using the GitLab UI, the GitHub importer always imports from the
 `github.com` domain. If you are importing from a self-hosted GitHub Enterprise Server domain, use the
-[GitLab Import API](#use-the-api) GitHub endpoint.
+[GitLab Import API](#use-the-rest-api) GitHub endpoint.
 
 When importing projects:
 
@@ -57,6 +58,8 @@ To import projects from GitHub:
   matching email addresses are required.
 - GitHub accounts must have a GitHub public-facing email address so that all comments and contributions can be properly mapped to
   the same user in GitLab. GitHub Enterprise does not require this field to be populated so you might have to add it on existing accounts.
+- For self-managed GitLab 15.10 and earlier, you must add `github.com` and `api.github.com` entries in the
+  [allowlist for local requests](../../../security/webhooks.md#allow-outbound-requests-to-certain-ip-addresses-and-domains).
 
 ### Known issues
 
@@ -82,15 +85,13 @@ You can import your GitHub repository by either:
 
 - [Using GitHub OAuth](#use-github-oauth)
 - [Using a GitHub Personal Access Token](#use-a-github-personal-access-token)
-- [Using the API](#use-the-api)
-
-If importing from `github.com` you can use any method to import. Self-hosted GitHub Enterprise Server customers must use the API.
+- [Using the API](#use-the-rest-api)
 
 ### Use GitHub OAuth
 
 If you are importing to GitLab.com or to a self-managed GitLab that has GitHub OAuth [configured](../../../integration/github.md), you can use GitHub OAuth to import your repository.
 
-This method has an advantage over using a [Personal Access Token (PAT)](#use-a-github-personal-access-token)
+This method has an advantage over using a [Personal Access Token (PAT)](#use-a-github-personal-access-token) 
 because the backend exchanges the access token with the appropriate permissions.
 
 1. On the left sidebar, at the top, select **Create new** (**{plus}**) and **New project/repository**.
@@ -122,7 +123,7 @@ To use a different token to perform an import after previously performing
 these steps, sign out of your GitLab account and sign in again, or revoke the
 older token in GitHub.
 
-### Use the API
+### Use the REST API
 
 The [GitLab REST API](../../../api/import.md#import-repository-from-github) can be used to import a GitHub repository. It has some advantages over using the GitLab UI:
 
@@ -223,7 +224,7 @@ Expand **Details** to see a list of [repository entities](#imported-data) that f
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 Depending on your GitLab tier, [repository mirroring](../repository/mirror/index.md) can be set up to keep
 your imported repository in sync with its GitHub copy.
@@ -564,9 +565,3 @@ To disable the feature flag, run this command:
 # Disable
 Feature.disable(:github_importer_lower_per_page_limit, group)
 ```
-
-### GitLab instance cannot connect to GitHub
-
-Self-managed instances that run GitLab 15.10 or earlier, and are behind proxies, cannot resolve DNS for `github.com` or `api.github.com`.
-In this situation, the GitLab instance fails to connect to GitHub during the import and you must add `github.com` and `api.github.com`
-entries in the [allowlist for local requests](../../../security/webhooks.md#allow-outbound-requests-to-certain-ip-addresses-and-domains).

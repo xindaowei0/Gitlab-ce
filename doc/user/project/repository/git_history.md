@@ -9,7 +9,7 @@ description: "Documentation on Git file history."
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 Git file History provides information about the commit history associated
 with a file. To use it:

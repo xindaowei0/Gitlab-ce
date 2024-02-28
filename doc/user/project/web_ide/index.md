@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/95169) in GitLab 15.7 [with a flag](../../../administration/feature_flags.md) named `vscode_web_ide`. Disabled by default.
 > - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/371084) in GitLab 15.7.
@@ -101,7 +101,7 @@ To upload a file in the Web IDE:
    To create a new directory:
 
    - On the left **Explorer** sidebar, in the upper right,
-     select **New Folder** (**{folder-new}**).
+   select **New Folder** (**{folder-new}**).
 
 1. Right-click the directory and select **Upload**.
 1. Select the file you want to upload.

@@ -126,7 +126,7 @@ export default {
       };
     },
     sort() {
-      return `${this.sortName}_${this.sortDirection}`;
+      return `${this.sortName}_${this.sortDirection}`.toUpperCase();
     },
     isLoading() {
       return this.$apollo.queries.groups.loading;

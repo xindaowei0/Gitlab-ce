@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 This API enables you to work with external services that integrate with GitLab.
 
@@ -704,13 +704,15 @@ GET /projects/:id/integrations/external-wiki
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
+**Status:** Beta
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/435706) in GitLab 16.9 [with a flag](../administration/feature_flags.md) named `git_guardian_integration`. Enabled by default. Disabled on GitLab.com.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/435706) in GitLab 16.9 [with a flag](../administration/feature_flags.md) named `git_guardian_integration`. Disabled by default.
 
 FLAG:
-On self-managed GitLab, by default this feature is available. To hide the feature, ask an administrator to [disable the feature flag](../administration/feature_flags.md) named `git_guardian_integration`.
+On self-managed GitLab, by default this feature is not available. To make it available, an administrator can [enable the feature flag](../administration/feature_flags.md) named `git_guardian_integration`.
 On GitLab.com, this feature is not available.
+This feature is not ready for production use.
 
 [GitGuardian](https://www.gitguardian.com/) is a cybersecurity service that detects sensitive data such as API keys
 and passwords in source code repositories.
@@ -719,15 +721,7 @@ fix security issues before hackers can exploit them.
 
 You can configure GitLab to reject commits based on GitGuardian policies.
 
-### Known issues
-
-- Pushes can be delayed or can time out. With the GitGuardian integration, pushes are sent to a third-party, and GitLab has no control over the connection with GitGuardian or the GitGuardian process.
-- Due to a [GitGuardian API limitation](https://api.gitguardian.com/docs#operation/multiple_scan), the integration ignores files over the size of 1 MB. They are not scanned.
-- If a pushed file has a name over 256 characters long the push won't go through.
-  For more information, see [GitGuardian API documentation](https://api.gitguardian.com/docs#operation/multiple_scan) .
-
-Troubleshooting steps on [the integration page](../user/project/integrations/git_guardian.md#troubleshooting)
-show how to mitigate some of these problems.
+This feature is in [Beta](../policy/experiment-beta-support.md#beta)  and subject to change without notice.
 
 ### Set up GitGuardian
 
@@ -763,7 +757,7 @@ GET /projects/:id/integrations/git-guardian
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 ### Set up GitHub
 
@@ -894,7 +888,7 @@ GET /projects/:id/integrations/hangouts-chat
 ## Google Cloud Artifact Registry
 
 DETAILS:
-**Offering:** GitLab.com
+**Offering:** SaaS
 **Status:** Beta
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/425066) in GitLab 16.9 as a [Beta](../policy/experiment-beta-support.md) feature [with a flag](../administration/feature_flags.md) named `gcp_artifact_registry`. Disabled by default.
@@ -935,47 +929,6 @@ Get the Google Cloud Artifact Registry integration settings for a project.
 
 ```plaintext
 GET /projects/:id/integrations/google-cloud-platform-artifact-registry
-```
-
-## Google Cloud Identity and Access Management (IAM)
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/439200) in GitLab 16.10 as a [Beta](../policy/experiment-beta-support.md) feature [with a flag](../administration/feature_flags.md) named `google_cloud_workload_identity_federation`. Disabled by default.
-
-FLAG:
-On GitLab.com, this feature is not available.
-This feature is not ready for production use.
-
-### Set up Google Cloud Identity and Access Management
-
-Set up the Google Cloud Identity and Access Management integration for a project.
-
-```plaintext
-PUT /projects/:id/integrations/google-cloud-platform-workload-identity-federation
-```
-
-Parameters:
-
-| Parameter | Type | Required | Description |
-| --------- | ---- | -------- | ----------- |
-| `workload_identity_federation_project_id` | string | true | Google Cloud project ID for the Workload Identity Federation. |
-| `workload_identity_federation_project_number` | integer | true | Google Cloud project number for the Workload Identity Federation. |
-| `workload_identity_pool_id` | string | true | ID of the Workload Identity Pool. |
-| `workload_identity_pool_provider_id` | string | true | ID of the Workload Identity Pool provider. |
-
-### Disable Google Cloud Identity and Access Management
-
-Disable the Google Cloud Identity and Access Management integration for a project. Integration settings are reset.
-
-```plaintext
-DELETE /projects/:id/integrations/google-cloud-platform-workload-identity-federation
-```
-
-### Get Google Cloud Artifact Identity and Access Management
-
-Get the settings for the Google Cloud Artifact Identity and Access Management for a project.
-
-```plaintext
-GET /projects/:id/integration/google-cloud-platform-workload-identity-federation
 ```
 
 ## Google Play

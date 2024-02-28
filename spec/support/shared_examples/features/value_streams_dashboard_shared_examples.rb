@@ -14,16 +14,9 @@ RSpec.shared_examples 'renders usage overview metrics' do
     within usage_overview do
       metric_titles = all('[data-testid="title-text"]').collect(&:text)
 
+      expect(metric_titles.length).to eq usage_metrics.length
       expect(metric_titles).to match_array usage_metrics
     end
-  end
-end
-
-RSpec.shared_examples 'does not render usage overview metrics' do
-  let(:usage_overview_testid) { "[data-testid='panel-usage-overview']" }
-
-  it 'does not render the usage overview panel' do
-    expect(page).not_to have_selector usage_overview_testid
   end
 end
 
@@ -47,7 +40,6 @@ RSpec.shared_examples 'renders metrics comparison table' do
 
   it 'renders the metrics comparison visualization' do
     expect(metric_table).to be_visible
-    expect(metric_table).to have_content format(_("Metrics comparison for %{name} group"), name: group_name)
   end
 
   it "renders the available metrics" do
@@ -98,29 +90,24 @@ RSpec.shared_examples 'VSD renders as an analytics dashboard' do
   end
 end
 
-RSpec.shared_examples 'renders contributor count' do
-  let(:contributor_count) { find_by_testid('dora-chart-metric-contributor-count') }
-
-  it 'renders the contributor count metric' do
-    expect(contributor_count).to be_visible
-  end
-end
-
 RSpec.shared_examples 'does not render contributor count' do
   let(:contributor_count_testid) { "[data-testid='dora-chart-metric-contributor-count']" }
 
   it 'does not render the contributor count metric' do
-    expect(page).not_to have_selector contributor_count_testid
+    expect(metric_table).not_to have_selector contributor_count_testid
   end
 end
 
 RSpec.shared_examples 'has value streams dashboard link' do
+  let(:dashboard_list_item_testid) { "[data-testid='dashboard-list-item']" }
+
   it 'renders the value streams dashboard link' do
     dashboard_items = page.all(dashboard_list_item_testid)
 
-    first_dashboard = dashboard_items[0]
-
     expect(dashboard_items.length).to eq(1)
+
+    first_dashboard = page.all(dashboard_list_item_testid).first
+
     expect(first_dashboard).to have_content _('Value Streams Dashboard')
     expect(first_dashboard).to have_selector dashboard_by_gitlab_testid
   end

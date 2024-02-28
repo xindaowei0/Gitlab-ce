@@ -198,7 +198,6 @@ Naming/FileName:
     - 'qa/bin/*'
     - 'qa/spec/**/*'
     - 'qa/qa/factories/**/*'
-    - 'qa/qa/ee/factories/**/*'
     - 'qa/qa/specs/**/*'
     - 'qa/tasks/**/*.rake'
     - '**/*.ru'
@@ -329,13 +328,6 @@ Rails/InverseOf:
   Include:
     - app/models/**/*.rb
     - ee/app/models/**/*.rb
-
-Rails/MigrationTimestamp:
-  Enabled: true
-  Include:
-    - 'db/migrate/*.rb'
-    - 'db/post_migrate/*.rb'
-    - 'ee/db/geo/migrate/*.rb'
 
 # This is currently exiting with a rubocop exception error and should be
 # resolved hopefully a future update
@@ -496,24 +488,6 @@ BackgroundMigration/DictionaryFile:
   EnforcedSince: 20231018100907
   Include:
     - 'db/post_migrate/*.rb'
-
-# See https://gitlab.com/gitlab-org/gitlab/-/issues/442751
-Gitlab/AvoidCurrentOrganization:
-  Enabled: true
-  Exclude:
-    - 'app/controllers/**/*'
-    - 'ee/app/controllers/**/*'
-    - 'app/helpers/**/*'
-    - 'ee/app/helpers/**/*'
-    - 'app/views/**/*'
-    - 'ee/app/views/**/*'
-    - 'lib/api/**/*'
-    - 'ee/lib/api/**/*'
-    - 'app/graphql/**/*'
-    - 'ee/app/graphql/**/*'
-    - 'lib/gitlab/middleware/organizations/current.rb'
-    - 'spec/**/*'
-    - 'ee/spec/**/*'
 
 # See https://gitlab.com/groups/gitlab-org/-/epics/7374
 Gitlab/AvoidGitlabInstanceChecks:

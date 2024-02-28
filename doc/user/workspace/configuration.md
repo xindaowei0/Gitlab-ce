@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/112397) in GitLab 15.11 [with a flag](../../administration/feature_flags.md) named `remote_development_feature_flag`. Disabled by default.
 > - [Enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/391543) in GitLab 16.0.
@@ -29,12 +29,12 @@ which you can customize to meet the specific needs of each project.
 - Ensure autoscaling for the Kubernetes cluster is enabled.
 - In the Kubernetes cluster:
   - Verify that a [default storage class](https://kubernetes.io/docs/concepts/storage/storage-classes/)
-    is defined so that volumes can be dynamically provisioned for each workspace.
+  is defined so that volumes can be dynamically provisioned for each workspace.
   - Install an Ingress controller of your choice (for example, `ingress-nginx`) and make
-    that controller accessible over a domain.
+  that controller accessible over a domain.
     - In development environments, add an entry to the `/etc/hosts` file or update your DNS records.
     - In production environments, point `*.<workspaces.example.dev>` and `<workspaces.example.dev>`
-      to the load balancer exposed by the Ingress controller.
+    to the load balancer exposed by the Ingress controller.
   - [Install `gitlab-workspaces-proxy`](https://gitlab.com/gitlab-org/remote-development/gitlab-workspaces-proxy#installation-instructions).
   - [Install](../clusters/agent/install/index.md) and [configure](gitlab_agent_configuration.md) the GitLab agent.
 - You must have at least the Developer role in the root group.

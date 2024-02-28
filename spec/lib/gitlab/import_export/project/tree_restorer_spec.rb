@@ -39,9 +39,7 @@ RSpec.describe Gitlab::ImportExport::Project::TreeRestorer, feature_category: :i
 
           project_tree_restorer = described_class.new(user: @user, shared: @shared, project: @project)
 
-          @restored_project_json = Gitlab::ExclusiveLease.skipping_transaction_check do
-            project_tree_restorer.restore
-          end
+          @restored_project_json = project_tree_restorer.restore
         end
       end
 
@@ -447,7 +445,7 @@ RSpec.describe Gitlab::ImportExport::Project::TreeRestorer, feature_category: :i
 
           aggregate_failures do
             expect(pipeline_schedule.description).to eq('Schedule Description')
-            expect(pipeline_schedule.ref).to eq('refs/heads/master')
+            expect(pipeline_schedule.ref).to eq('master')
             expect(pipeline_schedule.cron).to eq('0 4 * * 0')
             expect(pipeline_schedule.cron_timezone).to eq('UTC')
             expect(pipeline_schedule.active).to eq(false)

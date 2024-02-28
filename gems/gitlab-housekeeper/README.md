@@ -1,9 +1,5 @@
 # Gitlab::Housekeeper
 
-Check out [the original
-blueprint](https://docs.gitlab.com/ee/architecture/blueprints/gitlab_housekeeper/)
-for the motivation behind the `gitlab-housekeeper`.
-
 This is a gem which can be run locally or in CI to do static and dynamic
 analysis of the GitLab codebase and, using a list of predefined "keeps", it will
 automatically create merge requests for things that developers would have
@@ -53,23 +49,23 @@ module Keeps
 
         `touch #{file_name}`
 
-        change = ::Gitlab::Housekeeper::Change.new
+        identifiers = [self.class.name.demodulize, "new_file#{i}"]
 
-        change.identifiers = [self.class.name.demodulize, "new_file#{i}"]
+        title = "Make new file #{file_name}"
 
-        change.title = "Make new file #{file_name}"
-
-        change.description = <<~MARKDOWN
+        description = <<~MARKDOWN
         ## New files
 
         This MR makes a new file #{file_name}
         MARKDOWN
 
-        change.labels = %w(type::feature)
+        labels = %w(type::feature)
 
-        change.changed_files = [file_name]
+        changed_files = [file_name]
 
-        yield(change)
+        yield(::Gitlab::Housekeeper::Change.new(
+          identifiers, title, description, changed_files, labels
+        ))
       end
     end
   end

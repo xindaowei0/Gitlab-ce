@@ -48,7 +48,6 @@ class Event < ApplicationRecord
 
   RESET_PROJECT_ACTIVITY_INTERVAL = 1.hour
   REPOSITORY_UPDATED_AT_INTERVAL = 5.minutes
-  CONTRIBUTABLE_TARGET_TYPES = %w[MergeRequest Issue WorkItem].freeze
 
   sha_attribute :fingerprint
 
@@ -94,14 +93,16 @@ class Event < ApplicationRecord
   scope :created_between, ->(start_time, end_time) { where(created_at: start_time..end_time) }
   scope :count_by_dates, ->(date_interval) { group("DATE(created_at + #{date_interval})").count }
 
-  scope :contributions, ->(target_types: nil) do
+  scope :contributions, -> do
     contribution_actions = [actions[:pushed], actions[:commented]]
+
+    contributable_target_types = %w[MergeRequest Issue WorkItem]
     target_contribution_actions = [actions[:created], actions[:closed], actions[:merged], actions[:approved]]
 
     where(
       'action IN (?) OR (target_type IN (?) AND action IN (?))',
       contribution_actions,
-      target_types || contributable_target_types, target_contribution_actions
+      contributable_target_types, target_contribution_actions
     )
   end
 
@@ -142,10 +143,6 @@ class Event < ApplicationRecord
       else
         Event
       end
-    end
-
-    def contributable_target_types
-      CONTRIBUTABLE_TARGET_TYPES
     end
 
     def limit_recent(limit = 20, offset = nil)

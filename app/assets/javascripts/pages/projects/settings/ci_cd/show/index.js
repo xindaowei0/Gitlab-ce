@@ -22,9 +22,7 @@ initInheritedGroupCiVariables();
 // hide extra auto devops settings based checkbox state
 const autoDevOpsExtraSettings = document.querySelector('.js-extra-settings');
 const instanceDefaultBadge = document.querySelector('.js-instance-default-badge');
-const extraSettingsToggle = document.querySelector('.js-toggle-extra-settings');
-
-extraSettingsToggle?.addEventListener('click', (event) => {
+document.querySelector('.js-toggle-extra-settings').addEventListener('click', (event) => {
   const { target } = event;
   if (instanceDefaultBadge) instanceDefaultBadge.style.display = 'none';
   autoDevOpsExtraSettings.classList.toggle('hidden', !target.checked);

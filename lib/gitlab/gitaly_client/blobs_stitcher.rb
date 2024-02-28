@@ -33,6 +33,12 @@ module Gitlab
       def new_blob(blob_data)
         data = blob_data[:data_parts].join
 
+        binary = if Feature.enabled?(:stop_precalling_binary_for_blobs, type: :gitlab_com_derisk)
+                   {}
+                 else
+                   { binary: Gitlab::Git::Blob.binary?(data) }
+                 end
+
         Gitlab::Git::Blob.new(
           id: blob_data[:oid],
           mode: blob_data[:mode]&.to_s(8),
@@ -40,7 +46,8 @@ module Gitlab
           path: blob_data[:path],
           size: blob_data[:size],
           commit_id: blob_data[:revision],
-          data: data
+          data: data,
+          **binary
         )
       end
     end

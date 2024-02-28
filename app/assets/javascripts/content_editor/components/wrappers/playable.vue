@@ -44,7 +44,7 @@ export default {
 </script>
 <template>
   <node-view-wrapper
-    v-show="!isStaleUploadedMedia"
+    v-if="!isStaleUploadedMedia"
     as="span"
     :class="`media-container ${node.type.name}-container`"
   >
