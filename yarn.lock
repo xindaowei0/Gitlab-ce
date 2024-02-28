@@ -1326,10 +1326,9 @@
   resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.84.0.tgz#4c251a528c825875b3062be236ae2a06569c9f45"
   integrity sha512-v6Sh3VRVTelWY+yPJ/kWm1A4y0Ox1xgecXljVd7BpB0S9OboK2J5AXbwzqit6s4TSab/B8G3Vf5g4fHsVQCXqg==
 
-"@gitlab/ui@^76.0.0":
-  version "76.0.0"
-  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-76.0.0.tgz#cbd8bcd2ddda80b1414882eee49e6324de283b49"
-  integrity sha512-KSeIOL1vMGclD19vcUF84+VrCjbbUOsxYPKFoVXm6qk9KaaYMTsr8ZXlIldDj/OkfdmOR7U0mEjteNZoOlmUgg==
+"@gitlab/ui@https://gitlab.com/gitlab-org/gitlab-ui/-/jobs/6273749739/artifacts/raw/gitlab-ui.1230-filtered-search-scroll-should-not-stretch-the-box.tgz":
+  version "77.2.0"
+  resolved "https://gitlab.com/gitlab-org/gitlab-ui/-/jobs/6273749739/artifacts/raw/gitlab-ui.1230-filtered-search-scroll-should-not-stretch-the-box.tgz#149e1666b390033c3ac6c58a2bbc8becf36a3755"
   dependencies:
     "@floating-ui/dom" "1.4.3"
     bootstrap-vue "2.23.1"
