@@ -129,6 +129,42 @@ module Gitlab
         end
       end
 
+      # rubocop:disable Metrics/AbcSize -- Would require refactoring into a separate class
+      def ids_for_each_sub_batch(order: :asc)
+        batch = filter_batch(base_relation)
+        start = batch
+          .select(batch_column)
+          .reorder(batch_column => order)
+          .take
+
+        return unless start
+
+        start_id = start[batch_column]
+        arel_table = batch.arel_table
+
+        loop do
+          start_cond = arel_table[batch_column].gteq(start_id)
+          start_cond = arel_table[batch_column].lteq(start_id) if order == :desc
+
+          stop, next_batch_start = batch
+            .select(batch_column)
+            .where(start_cond)
+            .reorder(batch_column => order)
+            .offset(sub_batch_size - 1)
+            .take(2)
+
+          stop = final_stop(batch, order) if next_batch_start.blank?
+          stop_id = stop[batch_column]
+
+          yield start_id, stop_id
+
+          break if next_batch_start.blank?
+
+          start_id = next_batch_start[batch_column]
+        end
+      end
+      # rubocop:enable Metrics/AbcSize
+
       def base_relation
         define_batchable_model(batch_table, connection: connection, primary_key: batch_column)
           .where(batch_column => start_id..end_id)
@@ -142,6 +178,16 @@ module Gitlab
 
       def operation_name
         raise('Operation name is required, please define it with `operation_name`')
+      end
+
+      def final_stop(batch, order)
+        operation = order == :asc ? 'MAX' : 'MIN'
+
+        quoted_column_name = connection.quote_column_name(batch_column)
+
+        batch
+          .select("#{operation}(#{quoted_column_name}) AS #{quoted_column_name}")
+          .take
       end
     end
   end

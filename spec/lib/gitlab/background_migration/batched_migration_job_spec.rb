@@ -439,5 +439,64 @@ RSpec.describe Gitlab::BackgroundMigration::BatchedMigrationJob, feature_categor
         end
       end
     end
+
+    describe '#ids_for_each_sub_batch' do
+      let(:job_instance) do
+        job_class.new(
+          start_id: 1,
+          end_id: 100,
+          batch_table: '_test_table',
+          batch_column: 'id',
+          sub_batch_size: 2,
+          pause_ms: 10,
+          connection: connection
+        )
+      end
+
+      let(:job_class) do
+        Class.new(described_class) do
+          operation_name :insert
+
+          def perform(*job_arguments)
+            ids_for_each_sub_batch do |start_id, stop_id|
+              connection.execute("INSERT INTO _test_insert_table (start_id, stop_id) VALUES (#{start_id}, #{stop_id})")
+            end
+          end
+        end
+      end
+
+      let(:test_table) { table(:_test_table) }
+      let(:test_insert_table) { table(:_test_insert_table) }
+
+      before do
+        allow(job_instance).to receive(:sleep)
+
+        connection.create_table :_test_table do |t|
+          t.timestamps_with_timezone null: false
+        end
+
+        connection.create_table :_test_insert_table, id: false do |t|
+          t.integer :start_id
+          t.integer :stop_id
+        end
+
+        (1..5).each { |i| test_table.create!(id: i) }
+      end
+
+      after do
+        connection.drop_table(:_test_table)
+        connection.drop_table(:_test_insert_table)
+      end
+
+      it 'passes correct ids' do
+        expected_ids = [
+          [1, 2],
+          [3, 4],
+          [5, 5]
+        ]
+
+        expect { perform_job }.to change { test_insert_table.pluck(:start_id, :stop_id) }.from([]).to(expected_ids)
+      end
+    end
   end
 end
