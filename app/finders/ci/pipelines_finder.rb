@@ -46,8 +46,8 @@ module Ci
     private
 
     # rubocop: disable CodeReuse/ActiveRecord
-    def ids_for_ref(refs)
-      pipelines.where(ref: refs).group(:ref).select('max(id)')
+    def ids_for_ref(items, refs)
+      items.where(ref: refs).group(:ref).select('max(id)')
     end
     # rubocop: enable CodeReuse/ActiveRecord
 
@@ -82,9 +82,9 @@ module Ci
       when ALLOWED_SCOPES[:FINISHED]
         items.finished
       when ALLOWED_SCOPES[:BRANCHES]
-        from_ids(ids_for_ref(branches))
+        from_ids(ids_for_ref(items, branches))
       when ALLOWED_SCOPES[:TAGS]
-        from_ids(ids_for_ref(tags))
+        from_ids(ids_for_ref(items, tags))
       else
         items
       end
