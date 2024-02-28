@@ -234,22 +234,6 @@
     - *node-modules-cache  # We don't push this cache as it's already rebuilt by `update-assets-compile-*-cache`
     - *storybook-node-modules-cache-push
 
-.code-quality-cache: &code-quality-cache
-  paths:
-    - gl-code-quality-report.json
-
-.code-quality-cache-push:
-  cache:
-    - key: $CI_COMMIT_BRANCH-code-quality-cache
-      <<: *code-quality-cache
-      policy: push
-
-.code-quality-cache-master-pull:
-  cache:
-    - key: master-code-quality-cache
-      <<: *code-quality-cache
-      policy: pull  # Docs pipelines can save time by pulling a copy of the code quality report from the latest master pipeline.
-
 .redis-services:
   services:
     - name: ${REGISTRY_HOST}/${REGISTRY_GROUP}/gitlab-build-images:redis-cluster-6.2.12
@@ -332,15 +316,6 @@
     PG_VERSION: "15"
     REDIS_VERSION: "7.0"
 
-.use-pg16:
-  extends:
-    - .pg-base-variables
-  services:
-    - !reference [.db-services-with-auto-explain, services]
-  variables:
-    PG_VERSION: "16"
-    REDIS_VERSION: "7.0"
-
 .es7-services:
   services:
     - !reference [.zoekt-services, services]
@@ -366,14 +341,6 @@
 .use-pg15-es7-ee:
   extends:
     - .use-pg15
-    - .zoekt-variables
-  services:
-    - !reference [.db-services-with-auto-explain, services]
-    - !reference [.es7-services, services]
-
-.use-pg16-es7-ee:
-  extends:
-    - .use-pg16
     - .zoekt-variables
   services:
     - !reference [.db-services-with-auto-explain, services]
@@ -417,15 +384,6 @@
     - !reference [.db-services-with-auto-explain, services]
     - !reference [.es8-services, services]
 
-.use-pg16-es8-ee:
-  extends:
-    - .use-pg16
-    - .zoekt-variables
-    - .es8-variables
-  services:
-    - !reference [.db-services-with-auto-explain, services]
-    - !reference [.es8-services, services]
-
 .os1-services:
   services:
     - !reference [.zoekt-services, services]
@@ -457,14 +415,6 @@
     - !reference [.db-services-with-auto-explain, services]
     - !reference [.os1-services, services]
 
-.use-pg16-opensearch1-ee:
-  extends:
-    - .use-pg16
-    - .zoekt-variables
-  services:
-    - !reference [.db-services-with-auto-explain, services]
-    - !reference [.os1-services, services]
-
 .os2-services:
   services:
     - !reference [.zoekt-services, services]
@@ -491,14 +441,6 @@
 .use-pg15-opensearch2-ee:
   extends:
     - .use-pg15
-    - .zoekt-variables
-  services:
-    - !reference [.db-services-with-auto-explain, services]
-    - !reference [.os2-services, services]
-
-.use-pg16-opensearch2-ee:
-  extends:
-    - .use-pg16
     - .zoekt-variables
   services:
     - !reference [.db-services-with-auto-explain, services]

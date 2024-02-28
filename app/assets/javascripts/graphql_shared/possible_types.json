@@ -11,9 +11,6 @@
     "AuditEventStreamingHeader",
     "AuditEventsStreamingInstanceHeader"
   ],
-  "CiRunnerCloudProvisioningOptions": [
-    "CiRunnerGoogleCloudProvisioningOptions"
-  ],
   "CiVariable": [
     "CiGroupVariable",
     "CiInstanceVariable",
@@ -57,9 +54,6 @@
   ],
   "GoogleCloudArtifactRegistryArtifact": [
     "GoogleCloudArtifactRegistryDockerImage"
-  ],
-  "GoogleCloudArtifactRegistryArtifactDetails": [
-    "GoogleCloudArtifactRegistryDockerImageDetails"
   ],
   "GoogleCloudLoggingConfigurationInterface": [
     "GoogleCloudLoggingConfigurationType",

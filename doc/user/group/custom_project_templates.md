@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/6861) in GitLab 11.6.
 
@@ -89,7 +89,7 @@ If the user:
   project deploy keys and project webhooks aren't copied over because they contain sensitive data.
 
 To learn more about what is migrated, see
-[Items that are exported](../project/settings/import_export.md#project-items-that-are-exported).
+[Items that are exported](../project/settings/import_export.md#items-that-are-exported).
 
 ## User assignments in templates
 

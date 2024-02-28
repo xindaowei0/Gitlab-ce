@@ -137,7 +137,7 @@ module Types
           complexity: 5,
           resolver: ::Resolvers::TimelogResolver
     field :saved_replies,
-          ::Types::Users::SavedReplyType.connection_type,
+          Types::SavedReplyType.connection_type,
           null: true,
           description: 'Saved replies authored by the user.'
 

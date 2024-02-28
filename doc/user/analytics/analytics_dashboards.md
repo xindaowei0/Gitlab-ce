@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 **Status:** Experiment
 
 > - Introduced in GitLab 15.9 as an [Experiment](../../policy/experiment-beta-support.md#experiment) feature [with a flag](../../administration/feature_flags.md) named `combined_analytics_dashboards`. Disabled by default.
@@ -160,10 +160,6 @@ To view the Value Streams Dashboard as an analytics dashboard for a group:
 ## Change the location of dashboards
 
 You can change the location of your project or group dashboards.
-
-Prerequisites:
-
-- You must have at least the Maintainer role for the project or group the project belongs to.
 
 ### Group dashboards
 

@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/275991) in GitLab 13.7.
 > - Lead time for changes [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/291746) in GitLab 13.10.
@@ -134,7 +134,7 @@ The first step is to benchmark the quality and stability, between groups and pro
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 **Status:** Experiment
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/96561) in GitLab 15.4 [with a flag](../../administration/feature_flags.md) named `dora_configuration`. Disabled by default. This feature is an [Experiment](../../policy/experiment-beta-support.md).
@@ -163,34 +163,12 @@ This feature supports only project-level propagation.
 To do this, in the Rails console run the following command:
 
 ```ruby
-Dora::Configuration.create!(project: my_project, branches_for_lead_time_for_changes: ['master', 'main'])
+Dora::Configuration.create!(project: my_project, ltfc_target_branches: \['master', 'main'\])
 ```
 
 ## Retrieve DORA metrics data
 
 To retrieve DORA data, use the [GraphQL](../../api/graphql/reference/index.md) or the [REST](../../api/dora/metrics.md) APIs.
-
-The following example uses the GraphQL API to retrieve the monthly deployment frequency for a given time period:
-
-```graphql
-{
-  project(fullPath: "gitlab-org/gitlab") {
-    dora {
-      metrics(
-        metric: DEPLOYMENT_FREQUENCY
-        startDate: "2023-12-01"
-        endDate: "2024-02-01"
-        interval: MONTHLY
-      ) {
-        date
-        value
-      }
-    }
-  }
-}
-```
-
-You can explore the GraphQL API resources with the interactive [GraphQL explorer](../../api/graphql/index.md#interactive-graphql-explorer).
 
 ## Measure DORA metrics
 
@@ -199,9 +177,7 @@ You can explore the GraphQL API resources with the interactive [GraphQL explorer
 Deployment frequency is calculated based on the deployments record, which is created for typical push-based deployments.
 These deployment records are not created for pull-based deployments, for example when Container Images are connected to GitLab with an agent.
 
-To track DORA metrics in these cases, you can [create a deployment record](../../api/deployments.md#create-a-deployment) using the Deployments API.
-You must set the environment name where the deployment tier is configured, because the tier variable is specified for the given environment, not for the deployments.
-For more information, see [Track deployments of an external deployment tool](../../ci/environments/external_deployment_tools.md).
+To track DORA metrics in these cases, you can [create a deployment record](../../api/deployments.md#create-a-deployment) using the Deployments API. For more information, see [Track deployments of an external deployment tool](../../ci/environments/external_deployment_tools.md).
 
 ### Measure DORA metrics with Jira
 

@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, Self-managed
 
 > - Group-level security policies [introduced](https://gitlab.com/groups/gitlab-org/-/epics/4425) in GitLab 15.2.
 > - Group-level security policies [enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/356258) in GitLab 15.4.
@@ -27,7 +27,8 @@ implicitly so that the policies can be enforced. This ensures policies enabling 
 secret detection, static analysis, or other scanners that do not require a build in the
 project, are still able to execute and be enforced.
 
-GitLab appends a hyphen and a number to the job name. The number is unique per policy action to avoid name conflicts.
+In the event of a job name collision, GitLab appends a hyphen and a number to the job name. GitLab
+increments the number until the name no longer conflicts with existing job names. If you create a
 policy at the group level, it applies to every child project or subgroup. You cannot edit a
 group-level policy from a child project or subgroup.
 
@@ -345,7 +346,7 @@ Prerequisites:
   1. On the left sidebar, select **Search or go to** and find your group.
   1. Select **Settings > General**.
   1. Expand **Permissions and group features**.
-  1. Select the **Security policy pipeline execution action** checkbox.
+  1. Select the **Run customized CI YAML as security policy actions** checkbox.
   1. Optional. Select **Enforce for all subgroups**.
 
      If the setting is not enforced for all subgroups, subgroup owners can manage the setting per subgroup.
@@ -384,10 +385,6 @@ Note the following:
 - `custom` scans are being executed for triggered rules only.
 - Jobs variables from `custom` scans take precedence over the project's CI/CD configuration.
 - Users triggering a pipeline must have at least read access to CI files specified in the `ci_configuration_path` or included in the CI/CD configuration.
-- It is not possible to define custom stages using the `stages` keyword in a custom scan action. Instead three default stages will be added to the pipeline:
-  - `.pipeline-policy-pre`at the beginning of the pipeline, before the `.pre` stage.
-  - `.pipeline-policy-test` after the `test` stage. If the `test` stage does not exist, it will be injected after the `build` stage. If the `build` stage does not exist, it will be injected at the beginning of the pipeline after the `.pre` stage.
-  - `.pipeline-policy-post` at the very end of the pipeline, after the .post stage.
 
 #### Example security policies project
 

@@ -12,12 +12,12 @@ module Backup
       def destination_path = 'registry.tar.gz'
 
       def target
-        ::Backup::Targets::Files.new(progress, storage_path, options: options)
+        ::Backup::Targets::Files.new(progress, app_files_dir, options: options)
       end
 
       private
 
-      def storage_path
+      def app_files_dir
         Settings.registry.path
       end
     end

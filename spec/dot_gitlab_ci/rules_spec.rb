@@ -26,31 +26,6 @@ RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', feature_category: :tooling do
     end
   end
 
-  describe '.qa:rules:manual-omnibus-and-follow-up-e2e' do
-    let(:base_rules) { config.dig('.qa:rules:manual-omnibus-and-follow-up-e2e', 'rules') }
-
-    context 'with .qa:rules:follow-up-e2e' do
-      let(:derived_rules) { config.dig('.qa:rules:follow-up-e2e', 'rules') }
-
-      it 'has the same rules as the base, but with manual jobs changed to automatic' do
-        base_rules.zip(derived_rules).each do |(base, derived)|
-          # Exception:
-          #
-          # - !reference [".qa:rules:code-merge-request-manual", rules] becomes
-          # - !reference [".qa:rules:code-merge-request-allowed-to-fail", rules]
-          #
-          # This is because we want the rules to be automatic, but still allowed to fail
-          if base.is_a?(Array) && base.first == '.qa:rules:code-merge-request-manual'
-            expect(derived.first).to eq('.qa:rules:code-merge-request-allowed-to-fail')
-            next
-          end
-
-          expect(derived).to eq(base)
-        end
-      end
-    end
-  end
-
   describe 'start-as-if-foss' do
     let(:base_rules) { config.dig('.as-if-foss:rules:start-as-if-foss', 'rules') }
 
@@ -138,10 +113,10 @@ RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', feature_category: :tooling do
       Dir.glob('{.git,.lefthook,.ruby-lsp}/**/*') +
       Dir.glob('{file_hooks,log}/**/*') +
       Dir.glob('{metrics_server,sidekiq_cluster}/*') +
-      Dir.glob('{{,ee/}spec/fixtures,tmp}/**/*', File::FNM_DOTMATCH) +
+      Dir.glob('{spec/fixtures,tmp}/**/*', File::FNM_DOTMATCH) +
       Dir.glob('*.md') +
       Dir.glob('changelogs/*') +
-      Dir.glob('doc/.{markdownlint,vale}/**/*', File::FNM_DOTMATCH) +
+      Dir.glob('doc/.{markdownlint,vale}/**/*') +
       Dir.glob('keeps/**/*') +
       Dir.glob('node_modules/**/*', File::FNM_DOTMATCH) +
       Dir.glob('patches/*') +
@@ -173,7 +148,6 @@ RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', feature_category: :tooling do
       # Ignore EE-only patterns list when in FOSS context
       relevant_patterns = foss_context ? patterns.reject { |pattern| pattern =~ %r|^{?ee/| } : patterns
       next if relevant_patterns.empty?
-      next if foss_context && name == '.custom-roles-patterns'
 
       PatternsList.new(name, relevant_patterns)
     end

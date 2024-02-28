@@ -216,12 +216,17 @@ RSpec.configure do |config|
     # This includes the first try, i.e. tests will be run 2 times before failing.
     config.default_retry_count = ENV.fetch('RETRIES', 1).to_i + 1
 
+    # Do not retry controller tests because rspec-retry cannot properly
+    # reset the controller which may contain data from last attempt. See
+    # https://gitlab.com/gitlab-org/gitlab/-/merge_requests/73360
+    config.prepend_before(:each, type: :controller) do |example|
+      example.metadata[:retry] = 1
+    end
+
     # Gradually stop using rspec-retry
     # See https://gitlab.com/gitlab-org/gitlab/-/issues/438388
     %i[
-      bin channels commands components config contracts controller db
-      dependencies dot_gitlab_ci experiments finders
-      graphql haml_lint helpers initializers keeps lib mailers metrics_server
+      lib mailers metrics_server
       migrations models policies presenters rack_servers requests
       routing rubocop scripts serializers services sidekiq sidekiq_cluster
       spam support_specs tasks tooling uploaders validators views workers
@@ -331,14 +336,13 @@ RSpec.configure do |config|
       # Postgres is the primary data source, and ClickHouse only when enabled in certain cases.
       stub_feature_flags(clickhouse_data_collection: false)
 
+      # This is going to be removed with https://gitlab.com/gitlab-org/gitlab/-/issues/432866
+      stub_feature_flags(redis_hll_property_name_tracking: false)
+
       # The code under this flag will be removed soon
       # We are temporarily keeping it in place while we confirm some assumptions
       # https://gitlab.com/gitlab-org/gitlab/-/issues/440667
       stub_feature_flags(ci_text_interpolation: false)
-
-      # The Vue version of the merge request list app is missing a lot of information
-      # disabling this for now whilst we work on it across multiple merge requests
-      stub_feature_flags(vue_merge_request_list: false)
     else
       unstub_all_feature_flags
     end
@@ -540,18 +544,18 @@ end
 
 Rack::Test::UploadedFile.prepend(TouchRackUploadedFile)
 
-# Inject middleware to enable ActiveSupport::Notifications for Redis commands
+# Monkey-patch to enable ActiveSupport::Notifications for Redis commands
 module RedisCommands
   module Instrumentation
-    def call(command, redis_config)
-      ActiveSupport::Notifications.instrument('redis.process_commands', commands: command) do
-        super(command, redis_config)
+    def process(commands, &block)
+      ActiveSupport::Notifications.instrument('redis.process_commands', commands: commands) do
+        super(commands, &block)
       end
     end
   end
 end
 
-RedisClient.register(RedisCommands::Instrumentation)
+Redis::Client.prepend(RedisCommands::Instrumentation)
 
 module UsersInternalAllowExclusiveLease
   extend ActiveSupport::Concern

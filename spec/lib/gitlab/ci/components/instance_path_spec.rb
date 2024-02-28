@@ -6,9 +6,8 @@ RSpec.describe Gitlab::Ci::Components::InstancePath, feature_category: :pipeline
   let_it_be(:user) { create(:user) }
 
   let(:path) { described_class.new(address: address) }
-  let(:settings) { GitlabSettings::Options.build({ 'component_fqdn' => component_fqdn }) }
-  let(:component_fqdn) { 'acme.com' }
-  let(:fqdn_prefix) { "#{component_fqdn}/" }
+  let(:settings) { GitlabSettings::Options.build({ 'component_fqdn' => current_host }) }
+  let(:current_host) { 'acme.com/' }
 
   before do
     allow(::Settings).to receive(:gitlab_ci).and_return(settings)
@@ -56,6 +55,7 @@ RSpec.describe Gitlab::Ci::Components::InstancePath, feature_category: :pipeline
             result = path.fetch_content!(current_user: user)
             expect(result.content).to eq(file_content)
             expect(result.path).to eq(file_path)
+            expect(path.host).to eq(current_host)
             expect(path.project).to eq(project)
             expect(path.sha).to eq(project.commit('master').id)
           end
@@ -138,6 +138,7 @@ RSpec.describe Gitlab::Ci::Components::InstancePath, feature_category: :pipeline
           result = path.fetch_content!(current_user: user)
           expect(result.content).to eq('image: alpine_2')
           expect(result.path).to eq('templates/secret-detection.yml')
+          expect(path.host).to eq(current_host)
           expect(path.project).to eq(project)
           expect(path.sha).to eq(latest_sha)
         end
@@ -155,6 +156,7 @@ RSpec.describe Gitlab::Ci::Components::InstancePath, feature_category: :pipeline
             result = path.fetch_content!(current_user: user)
             expect(result.content).to eq('image: alpine_2')
             expect(result.path).to eq('templates/secret-detection.yml')
+            expect(path.host).to eq(current_host)
             expect(path.project).to eq(project)
             expect(path.sha).to eq(latest_sha)
           end
@@ -166,6 +168,7 @@ RSpec.describe Gitlab::Ci::Components::InstancePath, feature_category: :pipeline
 
         it 'returns nil', :aggregate_failures do
           expect(path.fetch_content!(current_user: user)).to be_nil
+          expect(path.host).to eq(current_host)
           expect(path.project).to eq(project)
           expect(path.sha).to be_nil
         end
@@ -173,103 +176,17 @@ RSpec.describe Gitlab::Ci::Components::InstancePath, feature_category: :pipeline
 
       context 'when current GitLab instance is installed on a relative URL' do
         let(:address) { "acme.com/gitlab/#{project_path}/secret-detection@#{version}" }
-        let(:component_fqdn) { 'acme.com/gitlab' }
+        let(:current_host) { 'acme.com/gitlab/' }
 
         it 'fetches the component content', :aggregate_failures do
           result = path.fetch_content!(current_user: user)
           expect(result.content).to eq('image: alpine_1')
           expect(result.path).to eq('templates/secret-detection.yml')
+          expect(path.host).to eq(current_host)
           expect(path.project).to eq(project)
           expect(path.sha).to eq(project.commit('master').id)
         end
       end
-
-      describe '#sha' do
-        let_it_be(:version) { '0.1.0' }
-        let_it_be(:catalog_resource) { create(:ci_catalog_resource, :published, project: project) }
-        let_it_be(:commit) { project.repository.commit }
-        let_it_be(:tag) { project.repository.add_tag(user, version, commit.id) }
-
-        before_all do
-          project.add_maintainer(user)
-          project.repository.rm_tag(user, version)
-          project.repository.add_tag(user, version, commit.id)
-        end
-
-        context 'when project has a release' do
-          context 'when version match' do
-            let_it_be(:release) do
-              create(
-                :release, :with_catalog_resource_version,
-                project: project, tag: version, author: user, sha: commit.id
-              )
-            end
-
-            it 'returns the release sha' do
-              result = path.fetch_content!(current_user: user)
-
-              expect(path.sha).to eq(release.sha)
-
-              expect(result.content).to eq('image: alpine_1')
-              expect(result.path).to eq('templates/secret-detection.yml')
-              expect(path.project).to eq(project)
-            end
-          end
-
-          context 'when version does not match' do
-            let_it_be(:release) do
-              create(
-                :release, :with_catalog_resource_version,
-                project: project, tag: '0.2.0', author: user, sha: commit.id
-              )
-            end
-
-            it 'returns project commit sha' do
-              result = path.fetch_content!(current_user: user)
-
-              expect(path.sha).to eq(project.commit(version).id)
-
-              expect(result.content).to eq('image: alpine_1')
-              expect(result.path).to eq('templates/secret-detection.yml')
-              expect(path.project).to eq(project)
-            end
-          end
-        end
-
-        context 'when project does not have any releases' do
-          it 'returns project commit sha' do
-            result = path.fetch_content!(current_user: user)
-
-            expect(path.sha).to eq(project.commit(version).id)
-
-            expect(result.content).to eq('image: alpine_1')
-            expect(result.path).to eq('templates/secret-detection.yml')
-            expect(path.project).to eq(project)
-          end
-        end
-      end
     end
-  end
-
-  describe '.match?' do
-    subject(:match) { described_class.match?(address) }
-
-    context 'when address is a valid path' do
-      let(:address) { "#{fqdn_prefix}group/project@master" }
-
-      it { is_expected.to be_truthy }
-    end
-
-    context 'when address is an invalid path' do
-      let(:address) { 'group/project@master' }
-
-      it { is_expected.to be_falsey }
-    end
-  end
-
-  describe '.fqdn_prefix' do
-    subject(:fqdn_prefix) { described_class.fqdn_prefix }
-
-    it { is_expected.to eq("#{component_fqdn}/") }
   end
 end

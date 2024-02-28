@@ -90,7 +90,6 @@ class User < MainClusterwide::ApplicationRecord
   attribute :preferred_language, default: -> { Gitlab::CurrentSettings.default_preferred_language }
   attribute :theme_id, default: -> { gitlab_config.default_theme }
   attribute :color_scheme_id, default: -> { Gitlab::CurrentSettings.default_syntax_highlighting_theme }
-  attribute :color_mode_id, default: -> { Gitlab::ColorModes::APPLICATION_DEFAULT }
 
   attr_encrypted :otp_secret,
     key: Gitlab::Application.secrets.otp_key_base,
@@ -169,8 +168,6 @@ class User < MainClusterwide::ApplicationRecord
 
   has_many :emails
   has_many :personal_access_tokens, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
-  has_many :expiring_soon_and_unnotified_personal_access_tokens, -> { expiring_and_not_notified_without_impersonation }, class_name: 'PersonalAccessToken'
-
   has_many :identities, dependent: :destroy, autosave: true # rubocop:disable Cop/ActiveRecordDependent
   has_many :webauthn_registrations
   has_many :chat_names, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
@@ -183,7 +180,7 @@ class User < MainClusterwide::ApplicationRecord
   has_many :followees, through: :followed_users
 
   has_many :following_users, foreign_key: :followee_id, class_name: 'Users::UserFollowUser'
-  has_many :followers, -> { active }, through: :following_users
+  has_many :followers, through: :following_users
 
   # Namespaces
   has_many :members
@@ -338,8 +335,7 @@ class User < MainClusterwide::ApplicationRecord
 
   validates :theme_id, allow_nil: true, inclusion: { in: Gitlab::Themes.valid_ids,
                                                      message: ->(*) { _("%{placeholder} is not a valid theme") % { placeholder: '%{value}' } } }
-  validates :color_mode_id, allow_nil: true, inclusion: { in: Gitlab::ColorModes.valid_ids,
-                                                          message: ->(*) { _("%{placeholder} is not a valid color mode") % { placeholder: '%{value}' } } }
+
   validates :color_scheme_id, allow_nil: true, inclusion: { in: Gitlab::ColorSchemes.valid_ids,
                                                             message: ->(*) { _("%{placeholder} is not a valid color scheme") % { placeholder: '%{value}' } } }
   validates :hide_no_ssh_key, allow_nil: false, inclusion: { in: [true, false] }
@@ -356,8 +352,6 @@ class User < MainClusterwide::ApplicationRecord
   before_save :skip_reconfirmation!, if: ->(user) { user.email_changed? && user.read_only_attribute?(:email) }
   before_save :check_for_verified_email, if: ->(user) { user.email_changed? && !user.new_record? }
   before_save :ensure_namespace_correct # in case validation is skipped
-  before_save :set_color_mode_id, if: :theme_id_changed?
-  before_save :set_theme_id, if: :color_mode_id_changed?
   after_update :username_changed_hook, if: :saved_change_to_username?
   after_destroy :post_destroy_hook
   after_destroy :remove_key_cache
@@ -621,12 +615,6 @@ class User < MainClusterwide::ApplicationRecord
         .where('keys.user_id = users.id')
         .expiring_soon_and_not_notified)
   end
-
-  scope :with_personal_access_tokens_expiring_soon_and_ids, ->(ids) do
-    where(id: ids)
-    .includes(:expiring_soon_and_unnotified_personal_access_tokens)
-  end
-
   scope :order_recent_sign_in, -> { reorder(arel_table[:current_sign_in_at].desc.nulls_last) }
   scope :order_oldest_sign_in, -> { reorder(arel_table[:current_sign_in_at].asc.nulls_last) }
   scope :order_recent_last_activity, -> { reorder(arel_table[:last_activity_on].desc.nulls_last, arel_table[:id].asc) }
@@ -658,6 +646,10 @@ class User < MainClusterwide::ApplicationRecord
   end
 
   strip_attributes! :name
+
+  def user_belongs_to_organization?(organization)
+    organization_users.exists?(organization: organization)
+  end
 
   def preferred_language
     read_attribute('preferred_language').presence || Gitlab::CurrentSettings.default_preferred_language
@@ -1398,24 +1390,6 @@ class User < MainClusterwide::ApplicationRecord
     read_attribute(:last_name) || begin
       name.split(' ').drop(1).join(' ') unless name.blank?
     end
-  end
-
-  def set_color_mode_id
-    self.color_mode_id = if theme_id == 11
-                           Gitlab::ColorModes::APPLICATION_DARK
-                         else
-                           Gitlab::ColorModes::APPLICATION_DEFAULT
-                         end
-  end
-
-  def set_theme_id
-    self.theme_id = 11 if color_mode_id == Gitlab::ColorModes::APPLICATION_DARK
-  end
-
-  def color_mode_id
-    return Gitlab::ColorModes::APPLICATION_DARK if theme_id == 11
-
-    read_attribute(:color_mode_id)
   end
 
   def projects_limit_left

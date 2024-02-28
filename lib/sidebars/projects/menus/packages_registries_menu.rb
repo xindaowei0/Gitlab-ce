@@ -12,6 +12,7 @@ module Sidebars
           add_item(harbor_registry_menu_item)
           add_item(model_experiments_menu_item)
           add_item(model_registry_menu_item)
+          add_item(ai_agents_menu_item)
           true
         end
 
@@ -118,6 +119,20 @@ module Sidebars
           )
         end
 
+        def ai_agents_menu_item
+          unless ai_agents_enabled?
+            return ::Sidebars::NilMenuItem.new(item_id: :ai_agents)
+          end
+
+          ::Sidebars::MenuItem.new(
+            title: s_('AIAgents|AI Agents'),
+            link: project_ml_agents_path(context.project),
+            super_sidebar_parent: Sidebars::Projects::SuperSidebarMenus::DeployMenu,
+            active_routes: { controller: %w[projects/ml/agents] },
+            item_id: :ai_agents
+          )
+        end
+
         def packages_registry_disabled?
           !::Gitlab.config.packages.enabled ||
             !can?(context.current_user, :read_package, context.project&.packages_policy_subject)
@@ -126,6 +141,11 @@ module Sidebars
         def container_registry_unavailable?
           !::Gitlab.config.registry.enabled ||
             !can?(context.current_user, :read_container_image, context.project)
+        end
+
+        def ai_agents_enabled?
+          Feature.enabled?(:agent_registry_nav, context.project) &&
+            can?(context.current_user, :read_ai_agents, context.project)
         end
       end
     end

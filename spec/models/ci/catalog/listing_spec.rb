@@ -6,21 +6,12 @@ RSpec.describe Ci::Catalog::Listing, feature_category: :pipeline_composition do
   let_it_be(:user) { create(:user) }
   let_it_be(:namespace) { create(:group) }
   let_it_be(:public_namespace_project) do
-    create(:project, :public, namespace: namespace, name: 'A public namespace project', star_count: 10)
+    create(:project, :public, namespace: namespace, name: 'A public namespace project')
   end
 
-  let_it_be(:public_project) do
-    create(:project, :public, name: 'B public test project', star_count: 20)
-  end
-
-  let_it_be(:namespace_project_a) do
-    create(:project, namespace: namespace, name: 'Test namespace project', star_count: 30)
-  end
-
-  let_it_be(:namespace_project_b) do
-    create(:project, namespace: namespace, name: 'X namespace Project', star_count: 40)
-  end
-
+  let_it_be(:public_project) { create(:project, :public, name: 'B public test project') }
+  let_it_be(:namespace_project_a) { create(:project, namespace: namespace, name: 'Test namespace project') }
+  let_it_be(:namespace_project_b) { create(:project, namespace: namespace, name: 'X namespace Project') }
   let_it_be(:project_noaccess) { create(:project, namespace: namespace, name: 'Project with no access') }
   let_it_be(:internal_project) { create(:project, :internal, name: 'Internal project') }
 
@@ -103,14 +94,6 @@ RSpec.describe Ci::Catalog::Listing, feature_category: :pipeline_composition do
         internal_resource.update!(created_at: tomorrow + 1)
       end
 
-      context 'when there is no sort parameter' do
-        let_it_be(:sort) { nil }
-
-        it 'contains catalog resources sorted by star_count descending' do
-          is_expected.to eq([private_namespace_resource, public_resource_b, public_resource_a, internal_resource])
-        end
-      end
-
       context 'when the sort is created_at ascending' do
         let_it_be(:sort) { :created_at_asc }
 
@@ -156,14 +139,6 @@ RSpec.describe Ci::Catalog::Listing, feature_category: :pipeline_composition do
 
         it 'contains catalog resources sorted by latest_released_at descending with nulls last' do
           is_expected.to eq([private_namespace_resource, public_resource_b, public_resource_a, internal_resource])
-        end
-      end
-
-      context 'when the sort is star_count ascending' do
-        let_it_be(:sort) { :star_count_asc }
-
-        it 'contains catalog resource sorted by star_count ascending' do
-          is_expected.to eq([internal_resource, public_resource_a, public_resource_b, private_namespace_resource])
         end
       end
     end

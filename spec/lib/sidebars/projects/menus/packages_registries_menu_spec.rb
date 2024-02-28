@@ -39,7 +39,7 @@ RSpec.describe Sidebars::Projects::Menus::PackagesRegistriesMenu, feature_catego
     before do
       stub_container_registry_config(enabled: registry_enabled)
       stub_config(packages: { enabled: packages_enabled })
-      stub_feature_flags(ml_experiment_tracking: false, model_registry: false)
+      stub_feature_flags(ml_experiment_tracking: false, model_registry: false, agent_registry: false)
     end
 
     context 'when Packages Registry is visible' do
@@ -216,6 +216,33 @@ RSpec.describe Sidebars::Projects::Menus::PackagesRegistriesMenu, feature_catego
 
       context 'when user can not read model registry' do
         let(:model_registry_enabled) { false }
+
+        it 'does not show the menu item' do
+          is_expected.to be_nil
+        end
+      end
+    end
+
+    describe 'AI Agents' do
+      let(:item_id) { :ai_agents }
+
+      before do
+        allow(Ability).to receive(:allowed?).and_call_original
+        allow(Ability).to receive(:allowed?)
+                            .with(user, :read_ai_agents, project)
+                            .and_return(ai_agents_enabled)
+      end
+
+      context 'when user can read AI agents' do
+        let(:ai_agents_enabled) { true }
+
+        it 'shows the menu item' do
+          is_expected.not_to be_nil
+        end
+      end
+
+      context 'when user can not read AI agents' do
+        let(:ai_agents_enabled) { false }
 
         it 'does not show the menu item' do
           is_expected.to be_nil

@@ -8,12 +8,34 @@ info: Any user with at least the Maintainer role can merge updates to this conte
 
 [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/117296) in GitLab 15.11.
 
+## Features
+
+- Async execution of the long running API requests
+  - GraphQL Action starts the request
+  - Background workers execute
+  - GraphQL subscriptions deliver results back in real time
+- Abstraction for
+  - Google Vertex AI
+  - Anthropic
+- Rate Limiting
+- Circuit Breaker
+- Multi-Level feature flags
+- License checks on group level
+- Snowplow execution tracking
+- Tracking of Token Spent on Prometheus
+- Configuration for Moderation check of inputs
+- Automatic Markdown Rendering of responses
+- Centralised Group Level settings for experiment and 3rd party
+- Experimental API endpoints for exploration of AI APIs by GitLab team members without the need for credentials
+  - Google Vertex AI
+  - Anthropic
+
 ## Feature flags
 
 Apply the following feature flags to any AI feature work:
 
-- A general flag (`ai_duo_chat_switch`) that applies to all GitLab Duo Chat features. It's enabled by default.
-- A general flag (`ai_global_switch`) that applies to all other AI features. It's enabled by default.
+- A general flag (`ai_duo_chat_switch`) that applies to all GitLab Duo Chat features.
+- A general flag (`ai_global_switch`) that applies to all other AI features.
 - A flag specific to that feature. The feature flag name [must be different](../feature_flags/index.md#feature-flags-for-licensed-features) than the licensed feature name.
 
 See the [feature flag tracker epic](https://gitlab.com/groups/gitlab-org/-/epics/10524) for the list of all feature flags and how to use them.
@@ -33,51 +55,33 @@ See [below](#test-ai-features-with-ai-gateway-locally)
 
 ## Test SaaS-only AI features locally
 
-**Automated setup**
-
-Replace`<test-group-name>` with the group name you want to enable GitLab Duo features.
-If the group doesn't exist, it creates a new one.
-You might need to re-run the script multiple times,
-it will print useful error messages with links to the docs on how to resolve the error.
+**One-line setup**
 
 ```shell
-GITLAB_SIMULATE_SAAS=1 RAILS_ENV=development bundle exec rake 'gitlab:duo:setup[<test-group-name>]'
+# Replace the <test-group-name> by the group name you want to enable GitLab Duo features. If the group doesn't exist, it creates a new one.
+RAILS_ENV=development bundle exec rake gitlab:duo:setup['<test-group-name>']
 ```
 
 **Manual way**
 
-1. Ensure you have followed [the process to obtain an EE license](https://handbook.gitlab.com/handbook/developer-onboarding/#working-on-gitlab-ee-developer-licenses) for your local instance and you applied Ultimate license.
-   1. To verify that the license is applied go to **Admin Area** > **Subscription** and check the subscription plan.
-1. Allow use of EE features for your instance.
-   1. Go to **Admin Area** > **Settings** > **General** -> **Account and limit**
-   1. Enable **Allow use of licensed EE features**
-1. Simulate the GDK to [simulate SaaS](../ee_features.md#simulate-a-saas-instance).
-1. Ensure the group you want to test has an Ultimate license.
-   1. Go to **Admin Area** > **Overview** > **Groups**
-   1. Select **Edit** for your chosen group.
-   1. Go to **Permissions and group features**
-   1. Choose *Ultimate* from the **Plan** list.
-1. Enable `Experiment & Beta features` for your group.
+1. Enable the required general feature flags:
+
+   ```ruby
+   Feature.enable(:ai_duo_chat_switch, type: :ops)
+   Feature.enable(:ai_global_switch, type: :ops)
+   ```
+
+1. Ensure you have followed [the process to obtain an EE license](https://handbook.gitlab.com/handbook/developer-onboarding/#working-on-gitlab-ee-developer-licenses) for your local instance and you applied this license.
+1. Simulate the GDK to [simulate SaaS](../ee_features.md#simulate-a-saas-instance) and ensure the group you want to test has an Ultimate license
+1. Enable `Experiment & Beta features`
    1. Go to the group with the Ultimate license
    1. **Group Settings** > **General** -> **Permissions and group features**
    1. Enable **Experiment & Beta features**
 1. Enable the specific feature flag for the feature you want to test
 1. You can use Rake task `rake gitlab:duo:enable_feature_flags` to enable all feature flags that are assigned to group AI Framework
-1. Setup [AI Gateway](#test-ai-features-with-ai-gateway-locally)
-
-### Temporary workaround to avoid AI Gateway setup
-
-NOTE:
-You need to setup AI Gateway since GitLab 16.8.
-It's a recommended way to test AI features. Sending requests directly to LLMs could lead to unnoticed bugs.
-Use this workaround with caution.
-
-To setup direct requests to LLMs you have to:
-
-1. Disable a feature flag `gitlab_duo_chat_requests_to_ai_gateway`.
 1. Set the required access token. To receive an access token:
    1. For Vertex, follow the [instructions below](#configure-gcp-vertex-access).
-   1. For Anthropic, create [an access request](https://gitlab.com/gitlab-com/team-member-epics/access-requests/-/issues/new).
+   1. For Anthropic, create an access request
 
 ### Configure GCP Vertex access
 
@@ -108,14 +112,9 @@ Gitlab::CurrentSettings.update!(anthropic_api_key: <insert API key>)
 
 ### Embeddings database
 
-Embeddings are generated through the [VertexAI text embeddings API](https://cloud.google.com/vertex-ai/docs/generative-ai/embeddings/get-text-embeddings).
-
-Embeddings for GitLab documentation are updated based on the latest changes
-Monday through Friday at 05:00 UTC when the
-[embeddings cron job](https://gitlab.com/gitlab-org/gitlab/-/blob/6742f6bd3970c56a9d5bcd31e3d3dff180c97088/config/initializers/1_settings.rb#L817) runs.
-
-The sections below explain how to populate embeddings in the DB or extract
-embeddings to be used in specs.
+Embeddings are generated through the [VertexAI text embeddings API](https://cloud.google.com/vertex-ai/docs/generative-ai/embeddings/get-text-embeddings). The sections
+below explain how to populate embeddings in the DB or extract embeddings to be
+used in specs.
 
 #### Set up
 
@@ -217,7 +216,7 @@ Therefore, a different setup is required from the [SaaS-only AI features](#test-
        - To test Self Managed instances, follow [Cloud Activation steps](../../administration/license.md#activate-gitlab-ee) using the cloud activation code you received earlier.
        - To test SaaS, follow [Activate GitLab Enterprise license](https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/index.md#use-gitlab-enterprise-features) with your license file.
    1. Export these environment variables in the same terminal session with `gdk start`:
-      - Note that you can also configure your terminal always export the environment variables (e.g. adding the exports to `~/.bash_profile` or `~/.zshrc`).
+      - Note that you can also configure your terminal always export the environment variables (e.g. adding the exports to `~/.bash_profile` or `~/.zshrc`). 
 
       ```shell
       export AI_GATEWAY_URL=http://0.0.0.0:5052 # URL to the local AI Gateway instance

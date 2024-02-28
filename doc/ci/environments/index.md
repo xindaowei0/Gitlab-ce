@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 Environments describe where code is deployed.
 
@@ -36,14 +36,14 @@ There are a few ways to view a list of environments for a given project:
   ![Number of Environments](img/environments_project_home.png "Incremental counter of available Environments")
 
 - On the left sidebar, select **Operate > Environments**.
-  The environments are displayed.
+   The environments are displayed.
 
-  ![Environments list](img/environments_list_v14_8.png)
+   ![Environments list](img/environments_list_v14_8.png)
 
 - To view a list of deployments for an environment, select the environment name,
-  for example, `staging`.
+   for example, `staging`.
 
-  ![Deployments list](img/deployments_list.png)
+   ![Deployments list](img/deployments_list.png)
 
 Deployments show up in this list only after a deployment job has created them.
 
@@ -766,7 +766,7 @@ to get alerts when there are critical issues that need immediate attention.
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/214634) in GitLab 13.4.
 
@@ -786,7 +786,7 @@ deployment tab from the environment page and select which deployment to roll bac
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/35404) in GitLab 13.7.
 

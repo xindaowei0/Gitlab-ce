@@ -99,9 +99,7 @@ export default {
         return participantsQueries[this.issuableType].query;
       },
       skip() {
-        return (
-          Boolean(participantsQueries[this.issuableType].skipQuery) || !this.isEditing || !this.iid
-        );
+        return Boolean(participantsQueries[this.issuableType].skipQuery) || !this.isEditing;
       },
       variables() {
         return {

@@ -2,7 +2,7 @@
 query getOrganizationGroups(
   $id: OrganizationsOrganizationID!
   $search: String
-  $sort: String
+  $sort: OrganizationGroupSort
   $first: Int
   $last: Int
   $before: String
@@ -31,9 +31,6 @@ query getOrganizationGroups(
         projectsCount
         groupMembersCount
         visibility
-        maxAccessLevel {
-          integerValue
-        }
       }
       pageInfo {
         ...PageInfo

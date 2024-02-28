@@ -9,7 +9,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 Use CI/CD to generate your application.
 
@@ -27,4 +27,4 @@ Use CI/CD to generate your application.
 - [ChatOps](../ci/chatops/index.md)
 - [Mobile DevOps](../ci/mobile_devops.md)
 - [External repository integrations](../ci/ci_cd_for_external_repos/index.md)
-- [Debugging and troubleshooting](../ci/debugging.md)
+- [Troubleshooting](../ci/troubleshooting.md)

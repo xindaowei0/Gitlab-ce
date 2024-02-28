@@ -23,7 +23,6 @@ provide the following information to your account team:
 - Email addresses of the users who are responsible to complete the onboarding and create your
   GitLab Dedicated instance.
 - Whether you want to [bring your own encryption keys (BYOK)](#encrypted-data-at-rest-byok). If so, GitLab provides an AWS account ID, which is necessary to enable BYOK.
-- Whether you want to use Geo migration for inbound migration of your Dedicated instance.
 
 If you've been granted access to Switchboard, you will receive an email invitation with temporary
 credentials to sign in.
@@ -226,18 +225,6 @@ Consider the following notes:
   This option needs to be agreed with the assigned Customer Success Manager at least one week in advance.
 - The scheduled weekly maintenance window is different from
   [emergency maintenance](#emergency-maintenance).
-
-#### GitLab release rollout schedule
-
-GitLab Dedicated tenant instances are upgraded to the minor GitLab release using the following schedule.
-
-Where **T** is the date of a [minor GitLab release](../../policy/maintenance.md) `N`. GitLab Dedicated instances are upgraded to the `N-1` release as follows:
-
-1. At T+5 calendar days: Tenant instances in the `EMEA` and `AMER Option 1` maintenance window are upgraded.
-1. At T+6 calendar days: Tenant instances in the `APAC` maintenance window are upgraded.
-1. At T+10 calendar days: Tenant instances in the `AMER Option 2` maintenance window are upgraded.
-
-For example, GitLab 16.9 released on 2024-02-15. Therefore, tenant instances in the `EMEA` and `AMER Option 1` maintenance window are upgraded on 2024-04-20.
 
 #### Emergency maintenance
 
