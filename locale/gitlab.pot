@@ -23416,10 +23416,10 @@ msgstr ""
 msgid "GoogleArtifactRegistry|Virtual size"
 msgstr ""
 
-msgid "GoogleCloudPlatformService|Connect Google Cloud Artifact Registry to GitLab."
+msgid "GoogleCloudPlatformService|%{link_start}Explore Google Cloud integration with GitLab%{link_end}, for CI/CD and more."
 msgstr ""
 
-msgid "GoogleCloudPlatformService|Connect Google Cloud Workload Identity Federation to GitLab."
+msgid "GoogleCloudPlatformService|Connect Google Cloud Artifact Registry to GitLab."
 msgstr ""
 
 msgid "GoogleCloudPlatformService|Google Cloud Artifact Registry"
@@ -23444,6 +23444,12 @@ msgid "GoogleCloudPlatformService|ID of the Workload Identity Pool provider."
 msgstr ""
 
 msgid "GoogleCloudPlatformService|ID of the Workload Identity Pool."
+msgstr ""
+
+msgid "GoogleCloudPlatformService|Manage permissions for Google Cloud resources with Identity and Access Management (IAM)."
+msgstr ""
+
+msgid "GoogleCloudPlatformService|Manage permissions for Google Cloud resources with Identity and Access Management (IAM). Simplify and secure your usage, without the need to manage accounts or keys."
 msgstr ""
 
 msgid "GoogleCloudPlatformService|Project number of the Workload Identity Pool."
