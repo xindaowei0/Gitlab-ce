@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 **Status:** Beta
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/117695) as an [Experiment](../policy/experiment-beta-support.md#experiment) for SaaS in GitLab 16.0.
@@ -181,12 +181,8 @@ Learn about [data usage when using GitLab Duo Chat](ai_features.md#data-usage).
 
 Prerequisites:
 
-- You have GitLab version 16.8 or later.
+- You are using GitLab version 16.8 or later.
 - The Premium or Ultimate license is activated in your GitLab instance by using [cloud licensing](https://about.gitlab.com/pricing/licensing-faq/cloud-licensing/).
-- Your firewalls and HTTP proxy servers allow outbound connections
-  to `cloud.gitlab.com`. To use an HTTP proxy, both
-  `gitLab _workhorse` and `gitLab_rails` have the necessary
-  [web proxy environment variables](https://docs.gitlab.com/omnibus/settings/environment-variables.html) set.
 - All of the users in your instance have the latest version of their IDE extension.
 - You are an administrator.
 

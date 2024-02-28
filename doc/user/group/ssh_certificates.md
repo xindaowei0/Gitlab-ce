@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com
+**Offering:** SaaS
 
 Manage Git access to the projects by sharing public Certified Authority (`CA`) files in your organization's top-level group.
 

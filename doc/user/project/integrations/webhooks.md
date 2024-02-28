@@ -9,7 +9,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 [Webhooks](https://en.wikipedia.org/wiki/Webhook) are custom HTTP callbacks
 that you define. They are usually triggered by an
@@ -46,7 +46,7 @@ including:
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 You can configure a group webhook, which is triggered by events
 that occur across all projects in the group and its subgroups. If you configure identical webhooks
@@ -119,14 +119,13 @@ You can set a custom payload template in the webhook configuration. The request 
 with the data for the current event. The template must render as valid JSON.
 
 You can use any field from the [payload of any event](webhook_events.md), such as `{{build_name}}` for a job event and `{{deployable_url}}`
-for a deployment event. To access properties nested in objects, specify the path segments separated with `.`. For example:
+for a deployment event. For example:
 
 Given this custom payload template:
 
 ```json
 {
-  "event": "{{object_kind}}",
-  "project_name": "{{project.name}}"
+  "event": "{{object_kind}}"
 }
 ```
 
@@ -134,8 +133,7 @@ You'll have this request payload that combines the template with a `push` event:
 
 ```json
 {
-  "event": "push",
-  "project_name": "Example"
+  "event": "push"
 }
 ```
 
@@ -371,7 +369,7 @@ You can [review recently triggered webhook payloads](#troubleshooting) in GitLab
 ## Configure webhooks to support mutual TLS
 
 DETAILS:
-**Offering:** Self-managed, GitLab Dedicated
+**Offering:** Self-managed
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/27450) in GitLab 16.9.
 
