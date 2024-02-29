@@ -27,7 +27,6 @@
         - add_page_startup_graphql_call('repository/path_last_commit', { projectPath: @project.full_path, ref: current_ref, path: current_route_path || "" })
 
       = render "archived_notice", project: @project
-      = render_if_exists "projects/marked_for_deletion_notice", project: @project
       = render_if_exists "projects/ancestor_group_marked_for_deletion_notice", project: @project
 
       - view_path = @project.default_view
@@ -40,7 +39,6 @@
     = repository_languages_bar(@project.repository_languages)
 
   = render "archived_notice", project: @project
-  = render_if_exists "projects/marked_for_deletion_notice", project: @project
   = render_if_exists "projects/ancestor_group_marked_for_deletion_notice", project: @project
 
   - view_path = @project.default_view

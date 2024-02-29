@@ -495,6 +495,10 @@ module ProjectsHelper
     configure_oauth_import_message('Bitbucket', help_page_path("integration/bitbucket"))
   end
 
+  def show_pending_deletion_project_banner?(project)
+    false
+  end
+
   def show_inactive_project_deletion_banner?(project)
     return false unless project.present? && project.saved?
     return false unless delete_inactive_projects?

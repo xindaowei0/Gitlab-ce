@@ -100,6 +100,9 @@ export default {
     isGroupPendingRemoval() {
       return this.group.type === ITEM_TYPE.GROUP && this.group.pendingRemoval;
     },
+    isProjectPendingRemoval() {
+      return this.group.type === ITEM_TYPE.PROJECT && this.group.pendingRemoval;
+    },
     visibilityIcon() {
       return VISIBILITY_TYPE_ICON[this.group.visibility];
     },
@@ -260,7 +263,7 @@ export default {
                 </div>
               </gl-popover>
             </template>
-            <user-access-role-badge v-if="group.permission" size="sm" class="gl-mr-3">
+            <user-access-role-badge v-if="group.permission" size="sm" class="gl-mr-2">
               {{ group.permission }}
             </user-access-role-badge>
             <gl-label
@@ -280,8 +283,8 @@ export default {
             </span>
           </div>
         </div>
-        <div v-if="isGroupPendingRemoval">
-          <gl-badge variant="warning">{{ __('pending deletion') }}</gl-badge>
+        <div v-if="isGroupPendingRemoval || isProjectPendingRemoval">
+          <gl-badge variant="warning">{{ __('Pending deletion') }}</gl-badge>
         </div>
         <div
           class="metadata gl-display-flex gl-flex-grow-1 gl-flex-shrink-0 gl-flex-wrap justify-content-md-between"

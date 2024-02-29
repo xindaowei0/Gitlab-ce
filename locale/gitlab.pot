@@ -35933,9 +35933,6 @@ msgstr ""
 msgid "Pending"
 msgstr ""
 
-msgid "Pending Deletion"
-msgstr ""
-
 msgid "Pending comments"
 msgstr ""
 
@@ -58472,9 +58469,6 @@ msgid_plural "approvals"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "archived"
-msgstr ""
-
 msgid "archived:"
 msgstr ""
 
@@ -60127,9 +60121,6 @@ msgid "password"
 msgstr ""
 
 msgid "pending comment"
-msgstr ""
-
-msgid "pending deletion"
 msgstr ""
 
 msgid "personal access token"
