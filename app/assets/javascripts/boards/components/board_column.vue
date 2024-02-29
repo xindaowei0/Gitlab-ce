@@ -28,11 +28,6 @@ export default {
       default: () => [],
     },
   },
-  data() {
-    return {
-      showNewForm: false,
-    };
-  },
   computed: {
     highlighted() {
       return this.highlightedLists.includes(this.list.id);
@@ -51,11 +46,6 @@ export default {
         }
       },
       immediate: true,
-    },
-  },
-  methods: {
-    toggleNewForm() {
-      this.showNewForm = !this.showNewForm;
     },
   },
 };
@@ -80,18 +70,9 @@ export default {
         :list="list"
         :filter-params="filters"
         :board-id="boardId"
-        @toggleNewForm="toggleNewForm"
         @setActiveList="$emit('setActiveList', $event)"
       />
-      <board-list
-        ref="board-list"
-        :board-id="boardId"
-        :list="list"
-        :filter-params="filters"
-        :show-new-form="showNewForm"
-        @toggleNewForm="toggleNewForm"
-        @setFilters="$emit('setFilters', $event)"
-      />
+      <board-list ref="board-list" :board-id="boardId" :list="list" :filter-params="filters" />
     </div>
   </div>
 </template>

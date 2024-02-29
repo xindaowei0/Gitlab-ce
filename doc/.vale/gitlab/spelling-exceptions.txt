@@ -426,7 +426,6 @@ Gzip
 Hackathon
 Haml
 HAProxy
-HAR
 hardcode
 hardcoded
 hardcodes
@@ -1174,7 +1173,6 @@ virtualizing
 Vite
 VMs
 VPCs
-VSCodium
 Vue
 Vuex
 waitlist

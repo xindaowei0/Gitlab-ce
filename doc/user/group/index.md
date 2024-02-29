@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 In GitLab, you use groups to manage one or more related projects at the same time.
 
@@ -165,7 +165,7 @@ In [GitLab 13.6 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/39504),
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/336985) in GitLab 14.2.
 > - Enabled delayed deletion by default and removed the option to delete immediately [on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/393622) and [on self-managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119606) in GitLab 16.0.
@@ -191,7 +191,7 @@ This action deletes the group, its subgroups, projects, and all related resource
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/33257) in GitLab 12.8.
 
@@ -230,11 +230,11 @@ A table displays the member's:
 
 - **Account** name and username.
 - **Source** of their [membership](../project/members/index.md#membership-types).
-  For transparency, GitLab displays all membership sources of group members.
-  Members who have multiple membership sources are displayed and counted as separate members.
-  For example, if a member has been added to the group both directly and through inheritance,
-  the member is displayed twice in the **Members** table, with different sources,
-  and is counted as two individual members of the group.
+   For transparency, GitLab displays all membership sources of group members.
+   Members who have multiple membership sources are displayed and counted as separate members.
+   For example, if a member has been added to the group both directly and through inheritance,
+   the member is displayed twice in the **Members** table, with different sources,
+   and is counted as two individual members of the group.
 - [**Max role**](../project/members/index.md#which-roles-you-can-assign) in the group.
 - **Expiration** date of their group membership.
 - **Activity** related to their account.
@@ -323,8 +323,8 @@ Prerequisites:
 
    - GitLab username, the user is added to the member list.
    - Email address, the user receives an email invitation and is prompted to create an account.
-     If the invitation is not accepted, GitLab sends reminder emails two, five, and ten days later.
-     Unaccepted invites are automatically deleted after 90 days.
+   If the invitation is not accepted, GitLab sends reminder emails two, five, and ten days later.
+   Unaccepted invites are automatically deleted after 90 days.
 
 Members that are not automatically added are displayed on the **Invited** tab.
 This tab includes users who:

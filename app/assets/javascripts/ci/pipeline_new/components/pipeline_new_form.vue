@@ -29,7 +29,6 @@ import createPipelineMutation from '../graphql/mutations/create_pipeline.mutatio
 import ciConfigVariablesQuery from '../graphql/queries/ci_config_variables.graphql';
 import filterVariables from '../utils/filter_variables';
 import RefsDropdown from './refs_dropdown.vue';
-import VariableValuesListbox from './variable_values_listbox.vue';
 
 let pollTimeout;
 export const POLLING_INTERVAL = 2000;
@@ -68,7 +67,6 @@ export default {
     GlSprintf,
     GlLoadingIcon,
     RefsDropdown,
-    VariableValuesListbox,
     CcValidationRequiredAlert: () =>
       import('ee_component/billings/components/cc_validation_required_alert.vue'),
   },
@@ -473,10 +471,12 @@ export default {
             data-testid="pipeline-form-ci-variable-key-field"
             @change="addEmptyVariable(refFullName)"
           />
-          <variable-values-listbox
+          <gl-collapsible-listbox
             v-if="shouldShowValuesDropdown(variable.key)"
             :items="createListItemsFromVariableOptions(variable.key)"
             :selected="variable.value"
+            block
+            fluid-width
             :class="$options.formElementClasses"
             class="gl-flex-grow-1 gl-mr-0!"
             data-testid="pipeline-form-ci-variable-value-dropdown"

@@ -43,7 +43,6 @@ import WorkflowAutoCancelOnNewCommitYaml from './yaml_tests/positive_tests/workf
 import WorkflowRulesAutoCancelOnJobFailureYaml from './yaml_tests/positive_tests/workflow/rules/auto_cancel/on_job_failure.yml';
 import WorkflowRulesAutoCancelOnNewCommitYaml from './yaml_tests/positive_tests/workflow/rules/auto_cancel/on_new_commit.yml';
 import StagesYaml from './yaml_tests/positive_tests/stages.yml';
-import RetryYaml from './yaml_tests/positive_tests/retry.yml';
 
 // YAML NEGATIVE TEST
 import ArtifactsNegativeYaml from './yaml_tests/negative_tests/artifacts.yml';
@@ -75,7 +74,6 @@ import WorkflowAutoCancelOnNewCommitNegativeYaml from './yaml_tests/negative_tes
 import WorkflowRulesAutoCancelOnJobFailureNegativeYaml from './yaml_tests/negative_tests/workflow/rules/auto_cancel/on_job_failure.yml';
 import WorkflowRulesAutoCancelOnNewCommitNegativeYaml from './yaml_tests/negative_tests/workflow/rules/auto_cancel/on_new_commit.yml';
 import StagesNegativeYaml from './yaml_tests/negative_tests/stages.yml';
-import RetryNegativeYaml from './yaml_tests/negative_tests/retry.yml';
 
 const ajv = new Ajv({
   strictTypes: false,
@@ -124,7 +122,6 @@ describe('positive tests', () => {
       WorkflowRulesAutoCancelOnJobFailureYaml,
       WorkflowRulesAutoCancelOnNewCommitYaml,
       StagesYaml,
-      RetryYaml,
     }),
   )('schema validates %s', (_, input) => {
     // We construct a new "JSON" from each main key that is inside a
@@ -175,7 +172,6 @@ describe('negative tests', () => {
       WorkflowRulesAutoCancelOnJobFailureNegativeYaml,
       WorkflowRulesAutoCancelOnNewCommitNegativeYaml,
       StagesNegativeYaml,
-      RetryNegativeYaml,
     }),
   )('schema validates %s', (_, input) => {
     // We construct a new "JSON" from each main key that is inside a

@@ -10,22 +10,15 @@ module Resolvers
              required: false,
              description: 'Search query for group name or group full path.'
 
-    argument :sort, GraphQL::Types::String,
-             required: false,
-             description: "Sort order of results. Format: `<field_name>_<sort_direction>`, " \
-                          "for example: `id_desc` or `name_asc`",
-             default_value: 'name_asc'
-
     private
 
+    # rubocop: disable CodeReuse/ActiveRecord
     def resolve_groups(**args)
       GroupsFinder
-        .new(context[:current_user], finder_params(args))
+        .new(context[:current_user], args)
         .execute
+        .reorder(name: :asc)
     end
-
-    def finder_params(args)
-      args
-    end
+    # rubocop: enable CodeReuse/ActiveRecord
   end
 end

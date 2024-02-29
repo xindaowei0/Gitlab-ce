@@ -44,6 +44,7 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
     push_frontend_feature_flag(:ci_job_failures_in_mr, project)
     push_frontend_feature_flag(:mr_pipelines_graphql, project)
     push_frontend_feature_flag(:notifications_todos_buttons, current_user)
+    push_frontend_feature_flag(:mr_request_changes, current_user)
     push_frontend_feature_flag(:merge_blocked_component, current_user)
     push_frontend_feature_flag(:mention_autocomplete_backend_filtering, project)
     push_frontend_feature_flag(:pinned_file, project)
@@ -148,18 +149,27 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
 
     Gitlab::PollingInterval.set_header(response, interval: 10_000)
 
+    serializer_options = {
+      disable_coverage: true,
+      disable_failed_builds: true,
+      preload: true
+    }
+
+    if Feature.enabled?(:skip_status_preload_in_pipeline_lists, @project, type: :gitlab_com_derisk)
+      serializer_options.merge!(
+        disable_manual_and_scheduled_actions: true,
+        preload_statuses: false,
+        preload_downstream_statuses: false
+      )
+    end
+
     render json: {
       pipelines: PipelineSerializer
         .new(project: @project, current_user: @current_user)
         .with_pagination(request, response)
         .represent(
           @pipelines,
-          disable_coverage: true,
-          disable_failed_builds: true,
-          disable_manual_and_scheduled_actions: true,
-          preload: true,
-          preload_statuses: false,
-          preload_downstream_statuses: false
+          **serializer_options
         ),
       count: {
         all: @pipelines.count

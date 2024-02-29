@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 CI/CD variables are a type of environment variable. You can use them to:
 
@@ -188,7 +188,7 @@ are recursively inherited.
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** Self-managed, GitLab Dedicated
+**Offering:** Self-managed
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/14108) in GitLab 13.0.
 > - [Feature flag removed](https://gitlab.com/gitlab-org/gitlab/-/issues/299879) in GitLab 13.11.
@@ -957,7 +957,7 @@ so you should only use the variable in GitLab itself.
 
 ## Known issues and workarounds
 
-These are some known issues with CI/CD variables, and where applicable, known workarounds.
+These are some know issues with CI/CD variables, and where applicable, known workarounds.
 
 ### "argument list too long"
 

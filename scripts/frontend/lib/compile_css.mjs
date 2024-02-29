@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { env } from 'node:process';
 import { compile, Logger } from 'sass';
 import glob from 'glob';
 /* eslint-disable import/extensions */
@@ -171,11 +172,6 @@ export async function compileAllStyles({ shouldWatch = false }) {
   const sassCompilerOptions = {
     loadPaths: resolveLoadPaths(),
     logger: Logger.silent,
-    // For now we compress CSS directly with SASS if we do not watch
-    // We probably want to change this later if there are more
-    // post-processing steps, because we would compress
-    // _after_ things like auto-prefixer, etc. happened
-    style: shouldWatch ? 'expanded' : 'compressed',
   };
 
   let fileWatcher = null;
@@ -222,7 +218,14 @@ export async function compileAllStyles({ shouldWatch = false }) {
   return fileWatcher;
 }
 
+function shouldUseNewPipeline() {
+  return /^(true|t|yes|y|1|on)$/i.test(`${env.USE_NEW_CSS_PIPELINE}`);
+}
+
 export function viteCSSCompilerPlugin({ shouldWatch = true }) {
+  if (!shouldUseNewPipeline()) {
+    return null;
+  }
   let fileWatcher = null;
   return {
     name: 'gitlab-css-compiler',
@@ -236,6 +239,9 @@ export function viteCSSCompilerPlugin({ shouldWatch = true }) {
 }
 
 export function simplePluginForNodemon({ shouldWatch = true }) {
+  if (!shouldUseNewPipeline()) {
+    return null;
+  }
   let fileWatcher = null;
   return {
     async start() {

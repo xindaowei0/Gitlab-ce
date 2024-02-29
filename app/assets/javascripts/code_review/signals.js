@@ -46,8 +46,6 @@ async function observeMergeRequestFinishingPreparation({ apollo, signaler }) {
           preparationSubscriber.unsubscribe();
         }
       });
-    } else if (window.gon?.features?.mergeRequestDiffGeneratedSubscription) {
-      signaler.$emit(EVT_MR_DIFF_GENERATED, currentStatus.data.project.mergeRequest);
     }
   }
 }
@@ -55,7 +53,7 @@ async function observeMergeRequestFinishingPreparation({ apollo, signaler }) {
 function observeMergeRequestDiffGenerated({ apollo, signaler }) {
   const tabCount = document.querySelector('.js-changes-tab-count');
 
-  if (!tabCount || tabCount?.textContent !== '-') return;
+  if (!tabCount) return;
 
   const susbription = apollo.subscribe({
     query: diffGeneratedSubscription,
@@ -64,10 +62,9 @@ function observeMergeRequestDiffGenerated({ apollo, signaler }) {
     },
   });
 
-  const subscriber = susbription.subscribe(({ data: { mergeRequestDiffGenerated } }) => {
+  susbription.subscribe(({ data: { mergeRequestDiffGenerated } }) => {
     if (mergeRequestDiffGenerated) {
       signaler.$emit(EVT_MR_DIFF_GENERATED, mergeRequestDiffGenerated);
-      subscriber.unsubscribe();
     }
   });
 }

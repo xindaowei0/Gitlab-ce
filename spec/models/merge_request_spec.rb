@@ -665,34 +665,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
     end
   end
 
-  describe '.by_head_commit_sha' do
-    subject(:by_head_commit_sha) { described_class.by_head_commit_sha(sha) }
-
-    let(:head_commit_sha) { Digest::SHA1.hexdigest(SecureRandom.hex) }
-
-    let!(:merge_request) do
-      create(:merge_request, merge_commit_sha: nil).tap do |mr|
-        create(:merge_request_diff, merge_request: mr, head_commit_sha: head_commit_sha)
-      end
-    end
-
-    context "with given sha equal to the merge_request_diff's head_commit_sha" do
-      let(:sha) { head_commit_sha }
-
-      it 'returns merge request' do
-        expect(by_head_commit_sha).to eq([merge_request])
-      end
-    end
-
-    context "with given sha not equal to any latest_merge_request_diff's head_commit_sha" do
-      let(:sha) { Digest::SHA1.hexdigest(SecureRandom.hex) } # generate a different sha
-
-      it 'returns empty merge requests' do
-        expect(by_head_commit_sha).to be_empty
-      end
-    end
-  end
-
   describe '.by_merged_commit_sha' do
     it 'returns merge requests that match the given merged commit' do
       mr = create(:merge_request, :merged, merged_commit_sha: '123abc')
@@ -736,40 +708,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
 
     it 'returns merge requests that match the given squash, merge and merged commits' do
       is_expected.to include(mr1, mr2, mr3)
-    end
-  end
-
-  describe '.by_merge_commit_sha_or_head_commit_sha' do
-    subject(:by_merge_commit_sha_or_head_commit_sha) do
-      described_class.by_merge_commit_sha_or_head_commit_sha(sha)
-    end
-
-    let(:sha) { Digest::SHA1.hexdigest(SecureRandom.hex) }
-
-    context "when given sha is equal to the merge_request's merge_commit_sha" do
-      let!(:merge_request) { create(:merge_request, merge_commit_sha: sha) }
-
-      it 'returns the merge request' do
-        expect(by_merge_commit_sha_or_head_commit_sha).to eq([merge_request])
-      end
-    end
-
-    context "when given sha is equal to the merge_request_diff's head_commit_sha" do
-      let!(:merge_request_with_diff) do
-        create(:merge_request, merge_commit_sha: nil).tap do |mr|
-          create(:merge_request_diff, merge_request: mr, head_commit_sha: sha)
-        end
-      end
-
-      it 'returns the merge request' do
-        expect(by_merge_commit_sha_or_head_commit_sha).to eq([merge_request_with_diff])
-      end
-    end
-
-    context "when given sha is not equal to any merge_commit_sha or latest diff's head_commit_sha" do
-      it 'returns an empty result' do
-        expect(by_merge_commit_sha_or_head_commit_sha).to be_empty
-      end
     end
   end
 
@@ -2638,14 +2576,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       let(:merge_request) { create(:merge_request, :with_sast_reports, source_project: project) }
 
       it { is_expected.to be_truthy }
-
-      context 'when head pipeline is blocked by manual jobs' do
-        before do
-          merge_request.actual_head_pipeline.block!
-        end
-
-        it { is_expected.to be_truthy }
-      end
     end
 
     context 'when head pipeline does not have sast reports' do
@@ -2668,14 +2598,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       let(:merge_request) { create(:merge_request, :with_secret_detection_reports, source_project: project) }
 
       it { is_expected.to be_truthy }
-
-      context 'when head pipeline is blocked by manual jobs' do
-        before do
-          merge_request.actual_head_pipeline.block!
-        end
-
-        it { is_expected.to be_truthy }
-      end
     end
 
     context 'when head pipeline does not have secrets detection reports' do

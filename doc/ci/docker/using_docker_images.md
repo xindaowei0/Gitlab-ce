@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 You can run your CI/CD jobs in separate, isolated Docker containers.
 
@@ -68,13 +68,6 @@ to use local images.
 
 For more information about images and Docker Hub, see
 the [Docker overview](https://docs.docker.com/get-started/overview/).
-
-## Image requirements
-
-Any image used to run a CI/CD job must have the following applications installed:
-
-- `sh` or `bash`
-- `grep`
 
 ## Define `image` in the `.gitlab-ci.yml` file
 

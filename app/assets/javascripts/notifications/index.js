@@ -60,7 +60,7 @@ export default () => {
       provide: {
         containerClass,
         buttonSize,
-        emailsDisabled: parseBoolean(disabled),
+        disabled: parseBoolean(disabled),
         dropdownItems: JSON.parse(dropdownItems),
         initialNotificationLevel: notificationLevel,
         helpPagePath,

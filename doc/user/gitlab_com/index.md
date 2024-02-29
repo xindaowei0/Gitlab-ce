@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com
+**Offering:** SaaS
 
 This page contains information about the settings that are used on GitLab.com, available to
 [GitLab SaaS](https://about.gitlab.com/pricing/) customers.
@@ -104,7 +104,7 @@ To back up an entire project on GitLab.com, you can export it either:
   can also use the API to programmatically upload exports to a storage platform,
   such as Amazon S3.
 
-With exports, be aware of [what is and is not](../project/settings/import_export.md#project-items-that-are-exported)
+With exports, be aware of [what is and is not](../project/settings/import_export.md#items-that-are-exported)
 included in a project export.
 
 GitLab is built on Git, so you can back up just the repository of a project by
@@ -118,7 +118,7 @@ are included when cloning.
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com
+**Offering:** SaaS
 
 After May 08, 2023, all groups have delayed deletion enabled by default.
 
@@ -130,7 +130,7 @@ If you are on the Free tier, your groups are immediately deleted, and you will n
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com
+**Offering:** SaaS
 
 After May 08, 2023, all groups have delayed project deletion enabled by default.
 
@@ -181,24 +181,6 @@ which is part of [GitLab CI/CD](#gitlab-cicd).
 
 [Rate limits](#gitlabcom-specific-rate-limits) also exist for GitLab Pages.
 
-## GitLab container registry
-
-| Setting          | GitLab.com                        |
-|:-----------------|:----------------------------------|
-| Domain name      | `registry.gitlab.com`             |
-| IP address       | `35.227.35.254`                   |
-| CDN domain name  | `cdn.registry.gitlab-static.net`  |
-| CDN IP address   | `34.149.22.116`                   |
-
-To use the GitLab container registry, Docker clients must have access to:
-
-- The registry endpoint and GitLab.com for authorization.
-- Google Cloud Storage or Google Cloud Content Delivery Network to download images.
-
-GitLab.com is fronted by Cloudflare.
-For incoming connections to GitLab.com, you must allow CIDR blocks of Cloudflare
-([IPv4](https://www.cloudflare.com/ips-v4/) and [IPv6](https://www.cloudflare.com/ips-v6/)).
-
 ## GitLab CI/CD
 
 Below are the current settings regarding [GitLab CI/CD](../../ci/index.md).
@@ -221,7 +203,6 @@ the related documentation.
 | Maximum registered runners                                                       | Free tier: `50` per-group / `50` per-project<br/>All paid tiers: `1000` per-group  / `1000` per-project                   | See [Number of registered runners per scope](../../administration/instance_limits.md#number-of-registered-runners-per-scope). |
 | Limit of dotenv variables                                                        | Free tier: `50` / Premium tier: `100` / Ultimate tier: `150`                                                              | See [Limit dotenv variables](../../administration/instance_limits.md#limit-dotenv-variables). |
 | Authorization token duration (minutes)                                           | `15`                                                                                                                      | To set a custom value, in the Rails console, run `ApplicationSetting.last.update(container_registry_token_expire_delay: <integer>)`, where `<integer>` is the desired number of minutes. |
-| Maximum downstream pipelines triggered in a project per user                     | `350`                                                                                                                     | See [Maximum downstream pipelines triggered per project](../../administration/settings/continuous_integration.md#maximum-downstream-pipelines-triggered-per-project). |
 
 ## Package registry limits
 

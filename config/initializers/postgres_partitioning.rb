@@ -9,7 +9,6 @@ Gitlab::Database::Partitioning.register_models(
     Ci::RunnerManagerBuild,
     Ci::JobAnnotation,
     Ci::BuildMetadata,
-    Ci::PipelineVariable,
     CommitStatus,
     BatchedGitRefUpdates::Deletion,
     Users::ProjectVisit,
@@ -24,8 +23,7 @@ if Gitlab.ee?
       IncidentManagement::PendingEscalations::Issue,
       Security::Finding,
       Analytics::ValueStreamDashboard::Count,
-      Ci::FinishedBuildChSyncEvent,
-      Search::Zoekt::Task
+      Ci::FinishedBuildChSyncEvent
     ])
 else
   Gitlab::Database::Partitioning.register_tables(

@@ -10,12 +10,12 @@ module Backup
       def destination_path = 'builds.tar.gz'
 
       def target
-        ::Backup::Targets::Files.new(progress, storage_path, options: options)
+        ::Backup::Targets::Files.new(progress, app_files_dir, options: options)
       end
 
       private
 
-      def storage_path
+      def app_files_dir
         Settings.gitlab_ci.builds_path
       end
     end

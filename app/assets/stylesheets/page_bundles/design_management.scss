@@ -13,6 +13,7 @@ $t-gray-a-16-design-pin: rgba($black, 0.16);
 }
 
 .design-detail {
+  background-color: rgba($modal-backdrop-bg, $modal-backdrop-opacity);
   bottom: $calc-application-footer-height;
 
   .comment-indicator {
@@ -24,16 +25,6 @@ $t-gray-a-16-design-pin: rgba($black, 0.16);
     &:active {
       cursor: grabbing;
     }
-  }
-}
-
-.design-disclosure {
-  min-width: 400px;
-  flex-shrink: 4;
-
-  @media (min-width: $breakpoint-lg) {
-    width: 400px !important;
-    flex-shrink: 0;
   }
 }
 
@@ -115,10 +106,13 @@ $t-gray-a-16-design-pin: rgba($black, 0.16);
 }
 
 .image-notes {
-  overflow-y: auto;
+  overflow-y: scroll;
   padding: $gl-padding;
   padding-top: 50px;
   background-color: var(--white, $white);
+  flex-shrink: 0;
+  min-width: 400px;
+  flex-basis: 28%;
 
   .link-inherit-color {
     &,
@@ -135,14 +129,16 @@ $t-gray-a-16-design-pin: rgba($black, 0.16);
 
     &.expanded {
       border-bottom: 1px solid var(--border-color, $border-color);
-      border-bottom-left-radius: 0;
-      border-bottom-right-radius: 0;
     }
 
     .toggle-comments-button:focus {
       text-decoration: none;
       color: var(--blue-600, $blue-600);
     }
+  }
+
+  .design-note-pin {
+    margin-left: 9px;
   }
 
   .design-discussion {
@@ -152,7 +148,7 @@ $t-gray-a-16-design-pin: rgba($black, 0.16);
       content: '';
       border-left: 1px solid var(--gray-100, $gray-100);
       position: absolute;
-      left: 12px;
+      left: 22px;
       top: -17px;
       height: 17px;
     }
