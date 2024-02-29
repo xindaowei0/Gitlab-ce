@@ -517,6 +517,7 @@ rspec:coverage:
       - coverage/index.html
       - coverage/assets/
       - coverage/lcov/
+      - coverage/coverage.xml # TODO: Remove when https://gitlab.com/gitlab-org/gitlab/-/issues/408924 is closed.
     reports:
       coverage_report:
         coverage_format: cobertura
