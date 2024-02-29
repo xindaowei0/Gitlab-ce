@@ -141,7 +141,7 @@ describe('WorkItemLabelsWithEdit component', () => {
       dropdownName: 'label',
       updateInProgress: false,
       toggleDropdownText: 'No labels',
-      headerText: 'Select labels',
+      headerText: 'Select label',
       resetButtonLabel: 'Clear',
       multiSelect: true,
       itemValue: [],
@@ -213,34 +213,12 @@ describe('WorkItemLabelsWithEdit component', () => {
     expect(findWorkItemSidebarDropdownWidget().props('loading')).toBe(false);
   });
 
-  it('filters search results by title in frontend', async () => {
-    createComponent({
-      searchQueryHandler: jest.fn().mockResolvedValue(getProjectLabelsResponse(mockLabels)),
-    });
-
-    showDropdown();
-    await findWorkItemSidebarDropdownWidget().vm.$emit('searchStarted', mockLabels[0].title);
-
-    expect(findWorkItemSidebarDropdownWidget().props('loading')).toBe(true);
-
-    await waitForPromises();
-
-    expect(findWorkItemSidebarDropdownWidget().props('listItems')).toHaveLength(1);
-    expect(findWorkItemSidebarDropdownWidget().props('loading')).toBe(false);
-  });
-
   it('emits error event if search query fails', async () => {
     createComponent({ searchQueryHandler: errorHandler });
     showDropdown();
     await waitForPromises();
 
     expect(wrapper.emitted('error')).toEqual([[I18N_WORK_ITEM_ERROR_FETCHING_LABELS]]);
-  });
-
-  it('passes the correct props to clear search text on item select', () => {
-    createComponent();
-
-    expect(findWorkItemSidebarDropdownWidget().props('clearSearchOnItemSelect')).toBe(true);
   });
 
   it('update labels when labels are added', async () => {

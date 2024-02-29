@@ -3,57 +3,28 @@
 require 'spec_helper'
 
 RSpec.describe Gitlab::Middleware::Organizations::Current, feature_category: :cell do
-  let(:headers) { {} }
-  let_it_be(:organization) { create(:organization) }
-
   subject(:perform_request) do
     path = '/'
     app = ->(env) { [200, env, 'app'] }
     middleware = described_class.new(app)
-    Rack::MockRequest.new(middleware).get(path, headers)
+    Rack::MockRequest.new(middleware).get(path)
   end
 
-  before_all do
-    create(:organization) # prove we are really being selective for the organization finder
-  end
+  context 'with an existing default organization' do
+    let_it_be(:organization) { create(:organization, :default) }
 
-  after do
-    Current.reset
-  end
+    before_all do
+      create(:organization) # prove we are really being selective for the default org
+    end
 
-  it 'does not set the organization' do
-    perform_request
+    after do
+      Current.reset
+    end
 
-    expect(Current.organization).to be_nil
-  end
-
-  context 'when the organization header is set' do
-    let(:headers) { { ::Organizations::ORGANIZATION_HTTP_HEADER => organization.id } }
-
-    it 'sets the organization' do
+    it 'loads the current organization' do
       perform_request
 
       expect(Current.organization).to eq(organization)
-    end
-
-    context 'when organization does not exist' do
-      let(:headers) { { ::Organizations::ORGANIZATION_HTTP_HEADER => non_existing_record_id } }
-
-      it 'does not set the organization' do
-        perform_request
-
-        expect(Current.organization).to be_nil
-      end
-    end
-
-    context 'when organization has non-integer value' do
-      let(:headers) { { ::Organizations::ORGANIZATION_HTTP_HEADER => "#{organization.id}_some_words" } }
-
-      it 'does not set the organization' do
-        perform_request
-
-        expect(Current.organization).to be_nil
-      end
     end
 
     context 'when current_organization_middleware feature flag is disabled' do
@@ -64,8 +35,16 @@ RSpec.describe Gitlab::Middleware::Organizations::Current, feature_category: :ce
       it 'does not set the organization' do
         perform_request
 
-        expect(Current.organization).to be_nil
+        expect(Current.organization).to eq(nil)
       end
+    end
+  end
+
+  context 'without an existing default organization' do
+    it 'sets the current organization to nil' do
+      perform_request
+
+      expect(Current.organization).to eq(nil)
     end
   end
 end

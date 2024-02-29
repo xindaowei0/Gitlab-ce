@@ -42,9 +42,7 @@ RSpec.describe Gitlab::Metrics::Subscribers::ActiveRecord do
           :db_main_wal_cached_count,
           :db_main_replica_wal_cached_count,
           :db_ci_wal_cached_count,
-          :db_ci_replica_wal_cached_count,
-          :db_main_txn_count,
-          :db_ci_txn_count
+          :db_ci_replica_wal_cached_count
         )
       end
     end
@@ -71,8 +69,7 @@ RSpec.describe Gitlab::Metrics::Subscribers::ActiveRecord do
           :db_replica_wal_cached_count,
           :db_primary_wal_cached_count,
           :db_main_wal_cached_count,
-          :db_main_replica_wal_cached_count,
-          :db_main_txn_count
+          :db_main_replica_wal_cached_count
         )
       end
 
@@ -85,8 +82,7 @@ RSpec.describe Gitlab::Metrics::Subscribers::ActiveRecord do
           :db_ci_wal_count,
           :db_ci_replica_wal_count,
           :db_ci_wal_cached_count,
-          :db_ci_replica_wal_cached_count,
-          :db_ci_txn_count
+          :db_ci_replica_wal_cached_count
         )
       end
     end
@@ -105,9 +101,7 @@ RSpec.describe Gitlab::Metrics::Subscribers::ActiveRecord do
           :db_main_duration_s,
           :db_main_replica_duration_s,
           :db_ci_duration_s,
-          :db_ci_replica_duration_s,
-          :db_main_txn_duration_s,
-          :db_ci_txn_duration_s
+          :db_ci_replica_duration_s
         )
       end
     end
@@ -122,22 +116,20 @@ RSpec.describe Gitlab::Metrics::Subscribers::ActiveRecord do
           :db_replica_duration_s,
           :db_primary_duration_s,
           :db_main_duration_s,
-          :db_main_replica_duration_s,
-          :db_main_txn_duration_s
+          :db_main_replica_duration_s
         )
       end
 
       it 'does not have ci keys' do
         expect(described_class.load_balancing_metric_duration_keys).not_to include(
           :db_ci_duration_s,
-          :db_ci_replica_duration_s,
-          :db_ci_txn_duration_s
+          :db_ci_replica_duration_s
         )
       end
     end
   end
 
-  describe '#transaction', :request_store do
+  describe '#transaction' do
     let(:web_transaction) { double('Gitlab::Metrics::WebTransaction') }
     let(:background_transaction) { double('Gitlab::Metrics::WebTransaction') }
 
@@ -153,15 +145,6 @@ RSpec.describe Gitlab::Metrics::Subscribers::ActiveRecord do
     before do
       allow(background_transaction).to receive(:observe)
       allow(web_transaction).to receive(:observe)
-    end
-
-    shared_examples 'logs transaction info' do
-      it do
-        expect { subscriber.transaction(event) }
-          .to change { ::Gitlab::Metrics::Subscribers::ActiveRecord.db_counter_payload[:db_main_txn_count] }.by(1)
-          .and change { ::Gitlab::Metrics::Subscribers::ActiveRecord.db_counter_payload[:db_txn_count] }.by(1)
-        expect(::Gitlab::Metrics::Subscribers::ActiveRecord.db_counter_payload[:db_main_txn_duration_s]).to be >= 0
-      end
     end
 
     context 'when both web and background transaction are available' do
@@ -182,8 +165,6 @@ RSpec.describe Gitlab::Metrics::Subscribers::ActiveRecord do
 
         subscriber.transaction(event)
       end
-
-      it_behaves_like 'logs transaction info'
     end
 
     context 'when web transaction is available' do
@@ -206,8 +187,6 @@ RSpec.describe Gitlab::Metrics::Subscribers::ActiveRecord do
 
         subscriber.transaction(event)
       end
-
-      it_behaves_like 'logs transaction info'
     end
 
     context 'when background transaction is available' do
@@ -230,8 +209,6 @@ RSpec.describe Gitlab::Metrics::Subscribers::ActiveRecord do
 
         subscriber.transaction(event)
       end
-
-      it_behaves_like 'logs transaction info'
     end
   end
 

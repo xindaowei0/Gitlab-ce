@@ -35,7 +35,7 @@ function createComponent(options = {}) {
 
   return mountExtended(CommentTemplatesDropdown, {
     propsData: {
-      newCommentTemplatePath: '/new',
+      newCommentTemplatePaths: [{ path: '/new', text: 'Manage' }],
     },
     apolloProvider: mockApollo,
   });

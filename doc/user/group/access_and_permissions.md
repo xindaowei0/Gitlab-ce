@@ -305,7 +305,7 @@ You can use a workaround to [manage project access through LDAP groups](../proje
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** Self-managed, GitLab Dedicated
+**Offering:** Self-managed
 
 To create group links via CN:
 
@@ -323,7 +323,7 @@ To create group links via CN:
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** Self-managed, GitLab Dedicated
+**Offering:** Self-managed
 
 To create group links via filter:
 
@@ -337,7 +337,7 @@ To create group links via filter:
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** Self-managed, GitLab Dedicated
+**Offering:** Self-managed
 
 LDAP user permissions can be manually overridden by an administrator. To override a user's permissions:
 

@@ -13,13 +13,18 @@ const apolloProvider = new VueApollo({
 export default () => {
   const el = document.querySelector('#js-usage-quotas-view');
 
-  if (!el) return false;
+  if (!el) {
+    return false;
+  }
+
+  const { namespaceName } = el.dataset;
 
   return new Vue({
     el,
     name: 'UsageQuotasView',
     apolloProvider,
     provide: {
+      namespaceName,
       tabs: usageQuotasTabsMetadata.filter(Boolean),
     },
     render(createElement) {
