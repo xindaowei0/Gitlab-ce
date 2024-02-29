@@ -11,7 +11,11 @@ module Projects
       @project = project
 
       @default_branch_protection = Gitlab::Access::BranchProtection
-        .new(project.namespace.default_branch_protection)
+                                     .new(project.namespace.default_branch_protection)
+
+      return unless Feature.enabled?(:default_branch_protection_defaults, project)
+
+      @default_branch_protection = Gitlab::Access::DefaultBranchProtection.new(project)
     end
 
     def execute
