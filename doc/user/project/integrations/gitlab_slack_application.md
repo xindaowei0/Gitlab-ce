@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/358872) for self-managed in GitLab 16.2.
 
@@ -44,7 +44,7 @@ To install the GitLab for Slack app from project integration settings:
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com
+**Offering:** SaaS
 
 On GitLab.com, you can also install the GitLab for Slack app from the
 [Slack App Directory](https://slack-platform.slack.com/apps/A676ADMV5-gitlab).

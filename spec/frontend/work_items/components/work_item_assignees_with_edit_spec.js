@@ -112,12 +112,6 @@ describe('WorkItemAssigneesWithEdit component', () => {
 
       expect(wrapper.emitted('error')).toEqual([[i18n.fetchError]]);
     });
-
-    it('passes the correct props to clear search text on item select', () => {
-      createComponent();
-
-      expect(findSidebarDropdownWidget().props('clearSearchOnItemSelect')).toBe(true);
-    });
   });
 
   describe('when assigning to current user', () => {
@@ -160,7 +154,7 @@ describe('WorkItemAssigneesWithEdit component', () => {
       expect(findSidebarDropdownWidget().props('loading')).toBe(true);
     });
 
-    it('shows the assignees in dropdown when the items have finished fetching', async () => {
+    it('shows the iterations in dropdown when the items have finished fetching', async () => {
       showDropdown();
 
       await waitForPromises();

@@ -9,7 +9,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 You can purchase subscription add-ons to give users in your organization access to more GitLab features.
 Subscription add-ons are purchased as additional seats in your subscription.
@@ -69,7 +69,7 @@ Administrators of self-managed instances can also assign users by using a [Rake 
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com
+**Offering:** SaaS
 
 Prerequisites:
 

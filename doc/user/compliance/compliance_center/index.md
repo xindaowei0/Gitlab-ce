@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 > - [Renamed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/122931) from Compliance report in GitLab 16.3.
 
@@ -80,29 +80,6 @@ To update the adherence status for these projects, the group-level or the projec
 
 To comply with the GitLab standard, you must have at least two users approve a merge request to get it merged. For more
 information, see [Merge request approval rules](../../project/merge_requests/approvals/rules.md).
-
-### SOC 2 standard
-
-The SOC 2 standard consists of one rule:
-
-- At least one non-author approval.
-
-#### At least one non-author approval
-
-To comply with the SOC 2 standard, you must:
-
-- Prevent users from approving their own merge requests. For more information, see
-  [Prevent approval by author](../../project/merge_requests/approvals/settings.md#prevent-approval-by-author).
-- Prevent users from approving merge requests where they've added commits, see
-  [Prevent approvals by users who add commits](../../project/merge_requests/approvals/settings.md#prevent-approvals-by-users-who-add-commits).
-- At least one approval is required, see [Merge request approval rules](../../project/merge_requests/approvals/rules.md).
-
-These settings are available for an entire self-managed GitLab instance. However, when these settings are updated at the instance level,
-the adherence status for all the projects on the instance is not updated automatically. To update the adherence status
-for these projects, you must update the group-level or project-level setting. For more information on the instance-level settings, see:
-
-- [Prevent approval by author](../../../administration/merge_requests_approvals.md).
-- [Prevent approvals by users who add commits](../../../administration/merge_requests_approvals.md).
 
 ### Export compliance standards adherence report for projects in a group
 
@@ -473,7 +450,7 @@ To delete a compliance framework from the compliance projects report:
 
 FLAG:
 On self-managed GitLab, by default this feature is available. To hide the feature an administrator to [disable the feature flag](../../../administration/feature_flags.md) named
-`compliance_framework_report_ui`. On GitLab.com and GitLab Dedicated, this feature is available.
+`compliance_framework_report_ui`. On GitLab.com, this feature is available.
 
 With compliance frameworks report, you can see all the compliance frameworks in a group. Each row of the report shows:
 

@@ -1,7 +1,14 @@
-#import "./workload_item.fragment.graphql"
-
-query getK8sDashboardDeployments($configuration: K8sDashboardConfig) {
+query getK8sDashboardDeployments($configuration: LocalConfiguration) {
   k8sDeployments(configuration: $configuration) @client {
-    ...WorkloadItem
+    metadata {
+      name
+      namespace
+      creationTimestamp
+      labels
+      annotations
+    }
+    status {
+      conditions
+    }
   }
 }
