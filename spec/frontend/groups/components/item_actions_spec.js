@@ -1,4 +1,4 @@
-import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
+import { mountExtended } from 'helpers/vue_test_utils_helper';
 import ItemActions from '~/groups/components/item_actions.vue';
 import eventHub from '~/groups/event_hub';
 import { mockParentGroupItem, mockChildren } from '../mock_data';
@@ -13,7 +13,7 @@ describe('ItemActions', () => {
   };
 
   const createComponent = (props = {}) => {
-    wrapper = shallowMountExtended(ItemActions, {
+    wrapper = mountExtended(ItemActions, {
       propsData: { ...defaultProps, ...props },
     });
   };
@@ -56,15 +56,15 @@ describe('ItemActions', () => {
       );
     });
 
-    it('emits `showLeaveGroupModal` event in the event hub', () => {
+    it('emits `showLeaveGroupModal` event in the event hub', async () => {
       jest.spyOn(eventHub, '$emit');
-      findLeaveGroupBtn().vm.$emit('click', { stopPropagation: () => {} });
+      await findLeaveGroupBtn().trigger('click');
 
       expect(eventHub.$emit).toHaveBeenCalledWith('showLeaveGroupModal', group, parentGroup);
     });
   });
 
-  it('emits `showLeaveGroupModal` event with the correct prefix if `action` prop is passed', () => {
+  it('emits `showLeaveGroupModal` event with the correct prefix if `action` prop is passed', async () => {
     const group = {
       ...mockParentGroupItem,
       canEdit: true,
@@ -75,7 +75,7 @@ describe('ItemActions', () => {
       action: 'test',
     });
     jest.spyOn(eventHub, '$emit');
-    findLeaveGroupBtn().vm.$emit('click', { stopPropagation: () => {} });
+    await findLeaveGroupBtn().trigger('click');
 
     expect(eventHub.$emit).toHaveBeenCalledWith('testshowLeaveGroupModal', group, parentGroup);
   });

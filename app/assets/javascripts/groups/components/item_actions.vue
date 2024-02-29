@@ -1,5 +1,5 @@
 <script>
-import { GlTooltipDirective, GlDropdown, GlDropdownItem } from '@gitlab/ui';
+import { GlTooltipDirective, GlDisclosureDropdown } from '@gitlab/ui';
 import { COMMON_STR } from '../constants';
 import eventHub from '../event_hub';
 
@@ -7,8 +7,7 @@ const { LEAVE_BTN_TITLE, EDIT_BTN_TITLE, REMOVE_BTN_TITLE, OPTIONS_DROPDOWN_TITL
 
 export default {
   components: {
-    GlDropdown,
-    GlDropdownItem,
+    GlDisclosureDropdown,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -33,6 +32,48 @@ export default {
     removeButtonHref() {
       return `${this.group.editPath}#js-remove-group-form`;
     },
+    dropdownItems() {
+      const items = [];
+
+      if (this.group.canEdit) {
+        items.push({
+          text: this.$options.i18n.editBtnTitle,
+          href: this.group.editPath,
+          extraAttrs: {
+            'data-testid': `edit-group-${this.group.id}-btn`,
+          },
+        });
+      }
+
+      if (this.group.canLeave || this.group.canRemove) {
+        const subGroupItems = { items: [] };
+
+        if (this.group.canLeave) {
+          subGroupItems.items.push({
+            text: this.$options.i18n.leaveBtnTitle,
+            action: this.onLeaveGroup,
+            extraAttrs: {
+              class: 'gl-text-red-500!',
+              'data-testid': `leave-group-${this.group.id}-btn`,
+            },
+          });
+        }
+
+        if (this.group.canRemove) {
+          subGroupItems.items.push({
+            text: this.$options.i18n.removeBtnTitle,
+            href: this.removeButtonHref,
+            extraAttrs: {
+              class: 'gl-text-red-500!',
+              'data-testid': `remove-group-${this.group.id}-btn`,
+            },
+          });
+        }
+        items.push(subGroupItems);
+      }
+
+      return items;
+    },
   },
   methods: {
     onLeaveGroup() {
@@ -49,40 +90,15 @@ export default {
 </script>
 
 <template>
-  <div class="gl-display-flex gl-justify-content-end gl-ml-5">
-    <gl-dropdown
+  <div class="gl-display-flex gl-justify-content-end gl-ml-5" @click.stop>
+    <gl-disclosure-dropdown
       v-gl-tooltip.hover.focus="$options.i18n.optionsDropdownTitle"
-      right
-      category="tertiary"
       icon="ellipsis_v"
+      category="tertiary"
       no-caret
+      :items="dropdownItems"
       :data-testid="`group-${group.id}-dropdown-button`"
       :data-qa-group-id="group.id"
-    >
-      <gl-dropdown-item
-        v-if="group.canEdit"
-        :data-testid="`edit-group-${group.id}-btn`"
-        :href="group.editPath"
-        @click.stop
-      >
-        {{ $options.i18n.editBtnTitle }}
-      </gl-dropdown-item>
-      <gl-dropdown-item
-        v-if="group.canLeave"
-        :data-testid="`leave-group-${group.id}-btn`"
-        @click.stop="onLeaveGroup"
-      >
-        {{ $options.i18n.leaveBtnTitle }}
-      </gl-dropdown-item>
-      <gl-dropdown-item
-        v-if="group.canRemove"
-        :href="removeButtonHref"
-        :data-testid="`remove-group-${group.id}-btn`"
-        variant="danger"
-        @click.stop
-      >
-        {{ $options.i18n.removeBtnTitle }}
-      </gl-dropdown-item>
-    </gl-dropdown>
+    />
   </div>
 </template>
