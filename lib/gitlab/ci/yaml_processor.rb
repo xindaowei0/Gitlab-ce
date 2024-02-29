@@ -198,10 +198,8 @@ module Gitlab
           error!("#{name} job: #{s_('GoogleCloudPlatformService|The google_cloud_support feature is not available')}")
         end
 
-        unless ::Gitlab::Ci::YamlProcessor::FeatureFlags.enabled?(
-          :ci_yaml_support_for_identity_provider, type: :beta
-        )
-          error!("#{name} job: ci_yaml_support_for_identity_provider feature flag is not enabled for this project")
+        unless Feature.enabled?(:google_cloud_support, project.root_ancestor)
+          error!("#{name} job: google_cloud_support feature flag is not enabled for this project")
         end
 
         integration = project.google_cloud_platform_workload_identity_federation_integration
