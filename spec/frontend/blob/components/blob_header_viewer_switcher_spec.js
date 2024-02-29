@@ -12,7 +12,9 @@ import {
 describe('Blob Header Viewer Switcher', () => {
   let wrapper;
 
-  function createComponent(propsData = { showViewerToggles: true }) {
+  function createComponent(
+    propsData = { showSimpleViewerToggle: true, showRichViewerToggle: true },
+  ) {
     wrapper = mountExtended(BlobHeaderViewerSwitcher, {
       propsData,
     });
@@ -22,7 +24,7 @@ describe('Blob Header Viewer Switcher', () => {
   const findRichViewerButton = () => wrapper.findComponent('[data-viewer="rich"]');
   const findBlameButton = () => wrapper.findByText('Blame');
 
-  describe('intiialization', () => {
+  describe('intialization', () => {
     it('is initialized with simple viewer as active', () => {
       createComponent();
       expect(findSimpleViewerButton().props('selected')).toBe(true);
@@ -75,7 +77,11 @@ describe('Blob Header Viewer Switcher', () => {
     });
 
     it('emits an event when a Simple Viewer button is clicked', async () => {
-      createComponent({ value: RICH_BLOB_VIEWER, showViewerToggles: true });
+      createComponent({
+        value: RICH_BLOB_VIEWER,
+        showSimpleViewerToggle: true,
+        showRichViewerToggle: true,
+      });
 
       findSimpleViewerButton().vm.$emit('click');
       await nextTick();
@@ -84,8 +90,8 @@ describe('Blob Header Viewer Switcher', () => {
     });
   });
 
-  it('does not render simple and rich viewer buttons if `showViewerToggles` is `false`', async () => {
-    createComponent({ showViewerToggles: false });
+  it('does not render simple and rich viewer buttons if `showSimpleViewerToggle` is `false` and `showRichViewerToggle` is `false`', async () => {
+    createComponent({ showSimpleViewerToggle: false, showRichViewerToggle: false });
     await nextTick();
 
     expect(findSimpleViewerButton().exists()).toBe(false);
@@ -105,6 +111,6 @@ describe('Blob Header Viewer Switcher', () => {
     findBlameButton().trigger('click');
     await nextTick();
 
-    expect(wrapper.emitted('blame')).toHaveLength(1);
+    expect(wrapper.emitted('switchViews')).toHaveLength(1);
   });
 });

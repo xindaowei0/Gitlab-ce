@@ -90,6 +90,11 @@ export default {
       required: false,
       default: false,
     },
+    showBlame: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
   },
   data() {
     return {
@@ -144,8 +149,10 @@ export default {
         v-if="!hideViewerSwitcher"
         v-model="viewer"
         :doc-icon="blobSwitcherDocIcon"
+        :show-blame="showBlame"
         :show-blame-toggle="showBlameToggle"
-        :show-viewer-toggles="Boolean(blob.simpleViewer && blob.richViewer)"
+        :show-simple-viewer-toggle="Boolean(blob.simpleViewer)"
+        :show-rich-viewer-toggle="Boolean(blob.richViewer)"
         v-on="$listeners"
       />
 

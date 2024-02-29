@@ -3,7 +3,7 @@ import { GlLoadingIcon, GlButton } from '@gitlab/ui';
 import { uniqueId } from 'lodash';
 import BlobContent from '~/blob/components/blob_content.vue';
 import BlobHeader from '~/blob/components/blob_header.vue';
-import { SIMPLE_BLOB_VIEWER, RICH_BLOB_VIEWER } from '~/blob/components/constants';
+import { SIMPLE_BLOB_VIEWER, RICH_BLOB_VIEWER, BLAME_VIEWER } from '~/blob/components/constants';
 import { createAlert } from '~/alert';
 import axios from '~/lib/utils/axios_utils';
 import { isLoggedIn, handleLocationHash } from '~/lib/utils/common_utils';
@@ -280,20 +280,19 @@ export default {
     onCopy() {
       navigator.clipboard.writeText(this.blobInfo.rawTextBlob);
     },
-    handleToggleBlame() {
-      this.switchViewer(SIMPLE_BLOB_VIEWER);
+    handleSwitchViews(view) {
+      const showBlame = view === BLAME_VIEWER;
+      const blame = showBlame ? '1' : '0';
+      const activeView = view === RICH_BLOB_VIEWER ? RICH_BLOB_VIEWER : SIMPLE_BLOB_VIEWER;
 
-      if (this.$route?.query?.plain === '0') {
-        // If the user is not viewing plain code and clicks the blame button, we always want to show blame info
-        // For instance, when viewing the rendered version of a Markdown file
-        this.showBlame = true;
-      } else {
-        this.showBlame = !this.showBlame;
-      }
+      this.showBlame = showBlame;
+      this.switchViewer(activeView);
+      if (this.$route.query && this.$route.query.blame === blame) return;
 
-      const blame = this.showBlame === true ? '1' : '0';
-      if (this.$route?.query?.blame === blame) return;
-      this.$router.push({ path: this.$route.path, query: { ...this.$route.query, blame } });
+      this.$router.push({
+        path: this.$route.path,
+        query: { ...this.$route.query, blame },
+      });
     },
   },
 };
@@ -315,11 +314,12 @@ export default {
         :show-blame-toggle="true"
         :project-path="projectPath"
         :project-id="projectId"
+        :show-blame="showBlame"
         @viewer-changed="handleViewerChanged"
         @copy="onCopy"
         @edit="editBlob"
         @error="displayError"
-        @blame="handleToggleBlame"
+        @switchViews="handleSwitchViews"
       >
         <template #actions>
           <blob-button-group

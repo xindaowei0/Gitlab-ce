@@ -28,7 +28,17 @@ export default {
       default: 'document',
       required: false,
     },
-    showViewerToggles: {
+    showBlame: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
+    showSimpleViewerToggle: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
+    showRichViewerToggle: {
       type: Boolean,
       required: false,
       default: false,
@@ -51,14 +61,9 @@ export default {
     },
   },
   methods: {
-    switchToViewer(viewer) {
-      if (viewer === BLAME_VIEWER) {
-        this.$emit('blame');
-      }
-
-      if (viewer !== this.value) {
-        this.$emit('input', viewer);
-      }
+    switchToViewer(view) {
+      this.$emit('switchViews', view);
+      if (this.value !== view) this.$emit('input', view);
     },
   },
   SIMPLE_BLOB_VIEWER,
@@ -72,7 +77,7 @@ export default {
 <template>
   <gl-button-group class="js-blob-viewer-switcher mx-2">
     <gl-button
-      v-if="showViewerToggles"
+      v-if="showSimpleViewerToggle"
       v-gl-tooltip.hover
       :aria-label="$options.SIMPLE_BLOB_VIEWER_TITLE"
       :title="$options.SIMPLE_BLOB_VIEWER_TITLE"
@@ -85,7 +90,7 @@ export default {
       @click="switchToViewer($options.SIMPLE_BLOB_VIEWER)"
     />
     <gl-button
-      v-if="showViewerToggles"
+      v-if="showRichViewerToggle"
       v-gl-tooltip.hover
       :aria-label="$options.RICH_BLOB_VIEWER_TITLE"
       :title="$options.RICH_BLOB_VIEWER_TITLE"

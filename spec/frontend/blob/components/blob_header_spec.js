@@ -131,7 +131,7 @@ describe('Blob Header Default Actions', () => {
           richViewer: null,
         },
       });
-      expect(findViewSwitcher().props('showViewerToggles')).toBe(false);
+      expect(findViewSwitcher().props('showRichViewerToggle')).toBe(false);
     });
 
     it('does not render viewer switcher if a corresponding prop is passed', () => {

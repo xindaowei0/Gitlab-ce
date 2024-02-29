@@ -27,7 +27,7 @@ import { extendedWrapper } from 'helpers/vue_test_utils_helper';
 import { HTTP_STATUS_INTERNAL_SERVER_ERROR, HTTP_STATUS_OK } from '~/lib/utils/http_status';
 import LineHighlighter from '~/blob/line_highlighter';
 import { LEGACY_FILE_TYPES } from '~/repository/constants';
-import { SIMPLE_BLOB_VIEWER, RICH_BLOB_VIEWER } from '~/blob/components/constants';
+import { SIMPLE_BLOB_VIEWER, RICH_BLOB_VIEWER, BLAME_VIEWER } from '~/blob/components/constants';
 import {
   simpleViewerMock,
   richViewerMock,
@@ -188,7 +188,7 @@ describe('Blob content viewer component', () => {
 
     describe('blame toggle', () => {
       const triggerBlame = async () => {
-        findBlobHeader().vm.$emit('blame');
+        findBlobHeader().vm.$emit('switchViews', BLAME_VIEWER);
         await nextTick();
       };
 
@@ -206,11 +206,6 @@ describe('Blob content viewer component', () => {
 
         expect(mockRouterPush).toHaveBeenCalledWith({ query: { blame: '1' } });
         expect(findSourceViewer().props('showBlame')).toBe(true);
-
-        await triggerBlame();
-
-        expect(mockRouterPush).toHaveBeenCalledWith({ query: { blame: '0' } });
-        expect(findSourceViewer().props('showBlame')).toBe(false);
       });
 
       describe('when viewing rich content', () => {
