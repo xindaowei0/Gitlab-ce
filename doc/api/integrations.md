@@ -710,7 +710,7 @@ DETAILS:
 
 FLAG:
 On self-managed GitLab, by default this feature is available. To hide the feature, ask an administrator to [disable the feature flag](../administration/feature_flags.md) named `git_guardian_integration`.
-On GitLab.com, this feature is not available. On GitLab Dedicated, this feature is available.
+On GitLab.com, this feature is not available.
 
 [GitGuardian](https://www.gitguardian.com/) is a cybersecurity service that detects sensitive data such as API keys
 and passwords in source code repositories.
@@ -900,7 +900,7 @@ DETAILS:
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/425066) in GitLab 16.9 as a [Beta](../policy/experiment-beta-support.md) feature [with a flag](../administration/feature_flags.md) named `gcp_artifact_registry`. Disabled by default.
 
 FLAG:
-On GitLab.com and GitLab Dedicated, this feature is not available. The feature is not ready for production use.
+On GitLab.com, this feature is not available. The feature is not ready for production use.
 
 ### Set up Google Cloud Artifact Registry
 
@@ -914,6 +914,9 @@ Parameters:
 
 | Parameter | Type | Required | Description |
 | --------- | ---- | -------- | ----------- |
+| `workload_identity_pool_project_number` | string | true | Project number of the Workload Identity Pool. |
+| `workload_identity_pool_id` | string | true | ID of the Workload Identity Pool. |
+| `workload_identity_pool_provider_id` | string | true | ID of the Workload Identity Pool provider. |
 | `artifact_registry_project_id` | string | true | ID of the Google Cloud project. |
 | `artifact_registry_location` | string | true | Location of the Artifact Registry repository. |
 | `artifact_registry_repositories` | string | true | Repository of Artifact Registry. |
@@ -939,7 +942,7 @@ GET /projects/:id/integrations/google-cloud-platform-artifact-registry
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/439200) in GitLab 16.10 as a [Beta](../policy/experiment-beta-support.md) feature [with a flag](../administration/feature_flags.md) named `google_cloud_workload_identity_federation`. Disabled by default.
 
 FLAG:
-On GitLab.com and GitLab Dedicated, this feature is not available.
+On GitLab.com, this feature is not available.
 This feature is not ready for production use.
 
 ### Set up Google Cloud Identity and Access Management

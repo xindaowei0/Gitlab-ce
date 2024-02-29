@@ -1029,9 +1029,6 @@ msgstr ""
 msgid "%{policy_link} (notifying after %{elapsed_time} minutes unless %{status})"
 msgstr ""
 
-msgid "%{projectLength} %{projects}:"
-msgstr ""
-
 msgid "%{project_name}"
 msgstr ""
 
@@ -1077,9 +1074,6 @@ msgid "%{rotation} has been recalculated with the remaining participants. Please
 msgstr ""
 
 msgid "%{rotation} has been recalculated with the remaining participants. Please review the new setup for %{rotation}. It is recommended that you reach out to the current on-call responder to ensure continuity of on-call coverage."
-msgstr ""
-
-msgid "%{scaleValue}%%"
 msgstr ""
 
 msgid "%{scope} results for term '%{term}'"
@@ -14491,16 +14485,10 @@ msgstr ""
 msgid "Could not upload your designs as one or more files uploaded are not supported."
 msgstr ""
 
-msgid "Couldn't add issue due to an internal error."
-msgstr ""
-
 msgid "Couldn't assign policy to project or group"
 msgstr ""
 
 msgid "Couldn't create link due to an internal error."
-msgstr ""
-
-msgid "Couldn't delete link due to an internal error."
 msgstr ""
 
 msgid "Couldn't fetch the pinned file."
@@ -17393,13 +17381,7 @@ msgstr ""
 msgid "Deployment|Add approval comment"
 msgstr ""
 
-msgid "Deployment|Approval Comments"
-msgstr ""
-
 msgid "Deployment|Approve deployment"
-msgstr ""
-
-msgid "Deployment|Approved"
 msgstr ""
 
 msgid "Deployment|Branch"
@@ -17454,9 +17436,6 @@ msgid "Deployment|Open URL"
 msgstr ""
 
 msgid "Deployment|Reject"
-msgstr ""
-
-msgid "Deployment|Rejected"
 msgstr ""
 
 msgid "Deployment|Related Tags"
@@ -22787,13 +22766,13 @@ msgstr ""
 msgid "Gitea import"
 msgstr ""
 
-msgid "GithubImporter|%{code_start}read:org%{code_end} (optional): Used to import collaborators from GitHub repositories."
-msgstr ""
-
 msgid "GithubImporter|%{code_start}repo%{code_end}: Used to display a list of your public and private repositories that are available to connect to."
 msgstr ""
 
 msgid "GithubImporter|%{code_start}repo%{code_end}: Used to display a list of your public and private repositories that are available to import from."
+msgstr ""
+
+msgid "GithubImporter|%{code_start}repo.org%{code_end} (optional): Used to import collaborators from GitHub repositories."
 msgstr ""
 
 msgid "GithubImporter|%{noteable_type} comment %{note_id}"
@@ -22877,9 +22856,6 @@ msgstr ""
 msgid "GithubImport|Create and provide your GitHub %{link_start}personal access token%{link_end}. You must select the following scopes:"
 msgstr ""
 
-msgid "GithubImport|Fine-grained personal access tokens are not officially supported. It is recommended to use a classic token instead."
-msgstr ""
-
 msgid "GithubImport|Import failed due to a GitHub error: %{original} (HTTP %{code})"
 msgstr ""
 
@@ -22896,15 +22872,6 @@ msgid "GithubImport|To import GitHub repositories, you must first authorize GitL
 msgstr ""
 
 msgid "GithubImport|You are not allowed to import projects in this namespace."
-msgstr ""
-
-msgid "GithubImport|Your GitHub access token does not have the correct scope to import collaborators. Please use a token with the '%{scope}' scope."
-msgstr ""
-
-msgid "GithubImport|Your GitHub access token does not have the correct scope to import. Please use a token with the '%{repo}' scope, and with the '%{read_org}' scope if importing collaborators."
-msgstr ""
-
-msgid "GithubImport|Your GitHub access token does not have the correct scope to import. Please use a token with the '%{scope}' scope."
 msgstr ""
 
 msgid "GithubIntegration|Create a %{token_link_start}personal access token%{token_link_end} with %{status_html} access granted and paste it here."
@@ -23389,9 +23356,6 @@ msgstr ""
 msgid "GoogleArtifactRegistry|Configure in settings"
 msgstr ""
 
-msgid "GoogleArtifactRegistry|Copy digest"
-msgstr ""
-
 msgid "GoogleArtifactRegistry|Copy image URI"
 msgstr ""
 
@@ -23422,7 +23386,7 @@ msgstr ""
 msgid "GoogleArtifactRegistry|Open in Google Cloud"
 msgstr ""
 
-msgid "GoogleArtifactRegistry|Project ID"
+msgid "GoogleArtifactRegistry|Project"
 msgstr ""
 
 msgid "GoogleArtifactRegistry|Project ID: %{projectId}"
@@ -23455,37 +23419,37 @@ msgstr ""
 msgid "GoogleCloudPlatformService|Connect Google Cloud Artifact Registry to GitLab."
 msgstr ""
 
-msgid "GoogleCloudPlatformService|Example: %{code_open}314053285323%{code_close}"
-msgstr ""
-
-msgid "GoogleCloudPlatformService|Example: %{code_open}my-sample-project-191923%{code_close}"
+msgid "GoogleCloudPlatformService|Connect Google Cloud Workload Identity Federation to GitLab."
 msgstr ""
 
 msgid "GoogleCloudPlatformService|Google Cloud Artifact Registry"
 msgstr ""
 
-msgid "GoogleCloudPlatformService|Google Cloud IAM"
+msgid "GoogleCloudPlatformService|Google Cloud Identity and Access Management"
 msgstr ""
 
 msgid "GoogleCloudPlatformService|Google Cloud project ID"
 msgstr ""
 
-msgid "GoogleCloudPlatformService|Manage permissions for Google Cloud resources with Identity and Access Management (IAM)."
+msgid "GoogleCloudPlatformService|Google Cloud project ID for the Workload Identity Federation."
 msgstr ""
 
-msgid "GoogleCloudPlatformService|Pool ID"
+msgid "GoogleCloudPlatformService|Google Cloud project number"
 msgstr ""
 
-msgid "GoogleCloudPlatformService|Project ID"
+msgid "GoogleCloudPlatformService|Google Cloud project number for the Workload Identity Federation."
 msgstr ""
 
-msgid "GoogleCloudPlatformService|Project number"
+msgid "GoogleCloudPlatformService|ID of the Workload Identity Pool provider."
+msgstr ""
+
+msgid "GoogleCloudPlatformService|ID of the Workload Identity Pool."
+msgstr ""
+
+msgid "GoogleCloudPlatformService|Project number of the Workload Identity Pool."
 msgstr ""
 
 msgid "GoogleCloudPlatformService|Project with the Artifact Registry repository."
-msgstr ""
-
-msgid "GoogleCloudPlatformService|Provider ID"
 msgstr ""
 
 msgid "GoogleCloudPlatformService|Repository location"
@@ -23507,6 +23471,15 @@ msgid "GoogleCloudPlatformService|The google_cloud_support feature is not availa
 msgstr ""
 
 msgid "GoogleCloudPlatformService|To improve security, use a dedicated project for resources, separate from CI/CD and identity management projects. %{link_start}Where’s my project ID? %{icon}%{link_end}"
+msgstr ""
+
+msgid "GoogleCloudPlatformService|Workload Identity Pool ID"
+msgstr ""
+
+msgid "GoogleCloudPlatformService|Workload Identity Pool project number"
+msgstr ""
+
+msgid "GoogleCloudPlatformService|Workload Identity Pool provider ID"
 msgstr ""
 
 msgid "GoogleCloud|Cancel"
@@ -25716,9 +25689,6 @@ msgid "ImportProjects|The repository could not be created."
 msgstr ""
 
 msgid "ImportProjects|Update of imported projects with realtime changes failed"
-msgstr ""
-
-msgid "ImportProjects|Your fine-grained personal access token may not support collaborator import. Please use a classic token with %{codeStart}read:org%{codeEnd} scope to import collaborators. See the %{linkStart}documentation%{linkEnd} for further details."
 msgstr ""
 
 msgid "Imported requirements"
@@ -30173,6 +30143,9 @@ msgid "Max Value"
 msgstr ""
 
 msgid "Max authenticated Git LFS requests per period per user"
+msgstr ""
+
+msgid "Max file size is 200 KiB."
 msgstr ""
 
 msgid "Max role"
@@ -37157,6 +37130,9 @@ msgstr ""
 msgid "Please accept the Terms of Service before continuing."
 msgstr ""
 
+msgid "Please add a comment in the text area above"
+msgstr ""
+
 msgid "Please check the configuration file for this chart"
 msgstr ""
 
@@ -38427,9 +38403,6 @@ msgid "Profiles|Tell us about yourself in fewer than 250 characters."
 msgstr ""
 
 msgid "Profiles|The ability to update your name has been disabled by your administrator."
-msgstr ""
-
-msgid "Profiles|The ideal image size is 192 x 192 pixels."
 msgstr ""
 
 msgid "Profiles|The maximum file size allowed is 200KB."
@@ -42465,6 +42438,9 @@ msgstr ""
 msgid "Ruby"
 msgstr ""
 
+msgid "Rule"
+msgstr ""
+
 msgid "Rule name is already taken."
 msgstr ""
 
@@ -42645,9 +42621,6 @@ msgid "Runners|An upgrade is available for this runner"
 msgstr ""
 
 msgid "Runners|An upgrade is recommended for this runner"
-msgstr ""
-
-msgid "Runners|Apply the Terraform script"
 msgstr ""
 
 msgid "Runners|Arch/Platform"
@@ -43209,9 +43182,6 @@ msgid "Runners|Running Jobs"
 msgstr ""
 
 msgid "Runners|Runs untagged jobs"
-msgstr ""
-
-msgid "Runners|Save the Terraform script to a file"
 msgstr ""
 
 msgid "Runners|Search description..."
@@ -44725,11 +44695,6 @@ msgstr ""
 msgid "SecurityOrchestration|%{licenses} and %{lastLicense}"
 msgstr ""
 
-msgid "SecurityOrchestration|%{projects} which has compliance framework:"
-msgid_plural "SecurityOrchestration|%{projects} which have compliance framework:"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "SecurityOrchestration|%{scanners}"
 msgstr ""
 
@@ -45228,6 +45193,9 @@ msgid "SecurityOrchestration|This %{namespaceType} does not contain any security
 msgstr ""
 
 msgid "SecurityOrchestration|This %{namespaceType} is not linked to a security policy project"
+msgstr ""
+
+msgid "SecurityOrchestration|This applies to %{projects} associated with following compliance frameworks:"
 msgstr ""
 
 msgid "SecurityOrchestration|This applies to following compliance frameworks:"
@@ -53816,9 +53784,6 @@ msgstr ""
 msgid "UsageQuota|Learn more about usage quotas."
 msgstr ""
 
-msgid "UsageQuota|Loading Usage Quotas tabs"
-msgstr ""
-
 msgid "UsageQuota|Local proxy used for frequently-accessed upstream Docker images."
 msgstr ""
 
@@ -53964,6 +53929,9 @@ msgid "UsageQuota|Usage by month"
 msgstr ""
 
 msgid "UsageQuota|Usage by project"
+msgstr ""
+
+msgid "UsageQuota|Usage of group resources across the projects in the %{namespaceName} group"
 msgstr ""
 
 msgid "UsageQuota|Usage of group resources across the projects in the %{strong_start}%{group_name}%{strong_end} group"
@@ -60555,6 +60523,18 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "vulnerability|Add a comment"
+msgstr ""
+
+msgid "vulnerability|Add a comment or reason for dismissal"
+msgstr ""
+
+msgid "vulnerability|Add comment"
+msgstr ""
+
+msgid "vulnerability|Add comment & dismiss"
+msgstr ""
+
+msgid "vulnerability|Save comment"
 msgstr ""
 
 msgid "vulnerability|dismissed"
