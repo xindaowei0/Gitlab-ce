@@ -257,6 +257,7 @@ export default {
             class="work-item-date-picker"
             @clear="clearStartDatePicker"
             @close="handleStartDateInput"
+            @keydown.esc.native="collapseWidget"
           />
         </gl-form-group>
         <gl-form-group
@@ -276,6 +277,7 @@ export default {
             class="work-item-date-picker"
             data-testid="due-date-picker"
             @clear="clearDueDatePicker"
+            @keydown.esc.native="collapseWidget"
           />
         </gl-form-group>
       </div>

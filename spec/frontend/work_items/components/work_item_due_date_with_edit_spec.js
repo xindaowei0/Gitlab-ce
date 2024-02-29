@@ -178,6 +178,28 @@ describe('WorkItemDueDateWithEdit component', () => {
       });
     });
 
+    describe('when escape key is pressed', () => {
+      beforeEach(async () => {
+        createComponent({
+          canUpdate: true,
+          dueDate: '2022-12-31',
+          startDate: '2022-12-31',
+        });
+
+        findEditButton().vm.$emit('click');
+        await nextTick();
+
+        findStartDatePicker().vm.$emit('input', new Date('2022-01-01T00:00:00.000Z'));
+
+        findStartDatePicker().trigger('keydown.esc');
+      });
+
+      it('widget is closed and dates are updated', () => {
+        expect(updateWorkItemMutationHandler).toHaveBeenCalled();
+        expect(findStartDatePicker().exists()).toBe(false);
+      });
+    });
+
     describe('when updating date', () => {
       describe('when dates are changed', () => {
         let trackingSpy;
