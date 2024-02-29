@@ -8,13 +8,18 @@ class EnsureIdUniquenessForZoektTasks < Gitlab::Database::Migration[2.2]
   enable_lock_retries!
 
   TABLE_NAME = :zoekt_tasks
-  SEQ_NAME = :zoekt_tasks_id_seq
+  FUNCTION_NAME = :assign_zoekt_tasks_id_value
 
   def up
-    ensure_unique_id(TABLE_NAME, seq: SEQ_NAME)
+    ensure_unique_id(TABLE_NAME)
   end
 
   def down
-    revert_ensure_unique_id(TABLE_NAME, seq: SEQ_NAME)
+    execute(<<~SQL.squish)
+      ALTER TABLE #{TABLE_NAME}
+        ALTER COLUMN id SET DEFAULT nextval('zoekt_tasks_id_seq'::regclass);
+
+      DROP FUNCTION IF EXISTS #{FUNCTION_NAME} CASCADE;
+    SQL
   end
 end
