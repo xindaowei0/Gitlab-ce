@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** Self-managed, GitLab Dedicated
+**Offering:** Self-managed
 
 This page describes how to set up instance-wide SAML single sign on (SSO) for
 self-managed GitLab instances.
@@ -1258,7 +1258,7 @@ Example configuration:
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** Self-managed, GitLab Dedicated
+**Offering:** Self-managed
 
 > Introduced in GitLab 11.4.
 
@@ -1993,7 +1993,7 @@ URL, for example: `https://gitlab.example.com/users/sign_in?auto_sign_in=false`.
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** Self-managed, GitLab Dedicated
+**Offering:** Self-managed
 
 You can use `attribute_statements` to map attribute names in a SAML response to entries
 in the OmniAuth [`info` hash](https://github.com/omniauth/omniauth/wiki/Auth-Hash-Schema#schema-10-and-later).
@@ -2987,7 +2987,7 @@ GitLab [generates and sets passwords for users created through SAML](../security
 Users authenticated with SSO or SAML must not use a password for Git operations
 over HTTPS. These users can instead:
 
-- Set up a [personal](../user/profile/personal_access_tokens.md), [project](../user/project/settings/project_access_tokens.md), or [group](../user/group/settings/group_access_tokens.md) access token.
+- Set up a [personal access token](../user/profile/personal_access_tokens.md).
 - Use an [OAuth credential helper](../user/profile/account/two_factor_authentication.md#oauth-credential-helpers).
 
 ## Link SAML identity for an existing user
@@ -3002,7 +3002,7 @@ see [Enable OmniAuth for an existing user](omniauth.md#enable-omniauth-for-an-ex
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** Self-managed, GitLab Dedicated
+**Offering:** Self-managed
 
 Use group SAML SSO if you have to allow access through multiple SAML IdPs on your
 self-managed instance.

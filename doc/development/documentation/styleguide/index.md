@@ -677,7 +677,7 @@ To enable the setting:
   ```
 
 To format a table with this extension, select the entire table, right-click the selection,
-and select **Format Selection With**. Select **Markdown Table Formatter** in the VS Code Command Palette.
+and select **Format selection**.
 
 Alternatively, if you use Sublime Text you can try the [Markdown Table Formatter](https://packagecontrol.io/packages/Markdown%20Table%20Formatter)
 plugin, but it does not have a **Follow header row length** setting.
@@ -1699,7 +1699,7 @@ The Markdown for tier badges should look like the following:
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 **Status:** Experiment
 
 > - [Introduced](<link-to-issue>) in GitLab 16.3.
@@ -1708,16 +1708,17 @@ DETAILS:
 
 For offering, use any combination of these words, in this order, separated by commas:
 
-- GitLab.com
-- Self-managed
-- GitLab Dedicated
+- SaaS
+- Self-managed (lowercase when not the first item)
 
 For example:
 
-- GitLab.com
-- GitLab.com, Self-managed
+- SaaS
+- SaaS, self-managed
 - Self-managed
-- Self-managed, GitLab Dedicated
+
+NOTE:
+SaaS will be changing to GitLab.com and we will be adding GitLab Dedicated. We will update this page when the change occurs.
 
 For tier, choose one:
 
@@ -2012,7 +2013,7 @@ Use the following template to add information to the page.
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 This page contains upgrade information for minor and patch versions of GitLab X. Review these instructions for:
 

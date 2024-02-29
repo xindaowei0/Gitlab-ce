@@ -6,6 +6,7 @@ import {
   ROUGE_TO_HLJS_LANGUAGE_MAP,
 } from '~/vue_shared/components/source_viewer/constants';
 import { splitIntoChunks } from '~/vue_shared/components/source_viewer/workers/highlight_utils';
+import LineHighlighter from '~/blob/line_highlighter';
 import languageLoader from '~/content_editor/services/highlight_js_language_loader';
 import Tracking from '~/tracking';
 import axios from '~/lib/utils/axios_utils';
@@ -97,27 +98,26 @@ export default {
     instructWorker(content, language, fileType) {
       this.highlightWorker.postMessage({ content, language, fileType });
     },
-    highlightHash() {
+    async highlightHash() {
       const { hash } = this.$route;
       if (!hash) return;
 
-      const [fromLineNumber, toLineNumber] = hash.substring(hash.indexOf('L') + 1).split('-');
-      const isInRange = ({ startingFrom, totalLines }, lineNumber) =>
-        startingFrom <= lineNumber && startingFrom + totalLines >= lineNumber;
+      // Make the chunk containing the line number visible
+      const lineNumber = hash.substring(hash.indexOf('L') + 1).split('-')[0];
+      const chunkToHighlight = this.chunks.find(
+        (chunk) =>
+          chunk.startingFrom <= lineNumber && chunk.startingFrom + chunk.totalLines >= lineNumber,
+      );
 
-      this.chunks.map((chunk) => {
-        const formattedChunk = chunk;
-        const totalLineSpan = chunk.startingFrom + chunk.totalLines;
-        if (
-          fromLineNumber >= chunk.startingFrom ||
-          totalLineSpan <= toLineNumber ||
-          isInRange(chunk, toLineNumber)
-        ) {
-          formattedChunk.isHighlighted = true; // Make the chunk containing the line number visible
-        }
+      if (chunkToHighlight) {
+        chunkToHighlight.isHighlighted = true;
+      }
 
-        return formattedChunk;
-      });
+      // Line numbers in the DOM needs to update first based on changes made to `chunks`.
+      await this.$nextTick();
+
+      const lineHighlighter = new LineHighlighter({ scrollBehavior: 'auto' });
+      lineHighlighter.highlightHash(hash);
     },
   },
 };

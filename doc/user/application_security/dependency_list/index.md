@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 > - System dependencies [introduced](https://gitlab.com/groups/gitlab-org/-/epics/6698) in GitLab 14.6.
 > - Group-level dependency list [introduced](https://gitlab.com/groups/gitlab-org/-/epics/8090) in GitLab 16.2 [with a flag](../../../administration/feature_flags.md) named `group_level_dependencies`. Disabled by default.
@@ -146,8 +146,6 @@ Check the license specified for the dependency upstream:
 - For C/C++ packages, check [Conancenter](https://conan.io/center).
 - For npm packages, check [npmjs.com](https://www.npmjs.com/).
 - For Python packages, check [PyPI](https://pypi.org/).
-- For NuGet packages, check [Nuget](https://www.nuget.org/packages).
-- For Go packages, check [pkg.go.dev](https://pkg.go.dev/).
 
 If the license appears as `unknown` upstream, it is expected that GitLab will show the **License** for that dependency to be `unknown` as well.
 

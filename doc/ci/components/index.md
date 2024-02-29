@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 **Status:** Beta
 
 > - Introduced as an [experimental feature](../../policy/experiment-beta-support.md) in GitLab 16.0, [with a flag](../../administration/feature_flags.md) named `ci_namespace_catalog_experimental`. Disabled by default.
@@ -174,7 +174,7 @@ change this behavior.
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 **Status:** Beta
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/407249) in GitLab 16.1 as an [experiment](../../policy/experiment-beta-support.md#experiment).
@@ -187,7 +187,7 @@ Anyone can [create a component project](#create-a-component-project) and add it 
 the CI/CD Catalog, or contribute to an existing project to improve the available components.
 
 For a click-through demo, see [the CI/CD Catalog beta Product Tour](https://gitlab.navattic.com/cicd-catalog).
-<!-- Demo published on 2024-01-24 -->
+<!-- Demo published on 2024-02-21 -->
 
 ### View the CI/CD Catalog
 
@@ -328,7 +328,7 @@ For example:
 ```yaml
 include:
   # include the component located in the current project from the current SHA
-  - component: $CI_COMPONENT_FQDN/$CI_PROJECT_PATH/my-component@$CI_COMMIT_SHA
+  - component: $CI_SERVER_HOST/$CI_PROJECT_PATH/my-component@$CI_COMMIT_SHA
     inputs:
       stage: build
 
@@ -473,7 +473,7 @@ For example, to create a component with `stage` configuration that can be define
   stages: [verify, deploy]
 
   include:
-    - component: $CI_COMPONENT_FQDN/gitlab-org/ruby-test@1.0
+    - component: gitlab.com/gitlab-org/ruby-test@1.0
       inputs:
         stage: verify
   ```
@@ -506,7 +506,7 @@ For example, use `inputs` instead of variables to configure a scanner's output f
 
   ```yaml
   include:
-    - component: $CI_COMPONENT_FQDN/my-scanner@1.0
+    - component: gitlab.example.com/my-scanner@1.0
       inputs:
         scanner-output: yaml
   ```

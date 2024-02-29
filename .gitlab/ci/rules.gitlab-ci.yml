@@ -47,6 +47,9 @@
 .if-merge-request-approved: &if-merge-request-approved
   if: '($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:mr-approved/'
 
+.if-merge-request-approved-and-specific-devops-stage: &if-merge-request-approved-and-specific-devops-stage
+  if: '($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && ($CI_MERGE_REQUEST_LABELS =~ /pipeline:mr-approved/ && $CI_MERGE_REQUEST_LABELS =~ /devops::(create|govern|manage|plan|verify|package|monitor|data stores|fulfillment|systems)/)'
+
 .if-merge-request-and-specific-devops-stage: &if-merge-request-and-specific-devops-stage
   if: '($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && $CI_MERGE_REQUEST_LABELS =~ /devops::(create|govern|manage|plan|verify|package|monitor|data stores|fulfillment|systems)/'
 
@@ -1217,8 +1220,6 @@
       when: never
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
-    - <<: *if-merge-request-labels-run-all-jest
-      when: never
 
 .frontend:rules:compile-production-assets:
   rules:
@@ -1336,16 +1337,16 @@
     - <<: *if-fork-merge-request
       when: never
     - if: '$ENABLE_JEST == "true"'
-    - <<: *if-automated-merge-request
-      changes: *code-backstage-patterns
-    - <<: *if-security-merge-request
-      changes: *code-backstage-patterns
     - <<: *if-merge-request-labels-run-all-jest
     - <<: *if-merge-request-labels-frontend-and-feature-flag
     - <<: *if-merge-request
       changes: *frontend-dependency-patterns
     - <<: *if-merge-request
-      changes: [".gitlab/ci/frontend.gitlab-ci.yml"]
+      changes: [".gitlab/ci/rules.gitlab-ci.yml", ".gitlab/ci/frontend.gitlab-ci.yml"]
+    - <<: *if-automated-merge-request
+      changes: *code-backstage-patterns
+    - <<: *if-security-merge-request
+      changes: *code-backstage-patterns
     - <<: *if-merge-request-not-approved
       when: never
     - <<: *if-default-refs
@@ -1356,13 +1357,15 @@
     - <<: *if-fork-merge-request
       changes: *code-backstage-patterns
     - !reference [".frontend:rules:predictive-default-rules", rules]
+    - <<: *if-merge-request-labels-run-all-jest
+      when: never
     - <<: *if-merge-request-labels-frontend-and-feature-flag
       when: never
     - <<: *if-merge-request
       changes: *frontend-dependency-patterns
       when: never
     - <<: *if-merge-request
-      changes: [".gitlab/ci/frontend.gitlab-ci.yml"] # When this file is modified, we run full Jest jobs
+      changes: [".gitlab/ci/rules.gitlab-ci.yml", ".gitlab/ci/frontend.gitlab-ci.yml"]
       when: never
     - <<: *if-merge-request
       changes: *code-backstage-patterns
@@ -1372,6 +1375,8 @@
     - !reference [".strict-ee-only-rules", rules]
     - !reference [".frontend:rules:predictive-default-rules", rules]
     - <<: *if-merge-request-labels-as-if-foss
+      when: never
+    - <<: *if-merge-request-labels-run-all-jest
       when: never
     - <<: *if-merge-request
       changes: *frontend-dependency-patterns
@@ -1468,23 +1473,17 @@
     - <<: *if-foss-schedule
     - <<: *if-merge-request-labels-update-caches
 
-.qa:rules:code-merge-request:
-  rules:
-    - <<: *if-merge-request
-      changes: *code-patterns
-
-.qa:rules:code-merge-request-allowed-to-fail:
-  rules:
-    - <<: *if-merge-request
-      changes: *code-patterns
-      allow_failure: true
-
 .qa:rules:code-merge-request-manual:
   rules:
     - <<: *if-merge-request
       changes: *code-patterns
       when: manual
       allow_failure: true
+
+.qa:rules:code-merge-request:
+  rules:
+    - <<: *if-merge-request
+      changes: *code-patterns
 
 .qa:rules:internal:
   rules:
@@ -1543,8 +1542,6 @@
       changes: *setup-test-env-patterns
     - <<: *if-ruby-branch
     - <<: *if-merge-request
-      changes: *qa-patterns
-    - <<: *if-merge-request
       changes: *dependency-patterns
       variables:
         OMNIBUS_GITLAB_BUILD_ON_ALL_OS: 'true'
@@ -1557,14 +1554,16 @@
       changes: *nodejs-patterns
     - <<: *if-merge-request
       changes: *ci-qa-patterns
+    - <<: *if-merge-request
+      changes: *qa-patterns
     - <<: *if-dot-com-gitlab-org-and-security-merge-request-and-qa-tests-specified
       changes: *code-patterns
     - <<: *if-force-ci
-    - <<: *if-merge-request-and-specific-devops-stage
-      changes: *code-patterns
     # From .qa:rules:package-and-test-schedule
     - <<: *if-dot-com-gitlab-org-schedule
-    - !reference [".qa:rules:code-merge-request", rules]
+    # From .qa:rules:code-merge-request-manual
+    - <<: *if-merge-request
+      changes: *code-patterns
 
 .qa:rules:package-and-test-never-run:
   rules:
@@ -1583,13 +1582,6 @@
       allow_failure: true
     - <<: *if-ruby-branch
       allow_failure: true
-    # Run tests automatically for MRs that touch QA files
-    - <<: *if-merge-request
-      changes: *qa-patterns
-      allow_failure: true
-    # Otherwise, only run tests after the MR is approved
-    - <<: *if-merge-request-not-approved
-      when: never
     - <<: *if-merge-request
       changes: *dependency-patterns
       variables:
@@ -1608,13 +1600,16 @@
     - <<: *if-merge-request
       changes: *ci-qa-patterns
       allow_failure: true
+    - <<: *if-merge-request
+      changes: *qa-patterns
+      allow_failure: true
     - <<: *if-dot-com-gitlab-org-and-security-merge-request-and-qa-tests-specified
       changes: *code-patterns
       allow_failure: true
     - <<: *if-force-ci
       when: manual
       allow_failure: true
-    - <<: *if-merge-request-and-specific-devops-stage
+    - <<: *if-merge-request-approved-and-specific-devops-stage
       changes: *code-patterns
       allow_failure: true
       # We used to have a rule at the end here that would catch any remaining code MRs and allow the job to be run
@@ -1749,7 +1744,7 @@
 
 # These are based on `.qa:rules:trigger-omnibus` except:
 # 1. Automatic jobs changed to `when: never.`
-# 2. Do not run for specific devops stage
+# 2. For specific devops stage, do not run for code-patterns
 # If any changes are made to this rule, `.qa:rules:follow-up-e2e` should also be updated.
 .qa:rules:manual-omnibus-and-follow-up-e2e:
   rules:
@@ -1764,7 +1759,9 @@
     - !reference [".qa:rules:package-and-test-never-run", rules]
     - <<: *if-merge-request-and-specific-devops-stage
       when: never
-    - !reference [".qa:rules:code-merge-request-allowed-to-fail", rules]
+    - <<: *if-merge-request
+      changes: *code-patterns
+      allow_failure: true
 
 # These are based on `qa:rules:package-and-test-ee` but with when:never in all except for code-patterns in merge requests
 .qa:rules:post-run-e2e-message:
@@ -1809,7 +1806,10 @@
     # Do not run on unapproved MR
     - <<: *if-merge-request-not-approved
       when: never
-    - !reference [".qa:rules:code-merge-request-allowed-to-fail", rules]
+    # From .qa:rules:code-merge-request-manual
+    - <<: *if-merge-request
+      changes: *code-patterns
+      allow_failure: true
 
 .qa:rules:fulfillment-e2e-quarantine-report:
   rules:
@@ -2743,15 +2743,6 @@
   rules:
     - if: '$CI_FETCH_REPO_GIT_STRATEGY == "none"'
 
-.setup:rules:check-default-pipeline-status:
-  rules:
-    - <<: *if-merge-request-labels-pipeline-expedite
-      when: never
-    - if: '$CI_MERGE_REQUEST_LABELS =~ /pipeline:ignore-master-status/'
-      when: never
-    - <<: *if-default-refs
-      allow_failure: true
-
 .setup:rules:gitlab_git_test:
   rules:
     - <<: *if-merge-request-labels-pipeline-expedite
@@ -3122,8 +3113,6 @@
     - <<: *if-merge-request-labels-force-as-if-jh
     - if: '$CI_AS_IF_JH_ENABLED != "true"'
       when: never
-    - <<: *if-merge-request-not-approved
-      when: never
     - <<: *if-merge-request-labels-as-if-jh
     - <<: *if-merge-request
       changes: *feature-flag-development-config-patterns
@@ -3151,8 +3140,6 @@
     - <<: *if-merge-request-labels-force-as-if-jh
       changes: *dependency-patterns
     - if: '$CI_AS_IF_JH_ENABLED != "true"'
-      when: never
-    - <<: *if-merge-request-not-approved
       when: never
     - <<: *if-merge-request-labels-as-if-jh
       changes: *dependency-patterns

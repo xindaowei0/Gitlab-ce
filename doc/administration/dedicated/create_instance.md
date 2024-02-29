@@ -9,7 +9,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab Dedicated
+**Offering:** Dedicated
 
 The instructions on this page guide you through the onboarding and initial setup of your GitLab Dedicated instance using [Switchboard](https://about.gitlab.com/direction/saas-platforms/switchboard/), the GitLab Dedicated portal.
 
@@ -226,18 +226,6 @@ Consider the following notes:
   This option needs to be agreed with the assigned Customer Success Manager at least one week in advance.
 - The scheduled weekly maintenance window is different from
   [emergency maintenance](#emergency-maintenance).
-
-#### GitLab release rollout schedule
-
-GitLab Dedicated tenant instances are upgraded to the minor GitLab release using the following schedule.
-
-Where **T** is the date of a [minor GitLab release](../../policy/maintenance.md) `N`. GitLab Dedicated instances are upgraded to the `N-1` release as follows:
-
-1. At T+5 calendar days: Tenant instances in the `EMEA` and `AMER Option 1` maintenance window are upgraded.
-1. At T+6 calendar days: Tenant instances in the `APAC` maintenance window are upgraded.
-1. At T+10 calendar days: Tenant instances in the `AMER Option 2` maintenance window are upgraded.
-
-For example, GitLab 16.9 released on 2024-02-15. Therefore, tenant instances in the `EMEA` and `AMER Option 1` maintenance window are upgraded on 2024-04-20.
 
 #### Emergency maintenance
 

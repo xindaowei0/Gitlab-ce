@@ -96,7 +96,7 @@ export default {
         Promise.all([
           this.groups.length
             ? Promise.resolve({ data: this.groups })
-            : getSubGroups({ includeParentDescendants: true, includeParentSharedGroups: true }),
+            : getSubGroups({ includeParentDescendants: true }),
         ])
           .then(([groupsResponse]) => {
             this.consolidateData(groupsResponse.data);

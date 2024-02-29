@@ -1,6 +1,6 @@
 ---
 stage: Create
-group: Code Review
+group: Source Code
 info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
 ---
 
@@ -8,7 +8,7 @@ info: "To determine the technical writer assigned to the Stage/Group associated 
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 > - Changing approval configuration with the `/approvals` endpoint was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/11132) in GitLab 12.3.
 > - Endpoint `/approvals` [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/353097) in GitLab 16.0.
@@ -26,67 +26,10 @@ DETAILS:
 
 FLAG:
 On self-managed GitLab, by default this feature is not available. To make it available, an administrator can [enable the feature flag](../administration/feature_flags.md) named `approval_group_rules`.
-On GitLab.com and GitLab Dedicated, this feature is not available.
+On GitLab.com, this feature is not available.
 This feature is not ready for production use.
 
 Group approval rules apply to all protected branches of projects belonging to the group. This feature is an [Experiment](../policy/experiment-beta-support.md).
-
-### Get group-level approval rules
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/440638) in GitLab 16.10.
-
-Group admins can request information about a group's approval rules using the following endpoint:
-
-```plaintext
-GET /groups/:id/approval_rules
-```
-
-Use the `page` and `per_page` [pagination](rest/index.md#offset-based-pagination) parameters to restrict the list of approval rules.
-
-Supported attributes:
-
-| Attribute | Type              | Required               | Description                                                                   |
-|-----------|-------------------|------------------------|-------------------------------------------------------------------------------|
-| `id`      | integer or string | Yes | The ID or [URL-encoded path of a project](rest/index.md#namespaced-path-encoding). |
-
-Example request:
-
-```shell
-curl --request GET --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/29/approval_rules"
-```
-
-Example response:
-
-```json
-[
-  {
-    "id": 2,
-    "name": "rule1",
-    "rule_type": "any_approver",
-    "eligible_approvers": [],
-    "approvals_required": 3,
-    "users": [],
-    "groups": [],
-    "contains_hidden_groups": false,
-    "protected_branches": [],
-    "applies_to_all_protected_branches": true
-  },
-  {
-    "id": 3,
-    "name": "rule2",
-    "rule_type": "code_owner",
-    "eligible_approvers": [],
-    "approvals_required": 2,
-    "users": [],
-    "groups": [],
-    "contains_hidden_groups": false,
-    "protected_branches": [],
-    "applies_to_all_protected_branches": true
-  }
-]
-
-```
 
 ### Create group-level approval rules
 

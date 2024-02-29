@@ -48,7 +48,6 @@ RSpec.describe 'Query.ciCatalogResources', feature_category: :pipeline_compositi
             verificationLevel
             latestReleasedAt
             starCount
-            starrersPath
           }
         }
       }
@@ -84,11 +83,10 @@ RSpec.describe 'Query.ciCatalogResources', feature_category: :pipeline_compositi
       a_graphql_entity_for(
         resource1, :name, :description,
         icon: project1.avatar_path,
-        latestReleasedAt: resource1.latest_released_at,
+        webPath: "/#{project1.full_path}",
+        verificationLevel: "UNVERIFIED",
         starCount: project1.star_count,
-        starrersPath: Gitlab::Routing.url_helpers.project_starrers_path(project1),
-        verificationLevel: 'UNVERIFIED',
-        webPath: "/#{project1.full_path}"
+        latestReleasedAt: resource1.latest_released_at
       ),
       a_graphql_entity_for(public_resource)
     )

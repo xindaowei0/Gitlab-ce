@@ -10,15 +10,14 @@ module Gitlab
         LATEST_VERSION_KEYWORD = '~latest'
 
         def self.match?(address)
-          address.include?('@') && address.start_with?(fqdn_prefix)
+          address.include?('@') && address.start_with?(Settings.gitlab_ci['component_fqdn'])
         end
 
-        def self.fqdn_prefix
-          "#{Settings.gitlab_ci['component_fqdn']}/"
-        end
+        attr_reader :host
 
         def initialize(address:)
           @full_path, @version = address.to_s.split('@', 2)
+          @host = Settings.gitlab_ci['component_fqdn']
         end
 
         def fetch_content!(current_user:)
@@ -75,7 +74,7 @@ module Gitlab
         end
 
         def instance_path
-          @full_path.delete_prefix(self.class.fqdn_prefix)
+          @full_path.delete_prefix(host)
         end
 
         def extract_component_name(project_path)
