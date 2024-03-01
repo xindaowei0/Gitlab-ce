@@ -7,4 +7,5 @@
 # NEW_KEY_2: LEGACY_KEY_2
 # ...
 #
+'{event_counters}_licenses_list_viewed': USAGE_LICENSES_LIST_VIEWS
 '{event_counters}_web_ide_viewed': WEB_IDE_VIEWS_COUNT
