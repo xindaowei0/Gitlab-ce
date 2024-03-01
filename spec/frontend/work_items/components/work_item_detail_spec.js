@@ -102,7 +102,6 @@ describe('WorkItemDetail component', () => {
     mutationHandler,
     error = undefined,
     workItemsMvc2Enabled = false,
-    workItemsBeta = false,
     linkedWorkItemsEnabled = false,
   } = {}) => {
     wrapper = shallowMountExtended(WorkItemDetail, {
@@ -127,7 +126,6 @@ describe('WorkItemDetail component', () => {
         glFeatures: {
           workItemsMvc2: workItemsMvc2Enabled,
           linkedWorkItems: linkedWorkItemsEnabled,
-          workItemsBeta,
         },
         hasIssueWeightsFeature: true,
         hasIterationsFeature: true,
@@ -670,9 +668,9 @@ describe('WorkItemDetail component', () => {
   });
 
   describe('work item two column view', () => {
-    describe('when `workItemsBeta` is false', () => {
+    describe('when `workItemsMvc2Enabled` is false', () => {
       beforeEach(async () => {
-        createComponent({ workItemsBeta: false });
+        createComponent({ workItemsMvc2Enabled: false });
         await waitForPromises();
       });
 
@@ -689,9 +687,9 @@ describe('WorkItemDetail component', () => {
       });
     });
 
-    describe('when `workItemsBeta` is true', () => {
+    describe('when `workItemsMvc2Enabled` is true', () => {
       beforeEach(async () => {
-        createComponent({ workItemsBeta: true });
+        createComponent({ workItemsMvc2Enabled: true });
         await waitForPromises();
       });
 
@@ -710,9 +708,9 @@ describe('WorkItemDetail component', () => {
   });
 
   describe('edit button for work item title and description', () => {
-    describe('when `workItemsBeta` is false', () => {
+    describe('when `workItemsMvc2Enabled` is false', () => {
       beforeEach(async () => {
-        createComponent({ workItemsBeta: false });
+        createComponent({ workItemsMvc2Enabled: false });
         await waitForPromises();
       });
 
@@ -729,10 +727,10 @@ describe('WorkItemDetail component', () => {
       });
     });
 
-    describe('when `workItemsBeta` is true', () => {
+    describe('when `workItemsMvc2Enabled` is true', () => {
       describe('with permissions to update', () => {
         beforeEach(async () => {
-          createComponent({ workItemsBeta: true });
+          createComponent({ workItemsMvc2Enabled: true });
           await waitForPromises();
         });
 

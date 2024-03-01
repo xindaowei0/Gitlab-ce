@@ -2,7 +2,6 @@
 import { GlDisclosureDropdown } from '@gitlab/ui';
 import { s__, __ } from '~/locale';
 import printMarkdownDom from '~/lib/print_markdown_dom';
-import { isTemplate } from '../utils';
 
 export default {
   components: {
@@ -10,13 +9,12 @@ export default {
   },
   inject: ['print', 'history'],
   computed: {
-    isTemplate,
     dropdownItems() {
       const items = [];
 
       if (this.history) {
         items.push({
-          text: this.isTemplate ? s__('Wiki|Template history') : s__('Wiki|Page history'),
+          text: s__('Wiki|Page history'),
           href: this.history,
           extraAttrs: {
             'data-testid': 'page-history-button',
@@ -24,7 +22,7 @@ export default {
         });
       }
 
-      if (this.print && !this.isTemplate) {
+      if (this.print) {
         items.push({
           text: __('Print as PDF'),
           action: this.printPage,

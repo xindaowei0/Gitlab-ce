@@ -1,32 +1,26 @@
 import Vue from 'vue';
-import { usageQuotasTabsMetadata as groupViewTabsMetadata } from 'ee_else_ce/usage_quotas/group_view_metadata';
-import { usageQuotasTabsMetadata as profileViewTabsMetadata } from 'ee_else_ce/usage_quotas/profile_view_metadata';
+import VueApollo from 'vue-apollo';
+import createDefaultClient from '~/lib/graphql';
+import { usageQuotasTabsMetadata } from 'ee_else_ce/usage_quotas/group_view_metadata';
 import UsageQuotasApp from './components/usage_quotas_app.vue';
-import { GROUP_VIEW_TYPE, PROFILE_VIEW_TYPE } from './constants';
 
-const getViewTabs = (viewType) => {
-  if (viewType === GROUP_VIEW_TYPE) {
-    return groupViewTabsMetadata;
-  }
+Vue.use(VueApollo);
 
-  if (viewType === PROFILE_VIEW_TYPE) {
-    return profileViewTabsMetadata;
-  }
+const apolloProvider = new VueApollo({
+  defaultClient: createDefaultClient(),
+});
 
-  return false;
-};
-
-export default (viewType) => {
+export default () => {
   const el = document.querySelector('#js-usage-quotas-view');
-  const tabs = getViewTabs(viewType);
 
-  if (!el || !tabs) return false;
+  if (!el) return false;
 
   return new Vue({
     el,
     name: 'UsageQuotasView',
+    apolloProvider,
     provide: {
-      tabs,
+      tabs: usageQuotasTabsMetadata.filter(Boolean),
     },
     render(createElement) {
       return createElement(UsageQuotasApp);

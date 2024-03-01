@@ -97,9 +97,7 @@ module InternalEventsCli
         #{divider}
         #{format_help('# RAILS')}
 
-        include Gitlab::InternalEventsTracking
-
-        track_internal_event(#{action}#{args.join(",\n")}#{"\n" unless args.empty?})
+        Gitlab::InternalEvents.track_event(#{action}#{args.join(",\n")}#{"\n" unless args.empty?})
 
         #{divider}
       TEXT
