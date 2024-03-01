@@ -38,10 +38,6 @@ module Types
           resolver: Resolvers::Ci::Catalog::Resources::VersionsResolver,
           alpha: { milestone: '16.2' }
 
-        field :latest_version, Types::Ci::Catalog::Resources::VersionType, null: true,
-          description: 'Latest version of the catalog resource.',
-          alpha: { milestone: '16.1' }
-
         field :verification_level, Types::Ci::Catalog::Resources::Components::VerificationLevelEnum, null: true,
           description: 'Verification level of the catalog resource.',
           alpha: { milestone: '16.9' }
@@ -68,17 +64,6 @@ module Types
 
         def web_path
           ::Gitlab::Routing.url_helpers.project_path(object.project)
-        end
-
-        def latest_version
-          BatchLoader::GraphQL.for(object).batch do |catalog_resources, loader|
-            latest_versions = ::Ci::Catalog::Resources::VersionsFinder.new(
-              catalog_resources, current_user, latest: true).execute
-
-            latest_versions.index_by(&:catalog_resource).each do |catalog_resource, latest_version|
-              loader.call(catalog_resource, latest_version)
-            end
-          end
         end
 
         def readme_html_resolver

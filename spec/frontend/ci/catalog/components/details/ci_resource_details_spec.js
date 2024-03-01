@@ -11,6 +11,7 @@ describe('CiResourceDetails', () => {
 
   const defaultProps = {
     resourcePath: 'twitter/project-1',
+    version: '1.0.1',
   };
   const defaultProvide = {
     glFeatures: { ciCatalogComponentsTab: true },
@@ -87,6 +88,7 @@ describe('CiResourceDetails', () => {
 
       it('passes the right props to the readme component', () => {
         expect(findCiResourceReadme().props().resourceId).toBe(defaultProps.resourceId);
+        expect(findCiResourceReadme().props().version).toBe(defaultProps.version);
       });
 
       it('passes the right props to the components tab', () => {
