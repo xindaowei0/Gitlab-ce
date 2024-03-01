@@ -6210,6 +6210,9 @@ msgstr ""
 msgid "Applying"
 msgstr ""
 
+msgid "Applying a template will replace the existing content. Any changes you have made will be lost."
+msgstr ""
+
 msgid "Applying a template will replace the existing issue description. Any changes you have made will be lost."
 msgstr ""
 
@@ -14446,10 +14449,16 @@ msgstr ""
 msgid "Could not create wiki page"
 msgstr ""
 
+msgid "Could not create wiki template"
+msgstr ""
+
 msgid "Could not delete chat nickname %{chat_name}."
 msgstr ""
 
 msgid "Could not delete wiki page"
+msgstr ""
+
+msgid "Could not delete wiki template"
 msgstr ""
 
 msgid "Could not draw the lines for job relationships"
@@ -14504,6 +14513,9 @@ msgid "Could not save configuration. Please refresh the page, or try again later
 msgstr ""
 
 msgid "Could not update wiki page"
+msgstr ""
+
+msgid "Could not update wiki template"
 msgstr ""
 
 msgid "Could not upload your designs as one or more files uploaded are not supported."
@@ -18505,28 +18517,43 @@ msgstr ""
 msgid "Due to inactivity, this project is scheduled to be deleted on %{deletion_date}. %{link_start}Why is this scheduled?%{link_end}"
 msgstr ""
 
-msgid "DuoProTrial|Accelerate coding"
-msgstr ""
-
 msgid "DuoProTrial|Activate my trial"
 msgstr ""
 
-msgid "DuoProTrial|Apply your Duo Pro trial to a new or existing group"
+msgid "DuoProTrial|Apply your GitLab Duo Pro trial to a new or existing group"
 msgstr ""
 
-msgid "DuoProTrial|Billions of lines of code at your fingertips"
+msgid "DuoProTrial|Chat"
 msgstr ""
 
-msgid "DuoProTrial|Create a group to start your Duo Pro trial"
+msgid "DuoProTrial|Code completion and code generation with Code Suggestions"
 msgstr ""
 
-msgid "DuoProTrial|Keep your Source Code protected"
+msgid "DuoProTrial|Code explanation"
+msgstr ""
+
+msgid "DuoProTrial|Code refactorization"
+msgstr ""
+
+msgid "DuoProTrial|Create a group to start your GitLab Duo Pro trial"
+msgstr ""
+
+msgid "DuoProTrial|GitLab Duo Pro is designed to make teams more efficient throughout the software development lifecycle with:"
+msgstr ""
+
+msgid "DuoProTrial|GitLab Duo Pro is only available for purchase for Premium and Ultimate users."
+msgstr ""
+
+msgid "DuoProTrial|Organizational controls"
 msgstr ""
 
 msgid "DuoProTrial|Start your free Duo Pro trial"
 msgstr ""
 
-msgid "DuoProTrial|Support in your language of choice"
+msgid "DuoProTrial|Start your free GitLab Duo Pro trial"
+msgstr ""
+
+msgid "DuoProTrial|Test generation"
 msgstr ""
 
 msgid "DuoProTrial|We just need some additional information to activate your trial."
@@ -18725,6 +18752,9 @@ msgid "Edit single file"
 msgstr ""
 
 msgid "Edit table"
+msgstr ""
+
+msgid "Edit template"
 msgstr ""
 
 msgid "Edit this file only."
@@ -33031,6 +33061,9 @@ msgstr ""
 msgid "No matching results for \"%{query}\""
 msgstr ""
 
+msgid "No matching templates"
+msgstr ""
+
 msgid "No matching work item found."
 msgstr ""
 
@@ -44334,6 +44367,9 @@ msgstr ""
 msgid "Search settings"
 msgstr ""
 
+msgid "Search templates"
+msgstr ""
+
 msgid "Search users"
 msgstr ""
 
@@ -45278,10 +45314,10 @@ msgstr ""
 msgid "SecurityOrchestration|Summary"
 msgstr ""
 
-msgid "SecurityOrchestration|The %{oldNameStart}Scan result policy%{oldNameEnd} is now called the %{newNameStart}Merge request approval policy%{newNameEnd} to better align with its purpose. For more details, see the release notes."
+msgid "SecurityOrchestration|The %{oldNameStart}Scan result policy%{oldNameEnd} is now called the %{newNameStart}Merge request approval policy%{newNameEnd} to better align with its purpose."
 msgstr ""
 
-msgid "SecurityOrchestration|The Scan result policy is now called the Merge request approval policy to better align with its purpose. For more details, see the release notes."
+msgid "SecurityOrchestration|The Scan result policy is now called the Merge request approval policy to better align with its purpose."
 msgstr ""
 
 msgid "SecurityOrchestration|The following branches do not exist on this development project: %{branches}. Please review all protected branches to ensure the values are accurate before updating this policy."
@@ -49593,6 +49629,9 @@ msgstr ""
 msgid "Template to append to all Service Desk issues"
 msgstr ""
 
+msgid "Template: %{title}"
+msgstr ""
+
 msgid "TemplateRepository|Create common files more quickly, and standardize their format."
 msgstr ""
 
@@ -52970,13 +53009,25 @@ msgstr ""
 msgid "Trials|Your trial ends on %{boldStart}%{trialEndDate}%{boldEnd}. We hope you’re enjoying the features of GitLab %{planName}. To keep those features after your trial ends, you’ll need to buy a subscription. (You can also choose GitLab Premium if it meets your needs.)"
 msgstr ""
 
+msgid "Trial| By clicking Continue or registering through a third party, you accept the %{gitlabSubscriptionAgreement} and acknowledge the %{privacyStatement} and %{cookiePolicy}."
+msgstr ""
+
 msgid "Trial|Allowed characters: +, 0-9, -, and spaces."
 msgstr ""
 
 msgid "Trial|Continue"
 msgstr ""
 
+msgid "Trial|Cookie Policy"
+msgstr ""
+
+msgid "Trial|GitLab Subscription Agreement"
+msgstr ""
+
 msgid "Trial|Please select"
+msgstr ""
+
+msgid "Trial|Privacy Statement"
 msgstr ""
 
 msgid "Trial|State/Province"
@@ -56472,10 +56523,19 @@ msgstr ""
 msgid "WikiPageConfirmDelete|Are you sure you want to delete this page?"
 msgstr ""
 
+msgid "WikiPageConfirmDelete|Are you sure you want to delete this template?"
+msgstr ""
+
 msgid "WikiPageConfirmDelete|Delete page"
 msgstr ""
 
-msgid "WikiPageConfirmDelete|Delete page %{pageTitle}?"
+msgid "WikiPageConfirmDelete|Delete page \"%{pageTitle}\"?"
+msgstr ""
+
+msgid "WikiPageConfirmDelete|Delete template"
+msgstr ""
+
+msgid "WikiPageConfirmDelete|Delete template \"%{pageTitle}\"?"
 msgstr ""
 
 msgid "WikiPageConflictMessage|Someone edited the page the same time you did. Please check out %{wikiLinkStart}the page%{wikiLinkEnd} and make sure your changes will not unintentionally remove theirs."
@@ -56496,6 +56556,12 @@ msgstr ""
 msgid "WikiPage|Create page"
 msgstr ""
 
+msgid "WikiPage|Create template"
+msgstr ""
+
+msgid "WikiPage|Create template %{pageTitle}"
+msgstr ""
+
 msgid "WikiPage|Format"
 msgstr ""
 
@@ -56506,6 +56572,9 @@ msgid "WikiPage|Page title"
 msgstr ""
 
 msgid "WikiPage|Save changes"
+msgstr ""
+
+msgid "WikiPage|Template title"
 msgstr ""
 
 msgid "WikiPage|Tip: You can move this page by adding the path to the beginning of the title."
@@ -56523,16 +56592,31 @@ msgstr ""
 msgid "WikiPage|Update %{pageTitle}"
 msgstr ""
 
+msgid "WikiPage|Update template %{pageTitle}"
+msgstr ""
+
 msgid "WikiPage|Write your content or drag files here…"
 msgstr ""
 
 msgid "Wiki|Edit Page"
 msgstr ""
 
+msgid "Wiki|Edit Template"
+msgstr ""
+
 msgid "Wiki|New Page"
 msgstr ""
 
+msgid "Wiki|New Template"
+msgstr ""
+
 msgid "Wiki|New page"
+msgstr ""
+
+msgid "Wiki|New template"
+msgstr ""
+
+msgid "Wiki|No templates found"
 msgstr ""
 
 msgid "Wiki|Page history"
@@ -56544,6 +56628,15 @@ msgstr ""
 msgid "Wiki|Pages"
 msgstr ""
 
+msgid "Wiki|Template history"
+msgstr ""
+
+msgid "Wiki|Template version"
+msgstr ""
+
+msgid "Wiki|Templates"
+msgstr ""
+
 msgid "Wiki|The sidebar failed to load. You can reload the page to try again."
 msgstr ""
 
@@ -56551,6 +56644,9 @@ msgid "Wiki|View All Pages"
 msgstr ""
 
 msgid "Wiki|Wiki Pages"
+msgstr ""
+
+msgid "Wiki|Wiki Templates"
 msgstr ""
 
 msgid "Will be created"
