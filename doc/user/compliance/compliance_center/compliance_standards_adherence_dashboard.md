@@ -80,9 +80,10 @@ information, see [Merge request approval rules](../../project/merge_requests/app
 
 ## SOC 2 standard
 
-The SOC 2 standard consists of one rule:
+The SOC 2 standard consists of two rules:
 
 - At least one non-author approval.
+- Deployed branch is protected.
 
 ### At least one non-author approval
 
@@ -100,6 +101,14 @@ for these projects, you must update the group-level or project-level setting. Fo
 
 - [Prevent approval by author](../../../administration/merge_requests_approvals.md).
 - [Prevent approvals by users who add commits](../../../administration/merge_requests_approvals.md).
+
+### Deployed branch is protected
+
+To comply with the SOC 2 standard, you must protect the deployed branch. For more information,
+see [Protected branches](../../../user/project/protected_branches.md).
+
+NOTE:
+GitLab assumes that the project's [default branch](../../../user/project/repository/branches/default.md) is deployed.
 
 ## Export compliance standards adherence report for projects in a group
 

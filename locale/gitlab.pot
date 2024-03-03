@@ -13027,6 +13027,15 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|Date since last status change"
 msgstr ""
 
+msgid "ComplianceStandardsAdherence|Deployed branch is not protected."
+msgstr ""
+
+msgid "ComplianceStandardsAdherence|Deployed branch is protected"
+msgstr ""
+
+msgid "ComplianceStandardsAdherence|Ensure that the deployed branch is protected"
+msgstr ""
+
 msgid "ComplianceStandardsAdherence|Failure reason"
 msgstr ""
 
