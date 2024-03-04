@@ -29,6 +29,9 @@ import {
   SEARCH_DESCRIBED_BY_UPDATED,
   SEARCH_RESULTS_LOADING,
   SEARCH_RESULTS_SCOPE,
+  COMMAND_PALETTE_TIP,
+  COMMAND_PALETTE_TYPE_PAGES,
+  COMMAND_PALETTE_TYPE_FILES,
 } from '~/vue_shared/global_search/constants';
 import { darkModeEnabled } from '~/lib/utils/color_utils';
 import ScrollScrim from '~/super_sidebar/components/scroll_scrim.vue';
@@ -46,9 +49,12 @@ import CommandPaletteItems from '../command_palette/command_palette_items.vue';
 import FakeSearchInput from '../command_palette/fake_search_input.vue';
 import {
   COMMON_HANDLES,
-  PATH_HANDLE,
   SEARCH_OR_COMMAND_MODE_PLACEHOLDER,
+  USERS_GROUP_TITLE,
+  PROJECTS_GROUP_TITLE,
 } from '../command_palette/constants';
+import CommandPaletteLottery from '../command_palette/command_palette_lottery.vue';
+import CommandsOverviewDropdown from '../command_palette/command_overview_dropdown.vue';
 import GlobalSearchAutocompleteItems from './global_search_autocomplete_items.vue';
 import GlobalSearchDefaultItems from './global_search_default_items.vue';
 import GlobalSearchScopedItems from './global_search_scoped_items.vue';
@@ -65,6 +71,12 @@ export default {
     SEARCH_RESULTS_LOADING,
     SEARCH_RESULTS_SCOPE,
     MIN_SEARCH_TERM,
+    COMMAND_PALETTE_TIP,
+    COMMAND_PALETTE_TYPE_PAGES,
+    USERS_GROUP_TITLE,
+    PROJECTS_GROUP_TITLE,
+    COMMAND_PALETTE_TYPE_FILES,
+    COMMON_HANDLES,
   },
   directives: { Outside, GlTooltip: GlTooltipDirective, GlResizeObserverDirective },
   components: {
@@ -72,24 +84,51 @@ export default {
     GlobalSearchDefaultItems,
     GlobalSearchScopedItems,
     GlobalSearchAutocompleteItems,
-    ScrollScrim,
     GlModal,
     CommandPaletteItems,
     FakeSearchInput,
+    CommandPaletteLottery,
+    ScrollScrim,
+    CommandsOverviewDropdown,
   },
   data() {
     return {
       nextFocusedItemIndex: null,
+      commandPaletteDropdownItems: [
+        {
+          value: this.$options.i18n.COMMON_HANDLES[0],
+          text: this.$options.i18n.COMMAND_PALETTE_TYPE_PAGES,
+        },
+        {
+          value: this.$options.i18n.COMMON_HANDLES[1],
+          text: this.$options.i18n.USERS_GROUP_TITLE,
+        },
+        {
+          value: this.$options.i18n.COMMON_HANDLES[2],
+          text: this.$options.i18n.PROJECTS_GROUP_TITLE,
+        },
+        {
+          value: this.$options.i18n.COMMON_HANDLES[3],
+          text: this.$options.i18n.COMMAND_PALETTE_TYPE_FILES,
+        },
+      ],
     };
   },
   computed: {
-    ...mapState(['search', 'loading', 'searchContext']),
-    ...mapGetters(['searchQuery', 'searchOptions', 'scopedSearchOptions']),
+    ...mapState(['search', 'loading', 'searchContext', 'commandChar']),
+    ...mapGetters(['searchQuery', 'searchOptions', 'scopedSearchOptions', 'isCommandMode']),
     searchText: {
       get() {
         return this.search;
       },
       set(value) {
+        if (this.stringHasCommand(value)) {
+          this.setCommand(this.stringFirstChar(value));
+          this.setSearch(value.slice(1));
+          return;
+        }
+
+        this.setCommand('');
         this.setSearch(value);
       },
     },
@@ -142,21 +181,6 @@ export default {
     truncatedSearchScope() {
       return truncate(this.searchScope, SCOPE_TOKEN_MAX_LENGTH);
     },
-    searchTextFirstChar() {
-      return this.searchText?.trim().charAt(0);
-    },
-    isCommandMode() {
-      return (
-        COMMON_HANDLES.includes(this.searchTextFirstChar) ||
-        (this.searchContext?.project && this.searchTextFirstChar === PATH_HANDLE)
-      );
-    },
-    commandPaletteQuery() {
-      if (this.isCommandMode) {
-        return this.searchText?.trim().substring(1);
-      }
-      return '';
-    },
     commandHighlightClass() {
       return darkModeEnabled() ? 'gl-bg-gray-10!' : 'gl-bg-gray-50!';
     },
@@ -167,7 +191,7 @@ export default {
     },
   },
   methods: {
-    ...mapActions(['setSearch', 'fetchAutocompleteOptions', 'clearAutocomplete']),
+    ...mapActions(['setSearch', 'setCommand', 'fetchAutocompleteOptions', 'clearAutocomplete']),
     getAutocompleteOptions: debounce(function debouncedSearch(searchTerm) {
       if (this.isCommandMode) {
         return;
@@ -274,6 +298,22 @@ export default {
         );
       }
     },
+    handleCommandSlection(selected) {
+      this.searchText = this.stringHasCommand(this.searchText)
+        ? `${selected}${this.searchText.slice(1)}`
+        : `${selected}${this.searchText}`;
+    },
+    stringHasCommand(string) {
+      const isHandle = (handle) => handle === string?.trim().charAt(0);
+
+      return (
+        COMMON_HANDLES.some(isHandle) ||
+        (this.searchContext?.project && COMMON_HANDLES.some(isHandle))
+      );
+    },
+    stringFirstChar(string) {
+      return string?.trim().charAt(0);
+    },
   },
   SEARCH_INPUT_DESCRIPTION,
   SEARCH_RESULTS_DESCRIPTION,
@@ -284,8 +324,8 @@ export default {
   <gl-modal
     ref="searchModal"
     :modal-id="$options.SEARCH_MODAL_ID"
+    :hide-footer="searchText !== ''"
     hide-header
-    hide-footer
     hide-header-close
     scrollable
     :title="$options.i18n.COMMAND_PALETTE"
@@ -321,8 +361,8 @@ export default {
 
         <fake-search-input
           v-if="isCommandMode"
-          :user-input="commandPaletteQuery"
-          :scope="searchTextFirstChar"
+          :user-input="searchQuery"
+          :scope="commandChar"
           class="gl-absolute"
         />
       </div>
@@ -344,8 +384,8 @@ export default {
           <div class="gl-pb-3">
             <command-palette-items
               v-if="isCommandMode"
-              :search-query="commandPaletteQuery"
-              :handle="searchTextFirstChar"
+              :search-query="searchQuery"
+              :handle="commandChar"
               @updated="highlightFirstCommand"
             />
 
@@ -381,5 +421,19 @@ export default {
         <input type="hidden" name="repository_ref" :value="searchContext.ref" />
       </template>
     </form>
+    <template #modal-footer>
+      <div
+        class="gl-display-flex gl-flex-grow-1 gl-m-0 gl-vertical-align-middle gl-justify-content-space-between"
+      >
+        <span class="gl-text-gray-500"
+          >{{ $options.i18n.COMMAND_PALETTE_TIP }} <command-palette-lottery
+        /></span>
+        <span
+          ><commands-overview-dropdown
+            :items="commandPaletteDropdownItems"
+            @selected="handleCommandSlection"
+        /></span>
+      </div>
+    </template>
   </gl-modal>
 </template>
