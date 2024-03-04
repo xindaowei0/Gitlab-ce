@@ -66,7 +66,6 @@ export default {
     },
     onTabChange(tab) {
       const tabName = this.availableTabs[tab].queryParamValue;
-
       this.maxAgents = tabName === AGENT ? MAX_LIST_COUNT : MAX_CLUSTERS_LIST;
       this.track(EVENT_ACTIONS_CHANGE, { property: tabName });
     },
