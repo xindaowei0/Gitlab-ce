@@ -23,10 +23,12 @@
 .right-sidebar-collapsed {
   padding-right: 0;
 
-  &:not(.is-merge-request) {
-    @include media-breakpoint-up(sm) {
-      &:not(.wiki-sidebar):not(.build-sidebar):not(.issuable-bulk-update-sidebar) .content-wrapper {
-        padding-right: $right-sidebar-collapsed-width;
+  :not([data-page="projects:issues:index"]) {
+    &:not(.is-merge-request) {
+      @include media-breakpoint-up(sm) {
+        &:not(.wiki-sidebar):not(.build-sidebar):not(.issuable-bulk-update-sidebar) .content-wrapper {
+            padding-right: $right-sidebar-collapsed-width;
+        }
       }
     }
   }

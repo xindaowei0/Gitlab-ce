@@ -139,18 +139,6 @@
       padding-bottom: 0;
       width: 100%;
 
-      .btn,
-      form,
-      .dropdown,
-      .dropdown-toggle,
-      .dropdown-menu-toggle,
-      .form-control,
-      > .btn-group {
-        margin: 0 0 $gl-padding-8;
-        display: block;
-        width: 100%;
-      }
-
       .btn.dropdown-toggle-split {
         margin-left: 1px;
       }
@@ -231,6 +219,23 @@
 
   pre {
     width: 100%;
+  }
+}
+
+// Only apply this to pages that aren't issue list pages
+:not(.issuable-list-container)>.top-area .nav-controls {
+  @include media-breakpoint-down(sm) {
+    .btn,
+    form,
+    .dropdown,
+    .dropdown-toggle,
+    .dropdown-menu-toggle,
+    .form-control,
+    > .btn-group {
+      margin: 0 0 $gl-padding-8;
+      display: block;
+      width: 100%;
+    }
   }
 }
 
