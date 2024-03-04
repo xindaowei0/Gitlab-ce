@@ -34,11 +34,7 @@ export default {
 </script>
 <template>
   <div>
-    <gl-empty-state
-      :title="$options.i18n.emptyState.title"
-      :svg-path="emptyAlertSvgPath"
-      :svg-height="null"
-    >
+    <gl-empty-state :title="$options.i18n.emptyState.title" :svg-path="emptyAlertSvgPath">
       <template #description>
         <div class="gl-display-block">
           <span>{{ $options.i18n.emptyState.info }}</span>
@@ -46,11 +42,11 @@ export default {
             {{ $options.i18n.moreInformation }}
           </gl-link>
         </div>
-        <div v-if="userCanEnableAlertManagement" class="gl-display-block center gl-pt-4">
-          <gl-button category="primary" variant="confirm" :href="enableAlertManagementPath">
-            {{ $options.i18n.emptyState.buttonText }}
-          </gl-button>
-        </div>
+      </template>
+      <template v-if="userCanEnableAlertManagement" #actions>
+        <gl-button category="primary" variant="confirm" :href="enableAlertManagementPath">
+          {{ $options.i18n.emptyState.buttonText }}
+        </gl-button>
       </template>
     </gl-empty-state>
   </div>
