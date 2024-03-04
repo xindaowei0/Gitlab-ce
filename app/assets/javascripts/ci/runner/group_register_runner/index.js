@@ -1,3 +1,4 @@
+import { GlToast } from '@gitlab/ui';
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 import createDefaultClient from '~/lib/graphql';
@@ -5,6 +6,7 @@ import { showAlertFromLocalStorage } from '../local_storage_alert/show_alert_fro
 import GroupRegisterRunnerApp from './group_register_runner_app.vue';
 
 Vue.use(VueApollo);
+Vue.use(GlToast);
 
 export const initGroupRegisterRunner = (selector = '#js-group-register-runner') => {
   showAlertFromLocalStorage();

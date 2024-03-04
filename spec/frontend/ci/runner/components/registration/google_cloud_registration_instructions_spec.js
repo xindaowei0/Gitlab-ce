@@ -69,6 +69,9 @@ describe('GoogleCloudRegistrationInstructions', () => {
   const googleCloudRunnerResolver = jest
     .fn()
     .mockResolvedValue(mockGoogleCloudRunnerProvisionResponse);
+  const googleCloudRunnerResolverErrorResponse = jest
+    .fn()
+    .mockRejectedValue('One or more validations have failed');
 
   const defaultHandlers = [[runnerForRegistrationQuery, runnerWithTokenResolver]];
 
@@ -182,5 +185,25 @@ describe('GoogleCloudRegistrationInstructions', () => {
     expect(findModalBashInstructions().text()).not.toBeNull();
     expect(findModalTerrarformInstructions().text()).not.toBeNull();
     expect(findModalTerrarformApplyInstructions().text).not.toBeNull();
+  });
+
+  it('Does not display a modal with text when validation errors occur', async () => {
+    createComponent(mountExtended, [
+      [provisionGoogleCloudRunnerQueryProject, googleCloudRunnerResolverErrorResponse],
+    ]);
+
+    findProjectIdInput().vm.$emit('input', 'dev-gcp-xxx-integrati-xxxxxxxx');
+    findRegionInput().vm.$emit('input', 'us-central1xxx');
+    findZoneInput().vm.$emit('input', 'us-central181263');
+
+    findInstructionsButton().vm.$emit('click');
+
+    await waitForPromises();
+
+    expect(googleCloudRunnerResolverErrorResponse).toHaveBeenCalled();
+
+    expect(findModalBashInstructions().exists()).toBe(false);
+    expect(findModalTerrarformInstructions().exists()).toBe(false);
+    expect(findModalTerrarformApplyInstructions().exists()).toBe(false);
   });
 });

@@ -13,6 +13,7 @@ import {
 import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
 import { createAlert } from '~/alert';
 import { s__, __ } from '~/locale';
+import { fetchPolicies } from '~/lib/graphql';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
 import { TYPENAME_CI_RUNNER } from '~/graphql_shared/constants';
 import runnerForRegistrationQuery from '../../graphql/register/runner_for_registration.query.graphql';
@@ -97,6 +98,7 @@ export default {
     alertBody: s__('Runners|To view the setup instructions, complete the previous form'),
     invalidFormButton: s__('Runners|Go to first invalid form field'),
     externalLink: __('(external link)'),
+    invalidFields: s__('Runners|One or more fields are invalid'),
   },
   links: {
     permissionsLink: 'https://cloud.google.com/iam/docs/understanding-roles#owner',
@@ -191,6 +193,7 @@ export default {
     },
     project: {
       query: provisionGoogleCloudRunnerProject,
+      fetchPolicy: fetchPolicies.NETWORK_ONLY,
       variables() {
         return {
           fullPath: this.projectPath,
@@ -201,12 +204,21 @@ export default {
           runnerToken: this.token,
         };
       },
-      result({ data }) {
-        this.provisioningSteps = data.project.runnerCloudProvisioning?.provisioningSteps;
-        this.setupBashScript = data.project.runnerCloudProvisioning?.projectSetupShellScript;
+      result({ data, error }) {
+        if (!error) {
+          this.provisioningSteps = data.project.runnerCloudProvisioning?.provisioningSteps;
+          this.setupBashScript = data.project.runnerCloudProvisioning?.projectSetupShellScript;
+        }
       },
       error(error) {
-        captureException({ error, component: this.$options.name });
+        if (error.message.includes('GraphQL error')) {
+          this.$toast.show(this.$options.i18n.invalidFields, {
+            variant: 'danger',
+          });
+        }
+        if (error.networkError) {
+          captureException({ error, component: this.$options.name });
+        }
       },
       skip() {
         return !this.projectPath || this.invalidFields.length > 0;
