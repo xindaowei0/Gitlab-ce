@@ -1,0 +1,10 @@
+---
+migration_job_name: UpdateSecurityPolicyBotAvatar
+description: This migration updates the avatar image of existing security policy bot users.
+feature_category: security_policy_management
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/145718
+milestone: '16.10'
+queued_migration_version: 20240227142953
+# Replace with the approximate date you think it's best to ensure the completion of this BBM.
+finalize_after: '2024-04-12'
+finalized_by: # version of the migration that finalized this BBM
