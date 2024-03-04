@@ -84,7 +84,7 @@ export const parseGetStorageResults = (data) => {
   };
 };
 
-export const parseProvideData = (el) => {
+export const parseNamespaceProvideData = (el) => {
   if (!el) {
     return {};
   }
@@ -109,5 +109,17 @@ export const parseProvideData = (el) => {
     isUsingProjectEnforcementWithNoLimits: false,
     isUsingNamespaceEnforcement: false,
     customSortKey: null,
+  };
+};
+
+export const parseProjectProvideData = (el) => {
+  if (!el) {
+    return {};
+  }
+
+  const { projectPath } = el.dataset;
+
+  return {
+    projectPath,
   };
 };
