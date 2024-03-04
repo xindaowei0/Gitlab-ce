@@ -3173,6 +3173,10 @@ class Project < ApplicationRecord
     group&.linked_work_items_feature_flag_enabled? || Feature.enabled?(:linked_work_items, self)
   end
 
+  def work_items_rolledup_dates_feature_flag_enabled?
+    group&.work_items_rolledup_dates_feature_flag_enabled? || Feature.enabled?(:work_items_rolledup_dates, self)
+  end
+
   def enqueue_record_project_target_platforms
     return unless Gitlab.com?
 
