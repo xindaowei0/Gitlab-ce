@@ -34061,7 +34061,7 @@ msgstr ""
 msgid "ObservabilityMetrics|Name"
 msgstr ""
 
-msgid "ObservabilityMetrics|No data found for the selected metric."
+msgid "ObservabilityMetrics|No data found for the selected time range %{time}"
 msgstr ""
 
 msgid "ObservabilityMetrics|Search"
@@ -47407,6 +47407,9 @@ msgid "SlackIntegration|Generated for %{host} by GitLab %{version}."
 msgstr ""
 
 msgid "SlackIntegration|GitLab for Slack"
+msgstr ""
+
+msgid "SlackIntegration|GitLab for Slack app configured on the group or instance level and can only be modified there."
 msgstr ""
 
 msgid "SlackIntegration|GitLab for Slack was successfully installed."
