@@ -2279,6 +2279,18 @@ RSpec.describe QuickActions::InterpretService, feature_category: :team_planning 
       let(:merge_request) { create(:merge_request, source_project: project) }
       let(:content) { '/request_changes' }
 
+      context "when `mr_request_changes` feature flag is disabled" do
+        before do
+          stub_feature_flags(mr_request_changes: false)
+        end
+
+        it 'does not call MergeRequests::UpdateReviewerStateService' do
+          expect(MergeRequests::UpdateReviewerStateService).not_to receive(:new)
+
+          service.execute(content, merge_request)
+        end
+      end
+
       context "when the user is a reviewer" do
         before do
           create(:merge_request_reviewer, merge_request: merge_request, reviewer: current_user)
@@ -2660,6 +2672,16 @@ RSpec.describe QuickActions::InterpretService, feature_category: :team_planning 
 
       context 'with non-persisted issue' do
         let(:issuable) { build(:issue) }
+
+        it 'is not part of the available commands' do
+          expect(service.available_commands(issuable)).not_to include(a_hash_including(name: :convert_to_ticket))
+        end
+      end
+
+      context 'with feature flag convert_to_ticket_quick_action disabled' do
+        before do
+          stub_feature_flags(convert_to_ticket_quick_action: false)
+        end
 
         it 'is not part of the available commands' do
           expect(service.available_commands(issuable)).not_to include(a_hash_including(name: :convert_to_ticket))

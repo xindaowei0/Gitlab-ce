@@ -2400,7 +2400,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
           { key: 'CI_NODE_TOTAL', value: '1', public: true, masked: false },
           { key: 'CI', value: 'true', public: true, masked: false },
           { key: 'GITLAB_CI', value: 'true', public: true, masked: false },
-          { key: 'CI_COMPONENT_FQDN', value: Gitlab.config.gitlab_ci.component_fqdn, public: true, masked: false },
           { key: 'CI_SERVER_URL', value: Gitlab.config.gitlab.url, public: true, masked: false },
           { key: 'CI_SERVER_HOST', value: Gitlab.config.gitlab.host, public: true, masked: false },
           { key: 'CI_SERVER_PORT', value: Gitlab.config.gitlab.port.to_s, public: true, masked: false },
@@ -5490,42 +5489,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
   it 'does not generate cross DB queries when a record is created via FactoryBot' do
     with_cross_database_modification_prevented do
       create(:ci_build, pipeline: pipeline)
-    end
-  end
-
-  describe '#supports_canceling?' do
-    let(:job) { create(:ci_build, :running, project: project) }
-
-    context 'when the builds runner does not support canceling' do
-      specify { expect(job.supports_canceling?).to be false }
-
-      context 'when the ci_canceling_status flag is disabled' do
-        before do
-          stub_feature_flags(ci_canceling_status: false)
-        end
-
-        it 'returns false' do
-          expect(job.supports_canceling?).to be false
-        end
-      end
-    end
-
-    context 'when the builds runner supports canceling' do
-      include_context 'when canceling support'
-
-      it 'returns true' do
-        expect(job.supports_canceling?).to be true
-      end
-
-      context 'when the ci_canceling_status flag is disabled' do
-        before do
-          stub_feature_flags(ci_canceling_status: false)
-        end
-
-        it 'returns false' do
-          expect(job.supports_canceling?).to be false
-        end
-      end
     end
   end
 

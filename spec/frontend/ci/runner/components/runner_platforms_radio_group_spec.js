@@ -26,7 +26,7 @@ describe('RunnerPlatformsRadioGroup', () => {
   const createComponent = ({
     props = {},
     mountFn = shallowMountExtended,
-    googleCloudSupportFeatureFlag = false,
+    googleCloudRunnerProvisioning = false,
     ...options
   } = {}) => {
     wrapper = mountFn(RunnerPlatformsRadioGroup, {
@@ -36,7 +36,7 @@ describe('RunnerPlatformsRadioGroup', () => {
       },
       provide: {
         glFeatures: {
-          googleCloudSupportFeatureFlag,
+          googleCloudRunnerProvisioning,
         },
       },
       ...options,
@@ -97,12 +97,12 @@ describe('RunnerPlatformsRadioGroup', () => {
     });
   });
 
-  describe('with googleCloudSupportFeatureFlag flag enabled', () => {
+  describe('with googleCloudRunnerProvisioning flag enabled', () => {
     it('contains google cloud platform option', () => {
       createComponent({
         props: {},
         mountFn: shallowMountExtended,
-        googleCloudSupportFeatureFlag: true,
+        googleCloudRunnerProvisioning: true,
         slots: {
           'cloud-options': 'Google cloud',
         },

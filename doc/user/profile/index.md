@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 Each GitLab account has a user profile, which contains information about you and your GitLab activity.
 
@@ -340,9 +340,6 @@ You can follow or unfollow users from either:
 
 In [GitLab 15.5 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/360755),
 the maximum number of users you can follow is 300.
-
-In [GitLab 16.10 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/441774),
-blocked users don't appear in the followers list on user profiles.
 
 ### Disable following and being followed by other users
 

@@ -14,8 +14,7 @@ module WikiPages
         execute_hooks(page)
         ServiceResponse.success(payload: { page: page })
       else
-        message = page.template? ? _('Could not create wiki template') : _('Could not create wiki page')
-        ServiceResponse.error(message: message, payload: { page: page })
+        ServiceResponse.error(message: _('Could not create wiki page'), payload: { page: page })
       end
     end
 

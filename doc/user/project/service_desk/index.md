@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed
+**Offering:** SaaS, self-managed
 
 With Service Desk, your customers
 can email you bug reports, feature requests, or general feedback.

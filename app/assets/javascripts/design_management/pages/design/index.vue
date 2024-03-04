@@ -330,7 +330,7 @@ export default {
 
 <template>
   <div
-    class="design-detail js-design-detail fixed-top gl-w-full gl-display-flex gl-justify-content-center gl-flex-direction-column gl-lg-flex-direction-row gl-bg-gray-10"
+    class="design-detail js-design-detail fixed-top gl-w-full gl-display-flex gl-justify-content-center gl-flex-direction-column gl-lg-flex-direction-row"
   >
     <div
       class="gl-display-flex gl-overflow-hidden gl-flex-grow-1 gl-flex-direction-column gl-relative"
@@ -350,7 +350,6 @@ export default {
             :is-deleting="loading"
             :is-latest-version="isLatestVersion"
             :is-loading="isLoading"
-            :design="design"
             v-bind="design"
             @delete="mutate"
           />

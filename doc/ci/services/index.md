@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 When you configure CI/CD, you specify an image, which is used to create the container
 where your jobs run. To specify this image, you use the `image` keyword.
@@ -85,12 +85,12 @@ write a `before_script` that queries the service.
 
 Services stop at the end of the job, even if the job fails.
 
-## Using software provided by a service image
+## What services are not for
 
-When you specify the `service`, this provides **network accessible**
+As mentioned before, this feature is designed to provide **network accessible**
 services. A database is the simplest example of such a service.
 
-The services feature does not add any software from the
+The services feature is not designed to, and does not, add any software from the
 defined `services` images to the job's container.
 
 For example, if you have the following `services` defined in your job, the `php`,

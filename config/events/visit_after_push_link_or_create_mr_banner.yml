@@ -1,6 +1,6 @@
 ---
 description: 'Visit new MR link after push or create new MR from banner'
-internal_events: true
+category: InternalEventTracking
 action: visit_after_push_link_or_create_mr_banner
 identifiers:
   - project

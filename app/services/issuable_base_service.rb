@@ -312,8 +312,6 @@ class IssuableBaseService < ::BaseContainerService
   end
 
   def update(issuable)
-    ::Gitlab::Database::LoadBalancing::Session.current.use_primary!
-
     old_associations = associations_before_update(issuable)
 
     initialize_callbacks!(issuable)

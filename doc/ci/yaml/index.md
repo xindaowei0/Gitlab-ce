@@ -11,7 +11,7 @@ info: >-
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 This document lists the configuration options for the GitLab `.gitlab-ci.yml` file.
 This file is where you define the CI/CD jobs that make up your pipeline.
@@ -164,16 +164,10 @@ The time limit to resolve all files is 30 seconds.
 
 **Possible inputs**: The `include` subkeys:
 
-- [`include:component`](#includecomponent)
 - [`include:local`](#includelocal)
 - [`include:project`](#includeproject)
 - [`include:remote`](#includeremote)
 - [`include:template`](#includetemplate)
-
-And optionally:
-
-- [`include:inputs`](#includeinputs)
-- [`include:rules`](includes.md#use-rules-with-include)
 
 **Additional details**:
 
@@ -365,7 +359,7 @@ Use `include:template` to include [`.gitlab-ci.yml` templates](https://gitlab.co
 
 A [CI/CD template](../examples/index.md#cicd-templates):
 
-- All templates can be viewed in [`lib/gitlab/ci/templates`](https://gitlab.com/gitlab-org/gitlab/-/tree/master/lib/gitlab/ci/templates).
+- Templates are stored in [`lib/gitlab/ci/templates`](https://gitlab.com/gitlab-org/gitlab/-/tree/master/lib/gitlab/ci/templates).
   Not all templates are designed to be used with `include:template`, so check template
   comments before using one.
 - You can use [certain CI/CD variables](includes.md#use-variables-with-include).
@@ -534,53 +528,6 @@ In this example:
 
 - When a new commit is pushed to a branch, GitLab creates a new pipeline and `job1` and `job2` start.
 - If a new commit is pushed to the branch before the jobs complete, only `job1` is canceled.
-
-#### `workflow:auto_cancel:on_job_failure`
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/23605) in GitLab 16.10 [with a flag](../../administration/feature_flags.md) named `auto_cancel_pipeline_on_job_failure`. Disabled by default.
-
-FLAG:
-On self-managed GitLab, by default this feature is not available.
-To enable the feature, an administrator can [enable the feature flag](../../administration/feature_flags.md) named `auto_cancel_pipeline_on_job_failure`.
-On GitLab.com and GitLab Dedicated, this feature is not available.
-
-Use `workflow:auto_cancel:on_job_failure` to configure which jobs should be cancelled as soon as one job fails.
-
-**Possible inputs**:
-
-- `all`: Cancel the pipeline and all running jobs as soon as one job fails.
-- `none`: Do not auto-cancel any jobs.
-
-**Example of `workflow:auto_cancel:on_job_failure`**:
-
-```yaml
-stages: [stage_a, stage_b]
-
-workflow:
-  auto_cancel:
-    on_job_failure: all
-
-job1:
-  stage: stage_a
-  script: sleep 60
-
-job2:
-  stage: stage_a
-  script:
-    - sleep 30
-    - exit 1
-
-job3:
-  stage: stage_b
-  script:
-    - sleep 30
-```
-
-In this example, if `job2` fails, `job1` is cancelled if it is still running and `job3` does not start.
-
-**Related topics:**
-
-- [Auto-cancel the parent pipeline from a downstream pipeline](../pipelines/downstream_pipelines.md#auto-cancel-the-parent-pipeline-from-a-downstream-pipeline)
 
 #### `workflow:name`
 
@@ -2017,7 +1964,7 @@ In this example:
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 > - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/5981) in GitLab 14.1.
 
@@ -2501,7 +2448,7 @@ DETAILS:
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/142054) in GitLab 16.9. This feature is an [Experiment](../../policy/experiment-beta-support.md).
 
 FLAG:
-On GitLab.com and GitLab Dedicated, this feature is not available.
+On GitLab.com, this feature is not available.
 The feature is not ready for production use.
 
 Use `identity` to authenticate with third party services using identity federation.
@@ -2630,7 +2577,7 @@ test-job:
 Command or script to execute as the container's entry point.
 
 When the Docker container is created, the `entrypoint` is translated to the Docker `--entrypoint` option.
-The syntax is similar to the [Dockerfile `ENTRYPOINT` directive](https://docs.docker.com/reference/dockerfile/#entrypoint),
+The syntax is similar to the [Dockerfile `ENTRYPOINT` directive](https://docs.docker.com/engine/reference/builder/#entrypoint),
 where each shell token is a separate string in the array.
 
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
@@ -2686,8 +2633,8 @@ arm-sql-job:
 
 **Additional details**:
 
-- `image:docker:platform` maps to the [`docker pull --platform` option](https://docs.docker.com/reference/cli/docker/image/pull/#options).
-- `image:docker:user` maps to the [`docker run --user` option](https://docs.docker.com/reference/cli/docker/container/run/#options).
+- `image:docker:platform` maps to the [`docker pull --platform` option](https://docs.docker.com/engine/reference/commandline/pull/#options).
+- `image:docker:user` maps to the [`docker run --user` option](https://docs.docker.com/engine/reference/commandline/run/#options).
 
 #### `image:pull_policy`
 
@@ -3028,7 +2975,7 @@ In this example:
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/14311) in GitLab 12.7.
 
@@ -3391,7 +3338,7 @@ as an artifact and published with GitLab Pages.
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** Self-managed
+**Offering:** SaaS, self-managed
 **Status:** Experiment
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/129534) in GitLab 16.7 as an [Experiment](../../policy/experiment-beta-support.md) [with a flag](../../user/feature_flags.md) named `pages_multiple_versions_setting`, disabled by default.
@@ -3399,7 +3346,7 @@ DETAILS:
 FLAG:
 On self-managed GitLab, by default this feature is not available. To make it available,
 an administrator can [enable the feature flag](../../administration/feature_flags.md) named
-`pages_multiple_versions_setting`. On GitLab.com and GitLab Dedicated, this feature is not available. This feature is not ready for production use.
+`pages_multiple_versions_setting`. On GitLab.com, this feature is not available. This feature is not ready for production use.
 
 Use `pages.path_prefix` to configure a path prefix for [multiple deployments](../../user/project/pages/index.md#create-multiple-deployments) of GitLab Pages.
 
@@ -4437,7 +4384,7 @@ job2:
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/33014) in GitLab 13.4.
 
@@ -5439,10 +5386,6 @@ In this example, the script:
 ## Deprecated keywords
 
 The following keywords are deprecated.
-
-NOTE:
-These keywords are still usable to ensure backwards compatibility,
-but could be scheduled for removal in a future major milestone.
 
 ### Globally-defined `image`, `services`, `cache`, `before_script`, `after_script`
 

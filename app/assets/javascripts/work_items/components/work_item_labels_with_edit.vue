@@ -1,6 +1,5 @@
 <script>
 import { GlLabel } from '@gitlab/ui';
-import fuzzaldrinPlus from 'fuzzaldrin-plus';
 import { difference } from 'lodash';
 import { __, n__ } from '~/locale';
 import WorkItemSidebarDropdownWidgetWithEdit from '~/work_items/components/shared/work_item_sidebar_dropdown_widget_with_edit.vue';
@@ -83,16 +82,8 @@ export default {
     isLoadingLabels() {
       return this.$apollo.queries.searchLabels.loading;
     },
-    visibleLabels() {
-      if (this.searchTerm) {
-        return fuzzaldrinPlus.filter(this.searchLabels, this.searchTerm, {
-          key: ['title'],
-        });
-      }
-      return this.searchLabels;
-    },
     labelsList() {
-      return this.visibleLabels?.map(({ id, title, color }) => ({
+      return this.searchLabels?.map(({ id, title, color }) => ({
         value: id,
         text: title,
         color,
@@ -239,10 +230,9 @@ export default {
     :item-value="itemValues"
     :update-in-progress="updateInProgress"
     :toggle-dropdown-text="dropdownText"
-    :header-text="__('Select labels')"
+    :header-text="__('Select label')"
     :reset-button-label="__('Clear')"
     :multi-select="true"
-    clear-search-on-item-select
     data-testid="work-item-labels-with-edit"
     @dropdownShown="onDropdownShown"
     @searchStarted="search"

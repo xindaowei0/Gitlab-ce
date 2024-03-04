@@ -318,15 +318,6 @@
   :weight: 1
   :idempotent: true
   :tags: []
-- :name: cronjob:ci_stuck_builds_drop_canceling
-  :worker_name: Ci::StuckBuilds::DropCancelingWorker
-  :feature_category: :continuous_integration
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
 - :name: cronjob:ci_stuck_builds_drop_running
   :worker_name: Ci::StuckBuilds::DropRunningWorker
   :feature_category: :continuous_integration
@@ -567,15 +558,6 @@
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-- :name: cronjob:gitlab_performance_bar_stats
-  :worker_name: GitlabPerformanceBarStatsWorker
-  :feature_category: :metrics
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :cpu
   :weight: 1
   :idempotent: true
   :tags: []
@@ -824,7 +806,7 @@
   :tags: []
 - :name: cronjob:projects_inactive_projects_deletion_cron
   :worker_name: Projects::InactiveProjectsDeletionCronWorker
-  :feature_category: :groups_and_projects
+  :feature_category: :compliance_management
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -3135,6 +3117,15 @@
   :weight: 1
   :idempotent: false
   :tags: []
+- :name: gitlab_performance_bar_stats
+  :worker_name: GitlabPerformanceBarStatsWorker
+  :feature_category: :metrics
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :cpu
+  :weight: 1
+  :idempotent: true
+  :tags: []
 - :name: google_cloud_create_cloudsql_instance
   :worker_name: GoogleCloud::CreateCloudsqlInstanceWorker
   :feature_category: :not_owned
@@ -3459,15 +3450,6 @@
   :weight: 1
   :idempotent: true
   :tags: []
-- :name: merge_requests_process_auto_merge_from_event
-  :worker_name: MergeRequests::ProcessAutoMergeFromEventWorker
-  :feature_category: :continuous_delivery
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
 - :name: merge_requests_resolve_todos
   :worker_name: MergeRequests::ResolveTodosWorker
   :feature_category: :code_review_workflow
@@ -3479,6 +3461,15 @@
   :tags: []
 - :name: merge_requests_resolve_todos_after_approval
   :worker_name: MergeRequests::ResolveTodosAfterApprovalWorker
+  :feature_category: :code_review_workflow
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
+- :name: merge_requests_set_reviewer_reviewed
+  :worker_name: MergeRequests::SetReviewerReviewedWorker
   :feature_category: :code_review_workflow
   :has_external_dependencies: false
   :urgency: :low
@@ -3776,7 +3767,7 @@
   :tags: []
 - :name: projects_inactive_projects_deletion_notification
   :worker_name: Projects::InactiveProjectsDeletionNotificationWorker
-  :feature_category: :groups_and_projects
+  :feature_category: :compliance_management
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown

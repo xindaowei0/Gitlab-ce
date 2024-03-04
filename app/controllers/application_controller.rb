@@ -83,7 +83,7 @@ class ApplicationController < BaseActionController
     render_403
   end
 
-  rescue_from Gitlab::Auth::IpBlocked do |e|
+  rescue_from Gitlab::Auth::IpBlocked do
     Gitlab::AuthLogger.error(
       message: 'Rack_Attack',
       env: :blocklist,
@@ -92,7 +92,7 @@ class ApplicationController < BaseActionController
       path: request.fullpath
     )
 
-    render plain: e.message, status: :forbidden
+    head :forbidden
   end
 
   rescue_from Gitlab::Auth::TooManyIps do |e|

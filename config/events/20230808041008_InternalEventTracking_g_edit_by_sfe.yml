@@ -1,6 +1,6 @@
 ---
 description: A file has been edited from the single file editor
-internal_events: true
+category: InternalEventTracking
 action: g_edit_by_sfe
 label_description:
 property_description:

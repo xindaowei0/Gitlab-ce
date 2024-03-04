@@ -74,7 +74,11 @@ class JiraConnect::AppDescriptorController < JiraConnect::ApplicationController
   def development_tool_module
     {
       jiraDevelopmentTool: {
-        actions: actions,
+        actions: {
+          createBranch: {
+            templateUrl: "#{new_jira_connect_branch_url}?issue_key={issue.key}&issue_summary={issue.summary}"
+          }
+        },
         key: 'gitlab-development-tool',
         application: { value: 'GitLab' },
         name: { value: 'GitLab' },
@@ -128,27 +132,5 @@ class JiraConnect::AppDescriptorController < JiraConnect::ApplicationController
 
   def relative_to_base_path(full_path)
     full_path.sub(/^#{jira_connect_base_path}/, '')
-  end
-
-  def actions
-    actions = {
-      createBranch: {
-        templateUrl: "#{new_jira_connect_branch_url}?issue_key={issue.key}&issue_summary={issue.summary}"
-      }
-    }
-
-    return actions unless Feature.enabled?(:atlassian_new_app_based_auth_model)
-
-    actions.merge(
-      searchConnectedWorkspaces: {
-        templateUrl: search_jira_connect_workspaces_url
-      },
-      searchRepositories: {
-        templateUrl: search_jira_connect_repositories_url
-      },
-      associateRepository: {
-        templateUrl: associate_jira_connect_repositories_url
-      }
-    )
   end
 end

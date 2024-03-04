@@ -44,6 +44,7 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
     push_frontend_feature_flag(:ci_job_failures_in_mr, project)
     push_frontend_feature_flag(:mr_pipelines_graphql, project)
     push_frontend_feature_flag(:notifications_todos_buttons, current_user)
+    push_frontend_feature_flag(:mr_request_changes, current_user)
     push_frontend_feature_flag(:merge_blocked_component, current_user)
     push_frontend_feature_flag(:mention_autocomplete_backend_filtering, project)
     push_frontend_feature_flag(:pinned_file, project)
@@ -641,15 +642,6 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
       file_hash: params[:pin],
       diff_head: true
     )
-  end
-
-  def append_info_to_payload(payload)
-    super
-
-    return unless action_name == 'diffs' && @merge_request&.merge_request_diff.present?
-
-    payload[:metadata] ||= {}
-    payload[:metadata]['meta.diffs_files_count'] = @merge_request.merge_request_diff.files_count
   end
 end
 

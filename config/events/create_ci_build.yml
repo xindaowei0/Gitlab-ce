@@ -1,6 +1,6 @@
 ---
 description: Tracks the number of Ci Builds created
-internal_events: true
+category: InternalEventTracking
 action: create_ci_build
 identifiers:
 - project

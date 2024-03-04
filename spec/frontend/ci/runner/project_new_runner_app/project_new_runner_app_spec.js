@@ -1,4 +1,5 @@
 import { GlSprintf } from '@gitlab/ui';
+import { nextTick } from 'vue';
 import { s__ } from '~/locale';
 
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
@@ -13,7 +14,10 @@ import {
   PROJECT_TYPE,
   DEFAULT_PLATFORM,
   WINDOWS_PLATFORM,
+  GOOGLE_CLOUD_PLATFORM,
 } from '~/ci/runner/constants';
+import RunnerCloudConnectionForm from '~/ci/runner/components/runner_cloud_connection_form.vue';
+import RunnerCloudExecutionEnvironment from '~/ci/runner/components/runner_cloud_execution_environment.vue';
 import RunnerCreateForm from '~/ci/runner/components/runner_create_form.vue';
 import { visitUrl } from '~/lib/utils/url_utility';
 import { runnerCreateResult, mockRegistrationToken } from '../mock_data';
@@ -36,8 +40,11 @@ describe('ProjectRunnerRunnerApp', () => {
   const findRegistrationCompatibilityAlert = () =>
     wrapper.findComponent(RegistrationCompatibilityAlert);
   const findRunnerCreateForm = () => wrapper.findComponent(RunnerCreateForm);
+  const findRunnerCloudForm = () => wrapper.findComponent(RunnerCloudConnectionForm);
+  const findRunnerCloudExecutionEnvironment = () =>
+    wrapper.findComponent(RunnerCloudExecutionEnvironment);
 
-  const createComponent = () => {
+  const createComponent = (googleCloudRunnerProvisioning = false) => {
     wrapper = shallowMountExtended(ProjectRunnerRunnerApp, {
       propsData: {
         projectId: mockProjectId,
@@ -45,6 +52,11 @@ describe('ProjectRunnerRunnerApp', () => {
       },
       stubs: {
         GlSprintf,
+      },
+      provide: {
+        glFeatures: {
+          googleCloudRunnerProvisioning,
+        },
       },
     });
   };
@@ -115,6 +127,43 @@ describe('ProjectRunnerRunnerApp', () => {
         it('shows an error message', () => {
           expect(createAlert).toHaveBeenCalledWith({ message: ERROR_MSG });
         });
+      });
+    });
+  });
+
+  describe('Runner cloud form', () => {
+    it.each`
+      flagState | visible
+      ${true}   | ${true}
+      ${false}  | ${false}
+    `(
+      'shows runner cloud form: $visible when flag is set to $flagState and platform is google',
+      async ({ flagState, visible }) => {
+        createComponent(flagState);
+
+        findRunnerPlatformsRadioGroup().vm.$emit('input', GOOGLE_CLOUD_PLATFORM);
+
+        await nextTick();
+
+        expect(findRunnerCloudForm().exists()).toBe(visible);
+      },
+    );
+
+    describe('Execution environment', () => {
+      beforeEach(async () => {
+        createComponent(true);
+
+        findRunnerPlatformsRadioGroup().vm.$emit('input', GOOGLE_CLOUD_PLATFORM);
+
+        await nextTick();
+      });
+
+      it('should display the cloud execution environment form', async () => {
+        findRunnerCloudForm().vm.$emit('continue');
+
+        await nextTick();
+
+        expect(findRunnerCloudExecutionEnvironment().exists()).toBe(true);
       });
     });
   });

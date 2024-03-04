@@ -187,7 +187,7 @@ module Ci
     state_machine :status, initial: :created do
       event :enqueue do
         transition [:created, :manual, :waiting_for_resource, :preparing, :skipped, :scheduled] => :pending
-        transition [:success, :failed, :canceling, :canceled] => :running
+        transition [:success, :failed, :canceled] => :running
 
         # this is needed to ensure tests to be covered
         transition [:running] => :running
@@ -224,10 +224,6 @@ module Ci
         # manual job transitions to the `manual` status.
         # More info: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/98967#note_1144718316
         transition any => :success
-      end
-
-      event :canceling do
-        transition any - [:canceling, :canceled] => :canceling
       end
 
       event :cancel do
@@ -870,7 +866,6 @@ module Ci
       project.notes.for_commit_id(sha)
     end
 
-    # rubocop: disable Metrics/CyclomaticComplexity -- breaking apart hurts readability
     def set_status(new_status)
       retry_optimistic_lock(self, name: 'ci_pipeline_set_status') do
         case new_status
@@ -882,7 +877,6 @@ module Ci
         when 'running' then run
         when 'success' then succeed
         when 'failed' then drop
-        when 'canceling' then canceling
         when 'canceled' then cancel
         when 'skipped' then skip
         when 'manual' then block
@@ -892,7 +886,6 @@ module Ci
         end
       end
     end
-    # rubocop: enable Metrics/CyclomaticComplexity
 
     def protected_ref?
       strong_memoize(:protected_ref) { project.protected_for?(git_ref) }
@@ -1418,7 +1411,7 @@ module Ci
 
     def include_manual_to_pipeline_completion_enabled?
       strong_memoize(:include_manual_to_pipeline_completion_enabled) do
-        ::Feature.enabled?(:include_manual_to_pipeline_completion, self.project, type: :beta)
+        ::Feature.enabled?(:include_manual_to_pipeline_completion, self.project, type: :gitlab_com_derisk)
       end
     end
 

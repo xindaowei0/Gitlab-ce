@@ -1,7 +1,17 @@
-#import "./workload_item.fragment.graphql"
-
-query getK8sDashboardReplicaSets($configuration: K8sDashboardConfig) {
+query getK8sDashboardReplicaSets($configuration: LocalConfiguration) {
   k8sReplicaSets(configuration: $configuration) @client {
-    ...WorkloadItem
+    metadata {
+      name
+      namespace
+      creationTimestamp
+      labels
+      annotations
+    }
+    status {
+      readyReplicas
+    }
+    spec {
+      replicas
+    }
   }
 }

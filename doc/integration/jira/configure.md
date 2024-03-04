@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 The Jira issue integration connects one or more GitLab projects to a Jira instance.
 You can host the Jira instance yourself or in [Jira Cloud](https://www.atlassian.com/migration/assess/why-cloud).
@@ -71,23 +71,17 @@ To configure your project settings in GitLab:
 1. Optional. In the **Issues** section:
    - To [view Jira issues](#view-jira-issues) in GitLab:
      1. Select the **Enable Jira issues** checkbox.
-
-        WARNING:
-        When you enable this setting, all users with access to your GitLab project
-        can view all issues from the Jira project you've specified.
-
      1. Enter the Jira project key.
-   - To [create Jira issues for vulnerabilities](#create-a-jira-issue-for-a-vulnerability):
-     1. Select the **Enable Jira issue creation from vulnerabilities** checkbox.
 
-        NOTE:
-        You can enable this setting at the project and group levels only.
+   WARNING:
+   When you enable Jira issues, all users with access to your GitLab project
+   can view all issues from the Jira project you've specified.
 
-     1. Select the type of Jira issues to create.
+   - To [create Jira issues for vulnerabilities](#create-a-jira-issue-for-a-vulnerability),
+     select the **Enable Jira issue creation from vulnerabilities** checkbox.
 
-        WARNING:
-        Before you select the issue type, you must enter
-        the Jira project key and select **Save changes**.
+   NOTE:
+   You can enable this setting at the project and group levels only.
 
 1. Optional. Select **Test settings**.
 1. Select **Save changes**.
@@ -98,7 +92,7 @@ Your GitLab project can now interact with all Jira projects on your instance.
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 > - Ability to enable Jira issues at the group level [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/325715) in GitLab 16.9.
 
@@ -127,7 +121,7 @@ Issues are grouped into the following tabs based on their
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 Prerequisites:
 
@@ -152,7 +146,7 @@ You can also filter the issues by:
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 Prerequisites:
 

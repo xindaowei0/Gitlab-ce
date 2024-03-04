@@ -29,10 +29,8 @@ export function initMrPage() {
   diffsEventHub.$on(EVT_MR_DIFF_GENERATED, (mergeRequestDiffGenerated) => {
     const { fileCount } = mergeRequestDiffGenerated.diffStatsSummary;
 
-    if (changesCountBadge.textContent === '-') {
-      changesCountBadge.textContent = fileCount;
-      Vue.set(tabData.tabs[tabData.tabs.length - 1], 3, fileCount);
-    }
+    changesCountBadge.textContent = fileCount;
+    Vue.set(tabData.tabs[tabData.tabs.length - 1], 3, fileCount);
   });
 }
 

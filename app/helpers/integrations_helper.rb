@@ -226,10 +226,7 @@ module IntegrationsHelper
       state: form_authenticity_token
     }
 
-    Gitlab::Utils.add_url_parameters(
-      Integrations::SlackInstallation::BaseService::SLACK_AUTHORIZE_URL,
-      query
-    )
+    "#{::Projects::SlackApplicationInstallService::SLACK_AUTHORIZE_URL}?#{query.to_query}"
   end
 
   def slack_integration_destroy_path(parent)

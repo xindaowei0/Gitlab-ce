@@ -20,8 +20,6 @@ module API
         use :statistics_params
         optional :skip_groups, type: Array[Integer], coerce_with: ::API::Validations::Types::CommaSeparatedToIntegerArray.coerce, desc: 'Array of group ids to exclude from list'
         optional :all_available, type: Boolean, desc: 'Show all group that you have access to'
-        optional :visibility, type: String, values: Gitlab::VisibilityLevel.string_values,
-                              desc: 'Limit by visibility'
         optional :search, type: String, desc: 'Search for a specific group'
         optional :owned, type: Boolean, default: false, desc: 'Limit by owned by authenticated user'
         optional :order_by, type: String, values: %w[name path id similarity], default: 'name', desc: 'Order by name, path, id or similarity if searching'
@@ -40,7 +38,7 @@ module API
           :owned, :min_access_level,
           :include_parent_descendants,
           :repository_storage,
-          :search, :visibility
+          :search
         )
 
         find_params[:parent] = if params[:top_level_only]
@@ -55,7 +53,7 @@ module API
         groups = GroupsFinder.new(current_user, find_params).execute
         groups = groups.where.not(id: params[:skip_groups]) if params[:skip_groups].present?
 
-        order_groups(groups).with_api_scopes
+        order_groups(groups)
       end
       # rubocop: enable CodeReuse/ActiveRecord
 
@@ -84,10 +82,7 @@ module API
           params: project_finder_params,
           options: finder_options
         ).execute
-
-        order_by = params[:order_by]
-        projects = reorder_projects_with_order_support(projects, group, order_by)
-
+        projects = reorder_projects_with_similarity_order_support(group, projects)
         paginate(projects)
       end
 
@@ -153,15 +148,10 @@ module API
         accepted!
       end
 
-      def reorder_projects_with_order_support(projects, group, order_by)
-        case order_by
-        when 'similarity'
-          handle_similarity_order(group, projects)
-        when 'star_count'
-          handle_star_count_order(group, projects)
-        else
-          reorder_projects(projects)
-        end
+      def reorder_projects_with_similarity_order_support(group, projects)
+        return handle_similarity_order(group, projects) if params[:order_by] == 'similarity'
+
+        reorder_projects(projects)
       end
 
       def order_groups(groups)
@@ -186,12 +176,6 @@ module API
           order_options['id'] ||= params[:sort] || 'asc'
           projects.reorder(order_options)
         end
-      end
-
-      def handle_star_count_order(group, projects)
-        order_options = { star_count: params[:sort] == 'asc' ? :asc : :desc }
-        order_options['id'] ||= params[:sort]
-        projects.reorder(order_options)
       end
       # rubocop: enable CodeReuse/ActiveRecord
 
@@ -307,7 +291,7 @@ module API
       end
       delete ":id", feature_category: :groups_and_projects, urgency: :low do
         group = find_group!(params[:id])
-        authorize! :remove_group, group
+        authorize! :admin_group, group
         check_subscription! group
 
         delete_group(group)
@@ -323,7 +307,7 @@ module API
         optional :visibility, type: String, values: Gitlab::VisibilityLevel.string_values,
                               desc: 'Limit by visibility'
         optional :search, type: String, desc: 'Return list of authorized projects matching the search criteria'
-        optional :order_by, type: String, values: %w[id name path created_at updated_at last_activity_at similarity star_count],
+        optional :order_by, type: String, values: %w[id name path created_at updated_at last_activity_at similarity],
                             default: 'created_at', desc: 'Return projects ordered by field'
         optional :sort, type: String, values: %w[asc desc], default: 'desc',
                         desc: 'Return projects sorted in ascending and descending order'
@@ -365,7 +349,7 @@ module API
         optional :visibility, type: String, values: Gitlab::VisibilityLevel.string_values,
                               desc: 'Limit by visibility'
         optional :search, type: String, desc: 'Return list of authorized projects matching the search criteria'
-        optional :order_by, type: String, values: %w[id name path created_at updated_at last_activity_at star_count],
+        optional :order_by, type: String, values: %w[id name path created_at updated_at last_activity_at],
                             default: 'created_at', desc: 'Return projects ordered by field'
         optional :sort, type: String, values: %w[asc desc], default: 'desc',
                         desc: 'Return projects sorted in ascending and descending order'
