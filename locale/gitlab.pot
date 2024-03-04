@@ -23416,16 +23416,34 @@ msgid_plural "GoogleArtifactRegistry|%d more tags"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "GoogleArtifactRegistry|%{linkStart}Install the Google Cloud CLI%{linkEnd} if you haven’t already."
+msgstr ""
+
+msgid "GoogleArtifactRegistry|After the policies have been created, select %{strongStart}Save changes%{strongEnd} to continue."
+msgstr ""
+
 msgid "GoogleArtifactRegistry|An error occurred while fetching the artifact details."
 msgstr ""
 
 msgid "GoogleArtifactRegistry|An error occurred while fetching the artifacts."
 msgstr ""
 
+msgid "GoogleArtifactRegistry|Before you begin:"
+msgstr ""
+
 msgid "GoogleArtifactRegistry|Built"
 msgstr ""
 
+msgid "GoogleArtifactRegistry|Configuration instructions"
+msgstr ""
+
+msgid "GoogleArtifactRegistry|Configure Google Cloud IAM policies"
+msgstr ""
+
 msgid "GoogleArtifactRegistry|Configure in settings"
+msgstr ""
+
+msgid "GoogleArtifactRegistry|Copy command"
 msgstr ""
 
 msgid "GoogleArtifactRegistry|Copy digest"
@@ -23441,6 +23459,9 @@ msgid "GoogleArtifactRegistry|Created"
 msgstr ""
 
 msgid "GoogleArtifactRegistry|Digest"
+msgstr ""
+
+msgid "GoogleArtifactRegistry|Enter the %{strongStart}Google Cloud Identity project ID%{strongEnd} in the previous form."
 msgstr ""
 
 msgid "GoogleArtifactRegistry|Image"
@@ -23470,10 +23491,16 @@ msgstr ""
 msgid "GoogleArtifactRegistry|Push new ones from your CI/CD pipeline."
 msgstr ""
 
+msgid "GoogleArtifactRegistry|Replace %{tokenStart}your_token%{tokenEnd} with a new %{linkStart}personal access token%{linkEnd} with the %{codeStart}read_api%{codeEnd} scope. This token gets information from your Google Cloud IAM integration in GitLab."
+msgstr ""
+
 msgid "GoogleArtifactRegistry|Repository"
 msgstr ""
 
 msgid "GoogleArtifactRegistry|Repository: %{repository}"
+msgstr ""
+
+msgid "GoogleArtifactRegistry|Run the following command to setup IAM read and write policies in your Google Cloud project."
 msgstr ""
 
 msgid "GoogleArtifactRegistry|Tags"
@@ -23489,6 +23516,12 @@ msgid "GoogleArtifactRegistry|View them in %{strong_start}Deploy &gt; Google Art
 msgstr ""
 
 msgid "GoogleArtifactRegistry|Virtual size"
+msgstr ""
+
+msgid "GoogleArtifactRegistry|You might be prompted to sign into Google."
+msgstr ""
+
+msgid "GoogleArtifactRegistry|Your Google Cloud project must have specific Identity and Access Management (IAM) policies to use the Artifact Registry repository in this GitLab project."
 msgstr ""
 
 msgid "GoogleCloudPlatformService|Example: %{code_open}314053285323%{code_close}"

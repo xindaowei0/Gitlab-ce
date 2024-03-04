@@ -19,6 +19,7 @@ function parseDatasetToProps(data) {
   const {
     id,
     type,
+    projectId,
     commentDetail,
     projectKey,
     learnMorePath,
@@ -96,6 +97,7 @@ function parseDatasetToProps(data) {
     inheritFromId: parseInt(inheritFromId, 10),
     integrationLevel,
     id: parseInt(id, 10),
+    projectId: parseInt(projectId, 10),
     redirectTo,
     shouldUpgradeSlack,
     upgradeSlackUrl,
