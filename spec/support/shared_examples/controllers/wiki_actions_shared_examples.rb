@@ -81,11 +81,11 @@ RSpec.shared_examples 'wiki controller actions' do
     it_behaves_like 'recovers from git errors' do
       subject(:request) { get :pages, params: routing_params.merge(id: wiki_title) }
 
-      let(:method_name) { :wiki_pages }
+      let(:method_name) { :pages_list }
     end
 
     it 'assigns the page collections' do
-      expect(assigns(:wiki_pages)).to contain_exactly(an_instance_of(WikiPage))
+      expect(assigns(:pages_list)).to contain_exactly(an_instance_of(WikiPage))
       expect(assigns(:wiki_entries)).to contain_exactly(an_instance_of(WikiPage))
     end
 
@@ -101,6 +101,42 @@ RSpec.shared_examples 'wiki controller actions' do
     context 'when the request is of non-html format' do
       it 'returns a 404 error' do
         get :pages, params: routing_params.merge(format: 'json')
+
+        expect(response).to have_gitlab_http_status(:not_found)
+      end
+    end
+  end
+
+  describe 'GET #templates' do
+    before do
+      create(:wiki_page, wiki: wiki, title: 'templates/template1', content: 'hello world')
+
+      get :templates, params: routing_params.merge(id: wiki_title)
+    end
+
+    it_behaves_like 'recovers from git errors' do
+      subject(:request) { get :templates, params: routing_params.merge(id: wiki_title) }
+
+      let(:method_name) { :templates_list }
+    end
+
+    it 'assigns the template collections' do
+      expect(assigns(:templates_list)).to contain_exactly(an_instance_of(WikiPage))
+      expect(assigns(:wiki_entries)).to contain_exactly(an_instance_of(WikiPage))
+    end
+
+    it 'does not load the page content' do
+      expect(assigns(:page)).to be_nil
+    end
+
+    it 'does not load the sidebar' do
+      expect(assigns(:sidebar_wiki_entries)).to be_nil
+      expect(assigns(:sidebar_limited)).to be_nil
+    end
+
+    context 'when the request is of non-html format' do
+      it 'returns a 404 error' do
+        get :templates, params: routing_params.merge(format: 'json')
 
         expect(response).to have_gitlab_http_status(:not_found)
       end
