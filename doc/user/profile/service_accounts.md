@@ -15,12 +15,12 @@ user.
 
 A service account:
 
-- Does not use a licensed seat, but is not available on [trial versions](https://gitlab.com/-/trial_registrations/new?glm_source=docs.gitlab.com?&glm_content=free-user-limit-faq/ee/user/free_user_limit.html).
+- Does not use a licensed seat.
 - Is not a:
   - Billable user.
   - Bot user.
 - Is listed in group membership as a service account.
-- Cannot sign in to GitLab through the UI.
+- Cannot sign into GitLab through the UI.
 
 You should use service accounts in pipelines or integrations where credentials must be
 set up and maintained without being impacted by changes in human user membership.

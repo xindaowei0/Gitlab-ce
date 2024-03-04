@@ -1,6 +1,6 @@
 ---
 description: A design was modified on an issue
-internal_events: true
+category: InternalEventTracking
 action: g_project_management_issue_designs_modified
 label_description:
 property_description:

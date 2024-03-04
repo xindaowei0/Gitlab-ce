@@ -33,22 +33,10 @@ RSpec.describe 'getting organization information', feature_category: :cell do
   context 'when the user does not have access to the organization' do
     let(:current_user) { create(:user) }
 
-    context 'when organization is private' do
-      it 'returns no organization' do
-        request_organization
+    it 'returns the organization as all organizations are public' do
+      request_organization
 
-        expect(graphql_data_at(:organization, :id)).to be_nil
-      end
-    end
-
-    context 'when organization is public' do
-      let_it_be(:organization) { create(:organization, :public) }
-
-      it 'only returns the public organization' do
-        request_organization
-
-        expect(graphql_data_at(:organization, :id)).to eq(organization.to_global_id.to_s)
-      end
+      expect(graphql_data_at(:organization, :id)).to eq(organization.to_global_id.to_s)
     end
   end
 
@@ -270,6 +258,24 @@ RSpec.describe 'getting organization information', feature_category: :cell do
           it_behaves_like 'sorted paginated query' do
             let(:sort_param) { "#{field}_#{direction}" }
             let(:all_records) { sorted_projects.map { |p| global_id_of(p).to_s } }
+          end
+        end
+
+        context 'with project_path_sort disabled sorts the projects by id_desc' do
+          before do
+            stub_feature_flags(project_path_sort: false)
+          end
+
+          where(:field, :direction) do
+            'path' | 'asc'
+            'path' | 'desc'
+          end
+
+          with_them do
+            it_behaves_like 'sorted paginated query' do
+              let(:sort_param) { "#{field}_#{direction}" }
+              let(:all_records) { all_projects.sort_by(&:id).reverse.map { |p| global_id_of(p).to_s } }
+            end
           end
         end
       end

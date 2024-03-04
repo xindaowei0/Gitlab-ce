@@ -28,7 +28,7 @@ module Integrations
       'bugzilla'
     end
 
-    def self.attribution_notice
+    def attribution_notice
       _('The Bugzilla logo is a trademark of the Mozilla Foundation in the U.S. and other countries.')
     end
   end

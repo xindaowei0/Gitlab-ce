@@ -75,7 +75,7 @@ You can leave the file blank for now, and [configure it](#configure-your-agent) 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/347240) in GitLab 14.9, the agent can be registered without creating an agent configuration file.
 
 FLAG:
-In GitLab 14.10, a [flag](../../../../administration/feature_flags.md) named `certificate_based_clusters` changed the **Actions** menu to focus on the agent rather than certificates. The flag is [enabled on GitLab.com, GitLab Dedicated, and self-managed](https://gitlab.com/groups/gitlab-org/configure/-/epics/8).
+In GitLab 14.10, a [flag](../../../../administration/feature_flags.md) named `certificate_based_clusters` changed the **Actions** menu to focus on the agent rather than certificates. The flag is [enabled on GitLab.com and self-managed](https://gitlab.com/groups/gitlab-org/configure/-/epics/8).
 
 Prerequisites:
 
@@ -158,11 +158,11 @@ To see the full list of customizations available, see the Helm chart's [README](
 ##### Use the agent when KAS is behind a self-signed certificate
 
 When [KAS](../../../../administration/clusters/kas.md) is behind a self-signed certificate,
-you can set the value of `config.kasCaCert` to the certificate. For example:
+you can set the value of `config.caCert` to the certificate. For example:
 
 ```shell
 helm upgrade --install gitlab-agent gitlab/gitlab-agent \
-  --set-file config.kasCaCert=my-custom-ca.pem
+  --set-file config.caCert=my-custom-ca.pem
 ```
 
 In this example, `my-custom-ca.pem` is the path to a local file that contains

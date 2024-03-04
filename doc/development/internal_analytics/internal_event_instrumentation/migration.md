@@ -20,7 +20,7 @@ If you are already tracking events in Snowplow, you can also start collecting me
 
 The event triggered by Internal Events has some special properties compared to previously tracking with Snowplow directly:
 
-1. The `label`, `property` and `value` attributes are not used within frontend Internal Events and are always empty.
+1. The `label`, `property` and `value` attributes are not used within Internal Events and are always empty.
 1. The `category` is automatically set to the location where the event happened. For Frontend events it is the page name and for Backend events it is a class name. If the page name or class name is not used, the default value of `"InternalEventTracking"` will be used.
 
 Make sure that you are okay with this change before you migrate and dashboards are changed accordingly.
@@ -37,12 +37,8 @@ Gitlab::Tracking.event(name, 'ci_templates_unique', namespace: namespace,
 The code above can be replaced by this:
 
 ```ruby
-include Gitlab::InternalEventsTracking
-
-track_internal_event('ci_templates_unique', namespace: namespace, project: project, user: user, additional_properties: { label: label })
+Gitlab::InternalEvents.track_event('ci_templates_unique', namespace: namespace, project: project, user: user)
 ```
-
-The `label`, `property` and `value` attributes need to be sent inside the `additional_properties` hash. In case they were not included in the original call, the `additional_properties` argument can be skipped.
 
 In addition, you have to create definitions for the metrics that you would like to track.
 
@@ -142,20 +138,18 @@ To start using Internal Events Tracking, follow these steps:
 
    Use `project.id` or `namespace.id` instead of `user.id` if your metric is counting something other than unique users.
 1. Remove the `options` section from both metric definition files.
-1. Include the `Gitlab::InternalEventsTracking` module and call `track_internal_event` instead of `HLLRedisCounter.track_event`:
+1. Call `InternalEvents.track_event` instead of `HLLRedisCounter.track_event`:
 
     ```diff
     - Gitlab::UsageDataCounters::HLLRedisCounter.track_event(:git_write_action, values: current_user.id)
-    + include Gitlab::InternalEventsTracking
-    + track_internal_event('project_created', user: current_user)
+    + Gitlab::InternalEvents.track_event('project_created', user: current_user)
     ```
 
 1. Optional. Add additional values to the event. You typically want to add `project` and `namespace` as it is useful information to have in the data warehouse.
 
     ```diff
     - Gitlab::UsageDataCounters::HLLRedisCounter.track_event(:git_write_action, values: current_user.id)
-    + include Gitlab::InternalEventsTracking
-    + track_internal_event('project_created', user: current_user, project: project, namespace: namespace)
+    + Gitlab::InternalEvents.track_event('project_created', user: current_user, project: project, namespace: namespace)
     ```
 
 1. Update your test to use the `internal event tracking` shared example.

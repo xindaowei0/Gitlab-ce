@@ -11,7 +11,6 @@ module Users
     def initialize(current_user, params = {})
       @current_user = current_user
       @params = params.dup
-      @organization_id = params.delete(:organization_id)
       @identity_params = params.slice(*identity_attributes)
     end
 
@@ -38,9 +37,7 @@ module Users
         standard_build_user
       end
 
-      user.assign_personal_namespace(
-        Organizations::Organization.find_by_id(@organization_id)
-      )
+      user.assign_personal_namespace
     end
 
     def admin?

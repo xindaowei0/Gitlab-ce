@@ -5,7 +5,6 @@ fragment CatalogResourceFields on CiCatalogResource {
   name
   description
   starCount
-  starrersPath
   latestVersion {
     id
     components {
@@ -20,7 +19,6 @@ fragment CatalogResourceFields on CiCatalogResource {
     author {
       id
       name
-      username
       webUrl
     }
   }

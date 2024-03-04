@@ -344,29 +344,6 @@ export const mockAuthenticationToken = 'MOCK_AUTHENTICATION_TOKEN';
 export const newRunnerPath = '/runners/new';
 export const runnerInstallHelpPage = 'https://docs.example.com/runner/install/';
 
-export const googleCloudRunnerProvisionResponse = {
-  __typename: 'Project',
-  id: 'gid://gitlab/Project/1',
-  runnerCloudProvisioning: {
-    __typename: 'CiRunnerGoogleCloudProvisioning',
-    projectSetupShellScript: '#!/bin/bash echo "hello world!"',
-    provisioningSteps: [
-      {
-        __typename: 'CiRunnerCloudProvisioningStep',
-        title: 'Save the Terraform script to a file',
-        languageIdentifier: 'terraform',
-        instructions: 'terraform...',
-      },
-      {
-        __typename: 'CiRunnerCloudProvisioningStep',
-        title: 'Apply the Terraform script',
-        languageIdentifier: 'shell',
-        instructions: '#!/bin/bash\n\nterraform plan...',
-      },
-    ],
-  },
-};
-
 export {
   allRunnersData,
   allRunnersWithCreatorData,

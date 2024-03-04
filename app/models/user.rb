@@ -1682,13 +1682,10 @@ class User < MainClusterwide::ApplicationRecord
     end
   end
 
-  def assign_personal_namespace(organization = nil)
+  def assign_personal_namespace
     return namespace if namespace
 
-    namespace_attributes = { path: username, name: name }
-    namespace_attributes[:organization] = organization if organization
-
-    build_namespace(namespace_attributes)
+    build_namespace(path: username, name: name)
     namespace.build_namespace_settings
 
     namespace

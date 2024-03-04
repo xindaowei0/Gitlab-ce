@@ -3,25 +3,15 @@ const tailwindDefaults = require('@gitlab/ui/tailwind.defaults');
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: [
-    './{ee,jh,}/app/assets/javascripts/**/*.{vue,js}',
+    './{ee,}/app/assets/javascripts/**/*.{vue,js}',
     '!./app/assets/javascripts/locale/',
-    './{ee,jh,}/app/helpers/**/*.rb',
-    './{ee,jh,}/app/components/**/*.{haml,rb}',
-    './{ee,jh,}/app/views/**/*.haml',
+    './{ee,}/app/helpers/**/*.rb',
+    './{ee,}/app/components/**/*.{haml,rb}',
+    './{ee,}/app/views/**/*.haml',
     './node_modules/@gitlab/ui/dist/**/*.{vue,js}',
   ],
   presets: [tailwindDefaults],
-  corePlugins: [
-    'appearance',
-    'content',
-    'float',
-    'inset',
-    'isolation',
-    'mixBlendMode',
-    'position',
-    'tableLayout',
-    'userSelect',
-  ],
+  corePlugins: ['appearance', 'content', 'isolation', 'mixBlendMode', 'tableLayout', 'userSelect'],
   blocklist: [
     // Prevents an irrelevant util from being generated.
     // In the long run, we'll look into disabling arbitrary values altogether, which should prevent
