@@ -1418,6 +1418,14 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         end
       end
 
+      context 'when absolute_path is true' do
+        it 'returns complete path to the project with leading slash', :aggregate_failures do
+          be_full_path = eq('/sample-namespace/sample-project')
+
+          expect(project.to_reference_base(full: true, absolute_path: true)).to be_full_path
+        end
+      end
+
       context 'when same project argument' do
         it 'returns nil' do
           expect(project.to_reference_base(project)).to be_nil
@@ -1489,6 +1497,26 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         it 'returns name of the project' do
           expect(project.to_human_reference(another_project)).to eq 'Sample project'
         end
+      end
+    end
+
+    describe '#reference_pattern' do
+      it 'matches a normal reference' do
+        reference = project.to_reference
+        match = reference.match(described_class.reference_pattern)
+
+        expect(match[:namespace]).to eq project.namespace.full_path
+        expect(match[:project]).to eq project.path
+        expect(match[:absolute_path]).to eq nil
+      end
+
+      it 'matches an absolute reference' do
+        reference = "/#{project.to_reference}"
+        match = reference.match(described_class.reference_pattern)
+
+        expect(match[:namespace]).to eq project.namespace.full_path
+        expect(match[:project]).to eq project.path
+        expect(match[:absolute_path]).to eq '/'
       end
     end
   end
@@ -2178,6 +2206,32 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
     context 'descending' do
       it { expect(described_class.order_by_storage_size(:desc)).to eq([project_2, project_3, project_1]) }
+    end
+  end
+
+  describe '.sorted_by_similarity_desc' do
+    let_it_be(:project_a) { create(:project, path: 'similar-1', name: 'similar-1', description: 'A similar project') }
+    let_it_be_with_reload(:project_b) { create(:project, path: 'similar-2', name: 'similar-2', description: 'A related project') }
+    let_it_be(:project_c) { create(:project, path: 'different-path', name: 'different-name', description: 'A different project') }
+
+    let(:search_term) { 'similar' }
+
+    subject(:relation) { described_class.sorted_by_similarity_desc(search_term) }
+
+    context 'when sorting with full similarity' do
+      it 'sorts projects based on path, name, and description similarity' do
+        expect(relation).to eq([project_a, project_b, project_c])
+      end
+    end
+
+    context 'when sorting with path-only similarity' do
+      let(:search_term) { 'diff' }
+
+      subject(:relation) { described_class.sorted_by_similarity_desc(search_term, full_path_only: true) }
+
+      it 'sorts projects based on path similarity only' do
+        expect(relation).to eq([project_c, project_b, project_a])
+      end
     end
   end
 

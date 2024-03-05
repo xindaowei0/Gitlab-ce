@@ -45,11 +45,15 @@ module Banzai
           end
         end
 
-        def full_project_path(namespace, project_ref)
+        def full_project_path(namespace, project_ref, matches = nil)
           return current_parent_path unless project_ref
 
-          namespace_ref = namespace || current_project_namespace_path
-          "#{namespace_ref}/#{project_ref}"
+          if matches&.named_captures&.fetch('absolute_path')
+            namespace ? "/#{namespace}/#{project_ref}" : "/#{project_ref}"
+          else
+            namespace_ref = namespace || current_project_namespace_path
+            "#{namespace_ref}/#{project_ref}"
+          end
         end
 
         def full_group_path(group_ref)
@@ -80,10 +84,10 @@ module Banzai
               next unless pattern
 
               prepare_doc_for_scan.to_enum(:scan, pattern).each do
-                parent_path = if parent_type == :project
-                                full_project_path($~[:namespace], $~[:project])
-                              else
+                parent_path = if parent_type == :group
                                 full_group_path($~[:group])
+                              else
+                                full_project_path($~[:namespace], $~[:project], $~)
                               end
 
                 ident = filter.identifier($~)
@@ -101,7 +105,7 @@ module Banzai
           @per_reference ||= {}
 
           @per_reference[parent_type] ||= begin
-            refs = references_per_parent.keys
+            refs = references_per_parent.keys.compact
             parent_ref = {}
 
             # if we already have a parent, no need to query it again
@@ -117,7 +121,12 @@ module Banzai
               refs -= [ref] if parent_ref[ref]
             end
 
-            find_for_paths(refs).index_by(&:full_path).merge(parent_ref)
+            absolute_paths = refs.filter_map { |ref| ref if ref[0] == '/' }
+            relative_paths = refs - absolute_paths
+
+            find_for_paths(relative_paths, false).index_by(&:full_path)
+              .merge(find_for_paths(absolute_paths, true).index_by { |object| "/#{object.full_path}" })
+              .merge(parent_ref)
           end
         end
 
@@ -140,17 +149,19 @@ module Banzai
         end
 
         # Returns projects for the given paths.
-        def find_for_paths(paths)
+        def find_for_paths(paths, absolute_path = false)
+          return [] if paths.empty?
+
           if Gitlab::SafeRequestStore.active?
             cache = refs_cache
             to_query = paths - cache.keys
 
             unless to_query.empty?
-              records = objects_for_paths(to_query)
+              records = objects_for_paths(to_query, absolute_path)
 
               found = []
               records.each do |record|
-                ref = record.full_path
+                ref = "#{'/' if absolute_path}#{record.full_path}"
                 get_or_set_cache(cache, ref) { record }
                 found << ref
               end
@@ -163,18 +174,31 @@ module Banzai
 
             cache.slice(*paths).values.compact
           else
-            objects_for_paths(paths)
+            objects_for_paths(paths, absolute_path)
           end
         end
 
-        def objects_for_paths(paths)
-          klass = parent_type.to_s.camelize.constantize
-          result = klass.where_full_path_in(paths)
+        def objects_for_paths(paths, absolute_path)
+          search_paths = absolute_path ? paths.pluck(1..-1) : paths
+
+          klass = parent_type == :group ? Group : Project
+          result = klass.where_full_path_in(search_paths)
           return result if parent_type == :group
           return unless parent_type == :project
 
-          result.includes(namespace: :route)
+          projects = result.includes(namespace: :route)
             .allow_cross_joins_across_databases(url: "https://gitlab.com/gitlab-org/gitlab/-/issues/420046")
+
+          return projects unless absolute_path
+
+          # If we make it to here, then we're handling absolute path(s).
+          # Which means we need to also search groups as well as projects.
+          # Possible future optimization might be to use Route along the lines of:
+          #   Routable.where_full_path_in(paths).includes(:source)
+          # See `routable.rb`
+          groups = Group.where_full_path_in(search_paths)
+
+          projects.to_a + groups.to_a
         end
 
         def refs_cache

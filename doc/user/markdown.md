@@ -743,6 +743,8 @@ For example:
 - The issues designs tab: `"https://gitlab.com/gitlab-org/gitlab/-/issues/1234/designs"`, rendered as `#1234 (designs)`.
 - Links to individual designs: `"https://gitlab.com/gitlab-org/gitlab/-/issues/1234/designs/layout.png"`, rendered as `#1234[layout.png]`.
 
+For milestones a `/` can be prepended to a `namespace/project` in order to specify the exact milestone, removing any possible ambiguity.
+
 ### Show the issue, merge request, or epic title in the reference
 
 > - Support for issues, merge requests, and epics [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/15694) in GitLab 14.6.

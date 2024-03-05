@@ -654,14 +654,21 @@ class Project < ApplicationRecord
     )
   end
 
-  scope :sorted_by_similarity_desc, -> (search, include_in_select: false) do
+  scope :sorted_by_similarity_desc, -> (search, full_path_only: false) do
+    rules = if full_path_only
+              [{ column: arel_table["path"], multiplier: 1 }]
+            else
+              [
+                { column: arel_table["path"], multiplier: 1 },
+                { column: arel_table["name"], multiplier: 0.7 },
+                { column: arel_table["description"], multiplier: 0.2 }
+              ]
+            end
+
     order_expression = Gitlab::Database::SimilarityScore.build_expression(
       search: search,
-      rules: [
-        { column: arel_table["path"], multiplier: 1 },
-        { column: arel_table["name"], multiplier: 0.7 },
-        { column: arel_table["description"], multiplier: 0.2 }
-      ])
+      rules: rules
+    )
 
     order = Gitlab::Pagination::Keyset::Order.build(
       [
@@ -994,6 +1001,7 @@ class Project < ApplicationRecord
     def reference_pattern
       %r{
         (?<!#{Gitlab::PathRegex::PATH_START_CHAR})
+        (?<absolute_path>/)?
         ((?<namespace>#{Gitlab::PathRegex::FULL_NAMESPACE_FORMAT_REGEX})/)?
         (?<project>#{Gitlab::PathRegex::PROJECT_PATH_FORMAT_REGEX})
       }xo
@@ -1650,9 +1658,9 @@ class Project < ApplicationRecord
   end
 
   # `from` argument can be a Namespace or Project.
-  def to_reference_base(from = nil, full: false)
+  def to_reference_base(from = nil, full: false, absolute_path: false)
     if full || cross_namespace_reference?(from)
-      full_path
+      absolute_path ? "/#{full_path}" : full_path
     elsif cross_project_reference?(from)
       path
     end
