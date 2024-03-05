@@ -64,7 +64,7 @@ Additionally, use:
 - [`spec:inputs:regex`](index.md#specinputsoptions) to specify a regular expression
   that the input must match.
 - [`spec:inputs:type`](index.md#specinputstype) to force a specific input type, which
-  can be `string` (default when not specified), `number`, or `boolean`.
+  can be `string` (default when not specified), `array`, `number`, or `boolean`.
 
 ### Define inputs with multiple parameters
 
@@ -109,7 +109,72 @@ In this example:
 - `version` is a mandatory string input that must match the specified regular expression.
 - `export_results` is an optional boolean input. When not specified, it defaults to `true`.
 
-### Multi-line input string values
+### Using input types
+
+The 4 input types are `array`, `boolean`, `number`, and `string`. The type can be specified using the optional
+`spec:inputs:type` keyword. If the `type` keyword is not used, the type of the input is `string`.
+
+When an input replaces an entire YAML node in the CI configuration, it is interpolated into the configuration as its
+specified type:
+
+```yaml
+spec:
+  inputs:
+    array_input:
+      type: array
+    boolean_input:
+      type: boolean
+    number_input:
+      type: number
+    string_input:
+      type: string
+
+---
+
+test_job:
+  allow_failure: $[[ inputs.boolean_input ]]
+  needs: $[[ inputs.array_input ]]
+  parallel: $[[ inputs.number_input ]]
+  script: $[[ inputs.string_input ]]
+```
+
+When an input is inserted into a YAML node with other content, the input is always interpolated as a string.
+
+```yaml
+spec:
+  inputs:
+    port:
+      type: number
+
+---
+
+test_job:
+  script: curl "https://gitlab.com:$[[ inputs.port ]]"
+```
+
+#### Using the array type
+
+The content of the items in an array type can be any valid YAML map, sequence, or literal. More complex YAML features
+like `!reference` cannot be used.
+
+```yaml
+spec:
+  inputs:
+    rules:
+      type: array
+      default:
+        - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+          when: manual
+        - if: $CI_PIPELINE_SOURCE == "schedule"
+
+---
+
+test_job:
+  rules: $[[ inputs.rules ]]
+  script: ls
+```
+
+#### Multi-line input string values
 
 [Inputs](../yaml/inputs.md) support different value types. You can pass multi-string values using the following format:
 
