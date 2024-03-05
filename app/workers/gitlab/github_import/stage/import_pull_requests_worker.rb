@@ -50,9 +50,7 @@ module Gitlab
 
         def next_stage(project)
           if import_settings(project).prioritize_collaborators?
-            return 'issues_and_diff_notes' if import_settings(project).extended_events?
-
-            'pull_requests_merged_by'
+            'issues_and_diff_notes'
           else
             'collaborators'
           end

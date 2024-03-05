@@ -50,10 +50,7 @@ module Gitlab
           if import_settings(project).prioritize_collaborators?
             'pull_requests'
           else
-
-            return 'issues_and_diff_notes' if import_settings(project).extended_events?
-
-            'pull_requests_merged_by'
+            'issues_and_diff_notes'
           end
         end
       end
