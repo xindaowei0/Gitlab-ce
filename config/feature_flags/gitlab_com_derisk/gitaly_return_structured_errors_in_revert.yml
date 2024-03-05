@@ -1,0 +1,9 @@
+---
+name: gitaly_return_structured_errors_in_revert
+feature_issue_url: https://gitlab.com/gitlab-org/gitaly/-/issues/5753
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/143180
+rollout_issue_url: https://gitlab.com/gitlab-org/gitaly/-/issues/5752
+milestone: '16.10'
+group: group::gitaly::cluster
+type: gitlab_com_derisk
+default_enabled: false
