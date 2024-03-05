@@ -412,8 +412,9 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
     let(:app_id) { 'foobar' }
     let(:url) { 'http://localhost:4000' }
     let(:sdk_client) { instance_double('GitlabSDK::Client') }
-    let(:event_kwargs) { { user: user, project: project } }
+    let(:event_kwargs) { { user: user, project: project, send_snowplow_event: send_snowplow_event } }
     let(:additional_properties) { {} }
+    let(:send_snowplow_event) { true }
 
     before do
       described_class.clear_memoization(:gitlab_sdk_client)
@@ -434,7 +435,7 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
       end
     end
 
-    context 'when internal_events_for_product_analytics FF is enabled' do
+    context 'when internal_events_for_product_analytics FF is enabled and send_snowplow_event is true' do
       before do
         stub_feature_flags(internal_events_for_product_analytics: true)
 
@@ -488,6 +489,12 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
 
         it_behaves_like 'does not send a Product Analytics event'
       end
+    end
+
+    context 'when send_snowplow_event is false' do
+      let(:send_snowplow_event) { false }
+
+      it_behaves_like 'does not send a Product Analytics event'
     end
 
     context 'when internal_events_for_product_analytics FF is disabled' do
