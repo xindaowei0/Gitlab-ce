@@ -25815,7 +25815,16 @@ msgstr ""
 msgid "Import|An error occurred while fetching import details."
 msgstr ""
 
+msgid "Import|Bitbucket Cloud Importer maximum number of simultaneous import jobs"
+msgstr ""
+
+msgid "Import|Bitbucket Server Importer maximum number of simultaneous import jobs"
+msgstr ""
+
 msgid "Import|Failures for %{id}"
+msgstr ""
+
+msgid "Import|GitHub Importer maximum number of simultaneous import jobs"
 msgstr ""
 
 msgid "Import|GitHub import details"

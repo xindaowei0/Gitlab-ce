@@ -40,4 +40,13 @@
       = f.label :decompress_archive_file_timeout, s_('Import|Timeout for decompressing archived files (seconds)'), class: 'label-light'
       = f.number_field :decompress_archive_file_timeout, class: 'form-control gl-form-input', title: s_('Import|Timeout for decompressing archived files.'), data: { toggle: 'tooltip', container: 'body' }
       %span.form-text.text-muted= _('Set to 0 to disable timeout.')
+    .form-group
+      = f.label :concurrent_github_import_jobs_limit, s_('Import|GitHub Importer maximum number of simultaneous import jobs'), class: 'label-light'
+      = f.number_field :concurrent_github_import_jobs_limit, class: 'form-control gl-form-input', title: s_('Import|GitHub Importer maximum number of simultaneous import jobs'), data: { toggle: 'tooltip', container: 'body' }
+    .form-group
+      = f.label :concurrent_bitbucket_import_jobs_limit, s_('Import|Bitbucket Cloud Importer maximum number of simultaneous import jobs'), class: 'label-light'
+      = f.number_field :concurrent_bitbucket_import_jobs_limit, class: 'form-control gl-form-input', title: s_('Import|Bitbucket Cloud Importer maximum number of simultaneous import jobs'), data: { toggle: 'tooltip', container: 'body' }
+    .form-group
+      = f.label :concurrent_bitbucket_server_import_jobs_limit, s_('Import|Bitbucket Server Importer maximum number of simultaneous import jobs'), class: 'label-light'
+      = f.number_field :concurrent_bitbucket_server_import_jobs_limit, class: 'form-control gl-form-input', title: s_('Import|Bitbucket Server Importer maximum number of simultaneous import jobs'), data: { toggle: 'tooltip', container: 'body' }
   = f.submit _('Save changes'), pajamas_button: true

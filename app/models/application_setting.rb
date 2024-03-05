@@ -522,6 +522,9 @@ class ApplicationSetting < MainClusterwide::ApplicationRecord
 
   with_options(numericality: { only_integer: true, greater_than: 0 }) do
     validates :bulk_import_concurrent_pipeline_batch_limit,
+      :concurrent_github_import_jobs_limit,
+      :concurrent_bitbucket_import_jobs_limit,
+      :concurrent_bitbucket_server_import_jobs_limit,
       :container_registry_token_expire_delay,
       :housekeeping_optimize_repository_period,
       :inactive_projects_delete_after_months,
