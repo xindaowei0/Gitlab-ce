@@ -125,10 +125,18 @@ RSpec.describe 'getting organization information', feature_category: :cell do
         create(:group) { |g| g.add_developer(user) } # outside organization
       end
 
-      it 'does not return ancestors of authorized groups' do
+      it 'returns ancestors of authorized groups' do
         request_organization
 
-        expect(groups.pluck('id')).not_to include(parent_group.to_global_id.to_s)
+        expect(groups.pluck('id')).to include(parent_group.to_global_id.to_s)
+      end
+
+      it 'returns all visible groups' do
+        request_organization
+
+        expected_groups = [parent_group, public_group, private_group, other_group]
+          .map { |group| group.to_global_id.to_s }
+        expect(groups.pluck('id')).to match_array(expected_groups)
       end
 
       context 'with `search` argument' do
@@ -154,7 +162,7 @@ RSpec.describe 'getting organization information', feature_category: :cell do
       end
 
       describe 'group sorting' do
-        let_it_be(:authorized_groups) { [public_group, private_group, other_group] }
+        let_it_be(:authorized_groups) { [parent_group, public_group, private_group, other_group] }
         let_it_be(:first_param) { 2 }
         let_it_be(:data_path) { [:organization, :groups] }
 

@@ -14,7 +14,7 @@ module Resolvers
       alias_method :organization, :object
 
       def finder_params(args)
-        extra_args = { organization: organization, include_ancestors: false, all_available: false }
+        extra_args = { organization: organization }
 
         super.merge(extra_args)
       end
