@@ -1,6 +1,6 @@
 ---
 description: Tracks when Web IDE is viewed
-internal_events: true
+category: InternalEventTracking
 action: web_ide_viewed
 label_description:
 property_description:

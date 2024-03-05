@@ -9,6 +9,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
   # the table name to remove this once a decision has been made.
   let(:allowed_to_be_missing_sharding_key) do
     [
+      'abuse_report_assignees', # https://gitlab.com/gitlab-org/gitlab/-/issues/432365
       'sbom_occurrences_vulnerabilities', # https://gitlab.com/gitlab-org/gitlab/-/issues/432900
       'p_ci_pipeline_variables', # https://gitlab.com/gitlab-org/gitlab/-/issues/436360
       'ml_model_metadata', # has a desired sharding key instead.
@@ -147,13 +148,6 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
     end
   end
 
-  it 'does not allow tables that are permanently exempted from sharding to have sharding keys' do
-    tables_exempted_from_sharding.each do |entry|
-      expect(entry.sharding_key).to be_nil,
-        "#{entry.table_name} is exempted from sharding and hence should not have a sharding key defined"
-    end
-  end
-
   private
 
   def error_message(table_name)
@@ -182,9 +176,5 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
     entries_with_sharding_key.to_h do |entry|
       [entry.table_name, entry.sharding_key]
     end
-  end
-
-  def tables_exempted_from_sharding
-    ::Gitlab::Database::Dictionary.entries.select(&:exempt_from_sharding?)
   end
 end

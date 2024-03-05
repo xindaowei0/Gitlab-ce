@@ -446,27 +446,15 @@ async function fetchMetricSearchMetadata(searchMetadataUrl, name, type) {
   }
 }
 
-export async function fetchLogs(logsSearchUrl, { pageToken, pageSize } = {}) {
+export async function fetchLogs(logsSearchUrl) {
   try {
-    const params = new URLSearchParams();
-    if (pageToken) {
-      params.append('page_token', pageToken);
-    }
-    if (pageSize) {
-      params.append('page_size', pageSize);
-    }
-
     const { data } = await axios.get(logsSearchUrl, {
       withCredentials: true,
-      params,
     });
     if (!Array.isArray(data.results)) {
       throw new Error('logs are missing/invalid in the response'); // eslint-disable-line @gitlab/require-i18n-strings
     }
-    return {
-      logs: data.results,
-      nextPageToken: data.next_page_token,
-    };
+    return data.results;
   } catch (e) {
     return reportErrorAndThrow(e);
   }
@@ -538,6 +526,6 @@ export function buildClient(config) {
       fetchMetric(metricsSearchUrl, metricName, metricType, options),
     fetchMetricSearchMetadata: (metricName, metricType) =>
       fetchMetricSearchMetadata(metricsSearchMetadataUrl, metricName, metricType),
-    fetchLogs: (options) => fetchLogs(logsSearchUrl, options),
+    fetchLogs: () => fetchLogs(logsSearchUrl),
   };
 }

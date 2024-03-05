@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab Dedicated
+**Offering:** Dedicated
 **Status:** Experiment
 
 > - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/11439) in GitLab 16.7 as an [Experiment](../../../policy/experiment-beta-support.md) for GitLab Dedicated customers.
@@ -26,7 +26,7 @@ Prerequisites:
 
 - You must be an administrator for your GitLab Dedicated instance.
 
-1. Sign in to your GitLab Dedicated instance as an administrator.
+1. Sign into your GitLab Dedicated instance as an administrator.
 1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Settings > Security and Compliance**.
 1. Expand **Secret Detection**.

@@ -229,7 +229,7 @@ export default {
       };
     },
     showIntersectionObserver() {
-      return !this.isModal && this.workItemsBetaEnabled && !this.editMode;
+      return !this.isModal && this.workItemsMvc2Enabled && !this.editMode;
     },
     hasLinkedWorkItems() {
       return this.glFeatures.linkedWorkItems;
@@ -261,10 +261,7 @@ export default {
       };
     },
     shouldShowEditButton() {
-      return this.workItemsBetaEnabled && !this.editMode && this.canUpdate;
-    },
-    workItemsBetaEnabled() {
-      return this.glFeatures.workItemsBeta;
+      return this.workItemsMvc2Enabled && !this.editMode && this.canUpdate;
     },
   },
   mounted() {
@@ -451,7 +448,7 @@ export default {
             data-testid="work-item-type"
           >
             <work-item-title-with-edit
-              v-if="workItem.title && workItemsBetaEnabled"
+              v-if="workItem.title && workItemsMvc2Enabled"
               ref="title"
               :is-editing="editMode"
               :title="workItem.title"
@@ -518,7 +515,7 @@ export default {
         </div>
         <div>
           <work-item-title-with-edit
-            v-if="workItem.title && workItemsBetaEnabled && parentWorkItem"
+            v-if="workItem.title && workItemsMvc2Enabled && parentWorkItem"
             ref="title"
             :is-editing="editMode"
             :class="titleClassComponent"
@@ -564,12 +561,12 @@ export default {
         />
         <div
           data-testid="work-item-overview"
-          :class="{ 'work-item-overview': workItemsBetaEnabled }"
+          :class="{ 'work-item-overview': workItemsMvc2Enabled }"
         >
           <section>
             <work-item-attributes-wrapper
-              v-if="!workItemsBetaEnabled"
-              :class="{ 'gl-md-display-none!': workItemsBetaEnabled }"
+              v-if="!workItemsMvc2Enabled"
+              :class="{ 'gl-md-display-none!': workItemsMvc2Enabled }"
               class="gl-border-b"
               :full-path="fullPath"
               :work-item="workItem"
@@ -577,8 +574,8 @@ export default {
             />
             <work-item-description
               v-if="hasDescriptionWidget"
-              :class="workItemsBetaEnabled ? '' : 'gl-pt-5'"
-              :disable-inline-editing="workItemsBetaEnabled"
+              :class="workItemsMvc2Enabled ? '' : 'gl-pt-5'"
+              :disable-inline-editing="workItemsMvc2Enabled"
               :edit-mode="editMode"
               :full-path="fullPath"
               :work-item-id="workItem.id"
@@ -600,7 +597,7 @@ export default {
             />
           </section>
           <aside
-            v-if="workItemsBetaEnabled"
+            v-if="workItemsMvc2Enabled"
             data-testid="work-item-overview-right-sidebar"
             class="work-item-overview-right-sidebar"
             :class="{ 'is-modal': isModal }"

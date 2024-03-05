@@ -318,15 +318,6 @@
   :weight: 1
   :idempotent: true
   :tags: []
-- :name: cronjob:ci_stuck_builds_drop_canceling
-  :worker_name: Ci::StuckBuilds::DropCancelingWorker
-  :feature_category: :continuous_integration
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
 - :name: cronjob:ci_stuck_builds_drop_running
   :worker_name: Ci::StuckBuilds::DropRunningWorker
   :feature_category: :continuous_integration
@@ -567,15 +558,6 @@
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-- :name: cronjob:gitlab_performance_bar_stats
-  :worker_name: GitlabPerformanceBarStatsWorker
-  :feature_category: :metrics
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :cpu
   :weight: 1
   :idempotent: true
   :tags: []
@@ -3134,6 +3116,15 @@
   :resource_boundary: :unknown
   :weight: 1
   :idempotent: false
+  :tags: []
+- :name: gitlab_performance_bar_stats
+  :worker_name: GitlabPerformanceBarStatsWorker
+  :feature_category: :metrics
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :cpu
+  :weight: 1
+  :idempotent: true
   :tags: []
 - :name: google_cloud_create_cloudsql_instance
   :worker_name: GoogleCloud::CreateCloudsqlInstanceWorker

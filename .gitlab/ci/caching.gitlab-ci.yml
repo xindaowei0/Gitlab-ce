@@ -43,7 +43,7 @@ cache-assets:test:
 
 cache-assets:test as-if-foss:
   extends:
-    - cache-assets:test
+    - .cache-assets-base
     - .as-if-foss
     - .caching:rules:cache-assets-as-if-foss
 
@@ -51,12 +51,6 @@ cache-assets:production:
   extends:
     - .cache-assets-base
     - .production
-
-cache-assets:production as-if-foss:
-  extends:
-    - cache-assets:production
-    - .as-if-foss
-    - .caching:rules:cache-assets-as-if-foss
 
 packages-cleanup:
   extends:

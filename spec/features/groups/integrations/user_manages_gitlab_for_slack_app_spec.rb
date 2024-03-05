@@ -7,7 +7,7 @@ RSpec.describe 'User manages the group-level GitLab for Slack app integration', 
 
   include_context 'group integration activation'
 
-  let_it_be_with_reload(:integration) do
+  let_it_be(:integration) do
     create(:gitlab_slack_application_integration, :group, group: group,
       slack_integration: build(:slack_integration)
     )
@@ -46,41 +46,21 @@ RSpec.describe 'User manages the group-level GitLab for Slack app integration', 
     end
   end
 
-  context 'when an integration is inherited' do
-    let_it_be(:instance_integration) do
-      create(:gitlab_slack_application_integration, :instance, slack_integration: build(:slack_integration))
+  it 'allows the user to unlink the GitLab for Slack app' do
+    visit_slack_application_form
+
+    within_testid 'integration-settings-form' do
+      page.find('a.btn-danger').click
     end
 
-    before do
-      integration.update!(inherit_from_id: instance_integration.id)
+    within_modal do
+      expect(page).to have_content('Are you sure you want to unlink this Slack Workspace from this integration?')
+      click_button('Remove')
     end
 
-    it 'does not allow the user to unlink the GitLab for Slack app' do
-      visit_slack_application_form
+    wait_for_requests
 
-      within_testid 'integration-settings-form' do
-        expect(page).to have_css('a.btn-danger[disabled]')
-      end
-    end
-  end
-
-  context 'when an integration is not inherited' do
-    it 'allows the user to unlink the GitLab for Slack app' do
-      visit_slack_application_form
-
-      within_testid 'integration-settings-form' do
-        page.find('a.btn-danger').click
-      end
-
-      within_modal do
-        expect(page).to have_content('Are you sure you want to unlink this Slack Workspace from this integration?')
-        click_button('Remove')
-      end
-
-      wait_for_requests
-
-      expect(page).to have_content('Install GitLab for Slack app')
-    end
+    expect(page).to have_content('Install GitLab for Slack app')
   end
 
   it 'shows the trigger form fields' do

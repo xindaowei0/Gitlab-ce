@@ -41,7 +41,7 @@ describe('WorkItemAttributesWrapper component', () => {
 
   const createComponent = ({
     workItem = workItemQueryResponse.data.workItem,
-    workItemsBeta = true,
+    workItemsMvc2 = true,
   } = {}) => {
     wrapper = shallowMount(WorkItemAttributesWrapper, {
       propsData: {
@@ -55,7 +55,8 @@ describe('WorkItemAttributesWrapper component', () => {
         hasIssuableHealthStatusFeature: true,
         projectNamespace: 'namespace',
         glFeatures: {
-          workItemsBeta,
+          workItemsBeta: true,
+          workItemsMvc2,
         },
       },
       stubs: {
@@ -95,17 +96,17 @@ describe('WorkItemAttributesWrapper component', () => {
     });
 
     it.each`
-      description                                                   | labelsWidgetInlinePresent | labelsWidgetWithEditPresent | workItemsBetaFlagEnabled
-      ${'renders WorkItemLabels when workItemsBeta enabled'}        | ${false}                  | ${true}                     | ${true}
-      ${'renders WorkItemLabelsInline when workItemsBeta disabled'} | ${true}                   | ${false}                    | ${false}
+      description                                                   | labelsWidgetInlinePresent | labelsWidgetWithEditPresent | workItemsMvc2FlagEnabled
+      ${'renders WorkItemLabels when workItemsMvc2 enabled'}        | ${false}                  | ${true}                     | ${true}
+      ${'renders WorkItemLabelsInline when workItemsMvc2 disabled'} | ${true}                   | ${false}                    | ${false}
     `(
       '$description',
       async ({
         labelsWidgetInlinePresent,
         labelsWidgetWithEditPresent,
-        workItemsBetaFlagEnabled,
+        workItemsMvc2FlagEnabled,
       }) => {
-        createComponent({ workItemsBeta: workItemsBetaFlagEnabled });
+        createComponent({ workItemsMvc2: workItemsMvc2FlagEnabled });
 
         await waitForPromises();
 
@@ -130,17 +131,17 @@ describe('WorkItemAttributesWrapper component', () => {
     });
 
     it.each`
-      description                                                     | dueDateWidgetInlinePresent | dueDateWidgetWithEditPresent | workItemsBetaFlagEnabled
-      ${'renders WorkItemDueDateWithEdit when workItemsBeta enabled'} | ${false}                   | ${true}                      | ${true}
-      ${'renders WorkItemDueDateInline when workItemsBeta disabled'}  | ${true}                    | ${false}                     | ${false}
+      description                                                     | dueDateWidgetInlinePresent | dueDateWidgetWithEditPresent | workItemsMvc2FlagEnabled
+      ${'renders WorkItemDueDateWithEdit when workItemsMvc2 enabled'} | ${false}                   | ${true}                      | ${true}
+      ${'renders WorkItemDueDateInline when workItemsMvc2 disabled'}  | ${true}                    | ${false}                     | ${false}
     `(
       '$description',
       async ({
         dueDateWidgetInlinePresent,
         dueDateWidgetWithEditPresent,
-        workItemsBetaFlagEnabled,
+        workItemsMvc2FlagEnabled,
       }) => {
-        createComponent({ workItemsBeta: workItemsBetaFlagEnabled });
+        createComponent({ workItemsMvc2: workItemsMvc2FlagEnabled });
 
         await waitForPromises();
 
@@ -163,17 +164,17 @@ describe('WorkItemAttributesWrapper component', () => {
     });
 
     it.each`
-      description                                                      | milestoneWidgetInlinePresent | milestoneWidgetWithEditPresent | workItemsBetaFlagEnabled
-      ${'renders WorkItemMilestone when workItemsBeta enabled'}        | ${false}                     | ${true}                        | ${true}
-      ${'renders WorkItemMilestoneInline when workItemsBeta disabled'} | ${true}                      | ${false}                       | ${false}
+      description                                                      | milestoneWidgetInlinePresent | milestoneWidgetWithEditPresent | workItemsMvc2FlagEnabled
+      ${'renders WorkItemMilestone when workItemsMvc2 enabled'}        | ${false}                     | ${true}                        | ${true}
+      ${'renders WorkItemMilestoneInline when workItemsMvc2 disabled'} | ${true}                      | ${false}                       | ${false}
     `(
       '$description',
       async ({
         milestoneWidgetInlinePresent,
         milestoneWidgetWithEditPresent,
-        workItemsBetaFlagEnabled,
+        workItemsMvc2FlagEnabled,
       }) => {
-        createComponent({ workItemsBeta: workItemsBetaFlagEnabled });
+        createComponent({ workItemsMvc2: workItemsMvc2FlagEnabled });
 
         await waitForPromises();
 
@@ -202,7 +203,7 @@ describe('WorkItemAttributesWrapper component', () => {
       });
     });
 
-    it('renders WorkItemParent when workItemsBeta enabled', async () => {
+    it('renders WorkItemParent when workItemsMvc2 enabled', async () => {
       createComponent();
 
       await waitForPromises();
@@ -211,8 +212,8 @@ describe('WorkItemAttributesWrapper component', () => {
       expect(findWorkItemParentInline().exists()).toBe(false);
     });
 
-    it('renders WorkItemParentInline when workItemsBeta disabled', async () => {
-      createComponent({ workItemsBeta: false });
+    it('renders WorkItemParentInline when workItemsMvc2 disabled', async () => {
+      createComponent({ workItemsMvc2: false });
 
       await waitForPromises();
 

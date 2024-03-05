@@ -398,9 +398,7 @@ RSpec.describe Cli, feature_category: :service_ping do
         --------------------------------------------------
         # RAILS
 
-        include Gitlab::InternalEventsTracking
-
-        track_internal_event(
+        Gitlab::InternalEvents.track_event(
           'internal_events_cli_used',
           project: project,
           namespace: project.namespace,
@@ -458,9 +456,7 @@ RSpec.describe Cli, feature_category: :service_ping do
         --------------------------------------------------
         # RAILS
 
-        include Gitlab::InternalEventsTracking
-
-        track_internal_event('internal_events_cli_opened')
+        Gitlab::InternalEvents.track_event('internal_events_cli_opened')
 
         --------------------------------------------------
         TEXT
@@ -631,9 +627,7 @@ RSpec.describe Cli, feature_category: :service_ping do
         --------------------------------------------------
         # RAILS
 
-        include Gitlab::InternalEventsTracking
-
-        track_internal_event(
+        Gitlab::InternalEvents.track_event(
           'internal_events_cli_used',
           project: project,
           namespace: project.namespace,
@@ -649,9 +643,7 @@ RSpec.describe Cli, feature_category: :service_ping do
         --------------------------------------------------
         # RAILS
 
-        include Gitlab::InternalEventsTracking
-
-        track_internal_event('internal_events_cli_opened')
+        Gitlab::InternalEvents.track_event('internal_events_cli_opened')
 
         --------------------------------------------------
         TEXT

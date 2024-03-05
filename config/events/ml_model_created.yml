@@ -1,6 +1,6 @@
 ---
 description: Tracks the creation of Machine learning models (Ml::Model) through Ml::CreateModelService
-internal_events: true
+category: InternalEventTracking
 action: model_registry_ml_model_created
 label_description:
 property_description:

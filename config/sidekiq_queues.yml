@@ -333,6 +333,8 @@
   - 1
 - - github_importer
   - 1
+- - gitlab_performance_bar_stats
+  - 1
 - - gitlab_subscriptions_add_on_purchases_bulk_refresh_user_assignments
   - 1
 - - gitlab_subscriptions_add_on_purchases_cleanup_user_add_on_assignment
@@ -790,10 +792,6 @@
 - - wikis_git_garbage_collect
   - 1
 - - work_items_import_work_items_csv
-  - 1
-- - work_items_rolledup_dates_update_parent_rolledup_dates_event_handler
-  - 1
-- - work_items_rolledup_dates_update_rolledup_dates
   - 1
 - - work_items_update_parent_objectives_progress
   - 1

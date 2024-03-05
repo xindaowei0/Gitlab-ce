@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated. GitLab Duo Pro required.
+**Offering:** GitLab.com, self-managed, GitLab Dedicated. GitLab Duo Pro required.
 
 NOTE:
 GitLab Duo Code Suggestions requires [GitLab 16.8](https://about.gitlab.com/releases/2024/01/18/gitlab-16-8-released/) and later. Earlier GitLab versions are not supported.
@@ -29,7 +29,7 @@ With GitLab Duo Code Suggestions, you get:
   code based on the context of your comment and the rest of your code.
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
-[View a click-through demo](https://gitlab.navattic.com/code-suggestions).
+[Watch a video overview](https://youtu.be/xQUlrbIWo8o). Or [view a click-through demo](https://gitlab.navattic.com/code-suggestions).
 <!-- Video published on 2023-12-09 --> <!-- Demo published on 2024-02-01 -->
 
 ## Use Code Suggestions
@@ -39,8 +39,7 @@ Prerequisites:
 - You must have [one of the supported IDE extensions](supported_extensions.md#supported-editor-extensions).
 - Your organization must have purchased the GitLab Duo Pro add-on and
   [assigned you a seat](../../../../subscriptions/subscription-add-ons.md#assign-gitlab-duo-pro-seats).
-- For self-managed GitLab, you must have GitLab 16.8 or later, and have
-  [configured proxy settings](../../../../subscriptions/subscription-add-ons.md#configure-network-and-proxy-settings).
+- For self-managed GitLab, you must have GitLab 16.8 or later.
 
 To use Code Suggestions:
 
@@ -79,10 +78,6 @@ you might write something like:
 
 AI is non-deterministic, so you may not get the same suggestion every time with the same input.
 To generate quality code, write clear, descriptive, specific tasks.
-
-### Best practice examples
-
-For use cases and best practices, follow the [GitLab Duo examples documentation](../../../gitlab_duo_examples.md).
 
 ## Response time
 

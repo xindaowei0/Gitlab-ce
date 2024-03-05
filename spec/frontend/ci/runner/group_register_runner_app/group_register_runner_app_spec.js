@@ -35,7 +35,7 @@ describe('GroupRegisterRunnerApp', () => {
   const findPlatformsDrawer = () => wrapper.findComponent(PlatformsDrawer);
   const findBtn = () => wrapper.findComponent(GlButton);
 
-  const createComponent = (googleCloudSupportFeatureFlag = false) => {
+  const createComponent = (googleCloudRunnerProvisioning = false) => {
     wrapper = shallowMountExtended(GroupRegisterRunnerApp, {
       propsData: {
         runnerId: mockRunnerId,
@@ -43,7 +43,7 @@ describe('GroupRegisterRunnerApp', () => {
       },
       provide: {
         glFeatures: {
-          googleCloudSupportFeatureFlag,
+          googleCloudRunnerProvisioning,
         },
       },
     });

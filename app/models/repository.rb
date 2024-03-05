@@ -153,7 +153,7 @@ class Repository
       ref: ref,
       path: opts[:path],
       author: opts[:author],
-      follow: Array(opts[:path]).length == 1 && Feature.disabled?(:remove_file_commit_history_following, type: :ops),
+      follow: Array(opts[:path]).length == 1,
       limit: opts[:limit],
       offset: opts[:offset],
       skip_merges: !!opts[:skip_merges],
@@ -1295,7 +1295,8 @@ class Repository
   end
 
   def empty_tree_id
-    return Gitlab::Git::SHA1_EMPTY_TREE_ID unless exists?
+    return Gitlab::Git::SHA1_EMPTY_TREE_ID unless exists? &&
+      Feature.enabled?(:dynamic_empty_tree_id, project)
 
     case object_format
     when FORMAT_SHA1

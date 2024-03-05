@@ -25,10 +25,6 @@ export default {
       type: String,
       required: true,
     },
-    projectPath: {
-      type: String,
-      required: true,
-    },
   },
   data() {
     return {
@@ -39,7 +35,7 @@ export default {
   computed: {
     showGoogleCloudRegistration() {
       return (
-        this.glFeatures.googleCloudSupportFeatureFlag && this.platform === GOOGLE_CLOUD_PLATFORM
+        this.glFeatures.googleCloudRunnerProvisioning && this.platform === GOOGLE_CLOUD_PLATFORM
       );
     },
   },
@@ -63,7 +59,7 @@ export default {
 <template>
   <div>
     <template v-if="showGoogleCloudRegistration">
-      <google-cloud-registration-instructions :runner-id="runnerId" :project-path="projectPath" />
+      <google-cloud-registration-instructions :runner-id="runnerId" />
     </template>
     <template v-else>
       <registration-instructions

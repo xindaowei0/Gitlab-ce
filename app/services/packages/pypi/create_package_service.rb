@@ -18,7 +18,9 @@ module Packages
             keywords: params[:keywords]&.truncate(::Packages::Pypi::Metadatum::MAX_KEYWORDS_LENGTH)
           )
 
-          raise ActiveRecord::RecordInvalid, meta unless meta.valid?
+          unless meta.valid?
+            raise ActiveRecord::RecordInvalid, meta
+          end
 
           params.delete(:md5_digest) if Gitlab::FIPS.enabled?
 

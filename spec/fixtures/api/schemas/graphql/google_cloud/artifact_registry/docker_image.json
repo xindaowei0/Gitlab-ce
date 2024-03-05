@@ -6,8 +6,7 @@
     "uploadTime",
     "updateTime",
     "image",
-    "digest",
-    "uri"
+    "digest"
   ],
   "properties": {
     "name": {

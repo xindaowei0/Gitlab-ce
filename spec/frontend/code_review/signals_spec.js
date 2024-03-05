@@ -196,46 +196,58 @@ describe('~/code_review', () => {
         getDerivedMergeRequestInformation.mockImplementationOnce(() => ({}));
       });
 
-      beforeEach(() => {
-        setHTMLFixture('<div class="js-changes-tab-count" data-gid="1">-</div>');
-      });
-
-      afterEach(() => {
-        window.gon.features = {};
-        resetHTMLFixture();
-      });
-
-      it('does not subscribe if the page is not a merge request', async () => {
+      it('does not subscribe if the feature flag mergeRequestDiffGeneratedSubscription is disabled', async () => {
         await start(callArgs);
 
-        expect(apolloSubscribeSpy).toHaveBeenCalledWith(
-          expect.objectContaining({ variables: { issuableId: '1' } }),
-        );
-        expect(observable.subscribe).toHaveBeenCalled();
+        expect(apolloSubscribeSpy).not.toHaveBeenCalled();
       });
 
-      it('does not emit an event when mergeRequestDiffGenerated is null', async () => {
-        await start(callArgs);
+      describe('with mergeRequestDiffGeneratedSubscription feature flag enabled', () => {
+        beforeEach(() => {
+          setHTMLFixture('<div class="js-changes-tab-count" data-gid="1">-</div>');
 
-        observable.next({ data: { mergeRequestDiffGenerated: null } });
+          window.gon.features = {
+            mergeRequestDiffGeneratedSubscription: true,
+          };
+        });
 
-        expect(emitSpy).not.toHaveBeenCalled();
-      });
+        afterEach(() => {
+          window.gon.features = {};
+          resetHTMLFixture();
+        });
 
-      it('emits an event', async () => {
-        await start(callArgs);
+        it('does not subscribe if the page is not a merge request', async () => {
+          await start(callArgs);
 
-        observable.next({ data: { mergeRequestDiffGenerated: { totalCount: 1 } } });
+          expect(apolloSubscribeSpy).toHaveBeenCalledWith(
+            expect.objectContaining({ variables: { issuableId: '1' } }),
+          );
+          expect(observable.subscribe).toHaveBeenCalled();
+        });
 
-        expect(emitSpy).toHaveBeenCalledWith(EVT_MR_DIFF_GENERATED, { totalCount: 1 });
-      });
+        it('does not emit an event when mergeRequestDiffGenerated is null', async () => {
+          await start(callArgs);
 
-      it('unsubscribes from subscription', async () => {
-        await start(callArgs);
+          observable.next({ data: { mergeRequestDiffGenerated: null } });
 
-        observable.next({ data: { mergeRequestDiffGenerated: { totalCount: 1 } } });
+          expect(emitSpy).not.toHaveBeenCalled();
+        });
 
-        expect(unsubscribeSpy).toHaveBeenCalled();
+        it('emits an event', async () => {
+          await start(callArgs);
+
+          observable.next({ data: { mergeRequestDiffGenerated: { totalCount: 1 } } });
+
+          expect(emitSpy).toHaveBeenCalledWith(EVT_MR_DIFF_GENERATED, { totalCount: 1 });
+        });
+
+        it('unsubscribes from subscription', async () => {
+          await start(callArgs);
+
+          observable.next({ data: { mergeRequestDiffGenerated: { totalCount: 1 } } });
+
+          expect(unsubscribeSpy).toHaveBeenCalled();
+        });
       });
     });
   });

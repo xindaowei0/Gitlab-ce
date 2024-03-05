@@ -1,14 +1,13 @@
 <script>
 import { GlButton, GlAvatar, GlSprintf, GlTruncate } from '@gitlab/ui';
-import { __, s__ } from '~/locale';
+import { __ } from '~/locale';
 import UploadDropzone from '~/vue_shared/components/upload_dropzone/upload_dropzone.vue';
 import { AVATAR_SHAPE_OPTION_RECT } from '~/vue_shared/constants';
 
 export default {
   i18n: {
     uploadText: __('Drop or %{linkStart}upload%{linkEnd} an avatar.'),
-    maxFileSize: s__('Profiles|The maximum file size allowed is 200KB.'),
-    imageDimensions: s__('Profiles|The ideal image size is 192 x 192 pixels.'),
+    maxFileSize: __('Max file size is 200 KiB.'),
     removeAvatar: __('Remove avatar'),
   },
   AVATAR_SHAPE_OPTION_RECT,
@@ -107,10 +106,7 @@ export default {
           </gl-sprintf>
         </template>
       </upload-dropzone>
-      <p class="gl-mb-0 gl-mt-3 gl-text-secondary">
-        {{ $options.i18n.imageDimensions }}
-        {{ $options.i18n.maxFileSize }}
-      </p>
+      <p class="gl-mb-0 gl-mt-3 gl-text-secondary">{{ $options.i18n.maxFileSize }}</p>
     </div>
   </div>
 </template>

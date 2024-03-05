@@ -406,8 +406,7 @@ on `ssh` command options, see the `man` pages for both `ssh` and `ssh_config`.
 
 ## View your account's SSH keys
 
-To view the SSH keys for your account:
-
+1. Sign in to GitLab.
 1. On the left sidebar, select your avatar.
 1. Select **Edit profile**.
 1. On the left sidebar, select **SSH Keys**.
@@ -419,17 +418,9 @@ Your existing SSH keys are listed at the bottom of the page. The information inc
   - Public fingerprint.
   - Expiry date.
   - Permitted usage types.
-- The time a key was last used.
+- The time a key was last used. On GitLab.com this value is unavailable, and you are unable to see if or when an SSH key has been used. For more information, see [issue 324764](https://gitlab.com/gitlab-org/gitlab/-/issues/324764).
 
-## Delete an SSH key
-
-To permanently delete an SSH key:
-
-1. On the left sidebar, select your avatar.
-1. Select **Edit profile**.
-1. On the left sidebar, select **SSH Keys**.
-1. Next to the key you want to delete, select **Remove** (**{remove}**).
-1. Select **Delete**.
+Select **Delete** to permanently delete an SSH key.
 
 ## Use different accounts on a single GitLab instance
 
