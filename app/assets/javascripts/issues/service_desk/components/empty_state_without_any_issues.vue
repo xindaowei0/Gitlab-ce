@@ -42,8 +42,6 @@ export default {
     <gl-empty-state
       :title="$options.i18n.infoBannerTitle"
       :svg-path="emptyStateSvgPath"
-      :svg-height="null"
-      content-class="gl-max-w-80!"
       data-testid="issues-service-desk-empty-state"
     >
       <template #description>
@@ -62,17 +60,11 @@ export default {
     v-else
     :title="$options.i18n.infoBannerTitle"
     :svg-path="emptyStateSvgPath"
-    :svg-height="null"
+    :description="$options.i18n.infoBannerUserNote"
     :primary-button-text="$options.i18n.noIssuesSignedOutButtonText"
     :primary-button-link="signInPath"
-    content-class="gl-max-w-80!"
+    :secondary-button-text="$options.i18n.learnMore"
+    :secondary-button-link="serviceDeskHelpPath"
     data-testid="issues-service-desk-empty-state"
-  >
-    <template #description>
-      <p>{{ $options.i18n.infoBannerUserNote }}</p>
-      <gl-link :href="serviceDeskHelpPath">
-        {{ $options.i18n.learnMore }}
-      </gl-link>
-    </template>
-  </gl-empty-state>
+  />
 </template>
