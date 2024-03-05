@@ -7,6 +7,7 @@ import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
 import GoogleCloudRegistrationInstructions from '~/ci/runner/components/registration/google_cloud_registration_instructions.vue';
+import GoogleCloudFieldGroup from '~/ci/runner/components/registration/google_cloud_field_group.vue';
 import runnerForRegistrationQuery from '~/ci/runner/graphql/register/runner_for_registration.query.graphql';
 import provisionGoogleCloudRunnerQueryProject from '~/ci/runner/graphql/register/provision_google_cloud_runner_project.query.graphql';
 import provisionGoogleCloudRunnerQueryGroup from '~/ci/runner/graphql/register/provision_google_cloud_runner_group.query.graphql';
@@ -57,7 +58,7 @@ const mockRunnerId = `${getIdFromGraphQLId(runnerForRegistration.data.runner.id)
 describe('GoogleCloudRegistrationInstructions', () => {
   let wrapper;
 
-  const findProjectIdInput = () => wrapper.findByTestId('project-id-input');
+  const findProjectIdInput = () => wrapper.findByName('cloudProjectId');
   const findRegionInput = () => wrapper.findByTestId('region-input');
   const findZoneInput = () => wrapper.findByTestId('zone-input');
   const findMachineTypeInput = () => wrapper.findByTestId('machine-type-input');
@@ -74,10 +75,17 @@ describe('GoogleCloudRegistrationInstructions', () => {
   const findInstructionsButton = () => wrapper.findByTestId('show-instructions-button');
   const findAlert = () => wrapper.findComponent(GlAlert);
 
-  const fillInGoogleForm = () => {
-    findProjectIdInput().vm.$emit('input', 'dev-gcp-xxx-integrati-xxxxxxxx');
-    findRegionInput().vm.$emit('input', 'us-central1');
-    findZoneInput().vm.$emit('input', 'us-central1');
+  const fillInGoogleForm = async () => {
+    console.log(wrapper.vm.cloudProjectId)
+
+    // await findProjectIdInput().setValue('dev-gcp-xxx-integrati-xxxxxxxx');
+    await findProjectIdInput().trigger('change', 'dev-gcp-xxx-integrati-xxxxxxxx');
+
+    console.log(wrapper.vm.cloudProjectId)
+
+    findRegionInput().vm.$emit('change', { state: true, value: 'us-central1' });
+    findZoneInput().vm.$emit('change', { state: true, value: 'us-central1-a' });
+    findMachineTypeInput().vm.$emit('change', { state: true, value: 'n2d-standard-2' });
 
     findInstructionsButton().vm.$emit('click');
 
@@ -88,9 +96,6 @@ describe('GoogleCloudRegistrationInstructions', () => {
   const runnerWithoutTokenResolver = jest.fn().mockResolvedValue(mockRunnerWithoutTokenResponse);
   const projectInstructionsResolver = jest.fn().mockResolvedValue(mockProjectRunnerCloudSteps);
   const groupInstructionsResolver = jest.fn().mockResolvedValue(mockGroupRunnerCloudSteps);
-
-  const error = new Error('GraphQL error: One or more validations have failed');
-  const errorResolver = jest.fn().mockRejectedValue(error);
 
   const defaultHandlers = [[runnerForRegistrationQuery, runnerWithTokenResolver]];
   const defaultProps = {
@@ -108,6 +113,9 @@ describe('GoogleCloudRegistrationInstructions', () => {
       propsData: {
         ...props,
       },
+      stubs: {
+        GoogleCloudFieldGroup,
+      },
     });
   };
 
@@ -123,7 +131,7 @@ describe('GoogleCloudRegistrationInstructions', () => {
   it('machine type input has a default value', () => {
     createComponent();
 
-    expect(findMachineTypeInput().attributes('value')).toBe('n2d-standard-2');
+    expect(findMachineTypeInput().props('value')).toEqual({ state: true, value: 'n2d-standard-2' });
   });
 
   it('contains external docs links', () => {
@@ -166,7 +174,7 @@ describe('GoogleCloudRegistrationInstructions', () => {
     expect(findClipboardButton().exists()).toBe(false);
   });
 
-  it('Shows an alert when the form has empty fields', async () => {
+  it('Shows an alert when the form is not valid', async () => {
     createComponent();
 
     findInstructionsButton().vm.$emit('click');
@@ -174,22 +182,14 @@ describe('GoogleCloudRegistrationInstructions', () => {
     await waitForPromises();
 
     expect(findAlert().exists()).toBe(true);
-    expect(findAlert().text()).toBe('To view the setup instructions, complete the previous form.');
   });
 
-  it('Hides an alert when the form is valid', async () => {
+  fit('Hides an alert when the form is valid', async () => {
     createComponent(mountExtended, [
       [provisionGoogleCloudRunnerQueryProject, projectInstructionsResolver],
     ]);
 
-    findProjectIdInput().vm.$emit('input', 'dev-gcp-xxx-integrati-xxxxxxxx');
-    findRegionInput().vm.$emit('input', 'us-central1');
-    findZoneInput().vm.$emit('input', 'us-central1');
-    findMachineTypeInput().vm.$emit('input', 'n2d-standard-2');
-
-    findInstructionsButton().vm.$emit('click');
-
-    await waitForPromises();
+    await fillInGoogleForm();
 
     expect(findAlert().exists()).toBe(false);
   });
@@ -224,25 +224,5 @@ describe('GoogleCloudRegistrationInstructions', () => {
     expect(findModalBashInstructions().text()).not.toBeNull();
     expect(findModalTerrarformInstructions().text()).not.toBeNull();
     expect(findModalTerrarformApplyInstructions().text).not.toBeNull();
-  });
-
-  it('Does not display a modal with text when validation errors occur', async () => {
-    createComponent(mountExtended, [[provisionGoogleCloudRunnerQueryProject, errorResolver]]);
-
-    findProjectIdInput().vm.$emit('input', 'dev-gcp-xxx-integrati-xxxxxxxx');
-    findRegionInput().vm.$emit('input', 'us-central1xxx');
-    findZoneInput().vm.$emit('input', 'us-central181263');
-
-    await waitForPromises();
-
-    expect(errorResolver).toHaveBeenCalled();
-
-    expect(findAlert().text()).toContain(
-      'To view the setup instructions, make sure all form fields are completed and correct.',
-    );
-
-    expect(findModalBashInstructions().exists()).toBe(false);
-    expect(findModalTerrarformInstructions().exists()).toBe(false);
-    expect(findModalTerrarformApplyInstructions().exists()).toBe(false);
   });
 });

@@ -46,7 +46,7 @@ async function observeMergeRequestFinishingPreparation({ apollo, signaler }) {
           preparationSubscriber.unsubscribe();
         }
       });
-    } else {
+    } else if (window.gon?.features?.mergeRequestDiffGeneratedSubscription) {
       signaler.$emit(EVT_MR_DIFF_GENERATED, currentStatus.data.project.mergeRequest);
     }
   }
@@ -76,7 +76,9 @@ export async function start({
   signalBus = required('signalBus'),
   apolloClient = createApolloClient(),
 } = {}) {
-  observeMergeRequestDiffGenerated({ signaler: signalBus, apollo: apolloClient });
+  if (window.gon?.features?.mergeRequestDiffGeneratedSubscription) {
+    observeMergeRequestDiffGenerated({ signaler: signalBus, apollo: apolloClient });
+  }
 
   await observeMergeRequestFinishingPreparation({ signaler: signalBus, apollo: apolloClient });
 }

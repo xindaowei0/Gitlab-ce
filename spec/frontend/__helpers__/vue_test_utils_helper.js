@@ -145,6 +145,18 @@ export const extendedWrapper = (wrapper) => {
   }
 
   return Object.defineProperties(wrapper, {
+    findByName: {
+      /** @this { Wrapper } */
+      value(name) {
+        return this.find(`[name="${name}"]`);
+      },
+    },
+    findAllByName: {
+      /** @this { Wrapper } */
+      value(name) {
+        return this.findAll(`[name="${name}"]`);
+      },
+    },
     findByTestId: {
       /** @this { Wrapper } */
       value(id) {

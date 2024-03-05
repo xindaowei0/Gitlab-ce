@@ -1939,9 +1939,6 @@ msgstr ""
 msgid "AIAgents|New agent"
 msgstr ""
 
-msgid "AIAgents|The requested agent was not found."
-msgstr ""
-
 msgid "AIAgent|AI Agent: %{agentId}"
 msgstr ""
 
@@ -1957,16 +1954,10 @@ msgstr ""
 msgid "AIAgent|Create agent"
 msgstr ""
 
-msgid "AIAgent|Edit Ai Agent"
-msgstr ""
-
 msgid "AIAgent|Prompt (optional)"
 msgstr ""
 
 msgid "AIAgent|Try out your agent"
-msgstr ""
-
-msgid "AIAgent|Update agent"
 msgstr ""
 
 msgid "AIAgent|Your agent's system prompt will be applied to the chat input."
@@ -8161,11 +8152,6 @@ msgstr ""
 msgid "Billing|%{user} was successfully approved"
 msgstr ""
 
-msgid "Billing|%{value} user selected"
-msgid_plural "Billing|%{value} users selected"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "Billing|Add seats"
 msgstr ""
 
@@ -10157,9 +10143,6 @@ msgid "Check your Docker images for known vulnerabilities."
 msgstr ""
 
 msgid "Check your sign-up restrictions"
-msgstr ""
-
-msgid "Checkbox"
 msgstr ""
 
 msgid "Checkin reminder has been enabled."
@@ -20858,9 +20841,6 @@ msgstr ""
 msgid "Failed to enqueue the rebase operation, possibly due to a long-lived transaction. Try again later."
 msgstr ""
 
-msgid "Failed to fetch Namespace: %{fullPath}"
-msgstr ""
-
 msgid "Failed to fetch the iteration for this issue. Please try again."
 msgstr ""
 
@@ -23454,7 +23434,7 @@ msgstr ""
 msgid "GoogleArtifactRegistry|Copy image URI"
 msgstr ""
 
-msgid "GoogleArtifactRegistry|Copy image path"
+msgid "GoogleArtifactRegistry|Copy image name"
 msgstr ""
 
 msgid "GoogleArtifactRegistry|Created"
@@ -40951,9 +40931,6 @@ msgstr ""
 msgid "Raw blob requests"
 msgstr ""
 
-msgid "Re-add this to-do item"
-msgstr ""
-
 msgid "Re-authentication period expired or never requested. Please try again"
 msgstr ""
 
@@ -43050,6 +43027,12 @@ msgstr ""
 msgid "Runners|Machine type"
 msgstr ""
 
+msgid "Runners|Machine type is required"
+msgstr ""
+
+msgid "Runners|Machine type must have the format <family>-<series>-<size>. Example: n2d-standard-2"
+msgstr ""
+
 msgid "Runners|Machine type with preset amounts of virtual machines processors (vCPUs) and memory"
 msgstr ""
 
@@ -43183,6 +43166,12 @@ msgstr ""
 msgid "Runners|Project"
 msgstr ""
 
+msgid "Runners|Project ID is required"
+msgstr ""
+
+msgid "Runners|Project ID must must be 6 to 30 lowercase letters, digits, or hyphens. It must start with a letter. Trailing hyphens are prohibited."
+msgstr ""
+
 msgid "Runners|Project runners"
 msgstr ""
 
@@ -43199,6 +43188,12 @@ msgid "Runners|Recommended"
 msgstr ""
 
 msgid "Runners|Region"
+msgstr ""
+
+msgid "Runners|Region is required"
+msgstr ""
+
+msgid "Runners|Region must have the format <location>-<sublocation><number>. Example: us-central1."
 msgstr ""
 
 msgid "Runners|Register"
@@ -43541,9 +43536,6 @@ msgstr ""
 msgid "Runners|To view the setup instructions, complete the previous form. The instructions help you set up an autoscaling fleet of runners to execute your CI/CD jobs in Google Cloud."
 msgstr ""
 
-msgid "Runners|To view the setup instructions, make sure all form fields are completed and correct."
-msgstr ""
-
 msgid "Runners|Token expiry"
 msgstr ""
 
@@ -43650,6 +43642,12 @@ msgid "Runners|You've created a new runner!"
 msgstr ""
 
 msgid "Runners|Zone"
+msgstr ""
+
+msgid "Runners|Zone is required"
+msgstr ""
+
+msgid "Runners|Zone must have the format <region>-<zone-letter>. Example: us-central1-a"
 msgstr ""
 
 msgid "Runners|active"
