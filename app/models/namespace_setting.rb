@@ -50,6 +50,8 @@ class NamespaceSetting < ApplicationRecord
     default_branch_protection_defaults
     math_rendering_limits_enabled
     lock_math_rendering_limits_enabled
+    duo_features_enabled
+    lock_duo_features_enabled
   ].freeze
 
   # matches the size set in the database constraint
