@@ -4,6 +4,7 @@ module Ml
   class Model < ApplicationRecord
     include Presentable
     include Sortable
+    include GlobalID::Identification
 
     EXPERIMENT_NAME_PREFIX = '[model]'
 
