@@ -2,7 +2,7 @@
 
 require "spec_helper"
 
-RSpec.describe Gitlab::Database::Migrations::SidekiqHelpers do
+RSpec.describe Gitlab::Database::Migrations::SidekiqHelpers, feature_category: :database do
   let(:model) do
     ActiveRecord::Migration.new.extend(described_class)
   end
@@ -70,6 +70,7 @@ RSpec.describe Gitlab::Database::Migrations::SidekiqHelpers do
         Sidekiq::Queue.new("unrelated").clear
         Sidekiq::RetrySet.new.clear
         Sidekiq::ScheduledSet.new.clear
+        Sidekiq::Cron::Job.destroy_all!
       end
 
       around do |example|
@@ -188,6 +189,38 @@ RSpec.describe Gitlab::Database::Migrations::SidekiqHelpers do
             expect(retries.map(&:klass)).not_to include(worker.name)
             expect(retries.map(&:klass)).not_to include(worker_two.name)
             expect(retries.map(&:klass)).to include(unrelated_worker.name)
+          end
+        end
+
+        context "when job is scheduled by sidekiq-cron" do
+          before do
+            Sidekiq::Cron::Job.create( # rubocop:disable Rails/SaveBang -- Not an AR model
+              name: 'my_scheduled_worker',
+              namespace: 'test',
+              cron: '* */24 * * *',
+              class: worker.name
+            )
+          end
+
+          context "when cron_schedule_name argument is passed" do
+            it "removes the schedule" do
+              model.sidekiq_remove_jobs(
+                job_klasses: [worker.name],
+                cron_schedule_name: "my_scheduled_worker"
+              )
+
+              expect(Sidekiq::Cron::Job.find("my_scheduled_worker")).to be_nil
+            end
+          end
+
+          context "when cron_schedule_name argument is not passed" do
+            it "does not remove the schedule" do
+              model.sidekiq_remove_jobs(
+                job_klasses: [worker.name]
+              )
+
+              expect(Sidekiq::Cron::Job.find("my_scheduled_worker")).to be_instance_of(Sidekiq::Cron::Job)
+            end
           end
         end
 

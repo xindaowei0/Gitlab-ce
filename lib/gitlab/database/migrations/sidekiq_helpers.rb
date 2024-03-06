@@ -22,6 +22,7 @@ module Gitlab
         # longer being scheduled within the running application.
         def sidekiq_remove_jobs(
           job_klasses:,
+          cron_schedule_name: nil,
           times_in_a_row: DEFAULT_TIMES_IN_A_ROW,
           max_attempts: DEFAULT_MAX_ATTEMPTS
         )
@@ -32,6 +33,8 @@ module Gitlab
                   'you can disable transactions by calling disable_ddl_transaction! ' \
                   'in the body of your migration class'
           end
+
+          remove_cron_schedule(cron_schedule_name) if cron_schedule_name
 
           job_klasses_queues = job_klasses
             .select { |job_klass| job_klass.to_s.safe_constantize.present? }
@@ -74,6 +77,10 @@ module Gitlab
         end
 
         private
+
+        def remove_cron_schedule(cron_schedule_name)
+          Sidekiq::Cron::Job.destroy(cron_schedule_name)
+        end
 
         # Handle the "jobs deleted" tracking that is needed in order to track
         # whether a job was deleted or not.
