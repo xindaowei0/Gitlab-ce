@@ -127,12 +127,17 @@ GET /groups?statistics=true
       "snippets_size": 50,
       "uploads_size": 0
     },
-    "wiki_access_level": "private"
+    "wiki_access_level": "private",
+    "duo_features_enabled": true,
+    "lock_duo_features_enabled": false,
   }
 ]
 ```
 
 Users of [GitLab Premium or Ultimate](https://about.gitlab.com/pricing/) also see the `wiki_access_level` attribute.
+
+Users of [GitLab Ultimate](https://about.gitlab.com/pricing/) also see the `duo_features_enabled` and
+`lock_duo_features_enabled` attributes.
 
 You can search for groups by name or path, see below.
 
@@ -206,6 +211,9 @@ GET /groups/:id/subgroups
 ```
 
 Users of [GitLab Premium or Ultimate](https://about.gitlab.com/pricing/) also see the `wiki_access_level` attribute.
+
+Users of [GitLab Ultimate](https://about.gitlab.com/pricing/) also see the `duo_features_enabled` and
+`lock_duo_features_enabled` attributes.
 
 ## List a group's descendant groups
 
@@ -293,6 +301,9 @@ GET /groups/:id/descendant_groups
 ```
 
 Users of [GitLab Premium or Ultimate](https://about.gitlab.com/pricing/) also see the `wiki_access_level` attribute.
+
+Users of [GitLab Ultimate](https://about.gitlab.com/pricing/) also see the `duo_features_enabled` and
+`lock_duo_features_enabled` attributes.
 
 ## List a group's projects
 
@@ -751,6 +762,22 @@ Additional response attributes:
 }
 ```
 
+Users on [GitLab Ultimate](https://about.gitlab.com/pricing/) might also see the attributes:
+
+- `duo_features_enabled`
+- `lock_duo_features_enabled`
+
+Additional response attributes:
+
+```json
+{
+  "id": 4,
+  "description": "Aliquid qui quis dignissimos distinctio ut commodi voluptas est.",
+  "duo_features_enabled": true,
+  "lock_duo_features_enabled": false,
+  ...
+}
+
 When adding the parameter `with_projects=false`, projects aren't returned.
 
 ```shell
@@ -1042,6 +1069,8 @@ PUT /groups/:id
 | `wiki_access_level`                                     | string  | no       | The wiki access level. Can be `disabled`, `private`, or `enabled`. Premium and Ultimate only.|
 | `math_rendering_limits_enabled`                         | boolean | no       | Indicates if math rendering limits are used for this group.|
 | `lock_math_rendering_limits_enabled`                    | boolean | no       | Indicates if math rendering limits are locked for all descendent groups.|
+| `duo_features_enabled`                                  | boolean | no       | Indicates whether GitLab Duo features are enabled for this group. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/144931) in GitLab 16.10. Self-managed, Ultimate only. |
+| `lock_duo_features_enabled`                             | boolean | no       | Indicates whether the GitLab Duo features enabled setting is enforced for all subgroups. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/144931) in GitLab 16.10. Self-managed, Ultimate only. |
 
 NOTE:
 The `projects` and `shared_projects` attributes in the response are deprecated and [scheduled for removal in API v5](https://gitlab.com/gitlab-org/gitlab/-/issues/213797).
@@ -1129,6 +1158,9 @@ Example response:
 The `prevent_sharing_groups_outside_hierarchy` attribute is present in the response only for top-level groups.
 
 Users of [GitLab Premium or Ultimate](https://about.gitlab.com/pricing/) also see the `wiki_access_level` attribute.
+
+Users of [GitLab Ultimate](https://about.gitlab.com/pricing/) also see the `duo_features_enabled` and
+`lock_duo_features_enabled` attributes.
 
 ### Disable the results limit
 
