@@ -1,0 +1,9 @@
+---
+migration_job_name: SetOccupiesSeat
+description: Populates occupies_seat column of member_roles table
+feature_category: system_access
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/146293
+milestone: '16.10'
+queued_migration_version: 20240301044527
+finalize_after: '2024-04-15'
+finalized_by: 
