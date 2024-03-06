@@ -483,6 +483,36 @@ RSpec.describe Gitlab::Git::Blob do
     end
   end
 
+  describe '#unicode_escaped_data' do
+    let(:data) { (+"abcd \xE9efgh").force_encoding(Encoding::UTF_16BE) }
+    let(:blob) { described_class.new(name: 'test', data: data) }
+
+    it 'loads UTF-8 unicode escaped data' do
+      expect(blob.unicode_escaped_data.encoding).to eq(Encoding::UTF_8)
+      expect(blob.unicode_escaped_data).to eq("abcd \\u00e9efgh")
+    end
+
+    context 'when #data has already been called and converted to UTF-8' do
+      it 'does returns unicode escaped data' do
+        blob.data
+        expect(blob.unicode_escaped_data).to eq("abcd \\u00e9efgh")
+      end
+    end
+
+    context 'when feature flag is disabled' do
+      before do
+        stub_feature_flags(unicode_escaped_data: false)
+      end
+
+      context 'when #data has already been called and converted to UTF-8' do
+        it 'does not return unicode escaped data' do
+          blob.data
+          expect(blob.unicode_escaped_data).to eq("abcd efgh")
+        end
+      end
+    end
+  end
+
   describe '#truncated?' do
     context 'when blob.size is nil' do
       let(:nil_size_blob) { described_class.new(name: 'test', data: 'abcd') }

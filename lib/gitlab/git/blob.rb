@@ -140,7 +140,15 @@ module Gitlab
       end
 
       def data
+        # retain raw data before encoding if we haven't already done so.
+        @raw = @data.dup if Feature.enabled?(:unicode_escaped_data) && @raw.nil?
+
         encode! @data
+      end
+
+      def unicode_escaped_data
+        # if @raw exists, @data has already been encoded so we shouldn't use it here.
+        encode_uft8_with_unicode_escaping!(@raw || @data)
       end
 
       # Load all blob data (not just the first MAX_DATA_DISPLAY_SIZE bytes) into

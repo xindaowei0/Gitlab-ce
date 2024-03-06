@@ -94,6 +94,12 @@ class BlobPresenter < Gitlab::View::Presenter::Delegated
     url_helpers.project_blame_path(*path_params)
   end
 
+  def unicode_escaped_blob
+    return unless Feature.enabled?(:unicode_escaped_data)
+
+    unicode_escaped_data
+  end
+
   def history_path
     url_helpers.project_commits_path(*path_params)
   end
