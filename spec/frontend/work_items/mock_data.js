@@ -662,6 +662,7 @@ export const workItemResponseFactory = ({
   awardEmoji = mockAwardsWidget,
   state = 'OPEN',
   linkedItems = mockEmptyLinkedItems,
+  rolledupDatesWidgetData = null,
   color = '#1068bf',
 } = {}) => ({
   data: {
@@ -736,6 +737,13 @@ export const workItemResponseFactory = ({
               type: 'START_AND_DUE_DATE',
               dueDate: '2022-12-31',
               startDate: '2022-01-01',
+            }
+          : { type: 'MOCK TYPE' },
+        rolledupDatesWidgetData
+          ? {
+              __typename: 'WorkItemWidgetRolledupDates',
+              type: 'ROLLEDUP_DATES',
+              ...rolledupDatesWidgetData,
             }
           : { type: 'MOCK TYPE' },
         weightWidgetPresent
