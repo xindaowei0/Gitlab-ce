@@ -175,6 +175,7 @@ Job-level persisted variables:
 - `CI_REGISTRY_PASSWORD`
 - `CI_REGISTRY_USER`
 - `CI_REPOSITORY_URL`
+- `CI_REPOSITORY_OBJECT_FORMAT`
 
 Persisted variables for specific integrations:
 

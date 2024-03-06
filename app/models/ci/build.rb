@@ -497,6 +497,7 @@ module Ci
           .append(key: 'CI_REGISTRY_USER', value: ::Gitlab::Auth::CI_JOB_USER)
           .append(key: 'CI_REGISTRY_PASSWORD', value: token.to_s, public: false, masked: true)
           .append(key: 'CI_REPOSITORY_URL', value: repo_url.to_s, public: false)
+          .append(key: 'CI_REPOSITORY_OBJECT_FORMAT', value: repo_object_format.to_s, public: false)
           .concat(deploy_token_variables)
           .concat(harbor_variables)
           .concat(apple_app_store_variables)
@@ -580,6 +581,10 @@ module Ci
       project.http_url_to_repo.sub(%r{^https?://}) do |prefix|
         prefix + auth
       end
+    end
+
+    def repo_object_format
+      project.repository_object_format || Repository::FORMAT_SHA1
     end
 
     def allow_git_fetch

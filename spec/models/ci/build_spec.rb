@@ -2259,6 +2259,32 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     end
   end
 
+  describe '#repo_object_format' do
+    subject { build.repo_object_format }
+
+    context 'when sha1 repository' do
+      it { is_expected.to eq('sha1') }
+    end
+
+    context 'when sha256 repository' do
+      let_it_be(:project) { create(:project, :empty_repo, object_format: Repository::FORMAT_SHA256) }
+      let_it_be(:build) { create(:ci_build, project: project) }
+
+      before do
+        project.track_project_repository
+      end
+
+      it { is_expected.to eq('sha256') }
+    end
+
+    context 'when repository is missing' do
+      let_it_be(:project) { create(:project) }
+      let_it_be(:build) { create(:ci_build, project: project) }
+
+      it { is_expected.to eq('sha1') }
+    end
+  end
+
   describe '#stuck?' do
     subject { build.stuck? }
 
@@ -2389,6 +2415,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
           { key: 'CI_REGISTRY_USER', value: 'gitlab-ci-token', public: true, masked: false },
           { key: 'CI_REGISTRY_PASSWORD', value: 'my-token', public: false, masked: true },
           { key: 'CI_REPOSITORY_URL', value: build.repo_url, public: false, masked: false },
+          { key: 'CI_REPOSITORY_OBJECT_FORMAT', value: build.repo_object_format, public: false, masked: false },
           { key: 'CI_DEPENDENCY_PROXY_USER', value: 'gitlab-ci-token', public: true, masked: false },
           { key: 'CI_DEPENDENCY_PROXY_PASSWORD', value: 'my-token', public: false, masked: true },
           { key: 'CI_JOB_JWT', value: 'ci.job.jwt', public: false, masked: true },
