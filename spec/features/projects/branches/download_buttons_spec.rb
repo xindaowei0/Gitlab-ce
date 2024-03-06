@@ -47,7 +47,7 @@ RSpec.describe 'Download buttons in branches page', feature_category: :groups_an
 
       it 'passes axe automated accessibility testing', :js do
         find_by_testid('download-source-code-button').click
-        expect(page).to be_axe_clean.within('.project-action-button')
+        expect(page).to be_axe_clean.within_testid('download-source-code-button')
       end
     end
   end
