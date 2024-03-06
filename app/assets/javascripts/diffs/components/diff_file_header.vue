@@ -22,7 +22,7 @@ import { __, s__, sprintf } from '~/locale';
 import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 
-import { createFileUrl, fileContentsId } from '~/diffs/components/diff_row_utils';
+import { fileContentsId, pinnedFileHref } from '~/diffs/components/diff_row_utils';
 import { DIFF_FILE_AUTOMATIC_COLLAPSE } from '../constants';
 import { DIFF_FILE_HEADER } from '../i18n';
 import { collapsedType, isCollapsed } from '../utils/diff_file';
@@ -114,10 +114,7 @@ export default {
     ...mapGetters('diffs', ['diffHasExpandedDiscussions', 'diffHasDiscussions']),
     ...mapGetters(['getNoteableData']),
     diffContentIDSelector() {
-      return fileContentsId(this.diffFile);
-    },
-    diffUrl() {
-      return createFileUrl(this.diffFile);
+      return `${pinnedFileHref(this.diffFile)}#${fileContentsId(this.diffFile)}`;
     },
     titleLink() {
       if (this.diffFile.submodule) {
@@ -125,7 +122,7 @@ export default {
       }
 
       if (!this.discussionPath) {
-        return this.diffUrl;
+        return this.diffContentIDSelector;
       }
 
       return this.discussionPath;
@@ -216,6 +213,7 @@ export default {
   },
   methods: {
     ...mapActions('diffs', [
+      'toggleFileDiscussions',
       'toggleFileDiscussionWrappers',
       'toggleFullDiff',
       'setCurrentFileHash',

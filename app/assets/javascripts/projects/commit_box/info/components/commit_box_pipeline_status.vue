@@ -46,7 +46,7 @@ export default {
   },
   data() {
     return {
-      pipelineStatus: null,
+      pipelineStatus: {},
     };
   },
   computed: {
@@ -63,6 +63,6 @@ export default {
 <template>
   <div class="gl-display-inline-block gl-vertical-align-middle gl-mr-2">
     <gl-loading-icon v-if="loading" />
-    <ci-icon v-else-if="pipelineStatus" :status="pipelineStatus" />
+    <ci-icon v-else :status="pipelineStatus" />
   </div>
 </template>

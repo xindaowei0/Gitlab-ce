@@ -25,8 +25,6 @@ export default (function initInviteMembersModal() {
         name: 'InviteMembersModalRoot',
         provide: {
           name: el.dataset.name,
-          overageMembersModalAvailable: parseBoolean(el.dataset.overageMembersModalAvailable),
-          hasGitlabSubscription: parseBoolean(el.dataset.hasGitlabSubscription),
         },
         render: (createElement) =>
           createElement(InviteMembersModal, {

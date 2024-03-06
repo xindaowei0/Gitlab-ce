@@ -1,15 +1,12 @@
 import { GlAlert } from '@gitlab/ui';
+import { mount, shallowMount } from '@vue/test-utils';
 import Autosize from 'autosize';
 import MockAdapter from 'axios-mock-adapter';
 import Vue, { nextTick } from 'vue';
 // eslint-disable-next-line no-restricted-imports
 import Vuex from 'vuex';
 import waitForPromises from 'helpers/wait_for_promises';
-import {
-  extendedWrapper,
-  mountExtended,
-  shallowMountExtended,
-} from 'helpers/vue_test_utils_helper';
+import { extendedWrapper } from 'helpers/vue_test_utils_helper';
 import { useLocalStorageSpy } from 'helpers/local_storage_helper';
 import batchComments from '~/batch_comments/stores/modules/batch_comments';
 import { fetchUserCounts } from '~/super_sidebar/user_counts_fetch';
@@ -51,7 +48,7 @@ describe('issue_comment_form component', () => {
   const findCommentButton = () => findCommentTypeDropdown().find('button');
   const findErrorAlerts = () => wrapper.findAllComponents(GlAlert).wrappers;
 
-  const createStore = ({ actions = { saveNote: jest.fn() }, state = {} } = {}) => {
+  const createStore = ({ actions = {}, state = {} } = {}) => {
     const baseModule = notesModule();
 
     return new Vuex.Store({
@@ -97,27 +94,38 @@ describe('issue_comment_form component', () => {
     notesData = notesDataMock,
     userData = userDataMock,
     features = {},
-    mountFunction = shallowMountExtended,
+    mountFunction = shallowMount,
     store = createStore(),
   } = {}) => {
     store.dispatch('setNoteableData', noteableData);
     store.dispatch('setNotesData', notesData);
     store.dispatch('setUserData', userData);
 
-    wrapper = mountFunction(CommentForm, {
-      propsData: {
-        noteableType,
-      },
-      data() {
-        return {
-          ...initialData,
-        };
-      },
-      store,
-      provide: {
-        glFeatures: features,
-      },
-    });
+    wrapper = extendedWrapper(
+      mountFunction(CommentForm, {
+        propsData: {
+          noteableType,
+        },
+        data() {
+          return {
+            ...initialData,
+          };
+        },
+        store,
+        provide: {
+          glFeatures: features,
+        },
+        mocks: {
+          $apollo: {
+            queries: {
+              currentUser: {
+                loading: false,
+              },
+            },
+          },
+        },
+      }),
+    );
   };
 
   beforeEach(() => {
@@ -134,20 +142,28 @@ describe('issue_comment_form component', () => {
       const note = 'hello world';
 
       it('should request to save note when note is entered', async () => {
-        const store = createStore();
-        jest.spyOn(store, 'dispatch');
-        mountComponent({ mountFunction: mountExtended, initialData: { note }, store });
+        const saveNoteSpy = jest.fn();
+        const store = createStore({
+          actions: {
+            saveNote: saveNoteSpy,
+          },
+        });
+        mountComponent({ mountFunction: mount, initialData: { note }, store });
         expect(findCloseReopenButton().props('disabled')).toBe(false);
         expect(findMarkdownEditor().props('value')).toBe(note);
         await findCloseReopenButton().trigger('click');
         expect(findCloseReopenButton().props('disabled')).toBe(true);
         expect(findMarkdownEditor().props('value')).toBe('');
-        expect(store.dispatch).toHaveBeenLastCalledWith('saveNote', expect.objectContaining({}));
+        expect(saveNoteSpy).toHaveBeenCalled();
       });
 
       it('tracks event', async () => {
-        const store = createStore();
-        mountComponent({ mountFunction: mountExtended, initialData: { note }, store });
+        const store = createStore({
+          actions: {
+            saveNote: jest.fn().mockResolvedValue(),
+          },
+        });
+        mountComponent({ mountFunction: mount, initialData: { note }, store });
         await findCloseReopenButton().trigger('click');
         expect(trackingSpy).toHaveBeenCalledWith(undefined, 'save_markdown', {
           label: 'markdown_editor',
@@ -156,12 +172,12 @@ describe('issue_comment_form component', () => {
       });
 
       it('does not report errors in the UI when the save succeeds', async () => {
-        const store = createStore();
-        mountComponent({
-          mountFunction: mountExtended,
-          initialData: { note: '/label ~sdfghj' },
-          store,
+        const store = createStore({
+          actions: {
+            saveNote: jest.fn().mockResolvedValue(),
+          },
         });
+        mountComponent({ mountFunction: mount, initialData: { note: '/label ~sdfghj' }, store });
         await findCommentButton().trigger('click');
         // findErrorAlerts().exists returns false if *any* wrapper is empty,
         //   not necessarily that there aren't any at all.
@@ -186,11 +202,7 @@ describe('issue_comment_form component', () => {
               }),
             },
           });
-          mountComponent({
-            mountFunction: mountExtended,
-            initialData: { note: '/label ~sdfghj' },
-            store,
-          });
+          mountComponent({ mountFunction: mount, initialData: { note: '/label ~sdfghj' }, store });
           await findCommentButton().trigger('click');
           await waitForPromises();
           const errorAlerts = findErrorAlerts();
@@ -216,11 +228,7 @@ describe('issue_comment_form component', () => {
             },
           });
 
-          mountComponent({
-            mountFunction: mountExtended,
-            initialData: { note: 'invalid note' },
-            store,
-          });
+          mountComponent({ mountFunction: mount, initialData: { note: 'invalid note' }, store });
 
           findCommentButton().trigger('click');
         });
@@ -248,11 +256,7 @@ describe('issue_comment_form component', () => {
             }),
           },
         });
-        mountComponent({
-          mountFunction: mountExtended,
-          initialData: { note: '/label ~sdfghj' },
-          store,
-        });
+        mountComponent({ mountFunction: mount, initialData: { note: '/label ~sdfghj' }, store });
         await findCommentButton().trigger('click');
         await waitForPromises();
 
@@ -274,7 +278,7 @@ describe('issue_comment_form component', () => {
       });
 
       it('should toggle issue state when no note', async () => {
-        mountComponent({ mountFunction: mountExtended });
+        mountComponent({ mountFunction: mount });
         jest.spyOn(eventHub, '$emit');
         expect(eventHub.$emit).not.toHaveBeenCalledWith('toggle.issuable.state');
         await findCloseReopenButton().trigger('click');
@@ -282,27 +286,28 @@ describe('issue_comment_form component', () => {
       });
 
       it('should disable action button while submitting', async () => {
-        const store = createStore({
-          actions: {
-            saveNote: jest.fn().mockReturnValue(),
-          },
-        });
-        mountComponent({
-          mountFunction: mountExtended,
-          initialData: { note: 'hello world' },
-          store,
-        });
+        mountComponent({ mountFunction: mount, initialData: { note: 'hello world' } });
+
+        const saveNotePromise = Promise.resolve();
+
+        jest.spyOn(wrapper.vm, 'saveNote').mockReturnValue(saveNotePromise);
+
         const actionButton = findCloseReopenButton();
+
         await actionButton.trigger('click');
+
         expect(actionButton.props('disabled')).toBe(true);
-        await waitForPromises();
+
+        await saveNotePromise;
+
         await nextTick();
+
         expect(actionButton.props('disabled')).toBe(false);
       });
     });
 
     it('shows content editor switcher', () => {
-      mountComponent({ mountFunction: mountExtended });
+      mountComponent({ mountFunction: mount });
       expect(wrapper.text()).toContain('Switch to rich text editing');
     });
 
@@ -322,21 +327,26 @@ describe('issue_comment_form component', () => {
         );
 
         it('should make textarea disabled while requesting', async () => {
-          mountComponent({ mountFunction: mountExtended });
+          mountComponent({ mountFunction: mount });
+
+          jest.spyOn(wrapper.vm, 'saveNote').mockResolvedValue();
+
           findMarkdownEditor().vm.$emit('input', 'hello world');
           await nextTick();
+
           await findCommentButton().trigger('click');
+
           expect(findMarkdownEditor().find('textarea').attributes('disabled')).toBeDefined();
         });
 
         it('should support quick actions', () => {
-          mountComponent({ mountFunction: mountExtended });
+          mountComponent({ mountFunction: mount });
 
           expect(findMarkdownEditor().props('supportsQuickActions')).toBe(true);
         });
 
         it('should link to markdown docs', () => {
-          mountComponent({ mountFunction: mountExtended });
+          mountComponent({ mountFunction: mount });
 
           const { markdownDocsPath } = notesDataMock;
 
@@ -347,11 +357,7 @@ describe('issue_comment_form component', () => {
           const store = createStore();
           store.registerModule('batchComments', batchComments());
           store.state.batchComments.drafts = [{ note: 'A' }];
-          await mountComponent({
-            mountFunction: mountExtended,
-            initialData: { note: 'foo' },
-            store,
-          });
+          await mountComponent({ mountFunction: mount, initialData: { note: 'foo' }, store });
           await findAddCommentNowButton().trigger('click');
           await waitForPromises();
           expect(Autosize.update).toHaveBeenCalled();
@@ -359,51 +365,33 @@ describe('issue_comment_form component', () => {
       });
 
       describe('edit mode', () => {
-        it('should enter edit mode when arrow up is pressed', async () => {
-          const noteId = 2;
-          const store = createStore({
-            state: {
-              discussions: [{ notes: [{ id: noteId, author: userDataMock }] }],
-            },
-          });
-          mountComponent({ mountFunction: mountExtended, store });
-          jest.spyOn(eventHub, '$emit');
-          await findMarkdownEditorTextarea().trigger('keydown.up');
-          expect(eventHub.$emit).toHaveBeenCalledWith('enterEditMode', { noteId });
+        it('should enter edit mode when arrow up is pressed', () => {
+          mountComponent({ mountFunction: mount });
+          jest.spyOn(wrapper.vm, 'editCurrentUserLastNote');
+
+          findMarkdownEditorTextarea().trigger('keydown.up');
+
+          expect(wrapper.vm.editCurrentUserLastNote).toHaveBeenCalled();
         });
 
         describe('event enter', () => {
           describe('when no draft exists', () => {
-            const store = createStore({ actions: {} });
+            it('should save note when cmd+enter is pressed', () => {
+              mountComponent({ mountFunction: mount });
+              jest.spyOn(wrapper.vm, 'handleSave');
 
-            it('should save note when cmd+enter is pressed', async () => {
-              mountComponent({ mountFunction: mountExtended, initialData: { note: 'a' }, store });
-              jest.spyOn(axios, 'post');
-              await findMarkdownEditorTextarea().trigger('keydown.enter', { metaKey: true });
-              expect(axios.post).toHaveBeenCalledWith(noteableDataMock.create_note_path, {
-                merge_request_diff_head_sha: undefined,
-                note: {
-                  internal: false,
-                  note: 'a',
-                  noteable_id: noteableDataMock.id,
-                  noteable_type: 'Issue',
-                },
-              });
+              findMarkdownEditorTextarea().trigger('keydown.enter', { metaKey: true });
+
+              expect(wrapper.vm.handleSave).toHaveBeenCalledWith();
             });
 
-            it('should save note when ctrl+enter is pressed', async () => {
-              mountComponent({ mountFunction: mountExtended, initialData: { note: 'a' }, store });
-              jest.spyOn(axios, 'post');
-              await findMarkdownEditorTextarea().trigger('keydown.enter', { ctrlKey: true });
-              expect(axios.post).toHaveBeenCalledWith(noteableDataMock.create_note_path, {
-                merge_request_diff_head_sha: undefined,
-                note: {
-                  internal: false,
-                  note: 'a',
-                  noteable_id: noteableDataMock.id,
-                  noteable_type: 'Issue',
-                },
-              });
+            it('should save note when ctrl+enter is pressed', () => {
+              mountComponent({ mountFunction: mount });
+              jest.spyOn(wrapper.vm, 'handleSave');
+
+              findMarkdownEditorTextarea().trigger('keydown.enter', { ctrlKey: true });
+
+              expect(wrapper.vm.handleSave).toHaveBeenCalledWith();
             });
           });
 
@@ -424,7 +412,7 @@ describe('issue_comment_form component', () => {
               const note = 'some note text which enables actually adding a draft note';
 
               jest.spyOn(eventHub, '$emit');
-              mountComponent({ mountFunction: mountExtended, initialData: { note }, store });
+              mountComponent({ mountFunction: mount, initialData: { note }, store });
 
               findAddToReviewButton().trigger('click');
 
@@ -434,41 +422,17 @@ describe('issue_comment_form component', () => {
             });
 
             it('should save note draft when cmd+enter is pressed', async () => {
-              mountComponent({ mountFunction: mountExtended, initialData: { note: 'a' }, store });
-              jest.spyOn(store, 'dispatch').mockResolvedValue();
+              mountComponent({ mountFunction: mount, store });
+              jest.spyOn(wrapper.vm, 'handleSaveDraft');
               await findMarkdownEditorTextarea().trigger('keydown.enter', { metaKey: true });
-              expect(store.dispatch).toHaveBeenCalledWith('saveNote', {
-                data: {
-                  merge_request_diff_head_sha: undefined,
-                  note: {
-                    internal: false,
-                    note: 'a',
-                    noteable_id: noteableDataMock.id,
-                    noteable_type: 'Issue',
-                  },
-                },
-                endpoint: notesDataMock.draftsPath,
-                isDraft: true,
-              });
+              expect(wrapper.vm.handleSaveDraft).toHaveBeenCalledWith();
             });
 
             it('should save note draft when ctrl+enter is pressed', async () => {
-              mountComponent({ mountFunction: mountExtended, initialData: { note: 'a' }, store });
-              jest.spyOn(store, 'dispatch').mockResolvedValue();
+              mountComponent({ mountFunction: mount, store });
+              jest.spyOn(wrapper.vm, 'handleSaveDraft');
               await findMarkdownEditorTextarea().trigger('keydown.enter', { ctrlKey: true });
-              expect(store.dispatch).toHaveBeenCalledWith('saveNote', {
-                data: {
-                  merge_request_diff_head_sha: undefined,
-                  note: {
-                    internal: false,
-                    note: 'a',
-                    noteable_id: noteableDataMock.id,
-                    noteable_type: 'Issue',
-                  },
-                },
-                endpoint: notesDataMock.draftsPath,
-                isDraft: true,
-              });
+              expect(wrapper.vm.handleSaveDraft).toHaveBeenCalledWith();
             });
           });
         });
@@ -488,7 +452,7 @@ describe('issue_comment_form component', () => {
         ${true}        | ${'Add internal note'}
       `('renders comment button with text "$buttonText"', ({ noteIsInternal, buttonText }) => {
         mountComponent({
-          mountFunction: mountExtended,
+          mountFunction: mount,
           noteableData: createNotableDataMock({ confidential: noteIsInternal }),
           initialData: { noteIsInternal },
         });
@@ -527,7 +491,7 @@ describe('issue_comment_form component', () => {
         it('should show a loading spinner', async () => {
           mountComponent({
             noteableType: constants.MERGE_REQUEST_NOTEABLE_TYPE,
-            mountFunction: mountExtended,
+            mountFunction: mount,
           });
 
           await findCloseReopenButton().trigger('click');
@@ -539,7 +503,7 @@ describe('issue_comment_form component', () => {
       describe('when toggling state', () => {
         describe('when issue', () => {
           it('emits event to toggle state', () => {
-            mountComponent({ mountFunction: mountExtended });
+            mountComponent({ mountFunction: mount });
 
             jest.spyOn(eventHub, '$emit');
 
@@ -560,7 +524,7 @@ describe('issue_comment_form component', () => {
               mountComponent({
                 noteableType,
                 noteableData: { ...noteableDataMock, state: STATUS_OPEN },
-                mountFunction: mountExtended,
+                mountFunction: mount,
               });
               expect(axios.put).not.toHaveBeenCalledWith();
               findCloseReopenButton().trigger('click');
@@ -572,7 +536,7 @@ describe('issue_comment_form component', () => {
               mountComponent({
                 noteableType,
                 noteableData: { ...noteableDataMock, state: STATUS_OPEN },
-                mountFunction: mountExtended,
+                mountFunction: mount,
               });
               await findCloseReopenButton().trigger('click');
               await nextTick();
@@ -589,7 +553,7 @@ describe('issue_comment_form component', () => {
               mountComponent({
                 noteableType,
                 noteableData: { ...noteableDataMock, state: STATUS_CLOSED },
-                mountFunction: mountExtended,
+                mountFunction: mount,
               });
 
               expect(findCloseReopenButton().text()).toBe(`Reopen ${type}`);
@@ -604,7 +568,7 @@ describe('issue_comment_form component', () => {
             mountComponent({
               noteableType,
               noteableData: { ...noteableDataMock, state: STATUS_CLOSED },
-              mountFunction: mountExtended,
+              mountFunction: mount,
             });
             await findCloseReopenButton().trigger('click');
             await nextTick();
@@ -620,7 +584,7 @@ describe('issue_comment_form component', () => {
           jest.spyOn(axios, 'put').mockResolvedValue({ data: {} });
           mountComponent({
             noteableType: constants.MERGE_REQUEST_NOTEABLE_TYPE,
-            mountFunction: mountExtended,
+            mountFunction: mount,
           });
           await findCloseReopenButton().trigger('click');
           await waitForPromises();
@@ -634,7 +598,7 @@ describe('issue_comment_form component', () => {
     describe('confidential notes checkbox', () => {
       it('should render checkbox as unchecked by default', () => {
         mountComponent({
-          mountFunction: mountExtended,
+          mountFunction: mount,
           initialData: { note: 'confidential note' },
           noteableData: { ...notableDataMockCanUpdateIssuable },
         });
@@ -646,7 +610,7 @@ describe('issue_comment_form component', () => {
 
       it('should not render checkbox if user is not at least a reporter', () => {
         mountComponent({
-          mountFunction: mountExtended,
+          mountFunction: mount,
           initialData: { note: 'confidential note' },
           noteableData: { ...notableDataMockCannotCreateConfidentialNote },
         });
@@ -664,7 +628,7 @@ describe('issue_comment_form component', () => {
         'should $message checkbox when noteableType is $noteableType',
         ({ noteableType, rendered }) => {
           mountComponent({
-            mountFunction: mountExtended,
+            mountFunction: mount,
             noteableType,
             initialData: { note: 'internal note' },
             noteableData: { ...notableDataMockCanUpdateIssuable, noteableType },
@@ -680,16 +644,14 @@ describe('issue_comment_form component', () => {
         ${false}
       `('when checkbox value is `$shouldCheckboxBeChecked`', ({ shouldCheckboxBeChecked }) => {
         it(`sets \`internal\` to \`${shouldCheckboxBeChecked}\``, async () => {
-          const store = createStore();
-          const note = 'internal note';
           mountComponent({
-            mountFunction: mountExtended,
-            initialData: { note },
+            mountFunction: mount,
+            initialData: { note: 'internal note' },
             noteableData: { ...notableDataMockCanUpdateIssuable },
-            store,
           });
 
-          jest.spyOn(store, 'dispatch');
+          jest.spyOn(wrapper.vm, 'saveNote').mockResolvedValue({});
+
           const checkbox = findConfidentialNoteCheckbox();
 
           // check checkbox
@@ -700,26 +662,15 @@ describe('issue_comment_form component', () => {
           // submit comment
           findCommentButton().trigger('click');
 
-          expect(store.dispatch).toHaveBeenCalledWith('saveNote', {
-            data: {
-              merge_request_diff_head_sha: undefined,
-              note: {
-                internal: shouldCheckboxBeChecked,
-                note,
-                noteable_id: noteableDataMock.id,
-                noteable_type: 'Issue',
-              },
-            },
-            endpoint: noteableDataMock.create_note_path,
-            isDraft: false,
-          });
+          const [providedData] = wrapper.vm.saveNote.mock.calls[0];
+          expect(providedData.data.note.internal).toBe(shouldCheckboxBeChecked);
         });
       });
 
       describe('when user cannot update issuable', () => {
         it('should not render checkbox', () => {
           mountComponent({
-            mountFunction: mountExtended,
+            mountFunction: mount,
             noteableData: { ...notableDataMockCannotUpdateIssuable },
           });
 
@@ -732,38 +683,37 @@ describe('issue_comment_form component', () => {
   describe('check sensitive tokens', () => {
     const sensitiveMessage = 'token: glpat-1234567890abcdefghij';
     const nonSensitiveMessage = 'text';
-    const store = createStore();
 
     it('should not save note when it contains sensitive token', () => {
       mountComponent({
-        mountFunction: mountExtended,
+        mountFunction: mount,
         initialData: { note: sensitiveMessage },
-        store,
       });
-      jest.spyOn(store, 'dispatch');
+
+      jest.spyOn(wrapper.vm, 'saveNote').mockResolvedValue();
+
       findCommentButton().trigger('click');
-      expect(store.dispatch).not.toHaveBeenCalled();
+
+      expect(wrapper.vm.saveNote).not.toHaveBeenCalled();
     });
 
-    it('should save note it does not contain sensitive token', async () => {
+    it('should save note it does not contain sensitive token', () => {
       mountComponent({
-        mountFunction: mountExtended,
+        mountFunction: mount,
         initialData: { note: nonSensitiveMessage },
-        store,
       });
-      jest.spyOn(store, 'dispatch');
-      await findCommentButton().trigger('click');
-      expect(store.dispatch).toHaveBeenCalledWith('saveNote', expect.objectContaining({}));
+
+      jest.spyOn(wrapper.vm, 'saveNote').mockResolvedValue();
+
+      findCommentButton().trigger('click');
+
+      expect(wrapper.vm.saveNote).toHaveBeenCalled();
     });
   });
 
   describe('user is not logged in', () => {
     beforeEach(() => {
-      mountComponent({
-        userData: null,
-        noteableData: loggedOutnoteableData,
-        mountFunction: mountExtended,
-      });
+      mountComponent({ userData: null, noteableData: loggedOutnoteableData, mountFunction: mount });
     });
 
     it('should render signed out widget', () => {
@@ -804,11 +754,7 @@ describe('issue_comment_form component', () => {
         });
 
         it('clicking `add to review`, should call draft endpoint, set `isDraft` true', async () => {
-          mountComponent({
-            mountFunction: mountExtended,
-            initialData: { note: 'a draft note' },
-            store,
-          });
+          mountComponent({ mountFunction: mount, initialData: { note: 'a draft note' }, store });
           jest.spyOn(store, 'dispatch').mockResolvedValue();
           await findAddToReviewButton().trigger('click');
           expect(store.dispatch).toHaveBeenCalledWith(
@@ -821,11 +767,7 @@ describe('issue_comment_form component', () => {
         });
 
         it('clicking `add comment now`, should call note endpoint, set `isDraft` false', async () => {
-          await mountComponent({
-            mountFunction: mountExtended,
-            initialData: { note: 'a comment' },
-            store,
-          });
+          await mountComponent({ mountFunction: mount, initialData: { note: 'a comment' }, store });
           jest.spyOn(store, 'dispatch').mockResolvedValue();
           await findAddCommentNowButton().trigger('click');
           expect(store.dispatch).toHaveBeenCalledWith(

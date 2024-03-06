@@ -4,18 +4,23 @@ import { visitUrl, setUrlParams } from '~/lib/utils/url_utility';
 import { s__ } from '~/locale';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import RegistrationCompatibilityAlert from '~/ci/runner/components/registration/registration_compatibility_alert.vue';
-import RunnerGoogleCloudOption from '~/ci/runner/components/runner_google_cloud_option.vue';
 import RunnerPlatformsRadioGroup from '~/ci/runner/components/runner_platforms_radio_group.vue';
+import RunnerCloudConnectionForm from '~/ci/runner/components/runner_cloud_connection_form.vue';
 import RunnerCreateForm from '~/ci/runner/components/runner_create_form.vue';
-import { DEFAULT_PLATFORM, GROUP_TYPE, PARAM_KEY_PLATFORM } from '../constants';
+import {
+  DEFAULT_PLATFORM,
+  GOOGLE_CLOUD_PLATFORM,
+  GROUP_TYPE,
+  PARAM_KEY_PLATFORM,
+} from '../constants';
 import { saveAlertToLocalStorage } from '../local_storage_alert/save_alert_to_local_storage';
 
 export default {
   name: 'GroupNewRunnerApp',
   components: {
     RegistrationCompatibilityAlert,
-    RunnerGoogleCloudOption,
     RunnerPlatformsRadioGroup,
+    RunnerCloudConnectionForm,
     RunnerCreateForm,
   },
   mixins: [glFeatureFlagsMixin()],
@@ -31,8 +36,11 @@ export default {
     };
   },
   computed: {
-    googleCloudProvisioningEnabled() {
-      return this.glFeatures.googleCloudSupportFeatureFlag;
+    gcpEnabled() {
+      return this.glFeatures.gcpRunner;
+    },
+    showCloudForm() {
+      return this.platform === GOOGLE_CLOUD_PLATFORM && this.gcpEnabled;
     },
   },
   methods: {
@@ -74,15 +82,14 @@ export default {
       {{ s__('Runners|Platform') }}
     </h2>
 
-    <runner-platforms-radio-group v-model="platform">
-      <template v-if="googleCloudProvisioningEnabled" #cloud-options>
-        <runner-google-cloud-option v-model="platform" />
-      </template>
-    </runner-platforms-radio-group>
+    <runner-platforms-radio-group v-model="platform" />
 
     <hr aria-hidden="true" />
 
+    <runner-cloud-connection-form v-if="showCloudForm" />
+
     <runner-create-form
+      v-else
       :runner-type="$options.GROUP_TYPE"
       :group-id="groupId"
       @saved="onSaved"

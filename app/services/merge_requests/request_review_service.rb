@@ -14,7 +14,7 @@ module MergeRequests
         trigger_merge_request_reviewers_updated(merge_request)
         create_system_note(merge_request, user)
 
-        remove_approval(merge_request)
+        remove_approval(merge_request) if Feature.enabled?(:mr_request_changes, current_user)
 
         success
       else

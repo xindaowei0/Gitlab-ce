@@ -53,7 +53,7 @@ RSpec.shared_examples 'variable list pagination' do |variable_type|
     end
 
     page.within('[data-testid="ci-variable-table"]') do
-      find('[aria-sort="ascending"]').click
+      find('.b-table-sort-icon-left').click
     end
 
     wait_for_requests

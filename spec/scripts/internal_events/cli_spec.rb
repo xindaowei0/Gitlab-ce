@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
+require 'fast_spec_helper'
 require 'tty/prompt/test'
 require_relative '../../../scripts/internal_events/cli'
+require_relative '../../support/helpers/wait_helpers'
 
 RSpec.describe Cli, feature_category: :service_ping do
   include WaitHelpers
@@ -398,9 +399,7 @@ RSpec.describe Cli, feature_category: :service_ping do
         --------------------------------------------------
         # RAILS
 
-        include Gitlab::InternalEventsTracking
-
-        track_internal_event(
+        Gitlab::InternalEvents.track_event(
           'internal_events_cli_used',
           project: project,
           namespace: project.namespace,
@@ -458,9 +457,7 @@ RSpec.describe Cli, feature_category: :service_ping do
         --------------------------------------------------
         # RAILS
 
-        include Gitlab::InternalEventsTracking
-
-        track_internal_event('internal_events_cli_opened')
+        Gitlab::InternalEvents.track_event('internal_events_cli_opened')
 
         --------------------------------------------------
         TEXT
@@ -631,9 +628,7 @@ RSpec.describe Cli, feature_category: :service_ping do
         --------------------------------------------------
         # RAILS
 
-        include Gitlab::InternalEventsTracking
-
-        track_internal_event(
+        Gitlab::InternalEvents.track_event(
           'internal_events_cli_used',
           project: project,
           namespace: project.namespace,
@@ -649,9 +644,7 @@ RSpec.describe Cli, feature_category: :service_ping do
         --------------------------------------------------
         # RAILS
 
-        include Gitlab::InternalEventsTracking
-
-        track_internal_event('internal_events_cli_opened')
+        Gitlab::InternalEvents.track_event('internal_events_cli_opened')
 
         --------------------------------------------------
         TEXT

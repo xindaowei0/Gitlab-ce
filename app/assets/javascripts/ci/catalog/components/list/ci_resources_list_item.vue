@@ -1,5 +1,5 @@
 <script>
-import { GlAvatar, GlBadge, GlButton, GlLink, GlSprintf, GlTooltipDirective } from '@gitlab/ui';
+import { GlAvatar, GlBadge, GlIcon, GlLink, GlSprintf, GlTooltipDirective } from '@gitlab/ui';
 import { s__, n__ } from '~/locale';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { formatDate, getTimeago } from '~/lib/utils/datetime_utility';
@@ -15,7 +15,7 @@ export default {
   components: {
     GlAvatar,
     GlBadge,
-    GlButton,
+    GlIcon,
     GlLink,
     GlSprintf,
   },
@@ -31,12 +31,6 @@ export default {
   computed: {
     authorName() {
       return this.latestVersion.author.name;
-    },
-    authorUsername() {
-      return this.latestVersion.author.username;
-    },
-    authorId() {
-      return getIdFromGraphQLId(this.latestVersion.author.id);
     },
     authorProfileUrl() {
       return this.latestVersion.author.webUrl;
@@ -58,13 +52,13 @@ export default {
       return getIdFromGraphQLId(this.resource.id);
     },
     formattedDate() {
-      return formatDate(this.latestVersion?.createdAt);
+      return formatDate(this.latestVersion?.releasedAt);
     },
     hasComponents() {
       return Boolean(this.componentNames);
     },
     hasReleasedVersion() {
-      return Boolean(this.latestVersion?.createdAt);
+      return Boolean(this.latestVersion?.releasedAt);
     },
     latestVersion() {
       return this.resource?.latestVersion || {};
@@ -72,8 +66,8 @@ export default {
     name() {
       return this.latestVersion?.name || this.$options.i18n.unreleased;
     },
-    createdAt() {
-      return getTimeago().format(this.latestVersion?.createdAt);
+    releasedAt() {
+      return getTimeago().format(this.latestVersion?.releasedAt);
     },
     resourceId() {
       return cleanLeadingSeparator(this.resource.webPath);
@@ -86,9 +80,6 @@ export default {
     },
     webPath() {
       return cleanLeadingSeparator(this.resource?.webPath);
-    },
-    starsHref() {
-      return this.resource.starrersPath;
     },
   },
   methods: {
@@ -135,18 +126,17 @@ export default {
         </gl-link>
         <div class="gl-display-flex gl-flex-grow-1 gl-md-justify-content-space-between">
           <gl-badge size="sm" class="gl-h-5 gl-align-self-center">{{ name }}</gl-badge>
-          <gl-button
-            v-gl-tooltip.top
-            data-testid="stats-favorites"
-            class="gl-reset-color!"
-            icon="star-o"
-            :title="starCountText"
-            :href="starsHref"
-            size="small"
-            variant="link"
-          >
-            {{ starCount }}
-          </gl-button>
+          <span class="gl-display-flex gl-align-items-center gl-ml-5">
+            <span
+              v-gl-tooltip.top
+              :title="starCountText"
+              class="gl--flex-center"
+              data-testid="stats-favorites"
+            >
+              <gl-icon name="star-o" :size="14" class="gl-mr-2" />
+              <span class="gl-mr-3">{{ starCount }}</span>
+            </span>
+          </span>
         </div>
       </div>
       <div
@@ -168,18 +158,11 @@ export default {
             <gl-sprintf :message="$options.i18n.releasedMessage">
               <template #timeAgo>
                 <span v-gl-tooltip.top :title="formattedDate">
-                  {{ createdAt }}
+                  {{ releasedAt }}
                 </span>
               </template>
               <template #author>
-                <gl-link
-                  :data-name="authorName"
-                  :data-user-id="authorId"
-                  :data-username="authorUsername"
-                  data-testid="user-link"
-                  :href="authorProfileUrl"
-                  class="js-user-link"
-                >
+                <gl-link :href="authorProfileUrl" data-testid="user-link">
                   <span>{{ authorName }}</span>
                 </gl-link>
               </template>

@@ -19,10 +19,7 @@ import {
   MOCK_REVIEWERS,
 } from './autocomplete_mock_data';
 
-jest.mock('~/emoji', () => ({
-  initEmojiMap: () => jest.fn(),
-  getAllEmoji: () => [{ name: 'thumbsup' }],
-}));
+jest.mock('~/emoji');
 
 describe('defaultSorter', () => {
   it('returns items as is if query is empty', () => {
@@ -154,8 +151,6 @@ describe('AutocompleteHelper', () => {
   afterEach(() => {
     mock.restore();
 
-    delete gl.GfmAutoComplete;
-
     jest.spyOn(Date, 'now').mockImplementation(() => dateNowOld);
   });
 
@@ -204,26 +199,4 @@ describe('AutocompleteHelper', () => {
       ).toMatchSnapshot();
     },
   );
-
-  it('loads default datasources if not passed', () => {
-    gl.GfmAutoComplete = {
-      dataSources: {
-        members: '/gitlab-org/gitlab-test/-/autocomplete_sources/members',
-      },
-    };
-    autocompleteHelper = new AutocompleteHelper({});
-
-    expect(autocompleteHelper.dataSourceUrls.members).toBe(
-      '/gitlab-org/gitlab-test/-/autocomplete_sources/members',
-    );
-  });
-
-  it("loads emoji if dataSources doesn't exist", async () => {
-    autocompleteHelper = new AutocompleteHelper({});
-
-    const dataSource = autocompleteHelper.getDataSource('emoji');
-    const results = await dataSource.search('');
-
-    expect(results).toEqual([{ emoji: { name: 'thumbsup' }, fieldValue: 'thumbsup' }]);
-  });
 });

@@ -1,11 +1,11 @@
 ---
 status: ongoing
 creation-date: "2022-11-25"
-authors: [ "@theoretick", "@vbhat161", "@ahmed.hemdan" ]
-coach: [ "@theoretick" ]
+authors: [ "@theoretick" ]
+coach: "@DylanGriffith"
 approvers: [ "@connorgilbert", "@amarpatel" ]
 owning-stage: "~devops::secure"
-participating-stages: [ "~devops::systems" ]
+participating-stages: []
 ---
 
 <!-- vale gitlab.FutureTense = NO -->

@@ -10,15 +10,14 @@ module Gitlab
         LATEST_VERSION_KEYWORD = '~latest'
 
         def self.match?(address)
-          address.include?('@') && address.start_with?(fqdn_prefix)
+          address.include?('@') && address.start_with?(Settings.gitlab_ci['component_fqdn'])
         end
 
-        def self.fqdn_prefix
-          "#{Settings.gitlab_ci['component_fqdn']}/"
-        end
+        attr_reader :host
 
         def initialize(address:)
           @full_path, @version = address.to_s.split('@', 2)
+          @host = Settings.gitlab_ci['component_fqdn']
         end
 
         def fetch_content!(current_user:)
@@ -40,10 +39,6 @@ module Gitlab
           return unless project
           return latest_version_sha if version == LATEST_VERSION_KEYWORD
 
-          release_with_tag = project.releases.find_by_tag(version)
-
-          return release_with_tag.sha if release_with_tag.present?
-
           project.commit(version)&.id
         end
         strong_memoize_attr :sha
@@ -53,13 +48,41 @@ module Gitlab
         attr_reader :version, :component_name
 
         def find_project_by_component_path(path)
-          project_full_path = extract_project_path(path)
+          if Feature.enabled?(:ci_redirect_component_project, Feature.current_request)
+            project_full_path = extract_project_path(path)
 
-          Project.find_by_full_path(project_full_path, follow_redirects: true).tap do |project|
-            next unless project
+            Project.find_by_full_path(project_full_path, follow_redirects: true).tap do |project|
+              next unless project
 
-            @component_name = extract_component_name(project_full_path)
+              @component_name = extract_component_name(project_full_path)
+            end
+          else
+            legacy_finder(path).tap do |project|
+              next unless project
+
+              @component_name = extract_component_name(project.full_path)
+            end
           end
+        end
+
+        def legacy_finder(path)
+          return if path.start_with?('/') # exit early if path starts with `/` or it will loop forever.
+
+          possible_paths = [path]
+
+          index = nil
+
+          loop_until(limit: 20) do
+            index = path.rindex('/') # find index of last `/` in a path
+            break unless index
+
+            possible_paths << (path = path[0..index - 1])
+          end
+
+          # remove shortest path as it is group
+          possible_paths.pop
+
+          ::Project.where_full_path_in(possible_paths).take # rubocop: disable CodeReuse/ActiveRecord
         end
 
         # Given a path like "my-org/sub-group/the-project/the-component"
@@ -75,7 +98,7 @@ module Gitlab
         end
 
         def instance_path
-          @full_path.delete_prefix(self.class.fqdn_prefix)
+          @full_path.delete_prefix(host)
         end
 
         def extract_component_name(project_path)

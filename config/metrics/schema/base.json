@@ -33,7 +33,8 @@
       ]
     },
     "product_group": {
-      "type": "string"
+      "type": "string",
+      "pattern": "^$|^([a-z]+_)*[a-z]+$"
     },
     "value_type": {
       "type": "string",

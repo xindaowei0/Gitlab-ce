@@ -4,7 +4,6 @@ class IdeController < ApplicationController
   include WebIdeCSP
   include StaticObjectExternalStorageCSP
   include Gitlab::Utils::StrongMemoize
-  include ProductAnalyticsTracking
 
   before_action :authorize_read_project!, only: [:index]
   before_action :ensure_web_ide_oauth_application!, only: [:index]
@@ -12,17 +11,19 @@ class IdeController < ApplicationController
   before_action do
     push_frontend_feature_flag(:build_service_proxy)
     push_frontend_feature_flag(:reject_unsigned_commits_by_gitlab)
-    push_frontend_feature_flag(:web_ide_settings_sync, current_user)
   end
 
   feature_category :web_ide
 
   urgency :low
 
-  track_internal_event :index, name: 'web_ide_viewed'
-
   def index
-    @fork_info = fork_info(project, params[:branch])
+    Gitlab::UsageDataCounters::WebIdeCounter.increment_views_count
+
+    if project
+      Gitlab::Tracking.event(self.class.to_s, 'web_ide_views', namespace: project.namespace, user: current_user)
+      @fork_info = fork_info(project, params[:branch])
+    end
 
     render layout: helpers.use_new_web_ide? ? 'fullscreen' : 'application'
   end
@@ -69,13 +70,5 @@ class IdeController < ApplicationController
 
       Project.find_by_full_path(params[:project_id])
     end
-  end
-
-  def tracking_namespace_source
-    project.namespace
-  end
-
-  def tracking_project_source
-    project
   end
 end

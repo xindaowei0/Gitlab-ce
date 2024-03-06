@@ -3,20 +3,28 @@
 require "spec_helper"
 
 RSpec.describe Gitlab::Git::DiffTree, feature_category: :source_code_management do
-  subject(:diff_tree) { described_class.new(left_tree_id, right_tree_id) }
+  let_it_be(:project) { create(:project, :repository) }
+  let_it_be(:repository) { project.repository }
 
-  let(:left_tree_id) { '1a0b36b3cdad1d2ee32457c102a8c0b7056fa863' }
-  let(:right_tree_id) { '60ecb67744cb56576c30214ff52294f8ce2def98' }
+  describe '.from_commit' do
+    subject(:diff_tree) { described_class.from_commit(commit) }
 
-  describe '#left_tree_id' do
-    subject { diff_tree.left_tree_id }
+    context 'when commit is an initial commit' do
+      let(:commit) { repository.commit('1a0b36b3cdad1d2ee32457c102a8c0b7056fa863') }
 
-    it { is_expected.to eq(left_tree_id) }
-  end
+      it 'returns the expected diff tree object' do
+        expect(diff_tree.left_tree_id).to eq(Gitlab::Git::EMPTY_TREE_ID)
+        expect(diff_tree.right_tree_id).to eq(commit.tree_id)
+      end
+    end
 
-  describe '#right_tree_id' do
-    subject { diff_tree.right_tree_id }
+    context 'when commit is a regular commit' do
+      let(:commit) { repository.commit('60ecb67744cb56576c30214ff52294f8ce2def98') }
 
-    it { is_expected.to eq(right_tree_id) }
+      it 'returns the expected diff tree object' do
+        expect(diff_tree.left_tree_id).to eq(commit.parent.tree_id)
+        expect(diff_tree.right_tree_id).to eq(commit.tree_id)
+      end
+    end
   end
 end

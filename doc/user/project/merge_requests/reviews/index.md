@@ -2,14 +2,13 @@
 stage: Create
 group: Code Review
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: "Use merge request reviews to discuss and improve code before it is merged into your project."
 ---
 
 # Merge request reviews
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 [Merge requests](../index.md) are the primary method of making changes to files in a
 GitLab project. [Create and submit a merge request](../creating_merge_requests.md)
@@ -30,7 +29,7 @@ For an overview, see [Merge request review](https://www.youtube.com/watch?v=2May
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab.com
+**Offering:** SaaS
 
 > - [Introduced](https://gitlab.com/groups/gitlab-org/modelops/applied-ml/review-recommender/-/epics/3) in GitLab 15.4 as a [Beta](../../../../policy/experiment-beta-support.md#beta) feature [with a flag](../../../../administration/feature_flags.md) named `suggested_reviewers_control`. Disabled by default.
 > - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/368356) in GitLab 15.6.
@@ -56,23 +55,15 @@ For more information, see [Data usage in GitLab Duo Suggested Reviewers](data_us
 
 ### Enable Suggested Reviewers
 
+Project Maintainers or Owners can enable Suggested Reviewers by visiting
+the [project settings](../../settings/index.md).
+
 Enabling Suggested Reviewers triggers GitLab to create an ML model for your
 project that is used to generate reviewers. The larger your project, the longer
 this process can take. Usually, the model is ready to generate suggestions
 within a few hours.
 
-Prerequisites:
-
-- You have the Owner or Maintainer role in the project.
-
-To do this:
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings > Merge requests**.
-1. Scroll to **Suggested reviewers**, and select **Enable suggested reviewers**.
-1. Select **Save changes**.
-
-After you enable the feature, no additional action is needed. After the model is ready,
+No action is required after the feature is enabled. After the model is ready,
 recommendations populate the **Reviewer** dropdown list in the right-hand sidebar
 of a merge request with new commits.
 
@@ -119,7 +110,9 @@ The merge request is added to the user's review requests.
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
+
+> - Moved to GitLab Premium in 13.9.
 
 To assign multiple reviewers to a merge request, in a text area in
 the merge request, use the `/assign_reviewer @user`
@@ -226,7 +219,7 @@ If you have a review in progress, you can also add a comment from the **Overview
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 When editing the **Reviewers** field in a new or existing merge request, GitLab
 displays the name of the matching [approval rule](../approvals/rules.md)
@@ -296,7 +289,7 @@ To update multiple project merge requests at the same time:
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 Users with at least the Developer role can manage merge requests.
 

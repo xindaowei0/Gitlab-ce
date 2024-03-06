@@ -27,13 +27,13 @@ RSpec.describe 'Work item', :js, feature_category: :team_planning do
     end
 
     it 'shows project issues link in breadcrumbs' do
-      within_testid('breadcrumb-links') do
+      within('[data-testid="breadcrumb-links"]') do
         expect(page).to have_link('Issues', href: project_issues_path(project))
       end
     end
 
     it 'uses IID path in breadcrumbs' do
-      within_testid('breadcrumb-current-link') do
+      within('[data-testid="breadcrumb-current-link"]') do
         expect(page).to have_link("##{work_item.iid}", href: work_items_path)
       end
     end
@@ -42,9 +42,9 @@ RSpec.describe 'Work item', :js, feature_category: :team_planning do
       expect(page).to have_button _('More actions')
     end
 
-    context 'when work_items_beta is disabled' do
+    context 'when work_items_mvc_2 is disabled' do
       before do
-        stub_feature_flags(work_items_beta: false)
+        stub_feature_flags(work_items_mvc_2: false)
 
         page.refresh
         wait_for_all_requests
@@ -52,14 +52,14 @@ RSpec.describe 'Work item', :js, feature_category: :team_planning do
 
       it 'reassigns to another user',
         quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/413074' do
-        find_by_testid('work-item-assignees-input').fill_in(with: user.username)
+        find('[data-testid="work-item-assignees-input"]').fill_in(with: user.username)
         wait_for_requests
 
         send_keys(:enter)
         find("body").click
         wait_for_requests
 
-        find_by_testid('work-item-assignees-input').fill_in(with: user2.username)
+        find('[data-testid="work-item-assignees-input"]').fill_in(with: user2.username)
         wait_for_requests
 
         send_keys(:enter)
@@ -70,9 +70,9 @@ RSpec.describe 'Work item', :js, feature_category: :team_planning do
       end
     end
 
-    context 'when work_items_beta is enabled' do
+    context 'when work_items_mvc_2 is enabled' do
       before do
-        stub_feature_flags(work_items_beta: true)
+        stub_feature_flags(work_items_mvc_2: true)
 
         page.refresh
         wait_for_all_requests
@@ -80,7 +80,7 @@ RSpec.describe 'Work item', :js, feature_category: :team_planning do
 
       it 'reassigns to another user',
         quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/413074' do
-        within_testid('work-item-assignees-with-edit') do
+        within('[data-testid="work-item-assignees-with-edit"]') do
           click_button 'Edit'
         end
 
@@ -88,7 +88,7 @@ RSpec.describe 'Work item', :js, feature_category: :team_planning do
 
         wait_for_requests
 
-        within_testid('work-item-assignees-with-edit') do
+        within('[data-testid="work-item-assignees-with-edit"]') do
           click_button 'Edit'
         end
 
@@ -158,45 +158,39 @@ RSpec.describe 'Work item', :js, feature_category: :team_planning do
       expect(page).to have_selector('[data-testid="award-button"].disabled')
     end
 
-    context 'when work_items_beta is disabled' do
+    context 'when work_items_mvc_2 is disabled' do
       before do
-        stub_feature_flags(work_items_beta: false)
+        stub_feature_flags(work_items_mvc_2: false)
 
         page.refresh
         wait_for_all_requests
       end
 
-      it 'disabled the assignees input field' do
-        within_testid('work-item-assignees-input') do
-          expect(page).to have_field(type: 'text', disabled: true)
-        end
-      end
-
-      it 'disables the labels input field' do
-        within_testid('work-item-labels-input') do
+      it 'assignees input field is disabled' do
+        within('[data-testid="work-item-assignees-input"]') do
           expect(page).to have_field(type: 'text', disabled: true)
         end
       end
     end
 
-    context 'when work_items_beta is enabled' do
+    context 'when work_items_mvc_2 is enabled' do
       before do
-        stub_feature_flags(work_items_beta: true)
+        stub_feature_flags(work_items_mvc_2: true)
 
         page.refresh
         wait_for_all_requests
       end
 
-      it 'hides the assignees edit button' do
-        within_testid('work-item-assignees-with-edit') do
+      it 'assignees edit button is not visible' do
+        within('[data-testid="work-item-assignees-with-edit"]') do
           expect(page).not_to have_button('Edit')
         end
       end
+    end
 
-      it 'hides the labels edit button' do
-        within_testid('work-item-labels-with-edit') do
-          expect(page).not_to have_button('Edit')
-        end
+    it 'labels input field is disabled' do
+      within('[data-testid="work-item-labels-input"]') do
+        expect(page).to have_field(type: 'text', disabled: true)
       end
     end
   end

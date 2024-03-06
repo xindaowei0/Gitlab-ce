@@ -12,7 +12,7 @@ import {
 import uniqueId from 'lodash/uniqueId';
 
 import { VISIBILITY_TYPE_ICON, PROJECT_VISIBILITY_TYPE } from '~/visibility_level/constants';
-import { ACCESS_LEVEL_LABELS, ACCESS_LEVEL_NO_ACCESS_INTEGER } from '~/access_level/constants';
+import { ACCESS_LEVEL_LABELS } from '~/access_level/constants';
 import { FEATURABLE_ENABLED } from '~/featurable/constants';
 import { __ } from '~/locale';
 import { numberToMetricPrefix } from '~/lib/utils/number_utils';
@@ -32,7 +32,6 @@ export default {
     forks: __('Forks'),
     issues: __('Issues'),
     mergeRequests: __('Merge requests'),
-    pendingDeletion: __('Pending deletion'),
     archived: __('Archived'),
     topics: __('Topics'),
     topicsPopoverTargetText: __('+ %{count} more'),
@@ -75,8 +74,8 @@ export default {
      *   issuesAccessLevel: string;
      *   forkingAccessLevel: string;
      *   openIssuesCount: number;
-     *   maxAccessLevel: {
-     *     integerValue: number;
+     *   permissions: {
+     *     projectAccess: { accessLevel: 50 };
      *   };
      *   descriptionHtml: string;
      *   updatedAt: string;
@@ -112,13 +111,13 @@ export default {
       return PROJECT_VISIBILITY_TYPE[this.visibility];
     },
     accessLevel() {
-      return this.project.accessLevel?.integerValue;
+      return this.project.permissions?.projectAccess?.accessLevel;
     },
     accessLevelLabel() {
       return ACCESS_LEVEL_LABELS[this.accessLevel];
     },
     shouldShowAccessLevel() {
-      return this.accessLevel !== undefined && this.accessLevel !== ACCESS_LEVEL_NO_ACCESS_INTEGER;
+      return this.accessLevel !== undefined;
     },
     starsHref() {
       return `${this.project.webUrl}/-/starrers`;
@@ -199,29 +198,6 @@ export default {
     hasActionDelete() {
       return this.project.availableActions?.includes(ACTION_DELETE);
     },
-    isActionDeleteLoading() {
-      return this.project.actionLoadingStates[ACTION_DELETE];
-    },
-    isPendingDeletion() {
-      return Boolean(this.project.markedForDeletionOn);
-    },
-    inactiveBadge() {
-      if (this.isPendingDeletion) {
-        return {
-          variant: 'warning',
-          text: this.$options.i18n.pendingDeletion,
-        };
-      }
-
-      if (this.project.archived) {
-        return {
-          variant: 'info',
-          text: this.$options.i18n.archived,
-        };
-      }
-
-      return null;
-    },
   },
   methods: {
     topicPath(topic) {
@@ -275,13 +251,9 @@ export default {
                   />
                 </div>
                 <div class="gl-px-2">
-                  <gl-badge
-                    v-if="shouldShowAccessLevel"
-                    size="sm"
-                    class="gl-display-block"
-                    data-testid="access-level-badge"
-                    >{{ accessLevelLabel }}</gl-badge
-                  >
+                  <gl-badge v-if="shouldShowAccessLevel" size="sm" class="gl-display-block">{{
+                    accessLevelLabel
+                  }}</gl-badge>
                 </div>
               </div>
             </div>
@@ -353,13 +325,9 @@ export default {
         :class="showProjectIcon ? 'gl-pl-12' : 'gl-pl-10'"
       >
         <div class="gl-display-flex gl-align-items-center gl-gap-x-3 gl-md-h-9">
-          <gl-badge
-            v-if="inactiveBadge"
-            :variant="inactiveBadge.variant"
-            size="sm"
-            data-testid="inactive-badge"
-            >{{ inactiveBadge.text }}</gl-badge
-          >
+          <gl-badge v-if="project.archived" variant="warning">{{
+            $options.i18n.archived
+          }}</gl-badge>
           <gl-link
             v-gl-tooltip="$options.i18n.stars"
             :href="starsHref"
@@ -422,7 +390,6 @@ export default {
       v-model="isDeleteModalVisible"
       :confirm-phrase="project.name"
       :is-fork="project.isForked"
-      :confirm-loading="isActionDeleteLoading"
       :merge-requests-count="openMergeRequestsCount"
       :issues-count="openIssuesCount"
       :forks-count="forksCount"

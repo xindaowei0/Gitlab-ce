@@ -1,5 +1,5 @@
 import { GlDisclosureDropdownGroup, GlDisclosureDropdownItem } from '@gitlab/ui';
-import { mount } from '@vue/test-utils';
+import { shallowMount } from '@vue/test-utils';
 import Vue from 'vue';
 // eslint-disable-next-line no-restricted-imports
 import Vuex from 'vuex';
@@ -29,7 +29,7 @@ describe('GlobalSearchScopedItems', () => {
       },
     });
 
-    wrapper = mount(GlobalSearchScopedItems, {
+    wrapper = shallowMount(GlobalSearchScopedItems, {
       store,
       propsData: {
         ...props,

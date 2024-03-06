@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 You can read more about [personal access tokens](../user/profile/personal_access_tokens.md).
 
@@ -216,7 +216,7 @@ Rotate a personal access token. Revokes the previous token and creates a new tok
 You can either:
 
 - Use the personal access token ID.
-- In GitLab 16.10 and later, pass the personal access token to the API in a request header.
+- Pass the personal access token to the API in a request header.
 
 ### Use a personal access token ID
 
@@ -267,8 +267,6 @@ Example response:
 - `404: Not Found` if the user is an administrator but the token with the specified ID does not exist.
 
 ### Use a request header
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/426779) in GitLab 16.10
 
 Requires:
 
@@ -393,7 +391,7 @@ See the [Users API documentation](users.md#create-a-personal-access-token) for i
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** Self-managed, GitLab Dedicated
+**Offering:** Self-managed
 
 See the [Users API documentation](users.md#create-a-personal-access-token-with-limited-scopes-for-the-currently-authenticated-user)
 for information on creating a personal access token for the currently authenticated user.

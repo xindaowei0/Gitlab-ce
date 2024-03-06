@@ -14,16 +14,9 @@ RSpec.shared_examples 'renders usage overview metrics' do
     within usage_overview do
       metric_titles = all('[data-testid="title-text"]').collect(&:text)
 
+      expect(metric_titles.length).to eq usage_metrics.length
       expect(metric_titles).to match_array usage_metrics
     end
-  end
-end
-
-RSpec.shared_examples 'does not render usage overview metrics' do
-  let(:usage_overview_testid) { "[data-testid='panel-usage-overview']" }
-
-  it 'does not render the usage overview panel' do
-    expect(page).not_to have_selector usage_overview_testid
   end
 end
 
@@ -31,23 +24,22 @@ RSpec.shared_examples 'renders metrics comparison table' do
   let(:metric_table) { find_by_testid('panel-dora-chart') }
 
   available_metrics = [
-    { name: "Deployment frequency", values: ["0.0/d"] * 3, identifier: 'deployment-frequency' },
-    { name: "Lead time for changes", values: ["0.0 d"] * 3, identifier: 'lead-time-for-changes' },
-    { name: "Time to restore service", values: ["0.0 d"] * 3, identifier: 'time-to-restore-service' },
-    { name: "Change failure rate", values: ["0.0%"] * 3, identifier: 'change-failure-rate' },
+    { name: "Deployment Frequency", values: ["0.0/d"] * 3, identifier: 'deployment-frequency' },
+    { name: "Lead Time for Changes", values: ["0.0 d"] * 3, identifier: 'lead-time-for-changes' },
+    { name: "Time to Restore Service", values: ["0.0 d"] * 3, identifier: 'time-to-restore-service' },
+    { name: "Change Failure Rate", values: ["0.0%"] * 3, identifier: 'change-failure-rate' },
     { name: "Lead time", values: ["-"] * 3, identifier: 'lead-time' },
     { name: "Cycle time", values: ["-"] * 3, identifier: 'cycle-time' },
     { name: "Issues created", values: ["-"] * 3, identifier: 'issues' },
     { name: "Issues closed", values: ["-"] * 3, identifier: 'issues-completed' },
     { name: "Deploys", values: ["-"] * 3, identifier: 'deploys' },
     { name: "Merge request throughput", values: ["-"] * 3, identifier: 'merge-request-throughput' },
-    { name: "Critical vulnerabilities over time", values: ["-"] * 3, identifier: "vulnerability-critical" },
-    { name: "High vulnerabilities over time", values: ["-"] * 3, identifier: 'vulnerability-high' }
+    { name: "Critical Vulnerabilities over time", values: ["-"] * 3, identifier: "vulnerability-critical" },
+    { name: "High Vulnerabilities over time", values: ["-"] * 3, identifier: 'vulnerability-high' }
   ]
 
   it 'renders the metrics comparison visualization' do
     expect(metric_table).to be_visible
-    expect(metric_table).to have_content format(_("Metrics comparison for %{name} group"), name: group_name)
   end
 
   it "renders the available metrics" do
@@ -98,29 +90,24 @@ RSpec.shared_examples 'VSD renders as an analytics dashboard' do
   end
 end
 
-RSpec.shared_examples 'renders contributor count' do
-  let(:contributor_count) { find_by_testid('dora-chart-metric-contributor-count') }
-
-  it 'renders the contributor count metric' do
-    expect(contributor_count).to be_visible
-  end
-end
-
 RSpec.shared_examples 'does not render contributor count' do
   let(:contributor_count_testid) { "[data-testid='dora-chart-metric-contributor-count']" }
 
   it 'does not render the contributor count metric' do
-    expect(page).not_to have_selector contributor_count_testid
+    expect(metric_table).not_to have_selector contributor_count_testid
   end
 end
 
 RSpec.shared_examples 'has value streams dashboard link' do
+  let(:dashboard_list_item_testid) { "[data-testid='dashboard-list-item']" }
+
   it 'renders the value streams dashboard link' do
     dashboard_items = page.all(dashboard_list_item_testid)
 
-    first_dashboard = dashboard_items[0]
-
     expect(dashboard_items.length).to eq(1)
+
+    first_dashboard = page.all(dashboard_list_item_testid).first
+
     expect(first_dashboard).to have_content _('Value Streams Dashboard')
     expect(first_dashboard).to have_selector dashboard_by_gitlab_testid
   end

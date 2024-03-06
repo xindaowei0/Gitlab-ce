@@ -19,6 +19,9 @@ tier:
 - free
 - premium
 - ultimate
+options:
+  events:
+  - create_ci_build
 events:
 - name: create_ci_build
   unique: user.id

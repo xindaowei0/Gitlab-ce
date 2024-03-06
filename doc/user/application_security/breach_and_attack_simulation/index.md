@@ -10,7 +10,7 @@ info: Breach and Attack Simulation is a GitLab Incubation Engineering program. N
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 **Status:** Experiment
 
 WARNING:
