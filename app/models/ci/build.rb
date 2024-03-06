@@ -77,6 +77,14 @@ module Ci
       has_one :"job_artifacts_#{key}", -> { where(file_type: value) }, class_name: 'Ci::JobArtifact', foreign_key: :job_id, inverse_of: :job
     end
 
+    has_one :build_name,
+      ->(build) { in_partition(build) },
+      class_name: 'Ci::BuildName',
+      foreign_key: :build_id,
+      inverse_of: :build,
+      partition_foreign_key: :partition_id,
+      autosave: true
+
     has_one :runner_manager_build,
       ->(build) { in_partition(build) },
       class_name: 'Ci::RunnerManagerBuild',

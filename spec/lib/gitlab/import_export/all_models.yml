@@ -393,6 +393,7 @@ builds:
 - trace_chunks
 - report_results
 - namespace
+- build_name
 - job_artifacts
 - job_variables
 - sourced_pipelines

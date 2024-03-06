@@ -29,6 +29,7 @@ module Ci
         Ci::Sources::Pipeline
         Ci::Stage
         Ci::UnitTestFailure
+        Ci::BuildName
       ].freeze
 
       def self.check_inclusion(klass)
