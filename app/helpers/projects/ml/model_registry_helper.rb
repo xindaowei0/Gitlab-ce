@@ -9,14 +9,45 @@ module Projects
         data = {
           projectPath: project.full_path,
           create_model_path: new_project_ml_model_path(project),
-          can_write_model_registry: user&.can?(:write_model_registry, project),
+          can_write_model_registry: can_write_model_registry?(user, project),
           mlflow_tracking_url: mlflow_tracking_url(project)
         }
 
-        Gitlab::Json.generate(data.deep_transform_keys { |k| k.to_s.camelize(:lower) })
+        to_json(data)
+      end
+
+      def show_ml_model_data(model, user)
+        project = model.project
+        presenter = model.present
+
+        data = {
+          projectPath: project.full_path,
+          index_models_path: project_ml_models_path(project),
+          can_write_model_registry: can_write_model_registry?(user, project),
+          mlflow_tracking_url: mlflow_tracking_url(project),
+          model: {
+            id: presenter.id,
+            name: presenter.name,
+            path: presenter.present.path,
+            description: presenter.description,
+            latest_version: latest_version_view_model(presenter, user),
+            version_count: presenter.version_count,
+            candidate_count: presenter.candidate_count
+          }
+        }
+
+        to_json(data)
       end
 
       private
+
+      def can_write_model_registry?(user, project)
+        user&.can?(:write_model_registry, project)
+      end
+
+      def to_json(data)
+        Gitlab::Json.generate(data.deep_transform_keys { |k| k.to_s.camelize(:lower) })
+      end
 
       def mlflow_tracking_url(project)
         path = api_v4_projects_ml_mlflow_api_2_0_mlflow_registered_models_create_path(id: project.id)
@@ -24,6 +55,21 @@ module Projects
         path = path.delete_suffix('api/2.0/mlflow/registered-models/create')
 
         expose_url(path)
+      end
+
+      def latest_version_view_model(model, user)
+        return unless model.latest_version
+
+        model_version = model.latest_version.present
+
+        {
+          version: model_version.version,
+          description: model_version.description,
+          path: model_version.path,
+          project_path: project_path(model_version.project),
+          package_id: model_version.package_id,
+          **::Ml::CandidateDetailsPresenter.new(model_version.candidate, user).present
+        }
       end
     end
   end
