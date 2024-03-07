@@ -37,6 +37,8 @@ module Integrations
             releases_events_data
           when 'award_emoji'
             emoji_events_data
+          else
+            default_events_data
           end
         end
       end

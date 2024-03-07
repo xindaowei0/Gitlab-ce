@@ -27,8 +27,7 @@ RSpec.describe Gitlab::SidekiqMiddleware::ServerMetrics, feature_category: :shar
                                      external_dependencies: 'no',
                                      feature_category: 'source_code_management',
                                      boundary: '',
-                                     job_status: 'done',
-                                     destination_shard_redis: 'main' })
+                                     job_status: 'done' })
 
           expect(completion_seconds_metric)
             .to receive(:get).with({ queue: 'merge',
@@ -37,8 +36,7 @@ RSpec.describe Gitlab::SidekiqMiddleware::ServerMetrics, feature_category: :shar
                                      external_dependencies: 'no',
                                      feature_category: 'source_code_management',
                                      boundary: '',
-                                     job_status: 'fail',
-                                     destination_shard_redis: 'main' })
+                                     job_status: 'fail' })
 
           expect(completion_seconds_metric)
             .to receive(:get).with({ queue: 'default',
@@ -47,8 +45,7 @@ RSpec.describe Gitlab::SidekiqMiddleware::ServerMetrics, feature_category: :shar
                                      external_dependencies: 'no',
                                      feature_category: 'continuous_integration',
                                      boundary: 'cpu',
-                                     job_status: 'done',
-                                     destination_shard_redis: 'main' })
+                                     job_status: 'done' })
 
           expect(completion_seconds_metric)
             .to receive(:get).with({ queue: 'default',
@@ -57,8 +54,7 @@ RSpec.describe Gitlab::SidekiqMiddleware::ServerMetrics, feature_category: :shar
                                      external_dependencies: 'no',
                                      feature_category: 'continuous_integration',
                                      boundary: 'cpu',
-                                     job_status: 'fail',
-                                     destination_shard_redis: 'main' })
+                                     job_status: 'fail' })
 
           described_class.initialize_process_metrics
         end
@@ -91,16 +87,14 @@ RSpec.describe Gitlab::SidekiqMiddleware::ServerMetrics, feature_category: :shar
                 urgency: 'high',
                 feature_category: 'source_code_management',
                 external_dependencies: 'no',
-                queue: 'merge',
-                destination_shard_redis: 'main'
+                queue: 'merge'
               },
               {
                 worker: 'Ci::BuildFinishedWorker',
                 urgency: 'high',
                 feature_category: 'continuous_integration',
                 external_dependencies: 'no',
-                queue: 'default',
-                destination_shard_redis: 'main'
+                queue: 'default'
               }
             ]
 
@@ -147,15 +141,13 @@ RSpec.describe Gitlab::SidekiqMiddleware::ServerMetrics, feature_category: :shar
                                                       :feature_category,
                                                       :urgency,
                                                       :external_dependencies,
-                                                      :queue,
-                                                      :destination_shard_redis), monotonic_time_duration)
+                                                      :queue), monotonic_time_duration)
           expect(Gitlab::Metrics::SidekiqSlis).to receive(:record_execution_error)
                                                     .with(labels.slice(:worker,
                                                       :feature_category,
                                                       :urgency,
                                                       :external_dependencies,
-                                                      :queue,
-                                                      :destination_shard_redis), false)
+                                                      :queue), false)
 
           if queue_duration_for_job
             expect(Gitlab::Metrics::SidekiqSlis).to receive(:record_queueing_apdex)
@@ -163,8 +155,7 @@ RSpec.describe Gitlab::SidekiqMiddleware::ServerMetrics, feature_category: :shar
                                                         :feature_category,
                                                         :urgency,
                                                         :external_dependencies,
-                                                        :queue,
-                                                        :destination_shard_redis), queue_duration_for_job)
+                                                        :queue), queue_duration_for_job)
           end
 
           subject.call(worker, job, :test) { nil }
@@ -224,8 +215,7 @@ RSpec.describe Gitlab::SidekiqMiddleware::ServerMetrics, feature_category: :shar
                                                         :feature_category,
                                                         :urgency,
                                                         :external_dependencies,
-                                                        :queue,
-                                                        :destination_shard_redis), true)
+                                                        :queue), true)
 
             expect { subject.call(worker, job, :test) { raise StandardError, "Failed" } }.to raise_error(StandardError, "Failed")
           end
@@ -439,8 +429,7 @@ RSpec.describe Gitlab::SidekiqMiddleware::ServerMetrics, feature_category: :shar
         boundary: "",
         external_dependencies: "no",
         feature_category: "",
-        urgency: "low",
-        destination_shard_redis: "main" }
+        urgency: "low" }
     end
 
     before do

@@ -105,5 +105,9 @@ module Integrations
 
       Gitlab::DataBuilder::ResourceAccessToken.build(resource_access_token, :expiring, project)
     end
+
+    def default_events_data
+      { user: current_user }
+    end
   end
 end
