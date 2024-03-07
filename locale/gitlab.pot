@@ -30884,7 +30884,7 @@ msgstr ""
 msgid "Members|Filter members"
 msgstr ""
 
-msgid "Members|Inherited"
+msgid "Members|Indirect"
 msgstr ""
 
 msgid "Members|LDAP override enabled."

@@ -141,7 +141,7 @@ export const FILTERED_SEARCH_TOKEN_WITH_INHERITED_PERMISSIONS = {
   operators: OPERATORS_IS,
   options: [
     { value: 'exclude', title: s__('Members|Direct') },
-    { value: 'only', title: s__('Members|Inherited') },
+    { value: 'only', title: s__('Members|Indirect') },
   ],
 };
 
