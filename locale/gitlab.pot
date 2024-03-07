@@ -2695,6 +2695,18 @@ msgstr ""
 msgid "Achievements|%{namespace_link} awarded you the %{bold_start}%{achievement_name}%{bold_end} achievement!"
 msgstr ""
 
+msgid "Achievements|Achievement description cannot be longer than %{length} characters."
+msgstr ""
+
+msgid "Achievements|Achievement has been added."
+msgstr ""
+
+msgid "Achievements|Achievement name cannot be longer than %{length} characters."
+msgstr ""
+
+msgid "Achievements|Achievement name is required."
+msgstr ""
+
 msgid "Achievements|Achievements"
 msgstr ""
 
@@ -2702,6 +2714,15 @@ msgid "Achievements|Awarded %{timeAgo} by %{namespace}"
 msgstr ""
 
 msgid "Achievements|Awarded %{timeAgo} by a private namespace"
+msgstr ""
+
+msgid "Achievements|Description"
+msgstr ""
+
+msgid "Achievements|Name"
+msgstr ""
+
+msgid "Achievements|New achievement"
 msgstr ""
 
 msgid "Achievements|There are currently no achievements."
@@ -20892,6 +20913,9 @@ msgstr ""
 msgid "Failed to delete custom emoji. Please try again."
 msgstr ""
 
+msgid "Failed to delete model"
+msgstr ""
+
 msgid "Failed to deploy to"
 msgstr ""
 
@@ -32082,10 +32106,16 @@ msgstr ""
 msgid "Modal|Close"
 msgstr ""
 
+msgid "Model deleted but failed to remove associated packages"
+msgstr ""
+
 msgid "Model experiments"
 msgstr ""
 
 msgid "Model registry"
+msgstr ""
+
+msgid "Model was successfully deleted"
 msgstr ""
 
 msgid "ModelRegistry|Model registry"
