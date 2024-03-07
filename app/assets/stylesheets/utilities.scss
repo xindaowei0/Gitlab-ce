@@ -156,3 +156,187 @@
 .gl-min-w-12 {
   min-width: $gl-spacing-scale-12;
 }
+
+// Temporarily copied from app/assets/builds/tailwind.css to fix issue where `tailwind.css` is sometimes not loaded.
+.gl-static {
+  position: static;
+}
+
+.gl-fixed {
+  position: fixed;
+}
+
+.\!gl-absolute {
+  position: absolute !important;
+}
+
+.gl-absolute {
+  position: absolute;
+}
+
+.gl-relative {
+  position: relative;
+}
+
+.gl-sticky {
+  position: sticky;
+}
+
+.\!gl-left-3 {
+  left: 0.5rem !important;
+}
+
+.\!gl-left-6 {
+  left: 1.5rem !important;
+}
+
+.\!gl-right-0 {
+  right: 0 !important;
+}
+
+.-gl-top-5 {
+  top: -1rem;
+}
+
+.gl-bottom-0 {
+  bottom: 0;
+}
+
+.gl-bottom-2 {
+  bottom: 0.25rem;
+}
+
+.gl-bottom-3 {
+  bottom: 0.5rem;
+}
+
+.gl-left-0 {
+  left: 0;
+}
+
+.gl-left-1\/2 {
+  left: 50%;
+}
+
+.gl-left-2 {
+  left: 0.25rem;
+}
+
+.gl-left-3 {
+  left: 0.5rem;
+}
+
+.gl-left-5 {
+  left: 1rem;
+}
+
+.gl-left-6 {
+  left: 1.5rem;
+}
+
+.gl-left-auto {
+  left: auto;
+}
+
+.gl-right-0 {
+  right: 0;
+}
+
+.gl-right-1 {
+  right: 0.125rem;
+}
+
+.gl-right-2 {
+  right: 0.25rem;
+}
+
+.gl-right-3 {
+  right: 0.5rem;
+}
+
+.gl-right-4 {
+  right: 0.75rem;
+}
+
+.gl-right-5 {
+  right: 1rem;
+}
+
+.gl-right-7 {
+  right: 2rem;
+}
+
+.gl-top-0 {
+  top: 0;
+}
+
+.gl-top-1 {
+  top: 0.125rem;
+}
+
+.gl-top-1\/2 {
+  top: 50%;
+}
+
+.gl-top-2 {
+  top: 0.25rem;
+}
+
+.gl-top-3 {
+  top: 0.5rem;
+}
+
+.gl-top-4 {
+  top: 0.75rem;
+}
+
+.gl-top-5 {
+  top: 1rem;
+}
+
+.gl-top-7 {
+  top: 2rem;
+}
+
+.gl-top-8 {
+  top: 2.5rem;
+}
+
+.gl-top-full {
+  top: 100%;
+}
+
+.gl-isolate {
+  isolation: isolate;
+}
+
+.\!gl-float-right {
+  float: right !important;
+}
+
+.gl-float-right {
+  float: right;
+}
+
+.\!gl-float-left {
+  float: left !important;
+}
+
+.gl-float-left {
+  float: left;
+}
+
+.gl-table-fixed {
+  table-layout: fixed;
+}
+
+.gl-select-none {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.gl-appearance-none {
+  /* stylelint-disable-next-line property-no-vendor-prefix */
+  -webkit-appearance: none;
+  appearance: none;
+}
