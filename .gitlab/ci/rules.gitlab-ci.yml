@@ -1065,6 +1065,11 @@
       when: manual
       allow_failure: true
 
+.caching:rules:cache-assets-as-if-foss:
+  rules:
+    - !reference [".strict-ee-only-rules", rules]
+    - !reference [".caching:rules:cache-assets", "rules"]
+
 .caching:rules:packages-cleanup:
   rules:
     # The new strategy to cache assets as generic packages is experimental and can be disabled by removing the `CACHE_ASSETS_AS_PACKAGE` variable
@@ -2604,7 +2609,7 @@
 .review-change-pattern: &review-change-pattern
   APP_CHANGE_TRIGGER: "true"
 
-# The following rules needs to be the same as the one for .review:rules:review-stop
+# The following rules needs to be the same as the one for .review:rules:review-cleanup
 # except that:
 # - most rules re automatic here (i.e. no `when: manual`) and not allowed to fail (i.e. no `allow_failure: true`) here
 # - several rules have `variables: *review-change-pattern` here

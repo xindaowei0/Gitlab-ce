@@ -1047,9 +1047,8 @@
           "oneOf": [
             {
               "type": [
-                "boolean",
-                "number",
-                "string"
+                "string",
+                "number"
               ]
             },
             {
@@ -1092,9 +1091,8 @@
           "oneOf": [
             {
               "type": [
-                "boolean",
-                "number",
-                "string"
+                "string",
+                "number"
               ]
             },
             {
@@ -1121,9 +1119,8 @@
       "patternProperties": {
         ".*": {
           "type": [
-            "boolean",
-            "number",
-            "string"
+            "string",
+            "number"
           ]
         },
         "additionalProperties": false

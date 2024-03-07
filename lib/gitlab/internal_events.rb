@@ -12,16 +12,13 @@ module Gitlab
       property: [String],
       value: [Integer, Float]
     }.freeze
-    DEFAULT_ADDITIONAL_PROPERTIES = {}.freeze
 
     class << self
       include Gitlab::Tracking::Helpers
       include Gitlab::Utils::StrongMemoize
       include Gitlab::UsageDataCounters::RedisCounter
 
-      def track_event(
-        event_name, category: nil, send_snowplow_event: true,
-        additional_properties: DEFAULT_ADDITIONAL_PROPERTIES, **kwargs)
+      def track_event(event_name, category: nil, send_snowplow_event: true, additional_properties: {}, **kwargs)
         raise UnknownEventError, "Unknown event: #{event_name}" unless EventDefinitions.known_event?(event_name)
 
         validate_properties!(additional_properties, kwargs)
@@ -35,7 +32,7 @@ module Gitlab
 
         trigger_snowplow_event(event_name, category, additional_properties, kwargs) if send_snowplow_event
 
-        if Feature.enabled?(:internal_events_for_product_analytics) && send_snowplow_event
+        if Feature.enabled?(:internal_events_for_product_analytics)
           send_application_instrumentation_event(event_name, additional_properties, kwargs)
         end
       rescue StandardError => e
@@ -101,6 +98,10 @@ module Gitlab
         unique_properties = EventDefinitions.unique_properties(event_name)
         return if unique_properties.empty?
 
+        if Feature.disabled?(:redis_hll_property_name_tracking, type: :wip)
+          unique_properties = handle_legacy_property_names(unique_properties, event_name)
+        end
+
         unique_properties.each do |property_name|
           unless kwargs[property_name]
             message = "#{event_name} should be triggered with a named parameter '#{property_name}'."
@@ -112,6 +113,18 @@ module Gitlab
 
           UsageDataCounters::HLLRedisCounter.track_event(event_name, values: unique_value, property_name: property_name)
         end
+      end
+
+      def handle_legacy_property_names(unique_properties, event_name)
+        # make sure we're not incrementing the user_id counter with project_id value
+        return [:user] if event_name.to_s == 'user_visited_dashboard'
+
+        return unique_properties if unique_properties.length == 1
+
+        # in case a new event got defined with multiple unique_properties, raise an error
+        raise Gitlab::InternalEvents::EventDefinitions::InvalidMetricConfiguration,
+          "The same event cannot have several unique properties defined. " \
+          "Event: #{event_name}, unique values: #{unique_properties}"
       end
 
       def trigger_snowplow_event(event_name, category, additional_properties, kwargs)

@@ -1491,26 +1491,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         end
       end
     end
-
-    describe '#reference_pattern' do
-      it 'matches a normal reference' do
-        reference = project.to_reference
-        match = reference.match(described_class.reference_pattern)
-
-        expect(match[:namespace]).to eq project.namespace.full_path
-        expect(match[:project]).to eq project.path
-        expect(match[:absolute_path]).to eq nil
-      end
-
-      it 'matches an absolute reference' do
-        reference = "/#{project.to_reference}"
-        match = reference.match(described_class.reference_pattern)
-
-        expect(match[:namespace]).to eq project.namespace.full_path
-        expect(match[:project]).to eq project.path
-        expect(match[:absolute_path]).to eq '/'
-      end
-    end
   end
 
   describe '#to_reference_base' do
@@ -6375,14 +6355,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         create(:project_hook, emoji_events: true, project: project)
 
         expect(project.has_active_hooks?(:emoji_hooks)).to eq(true)
-      end
-    end
-
-    context 'with :access_token_hooks scope' do
-      it 'returns true when a matching access token hook exists' do
-        create(:project_hook, resource_access_token_events: true, project: project)
-
-        expect(project.has_active_hooks?(:resource_access_token_hooks)).to eq(true)
       end
     end
   end

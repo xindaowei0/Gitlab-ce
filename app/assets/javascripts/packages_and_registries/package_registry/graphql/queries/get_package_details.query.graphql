@@ -10,6 +10,7 @@ query getPackageDetails($id: PackagesPackageID!) {
     createdAt
     updatedAt
     status
+    canDestroy
     publicPackage
     npmUrl
     mavenUrl
@@ -76,9 +77,6 @@ query getPackageDetails($id: PackagesPackageID!) {
         id
         iconUrl
       }
-    }
-    userPermissions {
-      destroyPackage
     }
   }
 }

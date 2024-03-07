@@ -322,7 +322,7 @@ describe('PackagesApp', () => {
       expect(findPackageFiles().exists()).toBe(true);
 
       expect(findPackageFiles().props()).toMatchObject({
-        canDelete: packageData().userPermissions.destroyPackage,
+        canDelete: packageData().canDestroy,
         packageId: packageData().id,
         packageType: packageData().packageType,
         projectPath: 'gitlab-test',
