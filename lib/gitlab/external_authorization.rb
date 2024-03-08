@@ -1,8 +1,10 @@
 # frozen_string_literal: true
 
+require 'gitlab/external_authorization/config'
+
 module Gitlab
   module ExternalAuthorization
-    extend ExternalAuthorization::Config
+    extend ::Gitlab::ExternalAuthorization::Config
 
     RequestFailed = Class.new(StandardError)
 
