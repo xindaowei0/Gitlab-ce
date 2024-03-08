@@ -466,6 +466,11 @@ RSpec.configure do |config|
     allow_any_instance_of(VersionCheck).to receive(:response).and_return({ "severity" => "success" })
   end
 
+  # Setting a relative url allows to detect failures with hardcoded paths.
+  config.before do
+    stub_config_setting(relative_url_root: '/random-relative-url-root/nested')
+  end
+
   [:migration, :delete].each do |spec_type|
     message = <<~STRING
       We detected an open transaction before running the example. This is not allowed with specs that rely on a table
