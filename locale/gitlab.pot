@@ -617,11 +617,6 @@ msgstr ""
 msgid "%{count} %{scope} for term '%{term}'"
 msgstr ""
 
-msgid "%{count} Custom role"
-msgid_plural "%{count} Custom roles"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "%{count} LOC/commit"
 msgstr ""
 
@@ -2700,18 +2695,6 @@ msgstr ""
 msgid "Achievements|%{namespace_link} awarded you the %{bold_start}%{achievement_name}%{bold_end} achievement!"
 msgstr ""
 
-msgid "Achievements|Achievement description cannot be longer than %{length} characters."
-msgstr ""
-
-msgid "Achievements|Achievement has been added."
-msgstr ""
-
-msgid "Achievements|Achievement name cannot be longer than %{length} characters."
-msgstr ""
-
-msgid "Achievements|Achievement name is required."
-msgstr ""
-
 msgid "Achievements|Achievements"
 msgstr ""
 
@@ -2719,15 +2702,6 @@ msgid "Achievements|Awarded %{timeAgo} by %{namespace}"
 msgstr ""
 
 msgid "Achievements|Awarded %{timeAgo} by a private namespace"
-msgstr ""
-
-msgid "Achievements|Description"
-msgstr ""
-
-msgid "Achievements|Name"
-msgstr ""
-
-msgid "Achievements|New achievement"
 msgstr ""
 
 msgid "Achievements|There are currently no achievements."
@@ -4437,9 +4411,6 @@ msgstr ""
 msgid "Admin|Your instance has reached its user cap"
 msgstr ""
 
-msgid "Adopted"
-msgstr ""
-
 msgid "Advanced"
 msgstr ""
 
@@ -5139,9 +5110,6 @@ msgstr ""
 msgid "An error occurred creating the new branch."
 msgstr ""
 
-msgid "An error occurred editing the blob"
-msgstr ""
-
 msgid "An error occurred fetching the approval rules."
 msgstr ""
 
@@ -5630,9 +5598,6 @@ msgstr ""
 msgid "Analytics|Configure Dashboard Project"
 msgstr ""
 
-msgid "Analytics|Configure analytics reports."
-msgstr ""
-
 msgid "Analytics|Continue creating"
 msgstr ""
 
@@ -5735,9 +5700,6 @@ msgstr ""
 msgid "Analytics|Failed to fetch data"
 msgstr ""
 
-msgid "Analytics|Failed to load dashboard"
-msgstr ""
-
 msgid "Analytics|Generate with Duo"
 msgstr ""
 
@@ -5790,9 +5752,6 @@ msgid "Analytics|Pages"
 msgstr ""
 
 msgid "Analytics|Referer"
-msgstr ""
-
-msgid "Analytics|Refresh the page to try again or see %{linkStart}troubleshooting documentation%{linkEnd}."
 msgstr ""
 
 msgid "Analytics|Resulting Data"
@@ -5862,9 +5821,6 @@ msgid "Analytics|Updating visualization %{visualizationName}"
 msgstr ""
 
 msgid "Analytics|Usage breakdown"
-msgstr ""
-
-msgid "Analytics|Use ClickHouse for supported analytics reports. Available when %{link_start}ClickHouse is configured%{link_end}."
 msgstr ""
 
 msgid "Analytics|Use the visualization designer to create custom visualizations. After you save a visualization, you can add it to a dashboard."
@@ -7950,6 +7906,9 @@ msgstr ""
 msgid "BillingPlans|Dynamic Application Security Testing"
 msgstr ""
 
+msgid "BillingPlans|End of availability for the Bronze Plan"
+msgstr ""
+
 msgid "BillingPlans|Enterprise Agile Planning"
 msgstr ""
 
@@ -8104,6 +8063,9 @@ msgid "BillingPlans|Value Stream Management"
 msgstr ""
 
 msgid "BillingPlans|Vulnerability Management"
+msgstr ""
+
+msgid "BillingPlans|While GitLab is ending availability of the Bronze plan, you can still renew your Bronze subscription one additional time before %{eoa_bronze_plan_end_date}. We are also offering a limited time free upgrade to our Premium Plan (up to 25 users)! Learn more about the changes and offers in our %{announcement_link}."
 msgstr ""
 
 msgid "BillingPlans|You can retain access to the %{plan} features by upgrading below."
@@ -8819,9 +8781,6 @@ msgstr ""
 msgid "BranchRules|Approvals to ensure separation of duties for new merge requests. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
 
-msgid "BranchRules|Are you sure you want to delete this branch rule? This action cannot be undone."
-msgstr ""
-
 msgid "BranchRules|Branch"
 msgstr ""
 
@@ -8850,15 +8809,6 @@ msgid "BranchRules|Create wildcard"
 msgstr ""
 
 msgid "BranchRules|Create wildcard: %{searchTerm}"
-msgstr ""
-
-msgid "BranchRules|Delete branch rule"
-msgstr ""
-
-msgid "BranchRules|Delete branch rule?"
-msgstr ""
-
-msgid "BranchRules|Delete rule"
 msgstr ""
 
 msgid "BranchRules|Does not allow force push"
@@ -8919,9 +8869,6 @@ msgid "BranchRules|Select Branch or create wildcard"
 msgstr ""
 
 msgid "BranchRules|Something went wrong while creating branch rule."
-msgstr ""
-
-msgid "BranchRules|Something went wrong while deleting branch rule."
 msgstr ""
 
 msgid "BranchRules|Status checks"
@@ -10574,9 +10521,6 @@ msgstr ""
 msgid "Choose a file"
 msgstr ""
 
-msgid "Choose a project"
-msgstr ""
-
 msgid "Choose a template"
 msgstr ""
 
@@ -10649,6 +10593,9 @@ msgstr ""
 msgid "CiCatalog|CI/CD Catalog project"
 msgstr ""
 
+msgid "CiCatalog|CI/CD Catalog resource"
+msgstr ""
+
 msgid "CiCatalog|Component ID not found, or you do not have permission to access component."
 msgstr ""
 
@@ -10673,9 +10620,6 @@ msgstr ""
 msgid "CiCatalog|Go to the project"
 msgstr ""
 
-msgid "CiCatalog|How do I publish a component?"
-msgstr ""
-
 msgid "CiCatalog|No component available"
 msgstr ""
 
@@ -10683,9 +10627,6 @@ msgid "CiCatalog|No release available"
 msgstr ""
 
 msgid "CiCatalog|No result found"
-msgstr ""
-
-msgid "CiCatalog|Publish the CI/CD components in this project to the CI/CD Catalog"
 msgstr ""
 
 msgid "CiCatalog|Readme"
@@ -10697,16 +10638,19 @@ msgstr ""
 msgid "CiCatalog|Released %{timeAgo} by %{author}"
 msgstr ""
 
-msgid "CiCatalog|Remove component project from the CI/CD Catalog?"
+msgid "CiCatalog|Remove from the CI/CD catalog"
 msgstr ""
 
-msgid "CiCatalog|Remove from the CI/CD catalog"
+msgid "CiCatalog|Remove project from the CI/CD Catalog?"
 msgstr ""
 
 msgid "CiCatalog|Search must be at least 3 characters"
 msgstr ""
 
-msgid "CiCatalog|Set component project as a CI/CD Catalog project. %{linkStart}What is the CI/CD Catalog?%{linkEnd}"
+msgid "CiCatalog|Set project as a CI/CD Catalog resource. %{linkStart}What is the CI/CD Catalog?%{linkEnd}"
+msgstr ""
+
+msgid "CiCatalog|The CI/CD components in this project can be published in the CI/CD Catalog by creating a release. We recommend using the %{linkStart}release%{linkEnd} keyword in a CI/CD job to release new component versions for the Catalog."
 msgstr ""
 
 msgid "CiCatalog|The project and any released versions will be removed from the CI/CD Catalog. If you re-enable this toggle, the project's existing releases are not re-added to the catalog. You must %{linkStart}create a new release%{linkEnd}."
@@ -10724,25 +10668,19 @@ msgstr ""
 msgid "CiCatalog|There was an error fetching the CI/CD Catalog project count."
 msgstr ""
 
-msgid "CiCatalog|This project is no longer a CI/CD Catalog project."
+msgid "CiCatalog|This project is no longer a CI/CD Catalog resource."
 msgstr ""
 
-msgid "CiCatalog|This project is now a CI/CD Catalog project."
+msgid "CiCatalog|This project is now a CI/CD Catalog resource."
 msgstr ""
 
-msgid "CiCatalog|To publish CI/CD components to the Catalog, you must use the %{linkStart}release%{linkEnd} keyword in a CI/CD job."
+msgid "CiCatalog|Unable to remove project as a CI/CD Catalog resource."
 msgstr ""
 
-msgid "CiCatalog|Unable to remove project as a CI/CD Catalog project."
-msgstr ""
-
-msgid "CiCatalog|Unable to set project as a CI/CD Catalog project."
+msgid "CiCatalog|Unable to set project as a CI/CD Catalog resource."
 msgstr ""
 
 msgid "CiCatalog|Unreleased"
-msgstr ""
-
-msgid "CiCatalog|Use the 'release' keyword in a CI/CD job to publish to the CI/CD Catalog."
 msgstr ""
 
 msgid "CiCatalog|We want to help you create and manage pipeline component repositories, while also making it easier to reuse pipeline configurations. Let us know how we're doing!"
@@ -12188,9 +12126,6 @@ msgstr ""
 msgid "ClusterIntegration|Your cluster API is unreachable. Please ensure your API URL is correct."
 msgstr ""
 
-msgid "ClusterIntegration|Your project doesn't have any GitLab agents"
-msgstr ""
-
 msgid "ClusterIntegration|sign up"
 msgstr ""
 
@@ -12430,7 +12365,7 @@ msgstr ""
 msgid "Color"
 msgstr ""
 
-msgid "ColorMode|Dark (Experiment)"
+msgid "ColorMode|Dark (alpha)"
 msgstr ""
 
 msgid "ColorMode|Light"
@@ -12768,7 +12703,7 @@ msgstr ""
 msgid "CompareRevisions|Tags"
 msgstr ""
 
-msgid "CompareRevisions|There isn't anything to compare"
+msgid "CompareRevisions|There isn't anything to compare."
 msgstr ""
 
 msgid "CompareRevisions|There was an error while loading the branch/tag list. Please try again."
@@ -12873,11 +12808,6 @@ msgstr ""
 msgid "ComplianceFrameworks| Project frameworks export"
 msgstr ""
 
-msgid "ComplianceFrameworks|%{count} linked policy."
-msgid_plural "ComplianceFrameworks|%{count} linked policies."
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "ComplianceFrameworks|Active compliance frameworks"
 msgstr ""
 
@@ -12953,9 +12883,6 @@ msgstr ""
 msgid "ComplianceFrameworks|Invalid format"
 msgstr ""
 
-msgid "ComplianceFrameworks|Linked"
-msgstr ""
-
 msgid "ComplianceFrameworks|Name"
 msgstr ""
 
@@ -12975,12 +12902,6 @@ msgid "ComplianceFrameworks|No compliance frameworks are set up yet"
 msgstr ""
 
 msgid "ComplianceFrameworks|No framework"
-msgstr ""
-
-msgid "ComplianceFrameworks|Policy"
-msgstr ""
-
-msgid "ComplianceFrameworks|Policy name"
 msgstr ""
 
 msgid "ComplianceFrameworks|Remove default"
@@ -13004,19 +12925,7 @@ msgstr ""
 msgid "ComplianceFrameworks|Set default"
 msgstr ""
 
-msgid "ComplianceFrameworks|Summary"
-msgstr ""
-
 msgid "ComplianceFrameworks|There can be only one default framework."
-msgstr ""
-
-msgid "ComplianceFrameworks|To link this policy and framework,  edit  the policy's scope."
-msgstr ""
-
-msgid "ComplianceFrameworks|To unlink this policy and framework, edit the policy's scope."
-msgstr ""
-
-msgid "ComplianceFrameworks|Total policies in the group: %{count}"
 msgstr ""
 
 msgid "ComplianceFrameworks|Unable to save this compliance framework. Please try again"
@@ -14760,9 +14669,6 @@ msgid "Create a new project"
 msgstr ""
 
 msgid "Create a new project on GitLab. Store your files, plan your work, and collaborate on code."
-msgstr ""
-
-msgid "Create a new release"
 msgstr ""
 
 msgid "Create a new repository"
@@ -16969,9 +16875,6 @@ msgstr ""
 msgid "Dependencies|Error exporting the dependency list. Please reload the page."
 msgstr ""
 
-msgid "Dependencies|Export as CSV"
-msgstr ""
-
 msgid "Dependencies|Export as JSON"
 msgstr ""
 
@@ -17800,9 +17703,6 @@ msgstr ""
 msgid "DesignManagement|Go to previous design"
 msgstr ""
 
-msgid "DesignManagement|Hide comments"
-msgstr ""
-
 msgid "DesignManagement|None"
 msgstr ""
 
@@ -17822,9 +17722,6 @@ msgid "DesignManagement|Save comment"
 msgstr ""
 
 msgid "DesignManagement|Select all"
-msgstr ""
-
-msgid "DesignManagement|Show comments"
 msgstr ""
 
 msgid "DesignManagement|Some of the designs you tried uploading did not change: %{skippedFiles} and %{moreCount} more."
@@ -19131,9 +19028,6 @@ msgid "Enable Amazon EKS integration"
 msgstr ""
 
 msgid "Enable Auto DevOps"
-msgstr ""
-
-msgid "Enable ClickHouse"
 msgstr ""
 
 msgid "Enable GitLab Error Tracking"
@@ -20981,9 +20875,6 @@ msgid "Failed to delete branch target"
 msgstr ""
 
 msgid "Failed to delete custom emoji. Please try again."
-msgstr ""
-
-msgid "Failed to delete model"
 msgstr ""
 
 msgid "Failed to deploy to"
@@ -23612,16 +23503,7 @@ msgstr ""
 msgid "GoogleArtifactRegistry|Digest"
 msgstr ""
 
-msgid "GoogleArtifactRegistry|First, secure your usage with the %{strongStart}Google Cloud Identity and Access Management (IAM)%{strongEnd} integration. Simplify access without the need to manage accounts or keys."
-msgstr ""
-
 msgid "GoogleArtifactRegistry|Image"
-msgstr ""
-
-msgid "GoogleArtifactRegistry|Interact with them from your CI/CD pipeline. %{link_start}Learn more%{link_end}."
-msgstr ""
-
-msgid "GoogleArtifactRegistry|Invite member to set up"
 msgstr ""
 
 msgid "GoogleArtifactRegistry|Location"
@@ -23645,6 +23527,9 @@ msgstr ""
 msgid "GoogleArtifactRegistry|Project ID: %{projectId}"
 msgstr ""
 
+msgid "GoogleArtifactRegistry|Push new ones from your CI/CD pipeline."
+msgstr ""
+
 msgid "GoogleArtifactRegistry|Replace %{codeStart}your_access_token%{codeEnd} with a new %{linkStart}personal access token%{linkEnd} with the %{strongStart}read_api%{strongEnd} scope. This token gets information from your Google Cloud IAM integration in GitLab."
 msgstr ""
 
@@ -23660,16 +23545,10 @@ msgstr ""
 msgid "GoogleArtifactRegistry|Run the following command to setup IAM read and write policies in your Google Cloud project."
 msgstr ""
 
-msgid "GoogleArtifactRegistry|Set up Google Cloud IAM"
-msgstr ""
-
 msgid "GoogleArtifactRegistry|Tags"
 msgstr ""
 
 msgid "GoogleArtifactRegistry|Updated"
-msgstr ""
-
-msgid "GoogleArtifactRegistry|Use Google Cloud securely"
 msgstr ""
 
 msgid "GoogleArtifactRegistry|View artifacts"
@@ -23687,31 +23566,10 @@ msgstr ""
 msgid "GoogleArtifactRegistry|Your Google Cloud project must have specific Identity and Access Management (IAM) policies to use the Artifact Registry repository in this GitLab project."
 msgstr ""
 
-msgid "GoogleCloudPlatformService|%{linkStart}Switch to the guided setup%{linkEnd} if you can manage workload identity federation in Google Cloud. %{link2Start}What are the required permissions?%{link2End}"
-msgstr ""
-
-msgid "GoogleCloudPlatformService|%{linkStart}Switch to the manual setup%{linkEnd} if you cannot manage workload identity federation in Google Cloud. %{link2Start}What are the required permissions?%{link2End}"
-msgstr ""
-
 msgid "GoogleCloudPlatformService|%{link_start}Explore Google Cloud integration with GitLab%{link_end}, for CI/CD and more."
 msgstr ""
 
-msgid "GoogleCloudPlatformService|After Google Cloud workload identity federation has been set up, enter the details in the following form."
-msgstr ""
-
-msgid "GoogleCloudPlatformService|After Google Cloud workload identity federation has been set up, select %{strongStart}Continue%{strongEnd}."
-msgstr ""
-
-msgid "GoogleCloudPlatformService|Before you begin, %{linkStart}install the Google Cloud CLI%{linkEnd}."
-msgstr ""
-
-msgid "GoogleCloudPlatformService|Connect to Google Cloud"
-msgstr ""
-
 msgid "GoogleCloudPlatformService|Connect to Google Cloud with workload identity federation for secure access without accounts or keys."
-msgstr ""
-
-msgid "GoogleCloudPlatformService|Connect to Google Cloud with workload identity federation. Select %{strongStart}Guided setup%{strongEnd} if you can manage workload identity federation in Google Cloud. %{linkStart}What are the required permissions?%{linkEnd}"
 msgstr ""
 
 msgid "GoogleCloudPlatformService|Example: %{code_open}314053285323%{code_close}"
@@ -23738,9 +23596,6 @@ msgstr ""
 msgid "GoogleCloudPlatformService|Google Cloud project number for the Workload Identity Federation."
 msgstr ""
 
-msgid "GoogleCloudPlatformService|Guided setup"
-msgstr ""
-
 msgid "GoogleCloudPlatformService|ID of the Workload Identity Pool provider."
 msgstr ""
 
@@ -23750,12 +23605,6 @@ msgstr ""
 msgid "GoogleCloudPlatformService|Identify the Google Cloud project with the workload identity pool and provider. %{linkStart}Where are my project ID and project number?%{linkEnd}"
 msgstr ""
 
-msgid "GoogleCloudPlatformService|Instructions"
-msgstr ""
-
-msgid "GoogleCloudPlatformService|Invite member to set up"
-msgstr ""
-
 msgid "GoogleCloudPlatformService|Manage permissions for Google Cloud resources with Identity and Access Management (IAM)."
 msgstr ""
 
@@ -23763,9 +23612,6 @@ msgid "GoogleCloudPlatformService|Manage permissions for Google Cloud resources 
 msgstr ""
 
 msgid "GoogleCloudPlatformService|Manage your artifacts in Google Artifact Registry."
-msgstr ""
-
-msgid "GoogleCloudPlatformService|Manual setup"
 msgstr ""
 
 msgid "GoogleCloudPlatformService|Pool ID"
@@ -23783,12 +23629,6 @@ msgstr ""
 msgid "GoogleCloudPlatformService|Provider ID"
 msgstr ""
 
-msgid "GoogleCloudPlatformService|Replace %{codeStart}your_access_token%{codeEnd} with a %{linkStart}new personal access token%{linkEnd} with the %{strongStart}api%{strongEnd} scope. This token sets up your Google Cloud IAM integration in GitLab."
-msgstr ""
-
-msgid "GoogleCloudPlatformService|Replace %{codeStart}your_google_cloud_project_id%{codeEnd} with your Google Cloud project ID. To improve security, use a dedicated project for identity management, separate from resources and CI/CD projects. %{linkStart}Where’s my project ID?%{linkEnd}"
-msgstr ""
-
 msgid "GoogleCloudPlatformService|Repository location"
 msgstr ""
 
@@ -23796,12 +23636,6 @@ msgid "GoogleCloudPlatformService|Repository must be Docker format and Standard 
 msgstr ""
 
 msgid "GoogleCloudPlatformService|Repository name"
-msgstr ""
-
-msgid "GoogleCloudPlatformService|Run the following command to set up and connect to your Google Cloud project with workload identity federation."
-msgstr ""
-
-msgid "GoogleCloudPlatformService|Share the following information with someone that can manage Google Cloud workload identity federation. Or %{linkStart}invite them%{linkEnd} to set up."
 msgstr ""
 
 msgid "GoogleCloudPlatformService|The Google Cloud Identity and Access Management integration is not configured for this project"
@@ -23813,22 +23647,10 @@ msgstr ""
 msgid "GoogleCloudPlatformService|The google_cloud_support feature is not available"
 msgstr ""
 
-msgid "GoogleCloudPlatformService|The setup instructions page"
-msgstr ""
-
 msgid "GoogleCloudPlatformService|To improve security, use a dedicated project for resources, separate from CI/CD and identity management projects. %{link_start}Where’s my project ID? %{icon}%{link_end}"
 msgstr ""
 
 msgid "GoogleCloudPlatformService|Workload identity federation"
-msgstr ""
-
-msgid "GoogleCloudPlatformService|You might be prompted to sign in to Google."
-msgstr ""
-
-msgid "GoogleCloudPlatformService|Your GitLab project ID"
-msgstr ""
-
-msgid "GoogleCloudPlatformService|Your workload identify federation (WLIF) issuer URL."
 msgstr ""
 
 msgid "GoogleCloud|Cancel"
@@ -30836,9 +30658,6 @@ msgstr ""
 msgid "MemberRole|Create new role"
 msgstr ""
 
-msgid "MemberRole|Custom permissions"
-msgstr ""
-
 msgid "MemberRole|Custom role"
 msgstr ""
 
@@ -30849,9 +30668,6 @@ msgid "MemberRole|Delete role"
 msgstr ""
 
 msgid "MemberRole|Description"
-msgstr ""
-
-msgid "MemberRole|Edit role"
 msgstr ""
 
 msgid "MemberRole|Enter a short name."
@@ -30866,7 +30682,7 @@ msgstr ""
 msgid "MemberRole|Failed to delete role."
 msgstr ""
 
-msgid "MemberRole|Failed to delete role. %{error}"
+msgid "MemberRole|Failed to delete role. %{message}"
 msgstr ""
 
 msgid "MemberRole|Failed to fetch roles."
@@ -30912,9 +30728,6 @@ msgid "MemberRole|To add a new role select 'Add new role'."
 msgstr ""
 
 msgid "MemberRole|To delete the custom role make sure no group member has this custom role"
-msgstr ""
-
-msgid "MemberRole|You can create a custom role by adding specific %{linkStart}permissions to a base role.%{linkEnd}"
 msgstr ""
 
 msgid "MemberRole|can't be changed"
@@ -31063,9 +30876,6 @@ msgid "Members|Filter groups"
 msgstr ""
 
 msgid "Members|Filter members"
-msgstr ""
-
-msgid "Members|Indirect"
 msgstr ""
 
 msgid "Members|Inherited"
@@ -32251,19 +32061,16 @@ msgstr ""
 msgid "Modal updated"
 msgstr ""
 
-msgid "Modal|Close"
+msgid "ModalButton|Add projects"
 msgstr ""
 
-msgid "Model deleted but failed to remove associated packages"
+msgid "Modal|Close"
 msgstr ""
 
 msgid "Model experiments"
 msgstr ""
 
 msgid "Model registry"
-msgstr ""
-
-msgid "Model was successfully deleted"
 msgstr ""
 
 msgid "ModelRegistry|Model registry"
@@ -32456,6 +32263,9 @@ msgid "Must be 90 days or more."
 msgstr ""
 
 msgid "My awesome group"
+msgstr ""
+
+msgid "My comment templates"
 msgstr ""
 
 msgid "My company or team"
@@ -32775,6 +32585,9 @@ msgstr ""
 msgid "NavigationTheme|Blue"
 msgstr ""
 
+msgid "NavigationTheme|Dark Mode (alpha)"
+msgstr ""
+
 msgid "NavigationTheme|Gray"
 msgstr ""
 
@@ -32787,6 +32600,9 @@ msgstr ""
 msgid "NavigationTheme|Light Blue"
 msgstr ""
 
+msgid "NavigationTheme|Light Gray"
+msgstr ""
+
 msgid "NavigationTheme|Light Green"
 msgstr ""
 
@@ -32794,9 +32610,6 @@ msgid "NavigationTheme|Light Indigo"
 msgstr ""
 
 msgid "NavigationTheme|Light Red"
-msgstr ""
-
-msgid "NavigationTheme|Neutral"
 msgstr ""
 
 msgid "NavigationTheme|Red"
@@ -33530,9 +33343,6 @@ msgid "Normal text"
 msgstr ""
 
 msgid "Normal view"
-msgstr ""
-
-msgid "Not adopted"
 msgstr ""
 
 msgid "Not all browsers support WebAuthn. Therefore, we require that you set up a two-factor authentication app first. That way you'll always be able to sign in, even from an unsupported browser."
@@ -35029,9 +34839,6 @@ msgstr ""
 msgid "OperationsDashboard|Add projects"
 msgstr ""
 
-msgid "OperationsDashboard|Cancel"
-msgstr ""
-
 msgid "OperationsDashboard|More information"
 msgstr ""
 
@@ -36259,6 +36066,9 @@ msgid "Peer review by"
 msgstr ""
 
 msgid "Pending"
+msgstr ""
+
+msgid "Pending Deletion"
 msgstr ""
 
 msgid "Pending comments"
@@ -37845,19 +37655,10 @@ msgstr ""
 msgid "Preferences|%{link_start}List of keyboard shortcuts%{link_end}"
 msgstr ""
 
-msgid "Preferences|Appearance"
-msgstr ""
-
 msgid "Preferences|Automatically add new list items"
 msgstr ""
 
 msgid "Preferences|Behavior"
-msgstr ""
-
-msgid "Preferences|Choose the appearance of the application."
-msgstr ""
-
-msgid "Preferences|Choose the navigation theme."
 msgstr ""
 
 msgid "Preferences|Choose what content you want to see by default on your homepage."
@@ -37873,6 +37674,9 @@ msgid "Preferences|Color for added lines"
 msgstr ""
 
 msgid "Preferences|Color for removed lines"
+msgstr ""
+
+msgid "Preferences|Color theme"
 msgstr ""
 
 msgid "Preferences|Configure how dates and times display for you."
@@ -37891,6 +37695,9 @@ msgid "Preferences|Customize the appearance of the syntax."
 msgstr ""
 
 msgid "Preferences|Customize the behavior of the system layout and default views."
+msgstr ""
+
+msgid "Preferences|Customize the color of GitLab."
 msgstr ""
 
 msgid "Preferences|Customize the colors of removed and added lines in diffs."
@@ -37945,9 +37752,6 @@ msgid "Preferences|Layout width"
 msgstr ""
 
 msgid "Preferences|Must be a number between %{min} and %{max}"
-msgstr ""
-
-msgid "Preferences|Navigation theme"
 msgstr ""
 
 msgid "Preferences|Preview"
@@ -39489,6 +39293,9 @@ msgstr ""
 msgid "ProjectSettings|Combine git tags with release notes, release evidence, and assets to create a release."
 msgstr ""
 
+msgid "ProjectSettings|Commits in earlier merge train pipelines might not get validated with immediately merged commits. "
+msgstr ""
+
 msgid "ProjectSettings|Configure %{link_start}data sources%{link_end} to be used for your dashboards."
 msgstr ""
 
@@ -39666,7 +39473,7 @@ msgstr ""
 msgid "ProjectSettings|Merge requests approved for merge are queued, and pipelines validate the combined results of the source and target branches before merge. %{link_start}What are merge trains?%{link_end}"
 msgstr ""
 
-msgid "ProjectSettings|Merge requests can be set to merge immediately without interrupting the merge train. Commits in earlier merge train pipelines might not get validated with immediately merged commits."
+msgid "ProjectSettings|Merge requests can be set to merge immediately without restarting pipelines for other trains in the queue. "
 msgstr ""
 
 msgid "ProjectSettings|Merge suggestions"
@@ -39841,6 +39648,9 @@ msgid "ProjectSettings|The host of your data collector instance."
 msgstr ""
 
 msgid "ProjectSettings|These checks must pass before merge requests can be merged."
+msgstr ""
+
+msgid "ProjectSettings|This feature is an experiment. When you enable this, you accept the %{link}."
 msgstr ""
 
 msgid "ProjectSettings|This project"
@@ -40945,6 +40755,9 @@ msgid "Public projects are an easy way to allow everyone to have read-only acces
 msgstr ""
 
 msgid "Public projects compute cost factor"
+msgstr ""
+
+msgid "Publish the CI/CD components in this project to the CI/CD Catalog"
 msgstr ""
 
 msgid "Publish to status page"
@@ -43310,12 +43123,6 @@ msgstr ""
 msgid "Runners|Machine type"
 msgstr ""
 
-msgid "Runners|Machine type is required."
-msgstr ""
-
-msgid "Runners|Machine type must have the format `family-series-size`. Example: n2d-standard-2"
-msgstr ""
-
 msgid "Runners|Machine type with preset amounts of virtual machines processors (vCPUs) and memory"
 msgstr ""
 
@@ -43449,12 +43256,6 @@ msgstr ""
 msgid "Runners|Project"
 msgstr ""
 
-msgid "Runners|Project ID is required."
-msgstr ""
-
-msgid "Runners|Project ID must be 6 to 30 lowercase letters, digits, or hyphens. It needs to start with a lowercase letter and end with a letter or number."
-msgstr ""
-
 msgid "Runners|Project runners"
 msgstr ""
 
@@ -43471,12 +43272,6 @@ msgid "Runners|Recommended"
 msgstr ""
 
 msgid "Runners|Region"
-msgstr ""
-
-msgid "Runners|Region is required."
-msgstr ""
-
-msgid "Runners|Region must have the correct format. Example: us-central1"
 msgstr ""
 
 msgid "Runners|Register"
@@ -43927,19 +43722,7 @@ msgstr ""
 msgid "Runners|You've created a new runner!"
 msgstr ""
 
-msgid "Runners|You've registered a new runner!"
-msgstr ""
-
-msgid "Runners|Your runner is online and ready to run jobs."
-msgstr ""
-
 msgid "Runners|Zone"
-msgstr ""
-
-msgid "Runners|Zone is required."
-msgstr ""
-
-msgid "Runners|Zone must have the correct format. Example: us-central1-a"
 msgstr ""
 
 msgid "Runners|active"
@@ -45379,9 +45162,6 @@ msgstr ""
 msgid "SecurityOrchestration|Fill in branch name with project name in the format of %{boldStart}branch-name@project-path,%{boldEnd} separate with `,`"
 msgstr ""
 
-msgid "SecurityOrchestration|Filter and search projects"
-msgstr ""
-
 msgid "SecurityOrchestration|Following projects:"
 msgstr ""
 
@@ -45452,9 +45232,6 @@ msgid "SecurityOrchestration|Merge request approval policies can only be created
 msgstr ""
 
 msgid "SecurityOrchestration|Merge request approval policy"
-msgstr ""
-
-msgid "SecurityOrchestration|Merge result policy syntax changes"
 msgstr ""
 
 msgid "SecurityOrchestration|New merge request approval policy"
@@ -45609,9 +45386,6 @@ msgstr ""
 msgid "SecurityOrchestration|Security policy project was unlinked successfully"
 msgstr ""
 
-msgid "SecurityOrchestration|Security policy projects store your organization's security policies. They are identified when policies are created, or when a project is linked as a security policy project. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
 msgid "SecurityOrchestration|Select a project to store your security policies in. %{linkStart}More information.%{linkEnd}"
 msgstr ""
 
@@ -45630,13 +45404,10 @@ msgstr ""
 msgid "SecurityOrchestration|Select scan type"
 msgstr ""
 
-msgid "SecurityOrchestration|Select security policy project"
+msgid "SecurityOrchestration|Select security project"
 msgstr ""
 
 msgid "SecurityOrchestration|Select users"
-msgstr ""
-
-msgid "SecurityOrchestration|Several merge result policy criteria have been deprecated. Policies using these elements will not work after GitLab 17.0 (May 10, 2024). You must edit these policies to remove the deprecated criteria."
 msgstr ""
 
 msgid "SecurityOrchestration|Severity is %{severity}."
@@ -45649,9 +45420,6 @@ msgid "SecurityOrchestration|Show all included projects"
 msgstr ""
 
 msgid "SecurityOrchestration|Show more projects"
-msgstr ""
-
-msgid "SecurityOrchestration|Show only security policies projects"
 msgstr ""
 
 msgid "SecurityOrchestration|Something went wrong, unable to fetch policies"
@@ -45673,9 +45441,6 @@ msgid "SecurityOrchestration|Step 2: Policy details"
 msgstr ""
 
 msgid "SecurityOrchestration|Summary"
-msgstr ""
-
-msgid "SecurityOrchestration|Summary of syntax changes:"
 msgstr ""
 
 msgid "SecurityOrchestration|The %{oldNameStart}Scan result policy%{oldNameEnd} is now called the %{newNameStart}Merge request approval policy%{newNameEnd} to better align with its purpose."
@@ -45870,19 +45635,10 @@ msgstr ""
 msgid "SecurityOrchestration|have no fix available"
 msgstr ""
 
-msgid "SecurityOrchestration|match_on_inclusion is replaced by %{linkStart}match_on_inclusion_license%{linkEnd}"
-msgstr ""
-
 msgid "SecurityOrchestration|more than %{allowed}"
 msgstr ""
 
-msgid "SecurityOrchestration|newly_deprecated is replaced by %{firstLinkStart}New::Needs Triage%{firstLinkEnd} and %{secondLinkStart}New::Dismissed%{secondLinkEnd}"
-msgstr ""
-
 msgid "SecurityOrchestration|or from:"
-msgstr ""
-
-msgid "SecurityOrchestration|project.networkpolicies will be removed (GraphQL API associated with the network policies)"
 msgstr ""
 
 msgid "SecurityOrchestration|projects with compliance frameworks"
@@ -51048,9 +50804,6 @@ msgstr ""
 msgid "There are no closed merge requests"
 msgstr ""
 
-msgid "There are no commits yet"
-msgstr ""
-
 msgid "There are no commits yet."
 msgstr ""
 
@@ -52055,9 +51808,6 @@ msgstr ""
 msgid "This user is the author of this %{workItemType}."
 msgstr ""
 
-msgid "This value is not valid."
-msgstr ""
-
 msgid "This vulnerability was automatically resolved because its vulnerability type was disabled in this project or removed from GitLab's default ruleset. For details about SAST rule changes, see https://docs.gitlab.com/ee/user/application_security/sast/rules#important-rule-changes."
 msgstr ""
 
@@ -52564,9 +52314,6 @@ msgid "To further protect your account, consider configuring a %{mfa_link_start}
 msgstr ""
 
 msgid "To further protect your account, consider configuring a two-factor authentication method: %{mfa_link}."
-msgstr ""
-
-msgid "To get a valid comparison, select two different branches."
 msgstr ""
 
 msgid "To get started you enter your FogBugz URL and login information below. In the next steps, you'll be able to map users and select the projects you want to import."
@@ -55687,6 +55434,9 @@ msgstr ""
 msgid "View the latest successful deployment to this environment"
 msgstr ""
 
+msgid "View the publishing guide"
+msgstr ""
+
 msgid "View trigger token usage examples"
 msgstr ""
 
@@ -56860,6 +56610,9 @@ msgstr ""
 msgid "WikiEdit|There is already a page with the same title in that path."
 msgstr ""
 
+msgid "WikiEmptyIssueMessage|Suggest wiki improvement"
+msgstr ""
+
 msgid "WikiEmptyIssueMessage|You must be a group member in order to add wiki pages. If you have suggestions for how to improve the wiki for this group, consider opening an issue in the %{issues_link}."
 msgstr ""
 
@@ -57208,6 +56961,9 @@ msgid "WorkItem|Copy %{workItemType} email address"
 msgstr ""
 
 msgid "WorkItem|Create %{workItemType}"
+msgstr ""
+
+msgid "WorkItem|Create work item"
 msgstr ""
 
 msgid "WorkItem|Dates"
@@ -58389,6 +58145,9 @@ msgid "You will receive notifications only for comments in which you were @menti
 msgstr ""
 
 msgid "You'll be charged for %{true_up_start}users over license%{true_up_end} on a quarterly or annual basis, depending on the terms of your agreement."
+msgstr ""
+
+msgid "You'll need to use different branch names to get a valid comparison."
 msgstr ""
 
 msgid "You're about to leave GitLab"
@@ -59692,9 +59451,6 @@ msgstr ""
 msgid "failed to revoke token"
 msgstr ""
 
-msgid "features adopted"
-msgstr ""
-
 msgid "file"
 msgid_plural "files"
 msgstr[0] ""
@@ -60650,6 +60406,9 @@ msgid "password"
 msgstr ""
 
 msgid "pending comment"
+msgstr ""
+
+msgid "pending deletion"
 msgstr ""
 
 msgid "personal access token"

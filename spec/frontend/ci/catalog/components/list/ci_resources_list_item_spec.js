@@ -100,7 +100,7 @@ describe('CiResourcesListItem', () => {
   describe('components', () => {
     describe('when there are no components', () => {
       beforeEach(() => {
-        createComponent({ props: { resource: { ...resource, versions: null } } });
+        createComponent({ props: { resource: { ...resource, latestVersion: null } } });
       });
 
       it('does not render the component names', () => {
@@ -110,7 +110,9 @@ describe('CiResourcesListItem', () => {
 
     describe('when there are components', () => {
       beforeEach(() => {
-        createComponent();
+        createComponent({
+          props: { resource: { ...resource, latestVersion: { ...componentList, ...release } } },
+        });
       });
 
       it('renders the component name template', () => {
@@ -127,7 +129,7 @@ describe('CiResourcesListItem', () => {
   describe('release time', () => {
     describe('when there is no release data', () => {
       beforeEach(() => {
-        createComponent({ props: { resource: { ...resource, versions: null } } });
+        createComponent({ props: { resource: { ...resource, latestVersion: null } } });
       });
 
       it('does not render the release', () => {
@@ -142,7 +144,7 @@ describe('CiResourcesListItem', () => {
 
     describe('when there is release data', () => {
       beforeEach(() => {
-        createComponent();
+        createComponent({ props: { resource: { ...resource, latestVersion: { ...release } } } });
       });
 
       it('renders the user link', () => {

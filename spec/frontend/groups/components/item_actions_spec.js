@@ -1,8 +1,3 @@
-import {
-  GlDisclosureDropdown,
-  GlDisclosureDropdownGroup,
-  GlDisclosureDropdownItem,
-} from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import ItemActions from '~/groups/components/item_actions.vue';
 import eventHub from '~/groups/event_hub';
@@ -20,18 +15,13 @@ describe('ItemActions', () => {
   const createComponent = (props = {}) => {
     wrapper = shallowMountExtended(ItemActions, {
       propsData: { ...defaultProps, ...props },
-      stubs: {
-        GlDisclosureDropdownItem,
-      },
     });
   };
 
-  const findDropdown = () => wrapper.findComponent(GlDisclosureDropdown);
-  const findDropdownItem = (testid) => findDropdown().find(`[data-testid=${testid}]`);
-  const findEditGroupBtn = () => findDropdownItem(`edit-group-${mockParentGroupItem.id}-btn`);
-  const findLeaveGroupBtn = () => findDropdownItem(`leave-group-${mockParentGroupItem.id}-btn`);
-  const findRemoveGroupBtn = () => findDropdownItem(`remove-group-${mockParentGroupItem.id}-btn`);
-  const findDropdownGroup = () => wrapper.findComponent(GlDisclosureDropdownGroup);
+  const findEditGroupBtn = () => wrapper.findByTestId(`edit-group-${mockParentGroupItem.id}-btn`);
+  const findLeaveGroupBtn = () => wrapper.findByTestId(`leave-group-${mockParentGroupItem.id}-btn`);
+  const findRemoveGroupBtn = () =>
+    wrapper.findByTestId(`remove-group-${mockParentGroupItem.id}-btn`);
 
   describe('template', () => {
     let group;
@@ -66,15 +56,15 @@ describe('ItemActions', () => {
       );
     });
 
-    it('emits `showLeaveGroupModal` event in the event hub', async () => {
+    it('emits `showLeaveGroupModal` event in the event hub', () => {
       jest.spyOn(eventHub, '$emit');
-      await findLeaveGroupBtn().trigger('click');
+      findLeaveGroupBtn().vm.$emit('click', { stopPropagation: () => {} });
 
       expect(eventHub.$emit).toHaveBeenCalledWith('showLeaveGroupModal', group, parentGroup);
     });
   });
 
-  it('emits `showLeaveGroupModal` event with the correct prefix if `action` prop is passed', async () => {
+  it('emits `showLeaveGroupModal` event with the correct prefix if `action` prop is passed', () => {
     const group = {
       ...mockParentGroupItem,
       canEdit: true,
@@ -85,7 +75,7 @@ describe('ItemActions', () => {
       action: 'test',
     });
     jest.spyOn(eventHub, '$emit');
-    await findLeaveGroupBtn().trigger('click');
+    findLeaveGroupBtn().vm.$emit('click', { stopPropagation: () => {} });
 
     expect(eventHub.$emit).toHaveBeenCalledWith('testshowLeaveGroupModal', group, parentGroup);
   });
@@ -121,17 +111,5 @@ describe('ItemActions', () => {
     });
 
     expect(findRemoveGroupBtn().exists()).toBe(false);
-  });
-
-  it('does not render dangerous actions group', () => {
-    createComponent({
-      group: {
-        ...mockParentGroupItem,
-        canLeave: false,
-        canDelete: false,
-      },
-    });
-
-    expect(findDropdownGroup().exists()).toBe(false);
   });
 });

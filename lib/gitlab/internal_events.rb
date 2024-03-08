@@ -12,16 +12,13 @@ module Gitlab
       property: [String],
       value: [Integer, Float]
     }.freeze
-    DEFAULT_ADDITIONAL_PROPERTIES = {}.freeze
 
     class << self
       include Gitlab::Tracking::Helpers
       include Gitlab::Utils::StrongMemoize
       include Gitlab::UsageDataCounters::RedisCounter
 
-      def track_event(
-        event_name, category: nil, send_snowplow_event: true,
-        additional_properties: DEFAULT_ADDITIONAL_PROPERTIES, **kwargs)
+      def track_event(event_name, category: nil, send_snowplow_event: true, additional_properties: {}, **kwargs)
         raise UnknownEventError, "Unknown event: #{event_name}" unless EventDefinitions.known_event?(event_name)
 
         validate_properties!(additional_properties, kwargs)
@@ -35,7 +32,7 @@ module Gitlab
 
         trigger_snowplow_event(event_name, category, additional_properties, kwargs) if send_snowplow_event
 
-        if Feature.enabled?(:internal_events_for_product_analytics) && send_snowplow_event
+        if Feature.enabled?(:internal_events_for_product_analytics)
           send_application_instrumentation_event(event_name, additional_properties, kwargs)
         end
       rescue StandardError => e

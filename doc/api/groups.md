@@ -127,15 +127,12 @@ GET /groups?statistics=true
       "snippets_size": 50,
       "uploads_size": 0
     },
-    "wiki_access_level": "private",
-    "duo_features_enabled": true,
-    "lock_duo_features_enabled": false,
+    "wiki_access_level": "private"
   }
 ]
 ```
 
-Users of [GitLab Premium or Ultimate](https://about.gitlab.com/pricing/) also see the `wiki_access_level`,
-`duo_features_enabled`, and `lock_duo_features_enabled` attributes.
+Users of [GitLab Premium or Ultimate](https://about.gitlab.com/pricing/) also see the `wiki_access_level` attribute.
 
 You can search for groups by name or path, see below.
 
@@ -208,8 +205,7 @@ GET /groups/:id/subgroups
 ]
 ```
 
-Users of [GitLab Premium or Ultimate](https://about.gitlab.com/pricing/) also see the `wiki_access_level`,
-`duo_features_enabled`, and `lock_duo_features_enabled` attributes.
+Users of [GitLab Premium or Ultimate](https://about.gitlab.com/pricing/) also see the `wiki_access_level` attribute.
 
 ## List a group's descendant groups
 
@@ -296,8 +292,7 @@ GET /groups/:id/descendant_groups
 ]
 ```
 
-Users of [GitLab Premium or Ultimate](https://about.gitlab.com/pricing/) also see the `wiki_access_level`,
-`duo_features_enabled`, and `lock_duo_features_enabled` attributes.
+Users of [GitLab Premium or Ultimate](https://about.gitlab.com/pricing/) also see the `wiki_access_level` attribute.
 
 ## List a group's projects
 
@@ -740,8 +735,6 @@ Users of [GitLab Premium or Ultimate](https://about.gitlab.com/pricing/) also se
 - `marked_for_deletion_on`
 - `membership_lock`
 - `wiki_access_level`
-- `duo_features_enabled`
-- `lock_duo_features_enabled`
 
 Additional response attributes:
 
@@ -754,8 +747,6 @@ Additional response attributes:
   "marked_for_deletion_on": "2020-04-03",
   "membership_lock": false,
   "wiki_access_level": "disabled",
-  "duo_features_enabled": true,
-  "lock_duo_features_enabled": false,
   ...
 }
 ```
@@ -1051,8 +1042,6 @@ PUT /groups/:id
 | `wiki_access_level`                                     | string  | no       | The wiki access level. Can be `disabled`, `private`, or `enabled`. Premium and Ultimate only.|
 | `math_rendering_limits_enabled`                         | boolean | no       | Indicates if math rendering limits are used for this group.|
 | `lock_math_rendering_limits_enabled`                    | boolean | no       | Indicates if math rendering limits are locked for all descendent groups.|
-| `duo_features_enabled`                                  | boolean | no       | Indicates whether GitLab Duo features are enabled for this group. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/144931) in GitLab 16.10. Self-managed, Premium and Ultimate only. |
-| `lock_duo_features_enabled`                             | boolean | no       | Indicates whether the GitLab Duo features enabled setting is enforced for all subgroups. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/144931) in GitLab 16.10. Self-managed, Premium and Ultimate only. |
 
 NOTE:
 The `projects` and `shared_projects` attributes in the response are deprecated and [scheduled for removal in API v5](https://gitlab.com/gitlab-org/gitlab/-/issues/213797).
@@ -1139,8 +1128,7 @@ Example response:
 
 The `prevent_sharing_groups_outside_hierarchy` attribute is present in the response only for top-level groups.
 
-Users of [GitLab Premium or Ultimate](https://about.gitlab.com/pricing/) also see the `wiki_access_level`,
-`duo_features_enabled`, and`lock_duo_features_enabled` attributes.
+Users of [GitLab Premium or Ultimate](https://about.gitlab.com/pricing/) also see the `wiki_access_level` attribute.
 
 ### Disable the results limit
 
@@ -1591,8 +1579,7 @@ GET /groups/:id/hooks/:hook_id
   "disabled_until": null,
   "url_variables": [ ],
   "created_at": "2012-10-12T17:04:47Z",
-  "resource_access_token_events": true,
-  "custom_webhook_template": "{\"event\":\"{{object_kind}}\"}"
+  "resource_access_token_events": true
 }
 ```
 
@@ -1625,7 +1612,6 @@ POST /groups/:id/hooks
 | `enable_ssl_verification`    | boolean        | no       | Do SSL verification when triggering the hook |
 | `token`                      | string         | no       | Secret token to validate received payloads; not returned in the response |
 | `resource_access_token_events` | boolean         | no       | Trigger hook on project access token expiry events. |
-| `custom_webhook_template`    | string         | No       | Custom webhook template for the hook. |
 
 ### Edit group hook
 
@@ -1658,7 +1644,6 @@ PUT /groups/:id/hooks/:hook_id
 | `service_access_tokens_expiration_enforced` | boolean | no | Require service account access tokens to have an expiration date. |
 | `token`                      | string         | no       | Secret token to validate received payloads. Not returned in the response. When you change the webhook URL, the secret token is reset and not retained. |
 | `resource_access_token_events` | boolean      | no       | Trigger hook on project access token expiry events. |
-| `custom_webhook_template`    | string         | No       | Custom webhook template for the hook. |
 
 ### Delete group hook
 

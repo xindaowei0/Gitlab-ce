@@ -175,10 +175,9 @@ export default {
 <template>
   <gl-button
     v-gl-tooltip.hover
-    :disabled="isLoading"
+    :loading="isLoading"
     :title="buttonLabel"
     category="secondary"
-    class="btn-icon"
     :aria-label="buttonLabel"
     @click="onToggle"
   >

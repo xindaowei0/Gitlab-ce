@@ -78,7 +78,7 @@ To add a new tool:
 
 1. Test and iterate on the prompt using RSpec tests that make real requests to the large language model.
     - Prompts require trial and error, the non-deterministic nature of working with LLM can be surprising.
-    - Anthropic provides good [guide](https://docs.anthropic.com/claude/docs/intro-to-prompting) on working on prompts.
+    - Anthropic provides good [guide](https://docs.anthropic.com/claude/docs/introduction-to-prompt-design) on working on prompts.
     - GitLab [guide](prompts.md) on working with prompts.
 
 1. Implement code in the tool to parse the response from the large language model and return it to the zero-shot agent.
@@ -275,8 +275,9 @@ and the analysis is tracked as a Snowplow event.
 The analysis can contain any of the attributes defined in the latest [iglu schema](https://gitlab.com/gitlab-org/iglu/-/blob/master/public/schemas/com.gitlab/ai_question_category/jsonschema).
 
 - All possible "category" and "detailed_category" are listed [here](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/gitlab/llm/fixtures/categories.xml).
-- The following is yet to be implemented:
+- The following are yet to be implemented:
   - "is_proper_sentence"
+  - "asked_on_the_same_page"
 - The following are deprecated:
   - "number_of_questions_in_history"
   - "length_of_questions_in_history"

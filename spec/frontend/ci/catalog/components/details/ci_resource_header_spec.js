@@ -68,7 +68,7 @@ describe('CiResourceHeader', () => {
         isLoadingSharedData: false,
         openIssuesCount: defaultProps.openIssuesCount,
         openMergeRequestsCount: defaultProps.openMergeRequestsCount,
-        latestVersion: resource.versions.nodes[0],
+        latestVersion: resource.latestVersion,
         webPath: resource.webPath,
       });
     });
@@ -77,7 +77,7 @@ describe('CiResourceHeader', () => {
   describe('Version badge', () => {
     describe('without a version', () => {
       beforeEach(() => {
-        createComponent({ props: { resource: { ...resource, versions: null } } });
+        createComponent({ props: { resource: { ...resource, latestVersion: null } } });
       });
 
       it('does not render', () => {

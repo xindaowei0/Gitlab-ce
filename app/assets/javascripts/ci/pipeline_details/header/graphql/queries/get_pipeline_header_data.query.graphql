@@ -35,7 +35,6 @@ query getPipelineHeaderData($fullPath: ID!, $iid: ID!) {
       }
       commit {
         id
-        sha
         shortId
         title
         webPath

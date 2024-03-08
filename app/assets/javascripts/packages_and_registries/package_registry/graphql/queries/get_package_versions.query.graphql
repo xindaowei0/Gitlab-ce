@@ -12,6 +12,7 @@ query getPackageVersions(
       nodes {
         id
         name
+        canDestroy
         createdAt
         packageType
         version
@@ -24,9 +25,6 @@ query getPackageVersions(
             id
             name
           }
-        }
-        userPermissions {
-          destroyPackage
         }
       }
       pageInfo {

@@ -27,7 +27,7 @@ module Referable
   # reference of child objects (e.g. projects are the base of
   # issues), but it is formatted differently, then you may wish
   # to override this method.
-  def to_reference_base(from = nil, full:, absolute_path: false)
+  def to_reference_base(from = nil, full:)
     to_reference(from, full: full)
   end
 
