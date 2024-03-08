@@ -21,7 +21,7 @@ module QA
         end
 
         def click_new_group
-          click_element('new-group-button')
+          click_link "New group"
         end
       end
     end
