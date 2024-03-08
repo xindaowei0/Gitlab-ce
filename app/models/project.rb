@@ -1001,7 +1001,6 @@ class Project < ApplicationRecord
     def reference_pattern
       %r{
         (?<!#{Gitlab::PathRegex::PATH_START_CHAR})
-        (?<absolute_path>/)?
         ((?<namespace>#{Gitlab::PathRegex::FULL_NAMESPACE_FORMAT_REGEX})/)?
         (?<project>#{Gitlab::PathRegex::PROJECT_PATH_FORMAT_REGEX})
       }xo
@@ -1658,9 +1657,9 @@ class Project < ApplicationRecord
   end
 
   # `from` argument can be a Namespace or Project.
-  def to_reference_base(from = nil, full: false, absolute_path: false)
+  def to_reference_base(from = nil, full: false)
     if full || cross_namespace_reference?(from)
-      absolute_path ? "/#{full_path}" : full_path
+      full_path
     elsif cross_project_reference?(from)
       path
     end

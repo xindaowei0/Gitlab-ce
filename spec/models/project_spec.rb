@@ -1418,14 +1418,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         end
       end
 
-      context 'when absolute_path is true' do
-        it 'returns complete path to the project with leading slash', :aggregate_failures do
-          be_full_path = eq('/sample-namespace/sample-project')
-
-          expect(project.to_reference_base(full: true, absolute_path: true)).to be_full_path
-        end
-      end
-
       context 'when same project argument' do
         it 'returns nil' do
           expect(project.to_reference_base(project)).to be_nil
@@ -1497,26 +1489,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         it 'returns name of the project' do
           expect(project.to_human_reference(another_project)).to eq 'Sample project'
         end
-      end
-    end
-
-    describe '#reference_pattern' do
-      it 'matches a normal reference' do
-        reference = project.to_reference
-        match = reference.match(described_class.reference_pattern)
-
-        expect(match[:namespace]).to eq project.namespace.full_path
-        expect(match[:project]).to eq project.path
-        expect(match[:absolute_path]).to eq nil
-      end
-
-      it 'matches an absolute reference' do
-        reference = "/#{project.to_reference}"
-        match = reference.match(described_class.reference_pattern)
-
-        expect(match[:namespace]).to eq project.namespace.full_path
-        expect(match[:project]).to eq project.path
-        expect(match[:absolute_path]).to eq '/'
       end
     end
   end

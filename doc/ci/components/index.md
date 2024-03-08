@@ -92,7 +92,7 @@ You should also:
 - Configure the project's `.gitlab-ci.yml` to [test the components](#test-the-component)
   and [release new versions](#publish-a-new-release).
 - Add a `LICENSE.md` file with a license of your choice that covers the usage of your component.
-  For example the [MIT](https://opensource.org/license/mit) or [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0#apply)
+  For example the [MIT](https://opensource.org/license/mit/) or [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0#apply)
   open source licenses.
 
 For example:
@@ -292,19 +292,6 @@ To publish the component project in the catalog again, you need to [publish a ne
 ## Best practices
 
 This section describes some best practices for creating high quality component projects.
-
-### Manage dependencies
-
-While it's possible for a component to use other components in turn, make sure to carefully select the dependencies. To manage dependencies, you should:
-
-- Keep dependencies to a minimum. A small amount of duplication is usually better than having dependencies.
-- Rely on local dependencies whenever possible. For example, using [`include:local`](../../ci/yaml/index.md#includelocal) is a good way
-  to ensure the same Git SHA is used across multiple files.
-- When depending on components from other projects, pin their version to a release from the catalog rather than using moving target
-  versions such as `~latest` or a Git reference. Using a release or Git SHA guarantees that you are fetching the same revision
-  all the time and that consumers of your component get consistent behavior.
-- Update your dependencies regularly by pinning them to newer releases. Then publish a new release of your components with updated
-  dependencies.
 
 ### Write a clear `README.md`
 

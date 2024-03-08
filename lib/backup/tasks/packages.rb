@@ -9,11 +9,13 @@ module Backup
 
       def destination_path = 'packages.tar.gz'
 
-      private
-
       def target
-        @target ||= ::Backup::Targets::Files.new(progress, storage_path, options: options, excludes: ['tmp'])
+        excludes = ['tmp']
+
+        ::Backup::Targets::Files.new(progress, storage_path, options: options, excludes: excludes)
       end
+
+      private
 
       def storage_path
         Settings.packages.storage_path

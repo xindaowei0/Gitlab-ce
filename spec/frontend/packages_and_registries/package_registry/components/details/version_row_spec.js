@@ -94,9 +94,7 @@ describe('VersionRow', () => {
 
   describe('left action template', () => {
     it('does not render checkbox if not permitted', () => {
-      createComponent({
-        packageEntity: { ...packageVersion, userPermissions: { destroyPackage: false } },
-      });
+      createComponent({ packageEntity: { ...packageVersion, canDestroy: false } });
 
       expect(findBulkDeleteAction().exists()).toBe(false);
     });
@@ -126,9 +124,7 @@ describe('VersionRow', () => {
 
   describe('delete button', () => {
     it('does not exist when package cannot be destroyed', () => {
-      createComponent({
-        packageEntity: { ...packageVersion, userPermissions: { destroyPackage: false } },
-      });
+      createComponent({ packageEntity: { ...packageVersion, canDestroy: false } });
 
       expect(findDeleteDropdownItem().exists()).toBe(false);
     });
