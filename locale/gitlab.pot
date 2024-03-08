@@ -30803,6 +30803,9 @@ msgstr ""
 msgid "MemberRole|Add new role"
 msgstr ""
 
+msgid "MemberRole|Are you sure you want to delete this custom role? Before you delete this custom role, make sure no group member has this role."
+msgstr ""
+
 msgid "MemberRole|Are you sure you want to delete this role?"
 msgstr ""
 
@@ -30836,6 +30839,9 @@ msgstr ""
 msgid "MemberRole|Custom roles"
 msgstr ""
 
+msgid "MemberRole|Delete custom role?"
+msgstr ""
+
 msgid "MemberRole|Delete role"
 msgstr ""
 
@@ -30858,6 +30864,9 @@ msgid "MemberRole|Failed to delete role."
 msgstr ""
 
 msgid "MemberRole|Failed to delete role. %{error}"
+msgstr ""
+
+msgid "MemberRole|Failed to delete role. %{reason}"
 msgstr ""
 
 msgid "MemberRole|Failed to fetch roles."
