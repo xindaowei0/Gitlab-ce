@@ -2700,18 +2700,6 @@ msgstr ""
 msgid "Achievements|%{namespace_link} awarded you the %{bold_start}%{achievement_name}%{bold_end} achievement!"
 msgstr ""
 
-msgid "Achievements|Achievement description cannot be longer than %{length} characters."
-msgstr ""
-
-msgid "Achievements|Achievement has been added."
-msgstr ""
-
-msgid "Achievements|Achievement name cannot be longer than %{length} characters."
-msgstr ""
-
-msgid "Achievements|Achievement name is required."
-msgstr ""
-
 msgid "Achievements|Achievements"
 msgstr ""
 
@@ -2719,15 +2707,6 @@ msgid "Achievements|Awarded %{timeAgo} by %{namespace}"
 msgstr ""
 
 msgid "Achievements|Awarded %{timeAgo} by a private namespace"
-msgstr ""
-
-msgid "Achievements|Description"
-msgstr ""
-
-msgid "Achievements|Name"
-msgstr ""
-
-msgid "Achievements|New achievement"
 msgstr ""
 
 msgid "Achievements|There are currently no achievements."
@@ -4435,9 +4414,6 @@ msgid "Admin|View pending user approvals"
 msgstr ""
 
 msgid "Admin|Your instance has reached its user cap"
-msgstr ""
-
-msgid "Adopted"
 msgstr ""
 
 msgid "Advanced"
@@ -6388,9 +6364,6 @@ msgid "ApprovalRule|Previously existing"
 msgstr ""
 
 msgid "ApprovalRule|Reduce your time to merge."
-msgstr ""
-
-msgid "ApprovalRule|Required number of approvals"
 msgstr ""
 
 msgid "ApprovalRule|Resolved"
@@ -12191,9 +12164,6 @@ msgstr ""
 msgid "ClusterIntegration|Your cluster API is unreachable. Please ensure your API URL is correct."
 msgstr ""
 
-msgid "ClusterIntegration|Your project doesn't have any GitLab agents"
-msgstr ""
-
 msgid "ClusterIntegration|sign up"
 msgstr ""
 
@@ -16972,9 +16942,6 @@ msgstr ""
 msgid "Dependencies|Error exporting the dependency list. Please reload the page."
 msgstr ""
 
-msgid "Dependencies|Export as CSV"
-msgstr ""
-
 msgid "Dependencies|Export as JSON"
 msgstr ""
 
@@ -17803,9 +17770,6 @@ msgstr ""
 msgid "DesignManagement|Go to previous design"
 msgstr ""
 
-msgid "DesignManagement|Hide comments"
-msgstr ""
-
 msgid "DesignManagement|None"
 msgstr ""
 
@@ -17825,9 +17789,6 @@ msgid "DesignManagement|Save comment"
 msgstr ""
 
 msgid "DesignManagement|Select all"
-msgstr ""
-
-msgid "DesignManagement|Show comments"
 msgstr ""
 
 msgid "DesignManagement|Some of the designs you tried uploading did not change: %{skippedFiles} and %{moreCount} more."
@@ -18824,9 +18785,6 @@ msgstr ""
 msgid "Edit application"
 msgstr ""
 
-msgid "Edit approval rule"
-msgstr ""
-
 msgid "Edit audio description"
 msgstr ""
 
@@ -19589,12 +19547,6 @@ msgstr ""
 msgid "Environments|Create an environment"
 msgstr ""
 
-msgid "Environments|Dashboard is up to date"
-msgstr ""
-
-msgid "Environments|Dashboard synced"
-msgstr ""
-
 msgid "Environments|Delete"
 msgstr ""
 
@@ -19700,12 +19652,6 @@ msgstr ""
 msgid "Environments|Re-deploy to environment"
 msgstr ""
 
-msgid "Environments|Refresh dashboard"
-msgstr ""
-
-msgid "Environments|Refresh to sync new data"
-msgstr ""
-
 msgid "Environments|Rollback environment"
 msgstr ""
 
@@ -19767,12 +19713,6 @@ msgid "Environments|Upcoming deployment"
 msgstr ""
 
 msgid "Environments|Updated"
-msgstr ""
-
-msgid "Environments|Updating"
-msgstr ""
-
-msgid "Environments|Updating dashboard"
 msgstr ""
 
 msgid "Environments|by %{avatar}"
@@ -21790,6 +21730,9 @@ msgid "For more information, see the File Hooks documentation."
 msgstr ""
 
 msgid "For the GitLab Team to keep your subscription data up to date, this is a reminder to report your license usage on a monthly basis, or at the cadence set in your agreement with GitLab. This allows us to simplify the billing process for overages and renewals. To report your usage data, export your license usage file and email it to %{renewal_service_email}. If you need an updated license, GitLab will send the license to the email address registered in the %{customers_dot}, and you can upload this license to your instance."
+msgstr ""
+
+msgid "For this, you will need:"
 msgstr ""
 
 msgid "Forbidden"
@@ -31089,9 +31032,6 @@ msgstr ""
 msgid "Members|Filter members"
 msgstr ""
 
-msgid "Members|Indirect"
-msgstr ""
-
 msgid "Members|Inherited"
 msgstr ""
 
@@ -31120,9 +31060,6 @@ msgid "Members|Revert to LDAP synced settings"
 msgstr ""
 
 msgid "Members|Reverted to LDAP group sync settings."
-msgstr ""
-
-msgid "Members|Role change request was sent to the administrator."
 msgstr ""
 
 msgid "Members|Role updated successfully."
@@ -33559,9 +33496,6 @@ msgstr ""
 msgid "Normal view"
 msgstr ""
 
-msgid "Not adopted"
-msgstr ""
-
 msgid "Not all browsers support WebAuthn. Therefore, we require that you set up a two-factor authentication app first. That way you'll always be able to sign in, even from an unsupported browser."
 msgstr ""
 
@@ -35116,9 +35050,6 @@ msgstr ""
 msgid "Organization|An error occurred creating an organization. Please try again."
 msgstr ""
 
-msgid "Organization|An error occurred deleting the group. Please refresh the page to try again."
-msgstr ""
-
 msgid "Organization|An error occurred deleting the project. Please refresh the page to try again."
 msgstr ""
 
@@ -36289,6 +36220,9 @@ msgid "Peer review by"
 msgstr ""
 
 msgid "Pending"
+msgstr ""
+
+msgid "Pending Deletion"
 msgstr ""
 
 msgid "Pending comments"
@@ -37653,6 +37587,9 @@ msgstr ""
 msgid "Please note that this application is not provided by GitLab and you should verify its authenticity before allowing access."
 msgstr ""
 
+msgid "Please note:"
+msgstr ""
+
 msgid "Please provide a name"
 msgstr ""
 
@@ -38166,6 +38103,9 @@ msgstr ""
 msgid "ProductAnalytics|3. Initiate the tracking"
 msgstr ""
 
+msgid "ProductAnalytics|A deployed instance of the analytics-stack project."
+msgstr ""
+
 msgid "ProductAnalytics|Add another dimension"
 msgstr ""
 
@@ -38217,6 +38157,9 @@ msgstr ""
 msgid "ProductAnalytics|Back to dashboards"
 msgstr ""
 
+msgid "ProductAnalytics|Collector host"
+msgstr ""
+
 msgid "ProductAnalytics|Compares all events against each other"
 msgstr ""
 
@@ -38232,7 +38175,13 @@ msgstr ""
 msgid "ProductAnalytics|Compares page views of all pages against each other"
 msgstr ""
 
+msgid "ProductAnalytics|Connect your own provider"
+msgstr ""
+
 msgid "ProductAnalytics|Creating your product analytics instance..."
+msgstr ""
+
+msgid "ProductAnalytics|Cube API URL"
 msgstr ""
 
 msgid "ProductAnalytics|Cube API key"
@@ -38268,6 +38217,12 @@ msgstr ""
 msgid "ProductAnalytics|Get started with product analytics"
 msgstr ""
 
+msgid "ProductAnalytics|GitLab-managed provider"
+msgstr ""
+
+msgid "ProductAnalytics|Go to analytics settings"
+msgstr ""
+
 msgid "ProductAnalytics|Help us improve Product Analytics Dashboards by sharing your experience."
 msgstr ""
 
@@ -38275,6 +38230,9 @@ msgid "ProductAnalytics|How many sessions a user has"
 msgstr ""
 
 msgid "ProductAnalytics|How often users returned compared to all sessions"
+msgstr ""
+
+msgid "ProductAnalytics|I agree to event collection and processing in this region."
 msgstr ""
 
 msgid "ProductAnalytics|Instrument your application"
@@ -38290,6 +38248,9 @@ msgid "ProductAnalytics|Link Click Events"
 msgstr ""
 
 msgid "ProductAnalytics|Loading instance"
+msgstr ""
+
+msgid "ProductAnalytics|Manage your own analytics provider to process, store and query analytics data."
 msgstr ""
 
 msgid "ProductAnalytics|Measure All tracked Events"
@@ -38331,6 +38292,9 @@ msgstr ""
 msgid "ProductAnalytics|Previous month"
 msgstr ""
 
+msgid "ProductAnalytics|Process, store and query analytics events data on GitLab managed infrastructure."
+msgstr ""
+
 msgid "ProductAnalytics|Product Analytics"
 msgstr ""
 
@@ -38346,6 +38310,9 @@ msgstr ""
 msgid "ProductAnalytics|Projects (%{maxProjects} of %{totalProjects} shown)"
 msgstr ""
 
+msgid "ProductAnalytics|Reset existing project provider settings"
+msgstr ""
+
 msgid "ProductAnalytics|Returning Users"
 msgstr ""
 
@@ -38358,10 +38325,16 @@ msgstr ""
 msgid "ProductAnalytics|SDK host"
 msgstr ""
 
+msgid "ProductAnalytics|Self-managed provider"
+msgstr ""
+
 msgid "ProductAnalytics|Sessions"
 msgstr ""
 
 msgid "ProductAnalytics|Set up Product Analytics to track how your product is performing. Combine it with your GitLab data to better understand where you can improve your product and development processes."
+msgstr ""
+
+msgid "ProductAnalytics|Set up Product Analytics to track how your product is performing. Combine it with your GitLab data to better understand where you can improve your product and development processes. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
 msgid "ProductAnalytics|Set up product analytics"
@@ -38382,7 +38355,13 @@ msgstr ""
 msgid "ProductAnalytics|Tell us what you think!"
 msgstr ""
 
+msgid "ProductAnalytics|The Product Analytics Beta on GitLab.com is only offered in the Google Cloud Platform zone %{zoneStart}us-central-1%{zoneEnd}."
+msgstr ""
+
 msgid "ProductAnalytics|The connection string for your Snowplow configurator instance."
+msgstr ""
+
+msgid "ProductAnalytics|The following provider settings will be used:"
 msgstr ""
 
 msgid "ProductAnalytics|The receiver of tracking events"
@@ -38391,13 +38370,22 @@ msgstr ""
 msgid "ProductAnalytics|The sender of tracking events"
 msgstr ""
 
+msgid "ProductAnalytics|This feature is in beta, and will require purchasing a quota of events which may be received each billing period."
+msgstr ""
+
 msgid "ProductAnalytics|This group has no projects with product analytics onboarded in the current period."
 msgstr ""
 
 msgid "ProductAnalytics|This might take a while, feel free to navigate away from this page and come back later."
 msgstr ""
 
+msgid "ProductAnalytics|This project currently has provider configuration. To connect to a GitLab-managed provider, you'll be redirected to the %{analyticsSettingsLink} page, where you should remove the current configuration."
+msgstr ""
+
 msgid "ProductAnalytics|This table excludes projects that do not have product analytics onboarded."
+msgstr ""
+
+msgid "ProductAnalytics|To connect your own provider, you'll be redirected to the %{analyticsSettingsLink} page, which contains your provider's configuration settings and setup instructions."
 msgstr ""
 
 msgid "ProductAnalytics|To instrument your application, select one of the options below. After an option has been instrumented and data is being collected, this page will progress to the next step."
@@ -38413,6 +38401,9 @@ msgid "ProductAnalytics|Usage by month"
 msgstr ""
 
 msgid "ProductAnalytics|Usage by project"
+msgstr ""
+
+msgid "ProductAnalytics|Use GitLab-managed provider"
 msgstr ""
 
 msgid "ProductAnalytics|Use product analytics"
@@ -38433,6 +38424,9 @@ msgstr ""
 msgid "ProductAnalytics|Using JS module"
 msgstr ""
 
+msgid "ProductAnalytics|Valid project settings"
+msgstr ""
+
 msgid "ProductAnalytics|Waiting for events"
 msgstr ""
 
@@ -38440,6 +38434,12 @@ msgid "ProductAnalytics|What metric do you want to visualize?"
 msgstr ""
 
 msgid "ProductAnalytics|You can instrument your application using a JS module or an HTML script. Follow the instructions below for the option you prefer."
+msgstr ""
+
+msgid "ProductAnalytics|You must agree to event storage & processing in this region to continue."
+msgstr ""
+
+msgid "ProductAnalytics|You should then return to this page and try again."
 msgstr ""
 
 msgid "Productivity"
@@ -46499,6 +46499,9 @@ msgstr ""
 msgid "Select an iteration"
 msgstr ""
 
+msgid "Select an option"
+msgstr ""
+
 msgid "Select assignee"
 msgstr ""
 
@@ -48052,6 +48055,9 @@ msgstr ""
 msgid "Some common domains are not allowed. %{learn_more_link}."
 msgstr ""
 
+msgid "Some members were queued for approval"
+msgstr ""
+
 msgid "Someone edited the %{issuableType} at the same time you did. Review %{linkStart}the %{issuableType}%{linkEnd} and make sure you don't unintentionally overwrite their changes."
 msgstr ""
 
@@ -48437,9 +48443,6 @@ msgid "SortOptions|Recent sign in"
 msgstr ""
 
 msgid "SortOptions|Recently starred"
-msgstr ""
-
-msgid "SortOptions|Relevance"
 msgstr ""
 
 msgid "SortOptions|Size"
@@ -56890,6 +56893,9 @@ msgstr ""
 msgid "WikiEdit|There is already a page with the same title in that path."
 msgstr ""
 
+msgid "WikiEmptyIssueMessage|Suggest wiki improvement"
+msgstr ""
+
 msgid "WikiEmptyIssueMessage|You must be a group member in order to add wiki pages. If you have suggestions for how to improve the wiki for this group, consider opening an issue in the %{issues_link}."
 msgstr ""
 
@@ -59722,9 +59728,6 @@ msgstr ""
 msgid "failed to revoke token"
 msgstr ""
 
-msgid "features adopted"
-msgstr ""
-
 msgid "file"
 msgid_plural "files"
 msgstr[0] ""
@@ -60680,6 +60683,9 @@ msgid "password"
 msgstr ""
 
 msgid "pending comment"
+msgstr ""
+
+msgid "pending deletion"
 msgstr ""
 
 msgid "personal access token"

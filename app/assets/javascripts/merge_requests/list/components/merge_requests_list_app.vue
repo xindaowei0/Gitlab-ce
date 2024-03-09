@@ -12,10 +12,11 @@ import {
   convertToApiParams,
   convertToSearchQuery,
   convertToUrlParams,
-  deriveSortKey,
   getFilterTokens,
   getInitialPageParams,
+  getSortKey,
   getSortOptions,
+  isSortKey,
 } from '~/issues/list/utils';
 import {
   CREATED_DESC,
@@ -24,6 +25,7 @@ import {
   PARAM_PAGE_AFTER,
   PARAM_PAGE_BEFORE,
   PARAM_STATE,
+  UPDATED_DESC,
   urlSortParams,
 } from '~/issues/list/constants';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
@@ -259,12 +261,20 @@ export default {
 
       this.$router.push({ query: this.urlParams });
     },
-    updateData(sort) {
+    updateData(sortValue) {
       const firstPageSize = getParameterByName(PARAM_FIRST_PAGE_SIZE);
       const lastPageSize = getParameterByName(PARAM_LAST_PAGE_SIZE);
       const state = getParameterByName(PARAM_STATE);
 
-      this.filterTokens = getFilterTokens(window.location.search);
+      const defaultSortKey = state === STATUS_CLOSED ? UPDATED_DESC : CREATED_DESC;
+      const dashboardSortKey = getSortKey(sortValue);
+      const graphQLSortKey = isSortKey(sortValue?.toUpperCase()) && sortValue.toUpperCase();
+
+      const sortKey = dashboardSortKey || graphQLSortKey || defaultSortKey;
+
+      const tokens = getFilterTokens(window.location.search);
+      this.filterTokens = tokens;
+
       this.pageParams = getInitialPageParams(
         this.pageSize,
         isPositiveInteger(firstPageSize) ? parseInt(firstPageSize, 10) : undefined,
@@ -272,7 +282,7 @@ export default {
         getParameterByName(PARAM_PAGE_AFTER),
         getParameterByName(PARAM_PAGE_BEFORE),
       );
-      this.sortKey = deriveSortKey({ sort, state });
+      this.sortKey = sortKey;
       this.state = state || STATUS_OPEN;
     },
   },

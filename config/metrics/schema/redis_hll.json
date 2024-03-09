@@ -52,8 +52,8 @@
                 "properties": {
                   "attribute": {
                     "enum": [
-                      "user.id",
-                      "project.id"
+                      "user_id",
+                      "project_id"
                     ]
                   }
                 },

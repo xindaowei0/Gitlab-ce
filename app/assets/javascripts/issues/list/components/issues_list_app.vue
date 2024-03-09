@@ -103,11 +103,12 @@ import {
   convertToApiParams,
   convertToSearchQuery,
   convertToUrlParams,
-  deriveSortKey,
   getFilterTokens,
   getInitialPageParams,
+  getSortKey,
   getSortOptions,
   groupMultiSelectFilterTokens,
+  isSortKey,
   mapWorkItemWidgetsToIssueFields,
   updateUpvotesCount,
 } from '../utils';
@@ -419,7 +420,6 @@ export default {
           fetchLabels: this.fetchLabels,
           fetchLatestLabels: this.glFeatures.frontendCaching ? this.fetchLatestLabels : null,
           recentSuggestionsStorageKey: `${this.fullPath}-issues-recent-tokens-label`,
-          multiSelect: this.glFeatures.groupMultiSelectTokens,
         },
         {
           type: TOKEN_TYPE_TYPE,
@@ -789,16 +789,22 @@ export default {
 
       this.$router.push({ query: this.urlParams });
     },
-    updateData(sort) {
+    updateData(sortValue) {
       const firstPageSize = getParameterByName(PARAM_FIRST_PAGE_SIZE);
       const lastPageSize = getParameterByName(PARAM_LAST_PAGE_SIZE);
       const state = getParameterByName(PARAM_STATE);
 
-      let sortKey = deriveSortKey({ sort, state });
+      const defaultSortKey = state === STATUS_CLOSED ? UPDATED_DESC : CREATED_DESC;
+      const dashboardSortKey = getSortKey(sortValue);
+      const graphQLSortKey = isSortKey(sortValue?.toUpperCase()) && sortValue.toUpperCase();
+
+      // The initial sort is an old enum value when it is saved on the Haml dashboard issues page.
+      // The initial sort is a GraphQL enum value when it is saved on the Vue group/project issues page.
+      let sortKey = dashboardSortKey || graphQLSortKey || defaultSortKey;
 
       if (this.isIssueRepositioningDisabled && sortKey === RELATIVE_POSITION_ASC) {
         this.showIssueRepositioningMessage();
-        sortKey = state === STATUS_CLOSED ? UPDATED_DESC : CREATED_DESC;
+        sortKey = defaultSortKey;
       }
 
       const tokens = getFilterTokens(window.location.search);
