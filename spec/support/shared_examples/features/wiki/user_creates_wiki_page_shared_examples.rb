@@ -12,8 +12,10 @@ RSpec.shared_examples 'User creates wiki page' do
   end
 
   context "when wiki is empty" do
-    before do
+    before do |example|
       visit wiki_path(wiki)
+
+      wait_for_svg_to_be_loaded(example)
 
       click_link "Create your first page"
     end

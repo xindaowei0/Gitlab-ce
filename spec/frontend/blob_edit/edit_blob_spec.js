@@ -99,12 +99,7 @@ describe('Blob Editing', () => {
   describe('file content', () => {
     beforeEach(() => initEditor());
     it('requests raw file content', () => {
-      expect(Api.getRawFile).toHaveBeenCalledWith(
-        projectId,
-        filePath,
-        { ref: 'main' },
-        { responseType: 'text', transformResponse: expect.any(Function) },
-      );
+      expect(Api.getRawFile).toHaveBeenCalledWith(projectId, filePath, { ref: 'main' });
     });
 
     it('creates an editor instance with the raw content', () => {

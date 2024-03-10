@@ -13,7 +13,7 @@ instrumentation_class: AggregatedMetric
 data_source: redis_hll
 options:
   aggregate:
-    attribute: user.id
+    attribute: user_id
   events:
     - users_creating_work_items
     - users_updating_work_item_title

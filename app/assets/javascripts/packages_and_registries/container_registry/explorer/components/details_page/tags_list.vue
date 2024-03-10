@@ -103,7 +103,7 @@ export default {
       return this.containerRepository?.tags?.nodes || [];
     },
     hideBulkDelete() {
-      return !this.containerRepository?.userPermissions.destroyContainerRepository;
+      return !this.containerRepository?.canDelete;
     },
     tagsPageInfo() {
       return this.containerRepository?.tags?.pageInfo;

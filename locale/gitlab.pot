@@ -2700,18 +2700,6 @@ msgstr ""
 msgid "Achievements|%{namespace_link} awarded you the %{bold_start}%{achievement_name}%{bold_end} achievement!"
 msgstr ""
 
-msgid "Achievements|Achievement description cannot be longer than %{length} characters."
-msgstr ""
-
-msgid "Achievements|Achievement has been added."
-msgstr ""
-
-msgid "Achievements|Achievement name cannot be longer than %{length} characters."
-msgstr ""
-
-msgid "Achievements|Achievement name is required."
-msgstr ""
-
 msgid "Achievements|Achievements"
 msgstr ""
 
@@ -2719,15 +2707,6 @@ msgid "Achievements|Awarded %{timeAgo} by %{namespace}"
 msgstr ""
 
 msgid "Achievements|Awarded %{timeAgo} by a private namespace"
-msgstr ""
-
-msgid "Achievements|Description"
-msgstr ""
-
-msgid "Achievements|Name"
-msgstr ""
-
-msgid "Achievements|New achievement"
 msgstr ""
 
 msgid "Achievements|There are currently no achievements."
@@ -4435,9 +4414,6 @@ msgid "Admin|View pending user approvals"
 msgstr ""
 
 msgid "Admin|Your instance has reached its user cap"
-msgstr ""
-
-msgid "Adopted"
 msgstr ""
 
 msgid "Advanced"
@@ -6388,9 +6364,6 @@ msgid "ApprovalRule|Previously existing"
 msgstr ""
 
 msgid "ApprovalRule|Reduce your time to merge."
-msgstr ""
-
-msgid "ApprovalRule|Required number of approvals"
 msgstr ""
 
 msgid "ApprovalRule|Resolved"
@@ -12191,9 +12164,6 @@ msgstr ""
 msgid "ClusterIntegration|Your cluster API is unreachable. Please ensure your API URL is correct."
 msgstr ""
 
-msgid "ClusterIntegration|Your project doesn't have any GitLab agents"
-msgstr ""
-
 msgid "ClusterIntegration|sign up"
 msgstr ""
 
@@ -13479,9 +13449,6 @@ msgid "Confirm your email address"
 msgstr ""
 
 msgid "Confirmation email sent to %{email}"
-msgstr ""
-
-msgid "Confirmation required"
 msgstr ""
 
 msgid "Confirmed at:"
@@ -16972,9 +16939,6 @@ msgstr ""
 msgid "Dependencies|Error exporting the dependency list. Please reload the page."
 msgstr ""
 
-msgid "Dependencies|Export as CSV"
-msgstr ""
-
 msgid "Dependencies|Export as JSON"
 msgstr ""
 
@@ -17803,9 +17767,6 @@ msgstr ""
 msgid "DesignManagement|Go to previous design"
 msgstr ""
 
-msgid "DesignManagement|Hide comments"
-msgstr ""
-
 msgid "DesignManagement|None"
 msgstr ""
 
@@ -17825,9 +17786,6 @@ msgid "DesignManagement|Save comment"
 msgstr ""
 
 msgid "DesignManagement|Select all"
-msgstr ""
-
-msgid "DesignManagement|Show comments"
 msgstr ""
 
 msgid "DesignManagement|Some of the designs you tried uploading did not change: %{skippedFiles} and %{moreCount} more."
@@ -18824,9 +18782,6 @@ msgstr ""
 msgid "Edit application"
 msgstr ""
 
-msgid "Edit approval rule"
-msgstr ""
-
 msgid "Edit audio description"
 msgstr ""
 
@@ -19589,12 +19544,6 @@ msgstr ""
 msgid "Environments|Create an environment"
 msgstr ""
 
-msgid "Environments|Dashboard is up to date"
-msgstr ""
-
-msgid "Environments|Dashboard synced"
-msgstr ""
-
 msgid "Environments|Delete"
 msgstr ""
 
@@ -19700,12 +19649,6 @@ msgstr ""
 msgid "Environments|Re-deploy to environment"
 msgstr ""
 
-msgid "Environments|Refresh dashboard"
-msgstr ""
-
-msgid "Environments|Refresh to sync new data"
-msgstr ""
-
 msgid "Environments|Rollback environment"
 msgstr ""
 
@@ -19767,12 +19710,6 @@ msgid "Environments|Upcoming deployment"
 msgstr ""
 
 msgid "Environments|Updated"
-msgstr ""
-
-msgid "Environments|Updating"
-msgstr ""
-
-msgid "Environments|Updating dashboard"
 msgstr ""
 
 msgid "Environments|by %{avatar}"
@@ -31089,9 +31026,6 @@ msgstr ""
 msgid "Members|Filter members"
 msgstr ""
 
-msgid "Members|Indirect"
-msgstr ""
-
 msgid "Members|Inherited"
 msgstr ""
 
@@ -31120,9 +31054,6 @@ msgid "Members|Revert to LDAP synced settings"
 msgstr ""
 
 msgid "Members|Reverted to LDAP group sync settings."
-msgstr ""
-
-msgid "Members|Role change request was sent to the administrator."
 msgstr ""
 
 msgid "Members|Role updated successfully."
@@ -33559,9 +33490,6 @@ msgstr ""
 msgid "Normal view"
 msgstr ""
 
-msgid "Not adopted"
-msgstr ""
-
 msgid "Not all browsers support WebAuthn. Therefore, we require that you set up a two-factor authentication app first. That way you'll always be able to sign in, even from an unsupported browser."
 msgstr ""
 
@@ -35116,9 +35044,6 @@ msgstr ""
 msgid "Organization|An error occurred creating an organization. Please try again."
 msgstr ""
 
-msgid "Organization|An error occurred deleting the group. Please refresh the page to try again."
-msgstr ""
-
 msgid "Organization|An error occurred deleting the project. Please refresh the page to try again."
 msgstr ""
 
@@ -36289,6 +36214,9 @@ msgid "Peer review by"
 msgstr ""
 
 msgid "Pending"
+msgstr ""
+
+msgid "Pending Deletion"
 msgstr ""
 
 msgid "Pending comments"
@@ -37717,9 +37645,6 @@ msgid "Please try again"
 msgstr ""
 
 msgid "Please try and refresh the page. If the problem persists please contact support."
-msgstr ""
-
-msgid "Please type %{phrase_code} to proceed."
 msgstr ""
 
 msgid "Please use this form to report to the administrator users who create spam issues, comments or behave inappropriately."
@@ -39519,9 +39444,6 @@ msgstr ""
 msgid "ProjectSettings|Combine git tags with release notes, release evidence, and assets to create a release."
 msgstr ""
 
-msgid "ProjectSettings|Commits in earlier merge train pipelines might not get validated with immediately merged commits. "
-msgstr ""
-
 msgid "ProjectSettings|Configure %{link_start}data sources%{link_end} to be used for your dashboards."
 msgstr ""
 
@@ -39699,7 +39621,7 @@ msgstr ""
 msgid "ProjectSettings|Merge requests approved for merge are queued, and pipelines validate the combined results of the source and target branches before merge. %{link_start}What are merge trains?%{link_end}"
 msgstr ""
 
-msgid "ProjectSettings|Merge requests can be set to merge immediately without restarting pipelines for other trains in the queue. "
+msgid "ProjectSettings|Merge requests can be set to merge immediately without interrupting the merge train. Commits in earlier merge train pipelines might not get validated with immediately merged commits."
 msgstr ""
 
 msgid "ProjectSettings|Merge suggestions"
@@ -39874,9 +39796,6 @@ msgid "ProjectSettings|The host of your data collector instance."
 msgstr ""
 
 msgid "ProjectSettings|These checks must pass before merge requests can be merged."
-msgstr ""
-
-msgid "ProjectSettings|This feature is an experiment. When you enable this, you accept the %{link}."
 msgstr ""
 
 msgid "ProjectSettings|This project"
@@ -43346,12 +43265,6 @@ msgstr ""
 msgid "Runners|Machine type"
 msgstr ""
 
-msgid "Runners|Machine type is required."
-msgstr ""
-
-msgid "Runners|Machine type must have the format `family-series-size`. Example: n2d-standard-2"
-msgstr ""
-
 msgid "Runners|Machine type with preset amounts of virtual machines processors (vCPUs) and memory"
 msgstr ""
 
@@ -43485,12 +43398,6 @@ msgstr ""
 msgid "Runners|Project"
 msgstr ""
 
-msgid "Runners|Project ID is required."
-msgstr ""
-
-msgid "Runners|Project ID must be 6 to 30 lowercase letters, digits, or hyphens. It needs to start with a lowercase letter and end with a letter or number."
-msgstr ""
-
 msgid "Runners|Project runners"
 msgstr ""
 
@@ -43507,12 +43414,6 @@ msgid "Runners|Recommended"
 msgstr ""
 
 msgid "Runners|Region"
-msgstr ""
-
-msgid "Runners|Region is required."
-msgstr ""
-
-msgid "Runners|Region must have the correct format. Example: us-central1"
 msgstr ""
 
 msgid "Runners|Register"
@@ -43963,19 +43864,7 @@ msgstr ""
 msgid "Runners|You've created a new runner!"
 msgstr ""
 
-msgid "Runners|You've registered a new runner!"
-msgstr ""
-
-msgid "Runners|Your runner is online and ready to run jobs."
-msgstr ""
-
 msgid "Runners|Zone"
-msgstr ""
-
-msgid "Runners|Zone is required."
-msgstr ""
-
-msgid "Runners|Zone must have the correct format. Example: us-central1-a"
 msgstr ""
 
 msgid "Runners|active"
@@ -45385,9 +45274,6 @@ msgstr ""
 msgid "SecurityOrchestration|Enforce %{linkStart}security policies%{linkEnd} for this project."
 msgstr ""
 
-msgid "SecurityOrchestration|Enforce policy on all groups, subgroups, and projects linked to the security policy project. %{linkStart}How does scoping work?%{linkEnd}"
-msgstr ""
-
 msgid "SecurityOrchestration|Every time a pipeline runs for %{branches}%{branchExceptionsString}"
 msgstr ""
 
@@ -45771,9 +45657,6 @@ msgstr ""
 msgid "SecurityOrchestration|To widen your search, change filters above or select a different security policy project."
 msgstr ""
 
-msgid "SecurityOrchestration|Turn off default mode to edit scope."
-msgstr ""
-
 msgid "SecurityOrchestration|Unlink project"
 msgstr ""
 
@@ -45790,9 +45673,6 @@ msgid "SecurityOrchestration|Use a merge request approval policy to create rules
 msgstr ""
 
 msgid "SecurityOrchestration|Use a scan execution policy to create rules which enforce security scans for particular branches at a certain time. Supported types are SAST, SAST IaC, DAST, Secret detection, Container scanning, and Dependency scanning."
-msgstr ""
-
-msgid "SecurityOrchestration|Use default mode for scoping"
 msgstr ""
 
 msgid "SecurityOrchestration|View policy project"
@@ -48067,6 +47947,9 @@ msgstr ""
 msgid "Some common domains are not allowed. %{learn_more_link}."
 msgstr ""
 
+msgid "Some members were queued for approval"
+msgstr ""
+
 msgid "Someone edited the %{issuableType} at the same time you did. Review %{linkStart}the %{issuableType}%{linkEnd} and make sure you don't unintentionally overwrite their changes."
 msgstr ""
 
@@ -48452,9 +48335,6 @@ msgid "SortOptions|Recent sign in"
 msgstr ""
 
 msgid "SortOptions|Recently starred"
-msgstr ""
-
-msgid "SortOptions|Relevance"
 msgstr ""
 
 msgid "SortOptions|Size"
@@ -52100,9 +51980,6 @@ msgstr ""
 msgid "This user is the author of this %{workItemType}."
 msgstr ""
 
-msgid "This value is not valid."
-msgstr ""
-
 msgid "This vulnerability was automatically resolved because its vulnerability type was disabled in this project or removed from GitLab's default ruleset. For details about SAST rule changes, see https://docs.gitlab.com/ee/user/application_security/sast/rules#important-rule-changes."
 msgstr ""
 
@@ -52659,6 +52536,9 @@ msgid "To pass variables to the triggered pipeline, add %{code_start}variables[V
 msgstr ""
 
 msgid "To personalize your GitLab experience, we'd like to know a bit more about you. We won't share this information with anyone."
+msgstr ""
+
+msgid "To proceed with the transfer, type %{phrase_code}:"
 msgstr ""
 
 msgid "To protect this issue's confidentiality, %{linkStart}fork this project%{linkEnd} and set the fork's visibility to private."
@@ -53231,6 +53111,9 @@ msgid "Training mode"
 msgstr ""
 
 msgid "Transfer"
+msgstr ""
+
+msgid "Transfer group"
 msgstr ""
 
 msgid "Transfer group to another parent group."
@@ -55464,9 +55347,6 @@ msgstr ""
 msgid "ValueStreamAnalytics|View details"
 msgstr ""
 
-msgid "ValueStreamAnalytics|View value stream"
-msgstr ""
-
 msgid "ValueStreamEvent|Items in stage"
 msgstr ""
 
@@ -56908,6 +56788,9 @@ msgstr ""
 msgid "WikiEdit|There is already a page with the same title in that path."
 msgstr ""
 
+msgid "WikiEmptyIssueMessage|Suggest wiki improvement"
+msgstr ""
+
 msgid "WikiEmptyIssueMessage|You must be a group member in order to add wiki pages. If you have suggestions for how to improve the wiki for this group, consider opening an issue in the %{issues_link}."
 msgstr ""
 
@@ -57788,6 +57671,12 @@ msgstr ""
 msgid "You are about to incur additional charges"
 msgstr ""
 
+msgid "You are about to transfer %{codeStart}%{groupName}%{codeEnd} to another namespace. This action changes the %{projectLinkStart}project's path%{projectLinkEnd} and can lead to %{documentationLinkStart}data loss%{documentationLinkEnd}."
+msgstr ""
+
+msgid "You are about to transfer %{code_start}%{project_full_name}%{code_end} to another namespace. This action changes the %{link_to_namespace_change_doc} and can lead to %{link_to_data_loss_doc}."
+msgstr ""
+
 msgid "You are already a member of this %{member_source}."
 msgstr ""
 
@@ -57819,12 +57708,6 @@ msgid "You are going to remove %{group_name}. This will also delete all of its s
 msgstr ""
 
 msgid "You are going to remove the fork relationship from %{project_full_name}. Are you ABSOLUTELY sure?"
-msgstr ""
-
-msgid "You are going to transfer %{group_name} to another namespace. Are you ABSOLUTELY sure?"
-msgstr ""
-
-msgid "You are going to transfer %{project_full_name} to another namespace. Are you ABSOLUTELY sure?"
 msgstr ""
 
 msgid "You are going to turn off the confidentiality. This means %{strongStart}everyone%{strongEnd} will be able to see%{commentText} this %{issuableType}."
@@ -59598,6 +59481,9 @@ msgstr ""
 msgid "data"
 msgstr ""
 
+msgid "data loss"
+msgstr ""
+
 msgid "database"
 msgstr ""
 
@@ -59738,9 +59624,6 @@ msgid "failed to revert associated finding(id=%{finding_id}) to detected"
 msgstr ""
 
 msgid "failed to revoke token"
-msgstr ""
-
-msgid "features adopted"
 msgstr ""
 
 msgid "file"
@@ -60700,6 +60583,9 @@ msgstr ""
 msgid "pending comment"
 msgstr ""
 
+msgid "pending deletion"
+msgstr ""
+
 msgid "personal access token"
 msgstr ""
 
@@ -60762,6 +60648,9 @@ msgid "project name"
 msgstr ""
 
 msgid "project namespace cannot be the parent of another namespace"
+msgstr ""
+
+msgid "project's path"
 msgstr ""
 
 msgid "projects"
