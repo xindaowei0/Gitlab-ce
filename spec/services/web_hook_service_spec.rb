@@ -451,6 +451,35 @@ RSpec.describe WebHookService, :request_store, :clean_gitlab_redis_shared_state,
       end
     end
 
+    context 'when custom_headers are set' do
+      let(:custom_headers) { { testing: 'blub', 'more-testing': 'whoops' } }
+
+      before do
+        stub_full_request(project_hook.url, method: :post)
+        project_hook.custom_headers = custom_headers
+      end
+
+      it 'sends request with custom headers' do
+        service_instance.execute
+
+        expect(WebMock).to have_requested(:post, stubbed_hostname(project_hook.url))
+          .with(headers: headers.merge(custom_headers))
+      end
+
+      context 'when custom_webhook_headers feature flag is disabled' do
+        before do
+          stub_feature_flags(custom_webhook_headers: false)
+        end
+
+        it 'sends request without custom headers' do
+          service_instance.execute
+
+          expect(WebMock).to have_requested(:post, stubbed_hostname(project_hook.url))
+            .with(headers: headers)
+        end
+      end
+    end
+
     it 'handles 200 status code' do
       stub_full_request(project_hook.url, method: :post).to_return(status: 200, body: 'Success')
 

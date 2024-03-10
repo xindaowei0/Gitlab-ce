@@ -56491,6 +56491,9 @@ msgstr ""
 msgid "Webhooks Help"
 msgstr ""
 
+msgid "Webhooks|+ Add another custom header"
+msgstr ""
+
 msgid "Webhooks|+ Mask another portion of URL"
 msgstr ""
 
@@ -56563,6 +56566,9 @@ msgstr ""
 msgid "Webhooks|Confidential issues events"
 msgstr ""
 
+msgid "Webhooks|Custom Headers"
+msgstr ""
+
 msgid "Webhooks|Custom webhook template (optional)"
 msgstr ""
 
@@ -56593,6 +56599,12 @@ msgstr ""
 msgid "Webhooks|Go to webhooks"
 msgstr ""
 
+msgid "Webhooks|Header name"
+msgstr ""
+
+msgid "Webhooks|Header value"
+msgstr ""
+
 msgid "Webhooks|How it looks in the UI"
 msgstr ""
 
@@ -56618,6 +56630,9 @@ msgid "Webhooks|Must match part of URL"
 msgstr ""
 
 msgid "Webhooks|Name (optional)"
+msgstr ""
+
+msgid "Webhooks|No custom headers"
 msgstr ""
 
 msgid "Webhooks|Pipeline events"
@@ -56702,6 +56717,9 @@ msgid "Webhooks|Wildcard pattern"
 msgstr ""
 
 msgid "Webhooks|Wildcards such as %{WILDCARD_CODE_STABLE} or %{WILDCARD_CODE_PRODUCTION} are supported."
+msgstr ""
+
+msgid "Webhooks|With custom headers"
 msgstr ""
 
 msgid "Website"

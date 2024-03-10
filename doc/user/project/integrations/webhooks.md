@@ -106,6 +106,20 @@ You must define the following variables:
 Variable names can contain only lowercase letters (`a-z`), numbers (`0-9`), or underscores (`_`).
 You can define URL variables directly using the REST API.
 
+## Custom headers
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/146702) in GitLab 16.10 [with a flag](../../../administration/feature_flags.md) named `custom_webhook_headers`. Disabled by default.
+
+FLAG:
+On self-managed GitLab, by default this feature is not available. To hide the feature, an administrator can
+[enable the feature flag](../../../administration/feature_flags.md) named `custom_webhook_headers`.
+On GitLab.com and GitLab Dedicated, this feature is not available.
+
+You can set up to 20 custom headers in the webhook configuration. The custom headers are sent as part of the request and can
+be used to provide authentication to external services.
+
+The custom headers are shown in the [recent deliveries](#recently-triggered-webhook-payloads-in-gitlab-settings) with their value redacted.
+
 ## Custom webhook template
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/142738) in GitLab 16.10 [with a flag](../../../administration/feature_flags.md) named `custom_webhook_template`. Enabled by default.
