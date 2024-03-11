@@ -5,7 +5,7 @@ require 'spec_helper'
 RSpec.describe Gitlab::Ci::Jwt, feature_category: :secrets_management do
   let(:namespace) { build_stubbed(:namespace) }
   let(:project) { build_stubbed(:project, namespace: namespace) }
-  let(:user) { build_stubbed(:user) }
+  let_it_be(:user) { create(:user) }
   let(:pipeline) { build_stubbed(:ci_pipeline, ref: 'auto-deploy-2020-03-19') }
   let(:build) do
     build_stubbed(
@@ -18,6 +18,18 @@ RSpec.describe Gitlab::Ci::Jwt, feature_category: :secrets_management do
 
   describe '#payload' do
     subject(:payload) { described_class.new(build, ttl: 30).payload }
+
+    let_it_be(:group_developer) { create(:group) }
+    let_it_be(:group_maintainer) { create(:group) }
+    let_it_be(:group_owner) { create(:group) }
+
+    let(:expected_groups) { [group_developer.full_path, group_maintainer.full_path, group_owner.full_path] }
+
+    before do
+      group_developer.add_member(user, Gitlab::Access::DEVELOPER)
+      group_maintainer.add_member(user, Gitlab::Access::MAINTAINER)
+      group_owner.add_member(user, GroupMember::OWNER)
+    end
 
     it 'has correct values for the standard JWT attributes' do
       freeze_time do
@@ -34,6 +46,7 @@ RSpec.describe Gitlab::Ci::Jwt, feature_category: :secrets_management do
 
     it 'has correct values for the custom attributes' do
       aggregate_failures do
+        expect(payload[:groups_direct]).to match_array(expected_groups)
         expect(payload[:namespace_id]).to eq(namespace.id.to_s)
         expect(payload[:namespace_path]).to eq(namespace.full_path)
         expect(payload[:project_id]).to eq(project.id.to_s)

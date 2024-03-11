@@ -51,6 +51,7 @@ module Gitlab
 
       def custom_claims
         fields = {
+          groups_direct: user&.groups&.map(&:full_path),
           namespace_id: namespace.id.to_s,
           namespace_path: namespace.full_path,
           project_id: project.id.to_s,
