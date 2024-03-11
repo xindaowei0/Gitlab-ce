@@ -164,6 +164,15 @@ stages:
     QA_RECORD_VIDEO: "true"
     QA_REMOTE_GRID: "selenoid:4444"
 
+.ai-gateway-base:
+  extends:
+    - .qa
+    - .failure-videos
+  rules:
+    - !reference [.rules:test:qa, rules]
+    - if: $QA_SUITES =~ /$QA_SCENARIO/
+    - !reference [.rules:test:manual, rules]
+
 # ==========================================
 # Pre stage
 # ==========================================

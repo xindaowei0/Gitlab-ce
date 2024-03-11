@@ -571,16 +571,22 @@ importers:
     - if: $QA_SUITES =~ /Test::Integration::Import/
     - !reference [.rules:test:manual, rules]
 
+# ========== ai-gateway ===========
+
 ai-gateway:
   extends:
-    - .qa
-    - .failure-videos
+    - .ai-gateway-base
   variables:
     QA_SCENARIO: Test::Integration::AiGateway
-  rules:
-    - !reference [.rules:test:qa, rules]
-    - if: $QA_SUITES =~ /Test::Integration::AiGateway/
-    - !reference [.rules:test:manual, rules]
+
+ai-gateway-no-license:
+  extends:
+    - .ai-gateway-base
+  variables:
+    QA_SCENARIO: Test::Integration::AiGatewayNoLicense
+  before_script:
+    - unset QA_EE_LICENSE
+    - !reference [.ai-gateway-base, before_script]
 
 # ------------------------------------------
 # Update jobs
