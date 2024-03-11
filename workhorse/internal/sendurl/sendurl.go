@@ -33,6 +33,8 @@ type entryParams struct {
 	Method                string
 }
 
+var httpTransport = transport.NewRestrictedTransport()
+
 var SendURL = &entry{"send-url:"}
 
 var rangeHeaderKeys = []string{
@@ -129,9 +131,7 @@ func (e *entry) Inject(w http.ResponseWriter, r *http.Request, sendData string) 
 	}
 
 	// execute new request
-	var resp *http.Response
-	resp, err = newClient(params).Do(newReq)
-
+	resp, err := performRequest(params, newReq)
 	if err != nil {
 		status := http.StatusInternalServerError
 
@@ -174,14 +174,18 @@ func (e *entry) Inject(w http.ResponseWriter, r *http.Request, sendData string) 
 	sendURLRequestsSucceeded.Inc()
 }
 
-func newClient(params entryParams) *http.Client {
+func performRequest(params entryParams, newReq *http.Request) (*http.Response, error) {
 	var options []transport.Option
-
 	if params.DialTimeout.Duration != 0 {
 		options = append(options, transport.WithDialTimeout(params.DialTimeout.Duration))
 	}
 	if params.ResponseHeaderTimeout.Duration != 0 {
 		options = append(options, transport.WithResponseHeaderTimeout(params.ResponseHeaderTimeout.Duration))
+	}
+
+	// If no customizations are specified, re-use the default http transport
+	if len(options) == 0 && !params.AllowRedirects {
+		return httpTransport.RoundTrip(newReq)
 	}
 
 	client := &http.Client{
@@ -192,7 +196,7 @@ func newClient(params entryParams) *http.Client {
 		client.CheckRedirect = httpClientNoRedirect
 	}
 
-	return client
+	return client.Do(newReq)
 }
 
 func newFlushingResponseWriter(w http.ResponseWriter) *httpFlushingResponseWriter {
