@@ -1326,10 +1326,9 @@
   resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.90.0.tgz#6f42ac4fac96b3f4e732f29c8815fb8bbcac10dd"
   integrity sha512-Y4iwYZ7mtWPBob7SB9tFRqLmGJyMRTXVY12yCd+7gkD5o6GJAyUriV0eVeWtNSZHkPRfT91226a3nbCmBuu7ew==
 
-"@gitlab/ui@78.1.1":
+"@gitlab/ui@https://gitlab.com/gitlab-org/gitlab-ui/-/jobs/6338951153/artifacts/raw/gitlab-ui.alternative-table-header-hover.tgz":
   version "78.1.1"
-  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-78.1.1.tgz#9c5c71adf60f6107b6475b235aeb17a3239a87d0"
-  integrity sha512-mzF0rQ0cpMdI5Ktz5WdJ6XoHN/fHixvkdwcC5OLHeCE5Vxmt2ZagdCJXIwD4FBxIOwdaqYEaaB1jeTLI+EhOrw==
+  resolved "https://gitlab.com/gitlab-org/gitlab-ui/-/jobs/6338951153/artifacts/raw/gitlab-ui.alternative-table-header-hover.tgz#86cfe39ee1890fc29ab3a0292b2e52ceac5ff606"
   dependencies:
     "@floating-ui/dom" "1.4.3"
     bootstrap-vue "2.23.1"
