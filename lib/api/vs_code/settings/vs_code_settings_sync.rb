@@ -4,7 +4,6 @@ module API
   module VsCode
     module Settings
       class VsCodeSettingsSync < ::API::Base
-        urgency :low
         include ::VsCode::Settings
 
         feature_category :web_ide

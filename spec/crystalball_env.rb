@@ -19,6 +19,8 @@ module CrystalballEnv
 
     Crystalball::MapGenerator.start! do |config|
       config.map_storage_path = map_storage_path
+
+      # Modified version of https://toptal.github.io/crystalball/map_generators/#coveragestrategy
       config.register Tooling::Crystalball::CoverageLinesStrategy.new(execution_detector)
     end
   end

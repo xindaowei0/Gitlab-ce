@@ -2654,11 +2654,6 @@
 .review:rules:review-cleanup:
   rules:
     - <<: *if-dot-com-gitlab-org-merge-request
-      changes:
-        - "scripts/review_apps/automated_cleanup.rb"
-        - "tooling/lib/tooling/helm3_client.rb"
-        - "tooling/lib/tooling/kubernetes_client.rb"
-    - <<: *if-dot-com-gitlab-org-merge-request
       changes: *ci-review-patterns
       when: manual
       allow_failure: true
@@ -2850,6 +2845,10 @@
 
 .test-metadata:rules:update-tests-metadata:
   rules:
+    - <<: *if-merge-request
+      when: always
+      # changes:
+      #   - "scripts/flaky_examples/prune-old-flaky-examples"
     - <<: *if-not-ee
       when: never
     - <<: *if-dot-com-ee-schedule-default-branch-maintenance
@@ -2858,9 +2857,6 @@
       changes:
         - ".gitlab/ci/test-metadata.gitlab-ci.yml"
         - "scripts/rspec_helpers.sh"
-    - <<: *if-merge-request
-      changes:
-        - "scripts/flaky_examples/prune-old-flaky-examples"
 
 ###################
 # workhorse rules #
