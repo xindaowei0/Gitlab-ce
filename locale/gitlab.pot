@@ -16707,6 +16707,9 @@ msgstr ""
 msgid "Delete %{name}"
 msgstr ""
 
+msgid "Delete %{ruleName}"
+msgstr ""
+
 msgid "Delete Comment"
 msgstr ""
 
@@ -41687,9 +41690,6 @@ msgid "Remove %{displayReference}"
 msgstr ""
 
 msgid "Remove %{parent_ref} as this work item's parent."
-msgstr ""
-
-msgid "Remove %{ruleName}"
 msgstr ""
 
 msgid "Remove Zoom meeting"
