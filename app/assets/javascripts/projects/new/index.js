@@ -70,6 +70,7 @@ export function initNewProjectUrlSelect() {
           rootUrl: el.dataset.rootUrl,
           trackLabel: el.dataset.trackLabel,
           userNamespaceId: el.dataset.userNamespaceId,
+          personalProjectsError: el.dataset.personalProjectsError,
           inputId: el.dataset.inputId,
           inputName: el.dataset.inputName,
         },

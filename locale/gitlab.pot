@@ -40259,6 +40259,12 @@ msgstr ""
 msgid "ProjectsNew|You can always change your URL later"
 msgstr ""
 
+msgid "ProjectsNew|You cannot create projects in your personal namespace. Contact your GitLab administrator."
+msgstr ""
+
+msgid "ProjectsNew|You've reached your limit of %{limit} projects created. Contact your GitLab administrator."
+msgstr ""
+
 msgid "ProjectsNew|Your project will be created at:"
 msgstr ""
 
@@ -55131,6 +55137,9 @@ msgid "UserProfile|You are not following other users"
 msgstr ""
 
 msgid "UserProfile|You can create a group for several dependent projects"
+msgstr ""
+
+msgid "UserProfile|You cannot create projects in your personal namespace. Contact your GitLab administrator."
 msgstr ""
 
 msgid "UserProfile|You do not have any followers"

@@ -40,6 +40,7 @@ export default {
     'rootUrl',
     'trackLabel',
     'userNamespaceId',
+    'personalProjectsError',
     'inputName',
     'inputId',
   ],
@@ -56,6 +57,7 @@ export default {
         : this.$options.emptyNameSpace,
       shouldSkipQuery: true,
       userNamespaceUniqueId: this.userNamespaceId,
+      personalProjectsError: this.personalProjectsError,
     };
   },
   computed: {
@@ -109,6 +111,7 @@ export default {
               {
                 value: this.userNamespace.id,
                 text: this.userNamespace.fullPath,
+                additional: this.personalProjectsError,
               },
             ],
           },
@@ -227,6 +230,12 @@ export default {
           />
           <gl-icon class="gl-button-icon dropdown-chevron gl-mr-0! gl-ml-2!" name="chevron-down" />
         </gl-button>
+      </template>
+      <template #list-item="{ item }">
+        {{ item.text }}
+        <span v-if="item.additional" class="gl-display-block gl-mt-1 gl-font-sm gl-text-gray-400">{{
+          item.additional
+        }}</span>
       </template>
       <template #search-summary-sr-only>
         {{ searchSummary }}

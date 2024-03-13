@@ -65,6 +65,7 @@ describe('NewProjectUrlSelect component', () => {
     userNamespaceId: '1',
     inputId: 'input_id',
     inputName: 'input_name',
+    personalProjectsError: '',
   };
 
   let mockQueryResponse;
@@ -185,7 +186,7 @@ describe('NewProjectUrlSelect component', () => {
     await showDropdown();
 
     const { fullPath: text, id: value } = data.currentUser.namespace;
-    const userOptions = [{ text, value }];
+    const userOptions = [{ text, value, additional: '' }];
     const groupOptions = data.currentUser.groups.nodes.map((node) => ({
       text: node.fullPath,
       value: node.id,
