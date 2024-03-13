@@ -1,4 +1,4 @@
-import { GlFormCheckbox, GlSprintf, GlTruncate } from '@gitlab/ui';
+import { GlFormCheckbox, GlSprintf, GlTruncate, GlBadge } from '@gitlab/ui';
 import Vue from 'vue';
 import VueRouter from 'vue-router';
 import { RouterLinkStub } from '@vue/test-utils';
@@ -60,6 +60,7 @@ describe('packages_list_row', () => {
         GlSprintf,
         TimeagoTooltip,
         RouterLink: RouterLinkStub,
+        GlBadge,
       },
       propsData: {
         packageEntity,
@@ -299,6 +300,64 @@ describe('packages_list_row', () => {
       expect(findRightSecondary().text()).toBe(
         `Published to ${packageWithoutTags.project.name}, 1 month ago`,
       );
+    });
+  });
+
+  describe('badge "Protected from user"', () => {
+    const mountComponentForBadgeProtectedFromUser = ({
+      packageEntitypackageProtectionRuleExistsForCurrentUser = true,
+      glFeaturesPackagesProtectedPackages = true,
+    } = {}) =>
+      mountComponent({
+        packageEntity: {
+          ...packageWithoutTags,
+          packageProtectionRuleExistsForCurrentUser: packageEntitypackageProtectionRuleExistsForCurrentUser,
+        },
+        provide: {
+          ...defaultProvide,
+          glFeatures: { packagesProtectedPackages: glFeaturesPackagesProtectedPackages },
+        },
+      });
+
+    const findBadgeProtectedFromUser = () => wrapper.findComponent(GlBadge);
+
+    describe('when package is protected from user', () => {
+      it('shows badge', () => {
+        mountComponentForBadgeProtectedFromUser();
+
+        expect(findBadgeProtectedFromUser().exists()).toBe(true);
+        expect(findBadgeProtectedFromUser().text()).toBe('Protected from user');
+      });
+
+      it('binds tooltip directive', () => {
+        mountComponentForBadgeProtectedFromUser();
+
+        const badgeProtectedFromUserTooltipBinding = getBinding(
+          findBadgeProtectedFromUser().element,
+          'gl-tooltip',
+        );
+        expect(badgeProtectedFromUserTooltipBinding.value).toMatchObject({
+          title: "You can't modify this package because of a package protection rule.",
+        });
+      });
+    });
+
+    describe('when package is not protected from user', () => {
+      it('does not show badge', () => {
+        mountComponentForBadgeProtectedFromUser({
+          packageEntitypackageProtectionRuleExistsForCurrentUser: false,
+        });
+
+        expect(findBadgeProtectedFromUser().exists()).toBe(false);
+      });
+    });
+
+    describe('when feature flag ":packages_protected_packages" disabled', () => {
+      it('does not show badge', () => {
+        mountComponentForBadgeProtectedFromUser({ glFeaturesPackagesProtectedPackages: false });
+
+        expect(findBadgeProtectedFromUser().exists()).toBe(false);
+      });
     });
   });
 });

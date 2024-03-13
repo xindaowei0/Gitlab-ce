@@ -262,6 +262,9 @@
         "null"
       ]
     },
+    "packageProtectionRuleExistsForCurrentUser": {
+      "type": "boolean"
+    },
     "_links": {
       "type": "object",
       "additionalProperties": false,

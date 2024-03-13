@@ -255,10 +255,10 @@ RSpec.shared_examples 'group and project packages query' do
       pipelines_field = query_graphql_field('pipelines', args, pipelines_nodes)
 
       packages_nodes = <<~QUERY
-        nodes {
-          id
-          #{pipelines_field}
-        }
+      nodes {
+        id
+        #{pipelines_field}
+      }
       QUERY
 
       query = graphql_query_for(

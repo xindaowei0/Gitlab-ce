@@ -36069,6 +36069,9 @@ msgstr ""
 msgid "PackageRegistry|You are about to delete version %{version} of %{name}. Are you sure?"
 msgstr ""
 
+msgid "PackageRegistry|You can't modify this package because of a package protection rule."
+msgstr ""
+
 msgid "PackageRegistry|You may also need to setup authentication using an auth token. %{linkStart}See the documentation%{linkEnd} to find out more."
 msgstr ""
 
@@ -40590,6 +40593,9 @@ msgid "Protected branches"
 msgstr ""
 
 msgid "Protected environments"
+msgstr ""
+
+msgid "Protected from user"
 msgstr ""
 
 msgid "Protected paths"

@@ -8,6 +8,7 @@ import {
   GlTooltipDirective,
   GlTruncate,
   GlLink,
+  GlBadge,
 } from '@gitlab/ui';
 import { s__, __ } from '~/locale';
 import ListItem from '~/vue_shared/components/registry/list_item.vue';
@@ -24,6 +25,7 @@ import PackageTags from '~/packages_and_registries/shared/components/package_tag
 import PublishMethod from '~/packages_and_registries/package_registry/components/list/publish_method.vue';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import TimeagoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 
 export default {
   name: 'PackageListRow',
@@ -35,6 +37,7 @@ export default {
     GlSprintf,
     GlTruncate,
     GlLink,
+    GlBadge,
     PackageTags,
     PublishMethod,
     ListItem,
@@ -43,6 +46,7 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
+  mixins: [glFeatureFlagsMixin()],
   inject: ['isGroupPage', 'canDeletePackages'],
   props: {
     packageEntity: {
@@ -97,6 +101,12 @@ export default {
     showTags() {
       return Boolean(this.packageEntity.tags?.nodes?.length);
     },
+    showBadgeProtectedFromUser() {
+      return (
+        Boolean(this.glFeatures.packagesProtectedPackages) &&
+        Boolean(this.packageEntity?.packageProtectionRuleExistsForCurrentUser)
+      );
+    },
     nonDefaultRow() {
       return this.packageEntity.status && this.packageEntity.status !== PACKAGE_DEFAULT_STATUS;
     },
@@ -114,6 +124,9 @@ export default {
     errorPublishing: ERROR_PUBLISHING,
     warning: WARNING_TEXT,
     moreActions: __('More actions'),
+    badgeProtectedFromUserTooltipTitle: s__(
+      "PackageRegistry|You can't modify this package because of a package protection rule.",
+    ),
   },
 };
 </script>
@@ -148,6 +161,16 @@ export default {
           hide-label
           :tag-display-limit="1"
         />
+
+        <gl-badge
+          v-if="showBadgeProtectedFromUser"
+          v-gl-tooltip="{ title: $options.i18n.badgeProtectedFromUserTooltipTitle }"
+          class="gl-ml-3"
+          icon-size="sm"
+          size="sm"
+          variant="neutral"
+          >{{ __('Protected from user') }}</gl-badge
+        >
       </div>
     </template>
     <template #left-secondary>
