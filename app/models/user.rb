@@ -273,7 +273,11 @@ class User < MainClusterwide::ApplicationRecord
   has_many :term_agreements
   belongs_to :accepted_term, class_name: 'ApplicationSetting::Term'
 
-  has_many :organization_users, class_name: 'Organizations::OrganizationUser', inverse_of: :user
+  has_many :organization_users, class_name: 'Organizations::OrganizationUser', inverse_of: :user do
+    def owns?(organization_id)
+      where(organization_id: organization_id, access_level: Gitlab::Access::OWNER).exists?
+    end
+  end
   has_many :organizations, through: :organization_users, class_name: 'Organizations::Organization', inverse_of: :users,
     disable_joins: true
 
@@ -2056,6 +2060,12 @@ class User < MainClusterwide::ApplicationRecord
 
   def can_admin_all_resources?
     can?(:admin_all_resources)
+  end
+
+  def can_admin_organization?(organization)
+    strong_memoize_with(:can_admin_organization, organization) do
+      organization_users.owns?(organization)
+    end
   end
 
   def update_two_factor_requirement
