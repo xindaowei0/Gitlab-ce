@@ -23669,6 +23669,8 @@ CREATE INDEX idx_compliance_security_policies_on_policy_configuration_id ON comp
 
 CREATE UNIQUE INDEX idx_component_usages_on_component_used_by_project_and_used_date ON ONLY p_catalog_resource_component_usages USING btree (component_id, used_by_project_id, used_date);
 
+CREATE INDEX idx_cont_repos_on_exp_policy_cleanup_status_and_started_at ON container_repositories USING btree (expiration_policy_cleanup_status, expiration_policy_started_at);
+
 CREATE INDEX idx_container_exp_policies_on_project_id_next_run_at ON container_expiration_policies USING btree (project_id, next_run_at) WHERE (enabled = true);
 
 CREATE INDEX idx_container_exp_policies_on_project_id_next_run_at_enabled ON container_expiration_policies USING btree (project_id, next_run_at, enabled);
