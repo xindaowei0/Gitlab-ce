@@ -47,9 +47,7 @@ class RegistrationsController < Devise::RegistrationsController
       send_custom_confirmation_instructions
       track_weak_password_error(new_user, self.class.name, 'create')
 
-      if pending_approval?
-        NotificationService.new.new_instance_access_request(new_user)
-      end
+      NotificationService.new.new_instance_access_request(new_user) if pending_approval?
 
       after_request_hook(new_user)
     end
@@ -270,9 +268,7 @@ class RegistrationsController < Devise::RegistrationsController
   end
 
   def set_invite_params
-    if resource.email.blank? && params[:invite_email].present?
-      resource.email = invite_email
-    end
+    resource.email = invite_email if resource.email.blank? && params[:invite_email].present?
   end
 
   def invite_email
