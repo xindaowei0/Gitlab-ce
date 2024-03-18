@@ -33,6 +33,7 @@ class RegistrationsController < Devise::RegistrationsController
 
   def new
     @resource = build_resource
+    @onboarding_status = onboarding_status
     set_invite_params
   end
 
@@ -111,7 +112,13 @@ class RegistrationsController < Devise::RegistrationsController
     return unless user.persisted?
 
     track_creation user: user
-    Gitlab::Tracking.event(self.class.name, 'successfully_submitted_form', user: user)
+
+    Gitlab::Tracking.event(
+      self.class.name,
+      'successfully_submitted_form',
+      label: registration_tracking_label,
+      user: user
+    )
   end
 
   def after_sign_up_path_for(user)
@@ -324,6 +331,9 @@ class RegistrationsController < Devise::RegistrationsController
   def arkose_labs_enabled?
     false
   end
+
+  # overridden by EE module
+  def registration_tracking_label; end
 end
 
 RegistrationsController.prepend_mod_with('RegistrationsController')

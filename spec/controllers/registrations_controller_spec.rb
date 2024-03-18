@@ -587,6 +587,7 @@ RSpec.describe RegistrationsController, feature_category: :user_profile do
         expect_snowplow_event(
           category: described_class.name,
           action: 'successfully_submitted_form',
+          label: 'free_registration',
           user: User.find_by(email: base_user_params[:email])
         )
       end

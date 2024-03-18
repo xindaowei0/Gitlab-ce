@@ -40,7 +40,7 @@ class SessionsController < Devise::SessionsController
   after_action :log_failed_login, if: :action_new_and_failed_login?
   after_action :verify_known_sign_in, only: [:create]
 
-  helper_method :captcha_enabled?, :captcha_on_login_required?
+  helper_method :captcha_enabled?, :captcha_on_login_required?, :session_tracking_label
 
   # protect_from_forgery is already prepended in ApplicationController but
   # authenticate_with_two_factor which signs in the user is prepended before
@@ -325,6 +325,14 @@ class SessionsController < Devise::SessionsController
 
     redirect_to new_user_session_path, alert: I18n.t('devise.failure.invalid')
   end
+
+  def onboarding_status
+    Onboarding::Status.new(params.to_unsafe_h.deep_symbolize_keys, session, resource)
+  end
+  strong_memoize_attr :onboarding_status
+
+  # overridden by EE module
+  def session_tracking_label; end
 end
 
 SessionsController.prepend_mod_with('SessionsController')
