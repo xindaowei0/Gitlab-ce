@@ -340,9 +340,6 @@ class MergeRequest < ApplicationRecord
   scope :by_merged_or_merge_or_squash_commit_sha, -> (sha) do
     from_union([by_squash_commit_sha(sha), by_merge_commit_sha(sha), by_merged_commit_sha(sha)])
   end
-  scope :by_merge_commit_sha_or_head_commit_sha, -> (sha) do
-    from_union([by_merge_commit_sha(sha), by_head_commit_sha(sha)])
-  end
   scope :by_related_commit_sha, -> (sha) do
     from_union(
       [

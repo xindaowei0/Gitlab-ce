@@ -739,40 +739,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
     end
   end
 
-  describe '.by_merge_commit_sha_or_head_commit_sha' do
-    subject(:by_merge_commit_sha_or_head_commit_sha) do
-      described_class.by_merge_commit_sha_or_head_commit_sha(sha)
-    end
-
-    let(:sha) { Digest::SHA1.hexdigest(SecureRandom.hex) }
-
-    context "when given sha is equal to the merge_request's merge_commit_sha" do
-      let!(:merge_request) { create(:merge_request, merge_commit_sha: sha) }
-
-      it 'returns the merge request' do
-        expect(by_merge_commit_sha_or_head_commit_sha).to eq([merge_request])
-      end
-    end
-
-    context "when given sha is equal to the merge_request_diff's head_commit_sha" do
-      let!(:merge_request_with_diff) do
-        create(:merge_request, merge_commit_sha: nil).tap do |mr|
-          create(:merge_request_diff, merge_request: mr, head_commit_sha: sha)
-        end
-      end
-
-      it 'returns the merge request' do
-        expect(by_merge_commit_sha_or_head_commit_sha).to eq([merge_request_with_diff])
-      end
-    end
-
-    context "when given sha is not equal to any merge_commit_sha or latest diff's head_commit_sha" do
-      it 'returns an empty result' do
-        expect(by_merge_commit_sha_or_head_commit_sha).to be_empty
-      end
-    end
-  end
-
   describe '.join_metrics' do
     let_it_be(:join_condition) { '"merge_request_metrics"."target_project_id" = 1' }
 
