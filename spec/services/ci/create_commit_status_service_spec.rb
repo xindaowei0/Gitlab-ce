@@ -112,10 +112,24 @@ RSpec.describe Ci::CreateCommitStatusService, :clean_gitlab_redis_cache, feature
 
       context 'when merge request exists for given branch' do
         let!(:merge_request) do
-          create(:merge_request, source_project: project, source_branch: 'master', target_branch: 'develop')
+          create(
+            :merge_request,
+            source_project: project,
+            source_branch: 'master',
+            target_branch: 'develop',
+            head_pipeline_id: nil
+          )
         end
 
-        it 'sets head pipeline' do
+        before do
+          create(
+            :merge_request_diff_commit,
+            merge_request_diff: merge_request.merge_request_diff,
+            sha: merge_request.diff_head_sha
+          )
+        end
+
+        it 'sets head pipeline', :sidekiq_inline do
           expect { response }
             .to change { ::Ci::Pipeline.count }.by(1)
             .and change { ::Ci::Stage.count }.by(1)

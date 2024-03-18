@@ -293,9 +293,25 @@ RSpec.describe API::CommitStatuses, :clean_gitlab_redis_cache, feature_category:
           end
 
           context 'when merge request exists for given branch' do
-            let!(:merge_request) { create(:merge_request, source_project: project, source_branch: 'master', target_branch: 'develop') }
+            let!(:merge_request) do
+              create(
+                :merge_request,
+                source_project: project,
+                source_branch: 'master',
+                target_branch: 'develop',
+                head_pipeline_id: nil
+              )
+            end
 
-            it 'sets head pipeline' do
+            before do
+              create(
+                :merge_request_diff_commit,
+                merge_request_diff: merge_request.merge_request_diff,
+                sha: merge_request.diff_head_sha
+              )
+            end
+
+            it 'sets head pipeline', :sidekiq_inline do
               subject
 
               expect(response).to have_gitlab_http_status(:created)
