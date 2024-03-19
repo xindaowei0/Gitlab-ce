@@ -62,9 +62,7 @@ module API
       def create_group
         # This is a separate method so that EE can extend its behaviour, without
         # having to modify this code directly.
-        ::Groups::CreateService
-          .new(current_user, declared_params(include_missing: false))
-          .execute
+        ::Groups::CreateService.new(current_user, declared_params(include_missing: false)).execute[:group]
       end
 
       def update_group(group)
