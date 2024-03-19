@@ -38955,6 +38955,9 @@ msgstr ""
 msgid "Profiles|Your LinkedIn profile name from linkedin.com/in/profilename"
 msgstr ""
 
+msgid "Profiles|Your LinkedIn profile name should contain only alphanumeric characters."
+msgstr ""
+
 msgid "Profiles|Your account is currently an owner in these groups:"
 msgstr ""
 
@@ -38971,6 +38974,9 @@ msgid "Profiles|Your name was automatically set based on your %{provider_label} 
 msgstr ""
 
 msgid "Profiles|https://website.com"
+msgstr ""
+
+msgid "Profiles|janesmith"
 msgstr ""
 
 msgid "Profiles|username"
