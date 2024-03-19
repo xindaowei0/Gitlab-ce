@@ -18578,9 +18578,6 @@ msgstr ""
 msgid "DownloadCommit|Plain Diff"
 msgstr ""
 
-msgid "DownloadSource|Download"
-msgstr ""
-
 msgid "Downloads"
 msgstr ""
 
@@ -33458,6 +33455,9 @@ msgstr ""
 msgid "No prioritized labels yet!"
 msgstr ""
 
+msgid "No project selected"
+msgstr ""
+
 msgid "No project subscribes to the pipelines in this project."
 msgstr ""
 
@@ -37285,9 +37285,6 @@ msgid "Pipelines|You will see a maximum of 100 jobs in this list. To view all fa
 msgstr ""
 
 msgid "Pipelines|Your changes have been successfully committed. Now redirecting to the new merge request page."
-msgstr ""
-
-msgid "Pipelines|created"
 msgstr ""
 
 msgid "Pipelines|error"
@@ -44329,6 +44326,9 @@ msgstr ""
 msgid "ScanExecutionPolicy|Select or Create a Key"
 msgstr ""
 
+msgid "ScanExecutionPolicy|Select project first, and then insert a file path"
+msgstr ""
+
 msgid "ScanExecutionPolicy|Select ref"
 msgstr ""
 
@@ -46470,9 +46470,6 @@ msgid "See vulnerability %{vulnerability_link} for any Solution details."
 msgstr ""
 
 msgid "Select"
-msgstr ""
-
-msgid "Select Archive Format"
 msgstr ""
 
 msgid "Select Git revision"
