@@ -106,6 +106,8 @@ module Integrations
       return_value[:integration] ||= return_value.delete(:service)
       param_values = return_value[:integration]
 
+      parse_jira_project_keys(param_values) if integration.is_a?(Integrations::Jira)
+
       if param_values.is_a?(ActionController::Parameters)
         if %w[update test].include?(action_name) && integration.chat?
           param_values.delete('webhook') if param_values['webhook'] == BaseChatNotification::SECRET_MASK
@@ -127,6 +129,12 @@ module Integrations
 
     def allowed_integration_params
       ALLOWED_PARAMS_CE
+    end
+
+    def parse_jira_project_keys(param_values)
+      return unless param_values && param_values[:project_keys]
+
+      param_values[:project_keys] = param_values[:project_keys].split(',')
     end
   end
 end

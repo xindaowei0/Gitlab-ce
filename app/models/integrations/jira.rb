@@ -61,7 +61,7 @@ module Integrations
 
     before_save :copy_project_key_to_project_keys,
       if: -> {
-        Feature.disabled?(:jira_multiple_project_keys, project&.group)
+        Feature.disabled?(:jira_multiple_project_keys, group || project&.group)
       }
     after_commit :update_deployment_type, on: [:create, :update], if: :update_deployment_type?
 

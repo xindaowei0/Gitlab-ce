@@ -28524,6 +28524,9 @@ msgstr ""
 msgid "JiraService|You must configure Jira before enabling this integration. %{jira_doc_link_start}Learn more.%{link_end}"
 msgstr ""
 
+msgid "JiraService|must be within the range of 1 to 100"
+msgstr ""
+
 msgid "Job"
 msgstr ""
 
