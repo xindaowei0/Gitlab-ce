@@ -6915,13 +6915,7 @@ msgstr ""
 msgid "Assign Iteration"
 msgstr ""
 
-msgid "Assign To"
-msgstr ""
-
 msgid "Assign custom color like #FF0000"
-msgstr ""
-
-msgid "Assign labels"
 msgstr ""
 
 msgid "Assign reviewer"
@@ -6934,9 +6928,6 @@ msgid "Assign severity"
 msgstr ""
 
 msgid "Assign some issues to this milestone."
-msgstr ""
-
-msgid "Assign to"
 msgstr ""
 
 msgid "Assign to commenting user"

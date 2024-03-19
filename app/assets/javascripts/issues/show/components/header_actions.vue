@@ -492,7 +492,11 @@ export default {
           data-testid="delete-issue-button"
           @action="track('click_dropdown')"
         >
-          <template #list-item>{{ deleteButtonText }}</template>
+          <template #list-item>
+            <span class="text-danger">
+              {{ deleteButtonText }}
+            </span>
+          </template>
         </gl-disclosure-dropdown-item>
       </template>
     </gl-disclosure-dropdown>
