@@ -16,8 +16,7 @@ module Mutations
                description: 'Global ID of the work item.'
       argument :work_item_data, ::Types::WorkItems::ConvertTaskInputType,
                required: true,
-               description: 'Arguments necessary to convert a task into a work item.',
-               prepare: ->(attributes, _ctx) { attributes.to_h }
+               description: 'Arguments necessary to convert a task into a work item.'
 
       field :work_item, Types::WorkItemType,
             null: true,
@@ -33,7 +32,7 @@ module Mutations
         result = ::WorkItems::CreateFromTaskService.new(
           work_item: work_item,
           current_user: current_user,
-          work_item_params: work_item_data
+          work_item_params: work_item_data.to_h
         ).execute
 
         check_spam_action_response!(result[:work_item]) if result[:work_item]
