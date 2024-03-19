@@ -1,5 +1,12 @@
 <script>
-import { GlBadge, GlPagination, GlSearchBoxByType, GlTab, GlTabs } from '@gitlab/ui';
+import {
+  GlBadge,
+  GlPagination,
+  GlSearchBoxByType,
+  GlSkeletonLoader,
+  GlTab,
+  GlTabs,
+} from '@gitlab/ui';
 import { debounce } from 'lodash';
 import { s__, __, sprintf } from '~/locale';
 import { updateHistory, setUrlParams, queryToObject } from '~/lib/utils/url_utility';
@@ -36,6 +43,7 @@ export default {
     GlBadge,
     GlPagination,
     GlSearchBoxByType,
+    GlSkeletonLoader,
     GlTab,
     GlTabs,
   },
@@ -127,6 +135,9 @@ export default {
     },
     hasEnvironments() {
       return this.environments.length > 0 || this.folders.length > 0;
+    },
+    loading() {
+      return this.$apollo.queries.environmentApp.loading;
     },
     showEmptyState() {
       return !this.$apollo.queries.environmentApp.loading && !this.hasEnvironments;
@@ -268,6 +279,9 @@ export default {
     <stop-environment-modal :environment="environmentToStop" graphql />
     <confirm-rollback-modal :environment="environmentToRollback" graphql />
     <canary-update-modal :environment="environmentToChangeCanary" :weight="weight" />
+    <div v-if="loading" class="gl-pt-6">
+      <gl-skeleton-loader :lines="5" />
+    </div>
     <template v-if="showContent">
       <gl-tabs
         :action-secondary="openReviewAppModal"
