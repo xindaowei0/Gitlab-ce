@@ -71,11 +71,11 @@ Email sent from GitLab Dedicated uses [Amazon Simple Email Service (Amazon SES)]
 
 GitLab Dedicated offers the following [compliance certifications](https://about.gitlab.com/security/):
 
-- SOC 2 Type 2 Report (Security, Confidentiality, and Availability criteria)
+- SOC 2 Type 1 Report (Security and Confidentiality criteria)
 - ISO/IEC 27001:2013
 - ISO/IEC 27017:2015
 - ISO/IEC 27018:2019
-- TISAX (Assessment Level: 2; Objective: Info high)
+- TISAX Assessment Level 3
 
 #### Isolation
 
@@ -184,9 +184,7 @@ The following GitLab application features are not available:
 - FortiAuthenticator, or FortiToken 2FA
 - Reply-by email
 - Service Desk
-- Some GitLab Duo AI capabilities
-  - View the [list of AI features to see which ones are supported](../../user/ai_features.md).
-  - Refer to our [direction page](https://about.gitlab.com/direction/saas-platforms/dedicated/#supporting-ai-features-on-gitlab-dedicated) for more information.
+- GitLab AI capabilities (Refer to our [direction page](https://about.gitlab.com/direction/saas-platforms/dedicated/#supporting-ai-features-on-gitlab-dedicated) for more information)
 - Features other than [available features](#available-features) that must be configured outside of the GitLab user interface
 - Interacting with GitLab [Feature Flags](../../administration/feature_flags.md)
 - Any functionality or feature behind a Feature Flag that is toggled `off` by default

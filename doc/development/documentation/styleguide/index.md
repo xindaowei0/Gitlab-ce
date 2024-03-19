@@ -741,8 +741,8 @@ For example:
 ```markdown
 **Footnotes:**
 
-1. This is the first footnote.
-1. This is the second footnote.
+1. This is the footnote.
+1. This is the other footnote.
 ```
 
 The table and footnotes would render as follows:
@@ -754,29 +754,8 @@ The table and footnotes would render as follows:
 
 **Footnotes:**
 
-1. This is the first footnote.
-1. This is the second footnote.
-
-##### More than five footnotes
-
-If you have five or more footnotes that you cannot include in the table itself,
-you can use consecutive numbers for the list items.
-If you use consecutive numbers, you must disable Markdown rule `029`:
-
-```markdown
-**Footnotes:**
-
-<!-- Disable ordered list rule https://github.com/DavidAnson/markdownlint/blob/main/doc/Rules.md#md029---ordered-list-item-prefix -->
-<!-- markdownlint-disable MD029 -->
-
-1. This is the first footnote.
-2. This is the second footnote.
-3. This is the third footnote.
-4. This is the fourth footnote.
-5. This is the fifth footnote.
-
-<!-- markdownlint-enable MD029 -->
-```
+1. This is the footnote.
+1. This is the other footnote.
 
 ## Quotes
 
@@ -1255,7 +1234,7 @@ include a visual representation to help readers understand it, you can:
 You can use an automatic screenshot generator to take and compress screenshots.
 
 1. Set up the [GitLab Development Kit (GDK)](https://gitlab.com/gitlab-org/gitlab-development-kit/blob/main/doc/howto/gitlab_docs.md).
-1. Go to the subdirectory with your cloned GitLab repository, typically `gdk/gitlab`.
+1. Navigate to the subdirectory with your cloned GitLab repository, typically `gdk/gitlab`.
 1. Make sure that your GDK database is fully migrated: `bin/rake db:migrate RAILS_ENV=development`.
 1. Install `pngquant`, see the tool website for more information: [`pngquant`](https://pngquant.org/)
 1. Run `scripts/docs_screenshots.rb spec/docs_screenshots/<name_of_screenshot_generator>.rb <milestone-version>`.

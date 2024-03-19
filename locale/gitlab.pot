@@ -16707,9 +16707,6 @@ msgstr ""
 msgid "Delete %{name}"
 msgstr ""
 
-msgid "Delete %{ruleName}"
-msgstr ""
-
 msgid "Delete Comment"
 msgstr ""
 
@@ -32116,9 +32113,6 @@ msgstr ""
 msgid "MlExperimentTracking|Deleting this experiment will also delete its candidates and their associated metadata."
 msgstr ""
 
-msgid "MlExperimentTracking|Deleting this model will delete the associated model versions, candidates and artifacts."
-msgstr ""
-
 msgid "MlExperimentTracking|Details"
 msgstr ""
 
@@ -32213,19 +32207,10 @@ msgstr ""
 msgid "MlModelRegistry|Creating models is also possible through the MLflow client. %{linkStart}Follow the documentation to learn more.%{linkEnd}"
 msgstr ""
 
-msgid "MlModelRegistry|Delete model"
-msgstr ""
-
-msgid "MlModelRegistry|Delete model?"
-msgstr ""
-
 msgid "MlModelRegistry|Details"
 msgstr ""
 
 msgid "MlModelRegistry|Experiment"
-msgstr ""
-
-msgid "MlModelRegistry|Failed to delete model with error: %{message}"
 msgstr ""
 
 msgid "MlModelRegistry|Failed to load model candidates with error: %{message}"
@@ -32253,9 +32238,6 @@ msgid "MlModelRegistry|Manage versions of your machine learning model"
 msgstr ""
 
 msgid "MlModelRegistry|Metadata"
-msgstr ""
-
-msgid "MlModelRegistry|Model deleted successfully"
 msgstr ""
 
 msgid "MlModelRegistry|Model performance"
@@ -41728,6 +41710,9 @@ msgstr ""
 msgid "Remove %{parent_ref} as this work item's parent."
 msgstr ""
 
+msgid "Remove %{ruleName}"
+msgstr ""
+
 msgid "Remove Zoom meeting"
 msgstr ""
 
@@ -48891,12 +48876,6 @@ msgstr ""
 msgid "StatusCheck|Check for a status response in merge requests. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
-msgid "StatusCheck|Delete status check"
-msgstr ""
-
-msgid "StatusCheck|Delete status check?"
-msgstr ""
-
 msgid "StatusCheck|Examples: QA, Security."
 msgstr ""
 
@@ -48910,6 +48889,12 @@ msgid "StatusCheck|Invoke an external API as part of the pipeline process."
 msgstr ""
 
 msgid "StatusCheck|No status checks are defined yet."
+msgstr ""
+
+msgid "StatusCheck|Remove status check"
+msgstr ""
+
+msgid "StatusCheck|Remove status check?"
 msgstr ""
 
 msgid "StatusCheck|Service name"
@@ -48945,7 +48930,7 @@ msgstr ""
 msgid "StatusCheck|What is status check?"
 msgstr ""
 
-msgid "StatusCheck|You are about to delete the %{name} status check."
+msgid "StatusCheck|You are about to remove the %{name} status check."
 msgstr ""
 
 msgid "StatusCheck|status checks"
@@ -50008,6 +49993,11 @@ msgstr ""
 
 msgid "TanukiBot|How to use GitLab"
 msgstr ""
+
+msgid "TanukiBot|Source"
+msgid_plural "TanukiBot|Sources"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "TanukiBot|The issue, epic, or code you're viewing"
 msgstr ""
