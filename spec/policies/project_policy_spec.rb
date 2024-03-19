@@ -614,15 +614,15 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
 
   context 'reading a project' do
     it 'allows access when a user has read access to the repo' do
-      expect(described_class.new(owner, project)).to be_allowed(:read_project)
-      expect(described_class.new(developer, project)).to be_allowed(:read_project)
-      expect(described_class.new(admin, project)).to be_allowed(:read_project)
+      expect(described_class.new(owner, project)).to be_allowed(:read_project, :read_namespace)
+      expect(described_class.new(developer, project)).to be_allowed(:read_project, :read_namespace)
+      expect(described_class.new(admin, project)).to be_allowed(:read_project, :read_namespace)
     end
 
     it 'never checks the external service' do
       expect(::Gitlab::ExternalAuthorization).not_to receive(:access_allowed?)
 
-      expect(described_class.new(owner, project)).to be_allowed(:read_project)
+      expect(described_class.new(owner, project)).to be_allowed(:read_project, :read_namespace)
     end
 
     context 'with an external authorization service' do
@@ -634,8 +634,8 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         external_service_allow_access(owner, project)
         external_service_allow_access(developer, project)
 
-        expect(described_class.new(owner, project)).to be_allowed(:read_project)
-        expect(described_class.new(developer, project)).to be_allowed(:read_project)
+        expect(described_class.new(owner, project)).to be_allowed(:read_project, :read_namespace)
+        expect(described_class.new(developer, project)).to be_allowed(:read_project, :read_namespace)
       end
 
       context 'with an admin' do
@@ -643,7 +643,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
           it 'does not check the external service and allows access' do
             expect(::Gitlab::ExternalAuthorization).not_to receive(:access_allowed?)
 
-            expect(described_class.new(admin, project)).to be_allowed(:read_project)
+            expect(described_class.new(admin, project)).to be_allowed(:read_project, :read_namespace)
           end
         end
 
@@ -653,7 +653,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
 
             expect(::Gitlab::ExternalAuthorization).to receive(:access_allowed?)
 
-            expect(described_class.new(admin, project)).to be_allowed(:read_project)
+            expect(described_class.new(admin, project)).to be_allowed(:read_project, :read_namespace)
           end
         end
       end
@@ -663,7 +663,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
           external_service_deny_access(user, project)
           policy = described_class.new(user, project)
 
-          expect(policy).not_to be_allowed(:read_project)
+          expect(policy).not_to be_allowed(:read_project, :read_namespace)
           expect(policy).not_to be_allowed(:owner_access)
           expect(policy).not_to be_allowed(:change_namespace)
         end
@@ -673,7 +673,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         expect(::Gitlab::ExternalAuthorization)
           .to receive(:access_allowed?).with(owner, 'default_label', project.full_path).and_call_original
 
-        described_class.new(owner, project).allowed?(:read_project)
+        described_class.new(owner, project).allowed?(:read_project, :read_namespace)
       end
     end
   end
@@ -889,7 +889,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
 
     context 'with service desk disabled' do
       it { expect_allowed(:public_access) }
-      it { expect_disallowed(:guest_access, :create_note, :read_project) }
+      it { expect_disallowed(:guest_access, :create_note, :read_project, :read_namespace) }
     end
 
     context 'with service desk enabled' do
@@ -1223,7 +1223,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
 
         it { is_expected.to be_allowed(:download_code) }
         it { is_expected.to be_disallowed(:push_code) }
-        it { is_expected.to be_disallowed(:read_project) }
+        it { is_expected.to be_disallowed(:read_project, :read_namespace) }
       end
 
       context 'when a write deploy key is enabled in the project' do
@@ -1231,13 +1231,13 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
 
         it { is_expected.to be_allowed(:download_code) }
         it { is_expected.to be_allowed(:push_code) }
-        it { is_expected.to be_disallowed(:read_project) }
+        it { is_expected.to be_disallowed(:read_project, :read_namespace) }
       end
 
       context 'when the deploy key is not enabled in the project' do
         it { is_expected.to be_disallowed(:download_code) }
         it { is_expected.to be_disallowed(:push_code) }
-        it { is_expected.to be_disallowed(:read_project) }
+        it { is_expected.to be_disallowed(:read_project, :read_namespace) }
       end
     end
   end
@@ -1290,7 +1290,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       context 'a deploy token with read_package_registry scope' do
         let(:deploy_token) { create(:deploy_token, read_repository: false, read_registry: false, read_package_registry: true) }
 
-        it { is_expected.to be_allowed(:read_project) }
+        it { is_expected.to be_allowed(:read_project, :read_namespace) }
         it { is_expected.to be_allowed(:read_package) }
         it { is_expected.to be_disallowed(:create_package) }
 
@@ -1302,7 +1302,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
 
         it { is_expected.to be_allowed(:create_package) }
         it { is_expected.to be_allowed(:read_package) }
-        it { is_expected.to be_allowed(:read_project) }
+        it { is_expected.to be_allowed(:read_project, :read_namespace) }
         it { is_expected.to be_allowed(:destroy_package) }
 
         it_behaves_like 'package access with repository disabled'
@@ -2629,7 +2629,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
     context "when the project is public or internal and not on the allowlist" do
       where(:feature, :permissions) do
         :container_registry | [:build_read_container_image, :read_container_image]
-        :package_registry   | [:read_package, :read_project]
+        :package_registry   | [:read_package, :read_project, :read_namespace]
         :builds             | [:read_commit_status]
         :releases           | [:read_release]
         :environments       | [:read_environment]
@@ -3379,12 +3379,12 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       allow(project).to receive(:created_and_owned_by_banned_user?).and_return(true)
     end
 
-    it { expect_disallowed(:read_project) }
+    it { expect_disallowed(:read_project, :read_namespace) }
 
     context 'when current user is an admin', :enable_admin_mode do
       let(:current_user) { admin }
 
-      it { expect_allowed(:read_project) }
+      it { expect_allowed(:read_project, :read_namespace) }
     end
 
     context 'when hide_projects_of_banned_users FF is disabled' do
@@ -3392,7 +3392,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         stub_feature_flags(hide_projects_of_banned_users: false)
       end
 
-      it { expect_allowed(:read_project) }
+      it { expect_allowed(:read_project, :read_namespace) }
     end
   end
 

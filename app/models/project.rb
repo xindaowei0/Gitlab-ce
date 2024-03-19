@@ -813,6 +813,7 @@ class Project < ApplicationRecord
   end
 
   scope :in_organization, -> (organization) { where(organization: organization) }
+  scope :by_project_namespace, -> (project_namespace) { where(project_namespace_id: project_namespace) }
 
   enum auto_cancel_pending_pipelines: { disabled: 0, enabled: 1 }
 

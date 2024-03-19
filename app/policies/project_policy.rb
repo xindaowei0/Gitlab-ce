@@ -331,6 +331,7 @@ class ProjectPolicy < BasePolicy
 
   rule { can?(:guest_access) }.policy do
     enable :read_project
+    enable :read_namespace
     enable :read_issue_board
     enable :read_issue_board_list
     enable :read_wiki
@@ -732,6 +733,7 @@ class ProjectPolicy < BasePolicy
   rule { public_or_internal & job_token_package_registry }.policy do
     enable :read_package
     enable :read_project
+    enable :read_namespace
   end
 
   rule { public_or_internal & job_token_builds }.policy do
@@ -749,6 +751,7 @@ class ProjectPolicy < BasePolicy
   rule { can?(:public_access) }.policy do
     enable :read_package
     enable :read_project
+    enable :read_namespace
     enable :read_issue_board
     enable :read_issue_board_list
     enable :read_wiki
@@ -876,6 +879,7 @@ class ProjectPolicy < BasePolicy
   rule { read_package_registry_deploy_token }.policy do
     enable :read_package
     enable :read_project
+    enable :read_namespace
   end
 
   rule { write_package_registry_deploy_token }.policy do
@@ -883,6 +887,7 @@ class ProjectPolicy < BasePolicy
     enable :read_package
     enable :destroy_package
     enable :read_project
+    enable :read_namespace
   end
 
   rule { can?(:create_pipeline) & can?(:maintainer_access) }.enable :create_web_ide_terminal
@@ -901,6 +906,7 @@ class ProjectPolicy < BasePolicy
   rule { support_bot & ~service_desk_enabled }.policy do
     prevent :create_note
     prevent :read_project
+    prevent :read_namespace
     prevent :guest_access
   end
 
@@ -992,6 +998,7 @@ class ProjectPolicy < BasePolicy
 
   rule { ~admin & created_and_owned_by_banned_user }.policy do
     prevent :read_project
+    prevent :read_namespace
   end
 
   rule { ~private_project & guest & external_user }.enable :read_container_image

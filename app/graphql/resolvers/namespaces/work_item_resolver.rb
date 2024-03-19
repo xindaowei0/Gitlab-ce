@@ -8,7 +8,7 @@ module Resolvers
       argument :iid, GraphQL::Types::String, required: true, description: 'IID of the work item.'
 
       def ready?(**args)
-        return false if Feature.disabled?(:namespace_level_work_items, resource_parent)
+        return false if Feature.disabled?(:namespace_level_work_items, resource_parent) && resource_parent.is_a?(Group)
 
         super
       end
@@ -23,7 +23,8 @@ module Resolvers
         # The namespace could have been loaded in batch by `BatchLoader`.
         # At this point we need the `id` of the namespace to query for work items, so
         # make sure it's loaded and not `nil` before continuing.
-        object.respond_to?(:sync) ? object.sync : object
+        container = object.respond_to?(:sync) ? object.sync : object
+        container.is_a?(Project) ? container.project_namespace : container
       end
       strong_memoize_attr :resource_parent
     end
