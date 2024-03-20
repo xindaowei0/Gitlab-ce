@@ -1923,9 +1923,6 @@ msgstr ""
 msgid "A title is required"
 msgstr ""
 
-msgid "A user must associate with at least one organization"
-msgstr ""
-
 msgid "A user with write access to the source branch selected this option"
 msgstr ""
 
@@ -2526,9 +2523,6 @@ msgstr ""
 msgid "Access granted"
 msgstr ""
 
-msgid "Access permission"
-msgstr ""
-
 msgid "Access requests"
 msgstr ""
 
@@ -2725,9 +2719,6 @@ msgid "Achievements|Achievement name is required."
 msgstr ""
 
 msgid "Achievements|Achievements"
-msgstr ""
-
-msgid "Achievements|Avatar"
 msgstr ""
 
 msgid "Achievements|Awarded %{timeAgo} by %{namespace}"
@@ -3001,9 +2992,6 @@ msgid "Add image comment"
 msgstr ""
 
 msgid "Add internal note"
-msgstr ""
-
-msgid "Add interval"
 msgstr ""
 
 msgid "Add key"
@@ -12305,6 +12293,18 @@ msgstr ""
 msgid "CodeOwner|Pattern"
 msgstr ""
 
+msgid "CodeSuggestionsGAAlert|Code Suggestions is now part of Duo Pro. Free access is ending soon."
+msgstr ""
+
+msgid "CodeSuggestionsGAAlert|Contact Sales"
+msgstr ""
+
+msgid "CodeSuggestionsGAAlert|Continue accelerating your development with GitLab Duo Pro. Starting %{ga_date}, Code Suggestions will be part of Duo Pro, and a paid subscription will be required for access. Upgrade before %{promo_price_end_date} to lock in the introductory price of $9 per user. After this date, the price increases to $19 per user."
+msgstr ""
+
+msgid "CodeSuggestionsGAAlert|Dismiss Code Suggestions banner"
+msgstr ""
+
 msgid "CodeSuggestions|%{linkStart}Code Suggestions%{linkEnd} uses generative AI to suggest code while you're developing."
 msgstr ""
 
@@ -12398,6 +12398,9 @@ msgid "Cohorts|Returning users"
 msgstr ""
 
 msgid "Collapse"
+msgstr ""
+
+msgid "Collapse AI-generated summary"
 msgstr ""
 
 msgid "Collapse eligible approvers"
@@ -15581,10 +15584,8 @@ msgstr ""
 msgid "CycleAnalyticsStage|is not available for the selected group"
 msgstr ""
 
-msgid "CycleAnalytics|%{selectedLabelsCount} label selected (%{maxLabels} max)"
-msgid_plural "CycleAnalytics|%{selectedLabelsCount} labels selected (%{maxLabels} max)"
-msgstr[0] ""
-msgstr[1] ""
+msgid "CycleAnalytics|%{selectedLabelsCount} selected (%{maxLabels} max)"
+msgstr ""
 
 msgid "CycleAnalytics|'%{name}' is collecting the data. This can take a few minutes."
 msgstr ""
@@ -15608,6 +15609,9 @@ msgid "CycleAnalytics|Data is collecting and loading."
 msgstr ""
 
 msgid "CycleAnalytics|Date"
+msgstr ""
+
+msgid "CycleAnalytics|Display chart filters"
 msgstr ""
 
 msgid "CycleAnalytics|If you have recently upgraded your GitLab license from a tier without this feature, it can take up to 30 minutes for data to collect and display."
@@ -16701,9 +16705,6 @@ msgid "Delete %{issuableType}?"
 msgstr ""
 
 msgid "Delete %{name}"
-msgstr ""
-
-msgid "Delete %{ruleName}"
 msgstr ""
 
 msgid "Delete Comment"
@@ -18584,6 +18585,9 @@ msgid "Download this directory"
 msgstr ""
 
 msgid "DownloadCommit|Plain Diff"
+msgstr ""
+
+msgid "DownloadSource|Download"
 msgstr ""
 
 msgid "Downloads"
@@ -20479,9 +20483,6 @@ msgstr ""
 msgid "Every %{action} attempt has failed: %{job_error_message}. Please try again."
 msgstr ""
 
-msgid "Every 2 weeks"
-msgstr ""
-
 msgid "Every 3 months"
 msgstr ""
 
@@ -20631,6 +20632,9 @@ msgid "Existing projects will be able to use cleanup policies. Avoid enabling th
 msgstr ""
 
 msgid "Expand"
+msgstr ""
+
+msgid "Expand AI-generated summary"
 msgstr ""
 
 msgid "Expand Readme"
@@ -23222,9 +23226,6 @@ msgstr ""
 msgid "GlobalSearch|Command palette"
 msgstr ""
 
-msgid "GlobalSearch|Commands %{link1Start}⌘%{link1End} %{link2Start}k%{link2End}"
-msgstr ""
-
 msgid "GlobalSearch|Create in %{namespace} %{kbdStart}↵%{kbdEnd}"
 msgstr ""
 
@@ -23277,9 +23278,6 @@ msgid "GlobalSearch|Issues I've created"
 msgstr ""
 
 msgid "GlobalSearch|Issues assigned to me"
-msgstr ""
-
-msgid "GlobalSearch|I’m looking for"
 msgstr ""
 
 msgid "GlobalSearch|Labels"
@@ -23393,18 +23391,6 @@ msgstr ""
 msgid "GlobalSearch|Type %{kbdOpen}/%{kbdClose} to search"
 msgstr ""
 
-msgid "GlobalSearch|Type %{linkStart}&gt;%{linkEnd} to search for pages or actions"
-msgstr ""
-
-msgid "GlobalSearch|Type %{linkStart}:%{linkEnd} to search for projects"
-msgstr ""
-
-msgid "GlobalSearch|Type %{linkStart}@%{linkEnd} to search for users"
-msgstr ""
-
-msgid "GlobalSearch|Type %{linkStart}~%{linkEnd} to search for files"
-msgstr ""
-
 msgid "GlobalSearch|Type for new suggestions to appear below."
 msgstr ""
 
@@ -23454,9 +23440,6 @@ msgid "Go back (while searching for files)"
 msgstr ""
 
 msgid "Go back to configuration"
-msgstr ""
-
-msgid "Go back to edit"
 msgstr ""
 
 msgid "Go full screen"
@@ -29415,6 +29398,9 @@ msgstr ""
 msgid "LastPushEvent|at"
 msgstr ""
 
+msgid "Latest AI-generated summary"
+msgstr ""
+
 msgid "Latest changes"
 msgstr ""
 
@@ -31303,6 +31289,9 @@ msgstr ""
 msgid "Merge request status"
 msgstr ""
 
+msgid "Merge request summaries"
+msgstr ""
+
 msgid "Merge request summary"
 msgstr ""
 
@@ -31544,6 +31533,12 @@ msgid "MergeRequest|Reviewed by @%{username} but not yet approved"
 msgstr ""
 
 msgid "MergeRequest|Search (e.g. *.vue) (%{MODIFIER_KEY}P)"
+msgstr ""
+
+msgid "MergeRequest|Summaries are written by AI"
+msgstr ""
+
+msgid "MergeRequest|Summary notes"
 msgstr ""
 
 msgid "MergeRequest|This description was generated for revision %{revision} using AI"
@@ -32100,9 +32095,6 @@ msgstr ""
 msgid "MlExperimentTracking|Deleting this experiment will also delete its candidates and their associated metadata."
 msgstr ""
 
-msgid "MlExperimentTracking|Deleting this model will delete the associated model versions, candidates and artifacts."
-msgstr ""
-
 msgid "MlExperimentTracking|Details"
 msgstr ""
 
@@ -32197,19 +32189,10 @@ msgstr ""
 msgid "MlModelRegistry|Creating models is also possible through the MLflow client. %{linkStart}Follow the documentation to learn more.%{linkEnd}"
 msgstr ""
 
-msgid "MlModelRegistry|Delete model"
-msgstr ""
-
-msgid "MlModelRegistry|Delete model?"
-msgstr ""
-
 msgid "MlModelRegistry|Details"
 msgstr ""
 
 msgid "MlModelRegistry|Experiment"
-msgstr ""
-
-msgid "MlModelRegistry|Failed to delete model with error: %{message}"
 msgstr ""
 
 msgid "MlModelRegistry|Failed to load model candidates with error: %{message}"
@@ -32237,9 +32220,6 @@ msgid "MlModelRegistry|Manage versions of your machine learning model"
 msgstr ""
 
 msgid "MlModelRegistry|Metadata"
-msgstr ""
-
-msgid "MlModelRegistry|Model deleted successfully"
 msgstr ""
 
 msgid "MlModelRegistry|Model performance"
@@ -36848,9 +36828,6 @@ msgstr ""
 msgid "PipelineSchedules|Runs with the same project permissions as the schedule owner."
 msgstr ""
 
-msgid "PipelineSchedules|Save changes"
-msgstr ""
-
 msgid "PipelineSchedules|Successfully scheduled a pipeline to run. Go to the %{linkStart}Pipelines page%{linkEnd} for details. "
 msgstr ""
 
@@ -37281,6 +37258,9 @@ msgid "Pipelines|You will see a maximum of 100 jobs in this list. To view all fa
 msgstr ""
 
 msgid "Pipelines|Your changes have been successfully committed. Now redirecting to the new merge request page."
+msgstr ""
+
+msgid "Pipelines|created"
 msgstr ""
 
 msgid "Pipelines|error"
@@ -41709,6 +41689,9 @@ msgstr ""
 msgid "Remove %{parent_ref} as this work item's parent."
 msgstr ""
 
+msgid "Remove %{ruleName}"
+msgstr ""
+
 msgid "Remove Zoom meeting"
 msgstr ""
 
@@ -42883,9 +42866,6 @@ msgid "Root cause analysis"
 msgstr ""
 
 msgid "Root cause analysis is a feature that analyzes your logs to determine why a job may have failed and the potential ways to fix it. To generate this analysis, we may share information in your job logs with %{linkStart}Third-Party AI providers%{linkEnd}. Before initiating this analysis, please do not include in your logs any information that could impact the security or privacy of your account."
-msgstr ""
-
-msgid "Rotation schedule"
 msgstr ""
 
 msgid "Ruby"
@@ -44914,16 +44894,7 @@ msgstr ""
 msgid "Secrets|Actions"
 msgstr ""
 
-msgid "Secrets|Add a description for the secret"
-msgstr ""
-
 msgid "Secrets|Add a new secret to the group by following the instructions in the form below."
-msgstr ""
-
-msgid "Secrets|Add a new secret to the project by following the instructions in the form below."
-msgstr ""
-
-msgid "Secrets|Add custom interval."
 msgstr ""
 
 msgid "Secrets|Add secret"
@@ -44944,12 +44915,6 @@ msgstr ""
 msgid "Secrets|Edit secret"
 msgstr ""
 
-msgid "Secrets|Enter a key name"
-msgstr ""
-
-msgid "Secrets|Intervals"
-msgstr ""
-
 msgid "Secrets|Last accessed"
 msgstr ""
 
@@ -44959,19 +44924,10 @@ msgstr ""
 msgid "Secrets|New secret"
 msgstr ""
 
-msgid "Secrets|Preview for %{secretKey}"
-msgstr ""
-
 msgid "Secrets|Revoke"
 msgstr ""
 
-msgid "Secrets|Rotation period"
-msgstr ""
-
 msgid "Secrets|Secret details"
-msgstr ""
-
-msgid "Secrets|Secret key"
 msgstr ""
 
 msgid "Secrets|Secrets"
@@ -44980,22 +44936,7 @@ msgstr ""
 msgid "Secrets|Secrets represent sensitive information your CI job needs to complete work. This sensitive information can be items like API tokens, database credentials, or private keys. Unlike CI/CD variables, which are always presented to a job, secrets must be explicitly required by a job."
 msgstr ""
 
-msgid "Secrets|Select a rotation interval"
-msgstr ""
-
-msgid "Secrets|Select environment"
-msgstr ""
-
-msgid "Secrets|Set expiration"
-msgstr ""
-
 msgid "Secrets|Stored secrets"
-msgstr ""
-
-msgid "Secrets|Value"
-msgstr ""
-
-msgid "Secrets|Value for the key"
 msgstr ""
 
 msgid "Secure Code Warrior"
@@ -46507,6 +46448,9 @@ msgstr ""
 msgid "Select"
 msgstr ""
 
+msgid "Select Archive Format"
+msgstr ""
+
 msgid "Select Git revision"
 msgstr ""
 
@@ -46633,9 +46577,6 @@ msgstr ""
 msgid "Select milestone"
 msgstr ""
 
-msgid "Select permission"
-msgstr ""
-
 msgid "Select private project"
 msgstr ""
 
@@ -46658,9 +46599,6 @@ msgid "Select report"
 msgstr ""
 
 msgid "Select reviewers"
-msgstr ""
-
-msgid "Select roles or users"
 msgstr ""
 
 msgid "Select severity (optional)"
@@ -48917,12 +48855,6 @@ msgstr ""
 msgid "StatusCheck|Check for a status response in merge requests. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
-msgid "StatusCheck|Delete status check"
-msgstr ""
-
-msgid "StatusCheck|Delete status check?"
-msgstr ""
-
 msgid "StatusCheck|Examples: QA, Security."
 msgstr ""
 
@@ -48936,6 +48868,12 @@ msgid "StatusCheck|Invoke an external API as part of the pipeline process."
 msgstr ""
 
 msgid "StatusCheck|No status checks are defined yet."
+msgstr ""
+
+msgid "StatusCheck|Remove status check"
+msgstr ""
+
+msgid "StatusCheck|Remove status check?"
 msgstr ""
 
 msgid "StatusCheck|Service name"
@@ -48971,7 +48909,7 @@ msgstr ""
 msgid "StatusCheck|What is status check?"
 msgstr ""
 
-msgid "StatusCheck|You are about to delete the %{name} status check."
+msgid "StatusCheck|You are about to remove the %{name} status check."
 msgstr ""
 
 msgid "StatusCheck|status checks"
@@ -49538,6 +49476,9 @@ msgstr ""
 msgid "Summary generated by AI (Experiment)"
 msgstr ""
 
+msgid "Summary will be generated with the next push to this merge request and will appear here."
+msgstr ""
+
 msgid "Sun"
 msgstr ""
 
@@ -50031,6 +49972,11 @@ msgstr ""
 
 msgid "TanukiBot|How to use GitLab"
 msgstr ""
+
+msgid "TanukiBot|Source"
+msgid_plural "TanukiBot|Sources"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "TanukiBot|The issue, epic, or code you're viewing"
 msgstr ""
@@ -54693,9 +54639,6 @@ msgstr ""
 msgid "Use .gitlab-ci.yml"
 msgstr ""
 
-msgid "Use CRON syntax. %{linkStart}Learn more.%{linkEnd}"
-msgstr ""
-
 msgid "Use Secure Files to store files used by your pipelines such as Android keystores, or Apple provisioning profiles and signing certificates."
 msgstr ""
 
@@ -55781,6 +55724,9 @@ msgid "View replaced file @ "
 msgstr ""
 
 msgid "View seat usage"
+msgstr ""
+
+msgid "View summary notes"
 msgstr ""
 
 msgid "View supported languages and frameworks"
@@ -56881,9 +56827,6 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "When using the %{code_open}http://%{code_close} or %{code_open}https://%{code_close} protocols, please provide the exact URL to the repository. HTTP redirects will not be followed."
-msgstr ""
-
-msgid "When using the %{code_open}ssh://%{code_close} protocol, please use the following format: %{code_open}ssh://username@example.com/group/project.git%{code_close}."
 msgstr ""
 
 msgid "When you transfer your project to a group, you can easily manage multiple projects, view usage quotas for storage, pipeline minutes, and users, and start a trial or upgrade to a paid tier."
