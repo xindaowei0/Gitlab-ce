@@ -5,7 +5,15 @@ import { mapActions, mapState } from 'vuex';
 import { InternalEvents } from '~/tracking';
 import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
 import { __ } from '~/locale';
-import { MR_FILTER_OPTIONS, MR_FILTER_TRACKING_OPENED } from '~/notes/constants';
+import {
+  MR_FILTER_OPTIONS,
+  MR_FILTER_TRACKING_OPENED,
+  MR_FILTER_TRACKING_USER_COMMENTS,
+} from '~/notes/constants';
+
+const filterOptionToTrackingEventMap = {
+  comments: MR_FILTER_TRACKING_USER_COMMENTS,
+};
 
 export default {
   components: {
@@ -61,6 +69,14 @@ export default {
     },
     filterListShown() {
       this.trackEvent(MR_FILTER_TRACKING_OPENED);
+    },
+    filterDropdownItemClicked(event) {
+      const dropdownEntry = event.currentTarget;
+      const trackingEvent = filterOptionToTrackingEventMap[dropdownEntry.dataset.item];
+
+      if (trackingEvent) {
+        this.trackEvent(trackingEvent);
+      }
     },
     applyFilters() {
       this.updateMergeRequestFilters(this.selectedFilters);
@@ -118,8 +134,10 @@ export default {
           </gl-button>
         </template>
         <template #list-item="{ item }">
-          <strong v-if="item.value === '*'">{{ item.text }}</strong>
-          <span v-else>{{ item.text }}</span>
+          <div :data-item="item.value" @click="filterDropdownItemClicked">
+            <strong v-if="item.value === '*'">{{ item.text }}</strong>
+            <span v-else>{{ item.text }}</span>
+          </div>
         </template>
       </gl-collapsible-listbox>
       <gl-button :icon="sortIcon" @click="updateSortDirection" />
