@@ -21,7 +21,7 @@ module Ci
         title = s_("Runners|Runner has never contacted this instance")
         icon = 'warning-solid'
       when :offline
-        title = s_("Runners|Runner is offline; last contact was %{runner_contact} ago") % { runner_contact: time_ago_in_words(contacted_at) }
+        title = contacted_at ? s_("Runners|Runner is offline; last contact was %{runner_contact} ago") % { runner_contact: time_ago_in_words(contacted_at) } : s_("Runners|Runner is offline; it has never contacted this instance")
         icon = 'status-waiting'
         span_class = 'gl-text-gray-500'
       when :stale

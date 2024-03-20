@@ -877,55 +877,40 @@ RSpec.describe Ci::Runner, type: :model, feature_category: :runner do
   end
 
   describe '#status', :freeze_time do
-    let(:runner) { build(:ci_runner, :instance, created_at: 3.months.ago) }
-
     subject { runner.status }
 
     context 'never connected' do
-      before do
-        runner.contacted_at = nil
-      end
+      let(:runner) { build(:ci_runner, :instance, :unregistered, created_at: 3.months.ago, contacted_at: nil) }
 
       it { is_expected.to eq(:stale) }
 
       context 'created recently' do
-        before do
-          runner.created_at = 1.day.ago
-        end
+        let(:runner) { build(:ci_runner, :instance, :unregistered, created_at: 1.day.ago, contacted_at: nil) }
 
         it { is_expected.to eq(:never_contacted) }
       end
     end
 
     context 'inactive but online' do
-      before do
-        runner.contacted_at = 1.second.ago
-        runner.active = false
-      end
+      let(:runner) { build(:ci_runner, :instance, active: false, contacted_at: 1.second.ago) }
 
       it { is_expected.to eq(:online) }
     end
 
     context 'contacted 1s ago' do
-      before do
-        runner.contacted_at = 1.second.ago
-      end
+      let(:runner) { build(:ci_runner, :instance, contacted_at: 1.second.ago) }
 
       it { is_expected.to eq(:online) }
     end
 
     context 'contacted recently' do
-      before do
-        runner.contacted_at = (3.months - 1.second).ago
-      end
+      let(:runner) { build(:ci_runner, :instance, contacted_at: (3.months - 1.second).ago) }
 
       it { is_expected.to eq(:offline) }
     end
 
     context 'contacted long time ago' do
-      before do
-        runner.contacted_at = 3.months.ago
-      end
+      let(:runner) { build(:ci_runner, :instance, created_at: 3.months.ago, contacted_at: 3.months.ago) }
 
       it { is_expected.to eq(:stale) }
     end
@@ -1090,7 +1075,7 @@ RSpec.describe Ci::Runner, type: :model, feature_category: :runner do
         end
 
         it 'updates only ip_address' do
-          expect_redis_update(values.merge(contacted_at: Time.current))
+          expect_redis_update(values.merge(contacted_at: Time.current, creation_state: :finished))
 
           heartbeat
         end

@@ -315,7 +315,7 @@ RSpec.describe "Admin Runners", feature_category: :fleet_visibility do
           expect(page).to have_content 'runner-never-contacted'
 
           within_runner_row(never_contacted.id) do
-            expect(page).to have_selector '.badge', text: s_('Runners|Never contacted')
+            expect(page).to have_selector '.badge', text: s_('Runners|Offline')
           end
         end
 
@@ -639,7 +639,7 @@ RSpec.describe "Admin Runners", feature_category: :fleet_visibility do
     describe 'runner header', :js do
       it 'contains the runner status, type and id' do
         expect(page).to have_content(
-          "##{project_runner.id} (#{project_runner.short_sha}) #{s_('Runners|Never contacted')} Project Created"
+          "##{project_runner.id} (#{project_runner.short_sha}) #{s_('Runners|Offline')} Project Created"
         )
       end
     end
