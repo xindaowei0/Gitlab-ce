@@ -17,7 +17,7 @@ module API
 
     resource :groups, requirements: API::NAMESPACE_OR_PROJECT_REQUIREMENTS do
       desc 'Get a list of group-level variables' do
-        success Entities::Ci::Variable
+        success Entities::Ci::SuppressedHiddenVariable
         tags %w[ci_variables]
       end
       params do
@@ -25,11 +25,11 @@ module API
       end
       get ':id/variables', urgency: :low do
         variables = user_group.variables
-        present paginate(variables), with: Entities::Ci::Variable
+        present paginate(variables), with: Entities::Ci::SuppressedHiddenVariable
       end
 
       desc 'Get the details of a group’s specific variable' do
-        success Entities::Ci::Variable
+        success Entities::Ci::SuppressedHiddenVariable
         failure [{ code: 404, message: 'Group Variable Not Found' }]
         tags %w[ci_variables]
       end
@@ -41,11 +41,11 @@ module API
 
         break not_found!('GroupVariable') unless variable
 
-        present variable, with: Entities::Ci::Variable
+        present variable, with: Entities::Ci::SuppressedHiddenVariable
       end
 
       desc 'Create a new variable in a group' do
-        success Entities::Ci::Variable
+        success Entities::Ci::SuppressedHiddenVariable
         failure [{ code: 400, message: '400 Bad Request' }]
         tags %w[ci_variables]
       end
@@ -55,6 +55,7 @@ module API
         authenticated user'
         requires :value, type: String, desc: 'The value of a variable'
         optional :protected, type: String, desc: 'Whether the variable is protected'
+        optional :masked_and_hidden, type: String, desc: 'Whether the variable is masked and hidden'
         optional :masked, type: String, desc: 'Whether the variable is masked'
         optional :raw, type: String, desc: 'Whether the variable will be expanded'
         optional :variable_type, type: String, values: ::Ci::GroupVariable.variable_types.keys, desc: 'The type of the variable. Default: env_var'
@@ -76,14 +77,14 @@ module API
         ).execute
 
         if variable.valid?
-          present variable, with: Entities::Ci::Variable
+          present variable, with: Entities::Ci::SuppressedHiddenVariable
         else
           render_validation_error!(variable)
         end
       end
 
       desc 'Update an existing variable from a group' do
-        success Entities::Ci::Variable
+        success Entities::Ci::SuppressedHiddenVariable
         failure [{ code: 400, message: '400 Bad Request' }, { code: 404, message: 'Group Variable Not Found' }]
         tags %w[ci_variables]
       end
@@ -137,6 +138,8 @@ module API
         else
           render_validation_error!(variable)
         end
+      rescue ::Ci::VariableValidations::ValidationError => e
+        render_api_error!(e.message, 400)
       rescue ::ActiveRecord::RecordNotFound
         not_found!('GroupVariable')
       end

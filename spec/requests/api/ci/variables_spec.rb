@@ -8,7 +8,8 @@ RSpec.describe API::Ci::Variables, feature_category: :secrets_management do
   let!(:project) { create(:project, creator_id: user.id) }
   let!(:maintainer) { create(:project_member, :maintainer, user: user, project: project) }
   let!(:developer) { create(:project_member, :developer, user: user2, project: project) }
-  let!(:variable) { create(:ci_variable, project: project) }
+  let(:is_hidden_variable) { true }
+  let!(:variable) { create(:ci_variable, project: project, hidden: is_hidden_variable) }
 
   describe 'GET /projects/:id/variables' do
     context 'authorized user with proper permissions' do
@@ -39,16 +40,38 @@ RSpec.describe API::Ci::Variables, feature_category: :secrets_management do
 
   describe 'GET /projects/:id/variables/:key' do
     context 'authorized user with proper permissions' do
-      it 'returns project variable details' do
-        get api("/projects/#{project.id}/variables/#{variable.key}", user)
+      context 'when variable is hidden' do
+        let(:is_hidden_variable) { true }
 
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(json_response['value']).to eq(variable.value)
-        expect(json_response['protected']).to eq(variable.protected?)
-        expect(json_response['masked']).to eq(variable.masked?)
-        expect(json_response['raw']).to eq(variable.raw?)
-        expect(json_response['variable_type']).to eq('env_var')
-        expect(json_response['description']).to be_nil
+        it 'returns project variable details and cut the value' do
+          get api("/projects/#{project.id}/variables/#{variable.key}", user)
+
+          expect(response).to have_gitlab_http_status(:ok)
+          expect(json_response['value']).to be_nil
+          expect(json_response['protected']).to eq(variable.protected?)
+          expect(json_response['masked']).to eq(variable.masked?)
+          expect(json_response['raw']).to eq(variable.raw?)
+          expect(json_response['variable_type']).to eq('env_var')
+          expect(json_response['description']).to be_nil
+          expect(json_response['hidden']).to be_truthy
+        end
+      end
+
+      context 'when variable is not hidden' do
+        let(:is_hidden_variable) { false }
+
+        it 'returns project variable details' do
+          get api("/projects/#{project.id}/variables/#{variable.key}", user)
+
+          expect(response).to have_gitlab_http_status(:ok)
+          expect(json_response['value']).to eq(variable.value)
+          expect(json_response['protected']).to eq(variable.protected?)
+          expect(json_response['masked']).to eq(variable.masked?)
+          expect(json_response['raw']).to eq(variable.raw?)
+          expect(json_response['variable_type']).to eq('env_var')
+          expect(json_response['description']).to be_nil
+          expect(json_response['hidden']).to be_falsey
+        end
       end
 
       it 'responds with 404 Not Found if requesting non-existing variable' do
@@ -125,6 +148,22 @@ RSpec.describe API::Ci::Variables, feature_category: :secrets_management do
           expect(json_response['key']).to eq('TEST_VARIABLE_2')
           expect(json_response['value']).to eq('PROTECTED_VALUE_2')
           expect(json_response['protected']).to be_truthy
+          expect(json_response['hidden']).to be_falsey
+          expect(json_response['masked']).to be_truthy
+          expect(json_response['raw']).to be_truthy
+          expect(json_response['variable_type']).to eq('env_var')
+        end
+
+        it 'creates variable with masked and hidden' do
+          expect do
+            post api("/projects/#{project.id}/variables", user), params: { key: 'TEST_VARIABLE_2', value: 'PROTECTED_VALUE_2', protected: true, masked_and_hidden: true, raw: true }
+          end.to change { project.variables.count }.by(1)
+
+          expect(response).to have_gitlab_http_status(:created)
+          expect(json_response['key']).to eq('TEST_VARIABLE_2')
+          expect(json_response['value']).to be_nil
+          expect(json_response['protected']).to be_truthy
+          expect(json_response['hidden']).to be_truthy
           expect(json_response['masked']).to be_truthy
           expect(json_response['raw']).to be_truthy
           expect(json_response['variable_type']).to eq('env_var')
@@ -152,6 +191,7 @@ RSpec.describe API::Ci::Variables, feature_category: :secrets_management do
           expect(json_response['raw']).to be_falsey
           expect(json_response['variable_type']).to eq('file')
           expect(json_response['description']).to eq('description')
+          expect(json_response['hidden']).to be_falsey
         end
 
         it 'does not allow to duplicate variable key' do
@@ -238,6 +278,33 @@ RSpec.describe API::Ci::Variables, feature_category: :secrets_management do
         expect(updated_variable).to be_protected
         expect(updated_variable.variable_type).to eq('file')
         expect(updated_variable.description).to eq('updated')
+      end
+
+      context 'when variable is hidden' do
+        it 'unable to update masked attribute' do
+          put api("/projects/#{project.id}/variables/#{variable.key}", user), params: { masked: true }
+
+          updated_variable = project.variables.reload.first
+
+          expect(response).to have_gitlab_http_status(:bad_request)
+          expected_error_message = 'It is not possible to update the hidden variable ' \
+                                   'or change any other variable attributes while the hidden attribute is enabled.'
+          expect(json_response['message']).to eq(expected_error_message)
+          expect(updated_variable).not_to be_masked
+        end
+      end
+
+      context 'when variable is not hidden' do
+        let(:is_hidden_variable) { false }
+
+        it 'updates masked attribute' do
+          put api("/projects/#{project.id}/variables/#{variable.key}", user), params: { masked: true }
+
+          updated_variable = project.variables.reload.first
+
+          expect(response).to have_gitlab_http_status(:ok)
+          expect(updated_variable).to be_masked
+        end
       end
 
       it 'masks the new value when logging' do

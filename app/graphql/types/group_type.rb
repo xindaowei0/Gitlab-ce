@@ -238,7 +238,7 @@ module Types
           description: 'Count of direct projects in this group.'
 
     field :ci_variables,
-          Types::Ci::GroupVariableType.connection_type,
+          Types::Ci::GroupSuppressedHiddenVariableType.connection_type,
           null: true,
           description: "List of the group's CI/CD variables.",
           authorize: :admin_cicd_variables,

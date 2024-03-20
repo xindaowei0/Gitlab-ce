@@ -18,7 +18,7 @@ module API
 
       resource :projects, requirements: API::NAMESPACE_OR_PROJECT_REQUIREMENTS do
         desc 'Get project variables' do
-          success Entities::Ci::Variable
+          success Entities::Ci::SuppressedHiddenVariable
           tags %w[ci_variables]
         end
         params do
@@ -26,11 +26,12 @@ module API
         end
         get ':id/variables', urgency: :low do
           variables = user_project.variables
-          present paginate(variables), with: Entities::Ci::Variable
+
+          present paginate(variables), with: Entities::Ci::SuppressedHiddenVariable
         end
 
         desc 'Get the details of a single variable from a project' do
-          success Entities::Ci::Variable
+          success Entities::Ci::SuppressedHiddenVariable
           failure [{ code: 404, message: 'Variable Not Found' }]
           tags %w[ci_variables]
         end
@@ -45,12 +46,12 @@ module API
           variable = find_variable(user_project, params)
           not_found!('Variable') unless variable
 
-          present variable, with: Entities::Ci::Variable
+          present variable, with: Entities::Ci::SuppressedHiddenVariable
         end
         # rubocop: enable CodeReuse/ActiveRecord
 
         desc 'Create a new variable in a project' do
-          success Entities::Ci::Variable
+          success Entities::Ci::SuppressedHiddenVariable
           failure [{ code: 400, message: '400 Bad Request' }]
           tags %w[ci_variables]
         end
@@ -60,6 +61,7 @@ module API
           requires :value, type: String, desc: 'The value of a variable'
           optional :protected, type: Boolean, desc: 'Whether the variable is protected'
           optional :masked, type: Boolean, desc: 'Whether the variable is masked'
+          optional :masked_and_hidden, type: Boolean, desc: 'Whether the variable is masked and hidden'
           optional :raw, type: Boolean, desc: 'Whether the variable will be expanded'
           optional :variable_type, type: String, values: ::Ci::Variable.variable_types.keys, desc: 'The type of the variable. Default: env_var'
           optional :environment_scope, type: String, desc: 'The environment_scope of the variable'
@@ -73,14 +75,14 @@ module API
           ).execute
 
           if variable.valid?
-            present variable, with: Entities::Ci::Variable
+            present variable, with: Entities::Ci::SuppressedHiddenVariable
           else
             render_validation_error!(variable)
           end
         end
 
         desc 'Update an existing variable from a project' do
-          success Entities::Ci::Variable
+          success Entities::Ci::SuppressedHiddenVariable
           failure [{ code: 404, message: 'Variable Not Found' }]
           tags %w[ci_variables]
         end
@@ -114,6 +116,8 @@ module API
           else
             render_validation_error!(variable)
           end
+        rescue ::Ci::VariableValidations::ValidationError => e
+          render_api_error!(e.message, 400)
         end
         # rubocop: enable CodeReuse/ActiveRecord
 

@@ -379,7 +379,7 @@ module Types
       description: 'Build pipeline counts of the project.',
       resolver: Resolvers::Ci::ProjectPipelineCountsResolver
 
-    field :ci_variables, Types::Ci::ProjectVariableType.connection_type,
+    field :ci_variables, Types::Ci::ProjectSuppressedHiddenVariableType.connection_type,
       null: true,
       description: "List of the project's CI/CD variables.",
       authorize: :admin_cicd_variables,

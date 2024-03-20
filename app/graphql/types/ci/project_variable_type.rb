@@ -18,6 +18,10 @@ module Types
             null: true,
             description: 'Indicates whether the variable is protected.'
 
+      field :hidden, GraphQL::Types::Boolean,
+            null: true,
+            description: 'Indicates whether the variable is hidden.'
+
       field :masked, GraphQL::Types::Boolean,
             null: true,
             description: 'Indicates whether the variable is masked.'

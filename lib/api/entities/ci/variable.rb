@@ -9,6 +9,8 @@ module API
         expose :value, documentation: { type: 'string', example: 'TEST_1' }
         expose :protected?, as: :protected, if: -> (entity, _) { entity.respond_to?(:protected?) },
                             documentation: { type: 'boolean' }
+        expose :hidden?, as: :hidden, if: -> (entity, _) { entity.respond_to?(:hidden?) },
+                            documentation: { type: 'boolean' }
         expose :masked?, as: :masked, if: -> (entity, _) { entity.respond_to?(:masked?) },
                          documentation: { type: 'boolean' }
         expose :raw?, as: :raw, if: -> (entity, _) { entity.respond_to?(:raw?) }, documentation: { type: 'boolean' }

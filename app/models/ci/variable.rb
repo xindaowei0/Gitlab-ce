@@ -4,6 +4,7 @@ module Ci
   class Variable < Ci::ApplicationRecord
     include Ci::HasVariable
     include Ci::Maskable
+    include Ci::Hidable
     include Ci::RawVariable
     include Limitable
     include Presentable
