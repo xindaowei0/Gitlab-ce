@@ -6,6 +6,7 @@ info: >-
   this page, see
   https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
+
 # CI/CD YAML syntax reference
 
 DETAILS:
@@ -2495,25 +2496,19 @@ job1:
 ### `identity`
 
 DETAILS:
-**Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com
-**Status:** Beta
+**Status:** Experiment
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/142054) in GitLab 16.9 [with a flag](../../administration/feature_flags.md) named `google_cloud_support_feature_flag`. This feature is in [Beta](../../policy/experiment-beta-support.md).
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/142054) in GitLab 16.9. This feature is an [Experiment](../../policy/experiment-beta-support.md).
 
 FLAG:
-On GitLab.com, this feature is available for a subset of users. On GitLab Dedicated, this feature is not available.
-
-This feature is in [Beta](../../policy/experiment-beta-support.md).
-To join the list of users testing this feature, join the [waitlist](https://forms.gle/XdxdTxC7DXj4NSaz9).
+On GitLab.com and GitLab Dedicated, this feature is not available.
+The feature is not ready for production use.
 
 Use `identity` to authenticate with third party services using identity federation.
 
 **Keyword type**: Job keyword. You can use it only as part of a job or in the [`default:` section](#default).
 
-**Possible inputs**: An identifier. Supported providers:
-
-- `google_cloud`: Google Cloud. Must be configured with the [Google Cloud IAM integration](../../integration/google_cloud_iam.md).
+**Possible inputs**: An identifier. Supported providers: `google_cloud` (Google Cloud).
 
 **Example of `identity`**:
 
@@ -2527,7 +2522,6 @@ job_with_workload_identity:
 **Related topics**:
 
 - [Workload Identity Federation](https://cloud.google.com/iam/docs/workload-identity-federation).
-- [Google Cloud IAM integration](../../integration/google_cloud_iam.md).
 
 ### `id_tokens`
 
@@ -2970,11 +2964,11 @@ This example creates four paths of execution:
   can refer to jobs in the same stage as the job you are configuring. This feature is
   enabled on GitLab.com and ready for production use. On self-managed [GitLab 14.2 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/30632)
   this feature is available by default.
-- In GitLab 14.0 and earlier, you can only refer to jobs in earlier stages. Stages must be
+- In GitLab 14.0 and older, you can only refer to jobs in earlier stages. Stages must be
   explicitly defined for all jobs that use the `needs` keyword, or are referenced
   in a job's `needs` section.
-- If `needs` refers to a job that might not be added to
-  a pipeline because of `only`, `except`, or `rules`, the pipeline might fail to create. Use the [`needs:optional`](#needsoptional) keyword to resolve a failed pipeline creation.
+- In GitLab 13.9 and older, if `needs` refers to a job that might not be added to
+  a pipeline because of `only`, `except`, or `rules`, the pipeline might fail to create. In GitLab 13.10 and later, use the [`needs:optional`](#needsoptional) keyword to resolve a failed pipeline creation.
 - If a pipeline has jobs with `needs: []` and jobs in the [`.pre`](#stage-pre) stage, they will
   all start as soon as the pipeline is created. Jobs with `needs: []` start immediately,
   and jobs in the `.pre` stage also start immediately.

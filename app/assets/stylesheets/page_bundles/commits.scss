@@ -4,6 +4,10 @@
   + .commits-row {
     border-top: 1px solid var(--gray-50, $gray-50);
   }
+
+  + .commits-empty {
+    display: none;
+  }
 }
 
 .add-review-item {

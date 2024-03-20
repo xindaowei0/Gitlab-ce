@@ -14,7 +14,7 @@ data_category: optional
 instrumentation_class: AggregatedMetric
 options:
   aggregate:
-    attribute: user.id
+    attribute: user_id
   events:
     - incident_management_timeline_event_created
     - incident_management_timeline_event_edited

@@ -60,10 +60,6 @@ export default {
       type: Object,
       required: true,
     },
-    isOpen: {
-      type: Boolean,
-      required: true,
-    },
   },
   data() {
     return {
@@ -138,7 +134,7 @@ export default {
 </script>
 
 <template>
-  <design-disclosure :open="isOpen">
+  <design-disclosure :open="true">
     <template #default>
       <div class="image-notes gl-h-full gl-pt-0" @click.self="handleSidebarClick">
         <description-form

@@ -1,9 +1,9 @@
 #import "ee_else_ce/work_items/list/queries/work_item_widgets.fragment.graphql"
 
-query getWorkItems($fullPath: ID!, $sort: WorkItemSort) {
+query getWorkItems($fullPath: ID!) {
   group(fullPath: $fullPath) {
     id
-    workItems(sort: $sort) {
+    workItems {
       nodes {
         id
         author {

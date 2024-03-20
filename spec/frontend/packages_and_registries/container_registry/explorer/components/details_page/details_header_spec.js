@@ -108,20 +108,15 @@ describe('Details Header', () => {
 
   describe('menu', () => {
     it.each`
-      destroyContainerRepository | disabled | isVisible
-      ${true}                    | ${false} | ${true}
-      ${true}                    | ${true}  | ${false}
-      ${false}                   | ${false} | ${false}
-      ${false}                   | ${true}  | ${false}
+      canDelete | disabled | isVisible
+      ${true}   | ${false} | ${true}
+      ${true}   | ${true}  | ${false}
+      ${false}  | ${false} | ${false}
+      ${false}  | ${true}  | ${false}
     `(
-      'when userPermissions.destroyContainerRepository is $destroyContainerRepository and disabled is $disabled is $isVisible that the menu is visible',
-      ({ destroyContainerRepository, disabled, isVisible }) => {
-        mountComponent({
-          propsData: {
-            image: { ...defaultImage, userPermissions: { destroyContainerRepository } },
-            disabled,
-          },
-        });
+      'when canDelete is $canDelete and disabled is $disabled is $isVisible that the menu is visible',
+      ({ canDelete, disabled, isVisible }) => {
+        mountComponent({ propsData: { image: { ...defaultImage, canDelete }, disabled } });
 
         expect(findMenu().exists()).toBe(isVisible);
       },

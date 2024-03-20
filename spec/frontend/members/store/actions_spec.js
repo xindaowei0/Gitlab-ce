@@ -43,25 +43,15 @@ describe('Vuex members actions', () => {
       const payload = { memberId, accessLevel, memberRoleId };
 
       describe('successful request', () => {
-        describe('updates member role', () => {
-          const MOCK_REQUEST_RESULT = { status: 'ok' };
-          let response;
+        it(`updates member role`, async () => {
+          mock.onPut().replyOnce(HTTP_STATUS_OK);
 
-          beforeEach(async () => {
-            mock.onPut().replyOnce(HTTP_STATUS_OK, MOCK_REQUEST_RESULT);
-            response = await testAction(updateMemberRole, payload, state, []);
-          });
+          await testAction(updateMemberRole, payload, state, []);
 
-          it('will make the PUT request', () => {
-            expect(mock.history.put[0].url).toBe('/groups/foo-bar/-/group_members/238');
-            expect(mockedRequestFormatter).toHaveBeenCalledWith({
-              accessLevel,
-              memberRoleId,
-            });
-          });
-
-          it('will return the request result', () => {
-            expect(response.data).toEqual(MOCK_REQUEST_RESULT);
+          expect(mock.history.put[0].url).toBe('/groups/foo-bar/-/group_members/238');
+          expect(mockedRequestFormatter).toHaveBeenCalledWith({
+            accessLevel,
+            memberRoleId,
           });
         });
       });
