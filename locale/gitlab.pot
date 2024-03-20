@@ -16917,6 +16917,9 @@ msgstr ""
 msgid "DeletionSettings|Period that deleted groups and projects will remain restorable for. Personal projects are always deleted immediately."
 msgstr ""
 
+msgid "Deloyment|Something went wrong starting the deployment. Please try again later."
+msgstr ""
+
 msgid "Denied"
 msgstr ""
 
@@ -17576,6 +17579,9 @@ msgstr ""
 msgid "Deployment|Created"
 msgstr ""
 
+msgid "Deployment|Deploy"
+msgstr ""
+
 msgid "Deployment|Deployment #%{iid}"
 msgstr ""
 
@@ -17616,6 +17622,9 @@ msgid "Deployment|Needs Approval"
 msgstr ""
 
 msgid "Deployment|Open URL"
+msgstr ""
+
+msgid "Deployment|Ready to be deployed."
 msgstr ""
 
 msgid "Deployment|Reject"
@@ -17669,6 +17678,9 @@ msgid "Deployment|Unknown"
 msgstr ""
 
 msgid "Deployment|Waiting"
+msgstr ""
+
+msgid "Deployment|Waiting to be deployed."
 msgstr ""
 
 msgid "Deprecated API rate limits"
@@ -57268,6 +57280,12 @@ msgstr ""
 msgid "WorkItem|Ancestor"
 msgstr ""
 
+msgid "WorkItem|Apricot"
+msgstr ""
+
+msgid "WorkItem|Aqua"
+msgstr ""
+
 msgid "WorkItem|Are you sure you want to cancel editing?"
 msgstr ""
 
@@ -57288,6 +57306,9 @@ msgstr ""
 msgid "WorkItem|Blocking"
 msgstr ""
 
+msgid "WorkItem|Blue"
+msgstr ""
+
 msgid "WorkItem|Cancel"
 msgstr ""
 
@@ -57306,6 +57327,9 @@ msgstr ""
 msgid "WorkItem|Closed"
 msgstr ""
 
+msgid "WorkItem|Coffee"
+msgstr ""
+
 msgid "WorkItem|Comments only"
 msgstr ""
 
@@ -57319,6 +57343,9 @@ msgid "WorkItem|Copy %{workItemType} email address"
 msgstr ""
 
 msgid "WorkItem|Create %{workItemType}"
+msgstr ""
+
+msgid "WorkItem|Dark red"
 msgstr ""
 
 msgid "WorkItem|Dates"
@@ -57345,6 +57372,9 @@ msgstr ""
 msgid "WorkItem|Existing task"
 msgstr ""
 
+msgid "WorkItem|Forest green"
+msgstr ""
+
 msgid "WorkItem|History only"
 msgstr ""
 
@@ -57363,6 +57393,15 @@ msgstr ""
 msgid "WorkItem|Key result"
 msgstr ""
 
+msgid "WorkItem|Lavender"
+msgstr ""
+
+msgid "WorkItem|Light blue"
+msgstr ""
+
+msgid "WorkItem|Light pink"
+msgstr ""
+
 msgid "WorkItem|Link items together to show that they're related or that one is blocking others."
 msgstr ""
 
@@ -57376,6 +57415,12 @@ msgid "WorkItem|Mark as done"
 msgstr ""
 
 msgid "WorkItem|Milestone"
+msgstr ""
+
+msgid "WorkItem|Mint green"
+msgstr ""
+
+msgid "WorkItem|Must be a valid hex code"
 msgstr ""
 
 msgid "WorkItem|New %{workItemName}"
@@ -57438,7 +57483,13 @@ msgstr ""
 msgid "WorkItem|Parent"
 msgstr ""
 
+msgid "WorkItem|Pink"
+msgstr ""
+
 msgid "WorkItem|Promoted to objective."
+msgstr ""
+
+msgid "WorkItem|Purple"
 msgstr ""
 
 msgid "WorkItem|Related to"
@@ -57448,6 +57499,9 @@ msgid "WorkItem|Remove"
 msgstr ""
 
 msgid "WorkItem|Requirements"
+msgstr ""
+
+msgid "WorkItem|Rose"
 msgstr ""
 
 msgid "WorkItem|Save and overwrite"
@@ -57559,6 +57613,9 @@ msgid "WorkItem|Task reverted"
 msgstr ""
 
 msgid "WorkItem|Tasks"
+msgstr ""
+
+msgid "WorkItem|Teal"
 msgstr ""
 
 msgid "WorkItem|Test case"

@@ -318,3 +318,22 @@ export const CHILD_ITEMS_ANCHOR = 'childitems';
 export const TASKS_ANCHOR = 'tasks';
 
 export const ISSUABLE_EPIC = 'issue-type-epic';
+
+export const EPIC_COLORS = [
+  { '#1068BF': s__('WorkItem|Blue') },
+  { '#217645': s__('WorkItem|Forest green') },
+  { '#C91C00': s__('WorkItem|Dark red') },
+  { '#9E5400': s__('WorkItem|Coffee') },
+  { '#694CC0': s__('WorkItem|Purple') },
+  { '#DE198F': s__('WorkItem|Pink') },
+  { '#2E90A5': s__('WorkItem|Teal') },
+  { '#55AAFE': s__('WorkItem|Light blue') },
+  { '#4DD787': s__('WorkItem|Mint green') },
+  { '#F17763': s__('WorkItem|Rose') },
+  { '#F3AD5D': s__('WorkItem|Apricot') },
+  { '#B7A0FD': s__('WorkItem|Lavender') },
+  { '#FD8CD0': s__('WorkItem|Light pink') },
+  { '#6CD3EA': s__('WorkItem|Aqua') },
+];
+
+export const DEFAULT_EPIC_COLORS = '#1068BF';
