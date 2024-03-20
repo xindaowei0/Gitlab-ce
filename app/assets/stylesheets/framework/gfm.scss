@@ -48,3 +48,7 @@
     border: 1px solid $t-gray-a-24;
   }
 }
+
+details[open] summary {
+  @include gl-mb-5
+}
