@@ -76,6 +76,11 @@ export default {
     WorkItemTitleWithEdit,
   },
   mixins: [glFeatureFlagMixin()],
+  provide() {
+    return {
+      workItemsMvc2: this.workItemsMvc2Enabled,
+    };
+  },
   inject: ['fullPath', 'isGroup', 'reportAbusePath'],
   props: {
     isModal: {

@@ -13,7 +13,13 @@ export default {
   components: {
     GlButton,
   },
+  inject: ['workItemsMvc2'],
   props: {
+    disableTruncation: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
     workItemDescription: {
       type: Object,
       required: true,
@@ -30,6 +36,7 @@ export default {
   },
   data() {
     return {
+      truncated: false,
       checkboxes: [],
     };
   },
@@ -49,6 +56,9 @@ export default {
     showEditButton() {
       return this.canEdit && !this.disableInlineEditing;
     },
+    isTruncated() {
+      return this.truncated && !this.disableTruncation && this.workItemsMvc2;
+    },
   },
   watch: {
     descriptionHtml: {
@@ -57,6 +67,20 @@ export default {
       },
       immediate: true,
     },
+  },
+  mounted() {
+    this.$nextTick(() => {
+      const windowHeight = document.documentElement.clientHeight * 0.4;
+      let maxHeight;
+      if (windowHeight > 512) {
+        maxHeight = 512;
+      } else if (windowHeight < 256) {
+        maxHeight = 256;
+      } else {
+        maxHeight = windowHeight;
+      }
+      this.truncated = this.$refs['gfm-content'].clientHeight > maxHeight;
+    });
   },
   methods: {
     async renderGFM() {
@@ -105,6 +129,9 @@ export default {
         this.$emit('descriptionUpdated', newDescriptionText);
       }
     },
+    showAll() {
+      this.truncated = false;
+    },
   },
 };
 </script>
@@ -130,11 +157,28 @@ export default {
     <div v-if="showEmptyDescription" class="gl-text-secondary gl-mb-5">{{ __('None') }}</div>
     <div
       v-else-if="!descriptionEmpty"
-      ref="gfm-content"
-      v-safe-html="descriptionHtml"
-      class="md gl-mb-5 gl-min-h-8 gl-clearfix"
-      data-testid="work-item-description"
-      @change="toggleCheckboxes"
-    ></div>
+      ref="description"
+      class="work-item-description md gl-mb-5 gl-min-h-8 gl-clearfix gl-relative"
+    >
+      <div
+        ref="gfm-content"
+        v-safe-html="descriptionHtml"
+        data-testid="work-item-description"
+        :class="{ truncated: isTruncated }"
+        @change="toggleCheckboxes"
+      ></div>
+      <div v-if="isTruncated" class="description-more gl-display-block gl-w-full">
+        <div class="show-all-btn gl-w-full gl--flex-center">
+          <gl-button
+            variant="confirm"
+            category="tertiary"
+            class="gl-mx-4"
+            data-testid="show-all-btn"
+            @click="showAll"
+            >{{ __('Show all') }}</gl-button
+          >
+        </div>
+      </div>
+    </div>
   </div>
 </template>
