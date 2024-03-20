@@ -79,6 +79,8 @@ describe('job group dropdown component', () => {
   });
 
   it('renders dropdown with jobs', () => {
-    expect(wrapper.findAll('.scrollable-menu>ul>li').length).toBe(group.jobs.length);
+    expect(wrapper.findAll('[data-testid="jobs-dropdown-menu"] > li').length).toBe(
+      group.jobs.length,
+    );
   });
 });

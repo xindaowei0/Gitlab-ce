@@ -1,5 +1,7 @@
 <script>
+import { GlDisclosureDropdown } from '@gitlab/ui';
 import { reportToSentry } from '~/ci/utils';
+import LegacyJobItem from '~/ci/pipeline_mini_graph/legacy_job_item.vue';
 import { JOB_DROPDOWN, SINGLE_JOB } from '../constants';
 import JobItem from './job_item.vue';
 
@@ -12,6 +14,8 @@ import JobItem from './job_item.vue';
 export default {
   components: {
     JobItem,
+    LegacyJobItem,
+    GlDisclosureDropdown,
   },
   props: {
     group: {
@@ -61,50 +65,38 @@ export default {
 };
 </script>
 <template>
-  <!-- eslint-disable @gitlab/vue-no-data-toggle -->
-  <div
-    :id="computedJobId"
-    class="ci-job-dropdown-container dropdown dropright"
+  <gl-disclosure-dropdown
+    class="gl-job-group-dropdown-item gl-w-full"
     data-testid="job-dropdown-container"
   >
-    <button
-      type="button"
-      data-toggle="dropdown"
-      data-display="static"
-      :class="jobGroupClasses"
-      class="dropdown-menu-toggle gl-pipeline-job-width! gl-pr-4!"
-    >
-      <div class="gl-display-flex gl-align-items-stretch gl-justify-content-space-between">
-        <job-item
-          :type="$options.jobItemTypes.jobDropdown"
-          :group-tooltip="tooltipText"
-          :job="group"
-          :stage-name="stageName"
-        />
+    <template #toggle>
+      <button type="button" :class="jobGroupClasses" class="gl-pipeline-job-width! gl-pr-4!">
+        <div class="gl-display-flex gl-align-items-stretch gl-justify-content-space-between">
+          <job-item
+            :type="$options.jobItemTypes.jobDropdown"
+            :group-tooltip="tooltipText"
+            :job="group"
+            :stage-name="stageName"
+          />
 
-        <div class="gl-font-weight-100 gl-font-size-lg gl-ml-n4 gl-align-self-center">
-          {{ group.size }}
+          <div class="gl-font-weight-100 gl-font-size-lg gl-ml-n4 gl-align-self-center">
+            {{ group.size }}
+          </div>
         </div>
-      </div>
-    </button>
+      </button>
+    </template>
 
-    <ul
-      class="dropdown-menu big-pipeline-graph-dropdown-menu js-grouped-pipeline-dropdown"
-      data-testid="jobs-dropdown-menu"
-    >
-      <li class="scrollable-menu">
-        <ul>
-          <li v-for="job in group.jobs" :key="job.id">
-            <job-item
-              :dropdown-length="group.size"
-              :job="job"
-              :type="$options.jobItemTypes.singleJob"
-              css-class-job-name="pipeline-job-item"
-              @pipelineActionRequestComplete="pipelineActionRequestComplete"
-            />
-          </li>
-        </ul>
-      </li>
+    <ul class="gl-p-0 gl-m-0" data-testid="jobs-dropdown-menu">
+      <legacy-job-item
+        v-for="job in group.jobs"
+        :key="job.id"
+        :dropdown-length="group.size"
+        :job="job"
+        :type="$options.jobItemTypes.singleJob"
+        class="pipeline-job-item"
+        extra-classes="gl-mr-0"
+        @pipelineActionRequestComplete="pipelineActionRequestComplete"
+      />
     </ul>
-  </div>
+  </gl-disclosure-dropdown>
 </template>

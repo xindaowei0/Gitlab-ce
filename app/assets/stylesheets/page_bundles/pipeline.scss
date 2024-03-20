@@ -288,6 +288,17 @@
         margin-left: $gl-spacing-scale-6;
       }
     }
+
+    .gl-job-group-dropdown-item .gl-new-dropdown-custom-toggle {
+      width: 100%;
+    }
+
+    .gl-job-group-dropdown-item .gl-new-dropdown-panel {
+      @media (min-width: $breakpoint-sm) {
+        top: 0 !important;
+        left: 100% !important;
+      }
+    }
   }
 
   .linked-pipeline-container[aria-expanded=true] {

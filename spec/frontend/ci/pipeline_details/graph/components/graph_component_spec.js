@@ -238,7 +238,7 @@ describe('graph component', () => {
 
     it(`${state} add jobClasses on findJobItem`, () => {
       const jobClasses = [
-        'gl-p-3',
+        'gl-p-2',
         'gl-border-0',
         'gl-bg-transparent',
         'gl-rounded-base',

@@ -83,7 +83,7 @@ export default {
     'gl-focus-border-gray-200',
   ],
   jobClasses: [
-    'gl-p-3',
+    'gl-p-2',
     'gl-border-0',
     'gl-bg-transparent',
     'gl-rounded-base',
@@ -190,7 +190,7 @@ export default {
           :action-icon="action.icon"
           :tooltip-text="action.title"
           :link="action.path"
-          class="js-stage-action"
+          class="js-stage-action gl-mr-n1"
           @pipelineActionRequestComplete="$emit('refreshPipelineGraph')"
         />
       </div>

@@ -70,6 +70,11 @@ export default {
       required: false,
       default: -1,
     },
+    extraClasses: {
+      type: String,
+      required: false,
+      default: 'gl-mt-n2 gl-mr-n3',
+    },
   },
   computed: {
     alternativeTooltipConfig() {
@@ -82,10 +87,10 @@ export default {
       };
     },
     detailsPath() {
-      return this.status?.details_path;
+      return this.status?.details_path || this.status?.detailsPath;
     },
     hasDetails() {
-      return this.status?.has_details;
+      return this.status?.has_details || this.status?.hasDetails;
     },
     item() {
       return {
@@ -177,7 +182,7 @@ export default {
           :tooltip-text="jobActionTooltipText"
           :link="status.action.path"
           :action-icon="status.action.icon"
-          class="gl-mt-n2 gl-mr-n2"
+          :class="extraClasses"
         />
       </div>
     </template>

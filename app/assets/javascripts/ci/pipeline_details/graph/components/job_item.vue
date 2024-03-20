@@ -331,7 +331,9 @@ export default {
       <div class="gl-display-flex gl-align-items-center gl-flex-grow-1">
         <ci-icon :status="job.status" :use-link="false" />
         <div class="gl-pl-3 gl-pr-3 gl-display-flex gl-flex-direction-column gl-pipeline-job-width">
-          <div class="gl-text-truncate gl-pr-9 gl-line-height-normal">{{ job.name }}</div>
+          <div class="gl-text-left gl-text-truncate gl-pr-9 gl-line-height-normal gl-text-gray-700">
+            {{ job.name }}
+          </div>
           <div
             v-if="showStageName"
             data-testid="stage-name-in-job"
@@ -357,7 +359,6 @@ export default {
       :tooltip-text="jobActionTooltipText"
       :link="status.action.path"
       :action-icon="status.action.icon"
-      class="gl-mr-1"
       :should-trigger-click="shouldTriggerActionClick"
       :with-confirmation-modal="withConfirmationModal"
       @actionButtonClicked="handleConfirmationModalPreferences"
