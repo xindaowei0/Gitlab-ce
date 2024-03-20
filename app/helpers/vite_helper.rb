@@ -7,4 +7,13 @@ module ViteHelper
 
     Gitlab::Utils.to_boolean(ViteRuby.env['VITE_ENABLED'], default: false)
   end
+
+  def vite_page_entrypoint_path
+    action = case controller.action_name
+             when 'create' then 'new'
+             when 'update' then 'edit'
+             else controller.action_name
+             end
+    "pages.#{controller.controller_path.tr('/', '.')}.#{action}.js"
+  end
 end

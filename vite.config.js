@@ -8,6 +8,7 @@ import RubyPlugin from 'vite-plugin-ruby';
 import chokidar from 'chokidar';
 import { viteCommonjs } from '@originjs/vite-plugin-commonjs';
 import webpackConfig from './config/webpack.config';
+import { generateEntries } from './config/webpack.helpers';
 import {
   IS_EE,
   IS_JH,
@@ -39,6 +40,36 @@ const javascriptsPath = path.resolve(assetsPath, 'javascripts');
 const emptyComponent = path.resolve(javascriptsPath, 'vue_shared/components/empty_component.js');
 
 const [rubyPlugin, ...rest] = RubyPlugin();
+
+const ROOT_PATH = process.cwd();
+const jsPath = 'app/assets/javascripts';
+const comment = '/* this is a virtual module used by Vite, it exists only in dev mode */\n';
+
+const virtualEntrypoints = Object.entries(generateEntries()).reduce((acc, [entryName, imports]) => {
+  const content = imports
+    .map((modulePath) => {
+      if (modulePath.startsWith('jh/')) {
+        return `/* ${modulePath} */ import '${path.resolve(
+          ROOT_PATH,
+          'jh',
+          jsPath,
+          modulePath.substring(3),
+        )}'`;
+      }
+      if (modulePath.startsWith('ee/')) {
+        return `/* ${modulePath} */ import '${path.resolve(
+          ROOT_PATH,
+          'ee',
+          jsPath,
+          modulePath.substring(3),
+        )}'`;
+      }
+      return `/* ${modulePath} */ import '${path.resolve(ROOT_PATH, jsPath, modulePath)}'`;
+    })
+    .join(';\n');
+  acc[`${entryName}.js`] = comment + content;
+  return acc;
+}, {});
 
 // We can't use regular 'resolve' which points to sourceCodeDir in vite.json
 // Because we need for '~' alias to resolve to app/assets/javascripts
@@ -90,6 +121,19 @@ const autoRestartPlugin = {
   },
 };
 
+const entrypointsDir = '/javascripts/entrypoints/';
+const pageEntrypointsPlugin = {
+  name: 'page-entrypoints',
+  load(id) {
+    return virtualEntrypoints[id];
+  },
+  resolveId(source) {
+    const fixedSource = source.replace(entrypointsDir, '');
+    if (fixedSource.startsWith('pages.')) return { id: fixedSource };
+    return undefined;
+  },
+};
+
 export default defineConfig({
   cacheDir: path.resolve(__dirname, 'tmp/cache/vite'),
   resolve: {
@@ -108,6 +152,7 @@ export default defineConfig({
     ],
   },
   plugins: [
+    pageEntrypointsPlugin,
     viteCSSCompilerPlugin({ shouldWatch: viteGDKConfig.hmr !== null }),
     viteTailwindCompilerPlugin({ shouldWatch: viteGDKConfig.hmr !== null }),
     viteGDKConfig.enabled ? autoRestartPlugin : null,
@@ -161,5 +206,13 @@ export default defineConfig({
   },
   worker: {
     format: 'es',
+  },
+  build: {
+    rollupOptions: {
+      input: Object.keys(virtualEntrypoints).reduce((acc, value) => {
+        acc[value] = value;
+        return acc;
+      }, {}),
+    },
   },
 });
