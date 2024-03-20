@@ -1,9 +1,9 @@
 <script>
-import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
+import ModalCopyButton from '~/vue_shared/components/modal_copy_button.vue';
 
 export default {
   components: {
-    ClipboardButton,
+    ModalCopyButton,
   },
   props: {
     prompt: {
@@ -16,6 +16,16 @@ export default {
       required: false,
       default: '',
     },
+    modalId: {
+      type: String,
+      required: false,
+      default: '',
+    },
+    maxHeight: {
+      type: String,
+      required: false,
+      default: null,
+    },
   },
   computed: {
     lines() {
@@ -25,7 +35,7 @@ export default {
       return this.command;
     },
     clipboard() {
-      return this.lines.join('');
+      return this.lines?.join('') || '';
     },
   },
 };
@@ -35,8 +45,10 @@ export default {
     <!-- eslint-disable vue/require-v-for-key-->
     <pre
       class="gl-w-full"
+      :style="{ maxHeight: maxHeight }"
     ><span v-if="prompt" class="gl-select-none">{{ prompt }} </span><template v-for="line in lines">{{ line }}<br class="gl-select-none"/></template></pre>
     <!-- eslint-enable vue/require-v-for-key-->
-    <clipboard-button :text="clipboard" :title="__('Copy')" />
+
+    <modal-copy-button :text="clipboard" :modal-id="modalId" />
   </div>
 </template>

@@ -151,6 +151,8 @@ describe('RegistrationInstructions', () => {
           `  --token ${mockAuthenticationToken}`,
         ],
         prompt: '$',
+        modalId: '',
+        maxHeight: null,
       });
       expect(step1.findByTestId('runner-token').text()).toBe(mockAuthenticationToken);
       expect(step1.findComponent(ClipboardButton).props('text')).toBe(mockAuthenticationToken);
@@ -256,6 +258,8 @@ describe('RegistrationInstructions', () => {
     expect(step3.findComponent(CliCommand).props()).toEqual({
       command: 'gitlab-runner run',
       prompt: '$',
+      modalId: '',
+      maxHeight: null,
     });
 
     expect(findByText('system or user service', step3).attributes('href')).toBe(
