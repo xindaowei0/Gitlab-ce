@@ -36,7 +36,7 @@ export default {
   loader: {
     repeat: 10,
     width: 1000,
-    height: 40,
+    height: 30,
   },
   components: {
     GlSkeletonLoader,
@@ -349,14 +349,14 @@ export default {
     />
     <div v-if="initialLoading" class="gl-mt-5">
       <gl-skeleton-loader
-        v-for="index in $options.loader.repeat"
-        :key="index"
-        :width="$options.loader.width"
+        v-for="i in $options.loader.repeat"
+        :key="i"
+        :width="500"
         :height="$options.loader.height"
         preserve-aspect-ratio="xMinYMax meet"
       >
-        <circle cx="20" cy="20" r="16" />
-        <rect width="500" x="45" y="15" height="10" rx="4" />
+        <circle cx="20" cy="20" r="10" />
+        <rect width="450" x="45" y="15" height="10" rx="4" />
       </gl-skeleton-loader>
     </div>
     <div v-else class="issuable-discussion gl-mb-5 gl-clearfix!">
