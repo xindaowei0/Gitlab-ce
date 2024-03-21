@@ -930,7 +930,7 @@ RSpec.describe Ci::PipelineProcessing::AtomicProcessingService, feature_category
 
     context 'when jobs change from stopped to alive status during pipeline processing' do
       around do |example|
-        Sidekiq::Testing.fake! { example.run }
+        Sidekiq::Testing.disable! { example.run }
       end
 
       let(:config) do
