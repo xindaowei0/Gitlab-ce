@@ -11,5 +11,9 @@ module Types
       description: 'Merge request reviewer has reviewed.'
     value 'REQUESTED_CHANGES', value: 'requested_changes',
       description: 'Merge request reviewer has requested changes.'
+    value 'APPROVED', value: 'approved',
+      description: 'Merge request reviewer has approved the changes.'
+    value 'UNAPPROVED', value: 'unapproved',
+      description: 'Merge request reviewer has unapproved the changes.'
   end
 end

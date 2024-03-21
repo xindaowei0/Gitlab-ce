@@ -25,4 +25,37 @@ RSpec.describe Approval, feature_category: :code_review_workflow do
         .to match_array([approval_1, approval_2])
     end
   end
+
+  context 'on create' do
+    let_it_be(:merge_request) { create(:merge_request) }
+    let_it_be(:user) { create(:user) }
+
+    it 'calls MergeRequests::UpdateReviewerStateService' do
+      expect_next_instance_of(
+        ::MergeRequests::UpdateReviewerStateService,
+        project: merge_request.project, current_user: user
+      ) do |service|
+        expect(service).to receive(:execute).with(merge_request, :approved)
+      end
+
+      create(:approval, merge_request: merge_request, user: user)
+    end
+  end
+
+  context 'on destroy' do
+    let_it_be(:merge_request) { create(:merge_request) }
+    let_it_be(:user) { create(:user) }
+    let_it_be(:approval) { create(:approval, merge_request: merge_request, user: user) }
+
+    it 'calls MergeRequests::UpdateReviewerStateService' do
+      expect_next_instance_of(
+        ::MergeRequests::UpdateReviewerStateService,
+        project: merge_request.project, current_user: user
+      ) do |service|
+        expect(service).to receive(:execute).with(merge_request, :unapproved)
+      end
+
+      approval.destroy!
+    end
+  end
 end
