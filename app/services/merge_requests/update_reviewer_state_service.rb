@@ -5,7 +5,7 @@ module MergeRequests
     def execute(merge_request, state)
       return error("Invalid permissions") unless can?(current_user, :update_merge_request, merge_request)
 
-      reviewer = merge_request.find_reviewer(current_user)
+      reviewer = merge_request.find_review(current_user.id)
 
       if reviewer
         return error("Failed to update reviewer") unless reviewer.update(state: state)

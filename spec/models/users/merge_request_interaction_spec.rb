@@ -49,7 +49,7 @@ RSpec.describe ::Users::MergeRequestInteraction do
     subject { interaction.review_state }
 
     context 'when the user has not been asked to review the MR' do
-      it { is_expected.to be_nil }
+      it { is_expected.to be("unreviewed") }
 
       it 'implies not reviewed' do
         expect(interaction).not_to be_reviewed
@@ -68,8 +68,7 @@ RSpec.describe ::Users::MergeRequestInteraction do
 
     context 'when the user has provided a review' do
       before do
-        reviewer = merge_request.merge_request_reviewers.create!(reviewer: user)
-        reviewer.update!(state: MergeRequestReviewer.states['reviewed'])
+        create(:review, merge_request: merge_request, author: user, state: :reviewed)
       end
 
       it { is_expected.to eq(Types::MergeRequestReviewStateEnum.values['REVIEWED'].value) }

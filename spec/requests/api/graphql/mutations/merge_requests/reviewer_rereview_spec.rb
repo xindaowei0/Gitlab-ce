@@ -45,17 +45,6 @@ RSpec.describe 'Setting assignees of a merge request', feature_category: :code_r
     expect(graphql_errors).not_to be_empty
   end
 
-  describe 'reviewer does not exist' do
-    let(:input) { { user_id: global_id_of(create(:user)) } }
-
-    it 'returns an error' do
-      post_graphql_mutation(mutation, current_user: current_user)
-
-      expect(response).to have_gitlab_http_status(:success)
-      expect(mutation_errors).not_to be_empty
-    end
-  end
-
   describe 'reviewer exists' do
     it 'does not return an error' do
       post_graphql_mutation(mutation, current_user: current_user)

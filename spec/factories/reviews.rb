@@ -5,5 +5,6 @@ FactoryBot.define do
     merge_request
     association :project, :repository
     author factory: :user
+    state { :unreviewed }
   end
 end

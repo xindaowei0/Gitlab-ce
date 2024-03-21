@@ -3,6 +3,7 @@
 class Review < ApplicationRecord
   include Participable
   include Mentionable
+  include MergeRequestReviewerState
 
   belongs_to :author, class_name: 'User', foreign_key: :author_id, inverse_of: :reviews
   belongs_to :merge_request, inverse_of: :reviews

@@ -480,7 +480,7 @@ RSpec.describe Projects::MergeRequests::DraftsController, feature_category: :cod
       it 'updates reviewers state' do
         post :publish, params: params.merge!(reviewer_state: 'requested_changes')
 
-        expect(merge_request.merge_request_reviewers.reload[0].state).to eq('requested_changes')
+        expect(merge_request.reviews.reload[0].state).to eq('requested_changes')
       end
 
       it 'approves merge request' do

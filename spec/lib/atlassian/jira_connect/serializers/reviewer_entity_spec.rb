@@ -28,7 +28,7 @@ RSpec.describe Atlassian::JiraConnect::Serializers::ReviewerEntity, feature_cate
 
   context 'with MR is reviewer, but not approved' do
     before do
-      merge_request_reviewer.reviewed!
+      create(:review, merge_request: merge_request, author: reviewer, state: :reviewed)
     end
 
     it 'exposes correct approval status' do

@@ -15177,7 +15177,8 @@ CREATE TABLE reviews (
     author_id integer,
     merge_request_id integer NOT NULL,
     project_id integer NOT NULL,
-    created_at timestamp with time zone NOT NULL
+    created_at timestamp with time zone NOT NULL,
+    state smallint
 );
 
 CREATE SEQUENCE reviews_id_seq

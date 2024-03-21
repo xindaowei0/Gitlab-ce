@@ -30,7 +30,7 @@ module DraftNotes
     def publish_draft_notes
       return if draft_notes.empty?
 
-      review = Review.create!(author: current_user, merge_request: merge_request, project: project)
+      review = Review.create!(author: current_user, merge_request: merge_request, project: project, state: params.fetch(:reviewer_state, :reviewed))
 
       created_notes = draft_notes.map do |draft_note|
         draft_note.review = review
@@ -48,6 +48,10 @@ module DraftNotes
       notification_service.async.new_review(review)
       MergeRequests::ResolvedDiscussionNotificationService.new(project: project, current_user: current_user).execute(merge_request)
       GraphqlTriggers.merge_request_merge_status_updated(merge_request)
+
+      GraphqlTriggers.merge_request_reviewers_updated(merge_request)
+      GraphqlTriggers.merge_request_approval_state_updated(merge_request)
+
       after_publish(review)
     end
 
@@ -104,8 +108,12 @@ module DraftNotes
       end
     end
 
-    def after_publish(review)
-      # Overridden in EE
+    def after_publish(_review)
+      return unless params[:reviewer_state] == 'approved'
+
+      ::MergeRequests::ApprovalService
+        .new(project: merge_request.project, current_user: current_user, params: params)
+        .execute(merge_request)
     end
   end
 end

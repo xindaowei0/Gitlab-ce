@@ -46,7 +46,7 @@ module ResolvesMergeRequests
     {
       assignees: [:assignees],
       award_emoji: { award_emoji: [:awardable] },
-      reviewers: [:reviewers],
+      reviewers: [:reviewers, :reviews],
       participants: MergeRequest.participant_includes,
       author: [:author],
       merged_at: [:metrics],

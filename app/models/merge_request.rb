@@ -2140,6 +2140,14 @@ class MergeRequest < ApplicationRecord
     merge_request_reviewers.where(user_id: user_ids)
   end
 
+  def find_review(user_id)
+    reviews.order(created_at: :desc).find_by(author_id: user_id)
+  end
+
+  def create_review(user_id, state)
+    reviews.create(author_id: user_id, project_id: project.id, merge_request_id: id, state: state)
+  end
+
   def enabled_reports
     {
       sast: report_type_enabled?(:sast),

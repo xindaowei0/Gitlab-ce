@@ -2,6 +2,8 @@
 
 module Users
   class MergeRequestInteraction
+    include ::Gitlab::Utils::StrongMemoize
+
     def initialize(user:, merge_request:)
       @user = user
       @merge_request = merge_request
@@ -20,11 +22,19 @@ module Users
     end
 
     def review_state
-      reviewer&.state
+      if review&.state.nil?
+        reviewer&.state || "unreviewed"
+      else
+        review.state
+      end
     end
 
     def reviewed?
-      reviewer&.reviewed? == true
+      if review&.state.nil?
+        reviewer&.reviewed? || false
+      else
+        review.reviewed?
+      end
     end
 
     def approved?
@@ -34,8 +44,14 @@ module Users
     private
 
     def reviewer
-      @reviewer ||= merge_request.merge_request_reviewers.find { |r| r.user_id == user.id }
+      merge_request.merge_request_reviewers.find { |r| r.user_id == user.id }
     end
+    strong_memoize_attr :reviewer
+
+    def review
+      merge_request.reviews.reverse.find { |r| r.author_id == user.id }
+    end
+    strong_memoize_attr :reviewer
 
     attr_reader :user, :merge_request
   end

@@ -5,11 +5,7 @@ module MergeRequests
     def execute(merge_request, user)
       return error("Invalid permissions") unless can?(current_user, :update_merge_request, merge_request)
 
-      reviewer = merge_request.find_reviewer(user)
-
-      if reviewer
-        return error("Failed to update reviewer") unless reviewer.update(state: :unreviewed)
-
+      if merge_request.create_review(user.id, :unreviewed)
         notify_reviewer(merge_request, user)
         trigger_merge_request_reviewers_updated(merge_request)
         create_system_note(merge_request, user)
@@ -18,7 +14,7 @@ module MergeRequests
 
         success
       else
-        error("Reviewer not found")
+        error
       end
     end
 

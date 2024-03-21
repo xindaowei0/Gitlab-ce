@@ -48,7 +48,7 @@ module JiraConnect
 
     def preload_reviewers_for_merge_requests(merge_requests)
       ActiveRecord::Associations::Preloader.new(
-        records: merge_requests, associations: [:approvals, { merge_request_reviewers: :reviewer }]
+        records: merge_requests, associations: [:approvals, :reviews, { merge_request_reviewers: :reviewer }]
       ).call
     end
   end

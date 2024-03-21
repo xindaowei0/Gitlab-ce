@@ -4,7 +4,7 @@ module DraftNotes
   class BaseService < ::BaseService
     attr_accessor :merge_request, :current_user, :params
 
-    def initialize(merge_request, current_user, params = nil)
+    def initialize(merge_request, current_user, params = {})
       @merge_request = merge_request
       @current_user = current_user
       @params = params.dup

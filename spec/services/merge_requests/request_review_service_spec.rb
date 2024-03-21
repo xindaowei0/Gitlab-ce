@@ -6,7 +6,7 @@ RSpec.describe MergeRequests::RequestReviewService, feature_category: :code_revi
   let(:current_user) { create(:user) }
   let(:user) { create(:user) }
   let(:merge_request) { create(:merge_request, reviewers: [user]) }
-  let(:reviewer) { merge_request.find_reviewer(user) }
+  let(:reviewer) { merge_request.find_review(user.id) }
   let(:project) { merge_request.project }
   let(:service) { described_class.new(project: project, current_user: current_user) }
   let(:result) { service.execute(merge_request, user) }
@@ -17,8 +17,6 @@ RSpec.describe MergeRequests::RequestReviewService, feature_category: :code_revi
     allow(NotificationService).to receive(:new) { notification_service }
     allow(service).to receive(:todo_service).and_return(todo_service)
     allow(service).to receive(:notification_service).and_return(notification_service)
-
-    reviewer.update!(state: MergeRequestReviewer.states[:reviewed])
 
     project.add_developer(current_user)
     project.add_developer(user)
@@ -41,12 +39,6 @@ RSpec.describe MergeRequests::RequestReviewService, feature_category: :code_revi
       it_behaves_like 'failed service execution'
     end
 
-    describe 'reviewer does not exist' do
-      let(:result) { service.execute(merge_request, create(:user)) }
-
-      it_behaves_like 'failed service execution'
-    end
-
     describe 'reviewer exists' do
       it 'returns success' do
         expect(result[:status]).to eq :success
@@ -54,7 +46,6 @@ RSpec.describe MergeRequests::RequestReviewService, feature_category: :code_revi
 
       it 'updates reviewers state' do
         service.execute(merge_request, user)
-        reviewer.reload
 
         expect(reviewer.state).to eq 'unreviewed'
       end

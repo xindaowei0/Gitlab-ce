@@ -401,7 +401,7 @@ RSpec.describe 'getting merge request information nested in a project', feature_
         expect(interaction_data).to contain_exactly a_hash_including(
           'canMerge' => false,
           'canUpdate' => can_update,
-          'reviewState' => unreviewed,
+          'reviewState' => ::Types::MergeRequestReviewStateEnum.values['UNREVIEWED'].graphql_name,
           'reviewed' => false,
           'approved' => false
         )
@@ -412,20 +412,19 @@ RSpec.describe 'getting merge request information nested in a project', feature_
       before do
         project.add_maintainer(user)
         assign_user(user)
-        r = merge_request.merge_request_reviewers.find_or_create_by!(reviewer: user)
-        r.update!(state: 'reviewed')
+        create(:review, merge_request: merge_request, author: user, state: :approved)
         merge_request.approved_by_users << user
       end
 
       it 'returns appropriate data' do
         post_graphql(query)
-        enum = ::Types::MergeRequestReviewStateEnum.values['REVIEWED']
+        enum = ::Types::MergeRequestReviewStateEnum.values['APPROVED']
 
         expect(interaction_data).to contain_exactly a_hash_including(
           'canMerge' => true,
           'canUpdate' => true,
           'reviewState' => enum.graphql_name,
-          'reviewed' => true,
+          'reviewed' => false,
           'approved' => true
         )
       end
@@ -449,9 +448,7 @@ RSpec.describe 'getting merge request information nested in a project', feature_
 
         it 'does not suffer from N+1' do
           assign_user(user)
-          merge_request.merge_request_reviewers
-            .find_or_create_by!(reviewer: user)
-            .update!(state: 'reviewed')
+          create(:review, merge_request: merge_request, author: user, state: :reviewed)
 
           baseline = ActiveRecord::QueryRecorder.new do
             post_graphql(query)
@@ -461,7 +458,7 @@ RSpec.describe 'getting merge request information nested in a project', feature_
 
           other_users.each do |user|
             assign_user(user)
-            merge_request.merge_request_reviewers.find_or_create_by!(reviewer: user)
+            create(:review, merge_request: merge_request, author: user, state: :unreviewed)
           end
 
           expect { post_graphql(query) }.not_to exceed_query_limit(baseline)

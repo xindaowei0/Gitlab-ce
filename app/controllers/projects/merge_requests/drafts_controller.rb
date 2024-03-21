@@ -53,7 +53,8 @@ class Projects::MergeRequests::DraftsController < Projects::MergeRequests::Appli
   end
 
   def publish
-    result = DraftNotes::PublishService.new(merge_request, current_user).execute(draft_note(allow_nil: true))
+    result = DraftNotes::PublishService.new(merge_request, current_user, reviewer_state_params)
+      .execute(draft_note(allow_nil: true))
 
     if create_note_params[:note]
       ::Notes::CreateService.new(@project, current_user, create_note_params).execute
@@ -173,17 +174,13 @@ class Projects::MergeRequests::DraftsController < Projects::MergeRequests::Appli
   end
 
   def update_reviewer_state
-    if reviewer_state_params[:reviewer_state] === 'approved'
-      ::MergeRequests::ApprovalService
-        .new(project: @project, current_user: current_user, params: approve_params)
-        .execute(merge_request)
+    return unless reviewer_state_params[:reviewer_state] === 'approved'
 
-      merge_request_activity_counter.track_submit_review_approve(user: current_user)
-    else
-      ::MergeRequests::UpdateReviewerStateService
-        .new(project: @project, current_user: current_user)
-        .execute(merge_request, reviewer_state_params[:reviewer_state])
-    end
+    ::MergeRequests::ApprovalService
+      .new(project: @project, current_user: current_user, params: approve_params)
+      .execute(merge_request)
+
+    merge_request_activity_counter.track_submit_review_approve(user: current_user)
   end
 end
 

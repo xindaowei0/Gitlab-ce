@@ -393,7 +393,7 @@ RSpec.describe Gitlab::MergeRequests::MessageGenerator, feature_category: :code_
 
       context 'and mr has one reviewer' do
         before do
-          merge_request.reviews.create!(project: merge_request.project, author: user1)
+          merge_request.reviews.create!(project: merge_request.project, author: user1, state: :unreviewed)
         end
 
         it 'returns user name and email' do
@@ -407,8 +407,8 @@ RSpec.describe Gitlab::MergeRequests::MessageGenerator, feature_category: :code_
 
       context 'and mr has multiple reviewers' do
         before do
-          merge_request.reviews.create!(project: merge_request.project, author: user1)
-          merge_request.reviews.create!(project: merge_request.project, author: user2)
+          create(:review, merge_request: merge_request, author: user1)
+          create(:review, merge_request: merge_request, author: user2)
         end
 
         it 'returns users names and emails' do

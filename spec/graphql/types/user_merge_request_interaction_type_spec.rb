@@ -66,10 +66,10 @@ RSpec.describe GitlabSchema.types['UserMergeRequestInteraction'] do
     subject { resolve(:review_state) }
 
     context 'when the user has not been asked to review the MR' do
-      it { is_expected.to be_nil }
+      it { is_expected.to be "unreviewed" }
 
       it 'implies not reviewed' do
-        expect(resolve(:reviewed)).to be false
+        expect(resolve(:reviewed)).to be_falsey
       end
     end
 
@@ -85,8 +85,7 @@ RSpec.describe GitlabSchema.types['UserMergeRequestInteraction'] do
 
     context 'when the user has provided a review' do
       before do
-        reviewer = merge_request.merge_request_reviewers.create!(reviewer: user)
-        reviewer.update!(state: MergeRequestReviewer.states['reviewed'])
+        merge_request.create_review(user.id, :reviewed)
       end
 
       it { is_expected.to eq(Types::MergeRequestReviewStateEnum.values['REVIEWED'].value) }

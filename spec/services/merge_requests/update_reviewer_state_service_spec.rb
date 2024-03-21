@@ -4,8 +4,8 @@ require 'spec_helper'
 
 RSpec.describe MergeRequests::UpdateReviewerStateService, feature_category: :code_review_workflow do
   let_it_be(:current_user) { create(:user) }
-  let_it_be(:merge_request) { create(:merge_request, reviewers: [current_user]) }
-  let(:reviewer) { merge_request.merge_request_reviewers.find_by(user_id: current_user.id) }
+  let_it_be(:merge_request) { create(:merge_request) }
+  let!(:reviewer) { merge_request.create_review(current_user.id, :unreviewed) }
   let(:project) { merge_request.project }
   let(:service) { described_class.new(project: project, current_user: current_user) }
   let(:state) { 'requested_changes' }
@@ -39,7 +39,7 @@ RSpec.describe MergeRequests::UpdateReviewerStateService, feature_category: :cod
 
       it 'updates reviewers state' do
         expect(result[:status]).to eq :success
-        expect(reviewer.state).to eq 'requested_changes'
+        expect(reviewer.reload.state).to eq 'requested_changes'
       end
 
       it 'does not call MergeRequests::RemoveApprovalService' do
