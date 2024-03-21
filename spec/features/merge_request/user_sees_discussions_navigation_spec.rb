@@ -14,9 +14,8 @@ RSpec.describe 'Merge request > User sees discussions navigation', :js, feature_
   describe 'Code discussions' do
     let!(:position) do
       build(
-        :text_diff_position, :added,
+        :image_diff_position,
         file: "files/images/wm.svg",
-        new_line: 1,
         diff_refs: merge_request.diff_refs
       )
     end

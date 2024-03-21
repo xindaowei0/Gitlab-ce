@@ -1101,3 +1101,6 @@ export const unpinFile = ({ getters, commit }) => {
 export const toggleAllDiffDiscussions = ({ commit, getters }) => {
   commit(types.SET_EXPAND_ALL_DIFF_DISCUSSIONS, !getters.allDiffDiscussionsExpanded);
 };
+
+export const setShowingRichViewer = ({ commit }, params) =>
+  commit(types.SET_SHOWING_RICH_VIEWER, params);

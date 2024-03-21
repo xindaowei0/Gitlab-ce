@@ -22,7 +22,8 @@ module Gitlab
       # large files referred to in "Large File Storage" are much more likely to be
       # binary than text.
       RICH_VIEWERS = [
-        DiffViewer::Image
+        DiffViewer::Image,
+        DiffViewer::SVG
       ].sort_by { |v| v.binary? ? 0 : 1 }.freeze
 
       def initialize(

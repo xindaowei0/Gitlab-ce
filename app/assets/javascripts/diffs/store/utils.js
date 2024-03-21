@@ -390,6 +390,7 @@ function finalizeDiffFile(file) {
     isLoadingFullFile: false,
     discussions: [],
     renderingLines: false,
+    showingRichViewer: true,
   });
 
   return file;

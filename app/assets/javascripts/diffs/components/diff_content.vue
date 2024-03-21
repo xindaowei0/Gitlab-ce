@@ -65,10 +65,21 @@ export default {
     diffMode() {
       return getDiffMode(this.diffFile);
     },
+    isRichViewerActive() {
+      return this.diffFile.rich_viewer && this.diffFile.showingRichViewer;
+    },
     diffViewerMode() {
+      if (this.isRichViewerActive) {
+        return this.diffFile.rich_viewer.name;
+      }
+
       return this.diffFile.viewer.name;
     },
     isTextFile() {
+      if (this.isRichViewerActive) {
+        return false;
+      }
+
       return this.diffViewerMode === diffViewerModes.text && !this.diffFile.viewer.whitespace_only;
     },
     isWhitespaceOnly() {

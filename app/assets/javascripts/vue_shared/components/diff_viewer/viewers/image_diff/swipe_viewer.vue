@@ -123,7 +123,7 @@ export default {
         ref="swipeOldImg"
         :render-info="false"
         :path="oldPath"
-        class="frame deleted"
+        class="frame deleted gl-display-block!"
         @imgLoaded="swipeOldImgLoaded"
       />
       <div
@@ -140,7 +140,7 @@ export default {
           :style="{
             width: swipeMaxPixelWidth,
           }"
-          class="frame added"
+          class="frame added gl-display-block!"
           @imgLoaded="swipeNewImgLoaded"
         >
           <template #image-overlay="{ renderedWidth, renderedHeight }">

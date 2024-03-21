@@ -208,7 +208,11 @@ export default {
     if (!file) return;
     const diffLines = file[INLINE_DIFF_LINES_KEY];
 
-    if (diffLines.length && positionType !== FILE_DIFF_POSITION_TYPE) {
+    if (
+      diffLines.length &&
+      positionType !== FILE_DIFF_POSITION_TYPE &&
+      discussion.position?.position_type !== 'image'
+    ) {
       const line = diffLines.find(isTargetLine);
       // skip if none of the discussion positions matched a diff position
       if (!line) return;
@@ -419,5 +423,10 @@ export default {
   },
   [types.SET_PINNED_FILE_HASH](state, fileHash) {
     state.pinnedFileHash = fileHash;
+  },
+  [types.SET_SHOWING_RICH_VIEWER](state, { fileHash, showingRichViewer }) {
+    const file = findDiffFile(state.diffFiles, fileHash, 'file_hash');
+
+    file.showingRichViewer = showingRichViewer;
   },
 };

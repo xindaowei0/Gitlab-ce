@@ -90,7 +90,7 @@ export default {
 <template>
   <div data-testid="image-viewer">
     <div :class="innerCssClasses" class="position-relative">
-      <img ref="contentImg" :src="safePath" @load="onImgLoad" />
+      <img ref="contentImg" :src="safePath" class="gl-w-full" @load="onImgLoad" />
       <slot
         name="image-overlay"
         :rendered-width="renderedWidth"

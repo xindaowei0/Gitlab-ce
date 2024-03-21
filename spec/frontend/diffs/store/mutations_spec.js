@@ -1347,4 +1347,18 @@ describe('DiffsStoreMutations', () => {
       expect(state.pinnedFileHash).toBe(file.file_hash);
     });
   });
+
+  describe('SET_SHOWING_RICH_VIEWER', () => {
+    it('sets showingRichViewer', () => {
+      const file = getDiffFileMock();
+      const state = { diffFiles: [file] };
+
+      mutations[types.SET_SHOWING_RICH_VIEWER](state, {
+        fileHash: file.file_hash,
+        showingRichViewer: true,
+      });
+
+      expect(file.showingRichViewer).toBe(true);
+    });
+  });
 });

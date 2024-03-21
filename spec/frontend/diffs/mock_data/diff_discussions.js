@@ -487,6 +487,7 @@ export default {
     ],
     viewer: {
       name: 'text',
+      icon: 'text',
       error: null,
     },
   },

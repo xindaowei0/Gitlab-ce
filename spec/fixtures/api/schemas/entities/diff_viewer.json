@@ -37,6 +37,11 @@
         "boolean",
         "null"
       ]
+    },
+    "icon": {
+      "type": [
+        "string"
+      ]
     }
   },
   "additionalProperties": false

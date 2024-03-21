@@ -66,7 +66,12 @@ class DiffFileEntity < DiffFileBaseEntity
                         false
                       end
 
-    DiffViewerEntity.represent diff_file.viewer, options.merge(whitespace_only: whitespace_only)
+    diff_svg_files_enabled = Feature.enabled?(:diff_svg_files, diff_file.repository.project)
+    DiffViewerEntity.represent diff_svg_files_enabled ? diff_file.simple_viewer : diff_file.viewer, options.merge(whitespace_only: whitespace_only)
+  end
+
+  expose :rich_viewer, if: -> (diff_file, options) { Feature.enabled?(:diff_svg_files, diff_file.repository.project) } do |diff_file, options|
+    DiffViewerEntity.represent(diff_file.rich_viewer, options)
   end
 
   expose :fully_expanded?, as: :is_fully_expanded

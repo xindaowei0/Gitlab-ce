@@ -21,7 +21,9 @@ class BaseDiscussionEntity < Grape::Entity
   with_options if: -> (d, _) { d.diff_discussion? } do
     expose :active?, as: :active
     expose :line_code
-    expose :diff_file, using: DiscussionDiffFileEntity
+    expose :diff_file do |discussion, options|
+      DiscussionDiffFileEntity.represent(discussion.diff_file, options.merge(position: discussion.try(:position)))
+    end
   end
 
   with_options if: -> (d, _) { d.diff_discussion? && !d.legacy_diff_discussion? } do

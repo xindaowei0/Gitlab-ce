@@ -2147,4 +2147,16 @@ describe('DiffsStoreActions', () => {
       testAction(diffActions.unpinFile, undefined, {}, [], []);
     });
   });
+
+  describe('setShowingRichViewer', () => {
+    it('commits SET_SHOWING_RICH_VIEWER', () => {
+      testAction(
+        diffActions.setShowingRichViewer,
+        true,
+        {},
+        [{ type: types.SET_SHOWING_RICH_VIEWER, payload: true }],
+        [],
+      );
+    });
+  });
 });

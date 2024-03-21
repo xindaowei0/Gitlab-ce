@@ -213,6 +213,30 @@ export default {
     showCommentButton() {
       return this.getNoteableData.current_user.can_create_note;
     },
+    viewerToggles() {
+      const toggles = [
+        {
+          title: __('Show the source diff'),
+          icon: this.diffFile.viewer.icon,
+          selected: !this.diffFile.showingRichViewer,
+          richViewer: false,
+        },
+      ];
+
+      if (this.diffFile.rich_viewer) {
+        toggles.push({
+          title: __('Show the rich diff'),
+          icon: this.diffFile.rich_viewer.icon,
+          selected: this.diffFile.showingRichViewer,
+          richViewer: true,
+        });
+      }
+
+      return toggles;
+    },
+    hasMultipleToggleButtons() {
+      return this.viewerToggles.length > 1;
+    },
   },
   methods: {
     ...mapActions('diffs', [
@@ -224,6 +248,7 @@ export default {
       'setFileForcedOpen',
       'toggleFileCommentForm',
       'unpinFile',
+      'setShowingRichViewer',
     ]),
     handleToggleFile() {
       this.setFileForcedOpen({
@@ -278,6 +303,9 @@ export default {
         });
         this.$emit('toggleFile');
       }
+    },
+    toggleShowingRichViewer(showingRichViewer) {
+      this.setShowingRichViewer({ showingRichViewer, fileHash: this.diffFile.file_hash });
     },
   },
 };
@@ -411,6 +439,19 @@ export default {
         data-testid="comment-files-button"
         @click="toggleFileCommentForm(diffFile.file_path)"
       />
+      <gl-button-group v-if="hasMultipleToggleButtons" class="gl-pt-0! gl-mr-3">
+        <gl-button
+          v-for="(viewer, index) in viewerToggles"
+          :key="index"
+          v-gl-tooltip.top
+          :icon="viewer.icon"
+          size="small"
+          :selected="viewer.selected"
+          :title="viewer.title"
+          data-testid="diff-file-viewer-toggle"
+          @click="toggleShowingRichViewer(viewer.richViewer)"
+        />
+      </gl-button-group>
       <gl-button-group class="gl-pt-0!">
         <gl-button
           v-if="diffFile.external_url"

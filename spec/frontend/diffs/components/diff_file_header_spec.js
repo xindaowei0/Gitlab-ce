@@ -46,6 +46,8 @@ const diffFile = Object.freeze(
   }),
 );
 
+const setShowingRichViewerMock = jest.fn();
+
 Vue.use(Vuex);
 
 describe('DiffFileHeader component', () => {
@@ -74,6 +76,7 @@ describe('DiffFileHeader component', () => {
           setFileForcedOpen: jest.fn(),
           reviewFile: jest.fn(),
           unpinFile: jest.fn(),
+          setShowingRichViewer: setShowingRichViewerMock,
         },
       },
     },
@@ -731,6 +734,52 @@ describe('DiffFileHeader component', () => {
       const unpinButton = wrapper.findComponentByTestId('unpin-button');
       unpinButton.vm.$emit('click');
       expect(mockStoreConfig.modules.diffs.actions.unpinFile).toHaveBeenCalled();
+    });
+  });
+
+  describe('viewer toggle buttons', () => {
+    describe('without rich viewer', () => {
+      beforeEach(() => {
+        createComponent({
+          props: {
+            addMergeRequestButtons: true,
+          },
+        });
+      });
+
+      it('does not render viewer toggles', () => {
+        expect(wrapper.findAll('[data-testid="diff-file-viewer-toggle"]').exists()).toBe(false);
+      });
+    });
+
+    describe('with rich viewer', () => {
+      beforeEach(() => {
+        createComponent({
+          props: {
+            diffFile: { ...diffDiscussionsMockData.diff_file, rich_viewer: { icon: 'image' } },
+            addMergeRequestButtons: true,
+          },
+        });
+      });
+
+      it('renders viewer toggles', () => {
+        expect(wrapper.findAll('[data-testid="diff-file-viewer-toggle"]')).toHaveLength(2);
+        expect(wrapper.findAll('[data-testid="diff-file-viewer-toggle"]').at(0).props('icon')).toBe(
+          'text',
+        );
+        expect(wrapper.findAll('[data-testid="diff-file-viewer-toggle"]').at(1).props('icon')).toBe(
+          'image',
+        );
+      });
+
+      it('toggles viewer', () => {
+        wrapper.find('[data-testid="diff-file-viewer-toggle"]').vm.$emit('click');
+
+        expect(setShowingRichViewerMock).toHaveBeenCalledWith(expect.anything(), {
+          fileHash: 'xyz',
+          showingRichViewer: false,
+        });
+      });
     });
   });
 });

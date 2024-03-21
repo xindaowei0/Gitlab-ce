@@ -9,6 +9,7 @@ import { createAlert } from '~/alert';
 import DiffContentComponent from '~/diffs/components/diff_content.vue';
 import DiffDiscussions from '~/diffs/components/diff_discussions.vue';
 import DiffView from '~/diffs/components/diff_view.vue';
+import DiffViewer from '~/vue_shared/components/diff_viewer/diff_viewer.vue';
 import { IMAGE_DIFF_POSITION_TYPE } from '~/diffs/constants';
 import { diffViewerModes } from '~/ide/constants';
 import NoteForm from '~/notes/components/note_form.vue';
@@ -105,7 +106,7 @@ describe('DiffContent', () => {
 
     const textDiffFile = { ...defaultProps.diffFile, viewer: { name: diffViewerModes.text } };
 
-    it('should render diff view if `unifiedDiffComponents` are true', () => {
+    it('should render diff view', () => {
       createComponent({
         props: { diffFile: textDiffFile },
       });
@@ -117,6 +118,34 @@ describe('DiffContent', () => {
       createComponent({ props: { diffFile: { ...textDiffFile, renderingLines: true } } });
 
       expect(wrapper.findComponent(GlLoadingIcon).exists()).toBe(true);
+    });
+  });
+
+  describe('with rich viewer', () => {
+    afterEach(() => {
+      [isParallelViewGetterMock, isInlineViewGetterMock].forEach((m) => m.mockRestore());
+    });
+
+    const richViewerDiffFile = {
+      ...defaultProps.diffFile,
+      showingRichViewer: true,
+      rich_viewer: { name: diffViewerModes.image },
+    };
+
+    it('should render image diff viewer', () => {
+      getCommentFormForDiffFileGetterMock.mockReturnValue(() => true);
+
+      createComponent({
+        props: { diffFile: richViewerDiffFile },
+      });
+
+      expect(wrapper.findComponent(DiffViewer).exists()).toBe(true);
+      expect(wrapper.findComponent(DiffViewer).props()).toEqual(
+        expect.objectContaining({
+          diffFile: richViewerDiffFile,
+          diffViewerMode: 'image',
+        }),
+      );
     });
   });
 
