@@ -16,8 +16,14 @@ RSpec.describe 'User deletes snippet', :js, feature_category: :source_code_manag
   it 'deletes the snippet' do
     expect(page).to have_content(snippet.title)
 
-    click_button('Delete')
-    click_button('Delete snippet')
+    find_by_testid('snippets-more-actions-dropdown-toggle').click
+
+    page.within(find_by_testid('snippets-more-actions-dropdown')) do
+      find_by_testid('delete-action').click
+    end
+
+    find_by_testid('delete-snippet-button').click
+
     wait_for_requests
 
     expect(page).not_to have_content(snippet.title)

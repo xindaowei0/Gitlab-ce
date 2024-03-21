@@ -17,8 +17,14 @@ RSpec.describe 'Projects > Snippets > User deletes a snippet', :js, feature_cate
   it 'deletes a snippet' do
     expect(page).to have_content(snippet.title)
 
-    click_button('Delete')
-    click_button('Delete snippet')
+    find_by_testid('snippets-more-actions-dropdown-toggle').click
+
+    page.within(find_by_testid('snippets-more-actions-dropdown')) do
+      find_by_testid('delete-action').click
+    end
+
+    find_by_testid('delete-snippet-button').click
+
     wait_for_requests
 
     # This assertion also confirms we did not end up on an error page
