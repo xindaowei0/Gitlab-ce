@@ -1,6 +1,5 @@
 <script>
 import {
-  GlAvatar,
   GlIcon,
   GlSprintf,
   GlModal,
@@ -29,11 +28,12 @@ export const i18n = {
     { spammable_titlecase: __('Snippet') },
   ),
   snippetSpamFailure: s__('Snippets|Error with Akismet. Please check the logs for more info.'),
+  hiddenTooltip: s__('Snippets|This snippet is hidden because its author has been banned'),
+  hiddenAriaLabel: __('Hidden'),
 };
 
 export default {
   components: {
-    GlAvatar,
     GlIcon,
     GlSprintf,
     GlModal,
@@ -212,130 +212,149 @@ export default {
 };
 </script>
 <template>
-  <div class="detail-page-header">
-    <div class="detail-page-header-body gl-align-items-baseline">
-      <div
-        class="snippet-box has-tooltip d-flex gl-align-items-center gl-mr-2 mb-1"
-        data-testid="snippet-container"
-        :title="snippetVisibilityLevelDescription"
-        data-container="body"
+  <div>
+    <div
+      class="gl-display-flex gl-align-items-flex-start gl-flex-direction-column gl-md-flex-direction-row gl-gap-3 gl-pt-3"
+    >
+      <span
+        v-if="snippet.hidden"
+        class="gl-bg-orange-50 gl-text-orange-600 gl-h-6 gl-w-6 border-radius-default gl-line-height-24 gl-text-center gl-mt-2"
       >
-        <span class="sr-only">{{ s__(`VisibilityLevel|${visibility}`) }}</span>
-        <gl-icon :name="visibilityLevelIcon" :size="14" />
-      </div>
-      <div class="creator" data-testid="authored-message">
-        <gl-sprintf :message="authoredMessage">
-          <template #timeago>
-            <time-ago-tooltip
-              :time="snippet.createdAt"
-              tooltip-placement="bottom"
-              css-class="snippet_updated_ago"
-            />
-          </template>
-          <template #author>
-            <a :href="snippet.author.webUrl" class="d-inline">
-              <gl-avatar :size="24" :src="snippet.author.avatarUrl" />
-              <span class="bold gl-display-none gl-sm-display-inline">{{
-                snippet.author.name
-              }}</span>
-              <strong
-                v-if="snippet.author.username"
-                data-testid="authored-username"
-                class="gl-display-inline gl-sm-display-none!"
-                >@{{ snippet.author.username }}</strong
-              >
-            </a>
-            <gl-emoji
-              v-if="snippet.author.status"
-              v-gl-tooltip
-              class="gl-vertical-align-baseline gl-reset-font-size gl-mr-1"
-              :title="snippet.author.status.message"
-              :data-name="snippet.author.status.emoji"
-            />
-          </template>
-        </gl-sprintf>
-      </div>
-    </div>
+        <gl-icon
+          v-gl-tooltip.bottom
+          name="spam"
+          :title="$options.i18n.hiddenTooltip"
+          :aria-label="$options.i18n.hiddenAriaLabel"
+        />
+      </span>
 
-    <div v-if="hasPersonalSnippetActions" class="detail-page-header-actions gl-align-self-start">
-      <div class="d-none d-sm-flex">
-        <template v-for="(action, index) in personalSnippetActions">
-          <div
-            v-if="action.condition"
-            :key="index"
-            v-gl-tooltip
-            :title="action.title"
-            class="d-inline-block"
-            :class="{ 'gl-ml-3': index > 0 }"
-          >
-            <gl-button
-              :disabled="action.disabled"
-              :loading="action.loading"
-              :variant="action.variant"
-              :category="action.category"
-              :class="action.cssClass"
-              :href="action.href"
-              data-testid="snippet-action-button"
-              :data-qa-action="action.text"
-              @click="action.click ? action.click() : undefined"
-              >{{ action.text }}</gl-button
-            >
-          </div>
-        </template>
-      </div>
-      <div class="d-block d-sm-none dropdown">
-        <gl-dropdown :text="__('Options')" block>
+      <h1
+        class="title gl-font-size-h-display gl-w-full gl-m-0!"
+        data-testid="snippet-title-content"
+      >
+        {{ snippet.title }}
+      </h1>
+
+      <div v-if="hasPersonalSnippetActions" class="detail-page-header-actions gl-align-self-start">
+        <div class="d-none d-sm-flex">
           <template v-for="(action, index) in personalSnippetActions">
-            <gl-dropdown-item
+            <div
               v-if="action.condition"
               :key="index"
-              :disabled="action.disabled"
+              v-gl-tooltip
               :title="action.title"
-              :href="action.href"
-              @click="action.click ? action.click() : undefined"
-              >{{ action.text }}</gl-dropdown-item
+              class="d-inline-block"
+              :class="{ 'gl-ml-3': index > 0 }"
             >
+              <gl-button
+                :disabled="action.disabled"
+                :loading="action.loading"
+                :variant="action.variant"
+                :category="action.category"
+                :class="action.cssClass"
+                :href="action.href"
+                data-testid="snippet-action-button"
+                :data-qa-action="action.text"
+                @click="action.click ? action.click() : undefined"
+                >{{ action.text }}</gl-button
+              >
+            </div>
           </template>
-        </gl-dropdown>
+        </div>
+        <div class="d-block d-sm-none dropdown">
+          <gl-dropdown :text="__('Options')" block>
+            <template v-for="(action, index) in personalSnippetActions">
+              <gl-dropdown-item
+                v-if="action.condition"
+                :key="index"
+                :disabled="action.disabled"
+                :title="action.title"
+                :href="action.href"
+                @click="action.click ? action.click() : undefined"
+                >{{ action.text }}</gl-dropdown-item
+              >
+            </template>
+          </gl-dropdown>
+        </div>
       </div>
     </div>
 
-    <gl-modal
-      ref="deleteModal"
-      v-model="isDeleteModalVisible"
-      modal-id="delete-modal"
-      title="Example title"
+    <div
+      class="detail-page-header gl-flex-direction-column gl-md-flex-direction-row gl-p-0 gl-mt-2 gl-mb-6"
     >
-      <template #modal-title>{{ __('Delete snippet?') }}</template>
-
-      <gl-alert
-        v-if="errorMessage"
-        variant="danger"
-        class="mb-2"
-        data-testid="delete-alert"
-        @dismiss="errorMessage = ''"
-        >{{ errorMessage }}</gl-alert
-      >
-
-      <gl-sprintf :message="__('Are you sure you want to delete %{name}?')">
-        <template #name>
-          <strong>{{ snippet.title }}</strong>
-        </template>
-      </gl-sprintf>
-
-      <template #modal-footer>
-        <gl-button @click="closeDeleteModal">{{ __('Cancel') }}</gl-button>
-        <gl-button
-          variant="danger"
-          category="primary"
-          :disabled="isLoading"
-          data-testid="delete-snippet-button"
-          @click="deleteSnippet"
+      <div class="detail-page-header-body gl-align-items-baseline">
+        <div
+          class="snippet-box has-tooltip gl-display-flex gl-align-self-center gl-mr-2"
+          data-testid="snippet-container"
+          :title="snippetVisibilityLevelDescription"
+          data-container="body"
         >
-          <gl-loading-icon v-if="isLoading" size="sm" inline />
-          {{ __('Delete snippet') }}
-        </gl-button>
-      </template>
-    </gl-modal>
+          <span class="sr-only">{{ s__(`VisibilityLevel|${visibility}`) }}</span>
+          <gl-icon :name="visibilityLevelIcon" :size="14" />
+        </div>
+        <div class="creator" data-testid="authored-message">
+          <gl-sprintf :message="authoredMessage">
+            <template #timeago>
+              <time-ago-tooltip
+                :time="snippet.createdAt"
+                tooltip-placement="bottom"
+                css-class="snippet_updated_ago"
+              />
+            </template>
+            <template #author>
+              <a :href="snippet.author.webUrl" class="gl-display-inline">
+                <span class="bold gl-display-none gl-sm-display-inline">{{
+                  snippet.author.name
+                }}</span>
+                <strong
+                  v-if="snippet.author.username"
+                  data-testid="authored-username"
+                  class="gl-display-inline gl-sm-display-none!"
+                  >@{{ snippet.author.username }}</strong
+                >
+              </a>
+            </template>
+          </gl-sprintf>
+        </div>
+      </div>
+
+      <gl-modal
+        ref="deleteModal"
+        v-model="isDeleteModalVisible"
+        modal-id="delete-modal"
+        title="Example title"
+      >
+        <template #modal-title>{{ __('Delete snippet?') }}</template>
+
+        <gl-alert
+          v-if="errorMessage"
+          variant="danger"
+          class="mb-2"
+          data-testid="delete-alert"
+          @dismiss="errorMessage = ''"
+          >{{ errorMessage }}</gl-alert
+        >
+
+        <gl-sprintf :message="__('Are you sure you want to delete %{name}?')">
+          <template #name>
+            <strong>{{ snippet.title }}</strong>
+          </template>
+        </gl-sprintf>
+
+        <template #modal-footer>
+          <gl-button @click="closeDeleteModal">{{ __('Cancel') }}</gl-button>
+          <gl-button
+            variant="danger"
+            category="primary"
+            :disabled="isLoading"
+            data-testid="delete-snippet-button"
+            @click="deleteSnippet"
+          >
+            <gl-loading-icon v-if="isLoading" size="sm" inline />
+            {{ __('Delete snippet') }}
+          </gl-button>
+        </template>
+      </gl-modal>
+    </div>
   </div>
 </template>

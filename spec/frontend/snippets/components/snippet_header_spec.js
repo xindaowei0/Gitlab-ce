@@ -1,4 +1,4 @@
-import { GlModal, GlButton, GlDropdown } from '@gitlab/ui';
+import { GlModal, GlButton, GlDropdown, GlIcon } from '@gitlab/ui';
 import { mount } from '@vue/test-utils';
 import VueApollo from 'vue-apollo';
 import MockAdapter from 'axios-mock-adapter';
@@ -14,6 +14,7 @@ import axios from '~/lib/utils/axios_utils';
 import { createAlert, VARIANT_DANGER, VARIANT_SUCCESS } from '~/alert';
 import CanCreateProjectSnippet from 'shared_queries/snippet/project_permissions.query.graphql';
 import CanCreatePersonalSnippet from 'shared_queries/snippet/user_permissions.query.graphql';
+import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
 import { getCanCreateProjectSnippetMock, getCanCreatePersonalSnippetMock } from '../mock_data';
 
 const ERROR_MSG = 'Foo bar';
@@ -36,8 +37,6 @@ describe('Snippet header component', () => {
 
   const reportAbusePath = '/-/snippets/42/mark_as_spam';
   const canReportSpam = true;
-
-  const GlEmoji = { template: '<img/>' };
 
   function createComponent({
     permissions = {},
@@ -72,13 +71,15 @@ describe('Snippet header component', () => {
         },
       },
       stubs: {
-        GlEmoji,
+        GlIcon,
+      },
+      directives: {
+        GlTooltip: createMockDirective('gl-tooltip'),
       },
       apolloProvider: mockApollo,
     });
   }
 
-  const findAuthorEmoji = () => wrapper.findComponent(GlEmoji);
   const findAuthoredMessage = () => wrapper.find('[data-testid="authored-message"]').text();
   const findAuthorUsername = () => wrapper.find('[data-testid="authored-username"]');
   const findButtons = () => wrapper.findAllComponents(GlButton);
@@ -101,12 +102,17 @@ describe('Snippet header component', () => {
       text: x.text(),
     }));
   const findDeleteModal = () => wrapper.findComponent(GlModal);
+  const findIcon = () => wrapper.findComponent(GlIcon);
+  const findTooltip = () => getBinding(findIcon().element, 'gl-tooltip');
+  const findSpamIcon = () => wrapper.findComponent('[data-testid="snippets-spam-icon"]');
+
+  const title = 'The property of Thor';
 
   beforeEach(() => {
     gon.relative_url_root = '/foo/';
     snippet = {
       id: 'gid://gitlab/PersonalSnippet/50',
-      title: 'The property of Thor',
+      title,
       visibilityLevel: 'private',
       webUrl: 'http://personal.dev.null/42',
       userPermissions: {
@@ -134,7 +140,20 @@ describe('Snippet header component', () => {
 
   it('renders itself', () => {
     createComponent();
+
     expect(wrapper.find('.detail-page-header').exists()).toBe(true);
+  });
+
+  it('renders snippets title', () => {
+    createComponent();
+
+    expect(wrapper.text().trim()).toContain(title);
+  });
+
+  it('does not render spam icon when author is not banned', () => {
+    createComponent();
+
+    expect(findSpamIcon().exists()).toBe(false);
   });
 
   it('renders a message showing snippet creation date and author full name, without username when not available', () => {
@@ -155,25 +174,6 @@ describe('Snippet header component', () => {
     expect(text).toContain('Thor Odinson');
     expect(text).toContain('@todinson');
     expect(findAuthorUsername().exists()).toBe(true);
-  });
-
-  describe('author status', () => {
-    it('is rendered when it is set', () => {
-      snippet.author.status = {
-        message: 'At work',
-        emoji: 'hammer',
-      };
-      createComponent();
-
-      expect(findAuthorEmoji().attributes('title')).toBe(snippet.author.status.message);
-      expect(findAuthorEmoji().attributes('data-name')).toBe(snippet.author.status.emoji);
-    });
-
-    it('is not rendered when the user has no status', () => {
-      createComponent();
-
-      expect(findAuthorEmoji().exists()).toBe(false);
-    });
   });
 
   it('renders a message showing only snippet creation date if author is null', () => {
@@ -403,6 +403,28 @@ describe('Snippet header component', () => {
 
         expect(window.location.pathname).toBe(`${fullPath}/-/snippets`);
       });
+    });
+  });
+
+  describe('when author is snippet is banned', () => {
+    it('renders spam icon and tooltip when author is banned', () => {
+      createComponent({
+        snippetProps: {
+          hidden: true,
+        },
+      });
+
+      expect(findIcon().props()).toMatchObject({
+        ariaLabel: 'Hidden',
+        name: 'spam',
+        size: 16,
+      });
+
+      expect(findIcon().attributes('title')).toBe(
+        'This snippet is hidden because its author has been banned',
+      );
+
+      expect(findTooltip()).toBeDefined();
     });
   });
 });
