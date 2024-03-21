@@ -87,6 +87,8 @@ include:
     - cd qa && bundle config set --local without 'development' && bundle install
     - echo -e "\e[0Ksection_end:`date +%s`:install_gems\r\e[0K"
   script:
+    - echo "What is the value of QA_TESTS? and MR_CODE_PATTERNS? - ${QA_TESTS} and ${MR_CODE_PATTERNS}"
+    - echo "What is the value of CI_MERGE_REQUEST_EVENT_TYPE? and CI_MERGE_REQUEST_EVENT_TYPE? - ${CI_MERGE_REQUEST_EVENT_TYPE} and ${CI_MERGE_REQUEST_EVENT_TYPE}"
     - export QA_COMMAND="bundle exec bin/qa ${QA_SCENARIO:=Test::Instance::All} $GDK_URL $GITLAB_QA_OPTS -- $QA_TESTS $QA_RSPEC_TAGS $RSPEC_REPORT_OPTS"
     - echo "Running - '$QA_COMMAND'"
     - eval "$QA_COMMAND"
@@ -125,6 +127,7 @@ download-knapsack-report:
     GIT_STRATEGY: clone
   before_script:
     - cd qa && bundle install
+    - echo "What is the value of QA_TESTS? ${QA_TESTS}"
   after_script: []
 
 # ==========================================
@@ -149,6 +152,18 @@ gdk-qa-blocking:
   variables:
     QA_SCENARIO: Test::Instance::Blocking
     QA_RUN_TYPE: gdk-qa-blocking
+  parallel: 10
+
+gdk-qa-blocking-inverse:
+  extends:
+    - .gdk-qa-base
+    - .rules:gdk:qa-parallel
+  variables:
+    QA_SCENARIO: Test::Instance::Blocking
+    QA_RUN_TYPE: gdk-qa-blocking
+    QA_FEATURE_FLAGS: $FEATURE_FLAGS
+  rules:
+    - !reference [.rules:test:feature-flags-set, rules]
   parallel: 10
 
 gdk-qa-blocking-selective:

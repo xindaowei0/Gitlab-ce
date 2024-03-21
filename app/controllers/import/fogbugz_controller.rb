@@ -48,7 +48,9 @@ class Import::FogbugzController < Import::BaseController
   end
 
   def status
-    return redirect_to new_import_fogbugz_path(namespace_id: params[:namespace_id]) unless client.valid?
+    unless client.valid?
+      return redirect_to new_import_fogbugz_path(namespace_id: params[:namespace_id])
+    end
 
     super
   end

@@ -270,7 +270,9 @@ class RegistrationsController < Devise::RegistrationsController
   end
 
   def set_invite_params
-    resource.email = invite_email if resource.email.blank? && params[:invite_email].present?
+    if resource.email.blank? && params[:invite_email].present?
+      resource.email = invite_email
+    end
   end
 
   def invite_email

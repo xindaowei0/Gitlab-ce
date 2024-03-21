@@ -86,7 +86,9 @@ class Import::ManifestController < Import::BaseController
   private
 
   def ensure_import_vars
-    redirect_to(new_import_manifest_path) unless group && importable_repos.present?
+    unless group && importable_repos.present?
+      redirect_to(new_import_manifest_path)
+    end
   end
 
   # rubocop: disable CodeReuse/ActiveRecord

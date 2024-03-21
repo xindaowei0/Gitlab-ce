@@ -87,7 +87,7 @@ module QA
         end
       end
 
-      def head(url, args = {})
+      def head(url)
         request_args = {
           method: :head,
           url: url,
