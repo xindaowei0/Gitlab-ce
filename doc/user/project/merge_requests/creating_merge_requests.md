@@ -175,6 +175,11 @@ You can create a merge request from your fork to contribute back to the main pro
 1. Select **Create merge request**. The merge request is created in the target project,
    not your fork.
 
+Alternatively, you can [create a merge request from an issue](#from-an-issue).
+After you open the **Create merge request** dropdown
+you'll be able to select the target project under **Target project** section.
+It respects your default target project setting.
+
 After your work merges, [unlink your fork](../repository/forking_workflow.md#unlink-a-fork)
 from its upstream project if you don't intend to make more contributions.
 
