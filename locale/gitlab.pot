@@ -10511,6 +10511,12 @@ msgstr ""
 msgid "Checkout|Users"
 msgstr ""
 
+msgid "Checkout|You can only buy a maximum of %{maximumSeatLimit} seats."
+msgstr ""
+
+msgid "Checkout|You must buy a minimum of %{minimumSeatCount} seat."
+msgstr ""
+
 msgid "Checkout|You'll create your new group after checkout"
 msgstr ""
 
