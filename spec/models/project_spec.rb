@@ -49,7 +49,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it { is_expected.to have_one(:slack_integration) }
     it { is_expected.to have_one(:catalog_resource) }
     it { is_expected.to have_many(:ci_components).class_name('Ci::Catalog::Resources::Component') }
-    it { is_expected.to have_many(:ci_component_usages).class_name('Ci::Catalog::Resources::Components::Usage') }
     it { is_expected.to have_many(:catalog_resource_versions).class_name('Ci::Catalog::Resources::Version') }
     it { is_expected.to have_many(:catalog_resource_sync_events).class_name('Ci::Catalog::Resources::SyncEvent') }
     it { is_expected.to have_one(:microsoft_teams_integration) }
@@ -1416,14 +1415,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
           expect(project.to_reference_base(full: true)).to be_full_path
           expect(project.to_reference_base(project, full: true)).to be_full_path
           expect(project.to_reference_base(group, full: true)).to be_full_path
-        end
-      end
-
-      context 'when absolute_path is true' do
-        it 'returns complete path to the project with leading slash', :aggregate_failures do
-          be_full_path = eq('/sample-namespace/sample-project')
-
-          expect(project.to_reference_base(full: true, absolute_path: true)).to be_full_path
         end
       end
 

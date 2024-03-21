@@ -17,7 +17,9 @@ class Profiles::EmailsController < Profiles::ApplicationController
 
   def create
     @email = Emails::CreateService.new(current_user, email_params.merge(user: current_user)).execute
-    flash[:alert] = @email.errors.full_messages.first unless @email.errors.blank?
+    unless @email.errors.blank?
+      flash[:alert] = @email.errors.full_messages.first
+    end
 
     redirect_to profile_emails_url
   end

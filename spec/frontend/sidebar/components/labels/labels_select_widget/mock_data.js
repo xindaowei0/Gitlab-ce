@@ -47,7 +47,7 @@ export const mockConfig = {
   iid: '1',
   fullPath: 'test',
   allowMultiselect: true,
-  labelsListTitle: 'Select labels',
+  labelsListTitle: 'Assign labels',
   labelsCreateTitle: 'Create label',
   variant: 'sidebar',
   labelsSelectInProgress: false,

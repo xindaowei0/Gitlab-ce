@@ -278,14 +278,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     let_it_be(:another_namespace_project) { create(:project) }
     let_it_be(:another_namespace_project_namespace) { another_namespace_project.project_namespace }
 
-    context 'when absolute_path is true' do
-      it 'returns complete path to the project with leading slash', :aggregate_failures do
-        be_full_path = eq("/#{parent.full_path}")
-
-        expect(parent.to_reference_base(full: true, absolute_path: true)).to be_full_path
-      end
-    end
-
     # testing references with namespace being: group, project namespace and user namespace
     where(:namespace, :full, :from, :result) do
       ref(:parent)             | false | nil                                       | nil
@@ -1166,7 +1158,7 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     end
 
     it 'prioritizes sorting of matches that start with the query' do
-      expect(described_class.gfm_autocomplete_search('pArE')).to eq([parent_group, group_1, group_2])
+      expect(described_class.gfm_autocomplete_search('pare')).to eq([parent_group, group_1, group_2])
     end
 
     it 'falls back to sorting by full path' do

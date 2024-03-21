@@ -1442,11 +1442,8 @@ DETAILS:
 ### Create Service Account User
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/407775) in GitLab 16.1.
-> - Ability to specify a username or name was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/144841) in GitLab 16.10.
 
 Creates a service account user. You can specify username and name. If you do not specify these attributes, the default name is `Service account user` and the username is automatically generated.
-
-This API endpoint works on top-level groups only. It does not work on subgroups.
 
 ```plaintext
 POST /groups/:id/service_accounts
@@ -1481,8 +1478,6 @@ Example response:
 POST /groups/:id/service_accounts/:user_id/personal_access_tokens
 ```
 
-This API endpoint works on top-level groups only. It does not work on subgroups.
-
 ```shell
 curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/35/service_accounts/71/personal_access_tokens" --data "scopes[]=api" --data "name=service_accounts_token"
 ```
@@ -1515,8 +1510,6 @@ Example response:
 ```plaintext
 POST /groups/:id/service_accounts/:user_id/personal_access_tokens/:token_id/rotate
 ```
-
-This API endpoint works on top-level groups only. It does not work on subgroups.
 
 ```shell
 curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/35/service_accounts/71/personal_access_tokens/6/rotate"
@@ -1598,8 +1591,7 @@ GET /groups/:id/hooks/:hook_id
   "disabled_until": null,
   "url_variables": [ ],
   "created_at": "2012-10-12T17:04:47Z",
-  "resource_access_token_events": true,
-  "custom_webhook_template": "{\"event\":\"{{object_kind}}\"}"
+  "resource_access_token_events": true
 }
 ```
 
@@ -1632,7 +1624,6 @@ POST /groups/:id/hooks
 | `enable_ssl_verification`    | boolean        | no       | Do SSL verification when triggering the hook |
 | `token`                      | string         | no       | Secret token to validate received payloads; not returned in the response |
 | `resource_access_token_events` | boolean         | no       | Trigger hook on project access token expiry events. |
-| `custom_webhook_template`    | string         | No       | Custom webhook template for the hook. |
 
 ### Edit group hook
 
@@ -1665,7 +1656,6 @@ PUT /groups/:id/hooks/:hook_id
 | `service_access_tokens_expiration_enforced` | boolean | no | Require service account access tokens to have an expiration date. |
 | `token`                      | string         | no       | Secret token to validate received payloads. Not returned in the response. When you change the webhook URL, the secret token is reset and not retained. |
 | `resource_access_token_events` | boolean      | no       | Trigger hook on project access token expiry events. |
-| `custom_webhook_template`    | string         | No       | Custom webhook template for the hook. |
 
 ### Delete group hook
 
@@ -1735,7 +1725,7 @@ DETAILS:
 **Tier:** Premium, Ultimate
 **Offering:** Self-managed
 
-Adds an LDAP group link using a CN or filter. Adding a group link by filter is only supported in the Premium and Ultimate tier.
+Adds an LDAP group link using a CN or filter. Adding a group link by filter is only supported in the Premium tier and above.
 
 ```plaintext
 POST /groups/:id/ldap_group_links
@@ -1787,7 +1777,7 @@ DETAILS:
 **Tier:** Premium, Ultimate
 **Offering:** Self-managed
 
-Deletes an LDAP group link using a CN or filter. Deleting by filter is only supported in the Premium and Ultimate tier.
+Deletes an LDAP group link using a CN or filter. Deleting by filter is only supported in the Premium tier and above.
 
 ```plaintext
 DELETE /groups/:id/ldap_group_links

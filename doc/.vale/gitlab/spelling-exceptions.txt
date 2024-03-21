@@ -471,7 +471,6 @@ injective
 innersource
 innersourcing
 inodes
-Instrumentor
 interdependencies
 interdependency
 interruptible
@@ -657,7 +656,6 @@ Opsgenie
 Opstrace
 ORMs
 OS
-osquery
 OSs
 OTel
 outdent
@@ -682,7 +680,6 @@ PgBouncer
 pgFormatter
 pgLoader
 pgMustard
-pgvector
 Phabricator
 phaser
 phasers
@@ -1000,7 +997,6 @@ syslog
 systemd
 tablespace
 tablespaces
-Tamland
 tanuki
 taskscaler
 tcpdump

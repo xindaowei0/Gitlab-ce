@@ -91,14 +91,14 @@ export default {
     externalAuthor() {
       return this.issuable.externalAuthor;
     },
-    issuableLinkHref() {
-      return this.issuable.webPath || this.issuable.gitlabWebUrl || this.issuable.webUrl;
+    webUrl() {
+      return this.issuable.gitlabWebUrl || this.issuable.webUrl;
     },
     authorId() {
       return getIdFromGraphQLId(this.author.id);
     },
     isIssuableUrlExternal() {
-      return isExternal(this.issuableLinkHref ?? '');
+      return isExternal(this.webUrl ?? '');
     },
     reference() {
       return this.issuable.reference || `${this.issuableSymbol}${this.issuable.iid}`;
@@ -190,7 +190,7 @@ export default {
       );
     },
     issuableNotesLink() {
-      return setUrlFragment(this.issuableLinkHref, 'notes');
+      return setUrlFragment(this.webUrl, 'notes');
     },
     statusBadgeVariant() {
       if (this.isMergeRequest && this.isClosed) {
@@ -238,7 +238,7 @@ export default {
         return;
       }
       e.preventDefault();
-      this.$emit('select-issuable', { iid: this.issuableIid, webUrl: this.issuableLinkHref });
+      this.$emit('select-issuable', { iid: this.issuableIid, webUrl: this.webUrl });
     },
   },
 };
@@ -289,7 +289,7 @@ export default {
         <gl-link
           class="issue-title-text"
           dir="auto"
-          :href="issuableLinkHref"
+          :href="webUrl"
           data-testid="issuable-title-link"
           v-bind="issuableTitleProps"
           @click="handleIssuableItemClick"

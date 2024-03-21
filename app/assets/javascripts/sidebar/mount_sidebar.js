@@ -778,7 +778,7 @@ export function mountAssigneesDropdown() {
       return h(UserSelect, {
         props: {
           text: component.selectedUserName || __('Select assignee'),
-          headerText: __('Select assignees'),
+          headerText: __('Assign to'),
           fullPath,
           currentUser,
           value: component.value,

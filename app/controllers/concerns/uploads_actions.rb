@@ -140,7 +140,9 @@ module UploadsActions
   end
 
   def bypass_auth_checks_on_uploads?
-    return false if target_project && !target_project.public? && target_project.enforce_auth_checks_on_uploads?
+    if target_project && !target_project.public? && target_project.enforce_auth_checks_on_uploads?
+      return false
+    end
 
     action_name == 'show' && embeddable?
   end

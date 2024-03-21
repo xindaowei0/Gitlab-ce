@@ -1,5 +1,0 @@
-fragment AchievementFragment on Achievement {
-  id
-  name
-  description
-}

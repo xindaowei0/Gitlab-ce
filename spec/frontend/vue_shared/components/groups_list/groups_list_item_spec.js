@@ -214,14 +214,7 @@ describe('GroupsListItem', () => {
 
   describe('when group has actions', () => {
     beforeEach(() => {
-      createComponent({
-        propsData: {
-          group: {
-            ...group,
-            actionLoadingStates: { [ACTION_DELETE]: false },
-          },
-        },
-      });
+      createComponent();
     });
 
     it('displays actions dropdown', () => {
@@ -247,15 +240,12 @@ describe('GroupsListItem', () => {
         expect(findConfirmationModal().props()).toMatchObject({
           visible: true,
           phrase: group.fullName,
-          confirmLoading: false,
         });
       });
 
       describe('when deletion is confirmed', () => {
         beforeEach(() => {
-          findConfirmationModal().vm.$emit('confirm', {
-            preventDefault: jest.fn(),
-          });
+          findConfirmationModal().vm.$emit('confirm');
         });
 
         it('emits `delete` event', () => {
