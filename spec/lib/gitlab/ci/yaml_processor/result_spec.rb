@@ -21,7 +21,9 @@ module Gitlab
             end
 
             it 'includes `id_tokens`' do
-              expect(result.builds.first[:id_tokens]).to eq({ TEST_ID_TOKEN: { aud: 'https://gitlab.com' } })
+              expect(result.builds.first[:id_tokens]).to eq({
+                TEST_ID_TOKEN: { aud: 'https://gitlab.com', file: false }
+              })
             end
           end
         end

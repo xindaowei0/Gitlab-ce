@@ -9,3 +9,15 @@ valid_id_tokens:
       aud:
         - 'https://aws.com'
         - 'https://google.com'
+
+valid_id_tokens_with_file_defined:
+  script:
+    - echo $ID_TOKEN_1
+    - echo $ID_TOKEN_2
+  id_tokens:
+    ID_TOKEN_1:
+      aud: 'https://gitlab.com'
+      file: false
+    ID_TOKEN_2:
+      aud: 'https://example.com'
+      file: true

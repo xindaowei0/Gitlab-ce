@@ -729,7 +729,7 @@ RSpec.describe Ci::CreatePipelineService, :yaml_processor_feature_flag_corectnes
 
         expect(result).to be_persisted
         expect(result.builds.first.id_tokens).to eq({
-          'TEST_ID_TOKEN' => { 'aud' => 'https://gitlab.com' }
+          'TEST_ID_TOKEN' => { 'aud' => 'https://gitlab.com', 'file' => false }
         })
       end
     end

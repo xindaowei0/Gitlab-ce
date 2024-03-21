@@ -2057,8 +2057,8 @@ module Gitlab
         subject(:execute) { described_class.new(config).execute }
 
         let(:build) { execute.builds.first }
-        let(:id_tokens_vars) { { ID_TOKEN_1: { aud: 'http://gcp.com' } } }
-        let(:job_id_tokens_vars) { { ID_TOKEN_2: { aud: 'http://job.com' } } }
+        let(:id_tokens_vars) { { ID_TOKEN_1: { aud: 'http://gcp.com', file: false } } }
+        let(:job_id_tokens_vars) { { ID_TOKEN_2: { aud: 'http://job.com', file: false } } }
 
         context 'when defined on job level' do
           let(:config) do

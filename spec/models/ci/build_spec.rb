@@ -3433,8 +3433,9 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         rsa_key = OpenSSL::PKey::RSA.generate(3072).to_s
         stub_application_setting(ci_jwt_signing_key: rsa_key)
         build.metadata.update!(id_tokens: {
-                                 'ID_TOKEN_1' => { aud: 'developers' },
-                                 'ID_TOKEN_2' => { aud: 'maintainers' }
+                                 'ID_TOKEN_1' => { aud: 'developers', file: true },
+                                 'ID_TOKEN_2' => { aud: 'maintainers', file: false },
+                                 'ID_TOKEN_3' => { aud: 'other' }
                                })
         build.runner = build_stubbed(:ci_runner)
       end
@@ -3443,16 +3444,22 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
       it 'includes the ID token variables' do
         expect(runner_vars).to include(
-          a_hash_including(key: 'ID_TOKEN_1', public: false, masked: true),
-          a_hash_including(key: 'ID_TOKEN_2', public: false, masked: true)
+          a_hash_including(key: 'ID_TOKEN_1', public: false, masked: true, file: true),
+          a_hash_including(key: 'ID_TOKEN_2', public: false, masked: true),
+          a_hash_including(key: 'ID_TOKEN_3', public: false, masked: true)
         )
 
         id_token_var_1 = runner_vars.find { |var| var[:key] == 'ID_TOKEN_1' }
         id_token_var_2 = runner_vars.find { |var| var[:key] == 'ID_TOKEN_2' }
+        id_token_var_3 = runner_vars.find { |var| var[:key] == 'ID_TOKEN_3' }
+
         id_token_1 = JWT.decode(id_token_var_1[:value], nil, false).first
         id_token_2 = JWT.decode(id_token_var_2[:value], nil, false).first
+        id_token_3 = JWT.decode(id_token_var_3[:value], nil, false).first
+
         expect(id_token_1['aud']).to eq('developers')
         expect(id_token_2['aud']).to eq('maintainers')
+        expect(id_token_3['aud']).to eq('other')
       end
 
       context 'when a NoSigningKeyError is raised' do

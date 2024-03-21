@@ -688,7 +688,7 @@
     },
     "id_tokens": {
       "type": "object",
-      "markdownDescription": "Defines JWTs to be injected as environment variables.",
+      "markdownDescription": "Defines JWTs to be injected as environment variables. [Learn More](https://docs.gitlab.com/ee/ci/yaml/#id_tokens).",
       "patternProperties": {
         ".*": {
           "type": "object",
@@ -707,6 +707,11 @@
                   "uniqueItems": true
                 }
               ]
+            },
+            "file": {
+              "type": "boolean",
+              "default": false,
+              "markdownDescription": "Configures the token to be stored as either a file or variable type CI/CD variable. [Learn More](https://docs.gitlab.com/ee/ci/yaml/#id_tokensfile)"
             }
           },
           "required": [

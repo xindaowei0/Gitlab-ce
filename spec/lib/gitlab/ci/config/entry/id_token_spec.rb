@@ -3,6 +3,8 @@
 require 'spec_helper'
 
 RSpec.describe Gitlab::Ci::Config::Entry::IdToken do
+  using RSpec::Parameterized::TableSyntax
+
   context 'when given `aud` as a string' do
     it 'is valid' do
       config = { aud: 'https://gitlab.com' }
@@ -11,7 +13,7 @@ RSpec.describe Gitlab::Ci::Config::Entry::IdToken do
       id_token.compose!
 
       expect(id_token).to be_valid
-      expect(id_token.value).to eq(aud: 'https://gitlab.com')
+      expect(id_token.value).to eq(aud: 'https://gitlab.com', file: false)
     end
   end
 
@@ -45,7 +47,7 @@ RSpec.describe Gitlab::Ci::Config::Entry::IdToken do
       id_token.compose!
 
       expect(id_token).to be_valid
-      expect(id_token.value).to eq(aud: ['https://gitlab.com', 'https://aws.com'])
+      expect(id_token.value).to eq(aud: ['https://gitlab.com', 'https://aws.com'], file: false)
     end
   end
 
@@ -72,6 +74,37 @@ RSpec.describe Gitlab::Ci::Config::Entry::IdToken do
                                                'id token config missing required keys: aud',
                                                'id token aud should be an array of strings or a string'
                                              ])
+    end
+  end
+
+  context 'when `file` not defined' do
+    it 'is valid and file is set to false' do
+      config = { aud: 'whatever' }
+      id_token = described_class.new(config)
+
+      id_token.compose!
+
+      expect(id_token).to be_valid
+      expect(id_token.value).to include({ file: false })
+    end
+  end
+
+  context 'when `file` defined' do
+    where(:file, :expected) do
+      true  | true
+      false | false
+    end
+
+    with_them do
+      it 'is valid and file is set to defined value' do
+        config = { aud: 'whatever', file: file }
+        id_token = described_class.new(config)
+
+        id_token.compose!
+
+        expect(id_token).to be_valid
+        expect(id_token.value).to include({ file: expected })
+      end
     end
   end
 

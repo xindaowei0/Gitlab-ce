@@ -23,7 +23,8 @@
               "uniqueItems": true
             }
           ]
-        }
+        },
+        "file": { "type": "boolean" }
       },
       "additionalProperties": false
     }

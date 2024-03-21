@@ -2566,6 +2566,42 @@ job_with_id_tokens:
 
 - [Keyless signing with Sigstore](signing_examples.md).
 
+#### `id_tokens:file`
+
+> [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/139984) in GitLab 16.7.
+
+Use `id_tokens:file` to configure the token to be stored as either a
+[`file` or `variable` type CI/CD variable](../variables/index.md#use-file-type-cicd-variables)
+
+By default, the ID token is passed to the job as a `variable` type CI/CD variable. The
+encoded value of the ID token is stored directly in the environment variable.
+
+If your software needs to use the ID token read from a file, set `file: true` to store
+its value in a file that the configured environment variable points to.
+
+**Keyword type**: Job keyword. You can use it only as part of a job.
+
+**Possible inputs**:
+
+- `false` (default) or `true`.
+
+**Example of `id_tokens:file`**:
+
+```yaml
+job_with_id_tokens:
+  id_tokens:
+    ID_TOKEN_1:
+      aud: https://gitlab.com
+    ID_TOKEN_2_FILE:
+      aud:
+        - https://gcp.com
+        - https://aws.com
+      file: true
+  script:
+    - command_that_uses_token_value_directly $ID_TOKEN_1
+    - command_that_reads_token_value_from_pointed_file $ID_TOKEN_2_FILE
+```
+
 ### `image`
 
 Use `image` to specify a Docker image that the job runs in.

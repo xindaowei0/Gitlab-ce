@@ -802,7 +802,7 @@ RSpec.describe Gitlab::Ci::Config::Entry::Job, feature_category: :pipeline_compo
             job_variables: {},
             root_variables_inheritance: true,
             scheduling_type: :stage,
-            id_tokens: { TEST_ID_TOKEN: { aud: 'https://gitlab.com' } }
+            id_tokens: { TEST_ID_TOKEN: { aud: 'https://gitlab.com', file: false } }
           )
         end
       end

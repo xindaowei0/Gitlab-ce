@@ -1156,7 +1156,7 @@ module Ci
         id_tokens.each do |var_name, token_data|
           token = Gitlab::Ci::JwtV2.for_build(self, aud: expanded_id_token_aud(token_data['aud']))
 
-          variables.append(key: var_name, value: token, public: false, masked: true)
+          variables.append(key: var_name, value: token, public: false, masked: true, file: token_data['file'])
         end
       rescue OpenSSL::PKey::RSAError, Gitlab::Ci::Jwt::NoSigningKeyError => e
         Gitlab::ErrorTracking.track_exception(e)
