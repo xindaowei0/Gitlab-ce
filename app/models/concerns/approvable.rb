@@ -46,6 +46,10 @@ module Approvable
     end
   end
 
+  def approvals_from(user:)
+    approvals.where(user: user)
+  end
+
   def approved_by?(user)
     return false unless user
 

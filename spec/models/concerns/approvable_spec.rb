@@ -3,8 +3,8 @@
 require 'spec_helper'
 
 RSpec.describe Approvable do
-  let(:merge_request) { create(:merge_request) }
-  let(:user) { create(:user) }
+  let_it_be(:merge_request) { create(:merge_request) }
+  let_it_be(:user) { create(:user) }
 
   describe '#approved_by?' do
     subject { merge_request.approved_by?(user) }
@@ -124,6 +124,19 @@ RSpec.describe Approvable do
 
     it 'has the merge request that is not approved at all and not approved by either user' do
       expect(subject).to contain_exactly(merge_request3, merge_request4)
+    end
+  end
+
+  describe '#approvals_from' do
+    let_it_be(:approval) { create(:approval, merge_request: merge_request, user: user) }
+    let_it_be(:user2) { create(:user) }
+
+    it 'returns approval for given user' do
+      expect(merge_request.approvals_from(user: user)).to contain_exactly(approval)
+    end
+
+    it 'returns empty array when user given user has not approved' do
+      expect(merge_request.approvals_from(user: user2)).to be_empty
     end
   end
 end

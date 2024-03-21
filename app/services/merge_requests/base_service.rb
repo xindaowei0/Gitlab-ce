@@ -278,9 +278,8 @@ module MergeRequests
       # Implemented in EE
     end
 
-    def remove_approval(merge_request)
-      MergeRequests::RemoveApprovalService.new(project: project, current_user: current_user)
-        .execute(merge_request)
+    def remove_approval(merge_request, user)
+      merge_request.approvals_from(user: user).delete_all > 0
     end
   end
 end

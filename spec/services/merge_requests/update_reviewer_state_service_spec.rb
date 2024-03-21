@@ -58,26 +58,8 @@ RSpec.describe MergeRequests::UpdateReviewerStateService, feature_category: :cod
         end
 
         it 'removes approval when state is requested_changes' do
-          expect_next_instance_of(
-            MergeRequests::RemoveApprovalService,
-            project: project, current_user: current_user
-          ) do |service|
-            expect(service).to receive(:execute).with(merge_request).and_return({ success: true })
-          end
-
+          expect { result }.to change { merge_request.approvals.size }.from(1).to(0)
           expect(result[:status]).to eq :success
-        end
-
-        it 'renders error when remove approval service fails' do
-          expect_next_instance_of(
-            MergeRequests::RemoveApprovalService,
-            project: project, current_user: current_user
-          ) do |service|
-            expect(service).to receive(:execute).with(merge_request).and_return(nil)
-          end
-
-          expect(result[:status]).to eq :error
-          expect(result[:message]).to eq "Failed to remove approval"
         end
       end
     end

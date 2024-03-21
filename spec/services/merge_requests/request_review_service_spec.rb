@@ -74,7 +74,7 @@ RSpec.describe MergeRequests::RequestReviewService, feature_category: :code_revi
       it 'creates a sytem note' do
         expect(SystemNoteService)
           .to receive(:request_review)
-          .with(merge_request, project, current_user, user)
+          .with(merge_request, project, current_user, user, false)
 
         service.execute(merge_request, user)
       end
@@ -83,15 +83,10 @@ RSpec.describe MergeRequests::RequestReviewService, feature_category: :code_revi
         let(:action) { result }
       end
 
-      it 'calls MergeRequests::RemoveApprovalService' do
-        expect_next_instance_of(
-          MergeRequests::RemoveApprovalService,
-          project: project, current_user: current_user
-        ) do |service|
-          expect(service).to receive(:execute).with(merge_request).and_return({ success: true })
-        end
+      it 'unapproves the merge request' do
+        create(:approval, merge_request: merge_request, user: user)
 
-        service.execute(merge_request, user)
+        expect { service.execute(merge_request, user) }.to change { merge_request.approvals.size }.from(1).to(0)
       end
     end
   end
