@@ -113,8 +113,8 @@ RSpec.describe GenerateRspecPipeline, :silence_stdout, feature_category: :toolin
 
         expect(File.read("#{pipeline_template.path}.yml"))
           .to eq(
-            "rspec migration:\nrspec background_migration:\nrspec unit:\n" \
-            "rspec integration:\nrspec system:"
+            "\nrspec migration:\nrspec background_migration:\nrspec unit:\n" \
+            "rspec integration:\nrspec system:\n"
           )
       end
 
@@ -128,9 +128,9 @@ RSpec.describe GenerateRspecPipeline, :silence_stdout, feature_category: :toolin
 
           expect(File.read("#{pipeline_template.path}.yml"))
             .to eq(
-              "rspec migration:\n  parallel: 4\nrspec background_migration:\n  parallel: 2\n" \
+              "\nrspec migration:\n  parallel: 4\nrspec background_migration:\n  parallel: 2\n" \
               "rspec unit:\n  parallel: 2\nrspec integration:\n  parallel: 2\n" \
-              "rspec system:\n  parallel: 2"
+              "rspec system:\n  parallel: 2\n"
             )
         end
       end
@@ -150,7 +150,7 @@ RSpec.describe GenerateRspecPipeline, :silence_stdout, feature_category: :toolin
         it 'generates the pipeline config with max parallelization of 50' do
           subject.generate!
 
-          expect(File.read("#{pipeline_template.path}.yml")).to eq("rspec migration:\n  parallel: 50")
+          expect(File.read("#{pipeline_template.path}.yml")).to eq("\nrspec migration:\n  parallel: 50\n")
         end
       end
     end
@@ -169,9 +169,9 @@ RSpec.describe GenerateRspecPipeline, :silence_stdout, feature_category: :toolin
 
         expect(File.read("#{pipeline_template.path}.yml"))
           .to eq(
-            "rspec migration:\n  parallel: 4\nrspec background_migration:\n" \
+            "\nrspec migration:\n  parallel: 4\nrspec background_migration:\n" \
             "rspec unit:\n  parallel: 2\nrspec integration:\n" \
-            "rspec system:\n  parallel: 2"
+            "rspec system:\n  parallel: 2\n"
           )
       end
 
@@ -185,7 +185,7 @@ RSpec.describe GenerateRspecPipeline, :silence_stdout, feature_category: :toolin
 
           expect(File.read("#{pipeline_template.path}.yml"))
             .to eq(
-              "rspec migration:\n  parallel: 2"
+              "\nrspec migration:\n  parallel: 2\n"
             )
         end
       end
@@ -198,8 +198,8 @@ RSpec.describe GenerateRspecPipeline, :silence_stdout, feature_category: :toolin
 
           expect(File.read("#{pipeline_template.path}.yml"))
             .to eq(
-              "rspec migration:\nrspec background_migration:\nrspec unit:\n" \
-              "rspec integration:\nrspec system:"
+              "\nrspec migration:\nrspec background_migration:\nrspec unit:\n" \
+              "rspec integration:\nrspec system:\n"
             )
         end
       end
@@ -219,7 +219,7 @@ RSpec.describe GenerateRspecPipeline, :silence_stdout, feature_category: :toolin
         subject.generate!
 
         expect(File.read("#{pipeline_template.path}.yml"))
-          .to eq("rspec-ee system:")
+          .to eq("\nrspec-ee system:\n")
       end
     end
 
@@ -246,8 +246,8 @@ RSpec.describe GenerateRspecPipeline, :silence_stdout, feature_category: :toolin
 
         expect(File.read(custom_pipeline_filename.path))
           .to eq(
-            "rspec migration:\nrspec background_migration:\nrspec unit:\n" \
-            "rspec integration:\nrspec system:"
+            "\nrspec migration:\nrspec background_migration:\nrspec unit:\n" \
+            "rspec integration:\nrspec system:\n"
           )
       end
     end

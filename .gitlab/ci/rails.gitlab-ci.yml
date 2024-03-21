@@ -603,18 +603,27 @@ rspec-predictive:pipeline-generate:
   stage: prepare
   needs: ["detect-tests", "retrieve-tests-metadata"]
   script:
-    - scripts/generate_rspec_pipeline.rb -t "${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}" -k "${KNAPSACK_RSPEC_SUITE_REPORT_PATH}" -f "${RSPEC_MATCHING_TESTS_FOSS_PATH}" -o "${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}.yml"
+    # Construct the first part of the predictive child pipeline (common to both FOSS/EE jobs)
+    #
+    # Note: -f "${RSPEC_MATCHING_TESTS_PATH}" is passed so that the script renders our template correctly.
+    #       we do not need to pass tests otherwise for the template itself.
+    - scripts/generate_rspec_pipeline.rb -t "${RSPEC_PREDICTIVE_COMMON_PIPELINE_TEMPLATE_YML}" -k "${KNAPSACK_RSPEC_SUITE_REPORT_PATH}" -f "${RSPEC_MATCHING_TESTS_PATH}" -o "${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}.yml"
+
+    # Generate the predictive jobs needed for both FOSS and EE
+    #
+    # We keep them separated because we need to pass the ee/ prefix
+    # in some utility class to correctly determine the test level for EE specs
+    - scripts/generate_rspec_pipeline.rb -t "${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}" -k "${KNAPSACK_RSPEC_SUITE_REPORT_PATH}" -f "${RSPEC_MATCHING_TESTS_FOSS_PATH}" -o "${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}-foss.yml"
     - scripts/generate_rspec_pipeline.rb -t "${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}" -k "${KNAPSACK_RSPEC_SUITE_REPORT_PATH}" -f "${RSPEC_MATCHING_TESTS_EE_PATH}" -o "${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}-ee.yml" -p "ee/"
+
+    # Merge FOSS and EE CI jobs into the same child pipeline definition
+    - cat "${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}-foss.yml" "${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}-ee.yml" >> "${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}.yml"
     - echo "Content of ${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}.yml:"
     - cat "${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}.yml"
-    - echo "\n================================================\n"
-    - echo "Content of ${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}-ee.yml:"
-    - cat "${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}-ee.yml"
   artifacts:
     expire_in: 1 day
     paths:
       - "${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}.yml"
-      - "${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}-ee.yml"
 
 rspec:predictive:trigger:
   extends:
@@ -639,13 +648,6 @@ rspec:predictive:trigger:
       pipeline_variables: true
     include:
       - artifact: "${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}.yml"
-        job: rspec-predictive:pipeline-generate
-
-rspec-ee:predictive:trigger:
-  extends: rspec:predictive:trigger
-  trigger:
-    include:
-      - artifact: "${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}-ee.yml"
         job: rspec-predictive:pipeline-generate
 
 .rspec-ee-base-gitlab-duo:

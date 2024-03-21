@@ -73,7 +73,7 @@ class GenerateRspecPipeline
 
     File.open(generated_pipeline_path, 'w') do |handle|
       pipeline_yaml = ERB.new(File.read(pipeline_template_path)).result_with_hash(**erb_binding)
-      handle.write(pipeline_yaml.squeeze("\n").strip)
+      handle.write(pipeline_yaml.squeeze("\n"))
     end
   end
 
