@@ -52,6 +52,12 @@ export default Link.extend({
         title: null,
         parseHTML: (element) => element.getAttribute('title'),
       },
+      // only for gollum links (wikis)
+      isGollumLink: {
+        default: false,
+        parseHTML: (element) => element.classList.contains('gfm-gollum'),
+        renderHTML: () => '',
+      },
       canonicalSrc: {
         default: null,
         parseHTML: (element) => element.dataset.canonicalSrc,

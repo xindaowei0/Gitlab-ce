@@ -213,3 +213,7 @@ ul.wiki-pages-list.content-list {
   z-index: 1100;
   visibility: hidden;
 }
+
+.md a[href*='/wikis/']:not([href*='/uploads/'])::before {
+  display: none;
+}

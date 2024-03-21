@@ -133,7 +133,7 @@ export default Node.create({
   parseHTML() {
     return [
       {
-        tag: 'a.gfm:not([data-link=true])',
+        tag: 'a.gfm:not([data-link=true]):not(.gfm-gollum)',
         priority: PARSE_HTML_PRIORITY_HIGHEST,
       },
     ];

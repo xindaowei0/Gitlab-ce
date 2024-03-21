@@ -64,9 +64,11 @@ module Banzai
           next if has_ancestor?(node, IGNORED_ANCESTOR_TAGS)
           next unless node.content =~ TAGS_PATTERN
 
-          html = process_tag(Regexp.last_match(1))
+          html = node.content.gsub(TAGS_PATTERN) do
+            process_tag(Regexp.last_match(1)) || Regexp.last_match(0)
+          end
 
-          node.replace(html) if html && html != node.content
+          node.replace(html)
         end
 
         doc
@@ -101,12 +103,12 @@ module Banzai
         path =
           if url?(content)
             content
-          elsif file = wiki.find_file(content, load_content: false)
+          elsif wiki && file = wiki.find_file(content, load_content: false)
             file.path
           end
 
         if path
-          content_tag(:img, nil, src: path, class: 'gfm')
+          content_tag(:img, nil, src: path, class: 'gfm gfm-gollum')
         end
       end
 
@@ -134,26 +136,21 @@ module Banzai
         href =
           if url?(reference)
             reference
-          else
+          elsif wiki
             ::File.join(wiki_base_path, reference)
           end
 
-        content_tag(:a, name || reference, href: href, class: 'gfm')
+        if href
+          content_tag(:a, name || reference, href: href, class: 'gfm gfm-gollum', data: { canonical_src: reference })
+        end
       end
 
       def wiki
-        context[:wiki]
+        context[:wiki] || context[:project]&.wiki || context[:group]&.wiki
       end
 
       def wiki_base_path
         wiki&.wiki_base_path
-      end
-
-      # Ensure that a :wiki key exists in context
-      #
-      # Note that while the key might exist, its value could be nil!
-      def validate
-        needs :wiki
       end
     end
   end

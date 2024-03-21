@@ -8,12 +8,6 @@ RSpec.describe Banzai::Filter::GollumTagsFilter, feature_category: :wiki do
   let(:project) { create(:project) }
   let(:wiki) { ProjectWiki.new(project, nil) }
 
-  describe 'validation' do
-    it 'ensure that a :wiki key exists in context' do
-      expect { filter("See [[images/image.jpg]]", {}) }.to raise_error ArgumentError, "Missing context keys for Banzai::Filter::GollumTagsFilter: :wiki"
-    end
-  end
-
   context 'linking internal images' do
     it 'creates img tag if image exists' do
       blob = double(mime_type: 'image/jpeg', name: 'images/image.jpg', path: 'images/image.jpg', data: '')
