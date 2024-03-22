@@ -113,7 +113,7 @@ export default {
     <div class="title hide-collapsed gl-mb-2 gl-line-height-20 gl-font-weight-bold">
       {{ contactsLabel }}
     </div>
-    <div class="hide-collapsed gl-display-flex gl-flex-wrap">
+    <div v-if="shouldShowContacts" class="hide-collapsed gl-display-flex gl-flex-wrap">
       <div
         v-for="(contact, index) in contacts"
         :id="`contact_container_${index}`"
@@ -133,6 +133,13 @@ export default {
           <div v-for="row in popOverData(contact)" :key="row">{{ row }}</div>
         </gl-popover>
       </div>
+    </div>
+    <div
+      v-else
+      data-testid="crm-empty-message"
+      class="gl-display-flex gl-align-items-center hide-collapsed gl-text-gray-500"
+    >
+      {{ __('Use /add_contacts to add active contacts') }}
     </div>
   </div>
 </template>
