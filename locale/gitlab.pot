@@ -35286,9 +35286,6 @@ msgstr ""
 msgid "Organization|Search for an organization"
 msgstr ""
 
-msgid "Organization|Search or filter list"
-msgstr ""
-
 msgid "Organization|Select an organization"
 msgstr ""
 
@@ -44752,6 +44749,9 @@ msgid "Search milestones"
 msgstr ""
 
 msgid "Search or filter commits"
+msgstr ""
+
+msgid "Search or filter list"
 msgstr ""
 
 msgid "Search or filter results…"

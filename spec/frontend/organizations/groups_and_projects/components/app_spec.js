@@ -1,22 +1,17 @@
-import { GlCollapsibleListbox, GlSorting } from '@gitlab/ui';
+import { GlCollapsibleListbox } from '@gitlab/ui';
 import App from '~/organizations/groups_and_projects/components/app.vue';
 import GroupsView from '~/organizations/shared/components/groups_view.vue';
 import ProjectsView from '~/organizations/shared/components/projects_view.vue';
 import NewGroupButton from '~/organizations/shared/components/new_group_button.vue';
 import NewProjectButton from '~/organizations/shared/components/new_project_button.vue';
 import { RESOURCE_TYPE_GROUPS, RESOURCE_TYPE_PROJECTS } from '~/organizations/constants';
-import { SORT_ITEMS } from '~/organizations/groups_and_projects/constants';
 import {
   SORT_ITEM_NAME,
   SORT_ITEM_CREATED_AT,
   SORT_DIRECTION_DESC,
   SORT_DIRECTION_ASC,
 } from '~/organizations/shared/constants';
-import FilteredSearchBar from '~/vue_shared/components/filtered_search_bar/filtered_search_bar_root.vue';
-import {
-  FILTERED_SEARCH_TERM,
-  TOKEN_EMPTY_SEARCH_TERM,
-} from '~/vue_shared/components/filtered_search_bar/constants';
+import FilteredSearchAndSort from '~/groups_projects/components/filtered_search_and_sort.vue';
 import { createRouter } from '~/organizations/groups_and_projects';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 
@@ -38,9 +33,8 @@ describe('GroupsAndProjectsApp', () => {
   };
 
   const findPageTitle = () => wrapper.findByText('Groups and projects');
-  const findFilteredSearchBar = () => wrapper.findComponent(FilteredSearchBar);
+  const findFilteredSearchAndSort = () => wrapper.findComponent(FilteredSearchAndSort);
   const findListbox = () => wrapper.findComponent(GlCollapsibleListbox);
-  const findSort = () => wrapper.findComponent(GlSorting);
   const findProjectsView = () => wrapper.findComponent(ProjectsView);
   const findNewGroupButton = () => wrapper.findComponent(NewGroupButton);
   const findNewProjectButton = () => wrapper.findComponent(NewProjectButton);
@@ -94,21 +88,19 @@ describe('GroupsAndProjectsApp', () => {
   it('renders filtered search bar with correct props', () => {
     createComponent();
 
-    expect(findFilteredSearchBar().props()).toMatchObject({
-      namespace: App.filteredSearch.namespace,
-      tokens: App.filteredSearch.tokens,
-      initialFilterValue: [
-        {
-          type: FILTERED_SEARCH_TERM,
-          value: {
-            data: 'foo',
-            operator: undefined,
-          },
-        },
+    expect(findFilteredSearchAndSort().props()).toMatchObject({
+      filteredSearchTokens: [],
+      filteredSearchQuery: { search: 'foo' },
+      filteredSearchTermKey: 'search',
+      filteredSearchNamespace: 'organization_groups_and_projects',
+      filteredSearchRecentSearchesStorageKey: 'organization_groups_and_projects',
+      sortOptions: [
+        { value: 'name', text: 'Name' },
+        { value: 'created_at', text: 'Created' },
+        { value: 'updated_at', text: 'Updated' },
       ],
-      syncFilterAndSort: true,
-      recentSearchesStorageKey: App.filteredSearch.recentSearchesStorageKey,
-      searchInputPlaceholder: App.i18n.searchInputPlaceholder,
+      activeSortOption: { value: 'name', text: 'Name' },
+      isAscending: true,
     });
   });
 
@@ -126,26 +118,13 @@ describe('GroupsAndProjectsApp', () => {
     });
   });
 
-  it('renders sort dropdown with sort items and correct props', () => {
-    createComponent();
-
-    expect(findSort().props()).toMatchObject({
-      isAscending: true,
-      text: 'Name',
-      sortBy: SORT_ITEM_NAME.value,
-      sortOptions: SORT_ITEMS,
-    });
-  });
-
   describe('when filtered search bar is submitted', () => {
     const searchTerm = 'foo bar';
 
     beforeEach(() => {
       createComponent();
 
-      findFilteredSearchBar().vm.$emit('onFilter', [
-        { id: 'token-0', type: FILTERED_SEARCH_TERM, value: { data: searchTerm } },
-      ]);
+      findFilteredSearchAndSort().vm.$emit('filter', { search: searchTerm });
     });
 
     it('updates `search` query string', () => {
@@ -176,7 +155,7 @@ describe('GroupsAndProjectsApp', () => {
         },
       });
 
-      findSort().vm.$emit('sortByChange', SORT_ITEM_CREATED_AT.value);
+      findFilteredSearchAndSort().vm.$emit('sort-by-change', SORT_ITEM_CREATED_AT.value);
     });
 
     it('updates `sort_name` query string', () => {
@@ -201,7 +180,7 @@ describe('GroupsAndProjectsApp', () => {
         },
       });
 
-      findSort().vm.$emit('sortDirectionChange', false);
+      findFilteredSearchAndSort().vm.$emit('sort-direction-change', false);
     });
 
     it('updates `sort_direction` query string', () => {
@@ -220,10 +199,8 @@ describe('GroupsAndProjectsApp', () => {
       createComponent({ routeQuery: {} });
     });
 
-    it('passes empty search term token to filtered search', () => {
-      expect(findFilteredSearchBar().props('initialFilterValue')).toEqual([
-        TOKEN_EMPTY_SEARCH_TERM,
-      ]);
+    it('passes empty search query to `FilteredSearchAndSort`', () => {
+      expect(findFilteredSearchAndSort().props('filteredSearchQuery')).toEqual({});
     });
   });
 
