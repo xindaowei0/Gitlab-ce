@@ -1,17 +1,12 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`SidebarTodo template renders component container element with proper data attributes 1`] = `
-<gl-button-stub
+<button
   aria-label="Mark as done"
-  buttontextclasses=""
-  category="primary"
-  class="gl-float-right issuable-header-btn"
+  class="btn btn-default btn-todo gl-button gl-float-right issuable-header-btn"
   data-issuable-id="1"
   data-issuable-type="epic"
-  icon=""
-  size="small"
   type="button"
-  variant="default"
 >
   <gl-icon-stub
     class="todo-undone"
@@ -24,5 +19,13 @@ exports[`SidebarTodo template renders component container element with proper da
   >
     Mark as done
   </span>
-</gl-button-stub>
+  <gl-loading-icon-stub
+    color="dark"
+    inline="true"
+    label="Loading"
+    size="sm"
+    style="display: none;"
+    variant="spinner"
+  />
+</button>
 `;

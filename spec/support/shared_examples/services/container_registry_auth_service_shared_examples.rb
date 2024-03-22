@@ -86,11 +86,7 @@ RSpec.shared_examples 'an accessible' do
     [{ 'type' => 'repository',
        'name' => project.full_path,
        'actions' => actions,
-       'meta' => {
-         'project_path' => project.full_path,
-         'project_id' => project.id,
-         'root_namespace_id' => project.root_ancestor.id
-       } }]
+       'meta' => { 'project_path' => project.full_path } }]
   end
 
   it_behaves_like 'a valid token'
@@ -256,21 +252,13 @@ RSpec.shared_examples 'a container registry auth service' do
           'type' => 'repository',
           'name' => project.full_path,
           'actions' => ['pull'],
-          'meta' => {
-            'project_path' => project.full_path,
-            'project_id' => project.id,
-            'root_namespace_id' => project.root_ancestor.id
-          }
+          'meta' => { 'project_path' => project.full_path }
         },
         {
           'type' => 'repository',
           'name' => "#{project.full_path}/*",
           'actions' => ['pull'],
-          'meta' => {
-            'project_path' => project.full_path,
-            'project_id' => project.id,
-            'root_namespace_id' => project.root_ancestor.id
-          }
+          'meta' => { 'project_path' => project.full_path }
         }
       ]
     end
@@ -892,35 +880,19 @@ RSpec.shared_examples 'a container registry auth service' do
             { 'type' => 'repository',
               'name' => internal_project.full_path,
               'actions' => ['pull'],
-              'meta' => {
-                'project_path' => internal_project.full_path,
-                'project_id' => internal_project.id,
-                'root_namespace_id' => internal_project.root_ancestor.id
-              } },
+              'meta' => { 'project_path' => internal_project.full_path } },
             { 'type' => 'repository',
               'name' => private_project.full_path,
               'actions' => ['pull'],
-              'meta' => {
-                'project_path' => private_project.full_path,
-                'project_id' => private_project.id,
-                'root_namespace_id' => private_project.root_ancestor.id
-              } },
+              'meta' => { 'project_path' => private_project.full_path } },
             { 'type' => 'repository',
               'name' => public_project.full_path,
               'actions' => ['pull'],
-              'meta' => {
-                'project_path' => public_project.full_path,
-                'project_id' => public_project.id,
-                'root_namespace_id' => public_project.root_ancestor.id
-              } },
+              'meta' => { 'project_path' => public_project.full_path } },
             { 'type' => 'repository',
               'name' => public_project_private_container_registry.full_path,
               'actions' => ['pull'],
-              'meta' => {
-                'project_path' => public_project_private_container_registry.full_path,
-                'project_id' => public_project_private_container_registry.id,
-                'root_namespace_id' => public_project_private_container_registry.root_ancestor.id
-              } }
+              'meta' => { 'project_path' => public_project_private_container_registry.full_path } }
           ]
         end
       end
@@ -935,19 +907,11 @@ RSpec.shared_examples 'a container registry auth service' do
             { 'type' => 'repository',
               'name' => internal_project.full_path,
               'actions' => ['pull'],
-              'meta' => {
-                'project_path' => internal_project.full_path,
-                'project_id' => internal_project.id,
-                'root_namespace_id' => internal_project.root_ancestor.id
-              } },
+              'meta' => { 'project_path' => internal_project.full_path } },
             { 'type' => 'repository',
               'name' => public_project.full_path,
               'actions' => ['pull'],
-              'meta' => {
-                'project_path' => public_project.full_path,
-                'project_id' => public_project.id,
-                'root_namespace_id' => public_project.root_ancestor.id
-              } }
+              'meta' => { 'project_path' => public_project.full_path } }
           ]
         end
       end
@@ -962,11 +926,7 @@ RSpec.shared_examples 'a container registry auth service' do
             { 'type' => 'repository',
               'name' => public_project.full_path,
               'actions' => ['pull'],
-              'meta' => {
-                'project_path' => public_project.full_path,
-                'project_id' => public_project.id,
-                'root_namespace_id' => public_project.root_ancestor.id
-              } }
+              'meta' => { 'project_path' => public_project.full_path } }
           ]
         end
       end

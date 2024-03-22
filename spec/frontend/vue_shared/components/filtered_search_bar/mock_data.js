@@ -277,7 +277,7 @@ export const mockLabelToken = {
 
 export const mockMilestoneToken = {
   type: TOKEN_TYPE_MILESTONE,
-  icon: 'milestone',
+  icon: 'clock',
   title: TOKEN_TITLE_MILESTONE,
   unique: true,
   symbol: '%',
