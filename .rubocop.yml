@@ -1143,6 +1143,11 @@ Database/AvoidUsingPluckWithoutLimit:
     - 'ee/spec/**/*.rb'
     - 'qa/qa/specs/**/*.rb'
 
+Database/EnsureFactoryForTable:
+  Enabled: true
+  Include:
+    - 'db/migrate/*.rb'
+
 Style/SymbolProc:
   AllowedMethods:
     - define_method
