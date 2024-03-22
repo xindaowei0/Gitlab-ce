@@ -79,10 +79,9 @@ module API
           import_export_upload: ImportExportUpload.new(import_file: params[:file])
         }
 
-        response = ::Groups::CreateService.new(current_user, group_params).execute
-        group = response[:group]
+        group = ::Groups::CreateService.new(current_user, group_params).execute
 
-        if response.success?
+        if group.persisted?
           ::Groups::ImportExport::ImportService.new(group: group, user: current_user).async_execute
 
           accepted!

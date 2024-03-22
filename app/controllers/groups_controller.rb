@@ -85,10 +85,9 @@ class GroupsController < Groups::ApplicationController
   end
 
   def create
-    response = Groups::CreateService.new(current_user, group_params).execute
-    @group = response[:group]
+    @group = Groups::CreateService.new(current_user, group_params).execute
 
-    if response.success?
+    if @group.persisted?
       successful_creation_hooks
 
       notice = if @group.chat_team.present?

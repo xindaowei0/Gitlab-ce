@@ -38,8 +38,8 @@ export default {
   },
   mixins: [glFeatureFlagsMixin()],
   inject: {
-    newCommentTemplatePaths: {
-      default: () => [],
+    newCommentTemplatePath: {
+      default: null,
     },
     editorAiActions: { default: () => [] },
     mrGeneratedContent: { default: null },
@@ -512,8 +512,8 @@ export default {
             tracking-property="quickAction"
           />
           <comment-templates-dropdown
-            v-if="!previewMarkdown && newCommentTemplatePaths.length"
-            :new-comment-template-paths="newCommentTemplatePaths"
+            v-if="!previewMarkdown && newCommentTemplatePath"
+            :new-comment-template-path="newCommentTemplatePath"
             @select="insertSavedReply"
           />
         </div>

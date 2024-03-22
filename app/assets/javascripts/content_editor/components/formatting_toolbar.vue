@@ -21,7 +21,7 @@ export default {
     HeaderDivider,
   },
   inject: {
-    newCommentTemplatePaths: { default: () => [] },
+    newCommentTemplatePath: { default: null },
     tiptapEditor: { default: null },
     contentEditor: { default: null },
   },
@@ -199,11 +199,11 @@ export default {
         :label="__('Add a quick action')"
         @execute="trackToolbarControlExecution"
       />
-      <header-divider v-if="newCommentTemplatePaths.length" />
+      <header-divider v-if="newCommentTemplatePath" />
     </div>
     <comment-templates-dropdown
-      v-if="newCommentTemplatePaths.length"
-      :new-comment-template-paths="newCommentTemplatePaths"
+      v-if="newCommentTemplatePath"
+      :new-comment-template-path="newCommentTemplatePath"
       @select="insertSavedReply"
     />
     <toolbar-more-dropdown data-testid="more" @execute="trackToolbarControlExecution" />

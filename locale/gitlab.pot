@@ -2886,6 +2886,9 @@ msgstr ""
 msgid "Add a homepage to your wiki that contains information about your project and GitLab will display it here instead of this message."
 msgstr ""
 
+msgid "Add a new comment template"
+msgstr ""
+
 msgid "Add a new issue"
 msgstr ""
 
@@ -12278,30 +12281,6 @@ msgstr ""
 msgid "CodeOwner|Pattern"
 msgstr ""
 
-msgid "CodeSuggestionsSM|Code Suggestions free access has ended"
-msgstr ""
-
-msgid "CodeSuggestionsSM|Contact Sales"
-msgstr ""
-
-msgid "CodeSuggestionsSM|Manage user access for Code Suggestions on the %{subscription_details_link_start}subscription details page%{subscription_details_link_end}."
-msgstr ""
-
-msgid "CodeSuggestionsSM|Purchase the Duo Pro add-on to use Code Suggestions."
-msgstr ""
-
-msgid "CodeSuggestionsSaaS|Code Suggestions free access has ended"
-msgstr ""
-
-msgid "CodeSuggestionsSaaS|Contact Sales"
-msgstr ""
-
-msgid "CodeSuggestionsSaaS|Manage user access for Code Suggestions on the %{usage_quotas_link_start}usage quotas%{usage_quotas_link_end} page."
-msgstr ""
-
-msgid "CodeSuggestionsSaaS|Purchase the Duo Pro add-on to use Code Suggestions."
-msgstr ""
-
 msgid "CodeSuggestions|%{linkStart}Code Suggestions%{linkEnd} uses generative AI to suggest code while you're developing."
 msgstr ""
 
@@ -13079,9 +13058,6 @@ msgstr ""
 msgid "ComplianceReport|Compliance framework"
 msgstr ""
 
-msgid "ComplianceReport|Compliance pipelines are now in maintenance mode"
-msgstr ""
-
 msgid "ComplianceReport|Create a new framework"
 msgstr ""
 
@@ -13089,9 +13065,6 @@ msgid "ComplianceReport|Do you want to refresh the filtered results to include y
 msgstr ""
 
 msgid "ComplianceReport|Edit the framework"
-msgstr ""
-
-msgid "ComplianceReport|For more information, see %{linkStart}how to migrate from compliance pipelines to pipeline execution policy actions%{linkEnd}."
 msgstr ""
 
 msgid "ComplianceReport|Framework successfully applied"
@@ -13143,9 +13116,6 @@ msgid "ComplianceReport|Update filtered results?"
 msgstr ""
 
 msgid "ComplianceReport|Update result"
-msgstr ""
-
-msgid "ComplianceReport|You can still edit existing compliance pipelines, but cannot create new compliance pipelines. %{linkStart}Pipeline execution policy%{linkEnd} actions provide the ability to enforce CI/CD jobs, execute security scans, and better manage compliance. You should migrate as soon as possible."
 msgstr ""
 
 msgid "ComplianceStandardsAdherence| Standards adherence export"
@@ -19021,9 +18991,6 @@ msgstr ""
 msgid "Email a new %{name} to this project"
 msgstr ""
 
-msgid "Email a new issue"
-msgstr ""
-
 msgid "Email address copied"
 msgstr ""
 
@@ -19178,9 +19145,6 @@ msgid "Enable Gitpod?"
 msgstr ""
 
 msgid "Enable Invisible Captcha during sign up"
-msgstr ""
-
-msgid "Enable Jira integration"
 msgstr ""
 
 msgid "Enable Kroki"
@@ -21486,6 +21450,9 @@ msgid "File Tree"
 msgstr ""
 
 msgid "File added"
+msgstr ""
+
+msgid "File browser"
 msgstr ""
 
 msgid "File deleted"
@@ -25937,9 +25904,6 @@ msgstr ""
 msgid "Import and export settings"
 msgstr ""
 
-msgid "Import existing issues"
-msgstr ""
-
 msgid "Import from"
 msgstr ""
 
@@ -29520,9 +29484,6 @@ msgstr ""
 msgid "Learn more about groups."
 msgstr ""
 
-msgid "Learn more about issues"
-msgstr ""
-
 msgid "Learn more about issues."
 msgstr ""
 
@@ -30322,9 +30283,6 @@ msgstr ""
 msgid "Manage git repositories with fine-grained access controls that keep your code secure."
 msgstr ""
 
-msgid "Manage group comment templates"
-msgstr ""
-
 msgid "Manage group labels"
 msgstr ""
 
@@ -30350,9 +30308,6 @@ msgid "Manage two-factor authentication"
 msgstr ""
 
 msgid "Manage usage"
-msgstr ""
-
-msgid "Manage your comment templates"
 msgstr ""
 
 msgid "Manage your subscription"
@@ -41336,9 +41291,6 @@ msgstr ""
 msgid "Read more about GitLab at %{link_to_promo}."
 msgstr ""
 
-msgid "Read our documentation"
-msgstr ""
-
 msgid "Read the documentation before applying changes."
 msgstr ""
 
@@ -41564,9 +41516,6 @@ msgid "Related merge requests"
 msgstr ""
 
 msgid "Relates to"
-msgstr ""
-
-msgid "Relation import tracker cannot be created for project with ongoing import"
 msgstr ""
 
 msgid "Release"
@@ -45749,7 +45698,7 @@ msgstr ""
 msgid "SecurityOrchestration|Security policy project was linked successfully"
 msgstr ""
 
-msgid "SecurityOrchestration|Security policy project will be unlinked soon"
+msgid "SecurityOrchestration|Security policy project was unlinked successfully"
 msgstr ""
 
 msgid "SecurityOrchestration|Security policy projects store your organization's security policies. They are identified when policies are created, or when a project is linked as a security policy project. %{linkStart}Learn more%{linkEnd}."
@@ -47781,31 +47730,13 @@ msgstr ""
 msgid "SignUp|By signing in you accept the %{link_start}Terms of Use and acknowledge the Privacy Statement and Cookie Policy%{link_end}."
 msgstr ""
 
-msgid "SignUp|Contribute to a public project on GitLab"
-msgstr ""
-
 msgid "SignUp|First name is too long (maximum is %{max_length} characters)."
-msgstr ""
-
-msgid "SignUp|I want to..."
-msgstr ""
-
-msgid "SignUp|Join an existing team"
 msgstr ""
 
 msgid "SignUp|Last name is too long (maximum is %{max_length} characters)."
 msgstr ""
 
 msgid "SignUp|Minimum length is %{minimum_password_length} characters."
-msgstr ""
-
-msgid "SignUp|Please select an option..."
-msgstr ""
-
-msgid "SignUp|Set up a new personal account"
-msgstr ""
-
-msgid "SignUp|Set up a new team"
 msgstr ""
 
 msgid "SignUp|Username is too long (maximum is %{max_length} characters)."
@@ -51781,9 +51712,6 @@ msgid "This epic does not exist or you don't have sufficient permission."
 msgstr ""
 
 msgid "This feature is only allowed in groups or projects that enable this feature."
-msgstr ""
-
-msgid "This feature is only available on paid plans."
 msgstr ""
 
 msgid "This feature requires local storage to be enabled"
@@ -57244,9 +57172,6 @@ msgstr ""
 msgid "Wireframe"
 msgstr ""
 
-msgid "With issues you can discuss the implementation of an idea, track tasks and work status, elaborate on code implementations, and accept feature proposals, questions, support requests, or bug reports."
-msgstr ""
-
 msgid "With requirements, you can set criteria to check your products against."
 msgstr ""
 
@@ -57414,16 +57339,10 @@ msgstr ""
 msgid "WorkItem|Existing task"
 msgstr ""
 
-msgid "WorkItem|Fixed"
-msgstr ""
-
 msgid "WorkItem|History only"
 msgstr ""
 
 msgid "WorkItem|Incident"
-msgstr ""
-
-msgid "WorkItem|Inherited"
 msgstr ""
 
 msgid "WorkItem|Issue"
@@ -58335,9 +58254,6 @@ msgid "You don't have the %{role} role for any groups in this instance."
 msgstr ""
 
 msgid "You don't have write access to the source branch."
-msgstr ""
-
-msgid "You don't need to link the security policy projects from the group. All policies in the security policy projects are inherited already."
 msgstr ""
 
 msgid "You don’t have access to Productivity Analytics in this group"
