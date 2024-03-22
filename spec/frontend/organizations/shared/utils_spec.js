@@ -1,7 +1,16 @@
-import { formatProjects, formatGroups, onPageChange } from '~/organizations/shared/utils';
+import {
+  formatProjects,
+  formatGroups,
+  onPageChange,
+  deleteProjectParams,
+  renderProjectDeleteSuccessAlert,
+} from '~/organizations/shared/utils';
 import { ACTION_EDIT, ACTION_DELETE } from '~/vue_shared/components/list_actions/constants';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
+import { createAlert } from '~/alert';
 import { organizationProjects, organizationGroups } from '~/organizations/mock_data';
+
+jest.mock('~/alert');
 
 describe('formatProjects', () => {
   it('correctly formats the projects with delete permissions', () => {
@@ -114,5 +123,24 @@ describe('onPageChange', () => {
         }),
       ).toEqual({ end_cursor: 'newMockEndCursor' });
     });
+  });
+});
+
+describe('renderProjectDeleteSuccessAlert', () => {
+  const [MOCK_PROJECT] = formatProjects(organizationProjects);
+
+  it('calls createAlert correctly', () => {
+    renderProjectDeleteSuccessAlert(MOCK_PROJECT);
+
+    expect(createAlert).toHaveBeenCalledWith({
+      message: `Project '${MOCK_PROJECT.name}' is in the process of being deleted.`,
+      variant: 'info',
+    });
+  });
+});
+
+describe('deleteProjectParams', () => {
+  it('returns {} always', () => {
+    expect(deleteProjectParams()).toStrictEqual({});
   });
 });

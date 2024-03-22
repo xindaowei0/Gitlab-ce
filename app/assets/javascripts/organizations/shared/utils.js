@@ -1,4 +1,6 @@
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
+import { createAlert } from '~/alert';
+import { sprintf, __ } from '~/locale';
 import { ACTION_EDIT, ACTION_DELETE } from '~/vue_shared/components/list_actions/constants';
 import { QUERY_PARAM_END_CURSOR, QUERY_PARAM_START_CURSOR } from './constants';
 
@@ -86,4 +88,18 @@ export const onPageChange = ({
   }
 
   return routeQuery;
+};
+
+export const renderProjectDeleteSuccessAlert = (project) => {
+  createAlert({
+    message: sprintf(__("Project '%{name}' is in the process of being deleted."), {
+      name: project.name,
+    }),
+    variant: 'info',
+  });
+};
+
+export const deleteProjectParams = () => {
+  // Overridden in EE
+  return {};
 };

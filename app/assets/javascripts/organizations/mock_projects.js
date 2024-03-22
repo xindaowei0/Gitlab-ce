@@ -7,6 +7,7 @@
 export const organizationProjects = [
   {
     id: 'gid://gitlab/Project/8',
+    fullPath: 'project/8',
     nameWithNamespace: 'Twitter / Typeahead.Js',
     webUrl: 'http://127.0.0.1:3000/twitter/Typeahead.Js',
     topics: ['JavaScript', 'Vue.js', 'GraphQL', 'Jest', 'CSS', 'HTML'],
@@ -38,6 +39,7 @@ export const organizationProjects = [
   },
   {
     id: 'gid://gitlab/Project/7',
+    fullPath: 'project/7',
     nameWithNamespace: 'Flightjs / Flight',
     webUrl: 'http://127.0.0.1:3000/flightjs/Flight',
     topics: [],
@@ -69,6 +71,7 @@ export const organizationProjects = [
   },
   {
     id: 'gid://gitlab/Project/6',
+    fullPath: 'project/6',
     nameWithNamespace: 'Jashkenas / Underscore',
     webUrl: 'http://127.0.0.1:3000/jashkenas/Underscore',
     topics: [],
@@ -100,6 +103,7 @@ export const organizationProjects = [
   },
   {
     id: 'gid://gitlab/Project/5',
+    fullPath: 'project/5',
     nameWithNamespace: 'Commit451 / Lab Coat',
     webUrl: 'http://127.0.0.1:3000/Commit451/lab-coat',
     topics: [],
@@ -131,6 +135,7 @@ export const organizationProjects = [
   },
   {
     id: 'gid://gitlab/Project/1',
+    fullPath: 'project/1',
     nameWithNamespace: 'Toolbox / Gitlab Smoke Tests',
     webUrl: 'http://127.0.0.1:3000/toolbox/gitlab-smoke-tests',
     topics: [],
