@@ -33,9 +33,6 @@ msgstr ""
 msgid " Please sign in."
 msgstr ""
 
-msgid " This action will also remove:"
-msgstr ""
-
 msgid " Try to %{action} this file again."
 msgstr ""
 
@@ -1926,9 +1923,6 @@ msgstr ""
 msgid "A title is required"
 msgstr ""
 
-msgid "A user must associate with at least one organization"
-msgstr ""
-
 msgid "A user with write access to the source branch selected this option"
 msgstr ""
 
@@ -2728,9 +2722,6 @@ msgid "Achievements|Achievement name is required."
 msgstr ""
 
 msgid "Achievements|Achievements"
-msgstr ""
-
-msgid "Achievements|Avatar"
 msgstr ""
 
 msgid "Achievements|Awarded %{timeAgo} by %{namespace}"
@@ -4525,9 +4516,6 @@ msgid "After the report is generated, an email will be sent with the report atta
 msgstr ""
 
 msgid "After you enable the integration, the following protected variables are created for CI/CD use:"
-msgstr ""
-
-msgid "After you remove a group, you %{strongOpen}cannot%{strongClose} restore it or its components."
 msgstr ""
 
 msgid "After you've reviewed these contribution guidelines, you'll be all set to"
@@ -6618,6 +6606,9 @@ msgstr ""
 msgid "Archived in this version"
 msgstr ""
 
+msgid "Archived projects"
+msgstr ""
+
 msgid "Archiving the project makes it entirely read-only. It is hidden from the dashboard and doesn't display in searches. %{strong_start}The repository cannot be committed to, and no issues, comments, or other entities can be created.%{strong_end} %{link_start}Learn more.%{link_end}"
 msgstr ""
 
@@ -6921,7 +6912,16 @@ msgstr ""
 msgid "Assign"
 msgstr ""
 
+msgid "Assign Iteration"
+msgstr ""
+
+msgid "Assign To"
+msgstr ""
+
 msgid "Assign custom color like #FF0000"
+msgstr ""
+
+msgid "Assign labels"
 msgstr ""
 
 msgid "Assign reviewer"
@@ -6934,6 +6934,9 @@ msgid "Assign severity"
 msgstr ""
 
 msgid "Assign some issues to this milestone."
+msgstr ""
+
+msgid "Assign to"
 msgstr ""
 
 msgid "Assign to commenting user"
@@ -7456,6 +7459,21 @@ msgid "AutoRemediation| 1 Merge Request"
 msgstr ""
 
 msgid "AutoRemediation|!%{mergeRequestIid}"
+msgstr ""
+
+msgid "AutoRemediation|!%{mergeRequestIid}: Auto-fix"
+msgstr ""
+
+msgid "AutoRemediation|%{mrsCount} ready for review"
+msgstr ""
+
+msgid "AutoRemediation|Auto-fix solutions"
+msgstr ""
+
+msgid "AutoRemediation|If you're using dependency and/or container scanning, and auto-fix is enabled, auto-fix automatically creates merge requests with fixes to vulnerabilities."
+msgstr ""
+
+msgid "AutoRemediation|Introducing GitLab auto-fix"
 msgstr ""
 
 msgid "AutoRollback|Automatic rollbacks start when a critical alert is triggered. If the last successful deployment fails to roll back automatically, it can still be done manually."
@@ -9658,7 +9676,7 @@ msgstr ""
 msgid "CICD|Prevent access to this project from other project CI/CD job tokens, unless the other project is added to the allowlist. It is a security risk to disable this feature, because unauthorized projects might attempt to retrieve an active token and access the API. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
 
-msgid "CICD|The %{boldStart}Limit access %{boldEnd}%{italicAndBoldStart}from%{italicAndBoldEnd}%{boldStart} this project%{boldEnd} setting is deprecated and will be removed in the 18.0 milestone. Use the %{boldStart}Limit access %{boldEnd}%{italicAndBoldStart}to%{italicAndBoldEnd}%{boldStart} this project%{boldEnd} setting and allowlist instead. %{linkStart}How do I do this?%{linkEnd}"
+msgid "CICD|The %{boldStart}Limit CI_JOB_TOKEN%{boldEnd} scope is deprecated and will be removed the 17.0 milestone. Configure the %{boldStart}CI_JOB_TOKEN%{boldEnd} allowlist instead. %{linkStart}How do I do this?%{linkEnd}"
 msgstr ""
 
 msgid "CICD|The Auto DevOps pipeline runs by default in all projects with no CI/CD configuration file. %{link_start}What is Auto DevOps?%{link_end}"
@@ -12376,6 +12394,9 @@ msgstr ""
 msgid "Collapse"
 msgstr ""
 
+msgid "Collapse AI-generated summary"
+msgstr ""
+
 msgid "Collapse eligible approvers"
 msgstr ""
 
@@ -13058,9 +13079,6 @@ msgstr ""
 msgid "ComplianceReport|Compliance framework"
 msgstr ""
 
-msgid "ComplianceReport|Compliance pipelines are now in maintenance mode"
-msgstr ""
-
 msgid "ComplianceReport|Create a new framework"
 msgstr ""
 
@@ -13068,9 +13086,6 @@ msgid "ComplianceReport|Do you want to refresh the filtered results to include y
 msgstr ""
 
 msgid "ComplianceReport|Edit the framework"
-msgstr ""
-
-msgid "ComplianceReport|For more information, see %{linkStart}how to migrate from compliance pipelines to pipeline execution policy actions%{linkEnd}."
 msgstr ""
 
 msgid "ComplianceReport|Framework successfully applied"
@@ -13122,9 +13137,6 @@ msgid "ComplianceReport|Update filtered results?"
 msgstr ""
 
 msgid "ComplianceReport|Update result"
-msgstr ""
-
-msgid "ComplianceReport|You can still edit existing compliance pipelines, but cannot create new compliance pipelines. %{linkStart}Pipeline execution policy%{linkEnd} actions provide the ability to enforce CI/CD jobs, execute security scans, and better manage compliance. You should migrate as soon as possible."
 msgstr ""
 
 msgid "ComplianceStandardsAdherence| Standards adherence export"
@@ -16902,9 +16914,6 @@ msgstr ""
 msgid "DeletionSettings|Period that deleted groups and projects will remain restorable for. Personal projects are always deleted immediately."
 msgstr ""
 
-msgid "Deloyment|Something went wrong starting the deployment. Please try again later."
-msgstr ""
-
 msgid "Denied"
 msgstr ""
 
@@ -17564,9 +17573,6 @@ msgstr ""
 msgid "Deployment|Created"
 msgstr ""
 
-msgid "Deployment|Deploy"
-msgstr ""
-
 msgid "Deployment|Deployment #%{iid}"
 msgstr ""
 
@@ -17607,9 +17613,6 @@ msgid "Deployment|Needs Approval"
 msgstr ""
 
 msgid "Deployment|Open URL"
-msgstr ""
-
-msgid "Deployment|Ready to be deployed."
 msgstr ""
 
 msgid "Deployment|Reject"
@@ -17663,9 +17666,6 @@ msgid "Deployment|Unknown"
 msgstr ""
 
 msgid "Deployment|Waiting"
-msgstr ""
-
-msgid "Deployment|Waiting to be deployed."
 msgstr ""
 
 msgid "Deprecated API rate limits"
@@ -18622,6 +18622,9 @@ msgstr ""
 msgid "DropdownWidget|An error occurred while fetching the assigned %{issuableAttribute} of the selected %{issuableType}."
 msgstr ""
 
+msgid "DropdownWidget|Assign %{issuableAttribute}"
+msgstr ""
+
 msgid "DropdownWidget|Cancel"
 msgstr ""
 
@@ -18641,9 +18644,6 @@ msgid "DropdownWidget|No %{issuableAttribute} found"
 msgstr ""
 
 msgid "DropdownWidget|No open %{issuableAttribute} found"
-msgstr ""
-
-msgid "DropdownWidget|Select %{issuableAttribute}"
 msgstr ""
 
 msgid "DropdownWidget|You do not have permission to view the currently assigned %{issuableAttribute} and will not be able to choose it again if you reassign it."
@@ -20630,6 +20630,9 @@ msgstr ""
 msgid "Expand"
 msgstr ""
 
+msgid "Expand AI-generated summary"
+msgstr ""
+
 msgid "Expand Readme"
 msgstr ""
 
@@ -21459,6 +21462,9 @@ msgid "File Tree"
 msgstr ""
 
 msgid "File added"
+msgstr ""
+
+msgid "File browser"
 msgstr ""
 
 msgid "File deleted"
@@ -24706,10 +24712,10 @@ msgstr ""
 msgid "GroupsEmptyState|If you organize your projects under a group, it works like a folder. You can manage your group member's permissions and access to each project in the group."
 msgstr ""
 
-msgid "GroupsEmptyState|No groups found"
+msgid "GroupsEmptyState|No archived projects."
 msgstr ""
 
-msgid "GroupsEmptyState|No inactive projects."
+msgid "GroupsEmptyState|No groups found"
 msgstr ""
 
 msgid "GroupsEmptyState|No shared projects."
@@ -29409,6 +29415,9 @@ msgstr ""
 msgid "LastPushEvent|at"
 msgstr ""
 
+msgid "Latest AI-generated summary"
+msgstr ""
+
 msgid "Latest changes"
 msgstr ""
 
@@ -31297,6 +31306,9 @@ msgstr ""
 msgid "Merge request status"
 msgstr ""
 
+msgid "Merge request summaries"
+msgstr ""
+
 msgid "Merge request summary"
 msgstr ""
 
@@ -31538,6 +31550,12 @@ msgid "MergeRequest|Reviewed by @%{username} but not yet approved"
 msgstr ""
 
 msgid "MergeRequest|Search (e.g. *.vue) (%{MODIFIER_KEY}P)"
+msgstr ""
+
+msgid "MergeRequest|Summaries are written by AI"
+msgstr ""
+
+msgid "MergeRequest|Summary notes"
 msgstr ""
 
 msgid "MergeRequest|This description was generated for revision %{revision} using AI"
@@ -45704,7 +45722,7 @@ msgstr ""
 msgid "SecurityOrchestration|Security policy project was linked successfully"
 msgstr ""
 
-msgid "SecurityOrchestration|Security policy project will be unlinked soon"
+msgid "SecurityOrchestration|Security policy project was unlinked successfully"
 msgstr ""
 
 msgid "SecurityOrchestration|Security policy projects store your organization's security policies. They are identified when policies are created, or when a project is linked as a security policy project. %{linkStart}Learn more%{linkEnd}."
@@ -46235,9 +46253,6 @@ msgstr ""
 msgid "SecurityReports|Issues created from a vulnerability cannot be removed."
 msgstr ""
 
-msgid "SecurityReports|Jira Issue Created"
-msgstr ""
-
 msgid "SecurityReports|Learn more about setting up your dashboard"
 msgstr ""
 
@@ -46505,9 +46520,6 @@ msgid "Select"
 msgstr ""
 
 msgid "Select Git revision"
-msgstr ""
-
-msgid "Select Iteration"
 msgstr ""
 
 msgid "Select Profile"
@@ -47646,6 +47658,9 @@ msgstr ""
 msgid "Sidebar|%{name}: %{value}"
 msgstr ""
 
+msgid "Sidebar|Assign health status"
+msgstr ""
+
 msgid "Sidebar|Health status"
 msgstr ""
 
@@ -47653,9 +47668,6 @@ msgid "Sidebar|No status"
 msgstr ""
 
 msgid "Sidebar|None"
-msgstr ""
-
-msgid "Sidebar|Select health status"
 msgstr ""
 
 msgid "Sidekiq job compression threshold (bytes)"
@@ -49536,6 +49548,9 @@ msgid "Summary generated by AI"
 msgstr ""
 
 msgid "Summary generated by AI (Experiment)"
+msgstr ""
+
+msgid "Summary will be generated with the next push to this merge request and will appear here."
 msgstr ""
 
 msgid "Sun"
@@ -55783,6 +55798,9 @@ msgstr ""
 msgid "View seat usage"
 msgstr ""
 
+msgid "View summary notes"
+msgstr ""
+
 msgid "View supported languages and frameworks"
 msgstr ""
 
@@ -57345,16 +57363,10 @@ msgstr ""
 msgid "WorkItem|Existing task"
 msgstr ""
 
-msgid "WorkItem|Fixed"
-msgstr ""
-
 msgid "WorkItem|History only"
 msgstr ""
 
 msgid "WorkItem|Incident"
-msgstr ""
-
-msgid "WorkItem|Inherited"
 msgstr ""
 
 msgid "WorkItem|Issue"
@@ -57857,9 +57869,6 @@ msgstr ""
 msgid "You are about to incur additional charges"
 msgstr ""
 
-msgid "You are about to remove the group %{group_name}."
-msgstr ""
-
 msgid "You are already a member of this %{member_source}."
 msgstr ""
 
@@ -57885,6 +57894,9 @@ msgid "You are currently offline, or the GitLab instance is not reachable."
 msgstr ""
 
 msgid "You are going to delete %{project_full_name}. Deleted projects CANNOT be restored! Are you ABSOLUTELY sure?"
+msgstr ""
+
+msgid "You are going to remove %{group_name}. This will also delete all of its subgroups and projects. Removed groups CANNOT be restored! Are you ABSOLUTELY sure?"
 msgstr ""
 
 msgid "You are going to remove the fork relationship from %{project_full_name}. Are you ABSOLUTELY sure?"
@@ -58266,9 +58278,6 @@ msgid "You don't have the %{role} role for any groups in this instance."
 msgstr ""
 
 msgid "You don't have write access to the source branch."
-msgstr ""
-
-msgid "You don't need to link the security policy projects from the group. All policies in the security policy projects are inherited already."
 msgstr ""
 
 msgid "You don’t have access to Productivity Analytics in this group"
@@ -59050,9 +59059,6 @@ msgstr[1] ""
 msgid "access:"
 msgstr ""
 
-msgid "active project"
-msgstr ""
-
 msgid "add at least one file to the repository"
 msgstr ""
 
@@ -59120,9 +59126,6 @@ msgid "approval"
 msgid_plural "approvals"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "archived project"
-msgstr ""
 
 msgid "archived:"
 msgstr ""
@@ -61047,9 +61050,6 @@ msgid "structure is too large. Maximum size is %{max_size} characters"
 msgstr ""
 
 msgid "stuck"
-msgstr ""
-
-msgid "subgroup"
 msgstr ""
 
 msgid "success"
