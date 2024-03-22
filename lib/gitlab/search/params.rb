@@ -18,7 +18,7 @@ module Gitlab
       alias_method :term, :query_string
 
       def initialize(params, detect_abuse: true)
-        @raw_params      = params.is_a?(Hash) ? params.with_indifferent_access : params.dup
+        @raw_params      = sanitized_params(params)
         @query_string    = strip_surrounding_whitespace(@raw_params[:search] || @raw_params[:term])
         @detect_abuse    = detect_abuse
         @abuse_detection = AbuseDetection.new(self) if @detect_abuse
@@ -92,6 +92,24 @@ module Gitlab
 
       def strip_surrounding_whitespace(obj)
         obj.to_s.strip
+      end
+
+      def sanitized_params(params)
+        sanitized_params = params.is_a?(Hash) ? params.with_indifferent_access : params.dup
+
+        if sanitized_params.key?(:confidential)
+          sanitized_params[:confidential] = Gitlab::Utils.to_boolean(sanitized_params[:confidential])
+        end
+
+        if sanitized_params.key?(:include_archived)
+          sanitized_params[:include_archived] = Gitlab::Utils.to_boolean(sanitized_params[:include_archived])
+        end
+
+        if sanitized_params.key?(:include_forked)
+          sanitized_params[:include_forked] = Gitlab::Utils.to_boolean(sanitized_params[:include_forked])
+        end
+
+        sanitized_params
       end
     end
   end
