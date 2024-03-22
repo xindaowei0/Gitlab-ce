@@ -39,5 +39,9 @@ module Organizations
     def authorize_create_group!
       access_denied! unless can?(current_user, :create_group, organization)
     end
+
+    def authorize_project_view_edit_page!(project)
+      access_denied! unless can?(current_user, :view_edit_page, project)
+    end
   end
 end
