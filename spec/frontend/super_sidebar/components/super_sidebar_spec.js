@@ -83,6 +83,7 @@ describe('SuperSidebar component', () => {
         TrialStatusWidget: TrialStatusWidgetStub,
         TrialStatusPopover: TrialStatusPopoverStub,
       },
+      attachTo: document.body,
     });
   };
 
@@ -218,7 +219,7 @@ describe('SuperSidebar component', () => {
       expect(wrapper.text()).toContain('Your work');
     });
 
-    it('handles event toggle-menu-header  correctly', async () => {
+    it('handles event toggle-menu-header correctly', async () => {
       createWrapper();
 
       sidebarEventHub.$emit('toggle-menu-header', false);
@@ -373,6 +374,65 @@ describe('SuperSidebar component', () => {
       it('renders', () => {
         createWrapper();
         expect(findAdminLink().exists()).toBe(false);
+      });
+    });
+  });
+
+  describe('isOverlapping()', () => {
+    describe('with window width under the xl breakpoint', () => {
+      it('is true', () => {
+        jest.spyOn(bp, 'windowWidth').mockReturnValue(xl - 1);
+        createWrapper();
+        expect(wrapper.vm.isOverlapping()).toBe(true);
+      });
+    });
+
+    describe('with window width over the the xl breakpoint', () => {
+      it('is true', () => {
+        jest.spyOn(bp, 'windowWidth').mockReturnValue(xl);
+        createWrapper();
+        expect(wrapper.vm.isOverlapping()).toBe(false);
+      });
+    });
+  });
+
+  describe('pressing ESC key', () => {
+    beforeEach(() => {
+      createWrapper();
+    });
+
+    const ESC_KEY = 27;
+    describe('when sidebar is in overlay mode', () => {
+      it('collapses sidebar', () => {
+        const collapseSidebarSpy = jest.spyOn(wrapper.vm, 'collapseSidebar');
+        jest.spyOn(wrapper.vm, 'isOverlappingAndNotPeeking').mockReturnValue(true);
+
+        findSidebar().trigger('keydown', { keyCode: ESC_KEY });
+        expect(collapseSidebarSpy).toHaveBeenCalled();
+      });
+    });
+
+    describe('when sidebar is in peek mode or not overlapping', () => {
+      it('does nothing', () => {
+        const collapseSidebarSpy = jest.spyOn(wrapper.vm, 'collapseSidebar');
+        jest.spyOn(wrapper.vm, 'isOverlappingAndNotPeeking').mockReturnValue(false);
+
+        findSidebar().trigger('keydown', { keyCode: ESC_KEY });
+        expect(collapseSidebarSpy).not.toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('focus on uncollapse', () => {
+    describe('when sidebar is expanded into overlap mode', () => {
+      it('focuses sidebar', async () => {
+        createWrapper({ sidebarState: { isCollapsed: true } });
+        const focusStub = jest.fn();
+        jest.spyOn(wrapper.vm, 'isOverlappingAndNotPeeking').mockReturnValue(true);
+        jest.spyOn(wrapper.vm, 'firstFocusableElement').mockReturnValue({ focus: focusStub });
+        wrapper.vm.sidebarState.isCollapsed = false;
+        await nextTick();
+        expect(focusStub).toHaveBeenCalled();
       });
     });
   });
