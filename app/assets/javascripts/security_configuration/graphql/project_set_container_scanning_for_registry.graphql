@@ -1,0 +1,8 @@
+mutation ProjectSetContainerScanningForRegistry(
+  $input: ProjectSetContainerScanningForRegistryInput!
+) {
+  projectSetContainerScanningForRegistry(input: $input) {
+    containerScanningForRegistryEnabled
+    errors
+  }
+}
