@@ -23,6 +23,10 @@ module API
         ::ProtectedTag.protected?(options[:project], repo_tag.name)
       end
 
+      expose :created_at, documentation: { type: 'dateTime', example: '2017-07-26T11:08:53.000+02:00' } do |repo_tag, _|
+        repo_tag.date
+      end
+
       def can_read_release?
         can?(options[:current_user], :read_release, options[:project])
       end

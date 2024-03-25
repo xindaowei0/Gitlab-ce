@@ -67,7 +67,8 @@ Example Response:
     "name": "v1.0.0",
     "target": "2695effb5807a22ff3d138d593fd856244e155e7",
     "message": null,
-    "protected": true
+    "protected": true,
+    "created_at": "2017-07-26T11:08:53.000+02:00"
   }
 ]
 ```
@@ -117,7 +118,8 @@ Example Response:
     "committed_date": "2015-02-01T21:56:31.000+01:00"
   },
   "release": null,
-  "protected": false
+  "protected": false,
+  "created_at": "2017-07-26T11:08:53.000+02:00"
 }
 ```
 
@@ -168,14 +170,15 @@ Example response:
   "name": "v1.0.0",
   "target": "2695effb5807a22ff3d138d593fd856244e155e7",
   "message": null,
-  "protected": false
+  "protected": false,
+  "created_at": null
 }
 ```
 
 The type of tag created determines the contents of `target` and `message`:
 
-- For annotated tags, `message` contains the annotation, and `target` contains the tag object's ID.
-- For lightweight tags, `message` is null, and `target` contains the commit ID.
+- For annotated tags, `message` contains the annotation, and `target` contains the tag object's ID. `created_at` contains the timestamp of tag creation.
+- For lightweight tags, `message` is null, `created_at` is null, and `target` contains the commit ID.
 
 Errors return status code `405` with an explanatory error message.
 
