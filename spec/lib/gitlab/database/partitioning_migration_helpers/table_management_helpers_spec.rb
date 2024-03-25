@@ -716,6 +716,26 @@ RSpec.describe Gitlab::Database::PartitioningMigrationHelpers::TableManagementHe
           )
         end
       end
+
+      describe 'when specifying a primary key' do
+        it 'enqueues jobs to copy each batch of data' do
+          migration.partition_table_by_date(
+            source_table, partition_column, min_date: min_date, max_date: max_date
+          )
+
+          Sidekiq::Testing.fake! do
+            migration.enqueue_partitioning_data_migration(source_table, "age")
+
+            expect(migration_class).to have_scheduled_batched_migration(
+              table_name: source_table,
+              column_name: :age,
+              job_arguments: [partitioned_table],
+              batch_size: described_class::BATCH_SIZE,
+              sub_batch_size: described_class::SUB_BATCH_SIZE
+            )
+          end
+        end
+      end
     end
   end
 
