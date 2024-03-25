@@ -225,7 +225,8 @@ module Types
     field :mergeable, GraphQL::Types::Boolean, null: false, method: :mergeable?, calls_gitaly: true,
                                                description: 'Indicates if the merge request is mergeable.'
     field :security_auto_fix, GraphQL::Types::Boolean, null: true,
-                                                       description: 'Indicates if the merge request is created by @GitLab-Security-Bot.'
+      description: 'Indicates if the merge request is created by @GitLab-Security-Bot.', deprecated: { reason: '`security_auto_fix` feature flag has been removed with its functionality', milestone: '16.11' }
+
     field :squash, GraphQL::Types::Boolean, null: false,
       description: 'Indicates if the merge request is set to be squashed when merged. [Project settings](https://docs.gitlab.com/ee/user/project/merge_requests/squash_and_merge.html#configure-squash-options-for-a-project) may override this value. Use `squash_on_merge` instead to take project squash options into account.'
     field :squash_on_merge, GraphQL::Types::Boolean, null: false, method: :squash_on_merge?,
