@@ -2,9 +2,6 @@
 
 module Groups
   class CreateService < Groups::BaseService
-    VisibilityError = Class.new(StandardError)
-    PermissionError = Class.new(StandardError)
-
     def initialize(user, params = {})
       @current_user = user
       @params = params.dup
@@ -13,43 +10,6 @@ module Groups
     end
 
     def execute
-      build_group
-      after_build_hook
-
-      validate_visibility_level!
-      validate_user_permissions!
-
-      @group.name ||= @group.path.dup
-
-      create_chat_team
-      create_group
-
-      if @group.persisted?
-        after_successful_creation_hook
-
-        ServiceResponse.success(payload: { group: @group })
-      else
-        ServiceResponse.error(message: 'Group has errors', payload: { group: @group })
-      end
-
-    rescue VisibilityError, PermissionError
-      ServiceResponse.error(message: 'Group has errors', payload: { group: @group })
-    end
-
-    private
-
-    attr_reader :create_event
-
-    def create_chat_team
-      return unless valid_to_create_chat_team?
-
-      response = ::Mattermost::CreateTeamService.new(@group, current_user).execute
-      return ServiceResponse.error(message: 'Group has errors', payload: { group: @group }) if @group.errors.any?
-
-      @group.build_chat_team(name: response['name'], team_id: response['id'])
-    end
-
-    def build_group
       remove_unallowed_params
       set_visibility_level
 
@@ -59,9 +19,24 @@ module Groups
 
       @group.build_namespace_settings
       handle_namespace_settings
-    end
 
-    def create_group
+      after_build_hook(@group, params)
+
+      inherit_group_shared_runners_settings
+
+      unless can_use_visibility_level? && can_create_group?
+        return @group
+      end
+
+      @group.name ||= @group.path.dup
+
+      if create_chat_team?
+        response = ::Mattermost::CreateTeamService.new(@group, current_user).execute
+        return @group if @group.errors.any?
+
+        @group.build_chat_team(name: response['name'], team_id: response['id'])
+      end
+
       Gitlab::Database::QueryAnalyzers::PreventCrossDatabaseModification.temporary_ignore_tables_in_transaction(
         %w[routes redirect_routes], url: 'https://gitlab.com/gitlab-org/gitlab/-/issues/424281'
       ) do
@@ -72,13 +47,21 @@ module Groups
           end
         end
       end
+
+      after_create_hook
+
+      @group
     end
 
-    def after_build_hook
-      inherit_group_shared_runners_settings
+    private
+
+    attr_reader :create_event
+
+    def after_build_hook(group, params)
+      # overridden in EE
     end
 
-    def after_successful_creation_hook
+    def after_create_hook
       # overridden in EE
     end
 
@@ -93,33 +76,35 @@ module Groups
       params.delete(:lock_math_rendering_limits_enabled)
     end
 
-    def valid_to_create_chat_team?
-      Gitlab.config.mattermost.enabled && @chat_team && @group.chat_team.nil?
+    def create_chat_team?
+      Gitlab.config.mattermost.enabled && @chat_team && group.chat_team.nil?
     end
 
-    def validate_user_permissions!
+    def can_create_group?
       if @group.subgroup?
         unless can?(current_user, :create_subgroup, @group.parent)
           @group.parent = nil
           @group.errors.add(:parent_id, s_('CreateGroup|You don’t have permission to create a subgroup in this group.'))
 
-          raise PermissionError
+          return false
         end
       else
         unless can?(current_user, :create_group)
           @group.errors.add(:base, s_('CreateGroup|You don’t have permission to create groups.'))
 
-          raise PermissionError
+          return false
         end
       end
 
-      return if organization_setting_valid?
+      unless organization_setting_valid?
+        # We are unsetting this here to match behavior of invalid parent_id above and protect against possible
+        # committing to the database of a value that isn't allowed.
+        @group.organization = nil
 
-      # We are unsetting this here to match behavior of invalid parent_id above and protect against possible
-      # committing to the database of a value that isn't allowed.
-      @group.organization = nil
+        return false
+      end
 
-      raise PermissionError
+      true
     end
 
     def can_create_group_in_organization?
@@ -158,12 +143,13 @@ module Groups
       can_create_group_in_organization? && matches_parent_organization?
     end
 
-    def validate_visibility_level!
-      return if Gitlab::VisibilityLevel.allowed_for?(current_user, visibility_level)
+    def can_use_visibility_level?
+      unless Gitlab::VisibilityLevel.allowed_for?(current_user, visibility_level)
+        deny_visibility_level(@group)
+        return false
+      end
 
-      deny_visibility_level(@group)
-
-      raise VisibilityError, 'Visibility level not allowed'
+      true
     end
 
     def set_visibility_level
@@ -184,7 +170,10 @@ module Groups
         nil # nothing to do, already assigned from params
       elsif @group.parent_id
         @group.organization = @group.parent.organization
-      # Rely on middleware setting of the organization, but sometimes it won't be set, so we need to guard it here.
+      # Rely on middleware setting of the organization,
+      # but since we are guarding with feature flag, we need to check it first
+      # Consider replacing elsif with else in cleanup of current_organization_middleware feature flag in
+      # https://gitlab.com/gitlab-org/gitlab/-/issues/441121
       elsif Current.organization
         @group.organization = Current.organization
       end

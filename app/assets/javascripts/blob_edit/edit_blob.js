@@ -74,12 +74,7 @@ export default class EditBlob {
     let blobContent = '';
 
     if (filePath) {
-      const { data } = await Api.getRawFile(
-        projectId,
-        filePath,
-        { ref },
-        { responseType: 'text', transformResponse: (x) => x },
-      );
+      const { data } = await Api.getRawFile(projectId, filePath, { ref });
       blobContent = String(data);
     }
 

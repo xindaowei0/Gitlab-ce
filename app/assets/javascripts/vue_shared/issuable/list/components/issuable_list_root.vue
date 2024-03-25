@@ -422,9 +422,7 @@ export default {
       <slot v-else name="empty-state"></slot>
     </template>
 
-    <div
-      class="gl-display-flex gl-justify-content-space-between gl-md-justify-content-center! gl-mt-6 gl-relative"
-    >
+    <div class="gl-text-center gl-mt-6 gl-relative">
       <gl-keyset-pagination
         v-if="showPaginationControls && useKeysetPagination"
         :has-next-page="hasNextPage"
@@ -452,7 +450,7 @@ export default {
       >
         <page-size-selector
           :value="defaultPageSize"
-          class="gl-right-0 gl-relative md:gl-absolute"
+          class="gl-absolute gl-right-0"
           @input="handlePageSizeChange"
         />
       </local-storage-sync>

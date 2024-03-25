@@ -138,8 +138,8 @@ export default {
 <template>
   <div
     :class="{
-      block: sidebarCollapsed,
-      'gl-display-inline-flex gl-flex-basis-full': !sidebarCollapsed,
+      'block todo': sidebarCollapsed,
+      'gl-ml-auto': !sidebarCollapsed,
     }"
   >
     <todo

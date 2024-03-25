@@ -824,7 +824,7 @@ Use the interpolation format `$[[ input.input-id ]]` to reference the values out
 Inputs are evaluated and interpolated when the configuration is fetched during pipeline creation, but before the
 configuration is merged with the contents of the `.gitlab-ci.yml` file.
 
-**Keyword type**: Header keyword. `spec` must be declared at the top of the configuration file,
+**Keyword type**: Header keyword. `specs` must be declared at the top of the configuration file,
 in a header section.
 
 **Possible inputs**: A hash of strings representing the expected inputs.
@@ -864,7 +864,7 @@ Inputs are mandatory when included, unless you set a default value with `spec:in
 
 Use `default: ''` to have no default value.
 
-**Keyword type**: Header keyword. `spec` must be declared at the top of the configuration file,
+**Keyword type**: Header keyword. `specs` must be declared at the top of the configuration file,
 in a header section.
 
 **Possible inputs**: A string representing the default value, or `''`.
@@ -906,7 +906,7 @@ Use `description` to give a description to a specific input. The description doe
 not affect the behavior of the input and is only used to help users of the file
 understand the input.
 
-**Keyword type**: Header keyword. `spec` must be declared at the top of the configuration file,
+**Keyword type**: Header keyword. `specs` must be declared at the top of the configuration file,
 in a header section.
 
 **Possible inputs**: A string representing the description.
@@ -930,7 +930,7 @@ spec:
 Inputs can use `options` to specify a list of allowed values for an input.
 The limit is 50 options per input.
 
-**Keyword type**: Header keyword. `spec` must be declared at the top of the configuration file,
+**Keyword type**: Header keyword. `specs` must be declared at the top of the configuration file,
 in a header section.
 
 **Possible inputs**: An array of input options.
@@ -968,7 +968,7 @@ In this example:
 
 Use `spec:inputs:regex` to specify a regular expression that the input must match.
 
-**Keyword type**: Header keyword. `spec` must be declared at the top of the configuration file,
+**Keyword type**: Header keyword. `specs` must be declared at the top of the configuration file,
 in a header section.
 
 **Possible inputs**: Must be a regular expression that starts and ends with the `/` character.
@@ -998,7 +998,7 @@ An input of `v1.A.B` does not match the regular expression and fails validation.
 By default, inputs expect strings. Use `spec:inputs:type` to set a different required
 type for inputs.
 
-**Keyword type**: Header keyword. `spec` must be declared at the top of the configuration file,
+**Keyword type**: Header keyword. `specs` must be declared at the top of the configuration file,
 in a header section.
 
 **Possible inputs**: Can be one of:
@@ -1424,10 +1424,6 @@ job:
 > - [Updated](https://gitlab.com/gitlab-org/gitlab/-/issues/322454) in GitLab 15.10. Artifacts created with `artifacts:public` before 15.10 are not guaranteed to remain private after this update.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/294503) in GitLab 16.7. Feature flag `non_public_artifacts` removed.
 
-NOTE:
-`artifacts:public` is now superceded by [`artifacts:access`](#artifactsaccess) which
-has more options.
-
 Use `artifacts:public` to determine whether the job artifacts should be
 publicly available.
 
@@ -1450,31 +1446,6 @@ pipelines for anonymous, guest, and reporter users, set `artifacts:public` to `f
 job:
   artifacts:
     public: false
-```
-
-### `artifacts:access`
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/145206) in GitLab 16.10.
-
-Use `artifacts:access` to determine who can access the job artifacts.
-
-You cannot use [`artifacts:public`](#artifactspublic) and `artifacts:access` in the same job.
-
-**Keyword type**: Job keyword. You can use it only as part of a job.
-
-**Possible inputs**:
-
-- `all` (default): Artifacts in public pipelines are available for download by anyone, including anonymous,
-  guest, and reporter users.
-- `developer`: Artifacts are only available for download by users with the Developer role or higher.
-- `none`: Artifacts are not available for download by anyone.
-
-**Example of `artifacts:access`**:
-
-```yaml
-job:
-  artifacts:
-    access: 'developer'
 ```
 
 #### `artifacts:reports`
@@ -2999,11 +2970,11 @@ This example creates four paths of execution:
   can refer to jobs in the same stage as the job you are configuring. This feature is
   enabled on GitLab.com and ready for production use. On self-managed [GitLab 14.2 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/30632)
   this feature is available by default.
-- In GitLab 14.0 and earlier, you can only refer to jobs in earlier stages. Stages must be
+- In GitLab 14.0 and older, you can only refer to jobs in earlier stages. Stages must be
   explicitly defined for all jobs that use the `needs` keyword, or are referenced
   in a job's `needs` section.
-- If `needs` refers to a job that might not be added to
-  a pipeline because of `only`, `except`, or `rules`, the pipeline might fail to create. Use the [`needs:optional`](#needsoptional) keyword to resolve a failed pipeline creation.
+- In GitLab 13.9 and older, if `needs` refers to a job that might not be added to
+  a pipeline because of `only`, `except`, or `rules`, the pipeline might fail to create. In GitLab 13.10 and later, use the [`needs:optional`](#needsoptional) keyword to resolve a failed pipeline creation.
 - If a pipeline has jobs with `needs: []` and jobs in the [`.pre`](#stage-pre) stage, they will
   all start as soon as the pipeline is created. Jobs with `needs: []` start immediately,
   and jobs in the `.pre` stage also start immediately.
@@ -4348,20 +4319,20 @@ build-prod:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   script: echo "Default branch, so building prod version..."
 
-tests:
+specs:
   stage: test
   needs: ['build-dev']
   rules:
     - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
       needs: ['build-prod']
     - when: on_success # Run the job in other cases
-  script: echo "Running tests for dev by default, or prod when default branch..."
+  script: echo "Running dev specs by default, or prod specs when default branch..."
 ```
 
 In this example:
 
-- If the pipeline runs on a branch that is not the default branch, the `tests` job needs the `build-dev` job (default behavior).
-- If the pipeline runs on the default branch, and therefore the rule matches the condition, the `tests` job needs the `build-prod` job instead.
+- If the pipeline runs on a branch that is not the default branch, the `specs` job needs the `build-dev` job (default behavior).
+- If the pipeline runs on the default branch, and therefore the rule matches the condition, the `specs` job needs the `build-prod` job instead.
 
 **Additional details**:
 

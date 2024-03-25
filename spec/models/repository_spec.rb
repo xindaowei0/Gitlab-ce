@@ -1007,7 +1007,7 @@ RSpec.describe Repository, feature_category: :source_code_management do
       expect(repository.blob_at('master', 'new_dir/new_file.txt').data).to eq('File!')
     end
 
-    it 'line endings are not mutated' do
+    it 'respects the autocrlf setting' do
       repository.create_file(
         user, 'hello.txt', "Hello,\r\nWorld",
         message: 'Add hello world',
@@ -1016,7 +1016,7 @@ RSpec.describe Repository, feature_category: :source_code_management do
 
       blob = repository.blob_at('master', 'hello.txt')
 
-      expect(blob.data).to eq("Hello,\r\nWorld")
+      expect(blob.data).to eq("Hello,\nWorld")
     end
 
     context "when an author is specified" do
@@ -2631,6 +2631,16 @@ RSpec.describe Repository, feature_category: :source_code_management do
       expect(repository).to receive(:expire_emptiness_caches)
 
       repository.expire_status_cache
+    end
+  end
+
+  describe "#copy_gitattributes" do
+    it 'returns true with a valid ref' do
+      expect(repository.copy_gitattributes('master')).to be_truthy
+    end
+
+    it 'returns false with an invalid ref' do
+      expect(repository.copy_gitattributes('invalid')).to be_falsey
     end
   end
 

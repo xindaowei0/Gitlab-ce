@@ -814,12 +814,12 @@ const Api = {
     return axios.delete(url, { data });
   },
 
-  getRawFile(id, path, params = {}, options = {}) {
+  getRawFile(id, path, params = {}) {
     const url = Api.buildUrl(this.rawFilePath)
       .replace(':id', encodeURIComponent(id))
       .replace(':path', encodeURIComponent(path));
 
-    return axios.get(url, { params, ...options });
+    return axios.get(url, { params });
   },
 
   updateIssue(project, issue, data = {}) {

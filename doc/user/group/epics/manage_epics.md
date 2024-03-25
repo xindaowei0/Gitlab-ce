@@ -24,7 +24,7 @@ To create an epic in the group you're in:
 1. Get to the New Epic form:
    - Go to your group and from the left sidebar select **Epics**. Then select **New epic**.
    - From an epic in your group, select **Epic actions** (**{ellipsis_v}**). Then select **New epic**.
-   - From anywhere, in the top menu, select **New** (**{plus-square}**). Then select **New epic**.
+   - From anywhere, in the top menu, select **New...** (**{plus-square}**). Then select **New epic**.
    - In an empty [roadmap](../roadmap/index.md), select **New epic**.
 
 1. Enter a title.
@@ -135,7 +135,7 @@ To update multiple epics at the same time:
 1. Select **Bulk edit**. A sidebar on the right appears with editable fields.
 1. Select the checkboxes next to each epic you want to edit.
 1. Select the appropriate fields and their values from the sidebar.
-1. Select **Update selected**.
+1. Select **Update all**.
 
 ## Delete an epic
 

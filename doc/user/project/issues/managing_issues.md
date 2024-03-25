@@ -63,7 +63,7 @@ To edit multiple issues at the same time:
 1. Select **Bulk edit**. A sidebar on the right of your screen appears.
 1. Select the checkboxes next to each issue you want to edit.
 1. From the sidebar, edit the available fields.
-1. Select **Update selected**.
+1. Select **Update all**.
 
 When bulk editing issues in a project, you can edit the following attributes:
 
@@ -101,7 +101,7 @@ To edit multiple issues at the same time:
 1. Select **Bulk edit**. A sidebar on the right of your screen appears.
 1. Select the checkboxes next to each issue you want to edit.
 1. From the sidebar, edit the available fields.
-1. Select **Update selected**.
+1. Select **Update all**.
 
 When bulk editing issues in a group, you can edit the following attributes:
 
@@ -130,21 +130,6 @@ To move an issue:
 1. On the right sidebar, select **Move issue**.
 1. Search for a project to move the issue to.
 1. Select **Move**.
-
-### Moving tasks when the parent issue is moved
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/371252) in GitLab 16.9 [with a flag](../../../administration/feature_flags.md) named `move_issue_children`. Disabled by default.
-
-FLAG:
-On self-managed GitLab, by default this feature is not available. To make it available per project or for your entire instance,
-an administrator can [enable the feature flag](../../../administration/feature_flags.md) named `move_issue_children`.
-On GitLab.com and GitLab Dedicated, this feature is not available.
-The feature is not ready for production use.
-
-When this feature is enabled, when you move an issue to another project, all its child tasks are also
-moved to the target project and remain associated as child tasks on the moved issue.
-Each task is moved the same way as the parent, that is, it's closed in the original project and
-copied to the target project.
 
 ### Bulk move issues
 
@@ -488,7 +473,7 @@ To filter the list of issues:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Plan > Issues**.
-1. Above the list of issues, select **Search or filter results**.
+1. Above the list of issues, select **Search or filter results...**.
 1. In the dropdown list that appears, select the attribute you want to filter by.
 1. Select or type the operator to use for filtering the attribute. The following operators are
    available:
@@ -505,7 +490,7 @@ To filter the list issues for text in a title or description:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Plan > Issues**.
-1. Above the list of issues, in the **Search or filter results** text box, enter the searched phrase.
+1. Above the list of issues, in the **Search or filter results...** box, enter the searched phrase.
 1. In the dropdown list that appears, select **Search for this text**.
 1. Select the text box again, and in the dropdown list that appers, select **Search Within**, and then either **Titles** or **Descriptions**.
 1. Press <kbd>Enter</kbd> or select the search icon (**{search}**).

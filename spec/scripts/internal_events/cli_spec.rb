@@ -48,9 +48,6 @@ RSpec.describe Cli, feature_category: :service_ping do
       expect_file_creation
 
       wait_for_cli_completion
-
-      # Check that script exited gracefully as a result of user input
-      expect(plain_last_lines(10)).to include('Thanks for using the Internal Events CLI!')
     end
 
     private
@@ -102,11 +99,7 @@ RSpec.describe Cli, feature_category: :service_ping do
         #{errors.map { |e| JSONSchemer::Errors.pretty(e) }.join("\n")}
         TEXT
 
-        if attributes['introduced_by_url'] == 'TODO'
-          expect(errors).to contain_exactly(expected_errors), error_message
-        else
-          expect(errors).to be_empty, error_message
-        end
+        expect(errors).to contain_exactly(expected_errors), error_message
       end
     end
   end
@@ -618,7 +611,7 @@ RSpec.describe Cli, feature_category: :service_ping do
         ])
 
         expect_cli_output do
-          output = plain_last_lines
+          output = plain_last_lines(1000)
 
           output.include?(expected_example_prompt) &&
             output.include?(expected_rails_example) &&
@@ -682,7 +675,7 @@ RSpec.describe Cli, feature_category: :service_ping do
         ])
 
         expect_cli_output do
-          output = plain_last_lines
+          output = plain_last_lines(320)
 
           output.include?(expected_example_prompt) &&
             output.include?(expected_event1_example) &&
@@ -853,10 +846,10 @@ RSpec.describe Cli, feature_category: :service_ping do
     prompt.input.rewind
   end
 
-  def plain_last_lines(size = nil)
-    lines = prompt.output.string.lines
-    lines = lines.last(size) if size
-    lines
+  def plain_last_lines(size)
+    prompt.output.string
+      .lines
+      .last(size)
       .join('')
       .gsub(/\e[^\sm]{2,4}[mh]/, '') # Ignore text colors
       .gsub(/(\e\[(2K|1G|1A))+\z/, '') # Remove trailing characters if timeout occurs

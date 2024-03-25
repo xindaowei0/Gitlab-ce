@@ -2,7 +2,8 @@
 import { GlAccordion, GlAccordionItem, GlSkeletonLoader } from '@gitlab/ui';
 import { isLoggedIn } from '~/lib/utils/common_utils';
 
-import { s__, n__ } from '~/locale';
+import { s__ } from '~/locale';
+import Participants from '~/sidebar/components/participants/participants.vue';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { ACTIVE_DISCUSSION_SOURCE_TYPES } from '../constants';
 import updateActiveDiscussionMutation from '../graphql/mutations/update_active_discussion.mutation.graphql';
@@ -16,6 +17,7 @@ export default {
   components: {
     DesignDiscussion,
     DesignNoteSignedOut,
+    Participants,
     GlAccordion,
     GlAccordionItem,
     GlSkeletonLoader,
@@ -58,10 +60,6 @@ export default {
       type: Object,
       required: true,
     },
-    isOpen: {
-      type: Boolean,
-      required: true,
-    },
   },
   data() {
     return {
@@ -93,9 +91,6 @@ export default {
     },
     unresolvedDiscussions() {
       return this.discussions.filter((discussion) => !discussion.resolved);
-    },
-    unresolvedDiscussionsCount() {
-      return n__('%d Thread', '%d Threads', this.unresolvedDiscussions.length);
     },
     isResolvedDiscussionsExpanded: {
       get() {
@@ -139,7 +134,7 @@ export default {
 </script>
 
 <template>
-  <design-disclosure :open="isOpen">
+  <design-disclosure :open="true">
     <template #default>
       <div class="image-notes gl-h-full gl-pt-0" @click.self="handleSidebarClick">
         <description-form
@@ -149,11 +144,13 @@ export default {
           :markdown-preview-path="markdownPreviewPath"
           class="gl-mt-4"
         />
+        <participants
+          :participants="discussionParticipants"
+          :show-participant-label="false"
+          class="gl-mb-4"
+        />
         <gl-skeleton-loader v-if="isLoading" />
         <template v-else>
-          <h3 data-testid="unresolved-discussion-count" class="gl-line-height-20! gl-font-lg">
-            {{ unresolvedDiscussionsCount }}
-          </h3>
           <h2
             v-if="isLoggedIn && unresolvedDiscussions.length === 0"
             class="new-discussion-disclaimer gl-font-base gl-m-0 gl-mb-4"

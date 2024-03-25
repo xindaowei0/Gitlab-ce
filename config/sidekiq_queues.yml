@@ -111,8 +111,6 @@
   - 1
 - - bitbucket_import_stage_import_repository
   - 1
-- - bitbucket_import_stage_import_users
-  - 1
 - - bitbucket_server_import_advance_stage
   - 1
 - - bitbucket_server_import_import_lfs_object
@@ -190,8 +188,6 @@
 - - cluster_agent
   - 1
 - - compliance_management_chain_of_custody_report
-  - 1
-- - compliance_management_framework_export_mailer
   - 1
 - - compliance_management_merge_requests_compliance_violations
   - 1
@@ -689,7 +685,7 @@
   - 1
 - - search_zoekt_project_transfer
   - 1
-- - security_delete_orchestration_configuration
+- - security_auto_fix
   - 1
 - - security_generate_policy_violation_comment
   - 1
@@ -722,8 +718,6 @@
 - - security_sync_policy_violation_comment
   - 1
 - - security_sync_scan_policies
-  - 1
-- - security_unassign_redundant_policy_configurations
   - 1
 - - security_unenforceable_policy_rules_notification
   - 1

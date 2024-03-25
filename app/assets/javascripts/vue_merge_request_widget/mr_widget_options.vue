@@ -281,7 +281,7 @@ export default {
     },
     'mr.ciStatus': {
       handler(newValue) {
-        if (!newValue || this.loading) return;
+        if (!newValue) return;
 
         this.handleNotification();
       },

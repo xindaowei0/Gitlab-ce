@@ -1,6 +1,5 @@
 <script>
-import { GlButton, GlTooltipDirective } from '@gitlab/ui';
-import { __, s__, sprintf } from '~/locale';
+import { s__, sprintf } from '~/locale';
 import { isLoggedIn } from '~/lib/utils/common_utils';
 import ForksButton from '~/forks/components/forks_button.vue';
 import MoreActionsDropdown from '~/groups_projects/components/more_actions_dropdown.vue';
@@ -10,18 +9,11 @@ import StarCount from '~/stars/components/star_count.vue';
 export default {
   components: {
     ForksButton,
-    GlButton,
     MoreActionsDropdown,
     NotificationsDropdown,
     StarCount,
   },
-  directives: {
-    GlTooltip: GlTooltipDirective,
-  },
   inject: {
-    adminPath: {
-      default: '',
-    },
     canReadProject: {
       default: false,
     },
@@ -45,26 +37,11 @@ export default {
       return sprintf(s__('ProjectPage|Project ID: %{id}'), { id: this.projectId });
     },
   },
-  i18n: {
-    adminButtonTooltip: __('View project in admin area'),
-  },
 };
 </script>
 
 <template>
-  <div
-    class="gl-align-items-center gl-display-flex gl-flex-wrap gl-gap-3 gl-justify-content-md-end project-repo-buttons"
-  >
-    <gl-button
-      v-if="adminPath"
-      v-gl-tooltip
-      :aria-label="$options.i18n.adminButtonTooltip"
-      :href="adminPath"
-      :title="$options.i18n.adminButtonTooltip"
-      data-testid="admin-button"
-      icon="admin"
-    />
-
+  <div class="gl-display-contents">
     <template v-if="isLoggedIn && canReadProject">
       <notifications-dropdown />
     </template>

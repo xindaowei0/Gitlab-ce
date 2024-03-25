@@ -533,7 +533,6 @@ project:
 - catalog_resource_sync_events
 - catalog_resource_versions
 - ci_components
-- ci_component_usages
 - external_status_checks
 - base_tags
 - project_topics
@@ -851,7 +850,6 @@ project:
 - security_policy_management_project_linked_configurations
 - security_policy_project_linked_projects
 - security_policy_project_linked_namespaces
-- relation_import_trackers
 award_emoji:
 - awardable
 - user
@@ -925,7 +923,6 @@ self_managed_prometheus_alert_events:
 epic_issues:
 - issue
 - epic
-- work_item
 feature_flag_issues:
 - issue
 - feature_flag
@@ -1028,7 +1025,6 @@ epic:
 epic_issue:
 - epic
 - issue
-- work_item
 system_note_metadata:
 - note
 - description_version
