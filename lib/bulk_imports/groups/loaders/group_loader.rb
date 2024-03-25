@@ -22,10 +22,9 @@ module BulkImports
             raise(GroupCreationError, 'User requires Two-Factor Authentication')
           end
 
-          response = ::Groups::CreateService.new(current_user, data).execute
-          group = response[:group]
+          group = ::Groups::CreateService.new(current_user, data).execute
 
-          raise(GroupCreationError, group.errors.full_messages.to_sentence) if response.error?
+          raise(GroupCreationError, group.errors.full_messages.to_sentence) if group.errors.any?
 
           context.entity.update!(group: group)
 

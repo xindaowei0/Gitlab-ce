@@ -42,8 +42,8 @@ export default {
   },
   mixins: [InternalEvents.mixin()],
   props: {
-    newCommentTemplatePaths: {
-      type: Array,
+    newCommentTemplatePath: {
+      type: String,
       required: true,
     },
   },
@@ -147,17 +147,14 @@ export default {
       </template>
       <template #footer>
         <div
-          class="gl-border-t-solid gl-border-t-1 gl-border-t-gray-200 gl-display-flex gl-justify-content-center gl-flex-direction-column gl-p-2"
+          class="gl-border-t-solid gl-border-t-1 gl-border-t-gray-200 gl-display-flex gl-justify-content-center gl-p-2"
         >
           <gl-button
-            v-for="(manage, index) in newCommentTemplatePaths"
-            :key="index"
-            :href="manage.path"
+            :href="newCommentTemplatePath"
             category="tertiary"
             block
             class="gl-justify-content-start! gl-mt-0! gl-mb-0! gl-px-3!"
-            data-testid="manage-button"
-            >{{ manage.text }}</gl-button
+            >{{ __('Add a new comment template') }}</gl-button
           >
         </div>
       </template>
@@ -170,7 +167,7 @@ export default {
 
 <style>
 .comment-template-dropdown .gl-new-dropdown-panel {
-  width: 350px !important;
+  width: 350px;
 }
 
 .comment-template-dropdown .gl-new-dropdown-item-check-icon {

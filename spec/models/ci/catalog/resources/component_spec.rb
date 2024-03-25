@@ -41,11 +41,9 @@ RSpec.describe Ci::Catalog::Resources::Component, type: :model, feature_category
             default: 'test'
           },
           tags: {
-            type: 'array',
-            default: ['tag1']
+            type: 'array'
           }
         }
-
         expect(component).to be_valid
       end
     end

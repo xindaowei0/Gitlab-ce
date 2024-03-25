@@ -787,7 +787,7 @@ export const mockTokens = (fetchLabels, isSignedIn) => [
   },
   ...(isSignedIn ? [mockEmojiToken, mockConfidentialToken] : []),
   {
-    icon: 'milestone',
+    icon: 'clock',
     title: TOKEN_TITLE_MILESTONE,
     symbol: '%',
     type: TOKEN_TYPE_MILESTONE,

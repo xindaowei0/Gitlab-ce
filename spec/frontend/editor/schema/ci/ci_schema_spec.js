@@ -119,6 +119,8 @@ describe('positive tests', () => {
       SecretsYaml,
       NeedsParallelMatrixYaml,
       ScriptYaml,
+      WorkflowAutoCancelOnJobFailureYaml,
+      WorkflowAutoCancelOnNewCommitYaml,
       WorkflowRulesAutoCancelOnJobFailureYaml,
       WorkflowRulesAutoCancelOnNewCommitYaml,
       StagesYaml,
@@ -126,34 +128,11 @@ describe('positive tests', () => {
     }),
   )('schema validates %s', (_, input) => {
     // We construct a new "JSON" from each main key that is inside a
-    // file which allows us to make sure each blob is valid.
-    // Note that this treats each main key as a job or global definition,
-    // which means that more than one global definition (e.g. `workflow`)
-    // is not allowed. To use multiple global keys on a single test file
-    // use the `global positive tests` below.
+    // file which allow us to make sure each blob is valid.
     Object.keys(input).forEach((key) => {
       expect({ [key]: input[key] }).toValidateJsonSchema(ajvSchema);
     });
   });
-});
-
-describe('global positive tests', () => {
-  const tests = {
-    WorkflowAutoCancelOnJobFailureYaml,
-    WorkflowAutoCancelOnNewCommitYaml,
-  };
-  for (const testName in tests) {
-    if (Object.hasOwn(tests, testName)) {
-      const test = tests[testName];
-      describe(testName, () => {
-        // We construct a new "JSON" from each main key that is inside a
-        // file which allows us to make sure each blob is valid.
-        it.each(Object.entries(test))('schema validates %s', (_, input) => {
-          expect(input).toValidateJsonSchema(ajvSchema);
-        });
-      });
-    }
-  }
 });
 
 describe('negative tests', () => {
@@ -191,6 +170,8 @@ describe('negative tests', () => {
       NeedsParallelMatrixWrongParallelValueYaml,
       NeedsParallelMatrixWrongMatrixValueYaml,
       ScriptNegativeYaml,
+      WorkflowAutoCancelOnJobFailureNegativeYaml,
+      WorkflowAutoCancelOnNewCommitNegativeYaml,
       WorkflowRulesAutoCancelOnJobFailureNegativeYaml,
       WorkflowRulesAutoCancelOnNewCommitNegativeYaml,
       StagesNegativeYaml,
@@ -198,33 +179,9 @@ describe('negative tests', () => {
     }),
   )('schema validates %s', (_, input) => {
     // We construct a new "JSON" from each main key that is inside a
-    // file which allows us to make sure each blob is invalid.
-    // Note that this treats each main key as a job or global definition,
-    // which means that using more than one global definition (e.g. `workflow`)
-    // on a single test file could lead to incorrect test results.
-    // To use multiple global keys on a single test file use the
-    // `global negative tests` below.
+    // file which allow us to make sure each blob is invalid.
     Object.keys(input).forEach((key) => {
       expect({ [key]: input[key] }).not.toValidateJsonSchema(ajvSchema);
     });
   });
-});
-
-describe('global negative tests', () => {
-  const tests = {
-    WorkflowAutoCancelOnJobFailureNegativeYaml,
-    WorkflowAutoCancelOnNewCommitNegativeYaml,
-  };
-  for (const testName in tests) {
-    if (Object.hasOwn(tests, testName)) {
-      const test = tests[testName];
-      describe(testName, () => {
-        // We construct a new "JSON" from each main key that is inside a
-        // file which allows us to make sure each blob is invalid.
-        it.each(Object.entries(test))('schema validates %s', (_, input) => {
-          expect(input).not.toValidateJsonSchema(ajvSchema);
-        });
-      });
-    }
-  }
 });

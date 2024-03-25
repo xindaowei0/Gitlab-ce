@@ -14,7 +14,7 @@ module Gitlab
         end
 
         def self.fqdn_prefix
-          "#{Settings.gitlab_ci['server_fqdn']}/"
+          "#{Settings.gitlab_ci['component_fqdn']}/"
         end
 
         def initialize(address:)

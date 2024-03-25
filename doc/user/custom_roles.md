@@ -52,12 +52,12 @@ Prerequisites:
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings > Roles and Permissions**.
-1. Select **Add new role**.
+1. Select **Create role**.
 1. In **Base role to use as template**, select an existing default role.
 1. In **Role name**, enter the custom role's title.
 1. Optional. In **Description**, enter a description for the custom role.
 1. Select the **Permissions** for the new custom role.
-1. Select **Create new role**.
+1. Select **Create role**.
 
 In **Settings > Roles and Permissions**, the list of all custom roles displays the:
 
@@ -75,12 +75,12 @@ Prerequisites:
 1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Settings > Roles and Permissions**.
 1. From the top dropdown list, select the group you want to create a custom role in.
-1. Select **Add new role**.
+1. Select **Create role**.
 1. In **Base role to use as template**, select an existing default role.
 1. In **Role name**, enter the custom role's title.
 1. Optional. In **Description**, enter a description for the custom role.
 1. Select the **Permissions** for the new custom role.
-1. Select **Create new role**.
+1. Select **Create role**.
 
 In **Settings > Roles and Permissions**, the list of all custom roles displays the:
 

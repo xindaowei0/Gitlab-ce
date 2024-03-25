@@ -475,8 +475,8 @@ You can refine a security policy's scope to:
 
 | Field | Type | Possible values | Description |
 |-------|------|-----------------|-------------|
-| `compliance_frameworks` | `array` |  | List of IDs of the compliance frameworks in scope of enforcement, in an array of objects with key `id`. |
-| `projects` | `object` |  `including`, `excluding` | Use `excluding:` or `including:` then list the IDs of the projects you wish to include or exclude, in an array of objects with key `id`. |
+| `compliance_frameworks` | `object` |  `ids` | List of IDs of the compliance frameworks in scope of enforcement, in an `ids` array. |
+| `projects` | `object` |  `including`, `excluding` | Use `excluding:` or `including:` then list the IDs of the projects you wish to include or exclude, in an `ids` array. |
 
 #### Example `policy.yml` with security policy scopes
 
@@ -496,8 +496,9 @@ scan_execution_policy:
     site_profile: Site Profile B
   policy_scope:
     compliance_frameworks:
-      - id: 2
-      - id: 11
+      ids:
+      - 2
+      - 11
 - name: Enforce Secret Detection and Container Scanning in every default branch pipeline
   description: This policy enforces pipeline configuration to have a job with Secret Detection and Container Scanning scans for the default branch
   enabled: true
@@ -513,6 +514,7 @@ scan_execution_policy:
   policy_scope:
     projects:
       excluding:
-        - id: 24
-        - id: 27
+        ids:
+        - 24
+        - 27
 ```
