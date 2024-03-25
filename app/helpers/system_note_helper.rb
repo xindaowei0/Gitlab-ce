@@ -21,7 +21,7 @@ module SystemNoteHelper
     'branch' => 'fork',
     'confidential' => 'eye-slash',
     'visible' => 'eye',
-    'milestone' => 'milestone',
+    'milestone' => 'clock',
     'discussion' => 'comment',
     'moved' => 'arrow-right',
     'outdated' => 'pencil',

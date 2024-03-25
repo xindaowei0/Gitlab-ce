@@ -25,7 +25,7 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType } = {}) => {
     hasIterationsFeature,
     hasOkrsFeature,
     hasIssuableHealthStatusFeature,
-    newCommentTemplatePaths,
+    newCommentTemplatePath,
     reportAbusePath,
   } = el.dataset;
 
@@ -46,7 +46,7 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType } = {}) => {
       signInPath,
       hasIterationsFeature: parseBoolean(hasIterationsFeature),
       hasIssuableHealthStatusFeature: parseBoolean(hasIssuableHealthStatusFeature),
-      newCommentTemplatePaths: JSON.parse(newCommentTemplatePaths),
+      newCommentTemplatePath,
       reportAbusePath,
     },
     render(createElement) {

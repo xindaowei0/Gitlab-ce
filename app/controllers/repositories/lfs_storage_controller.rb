@@ -124,7 +124,9 @@ module Repositories
     def validate_uploaded_file!
       return unless uploaded_file
 
-      raise InvalidUploadedFile if size != uploaded_file.size || oid != uploaded_file.sha256
+      if size != uploaded_file.size || oid != uploaded_file.sha256
+        raise InvalidUploadedFile
+      end
     end
   end
 end

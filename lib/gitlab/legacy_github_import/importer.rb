@@ -29,7 +29,7 @@ module Gitlab
         # Gitea plan to be GitHub compliant
         if project.gitea_import?
           uri = URI.parse(project.import_url)
-          host = "#{uri.scheme}://#{uri.host}:#{uri.port}#{uri.path}".sub(%r{/?[\w.-]+/[\w.-]+\.git\z}, '')
+          host = "#{uri.scheme}://#{uri.host}:#{uri.port}#{uri.path}".sub(%r{/?[\w-]+/[\w-]+\.git\z}, '')
           opts = {
             host: host,
             api_version: 'v1'
@@ -53,9 +53,7 @@ module Gitlab
         import_pull_requests
         import_issues
         import_comments(:issues)
-
-        # Gitea doesn't have an API endpoint for pull requests comments
-        import_comments(:pull_requests) unless project.gitea_import?
+        import_comments(:pull_requests)
 
         import_wiki
 
@@ -201,7 +199,12 @@ module Gitlab
 
       # rubocop: disable CodeReuse/ActiveRecord
       def import_comments(issuable_type)
-        resource_type = "#{issuable_type}_comments".to_sym
+        # Gitea API endpoint for issues comments also answer for pull requests comments (as PR are issues with a flag in gitea)
+        resource_type = if project.gitea_import?
+                          :pull_requests ? "issues_comments".to_sym : "#{issuable_type}_comments".to_sym
+                        else
+                          "#{issuable_type}_comments".to_sym
+                        end
 
         # Two notes here:
         # 1. We don't have a distinctive attribute for comments (unlike issues

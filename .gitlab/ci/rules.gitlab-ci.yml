@@ -167,6 +167,9 @@
 .if-ruby-branch: &if-ruby-branch
   if: '$CI_COMMIT_BRANCH =~ /^ruby\d+(_\d)*$/ || $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-in-ruby\d+(_\d)*/'
 
+.if-renovate-fork: &if-renovate-fork
+  if: '$CI_SERVER_HOST == "gitlab.com" && $CI_PROJECT_NAMESPACE =~ /^gitlab-renovate-forks/'
+
 ####################
 # Changes patterns #
 ####################
@@ -947,6 +950,8 @@
 # It's better to fail early and avoid wasting resources running test jobs that would just fail anyway.
 .build-images:rules:build-gdk-image:
   rules:
+    - <<: *if-renovate-fork
+      changes: *gdk-component-patterns
     - !reference [".qa:rules:package-and-test-never-run", rules]
     - <<: *if-default-branch-schedule-nightly  # already executed in the 2-hourly schedule
       when: never
@@ -1496,6 +1501,8 @@
       when: never
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
+    - <<: *if-renovate-fork
+      changes: *gdk-component-patterns
     - <<: *if-merge-request-targeting-stable-branch
       changes: *setup-test-env-patterns
       allow_failure: true
@@ -1714,13 +1721,17 @@
       when: never
     - <<: *if-default-branch-schedule-nightly  # already executed in the 2-hourly schedule
       when: never
+    - <<: *if-renovate-fork
+      changes: *gdk-component-patterns
+      variables:
+        TEST_RUNNER_TAG: saas-linux-xlarge-amd64
     - !reference [".qa:rules:e2e-blocking", rules]
     - !reference [".qa:rules:e2e-schedule-blocking", rules]
 
 .qa:rules:e2e:test-on-cng:
   rules:
     - !reference [".qa:rules:package-and-test-never-run", rules]
-    - <<: [*if-dot-com-gitlab-org-schedule, *qa-e2e-test-schedule-variables]
+    - <<: [*if-default-branch-schedule-nightly, *qa-e2e-test-schedule-variables]
     - <<: *if-merge-request
       changes: *qa-patterns
 
@@ -2766,14 +2777,6 @@
 .setup:rules:verify-default-ruby:
   rules:
     - <<: *if-merge-request-labels-run-in-ruby
-
-.setup:rules:set-pipeline-name:
-  rules:
-    - <<: *if-not-merge-request # This is only designed to run in a merge request
-      when: never
-    - if: '$PROJECT_TOKEN_FOR_CI_SCRIPTS_API_USAGE == null'
-      when: never
-    - <<: *if-merge-request
 
 .setup:rules:verify-tests-yml:
   rules:

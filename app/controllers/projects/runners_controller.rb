@@ -29,7 +29,9 @@ class Projects::RunnersController < Projects::ApplicationController
   end
 
   def destroy
-    Ci::Runners::UnregisterRunnerService.new(@runner, current_user).execute if @runner.only_for?(project)
+    if @runner.only_for?(project)
+      Ci::Runners::UnregisterRunnerService.new(@runner, current_user).execute
+    end
 
     redirect_to project_runners_path(@project), status: :found
   end

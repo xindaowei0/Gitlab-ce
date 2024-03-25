@@ -33,9 +33,6 @@ msgstr ""
 msgid " Please sign in."
 msgstr ""
 
-msgid " This action will also remove:"
-msgstr ""
-
 msgid " Try to %{action} this file again."
 msgstr ""
 
@@ -1926,9 +1923,6 @@ msgstr ""
 msgid "A title is required"
 msgstr ""
 
-msgid "A user must associate with at least one organization"
-msgstr ""
-
 msgid "A user with write access to the source branch selected this option"
 msgstr ""
 
@@ -2730,9 +2724,6 @@ msgstr ""
 msgid "Achievements|Achievements"
 msgstr ""
 
-msgid "Achievements|Avatar"
-msgstr ""
-
 msgid "Achievements|Awarded %{timeAgo} by %{namespace}"
 msgstr ""
 
@@ -2884,6 +2875,9 @@ msgid "Add a general comment to this %{noteableDisplayName}."
 msgstr ""
 
 msgid "Add a homepage to your wiki that contains information about your project and GitLab will display it here instead of this message."
+msgstr ""
+
+msgid "Add a new comment template"
 msgstr ""
 
 msgid "Add a new issue"
@@ -4522,9 +4516,6 @@ msgid "After the report is generated, an email will be sent with the report atta
 msgstr ""
 
 msgid "After you enable the integration, the following protected variables are created for CI/CD use:"
-msgstr ""
-
-msgid "After you remove a group, you %{strongOpen}cannot%{strongClose} restore it or its components."
 msgstr ""
 
 msgid "After you've reviewed these contribution guidelines, you'll be all set to"
@@ -6615,6 +6606,9 @@ msgstr ""
 msgid "Archived in this version"
 msgstr ""
 
+msgid "Archived projects"
+msgstr ""
+
 msgid "Archiving the project makes it entirely read-only. It is hidden from the dashboard and doesn't display in searches. %{strong_start}The repository cannot be committed to, and no issues, comments, or other entities can be created.%{strong_end} %{link_start}Learn more.%{link_end}"
 msgstr ""
 
@@ -6918,7 +6912,16 @@ msgstr ""
 msgid "Assign"
 msgstr ""
 
+msgid "Assign Iteration"
+msgstr ""
+
+msgid "Assign To"
+msgstr ""
+
 msgid "Assign custom color like #FF0000"
+msgstr ""
+
+msgid "Assign labels"
 msgstr ""
 
 msgid "Assign reviewer"
@@ -6931,6 +6934,9 @@ msgid "Assign severity"
 msgstr ""
 
 msgid "Assign some issues to this milestone."
+msgstr ""
+
+msgid "Assign to"
 msgstr ""
 
 msgid "Assign to commenting user"
@@ -7453,6 +7459,21 @@ msgid "AutoRemediation| 1 Merge Request"
 msgstr ""
 
 msgid "AutoRemediation|!%{mergeRequestIid}"
+msgstr ""
+
+msgid "AutoRemediation|!%{mergeRequestIid}: Auto-fix"
+msgstr ""
+
+msgid "AutoRemediation|%{mrsCount} ready for review"
+msgstr ""
+
+msgid "AutoRemediation|Auto-fix solutions"
+msgstr ""
+
+msgid "AutoRemediation|If you're using dependency and/or container scanning, and auto-fix is enabled, auto-fix automatically creates merge requests with fixes to vulnerabilities."
+msgstr ""
+
+msgid "AutoRemediation|Introducing GitLab auto-fix"
 msgstr ""
 
 msgid "AutoRollback|Automatic rollbacks start when a critical alert is triggered. If the last successful deployment fails to roll back automatically, it can still be done manually."
@@ -9655,7 +9676,7 @@ msgstr ""
 msgid "CICD|Prevent access to this project from other project CI/CD job tokens, unless the other project is added to the allowlist. It is a security risk to disable this feature, because unauthorized projects might attempt to retrieve an active token and access the API. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
 
-msgid "CICD|The %{boldStart}Limit access %{boldEnd}%{italicAndBoldStart}from%{italicAndBoldEnd}%{boldStart} this project%{boldEnd} setting is deprecated and will be removed in the 18.0 milestone. Use the %{boldStart}Limit access %{boldEnd}%{italicAndBoldStart}to%{italicAndBoldEnd}%{boldStart} this project%{boldEnd} setting and allowlist instead. %{linkStart}How do I do this?%{linkEnd}"
+msgid "CICD|The %{boldStart}Limit CI_JOB_TOKEN%{boldEnd} scope is deprecated and will be removed the 17.0 milestone. Configure the %{boldStart}CI_JOB_TOKEN%{boldEnd} allowlist instead. %{linkStart}How do I do this?%{linkEnd}"
 msgstr ""
 
 msgid "CICD|The Auto DevOps pipeline runs by default in all projects with no CI/CD configuration file. %{link_start}What is Auto DevOps?%{link_end}"
@@ -10494,9 +10515,6 @@ msgid "Checkout|Tax"
 msgstr ""
 
 msgid "Checkout|Tax ID"
-msgstr ""
-
-msgid "Checkout|The maximum amount of seats available to buy is %{maximumSeatLimit}. %{maxSeatLinkStart}Learn more.%{maxSeatLinkEnd}"
 msgstr ""
 
 msgid "Checkout|Total"
@@ -12281,30 +12299,6 @@ msgstr ""
 msgid "CodeOwner|Pattern"
 msgstr ""
 
-msgid "CodeSuggestionsSM|Code Suggestions free access has ended"
-msgstr ""
-
-msgid "CodeSuggestionsSM|Contact Sales"
-msgstr ""
-
-msgid "CodeSuggestionsSM|Manage user access for Code Suggestions on the %{subscription_details_link_start}subscription details page%{subscription_details_link_end}."
-msgstr ""
-
-msgid "CodeSuggestionsSM|Purchase the Duo Pro add-on to use Code Suggestions."
-msgstr ""
-
-msgid "CodeSuggestionsSaaS|Code Suggestions free access has ended"
-msgstr ""
-
-msgid "CodeSuggestionsSaaS|Contact Sales"
-msgstr ""
-
-msgid "CodeSuggestionsSaaS|Manage user access for Code Suggestions on the %{usage_quotas_link_start}usage quotas%{usage_quotas_link_end} page."
-msgstr ""
-
-msgid "CodeSuggestionsSaaS|Purchase the Duo Pro add-on to use Code Suggestions."
-msgstr ""
-
 msgid "CodeSuggestions|%{linkStart}Code Suggestions%{linkEnd} uses generative AI to suggest code while you're developing."
 msgstr ""
 
@@ -12398,6 +12392,9 @@ msgid "Cohorts|Returning users"
 msgstr ""
 
 msgid "Collapse"
+msgstr ""
+
+msgid "Collapse AI-generated summary"
 msgstr ""
 
 msgid "Collapse eligible approvers"
@@ -13082,9 +13079,6 @@ msgstr ""
 msgid "ComplianceReport|Compliance framework"
 msgstr ""
 
-msgid "ComplianceReport|Compliance pipelines are now in maintenance mode"
-msgstr ""
-
 msgid "ComplianceReport|Create a new framework"
 msgstr ""
 
@@ -13092,9 +13086,6 @@ msgid "ComplianceReport|Do you want to refresh the filtered results to include y
 msgstr ""
 
 msgid "ComplianceReport|Edit the framework"
-msgstr ""
-
-msgid "ComplianceReport|For more information, see %{linkStart}how to migrate from compliance pipelines to pipeline execution policy actions%{linkEnd}."
 msgstr ""
 
 msgid "ComplianceReport|Framework successfully applied"
@@ -13146,9 +13137,6 @@ msgid "ComplianceReport|Update filtered results?"
 msgstr ""
 
 msgid "ComplianceReport|Update result"
-msgstr ""
-
-msgid "ComplianceReport|You can still edit existing compliance pipelines, but cannot create new compliance pipelines. %{linkStart}Pipeline execution policy%{linkEnd} actions provide the ability to enforce CI/CD jobs, execute security scans, and better manage compliance. You should migrate as soon as possible."
 msgstr ""
 
 msgid "ComplianceStandardsAdherence| Standards adherence export"
@@ -15155,9 +15143,6 @@ msgstr ""
 msgid "Created %{time_ago}"
 msgstr ""
 
-msgid "Created %{timeago}"
-msgstr ""
-
 msgid "Created %{timestamp}"
 msgstr ""
 
@@ -16929,9 +16914,6 @@ msgstr ""
 msgid "DeletionSettings|Period that deleted groups and projects will remain restorable for. Personal projects are always deleted immediately."
 msgstr ""
 
-msgid "Deloyment|Something went wrong starting the deployment. Please try again later."
-msgstr ""
-
 msgid "Denied"
 msgstr ""
 
@@ -17421,9 +17403,6 @@ msgstr ""
 msgid "Deployed"
 msgstr ""
 
-msgid "Deployed %{timeago}"
-msgstr ""
-
 msgid "Deployed to"
 msgstr ""
 
@@ -17594,9 +17573,6 @@ msgstr ""
 msgid "Deployment|Created"
 msgstr ""
 
-msgid "Deployment|Deploy"
-msgstr ""
-
 msgid "Deployment|Deployment #%{iid}"
 msgstr ""
 
@@ -17637,9 +17613,6 @@ msgid "Deployment|Needs Approval"
 msgstr ""
 
 msgid "Deployment|Open URL"
-msgstr ""
-
-msgid "Deployment|Ready to be deployed."
 msgstr ""
 
 msgid "Deployment|Reject"
@@ -17693,9 +17666,6 @@ msgid "Deployment|Unknown"
 msgstr ""
 
 msgid "Deployment|Waiting"
-msgstr ""
-
-msgid "Deployment|Waiting to be deployed."
 msgstr ""
 
 msgid "Deprecated API rate limits"
@@ -18652,6 +18622,9 @@ msgstr ""
 msgid "DropdownWidget|An error occurred while fetching the assigned %{issuableAttribute} of the selected %{issuableType}."
 msgstr ""
 
+msgid "DropdownWidget|Assign %{issuableAttribute}"
+msgstr ""
+
 msgid "DropdownWidget|Cancel"
 msgstr ""
 
@@ -18671,9 +18644,6 @@ msgid "DropdownWidget|No %{issuableAttribute} found"
 msgstr ""
 
 msgid "DropdownWidget|No open %{issuableAttribute} found"
-msgstr ""
-
-msgid "DropdownWidget|Select %{issuableAttribute}"
 msgstr ""
 
 msgid "DropdownWidget|You do not have permission to view the currently assigned %{issuableAttribute} and will not be able to choose it again if you reassign it."
@@ -19030,9 +19000,6 @@ msgstr ""
 msgid "Email a new %{name} to this project"
 msgstr ""
 
-msgid "Email a new issue"
-msgstr ""
-
 msgid "Email address copied"
 msgstr ""
 
@@ -19187,9 +19154,6 @@ msgid "Enable Gitpod?"
 msgstr ""
 
 msgid "Enable Invisible Captcha during sign up"
-msgstr ""
-
-msgid "Enable Jira integration"
 msgstr ""
 
 msgid "Enable Kroki"
@@ -20666,6 +20630,9 @@ msgstr ""
 msgid "Expand"
 msgstr ""
 
+msgid "Expand AI-generated summary"
+msgstr ""
+
 msgid "Expand Readme"
 msgstr ""
 
@@ -21497,6 +21464,9 @@ msgstr ""
 msgid "File added"
 msgstr ""
 
+msgid "File browser"
+msgstr ""
+
 msgid "File deleted"
 msgstr ""
 
@@ -21542,7 +21512,7 @@ msgstr ""
 msgid "Files"
 msgstr ""
 
-msgid "Files API rate limits"
+msgid "Files API Rate Limits"
 msgstr ""
 
 msgid "Files breadcrumb"
@@ -22664,13 +22634,13 @@ msgstr ""
 msgid "Git"
 msgstr ""
 
+msgid "Git LFS Rate Limits"
+msgstr ""
+
 msgid "Git LFS is not enabled on this GitLab server, contact your admin."
 msgstr ""
 
 msgid "Git LFS objects will be synced if LFS is %{docs_link_start}enabled for the project%{docs_link_end}. Push mirrors will %{strong_open}not%{strong_close} sync LFS objects over SSH."
-msgstr ""
-
-msgid "Git LFS rate limits"
 msgstr ""
 
 msgid "Git LFS status:"
@@ -24742,10 +24712,10 @@ msgstr ""
 msgid "GroupsEmptyState|If you organize your projects under a group, it works like a folder. You can manage your group member's permissions and access to each project in the group."
 msgstr ""
 
-msgid "GroupsEmptyState|No groups found"
+msgid "GroupsEmptyState|No archived projects."
 msgstr ""
 
-msgid "GroupsEmptyState|No inactive projects."
+msgid "GroupsEmptyState|No groups found"
 msgstr ""
 
 msgid "GroupsEmptyState|No shared projects."
@@ -25944,9 +25914,6 @@ msgid "Import and export rate limits"
 msgstr ""
 
 msgid "Import and export settings"
-msgstr ""
-
-msgid "Import existing issues"
 msgstr ""
 
 msgid "Import from"
@@ -27807,6 +27774,9 @@ msgstr ""
 msgid "Issues Completed"
 msgstr ""
 
+msgid "Issues Rate Limits"
+msgstr ""
+
 msgid "Issues and merge requests"
 msgstr ""
 
@@ -27823,9 +27793,6 @@ msgid "Issues exist in projects, so to create an issue, first create a project."
 msgstr ""
 
 msgid "Issues must match this scope to appear in this list."
-msgstr ""
-
-msgid "Issues rate limits"
 msgstr ""
 
 msgid "Issues with comments, merge requests with diffs and comments, labels, milestones, snippets, and other project entities"
@@ -29448,6 +29415,9 @@ msgstr ""
 msgid "LastPushEvent|at"
 msgstr ""
 
+msgid "Latest AI-generated summary"
+msgstr ""
+
 msgid "Latest changes"
 msgstr ""
 
@@ -29527,9 +29497,6 @@ msgid "Learn more about group-level project templates"
 msgstr ""
 
 msgid "Learn more about groups."
-msgstr ""
-
-msgid "Learn more about issues"
 msgstr ""
 
 msgid "Learn more about issues."
@@ -30331,9 +30298,6 @@ msgstr ""
 msgid "Manage git repositories with fine-grained access controls that keep your code secure."
 msgstr ""
 
-msgid "Manage group comment templates"
-msgstr ""
-
 msgid "Manage group labels"
 msgstr ""
 
@@ -30359,9 +30323,6 @@ msgid "Manage two-factor authentication"
 msgstr ""
 
 msgid "Manage usage"
-msgstr ""
-
-msgid "Manage your comment templates"
 msgstr ""
 
 msgid "Manage your subscription"
@@ -31018,7 +30979,7 @@ msgstr ""
 msgid "Members"
 msgstr ""
 
-msgid "Members API rate limits"
+msgid "Members API rate limit"
 msgstr ""
 
 msgid "Members can be added by project %{i_open}Maintainers%{i_close} or %{i_open}Owners%{i_close}"
@@ -31345,6 +31306,9 @@ msgstr ""
 msgid "Merge request status"
 msgstr ""
 
+msgid "Merge request summaries"
+msgstr ""
+
 msgid "Merge request summary"
 msgstr ""
 
@@ -31586,6 +31550,12 @@ msgid "MergeRequest|Reviewed by @%{username} but not yet approved"
 msgstr ""
 
 msgid "MergeRequest|Search (e.g. *.vue) (%{MODIFIER_KEY}P)"
+msgstr ""
+
+msgid "MergeRequest|Summaries are written by AI"
+msgstr ""
+
+msgid "MergeRequest|Summary notes"
 msgstr ""
 
 msgid "MergeRequest|This description was generated for revision %{revision} using AI"
@@ -33496,9 +33466,6 @@ msgstr ""
 msgid "No prioritized labels yet!"
 msgstr ""
 
-msgid "No project selected"
-msgstr ""
-
 msgid "No project subscribes to the pipelines in this project."
 msgstr ""
 
@@ -33708,7 +33675,7 @@ msgstr ""
 msgid "Notes"
 msgstr ""
 
-msgid "Notes rate limits"
+msgid "Notes rate limit"
 msgstr ""
 
 msgid "Notes|Are you sure you want to cancel creating this %{commentType}?"
@@ -40160,7 +40127,7 @@ msgstr ""
 msgid "Projects API"
 msgstr ""
 
-msgid "Projects API rate limits"
+msgid "Projects API rate limit"
 msgstr ""
 
 msgid "Projects Successfully Retrieved"
@@ -41348,9 +41315,6 @@ msgstr ""
 msgid "Read more about GitLab at %{link_to_promo}."
 msgstr ""
 
-msgid "Read our documentation"
-msgstr ""
-
 msgid "Read the documentation before applying changes."
 msgstr ""
 
@@ -41576,9 +41540,6 @@ msgid "Related merge requests"
 msgstr ""
 
 msgid "Relates to"
-msgstr ""
-
-msgid "Relation import tracker cannot be created for project with ongoing import"
 msgstr ""
 
 msgid "Release"
@@ -44376,9 +44337,6 @@ msgstr ""
 msgid "ScanExecutionPolicy|Select or Create a Key"
 msgstr ""
 
-msgid "ScanExecutionPolicy|Select project first, and then insert a file path"
-msgstr ""
-
 msgid "ScanExecutionPolicy|Select ref"
 msgstr ""
 
@@ -45764,7 +45722,7 @@ msgstr ""
 msgid "SecurityOrchestration|Security policy project was linked successfully"
 msgstr ""
 
-msgid "SecurityOrchestration|Security policy project will be unlinked soon"
+msgid "SecurityOrchestration|Security policy project was unlinked successfully"
 msgstr ""
 
 msgid "SecurityOrchestration|Security policy projects store your organization's security policies. They are identified when policies are created, or when a project is linked as a security policy project. %{linkStart}Learn more%{linkEnd}."
@@ -46295,9 +46253,6 @@ msgstr ""
 msgid "SecurityReports|Issues created from a vulnerability cannot be removed."
 msgstr ""
 
-msgid "SecurityReports|Jira Issue Created"
-msgstr ""
-
 msgid "SecurityReports|Learn more about setting up your dashboard"
 msgstr ""
 
@@ -46565,9 +46520,6 @@ msgid "Select"
 msgstr ""
 
 msgid "Select Git revision"
-msgstr ""
-
-msgid "Select Iteration"
 msgstr ""
 
 msgid "Select Profile"
@@ -47467,7 +47419,7 @@ msgstr ""
 msgid "SharedRunnersMinutesSettings|When you reset the compute usage for this namespace, the compute usage changes to zero."
 msgstr ""
 
-msgid "ShellOperations|Git SSH operations rate limits"
+msgid "ShellOperations|Git SSH operations rate limit"
 msgstr ""
 
 msgid "ShellOperations|Limit the number of Git operations a user can perform per minute, per repository."
@@ -47706,6 +47658,9 @@ msgstr ""
 msgid "Sidebar|%{name}: %{value}"
 msgstr ""
 
+msgid "Sidebar|Assign health status"
+msgstr ""
+
 msgid "Sidebar|Health status"
 msgstr ""
 
@@ -47713,9 +47668,6 @@ msgid "Sidebar|No status"
 msgstr ""
 
 msgid "Sidebar|None"
-msgstr ""
-
-msgid "Sidebar|Select health status"
 msgstr ""
 
 msgid "Sidekiq job compression threshold (bytes)"
@@ -47796,31 +47748,13 @@ msgstr ""
 msgid "SignUp|By signing in you accept the %{link_start}Terms of Use and acknowledge the Privacy Statement and Cookie Policy%{link_end}."
 msgstr ""
 
-msgid "SignUp|Contribute to a public project on GitLab"
-msgstr ""
-
 msgid "SignUp|First name is too long (maximum is %{max_length} characters)."
-msgstr ""
-
-msgid "SignUp|I want to..."
-msgstr ""
-
-msgid "SignUp|Join an existing team"
 msgstr ""
 
 msgid "SignUp|Last name is too long (maximum is %{max_length} characters)."
 msgstr ""
 
 msgid "SignUp|Minimum length is %{minimum_password_length} characters."
-msgstr ""
-
-msgid "SignUp|Please select an option..."
-msgstr ""
-
-msgid "SignUp|Set up a new personal account"
-msgstr ""
-
-msgid "SignUp|Set up a new team"
 msgstr ""
 
 msgid "SignUp|Username is too long (maximum is %{max_length} characters)."
@@ -49614,6 +49548,9 @@ msgid "Summary generated by AI"
 msgstr ""
 
 msgid "Summary generated by AI (Experiment)"
+msgstr ""
+
+msgid "Summary will be generated with the next push to this merge request and will appear here."
 msgstr ""
 
 msgid "Sun"
@@ -51798,9 +51735,6 @@ msgstr ""
 msgid "This feature is only allowed in groups or projects that enable this feature."
 msgstr ""
 
-msgid "This feature is only available on paid plans."
-msgstr ""
-
 msgid "This feature requires local storage to be enabled"
 msgstr ""
 
@@ -53290,9 +53224,6 @@ msgstr ""
 msgid "Tracing|Filter traces"
 msgstr ""
 
-msgid "Tracing|In progress"
-msgstr ""
-
 msgid "Tracing|Metadata"
 msgstr ""
 
@@ -54246,6 +54177,9 @@ msgstr ""
 msgid "Update Scheduled…"
 msgstr ""
 
+msgid "Update all"
+msgstr ""
+
 msgid "Update appearance settings"
 msgstr ""
 
@@ -54262,9 +54196,6 @@ msgid "Update it"
 msgstr ""
 
 msgid "Update now"
-msgstr ""
-
-msgid "Update selected"
 msgstr ""
 
 msgid "Update username"
@@ -55325,7 +55256,7 @@ msgstr ""
 msgid "Users"
 msgstr ""
 
-msgid "Users API rate limits"
+msgid "Users API rate limit"
 msgstr ""
 
 msgid "Users can launch a development environment from a GitLab browser tab when the %{linkStart}Gitpod%{linkEnd} integration is enabled."
@@ -55865,6 +55796,9 @@ msgid "View replaced file @ "
 msgstr ""
 
 msgid "View seat usage"
+msgstr ""
+
+msgid "View summary notes"
 msgstr ""
 
 msgid "View supported languages and frameworks"
@@ -57262,9 +57196,6 @@ msgstr ""
 msgid "Wireframe"
 msgstr ""
 
-msgid "With issues you can discuss the implementation of an idea, track tasks and work status, elaborate on code implementations, and accept feature proposals, questions, support requests, or bug reports."
-msgstr ""
-
 msgid "With requirements, you can set criteria to check your products against."
 msgstr ""
 
@@ -57432,16 +57363,10 @@ msgstr ""
 msgid "WorkItem|Existing task"
 msgstr ""
 
-msgid "WorkItem|Fixed"
-msgstr ""
-
 msgid "WorkItem|History only"
 msgstr ""
 
 msgid "WorkItem|Incident"
-msgstr ""
-
-msgid "WorkItem|Inherited"
 msgstr ""
 
 msgid "WorkItem|Issue"
@@ -57944,9 +57869,6 @@ msgstr ""
 msgid "You are about to incur additional charges"
 msgstr ""
 
-msgid "You are about to remove the group %{group_name}."
-msgstr ""
-
 msgid "You are already a member of this %{member_source}."
 msgstr ""
 
@@ -57972,6 +57894,9 @@ msgid "You are currently offline, or the GitLab instance is not reachable."
 msgstr ""
 
 msgid "You are going to delete %{project_full_name}. Deleted projects CANNOT be restored! Are you ABSOLUTELY sure?"
+msgstr ""
+
+msgid "You are going to remove %{group_name}. This will also delete all of its subgroups and projects. Removed groups CANNOT be restored! Are you ABSOLUTELY sure?"
 msgstr ""
 
 msgid "You are going to remove the fork relationship from %{project_full_name}. Are you ABSOLUTELY sure?"
@@ -58353,9 +58278,6 @@ msgid "You don't have the %{role} role for any groups in this instance."
 msgstr ""
 
 msgid "You don't have write access to the source branch."
-msgstr ""
-
-msgid "You don't need to link the security policy projects from the group. All policies in the security policy projects are inherited already."
 msgstr ""
 
 msgid "You don’t have access to Productivity Analytics in this group"
@@ -59137,9 +59059,6 @@ msgstr[1] ""
 msgid "access:"
 msgstr ""
 
-msgid "active project"
-msgstr ""
-
 msgid "add at least one file to the repository"
 msgstr ""
 
@@ -59207,9 +59126,6 @@ msgid "approval"
 msgid_plural "approvals"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "archived project"
-msgstr ""
 
 msgid "archived:"
 msgstr ""
@@ -61134,9 +61050,6 @@ msgid "structure is too large. Maximum size is %{max_size} characters"
 msgstr ""
 
 msgid "stuck"
-msgstr ""
-
-msgid "subgroup"
 msgstr ""
 
 msgid "success"
