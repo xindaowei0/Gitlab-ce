@@ -10,6 +10,7 @@ RSpec.shared_context 'with FOSS query type fields' do
       :ci_pipeline_stage,
       :ci_variables,
       :container_repository,
+      :container_repository_manifest,
       :current_user,
       :design_management,
       :echo,

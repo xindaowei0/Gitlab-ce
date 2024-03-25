@@ -48,6 +48,11 @@ module Types
                      required: true,
                      description: 'Global ID of the container repository.'
           end
+    field :container_repository_manifest,
+          Types::ContainerRepositoryManifestType,
+          null: true,
+          description: 'Find an image manifest in a container repository.',
+          resolver: Resolvers::ContainerRepositoryManifestsResolver
     field :current_user, Types::CurrentUserType,
           null: true,
           description: "Get information about current user."

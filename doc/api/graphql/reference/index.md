@@ -283,6 +283,19 @@ Returns [`ContainerRepositoryDetails`](#containerrepositorydetails).
 | ---- | ---- | ----------- |
 | <a id="querycontainerrepositoryid"></a>`id` | [`ContainerRepositoryID!`](#containerrepositoryid) | Global ID of the container repository. |
 
+### `Query.containerRepositoryManifest`
+
+Find an image manifest in a container repository.
+
+Returns [`ContainerRepositoryManifest`](#containerrepositorymanifest).
+
+#### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="querycontainerrepositorymanifestreference"></a>`reference` | [`String!`](#string) | Tag name or digest of the manifest. |
+| <a id="querycontainerrepositorymanifestrepositoryid"></a>`repositoryId` | [`ContainerRepositoryID!`](#containerrepositoryid) | Global ID of the manifest's repository. |
+
 ### `Query.currentLicense`
 
 Fields related to the current license.
@@ -17493,6 +17506,17 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="containerrepositorydetailstagsreferrers"></a>`referrers` | [`Boolean`](#boolean) | Include tag referrers. |
 | <a id="containerrepositorydetailstagssort"></a>`sort` | [`ContainerRepositoryTagSort`](#containerrepositorytagsort) | Sort tags by these criteria. |
 
+### `ContainerRepositoryManifest`
+
+A manifest from a container repository.
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="containerrepositorymanifestpayload"></a>`payload` | [`String`](#string) | JSON payload of the manifest. |
+| <a id="containerrepositorymanifestuserpermissions"></a>`userPermissions` | [`ContainerRepositoryPermissions!`](#containerrepositorypermissions) | Permissions for the current user on the resource. |
+
 ### `ContainerRepositoryPermissions`
 
 #### Fields
@@ -32273,7 +32297,7 @@ Member role permission.
 
 | Value | Description |
 | ----- | ----------- |
-| <a id="memberrolepermissionadmin_cicd_variables"></a>`ADMIN_CICD_VARIABLES` | Allows to admin CI/CD variables. |
+| <a id="memberrolepermissionadmin_cicd_variables"></a>`ADMIN_CICD_VARIABLES` | Create, read, update, and delete CI/CD variables. |
 | <a id="memberrolepermissionadmin_group_member"></a>`ADMIN_GROUP_MEMBER` | Add or remove users in a group, and assign roles to users. When assigning a role, users with this custom permission must select a role that has the same or fewer permissions as the default role used as the base for their custom role. |
 | <a id="memberrolepermissionadmin_merge_request"></a>`ADMIN_MERGE_REQUEST` | Allows approval of merge requests. |
 | <a id="memberrolepermissionadmin_terraform_state"></a>`ADMIN_TERRAFORM_STATE` | Execute terraform commands, lock/unlock terraform state files, and remove file versions. |
