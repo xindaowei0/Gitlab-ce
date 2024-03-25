@@ -77,12 +77,12 @@ class IssuePolicy < IssuablePolicy
 
   rule { ~can?(:read_issue) }.policy do
     prevent :read_design
+  end
+
+  rule { ~can?(:update_issue) }.policy do
     prevent :create_design
     prevent :update_design
     prevent :destroy_design
-  end
-
-  rule { ~can?(:read_design) }.policy do
     prevent :move_design
   end
 
