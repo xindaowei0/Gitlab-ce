@@ -86,6 +86,14 @@ module Gitlab
           data['milestone']
         end
 
+        def milestone_greater_than_or_equal_to?(other_milestone)
+          # we use Gem::Version to compare version numbers correctly
+          my_milestone = Gem::Version.new(milestone.to_f)
+          other_milestone = Gem::Version.new(other_milestone.to_f)
+
+          my_milestone >= other_milestone
+        end
+
         def gitlab_schema
           data['gitlab_schema']
         end

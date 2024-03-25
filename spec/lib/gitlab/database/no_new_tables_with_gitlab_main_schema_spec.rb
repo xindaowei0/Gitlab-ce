@@ -52,7 +52,7 @@ RSpec.describe 'new tables with gitlab_main schema', feature_category: :cell do
 
   def tables_having_gitlab_main_schema(starting_from_milestone:)
     gitlab_main_schema_tables.filter_map do |entry|
-      entry.table_name if entry.milestone.to_f >= starting_from_milestone
+      entry.table_name if entry.milestone_greater_than_or_equal_to?(starting_from_milestone)
     end
   end
 
