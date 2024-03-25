@@ -1437,8 +1437,6 @@ development:
 
 test:
   <<: *base
-  object_store:
-    enabled: false
   gravatar:
     enabled: true
   external_diffs:

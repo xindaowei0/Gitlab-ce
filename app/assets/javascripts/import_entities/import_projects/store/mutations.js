@@ -129,9 +129,7 @@ export default {
       importTarget.targetNamespace === state.defaultTargetNamespace &&
       importTarget.newName === existingRepo.importSource.sanitizedName
     ) {
-      const importsCopy = { ...state.customImportTargets };
-      delete importsCopy[repoId];
-      state.customImportTargets = importsCopy;
+      Vue.delete(state.customImportTargets, repoId);
     } else {
       Vue.set(state.customImportTargets, repoId, importTarget);
     }
