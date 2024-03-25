@@ -54,6 +54,7 @@ After you invite the bot to a Telegram channel, you can configure GitLab to send
 1. In **New token**, [paste the token value from the Telegram bot](#create-a-telegram-bot).
 1. In the **Trigger** section, select the checkboxes for the GitLab events you want to receive in Telegram.
 1. In **Channel identifier**, [paste the Telegram channel identifier](#configure-the-telegram-bot).
+1. Optional. In **Message thread ID**, paste the unique identifier for the target message thread.
 1. Optional. Select **Test settings**.
 1. Select **Save changes**.
 
