@@ -59,7 +59,7 @@ export default ({ editorAiActions = [] } = {}) => {
     provide: {
       showTimelineViewToggle,
       reportAbusePath: notesDataset.reportAbusePath,
-      newCommentTemplatePaths: JSON.parse(notesDataset.newCommentTemplatePaths),
+      newCommentTemplatePath: notesDataset.newCommentTemplatePath,
       resourceGlobalId: convertToGraphQLId(noteableData.noteableType, noteableData.id),
       editorAiActions: editorAiActions.map((factory) => factory(noteableData)),
       newCustomEmojiPath: notesDataset.newCustomEmojiPath,

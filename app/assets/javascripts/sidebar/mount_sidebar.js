@@ -272,7 +272,7 @@ function mountSidebarMilestoneWidget() {
           iid: issueIid,
           issuableType: isInIssuePage() || isInDesignPage() ? TYPE_ISSUE : TYPE_MERGE_REQUEST,
           issuableAttribute: IssuableAttributeType.Milestone,
-          icon: 'milestone',
+          icon: 'clock',
         },
       }),
   });
@@ -778,7 +778,7 @@ export function mountAssigneesDropdown() {
       return h(UserSelect, {
         props: {
           text: component.selectedUserName || __('Select assignee'),
-          headerText: __('Select assignees'),
+          headerText: __('Assign to'),
           fullPath,
           currentUser,
           value: component.value,

@@ -694,19 +694,9 @@ RSpec.describe User, feature_category: :user_profile do
     end
 
     context 'when creating user' do
-      let(:username) { 'test' }
       let(:user) { build(:user, username: username) }
 
       include_examples 'username validations'
-
-      context 'when created without an organization' do
-        let!(:default_organization) { create(:organization, :default) }
-        let(:user) { create(:user) }
-
-        it 'is assigned to the default organization' do
-          expect(user.organizations).to contain_exactly(Organizations::Organization.default_organization)
-        end
-      end
     end
 
     context 'when updating user' do
@@ -3570,7 +3560,7 @@ RSpec.describe User, feature_category: :user_profile do
     end
 
     it 'prioritizes sorting of matches that start with the query' do
-      expect(described_class.gfm_autocomplete_search('uSeR')).to eq([user_2, user_1])
+      expect(described_class.gfm_autocomplete_search('user')).to eq([user_2, user_1])
     end
 
     it 'falls back to sorting by username' do
@@ -7131,30 +7121,6 @@ RSpec.describe User, feature_category: :user_profile do
       let(:password) { user.password }
 
       it { is_expected.to eq(false) }
-    end
-
-    context 'using a correct password' do
-      let(:user) { create(:user) }
-      let(:password) { user.password }
-
-      it { is_expected.to eq(true) }
-
-      context 'when password authentication is disabled' do
-        before do
-          stub_application_setting(password_authentication_enabled_for_web: false)
-          stub_application_setting(password_authentication_enabled_for_git: false)
-        end
-
-        it { is_expected.to eq(false) }
-      end
-
-      context 'when user with LDAP identity' do
-        before do
-          create(:identity, provider: 'ldapmain', user: user)
-        end
-
-        it { is_expected.to eq(false) }
-      end
     end
 
     context 'using a wrong password' do

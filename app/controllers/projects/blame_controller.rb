@@ -43,9 +43,7 @@ class Projects::BlameController < Projects::ApplicationController
   end
 
   def require_non_binary_blob
-    return unless @blob.binary?
-
-    redirect_to project_blob_path(@project, File.join(@ref, @path)), notice: _('Blame for binary files is not supported.')
+    redirect_to project_blob_path(@project, File.join(@ref, @path)), notice: _('Blame for binary files is not supported.') if @blob.binary?
   end
 
   def load_environment

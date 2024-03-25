@@ -258,7 +258,7 @@ export default {
         {
           type: TOKEN_TYPE_MILESTONE,
           title: TOKEN_TITLE_MILESTONE,
-          icon: 'milestone',
+          icon: 'clock',
           token: MilestoneToken,
           fetchMilestones: this.fetchMilestones,
           recentSuggestionsStorageKey: 'dashboard-issues-recent-tokens-milestone',

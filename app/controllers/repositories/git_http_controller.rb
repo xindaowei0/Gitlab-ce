@@ -113,7 +113,9 @@ module Repositories
     def access_check
       access.check(git_command, Gitlab::GitAccess::ANY)
 
-      @project = @container = access.container if repo_type.project? && !container
+      if repo_type.project? && !container
+        @project = @container = access.container
+      end
     end
 
     def access_klass

@@ -87,8 +87,6 @@ in `projects` or `groups`. The chosen `sharding_key` column must be non-nullable
 
 Setting multiple `sharding_key`, with nullable columns are also allowed, provided that
 the table has a check constraint that correctly ensures at least one of the keys must be non-nullable for a row in the table.
-See [`NOT NULL` constraints for multiple columns](not_null_constraints.md#not-null-constraints-for-multiple-columns)
-for instructions on creating these constraints.
 
 The following are examples of valid sharding keys:
 
@@ -229,13 +227,8 @@ Certain tables can be exempted from having sharding keys by adding
 exempt_from_sharding: true
 ```
 
-to the table's database dictionary file. This is currently the case for tables that do not contain any data for the
-`.com` database, like
-
-- JiHu specific tables
-- tables that are marked to be dropped soon, like `operations_feature_flag_scopes`
-
-This was implemented in [!145905](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/145905).
+to the table's database dictionary file. This is currently the case for JiHu specific tables, because these tables do not contain any data for the
+`.com` database. This was implemented in [!145905](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/145905).
 
 When tables are exempted from sharding key requirements, they also do not show up in our [progress dashboard](https://cells-progress-tracker-gitlab-org-tenant-scale-g-f4ad96bf01d25f.gitlab.io/sharding_keys).
 

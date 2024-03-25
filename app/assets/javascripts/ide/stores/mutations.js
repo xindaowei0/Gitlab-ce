@@ -237,9 +237,8 @@ export default {
     if (oldEntry.type === 'blob') {
       updateFileCollections(state, oldEntry.key, newPath);
     }
-    const stateCopy = { ...state.entries };
-    delete stateCopy[oldEntry.path];
-    state.entries = stateCopy;
+
+    Vue.delete(state.entries, oldEntry.path);
   },
 
   ...projectMutations,

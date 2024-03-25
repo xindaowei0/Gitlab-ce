@@ -48,7 +48,9 @@ class Projects::ApplicationController < ApplicationController
   end
 
   def authorize_action!(action)
-    access_denied! unless can?(current_user, action, project)
+    unless can?(current_user, action, project)
+      access_denied!
+    end
   end
 
   def check_project_feature_available!(feature)
