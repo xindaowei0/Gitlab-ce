@@ -38,10 +38,9 @@ class Admin::GroupsController < Admin::ApplicationController
   end
 
   def create
-    response = ::Groups::CreateService.new(current_user, group_params).execute
-    @group = response[:group]
+    @group = ::Groups::CreateService.new(current_user, group_params).execute
 
-    if response.success?
+    if @group.persisted?
       redirect_to [:admin, @group], notice: format(_('Group %{group_name} was successfully created.'), group_name: @group.name)
     else
       render "new"

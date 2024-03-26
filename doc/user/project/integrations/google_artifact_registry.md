@@ -32,7 +32,7 @@ Prerequisites:
 - You must have at least the Maintainer role for the GitLab project.
 - You must have the [permissions needed](https://cloud.google.com/iam/docs/granting-changing-revoking-access#required-permissions) to manage access to the Google Cloud project with the Artifact Registry repository.
 - A [workload identity federation](../../../integration/google_cloud_iam.md) (WLIF) pool and provider must be configured to authenticate to Google Cloud.
-- A [Google Artifact Registry repository](https://cloud.google.com/artifact-registry/docs/repositories) with the following configuration:
+- A [Google Artifact Registry repository](https://cloud.google.com/artifact-registry/docs/repositories) with the following configuration: 
   - [Docker](https://cloud.google.com/artifact-registry/docs/supported-formats) format.
   - [Standard](https://cloud.google.com/artifact-registry/docs/repositories/create-repos) mode. Other repository formats and modes are not supported.
 
@@ -72,7 +72,7 @@ You can use these environment variables to interact with the Artifact Registry, 
 
 | Variable | GitLab | Runner | Description |
 |-|-|-|-|
-| `GOOGLE_ARTIFACT_REGISTRY_PROJECT_ID` | 16.10 | 16.10 | The Google Cloud project ID where the Artifact Registry repository is located. |
+| `GOOGLE_ARTIFACT_REGISTRY_PROJECT_ID` | 16.10 | 16.10 | The Google Cloud project ID where the Artifact Registry repository is located. |   
 | `GOOGLE_ARTIFACT_REGISTRY_REPOSITORY_NAME` | 16.10  | 16.10 | The name of the connected Artifact Registry repository. |
 | `GOOGLE_ARTIFACT_REGISTRY_REPOSITORY_LOCATION` | 16.10  | 16.10 | The Google Cloud location of the connected Artifact Registry repository. |
 
@@ -165,26 +165,10 @@ pull-image:
     - docker pull $GOOGLE_ARTIFACT_REGISTRY_REPOSITORY_LOCATION-docker.pkg.dev/$GOOGLE_ARTIFACT_REGISTRY_PROJECT_ID/$GOOGLE_ARTIFACT_REGISTRY_REPOSITORY_NAME/app:v0.1.0
 ```
 
-#### Copy an image by using a CI/CD component
+### Copy an image from the GitLab Container Registry with Docker
 
-Google provides the [`upload-artifact-registry`](https://gitlab.com/explore/catalog/google-gitlab-components/artifact-registry) CI/CD component, which you can use to copy an image from the GitLab container registry to Artifact Registry.
-
-To use the `upload-artifact-registry` component, add the following to your `.gitlab-ci.yml`:
-
-```yaml
-include:
-  - component: gitlab.com/google-gitlab-components/artifact-registry/upload-artifact-registry@<VERSION>
-    inputs:
-      stage: deploy
-      source: $CI_REGISTRY_IMAGE:v0.1.0
-      target: $GOOGLE_ARTIFACT_REGISTRY_REPOSITORY_LOCATION-docker.pkg.dev/$GOOGLE_ARTIFACT_REGISTRY_PROJECT_ID/$GOOGLE_ARTIFACT_REGISTRY_REPOSITORY_NAME/app:v0.1.0
-```
-
-For details, see [the component documentation](https://gitlab.com/explore/catalog/google-gitlab-components/artifact-registry).
-
-Using the `upload-artifact-registry` component simplifies copying images to Artifact Registry and is the intended method for this integration. If you want to use Docker or Crane, see the following examples.
-
-#### Copy an image by using Docker
+The following example shows how to replicate an image from the GitLab Container Registry to the Google Artifact Registry.
+To do this, pull the image from GitLab, re-tag it, and then push to the Google Artifact Registry.
 
 In the following example, the `gcloud` CLI is used to set up the Docker authentication, as an alternative to the [standalone Docker credential helper](https://cloud.google.com/artifact-registry/docs/docker/authentication#standalone-helper).
 
@@ -207,7 +191,7 @@ copy-image:
     - docker push $TARGET_IMAGE
 ```
 
-#### Copy an image by using Crane
+### Copy an image from the GitLab Container Registry with crane
 
 ```yaml
 copy-image:

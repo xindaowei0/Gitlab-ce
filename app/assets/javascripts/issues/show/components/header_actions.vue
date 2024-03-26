@@ -99,7 +99,6 @@ export default {
     return {
       isReportAbuseDrawerOpen: false,
       isUserSignedIn: isLoggedIn(),
-      isDesktopDropdownVisible: false,
     };
   },
   apollo: {
@@ -203,9 +202,6 @@ export default {
       return shouldDisableShortcuts()
         ? description
         : sanitize(`${description} <kbd class="flat gl-ml-1" aria-hidden=true>${key}</kbd>`);
-    },
-    showDropdownTooltip() {
-      return !this.isDesktopDropdownVisible ? this.dropdownText : '';
     },
   },
   created() {
@@ -312,12 +308,6 @@ export default {
       this.$refs.issuableActionsDropdownMobile?.close();
       this.$refs.issuableActionsDropdownDesktop?.close();
     },
-    showDesktopDropdown() {
-      this.isDesktopDropdownVisible = true;
-    },
-    hideDesktopDropdown() {
-      this.isDesktopDropdownVisible = false;
-    },
   },
   TYPE_ISSUE,
 };
@@ -391,11 +381,10 @@ export default {
           <gl-dropdown-divider />
           <gl-disclosure-dropdown-item
             v-gl-modal="$options.deleteModalId"
+            variant="danger"
             @action="track('click_dropdown')"
           >
-            <template #list-item>
-              <span class="gl-text-red-500">{{ deleteButtonText }}</span>
-            </template>
+            <template #list-item>{{ deleteButtonText }}</template>
           </gl-disclosure-dropdown-item>
         </template>
         <gl-disclosure-dropdown-item
@@ -425,7 +414,7 @@ export default {
       v-if="hasDesktopDropdown"
       id="new-actions-header-dropdown"
       ref="issuableActionsDropdownDesktop"
-      v-gl-tooltip="showDropdownTooltip"
+      v-gl-tooltip.hover
       class="gl-display-none gl-md-display-inline-flex!"
       icon="ellipsis_v"
       category="tertiary"
@@ -437,8 +426,6 @@ export default {
       :auto-close="false"
       data-testid="desktop-dropdown"
       no-caret
-      @shown="showDesktopDropdown"
-      @hidden="hideDesktopDropdown"
     >
       <template v-if="showMovedSidebarOptions && !glFeatures.notificationsTodosButtons">
         <sidebar-subscriptions-widget
@@ -501,14 +488,11 @@ export default {
       <template v-if="canDestroyIssue">
         <gl-disclosure-dropdown-item
           v-gl-modal="$options.deleteModalId"
+          variant="danger"
           data-testid="delete-issue-button"
           @action="track('click_dropdown')"
         >
-          <template #list-item>
-            <span class="text-danger">
-              {{ deleteButtonText }}
-            </span>
-          </template>
+          <template #list-item>{{ deleteButtonText }}</template>
         </gl-disclosure-dropdown-item>
       </template>
     </gl-disclosure-dropdown>

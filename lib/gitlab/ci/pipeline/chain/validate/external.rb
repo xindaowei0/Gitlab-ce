@@ -72,7 +72,12 @@ module Gitlab
             end
 
             def validation_service_url
-              Gitlab::CurrentSettings.external_pipeline_validation_service_url || ENV['EXTERNAL_VALIDATION_SERVICE_URL']
+              if migration_enabled?
+                # After derisking, feature flag will be removed in favor of existing external_pipeline_validation_service_url setting
+                ENV['EXTERNAL_VALIDATION_SERVICE_RUNWAY_URL']
+              else
+                Gitlab::CurrentSettings.external_pipeline_validation_service_url || ENV['EXTERNAL_VALIDATION_SERVICE_URL']
+              end
             end
 
             def validation_service_token
@@ -117,7 +122,7 @@ module Gitlab
             end
 
             def build_validation_payload(build)
-              payload = {
+              {
                 name: build[:name],
                 stage: build[:stage],
                 image: build.dig(:options, :image, :name),
@@ -128,12 +133,6 @@ module Gitlab
                   build.dig(:options, :after_script)
                 ].flatten.compact
               }
-
-              if Feature.enabled?(:ci_send_tag_list_for_external_validation, project)
-                payload[:tag_list] = build[:tag_list]
-              end
-
-              payload
             end
 
             def service_names(build)
@@ -146,6 +145,10 @@ module Gitlab
 
             def stages_attributes
               command.yaml_processor_result.stages_attributes
+            end
+
+            def migration_enabled?
+              ENV['EXTERNAL_VALIDATION_SERVICE_RUNWAY_URL'].present? && Feature.enabled?(:external_pipeline_validation_migration, project, type: :gitlab_com_derisk)
             end
           end
         end

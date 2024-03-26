@@ -32,11 +32,11 @@ For more information about Cells, see also:
 
 See [Goals, Glossary and Requirements](goals.md).
 
-## Workstreams
+## Work streams
 
 We can't ship the entire Cells architecture in one go - it is too large.
-Instead, we are defining key workstreams required by the project.
-For each workstream, we need to define the effort necessary to make features compliant with Cell 1.0, Cell 1.5, and Cell 2.0, respectively.
+Instead, we are defining key work streams required by the project.
+For each work stream, we need to define the effort necessary to make features compliant with Cell 1.0, Cell 1.5, and Cell 2.0, respectively.
 
 It is expected that some objectives will not be completed for General Availability (GA), but will be enough to run Cells in production.
 
@@ -247,6 +247,54 @@ Expectations:
 
 - We can [migrate](#5-migration) existing Organizations onto new Cells.
 
+## Iteration plan
+
+The delivered iterations will focus on solving particular steps of a given key work stream.
+It is expected that initial iterations will be rather slow, because they require substantially more changes to prepare the codebase for data split.
+
+### [Iteration 1](https://gitlab.com/groups/gitlab-org/-/epics/9667) (FY24Q1)
+
+- Data access layer: Initial Admin Area settings are shared across cluster.
+- Workflow: Allow to share cluster-wide data with database-level data access layer.
+
+### [Iteration 2](https://gitlab.com/groups/gitlab-org/-/epics/9813) (FY24Q2-FY24Q3)
+
+- Workflow: User accounts are shared across cluster.
+- Workflow: User can create Group.
+
+### [Iteration 3](https://gitlab.com/groups/gitlab-org/-/epics/10997) (FY24Q4-FY25Q1)
+
+- Workflow: User can create Project.
+- Routing: Technology.
+- Routing: Cell discovery.
+
+### [Iteration 4](https://gitlab.com/groups/gitlab-org/-/epics/10998) (FY25Q1-FY25Q2)
+
+- Workflow: User can create Organization on Cell 2.
+
+### Iteration 5..N - starting FY25Q3
+
+- Data access layer: Cluster-unique identifiers.
+- Data access layer: Evaluate the efficiency of database-level access vs. API-oriented access layer.
+- Data access layer: Data access layer.
+- Routing: User can use single domain to interact with many Cells.
+- Cell deployment: Extend GitLab Dedicated to support GCP.
+- Workflow: User can create Project with a README file.
+- Workflow: User can push to Git repository.
+- Workflow: User can run CI pipeline.
+- Workflow: Instance-wide settings are shared across cluster.
+- Workflow: User can change profile avatar that is shared in cluster.
+- Workflow: User can create issue.
+- Workflow: User can create merge request, and merge it after it is green.
+- Workflow: User can manage Group and Project members.
+- Workflow: User can manage instance-wide runners.
+- Workflow: User is part of Organization and can only see information from the Organization.
+- Routing: Router endpoints classification.
+- Routing: GraphQL and other ambiguous endpoints.
+- Data access layer: Allow to share cluster-wide data with database-level data access layer.
+- Data access layer: Cluster-wide deletions.
+- Data access layer: Database migrations.
+
 ## Technical proposals
 
 The Cells architecture has long lasting implications to data processing, location, scalability and the GitLab architecture.
@@ -365,11 +413,8 @@ Cluster-wide features are strongly discouraged because:
 - They might require implementation of non-trivial [data aggregation](goals.md#aggregation-of-cluster-wide-data) that reduces resilience to [single node failure](goals.md#high-resilience-to-a-single-cell-failure).
 - They are harder to build due to the need of being able to run [mixed deployments](goals.md#cells-running-in-mixed-deployments). Cluster-wide features need to take this into account.
 - They might affect our ability to provide an [on-premise like experience on GitLab.com](goals.md#on-premise-like-experience).
-- Some features that are expected to be cluster-wide might in fact be better implemented using aggregation techniques that use trusted intra-cluster communication using the same user identity.
-  For example, user Profile is shared across the cluster.
-- The Cells architecture limits what services can be considered cluster-wide.
-  Services that might initially be cluster-wide are still expected to be split in the future to achieve full service isolation.
-  No feature should be built to depend on such a service (like Elasticsearch).
+- Some features that are expected to be cluster-wide might in fact be better implemented using federation techniques that use trusted intra-cluster communication using the same user identity. User Profile is shared across the cluster.
+- The Cells architecture limits what services can be considered cluster-wide. Services that might initially be cluster-wide are still expected to be split in the future to achieve full service isolation. No feature should be built to depend on such a service (like Elasticsearch).
 
 ### Will Cells use the [reference architecture for 50,000 users](../../../administration/reference_architectures/50k_users.md)?
 

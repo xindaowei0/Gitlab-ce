@@ -694,19 +694,9 @@ RSpec.describe User, feature_category: :user_profile do
     end
 
     context 'when creating user' do
-      let(:username) { 'test' }
       let(:user) { build(:user, username: username) }
 
       include_examples 'username validations'
-
-      context 'when created without an organization' do
-        let!(:default_organization) { create(:organization, :default) }
-        let(:user) { create(:user) }
-
-        it 'is assigned to the default organization' do
-          expect(user.organizations).to contain_exactly(Organizations::Organization.default_organization)
-        end
-      end
     end
 
     context 'when updating user' do
@@ -3570,7 +3560,7 @@ RSpec.describe User, feature_category: :user_profile do
     end
 
     it 'prioritizes sorting of matches that start with the query' do
-      expect(described_class.gfm_autocomplete_search('uSeR')).to eq([user_2, user_1])
+      expect(described_class.gfm_autocomplete_search('user')).to eq([user_2, user_1])
     end
 
     it 'falls back to sorting by username' do
@@ -4878,46 +4868,6 @@ RSpec.describe User, feature_category: :user_profile do
     subject { user.membership_groups }
 
     specify { is_expected.to contain_exactly(parent_group, child_group) }
-  end
-
-  describe '#first_group_paths' do
-    subject { user.first_group_paths }
-
-    context 'with less than max allowed direct group memberships' do
-      let_it_be(:user) { create(:user) }
-      let(:expected_group_paths) { [] }
-
-      before do
-        3.times do
-          create(:group).tap do |new_group|
-            new_group.add_member(user, Gitlab::Access::GUEST)
-            expected_group_paths.push(new_group.full_path)
-          end
-        end
-      end
-
-      it 'returns sorted list of group paths' do
-        expect(subject).to eq(expected_group_paths.sort!)
-      end
-    end
-
-    context 'with more than max allowed direct group memberships' do
-      let_it_be(:user) { create(:user) }
-
-      before do
-        stub_const("#{described_class}::FIRST_GROUP_PATHS_LIMIT", 4)
-
-        5.times do
-          create(:group).tap do |new_group|
-            new_group.add_member(user, Gitlab::Access::GUEST)
-          end
-        end
-      end
-
-      it 'returns nil' do
-        expect(subject).to be_nil
-      end
-    end
   end
 
   describe '#authorizations_for_projects' do
@@ -7171,30 +7121,6 @@ RSpec.describe User, feature_category: :user_profile do
       let(:password) { user.password }
 
       it { is_expected.to eq(false) }
-    end
-
-    context 'using a correct password' do
-      let(:user) { create(:user) }
-      let(:password) { user.password }
-
-      it { is_expected.to eq(true) }
-
-      context 'when password authentication is disabled' do
-        before do
-          stub_application_setting(password_authentication_enabled_for_web: false)
-          stub_application_setting(password_authentication_enabled_for_git: false)
-        end
-
-        it { is_expected.to eq(false) }
-      end
-
-      context 'when user with LDAP identity' do
-        before do
-          create(:identity, provider: 'ldapmain', user: user)
-        end
-
-        it { is_expected.to eq(false) }
-      end
     end
 
     context 'using a wrong password' do

@@ -246,13 +246,7 @@ module Gitlab
         end
 
         def idempotency_string
-          "#{worker_class_name}:#{idempotency_arguments}"
-        end
-
-        def idempotency_arguments
-          args = worker_klass.try(:idempotency_arguments, arguments) || arguments
-
-          Sidekiq.dump_json(args)
+          "#{worker_class_name}:#{Sidekiq.dump_json(arguments)}"
         end
 
         def existing_wal_locations

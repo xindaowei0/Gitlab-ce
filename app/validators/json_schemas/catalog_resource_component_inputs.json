@@ -10,10 +10,9 @@
       "patternProperties": {
         "default": {
           "type": [
-            "array",
-            "boolean",
+            "string",
             "integer",
-            "string"
+            "boolean"
           ]
         },
         "regex": {

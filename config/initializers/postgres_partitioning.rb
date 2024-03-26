@@ -15,8 +15,7 @@ Gitlab::Database::Partitioning.register_models(
     Users::ProjectVisit,
     Users::GroupVisit,
     Ci::Catalog::Resources::SyncEvent,
-    Ci::Catalog::Resources::Components::Usage,
-    Ci::BuildName
+    Ci::Catalog::Resources::Components::Usage
   ])
 
 if Gitlab.ee?

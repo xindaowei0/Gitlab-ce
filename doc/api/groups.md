@@ -331,11 +331,13 @@ Parameters:
 | `with_custom_attributes`               | boolean        | no       | Include [custom attributes](custom_attributes.md) in response (administrators only) |
 | `with_security_reports`                | boolean    | no       | Return only projects that have security reports artifacts present in any of their builds. This means "projects with security reports enabled". Default is `false`. Ultimate only. |
 
-**Footnotes:**
-
-1. Orders the results by a similarity score calculated from the `search` URL parameter.
-   When you use `order_by=similarity`, the `sort` parameter is ignored.
-   When the `search` parameter is not provided, the API returns the projects ordered by `name`.
+<html>
+<small>Footnotes:
+  <ol>
+    <li>Order by similarity: Orders the results by a similarity score calculated from the provided <code>search</code> URL parameter. When using <code>order_by=similarity</code>, the <code>sort</code> parameter is ignored. When the <code>search</code> parameter is not provided, the API returns the projects ordered by <code>name</code>.</li>
+  </ol>
+</small>
+</html>
 
 Example response:
 
@@ -1440,11 +1442,8 @@ DETAILS:
 ### Create Service Account User
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/407775) in GitLab 16.1.
-> - Ability to specify a username or name was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/144841) in GitLab 16.10.
 
 Creates a service account user. You can specify username and name. If you do not specify these attributes, the default name is `Service account user` and the username is automatically generated.
-
-This API endpoint works on top-level groups only. It does not work on subgroups.
 
 ```plaintext
 POST /groups/:id/service_accounts
@@ -1479,8 +1478,6 @@ Example response:
 POST /groups/:id/service_accounts/:user_id/personal_access_tokens
 ```
 
-This API endpoint works on top-level groups only. It does not work on subgroups.
-
 ```shell
 curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/35/service_accounts/71/personal_access_tokens" --data "scopes[]=api" --data "name=service_accounts_token"
 ```
@@ -1513,8 +1510,6 @@ Example response:
 ```plaintext
 POST /groups/:id/service_accounts/:user_id/personal_access_tokens/:token_id/rotate
 ```
-
-This API endpoint works on top-level groups only. It does not work on subgroups.
 
 ```shell
 curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/35/service_accounts/71/personal_access_tokens/6/rotate"
@@ -2087,7 +2082,7 @@ POST /groups/:id/push_rule
 | `file_name_regex`                             | string         | no       | Filenames matching the regular expression provided in this attribute are **not** allowed, for example, `(jar|exe)$` |
 | `max_file_size`                               | integer        | no       | Maximum file size (MB) allowed |
 | `commit_committer_check`                      | boolean        | no       | Only commits pushed using verified emails are allowed |
-| `reject_unsigned_commits`                     | boolean        | no       | Only signed commits are allowed |
+| `reject_unsigned_commits`                     | boolean        | no       | Only commits signed through GPG are allowed |
 
 <!-- markdownlint-enable MD056 -->
 
@@ -2140,7 +2135,7 @@ PUT /groups/:id/push_rule
 | `file_name_regex`                             | string         | no       | Filenames matching the regular expression provided in this attribute are **not** allowed, for example, `(jar|exe)$` |
 | `max_file_size`                               | integer        | no       | Maximum file size (MB) allowed |
 | `commit_committer_check`                      | boolean        | no       | Only commits pushed using verified emails are allowed |
-| `reject_unsigned_commits`                     | boolean        | no       | Only signed commits are allowed |
+| `reject_unsigned_commits`                     | boolean        | no       | Only commits signed through GPG are allowed |
 
 <!-- markdownlint-enable MD056 -->
 

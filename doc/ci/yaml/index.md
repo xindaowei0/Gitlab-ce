@@ -824,7 +824,7 @@ Use the interpolation format `$[[ input.input-id ]]` to reference the values out
 Inputs are evaluated and interpolated when the configuration is fetched during pipeline creation, but before the
 configuration is merged with the contents of the `.gitlab-ci.yml` file.
 
-**Keyword type**: Header keyword. `spec` must be declared at the top of the configuration file,
+**Keyword type**: Header keyword. `specs` must be declared at the top of the configuration file,
 in a header section.
 
 **Possible inputs**: A hash of strings representing the expected inputs.
@@ -864,7 +864,7 @@ Inputs are mandatory when included, unless you set a default value with `spec:in
 
 Use `default: ''` to have no default value.
 
-**Keyword type**: Header keyword. `spec` must be declared at the top of the configuration file,
+**Keyword type**: Header keyword. `specs` must be declared at the top of the configuration file,
 in a header section.
 
 **Possible inputs**: A string representing the default value, or `''`.
@@ -906,7 +906,7 @@ Use `description` to give a description to a specific input. The description doe
 not affect the behavior of the input and is only used to help users of the file
 understand the input.
 
-**Keyword type**: Header keyword. `spec` must be declared at the top of the configuration file,
+**Keyword type**: Header keyword. `specs` must be declared at the top of the configuration file,
 in a header section.
 
 **Possible inputs**: A string representing the description.
@@ -930,7 +930,7 @@ spec:
 Inputs can use `options` to specify a list of allowed values for an input.
 The limit is 50 options per input.
 
-**Keyword type**: Header keyword. `spec` must be declared at the top of the configuration file,
+**Keyword type**: Header keyword. `specs` must be declared at the top of the configuration file,
 in a header section.
 
 **Possible inputs**: An array of input options.
@@ -968,7 +968,7 @@ In this example:
 
 Use `spec:inputs:regex` to specify a regular expression that the input must match.
 
-**Keyword type**: Header keyword. `spec` must be declared at the top of the configuration file,
+**Keyword type**: Header keyword. `specs` must be declared at the top of the configuration file,
 in a header section.
 
 **Possible inputs**: Must be a regular expression that starts and ends with the `/` character.
@@ -998,7 +998,7 @@ An input of `v1.A.B` does not match the regular expression and fails validation.
 By default, inputs expect strings. Use `spec:inputs:type` to set a different required
 type for inputs.
 
-**Keyword type**: Header keyword. `spec` must be declared at the top of the configuration file,
+**Keyword type**: Header keyword. `specs` must be declared at the top of the configuration file,
 in a header section.
 
 **Possible inputs**: Can be one of:
@@ -1424,10 +1424,6 @@ job:
 > - [Updated](https://gitlab.com/gitlab-org/gitlab/-/issues/322454) in GitLab 15.10. Artifacts created with `artifacts:public` before 15.10 are not guaranteed to remain private after this update.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/294503) in GitLab 16.7. Feature flag `non_public_artifacts` removed.
 
-NOTE:
-`artifacts:public` is now superceded by [`artifacts:access`](#artifactsaccess) which
-has more options.
-
 Use `artifacts:public` to determine whether the job artifacts should be
 publicly available.
 
@@ -1450,31 +1446,6 @@ pipelines for anonymous, guest, and reporter users, set `artifacts:public` to `f
 job:
   artifacts:
     public: false
-```
-
-### `artifacts:access`
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/145206) in GitLab 16.10.
-
-Use `artifacts:access` to determine who can access the job artifacts.
-
-You cannot use [`artifacts:public`](#artifactspublic) and `artifacts:access` in the same job.
-
-**Keyword type**: Job keyword. You can use it only as part of a job.
-
-**Possible inputs**:
-
-- `all` (default): Artifacts in public pipelines are available for download by anyone, including anonymous,
-  guest, and reporter users.
-- `developer`: Artifacts are only available for download by users with the Developer role or higher.
-- `none`: Artifacts are not available for download by anyone.
-
-**Example of `artifacts:access`**:
-
-```yaml
-job:
-  artifacts:
-    access: 'developer'
 ```
 
 #### `artifacts:reports`
@@ -2497,7 +2468,7 @@ before cloning the Git repository and any submodules.
 You can use it for example to:
 
 - Adjust the [Git configuration](../jobs/index.md#get_sources-job-section-fails-because-of-an-http2-problem).
-- Export [tracing variables](../../topics/git/troubleshooting_git.md#debug-git-with-traces).
+- Export [tracing variables](../../topics/git/useful_git_commands.md).
 
 **Possible inputs**: An array including:
 
@@ -4348,20 +4319,20 @@ build-prod:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   script: echo "Default branch, so building prod version..."
 
-tests:
+specs:
   stage: test
   needs: ['build-dev']
   rules:
     - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
       needs: ['build-prod']
     - when: on_success # Run the job in other cases
-  script: echo "Running tests for dev by default, or prod when default branch..."
+  script: echo "Running dev specs by default, or prod specs when default branch..."
 ```
 
 In this example:
 
-- If the pipeline runs on a branch that is not the default branch, the `tests` job needs the `build-dev` job (default behavior).
-- If the pipeline runs on the default branch, and therefore the rule matches the condition, the `tests` job needs the `build-prod` job instead.
+- If the pipeline runs on a branch that is not the default branch, the `specs` job needs the `build-dev` job (default behavior).
+- If the pipeline runs on the default branch, and therefore the rule matches the condition, the `specs` job needs the `build-prod` job instead.
 
 **Additional details**:
 
@@ -5513,6 +5484,9 @@ You can use `only` and `except` to control when to add jobs to pipelines.
 - Use `only` to define when a job runs.
 - Use `except` to define when a job **does not** run.
 
+See [specify when jobs run with `only` and `except`](../jobs/job_control.md#specify-when-jobs-run-with-only-and-except)
+for more details and examples.
+
 #### `only:refs` / `except:refs`
 
 NOTE:
@@ -5529,7 +5503,8 @@ pipeline based on branch names or pipeline types.
 **Possible inputs**: An array including any number of:
 
 - Branch names, for example `main` or `my-feature-branch`.
-- Regular expressions that match against branch names, for example `/^feature-.*/`.
+- [Regular expressions](../jobs/job_control.md#only--except-regex-syntax)
+  that match against branch names, for example `/^feature-.*/`.
 - The following keywords:
 
   | **Value**                | **Description** |
@@ -5631,6 +5606,10 @@ deploy:
       - $STAGING
 ```
 
+**Related topics**:
+
+- [`only:variables` and `except:variables` examples](../jobs/job_control.md#only-variables--except-variables-examples).
+
 #### `only:changes` / `except:changes`
 
 `only:variables` and `except:variables`
@@ -5648,7 +5627,7 @@ Use `changes` in pipelines with the following refs:
 
 - `branches`
 - `external_pull_requests`
-- `merge_requests`
+- `merge_requests` (see additional details about [using `only:changes` with merge request pipelines](../jobs/job_control.md#use-onlychanges-with-merge-request-pipelines))
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
@@ -5692,6 +5671,9 @@ docker build:
 
 **Related topics**:
 
+- [`only: changes` and `except: changes` examples](../jobs/job_control.md#onlychanges--exceptchanges-examples).
+- If you use `changes` with [only allow merge requests to be merged if the pipeline succeeds](../../user/project/merge_requests/merge_when_pipeline_succeeds.md#require-a-successful-pipeline-for-merge),
+  you should [also use `only:merge_requests`](../jobs/job_control.md#use-onlychanges-with-merge-request-pipelines).
 - [Jobs or pipelines can run unexpectedly when using `only: changes`](../jobs/job_troubleshooting.md#jobs-or-pipelines-run-unexpectedly-when-using-changes).
 
 #### `only:kubernetes` / `except:kubernetes`

@@ -28,7 +28,7 @@ export default {
     unassigned: __('Unassigned'),
     assignee: __('Assignee'),
     assignees: __('Assignees'),
-    assignTo: __('Select assignees'),
+    assignTo: __('Assign to'),
   },
   components: {
     SidebarEditableItem,

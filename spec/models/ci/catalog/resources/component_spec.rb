@@ -41,11 +41,9 @@ RSpec.describe Ci::Catalog::Resources::Component, type: :model, feature_category
             default: 'test'
           },
           tags: {
-            type: 'array',
-            default: ['tag1']
+            type: 'array'
           }
         }
-
         expect(component).to be_valid
       end
     end
@@ -60,19 +58,6 @@ RSpec.describe Ci::Catalog::Resources::Component, type: :model, feature_category
             'Inputs must be a valid json schema'
           )
         end
-      end
-    end
-
-    describe '#include_path' do
-      let(:component) { create(:ci_catalog_resource_component) }
-
-      it 'generates the correct include path' do
-        expected_path = "#{Settings.gitlab_ci['component_fqdn']}/" \
-                        "#{component.project.full_path}/" \
-                        "#{component.name}@" \
-                        "#{component.version.version}"
-
-        expect(component.include_path).to eq(expected_path)
       end
     end
   end

@@ -124,8 +124,7 @@ module Types
 
       field :can_play_job, GraphQL::Types::Boolean,
             null: false, resolver_method: :can_play_job?,
-            description: 'Indicates whether the current user can play the job.',
-            calls_gitaly: true
+            description: 'Indicates whether the current user can play the job.'
 
       field :failure_message, GraphQL::Types::String, null: true,
                                                      description: 'Message on why the job failed.'
@@ -161,7 +160,9 @@ module Types
       end
 
       def artifacts
-        object.job_artifacts if object.is_a?(::Ci::Build)
+        if object.is_a?(::Ci::Build)
+          object.job_artifacts
+        end
       end
 
       def trace

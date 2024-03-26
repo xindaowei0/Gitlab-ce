@@ -631,6 +631,7 @@
   - "scripts/glfm/**/*"
   - "scripts/lib/glfm/**/*"
 
+# Certain components require the base e2e GDK image to be rebuilt if they change
 .gdk-component-patterns: &gdk-component-patterns
   - qa/gdk/**/*
   - Gemfile.lock
@@ -941,12 +942,21 @@
       changes:
         - qa/gdk/Dockerfile.gdk
 
+# We use a multi-stage image to:
+# - (re)build the first stage in master pipelines (including scheduled pipelines), and
+# - build the final stage in code-change pipelines (including MRs), and scheduled pipelines
 # This has to match ".qa:rules:e2e:test-on-gdk" otherwise there won't be an image available to run GDK in the test jobs.
 # Unfortunately, we can't just include ".qa:rules:e2e:test-on-gdk" because some of the conditions are manual
 # Since the smoke test job is not allowed to fail, the `build-gdk-image` job is also not allowed to fail.
 # It's better to fail early and avoid wasting resources running test jobs that would just fail anyway.
 .build-images:rules:build-gdk-image:
   rules:
+    # Allows to force rebuild base image in case something goes wrong and this had to be disabled
+    - if: '$QA_RUN_TESTS_ON_GDK !~ /true|yes|1/i'
+      when: manual
+      allow_failure: true
+      variables:
+        BUILD_GDK_BASE: "true"
     - !reference [".qa:rules:package-and-test-never-run", rules]
     - <<: *if-default-branch-schedule-nightly  # already executed in the 2-hourly schedule
       when: never
@@ -985,7 +995,27 @@
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
     - if: '$ENABLE_BUILD_ASSETS_IMAGE == "true"'
-    - !reference [".frontend:rules:assets-shared", rules]
+    - <<: *if-merge-request-targeting-stable-branch
+      changes: *setup-test-env-patterns
+    - <<: *if-ruby-branch
+    - <<: *if-merge-request-labels-run-review-app
+    - <<: *if-auto-deploy-branches
+    - <<: *if-default-refs
+      changes: *ci-build-images-patterns
+    - <<: *if-default-refs
+      changes: *code-qa-patterns
+    # Rules to support .qa:rules:package-and-test
+    - <<: *if-default-branch-schedule-nightly
+    - <<: *if-merge-request
+      changes: *dependency-patterns
+    - <<: *if-merge-request-labels-run-all-e2e
+    - <<: *if-merge-request
+      changes: *feature-flag-development-config-patterns
+    - <<: *if-merge-request
+      changes: *nodejs-patterns
+    - <<: *if-merge-request
+      changes: *ci-qa-patterns
+    - <<: *if-force-ci
 
 .build-images:rules:build-assets-image-as-if-foss:
   rules:
@@ -1192,29 +1222,6 @@
     - <<: *if-merge-request-labels-run-all-jest
       when: never
 
-.frontend:rules:assets-shared:
-  rules:
-    - <<: *if-auto-deploy-branches
-    - <<: *if-ruby-branch
-    - <<: *if-force-ci
-    # Rules to support .qa:rules:package-and-test
-    - <<: *if-default-branch-schedule-nightly
-    - <<: *if-merge-request-labels-run-all-e2e
-    - <<: *if-merge-request-labels-run-review-app
-    - <<: *if-merge-request-targeting-stable-branch
-      changes: *setup-test-env-patterns
-    - <<: *if-default-refs
-      changes: *ci-build-images-patterns
-    - <<: *if-default-refs
-      changes: *workhorse-patterns
-    # TODO: Below are broad so we only want to run if it's approved if it's MR
-    # - <<: *if-merge-request-not-approved
-    #   when: never
-    - <<: *if-merge-request
-      changes: *dependency-patterns
-    - <<: *if-default-refs
-      changes: *code-qa-patterns
-
 .frontend:rules:compile-production-assets:
   rules:
     - <<: *if-not-canonical-namespace
@@ -1222,7 +1229,23 @@
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
     - if: '$ENABLE_COMPILE_PRODUCTION_ASSETS == "true"'
-    - !reference [".frontend:rules:assets-shared", rules]
+    - <<: *if-merge-request-targeting-stable-branch
+      changes: *setup-test-env-patterns
+    - <<: *if-merge-request-labels-run-review-app
+    - <<: *if-auto-deploy-branches
+    - <<: *if-ruby-branch
+    - <<: *if-default-refs
+      changes: *ci-build-images-patterns
+    - <<: *if-default-refs
+      changes: *code-qa-patterns
+    - <<: *if-default-refs
+      changes: *workhorse-patterns
+    # Rules to support .qa:rules:package-and-test
+    - <<: *if-default-branch-schedule-nightly
+    - <<: *if-merge-request-labels-run-all-e2e
+    - <<: *if-merge-request
+      changes: *dependency-patterns
+    - <<: *if-force-ci
 
 .frontend:rules:compile-production-assets-as-if-foss:
   rules:
@@ -1697,7 +1720,7 @@
 
 .qa:rules:e2e:test-on-gdk:
   rules:
-    - if: '$QA_RUN_TESTS_ON_GDK =~ /false|no|0/i'
+    - if: '$QA_RUN_TESTS_ON_GDK !~ /true|yes|1/i'
       when: never
     - <<: *if-default-branch-schedule-nightly  # already executed in the 2-hourly schedule
       when: never
@@ -1707,7 +1730,7 @@
 .qa:rules:e2e:test-on-cng:
   rules:
     - !reference [".qa:rules:package-and-test-never-run", rules]
-    - <<: [*if-dot-com-gitlab-org-schedule, *qa-e2e-test-schedule-variables]
+    - <<: [*if-default-branch-schedule-nightly, *qa-e2e-test-schedule-variables]
     - <<: *if-merge-request
       changes: *qa-patterns
 
@@ -2753,14 +2776,6 @@
 .setup:rules:verify-default-ruby:
   rules:
     - <<: *if-merge-request-labels-run-in-ruby
-
-.setup:rules:set-pipeline-name:
-  rules:
-    - <<: *if-not-merge-request # This is only designed to run in a merge request
-      when: never
-    - if: '$PROJECT_TOKEN_FOR_CI_SCRIPTS_API_USAGE == null'
-      when: never
-    - <<: *if-merge-request
 
 .setup:rules:verify-tests-yml:
   rules:

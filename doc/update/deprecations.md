@@ -1241,33 +1241,6 @@ set `AUTO_DEVOPS_BUILD_IMAGE_CNB_BUILDER` to `heroku/builder:20`.
 
 <div class="deprecation breaking-change" data-milestone="17.0">
 
-### Hosted Runners on Linux operating system upgrade
-
-<div class="deprecation-notes">
-- Announced in GitLab <span class="milestone">16.10</span>
-- Removal in GitLab <span class="milestone">17.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/ci-cd/shared-runners/infrastructure/-/issues/60).
-</div>
-
-With GitLab 17.0 we're upgrading the container-optimized operating system ([COS](https://cloud.google.com/container-optimized-os/docs))
-of the ephemeral VMs used to execute jobs for [Hosted Runners on Linux](https://docs.gitlab.com/ee/ci/runners/saas/linux_saas_runner.html).
-The COS upgrade includes a Docker Engine upgrade from Version 19.03.15 to Version 23.0.5, which introduced
-a known compatibility issue.
-
-GitLab CI/CD jobs [using Docker-in-Docker-based jobs](https://docs.gitlab.com/ee/ci/docker/using_docker_build.html#use-docker-in-docker)
-with a Docker-in-Docker service version prior to 20.10 and GitLab CI/CD jobs [using Kaniko to build container images](https://docs.gitlab.com/ee/ci/docker/using_kaniko.html)
-with a Kaniko service version older than `v1.9.0` will start failing.
-
-To fix these issues, an update of service version in `.gitlab-ci.yml` is required.
-
-Both issues, including a detailed explanation of how they affect jobs and how to fix
-the issue, are described
-[in the announcement blog post](https://about.gitlab.com/blog/2023/10/04/updating-the-os-version-of-saas-runners-on-linux/).
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="17.0">
-
 ### Internal container registry API tag deletion endpoint
 
 <div class="deprecation-notes">
@@ -2079,6 +2052,54 @@ removed in 17.0.
 
 <div class="deprecation breaking-change" data-milestone="17.0">
 
+### `Gitlab['omnibus_gitconfig']` configuration item is deprecated
+
+<div class="deprecation-notes">
+- Announced in GitLab <span class="milestone">16.10</span>
+- Removal in GitLab <span class="milestone">17.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitaly/-/issues/5132).
+</div>
+
+The `omnibus_gitconfig['system']` configuration item has been deprecated. If you use
+`omnibus_gitconfig['system']` to set custom Git configuration for Gitaly, you must configure Git
+directly through Gitaly configuration under `gitaly[:configuration][:git][:config]` before upgrading to GitLab 17.0.
+
+For example:
+
+```ruby
+  gitaly[:configuration][:git][:config] = [
+    {
+      key: 'fetch.fsckObjects',
+      value: 'true',
+    },
+    # ...
+  ]
+```
+
+The format of the configuration keys must match what is passed to `git` through the CLI flag `git -c <configuration>`.
+
+If you have trouble converting the existing keys to the expected format, see the existing keys in the correct format in
+the Linux package-generated configuration file of Gitaly. By default, the configuration file is located at
+`/var/opt/gitlab/gitaly/config.toml`.
+
+The following configuration options that are managed by Gitaly should be removed. These keys do not need to be migrated
+to Gitaly:
+
+- `pack.threads=1`
+- `receive.advertisePushOptions=true`
+- `receive.fsckObjects=true`
+- `repack.writeBitmaps=true`
+- `transfer.hideRefs=^refs/tmp/`
+- `transfer.hideRefs=^refs/keep-around/`
+- `transfer.hideRefs=^refs/remotes/`
+- `core.alternateRefsCommand="exit 0 #"`
+- `core.fsyncObjectFiles=true`
+- `fetch.writeCommitGraph=true`
+
+</div>
+
+<div class="deprecation breaking-change" data-milestone="17.0">
+
 ### `after_script` keyword will run for cancelled jobs
 
 <div class="deprecation-notes">
@@ -2136,54 +2157,6 @@ Multiple DORA metrics can now be queried simultaneously using a new metrics fiel
 GitLab users can use the `omniauth-azure-oauth2` gem to authenticate with GitLab. In 17.0, this gem will be replaced with the `omniauth_openid_connect` gem. The new gem contains all of the same features as the old gem, but also has upstream maintenance and is better for security and centralized maintenance.
 
 This change requires that users re-connect to the OAuth2 provider at time of migration. To avoid disruption, [add `omniauth_openid_connect` as a new provider](https://docs.gitlab.com/ee/administration/auth/oidc.html#configure-multiple-openid-connect-providers) any time before 17.0. Users will see a new login button and have to manually reconnect their credentials. If you do not implement the `omniauth_openid_connect` gem before 17.0, users will no longer be able to sign in using the Azure login button, and will have to sign in using their username and password, until the correct gem is implemented by the administrator.
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="17.0">
-
-### `omnibus_gitconfig` configuration item is deprecated
-
-<div class="deprecation-notes">
-- Announced in GitLab <span class="milestone">16.10</span>
-- Removal in GitLab <span class="milestone">17.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitaly/-/issues/5132).
-</div>
-
-The `omnibus_gitconfig['system']` configuration item has been deprecated. If you use
-`omnibus_gitconfig['system']` to set custom Git configuration for Gitaly, you must configure Git
-directly through Gitaly configuration under `gitaly[:configuration][:git][:config]` before upgrading to GitLab 17.0.
-
-For example:
-
-```ruby
-  gitaly[:configuration][:git][:config] = [
-    {
-      key: 'fetch.fsckObjects',
-      value: 'true',
-    },
-    # ...
-  ]
-```
-
-The format of the configuration keys must match what is passed to `git` through the CLI flag `git -c <configuration>`.
-
-If you have trouble converting the existing keys to the expected format, see the existing keys in the correct format in
-the Linux package-generated configuration file of Gitaly. By default, the configuration file is located at
-`/var/opt/gitlab/gitaly/config.toml`.
-
-The following configuration options that are managed by Gitaly should be removed. These keys do not need to be migrated
-to Gitaly:
-
-- `pack.threads=1`
-- `receive.advertisePushOptions=true`
-- `receive.fsckObjects=true`
-- `repack.writeBitmaps=true`
-- `transfer.hideRefs=^refs/tmp/`
-- `transfer.hideRefs=^refs/keep-around/`
-- `transfer.hideRefs=^refs/remotes/`
-- `core.alternateRefsCommand="exit 0 #"`
-- `core.fsyncObjectFiles=true`
-- `fetch.writeCommitGraph=true`
 
 </div>
 
@@ -5360,7 +5333,7 @@ testing coverage results in merge requests.
 - To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/346540).
 </div>
 
-Tracing in GitLab is an integration with Jaeger, an open-source end-to-end distributed tracing system. GitLab users can go to their Jaeger instance to gain insight into the performance of a deployed application, tracking each function or microservice that handles a given request. Tracing in GitLab is deprecated in GitLab 14.7, and scheduled for removal in 15.0. To track work on a possible replacement, see the issue for [Opstrace integration with GitLab](https://gitlab.com/groups/gitlab-org/-/epics/6976).
+Tracing in GitLab is an integration with Jaeger, an open-source end-to-end distributed tracing system. GitLab users can navigate to their Jaeger instance to gain insight into the performance of a deployed application, tracking each function or microservice that handles a given request. Tracing in GitLab is deprecated in GitLab 14.7, and scheduled for removal in 15.0. To track work on a possible replacement, see the issue for [Opstrace integration with GitLab](https://gitlab.com/groups/gitlab-org/-/epics/6976).
 
 </div>
 

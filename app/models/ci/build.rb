@@ -61,16 +61,7 @@ module Ci
     # before we delete builds. By doing this, the relation should be empty and not fire any
     # DELETE queries when the Ci::Build is destroyed. The next step is to remove `dependent: :destroy`.
     # Details: https://gitlab.com/gitlab-org/gitlab/-/issues/24644#note_689472685
-    # rubocop:disable Cop/ActiveRecordDependent -- See above
-    has_many :job_artifacts,
-      ->(build) { in_partition(build) },
-      class_name: 'Ci::JobArtifact',
-      foreign_key: :job_id,
-      partition_foreign_key: :partition_id,
-      dependent: :destroy,
-      inverse_of: :job
-    # rubocop:enable Cop/ActiveRecordDependent
-
+    has_many :job_artifacts, class_name: 'Ci::JobArtifact', foreign_key: :job_id, dependent: :destroy, inverse_of: :job # rubocop:disable Cop/ActiveRecordDependent
     has_many :job_variables, class_name: 'Ci::JobVariable', foreign_key: :job_id, inverse_of: :job
     has_many :job_annotations,
       ->(build) { in_partition(build) },
@@ -82,12 +73,8 @@ module Ci
 
     has_many :pages_deployments, foreign_key: :ci_build_id, inverse_of: :ci_build
 
-    Ci::JobArtifact.file_types.each_key do |key|
-      has_one :"job_artifacts_#{key}", ->(build) { in_partition(build).with_file_types([key]) },
-        class_name: 'Ci::JobArtifact',
-        foreign_key: :job_id,
-        partition_foreign_key: :partition_id,
-        inverse_of: :job
+    Ci::JobArtifact.file_types.each do |key, value|
+      has_one :"job_artifacts_#{key}", -> { where(file_type: value) }, class_name: 'Ci::JobArtifact', foreign_key: :job_id, inverse_of: :job
     end
 
     has_one :runner_manager_build,
@@ -739,24 +726,12 @@ module Ci
       job_artifacts_archive.public_access?
     end
 
-    def artifacts_no_access?
-      return false if job_artifacts_archive.nil? # To backward compatibility return false if no artifacts found
-
-      job_artifacts_archive.none_access?
-    end
-
-    def artifact_access_setting_in_config
+    def artifact_is_public_in_config?
       artifacts_public = options.dig(:artifacts, :public)
-      artifacts_access = options.dig(:artifacts, :access)
 
-      raise ArgumentError, 'artifacts:public and artifacts:access are mutually exclusive' if !artifacts_public.nil? && !artifacts_access.nil?
+      return true if artifacts_public.nil? # Default artifacts:public to true
 
-      return :public if artifacts_public == true || artifacts_access == 'all'
-      return :private if artifacts_public == false || artifacts_access == 'developer'
-      return :none if artifacts_access == 'none'
-
-      # default behaviour
-      :public
+      artifacts_public
     end
 
     def artifacts_metadata_entry(path, **options)

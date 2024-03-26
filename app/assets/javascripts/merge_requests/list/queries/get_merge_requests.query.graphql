@@ -7,7 +7,6 @@ query getMergeRequests(
   $fullPath: ID!
   $sort: MergeRequestSort
   $state: MergeRequestState
-  $authorUsername: String
   $beforeCursor: String
   $afterCursor: String
   $firstPageSize: Int
@@ -18,7 +17,6 @@ query getMergeRequests(
     mergeRequests(
       sort: $sort
       state: $state
-      authorUsername: $authorUsername
       before: $beforeCursor
       after: $afterCursor
       first: $firstPageSize
