@@ -70,7 +70,7 @@ module Ci
 
             {
               name: component_name,
-              inputs: components_project.extract_inputs(blob.data),
+              spec: components_project.extract_spec(blob.data),
               path: "#{Settings.gitlab.host}/#{project.full_path}/#{component_name}@#{release.tag}"
             }
           end
@@ -81,7 +81,7 @@ module Ci
             component = @version.components.build(
               name: metadata[:name],
               project: @version.project,
-              inputs: metadata[:inputs],
+              spec: metadata[:spec],
               catalog_resource: @version.catalog_resource,
               path: metadata[:path],
               created_at: Time.current
