@@ -204,6 +204,7 @@ export default {
       :placeholder="placeholder"
       :required="required"
       :data-testid="`${fieldId}-field`"
+      @update="$emit('update', $event)"
     />
   </gl-form-group>
 </template>

@@ -182,6 +182,12 @@ describe('DynamicField', () => {
             expect(findGlFormSelect().exists()).toBe(false);
             expect(findGlFormTextarea().exists()).toBe(false);
           });
+
+          it('emits update event when GlFormInput emits update event', () => {
+            findGlFormInput().vm.$emit('update', 'example');
+
+            expect(wrapper.emitted('update')).toEqual([['example']]);
+          });
         });
       },
     );
