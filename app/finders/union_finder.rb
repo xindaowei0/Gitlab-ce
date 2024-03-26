@@ -2,7 +2,9 @@
 
 class UnionFinder
   def find_union(segments, klass)
-    raise TypeError, "#{klass.inspect} must include the FromUnion module" unless klass < FromUnion
+    unless klass < FromUnion
+      raise TypeError, "#{klass.inspect} must include the FromUnion module"
+    end
 
     if segments.length > 1
       klass.from_union(segments)

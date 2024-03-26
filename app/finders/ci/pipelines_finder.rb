@@ -23,7 +23,9 @@ module Ci
     end
 
     def execute
-      return Ci::Pipeline.none unless Ability.allowed?(current_user, :read_pipeline, project)
+      unless Ability.allowed?(current_user, :read_pipeline, project)
+        return Ci::Pipeline.none
+      end
 
       items = pipelines
       items = items.no_child unless params[:iids].present?

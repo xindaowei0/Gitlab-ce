@@ -1,6 +1,5 @@
-import { GlAccordionItem, GlEmptyState } from '@gitlab/ui';
+import { GlAccordionItem } from '@gitlab/ui';
 import { nextTick } from 'vue';
-import emptyDiscussionUrl from '@gitlab/svgs/dist/illustrations/empty-state/empty-activity-md.svg';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import DesignDiscussion from '~/design_management/components/design_notes/design_discussion.vue';
 import DesignNoteSignedOut from '~/design_management/components/design_notes/design_note_signed_out.vue';
@@ -44,7 +43,7 @@ describe('Design management design sidebar component', () => {
   const findUnresolvedDiscussions = () => wrapper.findAllByTestId('unresolved-discussion');
   const findResolvedDiscussions = () => wrapper.findAllByTestId('resolved-discussion');
   const findResolvedCommentsToggle = () => wrapper.findComponent(GlAccordionItem);
-  const findEmptyState = () => wrapper.findComponent(GlEmptyState);
+  const findNewDiscussionDisclaimer = () => wrapper.findByTestId('new-discussion-disclaimer');
   const findUnresolvedDiscussionsCount = () => wrapper.findByTestId('unresolved-discussion-count');
 
   function createComponent(props = {}) {
@@ -97,10 +96,7 @@ describe('Design management design sidebar component', () => {
     });
 
     it('renders a message about possibility to create a new discussion', () => {
-      const emptyState = findEmptyState();
-      expect(emptyState.exists()).toBe(true);
-      expect(emptyState.props('svgPath')).toBe(emptyDiscussionUrl);
-      expect(emptyState.text()).toBe(`Click on the image where you'd like to add a new comment.`);
+      expect(findNewDiscussionDisclaimer().exists()).toBe(true);
     });
 
     it('renders 0 Threads for unresolved discussions', () => {
@@ -260,7 +256,7 @@ describe('Design management design sidebar component', () => {
     });
 
     it('renders a message about possibility to create a new discussion', () => {
-      expect(findEmptyState().exists()).toBe(true);
+      expect(findNewDiscussionDisclaimer().exists()).toBe(true);
     });
 
     it('does not render unresolved discussions', () => {
@@ -288,7 +284,7 @@ describe('Design management design sidebar component', () => {
       });
 
       it('does not render a message about possibility to create a new discussion', () => {
-        expect(findEmptyState().exists()).toBe(false);
+        expect(findNewDiscussionDisclaimer().exists()).toBe(false);
       });
 
       it('renders design-note-signed-out component', () => {
