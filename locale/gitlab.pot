@@ -117,11 +117,6 @@ msgid_plural "%d Scanned URLs"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "%d Thread"
-msgid_plural "%d Threads"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "%d URL scanned"
 msgid_plural "%d URLs scanned"
 msgstr[0] ""
@@ -12881,9 +12876,6 @@ msgstr ""
 msgid "ComplianceFrameworksReport|Edit framework"
 msgstr ""
 
-msgid "ComplianceFrameworks| Frameworks export"
-msgstr ""
-
 msgid "ComplianceFrameworks| Project frameworks export"
 msgstr ""
 
@@ -12891,12 +12883,6 @@ msgid "ComplianceFrameworks|%{count} linked policy."
 msgid_plural "ComplianceFrameworks|%{count} linked policies."
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "ComplianceFrameworks|A compliance frameworks CSV export for the group \"%{group_name}\" is attached to this email."
-msgstr ""
-
-msgid "ComplianceFrameworks|A compliance frameworks CSV export for the group %{group_link} is attached to this email."
-msgstr ""
 
 msgid "ComplianceFrameworks|Active compliance frameworks"
 msgstr ""
@@ -16938,12 +16924,6 @@ msgid "Deletion pending. This project will be deleted on %{date}. Repository and
 msgstr ""
 
 msgid "DeletionSettings|Deletion protection"
-msgstr ""
-
-msgid "DeletionSettings|Maximum deletion protection duration is 90 days."
-msgstr ""
-
-msgid "DeletionSettings|Minimum deletion protection duration is 1 day."
 msgstr ""
 
 msgid "DeletionSettings|Period that deleted groups and projects will remain restorable for. Personal projects are always deleted immediately."
@@ -26172,15 +26152,6 @@ msgstr ""
 msgid "Import|Maximum import remote file size (MiB)"
 msgstr ""
 
-msgid "Import|Maximum number of simultaneous import jobs for Bitbucket Cloud importer"
-msgstr ""
-
-msgid "Import|Maximum number of simultaneous import jobs for Bitbucket Server importer"
-msgstr ""
-
-msgid "Import|Maximum number of simultaneous import jobs for GitHub importer"
-msgstr ""
-
 msgid "Import|Maximum remote file size for imports from external object storages. For example, AWS S3."
 msgstr ""
 
@@ -26701,9 +26672,6 @@ msgid "Indexing status"
 msgstr ""
 
 msgid "Indicates whether this runner can pick jobs without tags"
-msgstr ""
-
-msgid "Indirect"
 msgstr ""
 
 msgid "Inform users without uploaded SSH keys that they can't push over SSH until one is added"
@@ -30999,9 +30967,6 @@ msgstr ""
 msgid "MemberRole|Manage roles"
 msgstr ""
 
-msgid "MemberRole|Member count"
-msgstr ""
-
 msgid "MemberRole|Name"
 msgstr ""
 
@@ -31030,9 +30995,6 @@ msgid "MemberRole|Standard roles"
 msgstr ""
 
 msgid "MemberRole|To add a new role select 'Add new role'."
-msgstr ""
-
-msgid "MemberRole|To delete custom role, remove role from all group members."
 msgstr ""
 
 msgid "MemberRole|To delete the custom role make sure no group member has this custom role"
