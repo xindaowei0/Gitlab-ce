@@ -928,6 +928,82 @@ RSpec.describe Ci::PipelineProcessing::AtomicProcessingService, feature_category
       end
     end
 
+    context 'when dependent jobs are listed after job needs' do
+      let(:feature_flag_state) { true }
+      let(:config) do
+        <<-YAML
+        test1:
+          stage: test
+          needs: [manual1]
+          script: exit 0
+
+        test2:
+          stage: test
+          script: exit 0
+
+        manual1:
+          stage: test
+          when: manual
+          script: exit 0
+        YAML
+      end
+
+      let(:pipeline) do
+        Ci::CreatePipelineService.new(project, user, { ref: 'master' }).execute(:push).payload
+      end
+
+      before do
+        stub_feature_flags(ci_atomic_processing_ordered_update_stage: feature_flag_state)
+        stub_ci_pipeline_yaml_file(config)
+        process_pipeline
+      end
+
+      context 'when ci_atomic_processing_ordered_update_stage is enabled' do
+        let(:statuses) do
+          { 'manual1': 'manual', 'test1': 'skipped', 'test2': 'pending' }
+        end
+
+        it 'test1 is in skipped state' do
+          expect(all_builds_names_and_statuses).to eq(statuses)
+          expect(stages).to eq(['pending'])
+        end
+
+        context 'with multiple batches' do
+          before do
+            stub_const("#{described_class}::BATCH_SIZE", 2)
+          end
+
+          it 'test1 is in skipped state' do
+            expect(all_builds_names_and_statuses).to eq(statuses)
+            expect(stages).to eq(['pending'])
+          end
+        end
+      end
+
+      context 'when ci_atomic_processing_ordered_update_stage is disabled' do
+        let(:feature_flag_state) { false }
+        let(:statuses) do
+          { 'manual1': 'manual', 'test1': 'created', 'test2': 'pending' }
+        end
+
+        it 'test1 is in created state' do
+          expect(all_builds_names_and_statuses).to eq(statuses)
+          expect(stages).to eq(['pending'])
+        end
+
+        context 'with multiple batches' do
+          before do
+            stub_const("#{described_class}::BATCH_SIZE", 2)
+          end
+
+          it 'test1 is in created state' do
+            expect(all_builds_names_and_statuses).to eq(statuses)
+            expect(stages).to eq(['pending'])
+          end
+        end
+      end
+    end
+
     context 'when jobs change from stopped to alive status during pipeline processing' do
       around do |example|
         Sidekiq::Testing.fake! { example.run }
