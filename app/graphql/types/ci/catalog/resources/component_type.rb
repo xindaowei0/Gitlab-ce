@@ -17,6 +17,7 @@ module Types
             alpha: { milestone: '16.7' }
 
           field :include_path, GraphQL::Types::String, null: true,
+            method: :path,
             description: 'Path used to include the component.',
             alpha: { milestone: '16.7' }
 

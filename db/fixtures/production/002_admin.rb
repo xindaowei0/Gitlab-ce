@@ -2,8 +2,7 @@ user_args = {
   email:    ENV['GITLAB_ROOT_EMAIL'].presence || 'admin@example.com',
   name:     'Administrator',
   username: 'root',
-  admin:    true,
-  organization_id: Organizations::Organization.default_organization.id
+  admin:    true
 }
 
 if ENV['GITLAB_ROOT_PASSWORD'].blank?

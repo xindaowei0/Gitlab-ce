@@ -161,7 +161,9 @@ module Types
       end
 
       def artifacts
-        object.job_artifacts if object.is_a?(::Ci::Build)
+        if object.is_a?(::Ci::Build)
+          object.job_artifacts
+        end
       end
 
       def trace

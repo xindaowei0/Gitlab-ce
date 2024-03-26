@@ -16,7 +16,9 @@ module Ci
 
         validate_job!(job)
 
-        job.user.set_ci_job_token_scope!(job) if job.user
+        if job.user
+          job.user.set_ci_job_token_scope!(job)
+        end
       end
     end
 
@@ -50,7 +52,9 @@ module Ci
     end
 
     def validate_project_presence!(job)
-      raise DeletedProjectError, 'Project has been deleted!' if job.project.nil? || job.project.pending_delete?
+      if job.project.nil? || job.project.pending_delete?
+        raise DeletedProjectError, 'Project has been deleted!'
+      end
     end
   end
 end

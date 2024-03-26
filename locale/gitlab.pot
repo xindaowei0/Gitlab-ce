@@ -1967,6 +1967,9 @@ msgstr ""
 msgid "AIAgents|Update the name and prompt for this agent."
 msgstr ""
 
+msgid "AIAgent|AI Agent: %{agentId}"
+msgstr ""
+
 msgid "AIAgent|Agent"
 msgstr ""
 
@@ -1983,9 +1986,6 @@ msgid "AIAgent|Edit Ai Agent"
 msgstr ""
 
 msgid "AIAgent|Prompt (optional)"
-msgstr ""
-
-msgid "AIAgent|Settings"
 msgstr ""
 
 msgid "AIAgent|Try out your agent"
@@ -8866,9 +8866,6 @@ msgstr ""
 msgid "BranchRules|Does not require approval from code owners"
 msgstr ""
 
-msgid "BranchRules|Edit"
-msgstr ""
-
 msgid "BranchRules|From users with push access."
 msgstr ""
 
@@ -8926,9 +8923,6 @@ msgstr ""
 msgid "BranchRules|Something went wrong while deleting branch rule."
 msgstr ""
 
-msgid "BranchRules|Something went wrong while updating branch rule."
-msgstr ""
-
 msgid "BranchRules|Status checks"
 msgstr ""
 
@@ -8941,16 +8935,13 @@ msgstr ""
 msgid "BranchRules|To create a branch rule, you first need to create a protected branch."
 msgstr ""
 
-msgid "BranchRules|Update"
-msgstr ""
-
-msgid "BranchRules|Update target branch"
-msgstr ""
-
 msgid "BranchRules|Users"
 msgstr ""
 
 msgid "BranchRules|View details"
+msgstr ""
+
+msgid "BranchRules|Wildcards such as *-stable or production/* are supported"
 msgstr ""
 
 msgid "BranchRules|default"
@@ -12325,7 +12316,7 @@ msgstr ""
 msgid "CodeSuggestions|A user can be assigned a GitLab Duo Pro seat only once each billable month."
 msgstr ""
 
-msgid "CodeSuggestions|Boost productivity across the software development life cycle by using Code Suggestions and GitLab Duo Chat (Beta) as part of the %{duoLinkStart}GitLab Duo Pro%{duoLinkEnd} add-on. You can now try GitLab Duo Pro for free for 30 days, no credit card required."
+msgid "CodeSuggestions|Boost productivity by using %{linkStart}Code Suggestions%{linkEnd} to write and understand code. Starting in February 2024, Code Suggestions will be part of %{duoLinkStart}GitLab Duo Pro%{duoLinkEnd}, available to Premium and Ultimate users for purchase now."
 msgstr ""
 
 msgid "CodeSuggestions|Enhance your coding experience with intelligent recommendations. %{linkStart}GitLab Duo Pro%{linkEnd} offers features that use generative AI to suggest code."
@@ -12926,9 +12917,6 @@ msgid "ComplianceFrameworks|Compliance framework created"
 msgstr ""
 
 msgid "ComplianceFrameworks|Compliance framework deleted successfully"
-msgstr ""
-
-msgid "ComplianceFrameworks|Compliance frameworks that are linked to an active policy can't be deleted"
 msgstr ""
 
 msgid "ComplianceFrameworks|Compliance pipeline configuration (optional)"
@@ -16952,12 +16940,6 @@ msgstr ""
 msgid "DeletionSettings|Deletion protection"
 msgstr ""
 
-msgid "DeletionSettings|Maximum deletion protection duration is 90 days."
-msgstr ""
-
-msgid "DeletionSettings|Minimum deletion protection duration is 1 day."
-msgstr ""
-
 msgid "DeletionSettings|Period that deleted groups and projects will remain restorable for. Personal projects are always deleted immediately."
 msgstr ""
 
@@ -17804,7 +17786,7 @@ msgstr ""
 msgid "DesignManagement|Cancel"
 msgstr ""
 
-msgid "DesignManagement|Click on the image where you'd like to add a new comment."
+msgid "DesignManagement|Click the image where you'd like to start a new discussion"
 msgstr ""
 
 msgid "DesignManagement|Comment"
@@ -45354,7 +45336,7 @@ msgstr ""
 msgid "SecurityOrchestration|%{agent} for %{namespaces}"
 msgstr ""
 
-msgid "SecurityOrchestration|%{allLabel}%{projectCount} %{projectLabel} in this group"
+msgid "SecurityOrchestration|%{allLabel} %{projectCount} %{projectLabel} in this group"
 msgstr ""
 
 msgid "SecurityOrchestration|%{branchName}"
@@ -45431,16 +45413,7 @@ msgstr ""
 msgid "SecurityOrchestration|After enabling a group-level policy, this policy automatically applies to all projects and sub-groups in this group."
 msgstr ""
 
-msgid "SecurityOrchestration|All projects in the group."
-msgstr ""
-
 msgid "SecurityOrchestration|All projects in this group except:"
-msgstr ""
-
-msgid "SecurityOrchestration|All projects linked to security policy project."
-msgstr ""
-
-msgid "SecurityOrchestration|All projects linked to this project except:"
 msgstr ""
 
 msgid "SecurityOrchestration|All sources"
@@ -45521,9 +45494,6 @@ msgstr ""
 msgid "SecurityOrchestration|Create security policy"
 msgstr ""
 
-msgid "SecurityOrchestration|Default mode"
-msgstr ""
-
 msgid "SecurityOrchestration|Define this policy's location, conditions and actions."
 msgstr ""
 
@@ -45600,6 +45570,9 @@ msgid "SecurityOrchestration|Fill in branch name with project name in the format
 msgstr ""
 
 msgid "SecurityOrchestration|Filter and search projects"
+msgstr ""
+
+msgid "SecurityOrchestration|Following projects:"
 msgstr ""
 
 msgid "SecurityOrchestration|For any MR that matches this policy's rules, only the override project approval settings apply. No additional approvals are required."
@@ -45926,9 +45899,6 @@ msgid "SecurityOrchestration|This is a project-level policy"
 msgstr ""
 
 msgid "SecurityOrchestration|This policy doesn't contain any actions or override project approval settings. You cannot create an empty policy."
-msgstr ""
-
-msgid "SecurityOrchestration|This policy is applied to current project."
 msgstr ""
 
 msgid "SecurityOrchestration|This policy is inherited"
