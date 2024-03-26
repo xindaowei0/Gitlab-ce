@@ -12,7 +12,6 @@ import CloneDropdownButton from '~/vue_shared/components/clone_dropdown/clone_dr
 
 import { getSnippetMixin } from '../mixins/snippets';
 import { markBlobPerformance } from '../utils/blob';
-import EmbedDropdown from './embed_dropdown.vue';
 import SnippetBlob from './snippet_blob_view.vue';
 import SnippetHeader from './snippet_header.vue';
 import SnippetTitle from './snippet_title.vue';
@@ -21,7 +20,6 @@ eventHub.$on(SNIPPET_MEASURE_BLOBS_CONTENT, markBlobPerformance);
 
 export default {
   components: {
-    EmbedDropdown,
     SnippetHeader,
     SnippetTitle,
     GlAlert,
@@ -65,16 +63,13 @@ export default {
       <snippet-header :snippet="snippet" />
       <snippet-title :snippet="snippet" />
       <div class="gl-display-flex gl-justify-content-end gl-mb-5">
-        <embed-dropdown
-          v-if="embeddable"
-          :url="snippet.webUrl"
-          data-testid="snippet-embed-dropdown"
-        />
         <clone-dropdown-button
           v-if="canBeCloned"
           class="gl-ml-3"
           :ssh-link="snippet.sshUrlToRepo"
           :http-link="snippet.httpUrlToRepo"
+          :url="snippet.webUrl"
+          :embeddable="embeddable"
           data-testid="clone-button"
         />
       </div>
