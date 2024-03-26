@@ -12818,6 +12818,9 @@ msgstr ""
 msgid "Compliance Center Export|Export chain of custody report of a specific commit as a CSV file (limited to 15MB)."
 msgstr ""
 
+msgid "Compliance Center Export|Export contents of the frameworks report as a CSV file."
+msgstr ""
+
 msgid "Compliance Center Export|Export contents of the standards adherence report as a CSV file."
 msgstr ""
 
@@ -12825,6 +12828,9 @@ msgid "Compliance Center Export|Export custody report"
 msgstr ""
 
 msgid "Compliance Center Export|Export custody report of a specific commit"
+msgstr ""
+
+msgid "Compliance Center Export|Export frameworks report"
 msgstr ""
 
 msgid "Compliance Center Export|Export list of project frameworks"
@@ -17792,7 +17798,7 @@ msgstr ""
 msgid "DesignManagement|Cancel"
 msgstr ""
 
-msgid "DesignManagement|Click the image where you'd like to start a new discussion"
+msgid "DesignManagement|Click on the image where you'd like to add a new comment."
 msgstr ""
 
 msgid "DesignManagement|Comment"
