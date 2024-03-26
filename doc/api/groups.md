@@ -331,11 +331,13 @@ Parameters:
 | `with_custom_attributes`               | boolean        | no       | Include [custom attributes](custom_attributes.md) in response (administrators only) |
 | `with_security_reports`                | boolean    | no       | Return only projects that have security reports artifacts present in any of their builds. This means "projects with security reports enabled". Default is `false`. Ultimate only. |
 
-**Footnotes:**
-
-1. Orders the results by a similarity score calculated from the `search` URL parameter.
-   When you use `order_by=similarity`, the `sort` parameter is ignored.
-   When the `search` parameter is not provided, the API returns the projects ordered by `name`.
+<html>
+<small>Footnotes:
+  <ol>
+    <li>Order by similarity: Orders the results by a similarity score calculated from the provided <code>search</code> URL parameter. When using <code>order_by=similarity</code>, the <code>sort</code> parameter is ignored. When the <code>search</code> parameter is not provided, the API returns the projects ordered by <code>name</code>.</li>
+  </ol>
+</small>
+</html>
 
 Example response:
 
@@ -2087,7 +2089,7 @@ POST /groups/:id/push_rule
 | `file_name_regex`                             | string         | no       | Filenames matching the regular expression provided in this attribute are **not** allowed, for example, `(jar|exe)$` |
 | `max_file_size`                               | integer        | no       | Maximum file size (MB) allowed |
 | `commit_committer_check`                      | boolean        | no       | Only commits pushed using verified emails are allowed |
-| `reject_unsigned_commits`                     | boolean        | no       | Only signed commits are allowed |
+| `reject_unsigned_commits`                     | boolean        | no       | Only commits signed through GPG are allowed |
 
 <!-- markdownlint-enable MD056 -->
 
@@ -2140,7 +2142,7 @@ PUT /groups/:id/push_rule
 | `file_name_regex`                             | string         | no       | Filenames matching the regular expression provided in this attribute are **not** allowed, for example, `(jar|exe)$` |
 | `max_file_size`                               | integer        | no       | Maximum file size (MB) allowed |
 | `commit_committer_check`                      | boolean        | no       | Only commits pushed using verified emails are allowed |
-| `reject_unsigned_commits`                     | boolean        | no       | Only signed commits are allowed |
+| `reject_unsigned_commits`                     | boolean        | no       | Only commits signed through GPG are allowed |
 
 <!-- markdownlint-enable MD056 -->
 

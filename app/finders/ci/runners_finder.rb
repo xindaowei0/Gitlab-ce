@@ -63,7 +63,9 @@ module Ci
       when :descendants, nil
         Ci::Runner.belonging_to_group_or_project_descendants(@group.id)
       when :all_available
-        raise Gitlab::Access::AccessDeniedError unless can?(@current_user, :read_group_all_available_runners, @group)
+        unless can?(@current_user, :read_group_all_available_runners, @group)
+          raise Gitlab::Access::AccessDeniedError
+        end
 
         Ci::Runner.usable_from_scope(@group)
       else
