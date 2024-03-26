@@ -6,4 +6,7 @@ class Packages::Debian::ProjectComponentFile < ApplicationRecord
   end
 
   include Packages::Debian::ComponentFile
+
+  delegate :project, :project_id, to: :component
+  delegate :root_namespace, to: :project
 end

@@ -9,6 +9,8 @@ RSpec.describe Packages::Nuget::SymbolUploader, feature_category: :package_regis
 
   subject { described_class.new(symbol, :file) }
 
+  it { is_expected.to include_module(Packages::GcsSignedUrlMetadata) }
+
   describe '#store_dir' do
     it 'uses the object_storage_key' do
       expect(subject.store_dir).to eq(object_storage_key)
@@ -25,5 +27,9 @@ RSpec.describe Packages::Nuget::SymbolUploader, feature_category: :package_regis
           )
       end
     end
+  end
+
+  it_behaves_like 'augmenting GCS signed URL with metadata' do
+    let(:model) { symbol }
   end
 end

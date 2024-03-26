@@ -12,6 +12,11 @@ module Packages
       belongs_to :group, -> { where(type: Group.sti_name) }, foreign_key: 'namespace_id'
       belongs_to :namespace
 
+      delegate :size, to: :file
+      delegate :root_ancestor, to: :namespace
+
+      alias_method :root_namespace, :root_ancestor
+
       validates :namespace, presence: true
 
       scope :with_namespace, ->(namespace) { where(namespace: namespace) }

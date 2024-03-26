@@ -6,4 +6,9 @@ class Packages::Debian::GroupComponentFile < ApplicationRecord
   end
 
   include Packages::Debian::ComponentFile
+
+  delegate :group, to: :component
+  delegate :root_ancestor, to: :group
+
+  alias_method :root_namespace, :root_ancestor
 end

@@ -8,6 +8,8 @@ RSpec.describe Packages::Npm::MetadataCacheUploader, feature_category: :package_
 
   subject { described_class.new(npm_metadata_cache, :file) }
 
+  it { is_expected.to include_module(Packages::GcsSignedUrlMetadata) }
+
   describe '#filename' do
     it 'returns metadata.json' do
       expect(subject.filename).to eq('metadata.json')
@@ -30,5 +32,9 @@ RSpec.describe Packages::Npm::MetadataCacheUploader, feature_category: :package_
           )
       end
     end
+  end
+
+  it_behaves_like 'augmenting GCS signed URL with metadata' do
+    let(:model) { npm_metadata_cache }
   end
 end

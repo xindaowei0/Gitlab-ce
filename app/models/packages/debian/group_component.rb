@@ -6,4 +6,6 @@ class Packages::Debian::GroupComponent < ApplicationRecord
   end
 
   include Packages::Debian::Component
+
+  delegate :group, to: :distribution
 end

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 require 'spec_helper'
 
-RSpec.describe Packages::PackageFile, type: :model do
+RSpec.describe Packages::PackageFile, type: :model, feature_category: :package_registry do
   using RSpec::Parameterized::TableSyntax
 
   let_it_be(:project) { create(:project) }
@@ -76,6 +76,12 @@ RSpec.describe Packages::PackageFile, type: :model do
         end
       end
     end
+  end
+
+  describe 'delegations' do
+    it { is_expected.to delegate_method(:project).to(:package) }
+    it { is_expected.to delegate_method(:project_id).to(:package) }
+    it { is_expected.to delegate_method(:root_namespace).to(:project) }
   end
 
   context 'with package filenames' do

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 require 'spec_helper'
 
-RSpec.describe Packages::Composer::CacheFile, type: :model do
+RSpec.describe Packages::Composer::CacheFile, type: :model, feature_category: :package_registry do
   describe 'relationships' do
     it { is_expected.to belong_to(:group) }
     it { is_expected.to belong_to(:namespace) }
@@ -9,6 +9,15 @@ RSpec.describe Packages::Composer::CacheFile, type: :model do
 
   describe 'validations' do
     it { is_expected.to validate_presence_of(:namespace) }
+  end
+
+  describe 'delegations' do
+    it { is_expected.to delegate_method(:size).to(:file) }
+    it { is_expected.to delegate_method(:root_ancestor).to(:namespace) }
+  end
+
+  describe 'aliases' do
+    it { is_expected.to respond_to(:root_namespace) }
   end
 
   describe 'scopes' do

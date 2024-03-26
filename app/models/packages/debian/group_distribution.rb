@@ -7,6 +7,10 @@ class Packages::Debian::GroupDistribution < ApplicationRecord
 
   include Packages::Debian::Distribution
 
+  delegate :root_ancestor, to: :group
+
+  alias_method :root_namespace, :root_ancestor
+
   def packages
     Packages::Package
       .for_projects(group.all_projects.public_only)

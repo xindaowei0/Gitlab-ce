@@ -6,4 +6,6 @@ class Packages::Debian::ProjectComponent < ApplicationRecord
   end
 
   include Packages::Debian::Component
+
+  delegate :project, :project_id, to: :distribution
 end

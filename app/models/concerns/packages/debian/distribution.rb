@@ -37,6 +37,8 @@ module Packages
           foreign_key: :distribution_id,
           inverse_of: :distribution
 
+        delegate :size, to: :file
+
         validates :codename,
           presence: true,
           uniqueness: { scope: [container_foreign_key] },

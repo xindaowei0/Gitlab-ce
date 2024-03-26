@@ -16,6 +16,10 @@ RSpec.describe Packages::Rpm::RepositoryFile, type: :model, feature_category: :p
     it { is_expected.to validate_presence_of(:project) }
   end
 
+  describe 'delegations' do
+    it { is_expected.to delegate_method(:root_namespace).to(:project) }
+  end
+
   describe '.has_oversized_filelists?' do
     let_it_be(:filelists) { create(:rpm_repository_file, :filelists, size: 21.megabytes) }
 

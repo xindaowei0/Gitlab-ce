@@ -52,6 +52,10 @@ RSpec.describe Packages::Npm::MetadataCache, type: :model, feature_category: :pa
     end
   end
 
+  describe 'delegations' do
+    it { is_expected.to delegate_method(:root_namespace).to(:project) }
+  end
+
   describe '.find_or_build' do
     subject { described_class.find_or_build(package_name: package_name, project_id: project.id) }
 

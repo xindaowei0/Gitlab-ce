@@ -15,6 +15,8 @@ module Packages
 
       belongs_to :project, inverse_of: :rpm_repository_files
 
+      delegate :root_namespace, to: :project
+
       validates :project, presence: true
       validates :file, presence: true
       validates :file_name, presence: true

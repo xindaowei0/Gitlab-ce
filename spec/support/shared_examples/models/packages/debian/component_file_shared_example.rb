@@ -49,6 +49,21 @@ RSpec.shared_examples 'Debian Component File' do |container_type, can_freeze|
     end
   end
 
+  describe 'delegations' do
+    if container_type == :project
+      it { is_expected.to delegate_method(:project).to(:component) }
+      it { is_expected.to delegate_method(:project_id).to(:component) }
+      it { is_expected.to delegate_method(:root_namespace).to(:project) }
+    else
+      it { is_expected.to delegate_method(:group).to(:component) }
+      it { is_expected.to delegate_method(:root_ancestor).to(:group) }
+    end
+  end
+
+  describe 'aliases' do
+    it { is_expected.to respond_to(:root_namespace) }
+  end
+
   describe 'validations' do
     describe "#component" do
       before do

@@ -7,6 +7,10 @@ RSpec.shared_examples 'Debian Distribution for common behavior' do
     it { is_expected.to belong_to(:creator).class_name('User') }
   end
 
+  describe 'delegations' do
+    it { is_expected.to delegate_method(:size).to(:file) }
+  end
+
   describe 'validations' do
     describe "#creator" do
       it { is_expected.not_to validate_presence_of(:creator) }
@@ -196,6 +200,10 @@ RSpec.shared_examples 'Debian Distribution with project container' do
     it { is_expected.to have_many(:architectures).class_name("Packages::Debian::ProjectArchitecture").inverse_of(:distribution) }
   end
 
+  describe 'delegations' do
+    it { is_expected.to delegate_method(:root_namespace).to(:project) }
+  end
+
   describe "#project" do
     it { is_expected.to validate_presence_of(:project) }
   end
@@ -221,6 +229,14 @@ RSpec.shared_examples 'Debian Distribution with group container' do
     it { is_expected.to have_one(:key).class_name("Packages::Debian::GroupDistributionKey").with_foreign_key(:distribution_id).inverse_of(:distribution) }
     it { is_expected.to have_many(:components).class_name("Packages::Debian::GroupComponent").inverse_of(:distribution) }
     it { is_expected.to have_many(:architectures).class_name("Packages::Debian::GroupArchitecture").inverse_of(:distribution) }
+  end
+
+  describe 'delegations' do
+    it { is_expected.to delegate_method(:root_ancestor).to(:group) }
+  end
+
+  describe 'aliases' do
+    it { is_expected.to respond_to(:root_namespace) }
   end
 
   describe "#group" do

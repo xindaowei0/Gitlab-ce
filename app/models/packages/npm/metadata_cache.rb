@@ -11,6 +11,8 @@ module Packages
 
       belongs_to :project, inverse_of: :npm_metadata_caches
 
+      delegate :root_namespace, to: :project
+
       validates :file, :object_storage_key, :package_name, :project, :size, presence: true
       validates :package_name, uniqueness: { scope: :project_id }
       validates :package_name, format: { with: Gitlab::Regex.package_name_regex }
