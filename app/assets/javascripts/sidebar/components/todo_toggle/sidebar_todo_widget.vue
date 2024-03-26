@@ -195,7 +195,7 @@ export default {
       :issuable-id="issuableId"
       :is-todo="hasTodo"
       :disabled="isLoading"
-      class="hide-collapsed btn-icon"
+      class="hide-collapsed"
       @click.stop.prevent="toggleTodo"
     >
       <gl-icon

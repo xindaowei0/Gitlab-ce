@@ -1,11 +1,13 @@
 <script>
 import { GlButton } from '@gitlab/ui';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { todoLabel, updateGlobalTodoCount } from '../../utils';
 
 export default {
   components: {
     GlButton,
   },
+  mixins: [glFeatureFlagsMixin()],
   props: {
     isTodo: {
       type: Boolean,
@@ -16,6 +18,9 @@ export default {
   computed: {
     buttonLabel() {
       return todoLabel(this.isTodo);
+    },
+    isNotificationsTodosButtons() {
+      return this.glFeatures.notificationsTodosButtons;
     },
   },
   methods: {
@@ -38,7 +43,12 @@ export default {
 </script>
 
 <template>
-  <gl-button v-bind="$attrs" :aria-label="buttonLabel" @click="onToggle($event)">
+  <gl-button
+    v-bind="$attrs"
+    :aria-label="buttonLabel"
+    :class="{ 'btn-icon': isNotificationsTodosButtons }"
+    @click="onToggle($event)"
+  >
     <slot>{{ buttonLabel }}</slot>
   </gl-button>
 </template>
