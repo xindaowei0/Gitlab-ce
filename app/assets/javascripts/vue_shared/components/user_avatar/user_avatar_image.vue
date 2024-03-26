@@ -76,11 +76,17 @@ export default {
       return baseSrc;
     },
     maximumSize() {
+      let maxSize = this.size;
+
       if (isObject(this.size)) {
-        return Math.max(...Object.values(this.size));
+        maxSize = Math.max(...Object.values(this.size));
       }
 
-      return this.size;
+      if (maxSize < 48) {
+        maxSize = 48;
+      }
+
+      return maxSize;
     },
     resultantSrcAttribute() {
       return this.lazy ? placeholderImage : this.sanitizedSource;
