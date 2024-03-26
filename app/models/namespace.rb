@@ -841,10 +841,7 @@ class Namespace < ApplicationRecord
   end
 
   def write_projects_repository_config
-    all_projects.find_each do |project|
-      project.set_full_path
-      project.track_project_repository
-    end
+    all_projects.find_each(&:track_project_repository)
   end
 
   def enforce_minimum_path_length?
