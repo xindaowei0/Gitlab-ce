@@ -171,6 +171,30 @@ To view the **Branch rules overview** list:
         - [Approval rules](../../merge_requests/approvals/rules.md).
         - [Status checks](../../merge_requests/status_checks.md).
 
+### Create, edit and delete branch rules
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/88279) in GitLab 16.11 with a flag named `edit_branch_rules`. Disabled by default.
+
+To create branch rule
+
+1. Select **Settings > Repository**.
+1. Expand **Branch rules**.
+1. Click on "Create branch rule" dropdown.
+1. Select a branch name or create a wildcard by typing "*" in the modal input.
+
+To edit branch rule name
+
+1. Select **Settings > Repository**.
+1. Expand **Branch rules**.
+1. Select **View details** to go to specific rule page.
+1. Click on the "Delete" button in the top right.
+
+To delete branch rule
+
+1. Repeat the steps 1-3 from the previous section.
+1. Click on the "Edit" button in the top right.
+1. Select a new branch name or create a wildcard by typing "*" in the modal input.
+
 ## Name your branch
 
 Git enforces [branch name rules](https://git-scm.com/docs/git-check-ref-format)

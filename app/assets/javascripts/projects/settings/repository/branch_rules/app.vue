@@ -105,7 +105,7 @@ export default {
     openCreateRuleModal() {
       this.$refs[this.$options.modalId].show();
     },
-    addBranchRule({ name }) {
+    editBranchRules({ name }) {
       this.$apollo
         .mutate({
           mutation: createBranchRuleMutation,
@@ -147,8 +147,8 @@ export default {
         </div>
       </div>
       <gl-disclosure-dropdown
-        v-if="glFeatures.addBranchRule"
-        :toggle-text="$options.i18n.addBranchRule"
+        v-if="glFeatures.editBranchRules"
+        :toggle-text="$options.i18n.editBranchRules"
         :items="addRuleItems"
         size="small"
         no-caret
@@ -159,7 +159,7 @@ export default {
         size="small"
         class="gl-ml-3"
         data-testid="add-branch-rule-button"
-        >{{ $options.i18n.addBranchRule }}</gl-button
+        >{{ $options.i18n.editBranchRules }}</gl-button
       >
     </template>
     <ul class="content-list">
@@ -181,18 +181,18 @@ export default {
       </div>
     </ul>
     <branch-rule-modal
-      v-if="glFeatures.addBranchRule"
+      v-if="glFeatures.editBranchRules"
       :id="$options.modalId"
       :ref="$options.modalId"
       :title="$options.i18n.createBranchRule"
       :action-primary-text="$options.i18n.createProtectedBranch"
-      @primary="addBranchRule({ name: $event })"
+      @primary="editBranchRules({ name: $event })"
     />
     <gl-modal
       v-else
       :ref="$options.modalId"
       :modal-id="$options.modalId"
-      :title="$options.i18n.addBranchRule"
+      :title="$options.i18n.editBranchRules"
       :ok-title="$options.i18n.createProtectedBranch"
       @ok="showProtectedBranches"
     >

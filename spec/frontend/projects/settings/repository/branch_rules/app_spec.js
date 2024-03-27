@@ -46,7 +46,7 @@ describe('Branch rules app', () => {
     .mockResolvedValue(protectableBranchesMockResponse);
 
   const createComponent = async ({
-    glFeatures = { addBranchRule: true },
+    glFeatures = { editBranchRules: true },
     queryHandler = branchRulesQuerySuccessHandler,
     mutationHandler = addRuleMutationSuccessHandler,
   } = {}) => {
@@ -75,9 +75,9 @@ describe('Branch rules app', () => {
 
   const findAllBranchRules = () => wrapper.findAllComponents(BranchRule);
   const findEmptyState = () => wrapper.findByTestId('empty');
-  const findAddBranchRuleButton = () => wrapper.findByRole('button', I18N.addBranchRule);
+  const findeditBranchRulesButton = () => wrapper.findByRole('button', I18N.editBranchRules);
   const findModal = () => wrapper.findComponent(GlModal);
-  const findAddBranchRuleDropdown = () => wrapper.findComponent(GlDisclosureDropdown);
+  const findeditBranchRulesDropdown = () => wrapper.findComponent(GlDisclosureDropdown);
   const findCreateBranchRuleListbox = () => wrapper.findComponent(GlCollapsibleListbox);
 
   beforeEach(() => {
@@ -113,7 +113,7 @@ describe('Branch rules app', () => {
 
   describe('Add branch rule', () => {
     it('renders an Add branch rule dropdown', () => {
-      expect(findAddBranchRuleDropdown().props('toggleText')).toBe('Add branch rule');
+      expect(findeditBranchRulesDropdown().props('toggleText')).toBe('Add branch rule');
     });
 
     it('renders a modal with correct props/attributes', () => {
@@ -157,25 +157,25 @@ describe('Branch rules app', () => {
     });
   });
 
-  describe('Add branch rule when addBranchRule FF disabled', () => {
+  describe('Add branch rule when editBranchRules FF disabled', () => {
     beforeEach(() => {
-      createComponent({ glFeatures: { addBranchRule: false } });
+      createComponent({ glFeatures: { editBranchRules: false } });
     });
     it('renders an Add branch rule button', () => {
-      expect(findAddBranchRuleButton().exists()).toBe(true);
+      expect(findeditBranchRulesButton().exists()).toBe(true);
     });
 
     it('renders a modal with correct props/attributes', () => {
       expect(findModal().props()).toMatchObject({
         modalId: BRANCH_PROTECTION_MODAL_ID,
-        title: I18N.addBranchRule,
+        title: I18N.editBranchRules,
       });
 
       expect(findModal().attributes('ok-title')).toBe(I18N.createProtectedBranch);
     });
 
     it('renders correct modal id for the default action', () => {
-      const binding = getBinding(findAddBranchRuleButton().element, 'gl-modal');
+      const binding = getBinding(findeditBranchRulesButton().element, 'gl-modal');
 
       expect(binding.value).toBe(BRANCH_PROTECTION_MODAL_ID);
     });
@@ -186,7 +186,7 @@ describe('Branch rules app', () => {
     });
 
     it('when the primary modal action is clicked, takes user to the correct location', () => {
-      findAddBranchRuleButton().trigger('click');
+      findeditBranchRulesButton().trigger('click');
       findModal().vm.$emit('ok');
 
       expect(expandSection).toHaveBeenCalledWith(PROTECTED_BRANCHES_ANCHOR);
