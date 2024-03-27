@@ -2308,6 +2308,10 @@ class Project < ApplicationRecord
     join_pool_repository
     refresh_markdown_cache!
     set_full_path
+
+    if Feature.enabled?(:create_pipeline_after_project_import, self)
+      CreatePipelineWorker.perform_async(id, creator.id, default_branch_or_main, :import)
+    end
   end
 
   def update_project_counter_caches

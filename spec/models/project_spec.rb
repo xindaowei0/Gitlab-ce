@@ -6007,6 +6007,12 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       expect(DetectRepositoryLanguagesWorker).to receive(:perform_async).with(project.id)
       expect(AuthorizedProjectUpdate::ProjectRecalculateWorker).to receive(:perform_async).with(project.id)
       expect(project).to receive(:set_full_path)
+      expect(CreatePipelineWorker).to receive(:perform_async).with(
+        project.id,
+        project.creator.id,
+        project.default_branch_or_main,
+        :import
+      )
 
       project.after_import
     end

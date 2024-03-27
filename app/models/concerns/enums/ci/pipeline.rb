@@ -48,7 +48,8 @@ module Enums
           parent_pipeline: 12,
           ondemand_dast_scan: 13,
           ondemand_dast_validation: 14,
-          security_orchestration_policy: 15
+          security_orchestration_policy: 15,
+          import: 16
         }
       end
 
