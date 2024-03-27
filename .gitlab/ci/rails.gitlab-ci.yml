@@ -627,6 +627,7 @@ rspec:predictive:trigger:
       artifacts: false
     - job: "compile-test-assets"
       artifacts: false
+      optional: true
     - job: "rspec-predictive:pipeline-generate"
       artifacts: true
   variables:
@@ -1276,6 +1277,7 @@ rspec-foss-impact:trigger:
       artifacts: false
     - job: "compile-test-assets as-if-foss"
       artifacts: false
+      optional: true
     - job: "rspec-foss-impact:pipeline-generate"
       artifacts: true
   variables:
@@ -1312,6 +1314,7 @@ fail-pipeline-early:
   needs:
     - !reference [.rspec-base-needs, needs]
     - job: "compile-test-assets"
+      optional: true
     - job: "detect-previous-failed-tests"
   script:
     - !reference [.base-script, script]

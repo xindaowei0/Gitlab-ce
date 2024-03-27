@@ -1233,6 +1233,8 @@
 
 .frontend:rules:compile-test-assets:
   rules:
+    - if: '$RUN_RSPEC_WITH_VITE == "true"'
+      when: never
     - if: '$ENABLE_COMPILE_TEST_ASSETS == "true"'
     - if: '$ENABLE_RSPEC == "true"'
     - <<: *if-merge-request-labels-run-all-rspec
@@ -1246,6 +1248,8 @@
 .frontend:rules:compile-test-assets-as-if-foss:
   rules:
     - !reference [".strict-ee-only-rules", rules]
+    - if: '$RUN_RSPEC_WITH_VITE == "true"'
+      when: never
     - <<: *if-merge-request-labels-as-if-foss
     - <<: *if-merge-request-labels-run-all-rspec
     - <<: *if-merge-request-labels-frontend-and-feature-flag

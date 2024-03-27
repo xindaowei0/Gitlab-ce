@@ -22,7 +22,10 @@ memory-on-boot:
     - .production
     - .use-pg14
   stage: test
-  needs: ["setup-test-env", "compile-test-assets"]
+  needs:
+    - "setup-test-env"
+    - job: "compile-test-assets"
+      optional: true
   variables:
     SETUP_DB: "true"
     MEMORY_ON_BOOT_FILE_PREFIX: "tmp/memory_on_boot_"

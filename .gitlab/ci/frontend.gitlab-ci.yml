@@ -171,7 +171,8 @@ rspec-all frontend_fixture:
     - .frontend:rules:default-frontend-jobs
   needs:
     - !reference [.frontend-fixtures-base, needs]
-    - "compile-test-assets"
+    - job: "compile-test-assets"
+      optional: true
   parallel: 7
 
 # Builds FOSS fixtures in the EE project, with the `ee/` folder removed (due to `as-if-foss`).
@@ -189,7 +190,8 @@ rspec-all frontend_fixture as-if-foss:
     FLAKY_RSPEC_GENERATE_REPORT: ""
   needs:
     - !reference [.frontend-fixtures-base, needs]
-    - "compile-test-assets as-if-foss"
+    - job: "compile-test-assets as-if-foss"
+      optional: true
 
 # Uploads EE fixtures in the EE project.
 # Uploads FOSS fixtures in the FOSS project.

@@ -254,6 +254,9 @@ variables:
   BUILD_ASSETS_IMAGE: "true"  # Set it to "false" to disable assets image building, used in `build-assets-image`
   SIMPLECOV: "true"
 
+  # TODO: Remove this, because we want a scheduled pipeline.
+  RUN_RSPEC_WITH_VITE: "true"
+
 include:
   - local: .gitlab/ci/_skip.yml
     rules:

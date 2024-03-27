@@ -36,6 +36,7 @@ dont-interrupt-me:
       job: retrieve-tests-metadata
     - pipeline: $PARENT_PIPELINE_ID
       job: compile-test-assets as-if-foss
+      optional: true
   rules:
     - when: always
   variables:

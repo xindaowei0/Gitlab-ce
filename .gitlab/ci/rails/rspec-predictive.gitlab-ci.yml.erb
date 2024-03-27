@@ -35,6 +35,7 @@ dont-interrupt-me:
       job: retrieve-tests-metadata
     - pipeline: $PARENT_PIPELINE_ID
       job: compile-test-assets
+      optional: true
   rules:
     - when: always
   variables:

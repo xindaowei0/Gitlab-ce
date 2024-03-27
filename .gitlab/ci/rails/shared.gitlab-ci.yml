@@ -25,6 +25,7 @@ include:
     # gems could not be found under some circumstance. No idea why, hours wasted.
     - run_timed_command "gem install knapsack --no-document"
     - section_start "gitaly-test-spawn" "Spawning Gitaly"; scripts/gitaly-test-spawn; section_end "gitaly-test-spawn"  # Do not use 'bundle exec' here
+    - section_start "vite-test-spawn" "Spawning Vite if necessary"; scripts/vite-test-spawn; section_end "vite-test-spawn"  # Do not use 'bundle exec' here
     - export RSPEC_SKIPPED_TESTS_REPORT_PATH="rspec/skipped_tests-${CI_JOB_ID}.txt"
     - export RSPEC_RETRIED_TESTS_REPORT_PATH="rspec/retried_tests-${CI_JOB_ID}.txt"
     - tooling/bin/create_job_metrics_file || true
@@ -79,6 +80,7 @@ include:
   needs:
     - !reference [.rspec-base-needs, needs]
     - job: "compile-test-assets"
+      optional: true # we don't need the test assets when using vite
     - job: "detect-tests"
       optional: true
   script:
@@ -205,6 +207,7 @@ include:
   needs:
     - !reference [.rspec-base-needs, needs]
     - job: "compile-test-assets as-if-foss"
+      optional: true # we don't need the test assets if running with vite
     - job: "detect-tests"
       optional: true
 

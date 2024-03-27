@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+
+GITLAB_DIR="$(cd "$(dirname "$0")/.." || exit ; pwd -P)"
+
+
+if [ "$RUN_RSPEC_WITH_VITE" == "true" ]; then
+  cat > "$GITLAB_DIR/config/vite.gdk.json" << EOM
+{
+  "enabled": true,
+  "host": "127.0.0.1",
+  "port": 3038,
+  "hmr": null
+}
+EOM
+  echo "This CI job is running with VITE"
+  cd "$GITLAB_DIR" || exit 1
+  echo "yarn install"
+  echo "NODE_ENV $NODE_ENV"
+  yarn install --frozen-lockfile
+  nohup bundle exec vite dev > "$GITLAB_DIR/log/vite.log" 2>&1 &
+else
+  echo "CI job not running with VITE"
+fi
+
