@@ -101,6 +101,7 @@ module PackagesHelper
     cleanup_settings_data.merge(
       show_container_registry_settings: show_container_registry_settings(project).to_s,
       show_package_registry_settings: show_package_registry_settings(project).to_s,
+      is_container_registry_metadata_database_enabled: (show_container_registry_settings(project) && ContainerRegistry::GitlabApiClient.supports_gitlab_api?).to_s,
       cleanup_settings_path: cleanup_image_tags_project_settings_packages_and_registries_path(project)
     )
   end

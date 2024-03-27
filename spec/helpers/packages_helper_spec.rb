@@ -252,6 +252,29 @@ RSpec.describe PackagesHelper, feature_category: :package_registry do
     end
   end
 
+  describe '#settings_data' do
+    let_it_be(:project) { create(:project) }
+    let_it_be(:user) { create(:user) }
+
+    before do
+      allow(helper).to receive(:current_user) { user }
+      instance_variable_set(:@project, project)
+    end
+
+    subject { helper.settings_data(project) }
+
+    it { is_expected.to include(is_container_registry_metadata_database_enabled: 'false') }
+
+    context 'when show_container_registry_settings is true & container registry API client support GitLab API' do
+      before do
+        allow(helper).to receive(:show_container_registry_settings).with(project).and_return(true)
+        allow(ContainerRegistry::GitlabApiClient).to receive(:supports_gitlab_api?).and_return(true)
+      end
+
+      it { is_expected.to include(is_container_registry_metadata_database_enabled: 'true') }
+    end
+  end
+
   describe '#can_delete_packages?' do
     let_it_be(:project) { create(:project) }
     let_it_be(:user) { create(:user) }

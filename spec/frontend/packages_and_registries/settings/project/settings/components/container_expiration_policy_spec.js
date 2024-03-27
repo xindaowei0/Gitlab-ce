@@ -15,6 +15,7 @@ import {
 } from '~/packages_and_registries/settings/project/constants';
 import expirationPolicyQuery from '~/packages_and_registries/settings/project/graphql/queries/get_expiration_policy.query.graphql';
 import SettingsBlock from '~/packages_and_registries/shared/components/settings_block.vue';
+import MetadataDatabaseAlert from '~/packages_and_registries/shared/components/container_registry_metadata_database_alert.vue';
 
 import {
   expirationPolicyPayload,
@@ -33,12 +34,14 @@ describe('Container expiration policy project settings', () => {
     cleanupSettingsPath: 'cleanupSettingsPath',
     enableHistoricEntries: false,
     helpPagePath: 'helpPagePath',
+    isContainerRegistryMetadataDatabaseEnabled: false,
   };
 
   const findFormComponent = () => wrapper.findComponent(GlCard);
   const findDescription = () => wrapper.findByTestId('description');
   const findButton = () => wrapper.findByTestId('rules-button');
   const findAlert = () => wrapper.findComponent(GlAlert);
+  const findMetadataDatabaseAlert = () => wrapper.findComponent(MetadataDatabaseAlert);
   const findSettingsBlock = () => wrapper.findComponent(SettingsBlock);
 
   const mountComponent = (provide = defaultProvidedValues, config) => {
@@ -76,6 +79,28 @@ describe('Container expiration policy project settings', () => {
     );
     expect(findButton().text()).toMatchInterpolatedText(CONTAINER_CLEANUP_POLICY_EDIT_RULES);
     expect(findButton().attributes('href')).toBe(defaultProvidedValues.cleanupSettingsPath);
+  });
+
+  describe('metadata database alert', () => {
+    it('is rendered when metadata database is not enabled', () => {
+      mountComponentWithApollo({
+        resolver: jest.fn().mockResolvedValue(expirationPolicyPayload()),
+      });
+
+      expect(findMetadataDatabaseAlert().exists()).toBe(true);
+    });
+
+    it('is not rendered when metadata database is enabled', () => {
+      mountComponentWithApollo({
+        resolver: jest.fn().mockResolvedValue(expirationPolicyPayload()),
+        provide: {
+          ...defaultProvidedValues,
+          isContainerRegistryMetadataDatabaseEnabled: true,
+        },
+      });
+
+      expect(findMetadataDatabaseAlert().exists()).toBe(false);
+    });
   });
 
   it('when loading does not render form or alert components', () => {

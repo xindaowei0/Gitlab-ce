@@ -14,6 +14,7 @@ import {
 } from '~/packages_and_registries/settings/project/constants';
 import expirationPolicyQuery from '~/packages_and_registries/settings/project/graphql/queries/get_expiration_policy.query.graphql';
 import SettingsBlock from '~/packages_and_registries/shared/components/settings_block.vue';
+import MetadataDatabaseAlert from '~/packages_and_registries/shared/components/container_registry_metadata_database_alert.vue';
 
 export default {
   components: {
@@ -23,6 +24,7 @@ export default {
     GlLink,
     GlCard,
     GlButton,
+    MetadataDatabaseAlert,
   },
   inject: [
     'projectPath',
@@ -31,6 +33,7 @@ export default {
     'enableHistoricEntries',
     'helpPagePath',
     'cleanupSettingsPath',
+    'isContainerRegistryMetadataDatabaseEnabled',
   ],
   i18n: {
     CONTAINER_CLEANUP_POLICY_TITLE,
@@ -97,6 +100,7 @@ export default {
       </span>
     </template>
     <template #default>
+      <metadata-database-alert v-if="!isContainerRegistryMetadataDatabaseEnabled" class="gl-mb-3" />
       <gl-card v-if="isEnabled">
         <p data-testid="description">
           {{ $options.i18n.CONTAINER_CLEANUP_POLICY_RULES_DESCRIPTION }}
