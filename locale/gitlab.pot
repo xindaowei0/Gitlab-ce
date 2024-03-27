@@ -14824,9 +14824,6 @@ msgstr ""
 msgid "Create branch"
 msgstr ""
 
-msgid "Create commit"
-msgstr ""
-
 msgid "Create commit..."
 msgstr ""
 
@@ -31625,6 +31622,9 @@ msgstr ""
 msgid "MergeRequest|Compare %{target} and %{source}"
 msgstr ""
 
+msgid "MergeRequest|Create commit"
+msgstr ""
+
 msgid "MergeRequest|Error dismissing suggestion popover. Please try again."
 msgstr ""
 
@@ -31634,6 +31634,9 @@ msgstr ""
 msgid "MergeRequest|Failed to load the page"
 msgstr ""
 
+msgid "MergeRequest|No changes between %{source} and %{target}"
+msgstr ""
+
 msgid "MergeRequest|No files found"
 msgstr ""
 
@@ -31641,6 +31644,9 @@ msgid "MergeRequest|Reviewed by @%{username} but not yet approved"
 msgstr ""
 
 msgid "MergeRequest|Search (e.g. *.vue) (%{MODIFIER_KEY}P)"
+msgstr ""
+
+msgid "MergeRequest|There are no changes yet"
 msgstr ""
 
 msgid "MergeRequest|This description was generated for revision %{revision} using AI"
@@ -33375,9 +33381,6 @@ msgid "No change to this %{noun}'s draft status."
 msgstr ""
 
 msgid "No changes"
-msgstr ""
-
-msgid "No changes between %{source} and %{target}"
 msgstr ""
 
 msgid "No child epics match applied filters"
