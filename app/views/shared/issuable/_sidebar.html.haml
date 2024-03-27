@@ -84,3 +84,5 @@
 
     -# haml-lint:disable InlineJavaScript
     %script.js-sidebar-options{ type: "application/json" }= issuable_sidebar_options(issuable_sidebar).to_json.html_safe
+- if Feature.enabled?(:reviewer_assign_drawer, current_user, type: :wip)
+  #js-reviewer-drawer-portal
