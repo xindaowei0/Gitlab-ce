@@ -25,10 +25,9 @@ RSpec.describe 'admin/application_settings/ci_cd.html.haml' do
       render
 
       expect(rendered).to have_content("Runner registration")
-      expect(rendered).to have_content(s_("Runners|If both settings are disabled, new runners cannot be registered."))
-      expect(rendered).to have_content(
-        s_("Runners|Fetch GitLab Runner release version data from GitLab.com")
-      )
+      expect(rendered).to have_content("Allow runner registration token")
+      expect(rendered).to have_content("Members of the project can create runners")
+      expect(rendered).to have_content("Members of the group can create runners")
     end
   end
 end

@@ -14,7 +14,9 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
   it_behaves_like 'having unique enum values'
 
-  it_behaves_like 'ensures runners_token is prefixed', :project
+  it_behaves_like 'ensures runners_token is prefixed' do
+    subject(:record) { create(:project) }
+  end
 
   describe 'associations' do
     it { is_expected.to belong_to(:organization) }
