@@ -18732,6 +18732,21 @@ msgstr ""
 msgid "Due to inactivity, this project is scheduled to be deleted on %{deletion_date}. %{link_start}Why is this scheduled?%{link_end}"
 msgstr ""
 
+msgid "DueProTrialAlert|Dismiss Code Suggestions banner"
+msgstr ""
+
+msgid "DueProTrialAlert|Learn more about Duo Pro"
+msgstr ""
+
+msgid "DueProTrialAlert|Start trial now"
+msgstr ""
+
+msgid "DueProTrialAlert|Try GitLab Duo Pro for free"
+msgstr ""
+
+msgid "DueProTrialAlert|You can now try GitLab Duo Pro for free for 30 days, no credit card required. Code Suggestions, GitLab Duo Chat (Beta), and other AI features are part of the GitLab Duo Pro add-on, which is designed to help give you a productivity boost across the software development life cycle."
+msgstr ""
+
 msgid "DuoProTrial|Activate my trial"
 msgstr ""
 
