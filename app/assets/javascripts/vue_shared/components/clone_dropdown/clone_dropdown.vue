@@ -1,11 +1,13 @@
 <script>
-import { GlDisclosureDropdown, GlTooltipDirective } from '@gitlab/ui';
+import { GlButton, GlIcon, GlDisclosureDropdown, GlTooltipDirective } from '@gitlab/ui';
 import { getHTTPProtocol } from '~/lib/utils/url_utility';
 import { __, sprintf } from '~/locale';
 import CloneDropdownItem from './clone_dropdown_item.vue';
 
 export default {
   components: {
+    GlButton,
+    GlIcon,
     GlDisclosureDropdown,
     CloneDropdownItem,
   },
@@ -43,6 +45,18 @@ export default {
     variant="confirm"
     placement="right"
   >
+    <template #toggle>
+      <gl-button
+        class="gl-new-dropdown-toggle gl-w-full"
+        button-text-classes="gl-display-flex gl-justify-content-space-between gl-w-full"
+        category="primary"
+        variant="confirm"
+        tabindex="0"
+      >
+        <span>{{ $options.labels.defaultLabel }}</span>
+        <gl-icon class="gl-ml-2" name="chevron-down" />
+      </gl-button>
+    </template>
     <clone-dropdown-item
       v-if="sshLink"
       :label="$options.labels.ssh"

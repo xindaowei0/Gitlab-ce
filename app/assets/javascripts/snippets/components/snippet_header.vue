@@ -18,10 +18,12 @@ import { fetchPolicies } from '~/lib/graphql';
 import axios from '~/lib/utils/axios_utils';
 import { joinPaths } from '~/lib/utils/url_utility';
 import { __, s__, sprintf } from '~/locale';
+import CloneDropdownButton from '~/vue_shared/components/clone_dropdown/clone_dropdown.vue';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import { createAlert, VARIANT_DANGER, VARIANT_SUCCESS } from '~/alert';
-
+import { VISIBILITY_LEVEL_PUBLIC_STRING } from '~/visibility_level/constants';
 import DeleteSnippetMutation from '../mutations/delete_snippet.mutation.graphql';
+import EmbedDropdown from './embed_dropdown.vue';
 
 export const i18n = {
   snippetSpamSuccess: sprintf(
@@ -36,6 +38,8 @@ export const i18n = {
 
 export default {
   components: {
+    EmbedDropdown,
+    CloneDropdownButton,
     GlIcon,
     GlSprintf,
     GlModal,
@@ -172,6 +176,14 @@ export default {
     showDropdownTooltip() {
       return !this.isDropdownShown ? this.$options.i18n.snippetAction : '';
     },
+    embeddable() {
+      return (
+        this.snippet.visibilityLevel === VISIBILITY_LEVEL_PUBLIC_STRING && !this.isInPrivateProject
+      );
+    },
+    canBeCloned() {
+      return Boolean(this.snippet.sshUrlToRepo || this.snippet.httpUrlToRepo);
+    },
   },
   methods: {
     redirectToSnippets() {
@@ -258,7 +270,7 @@ export default {
 
       <div
         v-if="hasPersonalSnippetActions"
-        class="detail-page-header-actions gl-display-flex gl-align-self-center gl-gap-3 gl-relative gl-w-full gl-sm-w-auto"
+        class="snippets-actions gl-display-flex gl-align-self-center gl-gap-3 gl-w-full gl-sm-w-auto gl-flex-direction-column gl-sm-flex-direction-row"
       >
         <gl-button
           v-if="snippet.userPermissions.updateSnippet"
@@ -272,15 +284,29 @@ export default {
           {{ editItem.text }}
         </gl-button>
 
+        <embed-dropdown
+          v-if="embeddable"
+          :url="snippet.webUrl"
+          data-testid="snippet-embed-dropdown"
+        />
+
+        <clone-dropdown-button
+          v-if="canBeCloned"
+          :ssh-link="snippet.sshUrlToRepo"
+          :http-link="snippet.httpUrlToRepo"
+          data-testid="clone-button"
+        />
+
         <gl-disclosure-dropdown
           data-testid="snippets-more-actions-dropdown"
+          position="right"
           @shown="onShowDropdown"
           @hidden="onHideDropdown"
         >
           <template #toggle>
             <div class="gl-w-full gl-min-h-7">
               <gl-button
-                class="gl-sm-display-none! gl-new-dropdown-toggle gl-absolute gl-top-0 gl-left-0 gl-w-full"
+                class="gl-sm-display-none! gl-new-dropdown-toggle gl-w-full"
                 button-text-classes="gl-display-flex gl-justify-content-space-between gl-w-full"
                 category="secondary"
                 tabindex="0"
@@ -316,9 +342,9 @@ export default {
     </div>
 
     <div
-      class="detail-page-header gl-flex-direction-column gl-md-flex-direction-row gl-p-0 gl-mt-2 gl-mb-6"
+      class="detail-page-header gl-flex-direction-column gl-md-flex-direction-row gl-p-0 gl-mb-5"
     >
-      <div class="detail-page-header-body gl-align-items-baseline">
+      <div class="gl-display-flex gl-align-items-baseline">
         <div
           class="snippet-box has-tooltip gl-display-flex gl-align-self-baseline gl-mt-3 gl-mr-2"
           data-testid="snippet-container"

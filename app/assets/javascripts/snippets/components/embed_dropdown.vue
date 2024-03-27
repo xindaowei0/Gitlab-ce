@@ -1,5 +1,11 @@
 <script>
-import { GlButton, GlDisclosureDropdown, GlFormInputGroup, GlTooltipDirective } from '@gitlab/ui';
+import {
+  GlButton,
+  GlIcon,
+  GlDisclosureDropdown,
+  GlFormInputGroup,
+  GlTooltipDirective,
+} from '@gitlab/ui';
 import { escape as esc } from 'lodash';
 import { __ } from '~/locale';
 
@@ -10,6 +16,7 @@ const MSG_COPY = __('Copy');
 export default {
   components: {
     GlButton,
+    GlIcon,
     GlDisclosureDropdown,
     GlFormInputGroup,
   },
@@ -42,6 +49,17 @@ export default {
     placement="right"
     :toggle-text="$options.MSG_EMBED"
   >
+    <template #toggle>
+      <gl-button
+        class="gl-new-dropdown-toggle gl-w-full"
+        button-text-classes="gl-display-flex gl-justify-content-space-between gl-w-full"
+        category="secondary"
+        tabindex="0"
+      >
+        <span>{{ $options.MSG_EMBED }}</span>
+        <gl-icon class="gl-ml-2" name="chevron-down" />
+      </gl-button>
+    </template>
     <template v-for="{ name, value } in sections">
       <div :key="name" :data-testid="`section-${name}`" class="gl-px-4 gl-py-2">
         <h5 class="gl-font-sm gl-mt-1 gl-mb-2" data-testid="header">{{ name }}</h5>

@@ -25,8 +25,9 @@
   }
 }
 
-.snippet-title {
-  color: $gl-text-color;
-  font-size: 2em;
-  font-weight: $gl-font-weight-bold;
+.snippets-actions {
+  .gl-new-dropdown-toggle,
+  .gl-new-dropdown-custom-toggle {
+    width: 100%;
+  }
 }
