@@ -16,6 +16,9 @@
     "admin_terraform_state": {
       "type": "boolean"
     },
+    "admin_compliance_framework": {
+      "type": "boolean"
+    },
     "admin_vulnerability": {
       "type": "boolean"
     },
