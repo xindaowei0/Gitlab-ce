@@ -5,12 +5,12 @@
 
 default:
   # Full project: https://gitlab.com/pages/nanoc
-  image: ruby:2.7
+  image: ruby:2.6
 
 pages:
   script:
     - bundle install -j4
-    - bundle exec nanoc
+    - nanoc
   artifacts:
     paths:
       - public

@@ -340,23 +340,21 @@ async function fetchMetrics(metricsUrl, { filters = {}, limit } = {}) {
   }
 }
 
-const SUPPORTED_METRICS_DIMENSIONS_OPERATORS = {
-  '!=': 'neq',
-  '=': 'eq',
-  '=~': 're',
-  '!~': 'nre',
-};
+const SUPPORTED_METRICS_DIMENSION_FILTER_OPERATORS = ['=', '!=', '=~', '!~'];
+
 function addMetricsAttributeFilterToQueryParams(dimensionFilter, params) {
   if (!dimensionFilter || !params) return;
 
   Object.entries(dimensionFilter).forEach(([filterName, values]) => {
     const filterValues = Array.isArray(values) ? values : [];
     const validFilters = filterValues.filter((f) =>
-      Object.keys(SUPPORTED_METRICS_DIMENSIONS_OPERATORS).includes(f.operator),
+      SUPPORTED_METRICS_DIMENSION_FILTER_OPERATORS.includes(f.operator),
     );
     validFilters.forEach(({ operator, value }) => {
-      const operatorName = SUPPORTED_METRICS_DIMENSIONS_OPERATORS[operator];
-      params.append('attrs', `${filterName},${operatorName},${value}`);
+      const paramName = getFilterParamName(filterName, operator);
+      if (paramName && value) {
+        params.append(paramName, value);
+      }
     });
   });
 }

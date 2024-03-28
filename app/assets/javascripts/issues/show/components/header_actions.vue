@@ -99,7 +99,6 @@ export default {
     return {
       isReportAbuseDrawerOpen: false,
       isUserSignedIn: isLoggedIn(),
-      isDesktopDropdownVisible: false,
     };
   },
   apollo: {
@@ -203,9 +202,6 @@ export default {
       return shouldDisableShortcuts()
         ? description
         : sanitize(`${description} <kbd class="flat gl-ml-1" aria-hidden=true>${key}</kbd>`);
-    },
-    showDropdownTooltip() {
-      return !this.isDesktopDropdownVisible ? this.dropdownText : '';
     },
   },
   created() {
@@ -312,21 +308,13 @@ export default {
       this.$refs.issuableActionsDropdownMobile?.close();
       this.$refs.issuableActionsDropdownDesktop?.close();
     },
-    showDesktopDropdown() {
-      this.isDesktopDropdownVisible = true;
-    },
-    hideDesktopDropdown() {
-      this.isDesktopDropdownVisible = false;
-    },
   },
   TYPE_ISSUE,
 };
 </script>
 
 <template>
-  <div
-    class="detail-page-header-actions gl-display-flex gl-align-self-start gl-sm-gap-3 gl-w-full gl-md-w-auto"
-  >
+  <div class="detail-page-header-actions gl-display-flex gl-align-self-start gl-sm-gap-3">
     <div class="gl-md-display-none! gl-w-full">
       <gl-disclosure-dropdown
         v-if="hasMobileDropdown"
@@ -337,7 +325,7 @@ export default {
         :auto-close="false"
         data-testid="mobile-dropdown"
         :loading="isToggleStateButtonLoading"
-        placement="right"
+        placement="left"
       >
         <template v-if="showMovedSidebarOptions && !glFeatures.notificationsTodosButtons">
           <sidebar-subscriptions-widget
@@ -427,7 +415,7 @@ export default {
       v-if="hasDesktopDropdown"
       id="new-actions-header-dropdown"
       ref="issuableActionsDropdownDesktop"
-      v-gl-tooltip="showDropdownTooltip"
+      v-gl-tooltip.hover
       class="gl-display-none gl-md-display-inline-flex!"
       icon="ellipsis_v"
       category="tertiary"
@@ -439,8 +427,6 @@ export default {
       :auto-close="false"
       data-testid="desktop-dropdown"
       no-caret
-      @shown="showDesktopDropdown"
-      @hidden="hideDesktopDropdown"
     >
       <template v-if="showMovedSidebarOptions && !glFeatures.notificationsTodosButtons">
         <sidebar-subscriptions-widget

@@ -452,7 +452,7 @@ RSpec.describe ApplicationHelper do
 
       it 'returns paths for autocomplete_sources_controller' do
         sources = helper.autocomplete_data_sources(project, noteable_type)
-        expect(sources.keys).to match_array([:members, :issues, :mergeRequests, :labels, :milestones, :commands, :snippets, :contacts, :wikis])
+        expect(sources.keys).to match_array([:members, :issues, :mergeRequests, :labels, :milestones, :commands, :snippets, :contacts])
         sources.keys.each do |key|
           expect(sources[key]).not_to be_nil
         end
@@ -976,6 +976,40 @@ RSpec.describe ApplicationHelper do
         expect(helper).to receive(:sprite_icon).with('spam', css_class: 'gl-vertical-align-text-bottom extra-class').and_return(mock_svg)
 
         helper.hidden_resource_icon(resource, css_class: 'extra-class')
+      end
+    end
+  end
+
+  describe '#controller_full_path' do
+    let(:path) { 'some_path' }
+    let(:action) { 'show' }
+
+    before do
+      allow(helper.controller).to receive(:controller_path).and_return(path)
+      allow(helper.controller).to receive(:action_name).and_return(action)
+    end
+
+    context 'when is create action' do
+      let(:action) { 'create' }
+
+      it 'transforms to "new" path' do
+        expect(helper.controller_full_path).to eq("#{path}/new")
+      end
+    end
+
+    context 'when is update action' do
+      let(:action) { 'update' }
+
+      it 'transforms to "edit" path' do
+        expect(helper.controller_full_path).to eq("#{path}/edit")
+      end
+    end
+
+    context 'when is show action' do
+      let(:action) { 'show' }
+
+      it 'passes through' do
+        expect(helper.controller_full_path).to eq("#{path}/#{action}")
       end
     end
   end

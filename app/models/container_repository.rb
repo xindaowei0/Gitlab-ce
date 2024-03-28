@@ -223,6 +223,12 @@ class ContainerRepository < ApplicationRecord
     before_transition any => :import_skipped do |container_repository|
       container_repository.migration_skipped_at = Time.zone.now
     end
+
+    before_transition any => %i[import_done import_aborted import_skipped] do |container_repository|
+      container_repository.run_after_commit do
+        ::ContainerRegistry::Migration::EnqueuerWorker.enqueue_a_job
+      end
+    end
   end
 
   # Container Repository model and the code that makes API calls
@@ -431,15 +437,11 @@ class ContainerRepository < ApplicationRecord
     File.join(registry.path, path)
   end
 
-  # If the container registry GitLab API is available, the API
-  # does a search of tags containing the name and we filter them
-  # to find the exact match. Otherwise, we instantiate a tag.
   def tag(tag)
     if can_access_the_gitlab_api?
-      page = tags_page(name: tag)
-      return if page[:tags].blank?
+      page = tags_page(name: tag, page_size: 1)
 
-      page[:tags].find { |result_tag| result_tag.name == tag }
+      page[:tags].first
     else
       ContainerRegistry::Tag.new(self, tag)
     end

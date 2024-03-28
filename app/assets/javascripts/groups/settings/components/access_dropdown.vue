@@ -94,11 +94,9 @@ export default {
 
       if (this.hasLicense) {
         Promise.all([
-          getSubGroups({
-            includeParentDescendants: true,
-            includeParentSharedGroups: true,
-            search: this.query,
-          }),
+          this.groups.length
+            ? Promise.resolve({ data: this.groups })
+            : getSubGroups({ includeParentDescendants: true, includeParentSharedGroups: true }),
         ])
           .then(([groupsResponse]) => {
             this.consolidateData(groupsResponse.data);

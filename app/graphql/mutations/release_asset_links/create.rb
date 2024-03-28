@@ -32,7 +32,9 @@ module Mutations
           return { link: nil, errors: [message] }
         end
 
-        raise_resource_not_available_error! unless Ability.allowed?(current_user, :update_release, release)
+        unless Ability.allowed?(current_user, :update_release, release)
+          raise_resource_not_available_error!
+        end
 
         result = ::Releases::Links::CreateService
           .new(release, current_user, link_attrs)

@@ -15,7 +15,7 @@
 
 variables:
   # OpenTofu CI/CD component version, see https://gitlab.com/components/opentofu/-/releases
-  GITLAB_OPENTOFU_VERSION: "latest"
+  VERSION: "latest"
   # Compatible OpenTofu version, see https://gitlab.com/components/opentofu/-/releases
   OPENTOFU_VERSION: "1.6.0"
   # Job Image with `gitlab-tofu`
