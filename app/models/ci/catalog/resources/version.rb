@@ -43,6 +43,14 @@ module Ci
 
             for_catalog_resources(catalog_resources).with_semver.order_by_semantic_version_desc
           end
+
+          def latest_for_major_version(major)
+            where(semver_major: major).order_by_semantic_version_desc.first
+          end
+
+          def latest_for_minor_version(major, minor)
+            where(semver_major: major, semver_minor: minor).order_by_semantic_version_desc.first
+          end
         end
 
         def name

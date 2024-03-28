@@ -42,7 +42,7 @@ module Gitlab
           return unless project
           return latest_version_sha if version == LATEST_VERSION_KEYWORD
 
-          release_with_tag = project.releases.find_by_tag(version)
+          release_with_tag = find_version(version)
 
           return release_with_tag.sha if release_with_tag.present?
 
@@ -53,6 +53,24 @@ module Gitlab
         private
 
         attr_reader :version
+
+        def find_version(version)
+          if version.match?(/^\d+(\.\d+)?$/) && project.catalog_resource
+            find_version_by_shorthand(version)
+          else
+            project.releases.find_by_tag(version)
+          end
+        end
+
+        def find_version_by_shorthand(version)
+          major, minor = version.split(".")
+
+          if minor
+            project.catalog_resource.versions.latest_for_minor_version(major, minor)
+          else
+            project.catalog_resource.versions.latest_for_major_version(major)
+          end
+        end
 
         def find_project_by_component_path(path)
           project_full_path = extract_project_path(path)

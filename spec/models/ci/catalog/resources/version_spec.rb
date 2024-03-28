@@ -12,8 +12,7 @@ RSpec.describe Ci::Catalog::Resources::Version, type: :model, feature_category: 
   let_it_be(:major_release) { create(:release, project: project, tag: '2.0.0', created_at: Date.yesterday) }
   let_it_be(:patch) { create(:release, project: project, tag: '1.1.3', created_at: Date.today, sha: 'patch_sha') }
   let!(:v1_1_0) do
-    create(:ci_catalog_resource_version, version: '1.1.0', catalog_resource: resource, release:
-                         minor_release)
+    create(:ci_catalog_resource_version, version: '1.1.0', catalog_resource: resource, release: minor_release)
   end
 
   let!(:v1_1_3) { create(:ci_catalog_resource_version, version: '1.1.3', catalog_resource: resource, release: patch) }
@@ -96,6 +95,22 @@ RSpec.describe Ci::Catalog::Resources::Version, type: :model, feature_category: 
 
     it 'returns the latest version by released date' do
       is_expected.to eq(v2_0_0)
+    end
+  end
+
+  describe '.latest_for_major_version' do
+    subject { described_class.latest_for_major_version('1') }
+
+    it 'returns the latest for the given major version' do
+      is_expected.to eq(v1_1_3)
+    end
+  end
+
+  describe '.latest_for_minor_version' do
+    subject { described_class.latest_for_minor_version('1', '1') }
+
+    it 'returns the latest for the given minor version' do
+      is_expected.to eq(v1_1_3)
     end
   end
 
