@@ -46,7 +46,8 @@ RSpec.describe Namespaces::ProjectNamespace, type: :model do
     end
 
     context 'for new record when namespace exists' do
-      let(:project) { build(:project) }
+      let_it_be(:organization) { create(:organization) }
+      let(:project) { build(:project, organization: organization) }
       let(:project_namespace) { project.project_namespace }
 
       it 'syncs the project attributes to project namespace' do
@@ -55,6 +56,7 @@ RSpec.describe Namespaces::ProjectNamespace, type: :model do
 
         described_class.create_from_project!(project)
         expect(project.project_namespace.name).to eq(project_name)
+        expect(project.project_namespace.organization_id).to eq(project.organization_id)
       end
 
       context 'when project has an unsaved project namespace' do
