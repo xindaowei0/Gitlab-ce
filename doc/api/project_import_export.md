@@ -268,6 +268,38 @@ curl --request POST \
 The `Content-Length` header must return a valid number. The maximum file size is 10 GB.
 The `Content-Type` header must be `application/gzip`.
 
+## Check relation import statuses
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/425798) in GitLab 16.11.
+
+This endpoint fetches the relation import statuses associated with a project.
+
+```plaintext
+GET /projects/18/relation-imports
+```
+
+| Attribute | Type               | Required | Description                                                                          |
+| --------- |--------------------| -------- |--------------------------------------------------------------------------------------|
+| `id`      | integer or string  | yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
+
+```shell
+curl --header "PRIVATE-TOKEN: <your_access_token>" \
+     "https://gitlab.example.com/api/v4/projects/18/relation-imports"
+```
+
+```json
+[
+  {
+    "id": 1,
+    "project_path": "namespace1/project1",
+    "relation": "issues",
+    "status": "created",
+    "created_at": "2024-03-25T11:03:48.074Z",
+    "updated_at": "2024-03-25T11:03:48.074Z"
+  }
+]
+```
+
 ## Import a file from AWS S3
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/348874) in GitLab 14.9 in [Beta](https://handbook.gitlab.com/handbook/product/gitlab-the-product/#experiment-beta-ga), [with a flag](../administration/feature_flags.md) named `import_project_from_remote_file_s3`. Disabled by default.
