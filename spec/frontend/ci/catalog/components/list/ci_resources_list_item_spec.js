@@ -1,6 +1,6 @@
 import Vue from 'vue';
 import VueRouter from 'vue-router';
-import { GlAvatar, GlBadge, GlSprintf } from '@gitlab/ui';
+import { GlAvatar, GlBadge, GlSprintf, GlTruncate } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { cleanLeadingSeparator } from '~/lib/utils/url_utility';
 import { createRouter } from '~/ci/catalog/router/index';
@@ -56,7 +56,7 @@ describe('CiResourcesListItem', () => {
 
   const findAvatar = () => wrapper.findComponent(GlAvatar);
   const findBadge = () => wrapper.findComponent(GlBadge);
-  const findComponentNames = () => wrapper.findByTestId('ci-resource-component-names');
+  const findComponentNames = () => wrapper.findAllComponents(GlTruncate);
   const findResourceName = () => wrapper.findByTestId('ci-resource-link');
   const findResourceDescription = () => wrapper.findByText(defaultProps.resource.description);
   const findUserLink = () => wrapper.findByTestId('user-link');
@@ -118,8 +118,12 @@ describe('CiResourcesListItem', () => {
       });
 
       it('renders the correct component names', () => {
-        expect(findComponentNames().text()).toContain(componentList.components.nodes[0].name);
-        expect(findComponentNames().text()).toContain(componentList.components.nodes[1].name);
+        expect(findComponentNames().at(0).props('text')).toContain(
+          componentList.components.nodes[0].name,
+        );
+        expect(findComponentNames().at(1).props('text')).toContain(
+          componentList.components.nodes[1].name,
+        );
       });
     });
   });

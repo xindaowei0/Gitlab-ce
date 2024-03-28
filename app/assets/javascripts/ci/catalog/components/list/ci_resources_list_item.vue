@@ -1,5 +1,13 @@
 <script>
-import { GlAvatar, GlBadge, GlButton, GlLink, GlSprintf, GlTooltipDirective } from '@gitlab/ui';
+import {
+  GlAvatar,
+  GlBadge,
+  GlButton,
+  GlLink,
+  GlSprintf,
+  GlTooltipDirective,
+  GlTruncate,
+} from '@gitlab/ui';
 import { s__, n__ } from '~/locale';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { formatDate, getTimeago } from '~/lib/utils/datetime_utility';
@@ -18,6 +26,7 @@ export default {
     GlButton,
     GlLink,
     GlSprintf,
+    GlTruncate,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -42,8 +51,11 @@ export default {
       return this.latestVersion.author.webUrl;
     },
     componentNames() {
-      const components = this.latestVersion?.components?.nodes;
-      return components?.map((component) => component.name).join(', ') || null;
+      const components = this.resource.versions?.nodes[0]?.components?.nodes;
+      return components?.map((component) => component.name) || [];
+    },
+    delimiter() {
+      return ',';
     },
     detailsPageHref() {
       return decodeURIComponent(this.detailsPageResolved.href);
@@ -61,7 +73,7 @@ export default {
       return formatDate(this.latestVersion?.createdAt);
     },
     hasComponents() {
-      return Boolean(this.componentNames);
+      return Boolean(this.componentNames.length);
     },
     hasReleasedVersion() {
       return Boolean(this.latestVersion?.createdAt);
@@ -92,6 +104,9 @@ export default {
     },
   },
   methods: {
+    isNotLastComponentName(index, length) {
+      return index !== length - 1;
+    },
     navigateToDetailsPage(e) {
       // Open link in a new tab if any of these modifier key is held down.
       if (e?.ctrlKey || e?.metaKey) {
@@ -157,10 +172,21 @@ export default {
           <div
             v-if="hasComponents"
             data-testid="ci-resource-component-names"
-            class="gl-font-sm gl-mt-1"
+            class="gl-font-sm gl-mt-1 gl-display-inline-flex gl-flex-wrap"
           >
-            <span class="gl-font-weight-bold"> &#8226; {{ $options.i18n.components }} </span>
-            <span class="gl-text-gray-900">{{ componentNames }}</span>
+            <span class="gl-font-weight-bold gl-pr-2">
+              &#8226; {{ $options.i18n.components }}
+            </span>
+            <span
+              v-for="(componentName, index) in componentNames"
+              :key="`${index}_${componentName}`"
+              class="gl-text-gray-900 gl-display-flex"
+            >
+              <gl-truncate class="gl-max-w-30" :text="componentName" position="end" with-tooltip />
+              <span v-if="isNotLastComponentName(index, componentNames.length)" class="gl-pr-2">{{
+                delimiter
+              }}</span>
+            </span>
           </div>
         </div>
         <div class="gl-display-flex gl-justify-content-end">
