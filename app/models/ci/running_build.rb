@@ -22,9 +22,13 @@ module Ci
 
     enum runner_type: ::Ci::Runner.runner_types
 
-    def self.upsert_shared_runner_build!(build)
-      unless build.shared_runner_build?
+    def self.upsert_build!(build)
+      unless Feature.enabled?(:add_all_ci_pending_builds, build.project) || build.shared_runner_build?
         raise ArgumentError, 'build has not been picked by a shared runner'
+      end
+
+      if build.runner.nil?
+        raise ArgumentError, 'build has not been picked by a runner'
       end
 
       entry = self.new(

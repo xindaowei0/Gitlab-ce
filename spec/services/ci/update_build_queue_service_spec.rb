@@ -3,7 +3,8 @@
 require 'spec_helper'
 
 RSpec.describe Ci::UpdateBuildQueueService, feature_category: :continuous_integration do
-  let(:project) { create(:project, :repository) }
+  let_it_be_with_refind(:project) { create(:project, :repository) }
+
   let(:pipeline) { create(:ci_pipeline, project: project) }
   let(:build) { create(:ci_build, pipeline: pipeline) }
 
@@ -127,8 +128,9 @@ RSpec.describe Ci::UpdateBuildQueueService, feature_category: :continuous_integr
     end
   end
 
-  describe 'shared runner builds tracking' do
-    let(:runner) { create(:ci_runner, :instance_type) }
+  describe 'runner builds tracking' do
+    let_it_be(:runner) { create(:ci_runner, :instance_type) }
+
     let(:build) { create(:ci_build, runner: runner, pipeline: pipeline) }
 
     describe '#track' do
@@ -154,6 +156,38 @@ RSpec.describe Ci::UpdateBuildQueueService, feature_category: :continuous_integr
           expect(metrics)
             .to have_received(:increment_queue_operation)
             .with(:shared_runner_build_new)
+        end
+      end
+
+      context 'when a project runner build can be tracked' do
+        let_it_be(:runner) { create(:ci_runner, :project, projects: [project]) }
+
+        it 'creates a new project runner build tracking entry' do
+          build_id = subject.track(build, transition)
+
+          expect(build_id).to eq build.id
+        end
+
+        it 'does not increment new shared runner build metric' do
+          metrics = spy('metrics')
+
+          described_class.new(metrics).track(build, transition)
+
+          expect(metrics)
+            .not_to have_received(:increment_queue_operation)
+            .with(:shared_runner_build_new)
+        end
+
+        context 'with add_all_ci_pending_builds FF disabled' do
+          before do
+            stub_feature_flags(add_all_ci_pending_builds: false)
+          end
+
+          it 'does not create a new project runner build tracking entry' do
+            build_id = subject.track(build, transition)
+
+            expect(build_id).to be_nil
+          end
         end
       end
 
@@ -206,6 +240,42 @@ RSpec.describe Ci::UpdateBuildQueueService, feature_category: :continuous_integr
           expect(metrics)
             .to have_received(:increment_queue_operation)
             .with(:shared_runner_build_done)
+        end
+      end
+
+      context 'when project runner build tracking entry exists' do
+        let_it_be(:runner) { create(:ci_runner, :project, projects: [project]) }
+
+        before do
+          create(:ci_running_build, build: build, project: project, runner: runner)
+        end
+
+        it 'removes project runner build' do
+          build_id = subject.untrack(build, transition)
+
+          expect(build_id).to eq build.id
+        end
+
+        it 'does not increment shared runner build done metric' do
+          metrics = spy('metrics')
+
+          described_class.new(metrics).untrack(build, transition)
+
+          expect(metrics)
+            .not_to have_received(:increment_queue_operation)
+            .with(:shared_runner_build_done)
+        end
+
+        context 'with add_all_ci_pending_builds FF disabled' do
+          before do
+            stub_feature_flags(add_all_ci_pending_builds: false)
+          end
+
+          it 'does not remove project runner build' do
+            build_id = subject.untrack(build, transition)
+
+            expect(build_id).to be_nil
+          end
         end
       end
 
@@ -278,7 +348,7 @@ RSpec.describe Ci::UpdateBuildQueueService, feature_category: :continuous_integr
     end
 
     context 'when updating project runners' do
-      let(:runner) { create(:ci_runner, :project, projects: [project]) }
+      let_it_be_with_refind(:runner) { create(:ci_runner, :project, projects: [project]) }
 
       it_behaves_like 'matching build'
       it_behaves_like 'mismatching tags'
@@ -293,7 +363,7 @@ RSpec.describe Ci::UpdateBuildQueueService, feature_category: :continuous_integr
     end
 
     context 'when updating shared runners' do
-      let(:runner) { create(:ci_runner, :instance) }
+      let_it_be(:runner) { create(:ci_runner, :instance) }
 
       it_behaves_like 'matching build'
       it_behaves_like 'mismatching tags'
@@ -309,9 +379,9 @@ RSpec.describe Ci::UpdateBuildQueueService, feature_category: :continuous_integr
     end
 
     context 'when updating group runners' do
-      let(:group) { create(:group) }
-      let(:project) { create(:project, group: group) }
-      let(:runner) { create(:ci_runner, :group, groups: [group]) }
+      let_it_be(:group) { create(:group) }
+      let_it_be_with_refind(:project) { create(:project, group: group) }
+      let_it_be_with_refind(:runner) { create(:ci_runner, :group, groups: [group]) }
 
       it_behaves_like 'matching build'
       it_behaves_like 'mismatching tags'
