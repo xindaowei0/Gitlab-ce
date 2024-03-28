@@ -63,7 +63,7 @@ class RemoveCopyPermissionsOnMemberRoles < Gitlab::Database::Migration[2.2]
     SQL
 
     execute(<<~SQL)
-      CREATE OR REPLACE TRIGGER #{TRIGGER_NAME}
+      CREATE TRIGGER #{TRIGGER_NAME}
       BEFORE INSERT OR UPDATE ON member_roles
       FOR EACH ROW
       EXECUTE FUNCTION #{FUNCTION_NAME}();
