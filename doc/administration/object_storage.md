@@ -981,15 +981,6 @@ GitLab uses the [S3 Upload Part Copy API](https://docs.aws.amazon.com/AmazonS3/l
 to accelerate the copying of files within a bucket. Ceph S3 [prior to Kraken 11.0.2](https://ceph.com/releases/kraken-11-0-2-released/)
 does not support this and [returns a 404 error when files are copied during the upload process](https://gitlab.com/gitlab-org/gitlab/-/issues/300604).
 
-The feature can be disabled using the `:s3_multithreaded_uploads`
-feature flag. To disable the feature, ask a GitLab administrator with
-[Rails console access](feature_flags.md#how-to-enable-and-disable-features-behind-flags)
-to run the following command:
-
-```ruby
-Feature.disable(:s3_multithreaded_uploads)
-```
-
 ### Manual testing through Rails Console
 
 In some situations, it may be helpful to test object storage settings using the Rails Console. The following example tests a given set of connection settings, attempts to write a test object, and finally read it.
