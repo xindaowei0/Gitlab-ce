@@ -204,7 +204,7 @@ Gitlab/StrongMemoizeAttr:
     - 'app/services/merge_requests/outdated_discussion_diff_lines_service.rb'
     - 'app/services/merge_requests/pushed_branches_service.rb'
     - 'app/services/merge_requests/refresh_service.rb'
-    - 'app/services/namespaces/package_settings/update_service.rb'
+    - 'app/services/namespaces/package_settings/assign_attributes_service.rb'
     - 'app/services/projects/container_repository/cleanup_tags_base_service.rb'
     - 'app/services/projects/container_repository/third_party/cleanup_tags_service.rb'
     - 'app/services/projects/create_from_template_service.rb'

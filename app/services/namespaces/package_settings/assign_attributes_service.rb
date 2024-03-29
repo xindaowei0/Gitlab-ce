@@ -2,7 +2,7 @@
 
 module Namespaces
   module PackageSettings
-    class UpdateService < BaseContainerService
+    class AssignAttributesService < BaseContainerService
       include Gitlab::Utils::StrongMemoize
 
       ALLOWED_ATTRIBUTES = %i[maven_duplicates_allowed

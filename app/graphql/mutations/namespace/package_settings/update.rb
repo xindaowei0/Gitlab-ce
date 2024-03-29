@@ -104,7 +104,7 @@ module Mutations
         def resolve(namespace_path:, **args)
           namespace = authorized_find!(namespace_path: namespace_path)
 
-          result = ::Namespaces::PackageSettings::UpdateService
+          result = ::Namespaces::PackageSettings::AssignAttributesService
             .new(container: namespace, current_user: current_user, params: args)
             .execute
 

@@ -38,7 +38,7 @@ Layout/ArrayAlignment:
     - 'app/services/ci/create_pipeline_service.rb'
     - 'app/services/commits/create_service.rb'
     - 'app/services/labels/transfer_service.rb'
-    - 'app/services/namespaces/package_settings/update_service.rb'
+    - 'app/services/namespaces/package_settings/assign_attributes_service.rb'
     - 'app/services/packages/rpm/parse_package_service.rb'
     - 'app/services/projects/participants_service.rb'
     - 'app/services/web_hook_service.rb'

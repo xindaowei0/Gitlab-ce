@@ -25,7 +25,7 @@ Gitlab/ServiceResponse:
     - 'app/services/incident_management/pager_duty/process_webhook_service.rb'
     - 'app/services/issuable/bulk_update_service.rb'
     - 'app/services/jira_import/start_import_service.rb'
-    - 'app/services/namespaces/package_settings/update_service.rb'
+    - 'app/services/namespaces/package_settings/assign_attributes_service.rb'
     - 'app/services/packages/debian/create_distribution_service.rb'
     - 'app/services/packages/mark_package_for_destruction_service.rb'
     - 'app/services/packages/rubygems/dependency_resolver_service.rb'
