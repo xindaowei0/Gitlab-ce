@@ -22,7 +22,13 @@ module Gitlab
           @order_values = scope.order_values.compact
           @model_class = scope.model
           @arel_table = @model_class.arel_table
-          @primary_key = @model_class.primary_key
+          # Support cases where a single logical primary key has been specified, but also cases where there is a true
+          # composite primary key
+          @primary_keys = if @model_class.primary_key.nil?
+                            @model_class.connection.primary_keys(@model_class.table_name)
+                          else
+                            [@model_class.primary_key]
+                          end
         end
 
         def build
@@ -53,14 +59,15 @@ module Gitlab
 
         private
 
-        attr_reader :scope, :order_values, :model_class, :arel_table, :primary_key
+        attr_reader :scope, :order_values, :model_class, :arel_table, :primary_keys
 
         def table_column?(name)
           model_class.column_names.include?(name.to_s)
         end
 
-        def primary_key?(attribute)
-          arel_table[primary_key].to_s == attribute.to_s
+        def primary_keys?(attributes)
+          attrs_as_strings = attributes.map(&:to_s)
+          primary_keys.all? { |pk| attrs_as_strings.include?(arel_table[pk].to_s) }
         end
 
         def lower_named_function?(attribute)
@@ -101,23 +108,26 @@ module Gitlab
         end
 
         def primary_key_descending_order
-          Gitlab::Pagination::Keyset::Order.build(
-            [
-              Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
-                attribute_name: model_class.primary_key,
-                order_expression: arel_table[primary_key].desc
-              )
-            ])
+          column_definitions = primary_keys.map do |pk|
+            Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
+              attribute_name: pk,
+              order_expression: arel_table[pk].desc,
+              distinct: primary_keys.count == 1
+            )
+          end
+          Gitlab::Pagination::Keyset::Order.build(column_definitions)
         end
 
         def primary_key_order
           Gitlab::Pagination::Keyset::Order.build(
-            [
+            # TODO: Will this go wrong if the two arrays are different lengths?
+            primary_keys.zip(order_values).map do |pk, order_value|
               Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
-                attribute_name: model_class.primary_key,
-                order_expression: order_values.first
+                attribute_name: pk,
+                order_expression: order_value
               )
-            ])
+            end
+          )
         end
 
         def columns_with_tie_breaker_order(order_values, tie_breaker_column_order = default_tie_breaker_column_order)
@@ -126,7 +136,7 @@ module Gitlab
           Gitlab::Pagination::Keyset::Order.build(
             [
               *other_columns,
-              tie_breaker_column_order
+              *tie_breaker_column_order
             ])
         end
 
@@ -171,10 +181,22 @@ module Gitlab
         end
 
         def ordered_by_primary_key?
-          return unless order_values.one?
+          return unless order_values.count == primary_keys.count
 
-          attribute = order_values.first.try(:expr)
-          attribute && primary_key?(attribute)
+          order_value_names = order_values.map { |ov| ov.try(:expr) }
+          primary_keys?(order_value_names)
+        end
+
+        def ordered_by_primary_key_prefix?
+          order_value_nodes = order_values.map { |ov| ov.try(:expr) }
+          first_pk_index = order_value_nodes.index(arel_table[primary_keys.first])
+
+          return unless first_pk_index
+
+          possible_pk_prefix = order_value_nodes[first_pk_index..]
+
+          # Zip stops after the shorter array so this matches the prefix
+          possible_pk_prefix.zip(primary_keys).all? { |possible_pk, pk| possible_pk == pk }
         end
 
         def ordered_by_other_columns?
@@ -190,8 +212,9 @@ module Gitlab
         end
 
         def has_tie_breaker?
-          tie_breaker_attribute = order_values.last.try(:expr)
-          tie_breaker_attribute && primary_key?(tie_breaker_attribute)
+          tie_breaker_attributes = order_values.map { |ov| ov.try(:expr) }.last(primary_keys.count)
+
+          primary_keys?(tie_breaker_attributes)
         end
 
         def supported_columns?(order_values)
@@ -199,10 +222,12 @@ module Gitlab
         end
 
         def default_tie_breaker_column_order
-          Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
-            attribute_name: model_class.primary_key,
-            order_expression: arel_table[primary_key].desc
-          )
+          primary_keys.map do |pk|
+            Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
+              attribute_name: pk,
+              order_expression: arel_table[pk].desc
+            )
+          end
         end
       end
     end

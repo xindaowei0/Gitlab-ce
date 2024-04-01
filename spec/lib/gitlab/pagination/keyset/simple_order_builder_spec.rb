@@ -5,44 +5,83 @@ require 'spec_helper'
 RSpec.describe Gitlab::Pagination::Keyset::SimpleOrderBuilder do
   let(:ordered_scope) { described_class.build(scope).first }
   let(:order_object) { Gitlab::Pagination::Keyset::Order.extract_keyset_order_object(ordered_scope) }
-  let(:column_definition) { order_object.column_definitions.first }
+  let(:column_definitions) { order_object.column_definitions }
+  let(:column_definition) { column_definitions.first }
 
   subject(:sql_with_order) { ordered_scope.to_sql }
 
   context 'when no order present' do
-    let(:scope) { Project.where(id: [1, 2, 3]) }
-
-    it 'orders by primary key' do
-      expect(sql_with_order).to end_with('ORDER BY "projects"."id" DESC')
-    end
-
-    it 'sets the column definition distinct and not nullable' do
-      expect(column_definition).to be_not_nullable
-      expect(column_definition).to be_distinct
-    end
-
-    context "when the order scope's model uses default_scope" do
-      let(:scope) do
-        model = Class.new(ApplicationRecord) do
-          self.table_name = 'events'
-
-          default_scope { reorder(nil) } # rubocop:disable Cop/DefaultScope
-        end
-
-        model.reorder(nil)
-      end
+    context 'with a single-column primary key' do
+      let(:scope) { Project.where(id: [1, 2, 3]) }
 
       it 'orders by primary key' do
-        expect(sql_with_order).to end_with('ORDER BY "events"."id" DESC')
+        expect(sql_with_order).to end_with('ORDER BY "projects"."id" DESC')
+      end
+
+      it 'sets the column definition distinct and not nullable' do
+        expect(column_definition).to be_not_nullable
+        expect(column_definition).to be_distinct
+      end
+
+      context "when the order scope's model uses default_scope" do
+        let(:scope) do
+          model = Class.new(ApplicationRecord) do
+            self.table_name = 'events'
+
+            default_scope { reorder(nil) } # rubocop:disable Cop/DefaultScope
+          end
+
+          model.reorder(nil)
+        end
+
+        it 'orders by primary key' do
+          expect(sql_with_order).to end_with('ORDER BY "events"."id" DESC')
+        end
+      end
+    end
+
+    context 'with a multicolumn primary key' do
+      let(:scope) { MergeRequestDiffCommit.where(merge_request_diff_id: [1, 2, 3]) }
+
+      it 'orders by primary keys' do
+        expected = <<~SQL.strip.tr("\n", ' ')
+          ORDER BY "merge_request_diff_commits"."merge_request_diff_id" DESC,
+          "merge_request_diff_commits"."relative_order" DESC
+        SQL
+        expect(sql_with_order).to end_with(expected)
+      end
+
+      it 'sets the column definitions not distinct not nullable' do
+        column_definitions.each do |definition|
+          expect(definition).to be_not_nullable
+          expect(definition).not_to be_distinct
+        end
       end
     end
   end
 
   context 'when primary key order present' do
-    let(:scope) { Project.where(id: [1, 2, 3]).order(id: :asc) }
+    context 'with a single column primary key' do
+      let(:scope) { Project.where(id: [1, 2, 3]).order(id: :asc) }
 
-    it 'orders by primary key without altering the direction' do
-      expect(sql_with_order).to end_with('ORDER BY "projects"."id" ASC')
+      it 'orders by primary key without altering the direction' do
+        expect(sql_with_order).to end_with('ORDER BY "projects"."id" ASC')
+      end
+    end
+
+    context 'with a multicolumn primary key specifying all columns' do
+      let(:scope) do
+        MergeRequestDiffCommit.where(merge_request_diff_id: [1, 2, 3])
+                              .order(merge_request_diff_id: :asc, relative_order: :asc)
+      end
+
+      it 'orders by the full primary key' do
+        expected = <<~SQL.strip.tr("\n", ' ')
+            ORDER BY "merge_request_diff_commits"."merge_request_diff_id" ASC,
+            "merge_request_diff_commits"."relative_order" ASC
+        SQL
+        expect(sql_with_order).to end_with(expected)
+      end
     end
   end
 
