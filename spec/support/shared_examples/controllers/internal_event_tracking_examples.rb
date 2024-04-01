@@ -55,6 +55,23 @@ RSpec.shared_examples 'internal event tracking' do
           an_instance_of(SnowplowTracker::SelfDescribingJson)
         ],
         **additional_properties
-      )
+      ).at_least(:once)
+  end
+end
+
+# Requires a context containing:
+# - subject
+# Optionally, the context can contain:
+# - event
+
+RSpec.shared_examples 'internal event not tracked' do
+  it 'does not record an internal event' do
+    if defined?(event)
+      expect(Gitlab::InternalEvents).not_to receive(:track_event).with(event, any_args)
+    else
+      expect(Gitlab::InternalEvents).not_to receive(:track_event)
+    end
+
+    subject
   end
 end
