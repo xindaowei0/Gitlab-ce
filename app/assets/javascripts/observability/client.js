@@ -315,13 +315,13 @@ async function fetchMetrics(metricsUrl, { filters = {}, limit } = {}) {
     const params = new URLSearchParams();
 
     if (Array.isArray(filters.search)) {
-      const search = filters.search
+      const searchPrefix = filters.search
         .map((f) => f.value)
         .join(' ')
         .trim();
 
-      if (search) {
-        params.append('search', search);
+      if (searchPrefix) {
+        params.append('starts_with', searchPrefix);
         if (limit) {
           params.append('limit', limit);
         }
