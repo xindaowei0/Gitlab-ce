@@ -7,7 +7,9 @@ module MergeRequests
       description 'Checks whether CI has passed'
 
       def execute
-        return inactive unless merge_request.only_allow_merge_if_pipeline_succeeds?
+        unless merge_request.merge_when_pipeline_succeeds || merge_request.only_allow_merge_if_pipeline_succeeds?
+          return inactive
+        end
 
         if merge_request.mergeable_ci_state?
           success
