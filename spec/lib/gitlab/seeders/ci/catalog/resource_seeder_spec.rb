@@ -4,7 +4,7 @@ require 'spec_helper'
 
 RSpec.describe ::Gitlab::Seeders::Ci::Catalog::ResourceSeeder, feature_category: :pipeline_composition do
   let_it_be(:admin) { create(:admin) }
-  let_it_be_with_reload(:group) { create(:group) }
+  let_it_be_with_reload(:group) { create(:group, :with_organization) }
   let_it_be(:seed_count) { 2 }
   let_it_be(:last_resource_id) { seed_count - 1 }
   let(:publish) { true }

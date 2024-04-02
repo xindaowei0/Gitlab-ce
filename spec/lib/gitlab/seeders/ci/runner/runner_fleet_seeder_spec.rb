@@ -5,7 +5,7 @@ require 'spec_helper'
 NULL_LOGGER = Gitlab::JsonLogger.new('/dev/null')
 
 RSpec.describe ::Gitlab::Seeders::Ci::Runner::RunnerFleetSeeder, feature_category: :fleet_visibility do
-  let_it_be(:user) { create(:user, :admin, username: 'test-admin') }
+  let_it_be(:user) { create(:user, :admin, :with_namespace, username: 'test-admin') }
 
   subject(:seeder) do
     described_class.new(NULL_LOGGER,

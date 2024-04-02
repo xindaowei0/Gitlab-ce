@@ -7,7 +7,7 @@ RSpec.describe Import::GitlabProjectsController, feature_category: :importers do
 
   include_context 'workhorse headers'
 
-  let_it_be(:namespace) { create(:namespace) }
+  let_it_be(:namespace) { create(:namespace, :with_organization) }
   let_it_be(:user) { namespace.first_owner }
 
   before do

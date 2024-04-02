@@ -46,6 +46,7 @@ class Project < ApplicationRecord
   include IgnorableColumns
   include CrossDatabaseIgnoredTables
   include UseSqlFunctionForPrimaryKeyLookups
+  include SafelyChangeColumnDefault
 
   ignore_column :emails_disabled, remove_with: '16.3', remove_after: '2023-08-22'
 
@@ -130,13 +131,16 @@ class Project < ApplicationRecord
   # Storage specific hooks
   after_initialize :use_hashed_storage
   after_initialize :set_project_feature_defaults, if: :new_record?
-  before_validation :mark_remote_mirrors_for_removal, if: -> { RemoteMirror.table_exists? }
 
+  before_validation :mark_remote_mirrors_for_removal, if: -> { RemoteMirror.table_exists? }
   before_validation :ensure_project_namespace_in_sync
   before_validation :set_package_registry_access_level, if: :packages_enabled_changed?
   before_validation :remove_leading_spaces_on_name
   before_validation :set_last_activity_at
+  before_validation :set_organization
+
   after_validation :check_pending_delete
+
   before_save :ensure_runners_token
 
   after_create -> { create_or_load_association(:project_feature) }
@@ -595,6 +599,7 @@ class Project < ApplicationRecord
   validates :project_feature, presence: true
 
   validates :namespace, presence: true
+  validates :organization, presence: true
   validates :project_namespace, presence: true, on: :create, if: -> { self.namespace }
   validates :project_namespace, presence: true, on: :update, if: -> { self.project_namespace_id_changed?(to: nil) }
   validates :name, uniqueness: { scope: :namespace_id }
@@ -617,6 +622,8 @@ class Project < ApplicationRecord
   validates :suggestion_commit_message, length: { maximum: MAX_SUGGESTIONS_TEMPLATE_LENGTH }
 
   validate :path_availability, if: :path_changed?
+
+  columns_changing_default :organization_id
 
   # Scopes
   scope :pending_delete, -> { where(pending_delete: true) }
@@ -3545,6 +3552,13 @@ class Project < ApplicationRecord
     elsif last_activity_at.nil?
       self.last_activity_at = created_at
     end
+  end
+
+  def set_organization
+    return unless namespace || creator
+
+    self.organization_id ||= (root_namespace&.organization || creator.namespace&.organization)&.id
+    self.organization_id ||= creator.organizations.pick(:id)
   end
 
   def set_package_registry_access_level

@@ -327,7 +327,7 @@ project_authorizations:
 projects:
   - table: organizations
     column: organization_id
-    on_delete: async_nullify
+    on_delete: async_delete
   - table: users
     column: marked_for_deletion_by_user_id
     on_delete: async_nullify

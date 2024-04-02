@@ -17,6 +17,7 @@ FactoryBot.define do
 
     # Associations
     namespace
+    organization
     creator { group ? association(:user) : namespace&.owner }
 
     transient do

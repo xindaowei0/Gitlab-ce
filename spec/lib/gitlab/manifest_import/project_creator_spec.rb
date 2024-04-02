@@ -3,7 +3,7 @@
 require 'spec_helper'
 
 RSpec.describe Gitlab::ManifestImport::ProjectCreator, feature_category: :importers do
-  let(:group) { create(:group) }
+  let(:group) { create(:group, :with_organization) }
   let(:user) { create(:user) }
   let(:repository) do
     {

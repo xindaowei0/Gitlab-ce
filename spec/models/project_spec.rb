@@ -661,6 +661,41 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         end
       end
     end
+
+    context 'when `organization_id` is not set' do
+      let(:project) { build(:project) }
+      let(:organization) { build_stubbed(:organization) }
+
+      before do
+        allow(project).to receive_message_chain(:root_namespace, :organization).and_return(organization)
+      end
+
+      it 'sets the organization to the root namespace organization' do
+        expect { project.valid? }.to change(project, :organization_id).from(nil).to(organization.id)
+      end
+
+      context 'when root namespace has no organization' do
+        let(:creator) { create(:user, :with_namespace) }
+
+        before do
+          allow(project).to receive_message_chain(:root_namespace, :organization).and_return(nil)
+          allow(project).to receive(:creator).and_return(creator)
+        end
+
+        it 'sets the organization to the creator namespace organization' do
+          expect { project.valid? }.to change(project, :organization_id).from(nil).to(creator.namespace.organization_id)
+        end
+      end
+    end
+
+    context 'when `organization_id` is already set' do
+      let(:organization) { build_stubbed(:organization) }
+      let(:project) { build(:project, organization: organization) }
+
+      it 'does not change the `organization_id`' do
+        expect { project.valid? }.not_to change(project, :organization_id)
+      end
+    end
   end
 
   describe 'validation' do
@@ -680,6 +715,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it { is_expected.not_to allow_value('/test/foo').for(:ci_config_path) }
     it { is_expected.to validate_presence_of(:creator) }
     it { is_expected.to validate_presence_of(:namespace) }
+    it { is_expected.to validate_presence_of(:organization) }
     it { is_expected.to validate_presence_of(:repository_storage) }
     it { is_expected.to validate_numericality_of(:max_artifacts_size).only_integer.is_greater_than(0) }
     it { is_expected.to validate_length_of(:suggestion_commit_message).is_at_most(255) }

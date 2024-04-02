@@ -8,7 +8,7 @@ RSpec.describe 'gitlab:update_project_templates rake task', :silence_stdout, fea
 
   before do
     Rake.application.rake_require 'tasks/gitlab/update_templates'
-    admin = create(:admin)
+    admin = create(:admin, :with_namespace)
     create(:key, user: admin)
 
     allow(Gitlab::ProjectTemplate)
