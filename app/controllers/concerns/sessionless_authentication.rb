@@ -43,3 +43,5 @@ module SessionlessAuthentication
     Gitlab::Auth::CurrentUserMode.bypass_session!(current_user.id, &block)
   end
 end
+
+SessionlessAuthentication.prepend_mod_with('SessionlessAuthentication')
