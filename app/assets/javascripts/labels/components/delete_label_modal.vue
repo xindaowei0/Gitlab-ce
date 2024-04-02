@@ -58,20 +58,25 @@ export default {
     <gl-sprintf
       v-if="subjectName"
       :message="
-        __('%{labelName} will be permanently deleted from %{subjectName}. This cannot be undone.')
+        __(
+          `%{strongStart}${labelName}%{strongEnd} will be permanently deleted from ${subjectName}. This cannot be undone.`,
+        )
       "
     >
-      <template #labelName>
-        <strong>{{ labelName }}</strong>
+      <template #strong="{ content }">
+        <strong>{{ content }}</strong>
       </template>
-      <template #subjectName>{{ subjectName }}</template>
     </gl-sprintf>
     <gl-sprintf
       v-else
-      :message="__('%{labelName} will be permanently deleted. This cannot be undone.')"
+      :message="
+        __(
+          `%{strongStart}${labelName}%{strongEnd} will be permanently deleted. This cannot be undone.`,
+        )
+      "
     >
-      <template #labelName>
-        <strong>{{ labelName }}</strong>
+      <template #strong="{ content }">
+        <strong>{{ content }}</strong>
       </template>
     </gl-sprintf>
     <template #modal-footer>

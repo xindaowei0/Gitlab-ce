@@ -431,15 +431,11 @@ class ContainerRepository < ApplicationRecord
     File.join(registry.path, path)
   end
 
-  # If the container registry GitLab API is available, the API
-  # does a search of tags containing the name and we filter them
-  # to find the exact match. Otherwise, we instantiate a tag.
   def tag(tag)
     if can_access_the_gitlab_api?
-      page = tags_page(name: tag)
-      return if page[:tags].blank?
+      page = tags_page(name: tag, page_size: 1)
 
-      page[:tags].find { |result_tag| result_tag.name == tag }
+      page[:tags].first
     else
       ContainerRegistry::Tag.new(self, tag)
     end
@@ -451,7 +447,7 @@ class ContainerRepository < ApplicationRecord
 
   def tags
     strong_memoize(:tags) do
-      if can_access_the_gitlab_api?
+      if can_access_the_gitlab_api? && Feature.enabled?(:fetch_tags_from_registry_api, project)
         result = []
         each_tags_page do |array_of_tags|
           result << array_of_tags

@@ -89,7 +89,7 @@ describe('Subscriptions', () => {
     beforeEach(() => {
       mountComponent({
         subscribed: false,
-        projectEmailsEnabled: false,
+        projectEmailsDisabled: true,
         subscribeDisabledDescription,
       });
     });

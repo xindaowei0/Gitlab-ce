@@ -87,12 +87,9 @@ export const handleLocationHash = () => {
   const performanceBar = document.querySelector('#js-peek');
   const topPadding = 8;
   const diffFileHeader = document.querySelector('.js-file-title');
-  const getFixedIssuableTitle = () => document.querySelector('.issue-sticky-header');
-  const getMRStickyHeader = () => document.querySelector('.merge-request-sticky-header');
-  const isIssuePage = isInIssuePage();
+  const fixedIssuableTitle = document.querySelector('.issue-sticky-header');
 
   let adjustment = 0;
-  let fixedIssuableTitleOffset = 0;
 
   adjustment -= getElementOffsetHeight(headerLoggedOut);
   adjustment -= getElementOffsetHeight(fixedTabs);
@@ -101,15 +98,12 @@ export const handleLocationHash = () => {
   adjustment -= getElementOffsetHeight(performanceBar);
   adjustment -= getElementOffsetHeight(diffFileHeader);
 
-  if (isIssuePage) {
-    adjustment -= topPadding;
-    fixedIssuableTitleOffset = getElementOffsetHeight(getFixedIssuableTitle());
-    adjustment -= fixedIssuableTitleOffset;
+  if (isInIssuePage()) {
+    adjustment -= getElementOffsetHeight(fixedIssuableTitle);
   }
 
   if (isInMRPage()) {
     adjustment -= topPadding;
-    adjustment -= getElementOffsetHeight(getMRStickyHeader()) - getElementOffsetHeight(fixedTabs);
   }
 
   if (target?.scrollIntoView) {
@@ -119,15 +113,6 @@ export const handleLocationHash = () => {
   setTimeout(() => {
     window.scrollBy(0, adjustment);
   });
-
-  if (isIssuePage) {
-    if (fixedIssuableTitleOffset === 0) {
-      setTimeout(() => {
-        fixedIssuableTitleOffset = -1 * getElementOffsetHeight(getFixedIssuableTitle());
-        window.scrollBy(0, fixedIssuableTitleOffset);
-      }, 200);
-    }
-  }
 };
 
 // Check if element scrolled into viewport from above or below
