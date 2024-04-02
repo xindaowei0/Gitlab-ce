@@ -349,7 +349,7 @@ Group items that are migrated to the destination GitLab instance include:
 | Group labels <sup>2</sup> | [GitLab 13.9](https://gitlab.com/gitlab-org/gitlab/-/issues/292429)    |
 | Iterations           | [GitLab 13.10](https://gitlab.com/gitlab-org/gitlab/-/issues/292428)        |
 | Iteration cadences   | [GitLab 15.4](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/96570)  |
-| Members <sup>3</sup> | [GitLab 13.9](https://gitlab.com/gitlab-org/gitlab/-/issues/299415)         |
+| Members <sup>3</sup> <sup>4</sup> | [GitLab 13.9](https://gitlab.com/gitlab-org/gitlab/-/issues/299415) |
 | Group milestones     | [GitLab 13.10](https://gitlab.com/gitlab-org/gitlab/-/issues/292427)        |
 | Namespace settings   | [GitLab 14.10](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/85128) |
 | Release milestones   | [GitLab 15.0](https://gitlab.com/gitlab-org/gitlab/-/issues/339422)         |
@@ -365,6 +365,10 @@ Group items that are migrated to the destination GitLab instance include:
 1. Group members are associated with the imported group if the user:
    - Already exists in the destination GitLab instance.
    - Has a public email in the source GitLab instance that matches a confirmed email in the destination GitLab instance.
+1. All [direct and indirect](../../../user/project/members/index.md#membership-types) group members are imported.
+   Importing of shared and inherited shared members [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/129017)
+   in GitLab 16.3. Group members are imported as [direct members](../../project/members/index.md#membership-types), unless
+   they are already an indirect member of the imported group with the same or higher [permission](../../../user/permissions.md).
 
 ### Excluded items
 
@@ -425,7 +429,7 @@ Project items that are migrated to the destination GitLab instance include:
 | Issue boards                            | [GitLab 14.4](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/71661) |
 | Labels                                  | [GitLab 14.4](https://gitlab.com/gitlab-org/gitlab/-/issues/339419)        |
 | LFS Objects                             | [GitLab 14.8](https://gitlab.com/gitlab-org/gitlab/-/issues/339405)        |
-| Members                                 | [GitLab 14.8](https://gitlab.com/gitlab-org/gitlab/-/issues/341886)        |
+| Members <sup>2</sup> <sup>3</sup>       | [GitLab 14.8](https://gitlab.com/gitlab-org/gitlab/-/issues/341886)        |
 | Merge requests                          | [GitLab 14.5](https://gitlab.com/gitlab-org/gitlab/-/issues/339403)        |
 | Push rules                              | [GitLab 14.6](https://gitlab.com/gitlab-org/gitlab/-/issues/339403)        |
 | Milestones                              | [GitLab 14.5](https://gitlab.com/gitlab-org/gitlab/-/issues/339417)        |
@@ -445,6 +449,13 @@ Project items that are migrated to the destination GitLab instance include:
 
 1. Imported branches respect the [default branch protection settings](../../project/protected_branches.md)
    of the destination group, which could cause an unprotected branch to be imported as protected.
+1. Project members are associated with the imported project if the user:
+   - Already exists in the destination GitLab instance.
+   - Has a public email in the source GitLab instance that matches a confirmed email in the destination GitLab instance.
+1. All [direct and indirect](../../../user/project/members/index.md#membership-types) project members are imported.
+Importing of shared and inherited shared members [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/129017)
+in GitLab 16.3. Project members are imported as [direct members](../../project/members/index.md#membership-types), unless
+they are already an indirect member of the imported project with the same or higher [permission](../../../user/permissions.md).
 
 ### Issue-related items
 
