@@ -7,6 +7,7 @@ exports[`Chunk component rendering isHighlighted is true renders line numbers 1`
 >
   <a
     class="file-line-blame gl-select-none gl-shadow-none!"
+    data-event-tracking="i_source_code_click_chunk_blame"
     href="some/blame/path.js#L71"
   />
   <a

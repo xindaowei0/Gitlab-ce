@@ -93,6 +93,7 @@ export default {
       >
         <a
           class="gl-select-none gl-shadow-none! file-line-blame"
+          data-event-tracking="i_source_code_click_chunk_blame"
           :href="`${blamePath}${pageSearchString}#L${calculateLineNumber(index)}`"
         ></a>
         <a
