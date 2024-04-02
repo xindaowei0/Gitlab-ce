@@ -14,7 +14,8 @@ module Gitlab
           reader:,
           importable:,
           importable_attributes:,
-          importable_path:
+          importable_path:,
+          skip_on_duplicate_iid: false
         )
           @user = user
           @shared = shared
@@ -26,15 +27,30 @@ module Gitlab
           @reader = reader
           @importable_attributes = importable_attributes
           @importable_path = importable_path
+          @skip_on_duplicate_iid = skip_on_duplicate_iid
         end
 
         def restore
+          bulk_insert_without_cache_or_touch do
+            create_relations!
+          end
+        end
+
+        def restore_single_relation(relation_key)
+          bulk_insert_without_cache_or_touch do
+            process_relation!(relation_key, relations[relation_key])
+          end
+        end
+
+        private
+
+        def bulk_insert_without_cache_or_touch
           Gitlab::Database.all_uncached do
             ActiveRecord::Base.no_touching do
               update_params!
 
               BulkInsertableAssociations.with_bulk_insert(enabled: bulk_insert_enabled) do
-                create_relations!
+                yield
               end
             end
           end
@@ -48,10 +64,12 @@ module Gitlab
           false
         end
 
-        private
-
         def bulk_insert_enabled
           false
+        end
+
+        def skip_on_duplicate_iid?
+          @skip_on_duplicate_iid
         end
 
         # Loops through the tree of models defined in import_export.yml and
@@ -73,8 +91,10 @@ module Gitlab
 
         def process_relation_item!(relation_key, relation_definition, relation_index, data_hash)
           relation_object = build_relation(relation_key, relation_definition, relation_index, data_hash)
+
           return unless relation_object
           return if relation_invalid_for_importable?(relation_object)
+          return if skip_on_duplicate_iid? && previously_imported?(relation_object, relation_key)
 
           relation_object.assign_attributes(importable_class_sym => @importable)
 
@@ -86,6 +106,20 @@ module Gitlab
             relation_index: relation_index,
             exception: e,
             external_identifiers: external_identifiers(data_hash))
+        end
+
+        def previously_imported?(relation_object, relation_key)
+          existing_iids(relation_key).include?(relation_object.iid)
+        end
+
+        def existing_iids(relation_key)
+          @existing_iids ||= case relation_key
+                             when 'issues' then @importable.issues.pluck(:iid)
+                             when 'milestones' then @importable.milestones.pluck(:iid)
+                             when 'ci_pipelines' then @importable.ci_pipelines.pluck(:iid)
+                             when 'merge_requests' then @importable.merge_requests.pluck(:iid)
+                             else []
+                             end
         end
 
         def save_relation_object(relation_object, relation_key, relation_definition, relation_index)
