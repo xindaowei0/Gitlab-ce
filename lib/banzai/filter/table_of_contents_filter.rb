@@ -2,6 +2,10 @@
 
 require 'cgi/util'
 
+# NOTE: This is now a legacy filter, and is only used with the Ruby parser.
+# The current markdown parser now properly handles multiline block quotes.
+# The Ruby parser is now only for benchmarking purposes.
+
 # Generated HTML is transformed back to GFM by app/assets/javascripts/behaviors/markdown/nodes/table_of_contents.js
 module Banzai
   module Filter
@@ -25,6 +29,7 @@ module Banzai
       XPATH = Gitlab::Utils::Nokogiri.css_to_xpath(CSS).freeze
 
       def call
+        return doc if MarkdownFilter.glfm_markdown?(context)
         return doc if context[:no_header_anchors]
 
         result[:toc] = +""

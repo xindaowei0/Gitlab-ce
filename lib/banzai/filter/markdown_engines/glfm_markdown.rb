@@ -15,6 +15,7 @@ module Banzai
           full_info_string: true,
           github_pre_lang: true,
           hardbreaks: false,
+          header_ids: 'user-content-',
           multiline_block_quotes: true,
           relaxed_autolinks: false,
           sourcepos: true,
@@ -33,7 +34,12 @@ module Banzai
         private
 
         def render_options
-          sourcepos_disabled? ? OPTIONS.merge(sourcepos: false) : OPTIONS
+          return OPTIONS unless sourcepos_disabled? || headers_disabled?
+
+          OPTIONS.merge(
+            sourcepos: !sourcepos_disabled?,
+            header_ids: headers_disabled? ? nil : OPTIONS[:header_ids]
+          )
         end
       end
     end

@@ -19,6 +19,10 @@ module Banzai
         def sourcepos_disabled?
           context[:no_sourcepos]
         end
+
+        def headers_disabled?
+          context[:no_header_anchors]
+        end
       end
     end
   end
