@@ -25,7 +25,14 @@ import { placeholderImage } from '~/lazy_loader';
 /* We force a mininum avatar size to prevent blurryness of certain avatars
    especially on retina displays. If we adjust this make sure to adjust
    it in app/helpers/avatars_helper.rb as well. */
-const MIN_AVATAR_SIZE_TO_NOT_BE_BLURRY = 48;
+const MIN_AVATAR_SIZE_TO_NOT_BE_BLURRY = 96;
+
+const calculateMinsize = (size) => {
+  if (size < MIN_AVATAR_SIZE_TO_NOT_BE_BLURRY) {
+    return size * 2;
+  }
+  return size;
+};
 
 export default {
   name: 'UserAvatarImage',
@@ -82,9 +89,9 @@ export default {
     },
     maximumSize() {
       if (isObject(this.size)) {
-        return Math.max(MIN_AVATAR_SIZE_TO_NOT_BE_BLURRY, ...Object.values(this.size));
+        return calculateMinsize(Math.max(...Object.values(this.size)));
       }
-      return Math.max(MIN_AVATAR_SIZE_TO_NOT_BE_BLURRY, this.size);
+      return calculateMinsize(this.size);
     },
     resultantSrcAttribute() {
       return this.lazy ? placeholderImage : this.sanitizedSource;
