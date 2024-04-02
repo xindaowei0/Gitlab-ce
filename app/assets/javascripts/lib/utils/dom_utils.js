@@ -139,3 +139,32 @@ export const replaceCommentsWith = (el, tagName) => {
     commentNode = iterator.nextNode();
   }
 };
+
+/**
+ * Wait for an element to become available in the DOM
+ * @param {String} selector - the query selector for the target element
+ * @returns {Promise} A promise that resolves when the element becomes available
+ */
+export const waitForElement = (selector) =>
+  new Promise((resolve) => {
+    let element;
+
+    const findElement = () => {
+      // Set `element` here to prevent unnecessary DOM lookups
+      if (!element) element = document.querySelector(selector);
+      return element;
+    };
+
+    if (findElement()) {
+      resolve(findElement());
+    } else {
+      const observer = new MutationObserver(() => {
+        if (findElement()) {
+          observer.disconnect();
+          resolve(findElement());
+        }
+      });
+
+      observer.observe(document.body, { childList: true, subtree: true });
+    }
+  });

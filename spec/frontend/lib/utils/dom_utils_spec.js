@@ -1,5 +1,4 @@
 import { setHTMLFixture, resetHTMLFixture } from 'helpers/fixtures';
-
 import {
   addClassIfElementExists,
   canScrollUp,
@@ -11,6 +10,7 @@ import {
   getParentByTagName,
   setAttributes,
   replaceCommentsWith,
+  waitForElement,
 } from '~/lib/utils/dom_utils';
 
 const TEST_MARGIN = 5;
@@ -283,6 +283,24 @@ describe('DOM Utils', () => {
       expect(div.innerHTML).toBe(
         '<h1> hi there <comment> some comment </comment> <p> <comment> another comment </comment></p></h1>',
       );
+    });
+  });
+
+  describe('waitForElement', () => {
+    const fixture = '<div class="wrapper"></div>';
+    const mockElementSelector = 'some-selector';
+    const mockElement = document.createElement('div');
+    mockElement.classList.add(mockElementSelector);
+
+    beforeEach(() => setHTMLFixture(fixture));
+
+    afterEach(() => resetHTMLFixture());
+
+    it('returns the element when it becomes available', async () => {
+      document.querySelector('.wrapper').appendChild(mockElement);
+      const result = await waitForElement(`.${mockElementSelector}`);
+
+      expect(result).toBe(mockElement);
     });
   });
 });
