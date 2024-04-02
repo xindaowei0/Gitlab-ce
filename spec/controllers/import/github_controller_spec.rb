@@ -216,7 +216,7 @@ RSpec.describe Import::GithubController, feature_category: :importers do
 
         expect(session[:"#{provider}_access_token"]).to be_nil
         expect(controller).to redirect_to(new_import_url)
-        expect(flash[:alert]).to eq("Your GitHub personal access token does not have the required scope or permission to import. " \
+        expect(flash[:alert]).to eq("Your GitHub personal access token does not have the required scope to import. " \
                                     "Please see our #{docs_link} for more information about GitHub access tokens.")
       end
     end
