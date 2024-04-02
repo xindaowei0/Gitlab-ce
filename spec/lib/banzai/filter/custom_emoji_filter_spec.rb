@@ -63,4 +63,20 @@ RSpec.describe Banzai::Filter::CustomEmojiFilter, feature_category: :team_planni
 
     expect(doc.css('gl-emoji').size).to eq 1
   end
+
+  context 'when asset proxy is configured' do
+    before do
+      stub_asset_proxy_setting(
+        enabled: true,
+        secret_key: 'shared-secret',
+        url: 'https://assets.example.com'
+      )
+    end
+
+    it 'uses the proxied url' do
+      doc = filter('<p>:tanuki:</p>')
+
+      expect(doc.css('gl-emoji').first.attributes['data-fallback-src'].value).to eq("https://assets.example.com/716f9da22665850c045a31a56ab5ee746ac0f18f/68747470733a2f2f6769746c61622e636f6d2f696d616765732f7061727479706172726f742e706e67")
+    end
+  end
 end
