@@ -1954,6 +1954,9 @@ msgstr ""
 msgid "A ready-to-go template for use with iOS Swift apps"
 msgstr ""
 
+msgid "A relation import is already in progress for this project"
+msgstr ""
+
 msgid "A release with a date in the future is labeled as an %{linkStart}Upcoming Release%{linkEnd}."
 msgstr ""
 
@@ -39430,6 +39433,9 @@ msgid "Project name"
 msgstr ""
 
 msgid "Project navigation"
+msgstr ""
+
+msgid "Project not found"
 msgstr ""
 
 msgid "Project or Group"
