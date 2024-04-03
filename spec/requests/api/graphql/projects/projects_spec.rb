@@ -54,7 +54,7 @@ RSpec.describe 'getting a collection of projects', feature_category: :source_cod
       # https://gitlab.com/gitlab-org/gitlab/-/issues/442164
       expect do
         post_graphql(query, current_user: current_user)
-      end.not_to exceed_all_query_limit(control).with_threshold(17)
+      end.not_to exceed_all_query_limit(control).with_threshold(25)
     end
 
     it 'returns the expected projects' do

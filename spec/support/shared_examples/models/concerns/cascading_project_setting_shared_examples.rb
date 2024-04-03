@@ -9,28 +9,86 @@ RSpec.shared_examples 'a cascading project setting boolean attribute' do
   let(:parent_group_settings) { parent_group.namespace_settings }
   let(:project_settings) { project.send(settings_association) }
 
+  shared_examples 'respecting overrides' do
+    context 'with only a namespace override' do
+      context 'when overwritten to true' do
+        let_it_be(:namespace_override) do
+          create(:cascading_setting_override, project: project, key: settings_attribute_name, value: true)
+        end
+
+        it { is_expected.to be(true) }
+      end
+
+      context 'when overwritten to false' do
+        let_it_be(:namespace_override) do
+          create(:cascading_setting_override, project: project, key: settings_attribute_name, value: false)
+        end
+
+        it { is_expected.to be(false) }
+      end
+    end
+
+    shared_examples 'respecting global overrides' do
+      context 'when overwritten to true' do
+        let_it_be(:global_override) do
+          create(:cascading_setting_override, project: project, namespace: nil, key: settings_attribute_name,
+            value: true)
+        end
+
+        it { is_expected.to be(true) }
+      end
+
+      context 'when overwritten to false' do
+        let_it_be(:global_override) do
+          create(:cascading_setting_override, project: project, namespace: nil, key: settings_attribute_name,
+            value: false)
+        end
+
+        it { is_expected.to be(false) }
+      end
+    end
+
+    context 'with only a global override' do
+      it_behaves_like 'respecting global overrides'
+    end
+
+    context 'with both a global and a namespace override' do
+      let_it_be(:namespace_override) do
+        create(:cascading_setting_override, project: project, key: settings_attribute_name, value: true)
+      end
+
+      it_behaves_like 'respecting global overrides'
+    end
+  end
+
   describe "##{settings_attribute_name}" do
-    subject(:cascading_attribute) { project_settings.send(settings_attribute_name) }
+    subject { project_settings.send(settings_attribute_name) }
 
     before do
       stub_application_setting(settings_attribute_name => false)
     end
+
+    it_behaves_like 'respecting overrides'
 
     context 'when parent does not lock the attribute' do
       before do
         parent_group_settings.update!(settings_attribute_name => false)
       end
 
-      it 'returns project setting' do
-        project_settings.update!(settings_attribute_name => true)
+      context 'with persisted value' do
+        before do
+          project_settings.update!(settings_attribute_name => true)
+        end
 
-        expect(cascading_attribute).to eq(true)
+        it { is_expected.to be(true) }
       end
 
-      it 'returns the correct dirty value' do
-        project_settings.send("#{settings_attribute_name}=", true)
+      context 'with dirty value' do
+        before do
+          project_settings.send("#{settings_attribute_name}=", true)
+        end
 
-        expect(cascading_attribute).to eq(true)
+        it { is_expected.to be(true) }
       end
     end
 
@@ -44,9 +102,7 @@ RSpec.shared_examples 'a cascading project setting boolean attribute' do
         project_settings.clear_memoization("#{settings_attribute_name}_locked_ancestor")
       end
 
-      it 'returns the parent value' do
-        expect(cascading_attribute).to eq(false)
-      end
+      it { is_expected.to be(false) }
 
       it 'does not allow the local value to be saved' do
         project_settings.send("#{settings_attribute_name}=", true)
@@ -64,9 +120,7 @@ RSpec.shared_examples 'a cascading project setting boolean attribute' do
         stub_application_setting("lock_#{settings_attribute_name}" => true, settings_attribute_name => true)
       end
 
-      it 'returns the application setting value' do
-        expect(cascading_attribute).to eq(true)
-      end
+      it { is_expected.to be(true) }
 
       it 'does not allow the local value to be saved' do
         project_settings.send("#{settings_attribute_name}=", false)
@@ -86,20 +140,18 @@ RSpec.shared_examples 'a cascading project setting boolean attribute' do
         stub_application_setting("lock_#{settings_attribute_name}" => true, settings_attribute_name => true)
       end
 
-      it 'returns the application setting value' do
-        expect(cascading_attribute).to eq(true)
-      end
+      it { is_expected.to be(true) }
     end
   end
 
   describe "##{settings_attribute_name}_locked?" do
     shared_examples 'not locked' do
       it 'is not locked by an ancestor' do
-        expect(project_settings.send("#{settings_attribute_name}_locked_by_ancestor?")).to eq(false)
+        expect(project_settings.send("#{settings_attribute_name}_locked_by_ancestor?")).to be(false)
       end
 
       it 'is not locked by application setting' do
-        expect(project_settings.send("#{settings_attribute_name}_locked_by_application_setting?")).to eq(false)
+        expect(project_settings.send("#{settings_attribute_name}_locked_by_application_setting?")).to be(false)
       end
 
       it 'does not return a locked namespace' do
@@ -118,11 +170,11 @@ RSpec.shared_examples 'a cascading project setting boolean attribute' do
       end
 
       it 'is locked by an ancestor' do
-        expect(project_settings.send("#{settings_attribute_name}_locked_by_ancestor?")).to eq(true)
+        expect(project_settings.send("#{settings_attribute_name}_locked_by_ancestor?")).to be(true)
       end
 
       it 'is not locked by application setting' do
-        expect(project_settings.send("#{settings_attribute_name}_locked_by_application_setting?")).to eq(false)
+        expect(project_settings.send("#{settings_attribute_name}_locked_by_application_setting?")).to be(false)
       end
 
       it 'returns a locked namespace settings object' do
@@ -145,11 +197,11 @@ RSpec.shared_examples 'a cascading project setting boolean attribute' do
       end
 
       it 'is not locked by an ancestor' do
-        expect(project_settings.send("#{settings_attribute_name}_locked_by_ancestor?")).to eq(false)
+        expect(project_settings.send("#{settings_attribute_name}_locked_by_ancestor?")).to be(false)
       end
 
       it 'is locked by application setting' do
-        expect(project_settings.send("#{settings_attribute_name}_locked_by_application_setting?")).to eq(true)
+        expect(project_settings.send("#{settings_attribute_name}_locked_by_application_setting?")).to be(true)
       end
 
       it 'does not return a locked namespace' do

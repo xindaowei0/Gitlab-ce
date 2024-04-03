@@ -36,6 +36,10 @@ module CascadingProjectSettingAttribute
       define_method(attribute) do
         strong_memoize(attribute) do
           next self[attribute] if will_save_change_to_attribute?(attribute)
+
+          override = override_for(attribute)
+          next override.value if override
+
           next locked_value(attribute) if cascading_attribute_locked?(attribute)
           next self[attribute] unless self[attribute].nil?
 
@@ -100,6 +104,11 @@ module CascadingProjectSettingAttribute
   end
 
   private
+
+  def override_for(attribute)
+    CascadingSettingOverride.find_by(namespace: nil, project: project, key: attribute) ||
+      CascadingSettingOverride.find_by(namespace: project.root_ancestor, project: project, key: attribute)
+  end
 
   def locked_value(attribute)
     return application_setting_value(attribute) if locked_by_application_setting?(attribute)

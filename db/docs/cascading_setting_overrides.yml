@@ -1,0 +1,12 @@
+---
+table_name: cascading_setting_overrides
+classes:
+- CascadingSettingOverride
+feature_categories:
+- groups_and_projects
+description: Overrides for cascading settings
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/148271
+milestone: '16.11'
+gitlab_schema: gitlab_main_cell
+sharding_key:
+  project_id: projects
