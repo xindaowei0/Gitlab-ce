@@ -76,7 +76,8 @@ class ActiveSession
       session_private_id = request.session.id.private_id
       client = Gitlab::SafeDeviceDetector.new(request.user_agent)
       timestamp = Time.current
-      expiry = Settings.gitlab['session_expire_delay'] * 60
+      key = key_name(user.id, session_private_id)
+      expiry = expiriy_time(key)
 
       active_user_session = if Feature.enabled?(:show_admin_mode_within_active_sessions)
                               new(
@@ -108,7 +109,7 @@ class ActiveSession
       Gitlab::Instrumentation::RedisClusterValidator.allow_cross_slot_commands do
         redis.pipelined do |pipeline|
           pipeline.setex(
-            key_name(user.id, session_private_id),
+            key,
             expiry,
             active_user_session.dump
           )
@@ -193,6 +194,13 @@ class ActiveSession
 
   private_class_method def self.rack_key_name(session_id)
     "#{Gitlab::Redis::Sessions::SESSION_NAMESPACE}:#{session_id}"
+  end
+
+  def self.expiriy_time(key)
+    expire_delay = Settings.gitlab['session_expire_delay'] * 60
+    return expire_delay unless Settings.gitlab['session_expire_from_init']
+
+    redis.ttl(key)
   end
 
   def self.key_name(user_id, session_id = '*')

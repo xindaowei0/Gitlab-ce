@@ -20890,6 +20890,12 @@ msgstr ""
 msgid "Expiration date (optional)"
 msgstr ""
 
+msgid "Expire session from creation date"
+msgstr ""
+
+msgid "Expire session from date of creation rather than last activity"
+msgstr ""
+
 msgid "Expired"
 msgstr ""
 

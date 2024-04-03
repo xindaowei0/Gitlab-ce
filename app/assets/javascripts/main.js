@@ -31,7 +31,7 @@ import initUserPopovers from './user_popovers';
 import initBroadcastNotifications from './broadcast_notification';
 import { initCopyCodeButton } from './behaviors/copy_code';
 import initGitlabVersionCheck from './gitlab_version_check';
-
+import { initSessionLogoutWarningModal} from './sessions';
 import 'ee_else_ce/main_ee';
 import 'jh_else_ce/main_jh';
 
@@ -118,6 +118,8 @@ const bootstrapBreakpoint = bp.getBreakpointSize();
 initUserTracking();
 initLayoutNav();
 initAlertHandler();
+
+initSessionLogoutWarningModal();
 
 // `hashchange` is not triggered when link target is already in window.location
 $body.on('click', 'a[href^="#"]', function clickHashLinkCallback() {

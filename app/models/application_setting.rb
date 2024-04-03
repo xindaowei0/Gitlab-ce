@@ -123,6 +123,10 @@ class ApplicationSetting < MainClusterwide::ApplicationRecord
     allow_nil: false,
     qualified_domain_array: true
 
+  validates :session_expire_delay,
+    presence: true,
+    numericality: { only_integer: true, greater_than_or_equal_to: 0 }
+
   validates :minimum_password_length,
     presence: true,
     numericality: {

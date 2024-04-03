@@ -1,0 +1,3 @@
+return unless current_user && Settings.gitlab['session_expire_from_init']
+
+#js-expire-session-warning{ data: { expire_session_time: expire_sesion_time, sign_out_link: sign_out_link } }
