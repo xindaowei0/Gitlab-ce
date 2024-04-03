@@ -603,11 +603,6 @@
   - ".gitlab/ci/static-analysis.gitlab-ci.yml"
   - "config/feature_categories.yml"  # Used by RSpec/FeatureCategory
 
-.danger-patterns: &danger-patterns
-  - "Dangerfile"
-  - "danger/**/*"
-  - "tooling/danger/**/*"
-
 .core-backend-patterns: &core-backend-patterns
   - "{,jh/}Gemfile{,.lock}"
   - "{,ee/,jh/}config/**/*.rb"
@@ -2715,11 +2710,6 @@
 .review:rules:danger:
   rules:
     - <<: *if-merge-request
-
-.review:rules:danger-local:
-  rules:
-    - <<: *if-merge-request
-      changes: *danger-patterns
 
 ###############
 # Setup rules #
