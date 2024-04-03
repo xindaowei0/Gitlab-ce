@@ -38517,6 +38517,9 @@ msgstr ""
 msgid "ProductAnalytics|Connect your own provider"
 msgstr ""
 
+msgid "ProductAnalytics|Contact our sales team"
+msgstr ""
+
 msgid "ProductAnalytics|Creating your product analytics instance..."
 msgstr ""
 
@@ -52942,6 +52945,9 @@ msgid "Timeout for most Gitaly operations (in seconds)."
 msgstr ""
 
 msgid "Timeout for the fastest Gitaly operations (in seconds)."
+msgstr ""
+
+msgid "Timeout: Element not found"
 msgstr ""
 
 msgid "Timezone"
