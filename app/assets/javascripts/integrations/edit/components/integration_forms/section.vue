@@ -21,10 +21,6 @@ export default {
       import(
         /* webpackChunkName: 'integrationSectionJiraIssues' */ '~/integrations/edit/components/sections/jira_issues.vue'
       ),
-    IntegrationSectionJiraIssueCreation: () =>
-      import(
-        /* webpackChunkName: 'integrationSectionJiraIssues' */ '~/integrations/edit/components/sections/jira_issue_creation.vue'
-      ),
     IntegrationSectionJiraTrigger: () =>
       import(
         /* webpackChunkName: 'integrationSectionJiraTrigger' */ '~/integrations/edit/components/sections/jira_trigger.vue'
@@ -41,9 +37,9 @@ export default {
       import(
         /* webpackChunkName: 'IntegrationSectionGooglePlay' */ '~/integrations/edit/components/sections/google_play.vue'
       ),
-    IntegrationSectionGoogleCloudArtifactRegistry: () =>
+    IntegrationSectionGoogleArtifactManagement: () =>
       import(
-        /* webpackChunkName: 'IntegrationSectionGoogleCloudArtifactRegistry' */ 'ee_component/integrations/edit/components/sections/google_cloud_artifact_registry.vue'
+        /* webpackChunkName: 'IntegrationSectionGoogleArtifactManagement' */ 'ee_component/integrations/edit/components/sections/google_artifact_management.vue'
       ),
     IntegrationSectionGoogleCloudIAM: () =>
       import(

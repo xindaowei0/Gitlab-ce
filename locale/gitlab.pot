@@ -3058,6 +3058,9 @@ msgstr ""
 msgid "Add license"
 msgstr ""
 
+msgid "Add list"
+msgstr ""
+
 msgid "Add new"
 msgstr ""
 
@@ -6967,6 +6970,9 @@ msgstr ""
 msgid "Assign"
 msgstr ""
 
+msgid "Assign custom color like #FF0000"
+msgstr ""
+
 msgid "Assign reviewer"
 msgstr ""
 
@@ -10003,9 +10009,6 @@ msgid "Cannot modify managed Kubernetes cluster"
 msgstr ""
 
 msgid "Cannot modify provider during creation"
-msgstr ""
-
-msgid "Cannot proceed with the push mirroring. Please verify your mirror configuration."
 msgstr ""
 
 msgid "Cannot promote issue because it does not belong to a group."
@@ -23957,9 +23960,6 @@ msgstr ""
 msgid "GoogleCloudPlatformService|Example: %{code_open}my-sample-project-191923%{code_close}"
 msgstr ""
 
-msgid "GoogleCloudPlatformService|Google Artifact Registry"
-msgstr ""
-
 msgid "GoogleCloudPlatformService|Google Cloud IAM"
 msgstr ""
 
@@ -24078,6 +24078,9 @@ msgid "GoogleCloud|Create service account"
 msgstr ""
 
 msgid "GoogleCloud|Generated service account is linked to the selected branch or tag"
+msgstr ""
+
+msgid "GoogleCloud|Google Artifact Management"
 msgstr ""
 
 msgid "GoogleCloud|Google Cloud project"
@@ -24698,16 +24701,13 @@ msgstr ""
 msgid "GroupSettings|Default to Auto DevOps pipeline for all projects within this group"
 msgstr ""
 
+msgid "GroupSettings|Email notifications are disabled"
+msgstr ""
+
 msgid "GroupSettings|Enable caching of hierarchical objects (subgroups and projects) to improve the performance of group-level features within a large group."
 msgstr ""
 
-msgid "GroupSettings|Enable email notifications"
-msgstr ""
-
 msgid "GroupSettings|Enable overview background aggregation for Value Streams Dashboard"
-msgstr ""
-
-msgid "GroupSettings|Enable sending email notifications for this group and all its subgroups and projects"
 msgstr ""
 
 msgid "GroupSettings|Enabling these features is your acceptance of the %{link_start}GitLab Testing Agreement%{link_end}."
@@ -24756,6 +24756,9 @@ msgid "GroupSettings|Namespace setting"
 msgstr ""
 
 msgid "GroupSettings|Organizations and contacts can be created and associated with issues."
+msgstr ""
+
+msgid "GroupSettings|Overrides user notification preferences for all members of the group, subgroups, and projects."
 msgstr ""
 
 msgid "GroupSettings|Pipeline settings was updated for the group"
@@ -28584,9 +28587,6 @@ msgstr ""
 msgid "JiraService|Create Jira issues of this type from vulnerabilities."
 msgstr ""
 
-msgid "JiraService|Create a Jira issue for a vulnerability to track any action taken to resolve or mitigate a vulnerability."
-msgstr ""
-
 msgid "JiraService|Displaying Jira issues while leaving GitLab issues also enabled might be confusing. Consider %{gitlab_issues_link_start}disabling GitLab issues%{link_end} if they won't otherwise be used."
 msgstr ""
 
@@ -28642,9 +28642,6 @@ msgid "JiraService|Jira comments are created when an issue is referenced in a co
 msgstr ""
 
 msgid "JiraService|Jira comments are created when an issue is referenced in a merge request."
-msgstr ""
-
-msgid "JiraService|Jira issue creation from vulnerabilities (optional)"
 msgstr ""
 
 msgid "JiraService|Jira issue prefix"
@@ -28725,9 +28722,6 @@ msgstr ""
 msgid "JiraService|Using Jira for issue tracking?"
 msgstr ""
 
-msgid "JiraService|View Jira issues (optional)"
-msgstr ""
-
 msgid "JiraService|Warning: All GitLab users with access to this GitLab project can view all issues from the Jira project you select."
 msgstr ""
 
@@ -28735,6 +28729,9 @@ msgid "JiraService|Web URL"
 msgstr ""
 
 msgid "JiraService|When a Jira issue is mentioned in a commit or merge request, a remote link and comment (if enabled) will be created."
+msgstr ""
+
+msgid "JiraService|Work on Jira issues without leaving GitLab. Add a Jira menu to access a read-only list of your Jira issues."
 msgstr ""
 
 msgid "JiraService|Work on Jira issues without leaving GitLab. Add a Jira menu to access a read-only list of your Jira issues. %{jira_issues_link_start}Learn more.%{link_end}"
@@ -31073,9 +31070,6 @@ msgstr ""
 msgid "MemberRole|Actions"
 msgstr ""
 
-msgid "MemberRole|Add at least one custom permission to the base role."
-msgstr ""
-
 msgid "MemberRole|Are you sure you want to delete this custom role? Before you delete this custom role, make sure no group member has this role."
 msgstr ""
 
@@ -31083,6 +31077,9 @@ msgid "MemberRole|Are you sure you want to delete this role?"
 msgstr ""
 
 msgid "MemberRole|Base role"
+msgstr ""
+
+msgid "MemberRole|Base role to use as template"
 msgstr ""
 
 msgid "MemberRole|Cannot create a member role with no enabled permissions"
@@ -31121,7 +31118,7 @@ msgstr ""
 msgid "MemberRole|Edit role"
 msgstr ""
 
-msgid "MemberRole|Example: \"Developer with admin and read access to vulnerability\""
+msgid "MemberRole|Enter a short name."
 msgstr ""
 
 msgid "MemberRole|Failed to create role."
@@ -31142,6 +31139,9 @@ msgstr ""
 msgid "MemberRole|ID"
 msgstr ""
 
+msgid "MemberRole|Incident manager"
+msgstr ""
+
 msgid "MemberRole|Manage roles"
 msgstr ""
 
@@ -31157,13 +31157,13 @@ msgstr ""
 msgid "MemberRole|No custom roles found"
 msgstr ""
 
-msgid "MemberRole|No description"
-msgstr ""
-
 msgid "MemberRole|Permissions"
 msgstr ""
 
 msgid "MemberRole|Role is assigned to one or more group members. Remove role from all group members, then delete role."
+msgstr ""
+
+msgid "MemberRole|Role name"
 msgstr ""
 
 msgid "MemberRole|Role successfully created."
@@ -31172,7 +31172,7 @@ msgstr ""
 msgid "MemberRole|Role successfully deleted."
 msgstr ""
 
-msgid "MemberRole|Select a %{linkStart}pre-existing static role%{linkEnd} to predefine a set of permissions."
+msgid "MemberRole|Select a standard role to add permissions."
 msgstr ""
 
 msgid "MemberRole|Standard roles"
@@ -31188,9 +31188,6 @@ msgid "MemberRole|To delete the custom role make sure no group member has this c
 msgstr ""
 
 msgid "MemberRole|You can create a custom role by adding specific %{linkStart}permissions to a base role.%{linkEnd}"
-msgstr ""
-
-msgid "MemberRole|You must fill out all required fields."
 msgstr ""
 
 msgid "MemberRole|can't be changed"
@@ -31778,9 +31775,6 @@ msgstr ""
 msgid "MergeRequest|Search (e.g. *.vue) (%{MODIFIER_KEY}P)"
 msgstr ""
 
-msgid "MergeRequest|There are no changes yet"
-msgstr ""
-
 msgid "MergeRequest|This description was generated for revision %{revision} using AI"
 msgstr ""
 
@@ -32222,9 +32216,6 @@ msgid "Mirror branches"
 msgstr ""
 
 msgid "Mirror direction"
-msgstr ""
-
-msgid "Mirror does not exist"
 msgstr ""
 
 msgid "Mirror only protected branches"
@@ -35525,6 +35516,9 @@ msgid "Organization|Public - The organization can be accessed without any authen
 msgstr ""
 
 msgid "Organization|Search for an organization"
+msgstr ""
+
+msgid "Organization|Search or filter list"
 msgstr ""
 
 msgid "Organization|Select an organization"
@@ -43715,9 +43709,6 @@ msgstr ""
 msgid "Runners|Machine type"
 msgstr ""
 
-msgid "Runners|Machine type help"
-msgstr ""
-
 msgid "Runners|Machine type is required."
 msgstr ""
 
@@ -43879,9 +43870,6 @@ msgid "Runners|Recommended"
 msgstr ""
 
 msgid "Runners|Region"
-msgstr ""
-
-msgid "Runners|Region help"
 msgstr ""
 
 msgid "Runners|Region is required."
@@ -44339,9 +44327,6 @@ msgid "Runners|Your runner is online and ready to run jobs."
 msgstr ""
 
 msgid "Runners|Zone"
-msgstr ""
-
-msgid "Runners|Zone help"
 msgstr ""
 
 msgid "Runners|Zone is required."
@@ -57014,9 +56999,6 @@ msgstr ""
 msgid "Webhooks|A wiki page is created or updated."
 msgstr ""
 
-msgid "Webhooks|Add custom header"
-msgstr ""
-
 msgid "Webhooks|An access token is going to expire in the next 7 days. %{help_link}?"
 msgstr ""
 
@@ -57039,9 +57021,6 @@ msgid "Webhooks|Confidential comments"
 msgstr ""
 
 msgid "Webhooks|Confidential issues events"
-msgstr ""
-
-msgid "Webhooks|Custom headers"
 msgstr ""
 
 msgid "Webhooks|Custom webhook template (optional)"
@@ -57074,12 +57053,6 @@ msgstr ""
 msgid "Webhooks|Go to webhooks"
 msgstr ""
 
-msgid "Webhooks|Header name"
-msgstr ""
-
-msgid "Webhooks|Header value"
-msgstr ""
-
 msgid "Webhooks|How it looks in the UI"
 msgstr ""
 
@@ -57105,12 +57078,6 @@ msgid "Webhooks|Must match part of URL"
 msgstr ""
 
 msgid "Webhooks|Name (optional)"
-msgstr ""
-
-msgid "Webhooks|No custom headers configured."
-msgstr ""
-
-msgid "Webhooks|Only alphanumeric characters, periods, dashes, and underscores allowed. Must start with a letter and end with a letter or number. Cannot have consecutive periods, dashes, or underscores."
 msgstr ""
 
 msgid "Webhooks|Pipeline events"
@@ -57195,9 +57162,6 @@ msgid "Webhooks|Wildcard pattern"
 msgstr ""
 
 msgid "Webhooks|Wildcards such as %{WILDCARD_CODE_STABLE} or %{WILDCARD_CODE_PRODUCTION} are supported."
-msgstr ""
-
-msgid "Webhooks|You've reached the maximum number of custom headers."
 msgstr ""
 
 msgid "Website"

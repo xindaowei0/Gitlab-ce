@@ -806,10 +806,7 @@ GET /projects/:id/integrations/github
 
 Update the GitLab for Slack app integration for a project.
 
-You cannot create a GitLab for Slack app through the API because the integration
-requires an OAuth 2.0 token that you cannot get from the GitLab API alone.
-Instead, you must [install the app](../user/project/integrations/gitlab_slack_application.md#install-the-gitlab-for-slack-app) from the GitLab UI.
-You can then use this API endpoint to update the integration.
+You cannot create a GitLab for Slack app. You must [install the app](../user/project/integrations/gitlab_slack_application.md#install-the-gitlab-for-slack-app) from the GitLab UI.
 
 ```plaintext
 PUT /projects/:id/integrations/gitlab-slack-application
@@ -897,7 +894,7 @@ Get the Google Chat integration settings for a project.
 GET /projects/:id/integrations/hangouts-chat
 ```
 
-## Google Artifact Registry
+## Google Artifact Management
 
 DETAILS:
 **Offering:** GitLab.com
@@ -908,9 +905,9 @@ DETAILS:
 FLAG:
 On GitLab.com, this feature is not available. The feature is not ready for production use.
 
-### Set up Google Artifact Registry
+### Set up Google Artifact Management
 
-Set up the Google Artifact Registry integration for a project.
+Set up the Google Artifact Management integration for a project.
 
 ```plaintext
 PUT /projects/:id/integrations/google-cloud-platform-artifact-registry
@@ -924,17 +921,17 @@ Parameters:
 | `artifact_registry_location` | string | true | Location of the Artifact Registry repository. |
 | `artifact_registry_repositories` | string | true | Repository of Artifact Registry. |
 
-### Disable Google Artifact Registry
+### Disable Google Artifact Management
 
-Disable the Google Artifact Registry integration for a project. Integration settings are reset.
+Disable the Google Artifact Management integration for a project. Integration settings are reset.
 
 ```plaintext
 DELETE /projects/:id/integrations/google-cloud-platform-artifact-registry
 ```
 
-### Get Google Artifact Registry settings
+### Get Google Artifact Management settings
 
-Get the Google Artifact Registry integration settings for a project.
+Get the Google Artifact Management integration settings for a project.
 
 ```plaintext
 GET /projects/:id/integrations/google-cloud-platform-artifact-registry

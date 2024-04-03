@@ -211,18 +211,18 @@ RSpec.describe 'Edit group settings', feature_category: :groups_and_projects do
     end
   end
 
-  context 'enable email notifications' do
+  context 'disable email notifications' do
     it 'is visible' do
       visit edit_group_path(group)
 
-      expect(page).to have_selector('#group_emails_enabled', visible: true)
+      expect(page).to have_selector('#group_emails_disabled', visible: true)
     end
 
     it 'accepts the changed state' do
       visit edit_group_path(group)
-      uncheck 'group_emails_enabled'
+      check 'group_emails_disabled'
 
-      expect { save_permissions_group }.to change { updated_emails_enabled? }.to(false)
+      expect { save_permissions_group }.to change { updated_emails_disabled? }.to(true)
     end
   end
 
@@ -328,8 +328,8 @@ RSpec.describe 'Edit group settings', feature_category: :groups_and_projects do
     end
   end
 
-  def updated_emails_enabled?
+  def updated_emails_disabled?
     group.reload.clear_memoization(:emails_enabled_memoized)
-    group.emails_enabled?
+    group.emails_disabled?
   end
 end

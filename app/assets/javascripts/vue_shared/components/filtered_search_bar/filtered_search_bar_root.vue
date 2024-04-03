@@ -176,10 +176,9 @@ export default {
         this.updateSelectedSortValues();
       }
     },
-    recentSearchesStorageKey: {
-      handler: 'setupRecentSearch',
-      immediate: true,
-    },
+  },
+  created() {
+    if (this.recentSearchesStorageKey) this.setupRecentSearch();
   },
   methods: {
     /**
