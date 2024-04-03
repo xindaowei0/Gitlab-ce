@@ -102,7 +102,8 @@ RSpec.describe Resolvers::ContainerRepositoryTagsResolver, feature_category: :co
               sort: sort_value,
               name: name,
               page_size: [first, last].map(&:to_i).max,
-              referrers: referrers
+              referrers: referrers,
+              referrer_type: nil
             )
 
             resolver(args)
