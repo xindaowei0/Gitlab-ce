@@ -626,7 +626,7 @@ module Ci
 
     def valid_commit_sha
       if Gitlab::Git.blank_ref?(self.sha)
-        self.errors.add(:sha, "can't be 00000000 (branch removal)")
+        self.errors.add(:sha, " cant be 00000000 (branch removal)")
       end
     end
 
@@ -1409,20 +1409,6 @@ module Ci
     def include_manual_to_pipeline_completion_enabled?
       strong_memoize(:include_manual_to_pipeline_completion_enabled) do
         ::Feature.enabled?(:include_manual_to_pipeline_completion, self.project, type: :beta)
-      end
-    end
-
-    def cancel_async_on_job_failure
-      return unless Feature.enabled?(:auto_cancel_pipeline_on_job_failure, project)
-
-      case auto_cancel_on_job_failure
-      when 'none'
-        # no-op
-      when 'all'
-        ::Ci::UserCancelPipelineWorker.perform_async(id, id, user.id)
-      else
-        raise ArgumentError,
-          "Unknown auto_cancel_on_job_failure value: #{auto_cancel_on_job_failure}"
       end
     end
 

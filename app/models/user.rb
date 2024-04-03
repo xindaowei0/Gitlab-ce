@@ -1691,25 +1691,17 @@ class User < MainClusterwide::ApplicationRecord
     end
   end
 
-  # rubocop:disable Style/Semicolon -- This exception will be removed in Feature Flag cleanup https://gitlab.com/gitlab-org/gitlab/-/issues/443494
-  def assign_personal_namespace(organization = (no_arg_passed = true; nil))
+  def assign_personal_namespace(organization = nil)
     return namespace if namespace
 
     namespace_attributes = { path: username, name: name }
-
-    if Feature.enabled?(:personal_namespace_require_org)
-      # Require organization argument but `nil` is allowed
-      raise(ArgumentError, "Organization is missing") if no_arg_passed
-
-      namespace_attributes[:organization] = organization if organization
-    end
+    namespace_attributes[:organization] = organization if organization
 
     build_namespace(namespace_attributes)
     namespace.build_namespace_settings
 
     namespace
   end
-  # rubocop:enable Style/Semicolon
 
   def set_username_errors
     namespace_path_errors = self.errors.delete(:"namespace.path")
@@ -1813,6 +1805,14 @@ class User < MainClusterwide::ApplicationRecord
       followee
     rescue ActiveRecord::RecordNotUnique
       nil
+    end
+  end
+
+  def unfollow(user)
+    if Users::UserFollowUser.where(follower_id: self.id, followee_id: user.id).delete_all > 0
+      self.followees.reset
+    else
+      false
     end
   end
 
@@ -2071,20 +2071,6 @@ class User < MainClusterwide::ApplicationRecord
 
   def can_admin_all_resources?
     can?(:admin_all_resources)
-  end
-
-  def owns_organization?(organization)
-    return false unless organization
-
-    organization_id = organization.is_a?(Integer) ? organization : organization.id
-
-    organization_users.where(organization_id: organization_id).owner.exists?
-  end
-
-  def can_admin_organization?(organization)
-    strong_memoize_with(:can_admin_organization, organization) do
-      owns_organization?(organization)
-    end
   end
 
   def update_two_factor_requirement

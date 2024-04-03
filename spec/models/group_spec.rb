@@ -1961,7 +1961,7 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     end
 
     context 'evaluating admin access level' do
-      let_it_be(:admin) { create(:admin, :without_default_org) }
+      let_it_be(:admin) { create(:admin) }
 
       context 'when admin mode is enabled', :enable_admin_mode do
         it 'returns OWNER by default' do
@@ -1978,21 +1978,6 @@ RSpec.describe Group, feature_category: :groups_and_projects do
       it 'returns NO_ACCESS when only concrete membership should be considered' do
         expect(group.max_member_access_for_user(admin, only_concrete_membership: true))
           .to eq(Gitlab::Access::NO_ACCESS)
-      end
-    end
-
-    context 'when organization owner' do
-      let_it_be(:admin) { create(:admin) }
-
-      it 'returns OWNER by default' do
-        expect(group.max_member_access_for_user(admin)).to eq(Gitlab::Access::OWNER)
-      end
-
-      context 'when only concrete members' do
-        it 'returns NO_ACCESS' do
-          expect(group.max_member_access_for_user(admin, only_concrete_membership: true))
-            .to eq(Gitlab::Access::NO_ACCESS)
-        end
       end
     end
 
@@ -3091,6 +3076,8 @@ RSpec.describe Group, feature_category: :groups_and_projects do
   end
 
   describe '#first_owner' do
+    let(:group) { build(:group) }
+
     context 'the group has owners' do
       it 'is the first owner' do
         user_1 = create(:user)
@@ -3215,14 +3202,9 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     shared_examples 'returns namespaces with disabled email' do
       subject(:group_ids_where_email_is_disabled) { described_class.ids_with_disabled_email([child_1, child_2, other_group]) }
 
-      it "when a group's parent has disabled emails" do
+      it do
         parent_1.update_attribute(:emails_enabled, false)
         is_expected.to eq(Set.new([child_1.id]))
-      end
-
-      it "when a group itself has disabled emails" do
-        child_2.update_attribute(:emails_enabled, false)
-        is_expected.to eq(Set.new([child_2.id]))
       end
     end
 

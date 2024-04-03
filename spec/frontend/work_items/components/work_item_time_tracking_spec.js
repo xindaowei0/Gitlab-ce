@@ -33,7 +33,7 @@ describe('WorkItemTimeTracking component', () => {
       createComponent({ timeEstimate: 0, totalTimeSpent: 0 });
 
       expect(findTimeTrackingBody().text()).toMatchInterpolatedText(
-        'To manage time, use /spend or /estimate.',
+        'Use /spend or /estimate to manage time.',
       );
       expect(findProgressBar().exists()).toBe(false);
     });

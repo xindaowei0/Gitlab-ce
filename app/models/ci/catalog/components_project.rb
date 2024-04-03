@@ -34,12 +34,12 @@ module Ci
         end
       end
 
-      def extract_spec(blob)
+      def extract_inputs(blob)
         result = Gitlab::Ci::Config::Yaml::Loader.new(blob).load_uninterpolated_yaml
 
         raise result.error_class, result.error unless result.valid?
 
-        result.spec
+        result.inputs
       end
 
       def fetch_component(component_name)

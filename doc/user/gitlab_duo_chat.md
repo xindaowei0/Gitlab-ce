@@ -18,11 +18,7 @@ DETAILS:
 
 GitLab Duo Chat is your personal AI-powered assistant for boosting productivity.
 It can assist various tasks of your daily work with the AI-generated content.
-
-NOTE:
-GitLab Duo Chat is a Beta feature. We're continuously extending the capabilities and reliability of the responses.
-
-Here are examples of common use cases:
+Here are the examples of use cases:
 
 | Feature                                                    | Use case example                                     | Supported interfaces         | Supported deployments |
 | -------------------------------------                      | ----------------                                     | --------------------------   | --------------------- |
@@ -39,16 +35,17 @@ Here are examples of common use cases:
 
 1. GitLab Duo Chat is not available in the Web IDE on self-managed.
 
-## Watch a demo and get tips
+NOTE:
+This is a Beta feature. We're continuously extending the capabilities and reliability of the responses.
+
+## Watch a demo
 
 <div class="video-fallback">
-  <a href="https://youtu.be/l6vsd1HMaYA?si=etXpFbj1cBvWyj3_">View how to set up and use GitLab Duo Chat</a>.
+  <a href="https://youtu.be/l6vsd1HMaYA?si=etXpFbj1cBvWyj3_">View how to setup and use GitLab Duo Chat</a>.
 </div>
 <figure class="video-container">
   <iframe src="https://www.youtube-nocookie.com/embed/l6vsd1HMaYA?si=etXpFbj1cBvWyj3_" frameborder="0" allowfullscreen> </iframe>
 </figure>
-
-For tips and tricks about integrating GitLab Duo Chat into your AI-powered DevSecOps workflows, read the blog post: [10 best practices for using AI-powered GitLab Duo Chat](https://about.gitlab.com/blog/2024/04/02/10-best-practices-for-using-ai-powered-gitlab-duo-chat/).
 
 ## What GitLab Duo Chat can help with
 
@@ -224,31 +221,18 @@ A follow-up to the question `How to start a C# project?` could be:
 
 For more practical examples, see the [GitLab Duo examples](gitlab_duo_examples.md).
 
-## Supported editor extensions
-
-To use Chat, use one of these editor extensions:
-
-| IDE              | Extension              |
-|------------------|------------------------|
-| VSCode           | [VS Code GitLab Workflow extension](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow) |
-| [GitLab WebIDE (VS Code in the Cloud)](project/web_ide/index.md) | No configuration required. |
-| Microsoft Visual Studio | [Visual Studio GitLab extension](https://marketplace.visualstudio.com/items?itemName=GitLab.GitLabExtensionForVisualStudio) |
-| JetBrains IDEs (Experiment) | [GitLab Duo Plugin for JetBrains](https://plugins.jetbrains.com/plugin/22325-gitlab-duo) |
-
-Visual Studio support is [under active development](https://gitlab.com/groups/gitlab-org/editor-extensions/-/epics/22). You can express interest in other IDE extension support [in this issue](https://gitlab.com/gitlab-org/editor-extensions/meta/-/issues/78).
-
 ## Enable GitLab Duo Chat
 
 ### For SaaS users
 
-To use this feature at least one group that you're a member of must
+To use this feature, at least one group you're a member of must
 have the [experiment and beta features setting](group/manage.md#enable-experiment-and-beta-features) enabled.
 
-You can only ask questions about resources that belong to groups where the experiment and beta features setting is enabled.
+You can ask questions about resources that belong only to groups where this setting is enabled.
 
 #### Troubleshoot Chat access
 
-If you have access to GitLab Duo Chat responses you did not expect, you might be part of
+If you have access to chat responses you did not expect, you might be part of
 a group that has the **Use Experiment and Beta features** setting enabled.
 Review the list of your groups and verify which ones you have access to.
 

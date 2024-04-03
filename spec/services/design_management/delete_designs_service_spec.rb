@@ -49,7 +49,7 @@ RSpec.describe DesignManagement::DeleteDesignsService, feature_category: :design
 
   before do
     enable_design_management(enabled)
-    project.add_reporter(user)
+    project.add_developer(user)
   end
 
   describe "#execute" do

@@ -206,12 +206,8 @@ class UsersController < ApplicationController
   end
 
   def unfollow
-    response = ::Users::UnfollowService.new(
-      follower: current_user,
-      followee: user
-    ).execute
+    current_user.unfollow(user)
 
-    flash[:alert] = response.message if response.error?
     redirect_path = referer_path(request) || @user
 
     redirect_to redirect_path

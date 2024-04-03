@@ -1,7 +1,7 @@
 <script>
 // eslint-disable-next-line no-restricted-imports
 import { mapState, mapGetters } from 'vuex';
-import { __ } from '~/locale';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import ScopeSidebarNavigation from '~/search/sidebar/components/scope_sidebar_navigation.vue';
 import SidebarPortal from '~/super_sidebar/components/sidebar_portal.vue';
 import { toggleSuperSidebarCollapsed } from '~/super_sidebar/super_sidebar_collapsed_state_manager';
@@ -29,9 +29,6 @@ import WikiBlobsFilters from './wiki_blobs_filters.vue';
 import AllScopesStartFilters from './all_scopes_start_filters.vue';
 
 export default {
-  i18n: {
-    headerText: __('Search results'),
-  },
   name: 'GlobalSearchSidebar',
   components: {
     IssuesFilters,
@@ -47,6 +44,14 @@ export default {
     MilestonesFilters,
     AllScopesStartFilters,
   },
+  mixins: [glFeatureFlagsMixin()],
+  props: {
+    headerText: {
+      required: false,
+      type: String,
+      default: '',
+    },
+  },
   computed: {
     ...mapState(['searchType']),
     ...mapGetters(['currentScope']),
@@ -57,7 +62,9 @@ export default {
       return this.searchType === SEARCH_TYPE_ADVANCED;
     },
     isZoektSearch() {
-      return this.searchType === SEARCH_TYPE_ZOEKT;
+      return (
+        this.searchType === SEARCH_TYPE_ZOEKT && this.glFeatures.searchAddArchivedFilterToZoekt
+      );
     },
     showIssuesFilters() {
       return this.currentScope === SCOPE_ISSUES;
@@ -98,9 +105,10 @@ export default {
     <sidebar-portal>
       <all-scopes-start-filters />
       <div
+        v-if="headerText"
         class="gl-px-5 gl-pt-3 gl-pb-2 gl-m-0 gl-reset-line-height gl-font-weight-bold gl-font-sm super-sidebar-context-header"
       >
-        {{ $options.i18n.headerText }}
+        {{ headerText }}
       </div>
       <scope-sidebar-navigation />
       <issues-filters v-if="showIssuesFilters" />

@@ -4,6 +4,7 @@ import {
   GlSprintf,
   GlModal,
   GlAlert,
+  GlLoadingIcon,
   GlDisclosureDropdown,
   GlDisclosureDropdownGroup,
   GlDisclosureDropdownItem,
@@ -39,6 +40,7 @@ export default {
     GlSprintf,
     GlModal,
     GlAlert,
+    GlLoadingIcon,
     GlDisclosureDropdown,
     GlDisclosureDropdownGroup,
     GlDisclosureDropdownItem,
@@ -323,7 +325,7 @@ export default {
           :title="snippetVisibilityLevelDescription"
           data-container="body"
         >
-          <span class="gl-sr-only">{{ snippetVisibilityLevelDescription }}</span>
+          <span class="gl-sr-only">{{ s__(`VisibilityLevel|${visibility}`) }}</span>
           <gl-icon :name="visibilityLevelIcon" :size="14" class="gl-relative gl-top-1" />
         </div>
         <div data-testid="authored-message" class="gl-line-height-20">
@@ -345,6 +347,7 @@ export default {
       </div>
 
       <gl-modal
+        ref="deleteModal"
         v-model="isDeleteModalVisible"
         modal-id="delete-modal"
         :title="__('Delete snippet modal')"
@@ -371,10 +374,11 @@ export default {
           <gl-button
             variant="danger"
             category="primary"
-            :loading="isLoading"
+            :disabled="isLoading"
             data-testid="delete-snippet-button"
             @click="deleteSnippet"
           >
+            <gl-loading-icon v-if="isLoading" size="sm" inline />
             {{ __('Delete snippet') }}
           </gl-button>
         </template>

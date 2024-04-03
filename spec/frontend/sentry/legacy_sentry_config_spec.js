@@ -12,9 +12,9 @@ describe('LegacySentryConfig', () => {
     });
   });
 
-  describe('DENYLIST_URLS', () => {
+  describe('BLACKLIST_URLS', () => {
     it('should be an array of regexps', () => {
-      const areRegExps = LegacySentryConfig.DENYLIST_URLS.every((url) => url instanceof RegExp);
+      const areRegExps = LegacySentryConfig.BLACKLIST_URLS.every((url) => url instanceof RegExp);
 
       expect(areRegExps).toBe(true);
     });
@@ -84,7 +84,7 @@ describe('LegacySentryConfig', () => {
 
       sentryConfig.options = options;
       sentryConfig.IGNORE_ERRORS = 'ignore_errors';
-      sentryConfig.DENYLIST_URLS = 'blacklist_urls';
+      sentryConfig.BLACKLIST_URLS = 'blacklist_urls';
 
       LegacySentryConfig.configure.call(sentryConfig);
     });
@@ -97,7 +97,7 @@ describe('LegacySentryConfig', () => {
         whitelistUrls: options.whitelistUrls,
         environment: 'test',
         ignoreErrors: sentryConfig.IGNORE_ERRORS,
-        blacklistUrls: sentryConfig.DENYLIST_URLS,
+        blacklistUrls: sentryConfig.BLACKLIST_URLS,
       });
     });
 
@@ -117,7 +117,7 @@ describe('LegacySentryConfig', () => {
         whitelistUrls: options.whitelistUrls,
         environment: 'development',
         ignoreErrors: sentryConfig.IGNORE_ERRORS,
-        blacklistUrls: sentryConfig.DENYLIST_URLS,
+        blacklistUrls: sentryConfig.BLACKLIST_URLS,
       });
     });
   });
