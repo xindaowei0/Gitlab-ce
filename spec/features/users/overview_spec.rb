@@ -274,9 +274,9 @@ RSpec.describe 'Overview tab on a user profile', :js, feature_category: :user_pr
 
       include_context "visit bot's overview tab"
 
-      it "activity panel's title is 'Bot activity'" do
+      it "activity panel's title is 'Activity'" do
         page.within('.activities-block') do
-          expect(page).to have_text('Bot activity')
+          expect(page).to have_text('Activity')
         end
       end
 
