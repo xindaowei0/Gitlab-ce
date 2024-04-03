@@ -12887,8 +12887,6 @@ CREATE TABLE packages_package_files (
     verification_state smallint DEFAULT 0 NOT NULL,
     verification_started_at timestamp with time zone,
     status smallint DEFAULT 0 NOT NULL,
-    file_final_path text,
-    CONSTRAINT check_0f29938b18 CHECK ((char_length(file_final_path) <= 1024)),
     CONSTRAINT check_4c5e6bb0b3 CHECK ((file_store IS NOT NULL))
 );
 
@@ -17765,8 +17763,6 @@ CREATE TABLE web_hooks (
     description text,
     custom_webhook_template text,
     resource_access_token_events boolean DEFAULT false NOT NULL,
-    encrypted_custom_headers bytea,
-    encrypted_custom_headers_iv bytea,
     CONSTRAINT check_1e4d5cbdc5 CHECK ((char_length(name) <= 255)),
     CONSTRAINT check_23a96ad211 CHECK ((char_length(description) <= 2048)),
     CONSTRAINT check_69ef76ee0c CHECK ((char_length(custom_webhook_template) <= 4096))

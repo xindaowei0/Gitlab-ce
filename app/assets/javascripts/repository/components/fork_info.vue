@@ -214,13 +214,9 @@ export default {
         return this.$options.i18n.unknown;
       }
       if (this.hasBehindAheadMessage) {
-        return sprintf(
-          this.$options.i18n.behindAhead,
-          {
-            messages: this.behindAheadMessage,
-          },
-          false,
-        );
+        return sprintf(this.$options.i18n.behindAhead, {
+          messages: this.behindAheadMessage,
+        });
       }
       return this.$options.i18n.upToDate;
     },

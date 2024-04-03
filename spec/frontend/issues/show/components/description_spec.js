@@ -151,13 +151,13 @@ describe('Description component', () => {
       TaskList.mockClear();
     });
 
-    it('re-inits the TaskList when description changed', async () => {
+    it('re-inits the TaskList when description changed', () => {
       createComponent({
         props: {
           issuableType: 'issuableType',
         },
       });
-      await wrapper.setProps({
+      wrapper.setProps({
         descriptionHtml: 'changed',
       });
 
@@ -178,13 +178,13 @@ describe('Description component', () => {
       expect(TaskList).not.toHaveBeenCalled();
     });
 
-    it('calls with issuableType dataType', async () => {
+    it('calls with issuableType dataType', () => {
       createComponent({
         props: {
           issuableType: 'issuableType',
         },
       });
-      await wrapper.setProps({
+      wrapper.setProps({
         descriptionHtml: 'changed',
       });
 
