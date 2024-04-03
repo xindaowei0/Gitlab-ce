@@ -2,3 +2,4 @@
 
 rubocop.execute_inline_disable_suggestor
 rubocop.execute_todo_suggestor
+rubocop.execute_new_todo_reminder
