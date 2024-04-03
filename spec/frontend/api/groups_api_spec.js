@@ -53,13 +53,27 @@ describe('GroupsApi', () => {
       jest.spyOn(axios, 'delete');
     });
 
-    it('deletes to the correct URL', () => {
-      const expectedUrl = `${mockUrlRoot}/api/${mockApiVersion}/groups/${mockGroupId}`;
+    describe('without params', () => {
+      it('deletes to the correct URL', () => {
+        const expectedUrl = `${mockUrlRoot}/api/${mockApiVersion}/groups/${mockGroupId}`;
 
-      mock.onDelete(expectedUrl).replyOnce(HTTP_STATUS_OK);
+        mock.onDelete(expectedUrl).replyOnce(HTTP_STATUS_OK);
 
-      return deleteGroup(mockGroupId).then(() => {
-        expect(axios.delete).toHaveBeenCalledWith(expectedUrl);
+        return deleteGroup(mockGroupId).then(() => {
+          expect(axios.delete).toHaveBeenCalledWith(expectedUrl, { params: undefined });
+        });
+      });
+    });
+
+    describe('with params', () => {
+      it('deletes to the correct URL', () => {
+        const expectedUrl = `${mockUrlRoot}/api/${mockApiVersion}/groups/${mockGroupId}`;
+
+        mock.onDelete(expectedUrl).replyOnce(HTTP_STATUS_OK);
+
+        return deleteGroup(mockGroupId, { testParam: true }).then(() => {
+          expect(axios.delete).toHaveBeenCalledWith(expectedUrl, { params: { testParam: true } });
+        });
       });
     });
   });
