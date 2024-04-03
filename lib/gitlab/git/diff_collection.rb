@@ -198,10 +198,7 @@ module Gitlab
             break
           end
 
-          # Discard generated field if it is already set when FF is disabled
-          raw_data = @collapse_generated ? raw : raw.except(:generated)
-
-          diff = Gitlab::Git::Diff.new(raw_data, expanded: expand_diff?)
+          diff = Gitlab::Git::Diff.new(raw, expanded: expand_diff?)
 
           if !expand_diff? && over_safe_limits?(i) && diff.line_count > 0
             diff.collapse!

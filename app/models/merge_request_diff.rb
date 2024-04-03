@@ -439,6 +439,7 @@ class MergeRequestDiff < ApplicationRecord
         reorder_diff_files!
       end
 
+      diff_options[:collapse_generated] = true
       diffs_batch = Gitlab::Metrics.measure(:diffs_collection) do
         diffs_in_batch_collection(batch_page, batch_size, diff_options: diff_options)
       end
@@ -454,7 +455,7 @@ class MergeRequestDiff < ApplicationRecord
           )
         end
 
-        diff_options[:generated_files] = comparison.generated_files if diff_options[:collapse_generated]
+        diff_options[:generated_files] = comparison.generated_files
 
         Gitlab::Metrics.measure(:diffs_comparison) do
           comparison.diffs(diff_options)
@@ -469,9 +470,7 @@ class MergeRequestDiff < ApplicationRecord
     fetching_repository_diffs({}) do |comparison|
       reorder_diff_files!
 
-      collapse_generated = Feature.enabled?(:collapse_generated_diff_files, project)
-      diff_options = { collapse_generated: collapse_generated }
-
+      diff_options = { collapse_generated: true }
       collection = Gitlab::Diff::FileCollection::PaginatedMergeRequestDiff.new(
         self,
         page,
@@ -480,7 +479,7 @@ class MergeRequestDiff < ApplicationRecord
       )
 
       if comparison
-        diff_options[:generated_files] = comparison.generated_files if collapse_generated
+        diff_options[:generated_files] = comparison.generated_files
 
         comparison.diffs(
           diff_options.merge(
@@ -832,7 +831,7 @@ class MergeRequestDiff < ApplicationRecord
       new_attributes[:state] = :empty
     else
       options = Commit.max_diff_options
-      options[:generated_files] = compare.generated_files if Feature.enabled?(:collapse_generated_diff_files, project)
+      options[:generated_files] = compare.generated_files
 
       diff_collection = compare.diffs(options)
       new_attributes[:real_size] = diff_collection.real_size
