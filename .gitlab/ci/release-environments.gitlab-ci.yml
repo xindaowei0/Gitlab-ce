@@ -1,6 +1,6 @@
 ---
 start-release-environments-pipeline:
-  allow_failure: true
+  allow_failure: false
   extends:
     - .release-environments:rules:start-release-environments-pipeline
   stage: release-environments
