@@ -33,7 +33,7 @@ export default {
       <col v-for="field in fields" :key="field.key" :class="field.columnClass" />
     </template>
     <template #cell(status)="{ item }">
-      <deployment-status-link :deployment-job="item.job" :status="item.status" />
+      <deployment-status-link :deployment="item" :deployment-job="item.job" :status="item.status" />
     </template>
     <template #cell(id)="{ item }">
       <strong data-testid="deployment-id">{{ item.id }}</strong>

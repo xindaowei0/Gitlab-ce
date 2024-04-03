@@ -15,10 +15,56 @@ describe('app/assets/javascripts/environments/environment_details/components/dep
     });
   };
 
+  describe('when the deployment has a web path', () => {
+    let webPath;
+
+    beforeEach(() => {
+      webPath = `${testData.webPath}/deployments`;
+      wrapper = createWrapper({
+        deployment: { webPath },
+        deploymentJob: { webPath: testData.webPath },
+        status: testData.status,
+      });
+    });
+
+    it('should render a link with a correct href', () => {
+      const jobLink = wrapper.findByTestId('deployment-status-job-link');
+      expect(jobLink.exists()).toBe(true);
+      expect(jobLink.attributes().href).toBe(webPath);
+    });
+
+    it('should render a status badge', () => {
+      const statusBadge = wrapper.findComponent(DeploymentStatusBadge);
+      expect(statusBadge.exists()).toBe(true);
+      expect(statusBadge.props().status).toBe(testData.status);
+    });
+  });
+
   describe('when the job link exists', () => {
     beforeEach(() => {
       wrapper = createWrapper({
         deploymentJob: { webPath: testData.webPath },
+        status: testData.status,
+      });
+    });
+
+    it('should render a link with a correct href', () => {
+      const jobLink = wrapper.findByTestId('deployment-status-job-link');
+      expect(jobLink.exists()).toBe(true);
+      expect(jobLink.attributes().href).toBe(testData.webPath);
+    });
+
+    it('should render a status badge', () => {
+      const statusBadge = wrapper.findComponent(DeploymentStatusBadge);
+      expect(statusBadge.exists()).toBe(true);
+      expect(statusBadge.props().status).toBe(testData.status);
+    });
+  });
+
+  describe('when the job link is an old property', () => {
+    beforeEach(() => {
+      wrapper = createWrapper({
+        deploymentJob: { buildPath: testData.webPath },
         status: testData.status,
       });
     });
