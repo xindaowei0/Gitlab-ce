@@ -90,76 +90,34 @@ describe('OrganizationsIndexApp', () => {
     });
   };
 
-  describe('`allowOrganizationCreation` is enabled', () => {
+  describe('when API call is loading', () => {
     beforeEach(() => {
-      gon.features = { allowOrganizationCreation: true };
+      createComponent(jest.fn().mockReturnValue(new Promise(() => {})));
     });
 
-    describe('when API call is loading', () => {
-      beforeEach(() => {
-        createComponent(jest.fn().mockResolvedValue({}));
-      });
+    itRendersHeaderText();
+    itRendersNewOrganizationButton();
+    itDoesNotRenderErrorMessage();
 
-      itRendersHeaderText();
-      itRendersNewOrganizationButton();
-      itDoesNotRenderErrorMessage();
-
-      it('renders the organizations view with loading prop set to true', () => {
-        expect(findOrganizationsView().props('loading')).toBe(true);
-      });
-    });
-    describe('when API call is successful', () => {
-      beforeEach(async () => {
-        createComponent();
-        await waitForPromises();
-      });
-
-      itRendersHeaderText();
-      itRendersNewOrganizationButton();
-      itDoesNotRenderErrorMessage();
-
-      it('passes organizations to view component', () => {
-        expect(findOrganizationsView().props()).toMatchObject({
-          loading: false,
-          organizations,
-        });
-      });
+    it('renders the organizations view with loading prop set to true', () => {
+      expect(findOrganizationsView().props('loading')).toBe(true);
     });
   });
 
-  describe('`allowOrganizationCreation` is disabled', () => {
-    beforeEach(() => {
-      gon.features = { allowOrganizationCreation: false };
+  describe('when API call is successful', () => {
+    beforeEach(async () => {
+      createComponent();
+      await waitForPromises();
     });
 
-    describe('when API call is loading', () => {
-      beforeEach(() => {
-        createComponent(jest.fn().mockResolvedValue({}));
-      });
+    itRendersHeaderText();
+    itRendersNewOrganizationButton();
+    itDoesNotRenderErrorMessage();
 
-      itRendersHeaderText();
-      itDoesNotRenderNewOrganizationButton();
-      itDoesNotRenderErrorMessage();
-
-      it('renders the organizations view with loading prop set to true', () => {
-        expect(findOrganizationsView().props('loading')).toBe(true);
-      });
-    });
-    describe('when API call is successful', () => {
-      beforeEach(() => {
-        createComponent();
-        return waitForPromises();
-      });
-
-      itRendersHeaderText();
-      itDoesNotRenderNewOrganizationButton();
-      itDoesNotRenderErrorMessage();
-
-      it('passes organizations to view component', () => {
-        expect(findOrganizationsView().props()).toMatchObject({
-          loading: false,
-          organizations,
-        });
+    it('passes organizations to view component', () => {
+      expect(findOrganizationsView().props()).toMatchObject({
+        loading: false,
+        organizations,
       });
     });
   });

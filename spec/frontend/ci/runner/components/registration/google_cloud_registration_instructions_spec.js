@@ -1,13 +1,13 @@
 import { GlAlert } from '@gitlab/ui';
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
-import { mountExtended } from 'helpers/vue_test_utils_helper';
+import { createWrapper } from '@vue/test-utils';
+import { mountExtended, extendedWrapper } from 'helpers/vue_test_utils_helper';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
 import GoogleCloudRegistrationInstructions from '~/ci/runner/components/registration/google_cloud_registration_instructions.vue';
-import GoogleCloudRegistrationInstructionsModal from '~/ci/runner/components/registration/google_cloud_registration_instructions_modal.vue';
 import runnerForRegistrationQuery from '~/ci/runner/graphql/register/runner_for_registration.query.graphql';
 import provisionGoogleCloudRunnerQueryProject from '~/ci/runner/graphql/register/provision_google_cloud_runner_project.query.graphql';
 import provisionGoogleCloudRunnerQueryGroup from '~/ci/runner/graphql/register/provision_google_cloud_runner_group.query.graphql';
@@ -80,8 +80,12 @@ describe('GoogleCloudRegistrationInstructions', () => {
   const findAlert = () => wrapper.findComponent(GlAlert);
   const findInstructionsButton = () => wrapper.findByTestId('show-instructions-button');
 
-  const findGoogleCloudInstructionsModal = () =>
-    wrapper.findComponent(GoogleCloudRegistrationInstructionsModal);
+  const getModal = () => extendedWrapper(createWrapper(document.querySelector('.gl-modal')));
+  const findModalBashInstructions = () => getModal().findByTestId('bash-instructions');
+  const findModalTerraformApplyInstructions = () =>
+    getModal().findByTestId('terraform-apply-instructions');
+  const findModalTerraformInstructions = () =>
+    getModal().findByTestId('terraform-script-instructions');
 
   const fillInTextField = (formGroup, value) => {
     const input = formGroup.find('input');
@@ -210,12 +214,9 @@ describe('GoogleCloudRegistrationInstructions', () => {
     expect(projectInstructionsResolver).toHaveBeenCalled();
     expect(groupInstructionsResolver).not.toHaveBeenCalled();
 
-    expect(findGoogleCloudInstructionsModal().props()).toEqual({
-      visible: true,
-      applyTerraformScript: 'mock project apply terraform script',
-      setupBashScript: 'mock project setup bash script',
-      setupTerraformFile: 'mock project setup terraform file',
-    });
+    expect(findModalBashInstructions().text()).not.toBeNull();
+    expect(findModalTerraformInstructions().text()).not.toBeNull();
+    expect(findModalTerraformApplyInstructions().text()).not.toBeNull();
   });
 
   it('Shows a modal with the correspondent scripts for a group', async () => {
@@ -229,12 +230,9 @@ describe('GoogleCloudRegistrationInstructions', () => {
     expect(groupInstructionsResolver).toHaveBeenCalled();
     expect(projectInstructionsResolver).not.toHaveBeenCalled();
 
-    expect(findGoogleCloudInstructionsModal().props()).toEqual({
-      visible: true,
-      applyTerraformScript: 'mock group apply terraform script',
-      setupBashScript: 'mock group setup bash script',
-      setupTerraformFile: 'mock group setup terraform file',
-    });
+    expect(findModalBashInstructions().text()).not.toBeNull();
+    expect(findModalTerraformInstructions().text()).not.toBeNull();
+    expect(findModalTerraformApplyInstructions().text()).not.toBeNull();
   });
 
   it('Shows feedback when runner is online', async () => {
@@ -354,12 +352,9 @@ describe('GoogleCloudRegistrationInstructions', () => {
         'To view the setup instructions, make sure all form fields are completed and correct.',
       );
 
-      expect(findGoogleCloudInstructionsModal().props()).toEqual({
-        visible: true,
-        applyTerraformScript: null,
-        setupBashScript: null,
-        setupTerraformFile: null,
-      });
+      expect(findModalBashInstructions().text()).toBe('');
+      expect(findModalTerraformInstructions().text()).toBe('');
+      expect(findModalTerraformApplyInstructions().text()).toBe('');
     });
   });
 });

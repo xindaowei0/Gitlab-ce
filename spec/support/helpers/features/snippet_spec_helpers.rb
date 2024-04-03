@@ -19,7 +19,7 @@ module Features
     end
 
     def snippet_description_view_selector
-      '[data-testid=snippet-description-content]'
+      '.snippet-header .snippet-description'
     end
 
     def snippet_description_field_collapsed

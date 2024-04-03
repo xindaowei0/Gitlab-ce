@@ -313,11 +313,10 @@ To cancel a running import:
    bulk_import.fail_op!
    ```
 
-Cancelling a `bulk_import` doesn't stop workers that are exporting the project on the source instance, but prevents the
-destination instance from:
+Cancelling a `bulk_import` doesn't stop workers that are exporting the project on the source instance, but:
 
-- Asking the source instance for more projects to be exported.
-- Making other API calls to the source instance for various checks and information.
+- Prevents the destination from asking for more projects to be exported.
+- Prevents the target from making more API calls to the source.
 
 ## Migrated group items
 
@@ -441,10 +440,13 @@ Project items that are migrated to the destination GitLab instance include:
 | Uploads                                 | [GitLab 14.5](https://gitlab.com/gitlab-org/gitlab/-/issues/339401)        |
 | Wikis                                   | [GitLab 14.6](https://gitlab.com/gitlab-org/gitlab/-/issues/345923)        |
 
-**Footnotes:**
-
-1. Imported branches respect the [default branch protection settings](../../project/protected_branches.md)
-   of the destination group, which could cause an unprotected branch to be imported as protected.
+<html>
+<small>Footnotes:
+  <ol>
+    <li>Imported branches respect the <a href="https://docs.gitlab.com/ee/user/project/protected_branches.html">default branch protection settings</a> of the destination group, which can cause an unprotected branch to be imported as protected.</li>
+  </ol>
+</small>
+</html>
 
 ### Issue-related items
 

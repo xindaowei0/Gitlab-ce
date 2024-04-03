@@ -1,6 +1,7 @@
 <script>
 import { GlIcon, GlLink, GlSprintf, GlTableLite, GlPopover } from '@gitlab/ui';
 import NumberToHumanSize from '~/vue_shared/components/number_to_human_size/number_to_human_size.vue';
+import { thWidthPercent } from '~/lib/utils/table_utility';
 import { sprintf } from '~/locale';
 import {
   HELP_LINK_ARIA_LABEL,
@@ -37,12 +38,12 @@ export default {
     {
       key: 'storageType',
       label: PROJECT_TABLE_LABEL_STORAGE_TYPE,
-      thClass: 'gl-w-90p',
+      thClass: thWidthPercent(90),
     },
     {
       key: 'value',
       label: PROJECT_TABLE_LABEL_USAGE,
-      thClass: 'gl-w-10p',
+      thClass: thWidthPercent(10),
     },
   ],
 };

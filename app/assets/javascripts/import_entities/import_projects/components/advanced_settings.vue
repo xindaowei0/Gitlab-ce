@@ -20,6 +20,11 @@ export default {
     GlForm,
     GlFormCheckbox,
   },
+  inject: {
+    isFineGrainedToken: {
+      default: false,
+    },
+  },
   props: {
     stages: {
       required: true,
@@ -35,9 +40,7 @@ export default {
       default: false,
     },
   },
-  docsLink: helpPagePath('user/project/import/github', {
-    anchor: 'use-a-github-personal-access-token',
-  }),
+  docsLink: helpPagePath('user/project/import/github', { anchor: 'use-the-github-integration' }),
 };
 </script>
 <template>
@@ -50,11 +53,11 @@ export default {
         >{{
           s__('ImportProjects|The more information you select, the longer it will take to import')
         }}
-        <p class="mb-0">
+        <p v-if="isFineGrainedToken" class="mb-0">
           <gl-sprintf
             :message="
               s__(
-                'ImportProjects|To import collaborators, you must use a classic personal access token with %{codeStart}read:org%{codeEnd} scope or a fine-grained personal access token with %{codeStart}administration:read-only%{codeEnd} permission. For more information, see the %{linkStart}documentation%{linkEnd}.',
+                'ImportProjects|Your fine-grained personal access token may not support collaborator import. Please use a classic token with %{codeStart}read:org%{codeEnd} scope to import collaborators. See the %{linkStart}documentation%{linkEnd} for further details.',
               )
             "
           >

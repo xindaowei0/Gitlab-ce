@@ -688,18 +688,8 @@ describe('buildClient', () => {
     it('fetches metrics from the metrics URL', async () => {
       const mockResponse = {
         metrics: [
-          {
-            name: 'metric A',
-            description: 'a counter metric called A',
-            type: 'COUNTER',
-            attributes: [],
-          },
-          {
-            name: 'metric B',
-            description: 'a gauge metric called B',
-            type: 'GAUGE',
-            attributes: [],
-          },
+          { name: 'metric A', description: 'a counter metric called A', type: 'COUNTER' },
+          { name: 'metric B', description: 'a gauge metric called B', type: 'GAUGE' },
         ],
       };
 
@@ -732,7 +722,7 @@ describe('buildClient', () => {
         await client.fetchMetrics({
           filters: { search: [{ value: 'foo' }, { value: 'bar' }, { value: ' ' }] },
         });
-        expect(getQueryParam()).toBe('search=foo+bar');
+        expect(getQueryParam()).toBe('starts_with=foo+bar');
       });
 
       it('ignores empty search', async () => {
@@ -769,7 +759,7 @@ describe('buildClient', () => {
           filters: { search: [{ value: 'foo' }] },
           limit: 50,
         });
-        expect(getQueryParam()).toBe('search=foo&limit=50');
+        expect(getQueryParam()).toBe('starts_with=foo&limit=50');
       });
 
       it('does not add the search limit param if the search filter is missing', async () => {
@@ -854,11 +844,23 @@ describe('buildClient', () => {
           });
           expect(getQueryParam()).toBe(
             'mname=name&mtype=type' +
-              '&attrs=attr_1,eq,foo' +
-              '&attrs=attr_1,neq,bar' +
-              '&attrs=attr_2,re,foo' +
-              '&attrs=attr_2,nre,bar',
+              '&attr_1=foo&not[attr_1]=bar' +
+              '&like[attr_2]=foo&not_like[attr_2]=bar',
           );
+        });
+
+        it('handles repeated params', async () => {
+          await client.fetchMetric('name', 'type', {
+            filters: {
+              attributes: {
+                attr_1: [
+                  { operator: '=', value: 'v1' },
+                  { operator: '=', value: 'v2' },
+                ],
+              },
+            },
+          });
+          expect(getQueryParam()).toContain('attr_1=v1&attr_1=v2');
         });
 
         it('ignores empty filters', async () => {

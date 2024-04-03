@@ -31,7 +31,9 @@ module Mutations
               description: 'Information about the status of the deletion request.'
 
         def ready?(**args)
-          raise Gitlab::Graphql::Errors::ResourceNotAvailable, ADMIN_MESSAGE unless current_user&.admin?
+          unless current_user&.admin?
+            raise Gitlab::Graphql::Errors::ResourceNotAvailable, ADMIN_MESSAGE
+          end
 
           super
         end

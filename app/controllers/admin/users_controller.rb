@@ -210,8 +210,7 @@ class Admin::UsersController < Admin::ApplicationController
   def create
     opts = {
       reset_password: true,
-      skip_confirmation: true,
-      organization_id: Current.organization&.id
+      skip_confirmation: true
     }
 
     @user = Users::CreateService.new(current_user, user_params.merge(opts)).execute

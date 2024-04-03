@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 # Analyze GitLab usage
 
 GitLab provides different types of analytics insights at the instance, group, and project level.
-These insights appear on the left sidebar, under [**Analyze**](../project/settings/index.md#disable-project-analytics).
+These insights appear on the left sidebar, under [**Analyze**](../project/settings/project_features_permissions.md#disable-project-analytics).
 
 ## Instance-level analytics
 
@@ -27,7 +27,7 @@ Use group-level analytics to get insights into your groups':
 - [Insights](../project/insights/index.md)
 - [Issue analytics](../group/issues_analytics/index.md)
 - [Productivity analytics](productivity_analytics.md)
-- [Repository analytics](../group/repositories_analytics/index.md)
+- [Repositories analytics](../group/repositories_analytics/index.md)
 - [Value Stream Management Analytics](../group/value_stream_analytics/index.md) and [Value Stream Management Dashboard](value_streams_dashboard.md)
 
 ## Project-level analytics

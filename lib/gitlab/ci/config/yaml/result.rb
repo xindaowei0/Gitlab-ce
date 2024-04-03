@@ -40,8 +40,8 @@ module Gitlab
             @config.first || {}
           end
 
-          def spec
-            (has_header? && header[:spec]) || {}
+          def inputs
+            (has_header? && header[:spec][:inputs]) || {}
           end
         end
       end

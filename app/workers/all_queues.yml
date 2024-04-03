@@ -390,6 +390,33 @@
   :weight: 1
   :idempotent: true
   :tags: []
+- :name: cronjob:container_registry_migration_enqueuer
+  :worker_name: ContainerRegistry::Migration::EnqueuerWorker
+  :feature_category: :container_registry
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
+- :name: cronjob:container_registry_migration_guard
+  :worker_name: ContainerRegistry::Migration::GuardWorker
+  :feature_category: :container_registry
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
+- :name: cronjob:container_registry_migration_observer
+  :worker_name: ContainerRegistry::Migration::ObserverWorker
+  :feature_category: :container_registry
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
 - :name: cronjob:database_batched_background_migration
   :worker_name: Database::BatchedBackgroundMigrationWorker
   :feature_category: :database
@@ -1884,15 +1911,6 @@
   :weight: 1
   :idempotent: false
   :tags: []
-- :name: package_repositories:packages_terraform_module_process_package_file
-  :worker_name: Packages::TerraformModule::ProcessPackageFileWorker
-  :feature_category: :package_registry
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
 - :name: pipeline_background:ci_archive_trace
   :worker_name: Ci::ArchiveTraceWorker
   :feature_category: :continuous_integration
@@ -2829,15 +2847,6 @@
   :weight: 1
   :idempotent: true
   :tags: []
-- :name: ci_update_build_names
-  :worker_name: Ci::UpdateBuildNamesWorker
-  :feature_category: :continuous_integration
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
 - :name: ci_user_cancel_pipeline
   :worker_name: Ci::UserCancelPipelineWorker
   :feature_category: :continuous_integration
@@ -2851,33 +2860,6 @@
   :worker_name: ClickHouse::AuditEventPartitionSyncWorker
   :feature_category: :compliance_management
   :has_external_dependencies: true
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-- :name: container_registry_migration_enqueuer
-  :worker_name: ContainerRegistry::Migration::EnqueuerWorker
-  :feature_category: :container_registry
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-- :name: container_registry_migration_guard
-  :worker_name: ContainerRegistry::Migration::GuardWorker
-  :feature_category: :container_registry
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-- :name: container_registry_migration_observer
-  :worker_name: ContainerRegistry::Migration::ObserverWorker
-  :feature_category: :container_registry
-  :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
   :weight: 1

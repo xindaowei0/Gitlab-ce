@@ -13,12 +13,15 @@ module QA
             include QA::Page::Component::ConfirmModal
           end
 
+          base.view 'app/assets/javascripts/snippets/components/snippet_title.vue' do
+            element 'snippet-title-content'
+          end
+
           base.view 'app/assets/javascripts/snippets/components/snippet_description_view.vue' do
             element 'snippet-description-content'
           end
 
           base.view 'app/assets/javascripts/snippets/components/snippet_header.vue' do
-            element 'snippet-title-content'
             element 'snippet-container'
             element 'snippet-action-button'
             element 'delete-snippet-button'
@@ -100,9 +103,9 @@ module QA
           has_no_element?('snippet-description-content')
         end
 
-        def has_visibility_description?(visibility_description)
+        def has_visibility_type?(visibility_type)
           within_element('snippet-container') do
-            has_text?(visibility_description)
+            has_text?(visibility_type)
           end
         end
 
@@ -169,8 +172,7 @@ module QA
         end
 
         def click_delete_button
-          click_element('snippets-more-actions-dropdown-toggle')
-          click_button('Delete')
+          click_element('snippet-action-button', action: 'Delete')
           click_element('delete-snippet-button')
           # wait for the page to reload after deletion
           wait_until(reload: false) do

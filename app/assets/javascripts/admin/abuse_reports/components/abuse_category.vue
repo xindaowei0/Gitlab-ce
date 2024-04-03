@@ -28,6 +28,6 @@ export default {
     :background-color="categoryObject.backgroundColor"
     :title="categoryObject.title"
     :target="null"
-    :class="categoryObject.textColor"
+    :class="`gl-text-${categoryObject.color}`"
   />
 </template>
