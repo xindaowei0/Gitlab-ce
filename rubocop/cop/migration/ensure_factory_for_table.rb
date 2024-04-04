@@ -1,13 +1,9 @@
 # frozen_string_literal: true
 
-require_relative '../../code_reuse_helpers'
-
 module RuboCop
   module Cop
     module Migration
       # Checks for `create_table` calls without a corresponding factory.
-      #
-      # This check is skipped when `ee/` directory is not present.
       #
       # @example
       #
@@ -29,38 +25,26 @@ module RuboCop
       #   end
       #   # spec/factories/users.rb exists
       class EnsureFactoryForTable < RuboCop::Cop::Base
-        include CodeReuseHelpers
+        MSG = %(No factory found for the table `%s`.)
 
-        MSG = 'No factory found for the table `%{name}`.'
-
-        RESTRICT_ON_SEND = %i[create_table].to_set.freeze
-
-        def_node_matcher :table_definition, <<~PATTERN
-          (send nil? RESTRICT_ON_SEND ${(sym $_) (str $_)} ...)
+        def_node_matcher :table_definition?, <<~PATTERN
+          (send nil? :create_table ...)
         PATTERN
 
         def on_send(node)
-          # Migrations for EE models don't have factories in CE.
-          return unless ee?
+          return unless table_definition?(node)
 
-          table_definition(node) do |table_name_node, table_name|
-            unless factory?(table_name.to_s)
-              msg = format(MSG, name: table_name)
-              add_offense(table_name_node, message: msg)
-            end
-          end
-        end
+          table_name_node = node.arguments.first
+          return unless table_name_node.str_type? || table_name_node.sym_type?
 
-        private
+          table_name = table_name_node.value
+          factory_file_name = "#{table_name}.rb"
+          factories_directory = File.join('spec', 'factories')
+          return unless Dir.exist?(factories_directory)
 
-        def factory?(table_name)
-          end_with = "/#{table_name}.rb"
+          return if Dir.glob("{,ee/,jh/}spec/factories/**/#{factory_file_name}").any?
 
-          self.class.factories.any? { |path| path.end_with?(end_with) }
-        end
-
-        def self.factories
-          @factories ||= Dir.glob("{,ee/,jh/}spec/factories/**/*.rb")
+          add_offense(node, message: MSG % table_name)
         end
       end
     end

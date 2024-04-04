@@ -3,22 +3,20 @@
 Gitlab::Database::Partitioning.register_models(
   [
     AuditEvent,
-    BatchedGitRefUpdates::Deletion,
-    Ci::BuildMetadata,
-    Ci::BuildName,
-    Ci::Catalog::Resources::Components::Usage,
-    Ci::Catalog::Resources::SyncEvent,
-    Ci::JobAnnotation,
-    Ci::JobArtifact,
-    Ci::PipelineVariable,
-    Ci::RunnerManagerBuild,
-    Ci::Stage,
-    CommitStatus,
-    Gitlab::Database::BackgroundMigration::BatchedJobTransitionLog,
+    WebHookLog,
     LooseForeignKeys::DeletedRecord,
-    Users::GroupVisit,
+    Gitlab::Database::BackgroundMigration::BatchedJobTransitionLog,
+    Ci::RunnerManagerBuild,
+    Ci::JobAnnotation,
+    Ci::BuildMetadata,
+    Ci::PipelineVariable,
+    CommitStatus,
+    BatchedGitRefUpdates::Deletion,
     Users::ProjectVisit,
-    WebHookLog
+    Users::GroupVisit,
+    Ci::Catalog::Resources::SyncEvent,
+    Ci::Catalog::Resources::Components::Usage,
+    Ci::BuildName
   ])
 
 if Gitlab.ee?

@@ -1891,9 +1891,6 @@ msgstr ""
 msgid "A member of the abuse team will review your report as soon as possible."
 msgstr ""
 
-msgid "A merge request (MR) is a proposal to incorporate changes from a source branch to a target branch."
-msgstr ""
-
 msgid "A new Auto DevOps pipeline has been created, go to the Pipelines page for details"
 msgstr ""
 
@@ -3061,6 +3058,9 @@ msgstr ""
 msgid "Add license"
 msgstr ""
 
+msgid "Add list"
+msgstr ""
+
 msgid "Add new"
 msgstr ""
 
@@ -3556,9 +3556,6 @@ msgstr ""
 msgid "AdminSettings|Allow migrating GitLab groups and projects by direct transfer"
 msgstr ""
 
-msgid "AdminSettings|Allow runner registration token"
-msgstr ""
-
 msgid "AdminSettings|Auto DevOps domain"
 msgstr ""
 
@@ -3935,9 +3932,6 @@ msgid "AdminSettings|Use for cluster and index migrations. When indexing is paus
 msgstr ""
 
 msgid "AdminSettings|Users and groups must accept the invitation before they're added to a group or project."
-msgstr ""
-
-msgid "AdminSettings|When disabled, runner registration tokens are disabled from runner pages, and maintainers and owners cannot use registration tokens to register runners. They can use runner authentication tokens instead as the more secure runner registration method."
 msgstr ""
 
 msgid "AdminSettings|When to delete inactive projects"
@@ -6976,6 +6970,9 @@ msgstr ""
 msgid "Assign"
 msgstr ""
 
+msgid "Assign custom color like #FF0000"
+msgstr ""
+
 msgid "Assign reviewer"
 msgstr ""
 
@@ -10012,9 +10009,6 @@ msgid "Cannot modify managed Kubernetes cluster"
 msgstr ""
 
 msgid "Cannot modify provider during creation"
-msgstr ""
-
-msgid "Cannot proceed with the push mirroring. Please verify your mirror configuration."
 msgstr ""
 
 msgid "Cannot promote issue because it does not belong to a group."
@@ -14548,10 +14542,16 @@ msgstr ""
 msgid "Copy image URL"
 msgstr ""
 
+msgid "Copy instructions URL"
+msgstr ""
+
 msgid "Copy issue URL"
 msgstr ""
 
 msgid "Copy issue URL to clipboard"
+msgstr ""
+
+msgid "Copy issuer"
 msgstr ""
 
 msgid "Copy key"
@@ -14882,9 +14882,6 @@ msgid "Create a new fork"
 msgstr ""
 
 msgid "Create a new issue"
-msgstr ""
-
-msgid "Create a new merge request"
 msgstr ""
 
 msgid "Create a new project"
@@ -19077,9 +19074,6 @@ msgstr ""
 msgid "Edit public deploy key"
 msgstr ""
 
-msgid "Edit release"
-msgstr ""
-
 msgid "Edit sidebar"
 msgstr ""
 
@@ -19093,6 +19087,9 @@ msgid "Edit template"
 msgstr ""
 
 msgid "Edit this file only."
+msgstr ""
+
+msgid "Edit this release"
 msgstr ""
 
 msgid "Edit title and description"
@@ -23936,6 +23933,9 @@ msgstr ""
 msgid "GoogleArtifactRegistry|Your Google Cloud project must have specific Identity and Access Management (IAM) policies to use the Artifact Registry repository in this GitLab project."
 msgstr ""
 
+msgid "GoogleCloudPlatformService|%{linkStart}Setup instructions%{linkEnd}"
+msgstr ""
+
 msgid "GoogleCloudPlatformService|%{linkStart}Switch to the guided setup%{linkEnd} if you can manage workload identity federation in Google Cloud. %{link2Start}What are the required permissions?%{link2End}"
 msgstr ""
 
@@ -24062,9 +24062,6 @@ msgstr ""
 msgid "GoogleCloudPlatformService|The google_cloud_support feature is not available"
 msgstr ""
 
-msgid "GoogleCloudPlatformService|The setup instructions page"
-msgstr ""
-
 msgid "GoogleCloudPlatformService|To improve security, use a dedicated project for resources, separate from CI/CD and identity management projects. %{link_start}Where’s my project ID? %{icon}%{link_end}"
 msgstr ""
 
@@ -24074,10 +24071,7 @@ msgstr ""
 msgid "GoogleCloudPlatformService|You might be prompted to sign in to Google."
 msgstr ""
 
-msgid "GoogleCloudPlatformService|Your GitLab project ID"
-msgstr ""
-
-msgid "GoogleCloudPlatformService|Your workload identify federation (WLIF) issuer URL."
+msgid "GoogleCloudPlatformService|Your identity provider issuer: %{issuer}"
 msgstr ""
 
 msgid "GoogleCloud|Cancel"
@@ -28596,9 +28590,6 @@ msgstr ""
 msgid "JiraService|Create Jira issues of this type from vulnerabilities."
 msgstr ""
 
-msgid "JiraService|Create a Jira issue for a vulnerability to track any action taken to resolve or mitigate a vulnerability."
-msgstr ""
-
 msgid "JiraService|Displaying Jira issues while leaving GitLab issues also enabled might be confusing. Consider %{gitlab_issues_link_start}disabling GitLab issues%{link_end} if they won't otherwise be used."
 msgstr ""
 
@@ -28654,9 +28645,6 @@ msgid "JiraService|Jira comments are created when an issue is referenced in a co
 msgstr ""
 
 msgid "JiraService|Jira comments are created when an issue is referenced in a merge request."
-msgstr ""
-
-msgid "JiraService|Jira issue creation from vulnerabilities (optional)"
 msgstr ""
 
 msgid "JiraService|Jira issue prefix"
@@ -28737,9 +28725,6 @@ msgstr ""
 msgid "JiraService|Using Jira for issue tracking?"
 msgstr ""
 
-msgid "JiraService|View Jira issues (optional)"
-msgstr ""
-
 msgid "JiraService|Warning: All GitLab users with access to this GitLab project can view all issues from the Jira project you select."
 msgstr ""
 
@@ -28747,6 +28732,9 @@ msgid "JiraService|Web URL"
 msgstr ""
 
 msgid "JiraService|When a Jira issue is mentioned in a commit or merge request, a remote link and comment (if enabled) will be created."
+msgstr ""
+
+msgid "JiraService|Work on Jira issues without leaving GitLab. Add a Jira menu to access a read-only list of your Jira issues."
 msgstr ""
 
 msgid "JiraService|Work on Jira issues without leaving GitLab. Add a Jira menu to access a read-only list of your Jira issues. %{jira_issues_link_start}Learn more.%{link_end}"
@@ -29735,9 +29723,6 @@ msgid "Learn more about linking issues and incidents"
 msgstr ""
 
 msgid "Learn more about max seats used"
-msgstr ""
-
-msgid "Learn more about merge requests"
 msgstr ""
 
 msgid "Learn more about seats owed"
@@ -31088,9 +31073,6 @@ msgstr ""
 msgid "MemberRole|Actions"
 msgstr ""
 
-msgid "MemberRole|Add at least one custom permission to the base role."
-msgstr ""
-
 msgid "MemberRole|Are you sure you want to delete this custom role? Before you delete this custom role, make sure no group member has this role."
 msgstr ""
 
@@ -31098,6 +31080,9 @@ msgid "MemberRole|Are you sure you want to delete this role?"
 msgstr ""
 
 msgid "MemberRole|Base role"
+msgstr ""
+
+msgid "MemberRole|Base role to use as template"
 msgstr ""
 
 msgid "MemberRole|Cannot create a member role with no enabled permissions"
@@ -31136,7 +31121,7 @@ msgstr ""
 msgid "MemberRole|Edit role"
 msgstr ""
 
-msgid "MemberRole|Example: \"Developer with admin and read access to vulnerability\""
+msgid "MemberRole|Enter a short name."
 msgstr ""
 
 msgid "MemberRole|Failed to create role."
@@ -31157,6 +31142,9 @@ msgstr ""
 msgid "MemberRole|ID"
 msgstr ""
 
+msgid "MemberRole|Incident manager"
+msgstr ""
+
 msgid "MemberRole|Manage roles"
 msgstr ""
 
@@ -31172,13 +31160,13 @@ msgstr ""
 msgid "MemberRole|No custom roles found"
 msgstr ""
 
-msgid "MemberRole|No description"
-msgstr ""
-
 msgid "MemberRole|Permissions"
 msgstr ""
 
 msgid "MemberRole|Role is assigned to one or more group members. Remove role from all group members, then delete role."
+msgstr ""
+
+msgid "MemberRole|Role name"
 msgstr ""
 
 msgid "MemberRole|Role successfully created."
@@ -31187,7 +31175,7 @@ msgstr ""
 msgid "MemberRole|Role successfully deleted."
 msgstr ""
 
-msgid "MemberRole|Select a %{linkStart}pre-existing static role%{linkEnd} to predefine a set of permissions."
+msgid "MemberRole|Select a standard role to add permissions."
 msgstr ""
 
 msgid "MemberRole|Standard roles"
@@ -31203,9 +31191,6 @@ msgid "MemberRole|To delete the custom role make sure no group member has this c
 msgstr ""
 
 msgid "MemberRole|You can create a custom role by adding specific %{linkStart}permissions to a base role.%{linkEnd}"
-msgstr ""
-
-msgid "MemberRole|You must fill out all required fields."
 msgstr ""
 
 msgid "MemberRole|can't be changed"
@@ -31793,9 +31778,6 @@ msgstr ""
 msgid "MergeRequest|Search (e.g. *.vue) (%{MODIFIER_KEY}P)"
 msgstr ""
 
-msgid "MergeRequest|There are no changes yet"
-msgstr ""
-
 msgid "MergeRequest|This description was generated for revision %{revision} using AI"
 msgstr ""
 
@@ -32237,9 +32219,6 @@ msgid "Mirror branches"
 msgstr ""
 
 msgid "Mirror direction"
-msgstr ""
-
-msgid "Mirror does not exist"
 msgstr ""
 
 msgid "Mirror only protected branches"
@@ -35540,6 +35519,9 @@ msgid "Organization|Public - The organization can be accessed without any authen
 msgstr ""
 
 msgid "Organization|Search for an organization"
+msgstr ""
+
+msgid "Organization|Search or filter list"
 msgstr ""
 
 msgid "Organization|Select an organization"
@@ -43542,9 +43524,6 @@ msgstr ""
 msgid "Runners|Created by %{user} %{timeAgo}"
 msgstr ""
 
-msgid "Runners|Creating runners with runner registration tokens is disabled. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
 msgid "Runners|Creator"
 msgstr ""
 
@@ -43670,6 +43649,9 @@ msgstr ""
 msgid "Runners|Idle"
 msgstr ""
 
+msgid "Runners|If both settings are disabled, new runners cannot be registered."
+msgstr ""
+
 msgid "Runners|If you haven't already configured your Google Cloud project, this step enables the required services and creates a service account with the required permissions. "
 msgstr ""
 
@@ -43730,9 +43712,6 @@ msgstr ""
 msgid "Runners|Machine type"
 msgstr ""
 
-msgid "Runners|Machine type help"
-msgstr ""
-
 msgid "Runners|Machine type is required."
 msgstr ""
 
@@ -43760,7 +43739,7 @@ msgstr ""
 msgid "Runners|Median"
 msgstr ""
 
-msgid "Runners|Members of the %{type} can create runners"
+msgid "Runners|Members of the %{type} can register runners"
 msgstr ""
 
 msgid "Runners|Minor version upgrades are available."
@@ -43894,9 +43873,6 @@ msgid "Runners|Recommended"
 msgstr ""
 
 msgid "Runners|Region"
-msgstr ""
-
-msgid "Runners|Region help"
 msgstr ""
 
 msgid "Runners|Region is required."
@@ -44354,9 +44330,6 @@ msgid "Runners|Your runner is online and ready to run jobs."
 msgstr ""
 
 msgid "Runners|Zone"
-msgstr ""
-
-msgid "Runners|Zone help"
 msgstr ""
 
 msgid "Runners|Zone is required."
@@ -52959,9 +52932,6 @@ msgstr ""
 msgid "Timeout for the fastest Gitaly operations (in seconds)."
 msgstr ""
 
-msgid "Timeout: Element not found"
-msgstr ""
-
 msgid "Timezone"
 msgstr ""
 
@@ -57032,9 +57002,6 @@ msgstr ""
 msgid "Webhooks|A wiki page is created or updated."
 msgstr ""
 
-msgid "Webhooks|Add custom header"
-msgstr ""
-
 msgid "Webhooks|An access token is going to expire in the next 7 days. %{help_link}?"
 msgstr ""
 
@@ -57057,9 +57024,6 @@ msgid "Webhooks|Confidential comments"
 msgstr ""
 
 msgid "Webhooks|Confidential issues events"
-msgstr ""
-
-msgid "Webhooks|Custom headers"
 msgstr ""
 
 msgid "Webhooks|Custom webhook template (optional)"
@@ -57092,12 +57056,6 @@ msgstr ""
 msgid "Webhooks|Go to webhooks"
 msgstr ""
 
-msgid "Webhooks|Header name"
-msgstr ""
-
-msgid "Webhooks|Header value"
-msgstr ""
-
 msgid "Webhooks|How it looks in the UI"
 msgstr ""
 
@@ -57123,12 +57081,6 @@ msgid "Webhooks|Must match part of URL"
 msgstr ""
 
 msgid "Webhooks|Name (optional)"
-msgstr ""
-
-msgid "Webhooks|No custom headers configured."
-msgstr ""
-
-msgid "Webhooks|Only alphanumeric characters, periods, dashes, and underscores allowed. Must start with a letter and end with a letter or number. Cannot have consecutive periods, dashes, or underscores."
 msgstr ""
 
 msgid "Webhooks|Pipeline events"
@@ -57213,9 +57165,6 @@ msgid "Webhooks|Wildcard pattern"
 msgstr ""
 
 msgid "Webhooks|Wildcards such as %{WILDCARD_CODE_STABLE} or %{WILDCARD_CODE_PRODUCTION} are supported."
-msgstr ""
-
-msgid "Webhooks|You've reached the maximum number of custom headers."
 msgstr ""
 
 msgid "Website"
@@ -57338,9 +57287,6 @@ msgid "When using the %{code_open}http://%{code_close} or %{code_open}https://%{
 msgstr ""
 
 msgid "When using the %{code_open}ssh://%{code_close} protocol, please use the following format: %{code_open}ssh://username@example.com/group/project.git%{code_close}."
-msgstr ""
-
-msgid "When you open a merge request, you can visualize and collaborate on the changes before merge."
 msgstr ""
 
 msgid "When you transfer your project to a group, you can easily manage multiple projects, view usage quotas for storage, pipeline minutes, and users, and start a trial or upgrade to a paid tier."

@@ -65,11 +65,6 @@ export default {
       required: false,
       default: null,
     },
-    allowRegistrationToken: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     registrationToken: {
       type: String,
       required: false,
@@ -228,7 +223,7 @@ export default {
           {{ s__('Runners|New group runner') }}
         </gl-button>
         <registration-dropdown
-          :allow-registration-token="allowRegistrationToken"
+          v-if="registrationToken"
           :registration-token="registrationToken"
           :type="$options.GROUP_TYPE"
           placement="right"
