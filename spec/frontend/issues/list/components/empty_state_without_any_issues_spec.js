@@ -27,6 +27,7 @@ describe('EmptyStateWithoutAnyIssues component', () => {
     showNewIssueLink: false,
     signInPath: 'sign/in/path',
     groupId: '',
+    isProject: true,
   };
 
   const findCsvImportExportButtons = () => wrapper.findComponent(CsvImportExportButtons);
