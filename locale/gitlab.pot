@@ -5092,10 +5092,16 @@ msgstr ""
 msgid "Allow possible spam"
 msgstr ""
 
+msgid "Allow pre-receive secret detection"
+msgstr ""
+
 msgid "Allow project maintainers to configure repository mirroring"
 msgstr ""
 
 msgid "Allow projects and subgroups to override the group setting"
+msgstr ""
+
+msgid "Allow projects to enable pre-receive detection. This does not enable pre-receive secret detection. Wheny you enable this feature, you accept the %{link_start}GitLab Testing Agreement%{link_end}."
 msgstr ""
 
 msgid "Allow public access to pipelines and job details, including output logs and artifacts."
@@ -7879,6 +7885,9 @@ msgstr ""
 msgid "BetaBadge|A Beta feature:"
 msgstr ""
 
+msgid "BetaBadge|A Beta feature: "
+msgstr ""
+
 msgid "BetaBadge|Beta"
 msgstr ""
 
@@ -7895,6 +7904,9 @@ msgid "BetaBadge|Should not cause data loss."
 msgstr ""
 
 msgid "BetaBadge|What's Beta?"
+msgstr ""
+
+msgid "BetaBadge|What's a Beta?"
 msgstr ""
 
 msgid "BeyondIdentityService|API Token. User must have access to `git-commit-signing` endpoint."
@@ -10774,6 +10786,12 @@ msgstr ""
 msgid "CiCatalog|Create a pipeline component repository and make reusing pipeline configurations faster and easier."
 msgstr ""
 
+msgid "CiCatalog|Created and maintained by %{boldStart}GitLab%{boldEnd}"
+msgstr ""
+
+msgid "CiCatalog|Created and maintained by a %{boldStart}GitLab Partner%{boldEnd}"
+msgstr ""
+
 msgid "CiCatalog|Discover CI/CD components that can improve your pipeline with additional functionality."
 msgstr ""
 
@@ -10783,10 +10801,16 @@ msgstr ""
 msgid "CiCatalog|Get started with the CI/CD Catalog"
 msgstr ""
 
+msgid "CiCatalog|GitLab-maintained"
+msgstr ""
+
 msgid "CiCatalog|Go to the project"
 msgstr ""
 
 msgid "CiCatalog|How do I publish a component?"
+msgstr ""
+
+msgid "CiCatalog|Learn more about designated creators"
 msgstr ""
 
 msgid "CiCatalog|No component available"
@@ -10796,6 +10820,9 @@ msgid "CiCatalog|No release available"
 msgstr ""
 
 msgid "CiCatalog|No result found"
+msgstr ""
+
+msgid "CiCatalog|Partner"
 msgstr ""
 
 msgid "CiCatalog|Publish the CI/CD components in this project to the CI/CD Catalog"
@@ -13553,9 +13580,6 @@ msgid "Configure repository mirroring."
 msgstr ""
 
 msgid "Configure repository storage."
-msgstr ""
-
-msgid "Configure secret detection behavior for all projects in your GitLab instance"
 msgstr ""
 
 msgid "Configure settings for Advanced Search with Elasticsearch."
@@ -17785,6 +17809,9 @@ msgstr ""
 msgid "Deployment|Latest Deployed"
 msgstr ""
 
+msgid "Deployment|Leave feedback"
+msgstr ""
+
 msgid "Deployment|Needs Approval"
 msgstr ""
 
@@ -17848,6 +17875,12 @@ msgid "Deployment|Waiting"
 msgstr ""
 
 msgid "Deployment|Waiting to be deployed."
+msgstr ""
+
+msgid "Deployment|We know this page is a bit empty at the moment, but we're working hard to bring you a great experience! In the meantime, we'd love to hear your feedback."
+msgstr ""
+
+msgid "Deployment|What would you like to see here?"
 msgstr ""
 
 msgid "Deprecated API rate limits"
@@ -19459,9 +19492,6 @@ msgid "Enable or disable keyboard shortcuts in your %{linkStart}user preferences
 msgstr ""
 
 msgid "Enable or disable version check and Service Ping."
-msgstr ""
-
-msgid "Enable pre-receive secret detection"
 msgstr ""
 
 msgid "Enable rate limiting for requests to the specified paths"
@@ -30578,6 +30608,9 @@ msgstr ""
 msgid "Manage rules"
 msgstr ""
 
+msgid "Manage secret detection behavior for all projects in your GitLab instance"
+msgstr ""
+
 msgid "Manage two-factor authentication"
 msgstr ""
 
@@ -32246,9 +32279,6 @@ msgid "Min Value"
 msgstr ""
 
 msgid "Minimal Access"
-msgstr ""
-
-msgid "Minimize the risk of secrets from being committed to any repository in this GitLab instance."
 msgstr ""
 
 msgid "Minimum capacity to be available before we schedule more mirrors preemptively."
@@ -38371,6 +38401,9 @@ msgid "Prevent outdated deployment jobs"
 msgstr ""
 
 msgid "Prevent project forking outside current group"
+msgstr ""
+
+msgid "Prevent secrets such as keys and API tokens from being committed to any repository in this GitLab instance."
 msgstr ""
 
 msgid "Prevent users from changing their profile name"
