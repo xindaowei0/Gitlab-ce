@@ -4597,6 +4597,9 @@ msgstr ""
 msgid "AiAgents|Create your own AI Agents"
 msgstr ""
 
+msgid "AiAnalytics|the ClickHouse data store is not available"
+msgstr ""
+
 msgid "Akismet"
 msgstr ""
 
@@ -8978,9 +8981,6 @@ msgid "BranchRules|Reject code pushes that change files listed in the CODEOWNERS
 msgstr ""
 
 msgid "BranchRules|Require approval from code owners."
-msgstr ""
-
-msgid "BranchRules|Required approvals (%{total})"
 msgstr ""
 
 msgid "BranchRules|Requires CODEOWNERS approval"
