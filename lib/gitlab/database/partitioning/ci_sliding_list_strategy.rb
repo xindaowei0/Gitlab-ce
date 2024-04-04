@@ -19,10 +19,7 @@ module Gitlab
         end
 
         def missing_partitions
-          partitions = []
-          partitions << initial_partition if no_partitions_exist?
-          partitions << next_partition if next_partition_if.call(active_partition)
-          partitions
+          desired_partitions - current_partitions
         end
 
         def validate_and_fix; end
@@ -38,6 +35,21 @@ module Gitlab
         end
 
         private
+
+        def desired_partitions
+          result = next_partitions(active_partition.values.max.next)
+            .prepend(active_partition)
+            .each_cons(2)
+            .with_object([]) { |(prev, current), result| result << current if next_partition_if.call(prev) }
+          result.prepend(initial_partition) if no_partitions_exist?
+          result
+        end
+
+        def next_partitions(value)
+          value
+            .upto(value + 5)
+            .map { |value| partition_for(value) }
+        end
 
         def ensure_partitioning_column_ignored_or_readonly!; end
 
