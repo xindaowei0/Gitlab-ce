@@ -6,6 +6,7 @@ import { VISIBILITY_TYPE_ICON, GROUP_VISIBILITY_TYPE } from '~/visibility_level/
 import { ACCESS_LEVEL_LABELS, ACCESS_LEVEL_NO_ACCESS_INTEGER } from '~/access_level/constants';
 import { __ } from '~/locale';
 import { numberToMetricPrefix } from '~/lib/utils/number_utils';
+import { helpPagePath } from '~/helpers/help_page_helper';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import { ACTION_EDIT, ACTION_DELETE } from '~/vue_shared/components/list_actions/constants';
 import ListActions from '~/vue_shared/components/list_actions/list_actions.vue';
@@ -18,6 +19,7 @@ export default {
     directMembers: __('Direct members'),
     showMore: __('Show more'),
     showLess: __('Show less'),
+    group: __('group'),
   },
   truncateTextToggleButtonProps: { class: 'gl-font-sm!' },
   components: {
@@ -29,6 +31,10 @@ export default {
     DangerConfirmModal,
     GroupListItemInactiveBadge: () =>
       import('ee_component/vue_shared/components/groups_list/group_list_item_inactive_badge.vue'),
+    GroupProjectListItemDelayedDeletionModalFooter: () =>
+      import(
+        'ee_component/groups_projects/group_project_list_item_delayed_deletion_modal_footer.vue'
+      ),
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -110,6 +116,9 @@ export default {
       this.isDeleteModalVisible = true;
     },
   },
+  RESTORE_HELP_PATH: helpPagePath('user/group/index', {
+    anchor: 'restore-a-group',
+  }),
 };
 </script>
 
@@ -220,6 +229,14 @@ export default {
       :phrase="group.fullName"
       :confirm-loading="isActionDeleteLoading"
       @confirm.prevent="$emit('delete', group)"
-    />
+    >
+      <template #modal-footer>
+        <group-project-list-item-delayed-deletion-modal-footer
+          :item="group"
+          :type="$options.i18n.group"
+          :help-page="$options.RESTORE_HELP_PATH"
+        />
+      </template>
+    </danger-confirm-modal>
   </li>
 </template>

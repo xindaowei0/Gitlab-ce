@@ -48,10 +48,10 @@ export function updateGroup(groupId, data = {}) {
   return axios.put(url, data);
 }
 
-export function deleteGroup(groupId) {
+export function deleteGroup(groupId, params) {
   const url = buildApiUrl(GROUP_PATH).replace(':id', groupId);
 
-  return axios.delete(url);
+  return axios.delete(url, { params });
 }
 
 export const getGroupTransferLocations = (groupId, params = {}) => {

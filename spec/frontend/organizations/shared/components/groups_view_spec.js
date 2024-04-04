@@ -4,7 +4,11 @@ import { GlEmptyState, GlLoadingIcon, GlKeysetPagination } from '@gitlab/ui';
 import GroupsView from '~/organizations/shared/components/groups_view.vue';
 import { SORT_DIRECTION_ASC, SORT_ITEM_NAME } from '~/organizations/shared/constants';
 import NewGroupButton from '~/organizations/shared/components/new_group_button.vue';
-import { formatGroups } from '~/organizations/shared/utils';
+import {
+  renderGroupProjectDeleteSuccessToast,
+  deleteGroupProjectParams,
+  formatGroups,
+} from 'ee_else_ce/organizations/shared/utils';
 import groupsQuery from '~/organizations/shared/graphql/queries/groups.query.graphql';
 import GroupsList from '~/vue_shared/components/groups_list/groups_list.vue';
 import { ACTION_DELETE } from '~/vue_shared/components/list_actions/constants';
@@ -21,6 +25,15 @@ import {
   pageInfoOnePage,
 } from '~/organizations/mock_data';
 
+const MOCK_DELETE_PARAMS = {
+  testParam: true,
+};
+
+jest.mock('ee_else_ce/organizations/shared/utils', () => ({
+  ...jest.requireActual('ee_else_ce/organizations/shared/utils'),
+  renderGroupProjectDeleteSuccessToast: jest.fn(),
+  deleteGroupProjectParams: jest.fn(() => MOCK_DELETE_PARAMS),
+}));
 jest.mock('~/alert');
 jest.mock('~/api/groups_api');
 
@@ -344,7 +357,8 @@ describe('GroupsView', () => {
       it('calls deleteGroup, properly sets loading state, and refetches list when promise resolves', async () => {
         findGroupsList().vm.$emit('delete', MOCK_GROUP);
 
-        expect(deleteGroup).toHaveBeenCalledWith(MOCK_GROUP.id);
+        expect(deleteGroupProjectParams).toHaveBeenCalledWith(MOCK_GROUP);
+        expect(deleteGroup).toHaveBeenCalledWith(MOCK_GROUP.id, MOCK_DELETE_PARAMS);
         expect(findGroupsListByGroupId(MOCK_GROUP.id).actionLoadingStates[ACTION_DELETE]).toBe(
           true,
         );
@@ -356,6 +370,13 @@ describe('GroupsView', () => {
         );
         // Refetches list
         expect(successHandler).toHaveBeenCalledTimes(2);
+      });
+
+      it('does call renderGroupProjectDeleteSuccessToast', async () => {
+        findGroupsList().vm.$emit('delete', MOCK_GROUP);
+        await waitForPromises();
+
+        expect(renderGroupProjectDeleteSuccessToast).toHaveBeenCalledWith(MOCK_GROUP, 'Group');
       });
 
       it('does not call createAlert', async () => {
@@ -380,7 +401,8 @@ describe('GroupsView', () => {
       it('calls deleteGroup, properly sets loading state, and shows error alert', async () => {
         findGroupsList().vm.$emit('delete', MOCK_GROUP);
 
-        expect(deleteGroup).toHaveBeenCalledWith(MOCK_GROUP.id);
+        expect(deleteGroupProjectParams).toHaveBeenCalledWith(MOCK_GROUP);
+        expect(deleteGroup).toHaveBeenCalledWith(MOCK_GROUP.id, MOCK_DELETE_PARAMS);
         expect(findGroupsListByGroupId(MOCK_GROUP.id).actionLoadingStates[ACTION_DELETE]).toBe(
           true,
         );
@@ -398,6 +420,13 @@ describe('GroupsView', () => {
           error,
           captureError: true,
         });
+      });
+
+      it('does not call renderGroupProjectDeleteSuccessToast', async () => {
+        findGroupsList().vm.$emit('delete', MOCK_GROUP);
+        await waitForPromises();
+
+        expect(renderGroupProjectDeleteSuccessToast).not.toHaveBeenCalled();
       });
     });
   });

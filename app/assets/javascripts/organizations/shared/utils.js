@@ -1,4 +1,6 @@
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
+import toast from '~/vue_shared/plugins/global_toast';
+import { sprintf, __ } from '~/locale';
 import { ACTION_EDIT, ACTION_DELETE } from '~/vue_shared/components/list_actions/constants';
 import { QUERY_PARAM_END_CURSOR, QUERY_PARAM_START_CURSOR } from './constants';
 
@@ -58,18 +60,22 @@ export const formatProjects = (projects) =>
   );
 
 export const formatGroups = (groups) =>
-  groups.map(({ id, webUrl, parent, maxAccessLevel: accessLevel, userPermissions, ...group }) => ({
-    ...group,
-    id: getIdFromGraphQLId(id),
-    webUrl,
-    parent: parent?.id || null,
-    accessLevel,
-    editPath: `${webUrl}/-/edit`,
-    availableActions: availableGroupActions(userPermissions),
-    actionLoadingStates: {
-      [ACTION_DELETE]: false,
-    },
-  }));
+  groups.map(
+    ({ id, fullName, webUrl, parent, maxAccessLevel: accessLevel, userPermissions, ...group }) => ({
+      ...group,
+      id: getIdFromGraphQLId(id),
+      name: fullName,
+      fullName,
+      webUrl,
+      parent: parent?.id || null,
+      accessLevel,
+      editPath: `${webUrl}/-/edit`,
+      availableActions: availableGroupActions(userPermissions),
+      actionLoadingStates: {
+        [ACTION_DELETE]: false,
+      },
+    }),
+  );
 
 export const onPageChange = ({
   startCursor,
@@ -91,4 +97,18 @@ export const onPageChange = ({
   }
 
   return routeQuery;
+};
+
+export const renderGroupProjectDeleteSuccessToast = (item, type) => {
+  toast(
+    sprintf(__("%{type} '%{name}' is being deleted."), {
+      type,
+      name: item.name,
+    }),
+  );
+};
+
+export const deleteGroupProjectParams = () => {
+  // Overridden in EE
+  return {};
 };

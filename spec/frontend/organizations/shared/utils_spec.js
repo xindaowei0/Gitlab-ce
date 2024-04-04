@@ -1,7 +1,16 @@
-import { formatProjects, formatGroups, onPageChange } from '~/organizations/shared/utils';
+import {
+  formatProjects,
+  formatGroups,
+  onPageChange,
+  deleteGroupProjectParams,
+  renderGroupProjectDeleteSuccessToast,
+} from '~/organizations/shared/utils';
 import { ACTION_EDIT, ACTION_DELETE } from '~/vue_shared/components/list_actions/constants';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
+import toast from '~/vue_shared/plugins/global_toast';
 import { organizationProjects, organizationGroups } from '~/organizations/mock_data';
+
+jest.mock('~/vue_shared/plugins/global_toast');
 
 describe('formatProjects', () => {
   it('correctly formats the projects', () => {
@@ -62,6 +71,8 @@ describe('formatGroups', () => {
 
     expect(firstFormattedGroup).toMatchObject({
       id: getIdFromGraphQLId(firstMockGroup.id),
+      name: firstMockGroup.fullName,
+      fullName: firstMockGroup.fullName,
       parent: null,
       editPath: `${firstFormattedGroup.webUrl}/-/edit`,
       accessLevel: {
@@ -82,6 +93,8 @@ describe('formatGroups', () => {
 
     expect(nonDeletableFormattedGroup).toMatchObject({
       id: getIdFromGraphQLId(nonDeletableGroup.id),
+      name: nonDeletableGroup.fullName,
+      fullName: nonDeletableGroup.fullName,
       parent: null,
       editPath: `${nonDeletableFormattedGroup.webUrl}/-/edit`,
       accessLevel: {
@@ -120,5 +133,22 @@ describe('onPageChange', () => {
         }),
       ).toEqual({ end_cursor: 'newMockEndCursor' });
     });
+  });
+});
+
+describe('renderGroupProjectDeleteSuccessToast', () => {
+  const [MOCK_PROJECT] = formatProjects(organizationProjects);
+  const MOCK_TYPE = 'Project';
+
+  it('calls toast correctly', () => {
+    renderGroupProjectDeleteSuccessToast(MOCK_PROJECT, MOCK_TYPE);
+
+    expect(toast).toHaveBeenCalledWith(`${MOCK_TYPE} '${MOCK_PROJECT.name}' is being deleted.`);
+  });
+});
+
+describe('deleteGroupProjectParams', () => {
+  it('returns {} always', () => {
+    expect(deleteGroupProjectParams()).toStrictEqual({});
   });
 });

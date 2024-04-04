@@ -1352,6 +1352,12 @@ msgstr ""
 msgid "%{total} warnings found: showing first %{warningsDisplayed}"
 msgstr ""
 
+msgid "%{type} '%{name}' is being deleted."
+msgstr ""
+
+msgid "%{type} '%{name}' will be deleted on %{date}."
+msgstr ""
+
 msgid "%{type} must be a %{help_link}"
 msgstr ""
 
@@ -51935,6 +51941,9 @@ msgid "This %{issuable} would exceed the maximum number of linked %{issuables} (
 msgstr ""
 
 msgid "This %{noteableTypeText} is %{confidentialLinkStart}confidential%{confidentialLinkEnd} and its %{lockedLinkStart}discussion is locked%{lockedLinkEnd}."
+msgstr ""
+
+msgid "This %{type} can be restored until %{date}. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
 msgid "This %{viewer} could not be displayed because %{reason}. You can %{options} instead."

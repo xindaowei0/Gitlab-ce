@@ -20,6 +20,7 @@ class Group < Namespace
   include ChronicDurationAttribute
   include RunnerTokenExpirationInterval
   include Todoable
+  include GroupsHelper
 
   extend ::Gitlab::Utils::Override
 

@@ -597,25 +597,40 @@ export const searchAutocompleteResponseOnMR = {
 
 export const projectMembersResponse = {
   data: {
-    project: {
+    workspace: {
       id: '1',
       __typename: 'Project',
-      autocompleteUsers: [
-        mockUser1,
-        mockUser2,
-        {
-          __typename: 'UserCore',
-          id: 'gid://gitlab/User/2',
-          avatarUrl:
-            'https://www.gravatar.com/avatar/a95e5b71488f4b9d69ce5ff58bfd28d6?s=80\u0026d=identicon',
-          name: 'Jacki Kub',
-          username: 'francina.skiles',
-          webUrl: '/franc',
-          status: {
-            availability: 'BUSY',
+      users: {
+        nodes: [
+          // Remove nulls https://gitlab.com/gitlab-org/gitlab/-/issues/329750
+          null,
+          null,
+          // Remove duplicated entry https://gitlab.com/gitlab-org/gitlab/-/issues/327822
+          { id: 'user-1', user: mockUser1 },
+          { id: 'user-2', user: mockUser1 },
+          { id: 'user-3', user: mockUser2 },
+          {
+            id: 'user-4',
+            user: {
+              __typename: 'UserCore',
+              id: 'gid://gitlab/User/2',
+              avatarUrl:
+                'https://www.gravatar.com/avatar/a95e5b71488f4b9d69ce5ff58bfd28d6?s=80\u0026d=identicon',
+              name: 'Jacki Kub',
+              username: 'francina.skiles',
+              webUrl: '/franc',
+              status: {
+                availability: 'BUSY',
+              },
+            },
           },
+        ],
+        pageInfo: {
+          hasNextPage: false,
+          startCursor: null,
+          endCursor: null,
         },
-      ],
+      },
     },
   },
 };
@@ -652,24 +667,34 @@ export const projectAutocompleteMembersResponse = {
 
 export const groupMembersResponse = {
   data: {
-    group: {
+    workspace: {
       id: '1',
       __typename: 'Group',
-      autocompleteUsers: [
-        mockUser1,
-        {
-          __typename: 'UserCore',
-          id: 'gid://gitlab/User/2',
-          avatarUrl:
-            'https://www.gravatar.com/avatar/a95e5b71488f4b9d69ce5ff58bfd28d6?s=80\u0026d=identicon',
-          name: 'Jacki Kub',
-          username: 'francina.skiles',
-          webUrl: '/franc',
-          status: {
-            availability: 'BUSY',
+      users: {
+        nodes: [
+          // Remove nulls https://gitlab.com/gitlab-org/gitlab/-/issues/329750
+          null,
+          null,
+          // Remove duplicated entry https://gitlab.com/gitlab-org/gitlab/-/issues/327822
+          { id: 'user-1', user: mockUser1 },
+          { id: 'user-2', user: mockUser1 },
+          {
+            id: 'user-3',
+            user: {
+              __typename: 'UserCore',
+              id: 'gid://gitlab/User/2',
+              avatarUrl:
+                'https://www.gravatar.com/avatar/a95e5b71488f4b9d69ce5ff58bfd28d6?s=80\u0026d=identicon',
+              name: 'Jacki Kub',
+              username: 'francina.skiles',
+              webUrl: '/franc',
+              status: {
+                availability: 'BUSY',
+              },
+            },
           },
-        },
-      ],
+        ],
+      },
     },
   },
 };

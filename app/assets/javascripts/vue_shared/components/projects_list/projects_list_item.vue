@@ -18,6 +18,7 @@ import { FEATURABLE_ENABLED } from '~/featurable/constants';
 import { __ } from '~/locale';
 import { numberToMetricPrefix } from '~/lib/utils/number_utils';
 import { truncate } from '~/lib/utils/text_utility';
+import { helpPagePath } from '~/helpers/help_page_helper';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import ListActions from '~/vue_shared/components/list_actions/list_actions.vue';
@@ -40,6 +41,7 @@ export default {
     actions: __('Actions'),
     showMore: __('Show more'),
     showLess: __('Show less'),
+    project: __('project'),
   },
   truncateTextToggleButtonProps: { class: 'gl-font-sm!' },
   components: {
@@ -54,6 +56,10 @@ export default {
     DeleteModal,
     ListActions,
     ProjectListItemInactiveBadge,
+    GroupProjectListItemDelayedDeletionModalFooter: () =>
+      import(
+        'ee_component/groups_projects/group_project_list_item_delayed_deletion_modal_footer.vue'
+      ),
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -222,6 +228,9 @@ export default {
       this.isDeleteModalVisible = true;
     },
   },
+  RESTORE_HELP_PATH: helpPagePath('user/project/working_with_projects', {
+    anchor: 'restore-a-project',
+  }),
 };
 </script>
 
@@ -402,6 +411,13 @@ export default {
       :forks-count="forksCount"
       :stars-count="starCount"
       @primary="$emit('delete', project)"
-    />
+    >
+      <template #modal-footer
+        ><group-project-list-item-delayed-deletion-modal-footer
+          :item="project"
+          :type="$options.i18n.project"
+          :help-page="$options.RESTORE_HELP_PATH"
+      /></template>
+    </delete-modal>
   </li>
 </template>

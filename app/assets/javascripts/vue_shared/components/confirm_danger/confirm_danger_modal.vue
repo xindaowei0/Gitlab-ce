@@ -159,5 +159,6 @@ export default {
         type="text"
       />
     </gl-form-group>
+    <slot name="modal-footer"></slot>
   </gl-modal>
 </template>
