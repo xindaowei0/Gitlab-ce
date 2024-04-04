@@ -8527,4 +8527,45 @@ RSpec.describe User, feature_category: :user_profile do
       end
     end
   end
+
+  context 'when email is not unique' do
+    let_it_be(:existing_user) { create(:user) }
+
+    subject(:new_user) { build(:user, email: existing_user.email).tap { |user| user.valid? } }
+
+    before do
+      allow_next_found_instance_of(User) do |user|
+        allow(user).to receive(:deleted_own_account?).and_return(pending_deletion)
+      end
+    end
+
+    shared_examples 'it does not add additional error message' do
+      it 'does not add additional error message' do
+        expect(new_user.errors.full_messages).to include('Email has already been taken')
+        expect(new_user.errors.full_messages).not_to include('Email is linked to an account pending deletion')
+      end
+    end
+
+    context 'when existing account is pending deletion' do
+      let(:pending_deletion) { true }
+
+      it 'adds expected error messages' do
+        expect(new_user.errors.full_messages).to include('Email has already been taken', 'Email is linked to an account pending deletion')
+      end
+
+      context 'when delay_delete_own_user feature flag is disabled' do
+        before do
+          stub_feature_flags(delay_delete_own_user: false)
+        end
+
+        it_behaves_like 'it does not add additional error message'
+      end
+    end
+
+    context 'when existing account is not pending deletion' do
+      let(:pending_deletion) { false }
+
+      it_behaves_like 'it does not add additional error message'
+    end
+  end
 end
