@@ -6,6 +6,7 @@ FactoryBot.define do
     source { association(:group) }
     member_namespace_id { source.id }
     user
+    member_role_id { nil }
 
     trait(:guest)     { access_level { GroupMember::GUEST } }
     trait(:reporter)  { access_level { GroupMember::REPORTER } }
