@@ -37,3 +37,14 @@ The Beyond Identity integration for your instance is now enabled.
 When a user adds a GPG key to their profile, the key is verified.
 If the key wasn't issued by the Beyond Identity Authenticator or the email used in their GitLab
 profile is different from the email assigned to the key in the Beyond Identity Authenticator, it's rejected.
+
+When a user pushes a commit, GitLab checks that the commit was signed by a GPG signature uploaded to the
+user profile. If the signature cannot be verified, the push is rejected. Web commits are accepted without a signature.
+
+## Skip push check for service accounts
+
+To skip the push check for service acounts:
+
+1. Go to **Beyond Identity** integration page.
+1. Select **Exclude Service Accounts** checkbox.
+1. Select **Save changes**.

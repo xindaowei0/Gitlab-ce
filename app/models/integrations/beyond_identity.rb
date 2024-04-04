@@ -17,6 +17,16 @@ module Integrations
       },
       required: true
 
+    field :exclude_service_accounts,
+      type: :checkbox,
+      title: 'Exclude Service Accounts',
+      help: -> {
+        s_('BeyondIdentityService|Commits from service accounts will not be checked by Beyond Identity.')
+      },
+      description: -> {
+        s_('BeyondIdentityService|Commits from service accounts will not be checked by Beyond Identity.')
+      }
+
     def self.title
       'Beyond Identity'
     end

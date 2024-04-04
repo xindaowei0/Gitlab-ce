@@ -7891,6 +7891,9 @@ msgstr ""
 msgid "BeyondIdentityService|API Token. User must have access to `git-commit-signing` endpoint."
 msgstr ""
 
+msgid "BeyondIdentityService|Commits from service accounts will not be checked by Beyond Identity."
+msgstr ""
+
 msgid "BeyondIdentity|Verify that GPG keys are authorized by Beyond Identity Authenticator."
 msgstr ""
 
