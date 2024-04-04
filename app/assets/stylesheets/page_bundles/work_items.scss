@@ -383,8 +383,8 @@ $disclosure-hierarchy-chevron-dimension: 1.2rem;
     width: 95% !important;
 }
 
-.container-limited {
+.limit-container-width {
   .work-item-sticky-header-text {
-    max-width: $fixed-layout-width;
+    max-width: $limited-layout-width;
   }
 }

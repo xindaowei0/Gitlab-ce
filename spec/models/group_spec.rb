@@ -489,11 +489,7 @@ RSpec.describe Group, feature_category: :groups_and_projects do
 
   it_behaves_like 'a BulkUsersByEmailLoad model'
 
-  it_behaves_like 'ensures runners_token is prefixed' do
-    subject(:record) do
-      create(:group, namespace_settings: create(:namespace_settings, allow_runner_registration_token: true))
-    end
-  end
+  it_behaves_like 'ensures runners_token is prefixed', :group
 
   context 'after initialized' do
     it 'has a group_feature' do
@@ -3095,6 +3091,8 @@ RSpec.describe Group, feature_category: :groups_and_projects do
   end
 
   describe '#first_owner' do
+    let(:group) { build(:group) }
+
     context 'the group has owners' do
       it 'is the first owner' do
         user_1 = create(:user)
@@ -3219,14 +3217,9 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     shared_examples 'returns namespaces with disabled email' do
       subject(:group_ids_where_email_is_disabled) { described_class.ids_with_disabled_email([child_1, child_2, other_group]) }
 
-      it "when a group's parent has disabled emails" do
+      it do
         parent_1.update_attribute(:emails_enabled, false)
         is_expected.to eq(Set.new([child_1.id]))
-      end
-
-      it "when a group itself has disabled emails" do
-        child_2.update_attribute(:emails_enabled, false)
-        is_expected.to eq(Set.new([child_2.id]))
       end
     end
 
