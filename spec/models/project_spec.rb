@@ -14,13 +14,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
   it_behaves_like 'having unique enum values'
 
-  context 'when runner registration is allowed' do
-    let_it_be(:project) { create(:project, :allow_runner_registration_token) }
-
-    it_behaves_like 'ensures runners_token is prefixed' do
-      subject(:record) { project }
-    end
-  end
+  it_behaves_like 'ensures runners_token is prefixed', :project
 
   describe 'associations' do
     it { is_expected.to belong_to(:organization) }
@@ -66,7 +60,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it { is_expected.to have_one(:pumble_integration) }
     it { is_expected.to have_one(:webex_teams_integration) }
     it { is_expected.to have_one(:packagist_integration) }
-    it { is_expected.to have_one(:phorge_integration) }
     it { is_expected.to have_one(:pushover_integration) }
     it { is_expected.to have_one(:apple_app_store_integration) }
     it { is_expected.to have_one(:google_play_integration) }
@@ -1150,24 +1143,15 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
-  describe 'runner registration token' do
-    let(:project) { create(:project, :allow_runner_registration_token, runners_token: initial_token) }
-
-    context 'when no token provided' do
-      let(:initial_token) { '' }
-
-      it 'sets a random token as the project runners_token' do
-        expect(project.runners_token).to be_present
-        expect(project.runners_token).not_to eq(initial_token)
-      end
+  describe 'project token' do
+    it 'sets an random token if none provided' do
+      project = FactoryBot.create(:project, runners_token: '')
+      expect(project.runners_token).not_to eq('')
     end
 
-    context 'when initial token exists' do
-      let(:initial_token) { "#{RunnersTokenPrefixable::RUNNERS_TOKEN_PREFIX}my-token" }
-
-      it 'assigns the provided token value as the project runners_token' do
-        expect(project.runners_token).to eq(initial_token)
-      end
+    it 'does not set an random token if one provided' do
+      project = FactoryBot.create(:project, runners_token: "#{RunnersTokenPrefixable::RUNNERS_TOKEN_PREFIX}my-token")
+      expect(project.runners_token).to eq("#{RunnersTokenPrefixable::RUNNERS_TOKEN_PREFIX}my-token")
     end
   end
 

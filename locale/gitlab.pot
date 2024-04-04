@@ -1891,9 +1891,6 @@ msgstr ""
 msgid "A member of the abuse team will review your report as soon as possible."
 msgstr ""
 
-msgid "A merge request (MR) is a proposal to incorporate changes from a source branch to a target branch."
-msgstr ""
-
 msgid "A new Auto DevOps pipeline has been created, go to the Pipelines page for details"
 msgstr ""
 
@@ -2045,12 +2042,6 @@ msgid "AIPoweredSM|Enable %{link_start}AI-powered features%{link_end} for this i
 msgstr ""
 
 msgid "AIPoweredSM|Enable Experiment and Beta AI-powered features"
-msgstr ""
-
-msgid "AIPoweredSM|Enable GitLab Duo features"
-msgstr ""
-
-msgid "AIPoweredSM|Enforce Duo features setting for all subgroups"
 msgstr ""
 
 msgid "AISummary|Generates a summary of all comments"
@@ -3202,7 +3193,7 @@ msgstr ""
 msgid "AddMember|No users specified."
 msgstr ""
 
-msgid "AddMember|There are not enough available seats to invite this many users."
+msgid "AddMember|Not enough seats for this many users."
 msgstr ""
 
 msgid "AddMember|Too many users specified (limit is %{user_limit})"
@@ -3560,9 +3551,6 @@ msgid "AdminSettings|All new projects can use instance runners by default."
 msgstr ""
 
 msgid "AdminSettings|Allow migrating GitLab groups and projects by direct transfer"
-msgstr ""
-
-msgid "AdminSettings|Allow runner registration token"
 msgstr ""
 
 msgid "AdminSettings|Auto DevOps domain"
@@ -3941,9 +3929,6 @@ msgid "AdminSettings|Use for cluster and index migrations. When indexing is paus
 msgstr ""
 
 msgid "AdminSettings|Users and groups must accept the invitation before they're added to a group or project."
-msgstr ""
-
-msgid "AdminSettings|When disabled, runner registration tokens are disabled from runner pages, and maintainers and owners cannot use registration tokens to register runners. They can use runner authentication tokens instead as the more secure runner registration method."
 msgstr ""
 
 msgid "AdminSettings|When to delete inactive projects"
@@ -4601,9 +4586,6 @@ msgid "AiAgents|Create and manage your AI Agents"
 msgstr ""
 
 msgid "AiAgents|Create your own AI Agents"
-msgstr ""
-
-msgid "AiAnalytics|the ClickHouse data store is not available"
 msgstr ""
 
 msgid "Akismet"
@@ -8467,18 +8449,6 @@ msgstr ""
 msgid "Block user"
 msgstr ""
 
-msgid "BlockSeatOverages|%{root_namespace_name} has exceeded the number of seats in its subscription and is now %{link_start}read-only%{link_end}. To remove the read-only state, reduce the number of users in your top-level group to make seats available, or purchase more seats for the subscription."
-msgstr ""
-
-msgid "BlockSeatOverages|The top-level group %{root_namespace_name} is now read-only."
-msgstr ""
-
-msgid "BlockSeatOverages|To remove the %{link_start}read-only%{link_end} state, ask a user with the Owner role for %{root_namespace_name} to reduce the number of users in the group, or to purchase more seats for the subscription."
-msgstr ""
-
-msgid "BlockSeatOverages|Your top-level group %{root_namespace_name} is now read-only."
-msgstr ""
-
 msgid "Blocked"
 msgstr ""
 
@@ -8999,6 +8969,9 @@ msgid "BranchRules|Reject code pushes that change files listed in the CODEOWNERS
 msgstr ""
 
 msgid "BranchRules|Require approval from code owners."
+msgstr ""
+
+msgid "BranchRules|Required approvals (%{total})"
 msgstr ""
 
 msgid "BranchRules|Requires CODEOWNERS approval"
@@ -14902,9 +14875,6 @@ msgstr ""
 msgid "Create a new issue"
 msgstr ""
 
-msgid "Create a new merge request"
-msgstr ""
-
 msgid "Create a new project"
 msgstr ""
 
@@ -19095,9 +19065,6 @@ msgstr ""
 msgid "Edit public deploy key"
 msgstr ""
 
-msgid "Edit release"
-msgstr ""
-
 msgid "Edit sidebar"
 msgstr ""
 
@@ -19111,6 +19078,9 @@ msgid "Edit template"
 msgstr ""
 
 msgid "Edit this file only."
+msgstr ""
+
+msgid "Edit this release"
 msgstr ""
 
 msgid "Edit title and description"
@@ -23867,6 +23837,9 @@ msgstr ""
 msgid "GoogleArtifactRegistry|Copy digest"
 msgstr ""
 
+msgid "GoogleArtifactRegistry|Copy image URI"
+msgstr ""
+
 msgid "GoogleArtifactRegistry|Copy image path"
 msgstr ""
 
@@ -24725,12 +24698,6 @@ msgstr ""
 msgid "GroupSettings|Default to Auto DevOps pipeline for all projects within this group"
 msgstr ""
 
-msgid "GroupSettings|Duo features"
-msgstr ""
-
-msgid "GroupSettings|Enable GitLab Duo features for this group %{link_start}Learn more%{link_end}."
-msgstr ""
-
 msgid "GroupSettings|Enable caching of hierarchical objects (subgroups and projects) to improve the performance of group-level features within a large group."
 msgstr ""
 
@@ -24864,9 +24831,6 @@ msgid "GroupSettings|This setting is applied on %{ancestor_group}. You can overr
 msgstr ""
 
 msgid "GroupSettings|Transfer group"
-msgstr ""
-
-msgid "GroupSettings|Use Duo features"
 msgstr ""
 
 msgid "GroupSettings|Use Experiment and Beta features"
@@ -27997,12 +27961,6 @@ msgstr ""
 msgid "IssueTracker|Use JetBrains YouTrack as this project's issue tracker. %{docs_link}"
 msgstr ""
 
-msgid "IssueTracker|Use Phorge as this project's issue tracker."
-msgstr ""
-
-msgid "IssueTracker|Use Phorge as this project's issue tracker. %{docs_link}"
-msgstr ""
-
 msgid "IssueTracker|Use Redmine as the issue tracker. %{docs_link}"
 msgstr ""
 
@@ -29765,9 +29723,6 @@ msgid "Learn more about linking issues and incidents"
 msgstr ""
 
 msgid "Learn more about max seats used"
-msgstr ""
-
-msgid "Learn more about merge requests"
 msgstr ""
 
 msgid "Learn more about seats owed"
@@ -37518,7 +37473,7 @@ msgstr ""
 msgid "Pipelines|This pipeline ran on the contents of the merge request combined with the contents of the target branch."
 msgstr ""
 
-msgid "Pipelines|This pipeline ran on the contents of the merge requests source branch, not the target branch."
+msgid "Pipelines|This pipeline ran on the contents of the merge request's source branch, not the target branch."
 msgstr ""
 
 msgid "Pipelines|This pipeline will run code originating from a forked project merge request. This means that the code can potentially have security considerations like exposing CI variables."
@@ -38560,9 +38515,6 @@ msgid "ProductAnalytics|Compares page views of all pages against each other"
 msgstr ""
 
 msgid "ProductAnalytics|Connect your own provider"
-msgstr ""
-
-msgid "ProductAnalytics|Contact our sales team"
 msgstr ""
 
 msgid "ProductAnalytics|Creating your product analytics instance..."
@@ -41406,9 +41358,6 @@ msgstr ""
 msgid "Purchase more minutes"
 msgstr ""
 
-msgid "Purchase more seats"
-msgstr ""
-
 msgid "Purchase more storage"
 msgstr ""
 
@@ -43578,9 +43527,6 @@ msgstr ""
 msgid "Runners|Created by %{user} %{timeAgo}"
 msgstr ""
 
-msgid "Runners|Creating runners with runner registration tokens is disabled. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
 msgid "Runners|Creator"
 msgstr ""
 
@@ -43706,6 +43652,9 @@ msgstr ""
 msgid "Runners|Idle"
 msgstr ""
 
+msgid "Runners|If both settings are disabled, new runners cannot be registered."
+msgstr ""
+
 msgid "Runners|If you haven't already configured your Google Cloud project, this step enables the required services and creates a service account with the required permissions. "
 msgstr ""
 
@@ -43796,7 +43745,7 @@ msgstr ""
 msgid "Runners|Median"
 msgstr ""
 
-msgid "Runners|Members of the %{type} can create runners"
+msgid "Runners|Members of the %{type} can register runners"
 msgstr ""
 
 msgid "Runners|Minor version upgrades are available."
@@ -45785,9 +45734,6 @@ msgid "SecurityOrchestration|Branch types don't match any existing branches."
 msgstr ""
 
 msgid "SecurityOrchestration|Branch: %{boldStart}%{branchName}%{boldEnd} was not found in project: %{boldStart}%{projectName}%{boldEnd}. Edit or remove this entry."
-msgstr ""
-
-msgid "SecurityOrchestration|Cadence is invalid"
 msgstr ""
 
 msgid "SecurityOrchestration|Can't find project: %{boldStart}%{projectName}%{boldEnd}. Edit or remove this entry."
@@ -52998,9 +52944,6 @@ msgstr ""
 msgid "Timeout for the fastest Gitaly operations (in seconds)."
 msgstr ""
 
-msgid "Timeout: Element not found"
-msgstr ""
-
 msgid "Timezone"
 msgstr ""
 
@@ -57377,9 +57320,6 @@ msgid "When using the %{code_open}http://%{code_close} or %{code_open}https://%{
 msgstr ""
 
 msgid "When using the %{code_open}ssh://%{code_close} protocol, please use the following format: %{code_open}ssh://username@example.com/group/project.git%{code_close}."
-msgstr ""
-
-msgid "When you open a merge request, you can visualize and collaborate on the changes before merge."
 msgstr ""
 
 msgid "When you transfer your project to a group, you can easily manage multiple projects, view usage quotas for storage, pipeline minutes, and users, and start a trial or upgrade to a paid tier."
