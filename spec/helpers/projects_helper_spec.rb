@@ -118,6 +118,31 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
     end
   end
 
+  describe '#can_set_diff_preview_in_email?' do
+    let_it_be(:user) { create(:project_member, :maintainer, user: create(:user), project: project).user }
+
+    it 'returns true for the project owner' do
+      allow(project).to receive(:show_diff_preview_in_email?).and_return(true)
+      allow(helper).to receive(:can?).with(project.owner, :set_show_diff_preview_in_email, project) { true }
+
+      expect(helper.can_set_diff_preview_in_email?(project, project.owner)).to be_truthy
+    end
+
+    it 'returns false for anyone else' do
+      allow(project).to receive(:show_diff_preview_in_email?).and_return(true)
+      allow(helper).to receive(:can?).with(user, :set_show_diff_preview_in_email, project) { false }
+
+      expect(helper.can_set_diff_preview_in_email?(project, user)).to be_falsey
+    end
+
+    it 'returns false if the parent group has diff previews disabled' do
+      project = create(:project, group: create(:group))
+      allow(project.group).to receive(:show_diff_preview_in_email?).and_return(false)
+
+      expect(helper.can_set_diff_preview_in_email?(project, project.owner)).to be_falsey
+    end
+  end
+
   describe '#load_pipeline_status' do
     it 'loads the pipeline status in batch' do
       helper.load_pipeline_status([project])

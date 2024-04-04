@@ -3196,7 +3196,7 @@ msgstr ""
 msgid "AddMember|No users specified."
 msgstr ""
 
-msgid "AddMember|Not enough seats for this many users."
+msgid "AddMember|There are not enough available seats to invite this many users."
 msgstr ""
 
 msgid "AddMember|Too many users specified (limit is %{user_limit})"
@@ -19206,6 +19206,9 @@ msgstr ""
 msgid "Email notification for unknown sign-ins"
 msgstr ""
 
+msgid "Email notifications"
+msgstr ""
+
 msgid "Email patch"
 msgstr ""
 
@@ -24710,6 +24713,9 @@ msgstr ""
 msgid "GroupSettings|Default to Auto DevOps pipeline for all projects within this group"
 msgstr ""
 
+msgid "GroupSettings|Emails are not encrypted. Concerned administrators may want to disable diff previews."
+msgstr ""
+
 msgid "GroupSettings|Enable caching of hierarchical objects (subgroups and projects) to improve the performance of group-level features within a large group."
 msgstr ""
 
@@ -24759,6 +24765,9 @@ msgid "GroupSettings|If not specified at the group or instance level, the defaul
 msgstr ""
 
 msgid "GroupSettings|If the parent group's visibility is lower than the group's current visibility, visibility levels for subgroups and projects will be changed to match the new parent group's visibility."
+msgstr ""
+
+msgid "GroupSettings|Include diff previews"
 msgstr ""
 
 msgid "GroupSettings|Members cannot invite groups outside of %{group} and its subgroups"
@@ -38532,6 +38541,9 @@ msgstr ""
 msgid "ProductAnalytics|Connect your own provider"
 msgstr ""
 
+msgid "ProductAnalytics|Contact our sales team"
+msgstr ""
+
 msgid "ProductAnalytics|Creating your product analytics instance..."
 msgstr ""
 
@@ -39912,6 +39924,12 @@ msgstr ""
 msgid "ProjectSettings|Do not allow"
 msgstr ""
 
+msgid "ProjectSettings|Email notifications"
+msgstr ""
+
+msgid "ProjectSettings|Emails are not encrypted. Concerned administrators may want to disable diff previews."
+msgstr ""
+
 msgid "ProjectSettings|Enable \"Delete source branch\" option by default"
 msgstr ""
 
@@ -39997,6 +40015,9 @@ msgid "ProjectSettings|If GitLab manages your cluster, then GitLab retains your 
 msgstr ""
 
 msgid "ProjectSettings|If merge trains are enabled, merging is only possible if the branch can be rebased without conflicts."
+msgstr ""
+
+msgid "ProjectSettings|Include diff previews"
 msgstr ""
 
 msgid "ProjectSettings|Infrastructure"
@@ -45749,6 +45770,9 @@ msgid "SecurityOrchestration|Branch types don't match any existing branches."
 msgstr ""
 
 msgid "SecurityOrchestration|Branch: %{boldStart}%{branchName}%{boldEnd} was not found in project: %{boldStart}%{projectName}%{boldEnd}. Edit or remove this entry."
+msgstr ""
+
+msgid "SecurityOrchestration|Cadence is invalid"
 msgstr ""
 
 msgid "SecurityOrchestration|Can't find project: %{boldStart}%{projectName}%{boldEnd}. Edit or remove this entry."
@@ -52450,6 +52474,9 @@ msgid "This project does not have %{service_desk_link_start}Service Desk%{servic
 msgstr ""
 
 msgid "This project does not have a wiki homepage yet"
+msgstr ""
+
+msgid "This project does not include diff previews in email notifications."
 msgstr ""
 
 msgid "This project has no active access tokens."

@@ -301,6 +301,46 @@ RSpec.describe GroupsHelper, feature_category: :groups_and_projects do
     end
   end
 
+  describe '#can_set_group_diff_preview_in_email?' do
+    let_it_be(:current_user) { create(:user) }
+    let_it_be(:group) { create(:group, name: 'group') }
+    let_it_be(:subgroup) { create(:group, name: 'subgroup', parent: group) }
+
+    before do
+      allow(helper).to receive(:current_user) { current_user }
+    end
+
+    it 'returns true for the group owner' do
+      allow(helper).to receive(:can?).with(current_user, :set_show_diff_preview_in_email, group) { true }
+
+      expect(helper.can_set_group_diff_preview_in_email?(group)).to be_truthy
+    end
+
+    it 'returns false for anyone else' do
+      allow(helper).to receive(:can?).with(current_user, :set_show_diff_preview_in_email, group) { false }
+
+      expect(helper.can_set_group_diff_preview_in_email?(group)).to be_falsey
+    end
+
+    context 'when a group has a parent group' do
+      before do
+        allow(helper).to receive(:can?).with(current_user, :set_show_diff_preview_in_email, subgroup) { true }
+      end
+
+      it 'returns false if parent group is disabling diff previews' do
+        group.update_attribute(:show_diff_preview_in_email, false)
+
+        expect(helper.can_set_group_diff_preview_in_email?(subgroup)).to be_falsey
+      end
+
+      it 'returns true if parent group is not disabling diff previews' do
+        group.update_attribute(:show_diff_preview_in_email, true)
+
+        expect(helper.can_set_group_diff_preview_in_email?(subgroup)).to be_truthy
+      end
+    end
+  end
+
   describe '#can_update_default_branch_protection?' do
     let_it_be(:current_user) { create(:user) }
     let_it_be(:group) { create(:group) }
