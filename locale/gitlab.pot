@@ -31208,6 +31208,15 @@ msgstr ""
 msgid "MemberRole|Failed to fetch roles."
 msgstr ""
 
+msgid "MemberRole|Failed to load custom role."
+msgstr ""
+
+msgid "MemberRole|Failed to save role."
+msgstr ""
+
+msgid "MemberRole|Failed to save role: %{error}"
+msgstr ""
+
 msgid "MemberRole|ID"
 msgstr ""
 
@@ -31239,6 +31248,9 @@ msgid "MemberRole|Role successfully created."
 msgstr ""
 
 msgid "MemberRole|Role successfully deleted."
+msgstr ""
+
+msgid "MemberRole|Save role"
 msgstr ""
 
 msgid "MemberRole|Select a %{linkStart}pre-existing static role%{linkEnd} to predefine a set of permissions."
