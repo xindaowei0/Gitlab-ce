@@ -543,6 +543,11 @@ table.code {
     td:first-child {
       border-bottom-left-radius: $border-radius-default - 1px;
     }
+
+    .diff-td:last-child,
+    td:last-child {
+      border-bottom-right-radius: $border-radius-default - 1px;
+    }
   }
 
   &.left-side-selected {
