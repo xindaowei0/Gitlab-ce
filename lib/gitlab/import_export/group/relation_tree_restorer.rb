@@ -90,16 +90,24 @@ module Gitlab
 
         def save_relation_object(relation_object, relation_key, relation_definition, relation_index)
           if relation_object.new_record?
-            saver = Gitlab::ImportExport::Base::RelationObjectSaver.new(
-              relation_object: relation_object,
-              relation_key: relation_key,
-              relation_definition: relation_definition,
-              importable: @importable
-            )
+            # we need to handle epics slightly differently because Epics::CreateService accounts for creating the
+            # respective epic work item
+            if %w[epics epic].include?(relation_key)
+              Epics::CreateService.new(
+                group: relation_object.group, current_user: @user, params: work_item_params(relation_object)
+              ).send(:create, relation_object) # rubocop: disable GitlabSecurity/PublicSend -- using the service to create the epic
+            else
+              saver = Gitlab::ImportExport::Base::RelationObjectSaver.new(
+                relation_object: relation_object,
+                relation_key: relation_key,
+                relation_definition: relation_definition,
+                importable: @importable
+              )
 
-            saver.execute
+              saver.execute
 
-            log_invalid_subrelations(saver.invalid_subrelations, relation_key)
+              log_invalid_subrelations(saver.invalid_subrelations, relation_key)
+            end
           else
             if relation_object.invalid?
               Gitlab::Import::Errors.merge_nested_errors(relation_object)
@@ -195,6 +203,11 @@ module Gitlab
           end
 
           relation = @relation_factory.create(**relation_factory_params(relation_key, relation_index, data_hash))
+          if relation.is_a?(Epic)
+            relation = Epics::CreateService.new(
+              group: relation.group, current_user: @user, params: work_item_params(relation)
+            ).send(:create, relation) # rubocop: disable GitlabSecurity/PublicSend -- using the service to create the epic
+          end
 
           if relation && !relation.valid?
             @shared.logger.warn(
@@ -267,7 +280,8 @@ module Gitlab
             relation_hash: data_hash,
             importable: @importable,
             members_mapper: @members_mapper,
-            object_builder: @object_builder,
+            object_builder: object_builder(relation_key),
+            # object_builder: @object_builder,
             user: @user,
             excluded_keys: excluded_keys_for_relation(relation_key)
           }
@@ -318,6 +332,24 @@ module Gitlab
 
         def external_identifiers(data_hash)
           { iid: data_hash['iid'] }.compact
+        end
+
+        def object_builder(relation_key)
+          %w[epics epic].include?(relation_key) ? ::Gitlab::ImportExport::Group::EpicObjectBuilder : @object_builder
+        end
+
+        def work_item_params(data)
+          params = work_item_attributes.index_with do |attr|
+            data[attr]
+          end
+
+          params[:color] = data[:color] unless data[:color].to_s == ::Epic::DEFAULT_COLOR.to_s
+
+          params
+        end
+
+        def work_item_attributes
+          ::Epics::SyncAsWorkItem::ALLOWED_PARAMS
         end
       end
     end
