@@ -53807,6 +53807,9 @@ msgstr ""
 msgid "Transfer group to another parent group."
 msgstr ""
 
+msgid "Transfer in progress"
+msgstr ""
+
 msgid "Transfer project"
 msgstr ""
 
@@ -53865,6 +53868,9 @@ msgid "TransferProject|You don't have permission to transfer projects into that 
 msgstr ""
 
 msgid "TransferProject|You don't have permission to transfer this project."
+msgstr ""
+
+msgid "Transfer|This project is being transferred. Do not make any changes to the project until the transfer is complete."
 msgstr ""
 
 msgid "Tree view"
