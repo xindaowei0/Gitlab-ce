@@ -375,6 +375,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
   it_behaves_like 'project policies as developer'
   it_behaves_like 'project policies as maintainer'
   it_behaves_like 'project policies as owner'
+  it_behaves_like 'project policies as organization owner'
   it_behaves_like 'project policies as admin with admin mode'
   it_behaves_like 'project policies as admin without admin mode'
 
@@ -2858,7 +2859,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
     end
 
     context 'admin' do
-      let(:current_user) { create(:admin) }
+      let(:current_user) { create(:admin, :without_default_org) }
 
       context 'when admin mode is enabled', :enable_admin_mode do
         it { is_expected.to be_allowed(:update_runners_registration_token) }
