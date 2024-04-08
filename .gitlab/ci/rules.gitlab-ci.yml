@@ -2462,6 +2462,12 @@
     - <<: *if-default-refs
       changes: *code-backstage-qa-patterns
 
+.reports:rules:docs_code_quality:
+  rules:
+    - !reference [".reports:rules:code_quality", rules]
+    - <<: *if-default-refs
+      changes: *docs-patterns
+
 .reports:rules:code_quality_cache:
   rules:
     - <<: *if-default-branch-refs
