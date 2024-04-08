@@ -1978,6 +1978,9 @@ msgstr ""
 msgid "ACTION REQUIRED: Something went wrong while obtaining the Let's Encrypt certificate for GitLab Pages domain '%{domain}'"
 msgstr ""
 
+msgid "AI Agent was successfully deleted"
+msgstr ""
+
 msgid "AI actions"
 msgstr ""
 
@@ -1988,6 +1991,9 @@ msgid "AIAgents|AI Agents"
 msgstr ""
 
 msgid "AIAgents|Agent Settings"
+msgstr ""
+
+msgid "AIAgents|An error has occurred when deleting the agent."
 msgstr ""
 
 msgid "AIAgents|An error has occurred when saving the agent."
@@ -2005,6 +2011,9 @@ msgstr ""
 msgid "AIAgents|Update the name and prompt for this agent."
 msgstr ""
 
+msgid "AIAgent|AI Agent %{codeStart}%{agentName}%{codeEnd} will be permanently deleted. Are you sure?"
+msgstr ""
+
 msgid "AIAgent|Agent"
 msgstr ""
 
@@ -2017,6 +2026,15 @@ msgstr ""
 msgid "AIAgent|Create agent"
 msgstr ""
 
+msgid "AIAgent|Delete Agent"
+msgstr ""
+
+msgid "AIAgent|Delete agent?"
+msgstr ""
+
+msgid "AIAgent|Delete this agent"
+msgstr ""
+
 msgid "AIAgent|Edit Ai Agent"
 msgstr ""
 
@@ -2024,6 +2042,9 @@ msgid "AIAgent|Prompt (optional)"
 msgstr ""
 
 msgid "AIAgent|Settings"
+msgstr ""
+
+msgid "AIAgent|This action permanently deletes the %{codeStart}%{agentName}%{codeEnd} AI Agent."
 msgstr ""
 
 msgid "AIAgent|Try out your agent"
@@ -14053,6 +14074,9 @@ msgstr ""
 msgid "ContainerRegistry|Tags with names that match this regex pattern are removed. %{linkStart}View regex examples.%{linkEnd}"
 msgstr ""
 
+msgid "ContainerRegistry|The %{linkStart}next-generation container registry%{linkEnd} is now available for upgrade and testing on self-managed instances as a Beta feature. This upgraded registry supports online garbage collection, and has significant performance and reliability improvements."
+msgstr ""
+
 msgid "ContainerRegistry|The cleanup policy timed out before it could delete all tags. An administrator can %{adminLinkStart}run cleanup now manually%{adminLinkEnd} or you can wait for the next scheduled run of the cleanup policy. %{docLinkStart}More information%{docLinkEnd}"
 msgstr ""
 
@@ -21237,6 +21261,9 @@ msgid "Failed to create resources"
 msgstr ""
 
 msgid "Failed to create wiki"
+msgstr ""
+
+msgid "Failed to delete AI Agent"
 msgstr ""
 
 msgid "Failed to delete branch target"
