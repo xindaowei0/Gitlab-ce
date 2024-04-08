@@ -1,4 +1,3 @@
-import { initDeleteMilestoneModal, initShow } from '~/milestones';
+import { initShow } from '~/milestones';
 
 initShow();
-initDeleteMilestoneModal();

@@ -1,4 +1,3 @@
-import { initDeleteMilestoneModal, initPromoteMilestoneModal } from '~/milestones';
+import { initPromoteMilestoneModal } from '~/milestones';
 
-initDeleteMilestoneModal();
 initPromoteMilestoneModal();
