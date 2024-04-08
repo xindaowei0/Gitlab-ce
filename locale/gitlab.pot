@@ -17933,6 +17933,9 @@ msgid_plural "DesignManagement|The designs you tried uploading did not change."
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "DesignManagement|Add a description"
+msgstr ""
+
 msgid "DesignManagement|Adding a design with the same filename replaces the file in a new version."
 msgstr ""
 
@@ -17988,6 +17991,9 @@ msgid "DesignManagement|Could not update description. Please try again."
 msgstr ""
 
 msgid "DesignManagement|Could not update discussion. Please try again."
+msgstr ""
+
+msgid "DesignManagement|Description"
 msgstr ""
 
 msgid "DesignManagement|Deselect all"

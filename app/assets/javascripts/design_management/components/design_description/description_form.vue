@@ -27,7 +27,7 @@ export default {
   i18n: {
     edit: __('Edit'),
     editDescription: s__('DesignManagement|Edit description'),
-    descriptionLabel: s__('DesignManagement|Design description'),
+    descriptionLabel: s__('DesignManagement|Description'),
   },
   formFieldProps: {
     id: 'design-description',
@@ -37,6 +37,7 @@ export default {
   },
   markdownDocsPath: helpPagePath('user/markdown'),
   quickActionsDocsPath: helpPagePath('user/project/quick_actions'),
+  descriptionLabelClass: 'gl-line-height-20! gl-font-lg!',
   props: {
     design: {
       type: Object,
@@ -50,11 +51,16 @@ export default {
       type: Object,
       required: true,
     },
+    openDescriptionForm: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
   },
   data() {
     return {
       descriptionText: this.design.description || '',
-      showEditor: false,
+      showEditor: this.openDescriptionForm,
       isSubmitting: false,
       errorMessage: '',
       autosaveKey: `Issue/${getIdFromGraphQLId(this.design.issue.id)}/Design/${getIdFromGraphQLId(
@@ -82,6 +88,12 @@ export default {
       this.showEditor = true;
     },
     closeForm() {
+      this.$emit('editorClosed');
+      // If description text is empty on cancel,
+      // restore the old description
+      if (!this.descriptionText) {
+        this.descriptionText = this.design.description;
+      }
       this.showEditor = false;
     },
     async renderGFM() {
@@ -160,6 +172,7 @@ export default {
       v-if="showEditor"
       class="design-description-form common-note-form"
       :label="$options.i18n.descriptionLabel"
+      :label-class="$options.descriptionLabelClass"
     >
       <div v-if="errorMessage" class="gl-pb-3">
         <gl-alert variant="danger" @dismiss="errorMessage = null">
@@ -200,20 +213,21 @@ export default {
       <div
         class="design-description-header gl-display-flex gl-justify-content-space-between gl-mb-2"
       >
-        <label class="gl-m-0">
+        <h3 class="gl-line-height-20! gl-font-lg gl-m-0">
           {{ $options.i18n.descriptionLabel }}
-        </label>
+        </h3>
         <gl-button
           v-if="canUpdate"
           v-gl-tooltip
           class="gl-ml-auto"
           size="small"
-          data-testid="edit-description"
+          category="tertiary"
           :aria-label="$options.i18n.editDescription"
+          :title="$options.i18n.editDescription"
+          data-testid="edit-description"
+          icon="pencil"
           @click="startEditing"
-        >
-          {{ $options.i18n.edit }}
-        </gl-button>
+        />
       </div>
       <div
         v-if="!design.descriptionHtml"

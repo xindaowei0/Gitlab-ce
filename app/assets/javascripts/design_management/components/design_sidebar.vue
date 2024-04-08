@@ -1,5 +1,12 @@
 <script>
-import { GlAccordion, GlAccordionItem, GlSkeletonLoader, GlEmptyState } from '@gitlab/ui';
+import {
+  GlAccordion,
+  GlAccordionItem,
+  GlSkeletonLoader,
+  GlEmptyState,
+  GlButton,
+  GlTooltipDirective,
+} from '@gitlab/ui';
 import EMPTY_DISCUSSION_URL from '@gitlab/svgs/dist/illustrations/empty-state/empty-activity-md.svg';
 import { isLoggedIn } from '~/lib/utils/common_utils';
 
@@ -21,8 +28,12 @@ export default {
     GlAccordionItem,
     GlSkeletonLoader,
     GlEmptyState,
+    GlButton,
     DescriptionForm,
     DesignDisclosure,
+  },
+  directives: {
+    GlTooltip: GlTooltipDirective,
   },
   mixins: [glFeatureFlagsMixin()],
   inject: {
@@ -70,6 +81,7 @@ export default {
       discussionWithOpenForm: '',
       isLoggedIn: isLoggedIn(),
       emptyDiscussionSvgPath: EMPTY_DISCUSSION_URL,
+      startEditing: false,
     };
   },
   computed: {
@@ -108,6 +120,13 @@ export default {
         this.$emit('toggleResolvedComments', isExpanded);
       },
     },
+    showAddDescriptionButton() {
+      return (
+        this.design.issue?.userPermissions?.updateDesign &&
+        !this.startEditing &&
+        !this.design.descriptionHtml
+      );
+    },
   },
   mounted() {
     if (!this.isResolvedCommentsPopoverHidden && this.$refs.resolvedComments) {
@@ -137,6 +156,7 @@ export default {
   },
   i18n: {
     resolveCommentsToggleText: s__('DesignManagement|Resolved Comments'),
+    addDescription: s__('DesignManagement|Add a description'),
   },
 };
 </script>
@@ -145,16 +165,38 @@ export default {
   <design-disclosure :open="isOpen">
     <template #default>
       <div class="image-notes gl-h-full gl-pt-0" @click.self="handleSidebarClick">
-        <description-form
-          v-if="!isLoading"
-          :design="design"
-          :design-variables="designVariables"
-          :markdown-preview-path="markdownPreviewPath"
-          class="gl-mt-4"
-        />
-        <gl-skeleton-loader v-if="isLoading" />
+        <div class="gl-border-b">
+          <gl-button
+            v-if="showAddDescriptionButton"
+            v-gl-tooltip
+            class="gl-ml-auto gl-my-5"
+            size="small"
+            data-testid="add-design-description"
+            :aria-label="$options.i18n.addDescription"
+            @click="startEditing = !startEditing"
+          >
+            {{ $options.i18n.addDescription }}
+          </gl-button>
+          <template v-else>
+            <description-form
+              v-if="!isLoading"
+              :design="design"
+              :design-variables="designVariables"
+              :markdown-preview-path="markdownPreviewPath"
+              :open-description-form="startEditing"
+              class="gl-my-5"
+              @editorClosed="startEditing = false"
+            />
+          </template>
+        </div>
+        <div v-if="isLoading" class="gl-my-5">
+          <gl-skeleton-loader />
+        </div>
         <template v-else>
-          <h3 data-testid="unresolved-discussion-count" class="gl-line-height-20! gl-font-lg">
+          <h3
+            data-testid="unresolved-discussion-count"
+            class="gl-line-height-20! gl-font-lg gl-my-5"
+          >
             {{ unresolvedDiscussionsCount }}
           </h3>
           <gl-empty-state
