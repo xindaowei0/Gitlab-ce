@@ -2,6 +2,7 @@
 
 module Integrations
   class Telegram < BaseChatNotification
+    include Gitlab::Utils::Telegram
     include HasAvatar
     TELEGRAM_HOSTNAME = "https://api.telegram.org/bot%{token}/sendMessage"
 
@@ -91,6 +92,14 @@ module Integrations
 
       header = { 'Content-Type' => 'application/json' }
       response = Gitlab::HTTP.post(webhook, headers: header, body: Gitlab::Json.dump(body))
+
+      # We're retrying the request with a different format to ensure accurate formatting and
+      # avoid receiving a 400 response due to invalid markdown.
+      if response.bad_request?
+        escaped_message = escape(message.summary)
+        body.merge!(text: escaped_message, parse_mode: 'markdownv2')
+        response = Gitlab::HTTP.post(webhook, headers: header, body: Gitlab::Json.dump(body))
+      end
 
       response if response.success?
     end
