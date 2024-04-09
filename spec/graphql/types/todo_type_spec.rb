@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe GitlabSchema.types['Todo'] do
+RSpec.describe GitlabSchema.types['Todo'], feature_category: :team_planning do
   let_it_be(:current_user) { create(:user) }
   let_it_be(:author) { create(:user) }
 
@@ -17,10 +17,14 @@ RSpec.describe GitlabSchema.types['Todo'] do
       :action,
       :target,
       :target_type,
+      :target_path,
       :body,
       :state,
       :created_at,
-      :note
+      :note,
+      :member_access_type,
+      :access_request_url,
+      :access_request_target_name
     ]
 
     expect(described_class).to have_graphql_fields(*expected_fields)

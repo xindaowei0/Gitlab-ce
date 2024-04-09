@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Todo do
+RSpec.describe Todo, feature_category: :team_planning do
   let(:issue) { create(:issue) }
 
   describe 'relationships' do
@@ -583,6 +583,138 @@ RSpec.describe Todo do
     context 'when only_path param is true' do
       it_behaves_like 'returns member access requests tab url/path' do
         let_it_be(:only_path) { true }
+      end
+    end
+  end
+
+  describe '#target_path' do
+    context 'when target is a commit' do
+      let_it_be(:project) { create(:project, :repository) }
+
+      let(:commit) { project.commit }
+
+      it 'returns the commit path' do
+        subject.project = project
+        subject.target_type = 'Commit'
+        subject.commit_id = commit.id
+
+        expect(subject.target_path).to eq(::Gitlab::Routing.url_helpers.project_commit_path(project, commit, nil))
+      end
+    end
+
+    context 'when target is a design' do
+      let_it_be(:project) { create(:project) }
+
+      let(:design) { create(:design, :with_file, project: project) }
+
+      it 'returns the design path' do
+        subject.project = project
+        subject.target_type = DesignManagement::Design.name
+        subject.target_id = design.id
+
+        expect(subject.target_path).to eq(
+          ::Gitlab::Routing.url_helpers.designs_project_issue_path(project, design.issue, { vueroute: design.filename })
+        )
+      end
+    end
+
+    context 'when target is an alert' do
+      let_it_be(:project) { create(:project) }
+
+      let(:alert) { create(:alert_management_alert, project: project) }
+
+      it 'returns the alert path' do
+        subject.project = project
+        subject.target_type = AlertManagement::Alert.name
+        subject.target_id = alert.id
+
+        expect(subject.target_path).to eq(
+          ::Gitlab::Routing.url_helpers.details_project_alert_management_path(project, alert)
+        )
+      end
+    end
+
+    context 'when target is an issue' do
+      it 'returns the issue path' do
+        subject.project = issue.project
+        subject.target_type = Issue.name
+        subject.target_id = issue.id
+
+        expect(subject.target_path).to eq(
+          ::Gitlab::UrlBuilder.build(issue, only_path: true)
+        )
+      end
+
+      context 'with a note' do
+        let(:note) { create(:note, noteable: issue, project: issue.project) }
+
+        it 'returns the issue path with an anchor to the note' do
+          subject.project = issue.project
+          subject.target_type = Issue.name
+          subject.target_id = issue.id
+          subject.note = note
+
+          expect(subject.target_path).to eq(
+            ::Gitlab::UrlBuilder.build(issue, only_path: true, anchor: ActionView::RecordIdentifier.dom_id(note))
+          )
+        end
+      end
+    end
+
+    context 'when target is a member access request' do
+      let_it_be(:project) { create(:project) }
+
+      it 'returns the member access request path' do
+        subject.project = project
+        subject.target = project
+        subject.action = Todo::MEMBER_ACCESS_REQUESTED
+
+        expect(subject.target_path).to eq(subject.access_request_url(only_path: true))
+      end
+    end
+
+    context 'when target is a merge request' do
+      let(:merge_request) { create(:merge_request) }
+
+      it 'returns the merge request path' do
+        subject.project = merge_request.project
+        subject.target_type = MergeRequest.name
+        subject.target_id = merge_request.id
+
+        expect(subject.target_path).to eq(
+          ::Gitlab::Routing.url_helpers.polymorphic_path([merge_request.project, merge_request])
+        )
+      end
+
+      context 'with a note' do
+        let(:note) { create(:note, noteable: merge_request, project: merge_request.project) }
+
+        it 'returns the issue path with an anchor to the note' do
+          subject.project = merge_request.project
+          subject.target_type = MergeRequest.name
+          subject.target_id = merge_request.id
+          subject.note = note
+
+          expect(subject.target_path).to eq(
+            ::Gitlab::Routing.url_helpers.polymorphic_path(
+              [merge_request.project, merge_request],
+              { anchor: ActionView::RecordIdentifier.dom_id(note) }
+            )
+          )
+        end
+      end
+
+      context 'for a failed build' do
+        it 'returns the issue path with an anchor to the note' do
+          subject.project = merge_request.project
+          subject.target_type = MergeRequest.name
+          subject.target_id = merge_request.id
+          subject.action = Todo::BUILD_FAILED
+
+          expect(subject.target_path).to eq(
+            ::Gitlab::Routing.url_helpers.polymorphic_path([:pipelines, merge_request.project, merge_request])
+          )
+        end
       end
     end
   end

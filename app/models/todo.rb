@@ -310,10 +310,44 @@ class Todo < ApplicationRecord
     self_added? && (assigned? || review_requested?)
   end
 
+  def target_path
+    return if target.nil?
+
+    path_options = { anchor: target_path_anchor }
+
+    if for_commit?
+      ::Gitlab::Routing.url_helpers.project_commit_path(project, target, path_options)
+    elsif for_design?
+      ::Gitlab::Routing.url_helpers.designs_project_issue_path(
+        resource_parent,
+        target.issue,
+        path_options.merge(
+          vueroute: target.filename
+        )
+      )
+    elsif for_alert?
+      ::Gitlab::Routing.url_helpers.details_project_alert_management_path(project, target)
+    elsif for_issue_or_work_item?
+      path_options[:only_path] = true
+      ::Gitlab::UrlBuilder.build(target, **path_options)
+    elsif member_access_requested?
+      access_request_url(only_path: true)
+    else
+      path = [resource_parent, target]
+      path.unshift(:pipelines) if build_failed?
+
+      ::Gitlab::Routing.url_helpers.polymorphic_path(path, path_options)
+    end
+  end
+
   private
 
   def keep_around_commit
     project.repository.keep_around(self.commit_id, source: self.class.name)
+  end
+
+  def target_path_anchor
+    ActionView::RecordIdentifier.dom_id(note) if note.present?
   end
 end
 
