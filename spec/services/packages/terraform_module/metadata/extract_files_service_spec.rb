@@ -6,21 +6,51 @@ RSpec.describe Packages::TerraformModule::Metadata::ExtractFilesService, feature
   subject(:service) { described_class.new(archive_file) }
 
   describe '#execute' do
-    shared_examples 'extracting metadata' do |file_names|
+    let(:metadata) do
+      {
+        root: {
+          inputs: [
+            {
+              'name' => 'filename',
+              'type' => 'string',
+              'default' => 'null',
+              'description' => 'The filename of the file to be created.'
+            },
+            {
+              'name' => 'text',
+              'type' => 'string',
+              'default' => 'null',
+              'description' => 'The text contents of the file to be created.'
+            }
+          ],
+          readme: "# Gitlab Local File\n\nThis repository contains a [Terraform](https://www.terraform.io/) " \
+                  "module to create a local file.\n\n## How do you use this module?\n\nThis folder defines " \
+                  "a [Terraform module](https://www.terraform.io/docs/modules/usage.html), which you can use in " \
+                  "your\ncode by adding a `module` configuration and setting its `source` parameter to the URL of " \
+                  "this folder:\n\n```hcl\nmodule \"gitlab_local_file\" {\n  source = " \
+                  "\"gitlab.com/mattkasa/terraform-modules/gitlab-local-file?ref=master\"\n\n  " \
+                  "text = \"Hello World\"\n  filename = \"hello\"\n}\n```\n",
+          outputs: [{ 'name' => 'bytes' }],
+          resources: ['local_file.file'],
+          dependencies: { modules: [], providers: [] }
+        }
+      }
+    end
+
+    shared_examples 'extracting metadata' do
       it 'successfully extracts metadata from archive' do
         result = service.execute
 
         expect(result).to be_success
-        expect(result.payload).to be_a(Hash)
-        expect(result.payload.keys).to match_array(file_names)
+        expect(result.payload).to eq(metadata)
       end
     end
 
     context 'when processing a tar archive' do
       let_it_be(:package_file) { create(:package_file, :terraform_module) }
-      let_it_be(:archive_file) { Gem::Package::TarReader.new(Zlib::GzipReader.open(package_file.file.path)) }
+      let(:archive_file) { Gem::Package::TarReader.new(Zlib::GzipReader.open(package_file.file.path)) }
 
-      it_behaves_like 'extracting metadata', %w[./README.md ./main.tf ./variables.tf ./outputs.tf]
+      it_behaves_like 'extracting metadata'
 
       context 'with a wrong entry size' do
         before do
@@ -39,7 +69,7 @@ RSpec.describe Packages::TerraformModule::Metadata::ExtractFilesService, feature
       let_it_be(:package_file) { create(:package_file, :terraform_module, zip: true) }
       let(:archive_file) { Zip::File.open(package_file.file.path) }
 
-      it_behaves_like 'extracting metadata', %w[README.md main.tf variables.tf outputs.tf]
+      it_behaves_like 'extracting metadata'
 
       context 'with a wrong entry size' do
         before do

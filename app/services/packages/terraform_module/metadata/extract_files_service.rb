@@ -15,6 +15,17 @@ module Packages
         end
 
         def execute
+          parse_file
+          process_metadata
+
+          ServiceResponse.success(payload: metadata)
+        end
+
+        private
+
+        attr_reader :archive_file, :metadata
+
+        def parse_file
           Tempfile.create('extracted_terraform_module_metadata') do |tmp_file|
             process_archive do |entry|
               case entry
@@ -25,13 +36,7 @@ module Packages
               end
             end
           end
-
-          ServiceResponse.success(payload: metadata)
         end
-
-        private
-
-        attr_reader :archive_file, :metadata
 
         def process_archive
           archive_file.each do |entry|
@@ -69,9 +74,39 @@ module Packages
         end
 
         def parse_and_merge_metadata(file, entry_name)
-          # Here we would call the ParseFileService to parse the file and extract the metadata.
-          # For now, we'll just return the file size & name as a placeholder.
-          metadata[entry_name] = "Size: #{file.size}"
+          parsed_content = ::Packages::TerraformModule::Metadata::ParseFileService
+                             .new(file, entry_name)
+                             .execute
+                             .payload
+
+          deep_merge_metadata(parsed_content)
+        end
+
+        def deep_merge_metadata(parsed_content)
+          return if parsed_content.empty?
+
+          metadata.deep_merge!(parsed_content) do |_, old, new|
+            if [old, new].all?(Array)
+              old + new
+            else
+              new
+            end
+          end
+        end
+
+        def process_metadata
+          metadata[:submodules]&.each_value do |v|
+            metadata[:root][:resources] |= v[:resources]
+            metadata[:root][:dependencies][:modules] |= v.dig(:dependencies, :modules)
+            metadata[:root][:dependencies][:providers] |= v.dig(:dependencies, :providers)
+          end
+          metadata[:examples]&.each_value do |v|
+            metadata[:root][:resources] |= v[:resources]
+            metadata[:root][:dependencies][:modules] |= v.dig(:dependencies, :modules)
+            metadata[:root][:dependencies][:providers] |= v.dig(:dependencies, :providers)
+            v.delete(:resources)
+            v.delete(:dependencies)
+          end
         end
       end
     end
