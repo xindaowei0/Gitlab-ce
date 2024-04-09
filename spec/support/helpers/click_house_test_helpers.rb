@@ -1,6 +1,29 @@
 # frozen_string_literal: true
 
 module ClickHouseTestHelpers
+  def clickhouse_fixture(table, data, db = :main)
+    if data.map { |row| row.keys.sort }.uniq.size > 1
+      raise "Data is inconsistent! Make sure all data object have the same structure"
+    end
+
+    structure = data.first.keys
+
+    rows = data.map do |row|
+      row_str = structure.map do |col|
+        case row[col]
+        when String then "'#{row[col]}'"
+        when ActiveSupport::TimeWithZone, Date, DateTime then row[col].to_time.utc.to_f
+        else row[col]
+        end
+      end
+      "(#{row_str.join(', ')})"
+    end
+
+    query = "INSERT INTO #{table} (#{structure.join(', ')}) VALUES #{rows.join(',')}"
+
+    ClickHouse::Client.execute(query, db)
+  end
+
   def migrate(migration_context, target_version, step = nil)
     quietly { migration_context.up(target_version, step) }
   end
