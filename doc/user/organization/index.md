@@ -67,6 +67,14 @@ To view the organizations you have access to:
 1. In the **Organization URL** text box, edit the URL.
 1. Select **Change organization URL**.
 
+## Switch organizations
+
+Switching between organizations is not supported in [Cells 1.0](../../architecture/blueprints/cells/iterations/cells-1.0.md).
+In [Cells 1.5](../../architecture/blueprints/cells/iterations/cells-1.5.md) users will be able to switch organizations by:
+
+1. On the left sidebar, select the current organization dropdown above the **issues** (**{issues}**), **merge requests** (**{merge-request-open}**), and **To-Do list** (**{todo-done}**) buttons.
+1. Choose the organization you would like to switch to.
+
 ## Manage groups and projects
 
 1. On the left sidebar, select **Organizations** and find the organization you want to manage.
