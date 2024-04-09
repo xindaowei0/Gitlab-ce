@@ -3,7 +3,8 @@
 require 'spec_helper'
 
 RSpec.describe Ci::RunningBuild, feature_category: :continuous_integration do
-  let_it_be(:project) { create(:project) }
+  let_it_be(:group) { create(:group) }
+  let_it_be(:project) { create(:project, group: group) }
   let_it_be(:pipeline) { create(:ci_pipeline, project: project) }
 
   let(:runner) { create(:ci_runner, :instance_type) }
@@ -29,11 +30,31 @@ RSpec.describe Ci::RunningBuild, feature_category: :continuous_integration do
       end
     end
 
+    context 'when build has been picked by a group runner' do
+      let_it_be(:runner) { create(:ci_runner, :group, groups: [group]) }
+
+      it 'returns a build id as a result' do
+        expect(upsert_build.rows.dig(0, 0)).to eq build.id
+      end
+
+      it 'upserts a running build with a runner_owner_namespace_xid' do
+        upsert_build
+
+        expect(described_class.find_by_build_id(build.id).runner_owner_namespace_xid).to eq group.id
+      end
+    end
+
     context 'when build has been picked by a project runner' do
       let_it_be(:runner) { create(:ci_runner, :project, projects: [project]) }
 
       it 'returns a build id as a result' do
         expect(upsert_build.rows.dig(0, 0)).to eq build.id
+      end
+
+      it 'upserts a running build without a runner_owner_namespace_xid' do
+        upsert_build
+
+        expect(described_class.find_by_build_id(build.id).runner_owner_namespace_xid).to be_nil
       end
 
       context 'with add_all_ci_running_builds FF disabled' do
