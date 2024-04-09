@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Profiles::GpgKeysController do
+RSpec.describe UserSettings::GpgKeysController, feature_category: :user_profile do
   let(:user) { create(:user, email: GpgHelpers::User1.emails[0]) }
 
   describe 'POST #create' do
