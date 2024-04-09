@@ -106,6 +106,7 @@ module Git
     end
 
     def branch_remove_hooks
+      enqueue_jira_connect_remove_branches
       project.repository.after_remove_branch(expire_cache: false)
     end
 
@@ -173,6 +174,20 @@ module Git
           Atlassian::JiraConnect::Client.generate_update_sequence_id
         )
       end
+    end
+
+    def enqueue_jira_connect_remove_branches
+      return unless project.jira_subscription_exists?
+
+      branch_to_remove = branch_name if Atlassian::JiraIssueKeyExtractors::Branch.has_keys?(project, branch_name)
+
+      return if branch_to_remove.nil?
+
+      JiraConnect::RemoveBranchWorker.perform_async(
+        project.id,
+        branch_to_remove,
+        Atlassian::JiraConnect::Client.generate_update_sequence_id
+      )
     end
 
     def filtered_commit_shas

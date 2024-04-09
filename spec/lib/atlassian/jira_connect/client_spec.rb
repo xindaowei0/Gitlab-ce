@@ -67,6 +67,12 @@ RSpec.describe Atlassian::JiraConnect::Client, feature_category: :integrations d
         merge_requests: :c
       ).and_return(:dev_stored)
 
+      expect(subject).to receive(:remove_branch_info).with(
+        project: project,
+        update_sequence_id: :x,
+        remove_branch_info: :j
+      ).and_return(:branch_removed)
+
       args = {
         project: project,
         update_sequence_id: :x,
@@ -75,11 +81,12 @@ RSpec.describe Atlassian::JiraConnect::Client, feature_category: :integrations d
         merge_requests: :c,
         pipelines: :y,
         deployments: :q,
-        feature_flags: :r
+        feature_flags: :r,
+        remove_branch_info: :j
       }
 
       expect(subject.send_info(**args))
-        .to contain_exactly(:dev_stored, :build_stored, :deploys_stored, :ff_stored)
+        .to contain_exactly(:dev_stored, :build_stored, :deploys_stored, :ff_stored, :branch_removed)
     end
 
     it 'only calls methods that we need to call' do
@@ -104,9 +111,9 @@ RSpec.describe Atlassian::JiraConnect::Client, feature_category: :integrations d
     end
   end
 
-  def expected_headers(path)
+  def expected_headers(path, method)
     expected_jwt = Atlassian::Jwt.encode(
-      Atlassian::Jwt.build_claims(Atlassian::JiraConnect.app_key, path, 'POST'),
+      Atlassian::Jwt.build_claims(Atlassian::JiraConnect.app_key, path, method),
       'sample_secret'
     )
 
@@ -238,7 +245,7 @@ RSpec.describe Atlassian::JiraConnect::Client, feature_category: :integrations d
     before do
       path = '/rest/deployments/0.1/bulk'
       stub_full_request("https://gitlab-test.atlassian.net#{path}", method: :post)
-        .with(body: body, headers: expected_headers(path))
+        .with(body: body, headers: expected_headers(path, 'POST'))
         .to_return(body: response_body, headers: { 'Content-Type': 'application/json' })
     end
 
@@ -306,7 +313,7 @@ RSpec.describe Atlassian::JiraConnect::Client, feature_category: :integrations d
       feature_flags.second.update!(description: 'RELEVANT-123')
       path = '/rest/featureflags/0.1/bulk'
       stub_full_request("https://gitlab-test.atlassian.net#{path}", method: :post)
-        .with(body: body, headers: expected_headers(path))
+        .with(body: body, headers: expected_headers(path, 'POST'))
         .to_return(body: response_body, headers: { 'Content-Type': 'application/json' })
     end
 
@@ -367,7 +374,7 @@ RSpec.describe Atlassian::JiraConnect::Client, feature_category: :integrations d
     before do
       path = '/rest/builds/0.1/bulk'
       stub_full_request("https://gitlab-test.atlassian.net#{path}", method: :post)
-        .with(body: body, headers: expected_headers(path))
+        .with(body: body, headers: expected_headers(path, 'POST'))
         .to_return(body: response_body, headers: { 'Content-Type': 'application/json' })
     end
 
@@ -425,7 +432,7 @@ RSpec.describe Atlassian::JiraConnect::Client, feature_category: :integrations d
       path = '/rest/devinfo/0.10/bulk'
 
       stub_full_request("https://gitlab-test.atlassian.net#{path}", method: :post)
-        .with(headers: expected_headers(path))
+        .with(headers: expected_headers(path, 'POST'))
     end
 
     it "calls the API with auth headers" do
@@ -443,6 +450,58 @@ RSpec.describe Atlassian::JiraConnect::Client, feature_category: :integrations d
         subject.send(:store_dev_info, project: project,
                                       merge_requests: merge_requests)
       end.not_to exceed_query_limit(control)
+    end
+  end
+
+  describe '#remove_branch_info' do
+    let_it_be(:merge_requests) { create_list(:merge_request, 2, :unique_branches, source_project: project) }
+    let(:branch_name) { merge_requests.first.source_branch }
+    let(:jira_branch_id) { "c6c7c750-cee2-48e2-b920-d7706dfd11f9" }
+    let(:response_body) { { "branches" => [{ "id" => "c6c7c750-cee2-48e2-b920-d7706dfd11f9", "name" => branch_name }] } }
+    let(:additional_headers) do
+      { 'Accept' => 'application/json',
+        'Accept-Encoding' => 'gzip;q=1.0,deflate;q=0.6,identity;q=0.3',
+        'User-Agent' => 'Ruby' }
+    end
+
+    context 'when the branch exists' do
+      before do
+        delete_path = "/rest/devinfo/0.10/repository/#{project.id}/branch/#{jira_branch_id}"
+        stub_full_request("https://gitlab-test.atlassian.net#{delete_path}", method: :delete)
+          .with(headers: expected_headers(delete_path, 'DELETE').merge(additional_headers))
+          .to_return(status: 200, body: "", headers: {})
+      end
+
+      it 'sends delete branch info' do
+        allow(client).to receive(:get).and_return(Struct.new(:parsed_response).new(response_body))
+        expect(subject).to receive(:delete)
+          .with("/rest/devinfo/0.10/repository/#{project.id}/branch/#{jira_branch_id}")
+          .and_call_original
+
+        subject.send(:remove_branch_info, project: project, remove_branch_info: branch_name)
+      end
+    end
+
+    context 'when the repo has no branches' do
+      it 'does not make a delete request' do
+        allow(client).to receive(:get).and_return(Struct.new(:parsed_response).new({}))
+        expect(subject).not_to receive(:delete)
+
+        response = subject.send(:remove_branch_info, project: project, remove_branch_info: branch_name)
+
+        expect(response).to eq({ "errorMessages" => "No branches found for repository with id:#{project.id}" })
+      end
+    end
+
+    context 'when the branch does not exist' do
+      it 'does not make a delete request' do
+        allow(client).to receive(:get).and_return(Struct.new(:parsed_response).new(response_body))
+        expect(subject).not_to receive(:delete)
+
+        response = subject.send(:remove_branch_info, project: project, remove_branch_info: 'does-not-exist')
+
+        expect(response).to eq({ "errorMessages" => "Branch named does-not-exist not found." })
+      end
     end
   end
 
