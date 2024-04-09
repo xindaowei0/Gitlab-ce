@@ -3,11 +3,13 @@ import VueApollo from 'vue-apollo';
 import createDefaultClient from '~/lib/graphql';
 import IssuePopover from './components/issue_popover.vue';
 import MRPopover from './components/mr_popover.vue';
+import MilestonePopover from './components/milestone_popover.vue';
 
 export const componentsByReferenceTypeMap = {
   issue: IssuePopover,
   work_item: IssuePopover,
   merge_request: MRPopover,
+  milestone: MilestonePopover,
 };
 
 let renderFn;
@@ -32,6 +34,8 @@ export const handleIssuablePopoverMount = ({
   namespacePath,
   title,
   iid,
+  milestone,
+  innerText,
   referenceType,
   target,
 }) => {
@@ -45,7 +49,8 @@ export const handleIssuablePopoverMount = ({
         target,
         namespacePath,
         iid,
-        cachedTitle: title,
+        milestoneId: milestone,
+        cachedTitle: title || innerText,
       },
       apolloProvider,
     }).$mount();
@@ -64,11 +69,14 @@ export default (elements, issuablePopoverMount = handleIssuablePopoverMount) => 
     const listenerAddedAttr = 'data-popover-listener-added';
 
     elements.forEach((el) => {
-      const { projectPath, groupPath, iid, referenceType } = el.dataset;
+      const { projectPath, groupPath, iid, referenceType, milestone, project } = el.dataset;
       const title = el.dataset.mrTitle || el.title;
+      const { innerText } = el;
       const namespacePath = groupPath || projectPath;
+      const isIssuable = Boolean(namespacePath && title && iid);
+      const isMilestone = Boolean(milestone && project);
 
-      if (!el.getAttribute(listenerAddedAttr) && namespacePath && title && iid && referenceType) {
+      if (!el.getAttribute(listenerAddedAttr) && referenceType && (isIssuable || isMilestone)) {
         el.addEventListener('mouseenter', ({ target }) => {
           if (!el.getAttribute(popoverMountedAttr)) {
             issuablePopoverMount({
@@ -76,6 +84,8 @@ export default (elements, issuablePopoverMount = handleIssuablePopoverMount) => 
               namespacePath,
               title,
               iid,
+              milestone,
+              innerText,
               referenceType,
               target,
             });

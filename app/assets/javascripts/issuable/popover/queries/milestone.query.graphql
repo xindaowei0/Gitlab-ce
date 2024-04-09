@@ -1,0 +1,24 @@
+query milestone($id: MilestoneID!) {
+  milestone(id: $id) {
+    id
+    title
+    expired
+    upcoming
+    createdAt
+    startDate
+    dueDate
+    groupMilestone
+    group {
+      fullPath
+    }
+    projectMilestone
+    project {
+      fullPath
+    }
+    state
+    stats {
+      closedIssuesCount
+      totalIssuesCount
+    }
+  }
+}
