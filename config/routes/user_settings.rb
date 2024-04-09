@@ -17,6 +17,11 @@ namespace :user_settings do
       put :revoke
     end
   end
+  resources :ssh_keys, only: [:index, :show, :create, :destroy] do
+    member do
+      delete :revoke
+    end
+  end
 end
 
 # Redirect routes till GitLab 17.0 release
@@ -38,4 +43,9 @@ resource :profile, only: [] do
   end
   get 'password/new', to: redirect(path: '-/user_settings/password/new')
   get "password/edit", to: redirect(path: '-/user_settings/password/edit')
+
+  get 'keys', to: redirect(path: '-/user_settings/ssh_keys#index')
+  post 'keys', to: redirect(path: '-/user_settings/ssh_keys#create')
+  get 'keys/:id', to: redirect(path: '-/user_settings/ssh_keys#show')
+  delete 'keys/:id', to: redirect(path: '-/user_settings/ssh_keys#destroy')
 end

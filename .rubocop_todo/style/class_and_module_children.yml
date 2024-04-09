@@ -109,7 +109,6 @@ Style/ClassAndModuleChildren:
     - 'app/controllers/profiles/emails_controller.rb'
     - 'app/controllers/profiles/gpg_keys_controller.rb'
     - 'app/controllers/profiles/groups_controller.rb'
-    - 'app/controllers/profiles/keys_controller.rb'
     - 'app/controllers/profiles/notifications_controller.rb'
     - 'app/controllers/profiles/preferences_controller.rb'
     - 'app/controllers/profiles/two_factor_auths_controller.rb'
