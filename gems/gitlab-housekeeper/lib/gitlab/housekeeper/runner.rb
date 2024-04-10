@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 require 'active_support/core_ext/string'
+require 'gitlab/housekeeper/logger'
+require 'gitlab/housekeeper/loggable'
 require 'gitlab/housekeeper/keep'
 require 'gitlab/housekeeper/keeps/rubocop_fixer'
 require 'gitlab/housekeeper/gitlab_client'
@@ -13,6 +15,8 @@ require 'digest'
 module Gitlab
   module Housekeeper
     class Runner
+      include Loggable
+
       def initialize(max_mrs: 1, dry_run: false, keeps: nil, filter_identifiers: [], target_branch: 'master')
         @max_mrs = max_mrs
         @dry_run = dry_run
@@ -34,7 +38,8 @@ module Gitlab
 
         git.with_clean_state do
           @keeps.each do |keep_class|
-            keep = keep_class.new
+            puts "Running keep #{keep_class}"
+            keep = keep_class.new(logger: @logger)
             keep.each_change do |change|
               unless change.valid?
                 puts "Ignoring invalid change from: #{keep_class}"
