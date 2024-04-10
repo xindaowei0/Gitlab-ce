@@ -2260,7 +2260,6 @@ Style/InlineDisableAnnotation:
     - 'lib/gitlab/background_migration/redis/backfill_project_pipeline_status_ttl.rb'
     - 'lib/gitlab/background_migration/remove_occurrence_pipelines_and_duplicate_vulnerabilities_findings.rb'
     - 'lib/gitlab/background_migration/reset_status_on_container_repositories.rb'
-    - 'lib/gitlab/background_migration/reset_too_many_tags_skipped_registry_imports.rb'
     - 'lib/gitlab/background_migration/second_recount_epic_cache_counts.rb'
     - 'lib/gitlab/background_migration/third_recount_epic_cache_counts.rb'
     - 'lib/gitlab/background_migration/truncate_overlong_vulnerability_html_titles.rb'

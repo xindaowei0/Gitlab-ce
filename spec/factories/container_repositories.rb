@@ -73,7 +73,6 @@ FactoryBot.define do
       migration_pre_import_done_at { Time.zone.now }
       migration_import_started_at { Time.zone.now }
       migration_aborted_at { Time.zone.now }
-      migration_aborted_in_state { 'importing' }
       migration_retries_count { 1 }
     end
 

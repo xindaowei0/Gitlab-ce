@@ -188,17 +188,6 @@ RSpec.shared_examples 'reconciling migration_state' do
     it_behaves_like 'enforcing states coherence to', 'pre_importing'
   end
 
-  context 'pre_import_complete response' do
-    let(:status) { 'pre_import_complete' }
-
-    it 'finishes the pre_import and starts the import' do
-      expect(repository).to receive(:finish_pre_import).and_call_original
-      expect(repository).to receive(:migration_import).and_return(:ok)
-
-      expect { subject }.to change { repository.reload.migration_state }.to('importing')
-    end
-  end
-
   %w[pre_import_canceled pre_import_failed].each do |status|
     context "#{status} response" do
       let(:status) { status }
