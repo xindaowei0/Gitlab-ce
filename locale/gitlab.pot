@@ -1963,9 +1963,6 @@ msgstr ""
 msgid "A ready-to-go template for use with iOS Swift apps"
 msgstr ""
 
-msgid "A relation import is already in progress for this project"
-msgstr ""
-
 msgid "A release with a date in the future is labeled as an %{linkStart}Upcoming Release%{linkEnd}."
 msgstr ""
 
@@ -2029,7 +2026,7 @@ msgstr ""
 msgid "AIAgent|Edit Ai Agent"
 msgstr ""
 
-msgid "AIAgent|Prompt"
+msgid "AIAgent|Prompt (optional)"
 msgstr ""
 
 msgid "AIAgent|Settings"
@@ -5101,16 +5098,10 @@ msgstr ""
 msgid "Allow possible spam"
 msgstr ""
 
-msgid "Allow pre-receive secret detection"
-msgstr ""
-
 msgid "Allow project maintainers to configure repository mirroring"
 msgstr ""
 
 msgid "Allow projects and subgroups to override the group setting"
-msgstr ""
-
-msgid "Allow projects to enable pre-receive detection. This does not enable pre-receive secret detection. When you enable this feature, you accept the %{link_start}GitLab Testing Agreement%{link_end}."
 msgstr ""
 
 msgid "Allow public access to pipelines and job details, including output logs and artifacts."
@@ -7894,9 +7885,6 @@ msgstr ""
 msgid "BetaBadge|A Beta feature:"
 msgstr ""
 
-msgid "BetaBadge|A Beta feature: "
-msgstr ""
-
 msgid "BetaBadge|Beta"
 msgstr ""
 
@@ -7913,9 +7901,6 @@ msgid "BetaBadge|Should not cause data loss."
 msgstr ""
 
 msgid "BetaBadge|What's Beta?"
-msgstr ""
-
-msgid "BetaBadge|What's a Beta?"
 msgstr ""
 
 msgid "BeyondIdentityService|API Token. User must have access to `git-commit-signing` endpoint."
@@ -13603,6 +13588,9 @@ msgstr ""
 msgid "Configure repository storage."
 msgstr ""
 
+msgid "Configure secret detection behavior for all projects in your GitLab instance"
+msgstr ""
+
 msgid "Configure settings for Advanced Search with Elasticsearch."
 msgstr ""
 
@@ -15260,9 +15248,6 @@ msgid "CreateValueStreamForm|New Value Stream"
 msgstr ""
 
 msgid "CreateValueStreamForm|New stage"
-msgstr ""
-
-msgid "CreateValueStreamForm|New value stream"
 msgstr ""
 
 msgid "CreateValueStreamForm|Plan stage start"
@@ -19525,6 +19510,9 @@ msgid "Enable or disable keyboard shortcuts in your %{linkStart}user preferences
 msgstr ""
 
 msgid "Enable or disable version check and Service Ping."
+msgstr ""
+
+msgid "Enable pre-receive secret detection"
 msgstr ""
 
 msgid "Enable rate limiting for requests to the specified paths"
@@ -26382,9 +26370,6 @@ msgstr ""
 msgid "ImportProjects|Update of imported projects with realtime changes failed"
 msgstr ""
 
-msgid "Imported relation must be one of %{relations}"
-msgstr ""
-
 msgid "Imported requirements"
 msgstr ""
 
@@ -30644,9 +30629,6 @@ msgstr ""
 msgid "Manage rules"
 msgstr ""
 
-msgid "Manage secret detection behavior for all projects in your GitLab instance"
-msgstr ""
-
 msgid "Manage two-factor authentication"
 msgstr ""
 
@@ -32315,6 +32297,9 @@ msgid "Min Value"
 msgstr ""
 
 msgid "Minimal Access"
+msgstr ""
+
+msgid "Minimize the risk of secrets from being committed to any repository in this GitLab instance."
 msgstr ""
 
 msgid "Minimum capacity to be available before we schedule more mirrors preemptively."
@@ -38442,9 +38427,6 @@ msgstr ""
 msgid "Prevent project forking outside current group"
 msgstr ""
 
-msgid "Prevent secrets such as keys and API tokens from being committed to any repository in this GitLab instance."
-msgstr ""
-
 msgid "Prevent users from changing their profile name"
 msgstr ""
 
@@ -39550,9 +39532,6 @@ msgid "Project name"
 msgstr ""
 
 msgid "Project navigation"
-msgstr ""
-
-msgid "Project not found"
 msgstr ""
 
 msgid "Project or Group"
@@ -46119,9 +46098,6 @@ msgstr ""
 msgid "SecurityOrchestration|Pipeline execution"
 msgstr ""
 
-msgid "SecurityOrchestration|Pipeline execution policy"
-msgstr ""
-
 msgid "SecurityOrchestration|Please remove duplicated values"
 msgstr ""
 
@@ -46182,13 +46158,7 @@ msgstr ""
 msgid "SecurityOrchestration|Run %{scannerStart}%{scanner}%{scannerEnd} with the following options:"
 msgstr ""
 
-msgid "SecurityOrchestration|Run a CI Yaml file from project: demo-project with ref: 123 File path: group-name/project-name/file-name"
-msgstr ""
-
 msgid "SecurityOrchestration|Run a DAST scan with Scan Profile A and Site Profile A when a pipeline run against the main branch."
-msgstr ""
-
-msgid "SecurityOrchestration|Run a customized CI Yaml file."
 msgstr ""
 
 msgid "SecurityOrchestration|Save changes"
