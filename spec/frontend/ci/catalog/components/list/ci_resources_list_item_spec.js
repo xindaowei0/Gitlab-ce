@@ -75,7 +75,7 @@ describe('CiResourcesListItem', () => {
 
     it('renders the resource name and link', () => {
       expect(findResourceName().exists()).toBe(true);
-      expect(findResourceName().attributes().href).toBe(defaultProps.resource.webPath);
+      expect(findResourceName().attributes().href).toBe(`/${defaultProps.resource.fullPath}`);
     });
 
     it('renders the resource version badge', () => {
@@ -229,7 +229,7 @@ describe('CiResourcesListItem', () => {
         await findResourceName().vm.$emit('click', defaultEvent);
 
         expect(routerPush).toHaveBeenCalledWith({
-          path: cleanLeadingSeparator(resource.webPath),
+          path: cleanLeadingSeparator(resource.fullPath),
         });
       });
     });
@@ -258,7 +258,7 @@ describe('CiResourcesListItem', () => {
     });
 
     it('navigates to the details page', () => {
-      expect(routerPush).toHaveBeenCalledWith({ path: cleanLeadingSeparator(resource.webPath) });
+      expect(routerPush).toHaveBeenCalledWith({ path: cleanLeadingSeparator(resource.fullPath) });
     });
   });
 
