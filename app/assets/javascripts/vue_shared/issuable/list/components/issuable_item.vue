@@ -394,23 +394,21 @@ export default {
             class="gl-align-items-center gl-display-flex"
           />
         </li>
-        <slot name="statistics"></slot>
         <li
-          v-if="showDiscussions"
+          v-if="showDiscussions && notesCount"
           class="gl-display-none gl-sm-display-block"
           data-testid="issuable-comments"
         >
-          <gl-link
+          <div
             v-gl-tooltip.top
             :title="__('Comments')"
-            :href="issuableNotesLink"
-            :class="{ 'no-comments': !notesCount }"
-            class="gl-reset-color!"
+            class="gl-reset-color! gl-display-flex gl-align-items-center"
           >
-            <gl-icon name="comments" />
+            <gl-icon name="comments" class="gl-mr-2" />
             {{ notesCount }}
-          </gl-link>
+          </div>
         </li>
+        <slot name="statistics"></slot>
       </ul>
       <div
         v-gl-tooltip.bottom
