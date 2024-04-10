@@ -44,6 +44,7 @@ merge request, authored by the user who suggested the changes.
    - **Start a review** or **Add to review** creates your comment in a pending state
      as part of a [review](index.md).
    - **Add comment now** adds your comment immediately.
+   - Keyboard shortcuts: <kbd>Command</kbd>+<kbd>Enter</kbd> or <kbd>Control</kbd>+<kbd>Enter</kbd> to **Start a review**, <kbd>Shift</kbd>+<kbd>Command</kbd>+<kbd>Enter</kbd> or <kbd>Shift</kbd>+<kbd>Control</kbd>+<kbd>Enter</kbd> to **Add comment now**.
 
 ### Multi-line suggestions
 

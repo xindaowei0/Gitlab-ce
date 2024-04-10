@@ -109,6 +109,7 @@ To add a commit diff comment:
 1. By the line you want to comment on, hover over the line number and select **Comment** (**{comment}**).
    You can select multiple lines by dragging the **Comment** (**{comment}**) icon.
 1. Enter your comment and select **Start a review** or **Add comment now**.
+    - Keyboard shortcuts: <kbd>Command</kbd>+<kbd>Enter</kbd> or <kbd>Control</kbd>+<kbd>Enter</kbd> to **Start a review**, <kbd>Shift</kbd>+<kbd>Command</kbd>+<kbd>Enter</kbd> or <kbd>Shift</kbd>+<kbd>Control</kbd>+<kbd>Enter</kbd> to **Add comment now**.
 
 The comment is displayed on the merge request's **Overview** tab.
 
