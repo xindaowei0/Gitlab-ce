@@ -1,0 +1,25 @@
+= content_for :meta_tags do
+  %meta{ 'http-equiv': 'refresh', content: "30; url=#{@redirect_url}" }
+
+.gl-empty-state.gl-text-center.gl-max-w-80.gl-mx-auto
+  .svg-content.svg-150
+    = image_tag 'illustrations/empty-state/empty-access-md.svg'
+  %h2
+    = s_('IdentityVerification|It looks like you are in Mainland China, Macau, or Hong Kong')
+  %p.gl-pt-2
+    = s_("IdentityVerification|If you're in this region, consider signing up with JiHu. They're an independent company with an exclusive right to provide their localized, tailored GitLab offering in this region.")
+  %p.gl-pt-2
+    = s_('IdentityVerification|If you belong to an existing paid namespace with GitLab.com, please contact your administrator to send you an invitation.')
+
+  -# NOTE: href to be updated - it will be provided by JiHu based on issue description
+  = render Pajamas::ButtonComponent.new(variant: :confirm, href: 'https://gitlab.cn/') do
+    = s_('IdentityVerification|Take me to JiHu')
+
+  -# NOTE: href to be updated - it will be provided by JiHu based on issue description
+  = render Pajamas::ButtonComponent.new(href: 'https://about.gitlab.com/pricing/faq-jihu/') do
+    = s_('IdentityVerification|Learn more about JiHu')
+
+  .gl-display-flex.gl-justify-content-center.gl-my-6
+    = render Pajamas::SpinnerComponent.new(size: :sm)
+    .gl-text-gray-500.gl-ml-4
+      = s_('IdentityVerification|You will be automatically redirected to JiHu after 30 seconds')

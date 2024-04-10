@@ -572,12 +572,6 @@ msgid_plural "%{boldStart}Merge blocked:%{boldEnd} %{count} checks failed"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "%{boldStart}Merge with caution%{boldEnd}: Override added"
-msgstr ""
-
-msgid "%{boldStart}Ready to be merged with caution%{boldEnd}: Override added"
-msgstr ""
-
 msgid "%{boldStart}Ready to merge by members who can write to the target branch.%{boldEnd}"
 msgstr ""
 
@@ -1963,9 +1957,6 @@ msgstr ""
 msgid "A ready-to-go template for use with iOS Swift apps"
 msgstr ""
 
-msgid "A relation import is already in progress for this project"
-msgstr ""
-
 msgid "A release with a date in the future is labeled as an %{linkStart}Upcoming Release%{linkEnd}."
 msgstr ""
 
@@ -2029,7 +2020,7 @@ msgstr ""
 msgid "AIAgent|Edit Ai Agent"
 msgstr ""
 
-msgid "AIAgent|Prompt"
+msgid "AIAgent|Prompt (optional)"
 msgstr ""
 
 msgid "AIAgent|Settings"
@@ -5101,16 +5092,10 @@ msgstr ""
 msgid "Allow possible spam"
 msgstr ""
 
-msgid "Allow pre-receive secret detection"
-msgstr ""
-
 msgid "Allow project maintainers to configure repository mirroring"
 msgstr ""
 
 msgid "Allow projects and subgroups to override the group setting"
-msgstr ""
-
-msgid "Allow projects to enable pre-receive detection. This does not enable pre-receive secret detection. When you enable this feature, you accept the %{link_start}GitLab Testing Agreement%{link_end}."
 msgstr ""
 
 msgid "Allow public access to pipelines and job details, including output logs and artifacts."
@@ -7894,9 +7879,6 @@ msgstr ""
 msgid "BetaBadge|A Beta feature:"
 msgstr ""
 
-msgid "BetaBadge|A Beta feature: "
-msgstr ""
-
 msgid "BetaBadge|Beta"
 msgstr ""
 
@@ -7913,9 +7895,6 @@ msgid "BetaBadge|Should not cause data loss."
 msgstr ""
 
 msgid "BetaBadge|What's Beta?"
-msgstr ""
-
-msgid "BetaBadge|What's a Beta?"
 msgstr ""
 
 msgid "BeyondIdentityService|API Token. User must have access to `git-commit-signing` endpoint."
@@ -8365,6 +8344,9 @@ msgstr ""
 msgid "Billing|Error un-assigning GitLab Duo Pro add-on"
 msgstr ""
 
+msgid "Billing|Error unassigning GitLab Duo Pro add-on"
+msgstr ""
+
 msgid "Billing|Explore paid plans"
 msgstr ""
 
@@ -8412,10 +8394,10 @@ msgstr ""
 msgid "Billing|Something went wrong when assigning the add-on to this member. If the problem persists, please %{supportLinkStart}contact support%{supportLinkEnd}."
 msgstr ""
 
-msgid "Billing|Something went wrong when un-assigning the add-on to the selected members. If the problem persists, please %{supportLinkStart}contact support%{supportLinkEnd}."
+msgid "Billing|Something went wrong when un-assigning the add-on to this member. If the problem persists, please %{supportLinkStart}contact support%{supportLinkEnd}."
 msgstr ""
 
-msgid "Billing|Something went wrong when un-assigning the add-on to this member. If the problem persists, please %{supportLinkStart}contact support%{supportLinkEnd}."
+msgid "Billing|Something went wrong when unassigning the add-on to the selected members. If the problem persists, please %{supportLinkStart}contact support%{supportLinkEnd}."
 msgstr ""
 
 msgid "Billing|There are not enough seats to assign the GitLab Duo Pro add-on to all selected members. To purchase more seats for your subscription, please %{salesLinkStart}contact sales%{salesLinkEnd}."
@@ -9626,15 +9608,6 @@ msgid "By week"
 msgstr ""
 
 msgid "ByAuthor|by"
-msgstr ""
-
-msgid "Bypass blocking reviews"
-msgstr ""
-
-msgid "Bypass requested changes"
-msgstr ""
-
-msgid "Bypassing blocking reviews will allow the merge request to be merged even if any reviewer has requested changes. This applies to future reviews as well."
 msgstr ""
 
 msgid "CHANGELOG"
@@ -13603,6 +13576,9 @@ msgstr ""
 msgid "Configure repository storage."
 msgstr ""
 
+msgid "Configure secret detection behavior for all projects in your GitLab instance"
+msgstr ""
+
 msgid "Configure settings for Advanced Search with Elasticsearch."
 msgstr ""
 
@@ -15260,9 +15236,6 @@ msgid "CreateValueStreamForm|New Value Stream"
 msgstr ""
 
 msgid "CreateValueStreamForm|New stage"
-msgstr ""
-
-msgid "CreateValueStreamForm|New value stream"
 msgstr ""
 
 msgid "CreateValueStreamForm|Plan stage start"
@@ -19525,6 +19498,9 @@ msgid "Enable or disable keyboard shortcuts in your %{linkStart}user preferences
 msgstr ""
 
 msgid "Enable or disable version check and Service Ping."
+msgstr ""
+
+msgid "Enable pre-receive secret detection"
 msgstr ""
 
 msgid "Enable rate limiting for requests to the specified paths"
@@ -25886,13 +25862,25 @@ msgstr ""
 msgid "IdentityVerification|Help us protect your account"
 msgstr ""
 
+msgid "IdentityVerification|If you belong to an existing paid namespace with GitLab.com, please contact your administrator to send you an invitation."
+msgstr ""
+
 msgid "IdentityVerification|If you have not recently tried to sign into GitLab, we recommend %{password_link_start}changing your password%{link_end} and %{two_fa_link_start}setting up Two-Factor Authentication%{link_end} to keep your account safe. Your verification code expires after %{expires_in_minutes} minutes."
 msgstr ""
 
 msgid "IdentityVerification|If you have not recently tried to sign into GitLab, we recommend changing your password (%{password_link}) and setting up Two-Factor Authentication (%{two_fa_link}) to keep your account safe."
 msgstr ""
 
+msgid "IdentityVerification|If you're in this region, consider signing up with JiHu. They're an independent company with an exclusive right to provide their localized, tailored GitLab offering in this region."
+msgstr ""
+
 msgid "IdentityVerification|If you've lost access to the email associated to this account or having trouble with the code, %{link_start}here are some other steps you can take.%{link_end}"
+msgstr ""
+
+msgid "IdentityVerification|It looks like you are in Mainland China, Macau, or Hong Kong"
+msgstr ""
+
+msgid "IdentityVerification|Learn more about JiHu"
 msgstr ""
 
 msgid "IdentityVerification|Maximum login attempts exceeded. Wait %{interval} and try again."
@@ -25946,6 +25934,9 @@ msgstr ""
 msgid "IdentityVerification|Step %{stepNumber}: Verify phone number"
 msgstr ""
 
+msgid "IdentityVerification|Take me to JiHu"
+msgstr ""
+
 msgid "IdentityVerification|The code has expired. Send a new code and try again."
 msgstr ""
 
@@ -25995,6 +25986,9 @@ msgid "IdentityVerification|We've sent a verification code to %{email}"
 msgstr ""
 
 msgid "IdentityVerification|We've sent a verification code to +%{phoneNumber}"
+msgstr ""
+
+msgid "IdentityVerification|You will be automatically redirected to JiHu after 30 seconds"
 msgstr ""
 
 msgid "IdentityVerification|You will receive a text containing a code. Standard charges may apply."
@@ -26380,9 +26374,6 @@ msgid "ImportProjects|To import collaborators, you must use a classic personal a
 msgstr ""
 
 msgid "ImportProjects|Update of imported projects with realtime changes failed"
-msgstr ""
-
-msgid "Imported relation must be one of %{relations}"
 msgstr ""
 
 msgid "Imported requirements"
@@ -30644,9 +30635,6 @@ msgstr ""
 msgid "Manage rules"
 msgstr ""
 
-msgid "Manage secret detection behavior for all projects in your GitLab instance"
-msgstr ""
-
 msgid "Manage two-factor authentication"
 msgstr ""
 
@@ -32315,6 +32303,9 @@ msgid "Min Value"
 msgstr ""
 
 msgid "Minimal Access"
+msgstr ""
+
+msgid "Minimize the risk of secrets from being committed to any repository in this GitLab instance."
 msgstr ""
 
 msgid "Minimum capacity to be available before we schedule more mirrors preemptively."
@@ -38442,9 +38433,6 @@ msgstr ""
 msgid "Prevent project forking outside current group"
 msgstr ""
 
-msgid "Prevent secrets such as keys and API tokens from being committed to any repository in this GitLab instance."
-msgstr ""
-
 msgid "Prevent users from changing their profile name"
 msgstr ""
 
@@ -38545,6 +38533,9 @@ msgid "Product Analytics"
 msgstr ""
 
 msgid "Product analytics"
+msgstr ""
+
+msgid "Product analytics requires Experiment and Beta features to be enabled."
 msgstr ""
 
 msgid "ProductAnalytics|1. Add the NPM package to your package.json using your preferred package manager"
@@ -38754,6 +38745,9 @@ msgstr ""
 msgid "ProductAnalytics|Previous month"
 msgstr ""
 
+msgid "ProductAnalytics|Product Analytics"
+msgstr ""
+
 msgid "ProductAnalytics|Product analytics onboarding"
 msgstr ""
 
@@ -38803,6 +38797,9 @@ msgid "ProductAnalytics|Snowplow configurator connection string"
 msgstr ""
 
 msgid "ProductAnalytics|Something went wrong while loading product analytics usage data. Refresh the page to try again."
+msgstr ""
+
+msgid "ProductAnalytics|Store, query, and visualize quantitative data to get insights into user value."
 msgstr ""
 
 msgid "ProductAnalytics|Tell us what you think!"
@@ -38863,6 +38860,9 @@ msgid "ProductAnalytics|Use GitLab-managed provider"
 msgstr ""
 
 msgid "ProductAnalytics|Use a GitLab-managed infrastructure to process, store, and query analytics events data."
+msgstr ""
+
+msgid "ProductAnalytics|Use product analytics"
 msgstr ""
 
 msgid "ProductAnalytics|Used to retrieve dashboard data from the Cube instance."
@@ -39550,9 +39550,6 @@ msgid "Project name"
 msgstr ""
 
 msgid "Project navigation"
-msgstr ""
-
-msgid "Project not found"
 msgstr ""
 
 msgid "Project or Group"
@@ -42193,9 +42190,6 @@ msgstr ""
 msgid "Remove avatar"
 msgstr ""
 
-msgid "Remove bypass"
-msgstr ""
-
 msgid "Remove card"
 msgstr ""
 
@@ -42428,9 +42422,6 @@ msgid "Removes the due date."
 msgstr ""
 
 msgid "Removes time estimate."
-msgstr ""
-
-msgid "Removing the bypass will cause the merge request to be blocked if any reviews have requested changes."
 msgstr ""
 
 msgid "Removing this group also removes all child projects, including archived projects, and their resources."
@@ -45949,9 +45940,6 @@ msgstr ""
 msgid "SecurityOrchestration|Enforce %{linkStart}security policies%{linkEnd} for this project."
 msgstr ""
 
-msgid "SecurityOrchestration|Enforce custom CI with pipeline execution action for scan execution policies. %{linkStart}How do I implement this feature?%{linkEnd}"
-msgstr ""
-
 msgid "SecurityOrchestration|Enforce policy on all groups, subgroups, and projects linked to the security policy project. %{linkStart}How does scoping work?%{linkEnd}"
 msgstr ""
 
@@ -45997,6 +45985,9 @@ msgstr ""
 msgid "SecurityOrchestration|For large groups, there may be a significant delay in applying policy changes to pre-existing merge requests. Policy changes typically apply almost immediately for newly created merge requests."
 msgstr ""
 
+msgid "SecurityOrchestration|Granularly scope your policies to selected projects. Enforce custom CI with pipeline execution action for scan execution policies. %{linkStart}How do I implement these features?%{linkEnd}"
+msgstr ""
+
 msgid "SecurityOrchestration|Groups"
 msgstr ""
 
@@ -46018,7 +46009,7 @@ msgstr ""
 msgid "SecurityOrchestration|Inherited from %{namespace}"
 msgstr ""
 
-msgid "SecurityOrchestration|Introducing Pipeline Execution Policy Action experimental feature"
+msgid "SecurityOrchestration|Introducing Policy Scoping and Pipeline Execution Policy Action experimental features"
 msgstr ""
 
 msgid "SecurityOrchestration|Invalid Compliance Framework ID(s)"
@@ -46116,12 +46107,6 @@ msgstr ""
 msgid "SecurityOrchestration|Overwrite the current CI/CD code with the new file's content?"
 msgstr ""
 
-msgid "SecurityOrchestration|Pipeline execution"
-msgstr ""
-
-msgid "SecurityOrchestration|Pipeline execution policy"
-msgstr ""
-
 msgid "SecurityOrchestration|Please remove duplicated values"
 msgstr ""
 
@@ -46182,13 +46167,7 @@ msgstr ""
 msgid "SecurityOrchestration|Run %{scannerStart}%{scanner}%{scannerEnd} with the following options:"
 msgstr ""
 
-msgid "SecurityOrchestration|Run a CI Yaml file from project: demo-project with ref: 123 File path: group-name/project-name/file-name"
-msgstr ""
-
 msgid "SecurityOrchestration|Run a DAST scan with Scan Profile A and Site Profile A when a pipeline run against the main branch."
-msgstr ""
-
-msgid "SecurityOrchestration|Run a customized CI Yaml file."
 msgstr ""
 
 msgid "SecurityOrchestration|Save changes"
@@ -51129,9 +51108,6 @@ msgstr ""
 msgid "The branch to merge into."
 msgstr ""
 
-msgid "The change requests must be completed or resolved."
-msgstr ""
-
 msgid "The character highlighter helps you keep the subject line to %{titleLength} characters and wrap the body at %{bodyLength} so they are readable in git."
 msgstr ""
 
@@ -55845,9 +55821,6 @@ msgstr ""
 msgid "Users to exclude from the rate limit"
 msgstr ""
 
-msgid "Users who can merge this merge request can override the request for changes, and unblock this merge request."
-msgstr ""
-
 msgid "Users with a Guest role or those who don't belong to a Project or Group will not use a seat from your license."
 msgstr ""
 
@@ -58773,9 +58746,6 @@ msgstr ""
 msgid "You can't follow more than %{limit} users. To follow more users, unfollow some others."
 msgstr ""
 
-msgid "You can't override the request for changes because you don't have permission to merge this merge request. To override, ask someone who is eligible to merge this merge request."
-msgstr ""
-
 msgid "You cannot %{action} %{state} users."
 msgstr ""
 
@@ -61030,15 +61000,6 @@ msgid "mrWidget|Assign yourself to this issue"
 msgstr ""
 
 msgid "mrWidget|Auto-merge enabled"
-msgstr ""
-
-msgid "mrWidget|Bypass"
-msgstr ""
-
-msgid "mrWidget|Bypassed"
-msgstr ""
-
-msgid "mrWidget|Can't bypass"
 msgstr ""
 
 msgid "mrWidget|Cancel auto-merge"

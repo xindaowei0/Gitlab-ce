@@ -9,13 +9,13 @@ module AutoMerge
     end
 
     def process(merge_request)
-      logger.info("Processing Automerge - MWPS")
+      logger.info("Processing Automerge")
       return unless merge_request.diff_head_pipeline_success?
 
-      logger.info("Pipeline Success - MWPS")
+      logger.info("Pipeline Success")
       return unless merge_request.mergeable?
 
-      logger.info("Merge request mergeable - MWPS")
+      logger.info("Merge request mergeable")
 
       merge_request.merge_async(merge_request.merge_user_id, merge_request.merge_params)
     end

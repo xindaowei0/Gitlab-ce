@@ -47,7 +47,7 @@ The usage of schema enforces the base class to be used:
 - `Gitlab::Database::SharedModel` for `gitlab_shared`
 - `PackageMetadata::ApplicationRecord` for `gitlab_pm`
 
-### Choose either the `gitlab_main_cell` or `gitlab_main_clusterwide` schema
+### Guidelines on choosing between `gitlab_main_cell` and `gitlab_main_clusterwide` schema
 
 Depending on the use case, your feature may be [cell-local or clusterwide](../../architecture/blueprints/cells/index.md#how-do-i-decide-whether-to-move-my-feature-to-the-cluster-cell-or-organization-level) and hence the tables used for the feature should also use the appropriate schema.
 
@@ -151,7 +151,7 @@ following the
 In that case the `namespace_id` would need to be the ID of the
 `ProjectNamespace` and not the group that the namespace belongs to.
 
-#### Define a `desired_sharding_key` to automatically backfill a `sharding_key`
+#### Defining a `desired_sharding_key` for automatically backfilling a `sharding_key`
 
 We need to backfill a `sharding_key` to hundreds of tables that do not have one.
 This process will involve creating a merge request like
@@ -196,7 +196,7 @@ background migration. It also specifies a `belongs_to` relation which
 will be added to the model to automatically populate the `sharding_key` in
 the `before_save`.
 
-##### Define a `desired_sharding_key` when the parent table also has one
+##### Defining a `desired_sharding_key` when the parent table also has a `desired_sharding_key`
 
 By default, a `desired_sharding_key` configuration will validate that the chosen `sharding_key`
 exists on the parent table. However, if the parent table also has a `desired_sharding_key` configuration
@@ -229,11 +229,13 @@ Certain tables can be exempted from having sharding keys by adding
 exempt_from_sharding: true
 ```
 
-to the table's database dictionary file. This can be used for:
+to the table's database dictionary file. This is currently the case for tables that do not contain any data for the
+`.com` database, like
 
-- JiHu specific tables, since they do not have any data on the .com database. [!145905](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/145905)
-- tables that are marked to be dropped soon, like `operations_feature_flag_scopes`. [!147541](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/147541)
-- tables that mandatorily need to be present per cell to support a cell's operations, have unique data per cell, but cannot have a sharding key defined. For example, `zoekt_nodes`.
+- JiHu specific tables
+- tables that are marked to be dropped soon, like `operations_feature_flag_scopes`
+
+This was implemented in [!145905](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/145905).
 
 When tables are exempted from sharding key requirements, they also do not show up in our [progress dashboard](https://cells-progress-tracker-gitlab-org-tenant-scale-g-f4ad96bf01d25f.gitlab.io/sharding_keys).
 
@@ -549,8 +551,8 @@ it does less joins and needs less filtering.
 
 ##### Use `disable_joins` for `has_one` or `has_many` `through:` relations
 
-Sometimes a join query is caused by using `has_one ... through:` or `has_many ... through:`
-across tables that span the different databases. These joins
+Sometimes a join query is caused by using `has_one ... through:` or `has_many
+... through:` across tables that span the different databases. These joins
 sometimes can be solved by adding
 [`disable_joins:true`](https://edgeguides.rubyonrails.org/active_record_multiple_databases.html#handling-associations-with-joins-across-databases).
 This is a Rails feature which we

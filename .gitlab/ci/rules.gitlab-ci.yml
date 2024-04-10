@@ -2399,7 +2399,7 @@
     - <<: *if-not-ee
       when: never
     - <<: *if-merge-request
-      changes: *setup-test-env-patterns
+      changes: *code-backstage-qa-patterns
 
 .ping-appsec-for-sast-findings:rules:
   rules:
@@ -2410,7 +2410,7 @@
     - <<: *if-not-ee
       when: never
     - <<: *if-merge-request
-      changes: *setup-test-env-patterns
+      changes: *code-backstage-qa-patterns
 
 .ping-appsec-for-dependency-review:rules:
   rules:
@@ -2463,14 +2463,6 @@
     - <<: *if-default-branch-refs
     - <<: *if-default-refs
       changes: *code-backstage-qa-patterns
-
-.reports:rules:docs_code_quality:
-  # Similar to above, run docs code quality job in every pipeline so there is always
-  # a report artifact to compare against.
-  rules:
-    - !reference [".reports:rules:code_quality", rules]
-    - <<: *if-default-refs
-      changes: *docs-patterns
 
 .reports:rules:code_quality_cache:
   rules:
