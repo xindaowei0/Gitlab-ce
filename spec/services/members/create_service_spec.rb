@@ -207,6 +207,7 @@ RSpec.describe Members::CreateService, :aggregate_failures, :clean_gitlab_redis_
 
       expect(execute_service[:status]).to eq(:error)
       expect(execute_service[:message]).to eq(s_('AddMember|No users specified.'))
+      expect(execute_service[:reason]).to eq(:blank_invites_error)
       expect(source.users).not_to include member
       expect(Onboarding::Progress.completed?(source.namespace, :user_added)).to be(false)
     end
@@ -333,6 +334,29 @@ RSpec.describe Members::CreateService, :aggregate_failures, :clean_gitlab_redis_
           property: 'net_new_user',
           user: user
         )
+      end
+    end
+  end
+
+  context 'with returned errors' do
+    using RSpec::Parameterized::TableSyntax
+
+    where(:error, :reason) do
+      described_class::BlankInvitesError      | :blank_invites_error
+      described_class::TooManyInvitesError    | :too_many_invites_error
+      described_class::MembershipLockedError  | :membership_locked_error
+      described_class::SeatLimitExceededError | :seat_limit_exceeded_error
+    end
+
+    with_them do
+      before do
+        allow_next_instance_of(described_class) do |service|
+          allow(service).to receive(:validate_source_type!).and_raise(error)
+        end
+      end
+
+      it 'returns the correct reason' do
+        expect(execute_service[:reason]).to eq reason
       end
     end
   end
