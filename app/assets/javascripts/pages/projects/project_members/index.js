@@ -7,6 +7,7 @@ import { initMembersApp } from '~/members';
 import { MEMBER_TYPES } from '~/members/constants';
 import { groupLinkRequestFormatter } from '~/members/utils';
 import { projectMemberRequestFormatter } from '~/projects/members/utils';
+import { EE_PROJECTS_APP_OPTIONS } from 'ee/members/constants';
 
 initImportProjectMembersModal();
 initInviteGroupsModal();
@@ -53,4 +54,5 @@ initMembersApp(document.querySelector('.js-project-members-list-app'), {
     tableFields: SHARED_FIELDS.concat('requested'),
     requestFormatter: projectMemberRequestFormatter,
   },
+  ...EE_PROJECTS_APP_OPTIONS,
 });
