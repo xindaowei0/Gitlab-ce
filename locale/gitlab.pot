@@ -3688,9 +3688,6 @@ msgstr ""
 msgid "AdminSettings|Git abuse rate limit"
 msgstr ""
 
-msgid "AdminSettings|GitLab uses the %{bold_start}Rails%{bold_end} and %{bold_start}Browser JavaScript%{bold_end} Sentry SDKs to send events to Sentry. For changes to Rails integration settings to take effect, enable the %{code_start}enable_new_sentry_integration%{code_end} feature flag and restart GitLab."
-msgstr ""
-
 msgid "AdminSettings|GitLab uses the %{bold_start}Rails%{bold_end} and %{bold_start}Browser JavaScript%{bold_end} Sentry SDKs to send events to Sentry. For changes to Rails integration settings to take effect, restart GitLab."
 msgstr ""
 
@@ -9927,9 +9924,6 @@ msgstr ""
 msgid "Can't find HEAD commit for this branch"
 msgstr ""
 
-msgid "Can't find variable: ZiteReader"
-msgstr ""
-
 msgid "Can't scan the code?"
 msgstr ""
 
@@ -12610,9 +12604,6 @@ msgid "ColorWidget|Error fetching epic color."
 msgstr ""
 
 msgid "Colorize messages"
-msgstr ""
-
-msgid "ComboSearch is not defined"
 msgstr ""
 
 msgid "Comma-separated list of branches to be automatically inspected. Leave blank to include all branches."
@@ -16996,6 +16987,9 @@ msgid "Delete row"
 msgid_plural "Delete %d rows"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "Delete rule"
+msgstr ""
 
 msgid "Delete selected"
 msgstr ""
@@ -35947,7 +35941,10 @@ msgstr ""
 msgid "PackageRegistry|Add composer registry"
 msgstr ""
 
-msgid "PackageRegistry|Add package protection rule"
+msgid "PackageRegistry|Add protection rule"
+msgstr ""
+
+msgid "PackageRegistry|Add rule"
 msgstr ""
 
 msgid "PackageRegistry|Additional metadata"
@@ -36208,6 +36205,9 @@ msgstr ""
 msgid "PackageRegistry|Maven XML"
 msgstr ""
 
+msgid "PackageRegistry|Name pattern"
+msgstr ""
+
 msgid "PackageRegistry|Npm"
 msgstr ""
 
@@ -36246,19 +36246,10 @@ msgid_plural "PackageRegistry|Package has %{updatesCount} archived updates"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "PackageRegistry|Package name pattern"
-msgstr ""
-
 msgid "PackageRegistry|Package protection rule deleted."
 msgstr ""
 
 msgid "PackageRegistry|Package protection rule updated."
-msgstr ""
-
-msgid "PackageRegistry|Package protection rules"
-msgstr ""
-
-msgid "PackageRegistry|Package type"
 msgstr ""
 
 msgid "PackageRegistry|Package updated by commit %{link} on branch %{branch}, built by pipeline %{pipeline}, and published to the registry %{datetime}"
@@ -36283,6 +36274,9 @@ msgid "PackageRegistry|Pip Command"
 msgstr ""
 
 msgid "PackageRegistry|Project-level"
+msgstr ""
+
+msgid "PackageRegistry|Protected packages"
 msgstr ""
 
 msgid "PackageRegistry|Publish packages if their name or version matches this regex."
@@ -36415,6 +36409,9 @@ msgid "PackageRegistry|This NuGet package has no dependencies."
 msgstr ""
 
 msgid "PackageRegistry|To widen your search, change or remove the filters above."
+msgstr ""
+
+msgid "PackageRegistry|Type"
 msgstr ""
 
 msgid "PackageRegistry|Unable to fetch package version information."
@@ -54574,9 +54571,6 @@ msgstr ""
 msgid "Unknown format"
 msgstr ""
 
-msgid "Unknown response text"
-msgstr ""
-
 msgid "Unknown user"
 msgstr ""
 
@@ -60751,9 +60745,6 @@ msgid "it is stored in LFS"
 msgstr ""
 
 msgid "it is too large"
-msgstr ""
-
-msgid "jigsaw is not defined"
 msgstr ""
 
 msgid "key result"

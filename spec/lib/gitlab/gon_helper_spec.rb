@@ -88,21 +88,6 @@ RSpec.describe Gitlab::GonHelper, feature_category: :shared do
 
           helper.add_gon_variables
         end
-
-        context 'when enable_new_sentry_integration is disabled' do
-          before do
-            stub_feature_flags(enable_new_sentry_integration: false)
-          end
-
-          it 'does not set sentry dsn and environment from config' do
-            expect(gon).not_to receive(:sentry_dsn=).with(clientside_dsn)
-            expect(gon).not_to receive(:sentry_environment=).with(environment)
-            expect(gon).not_to receive(:sentry_clientside_traces_sample_rate=)
-              .with(sentry_clientside_traces_sample_rate)
-
-            helper.add_gon_variables
-          end
-        end
       end
     end
   end

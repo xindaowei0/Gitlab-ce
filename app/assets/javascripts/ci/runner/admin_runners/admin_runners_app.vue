@@ -78,6 +78,7 @@ export default {
     },
   },
   data() {
+    captureException({ error: new Error('test'), component: this.$options.name });
     return {
       search: fromUrlQueryToSearch(),
       runners: {
