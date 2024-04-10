@@ -57,6 +57,10 @@ describe('WorkItemAssigneesWithEdit component', () => {
     findSidebarDropdownWidget().vm.$emit('dropdownShown');
   };
 
+  const hideDropdown = () => {
+    findSidebarDropdownWidget().vm.$emit('dropdownHidden');
+  };
+
   const createComponent = ({
     mountFn = shallowMountExtended,
     assignees = mockAssignees,
@@ -102,7 +106,10 @@ describe('WorkItemAssigneesWithEdit component', () => {
       showDropdown();
       await waitForPromises();
 
-      expect(findSidebarDropdownWidget().props('listItems')).toHaveLength(0);
+      expect(findSidebarDropdownWidget().props('listItems')).toEqual([
+        { options: [], text: 'Selected' },
+        { options: [], text: 'All users', textSrOnly: true },
+      ]);
     });
 
     it('emits error event if search users query fails', async () => {
@@ -113,7 +120,7 @@ describe('WorkItemAssigneesWithEdit component', () => {
       expect(wrapper.emitted('error')).toEqual([[i18n.fetchError]]);
     });
 
-    it('passes the correct props to clear search text on item select', () => {
+    it('clears search text on item select', () => {
       createComponent();
 
       expect(findSidebarDropdownWidget().props('clearSearchOnItemSelect')).toBe(true);
@@ -253,7 +260,7 @@ describe('WorkItemAssigneesWithEdit component', () => {
   });
 
   describe('sorting', () => {
-    it('always sorts assignees based on alphabetical order on the frontend', async () => {
+    it('sorts assignees based on alphabetical order on the frontend', async () => {
       createComponent({ mountFn: mountExtended });
       await waitForPromises();
 
@@ -262,6 +269,54 @@ describe('WorkItemAssigneesWithEdit component', () => {
       expect(findAssigneeList().props('users')).toStrictEqual(
         mockAssignees.sort(sortNameAlphabetically),
       );
+    });
+
+    it('sorts selected assignees first', async () => {
+      const [
+        unselected,
+        selected,
+      ] = projectMembersAutocompleteResponseWithCurrentUser.data.workspace.users;
+
+      createComponent({
+        assignees: [selected],
+      });
+      showDropdown();
+      await waitForPromises();
+
+      expect(findSidebarDropdownWidget().props('listItems')).toMatchObject([
+        { options: [selected], text: 'Selected' },
+        { options: [unselected], text: 'All users', textSrOnly: true },
+      ]);
+    });
+
+    it('does not move newly selected assignees to the top until dropdown is closed', async () => {
+      const [
+        unselected,
+        newlySelected,
+      ] = projectMembersAutocompleteResponseWithCurrentUser.data.workspace.users;
+
+      createComponent({
+        assignees: [],
+      });
+      showDropdown();
+      await waitForPromises();
+
+      findSidebarDropdownWidget().vm.$emit('updateValue', newlySelected.id);
+
+      expect(findSidebarDropdownWidget().props('listItems')).toMatchObject([
+        { options: [], text: 'Selected' },
+        { options: [unselected, newlySelected], text: 'All users', textSrOnly: true },
+      ]);
+
+      hideDropdown();
+      await waitForPromises();
+      showDropdown();
+      await waitForPromises();
+
+      expect(findSidebarDropdownWidget().props('listItems')).toMatchObject([
+        { options: [newlySelected], text: 'Selected' },
+        { options: [unselected], text: 'All users', textSrOnly: true },
+      ]);
     });
   });
 

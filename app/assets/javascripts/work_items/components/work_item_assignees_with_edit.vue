@@ -67,7 +67,8 @@ export default {
   },
   data() {
     return {
-      localAssigneeIds: this.assignees.map(({ id }) => id),
+      localAssigneeIds: [],
+      assigneeIdsToShowAtTopOfTheListbox: [],
       searchStarted: false,
       searchKey: '',
       users: [],
@@ -111,14 +112,34 @@ export default {
     },
   },
   computed: {
-    shouldShowParticipants() {
-      return this.searchKey === '';
-    },
     searchUsers() {
-      const allUsers = this.shouldShowParticipants
-        ? unionBy(this.users, this.participants, 'id')
-        : this.users;
-      return allUsers.map((user) => ({
+      // when there is no search text, then we show selected users first
+      // followed by participants, then all other users
+      if (this.searchKey === '') {
+        const allUsers = unionBy(this.participants, this.users, 'id').map((user) => ({
+          ...user,
+          value: user?.id,
+          text: user?.name,
+        }));
+
+        const selectedUsers =
+          allUsers
+            .filter(({ id }) => this.assigneeIdsToShowAtTopOfTheListbox.includes(id))
+            .sort(sortNameAlphabetically) || [];
+
+        const unselectedUsers = allUsers.filter(
+          ({ id }) => !this.assigneeIdsToShowAtTopOfTheListbox.includes(id),
+        );
+
+        const options = [
+          { options: selectedUsers, text: __('Selected') },
+          { options: unselectedUsers, text: __('All users'), textSrOnly: true },
+        ];
+
+        return options;
+      }
+
+      return this.users.map((user) => ({
         ...user,
         value: user?.id,
         text: user?.name,
@@ -174,8 +195,15 @@ export default {
     assignees: {
       handler(newVal) {
         this.localAssigneeIds = newVal.map(({ id }) => id);
+        this.assigneeIdsToShowAtTopOfTheListbox = this.localAssigneeIds;
       },
       deep: true,
+      immediate: true,
+    },
+    searchKey(newVal, oldVal) {
+      if (newVal === '' && oldVal !== '') {
+        this.assigneeIdsToShowAtTopOfTheListbox = this.localAssigneeIds;
+      }
     },
   },
   methods: {
@@ -241,7 +269,8 @@ export default {
       this.searchStarted = true;
     },
     onDropdownHide() {
-      this.setSearchKey('', false);
+      this.setSearchKey('');
+      this.assigneeIdsToShowAtTopOfTheListbox = this.localAssigneeIds;
     },
   },
 };
@@ -271,7 +300,7 @@ export default {
     @dropdownHidden="onDropdownHide"
   >
     <template #list-item="{ item }">
-      <sidebar-participant :user="item" />
+      <sidebar-participant v-if="item" :user="item" />
     </template>
     <template v-if="canInviteMembers" #footer>
       <gl-button category="tertiary" block class="gl-justify-content-start!">
