@@ -35302,9 +35302,6 @@ msgstr ""
 msgid "One or more of your personal access tokens will expire in %{days_to_expire} days or less:"
 msgstr ""
 
-msgid "One or more of your resource access tokens will expire in %{days_to_expire} or less:"
-msgstr ""
-
 msgid "Only %{workspaceType} members with %{permissions} can view or be notified about this %{issuableType}."
 msgstr ""
 
@@ -55638,9 +55635,6 @@ msgstr ""
 msgid "UserProfile|Blocked user"
 msgstr ""
 
-msgid "UserProfile|Bot activity"
-msgstr ""
-
 msgid "UserProfile|Busy"
 msgstr ""
 
@@ -59573,6 +59567,9 @@ msgid "Your requirements are being imported. Once finished, you'll receive a con
 msgstr ""
 
 msgid "Your requirements will be imported in the background. After it's finished, you'll get a confirmation email."
+msgstr ""
+
+msgid "Your resource access token will expire in %{days_to_expire} or less:"
 msgstr ""
 
 msgid "Your resource access tokens will expire in %{days_to_expire} or less"
