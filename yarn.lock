@@ -1326,10 +1326,10 @@
   resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.95.0.tgz#80b128efbfb7ad4a46d94ac97f0bc326433ed256"
   integrity sha512-UQ91tQNRtsVnEoR/sd6Lk0dNZKLAIeTyadwg0BhW7i6KL7V9XN3UQkvoo4K1KIDwBSnOSm1WPEy4Xvm4Vx/60Q==
 
-"@gitlab/ui@78.10.0":
-  version "78.10.0"
-  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-78.10.0.tgz#6859da363a880b98d6bfebd593a9ada6d46a2e83"
-  integrity sha512-m3zIkbhTW69KLnrCQ4hvy/pcPcJ3YUEOpP9HMw3zLfKlYEZXy2y9RVbBGsa5lRfMJPmW+IuPvafEVCWqjUtXEA==
+"@gitlab/ui@78.9.0":
+  version "78.9.0"
+  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-78.9.0.tgz#5f624d5f789e4a696e7b794d225a5d64503f6459"
+  integrity sha512-CapO4ghBcJ5w1zZ/q5zxP3Oc7lw0nvkagBztBmRUT4YYswI0UMcUgQJO2pEzfsPVs7GHZxthgrj8aFxvgZf6rQ==
   dependencies:
     "@floating-ui/dom" "1.4.3"
     bootstrap-vue "2.23.1"
@@ -5763,10 +5763,10 @@ dommatrix@^1.0.3:
   resolved "https://registry.yarnpkg.com/dommatrix/-/dommatrix-1.0.3.tgz#e7c18e8d6f3abdd1fef3dd4aa74c4d2e620a0525"
   integrity sha512-l32Xp/TLgWb8ReqbVJAFIvXmY7go4nTxxlWiAFyhoQw9RKEOHBZNnyGvJWqDVSPmq3Y9HlM4npqF/T6VMOXhww==
 
-dompurify@^3.0.5, dompurify@^3.1.0:
-  version "3.1.0"
-  resolved "https://registry.yarnpkg.com/dompurify/-/dompurify-3.1.0.tgz#8c6b9fe986969a33aa4686bd829cbe8e14dd9445"
-  integrity sha512-yoU4rhgPKCo+p5UrWWWNKiIq+ToGqmVVhk0PmMYBK4kRsR3/qhemNFL8f6CFmBd4gMwm3F4T7HBoydP5uY07fA==
+dompurify@^3.0.11, dompurify@^3.0.5:
+  version "3.0.11"
+  resolved "https://registry.yarnpkg.com/dompurify/-/dompurify-3.0.11.tgz#c163f5816eaac6aeef35dae2b77fca0504564efe"
+  integrity sha512-Fan4uMuyB26gFV3ovPoEoQbxRRPfTu3CvImyZnhGq5fsIEO+gEFLp45ISFt+kQBWsK5ulDdT0oV28jS1UrwQLg==
 
 dropzone@^4.2.0:
   version "4.2.0"
