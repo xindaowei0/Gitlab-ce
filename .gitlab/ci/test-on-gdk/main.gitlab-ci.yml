@@ -159,7 +159,7 @@ gdk-qa-blocking:
   variables:
     QA_SCENARIO: Test::Instance::Blocking
     QA_RUN_TYPE: gdk-qa-blocking
-  parallel: 10
+  parallel: 15
 
 gdk-qa-blocking-ff-inverse:
   extends: gdk-qa-blocking
@@ -167,7 +167,7 @@ gdk-qa-blocking-ff-inverse:
     QA_FEATURE_FLAGS: $FEATURE_FLAGS
   rules:
     - !reference [.rules:test:feature-flags-set, rules]
-  parallel: 10
+  parallel: 15
 
 gdk-qa-blocking-selective:
   extends:
