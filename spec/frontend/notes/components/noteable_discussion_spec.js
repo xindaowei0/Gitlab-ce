@@ -98,6 +98,20 @@ describe('noteable_discussion component', () => {
     expect(wrapper.vm.canShowReplyActions).toBe(false);
   });
 
+  it.each`
+    scenario      | hasDraft
+    ${'show'}     | ${true}
+    ${'not show'} | ${false}
+  `('should $scenario markdown editor on create if hasDraft is $hasDraft', ({ hasDraft }) => {
+    window.gon.current_user_id = userDataMock.id;
+    store.dispatch('setUserData', userDataMock);
+    wrapper = mount(NoteableDiscussion, {
+      store,
+      propsData: { discussion: discussionMock, hasDraft },
+    });
+    expect(wrapper.find('.note-edit-form').exists()).toBe(hasDraft);
+  });
+
   describe('actions', () => {
     it('should toggle reply form', async () => {
       await nextTick();
