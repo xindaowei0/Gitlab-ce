@@ -15,13 +15,4 @@ RSpec.describe WebIdeTerminalEntity do
   it { is_expected.to have_key(:retry_path) }
   it { is_expected.to have_key(:terminal_path) }
   it { is_expected.to have_key(:services) }
-  it { is_expected.to have_key(:proxy_websocket_path) }
-
-  context 'when feature flag build_service_proxy is disabled' do
-    before do
-      stub_feature_flags(build_service_proxy: false)
-    end
-
-    it { is_expected.not_to have_key(:proxy_websocket_path) }
-  end
 end

@@ -10,7 +10,6 @@ class IdeController < ApplicationController
   before_action :ensure_web_ide_oauth_application!, only: [:index]
 
   before_action do
-    push_frontend_feature_flag(:build_service_proxy)
     push_frontend_feature_flag(:reject_unsigned_commits_by_gitlab)
   end
 

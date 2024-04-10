@@ -1,9 +1,7 @@
 import extendStore from '~/ide/stores/extend';
 import terminalPlugin from '~/ide/stores/plugins/terminal';
-import terminalSyncPlugin from '~/ide/stores/plugins/terminal_sync';
 
 jest.mock('~/ide/stores/plugins/terminal', () => jest.fn());
-jest.mock('~/ide/stores/plugins/terminal_sync', () => jest.fn());
 
 describe('ide/stores/extend', () => {
   let store;
@@ -13,7 +11,7 @@ describe('ide/stores/extend', () => {
     store = {};
     el = {};
 
-    [terminalPlugin, terminalSyncPlugin].forEach((x) => {
+    [terminalPlugin].forEach((x) => {
       const plugin = jest.fn();
 
       x.mockImplementation(() => plugin);
@@ -22,12 +20,7 @@ describe('ide/stores/extend', () => {
 
   afterEach(() => {
     terminalPlugin.mockClear();
-    terminalSyncPlugin.mockClear();
   });
-
-  const withGonFeatures = (features) => {
-    global.gon.features = features;
-  };
 
   describe('terminalPlugin', () => {
     beforeEach(() => {
@@ -40,32 +33,6 @@ describe('ide/stores/extend', () => {
 
     it('is called with store', () => {
       expect(terminalPlugin()).toHaveBeenCalledWith(store);
-    });
-  });
-
-  describe('terminalSyncPlugin', () => {
-    describe('when buildServiceProxy feature is enabled', () => {
-      beforeEach(() => {
-        withGonFeatures({ buildServiceProxy: true });
-
-        extendStore(store, el);
-      });
-
-      it('is created', () => {
-        expect(terminalSyncPlugin).toHaveBeenCalledWith(el);
-      });
-
-      it('is called with store', () => {
-        expect(terminalSyncPlugin()).toHaveBeenCalledWith(store);
-      });
-    });
-
-    describe('when buildServiceProxy feature is disabled', () => {
-      it('is not created', () => {
-        extendStore(store, el);
-
-        expect(terminalSyncPlugin).not.toHaveBeenCalled();
-      });
     });
   });
 });

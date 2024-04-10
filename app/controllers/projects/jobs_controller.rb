@@ -19,8 +19,6 @@ class Projects::JobsController < Projects::ApplicationController
   before_action :authorize_erase_build!, only: [:erase]
   before_action :authorize_use_build_terminal!, only: [:terminal, :terminal_websocket_authorize]
   before_action :verify_api_request!, only: :terminal_websocket_authorize
-  before_action :authorize_create_proxy_build!, only: :proxy_websocket_authorize
-  before_action :verify_proxy_request!, only: :proxy_websocket_authorize
   before_action :reject_if_build_artifacts_size_refreshing!, only: [:erase]
   before_action :push_ai_build_failure_cause, only: [:show]
   layout 'project'
@@ -177,10 +175,6 @@ class Projects::JobsController < Projects::ApplicationController
     render json: Gitlab::Workhorse.channel_websocket(@build.terminal_specification)
   end
 
-  def proxy_websocket_authorize
-    render json: proxy_websocket_service(build_service_specification)
-  end
-
   private
 
   attr_reader :build
@@ -205,17 +199,8 @@ class Projects::JobsController < Projects::ApplicationController
     return access_denied! unless can?(current_user, :create_build_terminal, @build)
   end
 
-  def authorize_create_proxy_build!
-    return access_denied! unless can?(current_user, :create_build_service_proxy, @build)
-  end
-
   def verify_api_request!
     Gitlab::Workhorse.verify_api_request!(request.headers)
-  end
-
-  def verify_proxy_request!
-    verify_api_request!
-    set_workhorse_internal_api_content_type
   end
 
   def raw_send_params

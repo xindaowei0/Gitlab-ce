@@ -116,10 +116,6 @@ module Ci
       enable :create_build_service_proxy
     end
 
-    rule { ~can?(:build_service_proxy_enabled) }.policy do
-      prevent :create_build_service_proxy
-    end
-
     rule { can_read_project_build & ~artifacts_none }.enable :read_job_artifacts
     rule { ~artifacts_public & ~project_developer }.prevent :read_job_artifacts
   end

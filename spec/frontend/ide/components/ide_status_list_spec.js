@@ -4,7 +4,6 @@ import Vue from 'vue';
 // eslint-disable-next-line no-restricted-imports
 import Vuex from 'vuex';
 import IdeStatusList from '~/ide/components/ide_status_list.vue';
-import TerminalSyncStatusSafe from '~/ide/components/terminal_sync/terminal_sync_status_safe.vue';
 
 const TEST_FILE = {
   name: 'lorem.md',
@@ -91,11 +90,5 @@ describe('ide/components/ide_status_list', () => {
     it('does not show file editor position', () => {
       expect(wrapper.text()).not.toContain(TEST_EDITOR_POSITION);
     });
-  });
-
-  it('renders terminal sync status', () => {
-    createComponent();
-
-    expect(wrapper.findComponent(TerminalSyncStatusSafe).exists()).toBe(true);
   });
 });

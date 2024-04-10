@@ -228,10 +228,6 @@ class ProjectPolicy < BasePolicy
     @user && @user.confirmed?
   end
 
-  condition(:build_service_proxy_enabled) do
-    ::Feature.enabled?(:build_service_proxy, @subject)
-  end
-
   condition(:user_defined_variables_allowed) do
     !@subject.restrict_user_defined_variables?
   end
@@ -886,8 +882,6 @@ class ProjectPolicy < BasePolicy
   end
 
   rule { can?(:create_pipeline) & can?(:maintainer_access) }.enable :create_web_ide_terminal
-
-  rule { build_service_proxy_enabled }.enable :build_service_proxy_enabled
 
   rule { can?(:download_code) }.policy do
     enable :read_repository_graphs

@@ -398,14 +398,6 @@ RSpec.describe Ci::BuildPolicy, feature_category: :continuous_integration do
             it { expect_disallowed(:create_build_terminal, :create_build_service_proxy) }
           end
         end
-
-        context 'feature flag "build_service_proxy" is disabled' do
-          before do
-            stub_feature_flags(build_service_proxy: false)
-          end
-
-          it { expect_disallowed(:create_build_service_proxy) }
-        end
       end
 
       shared_examples 'allowed build owner access' do
