@@ -5101,16 +5101,10 @@ msgstr ""
 msgid "Allow possible spam"
 msgstr ""
 
-msgid "Allow pre-receive secret detection"
-msgstr ""
-
 msgid "Allow project maintainers to configure repository mirroring"
 msgstr ""
 
 msgid "Allow projects and subgroups to override the group setting"
-msgstr ""
-
-msgid "Allow projects to enable pre-receive detection. This does not enable pre-receive secret detection. When you enable this feature, you accept the %{link_start}GitLab Testing Agreement%{link_end}."
 msgstr ""
 
 msgid "Allow public access to pipelines and job details, including output logs and artifacts."
@@ -7894,9 +7888,6 @@ msgstr ""
 msgid "BetaBadge|A Beta feature:"
 msgstr ""
 
-msgid "BetaBadge|A Beta feature: "
-msgstr ""
-
 msgid "BetaBadge|Beta"
 msgstr ""
 
@@ -7913,9 +7904,6 @@ msgid "BetaBadge|Should not cause data loss."
 msgstr ""
 
 msgid "BetaBadge|What's Beta?"
-msgstr ""
-
-msgid "BetaBadge|What's a Beta?"
 msgstr ""
 
 msgid "BeyondIdentityService|API Token. User must have access to `git-commit-signing` endpoint."
@@ -13603,6 +13591,9 @@ msgstr ""
 msgid "Configure repository storage."
 msgstr ""
 
+msgid "Configure secret detection behavior for all projects in your GitLab instance"
+msgstr ""
+
 msgid "Configure settings for Advanced Search with Elasticsearch."
 msgstr ""
 
@@ -15260,9 +15251,6 @@ msgid "CreateValueStreamForm|New Value Stream"
 msgstr ""
 
 msgid "CreateValueStreamForm|New stage"
-msgstr ""
-
-msgid "CreateValueStreamForm|New value stream"
 msgstr ""
 
 msgid "CreateValueStreamForm|Plan stage start"
@@ -16996,9 +16984,6 @@ msgid "Delete row"
 msgid_plural "Delete %d rows"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "Delete rule"
-msgstr ""
 
 msgid "Delete selected"
 msgstr ""
@@ -19528,6 +19513,9 @@ msgid "Enable or disable keyboard shortcuts in your %{linkStart}user preferences
 msgstr ""
 
 msgid "Enable or disable version check and Service Ping."
+msgstr ""
+
+msgid "Enable pre-receive secret detection"
 msgstr ""
 
 msgid "Enable rate limiting for requests to the specified paths"
@@ -24725,9 +24713,6 @@ msgstr ""
 msgid "GroupSettings|After the instance reaches the user cap, any user who is added or requests access must be approved by an administrator. Leave empty for an unlimited user cap. If you change the user cap to unlimited, you must re-enable %{project_sharing_docs_link_start}project sharing%{link_end} and %{group_sharing_docs_link_start}group sharing%{link_end}. Increasing the user cap does not automatically approve pending users."
 msgstr ""
 
-msgid "GroupSettings|Allow members of projects and groups to create runners with runner registration tokens"
-msgstr ""
-
 msgid "GroupSettings|An experiment is a feature that is in the process of being developed. It is not production-ready. We encourage users to try experimental features and provide feedback. %{link_start}Learn more%{link_end}."
 msgstr ""
 
@@ -24954,9 +24939,6 @@ msgid "GroupSettings|What is Analytics Dashboards?"
 msgstr ""
 
 msgid "GroupSettings|What is Insights?"
-msgstr ""
-
-msgid "GroupSettings|When disabled, members will not be able to register runners using runner registration tokens. They can instead use runner authentication tokens as a more secure runner registration method."
 msgstr ""
 
 msgid "GroupSettings|When you enable any of these features, you accept the %{link_start}GitLab Testing Agreement%{link_end}."
@@ -26787,9 +26769,6 @@ msgid "Incidents|Drop or %{linkStart}upload%{linkEnd} a metric screenshot to att
 msgstr ""
 
 msgid "Incidents|Must start with http or https"
-msgstr ""
-
-msgid "Incidents|Must start with http:// or https://"
 msgstr ""
 
 msgid "Incident|Add new timeline event"
@@ -30656,9 +30635,6 @@ msgstr ""
 msgid "Manage rules"
 msgstr ""
 
-msgid "Manage secret detection behavior for all projects in your GitLab instance"
-msgstr ""
-
 msgid "Manage two-factor authentication"
 msgstr ""
 
@@ -32327,6 +32303,9 @@ msgid "Min Value"
 msgstr ""
 
 msgid "Minimal Access"
+msgstr ""
+
+msgid "Minimize the risk of secrets from being committed to any repository in this GitLab instance."
 msgstr ""
 
 msgid "Minimum capacity to be available before we schedule more mirrors preemptively."
@@ -35953,10 +35932,7 @@ msgstr ""
 msgid "PackageRegistry|Add composer registry"
 msgstr ""
 
-msgid "PackageRegistry|Add protection rule"
-msgstr ""
-
-msgid "PackageRegistry|Add rule"
+msgid "PackageRegistry|Add package protection rule"
 msgstr ""
 
 msgid "PackageRegistry|Additional metadata"
@@ -36217,9 +36193,6 @@ msgstr ""
 msgid "PackageRegistry|Maven XML"
 msgstr ""
 
-msgid "PackageRegistry|Name pattern"
-msgstr ""
-
 msgid "PackageRegistry|Npm"
 msgstr ""
 
@@ -36258,10 +36231,19 @@ msgid_plural "PackageRegistry|Package has %{updatesCount} archived updates"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "PackageRegistry|Package name pattern"
+msgstr ""
+
 msgid "PackageRegistry|Package protection rule deleted."
 msgstr ""
 
 msgid "PackageRegistry|Package protection rule updated."
+msgstr ""
+
+msgid "PackageRegistry|Package protection rules"
+msgstr ""
+
+msgid "PackageRegistry|Package type"
 msgstr ""
 
 msgid "PackageRegistry|Package updated by commit %{link} on branch %{branch}, built by pipeline %{pipeline}, and published to the registry %{datetime}"
@@ -36286,9 +36268,6 @@ msgid "PackageRegistry|Pip Command"
 msgstr ""
 
 msgid "PackageRegistry|Project-level"
-msgstr ""
-
-msgid "PackageRegistry|Protected packages"
 msgstr ""
 
 msgid "PackageRegistry|Publish packages if their name or version matches this regex."
@@ -36421,9 +36400,6 @@ msgid "PackageRegistry|This NuGet package has no dependencies."
 msgstr ""
 
 msgid "PackageRegistry|To widen your search, change or remove the filters above."
-msgstr ""
-
-msgid "PackageRegistry|Type"
 msgstr ""
 
 msgid "PackageRegistry|Unable to fetch package version information."
@@ -38455,9 +38431,6 @@ msgid "Prevent outdated deployment jobs"
 msgstr ""
 
 msgid "Prevent project forking outside current group"
-msgstr ""
-
-msgid "Prevent secrets such as keys and API tokens from being committed to any repository in this GitLab instance."
 msgstr ""
 
 msgid "Prevent users from changing their profile name"
@@ -46134,9 +46107,6 @@ msgstr ""
 msgid "SecurityOrchestration|Pipeline execution"
 msgstr ""
 
-msgid "SecurityOrchestration|Pipeline execution policy"
-msgstr ""
-
 msgid "SecurityOrchestration|Please remove duplicated values"
 msgstr ""
 
@@ -46197,13 +46167,7 @@ msgstr ""
 msgid "SecurityOrchestration|Run %{scannerStart}%{scanner}%{scannerEnd} with the following options:"
 msgstr ""
 
-msgid "SecurityOrchestration|Run a CI Yaml file from project: demo-project with ref: 123 File path: group-name/project-name/file-name"
-msgstr ""
-
 msgid "SecurityOrchestration|Run a DAST scan with Scan Profile A and Site Profile A when a pipeline run against the main branch."
-msgstr ""
-
-msgid "SecurityOrchestration|Run a customized CI Yaml file."
 msgstr ""
 
 msgid "SecurityOrchestration|Save changes"

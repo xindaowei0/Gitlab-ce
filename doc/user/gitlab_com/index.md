@@ -107,7 +107,9 @@ To back up an entire project on GitLab.com, you can export it either:
 With exports, be aware of [what is and is not](../project/settings/import_export.md#project-items-that-are-exported)
 included in a project export.
 
-GitLab is built on Git, so you can back up just the repository of a project by cloning it to another computer.
+GitLab is built on Git, so you can back up just the repository of a project by
+[cloning](../../gitlab-basics/start-using-git.md#clone-a-repository) it to
+another computer.
 Similarly, you can clone a project's wiki to back it up. All files
 [uploaded after August 22, 2020](../project/wiki/index.md#create-a-new-wiki-page)
 are included when cloning.
@@ -124,8 +126,6 @@ Groups are permanently deleted after a seven-day delay.
 
 If you are on the Free tier, your groups are immediately deleted, and you will not be able to restore them.
 
-You can [view and restore groups marked for deletion](../../user/group/index.md#restore-a-group).
-
 ## Delayed project deletion
 
 DETAILS:
@@ -137,8 +137,6 @@ After May 08, 2023, all groups have delayed project deletion enabled by default.
 Projects are permanently deleted after a seven-day delay.
 
 If you are on the Free tier, your projects are immediately deleted, and you will not be able to restore them.
-
-You can [view and restore projects marked for deletion](../../user/project/working_with_projects.md#restore-a-project).
 
 ## Inactive project deletion
 

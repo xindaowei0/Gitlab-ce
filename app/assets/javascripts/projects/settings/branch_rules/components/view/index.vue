@@ -351,7 +351,7 @@ export default {
         @submitted="$apollo.queries.project.refetch()"
       >
         <template #rules>
-          <project-rules :is-branch-rules-edit="true" />
+          <project-rules />
         </template>
       </approval-rules-app>
     </template>
