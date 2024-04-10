@@ -2,6 +2,8 @@
 
 module Pajamas
   class ButtonComponent < Pajamas::Component
+    renders_one :icon_content
+
     # @param [Symbol] category
     # @param [Symbol] variant
     # @param [Symbol] size
