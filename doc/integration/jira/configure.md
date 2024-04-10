@@ -69,7 +69,7 @@ To configure your project settings in GitLab:
 1. In the **Jira issue matching** section:
    - For **Jira issue regex**, [enter a regex pattern](issues.md#define-a-regex-pattern).
    - For **Jira issue prefix**, [enter a prefix](issues.md#define-a-prefix).
-1. Optional. In the **Issues** section:
+1. Optional. In the **Issues** section: (With Feature Flag `jira_multiple_project_keys` disabled)
    - To [view Jira issues](#view-jira-issues) in GitLab:
      1. Select the **Enable Jira issues** checkbox.
 
@@ -90,6 +90,31 @@ To configure your project settings in GitLab:
         Before you select the issue type, you must enter
         the Jira project key and select **Save changes**.
 
+1. Optional. Enable 'View Jira Issues': (Requires Feature Flag `jira_multiple_project_keys` to be enabled)
+     1. Select the **Enable Jira issues** checkbox.
+
+        WARNING:
+        Enabling this setting allows all users with access to your GitLab project to view issues from the specified Jira projects.
+
+     1. Enter comma-seperated **Jira project keys** (e.g GTL,JR). The maximum limit is 100 project keys.
+        
+        NOTE:
+        You can also leave the **Jira project keys** empty to view all Jira projects.
+
+1. Optional. Enable 'Jira issue creation from vulnerabilities': (Requires Feature Flag `jira_multiple_project_keys` to be enabled)
+    1. Select the **Enable Jira issue creation from vulnerabilities** checkbox.
+
+        NOTE:
+        You can enable this setting at the project and group levels only.
+
+    1. Enter the Jira project key.
+
+    1. Select the type of Jira issues to create.
+
+        WARNING:
+        Before you select the issue type, you must enter
+        the Jira project key and select **Save changes**.
+     
 1. Optional. Select **Test settings**.
 1. Select **Save changes**.
 
@@ -146,6 +171,8 @@ You can also filter the issues by:
   (for example, `/-/integrations/jira/issues?author_username=John Smith`).
 - **Assignee**: specify the Jira display name of the `assignee_username` parameter in the URL
   (for example, `/-/integrations/jira/issues?assignee_username=John Smith`).
+- **Project**:(Requires Feature Flag `jira_multiple_project_keys` to be enabled) specify the Jira project key `project` parameter in the URL
+  (for example, `/-/integrations/jira/issues?project=GTL`).
 
 ## Create a Jira issue for a vulnerability
 
