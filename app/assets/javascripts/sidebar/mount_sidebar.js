@@ -187,18 +187,12 @@ function mountSidebarReviewers(mediator) {
     return;
   }
 
-  const { id, iid, fullPath, multipleApprovalRulesAvailable = false } = getSidebarOptions();
+  const { iid, fullPath } = getSidebarOptions();
   // eslint-disable-next-line no-new
   new Vue({
     el,
     name: 'SidebarReviewersRoot',
     apolloProvider,
-    provide: {
-      issuableIid: String(iid),
-      issuableId: String(id),
-      projectPath: fullPath,
-      multipleApprovalRulesAvailable: parseBoolean(multipleApprovalRulesAvailable),
-    },
     render: (createElement) =>
       createElement(SidebarReviewers, {
         props: {

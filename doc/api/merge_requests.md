@@ -839,7 +839,7 @@ Use `detailed_merge_status` instead of `merge_status` to account for all potenti
   - `not_approved`: Approval is required before merge.
   - `not_open`: The merge request must be open before merge.
   - `jira_association_missing`: The title or description must reference a Jira issue.
-  - `need_rebase`: The merge request must be rebased.
+  - `needs_rebase`: The merge request must be rebased.
   - `conflict`: There are conflicts between the source and target branches.
   - `requested_changes`: The merge request has reviewers who have requested changes.
 
@@ -1120,7 +1120,6 @@ Example response:
 
 > - `generated_file` was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/141576) in GitLab 16.9 [with a flag](../administration/feature_flags.md) named `collapse_generated_diff_files`. Disabled by default.
 > - [Enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/432670) in GitLab 16.10.
-> - `generated_file` [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/148478) in GitLab 16.11. Feature flag `collapse_generated_diff_files` removed.
 
 List diffs of the files changed in a merge request.
 

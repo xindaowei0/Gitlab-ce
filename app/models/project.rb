@@ -816,7 +816,6 @@ class Project < ApplicationRecord
   end
 
   scope :in_organization, -> (organization) { where(organization: organization) }
-  scope :by_project_namespace, -> (project_namespace) { where(project_namespace_id: project_namespace) }
 
   scope :not_a_fork, -> {
     left_outer_joins(:fork_network_member).where(fork_network_member: { forked_from_project_id: nil })
@@ -1540,16 +1539,6 @@ class Project < ApplicationRecord
   def github_enterprise_import?
     github_import? &&
       URI.parse(import_url).host != URI.parse(Octokit::Default::API_ENDPOINT).host
-  end
-
-  # Determine whether any kind of import is in progress.
-  # - Full file import
-  # - Relation import
-  # - Direct Transfer
-  def any_import_in_progress?
-    relation_import_trackers.last&.started? ||
-      import_started? ||
-      BulkImports::Entity.with_status(:started).where(project_id: id).any?
   end
 
   def has_remote_mirror?

@@ -33,7 +33,7 @@
       ]
     },
     "product_group": {
-      "$ref": "product_groups.json"
+      "type": "string"
     },
     "value_type": {
       "type": "string",

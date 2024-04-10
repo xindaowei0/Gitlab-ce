@@ -5,7 +5,7 @@ module Gitlab
     module Integrations
       class BeyondIdentityCheck < ::Gitlab::Checks::BaseBulkChecker
         LOG_MESSAGE = 'Starting BeyondIdentity scan...'
-        COMMIT_HAS_NO_SIGNATURE_ERROR = 'Commit is not signed with a GPG signature'
+        COMMIT_HAS_NO_SIGNATURE_ERROR = 'Commit is not signed by a GPG signature'
 
         def initialize(integration_check)
           @changes_access = integration_check.changes_access
@@ -13,7 +13,8 @@ module Gitlab
         end
 
         def validate!
-          return if skip_validation?
+          return unless integration_activated?
+          return if updated_from_web?
 
           logger.log_timed(LOG_MESSAGE) do
             commits = changes_access.commits
@@ -38,12 +39,8 @@ module Gitlab
 
         attr_reader :integration
 
-        def skip_validation?
-          return true unless integration&.activated?
-          return true if updated_from_web?
-          return true if integration.exclude_service_accounts? && user_access.user.service_account?
-
-          false
+        def integration_activated?
+          integration.present? && integration.activated?
         end
       end
     end

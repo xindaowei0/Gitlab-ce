@@ -540,9 +540,6 @@ msgstr ""
 msgid "%{address} is an invalid IP address range"
 msgstr ""
 
-msgid "%{approvals_given} of %{required} Approvals"
-msgstr ""
-
 msgid "%{argument_name} must be formatted correctly. For example: 1h 30m."
 msgstr ""
 
@@ -571,12 +568,6 @@ msgid "%{boldStart}Merge blocked:%{boldEnd} %{count} check failed"
 msgid_plural "%{boldStart}Merge blocked:%{boldEnd} %{count} checks failed"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "%{boldStart}Merge with caution%{boldEnd}: Override added"
-msgstr ""
-
-msgid "%{boldStart}Ready to be merged with caution%{boldEnd}: Override added"
-msgstr ""
 
 msgid "%{boldStart}Ready to merge by members who can write to the target branch.%{boldEnd}"
 msgstr ""
@@ -1108,6 +1099,9 @@ msgid "%{releases} release"
 msgid_plural "%{releases} releases"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "%{remaining_approvals} left"
+msgstr ""
 
 msgid "%{requireStart}Require%{requireEnd} %{approvalsRequired} %{approvalStart}approval%{approvalEnd} from:"
 msgid_plural "%{requireStart}Require%{requireEnd} %{approvalsRequired} %{approvalStart}approvals%{approvalEnd} from:"
@@ -1963,9 +1957,6 @@ msgstr ""
 msgid "A ready-to-go template for use with iOS Swift apps"
 msgstr ""
 
-msgid "A relation import is already in progress for this project"
-msgstr ""
-
 msgid "A release with a date in the future is labeled as an %{linkStart}Upcoming Release%{linkEnd}."
 msgstr ""
 
@@ -2029,7 +2020,7 @@ msgstr ""
 msgid "AIAgent|Edit Ai Agent"
 msgstr ""
 
-msgid "AIAgent|Prompt"
+msgid "AIAgent|Prompt (optional)"
 msgstr ""
 
 msgid "AIAgent|Settings"
@@ -5101,16 +5092,10 @@ msgstr ""
 msgid "Allow possible spam"
 msgstr ""
 
-msgid "Allow pre-receive secret detection"
-msgstr ""
-
 msgid "Allow project maintainers to configure repository mirroring"
 msgstr ""
 
 msgid "Allow projects and subgroups to override the group setting"
-msgstr ""
-
-msgid "Allow projects to enable pre-receive detection. This does not enable pre-receive secret detection. When you enable this feature, you accept the %{link_start}GitLab Testing Agreement%{link_end}."
 msgstr ""
 
 msgid "Allow public access to pipelines and job details, including output logs and artifacts."
@@ -7894,9 +7879,6 @@ msgstr ""
 msgid "BetaBadge|A Beta feature:"
 msgstr ""
 
-msgid "BetaBadge|A Beta feature: "
-msgstr ""
-
 msgid "BetaBadge|Beta"
 msgstr ""
 
@@ -7915,16 +7897,7 @@ msgstr ""
 msgid "BetaBadge|What's Beta?"
 msgstr ""
 
-msgid "BetaBadge|What's a Beta?"
-msgstr ""
-
 msgid "BeyondIdentityService|API Token. User must have access to `git-commit-signing` endpoint."
-msgstr ""
-
-msgid "BeyondIdentityService|If enabled, Beyond Identity will not check commits from %{docs_link}."
-msgstr ""
-
-msgid "BeyondIdentityService|If enabled, Beyond Identity will not check commits from service accounts."
 msgstr ""
 
 msgid "BeyondIdentity|Verify that GPG keys are authorized by Beyond Identity Authenticator."
@@ -8365,6 +8338,9 @@ msgstr ""
 msgid "Billing|Error un-assigning GitLab Duo Pro add-on"
 msgstr ""
 
+msgid "Billing|Error unassigning GitLab Duo Pro add-on"
+msgstr ""
+
 msgid "Billing|Explore paid plans"
 msgstr ""
 
@@ -8412,10 +8388,10 @@ msgstr ""
 msgid "Billing|Something went wrong when assigning the add-on to this member. If the problem persists, please %{supportLinkStart}contact support%{supportLinkEnd}."
 msgstr ""
 
-msgid "Billing|Something went wrong when un-assigning the add-on to the selected members. If the problem persists, please %{supportLinkStart}contact support%{supportLinkEnd}."
+msgid "Billing|Something went wrong when un-assigning the add-on to this member. If the problem persists, please %{supportLinkStart}contact support%{supportLinkEnd}."
 msgstr ""
 
-msgid "Billing|Something went wrong when un-assigning the add-on to this member. If the problem persists, please %{supportLinkStart}contact support%{supportLinkEnd}."
+msgid "Billing|Something went wrong when unassigning the add-on to the selected members. If the problem persists, please %{supportLinkStart}contact support%{supportLinkEnd}."
 msgstr ""
 
 msgid "Billing|There are not enough seats to assign the GitLab Duo Pro add-on to all selected members. To purchase more seats for your subscription, please %{salesLinkStart}contact sales%{salesLinkEnd}."
@@ -9628,15 +9604,6 @@ msgstr ""
 msgid "ByAuthor|by"
 msgstr ""
 
-msgid "Bypass blocking reviews"
-msgstr ""
-
-msgid "Bypass requested changes"
-msgstr ""
-
-msgid "Bypassing blocking reviews will allow the merge request to be merged even if any reviewer has requested changes. This applies to future reviews as well."
-msgstr ""
-
 msgid "CHANGELOG"
 msgstr ""
 
@@ -10129,9 +10096,6 @@ msgid "Certificate Issuer"
 msgstr ""
 
 msgid "Certificate Subject"
-msgstr ""
-
-msgid "Change (%%)"
 msgstr ""
 
 msgid "Change action"
@@ -11343,6 +11307,9 @@ msgid "Clientside DSN"
 msgstr ""
 
 msgid "Clientside traces sample rate"
+msgstr ""
+
+msgid "Clone"
 msgstr ""
 
 msgid "Clone repository"
@@ -13603,6 +13570,9 @@ msgstr ""
 msgid "Configure repository storage."
 msgstr ""
 
+msgid "Configure secret detection behavior for all projects in your GitLab instance"
+msgstr ""
+
 msgid "Configure settings for Advanced Search with Elasticsearch."
 msgstr ""
 
@@ -14075,9 +14045,6 @@ msgid "ContainerRegistry|Tags with names that match this regex pattern are kept.
 msgstr ""
 
 msgid "ContainerRegistry|Tags with names that match this regex pattern are removed. %{linkStart}View regex examples.%{linkEnd}"
-msgstr ""
-
-msgid "ContainerRegistry|The %{linkStart}next-generation container registry%{linkEnd} is now available for upgrade and testing on self-managed instances as a Beta feature. This upgraded registry supports online garbage collection, and has significant performance and reliability improvements."
 msgstr ""
 
 msgid "ContainerRegistry|The cleanup policy timed out before it could delete all tags. An administrator can %{adminLinkStart}run cleanup now manually%{adminLinkEnd} or you can wait for the next scheduled run of the cleanup policy. %{docLinkStart}More information%{docLinkEnd}"
@@ -15262,9 +15229,6 @@ msgstr ""
 msgid "CreateValueStreamForm|New stage"
 msgstr ""
 
-msgid "CreateValueStreamForm|New value stream"
-msgstr ""
-
 msgid "CreateValueStreamForm|Plan stage start"
 msgstr ""
 
@@ -15911,9 +15875,6 @@ msgid "DORA4Metrics|Change failure rate (Quality)"
 msgstr ""
 
 msgid "DORA4Metrics|Change failure rate (percentage)"
-msgstr ""
-
-msgid "DORA4Metrics|Code Suggestions usage"
 msgstr ""
 
 msgid "DORA4Metrics|Contributor count"
@@ -17247,9 +17208,6 @@ msgid "Dependencies|There was a problem fetching the licenses for this group."
 msgstr ""
 
 msgid "Dependencies|There was a problem fetching vulnerabilities."
-msgstr ""
-
-msgid "Dependencies|There was an error fetching the components for this group. Please try again later."
 msgstr ""
 
 msgid "Dependencies|There was an error fetching the projects for this group. Please try again later."
@@ -19525,6 +19483,9 @@ msgid "Enable or disable keyboard shortcuts in your %{linkStart}user preferences
 msgstr ""
 
 msgid "Enable or disable version check and Service Ping."
+msgstr ""
+
+msgid "Enable pre-receive secret detection"
 msgstr ""
 
 msgid "Enable rate limiting for requests to the specified paths"
@@ -26382,9 +26343,6 @@ msgstr ""
 msgid "ImportProjects|Update of imported projects with realtime changes failed"
 msgstr ""
 
-msgid "Imported relation must be one of %{relations}"
-msgstr ""
-
 msgid "Imported requirements"
 msgstr ""
 
@@ -30644,9 +30602,6 @@ msgstr ""
 msgid "Manage rules"
 msgstr ""
 
-msgid "Manage secret detection behavior for all projects in your GitLab instance"
-msgstr ""
-
 msgid "Manage two-factor authentication"
 msgstr ""
 
@@ -31181,13 +31136,13 @@ msgstr ""
 msgid "MemberInviteEmail|Invitation to join the %{project_or_group} %{project_or_group_name}"
 msgstr ""
 
+msgid "MemberRole|%{count} of %{total} permissions selected"
+msgstr ""
+
 msgid "MemberRole|%{requirement} has to be enabled in order to enable %{permission}"
 msgstr ""
 
 msgid "MemberRole|Actions"
-msgstr ""
-
-msgid "MemberRole|Add at least one custom permission to the base role."
 msgstr ""
 
 msgid "MemberRole|Are you sure you want to delete this custom role? Before you delete this custom role, make sure no group member has this role."
@@ -31256,6 +31211,9 @@ msgstr ""
 msgid "MemberRole|ID"
 msgstr ""
 
+msgid "MemberRole|Learn more about %{linkStart}available custom permissions%{linkEnd}."
+msgstr ""
+
 msgid "MemberRole|Manage roles"
 msgstr ""
 
@@ -31274,6 +31232,9 @@ msgstr ""
 msgid "MemberRole|No description"
 msgstr ""
 
+msgid "MemberRole|Permission"
+msgstr ""
+
 msgid "MemberRole|Permissions"
 msgstr ""
 
@@ -31287,6 +31248,9 @@ msgid "MemberRole|Role successfully deleted."
 msgstr ""
 
 msgid "MemberRole|Select a %{linkStart}pre-existing static role%{linkEnd} to predefine a set of permissions."
+msgstr ""
+
+msgid "MemberRole|Select at least one permission."
 msgstr ""
 
 msgid "MemberRole|Standard roles"
@@ -32315,6 +32279,9 @@ msgid "Min Value"
 msgstr ""
 
 msgid "Minimal Access"
+msgstr ""
+
+msgid "Minimize the risk of secrets from being committed to any repository in this GitLab instance."
 msgstr ""
 
 msgid "Minimum capacity to be available before we schedule more mirrors preemptively."
@@ -36609,9 +36576,6 @@ msgstr ""
 msgid "Password|requires at least one uppercase letter"
 msgstr ""
 
-msgid "Past 6 Months"
-msgstr ""
-
 msgid "Past due"
 msgstr ""
 
@@ -38442,9 +38406,6 @@ msgstr ""
 msgid "Prevent project forking outside current group"
 msgstr ""
 
-msgid "Prevent secrets such as keys and API tokens from being committed to any repository in this GitLab instance."
-msgstr ""
-
 msgid "Prevent users from changing their profile name"
 msgstr ""
 
@@ -38545,6 +38506,9 @@ msgid "Product Analytics"
 msgstr ""
 
 msgid "Product analytics"
+msgstr ""
+
+msgid "Product analytics requires Experiment and Beta features to be enabled."
 msgstr ""
 
 msgid "ProductAnalytics|1. Add the NPM package to your package.json using your preferred package manager"
@@ -38754,6 +38718,9 @@ msgstr ""
 msgid "ProductAnalytics|Previous month"
 msgstr ""
 
+msgid "ProductAnalytics|Product Analytics"
+msgstr ""
+
 msgid "ProductAnalytics|Product analytics onboarding"
 msgstr ""
 
@@ -38803,6 +38770,9 @@ msgid "ProductAnalytics|Snowplow configurator connection string"
 msgstr ""
 
 msgid "ProductAnalytics|Something went wrong while loading product analytics usage data. Refresh the page to try again."
+msgstr ""
+
+msgid "ProductAnalytics|Store, query, and visualize quantitative data to get insights into user value."
 msgstr ""
 
 msgid "ProductAnalytics|Tell us what you think!"
@@ -38863,6 +38833,9 @@ msgid "ProductAnalytics|Use GitLab-managed provider"
 msgstr ""
 
 msgid "ProductAnalytics|Use a GitLab-managed infrastructure to process, store, and query analytics events data."
+msgstr ""
+
+msgid "ProductAnalytics|Use product analytics"
 msgstr ""
 
 msgid "ProductAnalytics|Used to retrieve dashboard data from the Cube instance."
@@ -39423,12 +39396,6 @@ msgstr ""
 msgid "Project & Group can not be assigned at the same time"
 msgstr ""
 
-msgid "Project '%{name}' is being deleted."
-msgstr ""
-
-msgid "Project '%{name}' will be deleted on %{date}."
-msgstr ""
-
 msgid "Project '%{project_name}' is being imported."
 msgstr ""
 
@@ -39550,9 +39517,6 @@ msgid "Project name"
 msgstr ""
 
 msgid "Project navigation"
-msgstr ""
-
-msgid "Project not found"
 msgstr ""
 
 msgid "Project or Group"
@@ -42193,9 +42157,6 @@ msgstr ""
 msgid "Remove avatar"
 msgstr ""
 
-msgid "Remove bypass"
-msgstr ""
-
 msgid "Remove card"
 msgstr ""
 
@@ -42428,9 +42389,6 @@ msgid "Removes the due date."
 msgstr ""
 
 msgid "Removes time estimate."
-msgstr ""
-
-msgid "Removing the bypass will cause the merge request to be blocked if any reviews have requested changes."
 msgstr ""
 
 msgid "Removing this group also removes all child projects, including archived projects, and their resources."
@@ -42988,10 +42946,10 @@ msgstr ""
 msgid "Require expiration date"
 msgstr ""
 
-msgid "Required approvals (%{approvals_given} of %{required} given)"
+msgid "Required approvals (%{approvals_given} given)"
 msgstr ""
 
-msgid "Required approvals (%{approvals_given} of %{required} given, you've approved)"
+msgid "Required approvals (%{approvals_given} given, you've approved)"
 msgstr ""
 
 msgid "Required in this project."
@@ -44106,9 +44064,6 @@ msgstr ""
 msgid "Runners|Runner is locked and available for currently assigned projects only. Only administrators can change the assigned projects."
 msgstr ""
 
-msgid "Runners|Runner is offline; it has never contacted this instance"
-msgstr ""
-
 msgid "Runners|Runner is offline; last contact was %{runner_contact} ago"
 msgstr ""
 
@@ -44456,6 +44411,9 @@ msgid "Runners|You have used %{quotaUsed} out of %{quotaLimit} of your instance 
 msgstr ""
 
 msgid "Runners|You may lose access to the runner token if you leave this page."
+msgstr ""
+
+msgid "Runners|You've created a new runner!"
 msgstr ""
 
 msgid "Runners|You've registered a new runner!"
@@ -45949,9 +45907,6 @@ msgstr ""
 msgid "SecurityOrchestration|Enforce %{linkStart}security policies%{linkEnd} for this project."
 msgstr ""
 
-msgid "SecurityOrchestration|Enforce custom CI with pipeline execution action for scan execution policies. %{linkStart}How do I implement this feature?%{linkEnd}"
-msgstr ""
-
 msgid "SecurityOrchestration|Enforce policy on all groups, subgroups, and projects linked to the security policy project. %{linkStart}How does scoping work?%{linkEnd}"
 msgstr ""
 
@@ -45997,6 +45952,9 @@ msgstr ""
 msgid "SecurityOrchestration|For large groups, there may be a significant delay in applying policy changes to pre-existing merge requests. Policy changes typically apply almost immediately for newly created merge requests."
 msgstr ""
 
+msgid "SecurityOrchestration|Granularly scope your policies to selected projects. Enforce custom CI with pipeline execution action for scan execution policies. %{linkStart}How do I implement these features?%{linkEnd}"
+msgstr ""
+
 msgid "SecurityOrchestration|Groups"
 msgstr ""
 
@@ -46018,7 +45976,7 @@ msgstr ""
 msgid "SecurityOrchestration|Inherited from %{namespace}"
 msgstr ""
 
-msgid "SecurityOrchestration|Introducing Pipeline Execution Policy Action experimental feature"
+msgid "SecurityOrchestration|Introducing Policy Scoping and Pipeline Execution Policy Action experimental features"
 msgstr ""
 
 msgid "SecurityOrchestration|Invalid Compliance Framework ID(s)"
@@ -46116,12 +46074,6 @@ msgstr ""
 msgid "SecurityOrchestration|Overwrite the current CI/CD code with the new file's content?"
 msgstr ""
 
-msgid "SecurityOrchestration|Pipeline execution"
-msgstr ""
-
-msgid "SecurityOrchestration|Pipeline execution policy"
-msgstr ""
-
 msgid "SecurityOrchestration|Please remove duplicated values"
 msgstr ""
 
@@ -46182,13 +46134,7 @@ msgstr ""
 msgid "SecurityOrchestration|Run %{scannerStart}%{scanner}%{scannerEnd} with the following options:"
 msgstr ""
 
-msgid "SecurityOrchestration|Run a CI Yaml file from project: demo-project with ref: 123 File path: group-name/project-name/file-name"
-msgstr ""
-
 msgid "SecurityOrchestration|Run a DAST scan with Scan Profile A and Site Profile A when a pipeline run against the main branch."
-msgstr ""
-
-msgid "SecurityOrchestration|Run a customized CI Yaml file."
 msgstr ""
 
 msgid "SecurityOrchestration|Save changes"
@@ -51129,9 +51075,6 @@ msgstr ""
 msgid "The branch to merge into."
 msgstr ""
 
-msgid "The change requests must be completed or resolved."
-msgstr ""
-
 msgid "The character highlighter helps you keep the subject line to %{titleLength} characters and wrap the body at %{bodyLength} so they are readable in git."
 msgstr ""
 
@@ -52570,9 +52513,6 @@ msgid "This process deletes the project repository and all related resources."
 msgstr ""
 
 msgid "This project can be restored until %{date}."
-msgstr ""
-
-msgid "This project can be restored until %{date}. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
 msgid "This project cannot be %{visibilityLevel} because the visibility of %{openShowLink}%{name}%{closeShowLink} is %{visibility}. To make this project %{visibilityLevel}, you must first %{openEditLink}change the visibility%{closeEditLink} of the parent group."
@@ -55845,9 +55785,6 @@ msgstr ""
 msgid "Users to exclude from the rate limit"
 msgstr ""
 
-msgid "Users who can merge this merge request can override the request for changes, and unblock this merge request."
-msgstr ""
-
 msgid "Users with a Guest role or those who don't belong to a Project or Group will not use a seat from your license."
 msgstr ""
 
@@ -56042,9 +55979,6 @@ msgid "ValueStreamAnalytics|Median time from the earliest commit of a linked iss
 msgstr ""
 
 msgid "ValueStreamAnalytics|Merge request analytics"
-msgstr ""
-
-msgid "ValueStreamAnalytics|Monthly user engagement with AI Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique contributors."
 msgstr ""
 
 msgid "ValueStreamAnalytics|New Value Stream"
@@ -57128,10 +57062,10 @@ msgstr ""
 msgid "Webhooks|+ Mask another portion of URL"
 msgstr ""
 
-msgid "Webhooks|A comment is made or edited on a confidential issue."
+msgid "Webhooks|A comment is added to a confidential issue."
 msgstr ""
 
-msgid "Webhooks|A comment is made or edited on an issue or merge request."
+msgid "Webhooks|A comment is added to an issue or merge request."
 msgstr ""
 
 msgid "Webhooks|A confidential issue is created, updated, closed, or reopened."
@@ -58771,9 +58705,6 @@ msgid "You can't approve because you added one or more commits to this merge req
 msgstr ""
 
 msgid "You can't follow more than %{limit} users. To follow more users, unfollow some others."
-msgstr ""
-
-msgid "You can't override the request for changes because you don't have permission to merge this merge request. To override, ask someone who is eligible to merge this merge request."
 msgstr ""
 
 msgid "You cannot %{action} %{state} users."
@@ -61032,15 +60963,6 @@ msgstr ""
 msgid "mrWidget|Auto-merge enabled"
 msgstr ""
 
-msgid "mrWidget|Bypass"
-msgstr ""
-
-msgid "mrWidget|Bypassed"
-msgstr ""
-
-msgid "mrWidget|Can't bypass"
-msgstr ""
-
 msgid "mrWidget|Cancel auto-merge"
 msgstr ""
 
@@ -61615,9 +61537,6 @@ msgid "security policy bot users cannot be added to other projects"
 msgstr ""
 
 msgid "selective_code_owner_removals can only be enabled when retain_approvals_on_push is enabled"
-msgstr ""
-
-msgid "service accounts"
 msgstr ""
 
 msgid "severity|Blocker"

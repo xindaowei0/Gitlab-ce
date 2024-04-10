@@ -19,7 +19,7 @@ If you need to configure runners on the machine where you installed GitLab Runne
 
 You can specify a maximum job timeout for each runner to prevent projects
 with longer job timeouts from using the runner. The maximum job timeout is
-used if it is shorter than the job timeout defined in the project.
+used of it is shorter than the job timeout defined in the project.
 
 ### For an instance runner
 
@@ -405,7 +405,7 @@ You can use tags to run different jobs on different platforms. For
 example, if you have an OS X runner with tag `osx` and a Windows runner with tag
 `windows`, you can run a job on each platform.
 
-Update the `tags` field in the `.gitlab-ci.yml`:
+Update the `tags` field in the `config.toml`:
 
 ```yaml
 windows job:

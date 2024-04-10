@@ -33,12 +33,13 @@ module QA
           end
 
           base.view 'app/assets/javascripts/snippets/components/show.vue' do
-            element 'code-button'
+            element 'clone-button'
+            element 'snippet-embed-dropdown'
           end
 
-          base.view 'app/assets/javascripts/vue_shared/components/code_dropdown/snippet_code_dropdown.vue' do
-            element 'copy-http-url'
-            element 'copy-ssh-url'
+          base.view 'app/assets/javascripts/vue_shared/components/clone_dropdown/clone_dropdown.vue' do
+            element 'copy-http-url-button'
+            element 'copy-ssh-url-button'
           end
 
           base.view 'app/views/shared/notes/_comment_button.html.haml' do
@@ -70,6 +71,10 @@ module QA
           base.view 'app/views/projects/notes/_more_actions_dropdown.html.haml' do
             element 'more-actions-dropdown'
             element 'delete-comment-button'
+          end
+
+          base.view 'app/assets/javascripts/snippets/components/embed_dropdown.vue' do
+            element 'copy-button'
           end
 
           base.view 'app/assets/javascripts/blob/components/blob_header_default_actions.vue' do
@@ -149,23 +154,13 @@ module QA
           end
         end
 
-        RSpec::Matchers.define :have_embed_option do
+        RSpec::Matchers.define :have_embed_dropdown do
           match do |page|
-            page.has_element?('copy-embedded-code')
+            page.has_element?('snippet-embed-dropdown')
           end
 
           match_when_negated do |page|
-            page.has_no_element?('copy-embedded-code')
-          end
-        end
-
-        RSpec::Matchers.define :have_share_option do
-          match do |page|
-            page.has_element?('copy-share-url')
-          end
-
-          match_when_negated do |page|
-            page.has_no_element?('copy-share-url')
+            page.has_no_element?('snippet-embed-dropdown')
           end
         end
 
@@ -184,23 +179,19 @@ module QA
           end
         end
 
-        def click_code_button
-          click_element('code-button')
-        end
-
         def get_repository_uri_http
-          click_element('code-button')
+          click_element('clone-button')
           Git::Location.new(find_element('copy-http-url-button')['data-clipboard-text']).uri.to_s
         end
 
         def get_repository_uri_ssh
-          click_element('code-button')
+          click_element('clone-button')
           Git::Location.new(find_element('copy-ssh-url-button')['data-clipboard-text']).uri.to_s
         end
 
         def get_sharing_link
-          click_element('code-button')
-          Git::Location.new(find_element('copy-share-url-button')['data-clipboard-text']).uri.to_s
+          click_element('snippet-embed-dropdown')
+          find_element('copy-button', action: 'Share')['data-clipboard-text']
         end
 
         def add_comment(comment)
