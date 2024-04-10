@@ -24230,6 +24230,12 @@ msgstr ""
 msgid "Got it"
 msgstr ""
 
+msgid "GpgKeys| Manage GPG keys"
+msgstr ""
+
+msgid "GpgKeys| There is an unverified GPG key associated with your profile. Please review your GPG keys."
+msgstr ""
+
 msgid "Grafana URL"
 msgstr ""
 
@@ -55636,9 +55642,6 @@ msgid "UserProfile|An error occurred loading the personal projects. Please refre
 msgstr ""
 
 msgid "UserProfile|Blocked user"
-msgstr ""
-
-msgid "UserProfile|Bot activity"
 msgstr ""
 
 msgid "UserProfile|Busy"
