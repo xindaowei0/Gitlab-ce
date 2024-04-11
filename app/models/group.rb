@@ -823,8 +823,10 @@ class Group < Namespace
   end
 
   def execute_integrations(data, hooks_scope)
-    integrations.public_send(hooks_scope).each do |integration| # rubocop:disable GitlabSecurity/PublicSend
-      integration.async_execute(data)
+    run_after_commit_or_now do
+      integrations.public_send(hooks_scope).each do |integration| # rubocop:disable GitlabSecurity/PublicSend
+        integration.async_execute(data)
+      end
     end
   end
 
