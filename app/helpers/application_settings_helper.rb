@@ -242,7 +242,15 @@ module ApplicationSettingsHelper
       :default_artifacts_expire_in,
       :default_branch_name,
       :default_branch_protection,
-      :default_branch_protection_defaults,
+      { default_branch_protection_defaults: [
+        :allow_force_push,
+        :developer_can_initial_push,
+        :code_owner_approval_required,
+        {
+          allowed_to_merge: [:access_level],
+          allowed_to_push: [:access_level]
+        }
+      ] },
       :default_ci_config_path,
       :default_group_visibility,
       :default_preferred_language,

@@ -3,6 +3,7 @@
 class Admin::ApplicationSettingsController < Admin::ApplicationController
   include InternalRedirect
   include IntegrationsHelper
+  include DefaultBranchProtection
 
   # NOTE: Use @application_setting in this controller when you need to access
   # application_settings after it has been modified. This is because the
@@ -158,6 +159,8 @@ class Admin::ApplicationSettingsController < Admin::ApplicationController
         params[:application_setting][:required_instance_ci_template] = nil
       end
     end
+
+    normalize_default_branch_params!(:application_setting)
 
     remove_blank_params_for!(:elasticsearch_aws_secret_access_key, :eks_secret_access_key)
 
