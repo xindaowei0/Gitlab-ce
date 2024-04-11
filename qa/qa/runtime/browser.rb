@@ -260,6 +260,7 @@ module QA
         end
 
         def perform(&block)
+          QA::Runtime::Logger.debug("Visiting URL: \"#{url}\"")
           visit(url)
 
           simulate_slow_connection if Runtime::Env.simulate_slow_connection?
