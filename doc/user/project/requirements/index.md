@@ -75,7 +75,7 @@ You can edit a requirement from the requirements list page.
 
 Prerequisites:
 
-- You must have at least the Reporter role.
+- You must have at least the Reporter role, be the author of the requirement.
 
 To edit a requirement:
 
@@ -91,7 +91,7 @@ you're in the **Open** tab.
 
 Prerequisites:
 
-- You must have at least the Reporter role.
+- You must have at least the Reporter role, be the author of the requirement.
 
 To archive a requirement, select **Archive** (**{archive}**).
 
@@ -103,7 +103,7 @@ You can view the list of archived requirements in the **Archived** tab.
 
 Prerequisites:
 
-- You must have at least the Reporter role.
+- You must have at least the Reporter role, be the author of the requirement.
 
 ![archived requirements list](img/requirements_archived_list_view_v13_1.png)
 
