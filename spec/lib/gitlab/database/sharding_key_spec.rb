@@ -25,6 +25,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
       *tables_with_alternative_not_null_constraint,
       *['boards.project_id', 'boards.group_id'],
       'ci_pipeline_schedules.project_id',
+      'ci_sources_pipelines.project_id',
       'ci_triggers.project_id',
       *['internal_ids.project_id', 'internal_ids.namespace_id'], # https://gitlab.com/gitlab-org/gitlab/-/issues/451900
       *['labels.project_id', 'labels.group_id'], # https://gitlab.com/gitlab-org/gitlab/-/issues/434356
@@ -63,6 +64,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
       'ci_namespace_monthly_usages.namespace_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/321400
       'ci_builds_metadata.project_id',
       'geo_repository_deleted_events.project_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/439935
+      'ldap_group_links.group_id',
       'namespace_descendants.namespace_id',
       'p_batched_git_ref_updates_deletions.project_id',
       'p_catalog_resource_sync_events.project_id',
