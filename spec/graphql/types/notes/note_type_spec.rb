@@ -8,6 +8,7 @@ RSpec.describe GitlabSchema.types['Note'], feature_category: :team_planning do
       author
       body
       body_html
+      body_first_line_html
       award_emoji
       confidential
       internal

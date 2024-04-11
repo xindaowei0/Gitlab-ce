@@ -69,7 +69,7 @@ module MarkupHelper
     context.reverse_merge!(truncate_visible_max_chars: max_chars || md.length)
 
     text = prepare_for_rendering(md, context)
-    text = sanitize(
+    text = ActionView::Base.safe_list_sanitizer.sanitize(
       text,
       tags: tags,
       attributes: Rails::Html::WhiteListSanitizer.allowed_attributes +
@@ -78,7 +78,7 @@ module MarkupHelper
           data-reference-type data-project-path data-iid data-mr-title
           data-user
         ]
-    )
+    )&.html_safe
 
     render_links(text)
   end
@@ -184,10 +184,13 @@ module MarkupHelper
       next unless node.name == 'a'
       next node.remove if node.children.empty?
       next node.replace(node.children) if node['data-reference-type'] != 'user'
-      next node.append_class('current-user') if current_user && node['data-user'] == current_user.id.to_s
+
+      if defined?(current_user) && current_user && node['data-user'] == current_user.id.to_s
+        next node.append_class('current-user')
+      end
     end
 
-    sanitize text, scrubber: scrubber
+    ActionView::Base.safe_list_sanitizer.sanitize(text, scrubber: scrubber)&.html_safe
   end
 
   def markdown_toolbar_button(options = {})

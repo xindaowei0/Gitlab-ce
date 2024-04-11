@@ -43,6 +43,10 @@ module Types
         method: :note,
         description: 'Content of the note.'
 
+      field :body_first_line_html, GraphQL::Types::String,
+        null: false,
+        description: 'First line of the note content.'
+
       field :award_emoji, Types::AwardEmojis::AwardEmojiType.connection_type,
         null: true,
         description: 'List of emoji reactions associated with the note.'
@@ -119,6 +123,10 @@ module Types
         return super unless object.is_a?(SyntheticNote)
 
         ::Gitlab::GlobalId.build(object, model_name: object.class.to_s, id: object.discussion_id)
+      end
+
+      def body_first_line_html
+        ::MarkupHelper.first_line_in_markdown(object, :note, 125, project: object.project)
       end
     end
   end
