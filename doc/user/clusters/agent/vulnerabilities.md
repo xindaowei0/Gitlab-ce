@@ -4,7 +4,7 @@ group: Composition analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
-# Operational container scanning
+# Operational Container Scanning
 
 DETAILS:
 **Tier:** Ultimate
@@ -15,12 +15,12 @@ DETAILS:
 
 ## Supported architectures
 
-In GitLab agent for Kubernetes 16.10.0 and later and GitLab agent Helm Chart 1.25.0 and later, operational container scanning (OCS) is supported for `linux/arm64` and `linux/amd64`. For earlier versions, only `linux/amd64` is supported.
+Operational Container Scanning runs only on `linux/amd64` architecture due to a limitation of the [Trivy wrapper](https://gitlab.com/gitlab-org/security-products/analyzers/trivy-k8s-wrapper) image used for the scanning. To track support for `linux/arm64` see [issue 442804](https://gitlab.com/gitlab-org/gitlab/-/issues/442804).
 
 ## Enable operational container scanning
 
-You can use OCS to scan container images in your cluster for security vulnerabilities.
-In GitLab agent 16.9 and later, OCS uses a [wrapper image](https://gitlab.com/gitlab-org/security-products/analyzers/trivy-k8s-wrapper) around [Trivy](https://github.com/aquasecurity/trivy) to scan images for vulnerabilities.
+You can use operational container scanning (OCS) to scan container images in your cluster for security vulnerabilities.
+Starting from GitLab Agent release 16.9, OCS uses a [wrapper image](https://gitlab.com/gitlab-org/security-products/analyzers/trivy-k8s-wrapper) around [Trivy](https://github.com/aquasecurity/trivy) to scan images for vulnerabilities.
 Before GitLab 16.9, OCS directly used the [Trivy](https://github.com/aquasecurity/trivy) image.
 
 OCS can be configured to run on a cadence by using `agent config` or a project's scan execution policy.
@@ -168,10 +168,10 @@ To scan private images, the scanner relies on the image pull secrets (direct ref
 
 ## Limitations
 
-In GitLab agent 16.9 and later, operational container scanning:
+From GitLab Agent 16.9, Operational Container Scanning:
 
 - handles Trivy reports of up to 100MB. For previous releases this limit is 10MB.
-- is [disabled](../../../development/fips_compliance.md#unsupported-features-in-fips-mode) when the GitLab agent runs in `fips` mode.
+- is [disabled](../../../development/fips_compliance.md#unsupported-features-in-fips-mode) when the GitLab Agent runs in `fips` mode.
 
 ## Troubleshooting
 

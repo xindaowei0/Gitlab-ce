@@ -6,23 +6,17 @@ import { fetchPolicies } from '~/lib/graphql';
 import { isPositiveInteger } from '~/lib/utils/number_utils';
 import { scrollUp } from '~/lib/utils/scroll_utils';
 import { getParameterByName } from '~/lib/utils/url_utility';
-import { TYPENAME_USER } from '~/graphql_shared/constants';
-import { convertToGraphQLId } from '~/graphql_shared/utils';
 import IssuableList from '~/vue_shared/issuable/list/components/issuable_list_root.vue';
 import { DEFAULT_PAGE_SIZE, mergeRequestListTabs } from '~/vue_shared/issuable/list/constants';
-import {
-  OPERATORS_IS,
-  TOKEN_TITLE_AUTHOR,
-  TOKEN_TYPE_AUTHOR,
-} from '~/vue_shared/components/filtered_search_bar/constants';
 import {
   convertToApiParams,
   convertToSearchQuery,
   convertToUrlParams,
-  deriveSortKey,
   getFilterTokens,
   getInitialPageParams,
+  getSortKey,
   getSortOptions,
+  isSortKey,
 } from '~/issues/list/utils';
 import {
   CREATED_DESC,
@@ -31,6 +25,7 @@ import {
   PARAM_PAGE_AFTER,
   PARAM_PAGE_BEFORE,
   PARAM_STATE,
+  UPDATED_DESC,
   urlSortParams,
 } from '~/issues/list/constants';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
@@ -39,8 +34,6 @@ import { i18n } from '../constants';
 import getMergeRequestsQuery from '../queries/get_merge_requests.query.graphql';
 import getMergeRequestsCountsQuery from '../queries/get_merge_requests_counts.query.graphql';
 import MergeRequestStatistics from './merge_request_statistics.vue';
-
-const UserToken = () => import('~/vue_shared/components/filtered_search_bar/tokens/user_token.vue');
 
 export default {
   i18n,
@@ -77,7 +70,7 @@ export default {
         return this.queryVariables;
       },
       update(data) {
-        return data.project.mergeRequests?.nodes ?? [];
+        return data.project.mergeRequests.nodes ?? [];
       },
       fetchPolicy: fetchPolicies.CACHE_AND_NETWORK,
       nextFetchPolicy: fetchPolicies.CACHE_FIRST,
@@ -86,7 +79,7 @@ export default {
         if (!data) {
           return;
         }
-        this.pageInfo = data.project.mergeRequests?.pageInfo ?? {};
+        this.pageInfo = data.project.mergeRequests.pageInfo ?? {};
       },
       error(error) {
         this.mergeRequestsError = this.$options.i18n.errorFetchingMergeRequests;
@@ -144,33 +137,7 @@ export default {
       return convertToSearchQuery(this.filterTokens);
     },
     searchTokens() {
-      const preloadedUsers = [];
-
-      if (gon.current_user_id) {
-        preloadedUsers.push({
-          id: convertToGraphQLId(TYPENAME_USER, gon.current_user_id),
-          name: gon.current_user_fullname,
-          username: gon.current_username,
-          avatar_url: gon.current_user_avatar_url,
-        });
-      }
-
-      return [
-        {
-          type: TOKEN_TYPE_AUTHOR,
-          title: TOKEN_TITLE_AUTHOR,
-          icon: 'pencil',
-          token: UserToken,
-          dataType: 'user',
-          defaultUsers: [],
-          operators: OPERATORS_IS,
-          fullPath: this.fullPath,
-          isProject: true,
-          recentSuggestionsStorageKey: `${this.fullPath}-merge-requests-recent-tokens-author`,
-          preloadedUsers,
-          multiselect: false,
-        },
-      ];
+      return [];
     },
     showPaginationControls() {
       return (
@@ -257,12 +224,6 @@ export default {
 
       this.$router.push({ query: this.urlParams });
     },
-    handleFilter(tokens) {
-      this.filterTokens = tokens;
-      this.pageParams = getInitialPageParams(this.pageSize);
-
-      this.$router.push({ query: this.urlParams });
-    },
     handleSort(sortKey) {
       if (this.sortKey === sortKey) {
         return;
@@ -292,12 +253,28 @@ export default {
           Sentry.captureException(error);
         });
     },
-    updateData(sort) {
+    handlePageSizeChange(newPageSize) {
+      const pageParam = getParameterByName(PARAM_LAST_PAGE_SIZE) ? 'lastPageSize' : 'firstPageSize';
+      this.pageParams[pageParam] = newPageSize;
+      this.pageSize = newPageSize;
+      scrollUp();
+
+      this.$router.push({ query: this.urlParams });
+    },
+    updateData(sortValue) {
       const firstPageSize = getParameterByName(PARAM_FIRST_PAGE_SIZE);
       const lastPageSize = getParameterByName(PARAM_LAST_PAGE_SIZE);
       const state = getParameterByName(PARAM_STATE);
 
-      this.filterTokens = getFilterTokens(window.location.search);
+      const defaultSortKey = state === STATUS_CLOSED ? UPDATED_DESC : CREATED_DESC;
+      const dashboardSortKey = getSortKey(sortValue);
+      const graphQLSortKey = isSortKey(sortValue?.toUpperCase()) && sortValue.toUpperCase();
+
+      const sortKey = dashboardSortKey || graphQLSortKey || defaultSortKey;
+
+      const tokens = getFilterTokens(window.location.search);
+      this.filterTokens = tokens;
+
       this.pageParams = getInitialPageParams(
         this.pageSize,
         isPositiveInteger(firstPageSize) ? parseInt(firstPageSize, 10) : undefined,
@@ -305,7 +282,7 @@ export default {
         getParameterByName(PARAM_PAGE_AFTER),
         getParameterByName(PARAM_PAGE_BEFORE),
       );
-      this.sortKey = deriveSortKey({ sort, state });
+      this.sortKey = sortKey;
       this.state = state || STATUS_OPEN;
     },
   },
@@ -337,7 +314,7 @@ export default {
     @next-page="handleNextPage"
     @previous-page="handlePreviousPage"
     @sort="handleSort"
-    @filter="handleFilter"
+    @page-size-change="handlePageSizeChange"
   >
     <template #status="{ issuable = {} }">
       {{ getStatus(issuable) }}

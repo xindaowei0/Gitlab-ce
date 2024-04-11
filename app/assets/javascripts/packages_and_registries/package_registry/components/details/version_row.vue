@@ -59,12 +59,6 @@ export default {
     errorStatusRow() {
       return this.packageEntity?.status === PACKAGE_ERROR_STATUS;
     },
-    errorPackageStyle() {
-      return {
-        'gl-text-red-500': this.errorStatusRow,
-        'gl-font-weight-normal': this.errorStatusRow,
-      };
-    },
     dropdownItems() {
       return [
         {
@@ -91,7 +85,7 @@ export default {
   <list-item :selected="selected" v-bind="$attrs">
     <template #left-action>
       <gl-form-checkbox
-        v-if="packageEntity.userPermissions.destroyPackage"
+        v-if="packageEntity.canDestroy"
         class="gl-m-0"
         :checked="selected"
         @change="$emit('select')"
@@ -99,15 +93,10 @@ export default {
     </template>
     <template #left-primary>
       <div class="gl-display-flex gl-align-items-center gl-mr-3 gl-min-w-0">
-        <gl-link
-          v-if="containsWebPathLink"
-          class="gl-text-body gl-min-w-0"
-          :class="errorPackageStyle"
-          :href="packageLink"
-        >
+        <gl-link v-if="containsWebPathLink" class="gl-text-body gl-min-w-0" :href="packageLink">
           <gl-truncate :text="packageEntity.name" />
         </gl-link>
-        <gl-truncate v-else :class="errorPackageStyle" :text="packageEntity.name" />
+        <gl-truncate v-else :text="packageEntity.name" />
 
         <package-tags
           v-if="packageEntity.tags.nodes && packageEntity.tags.nodes.length"
@@ -149,7 +138,7 @@ export default {
       </span>
     </template>
 
-    <template v-if="packageEntity.userPermissions.destroyPackage" #right-action>
+    <template v-if="packageEntity.canDestroy" #right-action>
       <gl-disclosure-dropdown
         data-testid="delete-dropdown"
         icon="ellipsis_v"

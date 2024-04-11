@@ -84,8 +84,7 @@ module ResourceAccessTokens
         email: username_and_email_generator.email,
         username: username_and_email_generator.username,
         user_type: :project_bot,
-        skip_confirmation: true, # Bot users should always have their emails confirmed.
-        organization_id: resource.organization_id
+        skip_confirmation: true # Bot users should always have their emails confirmed.
       }
     end
 

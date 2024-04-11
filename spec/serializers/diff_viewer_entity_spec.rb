@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe DiffViewerEntity, feature_category: :code_review_workflow do
+RSpec.describe DiffViewerEntity do
   include RepoHelpers
 
   let(:project) { create(:project, :repository) }

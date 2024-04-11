@@ -46,11 +46,7 @@ class Groups::MilestonesController < Groups::ApplicationController
 
     respond_to do |format|
       format.html do
-        if @milestone.valid?
-          redirect_to milestone_path(@milestone)
-        else
-          render :edit
-        end
+        redirect_to milestone_path(@milestone)
       end
 
       format.json do

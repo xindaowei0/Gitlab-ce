@@ -29,7 +29,6 @@ module Integrations
 
     SECTION_TYPE_JIRA_TRIGGER = 'jira_trigger'
     SECTION_TYPE_JIRA_ISSUES = 'jira_issues'
-    SECTION_TYPE_JIRA_ISSUE_CREATION = 'jira_issue_creation'
 
     AUTH_TYPE_BASIC = 0
     AUTH_TYPE_PAT = 1
@@ -60,10 +59,6 @@ module Integrations
     # We should use username/password for Jira Server and email/api_token for Jira Cloud,
     # for more information check: https://gitlab.com/gitlab-org/gitlab-foss/issues/49936.
 
-    before_save :copy_project_key_to_project_keys,
-      if: -> {
-        Feature.disabled?(:jira_multiple_project_keys, group || project&.group)
-      }
     after_commit :update_deployment_type, on: [:create, :update], if: :update_deployment_type?
 
     enum comment_detail: {
@@ -135,10 +130,6 @@ module Integrations
       help: -> { s_('JiraService|Use a prefix to match Jira issue keys.') }
 
     field :jira_issue_transition_id, api_only: true
-
-    field :project_keys,
-      required: false,
-      api_only: true
 
     # TODO: we can probably just delegate as part of
     # https://gitlab.com/gitlab-org/gitlab/issues/29404
@@ -255,28 +246,12 @@ module Integrations
 
       # Currently, Jira issues are only configurable at the project and group levels.
       unless instance_level?
-        issues_title = if Feature.enabled?(:jira_multiple_project_keys, group || project&.group)
-                         s_('JiraService|View Jira issues (optional)')
-                       else
-                         _('Issues')
-                       end
-
         sections.push({
           type: SECTION_TYPE_JIRA_ISSUES,
-          title: issues_title,
+          title: _('Issues'),
           description: jira_issues_section_description,
           plan: 'premium'
         })
-
-        if Feature.enabled?(:jira_multiple_project_keys, group || project&.group)
-          sections.push({
-            type: SECTION_TYPE_JIRA_ISSUE_CREATION,
-            title: s_('JiraService|Jira issue creation from vulnerabilities (optional)'),
-            description: s_('JiraService|Create a Jira issue for a vulnerability to track any action taken ' \
-                            'to resolve or mitigate a vulnerability.'),
-            plan: 'ultimate'
-          })
-        end
       end
 
       sections
@@ -432,10 +407,6 @@ module Integrations
 
     def testable?
       group_level? || project_level?
-    end
-
-    def project_keys_as_string
-      project_keys.join(',')
     end
 
     private
@@ -718,10 +689,6 @@ module Integrations
       else
         data_fields.deployment_server!
       end
-    end
-
-    def copy_project_key_to_project_keys
-      data_fields.project_keys = [project_key]
     end
 
     def jira_cloud?

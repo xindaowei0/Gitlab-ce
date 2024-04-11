@@ -9,8 +9,8 @@ module Tasks
       def self.create_backup
         lock_backup do
           ::Gitlab::TaskHelpers.warn_user_is_not_gitlab
-          success = ::Backup::Manager.new(backup_progress).create
-          exit 1 unless success
+
+          ::Backup::Manager.new(backup_progress).create
         end
       end
 
@@ -26,8 +26,8 @@ module Tasks
         lock_backup do
           backup_manager = ::Backup::Manager.new(backup_progress)
           task = backup_manager.find_task(task_id)
-          success = backup_manager.run_create_task(task)
-          exit 1 unless success
+
+          backup_manager.run_create_task(task)
         end
       end
 

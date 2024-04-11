@@ -1,5 +1,5 @@
 <script>
-import { GlAlert, GlButton, GlForm, GlFormGroup, GlFormTextarea } from '@gitlab/ui';
+import { GlAlert, GlButton, GlForm, GlFormGroup } from '@gitlab/ui';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import { getDraft, clearDraft, updateDraft } from '~/lib/utils/autosave';
@@ -22,7 +22,6 @@ export default {
     GlButton,
     GlForm,
     GlFormGroup,
-    GlFormTextarea,
     MarkdownEditor,
     WorkItemDescriptionRendered,
   },
@@ -269,9 +268,6 @@ export default {
     },
     handleDescriptionTextUpdated(newText) {
       this.descriptionText = newText;
-      if (this.disableInlineEditing) {
-        this.$emit('updateDraft', this.descriptionText);
-      }
       this.updateWorkItem();
     },
   },
@@ -313,12 +309,11 @@ export default {
             </p>
             <details class="gl-mb-5">
               <summary class="gl-text-blue-500">{{ s__('WorkItem|View current version') }}</summary>
-              <gl-form-textarea
-                class="js-gfm-input js-autosize markdown-area gl-font-monospace!"
-                data-testid="conflicted-description"
+              <textarea
+                class="note-textarea js-gfm-input js-autosize markdown-area gl-p-3"
                 readonly
                 :value="conflictedDescription"
-              />
+              ></textarea>
             </details>
             <template #actions>
               <gl-button

@@ -2779,7 +2779,7 @@ RSpec.describe QuickActions::InterpretService, feature_category: :team_planning 
           MergeRequests::UpdateReviewerStateService,
           project: project, current_user: current_user
         ) do |service|
-          expect(service).to receive(:execute).with(merge_request, :unapproved)
+          expect(service).to receive(:execute).with(merge_request, "unreviewed")
         end
 
         service.execute(content, merge_request)
@@ -3036,7 +3036,7 @@ RSpec.describe QuickActions::InterpretService, feature_category: :team_planning 
       it 'includes current milestone name' do
         _, explanations = service.explain(content, merge_request)
 
-        expect(explanations).to eq(["Removes /#{project.full_path}%\"9.10\" milestone."])
+        expect(explanations).to eq(['Removes %"9.10" milestone.'])
       end
     end
 

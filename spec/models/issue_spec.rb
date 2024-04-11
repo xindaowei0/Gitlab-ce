@@ -1122,7 +1122,7 @@ RSpec.describe Issue, feature_category: :team_planning do
         allow(project).to receive(:forked?).and_return(true)
       end
 
-      it { is_expected.to be_can_be_worked_on }
+      it { is_expected.not_to be_can_be_worked_on }
     end
 
     it { is_expected.to be_can_be_worked_on }
@@ -1185,36 +1185,6 @@ RSpec.describe Issue, feature_category: :team_planning do
         project.project_feature.update_attribute(:issues_access_level, ProjectFeature::DISABLED)
 
         is_expected.to eq(false)
-      end
-    end
-
-    context 'with a group level issue' do
-      let(:group) { create(:group) }
-      let(:issue) { build(:work_item, namespace: group) }
-
-      context 'when readable_by? is false' do
-        it 'returns false' do
-          allow(issue).to receive(:readable_by?).and_return false
-          is_expected.to eq(false)
-        end
-      end
-
-      context 'when readable_by? is true' do
-        context 'when user.can_read_all_resources? is true' do
-          it 'returns true' do
-            allow(user).to receive(:can_read_all_resources?).and_return true
-
-            is_expected.to eq(true)
-          end
-        end
-
-        context 'when user.can_read_all_resources? is false' do
-          it 'returns false' do
-            allow(user).to receive(:can_read_all_resources?).and_return false
-
-            is_expected.to eq(false)
-          end
-        end
       end
     end
 

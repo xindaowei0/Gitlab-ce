@@ -3,7 +3,7 @@ module Gitlab
   module MergeRequests
     module Mergeability
       class ResultsStore
-        def initialize(merge_request:, interface: RedisInterface.new)
+        def initialize(interface: RedisInterface.new, merge_request:)
           @interface = interface
           @merge_request = merge_request
         end

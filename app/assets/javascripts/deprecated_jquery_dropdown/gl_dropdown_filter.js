@@ -27,7 +27,12 @@ export class GitLabDropdownFilter {
       });
     }, 500);
 
-    $clearButton.on('click', this.clear);
+    $clearButton.on('click', (e) => {
+      // Clear click
+      e.preventDefault();
+      e.stopPropagation();
+      return this.input.val('').trigger('input').focus();
+    });
     // Key events
     this.input
       .on('keydown', (e) => {
@@ -124,15 +129,5 @@ export class GitLabDropdownFilter {
       .parent()
       .find('.dropdown-menu-empty-item')
       .toggleClass('hidden', elements.is(':visible'));
-  }
-
-  clear(e) {
-    if (this.input.val() === '') return;
-    if (e) {
-      // Clear click
-      e.preventDefault();
-      e.stopPropagation();
-    }
-    this.input.val('').trigger('input').focus();
   }
 }

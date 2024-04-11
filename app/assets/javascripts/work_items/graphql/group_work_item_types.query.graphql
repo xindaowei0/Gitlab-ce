@@ -1,7 +1,7 @@
-query groupWorkItemTypes($fullPath: ID!, $name: IssueType) {
+query groupWorkItemTypes($fullPath: ID!) {
   workspace: group(fullPath: $fullPath) {
     id
-    workItemTypes(name: $name) {
+    workItemTypes {
       nodes {
         id
         name

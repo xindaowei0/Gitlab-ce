@@ -2,14 +2,9 @@ import VueApollo from 'vue-apollo';
 import Vue from 'vue';
 import { GlLoadingIcon, GlEmptyState, GlKeysetPagination } from '@gitlab/ui';
 import ProjectsView from '~/organizations/shared/components/projects_view.vue';
-import { SORT_DIRECTION_ASC, SORT_ITEM_NAME } from '~/organizations/shared/constants';
 import NewProjectButton from '~/organizations/shared/components/new_project_button.vue';
 import projectsQuery from '~/organizations/shared/graphql/queries/projects.query.graphql';
-import {
-  renderProjectDeleteSuccessToast,
-  deleteProjectParams,
-  formatProjects,
-} from 'ee_else_ce/organizations/shared/utils';
+import { formatProjects } from '~/organizations/shared/utils';
 import ProjectsList from '~/vue_shared/components/projects_list/projects_list.vue';
 import { ACTION_DELETE } from '~/vue_shared/components/list_actions/constants';
 import { createAlert } from '~/alert';
@@ -28,16 +23,6 @@ import {
 jest.mock('~/alert');
 jest.mock('~/api/projects_api');
 
-const MOCK_DELETE_PARAMS = {
-  testParam: true,
-};
-
-jest.mock('ee_else_ce/organizations/shared/utils', () => ({
-  ...jest.requireActual('ee_else_ce/organizations/shared/utils'),
-  renderProjectDeleteSuccessToast: jest.fn(),
-  deleteProjectParams: jest.fn(() => MOCK_DELETE_PARAMS),
-}));
-
 Vue.use(VueApollo);
 
 describe('ProjectsView', () => {
@@ -52,9 +37,6 @@ describe('ProjectsView', () => {
 
   const defaultPropsData = {
     listItemClass: 'gl-px-5',
-    search: 'foo',
-    sortName: SORT_ITEM_NAME.value,
-    sortDirection: SORT_DIRECTION_ASC,
   };
 
   const projects = {
@@ -154,20 +136,6 @@ describe('ProjectsView', () => {
         createComponent();
       });
 
-      it('calls GraphQL query with correct variables', async () => {
-        await waitForPromises();
-
-        expect(successHandler).toHaveBeenCalledWith({
-          id: defaultProvide.organizationGid,
-          search: defaultPropsData.search,
-          sort: 'name_asc',
-          last: null,
-          first: DEFAULT_PER_PAGE,
-          before: null,
-          after: null,
-        });
-      });
-
       it('renders `ProjectsList` component and passes correct props', async () => {
         await waitForPromises();
 
@@ -235,7 +203,7 @@ describe('ProjectsView', () => {
         });
 
         it('emits `page-change` event', () => {
-          expect(wrapper.emitted('page-change')[0]).toEqual([
+          expect(wrapper.emitted('page-change')[1]).toEqual([
             {
               endCursor: mockEndCursor,
               startCursor: null,
@@ -257,8 +225,6 @@ describe('ProjectsView', () => {
             first: DEFAULT_PER_PAGE,
             id: defaultProvide.organizationGid,
             last: null,
-            search: defaultPropsData.search,
-            sort: 'name_asc',
           });
         });
       });
@@ -297,7 +263,7 @@ describe('ProjectsView', () => {
         });
 
         it('emits `page-change` event', () => {
-          expect(wrapper.emitted('page-change')[0]).toEqual([
+          expect(wrapper.emitted('page-change')[1]).toEqual([
             {
               endCursor: null,
               startCursor: mockStartCursor,
@@ -319,8 +285,6 @@ describe('ProjectsView', () => {
             first: null,
             id: defaultProvide.organizationGid,
             last: DEFAULT_PER_PAGE,
-            search: defaultPropsData.search,
-            sort: 'name_asc',
           });
         });
       });
@@ -360,8 +324,7 @@ describe('ProjectsView', () => {
       it('calls deleteProject, properly sets loading state, and refetches list when promise resolves', async () => {
         findProjectsList().vm.$emit('delete', MOCK_PROJECT);
 
-        expect(deleteProjectParams).toHaveBeenCalledWith(MOCK_PROJECT);
-        expect(deleteProject).toHaveBeenCalledWith(MOCK_PROJECT.id, MOCK_DELETE_PARAMS);
+        expect(deleteProject).toHaveBeenCalledWith(MOCK_PROJECT.id);
         expect(
           findProjectsListProjectById(MOCK_PROJECT.id).actionLoadingStates[ACTION_DELETE],
         ).toBe(true);
@@ -373,13 +336,6 @@ describe('ProjectsView', () => {
         ).toBe(false);
         // Refetches list
         expect(successHandler).toHaveBeenCalledTimes(2);
-      });
-
-      it('does call renderProjectDeleteSuccessToast', async () => {
-        findProjectsList().vm.$emit('delete', MOCK_PROJECT);
-        await waitForPromises();
-
-        expect(renderProjectDeleteSuccessToast).toHaveBeenCalledWith(MOCK_PROJECT);
       });
 
       it('does not call createAlert', async () => {
@@ -404,8 +360,7 @@ describe('ProjectsView', () => {
       it('calls deleteProject, properly sets loading state, and shows error alert', async () => {
         findProjectsList().vm.$emit('delete', MOCK_PROJECT);
 
-        expect(deleteProjectParams).toHaveBeenCalledWith(MOCK_PROJECT);
-        expect(deleteProject).toHaveBeenCalledWith(MOCK_PROJECT.id, MOCK_DELETE_PARAMS);
+        expect(deleteProject).toHaveBeenCalledWith(MOCK_PROJECT.id);
         expect(
           findProjectsListProjectById(MOCK_PROJECT.id).actionLoadingStates[ACTION_DELETE],
         ).toBe(true);
@@ -423,13 +378,6 @@ describe('ProjectsView', () => {
           error,
           captureError: true,
         });
-      });
-
-      it('does not call renderProjectDeleteSuccessToast', async () => {
-        findProjectsList().vm.$emit('delete', MOCK_PROJECT);
-        await waitForPromises();
-
-        expect(renderProjectDeleteSuccessToast).not.toHaveBeenCalled();
       });
     });
   });

@@ -251,17 +251,15 @@ class Milestone < ApplicationRecord
   #
   #   Milestone.first.to_reference                           # => "%1"
   #   Milestone.first.to_reference(cross_namespace_project)  # => "gitlab-org/gitlab-foss%1"
-  #   Milestone.first
-  #     .to_reference(project, full: true, absolute_path: true) # => "/gitlab-org/gitlab-foss%1"
   #
-  def to_reference(from = nil, format: :name, full: false, absolute_path: false)
+  def to_reference(from = nil, format: :name, full: false)
     format_reference = timebox_format_reference(format)
     reference = "#{self.class.reference_prefix}#{format_reference}"
 
     if project
-      "#{project.to_reference_base(from, full: full, absolute_path: absolute_path)}#{reference}"
+      "#{project.to_reference_base(from, full: full)}#{reference}"
     else
-      "#{group.to_reference_base(from, full: full, absolute_path: absolute_path)}#{reference}"
+      reference
     end
   end
 
@@ -300,9 +298,9 @@ class Milestone < ApplicationRecord
   # milestone titles must be unique across project and group milestones
   def uniqueness_of_title
     if project
-      relation = self.class.for_projects_and_groups([project_id], [project.group&.self_and_ancestors_ids])
+      relation = self.class.for_projects_and_groups([project_id], [project.group&.id])
     elsif group
-      relation = self.class.for_projects_and_groups(group.all_project_ids, [group.self_and_hierarchy])
+      relation = self.class.for_projects_and_groups(group.projects.select(:id), [group.id])
     end
 
     title_exists = relation.find_by_title(title)

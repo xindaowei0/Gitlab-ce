@@ -19,7 +19,7 @@ If you need to configure runners on the machine where you installed GitLab Runne
 
 You can specify a maximum job timeout for each runner to prevent projects
 with longer job timeouts from using the runner. The maximum job timeout is
-used if it is shorter than the job timeout defined in the project.
+used of it is shorter than the job timeout defined in the project.
 
 ### For an instance runner
 
@@ -139,10 +139,6 @@ and the runner authentication token may be exposed. This means that anyone who r
 on an _instance runner_ can access another user's code that runs on the runner.
 Users with access to the runner authentication token can use it to create a clone of
 a runner and submit false jobs in a vector attack. For more information, see [Security Considerations](https://docs.gitlab.com/runner/security/).
-
-## Configuring long polling
-
-To reduce job queueing times and load on your GitLab server, configure [long polling](long_polling.md).
 
 ### Using instance runners in forked projects
 
@@ -405,7 +401,7 @@ You can use tags to run different jobs on different platforms. For
 example, if you have an OS X runner with tag `osx` and a Windows runner with tag
 `windows`, you can run a job on each platform.
 
-Update the `tags` field in the `.gitlab-ci.yml`:
+Update the `tags` field in the `config.toml`:
 
 ```yaml
 windows job:

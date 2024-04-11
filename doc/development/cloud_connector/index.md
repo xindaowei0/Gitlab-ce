@@ -6,7 +6,7 @@ info: Any user with at least the Maintainer role can merge updates to this conte
 
 # Cloud Connector
 
-[GitLab Cloud Connector](https://about.gitlab.com/direction/cloud-connector/) is a way to access services common to
+[GitLab Cloud Connector](https://about.gitlab.com/direction/cloud-connector) is a way to access services common to
 multiple GitLab deployments, instances, and cells. As of now, Cloud Connector is not a
 dedicated service itself, but rather a collection of APIs and code that standardizes the approach to authentication and
 other items when integrating Cloud based services with the GitLab instance. This page aims to explain how to use
@@ -35,8 +35,6 @@ To connect a feature in an existing backend service to Cloud Connector:
 
 1. Call `CloudConnector::AccessService.new.access_token(scopes: [...])` with the list of scopes your feature requires and include
 this token in the `Authorization` HTTP header field.
-Note that this can return `nil` if there is no valid token available. If there is no token, the call to Cloud Connector will
-not pass authorization, so it is recommended to return early.
 The backend service must validate this token and any scopes it carries when receiving the request.
 If you need to embed additional claims in the token specific to your use case, you can pass these
 in the `extra_claims` argument. **Scopes and other claims passed here will only be included in self-issued tokens on GitLab.com.**
@@ -58,21 +56,10 @@ Here we assume your backend service is called `foo` and is already reachable at 
 We also assume that the backend service exposes the feature using a `/new_feature_endpoint` endpoint.
 This allows clients to access the feature at `https://cloud.gitlab.com/foo/new_feature_endpoint`.
 
-Here, the parameters you pass to `access_token` have the following meaning:
-
-- `audience`: The name of the backend service. The token is bound to this backend
-  using the JWT `aud` claim.
-- `scopes`: The list of access scopes carried in this token. They should map to access points
-  in your backend, which could be HTTP endpoints or RPC calls.
-
 ```ruby
 include API::Helpers::CloudConnector
 
-token = ::CloudConnector::AccessService.new.access_token(
-  audience: 'foo',
-  scopes: [:new_feature_scope]
-)
-return unauthorized! if token.nil?
+token = ::CloudConnector::AccessService.new.access_token(scopes: [:new_feature_scope])
 
 Gitlab::HTTP.post(
   "https://cloud.gitlab.com/foo/new_feature_endpoint",
@@ -81,11 +68,6 @@ Gitlab::HTTP.post(
     }.merge(cloud_connector_headers(current_user))
 )
 ```
-
-NOTE:
-Any arguments you pass to `access_token` that configure the token returned only take hold for
-tokens issued on GitLab.com. For self-managed GitLab instances the token is read as-is from
-the database and never modified.
 
 #### CustomersDot
 
@@ -101,7 +83,6 @@ To add a new feature bound to a scope:
     token as a scope.
 
     <!-- markdownlint-disable proper-names -->
-    `backend` is the targeted backend service and will become the token audience.
 
     `service_start_time` is the cut-off date after which payment for this feature is required.
 
@@ -120,8 +101,8 @@ To add a new feature bound to a scope:
       services:
         new_feature_scope:
           service_start_time: 2024-02-15 00:00:00 UTC
-          min_gitlab_version: '16.8'
-          bundled_with: 'duo_pro'
+            min_gitlab_version: '16.8'
+            bundled_with: 'duo_pro'
     ```
 
 1. **Optional:** If the backend service the token is used for requires additional claims to be embedded in the
@@ -271,4 +252,4 @@ and assign it to the Cloud Connector group.
 
 ## Testing
 
-An example for how to set up an end-to-end integration with the AI gateway as the backend service can be found [here](../ai_features/index.md#local-setup).
+An example for how to set up an end-to-end integration with the AI gateway as the backend service can be found [here](../ai_features/index.md#setup).

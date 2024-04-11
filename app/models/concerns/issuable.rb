@@ -29,7 +29,6 @@ module Issuable
   include VersionedDescription
   include SortableTitle
   include Exportable
-  include ReportableChanges
 
   TITLE_LENGTH_MAX = 255
   TITLE_HTML_LENGTH_MAX = 800
@@ -566,7 +565,7 @@ module Issuable
   end
 
   def to_hook_data(user, old_associations: {})
-    changes = reportable_changes
+    changes = previous_changes
 
     if old_associations.present?
       changes.merge!(hook_association_changes(old_associations))

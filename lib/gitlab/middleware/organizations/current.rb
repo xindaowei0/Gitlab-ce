@@ -15,7 +15,9 @@ module Gitlab
         def call(env)
           @request = Rack::Request.new(env)
 
-          ::Current.organization = calculated_organization
+          if Feature.enabled?(:current_organization_middleware, type: :gitlab_com_derisk)
+            ::Current.organization = calculated_organization
+          end
 
           @app.call(env)
         end

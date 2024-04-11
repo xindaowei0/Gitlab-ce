@@ -4,7 +4,6 @@ class Import::GithubController < Import::BaseController
   extend ::Gitlab::Utils::Override
 
   include ImportHelper
-  include SafeFormatHelper
   include ActionView::Helpers::SanitizeHelper
   include Import::GithubOauth
 
@@ -16,7 +15,7 @@ class Import::GithubController < Import::BaseController
 
   rescue_from Octokit::Unauthorized, with: :provider_unauthorized
   rescue_from Octokit::TooManyRequests, with: :provider_rate_limit
-  rescue_from Octokit::Forbidden, with: :provider_forbidden
+  rescue_from Octokit::Forbidden, with: :provider_scope_validation_error
   rescue_from Gitlab::GithubImport::RateLimitError, with: :rate_limit_threshold_exceeded
 
   delegate :client, to: :client_proxy, private: true
@@ -51,6 +50,8 @@ class Import::GithubController < Import::BaseController
   end
 
   def status
+    @fine_grained = Gitlab::GithubImport.fine_grained_personal_token?(session[access_token_key])
+
     client_repos
 
     respond_to do |format|
@@ -252,24 +253,15 @@ class Import::GithubController < Import::BaseController
       alert: _("GitHub API rate limit exceeded. Try again after %{reset_time}") % { reset_time: reset_time }
   end
 
-  def provider_forbidden
+  def provider_scope_validation_error
     session[access_token_key] = nil
-    docs_link = helpers.link_to(
-      '',
-      help_page_url('user/project/import/github', anchor: 'use-a-github-personal-access-token'),
-      target: '_blank',
-      rel: 'noopener noreferrer'
-    )
-    tag_pair_docs_link = tag_pair(docs_link, :link_start, :link_end)
-    alert_message = safe_format(
-      s_(
-        "GithubImport|Your GitHub personal access token does not have the required scope or permission to import. " \
-        "Please see our %{link_start}documentation%{link_end} for more information about GitHub access tokens."
-      ),
-      tag_pair_docs_link
-    )
-
-    redirect_to new_import_url, alert: alert_message
+    redirect_to new_import_url,
+      alert: format(
+        s_("GithubImport|Your GitHub access token does not have the correct scope to import. " \
+           "Please use a token with the '%{repo}' scope, and with the '%{read_org}' scope " \
+           "if importing collaborators."),
+        repo: 'repo', read_org: 'read:org'
+      )
   end
 
   def auth_state_key

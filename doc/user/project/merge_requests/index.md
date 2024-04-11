@@ -89,7 +89,7 @@ To filter the list of merge requests:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Code > Merge requests**.
-1. Above the list of merge requests, select **Search or filter results**.
+1. Above the list of merge requests, select **Search or filter results...**.
 1. From the dropdown list, select the attribute you wish to filter by. Some examples:
    - [**By environment or deployment date**](#by-environment-or-deployment-date).
    - **ID**: Enter filter `#30` to return only merge request 30.
@@ -193,14 +193,9 @@ To remove an assignee, clear the user from the same dropdown list.
 
 If you decide to permanently stop work on a merge request,
 GitLab recommends you close the merge request rather than
-[delete it](manage.md#delete-a-merge-request).
-
-Prerequisites:
-
-- You must be the author or assignees of the merge request, or
-- You must have the Developer, Maintainer, or Owner [roles](../../permissions.md) in a project.
-
-To close merge requests in the project:
+[delete it](#delete-a-merge-request). The author and assignees of a merge request, and users with
+Developer, Maintainer, or Owner [roles](../../permissions.md) in a project
+can close merge requests in the project:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Code > Merge requests** and find your merge request.
@@ -209,6 +204,22 @@ To close merge requests in the project:
 
 GitLab closes the merge request, but preserves records of the merge request,
 its comments, and any associated pipelines.
+
+### Delete a merge request
+
+GitLab recommends you close, rather than delete, merge requests.
+You cannot undo the deletion of a merge request.
+
+Prerequisites:
+
+- You must have the Owner role for the project.
+
+To delete a merge request:
+
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Code > Merge requests** and find the merge request you want to delete.
+1. Select **Edit**.
+1. Scroll to the bottom of the page, and select **Delete merge request**.
 
 ### Delete the source branch on merge
 

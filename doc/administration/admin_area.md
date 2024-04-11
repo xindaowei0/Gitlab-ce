@@ -17,9 +17,6 @@ self-managed instances. If you are an administrator, to access the Admin Area:
 - In GitLab 16.1 and later: on the left sidebar, select **Search or go to**, then select **Admin Area**.
 - In GitLab 16.0 and earlier: on the top bar, select **Main menu > Admin**.
 
-If the GitLab instance uses Admin Mode, you must [enable Admin Mode for your session](settings/sign_in_restrictions.md#turn-on-admin-mode-for-your-session) before
-the **Admin Area** button is visible.
-
 NOTE:
 Only administrators can access the Admin Area.
 
@@ -90,7 +87,7 @@ To filter only projects in that namespace, select from the **Namespace** dropdow
 You can combine the filter options. For example, to list only public projects with `score` in their name:
 
 1. Select the **Public** tab.
-1. Enter `score` in the **Filter by name** text box.
+1. Enter `score` in the **Filter by name...** input box.
 
 ## Administering users
 
@@ -366,17 +363,17 @@ To access the **Runners** page:
 
 To search runners' descriptions:
 
-1. In the **Search or filter results** text box, type the description of the runner you want to
+1. In the **Search or filter results...** field, type the description of the runner you want to
    find.
 1. Press <kbd>Enter</kbd>.
 
 You can also filter runners by status, type, and tag. To filter:
 
-1. Select a tab or the **Search or filter results** text box.
+1. Select a tab or the **Search or filter results...** field.
 1. Select any **Type**, or filter by **Status** or **Tags**.
 1. Select or enter your search criteria.
 
-![Attributes of a runner filtered by status](img/index_runners_search_or_filter_v14_5.png)
+![Attributes of a runner, with the **Search or filter results...** field active](img/index_runners_search_or_filter_v14_5.png)
 
 #### Bulk delete runners
 
@@ -451,7 +448,7 @@ The **System Info** page provides the following statistics:
 | Disk Usage     | Disk space in use, and total disk space available |
 | System started | When the system hosting GitLab was started. In GitLab 15.1 and earlier, this was an uptime statistic. |
 
-These statistics are updated only when you go to the **System Info** page, or you refresh the page in your browser.
+These statistics are updated only when you navigate to the **System Info** page, or you refresh the page in your browser.
 
 ### Background Jobs
 

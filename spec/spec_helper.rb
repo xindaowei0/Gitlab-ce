@@ -69,10 +69,10 @@ require_relative('../jh/spec/spec_helper') if Gitlab.jh?
 require Rails.root.join("spec/support/helpers/stub_requests.rb")
 
 # Then the rest
-Dir[Rails.root.join("spec/support/helpers/*.rb")].each { |f| require f }
-Dir[Rails.root.join("spec/support/shared_contexts/*.rb")].each { |f| require f }
-Dir[Rails.root.join("spec/support/shared_examples/*.rb")].each { |f| require f }
-Dir[Rails.root.join("spec/support/**/*.rb")].each { |f| require f }
+Dir[Rails.root.join("spec/support/helpers/*.rb")].sort.each { |f| require f }
+Dir[Rails.root.join("spec/support/shared_contexts/*.rb")].sort.each { |f| require f }
+Dir[Rails.root.join("spec/support/shared_examples/*.rb")].sort.each { |f| require f }
+Dir[Rails.root.join("spec/support/**/*.rb")].sort.each { |f| require f }
 
 require_relative '../tooling/quality/test_level'
 
@@ -205,7 +205,6 @@ RSpec.configure do |config|
   config.include UnlockPipelinesHelpers, :unlock_pipelines
   config.include UserWithNamespaceShim
   config.include OrphanFinalArtifactsCleanupHelpers, :orphan_final_artifacts_cleanup
-  config.include ClickHouseHelpers, :click_house
 
   config.include_context 'when rendered has no HTML escapes', type: :view
 
@@ -214,12 +213,22 @@ RSpec.configure do |config|
   include StubMember
 
   if ENV['CI'] || ENV['RETRIES']
+    # This includes the first try, i.e. tests will be run 2 times before failing.
+    config.default_retry_count = ENV.fetch('RETRIES', 1).to_i + 1
+
     # Gradually stop using rspec-retry
     # See https://gitlab.com/gitlab-org/gitlab/-/issues/438388
-    config.default_retry_count = 1
-    config.prepend_before(:each, type: :feature) do |example|
-      # This includes the first try, i.e. tests will be run 2 times before failing.
-      example.metadata[:retry] = ENV.fetch('RETRIES', 1).to_i + 1
+    %i[
+      bin channels commands components config contracts controller db
+      dependencies dot_gitlab_ci experiments finders
+      graphql haml_lint helpers initializers keeps lib mailers metrics_server
+      migrations models policies presenters rack_servers requests
+      routing rubocop scripts serializers services sidekiq sidekiq_cluster
+      spam support_specs tasks tooling uploaders validators views workers
+    ].each do |type|
+      config.prepend_before(:each, type: type) do |example|
+        example.metadata[:retry] = 1
+      end
     end
 
     config.exceptions_to_hard_fail = [DeprecationToolkitEnv::DeprecationBehaviors::SelectiveRaise::RaiseDisallowedDeprecation]
@@ -322,12 +331,14 @@ RSpec.configure do |config|
       # Postgres is the primary data source, and ClickHouse only when enabled in certain cases.
       stub_feature_flags(clickhouse_data_collection: false)
 
+      # The code under this flag will be removed soon
+      # We are temporarily keeping it in place while we confirm some assumptions
+      # https://gitlab.com/gitlab-org/gitlab/-/issues/440667
+      stub_feature_flags(ci_text_interpolation: false)
+
       # The Vue version of the merge request list app is missing a lot of information
       # disabling this for now whilst we work on it across multiple merge requests
       stub_feature_flags(vue_merge_request_list: false)
-
-      # Work in progress reviewer sidebar that does not have most of the features yet
-      stub_feature_flags(reviewer_assign_drawer: false)
     else
       unstub_all_feature_flags
     end

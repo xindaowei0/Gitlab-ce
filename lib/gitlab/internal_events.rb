@@ -12,16 +12,13 @@ module Gitlab
       property: [String],
       value: [Integer, Float]
     }.freeze
-    DEFAULT_ADDITIONAL_PROPERTIES = {}.freeze
 
     class << self
       include Gitlab::Tracking::Helpers
       include Gitlab::Utils::StrongMemoize
       include Gitlab::UsageDataCounters::RedisCounter
 
-      def track_event(
-        event_name, category: nil, send_snowplow_event: true,
-        additional_properties: DEFAULT_ADDITIONAL_PROPERTIES, **kwargs)
+      def track_event(event_name, category: nil, send_snowplow_event: true, additional_properties: {}, **kwargs)
         raise UnknownEventError, "Unknown event: #{event_name}" unless EventDefinitions.known_event?(event_name)
 
         validate_properties!(additional_properties, kwargs)
@@ -118,14 +115,12 @@ module Gitlab
         user = kwargs[:user]
         project = kwargs[:project]
         namespace = kwargs[:namespace]
-        feature_enabled_by_namespace_ids = kwargs[:feature_enabled_by_namespace_ids]
 
         standard_context = Tracking::StandardContext.new(
           project_id: project&.id,
           user_id: user&.id,
           namespace_id: namespace&.id,
-          plan_name: namespace&.actual_plan_name,
-          feature_enabled_by_namespace_ids: feature_enabled_by_namespace_ids
+          plan_name: namespace&.actual_plan_name
         ).to_context
 
         service_ping_context = Tracking::ServicePingContext.new(

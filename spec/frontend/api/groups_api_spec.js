@@ -1,11 +1,10 @@
 import MockAdapter from 'axios-mock-adapter';
-import group from 'test_fixtures/api/groups/post.json';
 import getGroupTransferLocationsResponse from 'test_fixtures/api/groups/transfer_locations.json';
+import group from 'test_fixtures/api/groups/post.json';
 import { HTTP_STATUS_OK } from '~/lib/utils/http_status';
 import axios from '~/lib/utils/axios_utils';
 import { DEFAULT_PER_PAGE } from '~/api';
 import {
-  deleteGroup,
   updateGroup,
   getGroupTransferLocations,
   getGroupMembers,
@@ -45,22 +44,6 @@ describe('GroupsApi', () => {
       const res = await updateGroup(mockGroupId, mockData);
 
       expect(res.data).toMatchObject({ id: mockGroupId, ...mockData });
-    });
-  });
-
-  describe('deleteGroup', () => {
-    beforeEach(() => {
-      jest.spyOn(axios, 'delete');
-    });
-
-    it('deletes to the correct URL', () => {
-      const expectedUrl = `${mockUrlRoot}/api/${mockApiVersion}/groups/${mockGroupId}`;
-
-      mock.onDelete(expectedUrl).replyOnce(HTTP_STATUS_OK);
-
-      return deleteGroup(mockGroupId).then(() => {
-        expect(axios.delete).toHaveBeenCalledWith(expectedUrl);
-      });
     });
   });
 

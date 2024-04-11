@@ -1,6 +1,6 @@
 <script>
 import { isEmpty } from 'lodash';
-import { GlAlert, GlButton, GlTooltipDirective, GlEmptyState } from '@gitlab/ui';
+import { GlAlert, GlSkeletonLoader, GlButton, GlTooltipDirective, GlEmptyState } from '@gitlab/ui';
 import noAccessSvg from '@gitlab/svgs/dist/illustrations/analytics/no-access.svg?raw';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { s__ } from '~/locale';
@@ -34,7 +34,6 @@ import { findHierarchyWidgetChildren } from '../utils';
 import WorkItemTree from './work_item_links/work_item_tree.vue';
 import WorkItemActions from './work_item_actions.vue';
 import WorkItemTodos from './work_item_todos.vue';
-import WorkItemNotificationsWidget from './work_item_notifications_widget.vue';
 import WorkItemTitle from './work_item_title.vue';
 import WorkItemAttributesWrapper from './work_item_attributes_wrapper.vue';
 import WorkItemCreatedUpdated from './work_item_created_updated.vue';
@@ -46,7 +45,6 @@ import WorkItemRelationships from './work_item_relationships/work_item_relations
 import WorkItemStickyHeader from './work_item_sticky_header.vue';
 import WorkItemAncestors from './work_item_ancestors/work_item_ancestors.vue';
 import WorkItemTitleWithEdit from './work_item_title_with_edit.vue';
-import WorkItemLoading from './work_item_loading.vue';
 
 export default {
   i18n,
@@ -57,10 +55,10 @@ export default {
   components: {
     GlAlert,
     GlButton,
+    GlSkeletonLoader,
     GlEmptyState,
     WorkItemActions,
     WorkItemTodos,
-    WorkItemNotificationsWidget,
     WorkItemCreatedUpdated,
     WorkItemDescription,
     WorkItemAwardEmoji,
@@ -74,7 +72,6 @@ export default {
     WorkItemStickyHeader,
     WorkItemAncestors,
     WorkItemTitleWithEdit,
-    WorkItemLoading,
   },
   mixins: [glFeatureFlagMixin()],
   inject: ['fullPath', 'isGroup', 'reportAbusePath'],
@@ -183,9 +180,6 @@ export default {
     },
     workItemsMvc2Enabled() {
       return this.glFeatures.workItemsMvc2;
-    },
-    newTodoAndNotificationsEnabled() {
-      return this.glFeatures.notificationsTodosButtons;
     },
     parentWorkItem() {
       return this.isWidgetPresent(WIDGET_TYPE_HIERARCHY)?.parent;
@@ -429,8 +423,11 @@ export default {
       </gl-alert>
     </section>
     <section :class="workItemBodyClass">
-      <div v-if="workItemLoading">
-        <work-item-loading :two-column-view="workItemsBetaEnabled" />
+      <div v-if="workItemLoading" class="gl-max-w-26 gl-py-5">
+        <gl-skeleton-loader :height="65" :width="240">
+          <rect width="240" height="20" x="5" y="0" rx="4" />
+          <rect width="100" height="20" x="5" y="45" rx="4" />
+        </gl-skeleton-loader>
       </div>
       <template v-else>
         <div class="gl-sm-display-none! gl-display-flex">
@@ -488,18 +485,9 @@ export default {
               :current-user-todos="currentUserTodos"
               @error="updateError = $event"
             />
-            <work-item-notifications-widget
-              v-if="newTodoAndNotificationsEnabled"
-              :full-path="fullPath"
-              :work-item-id="workItem.id"
-              :subscribed-to-notifications="workItemNotificationsSubscribed"
-              :can-update="canUpdate"
-              @error="updateError = $event"
-            />
             <work-item-actions
               :full-path="fullPath"
               :work-item-id="workItem.id"
-              :hide-subscribe="newTodoAndNotificationsEnabled"
               :subscribed-to-notifications="workItemNotificationsSubscribed"
               :work-item-type="workItemType"
               :work-item-type-id="workItemTypeId"

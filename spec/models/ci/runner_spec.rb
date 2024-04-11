@@ -32,16 +32,6 @@ RSpec.describe Ci::Runner, type: :model, feature_category: :runner do
     end
   end
 
-  describe '#owner_runner_namespace' do
-    it 'considers the first group' do
-      runner = create(:ci_runner, :group)
-
-      with_cross_joins_prevented do
-        expect(runner.owner_runner_namespace.namespace_id).to eq(runner.groups.first.id)
-      end
-    end
-  end
-
   describe 'projects association' do
     let(:runner) { create(:ci_runner, :project) }
 
@@ -493,7 +483,7 @@ RSpec.describe Ci::Runner, type: :model, feature_category: :runner do
     let!(:runner3) { create(:ci_runner, :instance, contacted_at: 1.month.ago, created_at: 2.months.ago) }
     let!(:runner4) { create(:ci_runner, :instance, contacted_at: 1.month.ago, created_at: 3.months.ago) }
 
-    it { is_expected.to contain_exactly(runner1, runner3, runner4) }
+    it { is_expected.to eq([runner1, runner3, runner4]) }
   end
 
   describe '.active' do
@@ -887,40 +877,55 @@ RSpec.describe Ci::Runner, type: :model, feature_category: :runner do
   end
 
   describe '#status', :freeze_time do
+    let(:runner) { build(:ci_runner, :instance, created_at: 3.months.ago) }
+
     subject { runner.status }
 
     context 'never connected' do
-      let(:runner) { build(:ci_runner, :instance, :unregistered, created_at: 3.months.ago) }
+      before do
+        runner.contacted_at = nil
+      end
 
       it { is_expected.to eq(:stale) }
 
       context 'created recently' do
-        let(:runner) { build(:ci_runner, :instance, :unregistered, created_at: 1.day.ago) }
+        before do
+          runner.created_at = 1.day.ago
+        end
 
         it { is_expected.to eq(:never_contacted) }
       end
     end
 
     context 'inactive but online' do
-      let(:runner) { build(:ci_runner, :instance, active: false, contacted_at: 1.second.ago) }
+      before do
+        runner.contacted_at = 1.second.ago
+        runner.active = false
+      end
 
       it { is_expected.to eq(:online) }
     end
 
     context 'contacted 1s ago' do
-      let(:runner) { build(:ci_runner, :instance, contacted_at: 1.second.ago) }
+      before do
+        runner.contacted_at = 1.second.ago
+      end
 
       it { is_expected.to eq(:online) }
     end
 
     context 'contacted recently' do
-      let(:runner) { build(:ci_runner, :instance, contacted_at: (3.months - 1.second).ago) }
+      before do
+        runner.contacted_at = (3.months - 1.second).ago
+      end
 
       it { is_expected.to eq(:offline) }
     end
 
     context 'contacted long time ago' do
-      let(:runner) { build(:ci_runner, :instance, created_at: 3.months.ago, contacted_at: 3.months.ago) }
+      before do
+        runner.contacted_at = 3.months.ago
+      end
 
       it { is_expected.to eq(:stale) }
     end
@@ -1085,7 +1090,7 @@ RSpec.describe Ci::Runner, type: :model, feature_category: :runner do
         end
 
         it 'updates only ip_address' do
-          expect_redis_update(values.merge(contacted_at: Time.current, creation_state: :finished))
+          expect_redis_update(values.merge(contacted_at: Time.current))
 
           heartbeat
         end
@@ -2135,7 +2140,7 @@ RSpec.describe Ci::Runner, type: :model, feature_category: :runner do
   describe 'status scopes' do
     let_it_be(:online_runner) { create(:ci_runner, :instance, contacted_at: 1.second.ago) }
     let_it_be(:offline_runner) { create(:ci_runner, :instance, contacted_at: 2.hours.ago) }
-    let_it_be(:never_contacted_runner) { create(:ci_runner, :instance, :unregistered) }
+    let_it_be(:never_contacted_runner) { create(:ci_runner, :instance, contacted_at: nil) }
 
     describe '.online' do
       subject(:runners) { described_class.online }

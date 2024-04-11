@@ -27,8 +27,6 @@ export default {
     GlBadge,
     ListActions,
     DangerConfirmModal,
-    GroupListItemInactiveBadge: () =>
-      import('ee_component/vue_shared/components/groups_list/group_list_item_inactive_badge.vue'),
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -101,9 +99,6 @@ export default {
     hasActionDelete() {
       return this.group.availableActions?.includes(ACTION_DELETE);
     },
-    isActionDeleteLoading() {
-      return this.group.actionLoadingStates?.[ACTION_DELETE];
-    },
   },
   methods: {
     onActionDelete() {
@@ -175,7 +170,6 @@ export default {
         class="gl-display-flex gl-align-items-center gl-gap-x-3 gl-flex-shrink-0 gl-mt-3 gl-md-pl-0 gl-md-mt-0 gl-md-ml-3 gl-md-h-9"
         :class="statsPadding"
       >
-        <group-list-item-inactive-badge :group="group" />
         <div
           v-gl-tooltip="$options.i18n.subgroups"
           :aria-label="$options.i18n.subgroups"
@@ -218,8 +212,7 @@ export default {
       v-model="isDeleteModalVisible"
       :modal-id="modalId"
       :phrase="group.fullName"
-      :confirm-loading="isActionDeleteLoading"
-      @confirm.prevent="$emit('delete', group)"
+      @confirm="$emit('delete', group)"
     />
   </li>
 </template>

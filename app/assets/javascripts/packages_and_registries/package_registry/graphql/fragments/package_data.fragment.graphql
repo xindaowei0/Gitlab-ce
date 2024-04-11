@@ -5,7 +5,7 @@ fragment PackageData on Package {
   packageType
   createdAt
   status
-  statusMessage
+  canDestroy
   tags {
     nodes {
       id
@@ -32,8 +32,5 @@ fragment PackageData on Package {
   }
   _links {
     webPath
-  }
-  userPermissions {
-    destroyPackage
   }
 }

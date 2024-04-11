@@ -15,7 +15,6 @@ export default {
       update: (r) => r.object?.savedReplies?.nodes,
       variables() {
         return {
-          path: this.path,
           ...this.pagination,
         };
       },
@@ -38,10 +37,7 @@ export default {
     CreateForm,
     List,
   },
-  inject: {
-    path: { default: '' },
-    fetchAllQuery: { required: true },
-  },
+  inject: ['fetchAllQuery'],
   data() {
     return {
       savedReplies: [],
@@ -76,7 +72,7 @@ export default {
     <template #header>
       <div class="gl-new-card-title-wrapper" data-testid="title">
         <h3 class="gl-new-card-title">
-          {{ __('Comment templates') }}
+          {{ __('My comment templates') }}
         </h3>
         <div class="gl-new-card-count">
           <gl-icon name="comment-lines" class="gl-mr-2" />

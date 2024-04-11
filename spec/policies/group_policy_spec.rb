@@ -241,20 +241,6 @@ RSpec.describe GroupPolicy, feature_category: :system_access do
     end
   end
 
-  context 'organization owner' do
-    let(:current_user) { organization_owner }
-
-    specify do
-      expect_allowed(*public_permissions)
-      expect_allowed(*guest_permissions)
-      expect_allowed(*reporter_permissions)
-      expect_allowed(*developer_permissions)
-      expect_allowed(*maintainer_permissions)
-      expect_allowed(*owner_permissions)
-      expect_allowed(*admin_permissions)
-    end
-  end
-
   context 'migration bot' do
     let_it_be(:migration_bot) { Users::Internal.migration_bot }
     let_it_be(:current_user) { migration_bot }
@@ -1410,14 +1396,6 @@ RSpec.describe GroupPolicy, feature_category: :system_access do
 
             it { is_expected.to be_allowed(:register_group_runners) }
           end
-
-          context 'with specific group runner registration token disallowed' do
-            before do
-              group.allow_runner_registration_token = false
-            end
-
-            it { is_expected.to be_disallowed(:register_group_runners) }
-          end
         end
       end
 
@@ -1442,14 +1420,6 @@ RSpec.describe GroupPolicy, feature_category: :system_access do
       context 'with specific group runner registration disabled' do
         before do
           group.runner_registration_enabled = false
-        end
-
-        it { is_expected.to be_disallowed(:register_group_runners) }
-      end
-
-      context 'with specific group runner registration token disallowed' do
-        before do
-          group.allow_runner_registration_token = false
         end
 
         it { is_expected.to be_disallowed(:register_group_runners) }
@@ -1727,16 +1697,10 @@ RSpec.describe GroupPolicy, feature_category: :system_access do
       specify { is_expected.to be_disallowed(:destroy_user_achievement) }
     end
 
-    context 'when current user is not a group member' do
+    context 'when current user can not see the group' do
       let(:current_user) { non_group_member }
 
-      specify { is_expected.to be_disallowed(:read_achievement) }
-
-      context 'when the group is public' do
-        let_it_be(:group) { create(:group, :public) }
-
-        specify { is_expected.to be_allowed(:read_achievement) }
-      end
+      specify { is_expected.to be_allowed(:read_achievement) }
     end
 
     context 'when current user is not an owner' do

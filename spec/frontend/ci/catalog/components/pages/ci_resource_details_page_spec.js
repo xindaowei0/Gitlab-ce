@@ -159,11 +159,13 @@ describe('CiResourceDetailsPage', () => {
       });
 
       it('passes expected props', () => {
-        expect(findHeaderComponent().props()).toMatchObject({
+        expect(findHeaderComponent().props()).toEqual({
           isLoadingDetails: false,
           isLoadingSharedData: false,
           openIssuesCount: defaultAdditionalData.openIssuesCount,
           openMergeRequestsCount: defaultAdditionalData.openMergeRequestsCount,
+          pipelineStatus:
+            defaultAdditionalData.versions.nodes[0].commit.pipelines.nodes[0].detailedStatus,
           resource: defaultSharedData,
         });
       });
@@ -177,7 +179,6 @@ describe('CiResourceDetailsPage', () => {
       it('passes expected props', () => {
         expect(findDetailsComponent().props()).toEqual({
           resourcePath: cleanLeadingSeparator(defaultSharedData.webPath),
-          version: defaultSharedData.versions.nodes[0].name,
         });
       });
     });

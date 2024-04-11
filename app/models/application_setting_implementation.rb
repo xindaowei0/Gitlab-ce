@@ -501,8 +501,6 @@ module ApplicationSettingImplementation
   end
 
   def runners_registration_token
-    return unless Gitlab::CurrentSettings.allow_runner_registration_token
-
     ensure_runners_registration_token!
   end
 
@@ -521,7 +519,7 @@ module ApplicationSettingImplementation
   def usage_ping_features_enabled
     return false unless usage_ping_enabled? && super
 
-    return include_optional_metrics_in_service_ping if Gitlab.ee? && respond_to?(:include_optional_metrics_in_service_ping)
+    return include_optional_metrics_in_service_ping if Gitlab.ee?
 
     true
   end

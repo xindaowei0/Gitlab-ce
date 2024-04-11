@@ -238,12 +238,7 @@ module API
         user = find_user(params[:id])
         not_found!('User') unless user
 
-        service_response = ::Users::UnfollowService.new(
-          follower: current_user,
-          followee: user
-        ).execute
-
-        if service_response.success?
+        if current_user.unfollow(user)
           present user, with: Entities::UserBasic
         else
           not_modified!
@@ -299,7 +294,7 @@ module API
       post feature_category: :user_profile do
         authenticated_as_admin!
 
-        params = declared_params(include_missing: false).merge(organization_id: Current.organization&.id)
+        params = declared_params(include_missing: false)
 
         # TODO: Remove in 16.0. Issue: https://gitlab.com/gitlab-org/gitlab/-/issues/387005
         if params.key?(:private_profile) && params[:private_profile].nil?

@@ -22,7 +22,6 @@ function parseDatasetToProps(data) {
     projectId,
     commentDetail,
     projectKey,
-    projectKeys,
     learnMorePath,
     aboutPricingUrl,
     triggerEvents,
@@ -39,7 +38,6 @@ function parseDatasetToProps(data) {
     jiraIssueTransitionId,
     artifactRegistryPath,
     personalAccessTokensPath,
-    workloadIdentityFederationPath,
     redirectTo,
     upgradeSlackUrl,
     ...booleanAttributes
@@ -89,11 +87,9 @@ function parseDatasetToProps(data) {
       initialEnableJiraVulnerabilities: enableJiraVulnerabilities,
       initialVulnerabilitiesIssuetype: vulnerabilitiesIssuetype,
       initialProjectKey: projectKey,
-      initialProjectKeys: projectKeys,
     },
     googleCloudArtifactRegistryProps: {
       artifactRegistryPath,
-      workloadIdentityFederationPath,
     },
     learnMorePath,
     aboutPricingUrl,

@@ -10,18 +10,19 @@ const JUST_APPROVED = 'approved';
 
 const REVIEW_STATE_ICONS = {
   APPROVED: {
-    name: 'check-circle',
+    name: 'status-success',
     class: 'gl-text-green-500',
     title: __('Reviewer approved changes'),
   },
   REQUESTED_CHANGES: {
-    name: 'error',
+    name: 'status-alert',
     class: 'gl-text-red-500',
     title: __('Reviewer requested changes'),
   },
   REVIEWED: {
-    name: 'comment-lines',
-    class: 'gl-text-blue-500',
+    name: 'comment',
+    class: 'gl-bg-blue-500 gl-text-white gl-icon s16 gl-rounded-full gl--flex-center',
+    size: 8,
     title: __('Reviewer commented'),
   },
   UNREVIEWED: {
@@ -129,14 +130,11 @@ export default {
           ],
         };
       }
-      return (
-        REVIEW_STATE_ICONS[user.mergeRequestInteraction.reviewState] ||
-        REVIEW_STATE_ICONS.UNREVIEWED
-      );
+      return REVIEW_STATE_ICONS[user.mergeRequestInteraction.reviewState];
     },
     showRequestReviewButton(user) {
       if (!user.mergeRequestInteraction.approved) {
-        return !['UNREVIEWED', 'UNAPPROVED'].includes(user.mergeRequestInteraction.reviewState);
+        return user.mergeRequestInteraction.reviewState !== 'UNREVIEWED';
       }
 
       return true;

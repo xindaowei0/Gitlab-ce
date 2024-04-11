@@ -264,7 +264,7 @@ module Gitlab
       end
 
       def slack_link_regex
-        @slack_link_regex ||= Gitlab::UntrustedRegexp.new('<([^|<>]*[|][^|<>]*)>')
+        @slack_link_regex ||= /<(.*[|].*)>/i
       end
 
       private

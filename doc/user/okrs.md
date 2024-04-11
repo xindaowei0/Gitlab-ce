@@ -19,7 +19,7 @@ FLAG:
 On self-managed GitLab, by default this feature is not available. To make it available per project, an administrator can [enable the featured flag](../administration/feature_flags.md) named `okrs_mvc`.
 On GitLab.com, by default this feature is not available, but can be configured by GitLab.com administrators.
 On GitLab Dedicated, this feature is not available.
-This feature is not ready for production use.
+The feature is not ready for production use.
 
 [Objectives and key results](https://en.wikipedia.org/wiki/OKR) (OKRs) are a framework for setting
 and tracking goals that are aligned with your organization's overall strategy and vision.
@@ -55,7 +55,7 @@ To know if your OKR makes sense, you can use this sentence:
 <!-- vale gitlab.FutureTense = YES -->
 
 To learn how to create better OKRs and how we use them at GitLab, see the
-[Objectives and Key Results handbook page](https://handbook.gitlab.com/handbook/company/okrs/).
+[Objectives and Key Results handbook page](https://about.gitlab.com/company/okrs/).
 
 ## Create an objective
 
@@ -354,7 +354,7 @@ To reorder them, drag them around.
 FLAG:
 On self-managed GitLab, by default this feature is not available. To make it available, an administrator can [enable the feature flag](../administration/feature_flags.md) named `okr_checkin_reminders`.
 On GitLab.com and GitLab Dedicated, this feature is not available.
-This feature is not ready for production use.
+The feature is not ready for production use.
 
 Schedule check-in reminders to remind your team to provide status updates on the key results you care
 about.
@@ -511,14 +511,10 @@ If an OKR is closed with a locked discussion, then you cannot reopen it until th
 
 ## Two-column layout
 
-DETAILS:
-**Status:** Beta
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/415077) in GitLab 16.2 [with a flag](../administration/feature_flags.md) named `work_items_mvc_2`. Disabled by default. This feature is in [Beta](../policy/experiment-beta-support.md).
-> - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/446064) to feature flag named `work_items_beta` in GitLab 16.10. Disabled by default.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/415077) in GitLab 16.2 [with a flag](../administration/feature_flags.md) named `work_items_mvc_2`. Disabled by default.
 
 FLAG:
-On self-managed GitLab, by default this feature is not available. To make it available per group, an administrator can [enable the feature flag](../administration/feature_flags.md) named `work_items_beta`.
+On self-managed GitLab, by default this feature is not available. To make it available, an administrator can [enable the feature flag](../administration/feature_flags.md) named `work_items_mvc_2`.
 On GitLab.com and GitLab Dedicated, this feature is not available.
 This feature is not ready for production use.
 
@@ -526,10 +522,7 @@ When enabled, OKRs use a two-column layout, similar to issues.
 The description and threads are on the left, and attributes, such as labels
 or assignees, on the right.
 
-This feature is in [Beta](../policy/experiment-beta-support.md).
-If you find a bug, [comment on the feedback issue](https://gitlab.com/gitlab-org/gitlab/-/issues/442090).
-
-![OKR two column view](img/objective_two_column_view_v16_10.png)
+![OKR two column view](img/objective_two_column_view_v16_7.png)
 
 ## Linked items in OKRs
 

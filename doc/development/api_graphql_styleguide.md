@@ -333,7 +333,7 @@ Further reading:
 
 - [GraphQL Best Practices Guide](https://graphql.org/learn/best-practices/#nullability).
 - GraphQL documentation on [Object types and fields](https://graphql.org/learn/schema/#object-types-and-fields).
-- [Using nullability in GraphQL](https://www.apollographql.com/blog/using-nullability-in-graphql)
+- [Using nullability in GraphQL](https://www.apollographql.com/blog/graphql/basics/using-nullability-in-graphql/)
 
 ### Exposing Global IDs
 
@@ -1461,19 +1461,9 @@ issues(labelName: "bug", not: {labelName: "bug2"}) {
 }
 ```
 
-You can use the `negated` helper from `Gitlab::Graphql::NegatableArguments` in your type or resolver.
-For example:
-
-```ruby
-extend ::Gitlab::Graphql::NegatableArguments
-
-negated do
-  argument :labels, [GraphQL::STRING_TYPE],
-            required: false,
-            as: :label_name,
-            description: 'Array of label names. All resolved merge requests will not have these labels.'
-end
-```
+To avoid duplicated argument definitions, you can place these arguments in a reusable module (or
+class, if the arguments are nested). Alternatively, you can consider to add a
+[helper resolver method](https://gitlab.com/gitlab-org/gitlab/-/issues/258969).
 
 ### Metadata
 

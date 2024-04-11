@@ -6,6 +6,16 @@
 
 .groups-list {
   @include basic-list;
+
+  li {
+    a {
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
 }
 
 .group-root-path {
@@ -78,6 +88,18 @@ table.pipeline-project-metrics tr td {
     width: 62px;
     height: 50px;
   }
+}
+
+.user-access-role {
+  padding-left: $gl-spacing-scale-3;
+  padding-right: $gl-spacing-scale-3;
+  display: inline-block;
+  color: $gl-text-color-secondary;
+  font-size: 12px;
+  line-height: 20px;
+  border: 1px solid $border-color;
+  border-radius: $label-border-radius;
+  font-weight: $gl-font-weight-normal;
 }
 
 .groups-list-tree-container {

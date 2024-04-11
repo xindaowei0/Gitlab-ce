@@ -6,13 +6,9 @@ import { ACTION_DELETE } from '~/vue_shared/components/list_actions/constants';
 import { DEFAULT_PER_PAGE } from '~/api';
 import { deleteProject } from '~/rest_api';
 import { createAlert } from '~/alert';
-import {
-  renderProjectDeleteSuccessToast,
-  deleteProjectParams,
-  formatProjects,
-} from 'ee_else_ce/organizations/shared/utils';
 import { SORT_ITEM_NAME, SORT_DIRECTION_ASC } from '../constants';
 import projectsQuery from '../graphql/queries/projects.query.graphql';
+import { formatProjects } from '../utils';
 import NewProjectButton from './new_project_button.vue';
 
 export default {
@@ -96,8 +92,6 @@ export default {
       variables() {
         return {
           id: this.organizationGid,
-          search: this.search,
-          sort: this.sort,
           ...this.pagination,
         };
       },
@@ -110,6 +104,13 @@ export default {
           nodes: formatProjects(nodes),
           pageInfo,
         };
+      },
+      result() {
+        this.$emit('page-change', {
+          endCursor: this.pagination.after,
+          startCursor: this.pagination.before,
+          hasPreviousPage: this.pageInfo.hasPreviousPage,
+        });
       },
       error(error) {
         createAlert({ message: this.$options.i18n.errorMessage, error, captureError: true });
@@ -139,9 +140,6 @@ export default {
         last: this.startCursor && this.perPage,
         before: this.startCursor,
       };
-    },
-    sort() {
-      return `${this.sortName}_${this.sortDirection}`;
     },
     isLoading() {
       return this.$apollo.queries.projects.loading;
@@ -178,9 +176,8 @@ export default {
 
       try {
         this.setProjectIsDeleting(nodeIndex, true);
-        await deleteProject(project.id, deleteProjectParams(project));
+        await deleteProject(project.id);
         this.$apollo.queries.projects.refetch();
-        renderProjectDeleteSuccessToast(project);
       } catch (error) {
         createAlert({ message: this.$options.i18n.deleteErrorMessage, error, captureError: true });
       } finally {

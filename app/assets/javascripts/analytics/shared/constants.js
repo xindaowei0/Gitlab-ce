@@ -128,10 +128,6 @@ export const CONTRIBUTOR_METRICS = {
   COUNT: CONTRIBUTOR_COUNT_TYPE,
 };
 
-export const AI_METRICS = {
-  CODE_SUGGESTIONS_USAGE_RATE: 'code_suggestions_usage_rate',
-};
-
 export const METRIC_TOOLTIPS = {
   [DORA_METRICS.DEPLOYMENT_FREQUENCY]: {
     description: s__(
@@ -232,14 +228,6 @@ export const METRIC_TOOLTIPS = {
       anchor: 'view-the-number-of-merge-requests-in-a-date-range',
     }),
   },
-  [AI_METRICS.CODE_SUGGESTIONS_USAGE_RATE]: {
-    description: s__(
-      'ValueStreamAnalytics|Monthly user engagement with AI Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique contributors.',
-    ),
-    groupLink: '',
-    projectLink: '',
-    docsLink: helpPagePath('user/analytics'),
-  },
 };
 
 // TODO: Remove this once the migration to METRIC_TOOLTIPS is complete
@@ -289,7 +277,6 @@ export const USAGE_OVERVIEW_DEFAULT_DATE_RANGE = {
 
 export const USAGE_OVERVIEW_IDENTIFIER_GROUPS = 'groups';
 export const USAGE_OVERVIEW_IDENTIFIER_PROJECTS = 'projects';
-export const USAGE_OVERVIEW_IDENTIFIER_USERS = 'users';
 export const USAGE_OVERVIEW_IDENTIFIER_ISSUES = 'issues';
 export const USAGE_OVERVIEW_IDENTIFIER_MERGE_REQUESTS = 'merge_requests';
 export const USAGE_OVERVIEW_IDENTIFIER_PIPELINES = 'pipelines';
@@ -299,9 +286,6 @@ export const USAGE_OVERVIEW_METADATA = {
   [USAGE_OVERVIEW_IDENTIFIER_GROUPS]: { options: { title: __('Groups'), titleIcon: 'group' } },
   [USAGE_OVERVIEW_IDENTIFIER_PROJECTS]: {
     options: { title: __('Projects'), titleIcon: 'project' },
-  },
-  [USAGE_OVERVIEW_IDENTIFIER_USERS]: {
-    options: { title: __('Users'), titleIcon: 'user' },
   },
   [USAGE_OVERVIEW_IDENTIFIER_ISSUES]: {
     options: { title: __('Issues'), titleIcon: 'issues' },
@@ -317,7 +301,6 @@ export const USAGE_OVERVIEW_METADATA = {
 export const USAGE_OVERVIEW_QUERY_INCLUDE_KEYS = {
   [USAGE_OVERVIEW_IDENTIFIER_GROUPS]: 'includeGroups',
   [USAGE_OVERVIEW_IDENTIFIER_PROJECTS]: 'includeProjects',
-  [USAGE_OVERVIEW_IDENTIFIER_USERS]: 'includeUsers',
   [USAGE_OVERVIEW_IDENTIFIER_ISSUES]: 'includeIssues',
   [USAGE_OVERVIEW_IDENTIFIER_MERGE_REQUESTS]: 'includeMergeRequests',
   [USAGE_OVERVIEW_IDENTIFIER_PIPELINES]: 'includePipelines',

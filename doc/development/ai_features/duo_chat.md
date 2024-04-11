@@ -21,8 +21,8 @@ Rails backend sends then instructions to the Large Language Model (LLM) via the 
 There is a difference in the setup for Saas and self-managed instances.
 We recommend to start with a process described for SaaS-only AI features.
 
-1. [Setup SaaS-only AI features](index.md#saas-only-features).
-1. [Setup self-managed AI features](index.md#local-setup).
+1. [Setup SaaS-only AI features](index.md#test-saas-only-ai-features-locally).
+1. [Setup self-managed AI features](index.md#test-ai-features-with-ai-gateway-locally).
 
 ## Working with GitLab Duo Chat
 
@@ -40,12 +40,12 @@ If you find an undocumented issue, you should document it in this section after 
 | Problem                                               | Solution |
 | ----------------------------------------------------- | -------- |
 | There is no Chat button in the GitLab UI.             | Make sure your user is a part of a group with enabled Experimental and Beta features. |
-| Chat replies with "Forbidden by auth provider" error. | Backend can't access LLMs. Make sure your [AI Gateway](index.md#local-setup) is setup correctly. |
+| Chat replies with "Forbidden by auth provider" error. | Backend can't access LLMs. Make sure your [AI Gateway](index.md#test-ai-features-with-ai-gateway-locally) is setup correctly. |
 | Requests takes too long to appear in UI  | Consider restarting Sidekiq by running `gdk restart rails-background-jobs`. If that doesn't work, try `gdk kill` and then `gdk start`. Alternatively, you can bypass Sidekiq entirely. To do that temporary alter `Llm::CompletionWorker.perform_async` statements with `Llm::CompletionWorker.perform_inline` |
 
 ## Contributing to GitLab Duo Chat
 
-From the code perspective, Chat is implemented in the similar fashion as other AI features. Read more about GitLab [AI Abstraction layer](index.md#feature-development-abstraction-layer).
+From the code perspective, Chat is implemented in the similar fashion as other AI features. Read more about GitLab [AI Abstraction layer](index.md#abstraction-layer).
 
 The Chat feature uses a [zero-shot agent](https://gitlab.com/gitlab-org/gitlab/blob/master/ee/lib/gitlab/llm/chain/agents/zero_shot/executor.rb) that includes a system prompt explaining how the large language model should interpret the question and provide an
 answer. The system prompt defines available tools that can be used to gather
@@ -78,7 +78,7 @@ To add a new tool:
 
 1. Test and iterate on the prompt using RSpec tests that make real requests to the large language model.
     - Prompts require trial and error, the non-deterministic nature of working with LLM can be surprising.
-    - Anthropic provides good [guide](https://docs.anthropic.com/claude/docs/intro-to-prompting) on working on prompts.
+    - Anthropic provides good [guide](https://docs.anthropic.com/claude/docs/introduction-to-prompt-design) on working on prompts.
     - GitLab [guide](prompts.md) on working with prompts.
 
 1. Implement code in the tool to parse the response from the large language model and return it to the zero-shot agent.
@@ -105,42 +105,6 @@ export LLM_DEBUG=1
 gdk start
 tail -f log/llm.log
 ```
-
-## Tracing with LangSmith
-
-Tracing is a powerful tool for understanding the behavior of your LLM application.
-LangSmith has best-in-class tracing capabilities, and it's integrated with GitLab Duo Chat. Tracing can help you track down issues like:
-
-- I'm new to GitLab Duo Chat and would like to understand what's going on under the hood.
-- Where exactly the process failed when you got an unexpected answer.
-- Which process was a bottle neck of the latency.
-- What tool was used for an ambiguous question.
-
-![LangSmith UI](img/langsmith.png)
-
-Tracing is especially useful for evaluation that runs GitLab Duo Chat against large dataset.
-LangSmith integration works with any tools, including [Prompt Library](https://gitlab.com/gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/prompt-library)
-and [RSpec tests](#testing-gitlab-duo-chat).
-
-### Use tracing with LangSmith
-
-NOTE:
-Tracing is available in Development and Testing environment only.
-It's not available in Production environment.
-
-1. Access to [LangSmith](https://smith.langchain.com/) site and create an account.
-1. Create [an API key](https://docs.smith.langchain.com/setup#create-an-api-key).
-1. Set the following environment variables in GDK. You can define it in `env.runit` or directly `export` in the terminal.
-
-    ```shell
-    export LANGCHAIN_TRACING_V2=true
-    export LANGCHAIN_API_KEY='<your-api-key>'
-    export LANGCHAIN_PROJECT='<your-project-name>'
-    export LANGCHAIN_ENDPOINT='api.smith.langchain.com'
-    export GITLAB_RAILS_RACK_TIMEOUT=180 # Extending puma timeout for using LangSmith with Prompt Library as the evaluation tool.
-    ```
-
-1. Restart GDK.
 
 ## Testing GitLab Duo Chat
 
@@ -181,7 +145,7 @@ REAL_AI_REQUEST=1 bundle exec rspec ee/spec/lib/gitlab/llm/completions/chat_real
 ```
 
 When you update the test questions that require documentation embeddings,
-make sure you [generate a new fixture](index.md#using-in-specs) and
+make sure you [generate a new fixture](index.md#use-embeddings-in-specs) and
 commit it together with the change.
 
 ## Testing with CI
@@ -311,8 +275,9 @@ and the analysis is tracked as a Snowplow event.
 The analysis can contain any of the attributes defined in the latest [iglu schema](https://gitlab.com/gitlab-org/iglu/-/blob/master/public/schemas/com.gitlab/ai_question_category/jsonschema).
 
 - All possible "category" and "detailed_category" are listed [here](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/gitlab/llm/fixtures/categories.xml).
-- The following is yet to be implemented:
+- The following are yet to be implemented:
   - "is_proper_sentence"
+  - "asked_on_the_same_page"
 - The following are deprecated:
   - "number_of_questions_in_history"
   - "length_of_questions_in_history"
@@ -325,21 +290,8 @@ The analysis can contain any of the attributes defined in the latest [iglu schem
 In the table below I present what requirements must be fulfilled so the `access_duo_chat` policy would return `true` in different
 contexts.
 
-| | GitLab.com | Dedicated or Self-managed | All instances |
-|----------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------|
-| for user outside of project or group (`user.can?(:access_duo_chat)`)  | User need to belong to at least one group on Premium or Ultimate tier with `experiment_and_beta_features` group setting switched on | - Instance needs to be on Premium or Ultimate tier<br>- Instance needs to have `instance_level_ai_beta_features_enabled` setting switched on |  |
-| for user in group context (`user.can?(:access_duo_chat, group)`)     | - User needs to belong to at least one group on Premium or Ultimate tier with `experiment_and_beta_features` group setting switched on<br>- Root ancestor group of the group needs to be on Premium or Ultimate tier and have `experiment_and_beta_features` setting switched on | - Instance needs to be on Premium or Ultimate tier<br>- Instance needs to have `instance_level_ai_beta_features_enabled` setting switched on | User must have at least _read_ permissions on the group |
-| for user in project context (`user.can?(:access_duo_chat, project)`) | - User needs to belong to at least one group on the Premium or Ultimate tier with `experiment_and_beta_features` group setting enabled<br>- Project root ancestor group needs to be on Premium or Ultimate tier and have `experiment_and_beta_features` group setting switched on | - Instance need to be on Ultimate tier<br>- Instance needs to have `instance_level_ai_beta_features_enabled` setting switched on | User must to have at least _read_ permission on the project |
-
-## Running GitLab Duo Chat prompt experiments
-
-Before being merged, all prompt or model changes for GitLab Duo Chat should both:
-
-1. Be behind a feature flag *and*
-1. Be evaluated locally
-
-The type of local evaluation needed depends on the type of change. GitLab Duo Chat local evaluation using the Prompt Library is an effective way of measuring average correctness of responses to questions about issues and epics.
-
-Follow [the Prompt Library guide](https://gitlab.com/gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/prompt-library/-/blob/main/doc/how-to/run_duo_chat_eval.md#seeding-the-local-gdk-instance-with-issue-and-epics-data) to evaluate GitLab Duo Chat changes locally. The prompt library docs are the single source of truth and should be the most up-to-date.
-
-Please, see the video ([internal link](https://drive.google.com/file/d/1X6CARf0gebFYX4Rc9ULhcfq9LLLnJ_O-)) that covers the full setup.
+|                                                                      | on SaaS                                                                                                                                                                  | on Self-managed                                                                                                                                                                      |
+|----------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| for user (`user.can?(:access_duo_chat)`)                             | User need to belong to at least one group on Ultimate tier and with `experiment_and_beta_features` group setting switched on                                             | Instance need to be on Ultimate tier and instance need to have `instance_level_ai_beta_features_enabled` setting switched on                                                         |
+| for user in group context (`user.can?(:access_duo_chat, group)`)     | User need to be a member of that group, root ancestor group of this group needs to be on Ultimate tier and with `experiment_and_beta_features` group setting switched on | Instance need to be on Ultimate tier and instance need to have `instance_level_ai_beta_features_enabled` setting switched on, user needs to have at least _read_ permission to group |
+| for user in project context (`user.can?(:access_duo_chat, project)`) | User need to be a member of that project, project needs to have root ancestor group on Ultimate tier and with `experiment_and_beta_features` group setting switched on   | Instance need to be on Ultimate tier and instance need to have `instance_level_ai_beta_features_enabled` setting switched on, user needs to have at least _read_ permission to project |

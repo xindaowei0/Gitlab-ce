@@ -1,6 +1,6 @@
 ---
 description: random event string
-internal_events: true
+category: InternalEventTracking
 action: random_name
 identifiers:
 - project

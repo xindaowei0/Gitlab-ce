@@ -82,7 +82,7 @@ export const initGitlabWebIDE = async (el) => {
       signIn: el.dataset.signInPath,
     },
     featureFlags: {
-      settingsSync: true,
+      settingsSync: gon.features.webIdeSettingsSync || false,
     },
     editorFont,
     codeSuggestionsEnabled,

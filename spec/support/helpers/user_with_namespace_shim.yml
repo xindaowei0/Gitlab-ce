@@ -276,6 +276,7 @@
 - ee/spec/views/admin/users/show.html.haml_spec.rb
 - ee/spec/views/compliance_management/compliance_framework/_project_settings.html.haml_spec.rb
 - ee/spec/views/profiles/preferences/show.html.haml_spec.rb
+- ee/spec/views/shared/billings/_eoa_bronze_plan_banner.html.haml_spec.rb
 - ee/spec/views/shared/promotions/_promotion_link_project.html.haml_spec.rb
 - ee/spec/workers/groups/enterprise_users/associate_worker_spec.rb
 - ee/spec/workers/groups/enterprise_users/bulk_associate_by_domain_worker_spec.rb
@@ -449,6 +450,7 @@
 - spec/features/profiles/list_users_comment_template_spec.rb
 - spec/features/profiles/oauth_applications_spec.rb
 - spec/features/profiles/password_spec.rb
+- spec/features/profiles/personal_access_tokens_spec.rb
 - spec/features/profiles/two_factor_auths_spec.rb
 - spec/features/profiles/user_changes_notified_of_own_activity_spec.rb
 - spec/features/profiles/user_creates_comment_template_spec.rb
@@ -937,7 +939,7 @@
 - spec/services/merge_requests/update_service_spec.rb
 - spec/services/milestones/promote_service_spec.rb
 - spec/services/milestones/transfer_service_spec.rb
-- spec/services/namespace_settings/assign_attributes_service_spec.rb
+- spec/services/namespace_settings/update_service_spec.rb
 - spec/services/notes/build_service_spec.rb
 - spec/services/notes/copy_service_spec.rb
 - spec/services/notes/create_service_spec.rb

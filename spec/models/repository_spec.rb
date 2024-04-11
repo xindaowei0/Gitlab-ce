@@ -386,26 +386,6 @@ RSpec.describe Repository, feature_category: :source_code_management do
       end
     end
 
-    context 'when Gitaly raises a CommandError error' do
-      let(:error_message) { 'Boom' }
-
-      before do
-        expect(Gitlab::Git::Commit).to receive(:where).and_raise(Gitlab::Git::CommandError, error_message)
-      end
-
-      it 're-raises an error' do
-        expect { repository.commits('master', limit: 60) }.to raise_error(Gitlab::Git::CommandError, error_message)
-      end
-
-      context 'when error contains "listing commits failed" message' do
-        let(:error_message) { 'listing commits failed' }
-
-        it 'returns an empty collection' do
-          expect(repository.commits('master', limit: 60).to_a).to eq([])
-        end
-      end
-    end
-
     context 'when ref is passed' do
       it 'returns every commit from the specified ref' do
         expect(repository.commits('master', limit: 60).size).to eq(37)
@@ -1027,7 +1007,7 @@ RSpec.describe Repository, feature_category: :source_code_management do
       expect(repository.blob_at('master', 'new_dir/new_file.txt').data).to eq('File!')
     end
 
-    it 'line endings are not mutated' do
+    it 'respects the autocrlf setting' do
       repository.create_file(
         user, 'hello.txt', "Hello,\r\nWorld",
         message: 'Add hello world',
@@ -1036,7 +1016,7 @@ RSpec.describe Repository, feature_category: :source_code_management do
 
       blob = repository.blob_at('master', 'hello.txt')
 
-      expect(blob.data).to eq("Hello,\r\nWorld")
+      expect(blob.data).to eq("Hello,\nWorld")
     end
 
     context "when an author is specified" do
@@ -2651,6 +2631,16 @@ RSpec.describe Repository, feature_category: :source_code_management do
       expect(repository).to receive(:expire_emptiness_caches)
 
       repository.expire_status_cache
+    end
+  end
+
+  describe "#copy_gitattributes" do
+    it 'returns true with a valid ref' do
+      expect(repository.copy_gitattributes('master')).to be_truthy
+    end
+
+    it 'returns false with an invalid ref' do
+      expect(repository.copy_gitattributes('invalid')).to be_falsey
     end
   end
 

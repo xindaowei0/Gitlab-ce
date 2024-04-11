@@ -234,9 +234,6 @@ member_approvals:
   - table: users
     column: reviewed_by_id
     on_delete: async_nullify
-  - table: users
-    column: user_id
-    on_delete: async_delete
 members:
   - table: users
     column: user_id
@@ -274,10 +271,6 @@ organization_users:
     on_delete: async_delete
   - table: users
     column: user_id
-    on_delete: async_delete
-p_ci_build_names:
-  - table: projects
-    column: project_id
     on_delete: async_delete
 p_ci_builds:
   - table: users
@@ -389,13 +382,6 @@ vulnerability_occurrence_pipelines:
   - table: ci_pipelines
     column: pipeline_id
     on_delete: async_delete
-vulnerability_occurrences:
-  - table: ci_pipelines
-    column: initial_pipeline_id
-    on_delete: async_nullify
-  - table: ci_pipelines
-    column: latest_pipeline_id
-    on_delete: async_nullify
 vulnerability_state_transitions:
   - table: ci_pipelines
     column: state_changed_at_pipeline_id

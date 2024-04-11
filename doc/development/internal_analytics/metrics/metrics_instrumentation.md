@@ -170,6 +170,8 @@ end
 
 #### Estimated batch counters
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/48233) in GitLab 13.7.
+
 Estimated batch counter functionality handles `ActiveRecord::StatementInvalid` errors
 when used through the provided `estimate_batch_distinct_count` method.
 Errors return a value of `-1`.
@@ -263,7 +265,7 @@ You can use a YAML file to define your aggregated metrics. The following argumen
 
 Refer to merge request [98206](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/98206) for an example of a merge request that adds an `AggregatedMetric` metric.
 
-Count unique `user.id`s that occurred in at least one of the events: `incident_management_alert_status_changed`,
+Count unique `user_ids` that occurred in at least one of the events: `incident_management_alert_status_changed`,
 `incident_management_alert_assigned`, `incident_management_alert_todo`, `incident_management_alert_create_incident`.
 
 ```yaml
@@ -272,7 +274,7 @@ instrumentation_class: AggregatedMetric
 data_source: internal_events
 options:
     aggregate:
-        attribute: user.id
+        attribute: user_id
     events:
         - `incident_management_alert_status_changed`
         - `incident_management_alert_assigned`
@@ -282,11 +284,15 @@ options:
 
 ### Event sourced aggregated metrics
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/45979) in GitLab 13.6.
+
 To declare the aggregate of events collected with Internal Events, make sure `time_frame` does not include the `all` value, which is unavailable for Redis-sourced aggregated metrics.
 
 While it is possible to aggregate EE-only events together with events that occur in all GitLab editions, it's important to remember that doing so may produce high variance between data collected from EE and CE GitLab instances.
 
 ### Database sourced aggregated metrics
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/52784) in GitLab 13.9.
 
 To declare an aggregate of metrics based on events collected from database, follow
 these steps:
@@ -374,7 +380,7 @@ instrumentation_class: MergeUsageCountAggregatedMetric
 data_source: redis_hll
 options:
     aggregate:
-        attribute: user.id
+        attribute: user_id
     events:
         - `incident_management_alert_status_changed`
         - `incident_management_alert_assigned`

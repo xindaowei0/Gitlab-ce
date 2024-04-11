@@ -48,8 +48,7 @@ func (o *GoCloudObject) Upload(ctx context.Context, r io.Reader) error {
 	defer o.bucket.Close()
 
 	writerOptions := &blob.WriterOptions{
-		BufferSize:                  ChunkSize,
-		DisableContentTypeDetection: true,
+		BufferSize: ChunkSize,
 	}
 	writer, err := o.bucket.NewWriter(ctx, o.objectName, writerOptions)
 	if err != nil {

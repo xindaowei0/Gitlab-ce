@@ -64,8 +64,14 @@ export default {
     isLoadingSharedData() {
       return this.$apollo.queries.resourceSharedData.loading;
     },
-    version() {
-      return this.resourceSharedData?.versions?.nodes[0]?.name || '';
+    versions() {
+      return this.resourceAdditionalDetails?.versions?.nodes || [];
+    },
+    pipelineStatus() {
+      return (
+        this.resourceAdditionalDetails?.versions?.nodes[0]?.commit?.pipelines?.nodes[0]
+          ?.detailedStatus || null
+      );
     },
   },
   i18n: {
@@ -93,9 +99,10 @@ export default {
         :open-merge-requests-count="resourceAdditionalDetails.openMergeRequestsCount"
         :is-loading-details="isLoadingDetails"
         :is-loading-shared-data="isLoadingSharedData"
+        :pipeline-status="pipelineStatus"
         :resource="resourceSharedData"
       />
-      <ci-resource-details :resource-path="cleanFullPath" :version="version" />
+      <ci-resource-details :resource-path="cleanFullPath" />
     </div>
   </div>
 </template>

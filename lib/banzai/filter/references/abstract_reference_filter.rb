@@ -138,7 +138,7 @@ module Banzai
               yield_valid_link(node) do |link, inner_html|
                 if ref_pattern && link =~ ref_pattern_anchor
                   replace_link_node_with_href(node, index, link) do
-                    object_link_filter(link, ref_pattern_anchor, link_content: inner_html)
+                    object_link_filter(link, ref_pattern, link_content: inner_html)
                   end
 
                   next
@@ -148,7 +148,7 @@ module Banzai
 
                 if link == inner_html && inner_html =~ link_pattern_start
                   replace_link_node_with_text(node, index) do
-                    object_link_filter(inner_html, link_pattern_start, link_reference: true)
+                    object_link_filter(inner_html, link_pattern, link_reference: true)
                   end
 
                   next
@@ -156,7 +156,7 @@ module Banzai
 
                 if link =~ link_pattern_anchor
                   replace_link_node_with_href(node, index, link) do
-                    object_link_filter(link, link_pattern_anchor, link_content: inner_html, link_reference: true)
+                    object_link_filter(link, link_pattern, link_content: inner_html, link_reference: true)
                   end
 
                   next
@@ -184,7 +184,7 @@ module Banzai
             parent_path = if parent_type == :group
                             reference_cache.full_group_path(namespace_ref)
                           else
-                            reference_cache.full_project_path(namespace_ref, project_ref, matches)
+                            reference_cache.full_project_path(namespace_ref, project_ref)
                           end
 
             parent = from_ref_cached(parent_path)

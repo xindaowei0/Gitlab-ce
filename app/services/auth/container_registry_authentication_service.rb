@@ -30,7 +30,7 @@ module Auth
       end
 
       if repository_path_push_protected?
-        return error('DENIED', status: 403, message: 'Pushing to protected repository path forbidden')
+        return error('PROTECTED', status: 403, message: 'Pushing to protected repository path forbidden')
       end
 
       { token: authorized_token(*scopes).encoded }
@@ -120,11 +120,8 @@ module Auth
         end
       end
 
-      {
-        project_path: project&.full_path&.downcase,
-        project_id: project&.id,
-        root_namespace_id: project&.root_ancestor&.id
-      }
+      # Return the project path (lowercase) as metadata
+      { project_path: project&.full_path&.downcase }
     end
 
     private

@@ -11,7 +11,7 @@ DETAILS:
 **Offering:** Self-managed
 
 GitLab has an advanced log system where everything is logged, so you can analyze your instance using various system log
-files. The log system is similar to [audit events](../audit_event_reports.md).
+files. The log system is similar to [audit events](../audit_events.md).
 
 System log files are typically plain text in a standard log file format.
 This guide talks about how to read and use these system log files.
@@ -658,7 +658,7 @@ Example log entries for `/var/log/gitlab/gitaly/current`:
 This file is in `/var/log/gitlab/gitaly/current` and is produced by [runit](https://smarden.org/runit/).
 `runit` is packaged with the Linux package and a brief explanation of its purpose
 is available [in the Linux package documentation](https://docs.gitlab.com/omnibus/architecture/#runit).
-[Log files are rotated](https://smarden.org/runit/svlogd.8), renamed in
+[Log files are rotated](https://smarden.org/runit/svlogd.8.html), renamed in
 Unix timestamp format, and `gzip`-compressed (like `@1584057562.s`).
 
 ### `grpc.log`
@@ -914,7 +914,10 @@ DETAILS:
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/110980) in GitLab 15.9.
 
-This file logs information related to [exact code search](../../user/search/exact_code_search.md).
+This file logs information related to the
+[Exact code search](../../user/search/exact_code_search.md) feature which is
+powered by Zoekt.
+
 This file is located at:
 
 - `/var/log/gitlab/gitlab-rails/zoekt.log` on Linux package installations.

@@ -104,7 +104,7 @@ export const matchingBranchesCount = 3;
 export const branchProtectionsMockResponse = {
   data: {
     project: {
-      id: 'gid://gitlab/Project/1',
+      id: 'gid://gitlab/Project/6',
       __typename: 'Project',
       branchRules: {
         __typename: 'BranchRuleConnection',
@@ -112,8 +112,6 @@ export const branchProtectionsMockResponse = {
           {
             __typename: 'BranchRule',
             name: 'main',
-            isDefault: true,
-            id: 'gid://gitlab/Projects/BranchRule/1',
             matchingBranchesCount,
             branchProtection: {
               __typename: 'BranchProtection',
@@ -131,8 +129,6 @@ export const branchProtectionsMockResponse = {
           {
             __typename: 'BranchRule',
             name: '*',
-            isDefault: false,
-            id: 'gid://gitlab/Projects/BranchRule/2',
             matchingBranchesCount,
             branchProtection: {
               __typename: 'BranchProtection',
@@ -149,36 +145,6 @@ export const branchProtectionsMockResponse = {
           },
         ],
       },
-    },
-  },
-};
-
-export const deleteBranchRuleMockResponse = {
-  data: {
-    branchRuleDelete: {
-      errors: [],
-      __typename: 'BranchRuleDeletePayload',
-    },
-  },
-};
-
-export const editBranchRuleMockResponse = {
-  data: {
-    branchRule: {
-      errors: [],
-      __typename: 'BranchRuleEditPayload',
-    },
-  },
-};
-
-export const protectableBranches = ['make-release-umd-bundle', 'main', 'v2.x'];
-
-export const protectableBranchesMockResponse = {
-  data: {
-    project: {
-      id: 'gid://gitlab/Project/1',
-      protectableBranches,
-      __typename: 'Project',
     },
   },
 };

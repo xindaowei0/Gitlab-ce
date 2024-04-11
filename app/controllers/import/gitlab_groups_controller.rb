@@ -18,10 +18,9 @@ class Import::GitlabGroupsController < ApplicationController
       import_export_upload: ImportExportUpload.new(import_file: group_params[:file])
     )
 
-    response = ::Groups::CreateService.new(current_user, group_data).execute
-    group = response[:group]
+    group = ::Groups::CreateService.new(current_user, group_data).execute
 
-    if response.success?
+    if group.persisted?
       if Groups::ImportExport::ImportService.new(group: group, user: current_user).async_execute
         redirect_to(
           group_path(group),

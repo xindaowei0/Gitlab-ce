@@ -25,8 +25,6 @@ class Namespace < ApplicationRecord
 
   cross_database_ignore_tables %w[routes redirect_routes], url: 'https://gitlab.com/gitlab-org/gitlab/-/issues/424277'
 
-  ignore_column :emails_disabled, remove_with: '17.0', remove_after: '2024-04-24'
-
   # Tells ActiveRecord not to store the full class name, in order to save some space
   # https://gitlab.com/gitlab-org/gitlab/-/merge_requests/69794
   self.store_full_sti_class = false
@@ -168,6 +166,7 @@ class Namespace < ApplicationRecord
     :lock_math_rendering_limits_enabled?,
     to: :namespace_settings
 
+  before_save :update_new_emails_created_column, if: -> { emails_disabled_changed? }
   before_create :sync_share_with_group_lock_with_parent
   before_update :sync_share_with_group_lock_with_parent, if: :parent_changed?
   after_update :force_share_with_group_lock_on_descendants, if: -> { saved_change_to_share_with_group_lock? && share_with_group_lock? }
@@ -193,7 +192,6 @@ class Namespace < ApplicationRecord
   scope :filter_by_path, -> (query) { where('lower(path) = :query', query: query.downcase) }
   scope :in_organization, -> (organization) { where(organization: organization) }
   scope :by_name, ->(name) { where('name LIKE ?', "#{sanitize_sql_like(name)}%") }
-  scope :ordered_by_name, -> { order(:name) }
 
   scope :with_statistics, -> do
     joins('LEFT JOIN project_statistics ps ON ps.namespace_id = namespaces.id')
@@ -300,8 +298,8 @@ class Namespace < ApplicationRecord
         .order(
           Arel.sql(sanitize_sql(
             [
-              "CASE WHEN REPLACE(routes.name, ' ', '') ILIKE :prefix_pattern OR routes.path ILIKE :prefix_pattern THEN 1 ELSE 2 END",
-              { prefix_pattern: "#{sanitize_sql_like(query)}%" }
+              "CASE WHEN starts_with(REPLACE(routes.name, ' ', ''), :pattern) OR starts_with(routes.path, :pattern) THEN 1 ELSE 2 END",
+              { pattern: query }
             ]
           )),
           'routes.path'
@@ -331,12 +329,9 @@ class Namespace < ApplicationRecord
     end
   end
 
-  def to_reference_base(from = nil, full: false, absolute_path: false)
-    if full || cross_namespace_reference?(from)
-      absolute_path ? "/#{full_path}" : full_path
-    elsif cross_project_reference?(from)
-      path
-    end
+  def to_reference_base(from = nil, full: false)
+    return full_path if full || cross_namespace_reference?(from)
+    return path if cross_project_reference?(from)
   end
 
   def to_reference(*)
@@ -713,6 +708,17 @@ class Namespace < ApplicationRecord
     end
   end
 
+  def update_new_emails_created_column
+    return if namespace_settings.nil?
+    return if namespace_settings.emails_enabled == !emails_disabled
+
+    if namespace_settings.persisted?
+      namespace_settings.update!(emails_enabled: !emails_disabled)
+    elsif namespace_settings
+      namespace_settings.emails_enabled = !emails_disabled
+    end
+  end
+
   def cluster_enabled_granted?
     (Gitlab.com? || Gitlab.dev_or_test_env?) && root_ancestor.cluster_enabled_grant.present?
   end
@@ -828,6 +834,13 @@ class Namespace < ApplicationRecord
 
     keys = descendants_to_expire.map { |group| first_auto_devops_config_cache_key_for(group.id) }
     Rails.cache.delete_multi(keys)
+  end
+
+  def write_projects_repository_config
+    all_projects.find_each do |project|
+      project.set_full_path
+      project.track_project_repository
+    end
   end
 
   def enforce_minimum_path_length?

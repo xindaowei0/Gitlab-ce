@@ -48,9 +48,7 @@ RSpec.describe 'Group', feature_category: :groups_and_projects do
             fill_in 'Group name', with: 'test-group'
 
             inspect_requests(
-              inject_headers: {
-                ::Organizations::ORGANIZATION_HTTP_HEADER.sub(/^HTTP_/, '') => another_organization.id.to_s
-              }
+              inject_headers: { ::Organizations::ORGANIZATION_HTTP_HEADER.sub(/^HTTP_/, '') => another_organization.id }
             ) do
               click_button 'Create group'
             end
@@ -248,7 +246,7 @@ RSpec.describe 'Group', feature_category: :groups_and_projects do
     let_it_be(:group) { create(:group, path: 'foo') }
 
     context 'as admin' do
-      let(:user) { create(:admin, :without_default_org) }
+      let(:user) { create(:admin) }
 
       before do
         visit new_group_path(parent_id: group.id, anchor: 'create-group-pane')

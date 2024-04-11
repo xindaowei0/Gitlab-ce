@@ -121,9 +121,6 @@ export default {
     showUnapprove() {
       return this.userHasApproved && !this.userCanApprove && this.mr.state !== STATUS_MERGED;
     },
-    showApproveButton() {
-      return (!this.requireSamlAuthToApprove || this.showUnapprove) && this.action;
-    },
     approvalText() {
       // Repeating a text of this to keep i18n easier to do (vs, construcing a compound string)
       if (this.requireSamlAuthToApprove) {
@@ -278,7 +275,7 @@ export default {
       <template v-if="$apollo.queries.approvals.loading">{{ $options.FETCH_LOADING }}</template>
       <template v-else>
         <div class="gl-display-flex gl-flex-direction-column">
-          <div class="gl-display-flex gl-flex-direction-column gl-sm-flex-direction-row gl-gap-3">
+          <div class="gl-display-flex gl-flex-direction-row gl-align-items-center">
             <div v-if="requireSamlAuthToApprove && showApprove">
               <gl-form
                 ref="form"
@@ -292,6 +289,7 @@ export default {
                   size="small"
                   :category="action.category"
                   :loading="isApproving"
+                  class="gl-mr-3"
                   data-testid="approve-button"
                   type="submit"
                 >
@@ -300,17 +298,20 @@ export default {
                 <input :value="$options.csrf.token" type="hidden" name="authenticity_token" />
               </gl-form>
             </div>
-            <gl-button
-              v-if="showApproveButton"
-              :variant="action.variant"
-              size="small"
-              :category="action.category"
-              :loading="isApproving"
-              data-testid="approve-button"
-              @click="action.action"
-            >
-              {{ action.text }}
-            </gl-button>
+            <span v-if="!requireSamlAuthToApprove || showUnapprove">
+              <gl-button
+                v-if="action"
+                :variant="action.variant"
+                size="small"
+                :category="action.category"
+                :loading="isApproving"
+                class="gl-mr-3"
+                data-testid="approve-button"
+                @click="action.action"
+              >
+                {{ action.text }}
+              </gl-button>
+            </span>
             <approvals-summary-optional
               v-if="isOptional"
               :can-approve="hasAction"

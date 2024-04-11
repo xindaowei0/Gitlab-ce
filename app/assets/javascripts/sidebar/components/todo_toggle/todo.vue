@@ -1,6 +1,6 @@
 <!-- eslint-disable vue/multi-word-component-names -->
 <script>
-import { GlButton, GlLoadingIcon, GlIcon, GlTooltipDirective } from '@gitlab/ui';
+import { GlLoadingIcon, GlIcon, GlTooltipDirective } from '@gitlab/ui';
 import { __ } from '~/locale';
 
 const MARK_TEXT = __('Mark as done');
@@ -8,7 +8,6 @@ const TODO_TEXT = __('Add a to do');
 
 export default {
   components: {
-    GlButton,
     GlIcon,
     GlLoadingIcon,
   },
@@ -43,11 +42,8 @@ export default {
   computed: {
     buttonClasses() {
       return this.collapsed
-        ? 'sidebar-collapsed-icon js-dont-change-state'
-        : 'issuable-header-btn gl-float-right';
-    },
-    buttonVariant() {
-      return this.collapsed ? 'link' : 'default';
+        ? 'btn-blank btn-todo sidebar-collapsed-icon js-dont-change-state'
+        : 'gl-button btn btn-default btn-todo issuable-header-btn gl-float-right';
     },
     buttonLabel() {
       return this.isTodo ? MARK_TEXT : TODO_TEXT;
@@ -74,15 +70,13 @@ export default {
 </script>
 
 <template>
-  <gl-button
+  <button
     v-gl-tooltip.left.viewport
     :class="buttonClasses"
-    :variant="buttonVariant"
     :title="buttonTooltip"
     :aria-label="buttonLabel"
     :data-issuable-id="issuableId"
     :data-issuable-type="issuableType"
-    size="small"
     type="button"
     @click="handleButtonClick"
   >
@@ -91,7 +85,7 @@ export default {
       :class="collapsedButtonIconClasses"
       :name="collapsedButtonIcon"
     />
-    <span v-if="!collapsed" class="issuable-todo-inner">{{ buttonLabel }}</span>
-    <gl-loading-icon v-if="isActionActive" size="sm" inline />
-  </gl-button>
+    <span v-show="!collapsed" class="issuable-todo-inner">{{ buttonLabel }}</span>
+    <gl-loading-icon v-show="isActionActive" size="sm" :inline="true" />
+  </button>
 </template>

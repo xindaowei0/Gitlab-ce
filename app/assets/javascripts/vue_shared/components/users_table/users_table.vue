@@ -1,5 +1,6 @@
 <script>
 import { GlSkeletonLoader, GlTable } from '@gitlab/ui';
+import { thWidthPercent } from '~/lib/utils/table_utility';
 import { __ } from '~/locale';
 import UserDate from '~/vue_shared/components/user_date.vue';
 import UserAvatar from './user_avatar.vue';
@@ -35,32 +36,32 @@ export default {
     {
       key: 'name',
       label: __('Name'),
-      thClass: 'gl-w-40p',
+      thClass: thWidthPercent(40),
     },
     {
       key: 'projectsCount',
       label: __('Projects'),
-      thClass: 'gl-w-10p',
+      thClass: thWidthPercent(10),
     },
     {
       key: 'groupCount',
       label: __('Groups'),
-      thClass: 'gl-w-10p',
+      thClass: thWidthPercent(10),
     },
     {
       key: 'createdAt',
       label: __('Created on'),
-      thClass: 'gl-w-15p',
+      thClass: thWidthPercent(15),
     },
     {
       key: 'lastActivityOn',
       label: __('Last activity'),
-      thClass: 'gl-w-15p',
+      thClass: thWidthPercent(15),
     },
     {
       key: 'settings',
       label: '',
-      thClass: 'gl-w-10p',
+      thClass: thWidthPercent(10),
     },
   ],
 };

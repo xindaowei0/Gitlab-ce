@@ -14,7 +14,7 @@ data_category: optional
 instrumentation_class: AggregatedMetric
 options:
   aggregate:
-    attribute: user.id
+    attribute: user_id
   events:
     - error_tracking_view_list
     - error_tracking_view_details

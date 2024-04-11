@@ -10,10 +10,9 @@ import VueApollo from 'vue-apollo';
 
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { stubComponent } from 'helpers/stub_component';
-
 import waitForPromises from 'helpers/wait_for_promises';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
-import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
+
 import { isLoggedIn } from '~/lib/utils/common_utils';
 import toast from '~/vue_shared/plugins/global_toast';
 import WorkItemActions from '~/work_items/components/work_item_actions.vue';
@@ -63,8 +62,6 @@ describe('WorkItemActions component', () => {
   const findWorkItemToggleOption = () => wrapper.findComponent(WorkItemStateToggle);
   const findCopyCreateNoteEmailButton = () =>
     wrapper.findByTestId(TEST_ID_COPY_CREATE_NOTE_EMAIL_ACTION);
-  const findMoreDropdown = () => wrapper.findByTestId('work-item-actions-dropdown');
-  const findMoreDropdownTooltip = () => getBinding(findMoreDropdown().element, 'gl-tooltip');
   const findDropdownItems = () => wrapper.findAll('[data-testid="work-item-actions-dropdown"] > *');
   const findDropdownItemsActual = () =>
     findDropdownItems().wrappers.map((x) => {
@@ -118,7 +115,6 @@ describe('WorkItemActions component', () => {
     workItemType = 'Task',
     workItemReference = mockWorkItemReference,
     workItemCreateNoteEmail = mockWorkItemCreateNoteEmail,
-    hideSubscribe = undefined,
   } = {}) => {
     wrapper = shallowMountExtended(WorkItemActions, {
       isLoggedIn: isLoggedIn(),
@@ -128,9 +124,6 @@ describe('WorkItemActions component', () => {
         [updateWorkItemNotificationsMutation, notificationsMutationHandler],
         [updateWorkItemMutation, lockDiscussionMutationHandler],
       ]),
-      directives: {
-        GlTooltip: createMockDirective('gl-tooltip'),
-      },
       propsData: {
         workItemState: STATE_OPEN,
         fullPath: 'gitlab-org/gitlab-test',
@@ -144,7 +137,6 @@ describe('WorkItemActions component', () => {
         workItemType,
         workItemReference,
         workItemCreateNoteEmail,
-        hideSubscribe,
       },
       provide: {
         isGroup: false,
@@ -338,14 +330,8 @@ describe('WorkItemActions component', () => {
       isLoggedIn.mockReturnValue(true);
     });
 
-    it.each`
-      scenario                                     | hideSubscribe
-      ${'does not show notification subscription'} | ${true}
-      ${'shows notification subscription'}         | ${false}
-      ${'shows notification subscription'}         | ${undefined}
-    `('$scenario when hideSubscribe is set to $hideSubscribe', ({ hideSubscribe }) => {
-      createComponent({ hideSubscribe });
-      expect(findNotificationsToggle().exists()).toBe(!hideSubscribe);
+    it('renders toggle button', () => {
+      expect(findNotificationsToggle().exists()).toBe(true);
     });
 
     it.each`
@@ -468,21 +454,5 @@ describe('WorkItemActions component', () => {
     createComponent();
 
     expect(findWorkItemToggleOption().exists()).toBe(true);
-  });
-
-  describe('More actions menu', () => {
-    createComponent();
-
-    it('renders the dropdown button', () => {
-      createComponent();
-
-      expect(findMoreDropdown().exists()).toBe(true);
-    });
-
-    it('renders tooltip', () => {
-      createComponent();
-
-      expect(findMoreDropdownTooltip().value).toBe('More actions');
-    });
   });
 });

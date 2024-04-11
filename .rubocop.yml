@@ -481,11 +481,6 @@ Migration/BatchMigrationsPostOnly:
     - 'db/migrate/*.rb'
     - 'db/post_migrate/*.rb'
 
-Migration/EnsureFactoryForTable:
-  Enabled: true
-  Include:
-    - 'db/migrate/*.rb'
-
 Migration/UnfinishedDependencies:
   Enabled: true
   Include:
@@ -934,6 +929,7 @@ Gitlab/NamespacedClass:
     - 'ee/db/**/*.rb'
     - 'ee/elastic/**/*.rb'
     - 'scripts/**/*'
+    - 'spec/fixtures/migrations/**/*.rb'
     - 'spec/migrations/**/*.rb'
     - 'app/experiments/**/*_experiment.rb'
     - 'ee/app/experiments/**/*_experiment.rb'
@@ -1046,11 +1042,6 @@ Cop/RedisQueueUsage:
     - 'lib/gitlab/redis.rb'
     - 'lib/system_check/app/redis_version_check.rb'
     - 'lib/gitlab/mail_room.rb'
-    - 'config/initializers/sidekiq_route_patch.rb'
-    - 'lib/gitlab/sidekiq_sharding/scheduled_enq.rb'
-    - 'lib/gitlab/sidekiq_sharding/router.rb'
-    - 'app/workers/concerns/application_worker.rb'
-    - 'lib/gitlab/sidekiq_queue.rb'
 
 Cop/SidekiqApiUsage:
   Enabled: true
@@ -1064,11 +1055,6 @@ Cop/SidekiqApiUsage:
     - 'lib/gitlab/sidekiq_queue.rb'
     - 'config/initializers/sidekiq.rb'
     - 'config/initializers/forbid_sidekiq_in_transactions.rb'
-    - 'config/initializers/sidekiq_route_patch.rb'
-    - 'lib/gitlab/sidekiq_sharding/scheduled_enq.rb'
-    - 'lib/gitlab/sidekiq_sharding/router.rb'
-    - 'lib/gitlab/redis/queues.rb'
-    - 'app/workers/concerns/application_worker.rb'
 
 Cop/FeatureFlagUsage:
   Include:

@@ -39,7 +39,7 @@ module QA
       end
 
       def additional_repository_storage
-        ENV['QA_ADDITIONAL_REPOSITORY_STORAGE'] || 'secondary'
+        ENV['QA_ADDITIONAL_REPOSITORY_STORAGE']
       end
 
       def non_cluster_repository_storage
@@ -47,7 +47,7 @@ module QA
       end
 
       def praefect_repository_storage
-        ENV['QA_PRAEFECT_REPOSITORY_STORAGE'] || 'default'
+        ENV['QA_PRAEFECT_REPOSITORY_STORAGE']
       end
 
       def interception_enabled?
@@ -84,10 +84,6 @@ module QA
 
       def ci_project_name
         ENV['CI_PROJECT_NAME']
-      end
-
-      def ci_project_path
-        ENV['CI_PROJECT_PATH']
       end
 
       def schedule_type
@@ -693,13 +689,6 @@ module QA
       # @return [String]
       def docker_network
         ENV["QA_DOCKER_NETWORK"]
-      end
-
-      # Test run is in rspec retried process
-      #
-      # @return [Boolean]
-      def rspec_retried?
-        enabled?(ENV['QA_RSPEC_RETRIED'], default: false)
       end
 
       private

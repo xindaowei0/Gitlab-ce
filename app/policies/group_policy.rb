@@ -32,15 +32,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     group_projects_for(user: @user, group: @subject).any?
   end
 
-  desc "User owns the group's organization"
-  condition(:organization_owner) do
-    if @user.is_a?(User)
-      @user.owns_organization?(@subject.organization_id)
-    else
-      false
-    end
-  end
-
   with_options scope: :subject, score: 0
   condition(:request_access_enabled) { @subject.request_access_enabled }
 
@@ -110,10 +101,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     @subject.runner_registration_enabled?
   end
 
-  condition(:runner_registration_token_enabled, scope: :subject) do
-    @subject.allow_runner_registration_token?
-  end
-
   condition(:raise_admin_package_to_owner_enabled) do
     Feature.enabled?(:raise_group_admin_package_permission_to_owner, @subject)
   end
@@ -137,11 +124,8 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     enable :award_emoji
   end
 
-  rule { admin | organization_owner }.policy do
-    enable :read_group
-  end
-
   rule { admin }.policy do
+    enable :read_group
     enable :update_max_artifacts_size
   end
 
@@ -165,23 +149,16 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     enable :read_namespace
   end
 
-  rule { ~achievements_enabled }.policy do
-    prevent :read_achievement
-    prevent :admin_achievement
-    prevent :award_achievement
-    prevent :destroy_user_achievement
-  end
-
-  rule { can?(:read_group) }.policy do
+  rule { achievements_enabled }.policy do
     enable :read_achievement
   end
 
-  rule { can?(:maintainer_access) }.policy do
+  rule { can?(:maintainer_access) & achievements_enabled }.policy do
     enable :admin_achievement
     enable :award_achievement
   end
 
-  rule { can?(:owner_access) }.policy do
+  rule { can?(:owner_access) & achievements_enabled }.policy do
     enable :destroy_user_achievement
   end
 
@@ -312,7 +289,7 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     prevent :import_projects
   end
 
-  rule { owner | admin | organization_owner }.policy do
+  rule { owner | admin }.policy do
     enable :owner_access
     enable :read_statistics
   end
@@ -384,10 +361,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
   rule { ~admin & ~group_runner_registration_allowed }.policy do
     prevent :register_group_runners
     prevent :create_runner
-  end
-
-  rule { ~runner_registration_token_enabled }.policy do
-    prevent :register_group_runners
   end
 
   rule { migration_bot }.policy do

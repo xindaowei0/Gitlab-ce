@@ -94,39 +94,17 @@ To interpolate sensitive portions for each webhook, use `url_variables`.
 For example, if a webhook has the following URL:
 
 ```plaintext
-https://webhook.example.com/{path}?key={value}
+https://{subdomain}.example.com/{path}?key={value}
 ```
 
 You must define the following variables:
 
+- `subdomain`
 - `path`
 - `value`
 
-Variable names must contain only lowercase letters (`a-z`), numbers (`0-9`), or underscores (`_`).
-You can define URL variables directly with the REST API.
-The host portion of the URL (such as `webhook.example.com`) must remain valid without using a mask variable.
-Otherwise, a `URI is invalid` error occurs.
-
-## Custom headers
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/146702) in GitLab 16.11 [with a flag](../../../administration/feature_flags.md) named `custom_webhook_headers`. Enabled by default.
-
-FLAG:
-On self-managed GitLab, by default this feature is available. To hide the feature, an administrator can
-[disable the feature flag](../../../administration/feature_flags.md) named `custom_webhook_headers`.
-On GitLab.com and GitLab Dedicated, this feature is available.
-
-You can add up to 20 custom headers in the webhook configuration as part of the request.
-You can use these custom headers for authentication to external services.
-
-Custom headers must not override the values of [delivery headers](#delivery-headers).
-The header name must:
-
-- Contain only alphanumeric characters, periods, dashes, or underscores.
-- Start with a letter and end with a letter or number.
-- Have no consecutive periods, dashes, or underscores.
-
-Custom headers appear in [recent deliveries](#recently-triggered-webhook-payloads-in-gitlab-settings) with masked values.
+Variable names can contain only lowercase letters (`a-z`), numbers (`0-9`), or underscores (`_`).
+You can define URL variables directly using the REST API.
 
 ## Custom webhook template
 
@@ -309,13 +287,7 @@ You can filter push events by branch. Use one of the following options to filter
 
 - **All branches**: push events from all branches.
 - **Wildcard pattern**: push events from a branch that matches a wildcard pattern (for example, `*-stable` or `production/*`).
-- **Regular expression**: push events from a branch that matches a regular expression (regex).
-  The regex pattern must follow the [RE2 syntax](https://github.com/google/re2/wiki/Syntax).
-  For example, to exclude `main`, you can use:
-
-  ```plaintext
-  \b(?:m(?!ain\b)|ma(?!in\b)|mai(?!n\b)|[a-l]|[n-z])\w*|\b\w{1,3}\b|\W+
-  ```
+- **Regular expression**: push events from a branch that matches a regular expression (for example, `^(feature|hotfix)/`).
 
 To configure branch filtering for a project or group, see
 [Configure a webhook in GitLab](#configure-a-webhook-in-gitlab).

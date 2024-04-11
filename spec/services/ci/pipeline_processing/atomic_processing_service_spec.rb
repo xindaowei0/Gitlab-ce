@@ -928,55 +928,6 @@ RSpec.describe Ci::PipelineProcessing::AtomicProcessingService, feature_category
       end
     end
 
-    context 'when dependent jobs are listed after job needs in the same stage' do
-      let(:config) do
-        <<-YAML
-        test1:
-          stage: test
-          needs: [manual1]
-          script: exit 0
-
-        test2:
-          stage: test
-          script: exit 0
-
-        manual1:
-          stage: test
-          when: manual
-          script: exit 0
-        YAML
-      end
-
-      let(:pipeline) do
-        Ci::CreatePipelineService.new(project, user, { ref: 'master' }).execute(:push).payload
-      end
-
-      let(:statuses) do
-        { 'manual1': 'manual', 'test1': 'skipped', 'test2': 'pending' }
-      end
-
-      before do
-        stub_ci_pipeline_yaml_file(config)
-        process_pipeline
-      end
-
-      it 'test1 is in skipped state' do
-        expect(all_builds_names_and_statuses).to eq(statuses)
-        expect(stages).to eq(['pending'])
-      end
-
-      context 'with multiple batches' do
-        before do
-          stub_const("#{described_class}::BATCH_SIZE", 2)
-        end
-
-        it 'test1 is in skipped state' do
-          expect(all_builds_names_and_statuses).to eq(statuses)
-          expect(stages).to eq(['pending'])
-        end
-      end
-    end
-
     context 'when jobs change from stopped to alive status during pipeline processing' do
       around do |example|
         Sidekiq::Testing.fake! { example.run }

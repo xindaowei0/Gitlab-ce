@@ -44,10 +44,10 @@ export function createProject(projectData) {
   });
 }
 
-export function deleteProject(projectId, params) {
+export function deleteProject(projectId) {
   const url = buildApiUrl(PROJECT_PATH).replace(':id', projectId);
 
-  return axios.delete(url, { params });
+  return axios.delete(url);
 }
 
 export function importProjectMembers(sourceId, targetId) {

@@ -92,7 +92,7 @@ You should also:
 - Configure the project's `.gitlab-ci.yml` to [test the components](#test-the-component)
   and [release new versions](#publish-a-new-release).
 - Add a `LICENSE.md` file with a license of your choice that covers the usage of your component.
-  For example the [MIT](https://opensource.org/license/mit) or [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0#apply)
+  For example the [MIT](https://opensource.org/license/mit/) or [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0#apply)
   open source licenses.
 
 For example:
@@ -151,9 +151,6 @@ In this example:
 When GitLab creates a new pipeline, the component's configuration is fetched and added to
 the pipeline's configuration.
 
-To use GitLab.com components in a self-managed instance, you must
-[mirror the component project](#use-a-gitlabcom-component-in-a-self-managed-instance).
-
 ### Component versions
 
 In order of highest priority first, the component version can be:
@@ -164,10 +161,9 @@ In order of highest priority first, the component version can be:
   the commit SHA takes precedence over the tag.
 - A branch name, for example `main`. If a branch and tag exist with the same name,
   the tag takes precedence over the branch.
-- `~latest`, which is a special version that always points to the latest
-  [semantic version published in the CI/CD Catalog](#semantic-versioning).
-  Use `~latest` only if you want to use the absolute latest version at all times,
-  which could include breaking changes.
+- `~latest`, which is a special version that always points to the latest semantic version
+  published in the CI/CD Catalog. Use `~latest` only if you want to use
+  the absolute latest version at all times, which could include breaking changes.
 
 You can use any [version](#component-versions) supported by the component, but using a
 version published to the CI/CD catalog is recommended.
@@ -178,17 +174,12 @@ When tagging and [releasing new versions](#publish-a-new-release) of components,
 you must use [semantic versioning](https://semver.org). Semantic versioning is the standard
 for communicating that a change is a major, minor, patch, or other kind of change.
 
-For example, the following component versions are released in order:
+For example:
 
-1. `1.0.0`
-1. `2.3.0`
-1. `1.0.0-alpha`
-1. `2.1.3`
-
-For catalog resources, you can use a shorthand to fetch the latest versions for major or minor releases:
-
-- `2` returns the latest version for a major release: `2.3.0`
-- `2.1` returns the latest version for a minor release: `2.1.3`
+- `1.0.0`
+- `2.1.3`
+- `1.0.0-alpha`
+- `3.0.0-rc1`
 
 ## CI/CD Catalog
 
@@ -283,27 +274,9 @@ To publish a new version of the component to the catalog:
 
 1. Create a [new tag](../../user/project/repository/tags/index.md#create-a-tag) for the release,
    which should trigger a tag pipeline that contains the job responsible for creating the release.
-   The tag must use [semantic versioning](#semantic-versioning).
 
 After the release job completes successfully, the release is created and the new version
 is published to the CI/CD catalog.
-
-#### Semantic versioning
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/427286) in GitLab 16.10.
-
-When tagging and [releasing new versions](#publish-a-new-release) of components to the Catalog,
-you must use [semantic versioning](https://semver.org). Semantic versioning is the standard
-for communicating that a change is a major, minor, patch, or other kind of change.
-
-For example:
-
-- `1.0.0`
-- `2.1.3`
-- `1.0.0-alpha`
-- `3.0.0-rc1`
-
-Use the [`~latest` component version](#component-versions) to always fetch the highest semantic version released.
 
 ### Unpublish a component project
 
@@ -315,17 +288,6 @@ This action destroys the metadata about the component project and its versions p
 in the catalog. The project and its repository still exist, but are not visible in the catalog.
 
 To publish the component project in the catalog again, you need to [publish a new release](#publish-a-new-release).
-
-### Verified component creators
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/433443) in GitLab 16.11
-
-Some CI/CD components are badged with an icon to show that the component was created
-and is maintained by users verified by GitLab:
-
-- GitLab-maintained (**{tanuki-verified}**): Components that are created and maintained by GitLab.
-- GitLab Partner (**{partner-verified}**): Components that are created and maintained by
-  a GitLab-verified partner.
 
 ## Best practices
 
@@ -406,7 +368,7 @@ ensure-job-added:
   script:
     - |
       route="${CI_API_V4_URL}/projects/$CI_PROJECT_ID/pipelines/$CI_PIPELINE_ID/jobs"
-      count=`curl --silent --header $route | jq 'map(select(.name | contains("component job of my-component"))) | length'`
+      count=`curl --silent --header "JOB-TOKEN: $CI_JOB_TOKEN" $route | jq 'map(select(.name | contains("component job of my-component"))) | length'`
       if [ "$count" != "1" ]; then
         exit 1; else
         echo "Component Job present"
@@ -427,9 +389,6 @@ create-release:
 
 After committing and pushing changes, the pipeline tests the component, then creates
 a release if the earlier jobs pass.
-
-NOTE:
-Authentication is necessary if the project is private.
 
 #### Test a component against sample files
 
@@ -551,7 +510,7 @@ When using CI/CD variables in a component, evaluate if the `inputs` keyword
 should be used instead. Avoid asking users to define custom variables to configure
 components when `inputs` is a better solution.
 
-Inputs are explicitly defined in the component's `spec` section, and have better validation than variables.
+Inputs are explicitly defined in the component's specs, and have better validation than variables.
 For example, if a required input is not passed to the component, GitLab returns a pipeline error.
 By contrast, if a variable is not defined, its value is empty, and there is no error.
 
@@ -602,25 +561,6 @@ can be converted to a CI/CD component:
 
 You can learn more by following a practical example for [migrating the Go CI/CD template to CI/CD component](examples.md#cicd-component-migration-example-go).
 
-## Use a GitLab.com component in a self-managed instance
-
-The CI/CD catalog of a fresh install of a GitLab instance starts with no published CI/CD components.
-To populate your instance's catalog, you can:
-
-- [Publish your own components](#publish-a-component-project).
-- Mirror components from GitLab.com in your self-managed instance.
-
-To mirror a GitLab.com component in your self-managed instance:
-
-1. Make sure that [network outbound requests](../../security/webhooks.md) are allowed for `gitlab.com`.
-1. [Create a group](../../user/group/index.md#create-a-group) to host the component projects (recommended group: `components`).
-1. [Create a mirror of the component project](../../user/project/repository/mirror/index.md) in the new group.
-1. Write a [project description](../../user/project/working_with_projects.md#edit-project-name-and-description)
-   for the component project mirror because mirroring repositories does not copy the description.
-1. [Set the self-hosted component project as a catalog resource](#set-a-component-project-as-a-catalog-project).
-1. Publish [a new release](../../user/project/releases/index.md) in the self-hosted component project by
-   [running a pipeline](../pipelines/index.md#run-a-pipeline-manually) for a tag (usually the latest tag).
-
 ## Troubleshooting
 
 ### `content not found` message
@@ -629,8 +569,8 @@ You might receive an error message similar to the following when using the `~lat
 version qualifier to reference a component hosted by a [catalog project](#set-a-component-project-as-a-catalog-project):
 
 ```plaintext
-This GitLab CI configuration is invalid: component 'gitlab.com/my-namespace/my-project/my-component@~latest' - content not found
+This GitLab CI configuration is invalid: component 'gitlab.com/my-namespace/my-project/my-component@~latest' - content not found`
 ```
 
 The `~latest` behavior [was updated](https://gitlab.com/gitlab-org/gitlab/-/issues/442238)
-in GitLab 16.10. It now refers to the latest semantic version of the catalog resource. To resolve this issue, [create a new release](#publish-a-new-release).
+in GitLab 16.11. It now refers to the latest semantic version of the catalog resource. To resolve this issue, [create a new release](#publish-a-new-release).

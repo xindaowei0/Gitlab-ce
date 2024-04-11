@@ -3,7 +3,6 @@
 RSpec.shared_context 'with work_items_beta' do |flag|
   before do
     stub_feature_flags(work_items_beta: flag)
-    stub_feature_flags(notifications_todos_buttons: false)
 
     page.refresh
     wait_for_all_requests
@@ -487,7 +486,6 @@ RSpec.shared_examples 'work items description' do
 
         before do
           project.add_developer(other_user)
-          stub_feature_flags(notifications_todos_buttons: false)
         end
 
         it 'shows conflict message when description changes', :aggregate_failures do
@@ -504,9 +502,6 @@ RSpec.shared_examples 'work items description' do
           fill_in _('Description'), with: 'oh yeah!'
 
           expect(page).to have_text(expected_warning)
-
-          page.find('summary', text: 'View current version').click
-          expect(find_by_testid('conflicted-description').value).to eq('oh no!')
 
           click_button s_('WorkItem|Save and overwrite')
 
@@ -631,21 +626,14 @@ end
 
 RSpec.shared_examples 'work items notifications' do
   it 'displays toast when notification is toggled' do
-    if Feature.enabled?(:notifications_todos_buttons)
-      def notification_button
-        find('button[data-testid="subscribe-button"]')
-      end
-      notification_button.click
-      expect(page).to have_selector('svg[data-testid="notifications"]')
-    else
-      click_button _('More actions'), match: :first
-      within_testid('notifications-toggle-form') do
-        expect(page).not_to have_button(class: 'gl-toggle is-checked')
+    click_button _('More actions'), match: :first
 
-        click_button(class: 'gl-toggle')
+    within_testid('notifications-toggle-form') do
+      expect(page).not_to have_button(class: 'gl-toggle is-checked')
 
-        expect(page).to have_button(class: 'gl-toggle is-checked')
-      end
+      click_button(class: 'gl-toggle')
+
+      expect(page).to have_button(class: 'gl-toggle is-checked')
     end
 
     expect(page).to have_css('.gl-toast', text: _('Notifications turned on.'))
@@ -858,67 +846,6 @@ RSpec.shared_examples 'work items iteration' do
         select_listbox_item(iteration.period)
         expect(page).to have_text(iteration.period)
       end
-    end
-  end
-end
-
-RSpec.shared_context 'with work_items_rolledup_dates' do |flag|
-  before do
-    stub_feature_flags(work_items_rolledup_dates: flag)
-
-    page.refresh
-    wait_for_all_requests
-  end
-end
-
-RSpec.shared_examples 'work items rolled up dates' do
-  let(:work_item_rolledup_dates_selector) { '[data-testid="work-item-rolledup-dates"]' }
-
-  include_context 'with work_items_rolledup_dates', true
-
-  context 'for accessibility' do
-    it 'passes axe automated accessibility testing in closed state' do
-      expect(page).to have_selector(work_item_rolledup_dates_selector)
-      expect(page).to be_axe_clean.within(work_item_rolledup_dates_selector)
-    end
-
-    it 'passes axe automated accessibility testing in open state' do
-      within(work_item_rolledup_dates_selector) do
-        click_button _('Edit')
-        wait_for_requests
-
-        expect(page).to be_axe_clean.within(work_item_rolledup_dates_selector)
-      end
-    end
-  end
-
-  context 'when edit is clicked' do
-    it 'selects and updates the dates to fixed once selected', :aggregate_failures do
-      expect(find_field('Inherited')).to be_checked
-
-      find_and_click_edit(work_item_rolledup_dates_selector)
-
-      within work_item_rolledup_dates_selector do
-        fill_in 'Start', with: '2021-01-01'
-        fill_in 'Due', with: '2021-01-02'
-      end
-
-      # Click outside to save
-      find("body").click
-
-      within work_item_rolledup_dates_selector do
-        expect(find_field('Fixed')).to be_checked
-        expect(page).to have_text('Start: Jan 1, 2021')
-        expect(page).to have_text('Due: Jan 2, 2021')
-      end
-    end
-  end
-
-  context 'when feature flag is disabled' do
-    include_context 'with work_items_rolledup_dates', false
-
-    it 'does not show rolled up dates' do
-      expect(page).not_to have_selector(work_item_rolledup_dates_selector)
     end
   end
 end

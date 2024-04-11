@@ -5,9 +5,6 @@ module Backup
     FILE_NAME_SUFFIX = '_gitlab_backup.tar'
     MANIFEST_NAME = 'backup_information.yml'
 
-    # Use the content from stdin instead of an actual filepath (used by tar as input or output)
-    USE_STDIN = '-'
-
     attr_reader :progress, :remote_storage, :options
 
     def initialize(progress, backup_tasks: nil)
@@ -19,7 +16,6 @@ module Backup
       @remote_storage = Backup::RemoteStorage.new(progress: progress, options: options)
     end
 
-    # @return [Boolean] whether all tasks succeeded
     def create
       # Deprecation: Using backup_id (ENV['BACKUP']) to specify previous backup was deprecated in 15.0
       previous_backup = options.previous_backup || options.backup_id
@@ -31,32 +27,28 @@ module Backup
            "and are not included in this backup. You will need these files to restore a backup.\n" \
            "Please back them up manually.".color(:red)
       puts_time "Backup #{backup_id} is done."
-      true
     end
 
     # @param [Gitlab::Backup::Tasks::Task] task
-    # @return [Boolean] whether the task succeeded
     def run_create_task(task)
       build_backup_information
 
       unless task.enabled?
         puts_time "Dumping #{task.human_name} ... ".color(:blue) + "[DISABLED]".color(:cyan)
-        return true
+        return
       end
 
       if options.skip_task?(task.id)
         puts_time "Dumping #{task.human_name} ... ".color(:blue) + "[SKIPPED]".color(:cyan)
-        return true
+        return
       end
 
       puts_time "Dumping #{task.human_name} ... ".color(:blue)
       task.backup!(backup_path, backup_id)
       puts_time "Dumping #{task.human_name} ... ".color(:blue) + "done".color(:green)
-      true
 
     rescue Backup::DatabaseBackupError, Backup::FileBackupError => e
       puts_time "Dumping #{task.human_name} failed: #{e.message}".color(:red)
-      false
     end
 
     def restore
@@ -240,20 +232,10 @@ module Backup
       Dir.chdir(backup_path) do
         # create archive
         puts_time "Creating backup archive: #{tar_file} ... ".color(:blue)
-
-        tar_utils = ::Gitlab::Backup::Cli::Utils::Tar.new
-        tar_command = tar_utils.pack_cmd(
-          archive_file: USE_STDIN,
-          target_directory: backup_path,
-          target: backup_contents)
-
         # Set file permissions on open to prevent chmod races.
         archive_permissions = Gitlab.config.backup.archive_permissions
-        archive_file = [tar_file, 'w', archive_permissions]
-
-        result = tar_command.run_single_pipeline!(output: archive_file)
-
-        if result.status.success?
+        tar_system_options = { out: [tar_file, 'w', archive_permissions] }
+        if Kernel.system('tar', '-cf', '-', *backup_contents, tar_system_options)
           puts_time "Creating backup archive: #{tar_file} ... ".color(:blue) + 'done'.color(:green)
         else
           puts_time "Creating archive #{tar_file} failed".color(:red)
