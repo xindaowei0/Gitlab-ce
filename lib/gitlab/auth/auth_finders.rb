@@ -23,6 +23,7 @@ module Gitlab
       include ActionController::HttpAuthentication::Basic
       include ActionController::HttpAuthentication::Token
 
+      API_TOKEN_ENV = 'gitlab.api.token'
       PRIVATE_TOKEN_HEADER = 'HTTP_PRIVATE_TOKEN'
       PRIVATE_TOKEN_PARAM = :private_token
       JOB_TOKEN_HEADER = 'HTTP_JOB_TOKEN'
@@ -213,6 +214,8 @@ module Gitlab
         when AccessTokenValidationService::IMPERSONATION_DISABLED
           raise ImpersonationDisabled
         end
+
+        save_current_token_in_env
       end
 
       def authentication_token_present?
@@ -222,6 +225,10 @@ module Gitlab
       end
 
       private
+
+      def save_current_token_in_env
+        request.env[API_TOKEN_ENV] = { token_id: access_token.id, token_type: access_token.class.to_s }
+      end
 
       def find_user_from_job_bearer_token
         return unless route_authentication_setting[:job_token_allowed]
