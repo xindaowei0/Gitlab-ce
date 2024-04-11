@@ -55,7 +55,7 @@ class PasswordsController < Devise::PasswordsController
   def log_audit_reset_failure(_user); end
 
   def resource_from_email
-    email = resource_params[:email]
+    email = resource_params[:email].to_s
     self.resource = resource_class.find_by_email(email)
   end
 
