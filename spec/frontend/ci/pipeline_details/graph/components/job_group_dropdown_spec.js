@@ -104,7 +104,6 @@ describe('job group dropdown component', () => {
     expect(findJobItem().text().trim()).toBe(group.name);
     expect(findJobItem().props()).toMatchObject({
       type: 'job_dropdown',
-      groupTooltip: 'rspec:linux - passed',
       job: group,
     });
     expect(findTriggerButton().text()).toContain(group.size.toString());
