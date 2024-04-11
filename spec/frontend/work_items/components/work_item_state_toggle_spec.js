@@ -1,7 +1,7 @@
-import { GlButton } from '@gitlab/ui';
-import { shallowMount } from '@vue/test-utils';
+import { GlButton, GlModal, GlLink } from '@gitlab/ui';
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
+import { shallowMount } from '@vue/test-utils';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { mockTracking } from 'helpers/tracking_helper';
 import waitForPromises from 'helpers/wait_for_promises';
@@ -24,6 +24,8 @@ describe('Work Item State toggle button component', () => {
   const mutationSuccessHandler = jest.fn().mockResolvedValue(updateWorkItemMutationResponse);
 
   const findStateToggleButton = () => wrapper.findComponent(GlButton);
+  const findModal = () => wrapper.findComponent(GlModal);
+  const findModalLinkAt = (index) => findModal().findAllComponents(GlLink).at(index);
 
   const { id } = workItemQueryResponse.data.workItem;
 
@@ -33,6 +35,7 @@ describe('Work Item State toggle button component', () => {
     workItemState = STATE_OPEN,
     workItemType = 'Task',
     hasComment = false,
+    blockers = [],
   } = {}) => {
     wrapper = shallowMount(WorkItemStateToggle, {
       apolloProvider: createMockApollo([[updateWorkItemMutation, mutationHandler]]),
@@ -42,6 +45,7 @@ describe('Work Item State toggle button component', () => {
         workItemType,
         canUpdate,
         hasComment,
+        blockers,
       },
     });
   };
@@ -143,6 +147,54 @@ describe('Work Item State toggle button component', () => {
         category: TRACKING_CATEGORY_SHOW,
         label: 'item_state',
         property: 'type_Task',
+      });
+    });
+  });
+
+  describe('with blocking issues', () => {
+    const blockers = [
+      { workItem: { iid: 13, webUrl: 'gitlab-org/gitlab-test/-/issues/13' } },
+      { workItem: { iid: 79, webUrl: 'gitlab-org/gitlab-test/-/issues/79' } },
+    ];
+
+    beforeEach(() => {
+      createComponent({ blockers });
+    });
+
+    it('has title text', () => {
+      expect(findModal().attributes('title')).toBe(
+        'Are you sure you want to close this blocked issue?',
+      );
+    });
+
+    it('has body text', () => {
+      expect(findModal().text()).toContain(
+        'This issue is currently blocked by the following issues:',
+      );
+    });
+
+    it('calls apollo mutation when primary button is clicked', () => {
+      findModal().vm.$emit('primary');
+
+      expect(mutationSuccessHandler).toHaveBeenCalledWith({
+        input: {
+          id: workItemQueryResponse.data.workItem.id,
+          stateEvent: STATE_EVENT_CLOSE,
+        },
+      });
+    });
+
+    describe.each`
+      ordinal     | index
+      ${'first'}  | ${0}
+      ${'second'} | ${1}
+    `('$ordinal blocked-by issue link', ({ index }) => {
+      it('has link text', () => {
+        expect(findModalLinkAt(index).text()).toBe(`#${blockers[index].workItem.iid}`);
+      });
+
+      it('has url', () => {
+        expect(findModalLinkAt(index).attributes('href')).toBe(blockers[index].workItem.webUrl);
       });
     });
   });

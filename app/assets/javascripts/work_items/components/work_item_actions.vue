@@ -32,6 +32,8 @@ import {
   I18N_WORK_ITEM_ERROR_CONVERTING,
   WORK_ITEM_TYPE_VALUE_KEY_RESULT,
   WORK_ITEM_TYPE_VALUE_OBJECTIVE,
+  WIDGET_TYPE_LINKED_ITEMS,
+  LINKED_CATEGORIES_MAP,
   I18N_WORK_ITEM_COPY_CREATE_NOTE_EMAIL,
   I18N_WORK_ITEM_ERROR_COPY_REFERENCE,
   I18N_WORK_ITEM_ERROR_COPY_EMAIL,
@@ -41,6 +43,8 @@ import updateWorkItemMutation from '../graphql/update_work_item.mutation.graphql
 import updateWorkItemNotificationsMutation from '../graphql/update_work_item_notifications.mutation.graphql';
 import convertWorkItemMutation from '../graphql/work_item_convert.mutation.graphql';
 import projectWorkItemTypesQuery from '../graphql/project_work_item_types.query.graphql';
+import groupWorkItemByIidQuery from '../graphql/group_work_item_by_iid.query.graphql';
+import workItemByIidQuery from '../graphql/work_item_by_iid.query.graphql';
 import WorkItemStateToggle from './work_item_state_toggle.vue';
 
 export default {
@@ -153,11 +157,17 @@ export default {
       required: false,
       default: false,
     },
+    workItemIid: {
+      type: String,
+      required: false,
+      default: null,
+    },
   },
   data() {
     return {
       isLockDiscussionUpdating: false,
       isDropdownVisible: false,
+      blockers: [],
     };
   },
   apollo: {
@@ -173,6 +183,31 @@ export default {
       },
       skip() {
         return !this.canUpdate;
+      },
+    },
+    workItem: {
+      query() {
+        return this.isGroup ? groupWorkItemByIidQuery : workItemByIidQuery;
+      },
+      variables() {
+        return {
+          fullPath: this.fullPath,
+          iid: this.workItemIid,
+        };
+      },
+      update(data) {
+        return data.workspace.workItems.nodes[0] ?? {};
+      },
+      skip() {
+        return !this.workItemIid;
+      },
+      error(e) {
+        this.error = e.message || this.$options.i18n.fetchError;
+      },
+      async result() {
+        this.blockers = this.linkedWorkItems.filter((item) => {
+          return item.linkType === LINKED_CATEGORIES_MAP.IS_BLOCKED_BY;
+        });
       },
     },
   },
@@ -192,6 +227,12 @@ export default {
           this.workItemType,
         ),
       };
+    },
+    linkedWorkItemsWidget() {
+      return this.workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_LINKED_ITEMS);
+    },
+    linkedWorkItems() {
+      return this.linkedWorkItemsWidget?.linkedItems?.nodes || [];
     },
     canLockWorkItem() {
       return this.canUpdate && this.glFeatures.workItemsBeta;
@@ -338,6 +379,7 @@ export default {
     hideDropdown() {
       this.isDropdownVisible = false;
     },
+    noop() {},
   },
 };
 </script>
@@ -409,6 +451,7 @@ export default {
         :work-item-id="workItemId"
         :work-item-state="workItemState"
         :work-item-type="workItemType"
+        :blockers="blockers"
         show-as-dropdown-item
       />
 

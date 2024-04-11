@@ -1,5 +1,5 @@
 <script>
-import { GlButton, GlDisclosureDropdownItem, GlLoadingIcon } from '@gitlab/ui';
+import { GlButton, GlDisclosureDropdownItem, GlLoadingIcon, GlModal, GlLink } from '@gitlab/ui';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import Tracking from '~/tracking';
 import { __ } from '~/locale';
@@ -14,10 +14,18 @@ import {
 import updateWorkItemMutation from '../graphql/update_work_item.mutation.graphql';
 
 export default {
+  actionCancel: {
+    text: __('Cancel'),
+  },
+  actionPrimary: {
+    text: __('Yes, close issue'),
+  },
   components: {
     GlButton,
     GlDisclosureDropdownItem,
     GlLoadingIcon,
+    GlModal,
+    GlLink,
   },
   mixins: [Tracking.mixin()],
   props: {
@@ -42,6 +50,11 @@ export default {
       type: Boolean,
       required: false,
       default: false,
+    },
+    blockers: {
+      type: Array,
+      required: false,
+      default: () => [],
     },
   },
   data() {
@@ -77,6 +90,15 @@ export default {
         ? __('Closing %{workItemType}')
         : __('Reopening %{workItemType}');
       return sprintfWorkItem(baseText, this.workItemType);
+    },
+    isBlocked() {
+      return this.blockers.length > 0;
+    },
+    action() {
+      if (this.isBlocked && this.isWorkItemOpen) {
+        return () => this.$refs.blockedByIssuesModal.show();
+      }
+      return this.updateWorkItem;
     },
   },
   methods: {
@@ -118,18 +140,37 @@ export default {
 </script>
 
 <template>
-  <gl-disclosure-dropdown-item v-if="showAsDropdownItem" @action="updateWorkItem">
-    <template #list-item>
-      <template v-if="updateInProgress">
-        <gl-loading-icon inline size="sm" />
-        {{ toggleInProgressText }}
+  <span>
+    <gl-disclosure-dropdown-item v-if="showAsDropdownItem" @action="action">
+      <template #list-item>
+        <template v-if="updateInProgress">
+          <gl-loading-icon inline size="sm" />
+          {{ toggleInProgressText }}
+        </template>
+        <template v-else>
+          {{ toggleWorkItemStateText }}
+        </template>
       </template>
-      <template v-else>
-        {{ toggleWorkItemStateText }}
-      </template>
-    </template>
-  </gl-disclosure-dropdown-item>
-  <gl-button v-else :loading="updateInProgress" @click="updateWorkItem">{{
-    toggleWorkItemStateText
-  }}</gl-button>
+    </gl-disclosure-dropdown-item>
+
+    <gl-button v-else :loading="updateInProgress" @click="action">{{
+      toggleWorkItemStateText
+    }}</gl-button>
+
+    <gl-modal
+      ref="blockedByIssuesModal"
+      modal-id="blocked-by-issues-modal"
+      :action-cancel="$options.actionCancel"
+      :action-primary="$options.actionPrimary"
+      :title="__('Are you sure you want to close this blocked issue?')"
+      @primary="updateWorkItem"
+    >
+      <p>{{ __('This issue is currently blocked by the following issues:') }}</p>
+      <ul>
+        <li v-for="issue in blockers" :key="issue.workItem.iid">
+          <gl-link :href="issue.workItem.webUrl">#{{ issue.workItem.iid }}</gl-link>
+        </li>
+      </ul>
+    </gl-modal>
+  </span>
 </template>

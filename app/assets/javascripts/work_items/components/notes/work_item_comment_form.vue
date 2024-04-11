@@ -3,12 +3,20 @@ import { GlButton, GlFormCheckbox, GlIcon, GlTooltipDirective } from '@gitlab/ui
 import { helpPagePath } from '~/helpers/help_page_helper';
 import { s__, __ } from '~/locale';
 import { capitalizeFirstCharacter } from '~/lib/utils/text_utility';
-import { STATE_OPEN, WORK_ITEM_TYPE_VALUE_TASK } from '~/work_items/constants';
+import {
+  STATE_OPEN,
+  WORK_ITEM_TYPE_VALUE_TASK,
+  WIDGET_TYPE_LINKED_ITEMS,
+  LINKED_CATEGORIES_MAP,
+} from '~/work_items/constants';
 import { getDraft, clearDraft, updateDraft } from '~/lib/utils/autosave';
 import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
 import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
 import WorkItemStateToggle from '~/work_items/components/work_item_state_toggle.vue';
 import CommentFieldLayout from '~/notes/components/comment_field_layout.vue';
+
+import groupWorkItemByIidQuery from '../../graphql/group_work_item_by_iid.query.graphql';
+import workItemByIidQuery from '../../graphql/work_item_by_iid.query.graphql';
 
 export default {
   i18n: {
@@ -33,12 +41,17 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
+  inject: ['isGroup'],
   props: {
     workItemId: {
       type: String,
       required: true,
     },
     workItemType: {
+      type: String,
+      required: true,
+    },
+    fullPath: {
       type: String,
       required: true,
     },
@@ -99,15 +112,54 @@ export default {
       required: false,
       default: false,
     },
+    workItemIid: {
+      type: String,
+      required: false,
+      default: null,
+    },
   },
   data() {
     return {
       commentText: getDraft(this.autosaveKey) || this.initialValue || '',
       updateInProgress: false,
       isNoteInternal: false,
+      blockers: [],
     };
   },
+  apollo: {
+    workItem: {
+      query() {
+        return this.isGroup ? groupWorkItemByIidQuery : workItemByIidQuery;
+      },
+      variables() {
+        return {
+          fullPath: this.fullPath,
+          iid: this.workItemIid,
+        };
+      },
+      update(data) {
+        return data.workspace.workItems.nodes[0] ?? {};
+      },
+      skip() {
+        return !this.workItemIid;
+      },
+      error(e) {
+        this.error = e.message || this.$options.i18n.fetchError;
+      },
+      async result() {
+        this.blockers = this.linkedWorkItems.filter((item) => {
+          return item.linkType === LINKED_CATEGORIES_MAP.IS_BLOCKED_BY;
+        });
+      },
+    },
+  },
   computed: {
+    linkedWorkItemsWidget() {
+      return this.workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_LINKED_ITEMS);
+    },
+    linkedWorkItems() {
+      return this.linkedWorkItemsWidget?.linkedItems?.nodes || [];
+    },
     formFieldProps() {
       return {
         'aria-label': this.ariaLabel,
@@ -239,6 +291,7 @@ export default {
             :work-item-type="workItemType"
             :has-comment="Boolean(commentText.length)"
             can-update
+            :blockers="blockers"
             @submit-comment="$emit('submitForm', { commentText, isNoteInternal })"
             @error="$emit('error', $event)"
           />
