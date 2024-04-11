@@ -11,18 +11,12 @@ export const initOrganizationsProjectsEdit = () => {
   const {
     dataset: { appData },
   } = el;
-  const {
-    projectsOrganizationPath,
-    previewMarkdownPath,
-    project,
-  } = convertObjectPropsToCamelCase(JSON.parse(appData), { deep: true });
+  const { project } = convertObjectPropsToCamelCase(JSON.parse(appData), { deep: true });
 
   return new Vue({
     el,
     name: 'OrganizationProjectsEditRoot',
     provide: {
-      projectsOrganizationPath,
-      previewMarkdownPath,
       project,
     },
     render(createElement) {

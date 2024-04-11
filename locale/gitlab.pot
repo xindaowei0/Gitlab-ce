@@ -13805,12 +13805,6 @@ msgstr ""
 msgid "ContainerRegistry|-- tags"
 msgstr ""
 
-msgid "ContainerRegistry|Add protection rule"
-msgstr ""
-
-msgid "ContainerRegistry|Add rule"
-msgstr ""
-
 msgid "ContainerRegistry|Build an image"
 msgstr ""
 
@@ -13958,12 +13952,6 @@ msgstr ""
 msgid "ContainerRegistry|Manifest digest: %{digest}"
 msgstr ""
 
-msgid "ContainerRegistry|Maximum access level prevented from deleting"
-msgstr ""
-
-msgid "ContainerRegistry|Maximum access level prevented from pushing"
-msgstr ""
-
 msgid "ContainerRegistry|Missing or insufficient permission, delete button disabled"
 msgstr ""
 
@@ -14057,9 +14045,6 @@ msgid "ContainerRegistry|Something went wrong while marking the tag for deletion
 msgstr ""
 
 msgid "ContainerRegistry|Something went wrong while marking the tags for deletion."
-msgstr ""
-
-msgid "ContainerRegistry|Something went wrong while saving the protection rule."
 msgstr ""
 
 msgid "ContainerRegistry|Something went wrong while scheduling %{title} for deletion. Please try again."
@@ -15227,6 +15212,9 @@ msgid "CreateValueStreamForm|Create from default template"
 msgstr ""
 
 msgid "CreateValueStreamForm|Create from no template"
+msgstr ""
+
+msgid "CreateValueStreamForm|Create value stream"
 msgstr ""
 
 msgid "CreateValueStreamForm|Default stages"
@@ -17008,9 +16996,6 @@ msgid "Delete row"
 msgid_plural "Delete %d rows"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "Delete rule"
-msgstr ""
 
 msgid "Delete selected"
 msgstr ""
@@ -28090,7 +28075,7 @@ msgstr ""
 msgid "IssueTracker|Use Phorge as this project's issue tracker."
 msgstr ""
 
-msgid "IssueTracker|Use Phorge as this project's issue tracker. %{link_start}Learn more.%{link_end}"
+msgid "IssueTracker|Use Phorge as this project's issue tracker. %{docs_link}"
 msgstr ""
 
 msgid "IssueTracker|Use Redmine as the issue tracker. %{docs_link}"
@@ -36106,6 +36091,9 @@ msgstr ""
 msgid "PackageRegistry|Delete packages"
 msgstr ""
 
+msgid "PackageRegistry|Delete rule"
+msgstr ""
+
 msgid "PackageRegistry|Delete selected"
 msgstr ""
 
@@ -40131,6 +40119,9 @@ msgstr ""
 msgid "ProjectSettings|Infrastructure"
 msgstr ""
 
+msgid "ProjectSettings|Instrument your application"
+msgstr ""
+
 msgid "ProjectSettings|Instrumentation details"
 msgstr ""
 
@@ -40446,6 +40437,9 @@ msgstr ""
 msgid "ProjectSettings|With GitLab Pages you can host your static websites on GitLab. GitLab Pages uses a caching mechanism for efficiency. Your changes may not take effect until that cache is invalidated, which usually takes less than a minute."
 msgstr ""
 
+msgid "ProjectSettings|You need to %{linkStart}set up product analytics%{linkEnd} before your application can be instrumented."
+msgstr ""
+
 msgid "ProjectSettings|Your project is set up. %{linkStart}View instrumentation instructions%{linkEnd}."
 msgstr ""
 
@@ -40618,21 +40612,6 @@ msgid "Projects with this topic"
 msgstr ""
 
 msgid "Projects with write access"
-msgstr ""
-
-msgid "ProjectsNewEdit|Must start with a letter, digit, emoji, or underscore. Can also contain periods, dashes, spaces, and parentheses."
-msgstr ""
-
-msgid "ProjectsNewEdit|My awesome project"
-msgstr ""
-
-msgid "ProjectsNewEdit|Project description (optional)"
-msgstr ""
-
-msgid "ProjectsNewEdit|Project description is too long (maximum is %{count} characters)."
-msgstr ""
-
-msgid "ProjectsNewEdit|Project name is required."
 msgstr ""
 
 msgid "ProjectsNew|%d group or namespace found"
@@ -44590,12 +44569,6 @@ msgstr ""
 msgid "SAML|To allow %{strongOpen}%{group_name}%{strongClose} to manage your GitLab account %{strongOpen}%{username}%{strongClose} (%{email}) after you sign in successfully using single sign-on, select %{strongOpen}Authorize%{strongClose}."
 msgstr ""
 
-msgid "SAML|Your SAML session has expired"
-msgstr ""
-
-msgid "SAML|Your SAML session has expired. Please, reload the page and sign in again, if necessary."
-msgstr ""
-
 msgid "SAML|Your organization's SSO has been connected to your GitLab account"
 msgstr ""
 
@@ -46332,10 +46305,10 @@ msgstr ""
 msgid "SecurityOrchestration|Summary of syntax changes:"
 msgstr ""
 
-msgid "SecurityOrchestration|The %{oldNameStart}Scan result policy%{oldNameEnd} is now called the %{newNameStart}Merge request approval policy%{newNameEnd} to better align with its purpose. For more details, see %{linkStart}the release notes%{linkEnd}."
+msgid "SecurityOrchestration|The %{oldNameStart}Scan result policy%{oldNameEnd} is now called the %{newNameStart}Merge request approval policy%{newNameEnd} to better align with its purpose."
 msgstr ""
 
-msgid "SecurityOrchestration|The Scan result policy is now called the Merge request approval policy to better align with its purpose. For more details, see %{linkStart}the release notes%{linkEnd}."
+msgid "SecurityOrchestration|The Scan result policy is now called the Merge request approval policy to better align with its purpose."
 msgstr ""
 
 msgid "SecurityOrchestration|The following branches do not exist on this development project: %{branches}. Please review all protected branches to ensure the values are accurate before updating this policy."
@@ -55663,6 +55636,9 @@ msgid "UserProfile|An error occurred loading the personal projects. Please refre
 msgstr ""
 
 msgid "UserProfile|Blocked user"
+msgstr ""
+
+msgid "UserProfile|Bot activity"
 msgstr ""
 
 msgid "UserProfile|Busy"

@@ -30,7 +30,7 @@ module Gitlab
       end
 
       def run
-        mrs_created_count = 0
+        created = 0
 
         git.with_clean_state do
           @keeps.each do |keep_class|
@@ -80,27 +80,14 @@ module Gitlab
 
               create(change, branch_name) unless @dry_run
 
-              mrs_created_count += 1
-              break if mrs_created_count >= @max_mrs
+              created += 1
+              break if created >= @max_mrs
             end
-            break if mrs_created_count >= @max_mrs
+            break if created >= @max_mrs
           end
         end
 
-        print_completion_message(mrs_created_count)
-      end
-
-      def print_completion_message(mrs_created_count)
-        mr_count_string = "#{mrs_created_count} #{'MR'.pluralize(mrs_created_count)}"
-
-        completion_message = if @dry_run
-                               "Dry run complete. Housekeeper would have created #{mr_count_string} on an actual run."
-                             else
-                               "Housekeeper created #{mr_count_string}."
-                             end
-
-        puts completion_message.yellowish
-        puts
+        puts "Housekeeper created #{created} MRs"
       end
 
       def add_standard_change_data(change)
