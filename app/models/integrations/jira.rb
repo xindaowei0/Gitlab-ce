@@ -256,7 +256,7 @@ module Integrations
       # Currently, Jira issues are only configurable at the project and group levels.
       unless instance_level?
         issues_title = if Feature.enabled?(:jira_multiple_project_keys, group || project&.group)
-                         s_('JiraService|View Jira issues (optional)')
+                         s_('JiraService|Jira issues (optional)')
                        else
                          _('Issues')
                        end
@@ -271,7 +271,7 @@ module Integrations
         if Feature.enabled?(:jira_multiple_project_keys, group || project&.group)
           sections.push({
             type: SECTION_TYPE_JIRA_ISSUE_CREATION,
-            title: s_('JiraService|Jira issue creation from vulnerabilities (optional)'),
+            title: s_('JiraService|Jira issues for vulnerabilities (optional)'),
             description: s_('JiraService|Create a Jira issue for a vulnerability to track any action taken ' \
                             'to resolve or mitigate a vulnerability.'),
             plan: 'ultimate'

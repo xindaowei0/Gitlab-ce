@@ -12358,6 +12358,9 @@ msgstr ""
 msgid "Clusters|An error occurred while loading clusters"
 msgstr ""
 
+msgid "Co-authored-by: ..."
+msgstr ""
+
 msgid "Code"
 msgstr ""
 
@@ -17008,9 +17011,6 @@ msgid "Delete row"
 msgid_plural "Delete %d rows"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "Delete rule"
-msgstr ""
 
 msgid "Delete selected"
 msgstr ""
@@ -24062,9 +24062,6 @@ msgstr ""
 msgid "GoogleCloudPlatformService|Example: %{code_open}my-sample-project-191923%{code_close}"
 msgstr ""
 
-msgid "GoogleCloudPlatformService|Google Artifact Registry"
-msgstr ""
-
 msgid "GoogleCloudPlatformService|Google Cloud IAM"
 msgstr ""
 
@@ -24183,6 +24180,9 @@ msgid "GoogleCloud|Create service account"
 msgstr ""
 
 msgid "GoogleCloud|Generated service account is linked to the selected branch or tag"
+msgstr ""
+
+msgid "GoogleCloud|Google Artifact Management"
 msgstr ""
 
 msgid "GoogleCloud|Google Cloud project"
@@ -28692,13 +28692,19 @@ msgstr ""
 msgid "JiraService|%{user_link} mentioned this issue in %{entity_link} of %{project_link}%{branch}:{quote}%{entity_message}{quote}"
 msgstr ""
 
+msgid "JiraService|AB"
+msgstr ""
+
+msgid "JiraService|AB,CD"
+msgstr ""
+
 msgid "JiraService|API token for Jira Cloud or password for Jira Data Center and Jira Server"
 msgstr ""
 
 msgid "JiraService|API token or password"
 msgstr ""
 
-msgid "JiraService|An error occurred while fetching issue list"
+msgid "JiraService|An error occurred while fetching the Jira issue list"
 msgstr ""
 
 msgid "JiraService|Authentication type"
@@ -28713,10 +28719,19 @@ msgstr ""
 msgid "JiraService|Basic"
 msgstr ""
 
-msgid "JiraService|Create Jira issues of this type from vulnerabilities."
+msgid "JiraService|Comma-separated list of Jira project keys. Leave blank to include all available keys."
+msgstr ""
+
+msgid "JiraService|Create Jira issues for vulnerabilities"
+msgstr ""
+
+msgid "JiraService|Create Jira issues of this type."
 msgstr ""
 
 msgid "JiraService|Create a Jira issue for a vulnerability to track any action taken to resolve or mitigate a vulnerability."
+msgstr ""
+
+msgid "JiraService|Create only Jira issues for vulnerabilities in this project even if you've enabled GitLab issues."
 msgstr ""
 
 msgid "JiraService|Displaying Jira issues while leaving GitLab issues also enabled might be confusing. Consider %{gitlab_issues_link_start}disabling GitLab issues%{link_end} if they won't otherwise be used."
@@ -28728,13 +28743,10 @@ msgstr ""
 msgid "JiraService|Email or username"
 msgstr ""
 
-msgid "JiraService|Enable Jira issue creation from vulnerabilities"
-msgstr ""
-
-msgid "JiraService|Enable Jira issues"
-msgstr ""
-
 msgid "JiraService|Enable Jira transitions"
+msgstr ""
+
+msgid "JiraService|Enter a Jira project key to generate issue types."
 msgstr ""
 
 msgid "JiraService|Events for %{noteable_model_name} are disabled."
@@ -28743,7 +28755,10 @@ msgstr ""
 msgid "JiraService|Failed to load Jira issue. View the issue in Jira, or reload the page."
 msgstr ""
 
-msgid "JiraService|Fetch issue types for this Jira project"
+msgid "JiraService|Fetch issue types again for the new project key."
+msgstr ""
+
+msgid "JiraService|Fetch issue types for this project key"
 msgstr ""
 
 msgid "JiraService|For Jira Cloud, the authentication type must be %{basic}"
@@ -28752,19 +28767,10 @@ msgstr ""
 msgid "JiraService|For example, 12, 24"
 msgstr ""
 
-msgid "JiraService|For example, AB"
-msgstr ""
-
-msgid "JiraService|For example, AB,CD"
-msgstr ""
-
 msgid "JiraService|IDs must be a list of numbers that can be split with , or ;"
 msgstr ""
 
 msgid "JiraService|If different from the Web URL"
-msgstr ""
-
-msgid "JiraService|Issues created from vulnerabilities in this project will be Jira issues, even if GitLab issues are enabled."
 msgstr ""
 
 msgid "JiraService|Jira API URL"
@@ -28774,9 +28780,6 @@ msgid "JiraService|Jira comments are created when an issue is referenced in a co
 msgstr ""
 
 msgid "JiraService|Jira comments are created when an issue is referenced in a merge request."
-msgstr ""
-
-msgid "JiraService|Jira issue creation from vulnerabilities (optional)"
 msgstr ""
 
 msgid "JiraService|Jira issue prefix"
@@ -28789,6 +28792,12 @@ msgid "JiraService|Jira issue type"
 msgstr ""
 
 msgid "JiraService|Jira issues"
+msgstr ""
+
+msgid "JiraService|Jira issues (optional)"
+msgstr ""
+
+msgid "JiraService|Jira issues for vulnerabilities (optional)"
 msgstr ""
 
 msgid "JiraService|Jira personal access token"
@@ -28816,12 +28825,6 @@ msgid "JiraService|New Jira personal access token"
 msgstr ""
 
 msgid "JiraService|Open Jira"
-msgstr ""
-
-msgid "JiraService|Project key changed, refresh list"
-msgstr ""
-
-msgid "JiraService|Project key is required to generate issue types"
 msgstr ""
 
 msgid "JiraService|Recommended. Only available for Jira Data Center and Jira Server."
@@ -28857,10 +28860,10 @@ msgstr ""
 msgid "JiraService|Using Jira for issue tracking?"
 msgstr ""
 
-msgid "JiraService|View Jira issues (optional)"
+msgid "JiraService|View Jira issues"
 msgstr ""
 
-msgid "JiraService|Warning: All GitLab users with access to this GitLab project can view all issues from the Jira project you select."
+msgid "JiraService|Warning: All users with access to this GitLab project can view all issues from the Jira project you specify."
 msgstr ""
 
 msgid "JiraService|Web URL"
@@ -36104,6 +36107,9 @@ msgid "PackageRegistry|Delete package version"
 msgstr ""
 
 msgid "PackageRegistry|Delete packages"
+msgstr ""
+
+msgid "PackageRegistry|Delete rule"
 msgstr ""
 
 msgid "PackageRegistry|Delete selected"
