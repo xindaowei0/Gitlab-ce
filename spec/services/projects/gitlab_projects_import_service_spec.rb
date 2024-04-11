@@ -12,6 +12,10 @@ RSpec.describe Projects::GitlabProjectsImportService, feature_category: :importe
 
   subject { described_class.new(namespace.owner, import_params) }
 
+  before_all do
+    create(:organization, :default)
+  end
+
   describe '#execute' do
     it_behaves_like 'gitlab projects import validations'
   end

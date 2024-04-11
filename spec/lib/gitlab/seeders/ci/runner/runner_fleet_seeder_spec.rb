@@ -14,6 +14,10 @@ RSpec.describe ::Gitlab::Seeders::Ci::Runner::RunnerFleetSeeder, feature_categor
                         runner_count: runner_count)
   end
 
+  before_all do
+    create(:organization, :default)
+  end
+
   describe '#seed', :enable_admin_mode do
     subject(:seed) { seeder.seed }
 

@@ -11,6 +11,10 @@ RSpec.describe 'gitlab:seed:runner_fleet rake task', :silence_stdout, feature_ca
     ::Gitlab::CurrentSettings.current_application_settings.public_runner_releases_url
   end
 
+  before(:all) do
+    create(:organization, :default)
+  end
+
   before do
     Rake.application.rake_require('tasks/gitlab/seed/runner_fleet')
 

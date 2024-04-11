@@ -12,6 +12,10 @@ RSpec.describe Gitlab::ManifestImport::ProjectCreator, feature_category: :import
     }
   end
 
+  before_all do
+    create(:organization, :default)
+  end
+
   before do
     group.add_owner(user)
 

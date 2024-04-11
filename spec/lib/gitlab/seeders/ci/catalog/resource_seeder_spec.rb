@@ -14,6 +14,7 @@ RSpec.describe ::Gitlab::Seeders::Ci::Catalog::ResourceSeeder, feature_category:
   subject(:seeder) { described_class.new(group_path: group_path, seed_count: seed_count, publish: publish) }
 
   before_all do
+    create(:organization, :default)
     group.add_owner(admin)
   end
 

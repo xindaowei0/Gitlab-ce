@@ -205,6 +205,10 @@ RSpec.describe 'Git HTTP requests', feature_category: :source_code_management do
     end
   end
 
+  before_all do
+    create(:organization, :default)
+  end
+
   describe "User with no identities" do
     let(:user) { create(:user) }
 
@@ -227,6 +231,10 @@ RSpec.describe 'Git HTTP requests', feature_category: :source_code_management do
 
       context 'when namespace exists' do
         let(:path) { "#{user.namespace.path}/new-project.git" }
+
+        before do
+          allow(Gitlab::QueryLimiting::Transaction).to receive(:threshold).and_return(102)
+        end
 
         context 'when authenticated' do
           it 'creates a new project under the existing namespace' do

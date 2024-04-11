@@ -10,6 +10,10 @@ RSpec.describe Import::GitlabProjectsController, feature_category: :importers do
   let_it_be(:namespace) { create(:namespace) }
   let_it_be(:user) { namespace.first_owner }
 
+  before_all do
+    create(:organization, :default)
+  end
+
   before do
     login_as(user)
 

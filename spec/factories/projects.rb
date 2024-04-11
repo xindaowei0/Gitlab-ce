@@ -16,6 +16,7 @@ FactoryBot.define do
     has_external_wiki { false }
 
     # Associations
+    organization
     namespace
     creator { group ? association(:user) : namespace&.owner }
 
