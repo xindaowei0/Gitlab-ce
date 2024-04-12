@@ -238,39 +238,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
         end
       end
     end
-
-    describe '.merged_without_state_event_source' do
-      let(:source_merge_request) { nil }
-      let(:source_commit) { nil }
-
-      subject { described_class.merged_without_state_event_source }
-
-      before do
-        create(:resource_state_event, merge_request: merge_request1, state: :merged, source_merge_request: source_merge_request, source_commit: source_commit)
-      end
-
-      context 'when the state matches and event source is empty' do
-        it 'filters by resource_state_event' do
-          expect(subject).to contain_exactly(merge_request1)
-        end
-      end
-
-      context 'when source_merge_request is not empty' do
-        let(:source_merge_request) { merge_request2 }
-
-        it 'filters by resource_state_event' do
-          expect(subject).to be_empty
-        end
-      end
-
-      context 'when source_commit is not empty' do
-        let(:source_commit) { 'abcd1234' }
-
-        it 'filters by resource_state_event' do
-          expect(subject).to be_empty
-        end
-      end
-    end
   end
 
   describe '#squash?' do
@@ -698,6 +665,34 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
     end
   end
 
+  describe '.by_head_commit_sha' do
+    subject(:by_head_commit_sha) { described_class.by_head_commit_sha(sha) }
+
+    let(:head_commit_sha) { Digest::SHA1.hexdigest(SecureRandom.hex) }
+
+    let!(:merge_request) do
+      create(:merge_request, merge_commit_sha: nil).tap do |mr|
+        create(:merge_request_diff, merge_request: mr, head_commit_sha: head_commit_sha)
+      end
+    end
+
+    context "with given sha equal to the merge_request_diff's head_commit_sha" do
+      let(:sha) { head_commit_sha }
+
+      it 'returns merge request' do
+        expect(by_head_commit_sha).to eq([merge_request])
+      end
+    end
+
+    context "with given sha not equal to any latest_merge_request_diff's head_commit_sha" do
+      let(:sha) { Digest::SHA1.hexdigest(SecureRandom.hex) } # generate a different sha
+
+      it 'returns empty merge requests' do
+        expect(by_head_commit_sha).to be_empty
+      end
+    end
+  end
+
   describe '.by_merged_commit_sha' do
     it 'returns merge requests that match the given merged commit' do
       mr = create(:merge_request, :merged, merged_commit_sha: '123abc')
@@ -744,25 +739,36 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
     end
   end
 
-  describe '.by_latest_merge_request_diffs' do
-    let!(:merge_request) { create(:merge_request, merge_commit_sha: nil) }
-    let!(:merge_request_diff) { create(:merge_request_diff, merge_request: merge_request) }
+  describe '.by_merge_commit_sha_or_head_commit_sha' do
+    subject(:by_merge_commit_sha_or_head_commit_sha) do
+      described_class.by_merge_commit_sha_or_head_commit_sha(sha)
+    end
 
-    subject(:by_latest_merge_request_diffs) { described_class.by_latest_merge_request_diffs(merge_request_diff_id) }
+    let(:sha) { Digest::SHA1.hexdigest(SecureRandom.hex) }
 
-    context "when given merge_request_diff is the latest diff for the merge_request" do
-      let(:merge_request_diff_id) { merge_request_diff.id }
+    context "when given sha is equal to the merge_request's merge_commit_sha" do
+      let!(:merge_request) { create(:merge_request, merge_commit_sha: sha) }
 
-      it 'returns merge request' do
-        expect(by_latest_merge_request_diffs).to eq([merge_request])
+      it 'returns the merge request' do
+        expect(by_merge_commit_sha_or_head_commit_sha).to eq([merge_request])
       end
     end
 
-    context "when given merge_request_diff is not the latest diff for the merge request" do
-      let(:merge_request_diff_id) { merge_request_diff.id + 1 }
+    context "when given sha is equal to the merge_request_diff's head_commit_sha" do
+      let!(:merge_request_with_diff) do
+        create(:merge_request, merge_commit_sha: nil).tap do |mr|
+          create(:merge_request_diff, merge_request: mr, head_commit_sha: sha)
+        end
+      end
 
-      it 'returns empty merge requests' do
-        expect(by_latest_merge_request_diffs).to be_empty
+      it 'returns the merge request' do
+        expect(by_merge_commit_sha_or_head_commit_sha).to eq([merge_request_with_diff])
+      end
+    end
+
+    context "when given sha is not equal to any merge_commit_sha or latest diff's head_commit_sha" do
+      it 'returns an empty result' do
+        expect(by_merge_commit_sha_or_head_commit_sha).to be_empty
       end
     end
   end
@@ -6441,60 +6447,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       user_ids = merge_request.reviewers.map(&:id)
 
       expect { merge_request.batch_update_reviewer_state(user_ids, :reviewed) }.to change { merge_request.merge_request_reviewers.reload.all?(&:reviewed?) }.from(false).to(true)
-    end
-  end
-
-  describe '#auto_merge_available_when_pipeline_succeeds?' do
-    let(:merge_request) { build(:merge_request, project: project) }
-
-    subject { merge_request.auto_merge_available_when_pipeline_succeeds? }
-
-    context 'when there is no pipeline' do
-      it { is_expected.to be_falsy }
-    end
-
-    context 'when there is a pipeline' do
-      before do
-        merge_request.head_pipeline = build(:ci_pipeline, sha: merge_request.diff_head_sha, status: pipeline_status)
-      end
-
-      where(:pipeline_status, :expected) do
-        'success'   | false
-        'failed'    | false
-        'canceled'  | false
-        'skipped'   | false
-        'created'   | true
-        'pending'   | true
-        'running'   | true
-        'scheduled' | true
-        'manual'    | true
-      end
-
-      with_them do
-        it { is_expected.to be expected }
-      end
-
-      context 'when FF auto_merge_when_incomplete_pipeline_succeeds is disabled' do
-        before do
-          stub_feature_flags(auto_merge_when_incomplete_pipeline_succeeds: false)
-        end
-
-        where(:pipeline_status, :expected) do
-          'success'   | false
-          'failed'    | false
-          'canceled'  | false
-          'skipped'   | false
-          'created'   | false
-          'pending'   | true
-          'running'   | true
-          'scheduled' | false
-          'manual'    | false
-        end
-
-        with_them do
-          it { is_expected.to be expected }
-        end
-      end
     end
   end
 end

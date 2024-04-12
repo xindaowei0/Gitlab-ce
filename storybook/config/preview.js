@@ -20,5 +20,4 @@ Vue.use(Vuex);
 
 stylesheetsRequireCtx('./application.scss');
 stylesheetsRequireCtx('./application_utilities.scss');
-import('../../app/assets/builds/tailwind_all_the_way.css');
 stylesheetsRequireCtx('./highlight/themes/white.scss');

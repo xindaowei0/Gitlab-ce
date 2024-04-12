@@ -337,12 +337,6 @@ class Group < Namespace
       where('NOT EXISTS (?)', integrations)
     end
 
-    def groups_user_can(groups, user, action, same_root: false)
-      DeclarativePolicy.user_scope do
-        groups.select { |group| Ability.allowed?(user, action, group) }
-      end
-    end
-
     # This method can be used only if all groups have the same top-level
     # group
     def preset_root_ancestor_for(groups)
@@ -356,6 +350,7 @@ class Group < Namespace
     # column is set to false anywhere in the ancestor hierarchy.
     def ids_with_disabled_email(groups)
       inner_groups = Group.where('id = namespaces_with_emails_disabled.id')
+
       inner_query = inner_groups
         .self_and_ancestors
         .joins(:namespace_settings)
@@ -782,8 +777,6 @@ class Group < Namespace
   # we do this on read since migrating all existing groups is not a feasible
   # solution.
   def runners_token
-    return unless allow_runner_registration_token?
-
     ensure_runners_token!
   end
 

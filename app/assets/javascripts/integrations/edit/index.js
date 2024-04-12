@@ -91,7 +91,7 @@ function parseDatasetToProps(data) {
       initialProjectKey: projectKey,
       initialProjectKeys: projectKeys,
     },
-    googleArtifactManagementProps: {
+    googleCloudArtifactRegistryProps: {
       artifactRegistryPath,
       workloadIdentityFederationPath,
     },

@@ -5,8 +5,7 @@ module Gitlab
     module Integrations
       class BeyondIdentityCheck < ::Gitlab::Checks::BaseBulkChecker
         LOG_MESSAGE = 'Starting BeyondIdentity scan...'
-        COMMIT_HAS_NO_SIGNATURE_ERROR = 'Commit is not signed with a GPG signature'
-        INTEGRATION_VERIFICATION_PERIOD = 1.day
+        COMMIT_HAS_NO_SIGNATURE_ERROR = 'Commit is not signed by a GPG signature'
 
         def initialize(integration_check)
           @changes_access = integration_check.changes_access
@@ -14,7 +13,8 @@ module Gitlab
         end
 
         def validate!
-          return if skip_validation?
+          return unless integration_activated?
+          return if updated_from_web?
 
           logger.log_timed(LOG_MESSAGE) do
             commits = changes_access.commits
@@ -28,11 +28,8 @@ module Gitlab
             commits.each(&:gpg_commit)
 
             commits.each do |commit|
-              signature = commit.signature
-              if !signature.verified?
+              unless commit.signature.verified?
                 raise ::Gitlab::GitAccess::ForbiddenError, "Signature of the commit #{commit.sha} is not verified"
-              elsif !reverified_with_integration?(signature.gpg_key)
-                raise ::Gitlab::GitAccess::ForbiddenError, "GPG Key used to sign commit #{commit.sha} is not verified"
               end
             end
           end
@@ -42,26 +39,8 @@ module Gitlab
 
         attr_reader :integration
 
-        def skip_validation?
-          return true unless integration&.activated?
-          return true if updated_from_web?
-          return true if integration.exclude_service_accounts? && user_access.user.service_account?
-
-          false
-        end
-
-        def reverified_with_integration?(key)
-          strong_memoize_with(:verified_by_integration, key) do
-            break false unless key.present?
-
-            gpg_key = key.is_a?(GpgKeySubkey) ? key.gpg_key : key
-            break false unless key.externally_verified?
-            break true if gpg_key.updated_at > INTEGRATION_VERIFICATION_PERIOD.ago
-
-            GpgKeys::ValidateIntegrationsService.new(gpg_key.dup).execute.tap do |verified|
-              key.update(externally_verified: verified)
-            end
-          end
+        def integration_activated?
+          integration.present? && integration.activated?
         end
       end
     end

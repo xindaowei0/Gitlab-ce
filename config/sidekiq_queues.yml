@@ -179,8 +179,6 @@
   - 1
 - - ci_unlock_pipelines_in_queue
   - 1
-- - ci_update_build_names
-  - 1
 - - ci_upstream_projects_subscriptions_cleanup
   - 1
 - - ci_user_cancel_pipeline
@@ -611,8 +609,6 @@
   - 1
 - - projects_import_export_relation_export
   - 1
-- - projects_import_export_relation_import
-  - 1
 - - projects_import_export_wait_relation_exports
   - 1
 - - projects_inactive_projects_deletion_notification
@@ -719,8 +715,6 @@
   - 1
 - - security_refresh_project_policies
   - 1
-- - security_scan_execution_policies_create_pipeline
-  - 1
 - - security_scan_execution_policies_rule_schedule
   - 1
 - - security_scan_result_policies_add_approvers_to_rules
@@ -795,8 +789,6 @@
   - 1
 - - vulnerabilities_statistics_adjustment
   - 1
-- - vulnerabilities_update_archived_attribute_of_vulnerability_reads
-  - 1
 - - vulnerabilities_update_namespace_ids_of_vulnerability_reads
   - 1
 - - vulnerability_exports_export
@@ -818,8 +810,6 @@
 - - work_items_rolledup_dates_update_parent_rolledup_dates_event_handler
   - 1
 - - work_items_rolledup_dates_update_rolledup_dates
-  - 1
-- - work_items_rolledup_dates_update_rolledup_dates_event_handler
   - 1
 - - work_items_update_parent_objectives_progress
   - 1

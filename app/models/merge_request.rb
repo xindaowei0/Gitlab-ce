@@ -25,8 +25,6 @@ class MergeRequest < ApplicationRecord
   include Todoable
   include Spammable
 
-  ignore_columns :head_pipeline_id_convert_to_bigint, remove_with: '17.1', remove_after: '2024-06-14'
-
   extend ::Gitlab::Utils::Override
 
   sha_attribute :squash_commit_sha
@@ -327,6 +325,9 @@ class MergeRequest < ApplicationRecord
   scope :by_commit_sha, ->(sha) do
     where('EXISTS (?)', MergeRequestDiff.select(1).where('merge_requests.latest_merge_request_diff_id = merge_request_diffs.id').by_commit_sha(sha)).reorder(nil)
   end
+  scope :by_head_commit_sha, ->(sha) do
+    joins(:latest_merge_request_diff).where('merge_request_diffs.head_commit_sha' => sha)
+  end
   scope :by_merge_commit_sha, -> (sha) do
     where(merge_commit_sha: sha)
   end
@@ -339,6 +340,9 @@ class MergeRequest < ApplicationRecord
   scope :by_merged_or_merge_or_squash_commit_sha, -> (sha) do
     from_union([by_squash_commit_sha(sha), by_merge_commit_sha(sha), by_merged_commit_sha(sha)])
   end
+  scope :by_merge_commit_sha_or_head_commit_sha, -> (sha) do
+    from_union([by_merge_commit_sha(sha), by_head_commit_sha(sha)])
+  end
   scope :by_related_commit_sha, -> (sha) do
     from_union(
       [
@@ -348,9 +352,6 @@ class MergeRequest < ApplicationRecord
         by_merged_commit_sha(sha)
       ]
     )
-  end
-  scope :by_latest_merge_request_diffs, -> (merge_request_diffs) do
-    where(latest_merge_request_diff_id: merge_request_diffs)
   end
   scope :join_project, -> { joins(:target_project) }
   scope :join_metrics, -> (target_project_id = nil) do
@@ -479,11 +480,6 @@ class MergeRequest < ApplicationRecord
     else
       all
     end
-  }
-
-  scope :merged_without_state_event_source, -> {
-    joins(:resource_state_events)
-    .merge(ResourceStateEvent.merged_with_no_event_source)
   }
 
   def self.total_time_to_merge
@@ -2218,28 +2214,9 @@ class MergeRequest < ApplicationRecord
     merge_request_diff.get_patch_id_sha
   end
 
-  def auto_merge_available_when_pipeline_succeeds?
-    pipeline = diff_head_pipeline
-    return unless pipeline
-
-    if auto_merge_when_incomplete_pipeline_succeeds_enabled?
-      !pipeline.complete?
-    else
-      pipeline.active?
-    end
-  end
-
   private
 
   attr_accessor :skip_fetch_ref
-
-  def auto_merge_when_incomplete_pipeline_succeeds_enabled?
-    Feature.enabled?(
-      :auto_merge_when_incomplete_pipeline_succeeds,
-      Project.actor_from_id(target_project_id),
-      type: :gitlab_com_derisk
-    )
-  end
 
   def merge_base_pipelines
     return ::Ci::Pipeline.none unless diff_head_pipeline&.target_sha

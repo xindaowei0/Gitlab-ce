@@ -103,20 +103,13 @@ To fix this issue:
    sudo gitlab-ctl restart
    ```
 
-## Error: Failed to connect to the internal GitLab API
+## Error `Failed to connect to the internal GitLab API` on a separate GitLab Pages server
 
-If you receive the error `Failed to connect to the internal GitLab API` on a separate GitLab Pages server,
-see the [GitLab Pages administration troubleshooting](../../administration/pages/troubleshooting.md#failed-to-connect-to-the-internal-gitlab-api)
+See [GitLab Pages administration troubleshooting](../../administration/pages/troubleshooting.md#failed-to-connect-to-the-internal-gitlab-api).
 
-## An error occurred during the signature verification
+## Error `An error occurred during the signature verification` when running `apt-get update`
 
-If you receive this error when running `apt-get update`:
-
-```plaintext
-An error occurred during the signature verification
-```
-
-Update the GPG key of the GitLab packages server with this command:
+To update the GPG key of the GitLab packages server run:
 
 ```shell
 curl --silent "https://packages.gitlab.com/gpg.key" | apt-key add -

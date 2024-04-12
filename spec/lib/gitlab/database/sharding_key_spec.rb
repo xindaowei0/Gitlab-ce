@@ -23,24 +23,16 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
   let(:allowed_to_be_missing_not_null) do
     [
       *tables_with_alternative_not_null_constraint,
-      'analytics_devops_adoption_segments.namespace_id',
-      *['boards.project_id', 'boards.group_id'],
-      *['bulk_import_exports.project_id', 'bulk_import_exports.group_id'],
-      'ci_pipeline_schedules.project_id',
-      'ci_sources_pipelines.project_id',
-      'ci_triggers.project_id',
-      *['internal_ids.project_id', 'internal_ids.namespace_id'], # https://gitlab.com/gitlab-org/gitlab/-/issues/451900
-      *['labels.project_id', 'labels.group_id'], # https://gitlab.com/gitlab-org/gitlab/-/issues/434356
+      'internal_ids.project_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/451900
+      'internal_ids.namespace_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/451900
+      'labels.project_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/434356
+      'labels.group_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/434356
       'member_roles.namespace_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/444161
-      *['milestones.project_id', 'milestones.group_id'],
       'pages_domains.project_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/442178,
       'path_locks.project_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/444643
-      'releases.project_id',
       'remote_mirrors.project_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/444643
-      'sprints.group_id',
       'subscription_add_on_purchases.namespace_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/444338
-      'temp_notes_backup.project_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/443667'
-      *['todos.project_id', 'todos.group_id']
+      'temp_notes_backup.project_id' # https://gitlab.com/gitlab-org/gitlab/-/issues/443667'
     ]
   end
 
@@ -220,7 +212,6 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
   def tables_missing_sharding_key(starting_from_milestone:)
     ::Gitlab::Database::Dictionary.entries.filter_map do |entry|
       entry.table_name if entry.sharding_key.blank? &&
-        !entry.exempt_from_sharding? &&
         entry.milestone_greater_than_or_equal_to?(starting_from_milestone) &&
         ::Gitlab::Database::GitlabSchema.cell_local?(entry.gitlab_schema)
     end

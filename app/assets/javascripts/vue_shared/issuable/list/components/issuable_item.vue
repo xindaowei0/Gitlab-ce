@@ -80,7 +80,7 @@ export default {
   },
   computed: {
     issuableId() {
-      return getIdFromGraphQLId(this.issuable.id) || this.issuable.id;
+      return getIdFromGraphQLId(this.issuable.id);
     },
     issuableIid() {
       return this.issuable.iid;
@@ -334,7 +334,7 @@ export default {
                   :data-username="author.username"
                   :data-name="author.name"
                   :data-avatar-url="author.avatarUrl"
-                  :href="author.webPath"
+                  :href="author.webUrl"
                   data-testid="issuable-author"
                   class="author-link js-user-link gl-font-sm gl-text-gray-500!"
                 >

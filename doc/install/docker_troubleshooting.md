@@ -53,16 +53,10 @@ sudo docker exec gitlab update-permissions
 sudo docker restart gitlab
 ```
 
-## Error executing action run on resource `ruby_block`
+## Windows/Mac: `Error executing action run on resource ruby_block[directory resource: /data/GitLab]`
 
 This error occurs when using Docker Toolbox with VirtualBox on Windows or Mac,
-and making use of Docker volumes:
-
-```plaintext
-Error executing action run on resource ruby_block[directory resource: /data/GitLab]
-```
-
-The `/c/Users` volume is mounted as a
+and making use of Docker volumes. The `/c/Users` volume is mounted as a
 VirtualBox Shared Folder, and does not support the all POSIX file system features.
 The directory ownership and permissions cannot be changed without remounting, and
 GitLab fails.
@@ -71,7 +65,7 @@ Our recommendation is to switch to using the native Docker install for your
 platform, instead of using Docker Toolbox.
 
 If you cannot use the native Docker install (Windows 10 Home Edition, or Windows 7/8),
-then an alternative solution is to set up NFS mounts instead of VirtualBox shares for
+then an alternative solution is to setup NFS mounts instead of VirtualBox shares for
 Docker Toolbox's boot2docker.
 
 ## Linux ACL issues

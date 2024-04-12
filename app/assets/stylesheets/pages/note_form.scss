@@ -107,12 +107,6 @@
       border-bottom-right-radius: calc(#{$border-radius-large} - 3px);
     }
   }
-
-  &.is-invalid {
-    .md-area {
-      border-color: var(--red-500, $red-500);
-    }
-  }
 }
 
 .md-header {
@@ -356,12 +350,6 @@ table {
 
     &:hover {
       border: 1px solid $gray-500;
-    }
-  }
-
-  .reply-placeholder-input-field {
-    @include media-breakpoint-down(xs) {
-      margin-bottom: $gl-padding-8;
     }
   }
 }

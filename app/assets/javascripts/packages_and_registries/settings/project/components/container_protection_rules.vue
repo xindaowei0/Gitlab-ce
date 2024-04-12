@@ -1,16 +1,14 @@
 <script>
 import {
   GlAlert,
-  GlButton,
   GlCard,
-  GlKeysetPagination,
-  GlLoadingIcon,
-  GlModalDirective,
   GlTable,
+  GlLoadingIcon,
+  GlKeysetPagination,
+  GlModalDirective,
 } from '@gitlab/ui';
 import protectionRulesQuery from '~/packages_and_registries/settings/project/graphql/queries/get_container_protection_rules.query.graphql';
 import SettingsBlock from '~/packages_and_registries/shared/components/settings_block.vue';
-import ContainerProtectionRuleForm from '~/packages_and_registries/settings/project/components/container_protection_rule_form.vue';
 import { s__, __ } from '~/locale';
 
 const PAGINATION_DEFAULT_PER_PAGE = 10;
@@ -30,9 +28,7 @@ const ACCESS_LEVEL_GRAPHQL_VALUE_TO_LABEL = {
 
 export default {
   components: {
-    ContainerProtectionRuleForm,
     GlAlert,
-    GlButton,
     GlCard,
     GlKeysetPagination,
     GlLoadingIcon,
@@ -104,9 +100,6 @@ export default {
         this.protectionRulesQueryPageInfo.hasNextPage
       );
     },
-    isAddProtectionRuleButtonDisabled() {
-      return this.protectionRuleFormVisibility;
-    },
   },
   methods: {
     showProtectionRuleForm() {
@@ -155,17 +148,17 @@ export default {
     {
       key: 'repositoryPathPattern',
       label: s__('ContainerRegistry|Repository path pattern'),
-      tdClass: 'gl-vertical-align-middle!',
+      tdClass: 'gl-w-30 gl-vertical-align-middle!',
     },
     {
       key: 'pushProtectedUpToAccessLevel',
       label: I18N_PUSH_PROTECTED_UP_TO_ACCESS_LEVEL,
-      tdClass: 'gl-vertical-align-middle!',
+      tdClass: 'gl-w-15 gl-vertical-align-middle!',
     },
     {
       key: 'deleteProtectedUpToAccessLevel',
       label: I18N_DELETE_PROTECTED_UP_TO_ACCESS_LEVEL,
-      tdClass: 'gl-vertical-align-middle!',
+      tdClass: 'gl-w-15 gl-vertical-align-middle!',
     },
   ],
 };
@@ -188,25 +181,10 @@ export default {
         <template #header>
           <div class="gl-new-card-title-wrapper gl-justify-content-space-between">
             <h3 class="gl-new-card-title">{{ $options.i18n.settingBlockTitle }}</h3>
-            <div class="gl-new-card-actions">
-              <gl-button
-                size="small"
-                :disabled="isAddProtectionRuleButtonDisabled"
-                @click="showProtectionRuleForm"
-              >
-                {{ s__('ContainerRegistry|Add protection rule') }}
-              </gl-button>
-            </div>
           </div>
         </template>
 
         <template #default>
-          <container-protection-rule-form
-            v-if="protectionRuleFormVisibility"
-            @cancel="hideProtectionRuleForm"
-            @submit="refetchProtectionRules"
-          />
-
           <gl-alert
             v-if="alertErrorMessage"
             class="gl-mb-5"
@@ -229,10 +207,12 @@ export default {
             </template>
           </gl-table>
 
-          <div v-if="shouldShowPagination" class="gl-display-flex gl-justify-content-center">
+          <div
+            v-if="shouldShowPagination"
+            class="gl-display-flex gl-justify-content-center gl-mb-3"
+          >
             <gl-keyset-pagination
               v-bind="protectionRulesQueryPageInfo"
-              class="gl-mb-3"
               :prev-text="__('Previous')"
               :next-text="__('Next')"
               @prev="onPrevPage"

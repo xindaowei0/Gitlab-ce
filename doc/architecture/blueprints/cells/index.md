@@ -371,7 +371,7 @@ Cluster-wide features are strongly discouraged because:
   Services that might initially be cluster-wide are still expected to be split in the future to achieve full service isolation.
   No feature should be built to depend on such a service (like Elasticsearch).
 
-### Will Cells use the [reference architecture for up to 1000 RPS or 50,000 users](../../../administration/reference_architectures/50k_users.md)?
+### Will Cells use the [reference architecture for 50,000 users](../../../administration/reference_architectures/50k_users.md)?
 
 The infrastructure team will properly size Cells depending on the load.
 The Tenant Scale team sees an opportunity to use GitLab Dedicated as a base for Cells deployment.
@@ -380,7 +380,6 @@ The Tenant Scale team sees an opportunity to use GitLab Dedicated as a base for 
 
 - [ADR-001: Routing Technology using Cloudflare Workers](decisions/001_routing_technology.md)
 - [ADR-002: One GCP Project per Cell](decisions/002_gcp_project_boundary.md)
-- [ADR-003: One GKE Cluster per Cell](decisions/003_num_gke_clusters_per_cell.md)
 
 ## Links
 

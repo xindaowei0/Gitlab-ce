@@ -133,13 +133,12 @@ RSpec.describe 'PipelineScheduleUpdate', feature_category: :continuous_integrati
 
     context 'when failure' do
       context 'when params are invalid' do
-        let(:ref) { '' }
         let(:pipeline_schedule_parameters) do
           {
             description: '',
             cron: 'abc',
             cronTimezone: 'cCc',
-            ref: ref,
+            ref: '',
             active: true,
             variables: []
           }
@@ -150,7 +149,7 @@ RSpec.describe 'PipelineScheduleUpdate', feature_category: :continuous_integrati
             stub_feature_flags(enforce_full_refs_for_pipeline_schedules: true)
           end
 
-          it 'only returns the ref error' do
+          it 'returns the errors' do
             post_graphql_mutation(mutation, current_user: current_user)
 
             expect(response).to have_gitlab_http_status(:success)
@@ -158,28 +157,13 @@ RSpec.describe 'PipelineScheduleUpdate', feature_category: :continuous_integrati
             expect(mutation_response['errors'])
               .to match_array(
                 [
+                  "Cron  is invalid syntax",
+                  "Cron timezone  is invalid syntax",
+                  "Ref can't be blank",
+                  "Description can't be blank",
                   "Ref is ambiguous"
                 ]
               )
-          end
-
-          context 'when ref is valid' do
-            let(:ref) { "#{Gitlab::Git::TAG_REF_PREFIX}some_tag" }
-
-            it 'returns the rest of the errors' do
-              post_graphql_mutation(mutation, current_user: current_user)
-
-              expect(response).to have_gitlab_http_status(:success)
-
-              expect(mutation_response['errors'])
-                .to match_array(
-                  [
-                    "Cron syntax is invalid",
-                    "Cron timezone syntax is invalid",
-                    "Description can't be blank"
-                  ]
-                )
-            end
           end
         end
 
@@ -191,8 +175,8 @@ RSpec.describe 'PipelineScheduleUpdate', feature_category: :continuous_integrati
           expect(mutation_response['errors'])
             .to match_array(
               [
-                "Cron syntax is invalid",
-                "Cron timezone syntax is invalid",
+                "Cron  is invalid syntax",
+                "Cron timezone  is invalid syntax",
                 "Ref can't be blank",
                 "Description can't be blank"
               ]

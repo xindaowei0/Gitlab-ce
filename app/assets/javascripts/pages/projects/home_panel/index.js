@@ -79,7 +79,7 @@ const initHomePanel = () => {
       requestAccessPath,
       withdrawConfirmMessage,
       withdrawPath,
-      canEdit: parseBoolean(canEdit),
+      canEdit,
       editPath,
 
       // Fork component

@@ -112,8 +112,7 @@ pre-push:
     rubocop:
       tags: backend style
       files: git diff --name-only --diff-filter=d $(git merge-base origin/master HEAD)..HEAD
-      # foo.rb, foo.rake or Foofile
-      glob: '{*.{rb,rake},[A-Z]*file}'
+      glob: '*.{rb,rake}'
       run: REVEAL_RUBOCOP_TODO=0 bundle exec rubocop --parallel --force-exclusion --no-server {files}
     verify-tff-mapping:
       tags: backend style
@@ -135,8 +134,7 @@ pre-commit:
     rubocop:
       tags: backend style
       files: git diff --name-only --diff-filter=d --staged
-      # foo.rb, foo.rake or Foofile
-      glob: '{*.{rb,rake},[A-Z]*file}'
+      glob: '*.{rb,rake}'
       run: REVEAL_RUBOCOP_TODO=0 bundle exec rubocop --parallel --force-exclusion --no-server {files}
     verify-tff-mapping:
       tags: backend style

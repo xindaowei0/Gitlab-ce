@@ -489,11 +489,7 @@ RSpec.describe Group, feature_category: :groups_and_projects do
 
   it_behaves_like 'a BulkUsersByEmailLoad model'
 
-  it_behaves_like 'ensures runners_token is prefixed' do
-    subject(:record) do
-      create(:group, namespace_settings: create(:namespace_settings, allow_runner_registration_token: true))
-    end
-  end
+  it_behaves_like 'ensures runners_token is prefixed', :group
 
   context 'after initialized' do
     it 'has a group_feature' do
@@ -861,25 +857,6 @@ RSpec.describe Group, feature_category: :groups_and_projects do
 
     it 'returns groups without integration' do
       expect(described_class.without_integration(instance_integration)).to contain_exactly(another_group)
-    end
-  end
-
-  describe '.groups_user_can' do
-    let_it_be(:public_group) { create(:group, :public) }
-    let_it_be(:internal_subgroup) { create(:group, :internal, parent: public_group) }
-    let_it_be(:private_subgroup_1) { create(:group, :private, parent: internal_subgroup) }
-    let_it_be(:private_subgroup_2) { create(:group, :private, parent: private_subgroup_1) }
-
-    let_it_be(:user) { create(:user) }
-
-    it 'filters groups based on permissions' do
-      private_subgroup_2.add_guest(user)
-
-      expect(described_class.groups_user_can(public_group.self_and_descendants, user, :read_group)).to contain_exactly(
-        public_group,
-        internal_subgroup,
-        private_subgroup_2
-      )
     end
   end
 
@@ -3114,6 +3091,8 @@ RSpec.describe Group, feature_category: :groups_and_projects do
   end
 
   describe '#first_owner' do
+    let(:group) { build(:group) }
+
     context 'the group has owners' do
       it 'is the first owner' do
         user_1 = create(:user)
@@ -3238,14 +3217,9 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     shared_examples 'returns namespaces with disabled email' do
       subject(:group_ids_where_email_is_disabled) { described_class.ids_with_disabled_email([child_1, child_2, other_group]) }
 
-      it "when a group's parent has disabled emails" do
+      it do
         parent_1.update_attribute(:emails_enabled, false)
         is_expected.to eq(Set.new([child_1.id]))
-      end
-
-      it "when a group itself has disabled emails" do
-        child_2.update_attribute(:emails_enabled, false)
-        is_expected.to eq(Set.new([child_2.id]))
       end
     end
 

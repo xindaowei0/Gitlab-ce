@@ -86,10 +86,6 @@ function findSourceFiles(globPath, options = {}) {
   });
 }
 
-function alwaysTrue() {
-  return true;
-}
-
 /**
  * This function returns a Map<inputPath, outputPath> of absolute paths
  * which map from a SCSS source file to a CSS output file.
@@ -102,7 +98,7 @@ function alwaysTrue() {
  * but theoretically they could be completely separate files.
  *
  */
-function resolveCompilationTargets(filter) {
+function resolveCompilationTargets() {
   const inputGlobs = [
     [
       'app/assets/stylesheets/*.scss',
@@ -160,9 +156,7 @@ function resolveCompilationTargets(filter) {
     const sources = findSourceFiles(sourcePath, options);
     console.log(`${sourcePath} resolved to:`, sources);
     for (const { source, dest } of sources) {
-      if (filter(source, dest)) {
-        result.set(dest, source);
-      }
+      result.set(dest, source);
     }
   }
 
@@ -180,14 +174,10 @@ function createPostCSSProcessors() {
   };
 }
 
-export async function compileAllStyles({
-  shouldWatch = false,
-  style = null,
-  filter = alwaysTrue,
-} = {}) {
+export async function compileAllStyles({ shouldWatch = false }) {
   const reverseDependencies = {};
 
-  const compilationTargets = resolveCompilationTargets(filter);
+  const compilationTargets = resolveCompilationTargets();
 
   const processors = createPostCSSProcessors();
 
@@ -198,7 +188,7 @@ export async function compileAllStyles({
     // We probably want to change this later if there are more
     // post-processing steps, because we would compress
     // _after_ things like auto-prefixer, etc. happened
-    style: style ?? (shouldWatch ? 'expanded' : 'compressed'),
+    style: shouldWatch ? 'expanded' : 'compressed',
     sourceMap: shouldWatch,
     sourceMapIncludeSources: shouldWatch,
   };

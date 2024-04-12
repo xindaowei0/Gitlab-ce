@@ -1122,7 +1122,7 @@ RSpec.describe Issue, feature_category: :team_planning do
         allow(project).to receive(:forked?).and_return(true)
       end
 
-      it { is_expected.to be_can_be_worked_on }
+      it { is_expected.not_to be_can_be_worked_on }
     end
 
     it { is_expected.to be_can_be_worked_on }
@@ -1189,8 +1189,8 @@ RSpec.describe Issue, feature_category: :team_planning do
     end
 
     context 'with a group level issue' do
-      let_it_be(:group) { create(:group) }
-      let(:issue) { build(:work_item, :group_level, namespace: group) }
+      let(:group) { create(:group) }
+      let(:issue) { build(:work_item, namespace: group) }
 
       context 'when readable_by? is false' do
         it 'returns false' do
@@ -1200,37 +1200,19 @@ RSpec.describe Issue, feature_category: :team_planning do
       end
 
       context 'when readable_by? is true' do
-        before do
-          allow(issue).to receive(:readable_by?).and_return true
-        end
-
-        it { is_expected.to eq(true) }
-
         context 'when user.can_read_all_resources? is true' do
-          before do
+          it 'returns true' do
             allow(user).to receive(:can_read_all_resources?).and_return true
-          end
-
-          it { is_expected.to eq(true) }
-
-          it 'does not check project external authorization' do
-            expect(::Gitlab::ExternalAuthorization).not_to receive(:access_allowed?)
 
             is_expected.to eq(true)
           end
         end
 
         context 'when user.can_read_all_resources? is false' do
-          before do
+          it 'returns false' do
             allow(user).to receive(:can_read_all_resources?).and_return false
-          end
 
-          it { is_expected.to eq(true) }
-
-          it 'does not check project external authorization' do
-            expect(::Gitlab::ExternalAuthorization).not_to receive(:access_allowed?)
-
-            is_expected.to eq(true)
+            is_expected.to eq(false)
           end
         end
       end
@@ -2148,8 +2130,8 @@ RSpec.describe Issue, feature_category: :team_planning do
 
     context 'when issue belongs directly to a project' do
       let_it_be_with_reload(:project_issue) { create(:issue, project: reusable_project) }
-      let_it_be(:project_reporter) { create(:user, reporter_of: reusable_project) }
-      let_it_be(:project_guest) { create(:user, guest_of: reusable_project) }
+      let_it_be(:project_reporter) { create(:user).tap { |u| reusable_project.add_reporter(u) } }
+      let_it_be(:project_guest) { create(:user).tap { |u| reusable_project.add_guest(u) } }
 
       let(:issue_subject) { project_issue }
 
@@ -2205,8 +2187,8 @@ RSpec.describe Issue, feature_category: :team_planning do
     context 'when issue belongs directly to the group' do
       let_it_be(:group) { create(:group) }
       let_it_be_with_reload(:group_issue) { create(:issue, :group_level, namespace: group) }
-      let_it_be(:group_reporter) { create(:user, reporter_of: group) }
-      let_it_be(:group_guest) { create(:user, guest_of: group) }
+      let_it_be(:group_reporter) { create(:user).tap { |u| group.add_reporter(u) } }
+      let_it_be(:group_guest) { create(:user).tap { |u| group.add_guest(u) } }
 
       let(:issue_subject) { group_issue }
 

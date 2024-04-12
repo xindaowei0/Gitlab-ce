@@ -1,6 +1,6 @@
 ---
 stage: Secure
-group: Secret Detection
+group: Static Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 <!-- markdownlint-disable MD025 -->
@@ -8,9 +8,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 # Pipeline secret detection
 
 DETAILS:
-**Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
-**Status:** GA
+**Tier:** Free
+**Offering:** GitLab.com
+**Status:** Experimental
 
 Pipeline secret detection scans committed files after they has been pushed to GitLab.
 
@@ -108,7 +108,7 @@ Prerequisites:
   - Windows Runners are not supported.
   - CPU architectures other than amd64 are not supported.
 - If you use your own runners, make sure the Docker version installed is **not** `19.03.0`. See
-  [Docker error](../../sast/troubleshooting.md#docker-error)
+  [troubleshooting information](../../sast/troubleshooting.md#error-response-from-daemon-error-processing-tar-file-docker-tar-relocation-error)
   for details.
 - GitLab CI/CD configuration (`.gitlab-ci.yml`) must include the `test` stage.
 
@@ -301,7 +301,7 @@ You can customize which [secrets are reported in the GitLab UI](#pipeline-secret
 However, the `secret_detection` job logs always include the number
 of secrets detected by the default Pipeline Secret Detection rules.
 
-The following customization options can be used separately, or in combination (except for disabling or overriding rules when using a remote configuration file):
+The following customization options can be used separately, or in combination:
 
 - [Disable predefined rules](#disable-predefined-analyzer-rules).
 - [Override predefined rules](#override-predefined-analyzer-rules).
@@ -407,10 +407,6 @@ secret_detection:
 
 #### Override predefined analyzer rules
 
-WARNING:
-Overriding rules does not currently work when using a [remote configuration file](#specify-a-remote-configuration-file).
-[Issue 425251](https://gitlab.com/gitlab-org/gitlab/-/issues/425251) proposes to fix this limitation.
-
 If there are specific Pipeline Secret Detection rules you want to customize, you can override them. For
 example, you might increase the severity of specific secrets.
 
@@ -448,10 +444,6 @@ In the following example `secret-detection-ruleset.toml` file, rules are matched
 ```
 
 #### Disable predefined analyzer rules
-
-WARNING:
-Disabling rules does not currently work when using a [remote configuration file](#specify-a-remote-configuration-file).
-[Issue 425251](https://gitlab.com/gitlab-org/gitlab/-/issues/425251) proposes to fix this limitation.
 
 If there are specific Pipeline Secret Detection rules that you don't want active, you can disable them.
 
@@ -578,6 +570,10 @@ variable, or as a CI/CD variable.
 
 - If using a variable, set the value of `ADDITIONAL_CA_CERT_BUNDLE` to the text
   representation of the certificate.
+
+## Supported languages and package managers
+
+## CycloneDX Software Bill of Materials Support
 
 ## FIPS-enabled images
 

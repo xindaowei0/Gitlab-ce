@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 RSpec.shared_examples 'work item supports assignee widget updates via quick actions' do
-  let_it_be(:developer) { create(:user, developer_of: project) }
+  let_it_be(:developer) { create(:user).tap { |user| project.add_developer(user) } }
 
   context 'when assigning a user' do
     let(:body) { "/assign @#{developer.username}" }
@@ -35,7 +35,7 @@ RSpec.shared_examples 'work item supports assignee widget updates via quick acti
 end
 
 RSpec.shared_examples 'work item does not support assignee widget updates via quick actions' do
-  let(:developer) { create(:user, developer_of: project) }
+  let(:developer) { create(:user).tap { |user| project.add_developer(user) } }
   let(:body) { "Updating assignee.\n/assign @#{developer.username}" }
 
   before do

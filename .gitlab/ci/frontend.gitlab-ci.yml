@@ -58,13 +58,6 @@ compile-production-assets as-if-foss:
     - .as-if-foss
     - .frontend:rules:compile-production-assets-as-if-foss
 
-follow-up:compile-production-assets:
-  extends:
-    - compile-production-assets
-    - .qa:rules:follow-up-e2e
-  needs:
-    - manual:e2e-test-pipeline-generate
-
 compile-test-assets:
   extends:
     - .compile-assets-base
@@ -73,7 +66,8 @@ compile-test-assets:
     expire_in: 7d
     paths:
       - public/assets/
-      - config/helpers/tailwind/ # Assets created during tailwind compilation
+      - node_modules/@gitlab/svgs/dist/icons.json  # app/helpers/icons_helper.rb uses this file
+      - node_modules/@gitlab/svgs/dist/file_icons/file_icons.json  # app/helpers/icons_helper.rb uses this file
       - "${WEBPACK_COMPILE_LOG_PATH}"
     when: always
 
@@ -248,11 +242,6 @@ graphql-schema-dump:
     - yarn_install_script
   stage: test
 
-.vue3:
-  variables:
-    VUE_VERSION: 3
-  allow_failure: true
-
 .jest-base:
   extends: .frontend-test-base
   script:
@@ -274,12 +263,6 @@ jest:
     reports:
       junit: junit_jest.xml
   parallel: 12
-
-jest vue3:
-  extends:
-    - jest
-    - .frontend:rules:jest-vue3
-    - .vue3
 
 jest predictive:
   extends:

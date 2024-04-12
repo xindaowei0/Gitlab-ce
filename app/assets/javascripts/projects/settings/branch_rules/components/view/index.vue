@@ -1,6 +1,4 @@
 <script>
-// eslint-disable-next-line no-restricted-imports
-import { mapActions } from 'vuex';
 import {
   GlSprintf,
   GlLink,
@@ -92,16 +90,9 @@ export default {
         const branchRule = branchRules.nodes.find((rule) => rule.name === this.branch);
         this.branchRule = branchRule;
         this.branchProtection = branchRule?.branchProtection;
+        this.approvalRules = branchRule?.approvalRules?.nodes || [];
         this.statusChecks = branchRule?.externalStatusChecks?.nodes || [];
         this.matchingBranchesCount = branchRule?.matchingBranchesCount;
-
-        if (!this.showApprovers) return;
-        // The approval rules app uses a separate endpoint to fetch the list of approval rules.
-        // In future, we will update the GraphQL request to include the approval rules data.
-        // Issue: https://gitlab.com/gitlab-org/gitlab/-/issues/452330
-        const approvalRules = branchRule?.approvalRules?.nodes.map((rule) => rule.name) || [];
-        this.setRulesFilter(approvalRules);
-        this.fetchRules();
       },
       error(error) {
         createAlert({ message: error });
@@ -112,6 +103,7 @@ export default {
     return {
       branch: getParameterByName(BRANCH_PARAM_NAME),
       branchProtection: {},
+      approvalRules: [],
       statusChecks: [],
       branchRule: {},
       matchingBranchesCount: null,
@@ -162,6 +154,14 @@ export default {
     allBranches() {
       return this.branch === ALL_BRANCHES_WILDCARD;
     },
+    allBranchesLabel() {
+      return this.$options.i18n.allBranches;
+    },
+    branchTitle() {
+      return this.allBranches
+        ? this.$options.i18n.targetBranch
+        : this.$options.i18n.branchNameOrPattern;
+    },
     matchingBranchesLinkHref() {
       return mergeUrlParams({ state: 'all', search: `^${this.branch}$` }, this.branchesPath);
     },
@@ -174,9 +174,12 @@ export default {
     statusChecksHeader() {
       return '';
     },
+    // needed to override EE component
+    approvalsHeader() {
+      return '';
+    },
   },
   methods: {
-    ...mapActions(['setRulesFilter', 'fetchRules']),
     getAccessLevels,
     deleteBranchRule() {
       this.$apollo
@@ -229,45 +232,42 @@ export default {
 <template>
   <div>
     <div class="gl-display-flex gl-justify-content-space-between gl-align-items-center">
-      <h1 class="h3 gl-mb-5">{{ $options.i18n.pageTitle }}</h1>
+      <h3 class="gl-mb-5">{{ $options.i18n.pageTitle }}</h3>
       <gl-button
-        v-if="glFeatures.editBranchRules && branchRule"
+        v-if="glFeatures.addBranchRule && branchRule"
         v-gl-modal="$options.deleteModalId"
         data-testid="delete-rule-button"
         category="secondary"
         variant="danger"
-        :disabled="$apollo.loading"
         >{{ $options.i18n.deleteRule }}
       </gl-button>
     </div>
-    <gl-loading-icon v-if="$apollo.loading" size="lg" />
+    <gl-loading-icon v-if="$apollo.loading" />
     <div v-else-if="!branchRule">{{ $options.i18n.noData }}</div>
     <div v-else>
-      <gl-card
-        class="gl-new-card"
-        header-class="gl-new-card-header"
-        body-class="gl-new-card-body gl-p-5"
-      >
+      <gl-card>
         <template #header>
-          <strong>{{ $options.i18n.ruleTarget }}</strong>
-          <gl-button
-            v-if="glFeatures.addBranchRule || glFeatures.editBranchRules"
-            v-gl-modal="$options.editModalId"
-            data-testid="edit-rule-button"
-            size="small"
-            >{{ $options.i18n.edit }}</gl-button
-          >
+          <div class="gl-display-flex gl-justify-content-space-between">
+            <strong>{{ $options.i18n.targetRule }}</strong>
+            <gl-button
+              v-if="glFeatures.addBranchRule"
+              v-gl-modal="$options.editModalId"
+              data-testid="edit-rule-button"
+              size="small"
+              >{{ $options.i18n.edit }}</gl-button
+            >
+          </div>
         </template>
         <div v-if="allBranches" class="gl-mt-2" data-testid="all-branches">
-          {{ $options.i18n.allBranches }}
+          {{ allBranchesLabel }}
         </div>
-        <code v-else class="gl-bg-none p-0 gl-font-base" data-testid="branch">{{ branch }}</code>
+        <code v-else class="gl-mt-2" data-testid="branch">{{ branch }}</code>
         <p v-if="matchingBranchesCount" class="gl-mt-3 gl-mb-0">
           <gl-link :href="matchingBranchesLinkHref">{{ matchingBranchesLinkTitle }}</gl-link>
         </p>
       </gl-card>
 
-      <h2 class="h4 gl-mb-1 gl-mt-5">{{ $options.i18n.protectBranchTitle }}</h2>
+      <h4 class="gl-mb-1 gl-mt-5">{{ $options.i18n.protectBranchTitle }}</h4>
       <gl-sprintf :message="$options.i18n.protectBranchDescription">
         <template #link="{ content }">
           <gl-link :href="$options.protectedBranchesHelpDocLink">
@@ -275,121 +275,119 @@ export default {
           </gl-link>
         </template>
       </gl-sprintf>
+    </div>
 
-      <!-- Allowed to push -->
-      <protection
-        class="gl-mt-3"
-        :header="allowedToPushHeader"
-        :header-link-title="$options.i18n.manageProtectionsLinkTitle"
-        :header-link-href="protectedBranchesPath"
-        :roles="pushAccessLevels.roles"
-        :users="pushAccessLevels.users"
-        :groups="pushAccessLevels.groups"
-        data-testid="allowed-to-push-content"
+    <!-- Allowed to push -->
+    <protection
+      class="gl-mt-3"
+      :header="allowedToPushHeader"
+      :header-link-title="$options.i18n.manageProtectionsLinkTitle"
+      :header-link-href="protectedBranchesPath"
+      :roles="pushAccessLevels.roles"
+      :users="pushAccessLevels.users"
+      :groups="pushAccessLevels.groups"
+      data-testid="allowed-to-push-content"
+    />
+
+    <!-- Allowed to merge -->
+    <protection
+      :header="allowedToMergeHeader"
+      :header-link-title="$options.i18n.manageProtectionsLinkTitle"
+      :header-link-href="protectedBranchesPath"
+      :roles="mergeAccessLevels.roles"
+      :users="mergeAccessLevels.users"
+      :groups="mergeAccessLevels.groups"
+      data-testid="allowed-to-merge-content"
+    />
+
+    <!-- Force push -->
+    <div class="gl-display-flex gl-align-items-center">
+      <gl-icon
+        :size="14"
+        data-testid="force-push-icon"
+        :name="forcePushAttributes.icon"
+        :class="forcePushAttributes.iconClass"
       />
+      <strong class="gl-ml-2">{{ forcePushAttributes.title }}</strong>
+    </div>
 
-      <!-- Allowed to merge -->
-      <protection
-        :header="allowedToMergeHeader"
-        :header-link-title="$options.i18n.manageProtectionsLinkTitle"
-        :header-link-href="protectedBranchesPath"
-        :roles="mergeAccessLevels.roles"
-        :users="mergeAccessLevels.users"
-        :groups="mergeAccessLevels.groups"
-        data-testid="allowed-to-merge-content"
-      />
+    <div class="gl-text-gray-400 gl-mb-2">{{ $options.i18n.forcePushDescription }}</div>
 
-      <!-- Force push -->
+    <!-- EE start -->
+    <!-- Code Owners -->
+    <div v-if="showCodeOwners">
       <div class="gl-display-flex gl-align-items-center">
         <gl-icon
+          data-testid="code-owners-icon"
           :size="14"
-          data-testid="force-push-icon"
-          :name="forcePushAttributes.icon"
-          :class="forcePushAttributes.iconClass"
+          :name="codeOwnersApprovalAttributes.icon"
+          :class="codeOwnersApprovalAttributes.iconClass"
         />
-        <strong class="gl-ml-2">{{ forcePushAttributes.title }}</strong>
+        <strong class="gl-ml-2">{{ codeOwnersApprovalAttributes.title }}</strong>
       </div>
 
-      <div class="gl-text-gray-400 gl-mb-2">{{ $options.i18n.forcePushDescription }}</div>
-
-      <!-- EE start -->
-      <!-- Code Owners -->
-      <div v-if="showCodeOwners">
-        <div class="gl-display-flex gl-align-items-center">
-          <gl-icon
-            data-testid="code-owners-icon"
-            :size="14"
-            :name="codeOwnersApprovalAttributes.icon"
-            :class="codeOwnersApprovalAttributes.iconClass"
-          />
-          <strong class="gl-ml-2">{{ codeOwnersApprovalAttributes.title }}</strong>
-        </div>
-
-        <div class="gl-text-gray-400">{{ codeOwnersApprovalAttributes.description }}</div>
-      </div>
-
-      <!-- Approvals -->
-      <template v-if="showApprovers">
-        <h2 class="h4 gl-mb-1 gl-mt-5">{{ $options.i18n.approvalsTitle }}</h2>
-        <gl-sprintf :message="$options.i18n.approvalsDescription">
-          <template #link="{ content }">
-            <gl-link :href="$options.approvalsHelpDocLink">
-              {{ content }}
-            </gl-link>
-          </template>
-        </gl-sprintf>
-
-        <approval-rules-app
-          :is-mr-edit="false"
-          :is-branch-rules-edit="true"
-          @submitted="$apollo.queries.project.refetch()"
-        >
-          <template #rules>
-            <project-rules :is-branch-rules-edit="true" />
-          </template>
-        </approval-rules-app>
-      </template>
-
-      <!-- Status checks -->
-      <template v-if="showStatusChecks">
-        <h2 class="h4 gl-mb-1 gl-mt-5">{{ $options.i18n.statusChecksTitle }}</h2>
-        <gl-sprintf :message="$options.i18n.statusChecksDescription">
-          <template #link="{ content }">
-            <gl-link :href="$options.statusChecksHelpDocLink">
-              {{ content }}
-            </gl-link>
-          </template>
-        </gl-sprintf>
-
-        <protection
-          class="gl-mt-3"
-          :header="statusChecksHeader"
-          :header-link-title="$options.i18n.statusChecksLinkTitle"
-          :header-link-href="statusChecksPath"
-          :status-checks="statusChecks"
-        />
-      </template>
-      <!-- EE end -->
-      <gl-modal
-        v-if="glFeatures.editBranchRules"
-        :ref="$options.deleteModalId"
-        :modal-id="$options.deleteModalId"
-        :title="$options.i18n.deleteRuleModalTitle"
-        :ok-title="$options.i18n.deleteRuleModalDeleteText"
-        ok-variant="danger"
-        @ok="deleteBranchRule"
-      >
-        <p>{{ $options.i18n.deleteRuleModalText }}</p>
-      </gl-modal>
-
-      <branch-rule-modal
-        v-if="glFeatures.editBranchRules"
-        :id="$options.editModalId"
-        :ref="$options.editModalId"
-        :title="$options.i18n.updateTargetRule"
-        :action-primary-text="$options.i18n.update"
-        @primary="editBranchRule({ name: $event })"
-      />
+      <div class="gl-text-gray-400">{{ codeOwnersApprovalAttributes.description }}</div>
     </div>
+
+    <!-- Approvals -->
+    <template v-if="showApprovers">
+      <h4 class="gl-mb-1 gl-mt-5">{{ $options.i18n.approvalsTitle }}</h4>
+      <gl-sprintf :message="$options.i18n.approvalsDescription">
+        <template #link="{ content }">
+          <gl-link :href="$options.approvalsHelpDocLink">
+            {{ content }}
+          </gl-link>
+        </template>
+      </gl-sprintf>
+
+      <protection
+        class="gl-mt-3"
+        :header="approvalsHeader"
+        :header-link-title="$options.i18n.manageApprovalsLinkTitle"
+        :header-link-href="approvalRulesPath"
+        :approvals="approvalRules"
+      />
+    </template>
+
+    <!-- Status checks -->
+    <template v-if="showStatusChecks">
+      <h4 class="gl-mb-1 gl-mt-5">{{ $options.i18n.statusChecksTitle }}</h4>
+      <gl-sprintf :message="$options.i18n.statusChecksDescription">
+        <template #link="{ content }">
+          <gl-link :href="$options.statusChecksHelpDocLink">
+            {{ content }}
+          </gl-link>
+        </template>
+      </gl-sprintf>
+
+      <protection
+        class="gl-mt-3"
+        :header="statusChecksHeader"
+        :header-link-title="$options.i18n.statusChecksLinkTitle"
+        :header-link-href="statusChecksPath"
+        :status-checks="statusChecks"
+      />
+    </template>
+    <!-- EE end -->
+    <gl-modal
+      v-if="glFeatures.addBranchRule"
+      :ref="$options.deleteModalId"
+      :modal-id="$options.deleteModalId"
+      :title="$options.i18n.deleteRuleModalTitle"
+      :ok-title="$options.i18n.deleteRuleModalDeleteText"
+      ok-variant="danger"
+      @ok="deleteBranchRule"
+    >
+      <p>{{ $options.i18n.deleteRuleModalText }}</p>
+    </gl-modal>
+
+    <branch-rule-modal
+      v-if="glFeatures.addBranchRule"
+      :id="$options.editModalId"
+      :ref="$options.editModalId"
+      :title="$options.i18n.updateTargetRule"
+      :action-primary-text="$options.i18n.update"
+      @primary="editBranchRule({ name: $event })"
+    />
   </div>
 </template>

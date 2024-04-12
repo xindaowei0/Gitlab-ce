@@ -95,12 +95,12 @@ RSpec.describe ::Gitlab::Housekeeper::Runner do
         .with('git', '--no-pager', 'diff', '--color=always', 'master',
           'the-identifier-for-the-first-change', '--', 'change1.txt', 'change2.txt')
       expect(git).to receive(:push)
-        .with('the-identifier-for-the-first-change', change1.push_options)
+        .with('the-identifier-for-the-first-change')
       expect(::Gitlab::Housekeeper::Shell).to receive(:execute)
         .with('git', '--no-pager', 'diff', '--color=always', 'master',
           'the-identifier-for-the-second-change', '--', 'change1.txt', 'change2.txt')
       expect(git).to receive(:push)
-        .with('the-identifier-for-the-second-change', change2.push_options)
+        .with('the-identifier-for-the-second-change')
 
       # Merge requests get created
       expect(gitlab_client).to receive(:create_or_update_merge_request)
@@ -135,36 +135,6 @@ RSpec.describe ::Gitlab::Housekeeper::Runner do
       expect(change2.keep_class).to eq(fake_keep)
     end
 
-    context 'when given target_branch' do
-      it 'branches from that target branch' do
-        # Branches get created
-        expect(::Gitlab::Housekeeper::Git).to receive(:new)
-          .with(logger: anything, branch_from: 'the-target-branch')
-          .and_return(git)
-
-        # Branches get shown and pushed
-        expect(::Gitlab::Housekeeper::Shell).to receive(:execute)
-          .with('git', '--no-pager', 'diff', '--color=always', 'the-target-branch',
-            'the-identifier-for-the-first-change', '--', 'change1.txt', 'change2.txt')
-
-        # Merge requests get created
-        expect(gitlab_client).to receive(:create_or_update_merge_request)
-          .with(
-            change: change1,
-            source_project_id: '123',
-            source_branch: 'the-identifier-for-the-first-change',
-            target_branch: 'the-target-branch',
-            target_project_id: '456',
-            update_title: true,
-            update_description: true,
-            update_labels: true,
-            update_reviewers: true
-          ).twice.and_return({ 'web_url' => 'https://example.com' })
-
-        described_class.new(max_mrs: 1, keeps: [fake_keep], target_branch: 'the-target-branch').run
-      end
-    end
-
     context 'when given filter_identifiers' do
       it 'skips a change that does not match the filter_identifiers' do
         # Branches get created
@@ -193,7 +163,7 @@ RSpec.describe ::Gitlab::Housekeeper::Runner do
           .with('git', '--no-pager', 'diff', '--color=always', 'master',
             'the-identifier-for-the-second-change', '--', 'change1.txt', 'change2.txt')
         expect(git).to receive(:push)
-          .with('the-identifier-for-the-second-change', change2.push_options)
+          .with('the-identifier-for-the-second-change')
 
         # Merge requests get created
         expect(gitlab_client).to receive(:create_or_update_merge_request)
@@ -237,9 +207,9 @@ RSpec.describe ::Gitlab::Housekeeper::Runner do
         expect(::Gitlab::Housekeeper::Substitutor).to receive(:perform).with(change2)
 
         expect(git).not_to receive(:push)
-          .with('the-identifier-for-the-first-change', change1.push_options)
+          .with('the-identifier-for-the-first-change')
         expect(git).to receive(:push)
-          .with('the-identifier-for-the-second-change', change2.push_options)
+          .with('the-identifier-for-the-second-change')
 
         expect(gitlab_client).to receive(:create_or_update_merge_request)
           .with(
@@ -267,16 +237,6 @@ RSpec.describe ::Gitlab::Housekeeper::Runner do
           ).twice.and_return({ 'web_url' => 'https://example.com' })
 
         described_class.new(max_mrs: 2, keeps: [fake_keep]).run
-      end
-    end
-
-    context 'on dry run' do
-      context 'for completion message' do
-        it 'prints the expected message' do
-          expect do
-            described_class.new(max_mrs: 1, keeps: [fake_keep], dry_run: true).run
-          end.to output(/Dry run complete. Housekeeper would have created 1 MR on an actual run./).to_stdout
-        end
       end
     end
   end

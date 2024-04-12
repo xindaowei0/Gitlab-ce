@@ -6,6 +6,8 @@ module Gitlab
       module Chain
         class ComponentUsage < Chain::Base
           def perform!
+            return unless Feature.enabled?(:ci_track_catalog_component_usage, project)
+
             included_catalog_components.each do |component|
               track_event(component)
             end
@@ -29,8 +31,6 @@ module Gitlab
                 value: component.resource_type_before_type_cast
               }
             )
-
-            ::Ci::Components::Usages::CreateService.new(component, used_by_project: project).execute
           end
 
           def included_catalog_components

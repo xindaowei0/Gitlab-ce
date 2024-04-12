@@ -622,8 +622,9 @@ class User < MainClusterwide::ApplicationRecord
         .expiring_soon_and_not_notified)
   end
 
-  scope :with_personal_access_tokens_expiring_soon, -> do
-    includes(:expiring_soon_and_unnotified_personal_access_tokens)
+  scope :with_personal_access_tokens_expiring_soon_and_ids, ->(ids) do
+    where(id: ids)
+    .includes(:expiring_soon_and_unnotified_personal_access_tokens)
   end
 
   scope :order_recent_sign_in, -> { reorder(arel_table[:current_sign_in_at].desc.nulls_last) }
@@ -1690,19 +1691,25 @@ class User < MainClusterwide::ApplicationRecord
     end
   end
 
-  def assign_personal_namespace(organization)
+  # rubocop:disable Style/Semicolon -- This exception will be removed in Feature Flag cleanup https://gitlab.com/gitlab-org/gitlab/-/issues/443494
+  def assign_personal_namespace(organization = (no_arg_passed = true; nil))
     return namespace if namespace
 
     namespace_attributes = { path: username, name: name }
 
-    # Do not explicitly assign if organization is `nil`
-    namespace_attributes[:organization] = organization if organization
+    if Feature.enabled?(:personal_namespace_require_org)
+      # Require organization argument but `nil` is allowed
+      raise(ArgumentError, "Organization is missing") if no_arg_passed
+
+      namespace_attributes[:organization] = organization if organization
+    end
 
     build_namespace(namespace_attributes)
     namespace.build_namespace_settings
 
     namespace
   end
+  # rubocop:enable Style/Semicolon
 
   def set_username_errors
     namespace_path_errors = self.errors.delete(:"namespace.path")

@@ -10,8 +10,6 @@ module Groups
       reject_parent_id!
       remove_unallowed_params
 
-      invert_emails_disabled_to_emails_enabled
-
       before_assignment_hook(group, params)
 
       if renaming_group_with_container_registry_images?
@@ -137,7 +135,7 @@ module Groups
 
     # overridden in EE
     def remove_unallowed_params
-      params.delete(:emails_enabled) unless can?(current_user, :set_emails_disabled, group)
+      params.delete(:emails_disabled) unless can?(current_user, :set_emails_disabled, group)
 
       unless can?(current_user, :update_default_branch_protection, group)
         params.delete(:default_branch_protection)

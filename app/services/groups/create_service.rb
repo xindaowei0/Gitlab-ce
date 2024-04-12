@@ -9,6 +9,7 @@ module Groups
       @current_user = user
       @params = params.dup
       @chat_team = @params.delete(:create_chat_team)
+      @create_event = @params.delete(:create_event)
     end
 
     def execute
@@ -37,6 +38,8 @@ module Groups
 
     private
 
+    attr_reader :create_event
+
     def create_chat_team
       return unless valid_to_create_chat_team?
 
@@ -48,8 +51,6 @@ module Groups
 
     def build_group
       remove_unallowed_params
-      invert_emails_disabled_to_emails_enabled
-
       set_visibility_level
 
       @group = Group.new(params.except(*::NamespaceSetting.allowed_namespace_settings_params))

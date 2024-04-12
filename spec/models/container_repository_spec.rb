@@ -611,21 +611,6 @@ RSpec.describe ContainerRepository, :aggregate_failures, feature_category: :cont
     end
   end
 
-  describe '#image_manifest' do
-    let(:ref) { 'latest' }
-    let(:manifest_content) { '{"data":"example"}' }
-
-    it 'returns an image manifest from the registry' do
-      allow_next_instance_of(ContainerRegistry::Client) do |client|
-        allow(client).to receive(:repository_manifest)
-          .with(repository.path, ref)
-          .and_return(manifest_content)
-      end
-
-      expect(repository.image_manifest(ref)).to eq(manifest_content)
-    end
-  end
-
   describe '#valid?' do
     it 'is a valid repository' do
       expect(repository).to be_valid
@@ -865,12 +850,9 @@ RSpec.describe ContainerRepository, :aggregate_failures, feature_category: :cont
     let_it_be(:last) { 'last' }
     let_it_be(:sort) { '-name' }
     let_it_be(:name) { 'repo' }
-    let_it_be(:referrers) { true }
-    let_it_be(:referrer_type) { 'application/example' }
 
     subject do
-      repository.tags_page(before: before, last: last, sort: sort, name: name, page_size: page_size,
-        referrers: referrers, referrer_type: referrer_type)
+      repository.tags_page(before: before, last: last, sort: sort, name: name, page_size: page_size)
     end
 
     before do
@@ -880,8 +862,7 @@ RSpec.describe ContainerRepository, :aggregate_failures, feature_category: :cont
     it 'calls GitlabApiClient#tags and passes parameters' do
       allow(repository.gitlab_api_client).to receive(:tags).and_return({})
       expect(repository.gitlab_api_client).to receive(:tags).with(
-        repository.path, page_size: page_size, before: before, last: last, sort: sort, name: name,
-        referrers: referrers, referrer_type: referrer_type)
+        repository.path, page_size: page_size, before: before, last: last, sort: sort, name: name, referrers: nil)
 
       subject
     end

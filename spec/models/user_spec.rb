@@ -1430,13 +1430,18 @@ RSpec.describe User, feature_category: :user_profile do
       end
     end
 
-    describe '.with_personal_access_tokens_expiring_soon' do
+    describe '.with_personal_access_tokens_expiring_soon_and_ids' do
       let_it_be(:user1) { create(:user) }
       let_it_be(:user2) { create(:user) }
       let_it_be(:pat1) { create(:personal_access_token, user: user1, expires_at: 2.days.from_now) }
       let_it_be(:pat2) { create(:personal_access_token, user: user2, expires_at: 7.days.from_now) }
+      let_it_be(:ids) { [user1.id] }
 
-      subject(:users) { described_class.with_personal_access_tokens_expiring_soon }
+      subject(:users) { described_class.with_personal_access_tokens_expiring_soon_and_ids(ids) }
+
+      it 'filters users only by id' do
+        expect(users).to contain_exactly(user1)
+      end
 
       it 'includes expiring personal access tokens' do
         expect(users.first.expiring_soon_and_unnotified_personal_access_tokens).to be_loaded
@@ -6148,6 +6153,27 @@ RSpec.describe User, feature_category: :user_profile do
           user.assign_personal_namespace(nil)
 
           expect(user.namespace.organization).to eq(Organizations::Organization.default_organization)
+        end
+      end
+
+      context 'when organization is not specified' do
+        context 'and FeatureFlag personal_namespace_require_org is disabled' do
+          before do
+            stub_feature_flags(personal_namespace_require_org: false)
+          end
+
+          # This logic will be removed when organization becomes a required argument
+          it 'builds a new namespace using default organization' do
+            user.assign_personal_namespace
+
+            expect(user.namespace.organization).to eq(Organizations::Organization.default_organization)
+          end
+        end
+
+        context 'and FeatureFlag personal_namespace_require_org is enabled' do
+          it 'raises an argument error' do
+            expect { user.assign_personal_namespace }.to raise_error(ArgumentError, 'Organization is missing')
+          end
         end
       end
     end
