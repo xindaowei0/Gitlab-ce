@@ -3196,9 +3196,6 @@ msgstr ""
 msgid "AddContextCommits|Add/remove"
 msgstr ""
 
-msgid "AddMember|Ask a user with the Owner role to purchase more seats."
-msgstr ""
-
 msgid "AddMember|Invite email is invalid"
 msgstr ""
 
@@ -12968,9 +12965,6 @@ msgstr ""
 msgid "Compliance Center Export|Example: 2dc6aa3"
 msgstr ""
 
-msgid "Compliance Center Export|Export a list of compliance frameworks for a project as a CSV file."
-msgstr ""
-
 msgid "Compliance Center Export|Export chain of custody report"
 msgstr ""
 
@@ -12978,9 +12972,6 @@ msgid "Compliance Center Export|Export chain of custody report as a CSV file (li
 msgstr ""
 
 msgid "Compliance Center Export|Export chain of custody report of a specific commit as a CSV file (limited to 15MB)."
-msgstr ""
-
-msgid "Compliance Center Export|Export contents of the compliance frameworks report as a CSV file."
 msgstr ""
 
 msgid "Compliance Center Export|Export contents of the standards adherence report as a CSV file."
@@ -12992,10 +12983,10 @@ msgstr ""
 msgid "Compliance Center Export|Export custody report of a specific commit"
 msgstr ""
 
-msgid "Compliance Center Export|Export frameworks report"
+msgid "Compliance Center Export|Export list of project frameworks"
 msgstr ""
 
-msgid "Compliance Center Export|Export list of project frameworks"
+msgid "Compliance Center Export|Export list of project frameworks as a CSV file."
 msgstr ""
 
 msgid "Compliance Center Export|Export merge request violations as a CSV file."
@@ -13044,9 +13035,6 @@ msgid "ComplianceFrameworksReport|Description"
 msgstr ""
 
 msgid "ComplianceFrameworksReport|Edit framework"
-msgstr ""
-
-msgid "ComplianceFrameworksReport|Policies"
 msgstr ""
 
 msgid "ComplianceFrameworks| Frameworks export"
@@ -19317,9 +19305,6 @@ msgstr ""
 msgid "Email notification for unknown sign-ins"
 msgstr ""
 
-msgid "Email notifications"
-msgstr ""
-
 msgid "Email patch"
 msgstr ""
 
@@ -19944,9 +19929,6 @@ msgstr ""
 msgid "Environments|HelmReleases"
 msgstr ""
 
-msgid "Environments|How do I grant Kubernetes access?"
-msgstr ""
-
 msgid "Environments|Job"
 msgstr ""
 
@@ -20020,9 +20002,6 @@ msgid "Environments|Select Flux resource (optional)"
 msgstr ""
 
 msgid "Environments|Select agent"
-msgstr ""
-
-msgid "Environments|Select an agent with Kubernetes access to the project or group."
 msgstr ""
 
 msgid "Environments|Select namespace"
@@ -20897,6 +20876,9 @@ msgstr ""
 msgid "Example: ssh\\:\\/\\/"
 msgstr ""
 
+msgid "Examples"
+msgstr ""
+
 msgid "Except policy:"
 msgstr ""
 
@@ -21702,7 +21684,7 @@ msgstr ""
 msgid "FeatureFlags|There was an error fetching the feature flags."
 msgstr ""
 
-msgid "FeatureFlags|To prevent accidental actions we ask you to confirm your intention. Please type %{projectName} to proceed or close this dialog to cancel."
+msgid "FeatureFlags|To prevent accidental actions we ask you to confirm your intention. Please type %{projectName} to proceed or close this modal to cancel."
 msgstr ""
 
 msgid "FeatureFlags|Try again in a few moments or contact your support team."
@@ -22941,6 +22923,9 @@ msgstr ""
 msgid "Git LFS is not enabled on this GitLab server, contact your admin."
 msgstr ""
 
+msgid "Git LFS objects will be synced if LFS is %{docs_link_start}enabled for the project%{docs_link_end}. Push mirrors will %{strong_open}not%{strong_close} sync LFS objects over SSH."
+msgstr ""
+
 msgid "Git LFS rate limits"
 msgstr ""
 
@@ -23056,9 +23041,6 @@ msgid "GitLab Billing Team."
 msgstr ""
 
 msgid "GitLab Community Edition"
-msgstr ""
-
-msgid "GitLab Duo could not connect to the AI provider."
 msgstr ""
 
 msgid "GitLab Duo didn't respond. Try again? If it fails again, your request might be too large."
@@ -24248,12 +24230,6 @@ msgstr ""
 msgid "Got it"
 msgstr ""
 
-msgid "GpgKeys|Manage GPG keys"
-msgstr ""
-
-msgid "GpgKeys|There is an unverified GPG key associated with your profile. Please review your GPG keys."
-msgstr ""
-
 msgid "Grafana URL"
 msgstr ""
 
@@ -24818,13 +24794,7 @@ msgstr ""
 msgid "GroupSettings|Default to Auto DevOps pipeline for all projects within this group"
 msgstr ""
 
-msgid "GroupSettings|Disable personal access tokens"
-msgstr ""
-
 msgid "GroupSettings|Duo features"
-msgstr ""
-
-msgid "GroupSettings|Emails are not encrypted. Concerned administrators may want to disable diff previews."
 msgstr ""
 
 msgid "GroupSettings|Enable GitLab Duo features for this group %{link_start}Learn more%{link_end}."
@@ -24872,9 +24842,6 @@ msgstr ""
 msgid "GroupSettings|How do I manage group SSH certificates?"
 msgstr ""
 
-msgid "GroupSettings|If enabled, enterprise user accounts will not be able to use personal access tokens."
-msgstr ""
-
 msgid "GroupSettings|If enabled, individual user accounts will be able to use only issued SSH certificates for Git access. It doesn't apply to service accounts, deploy keys, and other types of internal accounts."
 msgstr ""
 
@@ -24882,9 +24849,6 @@ msgid "GroupSettings|If not specified at the group or instance level, the defaul
 msgstr ""
 
 msgid "GroupSettings|If the parent group's visibility is lower than the group's current visibility, visibility levels for subgroups and projects will be changed to match the new parent group's visibility."
-msgstr ""
-
-msgid "GroupSettings|Include diff previews"
 msgstr ""
 
 msgid "GroupSettings|Members cannot invite groups outside of %{group} and its subgroups"
@@ -27710,9 +27674,6 @@ msgstr ""
 msgid "InviteMembersModal|Please add members to invite"
 msgstr ""
 
-msgid "InviteMembersModal|Purchase more seats"
-msgstr ""
-
 msgid "InviteMembersModal|Review the invite errors and try again:"
 msgstr ""
 
@@ -27752,9 +27713,6 @@ msgid "InviteMembersModal|To invite new users to this top-level group, you must 
 msgstr ""
 
 msgid "InviteMembersModal|Username, name or email address"
-msgstr ""
-
-msgid "InviteMembersModal|You must purchase more seats for your subscription before this amount of users can be added."
 msgstr ""
 
 msgid "InviteMembersModal|You only have space for %{count} more %{members} in %{name}"
@@ -32299,7 +32257,7 @@ msgstr ""
 msgid "Milestones| You’re about to permanently delete the milestone %{milestoneTitle}. This milestone is not currently used in any issues or merge requests."
 msgstr ""
 
-msgid "Milestones|Close"
+msgid "Milestones|Close Milestone"
 msgstr ""
 
 msgid "Milestones|Completed Issues (closed)"
@@ -32338,10 +32296,13 @@ msgstr ""
 msgid "Milestones|Promote Milestone"
 msgstr ""
 
+msgid "Milestones|Promote to Group Milestone"
+msgstr ""
+
 msgid "Milestones|Promoting %{milestoneTitle} will make it available for all projects inside %{groupName}. Existing project milestones with the same title will be merged."
 msgstr ""
 
-msgid "Milestones|Reopen"
+msgid "Milestones|Reopen Milestone"
 msgstr ""
 
 msgid "Milestones|There are no closed milestones"
@@ -35980,9 +35941,6 @@ msgstr ""
 msgid "PackageRegistry|%{name} version %{version} was first created %{datetime}"
 msgstr ""
 
-msgid "PackageRegistry|A protection rule exists for this package."
-msgstr ""
-
 msgid "PackageRegistry|Add Conan Remote"
 msgstr ""
 
@@ -36910,9 +36868,6 @@ msgid "Personal Access Token prefix"
 msgstr ""
 
 msgid "Personal access token"
-msgstr ""
-
-msgid "Personal access tokens"
 msgstr ""
 
 msgid "Personal projects"
@@ -40080,12 +40035,6 @@ msgstr ""
 msgid "ProjectSettings|Do not allow"
 msgstr ""
 
-msgid "ProjectSettings|Email notifications"
-msgstr ""
-
-msgid "ProjectSettings|Emails are not encrypted. Concerned administrators may want to disable diff previews."
-msgstr ""
-
 msgid "ProjectSettings|Enable \"Delete source branch\" option by default"
 msgstr ""
 
@@ -40171,9 +40120,6 @@ msgid "ProjectSettings|If GitLab manages your cluster, then GitLab retains your 
 msgstr ""
 
 msgid "ProjectSettings|If merge trains are enabled, merging is only possible if the branch can be rebased without conflicts."
-msgstr ""
-
-msgid "ProjectSettings|Include diff previews"
 msgstr ""
 
 msgid "ProjectSettings|Infrastructure"
@@ -41547,9 +41493,6 @@ msgstr ""
 msgid "Pull mirroring updated %{time}."
 msgstr ""
 
-msgid "Pull mirrors will only create LFS objects if LFS is %{docs_link_start}enabled for the project%{docs_link_end}."
-msgstr ""
-
 msgid "Pull requests from fork are not supported"
 msgstr ""
 
@@ -41617,12 +41560,6 @@ msgid "Push commits to the source branch or add previously merged commits to rev
 msgstr ""
 
 msgid "Push events"
-msgstr ""
-
-msgid "Push mirrors will %{strong_open}not%{strong_close} sync LFS objects over SSH."
-msgstr ""
-
-msgid "Push mirrors will only sync LFS objects if LFS is %{docs_link_start}enabled for the project%{docs_link_end}."
 msgstr ""
 
 msgid "Push project from command line"
@@ -46281,10 +46218,13 @@ msgstr ""
 msgid "SecurityOrchestration|Run %{scannerStart}%{scanner}%{scannerEnd} with the following options:"
 msgstr ""
 
+msgid "SecurityOrchestration|Run a CI Yaml file from project: demo-project with ref: 123 File path: group-name/project-name/file-name"
+msgstr ""
+
 msgid "SecurityOrchestration|Run a DAST scan with Scan Profile A and Site Profile A when a pipeline run against the main branch."
 msgstr ""
 
-msgid "SecurityOrchestration|Run customized Gitlab security templates across my projects."
+msgid "SecurityOrchestration|Run a customized CI Yaml file."
 msgstr ""
 
 msgid "SecurityOrchestration|Save changes"
@@ -46465,9 +46405,6 @@ msgid "SecurityOrchestration|Updated policy name"
 msgstr ""
 
 msgid "SecurityOrchestration|Use a merge request approval policy to create rules that check for security vulnerabilities and license compliance before merging a merge request."
-msgstr ""
-
-msgid "SecurityOrchestration|Use a pipeline execution policy to enforce a custom CI/CD configuration to run in project pipelines."
 msgstr ""
 
 msgid "SecurityOrchestration|Use a scan execution policy to create rules which enforce security scans for particular branches at a certain time. Supported types are SAST, SAST IaC, DAST, Secret detection, Container scanning, and Dependency scanning."
@@ -52686,9 +52623,6 @@ msgstr ""
 msgid "This project does not have a wiki homepage yet"
 msgstr ""
 
-msgid "This project does not include diff previews in email notifications."
-msgstr ""
-
 msgid "This project has no active access tokens."
 msgstr ""
 
@@ -56143,7 +56077,7 @@ msgstr ""
 msgid "ValueStreamAnalytics|Merge request analytics"
 msgstr ""
 
-msgid "ValueStreamAnalytics|Monthly user engagement with AI Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique code contributors."
+msgid "ValueStreamAnalytics|Monthly user engagement with AI Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique contributors."
 msgstr ""
 
 msgid "ValueStreamAnalytics|New Value Stream"

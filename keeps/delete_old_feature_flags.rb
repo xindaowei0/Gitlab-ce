@@ -40,7 +40,7 @@ module Keeps
 
     def prepare_change(feature_flag)
       if feature_flag.milestone.nil?
-        @logger.puts "#{feature_flag.name} has no milestone set!"
+        puts "#{feature_flag.name} has no milestone set!"
         return
       end
 

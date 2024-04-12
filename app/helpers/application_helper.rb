@@ -302,7 +302,7 @@ module ApplicationHelper
     if admin
       admin_user_key_path(@user, key)
     else
-      user_settings_ssh_key_path(key)
+      profile_key_path(key)
     end
   end
 
