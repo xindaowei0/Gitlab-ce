@@ -14,3 +14,4 @@
 '{event_counters}_web_ide_viewed': WEB_IDE_VIEWS_COUNT
 '{event_counters}_status_page_incident_published': USAGE_STATUS_PAGE_INCIDENT_PUBLISHES
 '{event_counters}_status_page_incident_unpublished': USAGE_STATUS_PAGE_INCIDENT_UNPUBLISHES
+'{event_counters}_web_ide_terminals_viewed': WEB_IDE_TERMINALS_COUNT

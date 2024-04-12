@@ -38,7 +38,11 @@ class Projects::WebIdeTerminalsController < Projects::ApplicationController
       current_build = pipeline.builds.last
 
       if current_build
-        Gitlab::UsageDataCounters::WebIdeCounter.increment_terminals_count
+        Gitlab::InternalEvents.track_event(
+          'web_ide_terminals_viewed',
+          project: project,
+          user: current_user
+        )
 
         render_terminal(current_build)
       else

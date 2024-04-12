@@ -15,10 +15,6 @@ module Gitlab
           count('merge_requests')
         end
 
-        def increment_terminals_count
-          count('terminals')
-        end
-
         def increment_pipelines_count
           count('pipelines')
         end

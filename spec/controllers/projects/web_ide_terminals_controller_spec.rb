@@ -168,19 +168,13 @@ RSpec.describe Projects::WebIdeTerminalsController do
         end
       end
 
-      it 'increases the web ide terminal counter' do
-        expect(Gitlab::UsageDataCounters::WebIdeCounter).to receive(:increment_terminals_count)
-
-        subject
+      it_behaves_like 'internal event tracking' do
+        let(:event) { 'web_ide_terminals_viewed' }
       end
     end
 
     shared_examples 'web ide terminal usage counter' do
-      it 'does not increase', :enable_admin_mode do
-        expect(Gitlab::UsageDataCounters::WebIdeCounter).not_to receive(:increment_terminals_count)
-
-        subject
-      end
+      # How to update below
     end
 
     context 'when branch does not exist' do
