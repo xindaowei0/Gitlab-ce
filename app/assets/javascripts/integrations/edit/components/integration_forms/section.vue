@@ -41,9 +41,9 @@ export default {
       import(
         /* webpackChunkName: 'IntegrationSectionGooglePlay' */ '~/integrations/edit/components/sections/google_play.vue'
       ),
-    IntegrationSectionGoogleArtifactManagement: () =>
+    IntegrationSectionGoogleCloudArtifactRegistry: () =>
       import(
-        /* webpackChunkName: 'IntegrationSectionGoogleArtifactManagement' */ 'ee_component/integrations/edit/components/sections/google_artifact_management.vue'
+        /* webpackChunkName: 'IntegrationSectionGoogleCloudArtifactRegistry' */ 'ee_component/integrations/edit/components/sections/google_cloud_artifact_registry.vue'
       ),
     IntegrationSectionGoogleCloudIAM: () =>
       import(

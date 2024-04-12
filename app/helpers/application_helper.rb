@@ -145,7 +145,6 @@ module ApplicationHelper
     {
       project_id: @project.id,
       project: @project.path,
-      project_full_path: @project.full_path,
       group: @project.group&.path,
       group_full_path: @project.group&.full_path,
       namespace_id: @project.namespace&.id
@@ -302,7 +301,7 @@ module ApplicationHelper
     if admin
       admin_user_key_path(@user, key)
     else
-      user_settings_ssh_key_path(key)
+      profile_key_path(key)
     end
   end
 

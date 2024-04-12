@@ -2,12 +2,16 @@
 
 module QA
   RSpec.describe 'Verify', :runner, product_group: :pipeline_authoring do
-    describe 'CI component', :skip_live_env do
+    describe 'CI component' do
       let(:executor) { "qa-runner-#{Faker::Alphanumeric.alphanumeric(number: 8)}" }
       let(:tag) { '1.0.0' }
       let(:test_stage) { 'test' }
       let(:test_phrase) { 'this is NOT secret!!!!!!!' }
-      let(:domain_name) { Support::GitlabAddress.host_with_port(with_default_port: false) }
+
+      let(:domain_name) do
+        address = Runtime::Scenario.gitlab_address
+        address.include?('https') ? address.sub!('https://', '') : address.sub!('http://', '')
+      end
 
       let(:component_project) do
         create(:project, :with_readme, name: 'component-project', description: 'This is a project with CI component.')

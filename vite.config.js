@@ -88,33 +88,18 @@ const JH_ALIAS_FALLBACK = [
 
 const autoRestartPlugin = {
   configureServer(server) {
-    const nodeModulesWatcher = chokidar.watch(['node_modules/.yarn-integrity'], {
+    const watcher = chokidar.watch(['node_modules/.yarn-integrity'], {
       ignoreInitial: true,
     });
-    const pageEntrypointsWatcher = chokidar.watch(
-      [
-        'app/assets/javascripts/pages/**/*.js',
-        'ee/app/assets/javascripts/pages/**/*.js',
-        'jh/app/assets/javascripts/pages/**/*.js',
-      ],
-      {
-        ignoreInitial: true,
-      },
-    );
 
     // GDK will restart Vite server for us
-    const stop = () => process.kill(process.pid);
+    const stop = () => server.stop();
 
-    pageEntrypointsWatcher.on('add', stop);
-    pageEntrypointsWatcher.on('unlink', stop);
-    nodeModulesWatcher.on('add', stop);
-    nodeModulesWatcher.on('change', stop);
-    nodeModulesWatcher.on('unlink', stop);
+    watcher.on('add', stop);
+    watcher.on('change', stop);
+    watcher.on('unlink', stop);
 
-    server.httpServer?.addListener?.('close', () => {
-      pageEntrypointsWatcher.close();
-      nodeModulesWatcher.close();
-    });
+    server.httpServer?.addListener?.('close', () => watcher.close());
   },
 };
 

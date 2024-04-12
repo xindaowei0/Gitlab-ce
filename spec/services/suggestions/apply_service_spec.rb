@@ -96,13 +96,9 @@ RSpec.describe Suggestions::ApplyService, feature_category: :code_review_workflo
         let(:message) { '' }
 
         it 'uses the default commit message' do
-          message = project.repository.commit.message
-          expect(message).to match(
-            /Apply #{suggestions.size} suggestion\(s\) to \d+ file\(s\)/
+          expect(project.repository.commit.message).to(
+            match(/\AApply #{suggestions.size} suggestion\(s\) to \d+ file\(s\)\z/)
           )
-
-          author = suggestion.note.author
-          expect(message).to include("Co-authored-by: #{author.name} <#{author.email}>")
         end
       end
 

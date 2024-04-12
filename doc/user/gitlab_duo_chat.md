@@ -214,14 +214,6 @@ See [Use GitLab Duo Chat in the VS Code](#use-gitlab-duo-chat-in-vs-code) for mo
 
 For more practical examples, see the [GitLab Duo examples](gitlab_duo_examples.md).
 
-<div class="video-fallback">
-  See the video: <a href="https://www.youtube.com/watch?v=g6MS1JsRWgs">GitLab Duo Test generation</a>.
-</div>
-<figure class="video-container">
-  <iframe src="https://www.youtube-nocookie.com/embed/g6MS1JsRWgs" frameborder="0" allowfullscreen> </iframe>
-</figure>
-<!-- Video published on 2024-04-10 -->
-
 ### Ask follow up questions
 
 You can ask follow-up questions to delve deeper into the topic or task at hand.
@@ -246,6 +238,7 @@ To use Chat, use one of these editor extensions:
 |------------------|------------------------|
 | VSCode           | [VS Code GitLab Workflow extension](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow) |
 | [GitLab WebIDE (VS Code in the Cloud)](project/web_ide/index.md) | No configuration required. |
+| Microsoft Visual Studio | [Visual Studio GitLab extension](https://marketplace.visualstudio.com/items?itemName=GitLab.GitLabExtensionForVisualStudio) |
 | JetBrains IDEs (Experiment) | [GitLab Duo Plugin for JetBrains](https://plugins.jetbrains.com/plugin/22325-gitlab-duo) |
 
 Visual Studio support is [under active development](https://gitlab.com/groups/gitlab-org/editor-extensions/-/epics/22). You can express interest in other IDE extension support [in this issue](https://gitlab.com/gitlab-org/editor-extensions/meta/-/issues/78).

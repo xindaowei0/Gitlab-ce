@@ -3,7 +3,7 @@
 module SessionHelpers
   # Stub a session in Redis, for use in request specs where we can't mock the session directly.
   # This also needs the :clean_gitlab_redis_sessions tag on the spec.
-  def stub_session(user_id: nil, **session_hash)
+  def stub_session(session_hash)
     unless RSpec.current_example.metadata[:clean_gitlab_redis_sessions]
       raise 'Add :clean_gitlab_redis_sessions to your spec!'
     end
@@ -12,10 +12,9 @@ module SessionHelpers
 
     Gitlab::Redis::Sessions.with do |redis|
       redis.set("session:gitlab:#{session_id.private_id}", Marshal.dump(session_hash))
-      redis.sadd("session:lookup:user:gitlab:#{user_id}", [session_id.private_id]) if user_id
     end
 
-    defined?(cookies) && cookies[Gitlab::Application.config.session_options[:key]] = session_id.public_id
+    cookies[Gitlab::Application.config.session_options[:key]] = session_id.public_id
   end
 
   def expect_single_session_with_authenticated_ttl
