@@ -19,6 +19,9 @@ RSpec.describe GitlabSchema.types['MlModel'], feature_category: :mlops do
             latestVersion {
               id
             }
+            version(modelVersionId: GitlabSchema.id_from_object(model.latest_version)) {
+              id
+            }
             _links {
               showPath
             }
@@ -33,7 +36,7 @@ RSpec.describe GitlabSchema.types['MlModel'], feature_category: :mlops do
 
   it 'includes all the fields' do
     expected_fields = %w[id name versions candidates version_count _links created_at latest_version description
-      candidate_count description]
+      candidate_count description version]
 
     expect(described_class).to include_graphql_fields(*expected_fields)
   end
@@ -47,6 +50,9 @@ RSpec.describe GitlabSchema.types['MlModel'], feature_category: :mlops do
       'description' => 'A description',
       'latestVersion' => {
         'id' => "gid://gitlab/Ml::ModelVersion/#{model.latest_version.id}"
+      },
+      'version' => {
+        'id' => GitlabSchema.id_from_object(model.latest_version)
       },
       'versionCount' => 1,
       'candidateCount' => 2,
