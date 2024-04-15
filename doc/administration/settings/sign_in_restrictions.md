@@ -180,29 +180,13 @@ see [Email notification for unknown sign-ins](../../user/profile/notifications.m
 
 ## Sign-in information
 
+> - **Sign-in text** setting was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/410885) in GitLab 17.0. Instead, use the option in **Admin Area > Settings > Appearance > Sign in/Sign up pages > Description** to show a custom message in the sign-in page.
+
 All users that are not logged in are redirected to the page represented by the configured
 **Home page URL** if value is not empty.
 
 All users are redirected to the page represented by the configured **Sign-out page URL**
 after sign out if value is not empty.
-
-In the **Sign-in restrictions** section, scroll to the **Sign-in text** field. You can add a
-custom message for your users in Markdown format.
-
-For example, if you include the following information in the noted text box:
-
-```markdown
-# Custom sign-in text
-
-To access this text box:
-
-1. On the left sidebar, at the bottom, select **Admin Area**.
-1. Select **Settings > General**.
-1. Expand the **Sign-in restrictions** section.
-```
-
-Your users see the **Custom sign-in text** when they go to the sign-in screen for your
-GitLab instance.
 
 ## Troubleshooting
 
