@@ -282,7 +282,7 @@ RSpec.describe Projects::MergeRequests::CreationsController, feature_category: :
 
     context 'when the merge request is not created from the web ide' do
       it 'counter is not increased' do
-        expect(Gitlab::UsageDataCounters::WebIdeCounter).not_to receive(:increment_merge_requests_count)
+        expect(Gitlab::InternalEvents).not_to receive(:track_event)
 
         post_request(params)
       end
@@ -291,8 +291,8 @@ RSpec.describe Projects::MergeRequests::CreationsController, feature_category: :
     context 'when the merge request is created from the web ide' do
       let(:nav_source) { { nav_source: 'webide' } }
 
-      it 'counter is increased' do
-        expect(Gitlab::UsageDataCounters::WebIdeCounter).to receive(:increment_merge_requests_count)
+      it_behaves_like 'internal event tracking' do
+        let(:event) { 'web_ide_merge_request_created' }
 
         post_request(params.merge(nav_source))
       end

@@ -31,7 +31,7 @@ module API
       def track_commit_events
         return unless find_user_from_warden
 
-        Gitlab::UsageDataCounters::WebIdeCounter.increment_commits_count
+        Gitlab::InternalEvents.track_event('web_ide_commit_created', user: current_user, project: user_project)
         Gitlab::InternalEvents.track_event('g_edit_by_web_ide', user: current_user, project: user_project)
 
         namespace = user_project.namespace

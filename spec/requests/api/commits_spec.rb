@@ -590,7 +590,6 @@ RSpec.describe API::Commits, feature_category: :source_code_management do
 
       context 'when using access token authentication' do
         it 'does not increment the usage counters' do
-          expect(::Gitlab::UsageDataCounters::WebIdeCounter).not_to receive(:increment_commits_count)
           expect(::Gitlab::InternalEvents).not_to receive(:track_event)
 
           post api(url, user), params: valid_c_params
@@ -604,10 +603,9 @@ RSpec.describe API::Commits, feature_category: :source_code_management do
 
         subject { post api(url), params: valid_c_params }
 
-        it 'increments usage counters' do
-          expect(::Gitlab::UsageDataCounters::WebIdeCounter).to receive(:increment_commits_count)
-
-          subject
+        it_behaves_like 'internal event tracking' do
+          let(:event) { 'web_ide_commit_created' }
+          let(:namespace) { project.namespace.reload }
         end
 
         it_behaves_like 'internal event tracking' do
