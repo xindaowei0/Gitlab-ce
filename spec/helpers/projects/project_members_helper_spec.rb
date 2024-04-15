@@ -28,8 +28,7 @@ RSpec.describe Projects::ProjectMembersHelper do
             invited: present_members(invited),
             access_requests: present_members(access_requests),
             include_relations: [:inherited, :direct],
-            search: nil,
-            pending_members: []
+            search: nil
           )
         )
       end
@@ -135,8 +134,7 @@ RSpec.describe Projects::ProjectMembersHelper do
                 invited: present_members(invited),
                 access_requests: present_members(access_requests),
                 include_relations: include_relations,
-                search: nil,
-                pending_members: []
+                search: nil
               )
             )
           end

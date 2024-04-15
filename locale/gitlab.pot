@@ -10861,9 +10861,6 @@ msgstr ""
 msgid "CiCatalog|Readme"
 msgstr ""
 
-msgid "CiCatalog|Released %{date}"
-msgstr ""
-
 msgid "CiCatalog|Released %{timeAgo}"
 msgstr ""
 
@@ -40674,19 +40671,10 @@ msgstr ""
 msgid "Projects with write access"
 msgstr ""
 
-msgid "ProjectsEdit|An error occurred updating this project. Please try again."
-msgstr ""
-
-msgid "ProjectsEdit|Project was successfully updated."
-msgstr ""
-
 msgid "ProjectsNewEdit|Must start with a letter, digit, emoji, or underscore. Can also contain periods, dashes, spaces, and parentheses."
 msgstr ""
 
 msgid "ProjectsNewEdit|My awesome project"
-msgstr ""
-
-msgid "ProjectsNewEdit|Project description"
 msgstr ""
 
 msgid "ProjectsNewEdit|Project description (optional)"
@@ -40965,9 +40953,6 @@ msgid "Promotes work item to %{type}."
 msgstr ""
 
 msgid "Promotion is not supported."
-msgstr ""
-
-msgid "Promotions"
 msgstr ""
 
 msgid "Promotions|Add %{link_start} description templates %{link_end} to help your contributors to communicate effectively!"
@@ -61427,6 +61412,9 @@ msgid "must contain only a discord user ID."
 msgstr ""
 
 msgid "must contain only a mastodon username."
+msgstr ""
+
+msgid "must follow semantic version"
 msgstr ""
 
 msgid "must have a repository"
