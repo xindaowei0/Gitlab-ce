@@ -20,9 +20,10 @@ RSpec.describe 'user_settings/profiles/show', feature_category: :user_profile do
       expect(rendered).to have_field('user_name', with: user.name)
       expect(rendered).to have_field('user_id', with: user.id)
 
-      expected_link = help_page_path('user/profile/index', anchor: 'change-the-email-displayed-on-your-commits')
+      expected_link = help_page_path('user/profile/index', anchor: 'use-an-automatically-generated-private-commit-email'
+      )
       expected_link_html = "<a href=\"#{expected_link}\" target=\"_blank\" " \
-                           "rel=\"noopener noreferrer\">#{_('Learn more')}</a>."
+                           "rel=\"noopener noreferrer\">#{_('What is a private commit email?')}</a>."
       expect(rendered.include?(expected_link_html)).to eq(true)
     end
 
