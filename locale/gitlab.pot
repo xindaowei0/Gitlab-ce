@@ -1987,9 +1987,6 @@ msgstr ""
 msgid "ACTION REQUIRED: Something went wrong while obtaining the Let's Encrypt certificate for GitLab Pages domain '%{domain}'"
 msgstr ""
 
-msgid "AI Agent was successfully deleted"
-msgstr ""
-
 msgid "AI actions"
 msgstr ""
 
@@ -2000,9 +1997,6 @@ msgid "AIAgents|AI Agents"
 msgstr ""
 
 msgid "AIAgents|Agent Settings"
-msgstr ""
-
-msgid "AIAgents|An error has occurred when deleting the agent."
 msgstr ""
 
 msgid "AIAgents|An error has occurred when saving the agent."
@@ -2020,9 +2014,6 @@ msgstr ""
 msgid "AIAgents|Update the name and prompt for this agent."
 msgstr ""
 
-msgid "AIAgent|AI Agent %{codeStart}%{agentName}%{codeEnd} will be permanently deleted. Are you sure?"
-msgstr ""
-
 msgid "AIAgent|Agent"
 msgstr ""
 
@@ -2035,15 +2026,6 @@ msgstr ""
 msgid "AIAgent|Create agent"
 msgstr ""
 
-msgid "AIAgent|Delete Agent"
-msgstr ""
-
-msgid "AIAgent|Delete agent?"
-msgstr ""
-
-msgid "AIAgent|Delete this agent"
-msgstr ""
-
 msgid "AIAgent|Edit Ai Agent"
 msgstr ""
 
@@ -2051,9 +2033,6 @@ msgid "AIAgent|Prompt"
 msgstr ""
 
 msgid "AIAgent|Settings"
-msgstr ""
-
-msgid "AIAgent|This action permanently deletes the %{codeStart}%{agentName}%{codeEnd} AI Agent."
 msgstr ""
 
 msgid "AIAgent|Try out your agent"
@@ -3203,9 +3182,6 @@ msgid "Add vulnerability finding"
 msgstr ""
 
 msgid "Add webhook"
-msgstr ""
-
-msgid "Add your comment to a review"
 msgstr ""
 
 msgid "Add your team members and others to GitLab."
@@ -16089,9 +16065,6 @@ msgstr ""
 msgid "DORA4Metrics|Median time an incident was open in a production environment over the given time period."
 msgstr ""
 
-msgid "DORA4Metrics|Median time to merge"
-msgstr ""
-
 msgid "DORA4Metrics|Medium"
 msgstr ""
 
@@ -18975,33 +18948,6 @@ msgstr ""
 msgid "Due to inactivity, this project is scheduled to be deleted on %{deletion_date}. %{link_start}Why is this scheduled?%{link_end}"
 msgstr ""
 
-msgid "DuoChat|Ask a question about GitLab"
-msgstr ""
-
-msgid "DuoChat|For example, %{linkStart}what is a fork%{linkEnd}?"
-msgstr ""
-
-msgid "DuoChat|GitLab Duo Chat"
-msgstr ""
-
-msgid "DuoChat|Give feedback"
-msgstr ""
-
-msgid "DuoChat|How to use GitLab"
-msgstr ""
-
-msgid "DuoChat|The issue, epic, or code you're viewing"
-msgstr ""
-
-msgid "DuoChat|There was an error communicating with GitLab Duo Chat. Please try again later."
-msgstr ""
-
-msgid "DuoChat|Use AI to answer questions about things like:"
-msgstr ""
-
-msgid "DuoChat|What is a fork?"
-msgstr ""
-
 msgid "DuoProTrialAlert|Dismiss Code Suggestions banner"
 msgstr ""
 
@@ -21362,9 +21308,6 @@ msgstr ""
 msgid "Failed to create wiki"
 msgstr ""
 
-msgid "Failed to delete AI Agent: %{msg}"
-msgstr ""
-
 msgid "Failed to delete branch target"
 msgstr ""
 
@@ -23137,9 +23080,6 @@ msgid "GitLab Import"
 msgstr ""
 
 msgid "GitLab KAS"
-msgstr ""
-
-msgid "GitLab Logo"
 msgstr ""
 
 msgid "GitLab Pages"
@@ -31373,15 +31313,6 @@ msgstr ""
 msgid "MemberRole|Failed to fetch roles."
 msgstr ""
 
-msgid "MemberRole|Failed to load custom role."
-msgstr ""
-
-msgid "MemberRole|Failed to save role."
-msgstr ""
-
-msgid "MemberRole|Failed to save role: %{error}"
-msgstr ""
-
 msgid "MemberRole|ID"
 msgstr ""
 
@@ -31413,9 +31344,6 @@ msgid "MemberRole|Role successfully created."
 msgstr ""
 
 msgid "MemberRole|Role successfully deleted."
-msgstr ""
-
-msgid "MemberRole|Save role"
 msgstr ""
 
 msgid "MemberRole|Select a %{linkStart}pre-existing static role%{linkEnd} to predefine a set of permissions."
@@ -35417,6 +35345,9 @@ msgid "One or more of your personal access tokens have expired."
 msgstr ""
 
 msgid "One or more of your personal access tokens will expire in %{days_to_expire} days or less:"
+msgstr ""
+
+msgid "One or more of your resource access tokens will expire in %{days_to_expire} or less:"
 msgstr ""
 
 msgid "Only %{workspaceType} members with %{permissions} can view or be notified about this %{issuableType}."
@@ -41620,9 +41551,6 @@ msgid "Public projects compute cost factor"
 msgstr ""
 
 msgid "Publish to status page"
-msgstr ""
-
-msgid "Publish your comment immediately"
 msgstr ""
 
 msgid "Published"
@@ -49872,9 +49800,6 @@ msgstr ""
 msgid "Submit the current review."
 msgstr ""
 
-msgid "Submit/save changes"
-msgstr ""
-
 msgid "Submitted as ham"
 msgstr ""
 
@@ -50754,6 +50679,33 @@ msgid "TagsPage|protected"
 msgstr ""
 
 msgid "Take a look at the documentation to discover all of GitLab’s capabilities."
+msgstr ""
+
+msgid "TanukiBot|Ask a question about GitLab"
+msgstr ""
+
+msgid "TanukiBot|For example, %{linkStart}what is a fork%{linkEnd}?"
+msgstr ""
+
+msgid "TanukiBot|GitLab Duo Chat"
+msgstr ""
+
+msgid "TanukiBot|Give feedback"
+msgstr ""
+
+msgid "TanukiBot|How to use GitLab"
+msgstr ""
+
+msgid "TanukiBot|The issue, epic, or code you're viewing"
+msgstr ""
+
+msgid "TanukiBot|There was an error communicating with GitLab Duo Chat. Please try again later."
+msgstr ""
+
+msgid "TanukiBot|Use AI to answer questions about things like:"
+msgstr ""
+
+msgid "TanukiBot|What is a fork?"
 msgstr ""
 
 msgid "Target"
@@ -55929,9 +55881,6 @@ msgstr ""
 msgid "UserProfile|You can create a group for several dependent projects"
 msgstr ""
 
-msgid "UserProfile|You cannot create projects in your personal namespace. Contact your GitLab administrator."
-msgstr ""
-
 msgid "UserProfile|You do not have any followers"
 msgstr ""
 
@@ -56204,9 +56153,6 @@ msgid "ValueStreamAnalytics|Lifecycle metrics"
 msgstr ""
 
 msgid "ValueStreamAnalytics|Median time an incident was open on a production environment in the given time period."
-msgstr ""
-
-msgid "ValueStreamAnalytics|Median time between merge request created and merge request merged."
 msgstr ""
 
 msgid "ValueStreamAnalytics|Median time between merge request merge and deployment to a production environment for all MRs deployed in the given time period."
@@ -58845,7 +58791,7 @@ msgstr ""
 msgid "You can create a new SSH key by visiting %{link}"
 msgstr ""
 
-msgid "You can create a new one or check them in your %{link_start}Access Tokens%{link_end} settings."
+msgid "You can create a new one or check them in your %{link_start}access tokens%{link_end} settings."
 msgstr ""
 
 msgid "You can create a new one or check them in your %{pat_link_start}personal access tokens%{pat_link_end} settings."
@@ -59430,12 +59376,6 @@ msgid "Your %{plan_name} subscription will expire on %{expires_on}"
 msgstr ""
 
 msgid "Your %{plan} plan will be applied to your group."
-msgstr ""
-
-msgid "Your %{resource_type} access token %{codeOpen}%{token_name}%{codeClose} for %{codeOpen}%{resource_path}%{codeClose} will expire in %{days_to_expire} or less."
-msgstr ""
-
-msgid "Your %{resource_type} access token %{token_name} for %{resource_path} will expire in %{days_to_expire} or less."
 msgstr ""
 
 msgid "Your %{spammable_entity_type} has been recognized as spam. Please, change the content or solve the reCAPTCHA to proceed."
@@ -60833,9 +60773,6 @@ msgid "is invalid because there is downstream lock"
 msgstr ""
 
 msgid "is invalid because there is upstream lock"
-msgstr ""
-
-msgid "is linked to an account pending deletion."
 msgstr ""
 
 msgid "is not"

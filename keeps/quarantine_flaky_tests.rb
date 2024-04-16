@@ -54,9 +54,14 @@ module Keeps
 
       file_lines[line_number - 1].sub!(EXAMPLE_LINE_REGEX, "\\1, quarantine: '#{flaky_issue['web_url']}' do")
 
-      File.write(file, file_lines.join)
+      if file_lines[line_number - 1].size > 120
+        file_lines[line_number - 1].sub!(
+          /\n\z/,
+          " # rubocop:disable Layout/LineLength -- We prefer to keep it on a single line, for simplicity sake\n"
+        )
+      end
 
-      ::Gitlab::Housekeeper::Shell.rubocop_autocorrect(file)
+      File.write(file, file_lines.join)
 
       construct_change(filename, line_number, description, flaky_issue)
     end
