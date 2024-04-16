@@ -558,3 +558,32 @@ module UsersInternalAllowExclusiveLease
 end
 
 Users::Internal.prepend(UsersInternalAllowExclusiveLease)
+
+module SidekiqClientViaCheck
+  extend ActiveSupport::Concern
+
+  class_methods do
+    def via(pool)
+      in_via_state = Thread.current[:test_in_sidekiq_client_via]
+      Thread.current[:test_in_sidekiq_client_via] = true
+
+      super(pool)
+    ensure
+      Thread.current[:test_in_sidekiq_client_via] = in_via_state
+    end
+  end
+end
+
+Sidekiq::Client.prepend(SidekiqClientViaCheck)
+
+module SidekiqRedisClientAdapterCheck
+  # rubocop:disable Style/MissingRespondToMissing - already defined in the module we are patching
+  def method_missing(*args, &block)
+    raise "Sidekiq Redis called outside a .via block" unless Thread.current[:test_in_sidekiq_client_via]
+
+    super
+  end
+  # rubocop:enable Style/MissingRespondToMissing
+end
+
+Sidekiq::RedisClientAdapter::CompatMethods.prepend(SidekiqRedisClientAdapterCheck)
