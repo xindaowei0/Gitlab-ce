@@ -91,7 +91,7 @@ module Gitlab
           end
 
           def complex_exists_enabled?
-            ::Feature.enabled?(:ci_support_rules_exists_paths_and_project, ::Feature.current_request)
+            YamlProcessor::FeatureFlags.enabled?(:ci_support_rules_exists_paths_and_project, type: :gitlab_com_derisk)
           end
         end
       end

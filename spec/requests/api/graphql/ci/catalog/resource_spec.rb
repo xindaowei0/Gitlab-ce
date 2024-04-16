@@ -6,7 +6,7 @@ RSpec.describe 'Query.ciCatalogResource', feature_category: :pipeline_compositio
   include GraphqlHelpers
 
   let_it_be(:user) { create(:user) }
-  let_it_be(:namespace) { create(:group, developers: user) }
+  let_it_be(:namespace) { create(:group) }
 
   let_it_be(:project) do
     create(
@@ -35,6 +35,10 @@ RSpec.describe 'Query.ciCatalogResource', feature_category: :pipeline_compositio
   end
 
   subject(:post_query) { post_graphql(query, current_user: user) }
+
+  before_all do
+    namespace.add_developer(user)
+  end
 
   context 'when the current user has permission to read the namespace catalog' do
     it 'returns the resource with the expected data' do
@@ -80,12 +84,6 @@ RSpec.describe 'Query.ciCatalogResource', feature_category: :pipeline_compositio
       }
     end
 
-    let_it_be(:components) do
-      create_list(
-        :ci_catalog_resource_component, 2, version: version, spec: { inputs: inputs }
-      )
-    end
-
     let(:query) do
       <<~GQL
         query {
@@ -113,40 +111,85 @@ RSpec.describe 'Query.ciCatalogResource', feature_category: :pipeline_compositio
       GQL
     end
 
-    it 'returns the components' do
-      post_query
-
-      expect(graphql_data_at(:ciCatalogResource)).to match(a_graphql_entity_for(resource))
-
-      expect(graphql_data_at(:ciCatalogResource, :versions, :nodes, :components, :nodes)).to contain_exactly(
-        a_graphql_entity_for(
-          components.first,
-          name: components.first.name,
-          include_path: components.first.include_path,
-          inputs: [
-            a_graphql_entity_for(
-              name: 'tags',
-              default: nil,
-              required: true
-            ),
-            a_graphql_entity_for(
-              name: 'website',
-              default: nil,
-              required: true
-            ),
-            a_graphql_entity_for(
-              name: 'environment',
-              default: 'test',
-              required: false
-            )
-          ]
-        ),
-        a_graphql_entity_for(
-          components.last,
-          name: components.last.name,
-          include_path: components.last.include_path
+    context "when a component's `spec` field has data" do
+      let_it_be(:components) do
+        create_list(
+          :ci_catalog_resource_component, 2, version: version, spec: { inputs: inputs }
         )
-      )
+      end
+
+      it 'returns the components, fetching the inputs from `spec`' do
+        post_query
+
+        expect(graphql_data_at(:ciCatalogResource)).to match(a_graphql_entity_for(resource))
+
+        expect(graphql_data_at(:ciCatalogResource, :versions, :nodes, :components, :nodes)).to contain_exactly(
+          a_graphql_entity_for(
+            components.first,
+            name: components.first.name,
+            include_path: components.first.include_path,
+            inputs: [
+              a_graphql_entity_for(
+                name: 'tags',
+                default: nil,
+                required: true
+              ),
+              a_graphql_entity_for(
+                name: 'website',
+                default: nil,
+                required: true
+              ),
+              a_graphql_entity_for(
+                name: 'environment',
+                default: 'test',
+                required: false
+              )
+            ]
+          ),
+          a_graphql_entity_for(
+            components.last,
+            name: components.last.name,
+            include_path: components.last.include_path
+          )
+        )
+      end
+    end
+
+    context "when a component's `spec` field is empty" do
+      let_it_be(:components) do
+        [
+          create(:ci_catalog_resource_component, version: version, inputs: inputs)
+        ]
+      end
+
+      it 'instead fetches inputs from the `inputs` field' do
+        post_query
+
+        expect(graphql_data_at(:ciCatalogResource, :versions, :nodes, :components, :nodes)).to contain_exactly(
+          a_graphql_entity_for(
+            components.first,
+            name: components.first.name,
+            include_path: components.first.include_path,
+            inputs: [
+              a_graphql_entity_for(
+                name: 'tags',
+                default: nil,
+                required: true
+              ),
+              a_graphql_entity_for(
+                name: 'website',
+                default: nil,
+                required: true
+              ),
+              a_graphql_entity_for(
+                name: 'environment',
+                default: 'test',
+                required: false
+              )
+            ]
+          )
+        )
+      end
     end
   end
 
@@ -169,7 +212,7 @@ RSpec.describe 'Query.ciCatalogResource', feature_category: :pipeline_compositio
         released_at: Date.yesterday
       ).catalog_resource_version
 
-      version.update!(semver: '1.0.0')
+      version.update!(version: '1.0.0')
 
       version
     end
@@ -182,7 +225,7 @@ RSpec.describe 'Query.ciCatalogResource', feature_category: :pipeline_compositio
         released_at: Date.today
       ).catalog_resource_version
 
-      version.update!(semver: '2.0.0')
+      version.update!(version: '2.0.0')
 
       version
     end

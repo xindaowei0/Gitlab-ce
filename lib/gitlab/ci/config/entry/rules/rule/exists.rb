@@ -9,7 +9,7 @@ module Gitlab
             class Exists < ::Gitlab::Config::Entry::Simplifiable
               # TODO: We should not have the String support for `exists`.
               # Issue to remove: https://gitlab.com/gitlab-org/gitlab/-/issues/455040
-              strategy :SimpleExists, if: ->(config) { config.is_a?(String) || config.is_a?(Array) || config.blank? }
+              strategy :SimpleExists, if: ->(config) { config.is_a?(String) || config.is_a?(Array) }
               strategy :ComplexExists, if: ->(config) { config.is_a?(Hash) }
 
               class SimpleExists < ::Gitlab::Config::Entry::Node

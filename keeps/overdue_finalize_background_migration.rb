@@ -25,6 +25,8 @@ module Keeps
   class OverdueFinalizeBackgroundMigration < ::Gitlab::Housekeeper::Keep
     CUTOFF_MILESTONE = '16.8' # Only finalize migrations added before this
 
+    def initialize; end
+
     def each_change
       each_batched_background_migration do |migration_yaml_file, migration|
         next unless before_cuttoff_milestone?(migration['milestone'])
@@ -80,7 +82,7 @@ module Keeps
         change.changed_files = [migration_file]
 
         add_ensure_call_to_migration(migration_file, queue_method_node, job_name, migration_record)
-        ::Gitlab::Housekeeper::Shell.rubocop_autocorrect(migration_file)
+        ::Gitlab::Housekeeper::Shell.execute('rubocop', '-a', migration_file)
 
         digest = Digest::SHA256.hexdigest(generator.migration_number)
         digest_file = Pathname.new('db').join('schema_migrations', generator.migration_number.to_s).to_s

@@ -36,46 +36,47 @@ RSpec.describe Gitlab::Ci::Config::Entry::Rules::Rule::Exists, feature_category:
     end
   end
 
-  context 'with an array' do
-    context 'when string array' do
-      let(:config) { ['this.md', 'subdir/that.md'] }
+  context 'with a string array' do
+    let(:config) { ['this.md', 'subdir/that.md'] }
 
-      it_behaves_like 'a valid config', { paths: ['this.md', 'subdir/that.md'] }
+    it_behaves_like 'a valid config', { paths: ['this.md', 'subdir/that.md'] }
+  end
+
+  context 'with an integer array' do
+    let(:config) { [1, 2] }
+
+    it 'returns an error' do
+      is_expected.not_to be_valid
+      expect(entry.errors).to include(/should be an array of strings/)
     end
+  end
 
-    context 'when empty array' do
-      let(:config) { [] }
+  context 'with a long array' do
+    let(:config) { ['**/test.md'] * 51 }
 
-      it_behaves_like 'a valid config', { paths: [] }
+    it 'returns an error' do
+      is_expected.not_to be_valid
+      expect(entry.errors).to include(/has too many entries \(maximum 50\)/)
     end
+  end
 
-    context 'when integer array' do
-      let(:config) { [1, 2] }
+  context 'when the policy strategy does not match' do
+    let(:config) { 123 }
 
-      it 'returns an error' do
-        is_expected.not_to be_valid
-        expect(entry.errors).to include(/should be an array of strings/)
-      end
-    end
-
-    context 'when long array' do
-      let(:config) { ['**/test.md'] * 51 }
-
-      it 'returns an error' do
-        is_expected.not_to be_valid
-        expect(entry.errors).to include(/has too many entries \(maximum 50\)/)
-      end
+    it 'returns an error' do
+      is_expected.not_to be_valid
+      expect(entry.errors).to include(/should be a string, an array of strings, or a hash/)
     end
   end
 
   context 'with a hash' do
-    context 'when empty hash' do
-      let(:config) { { paths: nil } }
-
-      it_behaves_like 'a valid config', { paths: [] }
-    end
-
     context 'when paths: is provided' do
+      context 'with a string array' do
+        let(:config) { { paths: ['this.md', 'subdir/that.md'] } }
+
+        it_behaves_like 'a valid config'
+      end
+
       context 'with a nil value' do
         let(:config) { { paths: nil } }
 
@@ -91,35 +92,21 @@ RSpec.describe Gitlab::Ci::Config::Entry::Rules::Rule::Exists, feature_category:
         end
       end
 
-      context 'with an array' do
-        context 'when string array' do
-          let(:config) { { paths: ['this.md', 'subdir/that.md'] } }
+      context 'with an integer array' do
+        let(:config) { { paths: [1, 2] } }
 
-          it_behaves_like 'a valid config'
+        it 'returns an error' do
+          is_expected.not_to be_valid
+          expect(entry.errors).to include(/should be an array of strings/)
         end
+      end
 
-        context 'when empty array' do
-          let(:config) { { paths: [] } }
+      context 'with a long array' do
+        let(:config) { { paths: ['**/test.txt'] * 51 } }
 
-          it_behaves_like 'a valid config'
-        end
-
-        context 'when integer array' do
-          let(:config) { { paths: [1, 2] } }
-
-          it 'returns an error' do
-            is_expected.not_to be_valid
-            expect(entry.errors).to include(/should be an array of strings/)
-          end
-        end
-
-        context 'when long array' do
-          let(:config) { { paths: ['**/test.txt'] * 51 } }
-
-          it 'returns an error' do
-            is_expected.not_to be_valid
-            expect(entry.errors).to include(/has too many entries \(maximum 50\)/)
-          end
+        it 'returns an error' do
+          is_expected.not_to be_valid
+          expect(entry.errors).to include(/has too many entries \(maximum 50\)/)
         end
       end
     end
@@ -200,15 +187,6 @@ RSpec.describe Gitlab::Ci::Config::Entry::Rules::Rule::Exists, feature_category:
         is_expected.not_to be_valid
         expect(entry.errors).to include(/contains unknown keys: invalid/)
       end
-    end
-  end
-
-  context 'when the policy strategy does not match' do
-    let(:config) { 123 }
-
-    it 'returns an error' do
-      is_expected.not_to be_valid
-      expect(entry.errors).to include(/should be a string, an array of strings, or a hash/)
     end
   end
 end

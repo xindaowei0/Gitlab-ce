@@ -196,11 +196,11 @@ module Gitlab
         end
 
         def complex_exists_enabled?
-          # We do not need to check the FF `ci_support_rules_exists_paths_and_project` here.
-          # Instead, we can simply check if the value is a Hash because it can only be a Hash
-          # if the FF was on when `Entry::Rules::Rule::Exists` was composed. The entry is
-          # always composed before we reach this point. This also ensures we have the correct
-          # value type before processing, which is safer.
+          # We can't use `YamlProcessor::FeatureFlags.enabled?(:ci_support_rules_exists_paths_and_project` here
+          # because this class can be called in `Ci::Pipeline::Chain::EvaluateWorkflowRules` or
+          # `Ci::Pipeline::Chain::Seed`, which do not use a `Ci::YamlProcessor::FeatureFlags.with_actor` block.
+          # Instead, we can simply check if the value is a Hash because it can only be a Hash if the FF was
+          # enabled when `Ci::YamlProcessor` ran, and it always runs before we reach here.
           @clause.is_a?(Hash)
         end
       end

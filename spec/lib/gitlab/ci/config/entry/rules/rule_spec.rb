@@ -159,47 +159,33 @@ RSpec.describe Gitlab::Ci::Config::Entry::Rules::Rule, feature_category: :pipeli
         it { is_expected.to be_valid }
       end
 
+      context 'with an array' do
+        let(:config) { { exists: ['this.md', 'subdir/that.md'] } }
+
+        it { is_expected.to be_valid }
+      end
+
       context 'with a nil value' do
         let(:config) { { exists: nil } }
 
         it { is_expected.to be_valid }
       end
 
-      context 'with an array' do
-        let(:config) { { exists: ['this.md', 'subdir/that.md'] } }
+      context 'with a hash' do
+        let(:config) { { exists: { paths: ['this.md'] } } }
 
         it { is_expected.to be_valid }
 
-        context 'when empty array' do
-          let(:config) { { exists: [] } }
-
-          it { is_expected.to be_valid }
-        end
-      end
-
-      context 'with a hash' do
-        context 'when empty hash' do
-          let(:config) { { exists: {} } }
+        context 'with project:' do
+          let(:config) { { exists: { paths: ['this.md'], project: 'path/to/project' } } }
 
           it { is_expected.to be_valid }
         end
 
-        context 'with paths:' do
-          let(:config) { { exists: { paths: ['this.md'] } } }
+        context 'with project: and ref:' do
+          let(:config) { { exists: { paths: ['this.md'], project: 'path/to/project', ref: 'refs/heads/branch1' } } }
 
           it { is_expected.to be_valid }
-
-          context 'with project:' do
-            let(:config) { { exists: { paths: ['this.md'], project: 'path/to/project' } } }
-
-            it { is_expected.to be_valid }
-          end
-
-          context 'with project: and ref:' do
-            let(:config) { { exists: { paths: ['this.md'], project: 'path/to/project', ref: 'refs/heads/branch1' } } }
-
-            it { is_expected.to be_valid }
-          end
         end
       end
 
@@ -258,28 +244,6 @@ RSpec.describe Gitlab::Ci::Config::Entry::Rules::Rule, feature_category: :pipeli
 
           it 'returns errors' do
             expect(subject.errors).to include(/exists is too long \(maximum is 50 characters\)/)
-          end
-        end
-
-        context 'when exists: clause is nil' do
-          let(:config) { { exists: nil } }
-
-          it { is_expected.to be_valid }
-        end
-
-        context 'when exists: clause is an empty array' do
-          let(:config) { { exists: [] } }
-
-          it { is_expected.to be_valid }
-        end
-
-        context 'when exists: clause is an empty hash' do
-          let(:config) { { exists: {} } }
-
-          it { is_expected.not_to be_valid }
-
-          it 'reports an error about invalid policy' do
-            expect(subject.errors).to include(/should be an array of strings/)
           end
         end
       end
@@ -578,41 +542,33 @@ RSpec.describe Gitlab::Ci::Config::Entry::Rules::Rule, feature_category: :pipeli
         it { is_expected.to eq({ exists: { paths: ['paths/**/*.rb'] } }) }
       end
 
+      context 'with an array' do
+        let(:config) { { exists: ['this.md', 'subdir/that.md'] } }
+
+        it { is_expected.to eq({ exists: { paths: ['this.md', 'subdir/that.md'] } }) }
+      end
+
       context 'with a nil value' do
         let(:config) { { exists: nil } }
 
         it { is_expected.to eq({}) }
       end
 
-      context 'with an array' do
-        let(:config) { { exists: ['this.md', 'subdir/that.md'] } }
-
-        it { is_expected.to eq({ exists: { paths: ['this.md', 'subdir/that.md'] } }) }
-
-        context 'when empty array' do
-          let(:config) { { exists: [] } }
-
-          it { is_expected.to eq({ exists: { paths: [] } }) }
-        end
-      end
-
       context 'with a hash' do
-        context 'with paths:' do
-          let(:config) { { exists: { paths: ['this.md'] } } }
+        let(:config) { { exists: { paths: ['this.md'] } } }
+
+        it { is_expected.to eq(config) }
+
+        context 'with project:' do
+          let(:config) { { exists: { paths: ['this.md'], project: 'path/to/project' } } }
 
           it { is_expected.to eq(config) }
+        end
 
-          context 'with project:' do
-            let(:config) { { exists: { paths: ['this.md'], project: 'path/to/project' } } }
+        context 'with project: and ref:' do
+          let(:config) { { exists: { paths: ['this.md'], project: 'path/to/project', ref: 'refs/heads/branch1' } } }
 
-            it { is_expected.to eq(config) }
-          end
-
-          context 'with project: and ref:' do
-            let(:config) { { exists: { paths: ['this.md'], project: 'path/to/project', ref: 'refs/heads/branch1' } } }
-
-            it { is_expected.to eq(config) }
-          end
+          it { is_expected.to eq(config) }
         end
       end
 
@@ -623,18 +579,6 @@ RSpec.describe Gitlab::Ci::Config::Entry::Rules::Rule, feature_category: :pipeli
 
         context 'when using a exists: clause' do
           let(:config) { { exists: %w[app/ lib/ spec/ other/* paths/**/*.rb] } }
-
-          it { is_expected.to eq(config) }
-        end
-
-        context 'when exists: clause is nil' do
-          let(:config) { { exists: nil } }
-
-          it { is_expected.to eq({}) }
-        end
-
-        context 'when exists: clause is an empty array' do
-          let(:config) { { exists: [] } }
 
           it { is_expected.to eq(config) }
         end

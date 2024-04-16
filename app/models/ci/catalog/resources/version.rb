@@ -9,6 +9,9 @@ module Ci
         include BulkInsertableAssociations
         include SemanticVersionable
 
+        semver_method :version
+        validate_semver
+
         self.table_name = 'catalog_resource_versions'
 
         belongs_to :release, inverse_of: :catalog_resource_version
@@ -50,7 +53,7 @@ module Ci
         end
 
         def name
-          semver.to_s
+          release.tag
         end
 
         def commit

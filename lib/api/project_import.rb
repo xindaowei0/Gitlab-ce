@@ -239,7 +239,6 @@ module API
         consumes ['multipart/form-data']
       end
       post 'import-relation' do
-        not_found! unless Feature.enabled?(:single_relation_import, current_user, type: :beta)
         forbidden! unless Gitlab::CurrentSettings.import_sources.include?('gitlab_project')
 
         require_gitlab_workhorse!
@@ -264,28 +263,6 @@ module API
         else
           render_api_error!(response.message, response.http_status)
         end
-      end
-
-      params do
-        requires :id, types: [String, Integer], desc: 'The ID or URL-encoded path of the project'
-      end
-      desc 'Get the statuses of relation imports for specified project' do
-        detail 'This feature was introduced in GitLab 16.11.'
-        success code: 200, model: Entities::ProjectImportStatus
-        failure [
-          { code: 401, message: 'Unauthorized' },
-          { code: 403, message: 'Forbidden' },
-          { code: 400, message: 'Bad request' },
-          { code: 404, message: 'Not found' },
-          { code: 503, message: 'Service unavailable' }
-        ]
-        tags ['project_import']
-      end
-      get ':id/relation-imports' do
-        forbidden!('Project') unless user_project && can?(current_user, :admin_project, user_project)
-
-        import_statuses = user_project.relation_import_trackers
-        present import_statuses, with: Entities::RelationImportTracker, current_user: current_user
       end
 
       params do

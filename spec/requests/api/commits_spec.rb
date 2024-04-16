@@ -9,15 +9,15 @@ RSpec.describe API::Commits, feature_category: :source_code_management do
 
   let_it_be(:user) { create(:user) }
   let_it_be(:project) { create(:project, :repository, creator: user, path: 'my.project') }
-  let_it_be(:guest) { create(:user, guest_of: project) }
-  let_it_be(:developer) { create(:user, developer_of: project) }
+  let_it_be(:guest) { create(:user).tap { |u| project.add_guest(u) } }
+  let_it_be(:developer) { create(:user).tap { |u| project.add_developer(u) } }
 
   let(:branch_with_dot) { project.repository.find_branch('ends-with.json') }
   let(:branch_with_slash) { project.repository.find_branch('improve/awesome') }
   let(:project_id) { project.id }
   let(:current_user) { nil }
   let(:group) { create(:group, :public) }
-  let(:inherited_guest) { create(:user, guest_of: group) }
+  let(:inherited_guest) { create(:user).tap { |u| group.add_guest(u) } }
 
   before do
     project.add_maintainer(user)
@@ -599,7 +599,7 @@ RSpec.describe API::Commits, feature_category: :source_code_management do
 
       context 'when using warden', :snowplow, :clean_gitlab_redis_sessions do
         before do
-          stub_session(session_data: { 'warden.user.user.key' => [[user.id], user.authenticatable_salt] })
+          stub_session('warden.user.user.key' => [[user.id], user.authenticatable_salt])
         end
 
         subject { post api(url), params: valid_c_params }
@@ -719,7 +719,7 @@ RSpec.describe API::Commits, feature_category: :source_code_management do
         context 'when the API user is a guest' do
           let(:public_project) { create(:project, :public, :repository) }
           let(:url) { "/projects/#{public_project.id}/repository/commits" }
-          let(:guest) { create(:user, guest_of: public_project) }
+          let(:guest) { create(:user).tap { |u| public_project.add_guest(u) } }
 
           it 'returns a 403' do
             post api(url, guest), params: valid_c_params
@@ -1929,10 +1929,8 @@ RSpec.describe API::Commits, feature_category: :source_code_management do
           expect(response).to have_gitlab_http_status(:created)
           expect(response).to match_response_schema('public_api/v4/commit/basic')
           expect(json_response['title']).to eq(commit.title)
-          expect(json_response['message']).to eq(
-            "#{commit.cherry_pick_message(user)}\n\nCo-authored-by: #{commit.author_name} <#{commit.author_email}>"
-          )
-          expect(json_response['author_name']).to eq(user.name)
+          expect(json_response['message']).to eq(commit.cherry_pick_message(user))
+          expect(json_response['author_name']).to eq(commit.author_name)
           expect(json_response['committer_name']).to eq(user.name)
         end
 

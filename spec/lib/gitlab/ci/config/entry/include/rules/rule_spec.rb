@@ -93,47 +93,33 @@ RSpec.describe Gitlab::Ci::Config::Entry::Include::Rules::Rule, feature_category
       it_behaves_like 'a valid config', { exists: { paths: ['paths/**/*.rb'] } }
     end
 
-    context 'with a nil value' do
-      let(:config) { { exists: nil } }
-
-      it_behaves_like 'a valid config'
-    end
-
     context 'with an array' do
       let(:config) { { exists: ['this.md', 'subdir/that.md'] } }
 
       it_behaves_like 'a valid config', { exists: { paths: ['this.md', 'subdir/that.md'] } }
+    end
 
-      context 'when empty array' do
-        let(:config) { { exists: [] } }
+    context 'with a nil value' do
+      let(:config) { { exists: nil } }
 
-        it_behaves_like 'a valid config', { exists: { paths: [] } }
-      end
+      it_behaves_like 'a valid config', {}
     end
 
     context 'with a hash' do
-      context 'when empty hash' do
-        let(:config) { { exists: {} } }
+      let(:config) { { exists: { paths: ['this.md'] } } }
 
-        it_behaves_like 'a valid config', { exists: { paths: [] } }
-      end
+      it_behaves_like 'a valid config'
 
-      context 'with paths:' do
-        let(:config) { { exists: { paths: ['this.md'] } } }
+      context 'with project:' do
+        let(:config) { { exists: { paths: ['this.md'], project: 'path/to/project' } } }
 
         it_behaves_like 'a valid config'
+      end
 
-        context 'with project:' do
-          let(:config) { { exists: { paths: ['this.md'], project: 'path/to/project' } } }
+      context 'with project: and ref:' do
+        let(:config) { { exists: { paths: ['this.md'], project: 'path/to/project', ref: 'refs/heads/branch1' } } }
 
-          it_behaves_like 'a valid config'
-        end
-
-        context 'with project: and ref:' do
-          let(:config) { { exists: { paths: ['this.md'], project: 'path/to/project', ref: 'refs/heads/branch1' } } }
-
-          it_behaves_like 'a valid config'
-        end
+        it_behaves_like 'a valid config'
       end
     end
 
@@ -161,12 +147,6 @@ RSpec.describe Gitlab::Ci::Config::Entry::Include::Rules::Rule, feature_category
         it_behaves_like 'a valid config'
       end
 
-      context 'when exists: clause is an empty array' do
-        let(:config) { { exists: [] } }
-
-        it_behaves_like 'a valid config'
-      end
-
       context 'when exists: clause is null' do
         let(:config) { { exists: nil } }
 
@@ -177,12 +157,6 @@ RSpec.describe Gitlab::Ci::Config::Entry::Include::Rules::Rule, feature_category
         let(:config) { { exists: { paths: ['abc.md'] } } }
 
         it_behaves_like 'an invalid config', /should be an array of strings or a string/
-      end
-
-      context 'when exists: clause is an empty hash' do
-        let(:config) { { exists: {} } }
-
-        it_behaves_like 'a valid config'
       end
     end
   end

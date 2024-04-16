@@ -66,17 +66,10 @@ Prerequisites:
 
 #### Configure network and proxy settings
 
-For all self-managed AI features:
-
-- Your firewalls and HTTP/S proxy servers must allow outbound connections
-  to `gitlab.com` and `cloud.gitlab.com` on port `443`.
-- Both `HTTP2` and the `'upgrade'` header must be allowed, because GitLab Duo
-  uses both REST and WebSockets.
-- To use an HTTP/S proxy, both `gitLab_workhorse` and `gitLab_rails` must have the necessary
-  [web proxy environment variables](https://docs.gitlab.com/omnibus/settings/environment-variables.html) set.
-- Check for restrictions on WebSocket (`wss://`) traffic to `wss://gitlab.com/-/cable` and other `.com` domains.
-  Network policy restrictions on `wss://` traffic can cause issues with some GitLab Duo Chat
-  services. Consider policy updates to allow these services.
+For self-managed instances, you must update your firewalls and HTTP proxy servers
+to allow outbound connections to `https://cloud.gitlab.com:443`.
+To use an HTTP/S proxy, set the `gitLab_workhorse` and `gitLab_rails`
+[web proxy environment variables](https://docs.gitlab.com/omnibus/settings/environment-variables.html).
 
 ### Assign seats in bulk
 
@@ -126,11 +119,12 @@ DETAILS:
 **Tier:** Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-### On GitLab.com
-
 Prerequisites:
 
 - You must have an active paid Premium or Ultimate subscription.
+- For GitLab self-managed and GitLab Dedicated customers, you must have GitLab 16.8 or later and your instance must be able to [synchronize your subscription data](self_managed/index.md#subscription-data-synchronization) with GitLab.
+
+### For GitLab.com
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings > Billing**.
@@ -141,19 +135,8 @@ Prerequisites:
 1. Select **Activate my trial**.
 1. [Assign seats](#assign-gitlab-duo-pro-seats) to the users who need access.
 
-### On Self-managed and GitLab Dedicated
+### For Self-managed & GitLab Dedicated
 
-Prerequisites:
-
-- You must have an active paid Premium or Ultimate subscription.
-- You must have GitLab 16.8 or later and your instance must be able to [synchronize your subscription data](self_managed/index.md#subscription-data-synchronization) with GitLab.
-- The user who registers for the trial must be listed as the [subscription contact](customers_portal.md#change-your-subscription-contact) for the customer account and use same email address associated with that role.
-
-1. Find your subscription ID:
-   - In the Customers Portal, on the **Subscriptions & purchases** page.
-   - In the email sent after you purchased your subscription.
-
-   The ID usually looks like `A-S00123456`.
 1. Go to the [GitLab Duo Pro trial page](http://about.gitlab.com/solutions/gitlab-duo-pro/self-managed-and-gitlab-dedicated-trial).
 1. Complete the fields.
 1. Select **Submit**.

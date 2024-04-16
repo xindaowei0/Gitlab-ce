@@ -157,9 +157,9 @@ describe('Branch rules app', () => {
     });
   });
 
-  describe('Add branch rule when editBranchRules FF disabled', () => {
+  describe('Add branch rule when editBranchRule FF disabled', () => {
     beforeEach(() => {
-      createComponent({ glFeatures: { editBranchRules: false } });
+      createComponent({ glFeatures: { editBranchRule: false } });
     });
     it('renders an Add branch rule button', () => {
       expect(findAddBranchRuleButton().exists()).toBe(true);
