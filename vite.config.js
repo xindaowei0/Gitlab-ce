@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, unlinkSync } from 'node:fs';
 import { stat, mkdir, copyFile } from 'node:fs/promises';
 import path from 'node:path';
 
@@ -30,6 +30,14 @@ try {
   );
 } catch {
   viteGDKConfig = {};
+}
+
+// Delete the CSS-in-Js config to let the Tailwind plugin build a fresh one.
+console.log('Deleting CSS-in-JS config');
+try {
+  unlinkSync(path.resolve(__dirname, 'config/helpers/tailwind/css_in_js.js'));
+} catch {
+  // Ignore errors in case the file didn't exist.
 }
 
 const aliasArr = Object.entries(webpackConfig.resolve.alias).map(([find, replacement]) => ({
