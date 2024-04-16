@@ -96,6 +96,30 @@ RSpec.describe Ci::Components::FetchService, feature_category: :pipeline_composi
         end
       end
 
+      context 'when version is ~latest' do
+        let(:version) { '~latest' }
+
+        context 'and the project is not a catalog resource' do
+          it 'returns an error' do
+            expect(result).to be_error
+            expect(result.message).to eq(
+              'The ~latest version reference is not supported for non-catalog resources. ' \
+              'Use a tag, branch, or SHA instead'
+            )
+            expect(result.reason).to eq(:invalid_usage)
+          end
+        end
+
+        context 'and the project does not exist' do
+          let(:component_path) { 'unknown' }
+
+          it 'returns an error' do
+            expect(result).to be_error
+            expect(result.reason).to eq(:content_not_found)
+          end
+        end
+      end
+
       context 'when project does not exist' do
         let(:component_path) { 'unknown/component' }
         let(:version) { '1.0' }
@@ -138,7 +162,7 @@ RSpec.describe Ci::Components::FetchService, feature_category: :pipeline_composi
 
         it 'returns a content not found error' do
           expect(result).to be_error
-          expect(result.reason).to eq(:content_not_found)
+          expect(result.reason).to eq(:invalid_usage)
         end
       end
     end
