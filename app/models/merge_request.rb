@@ -2229,16 +2229,19 @@ class MergeRequest < ApplicationRecord
     pipeline = diff_head_pipeline
     return unless pipeline
 
+    # We only auto-merge on blocked pipelines when "Pipelines must succeed" is
+    # enabled, because user workflows have evolved around immediate merges when
+    # the setting is disabled.
     if auto_merge_when_incomplete_pipeline_succeeds_enabled?
-      !pipeline.complete?
+      if only_allow_merge_if_pipeline_succeeds?
+        !pipeline.complete?
+      else
+        pipeline.active? || pipeline.created?
+      end
     else
       pipeline.active?
     end
   end
-
-  private
-
-  attr_accessor :skip_fetch_ref
 
   def auto_merge_when_incomplete_pipeline_succeeds_enabled?
     Feature.enabled?(
@@ -2247,6 +2250,10 @@ class MergeRequest < ApplicationRecord
       type: :gitlab_com_derisk
     )
   end
+
+  private
+
+  attr_accessor :skip_fetch_ref
 
   def check_mergeability_states(checks:, execute_all: false, **params)
     execute_merge_checks(
