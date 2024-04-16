@@ -11,23 +11,23 @@ RSpec.describe 'Code review events' do
     all_code_review_events = Gitlab::Usage::MetricDefinition.all.flat_map do |definition|
       next [] unless definition.attributes[:key_path].include?('.code_review.') &&
         definition.attributes[:status] == 'active' &&
-        definition.events.count == 1
+        definition.attributes[:instrumentation_class] != 'AggregatedMetric'
 
-      definition.events.keys
+      definition.attributes.dig(:options, :events)
     end.uniq.compact
 
     code_review_aggregated_events = Gitlab::Usage::MetricDefinition.all.flat_map do |definition|
-      next [] unless code_review_aggregated_metric?(definition)
+      next [] unless code_review_aggregated_metric?(definition.attributes)
 
-      definition.events.keys
+      definition.attributes.dig(:options, :events)
     end.uniq
 
     expect(all_code_review_events - (code_review_aggregated_events + mr_related_events)).to be_empty
   end
 
-  def code_review_aggregated_metric?(definition)
-    definition.attributes[:product_group] == 'code_review' &&
-      definition.attributes[:status] == 'active' &&
-      definition.events.count > 1
+  def code_review_aggregated_metric?(attributes)
+    return false unless attributes[:product_group] == 'code_review' && attributes[:status] == 'active'
+
+    attributes[:instrumentation_class] == 'AggregatedMetric'
   end
 end

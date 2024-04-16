@@ -16089,9 +16089,6 @@ msgstr ""
 msgid "DORA4Metrics|Median time an incident was open in a production environment over the given time period."
 msgstr ""
 
-msgid "DORA4Metrics|Median time to merge"
-msgstr ""
-
 msgid "DORA4Metrics|Medium"
 msgstr ""
 
@@ -31373,15 +31370,6 @@ msgstr ""
 msgid "MemberRole|Failed to fetch roles."
 msgstr ""
 
-msgid "MemberRole|Failed to load custom role."
-msgstr ""
-
-msgid "MemberRole|Failed to save role."
-msgstr ""
-
-msgid "MemberRole|Failed to save role: %{error}"
-msgstr ""
-
 msgid "MemberRole|ID"
 msgstr ""
 
@@ -31413,9 +31401,6 @@ msgid "MemberRole|Role successfully created."
 msgstr ""
 
 msgid "MemberRole|Role successfully deleted."
-msgstr ""
-
-msgid "MemberRole|Save role"
 msgstr ""
 
 msgid "MemberRole|Select a %{linkStart}pre-existing static role%{linkEnd} to predefine a set of permissions."
@@ -56206,9 +56191,6 @@ msgstr ""
 msgid "ValueStreamAnalytics|Median time an incident was open on a production environment in the given time period."
 msgstr ""
 
-msgid "ValueStreamAnalytics|Median time between merge request created and merge request merged."
-msgstr ""
-
 msgid "ValueStreamAnalytics|Median time between merge request merge and deployment to a production environment for all MRs deployed in the given time period."
 msgstr ""
 
@@ -60833,9 +60815,6 @@ msgid "is invalid because there is downstream lock"
 msgstr ""
 
 msgid "is invalid because there is upstream lock"
-msgstr ""
-
-msgid "is linked to an account pending deletion."
 msgstr ""
 
 msgid "is not"
