@@ -4285,6 +4285,9 @@ msgstr ""
 msgid "AdminUsers|Restore user access to the account, including web, Git and API."
 msgstr ""
 
+msgid "AdminUsers|Search by name, email, or  username"
+msgstr ""
+
 msgid "AdminUsers|Search by name, email, or username"
 msgstr ""
 
@@ -4343,6 +4346,9 @@ msgid "AdminUsers|Trust user"
 msgstr ""
 
 msgid "AdminUsers|Trusted"
+msgstr ""
+
+msgid "AdminUsers|Two-factor authentication"
 msgstr ""
 
 msgid "AdminUsers|Unban user"
@@ -49594,6 +49600,9 @@ msgid "Starts on"
 msgstr ""
 
 msgid "Starts: %{startsAt}"
+msgstr ""
+
+msgid "State"
 msgstr ""
 
 msgid "State your message to activate"
