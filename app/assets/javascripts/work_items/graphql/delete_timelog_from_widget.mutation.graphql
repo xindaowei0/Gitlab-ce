@@ -1,0 +1,9 @@
+mutation deleteTimelogFromWidget(
+  $fullPath: ID!
+  $iid: String!
+  $isGroup: Boolean
+  $timelogId: String
+) {
+  deleteTimelogFromWidget(fullPath: $fullPath, iid: $iid, isGroup: $isGroup, timelogId: $timelogId)
+    @client
+}

@@ -6,8 +6,14 @@ import selectedBoardItemsQuery from '~/boards/graphql/client/selected_board_item
 import isShowingLabelsQuery from '~/graphql_shared/client/is_showing_labels.query.graphql';
 import getIssueStateQuery from '~/issues/show/queries/get_issue_state.query.graphql';
 import createDefaultClient from '~/lib/graphql';
+import groupWorkItemByIidQuery from '~/work_items/graphql/group_work_item_by_iid.query.graphql';
 import typeDefs from '~/work_items/graphql/typedefs.graphql';
-import { WIDGET_TYPE_NOTES, WIDGET_TYPE_AWARD_EMOJI } from '~/work_items/constants';
+import workItemByIidQuery from '~/work_items/graphql/work_item_by_iid.query.graphql';
+import {
+  WIDGET_TYPE_NOTES,
+  WIDGET_TYPE_AWARD_EMOJI,
+  WIDGET_TYPE_TIME_TRACKING,
+} from '~/work_items/constants';
 import activeBoardItemQuery from 'ee_else_ce/boards/graphql/client/active_board_item.query.graphql';
 
 export const config = {
@@ -213,6 +219,28 @@ export const config = {
 
 export const resolvers = {
   Mutation: {
+    deleteTimelogFromWidget(_, { fullPath, iid, isGroup, timelogId }, { cache }) {
+      const queryArgs = {
+        query: isGroup ? groupWorkItemByIidQuery : workItemByIidQuery,
+        variables: { fullPath, iid },
+      };
+
+      const sourceData = cache.readQuery(queryArgs);
+
+      cache.writeQuery({
+        ...queryArgs,
+        data: produce(sourceData, (draftState) => {
+          const timeTrackingWidget = draftState.workspace.workItems.nodes[0].widgets.find(
+            (widget) => widget.type === WIDGET_TYPE_TIME_TRACKING,
+          );
+          const timelogs = timeTrackingWidget.timelogs.nodes;
+          const index = timelogs.findIndex((timelog) => timelog.id === timelogId);
+
+          timeTrackingWidget.totalTimeSpent -= timelogs[index].timeSpent;
+          timelogs.splice(index, 1);
+        }),
+      });
+    },
     updateIssueState: (_, { issueType = undefined, isDirty = false }, { cache }) => {
       const sourceData = cache.readQuery({ query: getIssueStateQuery });
       const data = produce(sourceData, (draftData) => {

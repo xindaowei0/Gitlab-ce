@@ -21,7 +21,11 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  inject: ['issuableType'],
+  inject: {
+    issuableType: {
+      default: null,
+    },
+  },
   props: {
     limitToHours: {
       type: Boolean,
@@ -30,11 +34,21 @@ export default {
     },
     issuableId: {
       type: String,
-      required: true,
+      required: false,
+      default: '',
+    },
+    timelogs: {
+      type: Array,
+      required: false,
+      default: () => [],
     },
   },
   data() {
-    return { report: [], isLoading: true, removingIds: [] };
+    return {
+      report: this.timelogs ?? [],
+      isLoading: !this.timelogs.length,
+      removingIds: [],
+    };
   },
   apollo: {
     report: {
@@ -51,11 +65,19 @@ export default {
       error() {
         createAlert({ message: __('Something went wrong. Please try again.') });
       },
+      skip() {
+        return this.timelogs.length;
+      },
     },
   },
   computed: {
     deleteButtonTooltip() {
       return s__('TimeTracking|Delete time spent');
+    },
+  },
+  watch: {
+    timelogs(timelogs) {
+      this.report = timelogs;
     },
   },
   methods: {
@@ -105,6 +127,8 @@ export default {
           if (data.timelogDelete?.errors?.length) {
             throw new Error(data.timelogDelete.errors[0]);
           }
+
+          this.$emit('delete', timelogId);
         })
         .catch((error) => {
           createAlert({
@@ -119,10 +143,10 @@ export default {
     },
   },
   fields: [
-    { key: 'spentAt', label: __('Spent at'), tdClass: 'gl-w-quarter' },
-    { key: 'user', label: __('User') },
+    { key: 'spentAt', label: __('Date'), tdClass: 'gl-w-quarter' },
     { key: 'timeSpent', label: __('Time spent'), tdClass: 'gl-w-15' },
-    { key: 'summary', label: __('Summary / note') },
+    { key: 'user', label: __('User') },
+    { key: 'summary', label: __('Summary') },
     { key: 'actions', label: '', tdClass: 'gl-w-10' },
   ],
 };
@@ -137,17 +161,17 @@ export default {
       </template>
       <template #foot(spentAt)>&nbsp;</template>
 
-      <template #cell(user)="{ item: { user } }">
-        <div>{{ user.name }}</div>
-      </template>
-      <template #foot(user)>&nbsp;</template>
-
       <template #cell(timeSpent)="{ item: { timeSpent } }">
         <div>{{ formatTimeSpent(timeSpent) }}</div>
       </template>
       <template #foot(timeSpent)>
         <div>{{ getTotalTimeSpent() }}</div>
       </template>
+
+      <template #cell(user)="{ item: { user } }">
+        <div>{{ user.name }}</div>
+      </template>
+      <template #foot(user)>&nbsp;</template>
 
       <template #cell(summary)="{ item: { summary, note } }">
         <div>{{ getSummary(summary, note) }}</div>
@@ -165,8 +189,10 @@ export default {
         <div v-if="adminTimelog">
           <gl-button
             v-gl-tooltip="{ title: deleteButtonTooltip }"
-            category="secondary"
+            category="tertiary"
             icon="remove"
+            variant="danger"
+            :aria-label="deleteButtonTooltip"
             data-testid="deleteButton"
             :loading="isDeletingTimelog(id)"
             @click="deleteTimelog(id)"
