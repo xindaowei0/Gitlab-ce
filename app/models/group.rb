@@ -377,7 +377,8 @@ class Group < Namespace
     end
 
     def descendant_groups_counts
-      left_joins(:children).group(:id).count(:children_namespaces)
+      # The default is for non-existent groups, covers for the case when the group is in a transient state of deletion.
+      left_joins(:children).group(:id).count(:children_namespaces).tap { |count_hash| count_hash.default = 0 }
     end
 
     def projects_counts

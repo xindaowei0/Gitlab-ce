@@ -3471,6 +3471,13 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     it 'return a hash of group id and descendant groups count without projects' do
       expect(descendant_groups_counts).to eq({ parent.id => 1 })
     end
+
+    it 'returns zero if the group does not exist' do
+      nonexistent_group_id = 0
+      count = described_class.id_in(nonexistent_group_id).descendant_groups_counts[nonexistent_group_id]
+
+      expect(count).to be_zero
+    end
   end
 
   describe '.projects_counts' do
