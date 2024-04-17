@@ -80,10 +80,10 @@ export default {
       required: false,
       default: '',
     },
-    hideTooltip: {
-      type: Boolean,
+    groupTooltip: {
+      type: String,
       required: false,
-      default: false,
+      default: '',
     },
     jobHovered: {
       type: String,
@@ -182,6 +182,10 @@ export default {
       return this.hasDetails ? 'job-with-link' : 'job-without-link';
     },
     tooltipText() {
+      if (this.groupTooltip) {
+        return this.groupTooltip;
+      }
+
       const textBuilder = [];
       const { name: jobName } = this.job;
 
@@ -189,29 +193,20 @@ export default {
         textBuilder.push(jobName);
       }
 
-      return textBuilder.join(' ');
-    },
-    jobStatusText() {
-      if (!this.hideTooltip) {
-        const textBuilder = [];
-        const { tooltip: statusTooltip } = this.status;
-
-        if (this.hasDetails && statusTooltip) {
-          const statusText = statusTooltip.charAt(0).toUpperCase() + statusTooltip.slice(1);
-
-          if (this.isDelayedJob) {
-            textBuilder.push(sprintf(statusText, { remainingTime: this.remainingTime }));
-          } else {
-            textBuilder.push(statusText);
-          }
-        } else {
-          textBuilder.push(this.status?.text);
-        }
-
-        return textBuilder.join(' ');
+      const { tooltip: statusTooltip } = this.status;
+      if (jobName && statusTooltip) {
+        textBuilder.push('-');
       }
 
-      return null;
+      if (statusTooltip) {
+        if (this.isDelayedJob) {
+          textBuilder.push(sprintf(statusTooltip, { remainingTime: this.remainingTime }));
+        } else {
+          textBuilder.push(statusTooltip);
+        }
+      }
+
+      return textBuilder.join(' ');
     },
     /**
      * Verifies if the provided job has an action path
@@ -323,8 +318,12 @@ export default {
   >
     <component
       :is="nameComponent"
-      v-gl-tooltip.viewport.left
-      :title="jobStatusText"
+      v-gl-tooltip="{
+        boundary: 'viewport',
+        placement: 'bottom',
+        customClass: 'gl-pointer-events-none',
+      }"
+      :title="tooltipText"
       :class="jobClasses"
       :href="detailsPath"
       class="js-pipeline-graph-job-link menu-item gl-text-gray-900 gl-active-text-decoration-none gl-focus-text-decoration-none gl-hover-text-decoration-none gl-hover-bg-gray-50 gl-focus-bg-gray-50 gl-w-full"
@@ -333,12 +332,9 @@ export default {
       @mouseout="hideTooltips"
     >
       <div class="gl-display-flex gl-align-items-center gl-flex-grow-1">
-        <ci-icon :status="job.status" :use-link="false" :show-tooltip="false" />
+        <ci-icon :status="job.status" :use-link="false" />
         <div class="gl-pl-3 gl-pr-3 gl-display-flex gl-flex-direction-column gl-pipeline-job-width">
-          <div
-            class="gl-text-truncate gl-pr-9 gl-line-height-normal gl-text-left gl-text-gray-700"
-            :title="tooltipText"
-          >
+          <div class="gl-text-truncate gl-pr-9 gl-line-height-normal gl-text-left gl-text-gray-700">
             {{ job.name }}
           </div>
           <div

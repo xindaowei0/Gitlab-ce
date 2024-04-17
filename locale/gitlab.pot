@@ -543,9 +543,6 @@ msgstr ""
 msgid "%{approvals_given} of %{required} Approvals"
 msgstr ""
 
-msgid "%{approvals} of %{approvalRequired}"
-msgstr ""
-
 msgid "%{argument_name} must be formatted correctly. For example: 1h 30m."
 msgstr ""
 
@@ -704,9 +701,6 @@ msgid "%{count} of %{required} approvals from %{name}"
 msgstr ""
 
 msgid "%{count} of %{total}"
-msgstr ""
-
-msgid "%{count} optional %{label}."
 msgstr ""
 
 msgid "%{count} project"
@@ -1115,12 +1109,6 @@ msgid_plural "%{releases} releases"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "%{requester_name} tried to invite the following users to the %{project_or_group}, but your namespace has no available seats."
-msgstr ""
-
-msgid "%{requester_name} tried to invite the following users to the %{strong_start}%{project_or_group}%{strong_end} %{project_or_group_label}, but your namespace has no available seats."
-msgstr ""
-
 msgid "%{requireStart}Require%{requireEnd} %{approvalsRequired} %{approvalStart}approval%{approvalEnd} from:"
 msgid_plural "%{requireStart}Require%{requireEnd} %{approvalsRequired} %{approvalStart}approvals%{approvalEnd} from:"
 msgstr[0] ""
@@ -1368,12 +1356,6 @@ msgid "%{total} remaining issue weight"
 msgstr ""
 
 msgid "%{total} warnings found: showing first %{warningsDisplayed}"
-msgstr ""
-
-msgid "%{type} '%{name}' is being deleted."
-msgstr ""
-
-msgid "%{type} '%{name}' will be deleted on %{date}."
 msgstr ""
 
 msgid "%{type} must be a %{help_link}"
@@ -3223,9 +3205,6 @@ msgstr ""
 msgid "Add webhook"
 msgstr ""
 
-msgid "Add your comment to a review"
-msgstr ""
-
 msgid "Add your team members and others to GitLab."
 msgstr ""
 
@@ -4363,6 +4342,9 @@ msgstr ""
 msgid "AdminUsers|Trusted"
 msgstr ""
 
+msgid "AdminUsers|Two-factor authentication"
+msgstr ""
+
 msgid "AdminUsers|Unban user"
 msgstr ""
 
@@ -4624,6 +4606,9 @@ msgstr ""
 msgid "AdvancedSearch|You have pending obsolete migrations"
 msgstr ""
 
+msgid "After a successful password update you will be redirected to login screen."
+msgstr ""
+
 msgid "After it is removed, the fork relationship can only be restored by using the API. This project will no longer be able to receive or send merge requests to the upstream project or other forks."
 msgstr ""
 
@@ -4631,9 +4616,6 @@ msgid "After the export is complete, download the data file from a notification 
 msgstr ""
 
 msgid "After the report is generated, an email will be sent with the report attached."
-msgstr ""
-
-msgid "After you complete your purchase, you should ask %{requester_name} to make another request to add these users."
 msgstr ""
 
 msgid "After you enable the integration, the following protected variables are created for CI/CD use:"
@@ -4658,12 +4640,6 @@ msgid "AiAgents|Create your own AI Agents"
 msgstr ""
 
 msgid "AiAnalytics|the ClickHouse data store is not available"
-msgstr ""
-
-msgid "AiImpactAnalytics|Code Suggestions usage"
-msgstr ""
-
-msgid "AiImpactAnalytics|Monthly user engagement with AI Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique code contributors."
 msgstr ""
 
 msgid "Akismet"
@@ -6439,9 +6415,6 @@ msgid "Applying suggestion..."
 msgstr ""
 
 msgid "Applying suggestions..."
-msgstr ""
-
-msgid "Approval Rules"
 msgstr ""
 
 msgid "Approval options"
@@ -9667,9 +9640,6 @@ msgstr ""
 msgid "Buy more Pipeline minutes"
 msgstr ""
 
-msgid "Buy more seats %{url}"
-msgstr ""
-
 msgid "By default, all projects and groups use the global notifications setting."
 msgstr ""
 
@@ -10113,6 +10083,9 @@ msgstr ""
 msgid "Cannot merge"
 msgstr ""
 
+msgid "Cannot merge the source into the target branch, due to a conflict."
+msgstr ""
+
 msgid "Cannot modify %{profile_name} referenced in security policy"
 msgstr ""
 
@@ -10222,9 +10195,6 @@ msgid "Change milestone"
 msgstr ""
 
 msgid "Change path"
-msgstr ""
-
-msgid "Change reviewer"
 msgstr ""
 
 msgid "Change reviewers"
@@ -11453,6 +11423,9 @@ msgstr ""
 msgid "Close %{tabname}"
 msgstr ""
 
+msgid "Close %{workItemType}"
+msgstr ""
+
 msgid "Close design"
 msgstr ""
 
@@ -11499,6 +11472,9 @@ msgid "Closes this issue. Marks as related to, and a duplicate of, %{duplicate_r
 msgstr ""
 
 msgid "Closing %{issuableType}..."
+msgstr ""
+
+msgid "Closing %{workItemType}"
 msgstr ""
 
 msgid "Cloud Run"
@@ -12726,6 +12702,12 @@ msgstr ""
 msgid "Comment"
 msgstr ""
 
+msgid "Comment & close %{workItemType}"
+msgstr ""
+
+msgid "Comment & reopen %{workItemType}"
+msgstr ""
+
 msgid "Comment '%{label}' position"
 msgstr ""
 
@@ -13709,9 +13691,6 @@ msgid "Confirm destroy application"
 msgstr ""
 
 msgid "Confirm new password"
-msgstr ""
-
-msgid "Confirm password"
 msgstr ""
 
 msgid "Confirm user"
@@ -15991,6 +15970,9 @@ msgstr ""
 msgid "DORA4Metrics|Change failure rate (percentage)"
 msgstr ""
 
+msgid "DORA4Metrics|Code Suggestions usage"
+msgstr ""
+
 msgid "DORA4Metrics|Contributor count"
 msgstr ""
 
@@ -16105,9 +16087,6 @@ msgid "DORA4Metrics|Median time (last %{days}d)"
 msgstr ""
 
 msgid "DORA4Metrics|Median time an incident was open in a production environment over the given time period."
-msgstr ""
-
-msgid "DORA4Metrics|Median time to merge"
 msgstr ""
 
 msgid "DORA4Metrics|Medium"
@@ -23157,9 +23136,6 @@ msgstr ""
 msgid "GitLab KAS"
 msgstr ""
 
-msgid "GitLab Logo"
-msgstr ""
-
 msgid "GitLab Pages"
 msgstr ""
 
@@ -25597,9 +25573,6 @@ msgid "Helps reduce request volume (for example, from crawlers or abusive bots)"
 msgstr ""
 
 msgid "Helps reduce request volume for protected paths."
-msgstr ""
-
-msgid "Hi %{recipient_name},"
 msgstr ""
 
 msgid "Hi %{user_name} (%{user_username})!"
@@ -29223,6 +29196,9 @@ msgstr ""
 msgid "Job|Canceled"
 msgstr ""
 
+msgid "Job|Complete Raw"
+msgstr ""
+
 msgid "Job|Created"
 msgstr ""
 
@@ -29325,9 +29301,6 @@ msgstr ""
 msgid "Job|Show full screen"
 msgstr ""
 
-msgid "Job|Showing last %{size} of log."
-msgstr ""
-
 msgid "Job|Skipped"
 msgstr ""
 
@@ -29359,9 +29332,6 @@ msgid "Job|This job is stuck because you don't have any active runners that can 
 msgstr ""
 
 msgid "Job|Update CI/CD variables"
-msgstr ""
-
-msgid "Job|View raw"
 msgstr ""
 
 msgid "Job|Waiting for resource"
@@ -29906,9 +29876,6 @@ msgid "Learn More"
 msgstr ""
 
 msgid "Learn More."
-msgstr ""
-
-msgid "Learn about how your subscription works %{url}"
 msgstr ""
 
 msgid "Learn about signing commits"
@@ -30782,9 +30749,6 @@ msgstr ""
 msgid "Manage milestones"
 msgstr ""
 
-msgid "Manage project comment templates"
-msgstr ""
-
 msgid "Manage project labels"
 msgstr ""
 
@@ -31403,15 +31367,6 @@ msgstr ""
 msgid "MemberRole|Failed to fetch roles."
 msgstr ""
 
-msgid "MemberRole|Failed to load custom role."
-msgstr ""
-
-msgid "MemberRole|Failed to save role."
-msgstr ""
-
-msgid "MemberRole|Failed to save role: %{error}"
-msgstr ""
-
 msgid "MemberRole|ID"
 msgstr ""
 
@@ -31443,9 +31398,6 @@ msgid "MemberRole|Role successfully created."
 msgstr ""
 
 msgid "MemberRole|Role successfully deleted."
-msgstr ""
-
-msgid "MemberRole|Save role"
 msgstr ""
 
 msgid "MemberRole|Select a %{linkStart}pre-existing static role%{linkEnd} to predefine a set of permissions."
@@ -33532,6 +33484,9 @@ msgid "New Milestone"
 msgstr ""
 
 msgid "New Pages Domain"
+msgstr ""
+
+msgid "New Password"
 msgstr ""
 
 msgid "New Pipeline Schedule"
@@ -38268,6 +38223,9 @@ msgstr ""
 msgid "Please select..."
 msgstr ""
 
+msgid "Please set a new password before proceeding."
+msgstr ""
+
 msgid "Please solve the captcha"
 msgstr ""
 
@@ -39589,6 +39547,12 @@ msgid "Project %{project_repo} could not be found"
 msgstr ""
 
 msgid "Project & Group can not be assigned at the same time"
+msgstr ""
+
+msgid "Project '%{name}' is being deleted."
+msgstr ""
+
+msgid "Project '%{name}' will be deleted on %{date}."
 msgstr ""
 
 msgid "Project '%{project_name}' is being imported."
@@ -41640,9 +41604,6 @@ msgstr ""
 msgid "Publish to status page"
 msgstr ""
 
-msgid "Publish your comment immediately"
-msgstr ""
-
 msgid "Published"
 msgstr ""
 
@@ -41698,12 +41659,6 @@ msgid "Purchase|Your card was declined due to insufficient funds. Make sure you 
 msgstr ""
 
 msgid "Purchase|Your card was declined. Contact your card issuer for more information or %{salesLinkStart}contact our sales team%{salesLinkEnd} to pay with an alternative payment method."
-msgstr ""
-
-msgid "Purchasing more seats does not automatically approve %{strong_start}requested%{strong_end} users."
-msgstr ""
-
-msgid "Purchasing more seats does not automatically approve requested users."
 msgstr ""
 
 msgid "Push"
@@ -42676,6 +42631,9 @@ msgstr ""
 msgid "Reopen %{noteable}"
 msgstr ""
 
+msgid "Reopen %{workItemType}"
+msgstr ""
+
 msgid "Reopen epic"
 msgstr ""
 
@@ -42689,6 +42647,9 @@ msgid "Reopened this %{quick_action_target}."
 msgstr ""
 
 msgid "Reopening %{issuableType}..."
+msgstr ""
+
+msgid "Reopening %{workItemType}"
 msgstr ""
 
 msgid "Reopening..."
@@ -47891,6 +47852,9 @@ msgstr ""
 msgid "Set milestone"
 msgstr ""
 
+msgid "Set new password"
+msgstr ""
+
 msgid "Set parent epic to an epic"
 msgstr ""
 
@@ -48000,6 +47964,9 @@ msgid "Set up assertions/attributes/claims (email, first_name, last_name) and Na
 msgstr ""
 
 msgid "Set up new device"
+msgstr ""
+
+msgid "Set up new password"
 msgstr ""
 
 msgid "Set up your project to automatically push and/or pull changes to/from another repository. Branches, tags, and commits will be synced automatically."
@@ -48358,6 +48325,9 @@ msgstr ""
 msgid "Showing first 50 actions."
 msgstr ""
 
+msgid "Showing last %{size} of log -"
+msgstr ""
+
 msgid "Showing latest version"
 msgstr ""
 
@@ -48494,9 +48464,6 @@ msgid "SignUp|Username is too short (minimum is %{min_length} characters)."
 msgstr ""
 
 msgid "Signed in"
-msgstr ""
-
-msgid "Signed in as %{username}"
 msgstr ""
 
 msgid "Signed in to GitLab"
@@ -49608,6 +49575,9 @@ msgstr ""
 msgid "Starts: %{startsAt}"
 msgstr ""
 
+msgid "State"
+msgstr ""
+
 msgid "State your message to activate"
 msgstr ""
 
@@ -49882,9 +49852,6 @@ msgid "Submit search"
 msgstr ""
 
 msgid "Submit the current review."
-msgstr ""
-
-msgid "Submit/save changes"
 msgstr ""
 
 msgid "Submitted as ham"
@@ -53386,9 +53353,6 @@ msgstr ""
 msgid "To continue using GitLab Enterprise Edition, upload the %{codeOpen}.gitlab-license%{codeClose} file or enter the license key you have received from GitLab Inc."
 msgstr ""
 
-msgid "To continue, please update your password. After you update, you'll be directed to sign in again."
-msgstr ""
-
 msgid "To continue, you need to select the link in the confirmation email we sent to verify your email address. If you didn't get our email, select %{strongStart}Resend confirmation email.%{strongEnd}"
 msgstr ""
 
@@ -54937,12 +54901,6 @@ msgstr ""
 msgid "Update now"
 msgstr ""
 
-msgid "Update password"
-msgstr ""
-
-msgid "Update password for %{current_name}"
-msgstr ""
-
 msgid "Update selected"
 msgstr ""
 
@@ -56227,9 +56185,6 @@ msgstr ""
 msgid "ValueStreamAnalytics|Median time an incident was open on a production environment in the given time period."
 msgstr ""
 
-msgid "ValueStreamAnalytics|Median time between merge request created and merge request merged."
-msgstr ""
-
 msgid "ValueStreamAnalytics|Median time between merge request merge and deployment to a production environment for all MRs deployed in the given time period."
 msgstr ""
 
@@ -56240,6 +56195,9 @@ msgid "ValueStreamAnalytics|Median time from the earliest commit of a linked iss
 msgstr ""
 
 msgid "ValueStreamAnalytics|Merge request analytics"
+msgstr ""
+
+msgid "ValueStreamAnalytics|Monthly user engagement with AI Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique code contributors."
 msgstr ""
 
 msgid "ValueStreamAnalytics|New Value Stream"
@@ -58076,9 +58034,6 @@ msgstr ""
 msgid "WorkItem|Are you sure you want to cancel editing?"
 msgstr ""
 
-msgid "WorkItem|Are you sure you want to close this blocked %{workItemType}?"
-msgstr ""
-
 msgid "WorkItem|Are you sure you want to delete the %{workItemType}? This action cannot be reversed."
 msgstr ""
 
@@ -58114,22 +58069,10 @@ msgstr ""
 msgid "WorkItem|Child removed"
 msgstr ""
 
-msgid "WorkItem|Close %{workItemType}"
-msgstr ""
-
 msgid "WorkItem|Closed"
 msgstr ""
 
-msgid "WorkItem|Closing %{workItemType}"
-msgstr ""
-
 msgid "WorkItem|Coffee"
-msgstr ""
-
-msgid "WorkItem|Comment & close %{workItemType}"
-msgstr ""
-
-msgid "WorkItem|Comment & reopen %{workItemType}"
 msgstr ""
 
 msgid "WorkItem|Comments only"
@@ -58306,12 +58249,6 @@ msgstr ""
 msgid "WorkItem|Remove"
 msgstr ""
 
-msgid "WorkItem|Reopen %{workItemType}"
-msgstr ""
-
-msgid "WorkItem|Reopening %{workItemType}"
-msgstr ""
-
 msgid "WorkItem|Requirements"
 msgstr ""
 
@@ -58447,9 +58384,6 @@ msgstr ""
 msgid "WorkItem|This %{workItemType} is confidential and should only be visible to team members with at least Reporter access"
 msgstr ""
 
-msgid "WorkItem|This %{workItemType} is currently blocked by the following items:"
-msgstr ""
-
 msgid "WorkItem|This work item is not available. It either doesn't exist or you don't have permission to view it."
 msgstr ""
 
@@ -58478,9 +58412,6 @@ msgid "WorkItem|Work item not found"
 msgstr ""
 
 msgid "WorkItem|Work items"
-msgstr ""
-
-msgid "WorkItem|Yes, close %{workItemType}"
 msgstr ""
 
 msgid "WorkItem|You're only seeing %{boldStart}other activity%{boldEnd} in the feed. To add a comment, switch to one of the following options."
@@ -59305,9 +59236,6 @@ msgid "You must provide at least one filter argument for this query"
 msgstr ""
 
 msgid "You must provide your current password in order to change it."
-msgstr ""
-
-msgid "You must purchase more seats for your subscription before these users can be added."
 msgstr ""
 
 msgid "You must save your recovery codes after you first register a two-factor authenticator, so you do not lose access to your account. %{linkStart}See the documentation on managing your WebAuthn device for more information.%{linkEnd}"
@@ -60881,9 +60809,6 @@ msgid "is invalid because there is downstream lock"
 msgstr ""
 
 msgid "is invalid because there is upstream lock"
-msgstr ""
-
-msgid "is linked to an account pending deletion."
 msgstr ""
 
 msgid "is not"
