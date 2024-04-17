@@ -36,6 +36,7 @@ module Gitlab
       gon.recaptcha_api_server_url = ::Recaptcha.configuration.api_server_url
       gon.recaptcha_sitekey      = Gitlab::CurrentSettings.recaptcha_site_key
       gon.gitlab_url             = Gitlab.config.gitlab.url
+      gon.hosts_and_urls         = hosts_and_urls
       gon.organization_http_header_name = ::Organizations::ORGANIZATION_HTTP_HEADER
       gon.revision               = Gitlab.revision
       gon.feature_category       = Gitlab::ApplicationContext.current_context_attribute(:feature_category).presence
@@ -140,6 +141,14 @@ module Gitlab
 
       gon.analytics_url = ENV['GITLAB_ANALYTICS_URL']
       gon.analytics_id = ENV['GITLAB_ANALYTICS_ID']
+    end
+
+    def hosts_and_urls
+      {
+        promo_host: ApplicationHelper.promo_host,
+        forum_url: Gitlab::Saas.community_forum_url,
+        docs_url: Gitlab::Saas.doc_url
+      }
     end
   end
 end
