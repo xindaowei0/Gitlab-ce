@@ -7,7 +7,7 @@ RSpec.shared_examples 'hardware device for 2fa' do |device_type|
   def register_device(device_type, **kwargs)
     case device_type.downcase
     when "webauthn"
-      register_webauthn_device(**kwargs)
+      webauthn_device_registration(**kwargs)
     else
       raise "Unknown device type #{device_type}"
     end
@@ -26,11 +26,16 @@ RSpec.shared_examples 'hardware device for 2fa' do |device_type|
         user.update_attribute(:otp_required_for_login, false)
       end
 
-      it 'does not allow registering a new device' do
+      it 'allows registering a new device' do
         visit profile_account_path
-        click_on 'Enable two-factor authentication'
+        click_on _('Enable two-factor authentication')
 
-        expect(page).to have_button("Set up new device", disabled: true)
+        device = register_device(device_type, password: user.password)
+        expect(page).to have_content("Your #{device_type} device was registered")
+        copy_recovery_codes
+        manage_two_factor_authentication
+
+        expect(page).to have_content(device.name)
       end
     end
 
@@ -40,10 +45,12 @@ RSpec.shared_examples 'hardware device for 2fa' do |device_type|
         manage_two_factor_authentication
         expect(page).to have_content("You've already enabled two-factor authentication using one time password authenticators")
 
-        device = register_device(device_type)
+        device = register_device(device_type, password: user.password)
+        expect(page).to have_content("Your #{device_type} device was registered")
+        copy_recovery_codes
+        manage_two_factor_authentication
 
         expect(page).to have_content(device.name)
-        expect(page).to have_content("Your #{device_type} device was registered")
       end
 
       it 'allows deleting a device' do
@@ -51,8 +58,10 @@ RSpec.shared_examples 'hardware device for 2fa' do |device_type|
         manage_two_factor_authentication
         expect(page).to have_content("You've already enabled two-factor authentication using one time password authenticators")
 
-        first_device = register_device(device_type)
-        second_device = register_device(device_type, name: 'My other device')
+        first_device = register_device(device_type, password: user.password)
+        copy_recovery_codes
+        manage_two_factor_authentication
+        second_device = register_device(device_type, name: 'My other device', password: user.password)
 
         expect(page).to have_content(first_device.name)
         expect(page).to have_content(second_device.name)
@@ -90,7 +99,7 @@ RSpec.shared_examples 'hardware device for 2fa' do |device_type|
     describe 'when a device is registered' do
       before do
         manage_two_factor_authentication
-        register_device(device_type)
+        register_device(device_type, password: user.password)
         gitlab_sign_out
         gitlab_sign_in(user)
       end
