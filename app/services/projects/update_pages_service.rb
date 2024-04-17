@@ -14,7 +14,7 @@ module Projects
     def initialize(project, build)
       @project = project
       @build = build
-      @deployment_update = ::Gitlab::Pages::DeploymentUpdate.new(project, build)
+      @deployment_update = ::Gitlab::Pages::DeploymentValidations.new(project, build)
     end
 
     def execute
