@@ -107,6 +107,11 @@ extend type Query {
   ): LocalFluxResourceStatus
 }
 
+input ResourceTypeParam {
+  resourceType: String
+  connectionParams: JSON
+}
+
 extend type Mutation {
   stopEnvironmentREST(environment: LocalEnvironmentInput): LocalErrors
   deleteEnvironment(environment: LocalEnvironmentInput): LocalErrors
@@ -115,7 +120,7 @@ extend type Mutation {
   reconnectToCluster(
     configuration: LocalConfiguration
     namespace: String
-    resourceType: String
+    resourceTypeParam: ResourceTypeParam
   ): LocalErrors
   setEnvironmentToDelete(environment: LocalEnvironmentInput): LocalErrors
   setEnvironmentToRollback(environment: LocalEnvironmentInput): LocalErrors
