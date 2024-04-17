@@ -14,6 +14,7 @@ import { formatDate, getTimeago } from '~/lib/utils/datetime_utility';
 import { toNounSeriesText } from '~/lib/utils/grammar';
 import { cleanLeadingSeparator } from '~/lib/utils/url_utility';
 import { CI_RESOURCE_DETAILS_PAGE_NAME } from '../../router/constants';
+import { VERIFICATION_LEVEL_UNVERIFIED } from '../../constants';
 import CiVerificationBadge from '../shared/ci_verification_badge.vue';
 
 export default {
@@ -83,7 +84,7 @@ export default {
       return Boolean(this.latestVersion?.createdAt);
     },
     isVerified() {
-      return this.resource?.verificationLevel !== 'UNVERIFIED';
+      return this.resource?.verificationLevel !== VERIFICATION_LEVEL_UNVERIFIED;
     },
     latestVersion() {
       return this.resource?.versions?.nodes[0] || [];
