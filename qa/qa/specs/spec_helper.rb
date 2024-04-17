@@ -5,6 +5,7 @@ require 'factory_bot'
 
 require_relative '../../qa'
 
+# This is a test comment
 QA::Specs::QaDeprecationToolkitEnv.configure!
 
 Knapsack::Adapters::RSpecAdapter.bind if QA::Runtime::Env.knapsack?
