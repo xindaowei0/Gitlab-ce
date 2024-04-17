@@ -1,25 +1,17 @@
 <script>
-import { GlButton, GlTooltipDirective } from '@gitlab/ui';
-import { __ } from '~/locale';
+import { GlButton, GlIcon } from '@gitlab/ui';
 import Tracking from '~/tracking';
 
 export default {
   components: {
     GlButton,
-  },
-  directives: {
-    GlTooltip: GlTooltipDirective,
+    GlIcon,
   },
   mixins: [Tracking.mixin()],
   props: {
     isNewListShowing: {
       type: Boolean,
       required: true,
-    },
-  },
-  computed: {
-    tooltip() {
-      return this.isNewListShowing ? __('The list creation wizard is already open') : '';
     },
   },
   methods: {
@@ -32,14 +24,13 @@ export default {
 </script>
 
 <template>
-  <div
-    v-gl-tooltip="tooltip"
-    :tabindex="isNewListShowing ? '0' : undefined"
-    class="gl-ml-3 gl-display-flex gl-align-items-center"
+  <gl-button
+    v-show="!isNewListShowing"
     data-testid="boards-create-list"
+    variant="default"
+    @click="handleClick"
   >
-    <gl-button :disabled="isNewListShowing" variant="confirm" @click="handleClick"
-      >{{ __('Create list') }}
-    </gl-button>
-  </div>
+    <gl-icon name="plus" :size="16" />
+    {{ __('New list') }}
+  </gl-button>
 </template>

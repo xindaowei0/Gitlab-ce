@@ -15127,9 +15127,6 @@ msgstr ""
 msgid "Create label"
 msgstr ""
 
-msgid "Create list"
-msgstr ""
-
 msgid "Create lists from labels. Issues with that label appear in that list."
 msgstr ""
 
@@ -51653,9 +51650,6 @@ msgid "The license was successfully uploaded and will be active from %{starts_at
 msgstr ""
 
 msgid "The license you uploaded is invalid. If the issue persists, contact support at %{link}."
-msgstr ""
-
-msgid "The list creation wizard is already open"
 msgstr ""
 
 msgid "The map can not be displayed because there was an error loading the GeoJSON file."
