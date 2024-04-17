@@ -119,19 +119,18 @@ export default {
 </script>
 
 <template>
-  <div class="gl-text-gray-600">
-    <div v-if="isBasicSearch" data-testid="basic">&nbsp;</div>
-    <div v-else-if="isEnabled" :data-testid="`${searchTypeTestId}-enabled`">
+  <div v-if="isEnabled" class="gl-text-gray-600 gl-display-inline-block">
+    <div v-if="isEnabled" :data-testid="`${searchTypeTestId}-enabled`">
       <gl-sprintf :message="enabledMessage">
         <template #link="{ content }">
-          <gl-link :href="helpUrl" target="_blank" data-testid="docs-link">{{ content }} </gl-link>
+          <gl-link :href="helpUrl" target="_blank" data-testid="docs-link">{{ content }}</gl-link>
         </template>
       </gl-sprintf>
     </div>
     <div v-else :data-testid="`${searchTypeTestId}-disabled`">
       <gl-sprintf :message="disabledMessage">
         <template #link="{ content }">
-          <gl-link :href="helpUrl" target="_blank" data-testid="docs-link">{{ content }} </gl-link>
+          <gl-link :href="helpUrl" target="_blank" data-testid="docs-link">{{ content }}</gl-link>
         </template>
         <template #ref_elem>
           <code v-gl-tooltip :title="query.repository_ref">{{ query.repository_ref }}</code>
