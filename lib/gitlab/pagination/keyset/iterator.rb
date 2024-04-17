@@ -24,7 +24,7 @@ module Gitlab
 
             yield relation
 
-            last_record = relation.last
+            last_record = relation.offset(of - 1).take
             break unless last_record
 
             @cursor = order.cursor_attributes_for_node(last_record)
