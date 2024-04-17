@@ -1,6 +1,14 @@
 <script>
 import { GlModal, GlSprintf, GlButton } from '@gitlab/ui';
 import { uniqueId } from 'lodash';
+import * as Sentry from '~/sentry/sentry_browser_wrapper';
+import axios from '~/lib/utils/axios_utils';
+import { createAlert } from '~/alert';
+import { __ } from '~/locale';
+import eventHub, {
+  EVENT_OPEN_DELETE_LABEL_MODAL,
+  EVENT_DELETE_LABEL_MODAL_SUCCESS,
+} from '../event_hub';
 
 export default {
   components: {
@@ -9,13 +17,14 @@ export default {
     GlButton,
   },
   props: {
-    selector: {
-      type: String,
-      required: true,
+    remoteDestroy: {
+      type: Boolean,
+      required: false,
     },
   },
   data() {
     return {
+      labelId: '',
       labelName: '',
       subjectName: '',
       destroyPath: '',
@@ -23,17 +32,16 @@ export default {
     };
   },
   mounted() {
-    document.querySelectorAll(this.selector).forEach((button) => {
-      button.addEventListener('click', (e) => {
-        e.preventDefault();
-
-        const { labelName, subjectName, destroyPath } = button.dataset;
+    eventHub.$on(
+      EVENT_OPEN_DELETE_LABEL_MODAL,
+      ({ labelId, labelName, subjectName, destroyPath }) => {
+        this.labelId = labelId;
         this.labelName = labelName;
         this.subjectName = subjectName;
         this.destroyPath = destroyPath;
         this.openModal();
-      });
-    });
+      },
+    );
   },
   methods: {
     openModal() {
@@ -41,6 +49,25 @@ export default {
     },
     closeModal() {
       this.$refs.modal.hide();
+    },
+    deleteThroughAjax(event) {
+      event.preventDefault();
+      event.stopPropagation();
+
+      axios
+        .delete(`${this.destroyPath}.js`)
+        .then(() => {
+          eventHub.$emit(EVENT_DELETE_LABEL_MODAL_SUCCESS, this.labelId);
+        })
+        .catch((e) => {
+          Sentry.captureException(e);
+          createAlert({
+            message: __('Failed to delete label'),
+          });
+        })
+        .finally(() => {
+          this.closeModal();
+        });
     },
   },
 };
@@ -76,9 +103,15 @@ export default {
     </gl-sprintf>
     <template #modal-footer>
       <gl-button category="secondary" @click="closeModal">{{ __('Cancel') }}</gl-button>
-      <gl-button category="primary" variant="danger" :href="destroyPath" data-method="delete">{{
-        __('Delete label')
-      }}</gl-button>
+      <gl-button
+        category="primary"
+        variant="danger"
+        :href="destroyPath"
+        data-method="delete"
+        data-testid="delete-button"
+        v-on="remoteDestroy ? { click: deleteThroughAjax } : {}"
+        >{{ __('Delete label') }}</gl-button
+      >
     </template>
   </gl-modal>
 </template>
