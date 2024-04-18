@@ -212,7 +212,9 @@ module ApplicationWorker
     end
 
     def route_sidekiq_job
-      return yield unless Gitlab::SidekiqSharding::Router.enabled?
+      unless Gitlab::SidekiqSharding::Router.enabled?
+        return Gitlab::SidekiqSharding::Validator.allow_unrouted_sidekiq_calls { yield }
+      end
 
       redis_name, shard_redis_pool = Gitlab::SidekiqSharding::Router.get_shard_instance(get_sidekiq_options['store'])
 
