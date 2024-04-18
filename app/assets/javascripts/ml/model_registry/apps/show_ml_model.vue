@@ -70,6 +70,7 @@ export default {
   provide() {
     return {
       mlflowTrackingUrl: this.mlflowTrackingUrl,
+      projectPath: this.projectPath,
     };
   },
   props: {
