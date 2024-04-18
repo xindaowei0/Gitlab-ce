@@ -14,6 +14,7 @@ import {
 import AutoDevOpsAlert from './auto_dev_ops_alert.vue';
 import AutoDevOpsEnabledAlert from './auto_dev_ops_enabled_alert.vue';
 import FeatureCard from './feature_card.vue';
+import PreReceiveSecretDetectionFeatureCard from './pre_receive_secret_detection_feature_card.vue';
 import TrainingProviderList from './training_provider_list.vue';
 
 export default {
@@ -22,6 +23,7 @@ export default {
     AutoDevOpsAlert,
     AutoDevOpsEnabledAlert,
     FeatureCard,
+    PreReceiveSecretDetectionFeatureCard,
     GlAlert,
     GlLink,
     GlSprintf,
@@ -95,6 +97,12 @@ export default {
     },
   },
   methods: {
+    getComponentName(feature) {
+      if (feature.type === 'pre_receive_secret_detection') {
+        return 'pre-receive-secret-detection-feature-card';
+      }
+      return 'feature-card';
+    },
     dismissAutoDevopsEnabledAlert() {
       const dismissedProjects = new Set(this.autoDevopsEnabledAlertDismissedProjects);
       dismissedProjects.add(this.projectFullPath);
@@ -192,7 +200,8 @@ export default {
           </template>
 
           <template #features>
-            <feature-card
+            <component
+              :is="getComponentName(feature)"
               v-for="feature in augmentedSecurityFeatures"
               :id="feature.anchor"
               :key="feature.type"
