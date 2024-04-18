@@ -265,7 +265,7 @@ RSpec.describe Issues::CloseService, feature_category: :team_planning do
 
       it 'verifies the number of queries' do
         recorded = ActiveRecord::QueryRecorder.new { close_issue }
-        expected_queries = 30
+        expected_queries = 31
 
         expect(recorded.count).to be <= expected_queries
         expect(recorded.cached_count).to eq(0)
@@ -307,7 +307,7 @@ RSpec.describe Issues::CloseService, feature_category: :team_planning do
 
       context 'when closing the issue fails' do
         it 'does not assign a closed_by value for the issue' do
-          allow(issue).to receive(:close).and_return(false)
+          allow(issue).to receive(:close!).and_return(false)
 
           close_issue
 

@@ -5,7 +5,7 @@ module Issues
     def execute(issue, skip_authorization: false)
       return issue unless can_reopen?(issue, skip_authorization: skip_authorization)
 
-      if issue.reopen
+      if reopen_issue(issue)
         event_service.reopen_issue(issue, current_user)
 
         if current_user.project_bot?
@@ -27,6 +27,11 @@ module Issues
     end
 
     private
+
+    # overriden in EE
+    def reopen_issue(issue)
+      issue.reopen
+    end
 
     def can_reopen?(issue, skip_authorization: false)
       skip_authorization || can?(current_user, :reopen_issue, issue)

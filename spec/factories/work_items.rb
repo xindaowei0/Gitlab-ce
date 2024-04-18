@@ -70,10 +70,6 @@ FactoryBot.define do
       association :work_item_type, :default, :key_result
     end
 
-    trait :epic do
-      association :work_item_type, :default, :epic
-    end
-
     trait :ticket do
       association :work_item_type, :default, :ticket
     end
