@@ -207,6 +207,7 @@ const pageEntrypointsPlugin = {
 export default defineConfig({
   cacheDir: path.resolve(__dirname, 'tmp/cache/vite'),
   resolve: {
+    mainFields: ['vueSource', 'browser', 'module', 'jsnext:main', 'jsnext'],
     alias: [
       ...aliasArr,
       ...(IS_EE ? [] : EE_ALIAS_FALLBACK),

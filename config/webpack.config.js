@@ -206,26 +206,6 @@ const vueLoaderOptions = {
   ].join('|'),
 };
 
-let shouldExcludeFromCompliling = (modulePath) =>
-  /node_modules|vendor[\\/]assets/.test(modulePath) && !/\.vue\.js/.test(modulePath);
-// We explicitly set VUE_VERSION
-// Use @gitlab-ui from source to allow us to dig differences
-// between Vue.js 2 and Vue.js 3 while using built gitlab-ui by default
-if (EXPLICIT_VUE_VERSION) {
-  Object.assign(alias, {
-    '@gitlab/ui/dist/tokens/js': path.join(ROOT_PATH, 'node_modules/@gitlab/ui/dist/tokens/js'),
-    '@gitlab/ui/dist': '@gitlab/ui/src',
-    '@gitlab/ui': '@gitlab/ui/src',
-  });
-
-  const originalShouldExcludeFromCompliling = shouldExcludeFromCompliling;
-
-  shouldExcludeFromCompliling = (modulePath) =>
-    originalShouldExcludeFromCompliling(modulePath) &&
-    !/node_modules[\\/]@gitlab[\\/]ui/.test(modulePath) &&
-    !/node_modules[\\/]bootstrap-vue[\\/]src[\\/]vue\.js/.test(modulePath);
-}
-
 if (USE_VUE3) {
   Object.assign(alias, {
     // ensure we always use the same type of module for Vue
@@ -286,6 +266,7 @@ module.exports = {
   },
 
   resolve: {
+    mainFields: ['vueSource', 'browser', 'module', 'main'],
     extensions: ['.js'],
     alias,
   },
@@ -338,6 +319,22 @@ module.exports = {
         loader: 'babel-loader',
       },
       {
+        test: /@gitlab\/ui.+\.js/,
+        include: /node_modules/,
+        loader: 'babel-loader',
+        options: {
+          ...defaultJsOptions,
+        },
+      },
+      {
+        test: /bootstrap-vue/,
+        include: /node_modules/,
+        loader: 'babel-loader',
+        options: {
+          ...defaultJsOptions,
+        },
+      },
+      {
         test: /swagger-ui-dist\/.*\.js?$/,
         include: /node_modules/,
         loader: 'babel-loader',
@@ -360,7 +357,8 @@ module.exports = {
       },
       {
         test: /\.(js|cjs)$/,
-        exclude: shouldExcludeFromCompliling,
+        exclude: (modulePath) =>
+          /node_modules|vendor[\\/]assets/.test(modulePath) && !/\.vue\.js/.test(modulePath),
         use: [
           {
             loader: 'thread-loader',
