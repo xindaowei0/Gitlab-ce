@@ -30632,6 +30632,9 @@ msgstr ""
 msgid "Loading…"
 msgstr ""
 
+msgid "Local"
+msgstr ""
+
 msgid "Localization"
 msgstr ""
 
@@ -42427,6 +42430,9 @@ msgstr ""
 msgid "Remind later"
 msgstr ""
 
+msgid "Remote"
+msgstr ""
+
 msgid "Remote object has no absolute path."
 msgstr ""
 
@@ -51472,6 +51478,9 @@ msgid "The current user is not authorized to manage the pipeline trigger token"
 msgstr ""
 
 msgid "The current user is not authorized to set pipeline schedule variables"
+msgstr ""
+
+msgid "The current user is not authorized to update the page settings"
 msgstr ""
 
 msgid "The current user is not authorized to update the pipeline schedule"
