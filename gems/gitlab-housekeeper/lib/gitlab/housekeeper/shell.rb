@@ -31,11 +31,12 @@ module Gitlab
       def self.rubocop_autocorrect(files)
         # Stop revealing RuboCop TODOs so RuboCop is only fixing material offenses.
         env = { 'REVEAL_RUBOCOP_TODO' => nil }
-        cmd = ['rubocop', '--autocorrect', '--force-exclusion']
+        cmd = ['bundle', 'exec', 'rubocop', '--autocorrect', '--force-exclusion']
 
         ::Gitlab::Housekeeper::Shell.execute(*cmd, *files, env: env)
         true
-      rescue ::Gitlab::Housekeeper::Shell::Error
+      rescue ::Gitlab::Housekeeper::Shell::Error => ex
+        puts ex.message
         false
       end
     end
