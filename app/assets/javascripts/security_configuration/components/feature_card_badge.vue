@@ -32,7 +32,7 @@ export default {
       {{ badge.tooltipText }}
     </gl-tooltip>
     <span ref="badge">
-      <gl-badge size="sm" :href="badgeHref" :variant="badge.variant">
+      <gl-badge size="sm" class="gl-cursor-pointer" :href="badgeHref" :variant="badge.variant">
         {{ badge.text }}
       </gl-badge>
     </span>
