@@ -10,16 +10,12 @@ RSpec.describe Gitlab::ImportExport::FastHashSerializer, :with_license, feature_
   # all items are properly serialized while traversing the simple hash.
   subject { Gitlab::Json.parse(Gitlab::Json.generate(described_class.new(project, tree).execute)) }
 
-  let_it_be(:user) { create(:user) }
   let_it_be(:project) { setup_project }
+  let_it_be(:user) { create(:user, maintainer_of: user) }
 
   let(:shared) { project.import_export_shared }
   let(:reader) { Gitlab::ImportExport::Reader.new(shared: shared) }
   let(:tree) { reader.project_tree }
-
-  before_all do
-    project.add_maintainer(user)
-  end
 
   before do
     allow_any_instance_of(MergeRequest).to receive(:source_branch_sha).and_return('ABCD')
