@@ -88,6 +88,7 @@ This feature is only compatible with the [product analytics](../product_analytic
 You can use the dashboard designer to:
 
 - [Create custom visualizations](#create-a-custom-visualization).
+- [Generate custom visualizations with GitLab Duo](#generate-a-custom-visualization-with-gitlab-duo).
 - Explore available data.
 
 ## View project dashboards
@@ -288,6 +289,40 @@ To create a custom visualization:
 1. In the **What metric do you want to visualize?** section, select the metric you want to query.
 1. Optional. To refine your query, select a dimension.
 1. Select **Save**.
+
+After you saved a visualization, you can add it to a new or existing custom dashboard in the same project.
+
+### Generate a custom visualization with GitLab Duo
+
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab.com
+**Status:** Experiment
+
+> - Introduced in GitLab 16.11 as an [Experiment](../../policy/experiment-beta-support.md#experiment) feature [with a flag](../../administration/feature_flags.md) named `generate_cube_query`. Disabled by default.
+
+To use this feature:
+
+- The parent group of the project must:
+  - Enable the [experiment and beta features setting](../group/manage.md#enable-experiment-and-beta-features).
+
+To generate a custom visualization with GitLab Duo using a natural language query:
+
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Analyze > Analytics dashboards**.
+1. Select **Visualization designer**.
+1. In the **Visualization title** field, enter the name of your visualization.
+1. From the **Visualization type** dropdown list, select a visualization type.
+1. In the **Generate with GitLab Duo** section, enter your prompt.
+1. Select **Generate with GitLab Duo**.
+1. Select **Save**.
+
+Example prompts:
+
+- _Daily sessions_
+- _Number of unique users, grouped weekly_
+- _Which are the most popular pages?_
+- _How many unique users does each browser have?_
 
 After you saved a visualization, you can add it to a new or existing custom dashboard in the same project.
 
