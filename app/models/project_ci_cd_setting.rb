@@ -7,6 +7,13 @@ class ProjectCiCdSetting < ApplicationRecord
 
   DEFAULT_GIT_DEPTH = 20
 
+  enum pipeline_variables_minimum_override_role: {
+    developer: Gitlab::Access::DEVELOPER,
+    maintainer: Gitlab::Access::MAINTAINER,
+    owner: Gitlab::Access::OWNER,
+    none: Gitlab::Access::NO_ACCESS
+  }, _suffix: true
+
   before_create :set_default_git_depth
 
   validates :default_git_depth,
@@ -26,6 +33,27 @@ class ProjectCiCdSetting < ApplicationRecord
   def keep_latest_artifacts_available?
     # The project level feature can only be enabled when the feature is enabled instance wide
     Gitlab::CurrentSettings.current_application_settings.keep_latest_artifact? && keep_latest_artifact?
+  end
+
+  def pipeline_variables_minimum_override_role
+    return self[:pipeline_variables_minimum_override_role] if self[:pipeline_variables_minimum_override_role]
+
+    restrict_user_defined_variables? ? :maintainer : :developer
+  end
+
+  def restrict_user_defined_variables=(value)
+    self.pipeline_variables_minimum_override_role = value ? :maintainer : :developer
+    super(value)
+  end
+
+  def allow_user_variables_by_access_level?(access_level)
+    return !restrict_user_defined_variables? unless self[:pipeline_variables_minimum_override_role]
+
+    project_minimum_access_level = pipeline_variables_minimum_override_role_for_database
+
+    return false if project_minimum_access_level == Gitlab::Access::NO_ACCESS
+
+    access_level >= project_minimum_access_level
   end
 
   private

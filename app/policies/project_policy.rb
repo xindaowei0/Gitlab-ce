@@ -233,7 +233,11 @@ class ProjectPolicy < BasePolicy
   end
 
   condition(:user_defined_variables_allowed) do
-    !@subject.restrict_user_defined_variables?
+    if ::Feature.enabled?(:allow_user_variables_by_minimum_role, @subject)
+      @subject.allow_user_variables_by_access_level?(team_access_level)
+    else
+      !@subject.restrict_user_defined_variables? || team_access_level >= Gitlab::Access::MAINTAINER
+    end
   end
 
   with_scope :subject
@@ -928,7 +932,7 @@ class ProjectPolicy < BasePolicy
     prevent :manage_resource_access_tokens
   end
 
-  rule { user_defined_variables_allowed | can?(:maintainer_access) }.policy do
+  rule { user_defined_variables_allowed }.policy do
     enable :set_pipeline_variables
   end
 
