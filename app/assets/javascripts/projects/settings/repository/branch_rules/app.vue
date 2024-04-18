@@ -59,8 +59,20 @@ export default {
     };
   },
   computed: {
-    addRuleItems() {
-      return [{ text: this.$options.i18n.branchName, action: () => this.openCreateRuleModal() }];
+    getAddRuleItems() {
+      const items = [
+        { text: this.$options.i18n.branchName, action: () => this.openCreateRuleModal() },
+      ];
+
+      [this.$options.i18n.allBranches, this.$options.i18n.allProtectedBranches].forEach(
+        (branch) => {
+          if (!this.hasPredefinedBranchRule(branch)) {
+            items.push(this.createPredefinedBrachRulesItem(branch));
+          }
+        },
+      );
+
+      return items;
     },
     createRuleItems() {
       return this.isWildcardAvailable ? [this.wildcardItem] : this.filteredOpenBranches;
@@ -97,6 +109,18 @@ export default {
     },
   },
   methods: {
+    createPredefinedBrachRulesItem(branchRuleName) {
+      return {
+        text: branchRuleName,
+        action: () => this.redirectToEdit(branchRuleName),
+      };
+    },
+    redirectToEdit(branch) {
+      window.location.assign(`${this.branchRulesPath}?branch=${encodeURIComponent(branch)}`);
+    },
+    hasPredefinedBranchRule(branchName) {
+      return Boolean(this.branchRules.filter((rule) => rule.name === branchName).length);
+    },
     showProtectedBranches() {
       // Protected branches section is on the same page as the branch rules section.
       expandSection(this.$options.protectedBranchesAnchor);
@@ -149,9 +173,8 @@ export default {
       <gl-disclosure-dropdown
         v-if="glFeatures.editBranchRules"
         :toggle-text="$options.i18n.addBranchRule"
-        :items="addRuleItems"
+        :items="getAddRuleItems"
         size="small"
-        no-caret
       />
       <gl-button
         v-else
