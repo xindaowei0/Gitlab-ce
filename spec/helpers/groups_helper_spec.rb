@@ -477,7 +477,9 @@ RSpec.describe GroupsHelper, feature_category: :groups_and_projects do
           import_existing_group_path: '/groups/new#import-group-pane',
           parent_group_name: name,
           parent_group_url: group_url(group),
-          is_saas: 'false'
+          is_saas: 'false',
+          identity_verification_required: 'false',
+          identity_verification_path: '#'
         })
       end
     end
@@ -488,7 +490,9 @@ RSpec.describe GroupsHelper, feature_category: :groups_and_projects do
           import_existing_group_path: '/groups/new#import-group-pane',
           parent_group_name: nil,
           parent_group_url: nil,
-          is_saas: 'false'
+          is_saas: 'false',
+          identity_verification_required: 'false',
+          identity_verification_path: '#'
         })
       end
     end

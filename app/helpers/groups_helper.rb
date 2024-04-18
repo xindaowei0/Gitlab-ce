@@ -177,7 +177,9 @@ module GroupsHelper
       parent_group_url: group.parent && group_url(group.parent),
       parent_group_name: group.parent&.name,
       import_existing_group_path: new_group_path(parent_id: group.parent_id, anchor: 'import-group-pane'),
-      is_saas: Gitlab.com?.to_s
+      is_saas: Gitlab.com?.to_s,
+      identity_verification_required: false.to_s,
+      identity_verification_path: '#'
     }
   end
 
