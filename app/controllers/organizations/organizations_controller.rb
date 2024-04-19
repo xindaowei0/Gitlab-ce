@@ -6,6 +6,7 @@ module Organizations
     include FiltersEvents
 
     DEFAULT_RESOURCE_LIMIT = 1000
+    ACTIVITY_EVENT_LIMIT = 20
 
     feature_category :cell
 
@@ -32,9 +33,15 @@ module Organizations
         format.html
         format.json do
           load_events
+          # load_events queries for limit + 1
+          has_next_page = @events.length > ACTIVITY_EVENT_LIMIT
+          @events.pop if has_next_page
+
           @events = @events.select { |event| event.visible_to_user?(current_user) }
 
-          render json: ::Profile::EventSerializer.new(current_user: current_user).represent(@events)
+          render json: \
+            { events: ::Profile::EventSerializer.new(current_user: current_user).represent(@events), \
+              has_next_page: has_next_page }
         end
       end
     end
@@ -52,6 +59,7 @@ module Organizations
         organization.projects.limit(DEFAULT_RESOURCE_LIMIT).sorted_by_activity,
         offset: params[:offset].to_i,
         filter: event_filter,
+        limit: ACTIVITY_EVENT_LIMIT + 1,
         groups: organization.groups.limit(DEFAULT_RESOURCE_LIMIT)
       ).to_a.map(&:present)
 
