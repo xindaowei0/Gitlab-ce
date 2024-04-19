@@ -9,7 +9,6 @@ RSpec.describe 'Work item', :js, feature_category: :team_planning do
 
   include ListboxHelpers
 
-  let_it_be_with_reload(:user) { create(:user) }
   let_it_be_with_reload(:user2) { create(:user, name: 'John') }
 
   let_it_be(:project) { create(:project, :public) }
@@ -22,11 +21,16 @@ RSpec.describe 'Work item', :js, feature_category: :team_planning do
   let(:work_items_path) { project_work_item_path(project, work_item.iid) }
   let_it_be(:label) { create(:label, project: work_item.project, title: "testing-label") }
 
+  let_it_be(:owner) { project.owner }
+  let_it_be(:developer) { create(:user).tap { |u| project.add_developer(u) } }
+  let_it_be(:guest) { create(:user).tap { |u| project.add_guest(u) } }
+
   context 'for signed in user' do
+    let(:user) { developer }
+
     before do
       stub_feature_flags(notifications_todos_buttons: false)
       stub_const("AutocompleteSources::ExpiresIn::AUTOCOMPLETE_EXPIRES_IN", 0)
-      project.add_developer(user)
       sign_in(user)
       visit work_items_path
     end
@@ -91,6 +95,8 @@ RSpec.describe 'Work item', :js, feature_category: :team_planning do
   end
 
   context 'for signed in owner' do
+    let(:user) { owner }
+
     before do
       project.add_owner(user)
       sign_in(user)
@@ -101,8 +107,9 @@ RSpec.describe 'Work item', :js, feature_category: :team_planning do
   end
 
   context 'for guest users' do
+    let(:user) { guest }
+
     before do
-      project.add_guest(user)
       sign_in(user)
       visit work_items_path
     end
@@ -111,9 +118,9 @@ RSpec.describe 'Work item', :js, feature_category: :team_planning do
   end
 
   context 'when item is a task' do
-    before do
-      project.add_developer(user)
+    let(:user) { developer }
 
+    before do
       sign_in(user)
 
       visit project_work_item_path(project, task.iid)

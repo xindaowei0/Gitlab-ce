@@ -150,6 +150,7 @@ RSpec.shared_examples 'work items comments' do |type|
 end
 
 RSpec.shared_examples 'work items assignees' do
+  let_it_be(:assignee) { create(:user).tap { |u| project.add_developer(u) } }
   let(:work_item_assignees_selector) { '[data-testid="work-item-assignees-with-edit"]' }
 
   it 'successfully assigns the current user by searching',
@@ -157,18 +158,18 @@ RSpec.shared_examples 'work items assignees' do
     # The button is only when the mouse is over the input
     find_and_click_edit(work_item_assignees_selector)
 
-    select_listbox_item(user.username)
+    select_listbox_item(assignee.username)
 
     find("body").click
     wait_for_all_requests
 
-    expect(work_item.assignees).to include(user)
+    expect(work_item.assignees).to include(assignee)
   end
 
   it 'successfully removes all users on clear all button click' do
     find_and_click_edit(work_item_assignees_selector)
 
-    select_listbox_item(user.username)
+    select_listbox_item(assignee.username)
 
     find("body").click
     wait_for_requests
@@ -178,7 +179,7 @@ RSpec.shared_examples 'work items assignees' do
     find_and_click_clear(work_item_assignees_selector)
     wait_for_all_requests
 
-    expect(work_item.assignees).not_to include(user)
+    expect(work_item.assignees).not_to include(assignee)
   end
 
   it 'updates the assignee in real-time' do
@@ -186,7 +187,7 @@ RSpec.shared_examples 'work items assignees' do
 
     using_session :other_session do
       visit work_items_path
-      expect(work_item.reload.assignees).not_to include(user)
+      expect(work_item.reload.assignees).not_to include(assignee)
     end
 
     click_button 'assign yourself'
