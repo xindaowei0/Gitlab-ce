@@ -9,6 +9,7 @@ module Ci
     self.table_name = :p_ci_build_names
     self.primary_key = :build_id
 
+    query_constraints :id, :partition_id
     partitionable scope: :build, partitioned: true
 
     # rubocop:disable Rails/InverseOf -- Will be added once association on build is added
