@@ -15517,6 +15517,12 @@ msgstr ""
 msgid "Created on:"
 msgstr ""
 
+msgid "Creates a LLM-generated review"
+msgstr ""
+
+msgid "Creates a LLM-generated review."
+msgstr ""
+
 msgid "Creates a branch and a merge request to resolve this issue."
 msgstr ""
 
@@ -30659,6 +30665,9 @@ msgstr ""
 msgid "Loading…"
 msgstr ""
 
+msgid "Local"
+msgstr ""
+
 msgid "Localization"
 msgstr ""
 
@@ -42454,6 +42463,9 @@ msgstr ""
 msgid "Remind later"
 msgstr ""
 
+msgid "Remote"
+msgstr ""
+
 msgid "Remote object has no absolute path."
 msgstr ""
 
@@ -43253,6 +43265,9 @@ msgid "Request data is too large"
 msgstr ""
 
 msgid "Request details"
+msgstr ""
+
+msgid "Request for review queued."
 msgstr ""
 
 msgid "Request review from"
