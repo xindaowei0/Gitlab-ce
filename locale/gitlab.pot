@@ -2158,7 +2158,7 @@ msgstr ""
 msgid "AI|How was the AI content?"
 msgstr ""
 
-msgid "AI|I don't see how I can help. Please give better instructions!"
+msgid "AI|I am unable to find the answer to your question. Please leave feedback so that I can improve."
 msgstr ""
 
 msgid "AI|Populate issue description"
@@ -51411,6 +51411,9 @@ msgstr ""
 msgid "The URLs for connecting to Elasticsearch. For clustering, add the URLs separated by commas."
 msgstr ""
 
+msgid "The XML file must be less than %{max_size} MB."
+msgstr ""
+
 msgid "The `/merge` quick action requires the SHA of the head of the branch."
 msgstr ""
 
@@ -58336,6 +58339,9 @@ msgstr ""
 msgid "WorkItem|Mint green"
 msgstr ""
 
+msgid "WorkItem|More actions"
+msgstr ""
+
 msgid "WorkItem|Must be a valid hex code"
 msgstr ""
 
@@ -58577,6 +58583,9 @@ msgid "WorkItem|Undo"
 msgstr ""
 
 msgid "WorkItem|View current version"
+msgstr ""
+
+msgid "WorkItem|View on a roadmap"
 msgstr ""
 
 msgid "WorkItem|Work item"
