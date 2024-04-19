@@ -27,6 +27,10 @@ module Issuable
       def has_permission?(permission)
         can?(current_user, permission, issuable)
       end
+
+      def raise_error(message)
+        raise ::ArgumentError, message
+      end
     end
   end
 end

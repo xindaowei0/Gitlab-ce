@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe WorkItems::Callbacks::TimeTracking, feature_category: :team_planning do
+RSpec.describe Issuable::Callbacks::TimeTracking, feature_category: :team_planning do
   let_it_be(:group) { create(:group) }
   let_it_be(:project) { create(:project, :private, group: group) }
   let_it_be(:reporter) do
@@ -39,7 +39,7 @@ RSpec.describe WorkItems::Callbacks::TimeTracking, feature_category: :team_plann
 
   describe '#after_initialize' do
     shared_examples 'raises a WidgetError' do
-      it { expect { subject }.to raise_error(::WorkItems::Widgets::BaseService::WidgetError, message) }
+      it { expect { subject }.to raise_error(::ArgumentError, message) }
     end
 
     shared_examples 'sets work item time tracking data' do
