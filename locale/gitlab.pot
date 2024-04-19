@@ -5104,6 +5104,9 @@ msgstr ""
 msgid "All threads resolved!"
 msgstr ""
 
+msgid "All users"
+msgstr ""
+
 msgid "All users in this group must set up two-factor authentication"
 msgstr ""
 
@@ -9614,6 +9617,9 @@ msgid "BulkImport|Source group"
 msgstr ""
 
 msgid "BulkImport|Template / File-based import / Direct transfer"
+msgstr ""
+
+msgid "BulkImport|This %{importable} was imported from another instance."
 msgstr ""
 
 msgid "BulkImport|Unsupported GitLab version. Minimum supported version is '%{version}'."
@@ -15509,6 +15515,9 @@ msgid "Created on:"
 msgstr ""
 
 msgid "Creates a branch and a merge request to resolve this issue."
+msgstr ""
+
+msgid "Creates a reminder ToDo after the specified time period."
 msgstr ""
 
 msgid "Creates a summary of all comments"
@@ -26575,6 +26584,9 @@ msgid "ImportProjects|To import collaborators, you must use a classic personal a
 msgstr ""
 
 msgid "ImportProjects|Update of imported projects with realtime changes failed"
+msgstr ""
+
+msgid "Imported"
 msgstr ""
 
 msgid "Imported relation must be one of %{relations}"
@@ -42436,6 +42448,9 @@ msgstr ""
 msgid "Remind later"
 msgstr ""
 
+msgid "Reminder set."
+msgstr ""
+
 msgid "Remote object has no absolute path."
 msgstr ""
 
@@ -47958,6 +47973,9 @@ msgid "Session|There was a error loading the user verification challenge. Refres
 msgstr ""
 
 msgid "Set %{epic_ref} as the parent epic."
+msgstr ""
+
+msgid "Set ToDo Reminder"
 msgstr ""
 
 msgid "Set a default description template to be used for new issues. %{link_start}What are description templates?%{link_end}"
