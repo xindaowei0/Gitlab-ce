@@ -14,16 +14,15 @@ RSpec.describe WorkItems::Callbacks::Assignees, :freeze_time, feature_category: 
   let(:current_user) { reporter }
   let(:params) { { assignee_ids: [new_assignee.id] } }
 
-  describe '#before_update' do
+  describe '#after_initialize' do
     let(:service) { described_class.new(issuable: work_item, current_user: current_user, params: params) }
 
-    subject(:before_update_callback) { service.before_update }
+    subject(:after_initialize_callback) { service.after_initialize }
 
-    it 'updates the assignees and sets updated_at to the current time' do
-      before_update_callback
+    it 'updates the assignees' do
+      after_initialize_callback
 
       expect(work_item.assignee_ids).to contain_exactly(new_assignee.id)
-      expect(work_item.updated_at).to be_like_time(Time.current)
     end
 
     context 'when passing an empty array' do
@@ -34,10 +33,9 @@ RSpec.describe WorkItems::Callbacks::Assignees, :freeze_time, feature_category: 
       end
 
       it 'removes existing assignees' do
-        before_update_callback
+        after_initialize_callback
 
         expect(work_item.assignee_ids).to be_empty
-        expect(work_item.updated_at).to be_like_time(Time.current)
       end
     end
 
@@ -45,10 +43,9 @@ RSpec.describe WorkItems::Callbacks::Assignees, :freeze_time, feature_category: 
       let(:current_user) { create(:user) }
 
       it 'does not update the assignees' do
-        before_update_callback
+        after_initialize_callback
 
         expect(work_item.assignee_ids).to be_empty
-        expect(work_item.updated_at).to be_like_time(1.day.ago)
       end
     end
 
@@ -61,10 +58,9 @@ RSpec.describe WorkItems::Callbacks::Assignees, :freeze_time, feature_category: 
         end
 
         it 'sets all the given assignees' do
-          before_update_callback
+          after_initialize_callback
 
           expect(work_item.assignee_ids).to contain_exactly(new_assignee.id, reporter.id)
-          expect(work_item.updated_at).to be_like_time(Time.current)
         end
       end
 
@@ -74,10 +70,9 @@ RSpec.describe WorkItems::Callbacks::Assignees, :freeze_time, feature_category: 
         end
 
         it 'only sets the first assignee' do
-          before_update_callback
+          after_initialize_callback
 
           expect(work_item.assignee_ids).to contain_exactly(new_assignee.id)
-          expect(work_item.updated_at).to be_like_time(Time.current)
         end
       end
     end
@@ -86,10 +81,9 @@ RSpec.describe WorkItems::Callbacks::Assignees, :freeze_time, feature_category: 
       let(:params) { { assignee_ids: [create(:user).id] } }
 
       it 'does not set the assignee' do
-        before_update_callback
+        after_initialize_callback
 
         expect(work_item.assignee_ids).to be_empty
-        expect(work_item.updated_at).to be_like_time(1.day.ago)
       end
     end
 
@@ -99,10 +93,9 @@ RSpec.describe WorkItems::Callbacks::Assignees, :freeze_time, feature_category: 
       end
 
       it 'does not touch updated_at' do
-        before_update_callback
+        after_initialize_callback
 
         expect(work_item.assignee_ids).to contain_exactly(new_assignee.id)
-        expect(work_item.updated_at).to be_like_time(1.day.ago)
       end
     end
 
@@ -115,7 +108,7 @@ RSpec.describe WorkItems::Callbacks::Assignees, :freeze_time, feature_category: 
       end
 
       it "resets the work item's assignees" do
-        before_update_callback
+        after_initialize_callback
 
         expect(work_item.assignee_ids).to be_empty
       end

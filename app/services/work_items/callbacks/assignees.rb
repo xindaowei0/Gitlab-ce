@@ -3,7 +3,7 @@
 module WorkItems
   module Callbacks
     class Assignees < Base
-      def before_update
+      def after_initialize
         params[:assignee_ids] = [] if excluded_in_new_type?
 
         return unless params.present? && params.has_key?(:assignee_ids)
@@ -15,7 +15,6 @@ module WorkItems
         return if assignee_ids.sort == work_item.assignee_ids.sort
 
         work_item.assignee_ids = assignee_ids
-        work_item.touch
       end
 
       private
