@@ -283,6 +283,17 @@
   - "fixtures/emojis/**/*"
   - "vendor/assets/**/*"
 
+.frontend-patterns-for-as-if-foss: &frontend-patterns-for-as-if-foss
+  - "{package.json,yarn.lock}"
+  - ".browserslistrc"
+  - "babel.config.js"
+  - "jest.config.{base,integration,unit}.js"
+  - ".stylelintrc"
+  - "Dockerfile.assets"
+  - "config/**/*.js"
+  - "vendor/assets/**/*"
+  - "{app/assets,app/components,app/helpers,app/presenters,app/views,locale,public,spec/frontend,storybook,symbol}/**/*"
+
 .initializers-patterns: &initializers-patterns
   - "{,ee/,jh/}config/initializers/**/*"
 
@@ -401,14 +412,6 @@
   - "{,jh/}qa/**/*"
   - ".gitlab/ci/{package-and-test,qa-common,test-on-cng,test-on-gdk}/*"
 
-# See https://gitlab.com/gitlab-org/quality/engineering-productivity/team/-/issues/470
-# for the reasons why we only match those patterns.
-.frontend-predictive-patterns: &frontend-predictive-patterns
-  - "{,ee/,jh/}{app/assets/javascripts,spec/frontend}/**/*"
-
-.frontend-predictive-patterns-as-if-foss: &frontend-predictive-patterns-as-if-foss
-  - "{app/assets/javascripts,spec/frontend}/**/*"
-
 # Frontend view patterns + .qa-patterns
 .frontend-qa-patterns: &frontend-qa-patterns
   - "{,ee/,jh/}{app/assets,app/components,app/helpers,app/presenters,app/views}/**/*"
@@ -424,7 +427,6 @@
   - "{,jh/}Gemfile{,.lock}"
   - "{package.json,yarn.lock}"
   - "*_VERSION"
-  - "lib/gitlab/redis/*"
   - "babel.config.js"
   - "config.ru"
   - "Dockerfile.assets"
@@ -953,26 +955,18 @@
     - <<: *if-default-branch-schedule-nightly  # already executed in the 2-hourly schedule
       when: never
     - <<: *if-default-branch-refs
-    - <<: *if-merge-request-labels-run-all-e2e
-    - <<: *if-merge-request-labels-run-cs-evaluation
-    - <<: *if-force-ci
-      when: manual
-    # The rest is included to be consistent with .qa:rules:e2e:test-on-gdk
-    # Run tests automatically for MRs that touch QA files
     - <<: *if-merge-request
-      changes: *qa-patterns
-    # Otherwise, only run tests after the MR is approved
-    - <<: *if-merge-request-not-approved
-      when: never
+      changes: *gdk-component-patterns
+    # The rest are included to be consistent with .qa:rules:e2e:test-on-gdk
     - <<: *if-merge-request-targeting-stable-branch
       changes: *setup-test-env-patterns
     - <<: *if-ruby-branch
     # We include the job under the matching conditions below, but unlike in .qa:rules:e2e:test-on-gdk we don't need to
     # set OMNIBUS_GITLAB_BUILD_ON_ALL_OS when testing against GDK
     - <<: *if-merge-request
-      changes: *gdk-component-patterns
-    - <<: *if-merge-request
       changes: *dependency-patterns
+    - <<: *if-merge-request-labels-run-all-e2e
+    - <<: *if-merge-request-labels-run-cs-evaluation
     - <<: *if-merge-request
       changes: *feature-flag-development-config-patterns
     - <<: *if-merge-request
@@ -981,8 +975,12 @@
       changes: *nodejs-patterns
     - <<: *if-merge-request
       changes: *ci-qa-patterns
+    - <<: *if-security-merge-request
+      changes: *code-patterns
     - <<: *if-merge-request
       changes: *code-qa-patterns
+    - <<: *if-force-ci
+      when: manual
 
 .build-images:rules:build-assets-image:
   rules:
@@ -1275,70 +1273,26 @@
     - <<: *if-default-refs
       changes: *code-backstage-patterns
 
-# .frontend:rules:default-frontend-jobs, with a additional rules when MR is not approved
-.frontend:rules:frontend_fixture:
-  rules:
-    # From .frontend:rules:default-frontend-jobs
-    - <<: *if-merge-request-labels-pipeline-expedite
-      when: never
-    - <<: *if-fork-merge-request
-      changes: *code-backstage-patterns
-    - if: '$ENABLE_RSPEC_FRONTEND_FIXTURE == "true"'
-    - <<: *if-merge-request-labels-run-all-rspec
-    # From .frontend:rules:jest
-    - <<: *if-automated-merge-request
-      changes: *code-backstage-patterns
-    - <<: *if-security-merge-request
-      changes: *code-backstage-patterns
-    - <<: *if-merge-request-labels-run-all-jest
-    - <<: *if-merge-request-labels-frontend-and-feature-flag
-    - <<: *if-merge-request
-      changes: *frontend-dependency-patterns
-    - <<: *if-merge-request
-      changes: [".gitlab/ci/frontend.gitlab-ci.yml"]
-    # From .frontend:rules:jest-snapshot-vue3
-    - <<: *if-merge-request
-      changes: [".gitlab/ci/rules.gitlab-ci.yml", ".gitlab/ci/frontend.gitlab-ci.yml"]
-    # Rules for `jest predictive` jobs
-    - <<: *if-merge-request-not-approved
-      changes: *frontend-predictive-patterns
-    - <<: *if-merge-request-not-approved
-      when: never
-    # From .frontend:rules:default-frontend-jobs
-    - <<: *if-default-refs
-      changes: *code-backstage-patterns
-
-# .frontend:rules:default-frontend-jobs, with a additional rules when MR is not approved
-.frontend:rules:compile-storybook:
-  rules:
-    # From .frontend:rules:default-frontend-jobs
-    - <<: *if-merge-request-labels-pipeline-expedite
-      when: never
-    - if: '$ENABLE_COMPILE_STORYBOOK == "true"'
-    - <<: *if-merge-request-labels-run-all-rspec
-    - <<: *if-merge-request-labels-frontend-and-feature-flag
-    # If the MR isn't approved, only run when jest predictive jobs would
-    - <<: *if-merge-request-not-approved
-      changes: *frontend-predictive-patterns
-    - <<: *if-merge-request-not-approved
-      when: never
-    # From .frontend:rules:default-frontend-jobs
-    - <<: *if-default-refs
-      changes: *code-backstage-patterns
-
-.frontend:rules:frontend_fixture-as-if-foss:
+.frontend:rules:default-frontend-jobs-as-if-foss:
   rules:
     - !reference [".strict-ee-only-rules", rules]
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
-    - <<: *if-merge-request-labels-as-if-foss
-    - <<: *if-merge-request-labels-run-all-rspec
-    - <<: *if-merge-request-labels-run-all-jest
-    - <<: *if-merge-request-labels-frontend-and-feature-flag
     - <<: *if-security-merge-request
       changes: *code-backstage-patterns
+    - <<: *if-merge-request-labels-as-if-foss
+    - <<: *if-merge-request-labels-run-all-rspec
     - <<: *if-merge-request
-      changes: *frontend-predictive-patterns-as-if-foss
+      changes: *frontend-patterns-for-as-if-foss
+
+.frontend:rules:frontend_fixture-as-if-foss:
+  rules:
+    - !reference [".strict-ee-only-rules", rules]
+    - !reference [".frontend:rules:default-frontend-jobs-as-if-foss", rules]
+    - <<: *if-merge-request-labels-run-all-jest
+    - <<: *if-merge-request-labels-frontend-and-feature-flag
+    - <<: *if-merge-request
+      changes: *frontend-patterns-for-as-if-foss
 
 .frontend:rules:upload-frontend-fixtures:
   rules:
@@ -1351,8 +1305,6 @@
       when: never
     - <<: *if-dot-com-gitlab-org-default-branch
       changes: *code-backstage-patterns
-    - <<: *if-merge-request-not-approved
-      when: never
     - <<: *if-dot-com-gitlab-org-merge-request
       changes:
         - ".gitlab/ci/frontend.gitlab-ci.yml"
@@ -1396,27 +1348,9 @@
       changes: [".gitlab/ci/frontend.gitlab-ci.yml"] # When this file is modified, we run full Jest jobs
       when: never
     - <<: *if-merge-request
-      changes: *frontend-predictive-patterns
-
-# .frontend:rules:default-frontend-jobs, with a additional rules when MR is not approved
-.frontend:rules:jest-integration:
-  rules:
-    # From .frontend:rules:default-frontend-jobs
-    - <<: *if-merge-request-labels-pipeline-expedite
-      when: never
-    - if: '$ENABLE_JEST_INTEGRATION == "true"'
-    - <<: *if-merge-request-labels-run-all-rspec
-    - <<: *if-merge-request-labels-frontend-and-feature-flag
-    # If the MR isn't approved, only run when jest predictive jobs would
-    - <<: *if-merge-request-not-approved
-      changes: *frontend-predictive-patterns
-    - <<: *if-merge-request-not-approved
-      when: never
-    # From .frontend:rules:default-frontend-jobs
-    - <<: *if-default-refs
       changes: *code-backstage-patterns
 
-.frontend:rules:jest:predictive-as-if-foss:
+.frontend:rules:jest:predictive:as-if-foss:
   rules:
     - !reference [".strict-ee-only-rules", rules]
     - !reference [".frontend:rules:predictive-default-rules", rules]
@@ -1428,7 +1362,7 @@
     - <<: *if-fork-merge-request
       when: never
     - <<: *if-merge-request
-      changes: *frontend-predictive-patterns-as-if-foss
+      changes: *frontend-patterns-for-as-if-foss
 
 .frontend:rules:coverage-frontend:
   rules:
@@ -1454,7 +1388,7 @@
       changes: *frontend-build-patterns
       allow_failure: true
 
-.frontend:rules:jest-snapshot-vue3:
+.frontend:rules:jest-snapshot:
   rules:
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
@@ -1733,8 +1667,6 @@
     - <<: *if-fork-merge-request
       when: never
     - <<: *if-merge-request-labels-run-cs-evaluation
-    - <<: *if-merge-request-not-approved
-      when: never
 
 .qa:rules:code-suggestions-eval:
   rules:
@@ -2942,8 +2874,6 @@
       changes:
         - ".gitlab/ci/test-metadata.gitlab-ci.yml"
         - "scripts/rspec_helpers.sh"
-    - <<: *if-merge-request-not-approved
-      when: never
     - <<: *if-merge-request
       changes:
         - "scripts/flaky_examples/prune-old-flaky-examples"
@@ -2984,6 +2914,7 @@
 # .build-images:rules:build-qa-image-merge-requests
 # .build-images:rules:build-assets-image
 # .frontend:rules:compile-production-assets
+# .frontend:rules:default-frontend-jobs-as-if-foss
 # .rails:rules:single-db
 # .rails:rules:single-db-ci-connection
 # .rails:rules:single-redis
@@ -3268,7 +3199,7 @@
       when: never
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
-    - !reference [".releases:rules:canonical-dot-com-gitlab-stable-branch-only", rules]
+    - !reference [".releases:rules:canonical-dot-com-gitlab-stable-branch-only-setup-test-env", rules]
 
 ###################
 # Benchmark rules #

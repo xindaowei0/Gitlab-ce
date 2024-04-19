@@ -9,12 +9,12 @@ export const SCOPE = {
 };
 
 export const VerificationLevel = {
-  GITLAB_MAINTAINED: {
+  GITLAB: {
     badgeText: s__('CiCatalog|GitLab-maintained'),
     icon: 'tanuki-verified',
     popoverText: s__('CiCatalog|Created and maintained by %{boldStart}GitLab%{boldEnd}'),
   },
-  GITLAB_PARTNER_MAINTAINED: {
+  PARTNER: {
     badgeText: s__('CiCatalog|Partner'),
     icon: 'partner-verified',
     popoverText: s__('CiCatalog|Created and maintained by a %{boldStart}GitLab Partner%{boldEnd}'),

@@ -25,7 +25,7 @@ query fetchDeployment($fullPath: ID!, $iid: ID!) {
       commit {
         id
         shortId
-        title
+        message
         webUrl
         authorGravatar
         authorName

@@ -95,16 +95,15 @@ export const onPageChange = ({
   return routeQuery;
 };
 
-export const renderDeleteSuccessToast = (item, type) => {
+export const renderProjectDeleteSuccessToast = (project) => {
   toast(
-    sprintf(__("%{type} '%{name}' is being deleted."), {
-      type,
-      name: item.name,
+    sprintf(__("Project '%{name}' is being deleted."), {
+      name: project.name,
     }),
   );
 };
 
-export const deleteParams = () => {
+export const deleteProjectParams = () => {
   // Overridden in EE
   return {};
 };

@@ -408,7 +408,6 @@ class User < MainClusterwide::ApplicationRecord
     :sourcegraph_enabled, :sourcegraph_enabled=,
     :gitpod_enabled, :gitpod_enabled=,
     :use_web_ide_extension_marketplace, :use_web_ide_extension_marketplace=,
-    :extensions_marketplace_opt_in_status, :extensions_marketplace_opt_in_status=,
     :setup_for_company, :setup_for_company=,
     :project_shortcut_buttons, :project_shortcut_buttons=,
     :keyboard_shortcuts_enabled, :keyboard_shortcuts_enabled=,
@@ -1014,10 +1013,6 @@ class User < MainClusterwide::ApplicationRecord
 
     def generate_incoming_mail_token
       "#{INCOMING_MAIL_TOKEN_PREFIX}#{SecureRandom.hex.to_i(16).to_s(36)}"
-    end
-
-    def username_exists?(username)
-      exists?(username: username)
     end
   end
 

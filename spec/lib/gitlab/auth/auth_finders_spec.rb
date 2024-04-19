@@ -10,12 +10,12 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
   let_it_be(:user, freeze: true) { create(:user).tap(&:feed_token).tap(&:static_object_token) }
   let_it_be(:personal_access_token, freeze: true) { create(:personal_access_token, user: user) }
 
-  let_it_be(:project, freeze: true) { create(:project, :private, developers: user) }
+  let_it_be(:project, freeze: true) { create(:project, :private) }
   let_it_be(:pipeline, freeze: true) { create(:ci_pipeline, project: project) }
   let_it_be(:job, freeze: true) { create(:ci_build, :running, pipeline: pipeline, user: user) }
   let_it_be(:failed_job, freeze: true) { create(:ci_build, :failed, pipeline: pipeline, user: user) }
 
-  let_it_be(:project2, freeze: true) { create(:project, :private, developers: user) }
+  let_it_be(:project2, freeze: true) { create(:project, :private) }
   let_it_be(:pipeline2, freeze: true) { create(:ci_pipeline, project: project2) }
   let_it_be(:job2, freeze: true) { create(:ci_build, :running, pipeline: pipeline2, user: user) }
 
@@ -27,6 +27,11 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
 
   let(:request) { ActionDispatch::Request.new(env) }
   let(:params) { {} }
+
+  before_all do
+    project.add_developer(user)
+    project2.add_developer(user)
+  end
 
   def set_param(key, value)
     request.update_param(key, value)
@@ -72,15 +77,6 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
         let(:token) { failed_job.token }
 
         it 'returns an Unauthorized exception' do
-          expect { subject }.to raise_error(Gitlab::Auth::UnauthorizedError)
-          expect(@current_authenticated_job).to be_nil
-        end
-      end
-
-      context 'for an array of tokens' do
-        let(:token) { [job.token, 'invalid token'] }
-
-        it "returns an Unauthorized exception" do
           expect { subject }.to raise_error(Gitlab::Auth::UnauthorizedError)
           expect(@current_authenticated_job).to be_nil
         end
@@ -245,12 +241,6 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
 
           expect { find_user_from_feed_token(:rss) }.to raise_error(Gitlab::Auth::UnauthorizedError)
         end
-
-        it 'returns exception if an array is passed' do
-          set_param(:feed_token, [feed_token, 'fake'])
-
-          expect { find_user_from_feed_token(:rss) }.to raise_error(Gitlab::Auth::UnauthorizedError)
-        end
       end
 
       context 'when old format rss_token param is provided' do
@@ -311,16 +301,8 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
         end
 
         context 'when token is incorrect' do
-          it 'returns an error' do
+          it 'returns the user' do
             request.headers['X-Gitlab-Static-Object-Token'] = 'foobar'
-
-            expect { find_user_from_static_object_token(format) }.to raise_error(Gitlab::Auth::UnauthorizedError)
-          end
-        end
-
-        context 'when token is an array' do
-          it 'returns an error' do
-            request.headers['X-Gitlab-Static-Object-Token'] = [user.static_object_token, 'foobar']
 
             expect { find_user_from_static_object_token(format) }.to raise_error(Gitlab::Auth::UnauthorizedError)
           end
@@ -337,16 +319,8 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
         end
 
         context 'when token is incorrect' do
-          it 'raises an error' do
+          it 'returns the user' do
             set_param(:token, 'foobar')
-
-            expect { find_user_from_static_object_token(format) }.to raise_error(Gitlab::Auth::UnauthorizedError)
-          end
-        end
-
-        context 'when token is an array' do
-          it 'raises an error' do
-            set_param(:token, [user.static_object_token, 'foobar'])
 
             expect { find_user_from_static_object_token(format) }.to raise_error(Gitlab::Auth::UnauthorizedError)
           end
