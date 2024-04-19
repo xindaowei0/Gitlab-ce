@@ -5104,9 +5104,6 @@ msgstr ""
 msgid "All threads resolved!"
 msgstr ""
 
-msgid "All users"
-msgstr ""
-
 msgid "All users in this group must set up two-factor authentication"
 msgstr ""
 
@@ -9617,9 +9614,6 @@ msgid "BulkImport|Source group"
 msgstr ""
 
 msgid "BulkImport|Template / File-based import / Direct transfer"
-msgstr ""
-
-msgid "BulkImport|This %{importable} was imported from another instance."
 msgstr ""
 
 msgid "BulkImport|Unsupported GitLab version. Minimum supported version is '%{version}'."
@@ -25013,9 +25007,6 @@ msgstr ""
 msgid "GroupSettings|Git abuse rate limit"
 msgstr ""
 
-msgid "GroupSettings|Group CI/CD settings were successfully updated."
-msgstr ""
-
 msgid "GroupSettings|Group members are not notified if the group is mentioned."
 msgstr ""
 
@@ -25050,6 +25041,9 @@ msgid "GroupSettings|Namespace setting"
 msgstr ""
 
 msgid "GroupSettings|Organizations and contacts can be created and associated with issues."
+msgstr ""
+
+msgid "GroupSettings|Pipeline settings was updated for the group"
 msgstr ""
 
 msgid "GroupSettings|Please choose a group URL with no special characters or spaces."
@@ -25106,7 +25100,7 @@ msgstr ""
 msgid "GroupSettings|There was a problem updating Auto DevOps pipeline: %{error_messages}."
 msgstr ""
 
-msgid "GroupSettings|There was a problem updating the group CI/CD settings: %{error_messages}."
+msgid "GroupSettings|There was a problem updating the pipeline settings: %{error_messages}."
 msgstr ""
 
 msgid "GroupSettings|These features are being developed and might be unstable."
@@ -26581,9 +26575,6 @@ msgid "ImportProjects|To import collaborators, you must use a classic personal a
 msgstr ""
 
 msgid "ImportProjects|Update of imported projects with realtime changes failed"
-msgstr ""
-
-msgid "Imported"
 msgstr ""
 
 msgid "Imported relation must be one of %{relations}"
