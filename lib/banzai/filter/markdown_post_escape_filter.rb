@@ -14,6 +14,7 @@ module Banzai
       XPATH_ESCAPED_CHAR = Gitlab::Utils::Nokogiri.css_to_xpath('span[data-escaped-char]').freeze
 
       def call
+        return doc if MarkdownFilter.glfm_markdown?(context)
         return doc unless result[:escaped_literals]
 
         new_html = unescaped_literals(doc.to_html)
