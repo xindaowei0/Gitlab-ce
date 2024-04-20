@@ -255,15 +255,30 @@ graphql-schema-dump:
   allow_failure: true
 
 .jest-base:
-  extends: .frontend-test-base
+  extends:
+    - .frontend-test-base
+    - .jest-cache
   script:
+    - echo "Jest cache:"
+    - ls tmp/cache/jest
     - run_timed_command "yarn jest:ci"
+
+jest-build-cache:
+  extends:
+    - .frontend-test-base
+    - .frontend:rules:jest
+    - .jest-cache-push
+  needs: []
+  script:
+    - run_timed_command "yarn jest:ci:build-cache"
 
 jest:
   extends:
     - .jest-base
     - .frontend:rules:jest
-  needs: ["rspec-all frontend_fixture"]
+  needs:
+    - "rspec-all frontend_fixture"
+    - jest-build-cache
   artifacts:
     name: coverage-frontend
     expire_in: 31d

@@ -85,6 +85,16 @@
   <<: *go-pkg-cache
   policy: push  # We want to rebuild the cache from scratch to ensure stale dependencies are cleaned up.
 
+.jest-tmp-cache: &jest-tmp-cache
+  key: "jest-${CI_COMMIT_SHA}"
+  paths:
+    - tmp/cache/jest/
+  policy: pull
+
+.jest-tmp-cache-push: &jest-tmp-cache-push
+  <<: *jest-tmp-cache
+  policy: push
+
 .node-modules-cache: &node-modules-cache
   key: "node-modules-${BUILD_OS}-${OS_VERSION}-${NODE_ENV}"
   paths:
@@ -208,6 +218,14 @@
   <<: *qa-bundler-variables
   cache:
     - *qa-ruby-gems-cache-push
+
+.jest-cache:
+  cache:
+    - *jest-tmp-cache
+
+.jest-cache-push:
+  cache:
+    - *jest-tmp-cache-push
 
 .yarn-cache:
   cache:
