@@ -162,7 +162,29 @@ module Gitlab
 
         def replication_lag_below_threshold?
           if (lag_time = replication_lag_time)
-            lag_time <= load_balancer.configuration.max_replication_lag_time
+            if lag_time <= load_balancer.configuration.max_replication_lag_time
+              true
+            elsif Feature::BypassLoadBalancer.enabled? && Feature.enabled?(:load_balancer_ignore_replication_lag_time, type: :ops)
+              ::Gitlab::Database::LoadBalancing::Logger.info(
+                event: :replication_lag_ignored,
+                lag_time: lag_time,
+                message: 'Replication lag is treated as low because of load_balancer_ignore_replication_lag_time feature flag'
+              )
+              true
+            elsif Feature::BypassLoadBalancer.enabled? && Feature.enabled?(:load_balancer_double_replication_lag_time, type: :ops)
+              if lag_time <= (load_balancer.configuration.max_replication_lag_time * 2)
+                ::Gitlab::Database::LoadBalancing::Logger.info(
+                  event: :replication_lag_below_double,
+                  lag_time: lag_time,
+                  message: 'Replication lag is treated as low because of load_balancer_double_replication_lag_time feature flag'
+                )
+                true
+              else
+                false
+              end
+            else
+              false
+            end
           else
             false
           end
