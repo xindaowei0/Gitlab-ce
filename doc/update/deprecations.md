@@ -600,21 +600,6 @@ The change will be introduced in GitLab 16.6 behind a feature flag. If you are i
 
 <div class="deprecation breaking-change" data-milestone="17.0">
 
-### CiRunner.projects default sort is changing to `id_desc`
-
-<div class="deprecation-notes">
-- Announced in GitLab <span class="milestone">16.0</span>
-- Removal in GitLab <span class="milestone">17.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/372117).
-</div>
-
-The `CiRunner.projects`'s field default sort order value will change from `id_asc` to `id_desc`.
-If you rely on the order of the returned projects to be `id_asc`, change your scripts to make the choice explicit.
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="17.0">
-
 ### CiRunnerUpgradeStatusType GraphQL type renamed to CiRunnerUpgradeStatus
 
 <div class="deprecation-notes">
