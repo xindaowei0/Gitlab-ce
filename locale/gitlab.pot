@@ -19473,6 +19473,9 @@ msgstr ""
 msgid "Email updates (optional)"
 msgstr ""
 
+msgid "Email verification last sent at:"
+msgstr ""
+
 msgid "Email:"
 msgstr ""
 
