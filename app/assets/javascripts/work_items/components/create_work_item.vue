@@ -126,9 +126,9 @@ export default {
                 workspace: {
                   __typename: TYPENAME_PROJECT,
                   id: workItem.namespace.id,
-                  workItem: {
-                    __typename: 'WorkItem',
-                    ...workItem,
+                  workItems: {
+                    __typename: 'WorkItemConnection',
+                    nodes: [workItem],
                   },
                 },
               },

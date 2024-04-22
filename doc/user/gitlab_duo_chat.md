@@ -318,18 +318,6 @@ automatically enabled.
 
 In GitLab 16.8, 16.9, and 16.10, on GitLab Dedicated, GitLab Duo Chat is available in Beta.
 
-## Disable GitLab Duo Chat
-
-To disable GitLab Duo Chat, follow the instructions for
-[disabling GitLab Duo features](ai_features.md#disable-gitlab-duo-features-for-specific-groups-or-projects-or-an-entire-instance).
-
-When you disable GitLab Duo features, GitLab Duo Chat no longer uses your organization's
-data when responding to questions. For example, you can no longer ask about your issues or epics.
-
-However, the **GitLab Duo Chat** button continues to be displayed in the upper-right corner
-and on the left sidebar under **Help**, and
-you can continue to ask generic questions about GitLab.
-
 ## Use GitLab Duo Chat in the GitLab UI
 
 1. In the upper-right corner, select **GitLab Duo Chat**. A drawer opens on the right side of your screen.
@@ -458,8 +446,7 @@ If the button is not visible in the upper-right of the UI,
 ensure GitLab Duo Chat [is enabled](#enable-gitlab-duo-chat).
 
 The **GitLab Duo Chat** button is not displayed on personal projects,
-as well as
-[groups and projects with GitLab Duo features disabled](ai_features.md#disable-gitlab-duo-features-for-specific-groups-or-projects-or-an-entire-instance).
+as well as [groups and projects with GitLab Duo features disabled](ai_features.md#disable-gitlab-duo-features).
 
 After you enable GitLab Duo Chat, it might take a few minutes for the
 button to appear.
@@ -467,7 +454,7 @@ button to appear.
 ### `This feature is only allowed in groups or projects that enable this feature`
 
 This error occurs when you ask about resources that do have
-GitLab Duo [disabled](ai_features.md#disable-gitlab-duo-features-for-specific-groups-or-projects-or-an-entire-instance).
+GitLab Duo [disabled](ai_features.md#disable-gitlab-duo-features).
 
 If any of the settings are not enabled, information about resources
 (like issues, epics, and merge requests) in the group or project
@@ -479,8 +466,3 @@ This error occurs when you ask GitLab Duo Chat about resources you don't have ac
 or about resources that do not exist.
 
 Try again, asking about resources you have access to.
-
-### `I'm sorry, I can't find the answer, but it's my fault, not yours. Please try something different`
-
-This is a fallback error that occurs when there is a problem with GitLab Duo Chat.
-Please try your request again, or leave feedback to help us improve.

@@ -1504,6 +1504,9 @@ msgstr ""
 msgid "(+%{count}&nbsp;rules)"
 msgstr ""
 
+msgid "(Group Managed Account)"
+msgstr ""
+
 msgid "(Limited to %{quota} pipeline minutes per month)"
 msgstr ""
 
@@ -2155,7 +2158,7 @@ msgstr ""
 msgid "AI|How was the AI content?"
 msgstr ""
 
-msgid "AI|I'm sorry, I can't find the answer, but it's my fault, not yours. Please try something different."
+msgid "AI|I don't see how I can help. Please give better instructions!"
 msgstr ""
 
 msgid "AI|Populate issue description"
@@ -4042,6 +4045,27 @@ msgstr ""
 msgid "AdminStatistics|Snippets"
 msgstr ""
 
+msgid "AdminUsers|(Admin)"
+msgstr ""
+
+msgid "AdminUsers|(Banned)"
+msgstr ""
+
+msgid "AdminUsers|(Blocked)"
+msgstr ""
+
+msgid "AdminUsers|(Deactivated)"
+msgstr ""
+
+msgid "AdminUsers|(Internal)"
+msgstr ""
+
+msgid "AdminUsers|(Locked)"
+msgstr ""
+
+msgid "AdminUsers|(Pending approval)"
+msgstr ""
+
 msgid "AdminUsers|2FA Disabled"
 msgstr ""
 
@@ -4198,9 +4222,6 @@ msgstr ""
 msgid "AdminUsers|For more information, please refer to the %{link_start}user account deletion documentation.%{link_end}"
 msgstr ""
 
-msgid "AdminUsers|Group Managed Account"
-msgstr ""
-
 msgid "AdminUsers|Here are some helpful links to help you manage your instance:"
 msgstr ""
 
@@ -4208,9 +4229,6 @@ msgid "AdminUsers|If you have any questions about this process please consult ou
 msgstr ""
 
 msgid "AdminUsers|Important information about usage on your GitLab instance"
-msgstr ""
-
-msgid "AdminUsers|Internal"
 msgstr ""
 
 msgid "AdminUsers|Is using seat"
@@ -7930,10 +7948,7 @@ msgstr ""
 msgid "Below are the settings for %{link_to_gitlab_pages}."
 msgstr ""
 
-msgid "Below you will find all the groups that are public or internal. Contribute by requesting to join a group."
-msgstr ""
-
-msgid "Below you will find all the groups that are public. Contribute by requesting to join a group."
+msgid "Below you will find all the groups that are public."
 msgstr ""
 
 msgid "Beta"
@@ -14983,9 +14998,6 @@ msgstr ""
 msgid "Couldn't link epics. You must have at least the Guest role in the epic's group."
 msgstr ""
 
-msgid "Couldn't reorder child due to an internal error."
-msgstr ""
-
 msgid "Country / Region"
 msgstr ""
 
@@ -17777,9 +17789,6 @@ msgstr ""
 msgid "DeploymentApprovals|Approvals"
 msgstr ""
 
-msgid "DeploymentApprovals|Approve"
-msgstr ""
-
 msgid "DeploymentApprovals|Approved By"
 msgstr ""
 
@@ -17787,9 +17796,6 @@ msgid "DeploymentApprovals|Approvers"
 msgstr ""
 
 msgid "DeploymentApprovals|Developers + Maintainers"
-msgstr ""
-
-msgid "DeploymentApprovals|Give approval"
 msgstr ""
 
 msgid "DeploymentApprovals|Maintainers"
@@ -24218,12 +24224,6 @@ msgstr ""
 msgid "GoogleCloud|Connect to Google Cloud with workload identity federation. Select %{strongStart}Guided setup%{strongEnd} if you can manage workload identity federation in Google Cloud. %{linkStart}What are the required permissions?%{linkEnd}"
 msgstr ""
 
-msgid "GoogleCloud|Copy instructions URL"
-msgstr ""
-
-msgid "GoogleCloud|Copy issuer"
-msgstr ""
-
 msgid "GoogleCloud|Create service account"
 msgstr ""
 
@@ -24338,9 +24338,6 @@ msgstr ""
 msgid "GoogleCloud|Run the following command to set up and connect to your Google Cloud project with workload identity federation."
 msgstr ""
 
-msgid "GoogleCloud|Setup instructions"
-msgstr ""
-
 msgid "GoogleCloud|Share the following information with someone that can manage Google Cloud workload identity federation. Or %{linkStart}invite them%{linkEnd} to set up."
 msgstr ""
 
@@ -24353,6 +24350,9 @@ msgstr ""
 msgid "GoogleCloud|The google_cloud_support feature is not available"
 msgstr ""
 
+msgid "GoogleCloud|The setup instructions page"
+msgstr ""
+
 msgid "GoogleCloud|To improve security, use a dedicated project for resources, separate from CI/CD and identity management projects. %{link_start}Where’s my project ID? %{icon}%{link_end}"
 msgstr ""
 
@@ -24362,7 +24362,10 @@ msgstr ""
 msgid "GoogleCloud|You might be prompted to sign in to Google."
 msgstr ""
 
-msgid "GoogleCloud|Your identity provider issuer: %{issuer}"
+msgid "GoogleCloud|Your GitLab project ID"
+msgstr ""
+
+msgid "GoogleCloud|Your workload identify federation (WLIF) issuer URL."
 msgstr ""
 
 msgid "GooglePlayStore|Protected branches and tags only"
@@ -25200,12 +25203,6 @@ msgid "GroupsEmptyState|No groups found"
 msgstr ""
 
 msgid "GroupsEmptyState|No inactive projects."
-msgstr ""
-
-msgid "GroupsEmptyState|No public groups"
-msgstr ""
-
-msgid "GroupsEmptyState|No public or internal groups"
 msgstr ""
 
 msgid "GroupsEmptyState|No shared projects."
@@ -28380,9 +28377,6 @@ msgstr ""
 msgid "IssuesAnalytics|Overview"
 msgstr ""
 
-msgid "IssuesAnalytics|Raw text search is not supported. Please use the available filters."
-msgstr ""
-
 msgid "IssuesAnalytics|Sorry, your filter produced no results"
 msgstr ""
 
@@ -30654,9 +30648,6 @@ msgid "Loading..."
 msgstr ""
 
 msgid "Loading…"
-msgstr ""
-
-msgid "Local"
 msgstr ""
 
 msgid "Localization"
@@ -34080,6 +34071,9 @@ msgid "No projects found"
 msgstr ""
 
 msgid "No public deploy keys"
+msgstr ""
+
+msgid "No public groups"
 msgstr ""
 
 msgid "No ref selected"
@@ -38376,9 +38370,6 @@ msgstr ""
 msgid "Please try again"
 msgstr ""
 
-msgid "Please try again or reach out to %{support_link_start}GitLab Support%{support_link_end}."
-msgstr ""
-
 msgid "Please try and refresh the page. If the problem persists please contact support."
 msgstr ""
 
@@ -42452,9 +42443,6 @@ msgid "Remember me"
 msgstr ""
 
 msgid "Remind later"
-msgstr ""
-
-msgid "Remote"
 msgstr ""
 
 msgid "Remote object has no absolute path."
@@ -51417,9 +51405,6 @@ msgstr ""
 msgid "The URLs for connecting to Elasticsearch. For clustering, add the URLs separated by commas."
 msgstr ""
 
-msgid "The XML file must be less than %{max_size} MB."
-msgstr ""
-
 msgid "The `/merge` quick action requires the SHA of the head of the branch."
 msgstr ""
 
@@ -57296,6 +57281,9 @@ msgstr ""
 msgid "We found your token in a public project and have automatically revoked it to protect your account."
 msgstr ""
 
+msgid "We have found the following errors:"
+msgstr ""
+
 msgid "We heard back from your device. You have been authenticated."
 msgstr ""
 
@@ -57336,12 +57324,6 @@ msgid "We'll use this to help surface the right features and information to you.
 msgstr ""
 
 msgid "We're experiencing difficulties and this tab content is currently unavailable."
-msgstr ""
-
-msgid "We're sorry, your GitLab Duo Pro trial could not be created because our system did not respond successfully."
-msgstr ""
-
-msgid "We're sorry, your trial could not be created because our system did not respond successfully."
 msgstr ""
 
 msgid "We've detected some unusual activity"
@@ -58348,9 +58330,6 @@ msgstr ""
 msgid "WorkItem|Mint green"
 msgstr ""
 
-msgid "WorkItem|More actions"
-msgstr ""
-
 msgid "WorkItem|Must be a valid hex code"
 msgstr ""
 
@@ -58592,9 +58571,6 @@ msgid "WorkItem|Undo"
 msgstr ""
 
 msgid "WorkItem|View current version"
-msgstr ""
-
-msgid "WorkItem|View on a roadmap"
 msgstr ""
 
 msgid "WorkItem|Work item"
@@ -59040,6 +59016,9 @@ msgstr ""
 msgid "You can create new ones at your Personal Access Tokens settings %{pat_link}"
 msgstr ""
 
+msgid "You can easily contribute to them by requesting to join these groups."
+msgstr ""
+
 msgid "You can enable group access token creation in %{link_start}group settings%{link_end}."
 msgstr ""
 
@@ -59376,10 +59355,10 @@ msgstr ""
 msgid "You have more active users than are allowed by your license. GitLab must now reconcile your subscription. To complete this process, export your license usage file and email it to %{renewal_service_email}. A new license will be emailed to the email address registered in the %{customers_dot}. You can add this license to your instance."
 msgstr ""
 
-msgid "You have no comment templates yet."
+msgid "You have no permissions"
 msgstr ""
 
-msgid "You have no permissions"
+msgid "You have no saved replies yet."
 msgstr ""
 
 msgid "You have not added any approvers. Start by adding users or groups."
@@ -61155,9 +61134,6 @@ msgid "locked by %{path_lock_user_name} %{created_at}"
 msgstr ""
 
 msgid "manual"
-msgstr ""
-
-msgid "math|Display anyway"
 msgstr ""
 
 msgid "math|Displaying this math block may cause performance issues on this page."

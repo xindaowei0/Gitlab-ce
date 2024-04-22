@@ -119,7 +119,7 @@ export default {
         return !this.workItemIid;
       },
       update(data) {
-        return data.workspace.workItem ?? {};
+        return data.workspace.workItems.nodes[0] ?? {};
       },
       error() {
         this.setEmptyState();
@@ -417,7 +417,7 @@ export default {
 </script>
 
 <template>
-  <section class="work-item-view">
+  <section>
     <section v-if="updateError" class="flash-container flash-container-page sticky">
       <gl-alert class="gl-mb-3" variant="danger" @dismiss="updateError = undefined">
         {{ updateError }}
