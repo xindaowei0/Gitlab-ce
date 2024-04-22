@@ -1247,21 +1247,6 @@ The `networkPolicies` [GraphQL resource](https://docs.gitlab.com/ee/api/graphql/
 
 <div class="deprecation breaking-change" data-milestone="17.0">
 
-### GraphQL type, `RunnerMembershipFilter` renamed to `CiRunnerMembershipFilter`
-
-<div class="deprecation-notes">
-- Announced in GitLab <span class="milestone">16.0</span>
-- Removal in GitLab <span class="milestone">17.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/409333).
-</div>
-
-The GraphQL type, `RunnerMembershipFilter`, has been renamed to `CiRunnerMembershipFilter`. In GitLab 17.0,
-the aliasing for the `RunnerMembershipFilter` type will be removed.
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="17.0">
-
 ### GraphQL: The `DISABLED_WITH_OVERRIDE` value of the `SharedRunnersSetting` enum is deprecated. Use `DISABLED_AND_OVERRIDABLE` instead
 
 <div class="deprecation-notes">
