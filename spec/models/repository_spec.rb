@@ -3909,9 +3909,13 @@ RSpec.describe Repository, feature_category: :source_code_management do
 
   describe '#object_pool' do
     let_it_be(:primary_project) { create(:project, :empty_repo) }
-    let_it_be(:forked_project) { create(:project, :empty_repo) }
+    let_it_be(:forked_project) { create(:project) }
 
     let(:repository) { primary_project.repository }
+
+    before_all do
+      forked_project.repository.raw_repository.gitaly_repository_client.fork_repository(primary_project.repository.raw_repository)
+    end
 
     subject { repository.object_pool }
 

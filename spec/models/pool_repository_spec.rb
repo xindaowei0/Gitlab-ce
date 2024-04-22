@@ -83,7 +83,10 @@ RSpec.describe PoolRepository, feature_category: :source_code_management do
 
     context 'when the second member leaves' do
       it 'does not schedule pool removal' do
-        other_project = create(:project, :repository, pool_repository: pool)
+        other_project = create(:project, pool_repository: pool)
+        other_project.repository.raw_repository.gitaly_repository_client.fork_repository(
+          pool.source_project.repository.raw_repository)
+
         pool.link_repository(other_project.repository)
 
         expect(::ObjectPool::DestroyWorker).not_to receive(:perform_async).with(pool.id)
