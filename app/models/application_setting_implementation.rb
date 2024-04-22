@@ -285,7 +285,9 @@ module ApplicationSettingImplementation
         security_approval_policies_limit: 5,
         downstream_pipeline_trigger_limit_per_project_user_sha: 0,
         asciidoc_max_includes: 32,
-        use_clickhouse_for_analytics: false
+        use_clickhouse_for_analytics: false,
+        ai_action_api_rate_limit: 160,
+        code_suggestions_api_rate_limit: 60
       }.tap do |hsh|
         hsh.merge!(non_production_defaults) unless Rails.env.production?
       end
