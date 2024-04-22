@@ -235,9 +235,6 @@ export default {
     showIntersectionObserver() {
       return !this.isModal && !this.editMode;
     },
-    hasLinkedWorkItems() {
-      return this.glFeatures.linkedWorkItems;
-    },
     workItemLinkedItems() {
       return this.isWidgetPresent(WIDGET_TYPE_LINKED_ITEMS);
     },
@@ -247,7 +244,7 @@ export default {
       );
     },
     showWorkItemLinkedItems() {
-      return this.hasLinkedWorkItems && this.workItemLinkedItems;
+      return this.workItemLinkedItems;
     },
     titleClassHeader() {
       return {

@@ -102,7 +102,6 @@ describe('WorkItemDetail component', () => {
     error = undefined,
     workItemsMvc2Enabled = false,
     workItemsBeta = false,
-    linkedWorkItemsEnabled = false,
   } = {}) => {
     wrapper = shallowMountExtended(WorkItemDetail, {
       apolloProvider: createMockApollo([
@@ -125,7 +124,6 @@ describe('WorkItemDetail component', () => {
       provide: {
         glFeatures: {
           workItemsMvc2: workItemsMvc2Enabled,
-          linkedWorkItems: linkedWorkItemsEnabled,
           workItemsBeta,
         },
         hasIssueWeightsFeature: true,
@@ -516,11 +514,11 @@ describe('WorkItemDetail component', () => {
   });
 
   describe('relationship widget', () => {
-    it('does not render linked items by default', async () => {
+    it('renders linked items by default', async () => {
       createComponent();
       await waitForPromises();
 
-      expect(findWorkItemRelationships().exists()).toBe(false);
+      expect(findWorkItemRelationships().exists()).toBe(true);
     });
 
     describe('work item has children', () => {
@@ -539,7 +537,6 @@ describe('WorkItemDetail component', () => {
       it('opens the modal with the linked item when `showModal` is emitted', async () => {
         createComponent({
           handler,
-          linkedWorkItemsEnabled: true,
           workItemsMvc2Enabled: true,
         });
         await waitForPromises();
@@ -564,7 +561,6 @@ describe('WorkItemDetail component', () => {
             isModal: true,
             handler,
             workItemsMvc2Enabled: true,
-            linkedWorkItemsEnabled: true,
           });
 
           await waitForPromises();
