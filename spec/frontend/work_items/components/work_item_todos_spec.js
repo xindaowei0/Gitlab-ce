@@ -71,7 +71,9 @@ describe('WorkItemTodo component', () => {
         workspace: {
           __typename: 'Project',
           id: 'gid://gitlab/Project/1',
-          workItem: workItemQueryResponse.data.workItem,
+          workItems: {
+            nodes: [workItemQueryResponse.data.workItem],
+          },
         },
       },
     });

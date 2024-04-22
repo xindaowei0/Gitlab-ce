@@ -268,11 +268,13 @@ describe('Work item add note', () => {
 
         const {
           data: {
-            workspace: { workItem },
+            workspace: {
+              workItems: { nodes },
+            },
           },
         } = workItemByIidResponseFactory({ canUpdate: true, canCreateNote: true });
 
-        expect(findCommentForm().props('isWorkItemConfidential')).toBe(workItem.confidential);
+        expect(findCommentForm().props('isWorkItemConfidential')).toBe(nodes[0].confidential);
       });
     });
   });

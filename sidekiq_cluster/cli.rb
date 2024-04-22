@@ -20,6 +20,7 @@ require_relative 'sidekiq_cluster'
 module Gitlab
   module SidekiqCluster
     class CLI
+      # Test code change
       THREAD_NAME = 'sidekiq-cluster'
 
       # The signals that should terminate both the master and workers.
@@ -66,7 +67,7 @@ module Gitlab
 
         if @dryrun && @list_queues
           raise CommandError,
-            'The --dryrun and --list-queues options are mutually exclusive'
+            'The --dryrun and --list-queues options are mutually exclusive FTW'
         end
 
         # Routing rules are defaulted to [['*', 'default']] if not specified.

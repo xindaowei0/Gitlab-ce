@@ -84,10 +84,7 @@ class GroupsController < Groups::ApplicationController
   end
 
   def create
-    response = Groups::CreateService.new(
-      current_user,
-      group_params.merge(organization_id: Current.organization_id)
-    ).execute
+    response = Groups::CreateService.new(current_user, group_params).execute
     @group = response[:group]
 
     if response.success?

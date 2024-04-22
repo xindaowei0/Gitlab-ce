@@ -52,8 +52,7 @@ module Groups
 
       set_visibility_level
 
-      except_keys = ::NamespaceSetting.allowed_namespace_settings_params + [:organization_id]
-      @group = Group.new(params.except(*except_keys))
+      @group = Group.new(params.except(*::NamespaceSetting.allowed_namespace_settings_params))
 
       set_organization
 
@@ -181,7 +180,7 @@ module Groups
 
     def set_organization
       if params[:organization_id]
-        @group.organization_id = params[:organization_id]
+        nil # nothing to do, already assigned from params
       elsif @group.parent_id
         @group.organization = @group.parent.organization
       # Rely on middleware setting of the organization, but sometimes it won't be set, so we need to guard it here.

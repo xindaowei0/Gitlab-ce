@@ -17,15 +17,17 @@ import { s__, __ } from '~/locale';
 
 const PAGINATION_DEFAULT_PER_PAGE = 10;
 
-const I18N_MINIMUM_ACCESS_LEVEL_FOR_PUSH = s__('ContainerRegistry|Minimum access level for push');
-const I18N_MINIMUM_ACCESS_LEVEL_FOR_DELETE = s__(
-  'ContainerRegistry|Minimum access level for delete',
+const I18N_PUSH_PROTECTED_UP_TO_ACCESS_LEVEL = s__(
+  'ContainerRegistry|Push protected up to access level',
+);
+const I18N_DELETE_PROTECTED_UP_TO_ACCESS_LEVEL = s__(
+  'ContainerRegistry|Delete protected up to access level',
 );
 
 const ACCESS_LEVEL_GRAPHQL_VALUE_TO_LABEL = {
+  DEVELOPER: __('Developer'),
   MAINTAINER: __('Maintainer'),
   OWNER: __('Owner'),
-  ADMIN: __('Admin'),
 };
 
 export default {
@@ -91,10 +93,10 @@ export default {
       return this.protectionRulesQueryResult.map((protectionRule) => {
         return {
           id: protectionRule.id,
-          minimumAccessLevelForDelete:
-            ACCESS_LEVEL_GRAPHQL_VALUE_TO_LABEL[protectionRule.minimumAccessLevelForDelete],
-          minimumAccessLevelForPush:
-            ACCESS_LEVEL_GRAPHQL_VALUE_TO_LABEL[protectionRule.minimumAccessLevelForPush],
+          deleteProtectedUpToAccessLevel:
+            ACCESS_LEVEL_GRAPHQL_VALUE_TO_LABEL[protectionRule.deleteProtectedUpToAccessLevel],
+          pushProtectedUpToAccessLevel:
+            ACCESS_LEVEL_GRAPHQL_VALUE_TO_LABEL[protectionRule.pushProtectedUpToAccessLevel],
           repositoryPathPattern: protectionRule.repositoryPathPattern,
         };
       });
@@ -164,7 +166,7 @@ export default {
       this.protectionRuleMutationItem = null;
       this.protectionRuleMutationInProgress = false;
     },
-    isProtectionRuleMinimumAccessLevelForPushFormSelectDisabled(item) {
+    isProtectionRulePushProtectedUpToAccessLevelFormSelectDisabled(item) {
       return this.isProtectionRuleMutationInProgress(item);
     },
     isProtectionRuleDeleteButtonDisabled(item) {
@@ -207,13 +209,13 @@ export default {
       tdClass: 'gl-vertical-align-middle!',
     },
     {
-      key: 'minimumAccessLevelForPush',
-      label: I18N_MINIMUM_ACCESS_LEVEL_FOR_PUSH,
+      key: 'pushProtectedUpToAccessLevel',
+      label: I18N_PUSH_PROTECTED_UP_TO_ACCESS_LEVEL,
       tdClass: 'gl-vertical-align-middle!',
     },
     {
-      key: 'minimumAccessLevelForDelete',
-      label: I18N_MINIMUM_ACCESS_LEVEL_FOR_DELETE,
+      key: 'deleteProtectedUpToAccessLevel',
+      label: I18N_DELETE_PROTECTED_UP_TO_ACCESS_LEVEL,
       tdClass: 'gl-vertical-align-middle!',
     },
     {

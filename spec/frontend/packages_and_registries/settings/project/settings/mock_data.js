@@ -170,14 +170,14 @@ export const containerProtectionRulesData = [
   ...Array.from(Array(15)).map((_e, i) => ({
     id: `gid://gitlab/ContainerRegistry::Protection::Rule/${i}`,
     repositoryPathPattern: `@flight/flight/maintainer-${i}-*`,
-    minimumAccessLevelForPush: 'MAINTAINER',
-    minimumAccessLevelForDelete: 'MAINTAINER',
+    pushProtectedUpToAccessLevel: 'MAINTAINER',
+    deleteProtectedUpToAccessLevel: 'MAINTAINER',
   })),
   {
     id: 'gid://gitlab/ContainerRegistry::Protection::Rule/16',
     repositoryPathPattern: '@flight/flight/owner-16-*',
-    minimumAccessLevelForPush: 'OWNER',
-    minimumAccessLevelForDelete: 'OWNER',
+    pushProtectedUpToAccessLevel: 'OWNER',
+    deleteProtectedUpToAccessLevel: 'OWNER',
   },
 ];
 
@@ -216,9 +216,9 @@ export const createContainerProtectionRuleMutationPayload = ({ override, errors 
 });
 
 export const createContainerProtectionRuleMutationInput = {
-  repositoryPathPattern: `@flight/flight-maintainer-14-*`,
-  minimumAccessLevelForPush: 'MAINTAINER',
-  minimumAccessLevelForDelete: 'MAINTAINER',
+  repositoryPathPattern: `@flight/flight-developer-14-*`,
+  pushProtectedUpToAccessLevel: 'DEVELOPER',
+  deleteProtectedUpToAccessLevel: 'DEVELOPER',
 };
 
 export const createContainerProtectionRuleMutationPayloadErrors = [
