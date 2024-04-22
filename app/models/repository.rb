@@ -52,7 +52,7 @@ class Repository
   # stores its data in the `commit_count` cache key.
   CACHED_METHODS = %i[size recent_objects_size commit_count readme_path contribution_guide
                       changelog license_blob license_gitaly gitignore
-                      branch_names tag_names branch_count
+                      gitlab_ci_yml branch_names tag_names branch_count
                       tag_count avatar exists? root_ref merged_branch_names
                       has_visible_content? issue_template_names_hash merge_request_template_names_hash
                       xcode_project? has_ambiguous_refs?].freeze
@@ -66,6 +66,7 @@ class Repository
     license: %i[license_blob license_gitaly],
     contributing: :contribution_guide,
     gitignore: :gitignore,
+    gitlab_ci: :gitlab_ci_yml,
     avatar: :avatar,
     issue_template: :issue_template_names_hash,
     merge_request_template: :merge_request_template_names_hash,
@@ -678,6 +679,12 @@ class Repository
   end
   cache_method :gitignore
 
+  # Deprecated, use `project.has_ci_config_file?` instead.
+  def gitlab_ci_yml
+    file_on_head(:gitlab_ci)
+  end
+  cache_method :gitlab_ci_yml
+
   def jenkinsfile?
     file_on_head(:jenkinsfile).present?
   end
@@ -949,8 +956,7 @@ class Repository
 
   def cherry_pick(
     user, commit, branch_name, message,
-    start_branch_name: nil, start_project: project,
-    author_name: nil, author_email: nil, dry_run: false)
+    start_branch_name: nil, start_project: project, dry_run: false)
 
     with_cache_hooks do
       raw_repository.cherry_pick(
@@ -960,8 +966,6 @@ class Repository
         message: message,
         start_branch_name: start_branch_name,
         start_repository: start_project.repository.raw_repository,
-        author_name: author_name,
-        author_email: author_email,
         dry_run: dry_run
       )
     end

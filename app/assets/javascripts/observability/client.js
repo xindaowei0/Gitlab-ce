@@ -310,14 +310,6 @@ async function fetchOperations(operationsUrl, serviceName) {
   }
 }
 
-function handleMetricsAttributeFilters(attributeFilters, params) {
-  if (Array.isArray(attributeFilters)) {
-    attributeFilters.forEach(
-      ({ operator, value }) => operator === '=' && params.append('attributes', value),
-    );
-  }
-}
-
 async function fetchMetrics(metricsUrl, { filters = {}, limit } = {}) {
   try {
     const params = new URLSearchParams();
@@ -335,11 +327,6 @@ async function fetchMetrics(metricsUrl, { filters = {}, limit } = {}) {
         }
       }
     }
-
-    if (filters.attribute) {
-      handleMetricsAttributeFilters(filters.attribute, params);
-    }
-
     const { data } = await axios.get(metricsUrl, {
       withCredentials: true,
       params,
@@ -413,10 +400,6 @@ async function fetchMetric(searchUrl, name, type, options = {}) {
       mname: name,
       mtype: type,
     });
-
-    if (options.visual) {
-      params.append('mvisual', options.visual);
-    }
 
     const { attributes, dateRange, groupBy } = options.filters ?? {};
 

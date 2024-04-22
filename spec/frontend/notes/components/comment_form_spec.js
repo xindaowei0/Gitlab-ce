@@ -51,7 +51,7 @@ describe('issue_comment_form component', () => {
   const findCommentButton = () => findCommentTypeDropdown().find('button');
   const findErrorAlerts = () => wrapper.findAllComponents(GlAlert).wrappers;
 
-  const createStore = ({ actions = { saveNote: jest.fn() }, state = {}, getters = {} } = {}) => {
+  const createStore = ({ actions = { saveNote: jest.fn() }, state = {} } = {}) => {
     const baseModule = notesModule();
 
     return new Vuex.Store({
@@ -63,10 +63,6 @@ describe('issue_comment_form component', () => {
       state: {
         ...baseModule.state,
         ...state,
-      },
-      getters: {
-        ...baseModule.getters,
-        ...getters,
       },
     });
   };
@@ -474,50 +470,6 @@ describe('issue_comment_form component', () => {
                 isDraft: true,
               });
             });
-
-            it('should add comment when shift+cmd+enter is pressed', async () => {
-              mountComponent({ mountFunction: mountExtended, initialData: { note: 'a' }, store });
-              jest.spyOn(store, 'dispatch').mockResolvedValue();
-              await findMarkdownEditorTextarea().trigger('keydown.enter', {
-                shiftKey: true,
-                metaKey: true,
-              });
-              expect(store.dispatch).toHaveBeenCalledWith('saveNote', {
-                data: {
-                  merge_request_diff_head_sha: undefined,
-                  note: {
-                    internal: false,
-                    note: 'a',
-                    noteable_id: noteableDataMock.id,
-                    noteable_type: 'Issue',
-                  },
-                },
-                endpoint: noteableDataMock.create_note_path,
-                isDraft: false,
-              });
-            });
-
-            it('should add comment when shift+ctrl+enter is pressed', async () => {
-              mountComponent({ mountFunction: mountExtended, initialData: { note: 'a' }, store });
-              jest.spyOn(store, 'dispatch').mockResolvedValue();
-              await findMarkdownEditorTextarea().trigger('keydown.enter', {
-                shiftKey: true,
-                ctrlKey: true,
-              });
-              expect(store.dispatch).toHaveBeenCalledWith('saveNote', {
-                data: {
-                  merge_request_diff_head_sha: undefined,
-                  note: {
-                    internal: false,
-                    note: 'a',
-                    noteable_id: noteableDataMock.id,
-                    noteable_type: 'Issue',
-                  },
-                },
-                endpoint: noteableDataMock.create_note_path,
-                isDraft: false,
-              });
-            });
           });
         });
       });
@@ -690,14 +642,6 @@ describe('issue_comment_form component', () => {
         const checkbox = findConfidentialNoteCheckbox();
         expect(checkbox.exists()).toBe(true);
         expect(checkbox.element.checked).toBe(false);
-      });
-
-      it('renders checkbox when hasDrafts is true', () => {
-        const store = createStore({ getters: { hasDrafts: () => true } });
-
-        mountComponent({ store });
-
-        expect(findConfidentialNoteCheckbox().exists()).toBe(true);
       });
 
       it('should not render checkbox if user is not at least a reporter', () => {

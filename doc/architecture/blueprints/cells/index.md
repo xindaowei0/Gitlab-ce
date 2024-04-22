@@ -186,9 +186,7 @@ flowchart TD
 
 ### 3. Routing layer
 
-See [Cells: Routing Service](routing-service.md) for HTTP Routing.
-
-See [Cells: SSH Routing Service](ssh_routing_service.md) for SSH Routing.
+See [Cells: Routing Service](routing-service.md).
 
 ### 4. Infrastructure
 
@@ -319,7 +317,8 @@ For example, users on GitLab Dedicated don't have to have a different and unique
 
 ### Can different Cells communicate with each other?
 
-Not directly, our goal is to keep them isolated and only communicate using global services.
+Up until iteration 3, Cells communicate with each other only via a shared database that contains common data.
+In iteration 4 we are going to evaluate the option of Cells calling each other via API to provide more isolation and reliability.
 
 ### How are Cells provisioned?
 
@@ -372,7 +371,7 @@ Cluster-wide features are strongly discouraged because:
   Services that might initially be cluster-wide are still expected to be split in the future to achieve full service isolation.
   No feature should be built to depend on such a service (like Elasticsearch).
 
-### Will Cells use the [reference architecture for up to 1000 RPS or 50,000 users](../../../administration/reference_architectures/50k_users.md)?
+### Will Cells use the [reference architecture for 50,000 users](../../../administration/reference_architectures/50k_users.md)?
 
 The infrastructure team will properly size Cells depending on the load.
 The Tenant Scale team sees an opportunity to use GitLab Dedicated as a base for Cells deployment.
@@ -381,8 +380,6 @@ The Tenant Scale team sees an opportunity to use GitLab Dedicated as a base for 
 
 - [ADR-001: Routing Technology using Cloudflare Workers](decisions/001_routing_technology.md)
 - [ADR-002: One GCP Project per Cell](decisions/002_gcp_project_boundary.md)
-- [ADR-003: One GKE Cluster per Cell](decisions/003_num_gke_clusters_per_cell.md)
-- [ADR-004: One VPC per Cell, with Private Service Connect for internal communication between Cells](decisions/004_vpc_subnet_design.md)
 
 ## Links
 

@@ -86,10 +86,6 @@ module QA
         ENV['CI_PROJECT_NAME']
       end
 
-      def ci_project_path
-        ENV['CI_PROJECT_PATH']
-      end
-
       def schedule_type
         ENV['SCHEDULE_TYPE']
       end
@@ -521,6 +517,10 @@ module QA
         ENV['QA_RUNTIME_SCENARIO_ATTRIBUTES']
       end
 
+      def disable_rspec_retry?
+        enabled?(ENV['QA_DISABLE_RSPEC_RETRY'], default: false)
+      end
+
       def simulate_slow_connection?
         enabled?(ENV['QA_SIMULATE_SLOW_CONNECTION'], default: false)
       end
@@ -689,34 +689,6 @@ module QA
       # @return [String]
       def docker_network
         ENV["QA_DOCKER_NETWORK"]
-      end
-
-      # Product analytics configurator string (e.g. https://usr:pass@gl-configurator.gitlab.com)
-      #
-      # @return [String]
-      def pa_configurator_url
-        ENV['PA_CONFIGURATOR_URL']
-      end
-
-      # Product analytics collector url (e.g. https://collector.gitlab.com)
-      #
-      # @return [String]
-      def pa_collector_host
-        ENV['PA_COLLECTOR_HOST']
-      end
-
-      # Product analytics cube api url (e.g. https://cube.gitlab.com)
-      #
-      # @return [String]
-      def pa_cube_api_url
-        ENV['PA_CUBE_API_URL']
-      end
-
-      # Product analytics cube api key
-      #
-      # @return [String]
-      def pa_cube_api_key
-        ENV['PA_CUBE_API_KEY']
       end
 
       # Test run is in rspec retried process

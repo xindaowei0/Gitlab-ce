@@ -85,8 +85,7 @@ FactoryBot.define do
   factory :phorge_integration, class: 'Integrations::Phorge' do
     project
     active { true }
-    project_url { 'http://phorge.example.com' }
-    issues_url { 'http://phorge.example.com/issues/:id' }
+    issue_tracker
   end
 
   factory :prometheus_integration, class: 'Integrations::Prometheus' do

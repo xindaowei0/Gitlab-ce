@@ -408,7 +408,6 @@ class User < MainClusterwide::ApplicationRecord
     :sourcegraph_enabled, :sourcegraph_enabled=,
     :gitpod_enabled, :gitpod_enabled=,
     :use_web_ide_extension_marketplace, :use_web_ide_extension_marketplace=,
-    :extensions_marketplace_opt_in_status, :extensions_marketplace_opt_in_status=,
     :setup_for_company, :setup_for_company=,
     :project_shortcut_buttons, :project_shortcut_buttons=,
     :keyboard_shortcuts_enabled, :keyboard_shortcuts_enabled=,
@@ -623,8 +622,9 @@ class User < MainClusterwide::ApplicationRecord
         .expiring_soon_and_not_notified)
   end
 
-  scope :with_personal_access_tokens_expiring_soon, -> do
-    includes(:expiring_soon_and_unnotified_personal_access_tokens)
+  scope :with_personal_access_tokens_expiring_soon_and_ids, ->(ids) do
+    where(id: ids)
+    .includes(:expiring_soon_and_unnotified_personal_access_tokens)
   end
 
   scope :order_recent_sign_in, -> { reorder(arel_table[:current_sign_in_at].desc.nulls_last) }
@@ -1015,10 +1015,6 @@ class User < MainClusterwide::ApplicationRecord
     def generate_incoming_mail_token
       "#{INCOMING_MAIL_TOKEN_PREFIX}#{SecureRandom.hex.to_i(16).to_s(36)}"
     end
-
-    def username_exists?(username)
-      exists?(username: username)
-    end
   end
 
   #
@@ -1193,23 +1189,10 @@ class User < MainClusterwide::ApplicationRecord
   end
 
   def unique_email
-    email_taken = errors.added?(:email, _('has already been taken'))
+    return if errors.added?(:email, _('has already been taken'))
 
-    if !email_taken && !emails.exists?(email: email) && Email.exists?(email: email)
+    if !emails.exists?(email: email) && Email.exists?(email: email)
       errors.add(:email, _('has already been taken'))
-      email_taken = true
-    end
-
-    if email_taken &&
-        ::Feature.enabled?(:delay_delete_own_user) &&
-        User.find_by_any_email(email)&.deleted_own_account?
-
-      help_page_url = Rails.application.routes.url_helpers.help_page_url(
-        'user/profile/account/delete_account',
-        anchor: 'delete-your-own-account'
-      )
-
-      errors.add(:email, _('is linked to an account pending deletion.'), help_page_url: help_page_url)
     end
   end
 
@@ -1708,19 +1691,25 @@ class User < MainClusterwide::ApplicationRecord
     end
   end
 
-  def assign_personal_namespace(organization)
+  # rubocop:disable Style/Semicolon -- This exception will be removed in Feature Flag cleanup https://gitlab.com/gitlab-org/gitlab/-/issues/443494
+  def assign_personal_namespace(organization = (no_arg_passed = true; nil))
     return namespace if namespace
 
     namespace_attributes = { path: username, name: name }
 
-    # Do not explicitly assign if organization is `nil`
-    namespace_attributes[:organization] = organization if organization
+    if Feature.enabled?(:personal_namespace_require_org)
+      # Require organization argument but `nil` is allowed
+      raise(ArgumentError, "Organization is missing") if no_arg_passed
+
+      namespace_attributes[:organization] = organization if organization
+    end
 
     build_namespace(namespace_attributes)
     namespace.build_namespace_settings
 
     namespace
   end
+  # rubocop:enable Style/Semicolon
 
   def set_username_errors
     namespace_path_errors = self.errors.delete(:"namespace.path")

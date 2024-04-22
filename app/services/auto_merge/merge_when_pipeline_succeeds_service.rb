@@ -9,13 +9,13 @@ module AutoMerge
     end
 
     def process(merge_request)
-      logger.info("Processing Automerge - MWPS")
+      logger.info("Processing Automerge")
       return unless merge_request.diff_head_pipeline_success?
 
-      logger.info("Pipeline Success - MWPS")
+      logger.info("Pipeline Success")
       return unless merge_request.mergeable?
 
-      logger.info("Merge request mergeable - MWPS")
+      logger.info("Merge request mergeable")
 
       merge_request.merge_async(merge_request.merge_user_id, merge_request.merge_params)
     end
@@ -34,7 +34,7 @@ module AutoMerge
 
     def available_for?(merge_request)
       super do
-        merge_request.auto_merge_available_when_pipeline_succeeds?
+        check_availability(merge_request)
       end
     end
 
@@ -42,6 +42,10 @@ module AutoMerge
 
     def add_system_note(merge_request)
       SystemNoteService.merge_when_pipeline_succeeds(merge_request, project, current_user, merge_request.diff_head_pipeline.sha) if merge_request.saved_change_to_auto_merge_enabled?
+    end
+
+    def check_availability(merge_request)
+      merge_request.diff_head_pipeline&.active?
     end
 
     def notify(merge_request)

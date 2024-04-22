@@ -445,6 +445,7 @@
 - spec/features/profiles/chat_names_spec.rb
 - spec/features/profiles/emails_spec.rb
 - spec/features/profiles/gpg_keys_spec.rb
+- spec/features/profiles/keys_spec.rb
 - spec/features/profiles/list_users_comment_template_spec.rb
 - spec/features/profiles/oauth_applications_spec.rb
 - spec/features/profiles/password_spec.rb
@@ -546,7 +547,6 @@
 - spec/features/projects/show/redirects_spec.rb
 - spec/features/projects/show/rss_spec.rb
 - spec/features/projects/show/user_interacts_with_auto_devops_banner_spec.rb
-- spec/features/projects/show/user_interacts_with_dropdown_actions_spec.rb
 - spec/features/projects/show/user_interacts_with_stars_spec.rb
 - spec/features/projects/show/user_sees_collaboration_links_spec.rb
 - spec/features/projects/show/user_sees_git_instructions_spec.rb
@@ -598,7 +598,6 @@
 - spec/features/user_settings/active_sessions_spec.rb
 - spec/features/user_settings/password_spec.rb
 - spec/features/user_settings/personal_access_tokens_spec.rb
-- spec/features/user_settings/ssh_keys_spec.rb
 - spec/features/users/login_spec.rb
 - spec/features/users/overview_spec.rb
 - spec/features/users/rss_spec.rb
@@ -977,6 +976,7 @@
 - spec/services/work_items/update_service_spec.rb
 - spec/tasks/gitlab/backup_rake_spec.rb
 - spec/tasks/gitlab/check_rake_spec.rb
+- spec/tasks/import_rake_spec.rb
 - spec/views/layouts/header/_new_dropdown.haml_spec.rb
 - spec/views/layouts/profile.html.haml_spec.rb
 - spec/views/profiles/preferences/show.html.haml_spec.rb

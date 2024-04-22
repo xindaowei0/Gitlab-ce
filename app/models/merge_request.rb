@@ -25,8 +25,6 @@ class MergeRequest < ApplicationRecord
   include Todoable
   include Spammable
 
-  ignore_columns :head_pipeline_id_convert_to_bigint, remove_with: '17.1', remove_after: '2024-06-14'
-
   extend ::Gitlab::Utils::Override
 
   sha_attribute :squash_commit_sha
@@ -97,12 +95,8 @@ class MergeRequest < ApplicationRecord
   has_many :merge_requests_closing_issues,
     class_name: 'MergeRequestsClosingIssues',
     dependent: :delete_all # rubocop:disable Cop/ActiveRecordDependent
-  has_many :merge_requests_closing_issues_closes_work_item,
-    -> { closes_work_item },
-    class_name: 'MergeRequestsClosingIssues',
-    inverse_of: :merge_request
 
-  has_many :cached_closes_issues, through: :merge_requests_closing_issues_closes_work_item, source: :issue
+  has_many :cached_closes_issues, through: :merge_requests_closing_issues, source: :issue
   has_many :pipelines_for_merge_request, foreign_key: 'merge_request_id', class_name: 'Ci::Pipeline', inverse_of: :merge_request
   has_many :suggestions, through: :notes
   has_many :unresolved_notes, -> { unresolved }, as: :noteable, class_name: 'Note', inverse_of: :noteable
@@ -485,11 +479,6 @@ class MergeRequest < ApplicationRecord
     end
   }
 
-  scope :merged_without_state_event_source, -> {
-    joins(:resource_state_events)
-    .merge(ResourceStateEvent.merged_with_no_event_source)
-  }
-
   def self.total_time_to_merge
     join_metrics
       .where(
@@ -684,7 +673,11 @@ class MergeRequest < ApplicationRecord
 
   def committers(with_merge_commits: false, lazy: false)
     strong_memoize_with(:committers, with_merge_commits, lazy) do
-      commits.committers(with_merge_commits: with_merge_commits, lazy: lazy)
+      if Feature.enabled?(:lazy_merge_request_committers, project)
+        commits.committers(with_merge_commits: with_merge_commits, lazy: lazy)
+      else
+        commits.committers(with_merge_commits: with_merge_commits)
+      end
     end
   end
 
@@ -1235,18 +1228,8 @@ class MergeRequest < ApplicationRecord
   alias_method :wip_title, :draft_title
 
   def skipped_mergeable_checks(options = {})
-    merge_when_checks_pass_strat = options[:auto_merge_strategy] == ::AutoMergeService::STRATEGY_MERGE_WHEN_CHECKS_PASS
-
-    skip_additional_checks = merge_when_checks_pass_strat &&
-      ::Feature.enabled?(:additional_merge_when_checks_ready, project)
-
     {
-      skip_ci_check: options.fetch(:auto_merge_requested, false),
-      skip_approved_check: merge_when_checks_pass_strat,
-      skip_draft_check: skip_additional_checks,
-      skip_blocked_check: skip_additional_checks,
-      skip_discussions_check: skip_additional_checks,
-      skip_external_status_check: skip_additional_checks
+      skip_ci_check: options.fetch(:auto_merge_requested, false)
     }
   end
 
@@ -1295,28 +1278,31 @@ class MergeRequest < ApplicationRecord
   # skip_approved_check
   # skip_blocked_check
   # skip_external_status_check
-  def mergeable_state?(**params)
-    results = check_mergeability_states(checks: self.class.mergeable_state_checks, **params)
-
-    results.success?
+  def mergeable_state?(**mergeable_state_check_params)
+    additional_checks = execute_merge_checks(
+      self.class.mergeable_state_checks,
+      params: mergeable_state_check_params
+    )
+    additional_checks.success?
   end
 
-  # This runs only git related checks
-  def mergeable_git_state?(**params)
-    results = check_mergeability_states(checks: self.class.mergeable_git_state_checks, **params)
+  def mergeable_git_state?(skip_rebase_check: false)
+    checks = execute_merge_checks(
+      self.class.mergeable_git_state_checks,
+      params: {
+        skip_rebase_check: skip_rebase_check
+      }
+    )
 
-    results.success?
-  end
-
-  # This runs all the checks
-  def mergeability_checks_pass?(**params)
-    results = check_mergeability_states(checks: self.class.all_mergeability_checks, **params)
-
-    results.success?
+    checks.success?
   end
 
   def all_mergeability_checks_results
-    check_mergeability_states(checks: self.class.all_mergeability_checks, execute_all: true).payload[:results]
+    execute_merge_checks(
+      self.class.all_mergeability_checks,
+      params: {},
+      execute_all: true
+    ).payload[:results]
   end
 
   def ff_merge_possible?
@@ -1417,12 +1403,12 @@ class MergeRequest < ApplicationRecord
     return if closed? || merged?
 
     transaction do
-      self.merge_requests_closing_issues.closes_work_item.delete_all
+      self.merge_requests_closing_issues.delete_all
 
       closes_issues(current_user).each do |issue|
         next if issue.is_a?(ExternalIssue)
 
-        self.merge_requests_closing_issues.create!(issue: issue, closes_work_item: true)
+        self.merge_requests_closing_issues.create!(issue: issue)
       end
     end
   end
@@ -2225,36 +2211,9 @@ class MergeRequest < ApplicationRecord
     merge_request_diff.get_patch_id_sha
   end
 
-  def auto_merge_available_when_pipeline_succeeds?
-    pipeline = diff_head_pipeline
-    return unless pipeline
-
-    if auto_merge_when_incomplete_pipeline_succeeds_enabled?
-      !pipeline.complete?
-    else
-      pipeline.active?
-    end
-  end
-
   private
 
   attr_accessor :skip_fetch_ref
-
-  def auto_merge_when_incomplete_pipeline_succeeds_enabled?
-    Feature.enabled?(
-      :auto_merge_when_incomplete_pipeline_succeeds,
-      Project.actor_from_id(target_project_id),
-      type: :gitlab_com_derisk
-    )
-  end
-
-  def check_mergeability_states(checks:, execute_all: false, **params)
-    execute_merge_checks(
-      checks,
-      params: params,
-      execute_all: execute_all
-    )
-  end
 
   def merge_base_pipelines
     return ::Ci::Pipeline.none unless diff_head_pipeline&.target_sha

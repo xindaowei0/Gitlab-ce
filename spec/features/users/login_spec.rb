@@ -103,6 +103,7 @@ RSpec.describe 'Login', :clean_gitlab_redis_sessions, feature_category: :system_
     before do
       stub_application_setting_enum('email_confirmation_setting', 'hard')
       allow(User).to receive(:allow_unconfirmed_access_for).and_return grace_period
+      stub_feature_flags(identity_verification: false)
     end
 
     context 'within the grace period' do
@@ -1044,7 +1045,7 @@ RSpec.describe 'Login', :clean_gitlab_redis_sessions, feature_category: :system_
         fill_in 'user_password', with: user.password
         fill_in 'user_new_password', with: new_password
         fill_in 'user_password_confirmation', with: new_password
-        click_button 'Update password'
+        click_button 'Set new password'
 
         expect(page).to have_content('Password successfully changed')
       end
@@ -1091,6 +1092,7 @@ RSpec.describe 'Login', :clean_gitlab_redis_sessions, feature_category: :system_
 
     before do
       stub_application_setting_enum('email_confirmation_setting', 'soft')
+      stub_feature_flags(identity_verification: false)
       allow(User).to receive(:allow_unconfirmed_access_for).and_return grace_period
     end
 

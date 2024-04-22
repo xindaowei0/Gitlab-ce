@@ -158,19 +158,31 @@ To use GitLab.com components in a self-managed instance, you must
 
 In order of highest priority first, the component version can be:
 
-- A commit SHA, for example `e3262fdd0914fa823210cdb79a8c421e2cef79d8`.
+- A commit SHA, for example `e3262fdd0914fa823210cdb79a8c421e2cef79d8`. Use a commit SHA
+  to pin a component to a specific version that is not [published in the CI/CD catalog](#publish-a-new-release).
 - A tag, for example: `1.0.0`. If a tag and commit SHA exist with the same name,
-  the commit SHA takes precedence over the tag. Components released to the CI/CD
-  should be tagged with a [semantic version](#semantic-versioning).
+  the commit SHA takes precedence over the tag.
 - A branch name, for example `main`. If a branch and tag exist with the same name,
   the tag takes precedence over the branch.
-- `~latest`, which always points to the latest semantic version
-  published in the CI/CD Catalog. Use `~latest` only if you want to use the absolute
-  latest version at all times, which could include breaking changes.
+- `~latest`, which is a special version that always points to the latest semantic version
+  published in the CI/CD Catalog. Use `~latest` only if you want to use
+  the absolute latest version at all times, which could include breaking changes.
 
-You can use any version supported by the component, but using a version published
-to the CI/CD catalog is recommended. The version referenced with a commit SHA or branch name
-might not be published in the CI/CD catalog, but could be used for testing.
+You can use any [version](#component-versions) supported by the component, but using a
+version published to the CI/CD catalog is recommended.
+
+#### Use semantic versioning
+
+When tagging and [releasing new versions](#publish-a-new-release) of components,
+you must use [semantic versioning](https://semver.org). Semantic versioning is the standard
+for communicating that a change is a major, minor, patch, or other kind of change.
+
+For example:
+
+- `1.0.0`
+- `2.1.3`
+- `1.0.0-alpha`
+- `3.0.0-rc1`
 
 ## CI/CD Catalog
 
@@ -265,53 +277,9 @@ To publish a new version of the component to the catalog:
 
 1. Create a [new tag](../../user/project/repository/tags/index.md#create-a-tag) for the release,
    which should trigger a tag pipeline that contains the job responsible for creating the release.
-   The tag must use [semantic versioning](#semantic-versioning).
 
 After the release job completes successfully, the release is created and the new version
 is published to the CI/CD catalog.
-
-#### Semantic versioning
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/427286) in GitLab 16.10.
-
-When tagging and [releasing new versions](#publish-a-new-release) of components to the Catalog,
-you must use [semantic versioning](https://semver.org). Semantic versioning is the standard
-for communicating that a change is a major, minor, patch, or other kind of change.
-
-For example, `1.0.0`, `2.3.4`, and `1.0.0-alpha` are all valid semantic versions.
-
-##### Semantic version ranges
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/450835) in GitLab 16.11
-
-When [referencing a CI/CD catalog component](#component-versions), you can use a
-special format to specify the latest version in a range.
-
-To specify the latest release of:
-
-- A minor version, use both the major and minor version numbers in the reference,
-  but not the patch version number. For example, use `1.1` to use the latest version
-  that starts with `1.1`, including `1.1.0` or `1.1.9`, but not `1.2.0`.
-- A major version, use only the major version number in the reference. For example,
-  use `1` to use the latest version that starts with `1.`, like `1.0.0` or `1.9.9`,
-  but not `2.0.0`.
-- All versions, use `~latest` to use the latest released version.
-
-For example, a component is released in this exact order:
-
-1. `1.0.0`
-1. `1.1.0`
-1. `2.0.0`
-1. `1.1.1`
-1. `1.2.0`
-1. `2.1.0`
-1. `2.0.1`
-
-In this example, referencing the component with:
-
-- `1` would use the `1.2.0` version.
-- `1.1` would use the `1.1.1` version.
-- `~latest` would use the `2.1.0` version.
 
 ### Unpublish a component project
 
@@ -414,7 +382,7 @@ ensure-job-added:
   script:
     - |
       route="${CI_API_V4_URL}/projects/$CI_PROJECT_ID/pipelines/$CI_PIPELINE_ID/jobs"
-      count=`curl --silent --header $route | jq 'map(select(.name | contains("component job of my-component"))) | length'`
+      count=`curl --silent --header "JOB-TOKEN: $CI_JOB_TOKEN" $route | jq 'map(select(.name | contains("component job of my-component"))) | length'`
       if [ "$count" != "1" ]; then
         exit 1; else
         echo "Component Job present"
@@ -435,9 +403,6 @@ create-release:
 
 After committing and pushing changes, the pipeline tests the component, then creates
 a release if the earlier jobs pass.
-
-NOTE:
-Authentication is necessary if the project is private.
 
 #### Test a component against sample files
 
@@ -637,7 +602,7 @@ You might receive an error message similar to the following when using the `~lat
 version qualifier to reference a component hosted by a [catalog project](#set-a-component-project-as-a-catalog-project):
 
 ```plaintext
-This GitLab CI configuration is invalid: component 'gitlab.com/my-namespace/my-project/my-component@~latest' - content not found
+This GitLab CI configuration is invalid: component 'gitlab.com/my-namespace/my-project/my-component@~latest' - content not found`
 ```
 
 The `~latest` behavior [was updated](https://gitlab.com/gitlab-org/gitlab/-/issues/442238)

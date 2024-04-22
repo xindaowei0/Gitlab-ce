@@ -18,8 +18,7 @@ RSpec.describe Gitlab::Ci::Config::Entry::Include::Rules::Rule, feature_category
     it { is_expected.to be_valid }
 
     it 'returns the expected value' do
-      # Change `subject` to `entry` after FF `ci_support_rules_exists_paths_and_project` removed
-      expect(subject.value).to eq(expected_value || config.compact)
+      expect(entry.value).to eq(expected_value || config.compact)
     end
   end
 
@@ -27,8 +26,7 @@ RSpec.describe Gitlab::Ci::Config::Entry::Include::Rules::Rule, feature_category
     it { is_expected.not_to be_valid }
 
     it 'has errors' do
-      # Change `subject` to `entry` after FF `ci_support_rules_exists_paths_and_project` removed
-      expect(subject.errors).to include(error_message)
+      expect(entry.errors).to include(error_message)
     end
   end
 
@@ -87,127 +85,20 @@ RSpec.describe Gitlab::Ci::Config::Entry::Include::Rules::Rule, feature_category
   end
 
   context 'when specifying an exists: clause' do
-    context 'with a string' do
-      let(:config) { { exists: 'paths/**/*.rb' } }
+    let(:config) { { exists: './this.md' } }
 
-      it_behaves_like 'a valid config', { exists: { paths: ['paths/**/*.rb'] } }
-    end
+    it_behaves_like 'a valid config'
 
-    context 'with a nil value' do
-      let(:config) { { exists: nil } }
+    context 'when exists: clause is an array' do
+      let(:config) { { exists: ['./this.md', './that.md'] } }
 
       it_behaves_like 'a valid config'
     end
 
-    context 'with an array' do
-      let(:config) { { exists: ['this.md', 'subdir/that.md'] } }
+    context 'when exists: clause is null' do
+      let(:config) { { exists: nil } }
 
-      it_behaves_like 'a valid config', { exists: { paths: ['this.md', 'subdir/that.md'] } }
-
-      context 'when empty array' do
-        let(:config) { { exists: [] } }
-
-        it_behaves_like 'a valid config', { exists: { paths: [] } }
-      end
-
-      context 'when array contains integers' do
-        let(:config) { { exists: [1, 2, 3] } }
-
-        it_behaves_like 'an invalid config', /should be an array of strings/
-      end
-
-      context 'when array has more items than MAX_PATHS' do
-        let(:config) { { exists: ['app/*'] * 51 } }
-
-        it_behaves_like 'a valid config', { exists: { paths: ['app/*'] * 51 } }
-      end
-    end
-
-    context 'with a hash' do
-      context 'when empty hash' do
-        let(:config) { { exists: {} } }
-
-        it_behaves_like 'a valid config', { exists: { paths: [] } }
-      end
-
-      context 'with paths:' do
-        let(:config) { { exists: { paths: ['this.md'] } } }
-
-        it_behaves_like 'a valid config'
-
-        context 'with project:' do
-          let(:config) { { exists: { paths: ['this.md'], project: 'path/to/project' } } }
-
-          it_behaves_like 'a valid config'
-        end
-
-        context 'with project: and ref:' do
-          let(:config) { { exists: { paths: ['this.md'], project: 'path/to/project', ref: 'refs/heads/branch1' } } }
-
-          it_behaves_like 'a valid config'
-        end
-      end
-    end
-
-    context 'when FF `ci_support_rules_exists_paths_and_project` is disabled' do
-      let(:new_factory) do
-        Gitlab::Config::Entry::Factory.new(described_class).value(config)
-      end
-
-      subject(:new_entry) { new_factory.create! }
-
-      before do
-        stub_feature_flags(ci_support_rules_exists_paths_and_project: false)
-        new_entry.compose!
-      end
-
-      context 'when exists: clause is a string' do
-        let(:config) { { exists: './this.md' } }
-
-        it_behaves_like 'a valid config'
-      end
-
-      context 'when exists: clause is an array' do
-        let(:config) { { exists: ['./this.md', './that.md'] } }
-
-        it_behaves_like 'a valid config'
-      end
-
-      context 'when exists: clause is an empty array' do
-        let(:config) { { exists: [] } }
-
-        it_behaves_like 'a valid config'
-      end
-
-      context 'when exists: clause is an array of integers' do
-        let(:config) { { exists: [1, 2, 3] } }
-
-        it_behaves_like 'an invalid config', /should be an array of strings or a string/
-      end
-
-      context 'when exists: clause has more items than MAX_PATHS' do
-        let(:config) { { exists: ['app/*'] * 51 } }
-
-        it_behaves_like 'a valid config'
-      end
-
-      context 'when exists: clause is null' do
-        let(:config) { { exists: nil } }
-
-        it_behaves_like 'a valid config'
-      end
-
-      context 'when exists: clause is a hash' do
-        let(:config) { { exists: { paths: ['abc.md'] } } }
-
-        it_behaves_like 'an invalid config', /should be an array of strings or a string/
-      end
-
-      context 'when exists: clause is an empty hash' do
-        let(:config) { { exists: {} } }
-
-        it_behaves_like 'a valid config'
-      end
+      it_behaves_like 'a valid config'
     end
   end
 

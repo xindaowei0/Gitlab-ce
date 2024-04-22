@@ -6,7 +6,6 @@ export const mockAssignees = [
     id: 'gid://gitlab/User/1',
     avatarUrl: '',
     webUrl: '',
-    webPath: '/doe_I',
     name: 'John Doe',
     username: 'doe_I',
   },
@@ -15,7 +14,6 @@ export const mockAssignees = [
     id: 'gid://gitlab/User/2',
     avatarUrl: '',
     webUrl: '',
-    webPath: '/ruthfull',
     name: 'Marcus Rutherford',
     username: 'ruthfull',
   },
@@ -136,7 +134,6 @@ export const workItemQueryResponse = {
         name: 'Administrator',
         username: 'root',
         webUrl: 'http://127.0.0.1:3000/root',
-        webPath: '/root',
         __typename: 'UserCore',
       },
       namespace: {
@@ -542,64 +539,6 @@ export const mockBlockingLinkedItem = {
   __typename: 'WorkItemWidgetLinkedItems',
 };
 
-export const mockBlockedByLinkedItem = {
-  type: WIDGET_TYPE_LINKED_ITEMS,
-  linkedItems: {
-    nodes: [
-      {
-        linkId: 'gid://gitlab/WorkItems::RelatedWorkItemLink/8',
-        linkType: 'is_blocked_by',
-        workItem: {
-          id: 'gid://gitlab/WorkItem/675',
-          iid: '83',
-          confidential: true,
-          workItemType: {
-            id: 'gid://gitlab/WorkItems::Type/5',
-            name: 'Task',
-            iconName: 'issue-type-task',
-            __typename: 'WorkItemType',
-          },
-          reference: 'test-project-path#1',
-          title: 'Task 1201',
-          state: 'OPEN',
-          createdAt: '2023-03-28T10:50:16Z',
-          closedAt: null,
-          webUrl: '/gitlab-org/gitlab-test/-/work_items/83',
-          widgets: [],
-          __typename: 'WorkItem',
-        },
-        __typename: 'LinkedWorkItemType',
-      },
-      {
-        linkId: 'gid://gitlab/WorkItems::RelatedWorkItemLink/8',
-        linkType: 'is_blocked_by',
-        workItem: {
-          id: 'gid://gitlab/WorkItem/676',
-          iid: '84',
-          confidential: true,
-          workItemType: {
-            id: 'gid://gitlab/WorkItems::Type/5',
-            name: 'Task',
-            iconName: 'issue-type-task',
-            __typename: 'WorkItemType',
-          },
-          reference: 'test-project-path#1',
-          title: 'Task 1202',
-          state: 'OPEN',
-          createdAt: '2023-03-28T10:50:16Z',
-          closedAt: null,
-          webUrl: '/gitlab-org/gitlab-test/-/work_items/84',
-          widgets: [],
-          __typename: 'WorkItem',
-        },
-        __typename: 'LinkedWorkItemType',
-      },
-    ],
-    __typename: 'LinkedWorkItemTypeConnection',
-  },
-  __typename: 'WorkItemWidgetLinkedItems',
-};
-
 export const mockLinkedItems = {
   type: WIDGET_TYPE_LINKED_ITEMS,
   linkedItems: {
@@ -861,7 +800,6 @@ export const workItemResponseFactory = ({
                     name: 'rookie',
                     username: 'rookie',
                     webUrl: 'rookie',
-                    webPath: '/rookie',
                   },
                 ],
               },
@@ -1981,7 +1919,6 @@ export const projectMembersResponseWithCurrentUser = {
               name: 'rookie',
               username: 'rookie',
               webUrl: 'rookie',
-              webPath: '/rookie',
               status: null,
             },
           },
@@ -1995,7 +1932,6 @@ export const projectMembersResponseWithCurrentUser = {
               name: 'Administrator',
               username: 'root',
               webUrl: '/root',
-              webPath: '/root',
               status: null,
             },
           },
@@ -2023,7 +1959,6 @@ export const projectMembersAutocompleteResponseWithCurrentUser = {
           name: 'rookie',
           username: 'rookie',
           webUrl: 'rookie',
-          webPath: '/rookie',
           status: null,
         },
         {
@@ -2034,7 +1969,6 @@ export const projectMembersAutocompleteResponseWithCurrentUser = {
           name: 'Administrator',
           username: 'root',
           webUrl: '/root',
-          webPath: '/root',
           status: null,
         },
       ],
@@ -2058,7 +1992,6 @@ export const projectMembersResponseWithDuplicates = {
               name: 'rookie',
               username: 'rookie',
               webUrl: 'rookie',
-              webPath: 'rookie',
               status: null,
             },
           },
@@ -2071,7 +2004,6 @@ export const projectMembersResponseWithDuplicates = {
               name: 'rookie',
               username: 'rookie',
               webUrl: 'rookie',
-              webPath: 'rookie',
               status: null,
             },
           },
@@ -2085,7 +2017,6 @@ export const projectMembersResponseWithDuplicates = {
               name: 'Administrator',
               username: 'root',
               webUrl: '/root',
-              webPath: '/root',
               status: null,
             },
           },
@@ -2099,7 +2030,6 @@ export const projectMembersResponseWithDuplicates = {
               name: 'Administrator',
               username: 'root',
               webUrl: '/root',
-              webPath: '/root',
               status: null,
             },
           },
@@ -2130,7 +2060,6 @@ export const projectMembersResponseWithCurrentUserWithNextPage = {
               name: 'rookie',
               username: 'rookie',
               webUrl: 'rookie',
-              webPath: '/root',
               status: null,
             },
           },
@@ -2144,7 +2073,6 @@ export const projectMembersResponseWithCurrentUserWithNextPage = {
               name: 'Administrator',
               username: 'root',
               webUrl: '/root',
-              webPath: '/root',
               status: null,
             },
           },
@@ -2202,7 +2130,6 @@ export const projectMembersResponseWithoutCurrentUser = {
               name: 'rookie',
               username: 'rookie',
               webUrl: 'rookie',
-              webPath: 'rookie',
               status: null,
             },
           },
@@ -2222,7 +2149,6 @@ export const currentUserResponse = {
       name: 'Administrator',
       username: 'root',
       webUrl: '/root',
-      webPath: '/root',
     },
   },
 };
@@ -2497,7 +2423,6 @@ export const mockWorkItemNotesResponse = {
                         name: 'Administrator',
                         username: 'root',
                         webUrl: 'http://127.0.0.1:3000/root',
-                        webPath: '/root',
                         __typename: 'UserCore',
                       },
                       __typename: 'Note',
@@ -2548,7 +2473,6 @@ export const mockWorkItemNotesResponse = {
                         name: 'Administrator',
                         username: 'root',
                         webUrl: 'http://127.0.0.1:3000/root',
-                        webPath: '/root',
                         __typename: 'UserCore',
                       },
                       __typename: 'Note',
@@ -2598,7 +2522,6 @@ export const mockWorkItemNotesResponse = {
                         name: 'Administrator',
                         username: 'root',
                         webUrl: 'http://127.0.0.1:3000/root',
-                        webPath: '/root',
                         __typename: 'UserCore',
                       },
                       awardEmoji: {
@@ -2712,7 +2635,6 @@ export const mockWorkItemNotesByIidResponse = {
                               name: 'Administrator',
                               username: 'root',
                               webUrl: 'http://127.0.0.1:3000/root',
-                              webPath: '/root',
                               __typename: 'UserCore',
                             },
                             awardEmoji: {
@@ -2768,7 +2690,6 @@ export const mockWorkItemNotesByIidResponse = {
                               name: 'Administrator',
                               username: 'root',
                               webUrl: 'http://127.0.0.1:3000/root',
-                              webPath: '/root',
                               __typename: 'UserCore',
                             },
                             awardEmoji: {
@@ -2825,7 +2746,6 @@ export const mockWorkItemNotesByIidResponse = {
                               name: 'Administrator',
                               username: 'root',
                               webUrl: 'http://127.0.0.1:3000/root',
-                              webPath: '/root',
                               __typename: 'UserCore',
                             },
                             awardEmoji: {
@@ -2940,7 +2860,6 @@ export const mockMoreWorkItemNotesResponse = {
                               name: 'Administrator',
                               username: 'root',
                               webUrl: 'http://127.0.0.1:3000/root',
-                              webPath: '/root',
                               __typename: 'UserCore',
                             },
                             awardEmoji: {
@@ -2996,7 +2915,6 @@ export const mockMoreWorkItemNotesResponse = {
                               name: 'Administrator',
                               username: 'root',
                               webUrl: 'http://127.0.0.1:3000/root',
-                              webPath: '/root',
                               __typename: 'UserCore',
                             },
                             awardEmoji: {
@@ -3050,7 +2968,6 @@ export const mockMoreWorkItemNotesResponse = {
                               name: 'Administrator',
                               username: 'root',
                               webUrl: 'http://127.0.0.1:3000/root',
-                              webPath: '/root',
                               __typename: 'UserCore',
                             },
                             awardEmoji: {
@@ -3111,7 +3028,6 @@ export const createWorkItemNoteResponse = {
                   name: 'Administrator',
                   username: 'root',
                   webUrl: 'http://127.0.0.1:3000/root',
-                  webPath: '/root',
                   __typename: 'UserCore',
                 },
                 systemNoteMetadata: null,
@@ -3176,7 +3092,6 @@ export const mockWorkItemCommentNote = {
     name: 'Administrator',
     username: 'root',
     webUrl: 'http://127.0.0.1:3000/root',
-    webPath: '/root',
     __typename: 'UserCore',
   },
   awardEmoji: {
@@ -3268,7 +3183,6 @@ export const mockWorkItemNotesResponseWithComments = {
                               name: 'Administrator',
                               username: 'root',
                               webUrl: 'http://127.0.0.1:3000/root',
-                              webPath: '/root',
                               __typename: 'UserCore',
                             },
                             systemNoteMetadata: null,
@@ -3311,7 +3225,6 @@ export const mockWorkItemNotesResponseWithComments = {
                               name: 'Administrator',
                               username: 'root',
                               webUrl: 'http://127.0.0.1:3000/root',
-                              webPath: '/root',
                               __typename: 'UserCore',
                             },
                             systemNoteMetadata: null,
@@ -3372,7 +3285,6 @@ export const mockWorkItemNotesResponseWithComments = {
                               name: 'Administrator',
                               username: 'root',
                               webUrl: 'http://127.0.0.1:3000/root',
-                              webPath: '/root',
                               __typename: 'UserCore',
                             },
                             awardEmoji: {
@@ -3452,7 +3364,6 @@ export const workItemNotesCreateSubscriptionResponse = {
                 name: 'Administrator',
                 username: 'root',
                 webUrl: 'http://127.0.0.1:3000/root',
-                webPath: '/root',
                 __typename: 'UserCore',
               },
               awardEmoji: {
@@ -3483,7 +3394,6 @@ export const workItemNotesCreateSubscriptionResponse = {
         name: 'Administrator',
         username: 'root',
         webUrl: 'http://127.0.0.1:3000/root',
-        webPath: '/root',
         __typename: 'UserCore',
       },
       awardEmoji: {
@@ -3532,7 +3442,6 @@ export const workItemNotesUpdateSubscriptionResponse = {
         name: 'Administrator',
         username: 'root',
         webUrl: 'http://127.0.0.1:3000/root',
-        webPath: '/root',
         __typename: 'UserCore',
       },
       awardEmoji: {
@@ -3577,7 +3486,6 @@ export const workItemSystemNoteWithMetadata = {
     name: 'Administrator',
     username: 'root',
     webUrl: 'https://gdk.test:3443/root',
-    webPath: '/root',
     __typename: 'UserCore',
   },
   userPermissions: {
@@ -3673,7 +3581,6 @@ export const workItemNotesWithSystemNotesWithChangedDescription = {
                               name: 'Administrator',
                               username: 'root',
                               webUrl: 'https://gdk.test:3443/root',
-                              webPath: '/root',
                               __typename: 'UserCore',
                             },
                             userPermissions: {
@@ -3739,7 +3646,6 @@ export const workItemNotesWithSystemNotesWithChangedDescription = {
                               name: 'Administrator',
                               username: 'root',
                               webUrl: 'https://gdk.test:3443/root',
-                              webPath: '/root',
                               __typename: 'UserCore',
                             },
                             userPermissions: {
@@ -3806,7 +3712,6 @@ export const workItemNotesWithSystemNotesWithChangedDescription = {
                               name: 'Administrator',
                               username: 'root',
                               webUrl: 'https://gdk.test:3443/root',
-                              webPath: '/root',
                               __typename: 'UserCore',
                             },
                             userPermissions: {
@@ -3939,7 +3844,6 @@ export const groupWorkItemsQueryResponse = {
               name: 'Arthur',
               username: 'arthur',
               webUrl: 'author/web/url',
-              webPath: 'author/web/url',
             },
             closedAt: '',
             confidential: true,

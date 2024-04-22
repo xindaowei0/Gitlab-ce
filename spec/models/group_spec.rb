@@ -5,7 +5,6 @@ require 'spec_helper'
 RSpec.describe Group, feature_category: :groups_and_projects do
   include ReloadHelpers
   include StubGitlabCalls
-  using RSpec::Parameterized::TableSyntax
 
   let!(:group) { create(:group) }
 
@@ -862,25 +861,6 @@ RSpec.describe Group, feature_category: :groups_and_projects do
 
     it 'returns groups without integration' do
       expect(described_class.without_integration(instance_integration)).to contain_exactly(another_group)
-    end
-  end
-
-  describe '.groups_user_can' do
-    let_it_be(:public_group) { create(:group, :public) }
-    let_it_be(:internal_subgroup) { create(:group, :internal, parent: public_group) }
-    let_it_be(:private_subgroup_1) { create(:group, :private, parent: internal_subgroup) }
-    let_it_be(:private_subgroup_2) { create(:group, :private, parent: private_subgroup_1) }
-
-    let_it_be(:user) { create(:user) }
-
-    it 'filters groups based on permissions' do
-      private_subgroup_2.add_guest(user)
-
-      expect(described_class.groups_user_can(public_group.self_and_descendants, user, :read_group)).to contain_exactly(
-        public_group,
-        internal_subgroup,
-        private_subgroup_2
-      )
     end
   end
 
@@ -2836,6 +2816,8 @@ RSpec.describe Group, feature_category: :groups_and_projects do
   end
 
   describe '#first_auto_devops_config' do
+    using RSpec::Parameterized::TableSyntax
+
     let(:group) { create(:group) }
 
     subject(:fetch_config) { group.first_auto_devops_config }
@@ -3813,6 +3795,8 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     end
 
     describe '#shared_with_group_links.of_ancestors' do
+      using RSpec::Parameterized::TableSyntax
+
       where(:subject_group, :result) do
         ref(:group)         | []
         ref(:sub_group)     | lazy { [shared_group_1].map(&:id) }
@@ -3827,6 +3811,8 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     end
 
     describe '#shared_with_group_links.of_ancestors_and_self' do
+      using RSpec::Parameterized::TableSyntax
+
       where(:subject_group, :result) do
         ref(:group)         | lazy { [shared_group_1].map(&:id) }
         ref(:sub_group)     | lazy { [shared_group_1, shared_group_2].map(&:id) }
@@ -3886,16 +3872,24 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     end
   end
 
-  describe '#usage_quotas_enabled?', feature_category: :consumables_cost_management do
-    where(root_group: [true, false])
+  describe '#usage_quotas_enabled?', feature_category: :consumables_cost_management, unless: Gitlab.ee? do
+    using RSpec::Parameterized::TableSyntax
+
+    where(:feature_enabled, :root_group, :result) do
+      false | true  | false
+      false | false | false
+      true  | false | false
+      true  | true  | true
+    end
 
     with_them do
       before do
+        stub_feature_flags(usage_quotas_for_all_editions: feature_enabled)
         allow(group).to receive(:root?).and_return(root_group)
       end
 
       it 'returns the expected result' do
-        expect(group.usage_quotas_enabled?).to be root_group
+        expect(group.usage_quotas_enabled?).to eq result
       end
     end
   end

@@ -12,12 +12,11 @@ module Members
     include Gitlab::Utils::StrongMemoize
 
     def initialize(members, source:, current_user:)
-      @members = if members.is_a?(ActiveRecord::Base)
-                   Array.wrap(members)
-                 else
-                   members.to_a
-                 end
+      if !members.is_a?(Array) && !members.is_a?(MembersPresenter)
+        raise ArgumentError, "members should be an instance of Array or MembersPresenter"
+      end
 
+      @members = members
       @source = source
       @current_user = current_user
     end
@@ -29,10 +28,9 @@ module Members
       #    to enable management of group/project memberships.
       # 2. There are no members invited from a private group.
       return if can_admin_members? || private_invited_group_members.nil?
-      return if Feature.disabled?(:webui_members_inherited_users, current_user)
 
       private_invited_group_members.each do |member|
-        member.is_source_accessible_to_current_user = authorized_groups.include?(member.source)
+        member.is_source_accessible_to_current_user = authorized_group_ids.include?(member.source_id)
       end
     end
 
@@ -40,13 +38,13 @@ module Members
 
     attr_reader :members, :source, :current_user
 
-    def authorized_groups
+    def authorized_group_ids
       return [] if current_user.nil?
 
-      private_invited_groups = private_invited_group_members.map(&:source).uniq
-      private_invited_groups.select { |group| current_user.can?(:read_group, group) }
+      private_invited_group_ids = private_invited_group_members.map(&:source_id).uniq
+      current_user.authorized_groups.id_in(private_invited_group_ids).map(&:id)
     end
-    strong_memoize_attr(:authorized_groups)
+    strong_memoize_attr(:authorized_group_ids)
 
     def private_invited_group_members
       members.select do |member|

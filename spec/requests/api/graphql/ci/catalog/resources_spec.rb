@@ -6,7 +6,7 @@ RSpec.describe 'Query.ciCatalogResources', feature_category: :pipeline_compositi
   include GraphqlHelpers
 
   let_it_be(:user) { create(:user) }
-  let_it_be(:namespace) { create(:group, developers: user) }
+  let_it_be(:namespace) { create(:group) }
   let_it_be(:project2) { create(:project, namespace: namespace) }
 
   let_it_be(:project1) do
@@ -57,6 +57,10 @@ RSpec.describe 'Query.ciCatalogResources', feature_category: :pipeline_compositi
   end
 
   subject(:post_query) { post_graphql(query, current_user: user) }
+
+  before_all do
+    namespace.add_developer(user)
+  end
 
   shared_examples 'avoids N+1 queries' do
     it do
@@ -123,14 +127,14 @@ RSpec.describe 'Query.ciCatalogResources', feature_category: :pipeline_compositi
   end
 
   describe 'versions' do
-    let!(:resource1_v1) { create(:ci_catalog_resource_version, semver: '1.0.0', catalog_resource: resource1) }
-    let!(:resource1_v2) { create(:ci_catalog_resource_version, semver: '2.0.0', catalog_resource: resource1) }
+    let!(:resource1_v1) { create(:ci_catalog_resource_version, version: '1.0.0', catalog_resource: resource1) }
+    let!(:resource1_v2) { create(:ci_catalog_resource_version, version: '2.0.0', catalog_resource: resource1) }
     let!(:public_resource_v1) do
-      create(:ci_catalog_resource_version, semver: '1.0.0', catalog_resource: public_resource)
+      create(:ci_catalog_resource_version, version: '1.0.0', catalog_resource: public_resource)
     end
 
     let!(:public_resource_v2) do
-      create(:ci_catalog_resource_version, semver: '2.0.0', catalog_resource: public_resource)
+      create(:ci_catalog_resource_version, version: '2.0.0', catalog_resource: public_resource)
     end
 
     let(:query) do

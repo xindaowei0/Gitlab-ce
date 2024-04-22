@@ -10,16 +10,16 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 > - [Removed third-party AI setting](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/136144) in GitLab 16.6.
 > - [Removed support for OpenAI from all GitLab Duo features](https://gitlab.com/groups/gitlab-org/-/epics/10964) in GitLab 16.6.
 
-GitLab is creating AI-assisted features across our DevSecOps platform. These features aim to help increase velocity and solve key pain points across the software development lifecycle. GitLab Duo features are accessible through the [IDE extension](../editor_extensions/index.md) and the GitLab UI. Some of the features are accessible through [GitLab Duo Chat](gitlab_duo_chat.md), which is available in both interfaces.
+GitLab is creating AI-assisted features across our DevSecOps platform. These features aim to help increase velocity and solve key pain points across the software development lifecycle.
 
 Some features are still in development. View details about [support for each status](../policy/experiment-beta-support.md#experiment) (Experiment, Beta, Generally Available).
 
-GitLab is [transparent](https://handbook.gitlab.com/handbook/values/#transparency). As GitLab Duo features mature, the documentation will be updated to clearly state how and where you can access these capabilities.
+ As features become Generally Available, GitLab is [transparent](https://handbook.gitlab.com/handbook/values/#transparency) and updates the documentation to clearly state how and where you can access these capabilities.
 
 | Goal | Feature | Tier/Offering/Status |
 |---|---|---|
 | Helps you write code more efficiently by showing code suggestions as you type. <br><br><i class="fa fa-youtube-play youtube" aria-hidden="true"></i> [Watch overview](https://www.youtube.com/watch?v=hCAyCTacdAQ) | [Code Suggestions](project/repository/code_suggestions/index.md) | **Tier:** Premium or Ultimate with [GitLab Duo Pro](../subscriptions/subscription-add-ons.md) <br>**Offering:** GitLab.com, Self-managed, GitLab Dedicated |
-| Processes and generates text and code in a conversational manner. Helps you quickly identify useful information in large volumes of text in issues, epics, code, and GitLab documentation. | [Chat](gitlab_duo_chat.md) | **Tier:** For a limited time, freely available for Premium and Ultimate<br>**Offering:** GitLab.com, Self-managed, GitLab Dedicated |
+| Processes and generates text and code in a conversational manner. Helps you quickly identify useful information in large volumes of text in issues, epics, code, and GitLab documentation. | [Chat](gitlab_duo_chat.md) | **Tier:** Premium, Ultimate <br>**Offering:** GitLab.com, Self-managed, GitLab Dedicated <br>**Status:** Beta (Subject to the [Testing Agreement](https://handbook.gitlab.com/handbook/legal/testing-agreement/)) |
 | Helps you discover or recall Git commands when and where you need them. | [Git suggestions](../editor_extensions/gitlab_cli/index.md#gitlab-duo-commands) | **Tier:** Ultimate <br>**Offering:** GitLab.com <br>**Status:** Experiment |
 | Assists with quickly getting everyone up to speed on lengthy conversations to help ensure you are all on the same page.  <br><br><i class="fa fa-youtube-play youtube" aria-hidden="true"></i> [Watch overview](https://www.youtube.com/watch?v=IcdxLfTIUgc) | [Discussion summary](#summarize-issue-discussions-with-discussion-summary) | **Tier:** Ultimate <br>**Offering:** GitLab.com <br>**Status:** Experiment |
 | Generates issue descriptions. | [Issue description generation](#summarize-an-issue-with-issue-description-generation) | **Tier:** Ultimate<br>**Offering:** GitLab.com <br>**Status:** Experiment |
@@ -34,54 +34,37 @@ GitLab is [transparent](https://handbook.gitlab.com/handbook/values/#transparenc
 | Assists you in determining the root cause for a pipeline failure and failed CI/CD build. | [Root cause analysis](#root-cause-analysis) | **Tier:** Ultimate <br>**Offering:** GitLab.com <br>**Status:** Experiment |
 | Assists you with predicting productivity metrics and identifying anomalies across your software development lifecycle. | [Value stream forecasting](#forecast-deployment-frequency-with-value-stream-forecasting) | **Tier:** Ultimate <br>**Offering:** GitLab.com, Self-managed, GitLab Dedicated <br>**Status:** Experiment |
 
-## Controlling GitLab Duo features
+## Enable AI/ML features
 
-There are two different levels at which GitLab Duo features can be controlled. The user level and the content level.
+For features listed as Experiment and Beta:
 
-GitLab Duo features that are generally available are always enabled for all users that have access to these features. Whether they have access depends on the tier or the add-on as stated in the previous table. [Experimental](../policy/experiment-beta-support.md#experiment) and [Beta](../policy/experiment-beta-support.md#beta) GitLab Duo features need to be enabled as follows.
+- These features are disabled by default.
+- To enable, a user with the Owner role for the group must [turn on this setting](group/manage.md#enable-experiment-and-beta-features).
+  On GitLab.com, this setting is available for Ultimate subscriptions only.
+- These features are subject to the
+  [Testing Terms of Use](https://handbook.gitlab.com/handbook/legal/testing-agreement/).
 
-Owners of projects and groups as well as administrators of self-managed instances can control if GitLab Duo features can be used with their content such as code files.
+For all self-managed features:
 
-### Giving access to users
-
-If a feature is dependent on an add-on seat such as [Code Suggestions](project/repository/code_suggestions/index.md), access to the feature can be controlled through [GitLab Duo seat assignment](../subscriptions/subscription-add-ons.md#assign-gitlab-duo-pro-seats).
-
-### Enabling Beta and Experimental AI-powered features
-
-Features listed as Experiment and Beta are disabled by default. These features are subject to the [Testing Agreement](https://handbook.gitlab.com/handbook/legal/testing-agreement/).
-
-#### GitLab.com
-
-Prerequisites
-
-- You must have the Owner role in the top-level group.
-
-To enable Beta and Experimental AI-powered features, use the [Experiment and Beta features checkbox](group/manage.md#enable-experiment-and-beta-features).
-
-#### GitLab self-managed
-
-To enable Beta and Experimental AI-powered features for GitLab versions where GitLab Duo Chat is not yet generally available, see the [GitLab Duo Chat documentation](gitlab_duo_chat.md#for-self-managed).
-
-### Enable outbound connections to enable GitLab Duo features on Self-managed instances
-
-- Your firewalls and HTTP/S proxy servers must allow outbound connections
-  to `cloud.gitlab.com` on port `443`.
-- Both `HTTP2` and the `'upgrade'` header must be allowed, because GitLab Duo
-  uses both REST and WebSockets.
-- To use an HTTP/S proxy, both `gitLab_workhorse` and `gitLab_rails` must have the necessary
+- Your firewalls and HTTP proxy servers must allow outbound connections
+  to `https://cloud.gitlab.com:443`. To use an HTTP/S proxy, both `gitLab_workhorse` and `gitLab_rails` must have the necessary
   [web proxy environment variables](https://docs.gitlab.com/omnibus/settings/environment-variables.html) set.
-- Check for restrictions on WebSocket (`wss://`) traffic to `wss://gitlab.com/-/cable` and other `.com` domains.
-  Network policy restrictions on `wss://` traffic can cause issues with some GitLab Duo Chat
-  services. Consider policy updates to allow these services.
 
-### Disable GitLab Duo features for specific groups or projects or an entire instance
+For other features:
+
+- [Code Suggestions](project/repository/code_suggestions/index.md) is enabled when you purchase the
+  GitLab Duo Pro add-on and assign seats to users.
+- [Chat](gitlab_duo_chat.md)
+  - View [how to enable for self-managed](gitlab_duo_chat.md#for-self-managed-and-gitlab-dedicated).
+  - View [how to enable for GitLab.com](gitlab_duo_chat.md#for-gitlabcom).
+
+### Disable GitLab Duo features
 
 DETAILS:
 **Tier:** Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - [Settings to disable AI features introduced](https://gitlab.com/groups/gitlab-org/-/epics/12404) in GitLab 16.10.
-> - [Settings to disable AI features added to the UI](https://gitlab.com/gitlab-org/gitlab/-/issues/441489) in GitLab 16.11.
 
 You can disable GitLab Duo AI features for a group, project, or instance.
 When it's disabled, any attempt to use GitLab Duo features on the group, project, or instance is blocked and an error is displayed.
@@ -93,27 +76,16 @@ issues, and vulnerabilities.
 Prerequisites:
 
 - You must have the Owner role for the group or project.
-- You must have a Premium or Ultimate subscription.
 
-To disable GitLab Duo for a group:
-
-<!-- vale gitlab.Substitutions = NO -->
-1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings > General**.
-1. Expand **Permissions and group features**.
-1. Clear the **Use Duo features** checkbox.
-1. Optional. Select the **Enforce for all subgroups** checkbox to cascade the setting to
-   all subgroups.
-
-   ![Cascading setting](img/disable_duo_features_v17_0.png)
-<!-- vale gitlab.Substitutions = YES -->
-
-To disable GitLab Duo for a project:
+To disable GitLab Duo:
 
 1. Use the [GitLab GraphQL API](../api/graphql/getting_started.md)
-   `projectSettingsUpdate` mutation.
-1. Disable GitLab Duo for the project by setting the `duo_features_enabled` setting to `false`.
+   `groupUpdate` or `projectSettingsUpdate` mutation.
+1. Disable GitLab Duo for the project or group by setting the `duo_features_enabled` setting to `false`.
    (The default is `true`.)
+1. Optional. To make all groups or projects in the hierarchy inherit the value for a top-level group,
+   set `lock_duo_features_enabled` to `true`. (The default is `false`.)
+   The child groups and projects cannot override this value.
 
 #### For an instance
 
@@ -121,25 +93,23 @@ Prerequisites:
 
 - You must be an administrator.
 
-To disable GitLab Duo for an instance:
+To disable GitLab Duo:
 
-<!-- vale gitlab.Substitutions = NO -->
-1. On the left sidebar, at the bottom, select **Admin Area**.
-1. Select **Settings > General**
-1. Expand **AI-powered features**.
-1. Clear the **Use Duo features** checkbox.
-1. Optional. Select the **Enforce for all subgroups** checkbox to cascade
-   the setting to all groups in the instance.
-<!-- vale gitlab.Substitutions = YES -->
+1. Use the [application settings API](../api/settings.md).
+1. Disable GitLab Duo for the instance by setting the `duo_features_enabled` setting to `false`.
+   (The default is `true`.)
+1. Optional. To ensure this setting cannot be overridden at the group or project level,
+   set `lock_duo_features_enabled` to `true`. (The default is `false`.)
+   The child groups and projects cannot override this value.
 
 #### Future plans
 
+- An [issue exists](https://gitlab.com/gitlab-org/gitlab/-/issues/441489) for making this setting
+  available in the UI.
 - An [issue exists](https://gitlab.com/gitlab-org/gitlab/-/issues/448709) for making the setting
   cascade to all groups and projects. Right now the projects and groups do not
   display the setting of the top-level group. To ensure the setting cascades,
   ensure `lock_duo_features_enabled` is set to `true`.
-- An [issue exists](https://gitlab.com/gitlab-org/gitlab/-/issues/441532) to allow administrators
-  to override the setting for specific groups or projects.
 
 ## Experimental AI features and how to use them
 

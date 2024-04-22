@@ -1,16 +1,7 @@
-import {
-  formatProjects,
-  formatGroups,
-  onPageChange,
-  deleteParams,
-  renderDeleteSuccessToast,
-} from '~/organizations/shared/utils';
+import { formatProjects, formatGroups, onPageChange } from '~/organizations/shared/utils';
 import { ACTION_EDIT, ACTION_DELETE } from '~/vue_shared/components/list_actions/constants';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
-import toast from '~/vue_shared/plugins/global_toast';
 import { organizationProjects, organizationGroups } from '~/organizations/mock_data';
-
-jest.mock('~/vue_shared/plugins/global_toast');
 
 describe('formatProjects', () => {
   it('correctly formats the projects', () => {
@@ -129,22 +120,5 @@ describe('onPageChange', () => {
         }),
       ).toEqual({ end_cursor: 'newMockEndCursor' });
     });
-  });
-});
-
-describe('renderDeleteSuccessToast', () => {
-  const [MOCK_PROJECT] = formatProjects(organizationProjects);
-  const MOCK_TYPE = 'Project';
-
-  it('calls toast correctly', () => {
-    renderDeleteSuccessToast(MOCK_PROJECT, MOCK_TYPE);
-
-    expect(toast).toHaveBeenCalledWith(`${MOCK_TYPE} '${MOCK_PROJECT.name}' is being deleted.`);
-  });
-});
-
-describe('deleteParams', () => {
-  it('returns {} always', () => {
-    expect(deleteParams()).toStrictEqual({});
   });
 });

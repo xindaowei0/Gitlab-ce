@@ -531,7 +531,11 @@ In this example:
 #### `workflow:auto_cancel:on_job_failure`
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/23605) in GitLab 16.10 [with a flag](../../administration/feature_flags.md) named `auto_cancel_pipeline_on_job_failure`. Disabled by default.
-> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/433163) in GitLab 16.11. Feature flag `auto_cancel_pipeline_on_job_failure` removed.
+
+FLAG:
+On self-managed GitLab, by default this feature is not available.
+To enable the feature, an administrator can [enable the feature flag](../../administration/feature_flags.md) named `auto_cancel_pipeline_on_job_failure`.
+On GitLab.com and GitLab Dedicated, this feature is not available.
 
 Use `workflow:auto_cancel:on_job_failure` to configure which jobs should be cancelled as soon as one job fails.
 
@@ -661,7 +665,7 @@ and the pipeline is for either:
 **Additional details**:
 
 - If your rules match both branch pipelines (other than the default branch) and merge request pipelines,
-  [duplicate pipelines](../jobs/job_rules.md#avoid-duplicate-pipelines) can occur.
+  [duplicate pipelines](../jobs/job_control.md#avoid-duplicate-pipelines) can occur.
 
 **Related topics**:
 
@@ -750,17 +754,13 @@ When the branch is something else:
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/436467) in GitLab 16.8 [with a flag](../../administration/feature_flags.md) named `ci_workflow_auto_cancel_on_new_commit`. Disabled by default.
 > - [Enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/434676) in GitLab 16.9.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/434676) in GitLab 16.10. Feature flag `ci_workflow_auto_cancel_on_new_commit` removed.
-> - `on_job_failure` option for `workflow:rules` [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/23605) in GitLab 16.10 [with a flag](../../administration/feature_flags.md) named `auto_cancel_pipeline_on_job_failure`. Disabled by default.
-> - `on_job_failure` option for `workflow:rules` [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/433163) in GitLab 16.11. Feature flag `auto_cancel_pipeline_on_job_failure` removed.
 
 Use `workflow:rules:auto_cancel` to configure the behavior of
-the [`workflow:auto_cancel:on_new_commit`](#workflowauto_cancelon_new_commit) or
-the [`workflow:auto_cancel:on_job_failure`](#workflowauto_cancelon_job_failure) features.
+the [`workflow:auto_cancel:on_new_commit`](#workflowauto_cancelon_new_commit) feature.
 
 **Possible inputs**:
 
 - `on_new_commit`: [`workflow:auto_cancel:on_new_commit`](#workflowauto_cancelon_new_commit)
-- `on_job_failure`: [`workflow:auto_cancel:on_job_failure`](#workflowauto_cancelon_job_failure)
 
 **Example of `workflow:rules:auto_cancel`**:
 
@@ -768,12 +768,10 @@ the [`workflow:auto_cancel:on_job_failure`](#workflowauto_cancelon_job_failure) 
 workflow:
   auto_cancel:
     on_new_commit: interruptible
-    on_job_failure: all
   rules:
     - if: $CI_COMMIT_REF_PROTECTED == 'true'
       auto_cancel:
         on_new_commit: none
-        on_job_failure: none
     - when: always                  # Run the pipeline in other cases
 
 test-job1:
@@ -786,9 +784,8 @@ test-job2:
 ```
 
 In this example, [`workflow:auto_cancel:on_new_commit`](#workflowauto_cancelon_new_commit)
-is set to `interruptible` and [`workflow:auto_cancel:on_job_failure`](#workflowauto_cancelon_job_failure)
-is set to `all` for all jobs by default. But if a pipeline runs for a protected branch,
-the rule overrides the default with `on_new_commit: none` and `on_job_failure: none`. For example, if a pipeline
+is set to `interruptible` for all jobs by default. But if a pipeline runs for a protected branch,
+the rule overrides the default with `on_new_commit: none`. For example, if a pipeline
 is running for:
 
 - A non-protected branch and a new commit is pushed, `test-job1` continues to run and `test-job2` is canceled.
@@ -1444,10 +1441,10 @@ You cannot use [`artifacts:public`](#artifactspublic) and `artifacts:access` in 
 
 **Possible inputs**:
 
-- `all` (default): Artifacts in a job in public pipelines are available for download by anyone,
-  including anonymous, guest, and reporter users.
-- `developer`: Artifacts in the job are only available for download by users with the Developer role or higher.
-- `none`: Artifacts in the job are not available for download by anyone.
+- `all` (default): Artifacts in public pipelines are available for download by anyone, including anonymous,
+  guest, and reporter users.
+- `developer`: Artifacts are only available for download by users with the Developer role or higher.
+- `none`: Artifacts are not available for download by anyone.
 
 **Example of `artifacts:access`**:
 
@@ -1456,11 +1453,6 @@ job:
   artifacts:
     access: 'developer'
 ```
-
-**Additional details**:
-
-- `artifacts:access` affects all [`artifacts:reports`](#artifactsreports) too,
-  so you can also restrict access to [artifacts for reports](artifacts_reports.md).
 
 #### `artifacts:reports`
 
@@ -2507,6 +2499,7 @@ FLAG:
 On GitLab.com, this feature is available for a subset of users. On GitLab Dedicated, this feature is not available.
 
 This feature is in [Beta](../../policy/experiment-beta-support.md).
+To join the list of users testing this feature, join the [waitlist](https://forms.gle/XdxdTxC7DXj4NSaz9).
 
 Use `identity` to authenticate with third party services using identity federation.
 
@@ -2821,12 +2814,20 @@ job2:
 
 Use `interruptible` to configure the [auto-cancel redundant pipelines](../pipelines/settings.md#auto-cancel-redundant-pipelines)
 feature to cancel a job before it completes if a new pipeline on the same ref starts for a newer commit. If the feature
-is disabled, the keyword has no effect. The new pipeline must be for a commit with new changes. For example,
-the **Auto-cancel redundant pipelines** feature has no effect
-if you select **Run pipeline** in the UI to run a pipeline for the same commit.
+is disabled, the keyword has no effect.
 
-The behavior of the **Auto-cancel redundant pipelines** feature can be controlled by
-the [`workflow:auto_cancel:on_new_commit`](#workflowauto_cancelon_new_commit) setting.
+**Running** jobs are only cancelled when the jobs are configured with `interruptible: true` and:
+
+- No jobs configured with `interruptible: false` have started at any time.
+  After a job with `interruptible: false` starts, the entire pipeline is no longer
+  considered interruptible.
+  - If the pipeline triggered a downstream pipeline, but no job with `interruptible: false`
+    in the downstream pipeline has started yet, the downstream pipeline is also cancelled.
+- The new pipeline is for a commit with new changes. The **Auto-cancel redundant pipelines**
+  feature has no effect if you select **Run pipeline** in the UI to run a pipeline for the same commit.
+
+A job that has not started yet is always considered `interruptible: true`, regardless of the job's configuration.
+The `interruptible` configuration is only considered after the job starts.
 
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
@@ -2835,13 +2836,9 @@ the [`workflow:auto_cancel:on_new_commit`](#workflowauto_cancelon_new_commit) se
 
 - `true` or `false` (default).
 
-**Example of `interruptible` with the default behavior**:
+**Example of `interruptible`**:
 
 ```yaml
-workflow:
-  auto_cancel:
-    on_new_commit: conservative # the default behavior
-
 stages:
   - stage1
   - stage2
@@ -2870,51 +2867,10 @@ In this example, a new pipeline causes a running pipeline to be:
 - Canceled, if only `step-1` is running or pending.
 - Not canceled, after `step-2` starts.
 
-**Example of `interruptible` with the `auto_cancel:on_new_commit:interruptible` setting**:
-
-```yaml
-workflow:
-  auto_cancel:
-    on_new_commit: interruptible
-
-stages:
-  - stage1
-  - stage2
-  - stage3
-
-step-1:
-  stage: stage1
-  script:
-    - echo "Can be canceled."
-  interruptible: true
-
-step-2:
-  stage: stage2
-  script:
-    - echo "Can not be canceled."
-
-step-3:
-  stage: stage3
-  script:
-    - echo "Can be canceled."
-  interruptible: true
-```
-
-In this example, a new pipeline causes a running pipeline to cancel `step-1` and `step-3` if they are running or pending.
-
 **Additional details**:
 
 - Only set `interruptible: true` if the job can be safely canceled after it has started,
   like a build job. Deployment jobs usually shouldn't be cancelled, to prevent partial deployments.
-- When using the default behavior or `workflow:auto_cancel:on_new_commit: conservative`:
-  - A job that has not started yet is always considered `interruptible: true`, regardless of the job's configuration.
-    The `interruptible` configuration is only considered after the job starts.
-  - **Running** pipelines are only cancelled if all running jobs are configured with `interruptible: true` or
-    no jobs configured with `interruptible: false` have started at any time.
-    After a job with `interruptible: false` starts, the entire pipeline is no longer
-    considered interruptible.
-  - If the pipeline triggered a downstream pipeline, but no job with `interruptible: false`
-    in the downstream pipeline has started yet, the downstream pipeline is also cancelled.
 - You can add an optional manual job with `interruptible: false` in the first stage of
   a pipeline to allow users to manually prevent a pipeline from being automatically
   cancelled. After a user starts the job, the pipeline cannot be canceled by the
@@ -4000,6 +3956,12 @@ Rules are evaluated when the pipeline is created, and evaluated *in order*
 until the first match. When a match is found, the job is either included or excluded from the pipeline,
 depending on the configuration.
 
+You cannot use dotenv variables created in job scripts in rules, because rules are evaluated before any jobs run.
+
+`rules` replaces [`only/except`](#only--except) and they can't be used together
+in the same job. If you configure one job to use both keywords, the GitLab returns
+a `key may not be used with rules` error.
+
 `rules` accepts an array of rules defined with:
 
 - `if`
@@ -4009,11 +3971,11 @@ depending on the configuration.
 - `variables`
 - `when`
 
-You can combine multiple keywords together for [complex rules](../jobs/job_rules.md#complex-rules).
+You can combine multiple keywords together for [complex rules](../jobs/job_control.md#complex-rules).
 
 The job is added to the pipeline:
 
-- If an `if`, `changes`, or `exists` rule matches, and is configured with `when: on_success` (default if not defined),
+- If an `if`, `changes`, or `exists` rule matches and also has `when: on_success` (default),
   `when: delayed`, or `when: always`.
 - If a rule is reached that is only `when: on_success`, `when: delayed`, or `when: always`.
 
@@ -4022,7 +3984,8 @@ The job is not added to the pipeline:
 - If no rules match.
 - If a rule matches and has `when: never`.
 
-For additional examples, see [Specify when jobs run with `rules`](../jobs/job_rules.md).
+You can use [`!reference` tags](yaml_optimization.md#reference-tags) to [reuse `rules` configuration](../jobs/job_control.md#reuse-rules-in-different-jobs)
+in different jobs.
 
 #### `rules:if`
 
@@ -4041,7 +4004,7 @@ to configure the job behavior, or with [`workflow`](#workflow) to configure the 
 
 **Possible inputs**:
 
-- A [CI/CD variable expression](../jobs/job_rules.md#cicd-variable-expressions).
+- A [CI/CD variable expression](../jobs/job_control.md#cicd-variable-expressions).
 
 **Example of `rules:if`**:
 
@@ -4066,12 +4029,12 @@ job:
 - Unlike variables in [`script`](../variables/index.md#use-cicd-variables-in-job-scripts)
   sections, variables in rules expressions are always formatted as `$VARIABLE`.
   - You can use `rules:if` with `include` to [conditionally include other configuration files](includes.md#use-rules-with-include).
-- CI/CD variables on the right side of `=~` and `!~` expressions are [evaluated as regular expressions](../jobs/job_rules.md#store-a-regular-expression-in-a-variable).
+- CI/CD variables on the right side of `=~` and `!~` expressions are [evaluated as regular expressions](../jobs/job_control.md#store-the-regex-pattern-in-a-variable).
 
 **Related topics**:
 
-- [Common `if` expressions for `rules`](../jobs/job_rules.md#common-if-clauses-with-predefined-variables).
-- [Avoid duplicate pipelines](../jobs/job_rules.md#avoid-duplicate-pipelines).
+- [Common `if` expressions for `rules`](../jobs/job_control.md#common-if-clauses-for-rules).
+- [Avoid duplicate pipelines](../jobs/job_control.md#avoid-duplicate-pipelines).
 - [Use `rules` to run merge request pipelines](../pipelines/merge_request_pipelines.md#add-jobs-to-merge-request-pipelines).
 
 #### `rules:changes`
@@ -4093,7 +4056,7 @@ to specify the branch to compare against.
 
 An array including any number of:
 
-- Paths to files. The [file paths can include variables](../jobs/job_rules.md#use-variables-in-ruleschanges).
+- Paths to files. The [file paths can include variables](../jobs/job_control.md#variables-in-ruleschanges).
   A file path array can also be in [`rules:changes:paths`](#ruleschangespaths).
 - Wildcard paths for:
   - Single directories, for example `path/to/directory/*`.
@@ -4126,11 +4089,12 @@ docker build:
 
 **Additional details**:
 
+- `rules: changes` works the same way as [`only: changes` and `except: changes`](#onlychanges--exceptchanges).
 - Glob patterns are interpreted with Ruby's [`File.fnmatch`](https://docs.ruby-lang.org/en/master/File.html#method-c-fnmatch)
   with the [flags](https://docs.ruby-lang.org/en/master/File/Constants.html#module-File::Constants-label-Filename+Globbing+Constants+-28File-3A-3AFNM_-2A-29)
   `File::FNM_PATHNAME | File::FNM_DOTMATCH | File::FNM_EXTGLOB`.
+- You can use `when: never` to implement a rule similar to [`except:changes`](#onlychanges--exceptchanges).
 - `changes` resolves to `true` if any of the matching files are changed (an `OR` operation).
-- For additional examples, see [Specify when jobs run with `rules`](../jobs/job_rules.md).
 
 **Related topics**:
 
@@ -4150,7 +4114,7 @@ any subkeys. All additional details and related topics are the same.
 
 **Possible inputs**:
 
-- An array of file paths. [File paths can include variables](../jobs/job_rules.md#use-variables-in-ruleschanges).
+- An array of file paths. [File paths can include variables](../jobs/job_control.md#variables-in-ruleschanges).
 
 **Example of `rules:changes:paths`**:
 
@@ -4205,17 +4169,13 @@ docker build:
 In this example, the `docker build` job is only included when the `Dockerfile` has changed
 relative to `refs/heads/branch1` and the pipeline source is a merge request event.
 
-**Related topics**:
-
-- You can use `rules:changes:compare_to` to [skip a job if the branch is empty](../jobs/job_rules.md#skip-jobs-if-the-branch-is-empty).
-
 #### `rules:exists`
 
 > - CI/CD variable support [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/283881) in GitLab 15.6.
 
 Use `exists` to run a job when certain files exist in the repository.
 
-**Keyword type**: Job keyword. You can use it as part of a job or an [`include`](#include).
+**Keyword type**: Job keyword. You can use it only as part of a job.
 
 **Possible inputs**:
 
@@ -4245,88 +4205,6 @@ job:
   the `exists` rules are checked more than 10,000 times.
 - A maximum of 50 patterns or file paths can be defined per `rules:exists` section.
 - `exists` resolves to `true` if any of the listed files are found (an `OR` operation).
-
-- With job-level `rules:exists`, GitLab searches for the files in the project and
-  ref that runs the pipeline. When using [`include` with `rules:exists`](includes.md#include-with-rulesexists),
-  GitLab searches for the files in the project and ref of the file that contains the `include`
-  section. The project containing the `include` section can be different than the project
-  running the pipeline when using:
-  - [Nested includes](includes.md#use-nested-includes).
-  - [Compliance pipelines](../../user/group/compliance_pipelines.md).
-
-##### `rules:exists:paths`
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/386040) in GitLab 16.11 [with a flag](../../administration/feature_flags.md) named `ci_support_rules_exists_paths_and_project`. Disabled by default.
-
-FLAG:
-On self-managed GitLab, by default this feature is not available.
-To make it available, an administrator can [enable the feature flag](../../administration/feature_flags.md) named `ci_support_rules_exists_paths_and_project`.
-On GitLab.com and GitLab Dedicated, this feature is not available.
-
-`rules:exists:paths` is the same as using [`rules:exists`](#rulesexists) without
-any subkeys. All additional details are the same.
-
-**Keyword type**: Job keyword. You can use it as part of a job or an [`include`](#include).
-
-**Possible inputs**:
-
-- An array of file paths.
-
-**Example of `rules:exists:paths`**:
-
-```yaml
-docker-build-1:
-  script: docker build -t my-image:$CI_COMMIT_REF_SLUG .
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-      exists:
-        - Dockerfile
-
-docker-build-2:
-  script: docker build -t my-image:$CI_COMMIT_REF_SLUG .
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-      exists:
-        paths:
-          - Dockerfile
-```
-
-In this example, both jobs have the same behavior.
-
-##### `rules:exists:project`
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/386040) in GitLab 16.11 [with a flag](../../administration/feature_flags.md) named `ci_support_rules_exists_paths_and_project`. Disabled by default.
-
-FLAG:
-On self-managed GitLab, by default this feature is not available.
-To make it available, an administrator can [enable the feature flag](../../administration/feature_flags.md) named `ci_support_rules_exists_paths_and_project`.
-On GitLab.com and GitLab Dedicated, this feature is not available.
-
-Use `rules:exists:project` to specify the location in which to search for the files
-listed under [`rules:exists:paths`](#rulesexistspaths). Must be used with `rules:exists:paths`.
-
-**Keyword type**: Job keyword. You can use it as part of a job or an [`include`](#include), and it must be combined with `rules:exists:paths`.
-
-**Possible inputs**:
-
-- `exists:project`: A full project path, including namespace and group.
-- `exists:ref`: Optional. The commit ref to use to search for the file. The ref can be a tag, branch name, or SHA. Defaults to the `HEAD` of the project when not specified.
-
-**Example of `rules:exists:project`**:
-
-```yaml
-docker build:
-  script: docker build -t my-image:$CI_COMMIT_REF_SLUG .
-  rules:
-    - exists:
-        paths:
-          - Dockerfile
-        project: my-group/my-project
-        ref: v1.0.0
-```
-
-In this example, the `docker build` job is only included when the `Dockerfile` exists in
-the project `my-group/my-project` on the commit tagged with `v1.0.0`.
 
 #### `rules:allow_failure`
 
@@ -4523,15 +4401,13 @@ Use `secrets` to specify [CI/CD secrets](../secrets/index.md) to:
 
 #### `secrets:vault`
 
-> - `generic` engine option [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/366492) in GitLab Runner 16.11.
-
 Use `secrets:vault` to specify secrets provided by a [HashiCorp Vault](https://www.vaultproject.io/).
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
 **Possible inputs**:
 
-- `engine:name`: Name of the secrets engine. Can be one of `kv-v2` (default), `kv-v1`, or `generic`.
+- `engine:name`: Name of the secrets engine.
 - `engine:path`: Path to the secrets engine.
 - `path`: Path to the secret.
 - `field`: Name of the field where the password is stored.
@@ -5246,8 +5122,8 @@ If the job already has that variable defined, the [job-level variable takes prec
 
 Variables defined at the global-level cannot be used as inputs for other global keywords
 like [`include`](includes.md#use-variables-with-include). These variables can only
-be used at the job-level, in `script`, `before_script`, or `after_script` sections,
-and in some job keywords like [`rules`](../jobs/job_rules.md#cicd-variable-expressions).
+be used at the job-level, in `script`, `before_script`, and `after_script` sections,
+as well as inputs in some job keywords like [`rules`](../jobs/job_control.md#cicd-variable-expressions).
 
 **Possible inputs**: Variable name and value pairs:
 
@@ -5636,7 +5512,7 @@ to a pipeline, based on the status of [CI/CD variables](../variables/index.md).
 
 **Possible inputs**:
 
-- An array of [CI/CD variable expressions](../jobs/job_rules.md#cicd-variable-expressions).
+- An array of [CI/CD variable expressions](../jobs/job_control.md#cicd-variable-expressions).
 
 **Example of `only:variables`**:
 

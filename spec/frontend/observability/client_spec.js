@@ -728,7 +728,7 @@ describe('buildClient', () => {
         expect(getQueryParam()).toBe('');
       });
 
-      it('sets the search query param based on the search filter', async () => {
+      it('sets the start_with query param based on the search filter', async () => {
         await client.fetchMetrics({
           filters: { search: [{ value: 'foo' }, { value: 'bar' }, { value: ' ' }] },
         });
@@ -786,20 +786,6 @@ describe('buildClient', () => {
         });
         expect(getQueryParam()).toBe('');
       });
-
-      it('handles attribute filter', async () => {
-        await client.fetchMetrics({
-          filters: {
-            attribute: [
-              { value: 'foo.bar', operator: '=' },
-              { value: 'foo.baz', operator: '=' },
-              { value: 'not-supported', operator: '!=' },
-            ],
-            unsupported: [{ value: 'foo.bar', operator: '=' }],
-          },
-        });
-        expect(getQueryParam()).toBe('attributes=foo.bar&attributes=foo.baz');
-      });
     });
 
     it('rejects if metrics are missing', async () => {
@@ -842,18 +828,6 @@ describe('buildClient', () => {
         withCredentials: true,
         params: new URLSearchParams({ mname: 'name', mtype: 'type' }),
         signal: abortController.signal,
-      });
-    });
-
-    it('sets the visual param when specified', async () => {
-      axiosMock.onGet(metricsSearchUrl).reply(200, { results: [] });
-
-      await client.fetchMetric('name', 'type', { visual: 'heatmap' });
-
-      expect(axios.get).toHaveBeenCalledTimes(1);
-      expect(axios.get).toHaveBeenCalledWith(metricsSearchUrl, {
-        withCredentials: true,
-        params: new URLSearchParams({ mname: 'name', mtype: 'type', mvisual: 'heatmap' }),
       });
     });
 

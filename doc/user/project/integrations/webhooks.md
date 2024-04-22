@@ -94,23 +94,26 @@ To interpolate sensitive portions for each webhook, use `url_variables`.
 For example, if a webhook has the following URL:
 
 ```plaintext
-https://webhook.example.com/{path}?key={value}
+https://{subdomain}.example.com/{path}?key={value}
 ```
 
 You must define the following variables:
 
+- `subdomain`
 - `path`
 - `value`
 
-Variable names must contain only lowercase letters (`a-z`), numbers (`0-9`), or underscores (`_`).
-You can define URL variables directly with the REST API.
-The host portion of the URL (such as `webhook.example.com`) must remain valid without using a mask variable.
-Otherwise, a `URI is invalid` error occurs.
+Variable names can contain only lowercase letters (`a-z`), numbers (`0-9`), or underscores (`_`).
+You can define URL variables directly using the REST API.
 
 ## Custom headers
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/146702) in GitLab 16.11 [with a flag](../../../administration/feature_flags.md) named `custom_webhook_headers`. Enabled by default.
-> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/448604) in GitLab 17.0. Feature flag `custom_webhook_headers` removed.
+
+FLAG:
+On self-managed GitLab, by default this feature is available. To hide the feature, an administrator can
+[disable the feature flag](../../../administration/feature_flags.md) named `custom_webhook_headers`.
+On GitLab.com and GitLab Dedicated, this feature is available.
 
 You can add up to 20 custom headers in the webhook configuration as part of the request.
 You can use these custom headers for authentication to external services.
@@ -127,7 +130,11 @@ Custom headers appear in [recent deliveries](#recently-triggered-webhook-payload
 ## Custom webhook template
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/142738) in GitLab 16.10 [with a flag](../../../administration/feature_flags.md) named `custom_webhook_template`. Enabled by default.
-> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/439610) in GitLab 17.0. Feature flag `custom_webhook_template` removed.
+
+FLAG:
+On self-managed GitLab, by default this feature is available. To hide the feature, an administrator can
+[disable the feature flag](../../../administration/feature_flags.md) named `custom_webhook_template`.
+On GitLab.com and GitLab Dedicated, this feature is available.
 
 You can set a custom payload template in the webhook configuration. The request body is rendered from the template
 with the data for the current event. The template must render as valid JSON.

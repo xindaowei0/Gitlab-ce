@@ -171,9 +171,6 @@ class Issue < ApplicationRecord
   end
 
   scope :preload_awardable, -> { preload(:award_emoji) }
-  scope :preload_namespace, -> { preload(:namespace) }
-  scope :preload_routables, -> { preload(project: [:route, { namespace: :route }]) }
-
   scope :with_alert_management_alerts, -> { joins(:alert_management_alert) }
   scope :with_prometheus_alert_events, -> { joins(:issues_prometheus_alert_events) }
   scope :with_api_entity_associations, -> {
@@ -561,10 +558,10 @@ class Issue < ApplicationRecord
   # or an anonymous user.
   def visible_to_user?(user = nil)
     return publicly_visible? unless user
+    return false unless readable_by?(user)
     return true if user.can_read_all_resources?
-    return readable_by?(user) unless project
 
-    readable_by?(user) && access_allowed_for_project_with_external_authorization?(user, project)
+    access_allowed_for_project_with_external_authorization?(user, project)
   end
 
   # Always enforce spam check for support bot but allow for other users when issue is not publicly visible
@@ -610,7 +607,7 @@ class Issue < ApplicationRecord
   # rubocop: enable CodeReuse/ServiceClass
 
   def merge_requests_count(user = nil)
-    ::MergeRequestsClosingIssues.closing_count_for_issue(self.id, user)
+    ::MergeRequestsClosingIssues.count_for_issue(self.id, user)
   end
 
   def previous_updated_at

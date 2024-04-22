@@ -32,8 +32,7 @@ RSpec.describe Groups::GroupMembersHelper do
         access_requests: present_members(access_requests),
         banned: [],
         include_relations: [:inherited, :direct],
-        search: nil,
-        pending_members: []
+        search: nil
       )
     end
 
@@ -108,8 +107,7 @@ RSpec.describe Groups::GroupMembersHelper do
             access_requests: present_members(access_requests),
             banned: [],
             include_relations: include_relations,
-            search: nil,
-            pending_members: []
+            search: nil
           )
         end
 

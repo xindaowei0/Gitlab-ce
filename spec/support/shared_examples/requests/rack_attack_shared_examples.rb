@@ -683,7 +683,7 @@ RSpec.shared_examples 'rate-limited frontend API requests' do
       "#{throttle_setting_prefix}_deprecated_api_enabled" => true
     )
 
-    stub_session(session_data: csrf_session)
+    stub_session(csrf_session)
   end
 
   context 'with a CSRF token' do

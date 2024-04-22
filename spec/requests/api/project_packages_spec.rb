@@ -68,9 +68,10 @@ RSpec.describe API::ProjectPackages, feature_category: :package_registry do
             expect(json_response).to include(a_hash_including('package_type' => 'terraform_module'))
           end
 
-          it 'returns the terraform module package with the terraform module registry web_path' do
+          it 'returns the terraform module package with the infrastructure registry web_path' do
             subject
-            expect(json_response).to include(a_hash_including('_links' => a_hash_including('web_path' => include('terraform_module_registry'))))
+
+            expect(json_response).to include(a_hash_including('_links' => a_hash_including('web_path' => include('infrastructure_registry'))))
           end
         end
 
@@ -245,7 +246,7 @@ RSpec.describe API::ProjectPackages, feature_category: :package_registry do
 
     context 'without the need for a license' do
       context 'with build info' do
-        it 'does not result in additional queries', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/439528' do # rubocop:disable Layout/LineLength -- We prefer to keep it on a single line, for simplicity sake
+        it 'does not result in additional queries' do
           control = ActiveRecord::QueryRecorder.new do
             get api(package_url, user)
           end

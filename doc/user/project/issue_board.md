@@ -10,8 +10,6 @@ DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-> - Milestones and iterations shown on issue cards [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/25758) in GitLab 16.11.
-
 The issue board is a software project management tool used to plan,
 organize, and visualize a workflow for a feature or product release.
 
@@ -219,12 +217,6 @@ card includes:
 - Associated labels
 - Issue number
 - Assignee
-- Weight
-- Milestone
-- Iteration (in the Premium and Ultimate tier)
-- Due date
-- Time tracking estimate
-- Health status
 
 ## Ordering issues in a list
 
@@ -687,7 +679,7 @@ FLAG:
 On self-managed GitLab, by default this feature is not available. To make it available, ask an
 administrator to [enable the feature flag](../../administration/feature_flags.md) named `board_multi_select`.
 On GitLab.com and GitLab Dedicated, this feature is not available.
-This feature is not ready for production use.
+The feature is not ready for production use.
 
 You can select multiple issue cards, then drag the group to another position within the list, or to
 another list. This makes it faster to reorder many issues at once.

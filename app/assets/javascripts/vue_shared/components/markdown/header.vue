@@ -335,7 +335,7 @@ export default {
                 @replace="replaceTextarea"
               />
             </div>
-            <header-divider v-if="enablePreview && !previewMarkdown" />
+            <header-divider v-if="previewMarkdown || enablePreview" />
           </div>
           <toolbar-button
             v-show="!previewMarkdown"

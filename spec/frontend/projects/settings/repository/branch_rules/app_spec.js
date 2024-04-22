@@ -46,7 +46,7 @@ describe('Branch rules app', () => {
     .mockResolvedValue(protectableBranchesMockResponse);
 
   const createComponent = async ({
-    glFeatures = { editBranchRules: true },
+    glFeatures = { addBranchRule: true },
     queryHandler = branchRulesQuerySuccessHandler,
     mutationHandler = addRuleMutationSuccessHandler,
   } = {}) => {
@@ -157,9 +157,9 @@ describe('Branch rules app', () => {
     });
   });
 
-  describe('Add branch rule when editBranchRules FF disabled', () => {
+  describe('Add branch rule when addBranchRule FF disabled', () => {
     beforeEach(() => {
-      createComponent({ glFeatures: { editBranchRules: false } });
+      createComponent({ glFeatures: { addBranchRule: false } });
     });
     it('renders an Add branch rule button', () => {
       expect(findAddBranchRuleButton().exists()).toBe(true);

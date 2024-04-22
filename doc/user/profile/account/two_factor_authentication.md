@@ -240,7 +240,7 @@ DETAILS:
 FLAG:
 On self-managed GitLab, by default this feature is not available. To make it available per user, an administrator can
 [enable the feature flag](../../../administration/feature_flags.md) named `forti_token_cloud`. On GitLab.com and GitLab Dedicated, this
-feature is not available. This feature is not ready for production use.
+feature is not available. The feature is not ready for production use.
 
 You can use FortiToken Cloud as a one-time password (OTP) provider in GitLab. Users must:
 
@@ -375,8 +375,7 @@ To regenerate 2FA recovery codes, you need access to a desktop browser:
 1. Access your [**User settings**](../index.md#access-your-user-settings).
 1. Select **Account > Two-Factor Authentication (2FA)**.
 1. If you've already configured 2FA, select **Manage two-factor authentication**.
-1. In the **Disable two-factor authentication** section, enter your current password in the **Current password** text box
-   and select **Regenerate recovery codes**.
+1. In the **Register Two-Factor Authenticator** pane, enter your current password and select **Regenerate recovery codes**.
 
 NOTE:
 If you regenerate 2FA recovery codes, save them. You can't use any previously created 2FA codes.
@@ -405,8 +404,8 @@ To disable 2FA:
 1. Access your [**User settings**](../index.md#access-your-user-settings).
 1. Select **Account**.
 1. Select **Manage two-factor authentication**.
-1. In the **Disable two-factor authentication** section, enter your current password in the **Current password** text box
-   and select **Disable two-factor authentication**.
+1. Under **Register Two-Factor Authenticator**, enter your current password and select **Disable two-factor
+   authentication**.
 
 This clears all your 2FA registrations, including mobile applications and WebAuthn devices.
 

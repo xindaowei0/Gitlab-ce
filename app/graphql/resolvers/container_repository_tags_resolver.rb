@@ -19,11 +19,6 @@ module Resolvers
         required: false,
         default_value: nil
 
-    argument :referrer_type, GraphQL::Types::String,
-        description: 'Comma-separated list of artifact types used to filter referrers. Applies only when `referrers` is set to `true`.',
-        required: false,
-        default_value: nil
-
     alias_method :container_repository, :object
 
     def resolve(sort:, **filters)
@@ -36,8 +31,7 @@ module Resolvers
           sort: map_sort_field(sort),
           name: filters[:name],
           page_size: page_size,
-          referrers: filters[:referrers],
-          referrer_type: filters[:referrer_type]
+          referrers: filters[:referrers]
         )
 
         Gitlab::Graphql::ExternallyPaginatedArray.new(

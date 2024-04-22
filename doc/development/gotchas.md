@@ -127,16 +127,9 @@ end
        Using `any_instance` to stub a method (elasticsearch_indexing) that has been defined on a prepended module (EE::ApplicationSetting) is not supported.
   ```
 
-### Alternatives
+### Alternative: `expect_next_instance_of`, `allow_next_instance_of`, `expect_next_found_instance_of` or `allow_next_found_instance_of`
 
-Instead of writing any of these:
-
-- `expect_next_instance_of`
-- `allow_next_instance_of`
-- `expect_next_found_instance_of`
-- `allow_next_found_instance_of`
-
-For example:
+Instead of writing:
 
 ```ruby
 # Don't do this:

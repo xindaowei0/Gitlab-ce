@@ -241,17 +241,17 @@ In doing so we should follow [our engineering Open Source guidelines](https://ha
 including licensing and [code standards](../../development/go_guide/index.md).
 
 In addition, to write a custom analyzer that will integrate into the GitLab application
-a minimal feature set is required:
+a minimal featureset is required:
 
 ### Checklist
 
-Verify whether the underlying tool has:
+#### Underlying tool
 
-- A [permissive software license](https://handbook.gitlab.com/handbook/engineering/open-source/#using-open-source-software).
-- Headless execution (CLI tool).
-- Bundle-able dependencies to be packaged as a Docker image, to be executed using GitLab Runner's [Linux or Windows Docker executor](https://docs.gitlab.com/runner/executors/docker.html).
-- Compatible projects that can be detected based on filenames or extensions.
-- Offline execution (no internet access) or can be configured to use custom proxies and/or CA certificates.
+- [ ] Has [permissive software license](https://handbook.gitlab.com/handbook/engineering/open-source/#using-open-source-software)
+- [ ] Headless execution (CLI tool)
+- [ ] Bundle-able dependencies to be packaged as a Docker image, to be executed using GitLab Runner's [Linux or Windows Docker executor](https://docs.gitlab.com/runner/executors/docker.html)
+- [ ] Compatible projects can be detected based on filenames or extensions
+- [ ] Offline execution (no Internet access) or can be configured to use custom proxies and/or CA certificates
 
 #### Dockerfile
 
@@ -299,19 +299,6 @@ Each group in the Sec Section is responsible for:
 1. Creating and configuring projects under the new location.
 1. Configuring builds to push release artifacts to the new location.
 1. Removing or keeping images in old locations according to their own support agreements.
-
-### Daily rebuild of Container Images
-
-The analyzer images are rebuilt on a daily basis to ensure that we frequently and automatically pull patches provided by vendors of the base images we rely on.
-
-This process only applies to the images used in versions of GitLab matching the current MAJOR release. The intent is not to release a newer version each day but rather rebuild each active variant of an image and overwrite the corresponding tags:
-
-- the `MAJOR.MINOR.PATCH` image tag (e.g.: `4.1.7`)
-- the `MAJOR.MINOR` image tag(e.g.: `4.1`)
-- the `MAJOR`  image tag (e.g.: `4`)
-- the `latest` image tag
-
-The implementation of the rebuild process may vary [depending on the project](../../user/application_security/index.md#vulnerability-scanner-maintenance), though a shared CI configuration is available in our [development ci-templates project](https://gitlab.com/gitlab-org/security-products/ci-templates/-/blob/master/includes-dev/docker.yml) to help achieving this.
 
 ## Security and Build fixes of Go
 

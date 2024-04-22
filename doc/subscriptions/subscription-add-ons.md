@@ -66,17 +66,10 @@ Prerequisites:
 
 #### Configure network and proxy settings
 
-For all self-managed AI features:
-
-- Your firewalls and HTTP/S proxy servers must allow outbound connections
-  to `cloud.gitlab.com` on port `443`.
-- Both `HTTP2` and the `'upgrade'` header must be allowed, because GitLab Duo
-  uses both REST and WebSockets.
-- To use an HTTP/S proxy, both `gitLab_workhorse` and `gitLab_rails` must have the necessary
-  [web proxy environment variables](https://docs.gitlab.com/omnibus/settings/environment-variables.html) set.
-- Check for restrictions on WebSocket (`wss://`) traffic to `wss://gitlab.com/-/cable` and other `.com` domains.
-  Network policy restrictions on `wss://` traffic can cause issues with some GitLab Duo Chat
-  services. Consider policy updates to allow these services.
+For self-managed instances, you must update your firewalls and HTTP proxy servers
+to allow outbound connections to `https://cloud.gitlab.com:443`.
+To use an HTTP/S proxy, set the `gitLab_workhorse` and `gitLab_rails`
+[web proxy environment variables](https://docs.gitlab.com/omnibus/settings/environment-variables.html).
 
 ### Assign seats in bulk
 
@@ -88,13 +81,16 @@ Administrators of self-managed instances can also assign users by using a [Rake 
 
 ## Purchase additional GitLab Duo Pro seats
 
-You can purchase additional GitLab Duo Pro seats for your group namespace or self-managed instance. After you complete the purchase, the seats are added to the total number of GitLab Duo Pro seats in your subscription.
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com
 
 Prerequisites:
 
 - You must purchase the GitLab Duo Pro add-on.
 
-### For GitLab.com
+You can purchase additional GitLab Duo Pro seats for your group namespace. After you complete the purchase,
+the seats are added to the total number of GitLab Duo Pro seats in your subscription.
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings > Usage Quotas**.
@@ -107,30 +103,18 @@ Prerequisites:
 1. Select **Purchase seats**.
 1. Select the **GitLab SaaS** tab and refresh the page.
 
-### For self-managed and GitLab Dedicated
-
-Prerequisites:
-
-- You must be an administrator.
-
-1. Sign in to the [GitLab Customers Portal](https://customers.gitlab.com/).
-1. On the **GitLab Duo Pro** section of your subscription card click **Add seats** button.
-1. Enter the number of seats. The amount cannot be higher than the number of seats in the subscription.
-1. Review the **Purchase summary** section.
-1. From the **Payment method** dropdown list, select your payment method.
-1. Select **Purchase seats**.
-
 ## Start GitLab Duo Pro trial
 
 DETAILS:
 **Tier:** Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-### On GitLab.com
-
 Prerequisites:
 
 - You must have an active paid Premium or Ultimate subscription.
+- For GitLab self-managed and GitLab Dedicated customers, you must have GitLab 16.8 or later and your instance must be able to [synchronize your subscription data](self_managed/index.md#subscription-data-synchronization) with GitLab.
+
+### For GitLab.com
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings > Billing**.
@@ -141,22 +125,10 @@ Prerequisites:
 1. Select **Activate my trial**.
 1. [Assign seats](#assign-gitlab-duo-pro-seats) to the users who need access.
 
-### On Self-managed and GitLab Dedicated
-
-Prerequisites:
-
-- You must have an active paid Premium or Ultimate subscription.
-- You must have GitLab 16.8 or later and your instance must be able to [synchronize your subscription data](self_managed/index.md#subscription-data-synchronization) with GitLab.
+### For Self-managed & GitLab Dedicated
 
 1. Go to the [GitLab Duo Pro trial page](http://about.gitlab.com/solutions/gitlab-duo-pro/self-managed-and-gitlab-dedicated-trial).
 1. Complete the fields.
-
-   - To find your subscription name:
-     1. In the Customers Portal, on the **Subscriptions & purchases** page, find the subscription you want to apply the trial to.
-     1. At the top of the page, the subscription name appears in a badge.
-
-        ![Subscription name](img/subscription_name.png)
-   - Ensure the email you submit for trial registration matches the email of the [subscription contact](customers_portal.md#change-your-subscription-contact).
 1. Select **Submit**.
 
 The trial automatically syncs to your instance within 24 hours. After the trial has synced, [assign seats](#assign-gitlab-duo-pro-seats) to users that you want to access GitLab Duo Pro.

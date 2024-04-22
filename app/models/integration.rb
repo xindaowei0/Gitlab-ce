@@ -10,7 +10,7 @@ class Integration < ApplicationRecord
   include Integrations::ResetSecretFields
   include FromUnion
   include EachBatch
-  extend SafeFormatHelper
+  include IgnorableColumns
   extend ::Gitlab::Utils::Override
 
   UnknownType = Class.new(StandardError)

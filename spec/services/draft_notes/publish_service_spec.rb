@@ -8,7 +8,6 @@ RSpec.describe DraftNotes::PublishService, feature_category: :code_review_workfl
   let(:project) { merge_request.target_project }
   let(:user) { merge_request.author }
   let(:commit) { project.commit(sample_commit.id) }
-  let(:internal) { false }
 
   let(:position) do
     Gitlab::Diff::Position.new(
@@ -26,7 +25,7 @@ RSpec.describe DraftNotes::PublishService, feature_category: :code_review_workfl
 
   context 'single draft note' do
     let(:commit_id) { nil }
-    let!(:drafts) { create_list(:draft_note, 2, merge_request: merge_request, author: user, commit_id: commit_id, position: position, internal: internal) }
+    let!(:drafts) { create_list(:draft_note, 2, merge_request: merge_request, author: user, commit_id: commit_id, position: position) }
 
     it 'publishes' do
       expect { publish(draft: drafts.first) }.to change { DraftNote.count }.by(-1).and change { Note.count }.by(1)
@@ -60,18 +59,6 @@ RSpec.describe DraftNotes::PublishService, feature_category: :code_review_workfl
 
         expect(result[:status]).to eq(:success)
         expect(merge_request.notes.first.commit_id).to eq(commit_id)
-      end
-    end
-
-    context 'internal is set' do
-      let(:position) { nil }
-      let(:internal) { true }
-
-      it 'creates internal note from draft' do
-        result = publish(draft: drafts.first)
-
-        expect(result[:status]).to eq(:success)
-        expect(merge_request.notes.first.internal).to eq(internal)
       end
     end
   end
@@ -185,21 +172,16 @@ RSpec.describe DraftNotes::PublishService, feature_category: :code_review_workfl
         end
       end
 
-      context 'checking gitaly calls' do
-        # NOTE: This was added to avoid test flakiness.
-        let(:merge_request) { create(:merge_request) }
+      it 'does not request a lot from Gitaly', :request_store, :clean_gitlab_redis_cache do
+        merge_request
+        position
 
-        it 'does not request a lot from Gitaly', :request_store, :clean_gitlab_redis_cache do
-          merge_request
-          position
+        Gitlab::GitalyClient.reset_counts
 
-          Gitlab::GitalyClient.reset_counts
-
-          # NOTE: This should be reduced as we work on reducing Gitaly calls.
-          # Gitaly requests shouldn't go above this threshold as much as possible
-          # as it may add more to the Gitaly N+1 issue we are experiencing.
-          expect { publish }.to change { Gitlab::GitalyClient.get_request_count }.by(19)
-        end
+        # NOTE: This should be reduced as we work on reducing Gitaly calls.
+        # Gitaly requests shouldn't go above this threshold as much as possible
+        # as it may add more to the Gitaly N+1 issue we are experiencing.
+        expect { publish }.to change { Gitlab::GitalyClient.get_request_count }.by(19)
       end
     end
 

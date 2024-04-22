@@ -17,8 +17,6 @@ The supported Jira versions are `6.x`, `7.x`, `8.x`, and `9.x`.
 ## Configure the integration
 
 > - Authentication with Jira personal access tokens [introduced](https://gitlab.com/groups/gitlab-org/-/epics/8222) in GitLab 16.0.
-> - **Enable Jira issues** [renamed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/149055) to **View Jira issues** in GitLab 17.0.
-> - **Enable Jira issue creation from vulnerabilities** [renamed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/149055) to **Create Jira issues for vulnerabilities** in GitLab 17.0.
 
 Prerequisites:
 
@@ -73,7 +71,7 @@ To configure your project settings in GitLab:
    - For **Jira issue prefix**, [enter a prefix](issues.md#define-a-prefix).
 1. Optional. In the **Issues** section:
    - To [view Jira issues](#view-jira-issues) in GitLab:
-     1. Select the **View Jira issues** checkbox.
+     1. Select the **Enable Jira issues** checkbox.
 
         WARNING:
         When you enable this setting, all users with access to your GitLab project
@@ -81,7 +79,7 @@ To configure your project settings in GitLab:
 
      1. Enter the Jira project key.
    - To [create Jira issues for vulnerabilities](#create-a-jira-issue-for-a-vulnerability):
-     1. Select the **Create Jira issues for vulnerabilities** checkbox.
+     1. Select the **Enable Jira issue creation from vulnerabilities** checkbox.
 
         NOTE:
         You can enable this setting at the project and group levels only.
@@ -99,13 +97,14 @@ To configure your project settings in GitLab:
 
 DETAILS:
 **Tier:** Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - Ability to enable Jira issues at the group level [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/325715) in GitLab 16.9.
 
 Prerequisites:
 
 - Ensure the Jira issue integration is [configured](#configure-the-integration)
-  and the **View Jira issues** checkbox is selected.
+  and the **Enable Jira issues** checkbox is selected.
 
 To view issues from a single Jira project in a GitLab project:
 
@@ -127,11 +126,12 @@ Issues are grouped into the following tabs based on their
 
 DETAILS:
 **Tier:** Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Prerequisites:
 
 - Ensure the Jira issue integration is [configured](#configure-the-integration)
-  and the **View Jira issues** checkbox is selected.
+  and the **Enable Jira issues** checkbox is selected.
 
 When you [view Jira issues](#view-jira-issues) in GitLab,
 you can filter the issues by text in summaries and descriptions.
@@ -146,38 +146,17 @@ You can also filter the issues by:
   (for example, `/-/integrations/jira/issues?author_username=John Smith`).
 - **Assignee**: specify the Jira display name of the `assignee_username` parameter in the URL
   (for example, `/-/integrations/jira/issues?assignee_username=John Smith`).
-- **Project**: specify the [Jira project key](#multiple-jira-project-keys) in the `project` parameter in the URL
-  (for example, `/-/integrations/jira/issues?project=GTL`).
-
-### Multiple Jira project keys
-
-DETAILS:
-**Tier:** Premium, Ultimate
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/440430) in GitLab 16.11 [with a flag](../../administration/feature_flags.md) named `jira_multiple_project_keys`. Disabled by default.
-
-FLAG:
-On self-managed GitLab, by default this feature is not available.
-To make it available, an administrator can enable the feature flag named `jira_multiple_project_keys`.
-On GitLab.com and GitLab Dedicated, this feature is not available.
-
-When you enable `jira_multiple_project_keys`, you can:
-
-- [View issues](#view-jira-issues) from multiple Jira projects in a GitLab project.
-- [Filter Jira issues](#filter-jira-issues) by project.
-
-You can enter up to 100 Jira project keys separated by commas.
-Leave blank to include all available keys.
 
 ## Create a Jira issue for a vulnerability
 
 DETAILS:
 **Tier:** Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Prerequisites:
 
 - Ensure the Jira issue integration is [configured](#configure-the-integration) and the
-  **View Jira issues** and **Create Jira issues for vulnerabilities** checkboxes are selected.
+  **Enable Jira issues** and **Enable Jira issue creation from vulnerabilities** checkboxes are selected.
 - You must have a Jira user account with permission to create issues in the target project.
 
 You can create a Jira issue from GitLab to track any action taken to resolve or mitigate a vulnerability.

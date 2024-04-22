@@ -17,7 +17,6 @@ describe('GlobalSearch IssuesFilters', () => {
 
   const defaultGetters = {
     currentScope: () => 'issues',
-    showArchived: () => true,
   };
 
   const createComponent = ({ initialState = {} } = {}) => {
@@ -78,18 +77,29 @@ describe('GlobalSearch IssuesFilters', () => {
       expect(findLabelFilter().exists()).toBe(false);
     });
 
-    it('does render ArchivedFilter', () => {
+    it("doesn't render ArchivedFilter", () => {
       expect(findArchivedFilter().exists()).toBe(true);
     });
   });
 
-  describe('ShowArchived getter', () => {
+  describe('Renders correctly with wrong scope', () => {
     beforeEach(() => {
-      defaultGetters.showArchived = () => false;
+      defaultGetters.currentScope = () => 'test';
       createComponent();
     });
+    it("doesn't render StatusFilter", () => {
+      expect(findStatusFilter().exists()).toBe(false);
+    });
 
-    it('hides archived filter', () => {
+    it("doesn't render ConfidentialityFilter", () => {
+      expect(findConfidentialityFilter().exists()).toBe(false);
+    });
+
+    it("doesn't render LabelFilter", () => {
+      expect(findLabelFilter().exists()).toBe(false);
+    });
+
+    it("doesn't render ArchivedFilter", () => {
       expect(findArchivedFilter().exists()).toBe(false);
     });
   });

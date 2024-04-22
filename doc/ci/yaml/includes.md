@@ -468,49 +468,27 @@ test:
 
 In this example, GitLab checks for the existence of `file.md` in the current project.
 
-There is a known issue if you configure `include` with `rules:exists` in an include file
+There is a known issue if you configure `include` with `rules:exists` to add a configuration file
 from a different project. GitLab checks for the existence of the file in the _other_ project.
 For example:
 
 ```yaml
-# Pipeline configuration in my-group/my-project
 include:
-  - project: my-group/other-project
-    ref: other_branch
-    file: other-file.yml
+- project: my-group/my-project-2
+  ref: main
+  file: test-file.yml
+  rules:
+    - exists:
+        - file.md
 
 test:
+  stage: test
   script: exit 0
-
-# other-file.yml in my-group/other-project on ref other_branch
-include:
-  - project: my-group/my-project
-    ref: main
-    file: my-file.yml
-    rules:
-      - exists:
-          - file.md
 ```
 
-In this example, GitLab searches for the existence of `file.md` in `my-group/other-project`
-on commit ref `other_branch`, not the project/ref in which the pipeline runs.
-
-To change the search context you can use [`rules:exists:paths`](index.md#rulesexistspaths)
-with [`rules:exists:project`](index.md#rulesexistsproject).
-For example:
-
-```yaml
-include:
-  - project: my-group/my-project
-    ref: main
-    file: my-file.yml
-    rules:
-      - exists:
-          paths:
-            - file.md
-          project: my-group/my-project
-          ref: main
-```
+In this example, GitLab checks for the existence of `test-file.yml` in `my-group/my-project-2`,
+not the current project. Follow [issue 386040](https://gitlab.com/gitlab-org/gitlab/-/issues/386040)
+for information about work to improve this behavior.
 
 ### `include` with `rules:changes`
 
@@ -593,21 +571,3 @@ which configuration file is the source of the loop or excessive included files.
 
 In [GitLab 16.0 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/207270) self-managed users can
 change the [maximum includes](../../administration/settings/continuous_integration.md#maximum-includes) value.
-
-### `SSL_connect SYSCALL returned=5 errno=0 state=SSLv3/TLS write client hello` and other network failures
-
-When using [`include:remote`](index.md#includeremote), GitLab tries to fetch the remote file
-through HTTP(S). This process can fail because of a variety of connectivity issues.
-
-The `SSL_connect SYSCALL returned=5 errno=0 state=SSLv3/TLS write client hello` error
-happens when GitLab can't establish an HTTPS connection to the remote host. This issue
-can be caused if the remote host has rate limits to prevent overloading the server
-with requests.
-
-For example, the [GitLab Pages](../../user/project/pages/index.md) server for GitLab.com
-is rate limited. Repeated attempts to fetch CI/CD configuration files hosted on GitLab Pages
-can cause the rate limit to be reached and cause the error. You should avoid hosting
-CI/CD configuration files on a GitLab Pages site.
-
-When possible, use [`include:project`](index.md#includeproject) to fetch configuration
-files from other projects within the GitLab instance without making external HTTP(S) requests.

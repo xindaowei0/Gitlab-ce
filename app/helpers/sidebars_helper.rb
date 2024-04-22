@@ -49,7 +49,6 @@ module SidebarsHelper
       current_menu_items: panel.super_sidebar_menu_items,
       current_context_header: panel.super_sidebar_context_header,
       support_path: support_url,
-      docs_path: help_docs_path,
       display_whats_new: display_whats_new?,
       whats_new_most_recent_release_items_count: whats_new_most_recent_release_items_count,
       whats_new_version_digest: whats_new_version_digest,
@@ -161,13 +160,13 @@ module SidebarsHelper
     end
   end
 
-  def command_palette_data(project: nil, current_ref: nil)
+  def command_palette_data(project: nil)
     return {} unless project&.repo_exists?
     return {} if project.empty_repo?
 
     {
-      project_files_url: project_files_path(project, current_ref || project.default_branch, format: :json),
-      project_blob_url: project_blob_path(project, current_ref || project.default_branch)
+      project_files_url: project_files_path(project, project.default_branch, format: :json),
+      project_blob_url: project_blob_path(project, project.default_branch)
     }
   end
 

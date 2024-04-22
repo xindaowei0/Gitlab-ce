@@ -18,7 +18,9 @@ module BulkImports
 
     PERFORM_DELAY = 5.seconds
 
-    def perform(entity_id)
+    # Keep `_current_stage` parameter for backwards compatibility.
+    # The parameter will be remove in https://gitlab.com/gitlab-org/gitlab/-/issues/426311
+    def perform(entity_id, _current_stage = nil)
       @entity = ::BulkImports::Entity.find(entity_id)
 
       return unless @entity.started?

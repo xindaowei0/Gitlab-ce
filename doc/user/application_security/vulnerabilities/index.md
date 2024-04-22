@@ -55,7 +55,7 @@ Prerequisites:
 - You must be a member of the project.
 - The vulnerability must be a SAST finding.
 
-Learn more about [how to enable all GitLab Duo features](../../ai_features.md#enabling-beta-and-experimental-ai-powered-features).
+Learn more about [how to enable all GitLab Duo features](../../ai_features.md#enable-aiml-features).
 
 To explain the vulnerability:
 
@@ -110,7 +110,7 @@ Prerequisites:
 - You must be a member of the project.
 - The vulnerability must be a SAST finding.
 
-Learn more about [how to enable all GitLab Duo features](../../ai_features.md#enabling-beta-and-experimental-ai-powered-features).
+Learn more about [how to enable all GitLab Duo features](../../ai_features.md#enable-aiml-features).
 
 To resolve the vulnerability:
 
@@ -235,7 +235,7 @@ Be aware of the following conditions between a vulnerability and a linked GitLab
 Prerequisites:
 
 - Ensure the Jira issue integration is [configured](../../../integration/jira/configure.md#configure-the-integration) and the
-  **View Jira issues** and **Create Jira issues for vulnerabilities** checkboxes are selected.
+  **Enable Jira issues** and **Enable Jira issue creation from vulnerabilities** checkboxes are selected.
 
 To link a vulnerability to existing Jira issues, add the following line to the Jira issue's description:
 

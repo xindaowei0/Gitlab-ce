@@ -8,7 +8,6 @@ import {
   GlKeysetPagination,
   GlModal,
   GlModalDirective,
-  GlTooltipDirective,
   GlFormSelect,
 } from '@gitlab/ui';
 import packagesProtectionRuleQuery from '~/packages_and_registries/settings/project/graphql/queries/get_packages_protection_rules.query.graphql';
@@ -40,11 +39,10 @@ export default {
   },
   directives: {
     GlModal: GlModalDirective,
-    GlTooltip: GlTooltipDirective,
   },
   inject: ['projectPath'],
   i18n: {
-    settingBlockTitle: s__('PackageRegistry|Protected packages'),
+    settingBlockTitle: s__('PackageRegistry|Package protection rules'),
     settingBlockDescription: s__(
       'PackageRegistry|When a package is protected then only certain user roles are able to update and delete the protected package. This helps to avoid tampering with the package.',
     ),
@@ -231,24 +229,24 @@ export default {
   fields: [
     {
       key: 'col_1_package_name_pattern',
-      label: s__('PackageRegistry|Name pattern'),
-      tdClass: 'gl-vertical-align-middle!',
+      label: s__('PackageRegistry|Package name pattern'),
+      tdClass: 'gl-w-30',
     },
     {
       key: 'col_2_package_type',
-      label: s__('PackageRegistry|Type'),
-      tdClass: 'gl-vertical-align-middle!',
+      label: s__('PackageRegistry|Package type'),
+      tdClass: 'gl-w-10',
     },
     {
       key: 'col_3_push_protected_up_to_access_level',
       label: I18N_PUSH_PROTECTED_UP_TO_ACCESS_LEVEL,
-      tdClass: 'gl-vertical-align-middle!',
+      tdClass: 'gl-w-15',
     },
     {
       key: 'col_4_actions',
       label: '',
       thClass: 'gl-display-none',
-      tdClass: 'gl-vertical-align-middle! gl-text-right',
+      tdClass: 'gl-w-10',
     },
   ],
   modal: { id: 'delete-package-protection-rule-confirmation-modal' },
@@ -278,7 +276,7 @@ export default {
                 :disabled="isAddProtectionRuleButtonDisabled"
                 @click="showProtectionRuleForm"
               >
-                {{ s__('PackageRegistry|Add protection rule') }}
+                {{ s__('PackageRegistry|Add package protection rule') }}
               </gl-button>
             </div>
           </div>
@@ -315,7 +313,6 @@ export default {
             <template #cell(col_3_push_protected_up_to_access_level)="{ item }">
               <gl-form-select
                 v-model="item.pushProtectedUpToAccessLevel"
-                class="gl-max-w-34"
                 required
                 :aria-label="$options.i18n.pushProtectedUpToAccessLevel"
                 :options="pushProtectedUpToAccessLevelOptions"
@@ -326,22 +323,20 @@ export default {
 
             <template #cell(col_4_actions)="{ item }">
               <gl-button
-                v-gl-tooltip
                 v-gl-modal="$options.modal.id"
                 category="secondary"
                 variant="danger"
-                icon="remove"
-                :title="s__('PackageRegistry|Delete rule')"
+                size="small"
                 :disabled="isProtectionRuleDeleteButtonDisabled(item)"
                 @click="showProtectionRuleDeletionConfirmModal(item)"
-              />
+                >{{ __('Delete') }}</gl-button
+              >
             </template>
           </gl-table>
 
-          <div class="gl-display-flex gl-justify-content-center">
+          <div class="gl-display-flex gl-justify-content-center gl-mb-3">
             <gl-keyset-pagination
               v-bind="packageProtectionRulesQueryPageInfo"
-              class="gl-mb-3"
               :prev-text="__('Previous')"
               :next-text="__('Next')"
               @prev="onPrevPage"

@@ -241,25 +241,6 @@ include:
       stage: my-stage
 ```
 
-### Use `inputs` with child pipelines
-
-You can pass inputs to [child pipelines](../pipelines/downstream_pipelines.md),
-if the child pipeline's configuration file uses [`spec:inputs`](#define-input-parameters-with-specinputs).
-For example:
-
-```yaml
-trigger-job:
-  trigger:
-    strategy: depend
-    include:
-      - project: my-group/my-project
-        file: ".gitlab-ci.yml"
-        inputs:
-          job-name: "defined"
-  rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-```
-
 ### Include the same file multiple times
 
 You can include the same file multiple times, with different inputs. However, if multiple jobs
@@ -380,7 +361,7 @@ Assuming the value of `inputs.test` is `0123456789`, then the output would be `3
 
 ### YAML syntax errors when using `inputs`
 
-[CI/CD variable expressions](../jobs/job_rules.md#cicd-variable-expressions)
+[CI/CD variable expressions](../jobs/job_control.md#cicd-variable-expressions)
 in `rules:if` expect a comparison of a CI/CD variable with a string, otherwise
 [a variety of syntax errors could be returned](../jobs/job_troubleshooting.md#this-gitlab-ci-configuration-is-invalid-for-variable-expressions).
 
