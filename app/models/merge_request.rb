@@ -14,7 +14,6 @@ class MergeRequest < ApplicationRecord
   include Gitlab::Utils::StrongMemoize
   include LabelEventable
   include ReactiveCaching
-  include FromUnion
   include DeprecatedAssignee
   include ShaAttribute
   include IgnorableColumns
@@ -24,6 +23,7 @@ class MergeRequest < ApplicationRecord
   include IdInOrdered
   include Todoable
   include Spammable
+  include FromUnion
 
   ignore_columns :head_pipeline_id_convert_to_bigint, remove_with: '17.1', remove_after: '2024-06-14'
 
@@ -460,12 +460,11 @@ class MergeRequest < ApplicationRecord
     where(reviewers_subquery.exists.not)
   end
 
-  scope :review_requested_to, ->(user) do
-    where(
-      reviewers_subquery
-        .where(Arel::Table.new("#{to_ability_name}_reviewers")[:user_id].eq(user.id))
-        .exists
-    )
+  scope :review_requested_to, ->(user, state = nil) do
+    scope = reviewers_subquery.where(Arel::Table.new("#{to_ability_name}_reviewers")[:user_id].eq(user.id))
+    scope = scope.where(Arel::Table.new("#{to_ability_name}_reviewers")[:state].eq(MergeRequestReviewer.states[state])) if state
+
+    where(scope.exists)
   end
 
   scope :no_review_requested_to, ->(user) do
@@ -474,6 +473,14 @@ class MergeRequest < ApplicationRecord
         .where(Arel::Table.new("#{to_ability_name}_reviewers")[:user_id].eq(user.id))
         .exists
         .not
+    )
+  end
+
+  scope :review_state, ->(state) do
+    where(
+      reviewers_subquery
+        .where(Arel::Table.new("#{to_ability_name}_reviewers")[:state].eq(MergeRequestReviewer.states[state]))
+        .exists
     )
   end
 
