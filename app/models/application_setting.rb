@@ -14,6 +14,7 @@ class ApplicationSetting < MainClusterwide::ApplicationRecord
   ignore_columns %i[instance_administration_project_id instance_administrators_group_id], remove_with: '16.2', remove_after: '2023-06-22'
   ignore_columns %i[repository_storages], remove_with: '16.8', remove_after: '2023-12-21'
   ignore_column :instance_level_code_suggestions_enabled, remove_with: '17.0', remove_after: '2024-04-22' # See https://gitlab.com/gitlab-org/gitlab/-/issues/440636
+  ignore_column :required_instance_ci_template, remove_with: '17.1', remove_after: '2024-05-10'
 
   INSTANCE_REVIEW_MIN_USERS = 50
   GRAFANA_URL_ERROR_MESSAGE = 'Please check your Grafana URL setting in ' \
