@@ -311,7 +311,7 @@ RSpec.describe Gitlab::GitalyClient::OperationService, feature_category: :source
       expect_next_instance_of(Gitlab::GitalyClient::QueueEnumerator) do |instance|
         expect(instance).to receive(:push).with(first_request).and_call_original
         expect(instance).to receive(:push).with(second_request).and_call_original
-        expect(instance).to receive(:close)
+        expect(instance).to receive(:push).with(:close).twice.and_call_original
       end
 
       expect(subject).to be_a(Gitlab::Git::OperationService::BranchUpdate)
