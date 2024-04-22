@@ -2610,6 +2610,26 @@ RSpec.describe Repository, feature_category: :source_code_management do
 
       repository.after_create
     end
+
+    context 'when namespace is onboarded' do
+      before do
+        ::Onboarding::Progress.onboard(project.namespace)
+      end
+
+      it 'records the onboarding progress' do
+        repository.after_create
+
+        expect(::Onboarding::Progress.completed?(project.namespace, :git_write)).to eq(true)
+      end
+    end
+
+    context 'when namespace is not onboarded' do
+      it 'does not record the onboarding progress' do
+        repository.after_create
+
+        expect(::Onboarding::Progress.completed?(project.namespace, :git_write)).to eq(false)
+      end
+    end
   end
 
   describe '#expire_status_cache' do

@@ -454,6 +454,10 @@ class Repository
     expire_status_cache
 
     repository_event(:create_repository)
+
+    return unless project.present?
+
+    Onboarding::ProgressService.new(project.namespace).execute(action: :git_write) # rubocop:disable CodeReuse/ServiceClass -- Not valid here
   end
 
   # Runs code just before a repository is deleted.
