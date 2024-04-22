@@ -269,3 +269,113 @@ For Haml:
 ```haml
 = render Pajamas::ButtonComponent.new(button_options: { class: 'js-settings-toggle',  data: { event_tracking: 'action', event_label: 'group_runner_form', event_property: dynamic_property_var, event_value: 2 }}) do
 ```
+
+#### Frontend testing
+
+If you are using the `trackEvent` method in any of your code, whether it is in raw JavaScript or a Vue component, you can use the `mockInternalEventsTracking` helper method to assert if `trackEvent` is called.
+
+For example, if we need to test the below Vue component,
+
+```vue
+<script>
+import { GlButton } from '@gitlab/ui';
+import { InternalEvents } from '~/tracking';
+import { __ } from '~/locale';
+
+export default {
+  components: {
+    GlButton,
+  },
+  mixins: [InternalEvents.mixin()],
+  methods: {
+    handleButtonClick() {
+      // some application logic
+      // when some event happens fire tracking call
+      this.trackEvent('click_view_runners_button', {
+        label: 'group_runner_form',
+        property: dynamicPropertyVar,
+        value: 3,
+      });
+    },
+  },
+  i18n: {
+    button1: __('Sample Button'),
+  },
+};
+</script>
+<template>
+  <div style="display: flex; height: 90vh; align-items: center; justify-content: center">
+    <gl-button class="sample-button" @click="handleButtonClick">
+      {{ $options.i18n.button1 }}
+    </gl-button>
+  </div>
+</template>
+```
+
+Below would be the test case for above component.
+
+```javascript
+import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
+import DeleteApplication from '~/admin/applications/components/delete_application.vue';
+import { mockInternalEventsTracking, triggerEvent } from 'helpers/tracking_helper';
+
+describe('DeleteApplication', () => {
+  let wrapper;
+  let trackingSpy;
+  let InternalEventsSpy;
+
+  const createComponent = () => {
+    wrapper = shallowMountExtended(DeleteApplication);
+  };
+
+  beforeEach(() => {
+    createComponent();
+    InternalEventsSpy = mockInternalEventsTracking(window.document, jest.spyOn);
+    trackingSpy = mockTracking(undefined, window.document, jest.spyOn);
+  });
+
+  describe('sample button 1', () => {
+    it('should call trackEvent method when clicked on sample button', async () => {
+      await wrapper.find('.sample-button').vm.$emit('click');
+
+      // use this spy instead which simply checks whether trackEvent is called or not.
+      expect(InternalEventsSpy).toHaveBeenCalledWith(
+        'click_view_runners_button',
+        {
+         label: 'group_runner_form',
+         property: dynamicPropertyVar,
+         value: 3,
+        },
+        undefined,
+      );
+    });
+  });
+});
+```
+
+If you are using tracking attributes for in Vue/View templates like below,
+
+```html
+  <gl-button
+       class="sample-button"
+       data-event-tracking="click_view_runners_button"
+       data-event-label="group_runner_form"
+>
+      {{ $options.i18n.button1 }}
+    </gl-button>
+```
+
+in that case, we can test it with another tracking helper method called `triggerEvent` along with `mockInternalEventsTracking` like below
+
+```javascript
+it("should call trackEvent method when clicked on sample button", async () => {
+  triggerEvent(".sample-button");
+  expect(InternalEventsSpy).toHaveBeenCalledWith(
+    "click_view_runners_button",
+    {
+      label: "group_runner_form",
+    },
+    undefined
+  );
+});
+```

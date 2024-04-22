@@ -1,4 +1,4 @@
-import Tracking from '~/tracking';
+import Tracking, { InternalEvents } from '~/tracking';
 
 export default Tracking;
 
@@ -10,6 +10,12 @@ export function mockTracking(category = '_category_', documentOverride, spyMetho
   window.snowplow = () => {};
   handlers = Tracking.bindDocument(category, document);
   return spyMethod ? spyMethod(Tracking, 'event') : null;
+}
+
+export function mockInternalEventsTracking(documentOverride, spyMethod) {
+  document = documentOverride || window.document;
+  handlers = InternalEvents.bindInternalEventDocument(document);
+  return spyMethod ? spyMethod(InternalEvents, 'trackEvent') : null;
 }
 
 export function unmockTracking() {
