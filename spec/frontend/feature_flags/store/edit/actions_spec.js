@@ -32,6 +32,13 @@ describe('Feature flags Edit Module actions', () => {
     let mock;
 
     beforeEach(() => {
+      window.gon = {
+        ...window.gon,
+        features: {
+          removeFeatureFlagVersionParam: true,
+        },
+      };
+
       mockedState.endpoint = `${TEST_HOST}/endpoint.json`;
       mock = new MockAdapter(axios);
     });

@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Projects::FeatureFlagsController do
+RSpec.describe Projects::FeatureFlagsController, feature_category: :feature_flags do
   include Gitlab::Routing
   include FeatureFlagHelpers
 
@@ -351,7 +351,7 @@ RSpec.describe Projects::FeatureFlagsController do
       end
     end
 
-    context 'when creating a version 2 feature flag' do
+    context 'when creating a feature flag with strategies and scopes' do
       let(:params) do
         {
           namespace_id: project.namespace,
@@ -359,29 +359,6 @@ RSpec.describe Projects::FeatureFlagsController do
           operations_feature_flag: {
             name: 'my_feature_flag',
             active: true,
-            version: 'new_version_flag'
-          }
-        }
-      end
-
-      it 'creates a new feature flag' do
-        subject
-
-        expect(json_response['name']).to eq('my_feature_flag')
-        expect(json_response['active']).to be_truthy
-        expect(json_response['version']).to eq('new_version_flag')
-      end
-    end
-
-    context 'when creating a version 2 feature flag with strategies and scopes' do
-      let(:params) do
-        {
-          namespace_id: project.namespace,
-          project_id: project,
-          operations_feature_flag: {
-            name: 'my_feature_flag',
-            active: true,
-            version: 'new_version_flag',
             strategies_attributes: [{
               name: 'userWithId',
               parameters: { userIds: 'user1' },
@@ -411,7 +388,7 @@ RSpec.describe Projects::FeatureFlagsController do
       end
     end
 
-    context 'when creating a version 2 feature flag with a gradualRolloutUserId strategy' do
+    context 'when creating a feature flag with a gradualRolloutUserId strategy' do
       let(:params) do
         {
           namespace_id: project.namespace,
@@ -419,7 +396,6 @@ RSpec.describe Projects::FeatureFlagsController do
           operations_feature_flag: {
             name: 'my_feature_flag',
             active: true,
-            version: 'new_version_flag',
             strategies_attributes: [{
               name: 'gradualRolloutUserId',
               parameters: { groupId: 'default', percentage: '15' },
@@ -444,7 +420,7 @@ RSpec.describe Projects::FeatureFlagsController do
       end
     end
 
-    context 'when creating a version 2 feature flag with a flexibleRollout strategy' do
+    context 'when creating a feature flag with a flexibleRollout strategy' do
       let(:params) do
         {
           namespace_id: project.namespace,
@@ -452,7 +428,6 @@ RSpec.describe Projects::FeatureFlagsController do
           operations_feature_flag: {
             name: 'my_feature_flag',
             active: true,
-            version: 'new_version_flag',
             strategies_attributes: [{
               name: 'flexibleRollout',
               parameters: { groupId: 'default', rollout: '15', stickiness: 'default' },
@@ -477,7 +452,7 @@ RSpec.describe Projects::FeatureFlagsController do
       end
     end
 
-    context 'when creating a version 2 feature flag with a gitlabUserList strategy' do
+    context 'when creating a feature flag with a gitlabUserList strategy' do
       let!(:user_list) do
         create(:operations_feature_flag_user_list, project: project, name: 'My List', user_xids: 'user1,user2')
       end
@@ -489,7 +464,6 @@ RSpec.describe Projects::FeatureFlagsController do
           operations_feature_flag: {
             name: 'my_feature_flag',
             active: true,
-            version: 'new_version_flag',
             strategies_attributes: [{
               name: 'gitlabUserList',
               parameters: {},
@@ -520,7 +494,7 @@ RSpec.describe Projects::FeatureFlagsController do
       end
     end
 
-    context 'when version parameter is invalid' do
+    context 'when creating a feature flag with a version' do
       let(:params) do
         {
           namespace_id: project.namespace,
@@ -528,17 +502,45 @@ RSpec.describe Projects::FeatureFlagsController do
           operations_feature_flag: {
             name: 'my_feature_flag',
             active: true,
-            version: 'bad_version'
+            version: version
           }
         }
       end
 
-      it 'returns a 400' do
+      let(:version) { 'new_version_flag' }
+
+      it 'rejects the request' do
         subject
 
         expect(response).to have_gitlab_http_status(:bad_request)
-        expect(json_response).to eq({ 'message' => 'Version is invalid' })
+        expect(json_response).to eq({ 'message' => 'Version is no longer allowed' })
         expect(Operations::FeatureFlag.count).to eq(0)
+      end
+
+      context 'when `remove_feature_flag_version_param` is disabled' do
+        before do
+          stub_feature_flags(remove_feature_flag_version_param: false)
+        end
+
+        it 'creates a new feature flag' do
+          subject
+
+          expect(json_response['name']).to eq('my_feature_flag')
+          expect(json_response['active']).to be_truthy
+          expect(json_response['version']).to eq('new_version_flag')
+        end
+
+        context 'when version is invalid' do
+          let(:version) { 'bad_version' }
+
+          it 'returns a 400 with the correct message' do
+            subject
+
+            expect(response).to have_gitlab_http_status(:bad_request)
+            expect(json_response).to eq({ 'message' => 'Version is invalid' })
+            expect(Operations::FeatureFlag.count).to eq(0)
+          end
+        end
       end
     end
   end

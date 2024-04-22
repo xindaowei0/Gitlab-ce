@@ -10,6 +10,10 @@ class Projects::FeatureFlagsController < Projects::ApplicationController
 
   before_action :feature_flag, only: [:edit, :update, :destroy]
 
+  before_action do
+    push_frontend_feature_flag :remove_feature_flag_version_param, project
+  end
+
   feature_category :feature_flags
   urgency :low
 

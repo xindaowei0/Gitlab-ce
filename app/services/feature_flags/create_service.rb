@@ -4,6 +4,7 @@ module FeatureFlags
   class CreateService < FeatureFlags::BaseService
     def execute
       return error('Access Denied', 403) unless can_create?
+      return error('Version is no longer allowed') if should_reject_version_param?
       return error('Version is invalid', :bad_request) unless valid_version?
 
       ApplicationRecord.transaction do
@@ -47,6 +48,10 @@ module FeatureFlags
 
     def valid_version?
       !params.key?(:version) || Operations::FeatureFlag.versions.key?(params[:version])
+    end
+
+    def should_reject_version_param?
+      Feature.enabled?(:remove_feature_flag_version_param, project) && params.key?(:version)
     end
   end
 end

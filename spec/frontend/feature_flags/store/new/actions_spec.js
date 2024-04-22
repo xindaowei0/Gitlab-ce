@@ -26,6 +26,13 @@ describe('Feature flags New Module Actions', () => {
     let mock;
 
     beforeEach(() => {
+      window.gon = {
+        ...window.gon,
+        features: {
+          removeFeatureFlagVersionParam: true,
+        },
+      };
+
       mock = new MockAdapter(axios);
     });
 

@@ -47,7 +47,6 @@ RSpec.describe FeatureFlags::CreateService, feature_category: :feature_flags do
         {
           name: 'feature_flag',
           description: 'description',
-          version: 'new_version_flag',
           strategies_attributes: [{ name: 'default', scopes_attributes: [{ environment_scope: '*' }], parameters: {} },
                                   { name: 'default', parameters: {}, scopes_attributes: [{ environment_scope: 'production' }] }]
         }
@@ -68,6 +67,50 @@ RSpec.describe FeatureFlags::CreateService, feature_category: :feature_flags do
           expect(::JiraConnect::SyncFeatureFlagsWorker).not_to receive(:perform_async)
 
           subject
+        end
+      end
+
+      context 'when creating a feature flag with a version' do
+        let(:params) do
+          {
+            name: 'my_feature_flag',
+            active: true,
+            version: version
+          }
+        end
+
+        let(:version) { 'new_version_flag' }
+
+        it 'rejects the request' do
+          expect(subject[:status]).to eq(:error)
+          expect(subject[:message]).to include("Version is no longer allowed")
+          expect(Operations::FeatureFlag.count).to eq(0)
+        end
+
+        it_behaves_like 'does not update feature flag client'
+
+        context 'when `remove_feature_flag_version_param` is disabled' do
+          before do
+            stub_feature_flags(remove_feature_flag_version_param: false)
+          end
+
+          it 'creates a new feature flag' do
+            expect { subject }.to change { Operations::FeatureFlag.count }.by(1)
+          end
+
+          it_behaves_like 'update feature flag client'
+
+          context 'when version is invalid' do
+            let(:version) { 'bad_version' }
+
+            it 'returns a 400 with the correct message' do
+              expect(subject[:status]).to eq(:error)
+              expect(subject[:message]).to include("Version is invalid")
+              expect(Operations::FeatureFlag.count).to eq(0)
+            end
+
+            it_behaves_like 'does not update feature flag client'
+          end
         end
       end
 

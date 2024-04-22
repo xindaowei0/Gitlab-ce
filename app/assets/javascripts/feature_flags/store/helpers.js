@@ -63,6 +63,6 @@ export const mapStrategiesToRails = (params) => ({
     description: params.description,
     active: params.active,
     strategies_attributes: (params.strategies || []).map(mapStrategyToRails),
-    version: NEW_VERSION_FLAG,
+    ...(gon.features.removeFeatureFlagVersionParam ? {} : { version: NEW_VERSION_FLAG }),
   },
 });
