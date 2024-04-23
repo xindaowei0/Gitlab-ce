@@ -1,7 +1,7 @@
 <!-- eslint-disable vue/multi-word-component-names -->
 <script>
 import { getLocationHash } from '~/lib/utils/url_utility';
-import { linkRegex } from './utils';
+import { splitLinkRegex, validLinkRegex } from './utils';
 import LineNumber from './line_number.vue';
 
 export default {
@@ -32,21 +32,22 @@ export default {
         },
         // Simple "tokenization": Split text in chunks of text
         // which alternate between text and urls.
-        content.text.split(linkRegex).map((chunk) => {
+        content.text.split(splitLinkRegex).map((chunk) => {
+          const chunkLink = chunk.match(validLinkRegex);
           // Return normal string for non-links
-          if (!chunk.match(linkRegex)) {
+          if (!chunkLink) {
             return chunk;
           }
           return h(
             'a',
             {
               attrs: {
-                href: chunk,
+                href: chunkLink[0],
                 class: 'gl-reset-color! gl-text-decoration-underline',
                 rel: 'nofollow noopener noreferrer', // eslint-disable-line @gitlab/require-i18n-strings
               },
             },
-            chunk,
+            chunkLink[0],
           );
         }),
       );

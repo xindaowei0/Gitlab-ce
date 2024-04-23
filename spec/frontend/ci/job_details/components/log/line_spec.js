@@ -6,6 +6,7 @@ import setWindowLocation from 'helpers/set_window_location_helper';
 const httpUrl = 'http://example.com';
 const httpsUrl = 'https://example.com';
 const queryUrl = 'https://example.com?param=val';
+const ipv6Url = 'https://[1762:0:0:0:0:B03:1:AF18]/foo';
 
 const mockProps = ({ text = 'Running with gitlab-runner 12.1.0 (de7731dd)' } = {}) => ({
   line: {
@@ -95,8 +96,18 @@ describe('Job Log Line', () => {
       expect(findLinkAttributeByIndex(0).href).toBe(queryUrl);
     });
 
-    it('renders links that have brackets `[]` in their parameters', () => {
+    it('crops links that have brackets `[]` in their parameters', () => {
       const url = `${httpUrl}?label_name[]=frontend`;
+
+      createComponent(mockProps({ text: url }));
+
+      expect(findLine().text()).toBe(`${httpUrl}?label_name`);
+      expect(findLinks().at(0).text()).toBe(`${httpUrl}?label_name`);
+      expect(findLinks().at(0).attributes('href')).toBe(`${httpUrl}?label_name`);
+    });
+
+    it('renders links that have brackets encoded `[]` in their parameters', () => {
+      const url = `${httpsUrl}?label_name%5B%5D%3Dfrontend`;
 
       createComponent(mockProps({ text: url }));
 
@@ -113,6 +124,26 @@ describe('Job Log Line', () => {
       expect(findLine().text()).toBe(url);
       expect(findLinks().at(0).text()).toBe(httpUrl);
       expect(findLinks().at(0).attributes('href')).toBe(httpUrl);
+    });
+
+    it('renders IPv6 links', () => {
+      const url = ipv6Url;
+
+      createComponent(mockProps({ text: url }));
+
+      expect(findLine().text()).toBe(url);
+      expect(findLinks().at(0).text()).toBe(ipv6Url);
+      expect(findLinks().at(0).attributes('href')).toBe(ipv6Url);
+    });
+
+    it('renders links that contain invalid subdirectory names by cropping the URL', () => {
+      const url = `${httpsUrl}/foo[bar`;
+
+      createComponent(mockProps({ text: url }));
+
+      expect(findLine().text()).toBe(`${httpsUrl}/foo`);
+      expect(findLinks().at(0).text()).toBe(`${httpsUrl}/foo`);
+      expect(findLinks().at(0).attributes('href')).toBe(`${httpsUrl}/foo`);
     });
 
     it('renders multiple links surrounded by text', () => {
