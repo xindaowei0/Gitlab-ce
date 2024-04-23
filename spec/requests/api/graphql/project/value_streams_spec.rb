@@ -8,6 +8,8 @@ RSpec.describe 'Project.value_streams', feature_category: :value_stream_manageme
   let_it_be(:project) { create(:project) }
   let_it_be(:user) { create(:user) }
 
+  let(:variables) { { fullPath: project.full_path } }
+
   let(:query) do
     <<~QUERY
       query($fullPath: ID!) {
@@ -83,7 +85,7 @@ RSpec.describe 'Project.value_streams', feature_category: :value_stream_manageme
     end
 
     before do
-      post_graphql(query, current_user: user, variables: { fullPath: project.full_path })
+      post_graphql(query, current_user: user, variables: variables)
     end
 
     it_behaves_like 'a working graphql query'
@@ -91,11 +93,65 @@ RSpec.describe 'Project.value_streams', feature_category: :value_stream_manageme
     it 'returns only `default` value stream' do
       expect(graphql_data).to eq(expected_value_stream)
     end
+
+    context 'when specifying the value stream id argument' do
+      let(:variables) { { fullPath: project.full_path, valueStreamId: 'default' } }
+
+      let(:query) do
+        <<~QUERY
+          query($fullPath: ID!, $valueStreamId: ID, $stageId: ID) {
+            project(fullPath: $fullPath) {
+              valueStreams(id: $valueStreamId) {
+                nodes {
+                  name
+                  stages(id: $stageId) {
+                    name
+                  }
+                }
+              }
+            }
+          }
+        QUERY
+      end
+
+      it 'locates the default value stream' do
+        expect(graphql_data_at(:project, :value_streams, :nodes)).to match([hash_including('name' => 'default')])
+      end
+
+      context 'when specifying the stage id argument' do
+        let(:variables) { { fullPath: project.full_path, valueStreamId: 'default', stageId: 'test' } }
+
+        it 'returns only the test stage' do
+          expected_value_stream = hash_including(
+            'name' => 'default',
+            'stages' => [hash_including('name' => 'test')]
+          )
+
+          expect(graphql_data_at(:project, :value_streams, :nodes)).to match([expected_value_stream])
+        end
+
+        context 'when bogus stage id is given' do
+          let(:variables) { { fullPath: project.full_path, valueStreamId: 'default', stageId: 'bogus' } }
+
+          it 'returns no data error' do
+            expect(graphql_data_at(:project, :value_streams, :nodes, 0, :stages, :nodes)).to be_empty
+          end
+        end
+      end
+
+      context 'when bogus value stream id is given' do
+        let(:variables) { { fullPath: project.full_path, valueStreamId: 'bogus' } }
+
+        it 'returns no data error' do
+          expect(graphql_data_at(:project, :value_streams, :nodes)).to be_empty
+        end
+      end
+    end
   end
 
   context 'when user does not have permission to read value streams' do
     before do
-      post_graphql(query, current_user: user, variables: { fullPath: project.full_path })
+      post_graphql(query, current_user: user, variables: variables)
     end
 
     it 'returns nil' do

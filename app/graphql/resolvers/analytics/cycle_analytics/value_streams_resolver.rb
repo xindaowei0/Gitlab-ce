@@ -6,11 +6,22 @@ module Resolvers
       class ValueStreamsResolver < BaseResolver
         type Types::Analytics::CycleAnalytics::ValueStreamType.connection_type, null: true
 
-        def resolve
+        argument :id, ID, required: false, description: 'Value stream id.'
+
+        def resolve(id: nil)
           # FOSS only have default value stream available
           [
-            ::Analytics::CycleAnalytics::ValueStream.build_default_value_stream(object.project_namespace)
-          ]
+            default_value_stream(id: id)
+          ].compact
+        end
+
+        private
+
+        def default_value_stream(id: nil)
+          value_stream = ::Analytics::CycleAnalytics::ValueStream.build_default_value_stream(object.project_namespace)
+          return if id.present? && value_stream.name != id
+
+          value_stream
         end
       end
     end

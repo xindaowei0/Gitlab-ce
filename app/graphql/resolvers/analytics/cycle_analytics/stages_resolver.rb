@@ -6,8 +6,13 @@ module Resolvers
       class StagesResolver < BaseResolver
         type [Types::Analytics::CycleAnalytics::ValueStreams::StageType], null: true
 
-        def resolve
-          list_stages({ value_stream: object })
+        argument :id, ID, required: false, description: 'Value stream stage id.'
+
+        def resolve(id: nil)
+          stages = list_stages({ value_stream: object })
+
+          stages = [stages.find { |stage| stage.name == id }].compact if id
+          stages
         end
 
         private
