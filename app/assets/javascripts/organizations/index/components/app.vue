@@ -78,7 +78,7 @@ export default {
 </script>
 
 <template>
-  <section>
+  <section class="gl-md-display-none gl-opacity-4 gl-w-half!">
     <div v-if="showHeader" class="gl-display-flex gl-align-items-center">
       <h1 class="gl-my-4 gl-font-size-h-display">{{ $options.i18n.organizations }}</h1>
       <div class="gl-ml-auto">
