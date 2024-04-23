@@ -5,11 +5,7 @@ require 'spec_helper'
 RSpec.describe API::Ci::PipelineSchedules, feature_category: :continuous_integration do
   let_it_be(:developer) { create(:user) }
   let_it_be(:user) { create(:user) }
-  let_it_be(:project) { create(:project, :repository, public_builds: false) }
-
-  before do
-    project.add_developer(developer)
-  end
+  let_it_be(:project) { create(:project, :repository, public_builds: false, developers: developer) }
 
   describe 'GET /projects/:id/pipeline_schedules' do
     context 'authenticated user with valid permissions' do

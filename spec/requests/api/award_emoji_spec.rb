@@ -4,17 +4,13 @@ require 'spec_helper'
 
 RSpec.describe API::AwardEmoji, feature_category: :shared do
   let_it_be_with_reload(:project) { create(:project, :private) }
-  let_it_be(:user)        { create(:user) }
+  let_it_be(:user)        { create(:user, maintainer_of: project) }
   let_it_be(:issue)       { create(:issue, project: project) }
   let_it_be(:award_emoji) { create(:award_emoji, awardable: issue, user: user) }
   let_it_be(:note)        { create(:note, project: project, noteable: issue) }
 
   let!(:merge_request)    { create(:merge_request, source_project: project, target_project: project) }
   let!(:downvote)         { create(:award_emoji, :downvote, awardable: merge_request, user: user) }
-
-  before do
-    project.add_maintainer(user)
-  end
 
   shared_examples 'request with insufficient permissions' do |request_method|
     let(:request_params) { {} }

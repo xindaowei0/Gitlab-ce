@@ -8,7 +8,7 @@ RSpec.describe API::Commits, feature_category: :source_code_management do
   include SessionHelpers
 
   let_it_be(:user) { create(:user) }
-  let_it_be(:project) { create(:project, :repository, creator: user, path: 'my.project') }
+  let_it_be(:project) { create(:project, :repository, creator: user, path: 'my.project', maintainers: user) }
   let_it_be(:guest) { create(:user, guest_of: project) }
   let_it_be(:developer) { create(:user, developer_of: project) }
 
@@ -18,10 +18,6 @@ RSpec.describe API::Commits, feature_category: :source_code_management do
   let(:current_user) { nil }
   let(:group) { create(:group, :public) }
   let(:inherited_guest) { create(:user, guest_of: group) }
-
-  before do
-    project.add_maintainer(user)
-  end
 
   describe 'GET /projects/:id/repository/commits' do
     let(:route) { "/projects/#{project_id}/repository/commits" }
