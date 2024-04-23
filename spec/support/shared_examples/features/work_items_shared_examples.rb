@@ -343,10 +343,8 @@ end
 RSpec.shared_examples 'work items milestone' do
   let(:work_item_milestone_selector) { '[data-testid="work-item-milestone-with-edit"]' }
 
-  it 'passes axe automated accessibility testing in closed state' do
-    find(work_item_milestone_selector)
-
-    expect(page).to be_axe_clean.within(work_item_milestone_selector)
+  it 'has the work item milestone with edit' do
+    expect(page).to have_selector(work_item_milestone_selector)
   end
 
   context 'when edit is clicked' do
@@ -375,6 +373,21 @@ RSpec.shared_examples 'work items milestone' do
 
         select_listbox_item(milestones[11].title)
         expect(page).to have_text(milestones[11].title)
+      end
+    end
+  end
+
+  context 'for accessibility' do
+    it 'passes axe automated accessibility testing in closed state' do
+      expect(page).to be_axe_clean.within(work_item_milestone_selector)
+    end
+
+    it 'passes axe automated accessibility testing in open state' do
+      within(work_item_milestone_selector) do
+        click_button _('Edit')
+        wait_for_requests
+
+        expect(page).to be_axe_clean.within(work_item_milestone_selector)
       end
     end
   end
