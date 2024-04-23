@@ -18,7 +18,7 @@ export default {
       variables() {
         return this.mergeRequestQueryVariables;
       },
-      update: (data) => data?.project?.mergeRequest,
+      update: (data) => data?.project?.mergeRequest || {},
     },
   },
   props: {
@@ -39,7 +39,7 @@ export default {
   },
   computed: {
     isLoading() {
-      return this.$apollo.queries.state.loading;
+      return this.$apollo.queries.state.loading || !Object.keys(this.state).length;
     },
     userPermissions() {
       return this.state.userPermissions;
