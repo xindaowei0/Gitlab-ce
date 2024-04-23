@@ -3,7 +3,7 @@
     = markdown_field(milestone, :title)
     .gl-font-sm.gl-text-secondary.gl-font-base.gl-font-weight-normal.gl-line-height-normal{ itemprop: 'identifier' }
       - if can?(current_user, :read_milestone, @milestone)
-        %span.gl-display-inline-block.gl-vertical-align-middle
+        %span.gl-display-inline-block.gl-align-middle
           = s_('MilestonePage|Milestone ID: %{milestone_id}') % { milestone_id: @milestone.id }
           = clipboard_button(title: s_('MilestonePage|Copy milestone ID'), text: @milestone.id)
 
