@@ -96,7 +96,7 @@ export default {
       return getTimeago().format(this.latestVersion?.createdAt);
     },
     resourceId() {
-      return this.resource?.fullPath;
+      return cleanLeadingSeparator(this.resource.webPath);
     },
     starCount() {
       return this.resource?.starCount || 0;

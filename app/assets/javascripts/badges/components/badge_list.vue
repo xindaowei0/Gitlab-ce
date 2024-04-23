@@ -60,17 +60,17 @@ export default {
         {
           key: 'name',
           label: __('Name'),
-          tdClass: '!gl-align-middle',
+          tdClass: 'gl-vertical-align-middle!',
         },
         {
           key: 'badge',
           label: __('Badge'),
-          tdClass: '!gl-align-middle',
+          tdClass: 'gl-vertical-align-middle!',
         },
         {
           key: 'url',
           label: __('URL'),
-          tdClass: '!gl-align-middle',
+          tdClass: 'gl-vertical-align-middle!',
         },
         {
           key: 'actions',
