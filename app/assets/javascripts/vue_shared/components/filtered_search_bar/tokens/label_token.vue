@@ -17,7 +17,7 @@ export default {
     GlIntersperse,
     GlLabel,
   },
-  inject: ['hasScopedLabelsFeature'],
+  inject: ['hasScopedLabelsFeature', 'appliedTokens'],
   props: {
     config: {
       type: Object,
@@ -138,6 +138,7 @@ export default {
     :suggestions="labels"
     :get-active-token-value="getActiveLabel"
     :default-suggestions="defaultLabels"
+    :applied-tokens="appliedTokens.list"
     v-bind="$attrs"
     @fetch-suggestions="fetchLabels"
     v-on="$listeners"

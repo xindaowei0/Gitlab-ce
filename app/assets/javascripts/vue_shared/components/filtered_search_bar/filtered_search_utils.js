@@ -257,12 +257,13 @@ export function urlQueryToFilter(
  * @param {String} recentSuggestionsStorageKey
  * @returns
  */
-export function getRecentlyUsedSuggestions(recentSuggestionsStorageKey) {
+export function getRecentlyUsedSuggestions(recentSuggestionsStorageKey, excludeList = []) {
   let recentlyUsedSuggestions = [];
   if (AccessorUtilities.canUseLocalStorage()) {
     recentlyUsedSuggestions = JSON.parse(localStorage.getItem(recentSuggestionsStorageKey)) || [];
   }
-  return recentlyUsedSuggestions;
+
+  return recentlyUsedSuggestions.filter(({ title }) => !excludeList.includes(title));
 }
 
 /**

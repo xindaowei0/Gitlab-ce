@@ -54,6 +54,7 @@ function createComponent(options = {}) {
       suggestionsListClass: () => 'custom-class',
       termsAsTokens: () => false,
       hasScopedLabelsFeature: false,
+      appliedTokens: [],
     },
     stubs,
     listeners,

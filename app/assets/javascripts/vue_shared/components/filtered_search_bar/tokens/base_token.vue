@@ -31,6 +31,11 @@ export default {
   },
   mixins: [glFeatureFlagMixin()],
   props: {
+    appliedTokens: {
+      type: Array,
+      required: false,
+      default: () => [],
+    },
     config: {
       type: Object,
       required: true,
@@ -85,7 +90,8 @@ export default {
       searchKey: '',
       selectedTokens: [],
       recentSuggestions: this.config.recentSuggestionsStorageKey
-        ? getRecentlyUsedSuggestions(this.config.recentSuggestionsStorageKey) ?? []
+        ? getRecentlyUsedSuggestions(this.config.recentSuggestionsStorageKey, this.appliedTokens) ??
+          []
         : [],
     };
   },

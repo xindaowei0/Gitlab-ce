@@ -124,7 +124,7 @@ describe('TagToken', () => {
     });
 
     it('suggestions are loaded from a correct key', () => {
-      expect(getRecentlyUsedSuggestions).toHaveBeenCalledWith(mockStorageKey);
+      expect(getRecentlyUsedSuggestions).toHaveBeenCalledWith(mockStorageKey, []);
     });
 
     it('displays stored tags suggestions', () => {

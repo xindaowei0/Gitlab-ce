@@ -20,6 +20,11 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
+  provide() {
+    return {
+      appliedTokens: this.appliedTokens,
+    };
+  },
   props: {
     namespace: {
       type: String,
@@ -113,6 +118,9 @@ export default {
       recentSearches: [],
       filterValue: this.initialFilterValue,
       ...this.getInitialSort(),
+      appliedTokens: {
+        list: [],
+      },
     };
   },
   computed: {
@@ -343,6 +351,7 @@ export default {
       };
     },
     onInput(tokens) {
+      this.appliedTokens.list = tokens.map(({ value }) => value?.data);
       this.$emit('onInput', this.removeQuotesEnclosure(uniqueTokens(tokens)));
     },
   },
