@@ -6,6 +6,7 @@ class Plan < MainClusterwide::ApplicationRecord
   has_one :limits, class_name: 'PlanLimits'
 
   scope :by_name, ->(name) { where(name: name) }
+  scope :find_by_name, ->(name) { find_by(name: name) }
 
   ALL_PLANS = [DEFAULT].freeze
   DEFAULT_PLANS = [DEFAULT].freeze
