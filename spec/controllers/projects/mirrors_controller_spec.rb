@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Projects::MirrorsController do
+RSpec.describe Projects::MirrorsController, feature_category: :source_code_management do
   include ReactiveCachingHelpers
 
   shared_examples 'only admin is allowed when mirroring is disabled' do
@@ -160,6 +160,19 @@ RSpec.describe Projects::MirrorsController do
 
       it 'does not create a RemoteMirror object' do
         expect { do_put(project, remote_mirrors_attributes: remote_mirror_attributes) }.not_to change(RemoteMirror, :count)
+      end
+    end
+
+    context 'when user deletes the remote mirror' do
+      let(:remote_mirror_attributes) do
+        { id: project.remote_mirrors.first.id, _destroy: 1 }
+      end
+
+      it 'processes a successful delete' do
+        expect { do_put(project, remote_mirrors_attributes: remote_mirror_attributes) }.to change(RemoteMirror, :count).by(-1)
+
+        expect(response).to redirect_to(project_settings_repository_path(project, anchor: 'js-push-remote-settings'))
+        expect(flash[:notice]).to match(/successfully updated/)
       end
     end
   end
