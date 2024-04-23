@@ -291,6 +291,7 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
 
     enable :read_billing
     enable :edit_billing
+    enable :purchase_seats
 
     enable :remove_group
   end
