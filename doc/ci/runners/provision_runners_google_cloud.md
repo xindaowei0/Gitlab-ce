@@ -11,14 +11,9 @@ info: >-
 DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com
-**Status:** Beta
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/438316) in GitLab 16.10 [with a flag](../../administration/feature_flags.md) named `google_cloud_support_feature_flag`. This feature is in [Beta](../../policy/experiment-beta-support.md).
-
-FLAG:
-On GitLab.com, this feature is available for a subset of users. On GitLab Dedicated, this feature is not available.
-
-This feature is in [Beta](../../policy/experiment-beta-support.md).
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/150472) in GitLab 17.0. Feature flag `google_cloud_support_feature_flag` removed.
 
 ## Creating a runner provisioned in Google Cloud
 

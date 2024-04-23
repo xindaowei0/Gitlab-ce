@@ -35,11 +35,6 @@ export default {
       platform: DEFAULT_PLATFORM,
     };
   },
-  computed: {
-    googleCloudProvisioningEnabled() {
-      return this.glFeatures.googleCloudSupportFeatureFlag;
-    },
-  },
   methods: {
     onSaved(runner) {
       const params = { [PARAM_KEY_PLATFORM]: this.platform };
@@ -87,7 +82,7 @@ export default {
     </h2>
 
     <runner-platforms-radio-group v-model="platform">
-      <template v-if="googleCloudProvisioningEnabled" #cloud-options>
+      <template #cloud-options>
         <runner-google-cloud-option v-model="platform" />
       </template>
     </runner-platforms-radio-group>

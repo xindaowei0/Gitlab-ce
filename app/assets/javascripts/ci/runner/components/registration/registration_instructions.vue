@@ -139,9 +139,7 @@ export default {
       return this.runner?.status === STATUS_ONLINE;
     },
     showGoogleCloudRegistration() {
-      return (
-        this.glFeatures?.googleCloudSupportFeatureFlag && this.platform === GOOGLE_CLOUD_PLATFORM
-      );
+      return this.platform === GOOGLE_CLOUD_PLATFORM;
     },
   },
   created() {
