@@ -14,7 +14,6 @@ module Gitlab
       WikiPageCounter,
       SnippetCounter,
       CycleAnalyticsCounter,
-      ProductivityAnalyticsCounter,
       SourceCodeCounter,
       MergeRequestWidgetExtensionCounter
     ].freeze
