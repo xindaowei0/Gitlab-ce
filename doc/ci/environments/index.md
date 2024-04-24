@@ -252,6 +252,7 @@ Add-Content -Path deploy.env -Value "DYNAMIC_ENVIRONMENT_URL=$DYNAMIC_ENVIRONMEN
 
 ### Rename an environment
 
+> - Renaming an environment by using the UI was [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/68550) in GitLab 14.3.
 > - Renaming an environment by using the API was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/338897) in GitLab 15.9.
 > - Renaming an environment with the API [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/338897) in GitLab 16.0.
 
@@ -264,6 +265,8 @@ To achieve the same result as renaming an environment:
 1. [Create a new environment](#create-a-static-environment) with the desired name.
 
 ## Deployment tier of environments
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/300741) in GitLab 13.10.
 
 Sometimes, instead of using an [industry standard](https://en.wikipedia.org/wiki/Deployment_environment)
 environment name, like `production`, you might want to use a code name, like `customer-portal`.
@@ -311,28 +314,38 @@ You can find the play button in the pipelines, environments, deployments, and jo
 
 ## Track newly included merge requests per deployment
 
+> - Feature flag `link_fast_forward_merge_requests_to_deployment` [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/384104) in GitLab 16.10. Disabled by default.
+
 GitLab can track newly included merge requests per deployment.
 When a deployment succeeds, the system calculates commit-diffs between the latest deployment and the previous deployment.
 You can fetch tracking information with the [Deployment API](../../api/deployments.md#list-of-merge-requests-associated-with-a-deployment)
 or view it at a post-merge pipeline in [merge request pages](../../user/project/merge_requests/index.md).
 
-To enable tracking configure your environment so either:
+To enable tracking:
 
-- The [environment name](../yaml/index.md#environmentname) doesn't use folders with `/` (long-lived or top-level environments).
-- The [environment tier](#deployment-tier-of-environments) is either `production` or `staging`.
+1. Set your [project's merge method](../../user/project/merge_requests/methods/index.md).
+   The merge method:
 
-  Here are some example configurations using the [`environment` keyword](../yaml/index.md#environment) in `.gitlab-ci.yml`:
+   - Must _not_ be **Fast-forward merge**.
+   - Can be **Fast-forward merge** if the `link_fast_forward_merge_requests_to_deployment` feature flag is enabled.
 
-  ```yaml
-  # Trackable
-  environment: production
-  environment: production/aws
-  environment: development
+1. Configure your environment so either:
 
-  # Non Trackable
-  environment: review/$CI_COMMIT_REF_SLUG
-  environment: testing/aws
-  ```
+   - The [environment name](../yaml/index.md#environmentname) doesn't use folders with `/` (long-lived or top-level environments).
+   - The [environment tier](#deployment-tier-of-environments) is either `production` or `staging`.
+
+   Here are some example configurations using the [`environment` keyword](../yaml/index.md#environment) in `.gitlab-ci.yml`:
+
+   ```yaml
+   # Trackable
+   environment: production
+   environment: production/aws
+   environment: development
+
+   # Non Trackable
+   environment: review/$CI_COMMIT_REF_SLUG
+   environment: testing/aws
+   ```
 
 Configuration changes apply only to new deployments. Existing deployment records do not have merge requests linked or unlinked from them.
 
@@ -593,22 +606,17 @@ To view an environment's expiration date and time:
 
 The expiration date and time is displayed in the upper-left corner, next to the environment's name.
 
-##### Override an environment's scheduled stop date and time
+##### Override a environment's scheduled stop date and time
 
 When a environment has been [scheduled to stop after a specified time period](#stop-an-environment-after-a-certain-time-period),
 you can override its expiration.
 
-To override an environment's expiration in the UI:
+To override an environment's expiration:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Operate > Environments**.
 1. Select the deployment name.
 1. in the upper-right corner, select the thumbtack (**{thumbtack}**).
-
-To override an environment's expiration in the `.gitlab-ci.yml`:
-
-1. Open the project's `.gitlab-ci.yml`.
-1. Update the `auto_stop_in` setting of the corresponding deploy job to `auto_stop_in: never`.
 
 The `auto_stop_in` setting is overridden and the environment remains active until it's stopped
 manually.
@@ -639,6 +647,7 @@ To stop an environment in the GitLab UI:
 
 #### Multiple stop actions for an environment
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/22456) in GitLab 14.10 [with a flag](../../administration/feature_flags.md) named `environment_multiple_stop_actions`. Disabled by default.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/358911) in GitLab 15.0. [Feature flag `environment_multiple_stop_actions`](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/86685) removed.
 
 To configure multiple **parallel** stop actions on an environment, specify the
@@ -708,6 +717,8 @@ To delete an environment:
 
 ### Access an environment for preparation or verification purposes
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/208655) in GitLab 13.2.
+
 You can define a job that accesses an environment for various purposes, such as verification or preparation. This
 effectively bypasses deployment creation, so that you can adjust your CD workflow more accurately.
 
@@ -769,6 +780,8 @@ DETAILS:
 **Tier:** Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/214634) in GitLab 13.4.
+
 If you [set up alerts for Prometheus metrics](../../operations/incident_management/integrations.md#configuration),
 alerts for environments are shown on the environments page. The alert with the highest
 severity is shown, so you can identify which environments need immediate attention.
@@ -786,6 +799,8 @@ deployment tab from the environment page and select which deployment to roll bac
 DETAILS:
 **Tier:** Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/35404) in GitLab 13.7.
 
 In a typical Continuous Deployment workflow, the CI pipeline tests every commit before deploying to
 production. However, problematic code can still make it to production. For example, inefficient code
@@ -812,6 +827,8 @@ GitLab Auto Rollback is turned off by default. To turn it on:
 1. Select **Save changes**.
 
 ### Web terminals (deprecated)
+
+> - [Deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5.
 
 WARNING:
 This feature was [deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5.
@@ -864,6 +881,10 @@ fetch = +refs/environments/*:refs/remotes/origin/environments/*
 ```
 
 ### Archive Old Deployments
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/73628) in GitLab 14.5.
+> - [Enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/345027) in GitLab 14.6.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/73628) in GitLab 14.0. [Feature flag `deployments_archive`](https://gitlab.com/gitlab-org/gitlab/-/issues/345027) removed.
 
 When a new deployment happens in your project,
 GitLab creates [a special Git-ref to the deployment](#check-out-deployments-locally).
@@ -1036,6 +1057,8 @@ To ensure the `action: stop` can always run when needed, you can:
 
 ### A deployment job failed with "This job could not be executed because it would create an environment with an invalid parameter" error
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/21182) in GitLab 14.4.
+
 If your project is configured to [create a dynamic environment](#create-a-dynamic-environment),
 you might encounter this error because the dynamically generated parameter can't be used for creating an environment.
 
@@ -1090,7 +1113,7 @@ To fix this, use one of the following solutions:
 
 ### Deployment refs are not found
 
-GitLab [deletes old deployment refs](#archive-old-deployments)
+Starting from GitLab 14.5, GitLab [deletes old deployment refs](#archive-old-deployments)
 to keep your Git repository performant.
 
 If you have to restore archived Git-refs, ask an administrator of your self-managed GitLab instance

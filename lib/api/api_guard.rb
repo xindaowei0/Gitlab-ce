@@ -147,7 +147,8 @@ module API
                          Gitlab::Auth::ExpiredError,
                          Gitlab::Auth::RevokedError,
                          Gitlab::Auth::ImpersonationDisabled,
-                         Gitlab::Auth::InsufficientScopeError]
+                         Gitlab::Auth::InsufficientScopeError,
+                         Gitlab::Auth::DpopValidationError]
 
         base.__send__(:rescue_from, *error_classes, oauth2_bearer_token_error_handler) # rubocop:disable GitlabSecurity/PublicSend
       end
@@ -186,6 +187,11 @@ module API
                 :insufficient_scope,
                 Rack::OAuth2::Server::Resource::ErrorMethods::DEFAULT_DESCRIPTION[:insufficient_scope],
                 { scope: e.scopes })
+
+            when Gitlab::Auth::DpopValidationError
+              Rack::OAuth2::Server::Resource::Bearer::Unauthorized.new(
+                :dpop_error,
+                e)
             end
 
           status, headers, body = response.finish

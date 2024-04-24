@@ -23,12 +23,14 @@ You can import a set of default dashboards to start displaying information. GitL
 [Grafana dashboards](https://gitlab.com/gitlab-org/grafana-dashboards) to get you started. To use them:
 
 1. Clone the repository, or download a ZIP file or tarball.
-1. Follow these steps to [import each dashboard JSON file individually](https://grafana.com/docs/grafana/latest/dashboards/build-dashboards/import-dashboards/)
+1. Follow these steps to [import each dashboard JSON file individually](https://grafana.com/docs/grafana/latest/dashboards/manage-dashboards/#import-a-dashboard)
 
 Alternatively, you can import all the dashboards into your Grafana instance. For more information about this process,
 see the [GitLab Grafana dashboards](https://gitlab.com/gitlab-org/grafana-dashboards).
 
 ## Integrate with GitLab UI
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab-foss/-/issues/61005) in GitLab 12.1.
 
 After setting up Grafana, you can enable a link to access it from the
 GitLab sidebar:
@@ -43,6 +45,8 @@ GitLab sidebar:
 GitLab displays your link in the Admin Area under **Monitoring > Metrics Dashboard**.
 
 ## Required Scopes
+
+> - [Introduced](https://gitlab.com/gitlab-org/omnibus-gitlab/-/issues/5822) in GitLab 13.10.
 
 When setting up Grafana through the process above, no scope shows in the screen in
 the Admin Area under **Applications > GitLab Grafana**. However, the `read_user` scope is

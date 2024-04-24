@@ -661,7 +661,7 @@ and the pipeline is for either:
 **Additional details**:
 
 - If your rules match both branch pipelines (other than the default branch) and merge request pipelines,
-  [duplicate pipelines](../jobs/job_rules.md#avoid-duplicate-pipelines) can occur.
+  [duplicate pipelines](../jobs/job_control.md#avoid-duplicate-pipelines) can occur.
 
 **Related topics**:
 
@@ -997,7 +997,6 @@ in a header section.
 
 **Possible inputs**: Can be one of:
 
-- `array`, to accept an [array](../yaml/inputs.md#array-type) of inputs.
 - `string`, to accept string inputs (default when not defined).
 - `number`, to only accept numeric inputs.
 - `boolean`, to only accept `true` or `false` inputs.
@@ -1014,8 +1013,6 @@ spec:
       type: number
     available:
       type: boolean
-    array_input:
-      type: array  
 ---
 
 # The pipeline configuration would follow...
@@ -2824,12 +2821,20 @@ job2:
 
 Use `interruptible` to configure the [auto-cancel redundant pipelines](../pipelines/settings.md#auto-cancel-redundant-pipelines)
 feature to cancel a job before it completes if a new pipeline on the same ref starts for a newer commit. If the feature
-is disabled, the keyword has no effect. The new pipeline must be for a commit with new changes. For example,
-the **Auto-cancel redundant pipelines** feature has no effect
-if you select **Run pipeline** in the UI to run a pipeline for the same commit.
+is disabled, the keyword has no effect.
 
-The behavior of the **Auto-cancel redundant pipelines** feature can be controlled by
-the [`workflow:auto_cancel:on_new_commit`](#workflowauto_cancelon_new_commit) setting.
+**Running** jobs are only cancelled when the jobs are configured with `interruptible: true` and:
+
+- No jobs configured with `interruptible: false` have started at any time.
+  After a job with `interruptible: false` starts, the entire pipeline is no longer
+  considered interruptible.
+  - If the pipeline triggered a downstream pipeline, but no job with `interruptible: false`
+    in the downstream pipeline has started yet, the downstream pipeline is also cancelled.
+- The new pipeline is for a commit with new changes. The **Auto-cancel redundant pipelines**
+  feature has no effect if you select **Run pipeline** in the UI to run a pipeline for the same commit.
+
+A job that has not started yet is always considered `interruptible: true`, regardless of the job's configuration.
+The `interruptible` configuration is only considered after the job starts.
 
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
@@ -2838,13 +2843,9 @@ the [`workflow:auto_cancel:on_new_commit`](#workflowauto_cancelon_new_commit) se
 
 - `true` or `false` (default).
 
-**Example of `interruptible` with the default behavior**:
+**Example of `interruptible`**:
 
 ```yaml
-workflow:
-  auto_cancel:
-    on_new_commit: conservative # the default behavior
-
 stages:
   - stage1
   - stage2
@@ -2873,51 +2874,10 @@ In this example, a new pipeline causes a running pipeline to be:
 - Canceled, if only `step-1` is running or pending.
 - Not canceled, after `step-2` starts.
 
-**Example of `interruptible` with the `auto_cancel:on_new_commit:interruptible` setting**:
-
-```yaml
-workflow:
-  auto_cancel:
-    on_new_commit: interruptible
-
-stages:
-  - stage1
-  - stage2
-  - stage3
-
-step-1:
-  stage: stage1
-  script:
-    - echo "Can be canceled."
-  interruptible: true
-
-step-2:
-  stage: stage2
-  script:
-    - echo "Can not be canceled."
-
-step-3:
-  stage: stage3
-  script:
-    - echo "Can be canceled."
-  interruptible: true
-```
-
-In this example, a new pipeline causes a running pipeline to cancel `step-1` and `step-3` if they are running or pending.
-
 **Additional details**:
 
 - Only set `interruptible: true` if the job can be safely canceled after it has started,
   like a build job. Deployment jobs usually shouldn't be cancelled, to prevent partial deployments.
-- When using the default behavior or `workflow:auto_cancel:on_new_commit: conservative`:
-  - A job that has not started yet is always considered `interruptible: true`, regardless of the job's configuration.
-    The `interruptible` configuration is only considered after the job starts.
-  - **Running** pipelines are only cancelled if all running jobs are configured with `interruptible: true` or
-    no jobs configured with `interruptible: false` have started at any time.
-    After a job with `interruptible: false` starts, the entire pipeline is no longer
-    considered interruptible.
-  - If the pipeline triggered a downstream pipeline, but no job with `interruptible: false`
-    in the downstream pipeline has started yet, the downstream pipeline is also cancelled.
 - You can add an optional manual job with `interruptible: false` in the first stage of
   a pipeline to allow users to manually prevent a pipeline from being automatically
   cancelled. After a user starts the job, the pipeline cannot be canceled by the
@@ -2985,7 +2945,7 @@ This example creates four paths of execution:
 - macOS path: The `mac:rspec` jobs runs as soon as the `mac:build`
   job finishes, without waiting for `linux:build` to finish.
 - The `production` job runs as soon as all previous jobs finish:
-  `lint`, `linux:build`, `linux:rspec`, `mac:build`, `mac:rspec`.
+  `linux:build`, `linux:rspec`, `mac:build`, `mac:rspec`.
 
 **Additional details**:
 
@@ -4003,25 +3963,26 @@ Rules are evaluated when the pipeline is created, and evaluated *in order*
 until the first match. When a match is found, the job is either included or excluded from the pipeline,
 depending on the configuration.
 
-`rules` accepts an array of rules. Each rules must have at least one of:
+You cannot use dotenv variables created in job scripts in rules, because rules are evaluated before any jobs run.
+
+`rules` replaces [`only/except`](#only--except) and they can't be used together
+in the same job. If you configure one job to use both keywords, the GitLab returns
+a `key may not be used with rules` error.
+
+`rules` accepts an array of rules defined with:
 
 - `if`
 - `changes`
 - `exists`
+- `allow_failure`
+- `variables`
 - `when`
 
-Rules can also optionally be combined with:
-
-- `allow_failure`
-- `needs`
-- `variables`
-- `interruptible`
-
-You can combine multiple keywords together for [complex rules](../jobs/job_rules.md#complex-rules).
+You can combine multiple keywords together for [complex rules](../jobs/job_control.md#complex-rules).
 
 The job is added to the pipeline:
 
-- If an `if`, `changes`, or `exists` rule matches, and is configured with `when: on_success` (default if not defined),
+- If an `if`, `changes`, or `exists` rule matches and also has `when: on_success` (default),
   `when: delayed`, or `when: always`.
 - If a rule is reached that is only `when: on_success`, `when: delayed`, or `when: always`.
 
@@ -4030,7 +3991,8 @@ The job is not added to the pipeline:
 - If no rules match.
 - If a rule matches and has `when: never`.
 
-For additional examples, see [Specify when jobs run with `rules`](../jobs/job_rules.md).
+You can use [`!reference` tags](yaml_optimization.md#reference-tags) to [reuse `rules` configuration](../jobs/job_control.md#reuse-rules-in-different-jobs)
+in different jobs.
 
 #### `rules:if`
 
@@ -4049,7 +4011,7 @@ to configure the job behavior, or with [`workflow`](#workflow) to configure the 
 
 **Possible inputs**:
 
-- A [CI/CD variable expression](../jobs/job_rules.md#cicd-variable-expressions).
+- A [CI/CD variable expression](../jobs/job_control.md#cicd-variable-expressions).
 
 **Example of `rules:if`**:
 
@@ -4074,12 +4036,12 @@ job:
 - Unlike variables in [`script`](../variables/index.md#use-cicd-variables-in-job-scripts)
   sections, variables in rules expressions are always formatted as `$VARIABLE`.
   - You can use `rules:if` with `include` to [conditionally include other configuration files](includes.md#use-rules-with-include).
-- CI/CD variables on the right side of `=~` and `!~` expressions are [evaluated as regular expressions](../jobs/job_rules.md#store-a-regular-expression-in-a-variable).
+- CI/CD variables on the right side of `=~` and `!~` expressions are [evaluated as regular expressions](../jobs/job_control.md#store-the-regex-pattern-in-a-variable).
 
 **Related topics**:
 
-- [Common `if` expressions for `rules`](../jobs/job_rules.md#common-if-clauses-with-predefined-variables).
-- [Avoid duplicate pipelines](../jobs/job_rules.md#avoid-duplicate-pipelines).
+- [Common `if` expressions for `rules`](../jobs/job_control.md#common-if-clauses-for-rules).
+- [Avoid duplicate pipelines](../jobs/job_control.md#avoid-duplicate-pipelines).
 - [Use `rules` to run merge request pipelines](../pipelines/merge_request_pipelines.md#add-jobs-to-merge-request-pipelines).
 
 #### `rules:changes`
@@ -4101,7 +4063,7 @@ to specify the branch to compare against.
 
 An array including any number of:
 
-- Paths to files. The [file paths can include variables](../jobs/job_rules.md#use-variables-in-ruleschanges).
+- Paths to files. The [file paths can include variables](../jobs/job_control.md#variables-in-ruleschanges).
   A file path array can also be in [`rules:changes:paths`](#ruleschangespaths).
 - Wildcard paths for:
   - Single directories, for example `path/to/directory/*`.
@@ -4134,11 +4096,12 @@ docker build:
 
 **Additional details**:
 
+- `rules: changes` works the same way as [`only: changes` and `except: changes`](#onlychanges--exceptchanges).
 - Glob patterns are interpreted with Ruby's [`File.fnmatch`](https://docs.ruby-lang.org/en/master/File.html#method-c-fnmatch)
   with the [flags](https://docs.ruby-lang.org/en/master/File/Constants.html#module-File::Constants-label-Filename+Globbing+Constants+-28File-3A-3AFNM_-2A-29)
   `File::FNM_PATHNAME | File::FNM_DOTMATCH | File::FNM_EXTGLOB`.
+- You can use `when: never` to implement a rule similar to [`except:changes`](#onlychanges--exceptchanges).
 - `changes` resolves to `true` if any of the matching files are changed (an `OR` operation).
-- For additional examples, see [Specify when jobs run with `rules`](../jobs/job_rules.md).
 
 **Related topics**:
 
@@ -4158,7 +4121,7 @@ any subkeys. All additional details and related topics are the same.
 
 **Possible inputs**:
 
-- An array of file paths. [File paths can include variables](../jobs/job_rules.md#use-variables-in-ruleschanges).
+- An array of file paths. [File paths can include variables](../jobs/job_control.md#variables-in-ruleschanges).
 
 **Example of `rules:changes:paths`**:
 
@@ -4212,10 +4175,6 @@ docker build:
 
 In this example, the `docker build` job is only included when the `Dockerfile` has changed
 relative to `refs/heads/branch1` and the pipeline source is a merge request event.
-
-**Related topics**:
-
-- You can use `rules:changes:compare_to` to [skip a job if the branch is empty](../jobs/job_rules.md#skip-jobs-if-the-branch-is-empty).
 
 #### `rules:exists`
 
@@ -4335,49 +4294,6 @@ docker build:
 
 In this example, the `docker build` job is only included when the `Dockerfile` exists in
 the project `my-group/my-project` on the commit tagged with `v1.0.0`.
-
-#### `rules:when`
-
-Use `rules:when` alone or as part of another rule to control conditions for adding
-a job to a pipeline. `rules:when` is similar to [`when`](#when), but with slightly
-different input options.
-
-If a `rules:when` rule is not combined with `if`, `changes`, or `exists`, it always matches
-if reached when evaluating a job's rules.
-
-**Keyword type**: Job-specific. You can use it only as part of a job.
-
-**Possible inputs**:
-
-- `on_success` (default): Run the job only when no jobs in earlier stages fail
-  or are allowed to fail with [`allow_failure: true`](#allow_failure). `on_success`
-  is the default behavior when you combine `when` with `if`, `changes`, or `exists`.
-- `on_failure`: Run the job only when at least one job in an earlier stage fails.
-- `never`: Don't run the job regardless of the status of jobs in earlier stages.
-- `always`: Run the job regardless of the status of jobs in earlier stages.
-- `manual`: Add the job to the pipeline as a [manual job](../jobs/job_control.md#create-a-job-that-must-be-run-manually).
-  When using `rules:when` with `manual`, `allow_failure` defaults to `false`.
-- `delayed`: Add the job to the pipeline as a [delayed job](../jobs/job_control.md#run-a-job-after-a-delay).
-
-**Example of `rules:when`**:
-
-```yaml
-job1:
-  rules:
-    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
-    - if: $CI_COMMIT_REF_NAME =~ /feature/
-      when: delayed
-    - when: manual
-  script:
-    - echo
-```
-
-In this example, `job1` is added to pipelines:
-
-- For the default branch, with `when: on_success` which is the default behavior
-  when `when` is not defined.
-- For feature branches as a delayed job.
-- In all other cases as a manual job.
 
 #### `rules:allow_failure`
 
@@ -5297,8 +5213,8 @@ If the job already has that variable defined, the [job-level variable takes prec
 
 Variables defined at the global-level cannot be used as inputs for other global keywords
 like [`include`](includes.md#use-variables-with-include). These variables can only
-be used at the job-level, in `script`, `before_script`, or `after_script` sections,
-and in some job keywords like [`rules`](../jobs/job_rules.md#cicd-variable-expressions).
+be used at the job-level, in `script`, `before_script`, and `after_script` sections,
+as well as inputs in some job keywords like [`rules`](../jobs/job_control.md#cicd-variable-expressions).
 
 **Possible inputs**: Variable name and value pairs:
 
@@ -5687,7 +5603,7 @@ to a pipeline, based on the status of [CI/CD variables](../variables/index.md).
 
 **Possible inputs**:
 
-- An array of [CI/CD variable expressions](../jobs/job_rules.md#cicd-variable-expressions).
+- An array of [CI/CD variable expressions](../jobs/job_control.md#cicd-variable-expressions).
 
 **Example of `only:variables`**:
 

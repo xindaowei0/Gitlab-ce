@@ -73,19 +73,6 @@ RSpec.describe UserPreference, feature_category: :user_profile do
       it { is_expected.to define_enum_for(:visibility_pipeline_id_type).with_values(id: 0, iid: 1) }
     end
 
-    describe 'extensions_marketplace_opt_in_status' do
-      it 'is set to 0 by default' do
-        pref = described_class.new
-
-        expect(pref.extensions_marketplace_opt_in_status).to eq('unset')
-      end
-
-      it do
-        is_expected
-          .to define_enum_for(:extensions_marketplace_opt_in_status).with_values(unset: 0, enabled: 1, disabled: 2)
-      end
-    end
-
     describe 'user belongs to the home organization' do
       let_it_be(:organization) { create(:organization) }
 
@@ -221,6 +208,20 @@ RSpec.describe UserPreference, feature_category: :user_profile do
     end
   end
 
+  describe '#dpop_enabled' do
+    it 'is set to false by default' do
+      pref = described_class.new
+
+      expect(pref.dpop_enabled).to eq(false)
+    end
+
+    it 'returns assigned value' do
+      pref = described_class.new(dpop_enabled: true)
+
+      expect(pref.dpop_enabled).to eq(true)
+    end
+  end
+
   describe '#time_display_relative' do
     it 'is set to true by default' do
       pref = described_class.new
@@ -314,30 +315,6 @@ RSpec.describe UserPreference, feature_category: :user_profile do
       pref = described_class.new(render_whitespace_in_code: true)
 
       expect(pref.read_attribute(:render_whitespace_in_code)).to eq(true)
-    end
-  end
-
-  describe '#early_access_event_tracking?' do
-    let(:participant) { true }
-    let(:tracking) { true }
-    let(:user_preference) do
-      build(:user_preference, early_access_program_participant: participant, early_access_program_tracking: tracking)
-    end
-
-    context 'when user participate in beta and agreed on tracking' do
-      it { expect(user_preference.early_access_event_tracking?).to be true }
-    end
-
-    context 'when user does not participate' do
-      let(:participant) { false }
-
-      it { expect(user_preference.early_access_event_tracking?).to be false }
-    end
-
-    context 'when user did not agree on tracking' do
-      let(:tracking) { false }
-
-      it { expect(user_preference.early_access_event_tracking?).to be false }
     end
   end
 end

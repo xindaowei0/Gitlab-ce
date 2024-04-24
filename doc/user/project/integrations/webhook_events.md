@@ -823,13 +823,13 @@ Payload example:
   "snippet": {
     "id": 53,
     "title": "test",
-    "description": "A snippet description.",
     "content": "puts 'Hello world'",
     "author_id": 1,
     "project_id": 5,
     "created_at": "2015-04-09 02:40:38 UTC",
     "updated_at": "2015-04-09 02:40:38 UTC",
     "file_name": "test.rb",
+    "expires_at": null,
     "type": "ProjectSnippet",
     "visibility_level": 0,
     "url": "http://example.com/gitlab-org/gitlab-test/-/snippets/53"
@@ -1142,6 +1142,9 @@ Payload example:
 ## Pipeline events
 
 Pipeline events are triggered when the status of a pipeline changes.
+
+In [GitLab 13.9](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/53159)
+and later, the pipeline webhook returns only the latest jobs.
 
 In [GitLab 15.1](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/89546)
 and later, pipeline webhooks triggered by blocked users are not processed.
@@ -1543,7 +1546,7 @@ If the pipeline has a name, that name is the value of `commit.name`.
 
 Deployment events are triggered when a deployment:
 
-- Starts
+- Starts ([introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/41214) in GitLab 13.5)
 - Succeeds
 - Fails
 - Is cancelled

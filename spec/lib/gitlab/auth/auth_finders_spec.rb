@@ -10,12 +10,12 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
   let_it_be(:user, freeze: true) { create(:user).tap(&:feed_token).tap(&:static_object_token) }
   let_it_be(:personal_access_token, freeze: true) { create(:personal_access_token, user: user) }
 
-  let_it_be(:project, freeze: true) { create(:project, :private, developers: user) }
+  let_it_be(:project, freeze: true) { create(:project, :private) }
   let_it_be(:pipeline, freeze: true) { create(:ci_pipeline, project: project) }
   let_it_be(:job, freeze: true) { create(:ci_build, :running, pipeline: pipeline, user: user) }
   let_it_be(:failed_job, freeze: true) { create(:ci_build, :failed, pipeline: pipeline, user: user) }
 
-  let_it_be(:project2, freeze: true) { create(:project, :private, developers: user) }
+  let_it_be(:project2, freeze: true) { create(:project, :private) }
   let_it_be(:pipeline2, freeze: true) { create(:ci_pipeline, project: project2) }
   let_it_be(:job2, freeze: true) { create(:ci_build, :running, pipeline: pipeline2, user: user) }
 
@@ -27,6 +27,11 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
 
   let(:request) { ActionDispatch::Request.new(env) }
   let(:params) { {} }
+
+  before_all do
+    project.add_developer(user)
+    project2.add_developer(user)
+  end
 
   def set_param(key, value)
     request.update_param(key, value)
@@ -42,6 +47,41 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
 
   def set_bearer_token(token)
     env['HTTP_AUTHORIZATION'] = "Bearer #{token}"
+  end
+
+  def generate_ath(token)
+    Base64.urlsafe_encode64(OpenSSL::Digest::SHA256.digest(token), padding: false)
+  end
+
+  def create_dpop_proof(alg, typ, public_key, private_key, htu: '', htm: '', ath: nil, iat: Time.now.to_i, exp: Time.now.to_i + (4 * 3600)) # rubocop:disable Metrics/ParameterLists -- all params needed for edge cases
+    headers = create_headers(alg, typ, public_key)
+
+    jti = SecureRandom.uuid
+
+    payload = create_payload(
+      htu: htu, htm: htm, ath: ath, iat: iat, jti: jti, exp: exp
+    )
+
+    JWT.encode(payload, private_key, alg, headers)
+  end
+
+  def create_headers(alg, typ, public_key)
+    {
+      alg: alg,
+      typ: typ,
+      jwk: public_key
+    }
+  end
+
+  def create_payload(htu:, htm:, ath: nil, iat: Time.now.to_i, jti: SecureRandom.uuid, exp: Time.now.to_i + (4 * 3600))
+    {
+      htu: htu,
+      htm: htm,
+      ath: ath,
+      iat: iat,
+      jti: jti,
+      exp: exp
+    }
   end
 
   shared_examples 'find user from job token' do |without_job_token_allowed|
@@ -72,15 +112,6 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
         let(:token) { failed_job.token }
 
         it 'returns an Unauthorized exception' do
-          expect { subject }.to raise_error(Gitlab::Auth::UnauthorizedError)
-          expect(@current_authenticated_job).to be_nil
-        end
-      end
-
-      context 'for an array of tokens' do
-        let(:token) { [job.token, 'invalid token'] }
-
-        it "returns an Unauthorized exception" do
           expect { subject }.to raise_error(Gitlab::Auth::UnauthorizedError)
           expect(@current_authenticated_job).to be_nil
         end
@@ -245,12 +276,6 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
 
           expect { find_user_from_feed_token(:rss) }.to raise_error(Gitlab::Auth::UnauthorizedError)
         end
-
-        it 'returns exception if an array is passed' do
-          set_param(:feed_token, [feed_token, 'fake'])
-
-          expect { find_user_from_feed_token(:rss) }.to raise_error(Gitlab::Auth::UnauthorizedError)
-        end
       end
 
       context 'when old format rss_token param is provided' do
@@ -311,16 +336,8 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
         end
 
         context 'when token is incorrect' do
-          it 'returns an error' do
+          it 'returns the user' do
             request.headers['X-Gitlab-Static-Object-Token'] = 'foobar'
-
-            expect { find_user_from_static_object_token(format) }.to raise_error(Gitlab::Auth::UnauthorizedError)
-          end
-        end
-
-        context 'when token is an array' do
-          it 'returns an error' do
-            request.headers['X-Gitlab-Static-Object-Token'] = [user.static_object_token, 'foobar']
 
             expect { find_user_from_static_object_token(format) }.to raise_error(Gitlab::Auth::UnauthorizedError)
           end
@@ -337,16 +354,8 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
         end
 
         context 'when token is incorrect' do
-          it 'raises an error' do
+          it 'returns the user' do
             set_param(:token, 'foobar')
-
-            expect { find_user_from_static_object_token(format) }.to raise_error(Gitlab::Auth::UnauthorizedError)
-          end
-        end
-
-        context 'when token is an array' do
-          it 'raises an error' do
-            set_param(:token, [user.static_object_token, 'foobar'])
 
             expect { find_user_from_static_object_token(format) }.to raise_error(Gitlab::Auth::UnauthorizedError)
           end
@@ -495,6 +504,175 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
         allow_any_instance_of(PersonalAccessToken).to receive(:user).and_return(nil)
 
         expect { find_user_from_access_token }.to raise_error(Gitlab::Auth::UnauthorizedError)
+      end
+    end
+
+    context 'if DPoP is enabled' do
+      let(:public_key) { "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQC1ZgRbeixURy9/HxU5r5O3Xobnw1bmQx3dyFMkRLMFCy8aVkBvMw6CAc+81miOv+Sg/CZA2DKBAiEz0YwgPlD32o0q/OR5JdFAMH7e5IObm/4wr8dqm4JDE6eZ6feO+0tFwlrPnV8oiymw4SXeJLJf0n9f7HhH7xJJdWOOQZ2Ku/KMuNdf0aWYhbywUFWN4k5JtwCdEBxZYMNqRYv28i76j3rTm7hBMyor7B2+3lPfeUQpTJkW1UBwUDAYeKZAl6HgZPE9DmcaDSRVViLErp00/iaQSsMxlDSvhaOWARxFgFVNX7iV6S2MNaxah2CrPOyhBA2f2QSdQIQRB/NYjZivROMKaHmaflSB7VVUWyKWPRQfSHbCgbnLpjYyoG7W+mRZ47i9+DeQLsBcIXjTJF/XfcV0iotFxPXiQk5h42+Oi+4YdGWerNl3JY15Dj6QG1Q5UD8J026H4/P/2mPytFTb3iA9jmWEveF6nMC9RVNmqEep51/ZsL1zfenX3vr9Nl0= example@gitlab.com" }
+      let(:private_key) do
+        "-----BEGIN RSA PRIVATE KEY-----" \
+          "\nMIIG5AIBAAKCAYEAtWYEW3osVEcvfx8VOa+Tt16G58NW5kMd3chTJESzBQsvGlZA" \
+          "\nbzMOggHPvNZojr/koPwmQNgygQIhM9GMID5Q99qNKvzkeSXRQDB+3uSDm5v+MK/H" \
+          "\napuCQxOnmen3jvtLRcJaz51fKIspsOEl3iSyX9J/X+x4R+8SSXVjjkGdirvyjLjX" \
+          "\nX9GlmIW8sFBVjeJOSbcAnRAcWWDDakWL9vIu+o9605u4QTMqK+wdvt5T33lEKUyZ" \
+          "\nFtVAcFAwGHimQJeh4GTxPQ5nGg0kVVYixK6dNP4mkErDMZQ0r4WjlgEcRYBVTV+4" \
+          "\nlektjDWsWodgqzzsoQQNn9kEnUCEEQfzWI2Yr0TjCmh5mn5Uge1VVFsilj0UH0h2" \
+          "\nwoG5y6Y2MqBu1vpkWeO4vfg3kC7AXCF40yRf133FdIqLRcT14kJOYeNvjovuGHRl" \
+          "\nnqzZdyWNeQ4+kBtUOVA/CdNuh+Pz/9pj8rRU294gPY5lhL3hepzAvUVTZqhHqedf" \
+          "\n2bC9c33p1976/TZdAgMBAAECggGBAKkx5o6Mfhx96Udg7qNHqTg36wzxnnRX1duv" \
+          "\nph0GFxR1QhIGsUMHFFke52zzb8L2KYIerm99OF4sZlu28ESC23LTXyjhiRmWtH5y" \
+          "\nvWOZMUhLT+SJkC9XrUBzbLibClVK/wKqLZnI56EhbFmXJ4L0J4xJApWuMuKlkyEB" \
+          "\nZUKi4RcuByZKoli1awfAdibeR253zx3im6fkBw02vA67n7lOW5NJkP8fF9V4q7Uc" \
+          "\nHwKQzRp8OZ9r2r75WYlowfORVUCaLMc0PN9AvduKOY7EAKULfyeFaPWFkY8UV6Ec" \
+          "\n2JQAJ0MkJqxek5Hwi0+st9QGgUbg9z2yDEsOcJuYL1Se8DoagMqjmY66NNGYHe+D" \
+          "\nwL6kw68JYxcQ5fQqyavCECPx8ayzVGbsCSMfaPDscSDO8gyZPnmbjDxyAiPpaPWk" \
+          "\nXnInnKLAQHtVe9zCrgfpdXHqjvcnl/xxNcnKKzsASsdTFFJ2GOcGBatgIdQ0nVkg" \
+          "\nuJbtvHwcK9qt1cux0dZnPNzuqNVBAQKBwQDsQy/JUIYdi8jxImUevetwRvB0tfZA" \
+          "\nnHaIpHwUoX3fzwtVXD/14HbgB9LPG9aQDZ64Gr7HTvCY4tStSTIVoTiNOWc3JbjR" \
+          "\nzN/FLykAseUCfZPI/EJolrgoVFq49C1O5zb2LwBhHWrA9RuQuvGCEHcTmyinm7pG" \
+          "\n6CgqKrZ23FYnn4rj3pb1rv12pcPtYwIV9jksAaYOeGBFJ4GgDnL8XIdJYMdIkIeb" \
+          "\niJAKLAOJEqYmqedVJcU49h6LFF0mXz6/eZUCgcEAxI18WnTjC66ZTTqcitohBVMi" \
+          "\nbc4P1AeP08WspQSkpgnUvOzKIwyCzuwNEeBgmznD6iVFV86+tW2wAY3Ap2wcs9Vk" \
+          "\nOqL+YYPtQDQSHfco7E9bNp7E/30w6t4WJfBg5X7AmCMUkVoyW2ol7aybGjgDWuB6" \
+          "\nMQPczCgqfoLJk47tZu+5baZtqH7E36r7/Nf1rVgiksei4uX5O3wP+eNYTBoKwvlB" \
+          "\n1XDLoidoXXO2tKhCd3j/x2XnLUcT3ha3H/H1P2epAoHAfCr3U1shkSek7K4B7P0t" \
+          "\nXm258+ypxd01Iq0nlQQmjlhXAX6hEszsTONvtG9R/ZVa5DESMNdY9VDJK2U7kEiR" \
+          "\n2w7fIwmNL533wL7/UqEr1XpAEDIbiLIliPSEVY3mvgAgT5P2JBP8xfpLiW3mfU+/" \
+          "\n9SrnW+cpKBjc+wRFrwQvt1VO/mE+f1J/XTrTVNBjCT3FYE5hgltbZRzVMFRHtD/A" \
+          "\nzhyxv35N9rz3zpDBLuoBLnK+5G4cT8px1PBX4FHQPXtdAoHANIkQvOjTKvMvHJpW" \
+          "\n7zIgc1jmMe1LA8RFqDgEzlKwY4TrLNgpqzaT3BTx5V5Q1AyblgECSNcE2F+KFNA7" \
+          "\nt0RJY7Pcx2N7lLr7dha05PeEI62OVsoXI6blpVFZICjg7VZ0yfVOcQ9nuFFl8+IX" \
+          "\nzuk71FV9s44xvQvbV9dDY8JnKAVZTbqXQtsnahU8pzdd/kg5bXwYyIbpmAGwD325" \
+          "\nwxWO3NBczV0JwLzBw4DDTARRR7e6viQ5pzuBTvJJXiuA/sKJAoHBAMu1EauYlaDZ" \
+          "\nHFEzPUuII8nVuD+FrslJFmbArudzEJcq4byLRlLiBhELKTY2QNIYcmHKzD7rAkuW" \
+          "\nLFEEU4FQ8fYJ9JDZjjOJmwmCzpBKRFRraIrcbmUWHvPPqcaG59dRi9BX0+ZVtjS3" \
+          "\nH+ud5zpAjLvpRVVuxKtg38GPo9+F99iUHTqM1zBouhSpTqWQebR+Dln6HjMFqRwL" \
+          "\ny1Y0tD9WVuVwFMEfkENQzOEJxVHwQpsxBRQ5snustS/HmrF5SIZyeg==" \
+          "\n-----END RSA PRIVATE KEY-----"
+      end
+
+      before do
+        stub_feature_flags(dpop_authentication: true)
+        user.user_preference.update!(dpop_enabled: true)
+        user.keys.create!(
+          title: "Sample key #{user.id}",
+          key: public_key
+        )
+      end
+
+      context 'with valid dpop header' do
+        it 'returns valid user' do
+          pkey = OpenSSL::PKey::RSA.new(private_key)
+
+          public_key = {
+            kty: "RSA",
+            n: Base64.urlsafe_encode64(pkey.n.to_s(2), padding: false),
+            e: Base64.urlsafe_encode64(pkey.e.to_s(2), padding: false)
+          }
+
+          dpop_token = create_dpop_proof("RS512", "dpop+jwt", public_key, pkey, ath: generate_ath(personal_access_token.token))
+
+          set_header(described_class::PRIVATE_TOKEN_HEADER, personal_access_token.token)
+          set_header('HTTP_DPOP', dpop_token)
+
+          expect(find_user_from_access_token).to eq user
+        end
+      end
+
+      context 'with invalid dpop header' do
+        let(:keys) { user.keys.auth.map(&:key) }
+
+        it 'raises error for more than 1 dpop header' do
+          pkey = OpenSSL::PKey::RSA.new(private_key)
+
+          public_key = {
+            kty: "RSA",
+            n: Base64.urlsafe_encode64(pkey.n.to_s(2), padding: false),
+            e: Base64.urlsafe_encode64(pkey.e.to_s(2), padding: false)
+          }
+
+          dpop_token = create_dpop_proof("RS512", "dpop+jwt", public_key, pkey, ath: generate_ath(personal_access_token.token))
+
+          set_header(described_class::PRIVATE_TOKEN_HEADER, personal_access_token.token)
+          set_header('HTTP_DPOP', "#{dpop_token},#{dpop_token}") # rails joins duplicate header names with ","
+
+          expect { validate_dpop_proof!(keys) }.to raise_error(Gitlab::Auth::DpopValidationError, "DPoP validation error: Only 1 DPoP header is allowed in request")
+        end
+
+        it 'raises error for invalid jwt' do
+          set_header(described_class::PRIVATE_TOKEN_HEADER, personal_access_token.token)
+          set_header('HTTP_DPOP', "malformed_token")
+
+          expect { validate_dpop_proof!(keys) }.to raise_error(Gitlab::Auth::DpopValidationError)
+        end
+
+        it 'raises error for invalid typ' do
+          pkey = OpenSSL::PKey::RSA.new(private_key)
+
+          public_key = {
+            kty: "RSA",
+            n: Base64.urlsafe_encode64(pkey.n.to_s(2), padding: false),
+            e: Base64.urlsafe_encode64(pkey.e.to_s(2), padding: false)
+          }
+
+          dpop_token = create_dpop_proof("RS512", "dpop+jwt+invalid", public_key, pkey, ath: generate_ath(personal_access_token.token))
+
+          set_header(described_class::PRIVATE_TOKEN_HEADER, personal_access_token.token)
+          set_header('HTTP_DPOP', dpop_token)
+
+          expect { validate_dpop_proof!(keys) }.to raise_error(Gitlab::Auth::DpopValidationError, "DPoP validation error: Invalid typ value in JWT")
+        end
+
+        it 'raises error for invalid ath' do
+          pkey = OpenSSL::PKey::RSA.new(private_key)
+
+          public_key = {
+            kty: "RSA",
+            n: Base64.urlsafe_encode64(pkey.n.to_s(2), padding: false),
+            e: Base64.urlsafe_encode64(pkey.e.to_s(2), padding: false)
+          }
+
+          dpop_token = create_dpop_proof("RS512", "dpop+jwt", public_key, pkey, ath: 'invalid_access_token_hash')
+
+          set_header(described_class::PRIVATE_TOKEN_HEADER, personal_access_token.token)
+          set_header('HTTP_DPOP', dpop_token)
+
+          expect { validate_dpop_proof!(keys) }.to raise_error(Gitlab::Auth::DpopValidationError, "DPoP validation error: Incorrect access token hash in JWT")
+        end
+
+        it 'raises error for invalid jwk' do
+          pkey = OpenSSL::PKey::RSA.new(private_key)
+
+          public_key = {
+            kty: "RSA",
+            n: "invalid",
+            e: Base64.urlsafe_encode64(pkey.e.to_s(2), padding: false)
+          }
+
+          dpop_token = create_dpop_proof("RS512", "dpop+jwt", public_key, pkey, ath: generate_ath(personal_access_token.token))
+
+          set_header(described_class::PRIVATE_TOKEN_HEADER, personal_access_token.token)
+          set_header('HTTP_DPOP', dpop_token)
+
+          expect { validate_dpop_proof!(keys) }.to raise_error(Gitlab::Auth::DpopValidationError, "DPoP validation error: Failed to parse JWK")
+        end
+
+        it 'raises error for expired token' do
+          pkey = OpenSSL::PKey::RSA.new(private_key)
+
+          public_key = {
+            kty: "RSA",
+            n: Base64.urlsafe_encode64(pkey.n.to_s(2), padding: false),
+            e: Base64.urlsafe_encode64(pkey.e.to_s(2), padding: false)
+          }
+
+          dpop_token = create_dpop_proof("RS512", "dpop+jwt", public_key, pkey, ath: generate_ath(personal_access_token.token), exp: Time.now.to_i - (4 * 3600))
+
+          set_header(described_class::PRIVATE_TOKEN_HEADER, personal_access_token.token)
+          set_header('HTTP_DPOP', dpop_token)
+
+          expect { validate_dpop_proof!(keys) }.to raise_error(Gitlab::Auth::DpopValidationError, "DPoP validation error: Signature expired")
+        end
       end
     end
 
@@ -786,8 +964,8 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
     end
   end
 
-  describe '#find_user_from_job_token_basic_auth' do
-    subject { find_user_from_job_token_basic_auth }
+  describe '#find_user_from_basic_auth_job' do
+    subject { find_user_from_basic_auth_job }
 
     context 'when the request does not have AUTHORIZATION header' do
       it { is_expected.to be_nil }
@@ -1034,60 +1212,6 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
         end
 
         it_behaves_like 'find user from job token'
-      end
-    end
-
-    context 'for route_authentication_setting[job_token_allowed]' do
-      using RSpec::Parameterized::TableSyntax
-
-      where(:route_setting, :expect_user_via_request, :expect_user_via_basic_auth) do
-        true                    | true  | false
-        :request                | true  | false
-        [:request]              | true  | false
-        :basic_auth             | false | true
-        [:basic_auth]           | false | true
-        [:request, :basic_auth] | true  | true
-
-        # unexpected values
-        :foo                    | false | false
-        [:foo]                  | false | false
-        [:foo, :bar]            | false | false
-      end
-
-      with_them do
-        let(:route_authentication_setting) { { job_token_allowed: route_setting } }
-
-        context 'when the token is in the headers' do
-          before do
-            set_header(described_class::JOB_TOKEN_HEADER, token)
-          end
-
-          it { is_expected.to eq(expect_user_via_request ? user : nil) }
-        end
-
-        context 'when the token is in the job_token param' do
-          before do
-            set_param(described_class::JOB_TOKEN_PARAM, token)
-          end
-
-          it { is_expected.to eq(expect_user_via_request ? user : nil) }
-        end
-
-        context 'when the token is in the token param' do
-          before do
-            set_param(described_class::RUNNER_JOB_TOKEN_PARAM, token)
-          end
-
-          it { is_expected.to eq(expect_user_via_request ? user : nil) }
-        end
-
-        context 'when the token is in basic auth header' do
-          before do
-            set_basic_auth_header(::Gitlab::Auth::CI_JOB_USER, token)
-          end
-
-          it { is_expected.to eq(expect_user_via_basic_auth ? user : nil) }
-        end
       end
     end
 

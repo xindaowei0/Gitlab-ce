@@ -59,7 +59,6 @@ export default {
     componentNamesSprintfMessage() {
       return toNounSeriesText(
         this.components.map((name, index) => `%{componentStart}${index}%{componentEnd}`),
-        { onlyCommas: true },
       );
     },
     detailsPageHref() {
@@ -96,7 +95,7 @@ export default {
       return getTimeago().format(this.latestVersion?.createdAt);
     },
     resourceId() {
-      return this.resource?.fullPath;
+      return cleanLeadingSeparator(this.resource.webPath);
     },
     starCount() {
       return this.resource?.starCount || 0;

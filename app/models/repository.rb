@@ -52,7 +52,7 @@ class Repository
   # stores its data in the `commit_count` cache key.
   CACHED_METHODS = %i[size recent_objects_size commit_count readme_path contribution_guide
                       changelog license_blob license_gitaly gitignore
-                      branch_names tag_names branch_count
+                      gitlab_ci_yml branch_names tag_names branch_count
                       tag_count avatar exists? root_ref merged_branch_names
                       has_visible_content? issue_template_names_hash merge_request_template_names_hash
                       xcode_project? has_ambiguous_refs?].freeze
@@ -66,6 +66,7 @@ class Repository
     license: %i[license_blob license_gitaly],
     contributing: :contribution_guide,
     gitignore: :gitignore,
+    gitlab_ci: :gitlab_ci_yml,
     avatar: :avatar,
     issue_template: :issue_template_names_hash,
     merge_request_template: :merge_request_template_names_hash,
@@ -170,6 +171,11 @@ class Repository
     commits = Commit.decorate(commits, container) if commits.present?
 
     CommitCollection.new(container, commits, ref)
+  rescue Gitlab::Git::CommandError => e
+    # Temporary fix to address a new Gitaly internal error: https://gitlab.com/gitlab-org/gitlab/-/issues/452488
+    return CommitCollection.new(container, [], ref) if e.message.include?('listing commits failed')
+
+    raise
   end
 
   def commits_between(from, to, limit: nil)
@@ -449,10 +455,6 @@ class Repository
     expire_status_cache
 
     repository_event(:create_repository)
-
-    return unless project.present?
-
-    project.run_after_commit_or_now { Onboarding::ProgressWorker.perform_async(namespace_id, 'git_write') }
   end
 
   # Runs code just before a repository is deleted.
@@ -676,6 +678,12 @@ class Repository
     file_on_head(:gitignore)
   end
   cache_method :gitignore
+
+  # Deprecated, use `project.has_ci_config_file?` instead.
+  def gitlab_ci_yml
+    file_on_head(:gitlab_ci)
+  end
+  cache_method :gitlab_ci_yml
 
   def jenkinsfile?
     file_on_head(:jenkinsfile).present?
@@ -1078,6 +1086,16 @@ class Repository
     raw_repository.search_files_by_regexp("^#{regexp_string}$", ref)
   end
 
+  def copy_gitattributes(ref)
+    actual_ref = ref || root_ref
+    begin
+      raw_repository.copy_gitattributes(actual_ref)
+      true
+    rescue Gitlab::Git::Repository::InvalidRef
+      false
+    end
+  end
+
   def file_on_head(type, object_type = :blob)
     return unless head = tree(:head)
 
@@ -1213,6 +1231,7 @@ class Repository
     if branch_exists?(branch)
       before_change_head
       raw_repository.write_ref('HEAD', "refs/heads/#{branch}")
+      copy_gitattributes(branch)
       after_change_head
     else
       container.after_change_head_branch_does_not_exist(branch)

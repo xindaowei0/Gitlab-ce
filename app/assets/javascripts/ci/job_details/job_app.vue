@@ -4,7 +4,7 @@ import { GlBreakpointInstance as bp } from '@gitlab/ui/dist/utils';
 import { throttle, isEmpty } from 'lodash';
 // eslint-disable-next-line no-restricted-imports
 import { mapGetters, mapState, mapActions } from 'vuex';
-import JobLogTopBar from 'ee_else_ce/ci/job_details/components/job_log_top_bar.vue';
+import LogTopBar from 'ee_else_ce/ci/job_details/components/job_log_controllers.vue';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import { isScrolledToBottom } from '~/lib/utils/scroll_utils';
 import { __, sprintf } from '~/locale';
@@ -28,7 +28,7 @@ export default {
     ErasedBlock,
     GlIcon,
     Log,
-    JobLogTopBar,
+    LogTopBar,
     StuckBlock,
     UnmetPrerequisitesBlock,
     Sidebar,
@@ -57,11 +57,6 @@ export default {
       default: null,
     },
     subscriptionsMoreMinutesUrl: {
-      type: String,
-      required: false,
-      default: null,
-    },
-    logViewerPath: {
       type: String,
       required: false,
       default: null,
@@ -289,13 +284,12 @@ export default {
         </div>
         <!-- job log -->
         <div v-if="hasJobLog && !showUpdateVariablesState" class="build-log-container gl-relative">
-          <job-log-top-bar
+          <log-top-bar
             :class="{
               'has-archived-block': job.archived,
             }"
             :size="jobLogSize"
             :raw-path="job.raw_path"
-            :log-viewer-path="logViewerPath"
             :is-scroll-bottom-disabled="isScrollBottomDisabled"
             :is-scroll-top-disabled="isScrollTopDisabled"
             :is-job-log-size-visible="isJobLogSizeVisible"

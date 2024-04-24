@@ -241,17 +241,17 @@ In doing so we should follow [our engineering Open Source guidelines](https://ha
 including licensing and [code standards](../../development/go_guide/index.md).
 
 In addition, to write a custom analyzer that will integrate into the GitLab application
-a minimal feature set is required:
+a minimal featureset is required:
 
 ### Checklist
 
-Verify whether the underlying tool has:
+#### Underlying tool
 
-- A [permissive software license](https://handbook.gitlab.com/handbook/engineering/open-source/#using-open-source-software).
-- Headless execution (CLI tool).
-- Bundle-able dependencies to be packaged as a Docker image, to be executed using GitLab Runner's [Linux or Windows Docker executor](https://docs.gitlab.com/runner/executors/docker.html).
-- Compatible projects that can be detected based on filenames or extensions.
-- Offline execution (no internet access) or can be configured to use custom proxies and/or CA certificates.
+- [ ] Has [permissive software license](https://handbook.gitlab.com/handbook/engineering/open-source/#using-open-source-software)
+- [ ] Headless execution (CLI tool)
+- [ ] Bundle-able dependencies to be packaged as a Docker image, to be executed using GitLab Runner's [Linux or Windows Docker executor](https://docs.gitlab.com/runner/executors/docker.html)
+- [ ] Compatible projects can be detected based on filenames or extensions
+- [ ] Offline execution (no Internet access) or can be configured to use custom proxies and/or CA certificates
 
 #### Dockerfile
 
@@ -396,6 +396,7 @@ This issue will guide you through the whole release process. In general, you hav
 
   - [SAST vendored CI/CD template](https://gitlab.com/gitlab-org/gitlab/blob/master/lib/gitlab/ci/templates/Security/SAST.gitlab-ci.yml)
   - [Dependency Scanning vendored CI/CD template](https://gitlab.com/gitlab-org/gitlab/blob/master/lib/gitlab/ci/templates/Security/Dependency-Scanning.gitlab-ci.yml)
+  - [License Scanning vendored CI/CD template](https://gitlab.com/gitlab-org/gitlab/blob/master/lib/gitlab/ci/templates/Security/License-Scanning.gitlab-ci.yml)
   - [Container Scanning CI/CD template](https://gitlab.com/gitlab-org/gitlab/blob/master/lib/gitlab/ci/templates/Security/Container-Scanning.gitlab-ci.yml)
 
   If needed, go to the pipeline corresponding to the last Git tag,

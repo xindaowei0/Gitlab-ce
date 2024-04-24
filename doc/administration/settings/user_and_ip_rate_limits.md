@@ -26,7 +26,8 @@ By default, all Git operations are first tried unauthenticated. Because of this,
 may trigger the rate limits configured for unauthenticated requests.
 
 NOTE:
-The rate limits for API requests don't affect requests made by the frontend, as these are always
+[In GitLab 14.8 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/344807),
+the rate limits for API requests don't affect requests made by the frontend, as these are always
 counted as web traffic.
 
 ## Enable unauthenticated API request rate limit
@@ -87,6 +88,8 @@ To enable the authenticated request rate limit:
 
 ## Use a custom rate limit response
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/50693) in GitLab 13.8.
+
 A request that exceeds a rate limit returns a `429` response code and a
 plain-text body, which by default is `Retry later`.
 
@@ -113,6 +116,8 @@ To modify the maximum number of requests:
 
 ## Response headers
 
+> - [Introduced](https://gitlab.com/gitlab-com/gl-infra/scalability/-/issues/731) in GitLab 13.8, the `RateLimit` headers. `Retry-After` was introduced in an earlier version.
+
 When a client exceeds the associated rate limit, the following requests are
 blocked. The server may respond with rate-limiting information allowing the
 requester to retry after a specific period of time. These information are
@@ -129,6 +134,8 @@ attached into the response headers.
 | `Retry-After`         | `30`                            | Remaining duration **in seconds** until the quota is reset. This is a [standard HTTP header](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Retry-After).                                             |
 
 ## Use an HTTP header to bypass rate limiting
+
+> - [Introduced](https://gitlab.com/gitlab-com/gl-infra/scalability/-/issues/622) in GitLab 13.6.
 
 Depending on the needs of your organization, you may want to enable rate limiting
 but have some requests bypass the rate limiter.
@@ -165,6 +172,8 @@ To disable the bypass mechanism, make sure the environment variable
 
 ## Allow specific users to bypass authenticated request rate limiting
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/49127) in GitLab 13.7.
+
 Similarly to the bypass header described above, it is possible to allow
 a certain set of users to bypass the rate limiter. This only applies
 to authenticated requests: with unauthenticated requests, by definition
@@ -187,6 +196,8 @@ are marked with `"throttle_safelist":"throttle_user_allowlist"` in
 At application startup, the allowlist is logged in [`auth.log`](../logs/index.md#authlog).
 
 ## Try out throttling settings before enforcing them
+
+> - [Introduced](https://gitlab.com/gitlab-com/gl-infra/scalability/-/issues/629) in GitLab 13.6.
 
 You can try out throttling settings by setting the `GITLAB_THROTTLE_DRY_RUN` environment variable to
 a comma-separated list of throttle names.

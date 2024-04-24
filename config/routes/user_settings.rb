@@ -13,6 +13,7 @@ namespace :user_settings do
     end
   end
   resources :personal_access_tokens, only: [:index, :create] do
+    put :toggle_dpop, on: :collection
     member do
       put :revoke
     end
@@ -34,6 +35,7 @@ end
 resource :profile, only: [] do
   resources :active_sessions, only: [:destroy], controller: 'user_settings/active_sessions'
   resources :personal_access_tokens, controller: 'user_settings/personal_access_tokens', only: [] do
+    put :toggle_dpop, on: :collection
     member do
       put :revoke
     end

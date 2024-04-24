@@ -7,7 +7,6 @@ module Gitlab
     InvalidPropertyTypeError = Class.new(StandardError)
 
     SNOWPLOW_EMITTER_BUFFER_SIZE = 100
-    DEFAULT_BUFFER_SIZE = 1
     ALLOWED_ADDITIONAL_PROPERTIES = {
       label: [String],
       property: [String],
@@ -35,10 +34,9 @@ module Gitlab
         update_unique_counters(event_name, kwargs)
 
         trigger_snowplow_event(event_name, category, additional_properties, kwargs) if send_snowplow_event
-        send_application_instrumentation_event(event_name, additional_properties, kwargs) if send_snowplow_event
 
-        if Feature.enabled?(:early_access_program, kwargs[:user], type: :wip)
-          create_early_access_program_event(event_name, category, additional_properties[:label], kwargs[:user])
+        if Feature.enabled?(:internal_events_for_product_analytics) && send_snowplow_event
+          send_application_instrumentation_event(event_name, additional_properties, kwargs)
         end
       rescue StandardError => e
         extra = {}
@@ -160,22 +158,13 @@ module Gitlab
         gitlab_sdk_client.track(event_name, tracked_attributes)
       end
 
-      def create_early_access_program_event(event_name, category, event_label, user)
-        return if user.nil? || !user.user_preference.early_access_event_tracking?
-
-        ::EarlyAccessProgram::TrackingEvent.create(
-          user: user, event_name: event_name.to_s, event_label: event_label, category: category
-        )
-      end
-
       def gitlab_sdk_client
         app_id = ENV['GITLAB_ANALYTICS_ID']
         host = ENV['GITLAB_ANALYTICS_URL']
 
         return unless app_id.present? && host.present?
 
-        buffer_size = Feature.enabled?(:internal_events_batching) ? SNOWPLOW_EMITTER_BUFFER_SIZE : DEFAULT_BUFFER_SIZE
-        GitlabSDK::Client.new(app_id: app_id, host: host, buffer_size: buffer_size)
+        GitlabSDK::Client.new(app_id: app_id, host: host, buffer_size: SNOWPLOW_EMITTER_BUFFER_SIZE)
       end
       strong_memoize_attr :gitlab_sdk_client
     end

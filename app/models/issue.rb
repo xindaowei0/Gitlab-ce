@@ -171,9 +171,6 @@ class Issue < ApplicationRecord
   end
 
   scope :preload_awardable, -> { preload(:award_emoji) }
-  scope :preload_namespace, -> { preload(:namespace) }
-  scope :preload_routables, -> { preload(project: [:route, { namespace: :route }]) }
-
   scope :with_alert_management_alerts, -> { joins(:alert_management_alert) }
   scope :with_prometheus_alert_events, -> { joins(:issues_prometheus_alert_events) }
   scope :with_api_entity_associations, -> {
@@ -610,7 +607,7 @@ class Issue < ApplicationRecord
   # rubocop: enable CodeReuse/ServiceClass
 
   def merge_requests_count(user = nil)
-    ::MergeRequestsClosingIssues.closing_count_for_issue(self.id, user)
+    ::MergeRequestsClosingIssues.count_for_issue(self.id, user)
   end
 
   def previous_updated_at

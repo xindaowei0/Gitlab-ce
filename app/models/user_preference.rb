@@ -40,9 +40,9 @@ class UserPreference < MainClusterwide::ApplicationRecord
   attribute :project_shortcut_buttons, default: true
   attribute :keyboard_shortcuts_enabled, default: true
   attribute :use_web_ide_extension_marketplace, default: false
+  attribute :dpop_enabled, default: false
 
   enum visibility_pipeline_id_type: { id: 0, iid: 1 }
-  enum extensions_marketplace_opt_in_status: Enums::WebIde::ExtensionsMarketplaceOptInStatus.statuses
 
   class << self
     def notes_filters
@@ -95,6 +95,13 @@ class UserPreference < MainClusterwide::ApplicationRecord
     end
   end
 
+  def dpop_enabled
+    value = read_attribute(:dpop_enabled)
+    return value unless value.nil? # the default is set to false
+
+    self.class.column_defaults['dpop_enabled']
+  end
+
   def time_display_relative
     value = read_attribute(:time_display_relative)
     return value unless value.nil?
@@ -125,10 +132,6 @@ class UserPreference < MainClusterwide::ApplicationRecord
     else
       super(value)
     end
-  end
-
-  def early_access_event_tracking?
-    early_access_program_participant? && early_access_program_tracking?
   end
 
   private

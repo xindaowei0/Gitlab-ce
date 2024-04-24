@@ -35,6 +35,7 @@ import WorkItemTree from './work_item_links/work_item_tree.vue';
 import WorkItemActions from './work_item_actions.vue';
 import WorkItemTodos from './work_item_todos.vue';
 import WorkItemNotificationsWidget from './work_item_notifications_widget.vue';
+import WorkItemTitle from './work_item_title.vue';
 import WorkItemAttributesWrapper from './work_item_attributes_wrapper.vue';
 import WorkItemCreatedUpdated from './work_item_created_updated.vue';
 import WorkItemDescription from './work_item_description.vue';
@@ -63,6 +64,7 @@ export default {
     WorkItemCreatedUpdated,
     WorkItemDescription,
     WorkItemAwardEmoji,
+    WorkItemTitle,
     WorkItemAttributesWrapper,
     WorkItemTree,
     WorkItemNotes,
@@ -87,11 +89,6 @@ export default {
       required: false,
       default: null,
     },
-    modalWorkItemFullPath: {
-      type: String,
-      required: false,
-      default: '',
-    },
   },
   data() {
     return {
@@ -101,7 +98,6 @@ export default {
       updateInProgress: false,
       modalWorkItemId: undefined,
       modalWorkItemIid: getParameterByName('work_item_iid'),
-      modalWorkItemNamespaceFullPath: '',
       isReportDrawerOpen: false,
       reportedUrl: '',
       reportedUserId: 0,
@@ -117,7 +113,7 @@ export default {
       },
       variables() {
         return {
-          fullPath: this.modalWorkItemFullPath || this.fullPath,
+          fullPath: this.fullPath,
           iid: this.workItemIid,
         };
       },
@@ -125,7 +121,7 @@ export default {
         return !this.workItemIid;
       },
       update(data) {
-        return data.workspace.workItem ?? {};
+        return data.workspace.workItems.nodes[0] ?? {};
       },
       error() {
         this.setEmptyState();
@@ -239,7 +235,7 @@ export default {
       };
     },
     showIntersectionObserver() {
-      return !this.isModal && !this.editMode;
+      return !this.isModal && this.workItemsBetaEnabled && !this.editMode;
     },
     hasLinkedWorkItems() {
       return this.glFeatures.linkedWorkItems;
@@ -271,7 +267,10 @@ export default {
       };
     },
     shouldShowEditButton() {
-      return !this.editMode && this.canUpdate;
+      return this.workItemsBetaEnabled && !this.editMode && this.canUpdate;
+    },
+    workItemsBetaEnabled() {
+      return this.glFeatures.workItemsBeta;
     },
   },
   mounted() {
@@ -354,7 +353,6 @@ export default {
       }
       this.modalWorkItemId = modalWorkItem.id;
       this.modalWorkItemIid = modalWorkItem.iid;
-      this.modalWorkItemNamespaceFullPath = modalWorkItem.namespace?.fullPath;
       this.$refs.modal.show();
     },
     openReportAbuseDrawer(reply) {
@@ -424,14 +422,16 @@ export default {
 </script>
 
 <template>
-  <section class="work-item-view">
+  <section>
     <section v-if="updateError" class="flash-container flash-container-page sticky">
       <gl-alert class="gl-mb-3" variant="danger" @dismiss="updateError = undefined">
         {{ updateError }}
       </gl-alert>
     </section>
     <section :class="workItemBodyClass">
-      <work-item-loading v-if="workItemLoading" />
+      <div v-if="workItemLoading">
+        <work-item-loading :two-column-view="workItemsBetaEnabled" />
+      </div>
       <template v-else>
         <div class="gl-sm-display-none! gl-display-flex">
           <gl-button
@@ -454,12 +454,20 @@ export default {
             data-testid="work-item-type"
           >
             <work-item-title-with-edit
-              v-if="workItem.title"
+              v-if="workItem.title && workItemsBetaEnabled"
               ref="title"
               :is-editing="editMode"
               :title="workItem.title"
               @updateWorkItem="updateWorkItem"
               @updateDraft="updateDraft('title', $event)"
+            />
+            <work-item-title
+              v-else-if="workItem.title"
+              ref="title"
+              :work-item-id="workItem.id"
+              :work-item-title="workItem.title"
+              :work-item-type="workItemType"
+              :can-update="canUpdate"
               @error="updateError = $event"
             />
           </div>
@@ -468,7 +476,6 @@ export default {
               v-if="shouldShowEditButton"
               category="secondary"
               data-testid="work-item-edit-form-button"
-              class="shortcut-edit-wi-description"
               @click="enableEditMode"
             >
               {{ __('Edit') }}
@@ -496,7 +503,6 @@ export default {
               :subscribed-to-notifications="workItemNotificationsSubscribed"
               :work-item-type="workItemType"
               :work-item-type-id="workItemTypeId"
-              :work-item-iid="workItemIid"
               :can-delete="canDelete"
               :can-update="canUpdate"
               :is-confidential="workItem.confidential"
@@ -524,14 +530,24 @@ export default {
         </div>
         <div>
           <work-item-title-with-edit
-            v-if="workItem.title && parentWorkItem"
+            v-if="workItem.title && workItemsBetaEnabled && parentWorkItem"
             ref="title"
             :is-editing="editMode"
             :class="titleClassComponent"
             :title="workItem.title"
-            @error="updateError = $event"
             @updateWorkItem="updateWorkItem"
             @updateDraft="updateDraft('title', $event)"
+          />
+          <work-item-title
+            v-else-if="workItem.title && parentWorkItem"
+            ref="title"
+            :class="titleClassComponent"
+            :work-item-id="workItem.id"
+            :work-item-title="workItem.title"
+            :work-item-type="workItemType"
+            :can-update="canUpdate"
+            :use-h1="!isModal"
+            @error="updateError = $event"
           />
           <work-item-created-updated
             v-if="!editMode"
@@ -558,11 +574,23 @@ export default {
           @error="updateError = $event"
           @promotedToObjective="$emit('promotedToObjective', workItemIid)"
         />
-        <div data-testid="work-item-overview" class="work-item-overview">
+        <div
+          data-testid="work-item-overview"
+          :class="{ 'work-item-overview': workItemsBetaEnabled }"
+        >
           <section>
+            <work-item-attributes-wrapper
+              v-if="!workItemsBetaEnabled"
+              :class="{ 'gl-md-display-none!': workItemsBetaEnabled }"
+              class="gl-border-b"
+              :full-path="fullPath"
+              :work-item="workItem"
+              @error="updateError = $event"
+            />
             <work-item-description
               v-if="hasDescriptionWidget"
-              disable-inline-editing
+              :class="workItemsBetaEnabled ? '' : 'gl-pt-5'"
+              :disable-inline-editing="workItemsBetaEnabled"
               :edit-mode="editMode"
               :full-path="fullPath"
               :work-item-id="workItem.id"
@@ -584,6 +612,7 @@ export default {
             />
           </section>
           <aside
+            v-if="workItemsBetaEnabled"
             data-testid="work-item-overview-right-sidebar"
             class="work-item-overview-right-sidebar"
             :class="{ 'is-modal': isModal }"
@@ -648,7 +677,6 @@ export default {
         ref="modal"
         :work-item-id="modalWorkItemId"
         :work-item-iid="modalWorkItemIid"
-        :work-item-full-path="modalWorkItemNamespaceFullPath"
         :show="true"
         @close="updateUrl"
         @openReportAbuse="toggleReportAbuseDrawer(true, $event)"

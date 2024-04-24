@@ -10,6 +10,12 @@ module Gitlab
     ImpersonationDisabled = Class.new(AuthenticationError)
     UnauthorizedError = Class.new(AuthenticationError)
 
+    class DpopValidationError < AuthenticationError
+      def initialize(msg)
+        super("DPoP validation error: #{msg}")
+      end
+    end
+
     class InsufficientScopeError < AuthenticationError
       attr_reader :scopes
 
@@ -54,7 +60,7 @@ module Gitlab
         token = current_request.params[:token].presence || current_request.headers['X-Gitlab-Static-Object-Token'].presence
         return unless token
 
-        User.find_by_static_object_token(token.to_s) || raise(UnauthorizedError)
+        User.find_by_static_object_token(token) || raise(UnauthorizedError)
       end
 
       def find_user_from_feed_token(request_format)
@@ -76,11 +82,30 @@ module Gitlab
 
       def find_user_from_job_token
         return unless route_authentication_setting[:job_token_allowed]
+        return find_user_from_basic_auth_job if route_authentication_setting[:job_token_allowed] == :basic_auth
 
-        user = find_user_from_job_token_basic_auth if can_authenticate_job_token_basic_auth?
-        return user if user
+        token = current_request.params[JOB_TOKEN_PARAM].presence ||
+          current_request.params[RUNNER_JOB_TOKEN_PARAM].presence ||
+          current_request.env[JOB_TOKEN_HEADER].presence
+        return unless token
 
-        find_user_from_job_token_query_params_or_header if can_authenticate_job_token_request?
+        job = find_valid_running_job_by_token!(token)
+        @current_authenticated_job = job # rubocop:disable Gitlab/ModuleWithInstanceVariables
+
+        job.user
+      end
+
+      def find_user_from_basic_auth_job
+        return unless has_basic_credentials?(current_request)
+
+        login, password = user_name_and_password(current_request)
+        return unless login.present? && password.present?
+        return unless ::Gitlab::Auth::CI_JOB_USER == login
+
+        job = find_valid_running_job_by_token!(password)
+        @current_authenticated_job = job # rubocop:disable Gitlab/ModuleWithInstanceVariables
+
+        job.user
       end
 
       def find_user_from_basic_auth_password
@@ -89,16 +114,16 @@ module Gitlab
         login, password = user_name_and_password(current_request)
         return if ::Gitlab::Auth::CI_JOB_USER == login
 
-        Gitlab::Auth.find_with_user_password(login.to_s, password.to_s)
+        Gitlab::Auth.find_with_user_password(login, password)
       end
 
       def find_user_from_lfs_token
         return unless has_basic_credentials?(current_request)
 
         login, token = user_name_and_password(current_request)
-        user = User.find_by_login(login.to_s)
+        user = User.find_by_login(login)
 
-        user if user && Gitlab::LfsToken.new(user).token_valid?(token.to_s)
+        user if user && Gitlab::LfsToken.new(user).token_valid?(token)
       end
 
       def find_user_from_personal_access_token
@@ -130,9 +155,92 @@ module Gitlab
 
         validate_access_token!
 
+        user = access_token&.user
+
+        raise UnauthorizedError unless user
+
+        if Feature.enabled?(:dpop_authentication, user, type: :beta) && user.dpop_enabled
+          raise DpopValidationError, "No DPoP header in request" unless current_request.headers['dpop']
+
+          keys = user.keys.signing.map(&:key)
+          raise DpopValidationError, "No keys with sign or auth_sign attribute found" if keys.empty?
+
+          validate_dpop_proof!(keys)
+        end
+
         ::PersonalAccessTokens::LastUsedService.new(access_token).execute
 
-        access_token.user || raise(UnauthorizedError)
+        user
+      end
+
+      def validate_dpop_proof!(keys)
+        raise DpopValidationError, "Only 1 DPoP header is allowed in request" unless validate_dpop_header_count
+
+        algorithms = {
+          'ssh-ed25519' => 'ED25519',
+          'ecdsa-sha2-nistp256' => 'ES256',
+          'ssh-rsa' => 'RS512'
+        }
+        decoded_token = nil
+        selected_algorithm = nil
+        public_key = nil
+        decode_error = nil
+
+        # need to add a check to dpop_enable to only toggle if user
+        # has at least 1 ssh key, otherwise selected_algorithm might
+        # be nil (does it mean alg None in JWT?)
+
+        keys.each do |key|
+          algorithms.each do |key_algorithm, jwt_algorithm|
+            if key.start_with?(key_algorithm)
+              selected_algorithm = jwt_algorithm
+              break
+            end
+          end
+
+          raise DpopValidationError, "None algorithm is not supported" if selected_algorithm.nil?
+
+          public_key = SSHData::PublicKey.parse_openssh(key).openssl
+          decoded_token = JWT.decode(current_request.headers['dpop'], public_key, true, { required_claims: %w[exp ath iat], algorithm: selected_algorithm, verify_iat: true })
+
+        rescue => e # rubocop:disable Style/RescueStandardError -- we need the error class
+          # we do not want to raise error for keys that are unable to decode the token
+          # we want to move the next key instead, and save the decoding error to raise
+          # later
+          decode_error = e
+          next
+        end
+
+        # add other JWT error handlers here
+        raise DpopValidationError, "Signature expired" if decode_error.instance_of?(JWT::ExpiredSignature)
+        raise DpopValidationError, "Invalid IAT value" if decode_error.instance_of?(JWT::InvalidIatError)
+        raise DpopValidationError, decode_error.message if decode_error.instance_of?(JWT::MissingRequiredClaim)
+
+        validate_decoded_token!(decoded_token)
+        validate_key_type!(public_key, decoded_token[1]["jwk"])
+      end
+
+      def validate_decoded_token!(decoded_token)
+        raise DpopValidationError, "Unable to decode JWT, no matching keys found" unless decoded_token
+        raise DpopValidationError, "Invalid typ value in JWT" unless decoded_token[1]["typ"] == 'dpop+jwt'
+        raise DpopValidationError, "Incorrect access token hash in JWT" unless decoded_token[0]["ath"] == Base64.urlsafe_encode64(Digest::SHA256.digest(current_request.headers['private-token']), padding: false)
+      end
+
+      def validate_key_type!(public_key, jwk)
+        kty = jwk["kty"]
+        if kty == "RSA"
+          raise DpopValidationError, "Failed to parse JWK" unless public_key.to_s == OpenSSL::PKey.read(JWT::JWK::RSA.import(jwk).public_key.to_pem).to_s
+        elsif kty == "EC"
+          raise DpopValidationError, "Failed to parse JWK" unless public_key.to_s == OpenSSL::PKey.read(JWT::JWK::EC.import(jwk).public_key.to_pem).to_s
+        else
+          raise DpopValidationError, "Unknown algorithm in JWK"
+        end
+      end
+
+      def validate_dpop_header_count
+        # check if there are 2 dpop headers &&
+        # check if there are 2 JWTs in dpop header value
+        current_request.headers['dpop'].split(",").count == 1 && current_request.headers['dpop'].split(" ").count == 1
       end
 
       # This returns a deploy token, not a user since a deploy token does not
@@ -149,7 +257,7 @@ module Gitlab
           _, token = user_name_and_password(current_request)
         end
 
-        deploy_token = DeployToken.active.find_by_token(token.to_s)
+        deploy_token = DeployToken.active.find_by_token(token)
         @current_authenticated_deploy_token = deploy_token # rubocop:disable Gitlab/ModuleWithInstanceVariables
 
         deploy_token
@@ -161,7 +269,7 @@ module Gitlab
 
         authorization_token, _options = token_and_options(current_request)
 
-        ::Clusters::AgentToken.active.find_by_token(authorization_token.to_s)
+        ::Clusters::AgentToken.active.find_by_token(authorization_token)
       end
 
       def find_runner_from_token
@@ -170,7 +278,7 @@ module Gitlab
         token = current_request.params[RUNNER_TOKEN_PARAM].presence
         return unless token
 
-        ::Ci::Runner.find_by_token(token.to_s) || raise(UnauthorizedError)
+        ::Ci::Runner.find_by_token(token) || raise(UnauthorizedError)
       end
 
       def validate_access_token!(scopes: [])
@@ -252,7 +360,7 @@ module Gitlab
         return unless token
 
         # Expiration, revocation and scopes are verified in `validate_access_token!`
-        PersonalAccessToken.find_by_token(token.to_s) || raise(UnauthorizedError)
+        PersonalAccessToken.find_by_token(token) || raise(UnauthorizedError)
       end
 
       def find_oauth_access_token
@@ -275,11 +383,10 @@ module Gitlab
         return unless has_basic_credentials?(current_request)
 
         _username, password = user_name_and_password(current_request)
-        PersonalAccessToken.find_by_token(password.to_s)
+        PersonalAccessToken.find_by_token(password)
       end
 
       def find_feed_token_user(token)
-        token = token.to_s
         find_user_from_path_feed_token(token) || User.find_by_feed_token(token)
       end
 
@@ -301,41 +408,6 @@ module Gitlab
         return unless ActiveSupport::SecurityUtils.secure_compare(digest, our_digest)
 
         user
-      end
-
-      def can_authenticate_job_token_basic_auth?
-        setting = route_authentication_setting[:job_token_allowed]
-        Array.wrap(setting).include?(:basic_auth)
-      end
-
-      def can_authenticate_job_token_request?
-        setting = route_authentication_setting[:job_token_allowed]
-        setting == true || Array.wrap(setting).include?(:request)
-      end
-
-      def find_user_from_job_token_query_params_or_header
-        token = current_request.params[JOB_TOKEN_PARAM].presence ||
-          current_request.params[RUNNER_JOB_TOKEN_PARAM].presence ||
-          current_request.env[JOB_TOKEN_HEADER].presence
-        return unless token
-
-        job = find_valid_running_job_by_token!(token.to_s)
-        @current_authenticated_job = job # rubocop:disable Gitlab/ModuleWithInstanceVariables
-
-        job.user
-      end
-
-      def find_user_from_job_token_basic_auth
-        return unless has_basic_credentials?(current_request)
-
-        login, password = user_name_and_password(current_request)
-        return unless login.present? && password.present?
-        return unless ::Gitlab::Auth::CI_JOB_USER == login
-
-        job = find_valid_running_job_by_token!(password.to_s)
-        @current_authenticated_job = job # rubocop:disable Gitlab/ModuleWithInstanceVariables
-
-        job.user
       end
 
       def parsed_oauth_token

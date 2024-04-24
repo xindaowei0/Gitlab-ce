@@ -63,6 +63,37 @@ RSpec.describe UserSettings::PersonalAccessTokensController, feature_category: :
     it_behaves_like 'GET access tokens are paginated and ordered'
   end
 
+  describe '#toggle_dpop' do
+    context "when feature flag is disabled" do
+      before do
+        stub_feature_flags(dpop_authentication: false)
+      end
+
+      it "redirects to controller" do
+        put :toggle_dpop, params: { user: { dpop_enabled: "1" } }
+
+        expect(response).to redirect_to(user_settings_personal_access_tokens_path)
+        expect(access_token_user.dpop_enabled).to eq(false)
+      end
+    end
+
+    context "when feature flag is enabled" do
+      before do
+        stub_feature_flags(dpop_authentication: true)
+      end
+
+      it "enables dpop" do
+        put :toggle_dpop, params: { user: { dpop_enabled: "1" } }
+        expect(access_token_user.dpop_enabled).to eq(true)
+      end
+
+      it "disables dpop" do
+        put :toggle_dpop, params: { user: { dpop_enabled: "0" } }
+        expect(access_token_user.dpop_enabled).to eq(false)
+      end
+    end
+  end
+
   describe '#index' do
     let!(:active_personal_access_token) { create(:personal_access_token, user: access_token_user) }
 

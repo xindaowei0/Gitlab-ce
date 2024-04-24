@@ -217,6 +217,44 @@ Prerequisites:
 
 You can now create personal access tokens for a service account user with no expiry date.
 
+## Enabling DPoP for your personal access tokens
+
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
+
+> - [Introduced](issue-link) in GitLab 17.0 [with a flag](../../administration/feature_flags.md) named `dpop_authentication`. Disabled by default.
+
+FLAG:
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
+Demonstrating Proof of Possession (DPoP) enhances the security of your personal access tokens,
+and minimizes the effects of unintended token leaks. When you enable this feature on your
+account, all API requests containing a PAT must also provide a signed DPoP header. Creating a
+signed DPoP header requires your corresponding private SSH key.
+
+The `glab` CLI tool can help you create DPoP headers.
+
+NOTE:
+If you enable this feature, all API requests without a valid DPoP header fail.
+
+Prerequisites:
+
+- You must have [added at least one public SSH key](../ssh.md#add-an-ssh-key-to-your-gitlab-account)
+  to your account, with the **Usage type** of **Signing**, or **Authentication & Signing**.
+
+To require DPoP on all calls to the API:
+
+1. On the left sidebar, select your avatar.
+1. Select **Edit profile**.
+1. On the left sidebar, select **Access Tokens**.
+1. Go to the **Use Demonstrating Proof of Possession** section, and select **Enable DPoP**.
+1. Select **Save changes**.
+
+To learn more about DPoP headers, see the blueprint
+[Sender Constraining Personal Access Tokens](https://gitlab.com/gitlab-com/gl-security/appsec/security-feature-blueprints/-/tree/main/sender_constraining_access_tokens).
+
 ## Create a personal access token programmatically
 
 DETAILS:

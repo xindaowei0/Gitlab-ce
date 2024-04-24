@@ -66,7 +66,7 @@ The token also includes custom claims provided by GitLab:
 | `user_access_level`     | Always                       | Access level of the user executing the job. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/432052) in GitLab 16.9.                                                                                                                                                                                                                                                                            |
 | `user_identities`       | User Preference setting      | List of the user's external identities ([introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/387537) in GitLab 16.0).                                                                                                                                                                                      |
 | `pipeline_id`           | Always                       | ID of the pipeline.                                                                                                                                                                                                                                                                                              |
-| `pipeline_source`       | Always                       | [Pipeline source](../jobs/job_rules.md#common-if-clauses-with-predefined-variables).                                                                                                                                                                                                                                           |
+| `pipeline_source`       | Always                       | [Pipeline source](../jobs/job_control.md#common-if-clauses-for-rules).                                                                                                                                                                                                                                           |
 | `job_id`                | Always                       | ID of the job.                                                                                                                                                                                                                                                                                                   |
 | `ref`                   | Always                       | Git ref for the job.                                                                                                                                                                                                                                                                                             |
 | `ref_type`              | Always                       | Git ref type, either `branch` or `tag`.                                                                                                                                                                                                                                                                          |
@@ -139,7 +139,7 @@ manual_authentication:
   image: vault:latest
   id_tokens:
     VAULT_ID_TOKEN:
-      aud: http://vault.example.com
+      aud: http://vault.example.com:8200
   script:
     - export VAULT_TOKEN="$(vault write -field=token auth/jwt/login role=myproject-example jwt=$VAULT_ID_TOKEN)"
     - export PASSWORD="$(vault kv get -field=password secret/myproject/example/db)"
@@ -166,7 +166,7 @@ If one ID token is defined, the `secrets` keyword automatically uses it to authe
 job_with_secrets:
   id_tokens:
     VAULT_ID_TOKEN:
-      aud: https://vault.example.com
+      aud: https://example.vault.com
   secrets:
     PROD_DB_PASSWORD:
       vault: example/db/password # authenticates using $VAULT_ID_TOKEN

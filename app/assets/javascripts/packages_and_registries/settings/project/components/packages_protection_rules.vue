@@ -8,7 +8,6 @@ import {
   GlKeysetPagination,
   GlModal,
   GlModalDirective,
-  GlTooltipDirective,
   GlFormSelect,
 } from '@gitlab/ui';
 import packagesProtectionRuleQuery from '~/packages_and_registries/settings/project/graphql/queries/get_packages_protection_rules.query.graphql';
@@ -40,7 +39,6 @@ export default {
   },
   directives: {
     GlModal: GlModalDirective,
-    GlTooltip: GlTooltipDirective,
   },
   inject: ['projectPath'],
   i18n: {
@@ -232,23 +230,23 @@ export default {
     {
       key: 'col_1_package_name_pattern',
       label: s__('PackageRegistry|Name pattern'),
-      tdClass: '!gl-align-middle',
+      tdClass: 'gl-vertical-align-middle!',
     },
     {
       key: 'col_2_package_type',
       label: s__('PackageRegistry|Type'),
-      tdClass: '!gl-align-middle',
+      tdClass: 'gl-vertical-align-middle!',
     },
     {
       key: 'col_3_push_protected_up_to_access_level',
       label: I18N_PUSH_PROTECTED_UP_TO_ACCESS_LEVEL,
-      tdClass: '!gl-align-middle',
+      tdClass: 'gl-vertical-align-middle!',
     },
     {
       key: 'col_4_actions',
       label: '',
       thClass: 'gl-display-none',
-      tdClass: '!gl-align-middle gl-text-right',
+      tdClass: 'gl-vertical-align-middle! gl-text-right',
     },
   ],
   modal: { id: 'delete-package-protection-rule-confirmation-modal' },
@@ -326,15 +324,14 @@ export default {
 
             <template #cell(col_4_actions)="{ item }">
               <gl-button
-                v-gl-tooltip
                 v-gl-modal="$options.modal.id"
                 category="secondary"
                 variant="danger"
-                icon="remove"
-                :title="s__('PackageRegistry|Delete rule')"
+                size="small"
                 :disabled="isProtectionRuleDeleteButtonDisabled(item)"
                 @click="showProtectionRuleDeletionConfirmModal(item)"
-              />
+                >{{ s__('PackageRegistry|Delete rule') }}</gl-button
+              >
             </template>
           </gl-table>
 

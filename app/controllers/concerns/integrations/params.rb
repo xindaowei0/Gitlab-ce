@@ -43,7 +43,6 @@ module Integrations
       :diffblue_license_key,
       :drone_url,
       :enable_ssl_verification,
-      :exclude_service_accounts,
       :external_wiki_url,
       :google_iap_service_account_json,
       :google_iap_audience_client_id,

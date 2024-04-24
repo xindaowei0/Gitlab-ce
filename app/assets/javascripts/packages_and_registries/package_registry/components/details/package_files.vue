@@ -139,9 +139,6 @@ export default {
     isLoading() {
       return this.$apollo.queries.packageFiles.loading || this.mutationLoading;
     },
-    isLastPage() {
-      return !this.pageInfo.hasPreviousPage && !this.pageInfo.hasNextPage;
-    },
     filesTableHeaderFields() {
       return [
         {
@@ -266,7 +263,7 @@ export default {
     },
     handleFileDelete(files) {
       this.track(REQUEST_DELETE_PACKAGE_FILE_TRACKING_ACTION);
-      if (files.length === this.packageFiles.length && this.isLastPage) {
+      if (files.length === this.packageFiles.length && !this.pageInfo.hasNextPage) {
         this.$emit(
           'delete-all-files',
           this.hasOneItem(files)
@@ -410,7 +407,6 @@ export default {
           <gl-form-checkbox
             v-if="canDelete"
             :checked="rowSelected"
-            class="gl-min-h-0"
             data-testid="package-files-checkbox"
             @change="rowSelected ? unselectRow() : selectRow()"
           />
@@ -432,7 +428,7 @@ export default {
           />
           <gl-link
             :href="item.downloadPath"
-            class="gl-text-secondary"
+            class="gl-text-gray-500"
             data-testid="download-link"
             @click="track($options.trackingActions.DOWNLOAD_PACKAGE_ASSET_TRACKING_ACTION)"
           >
@@ -453,8 +449,7 @@ export default {
           <gl-disclosure-dropdown
             category="tertiary"
             icon="ellipsis_v"
-            placement="bottom-end"
-            class="gl-my-n3!"
+            placement="right"
             :toggle-text="$options.i18n.moreActionsText"
             text-sr-only
             no-caret
@@ -464,7 +459,7 @@ export default {
               @action="handleFileDelete([item])"
             >
               <template #list-item>
-                <span class="gl-text-red-500">{{ $options.i18n.deleteFile }}</span>
+                {{ $options.i18n.deleteFile }}
               </template>
             </gl-disclosure-dropdown-item>
           </gl-disclosure-dropdown>

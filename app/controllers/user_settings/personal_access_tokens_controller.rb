@@ -7,6 +7,7 @@ module UserSettings
     feature_category :system_access
 
     before_action :check_personal_access_tokens_enabled
+    before_action :user
 
     def index
       set_index_vars
@@ -50,7 +51,19 @@ module UserSettings
       redirect_to user_settings_personal_access_tokens_path
     end
 
+    def toggle_dpop
+      if Feature.enabled?(:dpop_authentication, user, type: :beta)
+        @user.user_preference.update!(dpop_enabled: dpop_toggled?)
+      end
+
+      redirect_to user_settings_personal_access_tokens_path
+    end
+
     private
+
+    def dpop_toggled?
+      params[:user][:dpop_enabled].to_i == 1
+    end
 
     def finder(options = {})
       PersonalAccessTokensFinder.new({ user: current_user, impersonation: false }.merge(options))
@@ -58,6 +71,10 @@ module UserSettings
 
     def personal_access_token_params
       params.require(:personal_access_token).permit(:name, :expires_at, scopes: [])
+    end
+
+    def user
+      @user = current_user
     end
 
     def set_index_vars

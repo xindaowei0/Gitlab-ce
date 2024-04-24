@@ -179,9 +179,7 @@ export default {
       this.showFailureAlert = false;
     },
     removeAnnotationFromMap({ uid }) {
-      const copy = { ...this.annotationsMap };
-      delete copy[uid];
-      this.annotationsMap = copy;
+      this.$delete(this.annotationsMap, uid);
     },
     reportFailure(type) {
       this.showFailureAlert = true;

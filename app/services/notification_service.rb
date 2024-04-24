@@ -75,15 +75,15 @@ class NotificationService
     end
   end
 
-  def bot_resource_access_token_about_to_expire(bot_user, token_name)
+  def resource_access_tokens_about_to_expire(bot_user, token_names)
     recipients = bot_user.resource_bot_owners.select { |owner| owner.can?(:receive_notifications) }
     resource = bot_user.resource_bot_resource
 
     recipients.each do |recipient|
-      mailer.bot_resource_access_token_about_to_expire_email(
+      mailer.resource_access_tokens_about_to_expire_email(
         recipient,
         resource,
-        token_name
+        token_names
       ).deliver_later
     end
   end

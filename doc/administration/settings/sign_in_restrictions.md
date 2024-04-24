@@ -34,6 +34,8 @@ In the event of an external authentication provider outage, use the [GitLab Rail
 
 ## Admin Mode
 
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/2158) in GitLab 13.10.
+
 If you're an administrator, you might want to work in GitLab without administrator access.
 You could either create a separate user account that does not have
 administrator access or use Admin Mode.
@@ -104,8 +106,6 @@ authentication are supported by Admin Mode. Admin Mode status is stored in the c
 ### Check if your session has Admin Mode enabled
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/438674) in GitLab 16.10 [with a flag](../../administration/feature_flags.md) named `show_admin_mode_within_active_sessions`. Disabled by default.
-- [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/444188) in GitLab 16.10.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/438674) in GitLab 17.0. Feature flag `show_admin_mode_within_active_sessions` removed.
 
 Go to your list of active sessions:
 
@@ -113,7 +113,7 @@ Go to your list of active sessions:
 1. Select **Edit profile**.
 1. On the left sidebar, select **Active Sessions**.
 
-Sessions which have Admin Mode turned on display the text **Signed in on `date of session` with Admin Mode**.
+Sessions which have Admin Mode turned on display the text **Signed in on <date of session> with Admin Mode**.
 
 ### Turn off Admin Mode for your session
 
@@ -170,6 +170,8 @@ period in hours.
 ![Two-factor grace period](img/two_factor_grace_period.png)
 
 ## Email notification for unknown sign-ins
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/218457) in GitLab 13.2.
 
 When enabled, GitLab notifies users of sign-ins from unknown IP addresses or devices. For more information,
 see [Email notification for unknown sign-ins](../../user/profile/notifications.md#notifications-for-unknown-sign-ins).

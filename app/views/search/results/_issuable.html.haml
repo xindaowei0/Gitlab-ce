@@ -20,12 +20,12 @@
     - if issuable.labels.any?
       .gl-mt-3
         - presented_labels_sorted_by_title(issuable.labels, issuable.project).each do |label|
-          = link_to_label(label)
+          = link_to_label(label, small: true)
 
   .col-sm-3.gl-mt-3.gl-sm-mt-0.gl-text-right
     - if issuable.respond_to?(:upvotes_count) && issuable.upvotes_count > 0
       %li.gl-list-style-none
         %span.has-tooltip{ title: _('Upvotes') }
-          = sprite_icon('thumb-up', css_class: "gl-align-middle")
+          = sprite_icon('thumb-up', css_class: "gl-vertical-align-middle")
           = issuable.upvotes_count
     %span.gl-text-gray-500= sprintf(s_('updated %{time_ago}'), { time_ago: time_ago_with_tooltip(issuable.updated_at, placement: 'bottom') }).html_safe

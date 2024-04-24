@@ -177,10 +177,8 @@ export default {
         } else {
           this.onInviteSuccess();
         }
-      } catch (error) {
-        const message = error.response.data?.message;
-
-        this.showErrorAlert(message);
+      } catch {
+        this.showErrorAlert();
       } finally {
         this.isLoading = false;
         this.projectToBeImported = {};
@@ -203,8 +201,8 @@ export default {
       this.$toast.show(this.$options.i18n.successMessage, this.$options.toastOptions);
       this.closeModal();
     },
-    showErrorAlert(message) {
-      this.invalidFeedbackMessage = message || this.$options.i18n.defaultError;
+    showErrorAlert() {
+      this.invalidFeedbackMessage = this.$options.i18n.defaultError;
     },
     onCancel() {
       this.track('click_cancel');

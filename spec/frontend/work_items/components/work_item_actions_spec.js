@@ -8,8 +8,6 @@ import {
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 
-import projectWorkItemTypesQueryResponse from 'test_fixtures/graphql/work_items/project_work_item_types.query.graphql.json';
-
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { stubComponent } from 'helpers/stub_component';
 
@@ -38,6 +36,7 @@ import convertWorkItemMutation from '~/work_items/graphql/work_item_convert.muta
 
 import {
   convertWorkItemMutationResponse,
+  projectWorkItemTypesQueryResponse,
   convertWorkItemMutationErrorResponse,
   updateWorkItemMutationResponse,
   updateWorkItemNotificationsMutationResponse,
@@ -192,16 +191,16 @@ describe('WorkItemActions component', () => {
         divider: true,
       },
       {
-        testId: TEST_ID_TOGGLE_ACTION,
-        text: '',
-      },
-      {
         testId: TEST_ID_LOCK_ACTION,
         text: 'Lock discussion',
       },
       {
         testId: TEST_ID_CONFIDENTIALITY_TOGGLE_ACTION,
         text: 'Turn on confidentiality',
+      },
+      {
+        testId: TEST_ID_TOGGLE_ACTION,
+        text: '',
       },
       {
         testId: TEST_ID_COPY_REFERENCE_ACTION,

@@ -81,7 +81,7 @@ export default {
         };
       },
       update(data) {
-        return data.workspace.workItem;
+        return data.workspace.workItems.nodes[0];
       },
       skip() {
         return !this.workItemIid;

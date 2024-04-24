@@ -386,6 +386,26 @@ RSpec.describe Repository, feature_category: :source_code_management do
       end
     end
 
+    context 'when Gitaly raises a CommandError error' do
+      let(:error_message) { 'Boom' }
+
+      before do
+        expect(Gitlab::Git::Commit).to receive(:where).and_raise(Gitlab::Git::CommandError, error_message)
+      end
+
+      it 're-raises an error' do
+        expect { repository.commits('master', limit: 60) }.to raise_error(Gitlab::Git::CommandError, error_message)
+      end
+
+      context 'when error contains "listing commits failed" message' do
+        let(:error_message) { 'listing commits failed' }
+
+        it 'returns an empty collection' do
+          expect(repository.commits('master', limit: 60).to_a).to eq([])
+        end
+      end
+    end
+
     context 'when ref is passed' do
       it 'returns every commit from the specified ref' do
         expect(repository.commits('master', limit: 60).size).to eq(37)
@@ -1577,6 +1597,27 @@ RSpec.describe Repository, feature_category: :source_code_management do
     end
   end
 
+  describe "#gitlab_ci_yml", :use_clean_rails_memory_store_caching do
+    let(:project) { create(:project, :repository) }
+
+    it 'returns valid file' do
+      files = [TestBlob.new('file'), TestBlob.new('.gitlab-ci.yml'), TestBlob.new('copying')]
+      expect(repository.tree).to receive(:blobs).and_return(files)
+
+      expect(repository.gitlab_ci_yml.path).to eq('.gitlab-ci.yml')
+    end
+
+    it 'returns nil if not exists' do
+      expect(repository.tree).to receive(:blobs).and_return([])
+      expect(repository.gitlab_ci_yml).to be_nil
+    end
+
+    it 'returns nil for empty repository' do
+      allow(repository).to receive(:root_ref).and_raise(Gitlab::Git::Repository::NoRepository)
+      expect(repository.gitlab_ci_yml).to be_nil
+    end
+  end
+
   describe "#jenkinsfile?" do
     let_it_be(:project) { create(:project, :repository) }
 
@@ -2474,6 +2515,7 @@ RSpec.describe Repository, feature_category: :source_code_management do
           :license_blob,
           :license_gitaly,
           :gitignore,
+          :gitlab_ci_yml,
           :branch_names,
           :tag_names,
           :branch_count,
@@ -2589,34 +2631,6 @@ RSpec.describe Repository, feature_category: :source_code_management do
       expect(repository).to receive(:repository_event).with(:create_repository)
 
       repository.after_create
-    end
-
-    context 'when repository is attached to a personal snippet' do
-      let(:repository) { create(:personal_snippet).repository }
-
-      it 'does not raise an error for onboarding considerations' do
-        expect { repository.after_create }.not_to raise_error
-      end
-    end
-
-    context 'when namespace is onboarded', :sidekiq_inline do
-      before do
-        ::Onboarding::Progress.onboard(project.namespace)
-      end
-
-      it 'records the onboarding progress' do
-        repository.after_create
-
-        expect(::Onboarding::Progress.completed?(project.namespace, :git_write)).to eq(true)
-      end
-    end
-
-    context 'when namespace is not onboarded', :sidekiq_inline do
-      it 'does not record the onboarding progress' do
-        repository.after_create
-
-        expect(::Onboarding::Progress.completed?(project.namespace, :git_write)).to eq(false)
-      end
     end
   end
 
@@ -3758,6 +3772,11 @@ RSpec.describe Repository, feature_category: :source_code_management do
         repository.change_head(branch)
       end
 
+      it 'copies the gitattributes' do
+        expect(repository).to receive(:copy_gitattributes).with(branch)
+        repository.change_head(branch)
+      end
+
       it 'reloads the default branch' do
         expect(repository.container).to receive(:reload_default_branch)
         repository.change_head(branch)
@@ -3937,7 +3956,7 @@ RSpec.describe Repository, feature_category: :source_code_management do
 
   describe '#object_pool' do
     let_it_be(:primary_project) { create(:project, :empty_repo) }
-    let_it_be(:forked_project) { create(:project, :fork_repository, forked_from_project: primary_project) }
+    let_it_be(:forked_project) { create(:project, :empty_repo) }
 
     let(:repository) { primary_project.repository }
 

@@ -13,6 +13,7 @@ class ApplicationSetting < MainClusterwide::ApplicationRecord
   ignore_column :web_ide_clientside_preview_enabled, remove_with: '15.11', remove_after: '2023-04-22'
   ignore_columns %i[instance_administration_project_id instance_administrators_group_id], remove_with: '16.2', remove_after: '2023-06-22'
   ignore_columns %i[repository_storages], remove_with: '16.8', remove_after: '2023-12-21'
+  ignore_column :instance_level_code_suggestions_enabled, remove_with: '17.0', remove_after: '2024-04-22' # See https://gitlab.com/gitlab-org/gitlab/-/issues/440636
 
   INSTANCE_REVIEW_MIN_USERS = 50
   GRAFANA_URL_ERROR_MESSAGE = 'Please check your Grafana URL setting in ' \
@@ -609,9 +610,6 @@ class ApplicationSetting < MainClusterwide::ApplicationRecord
     concurrent_bitbucket_import_jobs_limit: [:integer, { default: 100 }],
     concurrent_bitbucket_server_import_jobs_limit: [:integer, { default: 100 }]
 
-  jsonb_accessor :service_ping_settings,
-    gitlab_environment_toolkit_instance: [:boolean, { default: false }]
-
   validates :rate_limits, json_schema: { filename: "application_setting_rate_limits" }
 
   validates :search_rate_limit_allowlist,
@@ -768,8 +766,6 @@ class ApplicationSetting < MainClusterwide::ApplicationRecord
   validates :gitlab_dedicated_instance,
     allow_nil: false,
     inclusion: { in: [true, false], message: N_('must be a boolean value') }
-
-  validates :service_ping_settings, json_schema: { filename: 'application_setting_service_ping_settings' }
 
   validates :math_rendering_limits_enabled,
     inclusion: { in: [true, false], message: N_('must be a boolean value') }
