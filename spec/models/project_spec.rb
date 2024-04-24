@@ -668,6 +668,40 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         end
       end
     end
+
+    describe '#set_organization' do
+      context 'when `organization_id` is not set' do
+        let(:project) { build(:project) }
+        let(:organization) { build_stubbed(:organization) }
+
+        before do
+          allow(project).to receive_message_chain(:root_namespace, :organization_id).and_return(organization.id)
+        end
+
+        it 'sets the organization to the root namespace organization' do
+          expect { project.valid? }.to change(project, :organization_id).from(nil).to(organization.id)
+        end
+
+        context 'when namespace is not present' do
+          before do
+            allow(project).to receive(:namespace).and_return(nil)
+          end
+
+          it 'does not set the organization' do
+            expect { project.valid? }.not_to change(project, :organization_id)
+          end
+        end
+      end
+
+      context 'when `organization_id` is already set' do
+        let(:organization) { build_stubbed(:organization) }
+        let(:project) { build(:project, organization: organization) }
+
+        it 'does not change the `organization_id`' do
+          expect { project.valid? }.not_to change(project, :organization_id)
+        end
+      end
+    end
   end
 
   describe 'validation' do
