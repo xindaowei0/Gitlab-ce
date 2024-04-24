@@ -14,7 +14,7 @@
 = render 'projects/last_push'
 
 - if Feature.enabled?(:vue_merge_request_list, @project)
-  .js-merge-request-list-root{ data: project_merge_requests_list_data(@project, current_user) }
+  .js-merge-request-list-root{ data: project_merge_requests_list_data(@project, current_user).merge(project_merge_requests_list_more_actions_data(@project, current_user)) }
 - else
   - if @project.merge_requests.exists?
     .top-area

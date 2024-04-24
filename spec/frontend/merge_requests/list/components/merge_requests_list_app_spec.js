@@ -1,6 +1,6 @@
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
-import { shallowMount } from '@vue/test-utils';
+import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { getCountsQueryResponse, getQueryResponse } from 'jest/merge_requests/list/mock_data';
@@ -19,19 +19,23 @@ Vue.use(VueApollo);
 let wrapper;
 
 const findIssuableList = () => wrapper.findComponent(IssuableList);
+const findNewMrButton = () => wrapper.findByTestId('new-merge-request-button');
+const findBulkEditButton = () => wrapper.findByTestId('show-bulk-edit-sidebar-button');
 
 function createComponent({ provide = {} } = {}) {
   const apolloProvider = createMockApollo([
     [getMergeRequestsCountQuery, jest.fn().mockResolvedValue(getCountsQueryResponse)],
     [getMergeRequestsQuery, jest.fn().mockResolvedValue(getQueryResponse)],
   ]);
-  wrapper = shallowMount(MergeRequestsListApp, {
+  wrapper = shallowMountExtended(MergeRequestsListApp, {
     provide: {
       fullPath: 'gitlab-org/gitlab',
       hasAnyMergeRequests: true,
       initialSort: '',
       isPublicVisibilityRestricted: false,
       isSignedIn: true,
+      canBulkUpdate: false,
+      newMergeRequestPath: '',
       ...provide,
     },
     apolloProvider,
@@ -45,6 +49,18 @@ describe('Merge requests list app', () => {
     await waitForPromises();
 
     expect(findIssuableList().exists()).toBe(false);
+  });
+
+  it('shows "New merge request" button', () => {
+    createComponent({ provide: { newMergeRequestPath: '/new-mr-path' } });
+
+    expect(findNewMrButton().exists()).toBe(true);
+  });
+
+  it('shows "Bulk edit" button', () => {
+    createComponent({ provide: { canBulkUpdate: true } });
+
+    expect(findBulkEditButton().exists()).toBe(true);
   });
 
   it('renders issuable list', async () => {

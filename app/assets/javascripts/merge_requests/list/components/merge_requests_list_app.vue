@@ -1,4 +1,5 @@
 <script>
+import { GlButton } from '@gitlab/ui';
 import { isEmpty } from 'lodash';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { STATUS_ALL, STATUS_CLOSED, STATUS_OPEN, STATUS_MERGED } from '~/issues/constants';
@@ -9,6 +10,7 @@ import { getParameterByName } from '~/lib/utils/url_utility';
 import { TYPENAME_USER } from '~/graphql_shared/constants';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
 import IssuableList from '~/vue_shared/issuable/list/components/issuable_list_root.vue';
+import issuableEventHub from '~/issues/list/eventhub';
 import { DEFAULT_PAGE_SIZE, mergeRequestListTabs } from '~/vue_shared/issuable/list/constants';
 import {
   OPERATORS_IS,
@@ -39,6 +41,7 @@ import { i18n } from '../constants';
 import getMergeRequestsQuery from '../queries/get_merge_requests.query.graphql';
 import getMergeRequestsCountsQuery from '../queries/get_merge_requests_counts.query.graphql';
 import MergeRequestStatistics from './merge_request_statistics.vue';
+import MergeRequestMoreActionsDropdown from './more_actions_dropdown.vue';
 
 const UserToken = () => import('~/vue_shared/components/filtered_search_bar/tokens/user_token.vue');
 
@@ -46,9 +49,11 @@ export default {
   i18n,
   mergeRequestListTabs,
   components: {
+    GlButton,
     IssuableList,
     CiIcon,
     MergeRequestStatistics,
+    MergeRequestMoreActionsDropdown,
   },
   inject: [
     'fullPath',
@@ -56,6 +61,8 @@ export default {
     'initialSort',
     'isPublicVisibilityRestricted',
     'isSignedIn',
+    'canBulkUpdate',
+    'newMergeRequestPath',
   ],
   data() {
     return {
@@ -68,6 +75,7 @@ export default {
       sortKey: CREATED_DESC,
       state: STATUS_OPEN,
       pageSize: DEFAULT_PAGE_SIZE,
+      showBulkEditSidebar: false,
     };
   },
   apollo: {
@@ -216,6 +224,12 @@ export default {
       );
     },
   },
+  mounted() {
+    issuableEventHub.$on('issuables:toggleBulkEdit', this.toggleBulkEditSidebar);
+  },
+  beforeDestroy() {
+    issuableEventHub.$off('issuables:toggleBulkEdit', this.toggleBulkEditSidebar);
+  },
   created() {
     this.updateData(this.initialSort);
   },
@@ -308,6 +322,9 @@ export default {
       this.sortKey = deriveSortKey({ sort, state });
       this.state = state || STATUS_OPEN;
     },
+    toggleBulkEditSidebar(showBulkEditSidebar) {
+      this.showBulkEditSidebar = showBulkEditSidebar;
+    },
   },
 };
 </script>
@@ -316,6 +333,7 @@ export default {
   <issuable-list
     v-if="hasAnyMergeRequests"
     :namespace="fullPath"
+    :show-bulk-edit-sidebar="showBulkEditSidebar"
     recent-searches-storage-key="merge_requests"
     :search-tokens="searchTokens"
     :initial-filter-value="filterTokens"
@@ -339,6 +357,30 @@ export default {
     @sort="handleSort"
     @filter="handleFilter"
   >
+    <template #nav-actions>
+      <div class="gl-display-flex gl-gap-3">
+        <gl-button
+          v-if="canBulkUpdate"
+          data-testid="show-bulk-edit-sidebar-button"
+          @click="toggleBulkEditSidebar(!showBulkEditSidebar)"
+        >
+          {{ $options.i18n.bulkEdit }}
+        </gl-button>
+
+        <gl-button
+          v-if="newMergeRequestPath"
+          variant="confirm"
+          :href="newMergeRequestPath"
+          data-testid="new-merge-request-button"
+          data-event-tracking="click_new_merge_request_list"
+        >
+          {{ $options.i18n.newMr }}
+        </gl-button>
+
+        <merge-request-more-actions-dropdown />
+      </div>
+    </template>
+
     <template #status="{ issuable = {} }">
       {{ getStatus(issuable) }}
     </template>

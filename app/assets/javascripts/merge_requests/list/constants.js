@@ -7,4 +7,6 @@ export const i18n = {
   errorFetchingMergeRequests: __('An error occurred while loading merge requests'),
   upvotes: __('Upvotes'),
   downvots: __('Downvotes'),
+  bulkEdit: __('Bulk edit'),
+  newMr: __('New merge request'),
 };
