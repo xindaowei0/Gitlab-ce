@@ -179,8 +179,6 @@
   - 1
 - - ci_unlock_pipelines_in_queue
   - 1
-- - ci_update_approval_rules_for_related_mrs
-  - 1
 - - ci_update_build_names
   - 1
 - - ci_upstream_projects_subscriptions_cleanup
@@ -421,8 +419,6 @@
   - 1
 - - invalid_gpg_signature_update
   - 2
-- - issuable_create_reminder
-  - 1
 - - issuable_export_csv
   - 1
 - - issuable_label_links_destroy

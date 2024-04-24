@@ -1331,10 +1331,10 @@
   resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.97.0.tgz#d6ffbfdf1a7b78fa35bc9ebec0b3d34376ccee58"
   integrity sha512-Bt/3k+mHY3Qi+2xjl7tTkhfBMiG8XeE0dTrR+/e6QITYqc7/L/QUFey1iym0cfv1y+iddcUZKDCfgdFyCRnEhg==
 
-"@gitlab/ui@78.16.0":
-  version "78.16.0"
-  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-78.16.0.tgz#62cf8ba474d3a9b306e6b994c61d26e9f47bf7ad"
-  integrity sha512-SzzKwJei4/Ph84O72YFmbvmGwhDaitHAElLZzspBAfR20S7pXgZF1inXSLDI69yL4H/xtRSvdudDOUn47n/mkg==
+"@gitlab/ui@78.15.0":
+  version "78.15.0"
+  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-78.15.0.tgz#80350f62c52c6909532ac3c2ca914453ba6b2e3c"
+  integrity sha512-oo5L/8B/FiSEa+PRXQYA8rRQJche45ZhMZElwBeQUEDWsc3yuMm4+MaPEHIqZMeNVCv16GpAxMVlYaaoAUVscQ==
   dependencies:
     "@floating-ui/dom" "1.4.3"
     bootstrap-vue "2.23.1"
@@ -1345,6 +1345,11 @@
     marked-bidi "^1.0.8"
     portal-vue "^2.1.6"
     vue-runtime-helpers "^1.1.2"
+
+"@gitlab/visual-review-tools@1.7.3":
+  version "1.7.3"
+  resolved "https://registry.yarnpkg.com/@gitlab/visual-review-tools/-/visual-review-tools-1.7.3.tgz#9ea641146436da388ffbad25d7f2abe0df52c235"
+  integrity sha512-NMV++7Ew1FSBDN1xiZaauU9tfeSfgDHcOLpn+8bGpP+O5orUPm2Eu66R5eC5gkjBPaXosNAxNWtriee+aFk4+g==
 
 "@gitlab/web-ide@^0.0.1-dev-20240416022245":
   version "0.0.1-dev-20240416022245"
