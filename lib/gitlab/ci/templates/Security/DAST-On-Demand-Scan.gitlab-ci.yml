@@ -26,7 +26,7 @@ dast:
     GIT_STRATEGY: none
   allow_failure: true
   script:
-    - /analyze
+    - if [[ -f "/analyze" ]]; then /analyze; else /browserker/analyzer run; fi
   artifacts:
     reports:
       dast: gl-dast-report.json
