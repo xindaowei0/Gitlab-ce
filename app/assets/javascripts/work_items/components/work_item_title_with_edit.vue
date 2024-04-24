@@ -9,6 +9,7 @@ export default {
   },
   i18n: {
     titleLabel: __('Title (required)'),
+    requiredFieldFeedback: __('A title is required'),
   },
   props: {
     title: {
@@ -20,15 +21,27 @@ export default {
       required: false,
       default: false,
     },
+    isValid: {
+      type: Boolean,
+      required: false,
+      default: true,
+    },
   },
 };
 </script>
 
 <template>
-  <gl-form-group v-if="isEditing" :label="$options.i18n.titleLabel" label-for="work-item-title">
+  <gl-form-group
+    v-if="isEditing"
+    :label="$options.i18n.titleLabel"
+    label-for="work-item-title"
+    :invalid-feedback="$options.i18n.requiredFieldFeedback"
+    :state="isValid"
+  >
     <gl-form-input
       class="gl-w-full"
       :value="title"
+      :state="isValid"
       data-testid="work-item-title-with-edit"
       @keydown.meta.enter="$emit('updateWorkItem')"
       @keydown.ctrl.enter="$emit('updateWorkItem')"

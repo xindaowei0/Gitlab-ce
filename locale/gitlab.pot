@@ -55926,6 +55926,15 @@ msgstr ""
 msgid "UserList|created %{timeago}"
 msgstr ""
 
+msgid "UserMapping|Awaiting reassignment"
+msgstr ""
+
+msgid "UserMapping|Placeholders"
+msgstr ""
+
+msgid "UserMapping|Reassigned"
+msgstr ""
+
 msgid "UserProfile|%{count} %{file}"
 msgstr ""
 
@@ -58154,6 +58163,9 @@ msgstr ""
 msgid "WorkItem|%{usersLength} assignees"
 msgstr ""
 
+msgid "WorkItem|%{workItemType} created"
+msgstr ""
+
 msgid "WorkItem|%{workItemType} deleted"
 msgstr ""
 
@@ -58586,6 +58598,9 @@ msgid "WorkItem|The current task"
 msgstr ""
 
 msgid "WorkItem|This %{workItemType} is confidential and should only be visible to team members with at least Reporter access"
+msgstr ""
+
+msgid "WorkItem|This %{workItemType} is confidential and should only be visible to users having at least Reporter access."
 msgstr ""
 
 msgid "WorkItem|This %{workItemType} is currently blocked by the following items:"

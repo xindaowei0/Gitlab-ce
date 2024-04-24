@@ -58,6 +58,7 @@ describe('WorkItemDescription', () => {
     workItemIid = '1',
     disableInlineEditing = false,
     editMode = false,
+    showButtonsBelowField,
   } = {}) => {
     workItemResponseHandler = jest.fn().mockResolvedValue(workItemResponse);
     groupWorkItemResponseHandler = jest
@@ -77,6 +78,7 @@ describe('WorkItemDescription', () => {
         workItemIid,
         disableInlineEditing,
         editMode,
+        showButtonsBelowField,
       },
       provide: {
         isGroup,
@@ -257,6 +259,17 @@ describe('WorkItemDescription', () => {
 
       expect(findCancelButton().attributes('type')).toBe('reset');
       expect(findSubmitButton().attributes('type')).toBe('submit');
+    });
+
+    // hide buttosn when showButtonsBelowField false
+    it('hides buttons when showButtonsBelowField is false', async () => {
+      await createComponent({
+        isEditing: true,
+        showButtonsBelowField: false,
+      });
+
+      expect(findCancelButton().exists()).toBe(false);
+      expect(findSubmitButton().exists()).toBe(false);
     });
   });
 
