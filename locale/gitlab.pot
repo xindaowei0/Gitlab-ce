@@ -36247,6 +36247,9 @@ msgstr ""
 msgid "PackageRegistry|Built by pipeline %{link} triggered %{datetime} by %{author}"
 msgstr ""
 
+msgid "PackageRegistry|By default GitLab NuGet package service will validate the %{code_open}projectUrl%{code_close}, %{code_open}iconUrl%{code_close} and %{code_open}licenseUrl%{code_close} in the package metadata. In the environment with restricted network access or air-gapped it will block the Nuget package upload as those could not be resolved. Check the option below to skip the validation."
+msgstr ""
+
 msgid "PackageRegistry|Composer"
 msgstr ""
 
@@ -36552,6 +36555,9 @@ msgstr ""
 msgid "PackageRegistry|Pip Command"
 msgstr ""
 
+msgid "PackageRegistry|Please consider manually validating these URLs to prevent malicious packages from being uploaded to GitLab Nuget package registry. Enabling and disabling this option can lead to invalid records in the Package Registry that cannot be updated."
+msgstr ""
+
 msgid "PackageRegistry|Project-level"
 msgstr ""
 
@@ -36619,6 +36625,9 @@ msgid "PackageRegistry|Show PyPi commands"
 msgstr ""
 
 msgid "PackageRegistry|Show Yarn commands"
+msgstr ""
+
+msgid "PackageRegistry|Skip NuGet package metadata url validations"
 msgstr ""
 
 msgid "PackageRegistry|Some of the selected package formats allow request forwarding. Deleting a package while request forwarding is enabled for the project can pose a security risk. Do you want to proceed with deleting the selected packages? %{docLinkStart}What are the risks?%{docLinkEnd}"
@@ -61016,6 +61025,9 @@ msgid "is already present in ancestors"
 msgstr ""
 
 msgid "is an invalid IP address range"
+msgstr ""
+
+msgid "is an invalid URL"
 msgstr ""
 
 msgid "is blocked by"
