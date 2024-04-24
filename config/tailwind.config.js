@@ -111,6 +111,13 @@ module.exports = {
         md: '0 2px 8px var(--t-gray-a-16, #1f1e2429), 0 0 2px var(--t-gray-a-16, #1f1e2429)',
         lg: '0 4px 12px var(--t-gray-a-16, #1f1e2429), 0 0 4px var(--t-gray-a-16, #1f1e2429)',
       },
+      zIndex: {
+        1: '1',
+        2: '2',
+        3: '3',
+        200: '200',
+        9999: '9999',
+      },
     },
   },
   plugins: [
