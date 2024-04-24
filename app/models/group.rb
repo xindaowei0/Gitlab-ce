@@ -985,6 +985,10 @@ class Group < Namespace
   end
   strong_memoize_attr :group_readme
 
+  def pages_deployments
+    projects.flat_map(&:pages_deployments)
+  end
+
   private
 
   def feature_flag_enabled_for_self_or_ancestor?(feature_flag, type: :development)

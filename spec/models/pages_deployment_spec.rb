@@ -180,4 +180,45 @@ RSpec.describe PagesDeployment, feature_category: :pages do
       expect(described_class.older_than(deployment.id)).to eq(old_deployments)
     end
   end
+
+  describe '.sort_by_attribute' do
+    let_it_be(:deployments) do
+      [
+        # created last, updated second
+        create(:pages_deployment, created_at: Time.current - 3.hours, updated_at: Time.current - 2.hours),
+        # created second, updated first
+        create(:pages_deployment, created_at: Time.current - 4.hours, updated_at: Time.current - 3.hours),
+        # created first, updated last
+        create(:pages_deployment, created_at: Time.current - 5.hours, updated_at: Time.current - 1.hour)
+      ]
+    end
+
+    describe 'by created date' do
+      it 'sorts by created date, ascending' do
+        expect(
+          described_class.sort_by_attribute('created_asc')
+        ).to eq([deployments[2], deployments[1], deployments[0]])
+      end
+
+      it 'sorts by created date, descending' do
+        expect(
+          described_class.sort_by_attribute('created_desc')
+        ).to eq([deployments[0], deployments[1], deployments[2]])
+      end
+    end
+
+    describe 'by updated date' do
+      it 'sorts by updated date, ascending' do
+        expect(
+          described_class.sort_by_attribute('updated_asc')
+        ).to eq([deployments[1], deployments[0], deployments[2]])
+      end
+
+      it 'sorts by updated date, descending' do
+        expect(
+          described_class.sort_by_attribute('updated_desc')
+        ).to eq([deployments[2], deployments[0], deployments[1]])
+      end
+    end
+  end
 end

@@ -31,5 +31,9 @@ module Namespaces
     def owners
       Array.wrap(owner)
     end
+
+    def pages_deployments
+      projects.flat_map(&:pages_deployments)
+    end
   end
 end
