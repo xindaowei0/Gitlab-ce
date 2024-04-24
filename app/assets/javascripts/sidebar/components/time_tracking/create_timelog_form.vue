@@ -104,9 +104,7 @@ export default {
           variables: {
             input: {
               timeSpent: this.timeSpent,
-              spentAt: this.spentAt
-                ? formatDate(this.spentAt, 'isoDateTime')
-                : formatDate(Date.now(), 'isoDateTime'),
+              spentAt: this.spentAt ? formatDate(this.spentAt, 'isoDateTime') : null,
               summary: this.summary,
               issuableId: this.getIssuableId(),
             },

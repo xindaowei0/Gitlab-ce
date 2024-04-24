@@ -181,6 +181,28 @@ describe('Create Timelog Form', () => {
         });
       },
     );
+
+    it('calls the mutation passing spent_at as null when not provided', async () => {
+      const timeSpent = '2d';
+      const summary = 'Example';
+
+      mountComponent({ providedProps: { TYPENAME_ISSUE } });
+      await findGlFormInput().vm.$emit('input', timeSpent);
+      await findGlFormTextarea().vm.$emit('input', summary);
+
+      submitForm();
+
+      await waitForPromises();
+
+      expect(rejectedMutationMock).toHaveBeenCalledWith({
+        input: {
+          timeSpent,
+          spentAt: null,
+          summary,
+          issuableId: convertToGraphQLId(TYPENAME_ISSUE, '1'),
+        },
+      });
+    });
   });
 
   describe('alert', () => {

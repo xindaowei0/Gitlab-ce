@@ -12,8 +12,8 @@ module Mutations
 
       argument :spent_at,
                Types::TimeType,
-               required: true,
-               description: 'When the time was spent.'
+               required: false,
+               description: 'Timestamp of when the time was spent.'
 
       argument :summary,
                GraphQL::Types::String,
@@ -34,6 +34,8 @@ module Mutations
         end
 
         issuable = authorized_find!(id: issuable_id)
+
+        spent_at = DateTime.current if spent_at.nil?
 
         result = ::Timelogs::CreateService.new(
           issuable, parsed_time_spent, spent_at, summary, current_user
