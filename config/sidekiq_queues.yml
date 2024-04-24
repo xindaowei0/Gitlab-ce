@@ -179,6 +179,8 @@
   - 1
 - - ci_unlock_pipelines_in_queue
   - 1
+- - ci_update_approval_rules_for_related_mrs
+  - 1
 - - ci_update_build_names
   - 1
 - - ci_upstream_projects_subscriptions_cleanup
@@ -378,6 +380,8 @@
 - - groups_enterprise_users_disassociate
   - 1
 - - groups_export_memberships
+  - 1
+- - groups_reset_seat_callouts
   - 1
 - - groups_schedule_bulk_repository_shard_moves
   - 1
