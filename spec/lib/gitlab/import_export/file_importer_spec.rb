@@ -35,7 +35,61 @@ RSpec.describe Gitlab::ImportExport::FileImporter, feature_category: :importers 
     FileUtils.rm_rf(storage_path)
   end
 
-  context 'normal run' do
+  context 'when tmpdir is provided' do
+    include AfterNextHelpers
+
+    subject(:perform_import) do
+      described_class.import(
+        importable: build(:project, import_export_upload: import_export_upload),
+        archive_file: archive_file,
+        shared: shared,
+        tmpdir: tmpdir
+      )
+    end
+
+    let(:archive_file) { nil }
+    let(:import_export_upload) { build(:import_export_upload) }
+    let(:tmpdir) { Dir.mktmpdir }
+
+    context 'and the archive file is not provided' do
+      it 'copies the archive to the provided temp dir' do
+        expected_destination_regex = %r{\A#{tmpdir}/[\w\-]+_export\.tar\.gz\z}
+
+        expect_next(described_class)
+          .to receive(:download_or_copy_upload)
+          .with(
+            import_export_upload.import_file,
+            a_string_matching(expected_destination_regex),
+            kind_of(Hash)
+          )
+
+        perform_import
+      end
+    end
+
+    context 'and the archive is provided' do
+      let(:archive_file) { File.join(Dir.tmpdir, 'file_importer_spec.gz') }
+
+      before do
+        Zlib::GzipWriter.open(archive_file) do |gz|
+          gz.write('fake tarball contents')
+        end
+      end
+
+      it 'extracts the archive to the provided tmp dir' do
+        expect_next_instance_of(described_class) do |instance|
+          expect(instance).to receive(:untar_zxf).with(
+            archive: archive_file,
+            dir: tmpdir
+          )
+        end
+
+        perform_import
+      end
+    end
+  end
+
+  context 'as normal run' do
     before do
       described_class.import(importable: build(:project), archive_file: '', shared: shared)
     end
@@ -65,7 +119,7 @@ RSpec.describe Gitlab::ImportExport::FileImporter, feature_category: :importers 
     end
 
     it 'does not change a valid file permissions' do
-      expect(file_permissions(valid_file)).not_to eq(0000)
+      expect(file_permissions(valid_file)).not_to eq(0o0000)
     end
 
     it 'creates the file in the right subfolder' do
@@ -77,7 +131,7 @@ RSpec.describe Gitlab::ImportExport::FileImporter, feature_category: :importers 
 
       it 'downloads the file from a remote object storage' do
         import_export_upload = build(:import_export_upload)
-        project = build( :project, import_export_upload: import_export_upload)
+        project = build(:project, import_export_upload: import_export_upload)
 
         expect_next(described_class)
           .to receive(:download_or_copy_upload)
@@ -97,7 +151,7 @@ RSpec.describe Gitlab::ImportExport::FileImporter, feature_category: :importers 
       it 'downloads the file from a remote object storage' do
         file_url = 'https://remote.url/file'
         import_export_upload = build(:import_export_upload, remote_import_url: file_url)
-        project = build( :project, import_export_upload: import_export_upload)
+        project = build(:project, import_export_upload: import_export_upload)
 
         expect_next(described_class)
           .to receive(:download)
@@ -112,7 +166,7 @@ RSpec.describe Gitlab::ImportExport::FileImporter, feature_category: :importers 
     end
   end
 
-  context 'error' do
+  context 'when an error occurs' do
     subject(:import) { described_class.import(importable: build(:project), archive_file: '', shared: shared) }
 
     before do
@@ -187,7 +241,7 @@ RSpec.describe Gitlab::ImportExport::FileImporter, feature_category: :importers 
     let(:shared) { Gitlab::ImportExport::Shared.new(project) }
     let(:filepath) { File.join(Dir.tmpdir, 'file_importer_spec.gz') }
 
-    subject { described_class.new(importable: project, archive_file: filepath, shared: shared) }
+    subject(:file_importer) { described_class.new(importable: project, archive_file: filepath, shared: shared) }
 
     before do
       Zlib::GzipWriter.open(filepath) do |gz|
@@ -197,7 +251,7 @@ RSpec.describe Gitlab::ImportExport::FileImporter, feature_category: :importers 
     end
 
     it 'returns false and sets an error on shared' do
-      result = subject.import
+      result = file_importer.import
 
       expect(result).to eq(false)
       expect(shared.errors.join).to eq('Decompressed archive size validation failed.')
@@ -212,6 +266,6 @@ RSpec.describe Gitlab::ImportExport::FileImporter, feature_category: :importers 
     FileUtils.ln_s(valid_file, hidden_symlink_file)
     FileUtils.ln_s(valid_file, evil_symlink_file)
     FileUtils.ln_s(valid_file, custom_mode_symlink_file)
-    FileUtils.chmod_R(0000, custom_mode_symlink_file)
+    FileUtils.chmod_R(0o0000, custom_mode_symlink_file)
   end
 end
