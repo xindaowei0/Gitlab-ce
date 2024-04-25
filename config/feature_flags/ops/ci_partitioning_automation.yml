@@ -1,0 +1,9 @@
+---
+name: ci_partitioning_automation
+feature_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/454976
+introduced_by_url:
+rollout_issue_url:
+milestone: '17.0'
+group: group::pipeline execution
+type: ops
+default_enabled: false
