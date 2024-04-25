@@ -96,7 +96,6 @@ class MergeRequest < ApplicationRecord
 
   has_many :merge_requests_closing_issues,
     class_name: 'MergeRequestsClosingIssues',
-    inverse_of: :merge_request,
     dependent: :delete_all # rubocop:disable Cop/ActiveRecordDependent
   has_many :merge_requests_closing_issues_closes_work_item,
     -> { closes_work_item },
@@ -461,11 +460,12 @@ class MergeRequest < ApplicationRecord
     where(reviewers_subquery.exists.not)
   end
 
-  scope :review_requested_to, ->(user, state = nil) do
-    scope = reviewers_subquery.where(Arel::Table.new("#{to_ability_name}_reviewers")[:user_id].eq(user.id))
-    scope = scope.where(Arel::Table.new("#{to_ability_name}_reviewers")[:state].eq(MergeRequestReviewer.states[state])) if state
-
-    where(scope.exists)
+  scope :review_requested_to, ->(user) do
+    where(
+      reviewers_subquery
+        .where(Arel::Table.new("#{to_ability_name}_reviewers")[:user_id].eq(user.id))
+        .exists
+    )
   end
 
   scope :no_review_requested_to, ->(user) do
@@ -474,14 +474,6 @@ class MergeRequest < ApplicationRecord
         .where(Arel::Table.new("#{to_ability_name}_reviewers")[:user_id].eq(user.id))
         .exists
         .not
-    )
-  end
-
-  scope :review_state, ->(state) do
-    where(
-      reviewers_subquery
-        .where(Arel::Table.new("#{to_ability_name}_reviewers")[:state].eq(MergeRequestReviewer.states[state]))
-        .exists
     )
   end
 
@@ -1538,9 +1530,11 @@ class MergeRequest < ApplicationRecord
   end
 
   def default_squash_commit_message(user: nil)
-    squash_commit_message = ::Gitlab::MergeRequests::MessageGenerator.new(merge_request: self, current_user: user).squash_commit_message.presence
+    if self.target_project.squash_commit_template.present?
+      return ::Gitlab::MergeRequests::MessageGenerator.new(merge_request: self, current_user: user).squash_commit_message
+    end
 
-    squash_commit_message || title
+    title
   end
 
   # Returns the oldest multi-line commit
@@ -2156,12 +2150,8 @@ class MergeRequest < ApplicationRecord
     merge_request_reviewers.where(user_id: user_ids)
   end
 
-  def create_requested_changes(user)
-    # Overridden in EE
-  end
-
-  def destroy_requested_changes(user)
-    # Overridden in EE
+  def has_changes_requested?
+    merge_request_reviewers.exists?(state: :requested_changes)
   end
 
   def batch_update_reviewer_state(user_ids, state)

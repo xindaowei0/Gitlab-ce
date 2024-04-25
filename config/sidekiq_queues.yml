@@ -179,8 +179,6 @@
   - 1
 - - ci_unlock_pipelines_in_queue
   - 1
-- - ci_update_approval_rules_for_related_mrs
-  - 1
 - - ci_update_build_names
   - 1
 - - ci_upstream_projects_subscriptions_cleanup
@@ -230,6 +228,12 @@
 - - compliance_management_update_default_framework
   - 1
 - - compliance_management_violation_export_mailer
+  - 1
+- - container_registry_migration_enqueuer
+  - 1
+- - container_registry_migration_guard
+  - 1
+- - container_registry_migration_observer
   - 1
 - - container_repository
   - 1
@@ -415,8 +419,6 @@
   - 1
 - - invalid_gpg_signature_update
   - 2
-- - issuable_create_reminder
-  - 1
 - - issuable_export_csv
   - 1
 - - issuable_label_links_destroy

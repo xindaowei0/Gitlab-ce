@@ -12,7 +12,7 @@ module Gitlab
           end
 
           def action_title
-            'Run all manual'
+            'Play all manual'
           end
 
           def action_path
@@ -26,7 +26,7 @@ module Gitlab
           end
 
           def action_button_title
-            _('Run all manual')
+            _('Play all manual')
           end
 
           def self.matches?(stage, user)

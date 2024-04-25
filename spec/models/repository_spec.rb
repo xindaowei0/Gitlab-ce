@@ -2590,34 +2590,6 @@ RSpec.describe Repository, feature_category: :source_code_management do
 
       repository.after_create
     end
-
-    context 'when repository is attached to a personal snippet' do
-      let(:repository) { create(:personal_snippet).repository }
-
-      it 'does not raise an error for onboarding considerations' do
-        expect { repository.after_create }.not_to raise_error
-      end
-    end
-
-    context 'when namespace is onboarded', :sidekiq_inline do
-      before do
-        ::Onboarding::Progress.onboard(project.namespace)
-      end
-
-      it 'records the onboarding progress' do
-        repository.after_create
-
-        expect(::Onboarding::Progress.completed?(project.namespace, :git_write)).to eq(true)
-      end
-    end
-
-    context 'when namespace is not onboarded', :sidekiq_inline do
-      it 'does not record the onboarding progress' do
-        repository.after_create
-
-        expect(::Onboarding::Progress.completed?(project.namespace, :git_write)).to eq(false)
-      end
-    end
   end
 
   describe '#expire_status_cache' do
@@ -3937,7 +3909,7 @@ RSpec.describe Repository, feature_category: :source_code_management do
 
   describe '#object_pool' do
     let_it_be(:primary_project) { create(:project, :empty_repo) }
-    let_it_be(:forked_project) { create(:project, :fork_repository, forked_from_project: primary_project) }
+    let_it_be(:forked_project) { create(:project, :empty_repo) }
 
     let(:repository) { primary_project.repository }
 
@@ -4175,30 +4147,6 @@ RSpec.describe Repository, feature_category: :source_code_management do
       let(:attrs) { [] }
 
       it { expect { file_attributes }.to raise_error(ArgumentError) }
-    end
-  end
-
-  describe '#commit_files' do
-    let(:project) { create(:project, :empty_repo) }
-
-    it 'calls UserCommitFiles RPC' do
-      expect_next_instance_of(Gitlab::GitalyClient::OperationService) do |client|
-        expect(client).to receive(:user_commit_files).with(
-          user, 'extra-branch', 'commit message', [],
-          'author email', 'author name', nil, nil, true, nil, false
-        )
-      end
-
-      repository.commit_files(
-        user,
-        branch_name: 'extra-branch',
-        message: 'commit message',
-        author_name: 'author name',
-        author_email: 'author email',
-        actions: [],
-        force: true,
-        sign: false
-      )
     end
   end
 end

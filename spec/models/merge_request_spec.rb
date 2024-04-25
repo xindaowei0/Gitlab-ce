@@ -152,10 +152,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
 
     let_it_be(:merge_request4) { create(:merge_request, :prepared, :draft_merge_request) }
 
-    before_all do
-      merge_request1.merge_request_reviewers.update_all(state: :requested_changes)
-    end
-
     describe '.preload_target_project_with_namespace' do
       subject(:mr) { described_class.preload_target_project_with_namespace.first }
 
@@ -178,28 +174,8 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
     end
 
     describe '.review_requested_to' do
-      let(:state) { nil }
-
-      subject(:merge_requests) { described_class.review_requested_to(user1, state) }
-
       it 'returns MRs that the user has been requested to review' do
-        expect(merge_requests).to eq([merge_request1])
-      end
-
-      context 'when state is requested_changes' do
-        let(:state) { 'requested_changes' }
-
-        it 'returns MRs that the user has been requested to review and has the passed state' do
-          expect(merge_requests).to eq([merge_request1])
-        end
-      end
-
-      context 'when state is approved' do
-        let(:state) { 'approved' }
-
-        it 'returns MRs that the user has been requested to review and has the passed state' do
-          expect(merge_requests).to eq([])
-        end
+        expect(described_class.review_requested_to(user1)).to eq([merge_request1])
       end
     end
 
@@ -207,12 +183,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       it 'returns MRs that the user has not been requested to review' do
         expect(described_class.no_review_requested_to(user1))
           .to eq([merge_request2, merge_request3, merge_request4])
-      end
-    end
-
-    describe '.review_state' do
-      it 'returns MRs that have a reviewer with the passed state' do
-        expect(described_class.review_state(:requested_changes)).to eq([merge_request1])
       end
     end
 
@@ -417,26 +387,20 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
   end
 
   describe '#default_squash_commit_message' do
-    let(:default_squash_commit_message) { subject.default_squash_commit_message }
+    let(:project) { subject.project }
+    let(:is_multiline) { -> (c) { c.description.present? } }
+    let(:multiline_commits) { subject.commits.select(&is_multiline) }
+    let(:singleline_commits) { subject.commits.reject(&is_multiline) }
 
     it 'returns the merge request title' do
-      expect(default_squash_commit_message).to eq(subject.title)
+      expect(subject.default_squash_commit_message).to eq(subject.title)
     end
 
     it 'uses template from target project' do
       subject.target_project.squash_commit_template = 'Squashed branch %{source_branch} into %{target_branch}'
 
-      expect(default_squash_commit_message).to eq('Squashed branch master into feature')
-    end
-
-    context 'when squash commit message is empty after placeholders replacement' do
-      before do
-        subject.target_project.squash_commit_template = '%{approved_by}'
-      end
-
-      it 'returns the merge request title' do
-        expect(default_squash_commit_message).to eq(subject.title)
-      end
+      expect(subject.default_squash_commit_message)
+        .to eq('Squashed branch master into feature')
     end
   end
 
@@ -6452,6 +6416,22 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       end
 
       it { is_expected.to eq(second_to_last_merge_request_diff) }
+    end
+  end
+
+  describe '#has_changes_requested?' do
+    let_it_be(:merge_request) { create(:merge_request, reviewers: [create(:user)]) }
+
+    context 'reviews have requested changed' do
+      before_all do
+        merge_request.merge_request_reviewers.first.update!(state: :requested_changes)
+      end
+
+      it { expect(merge_request.has_changes_requested?).to be_truthy }
+    end
+
+    context 'reviews have not requested changed' do
+      it { expect(merge_request.has_changes_requested?).to be_falsey }
     end
   end
 

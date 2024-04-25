@@ -2,7 +2,6 @@
 import { GlAvatarLabeled, GlIcon, GlTooltipDirective, GlTruncateText, GlBadge } from '@gitlab/ui';
 import uniqueId from 'lodash/uniqueId';
 
-import GroupListItemDeleteModal from 'ee_else_ce/vue_shared/components/groups_list/group_list_item_delete_modal.vue';
 import { VISIBILITY_TYPE_ICON, GROUP_VISIBILITY_TYPE } from '~/visibility_level/constants';
 import { ACCESS_LEVEL_LABELS, ACCESS_LEVEL_NO_ACCESS_INTEGER } from '~/access_level/constants';
 import { __ } from '~/locale';
@@ -10,6 +9,7 @@ import { numberToMetricPrefix } from '~/lib/utils/number_utils';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import { ACTION_EDIT, ACTION_DELETE } from '~/vue_shared/components/list_actions/constants';
 import ListActions from '~/vue_shared/components/list_actions/list_actions.vue';
+import DangerConfirmModal from '~/vue_shared/components/confirm_danger/confirm_danger_modal.vue';
 
 export default {
   i18n: {
@@ -26,7 +26,7 @@ export default {
     GlTruncateText,
     GlBadge,
     ListActions,
-    GroupListItemDeleteModal,
+    DangerConfirmModal,
     GroupListItemInactiveBadge: () =>
       import('ee_component/vue_shared/components/groups_list/group_list_item_inactive_badge.vue'),
   },
@@ -172,7 +172,7 @@ export default {
         </gl-avatar-labeled>
       </div>
       <div
-        class="gl-display-flex gl-align-items-center gl-column-gap-3 gl-flex-shrink-0 gl-mt-3 gl-md-pl-0 gl-md-mt-0 gl-md-ml-3 gl-md-h-9"
+        class="gl-display-flex gl-align-items-center gl-gap-x-3 gl-flex-shrink-0 gl-mt-3 gl-md-pl-0 gl-md-mt-0 gl-md-ml-3 gl-md-h-9"
         :class="statsPadding"
       >
         <group-list-item-inactive-badge :group="group" />
@@ -213,15 +213,13 @@ export default {
       />
     </div>
 
-    <group-list-item-delete-modal
+    <danger-confirm-modal
       v-if="hasActionDelete"
-      :visible="isDeleteModalVisible"
+      v-model="isDeleteModalVisible"
       :modal-id="modalId"
       :phrase="group.fullName"
       :confirm-loading="isActionDeleteLoading"
-      :group="group"
       @confirm.prevent="$emit('delete', group)"
-      @change="isDeleteModalVisible = arguments[0]"
     />
   </li>
 </template>

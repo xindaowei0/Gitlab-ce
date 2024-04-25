@@ -207,9 +207,6 @@
   - "scripts/gitaly-test-spawn"
   - "spec/support/gitlab-git-test.git/**/*"
   - "spec/support/helpers/gitaly_setup.rb"
-  # Verify that Gitaly does not break Workhorse
-  - "GITALY_SERVER_VERSION"
-  - "lib/gitlab/setup_helper.rb"
 
 .yaml-lint-patterns: &yaml-lint-patterns
   - "**/*.{yml,yaml}{,.*}"
@@ -423,7 +420,7 @@
   - ".{eslintrc.yml,eslintignore,gitattributes,nvmrc,prettierrc,stylelintrc,yamllint}"
   - ".browserslistrc"
   - ".stylelintrc"
-  - "{,ee/,jh/}{app,bin,config,db,elastic,generator_templates,gems,haml_lint,lib,locale,public,scripts,sidekiq_cluster,storybook,symbol,vendor}/**/*"
+  - "{,ee/,jh/}{app,bin,config,db,elastic,generator_templates,gems,haml_lint,lib,locale,public,scripts,storybook,symbol,vendor}/**/*"
   - "{,jh/}Gemfile{,.lock}"
   - "{package.json,yarn.lock}"
   - "*_VERSION"
@@ -450,7 +447,7 @@
   - ".{eslintrc.yml,eslintignore,gitattributes,nvmrc,prettierrc,stylelintrc,yamllint}"
   - ".browserslistrc"
   - ".stylelintrc"
-  - "{,ee/,jh/}{app,bin,config,db,elastic,generator_templates,gems,haml_lint,lib,locale,public,scripts,sidekiq_cluster,storybook,symbol,vendor}/**/*"
+  - "{,ee/,jh/}{app,bin,config,db,elastic,generator_templates,gems,haml_lint,lib,locale,public,scripts,storybook,symbol,vendor}/**/*"
   - "{,jh/}Gemfile{,.lock}"
   - "{package.json,yarn.lock}"
   - "*_VERSION"
@@ -483,7 +480,7 @@
   - ".{eslintrc.yml,eslintignore,gitattributes,nvmrc,prettierrc,stylelintrc,yamllint}"
   - ".browserslistrc"
   - ".stylelintrc"
-  - "{,ee/,jh/}{app,bin,config,db,elastic,generator_templates,gems,haml_lint,lib,locale,public,scripts,sidekiq_cluster,storybook,symbol,vendor}/**/*"
+  - "{,ee/,jh/}{app,bin,config,db,elastic,generator_templates,gems,haml_lint,lib,locale,public,scripts,storybook,symbol,vendor}/**/*"
   - "{,jh/}Gemfile{,.lock}"
   - "{package.json,yarn.lock}"
   - "*_VERSION"
@@ -512,7 +509,7 @@
   - ".{eslintrc.yml,eslintignore,gitattributes,nvmrc,prettierrc,stylelintrc,yamllint}"
   - ".browserslistrc"
   - ".stylelintrc"
-  - "{,ee/,jh/}{app,bin,config,db,elastic,generator_templates,gems,haml_lint,lib,locale,public,scripts,sidekiq_cluster,storybook,symbol,vendor}/**/*"
+  - "{,ee/,jh/}{app,bin,config,db,elastic,generator_templates,gems,haml_lint,lib,locale,public,scripts,storybook,symbol,vendor}/**/*"
   - "{,jh/}Gemfile{,.lock}"
   - "{package.json,yarn.lock}"
   - "*_VERSION"
@@ -562,7 +559,7 @@
   - "Rakefile"
   - "tests.yml"
   - "config.ru"
-  - "{,ee/,jh/}{app,bin,config,db,elastic,generator_templates,gems,haml_lint,lib,locale,public,scripts,sidekiq_cluster,storybook,symbol,vendor}/**/*"
+  - "{,ee/,jh/}{app,bin,config,db,elastic,generator_templates,gems,haml_lint,lib,locale,public,scripts,storybook,symbol,vendor}/**/*"
   # Auto-generated files
   - "doc/api/graphql/reference/*"
   # CI changes
@@ -582,15 +579,9 @@
   - ".dockerignore"
   - "{,jh/}qa/**/*"
   # Workhorse changes
-  - ".gitlab/ci/workhorse.gitlab-ci.yml"
   - "GITLAB_WORKHORSE_VERSION"
   - "workhorse/**/*"
-  - "scripts/gitaly-test-build"
-  - "scripts/gitaly-test-spawn"
-  - "spec/support/gitlab-git-test.git/**/*"
-  - "spec/support/helpers/gitaly_setup.rb"
-  - "GITALY_SERVER_VERSION"
-  - "lib/gitlab/setup_helper.rb"
+  - ".gitlab/ci/workhorse.gitlab-ci.yml"
   # CI Templates changes
   - "scripts/lint_templates_bash.rb"
   - "lib/gitlab/ci/templates/**/*.gitlab-ci.yml"
@@ -3019,20 +3010,6 @@
     - <<: *if-merge-request-labels-run-all-e2e
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
-    - <<: *if-merge-request-targeting-stable-branch
-      changes: *setup-test-env-patterns
-    - <<: *if-automated-merge-request
-      changes: *db-patterns
-    - <<: *if-automated-merge-request
-      changes: *backend-patterns
-    - <<: *if-automated-merge-request
-      changes: *code-backstage-patterns
-    - <<: *if-security-merge-request
-      changes: *backend-patterns
-    - <<: *if-security-merge-request
-      changes: *code-backstage-qa-patterns
-    - <<: *if-security-merge-request
-      changes: *db-patterns
     - <<: *if-merge-request-not-approved
       when: never
     - <<: *if-merge-request-labels-frontend-and-feature-flag
@@ -3052,6 +3029,20 @@
       changes: *redis-patterns
     - <<: *if-merge-request
       changes: *feature-flag-development-config-patterns
+    - <<: *if-merge-request-targeting-stable-branch
+      changes: *setup-test-env-patterns
+    - <<: *if-automated-merge-request
+      changes: *db-patterns
+    - <<: *if-automated-merge-request
+      changes: *backend-patterns
+    - <<: *if-automated-merge-request
+      changes: *code-backstage-patterns
+    - <<: *if-security-merge-request
+      changes: *backend-patterns
+    - <<: *if-security-merge-request
+      changes: *code-backstage-qa-patterns
+    - <<: *if-security-merge-request
+      changes: *db-patterns
 
 .as-if-foss:rules:start-as-if-foss:allow-failure:manual:
   rules:
@@ -3085,34 +3076,6 @@
       when: manual
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
-    - <<: *if-merge-request-targeting-stable-branch
-      changes: *setup-test-env-patterns
-      allow_failure: true
-      when: manual
-    - <<: *if-automated-merge-request
-      changes: *db-patterns
-      allow_failure: true
-      when: manual
-    - <<: *if-automated-merge-request
-      changes: *backend-patterns
-      allow_failure: true
-      when: manual
-    - <<: *if-automated-merge-request
-      changes: *code-backstage-patterns
-      allow_failure: true
-      when: manual
-    - <<: *if-security-merge-request
-      changes: *backend-patterns
-      allow_failure: true
-      when: manual
-    - <<: *if-security-merge-request
-      changes: *code-backstage-qa-patterns
-      allow_failure: true
-      when: manual
-    - <<: *if-security-merge-request
-      changes: *db-patterns
-      allow_failure: true
-      when: manual
     - <<: *if-merge-request-not-approved
       when: never
     - <<: *if-merge-request-labels-frontend-and-feature-flag
@@ -3148,6 +3111,34 @@
       when: manual
     - <<: *if-merge-request
       changes: *feature-flag-development-config-patterns
+      allow_failure: true
+      when: manual
+    - <<: *if-merge-request-targeting-stable-branch
+      changes: *setup-test-env-patterns
+      allow_failure: true
+      when: manual
+    - <<: *if-automated-merge-request
+      changes: *db-patterns
+      allow_failure: true
+      when: manual
+    - <<: *if-automated-merge-request
+      changes: *backend-patterns
+      allow_failure: true
+      when: manual
+    - <<: *if-automated-merge-request
+      changes: *code-backstage-patterns
+      allow_failure: true
+      when: manual
+    - <<: *if-security-merge-request
+      changes: *backend-patterns
+      allow_failure: true
+      when: manual
+    - <<: *if-security-merge-request
+      changes: *code-backstage-qa-patterns
+      allow_failure: true
+      when: manual
+    - <<: *if-security-merge-request
+      changes: *db-patterns
       allow_failure: true
       when: manual
 
@@ -3176,27 +3167,6 @@
       allow_failure: true
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
-    - <<: *if-merge-request-targeting-stable-branch
-      changes: *setup-test-env-patterns
-      allow_failure: true
-    - <<: *if-automated-merge-request
-      changes: *db-patterns
-      allow_failure: true
-    - <<: *if-automated-merge-request
-      changes: *backend-patterns
-      allow_failure: true
-    - <<: *if-automated-merge-request
-      changes: *code-backstage-patterns
-      allow_failure: true
-    - <<: *if-security-merge-request
-      changes: *backend-patterns
-      allow_failure: true
-    - <<: *if-security-merge-request
-      changes: *code-backstage-qa-patterns
-      allow_failure: true
-    - <<: *if-security-merge-request
-      changes: *db-patterns
-      allow_failure: true
     - <<: *if-merge-request-not-approved
       when: never
     - <<: *if-merge-request-labels-frontend-and-feature-flag
@@ -3224,6 +3194,27 @@
       allow_failure: true
     - <<: *if-merge-request
       changes: *feature-flag-development-config-patterns
+      allow_failure: true
+    - <<: *if-merge-request-targeting-stable-branch
+      changes: *setup-test-env-patterns
+      allow_failure: true
+    - <<: *if-automated-merge-request
+      changes: *db-patterns
+      allow_failure: true
+    - <<: *if-automated-merge-request
+      changes: *backend-patterns
+      allow_failure: true
+    - <<: *if-automated-merge-request
+      changes: *code-backstage-patterns
+      allow_failure: true
+    - <<: *if-security-merge-request
+      changes: *backend-patterns
+      allow_failure: true
+    - <<: *if-security-merge-request
+      changes: *code-backstage-qa-patterns
+      allow_failure: true
+    - <<: *if-security-merge-request
+      changes: *db-patterns
       allow_failure: true
 
 ##################

@@ -45,7 +45,6 @@ const getTrialStatusWidgetData = (sidebarData) => {
       createHandRaiseLeadPath,
       trackAction,
       trackLabel,
-      productInteraction,
     } = convertObjectPropsToCamelCase(sidebarData.trial_status_popover_data_attrs);
 
     return {
@@ -64,15 +63,7 @@ const getTrialStatusWidgetData = (sidebarData) => {
       trackLabel,
       trialEndDate: new Date(trialEndDate),
       trialDiscoverPagePath,
-      user: {
-        namespaceId,
-        userName,
-        firstName,
-        lastName,
-        companyName,
-        glmContent,
-        productInteraction,
-      },
+      user: { namespaceId, userName, firstName, lastName, companyName, glmContent },
     };
   }
   return { showTrialStatusWidget: false };

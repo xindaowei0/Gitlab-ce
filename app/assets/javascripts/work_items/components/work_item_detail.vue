@@ -87,11 +87,6 @@ export default {
       required: false,
       default: null,
     },
-    modalWorkItemFullPath: {
-      type: String,
-      required: false,
-      default: '',
-    },
   },
   data() {
     return {
@@ -101,7 +96,6 @@ export default {
       updateInProgress: false,
       modalWorkItemId: undefined,
       modalWorkItemIid: getParameterByName('work_item_iid'),
-      modalWorkItemNamespaceFullPath: '',
       isReportDrawerOpen: false,
       reportedUrl: '',
       reportedUserId: 0,
@@ -117,7 +111,7 @@ export default {
       },
       variables() {
         return {
-          fullPath: this.modalWorkItemFullPath || this.fullPath,
+          fullPath: this.fullPath,
           iid: this.workItemIid,
         };
       },
@@ -241,6 +235,9 @@ export default {
     showIntersectionObserver() {
       return !this.isModal && !this.editMode;
     },
+    hasLinkedWorkItems() {
+      return this.glFeatures.linkedWorkItems;
+    },
     workItemLinkedItems() {
       return this.isWidgetPresent(WIDGET_TYPE_LINKED_ITEMS);
     },
@@ -248,6 +245,9 @@ export default {
       return [WORK_ITEM_TYPE_VALUE_OBJECTIVE, WORK_ITEM_TYPE_VALUE_EPIC].includes(
         this.workItemType,
       );
+    },
+    showWorkItemLinkedItems() {
+      return this.hasLinkedWorkItems && this.workItemLinkedItems;
     },
     titleClassHeader() {
       return {
@@ -348,7 +348,6 @@ export default {
       }
       this.modalWorkItemId = modalWorkItem.id;
       this.modalWorkItemIid = modalWorkItem.iid;
-      this.modalWorkItemNamespaceFullPath = modalWorkItem.namespace?.fullPath;
       this.$refs.modal.show();
     },
     openReportAbuseDrawer(reply) {
@@ -462,7 +461,6 @@ export default {
               v-if="shouldShowEditButton"
               category="secondary"
               data-testid="work-item-edit-form-button"
-              class="shortcut-edit-wi-description"
               @click="enableEditMode"
             >
               {{ __('Edit') }}
@@ -603,7 +601,7 @@ export default {
             @addChild="$emit('addChild')"
           />
           <work-item-relationships
-            v-if="workItemLinkedItems"
+            v-if="showWorkItemLinkedItems"
             :work-item-id="workItem.id"
             :work-item-iid="workItemIid"
             :work-item-full-path="fullPath"
@@ -642,7 +640,6 @@ export default {
         ref="modal"
         :work-item-id="modalWorkItemId"
         :work-item-iid="modalWorkItemIid"
-        :work-item-full-path="modalWorkItemNamespaceFullPath"
         :show="true"
         @close="updateUrl"
         @openReportAbuse="toggleReportAbuseDrawer(true, $event)"

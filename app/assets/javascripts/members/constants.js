@@ -3,8 +3,6 @@ import { GlFilteredSearchToken } from '@gitlab/ui';
 import { __, s__ } from '~/locale';
 import { OPERATORS_IS } from '~/vue_shared/components/filtered_search_bar/constants';
 
-import PlaceholdersTabApp from './components/placeholders/app.vue';
-
 // Overridden in EE
 export const EE_GROUPS_APP_OPTIONS = {};
 export const EE_PROJECTS_APP_OPTIONS = {};
@@ -32,13 +30,13 @@ export const FIELDS = [
       asc: 'name_asc',
       desc: 'name_desc',
     },
-    tdClass: '!gl-align-middle',
+    tdClass: 'gl-vertical-align-middle!',
   },
   {
     key: FIELD_KEY_SOURCE,
     label: __('Source'),
     thClass: 'col-meta',
-    tdClass: 'col-meta !gl-align-middle',
+    tdClass: 'col-meta gl-vertical-align-middle!',
   },
   {
     key: FIELD_KEY_GRANTED,
@@ -47,25 +45,25 @@ export const FIELDS = [
       asc: 'last_joined',
       desc: 'oldest_joined',
     },
-    tdClass: '!gl-align-middle',
+    tdClass: 'gl-vertical-align-middle!',
   },
   {
     key: FIELD_KEY_INVITED,
     label: __('Invited'),
     thClass: 'col-meta',
-    tdClass: 'col-meta !gl-align-middle',
+    tdClass: 'col-meta gl-vertical-align-middle!',
   },
   {
     key: FIELD_KEY_REQUESTED,
     label: __('Requested'),
     thClass: 'col-meta',
-    tdClass: 'col-meta !gl-align-middle',
+    tdClass: 'col-meta gl-vertical-align-middle!',
   },
   {
     key: FIELD_KEY_MAX_ROLE,
     label: __('Max role'),
     thClass: 'col-max-role',
-    tdClass: 'col-max-role !gl-align-middle',
+    tdClass: 'col-max-role gl-vertical-align-middle!',
     sort: {
       asc: 'access_level_asc',
       desc: 'access_level_desc',
@@ -75,13 +73,13 @@ export const FIELDS = [
     key: FIELD_KEY_EXPIRATION,
     label: __('Expiration'),
     thClass: 'col-expiration',
-    tdClass: 'col-expiration !gl-align-middle',
+    tdClass: 'col-expiration gl-vertical-align-middle!',
   },
   {
     key: FIELD_KEY_ACTIVITY,
     label: s__('Members|Activity'),
     thClass: 'col-activity',
-    tdClass: 'col-activity !gl-align-middle',
+    tdClass: 'col-activity gl-vertical-align-middle!',
   },
   {
     key: FIELD_KEY_USER_CREATED_AT,
@@ -168,7 +166,6 @@ export const MEMBER_TYPES = Object.freeze({
   group: 'group',
   invite: 'invite',
   accessRequest: 'accessRequest',
-  placeholder: 'placeholder',
 });
 
 // `app/models/members/group_member.rb`
@@ -181,7 +178,6 @@ export const TAB_QUERY_PARAM_VALUES = Object.freeze({
   group: 'groups',
   invite: 'invited',
   accessRequest: 'access_requests',
-  placeholder: 'placeholders',
 });
 
 // Overridden in EE
@@ -207,12 +203,6 @@ export const TABS = [
     title: __('Access requests'),
     requiredPermissions: ['canManageAccessRequests'],
     queryParamValue: TAB_QUERY_PARAM_VALUES.accessRequest,
-  },
-  {
-    namespace: MEMBER_TYPES.placeholder,
-    title: s__('UserMapping|Placeholders'),
-    queryParamValue: TAB_QUERY_PARAM_VALUES.placeholder,
-    component: PlaceholdersTabApp,
   },
 ];
 

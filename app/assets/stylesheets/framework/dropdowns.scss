@@ -152,7 +152,7 @@
   width: 160px;
 
   &:hover {
-    @apply gl-shadow-inner-1-gray-400;
+    @include gl-inset-border-1-gray-400;
   }
 
   &:hover,

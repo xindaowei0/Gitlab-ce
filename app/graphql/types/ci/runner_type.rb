@@ -93,7 +93,8 @@ module Types
       field :status,
             Types::Ci::RunnerStatusEnum,
             null: false,
-            description: 'Status of the runner.'
+            description: 'Status of the runner.',
+            resolver: ::Resolvers::Ci::RunnerStatusResolver # TODO: Remove :resolver in %17.0
       field :tag_list, [GraphQL::Types::String], null: true,
                                                  description: 'Tags associated with the runner.'
       field :token_expires_at, Types::TimeType, null: true,

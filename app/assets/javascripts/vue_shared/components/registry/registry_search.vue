@@ -46,6 +46,12 @@ export default {
     isSortAscending() {
       return this.sorting.sort === ASCENDING_ORDER;
     },
+    baselineQueryStringFilters() {
+      return this.tokens.reduce((acc, curr) => {
+        acc[curr.type] = '';
+        return acc;
+      }, {});
+    },
     sortDirectionData() {
       return this.isSortAscending ? SORT_DIRECTION_UI.asc : SORT_DIRECTION_UI.desc;
     },
@@ -57,25 +63,20 @@ export default {
     generateQueryData({ sorting = {}, filter = [] } = {}) {
       // Ensure that we clean up the query when we remove a token from the search
       const result = {
+        ...this.baselineQueryStringFilters,
         ...sorting,
-        search: null,
+        search: [],
         after: null,
         before: null,
       };
 
-      filter
-        .filter((f) => f.value.data)
-        .forEach((f) => {
-          if (f.type === FILTERED_SEARCH_TERM) {
-            if (result.search === null) {
-              result.search = [f.value.data];
-            } else {
-              result.search.push(f.value.data);
-            }
-          } else {
-            result[f.type] = f.value.data;
-          }
-        });
+      filter.forEach((f) => {
+        if (f.type === FILTERED_SEARCH_TERM) {
+          result.search.push(f.value.data);
+        } else {
+          result[f.type] = f.value.data;
+        }
+      });
       return result;
     },
     onDirectionChange() {
@@ -134,8 +135,8 @@ export default {
       data-testid="registry-sort-dropdown"
       class="gl-mt-3 gl-md-mt-0 gl-w-full gl-md-w-auto"
       dropdown-class="gl-w-full"
-      dropdown-toggle-class="!gl-shadow-inner-1-gray-400"
-      sort-direction-toggle-class="!gl-shadow-inner-1-gray-400"
+      dropdown-toggle-class="gl-inset-border-1-gray-400!"
+      sort-direction-toggle-class="gl-inset-border-1-gray-400!"
       :text="sortText"
       :is-ascending="isSortAscending"
       :sort-direction-tool-tip="sortDirectionData.tooltip"

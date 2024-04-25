@@ -12,7 +12,7 @@ const defaultConfigHelpUrl =
   '/help/user/clusters/agent/install/index#create-an-agent-configuration-file';
 
 const provideData = {
-  kasCheckVersion: '14.8.0',
+  kasVersion: '14.8.0',
 };
 const defaultProps = {
   agents: clusterAgents,
@@ -132,7 +132,7 @@ describe('AgentTable', () => {
     });
 
     describe.each`
-      agentMockIdx | agentVersion | kasCheckVersion | versionMismatch | versionOutdated | title
+      agentMockIdx | agentVersion | kasVersion      | versionMismatch | versionOutdated | title
       ${0}         | ${''}        | ${'14.8.0'}     | ${false}        | ${false}        | ${''}
       ${1}         | ${'14.8.0'}  | ${'14.8.0'}     | ${false}        | ${false}        | ${''}
       ${2}         | ${'14.6.0'}  | ${'14.8.0'}     | ${false}        | ${true}         | ${outdatedTitle}
@@ -144,15 +144,8 @@ describe('AgentTable', () => {
       ${8}         | ${'14.8.0'}  | ${'14.8.10'}    | ${false}        | ${false}        | ${''}
       ${9}         | ${''}        | ${'14.8.0'}     | ${false}        | ${false}        | ${''}
     `(
-      'when agent version is "$agentVersion", KAS version is "$kasCheckVersion" and version mismatch is "$versionMismatch"',
-      ({
-        agentMockIdx,
-        agentVersion,
-        kasCheckVersion,
-        versionMismatch,
-        versionOutdated,
-        title,
-      }) => {
+      'when agent version is "$agentVersion", KAS version is "$kasVersion" and version mismatch is "$versionMismatch"',
+      ({ agentMockIdx, agentVersion, kasVersion, versionMismatch, versionOutdated, title }) => {
         const currentAgent = clusterAgents[agentMockIdx];
 
         const findIcon = () => findVersionText(0).findComponent(GlIcon);
@@ -160,12 +153,12 @@ describe('AgentTable', () => {
 
         const versionWarning = versionMismatch || versionOutdated;
         const outdatedText = sprintf(I18N_AGENT_TABLE.versionOutdatedText, {
-          version: kasCheckVersion,
+          version: kasVersion,
         });
 
         beforeEach(() => {
           createWrapper({
-            provide: { kasCheckVersion },
+            provide: { kasVersion },
             propsData: { agents: [currentAgent] },
           });
         });

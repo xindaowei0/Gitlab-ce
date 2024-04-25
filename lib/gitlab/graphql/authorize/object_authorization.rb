@@ -19,7 +19,7 @@ module Gitlab
           abilities.present?
         end
 
-        def ok?(object, current_user, scope_validator:)
+        def ok?(object, current_user, scope_validator: nil)
           scopes_ok?(scope_validator) && abilities_ok?(object, current_user)
         end
 
