@@ -4,7 +4,7 @@ module WikiPages
   # There are 3 notions of 'action' that inheriting classes must implement:
   #
   # - external_action: the action we report to external clients with webhooks
-  # - usage_counter_action: the action that we count in out internal counters
+  # - usage_counter_event: the action that we count in out internal counters
   # - event_action: what we record as the value of `Event#action`
   class BaseService < ::BaseContainerService
     private
@@ -22,9 +22,8 @@ module WikiPages
       raise NotImplementedError
     end
 
-    # Passed to the WikiPageCounter to count events.
-    # Must be one of WikiPageCounter::KNOWN_EVENTS
-    def usage_counter_action
+    # Passed to Gitlab::InternalEvents to count events.
+    def usage_counter_event
       raise NotImplementedError
     end
 
@@ -40,7 +39,7 @@ module WikiPages
 
     # This method throws an error if the action is an unanticipated value.
     def increment_usage
-      Gitlab::UsageDataCounters::WikiPageCounter.count(usage_counter_action)
+      Gitlab::InternalEvents.track_event(usage_counter_event, user: current_user, project: project, namespace: group)
     end
 
     def create_wiki_event(page)

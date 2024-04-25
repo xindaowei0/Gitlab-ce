@@ -19,8 +19,8 @@ module WikiPages
       end
     end
 
-    def usage_counter_action
-      :create
+    def usage_counter_event
+      'create_wiki_page'
     end
 
     def external_action

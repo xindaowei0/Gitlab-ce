@@ -12,8 +12,8 @@ module WikiPages
       end
     end
 
-    def usage_counter_action
-      :delete
+    def usage_counter_event
+      'delete_wiki_page'
     end
 
     def external_action
