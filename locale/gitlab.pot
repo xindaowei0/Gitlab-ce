@@ -46764,6 +46764,9 @@ msgstr ""
 msgid "SecurityOrchestration|Update scan policies"
 msgstr ""
 
+msgid "SecurityOrchestration|Update via merge request"
+msgstr ""
+
 msgid "SecurityOrchestration|Use a merge request approval policy to create rules that check for security vulnerabilities and license compliance before merging a merge request."
 msgstr ""
 
@@ -60220,6 +60223,9 @@ msgstr ""
 msgid "archived:"
 msgstr ""
 
+msgid "are limited to %{max_count} per destination"
+msgstr ""
+
 msgid "artifacts"
 msgstr ""
 
@@ -60808,6 +60814,9 @@ msgid "design"
 msgstr ""
 
 msgid "disabled"
+msgstr ""
+
+msgid "does not belong to the top-level group of the namespace."
 msgstr ""
 
 msgid "does not exist"
