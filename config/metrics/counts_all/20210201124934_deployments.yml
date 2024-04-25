@@ -1,7 +1,7 @@
 ---
 data_category: optional
 key_path: counts.deployments
-description: Total deployments count
+description: Total deployments count for all possible deployment statuses
 product_section: ops
 product_stage: deploy
 product_group: environments
