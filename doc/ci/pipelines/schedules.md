@@ -62,7 +62,7 @@ the next scheduled time:
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Build > Pipeline schedules**.
 1. On the right of the list, for
-   the pipeline you want to run, select **Run** (**{play}**).
+   the pipeline you want to run, select **Play** (**{play}**).
 
 You can manually run scheduled pipelines once per minute.
 
@@ -88,7 +88,7 @@ You need at least the Maintainer role to take ownership of a pipeline created by
 ## Related topics
 
 - [Pipeline schedules API](../../api/pipeline_schedules.md)
-- [Run jobs for scheduled pipelines](../jobs/job_rules.md#run-jobs-for-scheduled-pipelines)
+- [Adding jobs to scheduled pipelines](../jobs/job_control.md#run-jobs-for-scheduled-pipelines)
 
 <!-- ## Troubleshooting
 

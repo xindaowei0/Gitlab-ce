@@ -13,7 +13,6 @@ import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { formatDate, getTimeago } from '~/lib/utils/datetime_utility';
 import { toNounSeriesText } from '~/lib/utils/grammar';
 import { cleanLeadingSeparator } from '~/lib/utils/url_utility';
-import Markdown from '~/vue_shared/components/markdown/non_gfm_markdown.vue';
 import { CI_RESOURCE_DETAILS_PAGE_NAME } from '../../router/constants';
 import CiVerificationBadge from '../shared/ci_verification_badge.vue';
 
@@ -31,7 +30,6 @@ export default {
     GlLink,
     GlSprintf,
     GlTruncate,
-    Markdown,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -61,7 +59,6 @@ export default {
     componentNamesSprintfMessage() {
       return toNounSeriesText(
         this.components.map((name, index) => `%{componentStart}${index}%{componentEnd}`),
-        { onlyCommas: true },
       );
     },
     detailsPageHref() {
@@ -98,7 +95,7 @@ export default {
       return getTimeago().format(this.latestVersion?.createdAt);
     },
     resourceId() {
-      return this.resource?.fullPath;
+      return cleanLeadingSeparator(this.resource.webPath);
     },
     starCount() {
       return this.resource?.starCount || 0;
@@ -185,10 +182,7 @@ export default {
         class="gl-display-flex gl-flex-direction-column gl-md-flex-direction-row gl-justify-content-space-between gl-font-sm"
       >
         <div>
-          <markdown
-            class="gl-display-flex gl-flex-basis-two-thirds"
-            :markdown="resource.description"
-          />
+          <span class="gl-display-flex gl-flex-basis-two-thirds">{{ resource.description }}</span>
           <div
             v-if="hasComponents"
             data-testid="ci-resource-component-names"

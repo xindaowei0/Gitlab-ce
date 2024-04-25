@@ -42,12 +42,11 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
     update_login_counter_metric(failed_strategy.name, 'failed')
     log_saml_response if params['SAMLResponse']
 
-    username = params[:username].to_s
-    if username.present? && AuthHelper.form_based_provider?(failed_strategy.name)
-      user = User.find_by_login(username)
+    if params[:username].present? && AuthHelper.form_based_provider?(failed_strategy.name)
+      user = User.find_by_login(params[:username])
 
       user&.increment_failed_attempts!
-      log_failed_login(username, failed_strategy.name)
+      log_failed_login(params[:username], failed_strategy.name)
     end
 
     super
@@ -222,8 +221,6 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
     else
       fail_login(@user)
     end
-  rescue Gitlab::Auth::OAuth::User::IdentityWithUntrustedExternUidError
-    handle_identity_with_untrusted_extern_uid
   rescue Gitlab::Auth::OAuth::User::SigninDisabledForProviderError
     handle_disabled_provider
   rescue Gitlab::Auth::OAuth::User::SignupDisabledError
@@ -271,13 +268,6 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
 
   def redirect_unverified_saml_initiation
     redirect_to profile_account_path, notice: _('Request to link SAML account must be authorized')
-  end
-
-  def handle_identity_with_untrusted_extern_uid
-    label = Gitlab::Auth::OAuth::Provider.label_for(oauth['provider'])
-    flash[:alert] = format(_("Signing in using your %{label} account has been disabled for security reasons. Please sign in to your GitLab account using another authentication method and reconnect to your %{label} account."), label: label)
-
-    redirect_to new_user_session_path
   end
 
   def handle_disabled_provider
@@ -371,6 +361,8 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
   end
 
   def log_saml_response
+    return unless Feature.enabled?(:filter_saml_response)
+
     ParameterFilters::SamlResponse.log(params['SAMLResponse'].dup)
   end
 end

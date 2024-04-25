@@ -6,14 +6,14 @@ RSpec.describe API::Issues, feature_category: :team_planning do
   let_it_be(:user) { create(:user) }
   let_it_be(:project, reload: true) { create(:project, :public, :repository, creator_id: user.id, namespace: user.namespace, reporters: user) }
   let_it_be(:private_mrs_project) do
-    create(:project, :public, :repository, creator_id: user.id, namespace: user.namespace, merge_requests_access_level: ProjectFeature::PRIVATE, reporters: user)
+    create(:project, :public, :repository, creator_id: user.id, namespace: user.namespace, merge_requests_access_level: ProjectFeature::PRIVATE)
   end
 
   let_it_be(:group) { create(:group, :public, reporters: user) }
 
   let_it_be(:user2)       { create(:user) }
   let_it_be(:non_member)  { create(:user) }
-  let_it_be(:guest)       { create(:user, guest_of: [group, project, private_mrs_project]) }
+  let_it_be(:guest)       { create(:user, guest_of: [group, project]) }
   let_it_be(:author)      { create(:author) }
   let_it_be(:assignee)    { create(:assignee) }
   let_it_be(:admin)       { create(:user, :admin) }
@@ -87,6 +87,11 @@ RSpec.describe API::Issues, feature_category: :team_planning do
       target_project: private_mrs_project,
       description: "closes #{issue.to_reference(private_mrs_project)}"
     )
+  end
+
+  before_all do
+    private_mrs_project.add_reporter(user)
+    private_mrs_project.add_guest(guest)
   end
 
   before do
@@ -791,15 +796,6 @@ RSpec.describe API::Issues, feature_category: :team_planning do
       get api("/projects/#{project.id}/issues/#{issue.iid}/closed_by", user)
 
       expect_paginated_array_response(merge_request1.id)
-    end
-
-    it 'ignores related merge requests that will not close the issue' do
-      # Not using update_all here to make sure the record exists before updating it
-      MergeRequestsClosingIssues.find_by(merge_request: merge_request1).update!(closes_work_item: false)
-
-      get api("/projects/#{project.id}/issues/#{issue.iid}/closed_by", user)
-
-      expect_paginated_array_response([])
     end
 
     context 'when no merge requests will close issue' do

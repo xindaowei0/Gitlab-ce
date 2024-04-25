@@ -17,17 +17,17 @@ export default {
     {
       key: 'freezeStart',
       label: s__('DeployFreeze|Freeze start'),
-      tdClass: '!gl-align-middle',
+      tdClass: 'gl-vertical-align-middle!',
     },
     {
       key: 'freezeEnd',
       label: s__('DeployFreeze|Freeze end'),
-      tdClass: '!gl-align-middle',
+      tdClass: 'gl-vertical-align-middle!',
     },
     {
       key: 'cronTimezone',
       label: s__('DeployFreeze|Time zone'),
-      tdClass: '!gl-align-middle',
+      tdClass: 'gl-vertical-align-middle!',
     },
     {
       key: 'actions',

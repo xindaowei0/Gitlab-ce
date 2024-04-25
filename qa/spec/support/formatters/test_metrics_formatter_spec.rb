@@ -19,6 +19,7 @@ describe QA::Support::Formatters::TestMetricsFormatter do
   let(:ci_job_id) { '321' }
   let(:run_type) { 'staging-full' }
   let(:smoke) { 'false' }
+  let(:reliable) { 'false' }
   let(:blocking) { 'false' }
   let(:quarantined) { 'false' }
   let(:influx_client) { instance_double('InfluxDB2::Client', create_write_api: influx_write_api) }
@@ -30,7 +31,6 @@ describe QA::Support::Formatters::TestMetricsFormatter do
   let(:fabrication_resources) { {} }
   let(:testcase) { 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/1234' }
   let(:status) { :passed }
-  let(:retry_failed_specs) { false }
 
   let(:influx_client_args) do
     {
@@ -49,6 +49,7 @@ describe QA::Support::Formatters::TestMetricsFormatter do
         file_path: file_path.gsub('./qa/specs/features', ''),
         status: status,
         smoke: smoke,
+        reliable: reliable,
         blocking: blocking,
         quarantined: quarantined,
         job_name: 'test-job',
@@ -95,10 +96,9 @@ describe QA::Support::Formatters::TestMetricsFormatter do
   end
 
   before do
-    allow(::Gitlab::QA::Runtime::Env).to receive(:retry_failed_specs?).and_return(retry_failed_specs)
     allow(InfluxDB2::Client).to receive(:new).with(url, token, **influx_client_args) { influx_client }
     allow(QA::Tools::TestResourceDataProcessor).to receive(:resources) { fabrication_resources }
-    allow_any_instance_of(RSpec::Core::Example::ExecutionResult).to receive(:run_time).and_return(0) # rubocop:disable RSpec/AnyInstanceOf -- simplifies mocking runtime
+    allow_any_instance_of(RSpec::Core::Example::ExecutionResult).to receive(:run_time).and_return(0) # rubocop:disable RSpec/AnyInstanceOf
   end
 
   context 'without influxdb variables configured' do
@@ -141,6 +141,19 @@ describe QA::Support::Formatters::TestMetricsFormatter do
       stub_env('QA_RSPEC_RETRIED', "false")
     end
 
+    context 'with reliable spec' do
+      let(:reliable) { 'true' }
+
+      it 'exports data to influxdb with correct reliable tag' do
+        run_spec do
+          it('spec', :reliable, testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/1234') {}
+        end
+
+        expect(influx_write_api).to have_received(:write).once
+        expect(influx_write_api).to have_received(:write).with(data: [data])
+      end
+    end
+
     context 'with blocking spec' do
       let(:blocking) { 'true' }
 
@@ -155,7 +168,7 @@ describe QA::Support::Formatters::TestMetricsFormatter do
     end
 
     context 'with product group tag' do
-      it 'exports data to influxdb with correct blocking tag' do
+      it 'exports data to influxdb with correct reliable tag' do
         run_spec do
           it('spec', product_group: :import, testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/1234') {}
         end
@@ -247,7 +260,9 @@ describe QA::Support::Formatters::TestMetricsFormatter do
     end
 
     context 'with retry in separate process' do
-      let(:retry_failed_specs) { true }
+      before do
+        stub_env('QA_DISABLE_RSPEC_RETRY', 'true')
+      end
 
       context 'with initial run' do
         it 'skips failed spec' do
@@ -421,25 +436,10 @@ describe QA::Support::Formatters::TestMetricsFormatter do
         allow(File).to receive(:write)
       end
 
-      context 'without retry enabled' do
-        let(:file) { 'tmp/test-metrics-test-job.json' }
+      it 'saves test metrics as json files' do
+        run_spec
 
-        it 'saves test metrics as json files' do
-          run_spec
-
-          expect(File).to have_received(:write).with(file, [data].to_json)
-        end
-      end
-
-      context 'with retry enabled' do
-        let(:retry_failed_specs) { true }
-        let(:file) { 'tmp/test-metrics-test-job-retry-false.json' }
-
-        it 'saves test metrics as json files' do
-          run_spec
-
-          expect(File).to have_received(:write).with(file, [data].to_json)
-        end
+        expect(File).to have_received(:write).with("tmp/test-metrics-test-job-retry-false.json", [data].to_json)
       end
     end
   end

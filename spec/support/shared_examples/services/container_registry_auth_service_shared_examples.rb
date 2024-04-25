@@ -1313,6 +1313,74 @@ RSpec.shared_examples 'a container registry auth service' do
     end
   end
 
+  context 'when importing' do
+    let_it_be(:container_repository) { create(:container_repository, :root, :importing) }
+    let_it_be(:current_project) { container_repository.project }
+    let_it_be(:current_user) { create(:user) }
+
+    before do
+      current_project.add_developer(current_user)
+    end
+
+    shared_examples 'containing the import error' do
+      it 'includes a helpful error message' do
+        expect(subject[:errors].first).to include(message: /Your repository is currently being migrated/)
+      end
+    end
+
+    context 'push request' do
+      let(:current_params) do
+        { scopes: ["repository:#{container_repository.path}:push"] }
+      end
+
+      it_behaves_like 'a forbidden' do
+        it_behaves_like 'containing the import error'
+      end
+    end
+
+    context 'delete request' do
+      let(:current_params) do
+        { scopes: ["repository:#{container_repository.path}:delete"] }
+      end
+
+      it_behaves_like 'a forbidden' do
+        it_behaves_like 'containing the import error'
+      end
+    end
+
+    context '* request' do
+      let(:current_params) do
+        { scopes: ["repository:#{container_repository.path}:*"] }
+      end
+
+      it_behaves_like 'a forbidden' do
+        it_behaves_like 'containing the import error'
+      end
+    end
+
+    context 'pull request' do
+      let(:current_params) do
+        { scopes: ["repository:#{container_repository.path}:pull"] }
+      end
+
+      let(:project) { current_project }
+
+      it_behaves_like 'a pullable'
+    end
+
+    context 'mixed request' do
+      let(:current_params) do
+        { scopes: ["repository:#{container_repository.path}:pull,push"] }
+      end
+
+      let(:project) { current_project }
+
+      it_behaves_like 'a forbidden' do
+        it_behaves_like 'containing the import error'
+      end
+    end
+  end
+
   context 'with a project with a path containing special characters' do
     let_it_be(:bad_project) { create(:project) }
 
@@ -1386,13 +1454,13 @@ RSpec.shared_examples 'a container registry auth service' do
 
     context 'for different repository_path_patterns and current user roles' do
       # rubocop:disable Layout/LineLength -- Avoid formatting to keep one-line table layout
-      where(:repository_path_pattern, :minimum_access_level_for_push, :current_user, :shared_examples_name) do
-        ref(:container_repository_path)                  | :maintainer | ref(:project_developer)  | 'a protected container repository'
-        ref(:container_repository_path)                  | :maintainer | ref(:project_owner)      | 'a pushable'
-        ref(:container_repository_path)                  | :owner      | ref(:project_maintainer) | 'a protected container repository'
-        ref(:container_repository_path)                  | :admin      | ref(:project_owner)      | 'a protected container repository'
-        ref(:container_repository_path_pattern_no_match) | :maintainer | ref(:project_developer)  | 'a pushable'
-        ref(:container_repository_path_pattern_no_match) | :admin      | ref(:project_owner)      | 'a pushable'
+      where(:repository_path_pattern, :push_protected_up_to_access_level, :current_user, :shared_examples_name) do
+        ref(:container_repository_path)                  | :developer  | ref(:project_developer)  | 'a protected container repository'
+        ref(:container_repository_path)                  | :developer  | ref(:project_owner)      | 'a pushable'
+        ref(:container_repository_path)                  | :maintainer | ref(:project_maintainer) | 'a protected container repository'
+        ref(:container_repository_path)                  | :owner      | ref(:project_owner)      | 'a protected container repository'
+        ref(:container_repository_path_pattern_no_match) | :developer  | ref(:project_developer)  | 'a pushable'
+        ref(:container_repository_path_pattern_no_match) | :owner      | ref(:project_owner)      | 'a pushable'
       end
       # rubocop:enable Layout/LineLength
 
@@ -1400,7 +1468,7 @@ RSpec.shared_examples 'a container registry auth service' do
         before do
           container_registry_protection_rule.update!(
             repository_path_pattern: repository_path_pattern,
-            minimum_access_level_for_push: minimum_access_level_for_push
+            push_protected_up_to_access_level: push_protected_up_to_access_level
           )
         end
 
@@ -1412,7 +1480,7 @@ RSpec.shared_examples 'a container registry auth service' do
       let_it_be(:current_user) { project_maintainer }
 
       before do
-        container_registry_protection_rule.update!(minimum_access_level_for_push: :owner)
+        container_registry_protection_rule.update!(push_protected_up_to_access_level: :maintainer)
       end
 
       where(:current_params_scopes, :shared_examples_name) do
@@ -1437,18 +1505,18 @@ RSpec.shared_examples 'a container registry auth service' do
       end
 
       context 'with matching package protection rule for all roles' do
-        where(:repository_path_pattern, :minimum_access_level_for_push, :shared_examples_name) do
-          ref(:container_repository_path)                  | :maintainer | 'a pushable'
-          ref(:container_repository_path)                  | :admin      | 'a pushable'
-          ref(:container_repository_path_pattern_no_match) | :maintainer | 'a pushable'
-          ref(:container_repository_path_pattern_no_match) | :admin      | 'a pushable'
+        where(:repository_path_pattern, :push_protected_up_to_access_level, :shared_examples_name) do
+          ref(:container_repository_path)                  | :developer | 'a pushable'
+          ref(:container_repository_path)                  | :owner     | 'a pushable'
+          ref(:container_repository_path_pattern_no_match) | :developer | 'a pushable'
+          ref(:container_repository_path_pattern_no_match) | :owner     | 'a pushable'
         end
 
         with_them do
           before do
             container_registry_protection_rule.update!(
               repository_path_pattern: repository_path_pattern,
-              minimum_access_level_for_push: minimum_access_level_for_push
+              push_protected_up_to_access_level: push_protected_up_to_access_level
             )
           end
 

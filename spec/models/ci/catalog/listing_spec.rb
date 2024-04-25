@@ -6,29 +6,37 @@ RSpec.describe Ci::Catalog::Listing, feature_category: :pipeline_composition do
   let_it_be(:user) { create(:user) }
   let_it_be(:namespace) { create(:group) }
   let_it_be(:public_namespace_project) do
-    create(:project, :public, namespace: namespace, name: 'A public namespace project', star_count: 10, reporters: user)
+    create(:project, :public, namespace: namespace, name: 'A public namespace project', star_count: 10)
   end
 
   let_it_be(:public_project) do
-    create(:project, :public, name: 'B public test project', star_count: 20, reporters: user)
+    create(:project, :public, name: 'B public test project', star_count: 20)
   end
 
   let_it_be(:namespace_project_a) do
-    create(:project, namespace: namespace, name: 'Test namespace project', star_count: 30, reporters: user)
+    create(:project, namespace: namespace, name: 'Test namespace project', star_count: 30)
   end
 
   let_it_be(:namespace_project_b) do
-    create(:project, namespace: namespace, name: 'X namespace Project', star_count: 40, reporters: user)
+    create(:project, namespace: namespace, name: 'X namespace Project', star_count: 40)
   end
 
   let_it_be(:project_noaccess) { create(:project, namespace: namespace, name: 'Project with no access') }
-  let_it_be(:internal_project) { create(:project, :internal, name: 'Internal project', owners: user) }
+  let_it_be(:internal_project) { create(:project, :internal, name: 'Internal project') }
 
   let_it_be(:private_project) do
     create(:project, namespace: namespace, name: 'B Project', description: 'Rspec test framework')
   end
 
   let(:list) { described_class.new(user) }
+
+  before_all do
+    namespace_project_a.add_reporter(user)
+    namespace_project_b.add_reporter(user)
+    public_namespace_project.add_reporter(user)
+    public_project.add_reporter(user)
+    internal_project.add_owner(user)
+  end
 
   describe '#resources' do
     subject(:resources) { list.resources(**params) }

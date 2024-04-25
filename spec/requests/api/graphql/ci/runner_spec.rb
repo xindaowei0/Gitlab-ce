@@ -89,7 +89,9 @@ RSpec.describe 'Query.runner(id)', :freeze_time, feature_category: :fleet_visibi
         created_by: runner.creator ? a_graphql_entity_for(runner.creator) : nil,
         created_at: runner.created_at&.iso8601,
         contacted_at: runner.contacted_at&.iso8601,
+        version: runner.version,
         short_sha: runner.short_sha,
+        revision: runner.revision,
         locked: false,
         active: runner.active,
         paused: !runner.active,
@@ -98,8 +100,12 @@ RSpec.describe 'Query.runner(id)', :freeze_time, feature_category: :fleet_visibi
         maximum_timeout: runner.maximum_timeout,
         access_level: runner.access_level.to_s.upcase,
         run_untagged: runner.run_untagged,
+        ip_address: runner.ip_address,
         runner_type: runner.instance_type? ? 'INSTANCE_TYPE' : 'PROJECT_TYPE',
         ephemeral_authentication_token: nil,
+        executor_name: runner.executor_type&.dasherize,
+        architecture_name: runner.architecture,
+        platform_name: runner.platform,
         maintenance_note: runner.maintenance_note,
         maintenance_note_html:
           runner.maintainer_note.present? ? a_string_including('<strong>Test maintenance note</strong>') : '',
@@ -812,8 +818,8 @@ RSpec.describe 'Query.runner(id)', :freeze_time, feature_category: :fleet_visibi
           'projectCount' => 2,
           'projects' => {
             'nodes' => [
-              a_graphql_entity_for(project2),
-              a_graphql_entity_for(project1)
+              a_graphql_entity_for(project1),
+              a_graphql_entity_for(project2)
             ]
           })
         expect(runner2_data).to match a_hash_including(

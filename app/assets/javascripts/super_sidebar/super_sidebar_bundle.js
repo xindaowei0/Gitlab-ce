@@ -1,5 +1,5 @@
 import Vue from 'vue';
-import { GlToast } from '@gitlab/ui';
+import { GlBreadcrumb, GlToast } from '@gitlab/ui';
 import VueApollo from 'vue-apollo';
 import { convertObjectPropsToCamelCase, parseBoolean } from '~/lib/utils/common_utils';
 import createDefaultClient from '~/lib/graphql';
@@ -45,7 +45,6 @@ const getTrialStatusWidgetData = (sidebarData) => {
       createHandRaiseLeadPath,
       trackAction,
       trackLabel,
-      productInteraction,
     } = convertObjectPropsToCamelCase(sidebarData.trial_status_popover_data_attrs);
 
     return {
@@ -64,15 +63,7 @@ const getTrialStatusWidgetData = (sidebarData) => {
       trackLabel,
       trialEndDate: new Date(trialEndDate),
       trialDiscoverPagePath,
-      user: {
-        namespaceId,
-        userName,
-        firstName,
-        lastName,
-        companyName,
-        glmContent,
-        productInteraction,
-      },
+      user: { namespaceId, userName, firstName, lastName, companyName, glmContent },
     };
   }
   return { showTrialStatusWidget: false };
@@ -163,3 +154,20 @@ export const initSuperSidebarToggle = () => {
     },
   });
 };
+
+export function initPageBreadcrumbs() {
+  const el = document.querySelector('#js-vue-page-breadcrumbs');
+  if (!el) return false;
+  const { breadcrumbsJson } = el.dataset;
+
+  const props = {
+    items: JSON.parse(breadcrumbsJson),
+  };
+
+  return new Vue({
+    el,
+    render(h) {
+      return h(GlBreadcrumb, { props, class: 'gl-flex-grow-1' });
+    },
+  });
+}

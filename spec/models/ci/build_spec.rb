@@ -3014,16 +3014,15 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       let(:trigger) { create(:ci_trigger, project: project) }
       let(:trigger_request) { create(:ci_trigger_request, pipeline: pipeline, trigger: trigger) }
 
-      let(:predefined_trigger_variables) do
-        [{ key: 'CI_PIPELINE_TRIGGERED', value: 'true', public: true, masked: false },
-        { key: 'CI_TRIGGER_SHORT_TOKEN', value: trigger.short_token, public: true, masked: false }]
+      let(:predefined_trigger_variable) do
+        { key: 'CI_PIPELINE_TRIGGERED', value: 'true', public: true, masked: false }
       end
 
       before do
         build.trigger_request = trigger_request
       end
 
-      it { is_expected.to include(*predefined_trigger_variables) }
+      it { is_expected.to include(predefined_trigger_variable) }
     end
 
     context 'when pipeline has a variable' do
@@ -5255,15 +5254,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
             drop_with_exit_code
           end.to change { todo.reload.state }.from('pending').to('done')
         end
-      end
-    end
-
-    context 'when exit code is greater than 32767' do
-      let(:exit_code) { 32770 }
-
-      it 'wraps around to max size of a signed smallint' do
-        expect { drop_with_exit_code }
-        .to change { build.reload.metadata&.exit_code }.from(nil).to(2)
       end
     end
   end

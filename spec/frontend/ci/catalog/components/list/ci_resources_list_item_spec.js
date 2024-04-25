@@ -3,11 +3,11 @@ import VueRouter from 'vue-router';
 import { update, cloneDeep } from 'lodash';
 import { GlAvatar, GlBadge, GlSprintf, GlTruncate } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
+import { cleanLeadingSeparator } from '~/lib/utils/url_utility';
 import { createRouter } from '~/ci/catalog/router/index';
 import CiResourcesListItem from '~/ci/catalog/components/list/ci_resources_list_item.vue';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import CiVerificationBadge from '~/ci/catalog/components/shared/ci_verification_badge.vue';
-import Markdown from '~/vue_shared/components/markdown/non_gfm_markdown.vue';
 import { catalogSinglePageResponse } from '../../mock';
 
 Vue.use(VueRouter);
@@ -47,11 +47,11 @@ describe('CiResourcesListItem', () => {
   const findBadge = () => wrapper.findComponent(GlBadge);
   const findComponentNames = () => wrapper.findByTestId('ci-resource-component-names');
   const findResourceName = () => wrapper.findByTestId('ci-resource-link');
+  const findResourceDescription = () => wrapper.findByText(defaultProps.resource.description);
   const findUserLink = () => wrapper.findByTestId('user-link');
   const findVerificationBadge = () => wrapper.findComponent(CiVerificationBadge);
   const findTimeAgoMessage = () => wrapper.findComponent(GlSprintf);
   const findFavorites = () => wrapper.findByTestId('stats-favorites');
-  const findMarkdown = () => wrapper.findComponent(Markdown);
 
   beforeEach(() => {
     routerPush = jest.spyOn(router, 'push').mockImplementation(() => {});
@@ -75,7 +75,7 @@ describe('CiResourcesListItem', () => {
 
     it('renders the resource name and link', () => {
       expect(findResourceName().exists()).toBe(true);
-      expect(findResourceName().attributes().href).toBe(`/${defaultProps.resource.fullPath}`);
+      expect(findResourceName().attributes().href).toBe(defaultProps.resource.webPath);
     });
 
     it('renders the resource version badge', () => {
@@ -83,9 +83,7 @@ describe('CiResourcesListItem', () => {
     });
 
     it('renders the resource description', () => {
-      const markdown = findMarkdown();
-      expect(markdown.exists()).toBe(true);
-      expect(markdown.props().markdown).toBe(defaultProps.resource.description);
+      expect(findResourceDescription().exists()).toBe(true);
     });
   });
 
@@ -107,7 +105,7 @@ describe('CiResourcesListItem', () => {
 
       it('renders the correct component names', () => {
         expect(findComponentNames().text()).toMatchInterpolatedText(
-          '• Components: test-component, component_two',
+          '• Components: test-component and component_two',
         );
       });
 
@@ -137,7 +135,7 @@ describe('CiResourcesListItem', () => {
 
       it('renders the correct component names with a delimeter', () => {
         expect(findComponentNames().text()).toMatchInterpolatedText(
-          '• Components: test-component, component_two, test-component, component_two, test-component',
+          '• Components: test-component, component_two, test-component, component_two, and test-component',
         );
       });
     });
@@ -231,7 +229,7 @@ describe('CiResourcesListItem', () => {
         await findResourceName().vm.$emit('click', defaultEvent);
 
         expect(routerPush).toHaveBeenCalledWith({
-          path: resource.fullPath,
+          path: cleanLeadingSeparator(resource.webPath),
         });
       });
     });
@@ -260,7 +258,7 @@ describe('CiResourcesListItem', () => {
     });
 
     it('navigates to the details page', () => {
-      expect(routerPush).toHaveBeenCalledWith({ path: resource.fullPath });
+      expect(routerPush).toHaveBeenCalledWith({ path: cleanLeadingSeparator(resource.webPath) });
     });
   });
 

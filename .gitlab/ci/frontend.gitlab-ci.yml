@@ -73,7 +73,7 @@ compile-test-assets:
     expire_in: 7d
     paths:
       - public/assets/
-      - config/helpers/tailwind/  # Assets created during tailwind compilation
+      - config/helpers/tailwind/ # Assets created during tailwind compilation
       - "${WEBPACK_COMPILE_LOG_PATH}"
     when: always
 
@@ -251,7 +251,6 @@ graphql-schema-dump:
 .vue3:
   variables:
     VUE_VERSION: 3
-    NODE_OPTIONS: --max-old-space-size=7680
   allow_failure: true
 
 .jest-base:
@@ -295,7 +294,7 @@ jest predictive:
 jest predictive as-if-foss:
   extends:
     - .jest-base
-    - .frontend:rules:jest:predictive-as-if-foss
+    - .frontend:rules:jest:predictive:as-if-foss
     - .as-if-foss
   needs:
     - "rspec-all frontend_fixture as-if-foss"

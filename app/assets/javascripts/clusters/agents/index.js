@@ -18,7 +18,7 @@ export default () => {
     emptyStateSvgPath,
     projectPath,
     kasAddress,
-    kasInstallVersion,
+    kasVersion,
     canAdminCluster,
   } = el.dataset;
 
@@ -33,7 +33,7 @@ export default () => {
       emptyStateSvgPath,
       projectPath,
       kasAddress,
-      kasInstallVersion,
+      kasVersion,
       canAdminCluster: parseBoolean(canAdminCluster),
     },
     render(createElement) {

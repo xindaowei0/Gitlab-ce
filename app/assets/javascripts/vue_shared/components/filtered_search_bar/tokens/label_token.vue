@@ -151,6 +151,7 @@ export default {
           :background-color="getLabelBackgroundColor(label)"
           :scoped="showScopedLabel(label)"
           :title="label"
+          size="sm"
         />
       </gl-intersperse>
       <template v-else>
@@ -161,6 +162,7 @@ export default {
           "
           :scoped="showScopedLabel(activeTokenValue ? getLabelName(activeTokenValue) : inputValue)"
           :title="activeTokenValue ? getLabelName(activeTokenValue) : inputValue"
+          size="sm"
       /></template>
     </template>
     <template #suggestions-list="{ suggestions, selections = [] }">

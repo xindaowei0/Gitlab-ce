@@ -12,7 +12,7 @@ module DependencyProxy
       JSONWebToken::HMACToken.decode(token, ::Auth::DependencyProxyAuthenticationService.secret).first
     end
 
-    # TODO: Rename to make it obvious how it's used in Gitlab::Auth::RequestAuthenticator
+    # Rename to make it obvious how it's used in Gitlab::Auth::RequestAuthenticator
     # which is to return an <object>.<id> that is used as a rack-attack discriminator
     # that way it cannot be confused with `.user_or_token_from_jwt`
     # https://gitlab.com/gitlab-org/gitlab/-/issues/454518

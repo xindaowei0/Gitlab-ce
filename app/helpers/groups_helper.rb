@@ -54,18 +54,21 @@ module GroupsHelper
 
     sorted_ancestors(group).with_route.reverse_each.with_index do |parent, index|
       if index > 0
-        add_to_breadcrumb_collapsed_links(group_title_link(parent), location: :before)
+        add_to_breadcrumb_collapsed_links(
+          { text: simple_sanitize(parent.name), href: group_path(parent), avatar_url: parent.try(:avatar_url) },
+          location: :before
+        )
       else
         full_title << breadcrumb_list_item(group_title_link(parent, hidable: false))
       end
 
-      push_to_schema_breadcrumb(simple_sanitize(parent.name), group_path(parent))
+      push_to_schema_breadcrumb(simple_sanitize(parent.name), group_path(parent), parent.try(:avatar_url))
     end
 
     full_title << render("layouts/nav/breadcrumbs/collapsed_inline_list", location: :before, title: _("Show all breadcrumbs"))
 
     full_title << breadcrumb_list_item(group_title_link(group))
-    push_to_schema_breadcrumb(simple_sanitize(group.name), group_path(group))
+    push_to_schema_breadcrumb(simple_sanitize(group.name), group_path(group), group.try(:avatar_url))
 
     full_title.join.html_safe
   end
@@ -288,15 +291,6 @@ module GroupsHelper
     end
 
     dropdown_data
-  end
-
-  def groups_explore_app_data
-    {
-      endpoint: explore_groups_path(format: :json),
-      empty_search_illustration: image_path('illustrations/empty-state/empty-search-md.svg'),
-      groups_empty_state_illustration: image_path('illustrations/empty-state/empty-groups-md.svg'),
-      initial_sort: project_list_sort_by
-    }.to_json
   end
 
   private

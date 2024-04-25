@@ -1,6 +1,5 @@
 <script>
-import { convertCandidateFromGraphql } from '~/ml/model_registry/utils';
-import { convertToGraphQLId, isGid } from '~/graphql_shared/utils';
+import { convertToGraphQLId } from '~/graphql_shared/utils';
 import { TYPENAME_PACKAGES_PACKAGE } from '~/graphql_shared/constants';
 import * as i18n from '../translations';
 import CandidateDetail from './candidate_detail.vue';
@@ -12,7 +11,6 @@ export default {
       import('~/packages_and_registries/package_registry/components/details/package_files.vue'),
     CandidateDetail,
   },
-  inject: ['projectPath'],
   props: {
     modelVersion: {
       type: Object,
@@ -20,25 +18,14 @@ export default {
     },
   },
   computed: {
+    packageId() {
+      return convertToGraphQLId(TYPENAME_PACKAGES_PACKAGE, this.modelVersion.packageId);
+    },
+    projectPath() {
+      return this.modelVersion.projectPath;
+    },
     packageType() {
       return 'ml_model';
-    },
-    isFromGraphql() {
-      return isGid(this.modelVersion.id);
-    },
-    candidate() {
-      if (this.isFromGraphql) {
-        return convertCandidateFromGraphql(this.modelVersion.candidate);
-      }
-
-      return this.modelVersion.candidate;
-    },
-    packageId() {
-      if (this.isFromGraphql) {
-        return this.modelVersion.packageId;
-      }
-
-      return convertToGraphQLId(TYPENAME_PACKAGES_PACKAGE, this.modelVersion.packageId);
     },
   },
   i18n,
@@ -66,9 +53,9 @@ export default {
 
     <div class="gl-mt-5">
       <span class="gl-font-weight-bold">{{ $options.i18n.MLFLOW_ID_LABEL }}:</span>
-      {{ candidate.info.eid }}
+      {{ modelVersion.candidate.info.eid }}
     </div>
 
-    <candidate-detail :candidate="candidate" :show-info-section="false" />
+    <candidate-detail :candidate="modelVersion.candidate" :show-info-section="false" />
   </div>
 </template>

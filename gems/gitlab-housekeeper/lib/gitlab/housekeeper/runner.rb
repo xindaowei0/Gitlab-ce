@@ -68,9 +68,9 @@ module Gitlab
 
               # If no merge request exists yet, create an empty one to allow keeps to use the web URL.
               unless @dry_run
-                merge_request = get_existing_merge_request(branch_name) || create(change, branch_name)
+                merge_reqeust = get_existing_merge_request(branch_name) || create(change, branch_name)
 
-                change.mr_web_url = merge_request['web_url']
+                change.mr_web_url = merge_reqeust['web_url']
               end
 
               git.in_branch(branch_name) do
@@ -136,10 +136,9 @@ module Gitlab
         @logger.puts change.description
         @logger.puts
 
-        if change.labels.present? || change.assignees.present? || change.reviewers.present?
+        if change.labels.present? || change.reviewers.present?
           @logger.puts '=> Attributes:'
           @logger.puts "Labels: #{change.labels.join(', ')}"
-          @logger.puts "Assignees: #{change.assignees.join(', ')}"
           @logger.puts "Reviewers: #{change.reviewers.join(', ')}"
           @logger.puts
         end

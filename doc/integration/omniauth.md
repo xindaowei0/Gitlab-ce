@@ -26,8 +26,9 @@ GitLab supports the following OmniAuth providers.
 | [Auth0](auth0.md)                                                   | `auth0`                    |
 | [AWS Cognito](../administration/auth/cognito.md)                    | `cognito`                  |
 | [Azure v2](azure.md)                                                | `azure_activedirectory_v2` |
+| [Azure v1](azure.md)                                                | `azure_oauth2`             |
 | [Bitbucket Cloud](bitbucket.md)                                     | `bitbucket`                |
-| [DingTalk](ding_talk.md)                                            | `dingtalk`                 |
+| [DingTalk](ding_talk.md)                                            | `dingtalk`                |
 | [Facebook](facebook.md)                                             | `facebook`                 |
 | [Generic OAuth 2.0](oauth2_generic.md)                              | `oauth2_generic`           |
 | [GitHub](github.md)                                                 | `github`                   |
@@ -292,6 +293,8 @@ omniauth:
 
 ## Link existing users to OmniAuth users
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/36664) in GitLab 13.4.
+
 You can automatically link OmniAuth users with existing GitLab users if their email addresses match.
 
 The following example enables automatic linking
@@ -426,6 +429,8 @@ omniauth:
 ::EndTabs
 
 ## Bypass two-factor authentication
+
+> - Introduced in GitLab 12.3.
 
 With certain OmniAuth providers, users can sign in without using two-factor authentication (2FA).
 

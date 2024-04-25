@@ -42,7 +42,6 @@ class UserPreference < MainClusterwide::ApplicationRecord
   attribute :use_web_ide_extension_marketplace, default: false
 
   enum visibility_pipeline_id_type: { id: 0, iid: 1 }
-  enum extensions_marketplace_opt_in_status: Enums::WebIde::ExtensionsMarketplaceOptInStatus.statuses
 
   class << self
     def notes_filters
@@ -125,10 +124,6 @@ class UserPreference < MainClusterwide::ApplicationRecord
     else
       super(value)
     end
-  end
-
-  def early_access_event_tracking?
-    early_access_program_participant? && early_access_program_tracking?
   end
 
   private

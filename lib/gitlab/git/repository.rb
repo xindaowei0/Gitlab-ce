@@ -788,6 +788,12 @@ module Gitlab
         gitaly_commit_client.ls_files(ref)
       end
 
+      def copy_gitattributes(ref)
+        wrapped_gitaly_errors do
+          gitaly_repository_client.apply_gitattributes(ref)
+        end
+      end
+
       def info_attributes
         return @info_attributes if @info_attributes
 
@@ -1012,12 +1018,12 @@ module Gitlab
         user, branch_name:, message:, actions:,
         author_email: nil, author_name: nil,
         start_branch_name: nil, start_sha: nil, start_repository: nil,
-        force: false, sign: true)
+        force: false)
 
         wrapped_gitaly_errors do
           gitaly_operation_client.user_commit_files(user, branch_name,
               message, actions, author_email, author_name,
-              start_branch_name, start_repository, force, start_sha, sign)
+              start_branch_name, start_repository, force, start_sha)
         end
       end
       # rubocop:enable Metrics/ParameterLists
@@ -1320,6 +1326,10 @@ module Gitlab
       # Ref names must start with `refs/`.
       def gitaly_ref_exists?(ref_name)
         gitaly_ref_client.ref_exists?(ref_name)
+      end
+
+      def gitaly_copy_gitattributes(revision)
+        gitaly_repository_client.apply_gitattributes(revision)
       end
 
       def gitaly_delete_refs(*ref_names)

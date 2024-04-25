@@ -90,8 +90,7 @@ module EmailsHelper
     ].join(';')
   end
 
-  def closure_reason_text(closed_via, format:, name:)
-    name = sanitize_name(name)
+  def closure_reason_text(closed_via, format: nil)
     case closed_via
     when MergeRequest
       merge_request = MergeRequest.find(closed_via[:id]).present
@@ -101,10 +100,10 @@ module EmailsHelper
       case format
       when :html
         merge_request_link = link_to(merge_request.to_reference, merge_request.web_url)
-        safe_format(_("Issue was closed by %{name} via merge request %{link}"), name: name, link: merge_request_link)
+        _("via merge request %{link}").html_safe % { link: merge_request_link }
       else
         # If it's not HTML nor text then assume it's text to be safe
-        _("Issue was closed by %{name} via merge request %{link}") % { name: name, link: "#{merge_request.to_reference} (#{merge_request.web_url})" }
+        _("via merge request %{link}") % { link: "#{merge_request.to_reference} (#{merge_request.web_url})" }
       end
     when String
       # Technically speaking this should be Commit but per
@@ -112,13 +111,9 @@ module EmailsHelper
       # we can't deserialize Commit without custom serializer for ActiveJob
       return "" unless Ability.allowed?(@recipient, :download_code, @project)
 
-      _("Issue was closed by %{name} via %{closed_via}") % { name: name, closed_via: closed_via }
+      _("via %{closed_via}") % { closed_via: closed_via }
     else
-      if name
-        _("Issue was closed by %{name}") % { name: name }
-      else
-        ""
-      end
+      ""
     end
   end
 

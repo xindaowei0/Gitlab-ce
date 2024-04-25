@@ -28,7 +28,7 @@ export default {
 
 <template>
   <div :id="popoverId">
-    <span class="gl-italic">
+    <span class="gl-font-style-italic">
       {{ errorContent.tableText }}
     </span>
 

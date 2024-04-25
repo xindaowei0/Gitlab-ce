@@ -56,7 +56,7 @@ Prerequisites:
 1. Select **New role**.
 1. In **Base role to use as template**, select an existing default role.
 1. In **Role name**, enter the custom role's title.
-1. In **Description**, enter a description for the custom role. 255 characters max.
+1. Optional. In **Description**, enter a description for the custom role.
 1. Select the **Permissions** for the new custom role.
 1. Select **Create role**.
 
@@ -80,7 +80,7 @@ After you create a custom role for your self-managed instance, you can assign th
 1. Select **New role**.
 1. In **Base role to use as template**, select an existing default role.
 1. In **Role name**, enter the custom role's title.
-1. In **Description**, enter a description for the custom role. 255 characters max.
+1. Optional. In **Description**, enter a description for the custom role.
 1. Select the **Permissions** for the new custom role.
 1. Select **Create role**.
 
@@ -92,36 +92,6 @@ In **Settings > Roles and Permissions**, the list of all custom roles displays t
 - Permissions.
 
 To create a custom role, you can also [use the API](../api/graphql/reference/index.md#mutationmemberrolecreate).
-
-## Edit a custom role
-
-Custom roles can be edited after they are created. The base role can't be changed. If you need to change the base role, you will need to create a new custom role.
-
-### GitLab SaaS
-
-Prerequisites:
-
-- You must have the Owner role for the group.
-
-1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings > Roles and Permissions**.
-1. Select the three dots for the custom role, then select **Edit role**.
-1. Modify the role as needed.
-1. Select **Save role** to update the role.
-
-### GitLab self-managed
-
-Prerequisites:
-
-- You must be an administrator for the self-managed instance.
-
-1. On the left sidebar, at the bottom, select **Admin Area**.
-1. Select **Settings > Roles and Permissions**.
-1. Select the three dots for the custom role, then select **Edit role**.
-1. Modify the role as needed.
-1. Select **Save role** to update the role.
-
-To edit a custom role, you can also [use the API](../api/graphql/reference/index.md#mutationmemberroleupdate).
 
 ## Delete the custom role
 
@@ -234,23 +204,6 @@ curl --request PUT --header "Content-Type: application/json" --header "Authoriza
 curl --request PUT --header "Content-Type: application/json" --header "Authorization: Bearer <your_access_token>" --data '{"member_role_id": null, "access_level": 10}' "https://gitlab.example.com/api/v4/groups/<group_id>/members/<user_id>"
 ```
 
-## Inheritance
-
-If a user belongs to a group, they are a _direct member_ of the group
-and an [inherited member](project/members/index.md#inherited-membership)
-of any subgroups or projects. If a user is assigned a custom role
-by the top-level group, the permissions of the role are also inherited by subgroups
-and projects.
-
-For example, assume the following structure exists:
-
-- Group A
-  - Subgroup B
-    - Project 1
-
-If a custom role with Developer + `Manage CI/CD variables` permission is assigned to Group A,
-the user also has `Manage CI/CD variables` permission for Subgroup B and Project 1.
-
 ## Billing and seat usage
 
 When you enable a custom role for a user with the Guest role, that user has
@@ -263,28 +216,9 @@ This does not apply when the user's custom role only has the `read_code` permiss
 enabled. Guest users with that specific permission only are not considered billable users
 and do not use a seat.
 
-## Supported objects
-
-You can assign custom roles and permissions to the following:
-
-| Object       | Version       | Issue                                                  |
-| ----         | ----          | ----                                                   |
-| Users        | 15.9          | Released                                               |
-| Groups       | Not supported | [Issue 443369](https://gitlab.com/gitlab-org/gitlab/-/issues/443369) |
-| Tokens       | Not supported | [Issue 434354](https://gitlab.com/gitlab-org/gitlab/-/issues/434354) |
-
-## Supported group links
-
-You can sync users to custom roles with following authentication providers:
-
-- See [Configure SAML Group Links](group/saml_sso/group_sync.md#configure-saml-group-links).
-- LDAP Group Links are not supported, but [issue 435229](https://gitlab.com/gitlab-org/gitlab/-/issues/435229)
-  proposes to change this.
-
 ## Known issues
 
 - If a user with a custom role is shared with a group or project, their custom
   role is not transferred over with them. The user has the regular Guest role in
   the new group or project.
 - You cannot use an [Auditor user](../administration/auditor_users.md) as a template for a custom role.
-- There can be only 10 custom roles on your instance or namespace. See [issue 450929](https://gitlab.com/gitlab-org/gitlab/-/issues/450929) for more details.

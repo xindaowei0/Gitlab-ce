@@ -23,7 +23,7 @@ WARNING:
 This feature is in [Beta](../../policy/experiment-beta-support.md#beta) and subject to change without notice.
 For more information, see [epic 9404](https://gitlab.com/groups/gitlab-org/-/epics/9404).
 
-With exact code search, you can use regular expressions and exact strings to search for code in one or more projects.
+With exact code search, you can use regular expressions and exact strings to search for code in a project.
 You can use backslashes to escape special characters and double quotes to search for exact strings.
 
 Exact code search is powered by [Zoekt](https://github.com/sourcegraph/zoekt)
@@ -60,37 +60,22 @@ Use this feature to search code across the entire GitLab instance.
 Global code search does not perform well on large GitLab instances.
 If you enable this feature for instances with more than 20,000 projects, your search might time out.
 
-## Search modes
+## Syntax
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/434417) in GitLab 16.8 [with a flag](../../administration/feature_flags.md) named `zoekt_exact_search`. Disabled by default.
+This table shows some example queries for exact code search.
 
-FLAG:
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-
-When you enable `zoekt_exact_search`, you can switch between two search modes:
-
-- **Regular expression mode:** supports regular and boolean expressions.
-- **Exact match mode:** returns results that exactly match the query.
-
-When `zoekt_exact_search` is disabled, the regular expression mode is used by default.
-
-### Syntax
-
-This table shows some example queries for regular expression and exact match modes.
-
-| Query                | Regular expression mode                               | Exact match mode               |
-| -------------------- | ----------------------------------------------------- | ------------------------------ |
-| `"foo"`              | `foo`                                                 | `"foo"`                        |
-| `foo file:^doc/`     | `foo` in directories that start with `/doc`           | `foo` in directories that start with `/doc` |
-| `"class foo"`        | `class foo`                                           | `"class foo"`                  |
-| `class foo`          | `class` and `foo`                                     | `class foo`                    |
-| `foo or bar`         | `foo` or `bar`                                        | `foo or bar`                   |
-| `class Foo`          | `class` (case insensitive) and `Foo` (case sensitive) | `class Foo` (case insensitive) |
-| `class Foo case:yes` | `class` and `Foo` (both case sensitive)               | `class Foo` (case sensitive)   |
-| `foo -bar`           | `foo` but not `bar`                                   | `foo -bar`                     |
-| `foo file:js`        | `foo` in files with names that contain `js`           | `foo` in files with names that contain `js` |
-| `foo -file:test`     | `foo` in files with names that do not contain `test`  | `foo` in files with names that do not contain `test` |
-| `foo lang:ruby`      | `foo` in Ruby source code                             | `foo` in Ruby source code      |
-| `foo file:\.js$`     | `foo` in files with names that end with `.js`         | `foo` in files with names that end with `.js` |
-| `foo.*bar`           | `foo.*bar` (regular expression)                       | None                           |
+| Query                | Description                                                                       |
+|----------------------|-----------------------------------------------------------------------------------|
+| `foo`                | Returns files that contain `foo`.                                                 |
+| `foo file:^doc/`     | Returns files that contain `foo` in directories that start with `doc/`.           |
+| `"class foo"`        | Returns files that contain the exact string `class foo`.                          |
+| `class foo`          | Returns files that contain both `class` and `foo`.                                |
+| `foo or bar`         | Returns files that contain either `foo` or `bar`.                                 |
+| `class Foo`          | Returns files that contain `class` (case insensitive) and `Foo` (case sensitive). |
+| `class Foo case:yes` | Returns files that contain `class` and `Foo` (both case sensitive).               |
+| `foo -bar`           | Returns files that contain `foo` but not `bar`.                                   |
+| `foo file:js`        | Searches for `foo` in files with names that contain `js`.                         |
+| `foo -file:test`     | Searches for `foo` in files with names that do not contain `test`.                |
+| `foo lang:ruby`      | Searches for `foo` in Ruby source code.                                           |
+| `foo file:\.js$`     | Searches for `foo` in files with names that end with `.js`.                       |
+| `foo.*bar`           | Searches for strings that match the regular expression `foo.*bar`.                |
