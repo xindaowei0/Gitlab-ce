@@ -259,6 +259,14 @@ class NotifyPreview < ActionMailer::Preview
     Notify.service_desk_thank_you_email(issue.id).message
   end
 
+  def service_desk_new_participant_email
+    cleanup do
+      participant = IssueEmailParticipant.create!(issue: issue, email: 'user@example.com')
+
+      Notify.service_desk_new_participant_email(issue.id, participant).message
+    end
+  end
+
   def service_desk_custom_email_verification_email
     # TODO: create support_bot outside of the transaction
     # The exclusive lease is obtained when creating support_bot in app/mailers/emails/service_desk.rb

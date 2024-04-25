@@ -42934,6 +42934,9 @@ msgstr ""
 msgid "Reply to this email directly or %{view_it_on_gitlab}."
 msgstr ""
 
+msgid "Reply to this email to participate in the discussion. Everyone on the ticket will receive notifications of your reply."
+msgstr ""
+
 msgid "Reply…"
 msgstr ""
 
@@ -59184,6 +59187,9 @@ msgstr ""
 msgid "You can only transfer the project to namespaces you manage."
 msgstr ""
 
+msgid "You can opt-out from participating in this ticket. By doing so, you will no longer receive future updates unless you are added again as a participant."
+msgstr ""
+
 msgid "You can resolve the merge conflict using either the Interactive mode, by choosing %{use_ours} or %{use_theirs} buttons, or by editing the files directly. Commit these changes into %{branch_name}."
 msgstr ""
 
@@ -59365,6 +59371,9 @@ msgid "You have already reported this user"
 msgstr ""
 
 msgid "You have already requested access."
+msgstr ""
+
+msgid "You have been added to ticket #%{issue_iid}."
 msgstr ""
 
 msgid "You have been granted %{access_level} access to the %{source_link} %{source_type}."
