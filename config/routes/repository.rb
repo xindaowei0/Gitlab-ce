@@ -99,6 +99,8 @@ resources :commit, only: [:show], constraints: { id: Gitlab::Git::Commit::SHA_PA
     post :revert
     post :cherry_pick
     get :diff_for_path
+    get :diff_files, to: 'commit#rapid_diffs',
+      constraints: ->(params) { params[:rapid_diffs] == 'true' }
     get :diff_files
     get :merge_requests
   end
