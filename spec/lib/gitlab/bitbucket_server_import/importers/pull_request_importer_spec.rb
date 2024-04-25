@@ -37,6 +37,14 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestImporter, fe
       )
     end
 
+    it 'creates head refs for imported merge requests' do
+      project.repository.create_branch(pull_request.source_branch_name, 'master')
+
+      importer.execute
+
+      expect(project.repository.commit("refs/#{Repository::REF_MERGE_REQUEST}/#{pull_request.iid}/head")).to be_present
+    end
+
     context 'when the `bitbucket_server_user_mapping_by_username` flag is disabled' do
       before do
         stub_feature_flags(bitbucket_server_user_mapping_by_username: false)
