@@ -38,7 +38,7 @@ export default {
   },
   tooltipConfig: {
     boundary: 'viewport',
-    placement: 'top',
+    placement: 'left',
     customClass: 'gl-pointer-events-none',
   },
   components: {
@@ -77,7 +77,7 @@ export default {
 
       return {
         boundary,
-        placement: 'bottom',
+        placement: 'left',
         customClass: 'gl-pointer-events-none',
       };
     },
@@ -101,23 +101,18 @@ export default {
     },
     tooltipText() {
       const textBuilder = [];
-      const { name: jobName } = this.job;
-
-      if (jobName) {
-        textBuilder.push(jobName);
-      }
-
       const { tooltip: statusTooltip } = this.status;
-      if (jobName && statusTooltip) {
-        textBuilder.push('-');
-      }
 
       if (statusTooltip) {
+        const statusText = statusTooltip.charAt(0).toUpperCase() + statusTooltip.slice(1);
+
         if (this.isDelayedJob) {
-          textBuilder.push(sprintf(statusTooltip, { remainingTime: this.remainingTime }));
+          textBuilder.push(sprintf(statusText, { remainingTime: this.remainingTime }));
         } else {
-          textBuilder.push(statusTooltip);
+          textBuilder.push(statusText);
         }
+      } else {
+        textBuilder.push(this.status?.text);
       }
 
       return textBuilder.join(' ');
