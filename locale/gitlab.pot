@@ -17908,6 +17908,9 @@ msgstr ""
 msgid "Deployment|Approved"
 msgstr ""
 
+msgid "Deployment|Approved as %{role}"
+msgstr ""
+
 msgid "Deployment|Branch"
 msgstr ""
 
@@ -17972,6 +17975,9 @@ msgid "Deployment|Reject"
 msgstr ""
 
 msgid "Deployment|Rejected"
+msgstr ""
+
+msgid "Deployment|Rejected as %{role}"
 msgstr ""
 
 msgid "Deployment|Related Tags"
@@ -60879,6 +60885,9 @@ msgid "error"
 msgstr ""
 
 msgid "estimateCommand|%{slash_command} overwrites the total estimated time."
+msgstr ""
+
+msgid "event"
 msgstr ""
 
 msgid "example.com"
