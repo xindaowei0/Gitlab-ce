@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+# Random comment
 class MergeRequest < ApplicationRecord
   include AtomicInternalId
   include IidRoutes
