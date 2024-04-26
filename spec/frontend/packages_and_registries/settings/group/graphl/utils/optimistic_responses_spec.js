@@ -8,12 +8,12 @@ describe('Optimistic responses', () => {
   describe('updateGroupPackagesSettingsOptimisticResponse', () => {
     it('returns the correct structure', () => {
       expect(updateGroupPackagesSettingsOptimisticResponse({ foo: 'bar' })).toMatchInlineSnapshot(`
-        Object {
+        {
           "__typename": "Mutation",
-          "updateNamespacePackageSettings": Object {
+          "updateNamespacePackageSettings": {
             "__typename": "UpdateNamespacePackageSettingsPayload",
-            "errors": Array [],
-            "packageSettings": Object {
+            "errors": [],
+            "packageSettings": {
               "foo": "bar",
             },
           },
@@ -26,14 +26,14 @@ describe('Optimistic responses', () => {
     it('returns the correct structure', () => {
       expect(updateGroupDependencyProxySettingsOptimisticResponse({ foo: 'bar' }))
         .toMatchInlineSnapshot(`
-        Object {
+        {
           "__typename": "Mutation",
-          "updateDependencyProxySettings": Object {
+          "updateDependencyProxySettings": {
             "__typename": "UpdateDependencyProxySettingsPayload",
-            "dependencyProxySetting": Object {
+            "dependencyProxySetting": {
               "foo": "bar",
             },
-            "errors": Array [],
+            "errors": [],
           },
         }
       `);
@@ -44,14 +44,14 @@ describe('Optimistic responses', () => {
     it('returns the correct structure', () => {
       expect(updateDependencyProxyImageTtlGroupPolicyOptimisticResponse({ foo: 'bar' }))
         .toMatchInlineSnapshot(`
-        Object {
+        {
           "__typename": "Mutation",
-          "updateDependencyProxyImageTtlGroupPolicy": Object {
+          "updateDependencyProxyImageTtlGroupPolicy": {
             "__typename": "UpdateDependencyProxyImageTtlGroupPolicyPayload",
-            "dependencyProxyImageTtlPolicy": Object {
+            "dependencyProxyImageTtlPolicy": {
               "foo": "bar",
             },
-            "errors": Array [],
+            "errors": [],
           },
         }
       `);

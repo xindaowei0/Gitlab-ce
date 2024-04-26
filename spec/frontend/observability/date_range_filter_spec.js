@@ -32,62 +32,62 @@ describe('DateRangeFilter', () => {
     expect(dateRangesDropdown.exists()).toBe(true);
     expect(dateRangesDropdown.props('selected')).toBe(defaultTimeRange.value);
     expect(dateRangesDropdown.props('dateRangeOptions')).toMatchInlineSnapshot(`
-      Array [
-        Object {
+      [
+        {
           "endDate": 2020-07-06T00:00:00.000Z,
           "startDate": 2020-07-05T23:55:00.000Z,
           "text": "Last 5 minutes",
           "value": "5m",
         },
-        Object {
+        {
           "endDate": 2020-07-06T00:00:00.000Z,
           "startDate": 2020-07-05T23:45:00.000Z,
           "text": "Last 15 minutes",
           "value": "15m",
         },
-        Object {
+        {
           "endDate": 2020-07-06T00:00:00.000Z,
           "startDate": 2020-07-05T23:30:00.000Z,
           "text": "Last 30 minutes",
           "value": "30m",
         },
-        Object {
+        {
           "endDate": 2020-07-06T00:00:00.000Z,
           "startDate": 2020-07-05T23:00:00.000Z,
           "text": "Last 1 hour",
           "value": "1h",
         },
-        Object {
+        {
           "endDate": 2020-07-06T00:00:00.000Z,
           "startDate": 2020-07-05T20:00:00.000Z,
           "text": "Last 4 hours",
           "value": "4h",
         },
-        Object {
+        {
           "endDate": 2020-07-06T00:00:00.000Z,
           "startDate": 2020-07-05T12:00:00.000Z,
           "text": "Last 12 hours",
           "value": "12h",
         },
-        Object {
+        {
           "endDate": 2020-07-06T00:00:00.000Z,
           "startDate": 2020-07-05T00:00:00.000Z,
           "text": "Last 24 hours",
           "value": "24h",
         },
-        Object {
+        {
           "endDate": 2020-07-06T00:00:00.000Z,
           "startDate": 2020-06-29T00:00:00.000Z,
           "text": "Last 7 days",
           "value": "7d",
         },
-        Object {
+        {
           "endDate": 2020-07-06T00:00:00.000Z,
           "startDate": 2020-06-22T00:00:00.000Z,
           "text": "Last 14 days",
           "value": "14d",
         },
-        Object {
+        {
           "endDate": 2020-07-06T00:00:00.000Z,
           "startDate": 2020-06-06T00:00:00.000Z,
           "text": "Last 30 days",

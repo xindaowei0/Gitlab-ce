@@ -4,7 +4,7 @@ describe('~/groups/store/utils', () => {
   describe('getGroupItemMetadata', () => {
     it('has default type', () => {
       expect(getGroupItemMicrodata({ type: 'silly' })).toMatchInlineSnapshot(`
-        Object {
+        {
           "descriptionItemprop": "description",
           "imageItemprop": "image",
           "itemprop": "owns",
@@ -17,7 +17,7 @@ describe('~/groups/store/utils', () => {
 
     it('has group props', () => {
       expect(getGroupItemMicrodata({ type: 'group' })).toMatchInlineSnapshot(`
-        Object {
+        {
           "descriptionItemprop": "description",
           "imageItemprop": "logo",
           "itemprop": "subOrganization",
@@ -30,7 +30,7 @@ describe('~/groups/store/utils', () => {
 
     it('has project props', () => {
       expect(getGroupItemMicrodata({ type: 'project' })).toMatchInlineSnapshot(`
-        Object {
+        {
           "descriptionItemprop": "description",
           "imageItemprop": "image",
           "itemprop": "owns",
