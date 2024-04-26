@@ -4,6 +4,7 @@ Gitlab::Database::Partitioning.register_models(
   [
     AuditEvent,
     BatchedGitRefUpdates::Deletion,
+    Ci::BuildExecutionConfig,
     Ci::BuildMetadata,
     Ci::BuildName,
     Ci::Catalog::Resources::Components::Usage,
