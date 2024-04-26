@@ -22,6 +22,20 @@ module Gitlab
           def alert_condition
             ALERT_CONDITIONS[:below]
           end
+
+          def fetch_sli(query)
+            response = client.query(query)
+
+            return unless response
+
+            nodes_sli = response.map do |patroni_node|
+              Array.wrap(patroni_node.fetch('value', [])).second
+            end
+
+            return if nodes_sli.compact.empty?
+
+            (nodes_sli.sum(&:to_f) / nodes_sli.size)
+          end
         end
       end
     end

@@ -12,6 +12,14 @@ RSpec.describe Gitlab::Database::HealthStatus::Indicators::PatroniApdex, :aggreg
     let(:sli_with_good_condition) { { main: 0.991, ci: 0.951 } }
     let(:sli_with_bad_condition) { { main: 0.989, ci: 0.949 } }
 
+    let(:sli_with_good_condition_query) do
+      [{ "value" => [1662423310.878, sli_with_good_condition[schema]] }]
+    end
+
+    let(:sli_with_bad_condition_query) do
+      [{ "value" => [1662423310.878, sli_with_bad_condition[schema]] }]
+    end
+
     let(:prometheus_alert_db_indicators_settings) do
       {
         prometheus_api_url: prometheus_url,

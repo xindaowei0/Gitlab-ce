@@ -42,10 +42,10 @@
       "type": "object",
       "properties": {
         "main": {
-          "type": "integer"
+          "type": "number"
         },
         "ci": {
-          "type": "integer"
+          "type": "number"
         }
       }
     }

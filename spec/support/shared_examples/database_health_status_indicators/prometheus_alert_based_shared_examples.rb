@@ -89,7 +89,7 @@ RSpec.shared_examples 'Prometheus Alert based health indicator' do
         it 'returns Normal signal when SLI condition is met' do
           expect(prometheus_client).to receive(:query)
             .with(send("sli_query_#{schema}"))
-            .and_return([{ "value" => [1662423310.878, sli_with_good_condition[schema]] }])
+            .and_return(sli_with_good_condition_query)
           expect(evaluate).to be_a(Gitlab::Database::HealthStatus::Signals::Normal)
           expect(evaluate.reason).to include("#{indicator_name} SLI condition met")
         end
@@ -97,7 +97,7 @@ RSpec.shared_examples 'Prometheus Alert based health indicator' do
         it 'returns Stop signal when SLI condition is not met' do
           expect(prometheus_client).to receive(:query)
             .with(send("sli_query_#{schema}"))
-            .and_return([{ "value" => [1662423310.878, sli_with_bad_condition[schema]] }])
+            .and_return(sli_with_bad_condition_query)
           expect(evaluate).to be_a(Gitlab::Database::HealthStatus::Signals::Stop)
           expect(evaluate.reason).to include("#{indicator_name} SLI condition not met")
         end
