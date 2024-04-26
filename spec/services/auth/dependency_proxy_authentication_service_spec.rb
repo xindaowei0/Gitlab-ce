@@ -61,26 +61,10 @@ RSpec.describe Auth::DependencyProxyAuthenticationService, feature_category: :de
 
         it_behaves_like 'returning a token with an encoded field', 'deploy_token'
       end
-
-      context 'with packages_dependency_proxy_pass_token_to_policy disabled' do
-        before do
-          stub_feature_flags(packages_dependency_proxy_pass_token_to_policy: false)
-        end
-
-        it_behaves_like 'returning a token with an encoded field', 'deploy_token'
-      end
     end
 
     context 'with a human user' do
       it_behaves_like 'returning a token with an encoded field', 'user_id'
-
-      context 'with packages_dependency_proxy_pass_token_to_policy disabled' do
-        before do
-          stub_feature_flags(packages_dependency_proxy_pass_token_to_policy: false)
-        end
-
-        it_behaves_like 'returning a token with an encoded field', 'user_id'
-      end
     end
 
     context 'with a personal access token user' do
@@ -119,14 +103,6 @@ RSpec.describe Auth::DependencyProxyAuthenticationService, feature_category: :de
         subject { service.execute(authentication_abilities: authentication_abilities) }
 
         it_behaves_like 'returning a token with an encoded field', 'group_access_token'
-
-        context 'with packages_dependency_proxy_pass_token_to_policy disabled' do
-          before do
-            stub_feature_flags(packages_dependency_proxy_pass_token_to_policy: false)
-          end
-
-          it_behaves_like 'returning a token with an encoded field', 'user_id'
-        end
 
         context 'revoked' do
           before do
