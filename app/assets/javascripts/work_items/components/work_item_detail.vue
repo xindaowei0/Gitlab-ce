@@ -233,9 +233,6 @@ export default {
     children() {
       return this.workItem ? findHierarchyWidgetChildren(this.workItem) : [];
     },
-    hasChildren() {
-      return !isEmpty(this.children);
-    },
     workItemBodyClass() {
       return {
         'gl-pt-5': !this.updateError && !this.isModal,
@@ -244,6 +241,9 @@ export default {
     showIntersectionObserver() {
       return !this.isModal && !this.editMode;
     },
+    hasLinkedWorkItems() {
+      return this.glFeatures.linkedWorkItems;
+    },
     workItemLinkedItems() {
       return this.isWidgetPresent(WIDGET_TYPE_LINKED_ITEMS);
     },
@@ -251,6 +251,9 @@ export default {
       return [WORK_ITEM_TYPE_VALUE_OBJECTIVE, WORK_ITEM_TYPE_VALUE_EPIC].includes(
         this.workItemType,
       );
+    },
+    showWorkItemLinkedItems() {
+      return this.hasLinkedWorkItems && this.workItemLinkedItems;
     },
     titleClassHeader() {
       return {
@@ -503,7 +506,6 @@ export default {
               :work-item-create-note-email="workItem.createNoteEmail"
               :is-modal="isModal"
               :work-item-state="workItem.state"
-              :has-children="hasChildren"
               @deleteWorkItem="$emit('deleteWorkItem', { workItemType, workItemId: workItem.id })"
               @toggleWorkItemConfidentiality="toggleConfidentiality"
               @error="updateError = $event"
@@ -607,7 +609,7 @@ export default {
             @addChild="$emit('addChild')"
           />
           <work-item-relationships
-            v-if="workItemLinkedItems"
+            v-if="showWorkItemLinkedItems"
             :work-item-id="workItem.id"
             :work-item-iid="workItemIid"
             :work-item-full-path="fullPath"

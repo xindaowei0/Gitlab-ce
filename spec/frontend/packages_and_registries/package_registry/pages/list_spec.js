@@ -44,12 +44,7 @@ describe('PackagesListApp', () => {
 
   const searchPayload = {
     sort: 'VERSION_DESC',
-    filters: {
-      packageName: 'foo',
-      packageType: 'CONAN',
-      packageVersion: '1.0.1',
-      packageStatus: 'DEFAULT',
-    },
+    filters: { packageName: 'foo', packageType: 'CONAN', packageVersion: '1.0.1' },
   };
 
   const findPackageTitle = () => wrapper.findComponent(PackageTitle);

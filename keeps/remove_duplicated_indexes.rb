@@ -23,9 +23,9 @@ module Keeps
   # ```
   class RemoveDuplicatedIndexes < ::Gitlab::Housekeeper::Keep
     MIGRATION_TEMPLATE = 'generator_templates/active_record/migration/'
-    FALLBACK_REVIEWER_FEATURE_CATEGORY = 'database'
+    DEFAULT_REVIEWER_GROUP = 'database'
 
-    def initialize(...)
+    def initialize
       ::Gitlab::Application.load_tasks
       ::ActiveRecord::Generators::MigrationGenerator.source_root(MIGRATION_TEMPLATE)
 
@@ -162,16 +162,19 @@ module Keeps
       table_info = Gitlab::Database::Dictionary.entries.find_by_table_name(table_name)
 
       table_info.feature_categories.map do |feature_category|
-        groups_helper.pick_reviewer_for_feature_category(feature_category, identifiers,
-          fallback_feature_category: FALLBACK_REVIEWER_FEATURE_CATEGORY)
+        group = groups_helper.group_for_feature_category(feature_category)
+
+        group = groups_helper.group_for_feature_category(DEFAULT_REVIEWER_GROUP) if group['backend_engineers'].empty?
+
+        groups_helper.pick_reviewer(group, identifiers)
       end
     end
 
     def labels(table_name)
       table_info = Gitlab::Database::Dictionary.entries.find_by_table_name(table_name)
 
-      group_labels = table_info.feature_categories.flat_map do |feature_category|
-        groups_helper.labels_for_feature_category(feature_category)
+      group_labels = table_info.feature_categories.map do |feature_category|
+        groups_helper.group_for_feature_category(feature_category)['label']
       end
 
       group_labels + %w[maintenance::scalability type::maintenance Category:Database]
@@ -185,11 +188,11 @@ module Keeps
 
     def reset_db
       ApplicationRecord.clear_all_connections!
-      ::Gitlab::Housekeeper::Shell.execute('rails', 'db:reset', env: { 'RAILS_ENV' => 'test' })
+      ::Gitlab::Housekeeper::Shell.execute({ 'RAILS_ENV' => 'test' }, 'rails', 'db:reset')
     end
 
     def migrate
-      ::Gitlab::Housekeeper::Shell.execute('rails', 'db:migrate', env: { 'RAILS_ENV' => 'test' })
+      ::Gitlab::Housekeeper::Shell.execute({ 'RAILS_ENV' => 'test' }, 'rails', 'db:migrate')
     end
 
     def groups_helper

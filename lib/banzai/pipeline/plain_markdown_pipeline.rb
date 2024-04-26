@@ -10,12 +10,12 @@ module Banzai
       # markdown processing
       def self.filters
         FilterArray[
-          Filter::MarkdownPreEscapeLegacyFilter,
+          Filter::MarkdownPreEscapeFilter,
           Filter::DollarMathPreFilter,
           Filter::BlockquoteFenceFilter,
           Filter::MarkdownFilter,
           Filter::DollarMathPostFilter,
-          Filter::MarkdownPostEscapeLegacyFilter
+          Filter::MarkdownPostEscapeFilter
         ]
       end
     end

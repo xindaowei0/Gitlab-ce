@@ -22,9 +22,7 @@ export default {
   data() {
     return {
       candidates: {},
-      errorMessage: '',
-      skipQueries: true,
-      queryVariables: undefined,
+      errorMessage: undefined,
     };
   },
   apollo: {
@@ -39,9 +37,6 @@ export default {
       error(error) {
         this.handleError(error);
       },
-      skip() {
-        return !this.queryVariables;
-      },
     },
   },
   computed: {
@@ -54,18 +49,31 @@ export default {
     pageInfo() {
       return this.candidates?.pageInfo ?? {};
     },
+    queryVariables() {
+      return {
+        id: this.gid,
+        first: GRAPHQL_PAGE_SIZE,
+      };
+    },
     items() {
       return this.candidates?.nodes ?? [];
     },
   },
   methods: {
-    fetchPage(variables) {
-      this.errorMessage = '';
-      this.queryVariables = {
-        id: this.gid,
-        first: GRAPHQL_PAGE_SIZE,
-        ...variables,
+    fetchPage(newPageInfo) {
+      const variables = {
+        ...this.queryVariables,
+        ...newPageInfo,
       };
+
+      this.$apollo.queries.candidates
+        .fetchMore({
+          variables,
+          updateQuery: (previousResult, { fetchMoreResult }) => {
+            return fetchMoreResult;
+          },
+        })
+        .catch(this.handleError);
     },
     handleError(error) {
       this.errorMessage = makeLoadCandidatesErrorMessage(error.message);
@@ -83,7 +91,6 @@ export default {
       :page-info="pageInfo"
       :items="items"
       :error-message="errorMessage"
-      :is-loading="isLoading"
       @fetch-page="fetchPage"
     >
       <template #empty-state>

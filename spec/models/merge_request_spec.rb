@@ -152,10 +152,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
 
     let_it_be(:merge_request4) { create(:merge_request, :prepared, :draft_merge_request) }
 
-    before_all do
-      merge_request1.merge_request_reviewers.update_all(state: :requested_changes)
-    end
-
     describe '.preload_target_project_with_namespace' do
       subject(:mr) { described_class.preload_target_project_with_namespace.first }
 
@@ -178,28 +174,8 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
     end
 
     describe '.review_requested_to' do
-      let(:state) { nil }
-
-      subject(:merge_requests) { described_class.review_requested_to(user1, state) }
-
       it 'returns MRs that the user has been requested to review' do
-        expect(merge_requests).to eq([merge_request1])
-      end
-
-      context 'when state is requested_changes' do
-        let(:state) { 'requested_changes' }
-
-        it 'returns MRs that the user has been requested to review and has the passed state' do
-          expect(merge_requests).to eq([merge_request1])
-        end
-      end
-
-      context 'when state is approved' do
-        let(:state) { 'approved' }
-
-        it 'returns MRs that the user has been requested to review and has the passed state' do
-          expect(merge_requests).to eq([])
-        end
+        expect(described_class.review_requested_to(user1)).to eq([merge_request1])
       end
     end
 
@@ -207,12 +183,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       it 'returns MRs that the user has not been requested to review' do
         expect(described_class.no_review_requested_to(user1))
           .to eq([merge_request2, merge_request3, merge_request4])
-      end
-    end
-
-    describe '.review_state' do
-      it 'returns MRs that have a reviewer with the passed state' do
-        expect(described_class.review_state(:requested_changes)).to eq([merge_request1])
       end
     end
 
@@ -2145,38 +2115,21 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
     let(:commits) { double }
     let(:committers) { double }
 
-    context 'when not given with_merge_commits, lazy and include_author_when_signed' do
+    context 'when not given with_merge_commits and lazy' do
       it 'calls committers on the commits object with the expected param' do
         expect(subject).to receive(:commits).and_return(commits)
-
-        expect(commits)
-          .to receive(:committers)
-          .with(
-            with_merge_commits: false,
-            lazy: false,
-            include_author_when_signed: false
-          )
-          .and_return(committers)
+        expect(commits).to receive(:committers).with(with_merge_commits: false, lazy: false).and_return(committers)
 
         expect(subject.committers).to eq(committers)
       end
 
-      context 'when with_merge_commits, lazy and include_author_when_signed arguments changes' do
+      context 'when with_merge_commits and lazy arguments changes' do
         it 'does not use memoized value' do
           subject.committers # this memoizes the value with with_merge_commits and lazy as false
 
           expect(subject).to receive(:commits).and_return(commits)
-
-          expect(commits)
-            .to receive(:committers)
-            .with(
-              with_merge_commits: true,
-              lazy: true,
-              include_author_when_signed: true
-            )
-            .and_return(committers)
-
-          subject.committers(with_merge_commits: true, lazy: true, include_author_when_signed: true)
+          expect(commits).to receive(:committers).with(with_merge_commits: true, lazy: true).and_return(committers)
+          subject.committers(with_merge_commits: true, lazy: true)
         end
       end
     end
@@ -2184,15 +2137,7 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
     context 'when given with_merge_commits true' do
       it 'calls committers on the commits object with the expected param' do
         expect(subject).to receive(:commits).and_return(commits)
-
-        expect(commits)
-          .to receive(:committers)
-          .with(
-            with_merge_commits: true,
-            lazy: false,
-            include_author_when_signed: false
-          )
-          .and_return(committers)
+        expect(commits).to receive(:committers).with(with_merge_commits: true, lazy: false).and_return(committers)
 
         expect(subject.committers(with_merge_commits: true)).to eq(committers)
       end
@@ -2201,34 +2146,9 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
     context 'when given lazy true' do
       it 'calls committers on the commits object with the expected param' do
         expect(subject).to receive(:commits).and_return(commits)
-
-        expect(commits)
-          .to receive(:committers)
-          .with(
-            with_merge_commits: false,
-            lazy: true,
-            include_author_when_signed: false
-          )
-          .and_return(committers)
+        expect(commits).to receive(:committers).with(with_merge_commits: false, lazy: true).and_return(committers)
 
         expect(subject.committers(lazy: true)).to eq(committers)
-      end
-    end
-
-    context 'when given include_author_when_signed true' do
-      it 'calls committers on the commits object with the expected param' do
-        expect(subject).to receive(:commits).and_return(commits)
-
-        expect(commits)
-          .to receive(:committers)
-          .with(
-            with_merge_commits: false,
-            lazy: false,
-            include_author_when_signed: true
-          )
-          .and_return(committers)
-
-        expect(subject.committers(include_author_when_signed: true)).to eq(committers)
       end
     end
   end
@@ -6502,6 +6422,22 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       end
 
       it { is_expected.to eq(second_to_last_merge_request_diff) }
+    end
+  end
+
+  describe '#has_changes_requested?' do
+    let_it_be(:merge_request) { create(:merge_request, reviewers: [create(:user)]) }
+
+    context 'reviews have requested changed' do
+      before_all do
+        merge_request.merge_request_reviewers.first.update!(state: :requested_changes)
+      end
+
+      it { expect(merge_request.has_changes_requested?).to be_truthy }
+    end
+
+    context 'reviews have not requested changed' do
+      it { expect(merge_request.has_changes_requested?).to be_falsey }
     end
   end
 

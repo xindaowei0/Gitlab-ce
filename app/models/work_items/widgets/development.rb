@@ -3,9 +3,6 @@
 module WorkItems
   module Widgets
     class Development < Base
-      def related_merge_requests
-        work_item.merge_requests_closing_issues
-      end
     end
   end
 end

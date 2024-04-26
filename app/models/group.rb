@@ -930,6 +930,10 @@ class Group < Namespace
     feature_flag_enabled_for_self_or_ancestor?(:work_items_mvc_2)
   end
 
+  def linked_work_items_feature_flag_enabled?
+    feature_flag_enabled_for_self_or_ancestor?(:linked_work_items)
+  end
+
   def work_items_rolledup_dates_feature_flag_enabled?
     feature_flag_enabled_for_self_or_ancestor?(:work_items_rolledup_dates)
   end
@@ -965,10 +969,6 @@ class Group < Namespace
 
   def packages_policy_subject
     ::Packages::Policies::Group.new(self)
-  end
-
-  def dependency_proxy_for_containers_policy_subject
-    ::Packages::Policies::DependencyProxy::Group.new(self)
   end
 
   def update_two_factor_requirement_for_members

@@ -3868,11 +3868,6 @@ export const groupWorkItemsQueryResponse = {
   data: {
     group: {
       id: 'gid://gitlab/Group/3',
-      workItemStateCounts: {
-        all: 3,
-        closed: 1,
-        opened: 2,
-      },
       workItems: {
         nodes: [
           {

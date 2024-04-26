@@ -5,8 +5,7 @@ class IssuableBaseService < ::BaseContainerService
 
   def available_callbacks
     [
-      Issuable::Callbacks::Milestone,
-      Issuable::Callbacks::TimeTracking
+      Issuable::Callbacks::Milestone
     ].freeze
   end
 

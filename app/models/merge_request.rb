@@ -96,7 +96,6 @@ class MergeRequest < ApplicationRecord
 
   has_many :merge_requests_closing_issues,
     class_name: 'MergeRequestsClosingIssues',
-    inverse_of: :merge_request,
     dependent: :delete_all # rubocop:disable Cop/ActiveRecordDependent
   has_many :merge_requests_closing_issues_closes_work_item,
     -> { closes_work_item },
@@ -440,7 +439,7 @@ class MergeRequest < ApplicationRecord
   scope :preload_milestoneish_associations, -> { preload_routables.preload(:assignees, :labels) }
 
   scope :with_web_entity_associations, -> do
-    preload(:author, :labels, target_project: [:project_feature, { group: [:route, :parent], namespace: :route }])
+    preload(:author, :labels, target_project: [:project_feature, group: [:route, :parent], namespace: :route])
   end
 
   scope :with_auto_merge_enabled, -> do
@@ -461,11 +460,12 @@ class MergeRequest < ApplicationRecord
     where(reviewers_subquery.exists.not)
   end
 
-  scope :review_requested_to, ->(user, state = nil) do
-    scope = reviewers_subquery.where(Arel::Table.new("#{to_ability_name}_reviewers")[:user_id].eq(user.id))
-    scope = scope.where(Arel::Table.new("#{to_ability_name}_reviewers")[:state].eq(MergeRequestReviewer.states[state])) if state
-
-    where(scope.exists)
+  scope :review_requested_to, ->(user) do
+    where(
+      reviewers_subquery
+        .where(Arel::Table.new("#{to_ability_name}_reviewers")[:user_id].eq(user.id))
+        .exists
+    )
   end
 
   scope :no_review_requested_to, ->(user) do
@@ -474,14 +474,6 @@ class MergeRequest < ApplicationRecord
         .where(Arel::Table.new("#{to_ability_name}_reviewers")[:user_id].eq(user.id))
         .exists
         .not
-    )
-  end
-
-  scope :review_state, ->(state) do
-    where(
-      reviewers_subquery
-        .where(Arel::Table.new("#{to_ability_name}_reviewers")[:state].eq(MergeRequestReviewer.states[state]))
-        .exists
     )
   end
 
@@ -690,13 +682,9 @@ class MergeRequest < ApplicationRecord
     [:assignees, :reviewers] + super
   end
 
-  def committers(with_merge_commits: false, lazy: false, include_author_when_signed: false)
-    strong_memoize_with(:committers, with_merge_commits, lazy, include_author_when_signed) do
-      commits.committers(
-        with_merge_commits: with_merge_commits,
-        lazy: lazy,
-        include_author_when_signed: include_author_when_signed
-      )
+  def committers(with_merge_commits: false, lazy: false)
+    strong_memoize_with(:committers, with_merge_commits, lazy) do
+      commits.committers(with_merge_commits: with_merge_commits, lazy: lazy)
     end
   end
 
@@ -2160,12 +2148,8 @@ class MergeRequest < ApplicationRecord
     merge_request_reviewers.where(user_id: user_ids)
   end
 
-  def create_requested_changes(user)
-    # Overridden in EE
-  end
-
-  def destroy_requested_changes(user)
-    # Overridden in EE
+  def has_changes_requested?
+    merge_request_reviewers.exists?(state: :requested_changes)
   end
 
   def batch_update_reviewer_state(user_ids, state)
