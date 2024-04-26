@@ -6,4 +6,4 @@ rollout_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/443872
 milestone: '16.11'
 group: group::code review
 type: gitlab_com_derisk
-default_enabled: false
+default_enabled: true
