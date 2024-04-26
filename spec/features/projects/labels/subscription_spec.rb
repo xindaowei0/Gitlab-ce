@@ -40,16 +40,14 @@ RSpec.describe 'Labels subscription', feature_category: :team_planning do
 
         click_link_on_dropdown('Subscribe at group level')
 
-        expect(page).not_to have_selector('.dropdown-group-label')
         expect(page).to have_button 'Unsubscribe'
 
         click_button 'Unsubscribe'
 
-        expect(page).to have_selector('.dropdown-group-label')
+        expect(page).not_to have_button 'Unsubscribe'
 
         click_link_on_dropdown('Subscribe at project level')
 
-        expect(page).not_to have_selector('.dropdown-group-label')
         expect(page).to have_button 'Unsubscribe'
       end
     end
@@ -67,10 +65,11 @@ RSpec.describe 'Labels subscription', feature_category: :team_planning do
   end
 
   def click_link_on_dropdown(text)
-    find('.dropdown-group-label').click
+    subscribe_dropdown = find_by_testid('subscribe-dropdown')
+    subscribe_dropdown.click
 
-    page.within('.dropdown-group-label') do
-      find('.js-subscribe-button', text: text).click
+    page.within(subscribe_dropdown) do
+      click_button text
     end
   end
 end

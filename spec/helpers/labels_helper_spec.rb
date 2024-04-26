@@ -253,24 +253,6 @@ RSpec.describe LabelsHelper do
     end
   end
 
-  describe '#label_status_tooltip' do
-    let(:status) { 'unsubscribed'.inquiry }
-
-    subject { label_status_tooltip(label.present(issuable_subject: nil), status) }
-
-    context 'with a project label' do
-      let(:label) { create(:label, title: 'bug') }
-
-      it { is_expected.to eq('Subscribe at project level') }
-    end
-
-    context 'with a group label' do
-      let(:label) { create(:group_label, title: 'bug') }
-
-      it { is_expected.to eq('Subscribe at group level') }
-    end
-  end
-
   describe '#label_tooltip_title' do
     let(:html) { '<img src="example.png">This is an image</img>' }
     let(:label_with_html_content) { create(:label, title: 'test', description: html) }
@@ -328,29 +310,6 @@ RSpec.describe LabelsHelper do
 
     it 'does not include the color' do
       expect(wrap_label_html('xss', label: xss_label)).not_to include('color:')
-    end
-  end
-
-  describe '#label_subscription_toggle_button_text' do
-    let(:label) { instance_double(Label) }
-    let(:current_user) { instance_double(User) }
-
-    subject { label_subscription_toggle_button_text(label) }
-
-    context 'when the label is subscribed' do
-      before do
-        allow(label).to receive(:subscribed?).and_return(true)
-      end
-
-      it { is_expected.to eq(_('Unsubscribe')) }
-    end
-
-    context 'when the label is not subscribed' do
-      before do
-        allow(label).to receive(:subscribed?).and_return(false)
-      end
-
-      it { is_expected.to eq(_('Subscribe')) }
     end
   end
 end

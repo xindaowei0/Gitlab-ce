@@ -2,6 +2,7 @@ import $ from 'jquery';
 import Vue from 'vue';
 import { BV_SHOW_MODAL } from '~/lib/utils/constants';
 import Translate from '~/vue_shared/translate';
+import { parseBoolean } from '~/lib/utils/common_utils';
 import DeleteLabelModal from './components/delete_label_modal.vue';
 import LabelActions from './components/label_actions.vue';
 import PromoteLabelModal from './components/promote_label_modal.vue';
@@ -9,9 +10,8 @@ import eventHub, {
   EVENT_DELETE_LABEL_MODAL_SUCCESS,
   EVENT_OPEN_DELETE_LABEL_MODAL,
 } from './event_hub';
-import GroupLabelSubscription from './group_label_subscription';
+import LabelSubscriptionActions from './components/label_subscription_actions.vue';
 import LabelManager from './label_manager';
-import ProjectLabelSubscription from './project_label_subscription';
 
 export function initDeleteLabelModal(optionalProps = {}) {
   document.querySelectorAll('.js-delete-label-modal-button').forEach((button) => {
@@ -33,19 +33,38 @@ export function initDeleteLabelModal(optionalProps = {}) {
   }).$mount();
 }
 
+export function initSubscriptionActions() {
+  document.querySelectorAll('.js-vue-subscription-actions').forEach((el) => {
+    const {
+      initialStatus,
+      labelType,
+      canSubscribeInDifferentLevels,
+      toggleSubscriptionProjectLabelPath,
+      toggleSubscriptionGroupLabelPath,
+    } = el.dataset;
+    return new Vue({
+      el,
+      render(createElement) {
+        return createElement(LabelSubscriptionActions, {
+          props: {
+            initialStatus,
+            labelType,
+            canSubscribeInDifferentLevels: parseBoolean(canSubscribeInDifferentLevels),
+            toggleSubscriptionProjectLabelPath,
+            toggleSubscriptionGroupLabelPath,
+          },
+        });
+      },
+    });
+  });
+}
+
 export function initLabels() {
   if ($('.prioritized-labels').length) {
     new LabelManager(); // eslint-disable-line no-new
   }
-  $('.js-label-subscription').each((i, el) => {
-    const $el = $(el);
 
-    if ($el.find('.dropdown-group-label').length) {
-      new GroupLabelSubscription($el); // eslint-disable-line no-new
-    } else {
-      new ProjectLabelSubscription($el); // eslint-disable-line no-new
-    }
-  });
+  initSubscriptionActions();
 }
 
 export function initLabelIndex() {

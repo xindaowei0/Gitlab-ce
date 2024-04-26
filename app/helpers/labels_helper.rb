@@ -140,20 +140,6 @@ module LabelsHelper
     'unsubscribed'
   end
 
-  def toggle_subscription_label_path(label, project)
-    return toggle_subscription_group_label_path(label.group, label) unless project
-
-    case label_subscription_status(label, project)
-    when 'group-level' then toggle_subscription_group_label_path(label.group, label)
-    when 'project-level' then toggle_subscription_project_label_path(project, label)
-    when 'unsubscribed' then toggle_subscription_project_label_path(project, label)
-    end
-  end
-
-  def label_subscription_toggle_button_text(label, project = nil)
-    label.subscribed?(current_user, project) ? _('Unsubscribe') : _('Subscribe')
-  end
-
   def create_label_title(subject)
     case subject
     when Group
@@ -185,14 +171,6 @@ module LabelsHelper
     else
       _('View labels')
     end
-  end
-
-  def label_status_tooltip(label, status)
-    type = label.project_label? ? 'project' : 'group'
-    level = status.unsubscribed? ? type : status.sub('-level', '')
-    action = status.unsubscribed? ? 'Subscribe' : 'Unsubscribe'
-
-    "#{action} at #{level} level"
   end
 
   def presented_labels_sorted_by_title(labels, subject)

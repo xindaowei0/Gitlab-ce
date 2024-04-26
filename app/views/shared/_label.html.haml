@@ -3,8 +3,6 @@
 - status = label_subscription_status(label, @project).inquiry if current_user
 - use_label_priority = local_assigns.fetch(:use_label_priority, false)
 - force_priority = local_assigns.fetch(:force_priority, use_label_priority ? label.priority.present? : false)
-- toggle_subscription_path = toggle_subscription_label_path(label, @project) if current_user
-- tooltip_title = label_status_tooltip(label, status) if status
 
 %li.js-label-list-item.gl-list-style-none.gl-border-b.gl-last-of-type-border-b-0{ id: label_css_id, data: { id: label.id } }
   .label-content.gl-pl-5.gl-pr-3.gl-py-4.gl-rounded-base{ class: "#{ 'gl-py-3' if force_priority }" }
@@ -23,24 +21,13 @@
             button_options: { class: 'add-priority has-tooltip', title: _('Prioritize'), aria_label: _('Prioritize label'), data: { placement: 'bottom' } })
       - if current_user
         %li.gl-display-inline-block.label-subscription.js-label-subscription.gl-ml-3.gl-mt-1
-          - if label.can_subscribe_to_label_in_different_levels?
-            = render Pajamas::ButtonComponent.new(size: :small, button_options: { class: "js-unsubscribe-button gl-w-full #{'hidden' if status.unsubscribed?}", data: { url: toggle_subscription_path, toggle: 'tooltip', container: 'body' }, title: tooltip_title }) do
-              = _('Unsubscribe')
-            .dropdown.dropdown-group-label{ class: ('hidden' unless status.unsubscribed?) }
-              = render Pajamas::ButtonComponent.new(size: :small, button_options: { class: "gl-w-full", data: { toggle: 'dropdown' } }) do
-                = _('Subscribe')
-                = sprite_icon('chevron-down')
-              .dropdown-menu.dropdown-menu-right
-                %ul
-                  %li
-                    = render Pajamas::ButtonComponent.new(category: :tertiary, button_options: { class: "js-subscribe-button #{'hidden' unless status.unsubscribed?}", data: { status: status, url: toggle_subscription_project_label_path(@project, label) } }) do
-                      = _('Subscribe at project level')
-                  %li
-                    = render Pajamas::ButtonComponent.new(category: :tertiary, button_options: { class: "js-subscribe-button js-group-level #{'hidden' unless status.unsubscribed?}", data: { status: status, url: toggle_subscription_group_label_path(label.group, label) } }) do
-                      = _('Subscribe at group level')
-          - else
-            = render Pajamas::ButtonComponent.new(size: :small, button_options: { class: 'js-subscribe-button gl-w-full', data: { status: status, url: toggle_subscription_path, toggle: 'tooltip', container: 'body' }, title: tooltip_title }) do
-              = label_subscription_toggle_button_text(label, @project)
+          .js-vue-subscription-actions{ data: {
+            can_subscribe_in_different_levels: label.can_subscribe_to_label_in_different_levels?.to_s,
+            initial_status: status,
+            label_type: label.project_label? ? 'project' : 'group',
+            toggle_subscription_project_label_path: @project ? toggle_subscription_project_label_path(@project, label) : '',
+            toggle_subscription_group_label_path: !@project || label.can_subscribe_to_label_in_different_levels? ? toggle_subscription_group_label_path(label.group, label) : '',
+          } }
       - if can?(current_user, :admin_label, label)
         %li.gl-display-inline-block
           .dropdown
