@@ -10,11 +10,16 @@ module Resolvers
       GraphQL::Types::String,
       required: false,
       description: 'IID of the work item. For example, "1".'
+
     argument :sort,
       Types::WorkItemSortEnum,
       description: 'Sort work items by criteria.',
       required: false,
       default_value: :created_desc
+
+    argument :my_reaction_emoji, GraphQL::Types::String,
+      required: false,
+      description: 'Filter by reaction emoji applied by the current user.'
 
     type Types::WorkItemType.connection_type, null: true
 

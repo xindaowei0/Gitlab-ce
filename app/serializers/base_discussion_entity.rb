@@ -40,7 +40,9 @@ class BaseDiscussionEntity < Grape::Entity
     expose :resolved_at
 
     expose :resolve_path do |discussion|
-      resolve_project_discussion_path(discussion.project, discussion.noteable_collection_name, discussion.noteable, discussion.id)
+      if discussion.project
+        resolve_project_discussion_path(discussion.project, discussion.noteable_collection_name, discussion.noteable, discussion.id)
+      end
     end
 
     expose :resolve_with_issue_path, if: -> (d, _) { d.noteable.is_a?(MergeRequest) } do |discussion|

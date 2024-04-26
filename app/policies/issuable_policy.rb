@@ -5,7 +5,16 @@ class IssuablePolicy < BasePolicy
 
   condition(:locked, scope: :subject, score: 0) { @subject.discussion_locked? }
   condition(:is_project_member) { subject_container.member?(@user) }
-  condition(:can_read_issuable) { can?(:"read_#{@subject.to_ability_name}") }
+  condition(:can_read_issuable) do
+    case @subject
+    when Issue
+      can?(:read_issue, @subject) || can?(:read_epic, @subject)
+    when WorkItem
+      can?(:read_work_item, @subject) || can?(:read_epic, @subject)
+    else
+      can?(:"read_#{@subject.to_ability_name}")
+    end
+  end
 
   desc "User is the assignee or author"
   condition(:assignee_or_author) do

@@ -7,6 +7,7 @@ class AwardEmoji < ApplicationRecord
   include Participable
   include GhostUser
   include Importable
+  include FromUnion
 
   belongs_to :awardable, polymorphic: true # rubocop:disable Cop/PolymorphicAssociations
   belongs_to :user
@@ -25,6 +26,18 @@ class AwardEmoji < ApplicationRecord
   scope :upvotes, -> { named(UPVOTE_NAME) }
   scope :named, ->(names) { where(name: names) }
   scope :awarded_by, ->(users) { where(user: users) }
+
+  scope :unified_award_emoji, ->(record) do
+    return record.own_award_emoji unless record.unification_enabled?
+
+    unscope(:where).from_union(
+      [
+        record.sync_object&.own_award_emoji || AwardEmoji.none,
+        where(awardable_id: record.id, awardable_type: record.class.base_class.name)
+      ],
+      remove_duplicates: true
+    )
+  end
 
   after_destroy :expire_cache
   after_save :expire_cache

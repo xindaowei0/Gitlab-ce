@@ -185,6 +185,12 @@ module Issuables
         (@project || @group)&.root_ancestor
       end
     end
+
+    def namespace
+      return @project.namespace if @project
+
+      @group
+    end
   end
 end
 

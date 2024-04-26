@@ -3,6 +3,7 @@
 class LabelLink < ApplicationRecord
   include BulkInsertSafe
   include Importable
+  include FromUnion
 
   belongs_to :target, polymorphic: true, inverse_of: :label_links # rubocop:disable Cop/PolymorphicAssociations
   belongs_to :label
