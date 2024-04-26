@@ -45,17 +45,36 @@ RSpec.describe GpgKeys::ValidateIntegrationsService, feature_category: :source_c
       expect(gpg_key.externally_verified).to be_truthy
     end
 
-    it 'returns false and sets an error on unsuccessful check' do
-      error = 'service error'
-
-      expect_next_instance_of(::Gitlab::BeyondIdentity::Client) do |instance|
-        expect(instance).to receive(:execute).with(
-          { key_id: 'CCFBE19F00AC8B1D', committer_email: user.email }
-        ).and_raise(::Gitlab::BeyondIdentity::Client::Error.new(error))
+    context 'when the check is unsuccessful' do
+      before do
+        allow_next_instance_of(::Gitlab::BeyondIdentity::Client) do |instance|
+          allow(instance).to receive(:execute).with(
+            { key_id: 'CCFBE19F00AC8B1D', committer_email: user.email }
+          ).and_raise(::Gitlab::BeyondIdentity::Client::ApiError.new(error_message, error_code))
+        end
       end
 
-      expect(service.execute).to eq(false)
-      expect(gpg_key.errors.full_messages).to eq(['BeyondIdentity: service error'])
+      context 'when authorization fails' do
+        let(:error_message) { 'unauthorized: key is invalid' }
+        let(:error_code) { 403 }
+
+        it 'returns false and sets an error' do
+          expect(service.execute).to eq(false)
+          expect(gpg_key.errors.full_messages).to eq(["BeyondIdentity: #{error_message}"])
+          expect(gpg_key.externally_verified).to be_falsey
+        end
+      end
+
+      context 'when the key is not found' do
+        let(:error_message) { 'gpg key is not found' }
+        let(:error_code) { 404 }
+
+        it 'returns true and does not set an error' do
+          expect(service.execute).to eq(true)
+          expect(gpg_key.errors.full_messages).to eq([])
+          expect(gpg_key.externally_verified).to be_falsey
+        end
+      end
     end
   end
 end
