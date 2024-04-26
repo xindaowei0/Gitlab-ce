@@ -851,7 +851,7 @@ RSpec.shared_examples 'a container registry auth service' do
     end
   end
 
-  context 'registry catalog browsing authorized as admin' do
+  context 'registry catalog browsing authorized as admin', :enable_admin_mode do
     let_it_be(:current_user) { create(:user, :admin) }
     let_it_be(:project) { create(:project, :public) }
 
@@ -879,7 +879,7 @@ RSpec.shared_examples 'a container registry auth service' do
       }
     end
 
-    context 'user has access to all projects' do
+    context 'user has access to all projects', :enable_admin_mode do
       let_it_be(:current_user) { create(:user, :admin) }
 
       before do

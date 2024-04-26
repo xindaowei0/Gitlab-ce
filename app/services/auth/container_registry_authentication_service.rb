@@ -174,7 +174,7 @@ module Auth
     end
 
     def process_registry_access(type, name, actions)
-      return unless current_user&.admin?
+      return unless current_user&.can_admin_all_resources?
       return unless name == 'catalog'
       return unless actions == ['*']
 
