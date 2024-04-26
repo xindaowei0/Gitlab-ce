@@ -7,23 +7,22 @@ include:
 
 stages:
   - prepare
+  - start
   - deploy
   - qa
+  - finish
 
 release-environments-build-cng-env:
   extends: .build-cng-env
-  allow_failure: true
 
 release-environments-build-cng:
   extends: .build-cng
   needs: ["release-environments-build-cng-env"]
   variables:
     IMAGE_TAG_EXT: "-${CI_COMMIT_SHORT_SHA}"
-  allow_failure: true
 
 release-environments-deploy-env:
-  allow_failure: true
-  stage: deploy
+  stage: prepare
   needs: ["release-environments-build-cng"]
   variables:
     DEPLOY_ENV: deploy.env
@@ -37,8 +36,19 @@ release-environments-deploy-env:
     expire_in: 7 days
     when: always
 
+release-environments-notification-start:
+  stage: start
+  inherit:
+    variables: false
+  variables:
+    VERSIONS: "${VERSIONS}"
+    ENVIRONMENT: "${ENVIRONMENT}"
+    RELEASE_ENVIRONMENT_NOTIFICATION_TYPE: "deploy"
+  script:
+    - ruby scripts/release_environment/notification.rb
+  needs: ["release-environments-deploy-env"]
+
 release-environments-deploy:
-  allow_failure: true
   stage: deploy
   needs: ["release-environments-deploy-env"]
   inherit:
@@ -63,3 +73,43 @@ release-environments-qa:
     GITLAB_INITIAL_ROOT_PASSWORD: "${RELEASE_ENVIRONMENTS_ROOT_PASSWORD}"
     QA_PRAEFECT_REPOSITORY_STORAGE: "default"
     SIGNUP_DISABLED: "true"
+
+release-environments-notification-failure:
+  stage: finish
+  inherit:
+    variables: false
+  variables:
+    VERSIONS: "${VERSIONS}"
+    ENVIRONMENT: "${ENVIRONMENT}"
+    RELEASE_ENVIRONMENT_NOTIFICATION_TYPE: "deploy"
+  script:
+    - ruby scripts/release_environment/notification.rb
+  needs:
+    - release-environments-deploy
+  when: on_failure
+
+release-environments-notification-success:
+  stage: finish
+  inherit:
+    variables: false
+  variables:
+    VERSIONS: "${VERSIONS}"
+    ENVIRONMENT: "${ENVIRONMENT}"
+    RELEASE_ENVIRONMENT_NOTIFICATION_TYPE: "deploy"
+  script:
+    - ruby scripts/release_environment/notification.rb
+
+
+release-environments-notification-qa-failure:
+  stage: finish
+  inherit:
+    variables: false
+  variables:
+    VERSIONS: "${VERSIONS}"
+    ENVIRONMENT: "${ENVIRONMENT}"
+    RELEASE_ENVIRONMENT_NOTIFICATION_TYPE: "qa"
+  script:
+    - ruby scripts/release_environment/notification.rb
+  needs:
+    - release-environments-qa
+  when: on_failure
