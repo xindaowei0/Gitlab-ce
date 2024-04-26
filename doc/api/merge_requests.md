@@ -840,6 +840,7 @@ Use `detailed_merge_status` instead of `merge_status` to account for all potenti
   - `need_rebase`: The merge request must be rebased.
   - `conflict`: There are conflicts between the source and target branches.
   - `requested_changes`: The merge request has reviewers who have requested changes.
+  - `approvals_syncing`: The merge request's approvals are currently syncing.
 
 ### Preparation steps
 
