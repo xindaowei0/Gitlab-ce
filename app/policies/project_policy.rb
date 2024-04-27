@@ -745,6 +745,10 @@ class ProjectPolicy < BasePolicy
     enable :read_environment
   end
 
+  rule { internal_access }.policy do
+    enable :build_download_code
+  end
+
   rule { can?(:public_access) }.policy do
     enable :read_package
     enable :read_project

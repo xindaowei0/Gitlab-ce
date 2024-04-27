@@ -2675,6 +2675,125 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
     end
   end
 
+  describe 'build_download_code for internal project' do
+    using RSpec::Parameterized::TableSyntax
+
+    let(:policy) { :build_download_code }
+
+    where(:project_visibility, :external_user, :token_scope_enabled, :role, :allowed) do
+      :private  | false | false | :anonymous | false
+      :private  | false | false | :guest     | false
+      :private  | false | false | :reporter  | true
+      :private  | false | false | :developer | true
+      :private  | false | false | :maintainer | true
+      :private  | false | false | :owner | true
+      :public   | false | false | :anonymous | false
+      :public   | false | false | :guest     | true
+      :public   | false | false | :reporter  | true
+      :public   | false | false | :developer | true
+      :public   | false | false | :maintainer | true
+      :public   | false | false | :owner | true
+      :internal | false | false | :anonymous | false
+      :internal | false | false | :guest     | true
+      :internal | false | false | :reporter  | true
+      :internal | false | false | :developer | true
+      :internal | false | false | :maintainer | true
+      :internal | false | false | :owner | true
+      :private  | true | false | :anonymous | false
+      :private  | true | false | :guest     | false
+      :private  | true | false | :reporter  | true
+      :private  | true | false | :developer | true
+      :private  | true | false | :maintainer | true
+      :private  | true | false | :owner | true
+      :public   | true | false | :anonymous | false
+      :public   | true | false | :guest     | true
+      :public   | true | false | :reporter  | true
+      :public   | true | false | :developer | true
+      :public   | true | false | :maintainer | true
+      :public   | true | false | :owner | true
+      :internal | true | false | :anonymous | false
+      :internal | true | false | :guest     | false
+      :internal | true | false | :reporter  | true
+      :internal | true | false | :developer | true
+      :internal | true | false | :maintainer | true
+      :internal | true | false | :owner | true
+      :private  | false | true | :anonymous | false
+      :private  | false | true | :guest     | false
+      :private  | false | true | :reporter  | true
+      :private  | false | true | :developer | true
+      :private  | false | true | :maintainer | true
+      :private  | false | true | :owner | true
+      :public   | false | true | :anonymous | false
+      :public   | false | true | :guest     | true
+      :public   | false | true | :reporter  | true
+      :public   | false | true | :developer | true
+      :public   | false | true | :maintainer | true
+      :public   | false | true | :owner | true
+      :internal | false | true | :anonymous | false
+      :internal | false | true | :guest     | true
+      :internal | false | true | :reporter  | true
+      :internal | false | true | :developer | true
+      :internal | false | true | :maintainer | true
+      :internal | false | true | :owner | true
+      :private  | true | true | :anonymous | false
+      :private  | true | true | :guest     | false
+      :private  | true | true | :reporter  | true
+      :private  | true | true | :developer | true
+      :private  | true | true | :maintainer | true
+      :private  | true | true | :owner | true
+      :public   | true | true | :anonymous | false
+      :public   | true | true | :guest     | true
+      :public   | true | true | :reporter  | true
+      :public   | true | true | :developer | true
+      :public   | true | true | :maintainer | true
+      :public   | true | true | :owner | true
+      :internal | true | true | :anonymous | false
+      :internal | true | true | :guest     | false
+      :internal | true | true | :reporter  | true
+      :internal | true | true | :developer | true
+      :internal | true | true | :maintainer | true
+      :internal | true | true | :owner | true
+    end
+
+    with_them do
+      let(:current_user) do
+        if role == :anonymous
+          anonymous
+        else
+          public_send(role)
+        end
+      end
+
+      let(:project) { public_send("#{project_visibility}_project") }
+      let(:job) { build_stubbed(:ci_build, project: scope_project, user: current_user) }
+      let(:scope_project) { internal_project }
+
+      before do
+        if role != :anonymous
+          current_user.set_ci_job_token_scope!(job)
+          current_user.external = external_user
+        end
+
+        project.update!(
+          ci_outbound_job_token_scope_enabled: token_scope_enabled,
+          ci_inbound_job_token_scope_enabled: token_scope_enabled
+        )
+        scope_project.update!(
+          ci_outbound_job_token_scope_enabled: token_scope_enabled,
+          ci_inbound_job_token_scope_enabled: token_scope_enabled
+        )
+      end
+
+      it "enforces the expected permissions" do
+        if allowed
+          is_expected.to be_allowed(policy)
+        else
+          is_expected.to be_disallowed(policy)
+        end
+      end
+    end
+  end
+
   describe 'container_image policies' do
     using RSpec::Parameterized::TableSyntax
 
