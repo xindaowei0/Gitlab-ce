@@ -20,6 +20,7 @@ module Types
       kwargs[:complexity] = field_complexity(kwargs[:resolver_class], given_complexity)
 
       @authorize = Array.wrap(kwargs.delete(:authorize))
+      @scopes = kwargs.delete(:scopes) || %i[api read_api]
       after_connection_extensions = kwargs.delete(:late_extensions) || []
 
       super(**kwargs, &block)
@@ -113,7 +114,7 @@ module Types
     end
 
     def authorization
-      @authorization ||= ::Gitlab::Graphql::Authorize::ObjectAuthorization.new(@authorize)
+      @authorization ||= ::Gitlab::Graphql::Authorize::ObjectAuthorization.new(@authorize, @scopes)
     end
 
     def field_complexity(resolver_class, current)
