@@ -18,6 +18,7 @@ import (
 
 const dialTimeout = 10 * time.Second
 const responseHeaderTimeout = 10 * time.Second
+const uploadRequestTimeout = 60 * time.Second
 
 var httpTransport = transport.NewRestrictedTransport(transport.WithDialTimeout(dialTimeout), transport.WithResponseHeaderTimeout(responseHeaderTimeout))
 var httpClient = &http.Client{
@@ -96,10 +97,16 @@ func (p *Injector) Inject(w http.ResponseWriter, r *http.Request, sendData strin
 	w.Header().Set("Content-Length", dependencyResponse.Header.Get("Content-Length"))
 
 	teeReader := io.TeeReader(dependencyResponse.Body, w)
-	saveFileRequest, err := p.newUploadRequest(r.Context(), params, r, teeReader)
+	saveFileRequest, err := p.newUploadRequest(params, r, teeReader)
 	if err != nil {
 		fail.Request(w, r, fmt.Errorf("dependency proxy: failed to create request: %w", err))
 	}
+
+	// update the upload request context with one that has a timeout
+	ctx, cancel := context.WithTimeout(saveFileRequest.Context(), uploadRequestTimeout)
+	defer cancel()
+
+	saveFileRequest = saveFileRequest.Clone(ctx)
 
 	// forward headers from dependencyResponse to rails and client
 	for key, values := range dependencyResponse.Header {
@@ -121,7 +128,7 @@ func (p *Injector) Inject(w http.ResponseWriter, r *http.Request, sendData strin
 	if nrw.status != http.StatusOK {
 		fields := log.Fields{"code": nrw.status}
 
-		fail.Request(nrw, r, fmt.Errorf("dependency proxy: failed to upload file"), fail.WithFields(fields))
+		fail.Request(nrw, saveFileRequest, fmt.Errorf("dependency proxy: failed to upload file"), fail.WithFields(fields))
 	}
 }
 
@@ -135,10 +142,10 @@ func (p *Injector) fetchUrl(ctx context.Context, params *entryParams) (*http.Res
 	return httpClient.Do(r)
 }
 
-func (p *Injector) newUploadRequest(ctx context.Context, params *entryParams, originalRequest *http.Request, body io.Reader) (*http.Request, error) {
+func (p *Injector) newUploadRequest(params *entryParams, originalRequest *http.Request, body io.Reader) (*http.Request, error) {
 	method := p.uploadMethodFrom(params)
 	uploadUrl := p.uploadUrlFrom(params, originalRequest)
-	request, err := http.NewRequestWithContext(ctx, method, uploadUrl, body)
+	request, err := http.NewRequest(method, uploadUrl, body)
 	if err != nil {
 		return nil, err
 	}
