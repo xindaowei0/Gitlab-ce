@@ -619,7 +619,12 @@ class ApplicationSetting < MainClusterwide::ApplicationRecord
     throttle_unauthenticated_git_http_requests_per_period: [:integer, { default: 3600 }],
     throttle_unauthenticated_git_http_period_in_seconds: [:integer, { default: 3600 }]
 
+  jsonb_accessor :importers,
+    silent_admin_exports_enabled: [:boolean, { default: false }]
+
   validates :rate_limits, json_schema: { filename: "application_setting_rate_limits" }
+
+  validates :importers, json_schema: { filename: "application_setting_importers" }
 
   validates :search_rate_limit_allowlist,
     length: { maximum: 100, message: N_('is too long (maximum is 100 entries)') },
@@ -761,6 +766,9 @@ class ApplicationSetting < MainClusterwide::ApplicationRecord
 
   validates :bulk_import_enabled,
     allow_nil: false,
+    inclusion: { in: [true, false], message: N_('must be a boolean value') }
+
+  validates :silent_admin_exports_enabled,
     inclusion: { in: [true, false], message: N_('must be a boolean value') }
 
   validates :allow_runner_registration_token,
