@@ -8,16 +8,17 @@ import {
   GlSprintf,
   GlTooltipDirective,
 } from '@gitlab/ui';
-import { getIdFromGraphQLId } from '~/graphql_shared/utils';
+import { getIdFromGraphQLId, convertToGraphQLId } from '~/graphql_shared/utils';
 import { STATUS_OPEN, STATUS_CLOSED } from '~/issues/constants';
 import { isScopedLabel } from '~/lib/utils/common_utils';
-import { isExternal, setUrlFragment } from '~/lib/utils/url_utility';
+import { isExternal, setUrlFragment, getParameterValues } from '~/lib/utils/url_utility';
 import { __, n__, sprintf } from '~/locale';
 import IssuableAssignees from '~/issuable/components/issue_assignees.vue';
 import timeagoMixin from '~/vue_shared/mixins/timeago';
 import WorkItemTypeIcon from '~/work_items/components/work_item_type_icon.vue';
 import { STATE_OPEN, STATE_CLOSED } from '~/work_items/constants';
 import { isAssigneesWidget, isLabelsWidget } from '~/work_items/utils';
+import { TYPENAME_EPIC } from '~/graphql_shared/constants';
 
 export default {
   components: {
@@ -29,6 +30,10 @@ export default {
     GlSprintf,
     IssuableAssignees,
     WorkItemTypeIcon,
+    ChildEpicIssueIndicator: () =>
+      import(
+        'ee_component/issuable/child_epic_issue_indicator/components/child_epic_issue_indicator.vue'
+      ),
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -203,6 +208,13 @@ export default {
       // eslint-disable-next-line no-underscore-dangle
       return this.issuable.__typename === 'MergeRequest';
     },
+    filteredEpicId() {
+      const [epicId] = getParameterValues('epic_id');
+      if (!epicId) {
+        return '';
+      }
+      return convertToGraphQLId(TYPENAME_EPIC, parseInt(epicId, 10));
+    },
   },
   methods: {
     hasSlotContents(slotName) {
@@ -265,7 +277,10 @@ export default {
       <span class="gl-sr-only">{{ issuable.title }}</span>
     </gl-form-checkbox>
     <div class="issuable-main-info">
-      <div data-testid="issuable-title" class="issue-title title">
+      <div
+        data-testid="issuable-title"
+        class="issue-title title gl-display-flex gl-align-items-center"
+      >
         <work-item-type-icon
           v-if="showWorkItemTypeIcon"
           class="gl-mr-2"
@@ -297,6 +312,12 @@ export default {
           {{ issuable.title }}
           <gl-icon v-if="isIssuableUrlExternal" name="external-link" class="gl-ml-2" />
         </gl-link>
+        <child-epic-issue-indicator
+          v-if="filteredEpicId"
+          class="gl-ml-2"
+          :filtered-epic-id="filteredEpicId"
+          :issuable="issuable"
+        />
         <span
           v-if="taskStatus"
           class="task-status gl-display-none gl-sm-display-inline-block! gl-ml-2 gl-font-sm"
