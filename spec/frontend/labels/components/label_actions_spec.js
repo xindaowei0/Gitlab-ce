@@ -1,7 +1,10 @@
-import { GlDisclosureDropdown } from '@gitlab/ui';
+import { GlDisclosureDropdown, GlDisclosureDropdownItem } from '@gitlab/ui';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import LabelActions from '~/labels/components/label_actions.vue';
-import eventHub, { EVENT_OPEN_DELETE_LABEL_MODAL } from '~/labels/event_hub';
+import eventHub, {
+  EVENT_OPEN_DELETE_LABEL_MODAL,
+  EVENT_OPEN_PROMOTE_LABEL_MODAL,
+} from '~/labels/event_hub';
 
 describe('LabelActions', () => {
   let wrapper;
@@ -9,8 +12,13 @@ describe('LabelActions', () => {
   const defaultPropsData = {
     labelId: '1',
     labelName: 'Label1',
+    labelColor: '#ffffff',
+    labelTextColor: '#000000',
+    subjectName: 'My Test Project',
     editPath: '/admin/labels/1/edit',
     destroyPath: '/admin/labels/1',
+    promotePath: '/my-test-group/my-test-project/-/labels/1/promote',
+    groupName: 'My Test Group',
   };
 
   const createComponent = ({ propsData = {} } = {}) => {
@@ -23,8 +31,10 @@ describe('LabelActions', () => {
   };
 
   const findDropdown = () => wrapper.findComponent(GlDisclosureDropdown);
-  const getDropdownItemsProp = () => findDropdown().props('items');
+  const findDisclosureDropdownItems = () => wrapper.findAllComponents(GlDisclosureDropdownItem);
+
   const findDeleteAction = () => wrapper.findByTestId('delete-label-action');
+  const findPromoteAction = () => wrapper.findByTestId('promote-label-action');
 
   it('renders `GlDisclosureDropdown` with expected props', () => {
     createComponent();
@@ -40,19 +50,50 @@ describe('LabelActions', () => {
   it('renders dropdown actions', () => {
     createComponent();
 
-    expect(getDropdownItemsProp()).toMatchObject([
-      {
-        text: 'Edit',
-        href: defaultPropsData.editPath,
+    const [editItem, promoteItem, deleteItem] = findDisclosureDropdownItems().wrappers;
+
+    expect(findDisclosureDropdownItems()).toHaveLength(3);
+
+    expect(editItem.props('item')).toMatchObject({
+      text: 'Edit',
+      href: defaultPropsData.editPath,
+    });
+
+    expect(promoteItem.props('item')).toMatchObject({
+      text: 'Promote to group label',
+      action: expect.any(Function),
+    });
+
+    expect(deleteItem.props('item')).toMatchObject({
+      text: 'Delete',
+      action: expect.any(Function),
+      extraAttrs: {
+        class: 'gl-text-red-500!',
       },
-      {
-        text: 'Delete',
-        extraAttrs: {
-          class: 'gl-text-red-500!',
-        },
-        action: expect.any(Function),
-      },
-    ]);
+    });
+  });
+
+  describe('Promote', () => {
+    beforeEach(() => {
+      jest.spyOn(eventHub, '$emit').mockImplementation();
+    });
+
+    it('emits open promote label modal', () => {
+      createComponent();
+
+      findPromoteAction().trigger('click');
+
+      expect(eventHub.$emit).toHaveBeenCalledWith(
+        EVENT_OPEN_PROMOTE_LABEL_MODAL,
+        expect.objectContaining({
+          labelTitle: defaultPropsData.labelName,
+          labelColor: defaultPropsData.labelColor,
+          labelTextColor: defaultPropsData.labelTextColor,
+          url: defaultPropsData.promotePath,
+          groupName: defaultPropsData.groupName,
+        }),
+      );
+    });
   });
 
   describe('DELETE', () => {
