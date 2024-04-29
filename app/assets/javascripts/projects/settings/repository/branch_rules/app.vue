@@ -157,7 +157,7 @@ export default {
 
 <template>
   <gl-card
-    class="gl-new-card gl-overflow-hidden"
+    class="gl-new-card"
     header-class="gl-new-card-header"
     body-class="gl-new-card-body gl-px-0"
   >
@@ -173,6 +173,7 @@ export default {
       </div>
       <gl-disclosure-dropdown
         v-if="glFeatures.editBranchRules"
+        class="gl-z-1"
         :toggle-text="$options.i18n.addBranchRule"
         :items="getAddRuleItems"
         size="small"
