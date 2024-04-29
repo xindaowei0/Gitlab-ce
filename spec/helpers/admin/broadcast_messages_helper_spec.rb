@@ -59,10 +59,16 @@ RSpec.describe Admin::BroadcastMessagesHelper, feature_category: :onboarding do
 
       it { is_expected.to eq broadcast_message_2 }
 
-      context 'when last broadcast message is hidden' do
+      context 'when broadcast message is dismissed with cookie' do
         before do
           helper.request.cookies["hide_broadcast_message_#{broadcast_message_2.id}"] = 'true'
         end
+
+        it { is_expected.to eq broadcast_message_1 }
+      end
+
+      context 'when broadcast message is dismissed with db record' do
+        let!(:dismissal) { create(:broadcast_message_dismissal, user: user, broadcast_message: broadcast_message_2) }
 
         it { is_expected.to eq broadcast_message_1 }
       end
@@ -86,6 +92,32 @@ RSpec.describe Admin::BroadcastMessagesHelper, feature_category: :onboarding do
   end
 
   describe '#current_broadcast_banner_messages' do
+    describe 'messages are correctly hidden' do
+      subject { helper.current_broadcast_banner_messages }
+
+      let!(:broadcast_message_1) do
+        create(:broadcast_message, broadcast_type: 'banner', starts_at: Time.now - 1.day)
+      end
+
+      let!(:broadcast_message_2) { create(:broadcast_message, broadcast_type: 'banner', starts_at: Time.now) }
+
+      it { is_expected.to match_array [broadcast_message_1, broadcast_message_2] }
+
+      context 'when broadcast message is dismissed with cookie' do
+        before do
+          helper.request.cookies["hide_broadcast_message_#{broadcast_message_1.id}"] = 'true'
+        end
+
+        it { is_expected.to match_array [broadcast_message_2] }
+      end
+
+      context 'when broadcast message is dismissed with db record' do
+        let!(:dismissal) { create(:broadcast_message_dismissal, user: user, broadcast_message: broadcast_message_1) }
+
+        it { is_expected.to match_array [broadcast_message_2] }
+      end
+    end
+
     describe 'user access level targeted messages' do
       let_it_be(:message) do
         create(:broadcast_message,

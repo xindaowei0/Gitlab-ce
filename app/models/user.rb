@@ -309,6 +309,8 @@ class User < MainClusterwide::ApplicationRecord
   has_many :requested_member_approvals, class_name: 'Members::MemberApproval', foreign_key: 'requested_by_id'
   has_many :reviewed_member_approvals, class_name: 'Members::MemberApproval', foreign_key: 'reviewed_by_id'
 
+  has_many :broadcast_message_dismissals, class_name: 'Users::BroadcastMessageDismissal'
+
   #
   # Validations
   #
@@ -2312,6 +2314,14 @@ class User < MainClusterwide::ApplicationRecord
   def find_or_initialize_project_callout(feature_name, project_id)
     project_callouts
       .find_or_initialize_by(feature_name: ::Users::ProjectCallout.feature_names[feature_name], project_id: project_id)
+  end
+
+  def find_or_create_broadcast_message_dismissal(broadcast_message_id)
+    broadcast_message_dismissals.find_or_create_by(broadcast_message_id: broadcast_message_id)
+  end
+
+  def broadcast_message_dismissed?(broadcast_message)
+    broadcast_message_dismissals.exists?(broadcast_message: broadcast_message)
   end
 
   def can_trigger_notifications?

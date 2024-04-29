@@ -9,7 +9,8 @@ module Admin
         current_path: request.path,
         user_access_level: current_user_access_level_for_project_or_group
       ).select do |message|
-        cookies["hide_broadcast_message_#{message.id}"].blank?
+        cookies["hide_broadcast_message_#{message.id}"].blank? &&
+          !current_user.broadcast_message_dismissed?(message)
       end
     end
 
@@ -18,7 +19,8 @@ module Admin
         current_path: request.path,
         user_access_level: current_user_access_level_for_project_or_group
       ).select do |message|
-        cookies["hide_broadcast_message_#{message.id}"].blank?
+        cookies["hide_broadcast_message_#{message.id}"].blank? &&
+          !current_user.broadcast_message_dismissed?(message)
       end
       not_hidden_messages.last
     end
