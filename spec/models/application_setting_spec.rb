@@ -114,13 +114,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
 
     it { is_expected.to validate_inclusion_of(:container_registry_expiration_policies_caching).in_array([true, false]) }
 
-    it { is_expected.to validate_numericality_of(:container_registry_pre_import_tags_rate).is_greater_than_or_equal_to(0) }
-    it { is_expected.not_to allow_value(nil).for(:container_registry_pre_import_tags_rate) }
-    it { is_expected.to allow_value(1.5).for(:container_registry_pre_import_tags_rate) }
-
-    it { is_expected.to validate_presence_of(:container_registry_import_target_plan) }
-    it { is_expected.to validate_presence_of(:container_registry_import_created_before) }
-
     it { is_expected.to validate_numericality_of(:wiki_page_max_content_bytes).only_integer.is_greater_than_or_equal_to(1024) }
     it { is_expected.to validate_inclusion_of(:wiki_asciidoc_allow_uri_includes).in_array([true, false]) }
     it { is_expected.to validate_presence_of(:max_pages_size) }
@@ -219,12 +212,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
           container_registry_data_repair_detail_worker_max_concurrency
           container_registry_delete_tags_service_timeout
           container_registry_expiration_policies_worker_capacity
-          container_registry_import_max_retries
-          container_registry_import_max_step_duration
-          container_registry_import_max_tags_count
-          container_registry_import_start_max_retries
-          container_registry_import_timeout
-          container_registry_pre_import_timeout
           decompress_archive_file_timeout
           dependency_proxy_ttl_group_policy_worker_capacity
           gitlab_shell_operation_limit
@@ -1673,5 +1660,29 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
   context 'ascii max includes' do
     it { is_expected.to validate_numericality_of(:asciidoc_max_includes).only_integer.is_greater_than_or_equal_to(0) }
     it { is_expected.to validate_numericality_of(:asciidoc_max_includes).only_integer.is_less_than_or_equal_to(64) }
+  end
+
+  context 'for container registry migration-related fields' do
+    it 'returns 0 for numerical fields' do
+      [
+        :container_registry_import_max_retries,
+        :container_registry_import_start_max_retries,
+        :container_registry_import_max_step_duration,
+        :container_registry_pre_import_tags_rate,
+        :container_registry_pre_import_timeout,
+        :container_registry_import_timeout
+      ].each do |field|
+        expect(setting.send(field)).to eq(0)
+      end
+    end
+
+    it 'returns an empty string for string fields' do
+      [
+        :container_registry_import_target_plan,
+        :container_registry_import_created_before
+      ].each do |field|
+        expect(setting.send(field)).to eq('')
+      end
+    end
   end
 end
