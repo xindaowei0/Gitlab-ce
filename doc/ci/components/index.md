@@ -283,9 +283,10 @@ For example, `1.0.0`, `2.3.4`, and `1.0.0-alpha` are all valid semantic versions
 ##### Semantic version ranges
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/450835) in GitLab 16.11
+> - Version range operator [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/455836) in GitLab 17.0
 
 When [referencing a CI/CD catalog component](#component-versions), you can use a
-special format to specify the latest version in a range.
+special format to specify the latest version in a range. You can also use the `~` operator to specify a range of versions.
 
 To specify the latest release of:
 
@@ -309,8 +310,8 @@ For example, a component is released in this exact order:
 
 In this example, referencing the component with:
 
-- `1` would use the `1.2.0` version.
-- `1.1` would use the `1.1.1` version.
+- `1` or `~1` would use the `1.2.0` version.
+- `1.1` or `~1.1` would use the `1.1.1` version.
 - `~latest` would use the `2.1.0` version.
 
 ### Unpublish a component project

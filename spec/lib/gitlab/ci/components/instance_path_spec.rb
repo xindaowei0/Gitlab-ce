@@ -157,6 +157,16 @@ RSpec.describe Gitlab::Ci::Components::InstancePath, feature_category: :pipeline
           end
 
           context 'when fetching the version with shorthand' do
+            context 'and using a tilde ~ operator' do
+              let(:version) { '~1' }
+
+              it 'returns the component content of the latest for that version', :aggregate_failures do
+                result = path.fetch_content!(current_user: user)
+
+                expect(result.content).to eq('image: alpine_2')
+              end
+            end
+
             context 'when it is one digit' do
               let(:version) { '1' }
 

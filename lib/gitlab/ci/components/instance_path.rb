@@ -9,8 +9,9 @@ module Gitlab
 
         attr_reader :component_name
 
-        SHORTHAND_SEMVER_PATTERN = /^\d+(\.\d+)?$/
         LATEST = '~latest'
+        SHORTHAND_SEMVER_PATTERN = /^~?\d+(\.\d+)?$/
+        SHORTHAND_OPERATOR = '~'
 
         def self.match?(address)
           address.include?('@') && address.start_with?(fqdn_prefix)
@@ -70,6 +71,7 @@ module Gitlab
           return unless version.match?(SHORTHAND_SEMVER_PATTERN)
           return unless project.catalog_resource
 
+          version.sub!(SHORTHAND_OPERATOR, '')
           major, minor = version.split(".")
           project.catalog_resource.versions.latest(major, minor)&.sha
         end
