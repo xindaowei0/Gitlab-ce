@@ -15478,6 +15478,12 @@ msgstr ""
 msgid "Created on:"
 msgstr ""
 
+msgid "Creates a LLM-generated review"
+msgstr ""
+
+msgid "Creates a LLM-generated review."
+msgstr ""
+
 msgid "Creates a branch and a merge request to resolve this issue."
 msgstr ""
 
@@ -29923,6 +29929,9 @@ msgstr ""
 msgid "Last activity"
 msgstr ""
 
+msgid "Last activity:"
+msgstr ""
+
 msgid "Last attempted number:"
 msgstr ""
 
@@ -43368,6 +43377,9 @@ msgstr ""
 msgid "Request details"
 msgstr ""
 
+msgid "Request for review queued."
+msgstr ""
+
 msgid "Request review from"
 msgstr ""
 
@@ -55878,6 +55890,9 @@ msgid "User caps is enabled for this group, visit the %{pending_members_link_sta
 msgstr ""
 
 msgid "User created at"
+msgstr ""
+
+msgid "User created:"
 msgstr ""
 
 msgid "User deleted own account on %{timestamp}"
