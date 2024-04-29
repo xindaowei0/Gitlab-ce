@@ -58,6 +58,16 @@ export default {
       required: false,
       default: false,
     },
+    emptyStateCopy: {
+      type: String,
+      required: false,
+      default: () => '',
+    },
+    helpText: {
+      type: String,
+      required: false,
+      default: () => '',
+    },
   },
   computed: {
     showUsersDivider() {
@@ -66,6 +76,15 @@ export default {
     showGroupsDivider() {
       return Boolean(this.roles.length || this.users.length);
     },
+    showEmptyState() {
+      return (
+        !(this.roles.length || this.users.length || this.statusChecks.length) &&
+        Boolean(this.emptyStateCopy.length)
+      );
+    },
+    showHelpText() {
+      return Boolean(this.helpText.length);
+    },
   },
 };
 </script>
@@ -73,8 +92,8 @@ export default {
 <template>
   <gl-card
     class="gl-new-card gl-mb-5"
-    header-class="gl-new-card-header"
-    body-class="gl-new-card-body gl-px-5"
+    header-class="gl-new-card-header gl-flex-wrap"
+    body-class="gl-new-card-body gl-px-5 gl-pt-4"
   >
     <template #header>
       <strong>{{ header }}</strong>
@@ -86,7 +105,14 @@ export default {
         >{{ __('Edit') }}</gl-button
       >
       <gl-link v-else :href="headerLinkHref">{{ headerLinkTitle }}</gl-link>
-    </template>
+      <p v-if="showHelpText" class="gl-flex-basis-full gl-mb-0 gl-text-secondary">
+        {{ helpText }}
+      </p></template
+    >
+
+    <p v-if="showEmptyState" class="gl-text-secondary" data-testid="protection-empty-state">
+      {{ emptyStateCopy }}
+    </p>
 
     <!-- Roles -->
     <protection-row v-if="roles.length" :title="$options.i18n.rolesTitle" :access-levels="roles" />
