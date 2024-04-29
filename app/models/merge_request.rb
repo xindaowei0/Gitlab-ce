@@ -463,7 +463,7 @@ class MergeRequest < ApplicationRecord
 
   scope :review_requested_to, ->(user, state = nil) do
     scope = reviewers_subquery.where(Arel::Table.new("#{to_ability_name}_reviewers")[:user_id].eq(user.id))
-    scope = scope.where(Arel::Table.new("#{to_ability_name}_reviewers")[:state].eq(MergeRequestReviewer.states[state])) if state
+    scope = scope.where(Arel::Table.new("#{to_ability_name}_reviewers")[:state].in(state)) if state
 
     where(scope.exists)
   end
@@ -480,7 +480,7 @@ class MergeRequest < ApplicationRecord
   scope :review_state, ->(state) do
     where(
       reviewers_subquery
-        .where(Arel::Table.new("#{to_ability_name}_reviewers")[:state].eq(MergeRequestReviewer.states[state]))
+        .where(Arel::Table.new("#{to_ability_name}_reviewers")[:state].in(state))
         .exists
     )
   end
