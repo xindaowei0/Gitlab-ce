@@ -23,7 +23,13 @@ module Types
     field :id, GraphQL::Types::ID, null: false, description: 'ID of the container repository.'
     field :last_cleanup_deleted_tags_count, GraphQL::Types::Int, null: true, description: 'Number of deleted tags from the last cleanup.'
     field :location, GraphQL::Types::String, null: false, description: 'URL of the container repository.'
-    field :migration_state, GraphQL::Types::String, null: false, description: 'Migration state of the container repository.'
+    field :migration_state, GraphQL::Types::String,
+      null: false,
+      description: 'Migration state of the container repository.',
+      deprecated: {
+        reason: 'Returns an empty string. This was used for the migration of GitLab.com, which is now complete. Not used by Self-managed instances',
+        milestone: '17.0'
+      }
     field :name, GraphQL::Types::String, null: false, description: 'Name of the container repository.'
     field :path, GraphQL::Types::String, null: false, description: 'Path of the container repository.'
     field :project, Types::ProjectType, null: false, description: 'Project of the container registry.'
