@@ -46,6 +46,10 @@ RSpec.describe GenerateAsIfFossEnv, feature_category: :tooling do
         'graphql-schema-dump',
         'jest 1/5',
         'jest-integration',
+        'rspec-predictive:pipeline-generate',
+        'rspec:predictive:trigger',
+        'rspec:predictive:trigger single-db',
+        'rspec:predictive:trigger single-db-ci-connection',
         'rubocop',
         'qa:internal',
         'qa:selectors',
@@ -97,6 +101,10 @@ RSpec.describe GenerateAsIfFossEnv, feature_category: :tooling do
         ENABLE_GRAPHQL_SCHEMA_DUMP: 'true',
         ENABLE_JEST: 'true',
         ENABLE_JEST_INTEGRATION: 'true',
+        ENABLE_RSPEC_PREDICTIVE_PIPELINE_GENERATE: 'true',
+        ENABLE_RSPEC_PREDICTIVE_TRIGGER: 'true',
+        ENABLE_RSPEC_PREDICTIVE_TRIGGER_SINGLE_DB: 'true',
+        ENABLE_RSPEC_PREDICTIVE_TRIGGER_SINGLE_DB_CI_CONNECTION: 'true',
         ENABLE_RUBOCOP: 'true',
         ENABLE_QA_INTERNAL: 'true',
         ENABLE_QA_SELECTORS: 'true',
@@ -138,6 +146,10 @@ RSpec.describe GenerateAsIfFossEnv, feature_category: :tooling do
         ENABLE_GRAPHQL_SCHEMA_DUMP=true
         ENABLE_JEST=true
         ENABLE_JEST_INTEGRATION=true
+        ENABLE_RSPEC_PREDICTIVE_PIPELINE_GENERATE=true
+        ENABLE_RSPEC_PREDICTIVE_TRIGGER=true
+        ENABLE_RSPEC_PREDICTIVE_TRIGGER_SINGLE_DB=true
+        ENABLE_RSPEC_PREDICTIVE_TRIGGER_SINGLE_DB_CI_CONNECTION=true
         ENABLE_RUBOCOP=true
         ENABLE_QA_INTERNAL=true
         ENABLE_QA_SELECTORS=true

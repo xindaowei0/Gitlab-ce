@@ -16,6 +16,10 @@ class GenerateAsIfFossEnv
     eslint
     generate-apollo-graphql-schema
     graphql-schema-dump
+    rspec-predictive:pipeline-generate
+    rspec:predictive:trigger
+    rspec:predictive:trigger\ single-db
+    rspec:predictive:trigger\ single-db-ci-connection
     rubocop
     qa:internal
     qa:selectors
