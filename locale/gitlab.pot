@@ -3092,6 +3092,9 @@ msgstr ""
 msgid "Add environment"
 msgstr ""
 
+msgid "Add exclusions"
+msgstr ""
+
 msgid "Add existing confidential %{issuableType}"
 msgstr ""
 
@@ -24077,7 +24080,13 @@ msgstr[1] ""
 msgid "GoogleArtifactRegistry|%{linkStart}Install the Google Cloud CLI%{linkEnd}."
 msgstr ""
 
-msgid "GoogleArtifactRegistry|After the policies have been created, select %{strongStart}Save changes%{strongEnd} to continue."
+msgid "GoogleArtifactRegistry|1. Repository"
+msgstr ""
+
+msgid "GoogleArtifactRegistry|2. Set up permissions"
+msgstr ""
+
+msgid "GoogleArtifactRegistry|After the roles have been granted, select %{strongStart}Save changes%{strongEnd} to continue."
 msgstr ""
 
 msgid "GoogleArtifactRegistry|An error occurred while fetching the artifact details."
@@ -24086,16 +24095,7 @@ msgstr ""
 msgid "GoogleArtifactRegistry|An error occurred while fetching the artifacts."
 msgstr ""
 
-msgid "GoogleArtifactRegistry|Before you begin:"
-msgstr ""
-
 msgid "GoogleArtifactRegistry|Built"
-msgstr ""
-
-msgid "GoogleArtifactRegistry|Configuration instructions"
-msgstr ""
-
-msgid "GoogleArtifactRegistry|Configure Google Cloud IAM policies"
 msgstr ""
 
 msgid "GoogleArtifactRegistry|Configure in settings"
@@ -24116,7 +24116,7 @@ msgstr ""
 msgid "GoogleArtifactRegistry|Digest"
 msgstr ""
 
-msgid "GoogleArtifactRegistry|Ensure you have the %{linkStart}permissions needed%{linkEnd} in your Google Cloud project."
+msgid "GoogleArtifactRegistry|Ensure you have the %{linkStart}permissions%{linkEnd} to manage access to your Google Cloud project."
 msgstr ""
 
 msgid "GoogleArtifactRegistry|First, secure your usage with the %{strongStart}Google Cloud IAM%{strongEnd} integration. Simplify access without the need to manage accounts or keys."
@@ -24164,13 +24164,19 @@ msgstr ""
 msgid "GoogleArtifactRegistry|Repository: %{repository}"
 msgstr ""
 
-msgid "GoogleArtifactRegistry|Run the following command to set up IAM read and write policies in your Google Cloud project."
+msgid "GoogleArtifactRegistry|Run the following command to grant roles in your Google Cloud project. You might be prompted to sign into Google."
 msgstr ""
 
 msgid "GoogleArtifactRegistry|Set up Google Cloud IAM"
 msgstr ""
 
 msgid "GoogleArtifactRegistry|Tags"
+msgstr ""
+
+msgid "GoogleArtifactRegistry|To improve security, use a Google Cloud project just for resources, separate from CI/CD and identity management projects."
+msgstr ""
+
+msgid "GoogleArtifactRegistry|To use the integration, allow this GitLab project to read and write to Google Artifact Registry. You can use the following recommended setup or customize it with other %{claimsStart}OIDC custom claims%{claimsEnd} and %{rolesStart}Artifact Registry roles%{rolesEnd}."
 msgstr ""
 
 msgid "GoogleArtifactRegistry|Updated"
@@ -24188,12 +24194,6 @@ msgstr ""
 msgid "GoogleArtifactRegistry|Virtual size"
 msgstr ""
 
-msgid "GoogleArtifactRegistry|You might be prompted to sign into Google."
-msgstr ""
-
-msgid "GoogleArtifactRegistry|Your Google Cloud project must have specific Identity and Access Management (IAM) policies to use the Artifact Registry repository in this GitLab project."
-msgstr ""
-
 msgid "GoogleCloud|%{linkStart}Switch to the guided setup%{linkEnd} if you can manage workload identity federation in Google Cloud. %{link2Start}What are the required permissions?%{link2End}"
 msgstr ""
 
@@ -24203,6 +24203,9 @@ msgstr ""
 msgid "GoogleCloud|%{link_start}Explore Google Cloud integration with GitLab%{link_end}, for CI/CD and more."
 msgstr ""
 
+msgid "GoogleCloud|%{link_start}Where’s my project ID? %{icon}%{link_end} Can be 6 to 30 lowercase letters, numbers, or hyphens. Must start with a letter and end with a letter or number. Example: %{code_start}my-sample-project-191923%{code_end}."
+msgstr ""
+
 msgid "GoogleCloud|After Google Cloud workload identity federation has been set up, select %{strongStart}Continue%{strongEnd}."
 msgstr ""
 
@@ -24210,6 +24213,9 @@ msgid "GoogleCloud|After the Google Cloud workload identity federation has been 
 msgstr ""
 
 msgid "GoogleCloud|Before you begin, %{linkStart}install the Google Cloud CLI%{linkEnd}."
+msgstr ""
+
+msgid "GoogleCloud|Can be up to 63 lowercase letters, numbers, or hyphens. Must start with a letter and end with a letter or number. Repository must be Docker format and Standard mode."
 msgstr ""
 
 msgid "GoogleCloud|Cancel"
@@ -24332,9 +24338,6 @@ msgstr ""
 msgid "GoogleCloud|Repository location"
 msgstr ""
 
-msgid "GoogleCloud|Repository must be Docker format and Standard mode."
-msgstr ""
-
 msgid "GoogleCloud|Repository name"
 msgstr ""
 
@@ -24360,9 +24363,6 @@ msgid "GoogleCloud|The Google Cloud Identity and Access Management integration i
 msgstr ""
 
 msgid "GoogleCloud|The google_cloud_support feature is not available"
-msgstr ""
-
-msgid "GoogleCloud|To improve security, use a dedicated project for resources, separate from CI/CD and identity management projects. %{link_start}Where’s my project ID? %{icon}%{link_end}"
 msgstr ""
 
 msgid "GoogleCloud|Workload identity federation"
@@ -27434,6 +27434,9 @@ msgstr ""
 msgid "Integrations|Add an integration"
 msgstr ""
 
+msgid "Integrations|Add exclusions"
+msgstr ""
+
 msgid "Integrations|All details"
 msgstr ""
 
@@ -27471,6 +27474,9 @@ msgid "Integrations|Comment settings:"
 msgstr ""
 
 msgid "Integrations|Configure the scope of notifications."
+msgstr ""
+
+msgid "Integrations|Confirm %{type} exclusion removal"
 msgstr ""
 
 msgid "Integrations|Connection details"
@@ -27518,6 +27524,9 @@ msgstr ""
 msgid "Integrations|Error: You are trying to upload something other than an allowed file."
 msgstr ""
 
+msgid "Integrations|Exclusions"
+msgstr ""
+
 msgid "Integrations|GitLab administrators can set up integrations that all groups and projects inherit and use by default. These integrations apply to all groups and projects that don't already use custom settings. You can override custom settings for a group or project if the settings are necessary at that level. Learn more about %{integrations_link_start}instance-level integration management%{link_end}."
 msgstr ""
 
@@ -27563,6 +27572,12 @@ msgstr ""
 msgid "Integrations|Perform common tasks with slash commands."
 msgstr ""
 
+msgid "Integrations|Project exclusion removed"
+msgstr ""
+
+msgid "Integrations|Projects in this list no longer require commits to be signed."
+msgstr ""
+
 msgid "Integrations|Projects using custom settings"
 msgstr ""
 
@@ -27570,6 +27585,9 @@ msgid "Integrations|Projects using custom settings will not be affected."
 msgstr ""
 
 msgid "Integrations|Projects using custom settings will not be impacted unless the project owner chooses to use parent level defaults."
+msgstr ""
+
+msgid "Integrations|Remove exclusion"
 msgstr ""
 
 msgid "Integrations|Reset integration?"
@@ -27611,6 +27629,9 @@ msgstr ""
 msgid "Integrations|The slash command verification request has expired. Please run the command again."
 msgstr ""
 
+msgid "Integrations|There are no exclusions"
+msgstr ""
+
 msgid "Integrations|There are no projects using custom settings"
 msgstr ""
 
@@ -27639,6 +27660,9 @@ msgid "Integrations|You can use this alias in your Slack commands"
 msgstr ""
 
 msgid "Integrations|You haven't activated any integrations yet."
+msgstr ""
+
+msgid "Integrations|You're removing an exclusion for %{name}. Are you sure you want to continue?"
 msgstr ""
 
 msgid "Integrations|You've activated every integration 🎉"
@@ -33870,6 +33894,9 @@ msgid "No %{label}"
 msgstr ""
 
 msgid "No %{providerTitle} repositories found"
+msgstr ""
+
+msgid "No %{title} have been added."
 msgstr ""
 
 msgid "No Epic"
@@ -42657,6 +42684,9 @@ msgstr ""
 msgid "Remove epic reference"
 msgstr ""
 
+msgid "Remove exclusion for %{name}"
+msgstr ""
+
 msgid "Remove favicon"
 msgstr ""
 
@@ -45708,6 +45738,9 @@ msgstr ""
 msgid "Search templates"
 msgstr ""
 
+msgid "Search to add %{title}"
+msgstr ""
+
 msgid "Search users"
 msgstr ""
 
@@ -47381,6 +47414,9 @@ msgid "SecurityReports|There was an error creating the issue."
 msgstr ""
 
 msgid "SecurityReports|There was an error creating the issue. Please try again."
+msgstr ""
+
+msgid "SecurityReports|There was an error creating the merge request"
 msgstr ""
 
 msgid "SecurityReports|There was an error creating the merge request."
@@ -62138,9 +62174,6 @@ msgid "seat"
 msgid_plural "seats"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "security Reports|There was an error creating the merge request"
-msgstr ""
 
 msgid "security policy bot users cannot be added to other projects"
 msgstr ""
