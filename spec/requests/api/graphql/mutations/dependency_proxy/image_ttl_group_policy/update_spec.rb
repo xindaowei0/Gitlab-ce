@@ -51,23 +51,33 @@ RSpec.describe 'Updating the dependency proxy image ttl policy', feature_categor
     end
 
     context 'with permission' do
-      %i[owner maintainer].each do |role|
-        context "for #{role}" do
-          before do
-            group.send("add_#{role}", user)
-            stub_feature_flags(raise_group_admin_package_permission_to_owner: false)
-          end
+      context 'for owner' do
+        before do
+          group.add_owner(user)
+        end
 
-          it 'returns the updated dependency proxy image ttl policy', :aggregate_failures do
-            subject
+        it 'returns the updated dependency proxy image ttl policy', :aggregate_failures do
+          subject
 
-            expect(response).to have_gitlab_http_status(:success)
-            expect(mutation_response['errors']).to be_empty
-            expect(ttl_policy_response).to include(
-              'enabled' => params[:enabled],
-              'ttl' => params[:ttl]
-            )
-          end
+          expect(response).to have_gitlab_http_status(:success)
+          expect(mutation_response['errors']).to be_empty
+          expect(ttl_policy_response).to include(
+            'enabled' => params[:enabled],
+            'ttl' => params[:ttl]
+          )
+        end
+      end
+
+      context 'for maintainer' do
+        before do
+          group.add_maintainer(user)
+        end
+
+        it 'does not update the dependency proxy image ttl policy' do
+          subject
+
+          expect(response).to have_gitlab_http_status(:success)
+          expect(mutation_response).to be_nil
         end
       end
     end
