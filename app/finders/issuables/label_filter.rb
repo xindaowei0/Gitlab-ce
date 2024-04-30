@@ -145,12 +145,16 @@ module Issuables
     def label_link_query(issuables, label_ids: nil, label_names: nil)
       target_model = issuables.base_class
 
-      relation = LabelLink.by_target_for_exists_query(target_model.name, target_model.arel_table['id'], label_ids)
+      relation = target_label_links_query(target_model, label_ids)
       relation = relation.joins(:label).where(labels: { name: label_names }) if label_names
 
       relation
     end
     # rubocop: enable CodeReuse/ActiveRecord
+
+    def target_label_links_query(target_model, label_ids)
+      LabelLink.by_target_for_exists_query(target_model.name, target_model.arel_table['id'], label_ids)
+    end
 
     def label_names_from_params
       return if params[:label_name].blank?
@@ -178,6 +182,12 @@ module Issuables
 
     def split_label_names(label_name_param)
       label_name_param.is_a?(String) ? label_name_param.split(',') : label_name_param
+    end
+
+    def namespace
+      return @project.group if @project
+
+      @group
     end
 
     def root_namespace

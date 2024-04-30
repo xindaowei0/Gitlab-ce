@@ -6,6 +6,9 @@ class LabelLink < ApplicationRecord
 
   belongs_to :target, polymorphic: true, inverse_of: :label_links # rubocop:disable Cop/PolymorphicAssociations
   belongs_to :label
+  # rubocop:disable Rails/InverseOf -- needed for unified association
+  belongs_to :own_label, foreign_key: :label_id, class_name: 'Label'
+  # rubocop:enable Rails/InverseOf
 
   validates :target, presence: true, unless: :importing?
   validates :label, presence: true, unless: :importing?
