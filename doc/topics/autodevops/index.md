@@ -34,7 +34,7 @@ Auto DevOps supports development during each of the [DevOps stages](stages.md).
 |---------|-------------|
 | Build | [Auto Build](stages.md#auto-build) |
 | Build | [Auto Dependency Scanning](stages.md#auto-dependency-scanning) |
-| Test | [Auto Test](stages.md#auto-test) |
+| Test | [Auto Test](stages.md#auto-test-deprecated) |
 | Test | [Auto Browser Performance Testing](stages.md#auto-browser-performance-testing) |
 | Test | [Auto Code Intelligence](stages.md#auto-code-intelligence) |
 | Test | [Auto Code Quality](stages.md#auto-code-quality) |
@@ -177,7 +177,7 @@ When enabled, Auto DevOps attempts to run pipelines in every project. If the
 pipeline fails in a particular project, it disables itself.
 GitLab administrators can change this in the [Auto DevOps settings](../../administration/settings/continuous_integration.md#auto-devops).
 
-If a `.gitlab-ci.yml` file is present,
+If a [`.gitlab-ci.yml` file](../../ci/index.md#the-gitlab-ciyml-file) is present,
 it remains unchanged and Auto DevOps does not affect it.
 
 To disable Auto DevOps in the instance level, follow the same process

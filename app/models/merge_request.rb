@@ -1598,8 +1598,7 @@ class MergeRequest < ApplicationRecord
   end
 
   def mergeable_ci_state?
-    # When using MWCP auto merge strategy, the ci must be mergeable, regardless of the project setting
-    return true unless only_allow_merge_if_pipeline_succeeds? || (auto_merge_strategy == ::AutoMergeService::STRATEGY_MERGE_WHEN_CHECKS_PASS && project.has_ci?)
+    return true unless only_allow_merge_if_pipeline_succeeds?
     return false unless diff_head_pipeline
 
     return true if project.allow_merge_on_skipped_pipeline?(inherit_group_setting: true) && diff_head_pipeline.skipped?
@@ -2240,25 +2239,20 @@ class MergeRequest < ApplicationRecord
     merge_request_diff.get_patch_id_sha
   end
 
-  def diff_head_pipeline_considered_in_progress?
+  def auto_merge_available_when_pipeline_succeeds?
     pipeline = diff_head_pipeline
-    return false unless pipeline
+    return unless pipeline
 
-    # We allow auto-merge on blocked pipelines when "Pipelines must succeed" is
-    # enabled, because in that case the pipeline blocks the merge. When
-    # "Pipelines must succeed" is disabled, immediate merges are neither blocked
-    # nor discouraged on blocked pipelines, so auto merge should not wait for
-    # the pipeline to finish.
     if auto_merge_when_incomplete_pipeline_succeeds_enabled?
-      if only_allow_merge_if_pipeline_succeeds?
-        !pipeline.complete?
-      else
-        pipeline.active? || pipeline.created?
-      end
+      !pipeline.complete?
     else
       pipeline.active?
     end
   end
+
+  private
+
+  attr_accessor :skip_fetch_ref
 
   def auto_merge_when_incomplete_pipeline_succeeds_enabled?
     Feature.enabled?(
@@ -2267,10 +2261,6 @@ class MergeRequest < ApplicationRecord
       type: :gitlab_com_derisk
     )
   end
-
-  private
-
-  attr_accessor :skip_fetch_ref
 
   def check_mergeability_states(checks:, execute_all: false, **params)
     execute_merge_checks(

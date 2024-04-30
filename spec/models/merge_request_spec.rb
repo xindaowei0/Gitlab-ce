@@ -3977,20 +3977,17 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
   end
 
   describe '#mergeable_ci_state?' do
-    let(:pipeline) { build(:ci_empty_pipeline) }
+    let(:pipeline) { create(:ci_empty_pipeline) }
 
-    before do
-      allow(subject).to receive(:head_pipeline) { pipeline }
-    end
+    context 'when it is only allowed to merge when build is green' do
+      let_it_be(:project) { create(:project, :repository, only_allow_merge_if_pipeline_succeeds: true) }
 
-    context 'when the auto merge strategy is merge when checks pass and project has ci' do
-      subject { build(:merge_request, source_project: project, auto_merge_strategy: ::AutoMergeService::STRATEGY_MERGE_WHEN_CHECKS_PASS, auto_merge_enabled: true) }
-
-      let(:project) { build(:project, :auto_devops, only_allow_merge_if_pipeline_succeeds: false) }
+      subject { build(:merge_request, source_project: project) }
 
       context 'and a failed pipeline is associated' do
         before do
-          pipeline.status = 'failed'
+          pipeline.update!(status: 'failed', sha: subject.diff_head_sha)
+          allow(subject).to receive(:head_pipeline) { pipeline }
         end
 
         it { expect(subject.mergeable_ci_state?).to be_falsey }
@@ -3998,7 +3995,7 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
 
       context 'and a successful pipeline is associated' do
         before do
-          pipeline.status = 'success'
+          pipeline.update!(status: 'success', sha: subject.diff_head_sha)
           allow(subject).to receive(:head_pipeline) { pipeline }
         end
 
@@ -4007,54 +4004,8 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
 
       context 'and a skipped pipeline is associated' do
         before do
-          pipeline.status = 'skipped'
+          pipeline.update!(status: 'skipped', sha: subject.diff_head_sha)
           allow(subject).to receive(:head_pipeline).and_return(pipeline)
-        end
-
-        it { expect(subject.mergeable_ci_state?).to be_falsey }
-
-        context 'when project allows skipped pipelines' do
-          before do
-            project.allow_merge_on_skipped_pipeline = true
-          end
-
-          it { expect(subject.mergeable_ci_state?).to be_truthy }
-        end
-      end
-
-      context 'when no pipeline is associated' do
-        before do
-          allow(subject).to receive(:head_pipeline).and_return(nil)
-        end
-
-        it { expect(subject.mergeable_ci_state?).to be_falsey }
-      end
-    end
-
-    context 'when it is only allowed to merge when build is green' do
-      subject { build(:merge_request, source_project: project) }
-
-      let(:project) { build(:project, :repository, only_allow_merge_if_pipeline_succeeds: true) }
-
-      context 'and a failed pipeline is associated' do
-        before do
-          pipeline.status = 'failed'
-        end
-
-        it { expect(subject.mergeable_ci_state?).to be_falsey }
-      end
-
-      context 'and a successful pipeline is associated' do
-        before do
-          pipeline.status = 'success'
-        end
-
-        it { expect(subject.mergeable_ci_state?).to be_truthy }
-      end
-
-      context 'and a skipped pipeline is associated' do
-        before do
-          pipeline.status = 'skipped'
         end
 
         it { expect(subject.mergeable_ci_state?).to be_falsey }
@@ -4070,13 +4021,13 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
     end
 
     context 'when it is only allowed to merge when build is green or skipped' do
-      let(:project) { build(:project, :repository, only_allow_merge_if_pipeline_succeeds: true, allow_merge_on_skipped_pipeline: true) }
+      let_it_be(:project) { create(:project, :repository, only_allow_merge_if_pipeline_succeeds: true, allow_merge_on_skipped_pipeline: true) }
 
       subject { build(:merge_request, source_project: project) }
 
       context 'and a failed pipeline is associated' do
         before do
-          pipeline.status = 'failed'
+          pipeline.update!(status: 'failed', sha: subject.diff_head_sha)
           allow(subject).to receive(:head_pipeline).and_return(pipeline)
         end
 
@@ -4085,7 +4036,8 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
 
       context 'and a successful pipeline is associated' do
         before do
-          pipeline.status = 'success'
+          pipeline.update!(status: 'success', sha: subject.diff_head_sha)
+          allow(subject).to receive(:head_pipeline).and_return(pipeline)
         end
 
         it { expect(subject.mergeable_ci_state?).to be_truthy }
@@ -4093,7 +4045,8 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
 
       context 'and a skipped pipeline is associated' do
         before do
-          pipeline.status = 'skipped'
+          pipeline.update!(status: 'skipped', sha: subject.diff_head_sha)
+          allow(subject).to receive(:head_pipeline).and_return(pipeline)
         end
 
         it { expect(subject.mergeable_ci_state?).to be_truthy }
@@ -4109,13 +4062,14 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
     end
 
     context 'when merges are not restricted to green builds' do
-      let(:project) { build(:project, :repository, only_allow_merge_if_pipeline_succeeds: false) }
+      let_it_be(:project) { create(:project, :repository, only_allow_merge_if_pipeline_succeeds: false) }
 
       subject { build(:merge_request, source_project: project) }
 
       context 'and a failed pipeline is associated' do
         before do
-          pipeline.statuses << build(:commit_status, status: 'failed', project: project)
+          pipeline.statuses << create(:commit_status, status: 'failed', project: project)
+          allow(subject).to receive(:head_pipeline) { pipeline }
         end
 
         it { expect(subject.mergeable_ci_state?).to be_truthy }
@@ -4131,7 +4085,8 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
 
       context 'and a skipped pipeline is associated' do
         before do
-          pipeline.status = 'skipped'
+          pipeline.update!(status: 'skipped', sha: subject.diff_head_sha)
+          allow(subject).to receive(:head_pipeline).and_return(pipeline)
         end
 
         it { expect(subject.mergeable_ci_state?).to be_truthy }
@@ -6560,10 +6515,10 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
     end
   end
 
-  describe '#diff_head_pipeline_considered_in_progress?' do
+  describe '#auto_merge_available_when_pipeline_succeeds?' do
     let(:merge_request) { build(:merge_request, project: project) }
 
-    subject { merge_request.diff_head_pipeline_considered_in_progress? }
+    subject { merge_request.auto_merge_available_when_pipeline_succeeds? }
 
     context 'when there is no pipeline' do
       it { is_expected.to be_falsy }
@@ -6572,27 +6527,18 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
     context 'when there is a pipeline' do
       before do
         merge_request.head_pipeline = build(:ci_pipeline, sha: merge_request.diff_head_sha, status: pipeline_status)
-        allow(merge_request).to receive(:only_allow_merge_if_pipeline_succeeds?).and_return(pipelines_must_succeed)
       end
 
-      where(:pipeline_status, :pipelines_must_succeed, :expected) do
-        # completed statuses
-        'success'   | false | false
-        'failed'    | false | false
-        'canceled'  | false | false
-        'skipped'   | false | false
-        # not completed, pipeline must succeed disabled
-        'created'   | false | true
-        'pending'   | false | true
-        'running'   | false | true
-        'scheduled' | false | false
-        'manual'    | false | false
-        # not completed, pipeline must succeed enabled
-        'created'   | true  | true
-        'pending'   | true  | true
-        'running'   | true  | true
-        'scheduled' | true  | true
-        'manual'    | true  | true
+      where(:pipeline_status, :expected) do
+        'success'   | false
+        'failed'    | false
+        'canceled'  | false
+        'skipped'   | false
+        'created'   | true
+        'pending'   | true
+        'running'   | true
+        'scheduled' | true
+        'manual'    | true
       end
 
       with_them do
@@ -6604,15 +6550,11 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
           stub_feature_flags(auto_merge_when_incomplete_pipeline_succeeds: false)
         end
 
-        let(:pipelines_must_succeed) { false }
-
         where(:pipeline_status, :expected) do
-          # completed statuses
           'success'   | false
           'failed'    | false
           'canceled'  | false
           'skipped'   | false
-          # not completed statuses
           'created'   | false
           'pending'   | true
           'running'   | true
