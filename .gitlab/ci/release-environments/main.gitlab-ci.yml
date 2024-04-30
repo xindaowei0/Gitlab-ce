@@ -38,6 +38,7 @@ release-environments-deploy-env:
     DEPLOY_ENV: deploy.env
   script:
     - ./scripts/construct-release-environments-versions.rb > $DEPLOY_ENV
+    - cat $DEPLOY_ENV
   artifacts:
     reports:
       dotenv: $DEPLOY_ENV
