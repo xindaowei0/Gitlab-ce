@@ -27,7 +27,7 @@ module Snippets
       end
 
       if save_and_commit(snippet)
-        Gitlab::UsageDataCounters::SnippetCounter.count(:update)
+        Gitlab::InternalEvents.track_event('update_snippet', project: project, user: current_user)
 
         ServiceResponse.success(payload: { snippet: snippet })
       else
