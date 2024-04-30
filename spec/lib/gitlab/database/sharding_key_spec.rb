@@ -11,7 +11,6 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
     [
       'compliance_framework_security_policies', # has a desired sharding key instead
       'merge_request_diff_commits_b5377a7a34', # has a desired sharding key instead
-      'merge_request_diff_files_99208b8fac', # has a desired sharding key instead
       'ml_model_metadata', # has a desired sharding key instead.
       'p_ci_pipeline_variables', # https://gitlab.com/gitlab-org/gitlab/-/issues/436360
       'p_ci_stages', # https://gitlab.com/gitlab-org/gitlab/-/issues/448630
@@ -29,7 +28,6 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
       *['boards.project_id', 'boards.group_id'],
       *['bulk_import_exports.project_id', 'bulk_import_exports.group_id'],
       'ci_pipeline_schedules.project_id',
-      'ci_runner_namespaces.namespace_id',
       'ci_sources_pipelines.project_id',
       'ci_triggers.project_id',
       'gpg_signatures.project_id',
@@ -44,7 +42,8 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
       'sprints.group_id',
       'subscription_add_on_purchases.namespace_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/444338
       'temp_notes_backup.project_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/443667'
-      *['todos.project_id', 'todos.group_id']
+      *['todos.project_id', 'todos.group_id'],
+      *['vulnerability_exports.project_id', 'vulnerability_exports.group_id']
     ]
   end
 
@@ -212,21 +211,6 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
       "Please change the `gitlab_schema` of these tables accordingly."
   end
 
-  it 'does not allow invalid follow-up issue URLs', :aggregate_failures do
-    issue_url_regex = %r{\Ahttps://gitlab\.com/gitlab-org/gitlab/-/issues/\d+\z}
-
-    entries_with_issue_link.each do |entry|
-      if entry.sharding_key.present?
-        expect(entry.sharding_key_issue_url).not_to be_present,
-          "You must remove `sharding_key_issue_url` from #{entry.table_name} now that it has a valid sharding key." \
-      else
-        expect(entry.sharding_key_issue_url).to match(issue_url_regex),
-          "Invalid `sharding_key_issue_url` url for #{entry.table_name}. Please use the following format: " \
-          "https://gitlab.com/gitlab-org/gitlab/-/issues/XXX"
-      end
-    end
-  end
-
   private
 
   def error_message(table_name)
@@ -245,12 +229,6 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
         !entry.exempt_from_sharding? &&
         entry.milestone_greater_than_or_equal_to?(starting_from_milestone) &&
         ::Gitlab::Database::GitlabSchema.cell_local?(entry.gitlab_schema)
-    end
-  end
-
-  def entries_with_issue_link
-    ::Gitlab::Database::Dictionary.entries.select do |entry|
-      entry.sharding_key_issue_url.present?
     end
   end
 

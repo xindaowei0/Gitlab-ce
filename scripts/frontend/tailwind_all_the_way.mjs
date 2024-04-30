@@ -138,7 +138,9 @@ const hardCodedColors = ${JSON.stringify(hardcodedColors, null, 2)};
 async function toMinimalUtilities() {
   // We re-import the config with a `?minimal` query in order to cache-bust
   // the previously loaded config, which doesn't have the latest css_in_js
-  const { default: tailwindConfig } = await import('../../config/tailwind.config.js?minimal');
+  const { default: tailwindConfig } = await import(
+    '../../config/tailwind.all_the_way.config.js?minimal'
+  );
 
   const { css: tailwindClasses } = await postcss([
     tailwindcss({
@@ -146,11 +148,6 @@ async function toMinimalUtilities() {
       // Disable all core plugins, all we care about are the legacy utils
       // that are provided via addUtilities.
       corePlugins: [],
-      // We must ensure the GitLab UI plugin is disabled during this run so that whatever it defines
-      // is purged out of the CSS-in-Js.
-      plugins: tailwindConfig.plugins.filter(
-        (plugin) => plugin.handler.name !== 'gitLabUIUtilities',
-      ),
     }),
   ]).process('@tailwind utilities;', { map: false, from: undefined });
 
@@ -212,7 +209,9 @@ export async function convertUtilsToCSSInJS({ buildOnlyUsed = false } = {}) {
   );
 
   // Lazily import the tailwind config
-  const { default: tailwindConfig } = await import('../../config/tailwind.config.js?default');
+  const { default: tailwindConfig } = await import(
+    '../../config/tailwind.all_the_way.config.js?default'
+  );
 
   const { css: tailwindClasses } = await postcss([
     tailwindcss({
@@ -220,12 +219,9 @@ export async function convertUtilsToCSSInJS({ buildOnlyUsed = false } = {}) {
       // We only want to generate the utils based on the fresh
       // allUtilitiesFile
       content: [allUtilitiesFile],
-      // We are disabling all plugins but the GitLab UI one which contains legitimate utils that
-      // will need to be backported to GitLab UI.
-      // This prevents the css-to-js import from causing trouble.
-      plugins: tailwindConfig.plugins.filter(
-        (plugin) => plugin.handler.name === 'gitLabUIUtilities',
-      ),
+      // We are disabling all plugins, so that the css-to-js
+      // import doesn't cause trouble.
+      plugins: [],
     }),
   ]).process('@tailwind utilities;', { map: false, from: undefined });
 
@@ -239,7 +235,10 @@ export async function convertUtilsToCSSInJS({ buildOnlyUsed = false } = {}) {
     console.log(`Went from ${stats.safeToUseLegacyUtils} => ${minimalUtils} utility classes`);
   }
 
-  await buildTailwind({ content: buildOnlyUsed ? false : allUtilitiesFile });
+  await buildTailwind({
+    tailWindAllTheWay: true,
+    content: buildOnlyUsed ? false : allUtilitiesFile,
+  });
 
   return stats;
 }

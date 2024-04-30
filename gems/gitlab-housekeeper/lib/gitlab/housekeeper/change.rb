@@ -12,23 +12,14 @@ module Gitlab
         :labels,
         :keep_class,
         :changelog_type,
-        :changelog_ee,
         :mr_web_url,
-        :push_options,
-        :non_housekeeper_changes
-      attr_reader :assignees,
-        :reviewers
+        :push_options
+      attr_reader :reviewers
 
       def initialize
         @labels = []
-        @assignees = []
         @reviewers = []
-        @non_housekeeper_changes = []
         @push_options = PushOptions.new
-      end
-
-      def assignees=(assignees)
-        @assignees = Array(assignees)
       end
 
       def reviewers=(reviewers)
@@ -49,13 +40,12 @@ module Gitlab
       end
 
       def commit_message
-        <<~MARKDOWN.chomp
+        <<~MARKDOWN
         #{title}
 
         #{mr_description}
 
         Changelog: #{changelog_type || 'other'}
-        #{changelog_ee ? "EE: true\n" : ''}
         MARKDOWN
       end
 
@@ -65,10 +55,6 @@ module Gitlab
             identifier.match?(filter)
           end
         end
-      end
-
-      def update_required?(category)
-        !category.in?(non_housekeeper_changes)
       end
 
       def valid?

@@ -203,7 +203,6 @@ RSpec.describe User, feature_category: :user_profile do
     it { is_expected.to have_many(:issue_assignment_events).class_name('ResourceEvents::IssueAssignmentEvent') }
     it { is_expected.to have_many(:merge_request_assignment_events).class_name('ResourceEvents::MergeRequestAssignmentEvent') }
     it { is_expected.to have_many(:admin_abuse_report_assignees).class_name('Admin::AbuseReportAssignee') }
-    it { is_expected.to have_many(:early_access_program_tracking_events).class_name('EarlyAccessProgram::TrackingEvent') }
 
     it do
       is_expected.to have_many(:assigned_abuse_reports).class_name('AbuseReport')
@@ -1911,7 +1910,7 @@ RSpec.describe User, feature_category: :user_profile do
   end
 
   describe '#credit_card_validated_at' do
-    let(:user) { build_stubbed(:user) }
+    let_it_be(:user) { create(:user) }
 
     context 'when credit_card_validation does not exist' do
       it 'returns nil' do
@@ -1923,7 +1922,7 @@ RSpec.describe User, feature_category: :user_profile do
       it 'returns the credit card validated time' do
         credit_card_validated_time = Time.current - 1.day
 
-        build_stubbed(:credit_card_validation, credit_card_validated_at: credit_card_validated_time, user: user)
+        create(:credit_card_validation, credit_card_validated_at: credit_card_validated_time, user: user)
 
         expect(user.credit_card_validated_at).to eq(credit_card_validated_time)
       end
@@ -2882,7 +2881,6 @@ RSpec.describe User, feature_category: :user_profile do
         before do
           stub_application_setting(user_deactivation_emails_enabled: false)
         end
-
         it 'does not send deactivated user an email' do
           expect(NotificationService).not_to receive(:new)
 
@@ -3032,28 +3030,66 @@ RSpec.describe User, feature_category: :user_profile do
   end
 
   describe '.filter_items' do
-    using RSpec::Parameterized::TableSyntax
     let(:user) { double }
 
-    where(:scope, :filter_name) do
-      :active_without_ghosts    | nil
-      :admins                   | 'admins'
-      :blocked                  | 'blocked'
-      :banned                   | 'banned'
-      :blocked_pending_approval | 'blocked_pending_approval'
-      :deactivated              | 'deactivated'
-      :without_two_factor       | 'two_factor_disabled'
-      :with_two_factor          | 'two_factor_enabled'
-      :without_projects         | 'wop'
-      :trusted                  | 'trusted'
-      :external                 | 'external'
+    it 'filters by active users by default' do
+      expect(described_class).to receive(:active_without_ghosts).and_return([user])
+
+      expect(described_class.filter_items(nil)).to include user
     end
 
-    with_them do
-      it 'uses a certain scope for the given filter name' do
-        expect(described_class).to receive(scope).and_return([user])
-        expect(described_class.filter_items(filter_name)).to include user
-      end
+    it 'filters by admins' do
+      expect(described_class).to receive(:admins).and_return([user])
+
+      expect(described_class.filter_items('admins')).to include user
+    end
+
+    it 'filters by blocked' do
+      expect(described_class).to receive(:blocked).and_return([user])
+
+      expect(described_class.filter_items('blocked')).to include user
+    end
+
+    it 'filters by banned' do
+      expect(described_class).to receive(:banned).and_return([user])
+
+      expect(described_class.filter_items('banned')).to include user
+    end
+
+    it 'filters by blocked pending approval' do
+      expect(described_class).to receive(:blocked_pending_approval).and_return([user])
+
+      expect(described_class.filter_items('blocked_pending_approval')).to include user
+    end
+
+    it 'filters by deactivated' do
+      expect(described_class).to receive(:deactivated).and_return([user])
+
+      expect(described_class.filter_items('deactivated')).to include user
+    end
+
+    it 'filters by two_factor_disabled' do
+      expect(described_class).to receive(:without_two_factor).and_return([user])
+
+      expect(described_class.filter_items('two_factor_disabled')).to include user
+    end
+
+    it 'filters by two_factor_enabled' do
+      expect(described_class).to receive(:with_two_factor).and_return([user])
+
+      expect(described_class.filter_items('two_factor_enabled')).to include user
+    end
+
+    it 'filters by wop' do
+      expect(described_class).to receive(:without_projects).and_return([user])
+
+      expect(described_class.filter_items('wop')).to include user
+    end
+
+    it 'filters by trusted' do
+      expect(described_class).to receive(:trusted).and_return([user])
+
+      expect(described_class.filter_items('trusted')).to include user
     end
   end
 
@@ -4014,36 +4050,22 @@ RSpec.describe User, feature_category: :user_profile do
 
   context 'crowd synchronized user' do
     describe '#crowd_user?' do
-      shared_examples_for 'User#crowd_user?' do
-        subject { user.crowd_user? }
+      it 'is true if provider is crowd' do
+        user = create(:omniauth_user, provider: 'crowd')
 
-        context 'when provider is not crowd' do
-          let(:user) { create(:omniauth_user, provider: 'other-provider') }
-
-          it { is_expected.to be_falsey }
-        end
-
-        context 'when provider is crowd' do
-          let(:user) { create(:omniauth_user, provider: 'crowd') }
-
-          it { is_expected.to be_truthy }
-        end
-
-        context 'when extern_uid is not provided' do
-          let(:user) { create(:omniauth_user, extern_uid: nil) }
-
-          it { is_expected.to be_falsey }
-        end
+        expect(user.crowd_user?).to be_truthy
       end
 
-      it_behaves_like 'User#crowd_user?'
+      it 'is false for other providers' do
+        user = create(:omniauth_user, provider: 'other-provider')
 
-      context 'when identities are loaded' do
-        it_behaves_like 'User#crowd_user?' do
-          before do
-            user.identities.to_a
-          end
-        end
+        expect(user.crowd_user?).to be_falsey
+      end
+
+      it 'is false if no extern_uid is provided' do
+        user = create(:omniauth_user, extern_uid: nil)
+
+        expect(user.crowd_user?).to be_falsey
       end
     end
   end
@@ -4856,7 +4878,7 @@ RSpec.describe User, feature_category: :user_profile do
 
     it 'includes projects that belong to a user, but no other projects' do
       owned = create(:project, :private, namespace: user.namespace)
-      member = create(:project, :private, maintainers: user)
+      member = create(:project, :private).tap { |p| p.add_maintainer(user) }
       other = create(:project)
 
       expect(subject).to include(owned)
@@ -7187,17 +7209,6 @@ RSpec.describe User, feature_category: :user_profile do
 
       it { is_expected.to eq(false) }
     end
-
-    context 'using an array' do
-      let(:user) { create(:user) }
-      let(:password) { [user.password, 'WRONG PASSWORD'] }
-
-      it 'raises an error' do
-        expect do
-          validate_password
-        end.to raise_error(NoMethodError)
-      end
-    end
   end
 
   describe '#generate_otp_backup_codes!' do
@@ -7696,7 +7707,6 @@ RSpec.describe User, feature_category: :user_profile do
       before do
         user.public_email = "hello@hello.com"
       end
-
       it 'returns public email' do
         expect(user.webhook_email).to eq(user.public_email)
       end
@@ -7706,6 +7716,26 @@ RSpec.describe User, feature_category: :user_profile do
       it 'returns [REDACTED]' do
         expect(user.webhook_email).to eq(_('[REDACTED]'))
       end
+    end
+  end
+
+  describe 'user credit card validation' do
+    context 'when user is initialized' do
+      let(:user) { build(:user) }
+
+      it { expect(user.credit_card_validation).not_to be_present }
+    end
+
+    context 'when create user without credit card validation' do
+      let(:user) { create(:user) }
+
+      it { expect(user.credit_card_validation).not_to be_present }
+    end
+
+    context 'when user credit card validation exists' do
+      let(:user) { create(:user, :with_credit_card_validation) }
+
+      it { expect(user.credit_card_validation).to be_persisted }
     end
   end
 
@@ -8469,81 +8499,6 @@ RSpec.describe User, feature_category: :user_profile do
       it 'returns the value of color_mode_id' do
         expect(user.color_mode_id).to eq(1)
       end
-    end
-  end
-
-  describe '.username_exists?' do
-    let_it_be(:user) { create(:user, username: 'user_1') }
-
-    it 'returns true if a user with the given username exists' do
-      expect(described_class.username_exists?('user_1')).to be(true)
-    end
-
-    it 'returns false if a username with the username does not exist' do
-      expect(described_class.username_exists?('second_user')).to be(false)
-    end
-  end
-
-  context 'when email is not unique' do
-    let_it_be(:existing_user) { create(:user) }
-
-    subject(:new_user) { build(:user, email: existing_user.email).tap { |user| user.valid? } }
-
-    shared_examples 'it does not add account pending deletion error message' do
-      it 'does not add account pending deletion error message' do
-        expect(new_user.errors.full_messages).to include('Email has already been taken')
-        expect(new_user.errors.full_messages).not_to include('Email is linked to an account pending deletion')
-      end
-    end
-
-    context 'when existing account is pending deletion' do
-      before do
-        UserCustomAttribute.set_deleted_own_account_at(existing_user)
-      end
-
-      it 'adds expected error messages' do
-        expect(new_user.errors.full_messages).to include('Email has already been taken', 'Email is linked to an account pending deletion.')
-      end
-
-      context 'when delay_delete_own_user feature flag is disabled' do
-        before do
-          stub_feature_flags(delay_delete_own_user: false)
-        end
-
-        it_behaves_like 'it does not add account pending deletion error message'
-      end
-    end
-
-    context 'when existing account is not pending deletion' do
-      it_behaves_like 'it does not add account pending deletion error message'
-    end
-  end
-
-  describe '#ldap_sync_time' do
-    let(:user) { build(:user) }
-
-    it 'is equal to one hour' do
-      expect(user.ldap_sync_time).to eq(1.hour)
-    end
-  end
-
-  describe '#can_leave_project?' do
-    let_it_be(:user) { create :user, :with_namespace }
-    let_it_be(:user_namespace_project) { create(:project, namespace: user.namespace) }
-    let_it_be(:user_member_project) { create(:project, :in_group, developers: [user]) }
-
-    subject { user.can_leave_project?(project) }
-
-    context "when the project is in the user's namespace" do
-      let(:project) { user_namespace_project }
-
-      it { is_expected.to be_falsey }
-    end
-
-    context 'when the user is a member of the project' do
-      let(:project) { user_member_project }
-
-      it { is_expected.to be_truthy }
     end
   end
 end

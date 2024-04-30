@@ -7,7 +7,6 @@ import { issuableStatusText, STATUS_OPEN, STATUS_REOPENED } from '~/issues/const
 import { isExternal } from '~/lib/utils/url_utility';
 import { __, n__, sprintf } from '~/locale';
 import ConfidentialityBadge from '~/vue_shared/components/confidentiality_badge.vue';
-import ImportedBadge from '~/vue_shared/components/imported_badge.vue';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import WorkItemTypeIcon from '~/work_items/components/work_item_type_icon.vue';
 
@@ -21,7 +20,6 @@ export default {
     GlSprintf,
     HiddenBadge,
     LockedBadge,
-    ImportedBadge,
     TimeAgoTooltip,
     WorkItemTypeIcon,
   },
@@ -68,11 +66,6 @@ export default {
       default: false,
     },
     isHidden: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    isImported: {
       type: Boolean,
       required: false,
       default: false,
@@ -177,8 +170,6 @@ export default {
       />
       <locked-badge v-if="blocked" :issuable-type="issuableType" />
       <hidden-badge v-if="isHidden" :issuable-type="issuableType" />
-      <imported-badge v-if="isImported" :importable-type="issuableType" />
-
       <work-item-type-icon
         v-if="shouldShowWorkItemTypeIcon"
         show-text

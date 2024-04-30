@@ -8,9 +8,11 @@ product_group: optimize
 value_type: number
 status: active
 time_frame: all
-data_source: internal_events
-events:
-- name: view_cycle_analytics
+data_source: redis
+instrumentation_class: RedisMetric
+options:
+  prefix: cycle_analytics
+  event: views
 distribution:
 - ce
 - ee

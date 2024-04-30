@@ -21,9 +21,9 @@ For more information about Cells, see also:
 ## Cells Iterations
 
 - The [Cells 1.0](iterations/cells-1.0.md) target is to deliver a solution
-  for internal customers using the SaaS GitLab.com offering, and foundational work for Cells.
+  for new enterprise customers using the SaaS GitLab.com offering.
 - The [Cells 1.5](iterations/cells-1.5.md) target is to deliver a migration solution
-  for existing and new enterprise customers using the SaaS GitLab.com offering, built on top of architecture
+  for existing enterprise customers using the SaaS GitLab.com offering, built on top of architecture
   of Cells 1.0.
 - The [Cells 2.0](iterations/cells-2.0.md) target is to support a public and open source contribution
   model in a cellular architecture.
@@ -382,8 +382,6 @@ The Tenant Scale team sees an opportunity to use GitLab Dedicated as a base for 
 - [ADR-001: Routing Technology using Cloudflare Workers](decisions/001_routing_technology.md)
 - [ADR-002: One GCP Project per Cell](decisions/002_gcp_project_boundary.md)
 - [ADR-003: One GKE Cluster per Cell](decisions/003_num_gke_clusters_per_cell.md)
-- [ADR-004: One VPC per Cell, with Private Service Connect for internal communication between Cells](decisions/004_vpc_subnet_design.md)
-- [ADR-006: Use Geo for Disaster Recovery](decisions/006_disaster_recovery_geo.md)
 
 ## Links
 

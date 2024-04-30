@@ -8,7 +8,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
   include AfterNextHelpers
 
   let_it_be(:user) { create(:user) }
-  let_it_be(:group, reload: true) { create_default(:group, :allow_runner_registration_token) }
+  let_it_be(:group, reload: true) { create_default(:group) }
   let_it_be(:project, reload: true) { create_default(:project, :repository, group: group) }
 
   let_it_be(:pipeline, reload: true) do
@@ -22,12 +22,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
   end
 
   let_it_be(:build, refind: true) { create(:ci_build, pipeline: pipeline) }
-
-  let(:allow_runner_registration_token) { false }
-
-  before do
-    stub_application_setting(allow_runner_registration_token: allow_runner_registration_token)
-  end
 
   it { is_expected.to belong_to(:runner) }
   it { is_expected.to belong_to(:trigger_request) }
@@ -1561,7 +1555,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     context 'hide runners token' do
       let(:data) { "new #{project.runners_token} data" }
-      let(:allow_runner_registration_token) { true }
 
       it { is_expected.to match(/^new x+ data$/) }
 
@@ -3021,16 +3014,15 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       let(:trigger) { create(:ci_trigger, project: project) }
       let(:trigger_request) { create(:ci_trigger_request, pipeline: pipeline, trigger: trigger) }
 
-      let(:predefined_trigger_variables) do
-        [{ key: 'CI_PIPELINE_TRIGGERED', value: 'true', public: true, masked: false },
-        { key: 'CI_TRIGGER_SHORT_TOKEN', value: trigger.short_token, public: true, masked: false }]
+      let(:predefined_trigger_variable) do
+        { key: 'CI_PIPELINE_TRIGGERED', value: 'true', public: true, masked: false }
       end
 
       before do
         build.trigger_request = trigger_request
       end
 
-      it { is_expected.to include(*predefined_trigger_variables) }
+      it { is_expected.to include(predefined_trigger_variable) }
     end
 
     context 'when pipeline has a variable' do
@@ -5262,15 +5254,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
             drop_with_exit_code
           end.to change { todo.reload.state }.from('pending').to('done')
         end
-      end
-    end
-
-    context 'when exit code is greater than 32767' do
-      let(:exit_code) { 32770 }
-
-      it 'wraps around to max size of a signed smallint' do
-        expect { drop_with_exit_code }
-        .to change { build.reload.metadata&.exit_code }.from(nil).to(2)
       end
     end
   end

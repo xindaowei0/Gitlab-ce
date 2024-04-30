@@ -49,7 +49,6 @@ module SidebarsHelper
       current_menu_items: panel.super_sidebar_menu_items,
       current_context_header: panel.super_sidebar_context_header,
       support_path: support_url,
-      docs_path: help_docs_path,
       display_whats_new: display_whats_new?,
       whats_new_most_recent_release_items_count: whats_new_most_recent_release_items_count,
       whats_new_version_digest: whats_new_version_digest,
@@ -113,13 +112,8 @@ module SidebarsHelper
       is_impersonating: impersonating?,
       stop_impersonation_path: admin_impersonation_path,
       shortcut_links: shortcut_links(user: user, project: project),
-      track_visits_path: track_namespace_visits_path,
-      work_items: work_items_modal_data(group)
+      track_visits_path: track_namespace_visits_path
     })
-  end
-
-  def work_items_modal_data(group)
-    { full_path: group.full_path } if group
   end
 
   def super_sidebar_nav_panel(

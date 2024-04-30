@@ -326,19 +326,9 @@ RSpec.configure do |config|
       # Work in progress reviewer sidebar that does not have most of the features yet
       stub_feature_flags(reviewer_assign_drawer: false)
 
-      # Disable suspending ClickHouse data ingestion workers
-      stub_feature_flags(suspend_click_house_data_ingestion: false)
-
-      # Disable license requirement for duo chat, which is subject to change.
-      # See https://gitlab.com/gitlab-org/gitlab/-/issues/457090
-      stub_feature_flags(duo_chat_requires_licensed_seat: false)
-
       # Disable license requirement for duo chat (self managed), which is subject to change.
       # See https://gitlab.com/gitlab-org/gitlab/-/issues/457283
       stub_feature_flags(duo_chat_requires_licensed_seat_sm: false)
-
-      # Experimental merge request dashboard
-      stub_feature_flags(merge_request_dashboard: false)
     else
       unstub_all_feature_flags
     end

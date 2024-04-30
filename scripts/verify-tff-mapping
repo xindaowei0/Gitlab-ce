@@ -46,10 +46,10 @@ tests = [
 
   {
     explanation: 'https://gitlab.com/gitlab-org/gitlab/-/issues/368628',
-    changed_file: 'lib/gitlab/usage_data_counters/web_ide_counter.rb',
+    changed_file: 'lib/gitlab/usage_data_counters/wiki_page_counter.rb',
     expected: %w[
       spec/lib/gitlab/usage_data_spec.rb
-      spec/lib/gitlab/usage_data_counters/web_ide_counter_spec.rb
+      spec/lib/gitlab/usage_data_counters/wiki_page_counter_spec.rb
     ]
   },
   {
@@ -144,34 +144,15 @@ tests = [
   },
 
   {
-    explanation: 'FOSS factories map to FOSS/EE model specs plural',
+    explanation: 'FOSS factory should map to factories spec',
     changed_file: 'spec/factories/users.rb',
-    expected: %w[
-      spec/models/user_spec.rb
-      ee/spec/models/ee/user_spec.rb
-    ]
+    expected: ['ee/spec/models/factories_spec.rb']
   },
+
   {
-    explanation: 'FOSS factories map to FOSS/EE model specs singular',
-    changed_file: 'spec/factories/ci/build_name.rb',
-    expected: %w[
-      spec/models/ci/build_name_spec.rb
-    ]
-  },
-  {
-    explanation: 'EE factories for extensions map to FOSS/EE model specs',
+    explanation: 'EE factory should map to factories spec',
     changed_file: 'ee/spec/factories/users.rb',
-    expected: %w[
-      spec/models/user_spec.rb
-      ee/spec/models/ee/user_spec.rb
-    ]
-  },
-  {
-    explanation: 'EE factories map to FOSS/EE model specs',
-    changed_file: 'ee/spec/factories/licenses.rb',
-    expected: %w[
-      ee/spec/models/license_spec.rb
-    ]
+    expected: ['ee/spec/models/factories_spec.rb']
   },
 
   {
@@ -276,6 +257,12 @@ tests = [
       spec/lib/gitlab/ci/templates/templates_spec.rb
       ee/spec/lib/ee/gitlab/ci/templates/templates_spec.rb
     ]
+  },
+
+  {
+    explanation: 'Map FOSS rake tasks',
+    changed_file: 'lib/tasks/import.rake',
+    expected: ['spec/tasks/import_rake_spec.rb']
   },
 
   {
@@ -427,7 +414,7 @@ if failed_tests.any?
 end
 
 bad_sources = YAML.load_file(mapping_file)['mapping'].filter_map do |map|
-  Array(map['source']).any? { |source| source.match(/(?<!\\)\.\w+\z/)&.string }
+  map['source'].match(/(?<!\\)\.\w+\z/)&.string
 end
 
 if bad_sources.any?

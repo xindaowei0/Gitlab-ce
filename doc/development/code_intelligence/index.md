@@ -6,6 +6,8 @@ info: Any user with at least the Maintainer role can merge updates to this conte
 
 # Code intelligence development guidelines
 
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/1576) in GitLab 13.1.
+
 This document describes the design behind [Code Intelligence](../../user/project/code_intelligence.md).
 
 The built-in Code Intelligence in GitLab is powered by
@@ -17,9 +19,6 @@ Here is a sequence diagram for uploading an LSIF artifact:
 
 ```mermaid
 sequenceDiagram
-    accTitle: Sequence diagram for LSIF artifact uploads
-    accDescr: The process of how Runner, Workhorse, Rails, and object storage work together to upload an artifact.
-
     participant Runner
     participant Workhorse
     participant Rails

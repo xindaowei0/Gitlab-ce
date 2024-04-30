@@ -374,10 +374,8 @@ export default {
                 :autocomplete-data-sources="autocompleteDataSources"
                 supports-quick-actions
                 @keydown.up="editCurrentUserLastNote()"
-                @keydown.shift.meta.enter="handleSave()"
-                @keydown.shift.ctrl.enter="handleSave()"
-                @keydown.meta.enter.exact="handleEnter()"
-                @keydown.ctrl.enter.exact="handleEnter()"
+                @keydown.meta.enter="handleEnter()"
+                @keydown.ctrl.enter="handleEnter()"
                 @input="onInput"
               />
             </comment-field-layout>

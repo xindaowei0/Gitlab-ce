@@ -126,6 +126,9 @@ export default {
       }
       return false;
     },
+    showRemove() {
+      return this.canUpdate;
+    },
     displayLabels() {
       return this.showLabels && this.labels.length;
     },
@@ -202,6 +205,7 @@ export default {
             data-testid="item-status-icon"
           >
             <gl-icon
+              class="gl-text-secondary"
               :class="statusIconClass"
               :name="statusIconName"
               :aria-label="stateTimestampTypeText"
@@ -228,7 +232,7 @@ export default {
           :background-color="label.color"
           :description="label.description"
           :scoped="showScopedLabel(label)"
-          class="gl-mt-2 gl-mr-2 gl-mb-auto"
+          class="gl-mt-2 gl-mr-2 gl-mb-auto gl-label-sm"
           tooltip-placement="top"
         />
       </div>
@@ -236,7 +240,8 @@ export default {
     <div v-if="canUpdate">
       <gl-button
         v-gl-tooltip
-        class="-gl-mt-2 -gl-mr-2"
+        :class="{ 'gl-visibility-visible': showRemove }"
+        class="gl-visibility-hidden gl-mt-n2"
         category="tertiary"
         size="small"
         icon="close"

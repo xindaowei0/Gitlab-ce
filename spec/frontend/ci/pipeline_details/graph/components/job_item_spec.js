@@ -73,7 +73,7 @@ describe('pipeline graph job item', () => {
 
       expect(link.attributes('href')).toBe(mockJob.status.detailsPath);
 
-      expect(link.attributes('title')).toBe('Passed');
+      expect(link.attributes('title')).toBe(`${mockJob.name} - ${mockJob.status.label}`);
 
       expect(findJobCiIcon().exists()).toBe(true);
       expect(findJobCiIcon().find('[data-testid="status_success_borderless-icon"]').exists()).toBe(
@@ -213,10 +213,10 @@ describe('pipeline graph job item', () => {
         },
       });
 
-      expect(findJobWithoutLink().attributes('title')).toBe('');
+      expect(findJobWithoutLink().attributes('title')).toBe('test');
     });
 
-    it('should render status label when it is provided', () => {
+    it('should not render status label when it is  provided', () => {
       createWrapper({
         props: {
           job: {
@@ -231,7 +231,7 @@ describe('pipeline graph job item', () => {
         },
       });
 
-      expect(findJobWithoutLink().attributes('title')).toBe('Success');
+      expect(findJobWithoutLink().attributes('title')).toBe('test - success');
     });
   });
 
@@ -243,7 +243,9 @@ describe('pipeline graph job item', () => {
         },
       });
 
-      expect(findJobWithLink().attributes('title')).toBe(`Delayed manual action (00:00:00)`);
+      expect(findJobWithLink().attributes('title')).toBe(
+        `delayed job - delayed manual action (00:00:00)`,
+      );
     });
   });
 

@@ -75,7 +75,6 @@ class Issue < ApplicationRecord
 
   has_many :merge_requests_closing_issues,
     class_name: 'MergeRequestsClosingIssues',
-    inverse_of: :issue,
     dependent: :delete_all # rubocop:disable Cop/ActiveRecordDependent
 
   has_many :issue_assignees
@@ -168,13 +167,10 @@ class Issue < ApplicationRecord
 
   scope :preload_associated_models, -> { preload(:assignees, :labels, project: :namespace) }
   scope :with_web_entity_associations, -> do
-    preload(:author, :namespace, :labels, project: [:project_feature, :route, { namespace: :route }])
+    preload(:author, :namespace, :labels, project: [:project_feature, :route, namespace: :route])
   end
 
   scope :preload_awardable, -> { preload(:award_emoji) }
-  scope :preload_namespace, -> { preload(:namespace) }
-  scope :preload_routables, -> { preload(project: [:route, { namespace: :route }]) }
-
   scope :with_alert_management_alerts, -> { joins(:alert_management_alert) }
   scope :with_prometheus_alert_events, -> { joins(:issues_prometheus_alert_events) }
   scope :with_api_entity_associations, -> {
@@ -611,7 +607,7 @@ class Issue < ApplicationRecord
   # rubocop: enable CodeReuse/ServiceClass
 
   def merge_requests_count(user = nil)
-    ::MergeRequestsClosingIssues.closing_count_for_issue(self.id, user)
+    ::MergeRequestsClosingIssues.count_for_issue(self.id, user)
   end
 
   def previous_updated_at
@@ -730,6 +726,12 @@ class Issue < ApplicationRecord
 
   def issue_type
     work_item_type_with_default.base_type
+  end
+
+  def unsubscribe_email_participant(email)
+    return if email.blank?
+
+    issue_email_participants.find_by_email(email)&.destroy
   end
 
   def hook_attrs

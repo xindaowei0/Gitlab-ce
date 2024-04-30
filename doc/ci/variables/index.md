@@ -201,6 +201,9 @@ DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** Self-managed, GitLab Dedicated
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/14108) in GitLab 13.0.
+> - [Feature flag removed](https://gitlab.com/gitlab-org/gitlab/-/issues/299879) in GitLab 13.11.
+
 You can make a CI/CD variable available to all projects and groups in a GitLab instance.
 
 Prerequisites:
@@ -213,8 +216,9 @@ To add an instance variable:
 1. Select **Settings > CI/CD** and expand the **Variables** section.
 1. Select **Add variable** and fill in the details:
    - **Key**: Must be one line, with no spaces, using only letters, numbers, or `_`.
-   - **Value**: The value is limited to 10,000 characters, but also bounded by any limits in the
-     runner's operating system.
+   - **Value**: In [GitLab 13.3 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/220028),
+     the value is limited to 10,000 characters, but also bounded by any limits in the
+     runner's operating system. In GitLab 13.0 to 13.2, the value is limited to 700 characters.
    - **Type**: `Variable` (default) or [`File`](#use-file-type-cicd-variables).
    - **Protect variable** Optional. If selected, the variable is only available
      in pipelines that run on protected branches or tags.
@@ -262,6 +266,8 @@ and stored in the database. This data can only be read and decrypted with a
 valid [secrets file](../../administration/backup_restore/troubleshooting_backup_gitlab.md#when-the-secrets-file-is-lost).
 
 ### Mask a CI/CD variable
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/330650) in GitLab 13.12, the `~` character can be used in masked variables.
 
 WARNING:
 Masking a CI/CD variable is not a guaranteed way to prevent malicious users from
@@ -467,6 +473,9 @@ variables:
 
 ### Pass an environment variable to another job
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/22638) in GitLab 13.0.
+> - [Feature flag removed](https://gitlab.com/gitlab-org/gitlab/-/issues/217834) in GitLab 13.1.
+
 You can create a new environment variables in a job, and pass it to another job
 in a later stage. These variables cannot be used as CI/CD variables to configure a pipeline,
 but they can be used in job scripts.
@@ -574,43 +583,6 @@ test-job6:
     - echo "$BUILD_VERSION"  # Output is ''
   needs:
     - build-job2
-```
-
-### Pass an environment variable from the `script` section to another section in the same job
-
-Use `$GITLAB_ENV` to pass environment variables defined in the `script` section to another section.
-
-For example:
-
-```yaml
-build-job:
-  stage: build
-  script:
-    - echo "ARCH=$(arch)" >> $GITLAB_ENV
-    - touch some-file-$(arch)
-  artifacts:
-    paths:
-      - some-file-$ARCH
-```
-
-To also reference the variable in other stages, write the variable to both the `$GITLAB_ENV` and `.env` files:
-
-```yaml
-build-job:
-  stage: build
-  script:
-    - echo "ARCH=$(arch)" | tee >> $GITLAB_ENV build.env
-    - touch some-file-$(arch)
-  artifacts:
-    paths:
-      - some-file-$ARCH
-    reports:
-      dotenv: build.env
-
-release-job:
-  stage: release
-  script:
-    - curl --upload-file some-file-$ARCH "https://example.com/some-file-$ARCH"
 ```
 
 ### Store multiple values in one variable
@@ -739,6 +711,8 @@ You should avoid overriding [predefined variables](predefined_variables.md), as 
 can cause the pipeline to behave unexpectedly.
 
 ### Restrict who can override variables
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/295234) in GitLab 13.8.
 
 You can limit the ability to override variables to only users with the Maintainer role.
 When other users try to run a pipeline with overridden variables, they receive the
@@ -975,9 +949,14 @@ if [[ -d "/builds/gitlab-examples/ci-debug-trace/.git" ]]; then
 ...
 ```
 
-#### Access to debug logging
+#### Restrict access to debug logging
 
-Access to debug logging is restricted to [users with at least the Developer role](../../user/permissions.md#gitlab-cicd-permissions). Users with a lower role cannot see the logs when debug logging is enabled with a variable in:
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/213159) in GitLab 13.7.
+> - [Feature flag removed](https://gitlab.com/gitlab-org/gitlab/-/issues/292661) in GitLab 13.8.
+
+You can restrict access to debug logging. When restricted, only users with
+at least the Developer role
+can view job logs when debug logging is enabled with a variable in:
 
 - The [`.gitlab-ci.yml` file](#define-a-cicd-variable-in-the-gitlab-ciyml-file).
 - The CI/CD variables set in the GitLab UI.

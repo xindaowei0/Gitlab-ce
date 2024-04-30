@@ -10,6 +10,9 @@ DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/4209) in GitLab 13.5 [with a flag](../../../administration/feature_flags.md) named `generic_packages`. Enabled by default.
+> - [Feature flag `generic_packages`](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/80886) removed in GitLab 14.8.
+
 Publish generic files, like release binaries, in your project's package registry. Then, install the packages whenever you need to use them as a dependency.
 
 ## Authenticate to the package registry
@@ -120,6 +123,7 @@ API or the UI.
 
 #### Do not allow duplicate Generic packages
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/293755) in GitLab 13.12.
 > - Required role [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/350682) from Developer to Maintainer in GitLab 15.0.
 
 To prevent users from publishing duplicate generic packages, you can use the [GraphQL API](../../../api/graphql/reference/index.md#packagesettings)
@@ -159,37 +163,19 @@ GET /projects/:id/packages/generic/:package_name/:package_version/:file_name
 
 The file context is served in the response body. The response content type is `application/octet-stream`.
 
-::Tabs
-
-:::TabTitle Personal access token
-
 Example request that uses a personal access token:
 
 ```shell
-# Header authentication
 curl --header "PRIVATE-TOKEN: <your_access_token>" \
      "https://gitlab.example.com/api/v4/projects/24/packages/generic/my_package/0.0.1/file.txt"
+```
 
-# Basic authentication
+Example request that uses HTTP Basic authentication:
+
+```shell
 curl --user "user:<your_access_token>" \
      "https://gitlab.example.com/api/v4/projects/24/packages/generic/my_package/0.0.1/file.txt"
 ```
-
-:::TabTitle CI_JOB_TOKEN
-
-Example request that uses a `CI_JOB_TOKEN`:
-
-```shell
-# Header authentication
-curl --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
-     "https://gitlab.example.com/api/v4/projects/24/packages/generic/my_package/0.0.1/file.txt"
-
-# Basic authentication
-curl --user "gitlab-ci-token:${CI_JOB_TOKEN}" \
-     "https://gitlab.example.com/api/v4/projects/24/packages/generic/my_package/0.0.1/file.txt"
-```
-
-::EndTabs
 
 ## Publish a generic package by using CI/CD
 

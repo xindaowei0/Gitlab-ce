@@ -39,13 +39,11 @@ merge request, authored by the user who suggested the changes.
    ````
 
 1. Edit the pre-populated code block to add your suggestion.
-1. To add your comment immediately, select **Add comment now**, or use the keyboard shortcut:
-   - macOS: <kbd>Shift</kbd> + <kbd>Command</kbd> + <kbd>Enter</kbd>
-   - All other OSes: <kbd>Shift</kbd> + <kbd>Control</kbd> + <kbd>Enter</kbd>
-1. To leave your comment unpublished until you finish a [review](index.md), select
-   **Start a review**, or use the keyboard shortcut:
-   - macOS: <kbd>Command</kbd> + <kbd>Enter</kbd>
-   - All other OSes: <kbd>Control</kbd> + <kbd>Enter</kbd>
+1. Select whether you want your comment to appear immediately:
+
+   - **Start a review** or **Add to review** creates your comment in a pending state
+     as part of a [review](index.md).
+   - **Add comment now** adds your comment immediately.
 
 ### Multi-line suggestions
 
@@ -184,6 +182,8 @@ For example, to customize the commit message to output
 
 ## Batch suggestions
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/326168) custom commit messages for batch suggestions in GitLab 14.4.
+
 Prerequisites:
 
 - You must have a role in the project that allows you to commit to the source branch.
@@ -204,7 +204,7 @@ suggestions in a single commit.
    approver for this merge request.
 
 1. Optional. Provide a custom commit message for [batch suggestions](#batch-suggestions)
-   to describe your change. If you don't specify one,
+   (GitLab 14.4 and later) to describe your change. If you don't specify one,
    the default commit message is used.
 
 ## Related topics

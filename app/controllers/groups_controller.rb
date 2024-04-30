@@ -40,12 +40,14 @@ class GroupsController < Groups::ApplicationController
     push_force_frontend_feature_flag(:work_items, group.work_items_feature_flag_enabled?)
     push_force_frontend_feature_flag(:work_items_beta, group.work_items_beta_feature_flag_enabled?)
     push_force_frontend_feature_flag(:work_items_mvc_2, group.work_items_mvc_2_feature_flag_enabled?)
+    push_force_frontend_feature_flag(:linked_work_items, group.linked_work_items_feature_flag_enabled?)
     push_frontend_feature_flag(:issues_grid_view)
     push_frontend_feature_flag(:group_multi_select_tokens, group)
   end
 
   before_action only: :merge_requests do
     push_frontend_feature_flag(:mr_approved_filter, type: :ops)
+    push_frontend_feature_flag(:mr_merge_user_filter, type: :development)
   end
 
   helper_method :captcha_required?
@@ -83,10 +85,7 @@ class GroupsController < Groups::ApplicationController
   end
 
   def create
-    response = Groups::CreateService.new(
-      current_user,
-      group_params.merge(organization_id: Current.organization_id)
-    ).execute
+    response = Groups::CreateService.new(current_user, group_params).execute
     @group = response[:group]
 
     if response.success?

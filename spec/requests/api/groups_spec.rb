@@ -11,12 +11,17 @@ RSpec.describe API::Groups, feature_category: :groups_and_projects do
   let_it_be(:user2) { create(:user) }
   let_it_be(:user3) { create(:user) }
   let_it_be(:admin) { create(:admin) }
-  let_it_be(:group1) { create(:group, path: 'some_path', avatar: File.open(uploaded_image_temp_path), owners: user1) }
-  let_it_be(:group2) { create(:group, :private, owners: user2) }
+  let_it_be(:group1) { create(:group, path: 'some_path', avatar: File.open(uploaded_image_temp_path)) }
+  let_it_be(:group2) { create(:group, :private) }
   let_it_be(:project1) { create(:project, namespace: group1) }
   let_it_be(:project2) { create(:project, namespace: group2, name: 'testing') }
   let_it_be(:project3) { create(:project, namespace: group1, path: 'test', visibility_level: Gitlab::VisibilityLevel::PRIVATE) }
   let_it_be(:archived_project) { create(:project, namespace: group1, archived: true) }
+
+  before_all do
+    group1.add_owner(user1)
+    group2.add_owner(user2)
+  end
 
   shared_examples 'group avatar upload' do
     context 'when valid' do
@@ -2152,45 +2157,28 @@ RSpec.describe API::Groups, feature_category: :groups_and_projects do
     end
 
     context 'when group is within a provided organization' do
-      let_it_be(:current_organization) { create(:organization, name: "Current Organization") }
       let_it_be(:organization) { create(:organization) }
-
-      before do
-        allow(Current).to receive(:organization).and_return(current_organization)
-      end
 
       context 'when user is an organization user' do
         before_all do
-          create(:organization_user, user: user3, organization: current_organization)
           create(:organization_user, user: user3, organization: organization)
         end
 
-        context 'and organization_id is not passed' do
-          it 'creates organization using current organization' do
-            post api('/groups', user3), params: attributes_for_group_api
+        it 'creates group within organization' do
+          post api('/groups', user3), params: attributes_for_group_api(organization_id: organization.id)
 
-            expect(response).to have_gitlab_http_status(:created)
-            expect(json_response['organization_id']).to eq(Current.organization.id)
-          end
+          expect(response).to have_gitlab_http_status(:created)
+          expect(json_response['organization_id']).to eq(organization.id)
         end
 
-        context 'and organization_id is passed' do
-          it 'creates group within organization' do
-            post api('/groups', user3), params: attributes_for_group_api(organization_id: organization.id)
+        context 'when parent_group is not part of the organization' do
+          it 'does not create the group with not_found' do
+            post(
+              api('/groups', user3),
+              params: attributes_for_group_api(parent_id: group2.id, organization_id: organization.id)
+            )
 
-            expect(response).to have_gitlab_http_status(:created)
-            expect(json_response['organization_id']).to eq(organization.id)
-          end
-
-          context 'when parent_group is not part of the organization' do
-            it 'does not create the group with not_found' do
-              post(
-                api('/groups', user3),
-                params: attributes_for_group_api(parent_id: group2.id, organization_id: organization.id)
-              )
-
-              expect(response).to have_gitlab_http_status(:not_found)
-            end
+            expect(response).to have_gitlab_http_status(:not_found)
           end
         end
       end

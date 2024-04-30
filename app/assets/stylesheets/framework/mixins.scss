@@ -251,13 +251,10 @@
   padding: $grid-size;
 }
 
-@mixin job-log-top-bar {
-  @include build-log-bar(50px);
-  z-index: 2;
+@mixin build-log-top-bar($height) {
+  @include build-log-bar($height);
   position: sticky;
   top: calc(#{$calc-application-header-height} - 1px);
-  border-radius: $border-radius-default $border-radius-default 0 0;
-  box-shadow: 0 -4px 0 0 var(--white);
 }
 
 /*

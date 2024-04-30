@@ -115,10 +115,6 @@ FactoryBot.define do
       user_type { :llm_bot }
     end
 
-    trait :placeholder do
-      user_type { :placeholder }
-    end
-
     trait :external do
       external { true }
     end
@@ -146,6 +142,12 @@ FactoryBot.define do
       last_sign_in_at { FFaker::Time.between(10.days.ago, 1.day.ago) }
       current_sign_in_ip { '127.0.0.1' }
       last_sign_in_ip { '127.0.0.1' }
+    end
+
+    trait :with_credit_card_validation do
+      after :create do |user|
+        create :credit_card_validation, user: user
+      end
     end
 
     trait :two_factor_via_otp do

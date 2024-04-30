@@ -1,12 +1,12 @@
 # frozen_string_literal: true
 
 module FormHelper
-  def form_errors(model, type: 'form', truncate: [], custom_message: [], custom_headline: nil)
+  def form_errors(model, type: 'form', truncate: [], custom_message: [])
     errors = model.errors
 
     return unless errors.any?
 
-    headline = custom_headline || n_(
+    headline = n_(
       'The %{type} contains the following error:',
       'The %{type} contains the following errors:',
       errors.count

@@ -26,21 +26,21 @@ module Mutations
             'For example, `my-scope/my-project/container-dev-*`. ' \
             'Wildcard character `*` allowed.'
 
-          argument :minimum_access_level_for_delete,
+          argument :delete_protected_up_to_access_level,
             Types::ContainerRegistry::Protection::RuleAccessLevelEnum,
             required: false,
             validates: { allow_blank: false },
             description:
-            'Minimum GitLab access level allowed to delete container images to the container registry. ' \
-            'For example, `MAINTAINER`, `OWNER`, or `ADMIN`.'
+            'Maximum GitLab access level prevented from deleting a container. ' \
+            'For example, `DEVELOPER`, `MAINTAINER`, `OWNER`.'
 
-          argument :minimum_access_level_for_push,
+          argument :push_protected_up_to_access_level,
             Types::ContainerRegistry::Protection::RuleAccessLevelEnum,
             required: false,
             validates: { allow_blank: false },
             description:
-              'Minimum GitLab access level allowed to push container images to the container registry. ' \
-              'For example, `MAINTAINER`, `OWNER`, or `ADMIN`.'
+              'Maximum GitLab access level prevented from pushing a container. ' \
+              'For example, `DEVELOPER`, `MAINTAINER`, `OWNER`.'
 
           field :container_registry_protection_rule,
             Types::ContainerRegistry::Protection::RuleType,

@@ -15,9 +15,6 @@ def load_cron_jobs!
   end
 end
 
-# initialise migrated_shards on start-up to catch any malformed SIDEKIQ_MIGRATED_SHARD lists.
-Gitlab::SidekiqSharding::Router.migrated_shards
-
 # Custom Queues configuration
 #
 # We omit :command_builder since Sidekiq::RedisConnection performs a deep clone using
@@ -54,8 +51,6 @@ Sidekiq.configure_server do |config|
     # Gitlab::SidekiqLogging::StructuredLogger
     config.error_handlers.delete(Sidekiq::Config::ERROR_HANDLER)
   end
-
-  config.logger.level = ENV.fetch("GITLAB_LOG_LEVEL", ::Logger::INFO)
 
   Sidekiq.logger.info "Listening on queues #{config[:queues].uniq.sort}"
 
@@ -139,4 +134,3 @@ end
 Sidekiq::Scheduled::Poller.prepend Gitlab::Patch::SidekiqPoller
 Sidekiq::Cron::Poller.prepend Gitlab::Patch::SidekiqPoller
 Sidekiq::Cron::Poller.prepend Gitlab::Patch::SidekiqCronPoller
-Sidekiq::Job::Setter.prepend Gitlab::Patch::SidekiqJobSetter

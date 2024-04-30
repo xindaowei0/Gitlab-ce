@@ -2,8 +2,8 @@ import {
   formatProjects,
   formatGroups,
   onPageChange,
-  deleteParams,
-  renderDeleteSuccessToast,
+  deleteProjectParams,
+  renderProjectDeleteSuccessToast,
 } from '~/organizations/shared/utils';
 import { ACTION_EDIT, ACTION_DELETE } from '~/vue_shared/components/list_actions/constants';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
@@ -71,8 +71,6 @@ describe('formatGroups', () => {
 
     expect(firstFormattedGroup).toMatchObject({
       id: getIdFromGraphQLId(firstMockGroup.id),
-      name: firstMockGroup.fullName,
-      fullName: firstMockGroup.fullName,
       parent: null,
       editPath: `${firstFormattedGroup.webUrl}/-/edit`,
       accessLevel: {
@@ -93,8 +91,6 @@ describe('formatGroups', () => {
 
     expect(nonDeletableFormattedGroup).toMatchObject({
       id: getIdFromGraphQLId(nonDeletableGroup.id),
-      name: nonDeletableGroup.fullName,
-      fullName: nonDeletableGroup.fullName,
       parent: null,
       editPath: `${nonDeletableFormattedGroup.webUrl}/-/edit`,
       accessLevel: {
@@ -136,19 +132,18 @@ describe('onPageChange', () => {
   });
 });
 
-describe('renderDeleteSuccessToast', () => {
+describe('renderProjectDeleteSuccessToast', () => {
   const [MOCK_PROJECT] = formatProjects(organizationProjects);
-  const MOCK_TYPE = 'Project';
 
   it('calls toast correctly', () => {
-    renderDeleteSuccessToast(MOCK_PROJECT, MOCK_TYPE);
+    renderProjectDeleteSuccessToast(MOCK_PROJECT);
 
-    expect(toast).toHaveBeenCalledWith(`${MOCK_TYPE} '${MOCK_PROJECT.name}' is being deleted.`);
+    expect(toast).toHaveBeenCalledWith(`Project '${MOCK_PROJECT.name}' is being deleted.`);
   });
 });
 
-describe('deleteParams', () => {
+describe('deleteProjectParams', () => {
   it('returns {} always', () => {
-    expect(deleteParams()).toStrictEqual({});
+    expect(deleteProjectParams()).toStrictEqual({});
   });
 });

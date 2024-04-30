@@ -18,7 +18,7 @@ module BulkImports
         return unless relation_hash
 
         relation_object = deep_transform_relation!(relation_hash, relation, relation_definition) do |key, hash|
-          persist_relation(
+          relation_factory.create(
             relation_index: relation_index,
             relation_sym: key.to_sym,
             relation_hash: hash,
@@ -141,10 +141,6 @@ module BulkImports
           )
         end
       end
-    end
-
-    def persist_relation(attributes)
-      relation_factory.create(**attributes)
     end
   end
 end

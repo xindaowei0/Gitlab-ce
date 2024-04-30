@@ -25,8 +25,6 @@ You can follow our work towards this goal in the
 
 ## Machine types available for Windows
 
-GitLab offers the following machine type for hosted runners on Windows.
-
 | Runner Tag                  | vCPUs | Memory | Storage |
 | --------------------------- | ----- | ------ | ------- |
 | `saas-windows-medium-amd64` | 2     | 7.5 GB | 75 GB   |
@@ -44,7 +42,7 @@ You can execute your job in one of the following Windows versions:
 | Windows 2019 | `Deprecated` (Removal in 17.0) |
 
 You can find a full list of available pre-installed software in
-the [pre-installed software documentation](https://gitlab.com/gitlab-org/ci-cd/shared-runners/images/gcp/windows-containers/-/blob/main/cookbooks/preinstalled-software/attributes/default.rb).
+the [pre-installed software documentation](https://gitlab.com/gitlab-org/ci-cd/shared-runners/images/gcp/windows-containers/blob/main/cookbooks/preinstalled-software/README.md).
 
 NOTE:
 We are only supporting a single version of Windows at this time.

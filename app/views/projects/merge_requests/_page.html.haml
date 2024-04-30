@@ -12,7 +12,6 @@
 - add_page_specific_style 'page_bundles/pipelines'
 - add_page_specific_style 'page_bundles/reports'
 - add_page_specific_style 'page_bundles/ci_status'
-- identity_verification_required = false
 
 - add_page_startup_api_call @endpoint_metadata_url
 - add_page_startup_api_call @pinned_file_url if @pinned_file_url
@@ -68,8 +67,6 @@
                 .detail-page-description.gl-pb-0
                   = render "projects/merge_requests/description"
               = render "projects/merge_requests/awards_block"
-              - if identity_verification_required
-                .js-verification-alert{ data: { identity_verification_path: '#' } }
               = render "projects/merge_requests/widget"
               - if mr_action === "show"
                 - add_page_startup_api_call discussions_path(@merge_request, per_page: 20)
@@ -86,7 +83,7 @@
                 current_user_data: @current_user_data,
                 is_locked: @merge_request.discussion_locked.to_s,
                 report_abuse_path: add_category_abuse_reports_path,
-                new_comment_template_paths: new_comment_template_paths(@project.group, @project).to_json,
+                new_comment_template_paths: new_comment_template_paths(@project.group).to_json,
                 new_custom_emoji_path: new_custom_emoji_path(@project.group) } }
           = render 'shared/issuable/sidebar', issuable_sidebar: @issuable_sidebar, assignees: @merge_request.assignees, reviewers: @merge_request.reviewers, source_branch: @merge_request.source_branch
 

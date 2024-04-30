@@ -298,7 +298,6 @@ class User < MainClusterwide::ApplicationRecord
   has_many :issue_assignment_events, class_name: 'ResourceEvents::IssueAssignmentEvent', dependent: :nullify # rubocop:disable Cop/ActiveRecordDependent
   has_many :merge_request_assignment_events, class_name: 'ResourceEvents::MergeRequestAssignmentEvent', dependent: :nullify # rubocop:disable Cop/ActiveRecordDependent
   has_many :authored_events, class_name: 'Event', dependent: :destroy, foreign_key: :author_id # rubocop:disable Cop/ActiveRecordDependent
-  has_many :early_access_program_tracking_events, class_name: 'EarlyAccessProgram::TrackingEvent', inverse_of: :user
   has_many :namespace_commit_emails, class_name: 'Users::NamespaceCommitEmail'
   has_many :user_achievements, class_name: 'Achievements::UserAchievement', inverse_of: :user
   has_many :awarded_user_achievements, class_name: 'Achievements::UserAchievement', foreign_key: 'awarded_by_user_id', inverse_of: :awarded_by_user
@@ -409,7 +408,6 @@ class User < MainClusterwide::ApplicationRecord
     :sourcegraph_enabled, :sourcegraph_enabled=,
     :gitpod_enabled, :gitpod_enabled=,
     :use_web_ide_extension_marketplace, :use_web_ide_extension_marketplace=,
-    :extensions_marketplace_opt_in_status, :extensions_marketplace_opt_in_status=,
     :setup_for_company, :setup_for_company=,
     :project_shortcut_buttons, :project_shortcut_buttons=,
     :keyboard_shortcuts_enabled, :keyboard_shortcuts_enabled=,
@@ -865,7 +863,7 @@ class User < MainClusterwide::ApplicationRecord
         END
       SQL
 
-      sanitized_order_sql = Arel.sql(sanitize_sql_array([order, { query: query }]))
+      sanitized_order_sql = Arel.sql(sanitize_sql_array([order, query: query]))
 
       scope = options[:with_private_emails] ? with_primary_or_secondary_email(query) : with_public_email(query)
       scope = scope.or(search_by_name_or_username(query, use_minimum_char_limit: options[:use_minimum_char_limit]))
@@ -1015,10 +1013,6 @@ class User < MainClusterwide::ApplicationRecord
 
     def generate_incoming_mail_token
       "#{INCOMING_MAIL_TOKEN_PREFIX}#{SecureRandom.hex.to_i(16).to_s(36)}"
-    end
-
-    def username_exists?(username)
-      exists?(username: username)
     end
   end
 
@@ -1194,23 +1188,10 @@ class User < MainClusterwide::ApplicationRecord
   end
 
   def unique_email
-    email_taken = errors.added?(:email, _('has already been taken'))
+    return if errors.added?(:email, _('has already been taken'))
 
-    if !email_taken && !emails.exists?(email: email) && Email.exists?(email: email)
+    if !emails.exists?(email: email) && Email.exists?(email: email)
       errors.add(:email, _('has already been taken'))
-      email_taken = true
-    end
-
-    if email_taken &&
-        ::Feature.enabled?(:delay_delete_own_user) &&
-        User.find_by_any_email(email)&.deleted_own_account?
-
-      help_page_url = Rails.application.routes.url_helpers.help_page_url(
-        'user/profile/account/delete_account',
-        anchor: 'delete-your-own-account'
-      )
-
-      errors.add(:email, _('is linked to an account pending deletion.'), help_page_url: help_page_url)
     end
   end
 

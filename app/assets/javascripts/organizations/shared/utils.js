@@ -60,22 +60,18 @@ export const formatProjects = (projects) =>
   );
 
 export const formatGroups = (groups) =>
-  groups.map(
-    ({ id, fullName, webUrl, parent, maxAccessLevel: accessLevel, userPermissions, ...group }) => ({
-      ...group,
-      id: getIdFromGraphQLId(id),
-      name: fullName,
-      fullName,
-      webUrl,
-      parent: parent?.id || null,
-      accessLevel,
-      editPath: `${webUrl}/-/edit`,
-      availableActions: availableGroupActions(userPermissions),
-      actionLoadingStates: {
-        [ACTION_DELETE]: false,
-      },
-    }),
-  );
+  groups.map(({ id, webUrl, parent, maxAccessLevel: accessLevel, userPermissions, ...group }) => ({
+    ...group,
+    id: getIdFromGraphQLId(id),
+    webUrl,
+    parent: parent?.id || null,
+    accessLevel,
+    editPath: `${webUrl}/-/edit`,
+    availableActions: availableGroupActions(userPermissions),
+    actionLoadingStates: {
+      [ACTION_DELETE]: false,
+    },
+  }));
 
 export const onPageChange = ({
   startCursor,
@@ -99,16 +95,15 @@ export const onPageChange = ({
   return routeQuery;
 };
 
-export const renderDeleteSuccessToast = (item, type) => {
+export const renderProjectDeleteSuccessToast = (project) => {
   toast(
-    sprintf(__("%{type} '%{name}' is being deleted."), {
-      type,
-      name: item.name,
+    sprintf(__("Project '%{name}' is being deleted."), {
+      name: project.name,
     }),
   );
 };
 
-export const deleteParams = () => {
+export const deleteProjectParams = () => {
   // Overridden in EE
   return {};
 };

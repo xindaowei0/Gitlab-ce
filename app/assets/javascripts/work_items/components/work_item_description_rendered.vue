@@ -29,6 +29,11 @@ export default {
       type: Boolean,
       required: true,
     },
+    disableInlineEditing: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
   },
   data() {
     return {
@@ -43,8 +48,14 @@ export default {
     descriptionHtml() {
       return this.workItemDescription?.descriptionHtml;
     },
-    isDescriptionEmpty() {
+    descriptionEmpty() {
       return this.descriptionHtml?.trim() === '';
+    },
+    showEmptyDescription() {
+      return this.descriptionEmpty && !this.disableInlineEditing;
+    },
+    showEditButton() {
+      return this.canEdit && !this.disableInlineEditing;
     },
     isTruncated() {
       return this.truncated && !this.disableTruncation && this.glFeatures.workItemsMvc2;
@@ -109,14 +120,14 @@ export default {
     truncateLongDescription() {
       /* Truncate when description is > 40% viewport height or 512px.
          Update `.work-item-description .truncated` max height if value changes. */
-      const defaultMaxHeight = window.innerHeight * 0.4;
+      const defaultMaxHeight = document.documentElement.clientHeight * 0.4;
       let maxHeight = defaultMaxHeight;
       if (defaultMaxHeight > 512) {
         maxHeight = 512;
       } else if (defaultMaxHeight < 256) {
         maxHeight = 256;
       }
-      this.truncated = this.$refs['gfm-content']?.clientHeight > maxHeight;
+      this.truncated = this.$refs['gfm-content'].clientHeight > maxHeight;
     },
     showAll() {
       this.truncated = false;
@@ -126,9 +137,29 @@ export default {
 </script>
 
 <template>
-  <div class="gl-my-5">
-    <div v-if="isDescriptionEmpty" class="gl-text-secondary">{{ __('No description') }}</div>
-    <div v-else ref="description" class="work-item-description md gl-clearfix gl-relative">
+  <div class="gl-mb-5">
+    <div class="gl-display-inline-flex gl-align-items-center gl-mb-3">
+      <label v-if="!disableInlineEditing" class="d-block col-form-label gl-mr-5">{{
+        __('Description')
+      }}</label>
+      <gl-button
+        v-if="showEditButton"
+        v-gl-tooltip
+        class="gl-ml-auto"
+        icon="pencil"
+        data-testid="edit-description"
+        :aria-label="__('Edit description')"
+        :title="__('Edit description')"
+        @click="$emit('startEditing')"
+      />
+    </div>
+
+    <div v-if="showEmptyDescription" class="gl-text-secondary gl-mb-5">{{ __('None') }}</div>
+    <div
+      v-else-if="!descriptionEmpty"
+      ref="description"
+      class="work-item-description md gl-mb-5 gl-min-h-8 gl-clearfix gl-relative"
+    >
       <div
         ref="gfm-content"
         v-safe-html="descriptionHtml"

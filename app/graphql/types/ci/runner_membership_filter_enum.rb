@@ -4,7 +4,8 @@ module Types
   module Ci
     class RunnerMembershipFilterEnum < BaseEnum
       graphql_name 'CiRunnerMembershipFilter'
-      description 'Values for filtering runners in namespaces.'
+      description 'Values for filtering runners in namespaces. ' \
+        'The previous type name `RunnerMembershipFilter` was deprecated in 15.4.'
 
       value 'DIRECT',
             description: "Include runners that have a direct relationship.",

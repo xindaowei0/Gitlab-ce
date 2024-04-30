@@ -32,6 +32,8 @@ See also:
 
 ## Configure protected paths
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab-foss/-/merge_requests/31246) in GitLab 12.4.
+
 Throttling of protected paths is enabled by default and can be disabled or
 customized.
 

@@ -3,7 +3,7 @@
     - .default-retry
     - .default-before_script
     - .assets-compile-cache
-  image: ${REGISTRY_HOST}/${REGISTRY_GROUP}/gitlab-build-images/${BUILD_OS}-${OS_VERSION}-ruby-${RUBY_VERSION}-node-${NODE_VERSION}:rubygems-${RUBYGEMS_VERSION}-git-2.33-lfs-2.9-yarn-1.22-graphicsmagick-1.3.36
+  image: ${REGISTRY_HOST}/${REGISTRY_GROUP}/gitlab-build-images/${BUILD_OS}-${OS_VERSION}-ruby-${RUBY_VERSION}-node-18.17:rubygems-${RUBYGEMS_VERSION}-git-2.33-lfs-2.9-yarn-1.22-graphicsmagick-1.3.36
   variables:
     SETUP_DB: "false"
     WEBPACK_VENDOR_DLL: "true"
@@ -73,7 +73,7 @@ compile-test-assets:
     expire_in: 7d
     paths:
       - public/assets/
-      - config/helpers/tailwind/  # Assets created during tailwind compilation
+      - config/helpers/tailwind/ # Assets created during tailwind compilation
       - "${WEBPACK_COMPILE_LOG_PATH}"
     when: always
 
@@ -174,7 +174,7 @@ retrieve-frontend-fixtures:
 rspec-all frontend_fixture:
   extends:
     - .frontend-fixtures-base
-    - .frontend:rules:frontend_fixture
+    - .frontend:rules:default-frontend-jobs
   needs:
     - !reference [.frontend-fixtures-base, needs]
     - "compile-test-assets"
@@ -251,7 +251,6 @@ graphql-schema-dump:
 .vue3:
   variables:
     VUE_VERSION: 3
-    NODE_OPTIONS: --max-old-space-size=7680
   allow_failure: true
 
 .jest-base:
@@ -294,17 +293,19 @@ jest predictive:
 
 jest predictive as-if-foss:
   extends:
-    - jest predictive
-    - .frontend:rules:jest:predictive-as-if-foss
+    - .jest-base
+    - .frontend:rules:jest:predictive:as-if-foss
     - .as-if-foss
   needs:
     - "rspec-all frontend_fixture as-if-foss"
     - "detect-tests"
+  script:
+    - if [[ -s "$RSPEC_CHANGED_FILES_PATH" ]] || [[ -s "$RSPEC_MATCHING_JS_FILES_PATH" ]]; then run_timed_command "yarn jest:ci:predictive"; fi
 
 jest-integration:
   extends:
     - .frontend-test-base
-    - .frontend:rules:jest-integration
+    - .frontend:rules:default-frontend-jobs
   script:
     - run_timed_command "yarn jest:integration --ci"
   needs: ["rspec-all frontend_fixture", "graphql-schema-dump"]
@@ -312,7 +313,7 @@ jest-integration:
 jest-snapshot-vue3:
   extends:
     - .jest-base
-    - .frontend:rules:jest-snapshot-vue3
+    - .frontend:rules:jest-snapshot
   needs: ["rspec-all frontend_fixture"]
   variables:
     VUE_VERSION: 3
@@ -427,7 +428,7 @@ bundle-size-review:
 compile-storybook:
   extends:
     - .compile-storybook-base
-    - .frontend:rules:compile-storybook
+    - .frontend:rules:default-frontend-jobs
   needs:
     - !reference [.compile-storybook-base, needs]
     - job: "rspec-all frontend_fixture"

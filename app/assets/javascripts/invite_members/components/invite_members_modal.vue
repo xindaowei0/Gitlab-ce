@@ -192,7 +192,7 @@ export default {
       return this.invalidFeedbackMessage ? null : this.$options.labels.placeHolder;
     },
     shouldShowSeatOverageNotification() {
-      return this.errorReason === BLOCKED_SEAT_OVERAGES_ERROR_REASON && this.addSeatsHref;
+      return this.errorReason === BLOCKED_SEAT_OVERAGES_ERROR_REASON;
     },
   },
   watch: {
@@ -474,6 +474,7 @@ export default {
         :exception-state="exceptionState"
         :users-filter="usersFilter"
         :filter-id="filterId"
+        :group-id="id"
         :invalid-members="invalidMembers"
         @clear="clearValidation"
         @token-remove="removeToken"

@@ -93,6 +93,7 @@ export const dependencyLinks = () => [
 export const packageProject = () => ({
   id: '1',
   name: 'gitlab-test',
+  fullPath: 'gitlab-org/gitlab-test',
   webUrl: 'http://gdk.test:3000/gitlab-org/gitlab-test',
   __typename: 'Project',
 });
@@ -432,7 +433,7 @@ export const packagesListQuery = ({
             ...packageData(),
             packageProtectionRuleExists: false,
             ...linksData,
-            ...(type === 'group' && { project: packageProject() }),
+            project: packageProject(),
             tags: { nodes: packageTags() },
             pipelines: {
               nodes: packagePipelines(),
@@ -441,7 +442,7 @@ export const packagesListQuery = ({
           {
             ...packageData(),
             packageProtectionRuleExists: false,
-            ...(type === 'group' && { project: packageProject() }),
+            project: packageProject(),
             tags: { nodes: [] },
             pipelines: { nodes: [] },
             ...linksData,

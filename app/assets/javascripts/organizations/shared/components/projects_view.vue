@@ -7,8 +7,8 @@ import { DEFAULT_PER_PAGE } from '~/api';
 import { deleteProject } from '~/rest_api';
 import { createAlert } from '~/alert';
 import {
-  renderDeleteSuccessToast,
-  deleteParams,
+  renderProjectDeleteSuccessToast,
+  deleteProjectParams,
   formatProjects,
 } from 'ee_else_ce/organizations/shared/utils';
 import { SORT_ITEM_NAME, SORT_DIRECTION_ASC } from '../constants';
@@ -29,7 +29,8 @@ export default {
         'GroupsEmptyState|Projects are where you can store your code, access issues, wiki, and other features of GitLab.',
       ),
     },
-    project: __('Project'),
+    prev: __('Prev'),
+    next: __('Next'),
   },
   components: {
     ProjectsList,
@@ -177,9 +178,9 @@ export default {
 
       try {
         this.setProjectIsDeleting(nodeIndex, true);
-        await deleteProject(project.id, deleteParams(project));
+        await deleteProject(project.id, deleteProjectParams(project));
         this.$apollo.queries.projects.refetch();
-        renderDeleteSuccessToast(project, this.$options.i18n.project);
+        renderProjectDeleteSuccessToast(project);
       } catch (error) {
         createAlert({ message: this.$options.i18n.deleteErrorMessage, error, captureError: true });
       } finally {
@@ -200,7 +201,13 @@ export default {
       @delete="deleteProject"
     />
     <div v-if="pageInfo.hasNextPage || pageInfo.hasPreviousPage" class="gl-text-center gl-mt-5">
-      <gl-keyset-pagination v-bind="pageInfo" @prev="onPrev" @next="onNext" />
+      <gl-keyset-pagination
+        v-bind="pageInfo"
+        :prev-text="$options.i18n.prev"
+        :next-text="$options.i18n.next"
+        @prev="onPrev"
+        @next="onNext"
+      />
     </div>
   </div>
   <gl-empty-state v-else v-bind="emptyStateProps">
