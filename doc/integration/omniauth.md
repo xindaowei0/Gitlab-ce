@@ -28,7 +28,6 @@ GitLab supports the following OmniAuth providers.
 | [Azure v2](azure.md)                                                | `azure_activedirectory_v2` |
 | [Bitbucket Cloud](bitbucket.md)                                     | `bitbucket`                |
 | [DingTalk](ding_talk.md)                                            | `dingtalk`                 |
-| [Facebook](facebook.md)                                             | `facebook`                 |
 | [Generic OAuth 2.0](oauth2_generic.md)                              | `oauth2_generic`           |
 | [GitHub](github.md)                                                 | `github`                   |
 | [GitLab.com](gitlab.md)                                             | `gitlab`                   |
