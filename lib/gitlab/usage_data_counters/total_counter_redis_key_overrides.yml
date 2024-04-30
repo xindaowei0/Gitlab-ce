@@ -20,3 +20,4 @@
 '{event_counters}_delete_wiki_page': USAGE_WIKI_PAGES_DELETE
 '{event_counters}_update_wiki_page': USAGE_WIKI_PAGES_UPDATE
 '{event_counters}_view_wiki_page': USAGE_WIKI_PAGES_VIEW
+'{event_counters}_push_source_code': USAGE_SOURCE_CODE_PUSHES

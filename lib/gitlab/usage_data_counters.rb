@@ -12,7 +12,6 @@ module Gitlab
       SearchCounter,
       WebIdeCounter,
       SnippetCounter,
-      SourceCodeCounter,
       MergeRequestWidgetExtensionCounter
     ].freeze
 
