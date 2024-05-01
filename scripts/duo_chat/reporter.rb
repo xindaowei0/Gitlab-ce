@@ -227,7 +227,7 @@ class Reporter
 
         Tools used: #{data['tools_used']}
 
-        #{evalutions(data)}
+        #{evaluations(data)}
 
 
         </details>
@@ -270,34 +270,18 @@ class Reporter
     data["evaluations"].map { |eval| parse_grade(eval) }.map { |grade| GRADE_TO_EMOJI_MAPPING[grade] }.join(' ')
   end
 
-  def evalutions(data)
+  def evaluations(data)
     rows = data["evaluations"].map do |eval|
       grade = parse_grade(eval)
 
-      <<~MARKDOWN
-      <tr>
-        <td>#{eval['model']}</td>
-        <td>
-          #{GRADE_TO_EMOJI_MAPPING[grade]}
-        </td>
-        <td>
-          #{eval['response']}
-        </td
-      </tr>
-
-      MARKDOWN
+      "| #{eval['model']} | #{GRADE_TO_EMOJI_MAPPING[grade]} | #{eval['response']} |"
     end
-    .join
+    .join("\n")
 
     <<~MARKDOWN
-    <table>
-      <tr>
-        <td>Model</td>
-        <td>Grade</td>
-        <td>Details</td>
-      </tr>
-      #{rows}
-    </table>
+    | Model | Grade | Details |
+    | ----- | ----- | ------- |
+    #{rows}
     MARKDOWN
   end
 end
