@@ -1,0 +1,9 @@
+---
+name: improved_user_mapping
+feature_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/443555
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/150736
+rollout_issue_url: n/a
+milestone: '17.0'
+group: group::import and integrate
+type: wip
+default_enabled: false

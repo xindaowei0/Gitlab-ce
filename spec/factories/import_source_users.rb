@@ -14,5 +14,9 @@ FactoryBot.define do
     trait :with_reassign_to_user do
       reassign_to_user factory: :user
     end
+
+    trait :awaiting_approval do
+      status { 1 }
+    end
   end
 end

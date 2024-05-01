@@ -88,4 +88,11 @@ namespace :import do
     get :realtime_changes
     post :upload
   end
+
+  resources :source_users, only: [] do
+    member do
+      get :accept
+      get :decline
+    end
+  end
 end
