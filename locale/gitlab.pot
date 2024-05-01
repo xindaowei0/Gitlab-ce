@@ -5950,7 +5950,7 @@ msgstr ""
 msgid "Analytics|Start by choosing a metric"
 msgstr ""
 
-msgid "Analytics|Statistics on top-level namespace usage. Usage data is a cumulative count, and updated monthly."
+msgid "Analytics|Statistics on namespace usage. Usage data is a cumulative count, and updated monthly."
 msgstr ""
 
 msgid "Analytics|Tables"
@@ -26364,6 +26364,9 @@ msgid "If you did not recently try to sign in, you should immediately %{password
 msgstr ""
 
 msgid "If you did not recently try to sign in, you should immediately change your password: %{password_link}."
+msgstr ""
+
+msgid "If you do not confirm this email within %{cut_off_days} days of adding, the email will be automatically deleted."
 msgstr ""
 
 msgid "If you do not renew by %{strong}%{downgrades_on}%{strong_close}, you can't use merge approvals, %{end_message}"

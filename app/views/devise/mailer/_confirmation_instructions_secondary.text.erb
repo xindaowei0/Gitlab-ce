@@ -5,3 +5,5 @@
 <%= confirmation_url(@resource, confirmation_token: @token) %>
 
 <%= _("If this email was added in error, you can remove it here: %{profile_emails_url}") % { profile_emails_url: profile_emails_url } %>
+
+<%= format(_('If you do not confirm this email within %{cut_off_days} days of adding, the email will be automatically deleted.'), cut_off_days: ApplicationSetting::USERS_UNCONFIRMED_SECONDARY_EMAILS_DELETE_AFTER_DAYS) %>

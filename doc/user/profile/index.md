@@ -80,6 +80,9 @@ You can delete a secondary email address from your account. You cannot delete yo
 primary email address.
 
 If the deleted email address is used for any user emails, those user emails are
+
+Unconfirmed secondary emails that are created more than 3 days ago are automatically deleted.
+
 sent to the primary email address instead.
 
 NOTE:
