@@ -201,11 +201,11 @@ export default {
       </div>
     </template>
 
-    <template v-if="!errorStatusRow" #right-primary>
+    <template #right-primary>
       <publish-method :pipeline="pipeline" />
     </template>
 
-    <template v-if="!errorStatusRow" #right-secondary>
+    <template #right-secondary>
       <span data-testid="right-secondary">
         <gl-sprintf :message="publishedMessage">
           <template v-if="isGroupPage" #projectName>
