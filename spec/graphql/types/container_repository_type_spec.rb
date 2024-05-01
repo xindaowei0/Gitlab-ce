@@ -5,7 +5,7 @@ require 'spec_helper'
 RSpec.describe GitlabSchema.types['ContainerRepository'], feature_category: :container_registry do
   fields = %i[id name path location created_at updated_at expiration_policy_started_at
               status tags_count can_delete expiration_policy_cleanup_status project
-              migration_state last_cleanup_deleted_tags_count user_permissions]
+              migration_state last_cleanup_deleted_tags_count user_permissions last_published_at]
 
   it { expect(described_class.graphql_name).to eq('ContainerRepository') }
 

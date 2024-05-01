@@ -29880,6 +29880,9 @@ msgstr ""
 msgid "Label %{labelName} was not found"
 msgstr ""
 
+msgid "Label actions"
+msgstr ""
+
 msgid "Label actions dropdown"
 msgstr ""
 
@@ -29933,16 +29936,7 @@ msgstr ""
 msgid "Labels|%{spanStart}Promote label%{spanEnd} %{labelTitle} %{spanStart}to Group Label?%{spanEnd}"
 msgstr ""
 
-msgid "Labels|Label actions"
-msgstr ""
-
-msgid "Labels|Label actions dropdown"
-msgstr ""
-
 msgid "Labels|Promote Label"
-msgstr ""
-
-msgid "Labels|Promote to group label"
 msgstr ""
 
 msgid "Labels|Promoting %{labelTitle} will make it available for all projects inside %{groupName}. Existing project labels with the same title will be merged. If a group label with the same title exists, it will also be merged. This action cannot be reversed."
@@ -32151,9 +32145,6 @@ msgid "MergeRequests|Commit revert failed"
 msgstr ""
 
 msgid "MergeRequests|Create issue to resolve thread"
-msgstr ""
-
-msgid "MergeRequests|Draft"
 msgstr ""
 
 msgid "MergeRequests|Drafts cannot be merged until marked ready."
@@ -41317,6 +41308,9 @@ msgstr ""
 msgid "Promote to epic"
 msgstr ""
 
+msgid "Promote to group label"
+msgstr ""
+
 msgid "Promote to objective"
 msgstr ""
 
@@ -44018,7 +44012,7 @@ msgstr ""
 msgid "Runners|Add notes such as the runner owner or what it should be used for."
 msgstr ""
 
-msgid "Runners|Add tags to specify jobs that the runner can run. %{helpLinkStart}Learn more%{helpLinkEnd}."
+msgid "Runners|Add tags to specify jobs that the runner can run. %{helpLinkStart}Learn more.%{helpLinkEnd}"
 msgstr ""
 
 msgid "Runners|Admin area › Runners"
@@ -44237,6 +44231,9 @@ msgid "Runners|Ensure you have the %{linkStart}Owner%{linkEnd} IAM role on your 
 msgstr ""
 
 msgid "Runners|Enter the job timeout in seconds. Must be a minimum of 600 seconds."
+msgstr ""
+
+msgid "Runners|Environment"
 msgstr ""
 
 msgid "Runners|Environment in Google Cloud where runners execute CI/CD jobs. Runners are created in temporary virtual machines based on demand."
@@ -56202,9 +56199,6 @@ msgid "UserProfile|Copy user ID: %{id}"
 msgstr ""
 
 msgid "UserProfile|Edit profile"
-msgstr ""
-
-msgid "UserProfile|Email verification last sent at:"
 msgstr ""
 
 msgid "UserProfile|Explore public groups to find projects to contribute to"

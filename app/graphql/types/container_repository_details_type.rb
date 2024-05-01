@@ -41,6 +41,10 @@ module Types
       handling_errors { object.image_manifest(reference) }
     end
 
+    def last_published_at
+      handling_errors { object.last_published_at }
+    end
+
     private
 
     def handling_errors

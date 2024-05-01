@@ -275,6 +275,16 @@ class ContainerRepository < ApplicationRecord
     end
   end
 
+  def last_published_at
+    return unless gitlab_api_client.supports_gitlab_api?
+
+    timestamp_string = gitlab_api_client.repository_details(self.path)['last_published_at']
+    DateTime.iso8601(timestamp_string)
+  rescue ArgumentError
+    nil
+  end
+  strong_memoize_attr :last_published_at
+
   def set_delete_ongoing_status
     now = Time.zone.now
     update_columns(
