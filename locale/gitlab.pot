@@ -27671,6 +27671,15 @@ msgstr ""
 msgid "Integrations|There are no projects using custom settings"
 msgstr ""
 
+msgid "Integrations|There was an error adding the exclusion."
+msgstr ""
+
+msgid "Integrations|There was an error fetching the exclusions."
+msgstr ""
+
+msgid "Integrations|There was an error removing the exclusion."
+msgstr ""
+
 msgid "Integrations|This integration, and inheriting projects were reset."
 msgstr ""
 
