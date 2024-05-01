@@ -20352,6 +20352,9 @@ msgstr ""
 msgid "Epic summary"
 msgstr ""
 
+msgid "Epic swimlanes"
+msgstr ""
+
 msgid "Epic title"
 msgstr ""
 
@@ -32151,6 +32154,9 @@ msgid "MergeRequests|Commit revert failed"
 msgstr ""
 
 msgid "MergeRequests|Create issue to resolve thread"
+msgstr ""
+
+msgid "MergeRequests|Draft"
 msgstr ""
 
 msgid "MergeRequests|Drafts cannot be merged until marked ready."
@@ -56898,6 +56904,9 @@ msgid "View on %{url}"
 msgstr ""
 
 msgid "View open merge request"
+msgstr ""
+
+msgid "View options"
 msgstr ""
 
 msgid "View page @ "
