@@ -3092,9 +3092,6 @@ msgstr ""
 msgid "Add environment"
 msgstr ""
 
-msgid "Add exclusions"
-msgstr ""
-
 msgid "Add existing confidential %{issuableType}"
 msgstr ""
 
@@ -7025,9 +7022,6 @@ msgstr ""
 msgid "Assign to me"
 msgstr ""
 
-msgid "Assign yourself"
-msgstr ""
-
 msgid "Assigned"
 msgstr ""
 
@@ -9829,7 +9823,7 @@ msgstr ""
 msgid "CICD|Prevent CI/CD job tokens from this project from being used to access other projects unless the other project is added to the allowlist. It is a security risk to disable this feature, because unauthorized projects might attempt to retrieve an active token and access the API. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
-msgid "CICD|Prevent access to this project from other project CI/CD job tokens, unless the other project is added to the allowlist. It is a security risk to disable this feature, because unauthorized projects might attempt to retrieve an active token and access the API. %{linkStart}Learn more%{linkEnd}."
+msgid "CICD|Prevent access to this project from other project CI/CD job tokens, unless the other project is added to the allowlist. It is a security risk to disable this feature, because unauthorized projects might attempt to retrieve an active token and access the API. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
 
 msgid "CICD|The %{boldStart}Limit access %{boldEnd}%{italicAndBoldStart}from%{italicAndBoldEnd}%{boldStart} this project%{boldEnd} setting is deprecated and will be removed in the 18.0 milestone. Use the %{boldStart}Limit access %{boldEnd}%{italicAndBoldStart}to%{italicAndBoldEnd}%{boldStart} this project%{boldEnd} setting and allowlist instead. %{linkStart}How do I do this?%{linkEnd}"
@@ -17887,9 +17881,6 @@ msgstr ""
 msgid "Deployments|No deployment history"
 msgstr ""
 
-msgid "Deployment|A colleague"
-msgstr ""
-
 msgid "Deployment|Add approval comment"
 msgstr ""
 
@@ -17923,9 +17914,6 @@ msgstr ""
 msgid "Deployment|Deployment ID"
 msgstr ""
 
-msgid "Deployment|Deployment approvals require a Premium or Ultimate subscription"
-msgstr ""
-
 msgid "Deployment|Failed"
 msgstr ""
 
@@ -17950,9 +17938,6 @@ msgstr ""
 msgid "Deployment|Flux sync status is unknown"
 msgstr ""
 
-msgid "Deployment|Improve your continuous delivery practices with deployment approvals. Configure rules for required approvals, control which users can deploy to your environments, and collaborate throughout the delivery process."
-msgstr ""
-
 msgid "Deployment|Job"
 msgstr ""
 
@@ -17969,9 +17954,6 @@ msgid "Deployment|Open URL"
 msgstr ""
 
 msgid "Deployment|Ready to be deployed."
-msgstr ""
-
-msgid "Deployment|Ready to use deployment approvals?"
 msgstr ""
 
 msgid "Deployment|Reject"
@@ -17992,15 +17974,6 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "Deployment|Running"
-msgstr ""
-
-msgid "Deployment|Set up Deployment Approvals"
-msgstr ""
-
-msgid "Deployment|Set up deployment approvals to get more our of your deployments"
-msgstr ""
-
-msgid "Deployment|Set up deployment approvals to get started"
 msgstr ""
 
 msgid "Deployment|Skipped"
@@ -18036,9 +18009,6 @@ msgstr ""
 msgid "Deployment|Unknown"
 msgstr ""
 
-msgid "Deployment|Upgrade to get more our of your deployments"
-msgstr ""
-
 msgid "Deployment|Waiting"
 msgstr ""
 
@@ -18049,9 +18019,6 @@ msgid "Deployment|We know this page is a bit empty at the moment, but we're work
 msgstr ""
 
 msgid "Deployment|What would you like to see here?"
-msgstr ""
-
-msgid "Deployment|You"
 msgstr ""
 
 msgid "Deprecated API rate limits"
@@ -23262,9 +23229,6 @@ msgstr ""
 msgid "GitLab Pages has moved"
 msgstr ""
 
-msgid "GitLab Premium"
-msgstr ""
-
 msgid "GitLab Shell"
 msgstr ""
 
@@ -25947,9 +25911,6 @@ msgstr ""
 msgid "How to track time"
 msgstr ""
 
-msgid "HttpDestinationValidator validates only http external audit event destinations."
-msgstr ""
-
 msgid "I am sorry, I am unable to find what you are looking for."
 msgstr ""
 
@@ -27470,9 +27431,6 @@ msgstr ""
 msgid "Integrations|Add an integration"
 msgstr ""
 
-msgid "Integrations|Add exclusions"
-msgstr ""
-
 msgid "Integrations|All details"
 msgstr ""
 
@@ -27510,9 +27468,6 @@ msgid "Integrations|Comment settings:"
 msgstr ""
 
 msgid "Integrations|Configure the scope of notifications."
-msgstr ""
-
-msgid "Integrations|Confirm %{type} exclusion removal"
 msgstr ""
 
 msgid "Integrations|Connection details"
@@ -27560,9 +27515,6 @@ msgstr ""
 msgid "Integrations|Error: You are trying to upload something other than an allowed file."
 msgstr ""
 
-msgid "Integrations|Exclusions"
-msgstr ""
-
 msgid "Integrations|GitLab administrators can set up integrations that all groups and projects inherit and use by default. These integrations apply to all groups and projects that don't already use custom settings. You can override custom settings for a group or project if the settings are necessary at that level. Learn more about %{integrations_link_start}instance-level integration management%{link_end}."
 msgstr ""
 
@@ -27608,12 +27560,6 @@ msgstr ""
 msgid "Integrations|Perform common tasks with slash commands."
 msgstr ""
 
-msgid "Integrations|Project exclusion removed"
-msgstr ""
-
-msgid "Integrations|Projects in this list no longer require commits to be signed."
-msgstr ""
-
 msgid "Integrations|Projects using custom settings"
 msgstr ""
 
@@ -27621,9 +27567,6 @@ msgid "Integrations|Projects using custom settings will not be affected."
 msgstr ""
 
 msgid "Integrations|Projects using custom settings will not be impacted unless the project owner chooses to use parent level defaults."
-msgstr ""
-
-msgid "Integrations|Remove exclusion"
 msgstr ""
 
 msgid "Integrations|Reset integration?"
@@ -27665,9 +27608,6 @@ msgstr ""
 msgid "Integrations|The slash command verification request has expired. Please run the command again."
 msgstr ""
 
-msgid "Integrations|There are no exclusions"
-msgstr ""
-
 msgid "Integrations|There are no projects using custom settings"
 msgstr ""
 
@@ -27696,9 +27636,6 @@ msgid "Integrations|You can use this alias in your Slack commands"
 msgstr ""
 
 msgid "Integrations|You haven't activated any integrations yet."
-msgstr ""
-
-msgid "Integrations|You're removing an exclusion for %{name}. Are you sure you want to continue?"
 msgstr ""
 
 msgid "Integrations|You've activated every integration 🎉"
@@ -29880,6 +29817,9 @@ msgstr ""
 msgid "Label %{labelName} was not found"
 msgstr ""
 
+msgid "Label actions"
+msgstr ""
+
 msgid "Label actions dropdown"
 msgstr ""
 
@@ -29933,16 +29873,7 @@ msgstr ""
 msgid "Labels|%{spanStart}Promote label%{spanEnd} %{labelTitle} %{spanStart}to Group Label?%{spanEnd}"
 msgstr ""
 
-msgid "Labels|Label actions"
-msgstr ""
-
-msgid "Labels|Label actions dropdown"
-msgstr ""
-
 msgid "Labels|Promote Label"
-msgstr ""
-
-msgid "Labels|Promote to group label"
 msgstr ""
 
 msgid "Labels|Promoting %{labelTitle} will make it available for all projects inside %{groupName}. Existing project labels with the same title will be merged. If a group label with the same title exists, it will also be merged. This action cannot be reversed."
@@ -29993,9 +29924,6 @@ msgid "Last accessed on"
 msgstr ""
 
 msgid "Last activity"
-msgstr ""
-
-msgid "Last activity:"
 msgstr ""
 
 msgid "Last attempted number:"
@@ -33941,9 +33869,6 @@ msgstr ""
 msgid "No %{providerTitle} repositories found"
 msgstr ""
 
-msgid "No %{title} have been added."
-msgstr ""
-
 msgid "No Epic"
 msgstr ""
 
@@ -36381,9 +36306,6 @@ msgstr ""
 msgid "PackageRegistry|Built by pipeline %{link} triggered %{datetime} by %{author}"
 msgstr ""
 
-msgid "PackageRegistry|By default, the NuGet package validates the %{code_open}projectUrl%{code_close}, %{code_open}iconUrl%{code_close}, and %{code_open}licenseUrl%{code_close} metadata. In an offline environment, you cannot upload the NuGet package with this validation because these URLs cannot be resolved. You might want to select the checkbox to skip validation."
-msgstr ""
-
 msgid "PackageRegistry|Composer"
 msgstr ""
 
@@ -36773,9 +36695,6 @@ msgstr ""
 msgid "PackageRegistry|Show Yarn commands"
 msgstr ""
 
-msgid "PackageRegistry|Skip metadata URL validation for the NuGet package"
-msgstr ""
-
 msgid "PackageRegistry|Some of the selected package formats allow request forwarding. Deleting a package while request forwarding is enabled for the project can pose a security risk. Do you want to proceed with deleting the selected packages? %{docLinkStart}What are the risks?%{docLinkEnd}"
 msgstr ""
 
@@ -36855,9 +36774,6 @@ msgid "PackageRegistry|Unable to load package"
 msgstr ""
 
 msgid "PackageRegistry|Users with at least the Developer role for this project will be able to publish, edit, and delete packages."
-msgstr ""
-
-msgid "PackageRegistry|Validate these URLs manually to ensure malicious packages are not uploaded to the NuGet package registry. Selecting and clearing the checkbox might lead to invalid records in the package registry that you cannot update."
 msgstr ""
 
 msgid "PackageRegistry|When a package is protected then only certain user roles are able to update and delete the protected package. This helps to avoid tampering with the package."
@@ -41314,6 +41230,9 @@ msgstr ""
 msgid "Promote to epic"
 msgstr ""
 
+msgid "Promote to group label"
+msgstr ""
+
 msgid "Promote to objective"
 msgstr ""
 
@@ -42735,9 +42654,6 @@ msgstr ""
 msgid "Remove epic reference"
 msgstr ""
 
-msgid "Remove exclusion for %{name}"
-msgstr ""
-
 msgid "Remove favicon"
 msgstr ""
 
@@ -44015,7 +43931,7 @@ msgstr ""
 msgid "Runners|Add notes such as the runner owner or what it should be used for."
 msgstr ""
 
-msgid "Runners|Add tags to specify jobs that the runner can run. %{helpLinkStart}Learn more%{helpLinkEnd}."
+msgid "Runners|Add tags to specify jobs that the runner can run. %{helpLinkStart}Learn more.%{helpLinkEnd}"
 msgstr ""
 
 msgid "Runners|Admin area › Runners"
@@ -44234,6 +44150,9 @@ msgid "Runners|Ensure you have the %{linkStart}Owner%{linkEnd} IAM role on your 
 msgstr ""
 
 msgid "Runners|Enter the job timeout in seconds. Must be a minimum of 600 seconds."
+msgstr ""
+
+msgid "Runners|Environment"
 msgstr ""
 
 msgid "Runners|Environment in Google Cloud where runners execute CI/CD jobs. Runners are created in temporary virtual machines based on demand."
@@ -45786,9 +45705,6 @@ msgstr ""
 msgid "Search templates"
 msgstr ""
 
-msgid "Search to add %{title}"
-msgstr ""
-
 msgid "Search users"
 msgstr ""
 
@@ -46623,9 +46539,6 @@ msgstr ""
 msgid "SecurityOrchestration|No exceptions"
 msgstr ""
 
-msgid "SecurityOrchestration|No policies in the security policy project will be enforced until the invalid policies are fixed."
-msgstr ""
-
 msgid "SecurityOrchestration|No rules defined - policy will not run."
 msgstr ""
 
@@ -46673,9 +46586,6 @@ msgstr ""
 msgid "SecurityOrchestration|Policies"
 msgstr ""
 
-msgid "SecurityOrchestration|Policies are invalid"
-msgstr ""
-
 msgid "SecurityOrchestration|Policy Type"
 msgstr ""
 
@@ -46688,13 +46598,13 @@ msgstr ""
 msgid "SecurityOrchestration|Policy changes may take some time to be applied."
 msgstr ""
 
+msgid "SecurityOrchestration|Policy contains deprecated syntax"
+msgstr ""
+
 msgid "SecurityOrchestration|Policy definition"
 msgstr ""
 
 msgid "SecurityOrchestration|Policy editor"
-msgstr ""
-
-msgid "SecurityOrchestration|Policy is invalid"
 msgstr ""
 
 msgid "SecurityOrchestration|Policy scope"
@@ -46889,6 +46799,9 @@ msgstr ""
 msgid "SecurityOrchestration|This policy is inherited from the %{linkStart}namespace%{linkEnd} and must be edited there"
 msgstr ""
 
+msgid "SecurityOrchestration|This policy won't work after GitLab 17.0 (May 16, 2024). You must edit the policy and replace the deprecated syntax%{deprecatedProperties}. For details on which syntax has been deprecated, see %{linkStart}Documentation%{linkEnd}."
+msgstr ""
+
 msgid "SecurityOrchestration|This project"
 msgstr ""
 
@@ -46977,9 +46890,6 @@ msgid "SecurityOrchestration|You can't unprotect this branch because its protect
 msgstr ""
 
 msgid "SecurityOrchestration|You don't have any security policies yet"
-msgstr ""
-
-msgid "SecurityOrchestration|You must edit the policy and replace the deprecated syntax%{deprecatedProperties}. For details on it's replacement, see the %{linkStart}policy documentation%{linkEnd}."
 msgstr ""
 
 msgid "SecurityOrchestration|You must select one or more compliance frameworks to which this policy should apply."
@@ -47468,9 +47378,6 @@ msgid "SecurityReports|There was an error creating the issue."
 msgstr ""
 
 msgid "SecurityReports|There was an error creating the issue. Please try again."
-msgstr ""
-
-msgid "SecurityReports|There was an error creating the merge request"
 msgstr ""
 
 msgid "SecurityReports|There was an error creating the merge request."
@@ -52803,9 +52710,6 @@ msgstr ""
 msgid "This feature requires local storage to be enabled"
 msgstr ""
 
-msgid "This field is auto-calculated based on the Progress score of its direct children. You can overwrite this value but it will be replaced by the auto-calculation anytime the Progress score of its direct children are updated."
-msgstr ""
-
 msgid "This field is auto-calculated based on the progress score of its direct children. You can overwrite this value but it will be replaced by the auto-calculation anytime the progress score of its direct children are updated."
 msgstr ""
 
@@ -55979,9 +55883,6 @@ msgstr ""
 msgid "User created at"
 msgstr ""
 
-msgid "User created:"
-msgstr ""
-
 msgid "User deleted own account on %{timestamp}"
 msgstr ""
 
@@ -56199,9 +56100,6 @@ msgid "UserProfile|Copy user ID: %{id}"
 msgstr ""
 
 msgid "UserProfile|Edit profile"
-msgstr ""
-
-msgid "UserProfile|Email verification last sent at:"
 msgstr ""
 
 msgid "UserProfile|Explore public groups to find projects to contribute to"
@@ -58417,24 +58315,6 @@ msgstr ""
 msgid "WorkItem|Add a to do"
 msgstr ""
 
-msgid "WorkItem|Add assignee"
-msgstr ""
-
-msgid "WorkItem|Add assignees"
-msgstr ""
-
-msgid "WorkItem|Add due date"
-msgstr ""
-
-msgid "WorkItem|Add start date"
-msgstr ""
-
-msgid "WorkItem|Add to iteration"
-msgstr ""
-
-msgid "WorkItem|Add to milestone"
-msgstr ""
-
 msgid "WorkItem|All activity"
 msgstr ""
 
@@ -58458,11 +58338,6 @@ msgstr ""
 
 msgid "WorkItem|Assign parent"
 msgstr ""
-
-msgid "WorkItem|Assignee"
-msgid_plural "WorkItem|Assignees"
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "WorkItem|Blocked by"
 msgstr ""
@@ -58537,9 +58412,6 @@ msgid "WorkItem|Discard changes"
 msgstr ""
 
 msgid "WorkItem|Due"
-msgstr ""
-
-msgid "WorkItem|Due date"
 msgstr ""
 
 msgid "WorkItem|Epic"
@@ -58791,9 +58663,6 @@ msgstr ""
 msgid "WorkItem|Start"
 msgstr ""
 
-msgid "WorkItem|Start date"
-msgstr ""
-
 msgid "WorkItem|Task"
 msgstr ""
 
@@ -58989,6 +58858,9 @@ msgstr ""
 msgid "Workspaces|The branch, tag, or commit hash GitLab uses to create your workspace."
 msgstr ""
 
+msgid "Workspaces|To create a workspace for this project, an administrator must %{linkStart}configure a cluster agent%{linkEnd} for the project's group."
+msgstr ""
+
 msgid "Workspaces|To create a workspace, add a devfile to this project. A devfile is a configuration file for your workspace."
 msgstr ""
 
@@ -59011,9 +58883,6 @@ msgid "Workspaces|Workspaces Settings"
 msgstr ""
 
 msgid "Workspaces|You can't create a workspace for this project"
-msgstr ""
-
-msgid "Workspaces|You must have access to a cluster agent. An administrator can configure an agent for the project or group."
 msgstr ""
 
 msgid "Workspaces|Your workspaces"
@@ -61264,9 +61133,6 @@ msgstr ""
 msgid "is an invalid IP address range"
 msgstr ""
 
-msgid "is an invalid URL"
-msgstr ""
-
 msgid "is blocked by"
 msgstr ""
 
@@ -62238,6 +62104,9 @@ msgid_plural "seats"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "security Reports|There was an error creating the merge request"
+msgstr ""
+
 msgid "security policy bot users cannot be added to other projects"
 msgstr ""
 
@@ -62293,9 +62162,6 @@ msgid "should be an array of existing usernames. %{invalid} does not exist"
 msgstr ""
 
 msgid "should be greater than or equal to %{access} inherited membership from group %{group_name}"
-msgstr ""
-
-msgid "should have length between 16 to 24 characters."
 msgstr ""
 
 msgid "show %{count} more"
@@ -62452,9 +62318,6 @@ msgid "updated %{time_ago}"
 msgstr ""
 
 msgid "uploads"
-msgstr ""
-
-msgid "url is already taken."
 msgstr ""
 
 msgid "user"

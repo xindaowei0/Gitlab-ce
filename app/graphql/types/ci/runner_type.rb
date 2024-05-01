@@ -146,7 +146,9 @@ module Types
             .group(:id) # rubocop: disable CodeReuse/ActiveRecord
             .index_by(&:id)
 
-          ids.each { |id| loader.call(id, counts[id]&.count) }
+          ids.each do |id|
+            loader.call(id, counts[id]&.count)
+          end
         end
       end
 

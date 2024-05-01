@@ -529,7 +529,6 @@ module ApplicationSettingsHelper
       else
         settings << :deactivate_dormant_users
         settings << :deactivate_dormant_users_period
-        settings << :nuget_skip_metadata_url_validation
       end
     end
   end
