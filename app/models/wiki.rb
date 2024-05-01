@@ -78,6 +78,7 @@ class Wiki
   HOMEPAGE = 'home'
   SIDEBAR = '_sidebar'
   TEMPLATES_DIR = 'templates'
+  REDIRECTS_YML = '.gitlab/.redirects.yml'
 
   TITLE_ORDER = 'title'
   CREATED_AT_ORDER = 'created_at'
@@ -304,6 +305,8 @@ class Wiki
         create_wiki_repository unless repository_exists?
         sanitized_path = sluggified_full_path(title, default_extension)
         repository.create_file(user, sanitized_path, content, **multi_commit_options(:created, message, title))
+        update_redirection(sluggified_title(title), nil, message: message)
+
         repository.expire_status_cache if repository.empty?
         after_wiki_activity
 
@@ -337,6 +340,8 @@ class Wiki
           sluggified_title(title),
           page.url_path,
           **multi_commit_options(:moved, message, title))
+
+        update_redirection(sluggified_title(title), page.url_path, message: message)
 
         after_wiki_activity
 
@@ -442,6 +447,30 @@ class Wiki
   end
 
   private
+
+  def update_redirection(new_path, old_path = nil, message: nil)
+    return if old_path == new_path
+
+    redirects_file = repository.blob_at(default_branch, REDIRECTS_YML)
+    redirects = redirects_file ? YAML.safe_load(redirects_file.data).to_h : {}
+
+    redirects[old_path] = new_path if old_path
+    redirects.except!(new_path)
+
+    repository.update_file(
+      user,
+      REDIRECTS_YML,
+      YAML.dump(redirects),
+      **multi_commit_options(:updated, message)
+    )
+  rescue Gitlab::Git::Index::IndexError
+    repository.create_file(
+      user,
+      REDIRECTS_YML,
+      YAML.dump(redirects),
+      **multi_commit_options(:created, message)
+    )
+  end
 
   def multi_commit_options(action, message = nil, title = nil)
     commit_message = build_commit_message(action, message, title)
