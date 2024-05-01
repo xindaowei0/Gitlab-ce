@@ -16,6 +16,10 @@ RSpec.describe MergeRequestBasicEntity, feature_category: :code_review_workflow 
     expect(subject[:merge_status]).to eq 'checking'
   end
 
+  it 'contains the imported status' do
+    expect(subject[:imported]).to eq false
+  end
+
   describe '#reviewers' do
     let(:params) { { reviewers: [reviewer] } }
     let(:reviewer) { build(:user) }

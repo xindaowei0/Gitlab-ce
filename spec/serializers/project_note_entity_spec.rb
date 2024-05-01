@@ -19,6 +19,14 @@ RSpec.describe ProjectNoteEntity do
     expect(subject).to include(:human_access, :toggle_award_path, :path)
   end
 
+  context 'when note is imported' do
+    let(:note) { create(:note_on_issue, imported: :gitlab_migration) }
+
+    it 'exposes the correct imported value' do
+      expect(subject).to include(imported: true)
+    end
+  end
+
   context 'when note is part of resolvable discussion' do
     before do
       allow(note).to receive(:part_of_discussion?).and_return(true)

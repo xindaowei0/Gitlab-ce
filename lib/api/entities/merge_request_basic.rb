@@ -41,6 +41,7 @@ module API
         end
       end
       expose :draft?, as: :draft
+      expose :imported?, as: :imported
 
       # [Deprecated]  see draft
       #

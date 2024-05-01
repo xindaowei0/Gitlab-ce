@@ -25,6 +25,7 @@ class IssueEntity < IssuableEntity
   expose :assignees, using: API::Entities::UserBasic
   expose :due_date
   expose :project_id
+  expose :imported?, as: :imported, documentation: { type: 'boolean', example: false }
 
   expose :moved_to_id do |issue|
     if issue.moved? && can?(request.current_user, :read_issue, issue.moved_to)

@@ -14,4 +14,5 @@ class MergeRequestBasicEntity < Grape::Entity
   expose :reviewers, using: API::Entities::UserBasic
   expose :task_status, :task_status_short
   expose :lock_version, :lock_version
+  expose :imported?, as: :imported
 end

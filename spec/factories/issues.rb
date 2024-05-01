@@ -9,6 +9,7 @@ FactoryBot.define do
     updated_by { author }
     relative_position { RelativePositioning::START_POSITION }
     association :work_item_type, :default
+    imported { :none }
 
     trait :confidential do
       confidential { true }

@@ -35,6 +35,9 @@ module Gitlab
       def create_issue(issue_attributes, project_id)
         label_ids = issue_attributes.delete('label_ids')
         assignee_ids = issue_attributes.delete('assignee_ids')
+
+        issue_attributes['imported'] = ::Import::HasImportSource::IMPORT_SOURCES[issue_attributes['imported'].to_sym]
+
         issue_id = insert_and_return_id(issue_attributes, Issue)
 
         label_issue(project_id, issue_id, label_ids)

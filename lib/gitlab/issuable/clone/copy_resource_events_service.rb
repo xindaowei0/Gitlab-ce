@@ -73,6 +73,8 @@ module Gitlab
               yield(event)
             end
 
+            Gitlab::ImportSources.map_import_source_names_to_ints_for_rows(events)
+
             ApplicationRecord.legacy_bulk_insert(table_name, events) # rubocop:disable Gitlab/BulkInsert
           end
         end

@@ -5,6 +5,8 @@
 # Define import sources that can be used
 # during the creation of new project
 #
+# Defining import sources with an enum used in the :imported column of relevant DB records
+#
 module Gitlab
   module ImportSources
     ImportSource = Struct.new(:name, :title, :importer)
@@ -45,6 +47,18 @@ module Gitlab
 
       def import_table
         IMPORT_TABLE
+      end
+
+      def map_import_source_names_to_ints_for_rows(resources)
+        resources.each do |resource|
+          next unless resource['imported']
+
+          resource['imported'] = import_source_name_to_int(resource['imported'])
+        end
+      end
+
+      def import_source_name_to_int(name)
+        ::Import::HasImportSource::IMPORT_SOURCES[name.to_sym]
       end
     end
   end

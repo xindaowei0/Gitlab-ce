@@ -93,7 +93,8 @@ Example response:
       "avatar_url":"http://www.gravatar.com/avatar/97d6d9441ff85fdc730e02a6068d267b?s=80\u0026d=identicon",
       "web_url":"https://gitlab.example.com/user3"
     },
-    "author_username":"user3"
+    "author_username":"user3",
+    "imported":false
   },
   {
     "id": 2,
@@ -114,7 +115,8 @@ Example response:
       "avatar_url":"http://www.gravatar.com/avatar/80fb888c9a48b9a3f87477214acaa63f?s=80\u0026d=identicon",
       "web_url":"https://gitlab.example.com/ted"
     },
-    "author_username":"ted"
+    "author_username":"ted",
+    "imported":"true"
   }
 ]
 ```
@@ -167,7 +169,8 @@ Example response:
       "avatar_url": "http://localhost:3000/uploads/user/avatar/1/fox_avatar.png",
       "web_url": "http://localhost:3000/root"
     },
-    "author_username": "root"
+    "author_username": "root",
+    "imported": false
   },
   {
     "id": 4,
@@ -187,6 +190,7 @@ Example response:
       "web_url": "http://localhost:3000/root"
     },
     "author_username": "john",
+    "imported": false,
     "push_data": {
       "commit_count": 1,
       "action": "pushed",
@@ -216,7 +220,8 @@ Example response:
       "avatar_url": "http://localhost:3000/uploads/user/avatar/1/fox_avatar.png",
       "web_url": "http://localhost:3000/root"
     },
-    "author_username": "root"
+    "author_username": "root",
+    "imported": false
   },
   {
     "id": 7,
@@ -254,7 +259,8 @@ Example response:
       "avatar_url": "http://localhost:3000/uploads/user/avatar/1/fox_avatar.png",
       "web_url": "http://localhost:3000/root"
     },
-    "author_username": "root"
+    "author_username": "root",
+    "imported": false
   }
 ]
 ```
@@ -310,7 +316,8 @@ Example response:
       "avatar_url":"http://www.gravatar.com/avatar/97d6d9441ff85fdc730e02a6068d267b?s=80\u0026d=identicon",
       "web_url":"https://gitlab.example.com/user3"
     },
-    "author_username":"user3"
+    "author_username":"user3",
+    "imported":false
   },
   {
     "id": 9,
@@ -331,7 +338,8 @@ Example response:
       "avatar_url":"http://www.gravatar.com/avatar/80fb888c9a48b9a3f87477214acaa63f?s=80\u0026d=identicon",
       "web_url":"https://gitlab.example.com/ted"
     },
-    "author_username":"ted"
+    "author_username":"ted",
+    "imported":false
   },
   {
     "id": 10,
@@ -371,7 +379,8 @@ Example response:
       "avatar_url": "https://gitlab.example.com/uploads/user/avatar/1/fox_avatar.png",
       "web_url": "https://gitlab.example.com/root"
     },
-    "author_username": "root"
+    "author_username": "root",
+    "imported": false
   }
 ]
 ```

@@ -62,6 +62,7 @@ RSpec.describe Gitlab::BitbucketImport::Importers::PullRequestImporter, :clean_g
       expect(merge_request.target_branch).to eq('destination-branch-name')
       expect(merge_request.assignee_ids).to eq([bitbucket_user.id])
       expect(merge_request.reviewer_ids).to eq([user_2.id])
+      expect(merge_request.imported).to eq('bitbucket')
       expect(merge_request.merge_request_diffs.first.base_commit_sha).to eq(source_branch_sha)
       expect(merge_request.merge_request_diffs.first.head_commit_sha).to eq(target_branch_sha)
     end

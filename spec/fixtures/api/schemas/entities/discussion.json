@@ -198,6 +198,11 @@
               "null"
             ]
           },
+          "imported": {
+            "type": [
+              "boolean"
+            ]
+          },
           "external_author": {
             "type": [
               "string",

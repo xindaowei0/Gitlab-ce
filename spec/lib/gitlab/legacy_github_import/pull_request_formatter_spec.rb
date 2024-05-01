@@ -67,7 +67,7 @@ RSpec.describe Gitlab::LegacyGithubImport::PullRequestFormatter, feature_categor
           assignee_id: nil,
           created_at: created_at,
           updated_at: updated_at,
-          imported: true
+          imported: project.gitea_import? ? :gitea : :github
         }
 
         expect(pull_request.attributes).to eq(expected)
@@ -94,7 +94,7 @@ RSpec.describe Gitlab::LegacyGithubImport::PullRequestFormatter, feature_categor
           assignee_id: nil,
           created_at: created_at,
           updated_at: updated_at,
-          imported: true
+          imported: project.gitea_import? ? :gitea : :github
         }
 
         expect(pull_request.attributes).to eq(expected)
@@ -122,7 +122,7 @@ RSpec.describe Gitlab::LegacyGithubImport::PullRequestFormatter, feature_categor
           assignee_id: nil,
           created_at: created_at,
           updated_at: updated_at,
-          imported: true
+          imported: project.gitea_import? ? :gitea : :github
         }
 
         expect(pull_request.attributes).to eq(expected)

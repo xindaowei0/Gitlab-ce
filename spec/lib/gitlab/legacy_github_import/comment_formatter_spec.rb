@@ -38,7 +38,8 @@ RSpec.describe Gitlab::LegacyGithubImport::CommentFormatter, feature_category: :
           author_id: project.creator_id,
           type: nil,
           created_at: created_at,
-          updated_at: updated_at
+          updated_at: updated_at,
+          imported: project.gitea_import? ? :gitea : :github
         }
 
         expect(comment.attributes).to eq(expected)
@@ -66,7 +67,8 @@ RSpec.describe Gitlab::LegacyGithubImport::CommentFormatter, feature_category: :
           author_id: project.creator_id,
           type: 'LegacyDiffNote',
           created_at: created_at,
-          updated_at: updated_at
+          updated_at: updated_at,
+          imported: project.gitea_import? ? :gitea : :github
         }
 
         expect(comment.attributes).to eq(expected)

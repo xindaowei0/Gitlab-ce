@@ -47,7 +47,8 @@ RSpec.describe Gitlab::LegacyGithubImport::IssueFormatter, feature_category: :im
           author_id: project.creator_id,
           assignee_ids: [],
           created_at: created_at,
-          updated_at: updated_at
+          updated_at: updated_at,
+          imported: project.gitea_import? ? :gitea : :github
         }
 
         expect(issue.attributes).to eq(expected)
@@ -68,7 +69,8 @@ RSpec.describe Gitlab::LegacyGithubImport::IssueFormatter, feature_category: :im
           author_id: project.creator_id,
           assignee_ids: [],
           created_at: created_at,
-          updated_at: updated_at
+          updated_at: updated_at,
+          imported: project.gitea_import? ? :gitea : :github
         }
 
         expect(issue.attributes).to eq(expected)

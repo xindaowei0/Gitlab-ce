@@ -33,7 +33,7 @@ RSpec.describe IssueEntity do
   it 'has Issuable attributes' do
     expect(subject).to include(
       :id, :iid, :author_id, :description, :lock_version, :milestone_id,
-      :title, :updated_by_id, :created_at, :updated_at, :milestone, :labels
+      :title, :updated_by_id, :created_at, :updated_at, :milestone, :labels, :imported
     )
   end
 

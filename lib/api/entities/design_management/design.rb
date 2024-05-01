@@ -7,6 +7,7 @@ module API
         expose :id
         expose :project_id
         expose :filename
+        expose :imported?, as: :imported
         expose :image_url do |design|
           ::Gitlab::UrlBuilder.build(design)
         end

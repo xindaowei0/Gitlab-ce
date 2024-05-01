@@ -28,6 +28,8 @@ module Gitlab
         reviewer_ids = attributes.delete(:reviewer_ids)
         iid = attributes[:iid]
 
+        attributes[:imported] = ::Import::HasImportSource::IMPORT_SOURCES[attributes[:imported].to_sym]
+
         merge_request, already_exists = create_merge_request_without_hooks(project, attributes, iid)
 
         if merge_request

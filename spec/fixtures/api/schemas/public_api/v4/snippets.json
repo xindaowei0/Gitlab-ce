@@ -21,6 +21,9 @@
           "null"
         ]
       },
+      "imported": {
+        "type": "boolean"
+      },
       "files": {
         "type": "array",
         "items": {

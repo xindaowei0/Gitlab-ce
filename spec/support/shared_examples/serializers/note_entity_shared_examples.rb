@@ -19,7 +19,8 @@ RSpec.shared_examples 'note entity' do
         :report_abuse_path,
         :resolvable,
         :type,
-        :external_author
+        :external_author,
+        :imported
       )
     end
 
@@ -41,6 +42,10 @@ RSpec.shared_examples 'note entity' do
 
     it 'exposes the report_abuse_path' do
       expect(subject[:report_abuse_path]).to eq(add_category_abuse_reports_path)
+    end
+
+    it 'exposes imported state correctly' do
+      expect(subject[:imported]).to eq false
     end
 
     describe ':can_resolve_discussion' do

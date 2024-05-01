@@ -50,6 +50,7 @@ class NoteEntity < API::Entities::Note
   expose :suggestions, using: SuggestionEntity
   expose :resolved?, as: :resolved
   expose :resolvable?, as: :resolvable
+  expose :imported?, as: :imported
 
   expose :resolved_by, using: NoteUserEntity
   expose :resolved_by_push?, as: :resolved_by_push

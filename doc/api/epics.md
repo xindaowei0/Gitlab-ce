@@ -174,6 +174,7 @@ Example response:
   "created_at": "2018-07-17T13:36:22.770Z",
   "updated_at": "2018-07-18T12:22:05.239Z",
   "closed_at": "2018-08-18T12:22:05.239Z",
+  "imported": false,
   "labels": [],
   "upvotes": 4,
   "downvotes": 0,
@@ -217,6 +218,7 @@ Example response:
   "title": "Ea cupiditate dolores ut vero consequatur quasi veniam voluptatem et non.",
   "description": "Molestias dolorem eos vitae expedita impedit necessitatibus quo voluptatum.",
   "state": "opened",
+  "imported": false
   "web_url": "http://gitlab.example.com/groups/test/-/epics/5",
   "reference": "&5",
   "references": {
@@ -304,6 +306,7 @@ Example response:
   "title": "Epic",
   "description": "Epic description",
   "state": "opened",
+  "imported": false,
   "confidential": "false",
   "web_url": "http://gitlab.example.com/groups/test/-/epics/6",
   "reference": "&6",
@@ -390,6 +393,7 @@ Example response:
   "title": "New Title",
   "description": "Epic description",
   "state": "opened",
+  "imported": false,
   "confidential": "false",
   "web_url": "http://gitlab.example.com/groups/test/-/epics/6",
   "reference": "&6",
