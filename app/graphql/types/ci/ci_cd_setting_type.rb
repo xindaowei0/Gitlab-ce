@@ -5,7 +5,7 @@ module Types
     class CiCdSettingType < BaseObject
       graphql_name 'ProjectCiCdSetting'
 
-      authorize :admin_project
+      authorize :manage_merge_request_settings
 
       field :inbound_job_token_scope_enabled,
         GraphQL::Types::Boolean,
