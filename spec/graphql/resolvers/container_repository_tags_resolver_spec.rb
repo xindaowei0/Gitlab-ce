@@ -84,9 +84,11 @@ RSpec.describe Resolvers::ContainerRepositoryTagsResolver, feature_category: :co
         using RSpec::Parameterized::TableSyntax
 
         where(:before, :after, :sort, :name, :first, :last, :sort_value, :referrers, :referrer_type) do
-          nil  | nil  | 'NAME_DESC' | ''  | 10  | nil | '-name' | nil   | nil
-          'bb' | nil  | 'NAME_ASC'  | 'a' | nil | 5   | 'name'  | false | nil
-          nil  | 'aa' | 'NAME_DESC' | 'a' | 10  | nil | '-name' | true  | 'application/example'
+          nil  | nil  | nil                 | ''  | 10  | nil | nil             | nil   | nil
+          'bb' | nil  | 'NAME_ASC'          | 'a' | nil | 5   | 'name'          | false | nil
+          nil  | nil  | 'PUBLISHED_AT_DESC' | ''  | 10  | nil | '-published_at' | nil   | nil
+          'bb' | nil  | 'PUBLISHED_AT_ASC'  | 'a' | nil | 5   | 'published_at'  | false | nil
+          nil  | 'aa' | 'NAME_DESC'         | 'a' | 10  | nil | '-name'         | true  | 'application/example'
         end
 
         with_them do
