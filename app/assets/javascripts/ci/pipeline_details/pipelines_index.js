@@ -45,6 +45,8 @@ export const initPipelinesIndex = (selector = '#pipelines-list-vue') => {
     fullPath,
     visibilityPipelineIdType,
     showJenkinsCiPrompt,
+    identityVerificationRequired,
+    identityVerificationPath,
   } = el.dataset;
 
   return new Vue({
@@ -57,6 +59,7 @@ export const initPipelinesIndex = (selector = '#pipelines-list-vue') => {
       manualActionsLimit: 50,
       pipelineEditorPath,
       pipelineSchedulesPath,
+      identityVerificationPath,
       suggestedCiTemplates: JSON.parse(suggestedCiTemplates),
       showJenkinsCiPrompt: parseBoolean(showJenkinsCiPrompt),
     },
@@ -85,6 +88,7 @@ export const initPipelinesIndex = (selector = '#pipelines-list-vue') => {
           projectId,
           resetCachePath,
           store: this.store,
+          identityVerificationRequired: parseBoolean(identityVerificationRequired),
         },
       });
     },

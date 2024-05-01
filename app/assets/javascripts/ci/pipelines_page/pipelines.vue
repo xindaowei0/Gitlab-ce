@@ -41,6 +41,10 @@ export default {
     PipelinesFilteredSearch,
     PipelinesTable,
     TablePagination,
+    ConcurrentPipelinesVerificationAlert: () =>
+      import(
+        'ee_component/vue_shared/components/identity_verification/concurrent_pipelines_verification_alert.vue'
+      ),
   },
   mixins: [PipelinesMixin, Tracking.mixin()],
   props: {
@@ -92,6 +96,10 @@ export default {
       type: String,
       required: false,
       default: null,
+    },
+    identityVerificationRequired: {
+      type: Boolean,
+      required: true,
     },
   },
   data() {
@@ -351,6 +359,7 @@ export default {
 </script>
 <template>
   <div class="pipelines-container gl-mt-2">
+    <concurrent-pipelines-verification-alert v-if="identityVerificationRequired" class="gl-mt-5" />
     <div
       v-if="shouldRenderTabs || shouldRenderButtons"
       class="top-area scrolling-tabs-container inner-page-scroll-tabs gl-border-none"

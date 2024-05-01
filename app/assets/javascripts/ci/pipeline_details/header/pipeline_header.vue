@@ -37,6 +37,10 @@ export default {
     HeaderActions,
     HeaderBadges,
     TimeAgoTooltip,
+    ConcurrentPipelinesVerificationAlert: () =>
+      import(
+        'ee_component/vue_shared/components/identity_verification/concurrent_pipelines_verification_alert.vue'
+      ),
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -86,6 +90,12 @@ export default {
           this.isRetrying = false;
         }
       },
+    },
+  },
+  props: {
+    identityVerificationRequired: {
+      type: Boolean,
+      required: true,
     },
   },
   data() {
@@ -412,5 +422,7 @@ export default {
         @deletePipeline="deletePipeline($event)"
       />
     </div>
+
+    <concurrent-pipelines-verification-alert v-if="identityVerificationRequired" class="gl-mt-4" />
   </div>
 </template>
