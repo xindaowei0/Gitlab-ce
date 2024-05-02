@@ -2306,7 +2306,7 @@
           "properties": {
             "path_prefix": {
               "type": "string",
-              "markdownDescription": "The GitLab Pages URL path prefix used in this version of pages."
+              "markdownDescription": "The GitLab Pages URL path prefix used in this version of pages. The given value is converted to lowercase, shortened to 63 bytes, and with everything except 0-9 and a-z replaced with -. No leading / trailing -"
             }
           }
         }

@@ -1013,7 +1013,7 @@ spec:
     available:
       type: boolean
     array_input:
-      type: array  
+      type: array
 ---
 
 # The pipeline configuration would follow...
@@ -3428,11 +3428,8 @@ Use `pages.path_prefix` to configure a path prefix for [multiple deployments](..
 
 **Keyword type**: Job keyword. You can use it only as part of a `pages` job.
 
-**Possible inputs**:
-
-- A string with valid [URL characters](https://www.ietf.org/rfc/rfc1738.txt).
-- [CI/CD variables](../variables/where_variables_can_be_used.md#gitlab-ciyml-file).
-- A combination of both.
+**Possible inputs**: A string, a [CI/CD variables](../variables/where_variables_can_be_used.md#gitlab-ciyml-file) or A combination of both.
+The value is converted to lowercase, shortened to 63 bytes, and with everything except 0-9 and a-z replaced with -. No leading / trailing -
 
 **Example of `pages.path_prefix`**:
 
