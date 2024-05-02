@@ -28,6 +28,7 @@ export const initMembersApp = (el, options) => {
     groupName,
     groupPath,
     manageMemberRolesPath,
+    namespaceReachedLimit,
     ...vuexStoreAttributes
   } = parseDataAttributes(el);
 
@@ -63,6 +64,7 @@ export const initMembersApp = (el, options) => {
       canExportMembers,
       exportCsvPath,
       manageMemberRolesPath,
+      namespaceReachedLimit,
       group: {
         name: groupName,
         path: groupPath,

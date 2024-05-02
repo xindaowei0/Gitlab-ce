@@ -67,6 +67,7 @@ describe('MembersTable', () => {
         currentUserId: 1,
         canManageMembers: true,
         namespace: MEMBER_TYPES.invite,
+        namespaceReachedLimit: false,
         ...provide,
       },
       stubs: [

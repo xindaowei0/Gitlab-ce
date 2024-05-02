@@ -1,5 +1,5 @@
 <script>
-import { GlTable, GlBadge } from '@gitlab/ui';
+import { GlTable, GlBadge, GlAlert } from '@gitlab/ui';
 // eslint-disable-next-line no-restricted-imports
 import { mapState } from 'vuex';
 import MembersTableCell from 'ee_else_ce/members/components/table/members_table_cell.vue';
@@ -20,6 +20,8 @@ import {
   USER_STATE_BLOCKED,
   BADGE_LABELS_AWAITING_SIGNUP,
   BADGE_LABELS_PENDING,
+  TAB_QUERY_PARAM_VALUES,
+  I18N_ACCESS_LIMIT_REACHED,
 } from '../../constants';
 import RemoveGroupLinkModal from '../modals/remove_group_link_modal.vue';
 import RemoveMemberModal from '../modals/remove_member_modal.vue';
@@ -37,6 +39,7 @@ export default {
   components: {
     GlTable,
     GlBadge,
+    GlAlert,
     MemberAvatar,
     CreatedAt,
     MembersTableCell,
@@ -53,7 +56,7 @@ export default {
     LdapOverrideConfirmationModal: () =>
       import('ee_component/members/components/modals/ldap_override_confirmation_modal.vue'),
   },
-  inject: ['namespace', 'currentUserId', 'canManageMembers'],
+  inject: ['namespace', 'currentUserId', 'canManageMembers', 'namespaceReachedLimit'],
   props: {
     tabQueryParamValue: {
       type: String,
@@ -83,6 +86,9 @@ export default {
     },
     userIsLoggedIn() {
       return this.currentUserId !== null;
+    },
+    onAccessRequestTab() {
+      return this.tabQueryParamValue === TAB_QUERY_PARAM_VALUES.accessRequest;
     },
   },
   methods: {
@@ -209,11 +215,19 @@ export default {
       return '';
     },
   },
+  I18N_ACCESS_LIMIT_REACHED,
 };
 </script>
 
 <template>
   <div>
+    <gl-alert
+      v-if="namespaceReachedLimit && onAccessRequestTab"
+      variant="warning"
+      :dismissible="false"
+      data-testid="namespace-reached-limit-alert"
+      >{{ $options.I18N_ACCESS_LIMIT_REACHED }}</gl-alert
+    >
     <gl-table
       v-bind="tableAttrs.table"
       class="members-table"

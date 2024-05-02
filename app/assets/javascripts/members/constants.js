@@ -249,3 +249,6 @@ export const I18N_USER_YOU = __("It's you");
 export const I18N_USER_BLOCKED = __('Blocked');
 export const I18N_USER_BOT = __('Bot');
 export const I188N_USER_2FA = __('2FA');
+export const I18N_ACCESS_LIMIT_REACHED = s__(
+  "Members|You can no longer accept access requests because you've reached the 5 user limit.",
+);

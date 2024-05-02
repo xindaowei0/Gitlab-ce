@@ -7,12 +7,16 @@ import { accessRequest as member } from '../../mock_data';
 describe('AccessRequestActionButtons', () => {
   let wrapper;
 
-  const createComponent = (propsData = {}) => {
+  const createComponent = (propsData = {}, provide = {}) => {
     wrapper = shallowMount(AccessRequestActionButtons, {
       propsData: {
         member,
         isCurrentUser: true,
         ...propsData,
+      },
+      provide: {
+        namespaceReachedLimit: false,
+        ...provide,
       },
     });
   };
@@ -66,5 +70,14 @@ describe('AccessRequestActionButtons', () => {
     createComponent();
 
     expect(findApproveButton().exists()).toBe(true);
+  });
+
+  describe('when user limit is reached', () => {
+    it('only renders the remove member button', () => {
+      createComponent({}, { namespaceReachedLimit: true });
+
+      expect(findRemoveMemberButton().exists()).toBe(true);
+      expect(findApproveButton().exists()).toBe(false);
+    });
   });
 });
