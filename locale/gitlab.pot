@@ -5950,7 +5950,7 @@ msgstr ""
 msgid "Analytics|Start by choosing a metric"
 msgstr ""
 
-msgid "Analytics|Statistics on namespace usage. Usage data is a cumulative count, and updated monthly."
+msgid "Analytics|Statistics on top-level namespace usage. Usage data is a cumulative count, and updated monthly."
 msgstr ""
 
 msgid "Analytics|Tables"
@@ -32153,9 +32153,6 @@ msgstr ""
 msgid "MergeRequests|Create issue to resolve thread"
 msgstr ""
 
-msgid "MergeRequests|Draft"
-msgstr ""
-
 msgid "MergeRequests|Drafts cannot be merged until marked ready."
 msgstr ""
 
@@ -53438,12 +53435,6 @@ msgstr ""
 msgid "TimeTracking|%{time} remaining"
 msgstr ""
 
-msgid "TimeTracking|Add an %{estimateStart}estimate%{estimateEnd} or %{timeSpentStart}time spent%{timeSpentEnd}."
-msgstr ""
-
-msgid "TimeTracking|Add estimate"
-msgstr ""
-
 msgid "TimeTracking|An error occurred while removing the timelog."
 msgstr ""
 
@@ -53489,10 +53480,10 @@ msgstr ""
 msgid "TimeTracking|Time remaining: %{timeRemainingHumanReadable}"
 msgstr ""
 
-msgid "TimeTracking|Track time spent on this %{issuableTypeName}."
+msgid "TimeTracking|To manage time, use /spend or /estimate."
 msgstr ""
 
-msgid "TimeTracking|View time tracking report"
+msgid "TimeTracking|Track time spent on this %{issuableTypeName}."
 msgstr ""
 
 msgid "Timeago|%s days ago"
