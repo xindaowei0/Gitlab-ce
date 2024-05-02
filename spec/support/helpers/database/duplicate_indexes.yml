@@ -33,6 +33,9 @@ ci_stages:
     - index_ci_stages_on_pipeline_id
   index_ci_stages_on_pipeline_id_name_partition_id_unique:
     - index_ci_stages_on_pipeline_id
+custom_software_licenses:
+  index_custom_software_licenses_on_project_id_and_name:
+    - index_custom_software_licenses_on_project_id
 dast_site_tokens:
   index_dast_site_token_on_project_id_and_url:
     - index_dast_site_tokens_on_project_id
