@@ -1,4 +1,4 @@
-/* eslint-disable func-names, no-underscore-dangle, no-new, consistent-return, no-shadow, no-param-reassign, no-lonely-if, no-empty */
+/* eslint-disable func-names, no-underscore-dangle, consistent-return, no-shadow, no-param-reassign, no-lonely-if, no-empty */
 /* global Issuable */
 
 import $ from 'jquery';
@@ -9,7 +9,6 @@ import { isScopedLabel } from '~/lib/utils/common_utils';
 import { createAlert } from '~/alert';
 import axios from '~/lib/utils/axios_utils';
 import { sprintf, __ } from '~/locale';
-import CreateLabelDropdown from './create_label_dropdown';
 
 export default class LabelsSelect {
   constructor(els, options = {}) {
@@ -24,8 +23,6 @@ export default class LabelsSelect {
     $els.each((i, dropdown) => {
       const $dropdown = $(dropdown);
       const $dropdownContainer = $dropdown.closest('.labels-filter');
-      const namespacePath = $dropdown.data('namespacePath');
-      const projectPath = $dropdown.data('projectPath');
       const issueUpdateURL = $dropdown.data('issueUpdate');
       let selectedLabel = $dropdown.data('selected');
       if (selectedLabel != null && !$dropdown.hasClass('js-multiselect')) {
@@ -51,14 +48,6 @@ export default class LabelsSelect {
         .get();
       const scopedLabels = $dropdown.data('scopedLabels');
       const { handleClick } = options;
-
-      if ($dropdown.closest('.dropdown').find('.dropdown-new-label').length) {
-        new CreateLabelDropdown(
-          $dropdown.closest('.dropdown').find('.dropdown-new-label'),
-          namespacePath,
-          projectPath,
-        );
-      }
 
       const saveLabelData = function () {
         const selected = $dropdown
