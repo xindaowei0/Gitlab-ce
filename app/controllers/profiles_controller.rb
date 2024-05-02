@@ -87,6 +87,7 @@ class ProfilesController < Profiles::ApplicationController
       :hide_project_limit,
       :linkedin,
       :location,
+      :bluesky,
       :mastodon,
       :name,
       :public_email,

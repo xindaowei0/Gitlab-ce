@@ -377,6 +377,7 @@ class Admin::UsersController < Admin::ApplicationController
       :hide_no_ssh_key,
       :key_id,
       :linkedin,
+      :bluesky,
       :mastodon,
       :name,
       :password_expires_at,

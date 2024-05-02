@@ -159,6 +159,44 @@ RSpec.describe UserDetail, feature_category: :system_access do
       end
     end
 
+    describe '#bluesky' do
+      context 'when bluesky is set' do
+        let_it_be(:user_detail) { create(:user_detail) }
+
+        it 'accepts a valid bluesky did id' do
+          user_detail.bluesky = 'did:plc:ewvi7nxzyoun6zhxrhs64oiz'
+
+          expect(user_detail).to be_valid
+        end
+
+        context 'when bluesky is set to a wrong format' do
+          it 'throws an error when bluesky did:plc is too long' do
+            user_detail.bluesky = 'a' * 33
+
+            expect(user_detail).not_to be_valid
+            expect(user_detail.errors.full_messages)
+              .to match_array([_('Bluesky must contain only a bluesky did:plc identifier.')])
+          end
+
+          it 'throws an error when bluesky did:plc is wrong' do
+            user_detail.bluesky = 'did:plc:ewvi7nxzyoun6zhxrhs64OIZ'
+
+            expect(user_detail).not_to be_valid
+            expect(user_detail.errors.full_messages)
+              .to match_array([_('Bluesky must contain only a bluesky did:plc identifier.')])
+          end
+
+          it 'throws an error when bluesky other bluesky did: formats are used' do
+            user_detail.bluesky = 'did:web:example.com'
+
+            expect(user_detail).not_to be_valid
+            expect(user_detail.errors.full_messages)
+              .to match_array([_('Bluesky must contain only a bluesky did:plc identifier.')])
+          end
+        end
+      end
+    end
+
     describe '#mastodon' do
       it { is_expected.to validate_length_of(:mastodon).is_at_most(500) }
 
@@ -219,6 +257,7 @@ RSpec.describe UserDetail, feature_category: :system_access do
         discord: '1234567890123456789',
         linkedin: 'linkedin',
         location: 'location',
+        bluesky: 'did:plc:ewvi7nxzyoun6zhxrhs64oiz',
         mastodon: '@robin@example.com',
         organization: 'organization',
         skype: 'skype',
@@ -240,6 +279,7 @@ RSpec.describe UserDetail, feature_category: :system_access do
     it_behaves_like 'prevents `nil` value', :discord
     it_behaves_like 'prevents `nil` value', :linkedin
     it_behaves_like 'prevents `nil` value', :location
+    it_behaves_like 'prevents `nil` value', :bluesky
     it_behaves_like 'prevents `nil` value', :mastodon
     it_behaves_like 'prevents `nil` value', :organization
     it_behaves_like 'prevents `nil` value', :skype
