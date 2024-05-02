@@ -14,6 +14,12 @@
   stage: prepare
   needs: []
   script:
+    - echo "app/assets/javascripts/work_items/components/work_item_state_badge.vue"
+    - cat app/assets/javascripts/work_items/components/work_item_state_badge.vue
+    - echo "app/assets/javascripts/profile/components/graphql/get_user_achievements.query.graphql"
+    - cat app/assets/javascripts/profile/components/graphql/get_user_achievements.query.graphql
+    - echo "app/assets/javascripts/profile/components/user_achievements.vue"
+    - cat "app/assets/javascripts/profile/components/user_achievements.vue"
     - yarn_install_script
     - export GITLAB_ASSETS_HASH=$(bin/rake gitlab:assets:hash_sum)
     - 'echo "CACHE_ASSETS_AS_PACKAGE: ${CACHE_ASSETS_AS_PACKAGE}"'
@@ -40,10 +46,12 @@ compile-production-assets:
     - .compile-assets-base
     - .production
     - .frontend:rules:compile-production-assets
+  parallel: 10
   artifacts:
     name: webpack-report
     expire_in: 31d
     paths:
+      - app/assets/javascripts/
       # These assets are used in multiple locations:
       # - in `build-assets-image` job to create assets image for packaging systems
       # - GitLab UI for integration tests: https://gitlab.com/gitlab-org/gitlab-ui/-/blob/e88493b3c855aea30bf60baee692a64606b0eb1e/.storybook/preview-head.pug#L1
