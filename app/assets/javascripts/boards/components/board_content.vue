@@ -202,7 +202,7 @@ export default {
       v-if="!isSwimlanesOn"
       ref="list"
       v-bind="draggableOptions"
-      class="boards-list gl-w-full gl-py-5 gl-pr-3 gl-white-space-nowrap gl-overflow-x-auto"
+      class="boards-list gl-w-full gl-py-5 gl-pr-3 gl-whitespace-nowrap gl-overflow-x-auto"
       @end="updateListPosition"
     >
       <board-column
