@@ -5,10 +5,12 @@ import { findDesignWidget } from '~/work_items/utils';
 import WidgetWrapper from '../widget_wrapper.vue';
 import getWorkItemDesignListQuery from './graphql/design_collection.query.graphql';
 import Design from './design_item.vue';
+import DesignVersionDropdown from './design_version_dropdown.vue';
 
 export default {
   components: {
     Design,
+    DesignVersionDropdown,
     WidgetWrapper,
   },
   inject: ['fullPath'],
@@ -25,7 +27,7 @@ export default {
       variables() {
         return {
           id: this.workItemId,
-          atVersion: null,
+          atVersion: this.designsVersion,
         };
       },
       update(data) {
@@ -57,8 +59,23 @@ export default {
     designs() {
       return this.designCollection?.designs || [];
     },
+    allVersions() {
+      return this.designCollection?.versions || [];
+    },
     hasDesigns() {
       return this.designs.length > 0;
+    },
+    hasValidVersion() {
+      return (
+        this.$route.query.version &&
+        this.allVersions &&
+        this.allVersions.some((version) => version.id.endsWith(this.$route.query.version))
+      );
+    },
+    designsVersion() {
+      return this.hasValidVersion
+        ? `gid://gitlab/DesignManagement::Version/${this.$route.query.version}`
+        : null;
     },
   },
   i18n: {
@@ -71,6 +88,9 @@ export default {
   <widget-wrapper v-if="hasDesigns" data-testid="designs-root" :error="error">
     <template #header>
       <span class="gl-font-weight-bold gl-mr-3">{{ s__('DesignManagement|Designs') }}</span>
+    </template>
+    <template #header-suffix>
+      <design-version-dropdown :all-versions="allVersions" />
     </template>
     <template #body>
       <ol class="list-unstyled row gl-px-3">
