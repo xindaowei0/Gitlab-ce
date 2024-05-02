@@ -38606,6 +38606,9 @@ msgstr ""
 msgid "PolicyRuleMultiSelect|%{firstLabel} +%{numberOfAdditionalLabels} more"
 msgstr ""
 
+msgid "PolicyRuleMultiSelect|%{firstLabel}, %{secondLabel} %{moreLabel}"
+msgstr ""
+
 msgid "PolicyRuleMultiSelect|All %{itemTypeName}"
 msgstr ""
 
@@ -46314,6 +46317,9 @@ msgstr ""
 msgid "SecurityOrchestration|%{state} and %{statuses}"
 msgstr ""
 
+msgid "SecurityOrchestration|+%{numberOfAdditionalLabels} more"
+msgstr ""
+
 msgid "SecurityOrchestration|, and %{count} more"
 msgstr ""
 
@@ -46507,6 +46513,9 @@ msgid "SecurityOrchestration|Enforce custom CI with pipeline execution action fo
 msgstr ""
 
 msgid "SecurityOrchestration|Enforce policy on all groups, subgroups, and projects linked to the security policy project. %{linkStart}How does scoping work?%{linkEnd}"
+msgstr ""
+
+msgid "SecurityOrchestration|Enforce the following pipeline execution policy:"
 msgstr ""
 
 msgid "SecurityOrchestration|Every time a pipeline runs for %{branches}%{branchExceptionsString}"
