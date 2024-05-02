@@ -643,9 +643,7 @@ RSpec.describe QuickActions::InterpretService, feature_category: :team_planning 
       it 'returns the confidential message' do
         _, _, message = service.execute(content, issuable)
 
-        issuable_type = issuable.to_ability_name.humanize(capitalize: false)
-
-        expect(message).to eq("Made this #{issuable_type} confidential.")
+        expect(message).to eq("Made this item confidential.")
       end
 
       context 'when issuable is already confidential' do
