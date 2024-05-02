@@ -62,13 +62,6 @@ module.exports = {
      */
     lineClamp: false,
     /*
-    Our opacity scale is 0 to 10, tailwind is 0, 100
-    So:
-    opacity-5 => opacity-50
-    opacity-10 => opacity-100
-     */
-    opacity: false,
-    /*
     outline-none in tailwind is 2px solid transparent, we have outline: none
 
     I assume that tailwind has it's reasons, and we probably could enable it
@@ -124,6 +117,15 @@ module.exports = {
           'inset 0 -2px 0 0 var(--gl-theme-accent, var(--theme-indigo-500, #6666c4))',
         'x0-y2-b4-s0': '0 2px 4px 0 #0000001a',
         'x0-y0-b3-s1-blue-500': 'inset 0 0 3px 1px var(--blue-500, #1f75cb)',
+      },
+      opacity: {
+        0: '0',
+        3: '.3',
+        4: '.4',
+        5: '.5',
+        6: '.6',
+        7: '.7',
+        10: '1',
       },
       zIndex: {
         1: '1',
