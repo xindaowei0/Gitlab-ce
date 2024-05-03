@@ -1331,10 +1331,10 @@
   resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.97.0.tgz#d6ffbfdf1a7b78fa35bc9ebec0b3d34376ccee58"
   integrity sha512-Bt/3k+mHY3Qi+2xjl7tTkhfBMiG8XeE0dTrR+/e6QITYqc7/L/QUFey1iym0cfv1y+iddcUZKDCfgdFyCRnEhg==
 
-"@gitlab/ui@80.1.0":
-  version "80.1.0"
-  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-80.1.0.tgz#5f2a3cf5691435ffe55e31e7aee3484eae5d91e5"
-  integrity sha512-lUs22yy9uTJ0v8HzbULnJlMu5504bsRR8JFzhPPRbDX7QAXc/XNmHgHCw2Aa8y9gxBfsf5EwBcnWl1o5BsV+Gw==
+"@gitlab/ui@79.4.1":
+  version "79.4.1"
+  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-79.4.1.tgz#500753516a4f35b4ea71b01916cc2f771f3baf3f"
+  integrity sha512-wvCqDaaFiveTsm+XasdMP0Rvk2iGO3BZCSpKSfiwgdj8NrNfyEH7Bs1ZXjaXVeiLM5XvNO30sUwAaK7e+lAvtg==
   dependencies:
     "@floating-ui/dom" "1.4.3"
     bootstrap-vue "2.23.1"
@@ -1346,10 +1346,10 @@
     portal-vue "^2.1.6"
     vue-runtime-helpers "^1.1.2"
 
-"@gitlab/web-ide@^0.0.1-dev-20240501001436":
-  version "0.0.1-dev-20240501001436"
-  resolved "https://registry.yarnpkg.com/@gitlab/web-ide/-/web-ide-0.0.1-dev-20240501001436.tgz#f9dddf0e4c6dfda6e336578dae32e915981a982d"
-  integrity sha512-hGEPmKB2ApkBGLh20sMNI7v5rX+MB6wF0U+bGn+WD7piwwmaM+CJ0uiSCFbhv0lBEFURLECDXcmHJyZutJIdjA==
+"@gitlab/web-ide@^0.0.1-dev-20240422132849":
+  version "0.0.1-dev-20240422132849"
+  resolved "https://registry.yarnpkg.com/@gitlab/web-ide/-/web-ide-0.0.1-dev-20240422132849.tgz#5a4cded431fd2d7307283370925c008041577bb0"
+  integrity sha512-i04ymt83Mb3Di4B4k2VWosn/hlpdHB2hodDPOwylBu0lEc4F/pJAUqBSMyJ6meHvG5lERia3SNG3VcBYK8/MAg==
 
 "@graphql-eslint/eslint-plugin@3.20.1":
   version "3.20.1"

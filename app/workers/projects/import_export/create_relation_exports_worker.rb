@@ -22,7 +22,12 @@ module Projects
         project = Project.find_by_id(project_id)
         return unless project
 
-        project_export_job = project.export_jobs.find_or_create_by!(jid: jid)
+        params.symbolize_keys!
+
+        project_export_job = project.export_jobs.find_or_create_by!(jid: jid) do |export_job|
+          export_job.user = User.find_by_id(user_id)
+          export_job.user_was_admin = !!params[:user_was_admin]
+        end
         return if project_export_job.started?
 
         relation_exports = RelationExport.relation_names_list.map do |relation_name|
