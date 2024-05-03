@@ -11,6 +11,10 @@ RSpec.describe Gitlab::Pages::DeploymentValidations, :aggregate_failures, featur
   let(:build_options) { {} }
   let(:build) { create(:ci_build, :pages, pipeline: pipeline, options: build_options) }
 
+  before_all do
+    project.actual_limits.update!(active_versioned_pages_deployments_limit_by_namespace: 100)
+  end
+
   before do
     stub_pages_setting(enabled: true)
   end
