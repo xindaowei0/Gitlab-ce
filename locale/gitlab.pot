@@ -35103,6 +35103,9 @@ msgstr ""
 msgid "ObservabilityLogs|Severity"
 msgstr ""
 
+msgid "ObservabilityLogs|Severity Number"
+msgstr ""
+
 msgid "ObservabilityLogs|Showing %{count} logs"
 msgstr ""
 
@@ -60354,6 +60357,9 @@ msgid "access:"
 msgstr ""
 
 msgid "active project"
+msgstr ""
+
+msgid "activity"
 msgstr ""
 
 msgid "add at least one file to the repository"
