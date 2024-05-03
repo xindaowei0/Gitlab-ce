@@ -17,6 +17,7 @@ describe('ArtifactRow component', () => {
   const findDownloadButton = () => wrapper.findByTestId('job-artifact-row-download-button');
   const findDeleteButton = () => wrapper.findByTestId('job-artifact-row-delete-button');
   const findCheckbox = () => wrapper.findComponent(GlFormCheckbox);
+  const findKeptBadge = () => wrapper.findByTestId('job-artifact-row-kept-badge');
 
   const createComponent = ({ canDestroyArtifacts = true, props = {} } = {}) => {
     wrapper = shallowMountExtended(ArtifactRow, {
@@ -52,6 +53,24 @@ describe('ArtifactRow component', () => {
     it('displays the download button as a link to the download path', () => {
       expect(findDownloadButton().attributes('href')).toBe(artifact.downloadPath);
     });
+  });
+
+  it.each([
+    ['displays kept badge when kept', true],
+    ['does not display kept badge when not kept', false],
+  ])('%s', async (_, kept) => {
+    createComponent({
+      props: {
+        artifact: {
+          ...artifact,
+          kept,
+        },
+      },
+    });
+
+    await waitForPromises();
+
+    expect(findKeptBadge().exists()).toBe(kept);
   });
 
   describe('delete button', () => {

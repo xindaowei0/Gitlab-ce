@@ -8,6 +8,9 @@ export const I18N_DOWNLOAD = __('Download');
 export const I18N_BROWSE = s__('Artifacts|Browse');
 export const I18N_DELETE = __('Delete');
 export const I18N_EXPIRED = __('Expired');
+export const I18N_KEPT = s__('Artifacts|Kept');
+export const I18N_KEPT_FILE_DESCRIPTION = s__('Artifacts|Kept artifacts do not expire');
+export const I18N_KEPT_TRACE_DESCRIPTION = s__('Artifacts|Job logs do not expire');
 export const I18N_DESTROY_ERROR = s__('Artifacts|An error occurred while deleting the artifact');
 export const I18N_FETCH_ERROR = s__('Artifacts|An error occurred while retrieving job artifacts');
 export const I18N_ARTIFACTS = __('Artifacts');
@@ -73,6 +76,7 @@ export const INITIAL_LAST_PAGE_SIZE = null;
 
 export const ARCHIVE_FILE_TYPE = 'ARCHIVE';
 export const METADATA_FILE_TYPE = 'METADATA';
+export const TRACE_FILE_TYPE = 'TRACE';
 
 export const ARTIFACT_ROW_HEIGHT = 56;
 export const ARTIFACTS_SHOWN_WITHOUT_SCROLLING = 4;

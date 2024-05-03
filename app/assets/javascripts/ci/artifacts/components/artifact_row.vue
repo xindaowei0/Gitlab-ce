@@ -10,9 +10,13 @@ import {
 import { numberToHumanSize } from '~/lib/utils/number_utils';
 import {
   I18N_EXPIRED,
+  I18N_KEPT,
+  I18N_KEPT_TRACE_DESCRIPTION,
+  I18N_KEPT_FILE_DESCRIPTION,
   I18N_DOWNLOAD,
   I18N_DELETE,
   I18N_BULK_DELETE_MAX_SELECTED,
+  TRACE_FILE_TYPE,
 } from '../constants';
 
 export default {
@@ -56,6 +60,9 @@ export default {
     isCheckboxDisabled() {
       return this.isSelectedArtifactsLimitReached && !this.isSelected;
     },
+    isTrace() {
+      return this.artifact.fileType === TRACE_FILE_TYPE;
+    },
     checkboxTooltip() {
       return this.isCheckboxDisabled ? I18N_BULK_DELETE_MAX_SELECTED : '';
     },
@@ -64,6 +71,14 @@ export default {
     },
     canBulkDestroyArtifacts() {
       return this.canDestroyArtifacts;
+    },
+    keptTooltip() {
+      return this.isTrace
+        ? this.$options.i18n.keptTraceDescription
+        : this.$options.i18n.keptFileDescription;
+    },
+    keptBadgeVariant() {
+      return this.isTrace ? 'muted' : 'info';
     },
   },
   methods: {
@@ -75,6 +90,9 @@ export default {
   },
   i18n: {
     expired: I18N_EXPIRED,
+    keptTitle: I18N_KEPT,
+    keptTraceDescription: I18N_KEPT_TRACE_DESCRIPTION,
+    keptFileDescription: I18N_KEPT_FILE_DESCRIPTION,
     download: I18N_DOWNLOAD,
     delete: I18N_DELETE,
   },
@@ -102,6 +120,18 @@ export default {
         <gl-friendly-wrap :text="artifact.name" />
         <gl-badge size="sm" variant="neutral" class="gl-ml-2">
           {{ artifact.fileType.toLowerCase() }}
+        </gl-badge>
+        <gl-badge
+          v-if="artifact.kept"
+          v-gl-tooltip.right
+          :title="keptTooltip"
+          :variant="keptBadgeVariant"
+          size="sm"
+          icon="thumbtack"
+          class="gl-ml-2"
+          data-testid="job-artifact-row-kept-badge"
+        >
+          {{ $options.i18n.keptTitle }}
         </gl-badge>
         <gl-badge v-if="isExpired" size="sm" variant="warning" icon="expire" class="gl-ml-2">
           {{ $options.i18n.expired }}

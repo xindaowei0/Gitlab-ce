@@ -6954,6 +6954,15 @@ msgstr ""
 msgid "Artifacts|Delete selected"
 msgstr ""
 
+msgid "Artifacts|Job logs do not expire"
+msgstr ""
+
+msgid "Artifacts|Kept"
+msgstr ""
+
+msgid "Artifacts|Kept artifacts do not expire"
+msgstr ""
+
 msgid "Artifacts|Maximum selected artifacts limit reached"
 msgstr ""
 

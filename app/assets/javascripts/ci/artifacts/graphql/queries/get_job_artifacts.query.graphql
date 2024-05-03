@@ -43,6 +43,7 @@ query getJobArtifacts(
             downloadPath
             size
             expireAt
+            kept
           }
         }
       }

@@ -25,6 +25,13 @@ module Types
       field :expire_at, Types::TimeType, null: true,
         description: 'Expiry date of the artifact.'
 
+      field :kept, GraphQL::Types::Boolean, null: true,
+                                            description: 'Whether artifact has been kept.'
+
+      def kept
+        object.expire_at.nil?
+      end
+
       def download_path
         ::Gitlab::Routing.url_helpers.download_project_job_artifacts_path(
           object.project,
