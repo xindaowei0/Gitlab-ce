@@ -7,6 +7,7 @@ require_relative 'gitlab_settings/settings'
 require_relative 'gitlab_settings/options'
 
 module GitlabSettings
+  DB_KEY_BASE_PREFIX = 'gldbkb-'
   MissingSetting = Class.new(StandardError)
 
   def self.load(source = nil, section = nil, &block)

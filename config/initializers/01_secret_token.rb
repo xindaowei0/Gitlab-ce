@@ -32,7 +32,7 @@ def create_tokens
   defaults = {
     secret_key_base: file_secret_key || generate_new_secure_token,
     otp_key_base: env_secret_key || file_secret_key || generate_new_secure_token,
-    db_key_base: generate_new_secure_token,
+    db_key_base: generate_new_secure_token(GitlabSettings::DB_KEY_BASE_PREFIX),
     openid_connect_signing_key: generate_new_rsa_private_key
   }
 
@@ -42,6 +42,9 @@ def create_tokens
   missing_secrets = set_missing_keys(defaults)
   write_secrets_yml(missing_secrets) unless missing_secrets.empty?
 
+  missing_prefixes = set_missing_prefixes
+  write_secrets_yml(missing_prefixes, skip_old_values_check: true) unless missing_prefixes.empty?
+
   begin
     File.delete(secret_file) if file_secret_key
   rescue StandardError => e
@@ -49,8 +52,8 @@ def create_tokens
   end
 end
 
-def generate_new_secure_token
-  SecureRandom.hex(64)
+def generate_new_secure_token(prefix = "")
+  "#{prefix}#{SecureRandom.hex(64)}"
 end
 
 def generate_new_rsa_private_key
@@ -72,7 +75,17 @@ def set_missing_keys(defaults)
   end
 end
 
-def write_secrets_yml(missing_secrets)
+def set_missing_prefixes
+  prefix_map = { db_key_base: GitlabSettings::DB_KEY_BASE_PREFIX }
+  prefix_map.stringify_keys.each_with_object({}) do |(key, prefix), missing|
+    value = Rails.application.secrets[key]
+    next if value.nil? || value.start_with?(prefix)
+
+    missing[key] = "#{prefix}#{value}"
+  end
+end
+
+def write_secrets_yml(missing_secrets, skip_old_values_check: false)
   secrets_yml = Rails.root.join('config/secrets.yml')
   rails_env = Rails.env.to_s
   secrets = YAML.load_file(secrets_yml) if File.exist?(secrets_yml)
@@ -84,7 +97,7 @@ def write_secrets_yml(missing_secrets)
     # expression that evaluated to an empty value. We don't want to support that
     # specifically, just ensure we don't break things further.
     #
-    if old.present?
+    if old.present? && !skip_old_values_check
       warn <<EOM
 Rails.application.secrets.#{key} was blank, but the literal value in config/secrets.yml was:
   #{old}

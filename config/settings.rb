@@ -133,7 +133,7 @@ Settings = GitlabSettings.load(file, Rails.env) do
 
   # Don't use this in new code, use attr_encrypted_db_key_base_32 instead!
   def attr_encrypted_db_key_base_truncated
-    Gitlab::Application.secrets.db_key_base[0..31]
+    db_key_base[0..31]
   end
 
   # Ruby 2.4+ requires passing in the exact required length for OpenSSL keys
@@ -156,7 +156,7 @@ Settings = GitlabSettings.load(file, Rails.env) do
   # generate a hash of the password:
   # https://github.com/attr-encrypted/encryptor/blob/c3a62c4a9e74686dd95e0548f9dc2a361fdc95d1/lib/encryptor.rb#L77
   def attr_encrypted_db_key_base
-    Gitlab::Application.secrets.db_key_base
+    db_key_base
   end
 
   def encrypted(path)
@@ -180,6 +180,10 @@ Settings = GitlabSettings.load(file, Rails.env) do
   end
 
   private
+
+  def db_key_base
+    Gitlab::Application.secrets.db_key_base.delete_prefix(GitlabSettings::DB_KEY_BASE_PREFIX)
+  end
 
   def base_url(config)
     custom_port = on_standard_port?(config) ? nil : ":#{config.port}"
