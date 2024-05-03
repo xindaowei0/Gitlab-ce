@@ -80,7 +80,7 @@ module WorkItems
 
     def self.default_by_type(type)
       found_type = find_by(namespace_id: nil, base_type: type)
-      return found_type if found_type
+      return found_type if found_type || Feature.enabled?(:rely_on_work_item_type_seeder, type: :beta)
 
       Gitlab::DatabaseImporters::WorkItems::BaseTypeImporter.upsert_types
       Gitlab::DatabaseImporters::WorkItems::HierarchyRestrictionsImporter.upsert_restrictions

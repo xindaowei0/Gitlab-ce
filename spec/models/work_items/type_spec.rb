@@ -126,9 +126,10 @@ RSpec.describe WorkItems::Type, feature_category: :team_planning do
       expect(subject).to eq(default_issue_type)
     end
 
-    context 'when default types are missing' do
+    context 'when default types are missing and rely_on_work_item_type_seeder FF is disabled' do
       before do
         described_class.delete_all
+        stub_feature_flags(rely_on_work_item_type_seeder: false)
       end
 
       it 'creates types and restrictions and returns default work item type by base type' do
