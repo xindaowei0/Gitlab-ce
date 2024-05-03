@@ -33,7 +33,7 @@ To instrument an audit event, the following attributes should be provided:
 |:-------------|:------------------------------------|:----------|:------------------------------------------------------------------|
 | `name`       | String                              | false     | Action name to be audited. Represents the [type of the event](#event-type-definitions). Used for error tracking |
 | `author`     | User                                | true      | User who authors the change. Can be an [internal user](../internal_users.md). For example, [inactive project deletion](../../administration/inactive_project_deletion.md) audit events are authored by `GitLab-Admin-Bot`. |
-| `scope`      | User, Project, Group, or Instance | true      | Scope which the audit event belongs to                            |
+| `scope`      | User, Project, Group, or InstanceScope | true      | Scope which the audit event belongs to                            |
 | `target`     | Object                              | true      | Target object being audited                                       |
 | `message`    | String                              | true      | Message describing the action ([not translated](#i18n-and-the-audit-event-message-attribute)) |
 | `created_at` | DateTime                            | false     | The time when the action occurred. Defaults to `DateTime.current` |
@@ -227,7 +227,7 @@ To add a new audit event type:
 
 ### Generate documentation
 
-Audit event types documentation is automatically generated and [published](../../administration/audit_event_types.md)
+Audit event types documentation is automatically generated and [published](../../administration/audit_event_streaming/audit_event_types.md)
 to the GitLab documentation site.
 
 If you add a new audit event type, run the

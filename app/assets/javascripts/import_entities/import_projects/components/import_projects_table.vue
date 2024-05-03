@@ -187,10 +187,10 @@ export default {
       <table class="table gl-table">
         <thead>
           <tr>
-            <th class="gl-w-1/2">
+            <th class="gl-w-half">
               {{ fromHeaderText }}
             </th>
-            <th class="gl-w-1/2">
+            <th class="gl-w-half">
               {{ __('To GitLab') }}
             </th>
             <th>
