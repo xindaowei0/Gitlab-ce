@@ -113,10 +113,14 @@ All documentation can be found on <https://docs.gitlab.com>.
 
 Please see [Getting help for GitLab](https://about.gitlab.com/getting-help/) on our website for the many options to get help.
 
-## Why? Is it any good?
+## Why?
 
-Read [why our customers choose GitLab](https://about.gitlab.com/why-gitlab/).
+[Read here](https://about.gitlab.com/why/)
+
+## Is it any good?
+
+[Yes](https://about.gitlab.com/is-it-any-good/)
 
 ## Is it awesome?
 
-[These people](https://about.gitlab.com/customers/) seem to like it.
+[These people](https://twitter.com/gitlab/followers) seem to like it.

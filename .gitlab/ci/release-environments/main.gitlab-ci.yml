@@ -57,11 +57,7 @@ release-environments-notification-start:
 
 release-environments-deploy:
   stage: deploy
-  inherit:
-    variables: false
-  variables:
-    VERSIONS: "${VERSIONS}"
-    ENVIRONMENT: "${ENVIRONMENT}"
+  extends: .inherit_variables
   trigger:
     project: gitlab-com/gl-infra/release-environments
     branch: main

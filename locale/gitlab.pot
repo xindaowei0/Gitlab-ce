@@ -5707,9 +5707,6 @@ msgstr ""
 msgid "Analytics|Analytics dashboards"
 msgstr ""
 
-msgid "Analytics|Analytics settings for '%{group_name}' were successfully updated."
-msgstr ""
-
 msgid "Analytics|Analytics settings for '%{project_name}' were successfully updated."
 msgstr ""
 
@@ -5971,9 +5968,6 @@ msgstr ""
 msgid "Analytics|URL"
 msgstr ""
 
-msgid "Analytics|Unable to update analytics settings. Please try again."
-msgstr ""
-
 msgid "Analytics|Updating dashboard %{dashboardSlug}"
 msgstr ""
 
@@ -6034,7 +6028,7 @@ msgstr ""
 msgid "Analyze your infrastructure as code configuration files for known vulnerabilities."
 msgstr ""
 
-msgid "Analyze your source code and Git history for secrets by using CI/CD pipelines."
+msgid "Analyze your source code and Git history for secrets."
 msgstr ""
 
 msgid "Analyze your source code for known vulnerabilities."
@@ -7031,6 +7025,9 @@ msgstr ""
 msgid "Assign to me"
 msgstr ""
 
+msgid "Assign yourself"
+msgstr ""
+
 msgid "Assigned"
 msgstr ""
 
@@ -7500,9 +7497,6 @@ msgid "AuthorizedApplication|There was an error trying to renew the application 
 msgstr ""
 
 msgid "Authors: %{authors}"
-msgstr ""
-
-msgid "Auto Assign GitLab Duo Pro Seats"
 msgstr ""
 
 msgid "Auto DevOps"
@@ -8505,9 +8499,6 @@ msgid "BlobViewer|This file will still take up space in your LFS storage. %{link
 msgstr ""
 
 msgid "BlobViewer|View on %{environmentName}"
-msgstr ""
-
-msgid "Block secrets such as keys and API tokens from being pushed to your repositories. Pre-receive secret detection is triggered when commits are pushed to a repository. If any secrets are detected, the push is blocked."
 msgstr ""
 
 msgid "Block user"
@@ -10877,6 +10868,9 @@ msgstr ""
 msgid "CiCatalog|GitLab-maintained"
 msgstr ""
 
+msgid "CiCatalog|Go to the project"
+msgstr ""
+
 msgid "CiCatalog|How do I publish a component?"
 msgstr ""
 
@@ -10902,6 +10896,9 @@ msgid "CiCatalog|Readme"
 msgstr ""
 
 msgid "CiCatalog|Released %{date}"
+msgstr ""
+
+msgid "CiCatalog|Released %{timeAgo}"
 msgstr ""
 
 msgid "CiCatalog|Released %{timeAgo} by %{author}"
@@ -12511,7 +12508,7 @@ msgstr ""
 msgid "CodeSuggestions|A user can be assigned a GitLab Duo Pro seat only once each billable month."
 msgstr ""
 
-msgid "CodeSuggestions|Boost productivity across the software development life cycle by using Code Suggestions and GitLab Duo Chat (Beta) as part of the %{duoLinkStart}GitLab Duo Pro%{duoLinkEnd} add-on. You can now try GitLab Duo Pro for free for %{days} days, no credit card required."
+msgid "CodeSuggestions|Boost productivity across the software development life cycle by using Code Suggestions and GitLab Duo Chat (Beta) as part of the %{duoLinkStart}GitLab Duo Pro%{duoLinkEnd} add-on. You can now try GitLab Duo Pro for free for 30 days, no credit card required."
 msgstr ""
 
 msgid "CodeSuggestions|Enhance your coding experience with intelligent recommendations. %{linkStart}GitLab Duo Pro%{linkEnd} offers features that use generative AI to suggest code."
@@ -19848,9 +19845,6 @@ msgstr ""
 msgid "Enter a number"
 msgstr ""
 
-msgid "Enter a number from 0 to 100."
-msgstr ""
-
 msgid "Enter admin mode"
 msgstr ""
 
@@ -25019,9 +25013,6 @@ msgstr ""
 msgid "GroupSettings|Emails are not encrypted. Concerned administrators may want to disable diff previews."
 msgstr ""
 
-msgid "GroupSettings|Enable Auto Assign GitLab Duo Pro Seats"
-msgstr ""
-
 msgid "GroupSettings|Enable GitLab Duo features for this group %{link_start}Learn more%{link_end}."
 msgstr ""
 
@@ -25074,9 +25065,6 @@ msgid "GroupSettings|If enabled, enterprise user accounts will not be able to us
 msgstr ""
 
 msgid "GroupSettings|If enabled, individual user accounts will be able to use only issued SSH certificates for Git access. It doesn't apply to service accounts, deploy keys, and other types of internal accounts."
-msgstr ""
-
-msgid "GroupSettings|If enabled, newly added eligible members will automatically receive Duo Pro seats."
 msgstr ""
 
 msgid "GroupSettings|If not specified at the group or instance level, the default is %{default_initial_branch_name}. Does not affect existing repositories."
@@ -26106,9 +26094,6 @@ msgid "IdentityVerification|Before you finish creating your account, we need to 
 msgstr ""
 
 msgid "IdentityVerification|Before you sign in, we need to verify your identity. Enter the following code on the sign-in page."
-msgstr ""
-
-msgid "IdentityVerification|Complete verification to proceed."
 msgstr ""
 
 msgid "IdentityVerification|Complete verification to sign up."
@@ -27473,9 +27458,6 @@ msgstr ""
 msgid "Integrations|%{integration} settings saved, but not active."
 msgstr ""
 
-msgid "Integrations|%{type} exclusion removed"
-msgstr ""
-
 msgid "Integrations|Active integrations"
 msgstr ""
 
@@ -27593,9 +27575,6 @@ msgstr ""
 msgid "Integrations|Group-level integration management"
 msgstr ""
 
-msgid "Integrations|Groups and projects in this list no longer require commits to be signed."
-msgstr ""
-
 msgid "Integrations|Includes Standard, plus the entire commit message, commit hash, and issue IDs"
 msgstr ""
 
@@ -27621,6 +27600,12 @@ msgid "Integrations|Notification settings"
 msgstr ""
 
 msgid "Integrations|Perform common tasks with slash commands."
+msgstr ""
+
+msgid "Integrations|Project exclusion removed"
+msgstr ""
+
+msgid "Integrations|Projects in this list no longer require commits to be signed."
 msgstr ""
 
 msgid "Integrations|Projects using custom settings"
@@ -35961,6 +35946,12 @@ msgstr ""
 msgid "Organization|Current organization"
 msgstr ""
 
+msgid "Organization|Frequently visited groups"
+msgstr ""
+
+msgid "Organization|Frequently visited projects"
+msgstr ""
+
 msgid "Organization|Get started with organizations"
 msgstr ""
 
@@ -36040,18 +36031,6 @@ msgid "Organization|Projects are hosted/created in groups. Before creating a pro
 msgstr ""
 
 msgid "Organization|Public - The organization can be accessed without any authentication."
-msgstr ""
-
-msgid "Organization|Recently created groups"
-msgstr ""
-
-msgid "Organization|Recently created projects"
-msgstr ""
-
-msgid "Organization|Recently updated groups"
-msgstr ""
-
-msgid "Organization|Recently updated projects"
 msgstr ""
 
 msgid "Organization|Search for an organization"
@@ -37394,9 +37373,6 @@ msgstr ""
 msgid "Pipeline Schedules"
 msgstr ""
 
-msgid "Pipeline Secret Detection"
-msgstr ""
-
 msgid "Pipeline URL"
 msgstr ""
 
@@ -38621,9 +38597,6 @@ msgstr ""
 msgid "PolicyRuleMultiSelect|%{firstLabel} +%{numberOfAdditionalLabels} more"
 msgstr ""
 
-msgid "PolicyRuleMultiSelect|%{firstLabel}, %{secondLabel} %{moreLabel}"
-msgstr ""
-
 msgid "PolicyRuleMultiSelect|All %{itemTypeName}"
 msgstr ""
 
@@ -38661,9 +38634,6 @@ msgid "Potentially unwanted character detected: Unicode BiDi Control"
 msgstr ""
 
 msgid "Pre-defined push rules"
-msgstr ""
-
-msgid "Pre-receive Secret Detection"
 msgstr ""
 
 msgid "Pre-receive secret detection skipped via"
@@ -45952,22 +45922,10 @@ msgstr ""
 msgid "Secret token."
 msgstr ""
 
-msgid "SecretDetection|Pre-receive Secret Detection is disabled"
-msgstr ""
-
-msgid "SecretDetection|Pre-receive Secret Detection is enabled"
-msgstr ""
-
 msgid "SecretDetection|This comment appears to have a token in it. Are you sure you want to add it?"
 msgstr ""
 
 msgid "SecretDetection|This description appears to have a token in it. Are you sure you want to add it?"
-msgstr ""
-
-msgid "SecretDetection|This feature has been disabled at the instance level. Please reach out to your instance administrator to request activation."
-msgstr ""
-
-msgid "SecretDetection||Feature not available"
 msgstr ""
 
 msgid "Secrets"
@@ -46276,9 +46234,6 @@ msgstr ""
 msgid "SecurityConfiguration|The status of the tools only applies to the default branch and is based on the %{linkStart}latest pipeline%{linkEnd}."
 msgstr ""
 
-msgid "SecurityConfiguration|Toggle Pre-receive secret detection"
-msgstr ""
-
 msgid "SecurityConfiguration|Upgrade or start a free trial"
 msgstr ""
 
@@ -46354,9 +46309,6 @@ msgid "SecurityOrchestration|%{scanners}"
 msgstr ""
 
 msgid "SecurityOrchestration|%{state} and %{statuses}"
-msgstr ""
-
-msgid "SecurityOrchestration|+%{numberOfAdditionalLabels} more"
 msgstr ""
 
 msgid "SecurityOrchestration|, and %{count} more"
@@ -52857,6 +52809,9 @@ msgstr ""
 msgid "This feature requires local storage to be enabled"
 msgstr ""
 
+msgid "This field is auto-calculated based on the Progress score of its direct children. You can overwrite this value but it will be replaced by the auto-calculation anytime the Progress score of its direct children are updated."
+msgstr ""
+
 msgid "This field is auto-calculated based on the progress score of its direct children. You can overwrite this value but it will be replaced by the auto-calculation anytime the progress score of its direct children are updated."
 msgstr ""
 
@@ -58474,6 +58429,24 @@ msgstr ""
 msgid "WorkItem|Add a to do"
 msgstr ""
 
+msgid "WorkItem|Add assignee"
+msgstr ""
+
+msgid "WorkItem|Add assignees"
+msgstr ""
+
+msgid "WorkItem|Add due date"
+msgstr ""
+
+msgid "WorkItem|Add start date"
+msgstr ""
+
+msgid "WorkItem|Add to iteration"
+msgstr ""
+
+msgid "WorkItem|Add to milestone"
+msgstr ""
+
 msgid "WorkItem|All activity"
 msgstr ""
 
@@ -58497,6 +58470,11 @@ msgstr ""
 
 msgid "WorkItem|Assign parent"
 msgstr ""
+
+msgid "WorkItem|Assignee"
+msgid_plural "WorkItem|Assignees"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "WorkItem|Blocked by"
 msgstr ""
@@ -58571,6 +58549,9 @@ msgid "WorkItem|Discard changes"
 msgstr ""
 
 msgid "WorkItem|Due"
+msgstr ""
+
+msgid "WorkItem|Due date"
 msgstr ""
 
 msgid "WorkItem|Epic"
@@ -58820,6 +58801,9 @@ msgid "WorkItem|Something went wrong while updating the work item. Please try ag
 msgstr ""
 
 msgid "WorkItem|Start"
+msgstr ""
+
+msgid "WorkItem|Start date"
 msgstr ""
 
 msgid "WorkItem|Task"
