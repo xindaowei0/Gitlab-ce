@@ -14,9 +14,6 @@ default:
 stages:
   - test
 
-workflow:
-  name: '$PIPELINE_NAME'
-
 dont-interrupt-me:
   extends: .rules:dont-interrupt
   stage: .pre

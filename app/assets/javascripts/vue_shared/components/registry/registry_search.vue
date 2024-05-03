@@ -46,12 +46,6 @@ export default {
     isSortAscending() {
       return this.sorting.sort === ASCENDING_ORDER;
     },
-    baselineQueryStringFilters() {
-      return this.tokens.reduce((acc, curr) => {
-        acc[curr.type] = null;
-        return acc;
-      }, {});
-    },
     sortDirectionData() {
       return this.isSortAscending ? SORT_DIRECTION_UI.asc : SORT_DIRECTION_UI.desc;
     },
@@ -63,28 +57,25 @@ export default {
     generateQueryData({ sorting = {}, filter = [] } = {}) {
       // Ensure that we clean up the query when we remove a token from the search
       const result = {
-        ...this.baselineQueryStringFilters,
         ...sorting,
         search: null,
         after: null,
         before: null,
       };
 
-      filter.forEach((f) => {
-        if (f.type === FILTERED_SEARCH_TERM) {
-          const value = f.value.data?.trim();
-          if (!value) return;
-
-          if (Array.isArray(result.search)) {
-            result.search.push(value);
+      filter
+        .filter((f) => f.value.data)
+        .forEach((f) => {
+          if (f.type === FILTERED_SEARCH_TERM) {
+            if (result.search === null) {
+              result.search = [f.value.data];
+            } else {
+              result.search.push(f.value.data);
+            }
           } else {
-            result.search = [value];
+            result[f.type] = f.value.data;
           }
-        } else {
-          result[f.type] = f.value.data;
-        }
-      });
-
+        });
       return result;
     },
     onDirectionChange() {
@@ -126,7 +117,9 @@ export default {
 </script>
 
 <template>
-  <div class="gl-md-display-flex row-content-block">
+  <div
+    class="gl-md-display-flex gl-p-5 gl-bg-gray-10 gl-border-solid gl-border-1 gl-border-gray-100"
+  >
     <!-- `gl-w-full gl-md-w-15` forces fixed width needed to prevent
     filtered component to grow beyond available width -->
     <gl-filtered-search
