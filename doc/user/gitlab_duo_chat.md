@@ -268,9 +268,12 @@ Prerequisites:
 
 - You must have GitLab version 16.8 or later. You should use the latest GitLab version to benefit from the latest improvements to GitLab Duo Chat. The generally available version of GitLab Duo Chat in GitLab 16.11 has significant improvements in the quality of the answers.
 - You must have a Premium or Ultimate subscription that is [synchronized with GitLab](https://about.gitlab.com/pricing/licensing-faq/cloud-licensing/). To make sure GitLab Duo Chat works immediately, administrators can
-  [manually synchronize your subscription](#manually-synchronize-your-subscription).
-- You must have [enabled network connectivity](ai_features_enable.md#enable-gitlab-duo-on-self-managed-instances).
-- All of the users in your instance must have the latest version of their IDE extension.
+   [manually synchronize your subscription](#manually-synchronize-your-subscription).
+- Your firewalls and HTTP proxy servers must allow outbound connections
+  to `cloud.gitlab.com`. To use an HTTP proxy, both
+  `gitLab _workhorse` and `gitLab_rails` have the necessary
+  [web proxy environment variables](https://docs.gitlab.com/omnibus/settings/environment-variables.html) set.
+- All of the users in your instance have the latest version of their IDE extension.
 
 Then, depending on the version of GitLab you have, you can enable GitLab Duo Chat.
 
@@ -314,20 +317,15 @@ In GitLab 16.8, 16.9, and 16.10, on GitLab Dedicated, GitLab Duo Chat is availab
 
 ## Disable GitLab Duo Chat
 
-If you have a Premium or Ultimate subscription, the **GitLab Duo Chat** button
-is always displayed in the upper-right corner of the UI, and on the left sidebar under **Help**.
-
-You do, however, have an option for changing the availability of GitLab Duo Chat.
-
-### Change the data used by GitLab Duo Chat
-
-To limit the data that Duo Chat has access to, follow the instructions for
+To disable GitLab Duo Chat, follow the instructions for
 [disabling GitLab Duo features](ai_features_enable.md).
 
-When you make this change, the button is not removed. Instead,
-GitLab Duo Chat no longer uses your organization's data when responding to questions.
-For example, you can no longer ask about your issues or epics. You can, however,
-continue to ask generic questions about GitLab.
+When you disable GitLab Duo features, GitLab Duo Chat no longer uses your organization's
+data when responding to questions. For example, you can no longer ask about your issues or epics.
+
+However, the **GitLab Duo Chat** button continues to be displayed in the upper-right corner
+and on the left sidebar under **Help**, and
+you can continue to ask generic questions about GitLab.
 
 ## Use GitLab Duo Chat in the GitLab UI
 

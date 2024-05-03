@@ -2921,7 +2921,7 @@ msgstr ""
 msgid "Add \"%{value}\""
 msgstr ""
 
-msgid "Add %{child_ref} as a child item."
+msgid "Add %{child_ref} to this work item as child(ren)."
 msgstr ""
 
 msgid "Add %{linkStart}assets%{linkEnd} to your Release. GitLab automatically includes read-only assets, like source code and release evidence."
@@ -3053,7 +3053,7 @@ msgstr ""
 msgid "Add child epic to an epic"
 msgstr ""
 
-msgid "Add child items"
+msgid "Add children to work item"
 msgstr ""
 
 msgid "Add comment now"
@@ -5707,9 +5707,6 @@ msgstr ""
 msgid "Analytics|Analytics dashboards"
 msgstr ""
 
-msgid "Analytics|Analytics settings for '%{group_name}' were successfully updated."
-msgstr ""
-
 msgid "Analytics|Analytics settings for '%{project_name}' were successfully updated."
 msgstr ""
 
@@ -5971,9 +5968,6 @@ msgstr ""
 msgid "Analytics|URL"
 msgstr ""
 
-msgid "Analytics|Unable to update analytics settings. Please try again."
-msgstr ""
-
 msgid "Analytics|Updating dashboard %{dashboardSlug}"
 msgstr ""
 
@@ -6034,7 +6028,7 @@ msgstr ""
 msgid "Analyze your infrastructure as code configuration files for known vulnerabilities."
 msgstr ""
 
-msgid "Analyze your source code and Git history for secrets by using CI/CD pipelines."
+msgid "Analyze your source code and Git history for secrets."
 msgstr ""
 
 msgid "Analyze your source code for known vulnerabilities."
@@ -7031,6 +7025,9 @@ msgstr ""
 msgid "Assign to me"
 msgstr ""
 
+msgid "Assign yourself"
+msgstr ""
+
 msgid "Assigned"
 msgstr ""
 
@@ -7500,9 +7497,6 @@ msgid "AuthorizedApplication|There was an error trying to renew the application 
 msgstr ""
 
 msgid "Authors: %{authors}"
-msgstr ""
-
-msgid "Auto Assign GitLab Duo Pro Seats"
 msgstr ""
 
 msgid "Auto DevOps"
@@ -8505,9 +8499,6 @@ msgid "BlobViewer|This file will still take up space in your LFS storage. %{link
 msgstr ""
 
 msgid "BlobViewer|View on %{environmentName}"
-msgstr ""
-
-msgid "Block secrets such as keys and API tokens from being pushed to your repositories. Pre-receive secret detection is triggered when commits are pushed to a repository. If any secrets are detected, the push is blocked."
 msgstr ""
 
 msgid "Block user"
@@ -10204,12 +10195,6 @@ msgstr ""
 msgid "Change failure rate"
 msgstr ""
 
-msgid "Change item type"
-msgstr ""
-
-msgid "Change item's parent to %{parent_ref}."
-msgstr ""
-
 msgid "Change label"
 msgstr ""
 
@@ -10217,9 +10202,6 @@ msgid "Change made by"
 msgstr ""
 
 msgid "Change milestone"
-msgstr ""
-
-msgid "Change parent"
 msgstr ""
 
 msgid "Change path"
@@ -10247,6 +10229,15 @@ msgid "Change template"
 msgstr ""
 
 msgid "Change title"
+msgstr ""
+
+msgid "Change work item parent"
+msgstr ""
+
+msgid "Change work item type"
+msgstr ""
+
+msgid "Change work item's parent to %{parent_ref}."
 msgstr ""
 
 msgid "Change your password"
@@ -10757,10 +10748,10 @@ msgstr ""
 msgid "Child issues and epics"
 msgstr ""
 
-msgid "Child item removed successfully"
+msgid "Child work item removed successfully"
 msgstr ""
 
-msgid "Child item(s) added successfully"
+msgid "Child work item(s) added successfully"
 msgstr ""
 
 msgid "Chinese language support using"
@@ -10877,6 +10868,9 @@ msgstr ""
 msgid "CiCatalog|GitLab-maintained"
 msgstr ""
 
+msgid "CiCatalog|Go to the project"
+msgstr ""
+
 msgid "CiCatalog|How do I publish a component?"
 msgstr ""
 
@@ -10902,6 +10896,9 @@ msgid "CiCatalog|Readme"
 msgstr ""
 
 msgid "CiCatalog|Released %{date}"
+msgstr ""
+
+msgid "CiCatalog|Released %{timeAgo}"
 msgstr ""
 
 msgid "CiCatalog|Released %{timeAgo} by %{author}"
@@ -11267,6 +11264,9 @@ msgid "Classification Label (optional)"
 msgstr ""
 
 msgid "ClassificationLabelUnavailable|is unavailable: %{reason}"
+msgstr ""
+
+msgid "Clean up after running %{link_start}git filter-repo%{link_end} on the repository."
 msgstr ""
 
 msgid "Cleanup policies are executed by background workers. This setting defines the maximum number of workers that can run concurrently. Set it to 0 to remove all workers and not execute the cleanup policies."
@@ -12511,7 +12511,7 @@ msgstr ""
 msgid "CodeSuggestions|A user can be assigned a GitLab Duo Pro seat only once each billable month."
 msgstr ""
 
-msgid "CodeSuggestions|Boost productivity across the software development life cycle by using Code Suggestions and GitLab Duo Chat (Beta) as part of the %{duoLinkStart}GitLab Duo Pro%{duoLinkEnd} add-on. You can now try GitLab Duo Pro for free for %{days} days, no credit card required."
+msgid "CodeSuggestions|Boost productivity across the software development life cycle by using Code Suggestions and GitLab Duo Chat (Beta) as part of the %{duoLinkStart}GitLab Duo Pro%{duoLinkEnd} add-on. You can now try GitLab Duo Pro for free for 30 days, no credit card required."
 msgstr ""
 
 msgid "CodeSuggestions|Enhance your coding experience with intelligent recommendations. %{linkStart}GitLab Duo Pro%{linkEnd} offers features that use generative AI to suggest code."
@@ -13874,6 +13874,9 @@ msgstr ""
 msgid "ContainerRegistry|Add rule"
 msgstr ""
 
+msgid "ContainerRegistry|Are you sure you want to delete the container protection rule?"
+msgstr ""
+
 msgid "ContainerRegistry|Build an image"
 msgstr ""
 
@@ -13949,16 +13952,13 @@ msgstr ""
 msgid "ContainerRegistry|Created %{time}"
 msgstr ""
 
-msgid "ContainerRegistry|Delete container protection rule"
-msgstr ""
-
-msgid "ContainerRegistry|Delete container protection rule?"
-msgstr ""
-
 msgid "ContainerRegistry|Delete image repository"
 msgstr ""
 
 msgid "ContainerRegistry|Delete image repository?"
+msgstr ""
+
+msgid "ContainerRegistry|Delete rule"
 msgstr ""
 
 msgid "ContainerRegistry|Delete selected tags"
@@ -14209,7 +14209,7 @@ msgstr ""
 msgid "ContainerRegistry|To widen your search, change or remove the filters above."
 msgstr ""
 
-msgid "ContainerRegistry|Users with at least the Developer role for this project will be able to push and delete container images to this repository path."
+msgid "ContainerRegistry|Users with at least the Developer role for this project will be able to push and delete container images."
 msgstr ""
 
 msgid "ContainerRegistry|We are having trouble connecting to the Container Registry. Please try refreshing the page. If this error persists, please review  %{docLinkStart}the troubleshooting documentation%{docLinkEnd}."
@@ -14225,9 +14225,6 @@ msgid "ContainerRegistry|With the Container Registry, every project can have its
 msgstr ""
 
 msgid "ContainerRegistry|With the Container Registry, every project can have its own space to store its Docker images. Push at least one Docker image in one of this group's projects in order to show up here. %{docLinkStart}More Information%{docLinkEnd}"
-msgstr ""
-
-msgid "ContainerRegistry|You are about to delete the container protection rule for %{repositoryPathPattern}."
 msgstr ""
 
 msgid "ContainerRegistry|You are about to remove %{item} tags. Are you sure?"
@@ -14596,7 +14593,7 @@ msgstr ""
 msgid "Control whether to display customer experience improvement content and third-party offers in GitLab."
 msgstr ""
 
-msgid "Converts item to %{type}. Widgets not supported in new type are removed."
+msgid "Converts work item to %{type}. Widgets not supported in new type are removed."
 msgstr ""
 
 msgid "Cookie Preferences"
@@ -19848,9 +19845,6 @@ msgstr ""
 msgid "Enter a number"
 msgstr ""
 
-msgid "Enter a number from 0 to 100."
-msgstr ""
-
 msgid "Enter admin mode"
 msgstr ""
 
@@ -20131,6 +20125,12 @@ msgid "Environments|Kustomizations"
 msgstr ""
 
 msgid "Environments|Learn more about stopping environments"
+msgstr ""
+
+msgid "Environments|New"
+msgstr ""
+
+msgid "Environments|New Environment"
 msgstr ""
 
 msgid "Environments|New environment"
@@ -25019,9 +25019,6 @@ msgstr ""
 msgid "GroupSettings|Emails are not encrypted. Concerned administrators may want to disable diff previews."
 msgstr ""
 
-msgid "GroupSettings|Enable Auto Assign GitLab Duo Pro Seats"
-msgstr ""
-
 msgid "GroupSettings|Enable GitLab Duo features for this group %{link_start}Learn more%{link_end}."
 msgstr ""
 
@@ -25074,9 +25071,6 @@ msgid "GroupSettings|If enabled, enterprise user accounts will not be able to us
 msgstr ""
 
 msgid "GroupSettings|If enabled, individual user accounts will be able to use only issued SSH certificates for Git access. It doesn't apply to service accounts, deploy keys, and other types of internal accounts."
-msgstr ""
-
-msgid "GroupSettings|If enabled, newly added eligible members will automatically receive Duo Pro seats."
 msgstr ""
 
 msgid "GroupSettings|If not specified at the group or instance level, the default is %{default_initial_branch_name}. Does not affect existing repositories."
@@ -26106,9 +26100,6 @@ msgid "IdentityVerification|Before you finish creating your account, we need to 
 msgstr ""
 
 msgid "IdentityVerification|Before you sign in, we need to verify your identity. Enter the following code on the sign-in page."
-msgstr ""
-
-msgid "IdentityVerification|Complete verification to proceed."
 msgstr ""
 
 msgid "IdentityVerification|Complete verification to sign up."
@@ -27473,9 +27464,6 @@ msgstr ""
 msgid "Integrations|%{integration} settings saved, but not active."
 msgstr ""
 
-msgid "Integrations|%{type} exclusion removed"
-msgstr ""
-
 msgid "Integrations|Active integrations"
 msgstr ""
 
@@ -27593,9 +27581,6 @@ msgstr ""
 msgid "Integrations|Group-level integration management"
 msgstr ""
 
-msgid "Integrations|Groups and projects in this list no longer require commits to be signed."
-msgstr ""
-
 msgid "Integrations|Includes Standard, plus the entire commit message, commit hash, and issue IDs"
 msgstr ""
 
@@ -27621,6 +27606,12 @@ msgid "Integrations|Notification settings"
 msgstr ""
 
 msgid "Integrations|Perform common tasks with slash commands."
+msgstr ""
+
+msgid "Integrations|Project exclusion removed"
+msgstr ""
+
+msgid "Integrations|Projects in this list no longer require commits to be signed."
 msgstr ""
 
 msgid "Integrations|Projects using custom settings"
@@ -30932,6 +30923,9 @@ msgstr ""
 msgid "Maintenance mode"
 msgstr ""
 
+msgid "Make %{type} confidential"
+msgstr ""
+
 msgid "Make adjustments to how your GitLab instance is set up."
 msgstr ""
 
@@ -32300,12 +32294,6 @@ msgstr ""
 msgid "Merged"
 msgstr ""
 
-msgid "Merged as assignee (1 week ago)"
-msgstr ""
-
-msgid "Merged as reviewer (1 week ago)"
-msgstr ""
-
 msgid "Merged branches are being deleted. This can take some time depending on the number of branches. Please refresh the page to see changes."
 msgstr ""
 
@@ -33154,7 +33142,7 @@ msgstr ""
 msgid "Move test case"
 msgstr ""
 
-msgid "Move this issue to another project"
+msgid "Move this issue to another project."
 msgstr ""
 
 msgid "Move up"
@@ -33703,9 +33691,6 @@ msgid "Needs"
 msgstr ""
 
 msgid "Needs attention"
-msgstr ""
-
-msgid "Needs your review"
 msgstr ""
 
 msgid "Network"
@@ -35112,9 +35097,6 @@ msgstr ""
 msgid "ObservabilityLogs|Severity"
 msgstr ""
 
-msgid "ObservabilityLogs|Severity Number"
-msgstr ""
-
 msgid "ObservabilityLogs|Showing %{count} logs"
 msgstr ""
 
@@ -35973,6 +35955,12 @@ msgstr ""
 msgid "Organization|Current organization"
 msgstr ""
 
+msgid "Organization|Frequently visited groups"
+msgstr ""
+
+msgid "Organization|Frequently visited projects"
+msgstr ""
+
 msgid "Organization|Get started with organizations"
 msgstr ""
 
@@ -36052,18 +36040,6 @@ msgid "Organization|Projects are hosted/created in groups. Before creating a pro
 msgstr ""
 
 msgid "Organization|Public - The organization can be accessed without any authentication."
-msgstr ""
-
-msgid "Organization|Recently created groups"
-msgstr ""
-
-msgid "Organization|Recently created projects"
-msgstr ""
-
-msgid "Organization|Recently updated groups"
-msgstr ""
-
-msgid "Organization|Recently updated projects"
 msgstr ""
 
 msgid "Organization|Search for an organization"
@@ -37010,12 +36986,6 @@ msgstr ""
 msgid "Parent"
 msgstr ""
 
-msgid "Parent removed successfully"
-msgstr ""
-
-msgid "Parent set successfully"
-msgstr ""
-
 msgid "Part of merge request changes"
 msgstr ""
 
@@ -37404,9 +37374,6 @@ msgid "Pipeline Schedule"
 msgstr ""
 
 msgid "Pipeline Schedules"
-msgstr ""
-
-msgid "Pipeline Secret Detection"
 msgstr ""
 
 msgid "Pipeline URL"
@@ -38633,9 +38600,6 @@ msgstr ""
 msgid "PolicyRuleMultiSelect|%{firstLabel} +%{numberOfAdditionalLabels} more"
 msgstr ""
 
-msgid "PolicyRuleMultiSelect|%{firstLabel}, %{secondLabel} %{moreLabel}"
-msgstr ""
-
 msgid "PolicyRuleMultiSelect|All %{itemTypeName}"
 msgstr ""
 
@@ -38673,9 +38637,6 @@ msgid "Potentially unwanted character detected: Unicode BiDi Control"
 msgstr ""
 
 msgid "Pre-defined push rules"
-msgstr ""
-
-msgid "Pre-receive Secret Detection"
 msgstr ""
 
 msgid "Pre-receive secret detection skipped via"
@@ -40127,12 +40088,6 @@ msgstr ""
 msgid "ProjectList|Yours"
 msgstr ""
 
-msgid "ProjectMaintenance| To ensure that a full backup is available in case changes need to be restored, you should make an %{docs_link_start}export of the project%{docs_link_end}."
-msgstr ""
-
-msgid "ProjectMaintenance|Manage repository storage and cleanup."
-msgstr ""
-
 msgid "ProjectOverview|Create new fork"
 msgstr ""
 
@@ -41359,13 +41314,13 @@ msgstr ""
 msgid "Promote issue to incident"
 msgstr ""
 
-msgid "Promote item"
-msgstr ""
-
 msgid "Promote to epic"
 msgstr ""
 
 msgid "Promote to objective"
+msgstr ""
+
+msgid "Promote work item"
 msgstr ""
 
 msgid "PromoteMilestone|Only project milestones can be promoted."
@@ -41380,13 +41335,10 @@ msgstr ""
 msgid "Promoted issue to an epic."
 msgstr ""
 
-msgid "Promoted successfully."
-msgstr ""
-
 msgid "Promotes issue to incident"
 msgstr ""
 
-msgid "Promotes item to %{type}."
+msgid "Promotes work item to %{type}."
 msgstr ""
 
 msgid "Promotion is not supported."
@@ -42612,7 +42564,7 @@ msgstr ""
 msgid "Releases are based on Git tags. We recommend tags that use semantic versioning, for example %{codeStart}1.0.0%{codeEnd}, %{codeStart}2.1.0-pre%{codeEnd}."
 msgstr ""
 
-msgid "Releases|New release"
+msgid "Releases|New"
 msgstr ""
 
 msgid "Releases|Releases"
@@ -42714,13 +42666,10 @@ msgstr ""
 msgid "Remove"
 msgstr ""
 
-msgid "Remove %{child_ref} as a child item."
-msgstr ""
-
 msgid "Remove %{displayReference}"
 msgstr ""
 
-msgid "Remove %{parent_ref} as this item's parent."
+msgid "Remove %{parent_ref} as this work item's parent."
 msgstr ""
 
 msgid "Remove Zoom meeting"
@@ -42762,10 +42711,10 @@ msgstr ""
 msgid "Remove card"
 msgstr ""
 
-msgid "Remove child"
+msgid "Remove child epic from an epic"
 msgstr ""
 
-msgid "Remove child epic from an epic"
+msgid "Remove child from work item"
 msgstr ""
 
 msgid "Remove customer relation contact(s)."
@@ -42855,9 +42804,6 @@ msgstr ""
 msgid "Remove milestone"
 msgstr ""
 
-msgid "Remove parent"
-msgstr ""
-
 msgid "Remove parent epic from an epic"
 msgstr ""
 
@@ -42879,6 +42825,9 @@ msgstr ""
 msgid "Remove summary"
 msgstr ""
 
+msgid "Remove the child %{child_ref} from this work item."
+msgstr ""
+
 msgid "Remove time estimate"
 msgstr ""
 
@@ -42895,6 +42844,9 @@ msgid "Remove user from project"
 msgstr ""
 
 msgid "Remove weight"
+msgstr ""
+
+msgid "Remove work item parent"
 msgstr ""
 
 msgid "Removed"
@@ -43796,9 +43748,6 @@ msgid "Retry this job in order to create the necessary resources."
 msgstr ""
 
 msgid "Retry verification"
-msgstr ""
-
-msgid "Returned to you"
 msgstr ""
 
 msgid "Reveal values"
@@ -45967,22 +45916,10 @@ msgstr ""
 msgid "Secret token."
 msgstr ""
 
-msgid "SecretDetection|Pre-receive Secret Detection is disabled"
-msgstr ""
-
-msgid "SecretDetection|Pre-receive Secret Detection is enabled"
-msgstr ""
-
 msgid "SecretDetection|This comment appears to have a token in it. Are you sure you want to add it?"
 msgstr ""
 
 msgid "SecretDetection|This description appears to have a token in it. Are you sure you want to add it?"
-msgstr ""
-
-msgid "SecretDetection|This feature has been disabled at the instance level. Please reach out to your instance administrator to request activation."
-msgstr ""
-
-msgid "SecretDetection||Feature not available"
 msgstr ""
 
 msgid "Secrets"
@@ -46291,9 +46228,6 @@ msgstr ""
 msgid "SecurityConfiguration|The status of the tools only applies to the default branch and is based on the %{linkStart}latest pipeline%{linkEnd}."
 msgstr ""
 
-msgid "SecurityConfiguration|Toggle Pre-receive secret detection"
-msgstr ""
-
 msgid "SecurityConfiguration|Upgrade or start a free trial"
 msgstr ""
 
@@ -46369,9 +46303,6 @@ msgid "SecurityOrchestration|%{scanners}"
 msgstr ""
 
 msgid "SecurityOrchestration|%{state} and %{statuses}"
-msgstr ""
-
-msgid "SecurityOrchestration|+%{numberOfAdditionalLabels} more"
 msgstr ""
 
 msgid "SecurityOrchestration|, and %{count} more"
@@ -46569,9 +46500,6 @@ msgstr ""
 msgid "SecurityOrchestration|Enforce policy on all groups, subgroups, and projects linked to the security policy project. %{linkStart}How does scoping work?%{linkEnd}"
 msgstr ""
 
-msgid "SecurityOrchestration|Enforce the following pipeline execution policy:"
-msgstr ""
-
 msgid "SecurityOrchestration|Every time a pipeline runs for %{branches}%{branchExceptionsString}"
 msgstr ""
 
@@ -46674,7 +46602,7 @@ msgstr ""
 msgid "SecurityOrchestration|Merge request approval policy"
 msgstr ""
 
-msgid "SecurityOrchestration|Merge request approval policy syntax changes"
+msgid "SecurityOrchestration|Merge result policy syntax changes"
 msgstr ""
 
 msgid "SecurityOrchestration|New merge request approval policy"
@@ -46874,7 +46802,7 @@ msgstr ""
 msgid "SecurityOrchestration|Send bot message"
 msgstr ""
 
-msgid "SecurityOrchestration|Several merge request approval policy criteria have been deprecated. Policies using these criteria will not work after GitLab 17.0 (May 10, 2024). You must edit these policies to replace or remove the deprecated criteria."
+msgid "SecurityOrchestration|Several merge result policy criteria have been deprecated. Policies using these elements will not work after GitLab 17.0 (May 10, 2024). You must edit these policies to remove the deprecated criteria."
 msgstr ""
 
 msgid "SecurityOrchestration|Severity is %{severity}."
@@ -47054,7 +46982,7 @@ msgstr ""
 msgid "SecurityOrchestration|You don't have any security policies yet"
 msgstr ""
 
-msgid "SecurityOrchestration|You must edit the policy and replace the deprecated syntax%{deprecatedProperties}. For details on its replacement, see the %{linkStart}policy documentation%{linkEnd}."
+msgid "SecurityOrchestration|You must edit the policy and replace the deprecated syntax%{deprecatedProperties}. For details on it's replacement, see the %{linkStart}policy documentation%{linkEnd}."
 msgstr ""
 
 msgid "SecurityOrchestration|You must select one or more compliance frameworks to which this policy should apply."
@@ -47144,7 +47072,7 @@ msgstr ""
 msgid "SecurityOrchestration|more than %{allowed}"
 msgstr ""
 
-msgid "SecurityOrchestration|newly_detected is replaced by %{firstLinkStart}new_needs_triage%{firstLinkEnd} and %{secondLinkStart}new_dismissed%{secondLinkEnd}"
+msgid "SecurityOrchestration|newly_detected is replaced by %{firstLinkStart}New::Needs Triage%{firstLinkEnd} and %{secondLinkStart}New::Dismissed%{secondLinkEnd}"
 msgstr ""
 
 msgid "SecurityOrchestration|or from:"
@@ -47184,9 +47112,6 @@ msgid "SecurityOrchestration|the %{namespaces} namespace"
 msgstr ""
 
 msgid "SecurityOrchestration|the default branch"
-msgstr ""
-
-msgid "SecurityOrchestration|type: scan_result_policy is replaced with %{linkStart}type: approval_policy%{linkEnd}"
 msgstr ""
 
 msgid "SecurityOrchestration|with %{exceptionType}"
@@ -50345,13 +50270,13 @@ msgstr ""
 msgid "Subscribed"
 msgstr ""
 
-msgid "Subscribed to notifications."
+msgid "Subscribed to this %{quick_action_target}."
 msgstr ""
 
 msgid "Subscribed to this project"
 msgstr ""
 
-msgid "Subscribes to notifications."
+msgid "Subscribes to this %{quick_action_target}."
 msgstr ""
 
 msgid "Subscription"
@@ -51143,6 +51068,12 @@ msgid "TagsPage|Existing branch name, tag, or commit SHA"
 msgstr ""
 
 msgid "TagsPage|Filter by tag name"
+msgstr ""
+
+msgid "TagsPage|New"
+msgstr ""
+
+msgid "TagsPage|New Tag"
 msgstr ""
 
 msgid "TagsPage|New tag"
@@ -52875,6 +52806,9 @@ msgstr ""
 msgid "This feature requires local storage to be enabled"
 msgstr ""
 
+msgid "This field is auto-calculated based on the Progress score of its direct children. You can overwrite this value but it will be replaced by the auto-calculation anytime the Progress score of its direct children are updated."
+msgstr ""
+
 msgid "This field is auto-calculated based on the progress score of its direct children. You can overwrite this value but it will be replaced by the auto-calculation anytime the progress score of its direct children are updated."
 msgstr ""
 
@@ -53504,12 +53438,6 @@ msgstr ""
 msgid "TimeTracking|%{time} remaining"
 msgstr ""
 
-msgid "TimeTracking|Add an %{estimateStart}estimate%{estimateEnd} or %{timeSpentStart}time spent%{timeSpentEnd}."
-msgstr ""
-
-msgid "TimeTracking|Add estimate"
-msgstr ""
-
 msgid "TimeTracking|An error occurred while removing the timelog."
 msgstr ""
 
@@ -53555,10 +53483,10 @@ msgstr ""
 msgid "TimeTracking|Time remaining: %{timeRemainingHumanReadable}"
 msgstr ""
 
-msgid "TimeTracking|Track time spent on this %{issuableTypeName}."
+msgid "TimeTracking|To manage time, use /spend or /estimate."
 msgstr ""
 
-msgid "TimeTracking|View time tracking report"
+msgid "TimeTracking|Track time spent on this %{issuableTypeName}."
 msgstr ""
 
 msgid "Timeago|%s days ago"
@@ -54846,9 +54774,6 @@ msgstr ""
 msgid "Turn on"
 msgstr ""
 
-msgid "Turn on confidentiality"
-msgstr ""
-
 msgid "Two-Factor Authentication"
 msgstr ""
 
@@ -55305,10 +55230,10 @@ msgstr ""
 msgid "Unsubscribe from %{type}"
 msgstr ""
 
-msgid "Unsubscribed from notifications."
+msgid "Unsubscribed from this %{quick_action_target}."
 msgstr ""
 
-msgid "Unsubscribes from notifications."
+msgid "Unsubscribes from this %{quick_action_target}."
 msgstr ""
 
 msgid "Unsupported forecast type."
@@ -55491,12 +55416,6 @@ msgstr ""
 msgid "Upload a private key for your certificate"
 msgstr ""
 
-msgid "Upload a text file of objects, and then GitLab removes internal Git references to these objects. Use %{git_filter_link_start}git filter-repo%{git_filter_link_end} on the repository to generate the list of objects to remove as a commit-map file."
-msgstr ""
-
-msgid "Upload commit-map file"
-msgstr ""
-
 msgid "Upload could not be deleted."
 msgstr ""
 
@@ -55504,6 +55423,9 @@ msgid "Upload file"
 msgstr ""
 
 msgid "Upload new file"
+msgstr ""
+
+msgid "Upload object map"
 msgstr ""
 
 msgid "Uploaded date"
@@ -57583,13 +57505,7 @@ msgstr ""
 msgid "Waiting for approvals"
 msgstr ""
 
-msgid "Waiting for assignees"
-msgstr ""
-
 msgid "Waiting for merge (open and assigned)"
-msgstr ""
-
-msgid "Waiting for reviewers"
 msgstr ""
 
 msgid "Want to see the data? Please ask an administrator for access."
@@ -58063,9 +57979,6 @@ msgstr ""
 msgid "What does this command do?"
 msgstr ""
 
-msgid "What happens during repository cleanup?"
-msgstr ""
-
 msgid "What is GitLab Runner?"
 msgstr ""
 
@@ -58462,6 +58375,15 @@ msgstr ""
 msgid "Work in progress limit: %{wipLimit}"
 msgstr ""
 
+msgid "Work item parent removed successfully"
+msgstr ""
+
+msgid "Work item parent set successfully"
+msgstr ""
+
+msgid "Work item promoted successfully."
+msgstr ""
+
 msgid "WorkItem|%{count} more assignees"
 msgstr ""
 
@@ -58469,9 +58391,6 @@ msgid "WorkItem|%{invalidWorkItemsList} cannot be added: Cannot assign a non-con
 msgstr ""
 
 msgid "WorkItem|%{usersLength} assignees"
-msgstr ""
-
-msgid "WorkItem|%{workItemType} created"
 msgstr ""
 
 msgid "WorkItem|%{workItemType} deleted"
@@ -58501,6 +58420,24 @@ msgstr ""
 msgid "WorkItem|Add a to do"
 msgstr ""
 
+msgid "WorkItem|Add assignee"
+msgstr ""
+
+msgid "WorkItem|Add assignees"
+msgstr ""
+
+msgid "WorkItem|Add due date"
+msgstr ""
+
+msgid "WorkItem|Add start date"
+msgstr ""
+
+msgid "WorkItem|Add to iteration"
+msgstr ""
+
+msgid "WorkItem|Add to milestone"
+msgstr ""
+
 msgid "WorkItem|All activity"
 msgstr ""
 
@@ -58524,6 +58461,11 @@ msgstr ""
 
 msgid "WorkItem|Assign parent"
 msgstr ""
+
+msgid "WorkItem|Assignee"
+msgid_plural "WorkItem|Assignees"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "WorkItem|Blocked by"
 msgstr ""
@@ -58598,6 +58540,9 @@ msgid "WorkItem|Discard changes"
 msgstr ""
 
 msgid "WorkItem|Due"
+msgstr ""
+
+msgid "WorkItem|Due date"
 msgstr ""
 
 msgid "WorkItem|Epic"
@@ -58849,6 +58794,9 @@ msgstr ""
 msgid "WorkItem|Start"
 msgstr ""
 
+msgid "WorkItem|Start date"
+msgstr ""
+
 msgid "WorkItem|Task"
 msgstr ""
 
@@ -58880,9 +58828,6 @@ msgid "WorkItem|The current task"
 msgstr ""
 
 msgid "WorkItem|This %{workItemType} is confidential and should only be visible to team members with at least Reporter access"
-msgstr ""
-
-msgid "WorkItem|This %{workItemType} is confidential and should only be visible to users having at least Reporter access."
 msgstr ""
 
 msgid "WorkItem|This %{workItemType} is currently blocked by the following items:"
@@ -60089,9 +60034,6 @@ msgstr ""
 msgid "Your applications"
 msgstr ""
 
-msgid "Your approvals"
-msgstr ""
-
 msgid "Your authorized applications"
 msgstr ""
 
@@ -60387,9 +60329,6 @@ msgid "access:"
 msgstr ""
 
 msgid "active project"
-msgstr ""
-
-msgid "activity"
 msgstr ""
 
 msgid "add at least one file to the repository"
@@ -61442,9 +61381,6 @@ msgid "it is stored in LFS"
 msgstr ""
 
 msgid "it is too large"
-msgstr ""
-
-msgid "item"
 msgstr ""
 
 msgid "key result"
