@@ -17,7 +17,7 @@ module Feature
         description: 'Short lived, used to de-risk GitLab.com deployments',
         optional: false,
         rollout_issue: true,
-        can_be_default_enabled: false,
+        can_be_default_enabled: true,
         example: <<~EOS
           Feature.enabled?(:my_feature_flag, project, type: :gitlab_com_derisk)
           push_frontend_feature_flag(:my_feature_flag, project)
