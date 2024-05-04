@@ -183,6 +183,19 @@ RSpec.describe Milestone, feature_category: :team_planning do
     end
   end
 
+  describe '.with_issues_containing_labels' do
+    let_it_be(:label1) { create(:label, project: project, name: 'Label 1') }
+    let_it_be(:label2) { create(:label, project: project, name: 'Label 2') }
+    let_it_be(:milestone1) { create(:milestone, project: project) }
+    let_it_be(:milestone2) { create(:milestone, project: project) }
+    let_it_be(:issue1) { create(:issue, project: project, milestone: milestone1, labels: [label1]) }
+    let_it_be(:issue2) { create(:issue, project: project, milestone: milestone2, labels: [label2]) }
+
+    it 'returns milestones containing issues with matching labels' do
+      expect(described_class.with_issues_containing_labels("Label 1")).to eq([milestone1])
+    end
+  end
+
   it_behaves_like 'within_timeframe scope' do
     let_it_be(:now) { Time.current }
     let_it_be(:project) { create(:project, :empty_repo) }

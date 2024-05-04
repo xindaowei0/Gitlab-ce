@@ -138,6 +138,19 @@ RSpec.describe MilestonesFinder do
       expect(result).to contain_exactly(milestone_1, milestone_3)
     end
 
+    context 'by label names' do
+      let_it_be(:label1) { create(:group_label, group: group, name: 'label1') }
+      let_it_be(:label2) { create(:group_label, group: group, name: 'label2') }
+      let_it_be(:issue1) { create(:issue, project: project_1, milestone: milestone_1, labels: [label1]) }
+      let_it_be(:issue2) { create(:issue, project: project_1, milestone: milestone_2, labels: [label2]) }
+
+      it 'filters by label names' do
+        params[:label_names] = %w[label1]
+
+        expect(result).to contain_exactly(milestone_1)
+      end
+    end
+
     context 'by timeframe' do
       it 'returns milestones with start_date and due_date between timeframe' do
         params.merge!(start_date: now - 1.day, end_date: now + 3.days)

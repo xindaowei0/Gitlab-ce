@@ -36,6 +36,7 @@ class MilestonesFinder
     items = containing_date(items)
     items = by_updated_at(items)
     items = by_iids(items)
+    items = by_label_names(items)
 
     order(items)
   end
@@ -90,5 +91,11 @@ class MilestonesFinder
     return items unless params[:iids].present? && !params[:include_ancestors]
 
     items.by_iid(params[:iids])
+  end
+
+  def by_label_names(items)
+    return items unless params[:label_names].present?
+
+    items.with_issues_containing_labels(params[:label_names])
   end
 end

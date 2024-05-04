@@ -50,7 +50,8 @@ RSpec.describe Resolvers::GroupMilestonesResolver, feature_category: :team_plann
         end_date = start_date + 1.hour
 
         expect(MilestonesFinder).to receive(:new)
-          .with(args(group_ids: group.id, state: 'closed', start_date: start_date, end_date: end_date))
+          .with(args(group_ids: group.id, state: 'closed', 'milestones.start_date': start_date,
+            'milestones.end_date': end_date))
           .and_call_original
 
         resolve_group_milestones(args: { timeframe: { start: start_date, end: end_date }, state: 'closed' })
@@ -104,5 +105,22 @@ RSpec.describe Resolvers::GroupMilestonesResolver, feature_category: :team_plann
 
     # testing for include_descendants and include_ancestors moved into
     # `spec/requests/api/graphql/milestone_spec.rb`
+
+    context 'by labelnames' do
+      let_it_be(:project1) { create(:project, group: group) }
+      let_it_be(:milestone1) { create(:milestone, group: group) }
+      let_it_be(:milestone2) { create(:milestone, group: group) }
+      let_it_be(:milestone3) { create(:milestone, group: group) }
+      let_it_be(:label1) { create(:group_label, group: group, name: 'label1') }
+      let_it_be(:label2) { create(:group_label, group: group, name: 'label2') }
+      let_it_be(:issue1) { create(:issue, project: project1, milestone: milestone1, labels: [label1]) }
+      let_it_be(:issue2) { create(:issue, project: project1, milestone: milestone2, labels: [label2]) }
+
+      let(:args) { { label_names: %w[label1] } }
+
+      it 'finds milestones containing issues that belong to epics with the specified labels' do
+        expect(resolve_group_milestones(args: args)).to match_array([milestone1])
+      end
+    end
   end
 end

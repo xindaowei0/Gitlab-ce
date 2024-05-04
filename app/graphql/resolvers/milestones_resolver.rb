@@ -14,6 +14,11 @@ module Resolvers
       required: false,
       description: 'Array of global milestone IDs, e.g., `"gid://gitlab/Milestone/1"`.'
 
+    argument :label_names, [GraphQL::Types::String],
+             required: false,
+             description: 'Filter by labels. If provided, only milestones that have issues assigned to epics with "\
+              "these labels will be returned.'
+
     argument :state, Types::MilestoneStateEnum,
       required: false,
       description: 'Filter milestones by state.'
@@ -64,8 +69,9 @@ module Resolvers
         title: args[:title],
         search_title: args[:search_title],
         sort: args[:sort],
-        containing_date: args[:containing_date]
-      }.merge!(transform_timeframe_parameters(args)).merge!(parent_id_parameters(args))
+        containing_date: args[:containing_date],
+        label_names: args[:label_names]
+      }.merge!(transform_timeframe_for_milestones(args)).merge!(parent_id_parameters(args))
     end
 
     def parent
@@ -82,6 +88,11 @@ module Resolvers
 
     def non_stable_cursor_sort?(sort)
       NON_STABLE_CURSOR_SORTS.include?(sort)
+    end
+
+    def transform_timeframe_for_milestones(args)
+      timeframe_params = transform_timeframe_parameters(args)
+      timeframe_params.transform_keys { |k| "milestones.#{k}".to_sym }
     end
   end
 end
