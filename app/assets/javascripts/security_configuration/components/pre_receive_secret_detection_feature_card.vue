@@ -3,6 +3,7 @@ import { GlCard, GlIcon, GlLink, GlPopover, GlToggle, GlAlert } from '@gitlab/ui
 import ProjectSetPreReceiveSecretDetection from '~/security_configuration/graphql/set_pre_receive_secret_detection.graphql';
 import BetaBadge from '~/vue_shared/components/badges/beta_badge.vue';
 import { __, s__ } from '~/locale';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 
 export default {
   name: 'PreReceiveSecretDetectionFeatureCard',
@@ -15,6 +16,7 @@ export default {
     GlAlert,
     BetaBadge,
   },
+  mixins: [glFeatureFlagMixin()],
   inject: [
     'preReceiveSecretDetectionAvailable',
     'preReceiveSecretDetectionEnabled',
@@ -60,8 +62,19 @@ export default {
         'gl-mb-4': true,
       };
     },
+    isFeatureAllowed() {
+      return this.glFeatures.preReceiveSecretDetectionPushCheck;
+    },
+    isToggleDisabled() {
+      return !this.preReceiveSecretDetectionAvailable || !this.isFeatureAllowed;
+    },
     showLock() {
-      return !this.preReceiveSecretDetectionAvailable;
+      return this.isToggleDisabled;
+    },
+    featureLockDescription() {
+      return this.isFeatureAllowed
+        ? this.$options.i18n.tooltipDescription
+        : this.$options.i18n.tooltipDescriptionWhenFlagIsDisabled;
     },
   },
   methods: {
@@ -107,9 +120,12 @@ export default {
     notEnabled: s__('SecurityConfiguration|Not enabled'),
     availableWith: s__('SecurityConfiguration|Available with Ultimate'),
     learnMore: __('Learn more'),
-    featureLockTitle: s__('SecretDetection||Feature not available'),
-    featureLockDescription: s__(
+    tooltipTitle: s__('SecretDetection|Feature not available'),
+    tooltipDescription: s__(
       'SecretDetection|This feature has been disabled at the instance level. Please reach out to your instance administrator to request activation.',
+    ),
+    tooltipDescriptionWhenFlagIsDisabled: s__(
+      'SecretDetection|To use pre-receive secret detection for this project you must enable the feature flag `pre_receive_secret_detection_push_check`.',
     ),
     toastMessageEnabled: s__('SecretDetection|Pre-receive Secret Detection is enabled'),
     toastMessageDisabled: s__('SecretDetection|Pre-receive Secret Detection is disabled'),
@@ -125,9 +141,9 @@ export default {
         <gl-icon v-if="showLock" id="lockIcon" name="lock" class="gl-mb-1" />
       </h3>
       <gl-popover target="lockIcon" placement="right">
-        <template #title> {{ $options.i18n.featureLockTitle }} </template>
+        <template #title> {{ $options.i18n.tooltipTitle }} </template>
         <slot>
-          {{ $options.i18n.featureLockDescription }}
+          {{ featureLockDescription }}
         </slot>
       </gl-popover>
 
@@ -170,7 +186,7 @@ export default {
       >
       <gl-toggle
         class="gl-mt-5"
-        :disabled="!preReceiveSecretDetectionAvailable"
+        :disabled="isToggleDisabled"
         :value="toggleValue"
         :label="s__('SecurityConfiguration|Toggle Pre-receive secret detection')"
         label-position="hidden"

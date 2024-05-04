@@ -8,6 +8,10 @@ module Projects
       feature_category :static_application_security_testing, [:show]
       urgency :low, [:show]
 
+      before_action do
+        push_frontend_feature_flag(:pre_receive_secret_detection_push_check, project)
+      end
+
       def show
         render_403 unless can?(current_user, :read_security_configuration, project)
 

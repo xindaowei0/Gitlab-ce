@@ -45979,6 +45979,9 @@ msgstr ""
 msgid "Secret token."
 msgstr ""
 
+msgid "SecretDetection|Feature not available"
+msgstr ""
+
 msgid "SecretDetection|Pre-receive Secret Detection is disabled"
 msgstr ""
 
@@ -45994,7 +45997,7 @@ msgstr ""
 msgid "SecretDetection|This feature has been disabled at the instance level. Please reach out to your instance administrator to request activation."
 msgstr ""
 
-msgid "SecretDetection||Feature not available"
+msgid "SecretDetection|To use pre-receive secret detection for this project you must enable the feature flag `pre_receive_secret_detection_push_check`."
 msgstr ""
 
 msgid "Secrets"
