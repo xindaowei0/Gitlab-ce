@@ -3,8 +3,8 @@
 }
 
 .top-bar-fixed {
-  @include gl-inset-border-b-1-gray-100;
   background-color: $body-bg;
+  border-bottom: 1px solid $gray-100;
   position: fixed;
   left: var(--application-bar-left);
   right: var(--application-bar-right);
