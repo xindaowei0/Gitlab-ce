@@ -10,6 +10,7 @@ import {
 import { reportToSentry } from '~/ci/utils';
 import GlCountdown from '~/vue_shared/components/gl_countdown.vue';
 import { redirectTo } from '~/lib/utils/url_utility'; // eslint-disable-line import/no-deprecated
+import { __, s__, sprintf } from '~/locale';
 import {
   ACTIONS_DOWNLOAD_ARTIFACTS,
   ACTIONS_START_NOW,
@@ -47,6 +48,13 @@ export default {
   jobUnschedule: 'jobUnschedule',
   playJobModalId: 'play-job-modal',
   name: 'JobActionsCell',
+  i18n: {
+    confirmationModal: {
+      title: s__('PipelineGraph|Are you sure you want to trigger %{jobName}?'),
+      actionCancel: { text: __('Cancel') },
+      actionPrimary: { text: __('Confirm') },
+    },
+  },
   components: {
     GlButton,
     GlButtonGroup,
@@ -75,6 +83,7 @@ export default {
       cancelBtnDisabled: false,
       playManualBtnDisabled: false,
       unscheduleBtnDisabled: false,
+      showConfirmationModal: false,
     };
   },
   computed: {
@@ -123,6 +132,14 @@ export default {
     retryButtonTitle() {
       return this.job.status === JOB_SUCCESS ? ACTIONS_RUN_AGAIN : ACTIONS_RETRY;
     },
+    hasConfirmationMessage() {
+      return this.job.detailedStatus.action.confirmationMessage !== null;
+    },
+    confirmationTitle() {
+      return sprintf(this.$options.i18n.confirmationModal.title, {
+        jobName: this.job.name,
+      });
+    },
   },
   methods: {
     async postJobAction(name, mutation, redirect = false) {
@@ -166,19 +183,36 @@ export default {
       this.postJobAction(this.$options.jobCancel, cancelJobMutation);
     },
     retryJob() {
-      this.retryBtnDisabled = true;
-
-      this.postJobAction(this.$options.jobRetry, retryJobMutation, true);
+      const pendingAction = () => {
+        this.retryBtnDisabled = true;
+        this.postJobAction(this.$options.jobRetry, retryJobMutation, true);
+      };
+      if (!this.hasConfirmationMessage) {
+        pendingAction();
+      } else {
+        this.showActionConfirmationModal();
+        this.pendingAction = pendingAction;
+      }
     },
     playJob() {
-      this.playManualBtnDisabled = true;
-
-      this.postJobAction(this.$options.jobPlay, playJobMutation, true);
+      const pendingAction = () => {
+        this.playManualBtnDisabled = true;
+        this.postJobAction(this.$options.jobPlay, playJobMutation, true);
+      };
+      if (!this.hasConfirmationMessage) {
+        pendingAction();
+      } else {
+        this.showActionConfirmationModal();
+        this.pendingAction = pendingAction;
+      }
     },
     unscheduleJob() {
       this.unscheduleBtnDisabled = true;
 
       this.postJobAction(this.$options.jobUnschedule, unscheduleJobMutation);
+    },
+    showActionConfirmationModal() {
+      this.showConfirmationModal = true;
     },
   },
 };
@@ -239,6 +273,7 @@ export default {
           :disabled="playManualBtnDisabled"
           data-testid="play"
           @click="playJob()"
+          @showActionConfirmationModal="showActionConfirmationModal"
         />
         <gl-button
           v-else-if="isRetryable"
@@ -250,7 +285,20 @@ export default {
           :disabled="retryBtnDisabled"
           data-testid="retry"
           @click="retryJob()"
+          @showActionConfirmationModal="showActionConfirmationModal"
         />
+        <gl-modal
+          v-if="showConfirmationModal"
+          ref="modal"
+          v-model="showConfirmationModal"
+          modal-id="action-confirmation-modal"
+          :title="confirmationTitle"
+          @primary="pendingAction"
+        >
+          <div>
+            <p>{{ job.detailedStatus.action.confirmationMessage }}</p>
+          </div>
+        </gl-modal>
       </template>
     </template>
     <gl-button

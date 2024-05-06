@@ -239,4 +239,57 @@ describe('Job actions cell', () => {
       expect(findModal().exists()).toBe(true);
     });
   });
+  describe('Job with manual confirmation message', () => {
+    let manualConfirmationPlayableJob;
+    beforeEach(() => {
+      manualConfirmationPlayableJob = JSON.parse(JSON.stringify(playableJob));
+      manualConfirmationPlayableJob.detailedStatus.action.confirmationMessage = 'Please confirm';
+    });
+    it('show manual confirmation modal before action', async () => {
+      createComponent(manualConfirmationPlayableJob);
+
+      findPlayButton().vm.$emit('click');
+
+      await nextTick();
+
+      const expectedModal = findModal();
+      expect(expectedModal.exists()).toBe(true);
+      expect(expectedModal.props().title).toBe(
+        `Are you sure you want to trigger ${manualConfirmationPlayableJob.name}?`,
+      );
+      expect(expectedModal.html()).toContain(`Please confirm`);
+    });
+    it('perform the action mutation if click on primary button', async () => {
+      const handler = playMutationHandler;
+      createComponent(manualConfirmationPlayableJob, [[JobPlayMutation, handler]]);
+
+      findPlayButton().vm.$emit('click');
+
+      await nextTick();
+
+      findModal().vm.$emit('primary');
+
+      await waitForPromises();
+
+      expect(handler).toHaveBeenCalledWith({ id: manualConfirmationPlayableJob.id });
+    });
+    it.each`
+      button      | action
+      ${'cancel'} | ${'hide'}
+      ${'close'}  | ${'close'}
+    `('not perform the action mutation if click on $action button', async ({ action }) => {
+      const handler = playMutationHandler;
+      createComponent(manualConfirmationPlayableJob, [[JobPlayMutation, handler]]);
+
+      findPlayButton().vm.$emit('click');
+
+      await nextTick();
+
+      findModal().vm.$emit(action);
+
+      await waitForPromises();
+
+      expect(handler).not.toHaveBeenCalledWith({ id: manualConfirmationPlayableJob.id });
+    });
+  });
 });

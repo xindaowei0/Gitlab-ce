@@ -544,6 +544,9 @@ msgstr ""
 msgid "%{argument_name} must be formatted correctly. For example: 1h 30m."
 msgstr ""
 
+msgid "%{attribute} is already taken."
+msgstr ""
+
 msgid "%{author_link} cloned %{original_issue} to %{new_issue}."
 msgstr ""
 
@@ -7623,6 +7626,9 @@ msgid "Awaiting user signup"
 msgstr ""
 
 msgid "AwardEmoji|No emoji found."
+msgstr ""
+
+msgid "AwsDestinationValidator validates only aws external audit event destinations."
 msgstr ""
 
 msgid "B"
@@ -37604,6 +37610,12 @@ msgstr ""
 msgid "PipelineGraph|Are you sure you want to retry %{jobName}?"
 msgstr ""
 
+msgid "PipelineGraph|Are you sure you want to trigger %{jobName}?"
+msgstr ""
+
+msgid "PipelineGraph|Are you sure you want to trigger %{stageName}?"
+msgstr ""
+
 msgid "PipelineGraph|Downstream pipeline might not display in the graph while the new downstream pipeline is being created."
 msgstr ""
 
@@ -62540,9 +62552,6 @@ msgid "updated %{time_ago}"
 msgstr ""
 
 msgid "uploads"
-msgstr ""
-
-msgid "url is already taken."
 msgstr ""
 
 msgid "user"

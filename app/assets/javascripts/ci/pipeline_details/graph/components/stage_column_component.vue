@@ -1,7 +1,9 @@
 <script>
 import { escape, isEmpty } from 'lodash';
+import { GlModal } from '@gitlab/ui';
 import ActionComponent from '~/ci/common/private/job_action_component.vue';
 import { reportToSentry } from '~/ci/utils';
+import { __, s__, sprintf } from '~/locale';
 import RootGraphLayout from './root_graph_layout.vue';
 import JobGroupDropdown from './job_group_dropdown.vue';
 import JobItem from './job_item.vue';
@@ -9,9 +11,17 @@ import JobItem from './job_item.vue';
 export default {
   components: {
     ActionComponent,
+    GlModal,
     JobGroupDropdown,
     JobItem,
     RootGraphLayout,
+  },
+  i18n: {
+    confirmationModal: {
+      title: s__('PipelineGraph|Are you sure you want to trigger %{stageName}?'),
+      actionCancel: { text: __('Cancel') },
+      actionPrimary: { text: __('Confirm') },
+    },
   },
   props: {
     groups: {
@@ -76,6 +86,12 @@ export default {
     'gl-hover-text-gray-900',
     'gl-focus-text-gray-900',
   ],
+  data() {
+    return {
+      showConfirmationModal: false,
+      shouldTriggerActionClick: false,
+    };
+  },
   computed: {
     canUpdatePipeline() {
       return this.userPermissions.updatePipeline;
@@ -88,6 +104,14 @@ export default {
     },
     showStageName() {
       return !this.isStageView;
+    },
+    withConfirmationModal() {
+      return this.action.confirmationMessage !== null;
+    },
+    confirmationTitle() {
+      return sprintf(this.$options.i18n.confirmationModal.title, {
+        stageName: this.name,
+      });
     },
   },
   errorCaptured(err, _vm, info) {
@@ -118,6 +142,12 @@ export default {
 
       return group.size === 1 && firstJobDefined;
     },
+    showActionConfirmationModal() {
+      this.showConfirmationModal = true;
+    },
+    executePendingAction() {
+      this.shouldTriggerActionClick = true;
+    },
   },
 };
 </script>
@@ -141,8 +171,25 @@ export default {
           :tooltip-text="action.title"
           :link="action.path"
           class="js-stage-action"
+          :should-trigger-click="shouldTriggerActionClick"
+          :with-confirmation-modal="withConfirmationModal"
           @pipelineActionRequestComplete="$emit('refreshPipelineGraph')"
+          @showActionConfirmationModal="showActionConfirmationModal"
         />
+        <gl-modal
+          v-if="showConfirmationModal"
+          ref="modal"
+          v-model="showConfirmationModal"
+          modal-id="action-confirmation-modal"
+          :title="confirmationTitle"
+          :action-cancel="$options.i18n.confirmationModal.actionCancel"
+          :action-primary="$options.i18n.confirmationModal.actionPrimary"
+          @primary="executePendingAction"
+        >
+          <div>
+            <p>{{ action.confirmationMessage }}</p>
+          </div>
+        </gl-modal>
       </div>
     </template>
     <template #jobs>

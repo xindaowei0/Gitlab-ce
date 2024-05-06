@@ -1,7 +1,10 @@
 import { mount, shallowMount } from '@vue/test-utils';
+import { GlModal } from '@gitlab/ui';
+import { nextTick } from 'vue';
 import JobItem from '~/ci/pipeline_details/graph/components/job_item.vue';
 import StageColumnComponent from '~/ci/pipeline_details/graph/components/stage_column_component.vue';
 import ActionComponent from '~/ci/common/private/job_action_component.vue';
+import { stubComponent } from 'helpers/stub_component';
 
 const mockJob = {
   id: 4250,
@@ -44,12 +47,16 @@ describe('stage column component', () => {
   const findAllStageColumnGroups = () => wrapper.findAll('[data-testid="stage-column-group"]');
   const findJobItem = () => wrapper.findComponent(JobItem);
   const findActionComponent = () => wrapper.findComponent(ActionComponent);
+  const findModal = () => wrapper.findComponent(GlModal);
 
   const createComponent = ({ method = shallowMount, props = {} } = {}) => {
     wrapper = method(StageColumnComponent, {
       propsData: {
         ...defaultProps,
         ...props,
+      },
+      stubs: {
+        GlModal: stubComponent(GlModal),
       },
     });
   };
@@ -195,6 +202,47 @@ describe('stage column component', () => {
       });
 
       expect(findActionComponent().exists()).toBe(false);
+    });
+
+    describe('confirmation modal', () => {
+      it('not render modal when action is clicked and stage has no confirmation message', () => {
+        createComponent({
+          method: mount,
+          props: {
+            ...defaults,
+          },
+        });
+
+        findActionComponent().trigger('click');
+
+        expect(findModal().exists()).toBe(false);
+      });
+
+      it('render modal when action is clicked and stage has confirmation message', async () => {
+        const stageWithConfirmationMessage = JSON.parse(JSON.stringify(defaults));
+        const confirmationMessage = 'Please Confirm';
+        stageWithConfirmationMessage.action.confirmationMessage = confirmationMessage;
+        stageWithConfirmationMessage.name = 'Manual Stage';
+
+        createComponent({
+          method: mount,
+          props: {
+            ...stageWithConfirmationMessage,
+          },
+        });
+
+        findActionComponent().trigger('click');
+        await nextTick();
+
+        const modal = findModal();
+        expect(modal.exists()).toBe(true);
+        expect(modal.props().title).toBe(
+          `Are you sure you want to trigger ${stageWithConfirmationMessage.name}?`,
+        );
+        expect(modal.props().actionPrimary.text).toBe('Confirm');
+        expect(modal.props().actionCancel.text).toBe('Cancel');
+        expect(modal.html()).toContain(confirmationMessage);
+      });
     });
   });
 
