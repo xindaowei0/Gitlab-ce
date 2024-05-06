@@ -169,7 +169,8 @@ describe('Feature flags strategy', () => {
 
       it('should change the parameters if a different strategy is chosen', async () => {
         const select = wrapper.findComponent(GlFormSelect);
-        select.setValue(ROLLOUT_STRATEGY_ALL_USERS);
+        select.element.value = ROLLOUT_STRATEGY_ALL_USERS;
+        select.trigger('change');
         await nextTick();
         expect(last(wrapper.emitted('change'))).toEqual([
           {
