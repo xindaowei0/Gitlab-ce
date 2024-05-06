@@ -5,7 +5,6 @@ class ProtectedBranchPolicy < BasePolicy
 
   rule { can?(:admin_project) }.policy do
     enable :read_protected_branch
-    enable :create_protected_branch
     enable :update_protected_branch
     enable :destroy_protected_branch
   end
