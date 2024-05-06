@@ -2171,6 +2171,9 @@ msgstr ""
 msgid "AI|Something went wrong. Please try again later"
 msgstr ""
 
+msgid "AI|Sources"
+msgstr ""
+
 msgid "AI|Thank you for your feedback."
 msgstr ""
 
@@ -51444,9 +51447,6 @@ msgid "Terraform|Pipeline"
 msgstr ""
 
 msgid "Terraform|Remove"
-msgstr ""
-
-msgid "Terraform|Remove state file and versions"
 msgstr ""
 
 msgid "Terraform|Removed"
