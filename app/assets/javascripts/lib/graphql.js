@@ -13,6 +13,7 @@ import { getInstrumentationLink } from './apollo/instrumentation_link';
 import { getSuppressNetworkErrorsDuringNavigationLink } from './apollo/suppress_network_errors_during_navigation_link';
 import { getPersistLink } from './apollo/persist_link';
 import { persistenceMapper } from './apollo/persistence_mapper';
+import { getCorrelationIdLink } from './apollo/correlation_id';
 
 export const fetchPolicies = {
   CACHE_FIRST: 'cache-first',
@@ -249,6 +250,7 @@ function createApolloClient(resolvers = {}, config = {}) {
       [
         getSuppressNetworkErrorsDuringNavigationLink(),
         getInstrumentationLink(),
+        getCorrelationIdLink(),
         requestCounterLink,
         performanceBarLink,
         new StartupJSLink(),
