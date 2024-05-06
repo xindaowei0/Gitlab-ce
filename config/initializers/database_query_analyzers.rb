@@ -13,6 +13,7 @@ Gitlab::Database::QueryAnalyzer.instance.tap do |query_analyzer|
     if Gitlab.dev_or_test_env?
       analyzers.append(::Gitlab::Database::QueryAnalyzers::GitlabSchemasValidateConnection)
       analyzers.append(::Gitlab::Database::QueryAnalyzers::PreventSetOperatorMismatch)
+      analyzers.append(::Gitlab::Database::QueryAnalyzers::Cells::ShardingAnalyzer)
     end
   end
 end
