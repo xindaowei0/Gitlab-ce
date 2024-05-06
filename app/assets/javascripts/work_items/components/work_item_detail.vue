@@ -22,7 +22,6 @@ import {
   WORK_ITEM_TYPE_VALUE_EPIC,
   WIDGET_TYPE_NOTES,
   WIDGET_TYPE_LINKED_ITEMS,
-  WIDGET_TYPE_DESIGNS,
   LINKED_ITEMS_ANCHOR,
 } from '../constants';
 
@@ -45,9 +44,8 @@ import WorkItemAwardEmoji from './work_item_award_emoji.vue';
 import WorkItemRelationships from './work_item_relationships/work_item_relationships.vue';
 import WorkItemStickyHeader from './work_item_sticky_header.vue';
 import WorkItemAncestors from './work_item_ancestors/work_item_ancestors.vue';
-import WorkItemTitle from './work_item_title.vue';
+import WorkItemTitleWithEdit from './work_item_title_with_edit.vue';
 import WorkItemLoading from './work_item_loading.vue';
-import DesignWidget from './design_management/design_management_widget.vue';
 
 export default {
   i18n,
@@ -56,7 +54,6 @@ export default {
   },
   isLoggedIn: isLoggedIn(),
   components: {
-    DesignWidget,
     GlAlert,
     GlButton,
     GlEmptyState,
@@ -74,7 +71,7 @@ export default {
     WorkItemRelationships,
     WorkItemStickyHeader,
     WorkItemAncestors,
-    WorkItemTitle,
+    WorkItemTitleWithEdit,
     WorkItemLoading,
   },
   mixins: [glFeatureFlagMixin()],
@@ -208,9 +205,6 @@ export default {
     },
     hasDescriptionWidget() {
       return this.isWidgetPresent(WIDGET_TYPE_DESCRIPTION);
-    },
-    hasDesignWidget() {
-      return this.isWidgetPresent(WIDGET_TYPE_DESIGNS);
     },
     workItemNotificationsSubscribed() {
       return Boolean(this.isWidgetPresent(WIDGET_TYPE_NOTIFICATIONS)?.subscribed);
@@ -456,7 +450,7 @@ export default {
             :class="titleClassHeader"
             data-testid="work-item-type"
           >
-            <work-item-title
+            <work-item-title-with-edit
               v-if="workItem.title"
               ref="title"
               :is-editing="editMode"
@@ -527,7 +521,7 @@ export default {
           />
         </div>
         <div>
-          <work-item-title
+          <work-item-title-with-edit
             v-if="workItem.title && parentWorkItem"
             ref="title"
             :is-editing="editMode"
@@ -566,6 +560,7 @@ export default {
           <section>
             <work-item-description
               v-if="hasDescriptionWidget"
+              disable-inline-editing
               :edit-mode="editMode"
               :full-path="fullPath"
               :work-item-id="workItem.id"
@@ -585,7 +580,6 @@ export default {
               @error="updateError = $event"
               @emoji-updated="$emit('work-item-emoji-updated', $event)"
             />
-            <design-widget v-if="!workItemLoading && hasDesignWidget" :work-item-id="workItem.id" />
           </section>
           <aside
             data-testid="work-item-overview-right-sidebar"
