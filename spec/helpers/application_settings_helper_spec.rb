@@ -121,7 +121,7 @@ RSpec.describe ApplicationSettingsHelper do
 
     before do
       helper.instance_variable_set(:@application_setting, application_setting)
-      stub_storage_settings({ 'default': {}, 'storage_1': {}, 'storage_2': {} })
+      stub_storage_settings({ default: {}, storage_1: {}, storage_2: {} })
       stub_application_setting(repository_storages_weighted: { 'default' => 100, 'storage_1' => 50, 'storage_2' => nil })
     end
 
