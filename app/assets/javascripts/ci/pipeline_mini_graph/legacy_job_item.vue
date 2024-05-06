@@ -116,9 +116,6 @@ export default {
         ? this.$options.i18n.runAgainTooltipText
         : title;
     },
-    testid() {
-      return this.hasDetails ? 'job-with-link' : 'job-without-link';
-    },
   },
   errorCaptured(err, _vm, info) {
     reportToSentry('pipelines_job_item', `pipelines_job_item error: ${err}, info: ${info}`);
@@ -132,11 +129,10 @@ export default {
     :class="[
       cssClassJobName,
       {
-        'js-pipeline-graph-job-link gl-text-gray-900 gl-active-text-decoration-none gl-focus-text-decoration-none gl-hover-text-decoration-none': hasDetails,
+        'gl-text-gray-900 gl-active-text-decoration-none gl-focus-text-decoration-none gl-hover-text-decoration-none': hasDetails,
         'js-job-component-tooltip non-details-job-component': !hasDetails,
       },
     ]"
-    :data-testid="testid"
   >
     <template #list-item>
       <div
