@@ -50,7 +50,11 @@ module Projects
     end
 
     def record_onboarding_progress
-      return unless repository.commit_count > 1 || repository.branch_count > 1
+      return if repository.empty?
+
+      return unless repository.commit_count > 1 ||
+        repository.branch_count > 1 ||
+        repository.ls_files(project.default_branch).reject { |file| file == 'README.md' }.any?
 
       Onboarding::ProgressService.new(project.namespace).execute(action: :code_added)
     end
