@@ -342,7 +342,7 @@ To access your **Followers** and **Following** tabs:
 
 ## Integrate your GitLab instance with third-party services
 
-Give third-party services access to your GitLab account.
+Give third-party services access to enhance the GitLab experience.
 
 ### Integrate your GitLab instance with Gitpod
 
@@ -369,6 +369,26 @@ To integrate with Sourcegraph:
 1. Select **Save changes**.
 
 You must be the administrator of the GitLab instance to configure GitLab with Sourcegraph.
+
+### Integrate with Extensions Marketplace
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/151352) in GitLab 17.0 [with a flag](../../administration/feature_flags.md) named `web_ide_extensions_marketplace`. Disabled by default.
+> - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/459028) in GitLab 17.0.
+
+The [Extensions Marketplace](../project/web_ide/index.md#extensions-marketplace) enables users to
+search and manage extensions for the Web IDE.
+
+If the GitLab instance is configured to use a third-party service for the Extensions
+Marketplace, you must enable the marketplace in your user preferences.
+
+To enable the Extensions Marketplace for the Web IDE:
+
+1. On the left sidebar, select your avatar.
+1. Select **Preferences**.
+1. Find the **Integrations** section.
+1. Select the **Enable Extensions Marketplace** checkbox.
+1. Select **I understand** in the Third-Party Extensions Acknowledgement.
+1. Select **Save changes**.
 
 <!-- ## Troubleshooting
 

@@ -71,7 +71,8 @@ module IdeHelper
       'csp-nonce' => content_security_policy_nonce,
       # We will replace these placeholders in the FE
       'ide-remote-path' => ide_remote_path(remote_host: ':remote_host', remote_path: ':remote_path'),
-      'editor-font' => new_ide_fonts.to_json
+      'editor-font' => new_ide_fonts.to_json,
+      'extensions-gallery-settings' => ::Gitlab::WebIde::ExtensionsMarketplace.webide_extensions_gallery_settings(user: current_user).to_json
     }.merge(new_ide_code_suggestions_data).merge(new_ide_oauth_data)
   end
 

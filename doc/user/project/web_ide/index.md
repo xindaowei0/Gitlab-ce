@@ -235,6 +235,45 @@ However, you can use a terminal to install dependencies and compile and debug co
 
 For more information, see [Remote development](../remote_development/index.md).
 
+## Extensions Marketplace
+
+DETAILS:
+**Status**: Beta
+
+WARNING:
+This feature is in [Beta](../../../policy/experiment-beta-support.md#beta) and subject to change without notice.
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/151352) in GitLab 17.0 [with a flag](../../../administration/feature_flags.md) named `web_ide_extensions_marketplace`. Disabled by default.
+> - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/459028) in GitLab 17.0.
+
+FLAG:
+On self-managed GitLab, by default this feature is not available. To enable the feature, an administrator can [enable the feature flag](../../../administration/feature_flags.md) named `web_ide_oauth` **and** `web_ide_extensions_marketplace`. On GitLab.com and GitLab Dedicated, this feature is available.
+
+The Web IDE Extensions Marketplace enables users to download and run VSCode
+extensions that enhance the editing experience.
+
+To search for and install extensions:
+
+1. On the top menu bar, select **View > Extensions**,
+   or press <kbd>Command</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd>.
+1. Enter text to search for an extension (like `vim`).
+1. Select an extension to view information.
+1. To install the extensions, click **Install** in the extension information page.
+
+To uninstall extensions:
+
+1. On the top menu bar, select **View > Extensions**,
+   or press <kbd>Command</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd>.
+1. You should see a list of **Installed** extensions. If not, on the menu
+   in the extensions sidebar, select **Views > Installed** and make sure
+   it is checked.
+1. Click on an extension to view its information.
+1. To uninstall the extension, click **Uninstall** in the extension information page.
+
+The marketplace is preconfigured at the GitLab instance level. For now, this is
+hardcoded to [`https://open-vsx.org/`](https://open-vsx.org/), but this will
+soon be configurable by GitLab administrators (See [this epic](https://gitlab.com/groups/gitlab-org/-/epics/11770)).
+
 ## Related topics
 
 - [GitLab Duo Chat in the Web IDE](../../gitlab_duo_chat.md#use-gitlab-duo-chat-in-the-web-ide)
