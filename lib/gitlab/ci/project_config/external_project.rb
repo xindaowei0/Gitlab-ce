@@ -8,7 +8,7 @@ module Gitlab
           strong_memoize(:content) do
             next unless external_project_path?
 
-            path_file, path_project, ref = extract_location_tokens
+            path_file, path_project, ref = location_tokens
 
             config_location = { 'project' => path_project, 'file' => path_file }
             config_location['ref'] = ref if ref.present?
@@ -25,7 +25,23 @@ module Gitlab
           :external_project_source
         end
 
+        def commit_sha
+          Project.find_by_full_path(path_project)&.repository&.commit(ref)
+        end
+
         private
+
+        def path_file
+          location_tokens.first
+        end
+
+        def path_project
+          location_tokens.second
+        end
+
+        def ref
+          location_tokens.third
+        end
 
         # Example: path/to/.gitlab-ci.yml@another-group/another-project
         def external_project_path?
@@ -33,7 +49,7 @@ module Gitlab
         end
 
         # Example: path/to/.gitlab-ci.yml@another-group/another-project:refname
-        def extract_location_tokens
+        def location_tokens
           path_file, path_project = ci_config_path.split('@', 2)
 
           if path_project.include? ":"
@@ -43,6 +59,7 @@ module Gitlab
             [path_file, path_project]
           end
         end
+        strong_memoize_attr :location_tokens
       end
     end
   end

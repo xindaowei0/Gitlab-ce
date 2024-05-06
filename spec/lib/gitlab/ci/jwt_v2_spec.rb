@@ -12,7 +12,9 @@ RSpec.describe Gitlab::Ci::JwtV2, feature_category: :secrets_management do
     )
   end
 
-  let(:pipeline) { build_stubbed(:ci_pipeline, ref: 'auto-deploy-2020-03-19') }
+  let(:ci_config_project) { nil }
+
+  let(:pipeline) { build_stubbed(:ci_pipeline, ref: 'auto-deploy-2020-03-19', project: project) }
   let(:runner) { build_stubbed(:ci_runner) }
   let(:aud) { described_class::DEFAULT_AUD }
   let(:target_audience) { nil }
@@ -27,7 +29,9 @@ RSpec.describe Gitlab::Ci::JwtV2, feature_category: :secrets_management do
     )
   end
 
-  subject(:ci_job_jwt_v2) { described_class.new(build, ttl: 30, aud: aud, target_audience: target_audience) }
+  subject(:ci_job_jwt_v2) do
+    described_class.new(build, ttl: 30, aud: aud, target_audience: target_audience)
+  end
 
   it { is_expected.to be_a Gitlab::Ci::Jwt }
 
@@ -74,24 +78,7 @@ RSpec.describe Gitlab::Ci::JwtV2, feature_category: :secrets_management do
       end
     end
 
-    describe 'custom claims' do
-      let(:project_config) do
-        instance_double(
-          Gitlab::Ci::ProjectConfig,
-          url: 'gitlab.com/gitlab-org/gitlab//.gitlab-ci.yml',
-          source: :repository_source
-        )
-      end
-
-      before do
-        allow(Gitlab::Ci::ProjectConfig).to receive(:new).with(
-          project: project,
-          sha: pipeline.sha,
-          pipeline_source: pipeline.source.to_sym,
-          pipeline_source_bridge: pipeline.source_bridge
-        ).and_return(project_config)
-      end
-
+    shared_examples 'builds the token successfully' do
       describe 'runner_id' do
         it 'is the ID of the runner executing the job' do
           expect(payload[:runner_id]).to eq(runner.id)
@@ -176,6 +163,38 @@ RSpec.describe Gitlab::Ci::JwtV2, feature_category: :secrets_management do
           it 'is a string representation of the project visibility_level' do
             expect(payload[:project_visibility]).to eq(visibility_level_string)
           end
+        end
+      end
+
+      describe 'custom claims' do
+        let(:project_config) do
+          instance_double(
+            Gitlab::Ci::ProjectConfig,
+            url: "#{ci_config_project.full_path}//.gitlab-ci.yml",
+            source: :repository_source
+          )
+        end
+
+        before do
+          allow(Gitlab::Ci::ProjectConfig).to receive(:new).with(
+            project: project,
+            sha: pipeline.sha,
+            pipeline_source: pipeline.source.to_sym,
+            pipeline_source_bridge: pipeline.source_bridge
+          ).and_return(project_config)
+        end
+
+        context 'with config in the same project' do
+          let(:ci_config_project) { project }
+
+          it_behaves_like 'builds the token successfully'
+        end
+
+        context 'with config in a different non-external project' do
+          let(:other_project) { build_stubbed(:project, namespace: namespace) }
+          let(:ci_config_project) { other_project }
+
+          it_behaves_like 'builds the token successfully'
         end
       end
     end

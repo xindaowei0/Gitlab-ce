@@ -24,7 +24,8 @@ For details on the mapping between GitLab OIDC claims and Fulcio certificate ext
 Prerequisites:
 
 - You must be using GitLab.com.
-- Your project's CI/CD configuration must be located in the project.
+- From GitLab 16.11, the project's CI/CD configuration can be in a different project repository, which must be located in the same GitLab instance.
+  - In GitLab 16.10 and earlier, the configuration must be located in the same repository.
 
 ## Sign or verify container images and build artifacts by using Cosign
 
