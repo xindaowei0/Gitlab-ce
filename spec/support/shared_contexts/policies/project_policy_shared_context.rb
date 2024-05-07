@@ -71,6 +71,7 @@ RSpec.shared_context 'ProjectPolicy context' do
       admin_wiki create_deploy_token destroy_deploy_token
       push_to_delete_protected_branch read_deploy_token update_snippet
       destroy_upload admin_member_access_request rename_project
+      create_protected_branch admin_protected_branch
     ]
   end
 
