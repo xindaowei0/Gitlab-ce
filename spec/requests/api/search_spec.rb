@@ -19,14 +19,6 @@ RSpec.describe API::Search, :clean_gitlab_redis_rate_limiting, feature_category:
     it { expect(json_response.size).to eq(size) }
   end
 
-  shared_examples 'ping counters' do |scope:, search: ''|
-    it 'increases usage ping searches counter' do
-      expect(Gitlab::UsageDataCounters::SearchCounter).to receive(:count).with(:all_searches)
-
-      get api(endpoint, user), params: { scope: scope, search: search }
-    end
-  end
-
   shared_examples 'apdex recorded' do |scope:, level:, search: ''|
     it 'increments the custom search sli apdex' do
       expect(Gitlab::Metrics::GlobalSearchSlis).to receive(:record_apdex).with(
@@ -190,6 +182,30 @@ RSpec.describe API::Search, :clean_gitlab_redis_rate_limiting, feature_category:
     end
 
     context 'with correct params' do
+      it_behaves_like 'internal event tracking' do
+        let(:event) { 'perform_search' }
+        let(:category) { described_class.to_s }
+        let(:project) { nil }
+        let(:namespace) { nil }
+
+        subject(:tracked_event) do
+          get api(endpoint, user), params: { search: search }
+        end
+      end
+
+      context 'for navbar search' do
+        it_behaves_like 'internal event tracking' do
+          let(:event) { 'perform_navbar_search' }
+          let(:category) { described_class.to_s }
+          let(:project) { nil }
+          let(:namespace) { nil }
+
+          subject(:tracked_event) do
+            get api(endpoint, user), params: { search: search, nav_source: navbar }
+          end
+        end
+      end
+
       context 'for projects scope' do
         before do
           get api(endpoint, user), params: { scope: 'projects', search: 'awesome' }
@@ -198,8 +214,6 @@ RSpec.describe API::Search, :clean_gitlab_redis_rate_limiting, feature_category:
         it_behaves_like 'response is correct', schema: 'public_api/v4/projects'
 
         it_behaves_like 'pagination', scope: :projects
-
-        it_behaves_like 'ping counters', scope: :projects
 
         it_behaves_like 'apdex recorded', scope: 'projects', level: 'global'
       end
@@ -213,8 +227,6 @@ RSpec.describe API::Search, :clean_gitlab_redis_rate_limiting, feature_category:
           end
 
           it_behaves_like 'response is correct', schema: 'public_api/v4/issues'
-
-          it_behaves_like 'ping counters', scope: :issues
 
           it_behaves_like 'apdex recorded', scope: 'issues', level: 'global'
 
@@ -278,8 +290,6 @@ RSpec.describe API::Search, :clean_gitlab_redis_rate_limiting, feature_category:
 
           it_behaves_like 'response is correct', schema: 'public_api/v4/merge_requests'
 
-          it_behaves_like 'ping counters', scope: :merge_requests
-
           it_behaves_like 'apdex recorded', scope: 'merge_requests', level: 'global'
 
           it_behaves_like 'merge_requests orderable by created_at'
@@ -325,8 +335,6 @@ RSpec.describe API::Search, :clean_gitlab_redis_rate_limiting, feature_category:
 
           it_behaves_like 'response is correct', schema: 'public_api/v4/milestones'
 
-          it_behaves_like 'ping counters', scope: :milestones
-
           it_behaves_like 'apdex recorded', scope: 'milestones', level: 'global'
 
           describe 'pagination' do
@@ -365,8 +373,6 @@ RSpec.describe API::Search, :clean_gitlab_redis_rate_limiting, feature_category:
 
         it_behaves_like 'pagination', scope: :users
 
-        it_behaves_like 'ping counters', scope: :users
-
         it_behaves_like 'apdex recorded', scope: 'users', level: 'global'
       end
 
@@ -378,8 +384,6 @@ RSpec.describe API::Search, :clean_gitlab_redis_rate_limiting, feature_category:
         end
 
         it_behaves_like 'response is correct', schema: 'public_api/v4/snippets'
-
-        it_behaves_like 'ping counters', scope: :snippet_titles
 
         it_behaves_like 'apdex recorded', scope: 'snippet_titles', level: 'global'
 
@@ -545,8 +549,6 @@ RSpec.describe API::Search, :clean_gitlab_redis_rate_limiting, feature_category:
 
         it_behaves_like 'pagination', scope: :projects
 
-        it_behaves_like 'ping counters', scope: :projects
-
         it_behaves_like 'apdex recorded', scope: 'projects', level: 'group'
       end
 
@@ -558,8 +560,6 @@ RSpec.describe API::Search, :clean_gitlab_redis_rate_limiting, feature_category:
         end
 
         it_behaves_like 'response is correct', schema: 'public_api/v4/issues'
-
-        it_behaves_like 'ping counters', scope: :issues
 
         it_behaves_like 'apdex recorded', scope: 'issues', level: 'group'
 
@@ -583,8 +583,6 @@ RSpec.describe API::Search, :clean_gitlab_redis_rate_limiting, feature_category:
 
         it_behaves_like 'response is correct', schema: 'public_api/v4/merge_requests'
 
-        it_behaves_like 'ping counters', scope: :merge_requests
-
         it_behaves_like 'apdex recorded', scope: 'merge_requests', level: 'group'
 
         it_behaves_like 'merge_requests orderable by created_at'
@@ -606,8 +604,6 @@ RSpec.describe API::Search, :clean_gitlab_redis_rate_limiting, feature_category:
         end
 
         it_behaves_like 'response is correct', schema: 'public_api/v4/milestones'
-
-        it_behaves_like 'ping counters', scope: :milestones
 
         it_behaves_like 'apdex recorded', scope: 'milestones', level: 'group'
 
@@ -641,8 +637,6 @@ RSpec.describe API::Search, :clean_gitlab_redis_rate_limiting, feature_category:
         end
 
         it_behaves_like 'response is correct', schema: 'public_api/v4/user/basics'
-
-        it_behaves_like 'ping counters', scope: :users
 
         it_behaves_like 'apdex recorded', scope: 'users', level: 'group'
 
@@ -756,8 +750,6 @@ RSpec.describe API::Search, :clean_gitlab_redis_rate_limiting, feature_category:
 
         it_behaves_like 'response is correct', schema: 'public_api/v4/issues'
 
-        it_behaves_like 'ping counters', scope: :issues
-
         it_behaves_like 'issues orderable by created_at'
 
         it_behaves_like 'apdex recorded', scope: 'issues', level: 'project'
@@ -790,8 +782,6 @@ RSpec.describe API::Search, :clean_gitlab_redis_rate_limiting, feature_category:
 
         it_behaves_like 'response is correct', schema: 'public_api/v4/merge_requests'
 
-        it_behaves_like 'ping counters', scope: :merge_requests
-
         it_behaves_like 'merge_requests orderable by created_at'
 
         it_behaves_like 'apdex recorded', scope: 'merge_requests', level: 'project'
@@ -816,8 +806,6 @@ RSpec.describe API::Search, :clean_gitlab_redis_rate_limiting, feature_category:
           end
 
           it_behaves_like 'response is correct', schema: 'public_api/v4/milestones'
-
-          it_behaves_like 'ping counters', scope: :milestones
 
           it_behaves_like 'apdex recorded', scope: 'milestones', level: 'project'
 
@@ -856,8 +844,6 @@ RSpec.describe API::Search, :clean_gitlab_redis_rate_limiting, feature_category:
 
         it_behaves_like 'response is correct', schema: 'public_api/v4/user/basics'
 
-        it_behaves_like 'ping counters', scope: :users
-
         it_behaves_like 'apdex recorded', scope: 'users', level: 'project'
 
         describe 'pagination' do
@@ -877,8 +863,6 @@ RSpec.describe API::Search, :clean_gitlab_redis_rate_limiting, feature_category:
         end
 
         it_behaves_like 'response is correct', schema: 'public_api/v4/notes'
-
-        it_behaves_like 'ping counters', scope: :notes
 
         it_behaves_like 'apdex recorded', scope: 'notes', level: 'project'
 
@@ -903,8 +887,6 @@ RSpec.describe API::Search, :clean_gitlab_redis_rate_limiting, feature_category:
 
         it_behaves_like 'response is correct', schema: 'public_api/v4/wiki_blobs'
 
-        it_behaves_like 'ping counters', scope: :wiki_blobs
-
         it_behaves_like 'apdex recorded', scope: 'wiki_blobs', level: 'project'
 
         describe 'pagination' do
@@ -926,8 +908,6 @@ RSpec.describe API::Search, :clean_gitlab_redis_rate_limiting, feature_category:
         it_behaves_like 'response is correct', schema: 'public_api/v4/commits_details'
 
         it_behaves_like 'pagination', scope: :commits, search: 'merge'
-
-        it_behaves_like 'ping counters', scope: :commits
 
         it_behaves_like 'apdex recorded', scope: 'commits', level: 'project'
 
@@ -1042,8 +1022,6 @@ RSpec.describe API::Search, :clean_gitlab_redis_rate_limiting, feature_category:
         it_behaves_like 'response is correct', schema: 'public_api/v4/blobs', size: 2
 
         it_behaves_like 'pagination', scope: :blobs, search: 'monitors'
-
-        it_behaves_like 'ping counters', scope: :blobs
 
         it_behaves_like 'apdex recorded', scope: 'blobs', level: 'project'
 

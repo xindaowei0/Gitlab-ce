@@ -20,3 +20,5 @@
 '{event_counters}_delete_wiki_page': USAGE_WIKI_PAGES_DELETE
 '{event_counters}_update_wiki_page': USAGE_WIKI_PAGES_UPDATE
 '{event_counters}_view_wiki_page': USAGE_WIKI_PAGES_VIEW
+'{event_counters}_perform_search': ALL_SEARCHES_COUNT
+'{event_counters}_perform_navbar_search': NAVBAR_SEARCHES_COUNT
