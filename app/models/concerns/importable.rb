@@ -8,4 +8,6 @@ module Importable
 
   attr_accessor :imported
   alias_method :imported?, :imported
+
+  attr_accessor :user_contributions
 end

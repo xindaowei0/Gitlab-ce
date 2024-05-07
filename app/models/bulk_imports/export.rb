@@ -22,6 +22,14 @@ module BulkImports
 
     validate :portable_relation?
 
+    scope :by_portable, ->(portable) do
+      portable_id_column = portable.is_a?(Group) ? :group_id : :project_id
+      where(portable_id_column => portable.id)
+    end
+
+    scope :by_relation_and_portable, ->(relation, portable) { by_portable(portable).where(relation: relation) }
+    scope :by_status_and_portable, ->(status, portable) { by_portable(portable).where(status: status) }
+
     state_machine :status, initial: :started do
       state :started, value: STARTED
       state :finished, value: FINISHED

@@ -37,6 +37,8 @@ module BulkImports
       if Gitlab::Utils.to_boolean(batched) && config.batchable_relation?(relation)
         log_extra_metadata_on_done(:batched, true)
         BatchedRelationExportService.new(user, portable, relation, jid).execute
+      elsif Feature.enabled?(:improved_user_mapping, portable) && config.user_contributions_relation?(relation)
+        UserContributionsExportWorker.perform_async(portable_id, portable_class, user_id)
       else
         log_extra_metadata_on_done(:batched, false)
         RelationExportService.new(user, portable, relation, jid).execute

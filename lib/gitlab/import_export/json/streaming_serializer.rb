@@ -176,6 +176,8 @@ module Gitlab
               items << exportable_json_record(record, options, key)
 
               increment_exported_objects_counter
+
+              after_read_callback(record)
             end
           end
 
@@ -186,6 +188,8 @@ module Gitlab
           log_relation_export(key)
 
           json = exportable_json_record(record, options, key)
+
+          after_read_callback(record)
 
           json_writer.write_relation(@exportable_path, key, json)
 
@@ -252,6 +256,7 @@ module Gitlab
         end
 
         def after_read_callback(record)
+          cache_user_references(record) if Feature.enabled?(:improved_user_mapping, exportable)
           remove_cached_external_diff(record)
         end
 
@@ -259,6 +264,18 @@ module Gitlab
           return unless record.is_a?(MergeRequest)
 
           record.merge_request_diff&.remove_cached_external_diff
+        end
+
+        def cache_user_references(record)
+          return if !record || record.is_a?(User)
+
+          user_references = record.attribute_names & Base::RelationFactory::USER_REFERENCES
+          return if user_references.empty?
+
+          user_contributions_export_mapper = BulkImports::UserContributionsExportMapper.new(exportable)
+
+          user_ids = user_references.filter_map { |reference| record.try(reference) }
+          user_contributions_export_mapper.cache_user_contribution_ids(user_ids) if user_ids.present?
         end
 
         def log_base_data

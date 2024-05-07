@@ -61,6 +61,30 @@ RSpec.describe BulkImports::RelationExportWorker, feature_category: :importers d
       context 'when export is not batched' do
         include_examples 'export service', BulkImports::RelationExportService
       end
+
+      context 'when export is user_contributions' do
+        let(:relation) { 'user_contributions' }
+
+        context 'and :improved_user_mapping feature flag is enabled' do
+          it 'enqueues the UserContributionsExportWorker' do
+            expect(BulkImports::UserContributionsExportWorker).to receive(:perform_async).with(
+              group.id, group.class.name, user.id
+            ).twice
+
+            perform_multiple(job_args)
+          end
+        end
+
+        context 'and :improved_user_mapping feature flag is disabled' do
+          it 'does not enqueue the UserContributionsExportWorker' do
+            stub_feature_flags(improved_user_mapping: false)
+
+            expect(BulkImports::UserContributionsExportWorker).not_to receive(:perform_async)
+
+            perform_multiple(job_args)
+          end
+        end
+      end
     end
   end
 

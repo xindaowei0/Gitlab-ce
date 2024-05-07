@@ -48,6 +48,46 @@ RSpec.describe BulkImports::Export, type: :model, feature_category: :importers d
     end
   end
 
+  describe 'scopes' do
+    let_it_be(:project_1) { create(:project) }
+    let_it_be(:project_2) { create(:project) }
+    let_it_be(:group) { create(:group) }
+
+    describe '.by_portable' do
+      let(:export_1) { create(:bulk_import_export, project: project_1) }
+      let(:export_2) { create(:bulk_import_export, project: project_2) }
+      let(:export_3) { create(:bulk_import_export, group: group) }
+
+      it 'returns exports for the portable' do
+        allow(group).to receive(:id).and_return(project_1.id)
+
+        expect(described_class.by_portable(project_1)).to contain_exactly(export_1)
+      end
+    end
+
+    describe '.by_relation_and_portable' do
+      let(:export_1) { create(:bulk_import_export, project: project_1, relation: 'labels') }
+      let(:export_2) { create(:bulk_import_export, project: project_1, relation: 'user_contributions') }
+      let(:export_3) { create(:bulk_import_export, project: project_2, relation: 'labels') }
+      let(:export_4) { create(:bulk_import_export, project: project_2, relation: 'user_contributions') }
+
+      it 'returns bulk_import_exports for the given relation' do
+        expect(described_class.by_relation_and_portable('labels', project_1)).to contain_exactly(export_1)
+      end
+    end
+
+    describe '.by_status_and_portable' do
+      let(:export_1) { create(:bulk_import_export, :finished, project: project_1, relation: 'labels') }
+      let(:export_2) { create(:bulk_import_export, :started, project: project_1, relation: 'user_contributions') }
+      let(:export_3) { create(:bulk_import_export, :finished, project: project_2, relation: 'labels') }
+      let(:export_4) { create(:bulk_import_export, :started, project: project_2, relation: 'user_contributions') }
+
+      it 'returns bulk_import_exports for the given relation' do
+        expect(described_class.by_status_and_portable(0, project_1)).to contain_exactly(export_2)
+      end
+    end
+  end
+
   describe '#portable' do
     context 'when associated with project' do
       it 'returns project' do

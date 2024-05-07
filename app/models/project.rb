@@ -46,6 +46,7 @@ class Project < ApplicationRecord
   include IgnorableColumns
   include CrossDatabaseIgnoredTables
   include UseSqlFunctionForPrimaryKeyLookups
+  include Importable
 
   ignore_column :emails_disabled, remove_with: '16.3', remove_after: '2023-08-22'
 
@@ -2915,7 +2916,7 @@ class Project < ApplicationRecord
 
   def default_branch_protected?
     if Feature.enabled?(:default_branch_protection_defaults, self)
-      branch_protection = Gitlab::Access::DefaultBranchProtection.new(self)
+      branch_protection = Gitlab::Access::DefaultBranchProtection.new(self.namespace.default_branch_protection_settings)
 
       return !branch_protection.developer_can_push?
     end
@@ -2927,7 +2928,7 @@ class Project < ApplicationRecord
 
   def initial_push_to_default_branch_allowed_for_developer?
     if Feature.enabled?(:default_branch_protection_defaults, self)
-      branch_protection = Gitlab::Access::DefaultBranchProtection.new(self)
+      branch_protection = Gitlab::Access::DefaultBranchProtection.new(self.namespace.default_branch_protection_settings)
 
       return branch_protection.developer_can_push? || branch_protection.developer_can_initial_push?
     end
