@@ -64,6 +64,9 @@ You can sort epics in the Roadmap view by:
 
 - Start date
 - Due date
+- Title
+- Created date
+- Last updated date
 
 Each option contains a button that toggles the sort order between **ascending**
 and **descending**. The sort option and order persist when browsing Epics, including
