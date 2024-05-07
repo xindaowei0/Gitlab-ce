@@ -834,6 +834,15 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
         end
       end
 
+      context 'when the job is a bridge' do
+        let_it_be(:job) { create(:ci_bridge, :canceled, pipeline: pipeline, downstream: project) }
+
+        it 'retries the bridge' do
+          expect(response).to have_gitlab_http_status(:created)
+          expect(json_response['status']).to eq('pending')
+        end
+      end
+
       context 'when a build is not retryable' do
         let(:job) { create(:ci_build, :created, pipeline: pipeline) }
 
