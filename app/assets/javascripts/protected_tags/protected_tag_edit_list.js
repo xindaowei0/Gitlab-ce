@@ -11,7 +11,7 @@ export default class ProtectedTagEditList {
   initEditForm() {
     document
       .querySelector('.protected-tags-list')
-      .querySelectorAll('.js-protected-tag-edit-form')
+      ?.querySelectorAll('.js-protected-tag-edit-form')
       ?.forEach((el) => {
         const accessDropdownEl = el.querySelector('.js-allowed-to-create');
         this.initAccessDropdown(accessDropdownEl, {

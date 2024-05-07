@@ -10,9 +10,11 @@ export default class ProtectedTagCreate {
   constructor({ hasLicense }) {
     this.hasLicense = hasLicense;
     this.$form = $('.js-new-protected-tag');
-    this.buildDropdowns();
-    this.bindEvents();
-    this.selectedItems = [];
+    if (this.$form.length) {
+      this.buildDropdowns();
+      this.bindEvents();
+      this.selectedItems = [];
+    }
   }
 
   bindEvents() {

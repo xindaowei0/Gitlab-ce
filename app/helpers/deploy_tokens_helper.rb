@@ -24,3 +24,5 @@ module DeployTokensHelper
     }
   end
 end
+
+DeployTokensHelper.prepend_mod
