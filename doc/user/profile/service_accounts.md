@@ -62,6 +62,7 @@ Prerequisites:
 
 1. Make this service account a group or project member by [manually adding the service account user to the group or project](#add-a-service-account-to-subgroup-or-project).
 1. Use the returned personal access token value to authenticate as the service account user.
+1. [Delete service account user](../../api/users.md#user-deletion)
 
 ### Self-managed GitLab
 
@@ -86,6 +87,7 @@ Prerequisites:
 1. Make this service account a group or project member by
    [manually adding the service account user to the group or project](#add-a-service-account-to-subgroup-or-project).
 1. Use the returned personal access token value to authenticate as the service account user.
+1. [Delete service account user](../../api/users.md#user-deletion)
 
 ## Add a service account to subgroup or project
 
