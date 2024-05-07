@@ -18,7 +18,7 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  inject: ['blobHash'],
+  inject: ['blobHash', 'canDownloadCode'],
   props: {
     rawPath: {
       type: String,
@@ -123,11 +123,12 @@ export default {
       variant="default"
     />
     <gl-button
-      v-if="!isEmpty"
+      v-if="!isEmpty && canDownloadCode"
       v-gl-tooltip.hover
       :aria-label="$options.BTN_DOWNLOAD_TITLE"
       :title="$options.BTN_DOWNLOAD_TITLE"
       :href="downloadUrl"
+      data-testid="download-button"
       target="_blank"
       icon="download"
       category="primary"
