@@ -13450,7 +13450,7 @@ ALTER SEQUENCE pages_domain_acme_orders_id_seq OWNED BY pages_domain_acme_orders
 
 CREATE TABLE pages_domains (
     id integer NOT NULL,
-    project_id integer,
+    project_id integer NOT NULL,
     certificate text,
     encrypted_key text,
     encrypted_key_iv character varying,
