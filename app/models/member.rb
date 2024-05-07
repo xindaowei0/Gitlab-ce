@@ -310,6 +310,10 @@ class Member < ApplicationRecord
     refresh_member_authorized_projects
   end
 
+  after_commit on: [:create], unless: :importing? do
+    auto_assign_duo_pro_seat
+  end
+
   attribute :notification_level, default: -> { NotificationSetting.levels[:global] }
   # Only false when the current user is a member of the shared group or project but not of the invited private group
   # so the current user can't see the source of the membership.
@@ -398,9 +402,10 @@ class Member < ApplicationRecord
       pluck(:user_id)
     end
 
-    def with_group_group_sharing_access
+    def with_group_group_sharing_access(shared_groups)
       joins("LEFT OUTER JOIN group_group_links ON members.source_id = group_group_links.shared_with_group_id")
         .select(member_columns_with_group_sharing_access)
+        .where(group_group_links: { shared_group_id: shared_groups })
     end
 
     def member_columns_with_group_sharing_access
@@ -728,6 +733,23 @@ class Member < ApplicationRecord
 
     Organizations::OrganizationUser.create_organization_record_for(user_id, source.organization_id)
   end
+
+  # rubocop: disable CodeReuse/ServiceClass -- race conditions may occur if moved to the creator service
+  # The called service schedules a job using Sidekiq and as such **must not** be called
+  # in a transaction (using the creator service). Doing so can lead to
+  # race conditions when the worker runs before the transaction is committed
+  def auto_assign_duo_pro_seat
+    root_namespace = source.root_ancestor
+    return unless root_namespace.group_namespace?
+
+    return unless root_namespace.enable_auto_assign_gitlab_duo_pro_seats?
+
+    add_on_purchase = root_namespace.subscription_add_on_purchases.for_gitlab_duo_pro.active.last
+    return unless add_on_purchase
+
+    ::GitlabSubscriptions::UserAddOnAssignments::Saas::CreateService.new(add_on_purchase: add_on_purchase, user: user).execute
+  end
+  # rubocop: enable CodeReuse/ServiceClass
 end
 
 Member.prepend_mod_with('Member')

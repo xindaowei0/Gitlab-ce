@@ -49,6 +49,16 @@ After you purchase GitLab Duo Pro, you can assign seats to billable users to gra
 
 To use Code Suggestions in any project or group, a user must be assigned a seat in at least one top-level group.
 
+#### Enable automated assignment of new users
+
+You can enable automatic assignment of GitLab Duo Pro seats for new users. When this feature is enabled, any member added to a top-level group, subgroup, or project will be automatically allocated a GitLab Duo Pro seat if one is available. You can manage this feature through group settings.
+
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Settings > General**.
+1. Expand the section labeled **Permissions and group features**.
+1. Locate **Auto Assign GitLab Duo Pro Seats**.
+1. Toggle the **Enable Auto Assign GitLab Duo Pro Seats** checkbox to enable or disable this feature.
+
 ### For self-managed
 
 Prerequisites:
@@ -69,7 +79,7 @@ Prerequisites:
 For self-managed instances, to enable GitLab Duo features,
 You must [enable network connectivity](../user/ai_features_enable.md#enable-gitlab-duo-on-self-managed-instances).
 
-## Assign and remove seats in bulk
+## Assign and remove GitLab Duo Pro seats in bulk
 
 You can assign or remove seats in bulk for multiple users.
 
