@@ -29,6 +29,18 @@ module Gitlab
         end
       end
 
+      scope :with_parent_tables, ->(parent_tables) do
+        where(parent_identifier: [parent_tables]).order(:name)
+      end
+
+      scope :by_list_condition, ->(condition) do
+        where('condition LIKE ?', "FOR VALUES IN (%#{connection.quote(condition)}%)") # rubocop:disable GitlabSecurity/SqlInjection -- Internal scope
+      end
+
+      scope :above_threshold, ->(threshold) do
+        where('pg_table_size(identifier) > ?', threshold)
+      end
+
       def self.partition_exists?(table_name)
         where("identifier = concat(current_schema(), '.', ?)", table_name).exists?
       end
