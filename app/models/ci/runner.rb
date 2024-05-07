@@ -90,8 +90,6 @@ module Ci
     has_one :owner_runner_namespace, -> { order(:id) }, class_name: 'Ci::RunnerNamespace'
 
     has_one :last_build, -> { order('id DESC') }, class_name: 'Ci::Build'
-
-    # TODO: Remove in 17.1 after hide_duplicate_runner_manager_fields_in_runner is removed
     has_one :runner_version, primary_key: :version, foreign_key: :version, class_name: 'Ci::RunnerVersion'
 
     belongs_to :creator, class_name: 'User', optional: true
@@ -128,17 +126,17 @@ module Ci
     scope :deprecated_shared, -> { instance_type }
     scope :deprecated_specific, -> { project_type.or(group_type) }
 
-    scope :belonging_to_project, ->(project_id) {
+    scope :belonging_to_project, -> (project_id) {
       joins(:runner_projects).where(ci_runner_projects: { project_id: project_id })
     }
 
-    scope :belonging_to_group, ->(group_id) {
+    scope :belonging_to_group, -> (group_id) {
       joins(:runner_namespaces).where(ci_runner_namespaces: { namespace_id: group_id })
     }
 
-    scope :with_creator_id, ->(value) { where(creator_id: value) }
+    scope :with_creator_id, -> (value) { where(creator_id: value) }
 
-    scope :belonging_to_group_or_project_descendants, ->(group_id) {
+    scope :belonging_to_group_or_project_descendants, -> (group_id) {
       group_ids = Ci::NamespaceMirror.by_group_and_descendants(group_id).select(:namespace_id)
       project_ids = Ci::ProjectMirror.by_namespace_id(group_ids).select(:project_id)
 
@@ -151,13 +149,13 @@ module Ci
       )
     }
 
-    scope :belonging_to_group_and_ancestors, ->(group_id) {
+    scope :belonging_to_group_and_ancestors, -> (group_id) {
       group_self_and_ancestors_ids = ::Group.find_by(id: group_id)&.self_and_ancestor_ids
 
       belonging_to_group(group_self_and_ancestors_ids)
     }
 
-    scope :belonging_to_parent_groups_of_project, ->(project_id) {
+    scope :belonging_to_parent_groups_of_project, -> (project_id) {
       raise ArgumentError, "only 1 project_id allowed for performance reasons" unless project_id.is_a?(Integer)
 
       project_groups = ::Group.joins(:projects).where(projects: { id: project_id })
@@ -165,7 +163,7 @@ module Ci
       belonging_to_group(project_groups.self_and_ancestors.pluck(:id))
     }
 
-    scope :owned_or_instance_wide, ->(project_id) do
+    scope :owned_or_instance_wide, -> (project_id) do
       project = project_id.respond_to?(:shared_runners) ? project_id : Project.find(project_id)
 
       from_union(
@@ -178,7 +176,7 @@ module Ci
       )
     end
 
-    scope :group_or_instance_wide, ->(group) do
+    scope :group_or_instance_wide, -> (group) do
       from_union(
         [
           belonging_to_group_and_ancestors(group.id),
@@ -188,7 +186,7 @@ module Ci
       )
     end
 
-    scope :usable_from_scope, ->(group) do
+    scope :usable_from_scope, -> (group) do
       from_union(
         [
           belonging_to_group(group.ancestor_ids),
@@ -243,25 +241,7 @@ module Ci
 
     after_destroy :cleanup_runner_queue
 
-    # NOTE: Remove in 17.1 only leaving :contacted_at once hide_duplicate_runner_manager_fields_in_runner is removed
-    def self.deprecated_cached_attr_reader(*attributes)
-      attributes.each do |attribute|
-        define_method(attribute) do
-          unless self.has_attribute?(attribute)
-            raise ArgumentError,
-              "`deprecated_cached_attr_reader` requires the #{self.class.name}\##{attribute} attribute to have a database column"
-          end
-
-          return if Feature.enabled?(:hide_duplicate_runner_manager_fields_in_runner)
-
-          cached_attribute(attribute) || read_attribute(attribute)
-        end
-      end
-    end
-
-    deprecated_cached_attr_reader :version, :revision, :platform, :architecture, :ip_address, :executor_type
-
-    cached_attr_reader :contacted_at
+    cached_attr_reader :version, :revision, :platform, :architecture, :ip_address, :contacted_at, :executor_type
 
     chronic_duration_attr :maximum_timeout_human_readable, :maximum_timeout,
       error_message: 'Maximum job timeout has a value which could not be accepted'
@@ -273,7 +253,6 @@ module Ci
       allow_nil: false,
       numericality: { greater_than_or_equal_to: 0.0, message: 'needs to be non-negative' }
 
-    # TODO: Remove in 17.1. See https://gitlab.com/gitlab-org/gitlab/-/issues/415185
     validates :config, json_schema: { filename: 'ci_runner_config' }
 
     validates :maintenance_note, length: { maximum: 1024 }
@@ -479,47 +458,37 @@ module Ci
       # database after heartbeat write happens.
       #
       ::Gitlab::Database::LoadBalancing::Session.without_sticky_writes do
-        if Feature.enabled?(:hide_duplicate_runner_manager_fields_in_runner)
-          values = {}
-        else
-          values = values&.slice(:version, :revision, :platform, :architecture, :ip_address, :config, :executor) || {}
-
-          if values.include?(:executor)
-            values[:executor_type] = Ci::RunnerManager::EXECUTOR_NAME_TO_TYPES.fetch(values.delete(:executor), :unknown)
-          end
-
-          new_version = values[:version]
-          schedule_runner_version_update(new_version) if new_version && new_version != version
-        end
+        values = values&.slice(:version, :revision, :platform, :architecture, :ip_address, :config, :executor) || {}
 
         if update_contacted_at
           values.merge!(contacted_at: Time.current, creation_state: :finished)
         end
 
+        if values.include?(:executor)
+          values[:executor_type] = EXECUTOR_NAME_TO_TYPES.fetch(values.delete(:executor), :unknown)
+        end
+
+        new_version = values[:version]
+        schedule_runner_version_update(new_version) if new_version && new_version != version
+
         merge_cache_attributes(values)
 
         # We save data without validation, it will always change due to `contacted_at`
-        update_columns(values) if values.any? && persist_cached_data?
+        update_columns(values) if persist_cached_data?
       end
     end
 
     def clear_heartbeat
-      cleared_attributes =
-        if Feature.enabled?(:hide_duplicate_runner_manager_fields_in_runner)
-          { contacted_at: nil }
-        else
-          {
-            version: nil,
-            revision: nil,
-            platform: nil,
-            architecture: nil,
-            ip_address: nil,
-            executor_type: nil,
-            config: {},
-            contacted_at: nil
-          }
-        end
-
+      cleared_attributes = {
+        version: nil,
+        revision: nil,
+        platform: nil,
+        architecture: nil,
+        ip_address: nil,
+        executor_type: nil,
+        config: {},
+        contacted_at: nil
+      }
       merge_cache_attributes(cleared_attributes)
       update_columns(cleared_attributes)
     end
@@ -572,6 +541,25 @@ module Ci
     scope :with_upgrade_status, ->(upgrade_status) do
       joins(:runner_managers).merge(RunnerManager.with_upgrade_status(upgrade_status))
     end
+
+    EXECUTOR_NAME_TO_TYPES = {
+      'unknown' => :unknown,
+      'custom' => :custom,
+      'shell' => :shell,
+      'docker' => :docker,
+      'docker-windows' => :docker_windows,
+      'docker-ssh' => :docker_ssh,
+      'ssh' => :ssh,
+      'parallels' => :parallels,
+      'virtualbox' => :virtualbox,
+      'docker+machine' => :docker_machine,
+      'docker-ssh+machine' => :docker_ssh_machine,
+      'kubernetes' => :kubernetes,
+      'docker-autoscaler' => :docker_autoscaler,
+      'instance' => :instance
+    }.freeze
+
+    EXECUTOR_TYPE_TO_NAMES = EXECUTOR_NAME_TO_TYPES.invert.freeze
 
     def compute_token_expiration_instance
       return unless expiration_interval = Gitlab::CurrentSettings.runner_token_expiration_interval
@@ -644,7 +632,6 @@ module Ci
     # For now, heartbeats with version updates might result in two Sidekiq jobs being queued if a runner has a system_id
     # This is not a problem since the jobs are deduplicated on the version
     def schedule_runner_version_update(new_version)
-      return if Feature.enabled?(:hide_duplicate_runner_manager_fields_in_runner)
       return unless new_version && Gitlab::Ci::RunnerReleases.instance.enabled?
 
       Ci::Runners::ProcessRunnerVersionUpdateWorker.perform_async(new_version)

@@ -491,52 +491,14 @@ RSpec.describe Group, feature_category: :groups_and_projects do
   it_behaves_like 'a BulkUsersByEmailLoad model'
 
   it_behaves_like 'ensures runners_token is prefixed' do
-    subject(:record) { create(:group, :allow_runner_registration_token) }
+    subject(:record) do
+      create(:group, namespace_settings: create(:namespace_settings, allow_runner_registration_token: true))
+    end
   end
 
   context 'after initialized' do
     it 'has a group_feature' do
       expect(described_class.new.group_feature).to be_present
-    end
-  end
-
-  describe 'before_save :ensure_runner_registration_token_disabled_on_com' do
-    let(:parent_namespace) { nil }
-    let!(:namespace) { create(:group, parent: parent_namespace) }
-
-    context 'when on self-managed' do
-      it 'does not create a settings record' do
-        expect(namespace.allow_runner_registration_token?).to eq true
-      end
-    end
-
-    context 'when instance is dedicated' do
-      before do
-        Gitlab::CurrentSettings.update!(gitlab_dedicated_instance: true)
-      end
-
-      it 'does not create a settings record' do
-        expect(namespace.allow_runner_registration_token?).to eq true
-      end
-    end
-
-    context 'when on SaaS', :saas do
-      it 'creates a settings record disallowing runner registration tokens' do
-        expect(namespace.allow_runner_registration_token?).to eq false
-      end
-
-      context 'when namespace is not top-most' do
-        let!(:parent_namespace) { create(:group) }
-
-        it 'does not create a settings record and uses the default value for column' do
-          expect(namespace.allow_runner_registration_token).to eq true
-        end
-
-        it 'uses the value from the parent namespace' do
-          # allow_runner_registration_token? uses the value of the parent namespace and instance, so should return false
-          expect(namespace.allow_runner_registration_token?).to eq false
-        end
-      end
     end
   end
 

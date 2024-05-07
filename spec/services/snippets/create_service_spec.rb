@@ -78,16 +78,18 @@ RSpec.describe Snippets::CreateService, feature_category: :source_code_managemen
     end
 
     shared_examples 'snippet create data is tracked' do
-      let(:event) { 'create_snippet' }
-      let(:category) { 'Snippets::CreateService' }
-      let(:user) { admin }
+      let(:counter) { Gitlab::UsageDataCounters::SnippetCounter }
 
-      it_behaves_like 'internal event tracking'
+      it 'increments count when create succeeds' do
+        expect { subject }.to change { counter.read(:create) }.by 1
+      end
 
       context 'when create fails' do
         let(:opts) { {} }
 
-        it_behaves_like 'internal event not tracked'
+        it 'does not increment count' do
+          expect { subject }.not_to change { counter.read(:create) }
+        end
       end
     end
 

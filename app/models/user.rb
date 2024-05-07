@@ -875,19 +875,22 @@ class User < MainClusterwide::ApplicationRecord
           Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
             attribute_name: 'users_match_priority',
             order_expression: sanitized_order_sql.asc,
-            add_to_projections: true
+            add_to_projections: true,
+            distinct: false
           ),
           Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
             attribute_name: 'users_name',
             order_expression: arel_table[:name].asc,
             add_to_projections: true,
-            nullable: :not_nullable
+            nullable: :not_nullable,
+            distinct: false
           ),
           Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
             attribute_name: 'users_id',
             order_expression: arel_table[:id].asc,
             add_to_projections: true,
-            nullable: :not_nullable
+            nullable: :not_nullable,
+            distinct: true
           )
         ])
       scope.reorder(order)
@@ -2083,17 +2086,17 @@ class User < MainClusterwide::ApplicationRecord
   end
 
   def owns_organization?(organization)
-    strong_memoize_with(:owns_organization, organization) do
-      break false unless organization
+    return false unless organization
 
-      organization_id = organization.is_a?(Integer) ? organization : organization.id
+    organization_id = organization.is_a?(Integer) ? organization : organization.id
 
-      organization_users.where(organization_id: organization_id).owner.exists?
-    end
+    organization_users.where(organization_id: organization_id).owner.exists?
   end
 
   def can_admin_organization?(organization)
-    owns_organization?(organization)
+    strong_memoize_with(:can_admin_organization, organization) do
+      owns_organization?(organization)
+    end
   end
 
   def update_two_factor_requirement
