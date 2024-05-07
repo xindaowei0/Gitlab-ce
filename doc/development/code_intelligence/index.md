@@ -2,7 +2,6 @@
 stage: Create
 group: Code Review
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-description: "Developer documentation for the Code Intelligence feature."
 ---
 
 # Code intelligence development guidelines
@@ -18,9 +17,6 @@ Here is a sequence diagram for uploading an LSIF artifact:
 
 ```mermaid
 sequenceDiagram
-    accTitle: Sequence diagram for LSIF artifact uploads
-    accDescr: The process of how Runner, Workhorse, Rails, and object storage work together to upload an artifact.
-
     participant Runner
     participant Workhorse
     participant Rails

@@ -187,7 +187,7 @@ RSpec.shared_examples 'web-hook API endpoints' do |prefix|
         expect(json_response[k.to_s]).to eq(v)
       end
       event_names.each do |name|
-        expect(json_response[name.to_s]).to eq(true), name.to_s
+        expect(json_response[name.to_s]).to eq(true), name
       end
       expect(json_response['url_variables']).to match_array [
         { 'key' => 'token' },
@@ -232,7 +232,7 @@ RSpec.shared_examples 'web-hook API endpoints' do |prefix|
       expect(response).to match_hook_schema
       expect(json_response['enable_ssl_verification']).to be true
       event_names.each do |name|
-        expect(json_response[name.to_s]).to eq(default_values.fetch(name, false)), name.to_s
+        expect(json_response[name.to_s]).to eq(default_values.fetch(name, false)), name
       end
     end
 
@@ -313,7 +313,7 @@ RSpec.shared_examples 'web-hook API endpoints' do |prefix|
     end
   end
 
-  describe "DELETE #{prefix}/hooks/:hook_id", :aggregate_failures do
+  describe "DELETE /projects/:id/hooks/:hook_id", :aggregate_failures do
     it "deletes hook from project" do
       expect do
         delete api(hook_uri, user, admin_mode: user.admin?)

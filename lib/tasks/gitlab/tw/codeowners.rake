@@ -189,14 +189,14 @@ namespace :tw do
     File.write(codeowners_path, new_codeowners_content)
 
     if current_codeowners_content == new_codeowners_content
-      puts Rainbow("~ CODEOWNERS already up to date").yellow
+      puts "~ CODEOWNERS already up to date".color(:yellow)
     else
-      puts Rainbow("✓ CODEOWNERS updated").green
+      puts "✓ CODEOWNERS updated".color(:green)
     end
 
     if errors.present?
       puts ""
-      puts Rainbow("✘ Files with missing metadata found:").red
+      puts "✘ Files with missing metadata found:".color(:red)
       errors.map { |file| puts file }
     end
   end

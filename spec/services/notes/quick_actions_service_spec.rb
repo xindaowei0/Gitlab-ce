@@ -70,7 +70,6 @@ RSpec.describe Notes::QuickActionsService, feature_category: :team_planning do
           note.noteable.close!
           expect(note.noteable).to be_closed
         end
-
         let(:note_text) { '/reopen' }
 
         it 'opens the noteable, and leave no note' do
@@ -153,11 +152,10 @@ RSpec.describe Notes::QuickActionsService, feature_category: :team_planning do
 
       shared_examples 'does not update time_estimate and displays the correct error message' do
         it 'shows validation error message' do
-          content, update_params = service.execute(note)
-          service_response = service.apply_updates(update_params, note)
+          content = execute(note)
 
           expect(content).to be_empty
-          expect(service_response.message).to include('Time estimate must have a valid format and be greater than or equal to zero.')
+          expect(note.noteable.errors[:time_estimate]).to include('must have a valid format and be greater than or equal to zero.')
           expect(note.noteable.reload.time_estimate).to eq(600)
         end
       end
@@ -264,7 +262,6 @@ RSpec.describe Notes::QuickActionsService, feature_category: :team_planning do
           note.noteable.close
           expect(note.noteable).to be_closed
         end
-
         let(:note_text) { "HELLO\n/reopen\nWORLD" }
 
         it 'opens the noteable' do
@@ -648,7 +645,6 @@ RSpec.describe Notes::QuickActionsService, feature_category: :team_planning do
             note.noteable.close!
             expect(note.noteable).to be_closed
           end
-
           let(:note_text) { '/reopen' }
 
           it 'opens the noteable, and leave no note' do
@@ -681,7 +677,6 @@ RSpec.describe Notes::QuickActionsService, feature_category: :team_planning do
             note.noteable.close
             expect(note.noteable).to be_closed
           end
-
           let(:note_text) { "HELLO\n/reopen\nWORLD" }
 
           it 'opens the noteable' do

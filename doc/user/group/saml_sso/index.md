@@ -153,7 +153,7 @@ For more information, see an [example configuration page](example_saml_config.md
 
 ### OneLogin
 
-OneLogin supports its own [GitLab (SaaS) application](https://onelogin.service-now.com/support?id=kb_article&sys_id=08e6b9d9879a6990c44486e5cebb3556&kb_category=50984e84db738300d5505eea4b961913).
+OneLogin supports its own [GitLab (SaaS) application](https://onelogin.service-now.com/support?id=kb_article&sys_id=92e4160adbf16cd0ca1c400e0b961923&kb_category=50984e84db738300d5505eea4b961913).
 
 To set up OneLogin as your identity provider:
 
@@ -461,7 +461,7 @@ On GitLab.com, SSO is enforced:
 
 - When SAML SSO is enabled.
 - For users with an existing SAML identity when accessing groups and projects in the organization's
-  group hierarchy. By using their GitLab.com credentials, users can view other groups and projects outside their organization, as well as their user settings, without signing in through SAML SSO.
+  group hierarchy. Users can view other groups and projects as well as their user settings without SSO sign in by using their GitLab.com credentials.
 
 A user has a SAML identity if one or both of the following are true:
 
@@ -491,7 +491,7 @@ When the **Enforce SSO-only authentication for web activity for this group** opt
   to access group resources, regardless of whether they have an existing SAML
   identity.
 - SSO is enforced when users access groups and projects in the organization's
-  group hierarchy. Users can view other groups and projects outside their organization without signing in through SAML SSO.
+  group hierarchy. Users can view other groups and projects without SSO sign in.
 - Users cannot be added as new members manually.
 - Users with the Owner role can use the standard sign in process to make
   necessary changes to top-level group settings.

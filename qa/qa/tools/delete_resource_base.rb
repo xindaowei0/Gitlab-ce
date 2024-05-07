@@ -29,7 +29,7 @@ module QA
 
         @api_client = Runtime::API::Client.new(ENV['GITLAB_ADDRESS'],
           personal_access_token: ENV['GITLAB_QA_ACCESS_TOKEN'])
-        @delete_before = Date.parse(ENV['DELETE_BEFORE'] || (Date.today - 1).to_s)
+        @delete_before = Date.parse(ENV['DELETE_BEFORE'] || (Date.today - 3).to_s)
         @dry_run = dry_run
         @type = nil
       end
@@ -88,26 +88,6 @@ module QA
         else
           log_failure(resource, response)
         end
-      end
-
-      def fetch_qa_user_id(qa_username)
-        user_response = get Runtime::API::Request.new(@api_client, "/users", username: qa_username).url
-
-        unless user_response.code == HTTP_STATUS_OK
-          logger.error("Request for #{qa_username} returned (#{user_response.code}): `#{user_response}` ")
-          return
-        end
-
-        parsed_response = parse_body(user_response)
-
-        if parsed_response.empty?
-          logger.error("User #{qa_username} not found")
-          return
-        end
-
-        parsed_response.first[:id]
-      rescue StandardError => e
-        logger.error("Failed to fetch user ID for #{qa_username}: #{e.message}")
       end
 
       # Fetches resources by api path that were created before the @delete_before date

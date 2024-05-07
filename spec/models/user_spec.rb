@@ -1911,7 +1911,7 @@ RSpec.describe User, feature_category: :user_profile do
   end
 
   describe '#credit_card_validated_at' do
-    let(:user) { build_stubbed(:user) }
+    let_it_be(:user) { create(:user) }
 
     context 'when credit_card_validation does not exist' do
       it 'returns nil' do
@@ -1923,7 +1923,7 @@ RSpec.describe User, feature_category: :user_profile do
       it 'returns the credit card validated time' do
         credit_card_validated_time = Time.current - 1.day
 
-        build_stubbed(:credit_card_validation, credit_card_validated_at: credit_card_validated_time, user: user)
+        create(:credit_card_validation, credit_card_validated_at: credit_card_validated_time, user: user)
 
         expect(user.credit_card_validated_at).to eq(credit_card_validated_time)
       end
@@ -2882,7 +2882,6 @@ RSpec.describe User, feature_category: :user_profile do
         before do
           stub_application_setting(user_deactivation_emails_enabled: false)
         end
-
         it 'does not send deactivated user an email' do
           expect(NotificationService).not_to receive(:new)
 
@@ -5700,13 +5699,6 @@ RSpec.describe User, feature_category: :user_profile do
 
       it { is_expected.to be_falsey }
     end
-
-    it 'memoize results' do
-      ActiveRecord::QueryRecorder.new { user.owns_organization?(organization) }
-      second_query = ActiveRecord::QueryRecorder.new { user.owns_organization?(organization) }
-
-      expect(second_query.count).to eq(0)
-    end
   end
 
   describe '#update_two_factor_requirement' do
@@ -5887,8 +5879,8 @@ RSpec.describe User, feature_category: :user_profile do
     it 'invalidates cache for Merge Request counter' do
       cache_mock = double
 
-      expect(cache_mock).to receive(:delete).with(['users', user.id, 'assigned_open_merge_requests_count', false])
-      expect(cache_mock).to receive(:delete).with(['users', user.id, 'review_requested_open_merge_requests_count', false])
+      expect(cache_mock).to receive(:delete).with(['users', user.id, 'assigned_open_merge_requests_count'])
+      expect(cache_mock).to receive(:delete).with(['users', user.id, 'review_requested_open_merge_requests_count'])
 
       allow(Rails).to receive(:cache).and_return(cache_mock)
 
@@ -5966,27 +5958,6 @@ RSpec.describe User, feature_category: :user_profile do
 
       expect(user.assigned_open_merge_requests_count(force: true)).to eq 1
     end
-
-    context 'when merge_request_dashboard feature flag is enabled' do
-      before do
-        stub_feature_flags(merge_request_dashboard: true)
-      end
-
-      it 'returns number of open merge requests from non-archived projects where a reviewer has requested changes' do
-        user    = create(:user)
-        project = create(:project, :public)
-        archived_project = create(:project, :public, :archived)
-
-        mr = create(:merge_request, source_project: project, author: user, assignees: [user], reviewers: [user])
-        create(:merge_request, source_project: project, source_branch: 'feature_conflict', author: user, assignees: [user], reviewers: [user])
-        create(:merge_request, :closed, source_project: project, author: user, assignees: [user])
-        create(:merge_request, source_project: archived_project, author: user, assignees: [user])
-
-        mr.merge_request_reviewers.update_all(state: :requested_changes)
-
-        expect(user.assigned_open_merge_requests_count(force: true)).to eq 1
-      end
-    end
   end
 
   describe '#review_requested_open_merge_requests_count' do
@@ -6000,25 +5971,6 @@ RSpec.describe User, feature_category: :user_profile do
       create(:merge_request, source_project: archived_project, author: user, reviewers: [user])
 
       expect(user.review_requested_open_merge_requests_count(force: true)).to eq 1
-    end
-
-    context 'when merge_request_dashboard feature flag is enabled' do
-      before do
-        stub_feature_flags(merge_request_dashboard: true)
-      end
-
-      it 'returns number of open merge requests from non-archived projects where a reviewer has not reviewed' do
-        user    = create(:user)
-        project = create(:project, :public)
-        archived_project = create(:project, :public, :archived)
-
-        create(:merge_request, source_project: project, author: user, reviewers: [user])
-        create(:merge_request, source_project: project, source_branch: 'feature_conflict', author: user, reviewers: [user])
-        create(:merge_request, :closed, source_project: project, author: user, reviewers: [user])
-        create(:merge_request, source_project: archived_project, author: user, reviewers: [user])
-
-        expect(user.review_requested_open_merge_requests_count(force: true)).to eq 2
-      end
     end
   end
 
@@ -7743,7 +7695,6 @@ RSpec.describe User, feature_category: :user_profile do
       before do
         user.public_email = "hello@hello.com"
       end
-
       it 'returns public email' do
         expect(user.webhook_email).to eq(user.public_email)
       end
@@ -7753,6 +7704,26 @@ RSpec.describe User, feature_category: :user_profile do
       it 'returns [REDACTED]' do
         expect(user.webhook_email).to eq(_('[REDACTED]'))
       end
+    end
+  end
+
+  describe 'user credit card validation' do
+    context 'when user is initialized' do
+      let(:user) { build(:user) }
+
+      it { expect(user.credit_card_validation).not_to be_present }
+    end
+
+    context 'when create user without credit card validation' do
+      let(:user) { create(:user) }
+
+      it { expect(user.credit_card_validation).not_to be_present }
+    end
+
+    context 'when user credit card validation exists' do
+      let(:user) { create(:user, :with_credit_card_validation) }
+
+      it { expect(user.credit_card_validation).to be_persisted }
     end
   end
 

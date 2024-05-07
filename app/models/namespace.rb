@@ -178,8 +178,8 @@ class Namespace < ApplicationRecord
   after_sync_traversal_ids :schedule_sync_event_worker # custom callback defined in Namespaces::Traversal::Linear
 
   after_commit :expire_child_caches, on: :update, if: -> {
-    (Feature.enabled?(:cached_route_lookups, self, type: :ops) &&
-      saved_change_to_name?) || saved_change_to_path? || saved_change_to_parent_id?
+    Feature.enabled?(:cached_route_lookups, self, type: :ops) &&
+      saved_change_to_name? || saved_change_to_path? || saved_change_to_parent_id?
   }
 
   scope :user_namespaces, -> { where(type: Namespaces::UserNamespace.sti_name) }
@@ -443,10 +443,6 @@ class Namespace < ApplicationRecord
     !emails_enabled?
   end
 
-  def default_branch_protected?
-    Gitlab::Access::DefaultBranchProtection.new(default_branch_protection_settings).any?
-  end
-
   def emails_enabled?
     # If no namespace_settings, we can assume it has not changed from enabled
     return true unless namespace_settings
@@ -476,10 +472,8 @@ class Namespace < ApplicationRecord
     Project.where(namespace: namespace)
   end
 
-  def all_catalog_resources
-    Ci::Catalog::Resource.where(project: all_projects)
-  end
-
+  # Includes projects from this namespace and projects from all subgroups
+  # that belongs to this namespace, except the ones that are soft deleted
   def all_projects_except_soft_deleted
     all_projects.not_aimed_for_deletion
   end

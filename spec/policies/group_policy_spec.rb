@@ -1116,6 +1116,14 @@ RSpec.describe GroupPolicy, feature_category: :system_access do
 
   # This block can be removed when packages_dependency_proxy_pass_token_to_policy is rolled out
   describe 'dependency proxy' do
+    RSpec.shared_examples 'disabling admin_package feature flag' do
+      before do
+        stub_feature_flags(raise_group_admin_package_permission_to_owner: false)
+      end
+
+      it { is_expected.to be_allowed(:admin_dependency_proxy) }
+    end
+
     shared_examples 'disallows all dependency proxy access' do
       it { is_expected.to be_disallowed(:read_dependency_proxy) }
       it { is_expected.to be_disallowed(:admin_dependency_proxy) }
@@ -1158,6 +1166,7 @@ RSpec.describe GroupPolicy, feature_category: :system_access do
           let(:current_user) { maintainer }
 
           it_behaves_like 'allows dependency proxy read access but not admin'
+          it_behaves_like 'disabling admin_package feature flag'
         end
 
         context 'owner' do
@@ -1165,6 +1174,8 @@ RSpec.describe GroupPolicy, feature_category: :system_access do
 
           it { is_expected.to be_allowed(:read_dependency_proxy) }
           it { is_expected.to be_allowed(:admin_dependency_proxy) }
+
+          it_behaves_like 'disabling admin_package feature flag'
         end
       end
 
@@ -1323,23 +1334,11 @@ RSpec.describe GroupPolicy, feature_category: :system_access do
   end
 
   describe 'update_runners_registration_token' do
-    let(:allow_runner_registration_token) { true }
-
-    before do
-      stub_application_setting(allow_runner_registration_token: allow_runner_registration_token)
-    end
-
     context 'admin' do
       let(:current_user) { admin }
 
       context 'when admin mode is enabled', :enable_admin_mode do
         it { is_expected.to be_allowed(:update_runners_registration_token) }
-
-        context 'with registration tokens disabled' do
-          let(:allow_runner_registration_token) { false }
-
-          it { is_expected.to be_disallowed(:update_runners_registration_token) }
-        end
       end
 
       context 'when admin mode is disabled' do
@@ -1351,12 +1350,6 @@ RSpec.describe GroupPolicy, feature_category: :system_access do
       let(:current_user) { owner }
 
       it { is_expected.to be_allowed(:update_runners_registration_token) }
-
-      context 'with registration tokens disabled' do
-        let(:allow_runner_registration_token) { false }
-
-        it { is_expected.to be_disallowed(:update_runners_registration_token) }
-      end
     end
 
     context 'with maintainer' do
@@ -1391,23 +1384,11 @@ RSpec.describe GroupPolicy, feature_category: :system_access do
   end
 
   describe 'register_group_runners' do
-    let(:allow_runner_registration_token) { true }
-
-    before do
-      stub_application_setting(allow_runner_registration_token: allow_runner_registration_token)
-    end
-
     context 'admin' do
       let(:current_user) { admin }
 
       context 'when admin mode is enabled', :enable_admin_mode do
         it { is_expected.to be_allowed(:register_group_runners) }
-
-        context 'with registration tokens disabled' do
-          let(:allow_runner_registration_token) { false }
-
-          it { is_expected.to be_disallowed(:register_group_runners) }
-        end
 
         context 'with specific group runner registration disabled' do
           before do
@@ -1423,12 +1404,6 @@ RSpec.describe GroupPolicy, feature_category: :system_access do
           end
 
           it { is_expected.to be_allowed(:register_group_runners) }
-
-          context 'with registration tokens disabled' do
-            let(:allow_runner_registration_token) { false }
-
-            it { is_expected.to be_disallowed(:register_group_runners) }
-          end
 
           context 'with specific group runner registration disabled' do
             before do
@@ -1457,12 +1432,6 @@ RSpec.describe GroupPolicy, feature_category: :system_access do
       let(:current_user) { owner }
 
       it { is_expected.to be_allowed(:register_group_runners) }
-
-      context 'with registration tokens disabled' do
-        let(:allow_runner_registration_token) { false }
-
-        it { is_expected.to be_disallowed(:register_group_runners) }
-      end
 
       context 'with group runner registration disabled' do
         before do
@@ -1783,13 +1752,33 @@ RSpec.describe GroupPolicy, feature_category: :system_access do
     context 'with maintainer' do
       let(:current_user) { maintainer }
 
-      specify { is_expected.to be_disallowed(:admin_package) }
+      context 'with feature flag enabled' do
+        specify { is_expected.to be_disallowed(:admin_package) }
+      end
+
+      context 'with feature flag disabled' do
+        before do
+          stub_feature_flags(raise_group_admin_package_permission_to_owner: false)
+        end
+
+        specify { is_expected.to be_allowed(:admin_package) }
+      end
     end
 
     context 'with owner' do
       let(:current_user) { owner }
 
-      specify { is_expected.to be_allowed(:admin_package) }
+      context 'with feature flag enabled' do
+        specify { is_expected.to be_allowed(:admin_package) }
+      end
+
+      context 'with feature flag disabled' do
+        before do
+          stub_feature_flags(raise_group_admin_package_permission_to_owner: false)
+        end
+
+        specify { is_expected.to be_allowed(:admin_package) }
+      end
     end
   end
 end

@@ -2,17 +2,17 @@
 
 require 'spec_helper'
 
-RSpec.describe ::Ci::Runners::RegisterRunnerService, '#execute', feature_category: :runner do
+RSpec.describe ::Ci::Runners::RegisterRunnerService, '#execute', feature_category: :fleet_visibility do
   let(:registration_token) { 'abcdefg123456' }
   let(:token) {}
   let(:args) { {} }
   let(:runner) { execute.payload[:runner] }
+  let(:allow_runner_registration_token) { true }
 
   before do
-    stub_application_setting(
-      runners_registration_token: registration_token,
-      valid_runner_registrars: ApplicationSetting::VALID_RUNNER_REGISTRAR_TYPES
-    )
+    stub_application_setting(runners_registration_token: registration_token)
+    stub_application_setting(valid_runner_registrars: ApplicationSetting::VALID_RUNNER_REGISTRAR_TYPES)
+    stub_application_setting(allow_runner_registration_token: allow_runner_registration_token)
   end
 
   subject(:execute) { described_class.new(token, args).execute }
@@ -62,9 +62,7 @@ RSpec.describe ::Ci::Runners::RegisterRunnerService, '#execute', feature_categor
       end
 
       context 'when registering instance runners is disallowed' do
-        before do
-          stub_application_setting(allow_runner_registration_token: false)
-        end
+        let(:allow_runner_registration_token) { false }
 
         it_behaves_like 'runner registration is disallowed'
       end
@@ -91,7 +89,7 @@ RSpec.describe ::Ci::Runners::RegisterRunnerService, '#execute', feature_categor
           }
         end
 
-        it 'creates runner with relevant values', :aggregate_failures do
+        it 'creates runner with specified values', :aggregate_failures do
           expect(execute).to be_success
 
           expect(runner).to be_an_instance_of(::Ci::Runner)
@@ -105,44 +103,14 @@ RSpec.describe ::Ci::Runners::RegisterRunnerService, '#execute', feature_categor
           expect(runner.access_level).to eq args[:access_level]
           expect(runner.maximum_timeout).to eq args[:maximum_timeout]
           expect(runner.name).to eq args[:name]
-          expect(runner.version).to be_nil
-          expect(runner.revision).to be_nil
-          expect(runner.platform).to be_nil
-          expect(runner.architecture).to be_nil
-          expect(runner.ip_address).to be_nil
+          expect(runner.version).to eq args[:version]
+          expect(runner.revision).to eq args[:revision]
+          expect(runner.platform).to eq args[:platform]
+          expect(runner.architecture).to eq args[:architecture]
+          expect(runner.ip_address).to eq args[:ip_address]
 
           expect(Ci::Runner.tagged_with('tag1')).to include(runner)
           expect(Ci::Runner.tagged_with('tag2')).to include(runner)
-        end
-
-        context 'when hide_duplicate_runner_manager_fields_in_runner FF is disabled' do
-          before do
-            stub_feature_flags(hide_duplicate_runner_manager_fields_in_runner: false)
-          end
-
-          it 'creates runner with specified values', :aggregate_failures do
-            expect(execute).to be_success
-
-            expect(runner).to be_an_instance_of(::Ci::Runner)
-            expect(runner.active).to eq args[:active]
-            expect(runner.locked).to eq args[:locked]
-            expect(runner.run_untagged).to eq args[:run_untagged]
-            expect(runner.tags).to contain_exactly(
-              an_object_having_attributes(name: 'tag1'),
-              an_object_having_attributes(name: 'tag2')
-            )
-            expect(runner.access_level).to eq args[:access_level]
-            expect(runner.maximum_timeout).to eq args[:maximum_timeout]
-            expect(runner.name).to eq args[:name]
-            expect(runner.version).to eq args[:version]
-            expect(runner.revision).to eq args[:revision]
-            expect(runner.platform).to eq args[:platform]
-            expect(runner.architecture).to eq args[:architecture]
-            expect(runner.ip_address).to eq args[:ip_address]
-
-            expect(Ci::Runner.tagged_with('tag1')).to include(runner)
-            expect(Ci::Runner.tagged_with('tag2')).to include(runner)
-          end
         end
       end
 
@@ -161,10 +129,9 @@ RSpec.describe ::Ci::Runners::RegisterRunnerService, '#execute', feature_categor
     end
 
     context 'when project registration token is used' do
-      let_it_be_with_reload(:project) { create(:project, :allow_runner_registration_token) }
+      let_it_be(:project) { create(:project, :with_namespace_settings) }
+      let_it_be(:token) { project.runners_token }
 
-      # Ensure we have a valid token to start with (runners_token is nil when allow_runner_registration_token is false)
-      let!(:token) { project.runners_token }
       let(:allow_group_runner_registration_token) { true }
 
       before do
@@ -183,9 +150,7 @@ RSpec.describe ::Ci::Runners::RegisterRunnerService, '#execute', feature_categor
       end
 
       context 'with runner registration disabled at instance level' do
-        before do
-          stub_application_setting(allow_runner_registration_token: false)
-        end
+        let(:allow_runner_registration_token) { false }
 
         it_behaves_like 'runner registration is disallowed'
       end
@@ -243,10 +208,9 @@ RSpec.describe ::Ci::Runners::RegisterRunnerService, '#execute', feature_categor
     end
 
     context 'when group registration token is used' do
-      let_it_be_with_reload(:group) { create(:group, :allow_runner_registration_token) }
+      let_it_be_with_refind(:group) { create(:group) }
+      let_it_be(:token) { group.runners_token }
 
-      # Ensure we have a valid token to start with (runners_token is nil when allow_runner_registration_token is false)
-      let!(:token) { group.runners_token }
       let(:allow_group_runner_registration_token) { true }
 
       before do
@@ -265,9 +229,7 @@ RSpec.describe ::Ci::Runners::RegisterRunnerService, '#execute', feature_categor
       end
 
       context 'with runner registration disabled at instance level' do
-        before do
-          stub_application_setting(allow_runner_registration_token: false)
-        end
+        let(:allow_runner_registration_token) { false }
 
         it_behaves_like 'runner registration is disallowed'
       end
