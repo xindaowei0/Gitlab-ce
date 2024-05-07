@@ -55,9 +55,7 @@ RSpec.describe 'container repository details', feature_category: :container_regi
         <<~GQL
           query($id: ContainerRepositoryID!, $n: ContainerRepositoryTagSort) {
             containerRepository(id: $id) {
-              userPermissions {
-                destroyContainerRepository
-              }
+              canDelete
               tags(sort: $n) {
                 edges {
                   node {
@@ -70,7 +68,7 @@ RSpec.describe 'container repository details', feature_category: :container_regi
         GQL
       end
 
-      where(:project_visibility, :role, :access_granted, :destroy_container_repository) do
+      where(:project_visibility, :role, :access_granted, :can_delete) do
         :private | :maintainer | true  | true
         :private | :developer  | true  | true
         :private | :reporter   | true  | false
@@ -94,7 +92,7 @@ RSpec.describe 'container repository details', feature_category: :container_regi
 
           if access_granted
             expect(tags_response.size).to eq(repository_tags.size)
-            expect(container_repository_details_response.dig('userPermissions', 'destroyContainerRepository')).to eq(destroy_container_repository)
+            expect(container_repository_details_response.dig('canDelete')).to eq(can_delete)
           else
             expect(container_repository_details_response).to eq(nil)
           end
@@ -553,29 +551,6 @@ RSpec.describe 'container repository details', feature_category: :container_regi
 
         expect_graphql_errors_to_include("Can't connect to the Container Registry. If this error persists, please review the troubleshooting documentation.")
       end
-    end
-  end
-
-  context 'migration_state field' do
-    let(:migration_state_response) { container_repository_details_response.dig('migrationState') }
-    let(:variables) do
-      { id: container_repository_global_id }
-    end
-
-    let(:query) do
-      <<~GQL
-        query($id: ContainerRepositoryID!) {
-          containerRepository(id: $id) {
-            migrationState
-          }
-        }
-      GQL
-    end
-
-    it 'returns an empty string' do
-      subject
-
-      expect(migration_state_response).to eq('')
     end
   end
 end

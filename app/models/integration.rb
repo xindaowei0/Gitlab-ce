@@ -691,6 +691,10 @@ class Integration < ApplicationRecord
     active? ? deactivate! : activate!
   end
 
+  def self.exclusions_for_project(project)
+    where(project: project, active: false)
+  end
+
   private
 
   # Ancestors sorted by hierarchy depth in bottom-top order.

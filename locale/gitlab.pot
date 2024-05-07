@@ -544,9 +544,6 @@ msgstr ""
 msgid "%{argument_name} must be formatted correctly. For example: 1h 30m."
 msgstr ""
 
-msgid "%{attribute} is already taken."
-msgstr ""
-
 msgid "%{author_link} cloned %{original_issue} to %{new_issue}."
 msgstr ""
 
@@ -3089,7 +3086,7 @@ msgstr ""
 msgid "Add deploy keys to grant read/write access to this repository. %{link_start}What are deploy keys?%{link_end}"
 msgstr ""
 
-msgid "Add email participant(s) that don't have a GitLab account."
+msgid "Add email participant(s)"
 msgstr ""
 
 msgid "Add environment"
@@ -3344,7 +3341,7 @@ msgstr ""
 msgid "Adds an issue to an epic."
 msgstr ""
 
-msgid "Adds email participant(s) that don't have a GitLab account."
+msgid "Adds email participant(s)."
 msgstr ""
 
 msgid "Adds this %{issuable_type} as related to the %{issuable_type} it was created from"
@@ -3608,7 +3605,7 @@ msgstr ""
 msgid "AdminSettings|%{strongStart}WARNING:%{strongEnd} Environment variable %{environment_variable} does not exist or is not pointing to a valid directory. %{icon_link}"
 msgstr ""
 
-msgid "AdminSettings|A Let's Encrypt account will be configured for this GitLab instance using this email address. You will receive emails to warn of expiring certificates. %{link_start}Learn more%{link_end}."
+msgid "AdminSettings|A Let's Encrypt account will be configured for this GitLab instance using this email address. You will receive emails to warn of expiring certificates. %{link_start}Learn more.%{link_end}"
 msgstr ""
 
 msgid "AdminSettings|Add a custom message with details about instance runners. The message is visible when you view runners for projects and groups. Markdown is supported."
@@ -3677,7 +3674,7 @@ msgstr ""
 msgid "AdminSettings|Display a banner on merge requests in projects with no pipelines to initiate steps to add a .gitlab-ci.yml file."
 msgstr ""
 
-msgid "AdminSettings|Domain verification is an essential security measure for public GitLab sites. Users are required to demonstrate they control a domain before it is enabled. %{link_start}Learn more%{link_end}."
+msgid "AdminSettings|Domain verification is an essential security measure for public GitLab sites. Users are required to demonstrate they control a domain before it is enabled. %{link_start}Learn more.%{link_end}"
 msgstr ""
 
 msgid "AdminSettings|Download payload"
@@ -3884,7 +3881,7 @@ msgstr ""
 msgid "AdminSettings|Select a group to use as a source of custom templates for new projects. %{link_start}Learn more%{link_end}."
 msgstr ""
 
-msgid "AdminSettings|Select to disable public access for Pages sites, which requires users to sign in for access to the Pages sites in your instance. %{link_start}Learn more%{link_end}."
+msgid "AdminSettings|Select to disable public access for Pages sites, which requires users to sign in for access to the Pages sites in your instance. %{link_start}Learn more.%{link_end}"
 msgstr ""
 
 msgid "AdminSettings|Send email to maintainers after project is inactive for"
@@ -3917,10 +3914,10 @@ msgstr ""
 msgid "AdminSettings|Set the initial name and protections for the default branch of new repositories created in the instance."
 msgstr ""
 
-msgid "AdminSettings|Set the maximum number of GitLab Pages custom domains per project (0 for unlimited). %{link_start}Learn more%{link_end}."
+msgid "AdminSettings|Set the maximum number of GitLab Pages custom domains per project (0 for unlimited). %{link_start}Learn more.%{link_end}"
 msgstr ""
 
-msgid "AdminSettings|Set the maximum size of GitLab Pages per project (0 for unlimited). %{link_start}Learn more%{link_end}."
+msgid "AdminSettings|Set the maximum size of GitLab Pages per project (0 for unlimited). %{link_start}Learn more.%{link_end}"
 msgstr ""
 
 msgid "AdminSettings|Set visibility of project contents and configure Git access protocols."
@@ -7034,6 +7031,9 @@ msgstr ""
 msgid "Assign to me"
 msgstr ""
 
+msgid "Assign yourself"
+msgstr ""
+
 msgid "Assigned"
 msgstr ""
 
@@ -7505,9 +7505,6 @@ msgstr ""
 msgid "Authors: %{authors}"
 msgstr ""
 
-msgid "Auto Assign GitLab Duo Pro Seats"
-msgstr ""
-
 msgid "Auto DevOps"
 msgstr ""
 
@@ -7626,9 +7623,6 @@ msgid "Awaiting user signup"
 msgstr ""
 
 msgid "AwardEmoji|No emoji found."
-msgstr ""
-
-msgid "AwsDestinationValidator validates only aws external audit event destinations."
 msgstr ""
 
 msgid "B"
@@ -13199,9 +13193,6 @@ msgid "ComplianceFrameworks|Name"
 msgstr ""
 
 msgid "ComplianceFrameworks|Name is required"
-msgstr ""
-
-msgid "ComplianceFrameworks|Name is required, and must be less than 255 characters"
 msgstr ""
 
 msgid "ComplianceFrameworks|Name, description"
@@ -20064,6 +20055,12 @@ msgstr ""
 msgid "Environments|Create an environment"
 msgstr ""
 
+msgid "Environments|Dashboard is up to date"
+msgstr ""
+
+msgid "Environments|Dashboard synced"
+msgstr ""
+
 msgid "Environments|Delete"
 msgstr ""
 
@@ -20166,16 +20163,10 @@ msgstr ""
 msgid "Environments|Re-deploy to environment"
 msgstr ""
 
-msgid "Environments|Refresh"
+msgid "Environments|Refresh dashboard"
 msgstr ""
 
 msgid "Environments|Refresh to sync new data"
-msgstr ""
-
-msgid "Environments|Resource is up to date"
-msgstr ""
-
-msgid "Environments|Retrieving resource status"
 msgstr ""
 
 msgid "Environments|Rollback environment"
@@ -20223,9 +20214,6 @@ msgstr ""
 msgid "Environments|Stopping %{environmentName}"
 msgstr ""
 
-msgid "Environments|Synced"
-msgstr ""
-
 msgid "Environments|There are no deployments for this environment yet. %{linkStart}Learn more about setting up deployments.%{linkEnd}"
 msgstr ""
 
@@ -20250,6 +20238,9 @@ msgstr ""
 msgid "Environments|Updating"
 msgstr ""
 
+msgid "Environments|Updating dashboard"
+msgstr ""
+
 msgid "Environments|by %{avatar}"
 msgstr ""
 
@@ -20268,9 +20259,6 @@ msgstr ""
 msgid "Environment|Cluster agent not found."
 msgstr ""
 
-msgid "Environment|Dashboard"
-msgstr ""
-
 msgid "Environment|Deployment tier"
 msgstr ""
 
@@ -20278,9 +20266,6 @@ msgid "Environment|Environment status"
 msgstr ""
 
 msgid "Environment|External IP"
-msgstr ""
-
-msgid "Environment|Flux Sync"
 msgstr ""
 
 msgid "Environment|Forbidden to access the cluster agent from this environment."
@@ -20311,6 +20296,9 @@ msgid "Environment|Services"
 msgstr ""
 
 msgid "Environment|Stalled"
+msgstr ""
+
+msgid "Environment|Sync status"
 msgstr ""
 
 msgid "Environment|There are no Kubernetes cluster connections configured for this environment. Connect a cluster to add the status of your workloads, resources, and the Flux reconciliation state to the dashboard. %{linkStart}Learn more about Kubernetes integration.%{linkEnd}"
@@ -25031,9 +25019,6 @@ msgstr ""
 msgid "GroupSettings|Emails are not encrypted. Concerned administrators may want to disable diff previews."
 msgstr ""
 
-msgid "GroupSettings|Enable Auto Assign GitLab Duo Pro Seats"
-msgstr ""
-
 msgid "GroupSettings|Enable GitLab Duo features for this group %{link_start}Learn more%{link_end}."
 msgstr ""
 
@@ -25086,9 +25071,6 @@ msgid "GroupSettings|If enabled, enterprise user accounts will not be able to us
 msgstr ""
 
 msgid "GroupSettings|If enabled, individual user accounts will be able to use only issued SSH certificates for Git access. It doesn't apply to service accounts, deploy keys, and other types of internal accounts."
-msgstr ""
-
-msgid "GroupSettings|If enabled, newly added eligible members will automatically receive Duo Pro seats."
 msgstr ""
 
 msgid "GroupSettings|If not specified at the group or instance level, the default is %{default_initial_branch_name}. Does not affect existing repositories."
@@ -26118,9 +26100,6 @@ msgid "IdentityVerification|Before you finish creating your account, we need to 
 msgstr ""
 
 msgid "IdentityVerification|Before you sign in, we need to verify your identity. Enter the following code on the sign-in page."
-msgstr ""
-
-msgid "IdentityVerification|Complete verification to proceed."
 msgstr ""
 
 msgid "IdentityVerification|Complete verification to sign up."
@@ -27587,15 +27566,6 @@ msgstr ""
 msgid "Integrations|Exclusions"
 msgstr ""
 
-msgid "Integrations|Failed to add the exclusion. Try adding it again."
-msgstr ""
-
-msgid "Integrations|Failed to fetch the exclusions. Try refreshing the page."
-msgstr ""
-
-msgid "Integrations|Failed to remove the exclusion. Try removing it again."
-msgstr ""
-
 msgid "Integrations|GitLab administrators can set up integrations that all groups and projects inherit and use by default. These integrations apply to all groups and projects that don't already use custom settings. You can override custom settings for a group or project if the settings are necessary at that level. Learn more about %{integrations_link_start}instance-level integration management%{link_end}."
 msgstr ""
 
@@ -27612,6 +27582,9 @@ msgid "Integrations|Go back to your workspace"
 msgstr ""
 
 msgid "Integrations|Group-level integration management"
+msgstr ""
+
+msgid "Integrations|Groups and projects in this list no longer require commits to be signed."
 msgstr ""
 
 msgid "Integrations|Includes Standard, plus the entire commit message, commit hash, and issue IDs"
@@ -27639,9 +27612,6 @@ msgid "Integrations|Notification settings"
 msgstr ""
 
 msgid "Integrations|Perform common tasks with slash commands."
-msgstr ""
-
-msgid "Integrations|Projects in this list no longer require commits to be signed."
 msgstr ""
 
 msgid "Integrations|Projects using custom settings"
@@ -31863,9 +31833,6 @@ msgstr ""
 msgid "Members|Membership"
 msgstr ""
 
-msgid "Members|Pending invitations"
-msgstr ""
-
 msgid "Members|Private group information is only accessible to its members."
 msgstr ""
 
@@ -32322,12 +32289,6 @@ msgid "MergeTopics|This action cannot be undone."
 msgstr ""
 
 msgid "Merged"
-msgstr ""
-
-msgid "Merged as assignee (1 week ago)"
-msgstr ""
-
-msgid "Merged as reviewer (1 week ago)"
 msgstr ""
 
 msgid "Merged branches are being deleted. This can take some time depending on the number of branches. Please refresh the page to see changes."
@@ -33727,9 +33688,6 @@ msgid "Needs"
 msgstr ""
 
 msgid "Needs attention"
-msgstr ""
-
-msgid "Needs your review"
 msgstr ""
 
 msgid "Network"
@@ -35136,9 +35094,6 @@ msgstr ""
 msgid "ObservabilityLogs|Severity"
 msgstr ""
 
-msgid "ObservabilityLogs|Severity Number"
-msgstr ""
-
 msgid "ObservabilityLogs|Showing %{count} logs"
 msgstr ""
 
@@ -35959,9 +35914,6 @@ msgid "Organization|An error occurred deleting the project. Please refresh the p
 msgstr ""
 
 msgid "Organization|An error occurred loading organizations. Please refresh the page to try again."
-msgstr ""
-
-msgid "Organization|An error occurred loading the activity. Please refresh the page to try again."
 msgstr ""
 
 msgid "Organization|An error occurred loading the groups. Please refresh the page to try again."
@@ -38658,9 +38610,6 @@ msgid "Policy project doesn't exist"
 msgstr ""
 
 msgid "PolicyRuleMultiSelect|%{firstLabel} +%{numberOfAdditionalLabels} more"
-msgstr ""
-
-msgid "PolicyRuleMultiSelect|%{firstLabel}, %{secondLabel} %{moreLabel}"
 msgstr ""
 
 msgid "PolicyRuleMultiSelect|All %{itemTypeName}"
@@ -43825,9 +43774,6 @@ msgstr ""
 msgid "Retry verification"
 msgstr ""
 
-msgid "Returned to you"
-msgstr ""
-
 msgid "Reveal values"
 msgstr ""
 
@@ -46398,9 +46344,6 @@ msgstr ""
 msgid "SecurityOrchestration|%{state} and %{statuses}"
 msgstr ""
 
-msgid "SecurityOrchestration|+%{numberOfAdditionalLabels} more"
-msgstr ""
-
 msgid "SecurityOrchestration|, and %{count} more"
 msgstr ""
 
@@ -46632,9 +46575,6 @@ msgstr ""
 msgid "SecurityOrchestration|Filter and search projects"
 msgstr ""
 
-msgid "SecurityOrchestration|For any MR that matches this policy's rules, only the override project approval settings apply and bot message enabled. No additional approvals are required."
-msgstr ""
-
 msgid "SecurityOrchestration|For any MR that matches this policy's rules, only the override project approval settings apply. No additional approvals are required."
 msgstr ""
 
@@ -46704,7 +46644,7 @@ msgstr ""
 msgid "SecurityOrchestration|Merge request approval policy"
 msgstr ""
 
-msgid "SecurityOrchestration|Merge request approval policy syntax changes"
+msgid "SecurityOrchestration|Merge result policy syntax changes"
 msgstr ""
 
 msgid "SecurityOrchestration|New merge request approval policy"
@@ -46753,9 +46693,6 @@ msgid "SecurityOrchestration|On runners with tag:"
 msgid_plural "SecurityOrchestration|On runners with the tags:"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "SecurityOrchestration|Only overriding settings and bot message will take effect"
-msgstr ""
 
 msgid "SecurityOrchestration|Only overriding settings will take effect"
 msgstr ""
@@ -46907,7 +46844,7 @@ msgstr ""
 msgid "SecurityOrchestration|Send bot message"
 msgstr ""
 
-msgid "SecurityOrchestration|Several merge request approval policy criteria have been deprecated. Policies using these criteria will not work after GitLab 17.0 (May 10, 2024). You must edit these policies to replace or remove the deprecated criteria."
+msgid "SecurityOrchestration|Several merge result policy criteria have been deprecated. Policies using these elements will not work after GitLab 17.0 (May 10, 2024). You must edit these policies to remove the deprecated criteria."
 msgstr ""
 
 msgid "SecurityOrchestration|Severity is %{severity}."
@@ -47060,9 +46997,6 @@ msgstr ""
 msgid "SecurityOrchestration|Vulnerability age requires previously existing vulnerability states (detected, confirmed, resolved, or dismissed)"
 msgstr ""
 
-msgid "SecurityOrchestration|What does an example message look like?"
-msgstr ""
-
 msgid "SecurityOrchestration|When %{scanners} %{vulnerabilitiesAllowed} %{vulnerability} in an open merge request %{targeting}%{branches}%{branchExceptionsString}%{criteriaApply}"
 msgstr ""
 
@@ -47090,7 +47024,7 @@ msgstr ""
 msgid "SecurityOrchestration|You don't have any security policies yet"
 msgstr ""
 
-msgid "SecurityOrchestration|You must edit the policy and replace the deprecated syntax%{deprecatedProperties}. For details on its replacement, see the %{linkStart}policy documentation%{linkEnd}."
+msgid "SecurityOrchestration|You must edit the policy and replace the deprecated syntax%{deprecatedProperties}. For details on it's replacement, see the %{linkStart}policy documentation%{linkEnd}."
 msgstr ""
 
 msgid "SecurityOrchestration|You must select one or more compliance frameworks to which this policy should apply."
@@ -47180,7 +47114,7 @@ msgstr ""
 msgid "SecurityOrchestration|more than %{allowed}"
 msgstr ""
 
-msgid "SecurityOrchestration|newly_detected is replaced by %{firstLinkStart}new_needs_triage%{firstLinkEnd} and %{secondLinkStart}new_dismissed%{secondLinkEnd}"
+msgid "SecurityOrchestration|newly_detected is replaced by %{firstLinkStart}New::Needs Triage%{firstLinkEnd} and %{secondLinkStart}New::Dismissed%{secondLinkEnd}"
 msgstr ""
 
 msgid "SecurityOrchestration|or from:"
@@ -47220,9 +47154,6 @@ msgid "SecurityOrchestration|the %{namespaces} namespace"
 msgstr ""
 
 msgid "SecurityOrchestration|the default branch"
-msgstr ""
-
-msgid "SecurityOrchestration|type: scan_result_policy is replaced with %{linkStart}type: approval_policy%{linkEnd}"
 msgstr ""
 
 msgid "SecurityOrchestration|with %{exceptionType}"
@@ -51461,6 +51392,9 @@ msgstr ""
 msgid "Terraform|Remove"
 msgstr ""
 
+msgid "Terraform|Remove state file and versions"
+msgstr ""
+
 msgid "Terraform|Removed"
 msgstr ""
 
@@ -52906,6 +52840,9 @@ msgid "This feature is only available on paid plans."
 msgstr ""
 
 msgid "This feature requires local storage to be enabled"
+msgstr ""
+
+msgid "This field is auto-calculated based on the Progress score of its direct children. You can overwrite this value but it will be replaced by the auto-calculation anytime the Progress score of its direct children are updated."
 msgstr ""
 
 msgid "This field is auto-calculated based on the progress score of its direct children. You can overwrite this value but it will be replaced by the auto-calculation anytime the progress score of its direct children are updated."
@@ -57616,13 +57553,7 @@ msgstr ""
 msgid "Waiting for approvals"
 msgstr ""
 
-msgid "Waiting for assignees"
-msgstr ""
-
 msgid "Waiting for merge (open and assigned)"
-msgstr ""
-
-msgid "Waiting for reviewers"
 msgstr ""
 
 msgid "Want to see the data? Please ask an administrator for access."
@@ -58504,9 +58435,6 @@ msgstr ""
 msgid "WorkItem|%{usersLength} assignees"
 msgstr ""
 
-msgid "WorkItem|%{workItemType} created"
-msgstr ""
-
 msgid "WorkItem|%{workItemType} deleted"
 msgstr ""
 
@@ -58534,6 +58462,24 @@ msgstr ""
 msgid "WorkItem|Add a to do"
 msgstr ""
 
+msgid "WorkItem|Add assignee"
+msgstr ""
+
+msgid "WorkItem|Add assignees"
+msgstr ""
+
+msgid "WorkItem|Add due date"
+msgstr ""
+
+msgid "WorkItem|Add start date"
+msgstr ""
+
+msgid "WorkItem|Add to iteration"
+msgstr ""
+
+msgid "WorkItem|Add to milestone"
+msgstr ""
+
 msgid "WorkItem|All activity"
 msgstr ""
 
@@ -58557,6 +58503,11 @@ msgstr ""
 
 msgid "WorkItem|Assign parent"
 msgstr ""
+
+msgid "WorkItem|Assignee"
+msgid_plural "WorkItem|Assignees"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "WorkItem|Blocked by"
 msgstr ""
@@ -58631,6 +58582,9 @@ msgid "WorkItem|Discard changes"
 msgstr ""
 
 msgid "WorkItem|Due"
+msgstr ""
+
+msgid "WorkItem|Due date"
 msgstr ""
 
 msgid "WorkItem|Epic"
@@ -58882,6 +58836,9 @@ msgstr ""
 msgid "WorkItem|Start"
 msgstr ""
 
+msgid "WorkItem|Start date"
+msgstr ""
+
 msgid "WorkItem|Task"
 msgstr ""
 
@@ -58913,9 +58870,6 @@ msgid "WorkItem|The current task"
 msgstr ""
 
 msgid "WorkItem|This %{workItemType} is confidential and should only be visible to team members with at least Reporter access"
-msgstr ""
-
-msgid "WorkItem|This %{workItemType} is confidential and should only be visible to users having at least Reporter access."
 msgstr ""
 
 msgid "WorkItem|This %{workItemType} is currently blocked by the following items:"
@@ -60122,9 +60076,6 @@ msgstr ""
 msgid "Your applications"
 msgstr ""
 
-msgid "Your approvals"
-msgstr ""
-
 msgid "Your authorized applications"
 msgstr ""
 
@@ -60420,9 +60371,6 @@ msgid "access:"
 msgstr ""
 
 msgid "active project"
-msgstr ""
-
-msgid "activity"
 msgstr ""
 
 msgid "add at least one file to the repository"
@@ -62552,6 +62500,9 @@ msgid "updated %{time_ago}"
 msgstr ""
 
 msgid "uploads"
+msgstr ""
+
+msgid "url is already taken."
 msgstr ""
 
 msgid "user"

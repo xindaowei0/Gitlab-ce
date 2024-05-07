@@ -1,11 +1,11 @@
 ---
 stage: core platform
 group: Tenant Scale
-description: 'Cells: HTTP Routing Service'
+description: 'Cells: Routing Service'
 status: accepted
 ---
 
-# Cells: HTTP Routing Service
+# Cells: Routing Service
 
 This document describes design goals and architecture of Routing Service
 used by Cells. To better understand where the Routing Service fits
