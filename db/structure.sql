@@ -1078,7 +1078,7 @@ CREATE TABLE p_ci_builds (
     stage_idx integer,
     tag boolean,
     ref character varying,
-    user_id integer,
+    user_id_convert_to_bigint integer,
     type character varying,
     target_url character varying,
     description character varying,
@@ -1114,7 +1114,7 @@ CREATE TABLE p_ci_builds (
     runner_id bigint,
     trigger_request_id_convert_to_bigint bigint,
     upstream_pipeline_id bigint,
-    user_id_convert_to_bigint bigint,
+    user_id bigint,
     CONSTRAINT check_1e2fbd1b39 CHECK ((lock_version IS NOT NULL))
 )
 PARTITION BY LIST (partition_id);
@@ -6172,7 +6172,7 @@ CREATE TABLE ci_builds (
     stage_idx integer,
     tag boolean,
     ref character varying,
-    user_id integer,
+    user_id_convert_to_bigint integer,
     type character varying,
     target_url character varying,
     description character varying,
@@ -6208,7 +6208,7 @@ CREATE TABLE ci_builds (
     runner_id bigint,
     trigger_request_id_convert_to_bigint bigint,
     upstream_pipeline_id bigint,
-    user_id_convert_to_bigint bigint,
+    user_id bigint,
     CONSTRAINT check_1e2fbd1b39 CHECK ((lock_version IS NOT NULL))
 );
 
@@ -26624,6 +26624,8 @@ CREATE UNIQUE INDEX index_operations_user_lists_on_project_id_and_name ON operat
 CREATE UNIQUE INDEX index_ops_feature_flags_issues_on_feature_flag_id_and_issue_id ON operations_feature_flags_issues USING btree (feature_flag_id, issue_id);
 
 CREATE UNIQUE INDEX index_ops_strategies_user_lists_on_strategy_id_and_user_list_id ON operations_strategies_user_lists USING btree (strategy_id, user_list_id);
+
+CREATE INDEX index_organization_users_on_org_id_access_level_user_id ON organization_users USING btree (organization_id, access_level, user_id);
 
 CREATE INDEX index_organization_users_on_organization_id_and_id ON organization_users USING btree (organization_id, id);
 
