@@ -17,7 +17,7 @@ Design tokens are provided in different modes (default/dark) and file formats fo
 **JavaScript**
 
 ```javascript
-import { BLUE_500 } from '@gitlab/ui/dist/tokens/js/tokens';
+import { BLUE_500 } from '@gitlab/ui/src/tokens/build/js/tokens';
 
 const color = BLUE_500; // #1f75cb
 ```
@@ -25,7 +25,7 @@ const color = BLUE_500; // #1f75cb
 **CSS**
 
 ```css
-@import '@gitlab/ui/dist/tokens/css/tokens';
+@import '@gitlab/ui/src/tokens/build/css/tokens';
 
 .elem {
   color: var(--blue-500); /* #1f75cb */
@@ -35,7 +35,7 @@ const color = BLUE_500; // #1f75cb
 **SCSS**
 
 ```scss
-@import '@gitlab/ui/dist/tokens/scss/tokens';
+@import '@gitlab/ui/src/tokens/build/scss/tokens';
 
 .elem {
   color: $blue-500; /* #1f75cb */
@@ -49,7 +49,7 @@ Where color design tokens are updated for dark mode, their values are provided w
 **JavaScript**
 
 ```javascript
-import { BLUE_500 } from '@gitlab/ui/dist/tokens/js/tokens.dark';
+import { BLUE_500 } from '@gitlab/ui/src/tokens/build/js/tokens.dark';
 
 const color = BLUE_500; // #428fdc
 ```
@@ -57,7 +57,7 @@ const color = BLUE_500; // #428fdc
 **CSS**
 
 ```css
-@import '@gitlab/ui/dist/tokens/css/tokens.dark';
+@import '@gitlab/ui/src/tokens/build/css/tokens.dark';
 
 .elem {
   color: var(--blue-500); /* #428fdc */
@@ -67,7 +67,7 @@ const color = BLUE_500; // #428fdc
 **SCSS**
 
 ```scss
-@import '@gitlab/ui/dist/tokens/scss/tokens.dark';
+@import '@gitlab/ui/src/tokens/build/scss/tokens.dark';
 
 .elem {
   color: $blue-500; /* #428fdc */
