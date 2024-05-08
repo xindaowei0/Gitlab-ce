@@ -5075,6 +5075,9 @@ msgstr ""
 msgid "Allow %{strongOpen}%{group_name}%{strongClose} to sign you in?"
 msgstr ""
 
+msgid "Allow %{strongOpen}%{provider}%{strongClose} to sign you in?"
+msgstr ""
+
 msgid "Allow access to members of the following group"
 msgstr ""
 
@@ -7472,6 +7475,9 @@ msgstr ""
 msgid "Authorize %{link_to_client} to use your account?"
 msgstr ""
 
+msgid "Authorize identity provider link"
+msgstr ""
+
 msgid "Authorized %{new_chat_name}"
 msgstr ""
 
@@ -7500,6 +7506,9 @@ msgid "AuthorizedApplication|Revoke application"
 msgstr ""
 
 msgid "AuthorizedApplication|There was an error trying to renew the application secret. Please try again."
+msgstr ""
+
+msgid "Authorizing allows you to sign in with %{strongOpen}%{provider}%{strongClose}."
 msgstr ""
 
 msgid "Authors: %{authors}"
@@ -15891,6 +15900,9 @@ msgstr[1] ""
 msgid "CycleAnalytics|'%{name}' is collecting the data. This can take a few minutes."
 msgstr ""
 
+msgid "CycleAnalytics|Average duration"
+msgstr ""
+
 msgid "CycleAnalytics|Average time to completion"
 msgstr ""
 
@@ -15915,7 +15927,13 @@ msgstr ""
 msgid "CycleAnalytics|If you have recently upgraded your GitLab license from a tier without this feature, it can take up to 30 minutes for data to collect and display."
 msgstr ""
 
+msgid "CycleAnalytics|Item count"
+msgstr ""
+
 msgid "CycleAnalytics|Lead time for changes"
+msgstr ""
+
+msgid "CycleAnalytics|Median duration"
 msgstr ""
 
 msgid "CycleAnalytics|New value stream…"
@@ -15969,6 +15987,9 @@ msgid "CycleAnalytics|not allowed for the given start event"
 msgstr ""
 
 msgid "CycleAnalytics|project dropdown filter"
+msgstr ""
+
+msgid "CycleAnalytics|seconds"
 msgstr ""
 
 msgid "DAG visualization requires at least 3 dependent jobs."
@@ -20521,6 +20542,9 @@ msgid "Error fetching the dependency list. Please check your network connection 
 msgstr ""
 
 msgid "Error fetching the dependency list: %{errorDetails}"
+msgstr ""
+
+msgid "Error linking identity: %{errors}"
 msgstr ""
 
 msgid "Error loading branch data. Please try again."
@@ -26092,6 +26116,9 @@ msgid "Identifiers"
 msgstr ""
 
 msgid "Identities"
+msgstr ""
+
+msgid "Identity already exists"
 msgstr ""
 
 msgid "Identity verification exemption"
@@ -53866,6 +53893,9 @@ msgid "To add active contacts, use /add_contacts."
 msgstr ""
 
 msgid "To add the entry manually, provide the following details to the application on your phone."
+msgstr ""
+
+msgid "To allow %{strongOpen}%{provider}%{strongClose} to manage your GitLab account %{strongOpen}%{username}%{strongClose} (%{email}) after you sign in successfully using single sign-on, select %{strongOpen}Authorize%{strongClose}."
 msgstr ""
 
 msgid "To allow the user to confirm their identity by only confirming an email address and skip phone number and/or credit card verification, create an identity verification exemption using the button below."
