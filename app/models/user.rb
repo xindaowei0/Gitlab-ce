@@ -1239,10 +1239,14 @@ class User < MainClusterwide::ApplicationRecord
     gpg_keys.each(&:update_invalid_gpg_signatures)
   end
 
-  # Returns the groups a user has access to, either through a membership or a project authorization
+  # Returns the groups a user has access to, either through direct or inherited membership or a project authorization
   def authorized_groups
     Group.unscoped do
-      authorized_groups_with_shared_membership
+      if Feature.enabled?(:autocomplete_inherited_subgroups, self)
+        authorized_groups_with_shared_membership.self_and_descendants
+      else
+        authorized_groups_with_shared_membership
+      end
     end
   end
 

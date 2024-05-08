@@ -4767,7 +4767,17 @@ RSpec.describe User, feature_category: :user_profile do
 
     subject { user.authorized_groups }
 
-    it { is_expected.to contain_exactly private_group, project_group }
+    it { is_expected.to contain_exactly private_group, child_group, project_group }
+
+    context 'when autocomplete_inherited_subgroups is disabled' do
+      before do
+        stub_feature_flags(autocomplete_inherited_subgroups: false)
+      end
+
+      it 'omits subgroups with inherited membership' do
+        is_expected.to contain_exactly private_group, project_group
+      end
+    end
 
     context 'with shared memberships' do
       let!(:shared_group) { create(:group) }
