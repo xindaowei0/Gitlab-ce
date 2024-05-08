@@ -89,9 +89,6 @@ RSpec.describe User, feature_category: :user_profile do
     it { is_expected.to delegate_method(:use_new_navigation).to(:user_preference) }
     it { is_expected.to delegate_method(:use_new_navigation=).to(:user_preference).with_arguments(:args) }
 
-    it { is_expected.to delegate_method(:extensions_marketplace_enabled).to(:user_preference) }
-    it { is_expected.to delegate_method(:extensions_marketplace_enabled=).to(:user_preference).with_arguments(:args) }
-
     it { is_expected.to delegate_method(:pinned_nav_items).to(:user_preference) }
     it { is_expected.to delegate_method(:pinned_nav_items=).to(:user_preference).with_arguments(:args) }
 
@@ -5681,8 +5678,8 @@ RSpec.describe User, feature_category: :user_profile do
   end
 
   describe '#owns_organization?' do
+    let_it_be(:user) { create(:user) }
     let_it_be(:organization) { create(:organization) }
-    let(:user) { create(:user) }
 
     subject { user.owns_organization?(organization_param) }
 

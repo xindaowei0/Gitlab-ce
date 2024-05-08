@@ -386,7 +386,7 @@ module MergeRequestsHelper
           title: _('Merged as assignee (1 week ago)'),
           query: 'assignedMergeRequests',
           variables: {
-            state: 'merged',
+            status: 'merged',
             mergedAfter: 1.week.ago.to_time.iso8601
           }
         },
@@ -394,7 +394,7 @@ module MergeRequestsHelper
           title: _('Merged as reviewer (1 week ago)'),
           query: 'reviewRequestedMergeRequests',
           variables: {
-            state: 'merged',
+            status: 'merged',
             mergedAfter: 1.week.ago.to_time.iso8601
           }
         }
