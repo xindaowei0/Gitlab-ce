@@ -544,9 +544,6 @@ msgstr ""
 msgid "%{argument_name} must be formatted correctly. For example: 1h 30m."
 msgstr ""
 
-msgid "%{attribute} is already taken."
-msgstr ""
-
 msgid "%{author_link} cloned %{original_issue} to %{new_issue}."
 msgstr ""
 
@@ -3089,7 +3086,7 @@ msgstr ""
 msgid "Add deploy keys to grant read/write access to this repository. %{link_start}What are deploy keys?%{link_end}"
 msgstr ""
 
-msgid "Add email participant(s) that don't have a GitLab account."
+msgid "Add email participant(s)"
 msgstr ""
 
 msgid "Add environment"
@@ -3344,7 +3341,7 @@ msgstr ""
 msgid "Adds an issue to an epic."
 msgstr ""
 
-msgid "Adds email participant(s) that don't have a GitLab account."
+msgid "Adds email participant(s)."
 msgstr ""
 
 msgid "Adds this %{issuable_type} as related to the %{issuable_type} it was created from"
@@ -3608,7 +3605,7 @@ msgstr ""
 msgid "AdminSettings|%{strongStart}WARNING:%{strongEnd} Environment variable %{environment_variable} does not exist or is not pointing to a valid directory. %{icon_link}"
 msgstr ""
 
-msgid "AdminSettings|A Let's Encrypt account will be configured for this GitLab instance using this email address. You will receive emails to warn of expiring certificates. %{link_start}Learn more%{link_end}."
+msgid "AdminSettings|A Let's Encrypt account will be configured for this GitLab instance using this email address. You will receive emails to warn of expiring certificates. %{link_start}Learn more.%{link_end}"
 msgstr ""
 
 msgid "AdminSettings|Add a custom message with details about instance runners. The message is visible when you view runners for projects and groups. Markdown is supported."
@@ -3677,7 +3674,7 @@ msgstr ""
 msgid "AdminSettings|Display a banner on merge requests in projects with no pipelines to initiate steps to add a .gitlab-ci.yml file."
 msgstr ""
 
-msgid "AdminSettings|Domain verification is an essential security measure for public GitLab sites. Users are required to demonstrate they control a domain before it is enabled. %{link_start}Learn more%{link_end}."
+msgid "AdminSettings|Domain verification is an essential security measure for public GitLab sites. Users are required to demonstrate they control a domain before it is enabled. %{link_start}Learn more.%{link_end}"
 msgstr ""
 
 msgid "AdminSettings|Download payload"
@@ -3884,7 +3881,7 @@ msgstr ""
 msgid "AdminSettings|Select a group to use as a source of custom templates for new projects. %{link_start}Learn more%{link_end}."
 msgstr ""
 
-msgid "AdminSettings|Select to disable public access for Pages sites, which requires users to sign in for access to the Pages sites in your instance. %{link_start}Learn more%{link_end}."
+msgid "AdminSettings|Select to disable public access for Pages sites, which requires users to sign in for access to the Pages sites in your instance. %{link_start}Learn more.%{link_end}"
 msgstr ""
 
 msgid "AdminSettings|Send email to maintainers after project is inactive for"
@@ -3917,10 +3914,10 @@ msgstr ""
 msgid "AdminSettings|Set the initial name and protections for the default branch of new repositories created in the instance."
 msgstr ""
 
-msgid "AdminSettings|Set the maximum number of GitLab Pages custom domains per project (0 for unlimited). %{link_start}Learn more%{link_end}."
+msgid "AdminSettings|Set the maximum number of GitLab Pages custom domains per project (0 for unlimited). %{link_start}Learn more.%{link_end}"
 msgstr ""
 
-msgid "AdminSettings|Set the maximum size of GitLab Pages per project (0 for unlimited). %{link_start}Learn more%{link_end}."
+msgid "AdminSettings|Set the maximum size of GitLab Pages per project (0 for unlimited). %{link_start}Learn more.%{link_end}"
 msgstr ""
 
 msgid "AdminSettings|Set visibility of project contents and configure Git access protocols."
@@ -5073,9 +5070,6 @@ msgid "All users with matching phone numbers"
 msgstr ""
 
 msgid "Allow %{strongOpen}%{group_name}%{strongClose} to sign you in?"
-msgstr ""
-
-msgid "Allow %{strongOpen}%{provider}%{strongClose} to sign you in?"
 msgstr ""
 
 msgid "Allow access to members of the following group"
@@ -7475,9 +7469,6 @@ msgstr ""
 msgid "Authorize %{link_to_client} to use your account?"
 msgstr ""
 
-msgid "Authorize identity provider link"
-msgstr ""
-
 msgid "Authorized %{new_chat_name}"
 msgstr ""
 
@@ -7506,9 +7497,6 @@ msgid "AuthorizedApplication|Revoke application"
 msgstr ""
 
 msgid "AuthorizedApplication|There was an error trying to renew the application secret. Please try again."
-msgstr ""
-
-msgid "Authorizing allows you to sign in with %{strongOpen}%{provider}%{strongClose}."
 msgstr ""
 
 msgid "Authors: %{authors}"
@@ -7635,9 +7623,6 @@ msgid "Awaiting user signup"
 msgstr ""
 
 msgid "AwardEmoji|No emoji found."
-msgstr ""
-
-msgid "AwsDestinationValidator validates only aws external audit event destinations."
 msgstr ""
 
 msgid "B"
@@ -13210,9 +13195,6 @@ msgstr ""
 msgid "ComplianceFrameworks|Name is required"
 msgstr ""
 
-msgid "ComplianceFrameworks|Name is required, and must be less than 255 characters"
-msgstr ""
-
 msgid "ComplianceFrameworks|Name, description"
 msgstr ""
 
@@ -16960,13 +16942,7 @@ msgstr ""
 msgid "DefaultBranchProtection|Not protected"
 msgstr ""
 
-msgid "DefaultBranchProtection|Once a repository is created this branch will be protected."
-msgstr ""
-
 msgid "DefaultBranchProtection|Partially protected"
-msgstr ""
-
-msgid "DefaultBranchProtection|Protected"
 msgstr ""
 
 msgid "DefaultBranchProtection|Protected against pushes"
@@ -19158,12 +19134,6 @@ msgstr ""
 msgid "DuoProTrial|Code refactorization"
 msgstr ""
 
-msgid "DuoProTrial|Day %{daysUsed}/%{duration}"
-msgstr ""
-
-msgid "DuoProTrial|GitLab Duo Pro Trial"
-msgstr ""
-
 msgid "DuoProTrial|GitLab Duo Pro is designed to make teams more efficient throughout the software development lifecycle with:"
 msgstr ""
 
@@ -20085,6 +20055,12 @@ msgstr ""
 msgid "Environments|Create an environment"
 msgstr ""
 
+msgid "Environments|Dashboard is up to date"
+msgstr ""
+
+msgid "Environments|Dashboard synced"
+msgstr ""
+
 msgid "Environments|Delete"
 msgstr ""
 
@@ -20187,16 +20163,10 @@ msgstr ""
 msgid "Environments|Re-deploy to environment"
 msgstr ""
 
-msgid "Environments|Refresh"
+msgid "Environments|Refresh dashboard"
 msgstr ""
 
 msgid "Environments|Refresh to sync new data"
-msgstr ""
-
-msgid "Environments|Resource is up to date"
-msgstr ""
-
-msgid "Environments|Retrieving resource status"
 msgstr ""
 
 msgid "Environments|Rollback environment"
@@ -20244,9 +20214,6 @@ msgstr ""
 msgid "Environments|Stopping %{environmentName}"
 msgstr ""
 
-msgid "Environments|Synced"
-msgstr ""
-
 msgid "Environments|There are no deployments for this environment yet. %{linkStart}Learn more about setting up deployments.%{linkEnd}"
 msgstr ""
 
@@ -20271,6 +20238,9 @@ msgstr ""
 msgid "Environments|Updating"
 msgstr ""
 
+msgid "Environments|Updating dashboard"
+msgstr ""
+
 msgid "Environments|by %{avatar}"
 msgstr ""
 
@@ -20289,9 +20259,6 @@ msgstr ""
 msgid "Environment|Cluster agent not found."
 msgstr ""
 
-msgid "Environment|Dashboard"
-msgstr ""
-
 msgid "Environment|Deployment tier"
 msgstr ""
 
@@ -20299,9 +20266,6 @@ msgid "Environment|Environment status"
 msgstr ""
 
 msgid "Environment|External IP"
-msgstr ""
-
-msgid "Environment|Flux Sync"
 msgstr ""
 
 msgid "Environment|Forbidden to access the cluster agent from this environment."
@@ -20332,6 +20296,9 @@ msgid "Environment|Services"
 msgstr ""
 
 msgid "Environment|Stalled"
+msgstr ""
+
+msgid "Environment|Sync status"
 msgstr ""
 
 msgid "Environment|There are no Kubernetes cluster connections configured for this environment. Connect a cluster to add the status of your workloads, resources, and the Flux reconciliation state to the dashboard. %{linkStart}Learn more about Kubernetes integration.%{linkEnd}"
@@ -20530,9 +20497,6 @@ msgid "Error fetching the dependency list. Please check your network connection 
 msgstr ""
 
 msgid "Error fetching the dependency list: %{errorDetails}"
-msgstr ""
-
-msgid "Error linking identity: %{errors}"
 msgstr ""
 
 msgid "Error loading branch data. Please try again."
@@ -24146,13 +24110,7 @@ msgstr[1] ""
 msgid "GoogleArtifactRegistry|%{linkStart}Install the Google Cloud CLI%{linkEnd}."
 msgstr ""
 
-msgid "GoogleArtifactRegistry|1. Repository"
-msgstr ""
-
-msgid "GoogleArtifactRegistry|2. Set up permissions"
-msgstr ""
-
-msgid "GoogleArtifactRegistry|After the roles have been granted, select %{strongStart}Save changes%{strongEnd} to continue."
+msgid "GoogleArtifactRegistry|After the policies have been created, select %{strongStart}Save changes%{strongEnd} to continue."
 msgstr ""
 
 msgid "GoogleArtifactRegistry|An error occurred while fetching the artifact details."
@@ -24161,7 +24119,16 @@ msgstr ""
 msgid "GoogleArtifactRegistry|An error occurred while fetching the artifacts."
 msgstr ""
 
+msgid "GoogleArtifactRegistry|Before you begin:"
+msgstr ""
+
 msgid "GoogleArtifactRegistry|Built"
+msgstr ""
+
+msgid "GoogleArtifactRegistry|Configuration instructions"
+msgstr ""
+
+msgid "GoogleArtifactRegistry|Configure Google Cloud IAM policies"
 msgstr ""
 
 msgid "GoogleArtifactRegistry|Configure in settings"
@@ -24182,7 +24149,7 @@ msgstr ""
 msgid "GoogleArtifactRegistry|Digest"
 msgstr ""
 
-msgid "GoogleArtifactRegistry|Ensure you have the %{linkStart}permissions%{linkEnd} to manage access to your Google Cloud project."
+msgid "GoogleArtifactRegistry|Ensure you have the %{linkStart}permissions needed%{linkEnd} in your Google Cloud project."
 msgstr ""
 
 msgid "GoogleArtifactRegistry|First, secure your usage with the %{strongStart}Google Cloud IAM%{strongEnd} integration. Simplify access without the need to manage accounts or keys."
@@ -24230,19 +24197,13 @@ msgstr ""
 msgid "GoogleArtifactRegistry|Repository: %{repository}"
 msgstr ""
 
-msgid "GoogleArtifactRegistry|Run the following command to grant roles in your Google Cloud project. You might be prompted to sign into Google."
+msgid "GoogleArtifactRegistry|Run the following command to set up IAM read and write policies in your Google Cloud project."
 msgstr ""
 
 msgid "GoogleArtifactRegistry|Set up Google Cloud IAM"
 msgstr ""
 
 msgid "GoogleArtifactRegistry|Tags"
-msgstr ""
-
-msgid "GoogleArtifactRegistry|To improve security, use a Google Cloud project for resources only, separate from CI/CD and identity management projects."
-msgstr ""
-
-msgid "GoogleArtifactRegistry|To use the integration, allow this GitLab project to read and write to Google Artifact Registry. You can use the following recommended setup or customize it with other %{claimsStart}OIDC custom claims%{claimsEnd} and %{rolesStart}Artifact Registry roles%{rolesEnd}."
 msgstr ""
 
 msgid "GoogleArtifactRegistry|Updated"
@@ -24260,6 +24221,12 @@ msgstr ""
 msgid "GoogleArtifactRegistry|Virtual size"
 msgstr ""
 
+msgid "GoogleArtifactRegistry|You might be prompted to sign into Google."
+msgstr ""
+
+msgid "GoogleArtifactRegistry|Your Google Cloud project must have specific Identity and Access Management (IAM) policies to use the Artifact Registry repository in this GitLab project."
+msgstr ""
+
 msgid "GoogleCloud|%{linkStart}Switch to the guided setup%{linkEnd} if you can manage workload identity federation in Google Cloud. %{link2Start}What are the required permissions?%{link2End}"
 msgstr ""
 
@@ -24269,9 +24236,6 @@ msgstr ""
 msgid "GoogleCloud|%{link_start}Explore Google Cloud integration with GitLab%{link_end}, for CI/CD and more."
 msgstr ""
 
-msgid "GoogleCloud|%{link_start}Where’s my project ID? %{icon}%{link_end} Can be 6 to 30 lowercase letters, numbers, or hyphens. Must start with a letter and end with a letter or number. Example: %{code_start}my-sample-project-191923%{code_end}."
-msgstr ""
-
 msgid "GoogleCloud|After Google Cloud workload identity federation has been set up, select %{strongStart}Continue%{strongEnd}."
 msgstr ""
 
@@ -24279,9 +24243,6 @@ msgid "GoogleCloud|After the Google Cloud workload identity federation has been 
 msgstr ""
 
 msgid "GoogleCloud|Before you begin, %{linkStart}install the Google Cloud CLI%{linkEnd}."
-msgstr ""
-
-msgid "GoogleCloud|Can be up to 63 lowercase letters, numbers, or hyphens. Must start with a letter and end with a letter or number. Repository must be Docker format and Standard mode."
 msgstr ""
 
 msgid "GoogleCloud|Cancel"
@@ -24404,6 +24365,9 @@ msgstr ""
 msgid "GoogleCloud|Repository location"
 msgstr ""
 
+msgid "GoogleCloud|Repository must be Docker format and Standard mode."
+msgstr ""
+
 msgid "GoogleCloud|Repository name"
 msgstr ""
 
@@ -24429,6 +24393,9 @@ msgid "GoogleCloud|The Google Cloud Identity and Access Management integration i
 msgstr ""
 
 msgid "GoogleCloud|The google_cloud_support feature is not available"
+msgstr ""
+
+msgid "GoogleCloud|To improve security, use a dedicated project for resources, separate from CI/CD and identity management projects. %{link_start}Where’s my project ID? %{icon}%{link_end}"
 msgstr ""
 
 msgid "GoogleCloud|Workload identity federation"
@@ -26104,9 +26071,6 @@ msgid "Identifiers"
 msgstr ""
 
 msgid "Identities"
-msgstr ""
-
-msgid "Identity already exists"
 msgstr ""
 
 msgid "Identity verification exemption"
@@ -35109,16 +35073,25 @@ msgstr ""
 msgid "ObservabilityLogs|Check again"
 msgstr ""
 
-msgid "ObservabilityLogs|Count"
+msgid "ObservabilityLogs|Date"
 msgstr ""
 
-msgid "ObservabilityLogs|Date"
+msgid "ObservabilityLogs|Debug"
+msgstr ""
+
+msgid "ObservabilityLogs|Error"
 msgstr ""
 
 msgid "ObservabilityLogs|Failed to load logs."
 msgstr ""
 
+msgid "ObservabilityLogs|Fatal"
+msgstr ""
+
 msgid "ObservabilityLogs|Fingerprint"
+msgstr ""
+
+msgid "ObservabilityLogs|Info"
 msgstr ""
 
 msgid "ObservabilityLogs|Level"
@@ -35160,10 +35133,16 @@ msgstr ""
 msgid "ObservabilityLogs|Span ID"
 msgstr ""
 
+msgid "ObservabilityLogs|Trace"
+msgstr ""
+
 msgid "ObservabilityLogs|Trace Flags"
 msgstr ""
 
 msgid "ObservabilityLogs|Trace ID"
+msgstr ""
+
+msgid "ObservabilityLogs|Warning"
 msgstr ""
 
 msgid "ObservabilityLogs|name"
@@ -35968,9 +35947,6 @@ msgid "Organization|An error occurred deleting the project. Please refresh the p
 msgstr ""
 
 msgid "Organization|An error occurred loading organizations. Please refresh the page to try again."
-msgstr ""
-
-msgid "Organization|An error occurred loading the activity. Please refresh the page to try again."
 msgstr ""
 
 msgid "Organization|An error occurred loading the groups. Please refresh the page to try again."
@@ -38786,27 +38762,6 @@ msgstr ""
 msgid "Preferences saved."
 msgstr ""
 
-msgid "PreferencesIntegrations|By using the Extension Marketplace, you will send data, such as IP address and other device information, to %{url} in accordance with their independent terms and privacy policy."
-msgstr ""
-
-msgid "PreferencesIntegrations|GitLab does not assume any responsibility for the functionality of these third-party extensions. Each %{boldStart}third-party%{boldEnd} extension has %{boldStart}their own independent%{boldEnd} terms and conditions listed in the marketplace. By installing an extension, you are agreeing to the terms & conditions and Privacy Policy that govern each individual extension as listed in the marketplace."
-msgstr ""
-
-msgid "PreferencesIntegrations|I understand"
-msgstr ""
-
-msgid "PreferencesIntegrations|Learn more"
-msgstr ""
-
-msgid "PreferencesIntegrations|Third-Party Extensions Acknowledgement"
-msgstr ""
-
-msgid "PreferencesIntegrations|Third-party extensions are now available in the Web IDE. While each extension runs in a secure browser sandbox, %{boldStart}third-party extensions%{boldEnd} may have access to the contents of the files opened in the Web IDE, %{boldStart}including any personal data in those files%{boldEnd}, and may communicate with external servers."
-msgstr ""
-
-msgid "PreferencesIntegrations|Uses %{extensions_marketplace_home} as the extension marketplace for the Web IDE."
-msgstr ""
-
 msgid "Preferences|%{link_start}List of keyboard shortcuts%{link_end}"
 msgstr ""
 
@@ -38871,9 +38826,6 @@ msgid "Preferences|Enable Gitpod integration"
 msgstr ""
 
 msgid "Preferences|Enable Zoekt code search"
-msgstr ""
-
-msgid "Preferences|Enable extension marketplace"
 msgstr ""
 
 msgid "Preferences|Enable follow users"
@@ -38964,9 +38916,6 @@ msgid "Preferences|Turns on or off the preference to search with Zoekt instead o
 msgstr ""
 
 msgid "Preferences|Use relative times"
-msgstr ""
-
-msgid "Preferences|Web IDE"
 msgstr ""
 
 msgid "Preferences|When you type in a description or comment box, pressing %{kbdOpen}Enter%{kbdClose} in a list adds a new item below."
@@ -41656,9 +41605,6 @@ msgstr ""
 msgid "ProtectedBranch|Allow all users with push access to force push."
 msgstr ""
 
-msgid "ProtectedBranch|Allow developers to push to the initial commit"
-msgstr ""
-
 msgid "ProtectedBranch|Allowed to create"
 msgstr ""
 
@@ -41672,9 +41618,6 @@ msgid "ProtectedBranch|Allowed to merge"
 msgstr ""
 
 msgid "ProtectedBranch|Allowed to merge:"
-msgstr ""
-
-msgid "ProtectedBranch|Allowed to push"
 msgstr ""
 
 msgid "ProtectedBranch|Allowed to push and merge"
@@ -41705,9 +41648,6 @@ msgid "ProtectedBranch|Code owner approval"
 msgstr ""
 
 msgid "ProtectedBranch|Create wildcard"
-msgstr ""
-
-msgid "ProtectedBranch|Developers can push the initial commit to a repository, but none afterward."
 msgstr ""
 
 msgid "ProtectedBranch|Does not apply to users **Allowed to push** when pushing directly to the branch. Optional sections are not enforced."
@@ -41750,9 +41690,6 @@ msgid "ProtectedBranch|Protected branches"
 msgstr ""
 
 msgid "ProtectedBranch|Reject code pushes that change files listed in the CODEOWNERS file."
-msgstr ""
-
-msgid "ProtectedBranch|Require approval from code owners"
 msgstr ""
 
 msgid "ProtectedBranch|Require approval from code owners:"
@@ -51364,6 +51301,12 @@ msgstr ""
 msgid "Templates"
 msgstr ""
 
+msgid "TemporaryStorageIncrease|can only be set once"
+msgstr ""
+
+msgid "TemporaryStorageIncrease|can only be set with more than %{percentage}%% usage"
+msgstr ""
+
 msgid "Terminal"
 msgstr ""
 
@@ -51501,6 +51444,9 @@ msgid "Terraform|Pipeline"
 msgstr ""
 
 msgid "Terraform|Remove"
+msgstr ""
+
+msgid "Terraform|Remove state file and versions"
 msgstr ""
 
 msgid "Terraform|Removed"
@@ -53881,9 +53827,6 @@ msgid "To add active contacts, use /add_contacts."
 msgstr ""
 
 msgid "To add the entry manually, provide the following details to the application on your phone."
-msgstr ""
-
-msgid "To allow %{strongOpen}%{provider}%{strongClose} to manage your GitLab account %{strongOpen}%{username}%{strongClose} (%{email}) after you sign in successfully using single sign-on, select %{strongOpen}Authorize%{strongClose}."
 msgstr ""
 
 msgid "To allow the user to confirm their identity by only confirming an email address and skip phone number and/or credit card verification, create an identity verification exemption using the button below."
@@ -62597,6 +62540,9 @@ msgid "updated %{time_ago}"
 msgstr ""
 
 msgid "uploads"
+msgstr ""
+
+msgid "url is already taken."
 msgstr ""
 
 msgid "user"

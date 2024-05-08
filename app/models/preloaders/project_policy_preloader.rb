@@ -12,7 +12,7 @@ module Preloaders
 
       ActiveRecord::Associations::Preloader.new(
         records: projects,
-        associations: { creator: [], organization: :organization_users, group: :route, namespace: :owner }
+        associations: { group: :route, namespace: :owner }
       ).call
       ::Preloaders::UserMaxAccessLevelInProjectsPreloader.new(projects, current_user).execute
     end

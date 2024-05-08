@@ -341,7 +341,7 @@ module MergeRequestsHelper
   end
 
   def merge_request_dashboard_enabled?(current_user)
-    current_user.merge_request_dashboard_enabled?
+    Feature.enabled?(:merge_request_dashboard, current_user, type: :wip)
   end
 
   def merge_request_dashboard_data
@@ -386,7 +386,7 @@ module MergeRequestsHelper
           title: _('Merged as assignee (1 week ago)'),
           query: 'assignedMergeRequests',
           variables: {
-            state: 'merged',
+            status: 'merged',
             mergedAfter: 1.week.ago.to_time.iso8601
           }
         },
@@ -394,7 +394,7 @@ module MergeRequestsHelper
           title: _('Merged as reviewer (1 week ago)'),
           query: 'reviewRequestedMergeRequests',
           variables: {
-            state: 'merged',
+            status: 'merged',
             mergedAfter: 1.week.ago.to_time.iso8601
           }
         }

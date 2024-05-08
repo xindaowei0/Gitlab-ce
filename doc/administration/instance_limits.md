@@ -482,7 +482,7 @@ limit is checked every time a new trigger is created.
 If a new trigger would cause the total number of pipeline triggers to exceed the
 limit, the trigger is considered invalid.
 
-Set the limit to `0` to disable it. Defaults to `25000` on self-managed instances.
+Set the limit to `0` to disable it. Defaults to `150` on self-managed instances.
 
 To set this limit to `100` on a self-managed installation, run the following in the
 [GitLab Rails console](operations/rails_console.md#starting-a-rails-console-session):
@@ -666,11 +666,6 @@ The total number of custom domains per GitLab Pages website is limited to `150` 
 The default limit for [GitLab self-managed](../subscriptions/self_managed/index.md) is `0` (unlimited).
 To set a limit on your self-managed instance, use the
 [Admin Area](pages/index.md#set-maximum-number-of-gitlab-pages-custom-domains-for-a-project).
-
-### Number of extra Pages deployments when using multiple deployments
-
-When using [multiple Pages deployments](../user/project/pages/index.md#create-multiple-deployments), the total number
-of extra Pages deployments permitted for a top-level namespace is 1000.
 
 ### Number of registered runners per scope
 

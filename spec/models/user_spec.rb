@@ -89,9 +89,6 @@ RSpec.describe User, feature_category: :user_profile do
     it { is_expected.to delegate_method(:use_new_navigation).to(:user_preference) }
     it { is_expected.to delegate_method(:use_new_navigation=).to(:user_preference).with_arguments(:args) }
 
-    it { is_expected.to delegate_method(:extensions_marketplace_enabled).to(:user_preference) }
-    it { is_expected.to delegate_method(:extensions_marketplace_enabled=).to(:user_preference).with_arguments(:args) }
-
     it { is_expected.to delegate_method(:pinned_nav_items).to(:user_preference) }
     it { is_expected.to delegate_method(:pinned_nav_items=).to(:user_preference).with_arguments(:args) }
 
@@ -5681,8 +5678,8 @@ RSpec.describe User, feature_category: :user_profile do
   end
 
   describe '#owns_organization?' do
+    let_it_be(:user) { create(:user) }
     let_it_be(:organization) { create(:organization) }
-    let(:user) { create(:user) }
 
     subject { user.owns_organization?(organization_param) }
 
@@ -5702,13 +5699,6 @@ RSpec.describe User, feature_category: :user_profile do
       let(:organization_param) { nil }
 
       it { is_expected.to be_falsey }
-    end
-
-    it 'memoize results' do
-      ActiveRecord::QueryRecorder.new { user.owns_organization?(organization) }
-      second_query = ActiveRecord::QueryRecorder.new { user.owns_organization?(organization) }
-
-      expect(second_query.count).to eq(0)
     end
   end
 
@@ -5890,8 +5880,8 @@ RSpec.describe User, feature_category: :user_profile do
     it 'invalidates cache for Merge Request counter' do
       cache_mock = double
 
-      expect(cache_mock).to receive(:delete).with(['users', user.id, 'assigned_open_merge_requests_count', false])
-      expect(cache_mock).to receive(:delete).with(['users', user.id, 'review_requested_open_merge_requests_count', false])
+      expect(cache_mock).to receive(:delete).with(['users', user.id, 'assigned_open_merge_requests_count'])
+      expect(cache_mock).to receive(:delete).with(['users', user.id, 'review_requested_open_merge_requests_count'])
 
       allow(Rails).to receive(:cache).and_return(cache_mock)
 
@@ -5969,27 +5959,6 @@ RSpec.describe User, feature_category: :user_profile do
 
       expect(user.assigned_open_merge_requests_count(force: true)).to eq 1
     end
-
-    context 'when merge_request_dashboard feature flag is enabled' do
-      before do
-        stub_feature_flags(merge_request_dashboard: true)
-      end
-
-      it 'returns number of open merge requests from non-archived projects where a reviewer has requested changes' do
-        user    = create(:user)
-        project = create(:project, :public)
-        archived_project = create(:project, :public, :archived)
-
-        mr = create(:merge_request, source_project: project, author: user, assignees: [user], reviewers: [user])
-        create(:merge_request, source_project: project, source_branch: 'feature_conflict', author: user, assignees: [user], reviewers: [user])
-        create(:merge_request, :closed, source_project: project, author: user, assignees: [user])
-        create(:merge_request, source_project: archived_project, author: user, assignees: [user])
-
-        mr.merge_request_reviewers.update_all(state: :requested_changes)
-
-        expect(user.assigned_open_merge_requests_count(force: true)).to eq 1
-      end
-    end
   end
 
   describe '#review_requested_open_merge_requests_count' do
@@ -6003,25 +5972,6 @@ RSpec.describe User, feature_category: :user_profile do
       create(:merge_request, source_project: archived_project, author: user, reviewers: [user])
 
       expect(user.review_requested_open_merge_requests_count(force: true)).to eq 1
-    end
-
-    context 'when merge_request_dashboard feature flag is enabled' do
-      before do
-        stub_feature_flags(merge_request_dashboard: true)
-      end
-
-      it 'returns number of open merge requests from non-archived projects where a reviewer has not reviewed' do
-        user    = create(:user)
-        project = create(:project, :public)
-        archived_project = create(:project, :public, :archived)
-
-        create(:merge_request, source_project: project, author: user, reviewers: [user])
-        create(:merge_request, source_project: project, source_branch: 'feature_conflict', author: user, reviewers: [user])
-        create(:merge_request, :closed, source_project: project, author: user, reviewers: [user])
-        create(:merge_request, source_project: archived_project, author: user, reviewers: [user])
-
-        expect(user.review_requested_open_merge_requests_count(force: true)).to eq 2
-      end
     end
   end
 
