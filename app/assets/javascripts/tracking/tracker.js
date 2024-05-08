@@ -1,4 +1,4 @@
-import { LOAD_ACTION_ATTR_SELECTOR } from './constants';
+import { LOAD_ACTION_ATTR_SELECTOR, DEFAULT_REFERRER_URL } from './constants';
 import { dispatchSnowplowEvent } from './dispatch_snowplow_event';
 import getStandardContext from './get_standard_context';
 import {
@@ -271,6 +271,8 @@ export const Tracker = {
         if (window.glClient) {
           window.glClient?.setReferrerUrl(pageLinks.referrer);
         }
+      } else {
+        window.snowplow('setReferrerUrl', DEFAULT_REFERRER_URL);
       }
     }
 

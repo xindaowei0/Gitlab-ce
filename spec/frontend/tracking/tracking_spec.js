@@ -3,7 +3,7 @@ import { TEST_HOST } from 'helpers/test_constants';
 import { TRACKING_CONTEXT_SCHEMA } from '~/experimentation/constants';
 import { getExperimentData, getAllExperimentContexts } from '~/experimentation/utils';
 import Tracking, { initUserTracking, initDefaultTrackers } from '~/tracking';
-import { REFERRER_TTL, URLS_CACHE_STORAGE_KEY } from '~/tracking/constants';
+import { REFERRER_TTL, URLS_CACHE_STORAGE_KEY, DEFAULT_REFERRER_URL } from '~/tracking/constants';
 import getStandardContext from '~/tracking/get_standard_context';
 
 jest.mock('~/experimentation/utils', () => ({
@@ -410,6 +410,16 @@ describe('Tracking', () => {
 
         expect(snowplowSpy).not.toHaveBeenCalledWith('setReferrerUrl', testUrl);
         expect(localStorage.getItem(URLS_CACHE_STORAGE_KEY)).not.toContain(oldTimestamp.toString());
+      });
+
+      it('sets the referrer URL to DEFAULT_REFERRER_URL if no referrer is found in cache', () => {
+        setUrlsCache([]);
+
+        Object.defineProperty(document, 'referrer', { value: testOriginalUrl });
+
+        Tracking.setAnonymousUrls();
+
+        expect(snowplowSpy).toHaveBeenCalledWith('setReferrerUrl', DEFAULT_REFERRER_URL);
       });
     });
   });
