@@ -1,0 +1,9 @@
+---
+name: nullify_window_opener
+feature_issue_url:
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/152246
+rollout_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/460711
+milestone: '17.0'
+group: group::authentication
+type: gitlab_com_derisk
+default_enabled: false

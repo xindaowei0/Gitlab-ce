@@ -1,5 +1,6 @@
-/* global $ */
+import './security';
 
+/* global $ */
 import jQuery from 'jquery';
 
 // bootstrap webpack, common libs, polyfills, and behaviors
