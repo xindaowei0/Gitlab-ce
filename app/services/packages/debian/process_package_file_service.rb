@@ -90,10 +90,9 @@ module Packages
       end
 
       def package
-        packages = temp_package.project
-                               .packages
-                               .existing_debian_packages_with(name: package_name, version: package_version)
-        package = packages.with_debian_codename_or_suite(package_distribution)
+        packages = Packages::Debian::Package.for_projects(temp_package.project)
+                                            .existing_packages_with(name: package_name, version: package_version)
+        package = packages.with_codename_or_suite(package_distribution)
                           .first
 
         unless package
@@ -196,7 +195,7 @@ module Packages
       end
 
       def cleanup_temp_package
-        temp_package.destroy unless using_temporary_package?
+        temp_package.reset.destroy unless using_temporary_package?
       end
 
       # used by ExclusiveLeaseGuard

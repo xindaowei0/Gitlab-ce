@@ -2,9 +2,9 @@
 
 class Packages::Debian::Publication < ApplicationRecord
   belongs_to :package,
-    -> { where(package_type: :debian).where.not(version: nil) },
+    -> { where.not(version: nil) },
     inverse_of: :debian_publication,
-    class_name: 'Packages::Package'
+    class_name: 'Packages::Debian::Package'
   belongs_to :distribution,
     inverse_of: :publications,
     class_name: 'Packages::Debian::ProjectDistribution',
