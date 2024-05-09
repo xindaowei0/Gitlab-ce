@@ -169,6 +169,29 @@ RSpec.describe API::Issues, :aggregate_failures, feature_category: :team_plannin
           expect(json_response['message']).to eq 'Duplicated issue'
         end
       end
+
+      context 'when an issue is added under an epic with max children limit reached' do
+        let(:group) { create(:group) }
+        let(:group_project) { create(:project, :public, namespace: group) }
+        let(:epic) { create(:epic, group: group) }
+        let(:expected_error) { _('cannot set epic, this issue would exceed the maximum number of issues allowed per epic') }
+
+        before do
+          group.add_owner(user2)
+          stub_licensed_features(epics: true)
+          stub_const("EE::Epic::MAX_CHILDREN_COUNT", 2)
+        end
+
+        it 'returns 422' do
+          create_list(:epic, 2, parent: epic)
+
+          post api("/projects/#{group_project.id}/issues", user2),
+            params: { title: 'new issue', epic_id: epic.id }
+
+          expect(response).to have_gitlab_http_status(:unprocessable_entity)
+          expect(json_response['message']).to eq(expected_error)
+        end
+      end
     end
 
     it 'creates a new project issue' do
