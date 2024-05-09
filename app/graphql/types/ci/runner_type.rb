@@ -84,6 +84,9 @@ module Types
         description: 'Find projects the runner is associated with. For project runners only.'
       field :register_admin_url, GraphQL::Types::String, null: true,
         description: 'URL of the temporary registration page of the runner. Only available before the runner is registered. Only available for administrators.'
+      field :registration_type, Types::Ci::RunnerRegistrationTypeEnum, null: true,
+        description: 'Type of runner registration.',
+        alpha: { milestone: '17.0' }
       field :run_untagged, GraphQL::Types::Boolean, null: false,
         description: 'Indicates the runner is able to run untagged jobs.'
       field :runner_type, ::Types::Ci::RunnerTypeEnum, null: false,

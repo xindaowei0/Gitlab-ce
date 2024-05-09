@@ -17442,6 +17442,7 @@ CI/CD variables for a project.
 | <a id="cirunnerprojectcount"></a>`projectCount` | [`Int`](#int) | Number of projects that the runner is associated with. |
 | <a id="cirunnerpublicprojectsminutescostfactor"></a>`publicProjectsMinutesCostFactor` | [`Float`](#float) | Public projects' "compute cost factor" associated with the runner (GitLab.com only). |
 | <a id="cirunnerregisteradminurl"></a>`registerAdminUrl` | [`String`](#string) | URL of the temporary registration page of the runner. Only available before the runner is registered. Only available for administrators. |
+| <a id="cirunnerregistrationtype"></a>`registrationType` **{warning-solid}** | [`CiRunnerRegistrationType`](#cirunnerregistrationtype) | **Introduced** in GitLab 17.0. **Status**: Experiment. Type of runner registration. |
 | <a id="cirunnerrununtagged"></a>`runUntagged` | [`Boolean!`](#boolean) | Indicates the runner is able to run untagged jobs. |
 | <a id="cirunnerrunnertype"></a>`runnerType` | [`CiRunnerType!`](#cirunnertype) | Type of the runner. |
 | <a id="cirunnershortsha"></a>`shortSha` | [`String`](#string) | First eight characters of the runner's token used to authenticate new job requests. Used as the runner's unique ID. |
@@ -32454,6 +32455,13 @@ Values for filtering runners in namespaces.
 | <a id="cirunnermembershipfilterall_available"></a>`ALL_AVAILABLE` **{warning-solid}** | **Introduced** in GitLab 15.5. **Status**: Experiment. Include all runners. This list includes runners for all projects in the group and subgroups, as well as for the parent groups and instance. |
 | <a id="cirunnermembershipfilterdescendants"></a>`DESCENDANTS` | Include runners that have either a direct or inherited relationship. These runners can be specific to a project or a group. |
 | <a id="cirunnermembershipfilterdirect"></a>`DIRECT` | Include runners that have a direct relationship. |
+
+### `CiRunnerRegistrationType`
+
+| Value | Description |
+| ----- | ----------- |
+| <a id="cirunnerregistrationtypeauthenticated_user"></a>`AUTHENTICATED_USER` | A runner that was created by authenticated user. |
+| <a id="cirunnerregistrationtyperegistration_token"></a>`REGISTRATION_TOKEN` | A runner that was created by registration token. |
 
 ### `CiRunnerSort`
 
