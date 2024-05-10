@@ -156,16 +156,16 @@ RSpec.shared_context 'ProjectPolicyTable context' do
   #
   # project_level, :feature_access_level, :membership, :admin_mode, :expected_count
   def permission_table_for_notes_feature_access
-    :public   | :enabled  | :admin      | true  | 2
-    :public   | :enabled  | :admin      | false | 1
-    :public   | :enabled  | :reporter   | nil   | 2
-    :public   | :enabled  | :guest      | nil   | 1
-    :public   | :enabled  | :non_member | nil   | 1
-    :public   | :enabled  | :anonymous  | nil   | 1
+    :public   | :enabled  | :admin      | true  | 1
+    :public   | :enabled  | :admin      | false | 0
+    :public   | :enabled  | :reporter   | nil   | 1
+    :public   | :enabled  | :guest      | nil   | 0
+    :public   | :enabled  | :non_member | nil   | 0
+    :public   | :enabled  | :anonymous  | nil   | 0
 
-    :public   | :private  | :admin      | true  | 2
+    :public   | :private  | :admin      | true  | 1
     :public   | :private  | :admin      | false | 0
-    :public   | :private  | :reporter   | nil   | 2
+    :public   | :private  | :reporter   | nil   | 1
     :public   | :private  | :guest      | nil   | 1
     :public   | :private  | :non_member | nil   | 0
     :public   | :private  | :anonymous  | nil   | 0
@@ -175,16 +175,16 @@ RSpec.shared_context 'ProjectPolicyTable context' do
     :public   | :disabled | :non_member | nil   | 0
     :public   | :disabled | :anonymous  | nil   | 0
 
-    :internal | :enabled  | :admin      | true  | 2
+    :internal | :enabled  | :admin      | true  | 1
     :internal | :enabled  | :admin      | false | 1
-    :internal | :enabled  | :reporter   | nil   | 2
+    :internal | :enabled  | :reporter   | nil   | 1
     :internal | :enabled  | :guest      | nil   | 1
     :internal | :enabled  | :non_member | nil   | 1
     :internal | :enabled  | :anonymous  | nil   | 0
 
-    :internal | :private  | :admin      | true  | 2
+    :internal | :private  | :admin      | true  | 1
     :internal | :private  | :admin      | false | 0
-    :internal | :private  | :reporter   | nil   | 2
+    :internal | :private  | :reporter   | nil   | 1
     :internal | :private  | :guest      | nil   | 1
     :internal | :private  | :non_member | nil   | 0
     :internal | :private  | :anonymous  | nil   | 0
@@ -194,9 +194,9 @@ RSpec.shared_context 'ProjectPolicyTable context' do
     :internal | :disabled | :non_member | nil   | 0
     :internal | :disabled | :anonymous  | nil   | 0
 
-    :private  | :private  | :admin      | true  | 2
+    :private  | :private  | :admin      | true  | 1
     :private  | :private  | :admin      | false | 0
-    :private  | :private  | :reporter   | nil   | 2
+    :private  | :private  | :reporter   | nil   | 1
     :private  | :private  | :guest      | nil   | 1
     :private  | :private  | :non_member | nil   | 0
     :private  | :private  | :anonymous  | nil   | 0
