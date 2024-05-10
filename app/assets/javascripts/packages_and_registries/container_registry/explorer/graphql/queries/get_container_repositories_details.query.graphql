@@ -8,6 +8,11 @@ query getContainerRepositoriesDetails(
   $isGroupPage: Boolean!
   $sort: ContainerRepositorySort
 ) {
+  continuousContainerScanning(securityConfigurationPath: $securityConfigurationPath)
+    @client
+    @skip(if: $isGroupPage) {
+    isEnabled
+  }
   project(fullPath: $fullPath) @skip(if: $isGroupPage) {
     id
     containerRepositories(

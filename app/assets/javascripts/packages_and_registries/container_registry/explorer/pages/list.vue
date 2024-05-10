@@ -122,6 +122,12 @@ export default {
       update(data) {
         return data[this.graphqlResource]?.containerRepositories.nodes;
       },
+      result({ data }) {
+        if (!data) {
+          return;
+        }
+        this.continuousContainerScanningEnabled = data.continuousContainerScanning?.isEnabled;
+      },
       error() {
         createAlert({ message: FETCH_IMAGES_LIST_ERROR_MESSAGE });
       },
@@ -133,6 +139,7 @@ export default {
       additionalDetails: [],
       pageInfo: {},
       containerRepositoriesCount: 0,
+      continuousContainerScanningEnabled: false,
       itemToDelete: {},
       deleteAlertType: null,
       sorting: null,
@@ -165,6 +172,7 @@ export default {
         sort: this.sorting,
         fullPath: this.config.isGroupPage ? this.config.groupPath : this.config.projectPath,
         isGroupPage: this.config.isGroupPage,
+        securityConfigurationPath: this.config.securityConfigurationPath,
         first: GRAPHQL_PAGE_SIZE,
         ...this.pageParams,
       };
@@ -272,9 +280,11 @@ export default {
       <registry-header
         :metadata-loading="isLoading"
         :images-count="containerRepositoriesCount"
+        :continuous-container-scanning-enabled="continuousContainerScanningEnabled"
         :expiration-policy="config.expirationPolicy"
         :help-page-path="config.helpPagePath"
         :hide-expiration-policy-data="config.isGroupPage"
+        :hide-continuous-container-registry-data="config.isGroupPage"
         :cleanup-policies-settings-path="config.cleanupPoliciesSettingsPath"
         :show-cleanup-policy-link="config.showCleanupPolicyLink"
       >

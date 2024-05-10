@@ -41,6 +41,7 @@ export default () => {
     showUnfinishedTagCleanupCallout,
     connectionError,
     invalidPathError,
+    securityConfigurationPath,
     ...config
   } = el.dataset;
 
@@ -76,6 +77,7 @@ export default () => {
             connectionError: parseBoolean(connectionError),
             invalidPathError: parseBoolean(invalidPathError),
             isMetadataDatabaseEnabled: parseBoolean(isMetadataDatabaseEnabled),
+            securityConfigurationPath,
           },
           /* eslint-disable @gitlab/require-i18n-strings */
           dockerBuildCommand: `docker build -t ${config.repositoryUrl} .`,

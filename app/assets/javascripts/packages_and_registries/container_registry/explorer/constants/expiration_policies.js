@@ -10,3 +10,10 @@ export const PARTIAL_CLEANUP_CONTINUE_MESSAGE = s__(
   'ContainerRegistry|The cleanup will continue within %{time}. %{linkStart}Learn more%{linkEnd}',
 );
 export const SET_UP_CLEANUP = s__('ContainerRegistry|Set up cleanup');
+
+export const CONTINUOUS_CONTAINER_SCANNING_ON = s__(
+  'ContainerRegistry|Continuous container scanning on',
+);
+export const CONTINUOUS_CONTAINER_SCANNING_OFF = s__(
+  'ContainerRegistry|Continuous container scanning off',
+);

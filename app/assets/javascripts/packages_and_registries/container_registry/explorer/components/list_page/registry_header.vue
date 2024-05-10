@@ -10,6 +10,8 @@ import {
   EXPIRATION_POLICY_WILL_RUN_IN,
   EXPIRATION_POLICY_DISABLED_TEXT,
   SET_UP_CLEANUP,
+  CONTINUOUS_CONTAINER_SCANNING_ON,
+  CONTINUOUS_CONTAINER_SCANNING_OFF,
 } from '../../constants/index';
 
 export default {
@@ -30,12 +32,22 @@ export default {
       default: 0,
       required: false,
     },
+    continuousContainerScanningEnabled: {
+      type: Boolean,
+      default: false,
+      required: false,
+    },
     helpPagePath: {
       type: String,
       default: '',
       required: false,
     },
     hideExpirationPolicyData: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
+    hideContinuousContainerRegistryData: {
       type: Boolean,
       required: false,
       default: false,
@@ -64,6 +76,8 @@ export default {
   i18n: {
     CONTAINER_REGISTRY_TITLE,
     SET_UP_CLEANUP,
+    CONTINUOUS_CONTAINER_SCANNING_ON,
+    CONTINUOUS_CONTAINER_SCANNING_OFF,
   },
   computed: {
     imagesCountText() {
@@ -73,6 +87,11 @@ export default {
         this.imagesCount,
       );
       return sprintf(pluralisedString, { count: this.imagesCount });
+    },
+    continuousContainerScanningText() {
+      return this.continuousContainerScanningEnabled
+        ? this.$options.i18n.CONTINUOUS_CONTAINER_SCANNING_ON
+        : this.$options.i18n.CONTINUOUS_CONTAINER_SCANNING_OFF;
     },
     timeTillRun() {
       const difference = calculateRemainingMilliseconds(this.expirationPolicy?.next_run_at);
@@ -109,6 +128,14 @@ export default {
       <gl-link v-if="showCleanupPolicyLink" class="gl-ml-2" :href="cleanupPoliciesSettingsPath">{{
         $options.i18n.SET_UP_CLEANUP
       }}</gl-link>
+    </template>
+    <template v-if="!hideContinuousContainerRegistryData" #metadata-continious-container-scanning>
+      <metadata-item
+        size="xl"
+        data-testid="continuous-container-scanning-enabled"
+        icon="shield"
+        :text="continuousContainerScanningText"
+      />
     </template>
   </title-area>
 </template>
