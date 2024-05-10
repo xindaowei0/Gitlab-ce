@@ -1,9 +1,12 @@
 # frozen_string_literal: true
 
 RSpec.shared_context 'with GLFM example snapshot fixtures' do
+  puts 'CREATING USER'
   let_it_be(:user) { create(:user) }
+  puts 'CREATING GROUP'
   let_it_be(:group) { create(:group, name: 'glfm_group', owners: user) }
 
+  puts 'CREATING PROJECT'
   let_it_be(:project) do
     # NOTE: We hardcode the IDs on all fixtures to prevent variability in the
     #       rendered HTML/Prosemirror JSON, and to minimize the need for normalization:
@@ -11,7 +14,9 @@ RSpec.shared_context 'with GLFM example snapshot fixtures' do
     create(:project, :repository, creator: user, group: group, path: 'glfm_project', id: 77777)
   end
 
+  puts 'CREATING PROJECT_SNIPPET'
   let_it_be(:project_snippet) { create(:project_snippet, title: 'glfm_project_snippet', id: 88888, project: project) }
+  puts 'CREATING PERSONAL_SNIPPET'
   let_it_be(:personal_snippet) { create(:snippet, id: 99999) }
 
   before do
@@ -19,9 +24,12 @@ RSpec.shared_context 'with GLFM example snapshot fixtures' do
     # Banzai::Filter::FootnoteFilter#random_number, and thus avoid the need to
     # perform normalization on the value. See:
     # https://docs.gitlab.com/ee/development/gitlab_flavored_markdown/specification_guide/#normalization
+    puts 'STUB ENV'
     stub_env('GITLAB_TEST_FOOTNOTE_ID', 42)
 
+    puts 'STUB LICENCED FEATURES'
     stub_licensed_features(group_wikis: true)
+    puts 'SIGN IN'
     sign_in(user)
   end
 end

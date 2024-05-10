@@ -274,8 +274,10 @@ module Glfm
       static_html_tempfile_path = Dir::Tmpname.create(STATIC_HTML_TEMPFILE_BASENAME) {}
       ENV['OUTPUT_STATIC_HTML_TEMPFILE_PATH'] = static_html_tempfile_path
 
+      puts "RENDER STATIC STARTING: #{static_html_tempfile_path}"
       cmd = %(bin/rspec #{__dir__}/render_static_html.rb)
       run_external_cmd(cmd)
+      puts 'RENDER STATIC DONE'
 
       output("Reading generated static HTML from tempfile #{static_html_tempfile_path}...")
       YAML.safe_load(File.open(static_html_tempfile_path), symbolize_names: true)

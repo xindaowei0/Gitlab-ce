@@ -298,6 +298,7 @@ module GitalySetup
   end
 
   def spawn_gitaly(toml = nil)
+    puts 'SPAWNING GITALY'
     pids = []
 
     if toml
@@ -319,6 +320,8 @@ module GitalySetup
       next if ENV['GITALY_PID_FILE']
 
       pids.each { |pid| stop(pid) }
+
+      puts 'CLEANING GITALY'
     end
   rescue StandardError
     raise gitaly_failure_message

@@ -166,6 +166,7 @@ module TestEnv
   #
   # Keeps gitlab-shell and gitlab-test
   def clean_test_path
+    puts 'CLEANING TEST PATH'
     Dir[File.join(TMP_TEST_PATH, '**')].each do |entry|
       unless test_dirs.include?(File.basename(entry))
         FileUtils.rm_rf(entry)
@@ -201,9 +202,11 @@ module TestEnv
   def start_gitaly
     if ci?
       # Gitaly has been spawned outside this process already
+      puts 'GITALY ALREADY SPAWNED'
       return
     end
 
+    puts 'SPAWNING GITALY'
     GitalySetup.spawn_gitaly
   end
 
@@ -398,16 +401,18 @@ module TestEnv
 
   # These are directories that should be preserved at cleanup time
   def test_dirs
-    @test_dirs ||= %w[
-      frontend
-      gitaly
-      gitlab-shell
-      gitlab-test
-      gitlab-test.bundle
-      gitlab-test-fork
-      gitlab-test-fork.bundle
-      gitlab-workhorse
-      gitlab_workhorse_secret
+    @test_dirs ||= [
+      'frontend',
+      'gitaly',
+      'gitlab-shell',
+      'gitlab-test',
+      'gitlab-test.bundle',
+      'gitlab-test-fork',
+      'gitlab-test-fork.bundle',
+      'gitlab-workhorse',
+      'gitlab_workhorse_secret',
+      File.basename(GitalySetup.storage_path),
+      File.basename(GitalySetup.second_storage_path)
     ]
   end
 

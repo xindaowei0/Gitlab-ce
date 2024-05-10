@@ -29,9 +29,12 @@ RSpec.describe 'Render Static HTML', :api, type: :request do
   include Glfm::Constants
   include Glfm::Shared
 
+  puts 'INCLUDING CONTEXT'
   include_context 'with GLFM example snapshot fixtures'
 
+  puts 'INCLUDED CONTEXT'
   it do
+    puts 'IN IT'
     markdown_hash = YAML.safe_load(File.open(ENV.fetch('INPUT_MARKDOWN_YML_PATH')), symbolize_names: true)
     metadata_hash =
       if input_metadata_yml_path = ENV['INPUT_METADATA_YML_PATH']
@@ -44,6 +47,7 @@ RSpec.describe 'Render Static HTML', :api, type: :request do
     # because the rspec `post` API cannot be parallized (it is not thread-safe, it can't find
     # the controller).
     static_html_hash = markdown_hash.transform_values.with_index do |markdown, index|
+      puts 'IN STATIC HTML HASH'
       name = markdown_hash.keys[index]
       api_url = metadata_hash.dig(name, :api_request_override_path) || (api "/markdown")
 
@@ -60,6 +64,7 @@ RSpec.describe 'Render Static HTML', :api, type: :request do
           response.body
         end
 
+      puts "HTML VALUE: #{returned_html_value}"
       returned_html_value
     end
 
@@ -69,7 +74,9 @@ RSpec.describe 'Render Static HTML', :api, type: :request do
   private
 
   def write_output_file(static_html_hash)
+    puts 'WRITING OUTPUT FILE'
     yaml_string = dump_yaml_with_formatting(static_html_hash)
     write_file(ENV.fetch('OUTPUT_STATIC_HTML_TEMPFILE_PATH'), yaml_string)
+    puts 'WROTE OUTPUT FILE'
   end
 end

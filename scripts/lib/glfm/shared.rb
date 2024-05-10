@@ -34,9 +34,11 @@ module Glfm
       # See https://stackoverflow.com/a/20001569/25192
       stdout_and_stderr_str, status = Open3.capture2e(cmd, chdir: rails_root)
 
+      puts "STDOUT: #{stdout_and_stderr_str}"
+
       return stdout_and_stderr_str if status.success?
 
-      warn("Error running command `#{cmd}`\n")
+      warn("Error running command, status: #{status.exitcode} command `#{cmd}`\n")
       warn(stdout_and_stderr_str)
       raise
     end
