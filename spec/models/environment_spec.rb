@@ -585,10 +585,10 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
       'prod'               | described_class.tiers[:production]
       'PROD'               | described_class.tiers[:production]
       'Live'               | described_class.tiers[:production]
-      'canary'             | described_class.tiers[:other]
-      'other'              | described_class.tiers[:other]
-      'EXP'                | described_class.tiers[:other]
-      'something-else'     | described_class.tiers[:other]
+      'canary'             | described_class.tiers[:unknown]
+      'other'              | described_class.tiers[:unknown]
+      'EXP'                | described_class.tiers[:unknown]
+      'something-else'     | described_class.tiers[:unknown]
     end
 
     with_them do

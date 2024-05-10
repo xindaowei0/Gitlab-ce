@@ -182,7 +182,8 @@ class Environment < ApplicationRecord
     staging: 1,
     testing: 2,
     development: 3,
-    other: 4
+    other: 4,
+    unknown: 5
   }
 
   state_machine :state, initial: :available do
@@ -634,7 +635,7 @@ class Environment < ApplicationRecord
     when /(pr(o|)d|live)/i
       self.class.tiers[:production]
     else
-      self.class.tiers[:other]
+      self.class.tiers[:unknown]
     end
   end
 end
