@@ -55,6 +55,6 @@ export default {
 <template>
   <div>
     <gl-loading-icon v-if="isLoading" class="gl-mt-5" size="lg" />
-    <div v-else v-safe-html="readmeHtml" class="md"></div>
+    <div v-else v-safe-html="readmeHtml" class="md gl-mt-3"></div>
   </div>
 </template>
