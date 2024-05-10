@@ -4,7 +4,7 @@ group: AI Model Validation
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
-# Control GitLab Duo availability
+# Enable and disable GitLab Duo features
 
 DETAILS:
 **Tier:** Premium, Ultimate
@@ -48,21 +48,13 @@ To enable GitLab Duo on a self-managed instance, you must ensure connectivity ex
 
 ## Disable GitLab Duo features
 
-You can turn off GitLab Duo for a group, project, or instance. (Note, GitLab Duo includes Code Suggestions.)
+You can disable GitLab Duo AI features for a group, project, or instance.
+When GitLab Duo is disabled, any attempt to use GitLab Duo features on resources like epics,
+issues, and vulnerabilities of the group,
+project, or instance is blocked and an error is displayed.
 
-When GitLab Duo is turned off for a group, project, or instance:
-
-- GitLab Duo features that access resources, like code, issues, and vulnerabilities, are not available.
-
-However, GitLab Duo Chat works differently. When you turn off GitLab Duo:
-
-- For a group or project:
-  - You can still ask questions of GitLab Duo Chat. These questions must be generic, like
-    asking about GitLab or asking general questions about code. GitLab Duo Chat will not access group or
-    project resources, and will reject questions about them.
-
-- For an instance:
-  - The **GitLab Duo Chat** button is not available anywhere in the UI.
+However, the **GitLab Duo Chat** button continues to be displayed in the upper-right corner 
+and on the left sidebar under **Help**, and users can continue to ask generic questions about GitLab or ask generic code questions.
 
 ### Disable for a group
 

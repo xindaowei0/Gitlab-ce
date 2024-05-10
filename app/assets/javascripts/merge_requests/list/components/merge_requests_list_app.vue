@@ -1,8 +1,6 @@
 <script>
-import { GlFilteredSearchToken, GlButton } from '@gitlab/ui';
+import { GlFilteredSearchToken } from '@gitlab/ui';
 import { isEmpty } from 'lodash';
-import { createAlert } from '~/alert';
-import Api from '~/api';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { STATUS_ALL, STATUS_CLOSED, STATUS_OPEN, STATUS_MERGED } from '~/issues/constants';
 import { fetchPolicies } from '~/lib/graphql';
@@ -19,8 +17,6 @@ import {
   TOKEN_TYPE_AUTHOR,
   TOKEN_TITLE_DRAFT,
   TOKEN_TYPE_DRAFT,
-  TOKEN_TITLE_TARGET_BRANCH,
-  TOKEN_TYPE_TARGET_BRANCH,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import {
   convertToApiParams,
@@ -46,21 +42,16 @@ import { i18n } from '../constants';
 import getMergeRequestsQuery from '../queries/get_merge_requests.query.graphql';
 import getMergeRequestsCountsQuery from '../queries/get_merge_requests_counts.query.graphql';
 import MergeRequestStatistics from './merge_request_statistics.vue';
-import MergeRequestMoreActionsDropdown from './more_actions_dropdown.vue';
 
 const UserToken = () => import('~/vue_shared/components/filtered_search_bar/tokens/user_token.vue');
-const BranchToken = () =>
-  import('~/vue_shared/components/filtered_search_bar/tokens/branch_token.vue');
 
 export default {
   i18n,
   mergeRequestListTabs,
   components: {
-    GlButton,
     IssuableList,
     CiIcon,
     MergeRequestStatistics,
-    MergeRequestMoreActionsDropdown,
   },
   inject: [
     'fullPath',
@@ -68,7 +59,6 @@ export default {
     'initialSort',
     'isPublicVisibilityRestricted',
     'isSignedIn',
-    'newMergeRequestPath',
   ],
   data() {
     return {
@@ -198,17 +188,6 @@ export default {
           ],
           unique: true,
         },
-        {
-          type: TOKEN_TYPE_TARGET_BRANCH,
-          title: TOKEN_TITLE_TARGET_BRANCH,
-          icon: 'arrow-right',
-          token: BranchToken,
-          operators: OPERATORS_IS,
-          fullPath: this.fullPath,
-          isProject: true,
-          multiselect: true,
-          fetchBranches: this.fetchBranches,
-        },
       ];
     },
     showPaginationControls() {
@@ -259,17 +238,6 @@ export default {
     this.updateData(this.initialSort);
   },
   methods: {
-    fetchBranches(search) {
-      return Api.branches(this.fullPath, search)
-        .then((response) => {
-          return response;
-        })
-        .catch(() => {
-          createAlert({
-            message: this.$options.i18n.errorFetchingBranches,
-          });
-        });
-    },
     getStatus(mergeRequest) {
       if (mergeRequest.state === STATUS_CLOSED) {
         return this.$options.i18n.closed;
@@ -389,22 +357,6 @@ export default {
     @sort="handleSort"
     @filter="handleFilter"
   >
-    <template #nav-actions>
-      <div class="gl-display-flex gl-gap-3">
-        <gl-button
-          v-if="newMergeRequestPath"
-          variant="confirm"
-          :href="newMergeRequestPath"
-          data-testid="new-merge-request-button"
-          data-event-tracking="click_new_merge_request_list"
-        >
-          {{ $options.i18n.newMergeRequest }}
-        </gl-button>
-
-        <merge-request-more-actions-dropdown />
-      </div>
-    </template>
-
     <template #status="{ issuable = {} }">
       {{ getStatus(issuable) }}
     </template>

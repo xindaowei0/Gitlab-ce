@@ -75,8 +75,7 @@ module Emails
       options = {
         from: email_sender,
         to: recipient.email,
-        subject: "Re: #{subject_base}",
-        **service_desk_template_content_options('new_participant')
+        subject: "Re: #{subject_base}"
       }
 
       mail_new_thread(@issue, options)

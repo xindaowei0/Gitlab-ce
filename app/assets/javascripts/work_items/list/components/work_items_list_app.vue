@@ -38,7 +38,7 @@ export default {
     IssueCardStatistics,
     IssueCardTimeInfo,
   },
-  inject: ['fullPath', 'initialSort', 'isSignedIn', 'workItemType'],
+  inject: ['fullPath', 'initialSort', 'isSignedIn'],
   data() {
     return {
       error: undefined,
@@ -62,7 +62,6 @@ export default {
           search: this.searchQuery,
           ...this.apiFilterParams,
           ...this.pageParams,
-          types: [this.workItemType],
         };
       },
       update(data) {

@@ -12,7 +12,6 @@ class Note < ApplicationRecord
   include Mentionable
   include Awardable
   include Importable
-  include Import::HasImportSource
   include FasterCacheKeys
   include Redactable
   include CacheMarkdownField
@@ -853,7 +852,7 @@ class Note < ApplicationRecord
     if user_visible_reference_count.present? && total_reference_count.present?
       # if they are not equal, then there are private/confidential references as well
       total_reference_count == 0 ||
-        (user_visible_reference_count > 0 && user_visible_reference_count == total_reference_count)
+        user_visible_reference_count > 0 && user_visible_reference_count == total_reference_count
     else
       refs = all_references(user)
       refs.all

@@ -110,7 +110,7 @@ You can also ask to explain specific job errors by copy-pasting the error messag
 
 - `Please explain this CI/CD job error message in the context of a Go project: build.sh: line 14: go command not found`
 
-Alternatively, you can use [root cause analysis in CI/CD](ai_experiments.md#root-cause-analysis).
+Alternatively, you can use [root cause analysis in CI/CD](ai_features.md#root-cause-analysis).
 
 For more practical examples, see the [GitLab Duo examples](gitlab_duo_examples.md).
 
@@ -243,7 +243,7 @@ To use Chat, use one of these editor extensions:
 
 | IDE              | Extension              |
 |------------------|------------------------|
-| VS Code           | [VS Code GitLab Workflow extension](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow) |
+| VSCode           | [VS Code GitLab Workflow extension](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow) |
 | [GitLab WebIDE (VS Code in the Cloud)](project/web_ide/index.md) | No configuration required. |
 | JetBrains IDEs  | [GitLab Duo Plugin for JetBrains](https://plugins.jetbrains.com/plugin/22325-gitlab-duo) |
 
@@ -314,8 +314,20 @@ In GitLab 16.8, 16.9, and 16.10, on GitLab Dedicated, GitLab Duo Chat is availab
 
 ## Disable GitLab Duo Chat
 
+If you have a Premium or Ultimate subscription, the **GitLab Duo Chat** button
+is always displayed in the upper-right corner of the UI, and on the left sidebar under **Help**.
+
+You do, however, have an option for changing the availability of GitLab Duo Chat.
+
+### Change the data used by GitLab Duo Chat
+
 To limit the data that Duo Chat has access to, follow the instructions for
-[disabling GitLab Duo features](ai_features_enable.md#disable-gitlab-duo-features).
+[disabling GitLab Duo features](ai_features_enable.md).
+
+When you make this change, the button is not removed. Instead,
+GitLab Duo Chat no longer uses your organization's data when responding to questions.
+For example, you can no longer ask about your issues or epics. You can, however,
+continue to ask generic questions about GitLab.
 
 ## Use GitLab Duo Chat in the GitLab UI
 
